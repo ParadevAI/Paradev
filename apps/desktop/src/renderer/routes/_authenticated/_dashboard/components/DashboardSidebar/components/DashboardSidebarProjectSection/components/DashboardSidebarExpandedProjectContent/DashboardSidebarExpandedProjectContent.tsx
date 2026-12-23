@@ -1,14 +1,16 @@
 import { SortableContext } from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
-import { AnimatePresence, motion } from "framer-motion";
-import { useMemo } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import {
 	dropZoneId,
 	parseId,
 	SESSIONS_CONTAINER,
 	useDashboardSidebarDnd,
 } from "../../../../hooks/useSidebarDnd";
-import { useDashboardSidebarSelection } from "../../../../providers/DashboardSidebarSelectionProvider";
+import {
+	useDashboardSidebarSelection,
+	type WorkspaceSelectionEvent,
+} from "../../../../providers/DashboardSidebarSelectionProvider";
 import type {
 	DashboardSidebarWorkspace,
 	DashboardSidebarWorkspaceIndentation,
@@ -26,7 +28,6 @@ interface DashboardSidebarExpandedProjectContentProps {
 	containerId: string;
 	/** Lane the rows are filed under: the project id, or null for sessions. */
 	projectId: string | null;
-	isCollapsed: boolean;
 	/**
 	 * Row indentation overrides; the Sessions lane sits flush with its header.
 	 * Folder headers share the top-level column so they read as siblings of
@@ -37,6 +38,10 @@ interface DashboardSidebarExpandedProjectContentProps {
 		"grouped"
 	>;
 	groupedIndentation?: DashboardSidebarWorkspaceIndentation;
+	/**
+	 * Rows listed after the sortable ones, outside the DnD container: they
+	 * have no placement row to reorder or group (cloud workspaces).
+	 */
 	workspaceShortcutLabels: Map<string, string>;
 	onWorkspaceHover: (workspaceId: string) => void | Promise<void>;
 	onDeleteSection: (sectionId: string) => void;
@@ -52,7 +57,6 @@ interface DashboardSidebarExpandedProjectContentProps {
 export function DashboardSidebarExpandedProjectContent({
 	containerId,
 	projectId,
-	isCollapsed,
 	topLevelIndentation,
 	groupedIndentation,
 	workspaceShortcutLabels,
@@ -72,6 +76,7 @@ export function DashboardSidebarExpandedProjectContent({
 		collapsedSectionIds,
 		workspacesById,
 		sectionsById,
+		dragFollowerIds,
 	} = useDashboardSidebarDnd();
 	const flatItems = useMemo(
 		() =>
@@ -87,9 +92,7 @@ export function DashboardSidebarExpandedProjectContent({
 	// A pinned workspace can only return to its home container; when every row
 	// of that container is pinned, the empty list needs an explicit drop target.
 	const dropZoneEligible =
-		!isCollapsed &&
-		flatItems.length === 0 &&
-		activeWorkspaceHome === containerId;
+		flatItems.length === 0 && activeWorkspaceHome === containerId;
 
 	const selectableWorkspaceIds = useMemo(
 		() =>
@@ -104,103 +107,98 @@ export function DashboardSidebarExpandedProjectContent({
 			}),
 		[flatItems, workspacesById, groupInfo, collapsedSectionIds],
 	);
+	// Rows memoize on this prop, so it must not change when the list does.
+	const selectableWorkspaceIdsRef = useRef(selectableWorkspaceIds);
+	useLayoutEffect(() => {
+		selectableWorkspaceIdsRef.current = selectableWorkspaceIds;
+	});
+	const handleSelectionClick = useCallback(
+		(event: WorkspaceSelectionEvent, workspaceId: string) =>
+			selectWorkspaceFromEvent(event, {
+				workspaceId,
+				projectId: containerId,
+				orderedWorkspaceIds: selectableWorkspaceIdsRef.current,
+			}),
+		[selectWorkspaceFromEvent, containerId],
+	);
 
 	return (
-		<AnimatePresence initial={false}>
-			{!isCollapsed && (
-				<motion.div
-					initial={{ height: 0, opacity: 0 }}
-					animate={{ height: "auto", opacity: 1 }}
-					exit={{ height: 0, opacity: 0 }}
-					transition={{ duration: 0.15, ease: "easeOut" }}
-					className="overflow-hidden"
-				>
-					<div className="pb-1">
-						<WorkspaceBulkMenuScope
-							projectId={projectId}
-							workspacesById={workspacesById}
-							groupInfo={groupInfo}
-						>
-							<SortableContext items={flatItems} strategy={sortingStrategy}>
-								{flatItems.map((id) => {
-									const parsed = parseId(id);
-									if (!parsed) return null;
+		<div className="pb-1">
+			<WorkspaceBulkMenuScope
+				projectId={projectId}
+				workspacesById={workspacesById}
+				groupInfo={groupInfo}
+			>
+				<SortableContext items={flatItems} strategy={sortingStrategy}>
+					{flatItems.map((id) => {
+						const parsed = parseId(id);
+						if (!parsed) return null;
 
-									if (parsed.type === "section") {
-										const section = sectionsById.get(parsed.realId);
-										if (!section) return null;
-										return (
-											<SortableSectionHeader
-												key={String(id)}
-												sortableId={String(id)}
-												section={section}
-												indentation={topLevelIndentation}
-												onDelete={onDeleteSection}
-												onRename={onRenameSection}
-												onToggleCollapse={onToggleSectionCollapse}
-											/>
-										);
-									}
-
-									const workspace = workspacesById.get(parsed.realId);
-									if (!workspace) return null;
-									const group = groupInfo.get(parsed.realId);
-									const isInSection = !!group;
-									const isInCollapsedSection =
-										isInSection && collapsedSectionIds.has(group.sectionId);
-									const inDraggedSection =
-										isInSection && group.sectionId === activeSectionId;
-									const canBulkSelect = isBulkSelectable(workspace);
-
-									// The zero-height collapse lives inside the sortable wrapper
-									// (see SortableWorkspaceItem) so the clip box moves with the
-									// dnd translate — wrapping here would clip displaced rows
-									// out of view mid-drag. Rows stay mounted and full-height
-									// during a section drag: the group travels as a block.
-									return (
-										<SortableWorkspaceItem
-											key={String(id)}
-											sortableId={String(id)}
-											workspace={workspace}
-											accentColor={group?.color}
-											isInSection={isInSection}
-											indentation={
-												isInSection ? groupedIndentation : topLevelIndentation
-											}
-											onHoverCardOpen={onWorkspaceHover}
-											shortcutLabel={workspaceShortcutLabels.get(parsed.realId)}
-											isSelected={
-												canBulkSelect && isWorkspaceSelected(parsed.realId)
-											}
-											onSelectionClick={
-												canBulkSelect
-													? (event) =>
-															selectWorkspaceFromEvent(event, {
-																workspaceId: parsed.realId,
-																projectId: containerId,
-																orderedWorkspaceIds: selectableWorkspaceIds,
-															})
-													: undefined
-											}
-											collapsed={isInCollapsedSection}
-											isDragPlaceholder={inDraggedSection}
-											disabled={isInCollapsedSection}
-										/>
-									);
-								})}
-							</SortableContext>
-							{dropZoneEligible && (
-								<SidebarDropZone
-									dropZoneId={dropZoneId(containerId)}
-									label={t({
-										message: "Drop to unpin",
-									})}
+						if (parsed.type === "section") {
+							const section = sectionsById.get(parsed.realId);
+							if (!section) return null;
+							return (
+								<SortableSectionHeader
+									key={String(id)}
+									sortableId={String(id)}
+									section={section}
+									indentation={topLevelIndentation}
+									onDelete={onDeleteSection}
+									onRename={onRenameSection}
+									onToggleCollapse={onToggleSectionCollapse}
 								/>
-							)}
-						</WorkspaceBulkMenuScope>
-					</div>
-				</motion.div>
-			)}
-		</AnimatePresence>
+							);
+						}
+
+						const workspace = workspacesById.get(parsed.realId);
+						if (!workspace) return null;
+						const group = groupInfo.get(parsed.realId);
+						const isInSection = !!group;
+						const isInCollapsedSection =
+							isInSection && collapsedSectionIds.has(group.sectionId);
+						const inDraggedSection =
+							isInSection && group.sectionId === activeSectionId;
+						const canBulkSelect = isBulkSelectable(workspace);
+
+						// The zero-height collapse lives inside the sortable wrapper
+						// (see SortableWorkspaceItem) so the clip box moves with the
+						// dnd translate — wrapping here would clip displaced rows
+						// out of view mid-drag. Rows stay mounted and full-height
+						// during a section drag: the group travels as a block.
+						return (
+							<SortableWorkspaceItem
+								key={String(id)}
+								sortableId={String(id)}
+								workspace={workspace}
+								accentColor={group?.color}
+								isInSection={isInSection}
+								indentation={
+									isInSection ? groupedIndentation : topLevelIndentation
+								}
+								onHoverCardOpen={onWorkspaceHover}
+								shortcutLabel={workspaceShortcutLabels.get(parsed.realId)}
+								isSelected={canBulkSelect && isWorkspaceSelected(parsed.realId)}
+								onSelectionClick={
+									canBulkSelect ? handleSelectionClick : undefined
+								}
+								collapsed={isInCollapsedSection}
+								isDragPlaceholder={
+									inDraggedSection || dragFollowerIds.has(parsed.realId)
+								}
+								disabled={isInCollapsedSection}
+							/>
+						);
+					})}
+				</SortableContext>
+				{dropZoneEligible && (
+					<SidebarDropZone
+						dropZoneId={dropZoneId(containerId)}
+						label={t({
+							message: "Drop to unpin",
+						})}
+					/>
+				)}
+			</WorkspaceBulkMenuScope>
+		</div>
 	);
 }

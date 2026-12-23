@@ -1,6 +1,8 @@
 import * as p from "@clack/prompts";
 import { boolean, CLIError, positional } from "@superset/cli-framework";
+import { pagesDelete } from "@superset/tools/operations/pages/delete";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolvePageId } from "../pageId";
 
 export default command({
@@ -23,7 +25,10 @@ export default command({
 			}
 		}
 
-		await ctx.api.page.delete.mutate({ id });
-		return { data: { id }, message: `Deleted page ${id}` };
+		return runOperation(
+			pagesDelete,
+			{ id },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 	},
 });

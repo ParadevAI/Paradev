@@ -1,33 +1,43 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
 import {
 	deriveWorkspaceBranchFromPrompt,
 	generateFriendlyBranchName,
 	sanitizeUserBranchName,
 } from "@superset/shared/workspace-launch";
 import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+import { userError } from "@superset/trpc/i18n-error";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { projects, workspaces } from "../../../db/schema";
+import { workspaces } from "../../../db/schema";
+import { primeLaunchCatalogs } from "../../../model-catalog/catalog";
+import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { getGitAuthorName } from "../../../runtime/git/identity";
-import { type ResolvedRef, resolveRef } from "../../../runtime/git/refs";
+import { resolveRef } from "../../../runtime/git/refs";
 import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	gitAuthorNameTask,
 	gitFetchBaseRefTask,
+	gitRestoreWorktreeTask,
+	type RestoreWorktreeResult,
 } from "../../../workers/tasks/git";
+import {
+	isUserArchived,
+	LIVE_ARCHIVE_STATE,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
 import {
 	type CloudShapedWorkspace,
 	getLocalWorkspace,
 	type HostWorkspaceRow,
 	insertLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
 	toCloudShape,
+	unarchiveLocalWorkspace,
+	updateLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
-import { setWorkspaceNamingState } from "../../../workspaces/workspace-naming-state";
 import {
 	createCallerFactory,
 	machineOnlyProcedure,
@@ -36,7 +46,9 @@ import {
 } from "../../index";
 import {
 	buildTerminalAgentLaunch,
+	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
 } from "../agents";
 import {
 	createLocalWorkspace,
@@ -44,10 +56,14 @@ import {
 	listLiveLocalWorkspaces,
 } from "../project/utils/create-local-workspace";
 import { getHostWorktreeBaseDir } from "../settings/worktree-location";
+import { claimWorkspaceRestore } from "../workspace-cleanup";
 import { createSession } from "../workspace-creation/procedures/create-session";
+import {
+	addBranchWorktree,
+	type BranchSourcePlan,
+} from "../workspace-creation/shared/add-branch-worktree";
 import { adoptExistingWorktree } from "../workspace-creation/shared/adopt-existing-worktree";
 import {
-	findWorktreeAtPath,
 	getWorktreeBranchAtPath,
 	listWorktreeBranches,
 } from "../workspace-creation/shared/branch-search";
@@ -71,7 +87,10 @@ import {
 } from "../workspace-creation/shared/sparse-checkout";
 import type { GitClient } from "../workspace-creation/shared/types";
 import { normalizeWorktreePath } from "../workspace-creation/shared/worktree-list";
-import { safeResolveWorktreePath } from "../workspace-creation/shared/worktree-paths";
+import {
+	prepareWorktreePath,
+	safeResolveWorktreePath,
+} from "../workspace-creation/shared/worktree-paths";
 import {
 	applyAiWorkspaceRename,
 	sanitizeBranchCandidate,
@@ -87,12 +106,13 @@ import {
 	PrBranchConflictError,
 } from "../workspace-creation/utils/pr-branch-materialize";
 import { derivePrLocalBranchName } from "../workspace-creation/utils/pr-branch-name";
+import { promptBranchSlug } from "../workspace-creation/utils/prompt-branch-slug";
 import {
 	type BaseRefFetcher,
 	resolveNewBranchStartPoint,
 } from "../workspace-creation/utils/resolve-new-branch-start-point";
 import { deduplicateBranchName } from "../workspace-creation/utils/sanitize-branch";
-import { scheduleWorkspaceNaming } from "../workspace-creation/utils/workspace-naming-job";
+import { startWorkspaceNaming } from "../workspace-creation/utils/workspace-naming-job";
 
 const createInputSchema = z
 	.object({
@@ -104,10 +124,10 @@ const createInputSchema = z
 		// of the project, so the branch/PR/worktree inputs do not apply.
 		checkout: z.enum(["worktree", "local"]).optional(),
 		// Both `name` and `branch` are optional. A typed `name` also seeds
-		// the branch when `branch` is omitted. When both are omitted with a
-		// non-empty agent prompt, creation proceeds with a friendly-random
-		// branch and an LLM rename is applied before terminals/agents
-		// start. With no prompt, the friendly-random fallback is final.
+		// the branch when `branch` is omitted. When both are omitted, the
+		// branch and its folder start as a few words of the prompt (or a
+		// friendly-random name) plus an id suffix. Background naming may
+		// rename the branch later, never the folder.
 		name: z.string().min(1).optional(),
 		branch: z.string().min(1).optional(),
 		// Use the typed branch verbatim instead of namespacing it under the
@@ -127,6 +147,7 @@ const createInputSchema = z
 		waitForSetupBeforeAgents: z.boolean().optional(),
 		command: z.string().min(1).optional(),
 		namingPrompt: z.string().min(1).optional(),
+		namingAgent: z.string().min(1).optional(),
 		id: z.string().uuid().optional(),
 		// Adopt the worktree git already has at this path instead of
 		// inferring the path from `branch`. When present, `branch` is
@@ -223,6 +244,7 @@ function findExistingWorkspaceByBranch(
 	ctx: HostServiceContext,
 	projectId: string,
 	branch: string,
+	{ unarchive }: { unarchive: boolean },
 ): CloudWorkspace | null {
 	const local = ctx.db.query.workspaces
 		.findFirst({
@@ -232,22 +254,29 @@ function findExistingWorkspaceByBranch(
 				eq(workspaces.type, "worktree"),
 				// Deletes tombstone the row instead of removing it, so a
 				// tombstone must not satisfy idempotency: matching one returns
-				// the archived row with `alreadyExists: true` and silently
+				// the destroyed row with `alreadyExists: true` and silently
 				// skips the create — no worktree, nothing in the sidebar. Its
 				// worktree is gone, so re-creating on the same branch inserts a
 				// fresh live row alongside it. The adopt path already filters
 				// these (#6383).
-				isNull(workspaces.archivedAt),
+				notTombstoned,
 			),
 		})
 		.sync();
+	if (!local) return null;
 	if (
-		local &&
 		normalizeWorktreePath(local.worktreePath) ===
-			normalizeWorktreePath(requireLocalProject(ctx, projectId).repoPath)
+		normalizeWorktreePath(requireLocalProject(ctx, projectId).repoPath)
 	)
 		return null;
-	return local ? toCloudShape(local, ctx.organizationId) : null;
+	// A user-archived row does satisfy idempotency — its worktree and branch
+	// are intact — but the caller asked to open this branch, so hand it back
+	// live rather than pointing them at an archived workspace.
+	if (unarchive && isUserArchived(local)) {
+		const restored = unarchiveLocalWorkspace(ctx, local.id, "workspace-create");
+		return toCloudShape(restored ?? local, ctx.organizationId);
+	}
+	return toCloudShape(local, ctx.organizationId);
 }
 
 interface PrMetadata {
@@ -326,12 +355,6 @@ async function getLocalBranchHead(
 	} catch {
 		return null;
 	}
-}
-
-export interface BranchSourcePlan {
-	branch: string;
-	startPoint: ResolvedRef;
-	usedExistingBranch: boolean;
 }
 
 /** Base-ref fetch for workspace creation, executed in the worker pool so the
@@ -419,91 +442,6 @@ function isBranchInUseByWorktreeError(err: unknown): boolean {
 		lower.includes("is already used by worktree") ||
 		lower.includes("already checked out")
 	);
-}
-
-export async function addBranchWorktree(args: {
-	git: GitClient;
-	plan: BranchSourcePlan;
-	worktreePath: string;
-	sparsePaths: string[];
-}): Promise<void> {
-	const { git, plan, worktreePath, sparsePaths } = args;
-
-	// Post-checkout hooks run after the checkout itself, so a hook that exits
-	// non-zero fails the operation with the worktree fully in place. Every
-	// branch case below checks out `plan.branch`, so registered-at-path with
-	// that branch is the ground truth. Handed to addWorktreeWithSparseCheckout
-	// so it applies to whichever command actually performs the checkout —
-	// the plain add below, or the sparse path's explicit `checkout` step.
-	const hookTolerance = {
-		context: `Worktree created at ${worktreePath}`,
-		didSucceed: async () => {
-			if (!(await findWorktreeAtPath(git, worktreePath, plan.branch))) {
-				return false;
-			}
-			try {
-				// The worktree list can report a branch for a half-created
-				// worktree; require a resolvable HEAD in the worktree itself.
-				await git.raw(["-C", worktreePath, "rev-parse", "--verify", "HEAD"]);
-				return true;
-			} catch {
-				return false;
-			}
-		},
-	};
-
-	if (plan.usedExistingBranch) {
-		// Existing branch — check it out into a fresh worktree. Remote-tracking
-		// refs need explicit --track + -b so the worktree gets a real local
-		// branch, not detached HEAD.
-		await addWorktreeWithSparseCheckout({
-			git,
-			worktreeArgs:
-				plan.startPoint.kind === "remote-tracking"
-					? [
-							"--track",
-							"-b",
-							plan.branch,
-							worktreePath,
-							plan.startPoint.remoteShortName,
-						]
-					: [
-							worktreePath,
-							plan.startPoint.kind === "head"
-								? "HEAD"
-								: plan.startPoint.shortName,
-						],
-			worktreePath,
-			sparsePaths,
-			logPrefix: "[workspaces.create]",
-			hookTolerance,
-		});
-		return;
-	}
-
-	// New branch from start point. --no-track keeps `git pull` and
-	// ahead/behind counts pointing at the branch's own upstream once
-	// push.autoSetupRemote sets it on first push.
-	const startPointArg =
-		plan.startPoint.kind === "head"
-			? "HEAD"
-			: plan.startPoint.kind === "remote-tracking"
-				? plan.startPoint.remoteShortName
-				: plan.startPoint.shortName;
-	await addWorktreeWithSparseCheckout({
-		git,
-		worktreeArgs: [
-			"--no-track",
-			"-b",
-			plan.branch,
-			worktreePath,
-			startPointArg,
-		],
-		worktreePath,
-		sparsePaths,
-		logPrefix: "[workspaces.create]",
-		hookTolerance,
-	});
 }
 
 async function recordBaseBranchConfig(args: {
@@ -606,6 +544,152 @@ async function registerLocalWorkspace(args: {
 	return toCloudShape(localRow, ctx.organizationId);
 }
 
+/**
+ * Bring a deleted or merged workspace back on its original branch and path.
+ * Only committed work returns: the delete removed the folder, so the setup
+ * script runs again in the new worktree.
+ */
+async function restoreArchivedWorkspace(
+	ctx: HostServiceContext,
+	workspaceId: string,
+): Promise<CloudWorkspace> {
+	const row = getLocalWorkspace(ctx.db, workspaceId);
+	if (!row) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: `Workspace not found: ${workspaceId}`,
+		});
+	}
+	if (row.archivedAt == null) return toCloudShape(row, ctx.organizationId);
+	if (isUserArchived(row)) {
+		const unarchived = unarchiveLocalWorkspace(
+			ctx,
+			workspaceId,
+			"workspaces-page",
+		);
+		return toCloudShape(unarchived ?? row, ctx.organizationId);
+	}
+	const release = claimWorkspaceRestore(workspaceId);
+	if (!release) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: "This workspace is already being restored or deleted",
+		});
+	}
+	try {
+		const recreated = await recreateArchivedCheckout(ctx, row);
+		restoreLocalWorkspaceTombstone(ctx, workspaceId, LIVE_ARCHIVE_STATE);
+		if (recreated) {
+			try {
+				const { warning } = await startSetupTerminalIfPresent({
+					ctx,
+					workspaceId,
+				});
+				if (warning) {
+					console.warn(`[workspaces.restore] setup warning: ${warning}`);
+				}
+			} catch (err) {
+				console.warn("[workspaces.restore] setup terminal failed:", err);
+			}
+		}
+	} finally {
+		release();
+	}
+	const restored = getLocalWorkspace(ctx.db, workspaceId) ?? row;
+	return toCloudShape(restored, ctx.organizationId);
+}
+
+/** Returns true when a new worktree was checked out. */
+async function recreateArchivedCheckout(
+	ctx: HostServiceContext,
+	row: HostWorkspaceRow,
+): Promise<boolean> {
+	if (row.type === "session" || !row.projectId) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "Session workspaces cannot be restored",
+		});
+	}
+	const project = requireLocalProject(ctx, row.projectId);
+	const repoPath = requireProjectRepoPath(project);
+	if (
+		row.type === "local" ||
+		normalizeWorktreePath(row.worktreePath) === normalizeWorktreePath(repoPath)
+	) {
+		return false;
+	}
+
+	const liveOnBranch = findExistingWorkspaceByBranch(
+		ctx,
+		row.projectId,
+		row.branch,
+		{ unarchive: false },
+	);
+	if (liveOnBranch) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `Branch "${row.branch}" is already open in workspace "${liveOnBranch.name}"`,
+		});
+	}
+
+	const remoteName = project.remoteName ?? "origin";
+	let result: RestoreWorktreeResult;
+	try {
+		result = await getHostWorkerPool().run(
+			gitRestoreWorktreeTask,
+			{
+				repoPath,
+				worktreePath: row.worktreePath,
+				branch: row.branch,
+				remoteName,
+				sparsePaths: parseSparseCheckoutPaths(project.sparseCheckoutPaths),
+				gitEnv: await createGitEnvResolver(ctx.credentials)(repoPath),
+			},
+			{ timeoutMs: 120_000 },
+		);
+	} catch (err) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: err instanceof Error ? err.message : "Failed to add worktree",
+		});
+	}
+
+	switch (result.kind) {
+		case "restored":
+		case "already-registered":
+			if (result.worktreePath !== row.worktreePath) {
+				updateLocalWorkspace(ctx, row.id, {
+					worktreePath: result.worktreePath,
+				});
+			}
+			return result.kind === "restored";
+		case "registered-elsewhere":
+			throw new TRPCError({
+				code: "CONFLICT",
+				message: `Branch "${row.branch}" is checked out at ${result.path}`,
+			});
+		case "path-occupied":
+			throw new TRPCError({
+				code: "CONFLICT",
+				message: `A folder already exists at ${row.worktreePath}`,
+			});
+		case "branch-missing":
+			throw userError({
+				code: "NOT_FOUND",
+				message: `Branch "${row.branch}" is not on this device or on ${remoteName}. Only pushed commits can be restored.`,
+				i18nKey: "serverError.workspaces.restoreBranchMissing",
+				params: { branch: row.branch, remote: remoteName },
+			});
+		case "fetch-failed":
+			throw userError({
+				code: "BAD_GATEWAY",
+				message: `Could not reach ${remoteName} to look for branch "${row.branch}". Check your connection and access to ${remoteName}, then try again.`,
+				i18nKey: "serverError.workspaces.restoreFetchFailed",
+				params: { branch: row.branch, remote: remoteName },
+			});
+	}
+}
+
 export const workspacesRouter = router({
 	createSession,
 	create: machineOnlyProcedure
@@ -622,6 +706,9 @@ export const workspacesRouter = router({
 			}
 		})
 		.mutation(async ({ ctx, input }) => {
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
@@ -654,6 +741,9 @@ export const workspacesRouter = router({
 					};
 				}
 			}
+			for (const launch of input.agents ?? []) {
+				validateChatLaunchOptions(launch);
+			}
 
 			const composerPrompt =
 				input.agents?.[0]?.prompt?.trim() || input.namingPrompt?.trim() || "";
@@ -662,7 +752,7 @@ export const workspacesRouter = router({
 				input.worktreePath === undefined &&
 				input.name === undefined &&
 				!!composerPrompt;
-			const namingAgent = input.agents?.[0]?.agent;
+			const namingAgent = input.agents?.[0]?.agent ?? input.namingAgent;
 
 			const git = await ctx.git(repoPath);
 			const fetchBaseRefOffLoop = createWorkerBaseRefFetcher(ctx, repoPath);
@@ -767,6 +857,7 @@ export const workspacesRouter = router({
 						ctx,
 						input.projectId,
 						resolvedBranch,
+						{ unarchive: true },
 					);
 					if (existing) {
 						workspaceRow = existing;
@@ -823,7 +914,7 @@ export const workspacesRouter = router({
 								: `Inspect with \`git log ${resolvedBranch}\`, then \`git branch -D ${resolvedBranch}\` if safe.`;
 							throw new TRPCError({
 								code: "CONFLICT",
-								message: `Local branch "${resolvedBranch}" exists outside Superset and points at a different commit than PR #${input.pr} (local ${localOid.slice(0, 7)}, PR ${prMetadata.headRefOid.slice(0, 7)}). ${cleanupHint}`,
+								message: `Local branch "${resolvedBranch}" exists outside Paradev and points at a different commit than PR #${input.pr} (local ${localOid.slice(0, 7)}, PR ${prMetadata.headRefOid.slice(0, 7)}). ${cleanupHint}`,
 							});
 						}
 
@@ -845,12 +936,13 @@ export const workspacesRouter = router({
 							workspaceRow = result.workspace;
 							alreadyExists = result.alreadyExists;
 						} else {
-							worktreePath = safeResolveWorktreePath(
-								worktreesFolder,
-								resolvedBranch,
-								worktreeBaseDir,
+							worktreePath = await prepareWorktreePath(
+								safeResolveWorktreePath(
+									worktreesFolder,
+									resolvedBranch,
+									worktreeBaseDir,
+								),
 							);
-							mkdirSync(dirname(worktreePath), { recursive: true });
 
 							const prWorktreePath = worktreePath;
 							const rollbackWorktree = async () => {
@@ -1069,7 +1161,8 @@ export const workspacesRouter = router({
 						: "";
 					const suffix = (input.id ?? randomUUID()).slice(0, 8);
 					const candidate =
-						typedNameSlug || `${generateFriendlyBranchName()}-${suffix}`;
+						typedNameSlug ||
+						`${promptBranchSlug(composerPrompt) ?? generateFriendlyBranchName()}-${suffix}`;
 					automaticBranch = !input.name;
 					const prefixed = prefix ? `${prefix}/${candidate}` : candidate;
 					resolvedBranch = deduplicateBranchName(prefixed, existing);
@@ -1084,6 +1177,7 @@ export const workspacesRouter = router({
 					ctx,
 					input.projectId,
 					resolvedBranch,
+					{ unarchive: true },
 				);
 				if (existing) {
 					workspaceRow = existing;
@@ -1117,12 +1211,13 @@ export const workspacesRouter = router({
 						workspaceRow = result.workspace;
 						alreadyExists = result.alreadyExists;
 					} else {
-						worktreePath = safeResolveWorktreePath(
-							worktreesFolder,
-							resolvedBranch,
-							worktreeBaseDir,
+						worktreePath = await prepareWorktreePath(
+							safeResolveWorktreePath(
+								worktreesFolder,
+								resolvedBranch,
+								worktreeBaseDir,
+							),
 						);
-						mkdirSync(dirname(worktreePath), { recursive: true });
 
 						// Bind the rollback target at definition. The outer
 						// `worktreePath` is reassigned to the existing path on
@@ -1236,13 +1331,16 @@ export const workspacesRouter = router({
 			}
 
 			if (!alreadyExists && wantAi) {
-				setWorkspaceNamingState(ctx.db, workspaceRow.id, {
+				const chat =
+					input.agents?.[0]?.surface === "chat" &&
+					!localProject.namingInstructions?.trim();
+				startWorkspaceNaming(ctx, workspaceRow.id, {
 					prompt: composerPrompt,
 					attempts: 0,
 					branch: automaticBranch && worktreePath ? workspaceRow.branch : null,
 					agent: namingAgent ?? null,
+					chat,
 				});
-				scheduleWorkspaceNaming(ctx, workspaceRow.id);
 			}
 
 			const terminalsResult: Array<{ terminalId: string; label?: string }> = [];
@@ -1256,9 +1354,14 @@ export const workspacesRouter = router({
 			// command up-front; if it fails (unknown agent, missing attachment) fall
 			// back to the parallel dispatch, which surfaces the error in the agents
 			// result.
-			let chainAgent: { fullCommand: string; label: string } | null = null;
+			let chainAgent: ReturnType<typeof buildTerminalAgentLaunch> | null = null;
 			const soleLaunch = sugarLaunches.length === 1 ? sugarLaunches[0] : null;
-			if (!alreadyExists && input.waitForSetupBeforeAgents && soleLaunch) {
+			if (
+				!alreadyExists &&
+				input.waitForSetupBeforeAgents &&
+				soleLaunch &&
+				soleLaunch.surface !== "chat"
+			) {
 				try {
 					chainAgent = buildTerminalAgentLaunch(ctx.db, {
 						workspaceId: workspaceRow.id,
@@ -1314,6 +1417,9 @@ export const workspacesRouter = router({
 						sessionId: terminal.id,
 						label: chainAgent.label,
 					};
+					trackTerminalAgentLaunched(ctx, chainAgent.config, {
+						workspaceId: workspaceRow.id,
+					});
 				}
 			}
 
@@ -1388,7 +1494,7 @@ export const workspacesRouter = router({
 	 */
 	createEnqueued: protectedProcedure
 		.input(createInputSchema)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const workspaceId = input.id;
 			if (!workspaceId) {
 				throw new TRPCError({
@@ -1396,6 +1502,9 @@ export const workspacesRouter = router({
 					message: "createEnqueued requires a client-minted `id`",
 				});
 			}
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
@@ -1451,6 +1560,17 @@ export const workspacesRouter = router({
 			}),
 	),
 
+	/**
+	 * Bring back an archived (deleted or merged) workspace: re-create its
+	 * worktree from the branch, or the linked PR's head when the branch is
+	 * gone, then un-archive the row.
+	 */
+	restore: protectedProcedure
+		.input(z.object({ workspaceId: z.string() }))
+		.mutation(async ({ ctx, input }) => ({
+			workspace: await restoreArchivedWorkspace(ctx, input.workspaceId),
+		})),
+
 	aiRename: protectedProcedure
 		.input(
 			z.object({
@@ -1469,9 +1589,7 @@ export const workspacesRouter = router({
 			// AI rename also renames the git branch against the project repo;
 			// session workspaces (null projectId) have neither.
 			const project = local.projectId
-				? ctx.db.query.projects
-						.findFirst({ where: eq(projects.id, local.projectId) })
-						.sync()
+				? getProjectIncludingDeleted(ctx.db, local.projectId)
 				: undefined;
 			if (!project) {
 				throw new TRPCError({

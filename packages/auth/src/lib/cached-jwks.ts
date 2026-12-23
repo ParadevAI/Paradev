@@ -3,9 +3,9 @@ import type { Jwk } from "better-auth/plugins/jwt";
 
 /**
  * The jwt plugin reads the whole `jwks` table every time it mints a token, and
- * it mints one on every `/get-session` to set the `set-auth-jwt` header. That
- * is a database round trip on every authenticated request in the product for a
- * key set that only changes when a key is created.
+ * it mints one on every HTTP `/get-session` to set the `set-auth-jwt` header.
+ * That is a database round trip on every client session read for a key set
+ * that only changes when a key is created.
  *
  * Disabling the header instead would be cheaper still, but the desktop and
  * mobile clients read it opportunistically to refresh their token

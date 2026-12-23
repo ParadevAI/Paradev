@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuRefreshCw } from "react-icons/lu";
@@ -8,6 +9,8 @@ interface WorkItemDetailStateProps {
 	isLoading?: boolean;
 	isError?: boolean;
 	onRetry?: () => void;
+	/** What fixes the failure, offered beside "Try again". */
+	action?: { label: string; onClick: () => void };
 }
 
 export function WorkItemDetailState({
@@ -15,6 +18,7 @@ export function WorkItemDetailState({
 	isLoading = false,
 	isError = false,
 	onRetry,
+	action,
 }: WorkItemDetailStateProps) {
 	return (
 		<div
@@ -27,13 +31,25 @@ export function WorkItemDetailState({
 			aria-live="polite"
 		>
 			{isLoading && (
-				<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+				<SpinningIcon
+					icon={LuRefreshCw}
+					className="size-4 animate-spin motion-reduce:animate-none"
+				/>
 			)}
 			<span className="max-w-prose text-wrap-pretty">{message}</span>
-			{onRetry && (
-				<Button variant="outline" size="sm" onClick={onRetry}>
-					<Trans>Try again</Trans>
-				</Button>
+			{(action || onRetry) && (
+				<div className="flex items-center gap-2">
+					{action && (
+						<Button size="sm" onClick={action.onClick}>
+							{action.label}
+						</Button>
+					)}
+					{onRetry && (
+						<Button variant="outline" size="sm" onClick={onRetry}>
+							<Trans>Try again</Trans>
+						</Button>
+					)}
+				</div>
 			)}
 		</div>
 	);

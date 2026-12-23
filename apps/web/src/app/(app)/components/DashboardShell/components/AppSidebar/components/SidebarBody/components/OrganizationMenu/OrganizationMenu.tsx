@@ -16,6 +16,7 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
@@ -33,15 +34,16 @@ export function OrganizationMenu() {
 	const queryClient = useQueryClient();
 	const [actionInFlight, setActionInFlight] = useState(false);
 
-	const { data: organizations } = useQuery(
+	const { data: organizations, isPending: organizationsPending } = useQuery(
 		trpc.user.myOrganizations.queryOptions(),
 	);
 	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
 
 	const isPro = isPaidPlan(activePlan?.plan);
+	const planName = activePlan?.planTier ?? activePlan?.plan;
 	const planLabel =
-		isPro && activePlan?.plan
-			? activePlan.plan.charAt(0).toUpperCase() + activePlan.plan.slice(1)
+		isPro && planName
+			? planName.charAt(0).toUpperCase() + planName.slice(1)
 			: null;
 
 	const user = session?.user;
@@ -50,7 +52,7 @@ export function OrganizationMenu() {
 		(org) => org.id === activeOrganizationId,
 	);
 	const displayName =
-		activeOrganization?.name ?? user?.name ?? t({ message: "Organization" });
+		activeOrganization?.name ?? t({ message: "Organization" });
 
 	const runAction = async (
 		action: () => Promise<void>,
@@ -98,18 +100,27 @@ export function OrganizationMenu() {
 				<button
 					type="button"
 					className="group flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
-					aria-label={t({ message: "Organization menu" })}
 				>
-					<Avatar className="size-4 shrink-0 rounded">
-						<AvatarImage
-							src={activeOrganization?.logo ?? undefined}
-							alt={displayName}
-						/>
-						<AvatarFallback className="rounded text-[9px]">
-							{displayName.charAt(0)}
-						</AvatarFallback>
-					</Avatar>
-					<span className="truncate">{displayName}</span>
+					<span className="sr-only">{t({ message: "Organization menu" })}</span>
+					{organizationsPending ? (
+						<>
+							<Skeleton className="size-4 shrink-0 rounded" />
+							<Skeleton className="h-3 w-24" />
+						</>
+					) : (
+						<>
+							<Avatar aria-hidden className="size-4 shrink-0 rounded">
+								<AvatarImage
+									src={activeOrganization?.logo ?? undefined}
+									alt=""
+								/>
+								<AvatarFallback className="rounded text-[9px]">
+									{displayName.charAt(0)}
+								</AvatarFallback>
+							</Avatar>
+							<span className="truncate">{displayName}</span>
+						</>
+					)}
 					{planLabel && (
 						<Badge
 							variant="default"
@@ -149,11 +160,8 @@ export function OrganizationMenu() {
 											handleSwitchOrganization(org.id);
 										}}
 									>
-										<Avatar className="size-4 rounded">
-											<AvatarImage
-												src={org.logo ?? undefined}
-												alt={org.name ?? t({ message: "Organization" })}
-											/>
+										<Avatar aria-hidden className="size-4 rounded">
+											<AvatarImage src={org.logo ?? undefined} alt="" />
 											<AvatarFallback className="rounded text-[8px]">
 												{org.name?.charAt(0) ?? "O"}
 											</AvatarFallback>

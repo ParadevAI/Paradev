@@ -1,6 +1,7 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import { useState } from "react";
 import { env } from "@/env";
@@ -26,8 +27,10 @@ export function AcceptInvitationButton({
 				const data = JSON.parse(text) as {
 					error?: string;
 					message?: string;
+					data?: { i18nKey?: unknown };
 				};
 
+				if (data.data?.i18nKey) return errorMessage(data, data.error);
 				if (data.error) return data.error;
 				if (data.message) return data.message;
 			} catch {

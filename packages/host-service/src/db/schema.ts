@@ -11,6 +11,7 @@ import {
 	text,
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import type { ArchiveReason } from "../workspaces/archive-state";
 
 export const terminalSessions = sqliteTable(
 	"terminal_sessions",
@@ -143,6 +144,9 @@ export const hostSettings = sqliteTable("host_settings", {
 	// inject (CLAUDE_CONFIG_DIR / CODEX_HOME). Null = the system default login.
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
+	// Days a user-archived workspace is kept before it is deleted; 0 deletes it
+	// once it has stopped, -1 keeps it 1 hour. Null = the default.
+	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
 });
 
 export const pullRequests = sqliteTable(
@@ -233,7 +237,7 @@ export const workspaces = sqliteTable(
 	{
 		id: text().primaryKey(),
 		// Null = a project-less "session" workspace (managed folder under
-		// ~/.superset/sessions, its own standalone git repo).
+		// ~/.paradev/sessions, its own standalone git repo).
 		projectId: text("project_id").references(() => projects.id, {
 			onDelete: "cascade",
 		}),
@@ -278,11 +282,16 @@ export const workspaces = sqliteTable(
 		lastActivityAt: integer("last_activity_at").$defaultFn(() => Date.now()),
 		// Null = local changes not yet pushed to the cloud mirror (dual-write
 		// era only; the column and reconciler go away in R3).
-		// Tombstone: null = live. Set at the destroy commit point; rows are
-		// kept forever and surface on the board's Merged/Deleted columns.
+		// Null = live in the sidebar. Set two ways, told apart by the reason
+		// (see workspaces/archive-state.ts): destroy's tombstone ("merged" |
+		// "deleted"; rows kept forever for the board's Merged/Deleted history)
+		// and the user's reversible Archive ("user"; worktree, branch, and
+		// terminals stay, and Unarchive clears both columns again).
 		archivedAt: integer("archived_at"),
-		// "merged" when the linked PR was merged at destroy time.
-		archiveReason: text("archive_reason").$type<"merged" | "deleted">(),
+		archiveReason: text("archive_reason").$type<ArchiveReason>(),
+		// Set when a user archive ran the teardown; Unarchive then runs setup
+		// again and clears it, and delete does not run teardown a second time.
+		teardownRanAt: integer("teardown_ran_at"),
 	},
 	(table) => [
 		index("workspaces_project_id_idx").on(table.projectId),
@@ -294,6 +303,19 @@ export const workspaces = sqliteTable(
 		),
 		index("workspaces_pull_request_id_idx").on(table.pullRequestId),
 	],
+);
+
+// An older host may restore and re-archive the same workspace. Only a matching
+// archivedAt carries the default from this archive.
+export const workspaceArchiveDefaults = sqliteTable(
+	"workspace_archive_defaults",
+	{
+		workspaceId: text("workspace_id")
+			.primaryKey()
+			.references(() => workspaces.id, { onDelete: "cascade" }),
+		archivedAt: integer("archived_at").notNull(),
+		retentionHours: integer("retention_hours").notNull(),
+	},
 );
 
 /**
@@ -395,3 +417,29 @@ export const workspacePullRequests = sqliteTable(
 		index("workspace_pull_requests_workspace_idx").on(table.workspaceId),
 	],
 );
+
+export type MobileDevicePlatform = "ios" | "android";
+
+/**
+ * Simulators and emulators this host booted for a Mobile pane. It shuts them
+ * down once no pane shows them; the rows outlive a crash so the next start
+ * can do the same.
+ */
+export const mobileOwnedDevices = sqliteTable(
+	"mobile_owned_devices",
+	{
+		platform: text().$type<MobileDevicePlatform>().notNull(),
+		deviceKey: text("device_key").notNull(),
+		bootedAt: integer("booted_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.platform, table.deviceKey] })],
+);
+
+export const mobileLastDevices = sqliteTable("mobile_last_devices", {
+	workspaceId: text("workspace_id")
+		.primaryKey()
+		.references(() => workspaces.id, { onDelete: "cascade" }),
+	platform: text().$type<MobileDevicePlatform>().notNull(),
+	deviceKey: text("device_key").notNull(),
+	pickedAt: integer("picked_at").notNull(),
+});

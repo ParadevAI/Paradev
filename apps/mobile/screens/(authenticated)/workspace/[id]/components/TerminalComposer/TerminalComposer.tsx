@@ -2,15 +2,19 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	Composer,
 	type ComposerHandle,
+	type ComposerMenuOption,
+	type ComposerModeOption,
 	type ComposerQuickKey,
 	type ComposerQuickKeysAction,
-	type ComposerSessionTab,
 	type ComposerSlashCommand,
 } from "@superset/composer";
 import type { SlashCommand } from "@superset/shared/slash-commands";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { Alert, View } from "react-native";
-import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
+import { Alert, StyleSheet, View } from "react-native";
+import type {
+	PromptInputAttachmentItem,
+	PromptInputMessage,
+} from "@/components/ai-elements/prompt-input";
 import { errorCopy } from "@/lib/errors";
 import { posthog } from "@/lib/posthog";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
@@ -38,7 +42,10 @@ interface TerminalComposerProps {
 	workspaceId: string;
 	placeholder?: string;
 	/** Submit the current draft to the PTY. Rejects if it never got there. */
-	onSubmit: (text: string) => Promise<void>;
+	onSubmit: (
+		text: string,
+		attachments?: PromptInputAttachmentItem[],
+	) => Promise<void>;
 	onQuickKey: (key: TerminalQuickKey) => void;
 	/** Where attachments land; null while the workspace or host is unresolved. */
 	attachmentTarget: TerminalAttachmentTarget | null;
@@ -54,21 +61,6 @@ interface TerminalComposerProps {
 	 * how the panel stays hidden there.
 	 */
 	slashCommands: SlashCommand[];
-	/**
-	 * The workspace's sessions, drawn by the composer above the quick keys.
-	 * Empty hides the strip — a workspace with nothing running has its own
-	 * empty state, which already carries a way to start one.
-	 */
-	sessionTabs: ComposerSessionTab[];
-	onSessionTabPress: (terminalId: string) => void;
-	/** Close was chosen. Nothing is dead yet — this is where the confirm goes. */
-	onSessionTabClose: (terminalId: string) => void;
-	/** Rename was chosen from the press-and-hold menu. */
-	onSessionTabRename: (terminalId: string) => void;
-	/** Copy id was chosen from the press-and-hold menu. */
-	onSessionTabCopyId: (terminalId: string) => void;
-	onNewSessionPress: () => void;
-	onAllSessionsPress: () => void;
 	/**
 	 * The static chip beside the quick keys — this workspace's pull requests.
 	 * Omitted when it has none, which is also how a workspace that never
@@ -86,6 +78,20 @@ interface TerminalComposerProps {
 	selectActive: boolean;
 	selectHasSelection: boolean;
 	onCopySelection: () => void;
+	/** A chat takes whole messages, so the terminal keys have nothing to do. */
+	hideQuickKeys?: boolean;
+	modeOptions?: ComposerModeOption[];
+	selectedModeId?: string;
+	onModeSelect?: (modeId: string) => void;
+	/** The open chat's model with its agent's logo, then its permission mode. Each opens a sheet. */
+	selectedModel?: ComposerMenuOption;
+	onModelPress?: () => void;
+	launchOptions?: ComposerMenuOption[];
+	onLaunchOptionPress?: () => void;
+	canStop?: boolean;
+	onStop?: () => void;
+	/** Hand attachments over as they are, not as worktree paths. */
+	sendsAttachments?: boolean;
 }
 
 /**
@@ -109,13 +115,6 @@ export const TerminalComposer = forwardRef<
 		attachmentTarget,
 		allowAttachments,
 		slashCommands,
-		sessionTabs,
-		onSessionTabPress,
-		onSessionTabClose,
-		onSessionTabRename,
-		onSessionTabCopyId,
-		onNewSessionPress,
-		onAllSessionsPress,
 		quickKeysAction,
 		onQuickKeysActionPress,
 		onActiveChange,
@@ -123,6 +122,17 @@ export const TerminalComposer = forwardRef<
 		selectActive,
 		selectHasSelection,
 		onCopySelection,
+		hideQuickKeys = false,
+		modeOptions,
+		selectedModeId,
+		onModeSelect,
+		selectedModel,
+		onModelPress,
+		launchOptions,
+		onLaunchOptionPress,
+		canStop,
+		onStop,
+		sendsAttachments = false,
 	},
 	ref,
 ) {
@@ -151,26 +161,29 @@ export const TerminalComposer = forwardRef<
 	const writeAttachments = useWriteTerminalAttachments();
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
-	const quickKeys: ComposerQuickKey[] = selectActive
-		? selectHasSelection
-			? [
-					{
-						id: COPY_SELECTION_KEY,
-						label: t({
-							message: "Copy Selection",
-						}),
-					},
-				]
-			: []
-		: QUICK_KEYS.map((key) => ({
-				id: key.id,
-				label: key.label,
-				symbol: key.symbol,
-				divider: key.divider,
-			}));
+	const quickKeys: ComposerQuickKey[] = hideQuickKeys
+		? []
+		: selectActive
+			? selectHasSelection
+				? [
+						{
+							id: COPY_SELECTION_KEY,
+							label: t({
+								message: "Copy Selection",
+							}),
+						},
+					]
+				: []
+			: QUICK_KEYS.map((key) => ({
+					id: key.id,
+					label: key.label,
+					symbol: key.symbol,
+					divider: key.divider,
+				}));
 
 	const submit = async ({ text, attachments: files }: PromptInputMessage) => {
 		let body = text;
+		let sent: PromptInputAttachmentItem[] | undefined;
 		// The tray is shared across tabs, so files attached in an agent session
 		// are still there after switching to a plain shell — which would execute
 		// the paths rather than read them. `allowAttachments` has to gate the
@@ -184,18 +197,22 @@ export const TerminalComposer = forwardRef<
 				);
 				return;
 			}
-			// A PTY takes bytes, not files: the agent gets the attachments as
-			// worktree-relative paths appended to the message. The hook alerts on
-			// its own failures.
-			const paths = await writeAttachments
-				.mutateAsync({ target: attachmentTarget, attachments: files })
-				.catch(() => null);
-			if (!paths) return;
-			body = text ? `${text}\n\n${paths.join("\n")}` : paths.join("\n");
+			if (sendsAttachments) {
+				sent = files;
+			} else {
+				// A PTY takes bytes, not files: the agent gets the attachments as
+				// worktree-relative paths appended to the message. The hook alerts
+				// on its own failures.
+				const paths = await writeAttachments
+					.mutateAsync({ target: attachmentTarget, attachments: files })
+					.catch(() => null);
+				if (!paths) return;
+				body = text ? `${text}\n\n${paths.join("\n")}` : paths.join("\n");
+			}
 		}
 		setIsSubmitting(true);
 		try {
-			await onSubmit(body);
+			await onSubmit(body, sent);
 			posthog.capture("terminal_rich_input_submitted", {
 				workspace_id: workspaceId,
 				message_length: text.trim().length,
@@ -220,7 +237,9 @@ export const TerminalComposer = forwardRef<
 	};
 
 	return (
-		<View>
+		// Fills the screen: the Android composer is a React Native overlay and
+		// sizes itself from this view. The iOS one draws in its own overlay.
+		<View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
 			<Composer
 				ref={composerRef}
 				placeholder={
@@ -234,36 +253,20 @@ export const TerminalComposer = forwardRef<
 				// while typing the next command is the whole point of this screen.
 				backdrop="passthrough"
 				autocapitalization="never"
+				// More of the transcript stays visible when the composer is
+				// collapsed to its minimum, unlike the home screen's generous floor.
+				compactEditor
+				modeOptions={modeOptions}
+				selectedModeId={selectedModeId}
+				onModeSelect={onModeSelect}
+				selectedModel={selectedModel}
+				onModelPress={onModelPress}
+				launchOptions={launchOptions}
+				onLaunchOptionPress={onLaunchOptionPress}
+				canStop={canStop}
+				onStop={onStop}
 				showAttachments={allowAttachments}
 				quickKeys={quickKeys}
-				sessionTabs={sessionTabs}
-				// Translated here because the composer has no catalog of its own.
-				sessionTabLabels={{
-					rename: t({
-						message: "Rename session",
-					}),
-					copyId: t({
-						message: "Copy session ID",
-					}),
-					close: t({
-						message: "Close session",
-					}),
-					newSession: t({
-						message: "New session",
-					}),
-					allSessions: t({
-						message: "Manage sessions",
-					}),
-					scrollToStart: t({
-						message: "Scroll to the first session",
-					}),
-				}}
-				onSessionTabPress={onSessionTabPress}
-				onSessionTabClose={onSessionTabClose}
-				onSessionTabRename={onSessionTabRename}
-				onSessionTabCopyId={onSessionTabCopyId}
-				onNewSessionPress={onNewSessionPress}
-				onAllSessionsPress={onAllSessionsPress}
 				quickKeysAction={quickKeysAction}
 				onQuickKeysActionPress={onQuickKeysActionPress}
 				slashCommands={slashCommands.map(

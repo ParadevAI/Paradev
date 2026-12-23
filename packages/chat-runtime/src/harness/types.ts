@@ -1,7 +1,10 @@
+import type { ChatSelections } from "@superset/chat/core";
 import type {
 	Decision,
 	Delta,
+	DiscoverSessionsResult,
 	Item,
+	SessionConfigOption,
 	SessionState,
 	Turn,
 	UserContent,
@@ -13,18 +16,72 @@ export type AdapterEvent =
 	| { kind: "turn"; turn: Turn }
 	| { kind: "session"; session: Partial<SessionState> };
 
-export type HarnessStartOptions = {
+export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
+
+/** Images and inline audio use base64 data. Files without inline content go by path. */
+export type ResolvedAttachment = {
+	path: string;
+	mimeType: string;
+	data: string;
+	text?: string;
+};
+
+/** Null when the bytes cannot be had: the adapter tells the agent so. */
+export type ResolveAttachment = (
+	part: AttachmentPart,
+	inline?: { audio: boolean; text: boolean; usedBytes: number },
+) => Promise<ResolvedAttachment | null>;
+
+export type ForkCut = { upToMessageId: string };
+
+export type HarnessStartOptions = ChatSelections & {
 	cwd: string;
-	modeId?: string;
-	modelId?: string;
-	resume?: { harnessSessionId: string };
+	/** `quiet` loads the agent's history without replaying it as items. */
+	resume?: { harnessSessionId: string; quiet?: boolean };
+	/**
+	 * Opens a copy of `harnessSessionId` that this session's own agent process
+	 * makes. Codex lets only the process that made a copy write to it.
+	 */
+	fork?: { harnessSessionId: string; cut?: ForkCut; quiet?: boolean };
+};
+
+/** Asks a harness for its own history. Must not open a session. */
+export type DiscoverNativeSessionsInput = {
+	cwd: string;
+	cursor?: string;
+};
+
+export type DiscoveredModels = {
+	configOptions: SessionConfigOption[];
+	availableModels?: { modelId: string; name: string }[];
 };
 
 export interface HarnessAdapter {
+	discoverModels?(cwd: string): Promise<DiscoveredModels>;
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;
+	canSteer?(): boolean;
+	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
+	steer?(content: UserContent[]): Promise<boolean>;
 	respondToApproval(approvalId: string, decision: Decision): void;
-	setMode(modeId: string): void;
+	/** Resolves false when the agent refused the mode. */
+	setMode(modeId: string): Promise<boolean>;
+	/** The start model, effort and mode the agent took. */
+	startSelections?(): Promise<ChatSelections>;
+	/** Resolves false when the agent refused the change. */
+	setConfigOption?(configId: string, value: string): Promise<boolean>;
+	/** Whether a new session of this agent can start as a `fork` of this one. */
+	canFork?(cut?: ForkCut): boolean;
+	stopBackgroundTask?(taskId: string): Promise<boolean>;
+	steerSubagent?(taskId: string, content: UserContent[]): Promise<boolean>;
+	backgroundSubagent?(taskId: string): Promise<boolean>;
+	/**
+	 * Lists the harness's own sessions. Absent when this harness has no native
+	 * history. `supported: false` means the process answered but cannot list.
+	 */
+	discoverSessions?(
+		input: DiscoverNativeSessionsInput,
+	): Promise<DiscoverSessionsResult>;
 	dispose(): Promise<void>;
 }

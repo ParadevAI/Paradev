@@ -8,15 +8,18 @@ import { TRPCError } from "@trpc/server";
 import { isNull } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../../db/schema";
+import { primeLaunchCatalogs } from "../../../../model-catalog/catalog";
 import type { HostServiceContext } from "../../../../types";
 import {
 	getLocalWorkspace,
 	insertLocalWorkspace,
 	toCloudShape,
 } from "../../../../workspaces/local-workspace-store";
-import { setWorkspaceNamingState } from "../../../../workspaces/workspace-naming-state";
 import { protectedProcedure } from "../../../index";
-import { validateAgentLaunchOptions } from "../../agents";
+import {
+	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
+} from "../../agents";
 import { initEmptyRepo } from "../../project/utils/resolve-repo";
 import { startCommandTerminal } from "../shared/command-terminal";
 import {
@@ -29,7 +32,7 @@ import {
 } from "../shared/session-paths";
 import { sanitizeBranchCandidate } from "../utils/ai-workspace-names";
 import { deduplicateBranchName } from "../utils/sanitize-branch";
-import { scheduleWorkspaceNaming } from "../utils/workspace-naming-job";
+import { startWorkspaceNaming } from "../utils/workspace-naming-job";
 
 const createSessionInputSchema = z.object({
 	// Optimistic-UI idempotency key; becomes the row id.
@@ -38,6 +41,7 @@ const createSessionInputSchema = z.object({
 	agents: z.array(agentLaunchSchema).optional(),
 	command: z.string().min(1).optional(),
 	namingPrompt: z.string().min(1).optional(),
+	namingAgent: z.string().min(1).optional(),
 	// Sessions render in a flat lane (no per-project folders), but the tags
 	// are stored so listings and future consumers see them — automation
 	// dispatch sends its tag set for sessions and worktrees alike.
@@ -61,7 +65,7 @@ function claimedSessionNames(ctx: HostServiceContext): string[] {
 
 /**
  * Create a project-less "session" workspace: a standalone git repo in a
- * managed folder under `~/.superset/sessions`. No project row, no worktree,
+ * managed folder under `~/.paradev/sessions`. No project row, no worktree,
  * no branch semantics beyond the repo's own `main` — but a real workspace
  * row, so terminals, chat, agents, and git status all work unchanged.
  */
@@ -71,6 +75,7 @@ const NEW_SESSION_NAME = "New session";
 export const createSession = protectedProcedure
 	.input(createSessionInputSchema)
 	.mutation(async ({ ctx, input }) => {
+		await primeLaunchCatalogs(ctx.db, input.agents ?? []);
 		for (const launch of input.agents ?? []) {
 			validateAgentLaunchOptions(ctx.db, launch);
 		}
@@ -88,6 +93,9 @@ export const createSession = protectedProcedure
 				};
 			}
 		}
+		for (const launch of input.agents ?? []) {
+			validateChatLaunchOptions(launch);
+		}
 
 		// AI title, same contract as `workspaces.create`: only when the
 		// caller supplied a prompt but no name. Sessions never rename their
@@ -95,7 +103,7 @@ export const createSession = protectedProcedure
 		const composerPrompt =
 			input.agents?.[0]?.prompt?.trim() || input.namingPrompt?.trim() || "";
 		const wantAi = input.name === undefined && !!composerPrompt;
-		const namingAgent = input.agents?.[0]?.agent;
+		const namingAgent = input.agents?.[0]?.agent ?? input.namingAgent;
 
 		const typedName = input.name?.trim();
 		const folderCandidate =
@@ -171,13 +179,14 @@ export const createSession = protectedProcedure
 		}
 
 		if (wantAi) {
-			setWorkspaceNamingState(ctx.db, row.id, {
+			const chat = input.agents?.[0]?.surface === "chat";
+			startWorkspaceNaming(ctx, row.id, {
 				prompt: composerPrompt,
 				attempts: 0,
 				branch: null,
 				agent: namingAgent ?? null,
+				chat,
 			});
-			scheduleWorkspaceNaming(ctx, row.id);
 		}
 
 		const terminalsResult: Array<{ terminalId: string; label: string }> = [];

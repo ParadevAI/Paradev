@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Artifact,
 	ArtifactActions,
@@ -49,37 +48,26 @@ const EXAMPLE_CODE = `export function Workspace({ branch }: WorkspaceProps) {
 
 const NOT_DEMOED = [
 	"bash-tool",
-	"canvas",
 	"clickable-file-path",
 	"confirmation",
-	"connection",
-	"controls",
-	"edge",
 	"exploring-group",
-	"file-diff-tool",
 	"image",
-	"model-selector",
-	"node",
-	"open-in-chat",
-	"panel",
 	"prompt-input",
 	"queue",
 	"read-file-tool",
 	"show-code",
-	"text-selection-popover",
 	"thinking-toggle",
 	"tool",
 	"tool-call",
 	"tool-call-row",
 	"tool-interrupted",
-	"toolbar",
 	"user-question-tool",
 	"web-fetch-tool",
-	"web-preview",
 	"web-search-tool",
 ];
 
 export function AiContentSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="ai-content"
@@ -231,7 +219,11 @@ export function AiContentSection() {
 			>
 				<Checkpoint className="w-full">
 					<CheckpointIcon />
-					<CheckpointTrigger tooltip="Restore the conversation to this point">
+					<CheckpointTrigger
+						tooltip={i18n._(
+							msg({ message: "Restore the conversation to this point" }),
+						)}
+					>
 						<Trans>Checkpoint · before tooltip refactor</Trans>
 					</CheckpointTrigger>
 				</Checkpoint>

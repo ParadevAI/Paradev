@@ -1,23 +1,19 @@
-import { CLIError, string } from "@superset/cli-framework";
-import {
-	SANDBOX_REGION_IDS,
-	type SandboxRegionId,
-} from "@superset/shared/sandbox-regions";
+import { string } from "@superset/cli-framework";
+import { environmentsCreate } from "@superset/tools/operations/environments/create";
+import { getWebUrl } from "../../../lib/auth";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description: "Create an environment for cloud workspaces to start from",
 	options: {
 		name: string().required().desc("Environment name"),
 		repo: string()
 			.variadic()
 			.required()
-			.desc(
-				"Repository as owner/name. Repeatable; the first is the one a workspace opens on",
-			),
-		hooksRepo: string().desc(
-			"Repository whose .superset/config.json runs setup (default: the first --repo)",
+			.desc("Repository as owner/name. Repeatable"),
+		primaryRepo: string().desc(
+			"Repository a workspace opens on and whose Paradev config runs (default: the first --repo)",
 		),
 		scope: string()
 			.enum("organization", "personal")
@@ -27,49 +23,24 @@ export default command({
 		),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
-		const region = options.region as SandboxRegionId | undefined;
-		if (region && !SANDBOX_REGION_IDS.includes(region)) {
-			throw new CLIError(
-				`Unknown region ${region}`,
-				`Regions: ${SANDBOX_REGION_IDS.join(", ")}`,
-			);
-		}
-		const connected = await ctx.api.integration.github.listRepositories.query({
-			organizationId,
-		});
-		const repositoryId = (fullName: string) => {
-			const match = connected.find(
-				(repo) => repo.fullName.toLowerCase() === fullName.toLowerCase(),
-			);
-			if (!match) {
-				throw new CLIError(
-					`${fullName} is not connected to this organization`,
-					"See what is connected with: superset environments repos",
-				);
-			}
-			return match.id;
-		};
-		const repositoryIds = (options.repo as string[]).map(repositoryId);
-		const created = await ctx.api.environment.create.mutate({
-			organizationId,
-			name: options.name,
-			repositoryIds,
-			hooksRepositoryId: options.hooksRepo
-				? repositoryId(options.hooksRepo)
-				: repositoryIds[0],
-			scope: options.scope,
-			region,
-		});
-		const environment = await ctx.api.environment.get.query({
-			id: created.id,
-		});
+		const { data: environment } = await runOperation(
+			environmentsCreate,
+			{
+				name: options.name,
+				repos: options.repo as string[],
+				primaryRepo: options.primaryRepo ?? undefined,
+				scope: options.scope ?? undefined,
+				region: options.region ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		const url = new URL(
+			`/environments/${environment.id}`,
+			getWebUrl(),
+		).toString();
 		return {
-			data: environment,
-			message: `Created ${environment.name} (${environment.id}) in ${environment.region}`,
+			data: { ...environment, url },
+			message: `Created ${environment.name} (${environment.id}) in ${environment.region}: ${url}`,
 		};
 	},
 });

@@ -1,8 +1,9 @@
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
 import { eq } from "drizzle-orm";
-import { projects, workspaces } from "../../../db/schema";
+import { type projects, workspaces } from "../../../db/schema";
+import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import type { HostServiceContext } from "../../../types";
+
+import { normalizeWorktreePath } from "../workspace-creation/shared/worktree-list";
 
 type WorkspaceRow = typeof workspaces.$inferSelect;
 type ProjectRow = typeof projects.$inferSelect;
@@ -41,27 +42,18 @@ export async function isLocalCheckoutWorkspace(
 		.sync();
 	// Session workspaces (null projectId) have no project checkout to share.
 	const project = local?.projectId
-		? ctx.db.query.projects
-				.findFirst({ where: eq(projects.id, local.projectId) })
-				.sync()
+		? getProjectIncludingDeleted(ctx.db, local.projectId)
 		: undefined;
 
 	const samePath =
 		local !== undefined &&
 		project !== undefined &&
-		normalizePath(local.worktreePath) === normalizePath(project.repoPath);
+		normalizeWorktreePath(local.worktreePath) ===
+			normalizeWorktreePath(project.repoPath);
 
 	return {
 		local,
 		project,
 		sharesProjectCheckout: samePath || local?.type === "local",
 	};
-}
-
-function normalizePath(p: string): string {
-	try {
-		return realpathSync(p);
-	} catch {
-		return resolve(p);
-	}
 }

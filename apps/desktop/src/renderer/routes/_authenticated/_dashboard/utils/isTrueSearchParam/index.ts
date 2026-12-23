@@ -1,0 +1,1 @@
+export { isTrueSearchParam } from "./isTrueSearchParam";

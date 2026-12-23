@@ -3,15 +3,18 @@ import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 export const dynamic = "force-dynamic";
+// The stop stage waits for the box's `[archive]` hook (up to a minute and a half).
+export const maxDuration = 300;
 
 const payloadSchema = z
 	.object({
 		cloudWorkspaceId: z.string().uuid(),
 		archivedAt: z.string().datetime(),
+		stage: z.enum(["stop"]),
 	})
 	.strict();
 
-/** Deletes an archived workspace's stopped box once its grace period is over. */
+/** Stops an archived workspace's box. */
 export async function POST(request: Request): Promise<Response> {
 	const body = await request.text();
 	const rejected = await verifyQstashRequest(

@@ -8,6 +8,9 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useDevWorkspaceCreator } from "renderer/hooks/useDevWorkspaceCreator";
+import { SaveCheckpointDialog } from "renderer/routes/_authenticated/_dashboard/components/SaveCheckpointDialog";
+import { useWorkspaceMoveDirections } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { RenameBranchDialog } from "renderer/screens/main/components/WorkspaceSidebar/WorkspaceListItem/components";
 import {
@@ -27,6 +30,7 @@ import {
 	useWorkspaceRowContextMenu,
 } from "./components/DashboardSidebarWorkspaceBulkContextMenu";
 import { DashboardSidebarWorkspaceContextMenu } from "./components/DashboardSidebarWorkspaceContextMenu/DashboardSidebarWorkspaceContextMenu";
+import { EnvironmentMenuItems } from "./components/EnvironmentMenuItems";
 import { useDashboardSidebarWorkspaceItemActions } from "./hooks/useDashboardSidebarWorkspaceItemActions";
 
 interface DashboardSidebarWorkspaceItemProps {
@@ -68,9 +72,36 @@ export function DashboardSidebarWorkspaceItem({
 		branch,
 		pendingTransaction,
 		pullRequest,
+		isMine,
 	} = workspace;
 	const isSessionWorkspace = workspace.type === "session";
-	const { status: workspaceStatus, diffStats } = useSidebarWorkspaceStatus(id);
+	const isCloudWorkspace = hostType === "cloud";
+	const [checkpointOpen, setCheckpointOpen] = useState(false);
+	const renderEnvironmentItems = isCloudWorkspace
+		? (runAfterClose: (action: () => void) => void) => (
+				<EnvironmentMenuItems
+					workspaceId={id}
+					onSaveCheckpoint={() => runAfterClose(() => setCheckpointOpen(true))}
+				/>
+			)
+		: undefined;
+	const checkpointDialog = checkpointOpen ? (
+		<SaveCheckpointDialog
+			cloudWorkspaceId={id}
+			open
+			onOpenChange={setCheckpointOpen}
+		/>
+	) : null;
+	const moveDirections = useWorkspaceMoveDirections(workspace.hostId);
+	const move =
+		moveDirections.length > 0
+			? {
+					directions: moveDirections,
+					workspace: { id, hostId: workspace.hostId, projectId, name },
+				}
+			: undefined;
+	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
+	const creatorDevId = useDevWorkspaceCreator(id)?.devId ?? null;
 	const {
 		cancelRename,
 		pendingName,
@@ -81,7 +112,6 @@ export function DashboardSidebarWorkspaceItem({
 		handleCopyWorkspaceId,
 		handleCreateSection,
 		handleMoveToSection,
-		handleOpenInFinder,
 		handleRemoveFromSidebar,
 		handleRemovePullRequest,
 		handleTogglePin,
@@ -90,6 +120,7 @@ export function DashboardSidebarWorkspaceItem({
 		isUnread,
 		isRenaming,
 		renameValue,
+		requestArchive,
 		requestDelete,
 		setRenameValue,
 		startRename,
@@ -98,10 +129,15 @@ export function DashboardSidebarWorkspaceItem({
 		workspaceId: id,
 		projectId,
 		isSessionWorkspace,
+		isCloudWorkspace,
 		workspaceName: name,
 		branch,
 		isPinned: workspace.isPinned,
 	});
+	// A cloud workspace you created is in the sidebar by definition; only an
+	// opted-in teammate's can be taken back out.
+	const removeFromSidebarIfAllowed =
+		isCloudWorkspace && isMine ? undefined : handleRemoveFromSidebar;
 
 	// Renders the submitted name until the store reports it, so the row never
 	// falls back to the pre-rename value for a frame.
@@ -111,12 +147,12 @@ export function DashboardSidebarWorkspaceItem({
 		[pendingName, workspace],
 	);
 
-	const { v2Workspaces: v2WorkspaceActions } = useOptimisticActions();
+	const { v2Workspaces: workspaceActions } = useOptimisticActions();
 	const [renameBranchTarget, setRenameBranchTarget] = useState<string | null>(
 		null,
 	);
 	const handleAfterBranchRename = (newBranchName: string) => {
-		v2WorkspaceActions.updateWorkspace(id, { branch: newBranchName });
+		workspaceActions.updateWorkspace(id, { branch: newBranchName });
 	};
 	const isPending = pendingTransaction?.type === "insert";
 
@@ -128,8 +164,11 @@ export function DashboardSidebarWorkspaceItem({
 	const rowRef = useRef<HTMLDivElement>(null);
 	const hoverEligible = !isPending;
 	const hoverPayload = useMemo(
-		() => ({ workspace, onEditBranchClick: setRenameBranchTarget }),
-		[workspace],
+		() => ({
+			workspace,
+			onEditBranchClick: isCloudWorkspace ? undefined : setRenameBranchTarget,
+		}),
+		[workspace, isCloudWorkspace],
 	);
 
 	const handleMouseEnter = useCallback(
@@ -256,25 +295,28 @@ export function DashboardSidebarWorkspaceItem({
 						<DashboardSidebarWorkspaceContextMenu
 							workspaceId={id}
 							projectId={projectId}
+							move={move}
 							isSessionWorkspace={isSessionWorkspace}
 							isInSection={isInSection}
 							isUnread={isUnread}
 							hasStatus={!!workspaceStatus}
 							hasPullRequest={!!pullRequest}
 							isLocalWorkspace={hostType === "local-device"}
+							isCloudWorkspace={isCloudWorkspace}
 							isPinned={workspace.isPinned}
 							onTogglePin={handleTogglePin}
 							onCreateSection={handleCreateSection}
 							showDeleteHotkey={isActive}
 							onMoveToSection={handleMoveToSection}
-							onOpenInFinder={handleOpenInFinder}
 							onCopyPath={handleCopyPath}
 							onCopyBranchName={handleCopyBranchName}
 							onCopyWorkspaceId={handleCopyWorkspaceId}
-							onRemoveFromSidebar={handleRemoveFromSidebar}
+							onRemoveFromSidebar={removeFromSidebarIfAllowed}
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
+							onArchive={() => requestArchive("sidebar-menu")}
 							onDelete={requestDelete}
+							renderEnvironmentItems={renderEnvironmentItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
 						>
@@ -283,6 +325,7 @@ export function DashboardSidebarWorkspaceItem({
 					)}
 				</div>
 
+				{checkpointDialog}
 				{renameBranchTarget && (
 					<RenameBranchDialog
 						workspaceId={id}
@@ -312,7 +355,7 @@ export function DashboardSidebarWorkspaceItem({
 				renameValue={renameValue}
 				shortcutLabel={shortcutLabel}
 				pinnedContext={pinnedContext}
-				diffStats={isPending ? null : diffStats}
+				creatorDevId={creatorDevId}
 				workspaceStatus={workspaceStatus}
 				isInSection={isInSection}
 				indentation={indentation}
@@ -325,7 +368,7 @@ export function DashboardSidebarWorkspaceItem({
 				onWorkspaceChipsClick={handleWorkspaceChipsClick}
 				onDoubleClick={isPending ? undefined : startRename}
 				onRemoveFromSidebarClick={handleRemoveFromSidebar}
-				onCloseWorkspaceClick={requestDelete}
+				onCloseWorkspaceClick={() => requestArchive("sidebar")}
 				onRenameValueChange={setRenameValue}
 				onSubmitRename={submitRename}
 				onCancelRename={cancelRename}
@@ -346,6 +389,7 @@ export function DashboardSidebarWorkspaceItem({
 					<DashboardSidebarWorkspaceContextMenu
 						workspaceId={id}
 						projectId={projectId}
+						move={move}
 						isSessionWorkspace={isSessionWorkspace}
 						isInSection={isInSection}
 						isUnread={isUnread}
@@ -354,17 +398,19 @@ export function DashboardSidebarWorkspaceItem({
 						onCreateSection={handleCreateSection}
 						onMoveToSection={handleMoveToSection}
 						isLocalWorkspace={hostType === "local-device"}
+						isCloudWorkspace={isCloudWorkspace}
 						isPinned={workspace.isPinned}
 						onTogglePin={handleTogglePin}
-						onOpenInFinder={handleOpenInFinder}
 						showDeleteHotkey={isActive}
 						onCopyPath={handleCopyPath}
 						onCopyBranchName={handleCopyBranchName}
 						onCopyWorkspaceId={handleCopyWorkspaceId}
-						onRemoveFromSidebar={handleRemoveFromSidebar}
+						onRemoveFromSidebar={removeFromSidebarIfAllowed}
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
+						onArchive={() => requestArchive("sidebar-menu")}
 						onDelete={requestDelete}
+						renderEnvironmentItems={renderEnvironmentItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}
 					>
@@ -373,6 +419,7 @@ export function DashboardSidebarWorkspaceItem({
 				)}
 			</div>
 
+			{checkpointDialog}
 			{renameBranchTarget && (
 				<RenameBranchDialog
 					workspaceId={id}

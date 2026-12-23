@@ -1,0 +1,29 @@
+---
+title: Grafana
+seoTitle: Grafana Plugin
+description: "Query metrics, logs, traces and profiles in Grafana Cloud from your coding agent: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call."
+---
+
+Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.
+
+## MCP Server
+
+Tools come from Grafana's own MCP server at `https://mcp.grafana.com/mcp`. Paradev proxies each call and adds your credentials. Grafana decides which tools the server offers. See [Grafana's MCP docs](https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/) for the current list.
+
+The plugin works with Grafana Cloud only. The agent has the same permissions that you have in Grafana.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Grafana Cloud in your browser. Grafana reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. When Grafana asks, enter the URL of your stack (for example `https://your-stack.grafana.net`). On the consent page, select the access level and tool areas to give the agent. Query access runs queries as they are written, so a query such as a SQL write can change data when the data source's credentials allow it. For read-only use, clear both **Query** and **Write**, and give your data sources read-only credentials.
+
+Paradev keeps the credentials. The agent and your machine never see them. Grafana must enable Cloud MCP on the stack, and you need the Assistant Cloud MCP User role (editors and admins have it). To give write access, you need the Assistant Admin role (organization admins have it). To revoke the connection, go to **AI → Settings → Connectors → MCP clients → Your connections** in Grafana and click **Revoke**.
+
+### Accounts
+
+Each Grafana stack is its own connection. Paradev shows the connection by the stack URL. To use a second stack, connect again and enter that stack's URL. This adds a connection and does not replace the first one. If you connect a stack again, Paradev updates its connection.
+
+Grafana can grant more access than Paradev asks for. Paradev asks for `grafana:read`, `grafana:query` and `grafana:write`, but the grant can also include tool areas such as `mcp:admin` and `mcp:raw-api`.

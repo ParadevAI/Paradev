@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProjectStatePicker } from "./ProjectStatePicker";
 
 const meta = {
@@ -28,20 +28,38 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Planned: Story = {};
+const openMenuWithChecked =
+	(label: string): Story["play"] =>
+	async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Pick a status" }),
+		);
+		const body = within(document.body);
+		await waitFor(() => expect(body.getByRole("menu")).toBeVisible());
+		const checked = body.getByRole("menuitem", { name: label });
+		await expect(checked.querySelectorAll("svg")).toHaveLength(2);
+	};
+
+export const Planned: Story = {
+	play: openMenuWithChecked("Planned"),
+};
 
 export const Started: Story = {
 	args: { value: "started" },
+	play: openMenuWithChecked("In progress"),
 };
 
 export const Paused: Story = {
 	args: { value: "paused" },
+	play: openMenuWithChecked("Paused"),
 };
 
 export const Completed: Story = {
 	args: { value: "completed" },
+	play: openMenuWithChecked("Completed"),
 };
 
 export const Canceled: Story = {
 	args: { value: "canceled" },
+	play: openMenuWithChecked("Canceled"),
 };

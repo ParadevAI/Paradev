@@ -15,7 +15,7 @@ import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { env } from "../../env";
 import {
 	createTRPCRouter,
-	protectedProcedure,
+	personProcedure,
 	publicProcedure,
 	userError,
 } from "../../trpc";
@@ -40,6 +40,12 @@ import {
 	resolveDayRange,
 } from "./periods";
 import {
+	enforceHostBudget,
+	limitPublish,
+	resolvePublishHostId,
+} from "./publish-host";
+import {
+	getModelTrends,
 	getParticipant,
 	getStandingFor,
 	getStandings,
@@ -50,7 +56,6 @@ import {
 } from "./queries";
 import {
 	joinSchema,
-	MAX_HOSTS_PER_USER,
 	meSchema,
 	participantSchema,
 	previewRankSchema,
@@ -71,10 +76,20 @@ const redis =
 const publishRateLimit = redis
 	? new Ratelimit({
 			redis,
-			limiter: Ratelimit.slidingWindow(30, "1 h"),
+			limiter: Ratelimit.slidingWindow(60, "1 h"),
 			prefix: "ratelimit:leaderboard:publish",
 		})
 	: null;
+
+const publishHostRateLimit = redis
+	? new Ratelimit({
+			redis,
+			limiter: Ratelimit.slidingWindow(12, "1 h"),
+			prefix: "ratelimit:leaderboard:publish-host",
+		})
+	: null;
+
+const PUBLISH_LIMIT_MESSAGE = "Too many publishes. Try again later.";
 
 const publicReadRateLimit = redis
 	? new Ratelimit({
@@ -119,41 +134,6 @@ async function enforce(
 	}
 	if (!success) {
 		throw new TRPCError({ code: "TOO_MANY_REQUESTS", message });
-	}
-}
-
-type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
-
-/**
- * Both daily tables carry hostId, so counting one lets a factory-only payload
- * mint hosts freely. The participant row is locked first so concurrent
- * publishes cannot each observe a count below the cap and all write.
- */
-async function enforceHostBudget(
-	tx: Tx,
-	userId: string,
-	hostId: string,
-): Promise<void> {
-	await tx.execute(
-		sql`select 1 from public_profiles where user_id = ${userId} for update`,
-	);
-
-	const seen = await tx.execute<{ hosts: number }>(sql`
-		select count(*)::int as hosts from (
-			select host_id from leaderboard_daily
-			where user_id = ${userId} and host_id <> ${hostId}
-			union
-			select host_id from leaderboard_daily_factory
-			where user_id = ${userId} and host_id <> ${hostId}
-		) hosts
-	`);
-
-	if (Number(seen.rows[0]?.hosts ?? 0) >= MAX_HOSTS_PER_USER) {
-		throw userError({
-			code: "BAD_REQUEST",
-			message: "Too many machines publishing for this account.",
-			i18nKey: "serverError.leaderboard.tooManyMachinesPublishing",
-		});
 	}
 }
 
@@ -579,101 +559,95 @@ async function rankFor(
 }
 
 export const leaderboardRouter = createTRPCRouter({
-	join: protectedProcedure
-		.input(joinSchema)
-		.mutation(async ({ ctx, input }) => {
-			const userId = ctx.session.user.id;
+	join: personProcedure.input(joinSchema).mutation(async ({ ctx, input }) => {
+		const userId = ctx.session.user.id;
 
-			await enforce(
-				joinRateLimit,
-				userId,
-				"Too many attempts. Try again later.",
-			);
+		await enforce(joinRateLimit, userId, "Too many attempts. Try again later.");
 
-			const [taken] = await db
-				.select({ userId: handles.userId })
-				.from(handles)
-				.where(eq(handles.handle, input.handle))
-				.limit(1);
+		const [taken] = await db
+			.select({ userId: handles.userId })
+			.from(handles)
+			.where(eq(handles.handle, input.handle))
+			.limit(1);
 
-			if (taken && taken.userId !== userId) {
+		if (taken && taken.userId !== userId) {
+			throw userError({
+				code: "CONFLICT",
+				message: "That handle is taken.",
+				i18nKey: "serverError.leaderboard.thatHandleIsTaken",
+			});
+		}
+
+		const organizationId = await requireActiveOrgMembership(ctx);
+
+		const [github] = await db
+			.select({ handle: userIdentities.handle })
+			.from(userIdentities)
+			.where(
+				and(
+					eq(userIdentities.userId, userId),
+					eq(userIdentities.provider, "github"),
+				),
+			)
+			.limit(1);
+
+		try {
+			return await dbWs.transaction(async (tx) => {
+				const [owned] = await tx
+					.select({ handle: handles.handle })
+					.from(handles)
+					.where(eq(handles.userId, userId))
+					.limit(1);
+
+				if (!owned) {
+					await tx.insert(handles).values({
+						handle: input.handle,
+						ownerType: "user",
+						userId,
+					});
+				} else if (owned.handle !== input.handle) {
+					await tx
+						.update(handles)
+						.set({ handle: input.handle })
+						.where(eq(handles.userId, userId));
+				}
+
+				const [row] = await tx
+					.insert(publicProfiles)
+					.values({
+						userId,
+						handle: input.handle,
+						visibility: input.visibility,
+						organizationId,
+						githubHandle: github?.handle ?? null,
+					})
+					.onConflictDoUpdate({
+						target: publicProfiles.userId,
+						set: {
+							handle: input.handle,
+							visibility: input.visibility,
+							organizationId,
+							githubHandle: github?.handle ?? null,
+							optedInAt: new Date(),
+						},
+					})
+					.returning();
+
+				return row;
+			});
+		} catch (error) {
+			if (isUniqueViolation(error, HANDLE_CONSTRAINT)) {
 				throw userError({
 					code: "CONFLICT",
 					message: "That handle is taken.",
 					i18nKey: "serverError.leaderboard.thatHandleIsTaken",
 				});
 			}
+			throw error;
+		}
+	}),
 
-			const organizationId = await requireActiveOrgMembership(ctx);
-
-			const [github] = await db
-				.select({ handle: userIdentities.handle })
-				.from(userIdentities)
-				.where(
-					and(
-						eq(userIdentities.userId, userId),
-						eq(userIdentities.provider, "github"),
-					),
-				)
-				.limit(1);
-
-			try {
-				return await dbWs.transaction(async (tx) => {
-					const [owned] = await tx
-						.select({ handle: handles.handle })
-						.from(handles)
-						.where(eq(handles.userId, userId))
-						.limit(1);
-
-					if (!owned) {
-						await tx.insert(handles).values({
-							handle: input.handle,
-							ownerType: "user",
-							userId,
-						});
-					} else if (owned.handle !== input.handle) {
-						await tx
-							.update(handles)
-							.set({ handle: input.handle })
-							.where(eq(handles.userId, userId));
-					}
-
-					const [row] = await tx
-						.insert(publicProfiles)
-						.values({
-							userId,
-							handle: input.handle,
-							visibility: input.visibility,
-							organizationId,
-							githubHandle: github?.handle ?? null,
-						})
-						.onConflictDoUpdate({
-							target: publicProfiles.userId,
-							set: {
-								handle: input.handle,
-								visibility: input.visibility,
-								organizationId,
-								githubHandle: github?.handle ?? null,
-								optedInAt: new Date(),
-							},
-						})
-						.returning();
-
-					return row;
-				});
-			} catch (error) {
-				if (isUniqueViolation(error, HANDLE_CONSTRAINT)) {
-					throw userError({
-						code: "CONFLICT",
-						message: "That handle is taken.",
-						i18nKey: "serverError.leaderboard.thatHandleIsTaken",
-					});
-				}
-				throw error;
-			}
-		}),
-
-	suggestedHandle: protectedProcedure.query(async ({ ctx }) => {
+	suggestedHandle: personProcedure.query(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 
 		const [identity] = await db
@@ -714,7 +688,7 @@ export const leaderboardRouter = createTRPCRouter({
 		};
 	}),
 
-	updateProfile: protectedProcedure
+	updateProfile: personProcedure
 		.input(profileSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -737,18 +711,7 @@ export const leaderboardRouter = createTRPCRouter({
 			return row ?? null;
 		}),
 
-	setVisibility: protectedProcedure
-		.input(joinSchema.pick({ visibility: true }))
-		.mutation(async ({ ctx, input }) => {
-			await requireParticipant(ctx.session.user.id);
-			await db
-				.update(publicProfiles)
-				.set({ visibility: input.visibility })
-				.where(eq(publicProfiles.userId, ctx.session.user.id));
-			return { success: true };
-		}),
-
-	leave: protectedProcedure.mutation(async ({ ctx }) => {
+	leave: personProcedure.mutation(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 		await dbWs.transaction(async (tx) => {
 			await tx
@@ -762,14 +725,20 @@ export const leaderboardRouter = createTRPCRouter({
 		return { success: true };
 	}),
 
-	publish: protectedProcedure
+	publish: personProcedure
 		.input(publishSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
-			await enforce(
-				publishRateLimit,
+			const hostId = resolvePublishHostId(ctx.sandboxCaller, input.hostId);
+			await limitPublish(
+				{
+					perHost: (key) =>
+						enforce(publishHostRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+					perUser: (key) =>
+						enforce(publishRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+				},
 				userId,
-				"Too many publishes. Try again later.",
+				hostId,
 			);
 			await requireParticipant(userId);
 
@@ -784,7 +753,7 @@ export const leaderboardRouter = createTRPCRouter({
 				day: day.day,
 				provider: day.provider,
 				model: day.model,
-				hostId: input.hostId,
+				hostId,
 				uncachedInput: day.uncachedInput,
 				cachedInput: day.cachedInput,
 				cacheWrite5m: day.cacheWrite5m,
@@ -804,7 +773,9 @@ export const leaderboardRouter = createTRPCRouter({
 			}));
 
 			await dbWs.transaction(async (tx) => {
-				await enforceHostBudget(tx, userId, input.hostId);
+				if (!ctx.sandboxCaller) {
+					await enforceHostBudget(tx, userId, hostId);
+				}
 
 				if (rows.length > 0) {
 					await tx
@@ -841,7 +812,7 @@ export const leaderboardRouter = createTRPCRouter({
 							input.factoryDays.map((day) => ({
 								userId,
 								day: day.day,
-								hostId: input.hostId,
+								hostId,
 								sessions: day.sessions,
 								parallelSessions: day.parallelSessions.toFixed(2),
 								agentPrsMerged: day.agentPrsMerged,
@@ -876,10 +847,6 @@ export const leaderboardRouter = createTRPCRouter({
 			return { written: rows.length, days: distinctDays, awarded };
 		}),
 
-	standings: protectedProcedure
-		.input(standingsSchema)
-		.query(async ({ input }) => await getStandings(input)),
-
 	public: createTRPCRouter({
 		standings: publicProcedure
 			.input(standingsSchema)
@@ -891,6 +858,11 @@ export const leaderboardRouter = createTRPCRouter({
 		stats: publicProcedure.input(windowSchema).query(async ({ ctx, input }) => {
 			await enforcePublicRead(ctx.headers);
 			return await getStats(input);
+		}),
+
+		modelTrends: publicProcedure.query(async ({ ctx }) => {
+			await enforcePublicRead(ctx.headers);
+			return await getModelTrends();
 		}),
 
 		handles: publicProcedure.query(async ({ ctx }) => {
@@ -930,7 +902,7 @@ export const leaderboardRouter = createTRPCRouter({
 			}),
 	}),
 
-	previewRank: protectedProcedure
+	previewRank: personProcedure
 		.input(previewRankSchema)
 		.query(async ({ ctx, input }) => {
 			await enforce(
@@ -955,11 +927,25 @@ export const leaderboardRouter = createTRPCRouter({
 			};
 		}),
 
-	viewer: protectedProcedure.query(({ ctx }) =>
+	participating: personProcedure.query(async ({ ctx }) => {
+		const [row] = await db
+			.select({
+				revokedAt: publicProfiles.revokedAt,
+				optedInAt: publicProfiles.optedInAt,
+			})
+			.from(publicProfiles)
+			.where(eq(publicProfiles.userId, ctx.session.user.id))
+			.limit(1);
+		return row && !row.revokedAt
+			? { participating: true, optedInAt: row.optedInAt }
+			: { participating: false, optedInAt: null };
+	}),
+
+	viewer: personProcedure.query(({ ctx }) =>
 		getViewerProfile(ctx.session.user.id),
 	),
 
-	me: protectedProcedure.input(meSchema).query(async ({ ctx, input }) => {
+	me: personProcedure.input(meSchema).query(async ({ ctx, input }) => {
 		const userId = ctx.session.user.id;
 		const [row] = await db
 			.select({

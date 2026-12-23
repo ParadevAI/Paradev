@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import type { MachineSize } from "@superset/shared/billing";
+import { withLocalHostService } from "../../../lib/host/test-helpers";
+import { workspaceLinks } from "../../../lib/open-url";
+import createWorkspaceCommand from "./command";
 
 let localCreateError: Error | undefined;
 let createProcedure: string | undefined;
@@ -6,57 +10,40 @@ let createInput: Record<string, unknown> | undefined;
 let sessionInput: Record<string, unknown> | undefined;
 
 let cloudAvailable = false;
+let experimentalChat = false;
+let hostWorkspaces: Array<{ id: string; projectId: string | null }> = [];
+const WORKSPACE_ENV_KEYS = [
+	"SUPERSET_WORKSPACE_ID",
+	"PARADEV_WORKSPACE_ID",
+] as const;
+const savedWorkspaceEnv = WORKSPACE_ENV_KEYS.map(
+	(key) => [key, process.env[key]] as const,
+);
 
-mock.module("../../../lib/cloud-workspaces", () => ({
-	resolveWorkspaceHost: async (flags: { host?: string; local?: boolean }) =>
-		flags.local
-			? "host-1"
-			: (flags.host ?? (cloudAvailable ? undefined : "host-1")),
-	resolveCloudEnvironment: () => {
-		throw new Error("Unexpected environment lookup");
+withLocalHostService("org-1", {
+	"workspace.list": () => hostWorkspaces,
+	"workspaces.createLocal": (input) => {
+		createProcedure = "createLocal";
+		if (localCreateError) throw localCreateError;
+		createInput = input;
+		return {
+			workspace: { id: "ws-local", name: "local" },
+			alreadyExists: false,
+		};
 	},
-}));
-
-mock.module("../../../lib/host-target", () => ({
-	requireHostTarget: () => "host-1",
-	resolveHostTarget: () => ({
-		hostId: "host-1",
-		client: {
-			workspaces: {
-				createLocal: {
-					mutate: async (input: Record<string, unknown>) => {
-						createProcedure = "createLocal";
-						if (localCreateError) throw localCreateError;
-						createInput = input;
-						return { workspace: { name: "local" }, alreadyExists: false };
-					},
-				},
-				createSession: {
-					mutate: async (input: Record<string, unknown>) => {
-						sessionInput = input;
-						return { workspace: { name: "scratch" } };
-					},
-				},
-				create: {
-					mutate: async (input: Record<string, unknown>) => {
-						createProcedure = "create";
-						createInput = input;
-						return {
-							workspace: { name: "agent-effort" },
-							alreadyExists: false,
-						};
-					},
-				},
-			},
-		},
-	}),
-}));
-
-mock.module("../../../lib/upload-attachments", () => ({
-	uploadAttachments: async () => [],
-}));
-
-const { default: createWorkspaceCommand } = await import("./command");
+	"workspaces.createSession": (input) => {
+		sessionInput = input;
+		return { workspace: { id: "ws-session", name: "scratch" } };
+	},
+	"workspaces.create": (input) => {
+		createProcedure = "create";
+		createInput = input;
+		return {
+			workspace: { id: "ws-1", name: "agent-effort" },
+			alreadyExists: false,
+		};
+	},
+});
 
 function invoke(
 	overrides: {
@@ -71,10 +58,19 @@ function invoke(
 		model?: string;
 		checkout?: string;
 		pr?: number;
+		machineSize?: MachineSize;
 	} = {},
 ) {
 	return createWorkspaceCommand.run({
 		ctx: {
+			api: {
+				cloudWorkspace: {
+					available: { query: async () => ({ available: cloudAvailable }) },
+				},
+				userSettings: {
+					get: { query: async () => ({ experimentalChat }) },
+				},
+			},
 			config: { organizationId: "org-1" },
 			bearer: "bearer",
 		} as never,
@@ -90,7 +86,17 @@ function invoke(
 	});
 }
 
+beforeEach(() => {
+	for (const key of WORKSPACE_ENV_KEYS) delete process.env[key];
+});
+
 afterEach(() => {
+	experimentalChat = false;
+	for (const [key, value] of savedWorkspaceEnv) {
+		if (value === undefined) delete process.env[key];
+		else process.env[key] = value;
+	}
+	hostWorkspaces = [];
 	cloudAvailable = false;
 	createInput = undefined;
 	createProcedure = undefined;
@@ -103,6 +109,29 @@ describe("workspaces create", () => {
 		test(`rejects missing project when session is ${session}`, async () => {
 			await expect(
 				invoke({ project: undefined, branch: undefined, session }),
+			).rejects.toThrow(/Specify --project or --session/);
+			expect(createInput).toBeUndefined();
+			expect(sessionInput).toBeUndefined();
+		});
+	}
+
+	test("defaults the project to the current workspace's project on the same host", async () => {
+		process.env.SUPERSET_WORKSPACE_ID = "ws-current";
+		hostWorkspaces = [{ id: "ws-current", projectId: "project-current" }];
+		await invoke({ project: undefined });
+		expect(createInput?.projectId).toBe("project-current");
+		expect(sessionInput).toBeUndefined();
+	});
+
+	for (const [label, rows] of [
+		["is a project-less session", [{ id: "ws-current", projectId: null }]],
+		["is not on the target host", []],
+	] as const) {
+		test(`still requires --project or --session when the current workspace ${label}`, async () => {
+			process.env.SUPERSET_WORKSPACE_ID = "ws-current";
+			hostWorkspaces = [...rows];
+			await expect(
+				invoke({ project: undefined, branch: undefined }),
 			).rejects.toThrow(/Specify --project or --session/);
 			expect(createInput).toBeUndefined();
 			expect(sessionInput).toBeUndefined();
@@ -132,6 +161,26 @@ describe("workspaces create", () => {
 		expect(createInput).toBeUndefined();
 	});
 
+	for (const [kind, overrides, id] of [
+		["worktree", {}, "ws-1"],
+		["local checkout", { checkout: "local", branch: undefined }, "ws-local"],
+		[
+			"session",
+			{ project: undefined, branch: undefined, session: true },
+			"ws-session",
+		],
+	] as const) {
+		test(`reports the new ${kind} workspace's desktop and web links`, async () => {
+			const links = workspaceLinks(id);
+			const result = (await invoke(overrides)) as {
+				data: Record<string, unknown>;
+				message: string;
+			};
+			expect(result.data).toMatchObject(links);
+			expect(result.message.split("\n").at(-1)).toBe(links.webUrl);
+		});
+	}
+
 	test("forwards model to the agent launched with the workspace", async () => {
 		await invoke({
 			agent: "claude",
@@ -148,6 +197,12 @@ describe("workspaces create", () => {
 				},
 			],
 		});
+	});
+
+	test("launches the agent as a chat when the user's chat setting is on", async () => {
+		experimentalChat = true;
+		await invoke({ agent: "claude", prompt: "Implement the feature" });
+		expect(createInput).toMatchObject({ agents: [{ surface: "chat" }] });
 	});
 
 	test("forwards effort to the agent launched with the workspace", async () => {
@@ -244,6 +299,13 @@ describe("workspaces create", () => {
 		await expect(invoke({ checkout: "clone" })).rejects.toThrow(
 			/Unknown checkout/,
 		);
+	});
+
+	test("rejects --machine-size for a workspace on a host", async () => {
+		await expect(invoke({ machineSize: "small" })).rejects.toThrow(
+			/--machine-size applies to cloud workspaces/,
+		);
+		expect(createInput).toBeUndefined();
 	});
 
 	test("rejects --checkout on a project-less session", async () => {

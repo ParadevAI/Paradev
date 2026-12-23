@@ -1,8 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { LuCopy, LuExternalLink, LuLoaderCircle, LuX } from "react-icons/lu";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { CloudPortForwardActions } from "renderer/routes/_authenticated/_dashboard/components/CloudPortForwardActions";
 import { useDashboardSidebarPortKill } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortKill";
 import type { DashboardSidebarPort } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortsData";
 import { usePortOpenActions } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/usePortOpenActions";
@@ -97,6 +99,11 @@ export function PortRow({ port, onNavigate }: PortRowProps) {
 					<PortForwardBusyActions forward={forward} />
 				</div>
 			)}
+			{port.hostType === "cloud" && (!forward || forward.explicit) && (
+				<div className="flex px-2 pb-1.5">
+					<CloudPortForwardActions port={port} forward={forward} />
+				</div>
+			)}
 			<div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-px rounded-md border border-border bg-popover/95 p-px opacity-0 transition-opacity focus-within:opacity-100 group-hover/port:opacity-100">
 				{canOpenInBrowser && (
 					<button
@@ -132,7 +139,8 @@ export function PortRow({ port, onNavigate }: PortRowProps) {
 					className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 				>
 					{isPending ? (
-						<LuLoaderCircle
+						<SpinningIcon
+							icon={LuLoaderCircle}
 							className="size-3 animate-spin"
 							strokeWidth={STROKE_WIDTH}
 						/>

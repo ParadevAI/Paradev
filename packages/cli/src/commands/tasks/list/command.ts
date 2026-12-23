@@ -1,65 +1,113 @@
-import { boolean, number, string, table } from "@superset/cli-framework";
+import {
+	boolean,
+	CLIError,
+	number,
+	string,
+	table,
+} from "@superset/cli-framework";
+import { tasksList } from "@superset/tools/operations/tasks/list";
+import type { LinearIssue } from "@superset/tools/operations/tasks/tracker";
+import { linearStatusFilterValues } from "@superset/trpc/linear-lookup";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { linearIssueRow } from "../linear";
+import { resolveCliTracker, splitLabels, trackerOption } from "../tracker";
 
-/** Accepts date-only input (2026-07-10) and expands it to the ISO datetime the API expects. */
-function toIsoDatetime(value: string | undefined): string | undefined {
-	if (!value) return undefined;
-	return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value;
+type LinearStatus = (typeof linearStatusFilterValues)[number];
+
+function isLinearStatus(value: string): value is LinearStatus {
+	return (linearStatusFilterValues as readonly string[]).includes(value);
 }
 
 export default command({
 	description: "List tasks in the organization",
 	options: {
-		status: string().desc("Filter by status id"),
+		tracker: trackerOption,
+		status: string().desc(
+			`Filter by status id; for Linear, one of ${linearStatusFilterValues.join(", ")} (default: active)`,
+		),
+		team: string().desc("Filter by team key or name"),
 		priority: string()
 			.enum("urgent", "high", "medium", "low", "none")
 			.desc("Filter by priority"),
-		assignee: string().desc("Filter by assignee user id"),
+		assignee: string().desc(
+			"Filter by assignee user id (for Linear: Linear user id, email, me or unassigned)",
+		),
 		assigneeMe: boolean().alias("m").desc("Filter to my tasks"),
 		creatorMe: boolean().desc("Filter to tasks I created"),
 		search: string().alias("s").desc("Search by title or description"),
-		project: string().desc("Filter by Linear project id"),
-		projectName: string().desc(
-			"Filter by Linear project name (prefix, case-insensitive)",
+		labels: string().desc(
+			"Comma-separated labels; a task must have all of them. A label also matches its sub-labels (acme matches acme/web)",
 		),
-		cycle: string().desc("Filter by Linear cycle id"),
 		dueFrom: string().desc("Tasks due on or after this date (YYYY-MM-DD)"),
 		dueTo: string().desc("Tasks due on or before this date (YYYY-MM-DD)"),
 		sortBy: string()
 			.enum("createdAt", "updatedAt", "dueDate", "priority")
-			.desc("Sort field (default: createdAt)"),
-		sortOrder: string().enum("asc", "desc").desc("Sort direction"),
-		limit: number().default(50).desc("Max results"),
-		offset: number().default(0).desc("Skip results"),
+			.desc(
+				"Sort field (default: createdAt; for Linear without sort options: updatedAt). With --search on Linear, the first 500 matches are sorted",
+			),
+		sortOrder: string()
+			.enum("asc", "desc")
+			.desc("Sort direction (default: desc)"),
+		limit: number().int().min(1).max(500).default(50).desc("Max results"),
+		offset: number().int().min(0).default(0).desc("Skip results"),
 	},
-	display: (data) =>
-		table(
-			data as Record<string, unknown>[],
-			["slug", "title", "priority", "assignee", "project"],
-			["SLUG", "TITLE", "PRIORITY", "ASSIGNEE", "PROJECT"],
-		),
+	display: (data) => {
+		const rows = data as Record<string, unknown>[];
+		return rows.some((row) => "project" in row)
+			? table(
+					rows,
+					["slug", "title", "priority", "assignee", "project"],
+					["SLUG", "TITLE", "PRIORITY", "ASSIGNEE", "PROJECT"],
+				)
+			: table(
+					rows,
+					["slug", "title", "priority", "assignee"],
+					["SLUG", "TITLE", "PRIORITY", "ASSIGNEE"],
+				);
+	},
 	run: async ({ ctx, options }) => {
-		const result = await ctx.api.task.list.query({
-			statusId: options.status ?? undefined,
-			priority: options.priority,
-			assigneeId: options.assignee ?? undefined,
-			assigneeMe: options.assigneeMe ?? undefined,
-			creatorMe: options.creatorMe ?? undefined,
-			search: options.search ?? undefined,
-			externalProjectId: options.project ?? undefined,
-			externalProjectName: options.projectName ?? undefined,
-			externalCycleId: options.cycle ?? undefined,
-			dueDateFrom: toIsoDatetime(options.dueFrom),
-			dueDateTo: toIsoDatetime(options.dueTo),
-			sortBy: options.sortBy,
-			sortOrder: options.sortOrder,
-			limit: options.limit,
-			offset: options.offset,
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
 		});
-		return result.map((row) => ({
+		const tracker = await resolveCliTracker(tools, options.tracker);
+		const linear = tracker === "linear";
+		const linearStatus = linear ? (options.status ?? "active") : undefined;
+		if (linearStatus !== undefined && !isLinearStatus(linearStatus)) {
+			throw new CLIError(
+				`Unknown Linear status filter: ${linearStatus}`,
+				`Use one of: ${linearStatusFilterValues.join(", ")}`,
+			);
+		}
+
+		const { data } = await runOperation(
+			tasksList,
+			{
+				tracker,
+				statusId: linear ? undefined : (options.status ?? undefined),
+				linearStatus,
+				team: options.team ?? undefined,
+				priority: options.priority,
+				assigneeId: options.assignee ?? undefined,
+				assigneeMe: options.assigneeMe ?? undefined,
+				creatorMe: options.creatorMe ?? undefined,
+				search: options.search ?? undefined,
+				labels: splitLabels(options.labels),
+				dueDateFrom: options.dueFrom ?? undefined,
+				dueDateTo: options.dueTo ?? undefined,
+				sortBy: options.sortBy,
+				sortOrder: options.sortOrder,
+				limit: options.limit,
+				offset: options.offset,
+			},
+			tools,
+		);
+
+		if (linear) return (data as LinearIssue[]).map(linearIssueRow);
+		return (data as Exclude<typeof data, LinearIssue[]>).map((row) => ({
 			...row.task,
 			assignee: row.assignee?.name ?? "—",
-			project: row.task.externalProjectName ?? "—",
 		}));
 	},
 });

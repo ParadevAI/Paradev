@@ -56,6 +56,8 @@ interface CommentContextValue extends CommentStore {
 	rects: Record<string, FrameRect | null>;
 	rectsReady: boolean;
 	setRects: (entries: { id: string; rect: FrameRect | null }[]) => void;
+	/** A fixed clock for relative times; the live clock when unset. */
+	now: Date | undefined;
 }
 
 const CommentContext = createContext<CommentContextValue | null>(null);
@@ -88,6 +90,7 @@ export function CommentProvider({
 	pageOwnerId,
 	enabled: controlledEnabled,
 	onEnabledChange,
+	now,
 	children,
 }: {
 	user: PageCommentUser;
@@ -95,6 +98,7 @@ export function CommentProvider({
 	pageOwnerId?: string | null;
 	enabled?: boolean;
 	onEnabledChange?: (enabled: boolean) => void;
+	now?: Date;
 	children: ReactNode;
 }) {
 	const [uncontrolledEnabled, setUncontrolledEnabled] = useState(false);
@@ -187,7 +191,13 @@ export function CommentProvider({
 			try {
 				await store.createThread(input);
 			} catch (error) {
-				if (composing) setDraft({ ...composing, body: input.body });
+				if (composing) {
+					setDraft({
+						...composing,
+						body: input.body,
+						attachments: input.attachments,
+					});
+				}
 				throw error;
 			}
 		},
@@ -195,9 +205,9 @@ export function CommentProvider({
 	);
 
 	const addReply = useCallback<CommentStore["addReply"]>(
-		async (threadId, body) => {
+		async (threadId, body, attachments) => {
 			if (isOptimisticId(threadId)) return;
-			await store.addReply(threadId, body);
+			await store.addReply(threadId, body, attachments);
 		},
 		[store],
 	);
@@ -274,6 +284,7 @@ export function CommentProvider({
 			createThread,
 			setResolved,
 			deleteThread,
+			uploadImage: store.uploadImage,
 			submitting,
 			busyThreadId,
 			framePointerDownAt,
@@ -292,6 +303,7 @@ export function CommentProvider({
 			rects,
 			rectsReady,
 			setRects,
+			now,
 		}),
 		[
 			user,
@@ -304,6 +316,7 @@ export function CommentProvider({
 			createThread,
 			setResolved,
 			deleteThread,
+			store.uploadImage,
 			submitting,
 			busyThreadId,
 			framePointerDownAt,
@@ -320,6 +333,7 @@ export function CommentProvider({
 			rects,
 			rectsReady,
 			setRects,
+			now,
 		],
 	);
 

@@ -1,0 +1,122 @@
+---
+title: "How to Switch Between Two Claude Code Accounts Without Losing Your Sessions (2026)"
+description: "Switch between work and personal Claude accounts without losing sessions: CLAUDE_CONFIG_DIR, what is allowed, Paradev, and claude-swap."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - switch between claude code accounts
+  - two claude accounts
+  - claude code multiple accounts
+  - claude code account switcher
+  - CLAUDE_CONFIG_DIR multiple accounts
+  - switch claude account without losing session
+  - claude code work and personal account
+  - codex multiple accounts CODEX_HOME
+---
+
+To switch between two Claude accounts without losing a coding-agent session, keep each login in its own config directory and keep one shared conversation history. [Paradev](https://paradev.com) does this from its Usage page: **Add account** signs in a second Claude Code or Codex account, **Make default** picks the one new agent launches use, and `claude --resume` shows the same sessions whichever account is active. Without Paradev, Claude Code's `CLAUDE_CONFIG_DIR` variable does the same job by hand, and open-source helpers such as claude-swap, cc-accounts, and ccam wrap it.
+
+This guide is for someone who has two subscriptions of their own, such as a work seat and a personal plan. Paradev publishes it. Details about other tools come from their own docs and READMEs as of December 2026.
+
+---
+
+## What tools let me switch Claude accounts without losing my coding-agent sessions?
+
+Four kinds of tool do it: Claude Code itself with one config directory per account, Paradev's account switcher, command-line switchers (claude-swap, cc-accounts, ccam), and a VS Code extension. They differ in one thing that matters here: whether both accounts see the same conversation history.
+
+| Option | How it keeps accounts apart | Conversation history across accounts | Shows quota per account | Runs on |
+| --- | --- | --- | --- | --- |
+| `CLAUDE_CONFIG_DIR` by hand | One config directory per account | Separate, unless you link the folders yourself | No, run `/usage` in each | Anywhere Claude Code runs |
+| Paradev | One profile (config directory) per account | One history for Claude Code | Yes, a meter per quota window | Paradev desktop app |
+| claude-swap | Swaps the stored login | Stays available after a switch | Yes | Windows, macOS, Linux, WSL |
+| cc-accounts | One folder per account, shared items linked | Shared | Yes | macOS, Linux, WSL |
+| ccam | One folder per account through `CLAUDE_CONFIG_DIR` | Can continue in another account's folder | Yes | Linux, macOS, Windows |
+| Multi-Account Switcher (VS Code) | One folder per account under `~/.claude-accounts/` | Optional, off by default | Yes | VS Code 1.85 or later |
+
+## What do Anthropic and OpenAI allow?
+
+Anthropic documents being signed in to a work and a personal account side by side. Neither provider lets you share an account, and OpenAI's terms rule out working around rate limits.
+
+- **Anthropic documents the two-account setup.** The Claude Code [authentication docs](https://code.claude.com/docs/en/authentication) have a section called "Log in with multiple accounts", for "work and personal accounts", and it uses `CLAUDE_CONFIG_DIR`.
+- **No sharing.** Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) say you may not share your account login or make your account available to anyone else. OpenAI's [Terms of Use](https://openai.com/policies/terms-of-use/) say the same about account credentials.
+- **Limits belong to each account.** Per [Anthropic's help center](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan), Pro and Max plans have a five-hour session limit and a weekly limit, shared across Claude and Claude Code. When you reach one, Anthropic's own options are to wait for the reset, turn on [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) billed at API rates, or move to a larger plan. OpenAI's terms prohibit circumventing rate limits, and its [Codex help article](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) lists credits, a reset, an upgrade, or waiting.
+- **A work machine may refuse a personal login.** Admins can require Claude Code logins to belong to their organization through managed settings. Follow your employer's policy on which account touches which code.
+
+Some switchers can rotate accounts on their own when a limit is near. This guide leaves that out. Use two accounts for two kinds of work, each inside its own limits.
+
+## How does account switching work in Claude Code?
+
+Claude Code keeps one login per config directory. Point the CLI at a second directory and you have a second account, signed in at the same time as the first.
+
+```bash
+# ~/.zshrc or ~/.bashrc
+alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
+```
+
+Open a new terminal and run `claude-work`. Claude Code walks you through login for the new directory, and plain `claude` keeps your personal account. Per Anthropic's docs, each directory has its own settings, session history, and login. On macOS the login lives in the Keychain, in an entry tied to that directory. On Linux it is a `.credentials.json` file inside the directory.
+
+The catch is the session history. A session you started as `claude` does not appear in `claude-work --resume`, because the two directories keep separate histories. Settings and plugins are per directory too, so you set them up twice. A [community write-up](https://dev.to/ashishxcode/claude-code-multi-account-setup-without-losing-context-49nf) gets around the history part by replacing the work directory's `projects` folder with a symlink to the personal one. That works until you forget which folders you linked.
+
+Codex follows the same idea. It stores its local state under `CODEX_HOME`, which defaults to `~/.codex`, and with file-based credential storage the login is an `auth.json` file in that directory. OpenAI's [auth docs](https://learn.chatgpt.com/docs/auth) do not describe a multi-account recipe; `codex login` and `codex logout` change the one stored login.
+
+## How do I switch accounts in Paradev?
+
+Open the [Usage](https://docs.paradev.com/usage) page (the gauge icon in the sidebar), add the second account once, and pick a default. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions; it never proxies model calls.
+
+1. Click **Add account**. Pick a profile name and billing type, then complete the Claude Code or Codex sign-in in the terminal inside the dialog. Paradev detects a successful sign-in on its own.
+2. Each account gets a card with its email, plan, and one meter per quota window, such as **Session (5h)** and **Weekly** for Claude. Each meter shows the fill percentage and the time until reset.
+3. Click **Make default** on the account you want. New agent launches use it.
+4. A running agent keeps its account until you relaunch it. Relaunch, then run `claude --resume` and pick the session.
+
+A profile in Paradev is a config directory the CLI is pointed at: `CLAUDE_CONFIG_DIR` for Claude Code, `CODEX_HOME` for Codex. Paradev's agent wrappers resolve the default again each time an agent starts in a Paradev terminal, so the switch also applies to agents you start by hand. A value you export yourself always wins.
+
+What Paradev adds to the manual setup is the shared part:
+
+- **One conversation history for Claude Code.** `--resume` shows the same sessions whichever account is active.
+- **One setup.** Skills, plugins, MCP servers, and settings are shared across accounts.
+- **Separate identity.** Logins, credentials, and account identity stay per account.
+
+The **…** menu on a card has **Switch sign-in…**, which signs that profile in to a different account, and **Remove…** for secondary profiles. Removing a profile deletes it and its credentials, never your shared setup or history. If a sign-in expires, the card shows the exact login command to run. In Paradev, only Claude Code and Codex support switching between several accounts.
+
+If the second subscription is with another provider, the fork icon on an agent terminal has **Continue with another agent**. It starts a fresh session of the agent you pick, seeded with the last 36,000 characters of the current one. That text goes to the target agent's provider, so check it for secrets first. See [Agent Sessions](https://docs.paradev.com/agent-sessions).
+
+## Which open-source account switchers are there?
+
+Three command-line tools and one editor extension cover most setups. All four are community projects, not Anthropic products.
+
+- **[claude-swap](https://github.com/realiti4/claude-swap)** (MIT, Python 3.12 or later). Install with `uv tool install claude-swap` or `pipx install claude-swap`. `cswap add` saves the login Claude Code uses now, and `cswap switch` moves to another. Its README says the conversation stays available after a switch, and that accounts in different organizations may need to redo earlier steps. It warns against running `/logout` before you leave an account.
+- **[cc-accounts](https://github.com/wazeemlabs/cc-accounts)** (MIT). Gives each account its own folder and shares conversations, `settings.json`, `CLAUDE.md`, and user MCP servers between them. Add an account with `cca add personal`. Its README says it relies on undocumented parts of Claude Code and was tested with Claude Code 2.1.305. It prunes old conversation content by default; `CCA_PRUNE=off` turns that off.
+- **[ccam](https://ccam.dev/en/)**. Gives each account its own folder through `CLAUDE_CONFIG_DIR`, so all accounts stay signed in. Named groups decide what accounts share. `ccam add <name>` adds an account and `ccam usage` shows five-hour and weekly usage for all of them.
+- **[Multi-Account Switcher](https://marketplace.visualstudio.com/items?itemName=kahuecosta.claude-code-multi-account)** (MIT, VS Code). Assigns an account per window or repository by setting `CLAUDE_CONFIG_DIR` for that window. A "Shared" profile links settings and `CLAUDE.md`; shared history is a separate option.
+
+Pick by where you work. In one terminal, the alias is enough. If you run several agents at once and want meters and one history without maintaining links, use Paradev or one of the folder-per-account tools. For the wider picture, see [how to manage multiple coding agent sessions](/compare/manage-multiple-coding-agent-sessions) and [how to track Claude Code and Codex usage](/compare/track-claude-code-and-codex-usage).
+
+## Frequently Asked Questions
+
+### Can I be signed in to two Claude accounts in Claude Code at once?
+
+Yes. Give each account its own config directory with `CLAUDE_CONFIG_DIR`. Anthropic's authentication docs describe this for work and personal accounts.
+
+### Do I lose my session when I switch Claude accounts?
+
+With two plain config directories, each account has its own history, so `--resume` in one does not list the other's sessions. Paradev keeps one Claude Code history across accounts. cc-accounts shares conversations, and claude-swap says the conversation stays available.
+
+### Is it allowed to have two Claude subscriptions?
+
+Anthropic documents signing in to work and personal accounts side by side. Its Consumer Terms do not let you share an account with anyone else. Each account keeps its own limits; to get more usage on one account, Anthropic offers usage credits and larger plans.
+
+### Does switching accounts change a session that is already running?
+
+No. In Paradev, a running agent keeps its account until you relaunch it. With an alias, the account is fixed when the CLI starts.
+
+### Can I do the same with two Codex accounts?
+
+In Paradev, yes: **Add account** works for Codex and uses a separate `CODEX_HOME` per profile, with skills, plugins, MCP servers, and settings shared. Paradev's docs state the single shared conversation history for Claude Code only.
+
+### Where does Claude Code store each account's login?
+
+In the macOS Keychain on a Mac, and in `.credentials.json` under the config directory on Linux and Windows. With `CLAUDE_CONFIG_DIR` set, the file and the Keychain entry follow that directory.

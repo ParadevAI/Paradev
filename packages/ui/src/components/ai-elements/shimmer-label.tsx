@@ -23,7 +23,10 @@ export const ShimmerLabel = ({
 }: ShimmerLabelProps) => (
 	<span className={cn("shrink-0 whitespace-nowrap font-medium", className)}>
 		{isShimmering ? (
-			<Shimmer className={shimmerClassName} {...props}>
+			<Shimmer
+				className={cn("overflow-x-clip text-ellipsis", shimmerClassName)}
+				{...props}
+			>
 				{children}
 			</Shimmer>
 		) : (

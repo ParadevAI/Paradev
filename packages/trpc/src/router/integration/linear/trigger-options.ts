@@ -1,6 +1,11 @@
 import type { LinearClient } from "@linear/sdk";
-import type { TriggerOption, TriggerOptionSource } from "../trigger-options";
-import { callLinear } from "./refresh";
+import { userConnection } from "../../../lib/connectors";
+import type {
+	TriggerOption,
+	TriggerOptionContext,
+	TriggerOptionSource,
+} from "../trigger-options";
+import { callLinear, callLinearForConnection } from "./refresh";
 
 type Named = { id: string; name: string };
 type TeamScoped = Named & { team: { key: string } | null };
@@ -69,14 +74,28 @@ async function fetchAllTriggerOptions(
  */
 const inFlight = new Map<string, Promise<TriggerOptionsQuery | null>>();
 
-function triggerOptionsFor(organizationId: string, userId: string) {
-	const key = `${organizationId}:${userId}`;
+/** One account's lists; none when it is not this person's. */
+async function accountOptions(
+	{ organizationId, userId }: TriggerOptionContext,
+	connectionId: string,
+) {
+	const connection = await userConnection(organizationId, "linear", userId, {
+		connectionId,
+	});
+	return connection
+		? callLinearForConnection(connection.id, fetchAllTriggerOptions)
+		: null;
+}
+
+function triggerOptionsFor(context: TriggerOptionContext) {
+	const { organizationId, userId, connectionId } = context;
+	const key = `${organizationId}:${userId}:${connectionId ?? ""}`;
 	let pending = inFlight.get(key);
 	if (!pending) {
-		pending = callLinear(
-			organizationId,
-			userId,
-			fetchAllTriggerOptions,
+		pending = (
+			connectionId
+				? accountOptions(context, connectionId)
+				: callLinear(organizationId, userId, fetchAllTriggerOptions)
 		).finally(() => inFlight.delete(key));
 		inFlight.set(key, pending);
 	}
@@ -98,8 +117,8 @@ const byLabel = (options: TriggerOption[]) =>
 function source(
 	pick: (result: TriggerOptionsQuery) => TriggerOption[],
 ): TriggerOptionSource {
-	return async ({ organizationId, userId }) => {
-		const result = await triggerOptionsFor(organizationId, userId);
+	return async (context) => {
+		const result = await triggerOptionsFor(context);
 		return result ? byLabel(pick(result)) : [];
 	};
 }

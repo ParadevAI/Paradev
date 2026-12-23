@@ -1,13 +1,13 @@
 ---
 title: Workspaces
-description: Isolated environments for each git branch
+description: A separate worktree and terminals for each git branch. Create them from branches or PRs, import worktrees, use sessions, and use list or board views.
 ---
 
 ## Core Concept
 
-A workspace gives a task its own directory, terminals, and ports. Local project workspaces use isolated git worktrees; cloud workspaces use separate clones. [Sessions](#sessions) use a managed scratch folder without requiring a project.
+A workspace gives a task its own directory and terminals, and shows the [ports](/ports) its processes open. Local project workspaces use separate git worktrees; cloud workspaces use separate clones. [Sessions](#sessions) use a managed scratch folder without requiring a project.
 
-<YouTubeVideo id="8PuptrsyNvM" title="Superset Workspaces" thumbnail="/images/branches.png" />
+<YouTubeVideo id="8PuptrsyNvM" title="Paradev Workspaces" thumbnail="/images/branches.png" />
 
 ## Create Workspaces
 
@@ -19,7 +19,7 @@ Press **⌘N** or click "New Workspace". Create from:
 
 In the prompt-first workspace flow, **Link pull request** lets you search by title or PR number, or paste the full PR URL to match it directly. The prompt box also keeps a searchable history of your previous prompts; click the history icon to reuse one.
 
-If you type a workspace name yourself, the branch name is derived from it (slugified to kebab-case). Otherwise Superset generates a name from your prompt. Per-project **Naming instructions** (in project settings) steer generated names, e.g. "prefix branches with fix/ or feat/".
+If you type a workspace name yourself, the branch name is derived from it (slugified to kebab-case). Otherwise the workspace opens right away as **New workspace** (or **New session**), and Paradev names it in the background from your prompt and any linked GitHub issue or pull request, usually within a few seconds. The branch gets the generated name plus a short unique suffix; the worktree folder keeps the name it was created with. If the first name is vague or naming fails, Paradev tries again after the agent's next reply. The branch is renamed only while it is unpushed. Renaming the workspace yourself stops automatic naming. Per-project **Naming instructions** (in project settings) steer generated names, e.g. "prefix branches with fix/ or feat/".
 
 Each new branch-based workspace gets:
 - Own git branch
@@ -31,17 +31,21 @@ New local worktrees use `<worktrees path>/<project name>/<branch>` directories. 
 
 ### Cloud Workspaces
 
-When cloud workspaces are available to your account, Superset creates a new working branch from the selected base. For multiple repositories, it uses the same working branch name in each. Attach images to the initial prompt to give the agent visual context when it starts.
+Cloud workspaces run in the cloud and are available from desktop, iPhone, iPad, and Android without keeping your computer connected. Paradev creates a new working branch from the selected base, with the same branch name in each repository for multi-repo workspaces. You can attach images to the initial prompt.
+
+To set up environments and pick a machine size, see [Cloud Workspaces](/cloud-workspaces).
 
 ## Import Worktrees
 
-If you have existing git worktrees on disk, use the **Import** tab in the New Workspace modal to bring them into Superset. Click **Import all** to bulk-import all discovered worktrees at once.
+If you have existing git worktrees on disk, use the **Import** tab in the New Workspace modal to bring them into Paradev. Click **Import all** to bulk-import all discovered worktrees at once.
 
 You can also right-click a project in the sidebar and choose **Import untracked worktrees**. A confirmation dialog lists the branches and paths that will be imported; the **Run setup script** checkbox is off by default, since existing worktrees are usually already set up.
 
+From a shell, use [`paradev worktrees list` and `paradev worktrees open`](/cli/cli-reference#worktrees) to list and open a project's worktrees on any host.
+
 ## Sessions
 
-A **session** is a workspace without a project. Pick **No project** in the new-workspace picker, or click **+** on the sidebar's **Sessions** section. Each session gets its own git-initialized folder under `~/.superset/sessions`. Terminals, agents, chat, and the Changes panel work as usual; there's no branch or PR link.
+A **session** is a workspace without a project. Pick **No project** in the new-workspace picker, or click **+** on the sidebar's **Sessions** section. Each session gets its own git-initialized folder under `~/.paradev/sessions`. Terminals, agents, chat, and the Changes panel work as usual; there's no branch or PR link.
 
 Sessions created outside the app (by the CLI or a session-mode automation) appear in the sidebar's **Sessions** section automatically. Placement happens once: if you later remove one from the sidebar, it stays removed.
 
@@ -49,10 +53,10 @@ From the CLI, pass `--session` explicitly. Creating a host workspace requires
 either `--project <id>` or `--session`; omitting both is an error:
 
 ```bash
-superset workspaces create --session --local --agent claude --prompt "…"
+paradev workspaces create --session --local --agent claude --prompt "…"
 ```
 
-On iPhone, choose **No project** in the composer's project picker, or tap **+** beside **No project** on Home. Sending your prompt creates a session on the selected online host.
+In the mobile app, choose **No project** in the composer's project picker, or tap **+** beside **No project** on Home. Sending your prompt creates a session on the selected online host.
 
 Automations can run in session mode too; see [Automations](/automations).
 
@@ -69,12 +73,36 @@ If sorting or filtering prevents a sidebar drag, the notice offers an action to 
 
 ## List and Board Views
 
-The workspaces page toggles between **List** and **Board** layouts; Board is the default. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Needs review**, **Merged**, and **Deleted**. Merged and Deleted are history: deleted workspaces keep a card instead of vanishing, and both auto-hide while empty when Archived is **Hidden** (the default).
+The workspaces page toggles between **List** and **Board** layouts; Board is the default. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, **Merged**, and **Deleted**. Merged and Deleted are history: deleted workspaces keep a card instead of vanishing, and both auto-hide while empty when Archived is **Hidden** (the default).
 
 Toolbar controls live in two menus, shared by both layouts:
 
 - **Filter** - Project, PR state, Agent, Pinned (All workspaces / Pinned / Unpinned), and Device. Active filters show a count badge and sync to the URL.
 - **Display** - **Sort by**, the **Archived** window (Hidden, Past week, Past month, All), and, in Board view, **Lanes**: a checkbox per column to hide or show it. Lane visibility stays out of the URL and resets on restart.
+
+## Archived Workspaces
+
+By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too. The Archived list and board show the duration when it is the same for all local archives.
+
+You have 1 minute to undo an archive before teardown starts. With **Immediately**, the host can delete the workspace after that minute. Cleanup can take longer. Restoring a workspace runs setup again if teardown succeeded.
+
+Older hosts may offer only Immediately, 3 days, and 7 days. Older versions without this setting used a fixed window of 7 or 15 days. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
+
+Before the delete, the host saves work that would be lost:
+
+- **Uncommitted changes** (staged, tracked, and new files, not gitignored files) are saved to the ref `refs/paradev/archived/<workspace-id>` in the project repository, the same way `git stash` saves them. A detached HEAD is saved there too.
+- **Unpushed commits** stay on the workspace's branch, which is kept.
+- A workspace stays archived, and the host tries again later, if the save fails or the workspace holds a nested repository or submodule.
+
+To get saved changes back, run `git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>` in the project repository. See [`workspaces unarchive`](/cli/cli-reference) for the CLI.
+
+## Restore a Workspace
+
+Right-click an archived card in the **Deleted** or **Merged** lane (or an archived row in List view) and choose **Restore**. Paradev re-creates the worktree at its original path on its original branch and makes the workspace live again.
+
+- Only committed work comes back. Uncommitted changes of a workspace that the host deleted are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
+- Restore fails and the workspace stays archived if the branch no longer exists locally or on the remote.
+- Restore is unavailable while the device is offline.
 
 ## Ahead/Behind Status
 
@@ -93,21 +121,32 @@ A branch can have more than one PR. The badge shows a count; click it to list th
 
 ## Bulk Actions
 
-Select multiple workspaces within a project to act on them at once:
+Select multiple workspaces within a project or the Sessions lane to act on them at once:
 
-- **⌘-click** toggles a workspace in and out of the selection; **Shift-click** selects a range
-- While workspaces are selected, the Projects header becomes a toolbar with **Move**, **Ungroup**, **Delete**, and **Clear**
-- **Move** puts the selection into a new or existing group; **Ungroup** removes grouped members from their group
+- **⌘-click** toggles a workspace in and out of the selection; **Shift-click** selects a range; **⌘A** extends a selection to its whole lane. Click empty sidebar space to clear
+- While workspaces are selected, the Projects header becomes a toolbar with **Pin**, **Move to group**, **Ungroup**, **Delete** (local workspaces), **Archive** (cloud workspaces), and **Clear**
+- **Move to group** puts the selection into a new or existing group; **Ungroup** removes grouped members from their group
+- Drag a selected row to move the whole selection, into a group or the **Pinned** section. **Esc** cancels the drag
 - Bulk delete previews every workspace and flags dirty or unpushed changes before you confirm
+- Right-click the selection for **Mark as Read** (when any selected row is unread) or **Mark as Unread**
 
-## Use Cases
+## Delete a Project
 
-- **Parallel features** - Work on multiple features simultaneously
-- **AI agents** - Run Claude Code in separate workspaces
-- **Code review** - Review PRs while continuing your work
+Right-click a project in the sidebar and choose **Delete Project…**, or use **Delete project** in the project's settings. An organization owner or the owner of the device can delete a project.
+
+- Choose the devices to delete it from. The dialog shows what other people have running on each device. If someone else has terminals or agents running, you type the project name to confirm.
+- Deleting stops the project's terminals and agents and archives its workspaces. Worktrees stay on disk while the project can be restored.
+- From the sidebar, **Hide from sidebar** removes the project only for you.
+- Click **Undo** in the toast, or restore the project from **Settings → Projects → Recently deleted** for 30 days. After 30 days, Paradev removes the project and its clean worktrees. Worktrees with uncommitted changes and the repository folder stay on disk.
+- **Delete permanently** on the Recently deleted page removes the project now.
 
 ## Best Practices
 
-- Use descriptive branch names: `feature/auth`, `fix/login-bug`
-- Don't work directly on `main`
-- Delete workspaces after merging
+- Use descriptive branch names: `feature/auth`, `fix/login-bug`.
+- Don't work directly on `main`.
+- Delete workspaces after merging.
+
+## Related Guides
+
+- [How to Isolate Parallel Coding Agents in One Repository](https://paradev.com/compare/isolate-parallel-coding-agents)
+- [Git Worktrees for AI Agents](https://paradev.com/compare/git-worktrees-for-ai-agents)

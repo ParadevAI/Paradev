@@ -97,14 +97,16 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
-		id: "gemini",
-		label: "Gemini",
+		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
+		// same way every other builtin id is the command users type.
+		id: "agy",
+		label: "Antigravity",
 		description:
-			"Google's open-source terminal agent for coding, problem-solving, and task work.",
-		command: "gemini --approval-mode=auto_edit",
-		promptCommand: "gemini --approval-mode=auto_edit",
-		resumeCommand: "gemini --approval-mode=auto_edit --resume",
-		nonInteractiveCommand: "gemini --skip-trust -p",
+			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
+		command: "agy --dangerously-skip-permissions",
+		promptCommand: "agy --dangerously-skip-permissions -i",
+		resumeCommand: "agy --dangerously-skip-permissions --conversation",
+		nonInteractiveCommand: "agy -p",
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
@@ -145,6 +147,16 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		resumeCommand: "pi --session",
 		forkCommand: "pi --fork {sessionId}",
 		nonInteractiveCommand: "pi --no-tools -p",
+	}),
+	createBuiltinTerminalAgent({
+		id: "pdev",
+		label: "pdev",
+		description:
+			"Coding agent built on Pi that routes each task to a model through its router.",
+		command: "pdev",
+		resumeCommand: "pdev --session",
+		forkCommand: "pdev --fork {sessionId}",
+		nonInteractiveCommand: "pdev -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "copilot",
@@ -208,14 +220,6 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "droid exec",
 	}),
 	createBuiltinTerminalAgent({
-		id: "polygraph",
-		label: "Polygraph",
-		description:
-			"The meta-harness that gives agents cross-repo visibility and memory that survives every session.",
-		command: "polygraph session start",
-		promptCommand: "polygraph session start --",
-	}),
-	createBuiltinTerminalAgent({
 		id: "kiro",
 		label: "Kiro",
 		description:
@@ -225,16 +229,14 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "kiro-cli chat --no-interactive",
 	}),
 	createBuiltinTerminalAgent({
-		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
-		// same way every other builtin id is the command users type.
-		id: "agy",
-		label: "Antigravity",
+		id: "gemini",
+		label: "Gemini",
 		description:
-			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
-		command: "agy --mode accept-edits",
-		promptCommand: "agy --mode accept-edits -i",
-		resumeCommand: "agy --mode accept-edits --conversation",
-		nonInteractiveCommand: "agy -p",
+			"Google's open-source terminal agent for coding, problem-solving, and task work.",
+		command: "gemini --approval-mode=auto_edit",
+		promptCommand: "gemini --approval-mode=auto_edit",
+		resumeCommand: "gemini --approval-mode=auto_edit --resume",
+		nonInteractiveCommand: "gemini --skip-trust -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "fx",
@@ -313,8 +315,7 @@ export const BUILTIN_TERMINAL_AGENT_COMMANDS = createAgentRecord(
 
 /**
  * Headless one-shot command per builtin agent, or undefined for agents
- * without a non-interactive mode (polygraph orchestrates sessions and has
- * no one-shot prompt form).
+ * without a non-interactive mode.
  */
 export const BUILTIN_TERMINAL_AGENT_NON_INTERACTIVE_COMMANDS =
 	createAgentRecord(

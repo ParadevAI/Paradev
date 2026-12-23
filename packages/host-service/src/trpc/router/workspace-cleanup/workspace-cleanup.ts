@@ -1,12 +1,18 @@
-import { existsSync, lstatSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
 import { TRPCError } from "@trpc/server";
-import { eq, isNull } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
 import { invalidateLabelCache } from "../../../ports/static-ports";
+import { waitForArchiveTeardown } from "../../../runtime/archived-workspace-stop/archived-workspace-stop";
+import {
+	archivedChangesMessage,
+	archivedChangesRef,
+} from "../../../runtime/git/save-uncommitted-changes";
+import { isMissingPath } from "../../../runtime/path-state";
 import { coercePullRequestState } from "../../../runtime/pull-requests/utils/pull-request-mappers";
+import { trackConfigResolved } from "../../../runtime/setup/track-config-resolved";
 import {
 	removeDevAppProfile,
 	runTeardown,
@@ -16,9 +22,16 @@ import { disposeSessionsByWorkspaceId } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import type { GitTaskEnv } from "../../../workers/tasks/git";
 import {
-	archiveLocalWorkspace,
+	isUserArchived,
+	notTombstoned,
+	type TombstoneReason,
+} from "../../../workspaces/archive-state";
+import {
+	findLiveWorkspaceAtPath,
+	getLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
 	trackWorkspaceDeleted,
-	unarchiveLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import type {
@@ -29,9 +42,19 @@ import { protectedProcedure, router } from "../../index";
 import { getHostWorktreeBaseDir } from "../settings/worktree-location";
 import { isInsideSessionsRoot } from "../workspace-creation/shared/session-paths";
 import { isInsideProjectWorktreesRoot } from "../workspace-creation/shared/worktree-paths";
+import { createCleanupQueue } from "./cleanup-queue";
+import {
+	DeleteCancelledError,
+	settleWithin,
+	untilCancelled,
+} from "./delete-cancellation";
 import { cleanupGitOps, isIndeterminateGitTaskFailure } from "./git-ops";
 import { isLocalCheckoutWorkspace } from "./is-local-checkout-workspace";
 import { removeDirectoryTree } from "./remove-directory-tree";
+import {
+	claimWorktreeForDelete,
+	releaseWorktreeForDelete,
+} from "./worktrees-being-deleted";
 
 /**
  * Process-local guard against concurrent destroys of the same workspace.
@@ -47,6 +70,47 @@ const destroysInFlight = new Set<string>();
 
 /** @internal — exposed for tests to introspect / clear the guard. */
 export const __testDestroysInFlight = destroysInFlight;
+
+/** Patched in place by tests, like `cleanupGitOps`. */
+export const cleanupTeardownOps = { runTeardown };
+
+const restoresInFlight = new Set<string>();
+
+// Above the worst case of one delete's own step timeouts (teardown 60s,
+// saving changes 120s, worktree removal 120s, preflight 15s), so only a hung
+// delete reaches it.
+/** Patched in place by tests, like `cleanupGitOps`. */
+export const cleanupQueueLimits = {
+	slotTimeoutMs: 7 * 60_000,
+	// Worktree removal stops itself at 120s; this covers it plus the folder fallback.
+	reclaimGraceMs: 3 * 60_000,
+};
+
+/** File removals still running after their delete returned; they keep the in-flight claim. */
+const abandonedReclaims = new Map<string, Promise<unknown>>();
+
+const enqueueCleanup = createCleanupQueue({
+	slotTimeoutMs: () => cleanupQueueLimits.slotTimeoutMs,
+	onSlotTimeout: () =>
+		console.warn(
+			"[workspace-cleanup] a delete ran past its cleanup turn; cancelling it",
+		),
+});
+
+/**
+ * Claim a workspace for a restore. Returns the release function, or null
+ * while a destroy or another restore of it is running. Destroy refuses to
+ * start while the claim is held.
+ */
+export function claimWorkspaceRestore(
+	workspaceId: string,
+): (() => void) | null {
+	if (destroysInFlight.has(workspaceId) || restoresInFlight.has(workspaceId)) {
+		return null;
+	}
+	restoresInFlight.add(workspaceId);
+	return () => restoresInFlight.delete(workspaceId);
+}
 
 export interface DestroyWorkspaceInput {
 	workspaceId: string;
@@ -65,6 +129,14 @@ export interface DestroyWorkspaceInput {
 	 *   - "skip":        don't run — the interactive force-retry contract.
 	 */
 	teardownMode: "blocking" | "best-effort" | "skip";
+	/** Delete only if the row is still the user archive stamped at this time. */
+	expectedArchivedAt?: number;
+	retentionUnchanged?: () => boolean;
+	/**
+	 * Save a worktree's uncommitted changes to `archivedChangesRef` before
+	 * removing it. Keep a session that has unsaved work.
+	 */
+	keepUnsavedWork?: boolean;
 }
 
 /**
@@ -157,19 +229,20 @@ export const workspaceCleanupRouter = router({
 	/**
 	 * Destroy a workspace in phases:
 	 *
-	 *   0.   Archive      ← the commit point, FIRST: the row tombstones
-	 *                       (archivedAt/archiveReason) and vanishes from
-	 *                       default lists before any slow work, so the
-	 *                       delete feels instant in every client
+	 *   0.   Tombstone    ← the commit point, FIRST: the row tombstones
+	 *                       (archivedAt/archiveReason "merged"|"deleted")
+	 *                       and vanishes from default lists before any
+	 *                       slow work, so the delete feels instant
 	 *   1.   Preflight    — dirty-worktree check (skip if force)
-	 *   2.   Teardown     — run .superset/teardown.sh (per teardownMode)
+	 *   2.   Teardown     — run the repo's teardown (per teardownMode)
 	 *   3.   Local cleanup — PTYs, worktree
 	 *   4.   Branch delete — optional local branch cleanup
 	 *   5.   Caches
 	 *
 	 * A thrown failure — preflight conflict, blocking teardown, or the
-	 * unrecoverable parts of step 3 — un-archives the row so the workspace
-	 * reappears and stays retryable instead of orphaning disk state.
+	 * unrecoverable parts of step 3 — puts the row back as it was (live, or
+	 * archived by the user) so the workspace reappears and stays retryable
+	 * instead of orphaning disk state.
 	 * Steps 4-5 (and the tolerated parts of step 3) degrade to warnings on
 	 * a still-successful delete, and telemetry fires on that success. A
 	 * crash after the archive is finished by the startup reconciler
@@ -234,11 +307,28 @@ export async function destroyWorkspace(
 			cause: { kind: "DELETE_IN_PROGRESS" } satisfies DeleteInProgressCause,
 		});
 	}
+	if (restoresInFlight.has(input.workspaceId)) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: "This workspace is being restored",
+			cause: { kind: "DELETE_IN_PROGRESS" } satisfies DeleteInProgressCause,
+		});
+	}
 	destroysInFlight.add(input.workspaceId);
 	try {
 		return await runDestroy(ctx, input);
 	} finally {
-		destroysInFlight.delete(input.workspaceId);
+		const release = () => {
+			destroysInFlight.delete(input.workspaceId);
+			releaseWorktreeForDelete(input.workspaceId);
+		};
+		const reclaim = abandonedReclaims.get(input.workspaceId);
+		abandonedReclaims.delete(input.workspaceId);
+		if (reclaim) {
+			void reclaim.catch(() => {}).finally(release);
+		} else {
+			release();
+		}
 	}
 }
 
@@ -254,154 +344,224 @@ async function runDestroy(
 	const { local, project, sharesProjectCheckout } =
 		await isLocalCheckoutWorkspace(ctx, input.workspaceId);
 
-	// ─── Step 0: Archive (the commit point) ────────────────────────
+	// ─── Step 0: Tombstone (the commit point) ──────────────────────
 	// FIRST, before any slow work (git preflight, teardown script): the
 	// tombstone is a durable delete-intent record, and its broadcast is
-	// what drops the row from every list — archiving up front is what
+	// what drops the row from every list — tombstoning up front is what
 	// makes the delete feel instant. If the host crashes mid-cleanup the
 	// startup reconciler finishes the job with best-effort teardown. ANY
-	// failure below un-archives so the workspace reappears live and
-	// retryable. The renderer's delete dialog is globally mounted (not
-	// under the row) so a teardown-failure prompt survives the row
-	// vanishing here. Sessions tombstone too — they're workspaces with
-	// a little missing data (no project, no PRs; reason is always
-	// "deleted"), and session folder names are claimed against ALL rows
-	// including tombstones, so a tombstone's path can't be reused.
-	const marked = local != null;
-	if (marked) {
-		archiveLocalWorkspace(ctx, input.workspaceId, archiveReasonFor(ctx, local));
+	// failure below puts the row back as it was (live, or archived by the
+	// user — deleting from the Archived view must not resurrect a row in
+	// the sidebar) so the workspace reappears and stays retryable. The
+	// renderer's delete dialog is globally mounted (not under the row) so
+	// a teardown-failure prompt survives the row vanishing here. Sessions
+	// tombstone too — they're workspaces with a little missing data (no
+	// project, no PRs; reason is always "deleted"), and session folder
+	// names are claimed against ALL rows including tombstones, so a
+	// tombstone's path can't be reused.
+	if (input.expectedArchivedAt !== undefined) {
+		const current = getLocalWorkspace(ctx.db, input.workspaceId);
+		if (
+			!current ||
+			!isUserArchived(current) ||
+			current.archivedAt !== input.expectedArchivedAt ||
+			input.retentionUnchanged?.() === false
+		) {
+			throw new TRPCError({
+				code: "CONFLICT",
+				message: "Workspace changed after it was selected for deletion",
+			});
+		}
+	}
+	const previous = local
+		? tombstoneLocalWorkspace(
+				ctx,
+				input.workspaceId,
+				archiveReasonFor(ctx, local),
+			)
+		: undefined;
+	if (local && previous && !sharesProjectCheckout) {
+		claimWorktreeForDelete(input.workspaceId, local.worktreePath);
 	}
 
 	try {
-		// ─── Step 1: Preflight ─────────────────────────────────────
-		// Block only on dirty worktree (the common "I forgot to commit"
-		// case). Missing/broken local state is handled by the cleanup phase.
-		// Sessions are standalone repos — the same dirty check applies even
-		// though they have no project row.
-		if (
-			!input.force &&
-			!sharesProjectCheckout &&
-			local &&
-			(project || local.type === "session")
-		) {
-			try {
-				const gitEnv = await cleanupGitOps.resolveGitEnv(
-					ctx,
-					local.worktreePath,
+		return await enqueueCleanup(async (signal) => {
+			// Re-created on the same branch while this delete waited: the new
+			// workspace adopted the folder, so it is no longer ours to tear down.
+			const adoptedByLiveWorkspace =
+				local != null &&
+				!sharesProjectCheckout &&
+				liveWorkspaceOwnsPath(ctx, input.workspaceId, local.worktreePath);
+			if (adoptedByLiveWorkspace) {
+				warnings.push(
+					`Left ${local.worktreePath} on disk: another workspace now uses it`,
 				);
-				const state = await cleanupGitOps.readWorktreeState({
+			}
+			const filesBelongElsewhere =
+				sharesProjectCheckout || adoptedByLiveWorkspace;
+			// ─── Step 1: Preflight ─────────────────────────────────────
+			// Block only on dirty worktree (the common "I forgot to commit"
+			// case). Missing/broken local state is handled by the cleanup phase.
+			// Sessions are standalone repos — the same dirty check applies even
+			// though they have no project row.
+			if (
+				!input.force &&
+				!input.keepUnsavedWork &&
+				!filesBelongElsewhere &&
+				local &&
+				(project || local.type === "session")
+			) {
+				try {
+					const gitEnv = await untilCancelled(
+						signal,
+						cleanupGitOps.resolveGitEnv(ctx, local.worktreePath),
+					);
+					const state = await untilCancelled(
+						signal,
+						cleanupGitOps.readWorktreeState(
+							{ worktreePath: local.worktreePath, gitEnv },
+							signal,
+						),
+					);
+					if (state.hasChanges) {
+						throw new TRPCError({
+							code: "CONFLICT",
+							message: "Worktree has uncommitted changes",
+						});
+					}
+				} catch (err) {
+					if (err instanceof TRPCError || err instanceof DeleteCancelledError) {
+						throw err;
+					}
+					if (isIndeterminateGitTaskFailure(err)) {
+						// Timeout/pool failure: dirty-state is UNKNOWN. Fail closed on
+						// this destructive path rather than silently skipping the
+						// dirty-worktree block — a retry usually succeeds (the first
+						// attempt warmed the FS cache), and force skips preflight
+						// entirely as the explicit escape hatch.
+						const message = err instanceof Error ? err.message : String(err);
+						throw new TRPCError({
+							code: "INTERNAL_SERVER_ERROR",
+							message: `Couldn't verify worktree state at ${local.worktreePath}: ${message}`,
+						});
+					}
+					// Can't read status (missing worktree dir, etc.) — not a
+					// conflict. Continue; step 3b will skip idempotently.
+				}
+			}
+
+			// ─── Step 2: Teardown ──────────────────────────────────────
+			// Script is the user's last chance to stop services / flush state
+			// before the workspace goes away. Runs after the archive so the
+			// (potentially slow) script never delays the row leaving the UI; a
+			// blocking failure throws, the catch below un-archives, and the
+			// globally-mounted dialog re-opens with a force-retry.
+			// A teardown script on the shared checkout would stop services every
+			// other local workspace on it is using. An archive may have run it
+			// already, or may be running it now.
+			await waitForArchiveTeardown(input.workspaceId);
+			const archiveTornDown =
+				ctx.db.query.workspaces
+					.findFirst({ where: eq(workspaces.id, input.workspaceId) })
+					.sync()?.teardownRanAt != null;
+			if (
+				input.teardownMode !== "skip" &&
+				!archiveTornDown &&
+				!filesBelongElsewhere &&
+				local &&
+				project
+			) {
+				const teardown: TeardownResult = await untilCancelled(
+					signal,
+					cleanupTeardownOps.runTeardown({
+						db: ctx.db,
+						workspaceId: input.workspaceId,
+						worktreePath: local.worktreePath,
+						repoPath: project.repoPath,
+						projectId: project.id,
+						abortSignal: signal,
+					}),
+				);
+				if (teardown.status === "failed") {
+					if (input.teardownMode === "blocking") {
+						const cause: TeardownFailureCause = {
+							kind: "TEARDOWN_FAILED",
+							exitCode: teardown.exitCode,
+							signal: teardown.signal,
+							timedOut: teardown.timedOut,
+							outputTail: teardown.outputTail,
+						};
+						// Recoverable via force-retry — an expected user-script failure, not a
+						// service bug; must not be reported as a 500.
+						throw new TRPCError({
+							code: "PRECONDITION_FAILED",
+							message: "Teardown script failed",
+							cause,
+						});
+					}
+					warnings.push(formatTeardownWarning(teardown));
+				}
+			}
+
+			if (local && project) {
+				trackConfigResolved({
+					api: ctx.api,
+					organizationId: ctx.organizationId,
+					workspaceId: input.workspaceId,
+					phase: "archive",
+					repoPath: project.repoPath,
+					projectId: project.id,
 					worktreePath: local.worktreePath,
-					gitEnv,
 				});
-				if (state.hasChanges) {
-					throw new TRPCError({
-						code: "CONFLICT",
-						message: "Worktree has uncommitted changes",
-					});
-				}
-			} catch (err) {
-				if (err instanceof TRPCError) throw err;
-				if (isIndeterminateGitTaskFailure(err)) {
-					// Timeout/pool failure: dirty-state is UNKNOWN. Fail closed on
-					// this destructive path rather than silently skipping the
-					// dirty-worktree block — a retry usually succeeds (the first
-					// attempt warmed the FS cache), and force skips preflight
-					// entirely as the explicit escape hatch.
-					const message = err instanceof Error ? err.message : String(err);
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Couldn't verify worktree state at ${local.worktreePath}: ${message}`,
-					});
-				}
-				// Can't read status (missing worktree dir, etc.) — not a
-				// conflict. Continue; step 3b will skip idempotently.
 			}
-		}
 
-		// ─── Step 2: Teardown ──────────────────────────────────────
-		// Script is the user's last chance to stop services / flush state
-		// before the workspace goes away. Runs after the archive so the
-		// (potentially slow) script never delays the row leaving the UI; a
-		// blocking failure throws, the catch below un-archives, and the
-		// globally-mounted dialog re-opens with a force-retry.
-		// A teardown script on the shared checkout would stop services every
-		// other local workspace on it is using.
-		if (
-			input.teardownMode !== "skip" &&
-			!sharesProjectCheckout &&
-			local &&
-			project
-		) {
-			const teardown: TeardownResult = await runTeardown({
-				db: ctx.db,
-				workspaceId: input.workspaceId,
-				worktreePath: local.worktreePath,
-				repoPath: project.repoPath,
-				projectId: project.id,
+			const result = await runDestroyPhases(ctx, input, {
+				local,
+				project,
+				sharesProjectCheckout: filesBelongElsewhere,
+				warnings,
+				signal,
 			});
-			if (teardown.status === "failed") {
-				if (input.teardownMode === "blocking") {
-					const cause: TeardownFailureCause = {
-						kind: "TEARDOWN_FAILED",
-						exitCode: teardown.exitCode,
-						signal: teardown.signal,
-						timedOut: teardown.timedOut,
-						outputTail: teardown.outputTail,
-					};
-					// Recoverable via force-retry — an expected user-script failure, not a
-					// service bug; must not be reported as a 500.
-					throw new TRPCError({
-						code: "PRECONDITION_FAILED",
-						message: "Teardown script failed",
-						cause,
-					});
-				}
-				warnings.push(formatTeardownWarning(teardown));
-			}
-		}
-
-		const result = await runDestroyPhases(ctx, input, {
-			local,
-			project,
-			sharesProjectCheckout,
-			warnings,
+			// Telemetry at the true commit: a failed destroy restores the row below and
+			// must not count, and a retried destroy must count exactly once.
+			if (previous && local) trackWorkspaceDeleted(ctx, local);
+			return result;
 		});
-		// Telemetry at the true commit: a failed destroy un-archives below and
-		// must not count, and a retried destroy must count exactly once.
-		if (marked && local) trackWorkspaceDeleted(ctx, local);
-		return result;
 	} catch (err) {
-		if (marked) unarchiveLocalWorkspace(ctx, input.workspaceId);
+		if (previous) {
+			restoreLocalWorkspaceTombstone(ctx, input.workspaceId, previous);
+		}
+		if (err instanceof DeleteCancelledError) {
+			throw new TRPCError({
+				code: "INTERNAL_SERVER_ERROR",
+				message:
+					"Deleting took too long and was stopped. The workspace is back; try again.",
+			});
+		}
 		throw err;
 	}
 }
 
+function liveWorkspaceOwnsPath(
+	ctx: HostServiceContext,
+	workspaceId: string,
+	worktreePath: string,
+): boolean {
+	return (
+		findLiveWorkspaceAtPath(
+			ctx.db,
+			worktreePath,
+			ne(workspaces.id, workspaceId),
+		) !== undefined
+	);
+}
+
 /** "merged" when the linked PR was observed merged; every other delete —
  * open/closed/draft PR or none at all — is a plain "deleted". */
-/** existsSync also answers false for a path that exists but cannot be read;
- * this answers true only when the path is really absent. */
-function isMissingDirectory(path: string): boolean {
-	try {
-		return statSync(path, { throwIfNoEntry: false }) === undefined;
-	} catch {
-		return false;
-	}
-}
-
-/** Like isMissingDirectory, but does not follow a final symlink: a dangling
- * link at the worktree path is still an entry to remove, not an absence. */
-function isMissingPath(path: string): boolean {
-	try {
-		return lstatSync(path, { throwIfNoEntry: false }) === undefined;
-	} catch {
-		return false;
-	}
-}
-
 function archiveReasonFor(
 	ctx: HostServiceContext,
 	local: { pullRequestId: string | null },
-): "merged" | "deleted" {
+): TombstoneReason {
 	if (!local.pullRequestId) return "deleted";
 	try {
 		const pr = ctx.db.query.pullRequests
@@ -429,24 +589,37 @@ async function runDestroyPhases(
 		project,
 		sharesProjectCheckout,
 		warnings,
+		signal,
 	}: Pick<
 		Awaited<ReturnType<typeof isLocalCheckoutWorkspace>>,
 		"local" | "project" | "sharesProjectCheckout"
-	> & { warnings: string[] },
+	> & { warnings: string[]; signal: AbortSignal },
 ) {
 	// ─── Step 3: Local cleanup ─────────────────────────────────────
 	// 3a. PTYs
 	try {
-		const killed = await disposeSessionsByWorkspaceId(
-			input.workspaceId,
-			ctx.db,
+		const killed = await untilCancelled(
+			signal,
+			disposeSessionsByWorkspaceId(input.workspaceId, ctx.db),
 		);
 		if (killed.failed > 0) {
 			warnings.push(`${killed.failed} terminal(s) may still be running`);
 		}
 	} catch (err) {
+		if (err instanceof DeleteCancelledError) throw err;
 		const message = err instanceof Error ? err.message : String(err);
 		warnings.push(`Failed to dispose terminal sessions: ${message}`);
+	}
+
+	try {
+		await untilCancelled(
+			signal,
+			Promise.resolve(ctx.runtime.closeChats?.(input.workspaceId)),
+		);
+	} catch (err) {
+		if (err instanceof DeleteCancelledError) throw err;
+		const message = err instanceof Error ? err.message : String(err);
+		warnings.push(`Failed to stop chat sessions: ${message}`);
 	}
 
 	// 3b. Worktree. Double-force unlocks the rare locked-worktree case and
@@ -456,136 +629,86 @@ async function runDestroyPhases(
 	let worktreeRemoved = false;
 	let branchDeleted = false;
 	let repoGitEnv: GitTaskEnv | null = null;
-	if (sharesProjectCheckout) {
-		// The files are the repository itself; nothing on disk belongs to
-		// this workspace alone.
-	} else if (local?.type === "session") {
-		// Sessions are standalone repos in the managed sessions root — no
-		// `git worktree remove`, just delete the folder. The root guard is
-		// load-bearing: a corrupt worktreePath must never point rm -rf at
-		// user data, so anything outside the root is left on disk (warned)
-		// while the row delete proceeds.
-		worktreeRemoved = !existsSync(local.worktreePath);
-		if (!worktreeRemoved) {
-			if (!isInsideSessionsRoot(local.worktreePath)) {
-				warnings.push(
-					`Skipped folder removal at ${local.worktreePath}: not inside the managed sessions root`,
-				);
-			} else {
-				try {
-					await rm(local.worktreePath, { recursive: true, force: true });
-					worktreeRemoved = true;
-				} catch (err) {
-					const message = err instanceof Error ? err.message : String(err);
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Failed to remove session folder at ${local.worktreePath}: ${message}`,
-					});
-				}
-			}
-		}
-	} else if (local && !project) {
-		worktreeRemoved = !existsSync(local.worktreePath);
-		if (!worktreeRemoved) {
+	// Past here files start to go. A cancel waits for this part instead of
+	// interrupting it: a half-removed worktree can be neither restored nor
+	// reliably finished by the startup reconciler.
+	const reclaimDisk = async () => {
+		if (
+			local &&
+			!sharesProjectCheckout &&
+			liveWorkspaceOwnsPath(ctx, input.workspaceId, local.worktreePath)
+		) {
 			warnings.push(
-				`Skipped worktree removal at ${local.worktreePath}: project metadata is missing`,
+				`Left ${local.worktreePath} on disk: another workspace now uses it`,
 			);
+			return;
 		}
-	}
-	if (local && project && !sharesProjectCheckout) {
-		worktreeRemoved = !existsSync(local.worktreePath);
-		if (!worktreeRemoved && isMissingDirectory(project.repoPath)) {
-			// The project repo was moved or deleted outside Superset: there is
-			// no repository to run `git worktree remove` in, and the worktree's
-			// gitdir pointer is already dead, so no retry can ever succeed.
-			// Only a genuine ENOENT takes this branch — a repo this process
-			// merely cannot read (EPERM/EACCES) is not gone, and keeps the
-			// "failed to open" throw below rather than losing its worktree.
-			// Delete the folder directly under the same root guard the
-			// sessions branch uses — anything outside the project's managed
-			// worktrees root is left on disk (warned) while the delete proceeds.
-			const worktreeBaseDir =
-				project.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx);
-			if (
-				!isInsideProjectWorktreesRoot(
-					local.worktreePath,
-					project,
-					worktreeBaseDir,
-				)
-			) {
-				warnings.push(
-					`Skipped worktree removal at ${local.worktreePath}: project repo at ${project.repoPath} is missing and the folder is outside the managed worktrees root`,
-				);
-			} else {
-				try {
-					await rm(local.worktreePath, { recursive: true, force: true });
-					worktreeRemoved = true;
-				} catch (err) {
-					const message = err instanceof Error ? err.message : String(err);
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Failed to remove worktree at ${local.worktreePath}: ${message}`,
-					});
+		if (sharesProjectCheckout) {
+			// The files are the repository itself; nothing on disk belongs to
+			// this workspace alone.
+		} else if (local?.type === "session") {
+			// Sessions are standalone repos in the managed sessions root — no
+			// `git worktree remove`, just delete the folder. The root guard is
+			// load-bearing: a corrupt worktreePath must never point rm -rf at
+			// user data, so anything outside the root is left on disk (warned)
+			// while the row delete proceeds.
+			worktreeRemoved = isMissingPath(local.worktreePath, {
+				followSymlinks: false,
+			});
+			if (!worktreeRemoved) {
+				if (!isInsideSessionsRoot(local.worktreePath)) {
+					warnings.push(
+						`Skipped folder removal at ${local.worktreePath}: not inside the managed sessions root`,
+					);
+				} else {
+					if (input.keepUnsavedWork) {
+						await assertNothingUnsaved(ctx, local.worktreePath);
+					}
+					try {
+						await rm(local.worktreePath, { recursive: true, force: true });
+						worktreeRemoved = true;
+					} catch (err) {
+						const message = err instanceof Error ? err.message : String(err);
+						throw new TRPCError({
+							code: "INTERNAL_SERVER_ERROR",
+							message: `Failed to remove session folder at ${local.worktreePath}: ${message}`,
+						});
+					}
 				}
 			}
-		} else {
-			try {
-				repoGitEnv = await cleanupGitOps.resolveGitEnv(ctx, project.repoPath);
-			} catch (err) {
-				const message = err instanceof Error ? err.message : String(err);
-				if (!worktreeRemoved) {
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: `Failed to open project repo at ${project.repoPath}: ${message}`,
-					});
-				}
+		} else if (local && !project) {
+			worktreeRemoved = isMissingPath(local.worktreePath, {
+				followSymlinks: false,
+			});
+			if (!worktreeRemoved) {
 				warnings.push(
-					`Failed to open project repo at ${project.repoPath}: ${message}`,
+					`Skipped worktree removal at ${local.worktreePath}: project metadata is missing`,
 				);
 			}
 		}
-
-		if (repoGitEnv) {
-			// A task failure here means the post-remove state is unknown —
-			// treat that like "still registered" and block rather than risk
-			// orphaning disk past the archive commit point.
-			let stillRegistered = true;
-			let removeError: string | undefined;
-			try {
-				({ stillRegistered, removeError } = await cleanupGitOps.removeWorktree({
-					repoPath: project.repoPath,
-					worktreePath: local.worktreePath,
-					gitEnv: repoGitEnv,
-				}));
-			} catch (err) {
-				const message = err instanceof Error ? err.message : String(err);
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: `Failed to verify worktree removal at ${local.worktreePath}: ${message}`,
-				});
-			}
-			if (stillRegistered) {
-				// git still tracks a live worktree here — removal genuinely
-				// failed. Un-archive so the workspace stays visible and
-				// retryable instead of orphaning disk past the commit point.
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: `Failed to remove worktree at ${local.worktreePath}${
-						removeError ? `: ${removeError}` : ""
-					}`,
-				});
-			}
-			if (!isMissingPath(local.worktreePath)) {
-				// Unregistered is not removed: git's unregistration and its
-				// recursive delete are not atomic, so `remove --force --force`
-				// can drop the registration and still fail partway through
-				// deleting files (locked file, live writer). Trusting the
-				// registry alone silently orphaned the folder — no list shows
-				// it, and a retry reports success without touching it (#6730).
-				// Fall back to the same guarded direct removal the other
-				// branches use.
+		if (local && project && !sharesProjectCheckout) {
+			worktreeRemoved = isMissingPath(local.worktreePath, {
+				followSymlinks: false,
+			});
+			const repoMissing = isMissingPath(project.repoPath);
+			if (repoMissing && !worktreeRemoved) {
+				// The project repo was moved or deleted outside Superset: there is
+				// no repository to run `git worktree remove` in, and the worktree's
+				// gitdir pointer is already dead, so no retry can ever succeed.
+				// Only a genuine ENOENT takes this branch — a repo this process
+				// merely cannot read (EPERM/EACCES) is not gone, and keeps the
+				// "failed to open" throw below rather than losing its worktree.
+				// Delete the folder directly under the same root guard the
+				// sessions branch uses — anything outside the project's managed
+				// worktrees root is left on disk (warned) while the delete proceeds.
 				const worktreeBaseDir =
 					project.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx);
+				if (input.keepUnsavedWork) {
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: `Kept ${local.worktreePath}: project repo at ${project.repoPath} is missing`,
+					});
+				}
 				if (
 					!isInsideProjectWorktreesRoot(
 						local.worktreePath,
@@ -594,71 +717,183 @@ async function runDestroyPhases(
 					)
 				) {
 					warnings.push(
-						`Worktree at ${local.worktreePath} is no longer registered with git, but its folder is outside the managed worktrees root and was left on disk`,
+						`Skipped worktree removal at ${local.worktreePath}: project repo at ${project.repoPath} is missing and the folder is outside the managed worktrees root`,
 					);
 				} else {
 					try {
-						await removeDirectoryTree(local.worktreePath);
+						await rm(local.worktreePath, { recursive: true, force: true });
+						worktreeRemoved = true;
 					} catch (err) {
 						const message = err instanceof Error ? err.message : String(err);
 						throw new TRPCError({
 							code: "INTERNAL_SERVER_ERROR",
-							message: `Worktree at ${local.worktreePath} is no longer registered with git, but its folder could not be removed: ${message}${
-								removeError ? ` (git worktree remove: ${removeError})` : ""
-							}`,
+							message: `Failed to remove worktree at ${local.worktreePath}: ${message}`,
 						});
 					}
 				}
+			} else if (!repoMissing) {
+				try {
+					repoGitEnv = await cleanupGitOps.resolveGitEnv(ctx, project.repoPath);
+				} catch (err) {
+					const message = err instanceof Error ? err.message : String(err);
+					if (!worktreeRemoved) {
+						throw new TRPCError({
+							code: "INTERNAL_SERVER_ERROR",
+							message: `Failed to open project repo at ${project.repoPath}: ${message}`,
+						});
+					}
+					warnings.push(
+						`Failed to open project repo at ${project.repoPath}: ${message}`,
+					);
+				}
 			}
-			// The outside-root branch above leaves the folder in place, so
-			// report removal from the final disk state rather than assuming
-			// this path always cleared it (#6785 review). `isMissingPath`
-			// rather than `existsSync`: a leftover this process cannot read,
-			// or a dangling symlink, still exists and must not be reported
-			// as removed.
-			worktreeRemoved = isMissingPath(local.worktreePath);
-		}
-	}
 
-	// ─── Step 4: Optional branch delete ────────────────────────────
-	// After the local commit point so a failure here can't block the delete.
-	// An absent ref (renamed, pruned, or never materialized) already
-	// satisfies the goal, so the task skips the delete without a scary
-	// warning; a thrown git failure lands in the warning below rather than
-	// being mistaken for "already gone".
-	if (repoGitEnv && project && local?.branch && input.deleteBranch) {
-		try {
-			await cleanupGitOps.deleteLocalBranch({
-				repoPath: project.repoPath,
-				branch: local.branch,
-				gitEnv: repoGitEnv,
-			});
-			branchDeleted = true;
-		} catch (err) {
-			const message = err instanceof Error ? err.message : String(err);
-			warnings.push(`Failed to delete branch ${local.branch}: ${message}`);
+			if (repoGitEnv && input.keepUnsavedWork && !worktreeRemoved) {
+				await saveUncommittedChangesOrKeep(
+					input.workspaceId,
+					local,
+					repoGitEnv,
+				);
+			}
+			if (repoGitEnv) {
+				// A task failure here means the post-remove state is unknown —
+				// treat that like "still registered" and block rather than risk
+				// orphaning disk past the archive commit point.
+				let stillRegistered = true;
+				let removeError: string | undefined;
+				try {
+					({ stillRegistered, removeError } =
+						await cleanupGitOps.removeWorktree({
+							repoPath: project.repoPath,
+							worktreePath: local.worktreePath,
+							gitEnv: repoGitEnv,
+						}));
+				} catch (err) {
+					const message = err instanceof Error ? err.message : String(err);
+					throw new TRPCError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: `Failed to verify worktree removal at ${local.worktreePath}: ${message}`,
+					});
+				}
+				if (stillRegistered) {
+					// git still tracks a live worktree here — removal genuinely
+					// failed. Un-archive so the workspace stays visible and
+					// retryable instead of orphaning disk past the commit point.
+					throw new TRPCError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: `Failed to remove worktree at ${local.worktreePath}${
+							removeError ? `: ${removeError}` : ""
+						}`,
+					});
+				}
+				if (!isMissingPath(local.worktreePath, { followSymlinks: false })) {
+					// Unregistered is not removed: git's unregistration and its
+					// recursive delete are not atomic, so `remove --force --force`
+					// can drop the registration and still fail partway through
+					// deleting files (locked file, live writer). Trusting the
+					// registry alone silently orphaned the folder — no list shows
+					// it, and a retry reports success without touching it (#6730).
+					// Fall back to the same guarded direct removal the other
+					// branches use.
+					const worktreeBaseDir =
+						project.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx);
+					if (
+						!isInsideProjectWorktreesRoot(
+							local.worktreePath,
+							project,
+							worktreeBaseDir,
+						)
+					) {
+						warnings.push(
+							`Worktree at ${local.worktreePath} is no longer registered with git, but its folder is outside the managed worktrees root and was left on disk`,
+						);
+					} else {
+						try {
+							await removeDirectoryTree(local.worktreePath);
+						} catch (err) {
+							const message = err instanceof Error ? err.message : String(err);
+							throw new TRPCError({
+								code: "INTERNAL_SERVER_ERROR",
+								message: `Worktree at ${local.worktreePath} is no longer registered with git, but its folder could not be removed: ${message}${
+									removeError ? ` (git worktree remove: ${removeError})` : ""
+								}`,
+							});
+						}
+					}
+				}
+				// The outside-root branch above leaves the folder in place, so
+				// report removal from the final disk state rather than assuming
+				// this path always cleared it (#6785 review). `isMissingPath`
+				// rather than `existsSync`: a leftover this process cannot read,
+				// or a dangling symlink, still exists and must not be reported
+				// as removed.
+				worktreeRemoved = isMissingPath(local.worktreePath, {
+					followSymlinks: false,
+				});
+			}
 		}
-	}
 
-	// ─── Step 5: Caches ────────────────────────────────────────────
-	if (local) {
-		try {
-			invalidateLabelCache(input.workspaceId);
-		} catch (err) {
-			const message = err instanceof Error ? err.message : String(err);
-			warnings.push(`Failed to invalidate label cache: ${message}`);
+		// ─── Step 4: Optional branch delete ────────────────────────────
+		// After the local commit point so a failure here can't block the delete.
+		// An absent ref (renamed, pruned, or never materialized) already
+		// satisfies the goal, so the task skips the delete without a scary
+		// warning; a thrown git failure lands in the warning below rather than
+		// being mistaken for "already gone".
+		if (repoGitEnv && project && local?.branch && input.deleteBranch) {
+			try {
+				await cleanupGitOps.deleteLocalBranch({
+					repoPath: project.repoPath,
+					branch: local.branch,
+					gitEnv: repoGitEnv,
+				});
+				branchDeleted = true;
+			} catch (err) {
+				const message = err instanceof Error ? err.message : String(err);
+				warnings.push(`Failed to delete branch ${local.branch}: ${message}`);
+			}
 		}
 
-		// The desktop dev app profile, last: every throw above un-archives the
-		// workspace and hands it back to the user, and a workspace that came
-		// back must still have its logins and browser storage. By here nothing
-		// can roll the delete back. Swallows its own failures — reclaiming
-		// disk must never fail a delete.
-		await removeDevAppProfile({ workspaceId: local.id });
-		// Legacy profiles may be shared. Preserve them silently when another
-		// workspace still uses the name (or the ownership lookup fails).
-		if (!sharesProfileWithLiveWorkspace(ctx, local)) {
-			await removeDevAppProfile({ workspaceName: local.name });
+		// ─── Step 5: Caches ────────────────────────────────────────────
+		if (local) {
+			try {
+				invalidateLabelCache(input.workspaceId);
+			} catch (err) {
+				const message = err instanceof Error ? err.message : String(err);
+				warnings.push(`Failed to invalidate label cache: ${message}`);
+			}
+
+			// The desktop dev app profile, last: every throw above un-archives the
+			// workspace and hands it back to the user, and a workspace that came
+			// back must still have its logins and browser storage. By here nothing
+			// can roll the delete back. Swallows its own failures — reclaiming
+			// disk must never fail a delete.
+			await removeDevAppProfile({ workspaceId: local.id });
+			// Legacy profiles may be shared. Preserve them silently when another
+			// workspace still uses the name (or the ownership lookup fails).
+			if (!sharesProfileWithLiveWorkspace(ctx, local)) {
+				await removeDevAppProfile({ workspaceName: local.name });
+			}
+		}
+	};
+	const reclaim = reclaimDisk();
+	try {
+		await untilCancelled(signal, reclaim);
+	} catch (err) {
+		if (!(err instanceof DeleteCancelledError)) throw err;
+		const outcome = await settleWithin(
+			reclaim,
+			cleanupQueueLimits.reclaimGraceMs,
+		);
+		if (!outcome.settled) {
+			abandonedReclaims.set(input.workspaceId, reclaim);
+			warnings.push(
+				"Removing the files is taking too long; it keeps going in the background",
+			);
+			if (local) {
+				worktreeRemoved = isMissingPath(local.worktreePath, {
+					followSymlinks: false,
+				});
+			}
 		}
 	}
 
@@ -667,9 +902,12 @@ async function runDestroyPhases(
 		// Workspaces have no cloud row to delete any more. Released CLI/SDK
 		// binaries still read this field, so it stays in the response.
 		cloudDeleted: false,
+		// An unknown id still succeeds, as released callers expect; this is
+		// the only signal that nothing on this host had that id.
+		found: local !== undefined,
 		worktreeRemoved,
 		branchDeleted,
-		warnings,
+		warnings: [...warnings],
 	};
 }
 
@@ -696,7 +934,8 @@ function sharesProfileWithLiveWorkspace(
 		const rows = ctx.db.query.workspaces
 			.findMany({
 				columns: { id: true, name: true },
-				where: isNull(workspaces.archivedAt),
+				// A user-archived row still owns its profile directory.
+				where: notTombstoned,
 			})
 			.sync();
 		return rows.some(
@@ -724,4 +963,50 @@ function formatTeardownWarning(
 	return tail
 		? `Teardown script failed (${detail}): ${tail}`
 		: `Teardown script failed (${detail})`;
+}
+
+async function saveUncommittedChangesOrKeep(
+	workspaceId: string,
+	local: { worktreePath: string; branch: string },
+	gitEnv: GitTaskEnv,
+): Promise<void> {
+	try {
+		const saved = await cleanupGitOps.saveUncommittedChanges({
+			worktreePath: local.worktreePath,
+			gitEnv,
+			ref: archivedChangesRef(workspaceId),
+			message: archivedChangesMessage(local.branch),
+		});
+		if (saved) {
+			console.log("[workspace-cleanup] saved uncommitted changes", {
+				workspaceId,
+				ref: archivedChangesRef(workspaceId),
+				commit: saved.commit,
+			});
+		}
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `Kept ${local.worktreePath}: could not save its uncommitted changes: ${message}`,
+		});
+	}
+}
+
+async function assertNothingUnsaved(
+	ctx: HostServiceContext,
+	worktreePath: string,
+): Promise<void> {
+	const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, worktreePath);
+	const state = await cleanupGitOps.readWorktreeState({
+		worktreePath,
+		gitEnv,
+		failOnUnknownCommits: true,
+	});
+	if (state.hasChanges || state.hasUnpushedCommits) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `Kept ${worktreePath}: it has unsaved work`,
+		});
+	}
 }

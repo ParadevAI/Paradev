@@ -1,14 +1,14 @@
 // INTERIM: AppRouter comes from generated dist-types until the wire contract
-// moves to a neutral package — see packages/host-service/docs/interim-router-types.md
+// moves to a neutral package.
 import type { AppRouter } from "@superset/host-service/router";
 import { buildHostRoutingKey } from "@superset/shared/host-routing";
 import { createTRPCClient, httpLink, type TRPCClient } from "@trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
 import superjson from "superjson";
 import { getJwt } from "../auth/client";
-import { transportRetryLink } from "../errors";
+import { deadlineFetch, transportRetryLink } from "../errors";
 import { getRelayUrl } from "../host/client";
-import { getSandboxAccess, sandboxToken } from "../sandbox-access";
+import { sandboxBearer, sandboxHostUrlFor } from "../sandbox-access";
 
 export type HostServiceClient = TRPCClient<AppRouter>;
 
@@ -26,6 +26,10 @@ export type BranchSearchResult =
 export type BranchSearchRow = BranchSearchResult["items"][number];
 export type HostProjectRow = RouterOutputs["project"]["list"][number];
 
+// iOS's URLSession default. The relay sends a response in one piece, so on iOS
+// this is already the cap on every host request.
+const HOST_REQUEST_DEADLINE_MS = 60_000;
+
 const clientCache = new Map<string, HostServiceClient>();
 
 /**
@@ -38,8 +42,8 @@ export function hostServiceUrl(
 	organizationId: string,
 	machineId: string,
 ): string {
-	const sandbox = getSandboxAccess(machineId);
-	if (sandbox) return sandbox.url;
+	const sandbox = sandboxHostUrlFor(machineId);
+	if (sandbox) return sandbox;
 	return `${getRelayUrl()}/hosts/${buildHostRoutingKey(organizationId, machineId)}`;
 }
 
@@ -52,14 +56,11 @@ export function getHostServiceClientByUrl(hostUrl: string): HostServiceClient {
 			transportRetryLink(),
 			httpLink({
 				url: `${hostUrl}/trpc`,
+				fetch: deadlineFetch(HOST_REQUEST_DEADLINE_MS),
 				transformer: superjson,
-				headers: () => {
-					const headers: Record<string, string> = {};
-					// A sandbox's host-service checks the token the cloud signed for
-					// it; a relay-reached host takes the user's JWT.
-					const bearer = sandboxToken(hostUrl) ?? getJwt();
-					if (bearer) headers.Authorization = `Bearer ${bearer}`;
-					return headers;
+				headers: async (): Promise<Record<string, string>> => {
+					const bearer = await sandboxBearer(hostUrl, getJwt);
+					return bearer ? { Authorization: `Bearer ${bearer}` } : {};
 				},
 			}),
 		],

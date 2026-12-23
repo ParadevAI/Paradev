@@ -5,8 +5,93 @@ description: Verify UI behavior end-to-end by driving the running desktop app ov
 
 # CDP UI Verification
 
-"Rules" below is what counts as valid evidence. "Mechanics" is how to attach to the right renderer
-and repair auth. `apps/desktop/scripts/cdp-smoke-integrations.ts` is a working example script.
+"Flows" is how to run the steps. "Rules" is what counts as valid evidence. "Mechanics" is how to
+attach to the right renderer and repair auth.
+
+## Flows
+
+Put the steps of a check in one flow file and run the file. Do not send one command for each
+click: each command costs a model turn, and a later change needs the same steps again.
+
+```bash
+RENDERER_REMOTE_DEBUG_PORT=<port> bun run apps/desktop/scripts/cdp-flow.ts plans/local/cdp-flow/<name>.json
+```
+
+Run it from the repo root, so that `DESKTOP_VITE_PORT` comes from the root `.env`. The driver does
+not start without the two variables. It prints the URL of the renderer it attached to.
+
+A flow is a JSON array of steps. The driver checks the full flow before the first step: a step with
+two actions, an unknown key, or an option that the step does not use is an error. It waits for each
+target (10 s by default) and stops at the first step that fails. Then it prints the route and the
+visible controls and saves `failed.png`. On PASS and on FAIL it prints the number of
+`console.error` calls and page exceptions since it attached. The exit code is 0 only on PASS.
+
+| Step | What it does |
+| --- | --- |
+| `{ "click": T }` | Scrolls the target into view and clicks its centre. Fails when the target is disabled, covered, or does not stop moving |
+| `{ "hover": T }` | Scrolls the target into view and moves the pointer to its centre. A disabled target is permitted |
+| `{ "drag": T, "to": T }` | Press, move in 12 steps, release at the first position of `to`. The two targets must be in view at the same time. When `to` moves during the drag, the output line says so |
+| `{ "type": "text" }` | Inserts text into the field that has the focus, as a paste does: no key events, and a line break does not submit. Fails when no editable text field has the focus. Text typed into a password field is not printed |
+| `{ "press": "Control+A" }` | One key with key events, into the focused element |
+| `{ "waitFor": T }` | Waits for a visible match. With `"count": 3`, waits for that exact number of matches (`0` is permitted) |
+| `{ "waitGone": T }` | Waits until no visible match is left. When the `within` container closes, the match is gone too |
+| `{ "expect": "js" }` | Evaluates a page expression until it is truthy. An expression that throws is not truthy |
+| `{ "eval": "js" }` | Prints the value of a page expression. Statements are not permitted |
+| `{ "read": T }` | Prints the text of a target, or the value of a field. A password value is not printed |
+| `{ "list": true }` | Prints the route and the visible controls |
+| `{ "screenshot": "name" }` | Saves `NN-name.png` in the output directory |
+| `{ "wait": 500 }` | Fixed delay. Use `waitFor` or `expect` when you can |
+
+Only `click`, `hover` and `drag` scroll the page, so a `scrollTop` that you read stays valid. Use
+`hover` to bring a target into view before a screenshot.
+
+A target `T` is a CSS selector, `text=Exact text`, or a role with a name: `button=Save`,
+`menuitem=Remove…`, `radio~=API key`, `heading=Agents`, `dialog=`. `=` matches the full name, `~=`
+matches a part of it, and an empty name matches each element with that role. Only visible elements
+match. `text=` and `text~=` compare with the visible text of an element, or with its own text when
+CSS changes the case.
+
+- Roles that also match native elements: `button`, `link`, `menuitem`, `tab`, `option`,
+  `checkbox`, `switch`, `radio`, `dialog`, `textbox`, `heading`, `row`, `combobox`, `treeitem`.
+  Any other word matches `[role=<word>]`.
+- The name is the first of: `aria-label`, `aria-labelledby`, the visible text (for a field: its
+  `<label>`, then its placeholder; for an input button: its value), `title`.
+- `press` takes the modifiers `Control`, `Meta`, `Alt`, `Shift` and one key of a US layout: a
+  letter, a digit, one of ``- = [ ] \ ; ' , . / ` ``, `Enter`, `Escape`, `Tab`, `Backspace`,
+  `Delete`, `Space`, `ArrowLeft`, `ArrowUp`, `ArrowRight`, `ArrowDown`, `Home`, `End`, `PageUp`,
+  `PageDown`, `F1` to `F12`. It was checked on Linux only.
+
+Options:
+
+- `"within": T` searches in the first match of a second target. It applies to steps that have a
+  target, and to `list`. A `within` that matches nothing fails the step, but `waitGone` and
+  `"count": 0` pass and the output line says that the container is gone.
+- `"nth": 2` uses the second match. The first match is 1. In a drag, `nth` selects the dragged
+  target and `"toNth"` selects the `to` target. With `nth`, `waitGone` waits until that match
+  number does not exist.
+- `"timeout": 30000` changes the wait for one step that has a target, or for `eval` and `expect`.
+- `"optional": true` prints `skip` and continues when the step fails.
+
+To write and keep a flow:
+
+- Start with `[{ "list": true }]` to see the names. A line with a name is a target. `(x3)` after
+  it means three controls have that name: add `nth`. A name of more than 60 characters is printed
+  as a `~=` target, which can match more controls than the count shows. A line with an empty name,
+  such as `button=  (x2)`, counts controls without a name. Do not use it as a target, because
+  `button=` matches every button: use a CSS selector. A list of more than 120 lines is cut and says
+  so: add `within`.
+- Navigate with clicks. The router does not follow a change to `location.hash`.
+- `location.hash` changes before the new screen renders. Before a screenshot, `waitFor` a control
+  or heading of the new screen.
+- The driver deletes `failed.png` and the numbered screenshots in the output directory when it
+  starts, so each file in it is from the last run.
+- After a later code change, run the saved flow again. Do not do the same check by hand.
+- Keep flows and their output in `plans/local/`. A cloud workspace keeps `/workspace` when it
+  restarts, but not `/tmp`.
+- `-` in place of the file name reads the flow from stdin. `--out <dir>` sets the output directory.
+
+`apps/desktop/scripts/cdp-smoke-integrations.ts` is an example of a check that needs its own
+script.
 
 ## Rules
 
@@ -65,7 +150,7 @@ These apply to the Electron desktop app in `apps/desktop`.
 
 To check a change end-to-end against the real API/DB, drive the running dev app over CDP. Launch with an unused port, for example `RENDERER_REMOTE_DEBUG_PORT=9222 bun dev` (full stack; the app may restore a signed-in session), then attach via the page target's `webSocketDebuggerUrl` over a WebSocket (Bun built-in, no deps). Example: `apps/desktop/scripts/cdp-smoke-integrations.ts`.
 
-**Never assume port 9222 or attach to a renderer from another worktree.** Multiple Superset workspaces commonly run at once, each with different renderer, API, and CDP ports. Before testing:
+**Never assume port 9222 or attach to a renderer from another worktree.** Multiple Paradev workspaces commonly run at once, each with different renderer, API, and CDP ports. Before testing:
 
 1. Read this workspace's final `DESKTOP_VITE_PORT` and `NEXT_PUBLIC_API_URL` values from the root `.env`.
 2. Find the Electron process whose executable/parent command path is inside this workspace. Its renderer command line contains `--remote-debugging-port=<port>`; `lsof -nP -iTCP -sTCP:LISTEN` can confirm the owning PID.
@@ -78,8 +163,8 @@ Verify `/api/auth/get-session` from inside the matched renderer before testing.
 
 Check which setup script provisioned the workspace before repairing auth:
 
-- `.superset/setup.local.sh` creates a per-workspace local stack and runs the idempotent `bun run db:seed-dev`, but intentionally leaves sign-in as a separate step. If the account may be missing, rerun `bun run db:seed-dev` while the local DB stack is running.
-- `.superset/setup.sh` seeds `superset-dev-data/auth-token.enc` from `$HOME/.superset/auth-token.enc` when available. Rerunning it without `--force` can fill a missing token. Do not use `--force` merely to repair auth: it resets `superset-dev-data/` before reseeding.
+- `.paradev/setup.local.sh` creates a per-workspace local stack and runs the idempotent `bun run db:seed-dev`, but intentionally leaves sign-in as a separate step. If the account may be missing, rerun `bun run db:seed-dev` while the local DB stack is running.
+- `.paradev/setup.sh` seeds `paradev-dev-data/auth-token.enc` from `auth-token.enc` in the installed app's home, `~/.paradev` (`prod_app_home` in `.paradev/lib/common.sh`), when available. Rerunning it without `--force` can fill a missing token. Do not use `--force` merely to repair auth: it resets `paradev-dev-data/` before reseeding.
 
 The desktop hydrates a persisted token into an in-memory bearer-token closure. A raw `Runtime.evaluate` `fetch` cannot read that closure, and the local-dev sign-in button persists a bearer token but uses `credentials: "omit"`; neither guarantees the cookie required by a raw CDP probe. For a workspace created by `setup.local.sh`, repair the CDP session as follows:
 
@@ -94,7 +179,9 @@ For a non-local workspace, the normal desktop flow intentionally restores an enc
 
 Do not use setup `--force` to fix a stale connection string, a missing CDP cookie, or a corrupt generated Next.js cache. First rerun the applicable setup script without force. If every API route returns Next.js's HTML 404, stop the dev stack, move `apps/api/.next` aside, and restart. `--force` is normally only appropriate when the user explicitly intends to replace the copied local/host databases and encrypted auth token. The stale-state signature in the next paragraph is the one explicit exception.
 
-One failure signature where `./.superset/setup.sh --force` IS the fix (verified 2026-07-28): session restore hangs at "Restoring your session", the Local Admin sign-in button returns a bodyless 500, get-session returns 200, and a raw `select 1` against `DATABASE_URL` may still succeed; the worktree's seeded dev state (Neon branch credentials in `.env`, `auth-token.enc`, copied DBs) has gone stale as a set. Rerunning with `--force` recreates the Neon branch, rewrites `.env`, and reseeds `superset-dev-data/` together, which restores sign-in. Two side effects to expect: any manual `.env` edits (e.g. a port remap) are wiped and must be re-applied, and `superset-dev-data/` is reset.
+To run the local API against another database (a fresh Neon branch of production, say), passing `DATABASE_URL` in the environment is not enough: in development `apps/api/next.config.ts` reloads the root `.env` with `override: true` and puts the workspace's database back. The signs are "column ... does not exist" from a branch that has the column, and a sign-in that returns a user your edits on the branch no longer match. Change that database only through the root `.env`, or with a local, unpushed change to that guard, and check a query that only the target branch can answer. The Local Admin button signs in whichever user holds `DEV_EMAIL` in that database.
+
+One failure signature where `./.paradev/setup.sh --force` IS the fix (verified 2026-07-28): session restore hangs at "Restoring your session", the Local Admin sign-in button returns a bodyless 500, get-session returns 200, and a raw `select 1` against `DATABASE_URL` may still succeed; the worktree's seeded dev state (Neon branch credentials in `.env`, `auth-token.enc`, copied DBs) has gone stale as a set. Rerunning with `--force` recreates the Neon branch, rewrites `.env`, and reseeds `paradev-dev-data/` together, which restores sign-in. Two side effects to expect: any manual `.env` edits (e.g. a port remap) are wiped and must be re-applied, and `paradev-dev-data/` is reset.
 
 **Use `Runtime.evaluate` (`awaitPromise`, `returnByValue`), not `Network.*` interception**; sniffing misses React-Query-cached responses, and `refetchInterval` is paused while the window is backgrounded. After verifying the session through the applicable cookie or bearer path above, run requests inside the renderer. `API` below is the dev backend origin (`NEXT_PUBLIC_API_URL`, e.g. `http://localhost:5881`):
 

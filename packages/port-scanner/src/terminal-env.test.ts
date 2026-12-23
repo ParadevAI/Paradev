@@ -116,21 +116,16 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 	const supported = os.platform() === "darwin" || os.platform() === "linux";
 
 	it.skipIf(os.platform() !== "darwin")(
-		"propagates a failed ps snapshot instead of returning null owners",
+		"propagates cancellation instead of returning null owners",
 		async () => {
-			const previousPath = process.env.PATH;
-			try {
-				process.env.PATH = "/nonexistent-superset-test-bin";
-				await expect(readTerminalIdsFromEnv([process.pid])).rejects.toThrow();
-			} finally {
-				if (previousPath === undefined) delete process.env.PATH;
-				else process.env.PATH = previousPath;
-			}
+			await expect(
+				readTerminalIdsFromEnv([process.pid], AbortSignal.abort()),
+			).rejects.toThrow();
 		},
 	);
 
 	it.skipIf(!supported)(
-		"ignores an argument-only ID in both targeted and whole-table reads",
+		"ignores an argument-only ID across targeted batches",
 		async () => {
 			const fake = await spawnIdle({
 				env: { SUPERSET_TERMINAL_ID: "", SUPERSET_PANE_ID: "" },

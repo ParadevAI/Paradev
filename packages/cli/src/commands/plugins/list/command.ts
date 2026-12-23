@@ -18,7 +18,9 @@ export default command({
 			[16, 9, 24, 24, 38],
 		),
 	run: async ({ ctx, options }) => {
-		const plugins = await ctx.api.plugins.list.query();
+		const plugins = await ctx.api.plugins.list.query({
+			includeOrganization: true,
+		});
 
 		const visible = options.available
 			? plugins
@@ -60,7 +62,7 @@ export default command({
 			}),
 			message: visible.length
 				? `${visible.length} plugin${visible.length === 1 ? "" : "s"}.`
-				: "No plugins installed. See what's available: superset plugins list --available",
+				: "No plugins installed. See what's available: paradev plugins list --available",
 		};
 	},
 });

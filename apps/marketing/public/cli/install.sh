@@ -1,15 +1,15 @@
 #!/bin/sh
-# Superset CLI installer
+# Paradev CLI installer
 #
 # Usage:
-#   curl -fsSL https://superset.sh/cli/install.sh | sh
+#   curl -fsSL https://paradev.com/cli/install.sh | sh
 #
-# Installs the Superset CLI and host-service to ~/superset/.
+# Installs the Paradev CLI and host-service to ~/superset/.
 # Adds ~/superset/bin to PATH via your shell profile.
 
 set -eu
 
-REPO="superset-sh/superset"
+REPO="paradevai/paradev"
 INSTALL_DIR="${SUPERSET_HOME:-$HOME/superset}"
 TAG="${SUPERSET_VERSION:-latest}"
 
@@ -52,8 +52,9 @@ download_tarball() {
     target="$1"
     tarball="superset-${target}.tar.gz"
 
+    latest_url="https://github.com/${REPO}/releases/download/cli-latest/${tarball}"
     if [ "$TAG" = "latest" ]; then
-        url="https://github.com/${REPO}/releases/download/cli-latest/${tarball}"
+        url="$latest_url"
     else
         url="https://github.com/${REPO}/releases/download/${TAG}/${tarball}"
     fi
@@ -61,8 +62,17 @@ download_tarball() {
     info "Downloading $url"
     tmp="$(mktemp -t superset-install.XXXXXX)"
     if ! curl -fsSL -o "$tmp" "$url"; then
-        rm -f "$tmp"
-        error "Failed to download $url"
+        # Some desktop versions have no CLI release, and `hosts add` asks for its own version.
+        if [ "$url" = "$latest_url" ]; then
+            rm -f "$tmp"
+            error "Failed to download $url"
+        fi
+        warn "No CLI release ${TAG} for ${target}. Installing the latest release."
+        info "Downloading $latest_url"
+        if ! curl -fsSL -o "$tmp" "$latest_url"; then
+            rm -f "$tmp"
+            error "Failed to download $latest_url"
+        fi
     fi
     echo "$tmp"
 }
@@ -121,13 +131,13 @@ update_path() {
     info "Adding $bin_dir to PATH in $profile"
     mkdir -p "$(dirname "$profile")"
     {
-        printf "\n# Superset CLI\n"
+        printf "\n# Paradev CLI\n"
         printf "%s\n" "$export_line"
     } >> "$profile"
 }
 
 main() {
-    printf "${BOLD}Installing Superset CLI${RESET}\n\n"
+    printf "${BOLD}Installing Paradev CLI${RESET}\n\n"
 
     target="$(detect_target)"
     info "Platform: $target"
@@ -143,12 +153,18 @@ main() {
             error "Expected executable file not found: $path"
         fi
     done
+    # Releases before the rename ship without the `paradev` link.
+    [ -e "$INSTALL_DIR/bin/paradev" ] || ln -s superset "$INSTALL_DIR/bin/paradev"
 
     update_path
 
     printf "\n${GREEN}${BOLD}Installed!${RESET}\n"
+    # `paradev hosts add` signs the machine in itself, so it skips this advice.
+    if [ "${1:-}" = "--no-next-steps" ]; then
+        return
+    fi
     printf "Run ${BOLD}exec \$SHELL${RESET} (or open a new terminal) to load the updated PATH.\n"
-    printf "Then run ${BOLD}superset auth login${RESET} to get started.\n"
+    printf "Then run ${BOLD}paradev auth login${RESET} to get started. ${BOLD}superset${RESET} still works as an alias for ${BOLD}paradev${RESET}.\n"
 }
 
 main "$@"

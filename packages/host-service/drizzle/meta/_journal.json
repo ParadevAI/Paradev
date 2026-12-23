@@ -267,6 +267,34 @@
       "when": 1790492072422,
       "tag": "0037_project_soft_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1792467855578,
+      "tag": "0038_mobile_devices",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1795979765080,
+      "tag": "0039_agy_superseded_launch_args",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1797481539115,
+      "tag": "0040_archive_teardown_and_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1797633890795,
+      "tag": "0041_workspace_archive_defaults",
+      "breakpoints": true
     }
   ]
 }

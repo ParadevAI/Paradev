@@ -1,0 +1,1 @@
+export { DashboardSidebarCollapsible } from "./DashboardSidebarCollapsible";

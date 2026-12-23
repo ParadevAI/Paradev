@@ -1,0 +1,108 @@
+---
+title: Quote a Reply, Archive Pages and a Smoother App
+description: "Paradev release notes for December 6, 2026: quote part of an agent reply, archive pages, browser panes that keep their own focus, and cloud chats on mobile."
+date: 2026-12-06
+image: /changelog/2026-12-06-quote-reply.png
+version: 2.0.15
+highlights:
+  - icon: message
+    title: Quote a reply
+    description: Select text in an agent's reply and add it to your next message as a quote
+  - icon: history
+    title: Archive pages
+    description: Put a page aside without deleting it, and filter the Pages list by project
+  - icon: layout
+    title: Browser panes keep their own focus
+    description: An agent that drives a browser pane no longer takes your keyboard
+  - icon: tablet
+    title: Cloud chats on mobile while a workspace wakes
+    description: See the chat and queue a message before the workspace is ready
+---
+
+This entry covers two weeks of work, up to version 2.0.15.
+
+## Quote Part of a Reply <PRBadge url="https://github.com/superset-sh/superset/pull/9881" />
+
+Select text in an agent's reply and click **Add to chat**. The text becomes a quote card in the composer, and the agent gets it with your next message, so a follow-up points at the exact passage.
+
+- Add several quotes to one message, and remove one with its X
+- The sent message shows each quote above your text, with **Show more** for a long one
+- **Copy** is in the same toolbar
+
+![A sent chat message with the quoted passage above the question](/changelog/2026-12-06-quote-sent.png)
+
+## Archive Pages and Filter by Project <PRBadge url="https://github.com/superset-sh/superset/pull/10280" />
+
+A crowded Pages list is easier to keep in order. Open a page's card menu and pick **Archive** to take it out of every list. Its link keeps working, and the **Archived** tab brings it back.
+
+- **Project filter** - a project picker sits beside the workspace picker
+- **Refresh in the top bar** - one click, next to the comment toggle and **Share** <PRBadge url="https://github.com/superset-sh/superset/pull/10210" />
+- Tabs and filters show before the list loads
+
+![The Pages list with a card menu open on Archive, beside the Archived tab and the project filter](/changelog/2026-12-06-pages-archive.png)
+
+## Browser Panes Keep Their Own Focus <PRBadge url="https://github.com/superset-sh/superset/pull/10392" />
+
+An agent that clicks and types in a browser pane no longer takes your keyboard focus. You can type in chat or the terminal while the agent works in its page, and pinch zoom in a pane is now native.
+
+## Cloud Chats on Mobile While a Workspace Wakes <PRBadge url="https://github.com/superset-sh/superset/pull/10366" />
+
+Open a sleeping cloud workspace on your phone and the chat you were on shows at once, under a **Waking up workspace** pill. A message you type while it wakes is queued and sent when the workspace is ready.
+
+- On desktop, a message that waits to send shows a **Sending** label and a light sweep, so the app does not look frozen <PRBadge url="https://github.com/superset-sh/superset/pull/10379" />
+- A wake that is not ready in 30 seconds shows **Try again** <PRBadge url="https://github.com/superset-sh/superset/pull/10190" />
+
+## See Which Tab Is Working <PRBadge url="https://github.com/superset-sh/superset/pull/10299" />
+
+A tab and a pane header show a small wave while the agent works, the same one as in the sidebar. A working tab and a tab that needs your input no longer look the same.
+
+<Video src="/changelog/2026-12-06-working-wave.mp4" title="A chat tab shows a wave while the agent writes its reply" />
+
+## Model Trends on the Stats Page <PRBadge url="https://github.com/superset-sh/superset/pull/10476" />
+
+[paradev.com/stats](https://paradev.com/stats) has a **Model trends** panel for the last 26 weeks. **Share of tokens** shows each model's part of the week's tokens, and **Share of developers** shows how many active developers used each model.
+
+![The Model trends panel on the stats page, with weekly share of tokens per model](/changelog/2026-12-06-model-trends.png)
+
+## A Smoother App <PRBadge url="https://github.com/superset-sh/superset/pull/10450" />
+
+Panels now slide on the GPU, so the chat does not lay out again on each frame.
+
+- Side panels slide without dropped frames over a long chat
+- Workspace switches, tab changes and long chats do less work <PRBadge url="https://github.com/superset-sh/superset/pull/10443" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10434" />
+- A minimized or hidden window on macOS stops rendering <PRBadge url="https://github.com/superset-sh/superset/pull/10168" />
+
+## Improvements
+
+- **Member limits per plan** - Pro allows up to 5 members. Team and Ultra have no limit. **Settings → Members** shows how many seats you use <PRBadge url="https://github.com/superset-sh/superset/pull/9242" />
+- **Auto top-ups have no monthly cap** - cloud workspaces no longer stop after ten top-ups in a month <PRBadge url="https://github.com/superset-sh/superset/pull/10555" />
+- **Share usage data** - one switch in **Settings → Behavior** controls analytics, error reports and session recordings for the app and the CLI. `DO_NOT_TRACK` is respected <PRBadge url="https://github.com/superset-sh/superset/pull/10230" />
+- **Slack thread replies in automations** - a **Message in channel** trigger can include thread replies. Click the chip after the channel <PRBadge url="https://github.com/superset-sh/superset/pull/10456" />
+- **TraceRoot plugin** - agents can read production traces of the agent they work on, contributed by [@lqiu03](https://github.com/lqiu03). Install it from **Plugins** <PRBadge url="https://github.com/superset-sh/superset/pull/10471" />
+- **Plain labels for Paradev tool calls** - a call to a Paradev tool reads as "Listing tasks" and then "Listed tasks", not as a raw tool name. A call that makes a task, a workspace or a page shows its name in a chip <PRBadge url="https://github.com/superset-sh/superset/pull/10271" />
+- **Workspace links in chat** - a `paradev://` workspace link in a message opens that workspace in the app. Links the app and CLI print now start with `paradev://`, and `superset://` links keep working <PRBadge url="https://github.com/superset-sh/superset/pull/10217" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10262" />
+- **Workspace board in Claude and ChatGPT** - ask the Paradev MCP server for your workspaces and the host shows them as a board in the conversation <PRBadge url="https://github.com/superset-sh/superset/pull/10269" />
+- **Install the skills from the site** - `npx skills add https://paradev.com` <PRBadge url="https://github.com/superset-sh/superset/pull/10326" />
+- **Sign-in links from MCP servers** - a server that asks you to open a link shows a card in chat <PRBadge url="https://github.com/superset-sh/superset/pull/10322" />
+- **Reconnect button** - a plugin account that needs it shows **Reconnect** on its row <PRBadge url="https://github.com/superset-sh/superset/pull/10197" />
+- **Automations and environments from a cloud workspace** - `paradev automations create` and `paradev environments save` now work there <PRBadge url="https://github.com/superset-sh/superset/pull/10378" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10521" />
+
+---
+
+**Bug fixes**
+
+- A chat in a long-lived workspace no longer goes blank <PRBadge url="https://github.com/superset-sh/superset/pull/9976" />
+- Chat attachments upload when you attach them, not when you send <PRBadge url="https://github.com/superset-sh/superset/pull/10449" />
+- A chat keeps its effort and fast mode after an update, contributed by [@anmol0b](https://github.com/anmol0b) <PRBadge url="https://github.com/superset-sh/superset/pull/10304" />
+- A chat tab shows its generated title, and long words wrap in question cards, contributed by [@samchinmaya](https://github.com/samchinmaya) <PRBadge url="https://github.com/superset-sh/superset/pull/10215" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10361" />
+- The `/mcp` picker lists the MCP servers Claude loads <PRBadge url="https://github.com/superset-sh/superset/pull/10156" />
+- Agents show as waiting when Claude or Codex stops on an approval or an MCP dialog <PRBadge url="https://github.com/superset-sh/superset/pull/10284" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10323" />
+- Antigravity shows its Gemini quota again, contributed by [@youngtilopia](https://github.com/youngtilopia), and lists its live models <PRBadge url="https://github.com/superset-sh/superset/pull/10199" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10327" />
+- A terminal tab keeps its title current when the prompt or the title has characters such as `❯` <PRBadge url="https://github.com/superset-sh/superset/pull/10356" />
+- Modified arrow keys sent from the CLI arrive as one key, contributed by [@andyst-dev](https://github.com/andyst-dev) <PRBadge url="https://github.com/superset-sh/superset/pull/10203" />
+- The window stays draggable when tabs fill the title bar <PRBadge url="https://github.com/superset-sh/superset/pull/10360" />
+- The breadcrumb lists folders for files outside the workspace, contributed by [@Ashad001](https://github.com/Ashad001) <PRBadge url="https://github.com/superset-sh/superset/pull/10365" />
+- Images in private-repo pull requests load <PRBadge url="https://github.com/superset-sh/superset/pull/10370" />
+- Linux: extension popups open inside the window <PRBadge url="https://github.com/superset-sh/superset/pull/10341" />
+- Linear works for users with more than one Linear connection <PRBadge url="https://github.com/superset-sh/superset/pull/10485" />
+- Mobile: chat links have color, and page and workspace links open in the app <PRBadge url="https://github.com/superset-sh/superset/pull/10362" />

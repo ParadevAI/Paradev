@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY, FEATURE_FLAGS } from "@superset/shared/constants";
+import { COMPANY } from "@superset/shared/constants";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { Link } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiArrowLeft,
 	HiArrowTopRightOnSquare,
 	HiMagnifyingGlass,
 	HiXMark,
 } from "react-icons/hi2";
-import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { AppMenuButton } from "renderer/routes/_authenticated/_dashboard/components/AppMenuButton";
 import { NavigationControls } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls";
 import {
 	WINDOW_CONTROLS_ROW_HEIGHT,
@@ -20,6 +20,8 @@ import {
 	useSettingsOriginRoute,
 	useSettingsSearchQuery,
 } from "renderer/stores/settings-state";
+import { COLLAPSED_WORKSPACE_SIDEBAR_WIDTH } from "renderer/stores/workspace-sidebar-state";
+import { useSettingsSectionVisibility } from "../../hooks/useSettingsSectionVisibility";
 import { getVisibleMatchCountBySection } from "../../utils/settings-search";
 import { GeneralSettings } from "./GeneralSettings";
 
@@ -28,30 +30,31 @@ export function SettingsSidebar() {
 	const searchQuery = useSettingsSearchQuery();
 	const setSearchQuery = useSetSettingsSearchQuery();
 	const originRoute = useSettingsOriginRoute();
-	const isV2CloudEnabled = useIsV2CloudEnabled();
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === undefined || platform === "darwin";
-	const mobileEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.MOBILE_LAUNCH) === true;
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const visibility = useSettingsSectionVisibility();
 	const normalizedSearchQuery = searchQuery.trim();
 	const matchCounts = normalizedSearchQuery
-		? getVisibleMatchCountBySection(
-				normalizedSearchQuery,
-				isV2CloudEnabled,
-				cloudWorkspacesEnabled,
-				mobileEnabled,
-			)
+		? getVisibleMatchCountBySection(normalizedSearchQuery, visibility)
 		: null;
 
 	return (
 		<div className="w-56 flex flex-col pb-3 overflow-hidden border-r border-border bg-sidebar dark:bg-muted/35">
 			<div className="mb-1 flex h-12 shrink-0 items-center">
-				<div
-					className="drag h-full shrink-0"
-					style={{ width: isMac ? "96px" : "8px" }}
-				/>
+				{isMac ? (
+					<div className="drag h-full shrink-0" style={{ width: 96 }} />
+				) : (
+					<div
+						className="flex shrink-0 items-center justify-center self-start"
+						style={{
+							width: COLLAPSED_WORKSPACE_SIDEBAR_WIDTH,
+							marginTop: WINDOW_CONTROLS_ROW_TOP,
+							height: WINDOW_CONTROLS_ROW_HEIGHT,
+						}}
+					>
+						<AppMenuButton />
+					</div>
+				)}
 				<div
 					className="flex shrink-0 items-center self-start"
 					style={{
@@ -69,13 +72,13 @@ export function SettingsSidebar() {
 				className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-1"
 			>
 				<HiArrowLeft className="h-4 w-4" />
-				<span>
+				<span {...recordingUnmaskProps}>
 					<Trans>Back</Trans>
 				</span>
 			</Link>
 
 			{/* Settings title */}
-			<h1 className="text-lg font-semibold px-3 mb-4">
+			<h1 {...recordingUnmaskProps} className="text-lg font-semibold px-3 mb-4">
 				<Trans>Settings</Trans>
 			</h1>
 
@@ -89,7 +92,7 @@ export function SettingsSidebar() {
 					})}
 					value={searchQuery}
 					onChange={(e) => setSearchQuery(e.target.value)}
-					className="w-full h-8 pl-8 pr-8 text-sm bg-accent/50 rounded-md border-0 outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
+					className="w-full h-8 pl-8 pr-8 text-sm bg-accent/50 rounded-md border-0 outline-none focus:bg-accent placeholder:text-muted-foreground"
 				/>
 				{searchQuery && (
 					<button
@@ -114,7 +117,7 @@ export function SettingsSidebar() {
 					className="flex items-center gap-2 px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground transition-colors"
 				>
 					<HiArrowTopRightOnSquare className="h-4 w-4" />
-					<span>
+					<span {...recordingUnmaskProps}>
 						<Trans>Documentation</Trans>
 					</span>
 				</a>

@@ -135,8 +135,58 @@ describe("host.db migrations", () => {
 		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
 
 		expect(tables(sqlite)).toContain("workspaces");
+		expect(tables(sqlite)).toContain("workspace_archive_defaults");
 		expect(tables(sqlite)).toContain("workspace_tags");
 		expect(tables(sqlite)).toContain("tag_folder_settings");
+	});
+
+	test("the archive defaults migration leaves existing archives unmarked", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0040_archive_teardown_and_retention",
+			}),
+		});
+		sqlite.run(
+			"INSERT INTO workspaces (id, worktree_path, branch, created_at, archived_at, archive_reason) VALUES ('w', '/repo/w', 'w', 1, 2, 'user')",
+		);
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+		expect(sqlite.query("SELECT archived_at FROM workspaces").all()).toEqual([
+			{ archived_at: 2 },
+		]);
+		expect(
+			sqlite.query("SELECT * FROM workspace_archive_defaults").all(),
+		).toEqual([]);
+	});
+
+	test("an Antigravity row on its earlier launch args moves to the current ones", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0038_mobile_devices",
+			}),
+		});
+		const insert = sqlite.prepare(
+			`INSERT INTO host_agent_configs (id, preset_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, display_order, created_at, updated_at)
+			 VALUES (?, 'agy', 'Antigravity', 'agy', ?, 'argv', ?, '["--conversation"]', 0, 1, 1)`,
+		);
+		insert.run("untouched", '["--mode","accept-edits"]', '["-i"]');
+		insert.run("edited", '["--mode","accept-edits"]', '["--prompt"]');
+		insert.run("other-mode", '["--mode","plan"]', '["-i"]');
+
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+
+		expect(
+			sqlite
+				.prepare("SELECT id, args_json FROM host_agent_configs ORDER BY id")
+				.all(),
+		).toEqual([
+			{ id: "edited", args_json: '["--mode","accept-edits"]' },
+			{ id: "other-mode", args_json: '["--mode","plan"]' },
+			{ id: "untouched", args_json: '["--dangerously-skip-permissions"]' },
+		]);
 	});
 
 	test("every shipped journal entry has a distinct `when`", () => {

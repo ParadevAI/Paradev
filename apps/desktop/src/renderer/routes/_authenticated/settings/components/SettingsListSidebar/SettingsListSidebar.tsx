@@ -69,7 +69,7 @@ export function SettingsListSidebar<T>({
 								placeholder={searchPlaceholder}
 								value={filter}
 								onChange={(e) => setFilter(e.target.value)}
-								className="w-full h-8 pl-8 pr-2 text-sm bg-accent/50 rounded-md border-0 outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
+								className="w-full h-8 pl-8 pr-2 text-sm bg-accent/50 rounded-md border-0 outline-none focus:bg-accent placeholder:text-muted-foreground"
 							/>
 						</div>
 						{toolbar}

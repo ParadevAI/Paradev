@@ -13,6 +13,7 @@ import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	type GitTaskEnv,
 	gitDeleteBranchTask,
+	gitSaveUncommittedChangesTask,
 	gitWorktreeRemoveTask,
 	gitWorktreeStateTask,
 } from "../../../workers/tasks/git";
@@ -48,12 +49,24 @@ export const cleanupGitOps = {
 			worktreePath: string;
 			gitEnv: GitTaskEnv;
 			ignoreInitialCommit?: boolean;
+			failOnUnknownCommits?: boolean;
 		},
 		signal?: AbortSignal,
 	): Promise<{ hasChanges: boolean; hasUnpushedCommits: boolean }> {
 		return getHostWorkerPool().run(gitWorktreeStateTask, input, {
 			timeoutMs: 15_000,
 			signal,
+		});
+	},
+
+	saveUncommittedChanges(input: {
+		worktreePath: string;
+		gitEnv: GitTaskEnv;
+		ref: string;
+		message: string;
+	}): Promise<{ commit: string } | null> {
+		return getHostWorkerPool().run(gitSaveUncommittedChangesTask, input, {
+			timeoutMs: 120_000,
 		});
 	},
 

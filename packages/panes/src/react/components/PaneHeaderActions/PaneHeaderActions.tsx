@@ -20,10 +20,16 @@ export function PaneHeaderActions<TData>({
 					typeof action.tooltip === "function"
 						? action.tooltip(context)
 						: action.tooltip;
+				const label =
+					typeof action.label === "function"
+						? action.label(context)
+						: (action.label ??
+							(typeof tooltip === "string" ? tooltip : undefined));
 
 				const button = (
 					<button
 						type="button"
+						aria-label={label}
 						onClick={() => action.onClick(context)}
 						className="rounded p-1 text-muted-foreground/60 transition-colors hover:text-muted-foreground"
 					>

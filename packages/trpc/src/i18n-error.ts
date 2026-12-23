@@ -6,7 +6,6 @@ import { ZodError } from "zod";
 // fallback and for logs; `cause` is not serialized by tRPC, so the
 // errorFormatter in trpc.ts copies these fields into `shape.data`. Catalog
 // entries for every key live in packages/i18n/src/server-errors.ts.
-// Strategy: plans/20260826-i18n-strategy.md.
 
 /** The paid tiers a gate can name. Mirrors PlanTier minus "free". */
 export type RequiredPlan = "pro" | "enterprise";
@@ -56,6 +55,12 @@ export function readAutomationErrorCode(cause: unknown): string | null {
 	return typeof code === "string" ? code : null;
 }
 
+export function readPageStorageCode(cause: unknown): string | null {
+	const code = (cause as { pageStorageCode?: unknown } | null | undefined)
+		?.pageStorageCode;
+	return typeof code === "string" ? code : null;
+}
+
 export function isI18nErrorCause(cause: unknown): cause is I18nErrorCause {
 	return (
 		typeof cause === "object" &&
@@ -87,6 +92,7 @@ export function formatError<TShape extends { data: object }>({
 			i18nKey: i18nCause?.i18nKey ?? null,
 			i18nParams: i18nCause?.i18nParams ?? null,
 			automationErrorCode: readAutomationErrorCode(error.cause),
+			pageStorageCode: readPageStorageCode(error.cause),
 			requiredPlan: i18nCause?.requiredPlan ?? null,
 		},
 	};

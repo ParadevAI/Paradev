@@ -1,0 +1,85 @@
+name: Publish Skills Repo
+
+# paradevai/skills is a generated copy of plugins/paradev. Never edit it by hand.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugins/paradev/**
+      - scripts/skills-repo/**
+      - scripts/render-skills-repo.ts
+      - packages/cli/src/lib/plugins/skills-repo.ts
+      - LICENSE.md
+      - .github/workflows/publish-skills-repo.yml
+  workflow_dispatch:
+
+concurrency:
+  group: publish-skills-repo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require SKILLS_REPO_TOKEN
+        env:
+          TOKEN: ${{ secrets.SKILLS_REPO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::SKILLS_REPO_TOKEN is not set. Add a fine-grained PAT with Contents read/write on paradevai/skills as a repository secret."
+            exit 1
+          fi
+
+      - name: Check out code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      - name: Check out paradevai/skills
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: paradevai/skills
+          ref: main
+          token: ${{ secrets.SKILLS_REPO_TOKEN }}
+          path: skills-repo
+
+      - name: Render
+        run: bun scripts/render-skills-repo.ts skills-repo
+
+      - name: Commit, tag and push
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version plugins/paradev/.claude-plugin/plugin.json)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+            echo "::error::Invalid plugin version: $version"
+            exit 1
+          fi
+          tag="v$version"
+          cd skills-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "paradevai/skills already matches plugins/paradev."
+          else
+            git commit -q \
+              -m "Sync plugins/paradev $version from paradevai/paradev@${GITHUB_SHA:0:12}" \
+              -m "Generated from https://github.com/paradevai/paradev/tree/$GITHUB_SHA/plugins/paradev. Do not edit this repository; change paradevai/paradev."
+            git push origin HEAD:main
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            if [ "$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)" != "$(git rev-parse HEAD)" ]; then
+              echo "::notice::$tag already exists on an older commit. Bump plugins/paradev to tag this one."
+            fi
+          else
+            git tag "$tag" HEAD
+            git push origin "refs/tags/$tag"
+          fi

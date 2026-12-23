@@ -21,9 +21,9 @@ Maestro, recorded with `simctl`. Nothing here opens a window on the user's displ
 
 ## Stack
 
-Start each in its own Superset terminal
+Start each in its own Paradev terminal
 (`superset terminals create --local --workspace $SUPERSET_WORKSPACE_ID --command "..."`;
-without `--local` the call silently returns nothing). Ports come from `.superset/ports.json`
+without `--local` the call silently returns nothing). Ports come from `.paradev/ports.json`
 and the root `.env`.
 
 | Service | Command | Trap |
@@ -44,16 +44,16 @@ xcrun simctl ui $U appearance light
 xcrun simctl status_bar $U override --time "9:41" --batteryState discharging \
   --batteryLevel 100 --cellularBars 4 --wifiBars 3 --dataNetwork wifi
 xcrun simctl spawn $U defaults write sh.superset.mobile EXDevMenuIsOnboardingFinished -bool YES
-xcrun simctl openurl $U "superset://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+xcrun simctl openurl $U "superset://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&disableAutoLaunch=1&disableFab=1"
 ```
 
 - `simctl boot` does not launch Simulator.app. Keep it that way.
 - The status bar override resets on shutdown. Reapply it after every boot.
 - No dev client installed, or it crashes on launch after a native dependency change? Rebuild:
   From `apps/mobile` (`cd apps/mobile` from the repo root), run
-  `bunx expo prebuild -p ios`, then `xcodebuild -workspace ios/Superset.xcworkspace -scheme
-  Superset -configuration Debug -sdk iphonesimulator -derivedDataPath <scratch>/dd`
-  (about 10 minutes), then `xcrun simctl install $U <path to Superset.app>`. Set
+  `bunx expo prebuild -p ios`, then `xcodebuild -workspace ios/Paradev.xcworkspace -scheme
+  Paradev -configuration Debug -sdk iphonesimulator -derivedDataPath <scratch>/dd`
+  (about 10 minutes), then `xcrun simctl install $U <path to Paradev.app>`. Set
   `SENTRY_DISABLE_AUTO_UPLOAD=true`. Never set `CODE_SIGNING_ALLOWED=NO`: it drops the keychain
   entitlement and the app crashes on first SecureStore read. Pure JS changes need no rebuild.
 

@@ -29,6 +29,17 @@ export const Default: Story = {
 	),
 };
 
+export const LargeTitle: Story = {
+	args: {
+		title: (
+			<Text className="shrink text-4xl" numberOfLines={1}>
+				Morning brief
+			</Text>
+		),
+		children: <Text>Scheduled run</Text>,
+	},
+};
+
 export const Expandable: Story = {
 	render: () => (
 		<View className="w-full">

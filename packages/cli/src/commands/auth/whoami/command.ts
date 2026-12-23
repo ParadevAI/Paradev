@@ -11,8 +11,12 @@ export default command({
 		let authLine: string;
 		if (ctx.authSource === "oauth") {
 			authLine = "Session";
+		} else if (ctx.authSource === "host") {
+			authLine =
+				"Paradev app (the account that runs this terminal's workspace)";
 		} else if (ctx.authSource === "override") {
-			authLine = "API key (from --api-key flag or SUPERSET_API_KEY env)";
+			authLine =
+				"API key (from --api-key flag or SUPERSET_API_KEY/PARADEV_API_KEY env)";
 		} else {
 			authLine = "API key (stored via auth login --api-key)";
 		}

@@ -1,5 +1,10 @@
 import { boolean, string } from "@superset/cli-framework";
+import { pagesCommentsResolve } from "@superset/tools/operations/pages/comments-resolve";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description:
@@ -8,15 +13,10 @@ export default command({
 		threadId: string().alias("thread").required().desc("Thread id to resolve"),
 		reopen: boolean().desc("Reopen the thread instead of resolving it"),
 	},
-	run: async ({ ctx, options }) => {
-		const resolved = !options.reopen;
-		const result = await ctx.api.pageComment.resolve.mutate({
-			threadId: options.threadId,
-			resolved,
-		});
-		return {
-			data: result,
-			message: `${resolved ? "Resolved" : "Reopened"} ${options.threadId}`,
-		};
-	},
+	run: async ({ ctx, options }) =>
+		runOperation(
+			pagesCommentsResolve,
+			{ threadId: options.threadId, resolved: !options.reopen },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

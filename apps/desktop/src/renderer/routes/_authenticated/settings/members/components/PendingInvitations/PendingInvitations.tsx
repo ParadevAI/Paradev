@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Badge } from "@superset/ui/badge";
+import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import {
 	Table,
@@ -36,8 +37,12 @@ export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
 		visibleItems,
 	);
 
-	const { data: invitationsData, isPending } =
-		cloudTrpc.organization.listInvitations.useQuery(undefined);
+	const {
+		data: invitationsData,
+		isPending,
+		isError,
+		refetch,
+	} = cloudTrpc.organization.listInvitations.useQuery(undefined);
 
 	const invitations = invitationsData ?? [];
 
@@ -102,7 +107,14 @@ export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
 				</h3>
 				{showInvite && <InviteMemberButton />}
 			</div>
-			{invitations.length === 0 ? (
+			{isError && !invitationsData ? (
+				<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground border rounded-lg">
+					<Trans>Could not load invitations.</Trans>
+					<Button size="sm" variant="outline" onClick={() => refetch()}>
+						<Trans>Retry</Trans>
+					</Button>
+				</div>
+			) : invitations.length === 0 ? (
 				<div className="text-center py-12 text-muted-foreground border rounded-lg">
 					<Trans>No pending invitations</Trans>
 				</div>
@@ -129,7 +141,7 @@ export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
 						<TableBody>
 							{invitations.map((invitation) => (
 								<TableRow key={invitation.id}>
-									<TableCell className="font-medium">
+									<TableCell className="font-medium whitespace-normal wrap-anywhere">
 										{invitation.email}
 									</TableCell>
 									<TableCell className="text-muted-foreground">

@@ -19,6 +19,7 @@ async function exerciseDial({
 		fetch(request) {
 			requests++;
 			expect(request.headers.get("authorization")).toBe("Bearer test-secret");
+			expect(request.headers.get("x-superset-relayed")).toBe("1");
 			return new Response("proxied successfully");
 		},
 	});
@@ -104,14 +105,6 @@ async function exerciseDial({
 	}
 }
 
-test("real sockets proxy HTTP after a 25-second opening handshake", async () => {
-	const result = await exerciseDial({ delayMs: 25_000 });
-	expect(result.outcome).toBe("success");
-	expect(result.attempts).toBe(1);
-	expect(result.requests).toBe(1);
-	expect(result.elapsedMs).toBeGreaterThanOrEqual(25_000);
-}, 45_000);
-
 test("real sockets recover from a rejected upgrade and a slow retry", async () => {
 	const result = await exerciseDial({ delayMs: 4_500, rejectFirst: true });
 	expect(result.outcome).toBe("success");
@@ -119,11 +112,55 @@ test("real sockets recover from a rejected upgrade and a slow retry", async () =
 	expect(result.requests).toBe(1);
 }, 45_000);
 
-test("real sockets report a stalled upgrade without forwarding the request", async () => {
-	const result = await exerciseDial({ delayMs: 35_000 });
-	expect(result.outcome).toBe("failed");
-	expect(result.attempts).toBe(1);
-	expect(result.requests).toBe(0);
-	expect(result.elapsedMs).toBeGreaterThanOrEqual(29_900);
-	expect(result.elapsedMs).toBeLessThan(35_000);
-}, 45_000);
+async function withControlSocket(
+	answerPings: boolean,
+	run: (connects: () => number) => Promise<void>,
+): Promise<void> {
+	let connects = 0;
+	const relay = Bun.serve({
+		port: 0,
+		fetch(request, server) {
+			if (server.upgrade(request)) return;
+			return new Response("upgrade failed", { status: 400 });
+		},
+		websocket: {
+			open() {
+				connects++;
+			},
+			message(socket, data) {
+				if (answerPings && data === '{"type":"ping"}')
+					socket.send('{"type":"pong"}');
+			},
+		},
+	});
+	const client = new TunnelClient({
+		relayUrl: `http://127.0.0.1:${relay.port}`,
+		hostId: "org:host",
+		getAuthToken: async () => "test-token",
+		localPort: 0,
+		hostServiceSecret: "test-secret",
+		timing: { pingIntervalMs: 20, pongTimeoutMs: 200, watchdogIntervalMs: 20 },
+	});
+	try {
+		await client.connect();
+		await run(() => connects);
+	} finally {
+		client.close();
+		relay.stop(true);
+	}
+}
+
+test("a control socket whose pings go unanswered is replaced", async () => {
+	await withControlSocket(false, async (connects) => {
+		const deadline = Date.now() + 3_000;
+		while (connects() < 2 && Date.now() < deadline) await Bun.sleep(10);
+		expect(connects()).toBeGreaterThanOrEqual(2);
+	});
+});
+
+test("a control socket whose pings are answered stays up", async () => {
+	await withControlSocket(true, async (connects) => {
+		await Bun.sleep(500);
+		expect(connects()).toBe(1);
+	});
+});

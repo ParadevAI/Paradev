@@ -1,0 +1,42 @@
+name: Preview database URL
+description: Put the preview branch's DATABASE_URL and DATABASE_URL_UNPOOLED in the job environment, masked.
+
+inputs:
+  project_id:
+    description: Neon project ID
+    required: true
+  branch_id:
+    description: Neon branch ID
+    required: true
+  api_key:
+    description: Neon API key
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve database URL
+      shell: bash
+      env:
+        NEON_PROJECT_ID: ${{ inputs.project_id }}
+        NEON_BRANCH_ID: ${{ inputs.branch_id }}
+        NEON_API_KEY: ${{ inputs.api_key }}
+      run: |
+        set -euo pipefail
+        connection_uri() {
+          curl -fsS --retry 3 \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/connection_uri?branch_id=$NEON_BRANCH_ID&database_name=neondb&role_name=neondb_owner&pooled=$1" |
+            jq -er .uri
+        }
+        direct=$(connection_uri false)
+        pooled=$(connection_uri true)
+        credentials=${direct#*://}
+        credentials=${credentials%%@*}
+        echo "::add-mask::${credentials#*:}"
+        echo "::add-mask::$direct"
+        echo "::add-mask::$pooled"
+        {
+          echo "DATABASE_URL=$pooled"
+          echo "DATABASE_URL_UNPOOLED=$direct"
+        } >> "$GITHUB_ENV"

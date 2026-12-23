@@ -19,7 +19,11 @@ interface PageShareButtonProps {
 	onOpenChange: (open: boolean) => void;
 	onSetVisibility: PageHeaderActions["onSetVisibility"];
 	onSetSharedVersion: PageHeaderActions["onSetSharedVersion"];
+	currentUserId: string | undefined;
+	sharing: PageHeaderActions["sharing"];
 	compact?: boolean;
+	labelClassName?: string;
+	now?: Date;
 }
 
 export function PageShareButton({
@@ -30,7 +34,11 @@ export function PageShareButton({
 	onOpenChange,
 	onSetVisibility,
 	onSetSharedVersion,
+	currentUserId,
+	sharing,
 	compact = false,
+	labelClassName,
+	now,
 }: PageShareButtonProps) {
 	const { t } = useLingui();
 	const { visibility, setVisibility } = usePendingVisibility(
@@ -52,6 +60,9 @@ export function PageShareButton({
 			onOpenChange={onOpenChange}
 			onSetVisibility={setVisibility}
 			onSetSharedVersion={onSetSharedVersion}
+			currentUserId={currentUserId}
+			sharing={sharing}
+			now={now}
 		>
 			<Button
 				variant="ghost"
@@ -65,7 +76,9 @@ export function PageShareButton({
 				title={label}
 			>
 				<Share2 className="size-3.5" />
-				<Trans>Share</Trans>
+				<span className={labelClassName}>
+					<Trans>Share</Trans>
+				</span>
 			</Button>
 		</PageSharePopover>
 	);

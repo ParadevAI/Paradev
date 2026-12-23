@@ -4,6 +4,7 @@ import type { IconType } from "react-icons";
 import {
 	LuBox,
 	LuCircleDot,
+	LuHash,
 	LuLink2,
 	LuPencil,
 	LuPlus,
@@ -28,6 +29,7 @@ import {
 import { usePriorityLabels } from "renderer/routes/_authenticated/_dashboard/tasks/hooks/usePriorityLabels";
 import type {
 	TaskTimelineEvent as Event,
+	TaskChannelValue,
 	TaskProjectValue,
 } from "../../../../../../types";
 
@@ -50,6 +52,7 @@ const SYSTEM_ICON: Record<Event["kind"], IconType> = {
 	priority: LuSignal,
 	assignee: LuUserRound,
 	project: ProjectGlyph,
+	channel: LuHash,
 	workspace_linked: LuLink2,
 	workspace_unlinked: LuUnlink2,
 };
@@ -100,6 +103,13 @@ export function TaskTimelineEvent({
 		>
 			{value.name}
 		</RecordInlineLink>
+	);
+
+	const channel = (value: TaskChannelValue) => (
+		<span className="inline-flex items-center gap-1 font-medium">
+			<LuHash className="size-3.5 text-muted-foreground" />
+			{value.name}
+		</span>
 	);
 
 	let sentence: ReactNode;
@@ -224,6 +234,35 @@ export function TaskTimelineEvent({
 				break;
 			}
 			const to = project(event.to);
+			sentence = (
+				<Trans>
+					{actor} added the task to {to}
+				</Trans>
+			);
+			break;
+		}
+		case "channel": {
+			if (!event.to) {
+				const from = event.from ? channel(event.from) : null;
+				sentence = from ? (
+					<Trans>
+						{actor} removed the task from {from}
+					</Trans>
+				) : (
+					<Trans>{actor} removed the channel</Trans>
+				);
+				break;
+			}
+			const to = channel(event.to);
+			if (event.from) {
+				const from = channel(event.from);
+				sentence = (
+					<Trans>
+						{actor} moved the task from {from} to {to}
+					</Trans>
+				);
+				break;
+			}
 			sentence = (
 				<Trans>
 					{actor} added the task to {to}

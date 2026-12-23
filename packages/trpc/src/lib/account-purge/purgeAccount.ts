@@ -1,7 +1,19 @@
+import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
+import {
+	paidAutumnPlanId,
+	seatItem,
+	setAutumnSeats,
+} from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
 import {
 	accounts,
+	agentCredentials,
+	apikeys,
+	automations,
+	connections,
+	deviceCodes,
+	githubUserConnections,
 	members,
 	oauthAccessTokens,
 	oauthConsents,
@@ -15,9 +27,17 @@ import {
 	v2Clients,
 	v2UsersHosts,
 } from "@superset/db/schema";
-import { and, count, eq, ne } from "drizzle-orm";
+import { automationActorId } from "@superset/db/utils";
+import { and, count, eq, isNotNull, ne } from "drizzle-orm";
 
+import {
+	deleteOrganizationCloud,
+	releaseDepartingMemberCloud,
+} from "../organization-teardown";
+import { purgePageStorageForUser } from "../page-store";
 import { deletePostHogPerson } from "../posthog-persons";
+
+const ORGANIZATION_TEARDOWN_BUDGET_MS = 60_000;
 
 async function deleteCustomerIfNeverCharged(customerId: string) {
 	for await (const charge of stripeClient.charges.list({
@@ -52,6 +72,7 @@ async function deleteCustomerIfNeverCharged(customerId: string) {
  * is safe to re-run. Deliberately silent — no removal or billing emails. */
 export async function purgeAccount(userId: string): Promise<void> {
 	await deletePostHogPerson(userId);
+	await purgePageStorageForUser(userId);
 
 	const memberships = await db.query.members.findMany({
 		where: eq(members.userId, userId),
@@ -69,28 +90,35 @@ export async function purgeAccount(userId: string): Promise<void> {
 		const remainingSeats = otherMembers?.value ?? 0;
 
 		if (remainingSeats > 0) {
+			await releaseDepartingMemberCloud(membership.organizationId, userId);
 			const subscription = await db.query.subscriptions.findFirst({
 				where: and(
 					eq(subscriptions.referenceId, membership.organizationId),
 					eq(subscriptions.status, "active"),
 				),
 			});
+
 			if (
 				subscription?.stripeSubscriptionId &&
 				subscription.plan !== "enterprise"
 			) {
-				const stripeSub = await stripeClient.subscriptions.retrieve(
-					subscription.stripeSubscriptionId,
-				);
-				const itemId = stripeSub.items.data[0]?.id;
-				if (itemId) {
-					await stripeClient.subscriptions.update(
+				const seatsOwnedByAutumn =
+					billingUsesAutumn &&
+					(await setAutumnSeats(membership.organizationId, remainingSeats));
+				if (!seatsOwnedByAutumn) {
+					const stripeSub = await stripeClient.subscriptions.retrieve(
 						subscription.stripeSubscriptionId,
-						{
-							items: [{ id: itemId, quantity: remainingSeats }],
-							proration_behavior: "create_prorations",
-						},
 					);
+					const itemId = seatItem(stripeSub)?.id;
+					if (itemId) {
+						await stripeClient.subscriptions.update(
+							subscription.stripeSubscriptionId,
+							{
+								items: [{ id: itemId, quantity: remainingSeats }],
+								proration_behavior: "create_prorations",
+							},
+						);
+					}
 				}
 			}
 			continue;
@@ -100,13 +128,35 @@ export async function purgeAccount(userId: string): Promise<void> {
 			where: eq(organizations.id, membership.organizationId),
 			columns: { id: true, stripeCustomerId: true },
 		});
+		const cloud = await deleteOrganizationCloud(
+			membership.organizationId,
+			ORGANIZATION_TEARDOWN_BUDGET_MS,
+		);
+		if (cloud === "queued") {
+			throw new Error(
+				`cloud data of ${membership.organizationId} is still being deleted`,
+			);
+		}
+		const autumnPlanId = billingUsesAutumn
+			? await paidAutumnPlanId(membership.organizationId).catch(() => null)
+			: null;
+		if (autumnPlanId) {
+			await autumnClient.billing.update({
+				customerId: membership.organizationId,
+				planId: autumnPlanId,
+				cancelAction: "cancel_immediately",
+			});
+		}
 		if (organization?.stripeCustomerId) {
 			const activeSubscriptions = await stripeClient.subscriptions.list({
 				customer: organization.stripeCustomerId,
 				status: "active",
 			});
 			for (const subscription of activeSubscriptions.data) {
-				await stripeClient.subscriptions.cancel(subscription.id);
+				await stripeClient.subscriptions.cancel(subscription.id, {
+					invoice_now: true,
+					prorate: true,
+				});
 			}
 			await deleteCustomerIfNeverCharged(organization.stripeCustomerId);
 		}
@@ -139,6 +189,30 @@ export async function purgeAccount(userId: string): Promise<void> {
 		await tx.delete(v2UsersHosts).where(eq(v2UsersHosts.userId, userId));
 		await tx.delete(v2Clients).where(eq(v2Clients.userId, userId));
 		await tx.delete(userIdentities).where(eq(userIdentities.userId, userId));
+		await tx.delete(apikeys).where(eq(apikeys.referenceId, userId));
+		await tx.delete(deviceCodes).where(eq(deviceCodes.userId, userId));
+		await tx
+			.delete(agentCredentials)
+			.where(eq(agentCredentials.userId, userId));
+		await tx
+			.delete(githubUserConnections)
+			.where(eq(githubUserConnections.userId, userId));
+		await tx
+			.delete(connections)
+			.where(
+				and(
+					eq(connections.connectedByUserId, userId),
+					eq(connections.ownerKind, "user"),
+				),
+			);
+
+		// Nobody else can pause a person's own Dev.
+		await tx
+			.update(automations)
+			.set({ enabled: false })
+			.where(
+				and(isNotNull(automations.devAgentId), eq(automationActorId, userId)),
+			);
 
 		// The row survives so authorship still resolves, but carries nothing
 		// identifying. The email is rewritten rather than blanked so it is

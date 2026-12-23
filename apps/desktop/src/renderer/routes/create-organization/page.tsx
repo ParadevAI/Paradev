@@ -46,7 +46,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function CreateOrganization() {
+function CreateOrganization() {
 	const { t } = useLingui();
 	const { data: session } = authClient.useSession();
 	const isSignedIn = !!session?.user;
