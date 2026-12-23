@@ -1,6 +1,4 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { fromBootstrap } from "@superset/chats-sync";
-import { apiThread, bootstrap } from "@superset/chats-sync/test-fixtures";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
 	type StoryCloudAnswers,
@@ -111,22 +109,18 @@ export const OwnTrigger: Story = {
 };
 
 export const EventsWithThreads: Story = {
-	decorators: [answering()],
+	decorators: [
+		answering({
+			"chats.devAutomations.eventsForChat": () => ({
+				events: SUPPORT_EVENTS.map((event) =>
+					event.id === "e-did" ? { ...event, threadId: "th-email" } : event,
+				),
+				nextCursor: null,
+			}),
+		}),
+	],
 	args: {
-		state: {
-			...STATE,
-			threads: fromBootstrap(
-				bootstrap({
-					threads: [
-						apiThread({
-							id: "th-email",
-							automationId: "auto-support",
-							automationRunId: "e-did",
-						}),
-					],
-				}),
-			).threads,
-		},
+		state: { ...STATE, threads: [], threadEvents: [], messages: [] },
 		onOpenThread: fn(),
 	},
 	play: async ({ canvasElement, args }) => {
@@ -136,6 +130,7 @@ export const EventsWithThreads: Story = {
 			}),
 		);
 		await expect(args.onOpenThread).toHaveBeenCalledWith("th-email");
+		await expect(args.onShowMessage).not.toHaveBeenCalled();
 	},
 };
 

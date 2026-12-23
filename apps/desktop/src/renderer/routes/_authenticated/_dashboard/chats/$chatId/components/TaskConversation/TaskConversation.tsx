@@ -9,7 +9,7 @@ import {
 	threadView,
 } from "@superset/chats-core";
 import { EMPTY_LIVE, olderMessagesOf, threadTurns } from "@superset/chats-sync";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { ChatsStore } from "../../../hooks/useChatsStore";
 import { taskTab } from "../../../stores/threadTabsStore";
 import { useConversation } from "../../hooks/useConversation";
@@ -33,6 +33,8 @@ interface TaskConversationProps extends ConversationFrame {
 	>;
 	now: Date;
 	open: Pick<MessageActions, "details" | "openTask" | "openTrigger">;
+	/** The task's menu, where nothing above the task shows it. */
+	menu?: ReactNode;
 }
 
 /** A task with its thread: what happened to the task and what was said about it, in one list with one box to write in. */
@@ -43,6 +45,7 @@ export function TaskConversation({
 	chats,
 	now,
 	open,
+	menu,
 	...frame
 }: TaskConversationProps) {
 	const { t } = useLingui();
@@ -118,6 +121,7 @@ export function TaskConversation({
 						task={task}
 						taskActions={taskActions}
 						now={now}
+						menu={menu}
 					/>
 					<h3 className="mt-8 pb-1 font-medium text-muted-foreground text-xs">
 						<Trans>Activity</Trans>

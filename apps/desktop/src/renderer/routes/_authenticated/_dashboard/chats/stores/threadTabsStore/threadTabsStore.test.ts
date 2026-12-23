@@ -30,9 +30,17 @@ test("a new thread's tab becomes the thread's, and only then is kept", () => {
 	const newId = newThreadId();
 	store().openTab("me:chat", newId);
 	expect(kept()).toEqual({});
-	store().threadStarted(newId, "thread-1");
+	store().replaceTab(newId, "thread-1");
 	expect(store().active["me:chat"]).toBe("thread-1");
 	expect(kept()).toEqual({ "me:chat": ["thread-1"] });
+});
+
+test("the tab of a thread that is a task's becomes the task's one tab", () => {
+	for (const tab of [taskTab("task-1"), "b", "thread-1"])
+		store().openTab("me:chat", tab);
+	store().replaceTab("thread-1", taskTab("task-1"));
+	expect(store().open["me:chat"]).toEqual([taskTab("task-1"), "b"]);
+	expect(store().active["me:chat"]).toBe(taskTab("task-1"));
 });
 
 test("the oldest tabs and the chats used longest ago are let go", () => {

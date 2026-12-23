@@ -11,7 +11,7 @@ import {
 	type TaskPatch,
 } from "@superset/chats-sync";
 import { cn } from "@superset/ui/utils";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { TaskAssigneeMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskAssigneeMenu";
 import { TaskStatusMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskStatusMenu";
 import { TaskWhenMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskWhenMenu";
@@ -25,6 +25,8 @@ interface TaskDetailsProps {
 	now: Date;
 	/** Says that the task's Dev is at work, where nothing else shows it. */
 	isWorking?: boolean;
+	/** At the right of the title. */
+	menu?: ReactNode;
 }
 
 /** A task's title, status, time, assignee, labels and description, each changed in place. */
@@ -34,6 +36,7 @@ export function TaskDetails({
 	taskActions,
 	now,
 	isWorking = false,
+	menu,
 }: TaskDetailsProps) {
 	const { t } = useLingui();
 	const [title, setTitle] = useState(task.title);
@@ -45,27 +48,30 @@ export function TaskDetails({
 	const done = task.status === "done";
 	return (
 		<>
-			<textarea
-				rows={1}
-				value={title}
-				aria-label={t({ message: "Task title" })}
-				onChange={(event) => setTitle(event.target.value)}
-				onBlur={() => {
-					const next = title.trim();
-					if (next && next !== task.title) update({ title: next });
-					else setTitle(task.title);
-				}}
-				onKeyDown={(event) => {
-					if (event.key === "Enter") {
-						event.preventDefault();
-						event.currentTarget.blur();
-					}
-				}}
-				className={cn(
-					"field-sizing-content w-full resize-none bg-transparent font-semibold text-xl tracking-[-0.01em] outline-none",
-					done && "text-muted-foreground line-through decoration-1",
-				)}
-			/>
+			<div className="flex items-start gap-2">
+				<textarea
+					rows={1}
+					value={title}
+					aria-label={t({ message: "Task title" })}
+					onChange={(event) => setTitle(event.target.value)}
+					onBlur={() => {
+						const next = title.trim();
+						if (next && next !== task.title) update({ title: next });
+						else setTitle(task.title);
+					}}
+					onKeyDown={(event) => {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							event.currentTarget.blur();
+						}
+					}}
+					className={cn(
+						"field-sizing-content w-full resize-none bg-transparent font-semibold text-xl tracking-[-0.01em] outline-none",
+						done && "text-muted-foreground line-through decoration-1",
+					)}
+				/>
+				{menu}
+			</div>
 			<div className="mt-3 flex flex-wrap gap-1.5">
 				<TaskStatusMenu
 					status={task.status}

@@ -6,7 +6,7 @@ import {
 	type Thread,
 	threadDevId,
 	threadDevs,
-	threadIdOfEvent,
+	threadIdOfMessage,
 	threadStatus,
 	threadsOf,
 	threadView,
@@ -206,8 +206,8 @@ test("an event leads to its thread by what the server says, or by the run that o
 		event: { ...event, threadId: "th1" },
 	};
 	const held = state({ messages: [opener, later] });
-	expect(threadIdOfEvent(held, { messageId: "e1" })).toBe("th1");
-	expect(threadIdOfEvent(held, { runId: "run-2" })).toBe("th1");
-	expect(threadIdOfEvent(held, { runId: "run-3" })).toBeNull();
+	expect(threadIdOfMessage(held, opener)).toBe("th1");
+	expect(threadIdOfMessage(held, later)).toBe("th1");
+	expect(threadIdOfMessage(held, { automationRunId: "run-3" })).toBeNull();
 	expect(openingEvent(held, thread())).toBe(opener.event);
 });

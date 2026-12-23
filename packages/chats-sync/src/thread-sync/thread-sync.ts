@@ -309,8 +309,9 @@ export function createThreadSync({
 			for (const entry of heard.values())
 				if (entry.threadId === threadId) entry.events.push(event);
 			const state = getState();
+			// A read can come before its `thread.created`, which does not say that the person follows the thread.
 			if (
-				event.type === "thread.event" &&
+				event.type !== "thread.renamed" &&
 				state &&
 				!findThread(state, threadId)
 			)

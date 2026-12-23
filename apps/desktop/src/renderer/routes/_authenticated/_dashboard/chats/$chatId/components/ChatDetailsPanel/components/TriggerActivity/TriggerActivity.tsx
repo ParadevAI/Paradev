@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { type ChatState, threadIdOfEvent } from "@superset/chats-core";
+import type { ChatState } from "@superset/chats-core";
 import { useFormat } from "@superset/i18n/react";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
@@ -47,12 +47,11 @@ export function TriggerActivity({
 		isFetchingNextPage,
 		fetchNextPage,
 	} = useTriggerEvents({ chatId, triggerId, devId, subscribe });
-	const target = ({ id, taskId, link, messageId }: TriggerEvent) => {
+	const target = ({ taskId, threadId, link, messageId }: TriggerEvent) => {
 		if (taskId && state.tasks.some((task) => task.id === taskId))
 			return { onOpen: () => onOpenTask(taskId) };
-		const threadId =
-			onOpenThread && threadIdOfEvent(state, { runId: id, messageId });
-		if (threadId) return { onOpen: () => onOpenThread(threadId) };
+		if (onOpenThread && threadId)
+			return { onOpen: () => onOpenThread(threadId) };
 		if (link) return { href: link };
 		return messageId ? { onOpen: () => onShowMessage(messageId) } : {};
 	};

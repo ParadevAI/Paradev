@@ -76,6 +76,42 @@ test("what happens in a thread changes the thread and not the chat", () => {
 	});
 });
 
+test("a question needs someone until they answer it or write in the thread, also past its time", () => {
+	const question = (id: string, forUserId: string | null, fields = {}) =>
+		apiQuestion({ id, forUserId, ...fields });
+	const asked = ["u1", "u2", null].map((forUserId, index) =>
+		inside({
+			type: "question.asked",
+			message: apiMessage({
+				id: `ask-${index}`,
+				at: "2026-10-10T09:15:00.000Z",
+				authorId: null,
+				authorDevId: "m-me",
+				question: question(`q-${index}`, forUserId),
+			}),
+		}),
+	);
+	const expired = inside({
+		type: "question.closed",
+		groupId: "g-me",
+		question: question("q-0", "u1", { status: "expired" }),
+	});
+	const waiting = [...asked, expired].reduce(applyEvent, opened());
+	const left = (state: typeof waiting) =>
+		findThread(state, "th1")?.questions.map(({ id }) => id);
+	expect(left(waiting)).toEqual(["q-0", "q-1", "q-2"]);
+	const byDev = { authorId: null, authorDevId: "m-me" };
+	expect(left(applyEvent(waiting, said("m8", byDev)))).toHaveLength(3);
+	const late = { at: "2026-10-10T09:12:00.000Z" };
+	expect(left(applyEvent(waiting, said("m7", late)))).toHaveLength(3);
+	const written = applyEvent(waiting, said("m9", { authorId: "u1" }));
+	expect(left(written)).toEqual(["q-1"]);
+	const card = threadView(written, "th1").messages.find(
+		({ id }) => id === "ask-2",
+	);
+	expect(card?.question?.status).toBe("open");
+});
+
 test("an app whose server has no threads ignores their events", () => {
 	const state = fromBootstrap(bootstrap());
 	expect(applyEvent(state, said("m9"))).toBe(state);

@@ -26,8 +26,8 @@ interface ThreadTabsState {
 	dropTab: (key: string, tab: string) => void;
 	/** Shows an open tab, or the main conversation. */
 	showTab: (key: string, tab: string | null) => void;
-	/** The server made the thread that a new thread's tab stood for. */
-	threadStarted: (newId: string, threadId: string) => void;
+	/** A tab turned out to stand for something else: the thread that the server made of a new one, or a thread's task. */
+	replaceTab: (tab: string, by: string) => void;
 }
 
 function withTabs(
@@ -95,18 +95,21 @@ export const useThreadTabsStore = create<ThreadTabsState>()(
 				set(({ active }) => ({
 					active: tab ? { ...active, [key]: tab } : without(active, key),
 				})),
-			threadStarted: (newId, threadId) =>
+			replaceTab: (tab, by) =>
 				set(({ open, active }) => {
-					const renamed = (tab: string) => (tab === newId ? threadId : tab);
+					const renamed = (entry: string) => (entry === tab ? by : entry);
 					return {
 						open: Object.fromEntries(
 							Object.entries(open).map(([key, tabs]) => [
 								key,
-								tabs.includes(newId) ? [...new Set(tabs.map(renamed))] : tabs,
+								tabs.includes(tab) ? [...new Set(tabs.map(renamed))] : tabs,
 							]),
 						),
 						active: Object.fromEntries(
-							Object.entries(active).map(([key, tab]) => [key, renamed(tab)]),
+							Object.entries(active).map(([key, entry]) => [
+								key,
+								renamed(entry),
+							]),
 						),
 					};
 				}),

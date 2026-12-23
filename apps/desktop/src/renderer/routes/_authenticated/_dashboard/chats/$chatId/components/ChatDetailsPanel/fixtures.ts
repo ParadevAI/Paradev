@@ -188,6 +188,7 @@ const supportEvent = (
 	note: null,
 	link: null,
 	messageId: `message-${event.id}`,
+	threadId: null,
 	taskId: null,
 	...event,
 });
@@ -226,6 +227,7 @@ export const SUPPORT_EVENTS: TriggerEvent[] = [
 		outcome: "failed",
 		note: "The Dev ran out of time.",
 		messageId: null,
+		threadId: null,
 		at: new Date("2026-10-01T15:00:00.000Z"),
 	}),
 ];
@@ -239,6 +241,7 @@ export const TASK_EVENTS: TriggerEvent[] = [
 		note: "Moved the check-in to 23:00.",
 		link: "https://app.paradev.test/tasks/TRIP-2",
 		messageId: null,
+		threadId: null,
 		taskId: "t-hotel",
 	}),
 ];
