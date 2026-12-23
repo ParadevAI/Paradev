@@ -10,6 +10,7 @@ import type { ChatsStore } from "../../../hooks/useChatsStore";
 import { useChatsBridge } from "../../../stores/chatsBridge";
 import {
 	chatTabsKey,
+	taskTab,
 	useThreadTabsStore,
 } from "../../../stores/threadTabsStore";
 import {
@@ -18,7 +19,10 @@ import {
 	GROUP_TRIGGERS,
 	LOADED,
 	NOW,
+	TASK_ID,
+	TASK_THREAD,
 	talk,
+	taskActions,
 	threadSync,
 } from "../ThreadConversation/fixtures";
 import { ChatScreen } from "./ChatScreen";
@@ -196,5 +200,38 @@ export const LinkToAThreadThatIsGone: Story = {
 		).toBeVisible();
 		await expect(canvas.queryByRole("button", { name: "Thread" })).toBeNull();
 		await expect(canvas.queryByText("Couldn't load the thread.")).toBeNull();
+	},
+};
+
+export const TaskInItsTab: Story = {
+	args: { chatId: "g-me" },
+	beforeEach: () => {
+		taskActions.start.mockClear();
+		useThreadTabsStore.setState({
+			open: { [chatTabsKey(LOADED.meId, "g-me")]: [TASK_THREAD] },
+			active: { [chatTabsKey(LOADED.meId, "g-me")]: TASK_THREAD },
+		});
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const tab = { name: "Fix the login redirect" };
+		await expect(await canvas.findByRole("button", tab)).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+		await expect(useThreadTabsStore.getState().open).toEqual({
+			[chatTabsKey(LOADED.meId, "g-me")]: [taskTab(TASK_ID)],
+		});
+		const choose = async (name: RegExp) => {
+			await userEvent.click(canvas.getByRole("button", { name: "More" }));
+			await userEvent.click(
+				await within(document.body).findByRole("menuitem", { name }),
+			);
+		};
+		await choose(/^Ask .* to restart$/);
+		await expect(taskActions.start).toHaveBeenCalledWith(TASK_ID);
+		await choose(/^Delete task$/);
+		await expect(taskActions.remove).toHaveBeenCalledWith(TASK_ID);
+		await waitFor(() => expect(canvas.queryByRole("button", tab)).toBeNull());
 	},
 };

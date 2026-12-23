@@ -280,7 +280,7 @@ export function useChatsStore(organizationId: string) {
 				notify: (title, description) => toast(title, { description }),
 				onStarted: (newId, threadId) => {
 					moveChatDraft(newId, threadId);
-					useThreadTabsStore.getState().threadStarted(newId, threadId);
+					useThreadTabsStore.getState().replaceTab(newId, threadId);
 				},
 				now: increasingNow(),
 			}),

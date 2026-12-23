@@ -37,6 +37,7 @@ import { Conversation } from "../Conversation";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
 import { PagePanel } from "../PagePanel";
 import { TaskConversation } from "../TaskConversation";
+import { TaskMenu } from "../TaskMenu";
 import { TaskPanel } from "../TaskPanel";
 import { TaskThreadPanel } from "../TaskThreadPanel";
 import { ThreadConversation } from "../ThreadConversation";
@@ -50,6 +51,7 @@ import { useThreadsOnScreen } from "./hooks/useThreadsOnScreen";
 import { useThreadTabItems } from "./hooks/useThreadTabItems";
 import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
 import type { Panel } from "./types";
+import { tabOfThread } from "./utils/tabOfThread";
 
 const NOW_TICK_MS = 30_000;
 
@@ -123,6 +125,13 @@ export function ChatScreen({
 		[dropTab, tabsKey],
 	);
 	const show = (tab: string | null) => showTab(tabsKey, tab);
+	const replaceTab = useThreadTabsStore((store) => store.replaceTab);
+	useEffect(() => {
+		for (const tab of tabs) {
+			const by = tabOfThread(state, tab);
+			if (by !== tab) replaceTab(tab, by);
+		}
+	}, [state, tabs, replaceTab]);
 	const activeTaskId = activeTab
 		? (taskIdOfTab(activeTab) ??
 			(state && findThread(state, activeTab)?.taskId) ??
@@ -142,9 +151,7 @@ export function ChatScreen({
 				});
 				return;
 			}
-			const current = stateRef.current;
-			const taskId = current && findThread(current, target.threadId)?.taskId;
-			openTab(tabsKey, taskId ? taskTab(taskId) : target.threadId);
+			openTab(tabsKey, tabOfThread(stateRef.current, target.threadId));
 		},
 		[navigate, openTab, chatId, tabsKey],
 	);
@@ -431,10 +438,18 @@ export function ChatScreen({
 					)}
 					{activeTab && activeTask ? (
 						<TaskConversation
-							key={activeTab}
+							key={activeTask.id}
 							state={state}
 							chat={chat}
 							task={activeTask}
+							menu={
+								<TaskMenu
+									state={state}
+									task={activeTask}
+									taskActions={chats.taskActions}
+									onDelete={() => drop(activeTab)}
+								/>
+							}
 							chats={chats}
 							now={now}
 							open={openInMessages}
