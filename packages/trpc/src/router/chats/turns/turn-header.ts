@@ -10,3 +10,9 @@ export const turnHeader = (
 		`## ${title}`,
 		...fields.flatMap(([name, value]) => (value ? [`${name}: ${value}`] : [])),
 	].join("\n");
+
+/** The header field that names a message, by which the Dev can quote it and a session's log shows that it was read. */
+export const messageIdField = (messageId: string): [string, string] => [
+	"Message id",
+	`#${messageId.slice(0, 8)}`,
+];

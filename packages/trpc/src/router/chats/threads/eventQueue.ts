@@ -21,10 +21,12 @@ import {
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import type { TurnDeps } from "../turns/engine";
+import { messageIdField } from "../turns/turn-header";
 import { inPlace, type Place, publishIn } from "./place";
 
 /**
  * A thread's events wait as queued turns. The turn that runs there takes them: `joinedTurnId` names it from then on.
+ * A task's turn takes the messages that wait for its Dev in the task's thread in the same way.
  * A taken event stays `queued` until the session's log has its text, so a step that crashed in between gives it again,
  * and is `running` after. It ends with the turn that took it, or goes back to the queue.
  */
@@ -43,11 +45,13 @@ export const lockDev = (tx: Tx, agentId: string) =>
 		.where(eq(chatsAgents.id, agentId))
 		.for("update");
 
-const isWaiting = (turn: Omit<Taker, "id">): SQL =>
+type Waiting = Extract<TurnRow["startedBy"], "automation" | "message">;
+
+const isWaiting = (turn: Omit<Taker, "id">, startedBy: Waiting): SQL =>
 	and(
 		eq(chatsTurns.agentId, turn.agentId),
 		inPlace(chatsTurns, turn),
-		eq(chatsTurns.startedBy, "automation"),
+		eq(chatsTurns.startedBy, startedBy),
 		eq(chatsTurns.status, "queued"),
 		eq(chatsTurns.superseded, false),
 		isNull(chatsTurns.joinedTurnId),
@@ -63,6 +67,7 @@ const eventColumns = {
 	id: chatsTurns.id,
 	joinedTurnId: chatsTurns.joinedTurnId,
 	prompt: chatsTurns.prompt,
+	messageId: chatsTurns.messageId,
 	createdAt: chatsTurns.createdAt,
 };
 
@@ -85,12 +90,12 @@ export async function firstWaitingEvent(
 	tx: Pick<typeof dbWs, "select">,
 	turn: Omit<Taker, "id">,
 ) {
-	const [first] = await eventsWhere(tx, isWaiting(turn)).limit(1);
+	const [first] = await eventsWhere(tx, isWaiting(turn, "automation")).limit(1);
 	return first ?? null;
 }
 
 /** Under the Dev's row lock, as claims are, so an event is claimed by its own run or taken, never both. */
-async function takeEvents(turn: Taker, limit: number) {
+async function takeWaiting(turn: Taker, startedBy: Waiting, limit: number) {
 	return dbWs.transaction(async (tx) => {
 		await lockDev(tx, turn.agentId);
 		const [taker] = await tx
@@ -105,7 +110,9 @@ async function takeEvents(turn: Taker, limit: number) {
 				),
 			);
 		if (!taker) return [];
-		const events = await eventsWhere(tx, isWaiting(turn)).limit(limit);
+		const events = await eventsWhere(tx, isWaiting(turn, startedBy)).limit(
+			limit,
+		);
 		if (events.length > 0)
 			await tx
 				.update(chatsTurns)
@@ -123,12 +130,65 @@ async function takeEvents(turn: Taker, limit: number) {
 const LEAD =
 	"Events came in for this thread. Handle each one as its trigger's instructions say. Call `report_event` once for each event of this turn, with `event` set to its `Event message` id.";
 
+const MESSAGE_LEAD =
+	"People wrote in this thread while you work on its task. Answer each message once, here, with `send_update`, and do what it asks of the task. Then go on with the task: your final message is still its whole result, also if you wrote it already.";
+
+type WaitingRow = {
+	[K in "id" | "joinedTurnId" | "prompt" | "messageId"]: TurnRow[K];
+};
+
+interface Queue {
+	startedBy: Waiting;
+	lead: string;
+	/** Null when there is nothing left to read. */
+	textOf: (row: WaitingRow) => Promise<string | null>;
+	isIn: (logged: string, row: WaitingRow) => boolean;
+	onRead?: () => void;
+}
+
+/** `rows`: the session's log as the step found it. `starts`: the turn's own input is not in it yet. */
+interface StepLog {
+	rows: TranscriptRow[];
+	starts: boolean;
+}
+
+type SteeringDeps = Pick<TurnDeps, "turnRuns" | "now">;
+
 /** The events of a trigger's thread as what reaches a turn while it runs there: read before each model request. */
-export function eventSteering(
-	deps: Pick<TurnDeps, "turnRuns" | "now">,
+export const eventSteering = (
+	deps: SteeringDeps,
 	turn: Taker & Pick<TurnRow, "automationRunId">,
-	/** `rows`: the session's log as the step found it. `starts`: the turn's own input is not in it yet. */
-	{ rows, starts }: { rows: TranscriptRow[]; starts: boolean },
+	log: StepLog,
+): Steering =>
+	steeringFrom(deps, turn, log, {
+		startedBy: "automation",
+		lead: LEAD,
+		textOf: async (event) => event.prompt ?? "",
+		isIn: (logged, event) => logged.includes(event.prompt ?? ""),
+		onRead: () => publishAutomationsChanged(turn.groupId),
+	});
+
+/** What people write to the Dev in its task's thread, as what reaches the task's turn while it runs there. */
+export const messageSteering = (
+	deps: SteeringDeps,
+	turn: Taker & Pick<TurnRow, "automationRunId">,
+	log: StepLog,
+	textOf: (messageId: string) => Promise<string | null>,
+): Steering =>
+	steeringFrom(deps, turn, log, {
+		startedBy: "message",
+		lead: MESSAGE_LEAD,
+		textOf: async ({ messageId }) => (messageId ? textOf(messageId) : null),
+		isIn: (logged, { messageId }) =>
+			messageId !== null &&
+			logged.includes(messageIdField(messageId).join(": ")),
+	});
+
+function steeringFrom(
+	deps: SteeringDeps,
+	turn: Taker & Pick<TurnRow, "automationRunId">,
+	{ rows, starts }: StepLog,
+	queue: Queue,
 ): Steering {
 	const given = new Set<string>();
 	let room =
@@ -146,51 +206,54 @@ export function eventSteering(
 					eq(chatsTurns.status, "queued"),
 				),
 			);
-		publishAutomationsChanged(turn.groupId);
+		queue.onRead?.();
 	};
 	return {
 		async unread() {
 			const found = await eventsWhere(
 				db,
 				or(
-					isWaiting(turn),
+					isWaiting(turn, queue.startedBy),
 					and(
 						eq(chatsTurns.joinedTurnId, turn.id),
 						eq(chatsTurns.status, "queued"),
+						eq(chatsTurns.superseded, false),
 					),
 				) as SQL,
 			);
-			const isLogged = (event: { prompt: string | null }) =>
-				before?.some((text) => text.includes(event.prompt ?? "")) ?? false;
-			const taken = found.filter((event) => event.joinedTurnId !== null);
-			await read(taken.filter(isLogged).map((event) => event.id));
-			const left = taken.filter(
-				(event) => !isLogged(event) && !given.has(event.id),
-			);
+			const isLogged = (row: WaitingRow) =>
+				before?.some((text) => queue.isIn(text, row)) ?? false;
+			const taken = found.filter((row) => row.joinedTurnId !== null);
+			await read(taken.filter(isLogged).map((row) => row.id));
+			const left = taken.filter((row) => !isLogged(row) && !given.has(row.id));
 			before = null;
 			const most = room - left.length;
 			room = EVENTS_AT_ONCE;
 			const next =
 				most > 0 && found.length > taken.length
-					? await takeEvents(turn, most)
+					? await takeWaiting(turn, queue.startedBy, most)
 					: [];
 			// Their own runs find them taken, and stop.
-			await Promise.all(next.map((event) => deps.turnRuns.free(event.id)));
-			return [...left, ...next].map((event, index) => {
-				given.add(event.id);
-				// For the apps it no longer waits: the turn that took it shows the work.
-				publishIn(turn, {
-					type: "turn.ended",
-					devId: turn.agentId,
-					groupId: turn.groupId,
-					turnId: event.id,
-				});
-				const text = event.prompt ?? "";
-				return {
-					id: event.id,
-					text: index === 0 ? `${LEAD}\n\n${text}` : text,
-				};
-			});
+			await Promise.all(next.map((row) => deps.turnRuns.free(row.id)));
+			const texts = await Promise.all(
+				[...left, ...next].map(async (row) => {
+					given.add(row.id);
+					// For the apps it no longer waits: the turn that took it shows the work.
+					publishIn(turn, {
+						type: "turn.ended",
+						devId: turn.agentId,
+						groupId: turn.groupId,
+						turnId: row.id,
+					});
+					return { id: row.id, text: await queue.textOf(row) };
+				}),
+			);
+			return texts
+				.filter((row): row is { id: string; text: string } => row.text !== null)
+				.map(({ id, text }, index) => ({
+					id,
+					text: index === 0 ? `${queue.lead}\n\n${text}` : text,
+				}));
 		},
 		read,
 	};
@@ -232,6 +295,7 @@ export async function endTakenEvents(
 			id: chatsTurns.id,
 			status: chatsTurns.status,
 			superseded: chatsTurns.superseded,
+			startedBy: chatsTurns.startedBy,
 			reported: chatsMessages.eventStatus,
 		})
 		.from(chatsTurns)
@@ -244,7 +308,10 @@ export async function endTakenEvents(
 		);
 	const isUndone = (event: (typeof taken)[number]) =>
 		!event.superseded &&
-		(event.status === "queued" || (turn.superseded && event.reported === null));
+		(event.status === "queued" ||
+			(event.startedBy === "automation" &&
+				turn.superseded &&
+				event.reported === null));
 	const back = taken.filter(isUndone).map((event) => event.id);
 	const done = taken
 		.filter((event) => !isUndone(event))

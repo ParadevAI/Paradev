@@ -87,7 +87,7 @@ import {
 	writeMentionTokens,
 } from "./roster";
 import { openRow } from "./sessions";
-import { formatTime, turnHeader } from "./turn-header";
+import { formatTime, messageIdField, turnHeader } from "./turn-header";
 import { dbWakeLeases, type WakeLeases, wakeWaitMs } from "./wake-lease";
 
 /** A request to run a Dev in a group because of a message. */
@@ -250,6 +250,7 @@ export async function enqueueTurn(
 					eq(chatsTurns.agentId, request.agentId),
 					inPlace(chatsTurns, request),
 					inArray(chatsTurns.status, ["queued", "running"]),
+					isNull(chatsTurns.joinedTurnId),
 					// A first message replaces the hello, so the person gets one answer.
 					inArray(chatsTurns.startedBy, ["message", "hello"]),
 				),
@@ -273,6 +274,7 @@ const replacedColumns = {
 	threadId: chatsTurns.threadId,
 	status: chatsTurns.status,
 	runtime: chatsTurns.runtime,
+	joinedTurnId: chatsTurns.joinedTurnId,
 };
 
 type ReplacedTurn = {
@@ -280,7 +282,9 @@ type ReplacedTurn = {
 };
 
 /** Turns marked superseded: their runs wake and end them, and a running function turn's commands stop. */
-async function stopReplaced(deps: TurnDeps, replaced: ReplacedTurn[]) {
+async function stopReplaced(deps: TurnDeps, stopped: ReplacedTurn[]) {
+	// A message or event that another turn took has no run or commands of its own.
+	const replaced = stopped.filter((turn) => turn.joinedTurnId === null);
 	await Promise.all(
 		replaced.map((turn) =>
 			turn.status === "running"
@@ -1149,8 +1153,9 @@ async function spokeJustBefore(
  * when the message is gone.
  */
 async function messageTurnText(
-	turn: TurnRow,
+	turn: Pick<TurnRow, "messageId" | "agentId" | "groupId" | "threadId">,
 	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
+	hint: string | null = REPLY_HINT,
 ) {
 	if (!turn.messageId) return null;
 	const [[row], roster, people, cut] = await Promise.all([
@@ -1205,7 +1210,7 @@ async function messageTurnText(
 				: `the group "${row.chat.title}"`,
 		],
 		["From", row.author ? toUser(row.author).displayName : "someone"],
-		["Message id", `#${row.message.id.slice(0, 8)}`],
+		messageIdField(row.message.id),
 		["Mentions", mentions],
 		["Why you", why],
 		["Time", formatTime(row.message.createdAt)],
@@ -1224,8 +1229,17 @@ async function messageTurnText(
 		: "";
 	return {
 		userId: row.message.authorId,
-		text: `${header}\n${REPLY_HINT}\n\n${body}${unanswered}`,
+		text: `${[header, hint].filter(Boolean).join("\n")}\n\n${body}${unanswered}`,
 	};
+}
+
+/** A message in a thread as the turn that runs there reads it: that turn says itself how to answer. */
+export async function joinedMessageText(
+	turn: { agentId: string } & Place,
+	messageId: string,
+): Promise<string | null> {
+	const read = await messageTurnText({ ...turn, messageId }, undefined, null);
+	return read?.text ?? null;
 }
 
 /**
@@ -1779,14 +1793,14 @@ const LINE_MAX = 600;
 
 /**
  * The chat around a turn: the latest messages before the turn's own, oldest
- * first, each `seen` when an earlier turn of this Dev here started after it,
- * and who is in the chat.
+ * first, each `seen` when an earlier turn of this Dev here started after it
+ * or read it while it ran, and who is in the chat.
  */
 async function turnChat(
 	turn: TurnRow,
 	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
 ): Promise<TurnStart["chat"]> {
-	const [roster, [previous], rows] = await Promise.all([
+	const [roster, [previous], joined, rows] = await Promise.all([
 		devs,
 		db
 			.select({ startedAt: chatsTurns.startedAt })
@@ -1802,6 +1816,20 @@ async function turnChat(
 			)
 			.orderBy(desc(chatsTurns.startedAt))
 			.limit(1),
+		turn.threadId === null
+			? []
+			: db
+					.select({ messageId: chatsTurns.messageId })
+					.from(chatsTurns)
+					.where(
+						and(
+							eq(chatsTurns.agentId, turn.agentId),
+							inPlace(chatsTurns, turn),
+							isNotNull(chatsTurns.joinedTurnId),
+							isNotNull(chatsTurns.startedAt),
+							isNotNull(chatsTurns.messageId),
+						),
+					),
 		db
 			.select({ message: chatsMessages, author: users, agent: chatsAgents })
 			.from(chatsMessages)
@@ -1818,6 +1846,7 @@ async function turnChat(
 	]);
 	const names = new Map(roster.map((dev) => [dev.id, dev.name]));
 	const seenBefore = previous?.startedAt ?? null;
+	const readWhileRunning = new Set(joined.map((row) => row.messageId));
 	const recentFiles = await sharedFiles(rows.map(({ message }) => message));
 	return {
 		roster: roster
@@ -1843,6 +1872,7 @@ async function turnChat(
 				// What the Dev itself posted, it has seen: its session wrote it.
 				seen:
 					message.authorAgentId === turn.agentId ||
+					readWhileRunning.has(message.id) ||
 					(seenBefore !== null && message.createdAt < seenBefore),
 			};
 		}),
