@@ -179,6 +179,7 @@ export function apiThread(overrides: Partial<ApiThread> = {}): ApiThread {
 		createdAt: "2026-10-10T09:10:00.000Z",
 		turns: [],
 		questions: [],
+		followed: false,
 		unread: 0,
 		...overrides,
 	};

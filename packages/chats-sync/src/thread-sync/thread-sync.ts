@@ -31,7 +31,7 @@ import type { SyncApi } from "../sync-api/sync-api.ts";
 
 export const THREAD_PAGE_SIZE = 30;
 export const THREAD_MESSAGES_PAGE_SIZE = 50;
-/** An event that says a thread changed is often one of a few: they are one request. */
+/** A thread this client does not hold is often heard of in a few events at once: they are one request. */
 const REFRESH_DELAY_MS = 400;
 const READ_DELAY_MS = 1000;
 
@@ -41,7 +41,11 @@ export type ApiThreadMessages = ApiMessagePage & { hasOlder: boolean };
 export interface ThreadsApi {
 	threads: (
 		groupId: string,
-		page: { before?: { at: string; id: string }; limit: number },
+		page: {
+			before?: { at: string; id: string };
+			taskId?: string;
+			limit: number;
+		},
 	) => Promise<ApiThreadPage>;
 	thread: (threadId: string) => Promise<ApiThread>;
 	threadMessages: (
@@ -122,8 +126,8 @@ interface Deps {
 }
 
 /**
- * Keeps threads in step with the server. Events change a thread at once; what they do not say (a turn that waits, what
- * is unread) comes from asking for the thread again shortly after.
+ * Keeps threads in step with the server. Events change the threads held; one that is not held yet is asked for when
+ * something happens in it.
  */
 export function createThreadSync({
 	api,
@@ -281,36 +285,32 @@ export function createThreadSync({
 		/** Loads a thread without its messages; rejects when it cannot. */
 		look: refresh,
 		loadMore,
-		/** The id of a task's thread, or null when it has none; loads the chat's threads back to when the task was made. */
-		async findOfTask(
-			task: Pick<Task, "id" | "chatId" | "createdAt">,
-		): Promise<string | null> {
-			for (;;) {
-				const state = getState();
-				const found = state && threadOfTask(state, task.id);
-				if (found) return found.id;
-				const older = state?.olderThreads?.[task.chatId];
-				if (
-					!older?.hasMore ||
-					(older.before && older.before.at < task.createdAt)
-				)
-					return null;
-				await loadMore(task.chatId);
-			}
+		/** The id of a task's thread, or null when it has none; rejects when it cannot tell. */
+		async findOfTask(task: Pick<Task, "id" | "chatId">) {
+			const state = getState();
+			const held = state && threadOfTask(state, task.id);
+			if (held) return held.id;
+			const { threads } = await api.threads(task.chatId, {
+				taskId: task.id,
+				limit: 1,
+			});
+			const [found] = threads;
+			if (!found) return null;
+			update((current) =>
+				findThread(current, found.id)
+					? current
+					: withThread(current, toThread(found)),
+			);
+			return found.id;
 		},
 		signal(signal: SyncSignal) {
 			if (signal.type !== "event" || !getState()?.threads) return;
 			const { event } = signal;
-			if (event.type === "thread.created") schedule(event.thread.id);
 			if (event.type !== "thread.event") return;
 			for (const entry of heard.values())
 				if (entry.threadId === event.threadId) entry.events.push(event);
 			const state = getState();
-			if (
-				event.event.type === "message.created" ||
-				(state && !findThread(state, event.threadId))
-			)
-				schedule(event.threadId);
+			if (state && !findThread(state, event.threadId)) schedule(event.threadId);
 		},
 		/** The threads on screen, which are read while the person uses the app. */
 		view(next: { threadIds: string[]; active: boolean }) {

@@ -21,6 +21,8 @@ export interface Thread {
 	turns: { turnId: string; devId: string; status: "queued" | "running" }[];
 	/** The open questions in it, and whom each is for; null is anyone. */
 	questions: { id: string; forUserId: string | null }[];
+	/** The viewer read or wrote in it before, so that its new messages count as unread for them. */
+	followed: boolean;
 	unread: number;
 }
 

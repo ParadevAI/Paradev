@@ -137,7 +137,7 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 				: state;
 		case "thread.created":
 			return state.threads && !findThread(state, event.thread.id)
-				? withThread(state, toThread(event.thread))
+				? withNewThread(state, event)
 				: state;
 		case "thread.event":
 			return state.threads
@@ -159,6 +159,25 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 	}
 }
 
+/** Its first message shows at once. It counts as stale, since more may have been said there before this client knew the thread. */
+function withNewThread(
+	state: ChatState,
+	{ thread, message }: Extract<RealtimeEvent, { type: "thread.created" }>,
+): ChatState {
+	if (!hasChat(state, thread.groupId)) return state;
+	return {
+		...withThread(state, toThread(thread)),
+		threadMessages: {
+			...state.threadMessages,
+			[thread.id]: state.threadMessages?.[thread.id] ?? {
+				messages: [toMessage(message)],
+				older: { hasMore: false, loading: false },
+				stale: true,
+			},
+		},
+	};
+}
+
 /** What an event in a thread changes on the thread itself; its messages change as a chat's do. */
 function applyToThread(
 	state: ChatState,
@@ -175,10 +194,13 @@ function applyToThread(
 			case "question.asked": {
 				const { message } = event;
 				const asked = askedIn(message);
+				const isNew = message.at > thread.lastActiveAt;
+				const isUnread =
+					isNew && thread.followed && message.authorId !== state.meId;
 				return {
 					...thread,
-					lastActiveAt:
-						message.at > thread.lastActiveAt ? message.at : thread.lastActiveAt,
+					unread: thread.unread + (isUnread ? 1 : 0),
+					lastActiveAt: isNew ? message.at : thread.lastActiveAt,
 					questions: [
 						...thread.questions.filter(
 							({ id }) => !asked.some((question) => question.id === id),
@@ -195,6 +217,16 @@ function applyToThread(
 						({ id }) => id !== event.question.id,
 					),
 				};
+			case "turn.queued":
+				return thread.turns.some(({ turnId }) => turnId === event.turnId)
+					? thread
+					: {
+							...thread,
+							turns: [
+								...thread.turns,
+								{ turnId: event.turnId, devId: event.devId, status: "queued" },
+							],
+						};
 			// A `dev ask` turn is part of the turn that asks.
 			case "turn.started":
 				return event.parentTurnId
@@ -223,7 +255,9 @@ function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
 		(message) => message.at > read.messageAt && message.authorId !== state.meId,
 	).length;
 	return withThreadFields(state, read.threadId, (thread) =>
-		thread.unread === unread ? thread : { ...thread, unread },
+		thread.followed && thread.unread === unread
+			? thread
+			: { ...thread, followed: true, unread },
 	);
 }
 

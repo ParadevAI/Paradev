@@ -24,6 +24,7 @@ const thread = (fields: Partial<Thread> = {}): Thread => ({
 	createdAt: "2026-10-10T09:00:00.000Z",
 	turns: [],
 	questions: [],
+	followed: false,
 	unread: 0,
 	...fields,
 });

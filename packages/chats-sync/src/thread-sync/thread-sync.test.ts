@@ -5,7 +5,6 @@ import { applyEvent } from "../apply-event/apply-event.ts";
 import { fromBootstrap } from "../from-api/from-api.ts";
 import {
 	apiMessage,
-	apiTask,
 	apiThread,
 	bootstrap,
 } from "../test-fixtures/test-fixtures.ts";
@@ -66,20 +65,13 @@ test("a message that comes while a thread loads is not lost", async () => {
 	sync.stop();
 });
 
-test("a message asks the server what now waits and what is unread", async () => {
-	const { hear, state } = setup([apiThread()], {
-		thread: async () =>
-			apiThread({
-				unread: 1,
-				turns: [{ turnId: "t", devId: "m-me", status: "queued" }],
-			}),
+test("something said in a thread the app does not hold brings the thread", async () => {
+	const { hear, state } = setup([], {
+		thread: async () => apiThread({ followed: true, unread: 1 }),
 	});
 	hear(said("m9", "2026-10-10T09:30:00.000Z"));
 	await settled();
-	expect(findThread(state(), "th1")).toMatchObject({
-		unread: 1,
-		turns: [{ status: "queued" }],
-	});
+	expect(findThread(state(), "th1")).toMatchObject({ unread: 1 });
 });
 
 test("the pages of threads go back from the last page, not from a thread opened by itself", async () => {
@@ -117,18 +109,20 @@ test("a page that fails says so and can be asked for again", async () => {
 	expect(state().threads?.map(({ id }) => id)).toEqual(["th1", "th0"]);
 });
 
-test("a task's thread is looked for no further back than when the task was made", async () => {
-	const ages = ["2026-10-10T08:00:00.000Z", "2026-10-09T08:00:00.000Z"];
+test("a task's thread is asked for once, and is no page of the list", async () => {
 	const threads = mock(async () => ({
-		threads: [apiThread({ id: `t${ages.length}`, lastActiveAt: ages.shift() })],
-		hasMore: true,
+		threads: [apiThread({ id: "old", taskId: "t1" })],
+		hasMore: false,
 	}));
-	const { sync } = setup([apiThread()], { threads });
-	const task = { ...apiTask(), chatId: "g-me" };
-	expect(
-		await sync.findOfTask({ ...task, createdAt: "2026-10-09T12:00:00.000Z" }),
-	).toBeNull();
-	expect(threads).toHaveBeenCalledTimes(2);
+	const { sync, state } = setup([apiThread()], { threads });
+	const before = state().olderThreads;
+	const task = { id: "t1", chatId: "g-me" };
+	expect(await sync.findOfTask(task)).toBe("old");
+	expect(await sync.findOfTask(task)).toBe("old");
+	expect(threads.mock.calls as unknown[]).toEqual([
+		["g-me", { taskId: "t1", limit: 1 }],
+	]);
+	expect(state().olderThreads).toBe(before);
 });
 
 test("a thread on screen is marked read once for each newest message", async () => {

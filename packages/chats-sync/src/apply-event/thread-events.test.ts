@@ -80,8 +80,66 @@ test("an app whose server has no threads ignores their events", () => {
 	const state = fromBootstrap(bootstrap());
 	expect(applyEvent(state, said("m9"))).toBe(state);
 	expect(
-		applyEvent(state, { type: "thread.created", thread: apiThread() }),
+		applyEvent(state, {
+			type: "thread.created",
+			thread: apiThread(),
+			message: apiMessage({ threadId: "th1" }),
+		}),
 	).toBe(state);
+});
+
+test("a turn in a thread waits, then runs, and is one turn", () => {
+	const queued = applyEvent(opened(), inside({ type: "turn.queued", ...turn }));
+	expect(findThread(queued, "th1")?.turns).toEqual([
+		{ turnId: "turn-1", devId: "m-me", status: "queued" },
+	]);
+	const running = [
+		inside({ type: "turn.started", ...turn }),
+		inside({ type: "turn.queued", ...turn }),
+	].reduce(applyEvent, queued);
+	expect(findThread(running, "th1")?.turns).toEqual([
+		{ turnId: "turn-1", devId: "m-me", status: "running" },
+	]);
+});
+
+test("a message is unread once, for those who follow the thread", () => {
+	const unread = (followed: boolean) => {
+		const state = fromBootstrap(
+			bootstrap({ threads: [apiThread({ followed })] }),
+		);
+		return [said("m9", { authorId: "u2" }), said("m9", { authorId: "u2" })]
+			.reduce(applyEvent, state)
+			.threads?.map((thread) => thread.unread);
+	};
+	expect(unread(true)).toEqual([1]);
+	expect(unread(false)).toEqual([0]);
+	const mine = applyEvent(
+		fromBootstrap(bootstrap({ threads: [apiThread({ followed: true })] })),
+		said("m9", { authorId: "u1" }),
+	);
+	expect(findThread(mine, "th1")?.unread).toBe(0);
+});
+
+test("a new thread shows its first message, and the thread its reader follows from then on", () => {
+	const created = applyEvent(fromBootstrap(bootstrap({ threads: [] })), {
+		type: "thread.created",
+		thread: apiThread(),
+		message: apiMessage({ id: "first", threadId: "th1" }),
+	});
+	expect(created.threadMessages?.th1).toMatchObject({
+		stale: true,
+		messages: [{ id: "first" }],
+	});
+	const read = applyEvent(created, {
+		type: "thread.read",
+		read: {
+			groupId: "g-me",
+			threadId: "th1",
+			messageId: "first",
+			messageAt: "2026-10-10T09:10:00.000Z",
+		},
+	});
+	expect(findThread(read, "th1")).toMatchObject({ followed: true, unread: 0 });
 });
 
 test("a Dev at work in a thread does not show as working in the chat", () => {
