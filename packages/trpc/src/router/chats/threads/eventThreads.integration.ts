@@ -610,3 +610,62 @@ test("a person's turn that took events may not change triggers: their text is in
 	await runFunctionStep(deps, asked.id, 0, 1);
 	await expect(changingDev(claims)).rejects.toThrow("trigger events");
 });
+
+test("the main conversation gets the events of its threads for the time that its messages cover", async () => {
+	const from = await trigger();
+	const say = async (at: string, threadId: string | null = null) => {
+		const [message] = await db
+			.insert(chatsMessages)
+			.values({
+				groupId: from.groupId,
+				threadId,
+				authorId: OWNER,
+				text: at,
+				createdAt: new Date(at),
+			})
+			.returning({ id: chatsMessages.id });
+		if (!message) throw new Error("no message");
+		return message.id;
+	};
+	const eventAt = async (at: string, key: string) => {
+		const message = await eventOf(await eventTurn(from, key));
+		await db
+			.update(chatsMessages)
+			.set({ createdAt: new Date(at) })
+			.where(eq(chatsMessages.id, message.id));
+		return message;
+	};
+	await say("2019-12-31T10:00:00Z");
+	const older = await eventAt("2020-01-01T10:00:00Z", `${REPO}#1`);
+	await say("2020-01-02T10:00:00Z");
+	const between = await eventAt("2020-01-03T10:00:00Z", `${REPO}#2`);
+	const newest = await say("2020-01-04T10:00:00Z");
+	await say("2020-01-05T10:00:00Z", between.threadId);
+	const after = await eventAt("2020-01-06T10:00:00Z", `${REPO}#3`);
+
+	const start = await owner.chats.bootstrap({ organizationId: ORG });
+	const ofChat = start.threadEvents?.filter(
+		(message) => message.groupId === from.groupId,
+	);
+	expect(ofChat?.map(({ id }) => id)).toEqual([older.id, between.id, after.id]);
+	expect(ofChat?.[1]).toMatchObject({ threadId: between.threadId });
+
+	const page = (limit: number) =>
+		owner.chats.olderMessages({
+			groupId: from.groupId,
+			beforeId: newest,
+			limit,
+		});
+	expect((await page(1)).threadEvents?.map(({ id }) => id)).toEqual([
+		between.id,
+	]);
+	expect((await page(50)).threadEvents?.map(({ id }) => id)).toEqual([
+		older.id,
+		between.id,
+	]);
+
+	threadsFlag = false;
+	expect(
+		await owner.chats.bootstrap({ organizationId: ORG }),
+	).not.toHaveProperty("threadEvents");
+});
