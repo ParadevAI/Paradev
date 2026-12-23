@@ -18,13 +18,14 @@ const {
 	chatsTurns,
 	members,
 	organizations,
+	tasks,
 	users,
 } = await import("@superset/db/schema");
 const { and, eq, inArray, isNull } = await import("drizzle-orm");
 const { chatsRouter } = await import("../../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../../trpc");
-const { claimTurn, enqueueTurn, functionTurnInput } = await import(
+const { claimTurn, enqueueTurn, finishTurn, functionTurnInput } = await import(
 	"../../turns/engine"
 );
 const { handleBoxRequest } = await import("../../turns/box-api");
@@ -34,6 +35,7 @@ const { generateBoxKeys, signTurnToken } = await import(
 const { askQuestion } = await import("../../turns/questions");
 const { setChatsTurnRuntime } = await import("../../turns/runtime");
 const { memoryBoxes } = await import("../../turns/scripted");
+const { JOIN_MS } = await import("../attention");
 const { THREADS_FLAG } = await import("../flag");
 const { openThread } = await import("../threads");
 const { controlsThreads, STARTS_MAX, stepThreads } = await import("./control");
@@ -496,6 +498,84 @@ test("stop ends only the Dev's own turns and questions there, and says who else 
 		runningTurns: 0,
 		waitingTurns: 0,
 		closedQuestions: [],
+	});
+});
+
+/** A task of the Dev, whose turn runs in the task's thread. */
+async function taskAtWork(dev: DevPlace, title: string) {
+	const { task } = await owner.chats.createTask({
+		groupId: dev.groupId,
+		task: { title, assignee: dev.agentId },
+	});
+	const [turn] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.taskId, task?.id ?? ""));
+	if (!task || !turn?.threadId) throw new Error("the task has no turn");
+	expect(await claimTurn(deps, turn.id)).toMatchObject({ kind: "run" });
+	return { taskId: task.id, threadId: turn.threadId, turn };
+}
+
+test("a task's thread is listed as the task, takes a message for its Dev, and stop says the task stays as it was", async () => {
+	const dev = await devOf(owner);
+	const { taskId, threadId } = await taskAtWork(dev, "Book the venue");
+	const { threads } = await mainTurn(dev);
+	expect(await threads.list({})).toMatchObject({
+		threads: [
+			{
+				id: threadId,
+				title: "Book the venue",
+				state: "running",
+				about: `task ${taskId}`,
+			},
+		],
+		total: 1,
+	});
+	expect(await threads.read(threadId, {})).toMatchObject({ messages: [] });
+	expect(await threads.send(threadId, "For 40 people", "c1")).toMatchObject({
+		actedOnBy: "you",
+		thread: { state: "running" },
+	});
+	expect(await threads.stop(threadId)).toMatchObject({
+		runningTurns: 1,
+		waitingTurns: 1,
+		taskId,
+	});
+	const done = (await turnsIn(threadId)).filter((turn) => !turn.superseded);
+	expect(done).toEqual([]);
+});
+
+test("the thread of a deleted task is not listed or reached, and its question is not told to the main chat", async () => {
+	const dev = await devOf(owner);
+	const { taskId, threadId, turn } = await taskAtWork(dev, "Book the venue");
+	await ask(turn, "Which venue?");
+	await finishTurn(deps, turn.id, { timedOut: false });
+	const notices = () =>
+		db
+			.select()
+			.from(chatsTurns)
+			.where(
+				and(
+					eq(chatsTurns.groupId, dev.groupId),
+					eq(chatsTurns.startedBy, "notice"),
+				),
+			);
+	const [notice] = await notices();
+	expect(notice).toMatchObject({ status: "queued", threadId: null });
+
+	await db
+		.update(tasks)
+		.set({ deletedAt: new Date() })
+		.where(eq(tasks.id, taskId));
+	const { threads } = await mainTurn(dev);
+	expect(await threads.list({})).toMatchObject({ threads: [], total: 0 });
+	expect(await code(threads.read(threadId, {}))).toBe("not_found");
+	const later = {
+		...deps,
+		now: () => new Date(Date.now() + JOIN_MS + 1_000),
+	};
+	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
+		kind: "done",
 	});
 });
 

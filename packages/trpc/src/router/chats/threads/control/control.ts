@@ -73,6 +73,7 @@ import {
 	devOfThread,
 	openThread,
 	type ThreadRow,
+	taskNotDeleted,
 	titleFrom,
 	touchThread,
 } from "../threads";
@@ -196,6 +197,10 @@ function stateSql(now: Date): SQL<ThreadState> {
 	return sql<ThreadState>`case when ${asks} then 'needs-you' when ${turnThat("running")} then 'running' when ${turnThat("queued")} then 'waiting' else 'done' end`;
 }
 
+/** The threads of the turn's chat that people see too. */
+const inChat = (claims: BoxClaims, where?: SQL) =>
+	and(eq(chatsThreads.groupId, claims.groupId), taskNotDeleted(), where);
+
 /** Threads with their state and what each is for, the one used last first. */
 async function devThreads(
 	claims: BoxClaims,
@@ -218,7 +223,7 @@ async function devThreads(
 		.leftJoin(automations, eq(automations.id, chatsThreads.automationId))
 		.leftJoin(users, eq(users.id, chatsThreads.createdBy))
 		.leftJoin(starter, eq(starter.id, chatsThreads.createdByAgentId))
-		.where(and(eq(chatsThreads.groupId, claims.groupId), where))
+		.where(inChat(claims, where))
 		.orderBy(desc(chatsThreads.lastActiveAt), desc(chatsThreads.id))
 		.limit(page.limit)
 		.offset(page.offset);
@@ -266,12 +271,7 @@ async function threadIn(claims: BoxClaims, given: string): Promise<ThreadRow> {
 	const [found, another] = await db
 		.select()
 		.from(chatsThreads)
-		.where(
-			and(
-				between(chatsThreads.id, ...range),
-				eq(chatsThreads.groupId, claims.groupId),
-			),
-		)
+		.where(inChat(claims, between(chatsThreads.id, ...range)))
 		.limit(2);
 	if (another)
 		throw invalid(
@@ -295,7 +295,7 @@ export async function listThreads(
 		db
 			.select({ total: count() })
 			.from(chatsThreads)
-			.where(and(eq(chatsThreads.groupId, claims.groupId), where)),
+			.where(inChat(claims, where)),
 	]);
 	const total = all?.total ?? 0;
 	const next = offset + threads.length;

@@ -42,7 +42,7 @@ const TITLE_MAX = 80;
 const UNREAD_MAX = 99;
 
 /** A task deleted outside the chats keeps its rows, its thread too, and nobody sees them. */
-const taskNotDeleted = () =>
+export const taskNotDeleted = () =>
 	notExists(
 		db
 			.select({ id: tasks.id })

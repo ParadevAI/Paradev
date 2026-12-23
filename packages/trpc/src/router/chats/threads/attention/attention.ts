@@ -31,6 +31,7 @@ import { formatTime, turnHeader } from "../../turns/turn-header";
 import { mentionNames, toUser } from "../../views";
 import { inPlace, mainOf } from "../place";
 import { threadLinkText } from "../threadLink";
+import { taskNotDeleted } from "../threads";
 
 type TurnRow = typeof chatsTurns.$inferSelect;
 type Reader = Pick<typeof dbWs, "select">;
@@ -201,7 +202,7 @@ async function openNeeds(tx: Reader, prompt: string) {
 			.from(chatsTurns)
 			.innerJoin(chatsThreads, eq(chatsThreads.id, chatsTurns.threadId))
 			.leftJoin(tasks, eq(tasks.id, chatsThreads.taskId))
-			.where(inArray(chatsTurns.id, ids))
+			.where(and(inArray(chatsTurns.id, ids), taskNotDeleted()))
 			.orderBy(asc(chatsTurns.endedAt)),
 		tx
 			.select({
