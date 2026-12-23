@@ -166,11 +166,13 @@ export function ChatScreen({
 		}),
 		[openPage, activeTaskId],
 	);
+	const [isThreadListOpen, setThreadListOpen] = useState(false);
 	const preview = useMemo<Preview>(
 		() => ({
 			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
 			openPage: (slug) => setPanel({ kind: "page", slug }),
 			openThread: hasThreads ? openThread : undefined,
+			openThreadList: hasThreads ? () => setThreadListOpen(true) : undefined,
 		}),
 		[hasThreads, openThread],
 	);
@@ -408,6 +410,8 @@ export function ChatScreen({
 							onOpenThread={openOwnThread}
 							onLoadThread={chats.threadSync.open}
 							onLoadMoreThreads={loadMoreThreads}
+							isListOpen={isThreadListOpen}
+							onListOpenChange={setThreadListOpen}
 						/>
 					) : (
 						<ChatHeader

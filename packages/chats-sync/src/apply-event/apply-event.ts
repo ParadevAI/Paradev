@@ -11,10 +11,12 @@ import {
 	withBrief,
 	withFreshQuotes,
 	withoutMessage,
+	withoutThreadEvents,
 	withoutThreads,
 	withQuestion,
 	withRead,
 	withThread,
+	withThreadEvents,
 	withThreadFields,
 } from "@superset/chats-core";
 import type {
@@ -135,14 +137,22 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 			return hasChat(state, event.groupId)
 				? withBrief(state, toChatBrief(event))
 				: state;
-		case "thread.created":
-			return state.threads && !findThread(state, event.thread.id)
-				? withNewThread(state, event)
-				: state;
+		case "thread.created": {
+			if (!state.threads) return state;
+			const { thread, message } = event;
+			const next = findThread(state, thread.id)
+				? state
+				: withNewThread(state, event);
+			return message ? withLiveThreadEvent(next, thread.id, message) : next;
+		}
 		case "thread.event":
 			return state.threads
 				? inThread(
-						applyToThread(state, event.threadId, event.event),
+						applyToThreadEvents(
+							applyToThread(state, event.threadId, event.event),
+							event.threadId,
+							event.event,
+						),
 						event.threadId,
 						(view) => applyEvent(view, event.event),
 						event.groupId,
@@ -185,6 +195,39 @@ function withNewThread(
 			},
 		},
 	};
+}
+
+/** An event of a trigger, where it is from the time that the loaded messages cover. */
+function withLiveThreadEvent(
+	state: ChatState,
+	threadId: string,
+	message: ApiMessage,
+): ChatState {
+	const { id, groupId: chatId, at } = message;
+	if (!message.event || !hasChat(state, chatId)) return state;
+	const isHeld = state.threadEvents?.some((event) => event.id === id);
+	const oldest = state.messages.find((entry) => entry.chatId === chatId);
+	const isBefore =
+		!!state.olderMessages?.[chatId]?.hasMore && !!oldest && at < oldest.at;
+	return isBefore && !isHeld
+		? state
+		: withThreadEvents(state, [{ ...toMessage(message), threadId }]);
+}
+
+function applyToThreadEvents(
+	state: ChatState,
+	threadId: string,
+	event: RealtimeEvent,
+): ChatState {
+	switch (event.type) {
+		case "message.created":
+		case "message.updated":
+			return withLiveThreadEvent(state, threadId, event.message);
+		case "message.deleted":
+			return withoutThreadEvents(state, ({ id }) => id === event.messageId);
+		default:
+			return state;
+	}
 }
 
 /** What an event in a thread changes on the thread itself; its messages change as a chat's do. */
@@ -365,7 +408,10 @@ export function removeGroup(state: ChatState, groupId: string): ChatState {
 	for (const id of chat.devIds)
 		if (devs[id] && ownedByGroup(devs[id])) delete devs[id];
 	return {
-		...withoutThreads(state, (thread) => thread.chatId === groupId),
+		...withoutThreadEvents(
+			withoutThreads(state, (thread) => thread.chatId === groupId),
+			(event) => event.chatId === groupId,
+		),
 		devs,
 		chats: state.chats.filter((c) => c.id !== groupId),
 		messages: state.messages.filter((m) => m.chatId !== groupId),

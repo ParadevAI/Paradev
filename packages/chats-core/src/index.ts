@@ -60,6 +60,7 @@ export * from "./task-status/task-status.ts";
 export * from "./task-time/task-time.ts";
 export * from "./task-timeline/task-timeline.ts";
 export * from "./task-views/task-views.ts";
+export * from "./thread-events/thread-events.ts";
 export * from "./thread-link/thread-link.ts";
 export * from "./threads/threads.ts";
 export * from "./toolkits/toolkits.ts";

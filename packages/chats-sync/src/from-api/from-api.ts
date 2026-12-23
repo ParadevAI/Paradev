@@ -79,6 +79,7 @@ export const toMessage = (m: ApiMessage): Message => ({
 	id: m.id,
 	...(m.clientId ? { clientId: m.clientId } : {}),
 	chatId: m.groupId,
+	...(m.threadId ? { threadId: m.threadId } : {}),
 	authorId: m.authorId,
 	...(m.authorDevId ? { authorDevId: m.authorDevId } : {}),
 	text: m.text,
@@ -237,6 +238,7 @@ export function fromBootstrap(data: Bootstrap): ChatState {
 		...(data.threads
 			? {
 					threads: data.threads.map(toThread),
+					threadEvents: (data.threadEvents ?? []).map(toMessage),
 					olderThreads: Object.fromEntries(
 						[...new Set(data.threads.map(({ groupId }) => groupId))].map(
 							(chatId) => [

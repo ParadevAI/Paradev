@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import {
 	type ChatState,
+	lastThreadEvent,
 	renderMentions,
 	type Thread,
 	type ThreadStatus,
@@ -53,11 +54,7 @@ export function ThreadRow({
 			: t({ message: "Asking anyone here" });
 	};
 	const outcome = () => {
-		const event = thread.automationRunId
-			? state.messages.find(
-					(message) => message.automationRunId === thread.automationRunId,
-				)
-			: undefined;
+		const event = lastThreadEvent(state, thread);
 		if (!event?.eventStatus) return null;
 		return event.eventNote
 			? renderMentions(

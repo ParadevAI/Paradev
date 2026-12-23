@@ -26,7 +26,7 @@ const isEvent = (item: ThreadItem | undefined): item is MessageItem =>
 
 /**
  * An event the Dev told the chat about is only in the total: the Dev's own message says the rest. So is one whose
- * thread waits for a person.
+ * thread waits for a person, or has nothing at work any more.
  */
 export function eventCounts(
 	events: Message[],
@@ -38,11 +38,13 @@ export function eventCounts(
 		.filter(({ eventStatus }) => !eventStatus)
 		.map(threadStatusOf);
 	const waiting = open.filter((status) => status === "waiting").length;
-	const needsYou = open.filter((status) => status === "needsYou").length;
+	const working = open.filter(
+		(status) => status === null || status === "running",
+	).length;
 	return {
 		total: events.length,
 		handled: count("did", "skipped"),
-		working: open.length - waiting - needsYou,
+		working,
 		waiting,
 		failed: count("failed"),
 	};

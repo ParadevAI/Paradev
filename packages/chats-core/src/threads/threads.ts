@@ -1,5 +1,6 @@
 import type { ChatState, OlderMessages } from "../chat-state/chat-state.ts";
 import { directDev } from "../devs/devs.ts";
+import { lastMatch } from "../last-match/last-match.ts";
 import type { Dev, Message, MessageEvent } from "../model/model.ts";
 
 /** A conversation beside a chat's main one: one a person or a Dev started, a task's, or a trigger's. */
@@ -107,9 +108,10 @@ export function threadDevId(
 
 /** The Devs a thread is with: those at work or next in it, else the one that answers there, else the last that wrote there. */
 export function threadDevs(state: ChatState, thread: Thread): Dev[] {
-	const last = state.threadMessages?.[thread.id]?.messages
-		.flatMap(({ authorDevId }) => authorDevId ?? [])
-		.at(-1);
+	const last = lastMatch(
+		state.threadMessages?.[thread.id]?.messages ?? [],
+		({ authorDevId }) => authorDevId,
+	)?.authorDevId;
 	const fallback = threadDevId(state, thread) ?? last;
 	const ids =
 		thread.turns.length > 0
@@ -129,8 +131,13 @@ export const threadTitle = (state: ChatState, thread: Thread): string | null =>
 /** The thread that the event in a chat's message went to, as far as this client can tell. */
 export const threadIdOfMessage = (
 	state: ChatState,
-	{ event, automationRunId }: Pick<Message, "event" | "automationRunId">,
+	{
+		threadId,
+		event,
+		automationRunId,
+	}: Pick<Message, "threadId" | "event" | "automationRunId">,
 ): string | null =>
+	threadId ??
 	event?.threadId ??
 	((automationRunId &&
 		state.threads?.find((thread) => thread.automationRunId === automationRunId)
@@ -142,12 +149,12 @@ export function threadIdOfEvent(
 	state: ChatState,
 	event: { runId?: string | null; messageId?: string | null },
 ): string | null {
-	const message = state.messages.find(
-		(candidate) =>
-			(!!event.messageId && candidate.id === event.messageId) ||
-			(!!event.runId && candidate.automationRunId === event.runId),
-	);
+	const isIt = (candidate: Message) =>
+		(!!event.messageId && candidate.id === event.messageId) ||
+		(!!event.runId && candidate.automationRunId === event.runId);
+	const message = state.threadEvents?.find(isIt) ?? state.messages.find(isIt);
 	return threadIdOfMessage(state, {
+		threadId: message?.threadId,
 		event: message?.event,
 		automationRunId: event.runId ?? message?.automationRunId,
 	});
@@ -163,6 +170,7 @@ export function openingEvent(
 		message.automationRunId === thread.automationRunId;
 	return (
 		(
+			state.threadEvents?.find(opens) ??
 			state.messages.find(opens) ??
 			state.threadMessages?.[thread.id]?.messages.find(opens)
 		)?.event ?? null
@@ -184,6 +192,7 @@ export function threadView(
 		olderMessages: chatId ? { [chatId]: held?.older ?? NOTHING_OLDER } : {},
 		reads: [],
 		triggerBatches: [],
+		threadEvents: [],
 	};
 }
 
@@ -207,6 +216,7 @@ export function inThread(
 		olderMessages: state.olderMessages,
 		reads: state.reads,
 		triggerBatches: state.triggerBatches,
+		threadEvents: state.threadEvents,
 		...(held
 			? {
 					threadMessages: {

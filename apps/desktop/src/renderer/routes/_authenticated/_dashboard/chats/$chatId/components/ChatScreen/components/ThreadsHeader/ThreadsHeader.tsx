@@ -21,6 +21,8 @@ interface ThreadsHeaderProps {
 	onOpenThread: (threadId: string) => void;
 	onLoadThread: (threadId: string) => Promise<void>;
 	onLoadMoreThreads: () => Promise<void>;
+	isListOpen: boolean;
+	onListOpenChange: (isOpen: boolean) => void;
 	isPanelOpen: boolean;
 	onTogglePanel: () => void;
 }
@@ -40,6 +42,8 @@ export function ThreadsHeader({
 	onOpenThread,
 	onLoadThread,
 	onLoadMoreThreads,
+	isListOpen,
+	onListOpenChange,
 	isPanelOpen,
 	onTogglePanel,
 }: ThreadsHeaderProps) {
@@ -64,6 +68,8 @@ export function ThreadsHeader({
 					onOpen={onOpenThread}
 					onLoad={onLoadThread}
 					onLoadMore={onLoadMoreThreads}
+					isOpen={isListOpen}
+					onOpenChange={onListOpenChange}
 				/>
 				<ChatDetailsButton
 					isPanelOpen={isPanelOpen}

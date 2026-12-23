@@ -102,3 +102,26 @@ export const GroupWithThreads: Story = {
 		await expect(names().at(-1)).toBe("New thread");
 	},
 };
+
+export const EventsOpenTheThreadList: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("I put the open points here as threads."),
+		).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", {
+				name: "Trip · 3 events · 1 handled · 1 running · 1 waiting",
+			}),
+		);
+		const list = within(
+			await within(document.body).findByRole("dialog", { name: "Threads" }),
+		);
+		await userEvent.click(
+			await list.findByRole("button", { name: /^The gate changed/ }),
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "The gate changed to B14" }),
+		).toHaveAttribute("aria-current", "page");
+	},
+};

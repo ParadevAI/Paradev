@@ -71,6 +71,8 @@ export interface Message {
 	 */
 	clientId?: string;
 	chatId: string;
+	/** The thread it is in; absent in the chat's main conversation. */
+	threadId?: string;
 	/** The person who wrote it; `null` for a Dev's message and for system notes ("You added Budget"). */
 	authorId: string | null;
 	/** Set when a Dev wrote it. Neither author set: a system note. */

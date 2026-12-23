@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChatState } from "@superset/chats-core";
+import { useState } from "react";
 import { LuMessageSquare, LuSquareCheck } from "react-icons/lu";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -49,6 +50,16 @@ const quiet: ChatState = {
 
 const meta = {
 	component: ThreadsHeader,
+	render: function WithList(args) {
+		const [isListOpen, setListOpen] = useState(false);
+		return (
+			<ThreadsHeader
+				{...args}
+				isListOpen={isListOpen}
+				onListOpenChange={setListOpen}
+			/>
+		);
+	},
 	beforeEach: () => freezeTime(NOW),
 	decorators: [
 		(Story) => (
@@ -71,6 +82,8 @@ const meta = {
 		onOpenThread: fn(),
 		onLoadThread: fn(async () => {}),
 		onLoadMoreThreads: fn(async () => {}),
+		isListOpen: false,
+		onListOpenChange: fn(),
 		isPanelOpen: false,
 		onTogglePanel: fn(),
 	},

@@ -147,10 +147,65 @@ const withMessages = (
 
 const IN_GROUP = { groupId: "g-trip", devId: null };
 
+const inTrip = (id: string, outcome?: "did" | "failed") => ({
+	message: {
+		groupId: "g-trip",
+		authorDevId: "m-trip",
+		threadId: id,
+		...(outcome ? { eventStatus: outcome } : {}),
+	},
+});
+
+/** What came in for the group's Dev: each event is only in its thread. */
+const GROUP_ARRIVALS = [
+	arrival({
+		id: "th-gate",
+		source: "slack",
+		title: "The gate changed to B14",
+		minutes: 9,
+		thread: { ...IN_GROUP, devId: "m-trip" },
+		...inTrip("th-gate", "did"),
+	}),
+	arrival({
+		id: GROUP_TRIGGERS,
+		source: "slack",
+		title: "Your flight leaves 40 minutes later",
+		minutes: 3,
+		thread: {
+			...IN_GROUP,
+			devId: "m-trip",
+			turns: [{ turnId: "turn-3", devId: "m-trip", status: "running" }],
+		},
+		...inTrip(GROUP_TRIGGERS),
+	}),
+	arrival({
+		id: "th-hotel",
+		source: "slack",
+		title: "The hotel asks for your arrival time",
+		minutes: 2,
+		thread: {
+			...IN_GROUP,
+			devId: "m-trip",
+			turns: [{ turnId: "turn-4", devId: "m-trip", status: "queued" }],
+		},
+		...inTrip("th-hotel"),
+	}),
+];
+
 /** Juniper's chat and the group Trip, with threads: none of their messages are loaded. */
 export const LISTED = fromBootstrap(
 	bootstrap({
-		messages: ARRIVALS.map(({ message }) => message),
+		messages: [
+			...ARRIVALS.map(({ message }) => message),
+			apiMessage({
+				groupId: "g-trip",
+				id: "trip-hello",
+				authorId: "u2",
+				text: "I put the open points here as threads.",
+				at: minutesAgo(40),
+			}),
+		],
+		threadEvents: GROUP_ARRIVALS.map(({ message }) => message),
 		tasks: [
 			apiTask({
 				id: TASK_ID,
@@ -180,18 +235,7 @@ export const LISTED = fromBootstrap(
 				lastActiveAt: minutesAgo(25),
 				createdAt: "2026-10-10T11:33:00.000Z",
 			}),
-			apiThread({
-				...IN_GROUP,
-				id: GROUP_TRIGGERS,
-				title: "Your flight leaves 40 minutes later",
-				automationId: "auto-flights",
-				automationRunId: "run-flight",
-				devId: "m-trip",
-				createdBy: null,
-				lastActiveAt: minutesAgo(3),
-				createdAt: minutesAgo(3),
-				turns: [{ turnId: "turn-3", devId: "m-trip", status: "running" }],
-			}),
+			...GROUP_ARRIVALS.map(({ thread }) => thread),
 			apiThread({
 				...IN_GROUP,
 				id: GROUP_PERSONS,

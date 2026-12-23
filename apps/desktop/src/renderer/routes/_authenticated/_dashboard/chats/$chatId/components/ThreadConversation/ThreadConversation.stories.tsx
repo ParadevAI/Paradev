@@ -189,9 +189,11 @@ export const NewInAGroup: Story = {
 		).toBeVisible();
 		await userEvent.click(canvas.getByRole("textbox", { name: "Prompt" }));
 		await userEvent.keyboard("@Tri");
-		await expect(
-			await within(document.body).findByRole("option", { name: /Trip/ }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				within(document.body).getByRole("option", { name: /Trip/ }),
+			).toBeVisible(),
+		);
 		await userEvent.keyboard("{Escape}{Control>}a{/Control}{Backspace}");
 	},
 };

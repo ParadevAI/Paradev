@@ -9,15 +9,23 @@ import {
 } from "@superset/ui/lib/header-controls";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
-import { useState } from "react";
 import { LuLoaderCircle, LuMessagesSquare } from "react-icons/lu";
 import { ThreadList, type ThreadListProps } from "./components/ThreadList";
 
+interface ThreadListButtonProps extends ThreadListProps {
+	isOpen: boolean;
+	onOpenChange: (isOpen: boolean) => void;
+}
+
 /** How many threads run now; opens the list of the chat's threads. */
-export function ThreadListButton({ onOpen, ...list }: ThreadListProps) {
+export function ThreadListButton({
+	isOpen,
+	onOpenChange,
+	onOpen,
+	...list
+}: ThreadListButtonProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const [isOpen, setOpen] = useState(false);
 	const { state, chat } = list;
 	const threads = threadsOf(state, chat.id);
 	const running = threads.filter(
@@ -45,7 +53,7 @@ export function ThreadListButton({ onOpen, ...list }: ThreadListProps) {
 		.filter(Boolean)
 		.join(", ");
 	return (
-		<Popover open={isOpen} onOpenChange={setOpen}>
+		<Popover open={isOpen} onOpenChange={onOpenChange}>
 			<PopoverTrigger asChild>
 				<button
 					type="button"
@@ -94,7 +102,7 @@ export function ThreadListButton({ onOpen, ...list }: ThreadListProps) {
 				<ThreadList
 					{...list}
 					onOpen={(threadId) => {
-						setOpen(false);
+						onOpenChange(false);
 						onOpen(threadId);
 					}}
 				/>

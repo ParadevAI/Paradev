@@ -50,6 +50,8 @@ export interface ChatState {
 	threads?: Thread[];
 	/** The messages of the threads this client opened, by thread. */
 	threadMessages?: Record<string, ThreadMessages>;
+	/** The events that came in threads in the time the loaded messages cover, oldest first. They are not messages of the main conversation. */
+	threadEvents?: Message[];
 	/** Whether a chat has threads before those loaded, by chat. */
 	olderThreads?: Record<string, OlderThreads>;
 }

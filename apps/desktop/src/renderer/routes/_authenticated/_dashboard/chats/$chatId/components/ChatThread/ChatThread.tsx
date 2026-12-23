@@ -1,6 +1,6 @@
 import {
 	type ChatState,
-	messagesOf,
+	messagesAndThreadEvents,
 	toThreadItems,
 } from "@superset/chats-core";
 import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
@@ -71,7 +71,10 @@ export function ChatThread({
 	showsWork,
 	onLoadOlderWork,
 }: ChatThreadProps) {
-	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
+	const messages = useMemo(
+		() => messagesAndThreadEvents(state, chatId),
+		[state, chatId],
+	);
 	const rows = useMemo(
 		() =>
 			foldEventStretches(

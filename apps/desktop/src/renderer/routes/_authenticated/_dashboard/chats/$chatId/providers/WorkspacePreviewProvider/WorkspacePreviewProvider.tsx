@@ -11,6 +11,8 @@ export interface Preview {
 	openPage: (slug: string) => void;
 	/** Opens a thread's tab, in this chat or another; absent while the server has no threads. */
 	openThread?: (target: ThreadTarget) => void;
+	/** Shows the list of this chat's threads; absent like `openThread`. */
+	openThreadList?: () => void;
 }
 
 const PreviewContext = createContext<Preview | null>(null);

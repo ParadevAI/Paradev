@@ -152,17 +152,18 @@ describe("eventCounts", () => {
 		});
 	});
 
-	test("an open event is counted by what its thread waits for; one that needs a person is only in the total", () => {
+	test("an open event is counted by what its thread waits for; one that needs a person, or stopped, is only in the total", () => {
 		const statuses: Record<string, ThreadStatus> = {
 			e1: "running",
 			e2: "waiting",
 			e3: "needsYou",
+			e5: "done",
 		};
 		expect(
 			eventCounts(
-				[event("e1", 1), event("e2", 2), event("e3", 3), event("e4", 4)],
+				[1, 2, 3, 4, 5].map((n) => event(`e${n}`, n)),
 				({ id }) => statuses[id] ?? null,
 			),
-		).toEqual({ total: 4, handled: 0, working: 2, waiting: 1, failed: 0 });
+		).toEqual({ total: 5, handled: 0, working: 2, waiting: 1, failed: 0 });
 	});
 });
