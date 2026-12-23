@@ -73,8 +73,8 @@ afterAll(async () => {
 
 test("a Dev has one open session in a chat: two opens at once share it, and a second open row is refused", async () => {
 	const [first, second] = await Promise.all([
-		openSession(DEV, GROUP),
-		openSession(DEV, GROUP),
+		openSession(DEV, { groupId: GROUP, threadId: null }),
+		openSession(DEV, { groupId: GROUP, threadId: null }),
 	]);
 	expect(second.id).toBe(first.id);
 	expect(
@@ -95,7 +95,7 @@ test("a Dev has one open session in a chat: two opens at once share it, and a se
 });
 
 test("a helper's session is made once per tool call, and only a helper has a parent", async () => {
-	const session = await openSession(DEV, GROUP);
+	const session = await openSession(DEV, { groupId: GROUP, threadId: null });
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({ agentId: DEV, groupId: GROUP, runtime: "function" })
@@ -103,6 +103,7 @@ test("a helper's session is made once per tool call, and only a helper has a par
 	const parent = {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		sessionId: session.id,
 		turnId: turn?.id ?? "",
 		userId: OWNER,

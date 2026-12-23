@@ -233,7 +233,7 @@ export async function enqueueTurn(
 	request: TurnRequest,
 ): Promise<void> {
 	const runtime = await runtimeIn(deps, request.agentId, request);
-	const { turnId, replaced } = await dbWs.transaction(async (tx) => {
+	const { turn, replaced } = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
 			.from(chatsAgents)
@@ -255,12 +255,12 @@ export async function enqueueTurn(
 		const [turn] = await tx
 			.insert(chatsTurns)
 			.values({ ...request, runtime, startedBy: "message" })
-			.returning({ id: chatsTurns.id });
+			.returning();
 		if (!turn) throw new Error("The turn was not stored");
-		return { turnId: turn.id, replaced };
+		return { turn, replaced };
 	});
 	await stopReplaced(deps, replaced);
-	await startRun(deps, turnId);
+	await startQueued(deps, turn);
 }
 
 const replacedColumns = {
@@ -464,6 +464,13 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 	}
 }
 
+/** Starts the run of a turn just stored. The apps count one in a thread as waiting until it starts. */
+export async function startQueued(deps: TurnDeps, turn: TurnRow) {
+	if (turn.threadId !== null)
+		publishIn(turn, { type: "turn.queued", ...turnEvent(turn) });
+	return startRun(deps, turn.id);
+}
+
 /**
  * A task for a Dev: queues a turn in the task's chat, unless one for the
  * task is already queued or running. A task's turn neither cancels a
@@ -596,6 +603,14 @@ export async function claimTurn(
 		const unsaid = (failure: unknown) =>
 			console.error(`[chats] turn ${turnId}: its end was not told:`, failure);
 		publishRunChanged(turn);
+		if (turn.threadId !== null) {
+			publishIn(turn, {
+				type: "turn.ended",
+				...turnEvent(turn),
+				...(error ? { error, noted: !turn.parentTurnId } : {}),
+				reason: endReason(turn, error),
+			});
+		}
 		const onEvent = await settleTurnEvent(turn, settled);
 		if (error && turn.taskId) {
 			await markTaskTurnEnded(
@@ -1502,9 +1517,9 @@ export async function enqueueNoticeTurn(
 				.join("\n\n"),
 			startedBy: "notice",
 		})
-		.returning({ id: chatsTurns.id });
+		.returning();
 	if (!turn) throw new Error("The notice was not stored");
-	await startRun(deps, turn.id);
+	await startQueued(deps, turn);
 }
 
 type QuestionRow = typeof chatsQuestions.$inferSelect;
@@ -1563,9 +1578,9 @@ export async function enqueueAnswerTurn(
 			runtime,
 			startedBy: "answer",
 		})
-		.returning({ id: chatsTurns.id });
+		.returning();
 	if (!turn) throw new Error("The answer was not stored");
-	await startRun(deps, turn.id);
+	await startQueued(deps, turn);
 }
 
 /** An automation run for a Dev: a turn in the chat the automation names, behind any turn running there. */
