@@ -153,14 +153,6 @@ msgstr "{0, plural, one {# bình luận} other {# bình luận}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commit}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# sự kiện không thể hoàn tất.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {Có # sự kiện đến: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {Đã cập nhật # theme có sẵn} other {Đã cập nhật # theme có sẵn}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {# nhãn}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# đăng nhập} other {# đăng nhập}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# sự kiện không cần làm gì.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {# phiên đang chạy} other {# phiên đang chạy}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# bỏ qua} other {# bỏ qua}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# sự kiện vẫn đang chạy.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {Diff bị cắt bớt — còn # dòng trên host} othe
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Không thể đóng # cổng} other {Không thể đóng # cổng}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {Đã tự xử lý # sự kiện.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.} other {# tự động hóa trong nhóm sẽ chuyển sang Không có nhóm. Bản thân tự động hóa vẫn được giữ.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {Chạy # workspace} other {Chạy # workspace}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Hiện thêm # dòng} other {Hiện thêm # dòng}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {Hiện tất cả # sự kiện}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} đang làm việc…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} đã thêm một trigger: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} đã thay đổi một trigger: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} đã tạm dừng một trigger: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} đã gỡ một trigger: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} đã tiếp tục một trigger: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {# đã xử lý}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# dòng ẩn} other {# dòng ẩn}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes} phút"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} phút {rest} giây"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {# sự kiện khác}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
-
-msgid "{n} from {from}"
-msgstr "{n} từ {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} quá cũ để dùng chat"
@@ -1409,9 +1397,6 @@ msgstr "{offline, plural, one {Không thể lưu trữ # workspace: máy chủ �
 
 msgid "{openCount} open"
 msgstr "{openCount} còn mở"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# nhiệm vụ}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {# đang mở}}"
@@ -1561,6 +1546,9 @@ msgstr "{restarted, plural, other {Đã khởi động lại # agent.}}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# sự kiện đang chạy}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {Khởi động lại # agent đang chạy}}"
 
@@ -1637,14 +1625,14 @@ msgstr "{threshold, plural, other {đã hợp nhất # PR của tác nhân}}"
 msgid "{title} (copy)"
 msgstr "{title} (bản sao)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {Đã báo cho bạn # sự kiện: {toldTitles}.}}"
-
 msgid "{toolName} interrupted"
 msgstr "{toolName} bị gián đoạn"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} chưa được thiết lập. Bạn có thể thiết lập sau trong Cài đặt."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {# sự kiện}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Cả # check đều đạt} other {Cả # check đều đạt}}"
@@ -1709,6 +1697,9 @@ msgstr "Giới hạn {windowLabel}: đã dùng {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} trên {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {# đang chạy}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: host không khả dụng"
@@ -2415,9 +2406,6 @@ msgstr "Thêm người hoặc nhóm theo tên hoặc email"
 msgid "Add photos or files"
 msgstr "Thêm ảnh hoặc tệp"
 
-msgid "Add plugins"
-msgstr "Thêm plugin"
-
 msgid "Add port"
 msgstr "Thêm cổng"
 
@@ -2547,9 +2535,6 @@ msgstr "Đã thêm 1 tệp vào {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Chỉ thêm vào khi khởi chạy kèm prompt, ví dụ <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "Đã thêm trigger “{name}”"
 
 msgid "Added to agent input"
 msgstr "Đã thêm vào ô nhập của agent"
@@ -3872,9 +3857,6 @@ msgstr "Quay lại danh sách trang"
 msgid "Back to the leaderboard"
 msgstr "Quay lại bảng xếp hạng"
 
-msgid "Back to triggers"
-msgstr "Quay lại trigger"
-
 msgid "Backed by"
 msgstr "Được hậu thuẫn bởi"
 
@@ -4590,9 +4572,6 @@ msgstr "Tỷ lệ thay đổi gây lỗi bằng hoặc thấp hơn mức nền c
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Đã thay đổi cấu hình môi trường"
-
-msgid "Changed the trigger “{name}”"
-msgstr "Đã thay đổi trigger “{name}”"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -8301,6 +8280,10 @@ msgstr "xong"
 msgid "Done"
 msgstr "Xong"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Xong"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Xong"
@@ -8865,11 +8848,8 @@ msgstr "Nhật ký sự kiện"
 msgid "Event triggered"
 msgstr "Sự kiện kích hoạt"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Sự kiện được gửi đến {onlyDevName}. Bạn chỉ nhận tin nhắn khi cần có người xử lý."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Sự kiện được gửi đến Dev sở hữu trigger."
+msgid "Events"
+msgstr "Sự kiện"
 
 msgid "Every {day}"
 msgstr "{day} hằng tuần"
@@ -10647,9 +10627,6 @@ msgstr "Ẩn chi tiết"
 
 msgid "Hide emails"
 msgstr "Ẩn email"
-
-msgid "Hide events"
-msgstr "Ẩn sự kiện"
 
 msgid "Hide file tree"
 msgstr "Ẩn cây tệp"
@@ -12778,9 +12755,6 @@ msgstr "Quản lý tài khoản trong Cài đặt → Agent"
 msgid "Manage accounts…"
 msgstr "Quản lý tài khoản…"
 
-msgid "Manage connected accounts"
-msgstr "Quản lý tài khoản đã kết nối"
-
 msgid "Manage environment"
 msgstr "Quản lý environment"
 
@@ -14816,6 +14790,10 @@ msgstr "OK"
 msgid "On"
 msgstr "Bật"
 
+msgctxt "trigger status"
+msgid "On"
+msgstr "Bật"
+
 msgid "on {offScopeHostName}, won't run here"
 msgstr "trên {offScopeHostName}, sẽ không chạy ở đây"
 
@@ -16252,9 +16230,6 @@ msgstr "Tạm dừng"
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Đã tạm dừng tự động hóa"
-
-msgid "Paused the trigger “{name}”"
-msgstr "Đã tạm dừng trigger “{name}”"
 
 msgid "Paused when Paradev closed"
 msgstr "Đã tạm dừng khi Paradev đóng"
@@ -17971,9 +17946,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Đã xóa khỏi bộ nhớ trang"
 
-msgid "Removed the trigger “{name}”"
-msgstr "Đã gỡ trigger “{name}”"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "Đã gỡ chia sẻ workspace"
@@ -18552,9 +18524,6 @@ msgstr "Đã tiếp tục tự động hóa"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Đã tiếp tục phiên chat"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "Đã tiếp tục trigger “{name}”"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -21658,6 +21627,9 @@ msgstr "Có hiệu lực ở các phiên agent mới."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Lâu hơn bình thường. Nó vẫn tiếp tục nếu bạn rời đi."
 
+msgid "Talk about {title}"
+msgstr "Trao đổi về {title}"
+
 msgid "Talk about this"
 msgstr "Trao đổi về việc này"
 
@@ -21778,6 +21750,9 @@ msgstr "Teardown quá thời gian sau {seconds}s"
 
 msgid "Technical interview"
 msgstr "Phỏng vấn kỹ thuật"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Cho {devName} biết cần thay đổi gì ở trigger này"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Bảo bất kỳ agent nào dùng CLI <0>superset</0> để tạo workspace, chạy tác vụ hoặc quản lý tự động hóa."
@@ -23362,6 +23337,9 @@ msgstr "Thử sửa từng lỗi mà ai đó đăng trong #bugs."
 msgid "Trigger"
 msgstr "Trigger"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "Trigger “{title}”: {text}"
+
 msgid "Trigger alert()"
 msgstr "Kích hoạt alert()"
 
@@ -23379,9 +23357,6 @@ msgstr "Trigger"
 
 msgid "Triggers require the Pro plan."
 msgstr "Trigger yêu cầu gói Pro."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Trigger chạy trên các tài khoản bạn kết nối."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Đúng với việc thường ngày, chưa đúng với các đợt refactor gai góc."
@@ -24518,9 +24493,6 @@ msgstr "Tải nội dung web"
 
 msgid "Web Search"
 msgstr "Tìm kiếm web"
-
-msgid "Webhook"
-msgstr "Webhook"
 
 msgid "Webhook trigger not found"
 msgstr "Không tìm thấy webhook trigger"

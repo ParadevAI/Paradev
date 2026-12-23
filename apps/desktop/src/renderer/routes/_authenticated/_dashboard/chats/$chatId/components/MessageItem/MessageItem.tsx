@@ -16,7 +16,7 @@ import { memo } from "react";
 import { LuCopy, LuInfo, LuPencil, LuReply, LuTrash2 } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
-import { AutomationCard } from "./components/AutomationCard";
+import { AutomationNote } from "./components/AutomationNote";
 import { MessageFile } from "./components/MessageFile";
 import { MessageLink } from "./components/MessageLink";
 import { PageCard } from "./components/PageCard";
@@ -69,8 +69,8 @@ interface MessageItemProps {
 /**
  * One message as a messenger draws it: yours on the right in the accent tint,
  * others' on the left, a run stacked tight with the name above its first
- * bubble and the face beside its last. A message with no author is a centred
- * note. Memoized: the thread re-renders often, a row only when it changed.
+ * bubble and the face beside its last. A message with no author, or about a
+ * Dev's trigger, is a centred note. Memoized: the thread re-renders often, a row only when it changed.
  */
 export const MessageItem = memo(function MessageItem({
 	state,
@@ -90,6 +90,18 @@ export const MessageItem = memo(function MessageItem({
 		? state.devs[message.authorDevId]
 		: undefined;
 
+	if (message.automationChange && message.authorDevId) {
+		return (
+			<AutomationNote
+				messageId={message.id}
+				devName={nameOf({ kind: "dev", id: message.authorDevId })}
+				change={message.automationChange}
+				isHighlighted={isHighlighted}
+				onOpen={actions.openTriggers}
+			/>
+		);
+	}
+
 	const task = message.taskId
 		? state.tasks.find((candidate) => candidate.id === message.taskId)
 		: undefined;
@@ -100,11 +112,6 @@ export const MessageItem = memo(function MessageItem({
 			change={message.taskChange?.status}
 			onOpen={() => actions.openTask(task.id)}
 			onToggle={() => actions.toggleTask(task.id)}
-		/>
-	) : message.automationChange ? (
-		<AutomationCard
-			change={message.automationChange}
-			onOpen={actions.openTriggers}
 		/>
 	) : null;
 

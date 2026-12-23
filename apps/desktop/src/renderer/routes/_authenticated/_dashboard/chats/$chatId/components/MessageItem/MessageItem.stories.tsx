@@ -84,7 +84,7 @@ export const ThreadWithCards: Story = {
 		await userEvent.click(canvas.getByText("Book the flights to Lisbon"));
 		await expect(actions.openTask).toHaveBeenCalledWith("t-flights");
 		await userEvent.click(
-			canvas.getByText("Added the trigger “Watch #support”"),
+			canvas.getByText(/^Trip added a trigger: Watch #support/),
 		);
 		await expect(actions.openTriggers).toHaveBeenCalledOnce();
 		const pageCards = await canvas.findAllByRole("link", {

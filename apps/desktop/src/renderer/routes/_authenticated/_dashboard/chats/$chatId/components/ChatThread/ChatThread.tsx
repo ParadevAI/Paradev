@@ -17,8 +17,7 @@ import {
 import { LuLoader } from "react-icons/lu";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
-import { EventCard } from "./components/EventCard";
-import { EventSummary } from "./components/EventSummary";
+import { EventLine } from "./components/EventLine";
 import { TurnStatusLine } from "./components/TurnStatusLine";
 import { WorkingRow } from "./components/WorkingRow";
 import { foldEventStretches } from "./utils/eventStretches";
@@ -69,8 +68,15 @@ export function ChatThread({
 }: ChatThreadProps) {
 	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
 	const rows = useMemo(
-		() => foldEventStretches(toThreadItems(messages)),
-		[messages],
+		() =>
+			foldEventStretches(
+				toThreadItems(
+					isGroup
+						? messages
+						: messages.filter((message) => !message.automationChange),
+				),
+			),
+		[messages, isGroup],
 	);
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
@@ -164,10 +170,12 @@ export function ChatThread({
 				{rows.map((item) => {
 					if (item.kind === "eventStretch") {
 						return (
-							<EventSummary
+							<EventLine
 								key={item.key}
 								state={state}
 								stretch={item}
+								isGroup={isGroup}
+								now={now}
 								highlightedId={highlightedId}
 								onTalk={actions.reply}
 							/>
@@ -184,25 +192,17 @@ export function ChatThread({
 						);
 					}
 					if (item.kind !== "message") return null;
-					if (item.message.event) {
-						return (
-							<EventCard
-								key={item.key}
-								state={state}
-								message={item.message}
-								isHighlighted={item.message.id === highlightedId}
-								onTalk={actions.reply}
-							/>
-						);
-					}
 					const cards = item.tasks ?? [];
+					const lastCard = cards.findLastIndex(
+						(card) => !card.automationChange,
+					);
 					return (
 						<Fragment key={item.key}>
 							<MessageItem
 								state={state}
 								message={item.message}
 								first={item.first}
-								last={item.last && cards.length === 0}
+								last={item.last && lastCard === -1}
 								isGroup={isGroup}
 								isHighlighted={item.message.id === highlightedId}
 								actions={actions}
@@ -213,7 +213,7 @@ export function ChatThread({
 									state={state}
 									message={card}
 									first={false}
-									last={item.last && index === cards.length - 1}
+									last={item.last && index === lastCard}
 									isGroup={isGroup}
 									isHighlighted={card.id === highlightedId}
 									actions={actions}

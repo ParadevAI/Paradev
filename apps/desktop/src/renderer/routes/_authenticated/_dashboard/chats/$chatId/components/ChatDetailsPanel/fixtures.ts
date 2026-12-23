@@ -6,8 +6,8 @@ import {
 	bootstrap,
 	PRIYA,
 } from "@superset/chats-sync/test-fixtures";
-import type { ChatTriggers } from "./components/ChatTriggersPage";
-import type { TriggerEvent } from "./components/ChatTriggersPage/hooks/useTriggerEvents";
+import type { TriggerEvent } from "./components/TriggerActivity/hooks/useTriggerEvents";
+import type { ChatTriggers } from "./types";
 
 export const NOW = new Date("2026-10-10T12:00:00.000Z");
 
@@ -241,4 +241,13 @@ export const TASK_EVENTS: TriggerEvent[] = [
 		messageId: null,
 		taskId: "t-hotel",
 	}),
+];
+
+/** The parts of a Dev's own list that the trigger page reads. */
+export const OWN_TRIGGERS = [
+	{
+		id: "auto-support",
+		prompt:
+			"Read each new message in #support. File real bugs in Linear. Ask Harshith first when something is urgent.",
+	},
 ];

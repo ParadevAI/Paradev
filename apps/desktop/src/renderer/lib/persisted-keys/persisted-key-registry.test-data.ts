@@ -181,8 +181,8 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pull-requests-split-view-state"],
 	],
 	[
-		"src/renderer/routes/_authenticated/_dashboard/chats/$chatId/components/TaskPanel/stores/taskPanelWidthStore/taskPanelWidthStore.ts",
-		["chat-task-panel-width"],
+		"src/renderer/routes/_authenticated/_dashboard/chats/$chatId/components/ChatScreen/stores/chatSidePanelStore/chatSidePanelStore.ts",
+		["chat-side-panel"],
 	],
 	[
 		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",

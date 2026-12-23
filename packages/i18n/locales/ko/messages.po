@@ -153,14 +153,6 @@ msgstr "{0, plural, one {코멘트 #개} other {코멘트 #개}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {커밋 #개} other {커밋 #개}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {#개는 완료하지 못했습니다.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {이벤트 #개가 들어왔습니다: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {기존 테마 #개가 업데이트되었습니다} other {기존 테마 #개가 업데이트되었습니다}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {라벨 #개}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {로그인 #개} other {로그인 #개}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {#개는 할 일이 없었습니다.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {세션 #개 실행 중} other {세션 #개 실행 중}}
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#개 건너뜀} other {#개 건너뜀}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {#개는 아직 진행 중입니다.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {차이가 잘렸습니다 — 호스트에 #줄 더 있
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {포트 #개를 닫지 못했습니다} other {포트 #개를 닫지 못했습니다}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {#개는 직접 처리했습니다.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {자동화 #개가 \"그룹 없음\"으로 이동합니다. 자동화 자체는 유지됩니다.} other {자동화 #개가 \"그룹 없음\"으로 이동합니다. 자동화 자체는 유지됩니다.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {워크스페이스 #개 실행} other {워크스페이�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {#줄 더 보기} other {#줄 더 보기}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {이벤트 #개 모두 보기}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} 작업 중…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName}: 트리거를 추가했습니다: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName}: 트리거를 변경했습니다: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName}: 트리거를 일시 중지했습니다: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName}: 트리거를 제거했습니다: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName}: 트리거를 재개했습니다: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName}이(가) 지금 시작하고 그때 알려 줍니다"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {#개 처리함}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {숨겨진 #줄} other {숨겨진 #줄}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}분"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}분 {rest}초"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {외 #개}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
-
-msgid "{n} from {from}"
-msgstr "{from}에서 {n}개"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
@@ -1409,9 +1397,6 @@ msgstr "{offline, plural, one {워크스페이스 #개를 보관할 수 없습�
 
 msgid "{openCount} open"
 msgstr "{openCount}개 열림"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {작업 #개}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {#개 진행 전}}"
@@ -1561,6 +1546,9 @@ msgstr "{restarted, plural, other {에이전트 #개를 다시 시작했습니�
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {이벤트 #개 진행 중}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {실행 중인 에이전트 #개 다시 시작}}"
 
@@ -1637,14 +1625,14 @@ msgstr "{threshold, plural, other {에이전트 PR # 건 머지}}"
 msgid "{title} (copy)"
 msgstr "{title} (사본)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {#개를 알려 드렸습니다: {toldTitles}.}}"
-
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools}이(가) 아직 설정되지 않았습니다. 나중에 설정에서 설정할 수 있습니다."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {이벤트 #개}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#개 검사를 모두 통과했습니다} other {#개 검사를 모두 통과했습니다}}"
@@ -1709,6 +1697,9 @@ msgstr "{windowLabel} 한도: {percent} 사용됨"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{0}명 중 {withAccounts}명"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {#개 진행 중}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: 호스트를 사용할 수 없습니다"
@@ -2415,9 +2406,6 @@ msgstr "이름 또는 이메일로 사람이나 팀 추가"
 msgid "Add photos or files"
 msgstr "사진 또는 파일 추가"
 
-msgid "Add plugins"
-msgstr "플러그인 추가"
-
 msgid "Add port"
 msgstr "포트 추가"
 
@@ -2547,9 +2535,6 @@ msgstr "{where}에 파일 1개를 추가했습니다"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "프롬프트와 함께 실행할 때만 추가됩니다, 예: <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "“{name}” 트리거를 추가했습니다"
 
 msgid "Added to agent input"
 msgstr "에이전트 입력란에 추가됨"
@@ -3872,9 +3857,6 @@ msgstr "페이지로 돌아가기"
 msgid "Back to the leaderboard"
 msgstr "리더보드로 돌아가기"
 
-msgid "Back to triggers"
-msgstr "트리거로 돌아가기"
-
 msgid "Backed by"
 msgstr "투자자"
 
@@ -4590,9 +4572,6 @@ msgstr "변경 실패율이 두 분기 연속으로 사람이 하던 시절의 �
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "환경 설정 변경 완료"
-
-msgid "Changed the trigger “{name}”"
-msgstr "“{name}” 트리거를 변경했습니다"
 
 msgid "Changelog"
 msgstr "변경 로그"
@@ -8301,6 +8280,10 @@ msgstr "완료"
 msgid "Done"
 msgstr "완료"
 
+msgctxt "events"
+msgid "Done"
+msgstr "완료"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "완료"
@@ -8865,11 +8848,8 @@ msgstr "이벤트 로그"
 msgid "Event triggered"
 msgstr "이벤트로 트리거됨"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "이벤트는 {onlyDevName}에게 전달됩니다. 사람이 필요할 때만 메시지를 보냅니다."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "이벤트는 트리거를 소유한 Dev에게 전달됩니다."
+msgid "Events"
+msgstr "이벤트"
 
 msgid "Every {day}"
 msgstr "매주 {day}"
@@ -10647,9 +10627,6 @@ msgstr "상세 정보 숨기기"
 
 msgid "Hide emails"
 msgstr "이메일 숨기기"
-
-msgid "Hide events"
-msgstr "이벤트 숨기기"
 
 msgid "Hide file tree"
 msgstr "파일 트리 숨기기"
@@ -12778,9 +12755,6 @@ msgstr "설정 → 에이전트에서 계정 관리"
 msgid "Manage accounts…"
 msgstr "계정 관리…"
 
-msgid "Manage connected accounts"
-msgstr "연결된 계정 관리"
-
 msgid "Manage environment"
 msgstr "환경 관리"
 
@@ -14816,6 +14790,10 @@ msgstr "확인"
 msgid "On"
 msgstr "켬"
 
+msgctxt "trigger status"
+msgid "On"
+msgstr "켜짐"
+
 msgid "on {offScopeHostName}, won't run here"
 msgstr "{offScopeHostName}에 있음, 여기서는 실행되지 않습니다"
 
@@ -16252,9 +16230,6 @@ msgstr "일시 중지됨"
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "자동화 일시 중지 완료"
-
-msgid "Paused the trigger “{name}”"
-msgstr "“{name}” 트리거를 일시 중지했습니다"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev가 종료되어 일시 중지됨"
@@ -17971,9 +17946,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "페이지 저장소 제거 완료"
 
-msgid "Removed the trigger “{name}”"
-msgstr "“{name}” 트리거를 제거했습니다"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "워크스페이스 공유 제거 완료"
@@ -18552,9 +18524,6 @@ msgstr "자동화 재개 완료"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "채팅 세션 재개 완료"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "“{name}” 트리거를 재개했습니다"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -21658,6 +21627,9 @@ msgstr "새 에이전트 세션부터 적용됩니다."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "평소보다 오래 걸리고 있습니다. 화면을 나가도 계속 진행됩니다."
 
+msgid "Talk about {title}"
+msgstr "{title}에 대해 이야기하기"
+
 msgid "Talk about this"
 msgstr "이야기하기"
 
@@ -21778,6 +21750,9 @@ msgstr "정리 스크립트가 {seconds}초 후 시간 초과되었습니다"
 
 msgid "Technical interview"
 msgstr "기술 면접"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "이 트리거에서 바꿀 내용을 {devName}에게 알려주세요"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "어떤 에이전트에게든 <0>superset</0> CLI로 워크스페이스를 띄우거나 작업을 실행하거나 자동화를 관리하라고 지시하세요."
@@ -23362,6 +23337,9 @@ msgstr "#bugs에 올라온 버그마다 수정을 시도합니다."
 msgid "Trigger"
 msgstr "트리거"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "“{title}” 트리거: {text}"
+
 msgid "Trigger alert()"
 msgstr "alert() 실행"
 
@@ -23379,9 +23357,6 @@ msgstr "트리거"
 
 msgid "Triggers require the Pro plan."
 msgstr "트리거에는 Pro 플랜이 필요합니다."
-
-msgid "Triggers run on accounts you connect."
-msgstr "트리거는 연결한 계정에서 실행됩니다."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "일상적인 작업에서는 사실이지만, 까다로운 리팩터링에서는 아직입니다."
@@ -24518,9 +24493,6 @@ msgstr "웹 가져오기"
 
 msgid "Web Search"
 msgstr "웹 검색"
-
-msgid "Webhook"
-msgstr "웹훅"
 
 msgid "Webhook trigger not found"
 msgstr "웹훅 트리거를 찾을 수 없습니다"
