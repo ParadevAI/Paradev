@@ -673,26 +673,15 @@ async function noticeLines(notice: { id: string } | undefined) {
 	return text.split("\n").filter((line) => line.startsWith("- ["));
 }
 
-test("a task its Dev puts back as blocked is told once with the reason, and one a person has read since is left out", async () => {
+test("a task its Dev puts back as blocked is told once, with the reason", async () => {
 	const dev = await devOf(owner);
 	const venue = await taskAtWork(dev, "Book the venue");
 	await devTask(venue.turn, `${venue.taskId}/update`, { status: "todo" });
 	await endWith(venue.turn, { answer: "The venue wants a deposit first" });
-	const cake = await taskAtWork(dev, "Order the cake");
-	await devTask(cake.turn, `${cake.taskId}/reopen`);
-	await endWith(cake.turn, { answer: "No baker is open" });
 	await finishTurn(deps, venue.turn.id, { timedOut: false, retried: true });
 	expect(await cardsBack(venue.taskId)).toEqual([venue.threadId]);
-	expect(await cardsBack(cake.taskId)).toEqual([cake.threadId]);
 	const [notice, ...more] = await noticesIn(dev);
 	expect(more).toEqual([]);
-
-	const answer = (await messagesIn(cake.threadId)).at(-1);
-	for (const _look of ["first", "again"])
-		await owner.chats.threads.markRead({
-			threadId: cake.threadId,
-			messageId: answer?.id ?? "",
-		});
 	const lines = await noticeLines(notice);
 	expect(lines).toHaveLength(1);
 	expect(lines[0]).toStartWith("- [Book the venue](");
@@ -701,15 +690,34 @@ test("a task its Dev puts back as blocked is told once with the reason, and one 
 	);
 });
 
-test("a task its Dev puts off to a later time or day says nothing", async () => {
+test("a blocked task is not told once a person has read its thread", async () => {
 	const dev = await devOf(owner);
-	for (const due of ["in 2 hours", "in 3 days"]) {
-		const { taskId, turn } = await taskAtWork(dev, `Call the bank ${due}`);
-		await devTask(turn, `${taskId}/update`, { status: "todo", due });
-		await endWith(turn, { answer: "The bank is closed now" });
-		expect(await statusOf(taskId)).toBe("todo");
-		expect(await cardsBack(taskId)).toEqual([null]);
-	}
+	const cake = await taskAtWork(dev, "Order the cake");
+	await devTask(cake.turn, `${cake.taskId}/reopen`);
+	await endWith(cake.turn, { answer: "No baker is open" });
+	const [notice] = await noticesIn(dev);
+	expect(notice).toMatchObject({ status: "queued", threadId: null });
+	const answer = (await messagesIn(cake.threadId)).at(-1);
+	for (const _look of ["first", "again"])
+		await owner.chats.threads.markRead({
+			threadId: cake.threadId,
+			messageId: answer?.id ?? "",
+		});
+	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
+		kind: "done",
+	});
+});
+
+test.each([
+	"in 2 hours",
+	"in 3 days",
+])("a task its Dev puts off, %s, says nothing", async (due) => {
+	const dev = await devOf(owner);
+	const { taskId, turn } = await taskAtWork(dev, "Call the bank");
+	await devTask(turn, `${taskId}/update`, { status: "todo", due });
+	await endWith(turn, { answer: "The bank is closed now" });
+	expect(await statusOf(taskId)).toBe("todo");
+	expect(await cardsBack(taskId)).toEqual([null]);
 	expect(await noticesIn(dev)).toEqual([]);
 });
 
