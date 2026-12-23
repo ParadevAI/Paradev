@@ -170,6 +170,12 @@ export const MoreTabsThanFit: Story = {
 };
 
 export const List: Story = {
+	args: {
+		state: {
+			...LOADED,
+			olderThreads: { "g-me": { hasMore: false, loading: false } },
+		},
+	},
 	play: async ({ canvasElement, args }) => {
 		const list = await openList(canvasElement);
 		await expect(
@@ -200,6 +206,9 @@ export const ListLoadsMore: Story = {
 	args: { state: withOlder({ hasMore: true, loading: false }) },
 	play: async ({ canvasElement, args }) => {
 		const list = await openList(canvasElement);
+		await waitFor(() =>
+			expect(list.getByRole("heading", { name: "Done" })).toBeVisible(),
+		);
 		list.getAllByRole("listitem").at(-1)?.scrollIntoView();
 		await waitFor(() => expect(args.onLoadMoreThreads).toHaveBeenCalled());
 	},

@@ -88,9 +88,11 @@ export function ThreadList({
 				<section key={group.status}>
 					<h3 className="flex gap-1.5 px-2 pt-1 pb-1 font-medium text-muted-foreground text-xs">
 						{labels[group.status]}
-						<span className="font-normal tabular-nums">
-							{formatNumber(group.threads.length)}
-						</span>
+						{(group.status !== "done" || !older?.hasMore) && (
+							<span className="font-normal tabular-nums">
+								{formatNumber(group.threads.length)}
+							</span>
+						)}
 					</h3>
 					<ul className="flex flex-col">
 						{group.threads.map((thread) => (
