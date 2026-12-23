@@ -390,6 +390,16 @@ test("a thread counts as unread for those who read or wrote in it before", async
 	expect((await seenBy(owner)).unread).toBe(0);
 });
 
+test("a member who left and is added again does not follow the old threads", async () => {
+	const { groupId } = await sharedGroup();
+	const person = { groupId, userId: MEMBER };
+	await start(groupId, "Mine", member);
+	await owner.removeMember(person);
+	await owner.addMember(person);
+	const { threads } = await member.threads.list({ groupId });
+	expect(threads).toMatchObject([{ followed: false, unread: 0 }]);
+});
+
 test("a chat's threads come in pages, the one used last first", async () => {
 	const { groupId } = await oneToOne();
 	const ids: string[] = [];

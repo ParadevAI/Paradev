@@ -221,6 +221,27 @@ export async function readThread(
 	return tellRead(userId, message);
 }
 
+/** Who leaves the chat follows none of its threads any more. */
+export async function unfollowThreads(
+	tx: Pick<typeof dbWs, "delete" | "select">,
+	{ groupId, userId }: { groupId: string; userId: string },
+): Promise<void> {
+	await tx
+		.delete(chatsThreadReads)
+		.where(
+			and(
+				eq(chatsThreadReads.userId, userId),
+				inArray(
+					chatsThreadReads.threadId,
+					tx
+						.select({ id: chatsThreads.id })
+						.from(chatsThreads)
+						.where(eq(chatsThreads.groupId, groupId)),
+				),
+			),
+		);
+}
+
 /** A thread that a person started goes by its first message, so what they edit or delete there leaves the title too. */
 export async function retitleThread({ groupId, threadId }: Place) {
 	if (threadId === null) return;

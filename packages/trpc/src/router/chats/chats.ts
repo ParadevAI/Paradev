@@ -97,7 +97,7 @@ import {
 	reachOf,
 	threadEventsBefore,
 } from "./threads/threadEvents";
-import { retitleThread } from "./threads/threads";
+import { retitleThread, unfollowThreads } from "./threads/threads";
 import { chatsTurnRuntime, rearmChatTasks, watchTicket } from "./turns";
 import {
 	destroyDevs,
@@ -1511,6 +1511,7 @@ export const chatsRouter = {
 							eq(chatsReads.userId, input.userId),
 						),
 					);
+				await unfollowThreads(tx, input);
 				if (heir) {
 					await tx
 						.update(chatsGroupMembers)
