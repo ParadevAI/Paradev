@@ -9,6 +9,7 @@ import {
 import { waitUntil } from "@vercel/functions";
 import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { inPlace, mainOf, type Place } from "../threads/place";
+import { isThreadOfPersonsTask } from "../threads/task-thread";
 import { devOfThread } from "../threads/threads";
 import { chatForDev, enqueueTurn, type TurnDeps } from "./engine";
 import {
@@ -145,7 +146,8 @@ async function speakUp(
 
 /**
  * Starts turns for the Devs that should answer a person's message, right
- * after it is stored. In a 1:1 its Dev always answers. In a group, its own
+ * after it is stored. In a 1:1 its Dev always answers, but in the thread of a
+ * person's task only when mentioned. In a group, its own
  * Dev answers when mentioned, and so does the sender's own Dev; a mention
  * of another member's Dev counts as no mention. An ambiguous `@Name` wakes nobody and is returned so the sender's
  * app can ask them to pick. With nothing mentioned, a Dev that spoke a moment
@@ -179,7 +181,10 @@ export async function triggerTurns(
 				}),
 			),
 		);
-	if (group.kind === "direct") {
+	const unasked =
+		message.threadId === null ||
+		!(await isThreadOfPersonsTask(message.threadId));
+	if (group.kind === "direct" && unasked) {
 		await wake(roster.map((dev) => dev.id));
 		return { ambiguousMentions: [] };
 	}
