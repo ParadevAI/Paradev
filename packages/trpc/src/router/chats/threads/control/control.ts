@@ -21,7 +21,6 @@ import {
 	type ThreadMessages,
 	type ThreadState,
 } from "@superset/dev-runtime/threads";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import {
 	and,
 	between,
@@ -48,7 +47,6 @@ import {
 	parse,
 	refused,
 } from "../../devAutomations/ownTriggers/utils/refusals";
-import { publishChats } from "../../publish";
 import { backgroundHost } from "../../turns/background-host";
 import { devText } from "../../turns/box-api";
 import type { BoxClaims } from "../../turns/box-auth";
@@ -71,8 +69,8 @@ import { threadsOn } from "../flag";
 import { inPlace, type Place, publishIn } from "../place";
 import { threadLink } from "../threadLink";
 import {
+	announceThread,
 	devOfThread,
-	newThreadView,
 	openThread,
 	type ThreadRow,
 	titleFrom,
@@ -571,13 +569,7 @@ export async function startThread(
 		writeMentionTokens(text, { devs, people }),
 		toolCallId,
 	);
-	if (opened) {
-		publishChats(chatsGroupChannel(claims.groupId), {
-			type: "thread.created",
-			thread: newThreadView(opened),
-		});
-		await publishMessage(message);
-	}
+	if (opened) await announceThread(opened, message);
 	await actOn(deps, claims, message, claims.agentId);
 	return {
 		thread: await devThread(deps, claims, message.threadId as string),

@@ -4,7 +4,7 @@ import { stub } from "../../../../../test/stub";
 const published: { channel: string; type: string }[] = [];
 stub(await import("../../publish"), {
 	publishChats: (channel: string, data: { type: string }) => {
-		published.push({ channel, type: data.type });
+		published.push({ channel, ...data });
 	},
 });
 
@@ -418,13 +418,21 @@ test("in a group a member's own Dev is not driven by another person, and a threa
 test("start opens a thread the Dev works in, once per call, and a turn starts only so many", async () => {
 	const dev = await devOf(owner);
 	const { threads } = await mainTurn(dev);
+	published.length = 0;
 	const started = await threads.start("Compare flights to Lisbon", "c0");
 	expect(started.thread).toMatchObject({
 		title: "Compare flights to Lisbon",
 		state: "waiting",
 		about: "started by you",
 	});
-	expect(published.map(({ type }) => type)).toContain("thread.created");
+	expect(
+		published.filter(({ type }) =>
+			["thread.created", "message.created", "thread.event"].includes(type),
+		),
+	).toMatchObject([
+		{ type: "thread.created", message: { text: "Compare flights to Lisbon" } },
+		{ type: "thread.event", event: { type: "turn.queued" } },
+	]);
 	const again = await threads.start("Compare flights to Lisbon", "c0");
 	expect(again.thread.id).toBe(started.thread.id);
 	expect(await turnsIn(started.thread.id)).toHaveLength(1);
