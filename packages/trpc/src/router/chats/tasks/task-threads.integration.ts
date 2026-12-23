@@ -564,8 +564,10 @@ test("a task started early and handed to another Dev before its time starts with
 	const later = new Date(at.getTime() + 1_000);
 	deps.now = () => later;
 	await fireTask(deps, taskId, 1, later);
-	expect(startedTurns).toHaveLength(1);
-	expect(await turnRow()).toMatchObject({ taskId, agentId: second });
+	const started = await Promise.all(startedTurns.map((id) => turnRow(id)));
+	expect(started.filter((turn) => turn.taskId === taskId)).toMatchObject([
+		{ agentId: second },
+	]);
 	const cards = (await saidInMain(groupId)).filter((text) =>
 		text.includes("Send the report"),
 	);

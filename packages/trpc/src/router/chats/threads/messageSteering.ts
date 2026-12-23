@@ -2,7 +2,7 @@ import { db, dbWs } from "@superset/db/client";
 import { chatsMessages, chatsThreads, chatsTurns } from "@superset/db/schema";
 import type { Steering } from "@superset/dev-runtime/runTurnStep";
 import { inputsOf, type TranscriptRow } from "@superset/dev-runtime/sessionLog";
-import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import type { TurnDeps } from "../turns/engine";
 import { messageIdField } from "../turns/turn-header";
 import { lockDev } from "./eventQueue";
@@ -41,7 +41,20 @@ export async function takesMessages(
 	return Boolean(thread?.taskId);
 }
 
-/** Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. */
+/** The turn, and the turns that wait for its answer: a Dev that is asked can ask the next one. */
+const withAskers = (turnId: string) => sql`array(
+	with recursive asking as (
+		select ${chatsTurns.id}, ${chatsTurns.parentTurnId} from ${chatsTurns} where ${chatsTurns.id} = ${turnId}
+		union
+		select asker.id, asker.parent_turn_id from ${chatsTurns} asker inner join asking on asker.id = asking.parent_turn_id
+	)
+	select id from asking
+)`;
+
+/**
+ * Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. For a turn on
+ * another Dev's question, also those that the asking turns took.
+ */
 export async function writersOfTaken(
 	turnId: string,
 ): Promise<(string | null)[]> {
@@ -51,7 +64,7 @@ export async function writersOfTaken(
 		.leftJoin(chatsMessages, eq(chatsMessages.id, chatsTurns.messageId))
 		.where(
 			and(
-				eq(chatsTurns.joinedTurnId, turnId),
+				sql`${chatsTurns.joinedTurnId} = any(${withAskers(turnId)})`,
 				eq(chatsTurns.startedBy, "message"),
 			),
 		);

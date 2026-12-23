@@ -42,6 +42,7 @@ interface ConversationProps extends ConversationFrame {
 	intro?: ReactNode;
 	/** Keeps the reader's place while the conversation is not on screen: see `ChatThread`. */
 	scrollPlace?: RefObject<number | null>;
+	isThread?: boolean;
 }
 
 /** Messages, live steps and a message box: a chat's main conversation, or one of its threads. */
@@ -56,6 +57,7 @@ export function Conversation({
 	top,
 	intro = null,
 	scrollPlace,
+	isThread,
 	autoFocus,
 	takesFocusKey,
 }: ConversationProps) {
@@ -81,6 +83,7 @@ export function Conversation({
 				state={state}
 				chatId={chat.id}
 				isGroup={chat.kind === "group"}
+				isThread={isThread}
 				now={now}
 				highlight={controls.highlight}
 				actions={actions}

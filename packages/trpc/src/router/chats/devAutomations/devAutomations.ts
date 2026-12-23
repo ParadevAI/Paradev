@@ -34,6 +34,8 @@ import { assertPlan } from "./utils/assertPlan";
 import { devRunStatus } from "./utils/devRunStatus";
 import { nameInput, promptInput, triggersInput } from "./utils/inputs";
 import {
+	accountsFor,
+	type Lenders,
 	lapsedAccountOf,
 	lendersOf,
 	listenerOf,
@@ -82,7 +84,7 @@ interface ListeningDev {
 	ownerUserId: string | null;
 	/** Whose account its triggers use where no member turned the app on for it. */
 	accountUserId: string;
-	lenders: ReadonlyMap<string, string>;
+	lenders: Lenders;
 }
 
 const listening = async (
@@ -159,10 +161,8 @@ async function withAccounts(
 	]);
 	const isAllowed = ({ id, connectionId, config }: (typeof pinned)[number]) =>
 		stored.some((row) => row.id === id && row.connectionId === connectionId) ||
-		[dev.accountUserId, listenerOf(config.kind, dev)].some((userId) =>
-			accounts
-				.of(config.kind, userId)
-				.some((account) => account.id === connectionId),
+		accountsFor(config.kind, dev, accounts).some(
+			(account) => account.id === connectionId,
 		);
 	if (!pinned.every(isAllowed)) {
 		throw new TRPCError({
@@ -172,7 +172,7 @@ async function withAccounts(
 	}
 	return pinToLent(
 		triggers,
-		dev.lenders,
+		dev,
 		accounts,
 		new Set(stored.map(({ id }) => id)),
 	);

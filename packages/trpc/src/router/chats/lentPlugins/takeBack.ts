@@ -70,6 +70,7 @@ async function takeBackWhere(
 		userId: string;
 		organizationId: string;
 		app: string;
+		connectionIds: string[];
 	}) => Promise<boolean>,
 ): Promise<void> {
 	try {
@@ -79,6 +80,7 @@ async function takeBackWhere(
 				groupId: chatsAgentPlugins.groupId,
 				app: chatsAgentPlugins.app,
 				userId: chatsAgentPlugins.userId,
+				connectionIds: chatsAgentPlugins.connectionIds,
 				organizationId: chatsAgents.organizationId,
 			})
 			.from(chatsAgentPlugins)
@@ -106,8 +108,13 @@ export const takeBackLostPlugins = ({
 	connector,
 	...who
 }: Lender & { connector?: string }): Promise<void> =>
-	takeBackWhere(who, async ({ userId, organizationId, app }) => {
-		const plugin = await pluginState(userId, organizationId, app);
+	takeBackWhere(who, async ({ userId, organizationId, app, connectionIds }) => {
+		const plugin = await pluginState(
+			userId,
+			organizationId,
+			app,
+			connectionIds,
+		);
 		return (
 			plugin.state === "off" ||
 			(plugin.state === "expired" && plugin.connector === connector)

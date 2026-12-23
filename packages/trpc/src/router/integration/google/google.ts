@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import { connections, type SelectConnection } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import {
 	decryptOptional,
@@ -66,6 +66,30 @@ export const googleRouter = {
 			return { success: true };
 		}),
 } satisfies TRPCRouterRecord;
+
+/**
+ * A different Google account is a different row under the connector uniqueness, and a member holds one. The old row's
+ * channels are then unknown to the push route and expire within a week.
+ */
+export async function dropOtherGoogleAccounts(kept: {
+	connectionId: string;
+	organizationId: string;
+	userId: string;
+}): Promise<void> {
+	const { connectionId, organizationId, userId } = kept;
+	const dropped = await db
+		.delete(connections)
+		.where(
+			and(
+				eq(connections.organizationId, organizationId),
+				eq(connections.connector, "google"),
+				eq(connections.connectedByUserId, userId),
+				ne(connections.id, connectionId),
+			),
+		)
+		.returning({ id: connections.id });
+	if (dropped.length > 0) await takeBackLostPlugins({ organizationId, userId });
+}
 
 /**
  * Revokes the grant and stops the mailbox watch, unless another connection

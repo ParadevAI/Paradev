@@ -1,6 +1,6 @@
 import type { TriggerApps } from "@superset/dev-runtime/triggers";
 import type { BoxClaims } from "../../../turns/box-auth";
-import { listenerOf } from "../../utils/lentAccount";
+import { accountsFor } from "../../utils/lentAccount";
 import { needsOwner } from "../../utils/needsAccount";
 import { triggerAccounts } from "../../utils/triggerAccounts";
 import {
@@ -21,8 +21,7 @@ export async function triggerApps(claims: BoxClaims): Promise<TriggerApps> {
 		.map(([app, spec]) => ({
 			app,
 			spec,
-			accounts:
-				app === "schedule" ? null : accounts.of(app, listenerOf(app, dev)),
+			accounts: app === "schedule" ? null : accountsFor(app, dev, accounts),
 		}));
 	return {
 		apps: usable

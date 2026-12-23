@@ -110,6 +110,7 @@ test("a turn token passes the same app grants as the box credential", async () =
 		askedByUserId: OWNER,
 		groupId: CHAT,
 		app: "paradev",
+		connectionIds: null,
 	});
 	expect(await appCaller(keys, headers, "linear")).toMatchObject({
 		app: "linear",

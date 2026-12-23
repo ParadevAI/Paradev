@@ -220,3 +220,58 @@ export const EachEventInItsThread: Story = {
 		});
 	},
 };
+
+const toggleThreadList = fn();
+
+export const InItsThread: Story = {
+	args: {
+		isInThread: true,
+		state: fromBootstrap(
+			bootstrap({
+				threads: [
+					apiThread({
+						id: "thread-pr",
+						groupId: "g-trip",
+						title: PR_OPENED.text,
+						automationId: "auto-triage",
+						turns: [{ ...turn, status: "running" }],
+					}),
+				],
+			}),
+		),
+		stretch: stretchOf(
+			[...STRETCH.slice(0, 1), PR_OPENED].map((message) => ({
+				...message,
+				threadId: "thread-pr",
+			})),
+		),
+	},
+	decorators: [
+		(Story) => (
+			<WorkspacePreviewProvider
+				value={{
+					openWorkspace: fn(),
+					openPage: fn(),
+					openThread,
+					toggleThreadList,
+				}}
+			>
+				<Story />
+			</WorkspacePreviewProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "2 events · 1 handled · 1 running",
+			}),
+		);
+		const events = within(await list());
+		await expect(
+			events
+				.getAllByRole("listitem")
+				.map((row) => row.querySelector("a")?.href),
+		).toEqual([PR_OPENED.event?.url, STRETCH[0]?.event?.url]);
+		await expect(toggleThreadList).not.toHaveBeenCalled();
+	},
+};

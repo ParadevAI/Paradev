@@ -52,6 +52,9 @@ const { stepChatActions } = await import("../turns/chat-actions");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { devAutomation } = await import("../devAutomations/store");
+const { dropOtherGoogleAccounts } = await import(
+	"../../integration/google/google"
+);
 const { lentPlugins } = await import("./lentPlugins");
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -282,7 +285,7 @@ const actsAs = async (
 
 test("a member turns on their own plugin: the Dev acts with it for everyone, and everybody sees whose it is", async () => {
 	const dev = await groupsDev();
-	await connected(PRIYA, "linear");
+	const connectionId = await connected(PRIYA, "linear");
 	expect(await actsAs(dev, "linear")).toBe("no_apps");
 
 	const lent = {
@@ -315,6 +318,7 @@ test("a member turns on their own plugin: the Dev acts with it for everyone, and
 		askedByUserId: SAM,
 		groupId: dev.groupId,
 		app: "linear",
+		connectionIds: [connectionId],
 	});
 	await recordAppCall(caller, { tool: "create_issue", ok: true });
 	expect(
@@ -586,6 +590,28 @@ const MAIL = {
 	instructions: "Tell the chat about invoices.",
 };
 
+const GMAIL = {
+	kind: "gmail" as const,
+	event: "message.received" as const,
+	from: { mode: "any" as const },
+	to: { mode: "any" as const },
+	labels: { mode: "any" as const },
+};
+const newMail = ({ devId, groupId }: { devId: string; groupId: string }) => ({
+	devId,
+	chatId: groupId,
+	name: "New mail",
+	prompt: MAIL.instructions,
+});
+
+const listenersOn = (connectionId: string) =>
+	findTriggerCandidates({
+		organizationId: ORG,
+		kind: "gmail",
+		ownerUserId: PRIYA,
+		integrationConnectionId: connectionId,
+	});
+
 test("a trigger of the Dev listens on the member's account, whoever asks for it, and stops with it", async () => {
 	const dev = await groupsDev();
 	const { claims } = await turnOf(dev, SAM);
@@ -601,13 +627,7 @@ test("a trigger of the Dev listens on the member's account, whoever asks for it,
 		.from(automationTriggers)
 		.where(eq(automationTriggers.automationId, id));
 	expect(trigger).toMatchObject({ kind: "gmail", connectionId });
-	const matching = () =>
-		findTriggerCandidates({
-			organizationId: ORG,
-			kind: "gmail",
-			ownerUserId: PRIYA,
-			integrationConnectionId: connectionId,
-		});
+	const matching = () => listenersOn(connectionId);
 	expect(await matching()).toMatchObject([
 		{ automationId: id, ownerUserId: PRIYA },
 	]);
@@ -626,6 +646,63 @@ test("a trigger of the Dev listens on the member's account, whoever asks for it,
 	expect(await owner.chats.devAutomations.resume({ id })).toMatchObject({
 		enabled: true,
 	});
+});
+
+test("an account that the member connects later is not shared until they turn the plugin on again", async () => {
+	const dev = await groupsDev();
+	const input = { devId: dev.devId, app: "gmail" };
+	const first = await connected(PRIYA, "gmail");
+	await priya.chats.groupDevPlugins.turnOn(input);
+	const later = await account(PRIYA, "gmail");
+	const { headers, claims } = await turnOf(dev, SAM);
+	const shared = async () =>
+		(await appCaller(keys, headers, "gmail")).connectionIds?.toSorted();
+	expect(await shared()).toEqual([first]);
+	const { id } = await triggersOf(claims).add(MAIL, "c1");
+	const listensOnLater = await codeOf(
+		owner.chats.devAutomations.create({
+			...newMail(dev),
+			triggers: [{ config: GMAIL, connectionId: later }],
+		}),
+	);
+	expect(listensOnLater).toBe("BAD_REQUEST");
+	expect(await listenersOn(first)).toMatchObject([{ automationId: id }]);
+
+	await priya.chats.groupDevPlugins.turnOn(input);
+	expect(await shared()).toEqual([first, later].toSorted());
+});
+
+test("another Google account in place of the shared one ends the turn-on and pauses its triggers, with a note", async () => {
+	const dev = await groupsDev();
+	const shared = await connected(PRIYA, "gmail");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	const { claims } = await turnOf(dev, SAM);
+	const { id } = await triggersOf(claims).add(MAIL, "c1");
+	const kept = { organizationId: ORG, userId: PRIYA };
+	await dropOtherGoogleAccounts({ ...kept, connectionId: shared });
+	expect(await actsAs(dev, "gmail")).toBe(PRIYA);
+
+	await dropOtherGoogleAccounts({
+		...kept,
+		connectionId: await account(PRIYA, "gmail"),
+	});
+	expect(await actsAs(dev, "gmail")).toBe("no_apps");
+	expect((await devAutomation(id))?.enabled).toBe(false);
+	expect(await pausedNotes(dev.groupId)).toHaveLength(1);
+});
+
+test("a trigger on the caller's own account is refused while another member's is turned on", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "gmail");
+	const own = await connected(OWNER, "gmail");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	const created = codeOf(
+		owner.chats.devAutomations.create({
+			...newMail(dev),
+			triggers: [{ config: GMAIL, connectionId: own }],
+		}),
+	);
+	expect(await created).toBe("BAD_REQUEST");
 });
 
 test("a Linear trigger stays refused: Linear's plugin is another sign-in than the one its triggers listen on", async () => {
