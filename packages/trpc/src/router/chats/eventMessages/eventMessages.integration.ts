@@ -346,7 +346,12 @@ test("report_event is refused outside an automation turn, and only an automation
 			status: "running",
 		})
 		.returning();
-	const claims = { turnId: turn?.id ?? "", agentId: dev.id, groupId: group.id };
+	const claims = {
+		turnId: turn?.id ?? "",
+		agentId: dev.id,
+		groupId: group.id,
+		threadId: null,
+	};
 	expect(reportEvent(claims, { status: "did", note: "Done" })).rejects.toThrow(
 		NOT_AN_EVENT_TURN,
 	);
