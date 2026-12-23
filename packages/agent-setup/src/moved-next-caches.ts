@@ -13,6 +13,7 @@ const MAX_APP_DEPTH = 3;
  */
 export async function removeNextCachesFromBefore(
 	movedAt: Date,
+	homeDir: string,
 	worktreePaths: ReadonlyArray<string>,
 ): Promise<string[]> {
 	const removed: string[] = [];
@@ -23,7 +24,7 @@ export async function removeNextCachesFromBefore(
 			for (const dir of [aside, cache]) {
 				try {
 					if (!(await wasCreatedBefore(dir, movedAt))) continue;
-					if (await isReachedThroughSymlink(dir, worktreePath)) continue;
+					if (await isReachedThroughSymlink(dir, homeDir)) continue;
 					if (await isOpen(path.join(devDir, "lock"))) continue;
 					if (dir === cache) await fs.rename(cache, aside);
 					await fs.rm(aside, { recursive: true, force: true });

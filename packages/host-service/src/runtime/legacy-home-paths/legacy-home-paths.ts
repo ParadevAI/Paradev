@@ -53,6 +53,7 @@ export async function applyLegacyHomeMove(
 			movedAt &&
 				removeNextCachesFromBefore(
 					movedAt,
+					move.to,
 					moved.map(({ worktreePath }) => worktreePath),
 				),
 		]);
