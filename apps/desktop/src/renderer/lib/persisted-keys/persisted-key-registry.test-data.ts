@@ -185,6 +185,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["chat-side-panel"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/chats/stores/threadTabsStore/threadTabsStore.ts",
+		["chat-thread-tabs"],
+	],
+	[
 		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",
 		["active_organization_id"],
 	],
