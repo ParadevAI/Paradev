@@ -438,7 +438,13 @@ export function liveTurnsReducer(
 				(next, turn) => startFromBootstrap(next, turn, action.requestedAt),
 				settled,
 			);
-			return (action.threads ?? []).reduce(
+			if (!action.threads) return inChats;
+			// The server lists each thread with an open turn: nothing runs in the others.
+			const listedThreads = new Set(action.threads.map(({ id }) => id));
+			const quietThreads = Object.keys(state.threads ?? {})
+				.filter((id) => !listedThreads.has(id))
+				.map((id) => ({ id, groupId: "", turns: [] }));
+			return [...action.threads, ...quietThreads].reduce(
 				(next, thread) =>
 					syncThread(next, thread, action.requestedAt, action.devs),
 				inChats,

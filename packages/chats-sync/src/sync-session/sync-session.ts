@@ -26,8 +26,12 @@ interface Deps {
 	api: Pick<SyncApi, "bootstrap" | "realtimeToken">;
 	/** The realtime Worker's channels, e.g. `ws://localhost:8787/realtime`. */
 	realtimeUrl: string;
-	/** A fresh `/bootstrap` (events heard while it was in flight replayed on top) and the clientIds the server has. */
-	onSnapshot: (fresh: ChatState, confirmedClientIds: Set<string>) => void;
+	/** A fresh `/bootstrap` (events heard while it was in flight replayed on top), the clientIds the server has, and the threads those events were in. */
+	onSnapshot: (
+		fresh: ChatState,
+		confirmedClientIds: Set<string>,
+		heardThreadIds: Set<string>,
+	) => void;
 	/** A bootstrap failed for a reason other than the session (offline, server down). */
 	onLoadError: () => void;
 	/** A realtime event to apply to the state. */
@@ -134,6 +138,11 @@ export function startSync(deps: Deps) {
 			deps.onSnapshot(
 				replayEvents(fromBootstrap(data), heard),
 				confirmedClientIds,
+				new Set(
+					heard.flatMap((event) =>
+						event.type === "thread.event" ? [event.threadId] : [],
+					),
+				),
 			);
 			failures = 0;
 			status.set({ catchingUp: false });

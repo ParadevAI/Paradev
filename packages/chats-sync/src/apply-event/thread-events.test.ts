@@ -293,6 +293,9 @@ test("a bootstrap brings back the turns that run in threads and ends those that 
 		"turn-1",
 	]);
 	expect(liveTurnsReducer(live, bootstrapped([])).threads).toEqual({});
+	expect(
+		liveTurnsReducer(live, { ...bootstrapped([]), threads: [] }).threads,
+	).toEqual({});
 });
 
 test("a new bootstrap keeps older threads and marks the messages held as stale", () => {
@@ -314,6 +317,13 @@ test("a new bootstrap keeps older threads and marks the messages held as stale",
 		stale: true,
 		messages: [{ id: "first" }],
 	});
+	const heard = mergeRefresh(
+		local,
+		withThreads(),
+		new Set(),
+		new Set(["deleted"]),
+	);
+	expect(findThread(heard, "deleted")).toBeDefined();
 });
 
 test("an old thread with an open question does not hide the threads between it and the latest", () => {

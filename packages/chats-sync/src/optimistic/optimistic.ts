@@ -230,12 +230,14 @@ export function restoreMessage(state: ChatState, message: Message): ChatState {
 
 /**
  * Combines a fresh bootstrap with what this client is still waiting on, so a reconnect mid-send doesn't make an
- * unconfirmed message vanish. `confirmedClientIds` are the clientIds the server already has.
+ * unconfirmed message vanish. `confirmedClientIds` are the clientIds the server already has, `heardThreadIds` the threads
+ * that events came from while the bootstrap was on its way.
  */
 export function mergeRefresh(
 	local: ChatState,
 	fresh: ChatState,
 	confirmedClientIds: ReadonlySet<string>,
+	heardThreadIds?: ReadonlySet<string>,
 ): ChatState {
 	const freshApps = new Set(fresh.apps.map((a) => a.id));
 	const pendingApps = local.apps.filter(
@@ -277,7 +279,7 @@ export function mergeRefresh(
 		],
 		apps: [...fresh.apps, ...pendingApps],
 	};
-	const withThreads = keepThreads(local, merged);
+	const withThreads = keepThreads(local, merged, heardThreadIds);
 	// A read this client made while the bootstrap was on its way stays: reads only move forward.
 	const chatIds = new Set(fresh.chats.map((c) => c.id));
 	return (local.reads ?? []).reduce(
@@ -289,13 +291,15 @@ export function mergeRefresh(
 /**
  * A bootstrap brings each chat's latest threads, any with an open turn or question, and none of their messages: the
  * older threads this client loaded stay, with nothing open, and the messages it holds stay on screen until they are
- * loaded again.
+ * loaded again. The next page goes back from the bootstrap's latest: more threads than those may be new.
  */
-function keepThreads(local: ChatState, fresh: ChatState): ChatState {
+function keepThreads(
+	local: ChatState,
+	fresh: ChatState,
+	heardThreadIds?: ReadonlySet<string>,
+): ChatState {
 	if (!fresh.threads || !local.threads) return fresh;
 	const freshIds = new Set(fresh.threads.map(({ id }) => id));
-	const pageEnd = (state: ChatState, chatId: string) =>
-		state.olderThreads?.[chatId]?.before?.at;
 	const threads = [
 		...fresh.threads,
 		// One the server left out of its latest although it was used later than they were is gone.
@@ -303,7 +307,8 @@ function keepThreads(local: ChatState, fresh: ChatState): ChatState {
 			.filter(
 				({ id, chatId, lastActiveAt }) =>
 					!freshIds.has(id) &&
-					lastActiveAt <= (pageEnd(fresh, chatId) ?? "") &&
+					(lastActiveAt <= (fresh.olderThreads?.[chatId]?.before?.at ?? "") ||
+						heardThreadIds?.has(id)) &&
 					fresh.chats.some((chat) => chat.id === chatId),
 			)
 			.map((thread) => ({ ...thread, turns: [], questions: [] })),
@@ -312,16 +317,12 @@ function keepThreads(local: ChatState, fresh: ChatState): ChatState {
 	return {
 		...fresh,
 		threads,
+		// A page on its way still ends its loading.
 		olderThreads: Object.fromEntries(
-			Object.entries(fresh.olderThreads ?? {}).map(([chatId, older]) => {
-				const paged = local.olderThreads?.[chatId];
-				return [
-					chatId,
-					paged?.before && older.before && paged.before.at < older.before.at
-						? { ...paged, loading: false }
-						: older,
-				];
-			}),
+			Object.entries(fresh.olderThreads ?? {}).map(([chatId, older]) => [
+				chatId,
+				{ ...older, loading: !!local.olderThreads?.[chatId]?.loading },
+			]),
 		),
 		threadMessages: Object.fromEntries(
 			Object.entries(local.threadMessages ?? {}).flatMap(

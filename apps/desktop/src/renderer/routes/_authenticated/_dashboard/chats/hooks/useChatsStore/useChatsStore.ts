@@ -295,8 +295,8 @@ export function useChatsStore(organizationId: string) {
 		const sync = startSync({
 			api,
 			realtimeUrl: REALTIME_URL,
-			onSnapshot: (fresh, confirmedClientIds) => {
-				store({ type: "refresh", fresh, confirmedClientIds });
+			onSnapshot: (fresh, confirmedClientIds, heardThreadIds) => {
+				store({ type: "refresh", fresh, confirmedClientIds, heardThreadIds });
 				setStatus({ kind: "ready" });
 			},
 			onLoadError: () =>

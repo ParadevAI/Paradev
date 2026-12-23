@@ -309,16 +309,28 @@ function applyToThread(
 	});
 }
 
-function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
-	const held = state.threadMessages?.[read.threadId];
-	const unread = (held?.messages ?? []).filter(
-		(message) => message.at > read.messageAt && message.authorId !== state.meId,
+/** The messages after a read of a thread; null when this client does not hold them all. */
+export function unreadAfter(
+	state: ChatState,
+	{ threadId, messageAt }: ApiThreadRead,
+): number | null {
+	const held = state.threadMessages?.[threadId];
+	const thread = findThread(state, threadId);
+	if ((!held || held.stale) && thread && messageAt < thread.lastActiveAt)
+		return null;
+	return (held?.messages ?? []).filter(
+		(message) => message.at > messageAt && message.authorId !== state.meId,
 	).length;
-	return withThreadFields(state, read.threadId, (thread) =>
-		thread.followed && thread.unread === unread
+}
+
+function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
+	const counted = unreadAfter(state, read);
+	return withThreadFields(state, read.threadId, (thread) => {
+		const unread = counted ?? thread.unread;
+		return thread.followed && thread.unread === unread
 			? thread
-			: { ...thread, followed: true, unread },
-	);
+			: { ...thread, followed: true, unread };
+	});
 }
 
 /**
