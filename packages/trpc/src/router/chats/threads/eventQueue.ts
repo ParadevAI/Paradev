@@ -33,10 +33,11 @@ import { inPlace, type Place, publishIn } from "./place";
 
 type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
 type TurnRow = typeof chatsTurns.$inferSelect;
-type Taker = Pick<TurnRow, "id" | "agentId"> & Place;
+type Taker = Pick<TurnRow, "id" | "agentId" | "automationRunId"> & Place;
+type Waiter = Pick<TurnRow, "agentId"> & Place;
 
-/** How many waiting events a turn takes together. */
-export const EVENTS_AT_ONCE = 10;
+/** How many events one turn handles, its own among them. More wait for the next turn. */
+const EVENTS_IN_TURN = 10;
 
 export const lockDev = (tx: Tx, agentId: string) =>
 	tx
@@ -45,7 +46,7 @@ export const lockDev = (tx: Tx, agentId: string) =>
 		.where(eq(chatsAgents.id, agentId))
 		.for("update");
 
-const isWaiting = (turn: Omit<Taker, "id">): SQL =>
+const isWaiting = (turn: Waiter): SQL =>
 	and(
 		eq(chatsTurns.agentId, turn.agentId),
 		inPlace(chatsTurns, turn),
@@ -85,7 +86,7 @@ const eventsWhere = (
 /** The Dev's event that waits longest in the thread. */
 export async function firstWaitingEvent(
 	tx: Pick<typeof dbWs, "select">,
-	turn: Omit<Taker, "id">,
+	turn: Waiter,
 ) {
 	const [first] = await eventsWhere(tx, isWaiting(turn)).limit(1);
 	return first ?? null;
@@ -97,7 +98,7 @@ export const ASKED_BY_PEOPLE: TurnRow["startedBy"][] = ["message", "answer"];
 /** The Dev's turn that a person waits for longest in the thread. */
 export async function firstAsked(
 	tx: Pick<typeof dbWs, "select">,
-	turn: Omit<Taker, "id">,
+	turn: Waiter,
 	now: Date,
 ) {
 	const [asked] = await tx
@@ -122,7 +123,7 @@ export async function firstAsked(
  * Under the Dev's row lock, as claims are, so an event is claimed by its own run or taken, never both. None while a
  * person's turn waits: each new event would make them wait longer.
  */
-async function takeEvents(turn: Taker, limit: number, now: Date) {
+async function takeEvents(turn: Taker, now: Date) {
 	return dbWs.transaction(async (tx) => {
 		await lockDev(tx, turn.agentId);
 		const [taker] = await tx
@@ -137,7 +138,13 @@ async function takeEvents(turn: Taker, limit: number, now: Date) {
 				),
 			);
 		if (!taker || (await firstAsked(tx, turn, now))) return [];
-		const events = await eventsWhere(tx, isWaiting(turn)).limit(limit);
+		const joined = await tx.$count(
+			chatsTurns,
+			eq(chatsTurns.joinedTurnId, turn.id),
+		);
+		const room = EVENTS_IN_TURN - joined - (turn.automationRunId ? 1 : 0);
+		if (room <= 0) return [];
+		const events = await eventsWhere(tx, isWaiting(turn)).limit(room);
 		if (events.length > 0)
 			await tx
 				.update(chatsTurns)
@@ -190,13 +197,11 @@ const REMINDER_ID = "events-not-reported";
 /** The events of a trigger's thread as what reaches a turn while it runs there: read before each model request. */
 export function eventSteering(
 	deps: Pick<TurnDeps, "turnRuns" | "now">,
-	turn: Taker & Pick<TurnRow, "automationRunId">,
-	/** `rows`: the session's log as the step found it. `starts`: the turn's own input is not in it yet. */
-	{ rows, starts }: { rows: TranscriptRow[]; starts: boolean },
+	turn: Taker,
+	/** The session's log as the step found it. */
+	rows: TranscriptRow[],
 ): Steering {
 	const given = new Set<string>();
-	let room =
-		starts && turn.automationRunId ? EVENTS_AT_ONCE - 1 : EVENTS_AT_ONCE;
 	let before: string[] | null = inputsOf(rows, turn.id);
 	let reminded = before.some((text) => text.startsWith(REMINDER));
 	const nowOf = () => deps.now?.() ?? new Date();
@@ -235,11 +240,9 @@ export function eventSteering(
 				(event) => !isLogged(event) && !given.has(event.id),
 			);
 			before = null;
-			const most = room - left.length;
-			room = EVENTS_AT_ONCE;
 			const next =
-				!reminded && most > 0 && found.length > taken.length
-					? await takeEvents(turn, most, nowOf())
+				!reminded && found.length > taken.length
+					? await takeEvents(turn, nowOf())
 					: [];
 			// Their own runs find them taken, and stop.
 			await Promise.all(next.map((event) => deps.turnRuns.free(event.id)));

@@ -39,6 +39,7 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { dispatchAutomation } = await import("../../automation/dispatch");
 const { chatsRouter } = await import("../chats");
+const { eventSteering } = await import("./eventQueue");
 const { reportEvent } = await import("../eventMessages");
 const { generateBoxKeys } = await import("../turns/box-tokens");
 const { claimTurn, enqueueTurn, finishTurn } = await import("../turns/engine");
@@ -431,7 +432,7 @@ test("of ten threads with an event, five run and five wait for one of them to en
 	expect((await claimTurn(deps, waiting.id)).kind).toBe("run");
 });
 
-test("twelve waiting events are read as ten and two by one turn, oldest first, and all end with it", async () => {
+test("of twelve waiting events a turn handles the ten oldest, and the next turn the other two", async () => {
 	const from = await trigger();
 	const turns = await eventTurns(from, `${REPO}#7`, 12);
 	const runs = inlineTurnRuns(() => deps);
@@ -456,7 +457,9 @@ test("twelve waiting events are read as ten and two by one turn, oldest first, a
 	);
 	expect(ended.map((turn) => turn.joinedTurnId)).toEqual([
 		null,
-		...Array(11).fill(turns[0]?.id),
+		...Array(9).fill(turns[0]?.id),
+		null,
+		turns[10]?.id,
 	]);
 	const outcomes = events.map(
 		({ eventStatus, eventNote }) => `${eventStatus}: ${eventNote}`,
@@ -584,6 +587,17 @@ test("a step that crashed before the log had its events gives them again, with o
 	await runFunctionStep(deps, first.id, 0, 2);
 	expect(prompts.map(eventsIn)).toEqual([3]);
 	expect((await turnOf(third)).joinedTurnId).toBe(first.id);
+});
+
+test("a turn that has its ten events takes no more at its next step", async () => {
+	const from = await trigger();
+	const [first] = await eventTurns(from, `${REPO}#7`, 10);
+	if (!first) throw new Error("no turn");
+	await claimTurn(deps, first.id);
+	const steering = eventSteering(deps, first, []);
+	expect(await steering.unread()).toHaveLength(9);
+	await eventTurn(from, `${REPO}#7`);
+	expect(await steering.unread()).toEqual([]);
 });
 
 test("a step that crashed after the log had its events does not give them again", async () => {

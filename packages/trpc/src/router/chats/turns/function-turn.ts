@@ -343,10 +343,7 @@ export async function runFunctionStep(
 		budgetMs: fn.budgetMs,
 		...(takes
 			? {
-					steering: eventSteering(deps, turn, {
-						rows: logged,
-						starts: !resumed,
-					}),
+					steering: eventSteering(deps, turn, logged),
 				}
 			: {}),
 		...(joinable
