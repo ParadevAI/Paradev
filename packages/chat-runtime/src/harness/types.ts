@@ -76,6 +76,10 @@ export interface HarnessAdapter {
 	stopBackgroundTask?(taskId: string): Promise<boolean>;
 	steerSubagent?(taskId: string, content: UserContent[]): Promise<boolean>;
 	backgroundSubagent?(taskId: string): Promise<boolean>;
+	/** The agent's MCP servers that wait for the user to sign in. */
+	mcpServersToSignIn?(): Promise<string[]>;
+	/** Resolves to the link to open, or null when the server needs no sign-in. */
+	signInMcpServer?(server: string): Promise<string | null>;
 	/**
 	 * Lists the harness's own sessions. Absent when this harness has no native
 	 * history. `supported: false` means the process answered but cannot list.

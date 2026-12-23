@@ -9823,6 +9823,9 @@ msgstr "Dokončete přihlášení k {account} v prohlížeči. Agent pak sám po
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokončete přihlášení do {agentLabel} v prohlížeči"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Dokončete přihlášení do {server} v prohlížeči"
+
 msgid "Finished"
 msgstr "Dokončeno"
 

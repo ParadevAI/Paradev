@@ -531,6 +531,29 @@ class FakeAcpAgent {
 				this.respond(frame.id as number, { messageId });
 			} else if (frame.method === "_session/async_task/stop") {
 				this.respond(frame.id as number, { stopped: true });
+			} else if (frame.method === "_session/mcp/status") {
+				this.respond(frame.id as number, {
+					servers: [
+						{ name: "linear", status: "needs-auth" },
+						{ name: "sentry", status: "connected" },
+					],
+				});
+			} else if (frame.method === "_session/mcp/sign_in") {
+				const links: Record<string, string> = {
+					linear: "https://mcp.linear.app/authorize",
+					hostile: "file:///etc/passwd",
+				};
+				const url = links[(frame.params as { server?: string }).server ?? ""];
+				if (url) this.respond(frame.id as number, { url });
+				else
+					this.deliver({
+						jsonrpc: "2.0",
+						id: frame.id,
+						error: {
+							code: -32603,
+							message: "Internal error: No OAuth metadata",
+						},
+					});
 			} else if (frame.method === "_sh.superset/subagent/background") {
 				if (this.refuseBackground) {
 					this.deliver({
@@ -3896,6 +3919,31 @@ describe("AcpAdapter on protocol v2", () => {
 				.filter((session) => session.backgroundTasks)
 				.at(-1)?.backgroundTasks,
 		).toEqual([]);
+
+		await adapter.dispose();
+	});
+
+	it("lists the MCP servers to sign in to and starts a sign-in", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "claude",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		expect(await adapter.mcpServersToSignIn()).toEqual([]);
+
+		collect(adapter.start({ cwd: "/repo" }), []);
+		await flush();
+
+		expect(await adapter.mcpServersToSignIn()).toEqual(["linear"]);
+		expect(await adapter.signInMcpServer("linear")).toBe(
+			"https://mcp.linear.app/authorize",
+		);
+		await expect(adapter.signInMcpServer("hostile")).rejects.toThrow(
+			"not a web page",
+		);
+		await expect(adapter.signInMcpServer("broken")).rejects.toThrow(
+			/^No OAuth metadata$/,
+		);
 
 		await adapter.dispose();
 	});

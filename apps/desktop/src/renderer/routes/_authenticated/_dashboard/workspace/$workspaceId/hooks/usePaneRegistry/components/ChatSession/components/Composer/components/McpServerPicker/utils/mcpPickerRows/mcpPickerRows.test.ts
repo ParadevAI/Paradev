@@ -66,6 +66,25 @@ describe("mcpPickerRows", () => {
 		);
 	});
 
+	it("keeps a server that waits for a sign-in among the usable ones", () => {
+		const rows = mcpPickerRows(
+			[
+				server({ name: "sentry" }),
+				server({ name: "linear-oauth", needsSignIn: true }),
+			],
+			[linear({ name: "exa", servers: ["exa"], connector: null })],
+			"",
+		);
+
+		expect(
+			rows.map((row) => [row.name, row.kind === "action" && row.action]),
+		).toEqual([
+			["linear-oauth", "sign-in"],
+			["sentry", false],
+			["exa", "install"],
+		]);
+	});
+
 	it("knows a server under any name by the plugin proxy URL it points at", () => {
 		const rows = mcpPickerRows(
 			[

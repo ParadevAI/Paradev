@@ -9823,6 +9823,9 @@ msgstr "브라우저에서 {account} 로그인을 완료하세요. 완료하면 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "브라우저에서 {server} 로그인을 완료하세요"
+
 msgid "Finished"
 msgstr "완료"
 

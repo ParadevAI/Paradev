@@ -9823,6 +9823,9 @@ msgstr "Termine o login em {account} no navegador. Depois o agente continua sozi
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Termine de entrar no {agentLabel} no navegador"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Termine de entrar no {server} no navegador"
+
 msgid "Finished"
 msgstr "Concluído"
 

@@ -9823,6 +9823,9 @@ msgstr "Rond het aanmelden bij {account} af in je browser. Daarna gaat de agent 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Rond het inloggen bij {agentLabel} af in je browser"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Rond het inloggen bij {server} af in je browser"
+
 msgid "Finished"
 msgstr "Voltooid"
 
