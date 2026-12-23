@@ -938,6 +938,7 @@ export const chatsRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await tasked(
 				deleteChatTask(
+					chatsTurnRuntime(),
 					{ kind: "user", userId: ctx.session.user.id },
 					input.taskId,
 				),

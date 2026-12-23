@@ -40,12 +40,19 @@ import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "../publish";
+import { dropTaskThread } from "../threads/drop-task-thread";
+import { threadsOn } from "../threads/flag";
+import { mainOf, type Place } from "../threads/place";
+import { findTaskThread, openTaskThread } from "../threads/task-thread";
+import type { ThreadRow } from "../threads/threads";
 import {
 	enqueueTaskTurn,
-	runtimeForTurn,
-	startRun,
+	runtimeIn,
+	startQueued,
+	stopFormerDev,
 	type TurnDeps,
 	TurnNotStarted,
+	turnFlags,
 } from "../turns/engine";
 import { loadRoster, type RosterDev } from "../turns/roster";
 import { formatTime, turnHeader } from "../turns/turn-header";
@@ -328,7 +335,25 @@ async function scheduleRun(
 	return true;
 }
 
-/** The task's Dev gets to work in the task's chat, if it is still there. False when it can't. */
+const threadsOnFor = (deps: TurnDeps | null, { task }: ChatTask) =>
+	threadsOn(deps?.flags ?? turnFlags, task.organizationId);
+
+const openThreadOf = ({ task, chat }: ChatTask) =>
+	openTaskThread({
+		id: task.id,
+		groupId: chat.groupId,
+		createdBy: task.creatorId,
+		createdByAgentId: chat.createdByAgentId,
+	});
+
+/** Where Devs work on the task and talk about it: its thread, or the main chat where threads are off. */
+async function placeOfWork(deps: TurnDeps, found: ChatTask): Promise<Place> {
+	if (!(await threadsOnFor(deps, found))) return mainOf(found.chat);
+	const { id } = await openThreadOf(found);
+	return { groupId: found.chat.groupId, threadId: id };
+}
+
+/** The task's Dev gets to work, if it is still in the task's chat. False when it can't. */
 async function startTaskWork(deps: TurnDeps, found: ChatTask) {
 	const agentId = found.chat.assigneeAgentId;
 	if (!agentId) return false;
@@ -347,17 +372,23 @@ async function startTaskWork(deps: TurnDeps, found: ChatTask) {
 		]);
 		return false;
 	}
+	const place = await placeOfWork(deps, found);
+	const { remind: reminds, scheduledAt } = found.chat;
+	const due =
+		scheduledAt !== null && scheduledAt <= (deps.now?.() ?? new Date());
+	// What a Dev posts goes to the thread, and a reminder is for the main chat.
+	if (place.threadId !== null && reminds && due) await remind(found);
 	await enqueueTaskTurn(deps, {
+		...place,
 		agentId,
-		groupId: found.chat.groupId,
 		taskId: found.task.id,
 		userId: found.task.creatorId,
 	});
 	return true;
 }
 
-/** "Reminder: <title>" in the task's chat with its card, mentioning who it is for. Once per `key`. */
-async function remind(found: ChatTask, key: string) {
+/** "Reminder: <title>" in the task's chat with its card, mentioning who it is for. Once for each time the task is set to. */
+async function remind(found: ChatTask) {
 	const who = found.task.assigneeId ?? found.task.creatorId;
 	const [message] = await db
 		.insert(chatsMessages)
@@ -365,7 +396,7 @@ async function remind(found: ChatTask, key: string) {
 			groupId: found.chat.groupId,
 			text: `Reminder: ${found.task.title} ${mentionToken({ kind: "user", id: who })}`,
 			taskId: found.task.id,
-			clientId: `reminder:${key}`,
+			clientId: `reminder:${found.task.id}:${found.chat.scheduledAt?.getTime()}`,
 		})
 		.onConflictDoNothing()
 		.returning();
@@ -381,12 +412,22 @@ async function remind(found: ChatTask, key: string) {
 /**
  * What a task needs after it is made or its who or when changed: a Dev
  * starts now unless the task has a later time, and a later time gets a run
- * that wakes then. Where nothing runs Devs, nothing is armed.
+ * that wakes then. A Dev's task has its thread from then on, and there a new
+ * Dev also takes over work in progress. Where nothing runs Devs, nothing is
+ * armed.
  */
-export async function armTask(deps: TurnDeps | null, taskId: string) {
+export async function armTask(
+	deps: TurnDeps | null,
+	taskId: string,
+	{ newDev = false }: { newDev?: boolean } = {},
+) {
 	if (!deps) return;
 	const found = await findChatTask(taskId);
 	if (!found || found.chat.seriesId || found.status === "done") return;
+	const place = found.chat.assigneeAgentId
+		? await placeOfWork(deps, found)
+		: mainOf(found.chat);
+	const takesOver = newDev && place.threadId !== null;
 	const at = runAt(found);
 	const later = at && at.getTime() > Date.now() ? at : null;
 	const version = found.chat.scheduleVersion;
@@ -400,12 +441,15 @@ export async function armTask(deps: TurnDeps | null, taskId: string) {
 				{ kind: "failed", text: "Its time could not be set; set it again" },
 			]);
 		}
+		// Started early by who had it before: its time starts only a task that is to do.
+		if (takesOver && found.status === "in_progress")
+			await setTaskStatus(found, "todo", null);
 		return;
 	}
 	// Its time is not to come: this is all that happens for it.
 	if (!(await claimTime(taskId, version))) return;
 	await handleClaimed(taskId, version, async () => {
-		if (found.chat.assigneeAgentId && found.status === "todo") {
+		if (found.chat.assigneeAgentId && (found.status === "todo" || takesOver)) {
 			await startTaskWork(deps, found);
 		}
 	}).catch((error: unknown) => {
@@ -441,13 +485,12 @@ export async function fireTask(
 
 async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 	const taskId = found.task.id;
-	const key = `${taskId}:${version}`;
-	if (!found.chat.assigneeAgentId) return remind(found, key);
+	if (!found.chat.assigneeAgentId) return remind(found);
 	if (!(found.chat.remind && found.chat.scheduledAt)) {
 		if (found.status === "todo") await startTaskWork(deps, found);
 		return;
 	}
-	if (!(await startTaskWork(deps, found))) return remind(found, key);
+	if (!(await startTaskWork(deps, found))) return remind(found);
 	// A reminder for a Dev runs each time its time is set, so the version moves on, handled.
 	await db
 		.update(chatsTasks)
@@ -748,6 +791,21 @@ async function actingOn(actor: TaskActor, taskId: string) {
 	return { found, chat };
 }
 
+/** The thread of any task of a chat, made when there is none and threads are on. */
+export async function threadOfTask(
+	deps: TurnDeps | null,
+	actor: TaskActor,
+	{ taskId, groupId }: { taskId: string; groupId: string },
+): Promise<ThreadRow> {
+	const { found } = await actingOn(actor, taskId);
+	if (found.chat.groupId !== groupId)
+		throw new TaskError(404, "not_found", "Task not found");
+	if (await threadsOnFor(deps, found)) return openThreadOf(found);
+	const thread = await findTaskThread(taskId);
+	if (!thread) throw new TaskError(404, "not_found", "Thread not found");
+	return thread;
+}
+
 async function editedBefore(found: ChatTask, actor: TaskActor, field: string) {
 	const [last] = await db
 		.select()
@@ -883,13 +941,27 @@ export async function updateChatTask(
 			.where(eq(chatsTasks.taskId, task.id));
 	}
 	await addNotes(found, actor, notes);
+	const formerDev = found.chat.assigneeAgentId;
+	if (
+		deps &&
+		formerDev &&
+		side.assigneeAgentId !== undefined &&
+		(await threadsOnFor(deps, found))
+	) {
+		const thread = await findTaskThread(task.id);
+		await stopFormerDev(deps, {
+			taskId: task.id,
+			threadId: thread?.id ?? null,
+			agentId: formerDev,
+		});
+	}
 	if (to) {
 		const current = await findChatTask(task.id);
 		if (current) await setTaskStatus(current, to, actor);
 	}
 	if (rearm) {
 		cancelRun(task.id);
-		await armTask(deps, task.id);
+		await armTask(deps, task.id, { newDev: Boolean(side.assigneeAgentId) });
 	}
 	const view = await publishTask(task.id);
 	if (!view) throw new TaskError(404, "not_found", "Task not found");
@@ -921,6 +993,12 @@ export async function startChatTask(
 	return view;
 }
 
+const answerInChat = (taskId: string) =>
+	`Act on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${taskId} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`;
+
+const answerInThread = (taskId: string) =>
+	`Act on it if it asks something of you: carry on with the task. Answer, or say what you did, with \`dev task comment ${taskId} "<note>"\`: they read the answer among the task's comments, which this thread shows too. So don't say it again with \`reply\`. If the comment needs nothing from you, do nothing.`;
+
 /** A person's comment on a task its Dev works on, as a turn for that Dev. */
 async function wakeForComment(
 	deps: TurnDeps,
@@ -950,22 +1028,23 @@ async function wakeForComment(
 		["Status", found.status],
 		["Time", formatTime(new Date())],
 	]);
-	const runtime = await runtimeForTurn(deps, agentId);
+	const place = await placeOfWork(deps, found);
+	const runtime = await runtimeIn(deps, agentId, place);
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
+			...place,
 			runtime,
 			agentId,
-			groupId: found.chat.groupId,
 			userId: by.id,
 			startedBy: "task_comment",
 			taskNoteId: note.id,
-			prompt: `${header}\n\n${by.name} commented on this task:\n${note.text}\n\nAct on it if it asks something of you: carry on with the task, and note what you did with \`dev task comment ${found.task.id} "<note>"\`. Tell the chat with \`reply\` only what people need to see. If the comment needs nothing from you, do nothing.`,
+			prompt: `${header}\n\n${by.name} commented on this task:\n${note.text}\n\n${place.threadId === null ? answerInChat(found.task.id) : answerInThread(found.task.id)}`,
 		})
-		.returning({ id: chatsTurns.id });
+		.returning();
 	if (!turn) return;
 	publishAutomationsChanged(found.chat.groupId);
-	await startRun(deps, turn.id).catch((error: unknown) => {
+	await startQueued(deps, turn).catch((error: unknown) => {
 		if (!(error instanceof TurnNotStarted)) throw error;
 	});
 }
@@ -999,8 +1078,12 @@ export async function chatTaskDetail(actor: TaskActor, taskId: string) {
 	return { task: taskView(found), activity };
 }
 
-/** Deletes the task and the messages that only carried its card. */
-export async function deleteChatTask(actor: TaskActor, taskId: string) {
+/** Deletes the task, its thread and the messages that only carried its card. */
+export async function deleteChatTask(
+	deps: TurnDeps | null,
+	actor: TaskActor,
+	taskId: string,
+) {
 	const { found } = await actingOn(actor, taskId);
 	const groupId = found.chat.groupId;
 	cancelRun(taskId);
@@ -1018,6 +1101,10 @@ export async function deleteChatTask(actor: TaskActor, taskId: string) {
 		.update(tasks)
 		.set({ deletedAt: new Date() })
 		.where(eq(tasks.id, taskId));
+	// Nobody sees the thread of a deleted task, so one that stays does not fail the delete.
+	await dropTaskThread(deps, taskId).catch((error: unknown) =>
+		console.error(`[chats] the thread of task ${taskId} stays:`, error),
+	);
 	const channel = chatsGroupChannel(groupId);
 	for (const card of cards) {
 		publishChats(channel, {

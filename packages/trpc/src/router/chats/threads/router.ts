@@ -15,6 +15,7 @@ import { notFound } from "../utils/errors";
 import { assertMember, memberThread } from "../utils/membership";
 import { cardTasks, olderMessages } from "../utils/messageLists";
 import { startThread } from "./memberThreads";
+import { ofTask } from "./of-task";
 import { inPlace } from "./place";
 import { readThread, threadsOfChat, threadViews } from "./threads";
 
@@ -58,6 +59,8 @@ export const chatsThreadsRouter = {
 			if (!thread) throw notFound("Thread not found");
 			return thread;
 		}),
+
+	ofTask,
 
 	/** Up to `limit` messages of the thread from before `beforeId`, or its newest, oldest first. */
 	messages: chatsProcedure

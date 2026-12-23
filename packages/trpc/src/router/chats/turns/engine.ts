@@ -42,11 +42,13 @@ import { publishAutomationsChanged } from "../devAutomations/utils/publishAutoma
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
 import {
+	failureIsOnTask,
 	markTaskStarted,
 	markTaskTurnEnded,
 	taskTurnText,
 } from "../tasks/task-turn";
 import { inPlace, mainOf, type Place, publishIn } from "../threads/place";
+import { threadTaskNote } from "../threads/task-thread";
 import { devOfThread, threadNote, touchThread } from "../threads/threads";
 import { messageView, sharedFiles, toQuestion, toUser } from "../views";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
@@ -367,6 +369,30 @@ export async function endTurnsIn(
 	await stopReplaced(deps, replaced);
 }
 
+/**
+ * A thread that is deleted: its turns queued or running end with no reply.
+ * Call it before the thread goes, which their rows go with.
+ */
+export async function endTurnsInThread(
+	deps: TurnDeps,
+	threadId: string,
+): Promise<void> {
+	const replaced = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: firstStopReason("deleted") })
+		.where(
+			and(
+				eq(chatsTurns.threadId, threadId),
+				inArray(chatsTurns.status, ["queued", "running"]),
+			),
+		)
+		.returning(replacedColumns);
+	await stopReplaced(deps, replaced);
+	// Their runs will find no row to finish, so the Dev would stay working.
+	for (const { id } of replaced)
+		await finishTurn(deps, id, { timedOut: false });
+}
+
 /** A turn superseded twice keeps the reason it was stopped for first. */
 const firstStopReason = (reason: ChatsTurnStopReason) =>
 	sql<ChatsTurnStopReason>`coalesce(${chatsTurns.stopReason}, ${reason})`;
@@ -388,7 +414,7 @@ export function runtimeForTurn(deps: Pick<TurnDeps, "flags">, agentId: string) {
 }
 
 /** `runtimeForTurn` in a place: a thread has a session of its own, which only a function turn keeps. */
-async function runtimeIn(
+export async function runtimeIn(
 	deps: Pick<TurnDeps, "flags">,
 	agentId: string,
 	{ threadId }: Pick<Place, "threadId">,
@@ -421,7 +447,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 			});
 			if (turn.taskId) {
 				await markTaskTurnEnded(
-					{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+					{ ...turn, taskId: turn.taskId },
 					{ error, superseded: false, answer: null },
 				).catch(() => {});
 			}
@@ -440,22 +466,21 @@ export async function startQueued(deps: TurnDeps, turn: TurnRow) {
 }
 
 /**
- * A task for a Dev: queues a turn in the task's chat, unless one for the
- * task is already queued or running. A task's turn neither cancels a
+ * A task for a Dev: queues a turn where the task is worked on, unless one for
+ * the task is already queued or running. A task's turn neither cancels a
  * message's turn nor is cancelled by one.
  */
 export async function enqueueTaskTurn(
 	deps: TurnDeps,
 	request: {
 		agentId: string;
-		groupId: string;
 		taskId: string;
 		userId: string | null;
-	},
+	} & Place,
 ): Promise<void> {
-	const runtime = await runtimeForTurn(deps, request.agentId);
+	const runtime = await runtimeIn(deps, request.agentId, request);
 	await endStaleTurns(deps, request.agentId);
-	const turnId = await dbWs.transaction(async (tx) => {
+	const turn = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })
 			.from(chatsAgents)
@@ -468,6 +493,9 @@ export async function enqueueTaskTurn(
 				and(
 					eq(chatsTurns.taskId, request.taskId),
 					inArray(chatsTurns.status, ["queued", "running"]),
+					request.threadId === null
+						? undefined
+						: eq(chatsTurns.superseded, false),
 				),
 			)
 			.limit(1);
@@ -475,11 +503,49 @@ export async function enqueueTaskTurn(
 		const [turn] = await tx
 			.insert(chatsTurns)
 			.values({ ...request, runtime, startedBy: "task" })
-			.returning({ id: chatsTurns.id });
+			.returning();
 		if (!turn) throw new Error("The turn was not stored");
-		return turn.id;
+		return turn;
 	});
-	if (turnId) await startRun(deps, turnId);
+	if (turn) await startQueued(deps, turn);
+}
+
+/**
+ * A task with a thread is taken from its Dev: the Dev's turns for the task and
+ * in its thread end with no reply, and its questions there close.
+ */
+export async function stopFormerDev(
+	deps: TurnDeps,
+	{
+		taskId,
+		threadId,
+		agentId,
+	}: { taskId: string; threadId: string | null; agentId: string },
+): Promise<void> {
+	const replaced = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
+		.where(
+			and(
+				eq(chatsTurns.agentId, agentId),
+				or(
+					eq(chatsTurns.taskId, taskId),
+					threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
+				),
+				inArray(chatsTurns.status, ["queued", "running"]),
+			),
+		)
+		.returning(replacedColumns);
+	await stopReplaced(deps, replaced);
+	await closeQuestions(
+		and(
+			eq(chatsQuestions.agentId, agentId),
+			or(
+				eq(chatsQuestions.taskId, taskId),
+				threadId === null ? undefined : eq(chatsQuestions.threadId, threadId),
+			),
+		),
+	);
 }
 
 /**
@@ -571,7 +637,7 @@ export async function claimTurn(
 		const onEvent = await settleTurnEvent(turn, settled);
 		if (error && turn.taskId) {
 			await markTaskTurnEnded(
-				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+				{ ...turn, taskId: turn.taskId },
 				{ error, superseded: false, answer: null },
 			).catch(unsaid);
 		}
@@ -1541,17 +1607,19 @@ function publishRunChanged(turn: TurnRow) {
 }
 
 /** A turn ended while waiting on a question: nobody will act on its answer. */
-async function closeTurnQuestions(turnId: string) {
+const closeTurnQuestions = (turnId: string) =>
+	closeQuestions(
+		and(
+			eq(chatsQuestions.turnId, turnId),
+			eq(chatsQuestions.turnWaiting, true),
+		),
+	);
+
+async function closeQuestions(which: SQL | undefined) {
 	const closed = await db
 		.update(chatsQuestions)
 		.set({ status: "cancelled" })
-		.where(
-			and(
-				eq(chatsQuestions.turnId, turnId),
-				eq(chatsQuestions.status, "open"),
-				eq(chatsQuestions.turnWaiting, true),
-			),
-		)
+		.where(and(which, eq(chatsQuestions.status, "open")))
 		.returning();
 	for (const question of closed) {
 		publishIn(question, {
@@ -1753,7 +1821,7 @@ async function turnText(
 	return turn.messageId
 		? await messageTurnText(turn, devs)
 		: turn.taskId
-			? await taskTurnText(turn.taskId, nowOf(deps))
+			? await taskTurnText(turn.taskId, turn.threadId, nowOf(deps))
 			: turn.prompt
 				? { text: turn.prompt, userId: turn.userId }
 				: null;
@@ -1828,13 +1896,14 @@ export async function functionTurnInput(
 	if (!opts.text)
 		return { turn, text: null, userId: turn.userId, chat: undefined };
 	const devs = loadRoster(turn.groupId);
-	const [prompt, chat, note] = await Promise.all([
+	const [prompt, chat, note, taskNote] = await Promise.all([
 		turnText(deps, turn, devs),
 		turnChat(turn, devs),
 		turn.threadId ? threadNote(turn.threadId) : null,
+		turn.threadId && !turn.taskId ? threadTaskNote(turn.threadId) : null,
 	]);
 	if (!prompt) return null;
-	const text = note ? `${prompt.text}\n\n${note}` : prompt.text;
+	const text = [prompt.text, note, taskNote].filter(Boolean).join("\n\n");
 	return { turn, text, userId: prompt.userId, chat };
 }
 
@@ -2170,7 +2239,7 @@ export async function finishTurn(
 		}
 		if (ended && turn.taskId) {
 			await markTaskTurnEnded(
-				{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+				{ ...turn, taskId: turn.taskId },
 				{ error, superseded: turn.superseded, answer: turn.answer },
 			).catch((failure: unknown) =>
 				console.error(
@@ -2325,8 +2394,10 @@ export async function postedInTurn(
 	return posted !== undefined;
 }
 
-const postNote = (turn: TurnRow, error: string) =>
-	postDevNote(turn, `couldn't reply: ${error}`, `turn-failed:${turn.id}`);
+async function postNote(turn: TurnRow, error: string) {
+	if (await failureIsOnTask(turn, error)) return;
+	await postDevNote(turn, `couldn't reply: ${error}`, `turn-failed:${turn.id}`);
+}
 
 /** A line about a Dev, shown as a note in its chat or thread: no author, centred. The same `clientId` posts once. */
 export async function postDevNote(
