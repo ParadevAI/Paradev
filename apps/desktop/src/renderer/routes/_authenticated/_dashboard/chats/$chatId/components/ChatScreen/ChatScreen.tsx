@@ -33,6 +33,7 @@ import {
 	WorkspacePreviewProvider,
 } from "../../providers/WorkspacePreviewProvider";
 import { ChatDetailsPanel, type InfoPage } from "../ChatDetailsPanel";
+import { chatDraft } from "../../../utils/chatDrafts";
 import { Conversation } from "../Conversation";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
 import { PagePanel } from "../PagePanel";
@@ -251,7 +252,15 @@ export function ChatScreen({
 
 	const rowRef = useRef<HTMLDivElement>(null);
 	const chatRef = useRef<HTMLDivElement>(null);
-	const startThread = () => openTab(tabsKey, newThreadId());
+	const mainPlace = useRef<number | null>(null);
+	const startThread = () => {
+		const closed = useThreadTabsStore.getState().closedNew[tabsKey];
+		const unsent = closed?.findLast(
+			(id) =>
+				!tabs.includes(id) && (chatDraft(id) || state?.threadMessages?.[id]),
+		);
+		openTab(tabsKey, unsent ?? newThreadId());
+	};
 	useThreadShortcuts({
 		enabled: hasThreads,
 		chatRef,
@@ -494,6 +503,7 @@ export function ChatScreen({
 							takesFocusKey={takesFocusKey}
 							intro={
 								<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
+							scrollPlace={mainPlace}
 									<ChatFace chat={chat} size={60} />
 									<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
 										{title}

@@ -90,17 +90,25 @@ export function ChatComposer({
 	// The composer has no way to empty itself, so dropping an edit mounts a new one.
 	const [draftEpoch, setDraftEpoch] = useState(0);
 	const editingText = editing?.text;
+	const editKey = `${draftKey}:edit`;
+	// The words of an edit that was on screen before, read before the composer reports its empty start.
+	const [changed] = useState(() =>
+		editing ? { text: editing.text, draft: chatDraft(editKey) } : null,
+	);
+	const resumed = useRef(changed);
 	const wasEditing = useRef(false);
 	useEffect(() => {
 		const endsEdit = editingText === undefined && wasEditing.current;
 		if (editingText !== undefined) {
 			wasEditing.current = true;
+			if (resumed.current?.text !== editingText) resumed.current = null;
 			composer.current?.restoreDraft(
-				draftOf(editingText, candidatesRef.current),
+				resumed.current?.draft ?? draftOf(editingText, candidatesRef.current),
 			);
 		} else if (wasEditing.current) {
 			// The edit ended some other way (a reply began, it was sent): its words must not stay to be sent as new.
 			wasEditing.current = false;
+			resumed.current = null;
 			setDraftEpoch((epoch) => epoch + 1);
 		}
 		if (autoFocus || endsEdit || editingText !== undefined)
@@ -217,9 +225,11 @@ export function ChatComposer({
 				autoFocus={autoFocus || draftEpoch > 0}
 				onDraftChange={(draft) => {
 					const text = draftText(draft.segments);
-					if (!isEditingRef.current) {
-						keepChatDraft(draftKey, text.trim() === "" ? null : draft);
-					}
+					const isEmpty = text.trim() === "" && draft.attachments.length === 0;
+					keepChatDraft(
+						isEditingRef.current ? editKey : draftKey,
+						isEmpty ? null : draft,
+					);
 					onTextChange(text);
 				}}
 				onSubmit={(payload) => {

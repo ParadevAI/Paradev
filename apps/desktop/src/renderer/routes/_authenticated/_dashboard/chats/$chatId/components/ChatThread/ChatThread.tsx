@@ -10,6 +10,7 @@ import { cn } from "@superset/ui/utils";
 import {
 	Fragment,
 	type ReactNode,
+	type RefObject,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -48,6 +49,8 @@ interface ChatThreadProps {
 	showsWork: (devId: string) => boolean;
 	/** Loads what a running turn did before what is shown of it. */
 	onLoadOlderWork?: (turnId: string) => void;
+	/** How far down the reader is, null at the bottom. Given from outside, it brings them back there. */
+	scrollPlace?: RefObject<number | null>;
 }
 
 /**
@@ -70,6 +73,7 @@ export function ChatThread({
 	failures,
 	showsWork,
 	onLoadOlderWork,
+	scrollPlace,
 }: ChatThreadProps) {
 	const messages = useMemo(
 		() => messagesAndThreadEvents(state, chatId),
@@ -89,7 +93,8 @@ export function ChatThread({
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
-	const nearBottom = useRef(true);
+	const ownPlace = useRef<number | null>(null);
+	const place = scrollPlace ?? ownPlace;
 	const anchor = useRef<{ firstId: string; height: number } | null>(null);
 	const firstId = messages[0]?.id;
 	const lastId = messages.at(-1)?.id;
@@ -108,15 +113,12 @@ export function ChatThread({
 		const scroller = scrollerRef.current;
 		if (!scroller) return;
 		const before = anchor.current;
-		if (
-			before &&
-			firstId &&
-			before.firstId !== firstId &&
-			!nearBottom.current
-		) {
-			scroller.scrollTop += scroller.scrollHeight - before.height;
-		} else if (nearBottom.current) {
+		if (place.current === null) {
 			scroller.scrollTop = scroller.scrollHeight;
+		} else if (!before) {
+			scroller.scrollTop = place.current;
+		} else if (firstId && before.firstId !== firstId) {
+			scroller.scrollTop += scroller.scrollHeight - before.height;
 		}
 		anchor.current = firstId
 			? { firstId, height: scroller.scrollHeight }
@@ -129,11 +131,11 @@ export function ChatThread({
 		const content = scroller?.firstElementChild;
 		if (!scroller || !content) return;
 		const observer = new ResizeObserver(() => {
-			if (nearBottom.current) scroller.scrollTop = scroller.scrollHeight;
+			if (place.current === null) scroller.scrollTop = scroller.scrollHeight;
 		});
 		observer.observe(content);
 		return () => observer.disconnect();
-	}, []);
+	}, [place]);
 
 	useEffect(() => {
 		const sentinel = sentinelRef.current;
@@ -154,8 +156,8 @@ export function ChatThread({
 			ref={scrollerRef}
 			onScroll={(event) => {
 				const el = event.currentTarget;
-				nearBottom.current =
-					el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+				const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+				place.current = below < NEAR_BOTTOM_PX ? null : el.scrollTop;
 			}}
 			className="min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
 		>
