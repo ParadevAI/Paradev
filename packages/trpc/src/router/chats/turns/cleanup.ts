@@ -6,10 +6,9 @@ import {
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { settleTurnEvent } from "../eventMessages";
-import { publishChats } from "../publish";
+import { publishIn } from "../threads/place";
 import { boxClientIfUp } from "./box-exec";
 import { stopUnlessWorking, type TurnDeps } from "./engine";
 import { scheduleIdleStop } from "./idle-stop";
@@ -271,13 +270,14 @@ export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 			id: chatsTurns.id,
 			agentId: chatsTurns.agentId,
 			groupId: chatsTurns.groupId,
+			threadId: chatsTurns.threadId,
 			automationRunId: chatsTurns.automationRunId,
 			superseded: chatsTurns.superseded,
 			answer: chatsTurns.answer,
 		});
 	for (const turn of lost) {
 		await settleTurnEvent(turn, { error: "the server restarted" });
-		publishChats(chatsGroupChannel(turn.groupId), {
+		publishIn(turn, {
 			type: "turn.ended",
 			devId: turn.agentId,
 			groupId: turn.groupId,

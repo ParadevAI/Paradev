@@ -3,8 +3,10 @@ import { stub } from "../../../../test/stub";
 
 type Event = { type: string } & Record<string, unknown>;
 const published: { channel: string; event: Event }[] = [];
+let failsOn: string | null = null;
 stub(await import("../publish"), {
 	publishChats: (channel: string, event: Event) => {
+		if (event.type === failsOn) throw new Error("realtime is down");
 		published.push({ channel, event });
 	},
 });
@@ -148,6 +150,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	threadsFlag = true;
+	failsOn = null;
 	setChatsTurnRuntime(deps);
 });
 
@@ -444,4 +447,60 @@ test("with the flag off no thread starts and the apps are given none", async () 
 			.from(chatsThreads)
 			.where(eq(chatsThreads.groupId, groupId)),
 	).toEqual([]);
+});
+
+test("starting a thread tells the writer's other devices that they have read it", async () => {
+	const { groupId } = await oneToOne();
+	const { thread, message } = await start(groupId, "aside");
+	expect(
+		published.filter(({ event }) => event.type === "thread.read"),
+	).toMatchObject([
+		{
+			channel: chatsUserChannel(OWNER),
+			event: { read: { threadId: thread.id, messageId: message.id } },
+		},
+	]);
+});
+
+test("a message in a thread wakes the Dev also when it could not be counted as read", async () => {
+	const { groupId, devId } = await oneToOne();
+	const { thread } = await start(groupId, "aside");
+	failsOn = "thread.read";
+	const { message } = await owner.sendMessage({
+		groupId,
+		threadId: thread.id,
+		text: "and one more thing",
+	});
+	expect((await turnsIn(thread.id)).at(-1)).toMatchObject({
+		agentId: devId,
+		messageId: message.id,
+	});
+});
+
+test("a thread's title follows its first message when that is edited or deleted", async () => {
+	const { groupId } = await oneToOne();
+	const { thread, message } = await start(groupId, "The code is 1234");
+	const next = await owner.sendMessage({
+		groupId,
+		threadId: thread.id,
+		text: "Rotate it",
+	});
+	const title = async () =>
+		(await owner.threads.get({ threadId: thread.id })).title;
+	const edit = (messageId: string, text: string) =>
+		owner.editMessage({ messageId, text });
+
+	await edit(message.id, "The code is secret");
+	expect(await title()).toBe("The code is secret");
+	await edit(next.message.id, "Rotate the code");
+	expect(await title()).toBe("The code is secret");
+	await owner.deleteMessage({ messageId: message.id });
+	expect(await title()).toBe("Rotate the code");
+	await owner.deleteMessage({ messageId: next.message.id });
+	expect(await title()).toBe("");
+	expect(
+		published
+			.filter(({ event }) => event.type === "thread.renamed")
+			.map(({ event }) => event.title),
+	).toEqual(["The code is secret", "Rotate the code", ""]);
 });
