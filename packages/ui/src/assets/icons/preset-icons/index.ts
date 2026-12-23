@@ -31,8 +31,6 @@ import pdevIcon from "./pdev.svg";
 import pdevWhiteIcon from "./pdev-white.svg";
 import piIcon from "./pi.svg";
 import piWhiteIcon from "./pi-white.svg";
-import polygraphIcon from "./polygraph.svg";
-import polygraphWhiteIcon from "./polygraph-white.svg";
 import supersetIcon from "./superset.svg";
 import ufoIcon from "./ufo.svg";
 import ufoWhiteIcon from "./ufo-white.svg";
@@ -60,7 +58,6 @@ export const PRESET_ICONS: Record<string, PresetIconSet> = {
 	omp: { light: ompIcon, dark: ompIcon },
 	pdev: { light: pdevIcon, dark: pdevWhiteIcon },
 	pi: { light: piIcon, dark: piWhiteIcon },
-	polygraph: { light: polygraphIcon, dark: polygraphWhiteIcon },
 	superset: { light: supersetIcon, dark: supersetIcon },
 	ufo: { light: ufoIcon, dark: ufoWhiteIcon },
 	"cursor-agent": { light: cursorAgentIcon, dark: cursorAgentIcon },
@@ -123,8 +120,6 @@ export {
 	opencodeWhiteIcon,
 	piIcon,
 	piWhiteIcon,
-	polygraphIcon,
-	polygraphWhiteIcon,
 	supersetIcon,
 	ufoIcon,
 	ufoWhiteIcon,

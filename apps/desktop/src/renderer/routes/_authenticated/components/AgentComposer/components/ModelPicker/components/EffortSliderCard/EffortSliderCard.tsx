@@ -1,7 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import { SPEED_FAST, SPEED_ULTRAFAST } from "@superset/chat/core";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { Slider } from "@superset/ui/slider";
 import { cn } from "@superset/ui/utils";
+import { FastForward } from "lucide-react";
 import { useState } from "react";
 import { LuBrain, LuZap } from "react-icons/lu";
 import { TraitToggle } from "./components/TraitToggle";
@@ -11,16 +13,18 @@ const SNAP_MOTION_CLASS =
 
 export function EffortSliderCard({
 	effort,
-	fast,
+	speed,
 	thinking,
 	onSelect,
 }: {
 	effort: SessionConfigOption;
-	fast: SessionConfigOption | undefined;
+	speed: SessionConfigOption | undefined;
 	thinking?: SessionConfigOption;
 	onSelect: (configId: string, value: string) => void;
 }) {
 	const { t } = useLingui();
+	const offers = (tier: string) =>
+		speed?.options.some((entry) => entry.id === tier);
 	const levels = effort.options;
 	const lastIndex = Math.max(levels.length - 1, 0);
 	const settledIndex = Math.max(
@@ -38,14 +42,15 @@ export function EffortSliderCard({
 		<div className="px-1 pt-0.5 pb-1" data-slot="effort-slider-card">
 			<div className="grid grid-cols-[1fr_minmax(0,max-content)_1fr] items-center gap-1">
 				<div className="flex min-h-6 justify-start">
-					{fast ? (
+					{speed && offers(SPEED_FAST) ? (
 						<TraitToggle
 							icon={(on) => (
 								<LuZap className={cn("size-3.5", on && "fill-current")} />
 							)}
 							label={t({ message: "Fast" })}
 							onSelect={onSelect}
-							option={fast}
+							option={speed}
+							value={SPEED_FAST}
 						/>
 					) : null}
 				</div>
@@ -53,7 +58,17 @@ export function EffortSliderCard({
 					{levels[index]?.label ?? effort.label}
 				</span>
 				<div className="flex min-h-6 justify-end">
-					{thinking ? (
+					{speed && offers(SPEED_ULTRAFAST) ? (
+						<TraitToggle
+							icon={(on) => (
+								<FastForward className={cn("size-3.5", on && "fill-current")} />
+							)}
+							label={t({ message: "Ultrafast" })}
+							onSelect={onSelect}
+							option={speed}
+							value={SPEED_ULTRAFAST}
+						/>
+					) : thinking ? (
 						<TraitToggle
 							icon={() => <LuBrain className="size-3.5" />}
 							label={t({ message: "Thinking" })}

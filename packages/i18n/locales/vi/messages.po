@@ -23517,6 +23517,9 @@ msgstr "Kiểu chữ và hành vi con trỏ dùng trong khung terminal V2."
 msgid "Typography used in V2 editors and diff views."
 msgstr "Kiểu chữ dùng trong trình soạn thảo và khung diff V2."
 
+msgid "Ultrafast"
+msgstr "Siêu nhanh"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Không thể kiểm tra cập nhật. Vui lòng kiểm tra kết nối internet."
 

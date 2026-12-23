@@ -45,9 +45,6 @@ describe("AGENT_MODEL_SUPPORT", () => {
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
 				expect(entry.modelFlag).toBeNull();
-			} else if (entry.presetId === "polygraph") {
-				// polygraph's dropdown picks the harness it launches, not a model
-				expect(entry.modelFlag).toBe("--agent");
 			} else {
 				expect(entry.modelFlag).toBe("--model");
 			}
@@ -268,20 +265,6 @@ describe("buildAgentModelArgs", () => {
 				model,
 			]);
 		}
-	});
-
-	it("builds polygraph harness args for every supported harness", () => {
-		for (const harness of ["claude", "codex", "opencode"]) {
-			expect(buildAgentModelArgs("polygraph", harness)).toEqual([
-				"--agent",
-				harness,
-			]);
-		}
-	});
-
-	it("omits the polygraph harness flag when unset", () => {
-		expect(buildAgentModelArgs("polygraph", undefined)).toEqual([]);
-		expect(buildAgentModelArgs("polygraph", "")).toEqual([]);
 	});
 
 	it("builds OMP model args for configured roles and exact models", () => {

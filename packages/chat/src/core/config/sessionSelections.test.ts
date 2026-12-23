@@ -35,3 +35,21 @@ test("fast mode is a selection by its id, not its category", () => {
 		fast: "on",
 	});
 });
+
+test("the merged speed option is the fast selection, and its tier is the value", () => {
+	const speed = {
+		id: "speed",
+		label: "Speed",
+		category: "speed",
+		currentValue: "ultrafast",
+		options: [
+			{ id: "off", label: "Off" },
+			{ id: "on", label: "Fast mode" },
+			{ id: "ultrafast", label: "Ultrafast mode" },
+		],
+	};
+	expect(selectionCategoryOf(speed)).toBe("fast");
+	expect(sessionSelections({ status: "idle", configOptions: [speed] })).toEqual(
+		{ fast: "ultrafast" },
+	);
+});

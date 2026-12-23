@@ -23517,6 +23517,9 @@ msgstr "Tipografi dan perilaku kursor yang dipakai di panel terminal V2."
 msgid "Typography used in V2 editors and diff views."
 msgstr "Tipografi yang dipakai di editor dan tampilan diff V2."
 
+msgid "Ultrafast"
+msgstr "Ultracepat"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Tidak bisa memeriksa pembaruan. Silakan periksa koneksi internet Anda."
 

@@ -3,7 +3,13 @@ import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type ChatSelections,
+	isToggleOption,
 	type SelectionCategory,
+	SPEED_CATEGORY,
+	SPEED_FAST,
+	SPEED_OFF,
+	SPEED_OPTION_ID,
+	SPEED_ULTRAFAST,
 	selectionCategoryOf,
 } from "@superset/chat/core";
 import type {
@@ -124,6 +130,12 @@ import {
 const LATEST_PROTOCOL_VERSION = 2;
 
 const FAST_CONFIG_ID = "fast";
+/** Codex lists each speed tier as a toggle in the speed category and runs one at a time. */
+const SPEED_VALUE_OF_TOGGLE: Record<string, string> = {
+	[FAST_CONFIG_ID]: SPEED_FAST,
+	"fast-mode": SPEED_FAST,
+	"ultrafast-mode": SPEED_ULTRAFAST,
+};
 /** claude-agent-acp's picker for the main-thread agent persona, listed when a repository defines custom agents. */
 const AGENT_PERSONA_CONFIG_ID = "agent";
 const TOGGLE_ON = "on";
@@ -584,6 +596,11 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnReply = "";
 	private turnUsedTools = false;
 	private modelSetSinceStart = false;
+	private speedPickedSinceStart = false;
+	/** The options as the agent last listed them, without a pick it has not answered. */
+	private reportedConfigOptions: SessionConfigOption[] = [];
+	/** The agent's toggle for each value of the merged speed option. */
+	private speedToggleIds = new Map<string, string>();
 	private picksBeforeContextReset: ChatSelections | null = null;
 	/** The picks a context reset is setting again; a newer user pick removes its field. */
 	private restoringPicks: ChatSelections | null = null;
@@ -956,14 +973,42 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
-	setConfigOption(
+	setConfigOption(configId: string, value: string): Promise<boolean> {
+		const picked = this.configOptions.find((option) => option.id === configId);
+		if (picked && selectionCategoryOf(picked) === "fast")
+			this.speedPickedSinceStart = true;
+		return this.requestConfigOption(configId, value);
+	}
+
+	/** The agent's own option and value for a pick; the merged speed option stands for its toggles. */
+	private agentConfigValue(
+		configId: string,
+		value: string,
+	): { configId: string; value: string } | undefined {
+		if (configId !== SPEED_OPTION_ID || this.speedToggleIds.size === 0)
+			return { configId, value };
+		if (value !== SPEED_OFF) {
+			const toggleId = this.speedToggleIds.get(value);
+			return toggleId ? { configId: toggleId, value: TOGGLE_ON } : undefined;
+		}
+		const shown = this.configOptions.find(
+			(option) => option.id === configId,
+		)?.currentValue;
+		// With no tier on, the agent still answers a toggle set to off with its speed.
+		const [anyToggleId] = this.speedToggleIds.values();
+		const toggleId = this.speedToggleIds.get(shown ?? SPEED_OFF) ?? anyToggleId;
+		return toggleId ? { configId: toggleId, value: TOGGLE_OFF } : undefined;
+	}
+
+	private requestConfigOption(
 		configId: string,
 		value: string,
 		quiet = false,
 	): Promise<boolean> {
 		const client = this.client;
 		const sessionId = this.sessionId;
-		if (!client || !sessionId) return Promise.resolve(false);
+		const sent = this.agentConfigValue(configId, value);
+		if (!client || !sessionId || !sent) return Promise.resolve(false);
 		const previous = this.configOptions;
 		const changesModel = previous.some(
 			(option) => option.id === configId && option.category === "model",
@@ -983,7 +1028,8 @@ export class AcpAdapter implements HarnessAdapter {
 		const previousModeId =
 			configId === this.modeConfigId ? this.modeId : undefined;
 		// A value the agent does not list shows only after the agent takes it.
-		if (changed?.options.some((entry) => entry.id === value)) {
+		const listed = changed?.options.some((entry) => entry.id === value);
+		if (listed) {
 			this.configOptions = previous.map((option) =>
 				option.id === configId ? { ...option, currentValue: value } : option,
 			);
@@ -992,16 +1038,15 @@ export class AcpAdapter implements HarnessAdapter {
 				...(configId === this.modeConfigId ? { modeId: value } : {}),
 			});
 		}
-		const isBoolean = this.booleanConfigIds.has(configId);
 		const request = client.request(
 			"session/set_config_option",
 			{
 				sessionId,
-				configId,
-				...(isBoolean
-					? { type: "boolean", value: value === TOGGLE_ON }
+				configId: sent.configId,
+				...(this.booleanConfigIds.has(sent.configId)
+					? { type: "boolean", value: sent.value === TOGGLE_ON }
 					: {
-							value,
+							value: sent.value,
 							...(this.negotiatedVersion >= 2 ? { type: "id" } : {}),
 						}),
 			},
@@ -1015,9 +1060,17 @@ export class AcpAdapter implements HarnessAdapter {
 					this.emitNotice("error", unconfirmedSelectionMessage(error));
 					return;
 				}
-				this.configOptions = previous;
+				// Only this pick is undone: other options may have changed since.
+				const reported = this.reportedConfigOptions.find(
+					(option) => option.id === configId,
+				);
+				this.configOptions = this.configOptions.map((option) =>
+					listed && option.id === configId && option.currentValue === value
+						? { ...option, currentValue: reported?.currentValue }
+						: option,
+				);
 				this.emitSession({
-					configOptions: previous,
+					configOptions: this.configOptions,
 					...(previousModeId ? { modeId: previousModeId } : {}),
 				});
 				if (
@@ -1031,6 +1084,12 @@ export class AcpAdapter implements HarnessAdapter {
 			});
 		return request.then(
 			() => {
+				// A speed is saved for later chats, so a reply that lists another speed does not count.
+				const reported = this.configOptions.find(
+					(option) => option.id === configId,
+				);
+				if (category === "fast" && reported?.currentValue !== value)
+					return false;
 				if (changesModel) {
 					this.unavailableStartModel = undefined;
 					this.modelSetSinceStart = true;
@@ -2498,15 +2557,49 @@ export class AcpAdapter implements HarnessAdapter {
 		this.sendCustomAnswer();
 	}
 
+	/** Clients get the agent's speed toggles as one option, with a value for each tier. */
+	private mergeSpeedToggles(
+		options: SessionConfigOption[],
+	): SessionConfigOption[] {
+		const toggles = options.filter(
+			(option) => option.category === SPEED_CATEGORY && isToggleOption(option),
+		);
+		const tierOf = (toggle: SessionConfigOption) =>
+			SPEED_VALUE_OF_TOGGLE[toggle.id] ?? toggle.id;
+		this.speedToggleIds = new Map(
+			toggles.map((toggle) => [tierOf(toggle), toggle.id]),
+		);
+		const first = toggles[0];
+		if (!first) return options;
+		const active = toggles.find((toggle) => toggle.currentValue === TOGGLE_ON);
+		const speed: SessionConfigOption = {
+			id: SPEED_OPTION_ID,
+			label: "Speed",
+			category: SPEED_CATEGORY,
+			currentValue: active ? tierOf(active) : SPEED_OFF,
+			options: [
+				{ id: SPEED_OFF, label: "Off" },
+				...toggles.map((toggle) => ({
+					id: tierOf(toggle),
+					label: toggle.label,
+				})),
+			],
+		};
+		return options.flatMap((option) =>
+			option === first ? [speed] : toggles.includes(option) ? [] : [option],
+		);
+	}
+
 	private handleConfigOptions(raw: unknown): void {
 		const parsed = acpConfigOptionUpdateSchema.safeParse(raw);
 		if (!parsed.success) return;
 		this.booleanConfigIds = new Set();
-		this.configOptions = parsed.data.configOptions.flatMap((option) => {
+		const listed = parsed.data.configOptions.flatMap((option) => {
 			const id = option.configId ?? option.id;
 			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
 			if (option.type === "boolean") {
-				if (id !== FAST_CONFIG_ID) return [];
+				if (id !== FAST_CONFIG_ID && option.category !== SPEED_CATEGORY)
+					return [];
 				this.booleanConfigIds.add(id);
 				return [
 					{
@@ -2546,6 +2639,8 @@ export class AcpAdapter implements HarnessAdapter {
 				},
 			];
 		});
+		this.configOptions = this.mergeSpeedToggles(listed);
+		this.reportedConfigOptions = this.configOptions;
 		const mode = this.options.clientApprovalModes
 			? undefined
 			: this.configOptions.find((option) => option.category === "mode");
@@ -2635,13 +2730,13 @@ export class AcpAdapter implements HarnessAdapter {
 		const listed = option.options.some((entry) => entry.id === wanted);
 		if (listed) {
 			if (option.currentValue === wanted) return Promise.resolve(wanted);
-			return this.setConfigOption(option.id, wanted).then((taken) =>
+			return this.requestConfigOption(option.id, wanted).then((taken) =>
 				taken ? wanted : undefined,
 			);
 		}
 		if (!named || category === "mode" || category === "fast")
 			return Promise.resolve(undefined);
-		return this.setConfigOption(option.id, wanted, true).then((taken) => {
+		return this.requestConfigOption(option.id, wanted, true).then((taken) => {
 			if (!taken) return undefined;
 			const reported = current();
 			return reported !== option && reported?.currentValue
@@ -2674,16 +2769,13 @@ export class AcpAdapter implements HarnessAdapter {
 				: undefined;
 		});
 		this.trackSelection(effort);
-		// Fast mode also belongs to the model. It waits for effort too: a refused
-		// setting rolls back every option to before it was sent.
+		// The speed tiers on offer belong to the model too. A speed the user picked meanwhile stays.
 		const fast = wanted.fast
-			? effort
-					.then(() => model)
-					.then((modelId) =>
-						modelId || !wanted.modelId
-							? this.applyStartSelection("fast", wanted.fast)
-							: undefined,
-					)
+			? model.then((modelId) =>
+					(modelId || !wanted.modelId) && !this.speedPickedSinceStart
+						? this.applyStartSelection("fast", wanted.fast)
+						: undefined,
+				)
 			: Promise.resolve(undefined);
 		if (wanted.fast) this.trackSelection(fast);
 		const mode = this.applyStartSelection("mode", wanted.modeId);
@@ -2744,6 +2836,7 @@ export class AcpAdapter implements HarnessAdapter {
 					? this.awaitStartOptions(wanted, defaults)
 					: Promise.resolve({});
 		this.modelSetSinceStart = false;
+		this.speedPickedSinceStart = false;
 		const confirmed = configured.then((taken) => {
 			if (!this.modelSetSinceStart)
 				this.unavailableStartModel =

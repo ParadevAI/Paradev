@@ -23517,6 +23517,9 @@ msgstr "V2 terminal panellerinde kullanılan tipografi ve imleç davranışı."
 msgid "Typography used in V2 editors and diff views."
 msgstr "V2 düzenleyicilerde ve fark görünümlerinde kullanılan tipografi."
 
+msgid "Ultrafast"
+msgstr "Çok hızlı"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Güncellemeler denetlenemiyor. Lütfen internet bağlantınızı kontrol edin."
 

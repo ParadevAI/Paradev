@@ -23517,6 +23517,9 @@ msgstr "Типографика и поведение курсора в пане�
 msgid "Typography used in V2 editors and diff views."
 msgstr "Типографика в редакторах V2 и просмотре diff."
 
+msgid "Ultrafast"
+msgstr "Сверхбыстрый"
+
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "Не удалось проверить обновления. Проверьте подключение к интернету."
 

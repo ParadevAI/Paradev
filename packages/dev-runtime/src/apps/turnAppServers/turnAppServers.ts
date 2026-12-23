@@ -37,20 +37,15 @@ export function turnTokenSource(
 }
 
 /** pi-mcp's StreamableHttpTransport, from the copy of pi that runs the session. */
-export type AppTransport<Auth, Transport> = new (options: {
+export type AppTransport<Transport> = new (options: {
 	url: string;
 	headers?: Record<string, string>;
-	authProvider?: Auth | undefined;
 	fetch: (url: string | URL, init?: RequestInit) => Promise<Response>;
 }) => Transport;
 
-export interface TurnAppServers<Auth, Transport> {
+export interface TurnAppServers<Transport> {
 	servers: McpServerEntry[];
-	createTransport: (
-		entry: McpServerEntry,
-		cwd: string,
-		authProvider: Auth | undefined,
-	) => Transport;
+	createTransport: (entry: McpServerEntry) => Transport;
 	extension: ToolCallIds["extension"];
 }
 
@@ -101,10 +96,11 @@ function calledTool(
  * The Dev's apps as MCP servers for a turn's step in the API, and the transport pi connects them with.
  * Each request to the API names the chat and carries a turn token that is still valid, and a
  * tool call names its call id. `extension` is the pi extension that keeps those ids.
+ * pi's own auth provider is not used: it keeps sign-ins in the home directory, which is read-only on Vercel.
  */
-export function turnAppServers<Auth, Transport>(input: {
+export function turnAppServers<Transport>(input: {
 	apps: TurnApp[];
-	transport: AppTransport<Auth, Transport>;
+	transport: AppTransport<Transport>;
 	apiUrl: string;
 	chatId: string;
 	turnToken: () => Promise<TurnToken>;
@@ -112,7 +108,7 @@ export function turnAppServers<Auth, Transport>(input: {
 	now?: () => number;
 	fetch?: typeof fetch;
 	calls?: ToolCallIds;
-}): TurnAppServers<Auth, Transport> {
+}): TurnAppServers<Transport> {
 	const calls = input.calls ?? toolCallIds();
 	const api = apiBase(input.apiUrl);
 	const token = turnTokenSource(input.turnToken, input);
@@ -128,11 +124,7 @@ export function turnAppServers<Auth, Transport>(input: {
 			scope: "extension",
 		}),
 	);
-	const createTransport: TurnAppServers<Auth, Transport>["createTransport"] = (
-		entry,
-		_cwd,
-		authProvider,
-	) => {
+	const createTransport = (entry: McpServerEntry) => {
 		if (!("url" in entry.config) || !entry.config.url.startsWith(api)) {
 			throw new Error(
 				`MCP server "${entry.name}": only the API's app routes run in a turn's step`,
@@ -141,7 +133,6 @@ export function turnAppServers<Auth, Transport>(input: {
 		return new input.transport({
 			url: entry.config.url,
 			headers: entry.config.headers,
-			authProvider,
 			fetch: async (url, init) => {
 				const headers = headersOf(init?.headers);
 				headers.set(TURN_TOKEN_HEADER, await token());

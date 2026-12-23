@@ -8,7 +8,7 @@ import {
 	buildAgentModelArgs,
 	buildAgentModelEnv,
 	getAgentEffortSupport,
-	getAgentModelSupport,
+	getAgentLaunchModelSupport,
 	getAgentModeSupport,
 	isWellFormedOptionId,
 	resolveAgentLaunchPresetId,
@@ -194,7 +194,7 @@ export function validateAgentModelSelection(
 ): void {
 	if (!model) return;
 
-	const support = getAgentModelSupport(presetId);
+	const support = getAgentLaunchModelSupport(presetId);
 	if (!support) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
