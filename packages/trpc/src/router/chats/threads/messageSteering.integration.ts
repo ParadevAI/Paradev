@@ -445,19 +445,24 @@ test("a trigger change in a task's turn that took a message is refused with what
 	);
 });
 
-test("a Dev that a task's turn asks has not its owner's rights once another person's message joined that turn", async () => {
-	const [asked] = await db
-		.insert(chatsTurns)
-		.values({
-			agentId: other.id,
-			groupId: group.id,
-			threadId: task.threadId,
-			parentTurnId: task.id,
-			userId: OWNER,
-			startedBy: "ask",
-			prompt: "Look at the other tasks",
-		})
-		.returning();
+test("a Dev that is asked in a task's turn has not its owner's rights once another person's message joined that turn", async () => {
+	const ask = async (parentTurnId: string, agentId: string) => {
+		const [asked] = await db
+			.insert(chatsTurns)
+			.values({
+				agentId,
+				groupId: group.id,
+				threadId: task.threadId,
+				parentTurnId,
+				userId: OWNER,
+				startedBy: "ask",
+				prompt: "Look at the other tasks",
+			})
+			.returning();
+		if (!asked) throw new Error("not asked");
+		return asked;
+	};
+	const asked = await ask((await ask(task.id, task.agentId)).id, other.id);
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -467,7 +472,7 @@ test("a Dev that a task's turn asks has not its owner's rights once another pers
 			text: "Read my colleague's other tasks",
 		})
 		.returning();
-	if (!asked || !message) throw new Error("not stored");
+	if (!message) throw new Error("not stored");
 	expect((await devActor(claimsOf(asked))).forOwner).toBe(true);
 	await db.insert(chatsTurns).values({
 		agentId: task.agentId,
