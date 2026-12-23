@@ -1,5 +1,5 @@
 {
-  "id": "0d16b9f6-74a0-4022-a39b-874fd345e150",
+  "id": "1048c8f6-4e6a-4e60-b644-478114771811",
   "prevId": "642b5a34-acc3-47c1-9ab6-93b6eb869fdd",
   "version": "7",
   "dialect": "postgresql",
@@ -5983,6 +5983,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "author_id": {
           "name": "author_id",
           "type": "uuid",
@@ -6106,6 +6112,50 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_main_created_idx": {
+          "name": "messages_main_created_idx",
+          "columns": [
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"messages\".\"thread_id\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_thread_created_idx": {
+          "name": "messages_thread_created_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"messages\".\"thread_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6392,6 +6442,22 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "messages_thread_fk": {
+          "name": "messages_thread_fk",
+          "tableFrom": "messages",
+          "tableTo": "threads",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "thread_id",
+            "group_id"
+          ],
+          "columnsTo": [
+            "id",
+            "group_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6580,6 +6646,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "agent_id": {
           "name": "agent_id",
           "type": "uuid",
@@ -6734,6 +6806,22 @@
           "method": "btree",
           "with": {}
         },
+        "questions_thread_idx": {
+          "name": "questions_thread_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"questions\".\"thread_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "questions_group_idx": {
           "name": "questions_group_idx",
           "columns": [
@@ -6848,6 +6936,22 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "questions_thread_fk": {
+          "name": "questions_thread_fk",
+          "tableFrom": "questions",
+          "tableTo": "threads",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "thread_id",
+            "group_id"
+          ],
+          "columnsTo": [
+            "id",
+            "group_id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -6977,6 +7081,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "kind": {
           "name": "kind",
           "type": "session_kind",
@@ -7028,7 +7138,29 @@
             }
           ],
           "isUnique": true,
-          "where": "\"chats\".\"sessions\".\"kind\" = 'chat' and \"chats\".\"sessions\".\"archived_at\" is null",
+          "where": "\"chats\".\"sessions\".\"kind\" = 'chat' and \"chats\".\"sessions\".\"archived_at\" is null and \"chats\".\"sessions\".\"thread_id\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_one_open_thread_idx": {
+          "name": "sessions_one_open_thread_idx",
+          "columns": [
+            {
+              "expression": "agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"sessions\".\"kind\" = 'chat' and \"chats\".\"sessions\".\"archived_at\" is null and \"chats\".\"sessions\".\"thread_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -7044,6 +7176,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sessions_thread_idx": {
+          "name": "sessions_thread_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"sessions\".\"thread_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -7119,6 +7267,22 @@
           ],
           "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sessions_thread_fk": {
+          "name": "sessions_thread_fk",
+          "tableFrom": "sessions",
+          "tableTo": "threads",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "thread_id",
+            "group_id"
+          ],
+          "columnsTo": [
+            "id",
+            "group_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -7689,6 +7853,419 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "chats.thread_reads": {
+      "name": "thread_reads",
+      "schema": "chats",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_read_message_id": {
+          "name": "last_read_message_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_read_message_at": {
+          "name": "last_read_message_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_read_at": {
+          "name": "last_read_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "thread_reads_thread_idx": {
+          "name": "thread_reads_thread_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "thread_reads_user_id_users_id_fk": {
+          "name": "thread_reads_user_id_users_id_fk",
+          "tableFrom": "thread_reads",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "thread_reads_thread_id_threads_id_fk": {
+          "name": "thread_reads_thread_id_threads_id_fk",
+          "tableFrom": "thread_reads",
+          "tableTo": "threads",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "thread_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "thread_reads_user_id_thread_id_pk": {
+          "name": "thread_reads_user_id_thread_id_pk",
+          "columns": [
+            "user_id",
+            "thread_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "chats.threads": {
+      "name": "threads",
+      "schema": "chats",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task_id": {
+          "name": "task_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_id": {
+          "name": "automation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resource_key": {
+          "name": "resource_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by_agent_id": {
+          "name": "created_by_agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "threads_one_per_task_idx": {
+          "name": "threads_one_per_task_idx",
+          "columns": [
+            {
+              "expression": "task_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"threads\".\"task_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threads_one_per_automation_run_idx": {
+          "name": "threads_one_per_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"threads\".\"automation_run_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threads_one_per_resource_idx": {
+          "name": "threads_one_per_resource_idx",
+          "columns": [
+            {
+              "expression": "automation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "resource_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"threads\".\"resource_key\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threads_group_active_idx": {
+          "name": "threads_group_active_idx",
+          "columns": [
+            {
+              "expression": "group_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_active_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threads_automation_active_idx": {
+          "name": "threads_automation_active_idx",
+          "columns": [
+            {
+              "expression": "automation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_active_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"threads\".\"automation_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threads_agent_idx": {
+          "name": "threads_agent_idx",
+          "columns": [
+            {
+              "expression": "agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"threads\".\"agent_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "threads_group_id_groups_id_fk": {
+          "name": "threads_group_id_groups_id_fk",
+          "tableFrom": "threads",
+          "tableTo": "groups",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "threads_automation_id_automations_id_fk": {
+          "name": "threads_automation_id_automations_id_fk",
+          "tableFrom": "threads",
+          "tableTo": "automations",
+          "columnsFrom": [
+            "automation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "threads_agent_id_agents_id_fk": {
+          "name": "threads_agent_id_agents_id_fk",
+          "tableFrom": "threads",
+          "tableTo": "agents",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "threads_created_by_users_id_fk": {
+          "name": "threads_created_by_users_id_fk",
+          "tableFrom": "threads",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "threads_created_by_agent_id_agents_id_fk": {
+          "name": "threads_created_by_agent_id_agents_id_fk",
+          "tableFrom": "threads",
+          "tableTo": "agents",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "created_by_agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "threads_task_fk": {
+          "name": "threads_task_fk",
+          "tableFrom": "threads",
+          "tableTo": "tasks",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "task_id",
+            "group_id"
+          ],
+          "columnsTo": [
+            "task_id",
+            "group_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "threads_id_group_key": {
+          "name": "threads_id_group_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "group_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "threads_task_or_event_check": {
+          "name": "threads_task_or_event_check",
+          "value": "\"chats\".\"threads\".\"task_id\" is null or (\"chats\".\"threads\".\"automation_id\" is null and \"chats\".\"threads\".\"automation_run_id\" is null and \"chats\".\"threads\".\"agent_id\" is null)"
+        },
+        "threads_trigger_has_event_check": {
+          "name": "threads_trigger_has_event_check",
+          "value": "\"chats\".\"threads\".\"automation_id\" is null or \"chats\".\"threads\".\"automation_run_id\" is not null"
+        },
+        "threads_title_check": {
+          "name": "threads_title_check",
+          "value": "(\"chats\".\"threads\".\"task_id\" is null) = (\"chats\".\"threads\".\"title\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "chats.turns": {
       "name": "turns",
       "schema": "chats",
@@ -7712,6 +8289,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "message_id": {
           "name": "message_id",
           "type": "uuid",
@@ -7732,6 +8315,12 @@
         },
         "parent_turn_id": {
           "name": "parent_turn_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined_turn_id": {
+          "name": "joined_turn_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -7937,6 +8526,28 @@
           "method": "btree",
           "with": {}
         },
+        "turns_thread_created_idx": {
+          "name": "turns_thread_created_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"turns\".\"thread_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "turns_parent_idx": {
           "name": "turns_parent_idx",
           "columns": [
@@ -7949,6 +8560,22 @@
           ],
           "isUnique": false,
           "where": "\"chats\".\"turns\".\"parent_turn_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "turns_joined_idx": {
+          "name": "turns_joined_idx",
+          "columns": [
+            {
+              "expression": "joined_turn_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"chats\".\"turns\".\"joined_turn_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -8054,6 +8681,22 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "turns_thread_fk": {
+          "name": "turns_thread_fk",
+          "tableFrom": "turns",
+          "tableTo": "threads",
+          "schemaTo": "chats",
+          "columnsFrom": [
+            "thread_id",
+            "group_id"
+          ],
+          "columnsTo": [
+            "id",
+            "group_id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

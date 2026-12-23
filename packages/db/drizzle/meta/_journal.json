@@ -1615,22 +1615,8 @@
     {
       "idx": 230,
       "version": "7",
-      "when": 1798043178621,
-      "tag": "0230_chats_tasks_group_key",
-      "breakpoints": true
-    },
-    {
-      "idx": 231,
-      "version": "7",
-      "when": 1798043181808,
-      "tag": "0231_chats_threads",
-      "breakpoints": true
-    },
-    {
-      "idx": 232,
-      "version": "7",
-      "when": 1798043185089,
-      "tag": "0232_chats_thread_columns",
+      "when": 1798044296003,
+      "tag": "0230_chats_threads",
       "breakpoints": true
     }
   ]
