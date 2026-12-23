@@ -26,6 +26,7 @@ import {
 	desc,
 	eq,
 	gt,
+	gte,
 	inArray,
 	isNotNull,
 	isNull,
@@ -1178,10 +1179,12 @@ const noCardInThread = ({ threadId }: Place, clientId: AnyPgColumn) =>
  * Messages this Dev's turns in the chat were answering when a newer message
  * replaced them, since its last reply there. A replaced turn posts nothing,
  * so without this the restarted turn answers only the newest message.
+ * Work that was stopped stays stopped, with the messages it took up again.
  */
 async function interrupted(agentId: string, message: { id: string } & Place) {
 	const reply = alias(chatsMessages, "last_reply");
 	const started = alias(chatsTurns, "started_turn");
+	const stopped = alias(chatsTurns, "stopped_turn");
 	const lastReplyAt = db
 		.select({ at: sql`max(${reply.createdAt})` })
 		.from(reply)
@@ -1217,6 +1220,20 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 				eq(chatsTurns.superseded, true),
 				isNull(chatsTurns.taskId),
 				ne(chatsMessages.id, message.id),
+				notExists(
+					db
+						.select({ id: stopped.id })
+						.from(stopped)
+						.where(
+							and(
+								eq(stopped.agentId, agentId),
+								inPlace(stopped, message),
+								eq(stopped.stopReason, "cancelled"),
+								isNotNull(stopped.messageId),
+								gte(stopped.createdAt, chatsTurns.createdAt),
+							),
+						),
+				),
 				sql`${chatsMessages.createdAt} > coalesce((${lastReplyAt}), '-infinity'::timestamptz)`,
 			),
 		)

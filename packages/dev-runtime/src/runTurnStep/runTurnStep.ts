@@ -102,6 +102,7 @@ import {
 	helperBash,
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
+import { sentText } from "../threads/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -268,16 +269,19 @@ async function chatPostNote(
 	call: InterruptedCall,
 ) {
 	if (!chat) return undefined;
+	if (call.name === THREADS_TOOL) {
+		if (!chat.threads) return undefined;
+		const sent = await chat.threads.resume(call.id);
+		return sent
+			? `it went through. ${sentText("Its message is in", sent)}\nDo not send it or start the thread again.`
+			: "it posted no message. Call it again if you still need it.";
+	}
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	if (call.name === TRIGGERS_TOOL)
 		return found
 			? "the change was made, and its card is in the chat. Do not make it again."
 			: "it changed nothing.";
-	if (call.name === THREADS_TOOL)
-		return found
-			? "its message was posted in the thread. Do not send it or start the thread again."
-			: "it posted no message. Call it again if you still need it.";
 	return found
 		? `it was posted (message ${found.messageId}). Do not post it again.`
 		: "it was not posted.";

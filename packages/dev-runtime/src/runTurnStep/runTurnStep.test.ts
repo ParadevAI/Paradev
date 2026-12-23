@@ -570,6 +570,72 @@ describe("runTurnStep", () => {
 		expect(chat.replies).toEqual(["Hi"]);
 	});
 
+	test("a message to a thread cut off by a throw is finished on retry, and the note says who acts on it", async () => {
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
+		const { box } = fakeBox();
+		const calls: string[] = [];
+		const sent = {
+			thread: {
+				id: "3f2a81c0-0000-4000-8000-000000000000",
+				title: "Pay the rent",
+				state: "waiting" as const,
+				about: "started by you",
+				lastActiveAt: "2026-12-22T09:14:00.000Z",
+				link: "https://app.test/chats/c1/threads/3f2a81c0",
+			},
+			actedOnBy: "you",
+			closedQuestions: [],
+		};
+		const unused = async () => {
+			throw new Error("not called");
+		};
+		let note = "";
+		const input = stepInput({
+			sessionLog: log,
+			box,
+			chatActions: {
+				...fakeChat().actions,
+				threads: {
+					list: unused,
+					read: unused,
+					start: unused,
+					stop: unused,
+					send: async (_id, _text, toolCallId) => {
+						calls.push(`send ${toolCallId}`);
+						return sent;
+					},
+					resume: async (toolCallId) => {
+						calls.push(`resume ${toolCallId}`);
+						return sent;
+					},
+				},
+			},
+			model: await scriptedModel([
+				fauxAssistantMessage(
+					[
+						fauxToolCall(
+							"threads",
+							{ action: "send", id: "3f2a81c0", message: "Pay it" },
+							{ id: "c1" },
+						),
+					],
+					{ stopReason: "toolUse" },
+				),
+				fauxAssistantMessage(""),
+				(context) => {
+					note = contextText(context);
+					return fauxAssistantMessage("");
+				},
+			]),
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		await runTurnStep({ ...input, turn: { ...input.turn, attempt: 1 } });
+		expect(calls).toEqual(["send c1", "resume c1"]);
+		expect(note).toContain("Its message is in 3f2a81c0  Pay the rent");
+		expect(note).toContain("You act on it there");
+		expect(note).toContain("Do not send it or start the thread again");
+	});
+
 	test("a retried step after a wait sends the helpers' results once", async () => {
 		const RESULTS = "## Your agents finished\nThe audit found 3 bugs.";
 		let failNext = false;

@@ -24,6 +24,8 @@ export interface ThreadActions {
 	send(id: string, text: string, toolCallId: string): Promise<SentToThread>;
 	start(text: string, toolCallId: string): Promise<SentToThread>;
 	stop(id: string): Promise<StoppedThread>;
+	/** Finishes a send or a start that was cut off before its result; null when it posted no message. */
+	resume(toolCallId: string): Promise<SentToThread | null>;
 }
 
 const ThreadsParams = Type.Object({

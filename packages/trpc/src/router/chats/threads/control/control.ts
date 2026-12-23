@@ -71,11 +71,14 @@ import { threadLink } from "../threadLink";
 import {
 	announceThread,
 	devOfThread,
+	followThread,
+	needsAnswer,
 	openThread,
 	type ThreadRow,
 	taskNotDeleted,
 	titleFrom,
 	touchThread,
+	unanswered,
 } from "../threads";
 
 type MessageRow = typeof chatsMessages.$inferSelect;
@@ -187,13 +190,7 @@ function stateSql(now: Date): SQL<ThreadState> {
 		db
 			.select({ id: chatsQuestions.id })
 			.from(chatsQuestions)
-			.where(
-				and(
-					eq(chatsQuestions.threadId, chatsThreads.id),
-					eq(chatsQuestions.status, "open"),
-					gt(chatsQuestions.expiresAt, now),
-				),
-			),
+			.where(and(eq(chatsQuestions.threadId, chatsThreads.id), needsAnswer)),
 	);
 	return sql<ThreadState>`case when ${asks} then 'needs-you' when ${turnThat("running")} then 'running' when ${turnThat("queued")} then 'waiting' else 'done' end`;
 }
@@ -343,12 +340,6 @@ export async function readThread(
 	};
 }
 
-/** An expired question still takes an answer, until it has one. */
-const unanswered = and(
-	inArray(chatsQuestions.status, ["open", "expired"]),
-	isNull(chatsQuestions.answer),
-);
-
 /** Closes the cards of a Dev's unanswered questions in a thread, and returns what they asked. */
 async function closeQuestions(
 	place: Place,
@@ -417,34 +408,100 @@ async function postedBy(claims: BoxClaims, toolCallId: string | undefined) {
 	return message ?? null;
 }
 
-/** The Dev's turn on a message, for the person this turn acts for. A repeated call finds it queued already. */
+/**
+ * What follows a message this turn posted in a thread: people see it, the
+ * questions it answers close, and the thread's Dev gets its turn on it. A
+ * repeated call does all of it again until that turn is queued, and nothing
+ * after. Returns what the closed questions asked.
+ */
 async function actOn(
 	deps: TurnDeps,
 	claims: BoxClaims,
+	thread: ThreadRow,
 	message: MessageRow,
-	agentId: string,
-) {
+	dev: RosterDev | null,
+): Promise<string[]> {
 	const [queued] = await db
 		.select({ id: chatsTurns.id })
 		.from(chatsTurns)
 		.where(eq(chatsTurns.messageId, message.id))
 		.limit(1);
-	if (queued) return;
+	if (queued) return [];
+	const { userId } = claims;
+	const place = { groupId: thread.groupId, threadId: thread.id };
+	if (message.clientId?.startsWith(START_KEY)) {
+		await announceThread(thread, message);
+	} else {
+		publishIn(place, {
+			type: "message.created",
+			message: await messageView(message),
+			task: null,
+		});
+		await touchThread(place);
+	}
+	// So that the answer there is unread for the person it was sent for.
+	if (userId)
+		await followThread(userId, message).catch((error: unknown) =>
+			console.error(
+				`[chats] thread ${thread.id}: ${userId} does not follow it:`,
+				error,
+			),
+		);
+	if (!dev) return [];
+	const closed = await closeQuestions(
+		place,
+		dev.id,
+		userId
+			? or(
+					isNull(chatsQuestions.forUserId),
+					eq(chatsQuestions.forUserId, userId),
+				)
+			: isNull(chatsQuestions.forUserId),
+	);
 	await enqueueTurn(deps, {
-		agentId,
-		groupId: message.groupId,
-		threadId: message.threadId,
+		...place,
+		agentId: dev.id,
 		messageId: message.id,
-		userId: claims.userId,
+		userId,
 	});
+	return closed;
 }
 
-const publishMessage = async (message: MessageRow) =>
-	publishIn(message, {
-		type: "message.created",
-		message: await messageView(message),
-		task: null,
-	});
+async function sentTo(
+	deps: TurnDeps,
+	claims: BoxClaims,
+	thread: ThreadRow,
+	message: MessageRow,
+	dev: RosterDev | null,
+): Promise<SentToThread> {
+	const closedQuestions = await actOn(deps, claims, thread, message, dev);
+	return {
+		thread: await devThread(deps, claims, thread.id),
+		actedOnBy: dev ? (dev.id === claims.agentId ? "you" : dev.name) : null,
+		closedQuestions,
+	};
+}
+
+/**
+ * Finishes a send or a start whose step stopped before it had a result: its
+ * message may be posted with no turn on it. Null when it posted none.
+ */
+export async function resumeSent(
+	deps: TurnDeps,
+	claims: BoxClaims,
+	toolCallId: string,
+): Promise<SentToThread | null> {
+	const message = await postedBy(claims, toolCallId);
+	if (!message?.threadId) return null;
+	const { kind } = await controllingTurn(deps, claims, { changes: true });
+	const thread = await threadIn(claims, message.threadId);
+	const { devs } = await chatForDev(
+		{ groupId: thread.groupId, threadId: thread.id },
+		1,
+	);
+	const dev = await actingDev(claims, kind, thread, devs);
+	return sentTo(deps, claims, thread, message, dev);
+}
 
 /** Posts the Dev's message in a thread; the thread's Dev acts on it. It closes the questions the turn's person could answer there. */
 export async function sendToThread(
@@ -473,55 +530,36 @@ export async function sendToThread(
 		.returning();
 	const message = posted ?? (await postedBy(claims, toolCallId));
 	if (!message) throw new Error("The message was not stored");
-	if (posted) {
-		await publishMessage(posted);
-		await touchThread(place);
-	}
-	const closedQuestions = dev
-		? await closeQuestions(
-				place,
-				dev.id,
-				claims.userId
-					? or(
-							isNull(chatsQuestions.forUserId),
-							eq(chatsQuestions.forUserId, claims.userId),
-						)
-					: isNull(chatsQuestions.forUserId),
-			)
-		: [];
-	if (dev) await actOn(deps, claims, message, dev.id);
-	return {
-		thread: await devThread(deps, claims, thread.id),
-		actedOnBy: dev ? (dev.id === claims.agentId ? "you" : dev.name) : null,
-		closedQuestions,
-	};
+	return sentTo(deps, claims, thread, message, dev);
 }
 
 /** Each start of a turn takes the next of its numbered keys, and a chat has a key once: so starts at the same time keep to the limit. */
-const startKey = (turnId: string, n: number) => `thread-start:${turnId}:${n}`;
+const START_KEY = "thread-start:";
+const startKey = (turnId: string, n: number) => `${START_KEY}${turnId}:${n}`;
 
 async function openNext(
 	claims: BoxClaims,
 	text: string,
 	toolCallId: string | undefined,
-): Promise<{ message: MessageRow; opened: ThreadRow | null }> {
+): Promise<{ thread: ThreadRow; message: MessageRow }> {
 	const title = await titleFrom(text);
 	for (let tries = 0; tries <= STARTS_MAX; tries++) {
 		const again = await postedBy(claims, toolCallId);
-		if (again) return { message: again, opened: null };
+		if (again?.threadId)
+			return { thread: await threadIn(claims, again.threadId), message: again };
 		const [started] = await db
 			.select({ n: count() })
 			.from(chatsMessages)
 			.where(
 				and(
 					eq(chatsMessages.turnId, claims.turnId),
-					like(chatsMessages.clientId, "thread-start:%"),
+					like(chatsMessages.clientId, `${START_KEY}%`),
 				),
 			);
 		const n = (started?.n ?? 0) + 1;
 		if (n > STARTS_MAX) break;
 		try {
-			const { thread, message } = await openThread(
+			return await openThread(
 				{
 					groupId: claims.groupId,
 					agentId: claims.agentId,
@@ -536,7 +574,6 @@ async function openNext(
 					...(toolCallId ? { toolCallId } : {}),
 				},
 			);
-			return { message, opened: thread };
 		} catch (error) {
 			if (
 				!isUniqueViolation(error, "messages_group_client_idx") &&
@@ -565,18 +602,14 @@ export async function startThread(
 		{ groupId: claims.groupId, threadId: null },
 		1,
 	);
-	const { message, opened } = await openNext(
+	const { thread, message } = await openNext(
 		claims,
 		writeMentionTokens(text, { devs, people }),
 		toolCallId,
 	);
-	if (opened) await announceThread(opened, message);
-	await actOn(deps, claims, message, claims.agentId);
-	return {
-		thread: await devThread(deps, claims, message.threadId as string),
-		actedOnBy: "you",
-		closedQuestions: [],
-	};
+	const me = devs.find((dev) => dev.id === claims.agentId);
+	if (!me) throw refused(403, "no_dev", "You are not in this chat any more");
+	return sentTo(deps, claims, thread, message, me);
 }
 
 /** Ends the Dev's own work in a thread: its turns, its background work and its questions. */
@@ -652,4 +685,5 @@ export const stepThreads = (
 		sendToThread(deps, claims, id, { text }, toolCallId),
 	start: (text, toolCallId) => startThread(deps, claims, { text }, toolCallId),
 	stop: (id) => stopThread(deps, claims, id),
+	resume: (toolCallId) => resumeSent(deps, claims, toolCallId),
 });
