@@ -25,8 +25,8 @@ import { Type } from "typebox";
 import {
 	cardOpenText,
 	cardShownText,
-	HELPER_NO_CARD,
 	helperConnectText,
+	helperNoCard,
 	nobodyToConnectText,
 } from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
@@ -1529,7 +1529,7 @@ describe("an app the owner has not connected", () => {
 				apps: linearApp("mcp__paradev__plugins_request_connection"),
 			}),
 		);
-		expect(seen).toContain(HELPER_NO_CARD);
+		expect(seen).toContain(helperNoCard());
 		expect(seen).not.toContain("Ask the user to connect Linear.");
 	});
 

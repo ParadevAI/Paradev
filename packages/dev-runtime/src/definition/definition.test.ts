@@ -91,7 +91,7 @@ describe("a Dev's definition for a turn", () => {
 		expect(definition.boxEnv.HOME).toBe("/home/dev");
 	});
 
-	test("a group's Dev serves its group and gets no apps or plugin skills", () => {
+	test("a group's Dev serves its group and gets the apps and skills members turned on for it", () => {
 		const definition = buildDevDefinition(
 			input({
 				dev: { kind: "group", name: "Wren", description: "" },
@@ -103,11 +103,11 @@ describe("a Dev's definition for a turn", () => {
 			name: "Wren",
 			groupName: "Goa trip",
 		});
-		expect(definition.apps).toEqual([]);
-		expect(definition.skills).toEqual([SKETCHES]);
+		expect(definition.apps).toEqual(input({}).apps);
+		expect(definition.skills).toEqual(input({}).skills);
 	});
 
-	test("an added Dev gets no apps or plugin skills, and keeps its own skills", () => {
+	test("an added Dev keeps its own skills beside the ones of its apps", () => {
 		const definition = buildDevDefinition(
 			input({
 				dev: {
@@ -125,8 +125,8 @@ describe("a Dev's definition for a turn", () => {
 			groupName: "Team",
 			description: "Runs the standup.",
 		});
-		expect(definition.apps).toEqual([]);
-		expect(definition.skills).toEqual([SKETCHES, STANDUP]);
+		expect(definition.apps).toEqual(input({}).apps);
+		expect(definition.skills).toEqual([SKETCHES, CI_TRIAGE, STANDUP]);
 	});
 
 	test("a Dev whose plugin has no bundle at its version keeps the plugin's tools, without its skills", async () => {
