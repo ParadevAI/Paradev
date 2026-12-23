@@ -702,7 +702,7 @@ test("an expired sign-in stays listed as expired, whatever the reason, until it 
 
 test("disconnecting the last working account ends it, also when another account's sign-in expired", async () => {
 	const dev = await groupsDev();
-	await disconnectAs(await connected(PRIYA, "gmail"), "invalid_grant");
+	await disconnectAs(await connected(PRIYA, "gmail"), "needs_reauth");
 	const [first, last] = [
 		await account(PRIYA, "gmail"),
 		await account(PRIYA, "gmail"),
