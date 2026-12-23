@@ -75,6 +75,37 @@ test("something said in a thread the app does not hold brings the thread", async
 	expect(findThread(state(), "th1")).toMatchObject({ unread: 1 });
 });
 
+test("a person follows a thread that a Dev starts for them, even when their read of it comes first", async () => {
+	const { hear, state } = setup([], {
+		thread: async () => apiThread({ followed: true }),
+	});
+	hear({
+		type: "thread.read",
+		read: {
+			groupId: "g-me",
+			threadId: "th1",
+			messageId: "first",
+			messageAt: "2026-10-10T09:10:00.000Z",
+		},
+	});
+	hear({
+		type: "thread.created",
+		thread: apiThread(),
+		message: apiMessage({
+			id: "first",
+			threadId: "th1",
+			authorId: null,
+			authorDevId: "m-me",
+		}),
+	});
+	await settled();
+	hear(said("answer", "2026-10-10T09:30:00.000Z"));
+	expect(findThread(state(), "th1")).toMatchObject({
+		followed: true,
+		unread: 1,
+	});
+});
+
 test("the pages of threads go back from the last page, not from a thread opened by itself", async () => {
 	const asked: unknown[] = [];
 	const { sync, state } = setup([apiThread()], {

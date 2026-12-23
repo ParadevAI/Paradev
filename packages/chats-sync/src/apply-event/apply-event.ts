@@ -230,6 +230,10 @@ function applyToThreadEvents(
 	}
 }
 
+/** One who may answer a question and wrote after it has seen to it, though its card stays open: the server's `needsAnswer`. */
+const isAnsweredBy = (authorId: string | null, forUserId: string | null) =>
+	authorId !== null && (forUserId === null || forUserId === authorId);
+
 /** What an event in a thread changes on the thread itself; its messages change as a chat's do. */
 function applyToThread(
 	state: ChatState,
@@ -255,7 +259,9 @@ function applyToThread(
 					lastActiveAt: isNew ? message.at : thread.lastActiveAt,
 					questions: [
 						...thread.questions.filter(
-							({ id }) => !asked.some((question) => question.id === id),
+							({ id, forUserId }) =>
+								!asked.some((question) => question.id === id) &&
+								!(isNew && isAnsweredBy(message.authorId, forUserId)),
 						),
 						...asked,
 					],
@@ -263,6 +269,8 @@ function applyToThread(
 			}
 			case "question.answered":
 			case "question.closed":
+				if (event.question.status === "expired" && !event.question.answer)
+					return thread;
 				return {
 					...thread,
 					questions: thread.questions.filter(
