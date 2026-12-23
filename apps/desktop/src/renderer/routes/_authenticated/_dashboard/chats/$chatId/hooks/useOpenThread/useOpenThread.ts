@@ -4,7 +4,8 @@ import {
 	type SyncSignal,
 	type ThreadSync,
 } from "@superset/chats-sync";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isThreadGone } from "../../utils/isThreadGone";
 
 export interface ThreadLoad {
 	status: "loading" | "ready" | "error";
@@ -19,6 +20,8 @@ interface UseOpenThreadOptions {
 	subscribe:
 		| ((listener: (signal: SyncSignal) => void) => () => void)
 		| undefined;
+	/** The thread is not there for this person; without it, that is a failed load. */
+	onGone?: (threadId: string) => void;
 }
 
 /** Loads a thread on screen, and again when the app may have missed what came in it. */
@@ -27,8 +30,11 @@ export function useOpenThread({
 	threadId,
 	open,
 	subscribe,
+	onGone,
 }: UseOpenThreadOptions): ThreadLoad {
 	const [failedId, setFailedId] = useState<string | null>(null);
+	const gone = useRef(onGone);
+	gone.current = onGone;
 	const isNew = threadId !== null && isNewThread(threadId);
 	const held = threadId ? state?.threadMessages?.[threadId] : undefined;
 	const needsLoad =
@@ -40,7 +46,11 @@ export function useOpenThread({
 	useEffect(() => {
 		if (!needsLoad || !threadId || !open) return;
 		let isCurrent = true;
-		open(threadId).catch(() => isCurrent && setFailedId(threadId));
+		open(threadId).catch((error: unknown) => {
+			if (!isCurrent) return;
+			if (gone.current && isThreadGone(error)) gone.current(threadId);
+			else setFailedId(threadId);
+		});
 		return () => {
 			isCurrent = false;
 		};

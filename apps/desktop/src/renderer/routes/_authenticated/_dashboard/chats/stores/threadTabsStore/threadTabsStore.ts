@@ -22,6 +22,8 @@ interface ThreadTabsState {
 	active: Record<string, string>;
 	openTab: (key: string, tab: string) => void;
 	closeTab: (key: string, tab: string) => void;
+	/** Closes the tab of a thread that is gone. In front, it leads to the main conversation and not to its neighbour. */
+	dropTab: (key: string, tab: string) => void;
 	/** Shows an open tab, or the main conversation. */
 	showTab: (key: string, tab: string | null) => void;
 	/** The server made the thread that a new thread's tab stood for. */
@@ -80,6 +82,15 @@ export const useThreadTabsStore = create<ThreadTabsState>()(
 									: without(active, key),
 					};
 				}),
+			dropTab: (key, tab) =>
+				set(({ open, active }) => ({
+					open: withTabs(
+						open,
+						key,
+						(open[key] ?? NO_TABS).filter((entry) => entry !== tab),
+					),
+					active: active[key] === tab ? without(active, key) : active,
+				})),
 			showTab: (key, tab) =>
 				set(({ active }) => ({
 					active: tab ? { ...active, [key]: tab } : without(active, key),

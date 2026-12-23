@@ -28,6 +28,7 @@ interface ThreadConversationProps extends ConversationFrame {
 	chats: Pick<ChatsStore, "threadSync" | "threadTalks" | "live" | "turns">;
 	now: Date;
 	open: Pick<MessageActions, "details" | "openTask" | "openTrigger">;
+	onGone?: (threadId: string) => void;
 }
 
 /** One thread of a chat. A task's thread shows with its task: see `TaskConversation`. */
@@ -38,6 +39,7 @@ export function ThreadConversation({
 	chats,
 	now,
 	open,
+	onGone,
 	...frame
 }: ThreadConversationProps) {
 	const { t } = useLingui();
@@ -57,6 +59,7 @@ export function ThreadConversation({
 		threadId,
 		open: threadSync.open,
 		subscribe: live.subscribe,
+		onGone,
 	});
 	const controls = useConversation({
 		state: view,

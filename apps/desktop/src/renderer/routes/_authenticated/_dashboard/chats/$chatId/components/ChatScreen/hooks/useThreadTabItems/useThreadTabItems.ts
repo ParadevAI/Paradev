@@ -7,14 +7,13 @@ import {
 	threadStatus,
 	threadTitle,
 } from "@superset/chats-core";
-import { ApiError, isNewThread } from "@superset/chats-sync";
+import { isNewThread } from "@superset/chats-sync";
 import { useEffect, useRef } from "react";
 import type { IconType } from "react-icons";
 import { LuMessageSquare, LuSquareCheck } from "react-icons/lu";
 import { taskIdOfTab } from "../../../../../stores/threadTabsStore";
+import { isThreadGone } from "../../../../utils/isThreadGone";
 import { threadIcon } from "../../../../utils/threadIcon";
-
-const NOT_FOUND = 404;
 
 /** `needsYou`: an open question. `unread`: messages the person did not see. */
 export type ThreadMark = "needsYou" | "unread";
@@ -64,8 +63,7 @@ export function useThreadTabItems({
 		if (!missing || !look) return;
 		for (const id of missing.split(","))
 			look(id).catch((error: unknown) => {
-				if (error instanceof ApiError && error.status === NOT_FOUND)
-					gone.current(id);
+				if (isThreadGone(error)) gone.current(id);
 			});
 	}, [missing, look]);
 

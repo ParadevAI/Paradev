@@ -117,6 +117,11 @@ export function ChatScreen({
 		(tab: string) => closeTab(tabsKey, tab),
 		[closeTab, tabsKey],
 	);
+	const dropTab = useThreadTabsStore((store) => store.dropTab);
+	const drop = useCallback(
+		(tab: string) => dropTab(tabsKey, tab),
+		[dropTab, tabsKey],
+	);
 	const show = (tab: string | null) => showTab(tabsKey, tab);
 	const activeTaskId = activeTab
 		? (taskIdOfTab(activeTab) ??
@@ -245,7 +250,7 @@ export function ChatScreen({
 		tabs,
 		active: activeTab,
 		look: threadSync?.look,
-		onGone: close,
+		onGone: drop,
 	});
 	const loadMoreThreads = useCallback(
 		() => threadSync?.loadMore(chatId) ?? Promise.resolve(),
@@ -441,6 +446,7 @@ export function ChatScreen({
 							state={state}
 							chat={chat}
 							threadId={activeTab}
+							onGone={drop}
 							chats={chats}
 							now={now}
 							open={openInMessages}

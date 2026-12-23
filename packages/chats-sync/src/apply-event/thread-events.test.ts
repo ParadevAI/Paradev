@@ -219,6 +219,25 @@ test("a Dev at work in a thread does not show as working in the chat", () => {
 	expect(over.threads).toEqual({});
 });
 
+test("a message that a task's turn takes leaves the Dev at work on the task", () => {
+	const events = [
+		inside({ type: "turn.started", ...turn }),
+		inside({ type: "turn.queued", ...turn, turnId: "turn-2" }),
+		inside({ type: "turn.ended", ...turn, turnId: "turn-2" }),
+	];
+	const live = events.reduce(
+		(next, event) => liveTurnsReducer(next, { type: "event", event, at: 1 }),
+		EMPTY_LIVE,
+	);
+	const state = events.reduce(applyEvent, withThreads());
+	expect(threadTurns(live, "th1").active).toMatchObject([
+		{ turnId: "turn-1", phase: "running" },
+	]);
+	expect(findThread(state, "th1")?.turns).toMatchObject([
+		{ turnId: "turn-1", status: "running" },
+	]);
+});
+
 test("a bootstrap brings back the turns that run in threads and ends those that are over", () => {
 	const bootstrapped = (turns: ReturnType<typeof apiThread>["turns"]) => ({
 		type: "bootstrapped" as const,
