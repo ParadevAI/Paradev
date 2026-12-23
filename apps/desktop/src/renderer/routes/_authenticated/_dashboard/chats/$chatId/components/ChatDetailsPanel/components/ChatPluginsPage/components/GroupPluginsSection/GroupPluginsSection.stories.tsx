@@ -36,11 +36,11 @@ const meta = {
 		named: true,
 		meId: ME,
 		isGroupOwner: false,
-		inUse: [lent("linear", PRIYA, "Priya"), lent("notion", ME, "Harshith")],
+		inUse: [lent("linear", PRIYA, "Priya"), lent("notion", ME, "Sam")],
 		own: [
-			{ name: "github", displayName: "GitHub", accounts: ["harshith"] },
-			{ name: "linear", displayName: "Linear", accounts: ["harshith@a.test"] },
-			{ name: "notion", displayName: "Notion", accounts: ["harshith@a.test"] },
+			{ name: "github", displayName: "GitHub", accounts: ["sam"] },
+			{ name: "linear", displayName: "Linear", accounts: ["sam@a.test"] },
+			{ name: "notion", displayName: "Notion", accounts: ["sam@a.test"] },
 		],
 		hasLoadError: false,
 		onRetryLoad: fn(),
@@ -89,7 +89,7 @@ export const SaysWhatItSharesBeforeTurningOn: Story = {
 				{...args}
 				inUse={inUse}
 				onTurnOn={async (app) => {
-					setInUse([...(inUse ?? []), lent(app, ME, "Harshith")]);
+					setInUse([...(inUse ?? []), lent(app, ME, "Sam")]);
 					return args.onTurnOn(app);
 				}}
 			/>
