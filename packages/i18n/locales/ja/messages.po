@@ -2120,6 +2120,9 @@ msgstr "チームメンバー"
 msgid "A trigger started this thread"
 msgstr "トリガーがこのスレッドを開始しました"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "トリガーのイベントでも {devName} が開始され、その場合もあなたとして操作します。"
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
 

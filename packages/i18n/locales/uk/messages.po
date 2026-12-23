@@ -2114,6 +2114,9 @@ msgstr "учасник команди"
 msgid "A trigger started this thread"
 msgstr "Цей тред почав тригер"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Подія тригера теж може запустити {devName}, і Dev тоді теж діє від вашого імені."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Унікальний ідентифікатор вашої організації (створюється автоматично з назви)"
 

@@ -2120,6 +2120,9 @@ msgstr "un coéquipier"
 msgid "A trigger started this thread"
 msgstr "Un déclencheur a lancé ce fil"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "L'événement d'un déclencheur peut aussi lancer {devName}, qui agit alors également en votre nom."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identifiant unique pour votre organisation (généré automatiquement à partir du nom)"
 

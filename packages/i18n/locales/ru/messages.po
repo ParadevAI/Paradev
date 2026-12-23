@@ -2120,6 +2120,9 @@ msgstr "участник команды"
 msgid "A trigger started this thread"
 msgstr "Эту ветку начал триггер"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Событие триггера тоже может запустить {devName}, и Dev тогда тоже действует от вашего имени."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Уникальный идентификатор организации (генерируется из названия)"
 

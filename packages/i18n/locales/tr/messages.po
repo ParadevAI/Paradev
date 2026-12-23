@@ -2120,6 +2120,9 @@ msgstr "bir takım arkadaşı"
 msgid "A trigger started this thread"
 msgstr "Bu konuyu bir tetikleyici başlattı"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Bir tetikleyicinin olayı da {devName} adlı Dev'i başlatabilir; Dev o zaman da sizin adınıza işlem yapar."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
 

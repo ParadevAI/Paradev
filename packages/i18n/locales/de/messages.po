@@ -2120,6 +2120,9 @@ msgstr "ein Teammitglied"
 msgid "A trigger started this thread"
 msgstr "Ein Auslöser hat diesen Thread gestartet"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Auch ein Ereignis eines Auslösers kann {devName} starten, und auch dann handelt der Dev in deinem Namen."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Eine eindeutige Kennung für deine Organisation (automatisch aus dem Namen erzeugt)"
 

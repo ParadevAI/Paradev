@@ -2120,6 +2120,9 @@ msgstr "팀원"
 msgid "A trigger started this thread"
 msgstr "트리거가 이 스레드를 시작했습니다"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "트리거의 이벤트로도 {devName}이(가) 시작될 수 있으며, 그때도 나를 대신해 작업합니다."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "조직의 고유 식별자 (이름에서 자동 생성)"
 

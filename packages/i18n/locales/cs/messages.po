@@ -2120,6 +2120,9 @@ msgstr "kolega"
 msgid "A trigger started this thread"
 msgstr "Toto vlákno zahájil spouštěč"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "I událost spouštěče může spustit {devName}, a i tehdy pak jedná vaším jménem."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Jedinečný identifikátor vaší organizace (vygenerovaný z názvu)"
 

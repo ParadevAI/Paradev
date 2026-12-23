@@ -2120,6 +2120,9 @@ msgstr "một đồng đội"
 msgid "A trigger started this thread"
 msgstr "Một trigger đã bắt đầu luồng này"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Sự kiện của một trigger cũng có thể khởi động {devName}, và khi đó Dev cũng thay bạn thao tác."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Định danh duy nhất cho tổ chức của bạn (tự tạo từ tên)"
 

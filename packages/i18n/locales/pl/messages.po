@@ -2120,6 +2120,9 @@ msgstr "członek zespołu"
 msgid "A trigger started this thread"
 msgstr "Ten wątek rozpoczął wyzwalacz"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Zdarzenie wyzwalacza też może uruchomić {devName}, a Dev także wtedy działa w Twoim imieniu."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Unikalny identyfikator organizacji (generowany automatycznie z nazwy)"
 

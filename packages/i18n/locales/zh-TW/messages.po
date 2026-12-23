@@ -2120,6 +2120,9 @@ msgstr "某位隊友"
 msgid "A trigger started this thread"
 msgstr "此討論串由觸發器開始"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "觸發器的事件也可以啟動 {devName}，屆時它同樣會以你的身分操作。"
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織的唯一識別符號（根據名稱自動生成）"
 

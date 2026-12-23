@@ -2120,6 +2120,9 @@ msgstr "un compañero de equipo"
 msgid "A trigger started this thread"
 msgstr "Un disparador inició este hilo"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "El evento de un disparador también puede iniciar a {devName}, y entonces también actúa en tu nombre."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identificador único para la organización (generado a partir del nombre)"
 
