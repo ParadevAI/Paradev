@@ -40,6 +40,11 @@ function manualTimer() {
 }
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
+const WS_1_REMOVED: WorkspaceRemoval = {
+	workspaceId: "ws-1",
+	organizationId: HOST.organizationId,
+	kind: "removed",
+};
 
 function makeSnapshot(
 	overrides: Partial<WorkspaceSnapshotPayload> & { id: string },
@@ -503,7 +508,7 @@ describe("toRemovalTrackerTarget", () => {
 			]);
 			tracker.applyAnswer(toRemovalTrackerTarget(movedPort), [row("ws-2")]);
 			passGrace();
-			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			expect(removals).toEqual([WS_1_REMOVED]);
 			tracker.applyAnswer(toRemovalTrackerTarget(otherOrg), [
 				row("ws-1"),
 				row("ws-2"),
@@ -540,6 +545,7 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 					tracker.calls.push(`answer ${rows.map((row) => row.id).join(",")}`),
 				applyEvent: (_target, workspaceId, event) =>
 					tracker.calls.push(`${event.eventType} ${workspaceId}`),
+				applySnapshot: () => {},
 				dispose: () => {
 					tracker.disposed = true;
 				},
@@ -575,7 +581,7 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 		const second: WorkspaceRemoval[] = [];
 		removals.subscribe((removal) => first.push(removal));
 		removals.subscribe((removal) => second.push(removal));
-		const removal: WorkspaceRemoval = { workspaceId: "ws-1", kind: "removed" };
+		const removal = WS_1_REMOVED;
 		trackers[0]?.onRemoval(removal);
 		expect(first).toEqual([removal]);
 		expect(second).toEqual([removal]);
@@ -618,7 +624,7 @@ describe("createWorkspaceRemovalSubscriptions", () => {
 			removals.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
 			expect(() => removals.applyAnswer(HOST, [liveRow("ws-2")])).not.toThrow();
 			expect(passGrace).not.toThrow();
-			expect(received).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			expect(received).toEqual([WS_1_REMOVED]);
 			expect(errors).toEqual([failure]);
 		} finally {
 			unsubscribeThrowing();
@@ -649,7 +655,27 @@ describe("createWorkspaceRemovalHub", () => {
 			scoped.applyAnswer(HOST, [liveRow("ws-1"), liveRow("ws-2")]);
 			scoped.applyAnswer(HOST, [liveRow("ws-2")]);
 			passGrace();
-			expect(removals).toEqual([{ workspaceId: "ws-1", kind: "removed" }]);
+			expect(removals).toEqual([WS_1_REMOVED]);
+		} finally {
+			unsubscribe();
+		}
+	});
+
+	it("a snapshot applied through a connection with no listener lets a first archived event report archived", () => {
+		const { timer, passGrace } = manualTimer();
+		const hub = createHub(timer);
+		const provider = hub.connect();
+		const scoped = hub.connect();
+		const removals: WorkspaceRemoval[] = [];
+		const unsubscribe = provider.subscribe((removal) => removals.push(removal));
+		try {
+			scoped.applySnapshot(HOST, [liveRow("ws-1")]);
+			scoped.applyEvent(HOST, "ws-1", {
+				eventType: "updated",
+				workspace: { archivedAt: 1_700_000_000_000, archiveReason: "user" },
+			});
+			passGrace();
+			expect(removals).toEqual([{ ...WS_1_REMOVED, kind: "archived" }]);
 		} finally {
 			unsubscribe();
 		}

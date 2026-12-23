@@ -35,6 +35,7 @@ const registry = new BrowserRuntimeRegistryImpl({
 } as unknown as ConstructorParameters<typeof BrowserRuntimeRegistryImpl>[0]);
 
 const HOST = { organizationId: "org-1", machineId: "machine-1" };
+const OTHER_ORG_HOST = { organizationId: "org-2", machineId: "machine-1" };
 
 function rowWithTerminals(
 	workspaceId: string,
@@ -80,6 +81,13 @@ function setup() {
 	};
 	const rowA = rowWithTerminals("ws-a", ["term-1", "term-2"]);
 	const rowABefore = structuredClone(rowA);
+	const rowsByOrganization = new Map([
+		[HOST.organizationId, new Map([["ws-a", rowA]])],
+		[
+			OTHER_ORG_HOST.organizationId,
+			new Map([["ws-a", rowWithTerminals("ws-a", ["term-other-org"])]]),
+		],
+	]);
 	const released: string[] = [];
 	const logged: unknown[] = [];
 	const tracker = createWorkspaceRemovalTracker({
@@ -89,7 +97,8 @@ function setup() {
 			cleanupRemovedWorkspace(removal, {
 				browserRegistry: registry,
 				releaseTerminal: (terminalId) => released.push(terminalId),
-				getRow: (workspaceId) => (workspaceId === "ws-a" ? rowA : undefined),
+				getRow: (organizationId, workspaceId) =>
+					rowsByOrganization.get(organizationId)?.get(workspaceId),
 				log: (_message, details) => logged.push(details),
 			}),
 	});
@@ -158,9 +167,29 @@ describe("cleanupRemovedWorkspace", () => {
 		tracker.applyAnswer(HOST, [live("ws-a")]);
 		passGrace();
 		expect(logged).toEqual([
-			{ workspaceId: "ws-a", kind: "archived", destroyedPanes: 2 },
-			{ workspaceId: "ws-b", kind: "removed", destroyedPanes: 1 },
+			{
+				workspaceId: "ws-a",
+				organizationId: HOST.organizationId,
+				kind: "archived",
+				destroyedPanes: 2,
+			},
+			{
+				workspaceId: "ws-b",
+				organizationId: HOST.organizationId,
+				kind: "removed",
+				destroyedPanes: 1,
+			},
 		]);
+	});
+
+	test("a removal from an organization that is no longer active releases the terminals of that organization's row", () => {
+		const { tracker, passGrace, released } = setup();
+		tracker.applyEvent(OTHER_ORG_HOST, "ws-a", {
+			eventType: "deleted",
+			workspace: null,
+		});
+		passGrace();
+		expect(released).toEqual(["term-other-org"]);
 	});
 
 	test("a removed workspace with no local row releases no terminal", () => {

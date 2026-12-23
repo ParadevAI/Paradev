@@ -75,12 +75,13 @@ const updatedArchived: RemovalTrackerEvent = {
 	workspace: { archivedAt: 1_700_000_000_000, archiveReason: "user" },
 };
 
-const removed = (workspaceId: string): WorkspaceRemoval => ({
-	workspaceId,
-	kind: "removed",
-});
+const removed = (
+	workspaceId: string,
+	organizationId = HOST.organizationId,
+): WorkspaceRemoval => ({ workspaceId, organizationId, kind: "removed" });
 const archived = (workspaceId: string): WorkspaceRemoval => ({
 	workspaceId,
+	organizationId: HOST.organizationId,
 	kind: "archived",
 });
 
@@ -404,6 +405,28 @@ describe("workspaceRemovalTracker", () => {
 			expect(removals).toEqual(expected);
 		});
 
+		it.each([
+			[
+				"by an event",
+				(t: WorkspaceRemovalTracker) =>
+					t.applyEvent(HOST, "ws-a", updatedArchived),
+			],
+			[
+				"by an answer",
+				(t: WorkspaceRemovalTracker) =>
+					t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]),
+			],
+		])("an id the snapshot showed live and first seen archived %s reports archived", (_name, archive) => {
+			const { tracker, removals, clock } = setup();
+			tracker.applySnapshot(HOST, [live("ws-a"), live("ws-b")]);
+			archive(tracker);
+
+			clock.advance(WORKSPACE_ARCHIVE_GRACE_MS - 1);
+			expect(removals).toEqual([]);
+			clock.advance(1);
+			expect(removals).toEqual([archived("ws-a")]);
+		});
+
 		it("an answer that still shows it archived keeps the event archive's deadline", () => {
 			const { tracker, removals, clock } = setup();
 			tracker.applyAnswer(HOST, [live("ws-a")]);
@@ -514,7 +537,10 @@ describe("workspaceRemovalTracker", () => {
 
 		tracker.applyAnswer(OTHER_HOST, []);
 		passGrace();
-		expect(removals).toEqual([removed("ws-a"), removed("ws-a")]);
+		expect(removals).toEqual([
+			removed("ws-a"),
+			removed("ws-a", OTHER_HOST.organizationId),
+		]);
 	});
 
 	it("dispose cancels every pending grace timer and drops all state", () => {
@@ -558,6 +584,20 @@ describe("workspaceRemovalTracker", () => {
 			(t: WorkspaceRemovalTracker) => {
 				t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
 				t.applyAnswer(HOST, [userArchived("ws-a"), live("ws-b")]);
+			},
+		],
+		[
+			"an id first seen user-archived that the snapshot did not show live",
+			(t: WorkspaceRemovalTracker) => {
+				t.applySnapshot(HOST, [userArchived("ws-a"), live("ws-b")]);
+				t.applyEvent(HOST, "ws-a", updatedArchived);
+			},
+		],
+		[
+			"an id only in the snapshot that the first answer does not list",
+			(t: WorkspaceRemovalTracker) => {
+				t.applySnapshot(HOST, [live("ws-a"), live("ws-b")]);
+				t.applyAnswer(HOST, [live("ws-b")]);
 			},
 		],
 	])("reports nothing for %s", (_name, run) => {
