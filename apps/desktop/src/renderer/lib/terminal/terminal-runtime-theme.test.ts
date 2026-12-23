@@ -10,22 +10,6 @@ import {
 	updateRuntimeAppearance,
 } from "./terminal-runtime";
 
-/**
- * The test setup stubs `document.createElement` without a working style, so
- * use a minimal element whose style supports custom properties.
- */
-function styledElement(): HTMLDivElement {
-	const properties = new Map<string, string>();
-	return {
-		style: {
-			// Mirrors the CSSOM: an empty value removes the property.
-			setProperty: (name: string, value: string) =>
-				value === "" ? properties.delete(name) : properties.set(name, value),
-			getPropertyValue: (name: string) => properties.get(name) ?? "",
-		},
-	} as unknown as HTMLDivElement;
-}
-
 const lightTheme = { background: "#fdf6e3", foreground: "#657b83" };
 const darkTheme = { background: "#002b36", foreground: "#839496" };
 
@@ -37,7 +21,7 @@ const darkTheme = { background: "#002b36", foreground: "#839496" };
 function fakeRuntime(appearance: ReturnType<typeof resolveTerminalAppearance>) {
 	let refreshed = 0;
 	const runtime = {
-		wrapper: styledElement(),
+		wrapper: document.createElement("div"),
 		ligaturesEnabled: appearance.ligatures,
 		_setLigaturesEnabled: null,
 		container: null,
@@ -64,7 +48,7 @@ function fakeRuntime(appearance: ReturnType<typeof resolveTerminalAppearance>) {
 
 describe("applyTerminalThemeCssVariables", () => {
 	it("sets the background and foreground variables", () => {
-		const element = styledElement();
+		const element = document.createElement("div");
 		applyTerminalThemeCssVariables(element, lightTheme);
 		expect(
 			element.style.getPropertyValue(TERMINAL_BACKGROUND_CSS_VARIABLE),
@@ -75,7 +59,7 @@ describe("applyTerminalThemeCssVariables", () => {
 	});
 
 	it("removes a variable when the theme has no value for it", () => {
-		const element = styledElement();
+		const element = document.createElement("div");
 		applyTerminalThemeCssVariables(element, lightTheme);
 		applyTerminalThemeCssVariables(element, { background: "#000000" });
 		expect(
@@ -112,5 +96,14 @@ describe("updateRuntimeAppearance theme variables", () => {
 		expect(
 			runtime.wrapper.style.getPropertyValue(TERMINAL_BACKGROUND_CSS_VARIABLE),
 		).toBe(noBackground.background);
+	});
+});
+
+describe("IME composition overlay style", () => {
+	it("outranks xterm.css, which loads after globals.css", async () => {
+		const css = await Bun.file(`${import.meta.dir}/../../globals.css`).text();
+		// xterm.css uses `.xterm .composition-view`; at equal specificity the
+		// later stylesheet wins and the overlay stays white on black.
+		expect(css).toContain(".xterm .xterm-helpers .composition-view {");
 	});
 });

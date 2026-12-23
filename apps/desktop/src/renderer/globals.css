@@ -449,9 +449,9 @@
 }
 
 /* xterm hardcodes the IME composition overlay as white on black. Follow the
-   terminal theme instead. Unlayered on purpose: xterm.css is unlayered, so a
-   rule inside @layer base would lose to it regardless of specificity. */
-.xterm .composition-view {
+   terminal theme instead. Unlayered, and one class more specific than
+   xterm.css's own rule: that file is unlayered too and loads after this one. */
+.xterm .xterm-helpers .composition-view {
 	background: var(--superset-terminal-background, #000);
 	color: var(--superset-terminal-foreground, #fff);
 }
