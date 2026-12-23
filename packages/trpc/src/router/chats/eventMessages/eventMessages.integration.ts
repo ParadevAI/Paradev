@@ -10,7 +10,10 @@ stub(await import("../publish"), {
 
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
-stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
+const { THREADS_FLAG } = await import("../threads/flag");
+stub(posthog, {
+	isFeatureEnabled: (flag: string) => Promise.resolve(flag !== THREADS_FLAG),
+});
 const {
 	automationEvents,
 	automationRuns,
@@ -300,9 +303,10 @@ test("a run whose turn does not start marks its event failed", async () => {
 	const other = await devAutomation();
 	let calls = 0;
 	deps.flags = {
-		isFeatureEnabled: () => {
+		isFeatureEnabled: (flag: string) => {
+			if (flag === THREADS_FLAG) return Promise.resolve(false);
 			calls += 1;
-			if (calls > 1) throw new Error("flags are down");
+			if (calls > 2) throw new Error("flags are down");
 			return Promise.resolve(true);
 		},
 	} as never;

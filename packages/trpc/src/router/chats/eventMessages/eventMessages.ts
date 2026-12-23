@@ -4,9 +4,10 @@ import {
 	chatsMessages,
 	chatsTurns,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import { publishChats } from "../publish";
+import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
+import { threadForEvent } from "../threads/eventThread";
+import { publishIn } from "../threads/place";
+import { announceThread, titleFrom, touchThread } from "../threads/threads";
 import { messageView } from "../views";
 
 export const EVENT_NOTE_MAX = 200;
@@ -18,7 +19,7 @@ type TurnRow = typeof chatsTurns.$inferSelect;
 type MessageRow = typeof chatsMessages.$inferSelect;
 
 export const NOT_AN_EVENT_TURN =
-	"report_event is only for a trigger event's turn";
+	"report_event is only for a turn with a trigger's event";
 const NOT_RUNNING = "This turn is no longer running";
 const NO_EVENT = "This turn's event message is gone";
 
@@ -30,7 +31,7 @@ export const cutNote = (text: string) => {
 };
 
 async function publishCreated(message: MessageRow) {
-	publishChats(chatsGroupChannel(message.groupId), {
+	publishIn(message, {
 		type: "message.created",
 		message: await messageView(message),
 		task: null,
@@ -38,7 +39,7 @@ async function publishCreated(message: MessageRow) {
 }
 
 async function publishUpdated(message: MessageRow) {
-	publishChats(chatsGroupChannel(message.groupId), {
+	publishIn(message, {
 		type: "message.updated",
 		message: await messageView(message),
 	});
@@ -46,31 +47,51 @@ async function publishUpdated(message: MessageRow) {
 
 /**
  * Posts an automation run's event in the Dev's chat, as the Dev, with the
- * title as its text. A run has one event message: posting it again does
- * nothing and returns null.
+ * title as its text; with `thread`, in the thread for what the event is
+ * about. A run has one event message: posting it again does nothing and
+ * returns null.
  */
 export async function postEventMessage(input: {
 	runId: string;
 	agentId: string;
 	groupId: string;
 	event: ChatsMessageEvent;
+	thread?: { key: string | null };
 }): Promise<MessageRow | null> {
+	const { runId, agentId, groupId, event, thread: about } = input;
+	const said = {
+		authorAgentId: agentId,
+		text: event.title,
+		automationRunId: runId,
+		event,
+	};
+	const place = about
+		? await threadForEvent(
+				{
+					groupId,
+					agentId,
+					automationId: event.automationId,
+					runId,
+					key: about.key,
+					title: await titleFrom(event.title),
+				},
+				said,
+			)
+		: null;
+	if (place?.message) {
+		await announceThread(place.thread, place.message);
+		return place.message;
+	}
 	const [message] = await db
 		.insert(chatsMessages)
-		.values({
-			groupId: input.groupId,
-			authorAgentId: input.agentId,
-			text: input.event.title,
-			automationRunId: input.runId,
-			event: input.event,
-		})
+		.values({ ...said, groupId, threadId: place?.thread.id ?? null })
 		.onConflictDoNothing({
 			target: chatsMessages.automationRunId,
 			where: sql`${chatsMessages.automationRunId} is not null`,
 		})
 		.returning();
 	if (!message) return null;
-	await publishCreated(message);
+	await Promise.all([touchThread(message), publishCreated(message)]);
 	return message;
 }
 
@@ -100,10 +121,27 @@ export function failRunEvent(runId: string, reason: string) {
 	return setEventStatus(runId, "failed", reason, { onlyOpen: true });
 }
 
-/** The Dev's `report_event`: what it did with its turn's event, and a short note. The last call wins. */
+/** The event a report is on: the one it names, or the turn's only one. */
+function reportedEvent(
+	events: { runId: string | null; messageId: string }[],
+	named: string | undefined,
+): string {
+	const prefix = named?.trim().replace(/^#/, "").toLowerCase();
+	const matches = prefix
+		? events.filter((event) => event.messageId.startsWith(prefix))
+		: events;
+	const [event] = matches;
+	if (event?.runId && matches.length === 1) return event.runId;
+	const ids = events.map((each) => `#${each.messageId.slice(0, 8)}`).join(", ");
+	throw new Error(
+		`Say which event you report on: set \`event\` to one of ${ids}`,
+	);
+}
+
+/** The Dev's `report_event`: what it did with an event of its turn, its own or one it took, and a short note. The last call wins. */
 export async function reportEvent(
 	claims: { turnId: string; agentId: string },
-	input: { status: EventOutcome; note: string },
+	input: { status: EventOutcome; note: string; event?: string },
 ): Promise<void> {
 	const [turn] = await db
 		.select({
@@ -114,12 +152,31 @@ export async function reportEvent(
 		})
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, claims.turnId));
-	if (!turn?.automationRunId || turn.agentId !== claims.agentId)
+	if (!turn || turn.agentId !== claims.agentId)
 		throw new Error(NOT_AN_EVENT_TURN);
+	const events = await db
+		.select({
+			runId: chatsMessages.automationRunId,
+			messageId: chatsMessages.id,
+		})
+		.from(chatsTurns)
+		.innerJoin(
+			chatsMessages,
+			eq(chatsMessages.automationRunId, chatsTurns.automationRunId),
+		)
+		.where(
+			or(
+				eq(chatsTurns.id, claims.turnId),
+				eq(chatsTurns.joinedTurnId, claims.turnId),
+			),
+		)
+		.orderBy(asc(chatsMessages.createdAt));
+	if (events.length === 0)
+		throw new Error(turn.automationRunId ? NO_EVENT : NOT_AN_EVENT_TURN);
 	if (turn.status !== "running" || turn.superseded)
 		throw new Error(NOT_RUNNING);
 	const set = await setEventStatus(
-		turn.automationRunId,
+		reportedEvent(events, input.event),
 		input.status,
 		input.note,
 		{ onlyOpen: false },
@@ -139,7 +196,8 @@ export function failureNote(error: string | null, superseded: boolean) {
  * At an automation turn's end, for an event the Dev did not report: failed
  * when the turn failed or was stopped; told when the Dev posted in the turn,
  * with its first message as the note; otherwise skipped, with its final text.
- * True when the event shows that the turn failed.
+ * True when the event shows that the turn failed. `since`: when the turn got
+ * the event, for one it took while it ran; what it posted before is not about it.
  */
 export async function settleTurnEvent(
 	turn: Pick<
@@ -147,6 +205,7 @@ export async function settleTurnEvent(
 		"id" | "agentId" | "automationRunId" | "superseded" | "answer"
 	>,
 	ended: { error: string | null },
+	since: Date | null = null,
 ): Promise<boolean> {
 	if (!turn.automationRunId) return false;
 	if (ended.error || turn.superseded) {
@@ -169,6 +228,7 @@ export async function settleTurnEvent(
 			and(
 				eq(chatsMessages.turnId, turn.id),
 				eq(chatsMessages.authorAgentId, turn.agentId),
+				since ? gte(chatsMessages.createdAt, since) : undefined,
 			),
 		)
 		.orderBy(asc(chatsMessages.createdAt))

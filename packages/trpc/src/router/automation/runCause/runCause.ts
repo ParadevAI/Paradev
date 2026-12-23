@@ -65,6 +65,7 @@ export async function causeEvent(cause: RunCause) {
 				actorLogin: true,
 				ref: true,
 				repositoryId: true,
+				resourceKey: true,
 				payload: true,
 				receivedAt: true,
 			},

@@ -209,6 +209,40 @@ test("two threads that need a person give one turn in the main chat, with a link
 	expect(lines[1]).toEndWith(": Sam wants a refund of 40");
 });
 
+test("an event a person's turn took and reported as told reaches the main chat with that turn", async () => {
+	const { thread, turn } = await working("Refunds");
+	const automationRunId = crypto.randomUUID();
+	await db.insert(chatsMessages).values({
+		groupId: GROUP,
+		threadId: thread.id,
+		authorAgentId: DEV,
+		text: "Refund for Sam",
+		automationRunId,
+		eventStatus: "told",
+		eventNote: "Sam wants a refund of 40",
+	});
+	await db.insert(chatsTurns).values({
+		agentId: DEV,
+		groupId: GROUP,
+		threadId: thread.id,
+		startedBy: "automation",
+		prompt: "Refund for Sam",
+		runtime: "function",
+		status: "running",
+		startedAt: new Date(),
+		automationRunId,
+		joinedTurnId: turn.id,
+	});
+	await finish(turn.id);
+	ahead = JOIN_MS + 1_000;
+	const input = await inputOf(started[0]);
+	const lines = input.split("\n").filter((line) => line.startsWith("- "));
+	expect(lines).toHaveLength(1);
+	expect(lines[0]).toEndWith(
+		`/threads/${thread.id}): Sam wants a refund of 40`,
+	);
+});
+
 test("an ending after the main chat's turn began gets a turn of its own", async () => {
 	const first = await working("First");
 	await ask(first.turn, "A?");

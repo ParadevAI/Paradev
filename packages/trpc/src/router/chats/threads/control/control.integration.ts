@@ -745,6 +745,35 @@ test("a turn that asks and puts its task back is told as its question only", asy
 	expect(lines[0]).toEndWith("asks Person 0: Which venue? (Joint | Mine)");
 });
 
+test("stop in a trigger's thread ends the events its turn took too, so none goes back to the queue", async () => {
+	const dev = await devOf(owner);
+	const { thread } = await openThread(
+		{
+			groupId: dev.groupId,
+			agentId: dev.agentId,
+			title: "Fix the deploy",
+			automationRunId: crypto.randomUUID(),
+		},
+		{ authorAgentId: dev.agentId, text: "Fix the deploy" },
+	);
+	const event = { threadId: thread.id, startedBy: "automation" as const };
+	const running = await turnIn(dev, event);
+	const taken = { ...event, joinedTurnId: running.id };
+	await turnIn(dev, taken);
+	await turnIn(dev, { ...taken, status: "queued" });
+	const waiting = await turnIn(dev, { ...event, status: "queued" });
+	const { threads } = await mainTurn(dev);
+	expect(await threads.stop(thread.id)).toMatchObject({
+		runningTurns: 1,
+		waitingTurns: 1,
+		thread: { state: "done" },
+	});
+	await finishTurn(deps, running.id, { timedOut: false });
+	expect(await claimTurn(deps, waiting.id)).toMatchObject({ kind: "done" });
+	const statuses = (await turnsIn(thread.id)).map(({ status }) => status);
+	expect(statuses).toEqual(["ended", "ended", "ended", "ended"]);
+});
+
 test("the CLI routes do the same with the turn's token, and a helper's token only reads", async () => {
 	const dev = await devOf(owner);
 	const { claims } = await mainTurn(dev);

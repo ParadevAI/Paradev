@@ -21,7 +21,7 @@ export interface ChatActions {
 	connect?: ShowConnectCard;
 	/** Where the turn's owner can switch a plugin that is ready for them on for the Dev. */
 	switchOn?: ShowSwitchOnCard;
-	/** Present only in a trigger's turn: records what the Dev did with its event. */
+	/** Present only in a turn that may have a trigger's events: records what the Dev did with one. */
 	reportEvent?: ReportEvent;
 	/** The Dev's own triggers. */
 	triggers?: TriggerActions;

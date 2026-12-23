@@ -235,6 +235,7 @@ const openTurn = (now: Date) =>
 		inArray(chatsTurns.status, ["queued", "running"]),
 		eq(chatsTurns.superseded, false),
 		isNull(chatsTurns.parentTurnId),
+		isNull(chatsTurns.joinedTurnId),
 		gt(chatsTurns.createdAt, new Date(now.getTime() - STALE_TURN_MS)),
 	);
 

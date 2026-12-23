@@ -188,7 +188,7 @@ function dailyNoteId(agentId: string, text: string): string {
 
 /**
  * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
- * `reportsEvent`: a trigger event's turn, which reports what it did with its event. `threads`: a turn that controls them.
+ * `reportsEvent`: a turn that has or may take a trigger's events, which reports what it did with each. `threads`: a turn that controls them.
  */
 export function stepChatActions(
 	claims: BoxClaims,

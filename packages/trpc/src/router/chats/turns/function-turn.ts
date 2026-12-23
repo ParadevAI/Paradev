@@ -30,6 +30,7 @@ import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
 import { controlsThreads, stepThreads } from "../threads/control";
+import { eventSteering, isTriggerThread } from "../threads/eventQueue";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -179,22 +180,27 @@ export async function runFunctionStep(
 	const readHost = devBoxClient(deps, turn.agentId, () =>
 		ensureNamedBox(turn.agentId),
 	);
-	const [{ session, logged }, { definition, store, files }, withThreads] =
-		await Promise.all([
-			opened,
-			resolveTurnDev(
-				{ devId: turn.agentId, turnId, turn },
-				{
-					readFiles: async () =>
-						readAgentFiles(readHost, {
-							chatId: turn.groupId,
-							maxBytes: AGENT_FILE_MAX_BYTES,
-						}),
-					readPlugin: fn.readPlugin,
-				},
-			),
-			controlsThreads(deps, turn),
-		]);
+	const [
+		{ session, logged },
+		{ definition, store, files },
+		withThreads,
+		takesEvents,
+	] = await Promise.all([
+		opened,
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId, turn },
+			{
+				readFiles: async () =>
+					readAgentFiles(readHost, {
+						chatId: turn.groupId,
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+		controlsThreads(deps, turn),
+		turn.parentTurnId ? false : isTriggerThread(turn.threadId),
+	]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
 	const resumed = hasInput(logged, turnId);
@@ -315,7 +321,7 @@ export async function runFunctionStep(
 		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
-			reportsEvent: turn.automationRunId !== null,
+			reportsEvent: turn.automationRunId !== null || takesEvents,
 			...(withThreads ? { threads: stepThreads(deps, claims) } : {}),
 		}),
 		chatSearch: stepChatSearch(claims),
@@ -331,6 +337,14 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
+		...(takesEvents
+			? {
+					steering: eventSteering(deps, turn, {
+						rows: logged,
+						starts: !resumed,
+					}),
+				}
+			: {}),
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,
