@@ -91,6 +91,7 @@ import { chatTasksOfGroups, taskView } from "./tasks/task-store";
 import { threadsAtStart, wroteInThread } from "./threads/memberThreads";
 import { inPlace, mainOf, publishIn } from "./threads/place";
 import { chatsThreadsRouter } from "./threads/router";
+import { retitleThread } from "./threads/threads";
 import { chatsTurnRuntime, rearmChatTasks, watchTicket } from "./turns";
 import {
 	destroyDevs,
@@ -1084,6 +1085,7 @@ export const chatsRouter = {
 			if (!updated) throw notFound("Message not found");
 			const view = await messageView(updated);
 			publishIn(updated, { type: "message.updated", message: view });
+			await retitleThread(updated);
 			await followMessage(updated.id, restartTurnsOn);
 			return { message: view };
 		}),
@@ -1109,6 +1111,7 @@ export const chatsRouter = {
 				groupId: message.groupId,
 				messageId: input.messageId,
 			});
+			await retitleThread(message);
 			if (message.questionId) {
 				const [cancelled] = await db
 					.update(chatsQuestions)
