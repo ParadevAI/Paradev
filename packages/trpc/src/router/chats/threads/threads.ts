@@ -280,8 +280,11 @@ const openTurn = (now: Date) =>
 		gt(chatsTurns.createdAt, new Date(now.getTime() - STALE_TURN_MS)),
 	);
 
-const openQuestion = (now: Date) =>
-	and(eq(chatsQuestions.status, "open"), gt(chatsQuestions.expiresAt, now));
+/** An expired question still takes an answer, until it has one. */
+export const unanswered = and(
+	inArray(chatsQuestions.status, ["open", "expired"]),
+	isNull(chatsQuestions.answer),
+);
 
 /** The threads with what is going on in them now, for one person. Only a thread they have read before counts as unread. */
 export async function threadViews(
@@ -308,7 +311,7 @@ export async function threadViews(
 				forUserId: chatsQuestions.forUserId,
 			})
 			.from(chatsQuestions)
-			.where(and(inArray(chatsQuestions.threadId, ids), openQuestion(now))),
+			.where(and(inArray(chatsQuestions.threadId, ids), unanswered)),
 		db
 			.select({
 				threadId: chatsThreadReads.threadId,
@@ -416,9 +419,7 @@ export async function currentThreads(
 					db
 						.select({ one: sql`1` })
 						.from(chatsQuestions)
-						.where(
-							and(eq(chatsQuestions.threadId, ranked.id), openQuestion(now)),
-						),
+						.where(and(eq(chatsQuestions.threadId, ranked.id), unanswered)),
 				),
 			),
 		)

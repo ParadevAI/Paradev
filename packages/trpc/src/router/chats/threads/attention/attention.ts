@@ -17,7 +17,6 @@ import {
 	gt,
 	inArray,
 	isNotNull,
-	isNull,
 	like,
 	max,
 	or,
@@ -33,7 +32,7 @@ import { formatTime, turnHeader } from "../../turns/turn-header";
 import { mentionNames, taskChangeClientId, toUser } from "../../views";
 import { inPlace, mainOf } from "../place";
 import { threadLinkText } from "../threadLink";
-import { taskNotDeleted } from "../threads";
+import { taskNotDeleted, unanswered } from "../threads";
 
 type TurnRow = typeof chatsTurns.$inferSelect;
 type Reader = Pick<typeof dbWs, "select">;
@@ -56,11 +55,6 @@ const oneLine = (text: string) => {
 	const line = text.replace(/\s+/g, " ").trim();
 	return line.length > LINE_MAX ? `${line.slice(0, LINE_MAX - 1)}…` : line;
 };
-
-const unanswered = and(
-	inArray(chatsQuestions.status, ["open", "expired"]),
-	isNull(chatsQuestions.answer),
-);
 
 /** Whether the turn put its thread's task back to do with no later time: the card that says so carries the turn. */
 async function putTaskBack(
@@ -110,6 +104,7 @@ export async function askedOfPerson(
 				taskId: chatsThreads.taskId,
 				automationId: chatsThreads.automationId,
 				automationRunId: chatsThreads.automationRunId,
+				createdByAgentId: chatsThreads.createdByAgentId,
 			})
 			.from(chatsThreads)
 			.where(eq(chatsThreads.id, turn.threadId)),
@@ -118,7 +113,10 @@ export async function askedOfPerson(
 	if (question) return "asked";
 	if (!thread) return null;
 	if (turn.error)
-		return thread.taskId || thread.automationId || thread.automationRunId
+		return thread.taskId ||
+			thread.automationId ||
+			thread.automationRunId ||
+			thread.createdByAgentId
 			? "failed"
 			: null;
 	return (await putTaskBack(turn.id, thread.taskId, now)) ? "blocked" : null;
