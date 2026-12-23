@@ -1296,8 +1296,8 @@ msgstr "{name} のアカウント"
 msgid "{name} asks"
 msgstr "{name} が確認を求めています"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} はグループの Dev なので、誰のプラグインも使いません。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} はグループの Dev です。自分のプラグインをオンにすると、ここにいる全員が {name} にそのプラグインであなたとして操作させることができます。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} は現在メッセージを受け取れません。"
@@ -1467,6 +1467,9 @@ msgstr "{percent} 使用済み"
 
 msgid "{period} days"
 msgstr "{period} 日間"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} さんのもの、ここの全員が利用可"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined}に参加"
@@ -6643,6 +6646,9 @@ msgstr "グループの色を変更できませんでした"
 msgid "Couldn't change the machine size: {0}"
 msgstr "マシンサイズを変更できませんでした: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "プラグインを変更できませんでした"
+
 msgid "Couldn't change the trigger"
 msgstr "トリガーを変更できませんでした"
 
@@ -6782,6 +6788,9 @@ msgstr "Dev を読み込めませんでした。"
 
 msgid "Couldn't load the events."
 msgstr "イベントを読み込めませんでした。"
+
+msgid "Couldn't load the plugins."
+msgstr "プラグインを読み込めませんでした。"
 
 msgid "Couldn't load the triggers."
 msgstr "トリガーを読み込めませんでした。"
@@ -8924,6 +8933,12 @@ msgstr "全員"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "これが一般化するかどうかで議論が起きます。その議論こそ、このレベルに到達した証拠です。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "オンにすると、このグループの全員が {devName} に {appName} であなたとして操作させることができます。あなたが見られる内容を読み、あなたの名前で変更できます。あなたまたはグループのオーナーがここでオフにできます。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "オンにすると、このグループの全員が {devName} に Paradev であなたとして操作させることができます。あなたのコンピューターとプロジェクトを使い、料金はあなたに請求されます。あなたまたはグループのオーナーがここでオフにできます。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "この組織の全員がこのアカウントを使用します。"
@@ -12102,6 +12117,9 @@ msgstr "1分未満前"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "エージェントに {browserName} のログインを使わせますか？"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "ここにいる全員にあなたの {appName} の利用を許可しますか？"
 
 msgid "Let it act in Paradev as you"
 msgstr "Paradev であなたとして操作することを許可"
@@ -23437,6 +23455,9 @@ msgstr "「設定 → 全般」から再び表示できます。"
 msgid "Turn off"
 msgstr "オフにする"
 
+msgid "Turn on"
+msgstr "オンにする"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにする"
 
@@ -25508,6 +25529,9 @@ msgstr "ワークスペースは変更されていません。数分後にもう
 
 msgid "Your workspaces"
 msgstr "あなたのワークスペース"
+
+msgid "Yours, for everyone here"
+msgstr "あなたのもの、ここの全員が利用可"
 
 msgid "Zap"
 msgstr "稲妻"

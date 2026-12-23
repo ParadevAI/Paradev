@@ -7,6 +7,7 @@ import { ChatDetailsPanel } from "./ChatDetailsPanel";
 import {
 	DIRECT,
 	GROUP,
+	GROUP_PLUGINS,
 	INSTALLED_PLUGINS,
 	MEMBERS,
 	MEMORY,
@@ -58,6 +59,7 @@ const meta = {
 			<StoryCloudTrpcProvider
 				answers={{
 					"chats.devAutomations.listForChat": () => TRIGGERS,
+					"chats.groupDevPlugins.list": () => GROUP_PLUGINS,
 					"chats.devMemory": () => MEMORY,
 					"organization.listMembers": () => MEMBERS,
 					"plugins.list": () => INSTALLED_PLUGINS,
@@ -163,7 +165,7 @@ export const HomeIgnoresTheTasksFilter: Story = {
 		).toHaveAccessibleName("Tasks 3 open");
 		await expect(
 			canvas.getByRole("button", { name: /^Plugins/ }),
-		).toHaveAccessibleName("Plugins 4 in use");
+		).toHaveAccessibleName("Plugins 5 in use");
 	},
 };
 
@@ -291,12 +293,18 @@ export const PluginsOfEveryDev: Story = {
 		await expect(
 			canvas.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
 		).toEqual(["Juniper", "Trip", "Scout"]);
+		const section = (name: string) =>
+			within(canvas.getByRole("region", { name }));
 		await expect(
-			canvas.getByText("Trip belongs to the group and uses no one's plugins."),
-		).toBeVisible();
-		await expect(
-			await canvas.findByRole("switch", { name: /Gmail/ }),
+			await section("Juniper").findByRole("switch", { name: /Gmail/ }),
 		).toBeChecked();
+		const notion = section("Trip").getByRole("switch", {
+			name: /Notion.*Priya's/,
+		});
+		await expect(notion).toBeChecked();
+		await expect(
+			section("Scout").getByRole("switch", { name: /Notion/ }),
+		).not.toBeChecked();
 	},
 };
 

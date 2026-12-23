@@ -1296,8 +1296,8 @@ msgstr "Účty {name}"
 msgid "{name} asks"
 msgstr "{name} se ptá"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} patří skupině a nepoužívá ničí pluginy."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} patří skupině. Zapněte některý ze svých pluginů a všichni tady pak mohou {name} požádat, aby v něm jednal vaším jménem."
 
 msgid "{name} can't take messages now."
 msgstr "{name} teď nemůže přijímat zprávy."
@@ -1467,6 +1467,9 @@ msgstr "Využito {percent}"
 
 msgid "{period} days"
 msgstr "Dní: {period}"
+
+msgid "{person}'s, for everyone here"
+msgstr "Účet: {person}, pro všechny tady"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Připojeno {joined}"
@@ -6643,6 +6646,9 @@ msgstr "Barvu skupiny se nepodařilo změnit"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Velikost stroje se nepodařilo změnit: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Plugin se nepodařilo změnit"
+
 msgid "Couldn't change the trigger"
 msgstr "Spouštěč se nepodařilo změnit"
 
@@ -6782,6 +6788,9 @@ msgstr "Devy se nepodařilo načíst."
 
 msgid "Couldn't load the events."
 msgstr "Události se nepodařilo načíst."
+
+msgid "Couldn't load the plugins."
+msgstr "Pluginy se nepodařilo načíst."
 
 msgid "Couldn't load the triggers."
 msgstr "Spouštěče se nepodařilo načíst."
@@ -8924,6 +8933,12 @@ msgstr "Všichni"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Všichni se dohadují, jestli se to dá zobecnit. Právě ten spor je známkou toho, že úroveň byla dosažena."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Kdokoli v této skupině pak může {devName} požádat, aby v {appName} jednal vaším jménem: četl, co tam vidíte, a prováděl změny pod vaším jménem. Vypnout to tady můžete vy nebo vlastník skupiny."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Kdokoli v této skupině pak může {devName} požádat, aby v Paradev jednal vaším jménem: na vašich počítačích, ve vašich projektech a na váš účet. Vypnout to tady můžete vy nebo vlastník skupiny."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Všichni v této organizaci používají tento účet."
@@ -12102,6 +12117,9 @@ msgstr "před méně než minutou"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Povolit agentovi používat vaše přihlášení z {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Povolit všem tady používat váš {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Dovolit mu jednat v Paradev vaším jménem"
@@ -23437,6 +23455,9 @@ msgstr "Znovu ho můžete zapnout v Nastavení → Obecné."
 msgid "Turn off"
 msgstr "Vypnout"
 
+msgid "Turn on"
+msgstr "Zapnout"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zapněte „Povolit vzdálený přístup k tomuto zařízení přes relay“"
 
@@ -25508,6 +25529,9 @@ msgstr "Váš pracovní prostor se nezměnil. Můžete ho přesunout znovu za p�
 
 msgid "Your workspaces"
 msgstr "Vaše pracovní prostory"
+
+msgid "Yours, for everyone here"
+msgstr "Váš, pro všechny tady"
 
 msgid "Zap"
 msgstr "Blesk"

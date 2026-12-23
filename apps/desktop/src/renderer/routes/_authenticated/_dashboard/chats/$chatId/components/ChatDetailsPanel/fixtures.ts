@@ -109,9 +109,15 @@ export const INSTALLED_PLUGINS = [
 	name,
 	displayName,
 	accounts: [account],
+	connector: name,
+	connections: [{ id: `connection-${name}` }],
 	installed: true,
 	enabled: true,
 }));
+
+export const GROUP_PLUGINS = [
+	{ devId: "m-trip", app: "notion", userId: "u2", userName: "Priya" },
+];
 
 export const MEMBERS = [
 	{ user: { id: "u1", name: "harshith", image: null } },

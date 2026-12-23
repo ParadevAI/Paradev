@@ -1296,8 +1296,8 @@ msgstr "{name} hesapları"
 msgid "{name} asks"
 msgstr "{name} soruyor"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} gruba ait ve kimsenin eklentilerini kullanmaz."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} gruba ait. Bir eklentinizi açın; buradaki herkes {name} için orada sizin adınıza işlem yapmasını isteyebilir."
 
 msgid "{name} can't take messages now."
 msgstr "{name} şu anda mesaj alamıyor."
@@ -1467,6 +1467,9 @@ msgstr "{percent} kullanıldı"
 
 msgid "{period} days"
 msgstr "{period} gün"
+
+msgid "{person}'s, for everyone here"
+msgstr "Sahibi {person}, buradaki herkes için"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Katılım {joined}"
@@ -6643,6 +6646,9 @@ msgstr "Grup rengi değiştirilemedi"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Makine boyutu değiştirilemedi: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Eklenti değiştirilemedi"
+
 msgid "Couldn't change the trigger"
 msgstr "Tetikleyici değiştirilemedi"
 
@@ -6782,6 +6788,9 @@ msgstr "Dev'ler yüklenemedi."
 
 msgid "Couldn't load the events."
 msgstr "Olaylar yüklenemedi."
+
+msgid "Couldn't load the plugins."
+msgstr "Eklentiler yüklenemedi."
 
 msgid "Couldn't load the triggers."
 msgstr "Tetikleyiciler yüklenemedi."
@@ -8924,6 +8933,12 @@ msgstr "Herkes"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Bu gruptaki herkes {devName} için {appName} içinde sizin adınıza işlem yapmasını isteyebilir: orada görebildiklerinizi okur ve sizin adınıza değişiklik yapar. Siz veya grubun sahibi bunu buradan kapatabilir."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Bu gruptaki herkes {devName} için Paradev içinde sizin adınıza işlem yapmasını isteyebilir: bilgisayarlarınızda, projelerinizde ve ücreti size ait olarak. Siz veya grubun sahibi bunu buradan kapatabilir."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Bu kuruluştaki herkes bu hesabı kullanır."
@@ -12102,6 +12117,9 @@ msgstr "bir dakikadan az önce"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Bir ajanın {browserName} oturumlarınızı kullanmasına izin verilsin mi?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Buradaki herkes {appName} hesabınızı kullanabilsin mi?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Paradev'de sizin adınıza işlem yapmasına izin verin"
@@ -23437,6 +23455,9 @@ msgstr "Ayarlar → Genel bölümünden yeniden açabilirsiniz."
 msgid "Turn off"
 msgstr "Kapat"
 
+msgid "Turn on"
+msgstr "Aç"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın"
 
@@ -25508,6 +25529,9 @@ msgstr "Çalışma alanınız değişmedi. Birkaç dakika sonra yeniden taşıya
 
 msgid "Your workspaces"
 msgstr "Çalışma alanlarınız"
+
+msgid "Yours, for everyone here"
+msgstr "Sizin, buradaki herkes için"
 
 msgid "Zap"
 msgstr "Şimşek"

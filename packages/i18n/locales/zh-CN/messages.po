@@ -1296,8 +1296,8 @@ msgstr "{name} 账号"
 msgid "{name} asks"
 msgstr "{name} 请求确认"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} 属于群组，不使用任何人的插件。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} 属于群组。开启你的一个插件后，这里的所有人都可以让 {name} 在其中以你的身份操作。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前无法接收消息。"
@@ -1467,6 +1467,9 @@ msgstr "已使用 {percent}"
 
 msgid "{period} days"
 msgstr "{period} 天"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} 的，供这里的所有人使用"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入于{joined}"
@@ -6643,6 +6646,9 @@ msgstr "无法更改分组颜色"
 msgid "Couldn't change the machine size: {0}"
 msgstr "无法更改机器规格：{0}"
 
+msgid "Couldn't change the plugin"
+msgstr "无法更改插件"
+
 msgid "Couldn't change the trigger"
 msgstr "无法更改触发器"
 
@@ -6782,6 +6788,9 @@ msgstr "无法加载 Dev。"
 
 msgid "Couldn't load the events."
 msgstr "无法加载事件。"
+
+msgid "Couldn't load the plugins."
+msgstr "无法加载插件。"
 
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
@@ -8924,6 +8933,12 @@ msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在争论这能否推广。这场争论本身就说明这一级别已经达到了。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "开启后，此群组中的所有人都可以让 {devName} 在 {appName} 中以你的身份操作：读取你能看到的内容，并以你的名义进行更改。你或群主可以在这里关闭。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "开启后，此群组中的所有人都可以让 {devName} 在 Paradev 中以你的身份操作：使用你的电脑和项目，费用由你承担。你或群主可以在这里关闭。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "此组织中的所有人都使用此账号。"
@@ -12102,6 +12117,9 @@ msgstr "不到一分钟前"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "允许智能体使用你的 {browserName} 登录信息吗？"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "允许这里的所有人使用你的 {appName}？"
 
 msgid "Let it act in Paradev as you"
 msgstr "允许它以你的身份在 Paradev 中操作"
@@ -23437,6 +23455,9 @@ msgstr "可在“设置 → 通用”中重新打开。"
 msgid "Turn off"
 msgstr "关闭"
 
+msgid "Turn on"
+msgstr "开启"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "开启“允许通过中继远程访问本设备”"
 
@@ -25508,6 +25529,9 @@ msgstr "你的工作区没有变化。几分钟后可以再次移动。"
 
 msgid "Your workspaces"
 msgstr "你的工作区"
+
+msgid "Yours, for everyone here"
+msgstr "你的，供这里的所有人使用"
 
 msgid "Zap"
 msgstr "闪电"

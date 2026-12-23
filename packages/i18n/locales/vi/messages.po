@@ -1296,8 +1296,8 @@ msgstr "Tài khoản {name}"
 msgid "{name} asks"
 msgstr "{name} hỏi"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} thuộc về nhóm và không dùng plugin của ai."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} thuộc về nhóm. Bật một plugin của bạn, và mọi người ở đây có thể nhờ {name} thay bạn thao tác ở đó."
 
 msgid "{name} can't take messages now."
 msgstr "{name} hiện không thể nhận tin nhắn."
@@ -1467,6 +1467,9 @@ msgstr "Đã dùng {percent}"
 
 msgid "{period} days"
 msgstr "{period} ngày"
+
+msgid "{person}'s, for everyone here"
+msgstr "Của {person}, cho mọi người ở đây"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Tham gia {joined}"
@@ -6643,6 +6646,9 @@ msgstr "Không thể đổi màu nhóm"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Không thể đổi kích thước máy: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Không thể thay đổi plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Không thể thay đổi trigger"
 
@@ -6782,6 +6788,9 @@ msgstr "Không tải được các Dev."
 
 msgid "Couldn't load the events."
 msgstr "Không thể tải các sự kiện."
+
+msgid "Couldn't load the plugins."
+msgstr "Không thể tải các plugin."
 
 msgid "Couldn't load the triggers."
 msgstr "Không thể tải các trigger."
@@ -8924,6 +8933,12 @@ msgstr "Mọi người"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không. Chính cuộc tranh cãi đó là dấu hiệu mức này đã đạt được."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Khi đó mọi người trong nhóm này có thể nhờ {devName} thay bạn thao tác trong {appName}: đọc những gì bạn xem được ở đó và thay đổi dưới tên bạn. Bạn hoặc chủ nhóm có thể tắt ở đây."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Khi đó mọi người trong nhóm này có thể nhờ {devName} thay bạn thao tác trong Paradev: trên máy tính của bạn, trong các dự án của bạn và tính phí cho bạn. Bạn hoặc chủ nhóm có thể tắt ở đây."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Mọi người trong tổ chức này dùng tài khoản này."
@@ -12102,6 +12117,9 @@ msgstr "chưa đầy một phút trước"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Cho phép agent dùng thông tin đăng nhập {browserName} của bạn?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Cho mọi người ở đây dùng {appName} của bạn?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Cho phép nó hành động trong Paradev thay bạn"
@@ -23437,6 +23455,9 @@ msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 msgid "Turn off"
 msgstr "Tắt"
 
+msgid "Turn on"
+msgstr "Bật"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
 
@@ -25508,6 +25529,9 @@ msgstr "Không gian làm việc của bạn không thay đổi. Bạn có thể 
 
 msgid "Your workspaces"
 msgstr "Workspace của bạn"
+
+msgid "Yours, for everyone here"
+msgstr "Của bạn, cho mọi người ở đây"
 
 msgid "Zap"
 msgstr "Tia chớp"

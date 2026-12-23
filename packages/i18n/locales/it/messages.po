@@ -1296,8 +1296,8 @@ msgstr "Account {name}"
 msgid "{name} asks"
 msgstr "{name} chiede"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} appartiene al gruppo e non usa i plugin di nessuno."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} appartiene al gruppo. Attiva un tuo plugin e tutti qui potranno far agire {name} a tuo nome lì."
 
 msgid "{name} can't take messages now."
 msgstr "{name} non può ricevere messaggi ora."
@@ -1467,6 +1467,9 @@ msgstr "{percent} utilizzato"
 
 msgid "{period} days"
 msgstr "{period} giorni"
+
+msgid "{person}'s, for everyone here"
+msgstr "Di {person}, per tutti qui"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Iscritto il {joined}"
@@ -6643,6 +6646,9 @@ msgstr "Impossibile cambiare il colore del gruppo"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Impossibile cambiare la dimensione della macchina: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Impossibile modificare il plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Impossibile modificare il trigger"
 
@@ -6782,6 +6788,9 @@ msgstr "Impossibile caricare i Dev."
 
 msgid "Couldn't load the events."
 msgstr "Impossibile caricare gli eventi."
+
+msgid "Couldn't load the plugins."
+msgstr "Impossibile caricare i plugin."
 
 msgid "Couldn't load the triggers."
 msgstr "Impossibile caricare i trigger."
@@ -8924,6 +8933,12 @@ msgstr "Tutti"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Tutti discutono se questo sia generalizzabile. Quella discussione è il segno che il livello è stato raggiunto."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Tutti in questo gruppo potranno far agire {devName} a tuo nome in {appName}: leggere ciò che vedi lì e fare modifiche a tuo nome. Tu o il proprietario del gruppo potete disattivarlo qui."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Tutti in questo gruppo potranno far agire {devName} a tuo nome in Paradev: sui tuoi computer, nei tuoi progetti e a tue spese. Tu o il proprietario del gruppo potete disattivarlo qui."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Tutti in questa organizzazione usano questo account."
@@ -12102,6 +12117,9 @@ msgstr "meno di un minuto fa"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Consentire a un agente di usare i tuoi accessi di {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Permettere a tutti qui di usare il tuo {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Consentigli di agire in Paradev a tuo nome"
@@ -23437,6 +23455,9 @@ msgstr "Puoi riattivarlo in Impostazioni → Generali."
 msgid "Turn off"
 msgstr "Disattiva"
 
+msgid "Turn on"
+msgstr "Attiva"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Attiva “Consenti l'accesso remoto a questo dispositivo tramite relay”"
 
@@ -25508,6 +25529,9 @@ msgstr "Il tuo workspace non è cambiato. Puoi spostarlo di nuovo tra qualche mi
 
 msgid "Your workspaces"
 msgstr "I tuoi workspace"
+
+msgid "Yours, for everyone here"
+msgstr "Tuo, per tutti qui"
 
 msgid "Zap"
 msgstr "Fulmine"

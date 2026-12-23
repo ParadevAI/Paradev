@@ -1296,8 +1296,8 @@ msgstr "Akun {name}"
 msgid "{name} asks"
 msgstr "{name} bertanya"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} milik grup dan tidak memakai plugin siapa pun."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} milik grup. Nyalakan salah satu plugin Anda, dan semua orang di sini dapat meminta {name} bertindak sebagai Anda di sana."
 
 msgid "{name} can't take messages now."
 msgstr "{name} tidak dapat menerima pesan sekarang."
@@ -1467,6 +1467,9 @@ msgstr "{percent} terpakai"
 
 msgid "{period} days"
 msgstr "{period} hari"
+
+msgid "{person}'s, for everyone here"
+msgstr "Milik {person}, untuk semua orang di sini"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Bergabung {joined}"
@@ -6643,6 +6646,9 @@ msgstr "Tidak dapat mengubah warna grup"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Tidak dapat mengubah ukuran mesin: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Tidak dapat mengubah plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Tidak dapat mengubah pemicu"
 
@@ -6782,6 +6788,9 @@ msgstr "Tidak dapat memuat Dev."
 
 msgid "Couldn't load the events."
 msgstr "Tidak dapat memuat peristiwa."
+
+msgid "Couldn't load the plugins."
+msgstr "Tidak dapat memuat plugin."
 
 msgid "Couldn't load the triggers."
 msgstr "Tidak dapat memuat pemicu."
@@ -8924,6 +8933,12 @@ msgstr "Semua orang"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Semua orang berdebat apakah ini bisa digeneralisasi. Perdebatan itu justru tanda bahwa levelnya sudah tercapai."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Semua orang di grup ini lalu dapat meminta {devName} bertindak sebagai Anda di {appName}: membaca yang dapat Anda lihat di sana dan membuat perubahan atas nama Anda. Anda atau pemilik grup dapat mematikannya di sini."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Semua orang di grup ini lalu dapat meminta {devName} bertindak sebagai Anda di Paradev: di komputer Anda, dalam proyek Anda, dan atas tagihan Anda. Anda atau pemilik grup dapat mematikannya di sini."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Semua orang di organisasi ini menggunakan akun ini."
@@ -12102,6 +12117,9 @@ msgstr "kurang dari semenit lalu"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Izinkan agen memakai login {browserName} Anda?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Izinkan semua orang di sini memakai {appName} Anda?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Izinkan ia bertindak di Paradev atas nama Anda"
@@ -23437,6 +23455,9 @@ msgstr "Anda dapat mengaktifkannya lagi di Pengaturan → Umum."
 msgid "Turn off"
 msgstr "Matikan"
 
+msgid "Turn on"
+msgstr "Nyalakan"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Aktifkan “Izinkan akses jarak jauh ke perangkat ini melalui relay”"
 
@@ -25508,6 +25529,9 @@ msgstr "Workspace Anda tidak berubah. Anda dapat memindahkannya lagi dalam beber
 
 msgid "Your workspaces"
 msgstr "Workspace Anda"
+
+msgid "Yours, for everyone here"
+msgstr "Milik Anda, untuk semua orang di sini"
 
 msgid "Zap"
 msgstr "Petir"
