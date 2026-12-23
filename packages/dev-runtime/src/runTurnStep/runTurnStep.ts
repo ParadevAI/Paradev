@@ -58,6 +58,10 @@ import {
 	reportEventExtension,
 } from "../chatTools/reportEventTool/index.ts";
 import {
+	THREADS_TOOL,
+	threadsExtension,
+} from "../chatTools/threadsTool/index.ts";
+import {
 	TRIGGERS_TOOL,
 	triggersExtension,
 } from "../chatTools/triggersTool/index.ts";
@@ -250,7 +254,12 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-const CHAT_POSTS = new Set(["reply", "send_update", TRIGGERS_TOOL]);
+const CHAT_POSTS = new Set([
+	"reply",
+	"send_update",
+	TRIGGERS_TOOL,
+	THREADS_TOOL,
+]);
 
 async function chatPostNote(
 	chat: StepChatActions | undefined,
@@ -263,6 +272,10 @@ async function chatPostNote(
 		return found
 			? "the change was made, and its card is in the chat. Do not make it again."
 			: "it changed nothing.";
+	if (call.name === THREADS_TOOL)
+		return found
+			? "its message was posted in the thread. Do not send it or start the thread again."
+			: "it posted no message. Call it again if you still need it.";
 	return found
 		? `it was posted (message ${found.messageId}). Do not post it again.`
 		: "it was not posted.";
@@ -588,6 +601,7 @@ export async function runTurnStep(
 					updateExtension(chat),
 					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
 					...(chat.triggers ? [triggersExtension(chat.triggers)] : []),
+					...(chat.threads ? [threadsExtension(chat.threads)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -688,6 +702,7 @@ export async function runTurnStep(
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
 						...(chat?.triggers ? [TRIGGERS_TOOL] : []),
+						...(chat?.threads ? [THREADS_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),
