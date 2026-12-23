@@ -1471,6 +1471,9 @@ msgstr "{period}일"
 msgid "{person}'s, for everyone here"
 msgstr "{person} 님의 것, 여기 모두가 사용"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 님의 것, 본인이 다시 연결해야 함"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined} 가입"
 
@@ -16314,6 +16317,9 @@ msgstr "대기 중인 초대"
 msgid "People"
 msgstr "사람"
 
+msgid "People added to this group later can use it too."
+msgstr "나중에 이 그룹에 추가되는 사람도 사용할 수 있습니다."
+
 msgid "People and Devs"
 msgstr "사람 및 Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "계정이 이 링크의 조직 구성원이 아닙니다."
 msgid "Your accounts are in Settings → Agents"
 msgstr "계정은 설정 → 에이전트에 있습니다"
 
+msgid "Your accounts it can use:"
+msgstr "사용할 수 있는 내 계정:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."
 
@@ -25529,6 +25538,9 @@ msgstr "워크스페이스는 변경되지 않았습니다. 몇 분 후에 다�
 
 msgid "Your workspaces"
 msgstr "내 워크스페이스"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "내 것, 플러그인에서 다시 연결하세요"
 
 msgid "Yours, for everyone here"
 msgstr "내 것, 여기 모두가 사용"

@@ -1471,6 +1471,9 @@ msgstr "{period} 天"
 msgid "{person}'s, for everyone here"
 msgstr "{person} 的，供这里的所有人使用"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 的，需要对方重新连接"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入于{joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "待处理邀请"
 msgid "People"
 msgstr "人员"
 
+msgid "People added to this group later can use it too."
+msgstr "之后加入此群组的人也可以使用。"
+
 msgid "People and Devs"
 msgstr "成员和 Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "你的账号不是该链接所属组织的成员。"
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的账户在“设置 → 智能体”中"
 
+msgid "Your accounts it can use:"
+msgstr "它可以使用的你的账号："
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"
 
@@ -25529,6 +25538,9 @@ msgstr "你的工作区没有变化。几分钟后可以再次移动。"
 
 msgid "Your workspaces"
 msgstr "你的工作区"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "你的，请在“插件”中重新连接"
 
 msgid "Yours, for everyone here"
 msgstr "你的，供这里的所有人使用"

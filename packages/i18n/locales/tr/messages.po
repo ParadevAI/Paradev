@@ -1471,6 +1471,9 @@ msgstr "{period} gün"
 msgid "{person}'s, for everyone here"
 msgstr "Sahibi {person}, buradaki herkes için"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Sahibi {person}, yeniden bağlaması gerekiyor"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Katılım {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Bekleyen davetler"
 msgid "People"
 msgstr "Kişiler"
 
+msgid "People added to this group later can use it too."
+msgstr "Bu gruba sonradan eklenen kişiler de kullanabilir."
+
 msgid "People and Devs"
 msgstr "Kişiler ve Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Hesabınız, bu bağlantının ait olduğu kuruluşun üyesi değil."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Hesaplarınız Ayarlar → Ajanlar bölümünde"
 
+msgid "Your accounts it can use:"
+msgstr "Kullanabileceği hesaplarınız:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ajanınız superset browser komutlarıyla herhangi bir sayfayı açıp içinde ilerleyebilir. İzlediğiniz bölmeyi kullandığı için her adımı görürsünüz."
 
@@ -25529,6 +25538,9 @@ msgstr "Çalışma alanınız değişmedi. Birkaç dakika sonra yeniden taşıya
 
 msgid "Your workspaces"
 msgstr "Çalışma alanlarınız"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Sizin, Eklentiler bölümünde yeniden bağlayın"
 
 msgid "Yours, for everyone here"
 msgstr "Sizin, buradaki herkes için"

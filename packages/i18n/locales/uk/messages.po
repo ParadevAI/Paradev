@@ -1465,6 +1465,9 @@ msgstr "Днів: {period}"
 msgid "{person}'s, for everyone here"
 msgstr "Власник: {person}, для всіх тут"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Власник: {person}, потрібно підключити знову"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · дата приєднання: {joined}"
 
@@ -16308,6 +16311,9 @@ msgstr "Очікувані запрошення"
 msgid "People"
 msgstr "Люди"
 
+msgid "People added to this group later can use it too."
+msgstr "Люди, яких додадуть до цієї групи пізніше, теж зможуть ним користуватися."
+
 msgid "People and Devs"
 msgstr "Люди та Devs"
 
@@ -25345,6 +25351,9 @@ msgstr "Ваш обліковий запис не є учасником орга
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
 
+msgid "Your accounts it can use:"
+msgstr "Ваші облікові записи, які він зможе використовувати:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."
 
@@ -25523,6 +25532,9 @@ msgstr "Ваш робочий простір не змінився. Його м�
 
 msgid "Your workspaces"
 msgstr "Ваші робочі простори"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Ваш, підключіть його знову в розділі «Плагіни»"
 
 msgid "Yours, for everyone here"
 msgstr "Ваш, для всіх тут"

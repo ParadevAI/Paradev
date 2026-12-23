@@ -210,7 +210,7 @@ export function ChatDetailsPanel({
 						isGroupOwner={chat.ownerIds.includes(state.meId)}
 						groupPlugins={groupPlugins.data}
 						hasGroupLoadError={groupPlugins.isError}
-						onReloadGroup={() => void groupPlugins.refetch()}
+						onReloadGroup={() => groupPlugins.refetch()}
 						onSave={saveDev}
 					/>
 				)}

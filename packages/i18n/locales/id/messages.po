@@ -1471,6 +1471,9 @@ msgstr "{period} hari"
 msgid "{person}'s, for everyone here"
 msgstr "Milik {person}, untuk semua orang di sini"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Milik {person}, perlu dihubungkan lagi olehnya"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Bergabung {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Undangan Tertunda"
 msgid "People"
 msgstr "Orang"
 
+msgid "People added to this group later can use it too."
+msgstr "Orang yang ditambahkan ke grup ini nanti juga dapat memakainya."
+
 msgid "People and Devs"
 msgstr "Orang dan Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Akun Anda bukan anggota organisasi untuk tautan ini."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Akun Anda ada di Pengaturan → Agen"
 
+msgid "Your accounts it can use:"
+msgstr "Akun Anda yang dapat dipakainya:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."
 
@@ -25529,6 +25538,9 @@ msgstr "Workspace Anda tidak berubah. Anda dapat memindahkannya lagi dalam beber
 
 msgid "Your workspaces"
 msgstr "Workspace Anda"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Milik Anda, hubungkan lagi di Plugin"
 
 msgid "Yours, for everyone here"
 msgstr "Milik Anda, untuk semua orang di sini"

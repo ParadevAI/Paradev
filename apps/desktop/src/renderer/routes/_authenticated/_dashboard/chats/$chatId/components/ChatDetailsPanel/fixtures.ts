@@ -116,7 +116,13 @@ export const INSTALLED_PLUGINS = [
 }));
 
 export const GROUP_PLUGINS = [
-	{ devId: "m-trip", app: "notion", userId: "u2", userName: "Priya" },
+	{
+		devId: "m-trip",
+		app: "notion",
+		userId: "u2",
+		userName: "Priya",
+		state: "ready" as const,
+	},
 ];
 
 export const MEMBERS = [

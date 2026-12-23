@@ -1471,6 +1471,9 @@ msgstr "{period} dagen"
 msgid "{person}'s, for everyone here"
 msgstr "Van {person}, voor iedereen hier"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Van {person}, die moet hem opnieuw verbinden"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Lid sinds {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Openstaande uitnodigingen"
 msgid "People"
 msgstr "Personen"
 
+msgid "People added to this group later can use it too."
+msgstr "Mensen die later aan deze groep worden toegevoegd, kunnen het ook gebruiken."
+
 msgid "People and Devs"
 msgstr "Personen en Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Je account is geen lid van de organisatie van deze link."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Je accounts staan in Instellingen → Agents"
 
+msgid "Your accounts it can use:"
+msgstr "Jouw accounts die gebruikt kunnen worden:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."
 
@@ -25529,6 +25538,9 @@ msgstr "Je werkruimte is niet veranderd. Je kunt hem over een paar minuten opnie
 
 msgid "Your workspaces"
 msgstr "Jouw werkruimten"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Van jou, verbind hem opnieuw in Plugins"
 
 msgid "Yours, for everyone here"
 msgstr "Van jou, voor iedereen hier"

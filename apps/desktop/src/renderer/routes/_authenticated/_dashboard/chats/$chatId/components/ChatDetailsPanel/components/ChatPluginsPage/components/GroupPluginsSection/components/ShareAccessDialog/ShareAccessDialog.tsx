@@ -14,6 +14,8 @@ import { useState } from "react";
 export interface SharedApp {
 	name: string;
 	displayName: string;
+	/** Every account the Dev can then use; an app that needs none has no list. */
+	accounts?: { id: string; label: string }[];
 }
 
 interface ShareAccessDialogProps {
@@ -34,6 +36,7 @@ export function ShareAccessDialog({
 	const [shown, setShown] = useState(app);
 	if (app !== null && app !== shown) setShown(app);
 	const appName = shown?.displayName ?? "";
+	const accounts = shown?.accounts ?? [];
 	return (
 		<AlertDialog
 			open={app !== null}
@@ -59,8 +62,21 @@ export function ShareAccessDialog({
 								{appName}: read what you can see there and make changes in your
 								name. You or the group's owner can turn it off here.
 							</Trans>
-						)}
+						)}{" "}
+						<Trans>People added to this group later can use it too.</Trans>
 					</AlertDialogDescription>
+					{accounts.length > 0 && (
+						<div className="text-muted-foreground text-sm">
+							<Trans>Your accounts it can use:</Trans>
+							<ul className="list-disc pl-5 text-foreground">
+								{accounts.map(({ id, label }) => (
+									<li key={id} className="break-words">
+										{label}
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel>

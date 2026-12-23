@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import type { Dev } from "@superset/chats-core";
 import { getPluginByName } from "@superset/shared/plugins";
 import type { AppRouter } from "@superset/trpc";
@@ -26,11 +26,11 @@ interface GroupPluginsSectionProps {
 	/** What members turned on for this Dev; undefined until it has loaded. */
 	inUse: GroupDevPlugin[] | undefined;
 	/** The viewer's own connected plugins; undefined until they have loaded. */
-	own: { name: string; displayName: string; accounts: string[] }[] | undefined;
+	own: SharedApp[] | undefined;
 	hasLoadError: boolean;
 	onRetryLoad: () => void;
 	onGetMorePlugins: () => void;
-	/** Both settle once the change is saved or refused. */
+	/** Both settle once `inUse` shows the change, or it was refused. */
 	onTurnOn: (app: string) => Promise<unknown>;
 	onTurnOff: (app: string) => Promise<unknown>;
 }
@@ -55,11 +55,14 @@ export function GroupPluginsSection({
 	onTurnOff,
 }: GroupPluginsSectionProps) {
 	const [asking, setAsking] = useState<SharedApp | null>(null);
-	const [changing, setChanging] = useState<string | null>(null);
+	const [changing, setChanging] = useState<{
+		app: string;
+		isOn: boolean;
+	} | null>(null);
 	const { name } = dev;
-	const change = async (app: string, save: Promise<unknown>) => {
-		setChanging(app);
-		await save;
+	const change = async (app: string, isOn: boolean) => {
+		setChanging({ app, isOn });
+		await (isOn ? onTurnOn(app) : onTurnOff(app));
 		setChanging(null);
 	};
 	const mine = [PARADEV, ...(own ?? [])];
@@ -73,15 +76,30 @@ export function GroupPluginsSection({
 			})),
 	];
 	const detailOf = (app: string, lent: GroupDevPlugin | undefined) => {
-		if (lent?.userId === meId) return <Trans>Yours, for everyone here</Trans>;
+		const isExpired = lent?.state === "expired";
+		if (lent?.userId === meId) {
+			return isExpired ? (
+				<Trans>Yours, connect it again in Plugins</Trans>
+			) : (
+				<Trans>Yours, for everyone here</Trans>
+			);
+		}
 		if (lent) {
 			const person = lent.userName;
-			return <Trans>{person}'s, for everyone here</Trans>;
+			return isExpired ? (
+				<Trans>{person}'s, they need to connect it again</Trans>
+			) : (
+				<Trans>{person}'s, for everyone here</Trans>
+			);
 		}
-		return app === PARADEV.name ? (
-			<Trans>Start workspaces and coding agents</Trans>
+		if (app === PARADEV.name)
+			return <Trans>Start workspaces and coding agents</Trans>;
+		const [first, ...others] =
+			own?.find((plugin) => plugin.name === app)?.accounts ?? [];
+		return others.length === 0 ? (
+			first?.label
 		) : (
-			own?.find((plugin) => plugin.name === app)?.accounts[0]
+			<Plural value={others.length + 1} one="# account" other="# accounts" />
 		);
 	};
 	return (
@@ -105,14 +123,16 @@ export function GroupPluginsSection({
 								icon={app.name === PARADEV.name ? "superset" : app.name}
 								label={app.displayName}
 								detail={detailOf(app.name, lent)}
-								isOn={lent !== undefined}
+								isOn={
+									changing?.app === app.name
+										? changing.isOn
+										: lent !== undefined
+								}
 								isDisabled={
 									changing !== null || (lent !== undefined && !canTurnOff)
 								}
 								onToggle={(isOn) =>
-									isOn
-										? setAsking(app)
-										: void change(app.name, onTurnOff(app.name))
+									isOn ? setAsking(app) : void change(app.name, false)
 								}
 							/>
 						);
@@ -156,7 +176,7 @@ export function GroupPluginsSection({
 				onCancel={() => setAsking(null)}
 				onConfirm={(app) => {
 					setAsking(null);
-					void change(app.name, onTurnOn(app.name));
+					void change(app.name, true);
 				}}
 			/>
 		</section>

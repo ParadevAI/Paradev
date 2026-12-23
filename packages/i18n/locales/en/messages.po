@@ -1471,6 +1471,9 @@ msgstr "{period} days"
 msgid "{person}'s, for everyone here"
 msgstr "{person}'s, for everyone here"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "{person}'s, they need to connect it again"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Joined {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Pending Invitations"
 msgid "People"
 msgstr "People"
 
+msgid "People added to this group later can use it too."
+msgstr "People added to this group later can use it too."
+
 msgid "People and Devs"
 msgstr "People and Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Your account is not a member of the organization this link is for."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Your accounts are in Settings → Agents"
 
+msgid "Your accounts it can use:"
+msgstr "Your accounts it can use:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 
@@ -25529,6 +25538,9 @@ msgstr "Your workspace is unchanged. You can move it again in a few minutes."
 
 msgid "Your workspaces"
 msgstr "Your workspaces"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Yours, connect it again in Plugins"
 
 msgid "Yours, for everyone here"
 msgstr "Yours, for everyone here"

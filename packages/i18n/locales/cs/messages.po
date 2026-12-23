@@ -1471,6 +1471,9 @@ msgstr "Dní: {period}"
 msgid "{person}'s, for everyone here"
 msgstr "Účet: {person}, pro všechny tady"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Účet: {person}, je potřeba ho znovu připojit"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Připojeno {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Čekající pozvánky"
 msgid "People"
 msgstr "Lidé"
 
+msgid "People added to this group later can use it too."
+msgstr "Používat to budou moci i lidé, kteří budou do této skupiny přidáni později."
+
 msgid "People and Devs"
 msgstr "Lidé a Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Vaše účty jsou v Nastavení → Agenti"
 
+msgid "Your accounts it can use:"
+msgstr "Vaše účty, které může používat:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."
 
@@ -25529,6 +25538,9 @@ msgstr "Váš pracovní prostor se nezměnil. Můžete ho přesunout znovu za p�
 
 msgid "Your workspaces"
 msgstr "Vaše pracovní prostory"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Váš, připojte ho znovu v části Pluginy"
 
 msgid "Yours, for everyone here"
 msgstr "Váš, pro všechny tady"

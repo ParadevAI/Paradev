@@ -22,7 +22,8 @@ interface ChatPluginsPageProps {
 	/** What members turned on for the group's Devs; undefined until it has loaded. */
 	groupPlugins: GroupDevPlugin[] | undefined;
 	hasGroupLoadError: boolean;
-	onReloadGroup: () => void;
+	/** Settles once `groupPlugins` is new. */
+	onReloadGroup: () => Promise<unknown>;
 	/** Resolves to whether it saved. */
 	onSave: (devId: string, patch: PluginAccess) => Promise<boolean>;
 }
@@ -65,8 +66,15 @@ export function ChatPluginsPage({
 			!PARADEV_PLUGINS.includes(plugin.name) &&
 			(plugin.connector === null || plugin.connections.length > 0),
 	);
+	const own = connected?.map((plugin) => ({
+		...plugin,
+		accounts: plugin.connections.map(({ id, user, account }) => ({
+			id,
+			label: user ?? account ?? plugin.displayName,
+		})),
+	}));
 	const settled = {
-		onSettled: onReloadGroup,
+		onSettled: () => onReloadGroup(),
 		onError: (error: unknown) => {
 			toast.error(
 				errorMessage(error, t({ message: "Couldn't change the plugin" })),
@@ -87,13 +95,13 @@ export function ChatPluginsPage({
 						meId={meId}
 						isGroupOwner={isGroupOwner}
 						inUse={groupPlugins?.filter(({ devId }) => devId === dev.id)}
-						own={connected}
+						own={own}
 						hasLoadError={
 							(!groupPlugins && hasGroupLoadError) ||
 							(!connected && list.isError)
 						}
 						onRetryLoad={() => {
-							onReloadGroup();
+							void onReloadGroup();
 							void list.refetch();
 						}}
 						onGetMorePlugins={getMorePlugins}

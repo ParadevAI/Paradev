@@ -1471,6 +1471,9 @@ msgstr "{period} giorni"
 msgid "{person}'s, for everyone here"
 msgstr "Di {person}, per tutti qui"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Di {person}, che deve ricollegarlo"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Iscritto il {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Inviti in sospeso"
 msgid "People"
 msgstr "Persone"
 
+msgid "People added to this group later can use it too."
+msgstr "Anche le persone aggiunte a questo gruppo in seguito potranno usarlo."
+
 msgid "People and Devs"
 msgstr "Persone e Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Il tuo account non è membro dell’organizzazione di questo link."
 msgid "Your accounts are in Settings → Agents"
 msgstr "I tuoi account sono in Impostazioni → Agenti"
 
+msgid "Your accounts it can use:"
+msgstr "I tuoi account che può usare:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Il tuo agente può aprire qualsiasi pagina e percorrerla con i comandi superset browser. Usa il riquadro che stai guardando, quindi vedi ogni passaggio."
 
@@ -25529,6 +25538,9 @@ msgstr "Il tuo workspace non è cambiato. Puoi spostarlo di nuovo tra qualche mi
 
 msgid "Your workspaces"
 msgstr "I tuoi workspace"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Tuo, ricollegalo in Plugin"
 
 msgid "Yours, for everyone here"
 msgstr "Tuo, per tutti qui"

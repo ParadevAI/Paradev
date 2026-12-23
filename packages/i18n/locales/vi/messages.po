@@ -1471,6 +1471,9 @@ msgstr "{period} ngày"
 msgid "{person}'s, for everyone here"
 msgstr "Của {person}, cho mọi người ở đây"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "Của {person}, họ cần kết nối lại"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Tham gia {joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "Lời mời đang chờ"
 msgid "People"
 msgstr "Mọi người"
 
+msgid "People added to this group later can use it too."
+msgstr "Những người được thêm vào nhóm này sau này cũng có thể dùng."
+
 msgid "People and Devs"
 msgstr "Người và Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "Tài khoản của bạn không phải là thành viên của tổ chứ
 msgid "Your accounts are in Settings → Agents"
 msgstr "Tài khoản của bạn nằm trong Cài đặt → Agent"
 
+msgid "Your accounts it can use:"
+msgstr "Các tài khoản của bạn mà Dev có thể dùng:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."
 
@@ -25529,6 +25538,9 @@ msgstr "Không gian làm việc của bạn không thay đổi. Bạn có thể 
 
 msgid "Your workspaces"
 msgstr "Workspace của bạn"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Của bạn, hãy kết nối lại trong Plugin"
 
 msgid "Yours, for everyone here"
 msgstr "Của bạn, cho mọi người ở đây"

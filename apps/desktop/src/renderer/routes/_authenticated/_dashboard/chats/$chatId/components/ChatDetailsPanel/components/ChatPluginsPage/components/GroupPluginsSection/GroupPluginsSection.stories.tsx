@@ -13,7 +13,10 @@ const lent = (
 	app: string,
 	userId: string,
 	userName: string,
-): GroupDevPlugin => ({ devId: DEV_ID, app, userId, userName });
+	state: GroupDevPlugin["state"] = "ready",
+): GroupDevPlugin => ({ devId: DEV_ID, app, userId, userName, state });
+
+const account = (label: string) => ({ id: label, label });
 
 const meta = {
 	component: GroupPluginsSection,
@@ -38,9 +41,17 @@ const meta = {
 		isGroupOwner: false,
 		inUse: [lent("linear", PRIYA, "Priya"), lent("notion", ME, "Sam")],
 		own: [
-			{ name: "github", displayName: "GitHub", accounts: ["sam"] },
-			{ name: "linear", displayName: "Linear", accounts: ["sam@a.test"] },
-			{ name: "notion", displayName: "Notion", accounts: ["sam@a.test"] },
+			{ name: "github", displayName: "GitHub", accounts: [account("sam")] },
+			{
+				name: "linear",
+				displayName: "Linear",
+				accounts: [account("sam@a.test")],
+			},
+			{
+				name: "notion",
+				displayName: "Notion",
+				accounts: [account("sam@a.test")],
+			},
 		],
 		hasLoadError: false,
 		onRetryLoad: fn(),
@@ -124,8 +135,66 @@ export const TurningOnParadev: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(toggle(canvasElement, /Paradev/));
 		await expect(await dialog()).toHaveTextContent(
-			"act as you in Paradev: on your computers, in your projects and on your bill",
+			/act as you in Paradev: on your computers, in your projects and on your bill.*People added to this group later can use it too/,
 		);
+	},
+};
+
+/** Turning a plugin on shares every account of it, so the row counts them and the dialog lists them. */
+export const TwoAccounts: Story = {
+	args: {
+		own: [
+			{
+				name: "gmail",
+				displayName: "Gmail",
+				accounts: [account("sam@a.test"), account("sam@home.test")],
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(toggle(canvasElement, /Gmail.*2 accounts/));
+		const asked = await dialog();
+		await expect(asked).toHaveTextContent(
+			"People added to this group later can use it too",
+		);
+		await expect(
+			within(asked)
+				.getAllByRole("listitem")
+				.map((item) => item.textContent),
+		).toEqual(["sam@a.test", "sam@home.test"]);
+	},
+};
+
+/** A sign-in that expired is still shared: it stays on, says so, and can be turned off. */
+export const SignInExpired: Story = {
+	args: {
+		inUse: [
+			lent("gmail", ME, "Sam", "expired"),
+			lent("linear", PRIYA, "Priya", "expired"),
+		],
+	},
+	play: async ({ canvasElement, args }) => {
+		await expect(
+			toggle(canvasElement, /Linear.*Priya's, they need to connect it again/),
+		).toBeChecked();
+		const mine = toggle(canvasElement, /Gmail.*Yours, connect it again/);
+		await expect(mine).toBeChecked();
+		await userEvent.click(mine);
+		await expect(args.onTurnOff).toHaveBeenCalledWith("gmail");
+	},
+};
+
+/** The switch shows the choice at once, and nothing else changes until it is saved. */
+export const Saving: Story = {
+	args: { onTurnOn: fn(() => new Promise(() => {})) },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(toggle(canvasElement, /GitHub/));
+		await userEvent.click(
+			within(await dialog()).getByRole("button", { name: "Turn on" }),
+		);
+		await noDialog();
+		await expect(toggle(canvasElement, /GitHub/)).toBeChecked();
+		await expect(toggle(canvasElement, /Notion/)).toBeDisabled();
 	},
 };
 

@@ -1471,6 +1471,9 @@ msgstr "{period} 日間"
 msgid "{person}'s, for everyone here"
 msgstr "{person} さんのもの、ここの全員が利用可"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} さんのもの、本人による再接続が必要"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined}に参加"
 
@@ -16314,6 +16317,9 @@ msgstr "保留中の招待"
 msgid "People"
 msgstr "メンバー"
 
+msgid "People added to this group later can use it too."
+msgstr "後からこのグループに追加された人も利用できます。"
+
 msgid "People and Devs"
 msgstr "メンバーと Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "あなたのアカウントは、このリンクの組織のメンバー
 msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
 
+msgid "Your accounts it can use:"
+msgstr "利用できるあなたのアカウント:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"
 
@@ -25529,6 +25538,9 @@ msgstr "ワークスペースは変更されていません。数分後にもう
 
 msgid "Your workspaces"
 msgstr "あなたのワークスペース"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "あなたのもの、「プラグイン」で再接続してください"
 
 msgid "Yours, for everyone here"
 msgstr "あなたのもの、ここの全員が利用可"

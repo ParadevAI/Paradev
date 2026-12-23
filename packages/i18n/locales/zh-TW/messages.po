@@ -1471,6 +1471,9 @@ msgstr "{period} 天"
 msgid "{person}'s, for everyone here"
 msgstr "{person} 的，供這裡的所有人使用"
 
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 的，需要對方重新連接"
+
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入於{joined}"
 
@@ -16314,6 +16317,9 @@ msgstr "待處理邀請"
 msgid "People"
 msgstr "人員"
 
+msgid "People added to this group later can use it too."
+msgstr "之後加入此群組的人也可以使用。"
+
 msgid "People and Devs"
 msgstr "成員和 Devs"
 
@@ -25351,6 +25357,9 @@ msgstr "你的帳號不是此連結所屬組織的成員。"
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的帳戶在「設定 → 代理程式」中"
 
+msgid "Your accounts it can use:"
+msgstr "它可以使用的你的帳號："
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"
 
@@ -25529,6 +25538,9 @@ msgstr "你的工作區沒有變化。幾分鐘後可以再次移動。"
 
 msgid "Your workspaces"
 msgstr "你的工作區"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "你的，請在「外掛」中重新連接"
 
 msgid "Yours, for everyone here"
 msgstr "你的，供這裡的所有人使用"
