@@ -55,6 +55,8 @@ export type AppCommand = {
 	available: (context: AppCommandContext) => boolean;
 	/** Whether the menu lists it right now; an unlisted command still runs when typed. */
 	listed?: (context: AppCommandContext) => boolean;
+	/** Arguments that belong to the agent's own command of the same name. */
+	agentTakes?: (args: string) => boolean;
 	run: (
 		context: AppCommandContext,
 		args: string,
@@ -70,6 +72,8 @@ function withoutArgs(
 	action?.();
 	return "done";
 }
+
+const AGENT_MCP_ACTION = /^(reconnect|enable|disable)(\s|$)/i;
 
 const FORK_TARGET_DESCRIPTIONS: Record<ChatForkTarget, MessageDescriptor> = {
 	workspace: msg({ message: "Branch in this workspace" }),
@@ -162,6 +166,7 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		icon: ServerIcon,
 		description: msg({ message: "Choose MCP servers for this message" }),
 		available: (context) => context.openMcp !== undefined,
+		agentTakes: (args) => AGENT_MCP_ACTION.test(args),
 		run: (context, args, composer) =>
 			withoutArgs(args, () => context.openMcp?.(composer)),
 	},
