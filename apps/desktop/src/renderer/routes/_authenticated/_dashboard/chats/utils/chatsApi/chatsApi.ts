@@ -1,12 +1,8 @@
 import { fileTypeFor } from "@superset/chats-core";
 import {
 	ApiError,
-	type ApiThread,
-	type ApiThreadMessages,
-	type ApiThreadPage,
 	type ApiTurnDetails,
 	cachedFileLinks,
-	type StartedThread,
 	type SyncApi,
 	type TaskForm,
 	type ThreadsApi,
@@ -70,35 +66,6 @@ export type ChatsApi = Pick<
 		};
 	};
 
-type Call<Input, Output> = (input: Input) => Promise<Output>;
-
-interface ThreadsClient {
-	list: {
-		query: Call<
-			{
-				groupId: string;
-				before?: { at: string; id: string };
-				limit: number;
-			},
-			ApiThreadPage
-		>;
-	};
-	get: { query: Call<{ threadId: string }, ApiThread> };
-	messages: {
-		query: Call<
-			{ threadId: string; beforeId?: string; limit: number },
-			ApiThreadMessages
-		>;
-	};
-	start: {
-		mutate: Call<
-			{ groupId: string; text: string; clientId: string },
-			StartedThread
-		>;
-	};
-	markRead: { mutate: Call<{ threadId: string; messageId: string }, unknown> };
-}
-
 /**
  * The sync layer retries a failed request only when it never reached the API,
  * and tells the two apart by `ApiError`. A tRPC error with a status came from
@@ -141,7 +108,7 @@ export function createChatsApi(
 	organizationId: string,
 ): ChatsApi {
 	const { chats } = client;
-	const { threads } = chats as unknown as { threads: ThreadsClient };
+	const { threads } = chats;
 	/** Where each open upload's bytes go: storage takes them straight from this device, in one part. */
 	const uploads = new Map<
 		string,

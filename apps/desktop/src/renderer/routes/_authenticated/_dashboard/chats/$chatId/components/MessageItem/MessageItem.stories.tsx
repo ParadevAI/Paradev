@@ -31,7 +31,10 @@ const actions: MessageActions = {
 	openFile: fn(),
 };
 
-const preview = { openPage: fn(), openWorkspace: fn() };
+const preview = { openPage: fn(), openWorkspace: fn(), openThread: fn() };
+
+const CHAT_ID = "11111111-1111-4111-8111-111111111111";
+const THREAD_ID = "22222222-2222-4222-8222-222222222222";
 
 const THREAD = [
 	"ask",
@@ -101,5 +104,33 @@ export const ThreadWithCards: Story = {
 		await expect(pageCards).toHaveLength(2);
 		await userEvent.click(pageCards[0] as HTMLElement);
 		await expect(preview.openPage).toHaveBeenCalledWith("lisbon-plan-ab12cd");
+	},
+};
+
+export const LinkToAThread: Story = {
+	args: {
+		message: {
+			...message("page-in-text"),
+			id: "thread-link",
+			text: `I started on it in [Late check-in](https://app.paradev.com/chats/${CHAT_ID}?thread=${THREAD_ID}).`,
+		},
+	},
+	render: (args) => (
+		<StoryRouter>
+			<WorkspacePreviewProvider value={preview}>
+				<div className="flex w-[720px] flex-col bg-background py-4">
+					<MessageItem {...args} />
+				</div>
+			</WorkspacePreviewProvider>
+		</StoryRouter>
+	),
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("link", { name: "Late check-in" }),
+		);
+		await expect(preview.openThread).toHaveBeenCalledWith({
+			chatId: CHAT_ID,
+			threadId: THREAD_ID,
+		});
 	},
 };

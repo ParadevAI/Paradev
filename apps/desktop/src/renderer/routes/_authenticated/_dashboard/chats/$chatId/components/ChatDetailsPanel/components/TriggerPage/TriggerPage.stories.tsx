@@ -1,4 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import { fromBootstrap } from "@superset/chats-sync";
+import { apiThread, bootstrap } from "@superset/chats-sync/test-fixtures";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
 	type StoryCloudAnswers,
@@ -105,6 +107,35 @@ export const OwnTrigger: Story = {
 		);
 		await expect(pause).toHaveBeenCalledWith({ id: "auto-support" });
 		await waitFor(() => expect(args.onChanged).toHaveBeenCalled());
+	},
+};
+
+export const EventsWithThreads: Story = {
+	decorators: [answering()],
+	args: {
+		state: {
+			...STATE,
+			threads: fromBootstrap(
+				bootstrap({
+					threads: [
+						apiThread({
+							id: "th-email",
+							automationId: "auto-support",
+							automationRunId: "e-did",
+						}),
+					],
+				}),
+			).threads,
+		},
+		onOpenThread: fn(),
+	},
+	play: async ({ canvasElement, args }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", {
+				name: /change the email/,
+			}),
+		);
+		await expect(args.onOpenThread).toHaveBeenCalledWith("th-email");
 	},
 };
 

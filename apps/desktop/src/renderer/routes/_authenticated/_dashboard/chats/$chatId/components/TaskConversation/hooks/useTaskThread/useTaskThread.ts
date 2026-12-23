@@ -25,19 +25,19 @@ export function useTaskThread({
 	);
 	const threadId = threadOfTask(state, task.id)?.id ?? null;
 	const isLooking = !threadId && search === "looking";
-	const { id, chatId, createdAt } = task;
+	const { id, chatId } = task;
 	const { findOfTask, open } = threadSync;
 	useEffect(() => {
 		if (!isLooking) return;
 		let isCurrent = true;
-		findOfTask({ id, chatId, createdAt }).then(
+		findOfTask({ id, chatId }).then(
 			(found) => isCurrent && !found && setSearch("none"),
 			() => isCurrent && setSearch("failed"),
 		);
 		return () => {
 			isCurrent = false;
 		};
-	}, [isLooking, findOfTask, id, chatId, createdAt]);
+	}, [isLooking, findOfTask, id, chatId]);
 
 	const load = useOpenThread({ state, threadId, open, subscribe });
 	const { retry: openAgain } = load;
