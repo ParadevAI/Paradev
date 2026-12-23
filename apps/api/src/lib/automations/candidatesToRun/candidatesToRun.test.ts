@@ -57,7 +57,7 @@ const all = Object.values(automation).map((automationId) => ({
 const runs = async (
 	from: keyof typeof copies,
 	connectionId: string,
-	candidates = all,
+	candidates: Parameters<typeof candidatesToRun>[1] = all,
 ) =>
 	(
 		await candidatesToRun(database as never, candidates, {
@@ -81,6 +81,21 @@ test("a Dev's trigger pinned to another person's account does not run", async ()
 			{ automationId: automation.alicesOwn, connectionId: slack.bob },
 		]),
 	).toEqual([automation.alicesOwn]);
+});
+
+test("a group's Dev listens on an account a member lends it, on that member's copy only", async () => {
+	const lent = (ownerUserId: string | null) => [
+		{
+			automationId: automation.groupsDevForBob,
+			connectionId: slack.alice,
+			ownerUserId,
+		},
+	];
+	expect(await runs("alice", slack.alice, lent(ALICE))).toEqual([
+		automation.groupsDevForBob,
+	]);
+	expect(await runs("alice", slack.alice, lent(null))).toEqual([]);
+	expect(await runs("alice", slack.alice, lent(BOB))).toEqual([]);
 });
 
 test("an organization's account is for every Dev in it", async () => {

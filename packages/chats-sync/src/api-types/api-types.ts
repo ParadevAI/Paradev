@@ -657,6 +657,8 @@ export type RealtimeEvent =
 	  }
 	/** An automation of a Dev in the chat changed, or a run of one started or ended: read the chat's list again. */
 	| { type: "dev_automations.changed"; groupId: string }
+	/** A member turned an app on or off for one of the group's Devs: read the list again. */
+	| { type: "dev_plugins.changed"; groupId: string }
 	| { type: "trigger.changed"; trigger: ApiTrigger }
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
 	/** A trigger turn took events (`finished` false), or is done (its outcome; a count of 0 when it gave them back); the same batch again replaces it. */
