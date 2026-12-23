@@ -304,14 +304,17 @@ export const newThreadView = (thread: ThreadRow): ApiThread => ({
 	unread: 0,
 });
 
-/** A turn that waits or runs now; one lost long ago does neither. */
+/** The turn still waits or runs: one that began long ago was lost. */
+export const isAlive = (now: Date) =>
+	sql`coalesce(${chatsTurns.startedAt}, ${chatsTurns.createdAt}) > ${new Date(now.getTime() - STALE_TURN_MS).toISOString()}::timestamptz`;
+
 const openTurn = (now: Date) =>
 	and(
 		inArray(chatsTurns.status, ["queued", "running"]),
 		eq(chatsTurns.superseded, false),
 		isNull(chatsTurns.parentTurnId),
 		isNull(chatsTurns.joinedTurnId),
-		gt(chatsTurns.createdAt, new Date(now.getTime() - STALE_TURN_MS)),
+		isAlive(now),
 	);
 
 /** An expired question still takes an answer, until it has one. */

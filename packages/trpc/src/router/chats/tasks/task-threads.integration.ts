@@ -499,6 +499,29 @@ test("a Dev that gives its task to a person in its turn ends that turn itself: i
 	});
 });
 
+test("a Dev that gets back the task it gave away in a turn that still runs starts again, and that turn does not end the task", async () => {
+	const { groupId, groupsDev } = shared;
+	const taskId = await newTask(groupId, {
+		title: "Sign the lease",
+		assignee: groupsDev,
+	});
+	const { turn } = await beginTurn();
+	const actor = await devActor({
+		agentId: groupsDev,
+		turnId: turn.id,
+		userId: OWNER,
+	});
+	await updateChatTask(deps, actor, taskId, { assignee: OWNER });
+	startedTurns.length = 0;
+
+	await owner.chats.updateTask({ taskId, patch: { assignee: groupsDev } });
+	expect(startedTurns).toHaveLength(1);
+	expect(await turnRow()).toMatchObject({ taskId, agentId: groupsDev });
+	await settleFunctionTurn(deps, turn.id, { answer: "Only you can sign it." });
+	await finishTurn(deps, turn.id, { timedOut: false });
+	expect((await findChatTask(taskId))?.status).toBe("in_progress");
+});
+
 test("a Dev that gives its task to the group's Dev in its turn: that one starts, and a failure of that turn leaves the status", async () => {
 	const { groupId, ownersDev: first, groupsDev: second } = shared;
 	const taskId = await newTask(groupId, {

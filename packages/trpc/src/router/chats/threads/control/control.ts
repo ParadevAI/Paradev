@@ -28,7 +28,6 @@ import {
 	desc,
 	eq,
 	exists,
-	gt,
 	inArray,
 	isNull,
 	like,
@@ -57,7 +56,6 @@ import {
 	type TurnDeps,
 	turnFlags,
 } from "../../turns/engine";
-import { STALE_TURN_MS } from "../../turns/flow";
 import { helperTasks, withHelpers } from "../../turns/helper-tasks";
 import {
 	mentionableDevs,
@@ -72,6 +70,7 @@ import {
 	announceThread,
 	devOfThread,
 	followThread,
+	isAlive,
 	needsAnswer,
 	openThread,
 	type ThreadRow,
@@ -169,7 +168,6 @@ async function controllingTurn(
 
 /** What `ApiThread` shows as going on in a thread, as one word, so a list can filter by it. */
 function stateSql(now: Date): SQL<ThreadState> {
-	const fresh = new Date(now.getTime() - STALE_TURN_MS);
 	const turnThat = (status: "queued" | "running") =>
 		exists(
 			db
@@ -182,7 +180,7 @@ function stateSql(now: Date): SQL<ThreadState> {
 						eq(chatsTurns.superseded, false),
 						isNull(chatsTurns.parentTurnId),
 						isNull(chatsTurns.joinedTurnId),
-						gt(chatsTurns.createdAt, fresh),
+						isAlive(now),
 					),
 				),
 		);

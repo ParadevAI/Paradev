@@ -446,6 +446,23 @@ test("the apps start with an old thread too while a question is open in it", asy
 	).toHaveLength(1);
 });
 
+test("a turn that waited long and runs now still shows as running", async () => {
+	const { groupId } = await oneToOne();
+	const { thread } = await start(groupId, "status?");
+	const minutesAgo = (minutes: number) =>
+		new Date(Date.now() - minutes * 60_000);
+	await db
+		.update(chatsTurns)
+		.set({
+			status: "running",
+			createdAt: minutesAgo(50),
+			startedAt: minutesAgo(21),
+		})
+		.where(eq(chatsTurns.threadId, thread.id));
+	const { turns } = await owner.threads.get({ threadId: thread.id });
+	expect(turns).toMatchObject([{ status: "running" }]);
+});
+
 test("with the flag off no thread starts and the apps are given none", async () => {
 	const { groupId } = await oneToOne();
 	threadsFlag = false;

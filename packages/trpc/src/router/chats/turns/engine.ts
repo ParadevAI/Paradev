@@ -312,6 +312,30 @@ type ReplacedTurn = {
 	[K in keyof typeof replacedColumns]: TurnRow[K];
 };
 
+/**
+ * Marks the turns superseded, under the row locks of their Devs as a claim and an end of a turn are: each changes
+ * several turns, in no fixed order.
+ */
+const supersede = (where: SQL | undefined, reason: ChatsTurnStopReason) =>
+	dbWs.transaction(async (tx): Promise<ReplacedTurn[]> => {
+		await tx
+			.select({ id: chatsAgents.id })
+			.from(chatsAgents)
+			.where(
+				inArray(
+					chatsAgents.id,
+					tx.select({ id: chatsTurns.agentId }).from(chatsTurns).where(where),
+				),
+			)
+			.orderBy(asc(chatsAgents.id))
+			.for("update");
+		return tx
+			.update(chatsTurns)
+			.set({ superseded: true, stopReason: firstStopReason(reason) })
+			.where(where)
+			.returning(replacedColumns);
+	});
+
 /** Turns marked superseded: their runs wake and end them, and a running function turn's commands stop. */
 async function stopReplaced(deps: TurnDeps, stopped: ReplacedTurn[]) {
 	// A message or event that another turn took has no run or commands of its own.
@@ -382,12 +406,7 @@ export async function endTurnsOn(
 	deps: TurnDeps,
 	messageId: string,
 ): Promise<void> {
-	const replaced = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: "deleted" })
-		.where(openTurnsOn(messageId))
-		.returning(replacedColumns);
-	await stopReplaced(deps, replaced);
+	await stopReplaced(deps, await supersede(openTurnsOn(messageId), "deleted"));
 }
 
 /**
@@ -400,17 +419,14 @@ export async function endTurnsIn(
 	agentIds: string[],
 ): Promise<void> {
 	if (agentIds.length === 0) return;
-	const replaced = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
-		.where(
-			and(
-				eq(chatsTurns.groupId, groupId),
-				inArray(chatsTurns.agentId, agentIds),
-				inArray(chatsTurns.status, ["queued", "running"]),
-			),
-		)
-		.returning(replacedColumns);
+	const replaced = await supersede(
+		and(
+			eq(chatsTurns.groupId, groupId),
+			inArray(chatsTurns.agentId, agentIds),
+			inArray(chatsTurns.status, ["queued", "running"]),
+		),
+		"cancelled",
+	);
 	await stopReplaced(deps, replaced);
 }
 
@@ -425,19 +441,16 @@ export async function stopTurnsIn(
 	agentId: string,
 	place: Place,
 ): Promise<Pick<TurnRow, "id" | "status">[]> {
-	const stopped = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
-		.where(
-			and(
-				eq(chatsTurns.agentId, agentId),
-				inPlace(chatsTurns, place),
-				isNull(chatsTurns.parentTurnId),
-				eq(chatsTurns.superseded, false),
-				inArray(chatsTurns.status, ["queued", "running"]),
-			),
-		)
-		.returning({ ...replacedColumns, joinedTurnId: chatsTurns.joinedTurnId });
+	const stopped = await supersede(
+		and(
+			eq(chatsTurns.agentId, agentId),
+			inPlace(chatsTurns, place),
+			isNull(chatsTurns.parentTurnId),
+			eq(chatsTurns.superseded, false),
+			inArray(chatsTurns.status, ["queued", "running"]),
+		),
+		"cancelled",
+	);
 	const turns = stopped.filter((turn) => turn.joinedTurnId === null);
 	await stopReplaced(deps, turns);
 	return turns;
@@ -451,16 +464,13 @@ export async function endTurnsInThread(
 	deps: TurnDeps,
 	threadId: string,
 ): Promise<void> {
-	const replaced = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: firstStopReason("deleted") })
-		.where(
-			and(
-				eq(chatsTurns.threadId, threadId),
-				inArray(chatsTurns.status, ["queued", "running"]),
-			),
-		)
-		.returning(replacedColumns);
+	const replaced = await supersede(
+		and(
+			eq(chatsTurns.threadId, threadId),
+			inArray(chatsTurns.status, ["queued", "running"]),
+		),
+		"deleted",
+	);
 	await stopReplaced(deps, replaced);
 	// Their runs will find no row to finish, so the Dev would stay working.
 	for (const { id } of replaced)
@@ -625,21 +635,18 @@ export async function stopFormerDev(
 		actingTurnId?: string;
 	},
 ): Promise<void> {
-	const replaced = await db
-		.update(chatsTurns)
-		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
-		.where(
-			and(
-				eq(chatsTurns.agentId, agentId),
-				or(
-					eq(chatsTurns.taskId, taskId),
-					threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
-				),
-				actingTurnId ? ne(chatsTurns.id, actingTurnId) : undefined,
-				inArray(chatsTurns.status, ["queued", "running"]),
+	const replaced = await supersede(
+		and(
+			eq(chatsTurns.agentId, agentId),
+			or(
+				eq(chatsTurns.taskId, taskId),
+				threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
 			),
-		)
-		.returning(replacedColumns);
+			actingTurnId ? ne(chatsTurns.id, actingTurnId) : undefined,
+			inArray(chatsTurns.status, ["queued", "running"]),
+		),
+		"cancelled",
+	);
 	await stopReplaced(deps, replaced);
 	await closeQuestions(
 		and(
@@ -650,6 +657,32 @@ export async function stopFormerDev(
 			),
 		),
 	);
+}
+
+/**
+ * A Dev gets a task that it gave away in a turn that still runs: that turn ends with no reply, so that it does not end
+ * the task, and the Dev starts with a new one.
+ */
+export async function stopLeftTaskTurn(
+	deps: TurnDeps,
+	{
+		taskId,
+		agentId,
+		actingTurnId,
+	}: { taskId: string; agentId: string; actingTurnId?: string },
+): Promise<void> {
+	const left = await supersede(
+		and(
+			eq(chatsTurns.agentId, agentId),
+			eq(chatsTurns.taskId, taskId),
+			eq(chatsTurns.startedBy, "task"),
+			eq(chatsTurns.superseded, false),
+			actingTurnId ? ne(chatsTurns.id, actingTurnId) : undefined,
+			inArray(chatsTurns.status, ["queued", "running"]),
+		),
+		"cancelled",
+	);
+	await stopReplaced(deps, left);
 }
 
 /**

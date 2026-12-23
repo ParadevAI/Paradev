@@ -50,6 +50,7 @@ import {
 	runtimeIn,
 	startQueued,
 	stopFormerDev,
+	stopLeftTaskTurn,
 	type TurnDeps,
 	TurnNotStarted,
 	turnFlags,
@@ -935,20 +936,29 @@ export async function updateChatTask(
 			.where(eq(chatsTasks.taskId, task.id));
 	}
 	await addNotes(found, actor, notes);
-	const formerDev = found.chat.assigneeAgentId;
 	if (
 		deps &&
-		formerDev &&
 		side.assigneeAgentId !== undefined &&
 		(await threadsOnFor(deps, found))
 	) {
-		const thread = await findTaskThread(task.id);
-		await stopFormerDev(deps, {
-			taskId: task.id,
-			threadId: thread?.id ?? null,
-			agentId: formerDev,
-			actingTurnId: actor.kind === "dev" ? actor.turnId : undefined,
-		});
+		const formerDev = found.chat.assigneeAgentId;
+		const newDev = side.assigneeAgentId;
+		const actingTurnId = actor.kind === "dev" ? actor.turnId : undefined;
+		if (formerDev) {
+			const thread = await findTaskThread(task.id);
+			await stopFormerDev(deps, {
+				taskId: task.id,
+				threadId: thread?.id ?? null,
+				agentId: formerDev,
+				actingTurnId,
+			});
+		}
+		if (newDev)
+			await stopLeftTaskTurn(deps, {
+				taskId: task.id,
+				agentId: newDev,
+				actingTurnId,
+			});
 	}
 	if (to) {
 		const current = await findChatTask(task.id);
