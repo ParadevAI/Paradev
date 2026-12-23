@@ -144,22 +144,6 @@ export const threadIdOfMessage = (
 			?.id) ||
 		null);
 
-/** The same for an event on a trigger's page. */
-export function threadIdOfEvent(
-	state: ChatState,
-	event: { runId?: string | null; messageId?: string | null },
-): string | null {
-	const isIt = (candidate: Message) =>
-		(!!event.messageId && candidate.id === event.messageId) ||
-		(!!event.runId && candidate.automationRunId === event.runId);
-	const message = state.threadEvents?.find(isIt) ?? state.messages.find(isIt);
-	return threadIdOfMessage(state, {
-		threadId: message?.threadId,
-		event: message?.event,
-		automationRunId: event.runId ?? message?.automationRunId,
-	});
-}
-
 /** The event that opened a trigger's thread, when this client holds its message. */
 export function openingEvent(
 	state: ChatState,
