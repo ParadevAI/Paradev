@@ -3,6 +3,7 @@ import {
 	getImageExtensionFromMimeType,
 	getImageMimeType,
 	getVideoMimeType,
+	isHtmlFile,
 	isImageFile,
 	isPdfFile,
 	isPreviewableVideoFile,
@@ -63,6 +64,13 @@ describe("file-types", () => {
 		expect(isPdfFile("docs/REPORT.PDF")).toBe(true);
 		expect(isPdfFile("report.pdf.txt")).toBe(false);
 		expect(isPdfFile("report")).toBe(false);
+	});
+
+	test("detects HTML file paths", () => {
+		expect(isHtmlFile("out/report.html")).toBe(true);
+		expect(isHtmlFile("out/REPORT.HTM")).toBe(true);
+		expect(isHtmlFile("html/report.txt")).toBe(false);
+		expect(isHtmlFile("report.html.md")).toBe(false);
 	});
 
 	test("parses base64 data URLs with extra MIME parameters", () => {
