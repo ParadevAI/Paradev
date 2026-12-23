@@ -193,7 +193,9 @@ export function ChatScreen({
 			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
 			openPage: (slug) => setPanel({ kind: "page", slug }),
 			openThread: hasThreads ? openThread : undefined,
-			openThreadList: hasThreads ? () => setThreadListOpen(true) : undefined,
+			toggleThreadList: hasThreads
+				? () => setThreadListOpen((isOpen) => !isOpen)
+				: undefined,
 		}),
 		[hasThreads, openThread],
 	);

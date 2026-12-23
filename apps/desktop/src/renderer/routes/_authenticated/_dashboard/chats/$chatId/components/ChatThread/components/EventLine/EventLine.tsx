@@ -11,7 +11,10 @@ import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuChevronRight, LuZap } from "react-icons/lu";
 import type { MessageHighlight } from "../../../../hooks/useMessageJump";
-import { usePreview } from "../../../../providers/WorkspacePreviewProvider";
+import {
+	TOGGLES_THREAD_LIST,
+	usePreview,
+} from "../../../../providers/WorkspacePreviewProvider";
 import { EventListPopover } from "../../../EventListPopover";
 import { type EventStretch, eventCounts } from "../../utils/eventStretches";
 
@@ -34,9 +37,9 @@ export function EventLine({
 	onTalk,
 }: EventLineProps) {
 	const { t } = useLingui();
-	const { openThread, openThreadList } = usePreview() ?? {};
+	const { openThread, toggleThreadList } = usePreview() ?? {};
 	const opensThreads =
-		!!openThreadList &&
+		!!toggleThreadList &&
 		stretch.events.every((message) => threadIdOfMessage(state, message));
 	const [isOpen, setOpen] = useState(false);
 	const [lastHighlight, setLastHighlight] = useState<MessageHighlight | null>(
@@ -76,7 +79,9 @@ export function EventLine({
 		<button
 			type="button"
 			aria-haspopup="dialog"
-			onClick={opensThreads ? openThreadList : undefined}
+			{...(opensThreads
+				? { onClick: toggleThreadList, [TOGGLES_THREAD_LIST]: "" }
+				: {})}
 			className={cn(
 				"flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-muted-foreground text-xs hover:bg-fill-hover data-[state=open]:bg-fill-hover",
 				isHighlighted && "bg-highlight/50",
