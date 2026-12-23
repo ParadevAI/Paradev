@@ -25,6 +25,8 @@ export interface AppCaller {
 	groupId: string;
 	/** `paradev`, or the name of one of that person's plugins. */
 	app: string;
+	/** The only accounts the call may use, where a member turned on some of theirs; null for all of the person's. */
+	connectionIds: string[] | null;
 }
 
 /** What a turn tells the box about an app the Dev may use. */
@@ -160,7 +162,11 @@ export async function appCaller(
 				`No member has ${appLabel(app)} turned on for this Dev now; a member can turn on their own on the chat's Plugins page`,
 			);
 		}
-		return { ...call, ownerUserId: lent.userId };
+		return {
+			...call,
+			ownerUserId: lent.userId,
+			connectionIds: lent.connectionIds,
+		};
 	}
 	const allowed =
 		app === PARADEV_APP
@@ -173,7 +179,7 @@ export async function appCaller(
 			`${app === PARADEV_APP ? "Paradev" : titled(app)} isn't switched on for this Dev; its owner can switch it on in the Dev's settings`,
 		);
 	}
-	return { ...call, ownerUserId: agent.ownerUserId };
+	return { ...call, ownerUserId: agent.ownerUserId, connectionIds: null };
 }
 
 /** `appCaller` for Paradev's own tools. */

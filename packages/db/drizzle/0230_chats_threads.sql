@@ -3,6 +3,7 @@ CREATE TABLE "chats"."agent_plugins" (
 	"app" text NOT NULL,
 	"group_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
+	"connection_ids" uuid[] NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "agent_plugins_agent_id_app_pk" PRIMARY KEY("agent_id","app")
 );--> statement-breakpoint

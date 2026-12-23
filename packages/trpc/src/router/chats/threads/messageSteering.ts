@@ -2,7 +2,8 @@ import { db, dbWs } from "@superset/db/client";
 import { chatsMessages, chatsThreads, chatsTurns } from "@superset/db/schema";
 import type { Steering } from "@superset/dev-runtime/runTurnStep";
 import { inputsOf, type TranscriptRow } from "@superset/dev-runtime/sessionLog";
-import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { TurnDeps } from "../turns/engine";
 import { messageIdField } from "../turns/turn-header";
 import { lockDev } from "./eventQueue";
@@ -41,17 +42,30 @@ export async function takesMessages(
 	return Boolean(thread?.taskId);
 }
 
-/** Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. */
+/**
+ * Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. For a turn on
+ * another Dev's question, also those that the asking turn took.
+ */
 export async function writersOfTaken(
 	turnId: string,
 ): Promise<(string | null)[]> {
+	const asked = alias(chatsTurns, "asked");
 	const taken = await db
 		.select({ authorId: chatsMessages.authorId, userId: chatsTurns.userId })
 		.from(chatsTurns)
 		.leftJoin(chatsMessages, eq(chatsMessages.id, chatsTurns.messageId))
 		.where(
 			and(
-				eq(chatsTurns.joinedTurnId, turnId),
+				or(
+					eq(chatsTurns.joinedTurnId, turnId),
+					inArray(
+						chatsTurns.joinedTurnId,
+						db
+							.select({ id: asked.parentTurnId })
+							.from(asked)
+							.where(eq(asked.id, turnId)),
+					),
+				),
 				eq(chatsTurns.startedBy, "message"),
 			),
 		);

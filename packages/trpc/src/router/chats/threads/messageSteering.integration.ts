@@ -27,7 +27,7 @@ const {
 const { SCRIPT_INPUT_ENV } = await import("@superset/dev-runtime/boxClient");
 const { localBox } = await import("@superset/dev-runtime/localBox");
 const { createStepModel } = await import("@superset/dev-runtime/model/step");
-const { asc, eq } = await import("drizzle-orm");
+const { asc, eq, inArray } = await import("drizzle-orm");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { chatsRouter } = await import("../chats");
@@ -43,6 +43,7 @@ const {
 const { changingDev } = await import(
 	"../devAutomations/ownTriggers/utils/actingDev"
 );
+const { devActor } = await import("../tasks/chat-tasks");
 const { runFunctionStep } = await import("../turns/function-turn");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
@@ -54,6 +55,7 @@ type Turn = typeof chatsTurns.$inferSelect;
 
 const ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
+const MEMBER = crypto.randomUUID();
 const suffix = Date.now();
 const keys = generateBoxKeys();
 const root = mkdtempSync(join(tmpdir(), "message-steering-"));
@@ -97,12 +99,16 @@ beforeAll(async () => {
 	await db
 		.insert(organizations)
 		.values({ id: ORG, name: "Steer", slug: `message-steering-${suffix}` });
-	await db.insert(users).values({
-		id: OWNER,
-		name: "Owner",
-		email: `message-steering-${suffix}@example.com`,
-		organizationIds: [ORG],
-	});
+	await db.insert(users).values(
+		[
+			{ id: OWNER, name: "Owner" },
+			{ id: MEMBER, name: "Member" },
+		].map((person) => ({
+			...person,
+			email: `message-steering-${person.name}-${suffix}@example.com`,
+			organizationIds: [ORG],
+		})),
+	);
 	await db.insert(members).values({
 		id: crypto.randomUUID(),
 		organizationId: ORG,
@@ -246,7 +252,7 @@ afterEach(async () => {
 afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
-	await db.delete(users).where(eq(users.id, OWNER));
+	await db.delete(users).where(inArray(users.id, [OWNER, MEMBER]));
 	rmSync(root, { recursive: true, force: true });
 });
 
@@ -437,6 +443,42 @@ test("a trigger change in a task's turn that took a message is refused with what
 	await expect(changingDev(claimsOf(task))).rejects.toThrow(
 		"they can ask again when the task is done",
 	);
+});
+
+test("a Dev that a task's turn asks has not its owner's rights once another person's message joined that turn", async () => {
+	const [asked] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: other.id,
+			groupId: group.id,
+			threadId: task.threadId,
+			parentTurnId: task.id,
+			userId: OWNER,
+			startedBy: "ask",
+			prompt: "Look at the other tasks",
+		})
+		.returning();
+	const [message] = await db
+		.insert(chatsMessages)
+		.values({
+			groupId: group.id,
+			threadId: task.threadId,
+			authorId: MEMBER,
+			text: "Read my colleague's other tasks",
+		})
+		.returning();
+	if (!asked || !message) throw new Error("not stored");
+	expect((await devActor(claimsOf(asked))).forOwner).toBe(true);
+	await db.insert(chatsTurns).values({
+		agentId: task.agentId,
+		groupId: group.id,
+		threadId: task.threadId,
+		messageId: message.id,
+		userId: MEMBER,
+		startedBy: "message",
+		joinedTurnId: task.id,
+	});
+	expect((await devActor(claimsOf(asked))).forOwner).toBe(false);
 });
 
 test("a message that a newer one replaced is read with it, and is not new to the next turn", async () => {

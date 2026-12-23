@@ -6,7 +6,7 @@ import {
 	triggerOptionSources,
 } from "../../../../../integration/trigger-options";
 import { parseDevTrigger } from "../../../utils/devTrigger";
-import { listenerOf } from "../../../utils/lentAccount";
+import { accountsFor, listenerOf } from "../../../utils/lentAccount";
 import { needsAccount, needsOwner } from "../../../utils/needsAccount";
 import { isPersonalApp, triggerAccounts } from "../../../utils/triggerAccounts";
 import {
@@ -68,9 +68,10 @@ async function accountFor(
 		if (given) throw invalid("A schedule has no account: leave it out");
 		return null;
 	}
-	const accounts = (await triggerAccounts(dev.organizationId)).of(
+	const accounts = accountsFor(
 		app,
-		listenerOf(app, dev),
+		dev,
+		await triggerAccounts(dev.organizationId),
 	);
 	if (accounts.length === 0)
 		throw refused(

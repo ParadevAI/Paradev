@@ -30,6 +30,7 @@ export const triggerActorId: SQL<string | null> = sql<
 	inner join ${connections} on ${connections.id} = ${automationTriggers.connectionId}
 		and ${connections.ownerKind} = 'user'
 		and ${connections.connectedByUserId} = ${chatsAgentPlugins.userId}
+		and ${connections.id} = any(${chatsAgentPlugins.connectionIds})
 	where ${chatsAgentPlugins.agentId} = ${automations.devAgentId}
 		and ${chatsAgentPlugins.app} = ${automationTriggers.kind}::text
 ))`;

@@ -62,13 +62,13 @@ async function storedFor(devId: string, app: string) {
 	return stored;
 }
 
-async function assertReady(
+async function readyPlugin(
 	userId: string,
 	organizationId: string,
 	app: string,
 ) {
-	const { state } = await pluginState(userId, organizationId, app);
-	if (state === "ready") return;
+	const plugin = await pluginState(userId, organizationId, app);
+	if (plugin.state === "ready") return plugin;
 	throw new TRPCError({
 		code: "PRECONDITION_FAILED",
 		message: `${appLabel(app)} isn't connected for you: connect it in Plugins first`,
@@ -93,25 +93,36 @@ export const groupDevPluginsRouter = {
 			return (await lentPlugins(devs.map((dev) => dev.id))).map(view);
 		}),
 
-	/** Always the caller's own access: nobody turns on another person's. */
+	/** Always the caller's own access: nobody turns on another person's. Again: with the accounts they have now. */
 	turnOn: chatsProcedure
 		.input(appInput)
 		.mutation(async ({ ctx, input: { devId, app } }) => {
 			const userId = ctx.session.user.id;
 			const dev = await groupsDev(userId, devId);
-			await assertReady(userId, dev.organizationId, app);
+			const { connectionIds } = await readyPlugin(
+				userId,
+				dev.organizationId,
+				app,
+			);
 			const stored = await storedFor(devId, app);
 			const [current] = await lentPlugins([devId], app);
-			if (current) {
-				if (current.userId !== userId) throw inUse(current);
-				return view(current);
-			}
+			if (current && current.userId !== userId) throw inUse(current);
 			// Stored, but it no longer counts: its member left the organization or lost the plugin.
-			if (stored) await takeBack(stored);
+			if (stored && !current) await takeBack(stored);
 			await db
 				.insert(chatsAgentPlugins)
-				.values({ agentId: devId, app, groupId: dev.groupId, userId })
-				.onConflictDoNothing();
+				.values({
+					agentId: devId,
+					app,
+					groupId: dev.groupId,
+					userId,
+					connectionIds,
+				})
+				.onConflictDoUpdate({
+					target: [chatsAgentPlugins.agentId, chatsAgentPlugins.app],
+					set: { connectionIds },
+					setWhere: eq(chatsAgentPlugins.userId, userId),
+				});
 			const [lent] = await lentPlugins([devId], app);
 			if (!lent) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 			if (lent.userId !== userId) throw inUse(lent);

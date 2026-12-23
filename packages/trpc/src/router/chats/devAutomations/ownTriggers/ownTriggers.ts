@@ -33,13 +33,13 @@ import { countEvents } from "../triggerEvents";
 import { assertPlan } from "../utils/assertPlan";
 import { shortConfig } from "../utils/devTrigger";
 import { nameInput, promptInput } from "../utils/inputs";
-import { lapsedAccountOf, listenerOf } from "../utils/lentAccount";
-import { leftAccountOf } from "../utils/personLeft";
 import {
-	isPersonalApp,
-	type TriggerAccounts,
-	triggerAccounts,
-} from "../utils/triggerAccounts";
+	type Lenders,
+	lapsedAccountOf,
+	listenerOf,
+} from "../utils/lentAccount";
+import { leftAccountOf } from "../utils/personLeft";
+import { isPersonalApp, triggerAccounts } from "../utils/triggerAccounts";
 import { appName } from "../utils/triggerCatalogue";
 import { listEvents, showEvent } from "./ownEvents";
 import { triggerApps } from "./triggerApps";
@@ -86,20 +86,13 @@ type StoredTrigger = Pick<
 	"kind" | "connectionId"
 >;
 
-/** Whether the trigger names an account of the member who turned its app on for the Dev. */
+/** Whether the trigger names an account that the member who turned its app on lent the Dev. */
 const listensOnLent = (
-	trigger: StoredTrigger,
-	lenders: ReadonlyMap<string, string>,
-	accounts: TriggerAccounts,
-): boolean => {
-	const lender = lenders.get(trigger.kind);
-	return (
-		!!lender &&
-		accounts
-			.of(trigger.kind, lender)
-			.some(({ id }) => id === trigger.connectionId)
-	);
-};
+	{ kind, connectionId }: StoredTrigger,
+	lenders: Lenders,
+): boolean =>
+	connectionId !== null &&
+	!!lenders.get(kind)?.connectionIds.includes(connectionId);
 
 type Automation = typeof automations.$inferSelect;
 
@@ -136,7 +129,7 @@ async function views(
 			? accounts.labelOf(
 					trigger,
 					dev.ownerUserId ??
-						(listensOnLent(trigger, dev.lenders, accounts)
+						(listensOnLent(trigger, dev.lenders)
 							? listenerOf(trigger.kind, dev)
 							: view.ownerUserId),
 				)
@@ -327,13 +320,7 @@ async function newConfig(
 			"many_sources",
 			"This trigger listens to more than one thing, so its config cannot be changed here: add new triggers and remove this one",
 		);
-	const isLent =
-		dev.lenders.has(stored.kind) &&
-		listensOnLent(
-			stored,
-			dev.lenders,
-			await triggerAccounts(dev.organizationId),
-		);
+	const isLent = listensOnLent(stored, dev.lenders);
 	if (
 		!isLent &&
 		dev.ownerUserId === null &&

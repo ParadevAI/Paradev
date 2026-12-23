@@ -1,4 +1,3 @@
-import { db } from "@superset/db/client";
 import { connections } from "@superset/db/schema";
 import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
 import {
@@ -6,8 +5,11 @@ import {
 	requireConnector,
 	upsertConnection,
 } from "@superset/trpc/connectors";
-import { googleTokenResponseSchema } from "@superset/trpc/integrations/google";
-import { and, eq, ne, sql } from "drizzle-orm";
+import {
+	dropOtherGoogleAccounts,
+	googleTokenResponseSchema,
+} from "@superset/trpc/integrations/google";
+import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { env } from "@/env";
@@ -114,19 +116,11 @@ export async function GET(request: Request) {
 	});
 	if (result.conflict) return fail("account_already_linked");
 
-	// A different Google account is a different row under the connector
-	// uniqueness, and a member holds one. The old row's channels are then
-	// unknown to the push route and expire within a week.
-	await db
-		.delete(connections)
-		.where(
-			and(
-				eq(connections.organizationId, organizationId),
-				eq(connections.connector, "google"),
-				eq(connections.connectedByUserId, userId),
-				ne(connections.id, result.connectionId),
-			),
-		);
+	await dropOtherGoogleAccounts({
+		connectionId: result.connectionId,
+		organizationId,
+		userId,
+	});
 
 	// The identity's external id is the address rather than Google's subject
 	// id, because mail headers name people by address.

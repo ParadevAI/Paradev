@@ -38,6 +38,8 @@ export interface LentPlugin {
 	/** The connector whose connection the app uses; null for one that needs none. */
 	connector: string | null;
 	userId: string;
+	/** The accounts of that connector the member turned on; none where the app needs no connection. */
+	connectionIds: string[];
 	userName: string;
 	state: Exclude<PluginState["state"], "off">;
 }
@@ -46,20 +48,25 @@ export interface LentPlugin {
 export interface PluginState {
 	state: "ready" | "expired" | "off";
 	connector: string | null;
+	/** The person's accounts it works with, or did until their sign-in expired. */
+	connectionIds: string[];
 }
 
-/** Whether a person's plugin works in an organization now. */
+/** Whether a person's plugin works in an organization now. `only`: with one of these accounts. */
 export async function pluginState(
 	userId: string,
 	organizationId: string,
 	app: string,
+	only?: string[],
 ): Promise<PluginState> {
 	const as = (
 		state: PluginState["state"],
 		connector: string | null = null,
+		held: { id: string }[] = [],
 	) => ({
 		state,
 		connector,
+		connectionIds: held.map(({ id }) => id),
 	});
 	if (app === PARADEV_APP) return as("ready");
 	const plugin = await installedPlugin(userId, app).catch((error: unknown) => {
@@ -71,12 +78,18 @@ export async function pluginState(
 		return as("off");
 	const { connector } = plugin;
 	if (!connector) return as("ready");
-	const held = await userConnections(organizationId, connector, userId, {
-		includeDisconnected: true,
-	});
-	if (held.some((connection) => !connection.disconnectedAt))
-		return as("ready", connector);
-	return as(held.some(isSignInExpired) ? "expired" : "off", connector);
+	const held = (
+		await userConnections(organizationId, connector, userId, {
+			includeDisconnected: true,
+		})
+	).filter(
+		(connection) =>
+			(!connection.disconnectedAt || isSignInExpired(connection)) &&
+			(!only || only.includes(connection.id)),
+	);
+	if (held.length === 0) return as("off", connector);
+	const isReady = held.some((connection) => !connection.disconnectedAt);
+	return as(isReady ? "ready" : "expired", connector, held);
 }
 
 /**
@@ -95,6 +108,7 @@ export async function lentPlugins(
 			organizationId: chatsAgents.organizationId,
 			app: chatsAgentPlugins.app,
 			userId: chatsAgentPlugins.userId,
+			connectionIds: chatsAgentPlugins.connectionIds,
 			name: users.name,
 			email: users.email,
 			turnedOnAt: chatsAgentPlugins.createdAt,
@@ -137,10 +151,11 @@ export async function lentPlugins(
 	);
 	const checked = await Promise.all(
 		[...inOrganization.values()].map(async (row): Promise<LentPlugin[]> => {
-			const { state, connector } = await pluginState(
+			const { state, connector, connectionIds } = await pluginState(
 				row.userId,
 				row.organizationId,
 				row.app,
+				row.connectionIds,
 			);
 			if (state === "off") return [];
 			return [
@@ -151,6 +166,7 @@ export async function lentPlugins(
 					app: row.app,
 					connector,
 					userId: row.userId,
+					connectionIds,
 					userName: row.name || (row.email.split("@")[0] ?? row.email),
 					state,
 				},
