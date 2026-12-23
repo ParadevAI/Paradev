@@ -29,11 +29,8 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import {
-	eventSteering,
-	isTriggerThread,
-	messageSteering,
-} from "../threads/eventQueue";
+import { eventSteering, isTriggerThread } from "../threads/eventQueue";
+import { messageSteering } from "../threads/messageSteering";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -203,16 +200,6 @@ export async function runFunctionStep(
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
 	const resumed = hasInput(logged, turnId);
-	const steering = () => {
-		const log = { rows: logged, starts: !resumed };
-		if (takesEvents) return eventSteering(deps, turn, log);
-		// In the main chat a message gets a turn of its own, as it always did.
-		if (turn.taskId && turn.threadId && !turn.parentTurnId)
-			return messageSteering(deps, turn, log, (messageId) =>
-				joinedMessageText(turn, messageId),
-			);
-		return undefined;
-	};
 	const input =
 		started.text !== null || resumed
 			? started
@@ -343,7 +330,21 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
-		steering: steering(),
+		...(takesEvents
+			? {
+					steering: eventSteering(deps, turn, {
+						rows: logged,
+						starts: !resumed,
+					}),
+				}
+			: {}),
+		...(turn.taskId && turn.threadId && !turn.parentTurnId
+			? {
+					steering: messageSteering(deps, turn, logged, (messageId) =>
+						joinedMessageText(turn, messageId),
+					),
+				}
+			: {}),
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,

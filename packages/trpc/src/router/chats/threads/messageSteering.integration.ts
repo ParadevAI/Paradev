@@ -1,0 +1,363 @@
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	beforeEach,
+	expect,
+	test,
+} from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stub } from "../../../../test/stub";
+
+stub(await import("../publish"), { publishChats: () => {} });
+
+const { db } = await import("@superset/db/client");
+const { posthog } = await import("../../../lib/analytics");
+stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
+const {
+	chatsMessages,
+	chatsTurns,
+	members,
+	organizations,
+	subscriptions,
+	users,
+} = await import("@superset/db/schema");
+const { SCRIPT_INPUT_ENV } = await import("@superset/dev-runtime/boxClient");
+const { localBox } = await import("@superset/dev-runtime/localBox");
+const { createStepModel } = await import("@superset/dev-runtime/model/step");
+const { asc, eq } = await import("drizzle-orm");
+const { createCallerFactory, createTRPCContext, createTRPCRouter } =
+	await import("../../../trpc");
+const { chatsRouter } = await import("../chats");
+const { generateBoxKeys } = await import("../turns/box-tokens");
+const { claimTurn, endTurnsOn, finishTurn, functionTurnInput } = await import(
+	"../turns/engine"
+);
+const { runFunctionStep } = await import("../turns/function-turn");
+const { setChatsTurnRuntime } = await import("../turns/runtime");
+const { memoryBoxes } = await import("../turns/scripted");
+const { memorySessionLogs } = await import("../turns/session-logs");
+
+type TurnDeps = import("../turns/engine").TurnDeps;
+type StepScript = NonNullable<Parameters<typeof createStepModel>[0]["script"]>;
+type Turn = typeof chatsTurns.$inferSelect;
+
+const ORG = crypto.randomUUID();
+const OWNER = crypto.randomUUID();
+const suffix = Date.now();
+const keys = generateBoxKeys();
+const root = mkdtempSync(join(tmpdir(), "message-steering-"));
+mkdirSync(join(root, "agent"), { recursive: true });
+writeFileSync(join(root, "agent", "AGENTS.md"), "Write reports.");
+const box = localBox({ root });
+const inRoot = (text: string) =>
+	text.replace(/(?<=^|")\/agent(?=[/"]|$)/g, join(root, "agent"));
+
+const owner = createCallerFactory(createTRPCRouter({ chats: chatsRouter }))(
+	createTRPCContext({
+		session: {
+			user: { id: OWNER, email: `${OWNER}@example.com` },
+			session: { activeOrganizationId: ORG },
+		} as never,
+		auth: {} as never,
+		headers: new Headers(),
+	}),
+);
+
+let deps: TurnDeps;
+/** What the model was sent, each time it was asked with a new input. */
+let read: string[] = [];
+let startedRuns: string[] = [];
+let settledRuns: string[] = [];
+/** Runs once, while the first input's command runs in the box. */
+let duringWork: (() => Promise<void>) | null = null;
+/** The session's log refuses what has a message in it. */
+let logIsDown = false;
+let group: { id: string };
+let dev: { id: string };
+let other: { id: string };
+/** A turn of the group's Dev on a task, running in the task's thread. */
+let task: Turn;
+let taskTurn: Pick<
+	Turn,
+	"agentId" | "groupId" | "threadId" | "taskId" | "userId"
+>;
+
+beforeAll(async () => {
+	await db
+		.insert(organizations)
+		.values({ id: ORG, name: "Steer", slug: `message-steering-${suffix}` });
+	await db.insert(users).values({
+		id: OWNER,
+		name: "Owner",
+		email: `message-steering-${suffix}@example.com`,
+		organizationIds: [ORG],
+	});
+	await db.insert(members).values({
+		id: crypto.randomUUID(),
+		organizationId: ORG,
+		userId: OWNER,
+		role: "member",
+		createdAt: new Date(),
+	});
+	await db.insert(subscriptions).values({
+		id: crypto.randomUUID(),
+		plan: "pro",
+		referenceId: ORG,
+		status: "active",
+	});
+	const logs = memorySessionLogs();
+	deps = {
+		boxes: memoryBoxes({
+			commands: () => ({
+				run: async (call) => {
+					if (read.length > 0) {
+						const work = duringWork;
+						duringWork = null;
+						await work?.();
+					}
+					return box.commands.run({
+						...call,
+						env: {
+							...call.env,
+							[SCRIPT_INPUT_ENV]: inRoot(call.env[SCRIPT_INPUT_ENV] ?? "{}"),
+						},
+					});
+				},
+				readFile: (path, max) => box.commands.readFile(inRoot(path), max),
+				writeFile: (path, bytes) => box.commands.writeFile(inRoot(path), bytes),
+			}),
+		}),
+		runner: {
+			start: async () => {},
+			cancel: async () => {},
+			busy: async () => false,
+		},
+		turnRuns: {
+			start: async (turnId) => {
+				startedRuns.push(turnId);
+				return { outcome: async () => ({ cancelled: true }) };
+			},
+			idleStop: async () => {},
+			settled: async (turnId) => {
+				settledRuns.push(turnId);
+			},
+			free: async () => {},
+			wakeQueued: async () => false,
+			watchJob: async () => {},
+			runHelper: async () => {},
+			agentsEnded: async () => {},
+		},
+		flags: posthog,
+		boxKeys: () => keys,
+		boxApiUrl: "http://api.test",
+		fauxModel: true,
+		greets: false,
+		idleTimeoutMs: 60_000,
+		functionTurns: {
+			...logs,
+			sessionLog: (sessionId) => {
+				const log = logs.sessionLog(sessionId);
+				return {
+					...log,
+					append: async (input) => {
+						if (logIsDown && JSON.stringify(input).includes("## New message"))
+							throw new Error("the session log is down");
+						return log.append(input);
+					},
+				};
+			},
+			model: (definition) =>
+				createStepModel({
+					tiers: definition.model.tiers,
+					gatewayKey: null,
+					script: {
+						act: (prompt): ReturnType<NonNullable<StepScript["act"]>> => {
+							read.push(prompt);
+							if (duringWork)
+								return { name: "bash", arguments: { command: "true" } };
+							return prompt.includes("## New message")
+								? { name: "send_update", arguments: { text: "Will do." } }
+								: undefined;
+						},
+						reply: () => "Done",
+					},
+				}),
+			apiUrl: "http://api.test",
+		},
+	};
+	setChatsTurnRuntime(deps);
+	const [made, direct] = await Promise.all([
+		owner.chats.createGroup({ organizationId: ORG, title: "Reports" }),
+		owner.chats.createDev({
+			organizationId: ORG,
+			name: "Other",
+			color: "#F2B23E",
+			description: "Helps",
+		}),
+	]);
+	group = made.group;
+	dev = made.dev;
+	other = direct.dev;
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: other.id });
+	const { task: created } = await owner.chats.createTask({
+		groupId: group.id,
+		task: { title: "Write the report", assignee: dev.id },
+	});
+	const [first] = await db
+		.delete(chatsTurns)
+		.where(eq(chatsTurns.taskId, created?.id ?? ""))
+		.returning();
+	if (!first?.threadId) throw new Error("the task has no thread");
+	const { agentId, groupId, threadId, taskId, userId } = first;
+	taskTurn = { agentId, groupId, threadId, taskId, userId };
+});
+
+beforeEach(async () => {
+	read = [];
+	startedRuns = [];
+	settledRuns = [];
+	duringWork = null;
+	logIsDown = false;
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({ ...taskTurn, startedBy: "task", runtime: "function" })
+		.returning();
+	if (!turn) throw new Error("no turn");
+	task = turn;
+	expect((await claimTurn(deps, task.id)).kind).toBe("run");
+});
+
+afterEach(async () => {
+	await db.delete(chatsTurns).where(eq(chatsTurns.groupId, group.id));
+	await db.delete(chatsMessages).where(eq(chatsMessages.groupId, group.id));
+});
+
+afterAll(async () => {
+	setChatsTurnRuntime(null);
+	await db.delete(organizations).where(eq(organizations.id, ORG));
+	await db.delete(users).where(eq(users.id, OWNER));
+	rmSync(root, { recursive: true, force: true });
+});
+
+const turnOf = async (id = "") => {
+	const [turn] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, id));
+	if (!turn) throw new Error("the turn is gone");
+	return turn;
+};
+
+/** A person writes in the thread; returns the turn that waits for it. */
+async function say(text: string) {
+	startedRuns = [];
+	const { threadId } = task;
+	if (!threadId) throw new Error("the task has no thread");
+	await owner.chats.sendMessage({
+		groupId: group.id,
+		threadId,
+		text,
+	});
+	return turnOf(startedRuns[0]);
+}
+
+const step = async (turn: Turn) =>
+	(await runFunctionStep(deps, turn.id, 0, 1)).state;
+
+const finish = (turn: Turn) =>
+	finishTurn(deps, turn.id, { timedOut: false, logged: true });
+
+test("a message in a task's thread reaches the task's running turn, which answers it once and goes on", async () => {
+	let joined: Turn | undefined;
+	duringWork = async () => {
+		joined = await say("Add a chart too");
+	};
+	expect(await step(task)).toBe("done");
+
+	expect(read).toHaveLength(2);
+	expect(read[1]).toContain("Add a chart too");
+	const messages = await db
+		.select({ text: chatsMessages.text })
+		.from(chatsMessages)
+		.where(eq(chatsMessages.threadId, task.threadId ?? ""))
+		.orderBy(asc(chatsMessages.createdAt));
+	expect(messages.map(({ text }) => text)).toEqual([
+		"Add a chart too",
+		"Will do.",
+	]);
+	expect(await turnOf(joined?.id)).toMatchObject({
+		status: "running",
+		joinedTurnId: task.id,
+	});
+});
+
+test("a message for another Dev does not join the task's turn", async () => {
+	const waiting = await say(`<@dev:${other.id}> check the numbers`);
+	await step(task);
+	expect(await turnOf(waiting.id)).toMatchObject({
+		agentId: other.id,
+		status: "queued",
+		joinedTurnId: null,
+	});
+	expect(read.join()).not.toContain("## New message");
+});
+
+test("a message that comes as the task's turn ends starts the next turn", async () => {
+	expect(await step(task)).toBe("done");
+	const late = await say("And a summary?");
+	expect((await claimTurn(deps, late.id)).kind).toBe("wait");
+	await finish(task);
+	expect((await turnOf(late.id)).joinedTurnId).toBeNull();
+	expect((await claimTurn(deps, late.id)).kind).toBe("run");
+	expect(await functionTurnInput(deps, late.id)).toMatchObject({
+		text: expect.stringContaining("And a summary?"),
+	});
+});
+
+test("a message that the task's turn took and did not read starts the next turn", async () => {
+	const taken = await say("In blue");
+	logIsDown = true;
+	await expect(step(task)).rejects.toThrow("the session log is down");
+	expect(await turnOf(taken.id)).toMatchObject({
+		status: "queued",
+		joinedTurnId: task.id,
+	});
+	await finish(task);
+	expect(startedRuns).toContain(taken.id);
+	expect((await claimTurn(deps, taken.id)).kind).toBe("run");
+});
+
+test("a newer message does not replace one that the task's turn read, which is not new to the next turn", async () => {
+	const first = await say("Use the new logo");
+	await step(task);
+	const next = await say("Thanks");
+	expect(await turnOf(first.id)).toMatchObject({
+		status: "running",
+		joinedTurnId: task.id,
+		superseded: false,
+	});
+	await finish(task);
+	expect((await turnOf(first.id)).status).toBe("ended");
+	await claimTurn(deps, next.id);
+	const input = await functionTurnInput(deps, next.id);
+	if (!input || input === "superseded") throw new Error("nothing to run");
+	expect(input.chat?.recent).toContainEqual({
+		line: expect.stringContaining("Use the new logo"),
+		seen: true,
+	});
+});
+
+test("deleting a message that the task's turn read does not stop that turn", async () => {
+	const first = await say("Use the new logo");
+	await step(task);
+	await endTurnsOn(deps, first.messageId ?? "");
+	expect(await turnOf(first.id)).toMatchObject({
+		superseded: true,
+		joinedTurnId: task.id,
+	});
+	expect(settledRuns).toEqual([]);
+	expect((await turnOf(task.id)).superseded).toBe(false);
+});
