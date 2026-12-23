@@ -379,6 +379,15 @@ test("events about one thing share its thread, also when they come at once; othe
 	expect([one.automationRunId, two.automationRunId]).toContain(
 		threads[0]?.automationRunId ?? "",
 	);
+	const onPage = await owner.chats.devAutomations.eventsForChat({
+		chatId: from.groupId,
+		triggerId: from.automation.id,
+	});
+	const threadOf = new Map(
+		onPage.events.map(({ id, threadId }) => [id, threadId]),
+	);
+	for (const turn of [one, two, other])
+		expect(threadOf.get(turn.automationRunId ?? "")).toBe(turn.threadId);
 	const types = published.map(({ data }) => data.type);
 	expect(types.filter((type) => type === "thread.created")).toHaveLength(2);
 	expect(types).not.toContain("message.created");
