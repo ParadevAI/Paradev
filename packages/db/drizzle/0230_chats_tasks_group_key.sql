@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."tasks" ADD CONSTRAINT "tasks_task_group_key" UNIQUE("task_id","group_id");
