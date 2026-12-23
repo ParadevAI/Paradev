@@ -196,7 +196,8 @@ export interface ChatsAutomationChange {
 
 /**
  * A conversation beside a chat's main one. A task has one, a trigger has one
- * for each of its events, and one that somebody started has neither.
+ * for each thing its events are about, and one that somebody started has
+ * neither.
  */
 export const chatsThreads = chatsSchema.table(
 	"threads",
@@ -214,6 +215,8 @@ export const chatsThreads = chatsSchema.table(
 		/** The event that opened it, by its automation run. */
 		// No foreign key: it would lock automation_runs after automations (a deadlock against run inserts), and the thread outlives a deleted run.
 		automationRunId: uuid("automation_run_id"),
+		/** What its events are about, as `automation_runs` names it: a pull request, an issue. Null when each event stands alone. */
+		resourceKey: text("resource_key"),
 		/** The agent that answers here without a mention. A task's thread has none: the task's assignee answers. */
 		agentId: uuid("agent_id").references((): AnyPgColumn => chatsAgents.id, {
 			onDelete: "set null",
@@ -246,6 +249,9 @@ export const chatsThreads = chatsSchema.table(
 		uniqueIndex("threads_one_per_automation_run_idx")
 			.on(t.automationRunId)
 			.where(sql`${t.automationRunId} is not null`),
+		uniqueIndex("threads_one_per_resource_idx")
+			.on(t.automationId, t.groupId, t.resourceKey)
+			.where(sql`${t.resourceKey} is not null`),
 		index("threads_group_active_idx").on(t.groupId, t.lastActiveAt),
 		index("threads_automation_active_idx")
 			.on(t.automationId, t.lastActiveAt)
@@ -546,6 +552,8 @@ export const chatsTurns = chatsSchema.table(
 		}),
 		/** Set for one agent asking another. */
 		parentTurnId: uuid("parent_turn_id"),
+		/** The running turn that took this one's event with its own; that turn does its work. */
+		joinedTurnId: uuid("joined_turn_id"),
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
@@ -595,6 +603,9 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_parent_idx")
 			.on(t.parentTurnId)
 			.where(sql`${t.parentTurnId} is not null`),
+		index("turns_joined_idx")
+			.on(t.joinedTurnId)
+			.where(sql`${t.joinedTurnId} is not null`),
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
