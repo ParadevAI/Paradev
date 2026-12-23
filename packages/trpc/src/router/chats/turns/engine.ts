@@ -52,8 +52,10 @@ import {
 	taskTurnText,
 } from "../tasks/task-turn";
 import {
+	ASKED_BY_PEOPLE,
 	endTakenEvents,
 	eventsEndedWith,
+	firstAsked,
 	firstWaitingEvent,
 	lockDev,
 } from "../threads/eventQueue";
@@ -70,6 +72,7 @@ import {
 	type FinishOptions,
 	STALE_TURN_MS,
 	TURN_MAX_MS,
+	TURN_WAIT_MS,
 	type TurnOutcome,
 } from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
@@ -173,8 +176,7 @@ const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** For a provider that does not give its own: longer than a wake of the slowest provider. */
 const WAKE_BUDGET_MS = 4 * 60_000;
-/** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
-export const TURN_WAIT_MS = TURN_MAX_MS;
+export { TURN_WAIT_MS };
 const REASON_MAX = 160;
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -692,21 +694,7 @@ async function aheadInThread(
 	now: Date,
 ): Promise<Ahead | null> {
 	if (turn.threadId === null || turn.startedBy !== "automation") return null;
-	const [asked] = await tx
-		.select({ id: chatsTurns.id, createdAt: chatsTurns.createdAt })
-		.from(chatsTurns)
-		.where(
-			and(
-				eq(chatsTurns.agentId, turn.agentId),
-				inPlace(chatsTurns, turn),
-				inArray(chatsTurns.startedBy, ASKED_BY_PEOPLE),
-				eq(chatsTurns.status, "queued"),
-				eq(chatsTurns.superseded, false),
-				gt(chatsTurns.createdAt, new Date(now.getTime() - TURN_WAIT_MS)),
-			),
-		)
-		.orderBy(asc(chatsTurns.createdAt))
-		.limit(1);
+	const asked = await firstAsked(tx, turn, now);
 	if (asked) return asked;
 	const first = await firstWaitingEvent(tx, turn);
 	return first && first.id !== turn.id ? first : null;
@@ -714,9 +702,6 @@ async function aheadInThread(
 
 /** How many of a Dev's threads work at once, beside its main conversations. */
 const THREAD_TURNS_MAX = 5;
-
-/** Turns a person waits on: they go before events, tasks and notices when the Dev's threads are full. */
-const ASKED_BY_PEOPLE: TurnRow["startedBy"][] = ["message", "answer"];
 
 /** Whether a thread's turn has to wait for another thread. Another Dev's question never does: a turn waits on its answer. */
 async function threadsAreFull(
@@ -2376,7 +2361,6 @@ async function settleTakenEvents(turn: TurnRow) {
 			await settleTurnEvent(
 				{ ...turn, automationRunId: event.automationRunId },
 				{ error },
-				event.startedAt,
 			).catch((failure: unknown) =>
 				console.error(
 					`[chats] turn ${event.id}: its event was not settled:`,
