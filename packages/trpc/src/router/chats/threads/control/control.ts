@@ -71,8 +71,9 @@ import { threadLink } from "../threadLink";
 import {
 	announceThread,
 	devOfThread,
+	followThread,
+	needsAnswer,
 	openThread,
-	readThread as readUpTo,
 	type ThreadRow,
 	taskNotDeleted,
 	titleFrom,
@@ -189,7 +190,7 @@ function stateSql(now: Date): SQL<ThreadState> {
 		db
 			.select({ id: chatsQuestions.id })
 			.from(chatsQuestions)
-			.where(and(eq(chatsQuestions.threadId, chatsThreads.id), unanswered)),
+			.where(and(eq(chatsQuestions.threadId, chatsThreads.id), needsAnswer)),
 	);
 	return sql<ThreadState>`case when ${asks} then 'needs-you' when ${turnThat("running")} then 'running' when ${turnThat("queued")} then 'waiting' else 'done' end`;
 }
@@ -430,14 +431,6 @@ async function actOn(
 	const place = { groupId: thread.groupId, threadId: thread.id };
 	if (message.clientId?.startsWith(START_KEY)) {
 		await announceThread(thread, message);
-		// The person it was started for reads it from here, so the answer there is unread for them.
-		if (userId)
-			await readUpTo(userId, message).catch((error: unknown) =>
-				console.error(
-					`[chats] thread ${thread.id}: ${userId} does not follow it:`,
-					error,
-				),
-			);
 	} else {
 		publishIn(place, {
 			type: "message.created",
@@ -446,6 +439,14 @@ async function actOn(
 		});
 		await touchThread(place);
 	}
+	// So that the answer there is unread for the person it was sent for.
+	if (userId)
+		await followThread(userId, message).catch((error: unknown) =>
+			console.error(
+				`[chats] thread ${thread.id}: ${userId} does not follow it:`,
+				error,
+			),
+		);
 	if (!dev) return [];
 	const closed = await closeQuestions(
 		place,

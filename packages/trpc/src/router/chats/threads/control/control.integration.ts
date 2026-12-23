@@ -590,6 +590,54 @@ test("a question past its time still waits for its answer, for the Dev and for t
 	expect((await seen()).questions).toEqual([]);
 });
 
+test("a question answered with a plain message needs nobody any more, and its card still takes an answer", async () => {
+	const dev = await devOf(owner);
+	const thread = await threadOf(dev, "Pay the rent", dev.agentId);
+	const question = await ask(
+		await turnIn(dev, { threadId: thread.id }),
+		"Which account?",
+	);
+	const open = async () =>
+		(await owner.chats.threads.get({ threadId: thread.id })).questions.length;
+	expect(await open()).toBe(1);
+	await db.insert(chatsMessages).values({
+		groupId: dev.groupId,
+		threadId: thread.id,
+		authorId: OWNER,
+		text: "The joint one",
+	});
+	expect(await open()).toBe(0);
+	const { threads } = await mainTurn(dev);
+	expect((await threads.list({ status: "needs-you" })).total).toBe(0);
+	const answered = await owner.chats.answerQuestion({
+		questionId: question.id,
+		answer: "Joint",
+	});
+	expect(answered.question).toMatchObject({ status: "answered" });
+});
+
+test("a person follows a thread from what the Dev sent there for them, and keeps what is unread in one they follow", async () => {
+	const dev = await devOf(owner);
+	const { threads } = await mainTurn(dev);
+	const seen = (threadId: string) => owner.chats.threads.get({ threadId });
+	const { thread: unseen } = await openThread(
+		{ groupId: dev.groupId, title: "Refunds", agentId: dev.agentId },
+		{ authorAgentId: dev.agentId, text: "Refund for Sam" },
+	);
+	const known = await threadOf(dev, "Pay the rent", dev.agentId);
+	await db.insert(chatsMessages).values({
+		groupId: dev.groupId,
+		threadId: known.id,
+		authorAgentId: dev.agentId,
+		text: "It is due on Friday",
+	});
+	expect(await seen(unseen.id)).toMatchObject({ followed: false });
+	await threads.send(unseen.id, "Refund it", "c1");
+	await threads.send(known.id, "Pay it on Thursday", "c2");
+	expect(await seen(unseen.id)).toMatchObject({ followed: true, unread: 0 });
+	expect(await seen(known.id)).toMatchObject({ unread: 2 });
+});
+
 test("stop ends only the Dev's own turns and questions there, and says who else works", async () => {
 	const dev = await groupsDev();
 	const other = await devOf(owner);
@@ -936,17 +984,18 @@ test("a turn that fails in a thread the Dev started is told in the main chat", a
 	expect(lines[0]).toContain(`/threads/${thread.id}): stopped with an error`);
 });
 
-test("a failure is not told once its person looked at the thread again, with nothing new to read there", async () => {
+test("a failure is not told once its person looked at the thread, with nothing new to read there", async () => {
 	const dev = await devOf(owner);
 	const { threadId, turn } = await taskAtWork(dev, "Book the venue");
 	const { threads } = await mainTurn(dev);
 	await threads.send(threadId, "For 40 people", "c1");
 	const [message] = await messagesIn(threadId);
-	const look = () =>
-		owner.chats.threads.markRead({ threadId, messageId: message?.id ?? "" });
-	expect((await look()).read).not.toBeNull();
 	await endWith(turn, { error: "it took too long" });
-	expect((await look()).read).toBeNull();
+	const { read } = await owner.chats.threads.markRead({
+		threadId,
+		messageId: message?.id ?? "",
+	});
+	expect(read).toBeNull();
 	const [notice] = await noticesIn(dev);
 	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
 		kind: "done",

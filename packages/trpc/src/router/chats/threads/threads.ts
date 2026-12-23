@@ -177,6 +177,19 @@ export function tellRead(
 	return read;
 }
 
+/** The person follows the thread from the message on. A thread they follow already keeps what is unread in it. */
+export async function followThread(
+	userId: string,
+	message: Pick<MessageRow, "id" | "createdAt" | "groupId" | "threadId">,
+): Promise<void> {
+	const [row] = await db
+		.insert(chatsThreadReads)
+		.values(readOf(userId, message))
+		.onConflictDoNothing()
+		.returning({ threadId: chatsThreadReads.threadId });
+	if (row) tellRead(userId, message);
+}
+
 /** The person has read the thread up to the message, and their other devices hear it; null when they already had. */
 export async function readThread(
 	userId: string,
@@ -286,6 +299,27 @@ export const unanswered = and(
 	isNull(chatsQuestions.answer),
 );
 
+/** A question that somebody still has to look at: one who may answer it and wrote there since has done so. */
+export const needsAnswer = and(
+	unanswered,
+	notExists(
+		db
+			.select({ one: sql`1` })
+			.from(chatsMessages)
+			.where(
+				and(
+					eq(chatsMessages.threadId, chatsQuestions.threadId),
+					isNotNull(chatsMessages.authorId),
+					gt(chatsMessages.createdAt, chatsQuestions.createdAt),
+					or(
+						isNull(chatsQuestions.forUserId),
+						eq(chatsMessages.authorId, chatsQuestions.forUserId),
+					),
+				),
+			),
+	),
+);
+
 /** The threads with what is going on in them now, for one person. Only a thread they have read before counts as unread. */
 export async function threadViews(
 	threads: ThreadRow[],
@@ -311,7 +345,7 @@ export async function threadViews(
 				forUserId: chatsQuestions.forUserId,
 			})
 			.from(chatsQuestions)
-			.where(and(inArray(chatsQuestions.threadId, ids), unanswered)),
+			.where(and(inArray(chatsQuestions.threadId, ids), needsAnswer)),
 		db
 			.select({
 				threadId: chatsThreadReads.threadId,
@@ -419,7 +453,7 @@ export async function currentThreads(
 					db
 						.select({ one: sql`1` })
 						.from(chatsQuestions)
-						.where(and(eq(chatsQuestions.threadId, ranked.id), unanswered)),
+						.where(and(eq(chatsQuestions.threadId, ranked.id), needsAnswer)),
 				),
 			),
 		)
