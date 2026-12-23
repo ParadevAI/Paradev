@@ -39,9 +39,6 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { dispatchAutomation } = await import("../../automation/dispatch");
 const { chatsRouter } = await import("../chats");
-const { changingDev } = await import(
-	"../devAutomations/ownTriggers/utils/actingDev"
-);
 const { reportEvent } = await import("../eventMessages");
 const { generateBoxKeys } = await import("../turns/box-tokens");
 const { claimTurn, enqueueTurn, finishTurn } = await import("../turns/engine");
@@ -78,10 +75,17 @@ const owner = createCallerFactory(createTRPCRouter({ chats: chatsRouter }))(
 );
 
 let deps: TurnDeps;
-/** What each model request of a turn was sent as its newest input. */
+/** What each model request of a turn was sent as its newest input; a reminder to report is in `reminders`. */
 let prompts: string[] = [];
+let reminders: string[] = [];
+type Act = NonNullable<
+	import("@superset/dev-runtime/model/step").StepScript["act"]
+>;
+/** The tool a turn calls first on an input; it only replies without one. */
+let act: Act;
 let logFails: (input: AppendInput) => boolean;
 let startedRuns: string[] = [];
+let freedRuns: string[] = [];
 
 /** Runs that only record: each test claims, steps and ends its turns itself. */
 const recordedRuns: TurnDeps["turnRuns"] = {
@@ -91,7 +95,9 @@ const recordedRuns: TurnDeps["turnRuns"] = {
 	},
 	idleStop: async () => {},
 	settled: async () => {},
-	free: async () => {},
+	free: async (turnId) => {
+		freedRuns.push(turnId);
+	},
 	wakeQueued: async () => false,
 	watchJob: async () => {},
 	runHelper: async () => {},
@@ -126,7 +132,10 @@ beforeAll(async () => {
 beforeEach(() => {
 	published.length = 0;
 	prompts = [];
+	reminders = [];
+	act = () => undefined;
 	startedRuns = [];
+	freedRuns = [];
 	threadsFlag = true;
 	logFails = () => false;
 	const logs = memorySessionLogs();
@@ -174,7 +183,12 @@ beforeEach(() => {
 					tiers: definition.model.tiers,
 					gatewayKey: null,
 					script: {
+						act: (prompt) => act(prompt),
 						reply: (prompt) => {
+							if (prompt.includes("have no report")) {
+								reminders.push(prompt);
+								return "Nothing more";
+							}
 							prompts.push(prompt);
 							return `Handled ${prompts.length}`;
 						},
@@ -418,15 +432,16 @@ test("twelve waiting events are read as ten and two by one turn, oldest first, a
 	await runs.idle();
 
 	expect(prompts.map(eventsIn)).toEqual([10, 2]);
-	const ids = await Promise.all(
-		turns.map(async (turn) => `#${(await eventOf(turn)).id.slice(0, 8)}`),
-	);
+	const [events, ended] = await Promise.all([
+		Promise.all(turns.map(eventOf)),
+		Promise.all(turns.map(turnOf)),
+	]);
+	const ids = events.map((event) => `#${event.id.slice(0, 8)}`);
 	const seen = prompts.join("\n");
 	const places = ids.map((id) => seen.indexOf(`Event message: ${id}`));
 	expect(places).not.toContain(-1);
 	expect(places).toEqual([...places].sort((a, b) => a - b));
 
-	const ended = await Promise.all(turns.map(turnOf));
 	expect(ended.every((turn) => turn.status === "ended" && !turn.error)).toBe(
 		true,
 	);
@@ -434,10 +449,12 @@ test("twelve waiting events are read as ten and two by one turn, oldest first, a
 		null,
 		...Array(11).fill(turns[0]?.id),
 	]);
-	const statuses = await Promise.all(
-		turns.map(async (turn) => (await eventOf(turn)).eventStatus),
+	const outcomes = events.map(
+		({ eventStatus, eventNote }) => `${eventStatus}: ${eventNote}`,
 	);
-	expect(new Set(statuses)).toEqual(new Set(["told"]));
+	expect(new Set(outcomes)).toEqual(
+		new Set(["skipped: The Dev reported no result."]),
+	);
 });
 
 test("an event that comes as the turn ends starts the next turn", async () => {
@@ -454,8 +471,65 @@ test("an event that comes as the turn ends starts the next turn", async () => {
 		joinedTurnId: null,
 	});
 	expect((await claimTurn(deps, late.id)).kind).toBe("run");
-	await runFunctionStep(deps, late.id, 0, 1);
-	expect(prompts.map(eventsIn)).toEqual([1, 1]);
+	expect(prompts.map(eventsIn)).toEqual([1]);
+	expect(await eventOf(first)).toMatchObject({
+		eventStatus: "told",
+		eventNote: "Handled 1",
+	});
+});
+
+test("a turn that would end with events it did not report is told once which, and one it reports then is settled so", async () => {
+	const from = await trigger();
+	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
+	if (!first || !second) throw new Error("no turns");
+	const one = `#${(await eventOf(first)).id.slice(0, 8)}`;
+	const two = `#${(await eventOf(second)).id.slice(0, 8)}`;
+	act = (prompt) =>
+		prompt.includes("have no report")
+			? {
+					name: "report_event",
+					arguments: { status: "did", note: "Labelled it", event: two },
+				}
+			: undefined;
+	await claimTurn(deps, first.id);
+	await runFunctionStep(deps, first.id, 0, 1);
+	expect(reminders).toHaveLength(1);
+	expect(reminders[0]).toContain(`${one}, ${two}`);
+
+	await db
+		.update(chatsTurns)
+		.set({ settledAt: null })
+		.where(eq(chatsTurns.id, first.id));
+	await runFunctionStep(deps, first.id, 0, 2);
+	expect(reminders).toHaveLength(1);
+	await finishTurn(deps, first.id, { timedOut: false });
+	expect(await eventOf(second)).toMatchObject({
+		eventStatus: "did",
+		eventNote: "Labelled it",
+	});
+	expect((await eventOf(first)).eventStatus).toBe("skipped");
+});
+
+test("of a turn's events only the one that a message replies to is told by it", async () => {
+	const from = await trigger();
+	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
+	if (!first || !second) throw new Error("no turns");
+	const replyTo = `#${(await eventOf(second)).id.slice(0, 8)}`;
+	act = (prompt) =>
+		eventsIn(prompt) > 0
+			? { name: "reply", arguments: { text: "Please approve it", replyTo } }
+			: undefined;
+	await claimTurn(deps, first.id);
+	await runFunctionStep(deps, first.id, 0, 1);
+	await finishTurn(deps, first.id, { timedOut: false });
+	expect(await eventOf(second)).toMatchObject({
+		eventStatus: "told",
+		eventNote: "Please approve it",
+	});
+	expect(await eventOf(first)).toMatchObject({
+		eventStatus: "skipped",
+		eventNote: "The Dev reported no result.",
+	});
 });
 
 test("a taken event's own run stops, and it takes no place from other threads", async () => {
@@ -472,13 +546,16 @@ test("a taken event's own run stops, and it takes no place from other threads", 
 		kind: "done",
 		outcome: { cancelled: true },
 	});
-	for (let i = 0; i < 4; i++) {
-		const turn = await eventTurn(from, `${REPO}#${i + 20}`);
-		expect((await claimTurn(deps, turn.id)).kind).toBe("run");
-	}
+	const others = await Promise.all(
+		Array.from({ length: 4 }, (_, i) => eventTurn(from, `${REPO}#${i + 20}`)),
+	);
+	const claims = await Promise.all(
+		others.map((turn) => claimTurn(deps, turn.id)),
+	);
+	expect(claims.map((claim) => claim.kind)).toEqual(Array(4).fill("run"));
 });
 
-test("a step that crashed before the log had its events gives them again; one that crashed after does not", async () => {
+test("a step that crashed before the log had its events gives them again, with one that came since", async () => {
 	const from = await trigger();
 	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
 	if (!first || !second) throw new Error("no turns");
@@ -498,6 +575,14 @@ test("a step that crashed before the log had its events gives them again; one th
 	await runFunctionStep(deps, first.id, 0, 2);
 	expect(prompts.map(eventsIn)).toEqual([3]);
 	expect((await turnOf(third)).joinedTurnId).toBe(first.id);
+});
+
+test("a step that crashed after the log had its events does not give them again", async () => {
+	const from = await trigger();
+	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
+	if (!first || !second) throw new Error("no turns");
+	await claimTurn(deps, first.id);
+	await runFunctionStep(deps, first.id, 0, 1);
 
 	// As a crash leaves it between the log's write and the event's mark.
 	await db
@@ -509,7 +594,7 @@ test("a step that crashed before the log had its events gives them again; one th
 		.set({ settledAt: null })
 		.where(eq(chatsTurns.id, first.id));
 	prompts = [];
-	await runFunctionStep(deps, first.id, 0, 3);
+	await runFunctionStep(deps, first.id, 0, 2);
 	expect(prompts.map(eventsIn)).not.toContain(1);
 	expect((await turnOf(second)).status).toBe("running");
 });
@@ -519,7 +604,10 @@ test("each event of a turn is reported by its message's id and settles on its ow
 	const [first, second, third] = await eventTurns(from, `${REPO}#7`, 3);
 	if (!first || !second || !third) throw new Error("no turns");
 	await claimTurn(deps, first.id);
-	await runFunctionStep(deps, first.id, 0, 1);
+	await db
+		.update(chatsTurns)
+		.set({ joinedTurnId: first.id, status: "running", startedAt: new Date() })
+		.where(inArray(chatsTurns.id, [second.id, third.id]));
 	const claims = claimsOf(first);
 	await expect(
 		reportEvent(claims, { status: "did", note: "Done" }),
@@ -543,72 +631,86 @@ test("each event of a turn is reported by its message's id and settles on its ow
 		});
 });
 
-test("a person's message goes before waiting events, and one that replaces a turn puts back what that turn had not reported", async () => {
+test("a turn on an event takes no more events while a person's turn waits in the thread", async () => {
 	const from = await trigger();
-	const [open, reported] = await eventTurns(from, `${REPO}#7`, 2);
-	if (!open || !reported) throw new Error("no turns");
-	const asked = await personSays(open, "What is new?");
-	expect((await claimTurn(deps, open.id)).kind).toBe("wait");
-	expect((await claimTurn(deps, asked.id)).kind).toBe("run");
-	await runFunctionStep(deps, asked.id, 0, 1);
-	expect(prompts[0]).toContain("What is new?");
-	expect(eventsIn(prompts[0])).toBe(2);
-	await db
-		.update(chatsTurns)
-		.set({ settledAt: null })
-		.where(eq(chatsTurns.id, asked.id));
-	await reportEvent(claimsOf(asked), {
-		status: "did",
-		note: "Labelled it",
-		event: (await eventOf(reported)).id,
-	});
-
-	startedRuns = [];
-	const next = await personSays(open, "Never mind, only the tests");
-	await finishTurn(deps, asked.id, { timedOut: false });
-	expect(await turnOf(open)).toMatchObject({
-		status: "queued",
-		joinedTurnId: null,
-	});
-	expect(startedRuns).toContain(open.id);
-	expect((await eventOf(open)).eventStatus).toBeNull();
-	expect((await turnOf(reported)).status).toBe("ended");
-
-	prompts = [];
-	await claimTurn(deps, next.id);
-	await runFunctionStep(deps, next.id, 0, 1);
+	const running = await eventTurn(from, `${REPO}#7`);
+	await claimTurn(deps, running.id);
+	const asked = await personSays(running, "What is new?");
+	const late = await eventTurn(from, `${REPO}#7`);
+	await runFunctionStep(deps, running.id, 0, 1);
 	expect(prompts.map(eventsIn)).toEqual([1]);
-	expect((await turnOf(open)).joinedTurnId).toBe(next.id);
+	expect((await turnOf(late)).joinedTurnId).toBeNull();
+
+	await finishTurn(deps, running.id, { timedOut: false });
+	expect((await claimTurn(deps, late.id)).kind).toBe("wait");
+	expect((await claimTurn(deps, asked.id)).kind).toBe("run");
 });
 
-test("for the apps an event waits until a turn takes it, and again once it is put back", async () => {
+test.each([
+	["message", "is done", {}],
+	["message", "fails", { error: "it broke" }],
+	["answer", "is done", {}],
+	["task_comment", "is done", {}],
+] as const)("a person's turn (%s) takes no events, and they start when it %s", async (startedBy, _end, opts) => {
+	const from = await trigger();
+	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
+	if (!first || !second) throw new Error("no turns");
+	const asked = await personSays(first, "What is new?");
+	await db
+		.update(chatsTurns)
+		.set({ startedBy, prompt: "What is new?" })
+		.where(eq(chatsTurns.id, asked.id));
+	expect((await claimTurn(deps, asked.id)).kind).toBe("run");
+	await runFunctionStep(deps, asked.id, 0, 1);
+	expect(prompts.map(eventsIn)).toEqual([0]);
+	expect(reminders).toEqual([]);
+
+	freedRuns = [];
+	await finishTurn(deps, asked.id, { timedOut: false, ...opts });
+	expect(freedRuns).toContain(first.id);
+	expect((await claimTurn(deps, first.id)).kind).toBe("run");
+	expect((await turnOf(second)).joinedTurnId).toBeNull();
+});
+
+test("events wait for both turns when a person's message replaces another, and start after the second", async () => {
 	const from = await trigger();
 	const waiting = await eventTurn(from, `${REPO}#7`);
+	const asked = await personSays(waiting, "What is new?");
+	await claimTurn(deps, asked.id);
+	const next = await personSays(waiting, "Never mind, only the tests");
+	await finishTurn(deps, asked.id, { timedOut: false });
+	expect((await claimTurn(deps, waiting.id)).kind).toBe("wait");
+	expect((await claimTurn(deps, next.id)).kind).toBe("run");
+	await finishTurn(deps, next.id, { timedOut: false });
+	expect((await claimTurn(deps, waiting.id)).kind).toBe("run");
+});
+
+test("an event its turn never read goes back to the queue, and the apps count it as waiting again", async () => {
+	const from = await trigger();
+	const [first, second] = await eventTurns(from, `${REPO}#7`, 2);
+	if (!first || !second) throw new Error("no turns");
 	const told = () =>
 		published
 			.map(({ data }) => data.event as Record<string, unknown> | undefined)
-			.filter((event) => event?.turnId === waiting.id)
+			.filter((event) => event?.turnId === second.id)
 			.map((event) => event?.type);
-	const asked = await personSays(waiting, "What is new?");
-	await claimTurn(deps, asked.id);
 	expect(told()).toEqual(["turn.queued"]);
-	await runFunctionStep(deps, asked.id, 0, 1);
+	await claimTurn(deps, first.id);
+	logFails = (input) => JSON.stringify(input).includes("Trigger event");
+	await expect(runFunctionStep(deps, first.id, 0, 1)).rejects.toThrow(
+		"the session log is down",
+	);
 	expect(told()).toEqual(["turn.queued", "turn.ended"]);
 
-	await personSays(waiting, "Never mind");
-	await finishTurn(deps, asked.id, { timedOut: false });
+	startedRuns = [];
+	await finishTurn(deps, first.id, { timedOut: false, error: "it broke" });
 	expect(told()).toEqual(["turn.queued", "turn.ended", "turn.queued"]);
-});
-
-test("a person's turn that took events may not change triggers: their text is in it", async () => {
-	const from = await trigger();
-	const waiting = await eventTurn(from, `${REPO}#7`);
-	const asked = await personSays(waiting, "Pause this trigger");
-	await claimTurn(deps, asked.id);
-	const claims = { ...claimsOf(asked), userId: OWNER };
-	expect(await changingDev(claims)).toMatchObject({ organizationId: ORG });
-	await runFunctionStep(deps, asked.id, 0, 1);
-	await expect(changingDev(claims)).rejects.toThrow("trigger events");
+	expect(await turnOf(second)).toMatchObject({
+		status: "queued",
+		joinedTurnId: null,
+	});
+	expect((await eventOf(second)).eventStatus).toBeNull();
+	expect(startedRuns).toContain(second.id);
 });
 
 test("the main conversation gets the events of its threads for the time that its messages cover", async () => {

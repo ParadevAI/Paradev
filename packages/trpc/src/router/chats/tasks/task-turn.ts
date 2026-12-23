@@ -166,7 +166,8 @@ async function waitsOnAnswer(taskId: string) {
  * and one whose turn failed goes back to to do with the reason. One the Dev
  * finished or put back itself is left as it is. The Dev's last words become
  * its note on the task, and in the task's thread also its message there, with
- * the note's id.
+ * the note's id. A task with a thread that is no longer this Dev's keeps its
+ * status.
  */
 export async function markTaskTurnEnded(
 	turn: { id: string; taskId: string; agentId: string } & Place,
@@ -184,9 +185,13 @@ export async function markTaskTurnEnded(
 				: await postTaskAnswer({ ...turn, threadId }, answer);
 		await addNotes(found, actor, [{ id, kind: "progress", text: answer }]);
 	}
-	if (!result.error && (await waitsOnAnswer(turn.taskId))) return;
+	const isItsTask =
+		turn.threadId === null || found.chat.assigneeAgentId === turn.agentId;
+	if (!result.error && (!isItsTask || (await waitsOnAnswer(turn.taskId))))
+		return;
 	if (result.error) {
 		const moved =
+			isItsTask &&
 			found.status === "in_progress" &&
 			(await setTaskStatus(
 				found,

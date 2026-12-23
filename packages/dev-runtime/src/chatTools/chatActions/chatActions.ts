@@ -23,6 +23,8 @@ export interface ChatActions {
 	switchOn?: ShowSwitchOnCard;
 	/** Present only in a turn that may have a trigger's events: records what the Dev did with one. */
 	reportEvent?: ReportEvent;
+	/** The ids (`#1a2b3c4d`) of the turn's events with no report yet, where a turn may have more than one. */
+	openEvents?: () => Promise<string[]>;
 	/** The Dev's own triggers. */
 	triggers?: TriggerActions;
 	/** Present only in a turn of the chat's main conversation, where threads are on. */

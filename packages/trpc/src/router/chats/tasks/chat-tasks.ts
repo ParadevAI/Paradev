@@ -947,6 +947,7 @@ export async function updateChatTask(
 			taskId: task.id,
 			threadId: thread?.id ?? null,
 			agentId: formerDev,
+			actingTurnId: actor.kind === "dev" ? actor.turnId : undefined,
 		});
 	}
 	if (to) {

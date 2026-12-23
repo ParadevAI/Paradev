@@ -30,7 +30,7 @@ import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
 import { controlsThreads, stepThreads } from "../threads/control";
-import { eventSteering, isTriggerThread } from "../threads/eventQueue";
+import { eventSteering, takesEvents } from "../threads/eventQueue";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -184,7 +184,7 @@ export async function runFunctionStep(
 		{ session, logged },
 		{ definition, store, files },
 		withThreads,
-		takesEvents,
+		takes,
 	] = await Promise.all([
 		opened,
 		resolveTurnDev(
@@ -199,7 +199,7 @@ export async function runFunctionStep(
 			},
 		),
 		controlsThreads(deps, turn),
-		turn.parentTurnId ? false : isTriggerThread(turn.threadId),
+		takesEvents(turn),
 	]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
@@ -321,7 +321,7 @@ export async function runFunctionStep(
 		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
-			reportsEvent: turn.automationRunId !== null || takesEvents,
+			reportsEvent: turn.automationRunId !== null || takes,
 			...(withThreads ? { threads: stepThreads(deps, claims) } : {}),
 		}),
 		chatSearch: stepChatSearch(claims),
@@ -337,7 +337,7 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
-		...(takesEvents
+		...(takes
 			? {
 					steering: eventSteering(deps, turn, {
 						rows: logged,

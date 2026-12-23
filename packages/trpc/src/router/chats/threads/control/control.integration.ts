@@ -8,6 +8,8 @@ stub(await import("../../publish"), {
 	},
 });
 
+const { posthog } = await import("../../../../lib/analytics");
+stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const { db } = await import("@superset/db/client");
 const {
 	chatsHelpers,

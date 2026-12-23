@@ -2,7 +2,6 @@ import { db } from "@superset/db/client";
 import { chatsAgents, chatsTurns } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
 import { checkDevRuns } from "../../../../../automation/devTarget";
-import { tookEvents } from "../../../../threads/eventQueue";
 import type { BoxClaims } from "../../../../turns/box-auth";
 import { refused } from "../refusals";
 
@@ -35,12 +34,6 @@ async function assertPersonStarted(claims: BoxClaims) {
 			"You can add or change triggers only when a person's message started your turn",
 		);
 	}
-	if (await tookEvents(claims.turnId))
-		throw refused(
-			403,
-			"has_events",
-			"This turn also has trigger events, whose text must not change triggers: ask the person to say it again, and do it in the turn their message starts",
-		);
 	if (turn.superseded)
 		throw refused(
 			409,

@@ -4,7 +4,8 @@ import {
 	chatsMessages,
 	chatsTurns,
 } from "@superset/db/schema";
-import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { eventRef, eventsOfTurn } from "../threads/eventQueue";
 import { threadForEvent } from "../threads/eventThread";
 import { publishIn } from "../threads/place";
 import { announceThread, titleFrom, touchThread } from "../threads/threads";
@@ -21,6 +22,7 @@ type MessageRow = typeof chatsMessages.$inferSelect;
 export const NOT_AN_EVENT_TURN =
 	"report_event is only for a turn with a trigger's event";
 const NOT_RUNNING = "This turn is no longer running";
+const NOT_REPORTED = "The Dev reported no result.";
 const NO_EVENT = "This turn's event message is gone";
 
 export const cutNote = (text: string) => {
@@ -132,7 +134,7 @@ function reportedEvent(
 		: events;
 	const [event] = matches;
 	if (event?.runId && matches.length === 1) return event.runId;
-	const ids = events.map((each) => `#${each.messageId.slice(0, 8)}`).join(", ");
+	const ids = events.map((each) => eventRef(each.messageId)).join(", ");
 	throw new Error(
 		`Say which event you report on: set \`event\` to one of ${ids}`,
 	);
@@ -154,23 +156,7 @@ export async function reportEvent(
 		.where(eq(chatsTurns.id, claims.turnId));
 	if (!turn || turn.agentId !== claims.agentId)
 		throw new Error(NOT_AN_EVENT_TURN);
-	const events = await db
-		.select({
-			runId: chatsMessages.automationRunId,
-			messageId: chatsMessages.id,
-		})
-		.from(chatsTurns)
-		.innerJoin(
-			chatsMessages,
-			eq(chatsMessages.automationRunId, chatsTurns.automationRunId),
-		)
-		.where(
-			or(
-				eq(chatsTurns.id, claims.turnId),
-				eq(chatsTurns.joinedTurnId, claims.turnId),
-			),
-		)
-		.orderBy(asc(chatsMessages.createdAt));
+	const events = await eventsOfTurn(claims.turnId);
 	if (events.length === 0)
 		throw new Error(turn.automationRunId ? NO_EVENT : NOT_AN_EVENT_TURN);
 	if (turn.status !== "running" || turn.superseded)
@@ -194,18 +180,18 @@ export function failureNote(error: string | null, superseded: boolean) {
 
 /**
  * At an automation turn's end, for an event the Dev did not report: failed
- * when the turn failed or was stopped; told when the Dev posted in the turn,
- * with its first message as the note; otherwise skipped, with its final text.
- * True when the event shows that the turn failed. `since`: when the turn got
- * the event, for one it took while it ran; what it posted before is not about it.
+ * when the turn failed or was stopped; told when the Dev posted about it, with
+ * its first such message as the note; otherwise skipped, in a thread with a
+ * note that says so, else with the turn's final text. A message is about the
+ * event when it replies to it, or when the event was the turn's only input.
+ * True when the event shows that the turn failed.
  */
 export async function settleTurnEvent(
 	turn: Pick<
 		TurnRow,
-		"id" | "agentId" | "automationRunId" | "superseded" | "answer"
+		"id" | "agentId" | "automationRunId" | "threadId" | "superseded" | "answer"
 	>,
 	ended: { error: string | null },
-	since: Date | null = null,
 ): Promise<boolean> {
 	if (!turn.automationRunId) return false;
 	if (ended.error || turn.superseded) {
@@ -221,6 +207,10 @@ export async function settleTurnEvent(
 			.where(eq(chatsMessages.automationRunId, turn.automationRunId));
 		return event?.status === "failed";
 	}
+	const events = await eventsOfTurn(turn.id);
+	const event = events.find((each) => each.runId === turn.automationRunId);
+	if (!event) return false;
+	const isOnlyInput = events.every((each) => each.turnId === turn.id);
 	const [posted] = await db
 		.select({ text: chatsMessages.text })
 		.from(chatsMessages)
@@ -228,7 +218,7 @@ export async function settleTurnEvent(
 			and(
 				eq(chatsMessages.turnId, turn.id),
 				eq(chatsMessages.authorAgentId, turn.agentId),
-				since ? gte(chatsMessages.createdAt, since) : undefined,
+				isOnlyInput ? undefined : eq(chatsMessages.replyToId, event.messageId),
 			),
 		)
 		.orderBy(asc(chatsMessages.createdAt))
@@ -237,8 +227,11 @@ export async function settleTurnEvent(
 		? setEventStatus(turn.automationRunId, "told", posted.text, {
 				onlyOpen: true,
 			})
-		: setEventStatus(turn.automationRunId, "skipped", turn.answer ?? null, {
-				onlyOpen: true,
-			}));
+		: setEventStatus(
+				turn.automationRunId,
+				"skipped",
+				turn.threadId === null ? turn.answer : NOT_REPORTED,
+				{ onlyOpen: true },
+			));
 	return false;
 }

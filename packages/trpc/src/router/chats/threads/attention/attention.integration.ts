@@ -209,8 +209,8 @@ test("two threads that need a person give one turn in the main chat, with a link
 	expect(lines[1]).toEndWith(": Sam wants a refund of 40");
 });
 
-test("an event a person's turn took and reported as told reaches the main chat with that turn", async () => {
-	const { thread, turn } = await working("Refunds");
+test("an event that a running turn took and reported as told reaches the main chat with that turn", async () => {
+	const { thread, turn } = await working("Refunds", { startedBy: "notice" });
 	const automationRunId = crypto.randomUUID();
 	await db.insert(chatsMessages).values({
 		groupId: GROUP,
