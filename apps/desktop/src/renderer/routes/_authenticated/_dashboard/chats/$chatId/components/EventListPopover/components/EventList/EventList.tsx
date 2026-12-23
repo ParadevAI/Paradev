@@ -41,12 +41,10 @@ export function EventList({
 	const { formatNumber } = useFormat();
 	const newestFirst = events.toReversed();
 	const threadIds = new Map(
-		onOpenThread
-			? events.flatMap((message) => {
-					const threadId = threadIdOfMessage(state, message);
-					return threadId ? [[message.id, threadId] as const] : [];
-				})
-			: [],
+		events.flatMap((message) => {
+			const threadId = threadIdOfMessage(state, message);
+			return threadId ? [[message.id, threadId] as const] : [];
+		}),
 	);
 	const statusOf = ({ id }: Message) => {
 		const thread = findThread(state, threadIds.get(id) ?? "");
@@ -108,7 +106,7 @@ export function EventList({
 									icon={
 										triggerProvider(message.event?.source ?? "")?.icon ?? LuZap
 									}
-									href={threadId ? null : message.event?.url}
+									href={threadId && onOpenThread ? null : message.event?.url}
 									onOpen={
 										threadId && onOpenThread
 											? () => onOpenThread({ chatId: message.chatId, threadId })
