@@ -26,8 +26,8 @@ const INDEX_STORAGE_UNAVAILABLE_PATTERN =
 const MAPPED_FILE_STORAGE_UNAVAILABLE_PATTERN =
 	/^fatal: mmap failed: Operation (?:timed out|canceled)$/m;
 // The same storage failure on a linked worktree's `commondir`, which git reads
-// (setup.c) instead of mapping. A missing or empty file fails on the same line
-// with another errno and stays unclassified.
+// (setup.c) instead of mapping. An empty file fails on the same line with
+// another errno and stays unclassified.
 const COMMONDIR_STORAGE_UNAVAILABLE_PATTERN =
 	/^fatal: failed to read .*\/commondir: Operation timed out$/m;
 // Git's text when the directory resolves to a repository but has no work tree
