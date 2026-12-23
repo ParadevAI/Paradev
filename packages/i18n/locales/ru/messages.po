@@ -153,14 +153,6 @@ msgstr "{0, plural, one {# комментарий} few {# комментария
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# коммит} few {# коммита} many {# коммитов} other {# коммита}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, one {# не удалось завершить.} few {# не удалось завершить.} many {# не удалось завершить.} other {# не удалось завершить.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, one {Пришло # событие: {sources}.} few {Пришло # события: {sources}.} many {Пришло # событий: {sources}.} other {Пришло # события: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# существующая тема обновлена} few {# существующие темы обновлено} many {# существующих тем обновлено} other {# существующей темы обновлено}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, one {# метка} few {# метки} many {# меток} ot
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логин} few {# логина} many {# логинов} other {# логина}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, one {# не требовало действий.} few {# не требовали действий.} many {# не требовали действий.} other {# не требовали действий.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {# сессия работает} few {# сессии р
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, one {# ещё выполняется.} few {# ещё выполняются.} many {# ещё выполняются.} other {# ещё выполняются.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {Diff обрезан — ещё # строка на хо
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Не удалось закрыть # порт} few {Не удалось закрыть # порта} many {Не удалось закрыть # портов} other {Не удалось закрыть # порта}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, one {# обработано самостоятельно.} few {# обработано самостоятельно.} many {# обработано самостоятельно.} other {# обработано самостоятельно.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Её # автоматизация перейдёт в «Без группы». Сама автоматизация сохранится.} few {Её # автоматизации перейдут в «Без группы». Сами автоматизации сохранятся.} many {Её # автоматизаций перейдут в «Без группы». Сами автоматизации сохранятся.} other {Её # автоматизации перейдут в «Без группы». Сами автоматизации сохранятся.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {Запустить # рабочую область} few
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Показать ещё # строку} few {Показать ещё # строки} many {Показать ещё # строк} other {Показать ещё # строки}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, one {Показать все события (#)} few {Показать все события (#)} many {Показать все события (#)} other {Показать все события (#)}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} работает…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} · добавлен триггер: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} · изменён триггер: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} · приостановлен триггер: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} · удалён триггер: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} · возобновлён триггер: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} начнёт сейчас и напомнит вам в это время"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, one {# обработано} few {# обработано} many {# обработано} other {# обработано}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# скрытая строка} few {# скрытые строки} many {# скрытых строк} other {# скрытой строки}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes} мин."
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} мин {rest} с"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, one {ещё #} few {ещё #} many {ещё #} other {ещё #}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваши автоматизации с ошибкой при последнем запуске: {myFailedCount}"
-
-msgid "{n} from {from}"
-msgstr "{n} из {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} слишком старая версия для чата"
@@ -1409,9 +1397,6 @@ msgstr "{offline, plural, one {Не удалось архивировать # р
 
 msgid "{openCount} open"
 msgstr "{openCount} открыто"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, one {# открыта} few {# открыты} many {# открыто} other {# открыто}}"
@@ -1561,6 +1546,9 @@ msgstr "{restarted, plural, one {Перезапущен # агент.} few {Пе
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, one {# событие выполняется} few {# события выполняются} many {# событий выполняются} other {# события выполняются}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Перезапустить # работающего агента} few {Перезапустить # работающих агента} many {Перезапустить # работающих агентов} other {Перезапустить # работающего агента}}"
 
@@ -1637,14 +1625,14 @@ msgstr "{threshold, plural, one {влит # PR агента} few {влито # P
 msgid "{title} (copy)"
 msgstr "{title} (копия)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, one {Сообщено вам (#): {toldTitles}.} few {Сообщено вам (#): {toldTitles}.} many {Сообщено вам (#): {toldTitles}.} other {Сообщено вам (#): {toldTitles}.}}"
-
 msgid "{toolName} interrupted"
 msgstr "{toolName} прерван"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} ещё не настроены. Их можно настроить позже в Настройках."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, one {# событие} few {# события} many {# событий} other {# события}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Проверка пройдена} few {Все # проверки пройдены} many {Все # проверок пройдены} other {Все # проверки пройдены}}"
@@ -1709,6 +1697,9 @@ msgstr "Лимит «{windowLabel}»: использовано {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} из {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, one {# выполняется} few {# выполняются} many {# выполняются} other {# выполняются}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: хост недоступен"
@@ -2415,9 +2406,6 @@ msgstr "Добавьте людей или команды по имени или
 msgid "Add photos or files"
 msgstr "Добавить фото или файлы"
 
-msgid "Add plugins"
-msgstr "Добавить плагины"
-
 msgid "Add port"
 msgstr "Добавить порт"
 
@@ -2547,9 +2535,6 @@ msgstr "В {where} добавлен 1 файл"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Добавляются только при запуске с промптом, например, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "Триггер «{name}» добавлен"
 
 msgid "Added to agent input"
 msgstr "Добавлено в поле ввода агента"
@@ -3872,9 +3857,6 @@ msgstr "К страницам"
 msgid "Back to the leaderboard"
 msgstr "Вернуться к рейтингу"
 
-msgid "Back to triggers"
-msgstr "Назад к триггерам"
-
 msgid "Backed by"
 msgstr "Нас поддерживают"
 
@@ -4590,9 +4572,6 @@ msgstr "Доля неудачных изменений на уровне чел�
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Конфигурация окружения изменена"
-
-msgid "Changed the trigger “{name}”"
-msgstr "Триггер «{name}» изменён"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -6783,6 +6762,9 @@ msgstr "Не удалось загрузить список Dev."
 msgid "Couldn't load the events."
 msgstr "Не удалось загрузить события."
 
+msgid "Couldn't load the instructions."
+msgstr "Не удалось загрузить инструкции."
+
 msgid "Couldn't load the triggers."
 msgstr "Не удалось загрузить триггеры."
 
@@ -8301,6 +8283,10 @@ msgstr "готово"
 msgid "Done"
 msgstr "Готово"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Готово"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Готово"
@@ -8865,11 +8851,8 @@ msgstr "Журнал событий"
 msgid "Event triggered"
 msgstr "По событию"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "События получает {onlyDevName}. Вам придёт сообщение, только если нужен человек."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "События получает Dev, которому принадлежит триггер."
+msgid "Events"
+msgstr "События"
 
 msgid "Every {day}"
 msgstr "Каждую неделю: {day}"
@@ -10647,9 +10630,6 @@ msgstr "Скрыть детали"
 
 msgid "Hide emails"
 msgstr "Скрыть email"
-
-msgid "Hide events"
-msgstr "Скрыть события"
 
 msgid "Hide file tree"
 msgstr "Скрыть дерево файлов"
@@ -12778,9 +12758,6 @@ msgstr "Управлять аккаунтами в Настройки → Аге
 msgid "Manage accounts…"
 msgstr "Управление аккаунтами…"
 
-msgid "Manage connected accounts"
-msgstr "Управлять подключёнными аккаунтами"
-
 msgid "Manage environment"
 msgstr "Управлять окружением"
 
@@ -14816,6 +14793,10 @@ msgstr "ОК"
 msgid "On"
 msgstr "Вкл."
 
+msgctxt "trigger status"
+msgid "On"
+msgstr "Включён"
+
 msgid "on {offScopeHostName}, won't run here"
 msgstr "на {offScopeHostName}, здесь не запустится"
 
@@ -16252,9 +16233,6 @@ msgstr "Приостановлен"
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Автоматизация приостановлена"
-
-msgid "Paused the trigger “{name}”"
-msgstr "Триггер «{name}» приостановлен"
 
 msgid "Paused when Paradev closed"
 msgstr "Приостановлено при закрытии Paradev"
@@ -17971,9 +17949,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Хранилище страницы удалено"
 
-msgid "Removed the trigger “{name}”"
-msgstr "Триггер «{name}» удалён"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "Общий доступ к рабочей области удалён"
@@ -18552,9 +18527,6 @@ msgstr "Автоматизация возобновлена"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Сессия чата возобновлена"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "Триггер «{name}» возобновлён"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -21658,6 +21630,9 @@ msgstr "Вступает в силу в новых сессиях агентов
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Дольше обычного. Процесс продолжится, даже если вы выйдете."
 
+msgid "Talk about {title}"
+msgstr "Обсудить: {title}"
+
 msgid "Talk about this"
 msgstr "Обсудить"
 
@@ -21778,6 +21753,9 @@ msgstr "Очистка не уложилась в {seconds} с"
 
 msgid "Technical interview"
 msgstr "Техническое интервью"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Напишите {devName}, что изменить в этом триггере"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Попросите любого агента использовать CLI <0>superset</0>, чтобы поднимать рабочие области, запускать задачи или управлять автоматизациями."
@@ -23362,6 +23340,9 @@ msgstr "Пытается исправить каждый баг, о которо
 msgid "Trigger"
 msgstr "Триггер"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "Триггер «{title}»: {text}"
+
 msgid "Trigger alert()"
 msgstr "Вызвать alert()"
 
@@ -23379,9 +23360,6 @@ msgstr "Триггеры"
 
 msgid "Triggers require the Pro plan."
 msgstr "Для триггеров нужен план Pro."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Триггеры работают с аккаунтами, которые вы подключаете."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Верно для рутины, но пока не для сложных рефакторингов."
@@ -24518,9 +24496,6 @@ msgstr "Загрузка веб-страницы"
 
 msgid "Web Search"
 msgstr "Поиск в интернете"
-
-msgid "Webhook"
-msgstr "Вебхук"
 
 msgid "Webhook trigger not found"
 msgstr "Триггер webhook не найден"

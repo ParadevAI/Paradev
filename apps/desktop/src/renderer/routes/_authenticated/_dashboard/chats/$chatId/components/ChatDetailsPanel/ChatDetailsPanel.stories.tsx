@@ -11,7 +11,9 @@ import {
 	MEMBERS,
 	MEMORY,
 	NOW,
+	OWN_TRIGGERS,
 	STATE,
+	SUPPORT_EVENTS,
 	TRIGGERS,
 } from "./fixtures";
 
@@ -20,11 +22,14 @@ type Props = ComponentProps<typeof ChatDetailsPanel>;
 function Panel(args: Props) {
 	const [page, setPage] = useState(args.page);
 	const [scope, setScope] = useState(args.scope);
+	const [triggerId, setTriggerId] = useState(args.triggerId);
 	return (
 		<ChatDetailsPanel
 			{...args}
 			page={page}
 			scope={scope}
+			triggerId={triggerId}
+			onTrigger={setTriggerId}
 			onPage={(next) => {
 				args.onPage(next);
 				setPage(next);
@@ -46,11 +51,14 @@ const meta = {
 		now: NOW,
 		page: "home",
 		scope: undefined,
+		triggerId: null,
+		onTrigger: fn(),
 		onPage: fn(),
 		onScope: fn(),
 		onOpenTask: fn(),
 		onToggleTask: fn(),
 		onShowMessage: fn(),
+		onSend: fn(),
 		onClose: fn(),
 	},
 	render: (args) => (
@@ -58,12 +66,17 @@ const meta = {
 			<StoryCloudTrpcProvider
 				answers={{
 					"chats.devAutomations.listForChat": () => TRIGGERS,
+					"chats.devAutomations.list": () => OWN_TRIGGERS,
+					"chats.devAutomations.eventsForChat": () => ({
+						events: SUPPORT_EVENTS,
+						nextCursor: null,
+					}),
 					"chats.devMemory": () => MEMORY,
 					"organization.listMembers": () => MEMBERS,
 					"plugins.list": () => INSTALLED_PLUGINS,
 				}}
 			>
-				<div className="flex h-[720px] justify-end bg-background">
+				<div className="h-[720px] w-[400px] bg-background">
 					<Panel {...args} />
 				</div>
 			</StoryCloudTrpcProvider>
@@ -271,11 +284,46 @@ export const Triggers: Story = {
 		await expect(
 			canvas.getByText("Tell the group about new flight deals"),
 		).toBeVisible();
-		await expect(canvas.getByText("Comments on tasks · 1 today")).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: /^Task updates/ }),
+		).toHaveAccessibleName("Task updates 1 today Comments on tasks");
+	},
+};
+
+export const TellTheDevToChangeATriggerInAGroup: Story = {
+	args: { page: "triggers" },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
 		await userEvent.click(
-			canvas.getByRole("button", { name: "Manage connected accounts" }),
+			await canvas.findByRole("button", { name: /^Watch #support/ }),
 		);
-		await expect(args.onPage).toHaveBeenLastCalledWith("plugins");
+		await userEvent.type(
+			canvas.getByRole("textbox", {
+				name: "Tell Juniper to change this trigger",
+			}),
+			"Only on weekdays{Enter}",
+		);
+		await expect(args.onSend).toHaveBeenCalledWith(
+			"<@dev:m-me> Trigger “Watch #support”: Only on weekdays",
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Triggers" }));
+		await expect(
+			canvas.getByRole("button", { name: /^Morning summary/ }),
+		).toBeVisible();
+	},
+};
+
+export const TaskUpdatesOfEveryDev: Story = {
+	args: { page: "triggers" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: /^Task updates/ }),
+		);
+		await expect(canvas.getByText("3 today")).toBeVisible();
+		await expect(
+			await canvas.findByText(/^Working on it · Priya · Juniper/),
+		).toBeVisible();
 	},
 };
 

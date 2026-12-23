@@ -6,6 +6,8 @@ import {
 	chatDevs,
 	type DevScope,
 	infoScope,
+	mentionableDevs,
+	mentionToken,
 	tasksInScope,
 	tasksOf,
 } from "@superset/chats-core";
@@ -14,6 +16,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuX } from "react-icons/lu";
 import { useChats } from "renderer/routes/_authenticated/_dashboard/chats/hooks/useChats";
+import { ChatFace } from "../../../components/ChatFace";
+import { SidePanelHeader } from "../SidePanelHeader";
 import { ChatIdentity } from "./components/ChatIdentity";
 import { ChatMemoryPage } from "./components/ChatMemoryPage";
 import { ChatPeoplePage } from "./components/ChatPeoplePage";
@@ -23,8 +27,10 @@ import { ChatTriggersPage } from "./components/ChatTriggersPage";
 import { DevFilter } from "./components/DevFilter";
 import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettingsDialog } from "./components/GroupSettingsDialog";
-import { PanelHeader } from "./components/PanelHeader";
+import { TaskUpdatesPage } from "./components/TaskUpdatesPage";
 import { ToolCards } from "./components/ToolCards";
+import { TriggerPage } from "./components/TriggerPage";
+import { TASK_UPDATES } from "./constants";
 import { useChatTriggers } from "./hooks/useChatTriggers";
 import type { InfoPage } from "./types";
 
@@ -35,6 +41,9 @@ interface ChatDetailsPanelProps {
 	now: Date;
 	page: InfoPage;
 	onPage: (page: InfoPage) => void;
+	/** The trigger whose page shows in place of the list, or TASK_UPDATES. */
+	triggerId: string | null;
+	onTrigger: (triggerId: string | null) => void;
 	/** The Dev whose tasks and triggers the panel's lists show, or null or undefined for every Dev's. */
 	scope: DevScope | undefined;
 	onScope: (scope: DevScope) => void;
@@ -42,6 +51,7 @@ interface ChatDetailsPanelProps {
 	onToggleTask: (taskId: string) => void;
 	/** Shows a message in the thread. */
 	onShowMessage: (messageId: string) => void;
+	onSend: (text: string) => void;
 	onClose: () => void;
 }
 
@@ -49,7 +59,7 @@ interface ChatDetailsPanelProps {
  * The chat beside its conversation. It opens on a home, the chat's face and
  * name over a card for each page, and a page opens under a compact header
  * that leads back. With two or more Devs, a filter in the header of Tasks and
- * of Triggers narrows the list to one Dev's.
+ * of Triggers narrows the list to one Dev's. A trigger opens its own page.
  */
 export function ChatDetailsPanel({
 	state,
@@ -58,11 +68,14 @@ export function ChatDetailsPanel({
 	now,
 	page,
 	onPage,
+	triggerId,
+	onTrigger,
 	scope,
 	onScope,
 	onOpenTask,
 	onToggleTask,
 	onShowMessage,
+	onSend,
 	onClose,
 }: ChatDetailsPanelProps) {
 	const { t } = useLingui();
@@ -95,6 +108,24 @@ export function ChatDetailsPanel({
 		: direct?.descriptionText !== undefined
 			? () => setEditingDevId(direct.id)
 			: undefined;
+	const openTriggerId = page === "triggers" ? triggerId : null;
+	const openTrigger = triggers.data?.triggers.find(
+		({ id }) => id === openTriggerId,
+	);
+	const openTriggerDev = mentionableDevs(state, chat).find(
+		({ id }) => id === openTrigger?.devId,
+	);
+	const reloadTriggers = () => void triggers.refetch();
+	const openTriggerPage = {
+		chatId: chat.id,
+		state,
+		now,
+		subscribe,
+		onOpenTask,
+		onShowMessage,
+		onBack: () => onTrigger(null),
+		onClose,
+	};
 	const pageTitle: Record<Exclude<InfoPage, "home">, string> = {
 		tasks: t({ message: "Tasks" }),
 		triggers: t({ message: "Triggers" }),
@@ -106,110 +137,147 @@ export function ChatDetailsPanel({
 	return (
 		<aside
 			aria-label={page === "home" ? title : `${title}, ${pageTitle[page]}`}
-			className="flex h-full w-80 shrink-0 flex-col border-border border-l"
+			className="flex h-full flex-col"
 		>
-			{page === "home" ? (
-				<div className="flex h-12 shrink-0 items-center justify-end px-3">
-					<button
-						type="button"
-						aria-label={t({ message: "Close" })}
-						onClick={onClose}
-						className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground"
-					>
-						<LuX className="size-4" />
-					</button>
-				</div>
-			) : (
-				<PanelHeader
-					chat={chat}
-					title={title}
-					pageTitle={pageTitle[page]}
-					filter={
-						(page === "tasks" || page === "triggers") &&
-						devs.length > 1 && (
-							<DevFilter devs={devs} scope={shown} onChange={onScope} />
-						)
+			{openTrigger ? (
+				<TriggerPage
+					{...openTriggerPage}
+					key={openTrigger.id}
+					trigger={openTrigger}
+					onChanged={reloadTriggers}
+					onTellDev={
+						openTriggerDev &&
+						((text) =>
+							onSend(
+								isGroup
+									? `${mentionToken({ kind: "dev", id: openTriggerDev.id })} ${text}`
+									: text,
+							))
 					}
-					onHome={() => onPage("home")}
-					onClose={onClose}
 				/>
+			) : openTriggerId === TASK_UPDATES ? (
+				<TaskUpdatesPage
+					{...openTriggerPage}
+					devId={shown}
+					named={named && shown === null}
+					today={
+						triggers.data?.taskUpdates
+							.filter(({ devId }) =>
+								shown === null
+									? devs.some(({ id }) => id === devId)
+									: devId === shown,
+							)
+							.reduce((sum, { today }) => sum + today, 0) ?? 0
+					}
+				/>
+			) : (
+				<>
+					{page === "home" ? (
+						<div className="flex h-12 shrink-0 items-center justify-end px-3">
+							<button
+								type="button"
+								aria-label={t({ message: "Close" })}
+								onClick={onClose}
+								className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground"
+							>
+								<LuX className="size-4" />
+							</button>
+						</div>
+					) : (
+						<SidePanelHeader
+							parent={
+								<>
+									<ChatFace chat={chat} size={18} className="shrink-0" />
+									<span className="truncate">{title}</span>
+								</>
+							}
+							parentClassName="min-w-8 max-w-40 shrink-[100]"
+							title={pageTitle[page]}
+							onParent={() => onPage("home")}
+							onClose={onClose}
+						>
+							{(page === "tasks" || page === "triggers") && devs.length > 1 && (
+								<DevFilter devs={devs} scope={shown} onChange={onScope} />
+							)}
+						</SidePanelHeader>
+					)}
+					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-6">
+						{page === "home" && (
+							<ChatIdentity
+								chat={chat}
+								title={title}
+								description={direct?.description}
+								onEdit={onEdit}
+							/>
+						)}
+						{page === "home" && (
+							<ToolCards
+								openTasks={
+									allTasks.filter((task) => task.status !== "done").length
+								}
+								activeTriggers={
+									triggers.data?.triggers.filter(
+										({ enabled, devId }) =>
+											enabled && devs.some((dev) => dev.id === devId),
+									).length ?? null
+								}
+								plugins={
+									pluginDevs.length === 0
+										? null
+										: pluginDevs.reduce(
+												(sum, dev) =>
+													sum +
+													(dev.plugins?.length ?? 0) +
+													(dev.paradevAccess ? 1 : 0),
+												0,
+											)
+								}
+								people={chat.memberIds.length}
+								devs={devs.length}
+								onOpen={onPage}
+							/>
+						)}
+						{page === "tasks" && (
+							<ChatTasksPage
+								state={state}
+								tasks={tasksInScope(allTasks, shown)}
+								devName={askDev?.name ?? null}
+								now={now}
+								onOpenTask={onOpenTask}
+								onToggle={onToggleTask}
+							/>
+						)}
+						{page === "triggers" && (
+							<ChatTriggersPage
+								list={triggers.data}
+								hasLoadError={triggers.isError}
+								onReload={reloadTriggers}
+								devs={devs}
+								scope={shown}
+								devName={askDev?.name ?? null}
+								onOpen={onTrigger}
+							/>
+						)}
+						{page === "plugins" && (
+							<ChatPluginsPage devs={devs} named={named} onSave={saveDev} />
+						)}
+						{page === "memory" && (
+							<ChatMemoryPage
+								devs={memoryDevs}
+								chatId={chat.id}
+								named={named}
+							/>
+						)}
+						{page === "people" && (
+							<ChatPeoplePage
+								state={state}
+								chat={chat}
+								onEditDev={setEditingDevId}
+							/>
+						)}
+					</div>
+				</>
 			)}
-			<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-6">
-				{page === "home" && (
-					<ChatIdentity
-						chat={chat}
-						title={title}
-						description={direct?.description}
-						onEdit={onEdit}
-					/>
-				)}
-				{page === "home" && (
-					<ToolCards
-						openTasks={allTasks.filter((task) => task.status !== "done").length}
-						activeTriggers={
-							triggers.data?.triggers.filter(
-								({ enabled, devId }) =>
-									enabled && devs.some((dev) => dev.id === devId),
-							).length ?? null
-						}
-						plugins={
-							pluginDevs.length === 0
-								? null
-								: pluginDevs.reduce(
-										(sum, dev) =>
-											sum +
-											(dev.plugins?.length ?? 0) +
-											(dev.paradevAccess ? 1 : 0),
-										0,
-									)
-						}
-						people={chat.memberIds.length}
-						devs={devs.length}
-						onOpen={onPage}
-					/>
-				)}
-				{page === "tasks" && (
-					<ChatTasksPage
-						state={state}
-						tasks={tasksInScope(allTasks, shown)}
-						devName={askDev?.name ?? null}
-						now={now}
-						onOpenTask={onOpenTask}
-						onToggle={onToggleTask}
-					/>
-				)}
-				{page === "triggers" && (
-					<ChatTriggersPage
-						key={chat.id}
-						chatId={chat.id}
-						state={state}
-						list={triggers.data}
-						hasLoadError={triggers.isError}
-						onReload={() => void triggers.refetch()}
-						devs={devs}
-						scope={shown}
-						devName={askDev?.name ?? null}
-						now={now}
-						subscribe={subscribe}
-						onOpenTask={onOpenTask}
-						onShowMessage={onShowMessage}
-						onManageAccounts={() => onPage("plugins")}
-					/>
-				)}
-				{page === "plugins" && (
-					<ChatPluginsPage devs={devs} named={named} onSave={saveDev} />
-				)}
-				{page === "memory" && (
-					<ChatMemoryPage devs={memoryDevs} chatId={chat.id} named={named} />
-				)}
-				{page === "people" && (
-					<ChatPeoplePage
-						state={state}
-						chat={chat}
-						onEditDev={setEditingDevId}
-					/>
-				)}
-			</div>
 			{isEditingGroup && (
 				<GroupSettingsDialog
 					title={chat.title}

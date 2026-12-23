@@ -153,14 +153,6 @@ msgstr "{0, plural, one {#条评论} other {#条评论}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#个提交} other {#个提交}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# 个未能完成。}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {收到 # 个事件：{sources}。}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {已更新#个现有主题} other {已更新#个现有主题}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {# 个标签}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#项登录信息} other {#项登录信息}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# 个无需处理。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {#个会话运行中} other {#个会话运行中}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#项已跳过} other {#项已跳过}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# 个仍在进行。}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {差异已截断 — 主机上还有#行} other {差异�
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {关闭#个端口失败} other {关闭#个端口失败}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {自行处理了 # 个。}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {其中 # 个自动化将移到“无分组”。自动化本身会保留。} other {其中 # 个自动化将移到“无分组”。自动化本身会保留。}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {运行#个工作区} other {运行#个工作区}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {再显示#行} other {再显示#行}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {显示全部 # 个事件}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} 正在工作…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} 添加了触发器：{name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} 更改了触发器：{name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} 暂停了触发器：{name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} 移除了触发器：{name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} 恢复了触发器：{name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} 现在开始,并在那时提醒你"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {# 个已处理}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隐藏} other {#行已隐藏}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {另外 # 个}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
-
-msgid "{n} from {from}"
-msgstr "来自 {from} 的 {n} 个"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} 版本太旧，无法用于聊天"
@@ -1409,9 +1397,6 @@ msgstr "{offline, plural, one {无法归档 # 个工作区：其主机离线。}
 
 msgid "{openCount} open"
 msgstr "{openCount}项已开启"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# 个任务}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {# 项未完成}}"
@@ -1561,6 +1546,9 @@ msgstr "{restarted, plural, other {已重启 # 个智能体。}}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# 个事件进行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重启 # 个正在运行的智能体}}"
 
@@ -1637,14 +1625,14 @@ msgstr "{threshold, plural, other {已合并 # 个智能体 PR}}"
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {已告知你 # 个：{toldTitles}。}}"
-
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中断"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} 尚未设置。你可以稍后在设置中设置。"
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {# 个事件}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#项检查全部通过} other {#项检查全部通过}}"
@@ -1709,6 +1697,9 @@ msgstr "{windowLabel} 限额：已使用 {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {# 个进行中}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}：主机不可用"
@@ -2415,9 +2406,6 @@ msgstr "按名称或邮箱添加人员或团队"
 msgid "Add photos or files"
 msgstr "添加照片或文件"
 
-msgid "Add plugins"
-msgstr "添加插件"
-
 msgid "Add port"
 msgstr "添加端口"
 
@@ -2547,9 +2535,6 @@ msgstr "已向{where}添加1个文件"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "仅在带提示词启动时添加，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
-
-msgid "Added the trigger “{name}”"
-msgstr "添加了触发器“{name}”"
 
 msgid "Added to agent input"
 msgstr "已添加到智能体输入框"
@@ -3872,9 +3857,6 @@ msgstr "返回页面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
-msgid "Back to triggers"
-msgstr "返回触发器"
-
 msgid "Backed by"
 msgstr "投资方"
 
@@ -4590,9 +4572,6 @@ msgstr "变更失败率连续两个季度不高于人类时代的基线。"
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "已更改环境配置"
-
-msgid "Changed the trigger “{name}”"
-msgstr "更改了触发器“{name}”"
 
 msgid "Changelog"
 msgstr "更新日志"
@@ -6783,6 +6762,9 @@ msgstr "无法加载 Dev。"
 msgid "Couldn't load the events."
 msgstr "无法加载事件。"
 
+msgid "Couldn't load the instructions."
+msgstr "无法加载说明。"
+
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
 
@@ -8301,6 +8283,10 @@ msgstr "已完成"
 msgid "Done"
 msgstr "完成"
 
+msgctxt "events"
+msgid "Done"
+msgstr "已完成"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "已完成"
@@ -8865,11 +8851,8 @@ msgstr "事件日志"
 msgid "Event triggered"
 msgstr "事件触发"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "事件会发送给 {onlyDevName}。只有需要有人处理时，它才会给你发消息。"
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "事件会发送给触发器所属的 Dev。"
+msgid "Events"
+msgstr "事件"
 
 msgid "Every {day}"
 msgstr "每{day}"
@@ -10647,9 +10630,6 @@ msgstr "隐藏详情"
 
 msgid "Hide emails"
 msgstr "隐藏邮箱"
-
-msgid "Hide events"
-msgstr "隐藏事件"
 
 msgid "Hide file tree"
 msgstr "隐藏文件树"
@@ -12778,9 +12758,6 @@ msgstr "在 设置 → 智能体 中管理账户"
 msgid "Manage accounts…"
 msgstr "管理账号…"
 
-msgid "Manage connected accounts"
-msgstr "管理已连接账号"
-
 msgid "Manage environment"
 msgstr "管理环境"
 
@@ -14816,6 +14793,10 @@ msgstr "确定"
 msgid "On"
 msgstr "开启"
 
+msgctxt "trigger status"
+msgid "On"
+msgstr "已开启"
+
 msgid "on {offScopeHostName}, won't run here"
 msgstr "在{offScopeHostName}上，不会在这里运行"
 
@@ -16252,9 +16233,6 @@ msgstr "已暂停"
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "已暂停自动化"
-
-msgid "Paused the trigger “{name}”"
-msgstr "暂停了触发器“{name}”"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev 关闭时已暂停"
@@ -17971,9 +17949,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "已从页面存储中移除"
 
-msgid "Removed the trigger “{name}”"
-msgstr "移除了触发器“{name}”"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "已移除工作区共享"
@@ -18552,9 +18527,6 @@ msgstr "已恢复自动化"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "已恢复聊天会话"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "恢复了触发器“{name}”"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -21658,6 +21630,9 @@ msgstr "会在新的智能体会话中生效。"
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "比平时久一些。你离开后它也会继续。"
 
+msgid "Talk about {title}"
+msgstr "讨论 {title}"
+
 msgid "Talk about this"
 msgstr "讨论此事"
 
@@ -21778,6 +21753,9 @@ msgstr "清理脚本在{seconds}秒后超时"
 
 msgid "Technical interview"
 msgstr "技术面试"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "告诉 {devName} 如何更改此触发器"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "让任意智能体用<0>superset</0> CLI来创建工作区、运行任务或管理自动化。"
@@ -23362,6 +23340,9 @@ msgstr "尝试修复有人在 #bugs 中报告的每个 bug。"
 msgid "Trigger"
 msgstr "触发器"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "触发器“{title}”：{text}"
+
 msgid "Trigger alert()"
 msgstr "触发alert()"
 
@@ -23379,9 +23360,6 @@ msgstr "触发器"
 
 msgid "Triggers require the Pro plan."
 msgstr "触发器需要Pro套餐。"
-
-msgid "Triggers run on accounts you connect."
-msgstr "触发器使用你连接的账号运行。"
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "常规工作成立，棘手的重构还不行。"
@@ -24518,9 +24496,6 @@ msgstr "网页获取"
 
 msgid "Web Search"
 msgstr "网页搜索"
-
-msgid "Webhook"
-msgstr "Webhook"
 
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook触发器"

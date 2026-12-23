@@ -3,6 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const HIGHLIGHT_MS = 1600;
 
+/** The message a jump leads to: a new object for each jump, so a second jump to the same message shows too. */
+export interface MessageHighlight {
+	id: string;
+}
+
 interface UseMessageJumpOptions {
 	/** The chat's loaded messages, oldest first. */
 	messages: Message[];
@@ -20,7 +25,7 @@ export function useMessageJump({
 	onMissing,
 	highlightMs = HIGHLIGHT_MS,
 }: UseMessageJumpOptions) {
-	const [target, setTarget] = useState<{ id: string } | null>(null);
+	const [target, setTarget] = useState<MessageHighlight | null>(null);
 	const askedFrom = useRef<string | undefined>(undefined);
 	const isLoaded =
 		target !== null && messages.some((message) => message.id === target.id);
@@ -51,5 +56,5 @@ export function useMessageJump({
 		onMissing();
 	}, [target, isLoaded, loading, hasMore, oldestId, onLoadOlder, onMissing]);
 
-	return { highlightedId: isLoaded ? target.id : null, jumpTo };
+	return { highlight: isLoaded ? target : null, jumpTo };
 }

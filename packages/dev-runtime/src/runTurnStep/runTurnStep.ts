@@ -280,7 +280,7 @@ async function chatPostNote(
 	if (found === undefined) return undefined;
 	if (call.name === TRIGGERS_TOOL)
 		return found
-			? "the change was made, and its card is in the chat. Do not make it again."
+			? "the change was made. Do not make it again, and say so in your reply."
 			: "it changed nothing.";
 	return found
 		? `it was posted (message ${found.messageId}). Do not post it again.`

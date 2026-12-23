@@ -1,6 +1,7 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	chatDevs,
+	chatRows,
 	type DevScope,
 	directDev,
 	lastEditableMessage,
@@ -9,7 +10,6 @@ import {
 	messageCopyText,
 	messagesOf,
 	renderMentions,
-	tasksOf,
 	typingLabel,
 } from "@superset/chats-core";
 import { chatFailures, chatTurns, olderMessagesOf } from "@superset/chats-sync";
@@ -18,6 +18,7 @@ import {
 	MAX_ATTACHMENTS,
 } from "@superset/shared/attachment-limits";
 import { toast } from "@superset/ui/sonner";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	useCallback,
 	useEffect,
@@ -26,39 +27,34 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import { LuChevronRight, LuPlug, LuSquareCheck } from "react-icons/lu";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { useNow } from "renderer/hooks/useNow";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
-import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
-import { DevPluginIcons } from "../../../components/DevPluginIcons";
 import { useChats } from "../../../hooks/useChats";
 import {
 	type Preview,
 	WorkspacePreviewProvider,
 } from "../../providers/WorkspacePreviewProvider";
 import { ChatComposer } from "../ChatComposer";
-import { ChatDetailsPanel } from "../ChatDetailsPanel";
+import { ChatDetailsPanel, type InfoPage } from "../ChatDetailsPanel";
 import { ChatThread } from "../ChatThread";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
 import type { MessageActions } from "../MessageItem";
 import { PagePanel } from "../PagePanel";
 import { TaskPanel } from "../TaskPanel";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
+import { ChatHeader } from "./components/ChatHeader";
+import { ChatSidePanel } from "./components/ChatSidePanel";
+import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
 import { useMessageJump } from "./hooks/useMessageJump";
-import {
-	initialPanel,
-	type Panel,
-	panelAfterTask,
-	toggledInfo,
-} from "./utils/chatPanel";
+import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
+import type { Panel } from "./types";
 
 const NOW_TICK_MS = 30_000;
 const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
-/** One chat: its header pill, the conversation, the composer, and the details beside it. */
 interface ChatScreenProps {
 	chatId: string;
 	/** The task whose panel is open when the chat opens. */
@@ -73,7 +69,24 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	const [replyTo, setReplyTo] = useState<Message | null>(null);
 	const [editing, setEditing] = useState<Message | null>(null);
 	const [panel, setPanel] = useState<Panel | null>(() =>
-		initialPanel(initialTaskId),
+		initialTaskId ? { kind: "task", id: initialTaskId } : null,
+	);
+	const page = useChatSidePanelStore((store) => store.page);
+	const setPage = useChatSidePanelStore((store) => store.setPage);
+	const [triggerId, setTriggerId] = useState<string | null>(null);
+	const openPage = useCallback(
+		(next: InfoPage) => {
+			setPage(next);
+			setPanel({ kind: "info" });
+		},
+		[setPage],
+	);
+	const openTrigger = useCallback(
+		(id: string) => {
+			setTriggerId(id);
+			openPage("triggers");
+		},
+		[openPage],
 	);
 	const [scope, setScope] = useState<DevScope | undefined>(undefined);
 	const preview = useMemo<Preview>(
@@ -108,6 +121,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		};
 	}, [live, chatId]);
 
+	const navigate = useNavigate();
+	const chatIds = useMemo(
+		() =>
+			state
+				? [...chatRows(state, "devs"), ...chatRows(state, "groups")].map(
+						(row) => row.chat.id,
+					)
+				: [],
+		[state],
+	);
+	useChatListShortcuts({
+		chatIds,
+		activeChatId: chatId,
+		onOpen: (id) =>
+			void navigate({ to: "/chats/$chatId", params: { chatId: id } }),
+	});
+
 	const typists = useSyncExternalStore(
 		live?.typing.watch.subscribe ?? noSubscription,
 		() => live?.typing.watch.typists(chatId) ?? NOBODY,
@@ -127,7 +157,11 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		() => (state ? messagesOf(state, chatId) : []),
 		[state, chatId],
 	);
-	const { highlightedId, jumpTo } = useMessageJump({
+	const events = useMemo(
+		() => messages.filter((message) => message.event),
+		[messages],
+	);
+	const { highlight, jumpTo } = useMessageJump({
 		messages,
 		older: state ? olderMessagesOf(state, chatId) : NO_OLDER_MESSAGES,
 		onLoadOlder: loadOlder,
@@ -162,7 +196,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			details: (message) => setPanel({ kind: "message", id: message.id }),
 			openTask: (id) => setPanel({ kind: "task", id }),
 			toggleTask: (taskId) => dispatch?.({ type: "toggle-task", taskId }),
-			openTriggers: () => setPanel({ kind: "info", page: "triggers" }),
+			openTrigger,
 			retry: (message) =>
 				message.file
 					? live?.files.retry(message.id)
@@ -183,7 +217,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					.catch(() => toast.error(t({ message: "Couldn't open the file" })));
 			},
 		}),
-		[dispatch, live, copyToClipboard, jumpTo, t],
+		[dispatch, live, copyToClipboard, jumpTo, openTrigger, t],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -261,11 +295,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			: undefined;
 	const working = chatTurns(chats.turns, chatId, devs);
 	const failures = chatFailures(chats.turns, chatId);
-	const direct = chat.kind === "direct" ? directDev(state, chat) : undefined;
-	const ownDev = direct?.plugins !== undefined ? direct : undefined;
-	const ownDevPlugins = ownDev
-		? [...(ownDev.paradevAccess ? ["paradev"] : []), ...(ownDev.plugins ?? [])]
-		: [];
 	const detailedMessage =
 		panel?.kind === "message"
 			? messages.find((message) => message.id === panel.id)
@@ -275,9 +304,58 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			? state.tasks.find((task) => task.id === panel.id)
 			: undefined;
 	const close = () => setPanel(null);
-	const openTaskCount = tasksOf(state, chatId).filter(
-		(task) => task.status !== "done",
-	).length;
+
+	const sidePanel =
+		panel?.kind === "workspace" ? (
+			<WorkspaceChatPanel
+				key={panel.id}
+				workspaceId={panel.id}
+				onClose={close}
+			/>
+		) : panel?.kind === "page" ? (
+			<PagePanel slug={panel.slug} onClose={close} />
+		) : detailedMessage && live ? (
+			<MessageDetailsPanel
+				state={state}
+				message={detailedMessage}
+				load={live.messageDetails}
+				showsWork={
+					!!detailedMessage.authorDevId &&
+					chats.showsWork(detailedMessage.authorDevId)
+				}
+				onClose={close}
+			/>
+		) : openTask && live ? (
+			<TaskPanel
+				key={openTask.id}
+				state={state}
+				task={openTask}
+				taskActions={chats.taskActions}
+				subscribe={live.subscribe}
+				live={chats.turns}
+				now={now}
+				onBack={() => openPage("tasks")}
+				onClose={close}
+			/>
+		) : panel?.kind === "info" ? (
+			<ChatDetailsPanel
+				state={state}
+				chat={chat}
+				title={title}
+				now={now}
+				page={page}
+				onPage={setPage}
+				triggerId={triggerId}
+				onTrigger={setTriggerId}
+				scope={scope}
+				onScope={setScope}
+				onOpenTask={(id) => setPanel({ kind: "task", id })}
+				onShowMessage={jumpTo}
+				onSend={(text) => dispatch?.({ type: "send", chatId, text })}
+				onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
+				onClose={close}
+			/>
+		) : null;
 
 	return (
 		<div
@@ -285,57 +363,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
 		>
 			<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-				<PageHeader>
-					<div className="drag h-full flex-1 basis-0" />
-					<button
-						type="button"
-						aria-label={t({ message: "Chat details" })}
-						aria-expanded={panel?.kind === "info"}
-						onClick={() => setPanel(toggledInfo)}
-						className="flex h-8 min-w-0 shrink items-center gap-2 rounded-lg px-1.5 hover:bg-fill-hover aria-expanded:bg-fill-hover"
-					>
-						<ChatFace chat={chat} size={22} />
-						<span className="truncate text-sm font-medium tracking-[-0.01em]">
-							{title}
-						</span>
-						<LuChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
-					</button>
-					<div className="drag flex h-full flex-1 basis-0 items-center justify-end gap-1 pr-2">
-						<button
-							type="button"
-							onClick={() => setPanel({ kind: "info", page: "tasks" })}
-							className="no-drag flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
-						>
-							<LuSquareCheck className="size-3.5 shrink-0" />
-							{openTaskCount === 0 ? (
-								<Trans>Tasks</Trans>
-							) : (
-								<Plural value={openTaskCount} one="# task" other="# tasks" />
-							)}
-						</button>
-						{ownDev && (
-							<button
-								type="button"
-								onClick={() => setPanel({ kind: "info", page: "plugins" })}
-								className="no-drag flex h-8 items-center gap-2 rounded-lg px-2 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
-							>
-								<LuPlug className="size-3.5" />
-								{ownDevPlugins.length === 0 ? (
-									<Trans>Add plugins</Trans>
-								) : (
-									<DevPluginIcons plugins={ownDevPlugins} />
-								)}
-							</button>
-						)}
-					</div>
-				</PageHeader>
+				<ChatHeader
+					state={state}
+					chat={chat}
+					title={title}
+					events={events}
+					now={now}
+					onTalk={actions.reply}
+					isPanelOpen={sidePanel !== null}
+					onTogglePanel={() => (sidePanel ? close() : openPage(page))}
+				/>
 				<WorkspacePreviewProvider value={preview}>
 					<ChatThread
 						state={state}
 						chatId={chatId}
 						isGroup={chat.kind === "group"}
 						now={now}
-						highlightedId={highlightedId}
+						highlight={highlight}
 						actions={actions}
 						onLoadOlder={loadOlder}
 						working={working}
@@ -377,6 +421,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 								: t({ message: `Message ${title}` })
 						}
 						candidates={candidates}
+						takesFocusKey={panel?.kind !== "workspace"}
 						replyingTo={
 							replyTo
 								? {
@@ -419,57 +464,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					/>
 				</div>
 			</div>
-			{panel?.kind === "workspace" && (
-				<WorkspaceChatPanel
-					key={panel.id}
-					workspaceId={panel.id}
-					onClose={close}
-				/>
-			)}
-			{panel?.kind === "page" && (
-				<PagePanel slug={panel.slug} onClose={close} />
-			)}
-			{detailedMessage && live && (
-				<MessageDetailsPanel
-					state={state}
-					message={detailedMessage}
-					load={live.messageDetails}
-					showsWork={
-						!!detailedMessage.authorDevId &&
-						chats.showsWork(detailedMessage.authorDevId)
-					}
-					onClose={close}
-				/>
-			)}
-			{openTask && live && (
-				<TaskPanel
-					key={openTask.id}
-					state={state}
-					task={openTask}
-					taskActions={chats.taskActions}
-					subscribe={live.subscribe}
-					live={chats.turns}
-					now={now}
-					onBack={() => setPanel(panelAfterTask())}
-					onClose={close}
-					containerRef={rowRef}
-				/>
-			)}
-			{panel?.kind === "info" && (
-				<ChatDetailsPanel
-					state={state}
-					chat={chat}
-					title={title}
-					now={now}
-					page={panel.page}
-					onPage={(page) => setPanel({ kind: "info", page })}
-					scope={scope}
-					onScope={setScope}
-					onOpenTask={(id) => setPanel({ kind: "task", id })}
-					onShowMessage={jumpTo}
-					onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
-					onClose={close}
-				/>
+			{sidePanel && (
+				<ChatSidePanel containerRef={rowRef}>{sidePanel}</ChatSidePanel>
 			)}
 		</div>
 	);

@@ -153,14 +153,6 @@ msgstr "{0, plural, one {# yorum} other {# yorum}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commit}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, one {# tamamlanamadı.} other {# tamamlanamadı.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, one {# olay geldi: {sources}.} other {# olay geldi: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# mevcut tema güncellendi} other {# mevcut tema güncellendi}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, one {# etiket} other {# etiket}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, one {# için bir şey gerekmedi.} other {# için bir şey gerekmedi.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {# oturum çalışıyor} other {# oturum çalışıyor}}
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# atlandı} other {# atlandı}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, one {# hâlâ sürüyor.} other {# hâlâ sürüyor.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {Fark kısaltıldı — host'ta # satır daha var} other
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {# port kapatılamadı} other {# port kapatılamadı}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, one {# tanesini kendisi halletti.} other {# tanesini kendisi halletti.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {İçindeki # otomasyon \"Grup yok\" bölümüne taşınır. Otomasyonun kendisi korunur.} other {İçindeki # otomasyon \"Grup yok\" bölümüne taşınır. Otomasyonların kendisi korunur.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {# çalışma alanı çalıştır} other {# çalışma a
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# satır daha göster} other {# satır daha göster}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, one {# olayın tümünü göster} other {# olayın tümünü göster}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} çalışıyor…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} bir tetikleyici ekledi: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi değiştirdi: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi duraklattı: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi kaldırdı: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi sürdürdü: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} şimdi başlar ve o zaman size hatırlatır"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, one {# halledildi} other {# halledildi}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}dk"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, one {# tane daha} other {# tane daha}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
-
-msgid "{n} from {from}"
-msgstr "{from} kaynağından {n}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} sohbet için çok eski"
@@ -1409,9 +1397,6 @@ msgstr "{offline, plural, one {# çalışma alanı arşivlenemiyor: ana bilgisay
 
 msgid "{openCount} open"
 msgstr "{openCount} açık"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, one {# görev} other {# görev}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, one {# açık} other {# açık}}"
@@ -1561,6 +1546,9 @@ msgstr "{restarted, plural, one {# ajan yeniden başlatıldı.} other {# ajan ye
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, one {# olay sürüyor} other {# olay sürüyor}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Çalışan # ajanı yeniden başlat} other {Çalışan # ajanı yeniden başlat}}"
 
@@ -1637,14 +1625,14 @@ msgstr "{threshold, plural, one {# ajan PR'ı birleştirildi} other {# ajan PR'�
 msgid "{title} (copy)"
 msgstr "{title} (kopya)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, one {Sana # tanesini bildirdi: {toldTitles}.} other {Sana # tanesini bildirdi: {toldTitles}.}}"
-
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} henüz ayarlanmadı. Bunları daha sonra Ayarlar'dan ayarlayabilirsiniz."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, one {# olay} other {# olay}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {# kontrolün tümü geçti} other {# kontrolün tümü geçti}}"
@@ -1709,6 +1697,9 @@ msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, one {# sürüyor} other {# sürüyor}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: host kullanılamıyor"
@@ -2415,9 +2406,6 @@ msgstr "Ad veya e-posta ile kişi ya da takım ekleyin"
 msgid "Add photos or files"
 msgstr "Fotoğraf veya dosya ekle"
 
-msgid "Add plugins"
-msgstr "Eklenti ekle"
-
 msgid "Add port"
 msgstr "Port ekle"
 
@@ -2547,9 +2535,6 @@ msgstr "{where} konumuna 1 dosya eklendi"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi eklendi"
 
 msgid "Added to agent input"
 msgstr "Ajan girişine eklendi"
@@ -3872,9 +3857,6 @@ msgstr "Sayfalara dön"
 msgid "Back to the leaderboard"
 msgstr "Lider tablosuna dön"
 
-msgid "Back to triggers"
-msgstr "Tetikleyicilere dön"
-
 msgid "Backed by"
 msgstr "Destekçilerimiz"
 
@@ -4590,9 +4572,6 @@ msgstr "Değişiklik hata oranı, iki ardışık çeyrek boyunca insan dönemi t
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Ortam yapılandırması değiştirildi"
-
-msgid "Changed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi değiştirildi"
 
 msgid "Changelog"
 msgstr "Değişiklik günlüğü"
@@ -6783,6 +6762,9 @@ msgstr "Dev'ler yüklenemedi."
 msgid "Couldn't load the events."
 msgstr "Olaylar yüklenemedi."
 
+msgid "Couldn't load the instructions."
+msgstr "Talimatlar yüklenemedi."
+
 msgid "Couldn't load the triggers."
 msgstr "Tetikleyiciler yüklenemedi."
 
@@ -8301,6 +8283,10 @@ msgstr "bitti"
 msgid "Done"
 msgstr "Tamamlandı"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Tamamlandı"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Tamamlandı"
@@ -8865,11 +8851,8 @@ msgstr "Olay günlüğü"
 msgid "Event triggered"
 msgstr "Olay tetiklendi"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Olaylar şuraya gider: {onlyDevName}. Yalnızca birine ihtiyaç olduğunda size mesaj gelir."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Olaylar, tetikleyicinin sahibi olan Dev'e gider."
+msgid "Events"
+msgstr "Olaylar"
 
 msgid "Every {day}"
 msgstr "Her {day}"
@@ -10647,9 +10630,6 @@ msgstr "Ayrıntıları gizle"
 
 msgid "Hide emails"
 msgstr "E-postaları gizle"
-
-msgid "Hide events"
-msgstr "Olayları gizle"
 
 msgid "Hide file tree"
 msgstr "Dosya ağacını gizle"
@@ -12778,9 +12758,6 @@ msgstr "Hesapları Ayarlar → Ajanlar bölümünde yönetin"
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
 
-msgid "Manage connected accounts"
-msgstr "Bağlı hesapları yönet"
-
 msgid "Manage environment"
 msgstr "Ortamı yönet"
 
@@ -14816,6 +14793,10 @@ msgstr "Tamam"
 msgid "On"
 msgstr "Açık"
 
+msgctxt "trigger status"
+msgid "On"
+msgstr "Açık"
+
 msgid "on {offScopeHostName}, won't run here"
 msgstr "{offScopeHostName} üzerinde, burada çalışmaz"
 
@@ -16252,9 +16233,6 @@ msgstr "Duraklatıldı"
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomasyon duraklatıldı"
-
-msgid "Paused the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi duraklatıldı"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev kapanınca duraklatıldı"
@@ -17971,9 +17949,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Sayfa depolamasından kaldırıldı"
 
-msgid "Removed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi kaldırıldı"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "Çalışma alanı paylaşımı kaldırıldı"
@@ -18552,9 +18527,6 @@ msgstr "Otomasyon sürdürüldü"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sohbet oturumu sürdürüldü"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi sürdürüldü"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -21658,6 +21630,9 @@ msgstr "Yeni ajan oturumlarında geçerli olur."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Normalden uzun sürüyor. Ayrılsanız da devam eder."
 
+msgid "Talk about {title}"
+msgstr "Hakkında konuş: {title}"
+
 msgid "Talk about this"
 msgstr "Bunu konuş"
 
@@ -21778,6 +21753,9 @@ msgstr "Kapatma {seconds}sn sonra zaman aşımına uğradı"
 
 msgid "Technical interview"
 msgstr "Teknik mülakat"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Bu tetikleyicide neyin değişeceğini {devName} ile paylaşın"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Çalışma alanı açmak, görev çalıştırmak veya otomasyonları yönetmek için herhangi bir ajana <0>superset</0> CLI'yi kullanmasını söyleyin."
@@ -23362,6 +23340,9 @@ msgstr "#bugs kanalına yazılan her hatayı düzeltmeyi dener."
 msgid "Trigger"
 msgstr "Tetikleyici"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "“{title}” tetikleyicisi: {text}"
+
 msgid "Trigger alert()"
 msgstr "alert() tetikle"
 
@@ -23379,9 +23360,6 @@ msgstr "Tetikleyiciler"
 
 msgid "Triggers require the Pro plan."
 msgstr "Tetikleyiciler Pro planı gerektirir."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Tetikleyiciler, bağladığınız hesaplarla çalışır."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Rutin işler için doğru, çetrefilli yeniden düzenlemeler için henüz değil."
@@ -24518,9 +24496,6 @@ msgstr "Web getirme"
 
 msgid "Web Search"
 msgstr "Web araması"
-
-msgid "Webhook"
-msgstr "Webhook"
 
 msgid "Webhook trigger not found"
 msgstr "Webhook tetikleyicisi bulunamadı"

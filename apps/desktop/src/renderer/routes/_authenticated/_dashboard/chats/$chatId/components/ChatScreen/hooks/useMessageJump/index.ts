@@ -1,1 +1,1 @@
-export { useMessageJump } from "./useMessageJump";
+export { type MessageHighlight, useMessageJump } from "./useMessageJump";

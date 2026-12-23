@@ -40,8 +40,8 @@ describe("useMessageJump", () => {
 	test("highlights a loaded message for a moment", async () => {
 		const { result, calls } = renderJump(["a", "b"]);
 		act(() => result.current.jumpTo("a"));
-		expect(result.current.highlightedId).toBe("a");
-		await waitFor(() => expect(result.current.highlightedId).toBeNull());
+		expect(result.current.highlight?.id).toBe("a");
+		await waitFor(() => expect(result.current.highlight).toBeNull());
 		expect(calls).toEqual({ older: 0, missing: 0 });
 	});
 
@@ -53,7 +53,7 @@ describe("useMessageJump", () => {
 		rerender({ ids: ["m5", "m9"], hasMore: true, loading: false });
 		expect(calls.older).toBe(2);
 		rerender({ ids: ["m1", "m5", "m9"], hasMore: false, loading: false });
-		expect(result.current.highlightedId).toBe("m1");
+		expect(result.current.highlight?.id).toBe("m1");
 		expect(calls).toEqual({ older: 2, missing: 0 });
 	});
 

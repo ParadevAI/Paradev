@@ -1,14 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { LiveTurns, TaskActions } from "@superset/chats-sync";
-import type { ComponentProps, RefObject } from "react";
+import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { ACTIVITY, NOW, STATE, TASK_ID } from "./fixtures";
-import {
-	DEFAULT_TASK_PANEL_WIDTH,
-	MAX_TASK_PANEL_WIDTH,
-	MIN_TASK_PANEL_WIDTH,
-	useTaskPanelWidthStore,
-} from "./stores/taskPanelWidthStore";
+import { ACTIVITY, LABELS, NOW, STATE, TASK_ID } from "./fixtures";
 import { TaskPanel } from "./TaskPanel";
 
 const task = STATE.tasks.find((candidate) => candidate.id === TASK_ID);
@@ -24,25 +18,30 @@ const taskActions = {
 
 const LIVE: LiveTurns = { active: [], finished: [], quiet: [], failures: [] };
 
-const ROW: RefObject<HTMLElement | null> = { current: null };
-
-const inRow =
-	(rowWidth: number) => (args: ComponentProps<typeof TaskPanel>) => (
-		<div
-			ref={(node) => {
-				ROW.current = node;
-			}}
-			className="flex h-[640px] bg-background"
-			style={{ width: rowWidth }}
-		>
-			<div className="min-w-0 flex-1" />
-			<TaskPanel {...args} containerRef={ROW} />
-		</div>
-	);
+const addLabel = fn();
+const taskLabels = fn((): typeof LABELS => []);
 
 const meta = {
 	component: TaskPanel,
-	render: inRow(960),
+	parameters: { panelWidth: 400 },
+	decorators: [
+		(Story, { parameters }) => (
+			<StoryCloudTrpcProvider
+				answers={{
+					"taskRecord.labels": taskLabels,
+					"taskRecord.addLabel": addLabel,
+					"taskLabel.list": () => LABELS,
+				}}
+			>
+				<div
+					className="h-[640px] bg-background"
+					style={{ width: parameters.panelWidth }}
+				>
+					<Story />
+				</div>
+			</StoryCloudTrpcProvider>
+		),
+	],
 	args: {
 		state: STATE,
 		task,
@@ -52,10 +51,9 @@ const meta = {
 		now: NOW,
 		onBack: fn(),
 		onClose: fn(),
-		containerRef: { current: null },
 	},
 	beforeEach: () => {
-		useTaskPanelWidthStore.setState({ width: DEFAULT_TASK_PANEL_WIDTH });
+		taskLabels.mockReturnValue([]);
 	},
 } satisfies Meta<typeof TaskPanel>;
 
@@ -72,34 +70,37 @@ export const Default: Story = {
 	},
 };
 
-export const NarrowestWidth: Story = {
-	beforeEach: () => {
-		useTaskPanelWidthStore.setState({ width: MIN_TASK_PANEL_WIDTH });
-	},
+export const AddALabel: Story = {
 	play: async ({ canvasElement }) => {
-		const status = within(canvasElement).getByRole("button", {
-			name: "To do",
-		});
-		const label = document.createRange();
-		label.selectNodeContents(status.lastChild ?? status);
-		await expect(label.getClientRects()).toHaveLength(1);
-		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Labels" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("option", { name: /travel/ }),
+		);
+		await waitFor(() =>
+			expect(addLabel).toHaveBeenCalledWith({
+				taskId: TASK_ID,
+				name: "travel",
+			}),
+		);
 	},
 };
 
-export const WidestWidthInSmallWindow: Story = {
-	render: inRow(760),
+export const NarrowestWithLabels: Story = {
+	parameters: { panelWidth: 320 },
 	beforeEach: () => {
-		useTaskPanelWidthStore.setState({ width: MAX_TASK_PANEL_WIDTH });
+		taskLabels.mockReturnValue(LABELS);
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const handle = canvas.getByRole("separator");
-		await waitFor(() =>
-			expect(handle.getAttribute("aria-valuenow")).toBe("440"),
-		);
-		await expect(
-			canvas.getByRole("complementary").getBoundingClientRect().width,
-		).toBeLessThanOrEqual(440);
+		const labels = await canvas.findByRole("button", {
+			name: "bookings travel +1",
+		});
+		const panel = canvas.getByRole("complementary").getBoundingClientRect();
+		for (const chip of [canvas.getByRole("button", { name: "To do" }), labels])
+			await expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
+				panel.right,
+			);
 	},
 };
