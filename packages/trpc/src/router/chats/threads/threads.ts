@@ -22,8 +22,10 @@ import {
 	getTableColumns,
 	gt,
 	inArray,
+	isNotNull,
 	isNull,
 	lte,
+	notExists,
 	or,
 	sql,
 } from "drizzle-orm";
@@ -39,11 +41,22 @@ type NewMessage = typeof chatsMessages.$inferInsert;
 const TITLE_MAX = 80;
 const UNREAD_MAX = 99;
 
+/** A task deleted outside the chats keeps its rows, its thread too, and nobody sees them. */
+const taskNotDeleted = () =>
+	notExists(
+		db
+			.select({ id: tasks.id })
+			.from(tasks)
+			.where(
+				and(eq(tasks.id, chatsThreads.taskId), isNotNull(tasks.deletedAt)),
+			),
+	);
+
 export async function findThread(threadId: string): Promise<ThreadRow | null> {
 	const [thread] = await db
 		.select()
 		.from(chatsThreads)
-		.where(eq(chatsThreads.id, threadId));
+		.where(and(eq(chatsThreads.id, threadId), taskNotDeleted()));
 	return thread ?? null;
 }
 
@@ -89,17 +102,29 @@ export async function titleFrom(text: string): Promise<string> {
 /** In milliseconds, as the apps send it back to ask for the threads before it. */
 const lastActiveNow = sql`date_trunc('milliseconds', now())`;
 
-/** A new thread with the message that opens it. Its writer has read it. */
+type NewThread = Omit<typeof chatsThreads.$inferInsert, "id">;
+type FirstMessage = Omit<NewMessage, "groupId" | "threadId">;
+
+/** A new thread with the message that opens it, or none: a task's thread opens empty. Its writer has read it. */
+export function openThread(
+	thread: NewThread,
+	first: FirstMessage,
+): Promise<{ thread: ThreadRow; message: MessageRow }>;
+export function openThread(
+	thread: NewThread,
+	first: null,
+): Promise<{ thread: ThreadRow; message: null }>;
 export async function openThread(
-	thread: Omit<typeof chatsThreads.$inferInsert, "id">,
-	first: Omit<NewMessage, "groupId" | "threadId">,
-): Promise<{ thread: ThreadRow; message: MessageRow }> {
+	thread: NewThread,
+	first: FirstMessage | null,
+): Promise<{ thread: ThreadRow; message: MessageRow | null }> {
 	return dbWs.transaction(async (tx) => {
 		const [made] = await tx
 			.insert(chatsThreads)
 			.values({ ...thread, lastActiveAt: lastActiveNow })
 			.returning();
 		if (!made) throw new Error("The thread was not stored");
+		if (!first) return { thread: made, message: null };
 		const [message] = await tx
 			.insert(chatsMessages)
 			.values({ ...first, groupId: made.groupId, threadId: made.id })
@@ -126,12 +151,12 @@ const readOf = (
 /** Tells the chat's members of a new thread, with its first message: two events could come in the wrong order. */
 export async function announceThread(
 	thread: ThreadRow,
-	message: MessageRow,
+	message: MessageRow | null,
 ): Promise<void> {
 	publishChats(chatsGroupChannel(thread.groupId), {
 		type: "thread.created",
 		thread: newThreadView(thread),
-		message: await messageView(message),
+		message: message && (await messageView(message)),
 	});
 }
 
@@ -292,6 +317,7 @@ export async function threadsOfChat(
 		.where(
 			and(
 				eq(chatsThreads.groupId, groupId),
+				taskNotDeleted(),
 				taskId ? eq(chatsThreads.taskId, taskId) : undefined,
 				automationId ? eq(chatsThreads.automationId, automationId) : undefined,
 				before
@@ -319,7 +345,7 @@ export async function currentThreads(
 			),
 		})
 		.from(chatsThreads)
-		.where(inArray(chatsThreads.groupId, groupIds))
+		.where(and(inArray(chatsThreads.groupId, groupIds), taskNotDeleted()))
 		.as("ranked");
 	const rows = await db
 		.select()
