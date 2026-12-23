@@ -31,7 +31,7 @@ import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
 import { controlsThreads, stepThreads } from "../threads/control";
 import { eventSteering, takesEvents } from "../threads/eventQueue";
-import { messageSteering } from "../threads/messageSteering";
+import { messageSteering, takesMessages } from "../threads/messageSteering";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -45,7 +45,7 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
-	joinedMessageText,
+	joinedMessage,
 	postedInTurn,
 	settleFunctionTurn,
 	type TurnDeps,
@@ -187,6 +187,7 @@ export async function runFunctionStep(
 		{ definition, store, files },
 		withThreads,
 		takes,
+		joinable,
 	] = await Promise.all([
 		opened,
 		resolveTurnDev(
@@ -202,6 +203,7 @@ export async function runFunctionStep(
 		),
 		controlsThreads(deps, turn),
 		takesEvents(turn),
+		takesMessages(turn),
 	]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
@@ -347,10 +349,10 @@ export async function runFunctionStep(
 					}),
 				}
 			: {}),
-		...(turn.taskId && turn.threadId && !turn.parentTurnId
+		...(joinable
 			? {
 					steering: messageSteering(deps, turn, logged, (message) =>
-						joinedMessageText({ ...turn, ...message }),
+						joinedMessage({ ...turn, ...message }, turn.startedAt ?? now()),
 					),
 				}
 			: {}),

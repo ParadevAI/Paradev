@@ -2,6 +2,7 @@ import { db } from "@superset/db/client";
 import { chatsAgents, chatsTurns } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
 import { checkDevRuns } from "../../../../../automation/devTarget";
+import { writersOfTaken } from "../../../../threads/messageSteering";
 import type { BoxClaims } from "../../../../turns/box-auth";
 import { refused } from "../refusals";
 
@@ -18,7 +19,14 @@ const RUN_REFUSAL = {
 	PRECONDITION_FAILED: 409,
 } as const;
 
-/** Refuses a change from work no person started: an event's text must not set up more triggers. */
+const ASK_WHEN_DONE =
+	"Triggers cannot be changed while you work on the task. Tell the person who asked for it, and that they can ask again when the task is done";
+
+/**
+ * Refuses a change from work no person started: an event's text must not set
+ * up more triggers. Also one in a turn that took another person's message: it
+ * would use the account of the person the turn is for.
+ */
 async function assertPersonStarted(claims: BoxClaims) {
 	const [turn] = await db
 		.select({
@@ -27,13 +35,18 @@ async function assertPersonStarted(claims: BoxClaims) {
 		})
 		.from(chatsTurns)
 		.where(eq(chatsTurns.id, claims.turnId));
+	const writers = await writersOfTaken(claims.turnId);
 	if (!turn || !PERSON_STARTED.has(turn.startedBy)) {
 		throw refused(
 			403,
 			"not_a_person",
-			"You can add or change triggers only when a person's message started your turn",
+			writers.length > 0
+				? ASK_WHEN_DONE
+				: "You can add or change triggers only when a person's message started your turn",
 		);
 	}
+	if (writers.some((writer) => writer !== claims.userId))
+		throw refused(403, "not_a_person", ASK_WHEN_DONE);
 	if (turn.superseded)
 		throw refused(
 			409,
