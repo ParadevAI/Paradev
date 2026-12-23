@@ -1,5 +1,5 @@
 {
-  "id": "50a79ce9-6c5d-43b2-a2fd-54a67c0c938c",
+  "id": "df4a2320-181a-45c2-b617-6ca6bc04d066",
   "prevId": "642b5a34-acc3-47c1-9ab6-93b6eb869fdd",
   "version": "7",
   "dialect": "postgresql",
@@ -4571,6 +4571,12 @@
         "user_id": {
           "name": "user_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "connection_ids": {
+          "name": "connection_ids",
+          "type": "uuid[]",
           "primaryKey": false,
           "notNull": true
         },

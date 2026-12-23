@@ -11,13 +11,23 @@ import {
 } from "@superset/shared/automation-triggers";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
-import { appLabel, lentPlugins } from "../../../lentPlugins/lentPlugins";
+import {
+	appLabel,
+	type LentPlugin,
+	lentPlugins,
+} from "../../../lentPlugins/lentPlugins";
 import { toUser } from "../../../views";
 import { needsAccount } from "../needsAccount";
-import { isPersonalApp, type TriggerAccounts } from "../triggerAccounts";
+import {
+	isPersonalApp,
+	type TriggerAccount,
+	type TriggerAccounts,
+} from "../triggerAccounts";
 
-/** Trigger apps whose account a member lends a group's Dev, with whose it is. Empty for a person's own Dev. */
-type Lenders = ReadonlyMap<string, string>;
+type Lender = Pick<LentPlugin, "userId" | "connectionIds">;
+
+/** Trigger apps whose accounts a member lends a group's Dev, with whose they are. Empty for a person's own Dev. */
+export type Lenders = ReadonlyMap<string, Lender>;
 
 /**
  * Whose account a group's Dev uses for its triggers in each app: the member's who turned the app's plugin on for it.
@@ -34,7 +44,10 @@ export async function lendersOf(dev: {
 				({ app, connector }) =>
 					connector !== null && TRIGGER_KIND_CONNECTOR[app] === connector,
 			)
-			.map(({ app, userId }) => [app, userId]),
+			.map(({ app, userId, connectionIds }) => [
+				app,
+				{ userId, connectionIds },
+			]),
 	);
 }
 
@@ -42,26 +55,38 @@ export async function lendersOf(dev: {
 export const listenerOf = (
 	app: string,
 	dev: { lenders: Lenders; accountUserId: string },
-): string => dev.lenders.get(app) ?? dev.accountUserId;
+): string => dev.lenders.get(app)?.userId ?? dev.accountUserId;
+
+/** The accounts a trigger of the app can listen on: where a member turned the app on for the Dev, only those they lent. */
+export function accountsFor(
+	app: string,
+	dev: { lenders: Lenders; accountUserId: string },
+	accounts: TriggerAccounts,
+): TriggerAccount[] {
+	const theirs = accounts.of(app, listenerOf(app, dev));
+	const lender = dev.lenders.get(app);
+	return lender && isPersonalApp(app)
+		? theirs.filter(({ id }) => lender.connectionIds.includes(id))
+		: theirs;
+}
 
 /** New triggers of an app a member turned on name that member's account, so they stop with it and never move to another's. */
 export function pinToLent<T extends DraftTrigger>(
 	triggers: T[],
-	lenders: Lenders,
+	dev: { lenders: Lenders; accountUserId: string },
 	accounts: TriggerAccounts,
 	stored: ReadonlySet<string>,
 ): T[] {
 	return triggers.map((trigger) => {
 		const { kind } = trigger.config;
-		const lender = lenders.get(kind);
 		if (
-			!lender ||
+			!dev.lenders.has(kind) ||
 			trigger.connectionId ||
 			!isPersonalApp(kind) ||
 			(trigger.id && stored.has(trigger.id))
 		)
 			return trigger;
-		const [only, ...others] = accounts.of(kind, lender);
+		const [only, ...others] = accountsFor(kind, dev, accounts);
 		if (!only || others.length > 0) {
 			throw new TRPCError({
 				code: "BAD_REQUEST",
@@ -110,16 +135,17 @@ export async function lapsedAccountOf(
 				!pinned ||
 				(pinned.id === row.ownerUserId &&
 					(only.askedBy === undefined || only.askedBy === pinned.id));
-			return !needsLender && isOwn
-				? []
-				: [{ kind, pinned, isGone: connectionId !== null && !ownerKind }];
+			return !needsLender && isOwn ? [] : [{ kind, pinned, connectionId }];
 		},
 	);
 	if (lent.length === 0) return null;
 	const lenders = await lendersOf({ id: row.devAgentId, ownerUserId: null });
-	const lapsed = lent.find(({ kind, pinned, isGone }) => {
+	const lapsed = lent.find(({ kind, connectionId }) => {
 		const lender = lenders.get(kind);
-		return !lender || isGone || (pinned !== null && pinned.id !== lender);
+		return (
+			!lender ||
+			(connectionId !== null && !lender.connectionIds.includes(connectionId))
+		);
 	});
 	if (!lapsed) return null;
 	const whose = lapsed.pinned

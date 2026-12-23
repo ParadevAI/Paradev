@@ -84,6 +84,7 @@ async function handle(
 			userId: caller.ownerUserId,
 			organizationId: caller.organizationId,
 			plugin,
+			allowedConnectionIds: caller.connectionIds,
 		});
 		server = await buildPluginServer(target, {
 			observe: pluginToolCallObserver({

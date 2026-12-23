@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { checkDevRuns } from "../../../../../automation/devTarget";
 import { writersOfTaken } from "../../../../threads/messageSteering";
 import type { BoxClaims } from "../../../../turns/box-auth";
-import { lendersOf } from "../../../utils/lentAccount";
+import { type Lenders, lendersOf } from "../../../utils/lentAccount";
 import { refused } from "../refusals";
 
 /** The turns a person started. A task's turn may come from a Dev, so it is not one. */
@@ -62,7 +62,7 @@ export interface ActingDev {
 	/** Whose connected accounts its triggers use: its owner's, or the person's who asked a group's Dev. */
 	accountUserId: string;
 	/** For a group's Dev: whose accounts it uses in the apps members turned on for it, before the asker's. */
-	lenders: ReadonlyMap<string, string>;
+	lenders: Lenders;
 }
 
 export async function changingDev(claims: BoxClaims): Promise<ActingDev> {
