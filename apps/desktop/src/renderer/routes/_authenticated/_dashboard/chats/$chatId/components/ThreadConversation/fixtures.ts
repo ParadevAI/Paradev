@@ -1,0 +1,299 @@
+import type { ChatState } from "@superset/chats-core";
+import {
+	EMPTY_LIVE,
+	fromBootstrap,
+	newThreadId,
+	type ThreadTalk,
+	withThreadPage,
+} from "@superset/chats-sync";
+import {
+	apiMessage,
+	apiQuestion,
+	apiTask,
+	apiThread,
+	bootstrap,
+} from "@superset/chats-sync/test-fixtures";
+import { fn } from "storybook/test";
+import type { ChatsStore } from "../../../hooks/useChatsStore";
+
+export const NOW = new Date("2026-10-10T12:00:00.000Z");
+
+const minutesAgo = (minutes: number) =>
+	new Date(NOW.getTime() - minutes * 60_000).toISOString();
+
+const DEV = { authorId: null, authorDevId: "m-me" };
+const running = [
+	{ turnId: "turn-1", devId: "m-me", status: "running" as const },
+];
+const queued = [{ turnId: "turn-2", devId: "m-me", status: "queued" as const }];
+
+interface Arrival {
+	id: string;
+	source: string;
+	title: string;
+	minutes: number;
+	thread?: Partial<Parameters<typeof apiThread>[0]>;
+	message?: Partial<Parameters<typeof apiMessage>[0]>;
+}
+
+/** An event in Juniper's chat, and the thread it opened. */
+const arrival = ({ id, source, title, minutes, thread, message }: Arrival) => ({
+	thread: apiThread({
+		id,
+		title,
+		automationId: "auto-support",
+		automationRunId: `run-${id}`,
+		createdBy: null,
+		lastActiveAt: minutesAgo(minutes),
+		createdAt: minutesAgo(minutes),
+		...thread,
+	}),
+	message: apiMessage({
+		...DEV,
+		id: `event-${id}`,
+		text: title,
+		automationRunId: `run-${id}`,
+		event: {
+			automationId: "auto-support",
+			automationName: "Watch #support",
+			source,
+			title,
+			url: `https://example.com/${id}`,
+			at: minutesAgo(minutes),
+		},
+		at: minutesAgo(minutes),
+		...message,
+	}),
+});
+
+export const ASKS = "th-checkout";
+export const RUNS = "th-export";
+export const PERSONS = "th-changelog";
+export const NEW = newThreadId();
+export const TASK_ID = "t-login";
+export const TASK_THREAD = "th-login";
+
+const ARRIVALS = [
+	arrival({
+		id: ASKS,
+		source: "slack",
+		title: "Checkout fails for EU cards",
+		minutes: 11,
+		thread: {
+			questions: [{ id: "q-checkout", forUserId: "u1" }],
+			unread: 2,
+		},
+	}),
+	arrival({
+		id: "th-timeout",
+		source: "sentry",
+		title: "Timeout in /api/search",
+		minutes: 9,
+		thread: { turns: running },
+	}),
+	arrival({
+		id: RUNS,
+		source: "slack",
+		title: "The export never finishes",
+		minutes: 9,
+		thread: { turns: running },
+	}),
+	arrival({
+		id: "th-review",
+		source: "github",
+		title: "PR #483: Update the onboarding copy",
+		minutes: 6,
+		thread: { turns: queued },
+	}),
+	arrival({
+		id: "th-email",
+		source: "slack",
+		title: "How do I change the email on my account?",
+		minutes: 13,
+		message: {
+			eventStatus: "did",
+			eventNote: "Answered in Slack with the steps",
+		},
+	}),
+	arrival({
+		id: "th-thanks",
+		source: "slack",
+		title: "Thanks, that worked!",
+		minutes: 12,
+		message: { eventStatus: "skipped" },
+	}),
+];
+
+const withMessages = (
+	state: ChatState,
+	threadId: string,
+	messages: Partial<Parameters<typeof apiMessage>[0]>[],
+	hasOlder = false,
+): ChatState => {
+	const thread = state.threads?.find(({ id }) => id === threadId);
+	if (!thread) throw new Error(`The fixture has no thread ${threadId}`);
+	return withThreadPage(state, thread, {
+		messages: messages.map((message, index) =>
+			apiMessage({ ...message, id: `${threadId}-${index}` }),
+		),
+		tasks: [],
+		apps: [],
+		hasOlder,
+	});
+};
+
+/** Juniper's chat with threads: none of their messages are loaded. */
+export const LISTED = fromBootstrap(
+	bootstrap({
+		messages: ARRIVALS.map(({ message }) => message),
+		tasks: [
+			apiTask({
+				id: TASK_ID,
+				title: "Fix the login redirect",
+				description:
+					"After sign-in, people land on the home page and not on the page they came from.",
+				status: "in_progress",
+				assigneeId: null,
+				assigneeDevId: "m-me",
+				due: "2026-10-11",
+				createdAt: "2026-10-10T08:53:00.000Z",
+			}),
+		],
+		threads: [
+			...ARRIVALS.map(({ thread }) => thread),
+			apiThread({
+				id: PERSONS,
+				title: "Draft the changelog",
+				lastActiveAt: minutesAgo(80),
+				createdAt: minutesAgo(80),
+			}),
+			apiThread({
+				id: TASK_THREAD,
+				title: null,
+				taskId: TASK_ID,
+				devId: null,
+				lastActiveAt: minutesAgo(25),
+				createdAt: "2026-10-10T11:33:00.000Z",
+			}),
+		],
+	}),
+);
+
+export const LOADED = [
+	(state: ChatState) =>
+		withMessages(state, ASKS, [
+			{
+				...DEV,
+				text: "Priya says a customer in Germany can't pay with Visa. It's real: every EU card has failed since the 2.3.4 release, and 14 orders were lost.\n\nThe cause is in `price.ts`: it drops the currency for EU carts.",
+				at: minutesAgo(11),
+			},
+			{
+				...DEV,
+				text: "File this as urgent and tell the web team?",
+				question: apiQuestion({
+					id: "q-checkout",
+					title: "File this as urgent and tell the web team?",
+					options: [
+						{ label: "File as urgent" },
+						{ label: "File as normal" },
+						{ label: "Skip it" },
+					],
+				}),
+				at: minutesAgo(10),
+			},
+		]),
+	(state: ChatState) =>
+		withMessages(state, PERSONS, [
+			{ text: "Draft the changelog for 2.4.", at: minutesAgo(80) },
+			{
+				...DEV,
+				text: "Here's a first draft:\n\n- Filter search results by date\n- Keyboard shortcuts for tabs\n- A new layout for settings",
+				at: minutesAgo(79),
+			},
+		]),
+	(state: ChatState) =>
+		withMessages(state, TASK_THREAD, [
+			{
+				...DEV,
+				text: "Found it: the sign-in page drops `returnTo` when the session is refreshed. Writing the fix.",
+				at: "2026-10-10T11:34:00.000Z",
+			},
+			{
+				text: "Does this change the mobile app?",
+				at: "2026-10-10T11:36:00.000Z",
+			},
+			{
+				...DEV,
+				text: "No. Mobile opens its own sign-in page and never reads the return URL.",
+				at: "2026-10-10T11:36:30.000Z",
+			},
+		]),
+].reduce((state, load) => load(state), LISTED);
+
+export const TASK_ACTIVITY = [
+	{
+		id: "a1",
+		taskId: TASK_ID,
+		kind: "created" as const,
+		text: "",
+		actor: { kind: "user" as const, id: "u1" },
+		at: "2026-10-10T08:53:00.000Z",
+	},
+	{
+		id: "a2",
+		taskId: TASK_ID,
+		kind: "started" as const,
+		text: "",
+		actor: { kind: "dev" as const, id: "m-me" },
+		at: "2026-10-10T11:33:00.000Z",
+	},
+	{
+		id: "a3",
+		taskId: TASK_ID,
+		kind: "comment" as const,
+		text: "Keep the return URL when SSO is on too.",
+		actor: { kind: "user" as const, id: "u1" },
+		at: "2026-10-10T11:35:00.000Z",
+	},
+];
+
+export const talk = {
+	dispatch: fn(),
+	files: { send: fn(), retry: fn(), discard: fn() },
+	typing: {
+		watch: { subscribe: () => () => {}, typists: () => NOBODY },
+		reporter: { changed: fn(), stopped: fn() },
+	},
+	loadOlder: fn(async () => {}),
+};
+const NOBODY: readonly string[] = [];
+
+export const threadSync = {
+	open: fn(async (_threadId: string) => {}),
+	findOfTask: fn(async (): Promise<string | null> => null),
+};
+
+export const taskActions = {
+	update: fn(async () => true),
+	start: fn(async () => true),
+	remove: fn(async () => true),
+	comment: fn(async (): Promise<unknown> => null),
+	activity: fn(async () => TASK_ACTIVITY),
+};
+
+export const chats = {
+	threadSync,
+	taskActions,
+	threadTalks: { of: () => talk as unknown as ThreadTalk },
+	live: { subscribe: () => () => {} },
+	turns: EMPTY_LIVE,
+} as unknown as Pick<
+	ChatsStore,
+	"threadSync" | "threadTalks" | "taskActions" | "live" | "turns"
+>;
+
+export const chatOf = (id: string) => {
+	const chat = LISTED.chats.find((candidate) => candidate.id === id);
+	if (!chat) throw new Error(`The fixture has no chat ${id}`);
+	return chat;
+};

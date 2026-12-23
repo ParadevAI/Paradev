@@ -6,10 +6,7 @@ import {
 	type ThreadStatus,
 	threadTitle,
 } from "@superset/chats-core";
-import {
-	formatCompactRelativeTime,
-	formatDateTime,
-} from "@superset/i18n/format";
+import { formatAge, formatDateTime } from "@superset/i18n/format";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { LuCircleDashed, LuLoaderCircle } from "react-icons/lu";
@@ -145,7 +142,7 @@ export function ThreadRow({
 					title={formatDateTime(at)}
 					className="min-w-7 shrink-0 text-right text-muted-foreground text-xs tabular-nums"
 				>
-					{formatCompactRelativeTime(at, now)}
+					{formatAge(at, now)}
 				</time>
 			</button>
 		</li>

@@ -79,7 +79,7 @@ export function ThreadTab({
 			{onClose && (
 				<span className="absolute right-1.5 flex size-4 items-center justify-center">
 					{dot && (
-						<span className="group-hover:opacity-0 group-focus-within:opacity-0">
+						<span className="flex group-hover:opacity-0 group-focus-within:opacity-0">
 							{dot}
 						</span>
 					)}
