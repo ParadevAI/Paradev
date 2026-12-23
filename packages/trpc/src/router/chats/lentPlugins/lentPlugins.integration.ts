@@ -509,10 +509,11 @@ test("the other Devs in the chat see what the group's Dev may use, and released 
 		await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app });
 	const { headers } = await turnOf(dev);
 	const response = await handleBoxRequest(
-		deps,
+		{ keys, turns: deps },
 		new Request("http://api.test/cli/members", { headers }),
 		"/cli/members",
 	);
+	expect(response.status).toBe(200);
 	const { devs } = (await response.json()) as { devs: { id: string }[] };
 	expect(devs.find(({ id }) => id === dev.devId)).toMatchObject({
 		paradevAccess: true,
