@@ -1075,19 +1075,19 @@ msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
 msgid "{devName} added a trigger: {name}"
-msgstr "{devName} đã thêm một trigger: {name}"
+msgstr "{devName} đã thêm một trình kích hoạt: {name}"
 
 msgid "{devName} changed a trigger: {name}"
-msgstr "{devName} đã thay đổi một trigger: {name}"
+msgstr "{devName} đã thay đổi một trình kích hoạt: {name}"
 
 msgid "{devName} paused a trigger: {name}"
-msgstr "{devName} đã tạm dừng một trigger: {name}"
+msgstr "{devName} đã tạm dừng một trình kích hoạt: {name}"
 
 msgid "{devName} removed a trigger: {name}"
-msgstr "{devName} đã gỡ một trigger: {name}"
+msgstr "{devName} đã gỡ một trình kích hoạt: {name}"
 
 msgid "{devName} resumed a trigger: {name}"
-msgstr "{devName} đã tiếp tục một trigger: {name}"
+msgstr "{devName} đã tiếp tục một trình kích hoạt: {name}"
 
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
@@ -21755,7 +21755,7 @@ msgid "Technical interview"
 msgstr "Phỏng vấn kỹ thuật"
 
 msgid "Tell {devName} to change this trigger"
-msgstr "Cho {devName} biết cần thay đổi gì ở trigger này"
+msgstr "Cho {devName} biết cần thay đổi gì ở trình kích hoạt này"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Bảo bất kỳ agent nào dùng CLI <0>superset</0> để tạo workspace, chạy tác vụ hoặc quản lý tự động hóa."
@@ -23341,7 +23341,7 @@ msgid "Trigger"
 msgstr "Trigger"
 
 msgid "Trigger “{title}”: {text}"
-msgstr "Trigger “{title}”: {text}"
+msgstr "Trình kích hoạt “{title}”: {text}"
 
 msgid "Trigger alert()"
 msgstr "Kích hoạt alert()"
