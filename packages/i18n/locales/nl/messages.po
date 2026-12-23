@@ -1341,11 +1341,17 @@ msgstr "{name} wordt wakker…"
 msgid "{name} is working"
 msgstr "{name} is aan het werk"
 
+msgid "{name} is working on it"
+msgstr "{name} werkt eraan"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} is nog niet geïnstalleerd"
 
 msgid "{name} plugin"
 msgstr "Plug-in {name}"
+
+msgid "{name} started this thread"
+msgstr "{name} heeft deze thread gestart"
 
 msgid "{name} started working"
 msgstr "{name} is begonnen"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.}
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# gebeurtenis loopt} other {# gebeurtenissen lopen}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# thread bezig} other {# threads bezig}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {# actieve agent herstarten} other {# actieve agents herstarten}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, one {# agent-PR gemerged} other {# agent-PR's gemerg
 msgid "{title} (copy)"
 msgstr "{title} (kopie)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} houdt geheugen en regels en begint met een schoon gesprek. Hier kan worden gewerkt terwijl andere threads lopen."
+
+msgid "{title}, needs you"
+msgstr "{title}, heeft je nodig"
+
+msgid "{title}, unread"
+msgstr "{title}, ongelezen"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} onderbroken"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} beperkt op dit moment downloads. Wacht een minuut en probeer het opnieuw."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# wacht} other {# wachten}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} wachten"
@@ -2092,6 +2113,9 @@ msgstr "Een taaksleutel bestaat uit 1 tot 5 letters of cijfers en begint met een
 
 msgid "a teammate"
 msgstr "een teamgenoot"
+
+msgid "A trigger started this thread"
+msgstr "Een trigger heeft deze thread gestart"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Een unieke identifier voor je organisatie (automatisch afgeleid van de naam)"
@@ -6747,6 +6771,9 @@ msgstr "Omgevingen konden niet worden geladen. Opnieuw proberen"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Laden mislukt. Controleer je verbinding en probeer het opnieuw."
 
+msgid "Couldn't load more threads."
+msgstr "Kan niet meer threads laden."
+
 msgid "Couldn't load pages"
 msgstr "Kan pagina's niet laden"
 
@@ -6756,6 +6783,9 @@ msgstr "Kan reviewopmerkingen niet laden"
 msgid "Couldn't load runs"
 msgstr "Kan runs niet laden"
 
+msgid "Couldn't load the conversation."
+msgstr "Kan het gesprek niet laden."
+
 msgid "Couldn't load the Devs."
 msgstr "De Devs konden niet worden geladen."
 
@@ -6764,6 +6794,9 @@ msgstr "Kan de gebeurtenissen niet laden."
 
 msgid "Couldn't load the instructions."
 msgstr "Kan de instructies niet laden."
+
+msgid "Couldn't load the thread."
+msgstr "Kan de thread niet laden."
 
 msgid "Couldn't load the triggers."
 msgstr "Kan de triggers niet laden."
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Klaar"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Klaar"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Klaar — de omkaderde chipstijl van de presetsbalk is nu de standaard voor elke tooltip, en de gekopieerde overrides zijn verwijderd (netto −90 regels)."
 
@@ -8907,6 +8944,9 @@ msgstr "Iedereen"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Iedereen discussieert over de vraag of dit generaliseert. Die discussie is het teken dat het niveau is bereikt."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Iedereen in de groep ziet deze thread. Vermeld een Dev om die iets te vragen. Die kan hier werken terwijl andere threads lopen."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Iedereen in deze organisatie gebruikt dit account."
@@ -12566,6 +12606,9 @@ msgstr "Review laden..."
 msgid "Loading terminal scripts..."
 msgstr "Terminalscripts laden..."
 
+msgid "Loading the conversation"
+msgstr "Gesprek laden"
+
 msgid "Loading usage history…"
 msgstr "Gebruiksgeschiedenis laden…"
 
@@ -13038,6 +13081,12 @@ msgstr "Bezig met mergen…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Bericht aan {devName} over deze taak"
+
+msgid "Message {devName} in this thread"
+msgstr "Bericht aan {devName} in deze thread"
+
 msgid "Message {name}…"
 msgstr "Bericht aan {name}…"
 
@@ -13055,6 +13104,12 @@ msgstr "Bericht in kanaal"
 
 msgid "Message not found"
 msgstr "Bericht niet gevonden"
+
+msgid "Message this thread"
+msgstr "Bericht in deze thread"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "Bericht in deze thread, of @{groupDevName} om de Dev van de groep iets te vragen"
 
 msgid "Message..."
 msgstr "Bericht..."
@@ -13499,6 +13554,13 @@ msgstr "update nodig"
 msgid "Needs update"
 msgstr "Update nodig"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "heeft je nodig"
+
+msgid "Needs you"
+msgstr "Heeft je nodig"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Wacht op jou"
@@ -13660,6 +13722,12 @@ msgstr "Nieuwe terminal"
 
 msgid "New Terminal"
 msgstr "Nieuwe terminal"
+
+msgid "New thread"
+msgstr "Nieuwe thread"
+
+msgid "New thread with {title}"
+msgstr "Nieuwe thread met {title}"
 
 msgid "New view"
 msgstr "Nieuwe weergave"
@@ -14401,6 +14469,9 @@ msgstr "Geen thema's gevonden."
 
 msgid "No themes were imported"
 msgstr "Er zijn geen thema's geïmporteerd"
+
+msgid "No threads yet."
+msgstr "Nog geen threads."
 
 msgid "No token found. Try again."
 msgstr "Geen token gevonden. Probeer het opnieuw."
@@ -15249,6 +15320,9 @@ msgstr "Openen in {0}"
 msgid "Open in {app}"
 msgstr "Openen in {app}"
 
+msgid "Open in a tab"
+msgstr "Openen in een tabblad"
+
 msgid "Open in Any IDE"
 msgstr "Openen in elke IDE"
 
@@ -15506,6 +15580,9 @@ msgstr "Het venster voor een nieuwe werkruimte openen"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Open de nieuwe werkruimte om elke chat te zien. Een chat die niet is verplaatst, staat nog in de oorspronkelijke werkruimte."
+
+msgid "Open the original"
+msgstr "Origineel openen"
 
 msgid "Open the original workspace"
 msgstr "Oorspronkelijke werkruimte openen"
@@ -19656,6 +19733,9 @@ msgstr "Zelf gehost"
 msgid "Send"
 msgstr "Versturen"
 
+msgid "Send a message first, then add the files"
+msgstr "Stuur eerst een bericht en voeg daarna de bestanden toe"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Stuur een uitnodiging om lid te worden van {organizationName}. Verloopt na 48 uur."
 
@@ -21133,6 +21213,9 @@ msgstr "Start een nieuwe sessie in deze werkruimte"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Start als {label} bij de volgende keer dat hij ontwaakt"
+
+msgid "Starts when one finishes"
+msgstr "Begint als een andere klaar is"
 
 msgid "State"
 msgstr "Status"
@@ -23042,8 +23125,14 @@ msgstr "Grondige redeneerinspanning"
 msgid "Thought for a few seconds"
 msgstr "Een paar seconden nagedacht"
 
+msgid "Thread"
+msgstr "Thread"
+
 msgid "Thread not found"
 msgstr "Thread niet gevonden"
+
+msgid "Threads"
+msgstr "Threads"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Drie stappen · raakt packages/ui en apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Geen positie"
 msgid "Unranked until {0} days carry usage."
 msgstr "Geen positie tot {0} dagen gebruik tonen."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "ongelezen"
+
 msgid "Unresolve"
 msgstr "Heropenen"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Op terminaluitvoer gewacht"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Wacht"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "{0}% van de laatste minuut gewacht op de CPU"
@@ -24638,6 +24735,9 @@ msgstr "Welk probleem wil je oplossen?"
 
 msgid "What shipped"
 msgstr "Wat er is uitgebracht"
+
+msgid "What should {devName} do?"
+msgstr "Wat moet {devName} doen?"
 
 msgid "What should run automatically?"
 msgstr "Wat moet automatisch draaien?"
@@ -25002,6 +25102,9 @@ msgstr "Schrijf een antwoord"
 msgid "Write a reply…"
 msgstr "Schrijf een antwoord…"
 
+msgid "Write about this task"
+msgstr "Schrijf over deze taak"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Schrijf docs voor het onderdeel waar iedereen naar vraagt…"
 
@@ -25224,6 +25327,9 @@ msgstr "Je moet deel uitmaken van een organisatie om integraties te gebruiken."
 
 msgid "You should be a member of at least one team"
 msgstr "Je moet lid zijn van ten minste één team"
+
+msgid "You started this thread"
+msgstr "Je hebt deze thread gestart"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

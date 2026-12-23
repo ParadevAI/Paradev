@@ -1335,11 +1335,17 @@ msgstr "{name} прокидається…"
 msgid "{name} is working"
 msgstr "{name} працює"
 
+msgid "{name} is working on it"
+msgstr "{name} працює над цим"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} ще не встановлено"
 
 msgid "{name} plugin"
 msgstr "Плагін {name}"
+
+msgid "{name} started this thread"
+msgstr "{name} починає цей тред"
 
 msgid "{name} started working"
 msgstr "{name}: роботу розпочато"
@@ -1543,6 +1549,9 @@ msgstr "{restoredCount, plural, one {Скасовано зміни в # файл
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# подія виконується} few {# події виконуються} many {# подій виконуються} other {# події виконуються}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# тред виконується} few {# треди виконуються} many {# тредів виконуються} other {# треду виконуються}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Перезапустити # запущеного агента} few {Перезапустити # запущені агенти} many {Перезапустити # запущених агентів} other {Перезапустити # запущеного агента}}"
 
@@ -1619,6 +1628,15 @@ msgstr "{threshold, plural, one {Злито # агентський PR} few {Зл
 msgid "{title} (copy)"
 msgstr "{title} (копія)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} зберігає пам'ять і правила та починає з чистої розмови. Тут можна працювати, поки виконуються інші треди."
+
+msgid "{title}, needs you"
+msgstr "{title}, чекає на вас"
+
+msgid "{title}, unread"
+msgstr "{title}, не прочитано"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName}: перервано"
 
@@ -1681,6 +1699,9 @@ msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} зараз обмежує завантаження. Зачекайте хвилину й спробуйте ще раз."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# очікує} few {# очікують} many {# очікують} other {# очікують}}"
 
 msgid "{waiting} Waiting"
 msgstr "Очікують: {waiting}"
@@ -2086,6 +2107,9 @@ msgstr "Ключ завдань містить від 1 до 5 літер або
 
 msgid "a teammate"
 msgstr "учасник команди"
+
+msgid "A trigger started this thread"
+msgstr "Цей тред почав тригер"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Унікальний ідентифікатор вашої організації (створюється автоматично з назви)"
@@ -6741,6 +6765,9 @@ msgstr "Не вдалося завантажити середовища. Пов�
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Не вдалося завантажити. Перевірте з'єднання та спробуйте ще раз."
 
+msgid "Couldn't load more threads."
+msgstr "Не вдалося завантажити інші треди."
+
 msgid "Couldn't load pages"
 msgstr "Не вдалося завантажити сторінки"
 
@@ -6750,6 +6777,9 @@ msgstr "Не вдалося завантажити коментарі рев'ю"
 msgid "Couldn't load runs"
 msgstr "Не вдалося завантажити запуски"
 
+msgid "Couldn't load the conversation."
+msgstr "Не вдалося завантажити розмову."
+
 msgid "Couldn't load the Devs."
 msgstr "Не вдалося завантажити список Dev."
 
@@ -6758,6 +6788,9 @@ msgstr "Не вдалося завантажити події."
 
 msgid "Couldn't load the instructions."
 msgstr "Не вдалося завантажити інструкції."
+
+msgid "Couldn't load the thread."
+msgstr "Не вдалося завантажити тред."
 
 msgid "Couldn't load the triggers."
 msgstr "Не вдалося завантажити тригери."
@@ -8289,6 +8322,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Готово"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Готово"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Готово — стиль чипа з рамкою, який використовується на панелі пресетів, тепер типовий для всіх підказок, а скопійовані перевизначення прибрано (разом −90 рядків)."
 
@@ -8901,6 +8938,9 @@ msgstr "Усі"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Усі сперечаються, чи це узагальнюється. Саме ця суперечка свідчить, що рівня досягнуто."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Цей тред бачать усі в групі. Згадайте Dev, щоб запитати його. Він може працювати тут, поки виконуються інші треди."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Усі в цій організації використовують цей обліковий запис."
@@ -12560,6 +12600,9 @@ msgstr "Завантаження рев'ю..."
 msgid "Loading terminal scripts..."
 msgstr "Завантаження скриптів термінала..."
 
+msgid "Loading the conversation"
+msgstr "Завантаження розмови"
+
 msgid "Loading usage history…"
 msgstr "Завантаження історії використання…"
 
@@ -13032,6 +13075,12 @@ msgstr "Злиття…"
 msgid "Mesh Gradient"
 msgstr "Сітчастий градієнт"
 
+msgid "Message {devName} about this task"
+msgstr "Повідомлення для {devName} про це завдання"
+
+msgid "Message {devName} in this thread"
+msgstr "Повідомлення для {devName} в цьому треді"
+
 msgid "Message {name}…"
 msgstr "Повідомлення для {name}…"
 
@@ -13049,6 +13098,12 @@ msgstr "Повідомлення в каналі"
 
 msgid "Message not found"
 msgstr "Повідомлення не знайдено"
+
+msgid "Message this thread"
+msgstr "Повідомлення в цьому треді"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "Повідомлення в цьому треді або @{groupDevName}, щоб запитати Dev групи"
 
 msgid "Message..."
 msgstr "Повідомлення..."
@@ -13493,6 +13548,13 @@ msgstr "потрібне оновлення"
 msgid "Needs update"
 msgstr "Потрібне оновлення"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "чекає на вас"
+
+msgid "Needs you"
+msgstr "Чекає на вас"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Чекає на вас"
@@ -13654,6 +13716,12 @@ msgstr "Новий термінал"
 
 msgid "New Terminal"
 msgstr "Новий термінал"
+
+msgid "New thread"
+msgstr "Новий тред"
+
+msgid "New thread with {title}"
+msgstr "Новий тред з {title}"
 
 msgid "New view"
 msgstr "Нове подання"
@@ -14395,6 +14463,9 @@ msgstr "Тем не знайдено."
 
 msgid "No themes were imported"
 msgstr "Жодної теми не імпортовано"
+
+msgid "No threads yet."
+msgstr "Тредів поки немає."
 
 msgid "No token found. Try again."
 msgstr "Токен не знайдено. Спробуйте ще раз."
@@ -15243,6 +15314,9 @@ msgstr "Відкрити в {0}"
 msgid "Open in {app}"
 msgstr "Відкрити в {app}"
 
+msgid "Open in a tab"
+msgstr "Відкрити у вкладці"
+
 msgid "Open in Any IDE"
 msgstr "Відкривайте в будь-якій IDE"
 
@@ -15500,6 +15574,9 @@ msgstr "Відкрити вікно нового робочого простор
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Відкрийте новий робочий простір, щоб побачити кожен чат. Чат, який не переміщено, залишився в початковому робочому просторі."
+
+msgid "Open the original"
+msgstr "Відкрити оригінал"
 
 msgid "Open the original workspace"
 msgstr "Відкрити початковий робочий простір"
@@ -19650,6 +19727,9 @@ msgstr "Власний хостинг"
 msgid "Send"
 msgstr "Надіслати"
 
+msgid "Send a message first, then add the files"
+msgstr "Спочатку надішліть повідомлення, а потім додайте файли"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Надішліть запрошення приєднатися до {organizationName}. Діє 48 годин."
 
@@ -21127,6 +21207,9 @@ msgstr "Починає новий сеанс у цьому робочому пр
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Запуститься з розміром {label} під час наступного пробудження"
+
+msgid "Starts when one finishes"
+msgstr "Почнеться, коли завершиться інший"
 
 msgid "State"
 msgstr "Стан"
@@ -23036,8 +23119,14 @@ msgstr "Ретельні міркування"
 msgid "Thought for a few seconds"
 msgstr "Міркував кілька секунд"
 
+msgid "Thread"
+msgstr "Тред"
+
 msgid "Thread not found"
 msgstr "Тред не знайдено"
+
+msgid "Threads"
+msgstr "Треди"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три кроки · зачіпає packages/ui і apps/desktop"
@@ -23704,6 +23793,10 @@ msgstr "Без рейтингу"
 msgid "Unranked until {0} days carry usage."
 msgstr "Без рейтингу, доки кількість днів із використанням не досягне {0}."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "не прочитано"
+
 msgid "Unresolve"
 msgstr "Позначити як невирішене"
 
@@ -24339,6 +24432,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Дочекалися виводу термінала"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Очікує"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Очікування CPU {0}% останньої хвилини"
@@ -24632,6 +24729,9 @@ msgstr "Яку проблему ви намагаєтеся розв'язати?
 
 msgid "What shipped"
 msgstr "Що випущено"
+
+msgid "What should {devName} do?"
+msgstr "Що має зробити {devName}?"
 
 msgid "What should run automatically?"
 msgstr "Що має запускатися автоматично?"
@@ -24996,6 +25096,9 @@ msgstr "Напишіть відповідь"
 msgid "Write a reply…"
 msgstr "Напишіть відповідь…"
 
+msgid "Write about this task"
+msgstr "Напишіть про це завдання"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацію для тієї частини, про яку всі питають…"
 
@@ -25218,6 +25321,9 @@ msgstr "Щоб використовувати інтеграції, потріб
 
 msgid "You should be a member of at least one team"
 msgstr "Ви маєте бути учасником принаймні однієї команди"
+
+msgid "You started this thread"
+msgstr "Ви почали цей тред"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

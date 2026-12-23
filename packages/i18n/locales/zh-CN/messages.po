@@ -1341,11 +1341,17 @@ msgstr "{name} 正在唤醒…"
 msgid "{name} is working"
 msgstr "{name} 正在工作"
 
+msgid "{name} is working on it"
+msgstr "{name} 正在处理"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} 尚未安装"
 
 msgid "{name} plugin"
 msgstr "{name} 插件"
+
+msgid "{name} started this thread"
+msgstr "{name} 发起了此话题"
 
 msgid "{name} started working"
 msgstr "{name} 开始工作"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {�
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# 个事件进行中}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 个话题进行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重启 # 个正在运行的智能体}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, other {已合并 # 个智能体 PR}}"
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} 会保留记忆和规则，并从全新的对话开始。其他话题进行时，它也可以在这里工作。"
+
+msgid "{title}, needs you"
+msgstr "{title}，需要你处理"
+
+msgid "{title}, unread"
+msgstr "{title}，未读"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中断"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} 当前正在限制下载。请稍等片刻后重试。"
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# 个等待中}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
@@ -2092,6 +2113,9 @@ msgstr "任务键为 1 到 5 个字母或数字，且以字母开头。"
 
 msgid "a teammate"
 msgstr "某位队友"
+
+msgid "A trigger started this thread"
+msgstr "此话题由触发器发起"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "组织的唯一标识符（根据名称自动生成）"
@@ -6747,6 +6771,9 @@ msgstr "无法加载环境。重试"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "无法加载。请检查网络连接后重试。"
 
+msgid "Couldn't load more threads."
+msgstr "无法加载更多话题。"
+
 msgid "Couldn't load pages"
 msgstr "无法加载页面"
 
@@ -6756,6 +6783,9 @@ msgstr "无法加载审查评论"
 msgid "Couldn't load runs"
 msgstr "无法加载运行记录"
 
+msgid "Couldn't load the conversation."
+msgstr "无法加载对话。"
+
 msgid "Couldn't load the Devs."
 msgstr "无法加载 Dev。"
 
@@ -6764,6 +6794,9 @@ msgstr "无法加载事件。"
 
 msgid "Couldn't load the instructions."
 msgstr "无法加载说明。"
+
+msgid "Couldn't load the thread."
+msgstr "无法加载话题。"
 
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "已完成"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "已完成"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "完成——预设栏使用的带边框chip样式现在是所有tooltip的默认样式，复制粘贴出来的样式覆盖也都移除了（净减90行）。"
 
@@ -8907,6 +8944,9 @@ msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在争论这能否推广。这场争论本身就说明这一级别已经达到了。"
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "群组中的所有人都能看到此话题。提及 Dev 即可向它提问。其他话题进行时，它也可以在这里工作。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "此组织中的所有人都使用此账号。"
@@ -12566,6 +12606,9 @@ msgstr "正在加载评审..."
 msgid "Loading terminal scripts..."
 msgstr "正在加载终端脚本..."
 
+msgid "Loading the conversation"
+msgstr "正在加载对话"
+
 msgid "Loading usage history…"
 msgstr "正在加载用量历史…"
 
@@ -13038,6 +13081,12 @@ msgstr "正在合并…"
 msgid "Mesh Gradient"
 msgstr "网格渐变"
 
+msgid "Message {devName} about this task"
+msgstr "就此任务发消息给 {devName}"
+
+msgid "Message {devName} in this thread"
+msgstr "在此话题中发消息给 {devName}"
+
 msgid "Message {name}…"
 msgstr "发消息给 {name}…"
 
@@ -13055,6 +13104,12 @@ msgstr "频道中的消息"
 
 msgid "Message not found"
 msgstr "未找到消息"
+
+msgid "Message this thread"
+msgstr "在此话题中发消息"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "在此话题中发消息，或用 @{groupDevName} 询问群组的 Dev"
 
 msgid "Message..."
 msgstr "消息..."
@@ -13499,6 +13554,13 @@ msgstr "需要更新"
 msgid "Needs update"
 msgstr "需要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "需要你处理"
+
+msgid "Needs you"
+msgstr "需要你处理"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "需要你"
@@ -13660,6 +13722,12 @@ msgstr "新建终端"
 
 msgid "New Terminal"
 msgstr "新建终端"
+
+msgid "New thread"
+msgstr "新话题"
+
+msgid "New thread with {title}"
+msgstr "与 {title} 的新话题"
 
 msgid "New view"
 msgstr "新建视图"
@@ -14401,6 +14469,9 @@ msgstr "未找到主题。"
 
 msgid "No themes were imported"
 msgstr "没有导入任何主题"
+
+msgid "No threads yet."
+msgstr "还没有话题。"
 
 msgid "No token found. Try again."
 msgstr "未找到令牌。请重试。"
@@ -15249,6 +15320,9 @@ msgstr "在{0}中打开"
 msgid "Open in {app}"
 msgstr "在{app}中打开"
 
+msgid "Open in a tab"
+msgstr "在标签页中打开"
+
 msgid "Open in Any IDE"
 msgstr "在任意IDE中打开"
 
@@ -15506,6 +15580,9 @@ msgstr "打开新建工作区弹窗"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "打开新工作区可查看每个聊天。未移动的聊天仍在原工作区中。"
+
+msgid "Open the original"
+msgstr "打开原文"
 
 msgid "Open the original workspace"
 msgstr "打开原工作区"
@@ -19656,6 +19733,9 @@ msgstr "自托管"
 msgid "Send"
 msgstr "发送"
 
+msgid "Send a message first, then add the files"
+msgstr "请先发送消息，再添加文件"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "发送加入{organizationName}的邀请。48小时后过期。"
 
@@ -21133,6 +21213,9 @@ msgstr "在这个工作区里开一个新会话"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "下次唤醒时将以 {label} 启动"
+
+msgid "Starts when one finishes"
+msgstr "等其他话题完成后开始"
 
 msgid "State"
 msgstr "状态"
@@ -23042,8 +23125,14 @@ msgstr "深入的推理投入"
 msgid "Thought for a few seconds"
 msgstr "思考了几秒"
 
+msgid "Thread"
+msgstr "话题"
+
 msgid "Thread not found"
 msgstr "未找到讨论串"
+
+msgid "Threads"
+msgstr "话题"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三个步骤 · 涉及packages/ui和apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "未上榜"
 msgid "Unranked until {0} days carry usage."
 msgstr "在累计 {0} 天使用记录之前不参与排名。"
 
+msgctxt "threads"
+msgid "unread"
+msgstr "未读"
+
 msgid "Unresolve"
 msgstr "取消解决"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "已等待终端输出"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "等待中"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "过去一分钟内 {0}% 的时间在等待 CPU"
@@ -24638,6 +24735,9 @@ msgstr "你想解决什么问题？"
 
 msgid "What shipped"
 msgstr "已发布内容"
+
+msgid "What should {devName} do?"
+msgstr "要让 {devName} 做什么？"
 
 msgid "What should run automatically?"
 msgstr "哪些事应该自动运行？"
@@ -25002,6 +25102,9 @@ msgstr "写回复"
 msgid "Write a reply…"
 msgstr "写一条回复…"
 
+msgid "Write about this task"
+msgstr "写点关于此任务的内容"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "给大家最常问的那部分写文档…"
 
@@ -25224,6 +25327,9 @@ msgstr "你需要加入一个组织才能使用集成。"
 
 msgid "You should be a member of at least one team"
 msgstr "你必须至少属于一个团队"
+
+msgid "You started this thread"
+msgstr "你发起了此话题"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

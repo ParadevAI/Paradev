@@ -1341,11 +1341,17 @@ msgstr "{name} を起動中…"
 msgid "{name} is working"
 msgstr "{name} が作業中"
 
+msgid "{name} is working on it"
+msgstr "{name} が作業中です"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} はまだインストールされていません"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
+
+msgid "{name} started this thread"
+msgstr "{name} がこのスレッドを開始しました"
 
 msgid "{name} started working"
 msgstr "{name} が作業を開始しました"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消し
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# 件のイベントが実行中}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 件のスレッドを実行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {実行中の#件のエージェントを再起動}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, other {#件のエージェントPRをマージ}}"
 msgid "{title} (copy)"
 msgstr "{title}（コピー）"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} は記憶とルールを保ったまま、新しい会話から始めます。ほかのスレッドの実行中もここで作業できます。"
+
+msgid "{title}, needs you"
+msgstr "{title}、対応が必要"
+
+msgid "{title}, unread"
+msgstr "{title}、未読"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName}が中断されました"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} が現在ダウンロードを制限しています。少し待ってから、もう一度お試しください。"
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {待機中 # 件}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}件待機中"
@@ -2092,6 +2113,9 @@ msgstr "タスクキーは英字で始まる 1〜5 文字の英数字です。"
 
 msgid "a teammate"
 msgstr "チームメンバー"
+
+msgid "A trigger started this thread"
+msgstr "トリガーがこのスレッドを開始しました"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
@@ -6747,6 +6771,9 @@ msgstr "環境を読み込めませんでした。再試行"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "読み込めませんでした。接続を確認してもう一度お試しください。"
 
+msgid "Couldn't load more threads."
+msgstr "スレッドをさらに読み込めませんでした。"
+
 msgid "Couldn't load pages"
 msgstr "ページを読み込めませんでした"
 
@@ -6756,6 +6783,9 @@ msgstr "レビューコメントを読み込めませんでした"
 msgid "Couldn't load runs"
 msgstr "実行履歴を読み込めませんでした"
 
+msgid "Couldn't load the conversation."
+msgstr "会話を読み込めませんでした。"
+
 msgid "Couldn't load the Devs."
 msgstr "Dev を読み込めませんでした。"
 
@@ -6764,6 +6794,9 @@ msgstr "イベントを読み込めませんでした。"
 
 msgid "Couldn't load the instructions."
 msgstr "指示を読み込めませんでした。"
+
+msgid "Couldn't load the thread."
+msgstr "スレッドを読み込めませんでした。"
 
 msgid "Couldn't load the triggers."
 msgstr "トリガーを読み込めませんでした。"
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "完了"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "完了"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "完了 — プリセットバーで使っていた枠線付きチップスタイルをすべてのtooltipのデフォルトにし、コピペされたオーバーライドを削除しました(差し引き−90行)。"
 
@@ -8907,6 +8944,9 @@ msgstr "全員"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "これが一般化するかどうかで議論が起きます。その議論こそ、このレベルに到達した証拠です。"
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "このスレッドはグループの全員に表示されます。質問するには Dev をメンションしてください。ほかのスレッドの実行中もここで作業できます。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "この組織の全員がこのアカウントを使用します。"
@@ -12566,6 +12606,9 @@ msgstr "レビューを読み込み中..."
 msgid "Loading terminal scripts..."
 msgstr "ターミナルスクリプトを読み込み中..."
 
+msgid "Loading the conversation"
+msgstr "会話を読み込み中"
+
 msgid "Loading usage history…"
 msgstr "使用履歴を読み込み中…"
 
@@ -13038,6 +13081,12 @@ msgstr "マージ中…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "このタスクについて {devName} にメッセージ"
+
+msgid "Message {devName} in this thread"
+msgstr "このスレッドで {devName} にメッセージ"
+
 msgid "Message {name}…"
 msgstr "{name} へのメッセージ…"
 
@@ -13055,6 +13104,12 @@ msgstr "チャンネルのメッセージ"
 
 msgid "Message not found"
 msgstr "メッセージが見つかりません"
+
+msgid "Message this thread"
+msgstr "このスレッドにメッセージ"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "このスレッドにメッセージ、または @{groupDevName} でグループの Dev に質問"
 
 msgid "Message..."
 msgstr "メッセージ..."
@@ -13499,6 +13554,13 @@ msgstr "要更新"
 msgid "Needs update"
 msgstr "要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "対応が必要"
+
+msgid "Needs you"
+msgstr "対応が必要"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "要対応"
@@ -13660,6 +13722,12 @@ msgstr "新しいターミナル"
 
 msgid "New Terminal"
 msgstr "新規ターミナル"
+
+msgid "New thread"
+msgstr "新しいスレッド"
+
+msgid "New thread with {title}"
+msgstr "{title} との新しいスレッド"
 
 msgid "New view"
 msgstr "新しいビュー"
@@ -14401,6 +14469,9 @@ msgstr "テーマが見つかりません。"
 
 msgid "No themes were imported"
 msgstr "インポートされたテーマはありません"
+
+msgid "No threads yet."
+msgstr "スレッドはまだありません。"
 
 msgid "No token found. Try again."
 msgstr "トークンが見つかりません。もう一度お試しください。"
@@ -15249,6 +15320,9 @@ msgstr "{0}で開く"
 msgid "Open in {app}"
 msgstr "{app}で開く"
 
+msgid "Open in a tab"
+msgstr "タブで開く"
+
 msgid "Open in Any IDE"
 msgstr "好きなIDEで開く"
 
@@ -15506,6 +15580,9 @@ msgstr "新規ワークスペースのモーダルを開く"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "新しいワークスペースを開くと、各チャットを確認できます。移動されなかったチャットは元のワークスペースに残っています。"
+
+msgid "Open the original"
+msgstr "元の内容を開く"
 
 msgid "Open the original workspace"
 msgstr "元のワークスペースを開く"
@@ -19656,6 +19733,9 @@ msgstr "セルフホスト"
 msgid "Send"
 msgstr "送信"
 
+msgid "Send a message first, then add the files"
+msgstr "先にメッセージを送信してから、ファイルを追加してください"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"
 
@@ -21133,6 +21213,9 @@ msgstr "このワークスペースで新しいセッションを開始します
 
 msgid "Starts at {label} when it next wakes"
 msgstr "次回の起動時に {label} で起動します"
+
+msgid "Starts when one finishes"
+msgstr "ほかが終わると開始します"
 
 msgid "State"
 msgstr "状態"
@@ -23042,8 +23125,14 @@ msgstr "徹底的な推論"
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
 
+msgid "Thread"
+msgstr "スレッド"
+
 msgid "Thread not found"
 msgstr "スレッドが見つかりません"
+
+msgid "Threads"
+msgstr "スレッド"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "3ステップ · packages/uiとapps/desktopに変更"
@@ -23710,6 +23799,10 @@ msgstr "ランク外"
 msgid "Unranked until {0} days carry usage."
 msgstr "{0}日分の使用実績がそろうまではランク外です。"
 
+msgctxt "threads"
+msgid "unread"
+msgstr "未読"
+
 msgid "Unresolve"
 msgstr "解決を取り消す"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "ターミナル出力を待ちました"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "待機中"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "直近 1 分間の {0}% は CPU 待ち"
@@ -24638,6 +24735,9 @@ msgstr "解決したい課題は何ですか?"
 
 msgid "What shipped"
 msgstr "リリースした内容"
+
+msgid "What should {devName} do?"
+msgstr "{devName} に何を頼みますか？"
 
 msgid "What should run automatically?"
 msgstr "何を自動で実行しますか？"
@@ -25002,6 +25102,9 @@ msgstr "返信を書く"
 msgid "Write a reply…"
 msgstr "返信を入力…"
 
+msgid "Write about this task"
+msgstr "このタスクについて書く"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"
 
@@ -25224,6 +25327,9 @@ msgstr "連携を使うには組織に所属している必要があります。
 
 msgid "You should be a member of at least one team"
 msgstr "少なくとも 1 つのチームに所属している必要があります"
+
+msgid "You started this thread"
+msgstr "あなたがこのスレッドを開始しました"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

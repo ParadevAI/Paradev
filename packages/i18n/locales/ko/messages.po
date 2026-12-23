@@ -1341,11 +1341,17 @@ msgstr "{name} 깨우는 중…"
 msgid "{name} is working"
 msgstr "{name} 작업 중"
 
+msgid "{name} is working on it"
+msgstr "{name}이(가) 작업 중입니다"
+
 msgid "{name} isn't installed yet"
 msgstr "{name}이(가) 아직 설치되지 않았습니다"
 
 msgid "{name} plugin"
 msgstr "{name} 플러그인"
+
+msgid "{name} started this thread"
+msgstr "{name}이(가) 이 스레드를 시작했습니다"
 
 msgid "{name} started working"
 msgstr "{name} 작업 시작"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {이벤트 #개 진행 중}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {스레드 #개 실행 중}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {실행 중인 에이전트 #개 다시 시작}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, other {에이전트 PR # 건 머지}}"
 msgid "{title} (copy)"
 msgstr "{title} (사본)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title}은(는) 기억과 규칙을 유지한 채 새 대화로 시작합니다. 다른 스레드가 실행되는 동안에도 여기서 작업할 수 있습니다."
+
+msgid "{title}, needs you"
+msgstr "{title}, 확인 필요"
+
+msgid "{title}, unread"
+msgstr "{title}, 읽지 않음"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor}에서 지금 다운로드를 제한하고 있습니다. 잠시 후 다시 시도하세요."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {#개 대기 중}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}명 대기 중"
@@ -2092,6 +2113,9 @@ msgstr "작업 키는 문자로 시작하는 1~5자의 문자 또는 숫자입�
 
 msgid "a teammate"
 msgstr "팀원"
+
+msgid "A trigger started this thread"
+msgstr "트리거가 이 스레드를 시작했습니다"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "조직의 고유 식별자 (이름에서 자동 생성)"
@@ -6747,6 +6771,9 @@ msgstr "환경을 불러오지 못했습니다. 다시 시도"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
 
+msgid "Couldn't load more threads."
+msgstr "스레드를 더 불러올 수 없습니다."
+
 msgid "Couldn't load pages"
 msgstr "페이지를 불러올 수 없습니다"
 
@@ -6756,6 +6783,9 @@ msgstr "리뷰 코멘트를 불러오지 못했습니다"
 msgid "Couldn't load runs"
 msgstr "실행 기록을 불러오지 못했습니다"
 
+msgid "Couldn't load the conversation."
+msgstr "대화를 불러올 수 없습니다."
+
 msgid "Couldn't load the Devs."
 msgstr "Dev를 불러오지 못했습니다."
 
@@ -6764,6 +6794,9 @@ msgstr "이벤트를 불러올 수 없습니다."
 
 msgid "Couldn't load the instructions."
 msgstr "지침을 불러올 수 없습니다."
+
+msgid "Couldn't load the thread."
+msgstr "스레드를 불러올 수 없습니다."
 
 msgid "Couldn't load the triggers."
 msgstr "트리거를 불러올 수 없습니다."
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "완료"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "완료"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "완료 — 프리셋 바에서 쓰던 테두리 칩 스타일이 이제 모든 툴팁의 기본값이 되었고, 복사해 붙여 넣은 재정의는 제거했습니다 (총 −90줄)."
 
@@ -8907,6 +8944,9 @@ msgstr "모든 사용자"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "이것이 일반화될 수 있는지를 두고 모두가 논쟁합니다. 그 논쟁 자체가 해당 단계에 도달했다는 신호입니다."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "그룹의 모든 사람이 이 스레드를 볼 수 있습니다. 질문하려면 Dev를 멘션하세요. 다른 스레드가 실행되는 동안에도 여기서 작업할 수 있습니다."
 
 msgid "Everyone in this organization uses this account."
 msgstr "이 조직의 모든 사람이 이 계정을 사용합니다."
@@ -12566,6 +12606,9 @@ msgstr "리뷰를 불러오는 중..."
 msgid "Loading terminal scripts..."
 msgstr "터미널 스크립트를 불러오는 중..."
 
+msgid "Loading the conversation"
+msgstr "대화 불러오는 중"
+
 msgid "Loading usage history…"
 msgstr "사용량 기록을 불러오는 중…"
 
@@ -13038,6 +13081,12 @@ msgstr "머지 중…"
 msgid "Mesh Gradient"
 msgstr "메시 그라데이션"
 
+msgid "Message {devName} about this task"
+msgstr "이 작업에 대해 {devName}에게 메시지"
+
+msgid "Message {devName} in this thread"
+msgstr "이 스레드에서 {devName}에게 메시지"
+
 msgid "Message {name}…"
 msgstr "{name}에게 메시지…"
 
@@ -13055,6 +13104,12 @@ msgstr "채널 내 메시지"
 
 msgid "Message not found"
 msgstr "메시지를 찾을 수 없습니다"
+
+msgid "Message this thread"
+msgstr "이 스레드에 메시지"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "이 스레드에 메시지, 또는 @{groupDevName}(으)로 그룹의 Dev에게 질문"
 
 msgid "Message..."
 msgstr "메시지..."
@@ -13499,6 +13554,13 @@ msgstr "업데이트 필요"
 msgid "Needs update"
 msgstr "업데이트 필요"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "확인 필요"
+
+msgid "Needs you"
+msgstr "확인 필요"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "확인 필요"
@@ -13660,6 +13722,12 @@ msgstr "새 터미널"
 
 msgid "New Terminal"
 msgstr "새 터미널"
+
+msgid "New thread"
+msgstr "새 스레드"
+
+msgid "New thread with {title}"
+msgstr "{title}와(과)의 새 스레드"
 
 msgid "New view"
 msgstr "새 뷰"
@@ -14401,6 +14469,9 @@ msgstr "테마를 찾을 수 없습니다."
 
 msgid "No themes were imported"
 msgstr "가져온 테마가 없습니다"
+
+msgid "No threads yet."
+msgstr "아직 스레드가 없습니다."
 
 msgid "No token found. Try again."
 msgstr "토큰을 찾을 수 없습니다. 다시 시도하세요."
@@ -15249,6 +15320,9 @@ msgstr "{0}에서 열기"
 msgid "Open in {app}"
 msgstr "{app}에서 열기"
 
+msgid "Open in a tab"
+msgstr "탭에서 열기"
+
 msgid "Open in Any IDE"
 msgstr "어떤 IDE에서든 열기"
 
@@ -15506,6 +15580,9 @@ msgstr "새 워크스페이스 모달을 엽니다"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "새 워크스페이스를 열어 각 채팅을 확인하세요. 옮겨지지 않은 채팅은 원래 워크스페이스에 그대로 있습니다."
+
+msgid "Open the original"
+msgstr "원본 열기"
 
 msgid "Open the original workspace"
 msgstr "원래 워크스페이스 열기"
@@ -19656,6 +19733,9 @@ msgstr "셀프 호스팅"
 msgid "Send"
 msgstr "보내기"
 
+msgid "Send a message first, then add the files"
+msgstr "먼저 메시지를 보낸 다음 파일을 추가하세요"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}에 참여하도록 초대를 보냅니다. 48시간 후 만료됩니다."
 
@@ -21133,6 +21213,9 @@ msgstr "이 워크스페이스에서 새 세션을 시작합니다"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "다음에 깨어날 때 {label}(으)로 시작합니다"
+
+msgid "Starts when one finishes"
+msgstr "다른 스레드가 끝나면 시작됩니다"
 
 msgid "State"
 msgstr "상태"
@@ -23042,8 +23125,14 @@ msgstr "철저한 추론"
 msgid "Thought for a few seconds"
 msgstr "몇 초 동안 생각함"
 
+msgid "Thread"
+msgstr "스레드"
+
 msgid "Thread not found"
 msgstr "스레드를 찾을 수 없습니다"
+
+msgid "Threads"
+msgstr "스레드"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "3단계 · packages/ui와 apps/desktop을 수정"
@@ -23710,6 +23799,10 @@ msgstr "순위 없음"
 msgid "Unranked until {0} days carry usage."
 msgstr "{0}일치 사용 기록이 쌓이기 전까지는 순위가 없습니다."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "읽지 않음"
+
 msgid "Unresolve"
 msgstr "해결 취소"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "터미널 출력 대기 완료"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "대기 중"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "지난 1분 중 {0}% 동안 CPU 대기"
@@ -24638,6 +24735,9 @@ msgstr "어떤 문제를 해결하려고 하시나요?"
 
 msgid "What shipped"
 msgstr "출시된 내용"
+
+msgid "What should {devName} do?"
+msgstr "{devName}에게 무엇을 맡길까요?"
 
 msgid "What should run automatically?"
 msgstr "무엇을 자동으로 실행할까요?"
@@ -25002,6 +25102,9 @@ msgstr "답글 작성"
 msgid "Write a reply…"
 msgstr "답글 작성…"
 
+msgid "Write about this task"
+msgstr "이 작업에 대해 쓰기"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "모두가 궁금해하는 부분에 문서 작성…"
 
@@ -25224,6 +25327,9 @@ msgstr "연동을 사용하려면 조직에 속해 있어야 합니다."
 
 msgid "You should be a member of at least one team"
 msgstr "최소 한 개의 팀에 속해 있어야 합니다"
+
+msgid "You started this thread"
+msgstr "내가 이 스레드를 시작했습니다"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

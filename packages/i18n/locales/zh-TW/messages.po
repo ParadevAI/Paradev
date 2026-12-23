@@ -1341,11 +1341,17 @@ msgstr "{name} 正在喚醒…"
 msgid "{name} is working"
 msgstr "{name} 正在工作"
 
+msgid "{name} is working on it"
+msgstr "{name} 正在處理"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} 尚未安裝"
 
 msgid "{name} plugin"
 msgstr "{name} 外掛程式"
+
+msgid "{name} started this thread"
+msgstr "{name} 開始了此討論串"
 
 msgid "{name} started working"
 msgstr "{name} 開始工作"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {�
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# 個事件進行中}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 個討論串進行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重新啟動 # 個執行中的代理程式}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, other {已合併 # 個智慧代理 PR}}"
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} 會保留記憶和規則，並從全新的對話開始。其他討論串進行時，它也可以在這裡工作。"
+
+msgid "{title}, needs you"
+msgstr "{title}，需要你處理"
+
+msgid "{title}, unread"
+msgstr "{title}，未讀"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中斷"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} 目前正在限制下載。請稍候片刻再試一次。"
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# 個等待中}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
@@ -2092,6 +2113,9 @@ msgstr "任務鍵為 1 到 5 個字母或數字，且以字母開頭。"
 
 msgid "a teammate"
 msgstr "某位隊友"
+
+msgid "A trigger started this thread"
+msgstr "此討論串由觸發器開始"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織的唯一識別符號（根據名稱自動生成）"
@@ -6747,6 +6771,9 @@ msgstr "無法載入環境。重試"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "無法載入。請檢查網路連線後再試一次。"
 
+msgid "Couldn't load more threads."
+msgstr "無法載入更多討論串。"
+
 msgid "Couldn't load pages"
 msgstr "無法載入頁面"
 
@@ -6756,6 +6783,9 @@ msgstr "無法載入審查評論"
 msgid "Couldn't load runs"
 msgstr "無法載入執行紀錄"
 
+msgid "Couldn't load the conversation."
+msgstr "無法載入對話。"
+
 msgid "Couldn't load the Devs."
 msgstr "無法載入 Dev。"
 
@@ -6764,6 +6794,9 @@ msgstr "無法載入事件。"
 
 msgid "Couldn't load the instructions."
 msgstr "無法載入指示。"
+
+msgid "Couldn't load the thread."
+msgstr "無法載入討論串。"
 
 msgid "Couldn't load the triggers."
 msgstr "無法載入觸發器。"
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "已完成"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "已完成"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "完成——預設欄使用的帶邊框chip樣式現在是所有tooltip的預設樣式，複製貼上出來的樣式覆蓋也都移除了（淨減90行）。"
 
@@ -8907,6 +8944,9 @@ msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在爭論這能否推廣。這場爭論本身就說明這一級別已經達到了。"
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "群組中的所有人都能看到此討論串。提及 Dev 即可向它提問。其他討論串進行時，它也可以在這裡工作。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "此組織中的所有人都使用此帳號。"
@@ -12566,6 +12606,9 @@ msgstr "正在載入評審..."
 msgid "Loading terminal scripts..."
 msgstr "正在載入終端指令碼..."
 
+msgid "Loading the conversation"
+msgstr "正在載入對話"
+
 msgid "Loading usage history…"
 msgstr "正在載入用量歷史…"
 
@@ -13038,6 +13081,12 @@ msgstr "正在合併…"
 msgid "Mesh Gradient"
 msgstr "網格漸變"
 
+msgid "Message {devName} about this task"
+msgstr "就此任務傳訊息給 {devName}"
+
+msgid "Message {devName} in this thread"
+msgstr "在此討論串中傳訊息給 {devName}"
+
 msgid "Message {name}…"
 msgstr "傳訊息給 {name}…"
 
@@ -13055,6 +13104,12 @@ msgstr "頻道中的訊息"
 
 msgid "Message not found"
 msgstr "找不到訊息"
+
+msgid "Message this thread"
+msgstr "在此討論串中傳訊息"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "在此討論串中傳訊息，或用 @{groupDevName} 詢問群組的 Dev"
 
 msgid "Message..."
 msgstr "訊息..."
@@ -13499,6 +13554,13 @@ msgstr "需要更新"
 msgid "Needs update"
 msgstr "需要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "需要你處理"
+
+msgid "Needs you"
+msgstr "需要你處理"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "需要你"
@@ -13660,6 +13722,12 @@ msgstr "新建終端"
 
 msgid "New Terminal"
 msgstr "新建終端"
+
+msgid "New thread"
+msgstr "新討論串"
+
+msgid "New thread with {title}"
+msgstr "與 {title} 的新討論串"
 
 msgid "New view"
 msgstr "新增檢視"
@@ -14401,6 +14469,9 @@ msgstr "未找到主題。"
 
 msgid "No themes were imported"
 msgstr "沒有匯入任何主題"
+
+msgid "No threads yet."
+msgstr "還沒有討論串。"
 
 msgid "No token found. Try again."
 msgstr "找不到權杖。請再試一次。"
@@ -15249,6 +15320,9 @@ msgstr "在{0}中開啟"
 msgid "Open in {app}"
 msgstr "在{app}中開啟"
 
+msgid "Open in a tab"
+msgstr "在分頁中開啟"
+
 msgid "Open in Any IDE"
 msgstr "在任意IDE中開啟"
 
@@ -15506,6 +15580,9 @@ msgstr "開啟新建工作區彈窗"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "開啟新工作區即可查看每個聊天。未移動的聊天仍在原工作區中。"
+
+msgid "Open the original"
+msgstr "開啟原文"
 
 msgid "Open the original workspace"
 msgstr "開啟原工作區"
@@ -19656,6 +19733,9 @@ msgstr "自行託管"
 msgid "Send"
 msgstr "傳送"
 
+msgid "Send a message first, then add the files"
+msgstr "請先傳送訊息，再加入檔案"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "傳送加入{organizationName}的邀請。48小時後過期。"
 
@@ -21133,6 +21213,9 @@ msgstr "在這個工作區裡開一個新會話"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "下次喚醒時將以 {label} 啟動"
+
+msgid "Starts when one finishes"
+msgstr "等其他討論串完成後開始"
 
 msgid "State"
 msgstr "狀態"
@@ -23042,8 +23125,14 @@ msgstr "深入的推理投入"
 msgid "Thought for a few seconds"
 msgstr "思考了幾秒"
 
+msgid "Thread"
+msgstr "討論串"
+
 msgid "Thread not found"
 msgstr "未找到討論串"
+
+msgid "Threads"
+msgstr "討論串"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三個步驟 · 涉及packages/ui和apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "未上榜"
 msgid "Unranked until {0} days carry usage."
 msgstr "在累計 {0} 天使用紀錄之前不參與排名。"
 
+msgctxt "threads"
+msgid "unread"
+msgstr "未讀"
+
 msgid "Unresolve"
 msgstr "取消解決"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "已等待終端輸出"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "等待中"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "過去一分鐘內有 {0}% 的時間在等待 CPU"
@@ -24638,6 +24735,9 @@ msgstr "你想解決什麼問題？"
 
 msgid "What shipped"
 msgstr "已發布內容"
+
+msgid "What should {devName} do?"
+msgstr "要讓 {devName} 做什麼？"
 
 msgid "What should run automatically?"
 msgstr "哪些事應該自動執行？"
@@ -25002,6 +25102,9 @@ msgstr "撰寫回覆"
 msgid "Write a reply…"
 msgstr "寫一條回覆…"
 
+msgid "Write about this task"
+msgstr "寫點關於此任務的內容"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "給大家最常問的那部分寫文件…"
 
@@ -25224,6 +25327,9 @@ msgstr "你需要加入一個組織才能使用整合。"
 
 msgid "You should be a member of at least one team"
 msgstr "你必須至少屬於一個團隊"
+
+msgid "You started this thread"
+msgstr "你開始了此討論串"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

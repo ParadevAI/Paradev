@@ -1341,11 +1341,17 @@ msgstr "{name} uyanıyor…"
 msgid "{name} is working"
 msgstr "{name} çalışıyor"
 
+msgid "{name} is working on it"
+msgstr "{name} bunun üzerinde çalışıyor"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} henüz kurulu değil"
 
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
+
+msgid "{name} started this thread"
+msgstr "{name} bu konuyu başlattı"
 
 msgid "{name} started working"
 msgstr "{name} çalışmaya başladı"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.}
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# olay sürüyor} other {# olay sürüyor}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# konu sürüyor} other {# konu sürüyor}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Çalışan # ajanı yeniden başlat} other {Çalışan # ajanı yeniden başlat}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, one {# ajan PR'ı birleştirildi} other {# ajan PR'�
 msgid "{title} (copy)"
 msgstr "{title} (kopya)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} belleğini ve kurallarını korur, temiz bir konuşmayla başlar. Diğer konular sürerken burada çalışabilir."
+
+msgid "{title}, needs you"
+msgstr "{title}, sizi bekliyor"
+
+msgid "{title}, unread"
+msgstr "{title}, okunmadı"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} şu anda indirmeleri sınırlıyor. Bir dakika bekleyip yeniden deneyin."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# bekliyor} other {# bekliyor}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} bekliyor"
@@ -2092,6 +2113,9 @@ msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başla
 
 msgid "a teammate"
 msgstr "bir takım arkadaşı"
+
+msgid "A trigger started this thread"
+msgstr "Bu konuyu bir tetikleyici başlattı"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
@@ -6747,6 +6771,9 @@ msgstr "Ortamlar yüklenemedi. Tekrar dene"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."
 
+msgid "Couldn't load more threads."
+msgstr "Diğer konular yüklenemedi."
+
 msgid "Couldn't load pages"
 msgstr "Sayfalar yüklenemedi"
 
@@ -6756,6 +6783,9 @@ msgstr "İnceleme yorumları yüklenemedi"
 msgid "Couldn't load runs"
 msgstr "Çalıştırmalar yüklenemedi"
 
+msgid "Couldn't load the conversation."
+msgstr "Konuşma yüklenemedi."
+
 msgid "Couldn't load the Devs."
 msgstr "Dev'ler yüklenemedi."
 
@@ -6764,6 +6794,9 @@ msgstr "Olaylar yüklenemedi."
 
 msgid "Couldn't load the instructions."
 msgstr "Talimatlar yüklenemedi."
+
+msgid "Couldn't load the thread."
+msgstr "Konu yüklenemedi."
 
 msgid "Couldn't load the triggers."
 msgstr "Tetikleyiciler yüklenemedi."
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Bitti"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Tamamlandı"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stili artık her tooltip için varsayılan ve kopyala-yapıştır geçersiz kılmalar kaldırıldı (net −90 satır)."
 
@@ -8907,6 +8944,9 @@ msgstr "Herkes"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Bu konuyu gruptaki herkes görür. Sormak için bir Dev'den bahsedin. Diğer konular sürerken burada çalışabilir."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Bu kuruluştaki herkes bu hesabı kullanır."
@@ -12566,6 +12606,9 @@ msgstr "İnceleme yükleniyor..."
 msgid "Loading terminal scripts..."
 msgstr "Terminal betikleri yükleniyor..."
 
+msgid "Loading the conversation"
+msgstr "Konuşma yükleniyor"
+
 msgid "Loading usage history…"
 msgstr "Kullanım geçmişi yükleniyor…"
 
@@ -13038,6 +13081,12 @@ msgstr "Birleştiriliyor…"
 msgid "Mesh Gradient"
 msgstr "Mesh gradyanı"
 
+msgid "Message {devName} about this task"
+msgstr "Bu görev hakkında {devName} için mesaj"
+
+msgid "Message {devName} in this thread"
+msgstr "Bu konuda {devName} için mesaj"
+
 msgid "Message {name}…"
 msgstr "Mesaj gönder: {name}…"
 
@@ -13055,6 +13104,12 @@ msgstr "Kanalda mesaj"
 
 msgid "Message not found"
 msgstr "Mesaj bulunamadı"
+
+msgid "Message this thread"
+msgstr "Bu konuya mesaj"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "Bu konuya mesaj veya grubun Dev'ine sormak için @{groupDevName}"
 
 msgid "Message..."
 msgstr "Mesaj..."
@@ -13499,6 +13554,13 @@ msgstr "güncelleme gerekli"
 msgid "Needs update"
 msgstr "Güncelleme gerekli"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "sizi bekliyor"
+
+msgid "Needs you"
+msgstr "Sizi bekliyor"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Seni bekliyor"
@@ -13660,6 +13722,12 @@ msgstr "Yeni terminal"
 
 msgid "New Terminal"
 msgstr "Yeni terminal"
+
+msgid "New thread"
+msgstr "Yeni konu"
+
+msgid "New thread with {title}"
+msgstr "{title} ile yeni konu"
 
 msgid "New view"
 msgstr "Yeni görünüm"
@@ -14401,6 +14469,9 @@ msgstr "Tema bulunamadı."
 
 msgid "No themes were imported"
 msgstr "Hiçbir tema içe aktarılmadı"
+
+msgid "No threads yet."
+msgstr "Henüz konu yok."
 
 msgid "No token found. Try again."
 msgstr "Belirteç bulunamadı. Tekrar deneyin."
@@ -15249,6 +15320,9 @@ msgstr "{0} ile aç"
 msgid "Open in {app}"
 msgstr "{app} ile aç"
 
+msgid "Open in a tab"
+msgstr "Sekmede aç"
+
 msgid "Open in Any IDE"
 msgstr "Herhangi bir IDE'de açın"
 
@@ -15506,6 +15580,9 @@ msgstr "Yeni çalışma alanı penceresini aç"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Her sohbeti görmek için yeni çalışma alanını açın. Taşınmayan bir sohbet hâlâ orijinal çalışma alanındadır."
+
+msgid "Open the original"
+msgstr "Orijinali aç"
 
 msgid "Open the original workspace"
 msgstr "Orijinal çalışma alanını aç"
@@ -19656,6 +19733,9 @@ msgstr "Kendi sunucunuzda"
 msgid "Send"
 msgstr "Gönder"
 
+msgid "Send a message first, then add the files"
+msgstr "Önce bir mesaj gönderin, sonra dosyaları ekleyin"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."
 
@@ -21133,6 +21213,9 @@ msgstr "Bu çalışma alanında yeni bir oturum başlatır"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Bir sonraki uyanışında {label} boyutunda başlayacak"
+
+msgid "Starts when one finishes"
+msgstr "Bir diğeri bitince başlar"
 
 msgid "State"
 msgstr "Durum"
@@ -23042,8 +23125,14 @@ msgstr "Kapsamlı akıl yürütme çabası"
 msgid "Thought for a few seconds"
 msgstr "Birkaç saniye düşündü"
 
+msgid "Thread"
+msgstr "Konu"
+
 msgid "Thread not found"
 msgstr "Konu bulunamadı"
+
+msgid "Threads"
+msgstr "Konular"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Üç adım · packages/ui ve apps/desktop dizinlerine dokunur"
@@ -23710,6 +23799,10 @@ msgstr "Sırasız"
 msgid "Unranked until {0} days carry usage."
 msgstr "{0} gün kullanım birikene kadar sıralama dışısın."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "okunmadı"
+
 msgid "Unresolve"
 msgstr "Çözümü geri al"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Terminal çıktısı beklendi"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Bekliyor"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Son dakikanın %{0} kadarı CPU beklemekle geçti"
@@ -24638,6 +24735,9 @@ msgstr "Hangi sorunu çözmeye çalışıyorsunuz?"
 
 msgid "What shipped"
 msgstr "Yayınlananlar"
+
+msgid "What should {devName} do?"
+msgstr "{devName} ne yapsın?"
 
 msgid "What should run automatically?"
 msgstr "Ne otomatik çalışmalı?"
@@ -25002,6 +25102,9 @@ msgstr "Bir yanıt yazın"
 msgid "Write a reply…"
 msgstr "Bir yanıt yazın…"
 
+msgid "Write about this task"
+msgstr "Bu görev hakkında yazın"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Herkesin sorduğu bölüm için belge yaz…"
 
@@ -25224,6 +25327,9 @@ msgstr "Entegrasyonları kullanmak için bir kuruluşun parçası olmanız gerek
 
 msgid "You should be a member of at least one team"
 msgstr "En az bir takımın üyesi olmalısınız"
+
+msgid "You started this thread"
+msgstr "Bu konuyu siz başlattınız"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

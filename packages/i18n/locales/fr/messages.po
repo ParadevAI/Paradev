@@ -1341,11 +1341,17 @@ msgstr "{name} se réveille…"
 msgid "{name} is working"
 msgstr "{name} travaille"
 
+msgid "{name} is working on it"
+msgstr "{name} y travaille"
+
 msgid "{name} isn't installed yet"
 msgstr "{name} n'est pas encore installé"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
+
+msgid "{name} started this thread"
+msgstr "{name} a lancé ce fil"
 
 msgid "{name} started working"
 msgstr "{name} a commencé à travailler"
@@ -1549,6 +1555,9 @@ msgstr "{restoredCount, plural, one {Modifications annulées sur # fichier.} oth
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# événement en cours} other {# événements en cours}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# fil en cours} other {# fils en cours}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Redémarrer # agent en cours} other {Redémarrer # agents en cours}}"
 
@@ -1625,6 +1634,15 @@ msgstr "{threshold, plural, one {# PR d'agent fusionnée} other {# PR d'agent fu
 msgid "{title} (copy)"
 msgstr "{title} (copie)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} garde sa mémoire et ses règles, et commence avec une conversation vierge. Le travail peut avancer ici pendant que d'autres fils sont en cours."
+
+msgid "{title}, needs you"
+msgstr "{title}, a besoin de vous"
+
+msgid "{title}, unread"
+msgstr "{title}, non lu"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrompu"
 
@@ -1687,6 +1705,9 @@ msgstr "{vcpuCount} vCPU · {memory} Go"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} limite les téléchargements en ce moment. Patientez une minute et réessayez."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# en attente} other {# en attente}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} en attente"
@@ -2092,6 +2113,9 @@ msgstr "Une clé de tâche compte 1 à 5 lettres ou chiffres et commence par une
 
 msgid "a teammate"
 msgstr "un coéquipier"
+
+msgid "A trigger started this thread"
+msgstr "Un déclencheur a lancé ce fil"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identifiant unique pour votre organisation (généré automatiquement à partir du nom)"
@@ -6747,6 +6771,9 @@ msgstr "Impossible de charger les environnements. Réessayer"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Chargement impossible. Vérifiez votre connexion et réessayez."
 
+msgid "Couldn't load more threads."
+msgstr "Impossible de charger d'autres fils."
+
 msgid "Couldn't load pages"
 msgstr "Impossible de charger les pages"
 
@@ -6756,6 +6783,9 @@ msgstr "Impossible de charger les commentaires de revue"
 msgid "Couldn't load runs"
 msgstr "Impossible de charger les exécutions"
 
+msgid "Couldn't load the conversation."
+msgstr "Impossible de charger la conversation."
+
 msgid "Couldn't load the Devs."
 msgstr "Impossible de charger les Devs."
 
@@ -6764,6 +6794,9 @@ msgstr "Impossible de charger les événements."
 
 msgid "Couldn't load the instructions."
 msgstr "Impossible de charger les instructions."
+
+msgid "Couldn't load the thread."
+msgstr "Impossible de charger le fil."
 
 msgid "Couldn't load the triggers."
 msgstr "Impossible de charger les déclencheurs."
@@ -8295,6 +8328,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Terminé"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Terminé"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Terminé — le style chip bordé utilisé par la barre de préréglages est désormais celui par défaut pour chaque tooltip, et les surcharges copiées-collées sont supprimées (net −90 lignes)."
 
@@ -8907,6 +8944,9 @@ msgstr "Tout le monde"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Tout le monde débat de savoir si cela se généralise. Ce débat est le signe que le niveau est atteint."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Tout le groupe voit ce fil. Mentionnez un Dev pour l'interroger. Il peut travailler ici pendant que d'autres fils sont en cours."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Tous les membres de cette organisation utilisent ce compte."
@@ -12566,6 +12606,9 @@ msgstr "Chargement de la revue..."
 msgid "Loading terminal scripts..."
 msgstr "Chargement des scripts de terminal..."
 
+msgid "Loading the conversation"
+msgstr "Chargement de la conversation"
+
 msgid "Loading usage history…"
 msgstr "Chargement de l'historique d'utilisation…"
 
@@ -13038,6 +13081,12 @@ msgstr "Fusion en cours…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Message à {devName} sur cette tâche"
+
+msgid "Message {devName} in this thread"
+msgstr "Message à {devName} dans ce fil"
+
 msgid "Message {name}…"
 msgstr "Message à {name}…"
 
@@ -13055,6 +13104,12 @@ msgstr "Message dans un canal"
 
 msgid "Message not found"
 msgstr "Message introuvable"
+
+msgid "Message this thread"
+msgstr "Message dans ce fil"
+
+msgid "Message this thread, or @{groupDevName} to ask its Dev"
+msgstr "Message dans ce fil, ou @{groupDevName} pour interroger le Dev du groupe"
 
 msgid "Message..."
 msgstr "Message..."
@@ -13499,6 +13554,13 @@ msgstr "mise à jour requise"
 msgid "Needs update"
 msgstr "Mise à jour requise"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "a besoin de vous"
+
+msgid "Needs you"
+msgstr "A besoin de vous"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Vous attend"
@@ -13660,6 +13722,12 @@ msgstr "Nouveau terminal"
 
 msgid "New Terminal"
 msgstr "Nouveau terminal"
+
+msgid "New thread"
+msgstr "Nouveau fil"
+
+msgid "New thread with {title}"
+msgstr "Nouveau fil avec {title}"
 
 msgid "New view"
 msgstr "Nouvelle vue"
@@ -14401,6 +14469,9 @@ msgstr "Aucun thème trouvé."
 
 msgid "No themes were imported"
 msgstr "Aucun thème n'a été importé"
+
+msgid "No threads yet."
+msgstr "Aucun fil pour l'instant."
 
 msgid "No token found. Try again."
 msgstr "Aucun jeton trouvé. Réessayez."
@@ -15249,6 +15320,9 @@ msgstr "Ouvrir dans {0}"
 msgid "Open in {app}"
 msgstr "Ouvrir dans {app}"
 
+msgid "Open in a tab"
+msgstr "Ouvrir dans un onglet"
+
 msgid "Open in Any IDE"
 msgstr "Ouvrir dans n'importe quel IDE"
 
@@ -15506,6 +15580,9 @@ msgstr "Ouvrir la fenêtre de création d'espace de travail"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Ouvrez le nouvel espace de travail pour voir chaque discussion. Une discussion qui n'a pas été déplacée se trouve toujours dans l'espace de travail d'origine."
+
+msgid "Open the original"
+msgstr "Ouvrir l'original"
 
 msgid "Open the original workspace"
 msgstr "Ouvrir l’espace de travail d’origine"
@@ -19656,6 +19733,9 @@ msgstr "Auto-hébergé"
 msgid "Send"
 msgstr "Envoyer"
 
+msgid "Send a message first, then add the files"
+msgstr "Envoyez d'abord un message, puis ajoutez les fichiers"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Envoyez une invitation à rejoindre {organizationName}. Elle expire dans 48 heures."
 
@@ -21133,6 +21213,9 @@ msgstr "Démarre une nouvelle session dans cet espace de travail"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Démarrera en {label} à son prochain réveil"
+
+msgid "Starts when one finishes"
+msgstr "Commence quand un autre se termine"
 
 msgid "State"
 msgstr "État"
@@ -23042,8 +23125,14 @@ msgstr "Effort de raisonnement approfondi"
 msgid "Thought for a few seconds"
 msgstr "A réfléchi quelques secondes"
 
+msgid "Thread"
+msgstr "Fil"
+
 msgid "Thread not found"
 msgstr "Fil introuvable"
+
+msgid "Threads"
+msgstr "Fils"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Trois étapes · touche packages/ui et apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Non classé"
 msgid "Unranked until {0} days carry usage."
 msgstr "Non classé tant que {0} jours n'ont pas d'activité."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "non lu"
+
 msgid "Unresolve"
 msgstr "Rouvrir"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Attente de la sortie du terminal terminée"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "En attente"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "En attente du CPU {0} % de la dernière minute"
@@ -24638,6 +24735,9 @@ msgstr "Quel problème cherchez-vous à résoudre ?"
 
 msgid "What shipped"
 msgstr "Ce qui a été livré"
+
+msgid "What should {devName} do?"
+msgstr "Que doit faire {devName} ?"
 
 msgid "What should run automatically?"
 msgstr "Qu'est-ce qui doit s'exécuter automatiquement ?"
@@ -25002,6 +25102,9 @@ msgstr "Écrire une réponse"
 msgid "Write a reply…"
 msgstr "Écrire une réponse…"
 
+msgid "Write about this task"
+msgstr "Écrivez à propos de cette tâche"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Rédige la documentation de la partie sur laquelle tout le monde pose des questions…"
 
@@ -25224,6 +25327,9 @@ msgstr "Vous devez faire partie d'une organisation pour utiliser les intégratio
 
 msgid "You should be a member of at least one team"
 msgstr "Vous devez être membre d'au moins une équipe"
+
+msgid "You started this thread"
+msgstr "Vous avez lancé ce fil"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
