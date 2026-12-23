@@ -13,6 +13,8 @@ import { anchorAttachments } from "../../../lib/attachments/attachments";
 import { getObject, putObject } from "../../../lib/r2";
 import { TRANSFER_ONLY } from "../../attachment/resolvable";
 import { publishChats } from "../publish";
+import { publishIn } from "../threads/place";
+import { touchThread } from "../threads/threads";
 import { messageView, toUser } from "../views";
 
 /** As large a file as a Dev shares in a chat. */
@@ -31,7 +33,7 @@ export const textWithFile = (text: string, file: FileRow | undefined) =>
 	file ? [text, fileNote(file)].filter(Boolean).join("\n") : text;
 
 /**
- * A file a Dev shares in its turn's chat, as a message of its own. Null when
+ * A file a Dev shares in its turn's chat or thread, as a message of its own. Null when
  * the turn may not post: it ended, a newer message replaced it, or it
  * answers another Dev.
  */
@@ -74,6 +76,7 @@ export async function shareDevFile(
 		.insert(chatsMessages)
 		.values({
 			groupId: row.turn.groupId,
+			threadId: row.turn.threadId,
 			authorAgentId: row.turn.agentId,
 			turnId: row.turn.id,
 			text: input.text,
@@ -87,11 +90,12 @@ export async function shareDevFile(
 		organizationId: row.organizationId,
 		fileIds: [file.id],
 	});
-	publishChats(chatsGroupChannel(row.turn.groupId), {
+	publishIn(row.turn, {
 		type: "message.created",
 		message: await messageView(message),
 		task: null,
 	});
+	await touchThread(row.turn);
 	return { fileId: file.id };
 }
 

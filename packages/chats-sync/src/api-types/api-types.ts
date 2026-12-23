@@ -84,9 +84,57 @@ export interface ApiGroupDev {
 	addedBy: string | null;
 }
 
+/** A conversation of its own in a chat, which every member can open: one a person started, a task's, or a trigger's. */
+export interface ApiSession {
+	id: string;
+	groupId: string;
+	/** Null for a task's session, which goes by the task's title. */
+	title: string | null;
+	taskId: string | null;
+	automationId: string | null;
+	/** The event that opened it. */
+	automationRunId: string | null;
+	/** The Dev that answers without a mention; null in a task's session, where the task's Dev does, and when nobody does. */
+	devId: string | null;
+	createdBy: string | null;
+	createdByDevId: string | null;
+	lastActiveAt: string;
+	createdAt: string;
+	/** The Devs' turns that wait or run in it now. */
+	turns: { turnId: string; devId: string; status: "queued" | "running" }[];
+	/** The open questions in it, and whom each is for; null is anyone. */
+	questions: { id: string; forUserId: string | null }[];
+	/** The viewer's unread messages, up to 99; 0 in a session they never opened. */
+	unread: number;
+}
+
+/** A page of a chat's sessions, the one used last first. */
+export interface ApiSessionPage {
+	sessions: ApiSession[];
+	hasMore: boolean;
+}
+
+/** What starting a session returns: it, and the message that opened it. */
+export interface StartedSession {
+	session: ApiSession;
+	message: ApiMessage;
+	ambiguousMentions?: string[];
+}
+
+/** How far the viewer has read a session. */
+export interface ApiSessionRead {
+	groupId: string;
+	sessionId: string;
+	messageId: string;
+	/** The read message's time, which orders reads. */
+	messageAt: string;
+}
+
 export interface ApiMessage {
 	id: string;
 	groupId: string;
+	/** The session it is in; absent in the chat's main conversation. */
+	sessionId?: string;
 	authorId: string | null;
 	authorDevId: string | null;
 	text: string;
@@ -300,6 +348,8 @@ export interface Bootstrap {
 	briefs?: ApiChatBrief[];
 	/** The turns running now in the person's chats, so an app that just started can follow them; absent from older servers. */
 	runningTurns?: ApiRunningTurn[];
+	/** Each chat's latest sessions, the one used last first; absent while the viewer's organization has none. */
+	sessions?: ApiSession[];
 }
 
 /** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
@@ -579,6 +629,16 @@ export type TurnEndReason =
 
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
+	| { type: "session.created"; session: ApiSession }
+	/** What happened in a session. Apps from before sessions drop it: they would show it in the main conversation. */
+	| {
+			type: "session.event";
+			groupId: string;
+			sessionId: string;
+			event: RealtimeEvent;
+	  }
+	/** On the user's channel: they read a session on some device. */
+	| { type: "session.read"; read: ApiSessionRead }
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
 	| ({ type: "message.created"; endsTurn?: boolean } & SentMessage)
 	/** Only the message goes: a task or app it carried stays. */

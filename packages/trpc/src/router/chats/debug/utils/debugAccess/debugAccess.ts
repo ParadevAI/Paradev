@@ -30,6 +30,7 @@ export async function findDebugAccess(query: {
 	userId: string;
 	groupId: string;
 	devId: string;
+	sessionId?: string;
 }): Promise<DebugAccess> {
 	const [row] = await db
 		.select({
@@ -69,6 +70,9 @@ export async function findDebugAccess(query: {
 			and(
 				eq(chatsSessions.groupId, chatsGroupMembers.groupId),
 				eq(chatsSessions.agentId, query.devId),
+				query.sessionId
+					? eq(chatsSessions.threadId, query.sessionId)
+					: isNull(chatsSessions.threadId),
 				isNull(chatsSessions.archivedAt),
 				eq(chatsSessions.kind, "chat"),
 			),

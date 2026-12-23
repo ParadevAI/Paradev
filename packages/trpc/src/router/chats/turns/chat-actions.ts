@@ -20,6 +20,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
 import { stepTriggers } from "../devAutomations/ownTriggers";
 import { reportEvent } from "../eventMessages";
+import { inPlace } from "../threads/place";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { postDevMessage, postDevNote } from "./engine";
@@ -125,7 +126,7 @@ async function postOwnerCard(
 		.from(chatsQuestions)
 		.where(
 			and(
-				eq(chatsQuestions.groupId, claims.groupId),
+				inPlace(chatsQuestions, claims),
 				eq(chatsQuestions.agentId, claims.agentId),
 				eq(chatsQuestions.forUserId, card.answerer),
 				eq(chatsQuestions.title, card.title),

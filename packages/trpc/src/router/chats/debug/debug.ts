@@ -11,14 +11,16 @@ import { sessionLogTicket } from "./sessionLog";
 import { turnTrace } from "./turnTrace";
 import { findDebugAccess } from "./utils/debugAccess";
 
+/** Without `sessionId`, the Dev's memory of the chat's main conversation. */
 const devInput = z.object({
 	groupId: z.string().uuid(),
 	devId: z.string().uuid(),
+	sessionId: z.string().uuid().optional(),
 });
 
 /** The person is in the chat, in the organization they act in, and may debug the Dev (see `findDebugAccess`). */
 async function assertDebugAccess(
-	query: { userId: string; groupId: string; devId: string },
+	query: Parameters<typeof findDebugAccess>[0],
 	activeOrganizationId: string,
 ) {
 	const access = await findDebugAccess(query);

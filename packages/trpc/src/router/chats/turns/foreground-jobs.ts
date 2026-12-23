@@ -1,6 +1,7 @@
 import { db } from "@superset/db/client";
 import { chatsJobs } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
+import type { Place } from "../threads/place";
 import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 import { openRow } from "./sessions";
@@ -13,9 +14,9 @@ import { openRow } from "./sessions";
  */
 export async function stopFunctionTurnProcesses(
 	deps: TurnDeps,
-	turn: { agentId: string; groupId: string },
+	turn: { agentId: string } & Place,
 ): Promise<string[]> {
-	const session = await openRow(turn.agentId, turn.groupId);
+	const session = await openRow(turn.agentId, turn);
 	if (!session) return [];
 	const box = await boxClientIfUp(deps, turn.agentId);
 	if (!box) return [];

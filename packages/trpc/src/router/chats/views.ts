@@ -147,6 +147,7 @@ export const toMessage = (
 ): ApiMessage => ({
 	id: message.id,
 	groupId: message.groupId,
+	...(message.threadId ? { sessionId: message.threadId } : {}),
 	authorId: message.authorId,
 	authorDevId: message.authorAgentId,
 	text: message.text,
@@ -172,7 +173,9 @@ export const toMessage = (
 	at: message.createdAt.toISOString(),
 });
 
-async function mentionNames(texts: string[]): Promise<Map<string, string>> {
+export async function mentionNames(
+	texts: string[],
+): Promise<Map<string, string>> {
 	const refs = texts.flatMap(parseMentionTokens);
 	const userIds = [
 		...new Set(refs.flatMap((ref) => (ref.kind === "user" ? [ref.id] : []))),
