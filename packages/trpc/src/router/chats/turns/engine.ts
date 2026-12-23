@@ -1158,6 +1158,8 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 			and(
 				inPlace(reply, message),
 				eq(reply.authorAgentId, agentId),
+				// A trigger's event is posted as the Dev.
+				isNull(reply.automationRunId),
 				// A message sent here from the main conversation starts a turn: it is no reply.
 				notExists(
 					db

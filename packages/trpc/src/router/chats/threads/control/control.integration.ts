@@ -401,6 +401,30 @@ test("a message sent to a thread keeps the person's message it cut off there", a
 	expect(input).toContain("- Person 0: Pay the rent");
 });
 
+test("an event that comes into a thread between two messages is no reply to the first", async () => {
+	const dev = await devOf(owner);
+	const said = (text: string) => ({ authorAgentId: dev.agentId, text });
+	const { thread } = await openThread(
+		{
+			groupId: dev.groupId,
+			agentId: dev.agentId,
+			title: "Fix the deploy",
+			automationRunId: crypto.randomUUID(),
+		},
+		{ ...said("The deploy failed"), automationRunId: crypto.randomUUID() },
+	);
+	const place = { groupId: dev.groupId, threadId: thread.id };
+	await owner.chats.sendMessage({ ...place, text: "Is it the database?" });
+	await db.insert(chatsMessages).values({
+		...place,
+		...said("The deploy failed again"),
+		automationRunId: crypto.randomUUID(),
+	});
+	await owner.chats.sendMessage({ ...place, text: "Or the network?" });
+	const input = await inputOf((await turnsIn(thread.id)).at(-1)?.id);
+	expect(input).toContain("- Person 0: Is it the database?");
+});
+
 test("in a group a member's own Dev is not driven by another person, and a thread with no Dev only gets the message", async () => {
 	const dev = await groupsDev();
 	const theirs = await devOf(member);
