@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { orgConnection, userConnection } from "../../lib/connectors";
 import { personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "./utils";
 
 export function getConnectionProcedure<R>(
@@ -65,6 +66,7 @@ export function disconnectProcedure(
 						eq(connections.connector, connector),
 					),
 				);
+			await takeBackLostPlugins({ organizationId: input.organizationId });
 
 			return { success: true };
 		});

@@ -14,6 +14,7 @@ import { and, eq, isNull, notExists, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { posthog } from "../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
+import { lapsedAccountOf } from "../../chats/devAutomations/utils/lentAccount";
 import { publishAutomationsChanged } from "../../chats/devAutomations/utils/publishAutomationsChanged";
 import { failRunEvent, postEventMessage } from "../../chats/eventMessages";
 import { threadsOn } from "../../chats/threads/flag";
@@ -45,7 +46,7 @@ type Refusal = {
 	message: string;
 };
 
-/** `ownerUserId`: whose plugins and connections the Dev has; null for a group's Dev, which has none. */
+/** `ownerUserId`: whose plugins and connections the Dev has; null for a group's Dev, which has the ones members turned on for it. */
 type DevFacts = {
 	ok: true;
 	organizationId: string;
@@ -63,7 +64,7 @@ const refuse = (code: Refusal["code"], message: string): Refusal => ({
 });
 
 /** The role in the chat of a member who is still in its organization. */
-async function roleIn(userId: string, groupId: string) {
+export async function roleIn(userId: string, groupId: string) {
 	const [row] = await db
 		.select({ role: chatsGroupMembers.role })
 		.from(chatsGroupMembers)
@@ -215,7 +216,9 @@ async function startRun(
 		? check.message
 		: check.organizationId !== automation.organizationId
 			? "The Dev is not in this automation's organization"
-			: null;
+			: cause.triggerId
+				? await lapsedAccountOf(automation, { triggerId: cause.triggerId })
+				: null;
 	const error = refusal ?? (deps ? null : "Devs do not run here");
 	if (error !== null || !deps || !check.ok) {
 		const [run] = await db

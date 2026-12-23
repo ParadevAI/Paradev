@@ -1284,8 +1284,8 @@ msgstr "Cuentas de {name}"
 msgid "{name} asks"
 msgstr "{name} pregunta"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} pertenece al grupo y no usa los plugins de nadie."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} pertenece al grupo. Activa uno de tus plugins y todos aquí podrán hacer que {name} actúe en tu nombre ahí."
 
 msgid "{name} can't take messages now."
 msgstr "{name} no puede recibir mensajes ahora."
@@ -1455,6 +1455,12 @@ msgstr "{percent} usado"
 
 msgid "{period} days"
 msgstr "{period} días"
+
+msgid "{person}'s, for everyone here"
+msgstr "De {person}, para todos aquí"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "De {person}, tiene que volver a conectarlo"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Se unió {joined}"
@@ -6643,6 +6649,9 @@ msgstr "No se pudo cambiar el color del grupo"
 msgid "Couldn't change the machine size: {0}"
 msgstr "No se pudo cambiar el tamaño de la máquina: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "No se pudo cambiar el plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "No se pudo cambiar el disparador"
 
@@ -6791,6 +6800,9 @@ msgstr "No se pudieron cargar los eventos."
 
 msgid "Couldn't load the instructions."
 msgstr "No se pudieron cargar las instrucciones."
+
+msgid "Couldn't load the plugins."
+msgstr "No se pudieron cargar los plugins."
 
 msgid "Couldn't load the thread."
 msgstr "No se pudo cargar el hilo."
@@ -8944,6 +8956,12 @@ msgstr "Todo el mundo discute si esto se generaliza. Esa discusión es la señal
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Todo el grupo ve este hilo. Menciona a un Dev para preguntarle. Puede trabajar aquí mientras otros hilos siguen en curso."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Todos en este grupo podrán hacer que {devName} actúe en tu nombre en {appName}: leer lo que tú ves ahí y hacer cambios en tu nombre. Tú o el propietario del grupo podéis desactivarlo aquí."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Todos en este grupo podrán hacer que {devName} actúe en tu nombre en Paradev: en tus equipos, en tus proyectos y con cargo a tu cuenta. Tú o el propietario del grupo podéis desactivarlo aquí."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Todos en esta organización usan esta cuenta."
@@ -12119,6 +12137,9 @@ msgstr "hace menos de un minuto"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "¿Permitir que un agente use tus sesiones de {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "¿Permitir que todos aquí usen tu {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Permitir que actúe en Paradev en tu nombre"
@@ -16350,6 +16371,9 @@ msgstr "Invitaciones pendientes"
 
 msgid "People"
 msgstr "Personas"
+
+msgid "People added to this group later can use it too."
+msgstr "Las personas que se añadan a este grupo más adelante también podrán usarlo."
 
 msgid "People and Devs"
 msgstr "Personas y Devs"
@@ -23504,6 +23528,9 @@ msgstr "Puedes volver a activarlo en Configuración → General."
 msgid "Turn off"
 msgstr "Desactivar"
 
+msgid "Turn on"
+msgstr "Activar"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Activa “Permitir el acceso remoto a este dispositivo a través del relay”"
 
@@ -25414,6 +25441,9 @@ msgstr "Tu cuenta no es miembro de la organización de este enlace."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Tus cuentas están en Configuración → Agentes"
 
+msgid "Your accounts it can use:"
+msgstr "Tus cuentas que puede usar:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Tu agente puede abrir cualquier página y recorrerla con los comandos superset browser. Usa el panel que estás mirando, así que ves cada paso."
 
@@ -25595,6 +25625,12 @@ msgstr "Tu espacio de trabajo no ha cambiado. Puedes trasladarlo de nuevo en uno
 
 msgid "Your workspaces"
 msgstr "Tus espacios de trabajo"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Tuyo, vuelve a conectarlo en Plugins"
+
+msgid "Yours, for everyone here"
+msgstr "Tuyo, para todos aquí"
 
 msgid "Zap"
 msgstr "Rayo"

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/core";
+import { ownedByGroup } from "@superset/chats-core";
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsModelUsage, chatsTurns } from "@superset/db/schema";
 import {
@@ -19,6 +20,7 @@ import {
 	triggerApps,
 	updateTrigger,
 } from "../devAutomations/ownTriggers";
+import { lentPlugins, PARADEV_APP } from "../lentPlugins/lentPlugins";
 import {
 	chatTaskDetail,
 	commentOnChatTask,
@@ -625,7 +627,21 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 	}
 	if (path === "/cli/members") {
 		const { people, devs } = await chatForDev(claims, 1);
-		return json(200, { people, devs });
+		const lent = await lentPlugins(devs.map((dev) => dev.id));
+		const lentTo = (devId: string) =>
+			lent.flatMap(({ agentId, app }) => (agentId === devId ? [app] : []));
+		return json(200, {
+			people,
+			devs: devs.map((dev) =>
+				ownedByGroup(dev)
+					? {
+							...dev,
+							paradevAccess: lentTo(dev.id).includes(PARADEV_APP),
+							plugins: lentTo(dev.id).filter((app) => app !== PARADEV_APP),
+						}
+					: dev,
+			),
+		});
 	}
 	return json(404, { code: "not_found", message: "Unknown route" });
 }

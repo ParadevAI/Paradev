@@ -1284,8 +1284,8 @@ msgstr "{name} 帳號"
 msgid "{name} asks"
 msgstr "{name} 請求確認"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} 屬於群組，不使用任何人的外掛。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} 屬於群組。開啟你的一個外掛程式後，這裡的所有人都可以讓 {name} 在其中以你的身分操作。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前無法接收訊息。"
@@ -1455,6 +1455,12 @@ msgstr "已使用 {percent}"
 
 msgid "{period} days"
 msgstr "{period} 天"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} 的，供這裡的所有人使用"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 的，需要對方重新連接"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入於{joined}"
@@ -6643,6 +6649,9 @@ msgstr "無法變更群組顏色"
 msgid "Couldn't change the machine size: {0}"
 msgstr "無法變更機器規格：{0}"
 
+msgid "Couldn't change the plugin"
+msgstr "無法變更外掛程式"
+
 msgid "Couldn't change the trigger"
 msgstr "無法變更觸發器"
 
@@ -6791,6 +6800,9 @@ msgstr "無法載入事件。"
 
 msgid "Couldn't load the instructions."
 msgstr "無法載入指示。"
+
+msgid "Couldn't load the plugins."
+msgstr "無法載入外掛程式。"
 
 msgid "Couldn't load the thread."
 msgstr "無法載入討論串。"
@@ -8944,6 +8956,12 @@ msgstr "所有人都在爭論這能否推廣。這場爭論本身就說明這一
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "群組中的所有人都能看到此討論串。提及 Dev 即可向它提問。其他討論串進行時，它也可以在這裡工作。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "開啟後，此群組中的所有人都可以讓 {devName} 在 {appName} 中以你的身分操作：讀取你能看到的內容，並以你的名義進行變更。你或群組擁有者可以在這裡關閉。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "開啟後，此群組中的所有人都可以讓 {devName} 在 Paradev 中以你的身分操作：使用你的電腦和專案，費用由你承擔。你或群組擁有者可以在這裡關閉。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "此組織中的所有人都使用此帳號。"
@@ -12119,6 +12137,9 @@ msgstr "不到一分鐘前"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "允許代理程式使用你的 {browserName} 登入資訊嗎？"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "允許這裡的所有人使用你的 {appName}？"
 
 msgid "Let it act in Paradev as you"
 msgstr "允許它以你的身分在 Paradev 中操作"
@@ -16350,6 +16371,9 @@ msgstr "待處理邀請"
 
 msgid "People"
 msgstr "人員"
+
+msgid "People added to this group later can use it too."
+msgstr "之後加入此群組的人也可以使用。"
 
 msgid "People and Devs"
 msgstr "成員和 Devs"
@@ -23504,6 +23528,9 @@ msgstr "可在「設定 → 通用」中重新開啟。"
 msgid "Turn off"
 msgstr "關閉"
 
+msgid "Turn on"
+msgstr "開啟"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "開啟「允許透過中繼遠端存取此裝置」"
 
@@ -25414,6 +25441,9 @@ msgstr "你的帳號不是此連結所屬組織的成員。"
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的帳戶在「設定 → 代理程式」中"
 
+msgid "Your accounts it can use:"
+msgstr "它可以使用的你的帳號："
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"
 
@@ -25595,6 +25625,12 @@ msgstr "你的工作區沒有變化。幾分鐘後可以再次移動。"
 
 msgid "Your workspaces"
 msgstr "你的工作區"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "你的，請在「外掛」中重新連接"
+
+msgid "Yours, for everyone here"
+msgstr "你的，供這裡的所有人使用"
 
 msgid "Zap"
 msgstr "閃電"

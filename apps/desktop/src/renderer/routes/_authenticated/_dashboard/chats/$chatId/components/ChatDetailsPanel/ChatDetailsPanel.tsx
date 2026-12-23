@@ -32,6 +32,7 @@ import { ToolCards } from "./components/ToolCards";
 import { TriggerPage } from "./components/TriggerPage";
 import { TASK_UPDATES } from "./constants";
 import { useChatTriggers } from "./hooks/useChatTriggers";
+import { useGroupDevPlugins } from "./hooks/useGroupDevPlugins";
 import type { InfoPage } from "./types";
 
 interface ChatDetailsPanelProps {
@@ -96,6 +97,11 @@ export function ChatDetailsPanel({
 	const allTasks = tasksOf(state, chat.id);
 	const subscribe = chats?.live.subscribe ?? null;
 	const triggers = useChatTriggers({ chatId: chat.id, now, subscribe });
+	const groupPlugins = useGroupDevPlugins({
+		chatId: chat.id,
+		isGroup,
+		subscribe,
+	});
 	const pluginDevs = devs.filter((dev) => dev.plugins !== undefined);
 	const memoryDevs = devs.filter((dev) => canOpenFolder(dev, state.meId));
 	const named = devs.length > 1;
@@ -226,14 +232,14 @@ export function ChatDetailsPanel({
 									).length ?? null
 								}
 								plugins={
-									pluginDevs.length === 0
+									pluginDevs.length === 0 && !groupPlugins.data
 										? null
 										: pluginDevs.reduce(
 												(sum, dev) =>
 													sum +
 													(dev.plugins?.length ?? 0) +
 													(dev.paradevAccess ? 1 : 0),
-												0,
+												groupPlugins.data?.length ?? 0,
 											)
 								}
 								people={chat.memberIds.length}
@@ -263,7 +269,16 @@ export function ChatDetailsPanel({
 							/>
 						)}
 						{page === "plugins" && (
-							<ChatPluginsPage devs={devs} named={named} onSave={saveDev} />
+							<ChatPluginsPage
+								devs={devs}
+								named={named}
+								meId={state.meId}
+								isGroupOwner={chat.ownerIds.includes(state.meId)}
+								groupPlugins={groupPlugins.data}
+								hasGroupLoadError={groupPlugins.isError}
+								onReloadGroup={() => groupPlugins.refetch()}
+								onSave={saveDev}
+							/>
 						)}
 						{page === "memory" && (
 							<ChatMemoryPage

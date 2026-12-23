@@ -1,5 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { describeDev, renderMentions } from "@superset/chats-core";
+import {
+	describeDev,
+	ownedByGroup,
+	renderMentions,
+} from "@superset/chats-core";
 import { db, dbWs } from "@superset/db/client";
 import {
 	type ChatsTurnStopReason,
@@ -48,6 +52,7 @@ import { env } from "../../../env";
 import { posthog } from "../../../lib/analytics";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { settleTurnEvent } from "../eventMessages";
+import { lentPlugins, PARADEV_APP } from "../lentPlugins/lentPlugins";
 import { publishChats } from "../publish";
 import { cardInMainChat } from "../tasks/task-store";
 import {
@@ -80,7 +85,12 @@ import {
 	toQuestion,
 	toUser,
 } from "../views";
-import { devPlugins, mayUseParadev, turnApps } from "./app-access";
+import {
+	devPlugins,
+	lentTurnApps,
+	mayUseParadev,
+	turnApps,
+} from "./app-access";
 import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
@@ -2006,6 +2016,9 @@ async function turnChat(
 			.orderBy(desc(chatsMessages.createdAt))
 			.limit(RECENT_MESSAGES),
 	]);
+	const lent = await lentPlugins(
+		roster.filter((dev) => ownedByGroup(dev)).map((dev) => dev.id),
+	);
 	const names = new Map(roster.map((dev) => [dev.id, dev.name]));
 	const seenBefore = previous?.startedAt ?? null;
 	const readWhileRunning = new Set(joined.map((row) => row.messageId));
@@ -2020,6 +2033,13 @@ async function turnChat(
 						...(devPlugins(dev).length
 							? [`has its owner's ${devPlugins(dev).join(", ")}`]
 							: []),
+						...lent
+							.filter(({ agentId }) => agentId === dev.id)
+							.map(({ app, userName }) =>
+								app === PARADEV_APP
+									? `can act in Paradev as ${userName}`
+									: `has ${userName}'s ${app}`,
+							),
 					].join(", ")})`,
 			)
 			.join("\n"),
@@ -2048,6 +2068,8 @@ async function appsFor(agentId: string) {
 		.leftJoin(users, eq(users.id, chatsAgents.ownerUserId))
 		.where(eq(chatsAgents.id, agentId));
 	if (!row) return [];
+	if (ownedByGroup(row.agent))
+		return lentTurnApps(await lentPlugins([agentId]), env.NEXT_PUBLIC_WEB_URL);
 	return turnApps(
 		row.agent,
 		row.owner ? toUser(row.owner).displayName : null,

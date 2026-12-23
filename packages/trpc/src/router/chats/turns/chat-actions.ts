@@ -21,6 +21,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
 import { stepTriggers } from "../devAutomations/ownTriggers";
 import { reportEvent } from "../eventMessages";
+import { lentPlugins, PARADEV_APP } from "../lentPlugins/lentPlugins";
 import { openEvents } from "../threads/eventQueue";
 import { inPlace } from "../threads/place";
 import { devText } from "./box-api";
@@ -66,18 +67,24 @@ const CARD_VERB: Record<PluginConnectRequest["reason"], string> = {
 
 const DONE = "Done";
 
-/** The card that asks a Dev's owner to set up an app; picking its one option starts the next turn. */
+/**
+ * The card that asks the person whose access a Dev uses to set up an app; picking its one option starts the next turn.
+ * `serves`: a group's Dev gets its apps on the chat's Plugins page, for everyone in the group.
+ */
 export function connectCard(
 	request: PluginConnectRequest,
-	opts: { ownerUserId: string; link: string | null; devHasPlugin: boolean },
+	opts: {
+		ownerUserId: string;
+		link: string | null;
+		devHasPlugin: boolean;
+		serves?: "group";
+	},
 ): QuestionCard & { answerer: string } {
 	const app = request.connectorLabel;
 	const verb = CARD_VERB[request.reason];
 	const answer = verb === "Connect" ? CONNECTED : DONE;
 	const where = opts.link ? `at ${opts.link}` : "in Plugins";
-	const switchOn = opts.devHasPlugin
-		? ""
-		: " and switch it on for me in my settings";
+	const switchOn = opts.devHasPlugin ? "" : ` and ${switchItOn(opts.serves)}`;
 	return {
 		kind: "select",
 		title: `${verb} ${app} so I can go on`,
@@ -87,21 +94,31 @@ export function connectCard(
 	};
 }
 
+const switchItOn = (serves?: "group", it = "it") =>
+	serves === "group"
+		? `turn ${it} on for me on this chat's Plugins page, where everyone here can then have me act as you`
+		: `switch ${it} on for me in my settings`;
+
 /** A plugin ready for the owner that the Dev doesn't have: the owner switches it on in the Dev's settings. */
 export function switchOnCard(
 	label: string,
 	ownerUserId: string,
+	serves?: "group",
 ): QuestionCard & { answerer: string } {
 	return {
 		kind: "select",
 		title: `Switch on ${label} for me so I can go on`,
-		body: `Switch on ${label} for me in my settings, then pick ${DONE}.`,
+		body:
+			serves === "group"
+				? `T${switchItOn(serves, label).slice(1)}. Then pick ${DONE}.`
+				: `Switch on ${label} for me in my settings, then pick ${DONE}.`,
 		options: [{ label: DONE }],
 		answerer: ownerUserId,
 	};
 }
 
-async function devOf(claims: BoxClaims) {
+/** The Dev, with who sets up a plugin for it: its owner, or the member whose plugin or whose Paradev it uses. */
+async function devOf(claims: BoxClaims, plugin: string) {
 	const [agent] = await db
 		.select({
 			ownerUserId: chatsAgents.ownerUserId,
@@ -110,13 +127,28 @@ async function devOf(claims: BoxClaims) {
 		})
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
-	if (!agent?.ownerUserId)
-		throw new Error("This Dev has no owner to set up apps");
-	return { ...agent, ownerUserId: agent.ownerUserId };
+	if (!agent) throw new Error("This Dev is gone");
+	const { organizationId, ownerUserId } = agent;
+	if (ownerUserId)
+		return {
+			organizationId,
+			personId: ownerUserId,
+			hasPlugin: agent.plugins.includes(plugin),
+		};
+	const lent = await lentPlugins([claims.agentId]);
+	const lenders = new Map(lent.map(({ app, userId }) => [app, userId]));
+	const personId = lenders.get(plugin) ?? lenders.get(PARADEV_APP);
+	if (!personId) throw new Error("No member has this app turned on for you");
+	return {
+		organizationId,
+		personId,
+		hasPlugin: lenders.has(plugin),
+		serves: "group" as const,
+	};
 }
 
 /**
- * Posts a card for the Dev's owner and lets go of it, so the turn can end and the answer start the next.
+ * Posts a card for the person who sets up the Dev's apps and lets go of it, so the turn can end and the answer start the next.
  * The same card still open is enough: its answer starts the next turn, and this one answers the chat.
  */
 async function postOwnerCard(
@@ -151,13 +183,14 @@ async function showConnectCard(
 	claims: BoxClaims,
 	request: PluginConnectRequest,
 ): Promise<ConnectCardState> {
-	const agent = await devOf(claims);
+	const dev = await devOf(claims, request.plugin);
 	return postOwnerCard(
 		claims,
 		connectCard(request, {
-			ownerUserId: agent.ownerUserId,
-			link: ownConnectLink(request, agent.organizationId),
-			devHasPlugin: agent.plugins.includes(request.plugin),
+			ownerUserId: dev.personId,
+			link: ownConnectLink(request, dev.organizationId),
+			devHasPlugin: dev.hasPlugin,
+			serves: dev.serves,
 		}),
 	);
 }
@@ -166,9 +199,12 @@ async function showSwitchOnCard(
 	claims: BoxClaims,
 	ready: ReadyPlugin,
 ): Promise<SwitchOnState> {
-	const agent = await devOf(claims);
-	if (agent.plugins.includes(ready.plugin)) return "on";
-	return postOwnerCard(claims, switchOnCard(ready.label, agent.ownerUserId));
+	const dev = await devOf(claims, ready.plugin);
+	if (dev.hasPlugin) return "on";
+	return postOwnerCard(
+		claims,
+		switchOnCard(ready.label, dev.personId, dev.serves),
+	);
 }
 
 function aborted(signal: AbortSignal) {

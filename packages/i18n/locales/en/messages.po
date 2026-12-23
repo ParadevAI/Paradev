@@ -1284,8 +1284,8 @@ msgstr "{name} accounts"
 msgid "{name} asks"
 msgstr "{name} asks"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} belongs to the group and uses no one's plugins."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
 
 msgid "{name} can't take messages now."
 msgstr "{name} can't take messages now."
@@ -1455,6 +1455,12 @@ msgstr "{percent} used"
 
 msgid "{period} days"
 msgstr "{period} days"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person}'s, for everyone here"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person}'s, they need to connect it again"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Joined {joined}"
@@ -6643,6 +6649,9 @@ msgstr "Couldn't change the group color"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Couldn't change the machine size: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Couldn't change the plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Couldn't change the trigger"
 
@@ -6791,6 +6800,9 @@ msgstr "Couldn't load the events."
 
 msgid "Couldn't load the instructions."
 msgstr "Couldn't load the instructions."
+
+msgid "Couldn't load the plugins."
+msgstr "Couldn't load the plugins."
 
 msgid "Couldn't load the thread."
 msgstr "Couldn't load the thread."
@@ -8944,6 +8956,12 @@ msgstr "Everyone argues about whether this generalizes. That argument is the sig
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Everyone in this organization uses this account."
@@ -12119,6 +12137,9 @@ msgstr "less than a minute ago"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Let an agent use your {browserName} logins?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Let everyone here use your {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Let it act in Paradev as you"
@@ -16350,6 +16371,9 @@ msgstr "Pending Invitations"
 
 msgid "People"
 msgstr "People"
+
+msgid "People added to this group later can use it too."
+msgstr "People added to this group later can use it too."
 
 msgid "People and Devs"
 msgstr "People and Devs"
@@ -23504,6 +23528,9 @@ msgstr "Turn it back on in Settings → General."
 msgid "Turn off"
 msgstr "Turn off"
 
+msgid "Turn on"
+msgstr "Turn on"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Turn on “Allow remote access to this device via relay”"
 
@@ -25414,6 +25441,9 @@ msgstr "Your account is not a member of the organization this link is for."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Your accounts are in Settings → Agents"
 
+msgid "Your accounts it can use:"
+msgstr "Your accounts it can use:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 
@@ -25595,6 +25625,12 @@ msgstr "Your workspace is unchanged. You can move it again in a few minutes."
 
 msgid "Your workspaces"
 msgstr "Your workspaces"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Yours, connect it again in Plugins"
+
+msgid "Yours, for everyone here"
+msgstr "Yours, for everyone here"
 
 msgid "Zap"
 msgstr "Zap"

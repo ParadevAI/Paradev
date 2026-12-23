@@ -65,7 +65,7 @@ async function toolFailed(answer: Response): Promise<boolean> {
 	});
 }
 
-/** One of the owner's Paradev plugins for a Dev's box, run with the owner's connection. */
+/** A Paradev plugin for a Dev's box, run with the connection of its owner, or of the member who turned it on for a group's Dev. */
 async function handle(
 	request: Request,
 	{ params }: RouteParams,
@@ -128,7 +128,7 @@ async function handle(
 		return error instanceof McpOwnerError
 			? refused(
 					"forbidden",
-					"This Dev's owner can't be used in this organization",
+					"The person whose access this Dev uses can't be used in this organization",
 					403,
 				)
 			: refused(

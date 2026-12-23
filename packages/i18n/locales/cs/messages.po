@@ -1284,8 +1284,8 @@ msgstr "Účty {name}"
 msgid "{name} asks"
 msgstr "{name} se ptá"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} patří skupině a nepoužívá ničí pluginy."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} patří skupině. Zapněte některý ze svých pluginů a všichni tady pak mohou {name} požádat, aby v něm jednal vaším jménem."
 
 msgid "{name} can't take messages now."
 msgstr "{name} teď nemůže přijímat zprávy."
@@ -1455,6 +1455,12 @@ msgstr "Využito {percent}"
 
 msgid "{period} days"
 msgstr "Dní: {period}"
+
+msgid "{person}'s, for everyone here"
+msgstr "Účet: {person}, pro všechny tady"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Účet: {person}, je potřeba ho znovu připojit"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Připojeno {joined}"
@@ -6643,6 +6649,9 @@ msgstr "Barvu skupiny se nepodařilo změnit"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Velikost stroje se nepodařilo změnit: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Plugin se nepodařilo změnit"
+
 msgid "Couldn't change the trigger"
 msgstr "Spouštěč se nepodařilo změnit"
 
@@ -6791,6 +6800,9 @@ msgstr "Události se nepodařilo načíst."
 
 msgid "Couldn't load the instructions."
 msgstr "Pokyny se nepodařilo načíst."
+
+msgid "Couldn't load the plugins."
+msgstr "Pluginy se nepodařilo načíst."
 
 msgid "Couldn't load the thread."
 msgstr "Vlákno se nepodařilo načíst."
@@ -8944,6 +8956,12 @@ msgstr "Všichni se dohadují, jestli se to dá zobecnit. Právě ten spor je zn
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Toto vlákno vidí všichni ve skupině. Chcete-li se zeptat Dev, zmiňte ho. Může tu pracovat, zatímco běží další vlákna."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Kdokoli v této skupině pak může {devName} požádat, aby v {appName} jednal vaším jménem: četl, co tam vidíte, a prováděl změny pod vaším jménem. Vypnout to tady můžete vy nebo vlastník skupiny."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Kdokoli v této skupině pak může {devName} požádat, aby v Paradev jednal vaším jménem: na vašich počítačích, ve vašich projektech a na váš účet. Vypnout to tady můžete vy nebo vlastník skupiny."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Všichni v této organizaci používají tento účet."
@@ -12119,6 +12137,9 @@ msgstr "před méně než minutou"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Povolit agentovi používat vaše přihlášení z {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Povolit všem tady používat váš {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Dovolit mu jednat v Paradev vaším jménem"
@@ -16350,6 +16371,9 @@ msgstr "Čekající pozvánky"
 
 msgid "People"
 msgstr "Lidé"
+
+msgid "People added to this group later can use it too."
+msgstr "Používat to budou moci i lidé, kteří budou do této skupiny přidáni později."
 
 msgid "People and Devs"
 msgstr "Lidé a Devs"
@@ -23504,6 +23528,9 @@ msgstr "Znovu ho můžete zapnout v Nastavení → Obecné."
 msgid "Turn off"
 msgstr "Vypnout"
 
+msgid "Turn on"
+msgstr "Zapnout"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zapněte „Povolit vzdálený přístup k tomuto zařízení přes relay“"
 
@@ -25414,6 +25441,9 @@ msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Vaše účty jsou v Nastavení → Agenti"
 
+msgid "Your accounts it can use:"
+msgstr "Vaše účty, které může používat:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."
 
@@ -25595,6 +25625,12 @@ msgstr "Váš pracovní prostor se nezměnil. Můžete ho přesunout znovu za p�
 
 msgid "Your workspaces"
 msgstr "Vaše pracovní prostory"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Váš, připojte ho znovu v části Pluginy"
+
+msgid "Yours, for everyone here"
+msgstr "Váš, pro všechny tady"
 
 msgid "Zap"
 msgstr "Blesk"

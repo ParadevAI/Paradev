@@ -25,8 +25,10 @@ import {
 	type Model,
 } from "@superset_sh/harness/embed/ai";
 import {
+	BY_MEMBER,
 	connectCardExtension,
 	helperAppsExtension,
+	LENDING_MEMBER,
 	mayHaveRunText,
 	pluginsSearchNoteExtension,
 	replayRule,
@@ -586,6 +588,8 @@ export async function runTurnStep(
 			: undefined;
 	const deferredTools =
 		input.apps !== undefined || subagents !== undefined || !!input.background;
+	const { identity } = definition.instructions;
+	const servesGroup = identity?.kind === "group" || identity?.kind === "added";
 	const extensions: InlineExtension[] = [
 		...(pdevEmbedResources({
 			host: box,
@@ -636,7 +640,9 @@ export async function runTurnStep(
 					input.apps.extension,
 				]
 			: []),
-		...(input.apps && helper ? [helperAppsExtension()] : []),
+		...(input.apps && helper
+			? [helperAppsExtension(servesGroup ? LENDING_MEMBER : undefined)]
+			: []),
 		...(input.apps && !helper
 			? [
 					connectCardExtension({
@@ -644,12 +650,14 @@ export async function runTurnStep(
 						onAsked: () => {
 							asked = true;
 						},
+						who: servesGroup ? LENDING_MEMBER : undefined,
 					}),
 					switchOnCardExtension({
 						switchOn: personWaiting ? chat?.switchOn : undefined,
 						onAsked: () => {
 							asked = true;
 						},
+						by: servesGroup ? BY_MEMBER : undefined,
 					}),
 					pluginsSearchNoteExtension({
 						devPlugins: new Set(
@@ -657,6 +665,7 @@ export async function runTurnStep(
 								app.plugin ? [app.plugin] : [],
 							),
 						),
+						who: servesGroup ? BY_MEMBER.who : undefined,
 					}),
 				]
 			: []),

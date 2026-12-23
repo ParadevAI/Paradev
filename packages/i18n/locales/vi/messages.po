@@ -1284,8 +1284,8 @@ msgstr "Tài khoản {name}"
 msgid "{name} asks"
 msgstr "{name} hỏi"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} thuộc về nhóm và không dùng plugin của ai."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} thuộc về nhóm. Bật một plugin của bạn, và mọi người ở đây có thể nhờ {name} thay bạn thao tác ở đó."
 
 msgid "{name} can't take messages now."
 msgstr "{name} hiện không thể nhận tin nhắn."
@@ -1455,6 +1455,12 @@ msgstr "Đã dùng {percent}"
 
 msgid "{period} days"
 msgstr "{period} ngày"
+
+msgid "{person}'s, for everyone here"
+msgstr "Của {person}, cho mọi người ở đây"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Của {person}, họ cần kết nối lại"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Tham gia {joined}"
@@ -6643,6 +6649,9 @@ msgstr "Không thể đổi màu nhóm"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Không thể đổi kích thước máy: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Không thể thay đổi plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Không thể thay đổi trigger"
 
@@ -6791,6 +6800,9 @@ msgstr "Không thể tải các sự kiện."
 
 msgid "Couldn't load the instructions."
 msgstr "Không thể tải hướng dẫn."
+
+msgid "Couldn't load the plugins."
+msgstr "Không thể tải các plugin."
 
 msgid "Couldn't load the thread."
 msgstr "Không thể tải luồng."
@@ -8944,6 +8956,12 @@ msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không.
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Mọi người trong nhóm đều thấy luồng này. Nhắc đến một Dev để hỏi. Dev có thể làm việc ở đây trong khi các luồng khác đang chạy."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Khi đó mọi người trong nhóm này có thể nhờ {devName} thay bạn thao tác trong {appName}: đọc những gì bạn xem được ở đó và thay đổi dưới tên bạn. Bạn hoặc chủ nhóm có thể tắt ở đây."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Khi đó mọi người trong nhóm này có thể nhờ {devName} thay bạn thao tác trong Paradev: trên máy tính của bạn, trong các dự án của bạn và tính phí cho bạn. Bạn hoặc chủ nhóm có thể tắt ở đây."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Mọi người trong tổ chức này dùng tài khoản này."
@@ -12119,6 +12137,9 @@ msgstr "chưa đầy một phút trước"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Cho phép agent dùng thông tin đăng nhập {browserName} của bạn?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Cho mọi người ở đây dùng {appName} của bạn?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Cho phép nó hành động trong Paradev thay bạn"
@@ -16350,6 +16371,9 @@ msgstr "Lời mời đang chờ"
 
 msgid "People"
 msgstr "Mọi người"
+
+msgid "People added to this group later can use it too."
+msgstr "Những người được thêm vào nhóm này sau này cũng có thể dùng."
 
 msgid "People and Devs"
 msgstr "Người và Devs"
@@ -23504,6 +23528,9 @@ msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 msgid "Turn off"
 msgstr "Tắt"
 
+msgid "Turn on"
+msgstr "Bật"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
 
@@ -25414,6 +25441,9 @@ msgstr "Tài khoản của bạn không phải là thành viên của tổ chứ
 msgid "Your accounts are in Settings → Agents"
 msgstr "Tài khoản của bạn nằm trong Cài đặt → Agent"
 
+msgid "Your accounts it can use:"
+msgstr "Các tài khoản của bạn mà Dev có thể dùng:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."
 
@@ -25595,6 +25625,12 @@ msgstr "Không gian làm việc của bạn không thay đổi. Bạn có thể 
 
 msgid "Your workspaces"
 msgstr "Workspace của bạn"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Của bạn, hãy kết nối lại trong Plugin"
+
+msgid "Yours, for everyone here"
+msgstr "Của bạn, cho mọi người ở đây"
 
 msgid "Zap"
 msgstr "Tia chớp"

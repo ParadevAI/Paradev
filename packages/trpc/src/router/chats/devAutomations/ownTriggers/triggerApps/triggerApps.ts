@@ -1,5 +1,6 @@
 import type { TriggerApps } from "@superset/dev-runtime/triggers";
 import type { BoxClaims } from "../../../turns/box-auth";
+import { listenerOf } from "../../utils/lentAccount";
 import { needsOwner } from "../../utils/needsAccount";
 import { triggerAccounts } from "../../utils/triggerAccounts";
 import {
@@ -10,14 +11,18 @@ import { readingDev, withAccount } from "../utils/actingDev";
 
 /** What the Dev's triggers can listen to: the accounts it has, and each app's events. */
 export async function triggerApps(claims: BoxClaims): Promise<TriggerApps> {
-	const dev = withAccount(await readingDev(claims), claims);
+	const dev = await withAccount(await readingDev(claims), claims);
 	const accounts = await triggerAccounts(dev.organizationId);
 	const usable = Object.entries(TRIGGER_APPS)
-		.filter(([app]) => dev.ownerUserId !== null || needsOwner(app) === null)
+		.filter(
+			([app]) =>
+				dev.ownerUserId !== null || needsOwner(app, dev.lenders) === null,
+		)
 		.map(([app, spec]) => ({
 			app,
 			spec,
-			accounts: app === "schedule" ? null : accounts.of(app, dev.accountUserId),
+			accounts:
+				app === "schedule" ? null : accounts.of(app, listenerOf(app, dev)),
 		}));
 	return {
 		apps: usable

@@ -1278,8 +1278,8 @@ msgstr "Облікові записи {name}"
 msgid "{name} asks"
 msgstr "{name} запитує"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} належить групі й не використовує нічиїх плагінів."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} належить групі. Увімкніть свій плагін, і всі тут зможуть доручати {name} діяти в ньому від вашого імені."
 
 msgid "{name} can't take messages now."
 msgstr "{name} зараз не може отримувати повідомлення."
@@ -1449,6 +1449,12 @@ msgstr "Використано {percent}"
 
 msgid "{period} days"
 msgstr "Днів: {period}"
+
+msgid "{person}'s, for everyone here"
+msgstr "Власник: {person}, для всіх тут"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Власник: {person}, потрібно підключити знову"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · дата приєднання: {joined}"
@@ -6637,6 +6643,9 @@ msgstr "Не вдалося змінити колір групи"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Не вдалося змінити розмір машини: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Не вдалося змінити плагін"
+
 msgid "Couldn't change the trigger"
 msgstr "Не вдалося змінити тригер"
 
@@ -6785,6 +6794,9 @@ msgstr "Не вдалося завантажити події."
 
 msgid "Couldn't load the instructions."
 msgstr "Не вдалося завантажити інструкції."
+
+msgid "Couldn't load the plugins."
+msgstr "Не вдалося завантажити плагіни."
 
 msgid "Couldn't load the thread."
 msgstr "Не вдалося завантажити тред."
@@ -8938,6 +8950,12 @@ msgstr "Усі сперечаються, чи це узагальнюється.
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Цей тред бачать усі в групі. Згадайте Dev, щоб запитати його. Він може працювати тут, поки виконуються інші треди."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Усі в цій групі зможуть доручати {devName} діяти від вашого імені в {appName}: читати те, що бачите там ви, і вносити зміни від вашого імені. Ви або власник групи можете вимкнути це тут."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Усі в цій групі зможуть доручати {devName} діяти від вашого імені в Paradev: на ваших комп’ютерах, у ваших проєктах і за ваш рахунок. Ви або власник групи можете вимкнути це тут."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Усі в цій організації використовують цей обліковий запис."
@@ -12113,6 +12131,9 @@ msgstr "менш ніж хвилину тому"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Дозволити агенту використовувати сеанси сайтів, у які ви ввійшли через {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Дозволити всім тут використовувати ваш {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Дозволити йому діяти в Paradev від вашого імені"
@@ -16344,6 +16365,9 @@ msgstr "Очікувані запрошення"
 
 msgid "People"
 msgstr "Люди"
+
+msgid "People added to this group later can use it too."
+msgstr "Люди, яких додадуть до цієї групи пізніше, теж зможуть ним користуватися."
 
 msgid "People and Devs"
 msgstr "Люди та Devs"
@@ -23498,6 +23522,9 @@ msgstr "Його можна знову ввімкнути в розділі «Н
 msgid "Turn off"
 msgstr "Вимкнути"
 
+msgid "Turn on"
+msgstr "Увімкнути"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Увімкніть «Дозволити віддалений доступ до цього пристрою через релей»"
 
@@ -25408,6 +25435,9 @@ msgstr "Ваш обліковий запис не є учасником орга
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
 
+msgid "Your accounts it can use:"
+msgstr "Ваші облікові записи, які він зможе використовувати:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."
 
@@ -25589,6 +25619,12 @@ msgstr "Ваш робочий простір не змінився. Його м�
 
 msgid "Your workspaces"
 msgstr "Ваші робочі простори"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Ваш, підключіть його знову в розділі «Плагіни»"
+
+msgid "Yours, for everyone here"
+msgstr "Ваш, для всіх тут"
 
 msgid "Zap"
 msgstr "Блискавка"

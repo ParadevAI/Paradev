@@ -1284,8 +1284,8 @@ msgstr "Аккаунты {name}"
 msgid "{name} asks"
 msgstr "{name} спрашивает"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} принадлежит группе и не использует ничьи плагины."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} принадлежит группе. Включите свой плагин, и все здесь смогут поручать {name} действовать в нём от вашего имени."
 
 msgid "{name} can't take messages now."
 msgstr "{name} сейчас не может получать сообщения."
@@ -1455,6 +1455,12 @@ msgstr "Использовано {percent}"
 
 msgid "{period} days"
 msgstr "Дней: {period}"
+
+msgid "{person}'s, for everyone here"
+msgstr "Владелец: {person}, для всех здесь"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Владелец: {person}, нужно подключить заново"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · присоединился {joined}"
@@ -6643,6 +6649,9 @@ msgstr "Не удалось изменить цвет группы"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Не удалось изменить размер машины: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Не удалось изменить плагин"
+
 msgid "Couldn't change the trigger"
 msgstr "Не удалось изменить триггер"
 
@@ -6791,6 +6800,9 @@ msgstr "Не удалось загрузить события."
 
 msgid "Couldn't load the instructions."
 msgstr "Не удалось загрузить инструкции."
+
+msgid "Couldn't load the plugins."
+msgstr "Не удалось загрузить плагины."
 
 msgid "Couldn't load the thread."
 msgstr "Не удалось загрузить ветку."
@@ -8944,6 +8956,12 @@ msgstr "Все спорят, обобщается ли это. Сам спор �
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "Эту ветку видят все в группе. Упомяните Dev, чтобы спросить его. Он может работать здесь, пока выполняются другие ветки."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Все в этой группе смогут поручать {devName} действовать от вашего имени в {appName}: читать то, что видите там вы, и вносить изменения от вашего имени. Вы или владелец группы можете выключить это здесь."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Все в этой группе смогут поручать {devName} действовать от вашего имени в Paradev: на ваших компьютерах, в ваших проектах и за ваш счёт. Вы или владелец группы можете выключить это здесь."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Все в этой организации используют этот аккаунт."
@@ -12119,6 +12137,9 @@ msgstr "меньше минуты назад"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Разрешить агенту использовать ваши входы из {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Разрешить всем здесь использовать ваш {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Разрешить ему действовать в Paradev от вашего имени"
@@ -16350,6 +16371,9 @@ msgstr "Ожидающие приглашения"
 
 msgid "People"
 msgstr "Люди"
+
+msgid "People added to this group later can use it too."
+msgstr "Люди, которых добавят в эту группу позже, тоже смогут им пользоваться."
 
 msgid "People and Devs"
 msgstr "Люди и Devs"
@@ -23504,6 +23528,9 @@ msgstr "Его можно снова включить в разделе «Нас
 msgid "Turn off"
 msgstr "Выключить"
 
+msgid "Turn on"
+msgstr "Включить"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Включите «Разрешить удалённый доступ к этому устройству через реле»"
 
@@ -25414,6 +25441,9 @@ msgstr "Ваша учётная запись не входит в организ
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваши аккаунты находятся в разделе Настройки → Агенты"
 
+msgid "Your accounts it can use:"
+msgstr "Ваши аккаунты, которые он сможет использовать:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Агент может открыть любую страницу и пройтись по ней с помощью команд superset browser. Он использует панель, на которую вы смотрите, поэтому вы видите каждый шаг."
 
@@ -25595,6 +25625,12 @@ msgstr "Ваша рабочая область не изменилась. Её �
 
 msgid "Your workspaces"
 msgstr "Ваши рабочие области"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Ваш, подключите его заново в разделе «Плагины»"
+
+msgid "Yours, for everyone here"
+msgstr "Ваш, для всех здесь"
 
 msgid "Zap"
 msgstr "Молния"

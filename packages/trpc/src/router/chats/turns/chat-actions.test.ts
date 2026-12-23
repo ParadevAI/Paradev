@@ -74,4 +74,10 @@ describe("the switch-on card", () => {
 		expect(card.body).toContain("in my settings");
 		expect(card.body).not.toContain("new chat");
 	});
+
+	test("for a group's Dev it says where, and that everyone in the group can then use it", () => {
+		const { body } = switchOnCard("Linear", "user-1", "group");
+		expect(body).toContain("Turn Linear on for me on this chat's Plugins page");
+		expect(body).toContain("everyone here can then have me act as you");
+	});
 });

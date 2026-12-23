@@ -1284,8 +1284,8 @@ msgstr "{name} 계정"
 msgid "{name} asks"
 msgstr "{name}이(가) 요청함"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name}은(는) 그룹에 속해 있어 누구의 플러그인도 사용하지 않습니다."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name}은(는) 그룹에 속해 있습니다. 내 플러그인을 켜면 여기 있는 모든 사람이 {name}에게 그 플러그인에서 나를 대신해 작업하게 할 수 있습니다."
 
 msgid "{name} can't take messages now."
 msgstr "{name}은(는) 지금 메시지를 받을 수 없습니다."
@@ -1455,6 +1455,12 @@ msgstr "{percent} 사용됨"
 
 msgid "{period} days"
 msgstr "{period}일"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} 님의 것, 여기 모두가 사용"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 님의 것, 본인이 다시 연결해야 함"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined} 가입"
@@ -6643,6 +6649,9 @@ msgstr "그룹 색상을 바꿀 수 없습니다"
 msgid "Couldn't change the machine size: {0}"
 msgstr "머신 크기를 변경하지 못했습니다: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "플러그인을 변경할 수 없습니다"
+
 msgid "Couldn't change the trigger"
 msgstr "트리거를 변경할 수 없습니다"
 
@@ -6791,6 +6800,9 @@ msgstr "이벤트를 불러올 수 없습니다."
 
 msgid "Couldn't load the instructions."
 msgstr "지침을 불러올 수 없습니다."
+
+msgid "Couldn't load the plugins."
+msgstr "플러그인을 불러오지 못했습니다."
 
 msgid "Couldn't load the thread."
 msgstr "스레드를 불러올 수 없습니다."
@@ -8944,6 +8956,12 @@ msgstr "이것이 일반화될 수 있는지를 두고 모두가 논쟁합니다
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
 msgstr "그룹의 모든 사람이 이 스레드를 볼 수 있습니다. 질문하려면 Dev를 멘션하세요. 다른 스레드가 실행되는 동안에도 여기서 작업할 수 있습니다."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "켜면 이 그룹의 모든 사람이 {devName}에게 {appName}에서 나를 대신해 작업하게 할 수 있습니다. 내가 볼 수 있는 내용을 읽고 내 이름으로 변경합니다. 나 또는 그룹 소유자가 여기에서 끌 수 있습니다."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "켜면 이 그룹의 모든 사람이 {devName}에게 Paradev에서 나를 대신해 작업하게 할 수 있습니다. 내 컴퓨터와 내 프로젝트에서 작업하며 비용은 나에게 청구됩니다. 나 또는 그룹 소유자가 여기에서 끌 수 있습니다."
 
 msgid "Everyone in this organization uses this account."
 msgstr "이 조직의 모든 사람이 이 계정을 사용합니다."
@@ -12119,6 +12137,9 @@ msgstr "1분 이내"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "에이전트가 {browserName} 로그인을 사용하도록 허용할까요?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "여기 있는 모든 사람이 내 {appName}을(를) 사용하도록 허용할까요?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Paradev에서 나를 대신해 작업하도록 허용"
@@ -16350,6 +16371,9 @@ msgstr "대기 중인 초대"
 
 msgid "People"
 msgstr "사람"
+
+msgid "People added to this group later can use it too."
+msgstr "나중에 이 그룹에 추가되는 사람도 사용할 수 있습니다."
 
 msgid "People and Devs"
 msgstr "사람 및 Devs"
@@ -23504,6 +23528,9 @@ msgstr "설정 → 일반에서 다시 켤 수 있습니다."
 msgid "Turn off"
 msgstr "끄기"
 
+msgid "Turn on"
+msgstr "켜기"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
 
@@ -25414,6 +25441,9 @@ msgstr "계정이 이 링크의 조직 구성원이 아닙니다."
 msgid "Your accounts are in Settings → Agents"
 msgstr "계정은 설정 → 에이전트에 있습니다"
 
+msgid "Your accounts it can use:"
+msgstr "사용할 수 있는 내 계정:"
+
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."
 
@@ -25595,6 +25625,12 @@ msgstr "워크스페이스는 변경되지 않았습니다. 몇 분 후에 다�
 
 msgid "Your workspaces"
 msgstr "내 워크스페이스"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "내 것, 플러그인에서 다시 연결하세요"
+
+msgid "Yours, for everyone here"
+msgstr "내 것, 여기 모두가 사용"
 
 msgid "Zap"
 msgstr "번개"

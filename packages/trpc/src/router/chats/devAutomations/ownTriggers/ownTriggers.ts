@@ -33,12 +33,22 @@ import { countEvents } from "../triggerEvents";
 import { assertPlan } from "../utils/assertPlan";
 import { shortConfig } from "../utils/devTrigger";
 import { nameInput, promptInput } from "../utils/inputs";
+import { lapsedAccountOf, listenerOf } from "../utils/lentAccount";
 import { leftAccountOf } from "../utils/personLeft";
-import { isPersonalApp, triggerAccounts } from "../utils/triggerAccounts";
+import {
+	isPersonalApp,
+	type TriggerAccounts,
+	triggerAccounts,
+} from "../utils/triggerAccounts";
 import { appName } from "../utils/triggerCatalogue";
 import { listEvents, showEvent } from "./ownEvents";
 import { triggerApps } from "./triggerApps";
-import { type ActingDev, changingDev, readingDev } from "./utils/actingDev";
+import {
+	type ActingDev,
+	changingDev,
+	readingDev,
+	withAccount,
+} from "./utils/actingDev";
 import { dayStart, notFound, own, scopeOf } from "./utils/ownScope";
 import { pageOf, parse, refused } from "./utils/refusals";
 import { changedSource, newSource } from "./utils/triggerSource";
@@ -71,6 +81,26 @@ const triggerPatch = z
 	);
 const listQuery = z.object(pageOf(25));
 
+type StoredTrigger = Pick<
+	typeof automationTriggers.$inferSelect,
+	"kind" | "connectionId"
+>;
+
+/** Whether the trigger names an account of the member who turned its app on for the Dev. */
+const listensOnLent = (
+	trigger: StoredTrigger,
+	lenders: ReadonlyMap<string, string>,
+	accounts: TriggerAccounts,
+): boolean => {
+	const lender = lenders.get(trigger.kind);
+	return (
+		!!lender &&
+		accounts
+			.of(trigger.kind, lender)
+			.some(({ id }) => id === trigger.connectionId)
+	);
+};
+
 type Automation = typeof automations.$inferSelect;
 
 async function views(
@@ -88,7 +118,7 @@ async function views(
 	const [shown, accounts, dev, makers] = await Promise.all([
 		automationViews(rows),
 		triggerAccounts(first.organizationId),
-		readingDev(claims),
+		readingDev(claims).then((dev) => withAccount(dev, claims)),
 		makerIds.length
 			? db
 					.select({ id: users.id, name: users.name, email: users.email })
@@ -103,7 +133,13 @@ async function views(
 		const [trigger, ...others] = view.triggers;
 		const config = trigger?.config;
 		const account = trigger
-			? accounts.labelOf(trigger, dev.ownerUserId ?? view.ownerUserId)
+			? accounts.labelOf(
+					trigger,
+					dev.ownerUserId ??
+						(listensOnLent(trigger, dev.lenders, accounts)
+							? listenerOf(trigger.kind, dev)
+							: view.ownerUserId),
+				)
 			: null;
 		return {
 			id: view.id,
@@ -244,7 +280,7 @@ export async function addTrigger(
 				{
 					organizationId: dev.organizationId,
 					ownerUserId: dev.accountUserId,
-					accountUserId: dev.accountUserId,
+					accountUserId: listenerOf(trigger.config.kind, dev),
 					devAgentId: claims.agentId,
 					devGroupId: claims.groupId,
 					name: title,
@@ -260,7 +296,7 @@ export async function addTrigger(
 	);
 }
 
-/** A group's Dev has no accounts: each trigger listens with the account of the person who asked for it. */
+/** A group's Dev has no accounts: a trigger listens with the account of the person who asked for it, unless a member lends the Dev theirs. */
 async function notTheirAccount(userId: string, kind: string) {
 	const [person] = await db
 		.select({ id: users.id, name: users.name, email: users.email })
@@ -291,14 +327,30 @@ async function newConfig(
 			"many_sources",
 			"This trigger listens to more than one thing, so its config cannot be changed here: add new triggers and remove this one",
 		);
+	const isLent =
+		dev.lenders.has(stored.kind) &&
+		listensOnLent(
+			stored,
+			dev.lenders,
+			await triggerAccounts(dev.organizationId),
+		);
 	if (
+		!isLent &&
 		dev.ownerUserId === null &&
 		row.ownerUserId !== dev.accountUserId &&
 		isPersonalApp(stored.kind)
 	)
 		throw await notTheirAccount(row.ownerUserId, stored.kind);
-	const { trigger, labels } = await changedSource(dev, stored, given);
-	return { triggers: [trigger], labels };
+	const accountUserId = isLent
+		? listenerOf(stored.kind, dev)
+		: dev.accountUserId;
+	const { trigger, labels } = await changedSource(
+		dev,
+		stored,
+		given,
+		accountUserId,
+	);
+	return { triggers: [trigger], labels, accountUserId };
 }
 
 export async function updateTrigger(
@@ -339,7 +391,11 @@ export async function switchTrigger(
 ): Promise<OwnTrigger> {
 	const dev = await changingDev(claims);
 	const row = await own(claims, id);
-	const left = enabled && !row.enabled ? await leftAccountOf(row) : null;
+	const left =
+		enabled && !row.enabled
+			? ((await leftAccountOf(row)) ??
+				(await lapsedAccountOf(row, { askedBy: dev.accountUserId })))
+			: null;
 	if (left) throw refused(409, "person_left", left);
 	return once(
 		claims,

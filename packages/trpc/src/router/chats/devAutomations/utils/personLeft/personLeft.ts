@@ -5,9 +5,10 @@ import {
 	chatsAgents,
 	chatsGroupMembers,
 	chatsMessages,
+	connections,
 	users,
 } from "@superset/db/schema";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { AutomationDbExecutor } from "../../../../automation/helpers";
 import { toUser } from "../../../views";
 import { isPersonalApp } from "../triggerAccounts";
@@ -15,11 +16,15 @@ import { appName } from "../triggerCatalogue";
 
 type Message = typeof chatsMessages.$inferSelect;
 
-/** When a person leaves a group: pauses its Dev's triggers that listen on their own account, with a note for each. */
+/**
+ * Pauses a group's Devs' triggers that listen on a person's own account, with a note for each: all of them when the
+ * person leaves the group, or (`lent`) the ones pinned to the account they stop lending one Dev.
+ */
 export async function pauseTriggersOf(
 	tx: AutomationDbExecutor,
 	groupId: string,
 	person: { id: string; name: string },
+	lent?: { agentId: string; app: string },
 ): Promise<Message[]> {
 	const rows = await tx
 		.select({
@@ -34,12 +39,27 @@ export async function pauseTriggersOf(
 			automationTriggers,
 			eq(automationTriggers.automationId, automations.id),
 		)
+		.leftJoin(connections, eq(connections.id, automationTriggers.connectionId))
 		.where(
 			and(
 				eq(automations.devGroupId, groupId),
-				eq(automations.ownerUserId, person.id),
 				eq(automations.enabled, true),
 				isNull(chatsAgents.ownerUserId),
+				lent
+					? and(
+							eq(automations.devAgentId, lent.agentId),
+							eq(sql`${automationTriggers.kind}::text`, lent.app),
+							isNotNull(automationTriggers.connectionId),
+							// A disconnect may delete the account's row before the member's turn-on ends.
+							or(
+								isNull(connections.id),
+								eq(connections.connectedByUserId, person.id),
+							),
+						)
+					: eq(
+							sql`coalesce(${connections.connectedByUserId}, ${automations.ownerUserId})`,
+							person.id,
+						),
 			),
 		);
 	const paused = new Map(
@@ -85,7 +105,19 @@ export async function leftAccountOf(row: {
 		db
 			.select({ kind: automationTriggers.kind })
 			.from(automationTriggers)
-			.where(eq(automationTriggers.automationId, row.id)),
+			.leftJoin(
+				connections,
+				eq(connections.id, automationTriggers.connectionId),
+			)
+			.where(
+				and(
+					eq(automationTriggers.automationId, row.id),
+					or(
+						isNull(connections.id),
+						eq(connections.connectedByUserId, row.ownerUserId),
+					),
+				),
+			),
 	]);
 	const personal = kinds.find(({ kind }) => isPersonalApp(kind));
 	if (!dev || dev.ownerUserId !== null || stays || !personal) return null;
