@@ -1,0 +1,67 @@
+import { afterEach, beforeEach, expect, it } from "bun:test";
+import {
+	closeSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	openSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { removeNextCachesFromBefore } from "./moved-next-caches";
+
+let worktree: string;
+
+beforeEach(() => {
+	worktree = mkdtempSync(path.join(tmpdir(), "moved-next-caches-"));
+});
+
+afterEach(() => {
+	rmSync(worktree, { recursive: true, force: true });
+});
+
+function writeNextCache(app: string, distDir = ".next") {
+	const devDir = path.join(worktree, app, distDir, "dev");
+	const cache = path.join(devDir, "cache", "turbopack");
+	mkdirSync(cache, { recursive: true });
+	writeFileSync(path.join(cache, "00000001.sst"), "/u/.superset/worktrees/app");
+	const lock = path.join(devDir, "lock");
+	writeFileSync(lock, "");
+	return { cache, lock };
+}
+
+const afterCreation = () => new Date(Date.now() + 60_000);
+const beforeCreation = () => new Date(Date.now() - 60_000);
+
+it("removes caches created before the move, in nested apps too", async () => {
+	const root = writeNextCache(".");
+	const nested = writeNextCache("apps/web", ".next-verify");
+
+	const removed = await removeNextCachesFromBefore(afterCreation(), [worktree]);
+
+	expect(removed.sort()).toEqual([root.cache, nested.cache].sort());
+	expect(existsSync(root.cache)).toBe(false);
+	expect(existsSync(nested.cache)).toBe(false);
+});
+
+it("keeps a cache created after the move", async () => {
+	const { cache } = writeNextCache(".");
+
+	expect(
+		await removeNextCachesFromBefore(beforeCreation(), [worktree]),
+	).toEqual([]);
+	expect(existsSync(cache)).toBe(true);
+});
+
+it("keeps the cache of a dev server that is still running", async () => {
+	const { cache, lock } = writeNextCache(".");
+	const heldByServer = openSync(lock, "r");
+	try {
+		await removeNextCachesFromBefore(afterCreation(), [worktree]);
+		expect(existsSync(cache)).toBe(true);
+	} finally {
+		closeSync(heldByServer);
+	}
+});

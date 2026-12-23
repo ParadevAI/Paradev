@@ -197,6 +197,14 @@ export function readLegacyHomeMove(
 	}
 }
 
+export function readLegacyHomeMoveTime(homeDir: string): Date | null {
+	try {
+		return fs.statSync(path.join(homeDir, MOVE_RECORD_FILE)).mtime;
+	} catch {
+		return null;
+	}
+}
+
 export interface SqliteRunner {
 	prepare(sql: string): {
 		run(...params: unknown[]): { changes: number | bigint };
