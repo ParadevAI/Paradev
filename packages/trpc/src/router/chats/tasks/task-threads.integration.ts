@@ -43,7 +43,8 @@ const { memoryBoxes } = await import("../turns/scripted");
 const { memorySessionLogs } = await import("../turns/session-logs");
 const { openSession } = await import("../turns/sessions");
 const { currentThreads, findThread } = await import("../threads/threads");
-const { fireTask } = await import("./chat-tasks");
+const { devActor, fireTask, updateChatTask } = await import("./chat-tasks");
+const { findChatTask } = await import("./task-store");
 
 type TurnDeps = import("../turns/engine").TurnDeps;
 
@@ -476,6 +477,60 @@ test("a Dev whose task goes to a person or to nobody stops, and the task is not 
 		const { activity } = await owner.chats.taskActivity({ taskId });
 		expect(activity.at(-1)?.kind).toBe("assigned");
 	}
+});
+
+test("a Dev that gives its task to a person in its turn ends that turn itself: its last message is in the thread, and the task is not done", async () => {
+	const { group, dev } = await newGroup("Given");
+	const taskId = await newTask(group.id, {
+		title: "Sign the lease",
+		assignee: dev.id,
+	});
+	const thread = await threadAbout(taskId);
+	const { turn } = await beginTurn();
+	const [waiting] = await personSays(thread, "Any news?");
+
+	const actor = await devActor({
+		agentId: dev.id,
+		turnId: turn.id,
+		userId: OWNER,
+	});
+	await updateChatTask(deps, actor, taskId, { assignee: OWNER });
+	expect((await turnRow(waiting?.id)).superseded).toBe(true);
+	await settleFunctionTurn(deps, turn.id, { answer: "Only you can sign it." });
+	await finishTurn(deps, turn.id, { timedOut: false });
+
+	expect(await said(thread.id)).toEqual(["Any news?", "Only you can sign it."]);
+	expect((await findChatTask(taskId))?.status).toBe("in_progress");
+	const { activity } = await owner.chats.taskActivity({ taskId });
+	expect(activity.at(-1)).toMatchObject({
+		kind: "progress",
+		text: "Only you can sign it.",
+	});
+});
+
+test("a Dev that gives its task to the group's Dev in its turn: that one starts, and a failure of that turn leaves the status", async () => {
+	const { group, dev: second } = await newGroup("Passed on");
+	const { dev: first } = await newDev("Before");
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: first.id });
+	const taskId = await newTask(group.id, {
+		title: "Book the hall",
+		assignee: first.id,
+	});
+	const { turn } = await beginTurn();
+	startedTurns.length = 0;
+
+	const actor = await devActor({
+		agentId: first.id,
+		turnId: turn.id,
+		userId: OWNER,
+	});
+	await updateChatTask(deps, actor, taskId, { assignee: second.id });
+	expect(startedTurns).toHaveLength(1);
+	expect(await turnRow()).toMatchObject({ taskId, agentId: second.id });
+
+	await settleFunctionTurn(deps, turn.id, { error: "the model failed" });
+	await finishTurn(deps, turn.id, { timedOut: false });
+	expect((await findChatTask(taskId))?.status).toBe("in_progress");
 });
 
 test("a task started early and handed to another Dev before its time starts with that Dev at its time", async () => {

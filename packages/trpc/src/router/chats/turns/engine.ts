@@ -468,7 +468,8 @@ export async function startQueued(deps: TurnDeps, turn: TurnRow) {
 /**
  * A task for a Dev: queues a turn where the task is worked on, unless one for
  * the task is already queued or running. A task's turn neither cancels a
- * message's turn nor is cancelled by one.
+ * message's turn nor is cancelled by one. In a thread, a Dev that just gave
+ * the task away may still end its turn, which does not hold up the next Dev.
  */
 export async function enqueueTaskTurn(
 	deps: TurnDeps,
@@ -495,7 +496,10 @@ export async function enqueueTaskTurn(
 					inArray(chatsTurns.status, ["queued", "running"]),
 					request.threadId === null
 						? undefined
-						: eq(chatsTurns.superseded, false),
+						: and(
+								eq(chatsTurns.superseded, false),
+								eq(chatsTurns.agentId, request.agentId),
+							),
 				),
 			)
 			.limit(1);
@@ -512,7 +516,8 @@ export async function enqueueTaskTurn(
 
 /**
  * A task with a thread is taken from its Dev: the Dev's turns for the task and
- * in its thread end with no reply, and its questions there close.
+ * in its thread end with no reply, and its questions there close. The turn in
+ * which the Dev gave the task away itself, `actingTurnId`, goes on to its end.
  */
 export async function stopFormerDev(
 	deps: TurnDeps,
@@ -520,7 +525,13 @@ export async function stopFormerDev(
 		taskId,
 		threadId,
 		agentId,
-	}: { taskId: string; threadId: string | null; agentId: string },
+		actingTurnId,
+	}: {
+		taskId: string;
+		threadId: string | null;
+		agentId: string;
+		actingTurnId?: string;
+	},
 ): Promise<void> {
 	const replaced = await db
 		.update(chatsTurns)
@@ -532,6 +543,7 @@ export async function stopFormerDev(
 					eq(chatsTurns.taskId, taskId),
 					threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
 				),
+				actingTurnId ? ne(chatsTurns.id, actingTurnId) : undefined,
 				inArray(chatsTurns.status, ["queued", "running"]),
 			),
 		)
