@@ -1341,9 +1341,6 @@ msgstr "{name} uyanıyor…"
 msgid "{name} is working"
 msgstr "{name} çalışıyor"
 
-msgid "{name} is working on it"
-msgstr "{name} bunun üzerinde çalışıyor"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} henüz kurulu değil"
 
@@ -13108,8 +13105,8 @@ msgstr "Mesaj bulunamadı"
 msgid "Message this thread"
 msgstr "Bu konuya mesaj"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "Bu konuya mesaj veya grubun Dev'ine sormak için @{groupDevName}"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Bu konuya mesaj yazın veya @{askedName} Dev'ine sorun"
 
 msgid "Message..."
 msgstr "Mesaj..."
@@ -13725,6 +13722,9 @@ msgstr "Yeni terminal"
 
 msgid "New thread"
 msgstr "Yeni konu"
+
+msgid "New thread in {title}"
+msgstr "{title} grubunda yeni konu"
 
 msgid "New thread with {title}"
 msgstr "{title} ile yeni konu"
@@ -25105,8 +25105,8 @@ msgstr "Bir yanıt yazın…"
 msgid "Write about this task"
 msgstr "Bu görev hakkında yazın"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "Bu görev hakkında yazın veya @{groupDevName} Dev'ine sorun"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Bu görev hakkında yazın veya @{askedName} Dev'ine sorun"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Herkesin sorduğu bölüm için belge yaz…"

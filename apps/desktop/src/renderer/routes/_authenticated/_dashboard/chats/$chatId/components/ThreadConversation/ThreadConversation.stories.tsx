@@ -8,6 +8,8 @@ import {
 	ASKS,
 	chatOf,
 	chats,
+	GROUP_PERSONS,
+	GROUP_TRIGGERS,
 	LISTED,
 	LOADED,
 	NEW,
@@ -178,10 +180,42 @@ export const NewWithADev: Story = {
 export const NewInAGroup: Story = {
 	args: { threadId: NEW, state: LISTED, chat: chatOf("g-trip") },
 	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
 		await expect(
-			await within(canvasElement).findByText(
-				"Message this thread, or @Trip to ask its Dev",
-			),
+			await canvas.findByRole("heading", { name: "New thread in Trip" }),
+		).toBeVisible();
+		await expect(
+			canvas.getByText("Message this thread, or ask @Trip"),
+		).toBeVisible();
+		await userEvent.click(canvas.getByRole("textbox", { name: "Prompt" }));
+		await userEvent.keyboard("@Tri");
+		await expect(
+			await within(document.body).findByRole("option", { name: /Trip/ }),
+		).toBeVisible();
+		await userEvent.keyboard("{Escape}{Control>}a{/Control}{Backspace}");
+	},
+};
+
+export const PeopleAndADevInAGroup: Story = {
+	args: { threadId: GROUP_PERSONS, chat: chatOf("g-trip") },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Priya started this thread"),
+		).toBeVisible();
+		await expect(canvas.getAllByText("Priya")).toHaveLength(2);
+		await expect(canvas.getByText("Trip")).toBeVisible();
+		await expect(
+			canvas.getByText("Message this thread, or ask @Trip"),
+		).toBeVisible();
+	},
+};
+
+export const TriggersThreadInAGroup: Story = {
+	args: { threadId: GROUP_TRIGGERS, chat: chatOf("g-trip") },
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText("Message Trip in this thread"),
 		).toBeVisible();
 	},
 };

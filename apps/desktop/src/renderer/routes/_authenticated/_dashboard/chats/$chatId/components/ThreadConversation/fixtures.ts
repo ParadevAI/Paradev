@@ -73,6 +73,8 @@ export const PERSONS = "th-changelog";
 export const NEW = newThreadId();
 export const TASK_ID = "t-login";
 export const TASK_THREAD = "th-login";
+export const GROUP_TRIGGERS = "th-flight";
+export const GROUP_PERSONS = "th-dinner";
 
 const ARRIVALS = [
 	arrival({
@@ -143,7 +145,9 @@ const withMessages = (
 	});
 };
 
-/** Juniper's chat with threads: none of their messages are loaded. */
+const IN_GROUP = { groupId: "g-trip", devId: null };
+
+/** Juniper's chat and the group Trip, with threads: none of their messages are loaded. */
 export const LISTED = fromBootstrap(
 	bootstrap({
 		messages: ARRIVALS.map(({ message }) => message),
@@ -175,6 +179,26 @@ export const LISTED = fromBootstrap(
 				devId: null,
 				lastActiveAt: minutesAgo(25),
 				createdAt: "2026-10-10T11:33:00.000Z",
+			}),
+			apiThread({
+				...IN_GROUP,
+				id: GROUP_TRIGGERS,
+				title: "Your flight leaves 40 minutes later",
+				automationId: "auto-flights",
+				automationRunId: "run-flight",
+				devId: "m-trip",
+				createdBy: null,
+				lastActiveAt: minutesAgo(3),
+				createdAt: minutesAgo(3),
+				turns: [{ turnId: "turn-3", devId: "m-trip", status: "running" }],
+			}),
+			apiThread({
+				...IN_GROUP,
+				id: GROUP_PERSONS,
+				title: "Where do we eat on Friday?",
+				createdBy: "u2",
+				lastActiveAt: minutesAgo(20),
+				createdAt: minutesAgo(30),
 			}),
 		],
 	}),
@@ -212,6 +236,29 @@ export const LOADED = [
 				at: minutesAgo(79),
 			},
 		]),
+	(state: ChatState) =>
+		withMessages(
+			state,
+			GROUP_PERSONS,
+			[
+				{
+					authorId: "u2",
+					text: "Where do we eat on Friday? We are six.",
+					at: minutesAgo(30),
+				},
+				{
+					text: "Near the hotel, please. <@dev:m-trip> any table for six?",
+					at: minutesAgo(26),
+				},
+				{
+					authorId: null,
+					authorDevId: "m-trip",
+					text: "Osteria Rosa has a table for six at 19:30. It is a four minute walk from the hotel.",
+					at: minutesAgo(25),
+				},
+				{ authorId: "u2", text: "Perfect, take it.", at: minutesAgo(20) },
+			].map((message) => ({ groupId: "g-trip", ...message })),
+		),
 	(state: ChatState) =>
 		withMessages(state, TASK_THREAD, [
 			{

@@ -1341,9 +1341,6 @@ msgstr "{name} を起動中…"
 msgid "{name} is working"
 msgstr "{name} が作業中"
 
-msgid "{name} is working on it"
-msgstr "{name} が作業中です"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} はまだインストールされていません"
 
@@ -13108,8 +13105,8 @@ msgstr "メッセージが見つかりません"
 msgid "Message this thread"
 msgstr "このスレッドにメッセージ"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "このスレッドにメッセージ、または @{groupDevName} でグループの Dev に質問"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "このスレッドにメッセージ、または @{askedName} に質問"
 
 msgid "Message..."
 msgstr "メッセージ..."
@@ -13725,6 +13722,9 @@ msgstr "新規ターミナル"
 
 msgid "New thread"
 msgstr "新しいスレッド"
+
+msgid "New thread in {title}"
+msgstr "{title} の新しいスレッド"
 
 msgid "New thread with {title}"
 msgstr "{title} との新しいスレッド"
@@ -25105,8 +25105,8 @@ msgstr "返信を入力…"
 msgid "Write about this task"
 msgstr "このタスクについて書く"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "このタスクについて書く、または @{groupDevName} に質問"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "このタスクについて書く、または @{askedName} に質問"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"

@@ -7,6 +7,7 @@ import { triggerProvider } from "../../../../utils/describeTrigger";
 import {
 	ASKS,
 	chatOf,
+	GROUP_PERSONS,
 	LISTED,
 	LOADED,
 	NEW,
@@ -246,5 +247,40 @@ export const NoThreads: Story = {
 		await waitFor(() =>
 			expect(list.getByText("No threads yet.")).toBeVisible(),
 		);
+	},
+};
+
+export const InAGroup: Story = {
+	args: {
+		chat: chatOf("g-trip"),
+		title: "Trip",
+		tabs: [
+			{ ...NEW_TAB, id: GROUP_PERSONS, title: "Where do we eat on Friday?" },
+		],
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			within(canvas.getByRole("navigation"))
+				.getAllByRole("button")
+				.map((button) => button.getAttribute("aria-label")),
+		).toEqual([
+			"Trip",
+			"Where do we eat on Friday?",
+			"Close Where do we eat on Friday?",
+		]);
+		await userEvent.click(canvas.getByRole("button", { name: "New thread" }));
+		await expect(args.onNewThread).toHaveBeenCalledOnce();
+		await expect(
+			canvas.getByRole("button", { name: "Chat details" }),
+		).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "1 thread running" }),
+		);
+		const list = within(await within(document.body).findByRole("dialog"));
+		await waitFor(() =>
+			expect(list.getByText("Trip · Working on it")).toBeVisible(),
+		);
+		await expect(list.getByText("Trip")).toBeVisible();
 	},
 };

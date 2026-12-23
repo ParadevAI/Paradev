@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type Chat,
 	type ChatState,
-	chatDevs,
+	devToAsk,
 	type Task,
 	taskTimeline,
 	threadDevId,
@@ -95,13 +95,11 @@ export function TaskConversation({
 		devId: null,
 	});
 	const devName = answeringDevId && state.devs[answeringDevId]?.name;
-	const groupDevName = chatDevs(state, chat).find(
-		(dev) => dev.kind === "group",
-	)?.name;
+	const askedName = devToAsk(state, chat)?.name;
 	const placeholder = devName
 		? t({ message: `Message ${devName} about this task` })
-		: groupDevName
-			? t({ message: `Write about this task, or ask @${groupDevName}` })
+		: askedName
+			? t({ message: `Write about this task, or ask @${askedName}` })
 			: t({ message: "Write about this task" });
 	return (
 		<Conversation

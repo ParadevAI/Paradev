@@ -1341,9 +1341,6 @@ msgstr "{name} 깨우는 중…"
 msgid "{name} is working"
 msgstr "{name} 작업 중"
 
-msgid "{name} is working on it"
-msgstr "{name}이(가) 작업 중입니다"
-
 msgid "{name} isn't installed yet"
 msgstr "{name}이(가) 아직 설치되지 않았습니다"
 
@@ -13108,8 +13105,8 @@ msgstr "메시지를 찾을 수 없습니다"
 msgid "Message this thread"
 msgstr "이 스레드에 메시지"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "이 스레드에 메시지, 또는 @{groupDevName}(으)로 그룹의 Dev에게 질문"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "이 스레드에 메시지, 또는 @{askedName}에게 질문"
 
 msgid "Message..."
 msgstr "메시지..."
@@ -13725,6 +13722,9 @@ msgstr "새 터미널"
 
 msgid "New thread"
 msgstr "새 스레드"
+
+msgid "New thread in {title}"
+msgstr "{title}의 새 스레드"
 
 msgid "New thread with {title}"
 msgstr "{title}와(과)의 새 스레드"
@@ -25105,8 +25105,8 @@ msgstr "답글 작성…"
 msgid "Write about this task"
 msgstr "이 작업에 대해 쓰기"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "이 작업에 대해 쓰거나 @{groupDevName}에게 질문"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "이 작업에 대해 쓰거나 @{askedName}에게 질문"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "모두가 궁금해하는 부분에 문서 작성…"

@@ -1341,9 +1341,6 @@ msgstr "{name} 正在喚醒…"
 msgid "{name} is working"
 msgstr "{name} 正在工作"
 
-msgid "{name} is working on it"
-msgstr "{name} 正在處理"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} 尚未安裝"
 
@@ -13108,8 +13105,8 @@ msgstr "找不到訊息"
 msgid "Message this thread"
 msgstr "在此討論串中傳訊息"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "在此討論串中傳訊息，或用 @{groupDevName} 詢問群組的 Dev"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "在此討論串中傳訊息，或詢問 @{askedName}"
 
 msgid "Message..."
 msgstr "訊息..."
@@ -13725,6 +13722,9 @@ msgstr "新建終端"
 
 msgid "New thread"
 msgstr "新討論串"
+
+msgid "New thread in {title}"
+msgstr "{title} 中的新討論串"
 
 msgid "New thread with {title}"
 msgstr "與 {title} 的新討論串"
@@ -25105,8 +25105,8 @@ msgstr "寫一條回覆…"
 msgid "Write about this task"
 msgstr "寫點關於此任務的內容"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "寫點關於此任務的內容，或詢問 @{groupDevName}"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "寫點關於此任務的內容，或詢問 @{askedName}"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "給大家最常問的那部分寫文件…"

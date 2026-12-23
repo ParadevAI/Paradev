@@ -1341,9 +1341,6 @@ msgstr "{name} se probouzí…"
 msgid "{name} is working"
 msgstr "{name} pracuje"
 
-msgid "{name} is working on it"
-msgstr "{name} na tom pracuje"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} zatím není nainstalovaný"
 
@@ -13108,8 +13105,8 @@ msgstr "Zpráva nebyla nalezena"
 msgid "Message this thread"
 msgstr "Zpráva do tohoto vlákna"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "Zpráva do tohoto vlákna, nebo @{groupDevName} pro dotaz na Dev skupiny"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Zpráva do tohoto vlákna, nebo se zeptejte @{askedName}"
 
 msgid "Message..."
 msgstr "Zpráva..."
@@ -13725,6 +13722,9 @@ msgstr "Nový terminál"
 
 msgid "New thread"
 msgstr "Nové vlákno"
+
+msgid "New thread in {title}"
+msgstr "Nové vlákno ve skupině {title}"
 
 msgid "New thread with {title}"
 msgstr "Nové vlákno s {title}"
@@ -25105,8 +25105,8 @@ msgstr "Napište odpověď…"
 msgid "Write about this task"
 msgstr "Napište k tomuto úkolu"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "Napište k tomuto úkolu, nebo se zeptejte @{groupDevName}"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Napište k tomuto úkolu, nebo se zeptejte @{askedName}"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Napiš dokumentaci k části, na kterou se všichni ptají…"

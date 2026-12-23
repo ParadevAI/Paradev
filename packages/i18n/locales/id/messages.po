@@ -1341,9 +1341,6 @@ msgstr "{name} sedang bangun…"
 msgid "{name} is working"
 msgstr "{name} sedang bekerja"
 
-msgid "{name} is working on it"
-msgstr "{name} sedang mengerjakannya"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} belum terpasang"
 
@@ -13108,8 +13105,8 @@ msgstr "Pesan tidak ditemukan"
 msgid "Message this thread"
 msgstr "Pesan di thread ini"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "Pesan di thread ini, atau @{groupDevName} untuk bertanya ke Dev grup"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Pesan di thread ini, atau tanya @{askedName}"
 
 msgid "Message..."
 msgstr "Pesan..."
@@ -13725,6 +13722,9 @@ msgstr "Terminal Baru"
 
 msgid "New thread"
 msgstr "Thread baru"
+
+msgid "New thread in {title}"
+msgstr "Thread baru di {title}"
 
 msgid "New thread with {title}"
 msgstr "Thread baru dengan {title}"
@@ -25105,8 +25105,8 @@ msgstr "Tulis balasan…"
 msgid "Write about this task"
 msgstr "Tulis tentang tugas ini"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "Tulis tentang tugas ini, atau tanya @{groupDevName}"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Tulis tentang tugas ini, atau tanya @{askedName}"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Tulis dokumentasi untuk bagian yang selalu ditanyakan…"

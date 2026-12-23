@@ -1,6 +1,6 @@
 import type { ChatState, OlderMessages } from "../chat-state/chat-state.ts";
 import { directDev } from "../devs/devs.ts";
-import type { Message, MessageEvent } from "../model/model.ts";
+import type { Dev, Message, MessageEvent } from "../model/model.ts";
 
 /** A conversation beside a chat's main one: one a person or a Dev started, a task's, or a trigger's. */
 export interface Thread {
@@ -103,6 +103,21 @@ export function threadDevId(
 	return (
 		state.tasks.find((task) => task.id === thread.taskId)?.assigneeDevId ?? null
 	);
+}
+
+/** The Devs a thread is with: those at work or next in it, else the one that answers there, else the last that wrote there. */
+export function threadDevs(state: ChatState, thread: Thread): Dev[] {
+	const last = state.threadMessages?.[thread.id]?.messages
+		.flatMap(({ authorDevId }) => authorDevId ?? [])
+		.at(-1);
+	const fallback = threadDevId(state, thread) ?? last;
+	const ids =
+		thread.turns.length > 0
+			? thread.turns.map(({ devId }) => devId)
+			: fallback
+				? [fallback]
+				: [];
+	return [...new Set(ids)].flatMap((id) => state.devs[id] ?? []);
 }
 
 /** A thread's name; null when nothing names it: its first message was deleted, or this client does not hold its task. */

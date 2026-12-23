@@ -75,6 +75,10 @@ export function mentionableDevs(state: ChatState, chat: Chat): Dev[] {
 		: devs;
 }
 
+/** The Dev to name where a group's conversation needs a mention: the group's own, else the first the viewer can mention. */
+export const devToAsk = (state: ChatState, chat: Chat): Dev | undefined =>
+	chat.kind === "group" ? mentionableDevs(state, chat)[0] : undefined;
+
 /** Who a Dev belongs to, so two Devs with the same name can be told apart: "Yours", "Priya's", "This group's". */
 export function devOwnerLabel(state: ChatState, dev: Dev): string {
 	if (dev.kind === "group") return "This group's";

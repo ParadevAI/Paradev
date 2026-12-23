@@ -1341,9 +1341,6 @@ msgstr "{name} is waking up…"
 msgid "{name} is working"
 msgstr "{name} is working"
 
-msgid "{name} is working on it"
-msgstr "{name} is working on it"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} isn't installed yet"
 
@@ -13108,8 +13105,8 @@ msgstr "Message not found"
 msgid "Message this thread"
 msgstr "Message this thread"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "Message this thread, or @{groupDevName} to ask its Dev"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Message this thread, or ask @{askedName}"
 
 msgid "Message..."
 msgstr "Message..."
@@ -13725,6 +13722,9 @@ msgstr "New Terminal"
 
 msgid "New thread"
 msgstr "New thread"
+
+msgid "New thread in {title}"
+msgstr "New thread in {title}"
 
 msgid "New thread with {title}"
 msgstr "New thread with {title}"
@@ -25105,8 +25105,8 @@ msgstr "Write a reply…"
 msgid "Write about this task"
 msgstr "Write about this task"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "Write about this task, or ask @{groupDevName}"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Write about this task, or ask @{askedName}"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Write docs for the part everyone asks about…"

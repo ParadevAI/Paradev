@@ -4,6 +4,7 @@ import {
 	renderMentions,
 	type Thread,
 	type ThreadStatus,
+	threadDevs,
 	threadTitle,
 } from "@superset/chats-core";
 import { formatAge, formatDateTime } from "@superset/i18n/format";
@@ -17,7 +18,7 @@ interface ThreadRowProps {
 	state: ChatState;
 	thread: Thread;
 	status: ThreadStatus;
-	/** A group: a row says which Dev is at work. */
+	/** A group: a row says which Dev the thread is with. */
 	isGroup: boolean;
 	now: Date;
 	onOpen: () => void;
@@ -51,13 +52,6 @@ export function ThreadRow({
 			? t({ message: "Asking you" })
 			: t({ message: "Asking anyone here" });
 	};
-	const working = () => {
-		const turn = thread.turns.find((entry) => entry.status === "running");
-		const name = isGroup && turn && state.devs[turn.devId]?.name;
-		return name
-			? t({ message: `${name} is working on it` })
-			: t({ message: "Working on it" });
-	};
 	const outcome = () => {
 		const event = thread.automationRunId
 			? state.messages.find(
@@ -75,12 +69,18 @@ export function ThreadRow({
 				)
 			: eventStatus(event.eventStatus).label;
 	};
-	const line = {
+	const devNames = isGroup
+		? threadDevs(state, thread)
+				.map(({ name }) => name)
+				.join(", ")
+		: "";
+	const about = {
 		needsYou: asked,
-		running: working,
+		running: () => t({ message: "Working on it" }),
 		waiting: () => t({ message: "Starts when one finishes" }),
 		done: outcome,
 	}[status]();
+	const line = [devNames, about].filter(Boolean).join(" · ");
 	const at = new Date(thread.lastActiveAt);
 
 	return (

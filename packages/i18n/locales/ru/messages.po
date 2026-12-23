@@ -1341,9 +1341,6 @@ msgstr "{name} просыпается…"
 msgid "{name} is working"
 msgstr "{name} работает"
 
-msgid "{name} is working on it"
-msgstr "{name} работает над этим"
-
 msgid "{name} isn't installed yet"
 msgstr "{name} ещё не установлен"
 
@@ -13108,8 +13105,8 @@ msgstr "Сообщение не найдено"
 msgid "Message this thread"
 msgstr "Сообщение в этой ветке"
 
-msgid "Message this thread, or @{groupDevName} to ask its Dev"
-msgstr "Сообщение в этой ветке или @{groupDevName}, чтобы спросить Dev группы"
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Сообщение в этой ветке или спросите @{askedName}"
 
 msgid "Message..."
 msgstr "Сообщение..."
@@ -13725,6 +13722,9 @@ msgstr "Новый терминал"
 
 msgid "New thread"
 msgstr "Новая ветка"
+
+msgid "New thread in {title}"
+msgstr "Новая ветка в группе {title}"
 
 msgid "New thread with {title}"
 msgstr "Новая ветка с {title}"
@@ -25105,8 +25105,8 @@ msgstr "Напишите ответ…"
 msgid "Write about this task"
 msgstr "Напишите об этой задаче"
 
-msgid "Write about this task, or ask @{groupDevName}"
-msgstr "Напишите об этой задаче или спросите @{groupDevName}"
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Напишите об этой задаче или спросите @{askedName}"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацию по той части, о которой все спрашивают…"

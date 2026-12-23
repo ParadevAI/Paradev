@@ -5,6 +5,7 @@ import {
 	openingEvent,
 	type Thread,
 	threadDevId,
+	threadDevs,
 	threadIdOfEvent,
 	threadStatus,
 	threadsOf,
@@ -127,6 +128,37 @@ test("in a 1:1 its Dev answers in every thread, in a group only the thread's or 
 	expect(answers("group", { taskId: "t1" })).toBeNull();
 	expect(answers("group", { taskId: "t1" }, "other")).toBe("other");
 	expect(answers("group", { devId: "other" })).toBe("other");
+});
+
+test("a thread is with the Devs at work in it, else the one that answers, else the last that wrote", () => {
+	const dev = (id: string) => ({
+		id,
+		name: id,
+		description: "",
+		kind: "custom" as const,
+		ownerId: "me",
+		color: "#000",
+	});
+	const base = state({
+		chats: [],
+		devs: { dev: dev("dev"), other: dev("other") },
+		threadMessages: {
+			th1: {
+				messages: [
+					{ ...message("a"), authorId: null, authorDevId: "other" },
+					message("b"),
+				],
+				older: { hasMore: false, loading: false },
+			},
+		},
+	});
+	const names = (fields: Partial<Thread>) =>
+		threadDevs(base, thread(fields)).map(({ id }) => id);
+	const atWork = [running, { ...queued, devId: "other" }, queued];
+	expect(names({ turns: atWork })).toEqual(["dev", "other"]);
+	expect(names({})).toEqual(["dev"]);
+	expect(names({ devId: null })).toEqual(["other"]);
+	expect(names({ devId: null, id: "th2" })).toEqual([]);
 });
 
 test("a chat's threads are the one used last first", () => {
