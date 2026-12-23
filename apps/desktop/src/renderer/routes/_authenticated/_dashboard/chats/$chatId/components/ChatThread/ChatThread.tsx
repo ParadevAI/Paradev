@@ -30,6 +30,7 @@ interface ChatThreadProps {
 	state: ChatState;
 	chatId: string;
 	isGroup: boolean;
+	isThread?: boolean;
 	now: Date;
 	highlight: MessageHighlight | null;
 	actions: MessageActions;
@@ -59,6 +60,7 @@ export function ChatThread({
 	state,
 	chatId,
 	isGroup,
+	isThread,
 	now,
 	highlight,
 	actions,
@@ -189,6 +191,7 @@ export function ChatThread({
 								state={state}
 								stretch={item}
 								isGroup={isGroup}
+								isInThread={isThread}
 								now={now}
 								highlight={highlight}
 								onTalk={actions.reply}

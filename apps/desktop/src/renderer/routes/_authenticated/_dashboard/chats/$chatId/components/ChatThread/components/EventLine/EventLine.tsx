@@ -19,16 +19,19 @@ interface EventLineProps {
 	state: ChatState;
 	stretch: EventStretch;
 	isGroup: boolean;
+	/** The line is in the thread of its events, not in the main conversation. */
+	isInThread?: boolean;
 	now: Date;
 	highlight?: MessageHighlight | null;
 	onTalk: (message: Message) => void;
 }
 
-/** The events of a stretch in one line. It opens the chat's threads, or its own list where events have no thread. */
+/** The events of a stretch in one line. It opens the chat's threads, or its own list in a thread or where events have none. */
 export function EventLine({
 	state,
 	stretch,
 	isGroup,
+	isInThread = false,
 	now,
 	highlight = null,
 	onTalk,
@@ -36,6 +39,7 @@ export function EventLine({
 	const { t } = useLingui();
 	const { openThread, openThreadList } = usePreview() ?? {};
 	const opensThreads =
+		!isInThread &&
 		!!openThreadList &&
 		stretch.events.every((message) => threadIdOfMessage(state, message));
 	const [isOpen, setOpen] = useState(false);
@@ -110,7 +114,7 @@ export function EventLine({
 					named={false}
 					highlightedId={highlight?.id}
 					onTalk={onTalk}
-					onOpenThread={openThread}
+					onOpenThread={isInThread ? undefined : openThread}
 					open={isOpen}
 					onOpenChange={setOpen}
 				>

@@ -94,6 +94,7 @@ export function ThreadConversation({
 			turns={threadTurns(turns, threadId)}
 			now={now}
 			draftKey={threadId}
+			isThread
 			placeholder={placeholder}
 			intro={
 				isNew ? (

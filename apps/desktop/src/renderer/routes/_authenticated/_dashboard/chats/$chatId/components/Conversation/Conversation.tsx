@@ -40,6 +40,7 @@ interface ConversationProps extends ConversationFrame {
 	top?: ReactNode;
 	/** Shown above the oldest message once the whole history is loaded. */
 	intro?: ReactNode;
+	isThread?: boolean;
 }
 
 /** Messages, live steps and a message box: a chat's main conversation, or one of its threads. */
@@ -53,6 +54,7 @@ export function Conversation({
 	placeholder,
 	top,
 	intro = null,
+	isThread,
 	autoFocus,
 	takesFocusKey,
 }: ConversationProps) {
@@ -78,6 +80,7 @@ export function Conversation({
 				state={state}
 				chatId={chat.id}
 				isGroup={chat.kind === "group"}
+				isThread={isThread}
 				now={now}
 				highlight={controls.highlight}
 				actions={actions}
