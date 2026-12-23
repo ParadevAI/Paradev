@@ -30,6 +30,7 @@ import { isMember, organizationOrFirst } from "../../lib/cloud-guards";
 import { userConnection } from "../../lib/connectors";
 import { generateImagePathname, uploadImage } from "../../lib/upload";
 import { personProcedure, publicProcedure, userError } from "../../trpc";
+import { takeBackAllOf } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import { organizationMembersRouter } from "./members";
@@ -617,6 +618,10 @@ export const organizationRouter = {
 				}),
 			);
 
+			await takeBackAllOf({
+				userId: input.userId,
+				organizationId: input.organizationId,
+			});
 			const cleanup = await cleanupRemovedMember({
 				userId: input.userId,
 				organizationId: input.organizationId,
@@ -683,6 +688,10 @@ export const organizationRouter = {
 				});
 			}
 
+			await takeBackAllOf({
+				userId: ctx.session.user.id,
+				organizationId: input.organizationId,
+			});
 			const cleanup = await cleanupRemovedMember({
 				userId: ctx.session.user.id,
 				organizationId: input.organizationId,

@@ -520,7 +520,11 @@ const connectionsRouter = {
 						isNull(connections.disconnectedAt),
 					),
 				)
-				.returning({ id: connections.id });
+				.returning({
+					id: connections.id,
+					organizationId: connections.organizationId,
+					connector: connections.connector,
+				});
 
 			if (!row) {
 				throw userError({
@@ -530,7 +534,11 @@ const connectionsRouter = {
 				});
 			}
 			forgetUpstreamTools(row.id);
-			await takeBackLostPlugins({ userId: ctx.session.user.id });
+			await takeBackLostPlugins({
+				organizationId: row.organizationId,
+				userId: ctx.session.user.id,
+				connector: row.connector,
+			});
 			return { disconnected: input.connectionId };
 		}),
 } satisfies TRPCRouterRecord;

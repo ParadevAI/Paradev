@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db } from "@superset/db/client";
 import { chatsAgentPlugins, chatsAgents } from "@superset/db/schema";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, eq, isNotNull } from "drizzle-orm";
@@ -19,11 +19,13 @@ const appInput = z.object({
 	app: z.string().min(1).max(100),
 });
 
-const view = ({ agentId, app, userId, userName }: LentPlugin) => ({
+const view = ({ agentId, app, userId, userName, state }: LentPlugin) => ({
 	devId: agentId,
 	app,
 	userId,
 	userName,
+	/** `expired`: still turned on, and works again once its member signs in again. */
+	state,
 });
 
 const inUse = (lent: LentPlugin) =>
@@ -47,6 +49,17 @@ async function groupsDev(userId: string, devId: string) {
 		throw new TRPCError({ code: "NOT_FOUND", message: "Dev not found" });
 	}
 	return { ...dev, groupId, isGroupOwner: role === "owner" };
+}
+
+/** The turn-on of an app as it was saved, also when it no longer counts. */
+async function storedFor(devId: string, app: string) {
+	const [stored] = await db
+		.select()
+		.from(chatsAgentPlugins)
+		.where(
+			and(eq(chatsAgentPlugins.agentId, devId), eq(chatsAgentPlugins.app, app)),
+		);
+	return stored;
 }
 
 async function assertReady(
@@ -87,31 +100,18 @@ export const groupDevPluginsRouter = {
 			const userId = ctx.session.user.id;
 			const dev = await groupsDev(userId, devId);
 			await assertReady(userId, dev.organizationId, app);
-			const ofApp = and(
-				eq(chatsAgentPlugins.agentId, devId),
-				eq(chatsAgentPlugins.app, app),
-			);
-			const [stored] = await db
-				.select({ userId: chatsAgentPlugins.userId })
-				.from(chatsAgentPlugins)
-				.where(ofApp);
+			const stored = await storedFor(devId, app);
 			const [current] = await lentPlugins([devId], app);
 			if (current) {
 				if (current.userId !== userId) throw inUse(current);
 				return view(current);
 			}
-			await dbWs.transaction(async (tx) => {
-				// Stored, but it no longer counts: its member left the organization or lost the plugin.
-				if (stored) {
-					await tx
-						.delete(chatsAgentPlugins)
-						.where(and(ofApp, eq(chatsAgentPlugins.userId, stored.userId)));
-				}
-				await tx
-					.insert(chatsAgentPlugins)
-					.values({ agentId: devId, app, groupId: dev.groupId, userId })
-					.onConflictDoNothing();
-			});
+			// Stored, but it no longer counts: its member left the organization or lost the plugin.
+			if (stored) await takeBack(stored);
+			await db
+				.insert(chatsAgentPlugins)
+				.values({ agentId: devId, app, groupId: dev.groupId, userId })
+				.onConflictDoNothing();
 			const [lent] = await lentPlugins([devId], app);
 			if (!lent) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 			if (lent.userId !== userId) throw inUse(lent);
@@ -125,15 +125,7 @@ export const groupDevPluginsRouter = {
 		.mutation(async ({ ctx, input: { devId, app } }) => {
 			const userId = ctx.session.user.id;
 			const dev = await groupsDev(userId, devId);
-			const [stored] = await db
-				.select()
-				.from(chatsAgentPlugins)
-				.where(
-					and(
-						eq(chatsAgentPlugins.agentId, devId),
-						eq(chatsAgentPlugins.app, app),
-					),
-				);
+			const stored = await storedFor(devId, app);
 			if (stored && stored.userId !== userId && !dev.isGroupOwner) {
 				throw new TRPCError({
 					code: "FORBIDDEN",

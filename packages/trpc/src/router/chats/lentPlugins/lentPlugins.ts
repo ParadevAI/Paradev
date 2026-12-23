@@ -9,7 +9,7 @@ import {
 import { getPluginByName } from "@superset/shared/plugins";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { userConnections } from "../../../lib/connectors/lookup";
-import { NEEDS_REAUTH } from "../../../lib/connectors/refresh";
+import { isSignInExpired } from "../../../lib/connectors/refresh";
 import {
 	AmbiguousPluginError,
 	installedPlugin,
@@ -39,6 +39,7 @@ export interface LentPlugin {
 	connector: string | null;
 	userId: string;
 	userName: string;
+	state: Exclude<PluginState["state"], "off">;
 }
 
 /** `expired`: the app refused the member's connection, and nobody took it away. */
@@ -75,12 +76,7 @@ export async function pluginState(
 	});
 	if (held.some((connection) => !connection.disconnectedAt))
 		return as("ready", connector);
-	return as(
-		held.some((connection) => connection.disconnectReason === NEEDS_REAUTH)
-			? "expired"
-			: "off",
-		connector,
-	);
+	return as(held.some(isSignInExpired) ? "expired" : "off", connector);
 }
 
 /**
@@ -156,6 +152,7 @@ export async function lentPlugins(
 					connector,
 					userId: row.userId,
 					userName: row.name || (row.email.split("@")[0] ?? row.email),
+					state,
 				},
 			];
 		}),

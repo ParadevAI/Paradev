@@ -36,6 +36,21 @@ const LOCK_RETRY_MS = 250;
 const LOCK_ATTEMPTS = 48;
 export const NEEDS_REAUTH = "needs_reauth";
 
+/** Google and Linear record the refused sign-in itself, the other connectors `needs_reauth`. */
+const EXPIRED_SIGN_IN = new Set<string | null>([
+	NEEDS_REAUTH,
+	"invalid_grant",
+	"no_refresh_token",
+]);
+
+/** Whether a connection ended because its sign-in expired, not because someone disconnected it. */
+export const isSignInExpired = (connection: {
+	disconnectedAt: Date | null;
+	disconnectReason: string | null;
+}): boolean =>
+	connection.disconnectedAt !== null &&
+	EXPIRED_SIGN_IN.has(connection.disconnectReason);
+
 export class UnrefreshableConnectionError extends Error {
 	constructor(connector: string) {
 		super(

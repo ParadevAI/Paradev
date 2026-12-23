@@ -287,7 +287,7 @@ export const connectorsRouter = {
 						reachable,
 					),
 				)
-				.returning({ id: connections.id });
+				.returning({ id: connections.id, connector: connections.connector });
 
 			if (!row)
 				throw new TRPCError({ code: "NOT_FOUND", message: "No connection" });
@@ -295,6 +295,7 @@ export const connectorsRouter = {
 			await takeBackLostPlugins({
 				organizationId: input.organizationId,
 				userId: existing.ownerKind === "org" ? undefined : ctx.session.user.id,
+				connector: row.connector,
 			});
 			return { disconnected: row.id };
 		}),

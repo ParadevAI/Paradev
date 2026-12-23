@@ -58,15 +58,20 @@ export async function takeBack(lent: {
 	publishPluginsChanged(lent.groupId);
 }
 
-/**
- * After people disconnected or removed plugins: ends what they had turned on for groups' Devs with them, so that
- * connecting the plugin again does not quietly share it again. The call never fails the disconnect: `appCaller`
- * refuses a plugin that is gone in any case.
- */
-export async function takeBackLostPlugins(who: {
+interface Lender {
 	organizationId?: string;
 	userId?: string;
-}): Promise<void> {
+}
+
+/** Never fails the call it follows: `appCaller` checks each use again in any case. */
+async function takeBackWhere(
+	{ organizationId, userId }: Lender,
+	isOver: (lent: {
+		userId: string;
+		organizationId: string;
+		app: string;
+	}) => Promise<boolean>,
+): Promise<void> {
 	try {
 		const rows = await db
 			.select({
@@ -80,21 +85,35 @@ export async function takeBackLostPlugins(who: {
 			.innerJoin(chatsAgents, eq(chatsAgents.id, chatsAgentPlugins.agentId))
 			.where(
 				and(
-					who.organizationId
-						? eq(chatsAgents.organizationId, who.organizationId)
+					organizationId
+						? eq(chatsAgents.organizationId, organizationId)
 						: undefined,
-					who.userId ? eq(chatsAgentPlugins.userId, who.userId) : undefined,
+					userId ? eq(chatsAgentPlugins.userId, userId) : undefined,
 				),
 			);
-		for (const row of rows) {
-			const { state } = await pluginState(
-				row.userId,
-				row.organizationId,
-				row.app,
-			);
-			if (state === "off") await takeBack(row);
-		}
+		for (const row of rows) if (await isOver(row)) await takeBack(row);
 	} catch (error) {
-		console.error("[chats] lost plugins were not taken back:", error);
+		console.error("[chats] shared plugins were not taken back:", error);
 	}
 }
+
+/**
+ * After people disconnected or removed plugins: ends what they had turned on for groups' Devs with them, so that
+ * connecting the plugin again does not quietly share it again. `connector`: the one just disconnected; its plugins end
+ * without a live connection, while another app's expired sign-in stays turned on.
+ */
+export const takeBackLostPlugins = ({
+	connector,
+	...who
+}: Lender & { connector?: string }): Promise<void> =>
+	takeBackWhere(who, async ({ userId, organizationId, app }) => {
+		const plugin = await pluginState(userId, organizationId, app);
+		return (
+			plugin.state === "off" ||
+			(plugin.state === "expired" && plugin.connector === connector)
+		);
+	});
+
+/** After a person left an organization: ends all they had turned on for its groups' Devs. */
+export const takeBackAllOf = (person: Required<Lender>): Promise<void> =>
+	takeBackWhere(person, async () => true);

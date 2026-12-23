@@ -8,6 +8,14 @@ stub(await import("../publish"), {
 	},
 });
 
+const { slackTriggerOptions } = await import(
+	"../../integration/slack/trigger-options"
+);
+stub(slackTriggerOptions, {
+	channels: async () => [{ id: "C1", label: "#support", botMember: true }],
+	people: async () => [],
+});
+
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
@@ -31,6 +39,7 @@ const { and, eq, inArray, like } = await import("drizzle-orm");
 const { firstPartyManifest } = await import("@superset/shared/plugins");
 const { chatsRouter } = await import("../chats");
 const { pluginsRouter } = await import("../../plugins/plugins");
+const { organizationRouter } = await import("../../organization");
 const { dispatchAutomation } = await import("../../automation/dispatch");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
@@ -59,16 +68,32 @@ const PEOPLE = [OWNER, PRIYA, SAM, OUTSIDER];
 const suffix = Date.now();
 const keys = await generateBoxKeys();
 
+const leaveOrganization = (userId: string) =>
+	db
+		.delete(members)
+		.where(and(eq(members.organizationId, ORG), eq(members.userId, userId)))
+		.returning({ id: members.id });
+
 const callerFor = (userId: string) =>
 	createCallerFactory(
-		createTRPCRouter({ chats: chatsRouter, plugins: pluginsRouter }),
+		createTRPCRouter({
+			chats: chatsRouter,
+			organization: organizationRouter,
+			plugins: pluginsRouter,
+		}),
 	)(
 		createTRPCContext({
 			session: {
 				user: { id: userId, email: `${userId}@example.com` },
 				session: { activeOrganizationId: ORG },
 			} as never,
-			auth: {} as never,
+			auth: {
+				api: {
+					leaveOrganization: () => leaveOrganization(userId),
+					removeMember: ({ body }: { body: { memberIdOrEmail: string } }) =>
+						db.delete(members).where(eq(members.id, body.memberIdOrEmail)),
+				},
+			} as never,
 			headers: new Headers(),
 		}),
 	);
@@ -149,6 +174,12 @@ const CONNECTOR: Record<string, string> = {
 	linear: "linear_mcp",
 };
 
+const disconnectAs = (connectionId: string, disconnectReason: string) =>
+	db
+		.update(connections)
+		.set({ disconnectedAt: new Date(), disconnectReason })
+		.where(eq(connections.id, connectionId));
+
 const install = (userId: string, plugin: string) =>
 	db.insert(pluginInstalls).values({
 		userId,
@@ -161,6 +192,10 @@ const install = (userId: string, plugin: string) =>
 /** Installs the person's plugin and connects it; returns the connection. */
 async function connected(userId: string, plugin: string) {
 	await install(userId, plugin);
+	return account(userId, plugin);
+}
+
+async function account(userId: string, plugin: string) {
 	const id = crypto.randomUUID();
 	await db.insert(connections).values({
 		id,
@@ -255,6 +290,7 @@ test("a member turns on their own plugin: the Dev acts with it for everyone, and
 		app: "linear",
 		userId: PRIYA,
 		userName: "Priya",
+		state: "ready" as const,
 	};
 	expect(
 		await priya.chats.groupDevPlugins.turnOn({
@@ -425,9 +461,7 @@ test("it stops when the member leaves the organization, and does not come back w
 	const { headers } = await turnOf(dev);
 	expect((await appCaller(keys, headers, app)).ownerUserId).toBe(PRIYA);
 
-	await db
-		.delete(members)
-		.where(and(eq(members.organizationId, ORG), eq(members.userId, PRIYA)));
+	await leaveOrganization(PRIYA);
 	expect(await codeOf(appCaller(keys, headers, app))).toBe("no_apps");
 	await joinOrganization(PRIYA);
 	expect(await codeOf(appCaller(keys, headers, app))).toBe("no_apps");
@@ -457,15 +491,7 @@ test("each call checks the connection again, also when nothing ended the turn-on
 	const connectionId = await connected(PRIYA, "linear");
 	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
 	const { headers } = await turnOf(dev);
-	const disconnected = (disconnectReason: string) =>
-		db
-			.update(connections)
-			.set({ disconnectedAt: new Date(), disconnectReason })
-			.where(eq(connections.id, connectionId));
-	// An expired sign-in stays the member's: they connect again, and the Dev goes on.
-	await disconnected("needs_reauth");
-	expect((await appCaller(keys, headers, "linear")).ownerUserId).toBe(PRIYA);
-	await disconnected("user");
+	await disconnectAs(connectionId, "user");
 	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
 	await db.delete(connections).where(eq(connections.id, connectionId));
 	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
@@ -589,17 +615,7 @@ test("a trigger of the Dev listens on the member's account, whoever asks for it,
 	await priya.chats.groupDevPlugins.turnOff({ devId: dev.devId, app: "gmail" });
 	expect(await matching()).toEqual([]);
 	expect((await devAutomation(id))?.enabled).toBe(false);
-	expect(
-		await db
-			.select({ text: chatsMessages.text })
-			.from(chatsMessages)
-			.where(
-				and(
-					eq(chatsMessages.groupId, dev.groupId),
-					like(chatsMessages.text, "Paused%"),
-				),
-			),
-	).toEqual([
+	expect(await pausedNotes(dev.groupId)).toEqual([
 		{ text: expect.stringContaining("it listened on Priya's Gmail account") },
 	]);
 	expect(await codeOf(owner.chats.devAutomations.resume({ id }))).toBe(
@@ -652,4 +668,128 @@ test("an event that already matched starts nothing once the member took the acco
 	).toMatchObject({
 		error: expect.stringContaining("which this Dev may not use now"),
 	});
+});
+
+const pausedNotes = (groupId: string) =>
+	db
+		.select({ text: chatsMessages.text })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.groupId, groupId),
+				like(chatsMessages.text, "Paused%"),
+			),
+		);
+
+test("an expired sign-in stays listed as expired, whatever the reason, until it is turned off", async () => {
+	const { devId, groupId } = await groupsDev();
+	const connectionId = await connected(PRIYA, "gmail");
+	const linear = await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId, app: "gmail" });
+	const states = async () =>
+		(await sam.chats.groupDevPlugins.list({ groupId })).map(
+			({ app, state }) => [app, state],
+		);
+	for (const reason of ["needs_reauth", "invalid_grant", "no_refresh_token"]) {
+		await disconnectAs(connectionId, reason);
+		expect(await states()).toEqual([["gmail", "expired"]]);
+	}
+	await priya.plugins.connections.disconnect({ connectionId: linear });
+	expect(await states()).toEqual([["gmail", "expired"]]);
+	await owner.chats.groupDevPlugins.turnOff({ devId, app: "gmail" });
+	expect(await states()).toEqual([]);
+});
+
+test("disconnecting the last working account ends it, also when another account's sign-in expired", async () => {
+	const dev = await groupsDev();
+	await disconnectAs(await connected(PRIYA, "gmail"), "invalid_grant");
+	const [first, last] = [
+		await account(PRIYA, "gmail"),
+		await account(PRIYA, "gmail"),
+	];
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	await priya.plugins.connections.disconnect({ connectionId: first });
+	expect(await actsAs(dev, "gmail")).toBe(PRIYA);
+	await priya.plugins.connections.disconnect({ connectionId: last });
+	expect(await actsAs(dev, "gmail")).toBe("no_apps");
+});
+
+async function pausedBy(leaves: () => Promise<unknown>) {
+	const { devId, groupId } = await groupsDev();
+	await connected(PRIYA, "gmail");
+	await priya.chats.groupDevPlugins.turnOn({ devId, app: "gmail" });
+	const { claims } = await turnOf({ devId, groupId }, OWNER);
+	const { id } = await triggersOf(claims).add(MAIL, "c1");
+	await leaves();
+	await joinOrganization(PRIYA);
+	return {
+		isEnabled: (await devAutomation(id))?.enabled,
+		notes: await pausedNotes(groupId),
+	};
+}
+const PRIYAS_PAUSED = {
+	isEnabled: false,
+	notes: [
+		{ text: expect.stringContaining("it listened on Priya's Gmail account") },
+	],
+};
+
+test("leaving the organization pauses the triggers on the member's account, with a note", async () => {
+	expect(
+		await pausedBy(() => priya.organization.leave({ organizationId: ORG })),
+	).toEqual(PRIYAS_PAUSED);
+});
+
+test("being removed from the organization pauses the triggers on the member's account, with a note", async () => {
+	await db
+		.update(members)
+		.set({ role: "owner" })
+		.where(and(eq(members.organizationId, ORG), eq(members.userId, OWNER)));
+	expect(
+		await pausedBy(() =>
+			owner.organization.removeMember({ organizationId: ORG, userId: PRIYA }),
+		),
+	).toEqual(PRIYAS_PAUSED);
+});
+
+test("turning on in place of one that no longer counts pauses the triggers on the earlier member's account", async () => {
+	const { devId, groupId } = await groupsDev();
+	const input = { devId, app: "gmail" };
+	const connectionId = await connected(PRIYA, "gmail");
+	await connected(SAM, "gmail");
+	await priya.chats.groupDevPlugins.turnOn(input);
+	const { claims } = await turnOf({ devId, groupId }, OWNER);
+	const { id } = await triggersOf(claims).add(MAIL, "c1");
+	await disconnectAs(connectionId, "user");
+	expect(await sam.chats.groupDevPlugins.turnOn(input)).toMatchObject({
+		userId: SAM,
+	});
+	expect((await devAutomation(id))?.enabled).toBe(false);
+	expect(await pausedNotes(groupId)).toEqual([
+		{ text: expect.stringContaining("it listened on Priya's Gmail account") },
+	]);
+});
+
+test("the group's owner does not resume a trigger on an account its member took back, that member does", async () => {
+	const dev = await groupsDev();
+	const input = { devId: dev.devId, app: "slack" };
+	await connected(PRIYA, "slack");
+	await priya.chats.groupDevPlugins.turnOn(input);
+	const { claims } = await turnOf(dev, PRIYA);
+	const triggers = triggersOf(claims);
+	const { id } = await triggers.add(
+		{
+			...MAIL,
+			app: "slack",
+			event: "message_in_channel",
+			config: { channels: "#support" },
+		},
+		"c1",
+	);
+	await priya.chats.groupDevPlugins.turnOff(input);
+	expect((await devAutomation(id))?.enabled).toBe(false);
+	expect(await codeOf(owner.chats.devAutomations.resume({ id }))).toBe(
+		"PRECONDITION_FAILED",
+	);
+	expect(await triggers.resume(id, "c2")).toMatchObject({ paused: false });
 });
