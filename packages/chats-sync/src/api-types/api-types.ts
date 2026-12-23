@@ -638,8 +638,8 @@ export type TurnEndReason =
 
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
-	/** To every member alike: `followed` is false for its writer too, until their `thread.read`. */
-	| { type: "thread.created"; thread: ApiThread; message: ApiMessage }
+	/** To every member alike: `followed` is false for its writer too, until their `thread.read`. A task's thread opens with no message. */
+	| { type: "thread.created"; thread: ApiThread; message: ApiMessage | null }
 	/** What happened in a thread. Apps from before threads drop it: they would show it in the main conversation. */
 	| {
 			type: "thread.event";

@@ -150,11 +150,14 @@ export async function taskNotes(taskId: string): Promise<TaskActivity[]> {
 	return rows.map(noteView);
 }
 
-/** Adds entries to a task's timeline and tells the chat. `actor` null: the system did it. */
+/**
+ * Adds entries to a task's timeline and tells the chat. `actor` null: the system did it.
+ * An entry with an `id` is added once; one that is a message of the task's thread too has that message's.
+ */
 export async function addNotes(
 	found: Pick<ChatTask, "task" | "chat">,
 	actor: TaskActor | null,
-	entries: { kind: TaskActivityKind; text?: string }[],
+	entries: { kind: TaskActivityKind; text?: string; id?: string }[],
 ): Promise<TaskActivity[]> {
 	if (entries.length === 0) return [];
 	// One insert each: entries made together share a timestamp, and the timeline reads in the order they were made.
@@ -163,6 +166,7 @@ export async function addNotes(
 		const [row] = await db
 			.insert(chatsTaskNotes)
 			.values({
+				id: entry.id,
 				taskId: found.task.id,
 				kind: entry.kind,
 				text: entry.text ?? "",
@@ -170,6 +174,7 @@ export async function addNotes(
 				agentId: actor?.kind === "dev" ? actor.agentId : null,
 				createdAt: new Date(Date.now() + index),
 			})
+			.onConflictDoNothing()
 			.returning();
 		if (row) rows.push(row);
 	}
