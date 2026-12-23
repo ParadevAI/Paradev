@@ -12,6 +12,8 @@ const languageByExtension = new Map(
 		// JavaScript/TypeScript
 		ts: "typescript",
 		tsx: "typescript",
+		mts: "typescript",
+		cts: "typescript",
 		js: "javascript",
 		jsx: "javascript",
 		mjs: "javascript",
@@ -27,6 +29,7 @@ const languageByExtension = new Map(
 
 		// Data formats
 		json: "json",
+		jsonc: "json",
 		yaml: "yaml",
 		yml: "yaml",
 		xml: "xml",
@@ -34,6 +37,7 @@ const languageByExtension = new Map(
 
 		// Markdown/Documentation
 		md: "markdown",
+		markdown: "markdown",
 		mdx: "markdown",
 
 		// Shell
@@ -50,16 +54,22 @@ const languageByExtension = new Map(
 
 		// Other languages
 		py: "python",
+		pyi: "python",
 		rb: "ruby",
 		go: "go",
 		rs: "rust",
 		java: "java",
 		kt: "kotlin",
+		kts: "kotlin",
 		swift: "swift",
 		c: "c",
 		cpp: "cpp",
+		cc: "cpp",
+		cxx: "cpp",
 		h: "c",
 		hpp: "cpp",
+		hh: "cpp",
+		hxx: "cpp",
 		cs: "csharp",
 		php: "php",
 		sql: "sql",
