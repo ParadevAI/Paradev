@@ -1,10 +1,13 @@
 import {
 	type Chat,
 	type ChatState,
+	countsAsUnread,
 	type Dev,
 	findThread,
 	inThread,
+	keepMentions,
 	type Message,
+	mentionsUser,
 	ownedByGroup,
 	type Task,
 	type TriggerBatch,
@@ -181,10 +184,15 @@ function withNewThread(
 	{ thread, message }: Extract<RealtimeEvent, { type: "thread.created" }>,
 ): ChatState {
 	if (!hasChat(state, thread.groupId)) return state;
+	const isMention =
+		message !== null &&
+		countsAsUnread(state, message) &&
+		mentionsUser(message.text, state.meId);
 	return {
 		...withThread(state, {
 			...toThread(thread),
 			followed: thread.followed || message?.authorId === state.meId,
+			...(isMention ? { mentions: 1, unread: 1 } : {}),
 		}),
 		threadMessages: {
 			...state.threadMessages,
@@ -251,11 +259,13 @@ function applyToThread(
 				const { message } = event;
 				const asked = askedIn(message);
 				const isNew = message.at > thread.lastActiveAt;
-				const isUnread =
-					isNew && thread.followed && message.authorId !== state.meId;
+				const counts = isNew && countsAsUnread(state, message);
+				const isMention = counts && mentionsUser(message.text, state.meId);
 				return {
 					...thread,
-					unread: thread.unread + (isUnread ? 1 : 0),
+					...(isMention ? { mentions: (thread.mentions ?? 0) + 1 } : {}),
+					unread:
+						thread.unread + (isMention || (counts && thread.followed) ? 1 : 0),
 					lastActiveAt: isNew ? message.at : thread.lastActiveAt,
 					questions: [
 						...thread.questions.filter(
@@ -319,7 +329,7 @@ export function unreadAfter(
 	if ((!held || held.stale) && thread && messageAt < thread.lastActiveAt)
 		return null;
 	return (held?.messages ?? []).filter(
-		(message) => message.at > messageAt && message.authorId !== state.meId,
+		(message) => message.at > messageAt && countsAsUnread(state, message),
 	).length;
 }
 
@@ -329,7 +339,7 @@ function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
 		const unread = counted ?? thread.unread;
 		return thread.followed && thread.unread === unread
 			? thread
-			: { ...thread, followed: true, unread };
+			: keepMentions(undefined, { ...thread, followed: true, unread });
 	});
 }
 

@@ -270,7 +270,7 @@ export function createThreadSync({
 		for (const threadId of viewed.threadIds) {
 			update((current) =>
 				withThreadFields(current, threadId, (thread) =>
-					thread.unread === 0 ? thread : { ...thread, unread: 0 },
+					thread.unread === 0 ? thread : { ...thread, unread: 0, mentions: 0 },
 				),
 			);
 			const newest = threadView(state, threadId)

@@ -6,7 +6,7 @@ import {
 	directDev,
 	findThread,
 	threadOfTask,
-	unreadCounts,
+	unreadInMain,
 } from "@superset/chats-core";
 import {
 	isNewThread,
@@ -412,7 +412,7 @@ export function ChatScreen({
 							state={state}
 							chat={chat}
 							title={title}
-							unread={readsMain ? 0 : (unreadCounts(state).get(chatId) ?? 0)}
+							unread={readsMain ? 0 : (unreadInMain(state).get(chatId) ?? 0)}
 							tabs={tabItems}
 							activeTab={activeTab}
 							onShowTab={show}

@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import type { ChatState } from "../chat-state/chat-state.ts";
 import type { ChatRead, Message } from "../model/model.ts";
+import type { Thread } from "../threads/threads.ts";
 import {
 	myRead,
 	readTarget,
 	seenReceipt,
 	UNREAD_MAX,
 	unreadCounts,
+	unreadInMain,
 	unreadTotal,
 	withRead,
 } from "./chat-reads.ts";
@@ -164,6 +166,39 @@ describe("unread counts", () => {
 			],
 		};
 		expect(unreadCounts(state).get("dm")).toBe(0);
+	});
+
+	test("a thread adds its messages when it calls for each, else only its mentions", () => {
+		const thread = (id: string, fields: Partial<Thread>): Thread => ({
+			id,
+			chatId: "trip",
+			title: id,
+			taskId: null,
+			automationId: null,
+			automationRunId: null,
+			devId: null,
+			createdBy: null,
+			createdByDevId: null,
+			lastActiveAt: at(1),
+			createdAt: at(1),
+			turns: [],
+			questions: [],
+			followed: true,
+			unread: 0,
+			...fields,
+		});
+		const state = {
+			...base,
+			messages: [msg("n1", "trip", 1)],
+			threads: [
+				thread("followed", { unread: 20 }),
+				thread("trigger", { automationRunId: "r1", unread: 7, mentions: 3 }),
+				thread("other", { followed: false, unread: 5, mentions: 5 }),
+				thread("quiet", { automationRunId: "r2", unread: 9 }),
+			],
+		};
+		expect(unreadCounts(state).get("trip")).toBe(29);
+		expect(unreadInMain(state).get("trip")).toBe(1);
 	});
 
 	test("stop at 99", () => {

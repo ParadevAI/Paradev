@@ -4,6 +4,8 @@ import {
 	type Dev,
 	type Env,
 	fileTypeFor,
+	findThread,
+	keepMentions,
 	type Message,
 	type MessageUpload,
 	reduce,
@@ -301,7 +303,9 @@ function keepThreads(
 	if (!fresh.threads || !local.threads) return fresh;
 	const freshIds = new Set(fresh.threads.map(({ id }) => id));
 	const threads = [
-		...fresh.threads,
+		...fresh.threads.map((thread) =>
+			keepMentions(findThread(local, thread.id), thread),
+		),
 		// One the server left out of its latest although it was used later than they were is gone.
 		...local.threads
 			.filter(
