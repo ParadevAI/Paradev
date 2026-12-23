@@ -60,7 +60,7 @@ This saves a snapshot of the workspace as it is now. New workspaces from that en
 
 ## Machine Sizes
 
-Each cloud workspace runs on a machine size you pick when you create it. Every size has 2 GB of memory per vCPU and a 64 GB disk.
+Each cloud workspace runs on a machine size you pick when you create it. Every size has 2 GB of memory per vCPU.
 
 | Size | Name in CLI | vCPU | Memory | Available on |
 | --- | --- | --- | --- | --- |
@@ -75,6 +75,18 @@ Each cloud workspace runs on a machine size you pick when you create it. Every s
 - **You can't resize a workspace.** Start a new one instead.
 - **X-Large** comes with Team and Ultra. **2X-Large** comes with Ultra.
 - If your organization loses access to a size, its workspaces wake on the default size.
+
+### Disk
+
+Disk size depends on your plan, not on the machine size. The disk holds the checkout, the home directory, and Docker data.
+
+| Plan | Disk per workspace |
+| --- | --- |
+| Pro | 50 GB |
+| Team | 250 GB |
+| Ultra and Enterprise | 1 TB |
+
+A workspace keeps the disk size it was created with, also after a plan change. An environment keeps its size too, also after a rebuild, and new workspaces from it get that size. To use your current plan's size, create a new environment.
 
 ### Choosing a size
 

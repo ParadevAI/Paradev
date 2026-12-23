@@ -7,6 +7,8 @@ Paradev for iPhone, iPad, and Android opens the same workspaces as your computer
 
 [Download Paradev for iPhone and iPad](https://apps.apple.com/app/id6788926383). You need **iOS 26 or iPadOS 26 or later** and **Paradev Pro**. The Android app is on [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) and also needs Paradev Pro.
 
+If the app opens on an organization with the Free plan, tap **Switch account** to choose another organization or sign in with another account.
+
 ## Connect Your Computer
 
 1. On your computer, turn on **Remote Access** in **Settings → Remote Access**.
@@ -42,13 +44,23 @@ Touch and hold a workspace to **Pin**, **Rename**, **Share**, **Archive**, **Mar
 
 ## Start an Agent
 
-Type a prompt in **What do you want to do?** at the bottom of Home. Before you send it, you can choose the project, the base branch, the agent, and the model or effort, and attach files or photos. Sending the prompt creates a workspace on the selected machine and starts the agent in it.
+Type a prompt in **What do you want to do?** at the bottom of Home. Before you send it, you can attach files or photos and choose:
+
+- **Run on**: **Cloud** or one of your machines. You can't pick a machine that is offline.
+- **Project**: a project on that machine, or **No project**. On Cloud, the projects are the repositories your [environments](/cloud-workspaces#1-create-an-environment) open.
+- **Environment** (Cloud only): the environment the workspace starts from.
+- **Branch** (machines only): the base branch. A cloud workspace starts from the repository's default branch.
+- The agent, its model and effort, and its permissions.
+
+Sending the prompt creates a workspace in the place you picked and starts the agent in it.
 
 To start a workspace in a specific project, tap **+** beside the project name.
 
 ## Work in a Workspace
 
 Open a workspace to follow its sessions live. To answer an agent or send the next prompt, type it, dictate it, or attach a photo. A message sent while the agent works steers or queues, as set in **Follow-up messages**. To switch sessions, tap the sessions button in the header. Its menu lists the workspace's sessions, with **New session** and **Manage sessions**. A badge counts the other sessions that wait for you.
+
+In a chat, you can change the model, effort, and permissions at any time.
 
 <img
   src="/images/mobile-session.png"
@@ -86,6 +98,8 @@ In **Settings**, you can:
 - Get help, contact support, or sign out.
 
 ## Troubleshooting
+
+If a cloud workspace shows **Cloud usage limit reached**, your organization has used its cloud allowance. The screen shows when the allowance resets. See [Usage and Billing](/cloud-workspaces#usage-and-billing).
 
 If your computer shows as offline in the app, see [Why does my Mac show as offline in the mobile app after I quit Paradev?](/keep-agents-running#why-does-my-mac-show-as-offline-in-the-mobile-app-after-i-quit-paradev) and [Remote Host Won’t Connect](/troubleshooting#remote-host-wont-connect).
 
