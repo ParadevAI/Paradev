@@ -5,6 +5,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	openSync,
+	renameSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -77,4 +78,14 @@ it("keeps a cache that a symlink puts outside the worktree", async () => {
 		[],
 	);
 	expect(existsSync(cache)).toBe(true);
+});
+
+it("finishes a removal that an earlier boot did not", async () => {
+	const { cache } = writeNextCache(".");
+	const leftover = `${cache}-before-move`;
+	renameSync(cache, leftover);
+
+	await removeNextCachesFromBefore(afterCreation(), [worktree]);
+
+	expect(existsSync(leftover)).toBe(false);
 });

@@ -19,16 +19,18 @@ export async function removeNextCachesFromBefore(
 	for (const worktreePath of worktreePaths) {
 		for (const devDir of await findNextDevDirs(worktreePath, MAX_APP_DEPTH)) {
 			const cache = path.join(devDir, "cache", "turbopack");
-			try {
-				if (!(await wasCreatedBefore(cache, movedAt))) continue;
-				if (await isReachedThroughSymlink(cache, worktreePath)) continue;
-				if (await isOpen(path.join(devDir, "lock"))) continue;
-				const aside = `${cache}-before-move`;
-				await fs.rename(cache, aside);
-				removed.push(cache);
-				await fs.rm(aside, { recursive: true, force: true });
-			} catch (error) {
-				console.warn(`[moved-next-caches] Could not remove ${cache}:`, error);
+			const aside = `${cache}-before-move`;
+			for (const dir of [aside, cache]) {
+				try {
+					if (!(await wasCreatedBefore(dir, movedAt))) continue;
+					if (await isReachedThroughSymlink(dir, worktreePath)) continue;
+					if (await isOpen(path.join(devDir, "lock"))) continue;
+					if (dir === cache) await fs.rename(cache, aside);
+					await fs.rm(aside, { recursive: true, force: true });
+					removed.push(dir);
+				} catch (error) {
+					console.warn(`[moved-next-caches] Could not remove ${dir}:`, error);
+				}
 			}
 		}
 	}

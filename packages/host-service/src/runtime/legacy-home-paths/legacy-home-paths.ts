@@ -47,14 +47,15 @@ export async function applyLegacyHomeMove(
 			.innerJoin(projects, eq(workspaces.projectId, projects.id))
 			.all()
 			.filter(({ worktreePath }) => worktreePath.startsWith(`${move.to}/`));
-		await repairGitWorktrees(moved, move.from);
 		const movedAt = readLegacyHomeMoveTime(appHomeDir);
-		if (movedAt) {
-			await removeNextCachesFromBefore(
-				movedAt,
-				moved.map(({ worktreePath }) => worktreePath),
-			);
-		}
+		await Promise.all([
+			repairGitWorktrees(moved, move.from),
+			movedAt &&
+				removeNextCachesFromBefore(
+					movedAt,
+					moved.map(({ worktreePath }) => worktreePath),
+				),
+		]);
 	} catch (error) {
 		console.error("[host-service] Could not rewrite moved paths:", error);
 	}
