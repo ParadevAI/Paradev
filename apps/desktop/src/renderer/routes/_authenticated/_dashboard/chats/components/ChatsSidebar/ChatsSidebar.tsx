@@ -14,6 +14,7 @@ import { ChatsSection } from "./components/ChatsSection";
 import { DeleteChatDialog } from "./components/DeleteChatDialog";
 import { NewDevDialog } from "./components/NewDevDialog";
 import { NewGroupDialog } from "./components/NewGroupDialog";
+import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
 
 const NOW_TICK_MS = 60_000;
 const DEFAULT_COLOR = "#F2B23E";
@@ -40,6 +41,11 @@ export function ChatsSidebar() {
 			void navigate({ to: "/chats/$chatId", params: { chatId } }),
 		[navigate],
 	);
+	useChatListShortcuts({
+		chatIds: [...agents, ...groups].map((row) => row.chat.id),
+		activeChatId,
+		onOpen: open,
+	});
 	if (!chats || !state) return null;
 
 	const working = workingGroupIds(chats.turns);

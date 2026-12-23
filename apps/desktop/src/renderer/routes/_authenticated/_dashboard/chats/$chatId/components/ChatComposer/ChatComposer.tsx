@@ -12,6 +12,7 @@ import {
 } from "@superset/chats-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuPencil, LuReply, LuX } from "react-icons/lu";
+import { useHotkey } from "renderer/hotkeys";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { FaceAvatar } from "renderer/routes/_authenticated/_dashboard/components/FaceAvatar";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -74,6 +75,7 @@ export function ChatComposer({
 }: ChatComposerProps) {
 	const { t } = useLingui();
 	const composer = useRef<PromptInputHandle>(null);
+	useHotkey("FOCUS_CHAT_INPUT", () => composer.current?.focus());
 	const candidatesRef = useRef(candidates);
 	candidatesRef.current = candidates;
 

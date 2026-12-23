@@ -12,6 +12,7 @@ import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuLoaderCircle, LuPanelRight } from "react-icons/lu";
+import { HotkeyTooltip, useHotkey } from "renderer/hotkeys";
 import { ChatFace } from "renderer/routes/_authenticated/_dashboard/chats/components/ChatFace";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { EventListPopover } from "../../../EventListPopover";
@@ -24,7 +25,7 @@ interface ChatHeaderProps {
 	now: Date;
 	onTalk: (message: Message) => void;
 	isPanelOpen: boolean;
-	onOpenPanel: () => void;
+	onTogglePanel: () => void;
 }
 
 export function ChatHeader({
@@ -35,11 +36,12 @@ export function ChatHeader({
 	now,
 	onTalk,
 	isPanelOpen,
-	onOpenPanel,
+	onTogglePanel,
 }: ChatHeaderProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
 	const [isListOpen, setListOpen] = useState(false);
+	useHotkey("TOGGLE_SIDEBAR", onTogglePanel);
 	const running = events.filter((message) => !message.eventStatus).length;
 	return (
 		<PageHeader contentClassName="gap-0 pl-1.5 pr-2">
@@ -89,17 +91,19 @@ export function ChatHeader({
 					</EventListPopover>
 				)}
 				{!isPanelOpen && (
-					<button
-						type="button"
-						aria-label={t({ message: "Chat details" })}
-						onClick={onOpenPanel}
-						className={cn(HEADER_ICON_BUTTON_CLASS, "no-drag")}
-					>
-						<LuPanelRight
-							className="size-4"
-							strokeWidth={HEADER_ICON_STROKE_WIDTH}
-						/>
-					</button>
+					<HotkeyTooltip id="TOGGLE_SIDEBAR">
+						<button
+							type="button"
+							aria-label={t({ message: "Chat details" })}
+							onClick={onTogglePanel}
+							className={cn(HEADER_ICON_BUTTON_CLASS, "no-drag")}
+						>
+							<LuPanelRight
+								className="size-4"
+								strokeWidth={HEADER_ICON_STROKE_WIDTH}
+							/>
+						</button>
+					</HotkeyTooltip>
 				)}
 			</div>
 		</PageHeader>

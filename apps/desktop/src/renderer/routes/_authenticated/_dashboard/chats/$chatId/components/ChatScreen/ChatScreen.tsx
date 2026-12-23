@@ -341,7 +341,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					now={now}
 					onTalk={actions.reply}
 					isPanelOpen={sidePanel !== null}
-					onOpenPanel={() => openPage(page)}
+					onTogglePanel={() => (sidePanel ? close() : openPage(page))}
 				/>
 				<WorkspacePreviewProvider value={preview}>
 					<ChatThread

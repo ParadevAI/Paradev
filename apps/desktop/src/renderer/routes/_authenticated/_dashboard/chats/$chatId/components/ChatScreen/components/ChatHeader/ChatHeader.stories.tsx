@@ -40,7 +40,7 @@ const meta = {
 		now: NOW,
 		onTalk: fn(),
 		isPanelOpen: false,
-		onOpenPanel: fn(),
+		onTogglePanel: fn(),
 	},
 } satisfies Meta<typeof ChatHeader>;
 
@@ -51,7 +51,7 @@ export const Running: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Chat details" }));
-		await expect(args.onOpenPanel).toHaveBeenCalledOnce();
+		await expect(args.onTogglePanel).toHaveBeenCalledOnce();
 		await userEvent.click(
 			canvas.getByRole("button", { name: "2 events running" }),
 		);
