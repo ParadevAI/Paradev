@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
 import { LuArchive, LuInfo } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
@@ -32,7 +33,7 @@ export function CloudWorkspaceStatus({
 			</span>
 		);
 	}
-	if (workspace.status === "deleted") {
+	if (isArchivedCloudWorkspaceStatus(workspace.status)) {
 		return (
 			<LuArchive
 				role="img"
@@ -56,10 +57,10 @@ export function CloudWorkspaceStatus({
 				<span
 					role="img"
 					aria-label={t({ message: "Waiting for your input" })}
-					className="relative flex size-2"
+					className="relative flex size-1.5"
 				>
-					<span className="absolute inset-0 animate-ping rounded-full bg-yellow-400 opacity-75" />
-					<span className="relative size-2 rounded-full bg-yellow-500" />
+					<span className="absolute inset-0 animate-ping rounded-full bg-yellow-400 opacity-75 motion-reduce:hidden" />
+					<span className="relative size-1.5 rounded-full bg-yellow-500" />
 				</span>
 			);
 		case "failed":
@@ -86,7 +87,7 @@ export function CloudWorkspaceStatus({
 					<span
 						role="img"
 						aria-label={t({ message: "Agent finished" })}
-						className="size-2 rounded-full bg-foreground/85"
+						className="size-1.5 rounded-full bg-success"
 					/>
 				);
 			}

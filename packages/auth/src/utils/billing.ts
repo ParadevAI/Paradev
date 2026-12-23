@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import { members } from "@superset/db/schema";
 import * as authSchema from "@superset/db/schema/auth";
-import { and, count, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, isNull, lt, ne } from "drizzle-orm";
 
 /**
  * Roles that can act on a billing problem. Owners alone is too narrow: the
@@ -75,6 +75,49 @@ export async function countBillableSeats(
 			),
 		);
 
+	return row?.count ?? 0;
+}
+
+/** Every membership, including members pending deletion: they can come back, so the member cap counts them. */
+export async function countMembers(organizationId: string): Promise<number> {
+	const [row] = await db
+		.select({ count: count() })
+		.from(members)
+		.where(eq(members.organizationId, organizationId));
+	return row?.count ?? 0;
+}
+
+/**
+ * Pending invitations that hold a seat ahead of this email: all of them when
+ * it has none, else only the ones sent before its own, so invitations sent
+ * past the cap cannot block one another.
+ */
+export async function countInvitationsAhead(
+	organizationId: string,
+	email: string,
+): Promise<number> {
+	const { invitations } = authSchema;
+	const pending = and(
+		eq(invitations.organizationId, organizationId),
+		eq(invitations.status, "pending"),
+		gt(invitations.expiresAt, new Date()),
+	);
+	const [own] = await db
+		.select({ createdAt: invitations.createdAt })
+		.from(invitations)
+		.where(and(pending, eq(invitations.email, email)))
+		.orderBy(asc(invitations.createdAt))
+		.limit(1);
+	const [row] = await db
+		.select({ count: count() })
+		.from(invitations)
+		.where(
+			and(
+				pending,
+				ne(invitations.email, email),
+				own ? lt(invitations.createdAt, own.createdAt) : undefined,
+			),
+		);
 	return row?.count ?? 0;
 }
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import type { SettingsSectionVisibility } from "../settingsSections";
 import {
+	getOfferedSections,
 	getVisibleItemsForSection,
 	getVisibleMatchCountBySection,
 	SETTING_ITEM_ID,
@@ -80,46 +82,19 @@ describe("settings search - hosts", () => {
 	});
 });
 
-describe("settings search - usage in sidebar", () => {
-	it('searching "sidebar" in Usage returns the usage-in-sidebar switch for v2 users', () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "sidebar",
-			isV2: true,
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_IN_SIDEBAR);
+it("finds the sidebar quota rings in Agents", () => {
+	const ids = getVisibleItemsForSection({
+		section: "agents",
+		searchQuery: "sidebar",
 	});
-
-	it("hides the usage-in-sidebar switch from v1 users", () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "sidebar",
-			isV2: false,
-		});
-		expect(ids).not.toContain(SETTING_ITEM_ID.USAGE_IN_SIDEBAR);
-	});
-
-	it('searching "shortcut" matches the usage-in-sidebar item', () => {
-		const ids = getIds(searchSettings("shortcut"));
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_IN_SIDEBAR);
-	});
-
-	it("lists the usage-in-sidebar switch in Usage without a search for v2 users", () => {
-		const ids = getVisibleItemsForSection({
-			section: "usage",
-			searchQuery: "",
-			isV2: true,
-		});
-		expect(ids).toContain(SETTING_ITEM_ID.USAGE_IN_SIDEBAR);
-	});
+	expect(ids).toContain(SETTING_ITEM_ID.USAGE_RAIL_RINGS);
 });
 
 describe("settings search - auto save", () => {
-	it('lists Auto Save for v2 users when searching "onFocusChange"', () => {
+	it('lists Auto Save when searching "onFocusChange"', () => {
 		const ids = getVisibleItemsForSection({
 			section: "files",
 			searchQuery: "onFocusChange",
-			isV2: true,
 		});
 		expect(ids).toContain(SETTING_ITEM_ID.BEHAVIOR_FILE_AUTO_SAVE);
 	});
@@ -128,26 +103,111 @@ describe("settings search - auto save", () => {
 		"after delay",
 		"on focus change",
 		"on window change",
-	])('lists Auto Save for v2 users when searching "%s"', (searchQuery) => {
+	])('lists Auto Save when searching "%s"', (searchQuery) => {
 		const ids = getVisibleItemsForSection({
 			section: "files",
 			searchQuery,
-			isV2: true,
 		});
 		expect(ids).toContain(SETTING_ITEM_ID.BEHAVIOR_FILE_AUTO_SAVE);
 	});
 });
 
-describe("settings search - mobile rollout", () => {
-	it("excludes mobile matches until the feature flag is enabled", () => {
+function visible(
+	overrides: Partial<SettingsSectionVisibility> = {},
+): SettingsSectionVisibility {
+	return {
+		isMac: true,
+		isAdmin: true,
+		pluginsEnabled: false,
+		cloudUsageEnabled: false,
+		allowedSections: getOfferedSections(),
+		...overrides,
+	};
+}
+
+describe("settings search - mobile", () => {
+	it("finds the mobile section", () => {
+		expect(getVisibleMatchCountBySection("iPhone", visible()).mobile).toBe(1);
+	});
+});
+
+describe("settings search - visibility", () => {
+	it("counts matches only in sections the settings nav shows", () => {
 		expect(
-			getVisibleMatchCountBySection("iPhone", true, false).mobile,
+			getVisibleMatchCountBySection("marketplace", visible()).plugins,
 		).toBeUndefined();
 		expect(
-			getVisibleMatchCountBySection("iPhone", true, false, true).mobile,
-		).toBe(1);
+			getVisibleMatchCountBySection(
+				"marketplace",
+				visible({ pluginsEnabled: true }),
+			).plugins,
+		).toBeGreaterThan(0);
 		expect(
-			getVisibleMatchCountBySection("iPhone", false, false, true).mobile,
+			getVisibleMatchCountBySection("gb-hours", visible()).cloudUsage,
+		).toBeUndefined();
+		expect(
+			getVisibleMatchCountBySection(
+				"gb-hours",
+				visible({ cloudUsageEnabled: true }),
+			).cloudUsage,
 		).toBe(1);
+	});
+});
+
+describe("settings search - GitHub CLI", () => {
+	it.each([
+		"github",
+		"gh",
+		"github cli",
+	])('"%s" finds the GitHub CLI row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_GITHUB_CLI);
+	});
+});
+
+describe("settings search - archived workspace retention", () => {
+	it.each([
+		"archive",
+		"archived workspaces",
+		"retention",
+		"hour",
+		"1 hour",
+		"1 day",
+		"After 1 hour",
+		"After 1 day",
+		"3 days",
+		"7 days",
+		"auto delete",
+		"days",
+	])('"%s" finds the archive row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION);
+	});
+});
+
+describe("settings search - coding agent install", () => {
+	it.each([
+		"claude",
+		"codex",
+		"install claude",
+		"sign in",
+	])('"%s" finds the agent install rows in Agents', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.AGENTS_INSTALL,
+		);
+		expect(
+			getVisibleItemsForSection({
+				section: "agents",
+				searchQuery: query,
+			}),
+		).toContain(SETTING_ITEM_ID.AGENTS_INSTALL);
 	});
 });

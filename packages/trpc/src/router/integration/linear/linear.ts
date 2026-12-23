@@ -1,109 +1,74 @@
-import { db, dbWs } from "@superset/db/client";
-import {
-	connections,
-	type LinearConfig,
-	taskStatuses,
-	tasks,
-} from "@superset/db/schema";
-import { seedDefaultStatuses } from "@superset/db/seed-default-statuses";
+import { db } from "@superset/db/client";
+import { connections, type LinearConfig } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { userConnection } from "../../../lib/connectors";
-import { protectedProcedure } from "../../../trpc";
-import { disconnectProcedure } from "../connections";
+import {
+	grantSharedWithAnotherConnection,
+	userConnections,
+} from "../../../lib/connectors";
+import { personProcedure } from "../../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../utils";
+import {
+	resolveLinearConnection,
+	rethrowAmbiguousLinearConnection,
+} from "./connection";
+import { linearLiveRouter } from "./live";
 import { callLinear, callLinearForConnection } from "./refresh";
+import { trackTasksInSupersetWithoutLinear } from "./tracker";
 
 export const linearRouter = {
-	getConnection: protectedProcedure
+	...linearLiveRouter,
+
+	getConnection: personProcedure
 		.input(z.object({ organizationId: z.uuid() }))
 		.query(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
-			const connection = await userConnection(
+			const connection = await resolveLinearConnection(
 				input.organizationId,
-				"linear",
 				ctx.session.user.id,
-				{ includeDisconnected: true },
-			);
+			).catch(rethrowAmbiguousLinearConnection);
 			if (!connection) return null;
 			return {
 				config:
 					connection.state?.provider === "linear" ? connection.state : null,
 				needsReconnect: !!connection.disconnectedAt,
 				disconnectReason: connection.disconnectReason,
+				externalOrgName: connection.externalAccountLabel,
 			};
 		}),
 
-	disconnect: disconnectProcedure(
-		"linear",
-		async (connectionId) => {
-			try {
-				await callLinearForConnection(connectionId, (client) =>
-					client.logout(),
-				);
-			} catch {}
-		},
-		async (organizationId) => {
-			await dbWs.transaction(async (tx) => {
-				// 1. Delete Linear-synced tasks
-				await tx
-					.delete(tasks)
-					.where(
-						and(
-							eq(tasks.organizationId, organizationId),
-							eq(tasks.externalProvider, "linear"),
-						),
-					);
+	disconnect: personProcedure
+		.input(z.object({ organizationId: z.uuid() }))
+		.mutation(async ({ ctx, input }) => {
+			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
+			const owned = await userConnections(
+				input.organizationId,
+				"linear",
+				ctx.session.user.id,
+				{ includeDisconnected: true },
+			);
+			if (owned.length === 0) {
+				return { success: false, error: "No connection found" };
+			}
 
-				// 2. Seed default statuses inside the transaction
-				const backlogStatusId = await seedDefaultStatuses(organizationId, tx);
-
-				// 3. Remap remaining local tasks from Linear statuses to default statuses
-				const allStatuses = await tx.query.taskStatuses.findMany({
-					where: eq(taskStatuses.organizationId, organizationId),
-				});
-
-				const defaultStatusByType = new Map<string, string>();
-				for (const status of allStatuses) {
-					if (!status.externalProvider && status.type) {
-						if (!defaultStatusByType.has(status.type)) {
-							defaultStatusByType.set(status.type, status.id);
-						}
-					}
+			const leaving = owned.map((connection) => connection.id);
+			for (const connection of owned) {
+				if (await grantSharedWithAnotherConnection(connection, leaving)) {
+					continue;
 				}
-
-				for (const status of allStatuses) {
-					if (status.externalProvider === "linear") {
-						const defaultStatusId =
-							(status.type && defaultStatusByType.get(status.type)) ||
-							backlogStatusId;
-						await tx
-							.update(tasks)
-							.set({ statusId: defaultStatusId })
-							.where(
-								and(
-									eq(tasks.organizationId, organizationId),
-									eq(tasks.statusId, status.id),
-								),
-							);
-					}
-				}
-
-				// 4. Delete Linear task statuses
-				await tx
-					.delete(taskStatuses)
-					.where(
-						and(
-							eq(taskStatuses.organizationId, organizationId),
-							eq(taskStatuses.externalProvider, "linear"),
-						),
+				try {
+					await callLinearForConnection(connection.id, (client) =>
+						client.logout(),
 					);
-			});
-		},
-	),
+				} catch {}
+			}
+			await db.delete(connections).where(inArray(connections.id, leaving));
+			await trackTasksInSupersetWithoutLinear(input.organizationId);
+			return { success: true };
+		}),
 
-	getTeams: protectedProcedure
+	getTeams: personProcedure
 		.input(z.object({ organizationId: z.uuid() }))
 		.query(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
@@ -111,12 +76,12 @@ export const linearRouter = {
 				input.organizationId,
 				ctx.session.user.id,
 				(client) => client.teams(),
-			);
+			).catch(rethrowAmbiguousLinearConnection);
 			if (!teams) return [];
 			return teams.nodes.map((t) => ({ id: t.id, name: t.name, key: t.key }));
 		}),
 
-	updateConfig: protectedProcedure
+	updateConfig: personProcedure
 		.input(
 			z.object({
 				organizationId: z.uuid(),

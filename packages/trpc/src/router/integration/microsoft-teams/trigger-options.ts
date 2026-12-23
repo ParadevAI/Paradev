@@ -1,6 +1,9 @@
 import type { Client } from "@microsoft/microsoft-graph-client";
 import type { Team } from "@microsoft/microsoft-graph-types";
-import type { TriggerOptionSource } from "../trigger-options";
+import type {
+	TriggerOptionContext,
+	TriggerOptionSource,
+} from "../trigger-options";
 import {
 	findTeamsConnection,
 	getGraphAccessToken,
@@ -14,8 +17,13 @@ import { listChannels, listTeams, listUsers } from "./resources";
  * of teams is walked in batches rather than all at once. */
 const CHANNEL_FETCH_CONCURRENCY = 5;
 
-async function graphFor(organizationId: string): Promise<Client | null> {
-	const connection = await findTeamsConnection(organizationId);
+async function graphFor({
+	organizationId,
+	connectionId,
+}: TriggerOptionContext): Promise<Client | null> {
+	const connection = await findTeamsConnection(organizationId, {
+		connectionId,
+	});
 	if (!connection) return null;
 	const accessToken = await getGraphAccessToken(connection.id);
 	if (!accessToken) return null;
@@ -26,8 +34,8 @@ function byLabel<T extends { label: string }>(a: T, b: T) {
 	return a.label.localeCompare(b.label);
 }
 
-const teams: TriggerOptionSource = async ({ organizationId }) => {
-	const graph = await graphFor(organizationId);
+const teams: TriggerOptionSource = async (context) => {
+	const graph = await graphFor(context);
 	if (!graph) return [];
 	const list = await listTeams(graph);
 	return list
@@ -37,8 +45,8 @@ const teams: TriggerOptionSource = async ({ organizationId }) => {
 		.sort(byLabel);
 };
 
-const channels: TriggerOptionSource = async ({ organizationId }) => {
-	const graph = await graphFor(organizationId);
+const channels: TriggerOptionSource = async (context) => {
+	const graph = await graphFor(context);
 	if (!graph) return [];
 	const list = (await listTeams(graph)).filter(
 		(team): team is Team & { id: string } => Boolean(team.id),
@@ -76,8 +84,8 @@ const channels: TriggerOptionSource = async ({ organizationId }) => {
 	return options.sort(byLabel);
 };
 
-const people: TriggerOptionSource = async ({ organizationId }) => {
-	const graph = await graphFor(organizationId);
+const people: TriggerOptionSource = async (context) => {
+	const graph = await graphFor(context);
 	if (!graph) return [];
 	try {
 		const users = await listUsers(graph);

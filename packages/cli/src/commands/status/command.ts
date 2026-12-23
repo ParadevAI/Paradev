@@ -5,6 +5,7 @@ import type { ApiClient } from "../../lib/api-client";
 import { command } from "../../lib/command";
 import { checkHostHealth } from "../../lib/host/health";
 import { isProcessAlive, readManifest } from "../../lib/host/manifest";
+import { verifyManifestOwner } from "../../lib/host/manifest-liveness";
 import { resolveOrganizationFromContext } from "../../lib/resolve-org";
 
 async function fetchHostName(
@@ -13,7 +14,10 @@ async function fetchHostName(
 	hostId: string,
 ): Promise<{ name: string | null; listed: boolean | null }> {
 	try {
-		const hosts = await api.host.list.query({ organizationId });
+		const hosts = await api.host.list.query({
+			organizationId,
+			presence: false,
+		});
 		const host = hosts.find((row) => row.id === hostId);
 		return { name: host?.name ?? null, listed: !!host };
 	} catch {
@@ -62,6 +66,22 @@ export default command({
 			};
 		}
 
+		// A live pid alone doesn't prove it's ours — OSes recycle pids, and a
+		// leftover manifest can point at an unrelated process that happens to
+		// share the pid.
+		if (!(await verifyManifestOwner(manifest))) {
+			return {
+				data: {
+					running: false,
+					stale: true,
+					pid: manifest.pid,
+					organizationId: organization.id,
+					hostId: localHostId,
+				},
+				message: `Stale manifest for ${organization.name} (pid ${manifest.pid} belongs to a different process)`,
+			};
+		}
+
 		const [health, cloudHost] = await Promise.all([
 			checkHostHealth(manifest.endpoint, manifest.authToken),
 			fetchHostName(ctx.api, organization.id, localHostId),
@@ -79,7 +99,7 @@ export default command({
 			health.healthy && cloudRegistered === false
 				? `\nWarning: not registered with the cloud for ${organization.name}${
 						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: superset stop && superset start`
+					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: paradev stop && paradev start`
 				: "";
 
 		return {

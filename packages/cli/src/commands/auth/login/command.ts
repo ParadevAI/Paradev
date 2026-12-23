@@ -8,6 +8,7 @@ import { command } from "../../../lib/command";
 import { readConfig, writeConfig } from "../../../lib/config";
 import { copyToClipboard } from "./copyToClipboard";
 import { LoginUI, type LoginUIProps } from "./LoginUI";
+import { readLoginCode } from "./readLoginCode";
 
 type LoginOutput =
 	| { loggedIn: false }
@@ -32,7 +33,7 @@ function apiKeyFlagInArgv(): boolean {
  * multi-org without a TTY) so the caller can bail before persisting
  * partial state.
  */
-async function pickOrganization({
+export async function pickOrganization({
 	api,
 	requested,
 }: {
@@ -61,7 +62,7 @@ async function pickOrganization({
 		if (organizations.length === 1) {
 			chosen = organizations[0] ?? null;
 		} else if (organizations.length > 1) {
-			if (!process.stdout.isTTY) {
+			if (!process.stdout.isTTY || !process.stdin.isTTY) {
 				throw new CLIError(
 					"Multiple organizations available; pass --organization <slug>",
 					`Available: ${organizations.map((o) => o.slug).join(", ")}`,
@@ -96,7 +97,7 @@ async function runApiKeyLogin({
 	apiKey: string;
 	requestedOrganization: string | undefined;
 }): Promise<LoginOutput> {
-	p.intro("superset auth login");
+	p.intro("paradev auth login");
 
 	const api = createApiClient({ bearer: apiKey });
 
@@ -144,22 +145,24 @@ async function runApiKeyLogin({
 
 export default command({
 	sandbox: false,
-	description: "Authenticate with Superset. Re-run to switch organizations.",
+	description: "Authenticate with Paradev. Re-run to switch organizations.",
 	skipMiddleware: true,
 	options: {
 		organization: string().desc(
 			"Organization id or slug — required for non-TTY logins when you belong to multiple orgs",
 		),
 		apiKey: string().desc(
-			"Store a Superset API key (sk_live_…) at ~/.superset/config.json instead of running the OAuth flow",
+			"Store a Paradev API key (sk_live_…) at ~/.paradev/config.json instead of running the OAuth flow. Pass --api-key=- to read it from stdin",
 		),
 	},
 	run: async (opts) => {
 		const requestedOrganization = opts.options.organization;
 		const apiKeyExplicit = apiKeyFlagInArgv();
-		const apiKeyFromCli = apiKeyExplicit
-			? opts.options.apiKey?.trim()
-			: undefined;
+		const apiKeyFromCli = !apiKeyExplicit
+			? undefined
+			: opts.options.apiKey === "-"
+				? (await Bun.stdin.text()).trim()
+				: opts.options.apiKey?.trim();
 
 		if (apiKeyExplicit && !apiKeyFromCli) {
 			throw new CLIError("Option --api-key requires a non-empty value");
@@ -201,7 +204,7 @@ export default command({
 		};
 
 		if (!inkInstance) {
-			p.intro("superset auth login");
+			p.intro("paradev auth login");
 		}
 
 		let result: Awaited<ReturnType<typeof login>> | null = null;
@@ -221,6 +224,10 @@ export default command({
 					}
 				},
 				promptForPastedCode: async (signal) => {
+					if (!process.stdin.isTTY) {
+						p.log.message("Paste code here if prompted");
+						return readLoginCode(process.stdin, signal);
+					}
 					if (!inkInstance) {
 						const pasted = await p.text({
 							message: "Paste code here if prompted",
@@ -272,6 +279,7 @@ export default command({
 			accessToken: result.accessToken,
 			refreshToken: result.refreshToken,
 			expiresAt: result.expiresAt,
+			clientId: result.clientId,
 		};
 		delete config.apiKey;
 		writeConfig(config);

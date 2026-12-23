@@ -42,7 +42,9 @@ export function ListGroupHeader({
 							)}
 						/>
 						<span className="flex items-center gap-2 pl-4">
-							{leading}
+							<span aria-hidden="true" className="contents">
+								{leading}
+							</span>
 							<span className="text-sm font-medium">{label}</span>
 							<span className="text-xs text-muted-foreground tabular-nums">
 								{count}
@@ -54,7 +56,7 @@ export function ListGroupHeader({
 							type="button"
 							onClick={action.onClick}
 							aria-label={action.label}
-							className="absolute right-3 hidden size-6 items-center justify-center rounded-md text-muted-foreground group-hover/header:flex hover:bg-fill-hover hover:text-foreground focus-visible:flex"
+							className="absolute right-3 hidden size-6 items-center justify-center rounded-md text-muted-foreground group-hover/header:flex group-has-[:focus-visible]/header:flex hover:bg-fill-hover hover:text-foreground"
 						>
 							<LuPlus className="size-3.5" />
 						</button>

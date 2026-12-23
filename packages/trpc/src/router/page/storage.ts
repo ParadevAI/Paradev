@@ -10,13 +10,20 @@ import {
 	fileOriginalKey,
 	type PageManifest,
 	type PageManifestAsset,
+	type PageManifestVersion,
 	pageManifestKey,
 	pageThumbnailKey,
+	parsePageManifest,
 	signPageTicket,
 } from "@superset/shared/usercontent";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import { env } from "../../env";
-import { deleteObjects, putObject } from "../../lib/r2";
+import { notifyPageHub } from "../../lib/page-store";
+import { deleteObjects, getObject, putObject } from "../../lib/r2";
+import {
+	firstUnlistedVersion,
+	mergeManifestVersions,
+} from "./manifest-versions";
 
 // Expiry is rounded to a window boundary so identical claims give an
 // identical ticket — and therefore an identical URL — within the window,
@@ -41,9 +48,63 @@ export async function writePageManifest(pageId: string): Promise<void> {
 
 	if (page.takenDownAt) {
 		await thrice(() => deleteObjects([pageManifestKey(pageId)]));
+		notifyPageHub(pageId);
 		return;
 	}
 
+	const versions = (
+		await db
+			.select({ version: pageVersions.version })
+			.from(pageVersions)
+			.where(eq(pageVersions.pageId, pageId))
+			.orderBy(asc(pageVersions.version))
+	).map((row) => row.version);
+	// Reusing stored entries is safe only while a published version and its
+	// assets never change.
+	const listed = (await readStoredManifest(pageId))?.versions ?? {};
+	const fromVersion = firstUnlistedVersion(versions, listed);
+	const loaded =
+		fromVersion === null ? {} : await loadManifestVersions(pageId, fromVersion);
+
+	const manifest: PageManifest = {
+		v: 1,
+		pageId,
+		slug: page.slug,
+		visibility: page.visibility,
+		organizationId: page.organizationId,
+		createdByUserId: page.createdByUserId,
+		sharedVersion: page.sharedVersion,
+		latestVersion: versions.at(-1) ?? null,
+		versions: mergeManifestVersions({ versions, listed, loaded }),
+	};
+
+	await thrice(() =>
+		putObject({
+			key: pageManifestKey(pageId),
+			body: JSON.stringify(manifest),
+			contentType: "application/json",
+			bucket: "private",
+		}),
+	);
+
+	notifyPageHub(pageId);
+}
+
+async function readStoredManifest(
+	pageId: string,
+): Promise<PageManifest | null> {
+	try {
+		const object = await getObject(pageManifestKey(pageId));
+		return object ? parsePageManifest(await object.text()) : null;
+	} catch {
+		return null;
+	}
+}
+
+async function loadManifestVersions(
+	pageId: string,
+	fromVersion: number,
+): Promise<Record<string, PageManifestVersion>> {
 	const rows = await db
 		.select({
 			id: pageVersions.id,
@@ -52,8 +113,12 @@ export async function writePageManifest(pageId: string): Promise<void> {
 			contentType: pageVersions.contentType,
 		})
 		.from(pageVersions)
-		.where(eq(pageVersions.pageId, pageId))
-		.orderBy(asc(pageVersions.version));
+		.where(
+			and(
+				eq(pageVersions.pageId, pageId),
+				gte(pageVersions.version, fromVersion),
+			),
+		);
 
 	const assetsByVersion = new Map<string, Record<string, PageManifestAsset>>();
 	if (rows.length > 0) {
@@ -86,34 +151,17 @@ export async function writePageManifest(pageId: string): Promise<void> {
 		}
 	}
 
-	const manifest: PageManifest = {
-		v: 1,
-		pageId,
-		slug: page.slug,
-		visibility: page.visibility,
-		sharedVersion: page.sharedVersion,
-		latestVersion: rows.at(-1)?.version ?? null,
-		versions: Object.fromEntries(
-			rows.map((row) => {
-				const assets = assetsByVersion.get(row.id);
-				return [
-					String(row.version),
-					{
-						key: row.key,
-						contentType: row.contentType,
-						...(assets ? { assets } : {}),
-					},
-				];
-			}),
-		),
-	};
-
-	await thrice(() =>
-		putObject({
-			key: pageManifestKey(pageId),
-			body: JSON.stringify(manifest),
-			contentType: "application/json",
-			bucket: "private",
+	return Object.fromEntries(
+		rows.map((row) => {
+			const assets = assetsByVersion.get(row.id);
+			return [
+				String(row.version),
+				{
+					key: row.key,
+					contentType: row.contentType,
+					...(assets ? { assets } : {}),
+				},
+			];
 		}),
 	);
 }

@@ -13,10 +13,11 @@ import { HiOutlineUserCircle } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { AssigneeMenuItems } from "../../../../components/shared/AssigneeMenuItems";
+import type { TasksTableFeatures } from "../../tasksTableFeatures";
 import type { TaskWithStatus } from "../../useTasksTable";
 
 interface AssigneeCellProps {
-	info: CellContext<TaskWithStatus, string | null>;
+	info: CellContext<TasksTableFeatures, TaskWithStatus, string | null>;
 }
 
 export function AssigneeCell({ info }: AssigneeCellProps) {
@@ -36,7 +37,7 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 	);
 
 	const handleSelectUser = (userId: string | null) => {
-		if (userId === assigneeId && !task.assigneeExternalId) {
+		if (userId === assigneeId) {
 			setOpen(false);
 			return;
 		}
@@ -52,6 +53,7 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
+					aria-label={task.assignee?.name ?? t({ message: "No assignee" })}
 					className="cursor-pointer"
 					onClick={(e) => e.stopPropagation()}
 				>
@@ -60,17 +62,6 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 							size="xs"
 							fullName={task.assignee.name}
 							image={task.assignee.image}
-						/>
-					) : task.assigneeExternalId ? (
-						<Avatar
-							size="xs"
-							fullName={
-								task.assigneeDisplayName ||
-								t({
-									message: "External",
-								})
-							}
-							image={task.assigneeAvatarUrl}
 						/>
 					) : (
 						<HiOutlineUserCircle className="size-5 text-muted-foreground" />
@@ -90,7 +81,6 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 				<AssigneeMenuItems
 					users={users}
 					currentAssigneeId={assigneeId}
-					hasExternalAssignee={!!task.assigneeExternalId}
 					onSelect={handleSelectUser}
 					MenuItem={DropdownMenuItem}
 					MenuSeparator={DropdownMenuSeparator}

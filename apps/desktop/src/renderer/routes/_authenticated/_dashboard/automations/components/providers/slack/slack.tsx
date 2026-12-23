@@ -1,6 +1,9 @@
+import { i18n } from "@superset/i18n";
 import { FaSlack } from "react-icons/fa";
 import { ScopeChip } from "../../TriggerSentence/components/ScopeChip";
+import { SelectChip } from "../../TriggerSentence/components/SelectChip";
 import { TextFilterChip } from "../../TriggerSentence/components/TextFilterChip";
+import { AccountSlot } from "../components/AccountSlot";
 import { Sentence } from "../components/Sentence";
 import type { SentenceContext, TriggerProvider } from "../types";
 import { EmojiNameChip } from "./components/EmojiNameChip";
@@ -9,6 +12,7 @@ import {
 	SLACK_SENTENCES,
 	type SlackConfig,
 	type Slot,
+	THREAD_REPLY_OPTIONS,
 } from "./grammar";
 
 /**
@@ -19,9 +23,11 @@ function renderSlot(
 	config: SlackConfig,
 	slot: Slot,
 	index: number,
-	{ set, mark, options, state, disabled }: SentenceContext,
+	{ set, mark, options, state, disabled, account }: SentenceContext,
 ) {
 	switch (slot) {
+		case "account":
+			return <AccountSlot key={index} before="on" account={account} />;
 		case "channels":
 			return (
 				<ScopeChip
@@ -104,6 +110,21 @@ function renderSlot(
 				/>
 			);
 		}
+		case "threadReplies":
+			// A row saved before this field existed has no key; the schema
+			// defaults it to top-level only, and so does the chip.
+			return (
+				<SelectChip
+					key={index}
+					value={config.includeThreadReplies ? "replies" : "top"}
+					onChange={(v) => set({ includeThreadReplies: v === "replies" })}
+					options={THREAD_REPLY_OPTIONS.map((option) => ({
+						value: option.value,
+						label: i18n._(option.label),
+					}))}
+					disabled={disabled}
+				/>
+			);
 		case "completionReaction": {
 			// A row saved before this field existed has no key at all; the schema
 			// defaults it on save, so the chip must show the same default rather
@@ -162,7 +183,7 @@ export const slackProvider: TriggerProvider<SlackConfig> = {
 		if (outside.length === 0) return [];
 		const list = outside.join(", ");
 		return [
-			`This trigger will not run for messages in ${list} until @Superset is invited.`,
+			`This trigger will not run for messages in ${list} until @Paradev is invited.`,
 		];
 	},
 };

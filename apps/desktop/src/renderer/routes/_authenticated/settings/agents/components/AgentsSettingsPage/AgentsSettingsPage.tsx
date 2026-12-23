@@ -1,28 +1,158 @@
-import { useMemo } from "react";
-import { useSettingsSearchQuery } from "renderer/stores/settings-state";
-import { getMatchingItemsForSection } from "../../../utils/settings-search";
-import { AgentsSettings } from "../AgentsSettings";
-
-interface AgentsSettingsPageProps {
-	initialAgentId?: string | null;
-}
+import { Trans } from "@lingui/react/macro";
+import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
+import { Button } from "@superset/ui/button";
+import { Plus } from "lucide-react";
+import { Fragment, useState } from "react";
+import {
+	type AddAccountMethod,
+	AddAccountSheet,
+	useAgentAccountActions,
+} from "renderer/routes/_authenticated/components/AgentAccounts";
+import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
+import { useRestartRunningAgents } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useRestartRunningAgents";
+import { useSetAccountOrder } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetAccountOrder";
+import {
+	type AccountAgent,
+	isManagedAgent,
+	MANAGED_AGENTS,
+} from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
+import { useUsageEmails } from "../../hooks/useUsageEmails";
+import { AccountsToolbar } from "../AccountsToolbar";
+import { AgentInstallRow } from "./components/AgentInstallRow";
+import { UsageRingsToggle } from "./components/UsageRingsToggle";
 
 export function AgentsSettingsPage({
-	initialAgentId = null,
-}: AgentsSettingsPageProps) {
-	const searchQuery = useSettingsSearchQuery();
-
-	const visibleItems = useMemo(() => {
-		if (!searchQuery) return null;
-		return getMatchingItemsForSection(searchQuery, "agents").map(
-			(item) => item.id,
-		);
-	}, [searchQuery]);
+	focusedAccountKey,
+}: {
+	focusedAccountKey?: string;
+}) {
+	const [addOpen, setAddOpen] = useState(false);
+	const [resume, setResume] = useState<{
+		agent: AccountAgent;
+		method: AddAccountMethod;
+	} | null>(null);
+	const { activeHostUrl } = useLocalHostService();
+	const restartRunning = useRestartRunningAgents(activeHostUrl);
+	const claude = useAgentAccountActions("claude", restartRunning.offer);
+	const codex = useAgentAccountActions("codex", restartRunning.offer);
+	const agy = useAgentAccountActions("agy");
+	const providers = [
+		{ agent: "claude" as const, ...claude },
+		{ agent: "codex" as const, ...codex },
+		...(isCloudAgentId("agy") ? [{ agent: "agy" as const, ...agy }] : []),
+	];
+	const {
+		orderedAccounts,
+		accounts: hostAccounts,
+		quotaQuery,
+		routerQuery,
+		refresh,
+		isRefreshing,
+	} = useAgentAccounts(activeHostUrl);
+	const { hideEmails } = useUsageEmails();
+	const { setOrder } = useSetAccountOrder(activeHostUrl, restartRunning.offer);
+	const providerOf = (account: AgentAccount) =>
+		providers.find((provider) => provider.agent === account.agent);
+	const accounts = orderedAccounts.filter(providerOf);
+	const otherLogins = hostAccounts.filter(
+		(account) => !isManagedAgent(account.agent),
+	);
 
 	return (
-		<AgentsSettings
-			visibleItems={visibleItems}
-			initialAgentId={initialAgentId}
-		/>
+		<div className="mx-auto w-full max-w-4xl space-y-8 p-6">
+			<header className="flex items-start justify-between gap-4">
+				<div>
+					<h2 className="text-xl font-semibold">
+						<Trans>Agents</Trans>
+					</h2>
+					<p className="mt-1 text-sm text-muted-foreground">
+						<Trans>
+							New agent launches use your accounts in this order. Drag to change
+							it.
+						</Trans>
+					</p>
+				</div>
+				<Button
+					size="sm"
+					disabled={claude.addDisabled}
+					onClick={() => {
+						setResume(null);
+						setAddOpen(true);
+					}}
+				>
+					<Plus className="size-3.5" />
+					<Trans>Add account</Trans>
+				</Button>
+			</header>
+
+			<section className="space-y-2">
+				{providers.some((provider) => provider.loadFailed) && (
+					<p className="text-xs text-muted-foreground">
+						<Trans>Can't load your Paradev accounts right now.</Trans>
+					</p>
+				)}
+				{accounts.length + otherLogins.length === 0 && claude.addDisabled ? (
+					<p className="text-xs text-muted-foreground">
+						<Trans>The host service on this computer is not running.</Trans>
+					</p>
+				) : (
+					<AccountsTable
+						accounts={accounts}
+						unorderedAccounts={otherLogins}
+						isPending={
+							accounts.length + otherLogins.length === 0 && claude.isPending
+						}
+						showLocalTag
+						hideEmails={hideEmails}
+						focusedAccountKey={focusedAccountKey}
+						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
+						onReorder={setOrder}
+						toolbar={
+							<AccountsToolbar
+								isBusy={quotaQuery.isFetching || isRefreshing}
+								onRefresh={refresh}
+							/>
+						}
+						runningAgents={{
+							count: restartRunning.countOf(MANAGED_AGENTS),
+							onRestart: () => restartRunning.ask(MANAGED_AGENTS),
+						}}
+					/>
+				)}
+				<UsageRingsToggle
+					accounts={hostAccounts}
+					hostUrl={activeHostUrl}
+					loading={quotaQuery.isLoading || routerQuery.isLoading}
+					hideEmails={hideEmails}
+				/>
+				{restartRunning.dialog}
+				{providers.map((provider) => (
+					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
+				))}
+				<AddAccountSheet
+					open={addOpen}
+					onOpenChange={setAddOpen}
+					agents={providers.map((provider) => provider.agent)}
+					resume={resume}
+					onContinue={(agent, method) => {
+						setAddOpen(false);
+						providers
+							.find((provider) => provider.agent === agent)
+							?.startAdd(method, () => {
+								setResume({ agent, method });
+								setAddOpen(true);
+							});
+					}}
+				/>
+			</section>
+
+			<section className="space-y-4">
+				<AgentInstallRow agent="claude" />
+				<AgentInstallRow agent="codex" />
+			</section>
+		</div>
 	);
 }

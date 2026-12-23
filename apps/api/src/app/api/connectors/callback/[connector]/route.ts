@@ -9,11 +9,16 @@ import {
 	upsertConnection,
 } from "@superset/trpc/connectors";
 import { decryptSecret } from "@superset/trpc/integrations/plugins";
+import {
+	sendPluginConnected,
+	sendPluginConnectFailed,
+} from "@superset/trpc/plugin-activation";
 
 import { env } from "@/env";
-import { STATE_COOKIES } from "@/lib/integrations/oauthFlow";
+import { connectorStateCookie } from "@/lib/integrations/oauthFlow";
 import { resolveCallback } from "@/lib/integrations/resolveCallback";
 import { connectorStateSchema, verifySignedState } from "@/lib/oauth-state";
+import { enqueueWatchSetup } from "../../../integrations/google/lib/enqueueWatchSetup";
 
 function callbackParams(method: ConnectorMethod): string[] {
 	if (method.type === "oauth2") return ["code"];
@@ -46,15 +51,30 @@ export async function GET(
 	const callback = await resolveCallback(request, {
 		params: callbackParams(method),
 		redirect: (error) => `${connectUrl}?error=${error}`,
-		cookie: STATE_COOKIES.connectors,
+		cookie: connectorStateCookie(slug),
 		// An app install comes back with no state of ours at all.
 		stateInCookieOnly: method.type === "app_install",
 	});
 	if (callback instanceof Response) return callback;
-	const web = (query: string) => callback.exit(`${connectUrl}${query}`);
+	const carried = verifySignedState(callback.state, connectorStateSchema);
+	const returnUrl = carried?.plugin
+		? `${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(carried.plugin)}`
+		: connectUrl;
+	const web = (query: string) => callback.exit(`${returnUrl}${query}`);
+	let saved = false;
+	const failed = (reason: string, query = reason) => {
+		if (saved) return web(`?error=${query}`);
+		sendPluginConnectFailed({
+			userId: callback.userId,
+			organizationId: callback.organizationId,
+			connector: slug,
+			reason,
+		});
+		return web(`?error=${query}`);
+	};
 
+	let failure = "token_exchange_failed";
 	try {
-		const carried = verifySignedState(callback.state, connectorStateSchema);
 		const codeVerifier = carried?.codeVerifier
 			? await decryptSecret(carried.codeVerifier)
 			: null;
@@ -65,16 +85,24 @@ export async function GET(
 			codeVerifier,
 			params: callback.params,
 			issuer: callback.url.searchParams.get("iss"),
+			clientId: carried?.clientId ?? null,
 		});
 
+		failure = "identity_probe_failed";
 		const identity = await probeIdentity(
 			slug,
 			method,
 			tokens.accessToken,
 			callback.params,
 			tokens.raw,
-		);
+		).catch((error: unknown) => {
+			console.error(
+				`[connectors/${slug}] identity failed; token response fields: ${Object.keys(tokens.raw).join(", ")}`,
+			);
+			throw error;
+		});
 
+		failure = "save_failed";
 		const result = await upsertConnection({
 			connector,
 			slug,
@@ -89,11 +117,23 @@ export async function GET(
 			const owner = result.conflict.ownerEmail
 				? `&owner=${encodeURIComponent(result.conflict.ownerEmail)}`
 				: "";
-			return web(`?error=account_already_linked${owner}`);
+			return failed("account_already_linked", `account_already_linked${owner}`);
 		}
+		saved = true;
+		sendPluginConnected({
+			userId: callback.userId,
+			organizationId: callback.organizationId,
+			connectionId: result.connectionId,
+			plugin: carried?.plugin ?? null,
+			connector: slug,
+			authMethod: method.type,
+			isReconnect: result.isReconnect,
+		});
+		// Gmail triggers need a mailbox watch, which nothing else creates.
+		if (slug === "google") await enqueueWatchSetup(result.connectionId);
 	} catch (error) {
 		console.error(`[connectors/${slug}] callback failed:`, error);
-		return web("?error=token_exchange_failed");
+		return failed(failure, "token_exchange_failed");
 	}
 
 	return web("?connected=1");

@@ -1,0 +1,150 @@
+---
+title: "Coding Agents That Control Desktop Apps on Your Mac (2026)"
+description: "How to let a coding agent click and type in a native Mac app to test its change: Paradev's computer skill, Claude Code computer use, and ChatGPT options."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - cua-driver
+  - peekaboo
+keywords:
+  - coding agent control desktop apps mac
+  - coding agent test native mac app
+  - computer use coding agent
+  - claude code computer use macos
+  - codex computer use
+  - cua driver
+  - peekaboo macos automation
+  - agent test swift app ui
+---
+
+To let a coding agent control desktop apps on your Mac, give it a driver that reads the app's accessibility tree, takes window screenshots, and sends clicks and keys, then grant macOS Accessibility and Screen Recording permission. [Paradev](https://paradev.com) includes a `computer` skill for this. An agent such as Claude Code or Codex builds the app in its workspace, then uses the skill to find the app's window, click, type, use native menus, and verify the resulting UI state. The skill works through Cua Driver, or Peekaboo on macOS, which you install separately.
+
+The main alternatives are computer use in Claude Code, Computer Use in the ChatGPT desktop app for Codex, and Claude's computer use tool in the API for agents you build yourself.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How can I let a coding agent control desktop apps on my Mac to test a native app it just changed?
+
+Pick one of four routes: Paradev's `computer` skill with an open-source driver, Claude Code's built-in `computer-use` server, Computer Use in the ChatGPT desktop app, or a driver you add to any agent yourself. The local routes act on your real desktop, so each asks for macOS permissions and has rules about which apps the agent may touch. Claude's computer use tool in the API is different: your application supplies the environment, such as a virtual machine or a container.
+
+| Route | Which agents | How it sees and acts | What you set up | Notes from the docs |
+| --- | --- | --- | --- | --- |
+| Paradev `computer` skill | Agents in a Paradev workspace, such as Claude Code or Codex | Accessibility snapshots first, pixels only when needed | Install Cua Driver or Peekaboo, grant Accessibility and Screen Recording | The agent asks before installing a driver and before consequential actions |
+| Claude Code computer use (CLI) | Claude Code | Screenshots, clicks, typing | Enable `computer-use` in `/mcp`, grant the two permissions | macOS 14 or later, interactive sessions only, one session at a time |
+| Computer Use in the ChatGPT desktop app | Codex in that app | Sees and operates the target app | **Settings > Computer use**, then mention `@Computer` or `@AppName` | macOS and Windows, supported regions only |
+| Claude computer use tool (API) | An agent you write | Screenshot, mouse, and keyboard tools | Your application runs every action | Anthropic recommends a dedicated virtual machine or container |
+| Cua Driver or Peekaboo alone | Agents such as Claude Code, Codex, and Cursor | Accessibility tree, screenshots, input | Install and connect the driver | You write the rules the agent follows |
+
+## How do I set this up in Paradev?
+
+Install a driver once, grant the two macOS permissions, then ask for the check in the same prompt as the change. The `computer` skill is bundled with Paradev, and in the desktop app the skills are already installed.
+
+1. Install Cua Driver, the default. This is the command from the [Paradev docs](https://docs.paradev.com/computer):
+
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://cua.ai/driver/install.sh)"
+   ```
+
+2. Verify the install and grant permissions. macOS requires Accessibility and Screen Recording permission for the CuaDriver app.
+
+   ```bash
+   cua-driver --version
+   cua-driver doctor
+   cua-driver permissions grant
+   ```
+
+   Cua Driver enables anonymous telemetry by default. Turn it off with `cua-driver telemetry disable`.
+
+3. Open a workspace for the task and start your agent. Ask for the change and the check together:
+
+   ```text
+   Fix the Export dialog in the Mac app so the PNG option is selected by
+   default. Then build the app with xcodebuild, launch it, open File >
+   Export, and confirm PNG is selected. Take a screenshot of the dialog.
+   Do not tell me it is done until the screenshot shows it.
+   ```
+
+   You can also invoke the skill by name: `/paradev:computer` in Claude Code, or `/superset/computer` in Paradev's in-app chat.
+
+4. The agent builds the app in its workspace terminal, then declares a session for the task:
+
+   ```bash
+   cua-driver call start_session '{"session":"superset-computer-<unique>"}'
+   ```
+
+5. It follows a snapshot, act, verify loop. It finds the window, takes a fresh snapshot, performs one action, and checks the result:
+
+   ```bash
+   cua-driver call list_windows '{"app":"MyApp"}'
+   cua-driver call get_window_state '{"pid":844,"window_id":10725,"session":"superset-computer-<unique>"}'
+   cua-driver call click '{"pid":844,"element_token":"s0000002a:14","session":"superset-computer-<unique>"}'
+   cua-driver call verify_state '{"pid":844,"window_id":10725,"session":"superset-computer-<unique>","expect":[{"element":{"selector":{"label_contains":"Saved"},"exists":true}}]}'
+   ```
+
+   The process ID, window ID, and token here are the sample values from the skill file. `list_windows` gives the real process and window IDs, and each `get_window_state` snapshot gives the element tokens.
+
+6. It ends its session and reports what it saw:
+
+   ```bash
+   cua-driver call end_session '{"session":"superset-computer-<unique>"}'
+   ```
+
+What the docs and the skill file say about how the agent behaves:
+
+- **Accessibility first.** The agent prefers an element token from the snapshot over an index, and both over pixel coordinates. It uses `invoke_menu` for native menu paths and `set_value` or `type_text` for fields.
+- **Your mouse stays yours.** Cua Driver targets a specific process and window and uses background interaction when the platform supports it, so it does not need to take over your mouse or bring the app to the front. The agent moves to foreground input only when fresh evidence shows the background action did not land.
+- **Success is checked, not assumed.** The skill states that a successful tool response proves delivery, not the resulting UI state, so the agent takes a new snapshot after each action.
+- **It stops when unsure.** If the target or the result is ambiguous, the skill tells the agent to stop and report what is visible, and not to click through unknown dialogs.
+- **It asks first.** The agent asks before sending a message, submitting a form that creates an external commitment, publishing, purchasing, deleting data, or changing account settings. Passwords, passkeys, and MFA prompts stay with you.
+- **Permissions are not bypassed.** If Accessibility or Screen Recording is missing, the skill tells the agent to ask you, and never to work around it with AppleScript or synthetic shell input.
+
+The drivers are separate projects that you install. A driver with these permissions has deep control of your machine, so trust it as you would any system-level tool. To use Peekaboo, install it from [peekaboo.sh](https://peekaboo.sh). Installing it instead of Cua Driver selects it.
+
+## What do Claude Code and Codex offer on their own?
+
+Both vendors ship computer control for their own agent. Check the platform and plan notes before you rely on one.
+
+- **Claude Code CLI.** Per [Anthropic's docs](https://code.claude.com/docs/en/computer-use), computer use is a built-in MCP server called `computer-use`, off by default. Run `/mcp`, select it, and choose **Enable**, then grant Accessibility and Screen Recording. Claude "can compile a Swift app, launch it, click through every button, and screenshot the result". It requires macOS 14 or later and an interactive session, so it is not available with the `-p` flag. It is available on Pro, Max, and Ultra plans and in public beta for Team and Enterprise, and not through Amazon Bedrock, Google Cloud, or Microsoft Foundry.
+- **How it behaves.** You approve each app per session. While Claude controls the screen, other visible apps are hidden and restored when the turn ends. Only one session at a time can use your computer. Press `Esc` to stop.
+- **Codex.** Per [OpenAI's docs](https://learn.chatgpt.com/docs/computer-use), Computer Use is in the ChatGPT desktop app on macOS and Windows. Open **Settings > Computer use**, turn on **Any App**, and mention `@Computer` or `@AppName` in a prompt. On macOS it needs Screen Recording and Accessibility. It asks before using an app, cannot automate terminal apps or ChatGPT itself, and cannot approve security and privacy prompts. That page describes it only in the desktop app.
+- **Claude's API tool.** Per the [computer use tool docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), Claude does not connect to your environment directly: "your application runs every call in an environment you control". Anthropic recommends a dedicated virtual machine or container with minimal privileges.
+
+## Which open-source drivers can I add to any agent?
+
+The Paradev docs name two, and both also work without Paradev.
+
+- **[Cua Driver](https://cua.ai/docs/cua-driver)** runs on macOS 14 or later, Windows, and Linux. Its docs say it "works in the background, so you can keep using your mouse and keyboard while the agent works", and that some apps only work while the app is in front.
+- **[Peekaboo](https://peekaboo.sh)** is a macOS automation tool that captures pixels, reads the accessibility tree, and drives input. It has a CLI and an MCP server, started with `npx @steipete/peekaboo mcp`, and needs Screen Recording and Accessibility access.
+
+With a driver alone, the agent has the commands but no rules. The Paradev skill adds the rules: a session per task, a snapshot before each action, a check after it, and confirmation before consequential actions.
+
+## When should the agent use a browser instead?
+
+Use a browser tool when the thing under test is a web page. In Paradev, the `browser` skill drives an in-app browser pane with direct DOM, console, screenshot, and Chrome DevTools Protocol access. The docs point to `computer` for native applications, the Paradev desktop UI itself, browser chrome, or a browser engine the in-app browser skill cannot reach. See [coding agent workspaces with a browser](/compare/coding-agents-with-a-browser-to-verify-ui) for that route.
+
+## Frequently Asked Questions
+
+### Can Claude Code test a native Mac app by itself?
+
+Yes. With computer use enabled in the CLI on macOS 14 or later, Claude Code runs `xcodebuild`, launches the app, interacts with the UI, and reports what it finds. In a Paradev workspace, Claude Code can do the same through the `computer` skill and a driver.
+
+### Does the agent take over my mouse and keyboard?
+
+It depends on the route. Paradev's docs say Cua Driver uses background interaction when the platform supports it. Claude Code hides other visible apps while it controls the screen. OpenAI's docs say Computer Use takes over the foreground on Windows.
+
+### Can the Codex CLI control desktop apps?
+
+OpenAI's Computer Use page describes the feature only in the ChatGPT desktop app. The Codex CLI in a Paradev workspace can use the `computer` skill, because the skill calls a driver's CLI from the shell.
+
+### Does this work on Windows or Linux?
+
+Paradev's `computer` skill supports macOS, Windows, and Linux through Cua Driver. Peekaboo is macOS only. Claude Code's CLI route is macOS only, and its Desktop app route covers macOS and Windows.
+
+### Is it safe to give an agent this access?
+
+Treat it as system-level access. The agent sees the real state of the apps it targets. Paradev's skill tells it to limit itself to your request, never extract credentials or unrelated private data, and ask before consequential actions. Anthropic notes that computer use runs on your actual desktop, outside the Bash sandbox.

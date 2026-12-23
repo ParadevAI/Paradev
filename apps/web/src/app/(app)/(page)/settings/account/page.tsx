@@ -67,7 +67,7 @@ export default function AccountSettingsPage() {
 						}
 					}}
 				>
-					<Trans>Sign out</Trans>
+					{isSigningOut ? <Trans>Signing out…</Trans> : <Trans>Sign out</Trans>}
 				</Button>
 			</div>
 

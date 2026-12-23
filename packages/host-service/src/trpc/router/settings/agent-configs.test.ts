@@ -10,7 +10,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import * as schema from "../../../db/schema";
 import type { HostServiceContext } from "../../../types";
-import { agentConfigsRouter } from "./agent-configs";
+import { agentConfigsRouter, ensurePresetRow } from "./agent-configs";
 
 function presetBody(presetId: string) {
 	const preset = getPresetById(presetId);
@@ -62,10 +62,16 @@ describe("agentConfigsRouter", () => {
 			expect(result.map((row) => row.order)).toEqual(DEFAULT_PRESET_ORDERS);
 		});
 
-		it("does not seed Superset", async () => {
+		it("does not seed Paradev", async () => {
 			const caller = createCaller();
 			const result = await caller.list();
 			expect(result.find((row) => row.presetId === "superset")).toBeUndefined();
+		});
+
+		it("does not seed pdev, which a feature flag gates", async () => {
+			const caller = createCaller();
+			const result = await caller.list();
+			expect(result.find((row) => row.presetId === "pdev")).toBeUndefined();
 		});
 
 		it("seeds Claude with its most permissive flag", async () => {
@@ -145,7 +151,7 @@ describe("agentConfigsRouter", () => {
 
 			// No fork in their CLIs, so the menu item stays disabled rather than
 			// launching something that quietly starts fresh.
-			for (const presetId of ["amp", "gemini", "copilot", "cursor-agent"]) {
+			for (const presetId of ["amp", "agy", "copilot", "cursor-agent"]) {
 				const row = result.find((item) => item.presetId === presetId);
 				expect(row?.forkArgs).toEqual([]);
 			}
@@ -183,6 +189,20 @@ describe("agentConfigsRouter", () => {
 			expect(
 				after.find((row) => row.presetId === "opencode")?.forkArgs,
 			).toEqual([]);
+		});
+
+		it("keeps Antigravity's earlier launch args once the user saves them", async () => {
+			const caller = createCaller();
+			const agy = async () =>
+				(await caller.list()).find((row) => row.presetId === "agy");
+			const seeded = await agy();
+
+			await caller.update({
+				id: seeded?.id ?? "",
+				patch: { args: ["--mode", "accept-edits"] },
+			});
+
+			expect((await agy())?.args).toEqual(["--mode", "accept-edits"]);
 		});
 
 		it("returns existing rows on subsequent calls without re-seeding", async () => {
@@ -629,5 +649,20 @@ describe("agentConfigsRouter", () => {
 			// extra row added above is dropped.
 			expect(result.filter((row) => row.presetId === "omp")).toHaveLength(1);
 		});
+	});
+});
+
+describe("ensurePresetRow", () => {
+	it("adds a cloud workspace's flag-gated launch agent after the defaults", async () => {
+		const { caller, db } = createCallerWithDb();
+		const hostDb = db as unknown as HostServiceContext["db"];
+		ensurePresetRow(hostDb, "pdev");
+		ensurePresetRow(hostDb, "pdev");
+		const rows = await caller.list();
+		expect(rows.map((row) => row.presetId)).toEqual([
+			...DEFAULT_PRESET_IDS,
+			"pdev",
+		]);
+		expect(rows.at(-1)?.order).toBe(DEFAULT_PRESET_IDS.length);
 	});
 });

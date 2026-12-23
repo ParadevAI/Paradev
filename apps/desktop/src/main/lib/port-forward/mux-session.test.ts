@@ -156,7 +156,7 @@ function startMiniHost(options?: {
 }
 
 function transportFor(): RelayForwardTransport {
-	return new RelayForwardTransport({ getToken: () => "token" });
+	return new RelayForwardTransport({ getToken: async () => "token" });
 }
 
 function target(hostUrl: string, remotePort = 3000) {
@@ -272,5 +272,21 @@ describe("RelayForwardTransport over a mux session", () => {
 		const echoed = await new Promise<Buffer>((r) => stream2.once("data", r));
 		expect(echoed.toString()).toBe("back");
 		stream2.destroy();
+	});
+
+	test("closeAll evicts sessions at once, so the next open dials fresh", async () => {
+		const host = miniHost();
+		const transport = transportFor();
+		const first = await transport.openStream(target(host.hostUrl));
+		first.on("error", () => {});
+		expect(host.connectionCount()).toBe(1);
+
+		transport.closeAll();
+		const second = await transport.openStream(target(host.hostUrl));
+		expect(host.connectionCount()).toBe(2);
+		second.write(Buffer.from("fresh"));
+		const echoed = await new Promise<Buffer>((r) => second.once("data", r));
+		expect(echoed.toString()).toBe("fresh");
+		second.destroy();
 	});
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	ChevronDownIcon,
 	ChevronUpIcon,
@@ -35,6 +35,7 @@ export const UserQuestionTool = ({
 	onSkip,
 	className,
 }: UserQuestionToolProps) => {
+	const { t } = useLingui();
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [answers, setAnswers] = useState<Record<string, string[]>>({});
 	const [focusedOption, setFocusedOption] = useState(0);
@@ -236,6 +237,7 @@ export const UserQuestionTool = ({
 				{questions.length > 1 && (
 					<div className="flex items-center gap-1">
 						<button
+							aria-label={t({ message: "Previous question" })}
 							className="rounded p-0.5 outline-none hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
 							disabled={currentIndex === 0}
 							onClick={() => {
@@ -250,6 +252,7 @@ export const UserQuestionTool = ({
 							{currentIndex + 1} / {questions.length}
 						</span>
 						<button
+							aria-label={t({ message: "Next question" })}
 							className="rounded p-0.5 outline-none hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
 							disabled={currentIndex === questions.length - 1}
 							onClick={() => {

@@ -1,25 +1,37 @@
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { MACHINE_SIZES } from "@superset/shared/billing";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { automationsUpdate } from "@superset/tools/operations/automations/update";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolveAutomationTarget } from "../resolveAutomationTarget";
 import {
 	refuseHostFlagsForCloud,
 	resolveCloudAutomationTarget,
+	splitCloudHost,
 } from "../resolveCloudAutomationTarget";
+import { resolveTriggers } from "../resolveTriggers";
+import { toIsoDateTime } from "../toIsoDateTime";
 
 export default command({
-	description: "Update an automation's metadata (name, schedule, agent, host)",
+	description: "Update an automation (name, schedule, triggers, agent, host)",
 	args: [positional("id").required().desc("Automation id")],
 	options: {
 		name: string().desc("New name"),
 		rrule: string().desc("New RRule body (RFC 5545)"),
+		triggers: string().desc(
+			"Replace the whole trigger set with this JSON array. See --triggers-file",
+		),
+		triggersFile: string().desc(
+			"Path to a JSON file holding the replacement trigger set. Fetch the current set with `paradev automations get <id>` and resend the entries you want to keep, with their `id`, or they are deleted",
+		),
 		timezone: string().desc("New IANA timezone"),
 		dtstart: string().desc("New ISO 8601 start anchor"),
 		agent: string().desc(
 			"New host agent instance id or presetId (e.g. claude, codex, superset).",
 		),
-		host: string().desc("New target host id"),
+		host: string().desc("New target host id, or `cloud` for --cloud"),
 		local: boolean().desc("Retarget the automation to this machine"),
 		project: string().desc("New v2 project id"),
 		workspace: string().desc(
@@ -31,8 +43,13 @@ export default command({
 		environment: string().desc(
 			"Id of the environment each run's cloud workspace starts from. Implies --cloud",
 		),
+		machineSize: string()
+			.enum(...MACHINE_SIZES)
+			.desc(
+				"Machine size of each run's new cloud workspace: `small`, `medium` or `large` (the default); `xlarge` and `2xlarge` where your plan includes them. Only for a cloud automation",
+			),
 		continueSession: boolean().desc(
-			"Continue the agent session the previous run left (--continue-session) or start a new one each run (--no-continue-session). Requires a pinned workspace",
+			"Continue the agent session the previous run left (--continue-session) or start a new one each run (--no-continue-session). With no pinned workspace, the next run's workspace is kept for the runs after it",
 		),
 		session: boolean().desc(
 			"Switch to session mode: no project, each run creates a project-less session workspace",
@@ -44,6 +61,10 @@ export default command({
 				"Replace the tag set applied to each run's created workspace. Repeatable",
 			),
 		clearTags: boolean().desc("Remove every tag from the automation"),
+		group: string().desc(
+			"Move the automation to this group in the automations table",
+		),
+		clearGroup: boolean().desc("Remove the automation from its group"),
 	},
 	run: async ({ ctx, args, options }) => {
 		const id = args.id as string;
@@ -62,17 +83,30 @@ export default command({
 			);
 		}
 
-		// Ahead of every mutation: `setEnabled` runs before the update, and a
-		// combination the server will refuse must not flip `enabled` first.
-		if (options.session && options.continueSession) {
+		if (options.group && options.clearGroup) {
 			throw new CLIError(
-				"--continue-session requires a pinned workspace",
-				"Session mode has none; drop --session or pass --no-continue-session",
+				"Cannot combine --group and --clear-group",
+				"Pass one or the other",
 			);
 		}
 
+		if (options.rrule && (options.triggers || options.triggersFile)) {
+			throw new CLIError(
+				"Pass a schedule either as --rrule or inside the trigger set, not both",
+				"The server refuses the combination; add a schedule trigger to the set instead.",
+			);
+		}
+
+		const triggers = resolveTriggers(options);
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+
+		const hostFlag = splitCloudHost(options.host);
+		const cloudRequested = Boolean(options.cloud || hostFlag.cloud);
 		const targetHostId = resolveHostFilter({
-			host: options.host ?? undefined,
+			host: hostFlag.host,
 			local: options.local ?? undefined,
 		});
 
@@ -85,14 +119,23 @@ export default command({
 				options.session ||
 				options.tag?.length ||
 				options.clearTags ||
-				(options.cloud && !options.environment))
+				options.machineSize ||
+				(cloudRequested && !options.environment))
 				? await ctx.api.automation.get.query({ id })
 				: null;
 		const alreadyCloud = current?.targetHostId === CLOUD_HOST_ID;
-		const cloud = Boolean(options.cloud || options.environment || alreadyCloud);
+		const cloud = Boolean(
+			cloudRequested || options.environment || alreadyCloud,
+		);
+		if (options.machineSize && !cloud) {
+			throw new CLIError(
+				"--machine-size applies to cloud automations",
+				"Pass --cloud to run it in the cloud, or drop --machine-size",
+			);
+		}
 		if (cloud) {
 			refuseHostFlagsForCloud({
-				"--host": options.host,
+				"--host": hostFlag.host,
 				"--local": options.local,
 				"--project": options.project,
 				"--session": options.session,
@@ -110,32 +153,18 @@ export default command({
 			| Awaited<ReturnType<typeof resolveCloudAutomationTarget>>["target"]
 			| undefined;
 		if (cloud) {
-			const organizationId = ctx.config.organizationId;
-			if (!organizationId) {
-				throw new CLIError(
-					"No active organization",
-					"Run: superset auth login",
-				);
-			}
 			cloudTarget = (
 				await resolveCloudAutomationTarget({
 					api: ctx.api,
-					organizationId,
+					organizationId: tools.organizationId,
 					environment: options.environment ?? undefined,
 					workspaceId: options.workspace ?? undefined,
 					requirePlacement: !alreadyCloud,
 				})
 			).target;
 		} else if (options.workspace || options.project) {
-			const organizationId = ctx.config.organizationId;
-			if (!organizationId) {
-				throw new CLIError(
-					"No active organization",
-					"Run: superset auth login",
-				);
-			}
 			target = await resolveAutomationTarget({
-				organizationId,
+				organizationId: tools.organizationId,
 				userJwt: ctx.bearer,
 				api: ctx.api,
 				hostId: targetHostId,
@@ -144,45 +173,45 @@ export default command({
 			});
 		}
 
-		if (options.enabled !== undefined) {
-			await ctx.api.automation.setEnabled.mutate({
+		return runOperation(
+			automationsUpdate,
+			{
 				id,
-				enabled: options.enabled,
-			});
-		}
-
-		const result = await ctx.api.automation.update.mutate({
-			id,
-			name: options.name,
-			rrule: options.rrule,
-			timezone: options.timezone,
-			dtstart: options.dtstart ? new Date(options.dtstart) : undefined,
-			agent: options.agent,
-			...(targetHostId !== undefined ? { targetHostId } : {}),
-			...(options.project !== undefined
-				? { v2ProjectId: options.project }
-				: {}),
-			...(options.workspace !== undefined && !cloud
-				? { v2WorkspaceId: options.workspace }
-				: {}),
-			// Session mode clears both the project and any workspace pin.
-			...(options.session ? { v2ProjectId: null, v2WorkspaceId: null } : {}),
-			...(options.continueSession === undefined
-				? {}
-				: { continueAgentSession: options.continueSession }),
-			// --tag replaces the whole set; --clear-tags empties it.
-			...(options.clearTags
-				? { tags: [] }
-				: options.tag?.length
-					? { tags: options.tag }
+				name: options.name ?? undefined,
+				rrule: options.rrule ?? undefined,
+				timezone: options.timezone ?? undefined,
+				dtstart: toIsoDateTime(options.dtstart),
+				agent: options.agent ?? undefined,
+				enabled: options.enabled ?? undefined,
+				...(triggers ? { triggers } : {}),
+				...(targetHostId !== undefined ? { targetHostId } : {}),
+				...(options.project !== undefined
+					? { v2ProjectId: options.project }
 					: {}),
-			...target,
-			...cloudTarget,
-		});
-
-		return {
-			data: result,
-			message: `Updated automation "${result.name}"`,
-		};
+				...(options.workspace !== undefined && !cloud
+					? { v2WorkspaceId: options.workspace }
+					: {}),
+				// Session mode clears both the project and any workspace pin.
+				...(options.session ? { v2ProjectId: null, v2WorkspaceId: null } : {}),
+				...(options.continueSession === undefined
+					? {}
+					: { continueAgentSession: options.continueSession }),
+				...(options.machineSize ? { machineSize: options.machineSize } : {}),
+				// --tag replaces the whole set; --clear-tags empties it.
+				...(options.clearTags
+					? { tags: [] }
+					: options.tag?.length
+						? { tags: options.tag }
+						: {}),
+				...(options.clearGroup
+					? { group: null }
+					: options.group
+						? { group: options.group }
+						: {}),
+				...target,
+				...cloudTarget,
+			},
+			tools,
+		);
 	},
 });

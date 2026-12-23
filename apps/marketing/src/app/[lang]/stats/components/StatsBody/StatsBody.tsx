@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { LeaderboardPanel } from "@/app/[lang]/components/LeaderboardPanel";
 import {
 	buildModelColors,
 	ModelBars,
@@ -8,20 +9,24 @@ import {
 } from "@/app/[lang]/components/ModelBars";
 import { StatStrip } from "@/app/[lang]/components/StatStrip";
 import { TokenSplitBar } from "@/app/[lang]/components/TokenSplitBar";
-import type { LeaderboardStats } from "@/app/[lang]/utils/fetchLeaderboard";
+import { cacheReadShare } from "@/app/[lang]/utils/cacheReadShare";
+import type {
+	LeaderboardStats,
+	ModelTrends as ModelTrendsData,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import {
 	formatCount,
 	formatTokens,
 	formatUsd,
 } from "@/app/[lang]/utils/formatUsage";
-import { Panel } from "./components/Panel";
+import { ModelTrends } from "../ModelTrends";
 
 export function StatsBody({
 	stats,
-	pixelClassName,
+	trends,
 }: {
 	stats: LeaderboardStats;
-	pixelClassName: string;
+	trends: ModelTrendsData | null;
 }) {
 	const { t, i18n } = useLingui();
 	const { totals, tokenSplit, models } = stats;
@@ -30,17 +35,11 @@ export function StatsBody({
 		models.bySpend,
 		models.byTokens,
 	]);
-	const cacheShare =
-		Number(totals.tokens) > 0
-			? Math.round(
-					(Number(tokenSplit.cachedInput) / Number(totals.tokens)) * 100,
-				)
-			: 0;
+	const cacheShare = Math.round(cacheReadShare(tokenSplit) * 100);
 
 	return (
 		<div className="space-y-6">
 			<StatStrip
-				pixelClassName={pixelClassName}
 				stats={[
 					{
 						label: t({
@@ -70,22 +69,32 @@ export function StatsBody({
 						}),
 						value: `${cacheShare}%`,
 						hint: t({
-							message: "of all tokens",
+							message: "of input tokens",
 						}),
 					},
 				]}
 			/>
 
-			<Panel
+			<LeaderboardPanel
 				title={t({
 					message: "Token breakdown",
 				})}
 			>
 				<TokenSplitBar split={tokenSplit} />
-			</Panel>
+			</LeaderboardPanel>
+
+			{trends && (
+				<LeaderboardPanel
+					title={t({
+						message: "Model trends",
+					})}
+				>
+					<ModelTrends trends={trends} />
+				</LeaderboardPanel>
+			)}
 
 			<div className="grid gap-6 md:grid-cols-2">
-				<Panel
+				<LeaderboardPanel
 					title={t({
 						message: "Popular models",
 					})}
@@ -94,8 +103,8 @@ export function StatsBody({
 					})}
 				>
 					<ModelBars rows={toUserRows(models.byUsers, i18n)} colors={colors} />
-				</Panel>
-				<Panel
+				</LeaderboardPanel>
+				<LeaderboardPanel
 					title={t({ message: "Top models" })}
 					meta={t({ message: "by spend" })}
 				>
@@ -103,8 +112,8 @@ export function StatsBody({
 						rows={toSpendRows(models.bySpend, i18n.locale)}
 						colors={colors}
 					/>
-				</Panel>
-				<Panel
+				</LeaderboardPanel>
+				<LeaderboardPanel
 					title={t({
 						message: "Model volume",
 					})}
@@ -117,7 +126,7 @@ export function StatsBody({
 						rows={toTokenRows(models.byTokens, i18n.locale)}
 						colors={colors}
 					/>
-				</Panel>
+				</LeaderboardPanel>
 			</div>
 		</div>
 	);

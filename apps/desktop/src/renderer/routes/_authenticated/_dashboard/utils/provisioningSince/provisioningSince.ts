@@ -15,3 +15,18 @@ export function provisioningSince(workspaceId: string): number {
 export function restartProvisioningTimer(workspaceId: string): void {
 	seenAt.delete(workspaceId);
 }
+
+const provisionedAt = new Map<string, number>();
+
+export function provisionedSince(
+	workspaceId: string,
+	provisioning: boolean,
+): number | null {
+	if (provisioning) {
+		provisionedAt.delete(workspaceId);
+		return null;
+	}
+	const seen = provisionedAt.get(workspaceId) ?? Date.now();
+	provisionedAt.set(workspaceId, seen);
+	return seen;
+}

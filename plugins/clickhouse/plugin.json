@@ -1,0 +1,30 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "clickhouse",
+	"version": "1.0.0",
+	"description": "Explore ClickHouse Cloud: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": ["clickhouse", "sql", "analytics", "database", "olap"],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "ClickHouse",
+				"category": "Data & APIs",
+				"icon": "clickhouse"
+			},
+			"connector": {
+				"slug": "clickhouse_mcp"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://mcp.clickhouse.cloud/mcp"
+			}
+		}
+	}
+}

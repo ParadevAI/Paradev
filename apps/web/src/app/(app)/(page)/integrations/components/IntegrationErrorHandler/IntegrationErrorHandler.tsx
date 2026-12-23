@@ -1,7 +1,6 @@
 "use client";
 
-import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -16,6 +15,7 @@ import { useEffect } from "react";
 type CallbackKeys = {
 	github: {
 		error:
+			| "admin_required"
 			| "already_connected"
 			| "installation_cancelled"
 			| "installation_fetch_failed"
@@ -44,7 +44,8 @@ type CallbackKeys = {
 			| "missing_params"
 			| "oauth_denied"
 			| "token_exchange_failed"
-			| "unauthorized";
+			| "unauthorized"
+			| "workspace_already_linked";
 		warning: "sync_queued_failed";
 	};
 	"microsoft-teams": {
@@ -119,13 +120,9 @@ type IntegrationErrorHandlerProps<P extends Provider> = {
 function resolveMessage(
 	message: CallbackMessage | undefined,
 	params: URLSearchParams,
+	fallback: string,
 ): string {
-	if (message === undefined)
-		return i18n._(
-			msg({
-				message: "Something went wrong.",
-			}),
-		);
+	if (message === undefined) return fallback;
 	if (typeof message === "string") return message;
 	const value = params.get(message.param);
 	return value
@@ -140,6 +137,10 @@ export function IntegrationErrorHandler<P extends Provider>({
 	successes,
 }: IntegrationErrorHandlerProps<P>) {
 	const searchParams = useSearchParams();
+	const { t } = useLingui();
+	const errorFallback = t`Something went wrong.`;
+	const warningFallback = t`Warning occurred.`;
+	const successFallback = t`Success!`;
 
 	useEffect(() => {
 		const error = searchParams.get("error");
@@ -147,32 +148,42 @@ export function IntegrationErrorHandler<P extends Provider>({
 		const success = searchParams.get("success");
 		if (!error && !warning && !success) return;
 
-		// Toast first: replacing the URL re-runs this effect through Next's
-		// patched history, and a deferred toast can be cleaned up before it shows.
-		if (error) {
-			const message = (messages as Record<string, CallbackMessage>)[error];
-			toast.error(resolveMessage(message, searchParams));
-		} else if (warning) {
-			toast.warning(
-				(warnings as Record<string, string> | undefined)?.[warning] ??
-					i18n._(
-						msg({
-							message: "Warning occurred.",
-						}),
-					),
-			);
-		} else if (success) {
-			toast.success(
-				(successes as Record<string, string> | undefined)?.[success] ??
-					i18n._(
-						msg({
-							message: "Success!",
-						}),
-					),
-			);
-		}
+		const show = () => {
+			const id = `integration-callback-${provider}`;
+			if (error) {
+				const message = (messages as Record<string, CallbackMessage>)[error];
+				toast.error(resolveMessage(message, searchParams, errorFallback), {
+					id,
+				});
+			} else if (warning) {
+				toast.warning(
+					(warnings as Record<string, string> | undefined)?.[warning] ??
+						warningFallback,
+					{ id },
+				);
+			} else if (success) {
+				toast.success(
+					(successes as Record<string, string> | undefined)?.[success] ??
+						successFallback,
+					{ id },
+				);
+			}
+		};
+		// The root layout's Toaster subscribes in its own effect, which runs after
+		// this one and drops anything published before it. Never cancelled: the
+		// replaceState below re-runs this effect, and its cleanup would drop the toast.
+		setTimeout(show, 0);
 		window.history.replaceState({}, "", `/integrations/${provider}`);
-	}, [searchParams, provider, messages, warnings, successes]);
+	}, [
+		searchParams,
+		provider,
+		messages,
+		warnings,
+		successes,
+		errorFallback,
+		warningFallback,
+		successFallback,
+	]);
 
 	return null;
 }

@@ -16,29 +16,27 @@ const WELCOME_AI_AGENTS = [
 	"DuckAssistBot",
 	"Meta-ExternalAgent",
 	"ora-agent",
+	"CCBot",
+	"Bytespider",
 ];
 
 export function GET() {
 	const baseUrl = COMPANY.MARKETING_URL;
 
+	const group = (agent: string) =>
+		[
+			`User-Agent: ${agent}`,
+			"Allow: /",
+			"Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+			"Content-Usage: search=y, ai-use=y, train-ai=y",
+		].join("\n");
+
 	const content = `# Default: open to all crawlers
-User-Agent: *
-Allow: /
-Allow: /api/llms.txt
-Disallow: /api/
+# Each group states its Content Signals (https://contentsignals.org) and IETF AI preferences
+${group("*")}
 
-# AI assistants and AI search crawlers: explicitly welcome
-${WELCOME_AI_AGENTS.map((agent) => `User-Agent: ${agent}\nAllow: /`).join("\n\n")}
-
-# Bulk-scraping crawlers: not welcome
-User-Agent: CCBot
-Disallow: /
-
-User-Agent: Bytespider
-Disallow: /
-
-# Content Signals (https://contentsignals.org)
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+# AI assistants, AI search, and AI training crawlers: explicitly welcome
+${WELCOME_AI_AGENTS.map(group).join("\n\n")}
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;

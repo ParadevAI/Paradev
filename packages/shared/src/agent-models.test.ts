@@ -11,13 +11,22 @@ import {
 	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
-	isCuratedAgentModel,
 	resolveAgentLaunchPresetId,
+	resolveLaunchSelection,
+	resolveModel,
 	SUPERSET_CHAT_MODELS,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
 describe("AGENT_MODEL_SUPPORT", () => {
+	it("gives every agent a default it offers", () => {
+		for (const support of AGENT_MODEL_SUPPORT) {
+			expect(support.models.map((model) => model.id)).toContain(
+				support.defaultModel,
+			);
+		}
+	});
+
 	it("only references builtin presets (or the superset chat agent)", () => {
 		const validIds = new Set<string>([
 			...BUILTIN_TERMINAL_AGENT_TYPES,
@@ -36,9 +45,6 @@ describe("AGENT_MODEL_SUPPORT", () => {
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
 				expect(entry.modelFlag).toBeNull();
-			} else if (entry.presetId === "polygraph") {
-				// polygraph's dropdown picks the harness it launches, not a model
-				expect(entry.modelFlag).toBe("--agent");
 			} else {
 				expect(entry.modelFlag).toBe("--model");
 			}
@@ -53,11 +59,16 @@ describe("AGENT_MODEL_SUPPORT", () => {
 });
 
 describe("SUPERSET_CHAT_MODELS", () => {
-	it("includes opus 5, fable 5.1, and the current OpenAI models", () => {
+	it("includes opus 5, fable 5.2, fable 5.1, and the current OpenAI models", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
-		expect(ids).toContain("anthropic/claude-opus-5-5");
+		expect(ids).toContain("anthropic/claude-opus-5-6");
 		expect(ids).toContain("anthropic/claude-opus-5");
+		expect(ids).toContain("anthropic/claude-fable-5-2");
 		expect(ids).toContain("anthropic/claude-fable-5-1");
+		expect(ids).toContain("openai/gpt-6.3-astra");
+		expect(ids).toContain("openai/gpt-6.2-astra");
+		expect(ids).toContain("openai/gpt-6.2-sol");
+		expect(ids).toContain("openai/gpt-6.1-sol");
 		expect(ids).toContain("openai/gpt-6-astra");
 		expect(ids).toContain("openai/gpt-6-sol");
 		expect(ids).toContain("openai/gpt-6-luna");
@@ -101,9 +112,12 @@ describe("buildAgentModelArgs", () => {
 		expect(buildAgentModelArgs("amp", "sonnet")).toEqual([]);
 	});
 
-	it("returns [] for model ids outside the preset's curated list", () => {
-		expect(buildAgentModelArgs("claude", "bad-model")).toEqual([]);
-		expect(buildAgentModelArgs("codex", "sonnet")).toEqual([]);
+	it("sends an id the bundled list lacks as written, and drops a malformed one", () => {
+		expect(buildAgentModelArgs("claude", "claude-next")).toEqual([
+			"--model",
+			"claude-next",
+		]);
+		expect(buildAgentModelArgs("claude", "bad id")).toEqual([]);
 	});
 
 	it("returns [] for superset (model travels via chat metadata)", () => {
@@ -124,10 +138,11 @@ describe("buildAgentModelArgs", () => {
 		// Aliases follow the CLI's newest model; teams standardising on one
 		// release need an id that stays put.
 		expect(ids).toContain("opus");
+		expect(ids).toContain("claude-fable-5-2");
 		expect(ids).toContain("claude-fable-5-1");
 		expect(ids).toContain("claude-opus-4-8");
 		expect(ids).toContain("claude-opus-4-7");
-		expect(ids).toContain("claude-opus-5-5");
+		expect(ids).toContain("claude-opus-5-6");
 		expect(ids).toContain("claude-sonnet-4-6");
 		expect(ids).toContain("claude-haiku-4-5");
 	});
@@ -138,20 +153,10 @@ describe("buildAgentModelArgs", () => {
 			models.find((model) => model.id === id)?.group;
 		expect(groupOf("opus")).toBe("Latest");
 		expect(groupOf("claude-opus-4-8")).toBe("Pinned releases");
+		expect(groupOf("claude-fable-5-2")).toBe("Pinned releases");
 		expect(groupOf("claude-fable-5-1")).toBe("Pinned releases");
 		// The header carries the distinction, so labels stay bare.
 		expect(models.find((model) => model.id === "opus")?.label).toBe("Opus");
-	});
-
-	it("dates codex's retiring models in the picker, not just in a comment", () => {
-		const models = getAgentModelSupport("codex")?.models ?? [];
-		const groupOf = (id: string) =>
-			models.find((model) => model.id === id)?.group;
-		expect(groupOf("gpt-5.6-sol")).toBe("Current");
-		expect(groupOf("gpt-5.5")).toBe("Retiring 2026-10-14");
-		// Retired 2026-08-31 and gone from the live catalog since.
-		expect(groupOf("gpt-5.4")).toBeUndefined();
-		expect(groupOf("gpt-5.3-codex")).toBeUndefined();
 	});
 
 	it("passes a pinned legacy claude model through to the CLI flag", () => {
@@ -207,19 +212,31 @@ describe("buildAgentModelArgs", () => {
 		}
 	});
 
+	it("offers fable 5.2 in omp, whose catalog already lists it", () => {
+		expect(buildAgentModelArgs("omp", "anthropic/claude-fable-5-2")).toEqual([
+			"--model",
+			"anthropic/claude-fable-5-2",
+		]);
+	});
+
 	it("includes every GPT-5.6 Codex model", () => {
 		for (const model of ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]) {
 			expect(buildAgentModelArgs("codex", model)).toEqual(["--model", model]);
 		}
 	});
 
-	it("offers the GPT-6 models in codex's current section", () => {
-		const models = getAgentModelSupport("codex")?.models ?? [];
-		for (const model of ["gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]) {
+	it("offers every GPT-6 Codex model", () => {
+		for (const model of [
+			"gpt-6.3-astra",
+			"gpt-6.2-sol",
+			"gpt-6.2-astra",
+			"gpt-6.1-sol",
+			"gpt-6-astra",
+			"gpt-6.1-terra",
+			"gpt-6-sol",
+			"gpt-6-luna",
+		]) {
 			expect(buildAgentModelArgs("codex", model)).toEqual(["--model", model]);
-			expect(models.find((option) => option.id === model)?.group).toBe(
-				"Current",
-			);
 		}
 	});
 
@@ -248,21 +265,6 @@ describe("buildAgentModelArgs", () => {
 				model,
 			]);
 		}
-	});
-
-	it("builds polygraph harness args for every supported harness", () => {
-		for (const harness of ["claude", "codex", "opencode"]) {
-			expect(buildAgentModelArgs("polygraph", harness)).toEqual([
-				"--agent",
-				harness,
-			]);
-		}
-	});
-
-	it("omits the polygraph harness flag when unset or unknown", () => {
-		expect(buildAgentModelArgs("polygraph", undefined)).toEqual([]);
-		expect(buildAgentModelArgs("polygraph", "")).toEqual([]);
-		expect(buildAgentModelArgs("polygraph", "gemini")).toEqual([]);
 	});
 
 	it("builds OMP model args for configured roles and exact models", () => {
@@ -392,27 +394,90 @@ describe("buildAgentEffortArgs", () => {
 		expect(buildAgentEffortArgs("gemini", "high")).toEqual([]);
 	});
 
-	it("returns [] for effort ids outside the preset's curated list", () => {
-		expect(buildAgentEffortArgs("claude", "bogus")).toEqual([]);
-		expect(buildAgentEffortArgs("copilot", "max")).toEqual([]);
+	it("sends an effort as written and drops a malformed one", () => {
+		expect(buildAgentEffortArgs("codex", "persistent")).toEqual([
+			"-c",
+			"model_reasoning_effort=persistent",
+		]);
+		expect(buildAgentEffortArgs("claude", "bad id")).toEqual([]);
 	});
 
 	it("returns [] for cursor-agent, whose effort rides the model id", () => {
+		expect(buildAgentEffortArgs("cursor-agent", "low")).toEqual([]);
+	});
+
+	it("returns [] for a reported level that is its own model id", () => {
 		expect(
-			buildAgentEffortArgs("cursor-agent", "low", "claude-opus-5-high"),
+			buildAgentEffortArgs("codex", "high", [
+				{ id: "high", label: "High", model: "gpt-x-high" },
+			]),
 		).toEqual([]);
 	});
 
-	it("drops an effort the selected model does not accept", () => {
-		expect(buildAgentEffortArgs("codex", "ultra", "gpt-5.6-sol")).toEqual([
-			"-c",
-			"model_reasoning_effort=ultra",
+	it("offers fable 5.2 and gpt-6.2 in opencode, and fable 5.2 in copilot", () => {
+		for (const model of [
+			"anthropic/claude-fable-5-2",
+			"openai/gpt-6.2-astra",
+			"openai/gpt-6.2-sol",
+		]) {
+			expect(buildAgentModelArgs("opencode", model)).toEqual([
+				"--model",
+				model,
+			]);
+		}
+		expect(buildAgentModelArgs("copilot", "claude-fable-5.2")).toEqual([
+			"--model",
+			"claude-fable-5.2",
 		]);
-		expect(buildAgentEffortArgs("codex", "ultra", "gpt-5.5")).toEqual([]);
+	});
+
+	it("offers every GPT-6.1 Sol reasoning effort", () => {
+		expect(getAgentEfforts("codex", "gpt-6.1-sol").map(({ id }) => id)).toEqual(
+			["low", "medium", "high", "xhigh", "max", "ultra"],
+		);
 	});
 });
 
 describe("getAgentEfforts", () => {
+	it("offers agy effort only on Gemini models, which alone accept --effort", () => {
+		expect(getAgentEfforts("agy", "gemini-4-argon").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(getAgentEfforts("agy", "claude-sonnet-4-6")).toEqual([]);
+		expect(getAgentEfforts("agy")).toEqual([]);
+	});
+
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(getAgentEfforts("agy", "gpt-oss-120b", agy)).toEqual(agy);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
+	});
+
+	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {
+		const agyModels = getAgentModelSupport("agy")?.models.map((m) => m.id);
+		expect(agyModels).toContain("gemini-4-carbon");
+		expect(agyModels).toContain("gemini-4-neon");
+		expect(agyModels).toContain("gemini-4-hydrogen");
+		expect(getAgentEfforts("agy", "gemini-4-carbon").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(
+			getAgentEfforts("agy", "gemini-4-hydrogen").map((e) => e.id),
+		).toEqual(["low", "medium", "high", "xhigh"]);
+		expect(buildAgentModelArgs("agy", "gemini-4-hydrogen")).toEqual([
+			"--model",
+			"gemini-4-hydrogen",
+		]);
+	});
+
 	it("offers codex's top efforts only alongside the models that take them", () => {
 		expect(getAgentEfforts("codex", "gpt-5.6-sol").map((e) => e.id)).toEqual([
 			"low",
@@ -452,20 +517,21 @@ describe("getAgentEfforts", () => {
 			"xhigh",
 			"max",
 		]);
-		expect(getAgentEfforts("codex", "gpt-5.5").map((e) => e.id)).toEqual([
-			"low",
-			"medium",
-			"high",
-			"xhigh",
-		]);
+		expect(
+			getAgentEfforts("codex", "gpt-6.1-terra").map((e) => e.id),
+		).toContain("ultra");
 	});
 
-	it("keeps the full list when the model is unset or uncurated", () => {
-		// Both launch on the agent's own default model.
-		expect(getAgentEfforts("codex").map((e) => e.id)).toContain("ultra");
-		expect(getAgentEfforts("codex", "gpt-9").map((e) => e.id)).toContain(
-			"ultra",
-		);
+	it("offers an unset or unknown model only the levels every model takes", () => {
+		for (const model of [undefined, "gpt-9"]) {
+			expect(getAgentEfforts("codex", model).map(({ id }) => id)).toEqual([
+				"low",
+				"medium",
+				"high",
+				"xhigh",
+				"max",
+			]);
+		}
 	});
 
 	it("returns [] for presets without effort support", () => {
@@ -493,6 +559,35 @@ describe("getAgentEfforts", () => {
 });
 
 describe("buildAgentModelArgs with effort", () => {
+	it("offers Gemini 4 Argon and launches each supported Cursor effort", () => {
+		const model = "gemini-4-argon-high";
+		expect(
+			getAgentModelSupport("cursor-agent")?.models.find(
+				({ id }) => id === model,
+			),
+		).toEqual({ id: model, label: "Gemini 4 Argon", group: "Other" });
+		expect(buildAgentModelArgs("cursor-agent", model)).toEqual([
+			"--model",
+			model,
+		]);
+		expect(getAgentEfforts("cursor-agent", model).map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		for (const effort of ["low", "medium", "high"]) {
+			const variant = `gemini-4-argon-${effort}`;
+			expect(buildAgentModelArgs("cursor-agent", model, effort)).toEqual([
+				"--model",
+				variant,
+			]);
+			expect(buildAgentModelArgs("cursor-agent", variant)).toEqual([
+				"--model",
+				variant,
+			]);
+		}
+	});
+
 	it("swaps in the cursor-agent sibling id for the effort", () => {
 		expect(
 			buildAgentModelArgs("cursor-agent", "claude-opus-4-8-high", "low"),
@@ -536,14 +631,6 @@ describe("buildAgentModelArgs with effort", () => {
 			"--model",
 			"claude-opus-4-8-low",
 		]);
-		expect(
-			buildAgentModelArgs("cursor-agent", "claude-opus-4-8-bogus"),
-		).toEqual([]);
-		expect(isCuratedAgentModel("cursor-agent", "gpt-5.5-extra-high")).toBe(
-			true,
-		);
-		expect(isCuratedAgentModel("claude", "claude-opus-5")).toBe(true);
-		expect(isCuratedAgentModel("claude", "opus-9")).toBe(false);
 	});
 
 	it("ignores effort for flag-based presets", () => {
@@ -573,9 +660,6 @@ describe("buildAgentModelEnv (vibe)", () => {
 			VIBE_ACTIVE_MODEL: "mistral-medium-3.5",
 		});
 	});
-	it("returns {} for an unknown model id (degrade to Vibe default)", () => {
-		expect(buildAgentModelEnv("vibe", "not-a-model")).toEqual({});
-	});
 	it("returns {} when no model is selected", () => {
 		expect(buildAgentModelEnv("vibe", undefined)).toEqual({});
 	});
@@ -593,10 +677,49 @@ describe("buildAgentModelEnv (vibe)", () => {
 	});
 });
 
+describe("Claude Opus 5.6 and Sonnet 5.6", () => {
+	it.each([
+		["claude", "claude-opus-5-6"],
+		["claude", "claude-sonnet-5-6"],
+		["opencode", "anthropic/claude-opus-5-6"],
+		["opencode", "anthropic/claude-sonnet-5-6"],
+		["omp", "anthropic/claude-opus-5-6"],
+		["omp", "anthropic/claude-sonnet-5-6"],
+	])("launches %s with its exact model id %s", (preset, model) => {
+		expect(
+			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
+		).toBe(true);
+		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+	});
+
+	it.each(["opencode", "omp"])("makes Opus 5.6 the %s default", (preset) => {
+		expect(getAgentModelSupport(preset)?.defaultModel).toBe(
+			"anthropic/claude-opus-5-6",
+		);
+	});
+
+	it("replaces the 5.5 models in the cloud chat catalog", () => {
+		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		expect(ids).toContain("anthropic/claude-opus-5-6");
+		expect(ids).toContain("anthropic/claude-sonnet-5-6");
+		expect(ids).not.toContain("anthropic/claude-opus-5-5");
+		expect(ids).not.toContain("anthropic/claude-sonnet-5-5");
+	});
+
+	it.each([
+		"claude",
+		"opencode",
+		"omp",
+	])("no longer offers the 5.5 models for %s", (preset) => {
+		const ids = getAgentModelSupport(preset)?.models.map((m) => m.id) ?? [];
+		expect(ids.filter((id) => /claude-(opus|sonnet)-5-5$/.test(id))).toEqual(
+			[],
+		);
+	});
+});
+
 describe("September 2026 model launches", () => {
 	it.each([
-		["claude", "claude-opus-5-5"],
-		["claude", "claude-sonnet-5-5"],
 		["codex", "gpt-6-astra"],
 		["codex", "gpt-6-sol"],
 		["codex", "gpt-6-luna"],
@@ -608,21 +731,14 @@ describe("September 2026 model launches", () => {
 		["copilot", "gpt-6-luna"],
 		["gemini", "gemini-3.8-flash"],
 		["gemini", "gemini-3.1-pro-preview"],
-		["opencode", "anthropic/claude-opus-5-5"],
-		["opencode", "anthropic/claude-sonnet-5-5"],
 		["opencode", "anthropic/claude-sonnet-5"],
 		["opencode", "google/gemini-3.8-flash"],
-		["omp", "anthropic/claude-opus-5-5"],
-		["omp", "anthropic/claude-sonnet-5-5"],
 		["omp", "anthropic/claude-sonnet-5"],
 	])("launches %s with its exact model id %s", (preset, model) => {
-		expect(isCuratedAgentModel(preset, model)).toBe(true);
+		expect(
+			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
+		).toBe(true);
 		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
-	});
-
-	it("keeps Copilot's dotted ids separate from Anthropic's ids", () => {
-		expect(buildAgentModelArgs("copilot", "claude-opus-5-5")).toEqual([]);
-		expect(buildAgentModelArgs("claude", "claude-opus-5.5")).toEqual([]);
 	});
 
 	it.each([
@@ -647,24 +763,129 @@ describe("September 2026 model launches", () => {
 				"--model",
 				variant,
 			]);
-			expect(isCuratedAgentModel("cursor-agent", variant)).toBe(true);
 		}
 	});
 
-	it("offers Sonnet 5.5 and Sonnet 5 in the cloud chat catalog", () => {
-		for (const id of [
-			"anthropic/claude-sonnet-5-5",
-			"anthropic/claude-sonnet-5",
-		]) {
-			expect(
-				SUPERSET_CHAT_MODELS.find((model) => model.id === id)?.provider,
-			).toBe("Anthropic");
-		}
+	it("offers Sonnet 5 in the cloud chat catalog", () => {
+		expect(
+			SUPERSET_CHAT_MODELS.find(
+				(model) => model.id === "anthropic/claude-sonnet-5",
+			)?.provider,
+		).toBe("Anthropic");
 	});
 
 	it("has unique ids within every agent catalog", () => {
 		for (const { models } of AGENT_MODEL_SUPPORT) {
 			expect(new Set(models.map(({ id }) => id)).size).toBe(models.length);
 		}
+	});
+});
+
+describe("resolveModel", () => {
+	const lines = { claude: { a: "b", b: "c", x: "y", y: "x" } };
+
+	it("sends an id with no line unchanged", () => {
+		expect(resolveModel("claude", "fable", lines)).toEqual({
+			modelId: "fable",
+		});
+	});
+
+	it("follows lines to the last replacement and stops at a loop", () => {
+		expect(resolveModel("claude", "a", lines)).toEqual({
+			modelId: "c",
+			replacedFrom: "a",
+		});
+		expect(resolveModel("claude", "x", lines).modelId).toBe("y");
+	});
+});
+
+describe("resolveLaunchSelection", () => {
+	it("picks our default model and effort when nothing is saved", () => {
+		const selection = resolveLaunchSelection({ presetId: "claude", saved: {} });
+		expect(selection.model?.id).toBe("opus");
+		expect(selection.effort?.id).toBe("high");
+	});
+
+	it("uses a saved model as written, listed or not", () => {
+		const listed = resolveLaunchSelection({
+			presetId: "claude",
+			saved: { model: "sonnet", effort: "low" },
+		});
+		expect(listed.model?.id).toBe("sonnet");
+		expect(listed.effort?.id).toBe("low");
+		const unlisted = resolveLaunchSelection({
+			presetId: "claude",
+			saved: { model: "claude-next" },
+		});
+		expect(unlisted.model).toEqual({ id: "claude-next", label: "claude-next" });
+		expect(unlisted.models?.at(-1)?.id).toBe("claude-next");
+	});
+
+	it("falls back to the agent's own model when it does not list our default", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "codex",
+			saved: {},
+			catalog: {
+				models: [
+					{ id: "gpt-a", label: "A" },
+					{ id: "gpt-b", label: "B" },
+				],
+				defaultModel: { id: "gpt-b", label: "B" },
+			},
+		});
+		expect(selection.model?.id).toBe("gpt-b");
+	});
+
+	it("names an unsaved model only when the agent reported its list", () => {
+		const models = [{ id: "opus", label: "Opus" }];
+		const launch = (saved: { model?: string }, availability?: "reported") =>
+			resolveLaunchSelection({
+				presetId: "claude",
+				saved,
+				catalog: { models, availability },
+			}).launchModel;
+		expect(launch({})).toBeNull();
+		expect(launch({}, "reported")).toBe("opus");
+		expect(launch({ model: "sonnet" })).toBe("sonnet");
+	});
+
+	it("offers the first listed model when neither default is known", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "codex",
+			saved: {},
+			catalog: { models: [{ id: "gpt-a", label: "A" }] },
+		});
+		expect(selection.model?.id).toBe("gpt-a");
+	});
+
+	it("uses the levels the agent reported for the model", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "codex",
+			saved: { effort: "max" },
+			catalog: {
+				models: [
+					{
+						id: "gpt-6.3-astra",
+						label: "Astra",
+						efforts: [
+							{ id: "low", label: "Low" },
+							{ id: "medium", label: "Medium" },
+						],
+					},
+				],
+			},
+		});
+		expect(selection.efforts.map((effort) => effort.id)).toEqual([
+			"low",
+			"medium",
+		]);
+		expect(selection.effort).toBeNull();
+	});
+
+	it("offers efforts but no model for an agent without models", () => {
+		const selection = resolveLaunchSelection({ presetId: "amp", saved: {} });
+		expect(selection.models).toBeUndefined();
+		expect(selection.model).toBeNull();
+		expect(selection.effort?.id).toBe("high");
 	});
 });

@@ -1,11 +1,11 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-import type { Superset } from "../client";
+import type { Paradev } from "../client";
 
 export abstract class APIResource {
-	protected _client: Superset;
+	protected _client: Paradev;
 
-	constructor(client: Superset) {
+	constructor(client: Paradev) {
 		this._client = client;
 	}
 }

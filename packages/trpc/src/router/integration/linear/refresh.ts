@@ -1,13 +1,14 @@
 import { LinearClient } from "@linear/sdk";
 import { z } from "zod";
 import { env } from "../../../env";
-import { connectionById, userConnection } from "../../../lib/connectors";
+import { connectionById } from "../../../lib/connectors";
 import {
 	markDisconnected,
 	type RefreshedToken,
 	TokenRefreshError,
 	withRefreshedToken,
 } from "../token-refresh";
+import { resolveLinearConnection } from "./connection";
 import { REFRESH_TOKEN_TIMEOUT_MS } from "./constants";
 import { getLinearClient, linearClientFor } from "./utils";
 
@@ -104,9 +105,7 @@ export async function callLinear<T>(
 	} catch (error) {
 		if (!isLinearAuthError(error)) throw error;
 
-		const connection = await userConnection(organizationId, "linear", userId, {
-			includeDisconnected: true,
-		});
+		const connection = await resolveLinearConnection(organizationId, userId);
 		if (!connection) return null;
 		if (!connection.refreshToken) {
 			await markDisconnected(connection.id, "no_refresh_token");

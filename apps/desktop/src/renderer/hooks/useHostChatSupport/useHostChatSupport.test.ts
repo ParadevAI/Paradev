@@ -1,0 +1,32 @@
+import { describe, expect, it } from "bun:test";
+import { firstHostChatPreset, hostChatsWith } from "./useHostChatSupport";
+
+const hostWithout =
+	(...missing: string[]) =>
+	async (presetId: string) => ({ supported: !missing.includes(presetId) });
+
+describe("hostChatsWith", () => {
+	it("is false for a preset the host has no chat harness for", async () => {
+		expect(await hostChatsWith("agy", hostWithout("agy"))).toBe(false);
+		expect(await hostChatsWith("claude", hostWithout("agy"))).toBe(true);
+	});
+
+	it("keeps the chat when the host does not answer", async () => {
+		const offline = () => Promise.reject(new Error("fetch failed"));
+		expect(await hostChatsWith("agy", offline)).toBe(true);
+	});
+});
+
+describe("firstHostChatPreset", () => {
+	it("skips a remembered agent the host cannot chat with", async () => {
+		expect(
+			await firstHostChatPreset(["agy", "claude"], hostWithout("agy")),
+		).toBe("claude");
+	});
+
+	it("is undefined when the host can chat with none of them", async () => {
+		expect(
+			await firstHostChatPreset(["agy"], hostWithout("agy")),
+		).toBeUndefined();
+	});
+});

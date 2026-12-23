@@ -65,6 +65,4 @@ export const uploadPageFileSchema = z.discriminatedUnion("kind", [
 	}),
 ]);
 
-export const removePageAssetSchema = z.object(pageAssetRef);
-
 export type UploadPageFileInput = z.infer<typeof uploadPageFileSchema>;

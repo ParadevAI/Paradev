@@ -1,16 +1,16 @@
 import type { AgentIdentity } from "@superset/shared/agent-identity";
+import { desktopNotificationSchema } from "@superset/shared/desktop-notification";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { terminalSessions, workspaces } from "../../../db/schema";
+import { terminalSessions } from "../../../db/schema";
 import { mapEventType } from "../../../events";
 import { verifyAttributionToken } from "../../../terminal-agents/attribution-token";
 import { recordTerminalAgentTranscriptPath } from "../../../terminal-agents/persistence";
 import { isTrustedTranscriptPath } from "../../../terminal-agents/transcript-path";
-import type { HostServiceContext } from "../../../types";
-import { touchLocalWorkspaceActivity } from "../../../workspaces/local-workspace-store";
-import { publicProcedure, router } from "../../index";
+import { protectedProcedure, publicProcedure, router } from "../../index";
 import { captureSessionAccount } from "../usage/session-account/session-account";
-import { continueWorkspaceNaming } from "../workspace-creation/utils/workspace-naming-job";
+import { fanOutAgentLifecycle } from "./fan-out-agent-lifecycle";
+import { showDesktopNotification } from "./show-desktop-notification";
 
 // Hook scripts emit "" for unset env vars; we coerce to undefined so the
 // AgentIdentity broadcast carries only meaningful fields.
@@ -72,37 +72,12 @@ function normalizeAgentIdentity(
 	};
 }
 
-// Tasks already nudged to "started" this process. `Start` fires on every
-// agent turn and tool use, so gate the cloud call to once per task per
-// process — `task.start` is idempotent and forward-only server-side, so a
-// duplicate after a restart is harmless.
-const startedTaskIds = new Set<string>();
-
-function markLinkedTaskStarted(
-	ctx: HostServiceContext,
-	workspaceId: string,
-): void {
-	const workspace = ctx.db.query.workspaces
-		.findFirst({
-			where: eq(workspaces.id, workspaceId),
-			columns: { taskId: true },
-		})
-		.sync();
-	const taskId = workspace?.taskId;
-	if (!taskId || startedTaskIds.has(taskId)) return;
-	startedTaskIds.add(taskId);
-	void ctx.api.task.start.mutate({ id: taskId }).catch((err) => {
-		// Let a later Start event retry — calls are event-driven (one per
-		// agent turn/tool use at most), so a cloud outage can't tight-loop.
-		startedTaskIds.delete(taskId);
-		console.warn(
-			`[notifications.hook] failed to mark task ${taskId} as started:`,
-			err,
-		);
-	});
-}
-
 export const notificationsRouter = router({
+	/** A notification sent with `superset notifications show`, shown by the attached desktop app. */
+	show: protectedProcedure
+		.input(desktopNotificationSchema)
+		.mutation(({ ctx, input }) => showDesktopNotification(ctx, input)),
+
 	/**
 	 * Agent lifecycle hook. The shell hook POSTs here; we normalize, resolve
 	 * the terminal's workspace, and fan out over the WS event bus.
@@ -119,10 +94,28 @@ export const notificationsRouter = router({
 			return { success: true, ignored: true as const };
 		}
 
-		if (!input.terminalId) {
+		if (!input.terminalId || ctx.terminalAgentStore.hasChat(input.terminalId)) {
 			return { success: true, ignored: true as const };
 		}
 
+		const agent = normalizeAgentIdentity(input.agent);
+		const prior = ctx.terminalAgentStore.get(input.terminalId);
+		const account =
+			verifyAttributionToken(input.terminalId, input.attributionToken) &&
+			eventType === "Attached" &&
+			input.accountProfile !== undefined &&
+			(!prior?.account ||
+				prior.agentId !== agent?.agentId ||
+				(input.launchId && input.launchId !== prior.launchId) ||
+				(agent?.sessionId &&
+					prior.agentSessionId &&
+					agent.sessionId !== prior.agentSessionId))
+				? await captureSessionAccount(
+						agent?.agentId,
+						input.accountProfile,
+						input.apiKey ?? false,
+					).catch(() => undefined)
+				: undefined;
 		const terminalSession = ctx.db.query.terminalSessions
 			.findFirst({
 				where: eq(terminalSessions.id, input.terminalId),
@@ -135,9 +128,10 @@ export const notificationsRouter = router({
 
 		const occurredAt = Date.now();
 
-		// Subagent activity is not the terminal's lifecycle: no chime, no
-		// status change, no session id capture. The roster change is fanned
-		// out as an invalidation so the sidebar refetches bindings.
+		// Subagent activity is not the terminal's lifecycle: no status write,
+		// no session id capture. The roster change is fanned out as an
+		// invalidation so the sidebar refetches bindings. A child's permission
+		// prompt blocks the terminal on the user, so it also notifies.
 		if (subagentId) {
 			const agentType = trimOrUndefined(input.subagent?.type);
 			const recorded = ctx.terminalAgentStore.recordSubagentHook({
@@ -163,32 +157,28 @@ export const notificationsRouter = router({
 				workspaceId: terminalSession.originWorkspaceId,
 				occurredAt,
 			});
+			if (mapEventType(input.eventType) === "PermissionRequest") {
+				fanOutAgentLifecycle(ctx, {
+					workspaceId: terminalSession.originWorkspaceId,
+					eventType: "PermissionRequest",
+					terminalId: input.terminalId,
+					occurredAt,
+				});
+			}
 			return { success: true, ignored: false as const };
 		}
 		if (!eventType) {
 			return { success: true, ignored: true as const };
 		}
 
-		const agent = normalizeAgentIdentity(input.agent);
 		const preview = trimOrUndefined(input.preview);
 
-		const prior = ctx.terminalAgentStore.get(input.terminalId);
-		const account =
-			verifyAttributionToken(input.terminalId, input.attributionToken) &&
-			eventType === "Attached" &&
-			input.accountProfile !== undefined &&
-			(!prior?.account ||
-				prior.agentId !== agent?.agentId ||
-				(input.launchId && input.launchId !== prior.launchId) ||
-				(agent?.sessionId &&
-					prior.agentSessionId &&
-					agent.sessionId !== prior.agentSessionId))
-				? await captureSessionAccount(
-						agent?.agentId,
-						input.accountProfile,
-						input.apiKey ?? false,
-					).catch(() => undefined)
-				: undefined;
+		const repeatsOpenPrompt =
+			input.eventType === "Notification" &&
+			prior?.lastEventType === "PermissionRequest";
+		if (repeatsOpenPrompt) {
+			return { success: true, ignored: true as const };
+		}
 		ctx.terminalAgentStore.recordEvent({
 			account,
 			launchId: trimOrUndefined(input.launchId),
@@ -213,7 +203,7 @@ export const notificationsRouter = router({
 			});
 		}
 
-		ctx.eventBus.broadcastAgentLifecycle({
+		fanOutAgentLifecycle(ctx, {
 			workspaceId: terminalSession.originWorkspaceId,
 			eventType,
 			terminalId: input.terminalId,
@@ -221,40 +211,6 @@ export const notificationsRouter = router({
 			...(preview ? { preview } : {}),
 			occurredAt,
 		});
-
-		// Every lifecycle event is activity for the sidebar's "Last active"
-		// ranking. Best-effort: a failed write must not fail the hook, which
-		// also drives the chime and the status dots.
-		try {
-			touchLocalWorkspaceActivity(
-				ctx,
-				terminalSession.originWorkspaceId,
-				occurredAt,
-			);
-		} catch (err) {
-			console.warn(
-				`[notifications.hook] failed to record activity for workspace ${terminalSession.originWorkspaceId}:`,
-				err,
-			);
-		}
-
-		try {
-			continueWorkspaceNaming(ctx, terminalSession.originWorkspaceId, {
-				eventType,
-				agentReply: preview,
-			});
-		} catch (err) {
-			console.warn(
-				`[notifications.hook] failed to schedule naming for workspace ${terminalSession.originWorkspaceId}:`,
-				err,
-			);
-		}
-
-		// An agent began working in this workspace — nudge the linked task
-		// to In Progress.
-		if (eventType === "Start") {
-			markLinkedTaskStarted(ctx, terminalSession.originWorkspaceId);
-		}
 
 		return { success: true, ignored: false as const };
 	}),

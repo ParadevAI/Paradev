@@ -1,5 +1,5 @@
 import type { MarkdownStyle } from "react-native-enriched-markdown";
-import { THEME } from "@/lib/theme";
+import { LINK_COLOR, THEME } from "@/lib/theme";
 
 /** Dark-mode colours for the description; geometry stays the library's. */
 export const DESCRIPTION_MARKDOWN_STYLE: MarkdownStyle = {
@@ -34,7 +34,7 @@ export const DESCRIPTION_MARKDOWN_STYLE: MarkdownStyle = {
 		backgroundColor: THEME.dark.secondary,
 		borderColor: THEME.dark.border,
 	},
-	link: { color: THEME.dark.primary },
+	link: { color: LINK_COLOR },
 	strong: { color: THEME.dark.foreground },
 	em: { color: THEME.dark.foreground },
 	strikethrough: { color: THEME.dark.mutedForeground },
@@ -45,6 +45,11 @@ export const DESCRIPTION_MARKDOWN_STYLE: MarkdownStyle = {
 		checkmarkColor: THEME.dark.background,
 		checkedTextColor: THEME.dark.mutedForeground,
 	},
+	math: {
+		color: THEME.dark.foreground,
+		backgroundColor: THEME.dark.secondary,
+	},
+	inlineMath: { color: THEME.dark.foreground },
 	table: {
 		color: THEME.dark.foreground,
 		borderColor: THEME.dark.border,

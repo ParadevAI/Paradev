@@ -6,9 +6,11 @@ import {
 	verifications,
 } from "@superset/db/schema/auth";
 import type { BetterAuthPlugin } from "better-auth";
-import { createAuthEndpoint } from "better-auth/api";
+import { createAuthEndpoint, isAPIError } from "better-auth/api";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { SEAT_LIMIT_REACHED } from "./billing/autumn/seat-limit";
+import { lockOrganizationMembers } from "./organization-members-lock";
 
 function verificationMatchesInvitation({
 	verificationIdentifier,
@@ -26,6 +28,10 @@ function verificationMatchesInvitation({
 }
 
 function getInvitationAcceptError(error: unknown) {
+	if (isAPIError(error) && error.body?.code === SEAT_LIMIT_REACHED) {
+		return { error: error.message, status: 409, data: error.body.data };
+	}
+
 	if (!(error instanceof Error)) {
 		return {
 			error: "Failed to accept invitation.",
@@ -156,6 +162,7 @@ export const acceptInvitationEndpoint = {
 				// 4. Hold the invitation row lock while membership is finalized so the
 				// invite cannot be observed as accepted before member creation succeeds.
 				const acceptanceResult = await dbWs.transaction(async (tx) => {
+					await lockOrganizationMembers(tx, invitation.organization.id);
 					const lockedInvitation = await tx.execute<{ status: string }>(
 						sql`select ${invitations.status} as status from ${invitations} where ${invitations.id} = ${invitationId} for update`,
 					);
@@ -221,6 +228,7 @@ export const acceptInvitationEndpoint = {
 									ok: false as const,
 									error: acceptError.error,
 									status: acceptError.status,
+									data: acceptError.data,
 								};
 							}
 
@@ -241,7 +249,7 @@ export const acceptInvitationEndpoint = {
 
 				if (!acceptanceResult.ok) {
 					return ctx.json(
-						{ error: acceptanceResult.error },
+						{ error: acceptanceResult.error, data: acceptanceResult.data },
 						{ status: acceptanceResult.status },
 					);
 				}

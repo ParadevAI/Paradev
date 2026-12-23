@@ -24,12 +24,13 @@ import mastracodeIcon from "./mastracode.svg";
 import mastracodeWhiteIcon from "./mastracode-white.svg";
 import museIcon from "./muse.svg";
 import museWhiteIcon from "./muse-white.svg";
+import ompIcon from "./omp.svg";
 import opencodeIcon from "./opencode.svg";
 import opencodeWhiteIcon from "./opencode-white.svg";
+import pdevIcon from "./pdev.svg";
+import pdevWhiteIcon from "./pdev-white.svg";
 import piIcon from "./pi.svg";
 import piWhiteIcon from "./pi-white.svg";
-import polygraphIcon from "./polygraph.svg";
-import polygraphWhiteIcon from "./polygraph-white.svg";
 import supersetIcon from "./superset.svg";
 import ufoIcon from "./ufo.svg";
 import ufoWhiteIcon from "./ufo-white.svg";
@@ -54,9 +55,9 @@ export const PRESET_ICONS: Record<string, PresetIconSet> = {
 	hermes: { light: hermesIcon, dark: hermesWhiteIcon },
 	kimi: { light: kimiIcon, dark: kimiWhiteIcon },
 	kiro: { light: kiroIcon, dark: kiroIcon },
-	omp: { light: piIcon, dark: piWhiteIcon },
+	omp: { light: ompIcon, dark: ompIcon },
+	pdev: { light: pdevIcon, dark: pdevWhiteIcon },
 	pi: { light: piIcon, dark: piWhiteIcon },
-	polygraph: { light: polygraphIcon, dark: polygraphWhiteIcon },
 	superset: { light: supersetIcon, dark: supersetIcon },
 	ufo: { light: ufoIcon, dark: ufoWhiteIcon },
 	"cursor-agent": { light: cursorAgentIcon, dark: cursorAgentIcon },
@@ -114,12 +115,11 @@ export {
 	mastracodeWhiteIcon,
 	museIcon,
 	museWhiteIcon,
+	ompIcon,
 	opencodeIcon,
 	opencodeWhiteIcon,
 	piIcon,
 	piWhiteIcon,
-	polygraphIcon,
-	polygraphWhiteIcon,
 	supersetIcon,
 	ufoIcon,
 	ufoWhiteIcon,

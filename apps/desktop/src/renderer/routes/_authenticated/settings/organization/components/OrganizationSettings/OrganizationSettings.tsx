@@ -1,4 +1,5 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import type { TaskTracker } from "@superset/db/enums";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import {
@@ -22,6 +23,13 @@ import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@superset/ui/select";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
 import {
@@ -39,6 +47,7 @@ import {
 	HiOutlineClipboardDocument,
 	HiOutlineClipboardDocumentCheck,
 } from "react-icons/hi2";
+import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
@@ -51,6 +60,7 @@ import {
 	getImageExtensionFromMimeType,
 	parseBase64DataUrl,
 } from "shared/file-types";
+import { useSeatCap } from "../../../hooks/useSeatCap";
 import { MemberActions } from "../../../members/components/MembersSettings/components/MemberActions";
 import { PendingInvitations } from "../../../members/components/PendingInvitations";
 import type { TeamMember } from "../../../members/types";
@@ -61,6 +71,9 @@ import {
 } from "../../../utils/settings-search";
 import { OrganizationLogo } from "./components/OrganizationLogo";
 import { SlugDialog } from "./components/SlugDialog";
+
+const LINEAR_CONNECT_POLL_INTERVAL_MS = 3_000;
+const LINEAR_CONNECT_WAIT_MS = 5 * 60_000;
 
 interface OrganizationSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -113,9 +126,14 @@ export function OrganizationSettings({
 	const [nameValue, setNameValue] = useState("");
 	const [deleteConfirmValue, setDeleteConfirmValue] = useState("");
 	const [isDeletingOrg, setIsDeletingOrg] = useState(false);
+	const [isConnectingLinear, setIsConnectingLinear] = useState(false);
 
 	const { data: organizations, isPending } =
-		cloudTrpc.organization.list.useQuery(undefined);
+		cloudTrpc.organization.list.useQuery(undefined, {
+			refetchInterval: isConnectingLinear
+				? LINEAR_CONNECT_POLL_INTERVAL_MS
+				: false,
+		});
 
 	const organization = organizations?.find(
 		(o) => o.id === activeOrganizationId,
@@ -143,6 +161,10 @@ export function OrganizationSettings({
 		visibleItems,
 	);
 	const showId = isItemVisible(SETTING_ITEM_ID.ORGANIZATION_ID, visibleItems);
+	const showTaskTracker = isItemVisible(
+		SETTING_ITEM_ID.ORGANIZATION_TASK_TRACKER,
+		visibleItems,
+	);
 	const { copyToClipboard, copied } = useCopyToClipboard();
 	const showDelete = isItemVisible(
 		SETTING_ITEM_ID.ORGANIZATION_DELETE,
@@ -155,6 +177,12 @@ export function OrganizationSettings({
 
 	const { data: membersData, isPending: membersPending } =
 		cloudTrpc.organization.listMembers.useQuery({ includeDeactivated: true });
+	const {
+		limit: seatLimit,
+		used: seatsUsed,
+		pending: seatsPending,
+		loaded: seatsLoaded,
+	} = useSeatCap();
 
 	const members: TeamMember[] = useMemo(() => {
 		if (!activeOrganizationId) return [];
@@ -277,6 +305,54 @@ export function OrganizationSettings({
 		);
 	}
 
+	const taskTracker = organization?.taskTracker;
+	useEffect(() => {
+		if (!isConnectingLinear) return;
+		if (taskTracker === "linear") {
+			setIsConnectingLinear(false);
+			return;
+		}
+		const giveUp = setTimeout(
+			() => setIsConnectingLinear(false),
+			LINEAR_CONNECT_WAIT_MS,
+		);
+		return () => clearTimeout(giveUp);
+	}, [isConnectingLinear, taskTracker]);
+
+	async function handleTaskTrackerChange(
+		taskTracker: TaskTracker,
+	): Promise<void> {
+		if (!organization || taskTracker === organization.taskTracker) return;
+		try {
+			if (taskTracker === "linear") {
+				const connection =
+					await apiTrpcClient.integration.linear.getConnection.query({
+						organizationId: organization.id,
+					});
+				if (!connection || connection.needsReconnect) {
+					setIsConnectingLinear(true);
+					window.open(
+						`${env.NEXT_PUBLIC_WEB_URL}/integrations/linear?taskTracker=linear`,
+						"_blank",
+					);
+					return;
+				}
+			}
+			await apiTrpcClient.organization.update.mutate({
+				id: organization.id,
+				taskTracker,
+			});
+			await utils.organization.list.invalidate();
+			toast.success(t({ message: "Task tracker updated" }));
+		} catch (error) {
+			console.error(
+				"[organization-settings] Task tracker update failed:",
+				error,
+			);
+			toast.error(t({ message: "Failed to update task tracker" }));
+		}
+	}
+
 	async function handleNameBlur(): Promise<void> {
 		if (!organization || nameValue === organization.name) return;
 
@@ -346,7 +422,8 @@ export function OrganizationSettings({
 		);
 	}
 
-	const showOrgSettings = showLogo || showName || showSlug || showId;
+	const showOrgSettings =
+		showLogo || showName || showSlug || showTaskTracker || showId;
 	const showMembersSection =
 		showMembersList ||
 		isItemVisible(SETTING_ITEM_ID.ORGANIZATION_MEMBERS_INVITE, visibleItems) ||
@@ -453,13 +530,48 @@ export function OrganizationSettings({
 									</SettingsRow>
 								)}
 
+								{showTaskTracker && (
+									<SettingsRow
+										label={t({ message: "Track tasks in" })}
+										htmlFor="org-task-tracker"
+										hint={t({
+											message:
+												"Tasks, the CLI and agents follow this. Each member uses their own Linear account.",
+										})}
+									>
+										<Select
+											value={organization.taskTracker}
+											onValueChange={(value) =>
+												handleTaskTrackerChange(value as TaskTracker)
+											}
+											disabled={!isOwner}
+										>
+											<SelectTrigger
+												id="org-task-tracker"
+												size="sm"
+												className="w-72"
+											>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value="superset">
+													<Trans>Paradev</Trans>
+												</SelectItem>
+												<SelectItem value="linear">
+													<Trans>Linear</Trans>
+												</SelectItem>
+											</SelectContent>
+										</Select>
+									</SettingsRow>
+								)}
+
 								{showId && (
 									<SettingsRow
 										label={t({
 											message: "ID",
 										})}
 										hint={t({
-											message: "Use this when calling the Superset API.",
+											message: "Use this when calling the Paradev API.",
 										})}
 										htmlFor="org-id"
 									>
@@ -518,14 +630,35 @@ export function OrganizationSettings({
 							{showMembersList && (
 								<div>
 									<div className="mb-3">
-										<h3 className="text-sm font-medium">
-											<HighlightText
-												text={t({
-													message: "Members",
-												})}
-												query={searchQuery}
-											/>
-										</h3>
+										<div className="flex items-baseline justify-between gap-4">
+											<h3 className="text-sm font-medium">
+												<HighlightText
+													text={t({
+														message: "Members",
+													})}
+													query={searchQuery}
+												/>
+											</h3>
+											{seatLimit !== null && seatsLoaded && (
+												<span className="text-xs text-muted-foreground">
+													<Plural
+														value={seatLimit}
+														one={`${seatsUsed} of # member`}
+														other={`${seatsUsed} of # members`}
+													/>
+													{seatsPending > 0 && (
+														<>
+															{" · "}
+															<Plural
+																value={seatsPending}
+																one="# invitation pending"
+																other="# invitations pending"
+															/>
+														</>
+													)}
+												</span>
+											)}
+										</div>
 										<p className="text-xs text-muted-foreground mt-0.5">
 											<Trans>Everyone with access to this organization.</Trans>
 										</p>
@@ -692,12 +825,12 @@ export function OrganizationSettings({
 												{members.length > 1 ? (
 													<Trans>
 														All data will be permanently deleted for all{" "}
-														{members.length} members — this cannot be undone.
+														{members.length} members. This cannot be undone.
 													</Trans>
 												) : (
 													<Trans>
 														All of the organization's data will be permanently
-														deleted — this cannot be undone.
+														deleted. This cannot be undone.
 													</Trans>
 												)}{" "}
 												<Trans>Type the organization name to confirm.</Trans>

@@ -13,6 +13,31 @@ export function startableCloudEnvironments<T extends SelectableEnvironment>(
 	);
 }
 
+type RepositoryEnvironment = {
+	repositories?: ReadonlyArray<{ fullName: string }> | null;
+};
+
+/** Whether a cloud workspace started from `environment` opens `repositoryFullName`. */
+export function environmentOpensRepository(
+	environment: RepositoryEnvironment,
+	repositoryFullName: string,
+): boolean {
+	const wanted = repositoryFullName.toLowerCase();
+	return (environment.repositories ?? []).some(
+		(repo) => repo.fullName.toLowerCase() === wanted,
+	);
+}
+
+/** The environments a cloud workspace of `repositoryFullName` can start in. */
+export function environmentsForRepository<T extends RepositoryEnvironment>(
+	environments: T[],
+	repositoryFullName: string,
+): T[] {
+	return environments.filter((environment) =>
+		environmentOpensRepository(environment, repositoryFullName),
+	);
+}
+
 /**
  * The environment a cloud workspace starts from, by id (names change and can
  * differ only by case); undefined on a miss, so each caller phrases that
@@ -38,4 +63,37 @@ export function describeEnvironments(
 	return environments
 		.map((environment) => `${environment.id} (${environment.name})`)
 		.join(", ");
+}
+
+interface GroupableEnvironment {
+	projectIds?: readonly string[] | null;
+	repositories?: ReadonlyArray<{ fullName: string }> | null;
+}
+
+/**
+ * Splits environments into those for the project and the rest. An environment
+ * is for the project when it is linked to it, or when it opens on the
+ * project's repository, which is how a teammate's checkout of the same
+ * repository finds it.
+ */
+export function groupEnvironmentsForProject<T extends GroupableEnvironment>({
+	environments,
+	projectId,
+	repositoryFullName,
+}: {
+	environments: readonly T[];
+	projectId: string | null;
+	repositoryFullName: string | null;
+}): { linked: T[]; other: T[] } {
+	const repository = repositoryFullName?.toLowerCase() ?? null;
+	const linked: T[] = [];
+	const other: T[] = [];
+	for (const environment of environments) {
+		const isLinked =
+			(projectId !== null && !!environment.projectIds?.includes(projectId)) ||
+			(repository !== null &&
+				environment.repositories?.[0]?.fullName.toLowerCase() === repository);
+		(isLinked ? linked : other).push(environment);
+	}
+	return { linked, other };
 }

@@ -1,21 +1,27 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { CLIError } from "@superset/cli-framework";
+import { LEGACY_CLI_OAUTH_CLIENT_ID } from "@superset/shared/constants";
+import { readOAuthErrorCode } from "@superset/shared/oauth-refresh";
+import { oauthResource } from "@superset/shared/oauth-resource";
 import { env } from "./env";
 import { canReachDesktop, openUrl } from "./open-url";
 
-const CLIENT_ID = "superset-cli";
+const SIGN_IN_CLIENT_ID = LEGACY_CLI_OAUTH_CLIENT_ID;
 const PASTE_REDIRECT_PATH = "/cli/auth/code";
 const SCOPE = "openid profile email offline_access";
 const LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
-const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
-const LOGIN_AGAIN_SUGGESTION = "Run `superset auth login` again.";
+export const AUTHORIZATION_TIMEOUT_MS = 5 * 60 * 1000;
+const LOGIN_AGAIN_SUGGESTION = "Run `paradev auth login` again.";
 
 export interface LoginResult {
 	accessToken: string;
 	refreshToken?: string;
 	expiresAt: number;
+	clientId: string;
 }
+
+export class LoginInputClosedError extends CLIError {}
 
 export interface LoginCallbacks {
 	onAuthorizationUrl?: (url: string) => void;
@@ -40,6 +46,10 @@ function generateState(): string {
 
 export function getWebUrl(): string {
 	return env.SUPERSET_WEB_URL;
+}
+
+export function getPasteRedirectUri(): string {
+	return new URL(PASTE_REDIRECT_PATH, getWebUrl()).toString();
 }
 
 function shouldOpenBrowser(): boolean {
@@ -97,7 +107,7 @@ function waitForCallback({
 
 		const timer = setTimeout(
 			() => finish(new CLIError("Authorization timed out")),
-			CALLBACK_TIMEOUT_MS,
+			AUTHORIZATION_TIMEOUT_MS,
 		);
 		const onAbort = () => finish(new CLIError("Login cancelled"));
 		signal.addEventListener("abort", onAbort);
@@ -135,9 +145,7 @@ function waitForCallback({
 			}
 			response
 				.writeHead(200, { "Content-Type": "text/html" })
-				.end(
-					"<h1>Signed in to Superset CLI</h1><p>You can close this tab.</p>",
-				);
+				.end("<h1>Signed in to Paradev CLI</h1><p>You can close this tab.</p>");
 			finish(null, code);
 		});
 	});
@@ -172,7 +180,7 @@ function buildAuthorizeUrl({
 	state: string;
 }): URL {
 	const url = new URL(`${apiUrl}/api/auth/oauth2/authorize`);
-	url.searchParams.set("client_id", CLIENT_ID);
+	url.searchParams.set("client_id", SIGN_IN_CLIENT_ID);
 	url.searchParams.set("response_type", "code");
 	url.searchParams.set("redirect_uri", redirectUri);
 	url.searchParams.set("scope", SCOPE);
@@ -180,7 +188,7 @@ function buildAuthorizeUrl({
 	url.searchParams.set("code_challenge_method", "S256");
 	url.searchParams.set("state", state);
 	url.searchParams.set("prompt", "consent");
-	url.searchParams.set("resource", apiUrl);
+	url.searchParams.set("resource", oauthResource(apiUrl));
 	return url;
 }
 
@@ -202,9 +210,9 @@ async function exchangeCodeForToken({
 			grant_type: "authorization_code",
 			code,
 			code_verifier: codeVerifier,
-			client_id: CLIENT_ID,
+			client_id: SIGN_IN_CLIENT_ID,
 			redirect_uri: redirectUri,
-			resource: apiUrl,
+			resource: oauthResource(apiUrl),
 		}),
 	});
 
@@ -227,28 +235,46 @@ async function exchangeCodeForToken({
 		accessToken: data.access_token,
 		refreshToken: data.refresh_token,
 		expiresAt: Date.now() + expiresIn * 1000,
+		clientId: SIGN_IN_CLIENT_ID,
 	};
+}
+
+/**
+ * Upper bound on one refresh round trip. The refresh lock in oauth-refresh.ts
+ * stays alive by heartbeat for as long as this runs.
+ */
+const REFRESH_TIMEOUT_MS = 60_000;
+
+export class TokenRefreshHttpError extends CLIError {
+	constructor(
+		readonly status: number,
+		readonly oauthError: string | undefined,
+	) {
+		super(`Token refresh failed: ${status}`, LOGIN_AGAIN_SUGGESTION);
+	}
 }
 
 export async function refreshAccessToken(
 	refreshToken: string,
+	clientId: string,
 ): Promise<LoginResult> {
 	const apiUrl = env.SUPERSET_API_URL;
 	const response = await fetch(`${apiUrl}/api/auth/oauth2/token`, {
 		method: "POST",
+		signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
 		headers: { "Content-Type": "application/x-www-form-urlencoded" },
 		body: new URLSearchParams({
 			grant_type: "refresh_token",
 			refresh_token: refreshToken,
-			client_id: CLIENT_ID,
-			resource: apiUrl,
+			client_id: clientId,
+			resource: oauthResource(apiUrl),
 		}),
 	});
 
 	if (!response.ok) {
-		throw new CLIError(
-			`Token refresh failed: ${response.status}`,
-			LOGIN_AGAIN_SUGGESTION,
+		throw new TokenRefreshHttpError(
+			response.status,
+			await readOAuthErrorCode(response),
 		);
 	}
 
@@ -264,6 +290,7 @@ export async function refreshAccessToken(
 		accessToken: data.access_token,
 		refreshToken: data.refresh_token ?? refreshToken,
 		expiresAt: Date.now() + expiresIn * 1000,
+		clientId,
 	};
 }
 
@@ -272,7 +299,6 @@ export async function login(
 	callbacks: LoginCallbacks,
 ): Promise<LoginResult> {
 	const apiUrl = env.SUPERSET_API_URL;
-	const webUrl = getWebUrl();
 
 	const codeVerifier = generateCodeVerifier();
 	const codeChallenge = generateCodeChallenge(codeVerifier);
@@ -282,7 +308,7 @@ export async function login(
 	const loopbackRedirectUri = loopback
 		? `http://127.0.0.1:${loopback.port}/callback`
 		: null;
-	const pasteRedirectUri = new URL(PASTE_REDIRECT_PATH, webUrl).toString();
+	const pasteRedirectUri = getPasteRedirectUri();
 
 	const pasteAuthorizeUrl = buildAuthorizeUrl({
 		apiUrl,
@@ -302,9 +328,12 @@ export async function login(
 
 	callbacks.onAuthorizationUrl?.(pasteAuthorizeUrl);
 
-	if (shouldOpenBrowser()) {
-		void openUrl(browserAuthorizeUrl).catch(() => {});
-	}
+	const browserOpened = shouldOpenBrowser()
+		? openUrl(browserAuthorizeUrl).then(
+				() => true,
+				() => false,
+			)
+		: false;
 
 	if (signal.aborted) {
 		loopback?.server.close();
@@ -335,13 +364,15 @@ export async function login(
 			};
 			signal.addEventListener("abort", onOuterAbort);
 
+			let callback: Promise<string> | undefined;
 			if (loopback && loopbackRedirectUri) {
-				waitForCallback({
+				callback = waitForCallback({
 					server: loopback.server,
 					port: loopback.port,
 					expectedState: state,
 					signal: callbackController.signal,
-				})
+				});
+				callback
 					.then((code) => {
 						settle(() => {
 							pasteController.abort();
@@ -364,7 +395,7 @@ export async function login(
 						if (returnedState !== state) {
 							throw new CLIError(
 								"State mismatch",
-								"The pasted code does not match this login attempt. Run `superset auth login` again.",
+								"The pasted code does not match this login attempt. Run `paradev auth login` again.",
 							);
 						}
 						settle(() => {
@@ -378,8 +409,17 @@ export async function login(
 						});
 					}
 				})
-				.catch((err) => {
+				.catch(async (err) => {
 					if (pasteController.signal.aborted) return;
+					if (
+						err instanceof LoginInputClosedError &&
+						callback &&
+						(await browserOpened)
+					) {
+						// EOF only closes the paste path. The browser can still finish login.
+						await callback.catch((error) => settle(() => reject(error)));
+						return;
+					}
 					settle(() => {
 						callbackController.abort();
 						reject(err);

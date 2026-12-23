@@ -1,24 +1,27 @@
 "use client";
 
-import { Trans, useLingui } from "@lingui/react/macro";
-import { authClient } from "@superset/auth/client";
-import { rawErrorMessage } from "@superset/i18n/errors";
-import { formatDate } from "@superset/i18n/format";
-import {
-	isPaymentFailingStatus,
-	resolveCurrentPlan,
-} from "@superset/shared/billing";
+import { Trans } from "@lingui/react/macro";
+import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
+import { COMPANY } from "@superset/shared/constants";
+import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import posthog from "posthog-js";
-import { useEffect, useState } from "react";
-import { env } from "@/env";
+import type { LimitAction } from "@superset/ui/cloud-usage-page";
+import { CurrentPlan } from "@superset/ui/current-plan";
+import { LimitReachedBanner } from "@superset/ui/limit-reached-banner";
+import { PageLink } from "@superset/ui/page-link";
+import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
+import { UpgradeCard } from "@superset/ui/upgrade-card";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
 import { useTRPC } from "@/trpc/react";
-
-const PRO_MONTHLY_PRICE = 20;
-const PRO_YEARLY_PRICE = 15;
+import { useBillingActions } from "../../hooks/useBillingActions";
+import { useBillingPlan } from "../../hooks/useBillingPlan";
+import { PlanChangeDialog } from "../PlanChangeDialog";
+import { RestorePlanButton } from "../RestorePlanButton";
+import { BillingDetails } from "./components/BillingDetails";
+import { CloudUsageCard } from "./components/CloudUsageCard";
+import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingSettingsProps {
 	/**
@@ -27,362 +30,201 @@ interface BillingSettingsProps {
 	 * organization, and the two sessions do not share that choice.
 	 */
 	organizationId?: string;
+	cloudUsageEnabled: boolean;
 }
 
-export function BillingSettings({ organizationId }: BillingSettingsProps) {
-	const { t } = useLingui();
+export function BillingSettings({
+	organizationId,
+	cloudUsageEnabled,
+}: BillingSettingsProps) {
+	const {
+		isLoading,
+		loadFailed,
+		retry,
+		activeOrganizationId,
+		isOwner,
+		role,
+		membersQuery,
+		activePlan,
+		plan,
+		catalogQuery,
+		currentFamily,
+		currentPlan,
+		isSwitching,
+		nextPlanName,
+	} = useBillingPlan(organizationId);
+	const {
+		upgrade,
+		restore: handleRestore,
+		openPortal,
+		isUpgrading,
+		isRestoring,
+		isOpeningPortal,
+		pendingChange,
+		confirmChange,
+		dismissChange,
+		isConfirming,
+	} = useBillingActions({ activeOrganizationId, activePlan, plan });
 	const trpc = useTRPC();
-	const queryClient = useQueryClient();
-	const { data: session, isPending: sessionPending } = authClient.useSession();
-	const [isYearly, setIsYearly] = useState(true);
-	const [isUpgrading, setIsUpgrading] = useState(false);
-	const [isCanceling, setIsCanceling] = useState(false);
-	const [isRestoring, setIsRestoring] = useState(false);
-
-	const activeOrganizationId = session?.session?.activeOrganizationId;
-	const switchingOrganization =
-		!!session && !!organizationId && organizationId !== activeOrganizationId;
-	const notMemberMessage = t({
-		message: "You are not a member of that organization.",
-	});
-
-	useEffect(() => {
-		if (!switchingOrganization) return;
-		let cancelled = false;
-		authClient.organization
-			.setActive({ organizationId })
-			.then(() => queryClient.invalidateQueries())
-			.catch(() => {
-				if (!cancelled) toast.error(notMemberMessage);
-			});
-		return () => {
-			cancelled = true;
-		};
-	}, [switchingOrganization, organizationId, queryClient, notMemberMessage]);
-
-	const { data: organizations } = useQuery(
-		trpc.user.myOrganizations.queryOptions(),
-	);
-	const { data: members } = useQuery(
-		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
-	);
-	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
-	const portal = useMutation(trpc.billing.portal.mutationOptions());
-
-	const organization = organizations?.find(
-		(candidate) => candidate.id === activeOrganizationId,
-	);
-	const currentMember = members?.find(
-		(member) => member.userId === session?.user?.id,
-	);
-	const isOwner = currentMember?.role === "owner";
-	// Seats are billed from this, so an unresolved list keeps checkout off.
-	const memberCount =
-		members && members.length > 0 ? members.length : undefined;
-
-	const plan = resolveCurrentPlan({
-		subscriptionPlan: activePlan?.plan,
-		sessionPlan: session?.session?.plan,
-		subscriptionsLoaded: activePlan !== undefined,
-	});
-	const cancelAt = activePlan?.cancelAt;
-	const periodEnd = activePlan?.periodEnd;
+	const { data: usage } = useQuery(trpc.billing.cloudUsage.queryOptions());
+	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
+	const isSetToCancel =
+		plan === "pro" && Boolean(activePlan?.cancelAt || isSwitching);
+	const offer =
+		plan === "enterprise" || isSetToCancel
+			? null
+			: upgradeOffer(catalogQuery.data ?? [], currentFamily, activePlan);
+	const limitAction: LimitAction = usage?.pack
+		? { kind: "buy" }
+		: offer
+			? { kind: "upgrade", planName: offer.family.name }
+			: null;
+	const showUpgradeCard = isOwner && !!offer && !isPaymentFailing;
 
-	const invalidatePlan = () =>
-		queryClient.invalidateQueries({
-			queryKey: trpc.billing.activePlan.queryKey(),
+	const startUpgrade = async () => {
+		const seats = membersQuery.data?.length;
+		if (!offer || !seats) return;
+		await upgrade({
+			planId: offer.plan.id,
+			planName: offer.family.name,
+			annual: offer.plan.interval === "year",
+			seats,
 		});
+	};
 
-	const handleUpgrade = async () => {
-		if (!activeOrganizationId || memberCount === undefined) return;
-
-		// Same event names and shape as the desktop's two checkout entry points;
-		// `source` is what separates this one in the funnel.
-		const checkoutProperties = {
-			plan: "pro",
-			annual: isYearly,
-			seats: memberCount,
-			previous_plan: plan,
-			source: "web_billing",
-		};
-		posthog.capture("checkout_started", checkoutProperties);
-
-		setIsUpgrading(true);
-		try {
-			await authClient.subscription.upgrade(
-				{
-					plan: "pro",
-					referenceId: activeOrganizationId,
-					annual: isYearly,
-					seats: memberCount,
-					successUrl: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing?success=true`,
-					cancelUrl: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing`,
-					returnUrl: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing`,
-					disableRedirect: true,
-				},
-				{
-					onSuccess: (ctx) => {
-						if (ctx.data?.url) {
-							posthog.capture("checkout_redirected", checkoutProperties);
-							window.location.assign(ctx.data.url);
-						}
-					},
-					onError: (ctx) => {
-						posthog.capture("checkout_failed", {
-							...checkoutProperties,
-							status: ctx.response?.status,
-							error: rawErrorMessage(ctx.error),
-						});
-						toast.error(
-							t({ message: "Could not start checkout. Please try again." }),
-						);
-					},
-				},
-			);
-		} finally {
-			setIsUpgrading(false);
-			await invalidatePlan();
+	const handleLimitAction = async () => {
+		if (limitAction?.kind === "buy") {
+			setIsBuyOpen(true);
+			return;
 		}
+		await startUpgrade();
 	};
 
-	const handleCancel = async () => {
-		if (!activeOrganizationId) return;
-		setIsCanceling(true);
-		try {
-			await authClient.subscription.cancel(
-				{
-					referenceId: activeOrganizationId,
-					returnUrl: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing`,
-				},
-				{
-					onSuccess: (ctx) => {
-						if (ctx.data?.url) window.location.assign(ctx.data.url);
-					},
-				},
-			);
-		} finally {
-			setIsCanceling(false);
-			await invalidatePlan();
-		}
-	};
-
-	const handleRestore = async () => {
-		if (!activeOrganizationId) return;
-		setIsRestoring(true);
-		try {
-			await authClient.subscription.restore({
-				referenceId: activeOrganizationId,
-			});
-			toast.success(t({ message: "Plan restored" }));
-		} finally {
-			setIsRestoring(false);
-			await invalidatePlan();
-		}
-	};
-
-	const openPortal = (flowType: "general" | "payment_method_update") => {
-		portal.mutate(
-			{ flowType },
-			{
-				onSuccess: ({ url }) => window.location.assign(url),
-				onError: () =>
-					toast.error(
-						t({ message: "Could not open billing. Please try again." }),
-					),
-			},
-		);
-	};
-
-	if (sessionPending || switchingOrganization || activePlan === undefined) {
+	if (loadFailed) {
 		return (
-			<p className="py-16 text-center text-sm text-muted-foreground">
-				<Trans>Loading...</Trans>
-			</p>
+			<div className="mx-auto flex max-w-4xl items-center gap-3 text-sm text-muted-foreground">
+				<Trans>Could not load billing.</Trans>
+				<Button size="sm" variant="outline" onClick={retry}>
+					<Trans>Retry</Trans>
+				</Button>
+			</div>
 		);
 	}
 
-	const planLabel = {
-		free: t({ message: "Free" }),
-		pro: t({ message: "Pro" }),
-		enterprise: t({ message: "Enterprise" }),
-	}[plan];
-
-	const planHint =
-		plan === "enterprise"
-			? t({ message: "Managed by your organization admin." })
-			: cancelAt
-				? t({
-						message: `Cancels ${formatDate(cancelAt)} — downgrades to Free at the end of the billing period.`,
-					})
-				: plan === "pro" && periodEnd
-					? t({ message: `Renews ${formatDate(periodEnd)}.` })
-					: null;
+	if (isLoading) {
+		return null;
+	}
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-8">
-			<div>
-				<h2 className="text-xl font-medium">
-					<Trans>Billing</Trans>
-				</h2>
-				{organization && (
-					<p className="mt-1 text-sm text-muted-foreground">
-						{organization.name}
-					</p>
-				)}
-			</div>
+		<div className="mx-auto max-w-4xl space-y-10">
+			<BillingHeader
+				contactLink={
+					<a href={COMPANY.MAIL_TO}>
+						<Trans>Contact us</Trans>
+					</a>
+				}
+				plansLink={
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link href="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
+				}
+			/>
 
 			{isPaymentFailing && (
-				<div className="flex flex-col gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-					<p className="text-sm">
-						<Trans>
-							Your last payment failed. Update your payment method to keep Pro.
-						</Trans>
-					</p>
-					{isOwner && (
-						<Button
-							size="sm"
-							variant="outline"
-							className="shrink-0"
-							disabled={portal.isPending}
-							onClick={() => openPortal("payment_method_update")}
-						>
-							<Trans>Update payment method</Trans>
-						</Button>
-					)}
-				</div>
+				<PaymentFailedBanner
+					isOwner={isOwner}
+					isOpeningPortal={isOpeningPortal}
+					onUpdatePaymentMethod={() => openPortal("payment_method_update")}
+				/>
 			)}
 
-			<div className="flex items-center justify-between gap-8 border-t pt-6">
-				<div className="min-w-0">
-					<div className="text-sm font-medium">
-						<Trans>{planLabel} plan</Trans>
-					</div>
-					{planHint && (
-						<div className="mt-1 text-sm text-muted-foreground">{planHint}</div>
-					)}
-				</div>
-				{plan === "pro" && isOwner && (
-					<div className="shrink-0">
-						{cancelAt ? (
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={handleRestore}
-								disabled={isRestoring}
-							>
-								{isRestoring ? (
-									<Trans>Restoring...</Trans>
-								) : (
-									<Trans>Restore plan</Trans>
-								)}
-							</Button>
-						) : (
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={handleCancel}
-								disabled={isCanceling}
-								className="text-muted-foreground hover:text-destructive"
-							>
-								{isCanceling ? (
-									<Trans>Canceling...</Trans>
-								) : (
-									<Trans>Cancel plan</Trans>
-								)}
-							</Button>
-						)}
-					</div>
-				)}
-			</div>
+			{usage?.limitReached && (
+				<LimitReachedBanner
+					resetsAt={usage.resetsAt}
+					isOwner={isOwner}
+					action={limitAction}
+					isBusy={
+						limitAction?.kind === "upgrade" &&
+						(isUpgrading || membersQuery.isPending)
+					}
+					onAction={handleLimitAction}
+				/>
+			)}
 
-			{plan === "free" && (
-				<div className="space-y-4 border-t pt-6">
-					<div>
-						<div className="text-sm font-medium">
-							<Trans>Upgrade to Pro</Trans>
-						</div>
-						<div className="mt-1 text-sm text-muted-foreground">
-							<Trans>
-								Superset Mobile, cloud workspaces, automations, and priority
-								support.
-							</Trans>
-						</div>
-					</div>
-					<div className="flex items-baseline gap-2">
-						<span className="text-2xl font-semibold">
-							${isYearly ? PRO_YEARLY_PRICE : PRO_MONTHLY_PRICE}
-						</span>
-						<span className="text-sm text-muted-foreground">
-							<Trans>per user/month</Trans>
-						</span>
-					</div>
-					<div className="flex items-center gap-2 text-sm text-muted-foreground">
-						<Switch
-							checked={isYearly}
-							onCheckedChange={setIsYearly}
-							aria-label={t({ message: "Billed yearly" })}
+			<CurrentPlan
+				plan={plan}
+				planName={currentFamily?.name}
+				periodEnd={activePlan?.periodEnd}
+				cancelAt={activePlan?.cancelAt}
+				nextPlanName={nextPlanName}
+				switchAt={activePlan?.scheduledAt}
+				catalogPlan={currentPlan}
+				seats={usage?.seats ?? null}
+				members={membersQuery.data?.length ?? null}
+			>
+				{isSetToCancel ? (
+					isOwner && (
+						<RestorePlanButton
+							planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
+							isRestoring={isRestoring}
+							onRestore={handleRestore}
 						/>
-						{isYearly ? (
-							<Trans>Billed yearly</Trans>
-						) : (
-							<Trans>Billed monthly</Trans>
-						)}
-					</div>
-					{isOwner ? (
-						<Button
-							className="w-full sm:w-auto"
-							onClick={handleUpgrade}
-							disabled={isUpgrading || memberCount === undefined}
-						>
-							{isUpgrading ? (
-								<Trans>Redirecting...</Trans>
-							) : (
-								<Trans>Upgrade to Pro</Trans>
-							)}
-						</Button>
-					) : (
-						<p className="text-sm text-muted-foreground">
-							<Trans>
-								Only an organization owner can change the plan. Ask yours to
-								upgrade.
-							</Trans>
-						</p>
-					)}
-				</div>
-			)}
-
-			{plan === "pro" && isOwner && (
-				<div className="flex items-center justify-between gap-8 border-t pt-6">
-					<div>
-						<div className="text-sm font-medium">
-							<Trans>Invoices and payment method</Trans>
-						</div>
-					</div>
-					<Button
-						variant="outline"
-						size="sm"
-						className="shrink-0"
-						disabled={portal.isPending}
-						onClick={() => openPortal("general")}
-					>
-						<Trans>Manage billing</Trans>
+					)
+				) : plan === "enterprise" ? (
+					<Button variant="outline" size="sm" asChild>
+						<a href={COMPANY.MAIL_TO}>
+							<Trans>Contact us</Trans>
+						</a>
 					</Button>
-				</div>
+				) : (
+					!(plan === "free" && showUpgradeCard) && (
+						<Button variant="outline" size="sm" asChild>
+							<Link href="/settings/billing/plans">
+								{plan === "free" ? (
+									<Trans>Upgrade</Trans>
+								) : (
+									<Trans>Change plan</Trans>
+								)}
+							</Link>
+						</Button>
+					)
+				)}
+			</CurrentPlan>
+
+			{showUpgradeCard && offer && (
+				<UpgradeCard
+					offer={offer}
+					currentFamily={currentFamily}
+					isUpgrading={isUpgrading || membersQuery.isPending}
+					onUpgrade={startUpgrade}
+				/>
 			)}
 
-			<p className="border-t pt-6 text-sm text-muted-foreground">
-				<Trans>
-					For questions about billing,{" "}
-					<a
-						href="mailto:support@superset.sh"
-						className="text-primary hover:underline"
-					>
-						contact us
-					</a>
-					.
-				</Trans>
-			</p>
+			<CloudUsageCard
+				organizationId={activeOrganizationId ?? null}
+				canBuy={isOwner}
+				isBuyOpen={isBuyOpen}
+				onBuyOpenChange={setIsBuyOpen}
+				onEditPaymentMethod={() => openPortal("payment_method_update")}
+				showUsageLink={cloudUsageEnabled}
+			/>
+
+			{isOwner && plan !== "free" && (
+				<BillingDetails onEdit={openPortal} isOpeningPortal={isOpeningPortal} />
+			)}
+			<RecentInvoices showEmpty={role === "owner" || role === "admin"} />
+
+			<PlanChangeDialog
+				change={pendingChange}
+				isConfirming={isConfirming}
+				onConfirm={confirmChange}
+				onDismiss={dismissChange}
+			/>
 		</div>
 	);
 }

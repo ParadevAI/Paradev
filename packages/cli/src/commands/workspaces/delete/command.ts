@@ -1,79 +1,44 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, positional, string } from "@superset/cli-framework";
+import { ToolError } from "@superset/tools";
+import {
+	isArchiveReport,
+	workspacesDelete,
+} from "@superset/tools/operations/workspaces/delete";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { reportBatch } from "../reportBatch";
 
 export default command({
 	description:
-		"Delete workspaces by ID: cloud workspaces by default if your account has them (tearing down the sandbox stops its billing), else on this machine; --local or --host picks a host",
+		"Delete workspaces on a host now: the project's teardown runs, then the worktree folder is removed with any uncommitted changes, and the workspace cannot be restored. Its branch stays. Use workspaces archive to put one away instead. Cloud workspaces are archived, the same as workspaces archive",
 	args: [positional("ids").required().variadic().desc("Workspace IDs")],
 	options: {
-		host: string().desc("Host the workspaces live on"),
+		host: string().desc("Host the workspaces live on, or `cloud`"),
 		local: boolean().desc("The workspaces are on this machine"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const ids = args.ids as string[];
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
 		);
-		if (!hostId) {
-			const deleted: string[] = [];
-			const missing: string[] = [];
-			for (const id of ids) {
-				const result = await ctx.api.cloudWorkspace.delete.mutate({ id });
-				(result.deleted ? deleted : missing).push(id);
+		try {
+			const { data } = await runOperation(
+				workspacesDelete,
+				{ hostId, ids: args.ids as string[] },
+				tools,
+			);
+			return reportBatch(data, hostId, "Deleted");
+		} catch (error) {
+			if (error instanceof ToolError && isArchiveReport(error.data)) {
+				return reportBatch(error.data, hostId, "Deleted");
 			}
-			if (missing.length > 0) {
-				const alsoDeleted =
-					deleted.length > 0 ? ` (deleted: ${deleted.join(", ")})` : "";
-				throw new CLIError(
-					`No cloud workspace in this organization: ${missing.join(", ")}${alsoDeleted}`,
-					"Pass --local or --host <id> if it lives on a machine",
-				);
-			}
-			return {
-				data: { deleted },
-				message:
-					deleted.length === 1
-						? `Deleted cloud workspace ${deleted[0]}`
-						: `Deleted ${deleted.length} cloud workspaces`,
-			};
+			throw error;
 		}
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
-		const deleted: string[] = [];
-		const warnings: string[] = [];
-		for (const id of ids) {
-			const result = await target.client.workspace.delete.mutate({ id });
-			deleted.push(id);
-			for (const warning of result.warnings ?? []) {
-				warnings.push(`${id}: ${warning}`);
-			}
-		}
-
-		const deleteMessage =
-			deleted.length === 1
-				? `Deleted workspace ${deleted[0]}`
-				: `Deleted ${deleted.length} workspaces`;
-		return {
-			data: { deleted, warnings },
-			message:
-				warnings.length > 0
-					? `${deleteMessage}\nWarnings:\n${warnings.map((warning) => `- ${warning}`).join("\n")}`
-					: deleteMessage,
-		};
 	},
 });

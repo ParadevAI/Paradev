@@ -8,22 +8,12 @@ import {
 } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { nudge } from "../../lib/realtime";
-import { jwtProcedure } from "../../trpc";
+import { personProcedure } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
 import { addLabel, linkTask, setProject } from "../cloud-workspace/record";
-
-const SOURCE_MAX_LENGTH = 64;
-
-const cloudWorkspaceProposal = z.discriminatedUnion("kind", [
-	z.object({ kind: z.literal("link_task"), taskId: z.string().uuid() }),
-	z.object({ kind: z.literal("set_project"), projectId: z.string().uuid() }),
-	z.object({ kind: z.literal("add_label"), labelId: z.string().uuid() }),
-]);
-
-type Proposal = z.infer<typeof cloudWorkspaceProposal>;
 
 type Named = { id: string; name: string; color: string | null };
 type NamedWithIcon = Named & { icon: string | null };
@@ -50,66 +40,6 @@ type CloudWorkspaceSuggestionView = {
 	| { kind: "add_label"; label: Named }
 );
 
-function toRow(proposal: Proposal) {
-	switch (proposal.kind) {
-		case "link_task":
-			return {
-				kind: "link_task" as const,
-				objectType: "task" as const,
-				objectId: proposal.taskId,
-			};
-		case "set_project":
-			return {
-				kind: "set_field" as const,
-				objectType: "task_project" as const,
-				objectId: proposal.projectId,
-			};
-		case "add_label":
-			return {
-				kind: "set_field" as const,
-				objectType: "task_label" as const,
-				objectId: proposal.labelId,
-			};
-	}
-}
-
-async function assertObjectInOrganization(
-	proposal: Proposal,
-	organizationId: string,
-) {
-	const found =
-		proposal.kind === "link_task"
-			? await db.query.tasks.findFirst({
-					where: and(
-						eq(tasks.id, proposal.taskId),
-						eq(tasks.organizationId, organizationId),
-						isNull(tasks.deletedAt),
-					),
-					columns: { id: true },
-				})
-			: proposal.kind === "set_project"
-				? await db.query.taskProjects.findFirst({
-						where: and(
-							eq(taskProjects.id, proposal.projectId),
-							eq(taskProjects.organizationId, organizationId),
-						),
-						columns: { id: true },
-					})
-				: await db.query.taskLabels.findFirst({
-						where: and(
-							eq(taskLabels.id, proposal.labelId),
-							eq(taskLabels.organizationId, organizationId),
-						),
-						columns: { id: true },
-					});
-	if (!found) {
-		throw new TRPCError({
-			code: "NOT_FOUND",
-			message: "What the suggestion points at is not in this organization",
-		});
-	}
-}
-
 async function loadPending(id: string) {
 	const suggestion = await db.query.suggestions.findFirst({
 		where: eq(suggestions.id, id),
@@ -125,7 +55,7 @@ async function loadPending(id: string) {
  * accepts or dismisses. A dismissed proposal is kept, so it is never made again.
  */
 export const suggestionRouter = {
-	listForCloudWorkspace: jwtProcedure
+	listForCloudWorkspace: personProcedure
 		.input(z.object({ cloudWorkspaceId: z.string().uuid() }))
 		.query(async ({ ctx, input }) => {
 			const row = await loadVisibleWorkspace(ctx, input.cloudWorkspaceId);
@@ -222,38 +152,7 @@ export const suggestionRouter = {
 			});
 		}),
 
-	/** Proposes a change to a cloud workspace; proposing one that was dismissed does nothing. */
-	createForCloudWorkspace: jwtProcedure
-		.input(
-			z.object({
-				cloudWorkspaceId: z.string().uuid(),
-				proposal: cloudWorkspaceProposal,
-				source: z.string().trim().min(1).max(SOURCE_MAX_LENGTH),
-				reason: z.string().trim().max(500).optional(),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const row = await loadVisibleWorkspace(ctx, input.cloudWorkspaceId);
-			await assertObjectInOrganization(input.proposal, row.organizationId);
-			const [created] = await db
-				.insert(suggestions)
-				.values({
-					organizationId: row.organizationId,
-					subjectType: "cloud_workspace",
-					subjectId: row.id,
-					...toRow(input.proposal),
-					source: input.source,
-					reason: input.reason,
-					proposedByKind: "user",
-					proposedByUserId: ctx.userId,
-				})
-				.onConflictDoNothing()
-				.returning({ id: suggestions.id });
-			if (created) nudge(row.organizationId, "cloud_workspaces");
-			return { id: created?.id ?? null };
-		}),
-
-	accept: jwtProcedure
+	accept: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const suggestion = await loadPending(input.id);
@@ -265,7 +164,7 @@ export const suggestionRouter = {
 				.update(suggestions)
 				.set({
 					status: "accepted",
-					decidedByUserId: ctx.userId,
+					decidedByUserId: ctx.principal.userId,
 					decidedAt: new Date(),
 				})
 				.where(
@@ -276,7 +175,7 @@ export const suggestionRouter = {
 				)
 				.returning({ id: suggestions.id });
 			if (!claimed) return { accepted: false };
-			const actor = { kind: "user" as const, userId: ctx.userId };
+			const actor = { kind: "user" as const, userId: ctx.principal.userId };
 			switch (suggestion.objectType) {
 				case "task":
 					await linkTask({
@@ -290,7 +189,7 @@ export const suggestionRouter = {
 					await setProject({
 						row,
 						projectId: suggestion.objectId,
-						userId: ctx.userId,
+						userId: ctx.principal.userId,
 						suggestionId: suggestion.id,
 					});
 					break;
@@ -298,7 +197,7 @@ export const suggestionRouter = {
 					await addLabel({
 						row,
 						labelId: suggestion.objectId,
-						userId: ctx.userId,
+						userId: ctx.principal.userId,
 						suggestionId: suggestion.id,
 					});
 					break;
@@ -307,7 +206,7 @@ export const suggestionRouter = {
 			return { accepted: true };
 		}),
 
-	dismiss: jwtProcedure
+	dismiss: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const suggestion = await loadPending(input.id);
@@ -316,7 +215,7 @@ export const suggestionRouter = {
 				.update(suggestions)
 				.set({
 					status: "dismissed",
-					decidedByUserId: ctx.userId,
+					decidedByUserId: ctx.principal.userId,
 					decidedAt: new Date(),
 				})
 				.where(

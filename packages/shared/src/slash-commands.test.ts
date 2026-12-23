@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
 	findSlashCommandByNameOrAlias,
+	foldLegacyPluginCommands,
 	getCommandMatchRank,
 	type SlashCommand,
 	shouldSuppressSlashMenuForCommittedCommand,
@@ -86,5 +87,82 @@ describe("findSlashCommandByNameOrAlias", () => {
 		expect(findSlashCommandByNameOrAlias(commands, "NEW")?.name).toBe("new");
 		expect(findSlashCommandByNameOrAlias(commands, "clear")?.name).toBe("new");
 		expect(findSlashCommandByNameOrAlias(commands, "")).toBeNull();
+	});
+});
+
+describe("foldLegacyPluginCommands", () => {
+	it("folds superset:x into paradev:x and keeps a superset:x with no twin", () => {
+		const folded = foldLegacyPluginCommands([
+			{ name: "paradev:orchestrate" },
+			{ name: "superset:orchestrate" },
+			{ name: "superset:browser" },
+		]);
+		expect(folded).toEqual([
+			{
+				command: { name: "paradev:orchestrate" },
+				legacyAliases: ["superset:orchestrate"],
+			},
+			{ command: { name: "superset:browser" }, legacyAliases: [] },
+		]);
+	});
+
+	it("folds a renamed entry into its new name", () => {
+		const folded = foldLegacyPluginCommands([
+			{ name: "paradev:paradev-automation" },
+			{ name: "superset:superset-automation" },
+		]);
+		expect(folded).toEqual([
+			{
+				command: { name: "paradev:paradev-automation" },
+				legacyAliases: ["superset:superset-automation"],
+			},
+		]);
+	});
+
+	it("folds the old automation name into paradev:superset-automation from an older build", () => {
+		const folded = foldLegacyPluginCommands([
+			{ name: "paradev:superset-automation" },
+			{ name: "superset:superset-automation" },
+		]);
+		expect(folded).toEqual([
+			{
+				command: { name: "paradev:superset-automation" },
+				legacyAliases: ["superset:superset-automation"],
+			},
+		]);
+	});
+
+	it("gives paradev:x its superset:x name when no superset copy exists", () => {
+		const commands = foldLegacyPluginCommands([
+			{ name: "paradev:feedback", aliases: [] },
+			{ name: "paradev:paradev-automation", aliases: [] },
+		]).map(({ command, legacyAliases }) => ({
+			...command,
+			aliases: [...command.aliases, ...legacyAliases],
+		}));
+		expect(
+			findSlashCommandByNameOrAlias(commands, "superset:feedback")?.name,
+		).toBe("paradev:feedback");
+		expect(
+			findSlashCommandByNameOrAlias(commands, "superset:superset-automation")
+				?.name,
+		).toBe("paradev:paradev-automation");
+	});
+
+	it("folds a $superset-x skill into $paradev-x", () => {
+		const folded = foldLegacyPluginCommands([
+			{ name: "paradev-orchestrate" },
+			{ name: "superset-orchestrate" },
+			{ name: "superset-dev:orchestrate" },
+			{ name: "paradev-dev:orchestrate" },
+		]);
+		expect(folded).toEqual([
+			{
+				command: { name: "paradev-orchestrate" },
+				legacyAliases: ["superset-orchestrate"],
+			},
+			{ command: { name: "superset-dev:orchestrate" }, legacyAliases: [] },
+			{ command: { name: "paradev-dev:orchestrate" }, legacyAliases: [] },
+		]);
 	});
 });

@@ -1,0 +1,1 @@
+export { profileMetaDescription } from "./profileMetaDescription";

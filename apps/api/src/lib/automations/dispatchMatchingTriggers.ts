@@ -1,11 +1,11 @@
 import { db } from "@superset/db/client";
+import { automationEvents } from "@superset/db/schema";
 import {
-	automationEvents,
-	automations,
-	automationTriggers,
-} from "@superset/db/schema";
-import { findProviderIdentity } from "@superset/db/utils";
+	findProviderIdentity,
+	findTriggerCandidates,
+} from "@superset/db/utils";
 import {
+	accountAllows,
 	configHasMeScope,
 	type MatchableEvent,
 	resolveMeScopes,
@@ -17,8 +17,9 @@ import {
 } from "@superset/shared/billing";
 import { organizationPlan } from "@superset/trpc/billing";
 import { Client } from "@upstash/qstash";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { env } from "@/env";
+import { candidatesToRun } from "./candidatesToRun";
 
 const qstash = new Client({
 	token: env.QSTASH_TOKEN,
@@ -60,6 +61,7 @@ export async function dispatchMatchingTriggers(params: {
 	 * events would match every org member's triggers.
 	 */
 	ownerUserId?: string;
+	integrationConnectionId?: string | null;
 }): Promise<{ matched: number; considered: number }> {
 	const { event } = params;
 
@@ -74,34 +76,13 @@ export async function dispatchMatchingTriggers(params: {
 		}
 	}
 
-	const candidates = await db
-		.select({
-			triggerId: automationTriggers.id,
-			config: automationTriggers.config,
-			automationId: automations.id,
-			ownerUserId: automations.ownerUserId,
-		})
-		.from(automationTriggers)
-		.innerJoin(automations, eq(automations.id, automationTriggers.automationId))
-		.where(
-			and(
-				eq(automationTriggers.organizationId, params.organizationId),
-				// The kind enum and the provider discriminant share values by
-				// construction; a provider whose kind name differed would need a
-				// map here, and none does.
-				eq(automationTriggers.kind, event.provider),
-				eq(automations.enabled, true),
-				params.automationId
-					? eq(automations.id, params.automationId)
-					: undefined,
-				params.triggerId
-					? eq(automationTriggers.id, params.triggerId)
-					: undefined,
-				params.ownerUserId
-					? eq(automations.ownerUserId, params.ownerUserId)
-					: undefined,
-			),
-		);
+	const candidates = await findTriggerCandidates({
+		...params,
+		// The kind enum and the provider discriminant share values by
+		// construction; a provider whose kind name differed would need a
+		// map here, and none does.
+		kind: event.provider,
+	});
 
 	if (candidates.length === 0) {
 		// Done, not stuck: without the mark the sweep would retry it forever.
@@ -109,7 +90,7 @@ export async function dispatchMatchingTriggers(params: {
 		return { matched: 0, considered: 0 };
 	}
 
-	// "Me" scopes resolve to the automation owner's identity at the event's
+	// "Me" scopes resolve to the identity of the person the automation acts as at the event's
 	// provider NOW, not the identity they had when the trigger was written —
 	// reconnecting a different account moves every "Me" trigger with it. One
 	// lookup per owner per event, and only for configs that carry the mode.
@@ -131,14 +112,22 @@ export async function dispatchMatchingTriggers(params: {
 	const resolved = await Promise.all(
 		candidates.map(async (candidate) => {
 			if (!configHasMeScope(candidate.config)) return candidate;
-			const meId = await meIdFor(candidate.ownerUserId);
+			const meId = candidate.ownerUserId
+				? await meIdFor(candidate.ownerUserId)
+				: null;
 			return { ...candidate, config: resolveMeScopes(candidate.config, meId) };
 		}),
 	);
 
-	const matched = resolved.filter(
-		(candidate) => triggerMatches(candidate.config, event).matches,
+	const allowed = resolved.filter(
+		(candidate) =>
+			accountAllows(candidate.connectionId, params.integrationConnectionId) &&
+			triggerMatches(candidate.config, event).matches,
 	);
+	const matched = await candidatesToRun(db, allowed, {
+		eventId: params.eventId,
+		connectionId: params.integrationConnectionId,
+	});
 
 	if (matched.length === 0) {
 		await markDispatched(params.eventId);

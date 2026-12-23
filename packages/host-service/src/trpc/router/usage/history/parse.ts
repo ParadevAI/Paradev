@@ -3,8 +3,7 @@
  * source ccusage and T3 Code read, so usage is complete even for turns not
  * driven through Superset.
  *
- * Correctness rules learned from prior art (see
- * plans/20260815-token-spend-twitter-feedback.md):
+ * Correctness rules learned from prior art:
  * - Claude: count only `type === "assistant"` lines with usage, dedupe on
  *   `message.id + requestId` — the same message is rewritten into multiple
  *   files on resume/fork/compaction, and naive parsers over-count.
@@ -140,6 +139,14 @@ export function entryTimestamp(
 	return mtimeMs;
 }
 
+export function claudeMessageKey(line: {
+	requestId?: string;
+	message?: { id?: string };
+}): string | null {
+	const key = `${line.message?.id ?? ""}|${line.requestId ?? ""}`;
+	return key === "|" ? null : key;
+}
+
 interface ClaudeLine {
 	type?: string;
 	requestId?: string;
@@ -233,8 +240,8 @@ export async function parseClaudeLogFile(
 			reasoningOutput: num(usage.output_tokens_details?.thinking_tokens),
 		};
 
-		const dedupeKey = `${parsed.message?.id ?? ""}|${parsed.requestId ?? ""}`;
-		if (dedupeKey === "|") {
+		const dedupeKey = claudeMessageKey(parsed);
+		if (dedupeKey === null) {
 			out.push(entry);
 		} else {
 			entriesByMessage.set(dedupeKey, entry);

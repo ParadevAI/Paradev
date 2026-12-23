@@ -135,6 +135,8 @@ export async function verifySentryInstall(
 	}
 }
 
+const REFRESH_TOKEN_TIMEOUT_MS = 10 * 1000;
+
 /**
  * Sentry's `jwt-bearer` grant: a one-minute HS256 assertion signed with the
  * app's client secret, which refreshes an installation's token without a
@@ -196,6 +198,7 @@ export async function getSentryAccessToken(
 				body: JSON.stringify({
 					grant_type: "urn:sentry:params:oauth:grant-type:jwt-bearer",
 				}),
+				signal: AbortSignal.timeout(REFRESH_TOKEN_TIMEOUT_MS),
 			});
 			if (!response.ok) {
 				throw new TokenRefreshError(

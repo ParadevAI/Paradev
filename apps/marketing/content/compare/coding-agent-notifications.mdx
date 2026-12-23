@@ -1,0 +1,177 @@
+---
+title: "Get Notified When Claude Code or Codex Needs Input (2026)"
+description: "Get a desktop or phone alert when a coding agent is done or needs input: Claude Code hooks, Codex notify, ntfy, and Paradev for many agents."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - ntfy
+  - pushary
+  - alertmcp
+keywords:
+  - coding agent notifications
+  - notify me on my phone when coding agent needs input
+  - claude code notification when finished
+  - claude code notification hook
+  - claude code stop hook ntfy
+  - codex notify setting
+  - codex desktop notification approval
+  - desktop notification many claude code sessions
+  - claude code push notifications phone
+---
+
+To get a notification when a coding agent finishes or needs your input, use the agent's own signal first. Claude Code has `Notification` and `Stop` hooks, a terminal bell setting, and push notifications in the Claude app through Remote Control. Codex has `tui.notifications` in its terminal UI, a `notify` setting that runs a program, and alerts in the ChatGPT app over a remote connection. To reach a phone from any agent, point a hook at a push service such as ntfy.
+
+If you run many sessions, each of those needs setup per agent. [Paradev](https://paradev.com) is a desktop app that runs Claude Code, Codex, and other agents in parallel workspaces. It installs the hooks for you, sends one kind of desktop notification and sound for every agent, and marks each workspace in the sidebar and in its iPhone, iPad, and Android apps.
+
+Paradev publishes this guide. Details about other tools come from their own docs and sites as of December 2026.
+
+---
+
+## What tools notify me on my phone when a coding agent needs my input?
+
+Four kinds of tool do it: the vendor apps, a hook that posts to a push service, a paid push tool that installs the hooks for you, and a workspace app with a phone client.
+
+| Route | Agents | Tells you about | Where it shows | Answer from there |
+| --- | --- | --- | --- | --- |
+| Claude Code `Notification` hook | Claude Code | Permission prompts and idle waits | Desktop, or any command you run | No |
+| Claude Code `preferredNotifChannel` | Claude Code | Finished or waiting for permission | Terminal bell or terminal desktop notification | No |
+| Claude Code Remote Control push | Claude Code | Permission prompts, questions, finished long tasks | Claude app on iOS and Android | Yes |
+| Codex `tui.notifications` | Codex CLI | Events such as `agent-turn-complete` and `approval-requested` | The terminal, as OSC 9 or a bell | No |
+| Codex `notify` | Codex | `agent-turn-complete` only | Any program you point it at | No |
+| ChatGPT remote connections | Codex in the ChatGPT desktop app | Task complete or needs attention | ChatGPT app on iOS and Android | Yes |
+| Hook plus ntfy | Any agent with a hook | Whatever the hook reports | ntfy phone app | No |
+| Paradev | Claude Code, Codex, and other supported agents | Finished or waiting for input | Desktop notification, sound, dock badge, sidebar, status dots in the mobile app | Yes, in the workspace |
+
+## How do I set up Claude Code notifications?
+
+Claude Code has three built-in routes: a notification channel setting, hooks, and Remote Control push.
+
+**Terminal bell.** Per Anthropic's [terminal docs](https://code.claude.com/docs/en/terminal-config), Claude Code sends a desktop notification by default in Ghostty, Kitty, and iTerm2, and nothing in most other terminals. To send the bell character in any terminal, add this to `~/.claude/settings.json`:
+
+```json
+{
+  "preferredNotifChannel": "terminal_bell"
+}
+```
+
+**Notification hook.** The [hooks guide](https://code.claude.com/docs/en/hooks-guide) describes the `Notification` event as the one Claude Code fires when Claude is waiting for input or permission. This is the macOS example from that guide:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Linux the guide uses `notify-send 'Claude Code' 'Claude Code needs your attention'`. An empty `matcher` fires on every notification type. Set it to `permission_prompt` to fire when a tool approval has waited about six seconds, or to `idle_prompt` to fire about 60 seconds after Claude finished and you have not typed.
+
+**Stop hook.** The hooks reference lists `Stop` as the event for when Claude finishes responding. Use it for an alert each time Claude completes a response.
+
+**Remote Control push.** Per the [Remote Control docs](https://code.claude.com/docs/en/remote-control), start Remote Control with `claude remote-control` or `/remote-control`, install the Claude app, allow notifications, then run `/config` and turn on **Push when actions required**, **Push when Claude decides**, or both. Claude Code skips the push while you type in the connected terminal. Remote Control needs a Pro, Max, Ultra, Team, or Enterprise plan and does not support API keys.
+
+## How do I set up Codex notifications?
+
+Codex has two settings in `~/.codex/config.toml`. `tui.notifications` is built in to the terminal UI, and `notify` runs an external program. Both are described in OpenAI's [advanced configuration page](https://learn.chatgpt.com/docs/config-file/config-advanced).
+
+```toml
+notify = ["python3", "/path/to/notify.py"]
+```
+
+- `notify` currently supports one event, `agent-turn-complete`. The program receives one JSON argument with fields that include `cwd` and `last-assistant-message`.
+- `tui.notifications` can filter by event type, for example `agent-turn-complete` and `approval-requested`.
+- `tui.notification_method` is `auto`, `osc9`, or `bel`. In `auto`, Codex prefers OSC 9, which some terminals show as a desktop notification, and falls back to the bell.
+- `tui.notification_condition` is `unfocused` or `always`.
+- Codex ignores `notify` in a project-level `.codex/config.toml`. Set it in the user file.
+
+For a phone, OpenAI's [remote connections page](https://learn.chatgpt.com/docs/remote-connections) lists "Get notified when ChatGPT completes a task or needs your attention" among the things you can do from the ChatGPT mobile app. Pair it in the ChatGPT desktop app under **Settings > Connections > Control this Mac or PC**. That page says mobile setup starts from the desktop app and cannot be done from the Codex CLI.
+
+## How do I send a hook to my phone?
+
+Point the hook's command at a push service. [ntfy](https://docs.ntfy.sh/publish/) publishes a message with one HTTP request, `curl -d "Backup successful" ntfy.sh/mytopic` in its docs, and its phone app shows it as a notification. Put that command in a Claude Code hook:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s --max-time 5 -d 'Claude Code needs approval' https://ntfy.sh/claude-7f3k9x2m4q"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+ntfy's docs say a topic has no sign-up, so its name works like a password. Pick one that is hard to guess. The push is one way: you still go back to the session to answer.
+
+Two paid tools build on the same hooks. [Pushary](https://pushary.com/claude-code-notifications) says it installs Claude Code hooks with `npx -y pushary@latest setup`, sends the question to your phone, and takes your answer from the lock screen, at $9.99 per month. [AlertMCP](https://alertmcp.com/blog/ai-coding-agent-notifications) describes a different shape: an MCP tool the agent calls to ask you a question and wait.
+
+## How can I get a desktop notification when Claude Code or Codex finishes or needs approval, across many sessions?
+
+Run the sessions in a tool that installs the hooks once and reports every session in one place. In Paradev, each agent runs in its own workspace, and you are notified when any of them finishes or pauses for your input.
+
+1. Launch Claude Code or Codex in a Paradev workspace. Paradev installs lifecycle hooks and command wrappers into each agent's config. They report when an agent starts, finishes, or is waiting for input, and they do nothing outside Paradev terminals.
+2. Open **Settings → Notifications** and choose a sound. Paradev plays it when agents finish or terminals exit. You can import your own MP3, WAV, or OGG file, up to 20MB.
+3. On macOS, allow notifications for Paradev in **System Settings → Notifications**. The dock icon then shows a badge for workspaces with unread activity or that need your attention.
+4. Click a desktop notification to go to that notification's workspace.
+
+The sidebar shows when each agent is working, needs input, or is done. Claude Code and Codex report both finished and waiting states. Some agents send no waiting signal, so they give completion notifications only. The [supported agents table](https://docs.paradev.com/supported-agents) lists each one.
+
+A script or an agent can also raise its own notification from a Paradev terminal. Clicking it opens that terminal:
+
+```bash
+paradev notifications show "Tests pass" --body "12 passed" --sound
+```
+
+On the phone, Paradev for iPhone, iPad, and Android lists the workspaces on each machine. A dot on a workspace row tells you what needs attention: yellow means an agent needs your permission, red means a run failed, and green means an agent finished and its work is ready to review. Open the workspace to answer the agent by typing, dictating, or attaching a photo. The mobile app needs Paradev Pro. [Agent Status & Notifications](https://docs.paradev.com/agent-status) and the [mobile docs](https://docs.paradev.com/mobile) have the details. For a push on the lock screen, use Remote Control push or an ntfy hook from the sections above.
+
+## Which route should I pick?
+
+- **One Claude Code session at your desk:** `preferredNotifChannel` or a `Notification` hook.
+- **One Claude Code session, away from your desk:** Remote Control push.
+- **Codex CLI at your desk:** `tui.notifications`. Add `notify` for a custom program.
+- **Any agent, phone, free:** a hook that posts to ntfy.
+- **Many sessions, several agents:** Paradev, so one sound, one notification style, and one list cover them all.
+
+To reply from a phone, see [monitoring coding agents from your iPhone](/compare/monitor-coding-agents-from-iphone). For the desktop side, see [managing several coding agent sessions](/compare/manage-multiple-coding-agent-sessions).
+
+## Frequently Asked Questions
+
+### What is the difference between the Claude Code `Notification` and `Stop` hooks?
+
+`Notification` fires when Claude Code sends a notification, such as a permission prompt that has waited about six seconds or an idle prompt about 60 seconds after Claude finished. `Stop` fires when Claude finishes responding, so it runs after every turn.
+
+### Can Codex notify me when it needs approval?
+
+In the terminal, yes: `tui.notifications` can filter on `approval-requested`. The `notify` setting cannot, because OpenAI's docs list `agent-turn-complete` as its only event. The ChatGPT mobile app notifies you when a task on a connected computer needs your attention.
+
+### Why do I get no notification from Claude Code in my terminal?
+
+By default Claude Code sends a desktop notification only in Ghostty, Kitty, and iTerm2, and iTerm2 shows it only after you turn on its alert settings. In other terminals, set `preferredNotifChannel` to `terminal_bell` or add a `Notification` hook.
+
+### Do Claude Code push notifications work with an API key?
+
+No. Push notifications depend on Remote Control, which Anthropic's docs limit to Pro, Max, Ultra, Team, and Enterprise plans signed in through claude.ai. With an API key, use a `Notification` hook that posts to a push service.
+
+### How do I see which of many agents needs me?
+
+In Paradev, the sidebar shows whether each agent is working, needs input, or is done, and the macOS dock icon shows a badge for workspaces that need your attention. In the mobile app, a yellow dot marks a workspace where an agent needs your permission.
