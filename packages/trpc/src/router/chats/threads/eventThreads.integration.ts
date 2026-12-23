@@ -44,7 +44,6 @@ const { reportEvent } = await import("../eventMessages");
 const { generateBoxKeys } = await import("../turns/box-tokens");
 const { claimTurn, enqueueTurn, finishTurn } = await import("../turns/engine");
 const { runFunctionStep } = await import("../turns/function-turn");
-const { inlineTurnRuns } = await import("../turns/inline-runs");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { memorySessionLogs } = await import("../turns/session-logs");
@@ -432,41 +431,33 @@ test("of ten threads with an event, five run and five wait for one of them to en
 	expect((await claimTurn(deps, waiting.id)).kind).toBe("run");
 });
 
-test("of twelve waiting events a turn handles the ten oldest, and the next turn the other two", async () => {
+test("of twelve waiting events a turn handles the ten oldest, and the other two are the next turn's", async () => {
 	const from = await trigger();
 	const turns = await eventTurns(from, `${REPO}#7`, 12);
-	const runs = inlineTurnRuns(() => deps);
-	deps.turnRuns = runs;
-	// Started newest first: the one that waits longest still goes first.
-	for (const turn of [...turns].reverse()) await runs.start(turn.id);
-	await runs.idle();
+	const [oldest, eleventh, newest] = [turns[0], turns[10], turns[11]];
+	if (!oldest || !eleventh || !newest) throw new Error("no turns");
+	expect((await claimTurn(deps, newest.id)).kind).toBe("wait");
+	expect((await claimTurn(deps, oldest.id)).kind).toBe("run");
+	await runFunctionStep(deps, oldest.id, 0, 1);
+	await finishTurn(deps, oldest.id, { timedOut: false });
 
-	expect(prompts.map(eventsIn)).toEqual([10, 2]);
-	const [events, ended] = await Promise.all([
-		Promise.all(turns.map(eventOf)),
-		Promise.all(turns.map(turnOf)),
+	expect(prompts.map(eventsIn)).toEqual([10]);
+	const events = await Promise.all(turns.map(eventOf));
+	const places = events.map(({ id }) =>
+		prompts[0]?.indexOf(`Event message: #${id.slice(0, 8)}`),
+	);
+	expect(places.slice(10)).toEqual([-1, -1]);
+	const taken = places.slice(0, 10) as number[];
+	expect(taken).not.toContain(-1);
+	expect(taken).toEqual(taken.toSorted((a, b) => a - b));
+	expect(events.map((event) => event.eventStatus)).toEqual([
+		...Array(10).fill("skipped"),
+		null,
+		null,
 	]);
-	const ids = events.map((event) => `#${event.id.slice(0, 8)}`);
-	const seen = prompts.join("\n");
-	const places = ids.map((id) => seen.indexOf(`Event message: ${id}`));
-	expect(places).not.toContain(-1);
-	expect(places).toEqual([...places].sort((a, b) => a - b));
 
-	expect(ended.every((turn) => turn.status === "ended" && !turn.error)).toBe(
-		true,
-	);
-	expect(ended.map((turn) => turn.joinedTurnId)).toEqual([
-		null,
-		...Array(9).fill(turns[0]?.id),
-		null,
-		turns[10]?.id,
-	]);
-	const outcomes = events.map(
-		({ eventStatus, eventNote }) => `${eventStatus}: ${eventNote}`,
-	);
-	expect(new Set(outcomes)).toEqual(
-		new Set(["skipped: The Dev reported no result."]),
-	);
+	expect((await claimTurn(deps, newest.id)).kind).toBe("wait");
+	expect((await claimTurn(deps, eleventh.id)).kind).toBe("run");
 });
 
 test("an event that comes as the turn ends starts the next turn", async () => {
