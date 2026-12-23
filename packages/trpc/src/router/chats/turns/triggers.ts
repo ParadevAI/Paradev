@@ -8,6 +8,8 @@ import {
 } from "@superset/db/schema";
 import { waitUntil } from "@vercel/functions";
 import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { inPlace, mainOf, type Place } from "../threads/place";
+import { devOfThread } from "../threads/threads";
 import { chatForDev, enqueueTurn, type TurnDeps } from "./engine";
 import {
 	loadRoster,
@@ -46,7 +48,7 @@ export async function followUpDev(messageId: string): Promise<string | null> {
 		.leftJoin(chatsAgents, eq(chatsAgents.id, chatsMessages.authorAgentId))
 		.where(
 			and(
-				eq(chatsMessages.groupId, message.groupId),
+				inPlace(chatsMessages, mainOf(message)),
 				lt(chatsMessages.createdAt, message.createdAt),
 			),
 		)
@@ -106,7 +108,7 @@ async function speakUp(
 		.from(chatsGroups)
 		.where(free);
 	if (!group) return null;
-	const { messages } = await chatForDev(message.groupId, SPEAK_UP_RECENT + 1);
+	const { messages } = await chatForDev(mainOf(message), SPEAK_UP_RECENT + 1);
 	const latest = messages.find((entry) => entry.id === message.id);
 	if (!latest) return null;
 	const described = await db
@@ -147,16 +149,16 @@ async function speakUp(
  * Dev answers when mentioned, and so does the sender's own Dev; a mention
  * of another member's Dev counts as no mention. An ambiguous `@Name` wakes nobody and is returned so the sender's
  * app can ask them to pick. With nothing mentioned, a Dev that spoke a moment
- * ago takes it as a follow-up.
+ * ago takes it as a follow-up; in a thread, the thread's Dev does, when the
+ * sender may address it.
  */
 export async function triggerTurns(
 	deps: TurnDeps,
 	message: {
 		id: string;
-		groupId: string;
 		text: string;
 		authorId?: string | null;
-	},
+	} & Place,
 ): Promise<{ ambiguousMentions: string[] }> {
 	const [[group], roster] = await Promise.all([
 		db
@@ -172,6 +174,7 @@ export async function triggerTurns(
 				enqueueTurn(deps, {
 					agentId,
 					groupId: message.groupId,
+					threadId: message.threadId,
 					messageId: message.id,
 				}),
 			),
@@ -186,6 +189,11 @@ export async function triggerTurns(
 	await wake(mentions.ids);
 	if (mentions.ids.length > 0 || mentions.ambiguous.length > 0) {
 		return { ambiguousMentions: mentions.ambiguous };
+	}
+	if (message.threadId !== null) {
+		const own = await devOfThread(message.threadId);
+		if (mentionable.some((dev) => dev.id === own)) await wake([own as string]);
+		return { ambiguousMentions: [] };
 	}
 	const followUp = await followUpDev(message.id);
 	if (followUp) await wake([followUp]);

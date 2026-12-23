@@ -2,62 +2,63 @@ import { db, dbWs } from "@superset/db/client";
 import { chatsSessions } from "@superset/db/schema";
 import { HANDOVER_KEY, handoverEntry } from "@superset/dev-runtime/sessionLog";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { inPlace, type Place } from "../threads/place";
 import type { TurnDeps } from "./engine";
 import { archiveSessionLog, dropEndedHelpers } from "./tidy";
 
-const chatSessionOf = (agentId: string, groupId: string): SQL =>
+const chatSessionOf = (agentId: string, place: Place): SQL =>
 	and(
 		eq(chatsSessions.agentId, agentId),
-		eq(chatsSessions.groupId, groupId),
+		inPlace(chatsSessions, place),
 		eq(chatsSessions.kind, "chat"),
 	) as SQL;
 
-/** The Dev's open session in a chat, or null; never makes one. */
-export async function openRow(agentId: string, groupId: string) {
+/** The Dev's open session in a chat or a thread, or null; never makes one. */
+export async function openRow(agentId: string, place: Place) {
 	const [open] = await db
 		.select({ id: chatsSessions.id })
 		.from(chatsSessions)
 		.where(
-			and(chatSessionOf(agentId, groupId), isNull(chatsSessions.archivedAt)),
+			and(chatSessionOf(agentId, place), isNull(chatsSessions.archivedAt)),
 		);
 	return open ?? null;
 }
 
 /**
- * The Dev's open session in a chat, made when there is none, after its last
+ * The Dev's open session in a chat or a thread, made when there is none, after its last
  * one. Two turns that make it at once both get the one row the unique index
  * lets in.
  */
 export async function openSession(
 	agentId: string,
-	groupId: string,
+	place: Place,
 ): Promise<{ id: string }> {
-	const open = await openRow(agentId, groupId);
+	const open = await openRow(agentId, place);
 	if (open) return open;
 	const [last] = await db
 		.select({ id: chatsSessions.id })
 		.from(chatsSessions)
-		.where(chatSessionOf(agentId, groupId))
+		.where(chatSessionOf(agentId, place))
 		.orderBy(desc(chatsSessions.createdAt))
 		.limit(1);
 	await db
 		.insert(chatsSessions)
 		.values({
 			agentId,
-			groupId,
+			groupId: place.groupId,
+			threadId: place.threadId,
 			kind: "chat",
 			previousSessionId: last?.id ?? null,
 		})
 		.onConflictDoNothing();
-	const made = await openRow(agentId, groupId);
+	const made = await openRow(agentId, place);
 	if (!made) throw new Error("The chat's session was not stored");
 	return made;
 }
 
-export interface ChatSession {
+export interface ChatSession extends Place {
 	id: string;
 	agentId: string;
-	groupId: string;
 }
 
 /**
@@ -93,6 +94,7 @@ async function nextSession(
 			id,
 			agentId: session.agentId,
 			groupId: session.groupId,
+			threadId: session.threadId,
 			kind: "chat",
 			previousSessionId: session.id,
 		});
@@ -137,5 +139,5 @@ export async function replaceGoneSession(
 	now: Date = new Date(),
 ): Promise<{ id: string }> {
 	await nextSession(deps, session, null, now);
-	return openSession(session.agentId, session.groupId);
+	return openSession(session.agentId, session);
 }

@@ -135,14 +135,19 @@ export async function runFunctionStep(
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
+		threadId: turn.threadId,
 		userId: started.userId,
 		turnId,
 	};
 	const checks = turnChecks(turnId, claims, now);
 	checks.readAhead();
-	const chat = { agentId: turn.agentId, groupId: turn.groupId };
+	const chat = {
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		threadId: turn.threadId,
+	};
 	// A session whose log was deleted is replaced: the turn starts a new one from the chat's recent messages.
-	const opened = openSession(turn.agentId, turn.groupId).then(async (row) => {
+	const opened = openSession(turn.agentId, turn).then(async (row) => {
 		try {
 			return { session: row, logged: await fn.sessionLog(row.id).read() };
 		} catch (error) {
@@ -273,6 +278,7 @@ export async function runFunctionStep(
 	const scope = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
+		threadId: turn.threadId,
 		turnId,
 		sessionId: session.id,
 	};

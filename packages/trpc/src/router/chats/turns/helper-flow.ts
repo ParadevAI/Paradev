@@ -5,6 +5,8 @@ import { MAX_STEPS } from "./flow";
 export interface HelperRun {
 	agentId: string;
 	groupId: string;
+	/** The thread the work is for; absent in runs from before threads. */
+	threadId?: string | null;
 	/** The helper's session, which is also its id and its job's id. */
 	sessionId: string;
 	/** Its type: researcher, planner, writer or reviewer. */

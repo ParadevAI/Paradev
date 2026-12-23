@@ -515,7 +515,7 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		const limit = readLimit.parse(
 			new URL(request.url).searchParams.get("limit") ?? undefined,
 		);
-		const { messages } = await chatForDev(claims.groupId, limit);
+		const { messages } = await chatForDev(claims, limit);
 		return json(200, { messages });
 	}
 	if (path === "/cli/search") {
@@ -588,7 +588,7 @@ async function read(deps: BoxApiDeps, request: Request, path: string) {
 		});
 	}
 	if (path === "/cli/members") {
-		const { people, devs } = await chatForDev(claims.groupId, 1);
+		const { people, devs } = await chatForDev(claims, 1);
 		return json(200, { people, devs });
 	}
 	return json(404, { code: "not_found", message: "Unknown route" });
