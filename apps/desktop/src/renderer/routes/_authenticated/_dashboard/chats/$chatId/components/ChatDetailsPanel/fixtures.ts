@@ -188,6 +188,7 @@ const supportEvent = (
 	note: null,
 	link: null,
 	messageId: `message-${event.id}`,
+	threadId: null,
 	taskId: null,
 	...event,
 });
