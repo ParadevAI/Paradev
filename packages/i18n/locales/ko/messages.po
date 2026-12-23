@@ -8955,7 +8955,7 @@ msgid "Everyone argues about whether this generalizes. That argument is the sign
 msgstr "이것이 일반화될 수 있는지를 두고 모두가 논쟁합니다. 그 논쟁 자체가 해당 단계에 도달했다는 신호입니다."
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
-msgstr "그룹의 모든 사람이 이 스레드를 볼 수 있습니다. 질문하려면 Dev를 멘션하세요. 다른 스레드가 실행되는 동안에도 여기서 작업할 수 있습니다."
+msgstr "그룹의 모든 사람이 이 스레드를 볼 수 있습니다. 질문하려면 Dev를 멘션하세요. Dev는 다른 스레드가 실행되는 동안에도 여기서 작업할 수 있습니다."
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
 msgstr "켜면 이 그룹의 모든 사람이 {devName}에게 {appName}에서 나를 대신해 작업하게 할 수 있습니다. 내가 볼 수 있는 내용을 읽고 내 이름으로 변경합니다. 나 또는 그룹 소유자가 여기에서 끌 수 있습니다."
@@ -16325,6 +16325,14 @@ msgid "Paused"
 msgstr "일시 중지됨"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "일시 중지됨"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "일시 중지됨"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "일시 중지됨"
 
@@ -25442,7 +25450,7 @@ msgid "Your accounts are in Settings → Agents"
 msgstr "계정은 설정 → 에이전트에 있습니다"
 
 msgid "Your accounts it can use:"
-msgstr "사용할 수 있는 내 계정:"
+msgstr "Dev가 사용할 수 있는 내 계정:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."

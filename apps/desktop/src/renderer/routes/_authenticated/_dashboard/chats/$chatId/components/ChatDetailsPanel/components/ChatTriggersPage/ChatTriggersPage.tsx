@@ -97,7 +97,7 @@ export function ChatTriggersPage({
 			{paused.length > 0 && (
 				<section className="flex flex-col">
 					<h3 className="px-2 pb-1 font-medium text-muted-foreground text-xs">
-						<Trans>Paused</Trans>
+						<Trans context="triggers">Paused</Trans>
 					</h3>
 					<ul className="flex flex-col">{paused.map(row)}</ul>
 				</section>

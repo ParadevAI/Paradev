@@ -1118,7 +1118,7 @@ msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} в этом рабочем пространстве уже опубликован как страница в другой организации. Переместите файл или опубликуйте с идентификатором той страницы."
 
 msgid "{failed, plural, one {# failed} other {# failed}}"
-msgstr "{failed, plural, one {# не пройдено} few {# не пройдено} many {# не пройдено} other {# не пройдено}}"
+msgstr "{failed, plural, one {# с ошибкой} few {# с ошибкой} many {# с ошибкой} other {# с ошибкой}}"
 
 msgid "{failing} of {total} check failing"
 msgstr "{failing} из {total} проверки не пройдена"
@@ -1460,7 +1460,7 @@ msgid "{person}'s, for everyone here"
 msgstr "Владелец: {person}, для всех здесь"
 
 msgid "{person}'s, they need to connect it again"
-msgstr "Владелец: {person}, нужно подключить заново"
+msgstr "Владелец: {person}, должен подключить его заново"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · присоединился {joined}"
@@ -1638,7 +1638,7 @@ msgid "{title} (copy)"
 msgstr "{title} (копия)"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} сохраняет память и правила и начинает с чистого разговора. Здесь можно работать, пока выполняются другие ветки."
+msgstr "{title} сохраняет память и правила и начинает с чистого разговора. Dev может работать здесь, пока выполняются другие ветки."
 
 msgid "{title}, needs you"
 msgstr "{title}, ждёт вас"
@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Приостановлен"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Приостановлен"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Приостановлены"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Автоматизация приостановлена"
@@ -21239,7 +21247,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Запустится с размером {label} при следующем пробуждении"
 
 msgid "Starts when one finishes"
-msgstr "Начнётся, когда завершится другая"
+msgstr "Начнётся, когда завершится другая ветка"
 
 msgid "State"
 msgstr "Состояние"

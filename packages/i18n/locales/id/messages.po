@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Dijeda"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Dijeda"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomatisasi dijeda"

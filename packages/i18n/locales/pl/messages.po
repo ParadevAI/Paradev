@@ -1118,7 +1118,7 @@ msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} w tym workspace jest już opublikowany jako strona w innej organizacji. Przenieś plik albo opublikuj z identyfikatorem tamtej strony."
 
 msgid "{failed, plural, one {# failed} other {# failed}}"
-msgstr "{failed, plural, one {# nieudany} few {# nieudane} many {# nieudanych} other {# nieudanego}}"
+msgstr "{failed, plural, one {# z błędem} few {# z błędem} many {# z błędem} other {# z błędem}}"
 
 msgid "{failing} of {total} check failing"
 msgstr "{failing} z {total} kontroli nie przechodzi"
@@ -1641,10 +1641,10 @@ msgid "{title} keeps its memory and rules, and starts with a clean conversation.
 msgstr "{title} zachowuje pamięć i zasady i zaczyna od czystej rozmowy. Może tu pracować, gdy inne wątki są w toku."
 
 msgid "{title}, needs you"
-msgstr "{title}, czeka na ciebie"
+msgstr "{title}, czeka na Ciebie"
 
 msgid "{title}, unread"
-msgstr "{title}, nieprzeczytane"
+msgstr "{title}, nieprzeczytane wiadomości"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} przerwane"
@@ -8955,7 +8955,7 @@ msgid "Everyone argues about whether this generalizes. That argument is the sign
 msgstr "Wszyscy spierają się, czy to się uogólnia. Ten spór jest znakiem, że poziom został osiągnięty."
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
-msgstr "Ten wątek widzą wszyscy w grupie. Wspomnij Dev, aby go zapytać. Może tu pracować, gdy inne wątki są w toku."
+msgstr "Ten wątek widzą wszyscy w grupie. Wspomnij Deva, aby go zapytać. Może tu pracować, gdy inne wątki są w toku."
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
 msgstr "Każdy w tej grupie będzie mógł poprosić {devName} o działanie w Twoim imieniu w {appName}: czytanie tego, co tam widzisz, i wprowadzanie zmian w Twoim imieniu. Ty lub właściciel grupy możecie to tutaj wyłączyć."
@@ -13574,10 +13574,10 @@ msgstr "Wymaga aktualizacji"
 
 msgctxt "threads"
 msgid "needs you"
-msgstr "czeka na ciebie"
+msgstr "czeka na Ciebie"
 
 msgid "Needs you"
-msgstr "Czeka na ciebie"
+msgstr "Czeka na Ciebie"
 
 msgctxt "agent status"
 msgid "Needs you"
@@ -16327,6 +16327,14 @@ msgstr "Wstrzymana"
 msgctxt "project state"
 msgid "Paused"
 msgstr "Wstrzymany"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Wstrzymany"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Wstrzymane"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -21239,7 +21247,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Uruchomi się jako {label} przy następnym wybudzeniu"
 
 msgid "Starts when one finishes"
-msgstr "Zacznie się, gdy inny się skończy"
+msgstr "Zacznie się, gdy inny wątek się skończy"
 
 msgid "State"
 msgstr "Stan"
@@ -23828,7 +23836,7 @@ msgstr "Bez rangi, dopóki nie uzbiera się dni z aktywnością: {0}."
 
 msgctxt "threads"
 msgid "unread"
-msgstr "nieprzeczytane"
+msgstr "nieprzeczytane wiadomości"
 
 msgid "Unresolve"
 msgstr "Cofnij rozwiązanie"
@@ -25359,7 +25367,7 @@ msgid "You should be a member of at least one team"
 msgstr "Musisz być członkiem co najmniej jednego zespołu"
 
 msgid "You started this thread"
-msgstr "Ten wątek został rozpoczęty przez ciebie"
+msgstr "Ten wątek został rozpoczęty przez Ciebie"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

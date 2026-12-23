@@ -1075,19 +1075,19 @@ msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
 msgid "{devName} added a trigger: {name}"
-msgstr "{devName} đã thêm một trình kích hoạt: {name}"
+msgstr "{devName} đã thêm một trigger: {name}"
 
 msgid "{devName} changed a trigger: {name}"
-msgstr "{devName} đã thay đổi một trình kích hoạt: {name}"
+msgstr "{devName} đã thay đổi một trigger: {name}"
 
 msgid "{devName} paused a trigger: {name}"
-msgstr "{devName} đã tạm dừng một trình kích hoạt: {name}"
+msgstr "{devName} đã tạm dừng một trigger: {name}"
 
 msgid "{devName} removed a trigger: {name}"
-msgstr "{devName} đã gỡ một trình kích hoạt: {name}"
+msgstr "{devName} đã gỡ một trigger: {name}"
 
 msgid "{devName} resumed a trigger: {name}"
-msgstr "{devName} đã tiếp tục một trình kích hoạt: {name}"
+msgstr "{devName} đã tiếp tục một trigger: {name}"
 
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
@@ -2118,7 +2118,7 @@ msgid "a teammate"
 msgstr "một đồng đội"
 
 msgid "A trigger started this thread"
-msgstr "Một trình kích hoạt đã bắt đầu luồng này"
+msgstr "Một trigger đã bắt đầu luồng này"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Định danh duy nhất cho tổ chức của bạn (tự tạo từ tên)"
@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Tạm dừng"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Đã tạm dừng"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Đã tạm dừng"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Đã tạm dừng tự động hóa"
@@ -21862,7 +21870,7 @@ msgid "Technical interview"
 msgstr "Phỏng vấn kỹ thuật"
 
 msgid "Tell {devName} to change this trigger"
-msgstr "Cho {devName} biết cần thay đổi gì ở trình kích hoạt này"
+msgstr "Cho {devName} biết cần thay đổi gì ở trigger này"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Bảo bất kỳ agent nào dùng CLI <0>superset</0> để tạo workspace, chạy tác vụ hoặc quản lý tự động hóa."
@@ -23454,7 +23462,7 @@ msgid "Trigger"
 msgstr "Trigger"
 
 msgid "Trigger “{title}”: {text}"
-msgstr "Trình kích hoạt “{title}”: {text}"
+msgstr "Trigger “{title}”: {text}"
 
 msgid "Trigger alert()"
 msgstr "Kích hoạt alert()"

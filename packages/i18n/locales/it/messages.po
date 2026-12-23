@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "In pausa"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "In pausa"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "In pausa"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automazione messa in pausa"
@@ -23828,7 +23836,7 @@ msgstr "Non classificato finché {0} giorni non registrano attività."
 
 msgctxt "threads"
 msgid "unread"
-msgstr "non letto"
+msgstr "messaggi non letti"
 
 msgid "Unresolve"
 msgstr "Riapri"

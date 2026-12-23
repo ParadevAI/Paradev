@@ -1460,7 +1460,7 @@ msgid "{person}'s, for everyone here"
 msgstr "Von {person}, für alle hier"
 
 msgid "{person}'s, they need to connect it again"
-msgstr "Von {person}, muss von dort neu verbunden werden"
+msgstr "Von {person}, diese Person muss es neu verbinden"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Beigetreten {joined}"
@@ -1638,7 +1638,7 @@ msgid "{title} (copy)"
 msgstr "{title} (Kopie)"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} behält Gedächtnis und Regeln und beginnt mit einer leeren Unterhaltung. Hier kann gearbeitet werden, während andere Threads laufen."
+msgstr "{title} behält Gedächtnis und Regeln und beginnt mit einer leeren Unterhaltung. Der Dev kann hier arbeiten, während andere Threads laufen."
 
 msgid "{title}, needs you"
 msgstr "{title}, braucht dich"
@@ -2118,7 +2118,7 @@ msgid "a teammate"
 msgstr "ein Teammitglied"
 
 msgid "A trigger started this thread"
-msgstr "Ein Trigger hat diesen Thread gestartet"
+msgstr "Ein Auslöser hat diesen Thread gestartet"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Eine eindeutige Kennung für deine Organisation (automatisch aus dem Namen erzeugt)"
@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pausiert"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Pausiert"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Pausiert"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatisierung pausiert"
@@ -21239,7 +21247,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Startet beim nächsten Aufwachen mit {label}"
 
 msgid "Starts when one finishes"
-msgstr "Startet, wenn ein anderer fertig ist"
+msgstr "Startet, wenn ein anderer Thread fertig ist"
 
 msgid "State"
 msgstr "Status"
@@ -25442,7 +25450,7 @@ msgid "Your accounts are in Settings → Agents"
 msgstr "Deine Konten findest du unter Einstellungen → Agenten"
 
 msgid "Your accounts it can use:"
-msgstr "Deine Konten, die genutzt werden können:"
+msgstr "Deine Konten, die der Dev nutzen kann:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Dein Agent kann jede Seite öffnen und mit superset browser Befehlen durchgehen. Er nutzt den Bereich, den du gerade ansiehst, also siehst du jeden Schritt."

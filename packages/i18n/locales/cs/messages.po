@@ -1460,7 +1460,7 @@ msgid "{person}'s, for everyone here"
 msgstr "Účet: {person}, pro všechny tady"
 
 msgid "{person}'s, they need to connect it again"
-msgstr "Účet: {person}, je potřeba ho znovu připojit"
+msgstr "Účet: {person}, znovu ho musí připojit tato osoba"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Připojeno {joined}"
@@ -8955,7 +8955,7 @@ msgid "Everyone argues about whether this generalizes. That argument is the sign
 msgstr "Všichni se dohadují, jestli se to dá zobecnit. Právě ten spor je známkou toho, že úroveň byla dosažena."
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
-msgstr "Toto vlákno vidí všichni ve skupině. Chcete-li se zeptat Dev, zmiňte ho. Může tu pracovat, zatímco běží další vlákna."
+msgstr "Toto vlákno vidí všichni ve skupině. Chcete-li se zeptat Deva, zmiňte ho. Může tu pracovat, zatímco běží další vlákna."
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
 msgstr "Kdokoli v této skupině pak může {devName} požádat, aby v {appName} jednal vaším jménem: četl, co tam vidíte, a prováděl změny pod vaším jménem. Vypnout to tady můžete vy nebo vlastník skupiny."
@@ -16328,6 +16328,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pozastaveno"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Pozastavený"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Pozastavené"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatizace pozastavena"
@@ -21239,7 +21247,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Při příštím probuzení se spustí ve velikosti {label}"
 
 msgid "Starts when one finishes"
-msgstr "Začne, až jiné skončí"
+msgstr "Začne, až jiné vlákno skončí"
 
 msgid "State"
 msgstr "Stav"
@@ -23828,7 +23836,7 @@ msgstr "Bez pořadí, dokud nebude dní s aktivitou: {0}."
 
 msgctxt "threads"
 msgid "unread"
-msgstr "nepřečtené"
+msgstr "nepřečtené zprávy"
 
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
