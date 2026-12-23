@@ -18,7 +18,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
-import { MAIN_CONVERSATION } from "../../../constants";
 import { useChats } from "../../../hooks/useChats";
 import {
 	chatTabsKey,
@@ -55,6 +54,7 @@ import type { Panel } from "./types";
 import { tabOfThread } from "./utils/tabOfThread";
 
 const NOW_TICK_MS = 30_000;
+import { useLinkedThread } from "./hooks/useLinkedThread";
 
 interface ChatScreenProps {
 	chatId: string;
@@ -62,7 +62,7 @@ interface ChatScreenProps {
 	initialTaskId?: string;
 	/** The thread a link led to, or `MAIN_CONVERSATION`. */
 	linkedThreadId?: string;
-	/** The linked thread has its tab. */
+	/** The linked conversation is in front. */
 	onThreadShown?: () => void;
 }
 
@@ -160,19 +160,17 @@ export function ChatScreen({
 		(threadId: string) => openThread({ chatId, threadId }),
 		[openThread, chatId],
 	);
-	useEffect(() => {
-		if (!hasThreads || !linkedThreadId) return;
-		if (linkedThreadId === MAIN_CONVERSATION) showTab(tabsKey, null);
-		else openOwnThread(linkedThreadId);
-		onThreadShown?.();
-	}, [
-		hasThreads,
-		linkedThreadId,
-		openOwnThread,
-		showTab,
-		tabsKey,
-		onThreadShown,
-	]);
+	const showMain = useCallback(
+		() => showTab(tabsKey, null),
+		[showTab, tabsKey],
+	);
+	useLinkedThread({
+		enabled: hasThreads,
+		threadId: linkedThreadId,
+		onOpen: openOwnThread,
+		onShowMain: showMain,
+		onShown: onThreadShown,
+	});
 
 	const openInMessages = useMemo(
 		() => ({
@@ -390,12 +388,12 @@ export function ChatScreen({
 				onScope={setScope}
 				onOpenTask={openInMessages.openTask}
 				onShowMessage={(id) => {
-					show(null);
+					showMain();
 					jumpTo(id);
 				}}
 				onOpenThread={hasThreads ? openOwnThread : undefined}
 				onSend={(text) => {
-					show(null);
+					showMain();
 					dispatch?.({ type: "send", chatId, text });
 				}}
 				onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
