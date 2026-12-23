@@ -1,22 +1,13 @@
 import {
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 
-const ARCHIVED_COLUMNS = new Set<BoardColumnKey>([
-	"archived",
-	"merged",
-	"deleted",
-]);
-
+/** Merged is the one column that only appears once a workspace is in it. */
 export function getVisibleBoardColumns(
-	showArchived: boolean,
 	workspaceCount: (column: BoardColumnKey) => number,
 ): BoardColumnKey[] {
-	return BOARD_COLUMN_ORDER.filter(
-		(column) =>
-			showArchived ||
-			!ARCHIVED_COLUMNS.has(column) ||
-			workspaceCount(column) > 0,
+	return LIVE_BOARD_COLUMNS.filter(
+		(column) => column !== "merged" || workspaceCount(column) > 0,
 	);
 }

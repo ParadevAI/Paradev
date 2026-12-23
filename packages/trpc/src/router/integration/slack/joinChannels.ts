@@ -15,6 +15,7 @@ export async function joinSlackTriggerChannels(
 	organizationId: string,
 	userId: string,
 	triggers: DraftTrigger[],
+	connectionId?: string,
 ): Promise<void> {
 	const channelIds = new Set<string>();
 	for (const trigger of triggers) {
@@ -29,7 +30,9 @@ export async function joinSlackTriggerChannels(
 	// throw here would reject a mutation whose write already landed.
 	let client: WebClient;
 	try {
-		const connection = await userConnection(organizationId, "slack", userId);
+		const connection = await userConnection(organizationId, "slack", userId, {
+			connectionId,
+		});
 		if (!connection) return;
 		client = new WebClient(await connectionBotToken(connection), {
 			timeout: 5_000,

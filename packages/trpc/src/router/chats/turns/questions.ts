@@ -41,6 +41,8 @@ interface QuestionOptions {
 	timeoutMs?: number;
 	/** How often a waiting box's request looks for an answer; lowered by tests. */
 	pollMs?: number;
+	/** False for a turn's step, which never waits for an answer: its answer always starts a new turn. */
+	turnWaiting?: boolean;
 }
 
 /** How long the card asks before it says the Dev moved on; an answer after that still reaches the Dev. */
@@ -209,12 +211,13 @@ export async function askQuestion(
 		const [turn] = await tx
 			.select({
 				status: chatsTurns.status,
+				superseded: chatsTurns.superseded,
 				parent: chatsTurns.parentTurnId,
 				taskId: chatsTurns.taskId,
 			})
 			.from(chatsTurns)
 			.where(eq(chatsTurns.id, claims.turnId));
-		if (turn?.status !== "running" || turn.parent) {
+		if (turn?.status !== "running" || turn.superseded || turn.parent) {
 			throw new QuestionError(
 				409,
 				"not_a_reply",
@@ -236,6 +239,7 @@ export async function askQuestion(
 				parts: isForm ? input.parts : [],
 				placeholder: input.placeholder,
 				forUserId,
+				turnWaiting: options.turnWaiting ?? true,
 				expiresAt: new Date(nowOf(options).getTime() + timeout),
 			})
 			.returning();

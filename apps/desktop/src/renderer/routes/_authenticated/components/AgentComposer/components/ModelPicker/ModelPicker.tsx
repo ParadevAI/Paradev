@@ -1,4 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import {
+	isSpeedOption,
+	SPEED_FAST,
+	SPEED_OFF,
+	SPEED_ULTRAFAST,
+} from "@superset/chat/core";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
 	DropdownMenu,
@@ -11,7 +17,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { Settings2 } from "lucide-react";
+import { FastForward, Settings2 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { LuBrain, LuCheck, LuChevronDown, LuZap } from "react-icons/lu";
 import {
@@ -26,7 +32,7 @@ import {
 } from "../../constants";
 import { useOptimisticSelections } from "../../hooks/useOptimisticSelections";
 import { currentLabel } from "../../utils/configOptionLabels";
-import { fastOption, thinkingOption } from "../../utils/toggleOption";
+import { thinkingOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
 import type { AgentSwitcher } from "./types";
@@ -40,6 +46,8 @@ export type ModelPickerProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 };
+
+const CARD_SPEED_TIERS = new Set([SPEED_OFF, SPEED_FAST, SPEED_ULTRAFAST]);
 
 const TRAIT_ROW_CLASS = cn(
 	MENU_ROW_CLASS,
@@ -98,16 +106,24 @@ export function ModelPicker({
 			option.category !== "mode" &&
 			option.options.length > 0,
 	);
-	const fast = fastOption(settings);
-	const fastOn = fast?.currentValue === "on";
+	const speed = settings.find(isSpeedOption);
+	const speedTier = speed?.currentValue ?? SPEED_OFF;
+	const SpeedIcon = speedTier === SPEED_ULTRAFAST ? FastForward : LuZap;
 	const thinking = thinkingOption(settings);
 	const thinkingOn = thinking?.currentValue === "on";
 	const effort = settings.find((option) => option.category === "thought_level");
-	// The slider card owns effort and the fast and thinking toggles; the rest stay as rows.
+	// The slider card owns effort, the Fast and Ultrafast tiers and one more toggle.
+	// A speed option with another tier, and thinking beside Ultrafast, stay as rows.
+	const tiers = speed?.options.map((entry) => entry.id) ?? [];
+	const cardSpeed = tiers.every((tier) => CARD_SPEED_TIERS.has(tier))
+		? speed
+		: undefined;
+	const cardThinking =
+		cardSpeed && tiers.includes(SPEED_ULTRAFAST) ? undefined : thinking;
 	const rows = settings.filter(
 		(option) =>
 			option !== effort &&
-			(effort ? option !== fast && option !== thinking : true),
+			(effort ? option !== cardSpeed && option !== cardThinking : true),
 	);
 	if (!model && settings.length === 0 && !canSwitchAgent) return null;
 	const showsModels = Boolean(model) || canSwitchAgent;
@@ -199,13 +215,17 @@ export function ModelPicker({
 							{effortLabel}
 						</span>
 					) : null}
-					{fastOn ? (
+					{speedTier !== SPEED_OFF ? (
 						<span
 							className="flex shrink-0 items-center text-highlight"
 							data-slot="fast-indicator"
 						>
-							<LuZap aria-hidden="true" className="size-3.5 fill-current" />
-							<span className="sr-only">{t({ message: "Fast" })}</span>
+							<SpeedIcon aria-hidden="true" className="size-3.5 fill-current" />
+							<span className="sr-only">
+								{speedTier === SPEED_ULTRAFAST
+									? t({ message: "Ultrafast" })
+									: t({ message: "Fast" })}
+							</span>
 						</span>
 					) : null}
 					{thinkingOn ? (
@@ -259,9 +279,9 @@ export function ModelPicker({
 						{effort ? (
 							<EffortSliderCard
 								effort={effort}
-								fast={fast}
 								onSelect={choose}
-								thinking={thinking}
+								speed={cardSpeed}
+								thinking={cardThinking}
 							/>
 						) : null}
 						{rows.map((option) => (

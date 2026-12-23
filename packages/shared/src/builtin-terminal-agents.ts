@@ -220,14 +220,6 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "droid exec",
 	}),
 	createBuiltinTerminalAgent({
-		id: "polygraph",
-		label: "Polygraph",
-		description:
-			"The meta-harness that gives agents cross-repo visibility and memory that survives every session.",
-		command: "polygraph session start",
-		promptCommand: "polygraph session start --",
-	}),
-	createBuiltinTerminalAgent({
 		id: "kiro",
 		label: "Kiro",
 		description:
@@ -323,8 +315,7 @@ export const BUILTIN_TERMINAL_AGENT_COMMANDS = createAgentRecord(
 
 /**
  * Headless one-shot command per builtin agent, or undefined for agents
- * without a non-interactive mode (polygraph orchestrates sessions and has
- * no one-shot prompt form).
+ * without a non-interactive mode.
  */
 export const BUILTIN_TERMINAL_AGENT_NON_INTERACTIVE_COMMANDS =
 	createAgentRecord(

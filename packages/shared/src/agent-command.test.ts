@@ -16,6 +16,11 @@ import {
 } from "./host-agent-presets";
 
 describe("default agents", () => {
+	it("hides Polygraph on hosts seeded before its retirement", () => {
+		expect(getPresetById("polygraph")).toBeUndefined();
+		expect(isAgentPresetEnabled("polygraph", [])).toBe(false);
+	});
+
 	it("add Antigravity, and leave Gemini to the catalog", () => {
 		const seeded = getDefaultSeedPresets().map((preset) => preset.presetId);
 		expect(seeded.indexOf("agy")).toBe(3);

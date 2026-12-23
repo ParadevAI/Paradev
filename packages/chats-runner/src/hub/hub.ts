@@ -3,10 +3,10 @@ import type {
 	AgentSession,
 	AgentSessionEvent,
 } from "@earendil-works/pi-coding-agent";
-import { toAcpUpdates } from "../pi/event-map.ts";
+import type { ChatContext } from "@superset/dev-runtime/prompt";
+import type { Rollover } from "@superset/dev-runtime/rollover";
+import { toAcpUpdates } from "@superset/dev-runtime/sessionLog";
 import type { TurnPlugin } from "../plugins/plugins.ts";
-import type { Rollover } from "../rollover/rollover.ts";
-import type { ChatContext } from "../turn-input/turn-input.ts";
 import {
 	sameRun,
 	TraceRecorder,

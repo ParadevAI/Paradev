@@ -6,8 +6,13 @@ import { fetchSentryProjects, getSentryAccessToken, SENTRY_URL } from "./utils";
  * The numeric project id is what the matcher compares against — a slug would
  * stop matching the moment someone renames the project. The slug is the label.
  */
-const projects: TriggerOptionSource = async ({ organizationId }) => {
-	const connection = await orgConnection(organizationId, "sentry");
+const projects: TriggerOptionSource = async ({
+	organizationId,
+	connectionId,
+}) => {
+	const connection = await orgConnection(organizationId, "sentry", {
+		connectionId,
+	});
 	if (!connection) return [];
 
 	const token = await getSentryAccessToken(connection.id);

@@ -1,8 +1,8 @@
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, environments } from "@superset/db/schema";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { and, eq, isNull } from "drizzle-orm";
 import { archiveCloudWorkspace } from "../../router/cloud-workspace/archive";
-import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
 import { archiveEnvironment } from "../../router/environment/archive";
 import { isProductionDeployment } from "../sandbox/environment-build/deployment";
 

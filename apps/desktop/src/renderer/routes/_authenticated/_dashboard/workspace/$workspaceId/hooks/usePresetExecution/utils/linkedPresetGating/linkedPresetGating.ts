@@ -1,6 +1,7 @@
 import {
 	type AgentLaunchConfig,
 	findLinkedAgent,
+	isRetiredAgentLink,
 	runsGatedAgent,
 } from "renderer/lib/agent-launch-command";
 
@@ -22,6 +23,7 @@ export function isLinkedPresetLaunchable(
 	agents: readonly AgentLaunchConfig[] | undefined,
 	isAgentPresetEnabled: IsAgentPresetEnabled,
 ): boolean {
+	if (isRetiredAgentLink(preset, agents)) return false;
 	if (!isLinkedPresetVisible(preset.agentId, agents, isAgentPresetEnabled)) {
 		return false;
 	}

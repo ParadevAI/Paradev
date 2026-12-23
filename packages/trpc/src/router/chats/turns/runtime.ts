@@ -2,6 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { DevDefinition } from "@superset/dev-runtime/definition";
+import {
+	createStepModel,
+	DEFAULT_DEV_NAME,
+} from "@superset/dev-runtime/model/step";
+import { DEFAULT_ROLLOVER } from "@superset/dev-runtime/rollover";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
 import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
@@ -9,11 +15,20 @@ import { CHATS_BOX_API_PATH } from "./box-path";
 import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
 import { recoverAfterRestart } from "./cleanup";
 import { dockerBoxes } from "./docker-boxes";
-import { postDevMessage, settleTurn, type TurnDeps } from "./engine";
+import {
+	endStaleTurns,
+	postDevMessage,
+	settleTurn,
+	type TurnDeps,
+} from "./engine";
+import type { FunctionTurnDeps } from "./function-turn";
 import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
 import { inlineTurnRuns } from "./inline-runs";
-import { memoryBoxes, scriptedRunner } from "./scripted";
+import { withKeptStatus } from "./kept-status";
+import { endLostWork } from "./lost-work";
+import { memoryBoxes, scriptedReply, scriptedRunner } from "./scripted";
+import { memorySessionLogs, realtimeSessionLogs } from "./session-logs";
 import { gatewaySpeakUp } from "./speak-up";
 import { vercelBoxes } from "./vercel-boxes";
 import { workflowTaskRuns, workflowTurnRuns } from "./workflow-runs";
@@ -42,29 +57,90 @@ const DEV_KEYS_FILE = join(tmpdir(), "paradev-chats-box-keys.json");
  * the API still trust it. A deployment loads its pair from its environment.
  */
 async function developmentBoxKeys(): Promise<BoxKeys> {
-	try {
-		const saved = JSON.parse(await readFile(DEV_KEYS_FILE, "utf8")) as {
+	const saved = await readFile(DEV_KEYS_FILE, "utf8").catch(
+		(error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") return null;
+			throw error;
+		},
+	);
+	if (saved !== null) {
+		const { privateKey, publicKey } = JSON.parse(saved) as {
 			privateKey: string;
 			publicKey: string;
 		};
-		return await loadBoxKeys(saved.privateKey, saved.publicKey);
-	} catch {
-		const made = await generateBoxKeys();
-		await writeFile(
-			DEV_KEYS_FILE,
-			JSON.stringify({
-				privateKey: made.privateKeyText,
-				publicKey: made.publicKeyText,
-			}),
-			{ mode: 0o600 },
-		);
-		return made;
+		return await loadBoxKeys(privateKey, publicKey);
 	}
+	const made = await generateBoxKeys();
+	await writeFile(
+		DEV_KEYS_FILE,
+		JSON.stringify({
+			privateKey: made.privateKeyText,
+			publicKey: made.publicKeyText,
+		}),
+		{ mode: 0o600, flag: "wx" },
+	);
+	return made;
 }
 
 function processBoxKeys(): Promise<BoxKeys> {
 	state.keys ??= developmentBoxKeys();
 	return state.keys;
+}
+
+type StepModelKind = "scripted" | "dev" | "gateway";
+
+/**
+ * A function turn's model. With no key: the scripted reply where there is no
+ * box, else the keyless dev model, which runs tools in the box. With a key:
+ * the AI Gateway.
+ */
+async function stepModel(definition: DevDefinition, kind: StepModelKind) {
+	if (kind === "dev") {
+		return createStepModel({
+			tiers: definition.model.tiers,
+			gatewayKey: null,
+			faux: {
+				agentDir: join(tmpdir(), "dev-step-faux"),
+				devName: definition.instructions.identity?.name ?? DEFAULT_DEV_NAME,
+			},
+		});
+	}
+	if (kind === "scripted") {
+		return createStepModel({
+			tiers: definition.model.tiers,
+			gatewayKey: null,
+			script: { reply: scriptedReply },
+		});
+	}
+	return createStepModel({
+		modelId: definition.model.id,
+		tiers: definition.model.tiers,
+		gatewayKey: (await gatewayKey()) ?? null,
+	});
+}
+
+/**
+ * What function turns run on. Runs held in this process keep their sessions'
+ * logs here; durable runs keep them on the realtime service.
+ */
+function functionTurns(opts: {
+	inProcess: boolean;
+	model: StepModelKind;
+	rolloverTokens?: number;
+}): FunctionTurnDeps {
+	return {
+		...(opts.rolloverTokens
+			? { rollover: { ...DEFAULT_ROLLOVER, tokens: opts.rolloverTokens } }
+			: {}),
+		...(opts.inProcess
+			? memorySessionLogs()
+			: realtimeSessionLogs({
+					realtimeUrl: env.REALTIME_URL,
+					secret: env.AGENT_SESSION_SECRET,
+				})),
+		model: (definition) => stepModel(definition, opts.model),
+		apiUrl: new URL(CHATS_BOX_API_PATH, env.NEXT_PUBLIC_API_URL).toString(),
+	};
 }
 
 /** Development's runtime: turns run in this process against a scripted model. */
@@ -84,6 +160,7 @@ function scriptedRuntime(): TurnDeps {
 		fauxModel: true,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({ inProcess: true, model: "scripted" }),
 	};
 	return deps;
 }
@@ -100,17 +177,17 @@ function dockerRuntime(): TurnDeps {
 	const api = new URL(env.NEXT_PUBLIC_API_URL);
 	api.hostname = "host.docker.internal";
 	api.pathname = CHATS_BOX_API_PATH;
-	const boxes = dockerBoxes({
-		image: BOX_IMAGE,
-		upstreamUrl: api.toString(),
-	});
+	const boxes = withKeptStatus(
+		dockerBoxes({
+			image: BOX_IMAGE,
+			upstreamUrl: api.toString(),
+		}),
+	);
 	const durable = process.env.CHATS_TURN_RUNS === "workflow";
 	const deps: TurnDeps = {
 		boxes,
 		runner: httpRunner(processBoxKeys),
-		turnRuns: durable
-			? workflowTurnRuns(IDLE_TIMEOUT_MS)
-			: inlineTurnRuns(() => deps),
+		turnRuns: durable ? workflowTurnRuns() : inlineTurnRuns(() => deps),
 		...(durable ? { taskRuns: workflowTaskRuns() } : {}),
 		boxKeys: processBoxKeys,
 		boxApiUrl: boxes.boxApiUrl,
@@ -120,6 +197,11 @@ function dockerRuntime(): TurnDeps {
 			: undefined,
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({
+			inProcess: !durable,
+			model: env.VERCEL_AI_GATEWAY_KEY ? "gateway" : "dev",
+			rolloverTokens: env.DEV_ROLLOVER_TOKENS,
+		}),
 	};
 	return deps;
 }
@@ -152,15 +234,17 @@ function vercelRuntime(): TurnDeps | null {
 	if (!image || !privateKey || !publicKey) return null;
 	const api = new URL(env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL);
 	api.pathname = CHATS_BOX_API_PATH;
-	const boxes = vercelBoxes({
-		image,
-		region: BOX_REGION,
-		timeoutMs: BOX_TIMEOUT_MS,
-		vcpus: BOX_VCPUS,
-		boxApiUrl: api.toString(),
-		namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
-		api: devBoxSandboxApi(),
-	});
+	const boxes = withKeptStatus(
+		vercelBoxes({
+			image,
+			region: BOX_REGION,
+			timeoutMs: BOX_TIMEOUT_MS,
+			vcpus: BOX_VCPUS,
+			boxApiUrl: api.toString(),
+			namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
+			api: devBoxSandboxApi(),
+		}),
+	);
 	let keys: Promise<BoxKeys> | undefined;
 	const boxKeys = () => {
 		keys ??= loadBoxKeys(pem(privateKey), pem(publicKey));
@@ -169,7 +253,7 @@ function vercelRuntime(): TurnDeps | null {
 	return {
 		boxes,
 		runner: httpRunner(boxKeys),
-		turnRuns: workflowTurnRuns(IDLE_TIMEOUT_MS),
+		turnRuns: workflowTurnRuns(),
 		// The job that sweeps tasks runs in production only.
 		taskRuns: workflowTaskRuns(env.VERCEL_ENV === "production"),
 		boxKeys,
@@ -178,6 +262,7 @@ function vercelRuntime(): TurnDeps | null {
 		speakUp: gatewaySpeakUp(gatewayKey),
 		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
+		functionTurns: functionTurns({ inProcess: false, model: "gateway" }),
 	};
 }
 
@@ -203,6 +288,11 @@ export function chatsTurnRuntime(): TurnDeps | null {
 			void recoverAfterRestart(state.runtime).catch((error: unknown) =>
 				console.error("[chats] turns were not recovered:", error),
 			);
+		} else if (state.runtime && env.NODE_ENV === "development") {
+			// A local workflow world can lose its runs with the machine; no scheduled sweep runs here.
+			void endStaleTurns(state.runtime).catch((error: unknown) =>
+				console.error("[chats] queued turns were not picked up:", error),
+			);
 		}
 	}
 	return state.runtime;
@@ -219,11 +309,16 @@ export function rearmChatTasks() {
 	);
 }
 
-/** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
+/**
+ * For a schedule: tasks whose durable run is missing get one, and turns
+ * whose run was lost are ended.
+ */
 export async function armMissedChatTasks() {
 	const runtime = chatsTurnRuntime();
-	if (!runtime) return { handled: 0, failed: 0 };
-	const result = await armMissedTasks(runtime);
+	if (!runtime) return { handled: 0, failed: 0, lostTurns: 0 };
+	const lostTurns = await endStaleTurns(runtime);
+	await endLostWork(runtime);
+	const result = { ...(await armMissedTasks(runtime)), lostTurns };
 	if (result.failed > 0) {
 		throw new Error(
 			`${result.failed} tasks were not handled, ${result.handled} were`,

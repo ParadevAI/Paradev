@@ -153,6 +153,14 @@ msgstr "{0, plural, one {코멘트 #개} other {코멘트 #개}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {커밋 #개} other {커밋 #개}}"
 
+#. placeholder {0}: counts.failed
+msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
+msgstr "{0, plural, other {#개는 완료하지 못했습니다.}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
+msgstr "{0, plural, other {이벤트 #개가 들어왔습니다: {sources}.}}"
+
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {기존 테마 #개가 업데이트되었습니다} other {기존 테마 #개가 업데이트되었습니다}}"
@@ -196,6 +204,10 @@ msgstr "{0, plural, other {라벨 #개}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {로그인 #개} other {로그인 #개}}"
+
+#. placeholder {0}: counts.skipped
+msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
+msgstr "{0, plural, other {#개는 할 일이 없었습니다.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -264,6 +276,10 @@ msgstr "{0, plural, one {세션 #개 실행 중} other {세션 #개 실행 중}}
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#개 건너뜀} other {#개 건너뜀}}"
 
+#. placeholder {0}: counts.working
+msgid "{0, plural, one {# still running.} other {# still running.}}"
+msgstr "{0, plural, other {#개는 아직 진행 중입니다.}}"
+
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, other {서브 에이전트 #개}}"
@@ -319,6 +335,10 @@ msgstr "{0, plural, one {워크스페이스 #개를 삭제하지 못했습니다
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {워크스페이스 #개 만드는 중...} other {워크스페이스 #개 만드는 중...}}"
 
+#. placeholder {0}: pending?.expiredCount ?? 0
+msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
+msgstr "{0, plural, one {보관된 워크스페이스 #개를 지금 삭제할까요?} other {보관된 워크스페이스 #개를 지금 삭제할까요?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {자동화 #개를 영구적으로 삭제할까요?} other {자동화 #개를 영구적으로 삭제할까요?}}"
@@ -350,6 +370,10 @@ msgstr "{0, plural, one {차이가 잘렸습니다 — 호스트에 #줄 더 있
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {포트 #개를 닫지 못했습니다} other {포트 #개를 닫지 못했습니다}}"
+
+#. placeholder {0}: counts.did
+msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
+msgstr "{0, plural, other {#개는 직접 처리했습니다.}}"
 
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
@@ -396,6 +420,10 @@ msgstr "{0, plural, one {워크스페이스 #개 실행} other {워크스페이�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {#줄 더 보기} other {#줄 더 보기}}"
+
+#. placeholder {0}: counts.total
+msgid "{0, plural, one {Show all # events} other {Show all # events}}"
+msgstr "{0, plural, other {이벤트 #개 모두 보기}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -540,6 +568,11 @@ msgstr "{0}이(가) 이 컴퓨터에는 설정되어 있지만 계정에는 없�
 msgid "{0} is working on it"
 msgstr "{0}이(가) 작업 중입니다"
 
+#. Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'
+#. placeholder {0}: formatAge(2 * now - pendingDeleteAt, now)
+msgid "{0} left"
+msgstr "{0} 남음"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0}개 더 있습니다. 검색어를 좁혀 보세요"
@@ -658,14 +691,6 @@ msgstr "{0}: 기기 오프라인"
 msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Paradev 트레이 메뉴 > Host Service > Restart를 사용해 보세요."
 
-#. placeholder {0}: agent.name
-msgid "{0}'s memory"
-msgstr "{0}의 메모리"
-
-#. placeholder {0}: agent.name
-msgid "{0}'s plugins"
-msgstr "{0}의 플러그인"
-
 #. placeholder {0}: String(met)
 #. placeholder {1}: String(gaps.length)
 msgid "{0}/{1}"
@@ -698,6 +723,9 @@ msgstr "전체 비용의 {0}% · 토큰 {1}개 · * API 정가 기준"
 
 msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
 msgstr "{account}에서 저장된 로그인을 더 이상 허용하지 않습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
+
+msgid "{activeTriggers, plural, one {# active} other {# active}}"
+msgstr "{activeTriggers, plural, other {#개 활성}}"
 
 msgid "{actor} added the label {label}"
 msgstr "{actor} 님이 라벨 {label}을(를) 추가했습니다"
@@ -1025,6 +1053,9 @@ msgstr "{count}개의 호스트가 이 앱보다 오래된 호스트 서비스�
 msgid "{count} selected"
 msgstr "{count}개 선택됨"
 
+msgid "{count} today"
+msgstr "오늘 {count}개"
+
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "변수 {count}개를 저장할 수 없습니다. 강조 표시된 행을 확인하세요"
 
@@ -1043,12 +1074,6 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
-msgid "{days, plural, one {Deleted # day after archiving} other {Deleted # days after archiving}}"
-msgstr "{days, plural, one {보관 후 #일이 지나면 삭제됩니다} other {보관 후 #일이 지나면 삭제됩니다}}"
-
-msgid "{days, plural, one {Workspaces on your devices are deleted # day after archiving} other {Workspaces on your devices are deleted # days after archiving}}"
-msgstr "{days, plural, one {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #일이 지나면 삭제됩니다}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1064,6 +1089,12 @@ msgstr "{daysLeft, plural, other {#일 남음}}"
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.} other {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.}}"
 
+msgid "{dev} couldn't finish"
+msgstr "{dev} 작업을 마치지 못함"
+
+msgid "{dev} is working…"
+msgstr "{dev} 작업 중…"
+
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
@@ -1072,6 +1103,9 @@ msgstr "{devName}이(가) 지금 시작하고 그때 알려 줍니다"
 
 msgid "{devName} starts then"
 msgstr "{devName}이(가) 그때 시작합니다"
+
+msgid "{devs, plural, one {# Dev} other {# Devs}}"
+msgstr "{devs, plural, other {Dev #개}}"
 
 msgid "{displayName} is connected"
 msgstr "{displayName} 연결됨"
@@ -1157,12 +1191,6 @@ msgstr "{hostName}이(가) 오프라인입니다"
 
 msgid "{hotkeyText} to hide"
 msgstr "{hotkeyText}로 숨기기"
-
-msgid "{hours, plural, one {Deleted # hour after archiving} other {Deleted # hours after archiving}}"
-msgstr "{hours, plural, one {보관 후 #시간이 지나면 삭제됩니다} other {보관 후 #시간이 지나면 삭제됩니다}}"
-
-msgid "{hours, plural, one {Workspaces on your devices are deleted # hour after archiving} other {Workspaces on your devices are deleted # hours after archiving}}"
-msgstr "{hours, plural, one {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다} other {내 기기의 워크스페이스는 보관 후 #시간이 지나면 삭제됩니다}}"
 
 msgid "{hours} hours per seat each month"
 msgstr "좌석당 매월 {hours}시간"
@@ -1250,8 +1278,14 @@ msgstr "{minutes}분"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}분 {rest}초"
 
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, other {외 #개}}"
+
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
+
+msgid "{n} from {from}"
+msgstr "{from}에서 {n}개"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
@@ -1261,6 +1295,9 @@ msgstr "{name} 계정"
 
 msgid "{name} asks"
 msgstr "{name}이(가) 요청함"
+
+msgid "{name} belongs to the group and uses no one's plugins."
+msgstr "{name}은(는) 그룹에 속해 있어 누구의 플러그인도 사용하지 않습니다."
 
 msgid "{name} can't take messages now."
 msgstr "{name}은(는) 지금 메시지를 받을 수 없습니다."
@@ -1331,6 +1368,9 @@ msgstr "{name} 중지됨"
 msgid "{name} stopped and can't take messages."
 msgstr "{name}이(가) 중지되어 메시지를 받을 수 없습니다."
 
+msgid "{name} uses no plugins yet."
+msgstr "{name}은(는) 아직 플러그인을 사용하지 않습니다."
+
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
 
@@ -1372,6 +1412,9 @@ msgstr "{openCount}개 열림"
 
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {작업 #개}}"
+
+msgid "{openTasks, plural, one {# open} other {# open}}"
+msgstr "{openTasks, plural, other {#개 진행 전}}"
 
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS}는 반대로 동작합니다."
@@ -1416,6 +1459,9 @@ msgstr "검사 {total}개 중 {pending}개 실행 중"
 msgid "{pending} of {total} checks running"
 msgstr "검사 {total}개 중 {pending}개 실행 중"
 
+msgid "{people, plural, one {# person} other {# people}}"
+msgstr "{people, plural, other {#명}}"
+
 msgid "{percent} used"
 msgstr "{percent} 사용됨"
 
@@ -1433,6 +1479,9 @@ msgstr "이 배포에는 {plugin}의 OAuth 클라이언트가 아직 구성되�
 
 msgid "{plugin} is no longer installed."
 msgstr "{plugin}이(가) 더 이상 설치되어 있지 않습니다."
+
+msgid "{plugins, plural, one {# in use} other {# in use}}"
+msgstr "{plugins, plural, other {#개 사용 중}}"
 
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
@@ -1587,6 +1636,9 @@ msgstr "{threshold, plural, other {에이전트 PR # 건 머지}}"
 
 msgid "{title} (copy)"
 msgstr "{title} (사본)"
+
+msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
+msgstr "{toldCount, plural, other {#개를 알려 드렸습니다: {toldTitles}.}}"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
@@ -1759,6 +1811,9 @@ msgstr "+{hiddenCount}"
 
 msgid "+{hiddenCount} earlier"
 msgstr "이전 +{hiddenCount}개"
+
+msgid "+{more} more"
+msgstr "외 {more}개"
 
 #. placeholder {0}: remoteHost.name
 msgid "<0>{0}</0> isn't connected to the Paradev relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
@@ -2151,6 +2206,9 @@ msgstr "동작"
 msgid "Actions for {0}"
 msgstr "{0} 작업"
 
+msgid "Actions for {title}"
+msgstr "{title} 작업"
+
 msgid "Active"
 msgstr "활성"
 
@@ -2241,9 +2299,6 @@ msgstr "준비된 Dev 추가"
 
 msgid "Add a short summary…"
 msgstr "짧은 요약 추가…"
-
-msgid "Add a task to this chat"
-msgstr "이 채팅에 작업 추가"
 
 msgid "Add account"
 msgstr "계정 추가"
@@ -2492,6 +2547,9 @@ msgstr "{where}에 파일 1개를 추가했습니다"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "프롬프트와 함께 실행할 때만 추가됩니다, 예: <0>--</0>, <1>--prompt</1>, <2>-i</2>."
+
+msgid "Added the trigger “{name}”"
+msgstr "“{name}” 트리거를 추가했습니다"
 
 msgid "Added to agent input"
 msgstr "에이전트 입력란에 추가됨"
@@ -2760,6 +2818,9 @@ msgstr "모든 커밋"
 #. placeholder {0}: members.length
 msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
 msgstr "멤버 {0}명 전원의 모든 데이터가 영구적으로 삭제되며, 되돌릴 수 없습니다."
+
+msgid "All Devs"
+msgstr "모든 Dev"
 
 msgid "All downloads"
 msgstr "모든 다운로드"
@@ -3334,7 +3395,9 @@ msgstr "보관됨 · {0}"
 msgid "Archived \"{0}\""
 msgstr "\"{0}\"을(를) 보관했습니다"
 
+#. The placeholder is a relative time in the past, such as '3 hours ago'
 #. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
+#. placeholder {0}: formatRelativeTime(archivedAt, now)
 msgid "Archived {0}"
 msgstr "보관됨 {0}"
 
@@ -3349,9 +3412,6 @@ msgstr "환경 보관 완료"
 msgctxt "Paradev tool"
 msgid "Archived page"
 msgstr "페이지 보관 완료"
-
-msgid "Archived shown"
-msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
 msgid "Archived workspace"
@@ -3415,6 +3475,18 @@ msgstr "오름차순"
 #. placeholder {0}: dev.name
 msgid "Ask {0} to restart"
 msgstr "{0}에게 다시 시작 요청"
+
+msgid "Ask {devName} in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "채팅에서 {devName}에게 Slack 채널을 지켜보거나 매일 아침 할 일을 요청하면 여기에 표시됩니다."
+
+msgid "Ask {devName} in the chat, and it adds them here."
+msgstr "채팅에서 {devName}에게 요청하면 여기에 추가됩니다."
+
+msgid "Ask a Dev in the chat to watch a Slack channel or to do something every morning, and it shows here."
+msgstr "채팅에서 Dev에게 Slack 채널을 지켜보거나 매일 아침 할 일을 요청하면 여기에 표시됩니다."
+
+msgid "Ask a Dev in the chat, and it adds them here."
+msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
 
 msgid "Ask a member to add you to this channel"
 msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
@@ -3799,6 +3871,9 @@ msgstr "페이지로 돌아가기"
 
 msgid "Back to the leaderboard"
 msgstr "리더보드로 돌아가기"
+
+msgid "Back to triggers"
+msgstr "트리거로 돌아가기"
 
 msgid "Backed by"
 msgstr "투자자"
@@ -4515,6 +4590,9 @@ msgstr "변경 실패율이 두 분기 연속으로 사람이 하던 시절의 �
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "환경 설정 변경 완료"
+
+msgid "Changed the trigger “{name}”"
+msgstr "“{name}” 트리거를 변경했습니다"
 
 msgid "Changelog"
 msgstr "변경 로그"
@@ -5450,6 +5528,9 @@ msgstr "댓글"
 msgid "Comments could not be loaded"
 msgstr "댓글을 불러올 수 없습니다"
 
+msgid "Comments on tasks"
+msgstr "작업에 달린 댓글"
+
 msgid "Commit"
 msgstr "커밋"
 
@@ -6262,6 +6343,9 @@ msgstr "템플릿을 다운로드할 수 없습니다. 인터넷 연결을 확�
 msgid "Could not duplicate this page"
 msgstr "이 페이지를 복제할 수 없습니다"
 
+msgid "Could not finish"
+msgstr "완료하지 못함"
+
 msgid "Could not forget {domain}"
 msgstr "{domain}을(를) 잊지 못했습니다"
 
@@ -6559,11 +6643,17 @@ msgstr "그룹 색상을 바꿀 수 없습니다"
 msgid "Couldn't change the machine size: {0}"
 msgstr "머신 크기를 변경하지 못했습니다: {0}"
 
+msgid "Couldn't change the trigger"
+msgstr "트리거를 변경할 수 없습니다"
+
 msgid "Couldn't check"
 msgstr "확인할 수 없음"
 
 msgid "Couldn't check the move"
 msgstr "옮기기를 확인하지 못했습니다"
+
+msgid "Couldn't check this device's archived workspaces. The setting was not changed."
+msgstr "이 기기의 보관된 워크스페이스를 확인할 수 없습니다. 설정은 변경되지 않았습니다."
 
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
@@ -6628,6 +6718,9 @@ msgstr "옮기기를 끝내지 못했습니다"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "이 채팅의 옮기기 상태를 알 수 없습니다. 옮겨지지 않았다면 원래 워크스페이스에 그대로 있습니다."
 
+msgid "Couldn't find the message"
+msgstr "메시지를 찾을 수 없습니다"
+
 msgid "Couldn’t finish deleting workspaces"
 msgstr "워크스페이스 삭제를 끝내지 못했습니다"
 
@@ -6649,6 +6742,9 @@ msgstr "{filename}을(를) 불러올 수 없습니다"
 #. placeholder {0}: configsQuery.error instanceof Error ? configsQuery.error.message : hostServiceUnavailableMessage
 msgid "Couldn't load agent settings: {0}"
 msgstr "에이전트 설정을 불러오지 못했습니다: {0}"
+
+msgid "Couldn't load archived cloud workspaces."
+msgstr "보관된 클라우드 워크스페이스를 불러올 수 없습니다."
 
 #. placeholder {0}: loadError.message
 msgid "Couldn't load automation: {0}"
@@ -6684,6 +6780,12 @@ msgstr "실행 기록을 불러오지 못했습니다"
 msgid "Couldn't load the Devs."
 msgstr "Dev를 불러오지 못했습니다."
 
+msgid "Couldn't load the events."
+msgstr "이벤트를 불러올 수 없습니다."
+
+msgid "Couldn't load the triggers."
+msgstr "트리거를 불러올 수 없습니다."
+
 msgid "Couldn't load this chat's messages."
 msgstr "이 채팅의 메시지를 불러오지 못했습니다."
 
@@ -6707,9 +6809,6 @@ msgstr "플러그인을 불러오지 못했습니다."
 
 msgid "Couldn't load your profile, so editing is disabled."
 msgstr "프로필을 불러오지 못해 편집이 비활성화되었습니다."
-
-msgid "Couldn't load your tasks."
-msgstr "작업을 불러오지 못했습니다."
 
 msgid "Couldn't mark ready for review"
 msgstr "리뷰 준비 완료로 표시할 수 없습니다"
@@ -6809,9 +6908,6 @@ msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
-
-msgid "Couldn't restore \"{workspaceName}\""
-msgstr "\"{workspaceName}\"을(를) 복원하지 못했습니다"
 
 msgid "Couldn't save"
 msgstr "저장하지 못했습니다"
@@ -7554,6 +7650,9 @@ msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다.
 msgid "Delete archived workspaces"
 msgstr "보관한 워크스페이스 삭제"
 
+msgid "Delete archived workspaces on this device"
+msgstr "이 기기의 보관된 워크스페이스 삭제"
+
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "명령 {0} 삭제"
@@ -7566,6 +7665,9 @@ msgstr "삭제 실패"
 
 msgid "Delete file"
 msgstr "파일 삭제"
+
+msgid "Delete forever"
+msgstr "영구 삭제"
 
 msgid "Delete group"
 msgstr "그룹 삭제"
@@ -7697,9 +7799,6 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-msgid "Deleted a minute after archiving"
-msgstr "보관 후 1분이 지나면 삭제됩니다"
-
 msgctxt "Paradev tool"
 msgid "Deleted automation"
 msgstr "자동화 삭제 완료"
@@ -7773,6 +7872,9 @@ msgstr "조직을 삭제하는 중..."
 msgctxt "Paradev tool"
 msgid "Deleting page"
 msgstr "페이지 삭제 중"
+
+msgid "Deleting soon"
+msgstr "곧 삭제됨"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -7871,9 +7973,6 @@ msgstr "세부 정보"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "여기서는 세부 정보를 볼 수 없지만 링크는 열립니다."
-
-msgid "Details, or @ an issue or pull request"
-msgstr "세부 정보, 또는 @로 이슈나 풀 리퀘스트 지정"
 
 msgid "Detect your physical location"
 msgstr "실제 위치 감지"
@@ -8484,7 +8583,7 @@ msgstr "{name} ×{tier} 획득"
 msgid "Edit"
 msgstr "편집"
 
-#. placeholder {0}: agent.name
+#. placeholder {0}: dev.name
 msgid "Edit {0}"
 msgstr "{0} 편집"
 
@@ -8502,6 +8601,9 @@ msgstr "환경 변수 편집"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "파일은 묻지 않고 편집하고 명령 전에는 확인"
+
+msgid "Edit group"
+msgstr "그룹 편집"
 
 msgid "Edit message"
 msgstr "메시지 편집"
@@ -8763,6 +8865,12 @@ msgstr "이벤트 로그"
 msgid "Event triggered"
 msgstr "이벤트로 트리거됨"
 
+msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
+msgstr "이벤트는 {onlyDevName}에게 전달됩니다. 사람이 필요할 때만 메시지를 보냅니다."
+
+msgid "Events go to the Dev that owns the trigger."
+msgstr "이벤트는 트리거를 소유한 Dev에게 전달됩니다."
+
 msgid "Every {day}"
 msgstr "매주 {day}"
 
@@ -8876,9 +8984,6 @@ msgstr "기존 리포지토리 경로"
 
 msgid "Existing repo path on {hostName}"
 msgstr "{hostName}의 기존 리포지토리 경로"
-
-msgid "Existing task"
-msgstr "기존 작업"
 
 msgid "Existing worktrees under the old path will be orphaned. You can re-import them from the worktrees flow."
 msgstr "기존 경로 아래의 worktree는 연결이 끊깁니다. worktree 흐름에서 다시 가져올 수 있습니다."
@@ -9059,6 +9164,7 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
 #. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
 msgid "Failed to archive \"{name}\": {0}"
 msgstr "\"{name}\" 보관 실패: {0}"
@@ -9614,6 +9720,9 @@ msgstr "@{normalizedSearch}(으)로 필터링"
 
 msgid "Filter by author: {label}"
 msgstr "작성자별 필터: {label}"
+
+msgid "Filter by Dev"
+msgstr "Dev로 필터"
 
 msgid "Filter by project: {label}"
 msgstr "프로젝트로 필터링: {label}"
@@ -10339,6 +10448,9 @@ msgstr "홈으로"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "처음 실행 단계를 다시 진행합니다. 프로젝트와 설정은 그대로 유지됩니다."
 
+msgid "Go to Archived"
+msgstr "보관됨으로 이동"
+
 msgid "Go to home"
 msgstr "홈으로 이동"
 
@@ -10390,9 +10502,6 @@ msgstr "녹색/적색(제2색맹)"
 
 msgid "Grepped"
 msgstr "Grep 실행함"
-
-msgid "Group"
-msgstr "그룹"
 
 msgid "Group actions"
 msgstr "그룹 작업"
@@ -10447,6 +10556,9 @@ msgstr "에이전트에게 넘기는 중…"
 
 msgid "Handle"
 msgstr "핸들"
+
+msgid "Handled"
+msgstr "처리함"
 
 msgid "Happened"
 msgstr "달성함"
@@ -10535,6 +10647,9 @@ msgstr "상세 정보 숨기기"
 
 msgid "Hide emails"
 msgstr "이메일 숨기기"
+
+msgid "Hide events"
+msgstr "이벤트 숨기기"
 
 msgid "Hide file tree"
 msgstr "파일 트리 숨기기"
@@ -11571,6 +11686,9 @@ msgstr "댓글과 기록도 함께 삭제됩니다."
 
 msgid "Its connected accounts were disconnected."
 msgstr "연결된 계정의 연결이 해제되었습니다."
+
+msgid "Its events no longer go to the Dev. To only stop it for a while, pause it."
+msgstr "이 트리거의 이벤트가 더 이상 Dev에게 전달되지 않습니다. 잠시만 멈추려면 일시 중지하세요."
 
 msgid "Its instructions"
 msgstr "이 Dev의 지침"
@@ -12660,6 +12778,9 @@ msgstr "설정 → 에이전트에서 계정 관리"
 msgid "Manage accounts…"
 msgstr "계정 관리…"
 
+msgid "Manage connected accounts"
+msgstr "연결된 계정 관리"
+
 msgid "Manage environment"
 msgstr "환경 관리"
 
@@ -12746,6 +12867,9 @@ msgstr "마크다운 스타일"
 
 msgid "Marked as viewed"
 msgstr "확인함으로 표시됨"
+
+msgid "Marked it done"
+msgstr "완료로 표시함"
 
 msgid "Marked ready, but couldn't refresh PR state. Try again in a moment"
 msgstr "준비 완료로 표시했지만 PR 상태를 새로 고칠 수 없습니다. 잠시 후 다시 시도하세요"
@@ -13251,6 +13375,9 @@ msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 msgid "Moved {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮겼습니다"
 
+msgid "Moved it back to To do"
+msgstr "'할 일'로 되돌림"
+
 msgid "Moving {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮기는 중"
 
@@ -13502,6 +13629,12 @@ msgstr "새 이슈"
 
 msgid "New layout"
 msgstr "새 레이아웃"
+
+msgid "New message in {places}"
+msgstr "{places}의 새 메시지"
+
+msgid "New message with “{text}” in {places}"
+msgstr "{places}에서 “{text}”이(가) 포함된 새 메시지"
 
 msgid "New page"
 msgstr "새 페이지"
@@ -14298,6 +14431,9 @@ msgstr "토큰을 찾을 수 없습니다. 다시 시도하세요."
 msgid "No triggers"
 msgstr "트리거 없음"
 
+msgid "No triggers yet"
+msgstr "아직 트리거가 없습니다"
+
 msgid "No Updates"
 msgstr "업데이트 없음"
 
@@ -14382,11 +14518,14 @@ msgstr "그 때문에 리뷰 방식을 바꾸는 사람은 없습니다."
 msgid "None"
 msgstr "없음"
 
+msgid "None active"
+msgstr "활성 항목 없음"
+
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
 
-msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
-msgstr "아직 없습니다. GitHub, Linear, Gmail 등을 주면 내 계정으로 작업할 수 있습니다."
+msgid "None yet"
+msgstr "아직 없음"
 
 msgid "None. This is the floor."
 msgstr "없음. 여기가 바닥입니다."
@@ -14525,6 +14664,12 @@ msgstr "참고"
 msgid "Notes"
 msgstr "노트"
 
+msgid "Nothing archived"
+msgstr "보관된 항목 없음"
+
+msgid "Nothing came in yet."
+msgstr "아직 들어온 이벤트가 없습니다."
+
 msgid "Nothing finished yet."
 msgstr "아직 완료된 작업이 없습니다."
 
@@ -14543,17 +14688,20 @@ msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}에는 아무것도 없습니다."
 
+msgid "Nothing needed"
+msgstr "할 일 없음"
+
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
+
+msgid "Nothing open"
+msgstr "남은 작업 없음"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "최근 30일 동안 게시된 사용량이 아직 없습니다. 이 기기의 사용량이 동기화되면 <0>{handle}</0>(으)로 게시되며 순위가 표시됩니다."
 
 msgid "Nothing to connect: it works on its own."
 msgstr "연결할 것이 없습니다. 단독으로 작동합니다."
-
-msgid "Nothing to do in this chat yet."
-msgstr "이 채팅에는 아직 할 일이 없습니다."
 
 msgid "Nothing to do. Add a task from any chat's plus menu."
 msgstr "할 일이 없습니다. 아무 채팅의 더하기 메뉴에서 작업을 추가하세요."
@@ -14773,8 +14921,17 @@ msgstr "온라인"
 msgid "Online Now"
 msgstr "현재 접속 중"
 
+msgid "Only {name}'s owner can change these."
+msgstr "{name}의 소유자만 이것을 변경할 수 있습니다."
+
+msgid "Only {name}'s owner can see and change what it uses."
+msgstr "{name}이(가) 사용하는 것은 소유자만 보고 변경할 수 있습니다."
+
 msgid "Only {organizationName} admins can invite new people"
 msgstr "{organizationName} 관리자만 새 사람을 초대할 수 있습니다"
+
+msgid "Only a Dev's owner can read what it remembers."
+msgstr "Dev가 기억하는 내용은 Dev 소유자만 읽을 수 있습니다."
 
 msgid "Only an organization owner can change the plan."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
@@ -16096,6 +16253,9 @@ msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "자동화 일시 중지 완료"
 
+msgid "Paused the trigger “{name}”"
+msgstr "“{name}” 트리거를 일시 중지했습니다"
+
 msgid "Paused when Paradev closed"
 msgstr "Paradev가 종료되어 일시 중지됨"
 
@@ -16415,10 +16575,6 @@ msgstr "플러그인 마켓플레이스"
 
 msgid "Plugins"
 msgstr "플러그인"
-
-#. placeholder {0}: dev.name
-msgid "Plugins for {0}"
-msgstr "{0}용 플러그인"
 
 msgid "Plugins it can use as you"
 msgstr "나를 대신해 사용할 수 있는 플러그인"
@@ -17684,6 +17840,9 @@ msgstr "{name}을(를) 제거할까요?"
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo}을(를) 제거할까요? 여기서 동기화된 모든 플러그인이 조직과 설치한 모든 구성원에게서 제거됩니다."
 
+msgid "Remove {title}?"
+msgstr "{title}을(를) 제거할까요?"
+
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber}을(를) 머지 대기열에서 제거할까요?"
 
@@ -17812,6 +17971,9 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "페이지 저장소 제거 완료"
 
+msgid "Removed the trigger “{name}”"
+msgstr "“{name}” 트리거를 제거했습니다"
+
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "워크스페이스 공유 제거 완료"
@@ -17876,6 +18038,9 @@ msgstr "세션 이름 변경"
 
 msgid "rename the branch"
 msgstr "브랜치 이름을 변경할"
+
+msgid "Rename the group, or delete it for everyone."
+msgstr "그룹 이름을 바꾸거나 모두에게서 그룹을 삭제합니다."
 
 msgid "Rename workspace"
 msgstr "워크스페이스 이름 변경"
@@ -18285,9 +18450,6 @@ msgstr "이 버전을 복원할까요?"
 msgid "Restore width"
 msgstr "너비 복원"
 
-msgid "Restore workspace"
-msgstr "워크스페이스 복원"
-
 msgid "Restored"
 msgstr "복원됨"
 
@@ -18323,6 +18485,9 @@ msgstr "페이지 복원 완료"
 msgctxt "Paradev tool"
 msgid "Restored workspace"
 msgstr "워크스페이스 복원 완료"
+
+msgid "Restoring \"{name}\"…"
+msgstr "\"{name}\"을(를) 복원하는 중…"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
@@ -18387,6 +18552,9 @@ msgstr "자동화 재개 완료"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "채팅 세션 재개 완료"
+
+msgid "Resumed the trigger “{name}”"
+msgstr "“{name}” 트리거를 재개했습니다"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -19230,9 +19398,6 @@ msgstr "워크스페이스 검색…"
 msgid "Search your meeting notes"
 msgstr "회의 노트 검색"
 
-msgid "Search your Paradev tasks"
-msgstr "Paradev 작업 검색"
-
 msgid "Search your workspaces and open one, or start a new workspace"
 msgstr "워크스페이스를 검색해 열거나 새 워크스페이스를 시작합니다"
 
@@ -19984,6 +20149,9 @@ msgstr "모든 변경 보기"
 msgid "Show all comments"
 msgstr "모든 댓글 표시"
 
+msgid "Show all Devs"
+msgstr "모든 Dev 표시"
+
 msgid "Show all lines"
 msgstr "모든 줄 표시"
 
@@ -19992,9 +20160,6 @@ msgstr "모든 모델 보기"
 
 msgid "Show Apple's installer"
 msgstr "Apple 설치 프로그램 보기"
-
-msgid "Show archived"
-msgstr "보관된 항목 표시"
 
 msgid "Show Borders"
 msgstr "테두리 표시"
@@ -20083,6 +20248,9 @@ msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `paradev --
 msgid "Show more"
 msgstr "더 보기"
 
+msgid "Show older events"
+msgstr "이전 이벤트 보기"
+
 msgid "Show on Sidebar"
 msgstr "사이드바에 표시"
 
@@ -20139,6 +20307,9 @@ msgstr "워크스페이스 활동 표시"
 
 msgid "showArrow opt-in"
 msgstr "showArrow 선택 사용"
+
+msgid "Showing {pickedName}, filter by Dev"
+msgstr "{pickedName} 표시 중, Dev로 필터"
 
 msgid "Shown in launchers and this list."
 msgstr "실행기와 이 목록에 표시됩니다."
@@ -20929,6 +21100,9 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "채팅 세션 시작 완료"
 
+msgid "Started it"
+msgstr "시작함"
+
 msgid "starting"
 msgstr "시작 중"
 
@@ -21484,6 +21658,9 @@ msgstr "새 에이전트 세션부터 적용됩니다."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "평소보다 오래 걸리고 있습니다. 화면을 나가도 계속 진행됩니다."
 
+msgid "Talk about this"
+msgstr "이야기하기"
+
 msgid "Talk to Paradev"
 msgstr "Paradev에 문의하기"
 
@@ -21535,6 +21712,9 @@ msgstr "작업 제목"
 
 msgid "Task tracker updated"
 msgstr "작업 관리 위치가 업데이트되었습니다"
+
+msgid "Task updates"
+msgstr "작업 업데이트"
 
 msgid "Tasks"
 msgstr "작업"
@@ -22332,6 +22512,9 @@ msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으�
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
 
+msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
+msgstr "새 기한을 넘겼으므로 이 기기가 몇 분 안에 해당 폴더를 삭제합니다. 브랜치는 유지되고 커밋되지 않은 변경 사항은 저장됩니다. git이 무시하는 파일은 사라집니다."
+
 msgid "They run on the subscriptions and keys you already have."
 msgstr "이미 가지고 있는 구독과 키로 실행됩니다."
 
@@ -23026,6 +23209,9 @@ msgstr "세션당 토큰, 최근 30일"
 msgid "Tokens stay off your machine"
 msgstr "토큰은 내 머신에 남지 않습니다"
 
+msgid "Told the chat"
+msgstr "채팅에 알림"
+
 msgid "Tomorrow"
 msgstr "내일"
 
@@ -23191,6 +23377,12 @@ msgstr "Teams 채널 메시지에서 자동화를 트리거합니다."
 msgid "Triggers"
 msgstr "트리거"
 
+msgid "Triggers require the Pro plan."
+msgstr "트리거에는 Pro 플랜이 필요합니다."
+
+msgid "Triggers run on accounts you connect."
+msgstr "트리거는 연결한 계정에서 실행됩니다."
+
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "일상적인 작업에서는 사실이지만, 까다로운 리팩터링에서는 아직입니다."
 
@@ -23238,9 +23430,6 @@ msgstr "터널 연결됨"
 
 msgid "Turn Fast mode on or off"
 msgstr "빠른 모드 켜기 또는 끄기"
-
-msgid "Turn into task"
-msgstr "작업으로 만들기"
 
 msgid "Turn it back on in Settings → General."
 msgstr "설정 → 일반에서 다시 켤 수 있습니다."
@@ -23327,6 +23516,9 @@ msgstr "V2 터미널 패널에 사용하는 타이포그래피와 커서 동작�
 
 msgid "Typography used in V2 editors and diff views."
 msgstr "V2 편집기와 차이 보기에 사용하는 타이포그래피입니다."
+
+msgid "Ultrafast"
+msgstr "초고속"
 
 msgid "Unable to check for updates. Please check your internet connection."
 msgstr "업데이트를 확인할 수 없습니다. 인터넷 연결을 확인해 주세요."
@@ -24327,6 +24519,9 @@ msgstr "웹 가져오기"
 msgid "Web Search"
 msgstr "웹 검색"
 
+msgid "Webhook"
+msgstr "웹훅"
+
 msgid "Webhook trigger not found"
 msgstr "웹훅 트리거를 찾을 수 없습니다"
 
@@ -24403,9 +24598,6 @@ msgstr "{0}가 무엇이고, 누가 만들며, 누구를 위한 것인지. 코�
 msgid "What {name} did"
 msgstr "{name}이(가) 한 일"
 
-msgid "What {name} remembers"
-msgstr "{name}이(가) 기억하는 것"
-
 msgid "What are the benefits?"
 msgstr "복리후생은 어떤가요?"
 
@@ -24448,9 +24640,6 @@ msgstr "Paradev란?"
 msgid "What is wrong?"
 msgstr "무엇이 문제인가요?"
 
-msgid "What it can use as you."
-msgstr "나를 대신해 사용할 수 있는 것."
-
 msgid "What it can use as you. It uses your accounts, also when someone else asks it in a group."
 msgstr "나를 대신해 사용할 수 있는 것. 그룹에서 다른 사람이 요청할 때도 내 계정을 사용합니다."
 
@@ -24460,14 +24649,11 @@ msgstr "하는 일"
 msgid "What it does, and how you want it to work"
 msgstr "무엇을 하고 어떻게 일하길 원하는지"
 
-msgid "What it has written down to remember."
-msgstr "기억하려고 적어 둔 내용."
-
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 이를 따릅니다."
 
-msgid "What needs doing"
-msgstr "해야 할 일"
+msgid "What it keeps"
+msgstr "기억하는 것"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev는 어떤 플랫폼에서 실행되나요?"
@@ -24676,6 +24862,9 @@ msgstr "{0}분 {1}초 동안 작업 중"
 msgid "Working for {seconds}s"
 msgstr "{seconds}초 동안 작업 중"
 
+msgid "Working on it"
+msgstr "작업 중"
+
 msgid "Working…"
 msgstr "작업 중…"
 
@@ -24772,14 +24961,11 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
-msgid "Workspaces on your devices are deleted a minute after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 1분이 지나면 삭제됩니다"
-
-msgid "Workspaces on your devices are deleted some time after archiving"
-msgstr "내 기기의 워크스페이스는 보관 후 일정 시간이 지나면 삭제됩니다"
-
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
+
+msgid "Workspaces you archive stay here until they are deleted."
+msgstr "보관한 워크스페이스는 삭제될 때까지 여기에 남아 있습니다."
 
 msgid "Workspaces you can open will show up here."
 msgstr "열 수 있는 워크스페이스가 여기에 표시됩니다."

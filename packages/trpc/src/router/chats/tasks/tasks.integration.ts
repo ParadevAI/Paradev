@@ -1,28 +1,31 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: string[] = [];
-mock.module("../publish", () => ({
+stub(await import("../publish"), {
 	publishChats: (_channel: string, data: { type: string }) => {
 		published.push(data.type);
 	},
-}));
+});
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, chatsTasks, members, organizations, users } =
+const { chatsMessages, chatsTasks, chatsTurns, members, organizations, users } =
 	await import("@superset/db/schema");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
-const { postDevMessage, settleTurn } = await import("../turns/engine");
+const { claimTurn, postDevMessage, settleTurn, TURN_WAIT_MS } = await import(
+	"../turns/engine"
+);
 const { inlineTurnRuns } = await import("../turns/inline-runs");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { armMissedTasks, fireTask } = await import("./chat-tasks");
+const { armMissedTasks, chatTaskDetail, devActor, fireTask, updateChatTask } =
+	await import("./chat-tasks");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -101,6 +104,7 @@ beforeEach(() => {
 			busy: async () => false,
 		},
 		turnRuns: runs,
+		flags: { isFeatureEnabled: async () => false },
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
@@ -114,7 +118,38 @@ afterAll(async () => {
 	setChatsTurnRuntime(null);
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(inArray(users.id, [OWNER]));
-	await dbWs.$client.end?.().catch(() => {});
+});
+
+test("a Dev reaches a task of a chat it is not in only when its owner asks", async () => {
+	const { group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Private plans",
+	});
+	const { task } = await owner.chats.createTask({
+		groupId: group.id,
+		task: { title: "Pay the lawyer" },
+	});
+	const taskId = task?.id ?? "";
+	const mine = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Mine",
+		color: "#F2B23E",
+		description: "Plans",
+	});
+	const other = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Everyone",
+	});
+	const read = async (agentId: string) =>
+		chatTaskDetail(
+			await devActor({ agentId, turnId: "", userId: OWNER }),
+			taskId,
+		).then(
+			(detail) => detail.task.title,
+			(error: { code?: string }) => error.code,
+		);
+	expect(await read(mine.dev.id)).toBe("Pay the lawyer");
+	expect(await read(other.dev.id)).toBe("forbidden");
 });
 
 test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the task's note, and it ends done", async () => {
@@ -139,6 +174,11 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 
 	const turn = await startedTurn(1);
 	expect(turn.text.split("\n")[0]).toBe("## Task");
+	const [row] = await db
+		.select({ startedBy: chatsTurns.startedBy })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, turn.turnId));
+	expect(row?.startedBy).toBe("task");
 	expect(turn.text).toContain(`Task: ${taskId} "summarise the launch notes"`);
 	expect(turn.checkReply).toBe(false);
 	expect(await postDevMessage(turn, { text: "done", endsTurn: true })).toBe(
@@ -151,6 +191,7 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 	expect(await thread(group.id)).toEqual([
 		"person (card): /task summarise the launch notes",
 		"dev: Summary is ready.",
+		"dev (card): Marked it done: summarise the launch notes",
 	]);
 	const { activity } = await owner.chats.taskActivity({ taskId });
 	expect(activity.map((entry) => entry.kind)).toEqual([
@@ -164,6 +205,171 @@ test("a task in a 1:1 is its Dev's: it runs as a turn, its last words are the ta
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	expect(after.tasks.find((task) => task.id === taskId)?.status).toBe("done");
 	expect(published).toContain("task.updated");
+});
+
+test("a Dev that moves a task's status posts one card for it; a person who moves it posts none", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Mover",
+		color: "#F2B23E",
+		description: "Moves tasks",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task book the venue",
+		task: { title: "book the venue", assignee: "me" },
+	});
+	const taskId = sent.task?.id ?? "";
+	await owner.chats.updateTask({ taskId, patch: { status: "done" } });
+	await owner.chats.updateTask({ taskId, patch: { status: "todo" } });
+	const actor = { kind: "dev" as const, agentId: dev.id, userId: OWNER };
+	await updateChatTask(deps, actor, taskId, { title: "book the big venue" });
+	await updateChatTask(deps, actor, taskId, { status: "done" });
+	await updateChatTask(deps, actor, taskId, { status: "done" });
+
+	expect(await thread(group.id)).toEqual([
+		"person (card): /task book the venue",
+		"dev (card): Marked it done: book the big venue",
+	]);
+	const after = await owner.chats.bootstrap({ organizationId: ORG });
+	const cards = after.messages.filter(
+		(message) => message.groupId === group.id && message.authorDevId,
+	);
+	expect(cards).toEqual([
+		expect.objectContaining({
+			authorDevId: dev.id,
+			taskId,
+			taskChange: { status: "done" },
+		}),
+	]);
+});
+
+test("a comment whose turn gets no run keeps the comment, and its turn ends with a note", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Commented",
+		color: "#F2B23E",
+		description: "Reads comments",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task tidy the notes",
+		task: { title: "tidy the notes" },
+	});
+	const taskId = sent.task?.id ?? "";
+	const turn = await startedTurn(1);
+	await settleTurn(deps, turn, { answer: "" });
+	await runs.idle();
+
+	deps.turnRuns = {
+		...runs,
+		start: async () => {
+			throw new Error("no runs today");
+		},
+	};
+	await owner.chats.commentOnTask({ taskId, text: "also the old ones" });
+	const open = await db
+		.select({ status: chatsTurns.status, error: chatsTurns.error })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.agentId, dev.id))
+		.orderBy(asc(chatsTurns.createdAt));
+	expect(open.at(-1)).toEqual({
+		status: "ended",
+		error: "it could not start",
+	});
+	expect((await thread(group.id)).at(-1)).toContain(
+		"couldn't reply: it could not start",
+	);
+});
+
+test("a task whose turn gave up waiting for its busy Dev says so in the chat and on the task", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Busy",
+		color: "#F2B23E",
+		description: "Has a lot on",
+	});
+	deps.turnRuns = {
+		...runs,
+		start: async () => ({ outcome: async () => ({ cancelled: true }) }),
+	};
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task file the report",
+		task: { title: "file the report" },
+	});
+	const taskId = sent.task?.id ?? "";
+	const [queued] = await db
+		.update(chatsTurns)
+		.set({ createdAt: new Date(Date.now() - TURN_WAIT_MS) })
+		.where(eq(chatsTurns.taskId, taskId))
+		.returning({ id: chatsTurns.id });
+	await db.insert(chatsTurns).values({
+		agentId: dev.id,
+		groupId: group.id,
+		status: "running",
+		startedAt: new Date(),
+	});
+	expect(await claimTurn(deps, queued?.id ?? "")).toEqual({
+		kind: "done",
+		outcome: { error: "it was busy for too long", busy: true },
+	});
+	expect((await thread(group.id)).at(-1)).toBe(
+		"note: Busy couldn't reply: it was busy for too long",
+	);
+	const { activity } = await owner.chats.taskActivity({ taskId });
+	expect(activity.at(-1)).toMatchObject({
+		kind: "failed",
+		text: "it was busy for too long",
+	});
+});
+
+test("a person's comment on a function Dev's task wakes it with a Task comment turn of its own", async () => {
+	const woken: string[] = [];
+	deps.flags = { isFeatureEnabled: async () => true };
+	deps.turnRuns = {
+		...runs,
+		start: async (turnId) => {
+			woken.push(turnId);
+			return { outcome: async () => ({ cancelled: true }) };
+		},
+	};
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Invoices",
+		color: "#F2B23E",
+		description: "Sends invoices",
+	});
+	const sent = await owner.chats.sendMessage({
+		groupId: group.id,
+		text: "/task send the invoice",
+		task: { title: "send the invoice" },
+	});
+	const taskId = sent.task?.id ?? "";
+	await db
+		.update(chatsTurns)
+		.set({ status: "ended", endedAt: new Date() })
+		.where(eq(chatsTurns.taskId, taskId));
+	woken.length = 0;
+
+	await owner.chats.commentOnTask({ taskId, text: "use the new address" });
+	expect(woken).toHaveLength(1);
+	const [turn] = await db
+		.select()
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, woken[0] ?? ""));
+	expect(turn).toMatchObject({
+		agentId: dev.id,
+		groupId: group.id,
+		userId: OWNER,
+		runtime: "function",
+		status: "queued",
+		startedBy: "task_comment",
+		taskId: null,
+		messageId: null,
+	});
+	expect(turn?.prompt).toStartWith("## Task comment");
+	expect(turn?.prompt).toContain("use the new address");
 });
 
 test("a person's task with a time posts a reminder card when the time comes, once", async () => {
@@ -253,6 +459,27 @@ test("where times are durable runs, a near time gets a short run, and a time tha
 		"person (card): Added a task: water the plants",
 		`note (card): Reminder: water the plants <@user:${OWNER}>`,
 	]);
+});
+
+test("the sweep takes a Dev's task from shortly before 09:00 UTC on its due date, and not the rest of the day", async () => {
+	deps.taskRuns = { swept: true, schedule: async () => {} };
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Morning",
+		color: "#F2B23E",
+		description: "Starts at nine",
+	});
+	const due = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+	await owner.chats.createTask({
+		groupId: group.id,
+		task: { title: "send the report", assignee: dev.id, due },
+	});
+	const handledAt = async (time: string) =>
+		(await armMissedTasks(deps, new Date(`${due}T${time}Z`), group.id)).handled;
+	expect(await handledAt("00:00:00")).toBe(0);
+	expect(await handledAt("08:52:59")).toBe(0);
+	expect(await handledAt("08:53:00")).toBe(1);
+	expect(await handledAt("10:00:00")).toBe(0);
 });
 
 test("a task made outside the chats is added to one chat, once, with its card", async () => {

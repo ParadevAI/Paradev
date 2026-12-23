@@ -19,6 +19,7 @@ interface AskToolItemProps {
 	parent: LiveTurn;
 	tool: ToolBlock;
 	devId: string;
+	onLoadOlder?: (turnId: string) => void;
 }
 
 /**
@@ -31,6 +32,7 @@ export function AskToolItem({
 	parent,
 	tool,
 	devId,
+	onLoadOlder,
 }: AskToolItemProps) {
 	const { t } = useLingui();
 	const asked = state.devs[devId];
@@ -57,7 +59,12 @@ export function AskToolItem({
 			</div>
 			<div className="ml-2 flex flex-col gap-1 border-border border-l-2 pl-3">
 				{streamed && nested ? (
-					<TurnBlocks state={state} live={live} turn={nested} />
+					<TurnBlocks
+						state={state}
+						live={live}
+						turn={nested}
+						onLoadOlder={onLoadOlder}
+					/>
 				) : running ? (
 					<WorkingLine
 						label={

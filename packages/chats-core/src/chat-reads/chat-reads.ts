@@ -37,9 +37,14 @@ export function myRead(state: ChatState, chatId: string): ChatRead | undefined {
 	);
 }
 
-/** A message that counts as unread when after the viewer's read: someone else's or a Dev's, not a note or their own. */
+/**
+ * A message that counts as unread when after the viewer's read: someone else's or a Dev's, not a note, their own or
+ * an automation's event (a Dev that needs someone replies to it).
+ */
 const countsAsUnread = (state: ChatState, m: Message) =>
-	m.authorId !== state.meId && (m.authorId !== null || !!m.authorDevId);
+	m.authorId !== state.meId &&
+	(m.authorId !== null || !!m.authorDevId) &&
+	!m.event;
 
 /**
  * Each chat's unread count, up to 99: messages after the viewer's read that others and Devs wrote (all of them in a

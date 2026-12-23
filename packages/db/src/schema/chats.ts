@@ -118,6 +118,10 @@ export const chatsAgents = chatsSchema.table(
 		plugins: jsonb("plugins").$type<string[]>().notNull().default([]),
 		/** The sandbox serving its turns; a new id at every wake. */
 		boxId: text("box_id"),
+		/** Until when one server wakes or creates its box; null when none does. */
+		boxWakeUntil: timestamp("box_wake_until", { withTimezone: true }),
+		/** When the run that waits to stop its idle box wakes next; null when no run waits. */
+		idleStopAt: timestamp("idle_stop_at", { withTimezone: true }),
 		lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -161,6 +165,33 @@ export const chatsGroupAgents = chatsSchema.table(
 	],
 );
 
+export const chatsEventStatus = chatsSchema.enum("event_status", [
+	"told",
+	"did",
+	"skipped",
+	"failed",
+]);
+
+/** What people see about an automation's event that came to a Dev. `source` is the provider, or "schedule". */
+export interface ChatsMessageEvent {
+	automationId: string;
+	automationName: string;
+	source: string;
+	title: string;
+	url: string | null;
+	at: string;
+}
+
+/** What a Dev did to one of its automations, as its card shows it: the automation as it was then. */
+export interface ChatsAutomationChange {
+	automationId: string;
+	name: string;
+	action: "created" | "changed" | "paused" | "resumed" | "deleted";
+	triggers: { kind: string; config: Record<string, unknown> }[];
+	/** Names of the ids in the triggers. */
+	labels: Record<string, string>;
+}
+
 export const chatsMessages = chatsSchema.table(
 	"messages",
 	{
@@ -200,6 +231,16 @@ export const chatsMessages = chatsSchema.table(
 			(): AnyPgColumn => chatsMessages.id,
 			{ onDelete: "set null" },
 		),
+		/** The model's tool call that posted it, so a retried step can see the post was made. */
+		toolCallId: text("tool_call_id"),
+		/** The automation run whose event this message shows: one event message per run. */
+		// No foreign key: it would lock automation_runs after automations (a deadlock against run inserts), and a deleted run would leave its event "working".
+		automationRunId: uuid("automation_run_id"),
+		event: jsonb("event").$type<ChatsMessageEvent>(),
+		/** Null while the Dev works on the event. */
+		eventStatus: chatsEventStatus("event_status"),
+		eventNote: text("event_note"),
+		automationChange: jsonb("automation_change").$type<ChatsAutomationChange>(),
 		editedAt: timestamp("edited_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
@@ -220,6 +261,16 @@ export const chatsMessages = chatsSchema.table(
 		uniqueIndex("messages_group_client_idx")
 			.on(t.groupId, t.clientId)
 			.where(sql`${t.clientId} is not null`),
+		uniqueIndex("messages_turn_tool_call_idx")
+			.on(t.turnId, t.toolCallId)
+			.where(sql`${t.toolCallId} is not null`),
+		index("messages_text_search_idx").using(
+			"gin",
+			sql`to_tsvector('simple', ${t.text})`,
+		),
+		uniqueIndex("messages_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
 	],
 );
 
@@ -315,6 +366,24 @@ export const chatsTurnStatus = chatsSchema.enum("turn_status", [
 	"running",
 	"ended",
 ]);
+export const chatsTurnRuntime = chatsSchema.enum("turn_runtime", [
+	"box",
+	"function",
+]);
+export const chatsTurnStartedBy = chatsSchema.enum("turn_started_by", [
+	"message",
+	"task",
+	"task_comment",
+	"ask",
+	"notice",
+	"hello",
+	"added",
+	"answer",
+	"automation",
+]);
+
+/** Nobody waited for the turn's answer any more, a newer message replaced it, or its message was deleted. */
+export type ChatsTurnStopReason = "cancelled" | "replaced" | "deleted";
 
 /** A turn's trace: its ACP updates from the sandbox, kept as JSON, and the model it ran on. */
 export interface ChatsTurnTrace {
@@ -326,8 +395,9 @@ export interface ChatsTurnTrace {
 /**
  * One run of an agent. The row is both the lock and the cancel flag: one turn
  * runs per agent at a time, and a newer message in the same group supersedes
- * the agent's message turn there. Exactly one of `messageId`, `prompt`,
- * `taskId` and `parentTurnId` says what started it.
+ * the agent's message turn or hello there. `startedBy` says what started it;
+ * a message or task turn reads its text from `messageId` or `taskId`, every
+ * other turn has it in `prompt`.
  */
 export const chatsTurns = chatsSchema.table(
 	"turns",
@@ -353,8 +423,20 @@ export const chatsTurns = chatsSchema.table(
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
+		/** The automation run that started it; the run's status is read from this turn. */
+		// No foreign key: adding one locks automation_runs after automations, which deadlocks against run inserts.
+		automationRunId: uuid("automation_run_id"),
+		/** The task comment that started it; the Task updates trigger reads its sender, text and task from here. */
+		// No foreign key: adding one locks task_notes, and the turn outlives a deleted note.
+		taskNoteId: uuid("task_note_id"),
+		/** Rows from before it was kept read as `message`. */
+		startedBy: chatsTurnStartedBy("started_by").notNull().default("message"),
 		status: chatsTurnStatus("status").notNull().default("queued"),
+		/** Set once when the turn is queued; a retried step reads it, so a turn never changes runtime. */
+		runtime: chatsTurnRuntime("runtime").notNull().default("box"),
 		superseded: boolean("superseded").notNull().default(false),
+		/** Why a superseded turn was stopped; `turn.ended` says it. */
+		stopReason: text("stop_reason").$type<ChatsTurnStopReason>(),
 		boxId: text("box_id"),
 		answer: text("answer"),
 		error: text("error"),
@@ -366,6 +448,9 @@ export const chatsTurns = chatsSchema.table(
 	},
 	(t) => [
 		index("turns_agent_status_idx").on(t.agentId, t.status),
+		index("turns_open_idx")
+			.on(t.status)
+			.where(sql`${t.status} in ('queued', 'running')`),
 		index("turns_agent_group_created_idx").on(
 			t.agentId,
 			t.groupId,
@@ -379,6 +464,13 @@ export const chatsTurns = chatsSchema.table(
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
+		uniqueIndex("turns_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
+		check(
+			"turns_started_by_check",
+			sql`(${t.startedBy} <> 'ask' or ${t.parentTurnId} is not null) and (${t.startedBy} in ('message', 'task') or ${t.prompt} is not null)`,
+		),
 	],
 );
 
@@ -617,6 +709,11 @@ export const chatsTasks = chatsSchema.table(
 		index("tasks_assignee_agent_idx")
 			.on(t.assigneeAgentId)
 			.where(sql`${t.assigneeAgentId} is not null`),
+		index("tasks_unhandled_time_idx")
+			.on(t.scheduledAt, t.assigneeAgentId)
+			.where(
+				sql`${t.armedVersion} is distinct from ${t.scheduleVersion} and ${t.seriesId} is null`,
+			),
 		uniqueIndex("tasks_series_occurrence_idx")
 			.on(t.seriesId, t.occurrenceAt)
 			.where(sql`${t.seriesId} is not null`),
@@ -657,4 +754,177 @@ export const chatsTaskNotes = chatsSchema.table(
 		createdAt: createdAt(),
 	},
 	(t) => [index("task_notes_task_created_idx").on(t.taskId, t.createdAt)],
+);
+
+export const chatsJobKind = chatsSchema.enum("job_kind", ["shell", "monitor"]);
+/** How a process stands, as its box reports it. */
+export const chatsJobStatus = chatsSchema.enum("job_status", [
+	"running",
+	"done",
+	"failed",
+	"killed",
+	"timed_out",
+	"lost",
+]);
+
+/** A background process in an agent's box. The API makes its id. */
+export const chatsJobs = chatsSchema.table(
+	"jobs",
+	{
+		id: uuid("id").primaryKey(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		turnId: uuid("turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		kind: chatsJobKind("kind").notNull(),
+		status: chatsJobStatus("status").notNull().default("running"),
+		exitCode: integer("exit_code"),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		endedAt: timestamp("ended_at", { withTimezone: true }),
+		/** The session that started it: its notices go to that session's chat. */
+		sessionId: uuid("session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		/** The few words the Dev gave it, for its notices and `list_agents`. */
+		description: text("description"),
+		/** How long it may run. */
+		lifeMs: integer("life_ms"),
+		/** Why the API stopped it: `limit` (its time ran out) or `flooded` (a monitor sent too many notices). */
+		stopReason: text("stop_reason").$type<"limit" | "flooded">(),
+		/** A monitor's notices in the hour from `noticesSince`. */
+		notices: integer("notices").notNull().default(0),
+		noticesSince: timestamp("notices_since", { withTimezone: true }),
+	},
+	(t) => [
+		index("jobs_agent_running_idx")
+			.on(t.agentId)
+			.where(sql`${t.status} = 'running'`),
+		index("jobs_group_idx").on(t.groupId),
+		index("jobs_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
+		index("jobs_session_idx")
+			.on(t.sessionId)
+			.where(sql`${t.sessionId} is not null`),
+	],
+);
+
+export const chatsSessionKind = chatsSchema.enum("session_kind", [
+	"chat",
+	"helper",
+]);
+
+/**
+ * An agent's session in a group; its id keys the session log. One chat
+ * session is open per agent and group: a rollover archives it and opens a new
+ * one that names it as the previous one. A helper's session names the session
+ * that started it.
+ */
+export const chatsSessions = chatsSchema.table(
+	"sessions",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		agentId: uuid("agent_id")
+			.notNull()
+			.references(() => chatsAgents.id, { onDelete: "cascade" }),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		kind: chatsSessionKind("kind").notNull(),
+		parentSessionId: uuid("parent_session_id").references(
+			(): AnyPgColumn => chatsSessions.id,
+			{ onDelete: "cascade" },
+		),
+		// No foreign key: an archived session may go while the one after it stays.
+		previousSessionId: uuid("previous_session_id"),
+		createdAt: createdAt(),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
+	},
+	(t) => [
+		uniqueIndex("sessions_one_open_chat_idx")
+			.on(t.agentId, t.groupId)
+			.where(sql`${t.kind} = 'chat' and ${t.archivedAt} is null`),
+		index("sessions_group_idx").on(t.groupId),
+		index("sessions_agent_idx").on(t.agentId),
+		index("sessions_parent_idx")
+			.on(t.parentSessionId)
+			.where(sql`${t.parentSessionId} is not null`),
+		check(
+			"sessions_kind_parent_check",
+			sql`(${t.kind} = 'helper') = (${t.parentSessionId} is not null)`,
+		),
+	],
+);
+
+export const chatsHelperType = chatsSchema.enum("helper_type", [
+	"researcher",
+	"planner",
+	"writer",
+	"reviewer",
+]);
+export const chatsHelperStatus = chatsSchema.enum("helper_status", [
+	"running",
+	"ended",
+]);
+/** How a helper's last run ended: `limit` when its steps or time ran out. */
+export const chatsHelperStopReason = chatsSchema.enum("helper_stop_reason", [
+	"completed",
+	"failed",
+	"limit",
+	"stopped",
+	"lost",
+]);
+
+/**
+ * A Dev's helper, keyed by its session. Its tasks, the Dev's messages and its
+ * results are in its session's log; the row says how it stands.
+ */
+export const chatsHelpers = chatsSchema.table(
+	"helpers",
+	{
+		sessionId: uuid("session_id")
+			.primaryKey()
+			.references(() => chatsSessions.id, { onDelete: "cascade" }),
+		type: chatsHelperType("type").notNull(),
+		/** The short name the Dev gave it, to reach it by. */
+		name: text("name"),
+		/** The few words the Dev gave it, for its notices and `list_agents`. */
+		description: text("description").notNull(),
+		/** The person of the turn that started or last messaged it, charged for its notice. */
+		userId: uuid("user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		/** The turn whose next step takes this helper's result; null in the background. */
+		waitingTurnId: uuid("waiting_turn_id").references(() => chatsTurns.id, {
+			onDelete: "set null",
+		}),
+		status: chatsHelperStatus("status").notNull().default("running"),
+		stopReason: chatsHelperStopReason("stop_reason"),
+		/** The run that owns it now; an older run of the same helper finds it gone. */
+		runId: uuid("run_id").notNull(),
+		/** When the run took it; a helper that stays running without it lost its run. */
+		claimedAt: timestamp("claimed_at", { withTimezone: true }),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		endedAt: timestamp("ended_at", { withTimezone: true }),
+	},
+	(t) => [
+		index("helpers_running_idx")
+			.on(t.status)
+			.where(sql`${t.status} = 'running'`),
+		index("helpers_waiting_turn_idx")
+			.on(t.waitingTurnId)
+			.where(sql`${t.waitingTurnId} is not null`),
+		check(
+			"helpers_stop_reason_check",
+			sql`(${t.status} = 'running') = (${t.stopReason} is null)`,
+		),
+	],
 );
