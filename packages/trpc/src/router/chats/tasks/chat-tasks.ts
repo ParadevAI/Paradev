@@ -42,6 +42,7 @@ import { publishAutomationsChanged } from "../devAutomations/utils/publishAutoma
 import { publishChats } from "../publish";
 import { dropTaskThread } from "../threads/drop-task-thread";
 import { threadsOn } from "../threads/flag";
+import { writersOfTaken } from "../threads/messageSteering";
 import { mainOf, type Place } from "../threads/place";
 import { findTaskThread, openTaskThread } from "../threads/task-thread";
 import type { ThreadRow } from "../threads/threads";
@@ -1133,11 +1134,14 @@ export async function devActor(claims: {
 		.where(eq(chatsAgents.id, claims.agentId));
 	const ownerUserId = agent?.ownerUserId ?? null;
 	const userId = claims.userId ?? ownerUserId;
+	const isOwnersTurn = userId !== null && userId === ownerUserId;
+	const writers = isOwnersTurn ? await writersOfTaken(claims.turnId) : [];
 	return {
 		kind: "dev",
 		agentId: claims.agentId,
 		userId,
-		forOwner: userId !== null && userId === ownerUserId,
+		// Another person's message in the turn must not reach the tasks of the owner's other chats.
+		forOwner: isOwnersTurn && writers.every((writer) => writer === ownerUserId),
 		turnId: claims.turnId,
 	};
 }
