@@ -7,13 +7,16 @@ import {
 	tasks,
 	users,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
-import { publishChats } from "../publish";
+import { and, eq, isNull } from "drizzle-orm";
 import { loadRoster, writeMentionTokens } from "../turns/roster";
 import { messageView, toUser } from "../views";
 import { publishIn } from "./place";
-import { newThreadView, type ThreadRow, touchThread } from "./threads";
+import {
+	announceThread,
+	openThread,
+	type ThreadRow,
+	touchThread,
+} from "./threads";
 
 export async function findTaskThread(
 	taskId: string,
@@ -34,29 +37,22 @@ export async function openTaskThread(task: {
 }): Promise<ThreadRow> {
 	const open = await findTaskThread(task.id);
 	if (open) return open;
-	const [made] = await db
-		.insert(chatsThreads)
-		.values({
+	const opened = await openThread(
+		{
 			groupId: task.groupId,
 			taskId: task.id,
 			createdBy: task.createdByAgentId ? null : task.createdBy,
 			createdByAgentId: task.createdByAgentId,
-		})
-		.onConflictDoNothing({
-			target: chatsThreads.taskId,
-			where: isNotNull(chatsThreads.taskId),
-		})
-		.returning();
-	if (made) {
-		publishChats(chatsGroupChannel(made.groupId), {
-			type: "thread.created",
-			thread: newThreadView(made),
-		});
-		return made;
-	}
-	const other = await findTaskThread(task.id);
-	if (!other) throw new Error("The task's thread was not stored");
-	return other;
+		},
+		null,
+	).catch(async (error: unknown) => {
+		const other = await findTaskThread(task.id);
+		if (!other) throw error;
+		return other;
+	});
+	if (!("thread" in opened)) return opened;
+	await announceThread(opened.thread, null);
+	return opened.thread;
 }
 
 /** Whether it is the thread of a task that no Dev has: there a Dev answers only when mentioned. */

@@ -41,9 +41,8 @@ const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { memorySessionLogs } = await import("../turns/session-logs");
 const { openSession } = await import("../turns/sessions");
-const { triggerTurns } = await import("../turns/triggers");
 const { ofTask } = await import("../threads/of-task");
-const { findThread, threadsOfChat } = await import("../threads/threads");
+const { currentThreads, findThread } = await import("../threads/threads");
 const { fireTask } = await import("./chat-tasks");
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -209,18 +208,12 @@ async function personSays(
 	place: { groupId: string; id: string },
 	text: string,
 ) {
-	const [message] = await db
-		.insert(chatsMessages)
-		.values({
-			groupId: place.groupId,
-			threadId: place.id,
-			authorId: OWNER,
-			text,
-		})
-		.returning();
-	if (!message) throw new Error("no message");
 	startedTurns.length = 0;
-	await triggerTurns(deps, message);
+	await owner.chats.sendMessage({
+		groupId: place.groupId,
+		threadId: place.id,
+		text,
+	});
 	return Promise.all(startedTurns.map((id) => turnRow(id)));
 }
 
@@ -257,9 +250,13 @@ test("a task gets one thread, also when it is opened many times at once, and onl
 	);
 	expect(new Set(opened.map((thread) => thread.id)).size).toBe(1);
 	expect(await threadsAbout(taskId)).toHaveLength(1);
-	expect(
-		published.filter((event) => event.type === "thread.created"),
-	).toHaveLength(1);
+	expect(published.filter((event) => event.type === "thread.created")).toEqual([
+		expect.objectContaining({ message: null }),
+	]);
+	const page = await owner.chats.threads.list({ groupId: group.id, taskId });
+	expect(page.threads.map((thread) => thread.id)).toEqual([
+		opened[0]?.id ?? "",
+	]);
 	expect(opened[0]).toMatchObject({ taskId, title: null, devId: null });
 
 	await expect(callerOf(STRANGER).ofTask(input)).rejects.toMatchObject({
@@ -354,6 +351,13 @@ test("a comment from a released app is stored once, on the task, and its turn ru
 		taskNoteId: activity.id,
 	});
 	expect(turn.prompt).toContain("Use the new address");
+	const queued = published.flatMap(({ event }) =>
+		event?.type === "turn.queued" ? [event] : [],
+	);
+	expect(queued).toEqual([
+		expect.objectContaining({ devId: dev.id }),
+		expect.objectContaining({ turnId: turn.id }),
+	]);
 
 	await claimTurn(deps, turn.id);
 	await finishTurn(deps, turn.id, { timedOut: false, error: "it broke" });
@@ -502,12 +506,16 @@ test("nobody sees the thread of a task that was deleted outside the chats", asyn
 	const { group } = await newDev("Outside");
 	const taskId = await newTask(group.id, { title: "Gone" });
 	const thread = await threadAbout(taskId);
-	expect(await threadsOfChat(group.id, { limit: 5 })).toHaveLength(1);
+	const listed = async () => [
+		...(await owner.chats.threads.list({ groupId: group.id })).threads,
+		...(await currentThreads([group.id], 5)),
+	];
+	expect(await listed()).toHaveLength(2);
 	await db
 		.update(tasks)
 		.set({ deletedAt: new Date() })
 		.where(eq(tasks.id, taskId));
-	expect(await threadsOfChat(group.id, { limit: 5 })).toEqual([]);
+	expect(await listed()).toEqual([]);
 	expect(await findThread(thread.id)).toBeNull();
 });
 

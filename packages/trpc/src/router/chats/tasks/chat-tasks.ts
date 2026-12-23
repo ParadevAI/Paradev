@@ -48,7 +48,7 @@ import type { ThreadRow } from "../threads/threads";
 import {
 	enqueueTaskTurn,
 	runtimeIn,
-	startRun,
+	startQueued,
 	type TurnDeps,
 	TurnNotStarted,
 	turnFlags,
@@ -1025,10 +1025,10 @@ async function wakeForComment(
 			taskNoteId: note.id,
 			prompt: `${header}\n\n${by.name} commented on this task:\n${note.text}\n\n${place.threadId === null ? answerInChat(found.task.id) : answerInThread(found.task.id)}`,
 		})
-		.returning({ id: chatsTurns.id });
+		.returning();
 	if (!turn) return;
 	publishAutomationsChanged(found.chat.groupId);
-	await startRun(deps, turn.id).catch((error: unknown) => {
+	await startQueued(deps, turn).catch((error: unknown) => {
 		if (!(error instanceof TurnNotStarted)) throw error;
 	});
 }

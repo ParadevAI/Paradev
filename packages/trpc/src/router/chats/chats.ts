@@ -31,7 +31,6 @@ import {
 	chatsReads,
 	chatsTurns,
 	files,
-	members,
 	users,
 } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
@@ -49,12 +48,10 @@ import {
 	desc,
 	eq,
 	exists,
-	getTableColumns,
 	gt,
 	inArray,
 	isNotNull,
 	isNull,
-	lte,
 	ne,
 	or,
 	type SQL,
@@ -90,17 +87,11 @@ import {
 	taskPatchSchema,
 	updateChatTask,
 } from "./tasks/chat-tasks";
-import {
-	chatTasksByIds,
-	chatTasksOfGroups,
-	taskView,
-} from "./tasks/task-store";
-import {
-	chatsTurnRuntime,
-	rearmChatTasks,
-	triggerTurns,
-	watchTicket,
-} from "./turns";
+import { chatTasksOfGroups, taskView } from "./tasks/task-store";
+import { threadsAtStart, wroteInThread } from "./threads/memberThreads";
+import { inPlace, mainOf, publishIn } from "./threads/place";
+import { chatsThreadsRouter } from "./threads/router";
+import { chatsTurnRuntime, rearmChatTasks, watchTicket } from "./turns";
 import {
 	destroyDevs,
 	devsAtWorkIn,
@@ -117,13 +108,14 @@ import {
 import { STALE_TURN_MS } from "./turns/flow";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { chatsProcedure } from "./utils/chatsProcedure";
+import { forbidden, invalid, notFound } from "./utils/errors";
+import { assertMember, memberPlace } from "./utils/membership";
+import { cardTasks, latestMessages, olderMessages } from "./utils/messageLists";
+import { wakeDevs } from "./utils/wakeDevs";
 import {
 	agentView,
 	messageView,
-	replyQuotes,
-	sharedFiles,
 	toGroupAgent,
-	toMessage,
 	toQuestion,
 	toUser,
 } from "./views";
@@ -136,13 +128,6 @@ const DEV_MEMORY_MAX_BYTES = 64 * 1024;
 const MAX_ADDED_PER_GROUP = 5;
 const TEXT_MAX = 10_000;
 const FILE_LINK_SECONDS = 60 * 60;
-
-const notFound = (message: string) =>
-	new TRPCError({ code: "NOT_FOUND", message });
-const forbidden = (message: string) =>
-	new TRPCError({ code: "FORBIDDEN", message });
-const invalid = (message: string) =>
-	new TRPCError({ code: "BAD_REQUEST", message });
 
 /** How long a done task stays in what a chat loads at start. */
 const DONE_TASK_DAYS = 30;
@@ -165,12 +150,6 @@ async function tasked<T>(work: Promise<T>): Promise<T> {
 			message: error.message,
 		});
 	}
-}
-
-/** The tasks the messages carry as cards. */
-async function cardTasks(messages: ApiMessage[]) {
-	const ids = [...new Set(messages.flatMap((message) => message.taskId ?? []))];
-	return (await chatTasksByIds(ids)).map(taskView);
 }
 
 /** The chats' open tasks, those done lately, and any a loaded message carries. */
@@ -211,32 +190,6 @@ const colorInput = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 async function assertOrgMember(userId: string, organizationId: string) {
 	const membership = await findOrgMembership({ userId, organizationId });
 	if (!membership) throw notFound("Organization not found");
-}
-
-/**
- * Answers "not found" to a non-member, so a group's existence does not leak. Someone who left the group's
- * organization is no longer a member of its chats. Returns the member's role.
- */
-async function assertMember(userId: string, groupId: string) {
-	const [row] = await db
-		.select({ role: chatsGroupMembers.role })
-		.from(chatsGroupMembers)
-		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsGroupMembers.groupId))
-		.innerJoin(
-			members,
-			and(
-				eq(members.organizationId, chatsGroups.organizationId),
-				eq(members.userId, chatsGroupMembers.userId),
-			),
-		)
-		.where(
-			and(
-				eq(chatsGroupMembers.groupId, groupId),
-				eq(chatsGroupMembers.userId, userId),
-			),
-		);
-	if (!row) throw notFound("Group not found");
-	return row.role;
 }
 
 /**
@@ -382,32 +335,7 @@ async function visibleAgents(
 	);
 }
 
-async function withCards(rows: (typeof chatsMessages.$inferSelect)[]) {
-	const questionIds = rows.flatMap((row) =>
-		row.questionId ? [row.questionId] : [],
-	);
-	const [questions, quotes, fileById] = await Promise.all([
-		questionIds.length
-			? db
-					.select()
-					.from(chatsQuestions)
-					.where(inArray(chatsQuestions.id, questionIds))
-			: [],
-		replyQuotes(rows.map((row) => row.replyToId)),
-		sharedFiles(rows),
-	]);
-	const questionById = new Map(questions.map((q) => [q.id, q]));
-	return rows.map((row) =>
-		toMessage(
-			row,
-			row.questionId ? questionById.get(row.questionId) : null,
-			quotes.get(row.replyToId ?? ""),
-			fileById.get(row.fileId ?? ""),
-		),
-	);
-}
-
-/** The turns running now in the groups, by the Devs the person can see; a turn lost long ago is not running. */
+/** The turns running now in the groups' main conversations, by the Devs the person can see; a turn lost long ago is not running. */
 async function runningTurnsOf(
 	agentIds: string[],
 	groupIds: string[],
@@ -427,6 +355,7 @@ async function runningTurnsOf(
 				inArray(chatsTurns.agentId, agentIds),
 				eq(chatsTurns.status, "running"),
 				inArray(chatsTurns.groupId, groupIds),
+				isNull(chatsTurns.threadId),
 				gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
 			),
 		);
@@ -436,51 +365,6 @@ async function runningTurnsOf(
 		groupId: row.groupId,
 		...(row.parentTurnId ? { parentTurnId: row.parentTurnId } : {}),
 	}));
-}
-
-/** Each group's newest `limit` messages, oldest first, and which groups have more before them. */
-async function latestMessages(groupIds: string[], limit: number) {
-	if (groupIds.length === 0) {
-		return { messages: [] as ApiMessage[], withOlder: new Set<string>() };
-	}
-	const ranked = db
-		.select({
-			...getTableColumns(chatsMessages),
-			rank: sql<number>`row_number() over (partition by ${chatsMessages.groupId} order by ${chatsMessages.createdAt} desc, ${chatsMessages.id} desc)`.as(
-				"rank",
-			),
-		})
-		.from(chatsMessages)
-		.where(inArray(chatsMessages.groupId, groupIds))
-		.as("ranked");
-	const rows = await db
-		.select()
-		.from(ranked)
-		.where(lte(ranked.rank, limit + 1))
-		.orderBy(asc(ranked.createdAt), asc(ranked.id));
-	const withOlder = new Set(
-		rows.filter((row) => Number(row.rank) > limit).map((row) => row.groupId),
-	);
-	const kept = rows
-		.filter((row) => Number(row.rank) <= limit)
-		.map(({ rank: _rank, ...row }) => row);
-	return { messages: await withCards(kept), withOlder };
-}
-
-async function listMessages(
-	groupId: string,
-	options: { beforeId?: string; limit: number },
-) {
-	const before = options.beforeId
-		? sql`(${chatsMessages.createdAt}, ${chatsMessages.id}) < (select c.created_at, c.id from ${chatsMessages} c where c.id = ${options.beforeId} and c.group_id = ${groupId})`
-		: undefined;
-	const rows = await db
-		.select()
-		.from(chatsMessages)
-		.where(and(eq(chatsMessages.groupId, groupId), before))
-		.orderBy(desc(chatsMessages.createdAt), desc(chatsMessages.id))
-		.limit(options.limit);
-	return withCards(rows.reverse());
 }
 
 type ReadRow = Pick<
@@ -515,7 +399,7 @@ async function loadReads(groupIds: string[]): Promise<ApiChatRead[]> {
 	];
 }
 
-/** Messages by others after the person's read point, per group, capped for the badge; an automation's event is left out. */
+/** Messages by others in the main conversation after the person's read point, per group, capped for the badge; an automation's event is left out. */
 async function unreadCounts(userId: string, groupIds: string[]) {
 	if (groupIds.length === 0) return {};
 	const rows = await db
@@ -534,6 +418,7 @@ async function unreadCounts(userId: string, groupIds: string[]) {
 		.where(
 			and(
 				inArray(chatsMessages.groupId, groupIds),
+				isNull(chatsMessages.threadId),
 				sql`(${chatsReads.lastReadMessageAt} is null or (date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsReads.lastReadMessageAt}, ${chatsReads.lastReadMessageId}))`,
 				sql`${chatsMessages.authorId} is distinct from ${userId}`,
 				or(
@@ -563,18 +448,6 @@ async function releaseFiles(where: SQL | undefined) {
 		parentIds: shared.map((message) => message.id),
 	});
 	return () => reapOrphanFiles(fileIds);
-}
-
-/** Wakes the Devs that should answer a person's message. A failure here never fails the send. */
-async function answer(message: typeof chatsMessages.$inferSelect) {
-	const runtime = chatsTurnRuntime();
-	if (!runtime) return [];
-	try {
-		return (await triggerTurns(runtime, message)).ambiguousMentions;
-	} catch (error) {
-		console.error("[chats] no Dev was woken for", message.id, error);
-		return [];
-	}
 }
 
 /** The Devs' turns on a message follow its edit or delete. A failure here never fails the edit or the delete. */
@@ -649,9 +522,10 @@ export const chatsRouter = {
 			await assertOrgMember(user.id, input.organizationId);
 			rearmChatTasks();
 			const groupIds = await groupIdsOf(user.id, input.organizationId);
-			const [agents, recent] = await Promise.all([
+			const [agents, recent, threads] = await Promise.all([
 				visibleAgents(user.id, input.organizationId, groupIds),
 				latestMessages(groupIds, RECENT_MESSAGES),
+				threadsAtStart(user.id, input.organizationId, groupIds),
 			]);
 			const base = {
 				user: toUser(user),
@@ -664,6 +538,7 @@ export const chatsRouter = {
 				tasks: [],
 				apps: [],
 				triggerBatches: [],
+				...(threads ? { threads } : {}),
 			};
 			if (groupIds.length === 0) {
 				return {
@@ -780,14 +655,17 @@ export const chatsRouter = {
 				text: z.string().trim().min(1).max(TEXT_MAX),
 				clientId: z.string().min(1).max(100).optional(),
 				replyToId: z.string().uuid().optional(),
+				threadId: z.string().uuid().optional(),
 				/** A `/task` message: the task it makes, carried as its card. */
 				task: taskInputSchema.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }): Promise<SendResult> => {
 			const userId = ctx.session.user.id;
-			await assertMember(userId, input.groupId);
+			const place = await memberPlace(userId, input);
 			if (input.task) {
+				if (place.threadId)
+					throw invalid("A task is made in the main conversation");
 				return tasked(
 					createChatTask(
 						chatsTurnRuntime(),
@@ -817,7 +695,7 @@ export const chatsRouter = {
 					.where(
 						and(
 							eq(chatsMessages.id, input.replyToId),
-							eq(chatsMessages.groupId, input.groupId),
+							inPlace(chatsMessages, place),
 						),
 					);
 				if (!original) throw invalid("That message is not in this chat");
@@ -825,7 +703,7 @@ export const chatsRouter = {
 			const [message] = await db
 				.insert(chatsMessages)
 				.values({
-					groupId: input.groupId,
+					...place,
 					authorId: userId,
 					text: input.text,
 					clientId: input.clientId,
@@ -834,14 +712,9 @@ export const chatsRouter = {
 				.returning();
 			if (!message) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 			const payload = { message: await messageView(message), task: null };
-			publishChats(chatsGroupChannel(input.groupId), {
-				type: "message.created",
-				...payload,
-			});
-			const ambiguousMentions = await answer(message);
-			return ambiguousMentions.length > 0
-				? { ...payload, ambiguousMentions }
-				: payload;
+			publishIn(place, { type: "message.created", ...payload });
+			await wroteInThread(userId, message);
+			return { ...payload, ...(await wakeDevs(message)) };
 		}),
 
 	/**
@@ -855,11 +728,12 @@ export const chatsRouter = {
 				fileId: z.string().uuid(),
 				text: z.string().trim().max(TEXT_MAX).default(""),
 				clientId: z.string().min(1).max(100).optional(),
+				threadId: z.string().uuid().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }): Promise<SharedFileResult> => {
 			const userId = ctx.session.user.id;
-			await assertMember(userId, input.groupId);
+			const place = await memberPlace(userId, input);
 			const result = async (message: typeof chatsMessages.$inferSelect) => {
 				const view = await messageView(message);
 				if (!view.file) throw invalid("The file did not finish uploading");
@@ -894,7 +768,7 @@ export const chatsRouter = {
 			const [message] = await db
 				.insert(chatsMessages)
 				.values({
-					groupId: input.groupId,
+					...place,
 					authorId: userId,
 					text: input.text,
 					fileId: input.fileId,
@@ -917,15 +791,13 @@ export const chatsRouter = {
 				throw invalid("The file did not finish uploading");
 			}
 			const payload = await result(message);
-			publishChats(chatsGroupChannel(input.groupId), {
+			publishIn(place, {
 				type: "message.created",
 				message: payload.message,
 				task: null,
 			});
-			const ambiguousMentions = await answer(message);
-			return ambiguousMentions.length > 0
-				? { ...payload, ambiguousMentions }
-				: payload;
+			await wroteInThread(userId, message);
+			return { ...payload, ...(await wakeDevs(message)) };
 		}),
 
 	/**
@@ -958,6 +830,7 @@ export const chatsRouter = {
 		}),
 
 	debug: chatsDebugRouter,
+	threads: chatsThreadsRouter,
 
 	devAutomations: devAutomationsRouter,
 
@@ -1174,7 +1047,7 @@ export const chatsRouter = {
 			};
 		}),
 
-	/** Up to `limit` messages of the group from before `beforeId`, oldest first. */
+	/** Up to `limit` messages of the group's main conversation from before `beforeId`, oldest first. */
 	olderMessages: chatsProcedure
 		.input(
 			groupInput.extend({
@@ -1184,7 +1057,7 @@ export const chatsRouter = {
 		)
 		.query(async ({ ctx, input }): Promise<ApiMessagePage> => {
 			await assertMember(ctx.session.user.id, input.groupId);
-			const messages = await listMessages(input.groupId, input);
+			const { messages } = await olderMessages(mainOf(input), input);
 			return { messages, apps: [], tasks: await cardTasks(messages) };
 		}),
 
@@ -1211,10 +1084,7 @@ export const chatsRouter = {
 				.returning();
 			if (!updated) throw notFound("Message not found");
 			const view = await messageView(updated);
-			publishChats(chatsGroupChannel(updated.groupId), {
-				type: "message.updated",
-				message: view,
-			});
+			publishIn(updated, { type: "message.updated", message: view });
 			await followMessage(updated.id, restartTurnsOn);
 			return { message: view };
 		}),
@@ -1235,8 +1105,7 @@ export const chatsRouter = {
 				.delete(chatsMessages)
 				.where(eq(chatsMessages.id, input.messageId));
 			await reap();
-			const channel = chatsGroupChannel(message.groupId);
-			publishChats(channel, {
+			publishIn(message, {
 				type: "message.deleted",
 				groupId: message.groupId,
 				messageId: input.messageId,
@@ -1253,7 +1122,7 @@ export const chatsRouter = {
 					)
 					.returning();
 				if (cancelled) {
-					publishChats(channel, {
+					publishIn(message, {
 						type: "question.closed",
 						groupId: message.groupId,
 						question: toQuestion(cancelled),
@@ -1263,7 +1132,7 @@ export const chatsRouter = {
 			return { messageId: input.messageId };
 		}),
 
-	/** The person has read the group up to this message; null when they already had, since a read only moves forward. */
+	/** The person has read the group's main conversation up to this message; null when they already had, since a read only moves forward. */
 	markRead: chatsProcedure
 		.input(groupInput.merge(messageInput))
 		.mutation(async ({ ctx, input }): Promise<{ read: ApiChatRead | null }> => {
@@ -1275,7 +1144,7 @@ export const chatsRouter = {
 				.where(
 					and(
 						eq(chatsMessages.id, input.messageId),
-						eq(chatsMessages.groupId, input.groupId),
+						inPlace(chatsMessages, mainOf(input)),
 					),
 				);
 			if (!message) throw notFound("No such message in this chat");
@@ -1305,12 +1174,16 @@ export const chatsRouter = {
 
 	/** Tells the group's others this person is typing, or stopped. Nothing is stored. */
 	reportTyping: chatsProcedure
-		.input(groupInput.extend({ typing: z.boolean() }))
+		.input(
+			groupInput.extend({
+				typing: z.boolean(),
+				threadId: z.string().uuid().optional(),
+			}),
+		)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
-			await assertMember(userId, input.groupId);
-			publishChats(
-				chatsGroupChannel(input.groupId),
+			publishIn(
+				await memberPlace(userId, input),
 				{
 					type: "typing",
 					groupId: input.groupId,

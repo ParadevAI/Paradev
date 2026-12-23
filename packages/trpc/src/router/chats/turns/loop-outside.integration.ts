@@ -74,6 +74,7 @@ test("a retried step reads the runtime from the turn, not the flag", async () =>
 	await enqueueTurn(deps, {
 		agentId: DEV,
 		groupId: CHAT,
+		threadId: null,
 		messageId: message.id,
 	});
 	const turnId = startedTurns.at(-1);
@@ -90,7 +91,7 @@ for (const [flag, runtime] of [
 		flagOn = flag;
 		await enqueueNoticeTurn(
 			deps,
-			{ agentId: DEV, groupId: CHAT, userId: OWNER },
+			{ agentId: DEV, groupId: CHAT, threadId: null, userId: OWNER },
 			"Your shell job exited with code 0.",
 		);
 		const notice = startedTurns.at(-1);
@@ -99,6 +100,7 @@ for (const [flag, runtime] of [
 			{
 				agentId: DEV,
 				groupId: CHAT,
+				threadId: null,
 				kind: "select",
 				answer: "Friday",
 				typed: false,

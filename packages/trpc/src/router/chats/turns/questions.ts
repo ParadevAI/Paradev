@@ -14,10 +14,8 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { publishChats } from "../publish";
 import { publishIn } from "../threads/place";
 import { touchThread } from "../threads/threads";
 import { toMessage, toQuestion, toUser } from "../views";

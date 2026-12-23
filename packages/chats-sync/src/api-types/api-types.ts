@@ -104,7 +104,9 @@ export interface ApiThread {
 	turns: { turnId: string; devId: string; status: "queued" | "running" }[];
 	/** The open questions in it, and whom each is for; null is anyone. */
 	questions: { id: string; forUserId: string | null }[];
-	/** The viewer's unread messages, up to 99; 0 in a thread they never opened. */
+	/** The viewer read or wrote in it before, so that its new messages count as unread for them. */
+	followed: boolean;
+	/** The viewer's unread messages, up to 99; 0 in a thread they do not follow. */
 	unread: number;
 }
 
@@ -629,7 +631,8 @@ export type TurnEndReason =
 
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
-	| { type: "thread.created"; thread: ApiThread }
+	/** To every member alike: `followed` is false for its writer too, until their `thread.read`. A task's thread opens with no message. */
+	| { type: "thread.created"; thread: ApiThread; message: ApiMessage | null }
 	/** What happened in a thread. Apps from before threads drop it: they would show it in the main conversation. */
 	| {
 			type: "thread.event";
@@ -688,6 +691,13 @@ export type RealtimeEvent =
 			devId: string;
 			groupId: string;
 			status: ApiDev["status"];
+	  }
+	/** Only in a thread: a turn waits there for its session, or for one of the Dev's other threads to end. */
+	| {
+			type: "turn.queued";
+			devId: string;
+			groupId: string;
+			turnId: string;
 	  }
 	/** `parentTurnId`: a `dev ask` turn, nested in the asking Dev's. `triggerId`: a trigger turn, quiet in the chat. */
 	| {

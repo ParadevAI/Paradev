@@ -116,6 +116,7 @@ beforeAll(async () => {
 	parent = {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		sessionId: session?.id ?? "",
 		turnId: turn?.id ?? "",
 		userId: OWNER,
@@ -154,6 +155,7 @@ test("a stopped helper that is messaged runs once: its old run neither goes on n
 	const host = helperTasks(deps, {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		turnId: parent.turnId,
 		sessionId: parent.sessionId,
 	});
