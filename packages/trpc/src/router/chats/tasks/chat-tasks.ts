@@ -234,7 +234,8 @@ const dueDate = (due: string | null | undefined) =>
 const dayStart = (date: Date) =>
 	new Date(`${date.toISOString().slice(0, 10)}T09:00:00Z`);
 
-const runAt = ({ task, chat }: ChatTask) =>
+/** When the task starts by itself; null when nothing starts it. */
+export const runAt = ({ task, chat }: ChatTask) =>
 	chat.scheduledAt ??
 	(chat.assigneeAgentId && task.dueDate ? dayStart(task.dueDate) : null);
 

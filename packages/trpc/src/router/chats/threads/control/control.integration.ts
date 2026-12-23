@@ -25,9 +25,13 @@ const { and, eq, inArray, isNull } = await import("drizzle-orm");
 const { chatsRouter } = await import("../../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../../trpc");
-const { claimTurn, enqueueTurn, finishTurn, functionTurnInput } = await import(
-	"../../turns/engine"
-);
+const {
+	beginFunctionTurn,
+	claimTurn,
+	enqueueTurn,
+	finishTurn,
+	functionTurnInput,
+} = await import("../../turns/engine");
 const { handleBoxRequest } = await import("../../turns/box-api");
 const { generateBoxKeys, signTurnToken } = await import(
 	"../../turns/box-tokens"
@@ -35,6 +39,7 @@ const { generateBoxKeys, signTurnToken } = await import(
 const { askQuestion } = await import("../../turns/questions");
 const { setChatsTurnRuntime } = await import("../../turns/runtime");
 const { memoryBoxes } = await import("../../turns/scripted");
+const { findChatTask } = await import("../../tasks/task-store");
 const { JOIN_MS } = await import("../attention");
 const { THREADS_FLAG } = await import("../flag");
 const { openThread } = await import("../threads");
@@ -501,6 +506,25 @@ test("stop ends only the Dev's own turns and questions there, and says who else 
 	});
 });
 
+const noticesIn = (dev: DevPlace) =>
+	db
+		.select()
+		.from(chatsTurns)
+		.where(
+			and(
+				eq(chatsTurns.groupId, dev.groupId),
+				eq(chatsTurns.startedBy, "notice"),
+			),
+		);
+
+/** The same server once no more threads join a notice. */
+const later: TurnDeps = {
+	...deps,
+	now: () => new Date(Date.now() + JOIN_MS + 1_000),
+};
+
+const statusOf = async (taskId: string) => (await findChatTask(taskId))?.status;
+
 /** A task of the Dev, whose turn runs in the task's thread. */
 async function taskAtWork(dev: DevPlace, title: string) {
 	const { task } = await owner.chats.createTask({
@@ -513,6 +537,8 @@ async function taskAtWork(dev: DevPlace, title: string) {
 		.where(eq(chatsTurns.taskId, task?.id ?? ""));
 	if (!task || !turn?.threadId) throw new Error("the task has no turn");
 	expect(await claimTurn(deps, turn.id)).toMatchObject({ kind: "run" });
+	await beginFunctionTurn(turn, OWNER);
+	expect(await statusOf(task.id)).toBe("in_progress");
 	return { taskId: task.id, threadId: turn.threadId, turn };
 }
 
@@ -550,17 +576,7 @@ test("the thread of a deleted task is not listed or reached, and its question is
 	const { taskId, threadId, turn } = await taskAtWork(dev, "Book the venue");
 	await ask(turn, "Which venue?");
 	await finishTurn(deps, turn.id, { timedOut: false });
-	const notices = () =>
-		db
-			.select()
-			.from(chatsTurns)
-			.where(
-				and(
-					eq(chatsTurns.groupId, dev.groupId),
-					eq(chatsTurns.startedBy, "notice"),
-				),
-			);
-	const [notice] = await notices();
+	const [notice] = await noticesIn(dev);
 	expect(notice).toMatchObject({ status: "queued", threadId: null });
 
 	await db
@@ -570,13 +586,163 @@ test("the thread of a deleted task is not listed or reached, and its question is
 	const { threads } = await mainTurn(dev);
 	expect(await threads.list({})).toMatchObject({ threads: [], total: 0 });
 	expect(await code(threads.read(threadId, {}))).toBe("not_found");
-	const later = {
-		...deps,
-		now: () => new Date(Date.now() + JOIN_MS + 1_000),
-	};
 	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
 		kind: "done",
 	});
+});
+
+/** Runs `dev task` in a turn, as its box does. */
+async function devTask(
+	turn: typeof chatsTurns.$inferSelect,
+	path: string,
+	body: unknown = {},
+) {
+	const { token } = await signTurnToken(keys, {
+		turnId: turn.id,
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		now: Date.now(),
+	});
+	const response = await handleBoxRequest(
+		{ keys, turns: deps },
+		new Request(`http://api.test/cli/tasks/${path}`, {
+			method: "POST",
+			headers: { "x-dev-turn": token, "x-dev-chat": turn.groupId },
+			body: JSON.stringify(body),
+		}),
+		`/cli/tasks/${path}`,
+	);
+	expect(response.status).toBe(200);
+}
+
+async function endWith(
+	turn: typeof chatsTurns.$inferSelect,
+	values: { answer?: string; error?: string },
+) {
+	await db
+		.update(chatsTurns)
+		.set({ ...values, settledAt: new Date() })
+		.where(eq(chatsTurns.id, turn.id));
+	await finishTurn(deps, turn.id, { timedOut: false });
+}
+
+/** What the notice's turn is told, a line for each thread. */
+async function noticeLines(notice: { id: string } | undefined) {
+	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
+		kind: "run",
+	});
+	const input = await functionTurnInput(later, notice?.id ?? "");
+	const text = typeof input === "object" ? (input?.text ?? "") : "";
+	return text.split("\n").filter((line) => line.startsWith("- ["));
+}
+
+test("a task its Dev puts back as blocked is told once with the reason, and one a person has read since is left out", async () => {
+	const dev = await devOf(owner);
+	const venue = await taskAtWork(dev, "Book the venue");
+	await devTask(venue.turn, `${venue.taskId}/update`, { status: "todo" });
+	await endWith(venue.turn, { answer: "The venue wants a deposit first" });
+	const cake = await taskAtWork(dev, "Order the cake");
+	await devTask(cake.turn, `${cake.taskId}/reopen`);
+	await endWith(cake.turn, { answer: "No baker is open" });
+	await finishTurn(deps, venue.turn.id, { timedOut: false, retried: true });
+	const [notice, ...more] = await noticesIn(dev);
+	expect(more).toEqual([]);
+
+	const answer = (await messagesIn(cake.threadId)).at(-1);
+	for (const _look of ["first", "again"])
+		await owner.chats.threads.markRead({
+			threadId: cake.threadId,
+			messageId: answer?.id ?? "",
+		});
+	const lines = await noticeLines(notice);
+	expect(lines).toHaveLength(1);
+	expect(lines[0]).toStartWith("- [Book the venue](");
+	expect(lines[0]).toEndWith(
+		`/threads/${venue.threadId}): could not be finished and is back in to do: The venue wants a deposit first`,
+	);
+});
+
+test("a task its Dev puts off to a later time or day says nothing", async () => {
+	const dev = await devOf(owner);
+	for (const due of ["in 2 hours", "in 3 days"]) {
+		const { taskId, turn } = await taskAtWork(dev, `Call the bank ${due}`);
+		await devTask(turn, `${taskId}/update`, { status: "todo", due });
+		await endWith(turn, { answer: "The bank is closed now" });
+		expect(await statusOf(taskId)).toBe("todo");
+	}
+	expect(await noticesIn(dev)).toEqual([]);
+});
+
+test("a task a person puts back while its Dev works says nothing", async () => {
+	const dev = await devOf(owner);
+	const { taskId, turn } = await taskAtWork(dev, "Pick a colour");
+	await owner.chats.updateTask({ taskId, patch: { status: "todo" } });
+	await endWith(turn, { answer: "Stopped here" });
+	expect(await statusOf(taskId)).toBe("todo");
+	expect(await noticesIn(dev)).toEqual([]);
+});
+
+test("a turn that fails in a task's or a trigger's thread is told, and one in a person's thread is not", async () => {
+	const dev = await devOf(owner);
+	const task = await taskAtWork(dev, "Book the venue");
+	await endWith(task.turn, { error: "it took too long" });
+	const { thread } = await openThread(
+		{
+			groupId: dev.groupId,
+			agentId: dev.agentId,
+			title: "Refund for Sam",
+			automationRunId: crypto.randomUUID(),
+		},
+		{ authorAgentId: dev.agentId, text: "Refund for Sam" },
+	);
+	const event = await turnIn(dev, {
+		threadId: thread.id,
+		startedBy: "automation",
+	});
+	await endWith(event, { error: "its box didn't start" });
+	const plain = await threadOf(dev, "Lunch", dev.agentId);
+	await endWith(await turnIn(dev, { threadId: plain.id }), {
+		error: "it broke",
+	});
+
+	const [notice, ...more] = await noticesIn(dev);
+	expect(more).toEqual([]);
+	const lines = await noticeLines(notice);
+	expect(lines).toHaveLength(2);
+	expect(lines[0]).toEndWith(
+		`/threads/${task.threadId}): stopped with an error and does not try again by itself: it took too long`,
+	);
+	expect(lines[1]).toContain(`/threads/${thread.id}): stopped with an error`);
+});
+
+test("a failure is not told once its person looked at the thread again, with nothing new to read there", async () => {
+	const dev = await devOf(owner);
+	const { threadId, turn } = await taskAtWork(dev, "Book the venue");
+	const { threads } = await mainTurn(dev);
+	await threads.send(threadId, "For 40 people", "c1");
+	const [message] = await messagesIn(threadId);
+	const look = () =>
+		owner.chats.threads.markRead({ threadId, messageId: message?.id ?? "" });
+	expect((await look()).read).not.toBeNull();
+	await endWith(turn, { error: "it took too long" });
+	expect((await look()).read).toBeNull();
+	const [notice] = await noticesIn(dev);
+	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
+		kind: "done",
+	});
+});
+
+test("a turn that asks and puts its task back is told as its question only", async () => {
+	const dev = await devOf(owner);
+	const { taskId, turn } = await taskAtWork(dev, "Book the venue");
+	await ask(turn, "Which venue?");
+	await devTask(turn, `${taskId}/update`, { status: "todo" });
+	await endWith(turn, { answer: "I need to know which venue" });
+	const [notice, ...more] = await noticesIn(dev);
+	expect(more).toEqual([]);
+	const lines = await noticeLines(notice);
+	expect(lines).toHaveLength(1);
+	expect(lines[0]).toEndWith("asks Person 0: Which venue? (Joint | Mine)");
 });
 
 test("the CLI routes do the same with the turn's token, and a helper's token only reads", async () => {

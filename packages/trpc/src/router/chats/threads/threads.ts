@@ -175,7 +175,19 @@ export async function readThread(
 			setWhere: sql`(${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId}) < (excluded.last_read_message_at, excluded.last_read_message_id)`,
 		})
 		.returning();
-	if (!row) return null;
+	if (!row) {
+		// Nothing new to read, but they looked again: what a turn did there since is seen.
+		await db
+			.update(chatsThreadReads)
+			.set({ lastReadAt: sql`now()` })
+			.where(
+				and(
+					eq(chatsThreadReads.userId, userId),
+					eq(chatsThreadReads.threadId, threadId),
+				),
+			);
+		return null;
+	}
 	const reached = {
 		groupId: message.groupId,
 		threadId: row.threadId,

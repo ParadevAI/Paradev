@@ -4,6 +4,7 @@ import {
 	chatsAgents,
 	chatsMessages,
 	chatsQuestions,
+	chatsThreadReads,
 	chatsThreads,
 	chatsTurns,
 	tasks,
@@ -21,6 +22,8 @@ import {
 	max,
 	or,
 } from "drizzle-orm";
+import { runAt } from "../../tasks/chat-tasks";
+import { type ChatTask, chatTasksByIds } from "../../tasks/task-store";
 import {
 	REPLY_HINT,
 	runtimeForTurn,
@@ -28,7 +31,7 @@ import {
 	type TurnDeps,
 } from "../../turns/engine";
 import { formatTime, turnHeader } from "../../turns/turn-header";
-import { mentionNames, toUser } from "../../views";
+import { mentionNames, taskChangeClientId, toUser } from "../../views";
 import { inPlace, mainOf } from "../place";
 import { threadLinkText } from "../threadLink";
 import { taskNotDeleted } from "../threads";
@@ -36,8 +39,11 @@ import { taskNotDeleted } from "../threads";
 type TurnRow = typeof chatsTurns.$inferSelect;
 type Reader = Pick<typeof dbWs, "select">;
 
-/** What a thread's turn left for a person: a question, or an event it reported as told. */
-type Asks = "asked" | "told";
+/**
+ * What a thread's turn left for a person: a question, an event it reported as
+ * told, a task it put back to do, or its error.
+ */
+type Asks = "asked" | "told" | "blocked" | "failed";
 
 /** Threads that end this close together give one message in the main chat. */
 export const JOIN_MS = 20_000;
@@ -57,11 +63,43 @@ const unanswered = and(
 	isNull(chatsQuestions.answer),
 );
 
+/** To do, with no time at which it starts by itself. */
+const waitsToBeDone = (found: ChatTask | undefined, now: Date) => {
+	const at = found && runAt(found);
+	return found?.status === "todo" && !(at && at > now);
+};
+
+/** Whether the turn put its thread's task back to do with no later time: the card that says so carries the turn. */
+async function putTaskBack(
+	turnId: string,
+	taskId: string | null,
+	now: Date,
+): Promise<boolean> {
+	if (taskId === null) return false;
+	const [card] = await db
+		.select({ id: chatsMessages.id })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.turnId, turnId),
+				eq(chatsMessages.taskId, taskId),
+				like(chatsMessages.clientId, taskChangeClientId("todo", "%")),
+			),
+		)
+		.limit(1);
+	if (!card) return false;
+	const [found] = await chatTasksByIds([taskId]);
+	return waitsToBeDone(found, now);
+}
+
 /** Whether a thread's turn that ends now needs a person. Read before the turn's event is settled. */
-export async function askedOfPerson(turn: TurnRow): Promise<Asks | null> {
+export async function askedOfPerson(
+	turn: TurnRow,
+	now: Date,
+): Promise<Asks | null> {
 	if (turn.threadId === null || turn.parentTurnId || turn.superseded)
 		return null;
-	const [[question], [told]] = await Promise.all([
+	const [[question], [told], [thread]] = await Promise.all([
 		db
 			.select({ id: chatsQuestions.id })
 			.from(chatsQuestions)
@@ -74,8 +112,23 @@ export async function askedOfPerson(turn: TurnRow): Promise<Asks | null> {
 			)
 			.limit(1),
 		toldEvents(db, [turn.id]),
+		db
+			.select({
+				taskId: chatsThreads.taskId,
+				automationId: chatsThreads.automationId,
+				automationRunId: chatsThreads.automationRunId,
+			})
+			.from(chatsThreads)
+			.where(eq(chatsThreads.id, turn.threadId)),
 	]);
-	return told ? "told" : question ? "asked" : null;
+	if (told) return "told";
+	if (question) return "asked";
+	if (!thread) return null;
+	if (turn.error)
+		return thread.taskId || thread.automationId || thread.automationRunId
+			? "failed"
+			: null;
+	return (await putTaskBack(turn.id, thread.taskId, now)) ? "blocked" : null;
 }
 
 /** The events that these turns, or turns that joined them, reported as told. */
@@ -186,7 +239,7 @@ export async function tellMainChat(
 }
 
 /** What still waits for a person in the threads of these turns, by thread. */
-async function openNeeds(tx: Reader, prompt: string) {
+async function openNeeds(tx: Reader, prompt: string, now: Date) {
 	const entries = entriesOf(prompt);
 	const ids = entries.map(({ turnId }) => turnId);
 	const [turns, questions, events] = await Promise.all([
@@ -194,6 +247,11 @@ async function openNeeds(tx: Reader, prompt: string) {
 			.select({
 				id: chatsTurns.id,
 				endedAt: chatsTurns.endedAt,
+				userId: chatsTurns.userId,
+				taskId: chatsTurns.taskId,
+				answer: chatsTurns.answer,
+				error: chatsTurns.error,
+				threadTaskId: chatsThreads.taskId,
 				threadId: chatsThreads.id,
 				groupId: chatsThreads.groupId,
 				title: chatsThreads.title,
@@ -220,6 +278,19 @@ async function openNeeds(tx: Reader, prompt: string) {
 		toldEvents(tx, ids),
 	]);
 	const threadIds = [...new Set(turns.map((turn) => turn.threadId))];
+	const taskIds = turns.flatMap(({ threadTaskId }) => threadTaskId ?? []);
+	const tasksById = new Map(
+		(await chatTasksByIds([...new Set(taskIds)])).map((found) => [
+			found.task.id,
+			found,
+		]),
+	);
+	const reads = threadIds.length
+		? await tx
+				.select()
+				.from(chatsThreadReads)
+				.where(inArray(chatsThreadReads.threadId, threadIds))
+		: [];
 	const said = threadIds.length
 		? await tx
 				.select({
@@ -244,6 +315,21 @@ async function openNeeds(tx: Reader, prompt: string) {
 		known.lines.push(line);
 		threads.set(thread.threadId, known);
 	};
+	/** Whether somebody wrote there since the turn ended, or the person it was for read it. */
+	const seenSince = (turn: (typeof turns)[number]) => {
+		const { threadId, endedAt, userId } = turn;
+		if (!endedAt) return false;
+		const wrote = said.find((row) => row.threadId === threadId)?.at;
+		return (
+			(wrote != null && wrote > endedAt) ||
+			reads.some(
+				(read) =>
+					read.threadId === threadId &&
+					(userId === null || read.userId === userId) &&
+					read.lastReadAt > endedAt,
+			)
+		);
+	};
 	for (const turn of turns) {
 		const asked = questions.filter((question) => question.turnId === turn.id);
 		for (const { status, answer, title, options, parts, person } of asked) {
@@ -257,13 +343,25 @@ async function openNeeds(tx: Reader, prompt: string) {
 				`asks ${person ? toUser(person).displayName : "anyone here"}: ${oneLine(title)}${choices.length ? ` (${oneLine(choices.join("; "))})` : ""}`,
 			);
 		}
-		const told = entries.some(
-			({ turnId, asks }) => turnId === turn.id && asks === "told",
-		);
-		// A person who wrote there since has seen it.
-		const latest = said.find(({ threadId }) => threadId === turn.threadId)?.at;
-		const seen = Boolean(latest && turn.endedAt && latest > turn.endedAt);
-		if (!told || asked.length > 0 || seen) continue;
+		const asks = entries.find(({ turnId }) => turnId === turn.id)?.asks;
+		if (asks === "told" ? asked.length > 0 : asks === "asked") continue;
+		if (seenSince(turn)) continue;
+		if (
+			(asks === "blocked" || turn.taskId) &&
+			!waitsToBeDone(tasksById.get(turn.threadTaskId ?? ""), now)
+		)
+			continue;
+		if (asks === "failed")
+			add(
+				turn,
+				`stopped with an error and does not try again by itself: ${oneLine(turn.error ?? "")}`,
+			);
+		if (asks === "blocked")
+			add(
+				turn,
+				`could not be finished and is back in to do${turn.answer ? `: ${oneLine(turn.answer)}` : ""}`,
+			);
+		if (asks !== "told") continue;
 		for (const event of events)
 			if (event.turnId === turn.id || event.joinedTurnId === turn.id)
 				add(turn, oneLine(event.note ?? event.text));
@@ -283,7 +381,7 @@ export async function waitsForThreads(
 ): Promise<"joining" | "nothing" | null> {
 	if (!turn.prompt || !isAttentionTurn(turn)) return null;
 	if (now.getTime() - turn.createdAt.getTime() < JOIN_MS) return "joining";
-	return (await openNeeds(tx, turn.prompt)).length > 0 ? null : "nothing";
+	return (await openNeeds(tx, turn.prompt, now)).length > 0 ? null : "nothing";
 }
 
 /** The input of a turn that tells the main chat what waits for a person; null for every other turn. */
@@ -295,7 +393,7 @@ export async function attentionTurnText(
 	const header = turnHeader("Threads that need a person", [
 		["Time", formatTime(now)],
 	]);
-	const needs = await openNeeds(db, turn.prompt);
+	const needs = await openNeeds(db, turn.prompt, now);
 	if (needs.length === 0)
 		return `${header}\n\nPeople answered in the threads just now, so nothing waits any more. Don't reply.`;
 	const names = await mentionNames(needs.flatMap(({ lines }) => lines));

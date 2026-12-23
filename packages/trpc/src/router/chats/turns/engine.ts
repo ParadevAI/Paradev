@@ -454,6 +454,17 @@ export async function runtimeIn(
 	return threadId === null ? runtimeForTurn(deps, agentId) : "function";
 }
 
+const notTold = (turnId: string) => (failure: unknown) =>
+	console.error(`[chats] turn ${turnId}: the main chat was not told:`, failure);
+
+/** For a turn that ended without `finishTurn`: its thread's error reaches the main chat too. */
+async function tellOfFailure(deps: TurnDeps, turn: TurnRow) {
+	if (!turn.error) return;
+	await askedOfPerson(turn, nowOf(deps))
+		.then((asks) => asks && tellMainChat(deps, turn, asks))
+		.catch(notTold(turn.id));
+}
+
 /** A turn got no run, and was ended with a note saying so. */
 export class TurnNotStarted extends Error {}
 
@@ -485,6 +496,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 			}
 			if (!turn.parentTurnId && !onEvent)
 				await postNote(turn, error).catch(() => {});
+			await tellOfFailure(deps, turn);
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -671,6 +683,7 @@ export async function claimTurn(
 		}
 		if (error && !turn.parentTurnId && !onEvent)
 			await postNote(turn, error).catch(unsaid);
+		await tellOfFailure(deps, { ...settled.turn, error });
 		await settleDevStatus(settled.turn, {
 			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
 			now: nowOf(deps),
@@ -2279,7 +2292,7 @@ export async function finishTurn(
 		last = ended;
 		// Before its event is settled, which marks one the Dev did not report as told when it posted.
 		const asks = ended
-			? await askedOfPerson(ended).catch((failure: unknown) => {
+			? await askedOfPerson(ended, now).catch((failure: unknown) => {
 					console.error(
 						`[chats] turn ${turnId}: whether it needs a person:`,
 						failure,
@@ -2332,14 +2345,10 @@ export async function finishTurn(
 		} else if (ended && error && noted && !onEvent) {
 			await postNote(turn, error);
 		}
-		if (ended && asks) {
-			await tellMainChat(deps, ended, asks).catch((failure: unknown) =>
-				console.error(
-					`[chats] turn ${turnId}: the main chat was not told:`,
-					failure,
-				),
-			);
-		}
+		// An error after the reply is said nowhere, unless it put the task back.
+		const quiet = asks === "failed" && !noted && !turn.taskId;
+		if (ended && asks && !quiet)
+			await tellMainChat(deps, ended, asks).catch(notTold(turnId));
 	}
 	// Read after the turn is ended: a turn queued before then is freed here, one queued after finds the Dev free.
 	const [queued, latest] = await Promise.all([
