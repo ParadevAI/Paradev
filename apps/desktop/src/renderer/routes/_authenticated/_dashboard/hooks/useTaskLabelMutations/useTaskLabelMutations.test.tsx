@@ -75,23 +75,27 @@ function renderLabels(initial: string[] = []) {
 		}),
 		{ wrapper },
 	);
-	const settle = () => act(() => new Promise((done) => setTimeout(done, 5)));
+	const isSent = (path: string) =>
+		held.some((request) => request.path === path);
+	const finish = async (path: string, error?: Error) => {
+		await waitFor(() => expect(isSent(path)).toBe(true));
+		const index = held.findIndex((request) => request.path === path);
+		const [request] = held.splice(index, 1);
+		await act(async () => request?.finish(error));
+	};
 	return {
-		held,
 		saved,
-		settle,
-		shown: () => result.current.labels?.map(({ name }) => name),
+		shows: (names: string[]) =>
+			waitFor(() =>
+				expect(result.current.labels?.map(({ name }) => name)).toEqual(names),
+			),
 		add: (name: string) =>
 			act(async () => result.current.addLabel.mutate({ taskId: "t-1", name })),
 		remove: (name: string) =>
 			act(async () => result.current.removeLabel(`id-${name}`)),
-		finish: async (path: string, error?: Error) => {
-			const index = held.findIndex((request) => request.path === path);
-			if (index === -1) return false;
-			const [request] = held.splice(index, 1);
-			await act(async () => request?.finish(error));
-			await settle();
-			return true;
+		finish,
+		finishIfSent: async (path: string) => {
+			if (isSent(path)) await finish(path);
 		},
 	};
 }
@@ -101,36 +105,38 @@ describe("useTaskLabelMutations", () => {
 
 	test("keeps both of two quick changes", async () => {
 		const view = renderLabels();
-		await waitFor(() => expect(view.shown()).toEqual([]));
+		await view.shows([]);
 		await view.add("bug");
 		await view.add("web");
-		expect(view.shown()).toEqual(["bug", "web"]);
+		await view.shows(["bug", "web"]);
 		await view.finish("taskRecord.addLabel");
 		await view.finish("taskRecord.addLabel");
 		expect([...view.saved]).toEqual(["bug", "web"]);
-		expect(view.shown()).toEqual(["bug", "web"]);
+		await view.shows(["bug", "web"]);
 	});
 
 	test("keeps the second change when the first one fails", async () => {
 		const view = renderLabels();
-		await waitFor(() => expect(view.shown()).toEqual([]));
+		await view.shows([]);
 		await view.add("bug");
 		await view.add("web");
 		await view.finish("taskRecord.addLabel", new Error("offline"));
 		await view.finish("taskRecord.addLabel");
 		expect([...view.saved]).toEqual(["web"]);
-		expect(view.shown()).toEqual(["web"]);
+		await view.shows(["web"]);
 	});
 
 	test("ends with the last change when the first request is the slower one", async () => {
 		const view = renderLabels(["bug"]);
-		await waitFor(() => expect(view.shown()).toEqual(["bug"]));
+		await view.shows(["bug"]);
 		await view.remove("bug");
+		await view.shows([]);
 		await view.add("bug");
-		await view.finish("taskRecord.addLabel");
+		await view.shows(["bug"]);
+		await view.finishIfSent("taskRecord.addLabel");
 		await view.finish("taskRecord.removeLabel");
 		await view.finish("taskRecord.addLabel");
 		expect([...view.saved]).toEqual(["bug"]);
-		expect(view.shown()).toEqual(["bug"]);
+		await view.shows(["bug"]);
 	});
 });
