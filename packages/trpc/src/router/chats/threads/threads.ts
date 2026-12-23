@@ -44,7 +44,7 @@ const TITLE_MAX = 80;
 const UNREAD_MAX = 99;
 
 /** A task deleted outside the chats keeps its rows, its thread too, and nobody sees them. */
-const taskNotDeleted = () =>
+export const taskNotDeleted = () =>
 	notExists(
 		db
 			.select({ id: tasks.id })
@@ -177,6 +177,19 @@ export function tellRead(
 	return read;
 }
 
+/** The person follows the thread from the message on. A thread they follow already keeps what is unread in it. */
+export async function followThread(
+	userId: string,
+	message: Pick<MessageRow, "id" | "createdAt" | "groupId" | "threadId">,
+): Promise<void> {
+	const [row] = await db
+		.insert(chatsThreadReads)
+		.values(readOf(userId, message))
+		.onConflictDoNothing()
+		.returning({ threadId: chatsThreadReads.threadId });
+	if (row) tellRead(userId, message);
+}
+
 /** The person has read the thread up to the message, and their other devices hear it; null when they already had. */
 export async function readThread(
 	userId: string,
@@ -192,7 +205,20 @@ export async function readThread(
 			setWhere: sql`(${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId}) < (excluded.last_read_message_at, excluded.last_read_message_id)`,
 		})
 		.returning({ threadId: chatsThreadReads.threadId });
-	return row ? tellRead(userId, message) : null;
+	if (!row) {
+		// Nothing new to read, but they looked again: what a turn did there since is seen.
+		await db
+			.update(chatsThreadReads)
+			.set({ lastReadAt: sql`now()` })
+			.where(
+				and(
+					eq(chatsThreadReads.userId, userId),
+					eq(chatsThreadReads.threadId, threadId),
+				),
+			);
+		return null;
+	}
+	return tellRead(userId, message);
 }
 
 /** A thread that a person started goes by its first message, so what they edit or delete there leaves the title too. */
@@ -267,8 +293,32 @@ const openTurn = (now: Date) =>
 		gt(chatsTurns.createdAt, new Date(now.getTime() - STALE_TURN_MS)),
 	);
 
-const openQuestion = (now: Date) =>
-	and(eq(chatsQuestions.status, "open"), gt(chatsQuestions.expiresAt, now));
+/** An expired question still takes an answer, until it has one. */
+export const unanswered = and(
+	inArray(chatsQuestions.status, ["open", "expired"]),
+	isNull(chatsQuestions.answer),
+);
+
+/** A question that somebody still has to look at: one who may answer it and wrote there since has done so. */
+export const needsAnswer = and(
+	unanswered,
+	notExists(
+		db
+			.select({ one: sql`1` })
+			.from(chatsMessages)
+			.where(
+				and(
+					eq(chatsMessages.threadId, chatsQuestions.threadId),
+					isNotNull(chatsMessages.authorId),
+					gt(chatsMessages.createdAt, chatsQuestions.createdAt),
+					or(
+						isNull(chatsQuestions.forUserId),
+						eq(chatsMessages.authorId, chatsQuestions.forUserId),
+					),
+				),
+			),
+	),
+);
 
 /** The threads with what is going on in them now, for one person. Only a thread they have read before counts as unread. */
 export async function threadViews(
@@ -295,7 +345,7 @@ export async function threadViews(
 				forUserId: chatsQuestions.forUserId,
 			})
 			.from(chatsQuestions)
-			.where(and(inArray(chatsQuestions.threadId, ids), openQuestion(now))),
+			.where(and(inArray(chatsQuestions.threadId, ids), needsAnswer)),
 		db
 			.select({
 				threadId: chatsThreadReads.threadId,
@@ -403,9 +453,7 @@ export async function currentThreads(
 					db
 						.select({ one: sql`1` })
 						.from(chatsQuestions)
-						.where(
-							and(eq(chatsQuestions.threadId, ranked.id), openQuestion(now)),
-						),
+						.where(and(eq(chatsQuestions.threadId, ranked.id), needsAnswer)),
 				),
 			),
 		)

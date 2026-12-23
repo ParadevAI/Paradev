@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
+import { THREAD_HELP, threadCommand } from "./thread/index.ts";
 import { TRIGGER_HELP, triggerCommand } from "./trigger/index.ts";
 
 // The `dev` command inside a box. The box's proxy adds the box's credential; the chat and, in a function turn, the turn's token come from the command's env.
@@ -282,7 +283,8 @@ const USAGE = `Usage:
   dev task start|done|reopen <id>
   dev task comment <id> "<note>"  a note on the task
   dev task delete <id>
-${TRIGGER_HELP}`;
+${TRIGGER_HELP}
+${THREAD_HELP}`;
 
 const [command, ...rest] = process.argv.slice(2);
 
@@ -364,6 +366,8 @@ try {
 		await taskCommand(rest);
 	} else if (command === "trigger") {
 		console.log(await triggerCommand(rest, call));
+	} else if (command === "thread") {
+		console.log(await threadCommand(rest, call, textOf));
 	} else if (command === "members") {
 		const { people, devs } = (await call("/cli/members")) as {
 			people: { id: string; name: string; role: string }[];

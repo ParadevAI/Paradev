@@ -58,6 +58,10 @@ import {
 	reportEventExtension,
 } from "../chatTools/reportEventTool/index.ts";
 import {
+	THREADS_TOOL,
+	threadsExtension,
+} from "../chatTools/threadsTool/index.ts";
+import {
 	TRIGGERS_TOOL,
 	triggersExtension,
 } from "../chatTools/triggersTool/index.ts";
@@ -98,6 +102,7 @@ import {
 	helperBash,
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
+import { sentText } from "../threads/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -252,13 +257,25 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-const CHAT_POSTS = new Set(["reply", "send_update", TRIGGERS_TOOL]);
+const CHAT_POSTS = new Set([
+	"reply",
+	"send_update",
+	TRIGGERS_TOOL,
+	THREADS_TOOL,
+]);
 
 async function chatPostNote(
 	chat: StepChatActions | undefined,
 	call: InterruptedCall,
 ) {
 	if (!chat) return undefined;
+	if (call.name === THREADS_TOOL) {
+		if (!chat.threads) return undefined;
+		const sent = await chat.threads.resume(call.id);
+		return sent
+			? `it went through. ${sentText("Its message is in", sent)}\nDo not send it or start the thread again.`
+			: "it posted no message. Call it again if you still need it.";
+	}
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	if (call.name === TRIGGERS_TOOL)
@@ -597,6 +614,7 @@ export async function runTurnStep(
 					updateExtension(chat),
 					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
 					...(chat.triggers ? [triggersExtension(chat.triggers)] : []),
+					...(chat.threads ? [threadsExtension(chat.threads)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -697,6 +715,7 @@ export async function runTurnStep(
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
 						...(chat?.triggers ? [TRIGGERS_TOOL] : []),
+						...(chat?.threads ? [THREADS_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),

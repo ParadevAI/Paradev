@@ -81,6 +81,10 @@
 			"types": "./src/subagents/index.ts",
 			"default": "./src/subagents/index.ts"
 		},
+		"./threads": {
+			"types": "./src/threads/index.ts",
+			"default": "./src/threads/index.ts"
+		},
 		"./triggers": {
 			"types": "./src/triggers/index.ts",
 			"default": "./src/triggers/index.ts"

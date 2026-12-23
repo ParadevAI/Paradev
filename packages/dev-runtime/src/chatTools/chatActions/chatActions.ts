@@ -4,6 +4,7 @@ import type { QuestionApi } from "../chatUi/chatUi.ts";
 import type { PostReply } from "../replyTool/replyTool.ts";
 import type { ReportEvent } from "../reportEventTool/reportEventTool.ts";
 import type { PostSketch } from "../sketchTool/sketchTool.ts";
+import type { ThreadActions } from "../threadsTool/threadsTool.ts";
 import type { TriggerActions } from "../triggersTool/triggersTool.ts";
 import type { PostUpdate } from "../updateTool/updateTool.ts";
 
@@ -26,6 +27,8 @@ export interface ChatActions {
 	openEvents?: () => Promise<string[]>;
 	/** The Dev's own triggers. */
 	triggers?: TriggerActions;
+	/** Present only in a turn of the chat's main conversation, where threads are on. */
+	threads?: ThreadActions;
 	/** The message a call posted (a `reply`, a `send_update`, a trigger's change), so a retried step does not post it again. */
 	findByToolCall?: (
 		toolCallId: string,

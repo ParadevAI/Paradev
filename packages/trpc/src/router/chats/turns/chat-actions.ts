@@ -13,6 +13,7 @@ import type {
 import type {
 	QuestionCard,
 	QuestionStatus,
+	ThreadActions,
 } from "@superset/dev-runtime/chatTools";
 import type { StepChatActions } from "@superset/dev-runtime/runTurnStep";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
@@ -188,11 +189,11 @@ function dailyNoteId(agentId: string, text: string): string {
 
 /**
  * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
- * `reportsEvent`: a turn that has or may take a trigger's events, which reports what it did with each.
+ * `reportsEvent`: a turn that has or may take a trigger's events, which reports what it did with each. `threads`: a turn that controls them.
  */
 export function stepChatActions(
 	claims: BoxClaims,
-	opts: { reportsEvent?: boolean } = {},
+	opts: { reportsEvent?: boolean; threads?: ThreadActions } = {},
 ): StepChatActions {
 	const post = async (
 		input: string,
@@ -237,6 +238,7 @@ export function stepChatActions(
 				}
 			: {}),
 		triggers: stepTriggers(claims),
+		...(opts.threads ? { threads: opts.threads } : {}),
 		connect: (request) => showConnectCard(claims, request),
 		switchOn: (ready) => showSwitchOnCard(claims, ready),
 		async findByToolCall(toolCallId) {
