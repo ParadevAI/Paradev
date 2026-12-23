@@ -2,12 +2,11 @@ import { db } from "@superset/db/client";
 import {
 	chatsGroupMembers,
 	chatsMessages,
-	chatsTasks,
 	chatsThreads,
 	tasks,
 	users,
 } from "@superset/db/schema";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { loadRoster, writeMentionTokens } from "../turns/roster";
 import { messageView, toUser } from "../views";
 import { publishIn } from "./place";
@@ -53,20 +52,6 @@ export async function openTaskThread(task: {
 	if (!("thread" in opened)) return opened;
 	await announceThread(opened.thread, null);
 	return opened.thread;
-}
-
-/** Whether it is the thread of a task that no Dev has: there a Dev answers only when mentioned. */
-export async function isThreadOfPersonsTask(
-	threadId: string,
-): Promise<boolean> {
-	const [row] = await db
-		.select({ taskId: chatsTasks.taskId })
-		.from(chatsThreads)
-		.innerJoin(chatsTasks, eq(chatsTasks.taskId, chatsThreads.taskId))
-		.where(
-			and(eq(chatsThreads.id, threadId), isNull(chatsTasks.assigneeAgentId)),
-		);
-	return row !== undefined;
 }
 
 /** Which task a thread is about, for a turn there that is not the task's own. */

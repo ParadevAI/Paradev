@@ -41,7 +41,7 @@ const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { memorySessionLogs } = await import("../turns/session-logs");
 const { openSession } = await import("../turns/sessions");
-const { ofTask } = await import("../threads/of-task");
+
 const { currentThreads, findThread } = await import("../threads/threads");
 const { fireTask } = await import("./chat-tasks");
 
@@ -54,7 +54,7 @@ const keys = generateBoxKeys();
 const suffix = Date.now();
 
 const callerOf = (userId: string) =>
-	createCallerFactory(createTRPCRouter({ chats: chatsRouter, ofTask }))(
+	createCallerFactory(createTRPCRouter({ chats: chatsRouter }))(
 		createTRPCContext({
 			session: {
 				user: { id: userId, email: `${userId}@example.com` },
@@ -246,7 +246,7 @@ test("a task gets one thread, also when it is opened many times at once, and onl
 
 	const input = { taskId, groupId: group.id };
 	const opened = await Promise.all(
-		Array.from({ length: 8 }, () => owner.ofTask(input)),
+		Array.from({ length: 8 }, () => owner.chats.threads.ofTask(input)),
 	);
 	expect(new Set(opened.map((thread) => thread.id)).size).toBe(1);
 	expect(await threadsAbout(taskId)).toHaveLength(1);
@@ -259,12 +259,14 @@ test("a task gets one thread, also when it is opened many times at once, and onl
 	]);
 	expect(opened[0]).toMatchObject({ taskId, title: null, devId: null });
 
-	await expect(callerOf(STRANGER).ofTask(input)).rejects.toMatchObject({
+	await expect(
+		callerOf(STRANGER).chats.threads.ofTask(input),
+	).rejects.toMatchObject({
 		code: "NOT_FOUND",
 	});
 	const elsewhere = await newGroup("Elsewhere");
 	await expect(
-		owner.ofTask({ taskId, groupId: elsewhere.group.id }),
+		owner.chats.threads.ofTask({ taskId, groupId: elsewhere.group.id }),
 	).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
@@ -433,10 +435,13 @@ test("with a new assignee the thread stays, the Dev before stops, and the new on
 	});
 });
 
-test("in the thread of a person's task a Dev answers only when mentioned; the task's Dev answers without", async () => {
+test("in a group the thread of a person's task needs a mention, the task's Dev answers without, and in a 1:1 its Dev always answers", async () => {
 	const { group, dev } = await newGroup("Answers");
 	const mine = await newTask(group.id, { title: "Call mum", assignee: "me" });
-	const thread = await owner.ofTask({ taskId: mine, groupId: group.id });
+	const thread = await owner.chats.threads.ofTask({
+		taskId: mine,
+		groupId: group.id,
+	});
 	expect(await personSays(thread, "Tomorrow then")).toEqual([]);
 	const [mentioned] = await personSays(thread, `<@dev:${dev.id}> the number?`);
 	expect(mentioned).toMatchObject({ agentId: dev.id, threadId: thread.id });
@@ -451,11 +456,13 @@ test("in the thread of a person's task a Dev answers only when mentioned; the ta
 
 	const direct = await newDev("Direct");
 	const own = await newTask(direct.group.id, { title: "Run", assignee: "me" });
-	const ownThread = await owner.ofTask({
+	const ownThread = await owner.chats.threads.ofTask({
 		taskId: own,
 		groupId: direct.group.id,
 	});
-	expect(await personSays(ownThread, "Later")).toEqual([]);
+	expect(await personSays(ownThread, "Any idea?")).toMatchObject([
+		{ agentId: direct.dev.id },
+	]);
 });
 
 test("a Dev's reminder is posted in the main chat, and its work on it runs in the thread", async () => {
@@ -536,7 +543,7 @@ test("with the flag off a task and a comment on it run in the main chat, and no 
 		threadId: null,
 	});
 	await expect(
-		owner.ofTask({ taskId, groupId: group.id }),
+		owner.chats.threads.ofTask({ taskId, groupId: group.id }),
 	).rejects.toMatchObject({
 		code: "NOT_FOUND",
 	});
