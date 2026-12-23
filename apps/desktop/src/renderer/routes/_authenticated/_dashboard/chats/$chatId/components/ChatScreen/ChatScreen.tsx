@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
+import { MAIN_CONVERSATION } from "../../../constants";
 import { useChats } from "../../../hooks/useChats";
 import {
 	chatTabsKey,
@@ -59,7 +60,7 @@ interface ChatScreenProps {
 	chatId: string;
 	/** The task whose panel is open when the chat opens. */
 	initialTaskId?: string;
-	/** The thread a link led to. */
+	/** The thread a link led to, or `MAIN_CONVERSATION`. */
 	linkedThreadId?: string;
 	/** The linked thread has its tab. */
 	onThreadShown?: () => void;
@@ -161,9 +162,17 @@ export function ChatScreen({
 	);
 	useEffect(() => {
 		if (!hasThreads || !linkedThreadId) return;
-		openOwnThread(linkedThreadId);
+		if (linkedThreadId === MAIN_CONVERSATION) showTab(tabsKey, null);
+		else openOwnThread(linkedThreadId);
 		onThreadShown?.();
-	}, [hasThreads, linkedThreadId, openOwnThread, onThreadShown]);
+	}, [
+		hasThreads,
+		linkedThreadId,
+		openOwnThread,
+		showTab,
+		tabsKey,
+		onThreadShown,
+	]);
 
 	const openInMessages = useMemo(
 		() => ({

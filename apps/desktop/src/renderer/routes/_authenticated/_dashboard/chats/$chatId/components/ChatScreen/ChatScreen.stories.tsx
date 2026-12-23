@@ -6,6 +6,7 @@ import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcPro
 import { StoryLocalHostService } from "renderer/lib/storybook/StoryLocalHostService";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { MAIN_CONVERSATION } from "../../../constants";
 import type { ChatsStore } from "../../../hooks/useChatsStore";
 import { useChatsBridge } from "../../../stores/chatsBridge";
 import {
@@ -170,6 +171,22 @@ export const LinkFromOutside: Story = {
 			await canvas.findByRole("button", { name: "Where do we eat on Friday?" }),
 		).toHaveAttribute("aria-current", "page");
 		await expect(args.onThreadShown).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const NotificationOpensTheMainConversation: Story = {
+	args: { linkedThreadId: MAIN_CONVERSATION, onThreadShown: fn() },
+	beforeEach: () => {
+		useThreadTabsStore.setState({
+			active: { [chatTabsKey(LOADED.meId, "g-trip")]: GROUP_PERSONS },
+		});
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(args.onThreadShown).toHaveBeenCalledTimes(1));
+		await expect(
+			canvas.getByText("I put the open points here as threads."),
+		).toBeVisible();
 	},
 };
 
