@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { EventStatus, Message, ThreadItem } from "@superset/chats-core";
+import type {
+	EventStatus,
+	Message,
+	ThreadItem,
+	ThreadStatus,
+} from "@superset/chats-core";
 import { eventCounts, foldEventStretches } from "./eventStretches";
 
 const at = (minute: number) =>
@@ -138,6 +143,26 @@ describe("eventCounts", () => {
 				event("e4", 4, { status: "failed" }),
 				event("e5", 5),
 			]),
-		).toEqual({ total: 5, handled: 2, working: 1, failed: 1 });
+		).toEqual({
+			total: 5,
+			handled: 2,
+			working: 1,
+			waiting: 0,
+			failed: 1,
+		});
+	});
+
+	test("an open event is counted by what its thread waits for; one that needs a person is only in the total", () => {
+		const statuses: Record<string, ThreadStatus> = {
+			e1: "running",
+			e2: "waiting",
+			e3: "needsYou",
+		};
+		expect(
+			eventCounts(
+				[event("e1", 1), event("e2", 2), event("e3", 3), event("e4", 4)],
+				({ id }) => statuses[id] ?? null,
+			),
+		).toEqual({ total: 4, handled: 0, working: 2, waiting: 1, failed: 0 });
 	});
 });

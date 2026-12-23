@@ -1,12 +1,19 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { ChatState, Message } from "@superset/chats-core";
+import {
+	type ChatState,
+	findThread,
+	type Message,
+	threadIdOfMessage,
+	threadStatus,
+} from "@superset/chats-core";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuChevronRight, LuZap } from "react-icons/lu";
-import type { MessageHighlight } from "../../../ChatScreen/hooks/useMessageJump";
+import type { MessageHighlight } from "../../../../hooks/useMessageJump";
+import { usePreview } from "../../../../providers/WorkspacePreviewProvider";
 import { EventListPopover } from "../../../EventListPopover";
-import type { EventStretch } from "../../utils/eventStretches";
+import { type EventStretch, eventCounts } from "../../utils/eventStretches";
 
 interface EventLineProps {
 	state: ChatState;
@@ -26,6 +33,7 @@ export function EventLine({
 	onTalk,
 }: EventLineProps) {
 	const { t } = useLingui();
+	const openThread = usePreview()?.openThread;
 	const [isOpen, setOpen] = useState(false);
 	const [lastHighlight, setLastHighlight] = useState<MessageHighlight | null>(
 		null,
@@ -35,7 +43,14 @@ export function EventLine({
 		setLastHighlight(highlight);
 		if (isHighlighted) setOpen(true);
 	}
-	const { total, handled, working, failed } = stretch.counts;
+	const { total, handled, working, waiting, failed } = eventCounts(
+		stretch.events,
+		(message) => {
+			const threadId = threadIdOfMessage(state, message);
+			const thread = threadId && findThread(state, threadId);
+			return thread ? threadStatus(state, thread) : null;
+		},
+	);
 	const facts = [
 		handled > 0 &&
 			t({
@@ -44,6 +59,10 @@ export function EventLine({
 		working > 0 &&
 			t({
 				message: plural(working, { one: "# running", other: "# running" }),
+			}),
+		waiting > 0 &&
+			t({
+				message: plural(waiting, { one: "# waiting", other: "# waiting" }),
 			}),
 		failed > 0 &&
 			t({ message: plural(failed, { one: "# failed", other: "# failed" }) }),
@@ -61,6 +80,7 @@ export function EventLine({
 				named={false}
 				highlightedId={highlight?.id}
 				onTalk={onTalk}
+				onOpenThread={openThread}
 				open={isOpen}
 				onOpenChange={setOpen}
 			>

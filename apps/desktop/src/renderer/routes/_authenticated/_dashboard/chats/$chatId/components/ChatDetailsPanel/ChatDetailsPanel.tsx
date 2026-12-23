@@ -51,6 +51,8 @@ interface ChatDetailsPanelProps {
 	onToggleTask: (taskId: string) => void;
 	/** Shows a message in the thread. */
 	onShowMessage: (messageId: string) => void;
+	/** Opens a thread's tab; absent while the server has no threads. */
+	onOpenThread?: (threadId: string) => void;
 	onSend: (text: string) => void;
 	onClose: () => void;
 }
@@ -75,6 +77,7 @@ export function ChatDetailsPanel({
 	onOpenTask,
 	onToggleTask,
 	onShowMessage,
+	onOpenThread,
 	onSend,
 	onClose,
 }: ChatDetailsPanelProps) {
@@ -123,6 +126,7 @@ export function ChatDetailsPanel({
 		subscribe,
 		onOpenTask,
 		onShowMessage,
+		onOpenThread,
 		onBack: () => onTrigger(null),
 		onClose,
 	};

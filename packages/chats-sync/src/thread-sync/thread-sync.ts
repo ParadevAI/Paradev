@@ -278,6 +278,8 @@ export function createThreadSync({
 			opening.set(threadId, request);
 			return request;
 		},
+		/** Loads a thread without its messages; rejects when it cannot. */
+		look: refresh,
 		loadMore,
 		/** The id of a task's thread, or null when it has none; loads the chat's threads back to when the task was made. */
 		async findOfTask(
@@ -315,7 +317,7 @@ export function createThreadSync({
 			viewed = next;
 			this.changed();
 		},
-		/** The state changed: the threads on screen are read again a second later. */
+		/** The state changed: the threads on screen are read again shortly after. */
 		changed() {
 			if (readTimer || !viewed.active || viewed.threadIds.length === 0) return;
 			readTimer = setTimeout(markRead, readDelayMs);

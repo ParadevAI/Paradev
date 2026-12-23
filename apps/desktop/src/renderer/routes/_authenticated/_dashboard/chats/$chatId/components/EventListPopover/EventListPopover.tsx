@@ -16,6 +16,7 @@ export function EventListPopover({
 	onOpenChange,
 	align,
 	onTalk,
+	onOpenThread,
 	...list
 }: EventListPopoverProps) {
 	const { t } = useLingui();
@@ -38,6 +39,13 @@ export function EventListPopover({
 						onOpenChange(false);
 						onTalk(message);
 					}}
+					onOpenThread={
+						onOpenThread &&
+						((target) => {
+							onOpenChange(false);
+							onOpenThread(target);
+						})
+					}
 				/>
 			</PopoverContent>
 		</Popover>

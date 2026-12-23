@@ -9,7 +9,6 @@ import {
 	STATE,
 	STRETCH,
 } from "../../../EventListPopover/fixtures";
-import { eventCounts } from "../../utils/eventStretches";
 import { EventLine } from "./EventLine";
 
 const stretchOf = (events: typeof STRETCH) => ({
@@ -17,7 +16,6 @@ const stretchOf = (events: typeof STRETCH) => ({
 	key: `events-${events[0]?.id}`,
 	devId: "m-trip",
 	events,
-	counts: eventCounts(events),
 });
 
 const BUSY = [

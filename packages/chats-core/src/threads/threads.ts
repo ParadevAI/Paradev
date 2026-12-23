@@ -102,7 +102,18 @@ export const threadTitle = (state: ChatState, thread: Thread): string | null =>
 		? (state.tasks.find((task) => task.id === thread.taskId)?.title ?? null)
 		: thread.title;
 
-/** The thread an event of a trigger went to, as far as this client can tell. */
+/** The thread that the event in a chat's message went to, as far as this client can tell. */
+export const threadIdOfMessage = (
+	state: ChatState,
+	{ event, automationRunId }: Pick<Message, "event" | "automationRunId">,
+): string | null =>
+	event?.threadId ??
+	((automationRunId &&
+		state.threads?.find((thread) => thread.automationRunId === automationRunId)
+			?.id) ||
+		null);
+
+/** The same for an event on a trigger's page. */
 export function threadIdOfEvent(
 	state: ChatState,
 	event: { runId?: string | null; messageId?: string | null },
@@ -112,13 +123,10 @@ export function threadIdOfEvent(
 			(!!event.messageId && candidate.id === event.messageId) ||
 			(!!event.runId && candidate.automationRunId === event.runId),
 	);
-	if (message?.event?.threadId) return message.event.threadId;
-	const runId = event.runId ?? message?.automationRunId;
-	return (
-		(runId &&
-			state.threads?.find((thread) => thread.automationRunId === runId)?.id) ||
-		null
-	);
+	return threadIdOfMessage(state, {
+		event: message?.event,
+		automationRunId: event.runId ?? message?.automationRunId,
+	});
 }
 
 /** The event that opened a trigger's thread, when this client holds its message. */

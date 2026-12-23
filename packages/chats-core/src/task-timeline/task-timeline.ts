@@ -4,16 +4,18 @@ import { activityLine } from "../task-activity-line/task-activity-line.ts";
 
 /**
  * A task's activity and its thread's messages as one conversation, oldest first: what someone said is a message, what
- * happened is a note.
+ * happened is a note. While the thread has older messages to load, the activity from before the loaded ones waits.
  */
 export function taskTimeline(
 	state: ChatState,
 	chatId: string,
 	activity: TaskActivity[],
-	messages: Message[],
+	{ messages, hasOlder }: { messages: Message[]; hasOlder: boolean },
 	now: Date,
 ): Message[] {
-	const entries = activity.map((entry): Message => {
+	const from = (hasOlder && messages[0]?.at) || "";
+	const shown = activity.filter(({ at }) => at >= from);
+	const entries = shown.map((entry): Message => {
 		const { who, text, tone } = activityLine(state, entry, now);
 		const base = {
 			id: `activity-${entry.id}`,

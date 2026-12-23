@@ -9,7 +9,7 @@ import { taskTimeline } from "./task-timeline.ts";
 const NOW = new Date("2026-10-10T12:00:00.000Z");
 const state = {
 	meId: "me",
-	members: { me: { id: "me", name: "Harshith" } },
+	members: { me: { id: "me", name: "Ana" } },
 	devs: {},
 	chats: [
 		{
@@ -39,6 +39,14 @@ const entry = (
 	at,
 });
 
+const QUESTION = {
+	id: "m1",
+	chatId: "c1",
+	authorId: "me",
+	text: "On it?",
+	at: "2026-10-10T10:00:00.000Z",
+};
+
 test("what happened to a task and what was said about it are one list by time", () => {
 	const list = taskTimeline(
 		state,
@@ -47,15 +55,7 @@ test("what happened to a task and what was said about it are one list by time", 
 			entry("a1", "created", "2026-10-10T09:00:00.000Z"),
 			entry("a2", "comment", "2026-10-10T11:00:00.000Z", "Keep the URL"),
 		],
-		[
-			{
-				id: "m1",
-				chatId: "c1",
-				authorId: "me",
-				text: "On it?",
-				at: "2026-10-10T10:00:00.000Z",
-			},
-		],
+		{ messages: [QUESTION], hasOlder: false },
 		NOW,
 	);
 	expect(list.map(({ text, authorId }) => [text, authorId])).toEqual([
@@ -70,10 +70,27 @@ test("an old comment cannot be edited or deleted as a message", () => {
 		state,
 		"c1",
 		[entry("a1", "comment", "2026-10-10T09:00:00.000Z", "Keep the URL")],
-		[],
+		{ messages: [], hasOlder: false },
 		NOW,
 	);
 	if (!comment) throw new Error("The comment is not in the list");
 	expect(canEditMessage(state, comment)).toBe(false);
 	expect(canDeleteMessage(state, comment)).toBe(false);
+});
+
+test("activity from before the loaded messages waits for the older ones", () => {
+	const activity = [
+		entry("a1", "created", "2026-10-10T09:00:00.000Z"),
+		entry("a2", "done", "2026-10-10T11:00:00.000Z"),
+	];
+	const ids = (hasOlder: boolean) =>
+		taskTimeline(
+			state,
+			"c1",
+			activity,
+			{ messages: [QUESTION], hasOlder },
+			NOW,
+		).map(({ id }) => id);
+	expect(ids(true)).toEqual(["m1", "activity-a2"]);
+	expect(ids(false)).toEqual(["activity-a1", "m1", "activity-a2"]);
 });

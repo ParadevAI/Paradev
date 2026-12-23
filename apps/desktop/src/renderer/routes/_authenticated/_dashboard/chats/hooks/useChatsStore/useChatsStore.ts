@@ -40,6 +40,7 @@ import { env } from "renderer/env.renderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { useThreadTabsStore } from "../../stores/threadTabsStore";
 import { createActionBatcher, nextFrame } from "../../utils/actionBatch";
+import { moveChatDraft } from "../../utils/chatDrafts";
 import { createChatsApi } from "../../utils/chatsApi";
 import { devShowsWork } from "../../utils/devShowsWork";
 import { followSessionLog } from "../../utils/sessionLogFollower";
@@ -264,7 +265,10 @@ export function useChatsStore(organizationId: string) {
 				subscribe,
 				fail,
 				notify: (title, description) => toast(title, { description }),
-				onStarted: useThreadTabsStore.getState().threadStarted,
+				onStarted: (newId, threadId) => {
+					moveChatDraft(newId, threadId);
+					useThreadTabsStore.getState().threadStarted(newId, threadId);
+				},
 				now: increasingNow(),
 			}),
 		[api, update, subscribe, fail],
