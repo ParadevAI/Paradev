@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ChatState } from "@superset/chats-core";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryLocalHostService } from "renderer/lib/storybook/StoryLocalHostService";
@@ -20,6 +21,19 @@ import {
 	threadSync,
 } from "../ThreadConversation/fixtures";
 import { ChatScreen } from "./ChatScreen";
+
+const LINKED_CHAT = "0b0f7a1e-1111-4222-8333-444455556666";
+const LINKED_THREAD = "9c9f7a1e-1111-4222-8333-444455556666";
+/** The group with ids as the server makes them, which a link must have. */
+const WITH_LINK: ChatState = JSON.parse(
+	JSON.stringify(LOADED)
+		.replaceAll("g-trip", LINKED_CHAT)
+		.replaceAll(GROUP_PERSONS, LINKED_THREAD)
+		.replace(
+			"I put the open points here as threads.",
+			`Please answer in [the dinner thread](https://app.paradev.com/chats/${LINKED_CHAT}/threads/${LINKED_THREAD}).`,
+		),
+);
 
 const STORE = {
 	...chats,
@@ -123,5 +137,22 @@ export const EventsOpenTheThreadList: Story = {
 		await expect(
 			await canvas.findByRole("button", { name: "The gate changed to B14" }),
 		).toHaveAttribute("aria-current", "page");
+	},
+};
+
+export const LinkOpensTheThread: Story = {
+	args: { chatId: LINKED_CHAT },
+	beforeEach: () => {
+		useChatsBridge.getState().setStore({ ...STORE, state: WITH_LINK });
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("link", { name: "the dinner thread" }),
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "Where do we eat on Friday?" }),
+		).toHaveAttribute("aria-current", "page");
+		await expect(await canvas.findByText("Perfect, take it.")).toBeVisible();
 	},
 };

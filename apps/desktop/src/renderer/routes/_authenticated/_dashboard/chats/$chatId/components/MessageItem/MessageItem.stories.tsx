@@ -107,12 +107,14 @@ export const ThreadWithCards: Story = {
 	},
 };
 
+const THREAD_LINK = `https://app.paradev.com/chats/${CHAT_ID}/threads/${THREAD_ID}`;
+
 export const LinkToAThread: Story = {
 	args: {
 		message: {
 			...message("page-in-text"),
 			id: "thread-link",
-			text: `I started on it in [Late check-in](https://app.paradev.com/chats/${CHAT_ID}?thread=${THREAD_ID}).`,
+			text: `I started on it in [Late check-in](${THREAD_LINK}). [](${THREAD_LINK}) needs you.`,
 		},
 	},
 	render: (args) => (
@@ -128,6 +130,9 @@ export const LinkToAThread: Story = {
 		await userEvent.click(
 			await within(canvasElement).findByRole("link", { name: "Late check-in" }),
 		);
+		await expect(
+			within(canvasElement).getByRole("link", { name: "Thread" }),
+		).toBeVisible();
 		await expect(preview.openThread).toHaveBeenCalledWith({
 			chatId: CHAT_ID,
 			threadId: THREAD_ID,

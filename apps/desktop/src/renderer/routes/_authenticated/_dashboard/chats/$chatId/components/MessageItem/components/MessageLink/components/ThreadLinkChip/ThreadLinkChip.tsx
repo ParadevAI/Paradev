@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import type { ThreadTarget } from "../../../../../../providers/WorkspacePreviewProvider";
 
 interface ThreadLinkChipProps {
@@ -16,7 +16,7 @@ export function ThreadLinkChip({
 	onOpen,
 	children,
 }: ThreadLinkChipProps) {
-	const linkedByAddress = typeof children === "string" && children === href;
+	const hasName = Children.count(children) > 0 && children !== href;
 	return (
 		<a
 			href={href}
@@ -26,7 +26,7 @@ export function ThreadLinkChip({
 			}}
 			className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
 		>
-			{linkedByAddress ? <Trans>Thread</Trans> : children}
+			{hasName ? children : <Trans>Thread</Trans>}
 		</a>
 	);
 }

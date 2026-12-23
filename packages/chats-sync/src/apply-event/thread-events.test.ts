@@ -196,7 +196,7 @@ test("the writer follows a new thread, even when their read of it came first", (
 	});
 	const start = fromBootstrap(bootstrap({ threads: [] }));
 	const mine = [read, createdBy("u1")].reduce(applyEvent, start);
-	expect(findThread(mine, "th1")?.followed).toBe(true);
+	expect(findThread(mine, "th1")).toMatchObject({ followed: true, unread: 0 });
 	const theirs = applyEvent(start, createdBy("u2"));
 	expect(findThread(theirs, "th1")?.followed).toBe(false);
 });
