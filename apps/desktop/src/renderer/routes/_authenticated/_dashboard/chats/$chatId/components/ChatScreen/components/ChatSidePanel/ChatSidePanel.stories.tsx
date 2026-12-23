@@ -100,3 +100,21 @@ export const LeavesTheThreadRoomInASmallWindow: Story = {
 		);
 	},
 };
+
+export const GivesWayToTheThreadBesideAnOpenSidebar: Story = {
+	args: { rowWidth: 560 },
+	beforeEach: () => {
+		useChatSidePanelStore.setState({ width: 600 });
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() =>
+			expect(
+				canvas.getByText("The conversation").getBoundingClientRect().width,
+			).toBeGreaterThanOrEqual(320),
+		);
+		dragBy(canvas.getByRole("separator"), 80);
+		fireEvent.mouseUp(document);
+		expect(useChatSidePanelStore.getState().width).toBe(600);
+	},
+};

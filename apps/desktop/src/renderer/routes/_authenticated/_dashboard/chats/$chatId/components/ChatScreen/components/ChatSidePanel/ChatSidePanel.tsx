@@ -9,6 +9,7 @@ import {
 } from "../../stores/chatSidePanelStore";
 
 const MIN_CHAT_THREAD_WIDTH = 320;
+const MIN_SQUEEZED_PANEL_WIDTH = 240;
 
 interface ChatSidePanelProps {
 	containerRef: RefObject<HTMLElement | null>;
@@ -35,17 +36,20 @@ export function ChatSidePanel({ containerRef, children }: ChatSidePanelProps) {
 			: Math.min(
 					MAX_SIDE_PANEL_WIDTH,
 					Math.max(
-						MIN_SIDE_PANEL_WIDTH,
+						MIN_SQUEEZED_PANEL_WIDTH,
 						containerWidth - MIN_CHAT_THREAD_WIDTH,
 					),
 				);
+	const isSqueezed = maxWidth <= MIN_SIDE_PANEL_WIDTH;
 	return (
 		<ResizablePanel
 			width={Math.min(width, maxWidth)}
-			onWidthChange={setWidth}
+			onWidthChange={(next) => {
+				if (!isSqueezed) setWidth(next);
+			}}
 			onResizingChange={setIsResizing}
 			commitOnRelease
-			minWidth={MIN_SIDE_PANEL_WIDTH}
+			minWidth={isSqueezed ? maxWidth : MIN_SIDE_PANEL_WIDTH}
 			maxWidth={maxWidth}
 			handleSide="left"
 			onDoubleClickHandle={() => setWidth(DEFAULT_SIDE_PANEL_WIDTH)}
