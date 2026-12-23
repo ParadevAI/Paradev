@@ -21,6 +21,7 @@ export async function removeNextCachesFromBefore(
 			const cache = path.join(devDir, "cache", "turbopack");
 			try {
 				if (!(await wasCreatedBefore(cache, movedAt))) continue;
+				if (await isReachedThroughSymlink(cache, worktreePath)) continue;
 				if (await isOpen(path.join(devDir, "lock"))) continue;
 				const aside = `${cache}-before-move`;
 				await fs.rename(cache, aside);
@@ -61,6 +62,14 @@ async function wasCreatedBefore(dir: string, date: Date): Promise<boolean> {
 	return (
 		isBirthtimeKnown && stat.isDirectory() && stat.birthtimeMs < date.getTime()
 	);
+}
+
+async function isReachedThroughSymlink(
+	dir: string,
+	root: string,
+): Promise<boolean> {
+	const expected = path.join(await fs.realpath(root), path.relative(root, dir));
+	return (await fs.realpath(dir)) !== expected;
 }
 
 async function isOpen(file: string): Promise<boolean> {

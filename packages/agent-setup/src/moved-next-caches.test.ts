@@ -6,6 +6,7 @@ import {
 	mkdtempSync,
 	openSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,9 +28,7 @@ function writeNextCache(app: string, distDir = ".next") {
 	const cache = path.join(devDir, "cache", "turbopack");
 	mkdirSync(cache, { recursive: true });
 	writeFileSync(path.join(cache, "00000001.sst"), "/u/.superset/worktrees/app");
-	const lock = path.join(devDir, "lock");
-	writeFileSync(lock, "");
-	return { cache, lock };
+	return { cache, devDir };
 }
 
 const afterCreation = () => new Date(Date.now() + 60_000);
@@ -56,7 +55,9 @@ it("keeps a cache created after the move", async () => {
 });
 
 it("keeps the cache of a dev server that is still running", async () => {
-	const { cache, lock } = writeNextCache(".");
+	const { cache, devDir } = writeNextCache(".");
+	const lock = path.join(devDir, "lock");
+	writeFileSync(lock, "");
 	const heldByServer = openSync(lock, "r");
 	try {
 		await removeNextCachesFromBefore(afterCreation(), [worktree]);
@@ -64,4 +65,16 @@ it("keeps the cache of a dev server that is still running", async () => {
 	} finally {
 		closeSync(heldByServer);
 	}
+});
+
+it("keeps a cache that a symlink puts outside the worktree", async () => {
+	const { cache, devDir } = writeNextCache("outside");
+	const inner = path.join(worktree, "inner");
+	mkdirSync(path.join(inner, ".next"), { recursive: true });
+	symlinkSync(devDir, path.join(inner, ".next", "dev"));
+
+	expect(await removeNextCachesFromBefore(afterCreation(), [inner])).toEqual(
+		[],
+	);
+	expect(existsSync(cache)).toBe(true);
 });
