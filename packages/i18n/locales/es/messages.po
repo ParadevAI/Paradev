@@ -6762,6 +6762,9 @@ msgstr "No se pudieron cargar los Devs."
 msgid "Couldn't load the events."
 msgstr "No se pudieron cargar los eventos."
 
+msgid "Couldn't load the instructions."
+msgstr "No se pudieron cargar las instrucciones."
+
 msgid "Couldn't load the triggers."
 msgstr "No se pudieron cargar los disparadores."
 

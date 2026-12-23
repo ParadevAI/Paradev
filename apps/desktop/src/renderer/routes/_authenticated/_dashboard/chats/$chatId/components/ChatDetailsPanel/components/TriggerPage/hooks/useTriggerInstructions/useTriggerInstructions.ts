@@ -18,7 +18,7 @@ export function useTriggerInstructions({
 	triggerId,
 	canRead,
 	subscribe,
-}: UseTriggerInstructionsOptions): string | undefined {
+}: UseTriggerInstructionsOptions) {
 	const list = cloudTrpc.chats.devAutomations.list.useQuery(
 		{ devId },
 		{ enabled: canRead, staleTime: 0, refetchOnWindowFocus: false },
@@ -28,5 +28,9 @@ export function useTriggerInstructions({
 		subscribe: canRead ? subscribe : null,
 		onChange: list.refetch,
 	});
-	return list.data?.find(({ id }) => id === triggerId)?.prompt;
+	return {
+		instructions: list.data?.find(({ id }) => id === triggerId)?.prompt,
+		hasLoadError: canRead && list.isError,
+		reload: () => void list.refetch(),
+	};
 }

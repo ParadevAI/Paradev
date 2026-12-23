@@ -6762,6 +6762,9 @@ msgstr "Impossible de charger les Devs."
 msgid "Couldn't load the events."
 msgstr "Impossible de charger les événements."
 
+msgid "Couldn't load the instructions."
+msgstr "Impossible de charger les instructions."
+
 msgid "Couldn't load the triggers."
 msgstr "Impossible de charger les déclencheurs."
 

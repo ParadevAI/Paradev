@@ -6762,6 +6762,9 @@ msgstr "Nie udało się wczytać Devów."
 msgid "Couldn't load the events."
 msgstr "Nie udało się wczytać zdarzeń."
 
+msgid "Couldn't load the instructions."
+msgstr "Nie udało się wczytać instrukcji."
+
 msgid "Couldn't load the triggers."
 msgstr "Nie udało się wczytać wyzwalaczy."
 

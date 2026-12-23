@@ -6762,6 +6762,9 @@ msgstr "Dev를 불러오지 못했습니다."
 msgid "Couldn't load the events."
 msgstr "이벤트를 불러올 수 없습니다."
 
+msgid "Couldn't load the instructions."
+msgstr "지침을 불러올 수 없습니다."
+
 msgid "Couldn't load the triggers."
 msgstr "트리거를 불러올 수 없습니다."
 

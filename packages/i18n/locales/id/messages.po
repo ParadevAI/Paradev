@@ -6762,6 +6762,9 @@ msgstr "Tidak dapat memuat Dev."
 msgid "Couldn't load the events."
 msgstr "Tidak dapat memuat peristiwa."
 
+msgid "Couldn't load the instructions."
+msgstr "Tidak dapat memuat instruksi."
+
 msgid "Couldn't load the triggers."
 msgstr "Tidak dapat memuat pemicu."
 

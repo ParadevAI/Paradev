@@ -48,7 +48,7 @@ export interface MessageActions {
 	openTask: (taskId: string) => void;
 	toggleTask: (taskId: string) => void;
 	/** Shows the chat's triggers. */
-	openTriggers: () => void;
+	openTrigger: (triggerId: string) => void;
 	fileLink: (fileId: string) => Promise<string>;
 	openFile: (file: SharedFile) => void;
 }
@@ -97,7 +97,10 @@ export const MessageItem = memo(function MessageItem({
 				devName={nameOf({ kind: "dev", id: message.authorDevId })}
 				change={message.automationChange}
 				isHighlighted={isHighlighted}
-				onOpen={actions.openTriggers}
+				onOpen={() =>
+					message.automationChange &&
+					actions.openTrigger(message.automationChange.automationId)
+				}
 			/>
 		);
 	}

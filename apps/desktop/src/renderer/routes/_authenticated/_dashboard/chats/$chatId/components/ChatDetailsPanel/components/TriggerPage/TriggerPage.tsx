@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
 import type { ChatState } from "@superset/chats-core";
+import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuZap } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
@@ -49,7 +50,7 @@ export function TriggerPage({
 		trigger;
 	const dev = state.devs[devId];
 	const devName = dev?.name ?? t({ message: "Dev" });
-	const instructions = useTriggerInstructions({
+	const { instructions, hasLoadError, reload } = useTriggerInstructions({
 		chatId,
 		devId,
 		triggerId: id,
@@ -106,6 +107,14 @@ export function TriggerPage({
 						<span className="truncate">{devName}</span>
 					</span>
 				</div>
+				{hasLoadError && !instructions && (
+					<div className="mt-4 flex items-center gap-2 text-muted-foreground text-sm">
+						<Trans>Couldn't load the instructions.</Trans>
+						<Button variant="outline" size="sm" onClick={reload}>
+							<Trans>Try again</Trans>
+						</Button>
+					</div>
+				)}
 				{instructions && (
 					<div className="mt-4 select-text text-sm [&_p]:my-1 [&_p]:whitespace-pre-line">
 						<ChatMarkdown>{instructions}</ChatMarkdown>

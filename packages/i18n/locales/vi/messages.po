@@ -6762,6 +6762,9 @@ msgstr "Không tải được các Dev."
 msgid "Couldn't load the events."
 msgstr "Không thể tải các sự kiện."
 
+msgid "Couldn't load the instructions."
+msgstr "Không thể tải hướng dẫn."
+
 msgid "Couldn't load the triggers."
 msgstr "Không thể tải các trigger."
 

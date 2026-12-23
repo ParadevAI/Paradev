@@ -173,3 +173,22 @@ export const NoEvents: Story = {
 		).toBeVisible();
 	},
 };
+
+export const InstructionsThatDoNotLoad: Story = {
+	decorators: [
+		answering({
+			"chats.devAutomations.list": () => {
+				throw new Error("offline");
+			},
+		}),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Couldn't load the instructions."),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Try again" }),
+		).toBeEnabled();
+	},
+};

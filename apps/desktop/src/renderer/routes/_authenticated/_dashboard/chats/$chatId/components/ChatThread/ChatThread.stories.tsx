@@ -20,7 +20,7 @@ const actions: MessageActions = {
 	details: fn(),
 	openTask: fn(),
 	toggleTask: fn(),
-	openTriggers: fn(),
+	openTrigger: fn(),
 	fileLink: fn(async () => ""),
 	openFile: fn(),
 };
@@ -42,7 +42,7 @@ const meta = {
 		chatId: "g-me",
 		isGroup: false,
 		now: NOW,
-		highlightedId: null,
+		highlight: null,
 		actions,
 		onLoadOlder: fn(),
 		intro: null,

@@ -4,6 +4,7 @@ import type { ChatState, Message } from "@superset/chats-core";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuChevronRight, LuZap } from "react-icons/lu";
+import type { MessageHighlight } from "../../../ChatScreen/hooks/useMessageJump";
 import { EventListPopover } from "../../../EventListPopover";
 import type { EventStretch } from "../../utils/eventStretches";
 
@@ -12,7 +13,7 @@ interface EventLineProps {
 	stretch: EventStretch;
 	isGroup: boolean;
 	now: Date;
-	highlightedId?: string | null;
+	highlight?: MessageHighlight | null;
 	onTalk: (message: Message) => void;
 }
 
@@ -21,17 +22,17 @@ export function EventLine({
 	stretch,
 	isGroup,
 	now,
-	highlightedId = null,
+	highlight = null,
 	onTalk,
 }: EventLineProps) {
 	const { t } = useLingui();
 	const [isOpen, setOpen] = useState(false);
-	const [lastHighlightedId, setLastHighlightedId] = useState<string | null>(
+	const [lastHighlight, setLastHighlight] = useState<MessageHighlight | null>(
 		null,
 	);
-	const isHighlighted = stretch.events.some(({ id }) => id === highlightedId);
-	if (highlightedId !== lastHighlightedId) {
-		setLastHighlightedId(highlightedId);
+	const isHighlighted = stretch.events.some(({ id }) => id === highlight?.id);
+	if (highlight !== lastHighlight) {
+		setLastHighlight(highlight);
 		if (isHighlighted) setOpen(true);
 	}
 	const { total, handled, working, failed } = stretch.counts;
@@ -50,7 +51,7 @@ export function EventLine({
 	const devName = isGroup ? state.devs[stretch.devId]?.name : undefined;
 	return (
 		<div
-			data-message-id={isHighlighted ? highlightedId : undefined}
+			data-message-id={isHighlighted ? highlight?.id : undefined}
 			className="flex justify-center px-4 py-1.5"
 		>
 			<EventListPopover
@@ -58,7 +59,7 @@ export function EventLine({
 				events={stretch.events}
 				now={now}
 				named={false}
-				highlightedId={highlightedId}
+				highlightedId={highlight?.id}
 				onTalk={onTalk}
 				open={isOpen}
 				onOpenChange={setOpen}

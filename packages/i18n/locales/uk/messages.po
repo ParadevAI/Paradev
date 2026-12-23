@@ -6756,6 +6756,9 @@ msgstr "Не вдалося завантажити список Dev."
 msgid "Couldn't load the events."
 msgstr "Не вдалося завантажити події."
 
+msgid "Couldn't load the instructions."
+msgstr "Не вдалося завантажити інструкції."
+
 msgid "Couldn't load the triggers."
 msgstr "Не вдалося завантажити тригери."
 

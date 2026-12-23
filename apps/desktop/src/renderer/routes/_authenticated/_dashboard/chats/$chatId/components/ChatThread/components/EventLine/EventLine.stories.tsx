@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -104,7 +105,7 @@ export const Opened: Story = {
 };
 
 export const OpensForAJumpToOneOfThem: Story = {
-	args: { highlightedId: STRETCH[1]?.id },
+	args: { highlight: { id: STRETCH[1]?.id ?? "" } },
 	play: async ({ canvasElement }) => {
 		await expect(
 			canvasElement.querySelector(`[data-message-id="${STRETCH[1]?.id}"]`),
@@ -119,5 +120,33 @@ export const OpensForAJumpToOneOfThem: Story = {
 			),
 		);
 		await expect(events).toHaveFocus();
+	},
+};
+
+export const OpensAgainForASecondJumpToTheSameEvent: Story = {
+	render: function JumpTwice(args) {
+		const [highlight, setHighlight] = useState({ id: STRETCH[1]?.id ?? "" });
+		return (
+			<>
+				<button
+					type="button"
+					onClick={() => setHighlight({ id: highlight.id })}
+				>
+					Jump again
+				</button>
+				<EventLine {...args} highlight={highlight} />
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		await list();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		);
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Jump again" }),
+		);
+		await waitFor(async () => expect(await list()).toBeVisible());
 	},
 };

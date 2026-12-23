@@ -22,11 +22,14 @@ type Props = ComponentProps<typeof ChatDetailsPanel>;
 function Panel(args: Props) {
 	const [page, setPage] = useState(args.page);
 	const [scope, setScope] = useState(args.scope);
+	const [triggerId, setTriggerId] = useState(args.triggerId);
 	return (
 		<ChatDetailsPanel
 			{...args}
 			page={page}
 			scope={scope}
+			triggerId={triggerId}
+			onTrigger={setTriggerId}
 			onPage={(next) => {
 				args.onPage(next);
 				setPage(next);
@@ -48,6 +51,8 @@ const meta = {
 		now: NOW,
 		page: "home",
 		scope: undefined,
+		triggerId: null,
+		onTrigger: fn(),
 		onPage: fn(),
 		onScope: fn(),
 		onOpenTask: fn(),

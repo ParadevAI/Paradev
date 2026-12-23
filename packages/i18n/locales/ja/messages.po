@@ -6762,6 +6762,9 @@ msgstr "Dev を読み込めませんでした。"
 msgid "Couldn't load the events."
 msgstr "イベントを読み込めませんでした。"
 
+msgid "Couldn't load the instructions."
+msgstr "指示を読み込めませんでした。"
+
 msgid "Couldn't load the triggers."
 msgstr "トリガーを読み込めませんでした。"
 

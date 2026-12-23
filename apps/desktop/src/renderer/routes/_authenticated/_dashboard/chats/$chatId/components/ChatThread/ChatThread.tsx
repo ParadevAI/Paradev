@@ -15,6 +15,7 @@ import {
 	useRef,
 } from "react";
 import { LuLoader } from "react-icons/lu";
+import type { MessageHighlight } from "../ChatScreen/hooks/useMessageJump";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
 import { EventLine } from "./components/EventLine";
@@ -29,7 +30,7 @@ interface ChatThreadProps {
 	chatId: string;
 	isGroup: boolean;
 	now: Date;
-	highlightedId: string | null;
+	highlight: MessageHighlight | null;
 	actions: MessageActions;
 	onLoadOlder: () => void;
 	/** Shown above the oldest message once the whole history is loaded. */
@@ -56,7 +57,7 @@ export function ChatThread({
 	chatId,
 	isGroup,
 	now,
-	highlightedId,
+	highlight,
 	actions,
 	onLoadOlder,
 	intro,
@@ -130,7 +131,7 @@ export function ChatThread({
 	useEffect(() => {
 		const sentinel = sentinelRef.current;
 		const scroller = scrollerRef.current;
-		if (!sentinel || !scroller || !older.hasMore) return;
+		if (!sentinel || !scroller || !older.hasMore || older.loading) return;
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (entry?.isIntersecting) onLoadOlder();
@@ -139,7 +140,7 @@ export function ChatThread({
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
-	}, [older.hasMore, onLoadOlder]);
+	}, [older.hasMore, older.loading, onLoadOlder]);
 
 	return (
 		<div
@@ -176,7 +177,7 @@ export function ChatThread({
 								stretch={item}
 								isGroup={isGroup}
 								now={now}
-								highlightedId={highlightedId}
+								highlight={highlight}
 								onTalk={actions.reply}
 							/>
 						);
@@ -204,7 +205,7 @@ export function ChatThread({
 								first={item.first}
 								last={item.last && lastCard === -1}
 								isGroup={isGroup}
-								isHighlighted={item.message.id === highlightedId}
+								isHighlighted={item.message.id === highlight?.id}
 								actions={actions}
 							/>
 							{cards.map((card, index) => (
@@ -215,7 +216,7 @@ export function ChatThread({
 									first={false}
 									last={item.last && index === lastCard}
 									isGroup={isGroup}
-									isHighlighted={card.id === highlightedId}
+									isHighlighted={card.id === highlight?.id}
 									actions={actions}
 								/>
 							))}

@@ -41,6 +41,9 @@ interface ChatDetailsPanelProps {
 	now: Date;
 	page: InfoPage;
 	onPage: (page: InfoPage) => void;
+	/** The trigger whose page shows in place of the list, or TASK_UPDATES. */
+	triggerId: string | null;
+	onTrigger: (triggerId: string | null) => void;
 	/** The Dev whose tasks and triggers the panel's lists show, or null or undefined for every Dev's. */
 	scope: DevScope | undefined;
 	onScope: (scope: DevScope) => void;
@@ -65,6 +68,8 @@ export function ChatDetailsPanel({
 	now,
 	page,
 	onPage,
+	triggerId,
+	onTrigger,
 	scope,
 	onScope,
 	onOpenTask,
@@ -78,7 +83,6 @@ export function ChatDetailsPanel({
 	const navigate = useNavigate();
 	const [editingDevId, setEditingDevId] = useState<string | null>(null);
 	const [isEditingGroup, setEditingGroup] = useState(false);
-	const [triggerId, setTriggerId] = useState<string | null>(null);
 	const editingDev = editingDevId ? state.devs[editingDevId] : undefined;
 	const saveDev = async (devId: string, patch: DevPatch) =>
 		(await chats?.actions.updateDev(devId, patch)) ?? false;
@@ -119,7 +123,7 @@ export function ChatDetailsPanel({
 		subscribe,
 		onOpenTask,
 		onShowMessage,
-		onBack: () => setTriggerId(null),
+		onBack: () => onTrigger(null),
 		onClose,
 	};
 	const pageTitle: Record<Exclude<InfoPage, "home">, string> = {
@@ -251,7 +255,7 @@ export function ChatDetailsPanel({
 								devs={devs}
 								scope={shown}
 								devName={askDev?.name ?? null}
-								onOpen={setTriggerId}
+								onOpen={onTrigger}
 							/>
 						)}
 						{page === "plugins" && (

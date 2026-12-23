@@ -4,7 +4,13 @@ import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcPro
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { WorkspacePreviewProvider } from "../../providers/WorkspacePreviewProvider";
-import { message, NOW, READABLE_PAGE, STATE } from "./fixtures";
+import {
+	AUTOMATION_CHANGE,
+	message,
+	NOW,
+	READABLE_PAGE,
+	STATE,
+} from "./fixtures";
 import { type MessageActions, MessageItem } from "./MessageItem";
 
 const actions: MessageActions = {
@@ -20,7 +26,7 @@ const actions: MessageActions = {
 	details: fn(),
 	openTask: fn(),
 	toggleTask: fn(),
-	openTriggers: fn(),
+	openTrigger: fn(),
 	fileLink: fn(async () => ""),
 	openFile: fn(),
 };
@@ -86,7 +92,9 @@ export const ThreadWithCards: Story = {
 		await userEvent.click(
 			canvas.getByText(/^Trip added a trigger: Watch #support/),
 		);
-		await expect(actions.openTriggers).toHaveBeenCalledOnce();
+		await expect(actions.openTrigger).toHaveBeenCalledWith(
+			AUTOMATION_CHANGE.automationId,
+		);
 		const pageCards = await canvas.findAllByRole("link", {
 			name: /Lisbon trip: flights and hotels/,
 		});

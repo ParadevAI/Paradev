@@ -48,6 +48,8 @@ interface ChatComposerProps {
 	placeholder: string;
 	/** Who an @ can name in this chat. */
 	candidates: MentionCandidate[];
+	/** Whether the key that focuses the message box comes here, and not to a workspace's chat open beside it. */
+	takesFocusKey?: boolean;
 	/** The message the next send answers. */
 	replyingTo: { name: string; text: string } | null;
 	/** The viewer's own message whose words the composer holds. */
@@ -66,6 +68,7 @@ export function ChatComposer({
 	chatId,
 	placeholder,
 	candidates,
+	takesFocusKey = true,
 	replyingTo,
 	editing,
 	onCancel,
@@ -75,7 +78,9 @@ export function ChatComposer({
 }: ChatComposerProps) {
 	const { t } = useLingui();
 	const composer = useRef<PromptInputHandle>(null);
-	useHotkey("FOCUS_CHAT_INPUT", () => composer.current?.focus());
+	useHotkey("FOCUS_CHAT_INPUT", () => composer.current?.focus(), {
+		enabled: takesFocusKey,
+	});
 	const candidatesRef = useRef(candidates);
 	candidatesRef.current = candidates;
 

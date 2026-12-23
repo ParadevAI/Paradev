@@ -6762,6 +6762,9 @@ msgstr "Dev'ler yüklenemedi."
 msgid "Couldn't load the events."
 msgstr "Olaylar yüklenemedi."
 
+msgid "Couldn't load the instructions."
+msgstr "Talimatlar yüklenemedi."
+
 msgid "Couldn't load the triggers."
 msgstr "Tetikleyiciler yüklenemedi."
 

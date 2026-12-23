@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	chatDevs,
+	chatRows,
 	type DevScope,
 	directDev,
 	lastEditableMessage,
@@ -17,6 +18,7 @@ import {
 	MAX_ATTACHMENTS,
 } from "@superset/shared/attachment-limits";
 import { toast } from "@superset/ui/sonner";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	useCallback,
 	useEffect,
@@ -45,6 +47,7 @@ import { TaskPanel } from "../TaskPanel";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatSidePanel } from "./components/ChatSidePanel";
+import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
 import { useMessageJump } from "./hooks/useMessageJump";
 import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
 import type { Panel } from "./types";
@@ -70,12 +73,20 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	);
 	const page = useChatSidePanelStore((store) => store.page);
 	const setPage = useChatSidePanelStore((store) => store.setPage);
+	const [triggerId, setTriggerId] = useState<string | null>(null);
 	const openPage = useCallback(
 		(next: InfoPage) => {
 			setPage(next);
 			setPanel({ kind: "info" });
 		},
 		[setPage],
+	);
+	const openTrigger = useCallback(
+		(id: string) => {
+			setTriggerId(id);
+			openPage("triggers");
+		},
+		[openPage],
 	);
 	const [scope, setScope] = useState<DevScope | undefined>(undefined);
 	const preview = useMemo<Preview>(
@@ -110,6 +121,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		};
 	}, [live, chatId]);
 
+	const navigate = useNavigate();
+	const chatIds = useMemo(
+		() =>
+			state
+				? [...chatRows(state, "devs"), ...chatRows(state, "groups")].map(
+						(row) => row.chat.id,
+					)
+				: [],
+		[state],
+	);
+	useChatListShortcuts({
+		chatIds,
+		activeChatId: chatId,
+		onOpen: (id) =>
+			void navigate({ to: "/chats/$chatId", params: { chatId: id } }),
+	});
+
 	const typists = useSyncExternalStore(
 		live?.typing.watch.subscribe ?? noSubscription,
 		() => live?.typing.watch.typists(chatId) ?? NOBODY,
@@ -133,7 +161,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		() => messages.filter((message) => message.event),
 		[messages],
 	);
-	const { highlightedId, jumpTo } = useMessageJump({
+	const { highlight, jumpTo } = useMessageJump({
 		messages,
 		older: state ? olderMessagesOf(state, chatId) : NO_OLDER_MESSAGES,
 		onLoadOlder: loadOlder,
@@ -168,7 +196,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			details: (message) => setPanel({ kind: "message", id: message.id }),
 			openTask: (id) => setPanel({ kind: "task", id }),
 			toggleTask: (taskId) => dispatch?.({ type: "toggle-task", taskId }),
-			openTriggers: () => openPage("triggers"),
+			openTrigger,
 			retry: (message) =>
 				message.file
 					? live?.files.retry(message.id)
@@ -189,7 +217,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					.catch(() => toast.error(t({ message: "Couldn't open the file" })));
 			},
 		}),
-		[dispatch, live, copyToClipboard, jumpTo, openPage, t],
+		[dispatch, live, copyToClipboard, jumpTo, openTrigger, t],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -317,6 +345,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 				now={now}
 				page={page}
 				onPage={setPage}
+				triggerId={triggerId}
+				onTrigger={setTriggerId}
 				scope={scope}
 				onScope={setScope}
 				onOpenTask={(id) => setPanel({ kind: "task", id })}
@@ -349,7 +379,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						chatId={chatId}
 						isGroup={chat.kind === "group"}
 						now={now}
-						highlightedId={highlightedId}
+						highlight={highlight}
 						actions={actions}
 						onLoadOlder={loadOlder}
 						working={working}
@@ -391,6 +421,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 								: t({ message: `Message ${title}` })
 						}
 						candidates={candidates}
+						takesFocusKey={panel?.kind !== "workspace"}
 						replyingTo={
 							replyTo
 								? {

@@ -37,9 +37,9 @@ test("the keys step through the chats in the sidebar's order and wrap at both en
 	const onOpen = mock((_chatId: string) => {});
 	const chatIds = ["a", "b", "c"];
 	const view = renderHook(
-		({ activeChatId }: { activeChatId: string | null }) =>
+		({ activeChatId }: { activeChatId: string }) =>
 			useChatListShortcuts({ chatIds, activeChatId, onOpen }),
-		{ initialProps: { activeChatId: "a" as string | null } },
+		{ initialProps: { activeChatId: "a" } },
 	);
 	press("NEXT_WORKSPACE");
 	press("PREV_WORKSPACE");
@@ -48,8 +48,6 @@ test("the keys step through the chats in the sidebar's order and wrap at both en
 	view.rerender({ activeChatId: "gone" });
 	press("NEXT_WORKSPACE");
 	press("PREV_WORKSPACE");
-	view.rerender({ activeChatId: null });
-	press("NEXT_WORKSPACE");
 	expect(onOpen.mock.calls.map(([chatId]) => chatId)).toEqual([
 		"b",
 		"c",

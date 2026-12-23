@@ -6762,6 +6762,9 @@ msgstr "Devy se nepodařilo načíst."
 msgid "Couldn't load the events."
 msgstr "Události se nepodařilo načíst."
 
+msgid "Couldn't load the instructions."
+msgstr "Pokyny se nepodařilo načíst."
+
 msgid "Couldn't load the triggers."
 msgstr "Spouštěče se nepodařilo načíst."
 

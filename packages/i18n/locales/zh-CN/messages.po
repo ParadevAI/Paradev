@@ -6762,6 +6762,9 @@ msgstr "无法加载 Dev。"
 msgid "Couldn't load the events."
 msgstr "无法加载事件。"
 
+msgid "Couldn't load the instructions."
+msgstr "无法加载说明。"
+
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
 
