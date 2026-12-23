@@ -25105,6 +25105,9 @@ msgstr "Napište odpověď…"
 msgid "Write about this task"
 msgstr "Napište k tomuto úkolu"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Napište k tomuto úkolu, nebo se zeptejte @{groupDevName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Napiš dokumentaci k části, na kterou se všichni ptají…"
 

@@ -2,16 +2,16 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type Chat,
 	type ChatState,
+	chatDevs,
 	type Task,
-	taskAssignee,
 	taskTimeline,
+	threadDevId,
 	threadView,
 } from "@superset/chats-core";
 import { EMPTY_LIVE, olderMessagesOf, threadTurns } from "@superset/chats-sync";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ChatsStore } from "../../../hooks/useChatsStore";
 import { taskTab } from "../../../stores/threadTabsStore";
-import { chatDraft, keepChatDraft } from "../../../utils/chatDrafts";
 import { useConversation } from "../../hooks/useConversation";
 import { useTaskActivity } from "../../hooks/useTaskActivity";
 import { Conversation, type ConversationFrame } from "../Conversation";
@@ -53,7 +53,7 @@ export function TaskConversation({
 		threadSync,
 		subscribe: live.subscribe,
 	});
-	const { activity, loaded, add } = useTaskActivity(
+	const { activity, loaded } = useTaskActivity(
 		task.id,
 		taskActions,
 		live.subscribe,
@@ -81,46 +81,38 @@ export function TaskConversation({
 		};
 	}, [state, threadId, chat.id, activity, isReady, now]);
 
-	const draftKey = taskTab(task.id);
-	const [restored, setRestored] = useState(0);
-	/** The server makes the thread of a task that has none when someone comments on it. */
-	const comment = async (text: string) => {
-		const entry = await taskActions.comment(task.id, text);
-		if (entry) return add(entry);
-		if (chatDraft(draftKey)) return;
-		keepChatDraft(draftKey, {
-			attachments: [],
-			segments: [{ type: "text", text }],
-		});
-		setRestored((count) => count + 1);
-	};
 	const controls = useConversation({
 		state: view,
 		chatId: chat.id,
 		talk,
 		open,
-		sendText: threadId ? undefined : (text) => void comment(text),
-		filesNeed: threadId ? "nothing" : "thread",
 		isThread: true,
 	});
 
-	const assignee = taskAssignee(state, task);
-	const devName = assignee?.kind === "dev" ? assignee.name : null;
+	const answeringDevId = threadDevId(state, {
+		chatId: chat.id,
+		taskId: task.id,
+		devId: null,
+	});
+	const devName = answeringDevId && state.devs[answeringDevId]?.name;
+	const groupDevName = chatDevs(state, chat).find(
+		(dev) => dev.kind === "group",
+	)?.name;
+	const placeholder = devName
+		? t({ message: `Message ${devName} about this task` })
+		: groupDevName
+			? t({ message: `Write about this task, or ask @${groupDevName}` })
+			: t({ message: "Write about this task" });
 	return (
 		<Conversation
-			key={restored}
 			{...frame}
 			state={view}
 			chat={chat}
 			controls={controls}
 			turns={threadId ? threadTurns(turns, threadId) : EMPTY_LIVE}
 			now={now}
-			draftKey={draftKey}
-			placeholder={
-				devName
-					? t({ message: `Message ${devName} about this task` })
-					: t({ message: "Write about this task" })
-			}
+			draftKey={taskTab(task.id)}
+			placeholder={placeholder}
 			top={
 				<div className="px-4 pt-2">
 					<TaskDetails

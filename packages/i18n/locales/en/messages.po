@@ -25105,6 +25105,9 @@ msgstr "Write a reply…"
 msgid "Write about this task"
 msgstr "Write about this task"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Write about this task, or ask @{groupDevName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Write docs for the part everyone asks about…"
 

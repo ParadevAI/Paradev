@@ -25105,6 +25105,9 @@ msgstr "Bir yanıt yazın…"
 msgid "Write about this task"
 msgstr "Bu görev hakkında yazın"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Bu görev hakkında yazın veya @{groupDevName} Dev'ine sorun"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Herkesin sorduğu bölüm için belge yaz…"
 

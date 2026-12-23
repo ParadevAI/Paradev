@@ -9,47 +9,43 @@ import {
 interface UseTaskThreadOptions {
 	state: ChatState;
 	task: Task;
-	threadSync: Pick<ThreadSync, "open" | "findOfTask">;
+	threadSync: Pick<ThreadSync, "open" | "openOfTask">;
 	subscribe: (listener: (signal: SyncSignal) => void) => () => void;
 }
 
-/** A task's thread, looked for among the chat's older threads too, and loaded. `threadId` is null when it has none. */
+/** A task's thread, made when it has none, and loaded. `threadId` is null until the server has given it. */
 export function useTaskThread({
 	state,
 	task,
 	threadSync,
 	subscribe,
 }: UseTaskThreadOptions): ThreadLoad & { threadId: string | null } {
-	const [search, setSearch] = useState<"looking" | "none" | "failed">(
-		"looking",
-	);
+	const [failed, setFailed] = useState(false);
 	const threadId = threadOfTask(state, task.id)?.id ?? null;
-	const isLooking = !threadId && search === "looking";
+	const isWanted = !threadId && !failed;
 	const { id, chatId } = task;
-	const { findOfTask, open } = threadSync;
+	const { openOfTask, open } = threadSync;
 	useEffect(() => {
-		if (!isLooking) return;
+		if (!isWanted) return;
 		let isCurrent = true;
-		findOfTask({ id, chatId }).then(
-			(found) => isCurrent && !found && setSearch("none"),
-			() => isCurrent && setSearch("failed"),
-		);
+		openOfTask({ id, chatId }).catch(() => isCurrent && setFailed(true));
 		return () => {
 			isCurrent = false;
 		};
-	}, [isLooking, findOfTask, id, chatId]);
+	}, [isWanted, openOfTask, id, chatId]);
+
+	useEffect(
+		() =>
+			subscribe((signal) => signal.type === "bootstrapped" && setFailed(false)),
+		[subscribe],
+	);
 
 	const load = useOpenThread({ state, threadId, open, subscribe });
 	const { retry: openAgain } = load;
 	const retry = useCallback(() => {
-		setSearch("looking");
+		setFailed(false);
 		openAgain();
 	}, [openAgain]);
 	if (threadId) return { threadId, status: load.status, retry };
-	return {
-		threadId,
-		status:
-			search === "none" ? "ready" : search === "failed" ? "error" : "loading",
-		retry,
-	};
+	return { threadId, status: failed ? "error" : "loading", retry };
 }

@@ -29,6 +29,7 @@ function setup(threads: ApiThread[], api: Partial<ThreadsApi> = {}) {
 		api: {
 			threads: async () => ({ threads: [], hasMore: false }),
 			thread: async () => apiThread(),
+			threadOfTask: async () => apiThread(),
 			threadMessages: async () => ({
 				messages: [apiMessage({ id: "first", threadId: "th1" })],
 				apps: [],
@@ -110,18 +111,14 @@ test("a page that fails says so and can be asked for again", async () => {
 });
 
 test("a task's thread is asked for once, and is no page of the list", async () => {
-	const threads = mock(async () => ({
-		threads: [apiThread({ id: "old", taskId: "t1" })],
-		hasMore: false,
-	}));
-	const { sync, state } = setup([apiThread()], { threads });
+	const threadOfTask = mock(async () => apiThread({ id: "old", taskId: "t1" }));
+	const { sync, state } = setup([apiThread()], { threadOfTask });
 	const before = state().olderThreads;
 	const task = { id: "t1", chatId: "g-me" };
-	expect(await sync.findOfTask(task)).toBe("old");
-	expect(await sync.findOfTask(task)).toBe("old");
-	expect(threads.mock.calls as unknown[]).toEqual([
-		["g-me", { taskId: "t1", limit: 1 }],
-	]);
+	expect(await sync.openOfTask(task)).toBe("old");
+	expect(await sync.openOfTask(task)).toBe("old");
+	expect(threadOfTask.mock.calls as unknown[]).toEqual([["g-me", "t1"]]);
+	expect(findThread(state(), "old")).toBeDefined();
 	expect(state().olderThreads).toBe(before);
 });
 

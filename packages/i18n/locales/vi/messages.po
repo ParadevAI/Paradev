@@ -25105,6 +25105,9 @@ msgstr "Viết trả lời…"
 msgid "Write about this task"
 msgstr "Viết về tác vụ này"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Viết về tác vụ này, hoặc hỏi @{groupDevName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Viết tài liệu cho phần ai cũng hỏi…"
 

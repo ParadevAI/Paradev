@@ -41,13 +41,11 @@ export type ApiThreadMessages = ApiMessagePage & { hasOlder: boolean };
 export interface ThreadsApi {
 	threads: (
 		groupId: string,
-		page: {
-			before?: { at: string; id: string };
-			taskId?: string;
-			limit: number;
-		},
+		page: { before?: { at: string; id: string }; limit: number },
 	) => Promise<ApiThreadPage>;
 	thread: (threadId: string) => Promise<ApiThread>;
+	/** A task's thread, made when there is none. */
+	threadOfTask: (groupId: string, taskId: string) => Promise<ApiThread>;
 	threadMessages: (
 		threadId: string,
 		page: { beforeId?: string; limit: number },
@@ -115,7 +113,7 @@ const setOlderThreads = (
 interface Deps {
 	api: Pick<
 		ThreadsApi,
-		"threads" | "thread" | "threadMessages" | "markThreadRead"
+		"threads" | "thread" | "threadOfTask" | "threadMessages" | "markThreadRead"
 	>;
 	getState: () => ChatState | null;
 	update: (change: (state: ChatState) => ChatState) => void;
@@ -285,23 +283,18 @@ export function createThreadSync({
 		/** Loads a thread without its messages; rejects when it cannot. */
 		look: refresh,
 		loadMore,
-		/** The id of a task's thread, or null when it has none; rejects when it cannot tell. */
-		async findOfTask(task: Pick<Task, "id" | "chatId">) {
+		/** The id of a task's thread, made when there is none; rejects when it cannot. */
+		async openOfTask(task: Pick<Task, "id" | "chatId">) {
 			const state = getState();
 			const held = state && threadOfTask(state, task.id);
 			if (held) return held.id;
-			const { threads } = await api.threads(task.chatId, {
-				taskId: task.id,
-				limit: 1,
-			});
-			const [found] = threads;
-			if (!found) return null;
+			const thread = await api.threadOfTask(task.chatId, task.id);
 			update((current) =>
-				findThread(current, found.id)
+				findThread(current, thread.id)
 					? current
-					: withThread(current, toThread(found)),
+					: withThread(current, toThread(thread)),
 			);
-			return found.id;
+			return thread.id;
 		},
 		signal(signal: SyncSignal) {
 			if (signal.type !== "event" || !getState()?.threads) return;

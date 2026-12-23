@@ -25105,6 +25105,9 @@ msgstr "返信を入力…"
 msgid "Write about this task"
 msgstr "このタスクについて書く"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "このタスクについて書く、または @{groupDevName} に質問"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"
 

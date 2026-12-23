@@ -150,6 +150,8 @@ export function createChatsApi(
 		inThread: (threadId) => conversation({ threadId }),
 		threads: (groupId, page) => call(threads.list.query({ groupId, ...page })),
 		thread: (threadId) => call(threads.get.query({ threadId })),
+		threadOfTask: (groupId, taskId) =>
+			call(threads.ofTask.mutate({ groupId, taskId })),
 		threadMessages: (threadId, page) =>
 			call(threads.messages.query({ threadId, ...page })),
 		startThread: (groupId, body) =>

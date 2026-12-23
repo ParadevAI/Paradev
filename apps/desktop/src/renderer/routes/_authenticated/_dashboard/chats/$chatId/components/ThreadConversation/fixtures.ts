@@ -1,5 +1,6 @@
 import type { ChatState } from "@superset/chats-core";
 import {
+	type ApiTaskActivity,
 	EMPTY_LIVE,
 	fromBootstrap,
 	newThreadId,
@@ -230,29 +231,29 @@ export const LOADED = [
 		]),
 ].reduce((state, load) => load(state), LISTED);
 
-export const TASK_ACTIVITY = [
+export const TASK_ACTIVITY: ApiTaskActivity[] = [
 	{
 		id: "a1",
 		taskId: TASK_ID,
-		kind: "created" as const,
+		kind: "created",
 		text: "",
-		actor: { kind: "user" as const, id: "u1" },
+		actor: { kind: "user", id: "u1" },
 		at: "2026-10-10T08:53:00.000Z",
 	},
 	{
 		id: "a2",
 		taskId: TASK_ID,
-		kind: "started" as const,
+		kind: "started",
 		text: "",
-		actor: { kind: "dev" as const, id: "m-me" },
+		actor: { kind: "dev", id: "m-me" },
 		at: "2026-10-10T11:33:00.000Z",
 	},
 	{
 		id: "a3",
 		taskId: TASK_ID,
-		kind: "comment" as const,
+		kind: "comment",
 		text: "Keep the return URL when SSO is on too.",
-		actor: { kind: "user" as const, id: "u1" },
+		actor: { kind: "user", id: "u1" },
 		at: "2026-10-10T11:35:00.000Z",
 	},
 ];
@@ -270,7 +271,7 @@ const NOBODY: readonly string[] = [];
 
 export const threadSync = {
 	open: fn(async (_threadId: string) => {}),
-	findOfTask: fn(async (): Promise<string | null> => null),
+	openOfTask: fn(async () => TASK_THREAD),
 };
 
 export const taskActions = {

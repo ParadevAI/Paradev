@@ -38,10 +38,8 @@ interface UseConversationOptions {
 	talk: ThreadTalk | undefined;
 	/** Where a message opens what it is about. */
 	open: Pick<MessageActions, "details" | "openTask" | "openTrigger">;
-	/** Sends words in place of `talk`, where there is no thread to write in yet. */
-	sendText?: (text: string) => void;
-	/** Files need a thread that is there: until then, only words, or files with words, go. */
-	filesNeed?: "nothing" | "words" | "thread";
+	/** Files need a thread that is there: words make a new one. */
+	filesNeed?: "nothing" | "words";
 	isThread?: boolean;
 }
 
@@ -51,7 +49,6 @@ export function useConversation({
 	chatId,
 	talk,
 	open,
-	sendText,
 	filesNeed = "nothing",
 	isThread = false,
 }: UseConversationOptions) {
@@ -140,7 +137,6 @@ export function useConversation({
 		setEditing(null);
 	};
 	const sendWords = (text: string) => {
-		if (sendText) return sendText(text);
 		if (isThread && isTaskCommand(text))
 			toast(t({ message: "Your task goes to the main chat" }));
 		talk?.dispatch({ type: "send", chatId, text, replyToId: replyTo?.id });
@@ -163,22 +159,23 @@ export function useConversation({
 		typed: (text: string) => talk?.typing.reporter.changed(chatId, text),
 		/** False when nothing went, so that the words stay in the box. */
 		send: (text: string, files: File[]): boolean => {
+			if (!talk) return false;
 			if (
 				files.length > 0 &&
-				(filesNeed === "thread" ||
-					(filesNeed === "words" && (!text || isTaskCommand(text))))
+				filesNeed === "words" &&
+				(!text || isTaskCommand(text))
 			) {
 				toast.error(t({ message: "Send a message first, then add the files" }));
 				return false;
 			}
-			talk?.typing.reporter.stopped(chatId);
+			talk.typing.reporter.stopped(chatId);
 			if (files.length > 0 && filesNeed === "words") {
 				sendWords(text);
 				sendFiles("", files);
 			} else if (files.length > 0) {
 				sendFiles(text, files);
 			} else if (editing) {
-				talk?.dispatch({ type: "edit-message", messageId: editing.id, text });
+				talk.dispatch({ type: "edit-message", messageId: editing.id, text });
 			} else {
 				sendWords(text);
 			}

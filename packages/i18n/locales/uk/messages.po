@@ -25099,6 +25099,9 @@ msgstr "Напишіть відповідь…"
 msgid "Write about this task"
 msgstr "Напишіть про це завдання"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Напишіть про це завдання або запитайте @{groupDevName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацію для тієї частини, про яку всі питають…"
 

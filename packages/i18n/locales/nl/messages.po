@@ -25105,6 +25105,9 @@ msgstr "Schrijf een antwoord…"
 msgid "Write about this task"
 msgstr "Schrijf over deze taak"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "Schrijf over deze taak of vraag het @{groupDevName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Schrijf docs voor het onderdeel waar iedereen naar vraagt…"
 

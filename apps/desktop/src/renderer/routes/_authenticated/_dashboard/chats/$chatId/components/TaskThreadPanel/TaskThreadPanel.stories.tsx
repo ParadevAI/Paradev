@@ -10,6 +10,7 @@ import {
 	LISTED,
 	LOADED,
 	NOW,
+	TASK_ACTIVITY,
 	TASK_ID,
 	TASK_THREAD,
 	talk,
@@ -24,6 +25,13 @@ if (!task) throw new Error("The fixture has no task");
 const withoutThread = {
 	...LISTED,
 	threads: LISTED.threads?.filter(({ id }) => id !== TASK_THREAD),
+};
+
+const personsTask = {
+	...task,
+	chatId: "g-trip",
+	assigneeId: "u1",
+	assigneeDevId: null,
 };
 
 const meta = {
@@ -106,23 +114,63 @@ export const SendsToTheThread: Story = {
 	},
 };
 
-export const NoThreadYet: Story = {
+export const MakesTheThread: Story = {
 	args: { state: withoutThread },
 	beforeEach: () => {
-		taskActions.comment.mockImplementation(
-			() => new Promise((resolve) => setTimeout(() => resolve(null), 50)),
-		);
+		threadSync.openOfTask.mockReturnValue(new Promise(() => {}));
+		talk.dispatch.mockClear();
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByText("You created the task");
-		const box = () => canvas.getByRole("textbox", { name: "Prompt" });
-		await userEvent.click(box());
-		await userEvent.keyboard("Any news?{Enter}");
 		await waitFor(() =>
-			expect(taskActions.comment).toHaveBeenCalledWith(TASK_ID, "Any news?"),
+			expect(threadSync.openOfTask).toHaveBeenCalledWith({
+				id: TASK_ID,
+				chatId: "g-me",
+			}),
 		);
-		await waitFor(() => expect(box()).toHaveTextContent("Any news?"));
+		const box = canvas.getByRole("textbox", { name: "Prompt" });
+		await userEvent.click(box);
+		await userEvent.keyboard("Any news?{Enter}");
+		await expect(talk.dispatch).not.toHaveBeenCalled();
+		await expect(box).toHaveTextContent("Any news?");
+		await userEvent.keyboard("{Control>}a{/Control}{Backspace}");
+		await expect(box).not.toHaveTextContent("Any news?");
+	},
+};
+
+export const FailedTurn: Story = {
+	beforeEach: () => {
+		taskActions.activity.mockResolvedValue([
+			...TASK_ACTIVITY,
+			{
+				id: "a4",
+				taskId: TASK_ID,
+				kind: "failed",
+				text: "The computer went offline",
+				actor: { kind: "dev", id: "m-me" },
+				at: "2026-10-10T11:40:00.000Z",
+			},
+		]);
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText(/The computer went offline/),
+		).toBeVisible();
+	},
+};
+
+export const PersonsTaskInAGroup: Story = {
+	args: {
+		chat: chatOf("g-trip"),
+		state: { ...LOADED, tasks: [personsTask] },
+		task: personsTask,
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText(
+				/^Write about this task, or ask @/,
+			),
+		).toBeVisible();
 	},
 };
 
@@ -145,15 +193,15 @@ export const Loading: Story = {
 export const CouldNotLoad: Story = {
 	args: { state: withoutThread },
 	beforeEach: () => {
-		threadSync.findOfTask.mockRejectedValue(new Error("offline"));
+		threadSync.openOfTask.mockRejectedValue(new Error("offline"));
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByRole("alert")).toHaveTextContent(
 			"Couldn't load the conversation.",
 		);
-		threadSync.findOfTask.mockResolvedValue(null);
+		threadSync.openOfTask.mockClear();
 		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-		await expect(await canvas.findByText("You created the task")).toBeVisible();
+		await waitFor(() => expect(threadSync.openOfTask).toHaveBeenCalledOnce());
 	},
 };

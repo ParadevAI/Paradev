@@ -25105,6 +25105,9 @@ msgstr "답글 작성…"
 msgid "Write about this task"
 msgstr "이 작업에 대해 쓰기"
 
+msgid "Write about this task, or ask @{groupDevName}"
+msgstr "이 작업에 대해 쓰거나 @{groupDevName}에게 질문"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "모두가 궁금해하는 부분에 문서 작성…"
 
