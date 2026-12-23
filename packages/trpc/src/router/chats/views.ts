@@ -40,6 +40,9 @@ const TASK_CHANGE = /^task-status:(todo|in_progress|done):/;
 export const taskChangeClientId = (status: TaskStatus, key: string) =>
 	`task-status:${status}:${key}`;
 
+/** What every such card's client id is like. */
+export const ANY_TASK_CHANGE = "task-status:%";
+
 const taskChange = (clientId: string | null) => {
 	const status = clientId?.match(TASK_CHANGE)?.[1] as TaskStatus | undefined;
 	return status ? { taskChange: { status } } : {};

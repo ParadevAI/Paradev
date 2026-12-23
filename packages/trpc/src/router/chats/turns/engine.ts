@@ -32,11 +32,13 @@ import {
 	lt,
 	ne,
 	notExists,
+	notLike,
 	or,
 	type SQL,
 	sql,
 } from "drizzle-orm";
 import {
+	type AnyPgColumn,
 	alias,
 	type PgDatabase,
 	type PgQueryResultHKT,
@@ -46,6 +48,7 @@ import { posthog } from "../../../lib/analytics";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
+import { cardInMainChat } from "../tasks/task-store";
 import {
 	failureIsOnTask,
 	markTaskStarted,
@@ -67,7 +70,13 @@ import {
 import { inPlace, mainOf, type Place, publishIn } from "../threads/place";
 import { threadTaskNote } from "../threads/task-thread";
 import { devOfThread, threadNote, touchThread } from "../threads/threads";
-import { messageView, sharedFiles, toQuestion, toUser } from "../views";
+import {
+	ANY_TASK_CHANGE,
+	messageView,
+	sharedFiles,
+	toQuestion,
+	toUser,
+} from "../views";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
 import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
@@ -1143,6 +1152,12 @@ export const REPLY_HINT =
 /** How many cut-off messages a turn takes up again. Older ones have likely moved on. */
 const INTERRUPTED_MAX = 5;
 
+/** Leaves out the card for a task put back in its thread: it says nothing to a person there. */
+const noCardInThread = ({ threadId }: Place, clientId: AnyPgColumn) =>
+	threadId === null
+		? undefined
+		: or(isNull(clientId), notLike(clientId, ANY_TASK_CHANGE));
+
 /**
  * Messages this Dev's turns in the chat were answering when a newer message
  * replaced them, since its last reply there. A replaced turn posts nothing,
@@ -1160,6 +1175,7 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 				eq(reply.authorAgentId, agentId),
 				// A trigger's event is posted as the Dev.
 				isNull(reply.automationRunId),
+				noCardInThread(message, reply.clientId),
 				// A message sent here from the main conversation starts a turn: it is no reply.
 				notExists(
 					db
@@ -2432,8 +2448,11 @@ export async function finishTurn(
 		}
 		// An error after the reply is said nowhere, unless it put the task back.
 		const quiet = asks === "failed" && !noted && !turn.taskId;
-		if (ended && asks && !quiet)
-			await tellMainChat(deps, ended, asks).catch(notTold(turnId));
+		if (ended)
+			await (asks && !quiet
+				? tellMainChat(deps, ended, asks)
+				: cardInMainChat(ended)
+			).catch(notTold(turnId));
 	}
 	// Read after the turn is ended: a turn queued before then is freed here, one queued after finds the Dev free.
 	const [queued, latest] = await Promise.all([
@@ -2599,7 +2618,6 @@ async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
 	for (const { id } of queued) await pickUpAgain(deps, id);
 }
 
-/** A line with no author, which clients show as a centred note. */
 /** Whether the Dev posted during the turn where the turn is; a message it sent to a thread from the main conversation is not its reply. */
 export async function postedInTurn(
 	turn: Pick<TurnRow, "id" | "agentId"> & Place,
@@ -2612,6 +2630,7 @@ export async function postedInTurn(
 				eq(chatsMessages.turnId, turn.id),
 				eq(chatsMessages.authorAgentId, turn.agentId),
 				inPlace(chatsMessages, turn),
+				noCardInThread(turn, chatsMessages.clientId),
 			),
 		)
 		.limit(1);

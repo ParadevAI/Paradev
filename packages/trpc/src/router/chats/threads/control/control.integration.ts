@@ -31,6 +31,7 @@ const {
 	enqueueTurn,
 	finishTurn,
 	functionTurnInput,
+	postedInTurn,
 } = await import("../../turns/engine");
 const { handleBoxRequest } = await import("../../turns/box-api");
 const { generateBoxKeys, signTurnToken } = await import(
@@ -650,6 +651,18 @@ async function endWith(
 	await finishTurn(deps, turn.id, { timedOut: false });
 }
 
+/** Where the cards for a task put back to do are: its thread, or null for the main conversation. */
+const cardsBack = async (taskId: string) =>
+	(
+		await db
+			.select({ threadId: chatsMessages.threadId, text: chatsMessages.text })
+			.from(chatsMessages)
+			.where(eq(chatsMessages.taskId, taskId))
+			.orderBy(chatsMessages.createdAt)
+	)
+		.filter(({ text }) => text.startsWith("Moved it back"))
+		.map(({ threadId }) => threadId);
+
 /** What the notice's turn is told, a line for each thread. */
 async function noticeLines(notice: { id: string } | undefined) {
 	expect(await claimTurn(later, notice?.id ?? "")).toMatchObject({
@@ -669,6 +682,8 @@ test("a task its Dev puts back as blocked is told once with the reason, and one 
 	await devTask(cake.turn, `${cake.taskId}/reopen`);
 	await endWith(cake.turn, { answer: "No baker is open" });
 	await finishTurn(deps, venue.turn.id, { timedOut: false, retried: true });
+	expect(await cardsBack(venue.taskId)).toEqual([venue.threadId]);
+	expect(await cardsBack(cake.taskId)).toEqual([cake.threadId]);
 	const [notice, ...more] = await noticesIn(dev);
 	expect(more).toEqual([]);
 
@@ -693,8 +708,60 @@ test("a task its Dev puts off to a later time or day says nothing", async () => 
 		await devTask(turn, `${taskId}/update`, { status: "todo", due });
 		await endWith(turn, { answer: "The bank is closed now" });
 		expect(await statusOf(taskId)).toBe("todo");
+		expect(await cardsBack(taskId)).toEqual([null]);
 	}
 	expect(await noticesIn(dev)).toEqual([]);
+});
+
+test("a task its Dev puts back and only then puts off has its card in the main chat too", async () => {
+	const dev = await devOf(owner);
+	const { taskId, threadId, turn } = await taskAtWork(dev, "Call the bank");
+	await devTask(turn, `${taskId}/update`, { status: "todo" });
+	await devTask(turn, `${taskId}/update`, { due: "in 2 hours" });
+	await endWith(turn, { answer: "The bank is closed now" });
+	expect(await noticesIn(dev)).toEqual([]);
+	expect(await cardsBack(taskId)).toEqual([threadId, null]);
+});
+
+test("with threads off, a task put back or failed has its card in the chat as before", async () => {
+	threadsFlag = false;
+	const dev = await devOf(owner);
+	for (const end of ["put back", "failed"]) {
+		const { task } = await owner.chats.createTask({
+			groupId: dev.groupId,
+			task: { title: `Book the venue, ${end}`, assignee: dev.agentId },
+		});
+		const taskId = task?.id ?? "";
+		const [turn] = await db
+			.select()
+			.from(chatsTurns)
+			.where(eq(chatsTurns.taskId, taskId));
+		if (!turn) throw new Error("the task has no turn");
+		expect(turn.threadId).toBeNull();
+		await claimTurn(deps, turn.id);
+		await beginFunctionTurn(turn, OWNER);
+		if (end === "put back")
+			await devTask(turn, `${taskId}/update`, { status: "todo" });
+		await endWith(
+			turn,
+			end === "failed" ? { error: "it took too long" } : { answer: "Blocked" },
+		);
+		expect(await cardsBack(taskId)).toEqual([null]);
+	}
+	expect(await noticesIn(dev)).toEqual([]);
+});
+
+test("the card in a task's thread is no reply to the person who wrote there", async () => {
+	const dev = await devOf(owner);
+	const { taskId, threadId, turn } = await taskAtWork(dev, "Book the venue");
+	const place = { groupId: dev.groupId, threadId };
+	await owner.chats.sendMessage({ ...place, text: "For 40 people" });
+	await devTask(turn, `${taskId}/update`, { status: "todo" });
+	expect(await postedInTurn({ ...turn, ...place })).toBe(false);
+	await owner.chats.sendMessage({ ...place, text: "And with a garden" });
+	await endWith(turn, { answer: "" });
+	const input = await inputOf((await turnsIn(threadId)).at(-1)?.id);
+	expect(input).toContain("- Person 0: For 40 people");
 });
 
 test("a task a person puts back while its Dev works says nothing", async () => {
@@ -710,6 +777,7 @@ test("a turn that fails in a task's or a trigger's thread is told, and one in a 
 	const dev = await devOf(owner);
 	const task = await taskAtWork(dev, "Book the venue");
 	await endWith(task.turn, { error: "it took too long" });
+	expect(await cardsBack(task.taskId)).toEqual([task.threadId]);
 	const { thread } = await openThread(
 		{
 			groupId: dev.groupId,

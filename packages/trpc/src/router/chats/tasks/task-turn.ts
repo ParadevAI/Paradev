@@ -188,10 +188,12 @@ export async function markTaskTurnEnded(
 	if (result.error) {
 		const moved =
 			found.status === "in_progress" &&
-			(await setTaskStatus(found, "todo", actor, {
-				kind: "failed",
-				text: result.error,
-			}));
+			(await setTaskStatus(
+				found,
+				"todo",
+				turn.threadId === null ? actor : { ...actor, turnId: turn.id },
+				{ kind: "failed", text: result.error },
+			));
 		if (!moved) {
 			await addNotes(found, actor, [{ kind: "failed", text: result.error }]);
 		}

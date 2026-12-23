@@ -22,8 +22,7 @@ import {
 	max,
 	or,
 } from "drizzle-orm";
-import { runAt } from "../../tasks/chat-tasks";
-import { type ChatTask, chatTasksByIds } from "../../tasks/task-store";
+import { chatTasksByIds, waitsToBeDone } from "../../tasks/task-store";
 import {
 	REPLY_HINT,
 	runtimeForTurn,
@@ -63,12 +62,6 @@ const unanswered = and(
 	isNull(chatsQuestions.answer),
 );
 
-/** To do, with no time at which it starts by itself. */
-const waitsToBeDone = (found: ChatTask | undefined, now: Date) => {
-	const at = found && runAt(found);
-	return found?.status === "todo" && !(at && at > now);
-};
-
 /** Whether the turn put its thread's task back to do with no later time: the card that says so carries the turn. */
 async function putTaskBack(
 	turnId: string,
@@ -89,7 +82,7 @@ async function putTaskBack(
 		.limit(1);
 	if (!card) return false;
 	const [found] = await chatTasksByIds([taskId]);
-	return waitsToBeDone(found, now);
+	return found !== undefined && waitsToBeDone(found, now);
 }
 
 /** Whether a thread's turn that ends now needs a person. Read before the turn's event is settled. */
@@ -346,9 +339,10 @@ async function openNeeds(tx: Reader, prompt: string, now: Date) {
 		const asks = entries.find(({ turnId }) => turnId === turn.id)?.asks;
 		if (asks === "told" ? asked.length > 0 : asks === "asked") continue;
 		if (seenSince(turn)) continue;
+		const found = tasksById.get(turn.threadTaskId ?? "");
 		if (
 			(asks === "blocked" || turn.taskId) &&
-			!waitsToBeDone(tasksById.get(turn.threadTaskId ?? ""), now)
+			!(found && waitsToBeDone(found, now))
 		)
 			continue;
 		if (asks === "failed")
