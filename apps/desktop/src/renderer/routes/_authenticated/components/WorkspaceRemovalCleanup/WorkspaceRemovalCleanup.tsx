@@ -15,8 +15,7 @@ export function WorkspaceRemovalCleanup() {
 					browserRegistry: browserRuntimeRegistry,
 					releaseTerminal: (terminalId) =>
 						terminalRuntimeRegistry.release(terminalId),
-					getRow: (organizationId, workspaceId) =>
-						getCollections(organizationId).workspaceLocalState.get(workspaceId),
+					getCollections,
 					log: console.info,
 				}),
 			),

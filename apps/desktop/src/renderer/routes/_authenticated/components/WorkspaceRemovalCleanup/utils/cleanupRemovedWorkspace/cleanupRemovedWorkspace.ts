@@ -9,10 +9,11 @@ import {
 export interface WorkspaceRemovalCleanupDeps {
 	browserRegistry: Pick<BrowserRuntimeRegistryImpl, "destroyWorkspace">;
 	releaseTerminal: (terminalId: string) => void;
-	getRow: (
-		organizationId: string,
-		workspaceId: string,
-	) => PaneLifecycleRow | undefined;
+	getCollections: (organizationId: string) => {
+		workspaceLocalState: {
+			get: (workspaceId: string) => PaneLifecycleRow | undefined;
+		};
+	};
 	log: (
 		message: string,
 		details: WorkspaceRemoval & { destroyedPanes: number },
@@ -24,7 +25,7 @@ export function cleanupRemovedWorkspace(
 	{
 		browserRegistry,
 		releaseTerminal,
-		getRow,
+		getCollections,
 		log,
 	}: WorkspaceRemovalCleanupDeps,
 ): void {
@@ -37,7 +38,8 @@ export function cleanupRemovedWorkspace(
 	});
 	// An archived workspace keeps its terminals: the host suspends them.
 	if (kind !== "removed") return;
-	const row = getRow(organizationId, workspaceId);
+	const row =
+		getCollections(organizationId).workspaceLocalState.get(workspaceId);
 	if (!row) return;
 	for (const terminalId of extractPaneIds([row], getTerminalRuntimeId)) {
 		releaseTerminal(terminalId);
