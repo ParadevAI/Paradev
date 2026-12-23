@@ -6,6 +6,31 @@ package makes its patch stop matching, and the fix silently disappears while
 everything still builds. Every patch listed here must have a CI guard test
 that fails when its markers vanish from the installed package.
 
+## @agentclientprotocol/claude-agent-acp (`@agentclientprotocol%2Fclaude-agent-acp@<version>.patch`)
+
+**Why:** a Claude chat could not sign in to an MCP server from Claude Code's own
+config (`~/.claude.json`, `.mcp.json`). The adapter starts MCP OAuth after
+`/mcp reconnect` only for servers that the ACP client sent in `mcpServers`, and
+chat sends none.
+
+**What it changes:**
+
+- `dist/v1/acp-agent.js`: `/mcp reconnect` starts OAuth for each server that it
+  tried. Two new requests serve the `/mcp` popover: `_session/mcp/status` gives
+  the status of each server, and `_session/mcp/sign_in` starts OAuth for one
+  server and answers with the link, which the desktop opens, or with the error.
+- `dist/mcp-oauth.js`: a new sign-in replaces one that is still open. Before, a
+  user who closed the browser got no new link for ten minutes.
+
+The start of a session is unchanged, so no sign-in card appears unless the user
+asks for one. An agent without the patch answers "method not found", and the
+popover then shows the server as available.
+
+**Guard test:** `packages/host-service/src/chat-v3/acpMcpSignInPatch.test.ts`.
+
+**Not covered:** the cloud host runtime installs the adapter with `npm install`
+(`packages/sandbox/src/assets/produce.ts`), which does not apply this patch.
+
 ## metro (`metro@<version>.patch`)
 
 **Why:** `apps/mobile` runs worklets Bundle Mode (`react-native-streamdown`, see
