@@ -16,6 +16,7 @@ export function useTaskLabelMutations(taskId: string) {
 	const optimistic = <Input>(
 		patch: (input: Input, labels: RecordLabel[]) => RecordLabel[],
 	) => ({
+		scope: { id: `task-labels:${taskId}` },
 		onMutate: async (input: Input) => {
 			await utils.taskRecord.labels.cancel(labelsKey);
 			const previous = utils.taskRecord.labels.getData(labelsKey);
