@@ -22,6 +22,8 @@ export interface ChatActions {
 	switchOn?: ShowSwitchOnCard;
 	/** Present only in a turn that may have a trigger's events: records what the Dev did with one. */
 	reportEvent?: ReportEvent;
+	/** The ids (`#1a2b3c4d`) of the turn's events with no report yet, where a turn may have more than one. */
+	openEvents?: () => Promise<string[]>;
 	/** The Dev's own triggers. */
 	triggers?: TriggerActions;
 	/** The message a call posted (a `reply`, a `send_update`, a trigger's change), so a retried step does not post it again. */
