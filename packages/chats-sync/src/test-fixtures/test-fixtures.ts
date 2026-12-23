@@ -3,6 +3,7 @@ import type {
 	ApiMessage,
 	ApiQuestion,
 	ApiTask,
+	ApiThread,
 	ApiTriggerBatch,
 	Bootstrap,
 } from "../api-types/api-types.ts";
@@ -158,6 +159,27 @@ export function bootstrap(overrides: Partial<Bootstrap> = {}): Bootstrap {
 		groupsWithOlderMessages: [],
 		tasks: [apiTask()],
 		apps: [],
+		...overrides,
+	};
+}
+
+/** A thread that my Dev answers in, in my 1:1. */
+export function apiThread(overrides: Partial<ApiThread> = {}): ApiThread {
+	return {
+		id: "th1",
+		groupId: "g-me",
+		title: "Checkout fails for EU cards",
+		taskId: null,
+		automationId: null,
+		automationRunId: null,
+		devId: "m-me",
+		createdBy: ME.id,
+		createdByDevId: null,
+		lastActiveAt: "2026-10-10T09:10:00.000Z",
+		createdAt: "2026-10-10T09:10:00.000Z",
+		turns: [],
+		questions: [],
+		unread: 0,
 		...overrides,
 	};
 }

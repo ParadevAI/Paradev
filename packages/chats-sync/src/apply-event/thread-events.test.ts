@@ -1,0 +1,152 @@
+import { expect, test } from "bun:test";
+import { findThread, threadView } from "@superset/chats-core";
+import type { RealtimeEvent } from "../api-types/api-types.ts";
+import { fromBootstrap, toThread } from "../from-api/from-api.ts";
+import {
+	EMPTY_LIVE,
+	liveTurnsReducer,
+	threadTurns,
+} from "../live-turns/live-turns.ts";
+import { mergeRefresh } from "../optimistic/optimistic.ts";
+import { stateCacheText, stateFromCache } from "../state-cache/state-cache.ts";
+import {
+	apiMessage,
+	apiQuestion,
+	apiThread,
+	bootstrap,
+} from "../test-fixtures/test-fixtures.ts";
+import { withThreadPage } from "../thread-sync/thread-sync.ts";
+import { applyEvent } from "./apply-event.ts";
+
+const inside = (event: RealtimeEvent): RealtimeEvent => ({
+	type: "thread.event",
+	groupId: "g-me",
+	threadId: "th1",
+	event,
+});
+const said = (id: string, fields = {}) =>
+	inside({
+		type: "message.created",
+		message: apiMessage({
+			id,
+			threadId: "th1",
+			at: "2026-10-10T09:20:00.000Z",
+			...fields,
+		}),
+		task: null,
+	});
+const turn = { devId: "m-me", groupId: "g-me", turnId: "turn-1" };
+const withThreads = () => fromBootstrap(bootstrap({ threads: [apiThread()] }));
+const opened = () =>
+	withThreadPage(withThreads(), toThread(apiThread()), {
+		messages: [apiMessage({ id: "first", threadId: "th1" })],
+		apps: [],
+		tasks: [],
+		hasOlder: false,
+	});
+
+test("what happens in a thread changes the thread and not the chat", () => {
+	const before = opened();
+	const after = [
+		said("m9"),
+		inside({ type: "turn.started", ...turn }),
+		inside({
+			type: "question.asked",
+			message: apiMessage({ id: "ask", question: apiQuestion() }),
+		}),
+	].reduce(applyEvent, before);
+	expect(after.messages).toBe(before.messages);
+	expect(threadView(after, "th1").messages.map(({ id }) => id)).toContain("m9");
+	expect(findThread(after, "th1")).toMatchObject({
+		lastActiveAt: "2026-10-10T09:20:00.000Z",
+		turns: [{ turnId: "turn-1", status: "running" }],
+		questions: [{ id: "q1", forUserId: "u1" }],
+	});
+	const settled = [
+		inside({
+			type: "question.answered",
+			groupId: "g-me",
+			question: apiQuestion({ status: "answered" }),
+		}),
+		inside({ type: "turn.ended", ...turn }),
+	].reduce(applyEvent, after);
+	expect(findThread(settled, "th1")).toMatchObject({
+		turns: [],
+		questions: [],
+	});
+});
+
+test("an app whose server has no threads ignores their events", () => {
+	const state = fromBootstrap(bootstrap());
+	expect(applyEvent(state, said("m9"))).toBe(state);
+	expect(
+		applyEvent(state, { type: "thread.created", thread: apiThread() }),
+	).toBe(state);
+});
+
+test("a Dev at work in a thread does not show as working in the chat", () => {
+	const live = liveTurnsReducer(EMPTY_LIVE, {
+		type: "event",
+		event: inside({ type: "turn.started", ...turn }),
+		at: 1,
+	});
+	expect(live.active).toEqual([]);
+	expect(threadTurns(live, "th1").active).toMatchObject([
+		{ turnId: "turn-1", phase: "running" },
+	]);
+	const over = liveTurnsReducer(live, {
+		type: "event",
+		event: inside({ type: "turn.ended", ...turn }),
+		at: 2,
+	});
+	expect(over.threads).toEqual({});
+});
+
+test("a bootstrap brings back the turns that run in threads and ends those that are over", () => {
+	const bootstrapped = (turns: ReturnType<typeof apiThread>["turns"]) => ({
+		type: "bootstrapped" as const,
+		devs: [],
+		runningTurns: [],
+		threads: [apiThread({ turns })],
+		requestedAt: 5,
+	});
+	const live = liveTurnsReducer(
+		EMPTY_LIVE,
+		bootstrapped([
+			{ turnId: "turn-1", devId: "m-me", status: "running" },
+			{ turnId: "turn-2", devId: "m-me", status: "queued" },
+		]),
+	);
+	expect(threadTurns(live, "th1").active.map(({ turnId }) => turnId)).toEqual([
+		"turn-1",
+	]);
+	expect(liveTurnsReducer(live, bootstrapped([])).threads).toEqual({});
+});
+
+test("a new bootstrap keeps older threads and marks the messages held as stale", () => {
+	const local = {
+		...opened(),
+		threads: [
+			...(opened().threads ?? []),
+			toThread(
+				apiThread({ id: "older", lastActiveAt: "2026-10-01T09:00:00.000Z" }),
+			),
+			toThread(
+				apiThread({ id: "deleted", lastActiveAt: "2026-10-10T11:00:00.000Z" }),
+			),
+		],
+	};
+	const merged = mergeRefresh(local, withThreads(), new Set());
+	expect(merged.threads?.map(({ id }) => id)).toEqual(["th1", "older"]);
+	expect(merged.threadMessages?.th1).toMatchObject({
+		stale: true,
+		messages: [{ id: "first" }],
+	});
+});
+
+test("the cache an app starts from holds no threads", () => {
+	const cached = stateFromCache(stateCacheText(opened()));
+	expect(cached?.chats).toHaveLength(2);
+	expect(cached?.threads).toBeUndefined();
+	expect(cached?.threadMessages).toBeUndefined();
+});

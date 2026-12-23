@@ -8,6 +8,7 @@ import {
 	type MessageUpload,
 	reduce,
 	type Task,
+	type ThreadMessages,
 	withRead,
 } from "@superset/chats-core";
 
@@ -276,12 +277,60 @@ export function mergeRefresh(
 		],
 		apps: [...fresh.apps, ...pendingApps],
 	};
+	const withThreads = keepThreads(local, merged);
 	// A read this client made while the bootstrap was on its way stays: reads only move forward.
 	const chatIds = new Set(fresh.chats.map((c) => c.id));
 	return (local.reads ?? []).reduce(
 		(s, read) => (chatIds.has(read.chatId) ? withRead(s, read) : s),
-		merged,
+		withThreads,
 	);
+}
+
+/**
+ * A bootstrap brings each chat's latest threads and none of their messages: the older threads this client loaded stay,
+ * and the messages it holds stay on screen until they are loaded again.
+ */
+function keepThreads(local: ChatState, fresh: ChatState): ChatState {
+	if (!fresh.threads || !local.threads) return fresh;
+	const freshIds = new Set(fresh.threads.map(({ id }) => id));
+	const pageEnd = (state: ChatState, chatId: string) =>
+		state.olderThreads?.[chatId]?.before?.at;
+	const threads = [
+		...fresh.threads,
+		// One the server left out of its latest although it was used later than they were is gone.
+		...local.threads.filter(
+			({ id, chatId, lastActiveAt }) =>
+				!freshIds.has(id) &&
+				lastActiveAt <= (pageEnd(fresh, chatId) ?? "") &&
+				fresh.chats.some((chat) => chat.id === chatId),
+		),
+	];
+	const ids = new Set(threads.map(({ id }) => id));
+	return {
+		...fresh,
+		threads,
+		olderThreads: Object.fromEntries(
+			Object.entries(fresh.olderThreads ?? {}).map(([chatId, older]) => {
+				const paged = local.olderThreads?.[chatId];
+				return [
+					chatId,
+					paged?.before && older.before && paged.before.at < older.before.at
+						? { ...paged, loading: false }
+						: older,
+				];
+			}),
+		),
+		threadMessages: Object.fromEntries(
+			Object.entries(local.threadMessages ?? {}).flatMap(
+				([id, held]): [string, ThreadMessages][] =>
+					ids.has(id)
+						? [[id, { ...held, stale: true }]]
+						: isLocalId(id)
+							? [[id, held]]
+							: [],
+			),
+		),
+	};
 }
 
 /** Shows a Dev joining or leaving a chat before the server confirms it; the inverse call rolls it back. */

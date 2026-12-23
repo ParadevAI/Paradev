@@ -43,7 +43,11 @@ const byTime = (messages: Message[]) =>
  * Adds the apps and tasks older messages carry as cards that the state lacks (bootstrap sends saved apps and recent
  * tasks only). Those it has stay: realtime events keep them current.
  */
-function withCards(state: ChatState, apps: App[], tasks: Task[]): ChatState {
+export function withCards(
+	state: ChatState,
+	apps: App[],
+	tasks: Task[],
+): ChatState {
 	const knownApps = new Set(state.apps.map((a) => a.id));
 	const knownTasks = new Set(state.tasks.map((t) => t.id));
 	const newApps = apps.filter((a) => !knownApps.has(a.id));

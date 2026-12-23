@@ -740,6 +740,8 @@ export type SyncSignal =
 			type: "bootstrapped";
 			devs: Pick<ApiDev, "id" | "status">[];
 			runningTurns?: ApiRunningTurn[];
+			/** The threads as the bootstrap had them, whose turns are not in `runningTurns`. */
+			threads?: ApiThread[];
 			requestedAt: number;
 	  };
 

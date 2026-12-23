@@ -119,6 +119,8 @@ export interface Message {
 	 * so a picture never blinks as its send is confirmed; never from the server.
 	 */
 	localUri?: string;
+	/** An entry of a task's activity, shown among the messages of the task's thread: nobody replies to it or changes it. */
+	taskActivityId?: string;
 }
 
 export type AutomationAction =
@@ -153,6 +155,8 @@ export interface MessageEvent {
 	url: string | null;
 	/** ISO timestamp. */
 	at: string;
+	/** The thread that takes the event; absent when the server has no threads or does not say. */
+	threadId?: string;
 }
 
 /** What a Dev did with an event: told the chat (someone is needed), did something itself, skipped it, or could not finish. */

@@ -1,0 +1,333 @@
+import {
+	type ChatState,
+	findThread,
+	type OlderThreads,
+	type Task,
+	type Thread,
+	threadOfTask,
+	threadView,
+	withThread,
+	withThreadFields,
+} from "@superset/chats-core";
+import type {
+	ApiMessagePage,
+	ApiThread,
+	ApiThreadPage,
+	RealtimeEvent,
+	StartedThread,
+	SyncSignal,
+} from "../api-types/api-types.ts";
+import { applyEvent } from "../apply-event/apply-event.ts";
+import {
+	oldestThread,
+	toApp,
+	toMessage,
+	toTask,
+	toThread,
+} from "../from-api/from-api.ts";
+import { withCards } from "../message-history/message-history.ts";
+import { isLocalId } from "../optimistic/optimistic.ts";
+import type { SyncApi } from "../sync-api/sync-api.ts";
+
+export const THREAD_PAGE_SIZE = 30;
+export const THREAD_MESSAGES_PAGE_SIZE = 50;
+/** An event that says a thread changed is often one of a few: they are one request. */
+const REFRESH_DELAY_MS = 400;
+const READ_DELAY_MS = 1000;
+
+export type ApiThreadMessages = ApiMessagePage & { hasOlder: boolean };
+
+/** The server's side of threads. `inThread` gives the calls of a chat's conversation, for one of its threads. */
+export interface ThreadsApi {
+	threads: (
+		groupId: string,
+		page: { before?: { at: string; id: string }; limit: number },
+	) => Promise<ApiThreadPage>;
+	thread: (threadId: string) => Promise<ApiThread>;
+	threadMessages: (
+		threadId: string,
+		page: { beforeId?: string; limit: number },
+	) => Promise<ApiThreadMessages>;
+	startThread: (
+		groupId: string,
+		body: { text: string; clientId: string },
+	) => Promise<StartedThread>;
+	markThreadRead: (threadId: string, messageId: string) => Promise<unknown>;
+	inThread: (
+		threadId: string,
+	) => Pick<SyncApi, "sendMessage" | "reportTyping" | "finishFileUpload">;
+}
+
+/**
+ * A thread's latest messages in place of what was held of it. Older pages stay where the two still join up, and so do
+ * messages on their way to the server.
+ */
+export function withThreadPage(
+	state: ChatState,
+	thread: Thread,
+	page: ApiThreadMessages,
+): ChatState {
+	const fresh = page.messages.map(toMessage);
+	const known = new Set(fresh.flatMap((m) => [m.id, m.clientId ?? m.id]));
+	const held = state.threadMessages?.[thread.id];
+	const joinsAt =
+		held?.messages.findIndex(({ id }) => id === fresh[0]?.id) ?? -1;
+	const older = joinsAt > 0 ? (held?.messages.slice(0, joinsAt) ?? []) : [];
+	const pending = (held?.messages ?? []).filter(
+		({ id }) => isLocalId(id) && !known.has(id),
+	);
+	return withCards(
+		{
+			...withThread(state, thread),
+			threadMessages: {
+				...state.threadMessages,
+				[thread.id]: {
+					messages: [
+						...older.filter(({ id }) => !isLocalId(id)),
+						...fresh,
+						...pending,
+					],
+					older:
+						held && older.length > 0
+							? { ...held.older, loading: false }
+							: { hasMore: page.hasOlder, loading: false },
+				},
+			},
+		},
+		page.apps.map(toApp),
+		page.tasks.map(toTask),
+	);
+}
+
+const setOlderThreads = (
+	state: ChatState,
+	chatId: string,
+	older: OlderThreads,
+): ChatState => ({
+	...state,
+	olderThreads: { ...state.olderThreads, [chatId]: older },
+});
+
+interface Deps {
+	api: Pick<
+		ThreadsApi,
+		"threads" | "thread" | "threadMessages" | "markThreadRead"
+	>;
+	getState: () => ChatState | null;
+	update: (change: (state: ChatState) => ChatState) => void;
+	/** A thread as the server just gave it, for the live view of its turns. */
+	onThread: (thread: ApiThread, requestedAt: number) => void;
+	refreshDelayMs?: number;
+	readDelayMs?: number;
+}
+
+/**
+ * Keeps threads in step with the server. Events change a thread at once; what they do not say (a turn that waits, what
+ * is unread) comes from asking for the thread again shortly after.
+ */
+export function createThreadSync({
+	api,
+	getState,
+	update,
+	onThread,
+	refreshDelayMs = REFRESH_DELAY_MS,
+	readDelayMs = READ_DELAY_MS,
+}: Deps) {
+	const opening = new Map<string, Promise<void>>();
+	const paging = new Map<string, Promise<void>>();
+	const refreshes = new Map<string, ReturnType<typeof setTimeout>>();
+	/** What came in each thread while a request for it was on its way, by request. */
+	const heard = new Map<
+		object,
+		{ threadId: string; events: RealtimeEvent[] }
+	>();
+	let viewed: { threadIds: string[]; active: boolean } = {
+		threadIds: [],
+		active: false,
+	};
+	const marked = new Map<string, string>();
+	let readTimer: ReturnType<typeof setTimeout> | null = null;
+
+	async function listening<T>(threadId: string, ask: () => Promise<T>) {
+		const request = {};
+		const entry = { threadId, events: [] as RealtimeEvent[] };
+		heard.set(request, entry);
+		try {
+			return { answer: await ask(), events: entry.events };
+		} finally {
+			heard.delete(request);
+		}
+	}
+
+	async function load(threadId: string) {
+		const requestedAt = Date.now();
+		const { answer, events } = await listening(threadId, () =>
+			Promise.all([
+				api.thread(threadId),
+				api.threadMessages(threadId, { limit: THREAD_MESSAGES_PAGE_SIZE }),
+			]),
+		);
+		const [thread, page] = answer;
+		update((state) =>
+			events.reduce(applyEvent, withThreadPage(state, toThread(thread), page)),
+		);
+		if (events.length > 0) schedule(threadId);
+		else onThread(thread, requestedAt);
+	}
+
+	async function refresh(threadId: string) {
+		const requestedAt = Date.now();
+		const { answer, events } = await listening(threadId, () =>
+			api.thread(threadId),
+		);
+		if (events.length > 0) return schedule(threadId);
+		update((state) => withThread(state, toThread(answer)));
+		onThread(answer, requestedAt);
+	}
+
+	function schedule(threadId: string) {
+		if (refreshes.has(threadId)) return;
+		refreshes.set(
+			threadId,
+			setTimeout(() => {
+				refreshes.delete(threadId);
+				refresh(threadId).catch(() => {});
+			}, refreshDelayMs),
+		);
+	}
+
+	async function page(chatId: string, older: OlderThreads) {
+		update((state) =>
+			setOlderThreads(state, chatId, {
+				hasMore: true,
+				before: older.before,
+				loading: true,
+			}),
+		);
+		try {
+			const { threads, hasMore } = await api.threads(chatId, {
+				...(older.before ? { before: older.before } : {}),
+				limit: THREAD_PAGE_SIZE,
+			});
+			update((state) =>
+				setOlderThreads(
+					threads
+						.filter(({ id }) => !findThread(state, id))
+						.reduce(
+							(next, thread) => withThread(next, toThread(thread)),
+							state,
+						),
+					chatId,
+					{
+						hasMore: hasMore && threads.length > 0,
+						loading: false,
+						before: oldestThread(threads) ?? older.before,
+					},
+				),
+			);
+		} catch (error) {
+			update((state) =>
+				setOlderThreads(state, chatId, {
+					...older,
+					loading: false,
+					failed: true,
+				}),
+			);
+			throw error;
+		}
+	}
+
+	/** Loads the page of a chat's threads before those loaded; rejects when it cannot. */
+	function loadMore(chatId: string): Promise<void> {
+		const older = getState()?.olderThreads?.[chatId];
+		const running = paging.get(chatId);
+		if (running) return running;
+		if (!older?.hasMore) return Promise.resolve();
+		const request = page(chatId, older).finally(() => paging.delete(chatId));
+		paging.set(chatId, request);
+		return request;
+	}
+
+	function markRead() {
+		readTimer = null;
+		const state = getState();
+		if (!state || !viewed.active) return;
+		for (const threadId of viewed.threadIds) {
+			update((current) =>
+				withThreadFields(current, threadId, (thread) =>
+					thread.unread === 0 ? thread : { ...thread, unread: 0 },
+				),
+			);
+			const newest = threadView(state, threadId)
+				.messages.filter(({ id }) => !isLocalId(id))
+				.at(-1);
+			if (!newest || marked.get(threadId) === newest.id) continue;
+			marked.set(threadId, newest.id);
+			api.markThreadRead(threadId, newest.id).catch(() => {
+				marked.delete(threadId);
+			});
+		}
+	}
+
+	return {
+		/** Loads a thread and its latest messages; rejects when it cannot. */
+		open(threadId: string): Promise<void> {
+			const running = opening.get(threadId);
+			if (running) return running;
+			const request = load(threadId).finally(() => opening.delete(threadId));
+			opening.set(threadId, request);
+			return request;
+		},
+		loadMore,
+		/** The id of a task's thread, or null when it has none; loads the chat's threads back to when the task was made. */
+		async findOfTask(
+			task: Pick<Task, "id" | "chatId" | "createdAt">,
+		): Promise<string | null> {
+			for (;;) {
+				const state = getState();
+				const found = state && threadOfTask(state, task.id);
+				if (found) return found.id;
+				const older = state?.olderThreads?.[task.chatId];
+				if (
+					!older?.hasMore ||
+					(older.before && older.before.at < task.createdAt)
+				)
+					return null;
+				await loadMore(task.chatId);
+			}
+		},
+		signal(signal: SyncSignal) {
+			if (signal.type !== "event" || !getState()?.threads) return;
+			const { event } = signal;
+			if (event.type === "thread.created") schedule(event.thread.id);
+			if (event.type !== "thread.event") return;
+			for (const entry of heard.values())
+				if (entry.threadId === event.threadId) entry.events.push(event);
+			const state = getState();
+			if (
+				event.event.type === "message.created" ||
+				(state && !findThread(state, event.threadId))
+			)
+				schedule(event.threadId);
+		},
+		/** The threads on screen, which are read while the person uses the app. */
+		view(next: { threadIds: string[]; active: boolean }) {
+			viewed = next;
+			this.changed();
+		},
+		/** The state changed: the threads on screen are read again a second later. */
+		changed() {
+			if (readTimer || !viewed.active || viewed.threadIds.length === 0) return;
+			readTimer = setTimeout(markRead, readDelayMs);
+		},
+		stop() {
+			for (const timer of refreshes.values()) clearTimeout(timer);
+			refreshes.clear();
+			if (readTimer) clearTimeout(readTimer);
+			readTimer = null;
+			viewed = { threadIds: [], active: false };
+		},
+	};
+}
+
+export type ThreadSync = ReturnType<typeof createThreadSync>;

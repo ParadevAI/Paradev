@@ -12,6 +12,8 @@ import {
 	TASK_STATUSES,
 	type Task,
 	type TaskStatus,
+	type Thread,
+	type ThreadCursor,
 	type TriggerBatch,
 } from "@superset/chats-core";
 import type {
@@ -24,6 +26,7 @@ import type {
 	ApiMessage,
 	ApiTask,
 	ApiTaskView,
+	ApiThread,
 	ApiTriggerBatch,
 	ApiUser,
 	Bootstrap,
@@ -165,6 +168,19 @@ export const toChatRead = (r: ApiChatRead): ChatRead => ({
 	at: r.at,
 });
 
+export const toThread = ({ groupId, ...thread }: ApiThread): Thread => ({
+	...thread,
+	chatId: groupId,
+});
+
+/** Where the page before these threads ends. */
+export const oldestThread = (
+	threads: Pick<ApiThread, "id" | "lastActiveAt">[],
+): ThreadCursor | undefined =>
+	threads
+		.map(({ id, lastActiveAt }) => ({ id, at: lastActiveAt }))
+		.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))[0];
+
 export const toChatBrief = (b: ApiChatBrief): ChatBrief => ({
 	chatId: b.groupId,
 	devId: b.devId,
@@ -204,5 +220,25 @@ export function fromBootstrap(data: Bootstrap): ChatState {
 		briefs: (data.briefs ?? []).map(toChatBrief),
 		...(data.voiceNotes ? { voiceNotes: true } : {}),
 		taskViews: (data.taskViews ?? []).map(toTaskView),
+		...(data.threads
+			? {
+					threads: data.threads.map(toThread),
+					olderThreads: Object.fromEntries(
+						[...new Set(data.threads.map(({ groupId }) => groupId))].map(
+							(chatId) => [
+								chatId,
+								{
+									hasMore: true,
+									loading: false,
+									before: oldestThread(
+										data.threads?.filter(({ groupId }) => groupId === chatId) ??
+											[],
+									),
+								},
+							],
+						),
+					),
+				}
+			: {}),
 	};
 }

@@ -1,0 +1,133 @@
+import { expect, test } from "bun:test";
+import type { ChatState } from "../chat-state/chat-state.ts";
+import {
+	inThread,
+	openingEvent,
+	type Thread,
+	threadIdOfEvent,
+	threadStatus,
+	threadsOf,
+	threadView,
+} from "./threads.ts";
+
+const thread = (fields: Partial<Thread> = {}): Thread => ({
+	id: "th1",
+	chatId: "c1",
+	title: "Checkout",
+	taskId: null,
+	automationId: "auto",
+	automationRunId: "run-1",
+	devId: "dev",
+	createdBy: null,
+	createdByDevId: null,
+	lastActiveAt: "2026-10-10T09:00:00.000Z",
+	createdAt: "2026-10-10T09:00:00.000Z",
+	turns: [],
+	questions: [],
+	unread: 0,
+	...fields,
+});
+
+const message = (id: string) => ({
+	id,
+	chatId: "c1",
+	authorId: "me",
+	text: id,
+	at: "2026-10-10T09:00:00.000Z",
+});
+
+const event = {
+	automationId: "auto",
+	automationName: "Watch #support",
+	source: "slack",
+	title: "Checkout fails",
+	url: null,
+	at: "2026-10-10T09:00:00.000Z",
+};
+
+const state = (fields: Partial<ChatState> = {}): ChatState => ({
+	meId: "me",
+	members: {},
+	devs: {},
+	chats: [
+		{
+			id: "c1",
+			title: "sol",
+			kind: "direct",
+			memberIds: ["me"],
+			ownerIds: ["me"],
+			devIds: ["dev"],
+		},
+	],
+	messages: [message("main")],
+	tasks: [],
+	apps: [],
+	threads: [thread()],
+	...fields,
+});
+
+const running = { turnId: "t1", devId: "dev", status: "running" as const };
+const queued = { turnId: "t2", devId: "dev", status: "queued" as const };
+
+test("a question for the viewer or for anyone comes before what runs", () => {
+	const status = (fields: Partial<Thread>) =>
+		threadStatus({ meId: "me" }, thread(fields));
+	const ask = (forUserId: string | null) => [{ id: "q", forUserId }];
+	expect(status({ questions: ask("me"), turns: [running] })).toBe("needsYou");
+	expect(status({ questions: ask(null) })).toBe("needsYou");
+	expect(status({ questions: ask("other"), turns: [running] })).toBe("running");
+	expect(status({ turns: [queued, running] })).toBe("running");
+	expect(status({ turns: [queued] })).toBe("waiting");
+	expect(status({})).toBe("done");
+});
+
+test("a chat's threads are the one used last first", () => {
+	const threads = [
+		thread({ id: "old" }),
+		thread({ id: "new", lastActiveAt: "2026-10-10T10:00:00.000Z" }),
+		thread({ id: "elsewhere", chatId: "c2" }),
+	];
+	expect(threadsOf(state({ threads }), "c1").map(({ id }) => id)).toEqual([
+		"new",
+		"old",
+	]);
+});
+
+test("a change in a thread leaves the chat's own messages alone", () => {
+	const before = state({
+		threadMessages: {
+			th1: { messages: [], older: { hasMore: false, loading: false } },
+		},
+	});
+	const after = inThread(before, "th1", (view) => ({
+		...view,
+		messages: [...view.messages, message("said")],
+	}));
+	expect(after.messages).toBe(before.messages);
+	expect(threadView(after, "th1").messages.map(({ id }) => id)).toEqual([
+		"said",
+	]);
+});
+
+test("a thread whose messages are not loaded takes none, so that none is shown without those before it", () => {
+	const after = inThread(state(), "th1", (view) => ({
+		...view,
+		messages: [message("said")],
+	}));
+	expect(after.threadMessages).toBeUndefined();
+	expect(after.messages.map(({ id }) => id)).toEqual(["main"]);
+});
+
+test("an event leads to its thread by what the server says, or by the run that opened it", () => {
+	const opener = { ...message("e1"), automationRunId: "run-1", event };
+	const later = {
+		...message("e2"),
+		automationRunId: "run-2",
+		event: { ...event, threadId: "th1" },
+	};
+	const held = state({ messages: [opener, later] });
+	expect(threadIdOfEvent(held, { messageId: "e1" })).toBe("th1");
+	expect(threadIdOfEvent(held, { runId: "run-2" })).toBe("th1");
+	expect(threadIdOfEvent(held, { runId: "run-3" })).toBeNull();
+	expect(openingEvent(held, thread())).toBe(opener.event);
+});
