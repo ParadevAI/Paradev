@@ -449,7 +449,7 @@ async function tasks(deps: BoxApiDeps, request: Request, path: string) {
 		return json(201, { logged: true });
 	}
 	if (action[2] === "delete") {
-		await deleteChatTask(actor, taskId);
+		await deleteChatTask(deps.turns, actor, taskId);
 		return new Response(null, { status: 204 });
 	}
 	const task =
