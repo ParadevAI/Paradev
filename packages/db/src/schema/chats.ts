@@ -167,6 +167,39 @@ export const chatsGroupAgents = chatsSchema.table(
 	],
 );
 
+/**
+ * The apps members turned on for a group's Dev: it acts there with that
+ * member's own access. One member for each app and Dev.
+ */
+export const chatsAgentPlugins = chatsSchema.table(
+	"agent_plugins",
+	{
+		agentId: uuid("agent_id").notNull(),
+		/** `paradev`, or the name of one of the member's plugins. */
+		app: text("app").notNull(),
+		/** The Dev's group. */
+		groupId: uuid("group_id").notNull(),
+		userId: uuid("user_id").notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.agentId, t.app] }),
+		// A member who leaves the group takes their access with them. First, because making a group locks members, then agents.
+		foreignKey({
+			name: "agent_plugins_member_fk",
+			columns: [t.groupId, t.userId],
+			foreignColumns: [chatsGroupMembers.groupId, chatsGroupMembers.userId],
+		}).onDelete("cascade"),
+		foreignKey({
+			name: "agent_plugins_agent_fk",
+			columns: [t.agentId],
+			foreignColumns: [chatsAgents.id],
+		}).onDelete("cascade"),
+		index("agent_plugins_member_idx").on(t.groupId, t.userId),
+		index("agent_plugins_user_idx").on(t.userId),
+	],
+);
+
 export const chatsEventStatus = chatsSchema.enum("event_status", [
 	"told",
 	"did",
