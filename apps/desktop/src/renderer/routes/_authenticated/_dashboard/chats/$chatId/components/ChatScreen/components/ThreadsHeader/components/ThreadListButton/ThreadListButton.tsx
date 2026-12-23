@@ -63,6 +63,8 @@ export function ThreadListButton({
 					className={cn(
 						headerTabClassName(isOpen),
 						"no-drag relative gap-1.5 px-2",
+						// Room for the dot beside the count.
+						running > 0 && calls && "pr-3.5",
 					)}
 				>
 					{running > 0 ? (

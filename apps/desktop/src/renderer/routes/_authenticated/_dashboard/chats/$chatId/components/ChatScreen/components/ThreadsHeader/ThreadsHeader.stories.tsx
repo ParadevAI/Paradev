@@ -104,6 +104,13 @@ const openList = async (canvasElement: HTMLElement) => {
 export const MainInFront: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
+		const threads = canvas.getByRole("button", {
+			name: "2 threads running, needs you",
+		});
+		const dot = threads.querySelector(".rounded-full");
+		await expect(dot?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+			within(threads).getByText("2").getBoundingClientRect().right,
+		);
 		await expect(
 			canvas.getByRole("button", { name: "Juniper" }),
 		).toHaveAttribute("aria-current", "page");
@@ -204,6 +211,30 @@ export const List: Story = {
 			list.getByRole("button", { name: /^The export never finishes/ }),
 		);
 		await expect(args.onOpenThread).toHaveBeenCalledWith("th-export");
+	},
+};
+
+/** A failed event ends its thread, but it is not a success. */
+export const ListWithAFailedEvent: Story = {
+	args: {
+		state: {
+			...LOADED,
+			messages: LOADED.messages.map((message) =>
+				message.eventStatus === "did"
+					? { ...message, eventStatus: "failed" as const }
+					: message,
+			),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const list = await openList(canvasElement);
+		const row = list.getByRole("button", { name: /^How do I change/ });
+		await expect(row).toHaveTextContent(
+			"Could not finish · Answered in Slack with the steps",
+		);
+		await expect(row.querySelector(".rounded-full")).toHaveClass(
+			"bg-destructive",
+		);
 	},
 };
 
