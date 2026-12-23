@@ -148,6 +148,12 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 						event.groupId,
 					)
 				: state;
+		case "thread.renamed":
+			return withThreadFields(state, event.threadId, (thread) =>
+				thread.title === event.title
+					? thread
+					: { ...thread, title: event.title },
+			);
 		case "thread.read":
 			return applyThreadRead(state, event.read);
 		// `app.storage` is for the app's frame, `task.activity` for an open task's detail, `trigger.changed`/`.deleted` for

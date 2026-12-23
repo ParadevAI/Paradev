@@ -98,11 +98,11 @@ export function threadDevId(state: ChatState, thread: Thread): string | null {
 	);
 }
 
-/** A thread's name; null for a task's when this client does not hold the task. */
+/** A thread's name; null when nothing names it: its first message was deleted, or this client does not hold its task. */
 export const threadTitle = (state: ChatState, thread: Thread): string | null =>
 	thread.taskId
 		? (state.tasks.find((task) => task.id === thread.taskId)?.title ?? null)
-		: thread.title;
+		: thread.title || null;
 
 /** The thread that the event in a chat's message went to, as far as this client can tell. */
 export const threadIdOfMessage = (

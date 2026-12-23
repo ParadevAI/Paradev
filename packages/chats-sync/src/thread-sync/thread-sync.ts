@@ -306,7 +306,8 @@ export function createThreadSync({
 		signal(signal: SyncSignal) {
 			if (signal.type !== "event" || !getState()?.threads) return;
 			const { event } = signal;
-			if (event.type !== "thread.event") return;
+			if (event.type !== "thread.event" && event.type !== "thread.renamed")
+				return;
 			for (const entry of heard.values())
 				if (entry.threadId === event.threadId) entry.events.push(event);
 			const state = getState();

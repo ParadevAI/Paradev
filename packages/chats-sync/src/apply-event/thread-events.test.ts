@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { findThread, threadView } from "@superset/chats-core";
+import { findThread, threadTitle, threadView } from "@superset/chats-core";
 import type { RealtimeEvent } from "../api-types/api-types.ts";
 import { fromBootstrap, toThread } from "../from-api/from-api.ts";
 import {
@@ -140,6 +140,20 @@ test("a new thread shows its first message, and the thread its reader follows fr
 		},
 	});
 	expect(findThread(read, "th1")).toMatchObject({ followed: true, unread: 0 });
+});
+
+test("a thread takes its new name, and has none when nothing names it", () => {
+	const renamed = (title: string) =>
+		applyEvent(withThreads(), {
+			type: "thread.renamed",
+			groupId: "g-me",
+			threadId: "th1",
+			title,
+		});
+	const name = (state: ReturnType<typeof renamed>) =>
+		state.threads?.map((thread) => threadTitle(state, thread));
+	expect(name(renamed("Checkout"))).toEqual(["Checkout"]);
+	expect(name(renamed(""))).toEqual([null]);
 });
 
 test("a Dev at work in a thread does not show as working in the chat", () => {
