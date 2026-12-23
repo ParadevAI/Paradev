@@ -32,10 +32,8 @@ CREATE TABLE "chats"."threads" (
 	CONSTRAINT "threads_trigger_has_event_check" CHECK ("chats"."threads"."automation_id" is null or "chats"."threads"."automation_run_id" is not null),
 	CONSTRAINT "threads_title_check" CHECK (("chats"."threads"."task_id" is null) = ("chats"."threads"."title" is not null))
 );--> statement-breakpoint
--- Moved up by hand; regenerating restores the old order. The key must exist before threads_task_fk names it, and the
--- foreign keys of the new tables lock automations and group members, which the app locks before chats.messages. The
--- plugins' keys come after the threads', because making a group locks chats.groups, then its members.
-ALTER TABLE "chats"."tasks" ADD CONSTRAINT "tasks_task_group_key" UNIQUE("task_id","group_id");--> statement-breakpoint
+-- Moved up by hand; regenerating restores the old order. The key must exist before threads_task_fk names it. The app locks
+-- chats.groups and chats.agents before chats.tasks, and automations and group members before chats.messages.
 ALTER TABLE "chats"."thread_reads" ADD CONSTRAINT "thread_reads_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."thread_reads" ADD CONSTRAINT "thread_reads_thread_id_threads_id_fk" FOREIGN KEY ("thread_id") REFERENCES "chats"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_group_id_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "chats"."groups"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -43,6 +41,7 @@ ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_automation_id_automations_
 ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "chats"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_created_by_agent_id_agents_id_fk" FOREIGN KEY ("created_by_agent_id") REFERENCES "chats"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "chats"."tasks" ADD CONSTRAINT "tasks_task_group_key" UNIQUE("task_id","group_id");--> statement-breakpoint
 ALTER TABLE "chats"."threads" ADD CONSTRAINT "threads_task_fk" FOREIGN KEY ("task_id","group_id") REFERENCES "chats"."tasks"("task_id","group_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."agent_plugins" ADD CONSTRAINT "agent_plugins_member_fk" FOREIGN KEY ("group_id","user_id") REFERENCES "chats"."group_members"("group_id","user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "chats"."agent_plugins" ADD CONSTRAINT "agent_plugins_agent_fk" FOREIGN KEY ("agent_id") REFERENCES "chats"."agents"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
