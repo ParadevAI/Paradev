@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fromBootstrap } from "@superset/chats-sync";
+import { apiThread, bootstrap } from "@superset/chats-sync/test-fixtures";
 import { useState } from "react";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { WorkspacePreviewProvider } from "../../../../providers/WorkspacePreviewProvider";
 import {
 	eventMessage,
 	NOW,
@@ -9,7 +12,6 @@ import {
 	STATE,
 	STRETCH,
 } from "../../../EventListPopover/fixtures";
-import { eventCounts } from "../../utils/eventStretches";
 import { EventLine } from "./EventLine";
 
 const stretchOf = (events: typeof STRETCH) => ({
@@ -17,7 +19,6 @@ const stretchOf = (events: typeof STRETCH) => ({
 	key: `events-${events[0]?.id}`,
 	devId: "m-trip",
 	events,
-	counts: eventCounts(events),
 });
 
 const BUSY = [
@@ -148,5 +149,74 @@ export const OpensAgainForASecondJumpToTheSameEvent: Story = {
 			within(canvasElement).getByRole("button", { name: "Jump again" }),
 		);
 		await waitFor(async () => expect(await list()).toBeVisible());
+	},
+};
+
+const EXPORTS = eventMessage("exports", 52, {
+	source: "slack",
+	title: "The export never finishes",
+});
+const ONBOARDING = eventMessage("pr-483", 53, {
+	source: "github",
+	title: "PR #483: Update the onboarding copy",
+});
+const CARDS = eventMessage("cards", 54, {
+	source: "slack",
+	title: "Checkout fails for EU cards",
+});
+const turn = { turnId: "turn-1", devId: "m-trip" };
+const thread = (
+	event: typeof EXPORTS,
+	fields: Partial<Parameters<typeof apiThread>[0]>,
+) =>
+	apiThread({
+		id: `thread-${event.id}`,
+		groupId: "g-trip",
+		title: event.text,
+		automationId: "auto-triage",
+		automationRunId: event.automationRunId,
+		...fields,
+	});
+const openThread = fn();
+
+export const EachEventInItsThread: Story = {
+	args: {
+		state: fromBootstrap(
+			bootstrap({
+				threads: [
+					thread(EXPORTS, { turns: [{ ...turn, status: "running" }] }),
+					thread(ONBOARDING, { turns: [{ ...turn, status: "queued" }] }),
+					thread(CARDS, { questions: [{ id: "q1", forUserId: null }] }),
+				],
+			}),
+		),
+		stretch: stretchOf([...STRETCH.slice(0, 1), EXPORTS, ONBOARDING, CARDS]),
+	},
+	decorators: [
+		(Story) => (
+			<WorkspacePreviewProvider
+				value={{ openWorkspace: fn(), openPage: fn(), openThread }}
+			>
+				<Story />
+			</WorkspacePreviewProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "4 events · 1 handled · 1 running · 1 waiting",
+			}),
+		);
+		const events = within(await list());
+		await expect(
+			events.getAllByRole("heading").map((heading) => heading.textContent),
+		).toEqual(["Needs you1", "Running1", "Waiting1", "Done1"]);
+		await userEvent.click(
+			events.getByRole("button", { name: /^The export never finishes/ }),
+		);
+		await expect(openThread).toHaveBeenCalledWith({
+			chatId: "g-trip",
+			threadId: "thread-exports",
+		});
 	},
 };

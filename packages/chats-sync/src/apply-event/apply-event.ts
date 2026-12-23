@@ -2,6 +2,8 @@ import {
 	type Chat,
 	type ChatState,
 	type Dev,
+	findThread,
+	inThread,
 	type Message,
 	ownedByGroup,
 	type Task,
@@ -9,14 +11,21 @@ import {
 	withBrief,
 	withFreshQuotes,
 	withoutMessage,
+	withoutThreadEvents,
+	withoutThreads,
 	withQuestion,
 	withRead,
+	withThread,
+	withThreadEvents,
+	withThreadFields,
 } from "@superset/chats-core";
 import type {
 	AddedGroupDev,
 	ApiApp,
 	ApiDev,
 	ApiGroup,
+	ApiMessage,
+	ApiThreadRead,
 	CreatedApp,
 	CreatedChat,
 	RealtimeEvent,
@@ -32,6 +41,7 @@ import {
 	toMessage,
 	toTask,
 	toTaskView,
+	toThread,
 	toTriggerBatch,
 } from "../from-api/from-api.ts";
 import { localNoteId } from "../optimistic/optimistic.ts";
@@ -127,6 +137,35 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 			return hasChat(state, event.groupId)
 				? withBrief(state, toChatBrief(event))
 				: state;
+		case "thread.created": {
+			if (!state.threads) return state;
+			const { thread, message } = event;
+			const next = findThread(state, thread.id)
+				? state
+				: withNewThread(state, event);
+			return message ? withLiveThreadEvent(next, thread.id, message) : next;
+		}
+		case "thread.event":
+			return state.threads
+				? inThread(
+						applyToThreadEvents(
+							applyToThread(state, event.threadId, event.event),
+							event.threadId,
+							event.event,
+						),
+						event.threadId,
+						(view) => applyEvent(view, event.event),
+						event.groupId,
+					)
+				: state;
+		case "thread.renamed":
+			return withThreadFields(state, event.threadId, (thread) =>
+				thread.title === event.title
+					? thread
+					: { ...thread, title: event.title },
+			);
+		case "thread.read":
+			return applyThreadRead(state, event.read);
 		// `app.storage` is for the app's frame, `task.activity` for an open task's detail, `trigger.changed`/`.deleted` for
 		// the triggers screens, and status/turn events for the live view, all through the store's signals;
 		// on `groups.changed` the store refreshes its realtime token and re-bootstraps. A newer server may also publish
@@ -134,6 +173,144 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 		default:
 			return state;
 	}
+}
+
+/** Its writer follows it: their `thread.read` comes on another channel, maybe before this. What it opens with counts as stale, since more may have been said there before this client knew the thread. */
+function withNewThread(
+	state: ChatState,
+	{ thread, message }: Extract<RealtimeEvent, { type: "thread.created" }>,
+): ChatState {
+	if (!hasChat(state, thread.groupId)) return state;
+	return {
+		...withThread(state, {
+			...toThread(thread),
+			followed: thread.followed || message?.authorId === state.meId,
+		}),
+		threadMessages: {
+			...state.threadMessages,
+			[thread.id]: state.threadMessages?.[thread.id] ?? {
+				messages: message ? [toMessage(message)] : [],
+				older: { hasMore: false, loading: false },
+				stale: true,
+			},
+		},
+	};
+}
+
+/** An event of a trigger, where it is from the time that the loaded messages cover. */
+function withLiveThreadEvent(
+	state: ChatState,
+	threadId: string,
+	message: ApiMessage,
+): ChatState {
+	const { id, groupId: chatId, at } = message;
+	if (!message.event || !hasChat(state, chatId)) return state;
+	const isHeld = state.threadEvents?.some((event) => event.id === id);
+	const oldest = state.messages.find((entry) => entry.chatId === chatId);
+	const isBefore =
+		!!state.olderMessages?.[chatId]?.hasMore && !!oldest && at < oldest.at;
+	return isBefore && !isHeld
+		? state
+		: withThreadEvents(state, [{ ...toMessage(message), threadId }]);
+}
+
+function applyToThreadEvents(
+	state: ChatState,
+	threadId: string,
+	event: RealtimeEvent,
+): ChatState {
+	switch (event.type) {
+		case "message.created":
+		case "message.updated":
+			return withLiveThreadEvent(state, threadId, event.message);
+		case "message.deleted":
+			return withoutThreadEvents(state, ({ id }) => id === event.messageId);
+		default:
+			return state;
+	}
+}
+
+/** What an event in a thread changes on the thread itself; its messages change as a chat's do. */
+function applyToThread(
+	state: ChatState,
+	threadId: string,
+	event: RealtimeEvent,
+): ChatState {
+	const askedIn = (message: ApiMessage) =>
+		message.question?.status === "open"
+			? [{ id: message.question.id, forUserId: message.question.forUserId }]
+			: [];
+	return withThreadFields(state, threadId, (thread) => {
+		switch (event.type) {
+			case "message.created":
+			case "question.asked": {
+				const { message } = event;
+				const asked = askedIn(message);
+				const isNew = message.at > thread.lastActiveAt;
+				const isUnread =
+					isNew && thread.followed && message.authorId !== state.meId;
+				return {
+					...thread,
+					unread: thread.unread + (isUnread ? 1 : 0),
+					lastActiveAt: isNew ? message.at : thread.lastActiveAt,
+					questions: [
+						...thread.questions.filter(
+							({ id }) => !asked.some((question) => question.id === id),
+						),
+						...asked,
+					],
+				};
+			}
+			case "question.answered":
+			case "question.closed":
+				return {
+					...thread,
+					questions: thread.questions.filter(
+						({ id }) => id !== event.question.id,
+					),
+				};
+			case "turn.queued":
+				return thread.turns.some(({ turnId }) => turnId === event.turnId)
+					? thread
+					: {
+							...thread,
+							turns: [
+								...thread.turns,
+								{ turnId: event.turnId, devId: event.devId, status: "queued" },
+							],
+						};
+			// A `dev ask` turn is part of the turn that asks.
+			case "turn.started":
+				return event.parentTurnId
+					? thread
+					: {
+							...thread,
+							turns: [
+								...thread.turns.filter(({ turnId }) => turnId !== event.turnId),
+								{ turnId: event.turnId, devId: event.devId, status: "running" },
+							],
+						};
+			case "turn.ended":
+				return {
+					...thread,
+					turns: thread.turns.filter(({ turnId }) => turnId !== event.turnId),
+				};
+			default:
+				return thread;
+		}
+	});
+}
+
+function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
+	const held = state.threadMessages?.[read.threadId];
+	const unread = (held?.messages ?? []).filter(
+		(message) => message.at > read.messageAt && message.authorId !== state.meId,
+	).length;
+	return withThreadFields(state, read.threadId, (thread) =>
+		thread.followed && thread.unread === unread
+			? thread
+			: { ...thread, followed: true, unread },
+	);
 }
 
 /**
@@ -231,7 +408,10 @@ export function removeGroup(state: ChatState, groupId: string): ChatState {
 	for (const id of chat.devIds)
 		if (devs[id] && ownedByGroup(devs[id])) delete devs[id];
 	return {
-		...state,
+		...withoutThreadEvents(
+			withoutThreads(state, (thread) => thread.chatId === groupId),
+			(event) => event.chatId === groupId,
+		),
 		devs,
 		chats: state.chats.filter((c) => c.id !== groupId),
 		messages: state.messages.filter((m) => m.chatId !== groupId),
@@ -325,8 +505,9 @@ function hasChat(state: ChatState, chatId: string) {
 
 /** Drops a task; messages that shared it keep their text (the card goes, as when the server unlinks it). */
 export function removeTask(state: ChatState, taskId: string): ChatState {
-	if (!state.tasks.some((t) => t.id === taskId)) return state;
-	return { ...state, tasks: state.tasks.filter((t) => t.id !== taskId) };
+	const rest = withoutThreads(state, (thread) => thread.taskId === taskId);
+	if (!state.tasks.some((t) => t.id === taskId)) return rest;
+	return { ...rest, tasks: state.tasks.filter((t) => t.id !== taskId) };
 }
 
 export function upsertTask(state: ChatState, task: Task): ChatState {

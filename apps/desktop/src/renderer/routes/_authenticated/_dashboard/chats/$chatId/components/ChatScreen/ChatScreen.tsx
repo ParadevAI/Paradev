@@ -4,76 +4,82 @@ import {
 	chatRows,
 	type DevScope,
 	directDev,
-	lastEditableMessage,
-	type Message,
-	mentionCandidates,
-	messageCopyText,
-	messagesOf,
-	renderMentions,
-	typingLabel,
+	findThread,
+	threadOfTask,
+	unreadCounts,
 } from "@superset/chats-core";
-import { chatFailures, chatTurns, olderMessagesOf } from "@superset/chats-sync";
 import {
-	MAX_ATTACHMENT_BYTES,
-	MAX_ATTACHMENTS,
-} from "@superset/shared/attachment-limits";
-import { toast } from "@superset/ui/sonner";
+	isNewThread,
+	newThreadId,
+	type ThreadTalk,
+} from "@superset/chats-sync";
 import { useNavigate } from "@tanstack/react-router";
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
-import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNow } from "renderer/hooks/useNow";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
 import { useChats } from "../../../hooks/useChats";
 import {
+	chatTabsKey,
+	taskIdOfTab,
+	taskTab,
+	useThreadTabs,
+	useThreadTabsStore,
+} from "../../../stores/threadTabsStore";
+import { useConversation } from "../../hooks/useConversation";
+import {
 	type Preview,
+	type ThreadTarget,
 	WorkspacePreviewProvider,
 } from "../../providers/WorkspacePreviewProvider";
-import { ChatComposer } from "../ChatComposer";
 import { ChatDetailsPanel, type InfoPage } from "../ChatDetailsPanel";
-import { ChatThread } from "../ChatThread";
+import { Conversation } from "../Conversation";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
-import type { MessageActions } from "../MessageItem";
 import { PagePanel } from "../PagePanel";
+import { TaskConversation } from "../TaskConversation";
 import { TaskPanel } from "../TaskPanel";
+import { TaskThreadPanel } from "../TaskThreadPanel";
+import { ThreadConversation } from "../ThreadConversation";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatSidePanel } from "./components/ChatSidePanel";
+import { ThreadsHeader } from "./components/ThreadsHeader";
 import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
-import { useMessageJump } from "./hooks/useMessageJump";
+import { useThreadShortcuts } from "./hooks/useThreadShortcuts";
+import { useThreadsOnScreen } from "./hooks/useThreadsOnScreen";
+import { useThreadTabItems } from "./hooks/useThreadTabItems";
 import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
 import type { Panel } from "./types";
 
 const NOW_TICK_MS = 30_000;
-const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
 interface ChatScreenProps {
 	chatId: string;
 	/** The task whose panel is open when the chat opens. */
 	initialTaskId?: string;
+	/** The thread a link led to. */
+	linkedThreadId?: string;
+	/** The linked thread has its tab. */
+	onThreadShown?: () => void;
 }
 
-export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
+export function ChatScreen({
+	chatId,
+	initialTaskId,
+	linkedThreadId,
+	onThreadShown,
+}: ChatScreenProps) {
 	const { t } = useLingui();
 	const chats = useChats();
 	const now = useNow(NOW_TICK_MS);
-	const { copyToClipboard } = useCopyToClipboard();
-	const [replyTo, setReplyTo] = useState<Message | null>(null);
-	const [editing, setEditing] = useState<Message | null>(null);
+	const navigate = useNavigate();
 	const [panel, setPanel] = useState<Panel | null>(() =>
 		initialTaskId ? { kind: "task", id: initialTaskId } : null,
 	);
 	const page = useChatSidePanelStore((store) => store.page);
 	const setPage = useChatSidePanelStore((store) => store.setPage);
 	const [triggerId, setTriggerId] = useState<string | null>(null);
+	const [scope, setScope] = useState<DevScope | undefined>(undefined);
 	const openPage = useCallback(
 		(next: InfoPage) => {
 			setPage(next);
@@ -81,36 +87,115 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		},
 		[setPage],
 	);
-	const openTrigger = useCallback(
-		(id: string) => {
-			setTriggerId(id);
-			openPage("triggers");
-		},
-		[openPage],
-	);
-	const [scope, setScope] = useState<DevScope | undefined>(undefined);
-	const preview = useMemo<Preview>(
-		() => ({
-			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
-			openPage: (slug) => setPanel({ kind: "page", slug }),
-		}),
-		[],
-	);
 
 	const state = chats?.state ?? null;
 	const live = chats?.live;
 	const dispatch = chats?.dispatch;
+	const threadSync = chats?.threadSync;
 	const chat = state?.chats.find((candidate) => candidate.id === chatId);
+
+	const hasThreads = !!state?.threads;
+	const tabsKey = chatTabsKey(state?.meId ?? "", chatId);
+	const kept = useThreadTabs(tabsKey);
+	const tasks = state?.tasks;
+	const tabs = useMemo(
+		() =>
+			hasThreads
+				? kept.tabs.filter((tab) => {
+						const taskId = taskIdOfTab(tab);
+						return !taskId || tasks?.some((task) => task.id === taskId);
+					})
+				: [],
+		[hasThreads, kept.tabs, tasks],
+	);
+	const activeTab =
+		kept.active && tabs.includes(kept.active) ? kept.active : null;
+	const openTab = useThreadTabsStore((store) => store.openTab);
+	const showTab = useThreadTabsStore((store) => store.showTab);
+	const closeTab = useThreadTabsStore((store) => store.closeTab);
+	const close = useCallback(
+		(tab: string) => closeTab(tabsKey, tab),
+		[closeTab, tabsKey],
+	);
+	const dropTab = useThreadTabsStore((store) => store.dropTab);
+	const drop = useCallback(
+		(tab: string) => dropTab(tabsKey, tab),
+		[dropTab, tabsKey],
+	);
+	const show = (tab: string | null) => showTab(tabsKey, tab);
+	const activeTaskId = activeTab
+		? (taskIdOfTab(activeTab) ??
+			(state && findThread(state, activeTab)?.taskId) ??
+			null)
+		: null;
+	const activeTask = state?.tasks.find((task) => task.id === activeTaskId);
+
+	const stateRef = useRef(state);
+	stateRef.current = state;
+	const openThread = useCallback(
+		(target: ThreadTarget) => {
+			if (target.chatId !== chatId) {
+				void navigate({
+					to: "/chats/$chatId",
+					params: { chatId: target.chatId },
+					search: { thread: target.threadId },
+				});
+				return;
+			}
+			const current = stateRef.current;
+			const taskId = current && findThread(current, target.threadId)?.taskId;
+			openTab(tabsKey, taskId ? taskTab(taskId) : target.threadId);
+		},
+		[navigate, openTab, chatId, tabsKey],
+	);
+	const openOwnThread = useCallback(
+		(threadId: string) => openThread({ chatId, threadId }),
+		[openThread, chatId],
+	);
+	useEffect(() => {
+		if (!hasThreads || !linkedThreadId) return;
+		openOwnThread(linkedThreadId);
+		onThreadShown?.();
+	}, [hasThreads, linkedThreadId, openOwnThread, onThreadShown]);
+
+	const openInMessages = useMemo(
+		() => ({
+			details: ({ id }: { id: string }) => setPanel({ kind: "message", id }),
+			openTask: (id: string) => {
+				if (id !== activeTaskId) setPanel({ kind: "task", id });
+			},
+			openTrigger: (id: string) => {
+				setTriggerId(id);
+				openPage("triggers");
+			},
+		}),
+		[openPage, activeTaskId],
+	);
+	const [isThreadListOpen, setThreadListOpen] = useState(false);
+	const preview = useMemo<Preview>(
+		() => ({
+			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
+			openPage: (slug) => setPanel({ kind: "page", slug }),
+			openThread: hasThreads ? openThread : undefined,
+			openThreadList: hasThreads ? () => setThreadListOpen(true) : undefined,
+		}),
+		[hasThreads, openThread],
+	);
+
 	const watchChat = chats?.watchChat;
 	useEffect(() => {
 		watchChat?.(chatId);
 		return () => watchChat?.(null);
 	}, [watchChat, chatId]);
 
+	const readsMain = activeTab === null;
 	useEffect(() => {
 		if (!live) return;
 		const view = () =>
-			live.reads.view({ active: document.hasFocus(), groupId: chatId });
+			live.reads.view({
+				active: document.hasFocus(),
+				groupId: readsMain ? chatId : null,
+			});
 		view();
 		window.addEventListener("focus", view);
 		window.addEventListener("blur", view);
@@ -119,9 +204,19 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			window.removeEventListener("blur", view);
 			live.reads.view({ active: false, groupId: null });
 		};
-	}, [live, chatId]);
+	}, [live, chatId, readsMain]);
 
-	const navigate = useNavigate();
+	const threadOf = (taskId: string | null | undefined) =>
+		(state && taskId && threadOfTask(state, taskId)?.id) || null;
+	useThreadsOnScreen({
+		threadIds: [
+			activeTask ? threadOf(activeTask.id) : activeTab,
+			panel?.kind === "task" ? threadOf(panel.id) : null,
+		].filter((id): id is string => !!id && !isNewThread(id)),
+		watch: hasThreads ? chats?.watchThreads : undefined,
+		threadSync,
+	});
+
 	const chatIds = useMemo(
 		() =>
 			state
@@ -138,86 +233,46 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			void navigate({ to: "/chats/$chatId", params: { chatId: id } }),
 	});
 
-	const typists = useSyncExternalStore(
-		live?.typing.watch.subscribe ?? noSubscription,
-		() => live?.typing.watch.typists(chatId) ?? NOBODY,
-	);
-
-	useEffect(() => () => live?.typing.reporter.stopped(chatId), [live, chatId]);
-
-	const stateRef = useRef(state);
 	const rowRef = useRef<HTMLDivElement>(null);
-	stateRef.current = state;
+	const chatRef = useRef<HTMLDivElement>(null);
+	const startThread = () => openTab(tabsKey, newThreadId());
+	useThreadShortcuts({
+		enabled: hasThreads,
+		chatRef,
+		tabs,
+		active: activeTab,
+		onShow: show,
+		onClose: close,
+		onNew: startThread,
+	});
+	const tabItems = useThreadTabItems({
+		state,
+		tabs,
+		active: activeTab,
+		look: threadSync?.look,
+		onGone: drop,
+	});
+	const loadMoreThreads = useCallback(
+		() => threadSync?.loadMore(chatId) ?? Promise.resolve(),
+		[threadSync, chatId],
+	);
 
-	const loadOlder = useCallback(
-		() => void live?.loadOlderMessages(chatId),
-		[live, chatId],
+	const talk = useMemo<ThreadTalk | undefined>(
+		() =>
+			live &&
+			dispatch && {
+				dispatch,
+				files: live.files,
+				typing: live.typing,
+				loadOlder: () => live.loadOlderMessages(chatId),
+			},
+		[live, dispatch, chatId],
 	);
-	const messages = useMemo(
-		() => (state ? messagesOf(state, chatId) : []),
-		[state, chatId],
-	);
+	const main = useConversation({ state, chatId, talk, open: openInMessages });
+	const { messages, jumpTo } = main;
 	const events = useMemo(
 		() => messages.filter((message) => message.event),
 		[messages],
-	);
-	const { highlight, jumpTo } = useMessageJump({
-		messages,
-		older: state ? olderMessagesOf(state, chatId) : NO_OLDER_MESSAGES,
-		onLoadOlder: loadOlder,
-		onMissing: useCallback(
-			() => toast.error(t({ message: "Couldn't find the message" })),
-			[t],
-		),
-	});
-
-	const actions = useMemo<MessageActions>(
-		() => ({
-			reply: (message) => {
-				setEditing(null);
-				setReplyTo(message);
-			},
-			edit: (message) => {
-				setReplyTo(null);
-				setEditing(message);
-			},
-			copy: (message) => {
-				const current = stateRef.current;
-				void copyToClipboard(
-					current ? messageCopyText(current, message) : message.text,
-				);
-			},
-			remove: (message) =>
-				dispatch?.({ type: "delete-message", messageId: message.id }),
-			answerQuestion: (questionId, answer, typed) =>
-				dispatch?.({ type: "answer-question", questionId, answer, typed }),
-			answerForm: (questionId, answers) =>
-				dispatch?.({ type: "answer-form", questionId, answers }),
-			details: (message) => setPanel({ kind: "message", id: message.id }),
-			openTask: (id) => setPanel({ kind: "task", id }),
-			toggleTask: (taskId) => dispatch?.({ type: "toggle-task", taskId }),
-			openTrigger,
-			retry: (message) =>
-				message.file
-					? live?.files.retry(message.id)
-					: dispatch?.({ type: "retry-send", messageId: message.id }),
-			discard: (message) =>
-				message.file
-					? live?.files.discard(message.id)
-					: dispatch?.({ type: "discard-send", messageId: message.id }),
-			jumpTo,
-			fileLink: async (fileId) => {
-				if (!live) throw new Error("Chats are not loaded");
-				return (await live.fileLink(fileId)).url;
-			},
-			openFile: (file) => {
-				void live
-					?.fileLink(file.id)
-					.then((link) => electronTrpcClient.external.openUrl.mutate(link.url))
-					.catch(() => toast.error(t({ message: "Couldn't open the file" })));
-			},
-		}),
-		[dispatch, live, copyToClipboard, jumpTo, openTrigger, t],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -231,89 +286,39 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		);
 	}
 
-	/** Each file goes as its own message; the text is the first one's caption. */
-	const sendFiles = (text: string, dropped: File[]) => {
-		const files = dropped
-			.filter((file) => file.size <= MAX_ATTACHMENT_BYTES)
-			.slice(0, MAX_ATTACHMENTS);
-		for (const file of dropped) {
-			if (file.size <= MAX_ATTACHMENT_BYTES) continue;
-			const name = file.name;
-			toast.error(
-				t({ message: `${name} is over the ${MAX_ATTACHMENT_MB} MB limit` }),
-			);
-		}
-		if (
-			dropped.filter((file) => file.size <= MAX_ATTACHMENT_BYTES).length >
-			MAX_ATTACHMENTS
-		) {
-			toast.error(
-				t({ message: `Only the first ${MAX_ATTACHMENTS} files were sent` }),
-			);
-		}
-		files.forEach((file, index) => {
-			const localUri = file.type.startsWith("image/")
-				? URL.createObjectURL(file)
-				: undefined;
-			live?.files.send({
-				chatId,
-				name: file.name,
-				size: file.size,
-				caption: index === 0 ? text : undefined,
-				localUri,
-				read: async () => ({
-					sha256: "",
-					readPart: async (_part, start, end) =>
-						new Uint8Array(await file.slice(start, end).arrayBuffer()),
-				}),
-				onDone: () => {
-					if (localUri) URL.revokeObjectURL(localUri);
-				},
-			});
-		});
-	};
-
 	const agent = directDev(state, chat);
 	const title = agent?.name ?? chat.title;
-	const nameOf = (ref: { kind: "dev" | "user"; id: string }) =>
-		(ref.kind === "dev"
-			? state.devs[ref.id]?.name
-			: state.members[ref.id]?.name) ?? "";
-	const replyName = replyTo
-		? ((replyTo.authorDevId
-				? state.devs[replyTo.authorDevId]?.name
-				: replyTo.authorId
-					? state.members[replyTo.authorId]?.name
-					: undefined) ?? t({ message: "Unknown" }))
-		: "";
-	const typing = typingLabel(state, chatId, typists);
-	const candidates = mentionCandidates(state, chat);
-	const devs = chatDevs(state, chat);
 	const groupDevName =
 		chat.kind === "group"
-			? devs.find((dev) => dev.kind === "group")?.name
+			? chatDevs(state, chat).find((dev) => dev.kind === "group")?.name
 			: undefined;
-	const working = chatTurns(chats.turns, chatId, devs);
-	const failures = chatFailures(chats.turns, chatId);
 	const detailedMessage =
 		panel?.kind === "message"
-			? messages.find((message) => message.id === panel.id)
+			? [
+					messages,
+					...Object.values(state.threadMessages ?? {}).map(
+						(held) => held.messages,
+					),
+				]
+					.flat()
+					.find((message) => message.id === panel.id)
 			: undefined;
 	const openTask =
 		panel?.kind === "task"
 			? state.tasks.find((task) => task.id === panel.id)
 			: undefined;
-	const close = () => setPanel(null);
+	const closePanel = () => setPanel(null);
+	const takesFocusKey = panel?.kind !== "workspace";
 
 	const sidePanel =
 		panel?.kind === "workspace" ? (
 			<WorkspaceChatPanel
 				key={panel.id}
 				workspaceId={panel.id}
-				onClose={close}
+				onClose={closePanel}
 			/>
 		) : panel?.kind === "page" ? (
-			<PagePanel slug={panel.slug} onClose={close} />
+			<PagePanel slug={panel.slug} onClose={closePanel} />
 		) : detailedMessage && live ? (
 			<MessageDetailsPanel
 				state={state}
@@ -323,7 +328,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					!!detailedMessage.authorDevId &&
 					chats.showsWork(detailedMessage.authorDevId)
 				}
-				onClose={close}
+				onClose={closePanel}
+			/>
+		) : openTask && live && hasThreads ? (
+			<TaskThreadPanel
+				key={openTask.id}
+				state={state}
+				chat={chat}
+				task={openTask}
+				chats={chats}
+				now={now}
+				open={openInMessages}
+				onExpand={() => {
+					openTab(tabsKey, taskTab(openTask.id));
+					closePanel();
+				}}
+				onBack={() => openPage("tasks")}
+				onClose={closePanel}
 			/>
 		) : openTask && live ? (
 			<TaskPanel
@@ -335,7 +356,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 				live={chats.turns}
 				now={now}
 				onBack={() => openPage("tasks")}
-				onClose={close}
+				onClose={closePanel}
 			/>
 		) : panel?.kind === "info" ? (
 			<ChatDetailsPanel
@@ -349,128 +370,124 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 				onTrigger={setTriggerId}
 				scope={scope}
 				onScope={setScope}
-				onOpenTask={(id) => setPanel({ kind: "task", id })}
-				onShowMessage={jumpTo}
-				onSend={(text) => dispatch?.({ type: "send", chatId, text })}
+				onOpenTask={openInMessages.openTask}
+				onShowMessage={(id) => {
+					show(null);
+					jumpTo(id);
+				}}
+				onOpenThread={hasThreads ? openOwnThread : undefined}
+				onSend={(text) => {
+					show(null);
+					dispatch?.({ type: "send", chatId, text });
+				}}
 				onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
-				onClose={close}
+				onClose={closePanel}
 			/>
 		) : null;
+	const headerPanel = {
+		isPanelOpen: sidePanel !== null,
+		onTogglePanel: () => (sidePanel ? closePanel() : openPage(page)),
+	};
 
 	return (
-		<div
-			ref={rowRef}
-			className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
-		>
-			<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-				<ChatHeader
-					state={state}
-					chat={chat}
-					title={title}
-					events={events}
-					now={now}
-					onTalk={actions.reply}
-					isPanelOpen={sidePanel !== null}
-					onTogglePanel={() => (sidePanel ? close() : openPage(page))}
-				/>
-				<WorkspacePreviewProvider value={preview}>
-					<ChatThread
-						state={state}
-						chatId={chatId}
-						isGroup={chat.kind === "group"}
-						now={now}
-						highlight={highlight}
-						actions={actions}
-						onLoadOlder={loadOlder}
-						working={working}
-						live={chats.turns}
-						failures={failures}
-						showsWork={chats.showsWork}
-						onLoadOlderWork={live?.loadOlderWork}
-						intro={
-							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
-								<ChatFace chat={chat} size={60} />
-								<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
-									{title}
-								</h2>
-								{agent?.description && (
-									<p className="max-w-md text-sm text-muted-foreground">
-										{agent.description}
-									</p>
-								)}
-							</div>
-						}
-					/>
-				</WorkspacePreviewProvider>
-				<div className="relative mx-auto w-full max-w-[720px] shrink-0 px-4 pb-4">
-					{typing && (
-						<div
-							aria-live="polite"
-							className="pointer-events-none absolute bottom-full left-6 mb-1 rounded-lg bg-popover px-1.5 py-0.5 text-xs text-muted-foreground shadow-sm"
-						>
-							{typing}
-						</div>
+		<WorkspacePreviewProvider value={preview}>
+			<div
+				ref={rowRef}
+				className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
+			>
+				<div
+					ref={chatRef}
+					className="flex min-w-0 flex-1 flex-col overflow-hidden"
+				>
+					{hasThreads ? (
+						<ThreadsHeader
+							{...headerPanel}
+							state={state}
+							chat={chat}
+							title={title}
+							unread={readsMain ? 0 : (unreadCounts(state).get(chatId) ?? 0)}
+							tabs={tabItems}
+							activeTab={activeTab}
+							onShowTab={show}
+							onCloseTab={close}
+							onNewThread={startThread}
+							now={now}
+							onOpenThread={openOwnThread}
+							onLoadThread={chats.threadSync.open}
+							onLoadMoreThreads={loadMoreThreads}
+							isListOpen={isThreadListOpen}
+							onListOpenChange={setThreadListOpen}
+						/>
+					) : (
+						<ChatHeader
+							{...headerPanel}
+							state={state}
+							chat={chat}
+							title={title}
+							events={events}
+							now={now}
+							onTalk={main.actions.reply}
+						/>
 					)}
-					<ChatComposer
-						chatId={chatId}
-						placeholder={
-							groupDevName
-								? t({
-										message: `Message ${title}, or @${groupDevName} to ask its Dev`,
-									})
-								: t({ message: `Message ${title}` })
-						}
-						candidates={candidates}
-						takesFocusKey={panel?.kind !== "workspace"}
-						replyingTo={
-							replyTo
-								? {
-										name: replyName,
-										text: renderMentions(replyTo.text, nameOf),
-									}
-								: null
-						}
-						editing={editing ? { text: editing.text } : null}
-						onCancel={() => {
-							setReplyTo(null);
-							setEditing(null);
-						}}
-						onTextChange={(text) => live?.typing.reporter.changed(chatId, text)}
-						onSend={(text, files) => {
-							live?.typing.reporter.stopped(chatId);
-							if (files.length > 0) {
-								sendFiles(text, files);
-							} else if (editing) {
-								dispatch?.({
-									type: "edit-message",
-									messageId: editing.id,
-									text,
-								});
-							} else {
-								dispatch?.({
-									type: "send",
-									chatId,
-									text,
-									replyToId: replyTo?.id,
-								});
+					{activeTab && activeTask ? (
+						<TaskConversation
+							key={activeTab}
+							state={state}
+							chat={chat}
+							task={activeTask}
+							chats={chats}
+							now={now}
+							open={openInMessages}
+							takesFocusKey={takesFocusKey}
+						/>
+					) : activeTab ? (
+						<ThreadConversation
+							key={activeTab}
+							state={state}
+							chat={chat}
+							threadId={activeTab}
+							onGone={drop}
+							chats={chats}
+							now={now}
+							open={openInMessages}
+							takesFocusKey={takesFocusKey}
+						/>
+					) : (
+						<Conversation
+							state={state}
+							chat={chat}
+							controls={main}
+							turns={chats.turns}
+							now={now}
+							draftKey={chatId}
+							placeholder={
+								groupDevName
+									? t({
+											message: `Message ${title}, or @${groupDevName} to ask its Dev`,
+										})
+									: t({ message: `Message ${title}` })
 							}
-							setReplyTo(null);
-							setEditing(null);
-						}}
-						onEditLast={() => {
-							const last = lastEditableMessage(state, chatId);
-							if (last) setEditing(last);
-						}}
-					/>
+							takesFocusKey={takesFocusKey}
+							intro={
+								<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
+									<ChatFace chat={chat} size={60} />
+									<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+										{title}
+									</h2>
+									{agent?.description && (
+										<p className="max-w-md text-sm text-muted-foreground">
+											{agent.description}
+										</p>
+									)}
+								</div>
+							}
+						/>
+					)}
 				</div>
+				{sidePanel && (
+					<ChatSidePanel containerRef={rowRef}>{sidePanel}</ChatSidePanel>
+				)}
 			</div>
-			{sidePanel && (
-				<ChatSidePanel containerRef={rowRef}>{sidePanel}</ChatSidePanel>
-			)}
-		</div>
+		</WorkspacePreviewProvider>
 	);
 }
-
-const NO_OLDER_MESSAGES = { hasMore: false, loading: false };
-const NOBODY: readonly string[] = [];
-const noSubscription = () => () => {};

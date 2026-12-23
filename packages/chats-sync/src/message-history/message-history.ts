@@ -1,9 +1,10 @@
-import type {
-	App,
-	ChatState,
-	Message,
-	OlderMessages,
-	Task,
+import {
+	type App,
+	type ChatState,
+	type Message,
+	type OlderMessages,
+	type Task,
+	withThreadEvents,
 } from "@superset/chats-core";
 import type { ApiMessagePage } from "../api-types/api-types.ts";
 import { toApp, toMessage, toTask } from "../from-api/from-api.ts";
@@ -43,7 +44,11 @@ const byTime = (messages: Message[]) =>
  * Adds the apps and tasks older messages carry as cards that the state lacks (bootstrap sends saved apps and recent
  * tasks only). Those it has stay: realtime events keep them current.
  */
-function withCards(state: ChatState, apps: App[], tasks: Task[]): ChatState {
+export function withCards(
+	state: ChatState,
+	apps: App[],
+	tasks: Task[],
+): ChatState {
 	const knownApps = new Set(state.apps.map((a) => a.id));
 	const knownTasks = new Set(state.tasks.map((t) => t.id));
 	const newApps = apps.filter((a) => !knownApps.has(a.id));
@@ -96,7 +101,11 @@ export function withOlderPage(
 		page.apps.map(toApp),
 		page.tasks.map(toTask),
 	);
-	return setOlderMessages(withPage, chatId, {
+	const withEvents = withThreadEvents(
+		withPage,
+		state.threads ? (page.threadEvents ?? []).map(toMessage) : [],
+	);
+	return setOlderMessages(withEvents, chatId, {
 		hasMore: page.messages.length >= limit,
 		loading: false,
 	});
@@ -117,6 +126,7 @@ export function keepOlderMessages(
 	let messages = fresh.messages;
 	let olderMessages = fresh.olderMessages;
 	const keptOlder: Message[] = [];
+	const keptEvents: Message[] = [];
 	let triggerBatches = fresh.triggerBatches;
 	for (const chat of fresh.chats) {
 		if (!olderMessagesOf(fresh, chat.id).hasMore) continue;
@@ -134,6 +144,11 @@ export function keepOlderMessages(
 			...olderMessages,
 			[chat.id]: olderMessagesOf(local, chat.id),
 		};
+		keptEvents.push(
+			...(fresh.threads ? (local.threadEvents ?? []) : []).filter(
+				(event) => event.chatId === chat.id && event.at < freshOldest.at,
+			),
+		);
 		// The bootstrap sends batches only from its oldest message on; the kept history keeps the ones between its own.
 		const olderBatches = (local.triggerBatches ?? []).filter(
 			(b) =>
@@ -150,7 +165,7 @@ export function keepOlderMessages(
 	const cards = cardsOf(local, keptOlder);
 	return withCards(
 		{
-			...fresh,
+			...withThreadEvents(fresh, keptEvents),
 			messages: byTime(messages),
 			olderMessages,
 			...(triggerBatches ? { triggerBatches } : {}),

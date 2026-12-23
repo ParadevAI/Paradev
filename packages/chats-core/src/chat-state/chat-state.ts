@@ -19,6 +19,11 @@ import { parseTaskCommand } from "../task-command/task-command.ts";
 import { toggledStatus } from "../task-status/task-status.ts";
 import { taskDate } from "../task-time/task-time.ts";
 import type { SavedTaskView } from "../task-views/task-views.ts";
+import type {
+	OlderThreads,
+	Thread,
+	ThreadMessages,
+} from "../threads/threads.ts";
 
 /** Everything the client shows, in one serialisable value. Persistence and sync wrap this. */
 export interface ChatState {
@@ -41,6 +46,14 @@ export interface ChatState {
 	briefs?: ChatBrief[];
 	/** The viewer's saved task views (All tasks' tabs after the built-in ones), oldest first; absent before a bootstrap had them. */
 	taskViews?: SavedTaskView[];
+	/** The threads loaded of each chat; absent while the server has none, and then the apps show nothing of threads. */
+	threads?: Thread[];
+	/** The messages of the threads this client opened, by thread. */
+	threadMessages?: Record<string, ThreadMessages>;
+	/** The events that came in threads in the time the loaded messages cover, oldest first. They are not messages of the main conversation. */
+	threadEvents?: Message[];
+	/** Whether a chat has threads before those loaded, by chat. */
+	olderThreads?: Record<string, OlderThreads>;
 }
 
 /** A chat's history before its loaded messages: whether there is more, and whether a page of it is on its way. */

@@ -12,6 +12,8 @@ import {
 	TASK_STATUSES,
 	type Task,
 	type TaskStatus,
+	type Thread,
+	type ThreadCursor,
 	type TriggerBatch,
 } from "@superset/chats-core";
 import type {
@@ -24,6 +26,7 @@ import type {
 	ApiMessage,
 	ApiTask,
 	ApiTaskView,
+	ApiThread,
 	ApiTriggerBatch,
 	ApiUser,
 	Bootstrap,
@@ -76,6 +79,7 @@ export const toMessage = (m: ApiMessage): Message => ({
 	id: m.id,
 	...(m.clientId ? { clientId: m.clientId } : {}),
 	chatId: m.groupId,
+	...(m.threadId ? { threadId: m.threadId } : {}),
 	authorId: m.authorId,
 	...(m.authorDevId ? { authorDevId: m.authorDevId } : {}),
 	text: m.text,
@@ -165,6 +169,33 @@ export const toChatRead = (r: ApiChatRead): ChatRead => ({
 	at: r.at,
 });
 
+export const toThread = ({ groupId, ...thread }: ApiThread): Thread => ({
+	...thread,
+	chatId: groupId,
+});
+
+const newestFirst = (
+	a: Pick<ApiThread, "id" | "lastActiveAt">,
+	b: Pick<ApiThread, "id" | "lastActiveAt">,
+) => b.lastActiveAt.localeCompare(a.lastActiveAt) || b.id.localeCompare(a.id);
+
+/** Where the page before these threads ends. */
+export function oldestThread(
+	threads: Pick<ApiThread, "id" | "lastActiveAt">[],
+): ThreadCursor | undefined {
+	const last = [...threads].sort(newestFirst).at(-1);
+	return last && { id: last.id, at: last.lastActiveAt };
+}
+
+/** A bootstrap holds this many of each chat's last used threads, and any older one with an open turn or question. */
+const THREADS_AT_START = 30;
+
+const lastUsedThreads = (threads: ApiThread[], chatId: string) =>
+	threads
+		.filter(({ groupId }) => groupId === chatId)
+		.sort(newestFirst)
+		.slice(0, THREADS_AT_START);
+
 export const toChatBrief = (b: ApiChatBrief): ChatBrief => ({
 	chatId: b.groupId,
 	devId: b.devId,
@@ -204,5 +235,25 @@ export function fromBootstrap(data: Bootstrap): ChatState {
 		briefs: (data.briefs ?? []).map(toChatBrief),
 		...(data.voiceNotes ? { voiceNotes: true } : {}),
 		taskViews: (data.taskViews ?? []).map(toTaskView),
+		...(data.threads
+			? {
+					threads: data.threads.map(toThread),
+					threadEvents: (data.threadEvents ?? []).map(toMessage),
+					olderThreads: Object.fromEntries(
+						[...new Set(data.threads.map(({ groupId }) => groupId))].map(
+							(chatId) => [
+								chatId,
+								{
+									hasMore: true,
+									loading: false,
+									before: oldestThread(
+										lastUsedThreads(data.threads ?? [], chatId),
+									),
+								},
+							],
+						),
+					),
+				}
+			: {}),
 	};
 }

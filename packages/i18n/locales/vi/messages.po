@@ -1347,6 +1347,9 @@ msgstr "{name} chưa được cài đặt"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} đã bắt đầu luồng này"
+
 msgid "{name} started working"
 msgstr "{name} đã bắt đầu làm việc"
 
@@ -1549,6 +1552,9 @@ msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} o
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# sự kiện đang chạy}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# luồng đang chạy}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {Khởi động lại # agent đang chạy}}"
 
@@ -1625,6 +1631,15 @@ msgstr "{threshold, plural, other {đã hợp nhất # PR của tác nhân}}"
 msgid "{title} (copy)"
 msgstr "{title} (bản sao)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} giữ nguyên bộ nhớ và quy tắc, và bắt đầu với một cuộc trò chuyện mới. Dev có thể làm việc ở đây trong khi các luồng khác đang chạy."
+
+msgid "{title}, needs you"
+msgstr "{title}, cần bạn"
+
+msgid "{title}, unread"
+msgstr "{title}, chưa đọc"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} bị gián đoạn"
 
@@ -1687,6 +1702,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} đang giới hạn lượt tải xuống. Hãy chờ một phút rồi thử lại."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# đang chờ}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} đang chờ"
@@ -2092,6 +2110,9 @@ msgstr "Khóa nhiệm vụ gồm 1 đến 5 chữ cái hoặc chữ số và b�
 
 msgid "a teammate"
 msgstr "một đồng đội"
+
+msgid "A trigger started this thread"
+msgstr "Một trình kích hoạt đã bắt đầu luồng này"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Định danh duy nhất cho tổ chức của bạn (tự tạo từ tên)"
@@ -6747,6 +6768,9 @@ msgstr "Không tải được các môi trường. Thử lại"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Không tải được. Hãy kiểm tra kết nối và thử lại."
 
+msgid "Couldn't load more threads."
+msgstr "Không thể tải thêm luồng."
+
 msgid "Couldn't load pages"
 msgstr "Không thể tải các trang"
 
@@ -6756,6 +6780,9 @@ msgstr "Không thể tải bình luận review"
 msgid "Couldn't load runs"
 msgstr "Không thể tải các lần chạy"
 
+msgid "Couldn't load the conversation."
+msgstr "Không thể tải cuộc trò chuyện."
+
 msgid "Couldn't load the Devs."
 msgstr "Không tải được các Dev."
 
@@ -6764,6 +6791,9 @@ msgstr "Không thể tải các sự kiện."
 
 msgid "Couldn't load the instructions."
 msgstr "Không thể tải hướng dẫn."
+
+msgid "Couldn't load the thread."
+msgstr "Không thể tải luồng."
 
 msgid "Couldn't load the triggers."
 msgstr "Không thể tải các trigger."
@@ -8295,6 +8325,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Xong"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Xong"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Xong — kiểu chip có viền mà thanh preset dùng giờ là mặc định cho mọi tooltip, và các chỗ ghi đè sao chép lặp đã được gỡ (giảm ròng 90 dòng)."
 
@@ -8907,6 +8941,9 @@ msgstr "Mọi người"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Ai cũng tranh cãi liệu điều này có khái quát được không. Chính cuộc tranh cãi đó là dấu hiệu mức này đã đạt được."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Mọi người trong nhóm đều thấy luồng này. Nhắc đến một Dev để hỏi. Dev có thể làm việc ở đây trong khi các luồng khác đang chạy."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Mọi người trong tổ chức này dùng tài khoản này."
@@ -12566,6 +12603,9 @@ msgstr "Đang tải review..."
 msgid "Loading terminal scripts..."
 msgstr "Đang tải script terminal..."
 
+msgid "Loading the conversation"
+msgstr "Đang tải cuộc trò chuyện"
+
 msgid "Loading usage history…"
 msgstr "Đang tải lịch sử sử dụng…"
 
@@ -13038,6 +13078,12 @@ msgstr "Đang merge…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Nhắn tin cho {devName} về tác vụ này"
+
+msgid "Message {devName} in this thread"
+msgstr "Nhắn tin cho {devName} trong luồng này"
+
 msgid "Message {name}…"
 msgstr "Nhắn cho {name}…"
 
@@ -13055,6 +13101,12 @@ msgstr "Tin nhắn trong kênh"
 
 msgid "Message not found"
 msgstr "Không tìm thấy tin nhắn"
+
+msgid "Message this thread"
+msgstr "Nhắn tin trong luồng này"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Nhắn tin trong luồng này, hoặc hỏi @{askedName}"
 
 msgid "Message..."
 msgstr "Tin nhắn..."
@@ -13499,6 +13551,13 @@ msgstr "cần cập nhật"
 msgid "Needs update"
 msgstr "Cần cập nhật"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "cần bạn"
+
+msgid "Needs you"
+msgstr "Cần bạn"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Cần bạn"
@@ -13660,6 +13719,15 @@ msgstr "Terminal mới"
 
 msgid "New Terminal"
 msgstr "Terminal mới"
+
+msgid "New thread"
+msgstr "Luồng mới"
+
+msgid "New thread in {title}"
+msgstr "Luồng mới trong {title}"
+
+msgid "New thread with {title}"
+msgstr "Luồng mới với {title}"
 
 msgid "New view"
 msgstr "Chế độ xem mới"
@@ -14401,6 +14469,9 @@ msgstr "Không tìm thấy chủ đề nào."
 
 msgid "No themes were imported"
 msgstr "Không có theme nào được nhập"
+
+msgid "No threads yet."
+msgstr "Chưa có luồng nào."
 
 msgid "No token found. Try again."
 msgstr "Không tìm thấy token. Hãy thử lại."
@@ -15249,6 +15320,9 @@ msgstr "Mở trong {0}"
 msgid "Open in {app}"
 msgstr "Mở trong {app}"
 
+msgid "Open in a tab"
+msgstr "Mở trong tab"
+
 msgid "Open in Any IDE"
 msgstr "Mở trong IDE bất kỳ"
 
@@ -15506,6 +15580,9 @@ msgstr "Mở hộp thoại tạo workspace mới"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Hãy mở không gian làm việc mới để xem từng cuộc trò chuyện. Cuộc trò chuyện chưa được chuyển vẫn ở không gian làm việc gốc."
+
+msgid "Open the original"
+msgstr "Mở bản gốc"
 
 msgid "Open the original workspace"
 msgstr "Mở không gian làm việc ban đầu"
@@ -19656,6 +19733,9 @@ msgstr "Tự lưu trữ"
 msgid "Send"
 msgstr "Gửi"
 
+msgid "Send a message first, then add the files"
+msgstr "Hãy gửi tin nhắn trước, rồi thêm tệp"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Gửi lời mời tham gia {organizationName}. Hết hạn sau 48 giờ."
 
@@ -21133,6 +21213,9 @@ msgstr "Bắt đầu một phiên mới trong workspace này"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Sẽ khởi động với {label} ở lần đánh thức tiếp theo"
+
+msgid "Starts when one finishes"
+msgstr "Bắt đầu khi một luồng khác xong"
 
 msgid "State"
 msgstr "Trạng thái"
@@ -23042,8 +23125,14 @@ msgstr "Mức suy luận kỹ lưỡng"
 msgid "Thought for a few seconds"
 msgstr "Đã suy nghĩ vài giây"
 
+msgid "Thread"
+msgstr "Luồng"
+
 msgid "Thread not found"
 msgstr "Không tìm thấy luồng"
+
+msgid "Threads"
+msgstr "Luồng"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Ba bước · động tới packages/ui và apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Chưa xếp hạng"
 msgid "Unranked until {0} days carry usage."
 msgstr "Chưa xếp hạng cho đến khi có {0} ngày hoạt động."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "chưa đọc"
+
 msgid "Unresolve"
 msgstr "Bỏ giải quyết"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Đã chờ đầu ra terminal"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Đang chờ"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Chờ CPU {0}% trong phút vừa qua"
@@ -24638,6 +24735,9 @@ msgstr "Bạn đang muốn giải quyết vấn đề gì?"
 
 msgid "What shipped"
 msgstr "Những gì đã phát hành"
+
+msgid "What should {devName} do?"
+msgstr "{devName} nên làm gì?"
 
 msgid "What should run automatically?"
 msgstr "Việc gì nên chạy tự động?"
@@ -25002,6 +25102,12 @@ msgstr "Viết câu trả lời"
 msgid "Write a reply…"
 msgstr "Viết trả lời…"
 
+msgid "Write about this task"
+msgstr "Viết về tác vụ này"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Viết về tác vụ này, hoặc hỏi @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Viết tài liệu cho phần ai cũng hỏi…"
 
@@ -25224,6 +25330,9 @@ msgstr "Bạn cần thuộc một tổ chức để dùng tích hợp."
 
 msgid "You should be a member of at least one team"
 msgstr "Bạn phải là thành viên của ít nhất một nhóm"
+
+msgid "You started this thread"
+msgstr "Bạn đã bắt đầu luồng này"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
@@ -25449,6 +25558,9 @@ msgstr "Gói đăng ký của bạn đang hoạt động. Các tính năng của
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Gói đăng ký của bạn sẽ được điều chỉnh tương ứng."
+
+msgid "Your task goes to the main chat"
+msgstr "Tác vụ của bạn được gửi vào cuộc trò chuyện chính"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Đồng đội có thể trao đổi trực tiếp với agent của bạn."

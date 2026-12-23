@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ChatState } from "@superset/chats-core";
+import { type ChatState, threadIdOfEvent } from "@superset/chats-core";
 import { useFormat } from "@superset/i18n/react";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
@@ -19,6 +19,8 @@ export interface TriggerActivityProps {
 	subscribe: SubscribeToSignals;
 	onOpenTask: (taskId: string) => void;
 	onShowMessage: (messageId: string) => void;
+	/** Opens the thread that took an event; absent while the server has no threads. */
+	onOpenThread?: (threadId: string) => void;
 }
 
 export function TriggerActivity({
@@ -32,6 +34,7 @@ export function TriggerActivity({
 	subscribe,
 	onOpenTask,
 	onShowMessage,
+	onOpenThread,
 }: TriggerActivityProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
@@ -44,9 +47,12 @@ export function TriggerActivity({
 		isFetchingNextPage,
 		fetchNextPage,
 	} = useTriggerEvents({ chatId, triggerId, devId, subscribe });
-	const target = ({ taskId, link, messageId }: TriggerEvent) => {
+	const target = ({ id, taskId, link, messageId }: TriggerEvent) => {
 		if (taskId && state.tasks.some((task) => task.id === taskId))
 			return { onOpen: () => onOpenTask(taskId) };
+		const threadId =
+			onOpenThread && threadIdOfEvent(state, { runId: id, messageId });
+		if (threadId) return { onOpen: () => onOpenThread(threadId) };
 		if (link) return { href: link };
 		return messageId ? { onOpen: () => onShowMessage(messageId) } : {};
 	};

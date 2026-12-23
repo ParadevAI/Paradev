@@ -1347,6 +1347,9 @@ msgstr "{name} belum terpasang"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} memulai thread ini"
+
 msgid "{name} started working"
 msgstr "{name} mulai bekerja"
 
@@ -1549,6 +1552,9 @@ msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {P
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# peristiwa berjalan}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# thread berjalan}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {Mulai ulang # agen yang berjalan}}"
 
@@ -1625,6 +1631,15 @@ msgstr "{threshold, plural, other {# PR agen digabungkan}}"
 msgid "{title} (copy)"
 msgstr "{title} (salinan)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} menyimpan memori dan aturannya, dan memulai dengan percakapan bersih. Ia bisa bekerja di sini selagi thread lain berjalan."
+
+msgid "{title}, needs you"
+msgstr "{title}, membutuhkan Anda"
+
+msgid "{title}, unread"
+msgstr "{title}, belum dibaca"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
 
@@ -1687,6 +1702,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} sedang membatasi unduhan. Tunggu sebentar, lalu coba lagi."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# menunggu}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} Menunggu"
@@ -2092,6 +2110,9 @@ msgstr "Kunci tugas terdiri dari 1 hingga 5 huruf atau angka dan diawali huruf."
 
 msgid "a teammate"
 msgstr "rekan tim"
+
+msgid "A trigger started this thread"
+msgstr "Pemicu memulai thread ini"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Pengenal unik untuk organisasi Anda (dibuat otomatis dari nama)"
@@ -6747,6 +6768,9 @@ msgstr "Gagal memuat environment. Coba lagi"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Tidak dapat memuat. Periksa koneksi Anda dan coba lagi."
 
+msgid "Couldn't load more threads."
+msgstr "Tidak dapat memuat thread lainnya."
+
 msgid "Couldn't load pages"
 msgstr "Tidak dapat memuat halaman"
 
@@ -6756,6 +6780,9 @@ msgstr "Tidak bisa memuat komentar review"
 msgid "Couldn't load runs"
 msgstr "Tidak dapat memuat run"
 
+msgid "Couldn't load the conversation."
+msgstr "Tidak dapat memuat percakapan."
+
 msgid "Couldn't load the Devs."
 msgstr "Tidak dapat memuat Dev."
 
@@ -6764,6 +6791,9 @@ msgstr "Tidak dapat memuat peristiwa."
 
 msgid "Couldn't load the instructions."
 msgstr "Tidak dapat memuat instruksi."
+
+msgid "Couldn't load the thread."
+msgstr "Tidak dapat memuat thread."
 
 msgid "Couldn't load the triggers."
 msgstr "Tidak dapat memuat pemicu."
@@ -8295,6 +8325,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Selesai"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Selesai"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Selesai — gaya chip bergaris yang dipakai presets bar kini menjadi bawaan untuk tiap tooltip, dan penimpaan salin-tempelnya sudah dihapus (bersih −90 baris)."
 
@@ -8907,6 +8941,9 @@ msgstr "Semua orang"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Semua orang berdebat apakah ini bisa digeneralisasi. Perdebatan itu justru tanda bahwa levelnya sudah tercapai."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Semua orang di grup melihat thread ini. Sebut Dev untuk bertanya kepadanya. Ia bisa bekerja di sini selagi thread lain berjalan."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Semua orang di organisasi ini menggunakan akun ini."
@@ -12566,6 +12603,9 @@ msgstr "Memuat review..."
 msgid "Loading terminal scripts..."
 msgstr "Memuat skrip terminal..."
 
+msgid "Loading the conversation"
+msgstr "Memuat percakapan"
+
 msgid "Loading usage history…"
 msgstr "Memuat riwayat penggunaan…"
 
@@ -13038,6 +13078,12 @@ msgstr "Melakukan merge…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Pesan untuk {devName} tentang tugas ini"
+
+msgid "Message {devName} in this thread"
+msgstr "Pesan untuk {devName} di thread ini"
+
 msgid "Message {name}…"
 msgstr "Pesan untuk {name}…"
 
@@ -13055,6 +13101,12 @@ msgstr "Pesan di channel"
 
 msgid "Message not found"
 msgstr "Pesan tidak ditemukan"
+
+msgid "Message this thread"
+msgstr "Pesan di thread ini"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Pesan di thread ini, atau tanya @{askedName}"
 
 msgid "Message..."
 msgstr "Pesan..."
@@ -13499,6 +13551,13 @@ msgstr "perlu diperbarui"
 msgid "Needs update"
 msgstr "Perlu diperbarui"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "membutuhkan Anda"
+
+msgid "Needs you"
+msgstr "Membutuhkan Anda"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Butuh Anda"
@@ -13660,6 +13719,15 @@ msgstr "Terminal baru"
 
 msgid "New Terminal"
 msgstr "Terminal Baru"
+
+msgid "New thread"
+msgstr "Thread baru"
+
+msgid "New thread in {title}"
+msgstr "Thread baru di {title}"
+
+msgid "New thread with {title}"
+msgstr "Thread baru dengan {title}"
 
 msgid "New view"
 msgstr "Tampilan baru"
@@ -14401,6 +14469,9 @@ msgstr "Tidak ada tema ditemukan."
 
 msgid "No themes were imported"
 msgstr "Tidak ada tema yang diimpor"
+
+msgid "No threads yet."
+msgstr "Belum ada thread."
 
 msgid "No token found. Try again."
 msgstr "Token tidak ditemukan. Coba lagi."
@@ -15249,6 +15320,9 @@ msgstr "Buka di {0}"
 msgid "Open in {app}"
 msgstr "Buka di {app}"
 
+msgid "Open in a tab"
+msgstr "Buka di tab"
+
 msgid "Open in Any IDE"
 msgstr "Buka di IDE Mana Pun"
 
@@ -15506,6 +15580,9 @@ msgstr "Buka modal workspace baru"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Buka workspace baru untuk melihat setiap chat. Chat yang tidak dipindahkan masih ada di workspace asli."
+
+msgid "Open the original"
+msgstr "Buka aslinya"
 
 msgid "Open the original workspace"
 msgstr "Buka workspace asli"
@@ -19656,6 +19733,9 @@ msgstr "Hosting mandiri"
 msgid "Send"
 msgstr "Kirim"
 
+msgid "Send a message first, then add the files"
+msgstr "Kirim pesan dulu, lalu tambahkan file"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Kirim undangan untuk bergabung ke {organizationName}. Kedaluwarsa dalam 48 jam."
 
@@ -21133,6 +21213,9 @@ msgstr "Memulai sesi baru di workspace ini"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Akan dimulai sebagai {label} saat aktif kembali"
+
+msgid "Starts when one finishes"
+msgstr "Dimulai saat yang lain selesai"
 
 msgid "State"
 msgstr "Status"
@@ -23042,8 +23125,14 @@ msgstr "Upaya penalaran menyeluruh"
 msgid "Thought for a few seconds"
 msgstr "Berpikir beberapa detik"
 
+msgid "Thread"
+msgstr "Thread"
+
 msgid "Thread not found"
 msgstr "Thread tidak ditemukan"
+
+msgid "Threads"
+msgstr "Thread"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tiga langkah · menyentuh packages/ui dan apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Belum berperingkat"
 msgid "Unranked until {0} days carry usage."
 msgstr "Tanpa peringkat sampai ada {0} hari dengan penggunaan."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "belum dibaca"
+
 msgid "Unresolve"
 msgstr "Buka lagi"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Selesai menunggu output terminal"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Menunggu"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Menunggu CPU {0}% dari menit terakhir"
@@ -24638,6 +24735,9 @@ msgstr "Masalah apa yang ingin Anda selesaikan?"
 
 msgid "What shipped"
 msgstr "Yang telah dirilis"
+
+msgid "What should {devName} do?"
+msgstr "Apa yang harus dilakukan {devName}?"
 
 msgid "What should run automatically?"
 msgstr "Apa yang perlu berjalan otomatis?"
@@ -25002,6 +25102,12 @@ msgstr "Tulis balasan"
 msgid "Write a reply…"
 msgstr "Tulis balasan…"
 
+msgid "Write about this task"
+msgstr "Tulis tentang tugas ini"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Tulis tentang tugas ini, atau tanya @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Tulis dokumentasi untuk bagian yang selalu ditanyakan…"
 
@@ -25224,6 +25330,9 @@ msgstr "Anda harus menjadi bagian dari sebuah organisasi untuk memakai integrasi
 
 msgid "You should be a member of at least one team"
 msgstr "Anda harus menjadi anggota setidaknya satu tim"
+
+msgid "You started this thread"
+msgstr "Anda memulai thread ini"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
@@ -25449,6 +25558,9 @@ msgstr "Langganan Anda aktif. Fitur paket baru Anda siap digunakan."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Langganan Anda akan disesuaikan."
+
+msgid "Your task goes to the main chat"
+msgstr "Tugas Anda masuk ke obrolan utama"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Rekan tim Anda bisa berbicara langsung dengan agen Anda."

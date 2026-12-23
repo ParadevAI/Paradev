@@ -1,21 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import {
-	type ChatState,
-	type EventStatus,
-	renderMentions,
-} from "@superset/chats-core";
+import { type ChatState, renderMentions } from "@superset/chats-core";
 import { formatDateTime } from "@superset/i18n/format";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useRef } from "react";
 import type { IconType } from "react-icons";
 import { LuReply } from "react-icons/lu";
 import { listTime } from "../../../utils/listTime";
-import { useEventStatus } from "../../hooks/useEventStatus";
+import { type EventOutcome, useEventStatus } from "../../hooks/useEventStatus";
 
 interface EventRowProps {
 	state: ChatState;
 	title: string;
-	outcome: EventStatus | "working";
+	outcome: EventOutcome;
 	facts: (string | null)[];
 	note: string | null;
 	at: Date;

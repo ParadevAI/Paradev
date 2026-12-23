@@ -5,6 +5,7 @@ import {
 	cachedFileLinks,
 	type SyncApi,
 	type TaskForm,
+	type ThreadsApi,
 } from "@superset/chats-sync";
 import type { AppRouter } from "@superset/trpc";
 import { type createTRPCProxyClient, TRPCClientError } from "@trpc/client";
@@ -48,20 +49,22 @@ export type ChatsApi = Pick<
 	| "startTask"
 	| "commentOnTask"
 	| "taskActivity"
-> & {
-	/** The Dev owner's debug view: each call is refused unless the organization has it on and the person owns the Dev. */
-	debug: {
-		enabled: () => Promise<boolean>;
-		/** Where the Dev's box streams a box turn's work in the chat. */
-		watchToken: SyncApi["watchToken"];
-		/** A debug ticket for the Dev's session log in the chat, where its function turns write; null when it has none. */
-		sessionLog: (
-			devId: string,
-			groupId: string,
-		) => Promise<SessionLogTicket | null>;
-		turnTrace: (turnId: string) => Promise<ApiTurnDetails["trace"]>;
+> &
+	ThreadsApi & {
+		/** The Dev owner's debug view: each call is refused unless the organization has it on and the person owns the Dev. */
+		debug: {
+			enabled: () => Promise<boolean>;
+			/** Where the Dev's box streams a box turn's work in the chat. */
+			watchToken: SyncApi["watchToken"];
+			/** A debug ticket for the Dev's session log in the chat, where its function turns write; null when it has none. */
+			sessionLog: (
+				devId: string,
+				groupId: string,
+				threadId?: string,
+			) => Promise<SessionLogTicket | null>;
+			turnTrace: (turnId: string) => Promise<ApiTurnDetails["trace"]>;
+		};
 	};
-};
 
 /**
  * The sync layer retries a failed request only when it never reached the API,
@@ -105,12 +108,56 @@ export function createChatsApi(
 	organizationId: string,
 ): ChatsApi {
 	const { chats } = client;
+	const { threads } = chats;
 	/** Where each open upload's bytes go: storage takes them straight from this device, in one part. */
 	const uploads = new Map<
 		string,
 		{ url: string; headers: Record<string, string> }
 	>();
+	const conversation = (place: {
+		threadId?: string;
+	}): ReturnType<ThreadsApi["inThread"]> => ({
+		sendMessage: (groupId, body) =>
+			call(
+				chats.sendMessage.mutate({
+					groupId,
+					...place,
+					text: body.text,
+					clientId: body.clientId,
+					replyToId: body.replyToId,
+					task: body.task && taskInput(body.task),
+				}),
+			),
+		finishFileUpload: async (groupId, body) => {
+			const sent = await call(
+				chats.sendFile.mutate({
+					groupId,
+					...place,
+					fileId: body.uploadId,
+					text: body.message,
+					clientId: body.clientId,
+				}),
+			);
+			uploads.delete(body.uploadId);
+			return sent;
+		},
+		reportTyping: async (groupId, typing) => {
+			await call(chats.reportTyping.mutate({ groupId, typing, ...place }));
+		},
+	});
 	return {
+		...conversation({}),
+		inThread: (threadId) => conversation({ threadId }),
+		threads: (groupId, page) => call(threads.list.query({ groupId, ...page })),
+		thread: (threadId) => call(threads.get.query({ threadId })),
+		threadOfTask: (groupId, taskId) =>
+			call(threads.ofTask.mutate({ groupId, taskId })),
+		threadMessages: (threadId, page) =>
+			call(threads.messages.query({ threadId, ...page })),
+		startThread: (groupId, body) =>
+			call(threads.start.mutate({ groupId, ...body })),
+		markThreadRead: (threadId, messageId) =>
+			call(threads.markRead.mutate({ threadId, messageId })),
 		beginFileUpload: async (_groupId, body) => {
 			const { fileId, upload } = await call(
 				client.attachment.createUpload.mutate({
@@ -132,18 +179,6 @@ export function createChatsApi(
 				body: new Blob([bytes as BlobPart]),
 			});
 			if (!response.ok) throw new Error(`Upload failed (${response.status})`);
-		},
-		finishFileUpload: async (groupId, body) => {
-			const sent = await call(
-				chats.sendFile.mutate({
-					groupId,
-					fileId: body.uploadId,
-					text: body.message,
-					clientId: body.clientId,
-				}),
-			);
-			uploads.delete(body.uploadId);
-			return sent;
 		},
 		fileLink: cachedFileLinks((fileId) =>
 			call(chats.fileLink.mutate({ fileId })),
@@ -169,8 +204,8 @@ export function createChatsApi(
 			enabled: () => call(chats.debug.enabled.query()),
 			watchToken: (devId, groupId) =>
 				call(chats.debug.watchToken.mutate({ devId, groupId })),
-			sessionLog: (devId, groupId) =>
-				call(chats.debug.sessionLog.mutate({ devId, groupId })),
+			sessionLog: (devId, groupId, threadId) =>
+				call(chats.debug.sessionLog.mutate({ devId, groupId, threadId })),
 			turnTrace: (turnId) =>
 				call(chats.debug.turnTrace.query({ turnId })) as Promise<
 					ApiTurnDetails["trace"]
@@ -182,16 +217,6 @@ export function createChatsApi(
 			>,
 		bootstrap: () => call(chats.bootstrap.query({ organizationId })),
 		realtimeToken: () => call(chats.realtimeTicket.query({ organizationId })),
-		sendMessage: (groupId, body) =>
-			call(
-				chats.sendMessage.mutate({
-					groupId,
-					text: body.text,
-					clientId: body.clientId,
-					replyToId: body.replyToId,
-					task: body.task && taskInput(body.task),
-				}),
-			),
 		createTask: (groupId, { clientId, ...form }) =>
 			call(
 				chats.createTask.mutate({
@@ -234,9 +259,6 @@ export function createChatsApi(
 			call(chats.editMessage.mutate({ messageId, text })),
 		markRead: (groupId, messageId) =>
 			call(chats.markRead.mutate({ groupId, messageId })),
-		reportTyping: async (groupId, typing) => {
-			await call(chats.reportTyping.mutate({ groupId, typing }));
-		},
 		createGroup: (body) =>
 			call(
 				chats.createGroup.mutate({

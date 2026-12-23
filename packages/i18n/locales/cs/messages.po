@@ -1347,6 +1347,9 @@ msgstr "{name} zatím není nainstalovaný"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} začíná toto vlákno"
+
 msgid "{name} started working"
 msgstr "{name} začal pracovat"
 
@@ -1549,6 +1552,9 @@ msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Zm�
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {běží # událost} few {běží # události} many {běží # události} other {běží # událostí}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# běžící vlákno} few {# běžící vlákna} many {# běžícího vlákna} other {# běžících vláken}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Restartovat # běžícího agenta} few {Restartovat # běžící agenty} many {Restartovat # běžícího agenta} other {Restartovat # běžících agentů}}"
 
@@ -1625,6 +1631,15 @@ msgstr "{threshold, plural, one {sloučen # PR agenta} few {sloučeny # PR agent
 msgid "{title} (copy)"
 msgstr "{title} (kopie)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} si ponechá paměť i pravidla a začne s čistou konverzací. Může tu pracovat, zatímco běží další vlákna."
+
+msgid "{title}, needs you"
+msgstr "{title}, čeká na vás"
+
+msgid "{title}, unread"
+msgstr "{title}, nepřečtené"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} přerušeno"
 
@@ -1687,6 +1702,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} teď omezuje stahování. Počkejte minutu a zkuste to znovu."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# čeká} few {# čekají} many {# čeká} other {# čeká}}"
 
 msgid "{waiting} Waiting"
 msgstr "Čeká: {waiting}"
@@ -2092,6 +2110,9 @@ msgstr "Klíč úkolů má 1 až 5 písmen nebo číslic a začíná písmenem."
 
 msgid "a teammate"
 msgstr "kolega"
+
+msgid "A trigger started this thread"
+msgstr "Toto vlákno zahájil spouštěč"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Jedinečný identifikátor vaší organizace (vygenerovaný z názvu)"
@@ -6747,6 +6768,9 @@ msgstr "Prostředí se nepodařilo načíst. Zkusit znovu"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Nepodařilo se načíst. Zkontrolujte připojení a zkuste to znovu."
 
+msgid "Couldn't load more threads."
+msgstr "Další vlákna se nepodařilo načíst."
+
 msgid "Couldn't load pages"
 msgstr "Stránky se nepodařilo načíst"
 
@@ -6756,6 +6780,9 @@ msgstr "Nepodařilo se načíst komentáře k revizi"
 msgid "Couldn't load runs"
 msgstr "Běhy se nepodařilo načíst"
 
+msgid "Couldn't load the conversation."
+msgstr "Konverzaci se nepodařilo načíst."
+
 msgid "Couldn't load the Devs."
 msgstr "Devy se nepodařilo načíst."
 
@@ -6764,6 +6791,9 @@ msgstr "Události se nepodařilo načíst."
 
 msgid "Couldn't load the instructions."
 msgstr "Pokyny se nepodařilo načíst."
+
+msgid "Couldn't load the thread."
+msgstr "Vlákno se nepodařilo načíst."
 
 msgid "Couldn't load the triggers."
 msgstr "Spouštěče se nepodařilo načíst."
@@ -8295,6 +8325,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Hotovo"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Hotovo"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Hotovo — orámovaný styl čipu z lišty přednastavení je teď výchozí pro každý tooltip a zkopírované přepisy jsou pryč (čistě −90 řádků)."
 
@@ -8907,6 +8941,9 @@ msgstr "Všichni"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Všichni se dohadují, jestli se to dá zobecnit. Právě ten spor je známkou toho, že úroveň byla dosažena."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Toto vlákno vidí všichni ve skupině. Chcete-li se zeptat Dev, zmiňte ho. Může tu pracovat, zatímco běží další vlákna."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Všichni v této organizaci používají tento účet."
@@ -12566,6 +12603,9 @@ msgstr "Načítám revizi..."
 msgid "Loading terminal scripts..."
 msgstr "Načítám terminálové skripty..."
 
+msgid "Loading the conversation"
+msgstr "Načítání konverzace"
+
 msgid "Loading usage history…"
 msgstr "Načítám historii využití…"
 
@@ -13038,6 +13078,12 @@ msgstr "Slučování…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Zpráva pro {devName} o tomto úkolu"
+
+msgid "Message {devName} in this thread"
+msgstr "Zpráva pro {devName} v tomto vlákně"
+
 msgid "Message {name}…"
 msgstr "Zpráva pro {name}…"
 
@@ -13055,6 +13101,12 @@ msgstr "Zpráva v kanálu"
 
 msgid "Message not found"
 msgstr "Zpráva nebyla nalezena"
+
+msgid "Message this thread"
+msgstr "Zpráva do tohoto vlákna"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Zpráva do tohoto vlákna, nebo se zeptejte @{askedName}"
 
 msgid "Message..."
 msgstr "Zpráva..."
@@ -13499,6 +13551,13 @@ msgstr "vyžaduje aktualizaci"
 msgid "Needs update"
 msgstr "Vyžaduje aktualizaci"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "čeká na vás"
+
+msgid "Needs you"
+msgstr "Čeká na vás"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Čeká na tebe"
@@ -13660,6 +13719,15 @@ msgstr "Nový terminál"
 
 msgid "New Terminal"
 msgstr "Nový terminál"
+
+msgid "New thread"
+msgstr "Nové vlákno"
+
+msgid "New thread in {title}"
+msgstr "Nové vlákno ve skupině {title}"
+
+msgid "New thread with {title}"
+msgstr "Nové vlákno s {title}"
 
 msgid "New view"
 msgstr "Nový pohled"
@@ -14401,6 +14469,9 @@ msgstr "Nenalezeny žádné motivy."
 
 msgid "No themes were imported"
 msgstr "Nebyly importovány žádné motivy"
+
+msgid "No threads yet."
+msgstr "Zatím žádná vlákna."
 
 msgid "No token found. Try again."
 msgstr "Token nebyl nalezen. Zkuste to znovu."
@@ -15249,6 +15320,9 @@ msgstr "Otevřít v {0}"
 msgid "Open in {app}"
 msgstr "Otevřít v {app}"
 
+msgid "Open in a tab"
+msgstr "Otevřít na kartě"
+
 msgid "Open in Any IDE"
 msgstr "Otevřete v libovolném IDE"
 
@@ -15506,6 +15580,9 @@ msgstr "Otevřít okno nového pracovního prostoru"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Otevřete nový pracovní prostor a uvidíte jednotlivé chaty. Chat, který se nepřesunul, zůstává v původním pracovním prostoru."
+
+msgid "Open the original"
+msgstr "Otevřít originál"
 
 msgid "Open the original workspace"
 msgstr "Otevřít původní pracovní prostor"
@@ -19656,6 +19733,9 @@ msgstr "Vlastní hosting"
 msgid "Send"
 msgstr "Odeslat"
 
+msgid "Send a message first, then add the files"
+msgstr "Nejdřív pošlete zprávu, potom přidejte soubory"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Pošlete pozvánku do {organizationName}. Platnost vyprší za 48 hodin."
 
@@ -21133,6 +21213,9 @@ msgstr "Spustí v tomto pracovním prostoru novou relaci"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Při příštím probuzení se spustí ve velikosti {label}"
+
+msgid "Starts when one finishes"
+msgstr "Začne, až jiné skončí"
 
 msgid "State"
 msgstr "Stav"
@@ -23042,8 +23125,14 @@ msgstr "Důkladné uvažování"
 msgid "Thought for a few seconds"
 msgstr "Přemýšlel pár sekund"
 
+msgid "Thread"
+msgstr "Vlákno"
+
 msgid "Thread not found"
 msgstr "Vlákno nenalezeno"
+
+msgid "Threads"
+msgstr "Vlákna"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tři kroky · dotýká se packages/ui a apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Bez pořadí"
 msgid "Unranked until {0} days carry usage."
 msgstr "Bez pořadí, dokud nebude dní s aktivitou: {0}."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "nepřečtené"
+
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Čekání na výstup terminálu dokončeno"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Čeká"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Čekání na CPU {0} % poslední minuty"
@@ -24638,6 +24735,9 @@ msgstr "Jaký problém chcete vyřešit?"
 
 msgid "What shipped"
 msgstr "Co bylo vydáno"
+
+msgid "What should {devName} do?"
+msgstr "Co má {devName} udělat?"
 
 msgid "What should run automatically?"
 msgstr "Co by mělo běžet automaticky?"
@@ -25002,6 +25102,12 @@ msgstr "Napište odpověď"
 msgid "Write a reply…"
 msgstr "Napište odpověď…"
 
+msgid "Write about this task"
+msgstr "Napište k tomuto úkolu"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Napište k tomuto úkolu, nebo se zeptejte @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Napiš dokumentaci k části, na kterou se všichni ptají…"
 
@@ -25224,6 +25330,9 @@ msgstr "Pro používání integrací musíte být součástí organizace."
 
 msgid "You should be a member of at least one team"
 msgstr "Musíte být členem alespoň jednoho týmu"
+
+msgid "You started this thread"
+msgstr "Toto vlákno jste zahájili vy"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
@@ -25449,6 +25558,9 @@ msgstr "Vaše předplatné je aktivní. Funkce nového plánu jsou připravené 
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Vaše předplatné se odpovídajícím způsobem upraví."
+
+msgid "Your task goes to the main chat"
+msgstr "Váš úkol jde do hlavního chatu"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Vaši kolegové mohou mluvit přímo s vaším agentem."

@@ -1,6 +1,7 @@
 import type { ChatState } from "@superset/chats-core";
 import type {
 	ApiRunningTurn,
+	ApiThread,
 	RealtimeEvent,
 	SyncSignal,
 } from "../api-types/api-types.ts";
@@ -61,6 +62,25 @@ function stillRunning(
 	return turns.filter((turn) => !over(turn));
 }
 
+/** The bootstrap's threads, less the turns the app heard end while it loaded. */
+function threadsStillRunning(
+	threads: ApiThread[],
+	heard: RealtimeEvent[],
+): ApiThread[] {
+	const ended = new Set(
+		heard.flatMap((event) =>
+			event.type === "thread.event" && event.event.type === "turn.ended"
+				? [event.event.turnId]
+				: [],
+		),
+	);
+	if (ended.size === 0) return threads;
+	return threads.map((thread) => ({
+		...thread,
+		turns: thread.turns.filter(({ turnId }) => !ended.has(turnId)),
+	}));
+}
+
 /**
  * Keeps a client's state in step with the server: bootstraps, then applies realtime events. Channels resume by seq
  * after a drop, replaying what was missed; a first connection, or a gap older than a channel keeps, re-bootstraps
@@ -102,6 +122,9 @@ export function startSync(deps: Deps) {
 				devs: data.devs,
 				...(data.runningTurns
 					? { runningTurns: stillRunning(data.runningTurns, heard) }
+					: {}),
+				...(data.threads
+					? { threads: threadsStillRunning(data.threads, heard) }
 					: {}),
 				requestedAt,
 			});

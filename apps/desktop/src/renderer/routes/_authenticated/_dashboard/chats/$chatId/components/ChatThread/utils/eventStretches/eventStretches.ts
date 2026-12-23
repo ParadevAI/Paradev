@@ -1,10 +1,12 @@
-import type { Message, ThreadItem } from "@superset/chats-core";
+import type { Message, ThreadItem, ThreadStatus } from "@superset/chats-core";
 
 export interface EventCounts {
 	total: number;
 	handled: number;
 	/** Still being worked on. */
 	working: number;
+	/** Its thread starts when another finishes. */
+	waiting: number;
 	failed: number;
 }
 
@@ -13,7 +15,6 @@ export interface EventStretch {
 	key: string;
 	devId: string;
 	events: Message[];
-	counts: EventCounts;
 }
 
 export type ThreadRow = ThreadItem | EventStretch;
@@ -23,14 +24,28 @@ type MessageItem = Extract<ThreadItem, { kind: "message" }>;
 const isEvent = (item: ThreadItem | undefined): item is MessageItem =>
 	item?.kind === "message" && !!item.message.event;
 
-/** An event the Dev told the chat about is only in the total: the Dev's own message says the rest. */
-export function eventCounts(events: Message[]): EventCounts {
+/**
+ * An event the Dev told the chat about is only in the total: the Dev's own message says the rest. So is one whose
+ * thread waits for a person, or has nothing at work any more.
+ */
+export function eventCounts(
+	events: Message[],
+	threadStatusOf: (event: Message) => ThreadStatus | null = () => null,
+): EventCounts {
 	const count = (...statuses: Message["eventStatus"][]) =>
 		events.filter(({ eventStatus }) => statuses.includes(eventStatus)).length;
+	const open = events
+		.filter(({ eventStatus }) => !eventStatus)
+		.map(threadStatusOf);
+	const waiting = open.filter((status) => status === "waiting").length;
+	const working = open.filter(
+		(status) => status === null || status === "running",
+	).length;
 	return {
 		total: events.length,
 		handled: count("did", "skipped"),
-		working: count(undefined),
+		working,
+		waiting,
 		failed: count("failed"),
 	};
 }
@@ -71,7 +86,6 @@ export function foldEventStretches(items: ThreadItem[]): ThreadRow[] {
 			key: `events-${item.key}`,
 			devId: devId ?? "",
 			events,
-			counts: eventCounts(events),
 		});
 		i = end;
 	}

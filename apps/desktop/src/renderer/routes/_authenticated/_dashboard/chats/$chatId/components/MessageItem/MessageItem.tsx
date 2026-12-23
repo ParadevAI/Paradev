@@ -310,14 +310,16 @@ export const MessageItem = memo(function MessageItem({
 							</TooltipTrigger>
 							<TooltipContent>{formatDateTime(sentAt)}</TooltipContent>
 						</Tooltip>
-						<button
-							type="button"
-							aria-label={t({ message: "Reply" })}
-							className={ACTION}
-							onClick={() => actions.reply(message)}
-						>
-							<LuReply className="size-3.5" />
-						</button>
+						{!message.taskActivityId && (
+							<button
+								type="button"
+								aria-label={t({ message: "Reply" })}
+								className={ACTION}
+								onClick={() => actions.reply(message)}
+							>
+								<LuReply className="size-3.5" />
+							</button>
+						)}
 						{canEditMessage(state, message) && (
 							<button
 								type="button"

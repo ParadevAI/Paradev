@@ -1,7 +1,9 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { Task } from "@superset/chats-core";
 import type {
+	ApiDev,
 	ApiRunningTurn,
+	ApiThread,
 	RealtimeEvent,
 	SyncSignal,
 	TurnEndReason,
@@ -39,6 +41,8 @@ export interface LiveTurns {
 	 * server's note says why.
 	 */
 	failures: FailedTurn[];
+	/** The same for each thread where a Dev works, or could not finish; absent while there is none. */
+	threads?: Readonly<Record<string, LiveTurns>>;
 }
 
 export interface FailedTurn {
@@ -63,7 +67,13 @@ export interface QuietTurn {
 export type LiveAction =
 	| SyncSignal
 	| { type: "update"; turnId: string; update: SessionUpdate }
-	| { type: "stream"; turnId: string; stream: TurnStream };
+	| { type: "stream"; turnId: string; stream: TurnStream }
+	/** A thread as the server just gave it: its running turns show, and the others there are over. */
+	| {
+			type: "thread";
+			thread: Pick<ApiThread, "id" | "groupId" | "turns">;
+			requestedAt: number;
+	  };
 
 export const EMPTY_LIVE: LiveTurns = {
 	active: [],
@@ -339,14 +349,62 @@ function startFromBootstrap(
 	}));
 }
 
+const isEmpty = ({ active, quiet, failures }: LiveTurns) =>
+	active.length === 0 && quiet.length === 0 && failures.length === 0;
+
+/** Changes one thread's turns; a thread with nothing to show is dropped. */
+function changeThread(
+	state: LiveTurns,
+	threadId: string,
+	change: (turns: LiveTurns) => LiveTurns,
+): LiveTurns {
+	const before = state.threads?.[threadId] ?? EMPTY_LIVE;
+	const after = change(before);
+	if (after === before) return state;
+	const { [threadId]: _before, ...others } = state.threads ?? {};
+	return {
+		...state,
+		threads: isEmpty(after) ? others : { ...others, [threadId]: after },
+	};
+}
+
+const syncThread = (
+	state: LiveTurns,
+	{ id, groupId, turns }: Pick<ApiThread, "id" | "groupId" | "turns">,
+	requestedAt: number,
+	devs: Pick<ApiDev, "id" | "status">[] = [],
+): LiveTurns =>
+	changeThread(state, id, (live) =>
+		liveTurnsReducer(live, {
+			type: "bootstrapped",
+			devs,
+			runningTurns: turns
+				.filter(({ status }) => status === "running")
+				.map(({ turnId, devId }) => ({ turnId, devId, groupId })),
+			requestedAt,
+		}),
+	);
+
+/** The turns of one thread, as those of a chat. */
+export const threadTurns = (state: LiveTurns, threadId: string): LiveTurns =>
+	state.threads?.[threadId] ?? EMPTY_LIVE;
+
 /** The app's view of every Dev at work in its chats. Pure, so it's tested without sockets or React. */
 export function liveTurnsReducer(
 	state: LiveTurns,
 	action: LiveAction,
 ): LiveTurns {
 	switch (action.type) {
-		case "event":
-			return applyEvent(state, action.event, action.at);
+		case "event": {
+			const { event, at } = action;
+			return event.type === "thread.event"
+				? changeThread(state, event.threadId, (turns) =>
+						applyEvent(turns, event.event, at),
+					)
+				: applyEvent(state, event, at);
+		}
+		case "thread":
+			return syncThread(state, action.thread, action.requestedAt);
 		// Getting ready from now, and for a while a bootstrap that still finds the Dev at rest (its box not yet waking)
 		// doesn't end it: the turn is on its way.
 		case "first-turn":
@@ -376,15 +434,29 @@ export function liveTurnsReducer(
 				quiet.length === state.quiet.length ? state : { ...state, quiet },
 				(t) => t.since <= action.requestedAt && isOver(t),
 			);
-			return (action.runningTurns ?? []).reduce(
+			const inChats = (action.runningTurns ?? []).reduce(
 				(next, turn) => startFromBootstrap(next, turn, action.requestedAt),
 				settled,
+			);
+			return (action.threads ?? []).reduce(
+				(next, thread) =>
+					syncThread(next, thread, action.requestedAt, action.devs),
+				inChats,
 			);
 		}
 		case "update":
 		case "stream": {
 			const turn = state.active.find((t) => t.turnId === action.turnId);
-			if (!turn) return state;
+			if (!turn) {
+				const threadId = Object.entries(state.threads ?? {}).find(
+					([, { active }]) => active.some((t) => t.turnId === action.turnId),
+				)?.[0];
+				return threadId
+					? changeThread(state, threadId, (turns) =>
+							liveTurnsReducer(turns, action),
+						)
+					: state;
+			}
 			const stream =
 				action.type === "stream"
 					? action.stream
@@ -422,7 +494,10 @@ export function workingGroupIds(state: LiveTurns): Set<string> {
 export function workingOnTask(
 	state: LiveTurns,
 	task: Pick<Task, "chatId" | "assigneeDevId" | "status">,
+	/** The task's thread, where its Dev works on it when it has one. */
+	threadId?: string,
 ): boolean {
+	if (threadId) return threadTurns(state, threadId).active.length > 0;
 	return (
 		task.status === "in_progress" &&
 		!!task.assigneeDevId &&

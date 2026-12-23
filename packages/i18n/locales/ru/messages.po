@@ -1347,6 +1347,9 @@ msgstr "{name} ещё не установлен"
 msgid "{name} plugin"
 msgstr "Плагин {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} начинает эту ветку"
+
 msgid "{name} started working"
 msgstr "{name} начал работу"
 
@@ -1549,6 +1552,9 @@ msgstr "{restoredCount, plural, one {Изменения в # файле отме
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# событие выполняется} few {# события выполняются} many {# событий выполняются} other {# события выполняются}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# ветка выполняется} few {# ветки выполняются} many {# веток выполняются} other {# ветки выполняются}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Перезапустить # работающего агента} few {Перезапустить # работающих агента} many {Перезапустить # работающих агентов} other {Перезапустить # работающего агента}}"
 
@@ -1625,6 +1631,15 @@ msgstr "{threshold, plural, one {влит # PR агента} few {влито # P
 msgid "{title} (copy)"
 msgstr "{title} (копия)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} сохраняет память и правила и начинает с чистого разговора. Здесь можно работать, пока выполняются другие ветки."
+
+msgid "{title}, needs you"
+msgstr "{title}, ждёт вас"
+
+msgid "{title}, unread"
+msgstr "{title}, не прочитано"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} прерван"
 
@@ -1687,6 +1702,9 @@ msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} сейчас ограничивает загрузки. Подождите минуту и повторите попытку."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# ожидает} few {# ожидают} many {# ожидают} other {# ожидают}}"
 
 msgid "{waiting} Waiting"
 msgstr "Ожидают: {waiting}"
@@ -2092,6 +2110,9 @@ msgstr "Ключ задач — от 1 до 5 букв или цифр, перв
 
 msgid "a teammate"
 msgstr "участник команды"
+
+msgid "A trigger started this thread"
+msgstr "Эту ветку начал триггер"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Уникальный идентификатор организации (генерируется из названия)"
@@ -6747,6 +6768,9 @@ msgstr "Не удалось загрузить окружения. Повтор�
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Не удалось загрузить. Проверьте подключение и повторите попытку."
 
+msgid "Couldn't load more threads."
+msgstr "Не удалось загрузить другие ветки."
+
 msgid "Couldn't load pages"
 msgstr "Не удалось загрузить страницы"
 
@@ -6756,6 +6780,9 @@ msgstr "Не удалось загрузить комментарии ревью
 msgid "Couldn't load runs"
 msgstr "Не удалось загрузить запуски"
 
+msgid "Couldn't load the conversation."
+msgstr "Не удалось загрузить разговор."
+
 msgid "Couldn't load the Devs."
 msgstr "Не удалось загрузить список Dev."
 
@@ -6764,6 +6791,9 @@ msgstr "Не удалось загрузить события."
 
 msgid "Couldn't load the instructions."
 msgstr "Не удалось загрузить инструкции."
+
+msgid "Couldn't load the thread."
+msgstr "Не удалось загрузить ветку."
 
 msgid "Couldn't load the triggers."
 msgstr "Не удалось загрузить триггеры."
@@ -8295,6 +8325,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Готово"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Готово"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Готово — стиль чипа с рамкой, который используется в панели пресетов, теперь по умолчанию для всех подсказок, а скопированные переопределения удалены (итого −90 строк)."
 
@@ -8907,6 +8941,9 @@ msgstr "Все"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Все спорят, обобщается ли это. Сам спор — признак того, что уровень достигнут."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Эту ветку видят все в группе. Упомяните Dev, чтобы спросить его. Он может работать здесь, пока выполняются другие ветки."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Все в этой организации используют этот аккаунт."
@@ -12566,6 +12603,9 @@ msgstr "Загрузка ревью..."
 msgid "Loading terminal scripts..."
 msgstr "Загрузка скриптов терминала..."
 
+msgid "Loading the conversation"
+msgstr "Загрузка разговора"
+
 msgid "Loading usage history…"
 msgstr "Загрузка истории использования…"
 
@@ -13038,6 +13078,12 @@ msgstr "Объединение…"
 msgid "Mesh Gradient"
 msgstr "Mesh-градиент"
 
+msgid "Message {devName} about this task"
+msgstr "Сообщение для {devName} об этой задаче"
+
+msgid "Message {devName} in this thread"
+msgstr "Сообщение для {devName} в этой ветке"
+
 msgid "Message {name}…"
 msgstr "Сообщение для {name}…"
 
@@ -13055,6 +13101,12 @@ msgstr "Сообщение в канале"
 
 msgid "Message not found"
 msgstr "Сообщение не найдено"
+
+msgid "Message this thread"
+msgstr "Сообщение в этой ветке"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Сообщение в этой ветке или спросите @{askedName}"
 
 msgid "Message..."
 msgstr "Сообщение..."
@@ -13499,6 +13551,13 @@ msgstr "нужно обновить"
 msgid "Needs update"
 msgstr "Нужно обновить"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "ждёт вас"
+
+msgid "Needs you"
+msgstr "Ждёт вас"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Ждёт вас"
@@ -13660,6 +13719,15 @@ msgstr "Новый терминал"
 
 msgid "New Terminal"
 msgstr "Новый терминал"
+
+msgid "New thread"
+msgstr "Новая ветка"
+
+msgid "New thread in {title}"
+msgstr "Новая ветка в группе {title}"
+
+msgid "New thread with {title}"
+msgstr "Новая ветка с {title}"
 
 msgid "New view"
 msgstr "Новый вид"
@@ -14401,6 +14469,9 @@ msgstr "Темы не найдены."
 
 msgid "No themes were imported"
 msgstr "Ни одна тема не импортирована"
+
+msgid "No threads yet."
+msgstr "Веток пока нет."
 
 msgid "No token found. Try again."
 msgstr "Токен не найден. Попробуйте ещё раз."
@@ -15249,6 +15320,9 @@ msgstr "Открыть в {0}"
 msgid "Open in {app}"
 msgstr "Открыть в {app}"
 
+msgid "Open in a tab"
+msgstr "Открыть во вкладке"
+
 msgid "Open in Any IDE"
 msgstr "Открывайте в любой IDE"
 
@@ -15506,6 +15580,9 @@ msgstr "Открыть окно создания рабочей области"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Откройте новую рабочую область, чтобы увидеть каждый чат. Чат, который не был перенесён, остался в исходной рабочей области."
+
+msgid "Open the original"
+msgstr "Открыть оригинал"
 
 msgid "Open the original workspace"
 msgstr "Открыть исходную рабочую область"
@@ -19656,6 +19733,9 @@ msgstr "Собственный хостинг"
 msgid "Send"
 msgstr "Отправить"
 
+msgid "Send a message first, then add the files"
+msgstr "Сначала отправьте сообщение, затем добавьте файлы"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Отправьте приглашение в {organizationName}. Действует 48 часов."
 
@@ -21133,6 +21213,9 @@ msgstr "Запускает новую сессию в этой рабочей о
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Запустится с размером {label} при следующем пробуждении"
+
+msgid "Starts when one finishes"
+msgstr "Начнётся, когда завершится другая"
 
 msgid "State"
 msgstr "Состояние"
@@ -23042,8 +23125,14 @@ msgstr "Тщательные рассуждения"
 msgid "Thought for a few seconds"
 msgstr "Думал несколько секунд"
 
+msgid "Thread"
+msgstr "Ветка"
+
 msgid "Thread not found"
 msgstr "Ветка обсуждения не найдена"
+
+msgid "Threads"
+msgstr "Ветки"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три шага · затрагивает packages/ui и apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Без места"
 msgid "Unranked until {0} days carry usage."
 msgstr "Без рейтинга, пока не наберётся дней с активностью: {0}."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "не прочитано"
+
 msgid "Unresolve"
 msgstr "Снова открыть"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Ожидание вывода терминала завершено"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Ожидает"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Ожидание CPU {0}% последней минуты"
@@ -24638,6 +24735,9 @@ msgstr "Какую задачу вы решаете?"
 
 msgid "What shipped"
 msgstr "Что выпущено"
+
+msgid "What should {devName} do?"
+msgstr "Что нужно сделать {devName}?"
 
 msgid "What should run automatically?"
 msgstr "Что должно запускаться автоматически?"
@@ -25002,6 +25102,12 @@ msgstr "Напишите ответ"
 msgid "Write a reply…"
 msgstr "Напишите ответ…"
 
+msgid "Write about this task"
+msgstr "Напишите об этой задаче"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Напишите об этой задаче или спросите @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацию по той части, о которой все спрашивают…"
 
@@ -25224,6 +25330,9 @@ msgstr "Чтобы пользоваться интеграциями, нужно
 
 msgid "You should be a member of at least one team"
 msgstr "Вы должны состоять хотя бы в одной команде"
+
+msgid "You started this thread"
+msgstr "Вы начали эту ветку"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
@@ -25449,6 +25558,9 @@ msgstr "Подписка активна. Возможности нового т�
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Подписка будет пересчитана соответственно."
+
+msgid "Your task goes to the main chat"
+msgstr "Ваша задача отправляется в основной чат"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ваша команда может общаться с вашим агентом напрямую."

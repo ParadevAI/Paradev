@@ -27,6 +27,7 @@ interface TriggerPageProps {
 	onChanged: () => void;
 	onOpenTask: (taskId: string) => void;
 	onShowMessage: (messageId: string) => void;
+	onOpenThread?: (threadId: string) => void;
 	onTellDev?: (text: string) => void;
 	onBack: () => void;
 	onClose: () => void;
@@ -41,6 +42,7 @@ export function TriggerPage({
 	onChanged,
 	onOpenTask,
 	onShowMessage,
+	onOpenThread,
 	onTellDev,
 	onBack,
 	onClose,
@@ -132,6 +134,7 @@ export function TriggerPage({
 						subscribe={subscribe}
 						onOpenTask={onOpenTask}
 						onShowMessage={onShowMessage}
+						onOpenThread={onOpenThread}
 					/>
 				</div>
 			</div>

@@ -32,6 +32,7 @@ describe("isPublicRoute", () => {
 		"/environments/environment-123",
 		"/page",
 		"/page/my-published-page",
+		"/chats/group-123/threads/thread-123",
 		"/robots.txt",
 	])("allows the exact public route or its children: %s", (pathname: string) => {
 		expect(isPublicRoute(pathname)).toBe(true);
@@ -53,6 +54,10 @@ describe("isPublicRoute", () => {
 		"/workspaces-list",
 		"/environmentsy",
 		"/pages",
+		"/chats",
+		"/chats/group-123",
+		"/chats/group-123/threads",
+		"/chats/group-123/threads/thread-123/settings",
 	])("keeps sibling routes protected: %s", (pathname: string) => {
 		expect(isPublicRoute(pathname)).toBe(false);
 	});

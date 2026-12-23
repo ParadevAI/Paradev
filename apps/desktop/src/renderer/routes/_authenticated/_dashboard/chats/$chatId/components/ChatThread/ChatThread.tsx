@@ -1,11 +1,12 @@
 import {
 	type ChatState,
-	messagesOf,
+	messagesAndThreadEvents,
 	toThreadItems,
 } from "@superset/chats-core";
 import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
+import { cn } from "@superset/ui/utils";
 import {
 	Fragment,
 	type ReactNode,
@@ -15,7 +16,7 @@ import {
 	useRef,
 } from "react";
 import { LuLoader } from "react-icons/lu";
-import type { MessageHighlight } from "../ChatScreen/hooks/useMessageJump";
+import type { MessageHighlight } from "../../hooks/useMessageJump";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
 import { EventLine } from "./components/EventLine";
@@ -33,6 +34,8 @@ interface ChatThreadProps {
 	highlight: MessageHighlight | null;
 	actions: MessageActions;
 	onLoadOlder: () => void;
+	/** Shown above everything, however much of the history is loaded. */
+	top?: ReactNode;
 	/** Shown above the oldest message once the whole history is loaded. */
 	intro: ReactNode;
 	/** Devs at work in this chat, shown after the newest message. */
@@ -60,6 +63,7 @@ export function ChatThread({
 	highlight,
 	actions,
 	onLoadOlder,
+	top,
 	intro,
 	working,
 	live,
@@ -67,7 +71,10 @@ export function ChatThread({
 	showsWork,
 	onLoadOlderWork,
 }: ChatThreadProps) {
-	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
+	const messages = useMemo(
+		() => messagesAndThreadEvents(state, chatId),
+		[state, chatId],
+	);
 	const rows = useMemo(
 		() =>
 			foldEventStretches(
@@ -152,7 +159,13 @@ export function ChatThread({
 			}}
 			className="min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
 		>
-			<div className="mx-auto w-full max-w-[720px]">
+			<div
+				className={cn(
+					"mx-auto w-full max-w-[720px]",
+					rows.length === 0 && "flex min-h-full flex-col",
+				)}
+			>
+				{top}
 				{older.hasMore ? (
 					<div
 						ref={sentinelRef}

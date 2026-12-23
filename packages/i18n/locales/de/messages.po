@@ -1347,6 +1347,9 @@ msgstr "{name} ist noch nicht installiert"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} hat diesen Thread gestartet"
+
 msgid "{name} started working"
 msgstr "{name} hat mit der Arbeit begonnen"
 
@@ -1549,6 +1552,9 @@ msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht
 msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, one {# Ereignis läuft} other {# Ereignisse laufen}}"
 
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# Thread läuft} other {# Threads laufen}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {# laufenden Agenten neu starten} other {# laufende Agenten neu starten}}"
 
@@ -1625,6 +1631,15 @@ msgstr "{threshold, plural, one {# Agenten-PR gemergt} other {# Agenten-PRs geme
 msgid "{title} (copy)"
 msgstr "{title} (Kopie)"
 
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} behält Gedächtnis und Regeln und beginnt mit einer leeren Unterhaltung. Hier kann gearbeitet werden, während andere Threads laufen."
+
+msgid "{title}, needs you"
+msgstr "{title}, braucht dich"
+
+msgid "{title}, unread"
+msgstr "{title}, ungelesen"
+
 msgid "{toolName} interrupted"
 msgstr "{toolName} unterbrochen"
 
@@ -1687,6 +1702,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} begrenzt gerade die Downloads. Warte eine Minute und versuche es erneut."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# wartet} other {# warten}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} ausstehend"
@@ -2092,6 +2110,9 @@ msgstr "Ein Aufgabenschlüssel hat 1 bis 5 Buchstaben oder Ziffern und beginnt m
 
 msgid "a teammate"
 msgstr "ein Teammitglied"
+
+msgid "A trigger started this thread"
+msgstr "Ein Trigger hat diesen Thread gestartet"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Eine eindeutige Kennung für deine Organisation (automatisch aus dem Namen erzeugt)"
@@ -6747,6 +6768,9 @@ msgstr "Umgebungen konnten nicht geladen werden. Erneut versuchen"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
 
+msgid "Couldn't load more threads."
+msgstr "Weitere Threads konnten nicht geladen werden."
+
 msgid "Couldn't load pages"
 msgstr "Seiten konnten nicht geladen werden"
 
@@ -6756,6 +6780,9 @@ msgstr "Review-Kommentare konnten nicht geladen werden"
 msgid "Couldn't load runs"
 msgstr "Ausführungen konnten nicht geladen werden"
 
+msgid "Couldn't load the conversation."
+msgstr "Die Unterhaltung konnte nicht geladen werden."
+
 msgid "Couldn't load the Devs."
 msgstr "Die Devs konnten nicht geladen werden."
 
@@ -6764,6 +6791,9 @@ msgstr "Die Ereignisse konnten nicht geladen werden."
 
 msgid "Couldn't load the instructions."
 msgstr "Die Anweisungen konnten nicht geladen werden."
+
+msgid "Couldn't load the thread."
+msgstr "Der Thread konnte nicht geladen werden."
 
 msgid "Couldn't load the triggers."
 msgstr "Die Auslöser konnten nicht geladen werden."
@@ -8295,6 +8325,10 @@ msgctxt "task status"
 msgid "Done"
 msgstr "Erledigt"
 
+msgctxt "threads"
+msgid "Done"
+msgstr "Fertig"
+
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Fertig — der umrandete Chip-Stil aus der Presets-Leiste ist jetzt Standard für jeden Tooltip, und die kopierten Überschreibungen sind entfernt (netto −90 Zeilen)."
 
@@ -8907,6 +8941,9 @@ msgstr "Alle"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Alle streiten darüber, ob sich das verallgemeinern lässt. Genau dieser Streit ist das Zeichen, dass die Stufe erreicht wurde."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Alle in der Gruppe sehen diesen Thread. Erwähne einen Dev, um ihn zu fragen. Er kann hier arbeiten, während andere Threads laufen."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Alle in dieser Organisation nutzen dieses Konto."
@@ -12566,6 +12603,9 @@ msgstr "Review wird geladen..."
 msgid "Loading terminal scripts..."
 msgstr "Terminal-Skripte werden geladen..."
 
+msgid "Loading the conversation"
+msgstr "Unterhaltung wird geladen"
+
 msgid "Loading usage history…"
 msgstr "Nutzungsverlauf wird geladen…"
 
@@ -13038,6 +13078,12 @@ msgstr "Wird zusammengeführt…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Nachricht an {devName} zu dieser Aufgabe"
+
+msgid "Message {devName} in this thread"
+msgstr "Nachricht an {devName} in diesem Thread"
+
 msgid "Message {name}…"
 msgstr "Nachricht an {name}…"
 
@@ -13055,6 +13101,12 @@ msgstr "Nachricht im Channel"
 
 msgid "Message not found"
 msgstr "Nachricht nicht gefunden"
+
+msgid "Message this thread"
+msgstr "Nachricht in diesem Thread"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Nachricht in diesem Thread oder frag @{askedName}"
 
 msgid "Message..."
 msgstr "Nachricht..."
@@ -13499,6 +13551,13 @@ msgstr "Update nötig"
 msgid "Needs update"
 msgstr "Update nötig"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "braucht dich"
+
+msgid "Needs you"
+msgstr "Braucht dich"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Wartet auf dich"
@@ -13660,6 +13719,15 @@ msgstr "Neues Terminal"
 
 msgid "New Terminal"
 msgstr "Neues Terminal"
+
+msgid "New thread"
+msgstr "Neuer Thread"
+
+msgid "New thread in {title}"
+msgstr "Neuer Thread in {title}"
+
+msgid "New thread with {title}"
+msgstr "Neuer Thread mit {title}"
 
 msgid "New view"
 msgstr "Neue Ansicht"
@@ -14401,6 +14469,9 @@ msgstr "Keine Themes gefunden."
 
 msgid "No themes were imported"
 msgstr "Es wurden keine Themes importiert"
+
+msgid "No threads yet."
+msgstr "Noch keine Threads."
 
 msgid "No token found. Try again."
 msgstr "Kein Token gefunden. Versuche es erneut."
@@ -15249,6 +15320,9 @@ msgstr "In {0} öffnen"
 msgid "Open in {app}"
 msgstr "In {app} öffnen"
 
+msgid "Open in a tab"
+msgstr "In einem Tab öffnen"
+
 msgid "Open in Any IDE"
 msgstr "In jeder IDE öffnen"
 
@@ -15506,6 +15580,9 @@ msgstr "Den Dialog für einen neuen Arbeitsbereich öffnen"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Öffne den neuen Arbeitsbereich, um jeden Chat zu sehen. Ein Chat, der nicht verschoben wurde, ist noch im ursprünglichen Arbeitsbereich."
+
+msgid "Open the original"
+msgstr "Original öffnen"
 
 msgid "Open the original workspace"
 msgstr "Ursprünglichen Arbeitsbereich öffnen"
@@ -19656,6 +19733,9 @@ msgstr "Selbst gehostet"
 msgid "Send"
 msgstr "Senden"
 
+msgid "Send a message first, then add the files"
+msgstr "Sende zuerst eine Nachricht und füge dann die Dateien hinzu"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Sende eine Einladung zu {organizationName}. Läuft in 48 Stunden ab."
 
@@ -21133,6 +21213,9 @@ msgstr "Startet eine frische Sitzung in diesem Arbeitsbereich"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Startet beim nächsten Aufwachen mit {label}"
+
+msgid "Starts when one finishes"
+msgstr "Startet, wenn ein anderer fertig ist"
 
 msgid "State"
 msgstr "Status"
@@ -23042,8 +23125,14 @@ msgstr "Gründliches Reasoning"
 msgid "Thought for a few seconds"
 msgstr "Ein paar Sekunden nachgedacht"
 
+msgid "Thread"
+msgstr "Thread"
+
 msgid "Thread not found"
 msgstr "Thread nicht gefunden"
+
+msgid "Threads"
+msgstr "Threads"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Drei Schritte · betrifft packages/ui und apps/desktop"
@@ -23710,6 +23799,10 @@ msgstr "Ohne Rang"
 msgid "Unranked until {0} days carry usage."
 msgstr "Ohne Rang, bis {0} Tage Nutzung aufweisen."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "ungelesen"
+
 msgid "Unresolve"
 msgstr "Wieder öffnen"
 
@@ -24345,6 +24438,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Auf Terminalausgabe gewartet"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Wartet"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Wartet {0} % der letzten Minute auf die CPU"
@@ -24638,6 +24735,9 @@ msgstr "Welches Problem willst du lösen?"
 
 msgid "What shipped"
 msgstr "Was ausgeliefert wurde"
+
+msgid "What should {devName} do?"
+msgstr "Was soll {devName} tun?"
 
 msgid "What should run automatically?"
 msgstr "Was soll automatisch laufen?"
@@ -25002,6 +25102,12 @@ msgstr "Antwort schreiben"
 msgid "Write a reply…"
 msgstr "Antwort schreiben…"
 
+msgid "Write about this task"
+msgstr "Schreib etwas zu dieser Aufgabe"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Schreib etwas zu dieser Aufgabe oder frag @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Doku für den Teil schreiben, nach dem alle fragen…"
 
@@ -25224,6 +25330,9 @@ msgstr "Du musst Teil einer Organisation sein, um Integrationen zu nutzen."
 
 msgid "You should be a member of at least one team"
 msgstr "Du musst Mitglied in mindestens einem Team sein"
+
+msgid "You started this thread"
+msgstr "Du hast diesen Thread gestartet"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
@@ -25449,6 +25558,9 @@ msgstr "Dein Abonnement ist aktiv. Die Funktionen deines neuen Plans sind einsat
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Dein Abo wird entsprechend angepasst."
+
+msgid "Your task goes to the main chat"
+msgstr "Deine Aufgabe geht in den Hauptchat"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Dein Team kann direkt mit deinem Agenten sprechen."
