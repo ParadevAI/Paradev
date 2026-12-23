@@ -5,7 +5,7 @@ import { publishChats } from "../publish";
 
 /**
  * Where in a chat something is: in one of its threads, or in its main conversation when `threadId` is null.
- * People and the API call a thread a session; `chats.sessions` holds a Dev's memory of one.
+ * `chats.sessions` is not that: it holds a Dev's memory of one.
  */
 export interface Place {
 	groupId: string;
@@ -29,8 +29,8 @@ export const inPlace = (
 	) as SQL;
 
 /**
- * Sends an event of a place to the chat's sockets. One of a thread goes inside a `session.event`, which apps from
- * before sessions drop: they would show it in the main conversation.
+ * Sends an event of a place to the chat's sockets. One of a thread goes inside a `thread.event`, which apps from
+ * before threads drop: they would show it in the main conversation.
  */
 export function publishIn(
 	place: Place,
@@ -42,7 +42,7 @@ export function publishIn(
 		chatsGroupChannel(groupId),
 		threadId === null
 			? event
-			: { type: "session.event", groupId, sessionId: threadId, event },
+			: { type: "thread.event", groupId, threadId, event },
 		options,
 	);
 }

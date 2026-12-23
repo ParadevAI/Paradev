@@ -85,16 +85,16 @@ export interface ApiGroupDev {
 }
 
 /** A conversation of its own in a chat, which every member can open: one a person started, a task's, or a trigger's. */
-export interface ApiSession {
+export interface ApiThread {
 	id: string;
 	groupId: string;
-	/** Null for a task's session, which goes by the task's title. */
+	/** Null for a task's thread, which goes by the task's title. */
 	title: string | null;
 	taskId: string | null;
 	automationId: string | null;
 	/** The event that opened it. */
 	automationRunId: string | null;
-	/** The Dev that answers without a mention; null in a task's session, where the task's Dev does, and when nobody does. */
+	/** The Dev that answers without a mention; null in a task's thread, where the task's Dev does, and when nobody does. */
 	devId: string | null;
 	createdBy: string | null;
 	createdByDevId: string | null;
@@ -104,27 +104,27 @@ export interface ApiSession {
 	turns: { turnId: string; devId: string; status: "queued" | "running" }[];
 	/** The open questions in it, and whom each is for; null is anyone. */
 	questions: { id: string; forUserId: string | null }[];
-	/** The viewer's unread messages, up to 99; 0 in a session they never opened. */
+	/** The viewer's unread messages, up to 99; 0 in a thread they never opened. */
 	unread: number;
 }
 
-/** A page of a chat's sessions, the one used last first. */
-export interface ApiSessionPage {
-	sessions: ApiSession[];
+/** A page of a chat's threads, the one used last first. */
+export interface ApiThreadPage {
+	threads: ApiThread[];
 	hasMore: boolean;
 }
 
-/** What starting a session returns: it, and the message that opened it. */
-export interface StartedSession {
-	session: ApiSession;
+/** What starting a thread returns: it, and the message that opened it. */
+export interface StartedThread {
+	thread: ApiThread;
 	message: ApiMessage;
 	ambiguousMentions?: string[];
 }
 
-/** How far the viewer has read a session. */
-export interface ApiSessionRead {
+/** How far the viewer has read a thread. */
+export interface ApiThreadRead {
 	groupId: string;
-	sessionId: string;
+	threadId: string;
 	messageId: string;
 	/** The read message's time, which orders reads. */
 	messageAt: string;
@@ -133,8 +133,8 @@ export interface ApiSessionRead {
 export interface ApiMessage {
 	id: string;
 	groupId: string;
-	/** The session it is in; absent in the chat's main conversation. */
-	sessionId?: string;
+	/** The thread it is in; absent in the chat's main conversation. */
+	threadId?: string;
 	authorId: string | null;
 	authorDevId: string | null;
 	text: string;
@@ -348,8 +348,8 @@ export interface Bootstrap {
 	briefs?: ApiChatBrief[];
 	/** The turns running now in the person's chats, so an app that just started can follow them; absent from older servers. */
 	runningTurns?: ApiRunningTurn[];
-	/** Each chat's latest sessions, the one used last first; absent while the viewer's organization has none. */
-	sessions?: ApiSession[];
+	/** Each chat's latest threads, the one used last first; absent while the viewer's organization has none. */
+	threads?: ApiThread[];
 }
 
 /** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
@@ -629,16 +629,16 @@ export type TurnEndReason =
 
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
-	| { type: "session.created"; session: ApiSession }
-	/** What happened in a session. Apps from before sessions drop it: they would show it in the main conversation. */
+	| { type: "thread.created"; thread: ApiThread }
+	/** What happened in a thread. Apps from before threads drop it: they would show it in the main conversation. */
 	| {
-			type: "session.event";
+			type: "thread.event";
 			groupId: string;
-			sessionId: string;
+			threadId: string;
 			event: RealtimeEvent;
 	  }
-	/** On the user's channel: they read a session on some device. */
-	| { type: "session.read"; read: ApiSessionRead }
+	/** On the user's channel: they read a thread on some device. */
+	| { type: "thread.read"; read: ApiThreadRead }
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
 	| ({ type: "message.created"; endsTurn?: boolean } & SentMessage)
 	/** Only the message goes: a task or app it carried stays. */

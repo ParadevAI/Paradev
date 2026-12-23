@@ -147,7 +147,7 @@ export const toMessage = (
 ): ApiMessage => ({
 	id: message.id,
 	groupId: message.groupId,
-	...(message.threadId ? { sessionId: message.threadId } : {}),
+	...(message.threadId ? { threadId: message.threadId } : {}),
 	authorId: message.authorId,
 	authorDevId: message.authorAgentId,
 	text: message.text,

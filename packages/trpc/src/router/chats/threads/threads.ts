@@ -1,5 +1,5 @@
 import { plainText, renderMentions } from "@superset/chats-core";
-import type { ApiSession } from "@superset/chats-sync";
+import type { ApiThread } from "@superset/chats-sync";
 import { db, dbWs } from "@superset/db/client";
 import {
 	chatsMessages,
@@ -51,7 +51,7 @@ export async function threadNote(threadId: string): Promise<string> {
 		.leftJoin(tasks, eq(tasks.id, chatsThreads.taskId))
 		.where(eq(chatsThreads.id, threadId));
 	const title = thread?.title ?? thread?.task ?? "";
-	return `This is a session of the chat: "${title}". What you post goes to the session, and people read it there. You remember only this session here, not the main chat or its other sessions.`;
+	return `This is a thread of the chat: "${title}". What you post goes to the thread, and people read it there. You remember only this thread here, not the main chat or its other threads.`;
 }
 
 /** A thread's name, from the first line of what was said to open it. */
@@ -127,7 +127,7 @@ export async function touchThread({ threadId }: Pick<Place, "threadId">) {
 }
 
 /** What every member sees of a new thread: nothing ran in it yet. */
-export const newSessionView = (thread: ThreadRow): ApiSession => ({
+export const newThreadView = (thread: ThreadRow): ApiThread => ({
 	id: thread.id,
 	groupId: thread.groupId,
 	title: thread.title,
@@ -145,11 +145,11 @@ export const newSessionView = (thread: ThreadRow): ApiSession => ({
 });
 
 /** The threads with what is going on in them now, for one person. Only a thread they have read before counts as unread. */
-export async function sessionViews(
+export async function threadViews(
 	threads: ThreadRow[],
 	userId: string,
 	now = new Date(),
-): Promise<ApiSession[]> {
+): Promise<ApiThread[]> {
 	if (threads.length === 0) return [];
 	const ids = threads.map((thread) => thread.id);
 	const fresh = new Date(now.getTime() - STALE_TURN_MS);
@@ -206,7 +206,7 @@ export async function sessionViews(
 			.groupBy(chatsThreadReads.threadId),
 	]);
 	return threads.map((thread) => ({
-		...newSessionView(thread),
+		...newThreadView(thread),
 		turns: turns
 			.filter((turn) => turn.threadId === thread.id)
 			.map((turn) => ({
