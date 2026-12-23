@@ -180,6 +180,8 @@ export const chatsAgentPlugins = chatsSchema.table(
 		/** The Dev's group. */
 		groupId: uuid("group_id").notNull(),
 		userId: uuid("user_id").notNull(),
+		/** The member's `connections` that they agreed to: one they connect later is not among them. */
+		connectionIds: uuid("connection_ids").array().notNull(),
 		createdAt: createdAt(),
 	},
 	(t) => [
