@@ -43,7 +43,8 @@ const { memoryBoxes } = await import("../turns/scripted");
 const { memorySessionLogs } = await import("../turns/session-logs");
 const { openSession } = await import("../turns/sessions");
 const { currentThreads, findThread } = await import("../threads/threads");
-const { fireTask } = await import("./chat-tasks");
+const { devActor, fireTask, updateChatTask } = await import("./chat-tasks");
+const { findChatTask } = await import("./task-store");
 
 type TurnDeps = import("../turns/engine").TurnDeps;
 
@@ -95,6 +96,18 @@ beforeAll(async () => {
 			createdAt: new Date(),
 		});
 	}
+});
+
+/** The group of the tests that hand a task over: its own Dev, and the owner's. */
+let shared: { groupId: string; groupsDev: string; ownersDev: string };
+
+beforeAll(async () => {
+	const [{ group, dev }, { dev: owned }] = await Promise.all([
+		newGroup("Shared"),
+		newDev("Second"),
+	]);
+	await owner.chats.addDevToGroup({ groupId: group.id, devId: owned.id });
+	shared = { groupId: group.id, groupsDev: dev.id, ownersDev: owned.id };
 });
 
 beforeEach(() => {
@@ -372,12 +385,10 @@ test("a comment from a released app is stored once, on the task, and its turn ru
 });
 
 test("with a new assignee the thread stays, the Dev before stops, and the new one starts from the thread", async () => {
-	const { group, dev: first } = await newGroup("Handover");
-	const { dev: second } = await newDev("Second");
-	await owner.chats.addDevToGroup({ groupId: group.id, devId: second.id });
-	const taskId = await newTask(group.id, {
+	const { groupId, groupsDev: first, ownersDev: second } = shared;
+	const taskId = await newTask(groupId, {
 		title: "Plan the trip",
-		assignee: first.id,
+		assignee: first,
 	});
 	const thread = await threadAbout(taskId);
 	const { turn: before } = await beginTurn();
@@ -385,73 +396,55 @@ test("with a new assignee the thread stays, the Dev before stops, and the new on
 		{ ...before, turnId: before.id },
 		{ text: "Trains are booked.", endsTurn: false },
 	);
-	const [question] = await db
-		.insert(chatsQuestions)
-		.values({
-			groupId: group.id,
-			threadId: thread.id,
-			agentId: first.id,
-			taskId,
-			kind: "input",
-			title: "Which hotel?",
-			turnWaiting: false,
-			expiresAt: new Date(Date.now() + 60_000),
-		})
-		.returning();
-
-	await owner.chats.updateTask({ taskId, patch: { assignee: second.id } });
+	await owner.chats.updateTask({ taskId, patch: { assignee: second } });
 	expect(await turnRow(before.id)).toMatchObject({
 		superseded: true,
 		stopReason: "cancelled",
 	});
 	await finishTurn(deps, before.id, { timedOut: false });
-	const [closed] = await db
-		.select({ status: chatsQuestions.status })
-		.from(chatsQuestions)
-		.where(eq(chatsQuestions.id, question?.id ?? ""));
-	expect(closed?.status).toBe("cancelled");
-
-	const [asked] = await personSays(thread, "Is it done?");
-	expect(asked?.agentId).toBe(second.id);
 	const [next] = await db
 		.select()
 		.from(chatsTurns)
-		.where(
-			and(eq(chatsTurns.taskId, taskId), eq(chatsTurns.agentId, second.id)),
-		);
+		.where(and(eq(chatsTurns.taskId, taskId), eq(chatsTurns.agentId, second)));
 	expect(next?.threadId).toBe(thread.id);
 	startedTurns.push(next?.id ?? "");
-	const { text, recent } = await runTurn("All planned.");
+	const { text, recent } = await beginTurn();
 	expect(text).toContain(`Task: ${taskId} "Plan the trip"`);
 	expect(recent).toContainEqual({
 		line: expect.stringContaining("Trains are booked."),
 		seen: false,
 	});
 	expect(await threadsAbout(taskId)).toHaveLength(1);
-	const task = (await owner.chats.taskActivity({ taskId })).activity.at(-1);
-	expect(task).toMatchObject({
-		kind: "done",
-		actor: { kind: "dev", id: second.id },
-	});
 });
 
-test("a Dev whose task goes to a person or to nobody stops, and the task is not done", async () => {
-	for (const assignee of ["me", null]) {
-		const { group, dev } = await newGroup("Taken back");
-		const taskId = await newTask(group.id, {
+test("after a handover the new Dev answers in the thread, without a mention", async () => {
+	const { groupId, groupsDev: first, ownersDev: second } = shared;
+	const taskId = await newTask(groupId, { title: "Pack", assignee: first });
+	await owner.chats.updateTask({ taskId, patch: { assignee: second } });
+	const asked = await personSays(await threadAbout(taskId), "Is it done?");
+	expect(asked.map((turn) => turn.agentId)).toEqual([second]);
+});
+
+for (const [to, assignee] of [
+	["a person", "me"],
+	["nobody", null],
+] as const)
+	test(`a Dev whose task goes to ${to} stops, and the task is not done`, async () => {
+		const { groupId, groupsDev: devId } = shared;
+		const taskId = await newTask(groupId, {
 			title: "Write the invite",
-			assignee: dev.id,
+			assignee: devId,
 		});
 		const thread = await threadAbout(taskId);
 		const { turn: running } = await beginTurn();
 		const [waiting] = await personSays(thread, "Keep it short");
-		expect(waiting).toMatchObject({ agentId: dev.id, status: "queued" });
+		expect(waiting).toMatchObject({ agentId: devId, status: "queued" });
 		const [question] = await db
 			.insert(chatsQuestions)
 			.values({
-				groupId: group.id,
+				groupId,
 				threadId: thread.id,
-				agentId: dev.id,
+				agentId: devId,
 				kind: "input",
 				title: "How short?",
 				turnWaiting: false,
@@ -475,37 +468,88 @@ test("a Dev whose task goes to a person or to nobody stops, and the task is not 
 		await finishTurn(deps, running.id, { timedOut: false });
 		const { activity } = await owner.chats.taskActivity({ taskId });
 		expect(activity.at(-1)?.kind).toBe("assigned");
-	}
+	});
+
+test("a Dev that gives its task to a person in its turn ends that turn itself: its last message is in the thread, and the task is not done", async () => {
+	const { groupId, groupsDev } = shared;
+	const taskId = await newTask(groupId, {
+		title: "Sign the lease",
+		assignee: groupsDev,
+	});
+	const thread = await threadAbout(taskId);
+	const { turn } = await beginTurn();
+	const [waiting] = await personSays(thread, "Any news?");
+
+	const actor = await devActor({
+		agentId: groupsDev,
+		turnId: turn.id,
+		userId: OWNER,
+	});
+	await updateChatTask(deps, actor, taskId, { assignee: OWNER });
+	expect((await turnRow(waiting?.id)).superseded).toBe(true);
+	await settleFunctionTurn(deps, turn.id, { answer: "Only you can sign it." });
+	await finishTurn(deps, turn.id, { timedOut: false });
+
+	expect(await said(thread.id)).toEqual(["Any news?", "Only you can sign it."]);
+	expect((await findChatTask(taskId))?.status).toBe("in_progress");
+	const { activity } = await owner.chats.taskActivity({ taskId });
+	expect(activity.at(-1)).toMatchObject({
+		kind: "progress",
+		text: "Only you can sign it.",
+	});
+});
+
+test("a Dev that gives its task to the group's Dev in its turn: that one starts, and a failure of that turn leaves the status", async () => {
+	const { groupId, ownersDev: first, groupsDev: second } = shared;
+	const taskId = await newTask(groupId, {
+		title: "Book the hall",
+		assignee: first,
+	});
+	const { turn } = await beginTurn();
+	startedTurns.length = 0;
+
+	const actor = await devActor({
+		agentId: first,
+		turnId: turn.id,
+		userId: OWNER,
+	});
+	await updateChatTask(deps, actor, taskId, { assignee: second });
+	expect(startedTurns).toHaveLength(1);
+	expect(await turnRow()).toMatchObject({ taskId, agentId: second });
+
+	await settleFunctionTurn(deps, turn.id, { error: "the model failed" });
+	await finishTurn(deps, turn.id, { timedOut: false });
+	expect((await findChatTask(taskId))?.status).toBe("in_progress");
 });
 
 test("a task started early and handed to another Dev before its time starts with that Dev at its time", async () => {
-	const { group, dev: first } = await newGroup("Early");
-	const { dev: second } = await newDev("Later");
-	await owner.chats.addDevToGroup({ groupId: group.id, devId: second.id });
+	const { groupId, groupsDev: first, ownersDev: second } = shared;
 	const at = new Date(Date.now() + 60 * 60_000);
-	const taskId = await newTask(group.id, {
+	const taskId = await newTask(groupId, {
 		title: "Send the report",
-		assignee: first.id,
+		assignee: first,
 		scheduledAt: at.toISOString(),
 	});
 	await owner.chats.startTask({ taskId });
 	const { turn: early } = await beginTurn();
 	startedTurns.length = 0;
 
-	await owner.chats.updateTask({ taskId, patch: { assignee: second.id } });
+	await owner.chats.updateTask({ taskId, patch: { assignee: second } });
 	expect(await turnRow(early.id)).toMatchObject({ superseded: true });
 	expect(startedTurns).toEqual([]);
 
-	await finishTurn(deps, early.id, { timedOut: false });
 	const later = new Date(at.getTime() + 1_000);
 	deps.now = () => later;
 	await fireTask(deps, taskId, 1, later);
 	expect(startedTurns).toHaveLength(1);
-	expect(await turnRow()).toMatchObject({ taskId, agentId: second.id });
-	expect(await saidInMain(group.id)).toEqual(["Added a task: Send the report"]);
+	expect(await turnRow()).toMatchObject({ taskId, agentId: second });
+	const cards = (await saidInMain(groupId)).filter((text) =>
+		text.includes("Send the report"),
+	);
+	expect(cards).toEqual(["Added a task: Send the report"]);
 });
 
-test("in a group the thread of a person's task needs a mention, the task's Dev answers without, and in a 1:1 its Dev always answers", async () => {
+test("in a group the thread of a person's task needs a mention, and the task's Dev answers without", async () => {
 	const { group, dev } = await newGroup("Answers");
 	const mine = await newTask(group.id, { title: "Call mum", assignee: "me" });
 	const thread = await owner.chats.threads.ofTask({
@@ -523,7 +567,9 @@ test("in a group the thread of a person's task needs a mention, the task's Dev a
 	const its = await newTask(group.id, { title: "Tidy", assignee: dev.id });
 	const [answers] = await personSays(await threadAbout(its), "How far?");
 	expect(answers?.agentId).toBe(dev.id);
+});
 
+test("in a 1:1 its Dev always answers in the thread of a person's task", async () => {
 	const direct = await newDev("Direct");
 	const own = await newTask(direct.group.id, { title: "Run", assignee: "me" });
 	const ownThread = await owner.chats.threads.ofTask({
@@ -555,32 +601,44 @@ test("a Dev's reminder is posted in the main chat, and its work on it runs in th
 	]);
 });
 
-test("a reminder is posted once for each time it is due, also when the task starts again or changes hands", async () => {
-	const { group, dev: first } = await newGroup("Once");
-	const { dev: second } = await newDev("Other");
-	await owner.chats.addDevToGroup({ groupId: group.id, devId: second.id });
-	const reminders = async () =>
-		(await saidInMain(group.id)).filter((text) => text.startsWith("Reminder"))
-			.length;
+const reminders = async (title: string) =>
+	(await saidInMain(shared.groupId)).filter((text) =>
+		text.startsWith(`Reminder: ${title}`),
+	).length;
+
+/** A reminder for the group's Dev whose time has just come. */
+async function dueReminder(title: string) {
 	const at = new Date(Date.now() + 60 * 60_000);
-	const taskId = await newTask(group.id, {
-		title: "Pay the rent",
-		assignee: first.id,
+	const taskId = await newTask(shared.groupId, {
+		title,
+		assignee: shared.groupsDev,
 		scheduledAt: at.toISOString(),
 		remind: true,
 	});
 	const later = new Date(at.getTime() + 1_000);
 	deps.now = () => later;
 	await fireTask(deps, taskId, 0, later);
-	expect(await reminders()).toBe(1);
-	await runTurn("Paid.");
+	expect(await reminders(title)).toBe(1);
+	return { taskId, at };
+}
 
-	await owner.chats.updateTask({ taskId, patch: { status: "todo" } });
+test("a reminder is not posted again when the task starts again", async () => {
+	const { taskId } = await dueReminder("Water the lawn");
 	await owner.chats.startTask({ taskId });
-	await owner.chats.updateTask({ taskId, patch: { assignee: second.id } });
-	await owner.chats.startTask({ taskId });
-	expect(await reminders()).toBe(1);
+	expect(await reminders("Water the lawn")).toBe(1);
+});
 
+test("a reminder is not posted again when the task changes hands", async () => {
+	const { taskId } = await dueReminder("Pay the rent");
+	await owner.chats.updateTask({
+		taskId,
+		patch: { assignee: shared.ownersDev },
+	});
+	expect(await reminders("Pay the rent")).toBe(1);
+});
+
+test("a reminder set to a new time is posted again when that time comes", async () => {
+	const { taskId, at } = await dueReminder("Call the bank");
 	const next = new Date(at.getTime() + 60 * 60_000);
 	await owner.chats.updateTask({
 		taskId,
@@ -590,10 +648,10 @@ test("a reminder is posted once for each time it is due, also when the task star
 		.select({ version: chatsTasks.scheduleVersion })
 		.from(chatsTasks)
 		.where(eq(chatsTasks.taskId, taskId));
-	const nextLater = new Date(next.getTime() + 1_000);
-	deps.now = () => nextLater;
-	await fireTask(deps, taskId, task?.version ?? 0, nextLater);
-	expect(await reminders()).toBe(2);
+	const later = new Date(next.getTime() + 1_000);
+	deps.now = () => later;
+	await fireTask(deps, taskId, task?.version ?? 0, later);
+	expect(await reminders("Call the bank")).toBe(2);
 });
 
 test("a deleted task takes its thread, its turns and its session with it, and its Dev is free", async () => {

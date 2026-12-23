@@ -91,6 +91,11 @@ import { chatTasksOfGroups, taskView } from "./tasks/task-store";
 import { threadsAtStart, wroteInThread } from "./threads/memberThreads";
 import { inPlace, mainOf, publishIn } from "./threads/place";
 import { chatsThreadsRouter } from "./threads/router";
+import {
+	latestThreadEvents,
+	reachOf,
+	threadEventsBefore,
+} from "./threads/threadEvents";
 import { retitleThread } from "./threads/threads";
 import { chatsTurnRuntime, rearmChatTasks, watchTicket } from "./turns";
 import {
@@ -554,32 +559,49 @@ export const chatsRouter = {
 					runningTurns: [],
 				};
 			}
-			const [groups, links, reads, unread, briefs, tasks, runningTurns] =
-				await Promise.all([
-					loadGroups(groupIds),
-					db
-						.select()
-						.from(chatsGroupAgents)
-						.where(inArray(chatsGroupAgents.groupId, groupIds)),
-					loadReads(groupIds),
-					unreadCounts(user.id, groupIds),
-					db
-						.select()
-						.from(chatsBriefs)
-						.where(inArray(chatsBriefs.groupId, groupIds)),
-					startTasks(groupIds, recent.messages),
-					runningTurnsOf(
-						agents.map((agent) => agent.id),
-						groupIds,
-						new Date(),
-					),
-				]);
+			const [
+				groups,
+				links,
+				reads,
+				unread,
+				briefs,
+				tasks,
+				threadEvents,
+				runningTurns,
+			] = await Promise.all([
+				loadGroups(groupIds),
+				db
+					.select()
+					.from(chatsGroupAgents)
+					.where(inArray(chatsGroupAgents.groupId, groupIds)),
+				loadReads(groupIds),
+				unreadCounts(user.id, groupIds),
+				db
+					.select()
+					.from(chatsBriefs)
+					.where(inArray(chatsBriefs.groupId, groupIds)),
+				startTasks(groupIds, recent.messages),
+				threads
+					? latestThreadEvents(groupIds, (id) =>
+							reachOf(
+								recent.messages.filter((message) => message.groupId === id),
+								recent.withOlder.has(id),
+							),
+						)
+					: null,
+				runningTurnsOf(
+					agents.map((agent) => agent.id),
+					groupIds,
+					new Date(),
+				),
+			]);
 			return {
 				...base,
 				tasks,
 				groups,
 				groupDevs: links.map(toGroupAgent),
 				messages: recent.messages,
+				...(threadEvents ? { threadEvents } : {}),
 				groupsWithOlderMessages: groupIds.filter((id) =>
 					recent.withOlder.has(id),
 				),
@@ -1058,8 +1080,16 @@ export const chatsRouter = {
 		)
 		.query(async ({ ctx, input }): Promise<ApiMessagePage> => {
 			await assertMember(ctx.session.user.id, input.groupId);
-			const { messages } = await olderMessages(mainOf(input), input);
-			return { messages, apps: [], tasks: await cardTasks(messages) };
+			const { messages, hasOlder } = await olderMessages(mainOf(input), input);
+			const [tasks, threadEvents] = await Promise.all([
+				cardTasks(messages),
+				threadEventsBefore(
+					input.groupId,
+					input.beforeId,
+					reachOf(messages, hasOlder),
+				),
+			]);
+			return { messages, threadEvents, apps: [], tasks };
 		}),
 
 	editMessage: chatsProcedure

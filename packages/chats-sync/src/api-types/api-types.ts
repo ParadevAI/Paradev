@@ -352,6 +352,11 @@ export interface Bootstrap {
 	runningTurns?: ApiRunningTurn[];
 	/** Each chat's latest threads, the one used last first; absent while the viewer's organization has none. */
 	threads?: ApiThread[];
+	/**
+	 * The events of triggers that went into threads, oldest first, for as far back as each chat's loaded messages go:
+	 * the main conversation shows a line for them. Absent as `threads` is.
+	 */
+	threadEvents?: ApiMessage[];
 }
 
 /** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
@@ -385,6 +390,8 @@ export interface ApiChatRead {
 /** A page of a chat's older messages (`GET /groups/:id/messages?beforeId=…&cards=1`) with the apps and tasks they carry as cards. */
 export interface ApiMessagePage {
 	messages: ApiMessage[];
+	/** The events in threads from the time of these messages, for the main conversation's lines; absent from older servers. */
+	threadEvents?: ApiMessage[];
 	apps: ApiApp[];
 	tasks: ApiTask[];
 }

@@ -198,6 +198,8 @@ export interface Steering {
 	unread(): Promise<{ id: string; text: string }[]>;
 	/** Called once the messages are in the session log. */
 	read(ids: string[]): Promise<void>;
+	/** Asked when the turn would end: what it must hear first, or nothing. */
+	beforeEnd?(): Promise<{ id: string; text: string } | null>;
 }
 
 export interface TurnStepResult {
@@ -436,9 +438,11 @@ export async function runTurnStep(
 
 	const steered = new Set<string>();
 	let logging: string[] = [];
-	const takeSteering = async () => {
-		if (!input.steering) return [];
-		const fresh = (await input.steering.unread()).filter(
+	const takeSteering = async (
+		unread: () => Promise<{ id: string; text: string }[]> = async () =>
+			(await input.steering?.unread()) ?? [],
+	) => {
+		const fresh = (await unread()).filter(
 			(message) => !steered.has(message.id),
 		);
 		for (const message of fresh) {
@@ -447,6 +451,11 @@ export async function runTurnStep(
 		}
 		return fresh.map((message) => message.text);
 	};
+	const takeLast = () =>
+		takeSteering(async () => {
+			const last = await input.steering?.beforeEnd?.();
+			return last ? [last] : [];
+		});
 	const markLogged = async () => {
 		if (logging.length === 0 || logError || !input.steering) return;
 		const ids = logging;
@@ -703,13 +712,21 @@ export async function runTurnStep(
 				isAssistant,
 			).length;
 
+		const live = session;
+		const steer = async (take: () => Promise<string[]>) => {
+			const texts = await take();
+			if (texts.length > 0) await live.steer(texts.join("\n\n"));
+			return texts.length > 0;
+		};
+
 		const budget = stepBudget(session.agent, { budgetMs, now });
 		let superseded = false;
 		let capped = false;
 		let limited: string | null = null;
 		const runLimits = input.runLimits;
 		endAfterToolRound(session.agent, async () => {
-			if (logError || asked || waiting.length > 0) return true;
+			if (logError || waiting.length > 0) return true;
+			if (asked && !(await steer(takeLast))) return true;
 			if (runLimits && callsBefore + callsNow() >= runLimits.modelCalls) {
 				limited = `Stopped after ${runLimits.modelCalls} steps`;
 				return true;
@@ -732,16 +749,19 @@ export async function runTurnStep(
 				finishTurn?: (turn: unknown, signal?: AbortSignal) => unknown;
 			};
 			const inner = agent.finishTurn;
-			const live = session;
 			agent.finishTurn = async (done, signal) => {
 				const decision = await inner?.call(agent, done, signal);
 				if ((decision as { action?: string } | undefined)?.action === "end")
 					return decision;
-				const stop = (done as { message?: { stopReason?: string } }).message
-					?.stopReason;
+				const { message, toolResults } = done as {
+					message?: { stopReason?: string };
+					toolResults?: unknown[];
+				};
+				const stop = message?.stopReason;
 				if (stop === "error" || stop === "aborted") return decision;
-				const unread = await takeSteering();
-				if (unread.length > 0) await live.steer(unread.join("\n\n"));
+				const wouldEnd = !toolResults?.length;
+				if (!asked && (await steer(takeSteering))) return decision;
+				if (wouldEnd) await steer(takeLast);
 				return decision;
 			};
 		}

@@ -29,6 +29,7 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
+import { eventSteering, takesEvents } from "../threads/eventQueue";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -178,8 +179,8 @@ export async function runFunctionStep(
 	const readHost = devBoxClient(deps, turn.agentId, () =>
 		ensureNamedBox(turn.agentId),
 	);
-	const [{ session, logged }, { definition, store, files }] = await Promise.all(
-		[
+	const [{ session, logged }, { definition, store, files }, takes] =
+		await Promise.all([
 			opened,
 			resolveTurnDev(
 				{ devId: turn.agentId, turnId, turn },
@@ -192,8 +193,8 @@ export async function runFunctionStep(
 					readPlugin: fn.readPlugin,
 				},
 			),
-		],
-	);
+			takesEvents(turn),
+		]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
 	const resumed = hasInput(logged, turnId);
@@ -312,7 +313,7 @@ export async function runFunctionStep(
 		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
-			reportsEvent: turn.automationRunId !== null,
+			reportsEvent: turn.automationRunId !== null || takes,
 		}),
 		chatSearch: stepChatSearch(claims),
 		background: withHelpers(
@@ -327,6 +328,14 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
+		...(takes
+			? {
+					steering: eventSteering(deps, turn, {
+						rows: logged,
+						starts: !resumed,
+					}),
+				}
+			: {}),
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,

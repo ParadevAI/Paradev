@@ -1416,6 +1416,80 @@ describe("a helper's messages", () => {
 	});
 });
 
+describe("what a turn must hear before it ends", () => {
+	const lastWord = () => {
+		const read: string[] = [];
+		let given = false;
+		return {
+			read,
+			steering: {
+				unread: async () => [],
+				read: async (ids: string[]) => void read.push(...ids),
+				beforeEnd: async () => {
+					if (given) return null;
+					given = true;
+					return { id: "last", text: "Two events have no report" };
+				},
+			},
+		};
+	};
+
+	test("comes after its last answer, in the same turn", async () => {
+		const { log } = memoryLog();
+		const { read, steering } = lastWord();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage("Done."),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Reported.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({ sessionLog: log, box: fakeBox().box, model, steering }),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Reported." });
+		expect(seen[0]).toContain("Two events have no report");
+		expect(read).toEqual(["last"]);
+	});
+
+	test("comes after a question too, and the turn still ends as asked", async () => {
+		const { log } = memoryLog();
+		const { steering } = lastWord();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("question", {
+						questions: [
+							{
+								question: "Which day?",
+								options: [{ label: "Friday" }, { label: "Saturday" }],
+							},
+						],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Reported.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box: fakeBox().box,
+				model,
+				steering,
+				chatActions: fakeChat().actions,
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(seen[0]).toContain("Two events have no report");
+	});
+});
+
 describe("an app the owner has not connected", () => {
 	const LINEAR_CONNECT: PluginConnectRequest = {
 		plugin: "linear",

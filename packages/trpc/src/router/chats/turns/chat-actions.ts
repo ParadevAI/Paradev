@@ -20,6 +20,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { connectUrl, installUrl } from "../../plugins/proxy/resolve-target";
 import { stepTriggers } from "../devAutomations/ownTriggers";
 import { reportEvent } from "../eventMessages";
+import { openEvents } from "../threads/eventQueue";
 import { inPlace } from "../threads/place";
 import { devText } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -187,7 +188,7 @@ function dailyNoteId(agentId: string, text: string): string {
 
 /**
  * The chat tools of a turn's step in the API: the engine's functions the box's `/cli/*` routes call, called directly.
- * `reportsEvent`: a trigger event's turn, which reports what it did with its event.
+ * `reportsEvent`: a turn that has or may take a trigger's events, which reports what it did with each.
  */
 export function stepChatActions(
 	claims: BoxClaims,
@@ -228,7 +229,12 @@ export function stepChatActions(
 				postDevNote(claims, `says: ${text}`, dailyNoteId(claims.agentId, text)),
 		},
 		...(opts.reportsEvent
-			? { reportEvent: (input) => reportEvent(claims, input) }
+			? {
+					reportEvent: (input) => reportEvent(claims, input),
+					...(claims.threadId === null
+						? {}
+						: { openEvents: () => openEvents(claims.turnId) }),
+				}
 			: {}),
 		triggers: stepTriggers(claims),
 		connect: (request) => showConnectCard(claims, request),
