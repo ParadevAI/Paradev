@@ -18,6 +18,23 @@ const docker = (...args: string[]) =>
 const hasDocker =
 	(await docker("info")) &&
 	((await docker("image", "inspect", IMAGE)) || (await docker("pull", IMAGE)));
+/** Not in a hook: the first container of an image just pulled can take longer than a hook may. */
+const started =
+	hasDocker &&
+	(await docker(
+		"run",
+		"-d",
+		"--rm",
+		"--network",
+		"host",
+		"--workdir",
+		"/agent",
+		"--name",
+		CONTAINER,
+		IMAGE,
+		"sleep",
+		"infinity",
+	));
 
 describe.skipIf(!hasDocker)(
 	"a Docker box runs the box client's scripts",
@@ -29,21 +46,8 @@ describe.skipIf(!hasDocker)(
 			events = await localJobEvents(() => {
 				for (const wake of wakes.splice(0)) wake();
 			});
-			const ran = await docker(
-				"run",
-				"-d",
-				"--rm",
-				"--network",
-				"host",
-				"--workdir",
-				"/agent",
-				"--name",
-				CONTAINER,
-				IMAGE,
-				"sleep",
-				"infinity",
-			);
-			if (!ran) throw new Error(`the box container ${CONTAINER} did not start`);
+			if (!started)
+				throw new Error(`the box container ${CONTAINER} did not start`);
 		});
 
 		afterAll(async () => {

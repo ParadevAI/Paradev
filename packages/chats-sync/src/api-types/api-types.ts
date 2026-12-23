@@ -647,6 +647,13 @@ export type RealtimeEvent =
 			threadId: string;
 			event: RealtimeEvent;
 	  }
+	/** A thread that a person started goes by its first message, which was edited or deleted. Empty when nothing is left to name it. */
+	| {
+			type: "thread.renamed";
+			groupId: string;
+			threadId: string;
+			title: string;
+	  }
 	/** On the user's channel: they read a thread on some device. */
 	| { type: "thread.read"; read: ApiThreadRead }
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
