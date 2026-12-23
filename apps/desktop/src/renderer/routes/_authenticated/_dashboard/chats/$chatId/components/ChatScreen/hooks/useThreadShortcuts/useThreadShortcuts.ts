@@ -4,7 +4,7 @@ import { useHotkey } from "renderer/hotkeys";
 interface UseThreadShortcutsOptions {
 	/** False while the server has no threads. */
 	enabled: boolean;
-	/** The chat's conversation. A workspace open beside it keeps these keys for its own tabs. */
+	/** Where the keys act. A workspace open beside the chat keeps them for its own tabs. */
 	chatRef: RefObject<HTMLElement | null>;
 	tabs: string[];
 	/** Null for the main conversation, the first tab. */

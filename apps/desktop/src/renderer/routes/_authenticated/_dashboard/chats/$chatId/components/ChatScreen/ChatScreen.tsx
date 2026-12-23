@@ -14,7 +14,14 @@ import {
 	type ThreadTalk,
 } from "@superset/chats-sync";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
@@ -26,6 +33,7 @@ import {
 	useThreadTabs,
 	useThreadTabsStore,
 } from "../../../stores/threadTabsStore";
+import { chatDraft } from "../../../utils/chatDrafts";
 import { useConversation } from "../../hooks/useConversation";
 import {
 	type Preview,
@@ -33,7 +41,6 @@ import {
 	WorkspacePreviewProvider,
 } from "../../providers/WorkspacePreviewProvider";
 import { ChatDetailsPanel, type InfoPage } from "../ChatDetailsPanel";
-import { chatDraft } from "../../../utils/chatDrafts";
 import { Conversation } from "../Conversation";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
 import { PagePanel } from "../PagePanel";
@@ -47,6 +54,7 @@ import { ChatHeader } from "./components/ChatHeader";
 import { ChatSidePanel } from "./components/ChatSidePanel";
 import { ThreadsHeader } from "./components/ThreadsHeader";
 import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
+import { useLinkedThread } from "./hooks/useLinkedThread";
 import { useThreadShortcuts } from "./hooks/useThreadShortcuts";
 import { useThreadsOnScreen } from "./hooks/useThreadsOnScreen";
 import { useThreadTabItems } from "./hooks/useThreadTabItems";
@@ -55,7 +63,6 @@ import type { Panel } from "./types";
 import { tabOfThread } from "./utils/tabOfThread";
 
 const NOW_TICK_MS = 30_000;
-import { useLinkedThread } from "./hooks/useLinkedThread";
 
 interface ChatScreenProps {
 	chatId: string;
@@ -186,6 +193,11 @@ export function ChatScreen({
 		}),
 		[openPage, activeTaskId],
 	);
+	// A task is in one place: in the center, it leaves the panel.
+	const isInCenter = panel?.kind === "task" && panel.id === activeTaskId;
+	useLayoutEffect(() => {
+		if (isInCenter) openPage("tasks");
+	}, [isInCenter, openPage]);
 	const [isThreadListOpen, setThreadListOpen] = useState(false);
 	const preview = useMemo<Preview>(
 		() => ({
@@ -263,7 +275,8 @@ export function ChatScreen({
 	};
 	useThreadShortcuts({
 		enabled: hasThreads,
-		chatRef,
+		// A workspace beside the chat has tabs of its own; the chat's other panels have none.
+		chatRef: panel?.kind === "workspace" ? chatRef : rowRef,
 		tabs,
 		active: activeTab,
 		onShow: show,
@@ -364,10 +377,7 @@ export function ChatScreen({
 				chats={chats}
 				now={now}
 				open={openInMessages}
-				onExpand={() => {
-					openTab(tabsKey, taskTab(openTask.id));
-					closePanel();
-				}}
+				onExpand={() => openTab(tabsKey, taskTab(openTask.id))}
 				onBack={() => openPage("tasks")}
 				onClose={closePanel}
 			/>
@@ -493,6 +503,7 @@ export function ChatScreen({
 							turns={chats.turns}
 							now={now}
 							draftKey={chatId}
+							scrollPlace={mainPlace}
 							placeholder={
 								groupDevName
 									? t({
@@ -503,7 +514,6 @@ export function ChatScreen({
 							takesFocusKey={takesFocusKey}
 							intro={
 								<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
-							scrollPlace={mainPlace}
 									<ChatFace chat={chat} size={60} />
 									<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
 										{title}

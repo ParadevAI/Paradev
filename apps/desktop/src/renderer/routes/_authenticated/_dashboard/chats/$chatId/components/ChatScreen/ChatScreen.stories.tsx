@@ -234,11 +234,16 @@ export const EventsOpenTheThreadList: Story = {
 		await expect(
 			await canvas.findByText("I put the open points here as threads."),
 		).toBeVisible();
-		await userEvent.click(
-			canvas.getByRole("button", {
-				name: "Trip · 3 events · 1 handled · 1 running · 1 waiting",
-			}),
+		const line = canvas.getByRole("button", {
+			name: "Trip · 3 events · 1 handled · 1 running · 1 waiting",
+		});
+		await userEvent.click(line);
+		await within(document.body).findByRole("dialog", { name: "Threads" });
+		await userEvent.click(line);
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
 		);
+		await userEvent.click(line);
 		const list = within(
 			await within(document.body).findByRole("dialog", { name: "Threads" }),
 		);
@@ -328,6 +333,25 @@ export const TaskInItsTab: Story = {
 		await expect(useThreadTabsStore.getState().open).toEqual({
 			[chatTabsKey(LOADED.meId, "g-me")]: [taskTab(TASK_ID)],
 		});
+		const tabs = within(canvas.getByRole("navigation"));
+		await userEvent.click(tabs.getByRole("button", { name: "Juniper" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Chat details" }));
+		const panel = async () => within(await canvas.findByRole("complementary"));
+		await userEvent.click(
+			await (await panel()).findByRole("button", { name: /^Tasks/ }),
+		);
+		await userEvent.click(
+			await (await panel()).findByText("Fix the login redirect"),
+		);
+		await (await panel()).findByRole("textbox", { name: "Prompt" });
+		await userEvent.click(canvas.getByRole("button", tab));
+		await waitFor(() =>
+			expect(canvas.getAllByRole("textbox", { name: "Prompt" })).toHaveLength(
+				1,
+			),
+		);
+		await (await panel()).findByText("Fix the login redirect");
+
 		const choose = async (name: RegExp) => {
 			await userEvent.click(canvas.getByRole("button", { name: "More" }));
 			await userEvent.click(
@@ -339,5 +363,9 @@ export const TaskInItsTab: Story = {
 		await choose(/^Delete task$/);
 		await expect(taskActions.remove).toHaveBeenCalledWith(TASK_ID);
 		await waitFor(() => expect(canvas.queryByRole("button", tab)).toBeNull());
+
+		(await panel()).getAllByRole("button")[0]?.focus();
+		pressHotkey("NEW_GROUP");
+		await canvas.findByRole("button", { name: "New thread", current: "page" });
 	},
 };
