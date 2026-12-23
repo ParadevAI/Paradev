@@ -256,10 +256,23 @@ export function useChatsStore(organizationId: string) {
 		});
 	}, []);
 
+	const dispatch = useMemo(
+		() =>
+			createChatDispatch({
+				api: withUnserved(api),
+				getState: () => stateRef.current,
+				update,
+				fail,
+				notify: (title, description) => toast(title, { description }),
+			}),
+		[api, update, fail],
+	);
+
 	const threadTalks = useMemo(
 		() =>
 			createThreadTalks({
 				api: withUnserved(api),
+				dispatchInMain: dispatch,
 				getState: () => stateRef.current,
 				update,
 				subscribe,
@@ -271,7 +284,7 @@ export function useChatsStore(organizationId: string) {
 				},
 				now: increasingNow(),
 			}),
-		[api, update, subscribe, fail],
+		[api, dispatch, update, subscribe, fail],
 	);
 
 	const session = useRef<ReturnType<typeof startSync> | null>(null);
@@ -331,18 +344,6 @@ export function useChatsStore(organizationId: string) {
 				signal,
 			}),
 		[api, update, fail, signal],
-	);
-
-	const dispatch = useMemo(
-		() =>
-			createChatDispatch({
-				api: withUnserved(api),
-				getState: () => stateRef.current,
-				update,
-				fail,
-				notify: (title, description) => toast(title, { description }),
-			}),
-		[api, update, fail],
 	);
 
 	const taskActions = useMemo(

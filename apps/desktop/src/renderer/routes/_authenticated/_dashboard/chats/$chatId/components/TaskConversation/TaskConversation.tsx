@@ -101,6 +101,7 @@ export function TaskConversation({
 		open,
 		sendText: threadId ? undefined : (text) => void comment(text),
 		filesNeed: threadId ? "nothing" : "thread",
+		isThread: true,
 	});
 
 	const assignee = taskAssignee(state, task);

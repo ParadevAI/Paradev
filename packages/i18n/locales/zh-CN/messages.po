@@ -25556,6 +25556,9 @@ msgstr "你的订阅已生效。新套餐的功能现已可用。"
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的订阅将相应调整。"
 
+msgid "Your task goes to the main chat"
+msgstr "你的任务会发送到主聊天"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "你的队友可以直接与你的智能体对话。"
 

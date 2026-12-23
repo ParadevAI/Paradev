@@ -25556,6 +25556,9 @@ msgstr "Vaše předplatné je aktivní. Funkce nového plánu jsou připravené 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Vaše předplatné se odpovídajícím způsobem upraví."
 
+msgid "Your task goes to the main chat"
+msgstr "Váš úkol jde do hlavního chatu"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Vaši kolegové mohou mluvit přímo s vaším agentem."
 

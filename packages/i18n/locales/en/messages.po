@@ -25556,6 +25556,9 @@ msgstr "Your subscription is active. Your new plan's features are ready to use."
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Your subscription will be adjusted accordingly."
 
+msgid "Your task goes to the main chat"
+msgstr "Your task goes to the main chat"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Your teammates can talk directly to your agent."
 

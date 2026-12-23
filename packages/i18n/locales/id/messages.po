@@ -25556,6 +25556,9 @@ msgstr "Langganan Anda aktif. Fitur paket baru Anda siap digunakan."
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Langganan Anda akan disesuaikan."
 
+msgid "Your task goes to the main chat"
+msgstr "Tugas Anda masuk ke obrolan utama"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Rekan tim Anda bisa berbicara langsung dengan agen Anda."
 

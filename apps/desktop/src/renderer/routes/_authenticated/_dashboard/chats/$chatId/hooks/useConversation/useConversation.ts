@@ -6,7 +6,11 @@ import {
 	messageCopyText,
 	messagesOf,
 } from "@superset/chats-core";
-import { olderMessagesOf, type ThreadTalk } from "@superset/chats-sync";
+import {
+	isTaskCommand,
+	olderMessagesOf,
+	type ThreadTalk,
+} from "@superset/chats-sync";
 import { toast } from "@superset/ui/sonner";
 import {
 	useCallback,
@@ -38,6 +42,7 @@ interface UseConversationOptions {
 	sendText?: (text: string) => void;
 	/** Files need a thread that is there: until then, only words, or files with words, go. */
 	filesNeed?: "nothing" | "words" | "thread";
+	isThread?: boolean;
 }
 
 /** What a person does in one conversation: write, reply, edit, jump to a message, and act on one. */
@@ -48,6 +53,7 @@ export function useConversation({
 	open,
 	sendText,
 	filesNeed = "nothing",
+	isThread = false,
 }: UseConversationOptions) {
 	const { t } = useLingui();
 	const live = useChats()?.live;
@@ -134,8 +140,10 @@ export function useConversation({
 		setEditing(null);
 	};
 	const sendWords = (text: string) => {
-		if (sendText) sendText(text);
-		else talk?.dispatch({ type: "send", chatId, text, replyToId: replyTo?.id });
+		if (sendText) return sendText(text);
+		if (isThread && isTaskCommand(text))
+			toast(t({ message: "Your task goes to the main chat" }));
+		talk?.dispatch({ type: "send", chatId, text, replyToId: replyTo?.id });
 	};
 
 	return {
@@ -157,7 +165,8 @@ export function useConversation({
 		send: (text: string, files: File[]): boolean => {
 			if (
 				files.length > 0 &&
-				(filesNeed === "thread" || (filesNeed === "words" && !text))
+				(filesNeed === "thread" ||
+					(filesNeed === "words" && (!text || isTaskCommand(text))))
 			) {
 				toast.error(t({ message: "Send a message first, then add the files" }));
 				return false;

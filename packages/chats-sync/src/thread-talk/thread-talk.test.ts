@@ -21,6 +21,7 @@ function setup() {
 		}),
 	);
 	const onStarted = mock(() => {});
+	const dispatchInMain = mock(() => {});
 	const api = {
 		startThread,
 		inThread: (threadId: string) => ({
@@ -38,6 +39,7 @@ function setup() {
 	};
 	const talks = createThreadTalks({
 		api: api as never,
+		dispatchInMain,
 		getState: () => state,
 		update: (change) => {
 			state = change(state);
@@ -50,7 +52,15 @@ function setup() {
 	});
 	const texts = (threadId: string) =>
 		threadView(state, threadId).messages.map(({ text }) => text);
-	return { talks, startThread, onStarted, sent, texts, state: () => state };
+	return {
+		talks,
+		startThread,
+		dispatchInMain,
+		onStarted,
+		sent,
+		texts,
+		state: () => state,
+	};
 }
 
 const send = (text: string) =>
@@ -87,4 +97,19 @@ test("a thread that could not start keeps its message to send again", async () =
 	expect(startThread.mock.calls[0]?.[1].clientId).toBe(
 		startThread.mock.calls[1]?.[1].clientId ?? "",
 	);
+});
+
+test("a /task goes to the main conversation, from a new thread and from one that is there", async () => {
+	const { talks, startThread, dispatchInMain, sent, texts } = setup();
+	const newId = newThreadId();
+	for (const id of [newId, "th1"])
+		talks.of("g-me", id).dispatch(send("/task Pay rent"));
+	await settled();
+	expect(dispatchInMain.mock.calls as unknown[]).toEqual([
+		[send("/task Pay rent")],
+		[send("/task Pay rent")],
+	]);
+	expect(startThread).not.toHaveBeenCalled();
+	expect(sent).toEqual([]);
+	expect([...texts(newId), ...texts("th1")]).toEqual([]);
 });

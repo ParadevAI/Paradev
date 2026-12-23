@@ -64,6 +64,7 @@ export function ThreadConversation({
 		talk,
 		open,
 		filesNeed: isNew ? "words" : "nothing",
+		isThread: true,
 	});
 
 	const title = chatTitle(state, chat);

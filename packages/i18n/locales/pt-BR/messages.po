@@ -25556,6 +25556,9 @@ msgstr "Sua assinatura está ativa. Os recursos do seu novo plano já estão dis
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Sua assinatura será ajustada conforme isso."
 
+msgid "Your task goes to the main chat"
+msgstr "Sua tarefa vai para o chat principal"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Sua equipe pode falar diretamente com o seu agente."
 

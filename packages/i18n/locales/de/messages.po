@@ -25556,6 +25556,9 @@ msgstr "Dein Abonnement ist aktiv. Die Funktionen deines neuen Plans sind einsat
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Dein Abo wird entsprechend angepasst."
 
+msgid "Your task goes to the main chat"
+msgstr "Deine Aufgabe geht in den Hauptchat"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Dein Team kann direkt mit deinem Agenten sprechen."
 

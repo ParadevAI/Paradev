@@ -25556,6 +25556,9 @@ msgstr "구독이 활성화되었습니다. 새 플랜의 기능을 바로 사�
 msgid "Your subscription will be adjusted accordingly."
 msgstr "구독 요금이 그에 맞게 조정됩니다."
 
+msgid "Your task goes to the main chat"
+msgstr "작업은 기본 채팅으로 전송됩니다"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "팀원이 에이전트와 직접 대화할 수 있습니다."
 

@@ -25556,6 +25556,9 @@ msgstr "Gói đăng ký của bạn đang hoạt động. Các tính năng của
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Gói đăng ký của bạn sẽ được điều chỉnh tương ứng."
 
+msgid "Your task goes to the main chat"
+msgstr "Tác vụ của bạn được gửi vào cuộc trò chuyện chính"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Đồng đội có thể trao đổi trực tiếp với agent của bạn."
 

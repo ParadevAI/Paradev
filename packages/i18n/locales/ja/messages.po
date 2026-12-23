@@ -25556,6 +25556,9 @@ msgstr "サブスクリプションが有効になりました。新しいプラ
 msgid "Your subscription will be adjusted accordingly."
 msgstr "サブスクリプションはそれに応じて調整されます。"
 
+msgid "Your task goes to the main chat"
+msgstr "タスクはメインチャットに送られます"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "チームメンバーがエージェントと直接やり取りできます。"
 

@@ -25556,6 +25556,9 @@ msgstr "Je abonnement is actief. De functies van je nieuwe abonnement zijn klaar
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Je abonnement wordt hierop aangepast."
 
+msgid "Your task goes to the main chat"
+msgstr "Je taak gaat naar de hoofdchat"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Je teamgenoten kunnen rechtstreeks met je agent praten."
 

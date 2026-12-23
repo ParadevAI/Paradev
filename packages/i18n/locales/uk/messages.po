@@ -25550,6 +25550,9 @@ msgstr "Вашу підписку активовано. Функції ново�
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Вашу підписку буде відповідно змінено."
 
+msgid "Your task goes to the main chat"
+msgstr "Ваше завдання надсилається в основний чат"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ваші колеги можуть звертатися безпосередньо до вашого агента."
 

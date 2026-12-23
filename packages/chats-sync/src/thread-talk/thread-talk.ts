@@ -1,6 +1,7 @@
 import {
 	type ChatState,
 	inThread,
+	parseTaskCommand,
 	threadView,
 	withThread,
 } from "@superset/chats-core";
@@ -26,6 +27,10 @@ import {
 export const newThreadId = newClientId;
 export const isNewThread = isLocalId;
 
+/** A `/task` makes its task in the main conversation, wherever it is written. */
+export const isTaskCommand = (text: string, now = new Date()) =>
+	parseTaskCommand(text, now) !== null;
+
 /** What a person does in one thread, as they do it in a chat's main conversation. */
 export interface ThreadTalk {
 	dispatch: ChatDispatch;
@@ -36,6 +41,8 @@ export interface ThreadTalk {
 
 interface Deps {
 	api: SyncApi & ThreadsApi;
+	/** The main conversation's own, which also sends a failed message there again. */
+	dispatchInMain: ChatDispatch;
 	getState: () => ChatState | null;
 	update: (change: (state: ChatState) => ChatState) => void;
 	subscribe: (listener: (signal: SyncSignal) => void) => () => void;
@@ -93,7 +100,7 @@ export function withStartedThread(
 }
 
 function createThreadTalk(
-	{ api, onStarted, ...deps }: Deps,
+	{ api, dispatchInMain, onStarted, ...deps }: Deps,
 	chatId: string,
 	firstId: string,
 ): ThreadTalk {
@@ -158,8 +165,12 @@ function createThreadTalk(
 			)
 				listener({ ...signal, event: signal.event.event });
 		});
+	const here = createChatDispatch({ ...deps, api: talk, getState, update });
 	return {
-		dispatch: createChatDispatch({ ...deps, api: talk, getState, update }),
+		dispatch: (action) =>
+			action.type === "send" && isTaskCommand(action.text, deps.now?.())
+				? dispatchInMain({ ...action, replyToId: undefined })
+				: here(action),
 		files: createFileSends({ api: talk, update, now: deps.now }),
 		typing: {
 			watch: createTypingWatch({ subscribe }),

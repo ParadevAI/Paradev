@@ -25556,6 +25556,9 @@ msgstr "Подписка активна. Возможности нового т�
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Подписка будет пересчитана соответственно."
 
+msgid "Your task goes to the main chat"
+msgstr "Ваша задача отправляется в основной чат"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ваша команда может общаться с вашим агентом напрямую."
 
