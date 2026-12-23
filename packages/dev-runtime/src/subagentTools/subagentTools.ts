@@ -184,9 +184,15 @@ const READ_COMMANDS = [
 	["trigger", "event"],
 ];
 
+/** Allowed but not named to a helper: threads may be off, or the turn may be in one, and the API then refuses them. */
+const THREAD_READS = [
+	["thread", "list"],
+	["thread", "read"],
+];
+
 /** Why a helper may not run `dev <args>`, or null when it may. */
 export function refuseCommand(args: string[]): string | null {
-	const allowed = READ_COMMANDS.some((prefix) =>
+	const allowed = [...READ_COMMANDS, ...THREAD_READS].some((prefix) =>
 		prefix.every((word, i) => args[i] === word),
 	);
 	if (!allowed) {

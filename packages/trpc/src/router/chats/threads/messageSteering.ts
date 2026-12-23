@@ -62,7 +62,9 @@ export function messageSteering(
 	turn: TaskTurn,
 	/** The session's log as the step found it. */
 	rows: TranscriptRow[],
-	textOf: (messageId: string) => Promise<string | null>,
+	textOf: (
+		message: Pick<TurnRow, "messageId" | "userId">,
+	) => Promise<string | null>,
 ): Steering {
 	const given = new Set<string>();
 	let logged = inputsOf(rows, turn.id);
@@ -89,7 +91,11 @@ export function messageSteering(
 				await Promise.all(taken.map(({ id }) => deps.turnRuns.free(id)));
 			}
 			const unread = await db
-				.select({ id: chatsTurns.id, messageId: chatsTurns.messageId })
+				.select({
+					id: chatsTurns.id,
+					messageId: chatsTurns.messageId,
+					userId: chatsTurns.userId,
+				})
 				.from(chatsTurns)
 				.where(unreadMessages(turn, turn.id))
 				.orderBy(asc(chatsTurns.createdAt), asc(chatsTurns.id));
@@ -105,7 +111,7 @@ export function messageSteering(
 			);
 			logged = [];
 			const texts = await Promise.all(
-				fresh.map(async ({ id, messageId }) => {
+				fresh.map(async ({ id, messageId, userId }) => {
 					given.add(id);
 					// For the apps it no longer waits: the task's turn shows the work.
 					publishIn(turn, {
@@ -114,7 +120,7 @@ export function messageSteering(
 						groupId: turn.groupId,
 						turnId: id,
 					});
-					return { id, text: messageId && (await textOf(messageId)) };
+					return { id, text: await textOf({ messageId, userId }) };
 				}),
 			);
 			return texts

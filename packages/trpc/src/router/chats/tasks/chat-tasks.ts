@@ -61,8 +61,10 @@ import {
 	addNotes,
 	type ChatTask,
 	chatTask,
+	dayStart,
 	findChatTask,
 	publishTask,
+	runAt,
 	setTaskStatus,
 	type TaskActor,
 	taskNotes,
@@ -230,14 +232,6 @@ function assertAssignable(assignee: Assignee, actor: TaskActor, chat: Chat) {
 
 const dueDate = (due: string | null | undefined) =>
 	due ? new Date(`${due}T00:00:00Z`) : null;
-
-/** When an agent starts a task due on a date with no time: that morning, in UTC. */
-const dayStart = (date: Date) =>
-	new Date(`${date.toISOString().slice(0, 10)}T09:00:00Z`);
-
-const runAt = ({ task, chat }: ChatTask) =>
-	chat.scheduledAt ??
-	(chat.assigneeAgentId && task.dueDate ? dayStart(task.dueDate) : null);
 
 const held = globalThis as typeof globalThis & {
 	__chatsTaskTimers?: Map<string, ReturnType<typeof setTimeout>>;
@@ -953,6 +947,7 @@ export async function updateChatTask(
 			taskId: task.id,
 			threadId: thread?.id ?? null,
 			agentId: formerDev,
+			actingTurnId: actor.kind === "dev" ? actor.turnId : undefined,
 		});
 	}
 	if (to) {

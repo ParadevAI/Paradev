@@ -31,11 +31,14 @@ import {
 	isNull,
 	lt,
 	ne,
+	notExists,
+	notLike,
 	or,
 	type SQL,
 	sql,
 } from "drizzle-orm";
 import {
+	type AnyPgColumn,
 	alias,
 	type PgDatabase,
 	type PgQueryResultHKT,
@@ -45,6 +48,7 @@ import { posthog } from "../../../lib/analytics";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { settleTurnEvent } from "../eventMessages";
 import { publishChats } from "../publish";
+import { cardInMainChat } from "../tasks/task-store";
 import {
 	failureIsOnTask,
 	markTaskStarted,
@@ -52,15 +56,29 @@ import {
 	taskTurnText,
 } from "../tasks/task-turn";
 import {
+	askedOfPerson,
+	attentionTurnText,
+	tellMainChat,
+	waitsForThreads,
+} from "../threads/attention";
+import {
+	ASKED_BY_PEOPLE,
 	endTakenEvents,
 	eventsEndedWith,
+	firstAsked,
 	firstWaitingEvent,
 	lockDev,
 } from "../threads/eventQueue";
 import { inPlace, mainOf, type Place, publishIn } from "../threads/place";
 import { threadTaskNote } from "../threads/task-thread";
 import { devOfThread, threadNote, touchThread } from "../threads/threads";
-import { messageView, sharedFiles, toQuestion, toUser } from "../views";
+import {
+	ANY_TASK_CHANGE,
+	messageView,
+	sharedFiles,
+	toQuestion,
+	toUser,
+} from "../views";
 import { devPlugins, mayUseParadev, turnApps } from "./app-access";
 import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
@@ -70,6 +88,7 @@ import {
 	type FinishOptions,
 	STALE_TURN_MS,
 	TURN_MAX_MS,
+	TURN_WAIT_MS,
 	type TurnOutcome,
 } from "./flow";
 import { stopFunctionTurnProcesses } from "./foreground-jobs";
@@ -94,6 +113,8 @@ import { dbWakeLeases, type WakeLeases, wakeWaitMs } from "./wake-lease";
 export interface TurnRequest extends Place {
 	agentId: string;
 	messageId: string;
+	/** The person the turn acts for, when a Dev wrote the message for them. */
+	userId?: string | null;
 }
 
 /**
@@ -173,8 +194,7 @@ const ASK_WAIT_MS = 120_000;
 const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** For a provider that does not give its own: longer than a wake of the slowest provider. */
 const WAKE_BUDGET_MS = 4 * 60_000;
-/** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
-export const TURN_WAIT_MS = TURN_MAX_MS;
+export { TURN_WAIT_MS };
 const REASON_MAX = 160;
 
 type AgentRow = typeof chatsAgents.$inferSelect;
@@ -384,6 +404,35 @@ export async function endTurnsIn(
 }
 
 /**
+ * The Dev's own work in a chat or a thread stops: its turns queued or running
+ * there end with no reply. The events a turn took stop with it, or the unread
+ * ones would go back to the queue; what it returns leaves them out.
+ * Another Dev's question to it goes on.
+ */
+export async function stopTurnsIn(
+	deps: TurnDeps,
+	agentId: string,
+	place: Place,
+): Promise<Pick<TurnRow, "id" | "status">[]> {
+	const stopped = await db
+		.update(chatsTurns)
+		.set({ superseded: true, stopReason: firstStopReason("cancelled") })
+		.where(
+			and(
+				eq(chatsTurns.agentId, agentId),
+				inPlace(chatsTurns, place),
+				isNull(chatsTurns.parentTurnId),
+				eq(chatsTurns.superseded, false),
+				inArray(chatsTurns.status, ["queued", "running"]),
+			),
+		)
+		.returning({ ...replacedColumns, joinedTurnId: chatsTurns.joinedTurnId });
+	const turns = stopped.filter((turn) => turn.joinedTurnId === null);
+	await stopReplaced(deps, turns);
+	return turns;
+}
+
+/**
  * A thread that is deleted: its turns queued or running end with no reply.
  * Call it before the thread goes, which their rows go with.
  */
@@ -436,6 +485,17 @@ export async function runtimeIn(
 	return threadId === null ? runtimeForTurn(deps, agentId) : "function";
 }
 
+const notTold = (turnId: string) => (failure: unknown) =>
+	console.error(`[chats] turn ${turnId}: the main chat was not told:`, failure);
+
+/** For a turn that ended without `finishTurn`: its thread's error reaches the main chat too. */
+async function tellOfFailure(deps: TurnDeps, turn: TurnRow) {
+	if (!turn.error) return;
+	await askedOfPerson(turn, nowOf(deps))
+		.then((asks) => asks && tellMainChat(deps, turn, asks))
+		.catch(notTold(turn.id));
+}
+
 /** A turn got no run, and was ended with a note saying so. */
 export class TurnNotStarted extends Error {}
 
@@ -473,6 +533,7 @@ export async function startRun(deps: TurnDeps, turnId: string) {
 			}
 			if (!turn.parentTurnId && !onEvent)
 				await postNote(turn, error).catch(() => {});
+			await tellOfFailure(deps, turn);
 		}
 		throw new TurnNotStarted(error, { cause: failure });
 	}
@@ -488,7 +549,8 @@ export async function startQueued(deps: TurnDeps, turn: TurnRow) {
 /**
  * A task for a Dev: queues a turn where the task is worked on, unless one for
  * the task is already queued or running. A task's turn neither cancels a
- * message's turn nor is cancelled by one.
+ * message's turn nor is cancelled by one. In a thread, a Dev that just gave
+ * the task away may still end its turn, which does not hold up the next Dev.
  */
 export async function enqueueTaskTurn(
 	deps: TurnDeps,
@@ -515,7 +577,10 @@ export async function enqueueTaskTurn(
 					inArray(chatsTurns.status, ["queued", "running"]),
 					request.threadId === null
 						? undefined
-						: eq(chatsTurns.superseded, false),
+						: and(
+								eq(chatsTurns.superseded, false),
+								eq(chatsTurns.agentId, request.agentId),
+							),
 				),
 			)
 			.limit(1);
@@ -532,7 +597,8 @@ export async function enqueueTaskTurn(
 
 /**
  * A task with a thread is taken from its Dev: the Dev's turns for the task and
- * in its thread end with no reply, and its questions there close.
+ * in its thread end with no reply, and its questions there close. The turn in
+ * which the Dev gave the task away itself, `actingTurnId`, goes on to its end.
  */
 export async function stopFormerDev(
 	deps: TurnDeps,
@@ -540,7 +606,13 @@ export async function stopFormerDev(
 		taskId,
 		threadId,
 		agentId,
-	}: { taskId: string; threadId: string | null; agentId: string },
+		actingTurnId,
+	}: {
+		taskId: string;
+		threadId: string | null;
+		agentId: string;
+		actingTurnId?: string;
+	},
 ): Promise<void> {
 	const replaced = await db
 		.update(chatsTurns)
@@ -552,6 +624,7 @@ export async function stopFormerDev(
 					eq(chatsTurns.taskId, taskId),
 					threadId === null ? undefined : eq(chatsTurns.threadId, threadId),
 				),
+				actingTurnId ? ne(chatsTurns.id, actingTurnId) : undefined,
 				inArray(chatsTurns.status, ["queued", "running"]),
 			),
 		)
@@ -599,18 +672,26 @@ export async function claimTurn(
 			.for("update");
 		const now = nowOf(deps);
 		const [current] = await tx
-			.select({
-				superseded: chatsTurns.superseded,
-				joinedTurnId: chatsTurns.joinedTurnId,
-			})
+			.select()
 			.from(chatsTurns)
 			.where(eq(chatsTurns.id, turnId));
 		if (current?.joinedTurnId)
 			return { kind: "done", outcome: { cancelled: true } };
-		if (!current || current.superseded) {
+		const held =
+			current && !current.superseded
+				? await waitsForThreads(tx, current, now)
+				: null;
+		if (held === "joining") return { kind: "wait" };
+		if (!current || current.superseded || held === "nothing") {
 			await tx
 				.update(chatsTurns)
-				.set({ status: "ended", endedAt: now })
+				.set({
+					status: "ended",
+					endedAt: now,
+					...(held === "nothing"
+						? { superseded: true, stopReason: "cancelled" as const }
+						: {}),
+				})
 				.where(eq(chatsTurns.id, turnId));
 			ended = { turn: { ...turn, superseded: true }, error: null };
 			return { kind: "done", outcome: { cancelled: true } };
@@ -673,6 +754,7 @@ export async function claimTurn(
 		}
 		if (error && !turn.parentTurnId && !onEvent)
 			await postNote(turn, error).catch(unsaid);
+		await tellOfFailure(deps, { ...settled.turn, error });
 		await settleDevStatus(settled.turn, {
 			boxUp: (await deps.boxes.status(settled.turn.agentId)) !== null,
 			now: nowOf(deps),
@@ -696,21 +778,7 @@ async function aheadInThread(
 	now: Date,
 ): Promise<Ahead | null> {
 	if (turn.threadId === null || turn.startedBy !== "automation") return null;
-	const [asked] = await tx
-		.select({ id: chatsTurns.id, createdAt: chatsTurns.createdAt })
-		.from(chatsTurns)
-		.where(
-			and(
-				eq(chatsTurns.agentId, turn.agentId),
-				inPlace(chatsTurns, turn),
-				inArray(chatsTurns.startedBy, ASKED_BY_PEOPLE),
-				eq(chatsTurns.status, "queued"),
-				eq(chatsTurns.superseded, false),
-				gt(chatsTurns.createdAt, new Date(now.getTime() - TURN_WAIT_MS)),
-			),
-		)
-		.orderBy(asc(chatsTurns.createdAt))
-		.limit(1);
+	const asked = await firstAsked(tx, turn, now);
 	if (asked) return asked;
 	const first = await firstWaitingEvent(tx, turn);
 	return first && first.id !== turn.id ? first : null;
@@ -718,9 +786,6 @@ async function aheadInThread(
 
 /** How many of a Dev's threads work at once, beside its main conversations. */
 const THREAD_TURNS_MAX = 5;
-
-/** Turns a person waits on: they go before events, tasks and notices when the Dev's threads are full. */
-const ASKED_BY_PEOPLE: TurnRow["startedBy"][] = ["message", "answer"];
 
 /** Whether a thread's turn has to wait for another thread. Another Dev's question never does: a turn waits on its answer. */
 async function threadsAreFull(
@@ -1103,6 +1168,12 @@ export const REPLY_HINT =
 /** How many cut-off messages a turn takes up again. Older ones have likely moved on. */
 const INTERRUPTED_MAX = 5;
 
+/** Leaves out the card for a task put back in its thread: it says nothing to a person there. */
+const noCardInThread = ({ threadId }: Place, clientId: AnyPgColumn) =>
+	threadId === null
+		? undefined
+		: or(isNull(clientId), notLike(clientId, ANY_TASK_CHANGE));
+
 /**
  * Messages this Dev's turns in the chat were answering when a newer message
  * replaced them, since its last reply there. A replaced turn posts nothing,
@@ -1110,12 +1181,32 @@ const INTERRUPTED_MAX = 5;
  */
 async function interrupted(agentId: string, message: { id: string } & Place) {
 	const reply = alias(chatsMessages, "last_reply");
+	const started = alias(chatsTurns, "started_turn");
 	const lastReplyAt = db
 		.select({ at: sql`max(${reply.createdAt})` })
 		.from(reply)
-		.where(and(inPlace(reply, message), eq(reply.authorAgentId, agentId)));
+		.where(
+			and(
+				inPlace(reply, message),
+				eq(reply.authorAgentId, agentId),
+				// A trigger's event is posted as the Dev.
+				isNull(reply.automationRunId),
+				noCardInThread(message, reply.clientId),
+				// A message sent here from the main conversation starts a turn: it is no reply.
+				notExists(
+					db
+						.select({ id: started.id })
+						.from(started)
+						.where(eq(started.messageId, reply.id)),
+				),
+			),
+		);
 	const rows = await db
-		.select({ text: chatsMessages.text, sender: users })
+		.select({
+			text: chatsMessages.text,
+			sender: users,
+			dev: chatsMessages.authorAgentId,
+		})
 		.from(chatsTurns)
 		.innerJoin(chatsMessages, eq(chatsMessages.id, chatsTurns.messageId))
 		.leftJoin(users, eq(users.id, chatsMessages.authorId))
@@ -1131,7 +1222,11 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 		)
 		.orderBy(asc(chatsMessages.createdAt));
 	return rows.slice(-INTERRUPTED_MAX).map((row) => ({
-		from: row.sender ? toUser(row.sender).displayName : "someone",
+		from: row.sender
+			? toUser(row.sender).displayName
+			: row.dev
+				? "sent from the chat's main conversation"
+				: "someone",
 		text: row.text,
 	}));
 }
@@ -1168,7 +1263,10 @@ async function spokeJustBefore(
  * when the message is gone.
  */
 async function messageTurnText(
-	turn: Pick<TurnRow, "messageId" | "agentId" | "groupId" | "threadId">,
+	turn: Pick<
+		TurnRow,
+		"messageId" | "agentId" | "userId" | "groupId" | "threadId"
+	>,
 	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
 	hint: string | null = REPLY_HINT,
 ) {
@@ -1199,7 +1297,10 @@ async function messageTurnText(
 	]);
 	let mentions: string | null = null;
 	let why: string | null = null;
-	if (row.chat.kind !== "direct") {
+	const fromDev = row.message.authorAgentId;
+	if (fromDev) {
+		why = "it was sent to this thread for you to act on";
+	} else if (row.chat.kind !== "direct") {
 		const mentioned = resolveMentions(
 			row.message.text,
 			mentionableDevs(roster, row.message.authorId),
@@ -1224,7 +1325,21 @@ async function messageTurnText(
 				? `your 1:1 with ${people.map(({ user }) => toUser(user).displayName).join(", ") || "its owner"}`
 				: `the group "${row.chat.title}"`,
 		],
-		["From", row.author ? toUser(row.author).displayName : "someone"],
+		[
+			"From",
+			fromDev
+				? [
+						fromDev === turn.agentId
+							? "you, from the chat's main conversation"
+							: `${names.get(fromDev) ?? "a Dev"}, a Dev in this chat`,
+						...(turn.userId
+							? [`for ${names.get(turn.userId) ?? "someone"}`]
+							: []),
+					].join(", ")
+				: row.author
+					? toUser(row.author).displayName
+					: "someone",
+		],
 		messageIdField(row.message.id),
 		["Mentions", mentions],
 		["Why you", why],
@@ -1243,17 +1358,16 @@ async function messageTurnText(
 				.join("\n")}`
 		: "";
 	return {
-		userId: row.message.authorId,
+		userId: row.message.authorId ?? turn.userId,
 		text: `${[header, hint].filter(Boolean).join("\n")}\n\n${body}${unanswered}`,
 	};
 }
 
 /** A message in a thread as the turn that runs there reads it: that turn says itself how to answer. */
 export async function joinedMessageText(
-	turn: { agentId: string } & Place,
-	messageId: string,
+	turn: Pick<TurnRow, "messageId" | "agentId" | "userId"> & Place,
 ): Promise<string | null> {
-	const read = await messageTurnText({ ...turn, messageId }, undefined, null);
+	const read = await messageTurnText(turn, undefined, null);
 	return read?.text ?? null;
 }
 
@@ -1919,7 +2033,10 @@ async function turnText(
 		: turn.taskId
 			? await taskTurnText(turn.taskId, turn.threadId, nowOf(deps))
 			: turn.prompt
-				? { text: turn.prompt, userId: turn.userId }
+				? {
+						text: (await attentionTurnText(turn, nowOf(deps))) ?? turn.prompt,
+						userId: turn.userId,
+					}
 				: null;
 }
 
@@ -2315,6 +2432,16 @@ export async function finishTurn(
 			]);
 		}
 		last = ended;
+		// Before its event is settled, which marks one the Dev did not report as told when it posted.
+		const asks = ended
+			? await askedOfPerson(ended, now).catch((failure: unknown) => {
+					console.error(
+						`[chats] turn ${turnId}: whether it needs a person:`,
+						failure,
+					);
+					return null;
+				})
+			: null;
 		// Read after this turn's end, so of two turns that end together at least one sees the other ended.
 		await settleDevStatus(turn, { boxUp, now });
 		const onEvent = ended
@@ -2363,6 +2490,13 @@ export async function finishTurn(
 		} else if (ended && error && noted && !onEvent) {
 			await postNote(turn, error);
 		}
+		// An error after the reply is said nowhere, unless it put the task back.
+		const quiet = asks === "failed" && !noted && !turn.taskId;
+		if (ended)
+			await (asks && !quiet
+				? tellMainChat(deps, ended, asks)
+				: cardInMainChat(ended)
+			).catch(notTold(turnId));
 	}
 	// Read after the turn is ended: a turn queued before then is freed here, one queued after finds the Dev free.
 	const [queued, latest] = await Promise.all([
@@ -2406,7 +2540,6 @@ async function settleTakenEvents(turn: TurnRow) {
 			await settleTurnEvent(
 				{ ...turn, automationRunId: event.automationRunId },
 				{ error },
-				event.startedAt,
 			).catch((failure: unknown) =>
 				console.error(
 					`[chats] turn ${event.id}: its event was not settled:`,
@@ -2528,10 +2661,9 @@ async function restartQueuedTurns(deps: TurnDeps, agentId?: string) {
 	for (const { id } of queued) await pickUpAgain(deps, id);
 }
 
-/** A line with no author, which clients show as a centred note. */
-/** Whether the Dev posted in the chat during the turn. */
+/** Whether the Dev posted during the turn where the turn is; a message it sent to a thread from the main conversation is not its reply. */
 export async function postedInTurn(
-	turn: Pick<TurnRow, "id" | "agentId">,
+	turn: Pick<TurnRow, "id" | "agentId"> & Place,
 ): Promise<boolean> {
 	const [posted] = await db
 		.select({ id: chatsMessages.id })
@@ -2540,6 +2672,8 @@ export async function postedInTurn(
 			and(
 				eq(chatsMessages.turnId, turn.id),
 				eq(chatsMessages.authorAgentId, turn.agentId),
+				inPlace(chatsMessages, turn),
+				noCardInThread(turn, chatsMessages.clientId),
 			),
 		)
 		.limit(1);

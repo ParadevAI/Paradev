@@ -44,7 +44,7 @@ const TITLE_MAX = 80;
 const UNREAD_MAX = 99;
 
 /** A task deleted outside the chats keeps its rows, its thread too, and nobody sees them. */
-const taskNotDeleted = () =>
+export const taskNotDeleted = () =>
 	notExists(
 		db
 			.select({ id: tasks.id })
@@ -192,7 +192,20 @@ export async function readThread(
 			setWhere: sql`(${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId}) < (excluded.last_read_message_at, excluded.last_read_message_id)`,
 		})
 		.returning({ threadId: chatsThreadReads.threadId });
-	return row ? tellRead(userId, message) : null;
+	if (!row) {
+		// Nothing new to read, but they looked again: what a turn did there since is seen.
+		await db
+			.update(chatsThreadReads)
+			.set({ lastReadAt: sql`now()` })
+			.where(
+				and(
+					eq(chatsThreadReads.userId, userId),
+					eq(chatsThreadReads.threadId, threadId),
+				),
+			);
+		return null;
+	}
+	return tellRead(userId, message);
 }
 
 /** A thread that a person started goes by its first message, so what they edit or delete there leaves the title too. */

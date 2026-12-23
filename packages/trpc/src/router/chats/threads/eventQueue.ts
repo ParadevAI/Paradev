@@ -11,6 +11,7 @@ import {
 	and,
 	asc,
 	eq,
+	gt,
 	inArray,
 	isNull,
 	ne,
@@ -21,6 +22,7 @@ import {
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import type { TurnDeps } from "../turns/engine";
+import { TURN_WAIT_MS } from "../turns/flow";
 import { inPlace, type Place, publishIn } from "./place";
 
 /**
@@ -89,8 +91,38 @@ export async function firstWaitingEvent(
 	return first ?? null;
 }
 
-/** Under the Dev's row lock, as claims are, so an event is claimed by its own run or taken, never both. */
-async function takeEvents(turn: Taker, limit: number) {
+/** Turns a person waits on: they go before events, tasks and notices. */
+export const ASKED_BY_PEOPLE: TurnRow["startedBy"][] = ["message", "answer"];
+
+/** The Dev's turn that a person waits for longest in the thread. */
+export async function firstAsked(
+	tx: Pick<typeof dbWs, "select">,
+	turn: Omit<Taker, "id">,
+	now: Date,
+) {
+	const [asked] = await tx
+		.select({ id: chatsTurns.id, createdAt: chatsTurns.createdAt })
+		.from(chatsTurns)
+		.where(
+			and(
+				eq(chatsTurns.agentId, turn.agentId),
+				inPlace(chatsTurns, turn),
+				inArray(chatsTurns.startedBy, ASKED_BY_PEOPLE),
+				eq(chatsTurns.status, "queued"),
+				eq(chatsTurns.superseded, false),
+				gt(chatsTurns.createdAt, new Date(now.getTime() - TURN_WAIT_MS)),
+			),
+		)
+		.orderBy(asc(chatsTurns.createdAt))
+		.limit(1);
+	return asked ?? null;
+}
+
+/**
+ * Under the Dev's row lock, as claims are, so an event is claimed by its own run or taken, never both. None while a
+ * person's turn waits: each new event would make them wait longer.
+ */
+async function takeEvents(turn: Taker, limit: number, now: Date) {
 	return dbWs.transaction(async (tx) => {
 		await lockDev(tx, turn.agentId);
 		const [taker] = await tx
@@ -104,7 +136,7 @@ async function takeEvents(turn: Taker, limit: number) {
 					isNull(chatsTurns.settledAt),
 				),
 			);
-		if (!taker) return [];
+		if (!taker || (await firstAsked(tx, turn, now))) return [];
 		const events = await eventsWhere(tx, isWaiting(turn)).limit(limit);
 		if (events.length > 0)
 			await tx
@@ -123,6 +155,38 @@ async function takeEvents(turn: Taker, limit: number) {
 const LEAD =
 	"Events came in for this thread. Handle each one as its trigger's instructions say. Call `report_event` once for each event of this turn, with `event` set to its `Event message` id.";
 
+/** The events of a turn, its own and those it took, in the order they came. */
+export const eventsOfTurn = (turnId: string) =>
+	db
+		.select({
+			turnId: chatsTurns.id,
+			turnStatus: chatsTurns.status,
+			runId: chatsMessages.automationRunId,
+			messageId: chatsMessages.id,
+			reported: chatsMessages.eventStatus,
+		})
+		.from(chatsTurns)
+		.innerJoin(
+			chatsMessages,
+			eq(chatsMessages.automationRunId, chatsTurns.automationRunId),
+		)
+		.where(or(eq(chatsTurns.id, turnId), eq(chatsTurns.joinedTurnId, turnId)))
+		.orderBy(...byArrival);
+
+/** The id a turn's input names an event by. */
+export const eventRef = (messageId: string) => `#${messageId.slice(0, 8)}`;
+
+/** The events that the running turn has read and not reported. */
+export async function openEvents(turnId: string): Promise<string[]> {
+	const events = await eventsOfTurn(turnId);
+	return events
+		.filter((event) => event.turnStatus === "running" && !event.reported)
+		.map((event) => eventRef(event.messageId));
+}
+
+const REMINDER = "This turn is about to end, and these events have no report:";
+const REMINDER_ID = "events-not-reported";
+
 /** The events of a trigger's thread as what reaches a turn while it runs there: read before each model request. */
 export function eventSteering(
 	deps: Pick<TurnDeps, "turnRuns" | "now">,
@@ -134,11 +198,14 @@ export function eventSteering(
 	let room =
 		starts && turn.automationRunId ? EVENTS_AT_ONCE - 1 : EVENTS_AT_ONCE;
 	let before: string[] | null = inputsOf(rows, turn.id);
-	const read = async (ids: string[]) => {
+	let reminded = before.some((text) => text.startsWith(REMINDER));
+	const nowOf = () => deps.now?.() ?? new Date();
+	const read = async (given: string[]) => {
+		const ids = given.filter((id) => id !== REMINDER_ID);
 		if (ids.length === 0) return;
 		await db
 			.update(chatsTurns)
-			.set({ status: "running", startedAt: deps.now?.() ?? new Date() })
+			.set({ status: "running", startedAt: nowOf() })
 			.where(
 				and(
 					inArray(chatsTurns.id, ids),
@@ -171,8 +238,8 @@ export function eventSteering(
 			const most = room - left.length;
 			room = EVENTS_AT_ONCE;
 			const next =
-				most > 0 && found.length > taken.length
-					? await takeEvents(turn, most)
+				!reminded && most > 0 && found.length > taken.length
+					? await takeEvents(turn, most, nowOf())
 					: [];
 			// Their own runs find them taken, and stop.
 			await Promise.all(next.map((event) => deps.turnRuns.free(event.id)));
@@ -193,13 +260,31 @@ export function eventSteering(
 			});
 		},
 		read,
+		/** Once in a turn. It takes no events after that: nothing would ask it to report them. */
+		async beforeEnd() {
+			if (reminded) return null;
+			const open = await openEvents(turn.id);
+			if (open.length === 0) return null;
+			reminded = true;
+			return {
+				id: REMINDER_ID,
+				text: `${REMINDER} ${open.join(", ")}. Call \`report_event\` once for each, with \`event\` set to its id: \`skipped\` if nothing was needed. Don't reply again. Then end the turn.`,
+			};
+		},
 	};
 }
 
+/** The turns that take events. A person's turn does not: its events wait for the next turn on an event. */
+const TAKES_EVENTS: TurnRow["startedBy"][] = ["automation", "notice"];
+
+export const takesEvents = async (
+	turn: Pick<TurnRow, "startedBy" | "threadId">,
+): Promise<boolean> =>
+	TAKES_EVENTS.includes(turn.startedBy) &&
+	(await isTriggerThread(turn.threadId));
+
 /** Whether the thread is a trigger's, where events come in. */
-export async function isTriggerThread(
-	threadId: string | null,
-): Promise<boolean> {
+async function isTriggerThread(threadId: string | null): Promise<boolean> {
 	if (threadId === null) return false;
 	const [thread] = await db
 		.select({ runId: chatsThreads.automationRunId })
@@ -208,23 +293,13 @@ export async function isTriggerThread(
 	return Boolean(thread?.runId);
 }
 
-/** Whether the turn took events: their text is not a person's. */
-export async function tookEvents(turnId: string): Promise<boolean> {
-	const [event] = await db
-		.select({ id: chatsTurns.id })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.joinedTurnId, turnId))
-		.limit(1);
-	return event !== undefined;
-}
-
 /**
- * The turn ended, in this transaction: so do the events it took. Back in the queue go those the Dev never read, and
- * those it had not reported when a newer message replaced the turn. Returns the ids that went back; each needs a run.
+ * The turn ended, in this transaction: so do the events it took. Those the Dev never read go back to the queue.
+ * Returns their ids; each needs a run.
  */
 export async function endTakenEvents(
 	tx: Tx,
-	turn: Pick<TurnRow, "id" | "superseded" | "error">,
+	turn: Pick<TurnRow, "id" | "error">,
 	now: Date,
 ): Promise<string[]> {
 	const taken = await tx
@@ -232,22 +307,16 @@ export async function endTakenEvents(
 			id: chatsTurns.id,
 			status: chatsTurns.status,
 			superseded: chatsTurns.superseded,
-			reported: chatsMessages.eventStatus,
 		})
 		.from(chatsTurns)
-		.leftJoin(
-			chatsMessages,
-			eq(chatsMessages.automationRunId, chatsTurns.automationRunId),
-		)
 		.where(
 			and(eq(chatsTurns.joinedTurnId, turn.id), ne(chatsTurns.status, "ended")),
 		);
-	const isUndone = (event: (typeof taken)[number]) =>
-		!event.superseded &&
-		(event.status === "queued" || (turn.superseded && event.reported === null));
-	const back = taken.filter(isUndone).map((event) => event.id);
+	const isUnread = (event: (typeof taken)[number]) =>
+		!event.superseded && event.status === "queued";
+	const back = taken.filter(isUnread).map((event) => event.id);
 	const done = taken
-		.filter((event) => !isUndone(event))
+		.filter((event) => !isUnread(event))
 		.map((event) => event.id);
 	if (back.length > 0)
 		await tx

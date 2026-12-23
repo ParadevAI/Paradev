@@ -5,7 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import { replyExtension } from "./replyTool.ts";
 
-function replyTool() {
+function replyTool(openEvents?: () => Promise<string[]>) {
 	const posted: string[] = [];
 	const quoted: (string | undefined)[] = [];
 	let tool: ToolDefinition | undefined;
@@ -14,6 +14,7 @@ function replyTool() {
 			posted.push(text);
 			quoted.push(replyTo);
 		},
+		...(openEvents ? { openEvents } : {}),
 	})({
 		registerTool: (t: ToolDefinition) => void (tool = t),
 	} as unknown as ExtensionAPI);
@@ -48,6 +49,22 @@ describe("the reply tool", () => {
 				.text,
 		).toMatch(/^Posted: that's your reply/);
 		expect(posted).toEqual(["Booked for four at 8."]);
+	});
+
+	test("names the events of the turn that still need a report, and says done only without any", async () => {
+		const said = async (openEvents: () => Promise<string[]>) => {
+			const result = await replyTool(openEvents).run("Looks good.");
+			return (result.content[0] as { text: string }).text;
+		};
+		const open = await said(async () => ["#1a2b3c4d", "#5e6f7a8b"]);
+		expect(open).toContain("no report: #1a2b3c4d, #5e6f7a8b");
+		expect(open).not.toContain("You're done");
+		expect(await said(async () => [])).toContain("You're done");
+		expect(
+			await said(async () => {
+				throw new Error("the database is down");
+			}),
+		).toMatch(/^Posted/);
 	});
 
 	test("refuses an empty reply: staying quiet is not calling it", async () => {

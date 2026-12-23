@@ -32,9 +32,8 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { chatsRouter } = await import("../chats");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { claimTurn, endTurnsOn, finishTurn, functionTurnInput } = await import(
-	"../turns/engine"
-);
+const { claimTurn, endTurnsOn, enqueueTurn, finishTurn, functionTurnInput } =
+	await import("../turns/engine");
 const { runFunctionStep } = await import("../turns/function-turn");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
@@ -292,6 +291,24 @@ test("a message in a task's thread reaches the task's running turn, which answer
 		status: "running",
 		joinedTurnId: task.id,
 	});
+});
+
+test("a message that the Dev sent for a person, from the main conversation, names that person to the task's turn", async () => {
+	const place = { groupId: group.id, threadId: task.threadId };
+	const [sent] = await db
+		.insert(chatsMessages)
+		.values({ ...place, authorAgentId: dev.id, text: "Add a chart too" })
+		.returning();
+	await enqueueTurn(deps, {
+		...place,
+		agentId: dev.id,
+		messageId: sent?.id ?? "",
+		userId: OWNER,
+	});
+	await step(task);
+	expect(read.join("\n")).toContain(
+		"From: you, from the chat's main conversation, for Owner",
+	);
 });
 
 test("a message for another Dev does not join the task's turn", async () => {

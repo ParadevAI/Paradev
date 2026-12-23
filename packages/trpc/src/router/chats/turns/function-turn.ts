@@ -29,7 +29,8 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
-import { eventSteering, isTriggerThread } from "../threads/eventQueue";
+import { controlsThreads, stepThreads } from "../threads/control";
+import { eventSteering, takesEvents } from "../threads/eventQueue";
 import { messageSteering } from "../threads/messageSteering";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
@@ -181,22 +182,27 @@ export async function runFunctionStep(
 	const readHost = devBoxClient(deps, turn.agentId, () =>
 		ensureNamedBox(turn.agentId),
 	);
-	const [{ session, logged }, { definition, store, files }, takesEvents] =
-		await Promise.all([
-			opened,
-			resolveTurnDev(
-				{ devId: turn.agentId, turnId, turn },
-				{
-					readFiles: async () =>
-						readAgentFiles(readHost, {
-							chatId: turn.groupId,
-							maxBytes: AGENT_FILE_MAX_BYTES,
-						}),
-					readPlugin: fn.readPlugin,
-				},
-			),
-			turn.parentTurnId ? false : isTriggerThread(turn.threadId),
-		]);
+	const [
+		{ session, logged },
+		{ definition, store, files },
+		withThreads,
+		takes,
+	] = await Promise.all([
+		opened,
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId, turn },
+			{
+				readFiles: async () =>
+					readAgentFiles(readHost, {
+						chatId: turn.groupId,
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+		controlsThreads(deps, turn),
+		takesEvents(turn),
+	]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
 	const resumed = hasInput(logged, turnId);
@@ -261,7 +267,9 @@ export async function runFunctionStep(
 			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
 		);
 	};
-	const prompt = stepPrompt(definition, agentFileReader(files));
+	const prompt = stepPrompt(definition, agentFileReader(files), {
+		controlsThreads: withThreads,
+	});
 	const rollOver = async (reason: RolloverReason, entries: unknown[]) => {
 		const handover =
 			reason === "overflow"
@@ -315,7 +323,8 @@ export async function runFunctionStep(
 		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
-			reportsEvent: turn.automationRunId !== null || takesEvents,
+			reportsEvent: turn.automationRunId !== null || takes,
+			...(withThreads ? { threads: stepThreads(deps, claims) } : {}),
 		}),
 		chatSearch: stepChatSearch(claims),
 		background: withHelpers(
@@ -330,7 +339,7 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
-		...(takesEvents
+		...(takes
 			? {
 					steering: eventSteering(deps, turn, {
 						rows: logged,
@@ -340,8 +349,8 @@ export async function runFunctionStep(
 			: {}),
 		...(turn.taskId && turn.threadId && !turn.parentTurnId
 			? {
-					steering: messageSteering(deps, turn, logged, (messageId) =>
-						joinedMessageText(turn, messageId),
+					steering: messageSteering(deps, turn, logged, (message) =>
+						joinedMessageText({ ...turn, ...message }),
 					),
 				}
 			: {}),
