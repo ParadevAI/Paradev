@@ -26,6 +26,7 @@ import {
 } from "../../lib/organization-plugins";
 import { pluginActivationTracking } from "../../lib/plugin-activation";
 import { createTRPCRouter, personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import {
 	requireActiveOrgId,
 	requireActiveOrgMembership,
@@ -529,6 +530,7 @@ const connectionsRouter = {
 				});
 			}
 			forgetUpstreamTools(row.id);
+			await takeBackLostPlugins({ userId: ctx.session.user.id });
 			return { disconnected: input.connectionId };
 		}),
 } satisfies TRPCRouterRecord;
@@ -818,6 +820,8 @@ export const pluginsRouter = createTRPCRouter({
 					.limit(1);
 				if (!unchanged) throw notInstalled(input.name);
 			}
+			if (!input.enabled)
+				await takeBackLostPlugins({ userId: ctx.session.user.id });
 
 			return {
 				plugin: input.name,
@@ -849,6 +853,7 @@ export const pluginsRouter = createTRPCRouter({
 				marketplace: result.marketplace,
 				disconnected: result.disconnected,
 			});
+			await takeBackLostPlugins({ userId: ctx.session.user.id });
 			return result;
 		}),
 

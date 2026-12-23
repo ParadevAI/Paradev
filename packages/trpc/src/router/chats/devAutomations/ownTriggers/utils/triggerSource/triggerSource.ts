@@ -6,8 +6,9 @@ import {
 	triggerOptionSources,
 } from "../../../../../integration/trigger-options";
 import { parseDevTrigger } from "../../../utils/devTrigger";
+import { listenerOf } from "../../../utils/lentAccount";
 import { needsAccount, needsOwner } from "../../../utils/needsAccount";
-import { triggerAccounts } from "../../../utils/triggerAccounts";
+import { isPersonalApp, triggerAccounts } from "../../../utils/triggerAccounts";
 import {
 	isTriggerApp,
 	TRIGGER_APPS,
@@ -39,7 +40,8 @@ function appSpec(app: string, dev: ActingDev): TriggerAppSpec {
 		throw invalid(
 			`No app "${app}". The apps: ${Object.keys(TRIGGER_APPS).join(", ")}`,
 		);
-	const lacksOwner = dev.ownerUserId === null ? needsOwner(app) : null;
+	const lacksOwner =
+		dev.ownerUserId === null ? needsOwner(app, dev.lenders) : null;
 	if (lacksOwner) throw invalid(lacksOwner);
 	return TRIGGER_APPS[app];
 }
@@ -55,7 +57,7 @@ function eventOf(spec: TriggerAppSpec, given: string | undefined): string {
 	);
 }
 
-/** The account a new trigger is pinned to: null when the person has only one, so it still works after they reconnect it. */
+/** The account a new trigger is pinned to: null when the person has only one, so it still works after they reconnect it. One that a member lends the Dev is always named. */
 async function accountFor(
 	app: string,
 	spec: TriggerAppSpec,
@@ -68,7 +70,7 @@ async function accountFor(
 	}
 	const accounts = (await triggerAccounts(dev.organizationId)).of(
 		app,
-		dev.accountUserId,
+		listenerOf(app, dev),
 	);
 	if (accounts.length === 0)
 		throw refused(
@@ -80,7 +82,11 @@ async function accountFor(
 		.map(({ id, label }) => `${label} (${id.slice(0, ID_MIN)})`)
 		.join(", ");
 	if (!given) {
-		if (app === "github" || accounts.length === 1) return null;
+		if (app === "github") return null;
+		if (accounts.length === 1)
+			return dev.lenders.has(app) && isPersonalApp(app)
+				? (accounts[0]?.id ?? null)
+				: null;
 		throw invalid(
 			`${spec.name} has more than one account. Say which with account: ${all}`,
 		);
@@ -101,7 +107,11 @@ async function accountFor(
 }
 
 /** The app's lists as the account sees them, each loaded once. */
-function optionLists(app: string, dev: ActingDev, connectionId: string | null) {
+function optionLists(
+	app: string,
+	{ organizationId, userId }: { organizationId: string; userId: string },
+	connectionId: string | null,
+) {
 	const group = NAMED_FIELDS[app as keyof typeof NAMED_FIELDS]?.group ?? "";
 	const lists = new Map<string, Promise<TriggerOption[]>>();
 	return (key: string) => {
@@ -109,8 +119,8 @@ function optionLists(app: string, dev: ActingDev, connectionId: string | null) {
 			lists.get(key) ??
 			(
 				triggerOptionSources[group]?.[key]?.({
-					organizationId: dev.organizationId,
-					userId: dev.accountUserId,
+					organizationId,
+					userId,
 					...(connectionId ? { connectionId } : {}),
 				}) ?? Promise.resolve([])
 			).catch((error: unknown) => {
@@ -127,18 +137,24 @@ async function checkedTrigger(
 	given: Config,
 	connectionId: string | null,
 	dev: ActingDev,
+	accountUserId: string,
 ): Promise<Source> {
 	const now = new Date();
 	const { config: named, labels } = await triggerConfig(
 		{ app, spec, event },
 		given,
-		optionLists(app, dev, connectionId),
+		optionLists(
+			app,
+			{ organizationId: dev.organizationId, userId: accountUserId },
+			connectionId,
+		),
 	);
 	const config = parseDevTrigger(
 		{ kind: app, ...(event ? { event } : {}), ...named },
 		now,
 	);
-	const lacksAccount = dev.ownerUserId === null ? needsAccount([config]) : null;
+	const lacksAccount =
+		dev.ownerUserId === null ? needsAccount([config], dev.lenders) : null;
 	if (lacksAccount) throw invalid(lacksAccount);
 	if (config.kind === "schedule") {
 		const problem = routineProblem({ schedule: config, triggers: [] }, now);
@@ -160,10 +176,11 @@ export async function newSource(
 		given.config,
 		connectionId,
 		dev,
+		listenerOf(given.app, dev),
 	);
 }
 
-/** A stored source with a new config: its app, event and account stay. */
+/** A stored source with a new config: its app, event and account stay. `accountUserId`: whose account it listens on. */
 export async function changedSource(
 	dev: ActingDev,
 	stored: {
@@ -173,6 +190,7 @@ export async function changedSource(
 		connectionId: string | null;
 	},
 	given: Config,
+	accountUserId: string,
 ): Promise<Source> {
 	const event = "event" in stored.config ? String(stored.config.event) : "";
 	const { trigger, labels } = await checkedTrigger(
@@ -180,6 +198,7 @@ export async function changedSource(
 		given,
 		stored.connectionId,
 		dev,
+		accountUserId,
 	);
 	return { trigger: { ...trigger, id: stored.id }, labels };
 }

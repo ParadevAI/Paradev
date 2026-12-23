@@ -5,20 +5,25 @@ import {
 	chatsGroupAgents,
 } from "@superset/db/schema";
 import { and, eq } from "drizzle-orm";
+import {
+	appLabel,
+	type LentPlugin,
+	lentPlugins,
+	PARADEV_APP,
+	titled,
+} from "../lentPlugins/lentPlugins";
 import { BoxRequestError, requestTurn } from "./box-auth";
 import type { BoxKeys } from "./box-tokens";
-
-/** The app a Dev reaches Paradev's own tools through. */
-export const PARADEV_APP = "paradev";
 
 /** Whose access a Dev's call uses, and who asked for the turn it is part of. */
 export interface AppCaller {
 	agentId: string;
 	organizationId: string;
+	/** Whose access the call uses: the Dev's owner, or the member who turned the app on for a group's Dev. */
 	ownerUserId: string;
 	askedByUserId: string | null;
 	groupId: string;
-	/** `paradev`, or the name of one of the owner's plugins. */
+	/** `paradev`, or the name of one of that person's plugins. */
 	app: string;
 }
 
@@ -30,13 +35,13 @@ export interface TurnApp {
 	/** Where the app's tools are served, under the API's routes for boxes. */
 	path: string;
 	accounts: string[];
-	/** The owner's plugin this app serves; absent for Paradev itself. */
+	/** The plugin this app serves, the owner's or for a group's Dev a member's; absent for Paradev itself. */
 	plugin?: string;
 }
 
 type AgentRow = typeof chatsAgents.$inferSelect;
 
-/** A Dev acts in Paradev only as its owner, and only when the owner switched that on. A group's Dev has no owner. */
+/** A Dev acts in Paradev only as its owner, and only when the owner switched that on. A group's Dev has no owner: see `lentPlugins`. */
 export const mayUseParadev = (
 	agent: Pick<AgentRow, "kind" | "ownerUserId" | "paradevAccess">,
 ): agent is typeof agent & { ownerUserId: string } =>
@@ -45,7 +50,7 @@ export const mayUseParadev = (
 	agent.ownerUserId !== null &&
 	agent.paradevAccess;
 
-/** The owner's plugins a Dev may use. A group's Dev has none. */
+/** The owner's plugins a Dev may use. A group's Dev has none: see `lentPlugins`. */
 export const devPlugins = (
 	agent: Pick<AgentRow, "kind" | "ownerUserId" | "plugins">,
 ): string[] =>
@@ -57,44 +62,58 @@ export const devPlugins = (
 const pluginAppName = (plugin: string) =>
 	`plugin-${plugin.replace(/[^A-Za-z0-9_-]/g, "-")}`;
 
-const titled = (plugin: string) =>
-	plugin
-		.split(/[-_]/)
-		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-		.join(" ");
+const pluginApp = (plugin: string, owner: string) => ({
+	name: pluginAppName(plugin),
+	displayName: titled(plugin),
+	description: `${owner}'s ${titled(plugin)}, through their Paradev plugin. Everything you do there is done as ${owner}.`,
+	path: `apps/plugins/${encodeURIComponent(plugin)}/mcp`,
+	plugin,
+});
 
+const paradevApp = (owner: string, webUrl: string) => ({
+	name: PARADEV_APP,
+	displayName: "Paradev",
+	description: `${owner}'s Paradev: list projects and hosts, create workspaces, start a chat session with a coding agent in one (\`sessions_create\`, which people can read and reply to from this chat) or a terminal agent (\`agents_create\`), read and message those sessions, and manage tasks and automations. Everything you do there is done as ${owner}. Link a workspace in a reply as [its name](${webUrl.replace(/\/+$/, "")}/workspaces/<workspace id>).`,
+	path: `apps/${PARADEV_APP}/mcp`,
+});
+
+/** The apps of a person's own Dev, with its owner's access. */
 export function turnApps(
 	agent: Pick<AgentRow, "kind" | "ownerUserId" | "paradevAccess" | "plugins">,
 	ownerName: string | null,
 	webUrl: string,
 ): TurnApp[] {
 	const accounts = ownerName ? [ownerName] : [];
-	const plugins: TurnApp[] = devPlugins(agent).map((plugin) => ({
-		name: pluginAppName(plugin),
-		displayName: titled(plugin),
-		description: `your owner's ${titled(plugin)}, through their Paradev plugin. Everything you do there is done as your owner.`,
-		path: `apps/plugins/${encodeURIComponent(plugin)}/mcp`,
-		accounts,
-		plugin,
-	}));
-	if (!mayUseParadev(agent)) return plugins;
 	return [
-		...plugins,
-		{
-			name: PARADEV_APP,
-			displayName: "Paradev",
-			description: `your owner's Paradev: list projects and hosts, create workspaces, start a chat session with a coding agent in one (\`sessions_create\`, which people can read and reply to from this chat) or a terminal agent (\`agents_create\`), read and message those sessions, and manage tasks and automations. Everything you do there is done as your owner. Link a workspace in a reply as [its name](${webUrl.replace(/\/+$/, "")}/workspaces/<workspace id>).`,
-			path: `apps/${PARADEV_APP}/mcp`,
+		...devPlugins(agent).map((plugin) => ({
+			...pluginApp(plugin, "your owner"),
 			accounts,
-		},
+		})),
+		...(mayUseParadev(agent)
+			? [{ ...paradevApp("your owner", webUrl), accounts }]
+			: []),
+	];
+}
+
+/** The apps of a group's Dev, each with the access of the member who turned it on. */
+export function lentTurnApps(lent: LentPlugin[], webUrl: string): TurnApp[] {
+	const byName = lent.map(({ app, userName }) => ({
+		...(app === PARADEV_APP
+			? paradevApp(userName, webUrl)
+			: pluginApp(app, userName)),
+		accounts: [userName],
+	}));
+	return [
+		...byName.filter((app) => app.name !== PARADEV_APP),
+		...byName.filter((app) => app.name === PARADEV_APP),
 	];
 }
 
 /**
- * The owner a request to an app's tools acts as: Paradev itself, or one of
- * the owner's plugins. The request carries the turn's token, or comes from
- * the box of a turn that runs in the box. Refused for a group's Dev, a Dev that left
- * the chat, and a Dev whose owner did not switch that app on.
+ * Whose access a request to an app's tools uses: Paradev itself, or one of their plugins. The request carries the
+ * turn's token, or comes from the box of a turn that runs in the box. A person's Dev acts as its owner, a group's Dev
+ * as the member who turned the app on for it, for as long as that member may. Refused for a Dev that left the chat,
+ * and for an app that is not switched on.
  */
 export async function appCaller(
 	keys: BoxKeys,
@@ -106,12 +125,8 @@ export async function appCaller(
 		.select()
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, claims.agentId));
-	if (!agent || agent.kind === "group" || agent.kind === "added") {
-		throw new BoxRequestError(
-			403,
-			"no_apps",
-			"A group's Dev has no connected apps; ask a member's Dev that has this one",
-		);
+	if (!agent) {
+		throw new BoxRequestError(403, "no_apps", "This Dev is gone");
 	}
 	const [link] = await db
 		.select({ agentId: chatsGroupAgents.agentId })
@@ -129,6 +144,24 @@ export async function appCaller(
 			"This Dev is no longer in the chat",
 		);
 	}
+	const call = {
+		agentId: agent.id,
+		organizationId: agent.organizationId,
+		askedByUserId: claims.userId,
+		groupId: claims.groupId,
+		app,
+	};
+	if (agent.kind === "group" || agent.kind === "added") {
+		const [lent] = await lentPlugins([agent.id], app);
+		if (!lent || lent.groupId !== claims.groupId) {
+			throw new BoxRequestError(
+				403,
+				"no_apps",
+				`No member has ${appLabel(app)} turned on for this Dev now; a member can turn on their own on the chat's Plugins page`,
+			);
+		}
+		return { ...call, ownerUserId: lent.userId };
+	}
 	const allowed =
 		app === PARADEV_APP
 			? mayUseParadev(agent)
@@ -140,14 +173,7 @@ export async function appCaller(
 			`${app === PARADEV_APP ? "Paradev" : titled(app)} isn't switched on for this Dev; its owner can switch it on in the Dev's settings`,
 		);
 	}
-	return {
-		agentId: agent.id,
-		organizationId: agent.organizationId,
-		ownerUserId: agent.ownerUserId,
-		askedByUserId: claims.userId,
-		groupId: claims.groupId,
-		app,
-	};
+	return { ...call, ownerUserId: agent.ownerUserId };
 }
 
 /** `appCaller` for Paradev's own tools. */

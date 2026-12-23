@@ -1,0 +1,654 @@
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
+import { stub } from "../../../../test/stub";
+
+const published: { channel: string; type: string }[] = [];
+stub(await import("../publish"), {
+	publishChats: (channel: string, data: { type: string }) => {
+		published.push({ channel, type: data.type });
+	},
+});
+
+const { db } = await import("@superset/db/client");
+const { posthog } = await import("../../../lib/analytics");
+stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
+const {
+	automations,
+	automationTriggers,
+	chatsAgentPlugins,
+	chatsAppCalls,
+	chatsMessages,
+	chatsQuestions,
+	chatsTurns,
+	connections,
+	members,
+	organizations,
+	pluginInstalls,
+	subscriptions,
+	users,
+} = await import("@superset/db/schema");
+const { findTriggerCandidates } = await import("@superset/db/utils");
+const { and, eq, inArray, like } = await import("drizzle-orm");
+const { firstPartyManifest } = await import("@superset/shared/plugins");
+const { chatsRouter } = await import("../chats");
+const { pluginsRouter } = await import("../../plugins/plugins");
+const { dispatchAutomation } = await import("../../automation/dispatch");
+const { createCallerFactory, createTRPCContext, createTRPCRouter } =
+	await import("../../../trpc");
+const { appCaller, lentTurnApps, recordAppCall } = await import(
+	"../turns/app-access"
+);
+const { handleBoxRequest } = await import("../turns/box-api");
+const { generateBoxKeys, signTurnToken } = await import("../turns/box-tokens");
+const { stepChatActions } = await import("../turns/chat-actions");
+const { setChatsTurnRuntime } = await import("../turns/runtime");
+const { memoryBoxes } = await import("../turns/scripted");
+const { devAutomation } = await import("../devAutomations/store");
+const { lentPlugins } = await import("./lentPlugins");
+
+type TurnDeps = import("../turns/engine").TurnDeps;
+
+const ORG = crypto.randomUUID();
+const [OWNER, PRIYA, SAM, OUTSIDER] = [
+	crypto.randomUUID(),
+	crypto.randomUUID(),
+	crypto.randomUUID(),
+	crypto.randomUUID(),
+] as const;
+const NAMES = { [OWNER]: "Olive", [PRIYA]: "Priya", [SAM]: "Sam" };
+const PEOPLE = [OWNER, PRIYA, SAM, OUTSIDER];
+const suffix = Date.now();
+const keys = await generateBoxKeys();
+
+const callerFor = (userId: string) =>
+	createCallerFactory(
+		createTRPCRouter({ chats: chatsRouter, plugins: pluginsRouter }),
+	)(
+		createTRPCContext({
+			session: {
+				user: { id: userId, email: `${userId}@example.com` },
+				session: { activeOrganizationId: ORG },
+			} as never,
+			auth: {} as never,
+			headers: new Headers(),
+		}),
+	);
+const owner = callerFor(OWNER);
+const priya = callerFor(PRIYA);
+const sam = callerFor(SAM);
+const outsider = callerFor(OUTSIDER);
+
+const deps: TurnDeps = {
+	boxes: memoryBoxes(),
+	runner: {
+		start: async () => {},
+		cancel: async () => {},
+		busy: async () => false,
+	},
+	turnRuns: {
+		start: async () => ({ outcome: async () => ({ cancelled: true }) }),
+		idleStop: async () => {},
+		settled: async () => {},
+		free: async () => {},
+		watchJob: async () => {},
+		runHelper: async () => {},
+		agentsEnded: async () => {},
+	},
+	flags: posthog,
+	boxKeys: async () => keys,
+	boxApiUrl: "http://api.test",
+	fauxModel: true,
+	greets: false,
+	idleTimeoutMs: 60_000,
+};
+
+const joinOrganization = (userId: string) =>
+	db.insert(members).values({
+		id: crypto.randomUUID(),
+		organizationId: ORG,
+		userId,
+		role: "member",
+		createdAt: new Date(),
+	});
+
+beforeAll(async () => {
+	setChatsTurnRuntime(deps);
+	await db
+		.insert(organizations)
+		.values({ id: ORG, name: "Lent", slug: `lent-${suffix}` });
+	await db.insert(users).values(
+		PEOPLE.map((id, index) => ({
+			id,
+			name: NAMES[id] ?? "Outsider",
+			email: `lent-${index}-${suffix}@example.com`,
+			organizationIds: [ORG],
+		})),
+	);
+	for (const userId of PEOPLE) await joinOrganization(userId);
+	await db.insert(subscriptions).values({
+		id: crypto.randomUUID(),
+		plan: "pro",
+		referenceId: ORG,
+		status: "active",
+	});
+});
+
+beforeEach(async () => {
+	published.length = 0;
+	await db.delete(pluginInstalls).where(inArray(pluginInstalls.userId, PEOPLE));
+	await db.delete(connections).where(eq(connections.organizationId, ORG));
+});
+
+afterAll(async () => {
+	setChatsTurnRuntime(null);
+	await db.delete(organizations).where(eq(organizations.id, ORG));
+	await db.delete(users).where(inArray(users.id, PEOPLE));
+});
+
+const CONNECTOR: Record<string, string> = {
+	gmail: "google",
+	linear: "linear_mcp",
+};
+
+const install = (userId: string, plugin: string) =>
+	db.insert(pluginInstalls).values({
+		userId,
+		marketplace: "superset",
+		pluginName: plugin,
+		version: firstPartyManifest(plugin)?.version ?? "1.0.0",
+		manifest: firstPartyManifest(plugin),
+	});
+
+/** Installs the person's plugin and connects it; returns the connection. */
+async function connected(userId: string, plugin: string) {
+	await install(userId, plugin);
+	const id = crypto.randomUUID();
+	await db.insert(connections).values({
+		id,
+		organizationId: ORG,
+		connectedByUserId: userId,
+		connector: CONNECTOR[plugin] ?? plugin,
+		ownerKind: "user",
+		authMethod: "oauth2",
+		accessToken: "none",
+		externalAccountId: `A-${id}`,
+		externalUserId: `U-${id}`,
+		externalAccountLabel: `${NAMES[userId] ?? "Outsider"}'s account`,
+	});
+	return id;
+}
+
+async function groupsDev() {
+	const { dev, group } = await owner.chats.createGroup({
+		organizationId: ORG,
+		title: "Launch",
+	});
+	for (const userId of [PRIYA, SAM])
+		await owner.chats.addMember({ groupId: group.id, userId });
+	published.length = 0;
+	return { devId: dev.id, groupId: group.id };
+}
+
+async function turnOf(
+	{ devId, groupId }: { devId: string; groupId: string },
+	userId: string | null = SAM,
+) {
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: devId,
+			groupId,
+			userId,
+			startedBy: "message",
+			status: "running",
+			runtime: "function",
+			startedAt: new Date(),
+			prompt: "go",
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("no turn");
+	const claims = { agentId: devId, groupId, userId, turnId: turn.id };
+	const { token } = await signTurnToken(keys, {
+		turnId: turn.id,
+		agentId: devId,
+		groupId,
+	});
+	return {
+		claims,
+		headers: new Headers({ "x-dev-turn": token, "x-dev-chat": groupId }),
+	};
+}
+
+const triggersOf = (claims: Parameters<typeof stepChatActions>[0]) => {
+	const { triggers } = stepChatActions(claims);
+	if (!triggers) throw new Error("no triggers tool");
+	return triggers;
+};
+
+const codeOf = (call: Promise<unknown>) =>
+	call.then(
+		() => "accepted",
+		(error: { code?: string }) => error.code,
+	);
+const messageOf = (call: Promise<unknown>) =>
+	call.then(
+		() => "accepted",
+		(error: Error) => error.message,
+	);
+
+/** Who the Dev acts as in the app now, or the refusal. */
+const actsAs = async (
+	dev: { devId: string; groupId: string },
+	app: string,
+): Promise<string | undefined> =>
+	appCaller(keys, (await turnOf(dev)).headers, app).then(
+		(caller) => caller.ownerUserId,
+		(error: { code: string }) => error.code,
+	);
+
+test("a member turns on their own plugin: the Dev acts with it for everyone, and everybody sees whose it is", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "linear");
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+
+	const lent = {
+		devId: dev.devId,
+		app: "linear",
+		userId: PRIYA,
+		userName: "Priya",
+	};
+	expect(
+		await priya.chats.groupDevPlugins.turnOn({
+			devId: dev.devId,
+			app: "linear",
+		}),
+	).toEqual(lent);
+	expect(published).toEqual([
+		expect.objectContaining({ type: "dev_plugins.changed" }),
+	]);
+	for (const person of [owner, priya, sam])
+		expect(
+			await person.chats.groupDevPlugins.list({ groupId: dev.groupId }),
+		).toEqual([lent]);
+
+	const { headers } = await turnOf(dev, SAM);
+	const caller = await appCaller(keys, headers, "linear");
+	expect(caller).toEqual({
+		agentId: dev.devId,
+		organizationId: ORG,
+		ownerUserId: PRIYA,
+		askedByUserId: SAM,
+		groupId: dev.groupId,
+		app: "linear",
+	});
+	await recordAppCall(caller, { tool: "create_issue", ok: true });
+	expect(
+		await db
+			.select({
+				whose: chatsAppCalls.ownerUserId,
+				asked: chatsAppCalls.askedByUserId,
+				app: chatsAppCalls.app,
+			})
+			.from(chatsAppCalls)
+			.where(eq(chatsAppCalls.agentId, dev.devId)),
+	).toEqual([{ whose: PRIYA, asked: SAM, app: "linear" }]);
+	expect(await actsAs(dev, "notion")).toBe("no_apps");
+	expect(await actsAs(dev, "paradev")).toBe("no_apps");
+	expect(
+		lentTurnApps(await lentPlugins([dev.devId]), "https://app.test"),
+	).toMatchObject([
+		{
+			plugin: "linear",
+			accounts: ["Priya"],
+			description: expect.stringContaining("Priya's Linear"),
+		},
+	]);
+});
+
+test("nobody turns on a plugin they have not connected, also when another member has it", async () => {
+	const { devId } = await groupsDev();
+	await connected(PRIYA, "linear");
+	const turnOn = () =>
+		sam.chats.groupDevPlugins.turnOn({ devId, app: "linear" });
+	expect(await codeOf(turnOn())).toBe("PRECONDITION_FAILED");
+	await install(SAM, "linear");
+	expect(await codeOf(turnOn())).toBe("PRECONDITION_FAILED");
+	expect(
+		await db
+			.select()
+			.from(chatsAgentPlugins)
+			.where(eq(chatsAgentPlugins.agentId, devId)),
+	).toEqual([]);
+});
+
+test("one member for each plugin and Dev: a second one is told whose is in use", async () => {
+	const { devId } = await groupsDev();
+	const other = await groupsDev();
+	await connected(PRIYA, "linear");
+	await connected(SAM, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId, app: "linear" });
+	const second = () =>
+		sam.chats.groupDevPlugins.turnOn({ devId, app: "linear" });
+	expect(await codeOf(second())).toBe("CONFLICT");
+	expect(await messageOf(second())).toBe(
+		"Priya's Linear is already in use here",
+	);
+	expect(
+		await sam.chats.groupDevPlugins.turnOn({
+			devId: other.devId,
+			app: "linear",
+		}),
+	).toMatchObject({ userId: SAM });
+});
+
+test("that member and the group's owner turn it off, another member does not", async () => {
+	const dev = await groupsDev();
+	const { devId } = dev;
+	await connected(PRIYA, "linear");
+	const input = { devId, app: "linear" };
+	await priya.chats.groupDevPlugins.turnOn(input);
+	expect(await codeOf(sam.chats.groupDevPlugins.turnOff(input))).toBe(
+		"FORBIDDEN",
+	);
+	expect(await actsAs(dev, "linear")).toBe(PRIYA);
+	await owner.chats.groupDevPlugins.turnOff(input);
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+	await priya.chats.groupDevPlugins.turnOn(input);
+	await priya.chats.groupDevPlugins.turnOff(input);
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+});
+
+test("the group's owner does not turn on another member's plugin", async () => {
+	const { devId } = await groupsDev();
+	await connected(PRIYA, "linear");
+	expect(
+		await codeOf(owner.chats.groupDevPlugins.turnOn({ devId, app: "linear" })),
+	).toBe("PRECONDITION_FAILED");
+});
+
+test("a person outside the group neither sees nor changes its Dev's plugins", async () => {
+	const { devId, groupId } = await groupsDev();
+	await connected(OUTSIDER, "linear");
+	const input = { devId, app: "linear" };
+	const calls = outsider.chats.groupDevPlugins;
+	expect(await codeOf(calls.turnOn(input))).toBe("NOT_FOUND");
+	expect(await codeOf(calls.turnOff(input))).toBe("NOT_FOUND");
+	expect(await codeOf(calls.list({ groupId }))).toBe("NOT_FOUND");
+});
+
+test("a person's own Dev is not a group's: its plugins are not turned on here", async () => {
+	const { dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Scout",
+		color: "#F2B23E",
+		description: "Watches things",
+	});
+	await connected(OWNER, "linear");
+	expect(
+		await codeOf(
+			owner.chats.groupDevPlugins.turnOn({ devId: dev.id, app: "linear" }),
+		),
+	).toBe("NOT_FOUND");
+});
+
+test("a plugin turned on for one group's Dev is no other group's", async () => {
+	const [dev, other] = [await groupsDev(), await groupsDev()];
+	await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	expect(await actsAs(other, "linear")).toBe("no_apps");
+	expect(
+		await codeOf(
+			turnOf({ devId: dev.devId, groupId: other.groupId }).then(({ headers }) =>
+				appCaller(keys, headers, "linear"),
+			),
+		),
+	).toBe("forbidden");
+});
+
+test("it stops when the member leaves the group, and does not come back with them", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	const { headers } = await turnOf(dev);
+	expect((await appCaller(keys, headers, "linear")).ownerUserId).toBe(PRIYA);
+
+	await priya.chats.removeMember({ groupId: dev.groupId, userId: PRIYA });
+	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
+	expect(published.map(({ type }) => type)).toContain("dev_plugins.changed");
+	await owner.chats.addMember({ groupId: dev.groupId, userId: PRIYA });
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+});
+
+test("it stops when the member leaves the organization, and does not come back with them", async () => {
+	const dev = await groupsDev();
+	const app = "paradev";
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app });
+	const { headers } = await turnOf(dev);
+	expect((await appCaller(keys, headers, app)).ownerUserId).toBe(PRIYA);
+
+	await db
+		.delete(members)
+		.where(and(eq(members.organizationId, ORG), eq(members.userId, PRIYA)));
+	expect(await codeOf(appCaller(keys, headers, app))).toBe("no_apps");
+	await joinOrganization(PRIYA);
+	expect(await codeOf(appCaller(keys, headers, app))).toBe("no_apps");
+	expect(
+		await sam.chats.groupDevPlugins.turnOn({ devId: dev.devId, app }),
+	).toMatchObject({ userId: SAM });
+});
+
+test("it stops when the member disconnects the plugin, and connecting again does not share it again", async () => {
+	const dev = await groupsDev();
+	const connectionId = await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	const { headers } = await turnOf(dev);
+	expect((await appCaller(keys, headers, "linear")).ownerUserId).toBe(PRIYA);
+
+	await priya.plugins.connections.disconnect({ connectionId });
+	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
+	await db
+		.update(connections)
+		.set({ disconnectedAt: null, disconnectReason: null })
+		.where(eq(connections.id, connectionId));
+	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
+});
+
+test("each call checks the connection again, also when nothing ended the turn-on", async () => {
+	const dev = await groupsDev();
+	const connectionId = await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	const { headers } = await turnOf(dev);
+	const disconnected = (disconnectReason: string) =>
+		db
+			.update(connections)
+			.set({ disconnectedAt: new Date(), disconnectReason })
+			.where(eq(connections.id, connectionId));
+	// An expired sign-in stays the member's: they connect again, and the Dev goes on.
+	await disconnected("needs_reauth");
+	expect((await appCaller(keys, headers, "linear")).ownerUserId).toBe(PRIYA);
+	await disconnected("user");
+	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
+	await db.delete(connections).where(eq(connections.id, connectionId));
+	expect(await codeOf(appCaller(keys, headers, "linear"))).toBe("no_apps");
+});
+
+test("it stops when the member turns off or uninstalls the plugin for themselves", async () => {
+	const dev = await groupsDev();
+	const turnOn = () =>
+		priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	await connected(PRIYA, "linear");
+	await turnOn();
+	await priya.plugins.setEnabled({ name: "linear", enabled: false });
+	await priya.plugins.setEnabled({ name: "linear", enabled: true });
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+	await turnOn();
+	expect(await actsAs(dev, "linear")).toBe(PRIYA);
+	await priya.plugins.uninstall({ name: "linear" });
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+});
+
+test("acting in Paradev has the same rule: the member who turned it on", async () => {
+	const dev = await groupsDev();
+	const input = { devId: dev.devId, app: "paradev" };
+	await priya.chats.groupDevPlugins.turnOn(input);
+	expect(await actsAs(dev, "paradev")).toBe(PRIYA);
+	expect(await messageOf(owner.chats.groupDevPlugins.turnOn(input))).toBe(
+		"Priya's Paradev is already in use here",
+	);
+	expect(await codeOf(sam.chats.groupDevPlugins.turnOff(input))).toBe(
+		"FORBIDDEN",
+	);
+	expect(await actsAs(dev, "linear")).toBe("no_apps");
+	await owner.chats.groupDevPlugins.turnOff(input);
+	expect(await actsAs(dev, "paradev")).toBe("no_apps");
+});
+
+test("the other Devs in the chat see what the group's Dev may use, and released apps see no plugin settings", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "linear");
+	for (const app of ["linear", "paradev"])
+		await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app });
+	const { headers } = await turnOf(dev);
+	const response = await handleBoxRequest(
+		deps,
+		new Request("http://api.test/cli/members", { headers }),
+		"/cli/members",
+	);
+	const { devs } = (await response.json()) as { devs: { id: string }[] };
+	expect(devs.find(({ id }) => id === dev.devId)).toMatchObject({
+		paradevAccess: true,
+		plugins: ["linear"],
+	});
+	const boot = await sam.chats.bootstrap({ organizationId: ORG });
+	const shown = boot.devs.find(({ id }) => id === dev.devId);
+	expect(shown).toMatchObject({ pluginNames: [] });
+	expect(shown).not.toHaveProperty("paradevAccess");
+	expect(
+		await codeOf(
+			owner.chats.updateDev({ devId: dev.devId, plugins: ["linear"] }),
+		),
+	).toBe("BAD_REQUEST");
+});
+
+test("the card to set up an app goes to the member whose access the Dev uses", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "linear");
+	const { claims } = await turnOf(dev, SAM);
+	const { switchOn } = stepChatActions(claims);
+	if (!switchOn) throw new Error("no card");
+	const gmail = { plugin: "gmail", label: "Gmail" };
+	expect(await messageOf(switchOn(gmail))).toContain("No member has this app");
+	await priya.chats.groupDevPlugins.turnOn({
+		devId: dev.devId,
+		app: "paradev",
+	});
+	expect(await switchOn(gmail)).toBe("posted");
+	const [question] = await db
+		.select()
+		.from(chatsQuestions)
+		.where(eq(chatsQuestions.groupId, dev.groupId));
+	expect(question).toMatchObject({ forUserId: PRIYA });
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	expect(await switchOn({ plugin: "linear", label: "Linear" })).toBe("on");
+});
+
+const MAIL = {
+	app: "gmail",
+	event: "message.received",
+	config: { from: "anyone" },
+	title: "New mail",
+	instructions: "Tell the chat about invoices.",
+};
+
+test("a trigger of the Dev listens on the member's account, whoever asks for it, and stops with it", async () => {
+	const dev = await groupsDev();
+	const { claims } = await turnOf(dev, SAM);
+	const triggers = triggersOf(claims);
+	expect(await messageOf(triggers.add(MAIL, "c1"))).toContain(
+		"on the chat's Plugins page",
+	);
+	const connectionId = await connected(PRIYA, "gmail");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	const { id } = await triggers.add(MAIL, "c2");
+	const [trigger] = await db
+		.select()
+		.from(automationTriggers)
+		.where(eq(automationTriggers.automationId, id));
+	expect(trigger).toMatchObject({ kind: "gmail", connectionId });
+	const matching = () =>
+		findTriggerCandidates({
+			organizationId: ORG,
+			kind: "gmail",
+			ownerUserId: PRIYA,
+			integrationConnectionId: connectionId,
+		});
+	expect(await matching()).toMatchObject([
+		{ automationId: id, ownerUserId: PRIYA },
+	]);
+
+	await priya.chats.groupDevPlugins.turnOff({ devId: dev.devId, app: "gmail" });
+	expect(await matching()).toEqual([]);
+	expect((await devAutomation(id))?.enabled).toBe(false);
+	expect(
+		await db
+			.select({ text: chatsMessages.text })
+			.from(chatsMessages)
+			.where(
+				and(
+					eq(chatsMessages.groupId, dev.groupId),
+					like(chatsMessages.text, "Paused%"),
+				),
+			),
+	).toEqual([
+		{ text: expect.stringContaining("it listened on Priya's Gmail account") },
+	]);
+	expect(await codeOf(owner.chats.devAutomations.resume({ id }))).toBe(
+		"PRECONDITION_FAILED",
+	);
+
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	expect(await owner.chats.devAutomations.resume({ id })).toMatchObject({
+		enabled: true,
+	});
+});
+
+test("a Linear trigger stays refused: Linear's plugin is another sign-in than the one its triggers listen on", async () => {
+	const dev = await groupsDev();
+	await connected(PRIYA, "linear");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "linear" });
+	const { claims } = await turnOf(dev, PRIYA);
+	expect(
+		await messageOf(
+			triggersOf(claims).add(
+				{ ...MAIL, app: "linear", event: "issue.created", config: {} },
+				"c1",
+			),
+		),
+	).toContain("use a member's Dev");
+});
+
+test("an event that already matched starts nothing once the member took the account back", async () => {
+	const dev = await groupsDev();
+	const connectionId = await connected(PRIYA, "gmail");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	const { claims } = await turnOf(dev, SAM);
+	const { id } = await triggersOf(claims).add(MAIL, "c1");
+	await db.delete(connections).where(eq(connections.id, connectionId));
+	const [automation] = await db
+		.select()
+		.from(automations)
+		.where(eq(automations.id, id));
+	const [trigger] = await db
+		.select()
+		.from(automationTriggers)
+		.where(eq(automationTriggers.automationId, id));
+	if (!automation || !trigger) throw new Error("no trigger");
+	expect(
+		await dispatchAutomation({
+			automation,
+			relayUrl: "",
+			trigger: { triggerId: trigger.id },
+		}),
+	).toMatchObject({
+		error: expect.stringContaining("which this Dev may not use now"),
+	});
+});

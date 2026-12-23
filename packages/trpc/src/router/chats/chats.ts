@@ -70,6 +70,7 @@ import { debugViewOn, findDebugAccess } from "./debug/utils/debugAccess";
 import { devAutomationsRouter } from "./devAutomations";
 import { pauseTriggersOf } from "./devAutomations/utils/personLeft";
 import { publishAutomationsChanged } from "./devAutomations/utils/publishAutomationsChanged";
+import { groupDevPluginsRouter, publishPluginsChanged } from "./lentPlugins";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -960,6 +961,7 @@ export const chatsRouter = {
 	debug: chatsDebugRouter,
 
 	devAutomations: devAutomationsRouter,
+	groupDevPlugins: groupDevPluginsRouter,
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
 	createTask: chatsProcedure
@@ -1649,6 +1651,7 @@ export const chatsRouter = {
 			if (heir) {
 				publishChats(chatsUserChannel(heir.userId), { type: "groups.changed" });
 			}
+			publishPluginsChanged(input.groupId);
 			const channel = chatsGroupChannel(input.groupId);
 			for (const dev of theirDevs) {
 				publishChats(channel, {

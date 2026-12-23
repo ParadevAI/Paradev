@@ -10,6 +10,7 @@ import {
 	userConnections,
 } from "../../../lib/connectors";
 import { personProcedure } from "../../../trpc";
+import { takeBackLostPlugins } from "../../chats/lentPlugins/takeBack";
 import { verifyOrgMembership } from "../utils";
 import { stopMailboxWatch } from "./gmail";
 import { googleConfigOf, summarizeGoogleConnections } from "./state";
@@ -61,6 +62,7 @@ export const googleRouter = {
 			if (result.length === 0) {
 				return { success: false, error: "No connection found" };
 			}
+			await takeBackLostPlugins({ userId: ctx.session.user.id });
 			return { success: true };
 		}),
 } satisfies TRPCRouterRecord;

@@ -33,6 +33,12 @@ import {
 import { assertPlan } from "./utils/assertPlan";
 import { devRunStatus } from "./utils/devRunStatus";
 import { nameInput, promptInput, triggersInput } from "./utils/inputs";
+import {
+	lapsedAccountOf,
+	lendersOf,
+	listenerOf,
+	pinToLent,
+} from "./utils/lentAccount";
 import { needsAccount } from "./utils/needsAccount";
 import { leftAccountOf } from "./utils/personLeft";
 import { triggerAccounts } from "./utils/triggerAccounts";
@@ -71,31 +77,76 @@ async function devAutomationFor(
 	return { row, accountUserId: access.ownerUserId ?? userId };
 }
 
-async function labelsFor(
-	triggers: z.infer<typeof triggersInput>,
-	dev: { organizationId: string; ownerUserId: string | null },
-	userId: string,
-) {
-	const configs = triggers.map((trigger) => trigger.config);
-	const lacksAccount = dev.ownerUserId === null ? needsAccount(configs) : null;
-	if (lacksAccount)
-		throw new TRPCError({ code: "BAD_REQUEST", message: lacksAccount });
-	return triggerLabels(configs, {
-		organizationId: dev.organizationId,
-		userId,
-	});
+interface ListeningDev {
+	organizationId: string;
+	ownerUserId: string | null;
+	/** Whose account its triggers use where no member turned the app on for it. */
+	accountUserId: string;
+	lenders: ReadonlyMap<string, string>;
 }
 
-/** A pinned account is one of the person's the triggers listen for; a pin that is stored already stays. */
-async function assertAccounts(
+const listening = async (
+	devId: string,
+	dev: { organizationId: string; ownerUserId: string | null },
+	accountUserId: string,
+): Promise<ListeningDev> => ({
+	organizationId: dev.organizationId,
+	ownerUserId: dev.ownerUserId,
+	accountUserId,
+	lenders: await lendersOf({ id: devId, ownerUserId: dev.ownerUserId }),
+});
+
+/** A stored trigger that names no account keeps listening on the one of the person who asked for it. */
+const personOf = (
+	{ id, connectionId, config }: z.infer<typeof triggersInput>[number],
+	dev: ListeningDev,
+) => (id && !connectionId ? dev.accountUserId : listenerOf(config.kind, dev));
+
+/** Whose Slack account joins the channels its triggers listen in. */
+const joinerOf = (
 	triggers: z.infer<typeof triggersInput>,
-	listensFor: { organizationId: string; userId: string },
+	dev: ListeningDev,
+) => {
+	const slack = triggers.find(({ config }) => config.kind === "slack");
+	return slack ? personOf(slack, dev) : dev.accountUserId;
+};
+
+async function labelsFor(
+	triggers: z.infer<typeof triggersInput>,
+	dev: ListeningDev,
+) {
+	const configs = triggers.map((trigger) => trigger.config);
+	const lacksAccount =
+		dev.ownerUserId === null ? needsAccount(configs, dev.lenders) : null;
+	if (lacksAccount)
+		throw new TRPCError({ code: "BAD_REQUEST", message: lacksAccount });
+	const people = new Set(triggers.map((trigger) => personOf(trigger, dev)));
+	const labels = await Promise.all(
+		[...people].map((userId) =>
+			triggerLabels(
+				triggers
+					.filter((trigger) => personOf(trigger, dev) === userId)
+					.map(({ config }) => config),
+				{ organizationId: dev.organizationId, userId },
+			),
+		),
+	);
+	return Object.assign({}, ...labels) as Record<string, string>;
+}
+
+/**
+ * The triggers with their accounts: a pinned one is one of the person's the triggers listen for, or of the member who
+ * turned the app on for the Dev; a pin that is stored already stays.
+ */
+async function withAccounts(
+	triggers: z.infer<typeof triggersInput>,
+	dev: ListeningDev,
 	automationId?: string,
 ) {
 	const pinned = triggers.filter(({ connectionId }) => connectionId);
-	if (pinned.length === 0) return;
+	if (pinned.length === 0 && dev.lenders.size === 0) return triggers;
 	const [accounts, stored] = await Promise.all([
-		triggerAccounts(listensFor.organizationId),
+		triggerAccounts(dev.organizationId),
 		automationId
 			? db
 					.select({
@@ -108,15 +159,23 @@ async function assertAccounts(
 	]);
 	const isAllowed = ({ id, connectionId, config }: (typeof pinned)[number]) =>
 		stored.some((row) => row.id === id && row.connectionId === connectionId) ||
-		accounts
-			.of(config.kind, listensFor.userId)
-			.some((account) => account.id === connectionId);
+		[dev.accountUserId, listenerOf(config.kind, dev)].some((userId) =>
+			accounts
+				.of(config.kind, userId)
+				.some((account) => account.id === connectionId),
+		);
 	if (!pinned.every(isAllowed)) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: "That account is not connected here: choose one of your own",
 		});
 	}
+	return pinToLent(
+		triggers,
+		dev.lenders,
+		accounts,
+		new Set(stored.map(({ id }) => id)),
+	);
 }
 
 async function view(row: typeof automations.$inferSelect) {
@@ -196,20 +255,19 @@ export const devAutomationsRouter = {
 			assertAllowed(check);
 			await assertPlan(check.organizationId);
 			const accountUserId = check.ownerUserId ?? userId;
-			await assertAccounts(input.triggers, {
-				organizationId: check.organizationId,
-				userId: accountUserId,
-			});
+			const dev = await listening(input.devId, check, accountUserId);
+			const labels = await labelsFor(input.triggers, dev);
+			const triggers = await withAccounts(input.triggers, dev);
 			return view(
 				await addAutomation({
 					...target,
 					organizationId: check.organizationId,
 					ownerUserId: userId,
-					accountUserId,
+					accountUserId: joinerOf(triggers, dev),
 					name: input.name,
 					prompt: input.prompt,
-					triggers: input.triggers,
-					labels: await labelsFor(input.triggers, check, accountUserId),
+					triggers,
+					labels,
 				}),
 			);
 		}),
@@ -231,27 +289,24 @@ export const devAutomationsRouter = {
 			const devGroupId = input.chatId ?? row.devGroupId;
 			const check = await checkDevTarget(userId, { ...row, devGroupId });
 			assertAllowed(check);
-			if (input.triggers) {
-				await assertAccounts(
-					input.triggers,
-					{
-						organizationId: check.organizationId,
-						userId: check.ownerUserId ?? row.ownerUserId,
-					},
-					row.id,
-				);
-			}
+			const listensFor = (person: string) =>
+				listening(row.devAgentId, check, person);
+			const triggers = input.triggers
+				? await withAccounts(
+						input.triggers,
+						await listensFor(check.ownerUserId ?? row.ownerUserId),
+						row.id,
+					)
+				: undefined;
+			const dev = await listensFor(accountUserId);
 			return view(
 				await changeAutomation(row, {
-					accountUserId,
+					accountUserId: triggers ? joinerOf(triggers, dev) : accountUserId,
 					devGroupId,
 					name: input.name,
 					prompt: input.prompt,
-					...(input.triggers
-						? {
-								triggers: input.triggers,
-								labels: await labelsFor(input.triggers, check, accountUserId),
-							}
+					...(triggers
+						? { triggers, labels: await labelsFor(triggers, dev) }
 						: {}),
 				}),
 			);
@@ -267,7 +322,10 @@ export const devAutomationsRouter = {
 	resume: chatsProcedure.input(idInput).mutation(async ({ ctx, input }) => {
 		const userId = ctx.session.user.id;
 		const { row } = await devAutomationFor(userId, input.id, { change: true });
-		const left = row.enabled ? null : await leftAccountOf(row);
+		const left = row.enabled
+			? null
+			: ((await leftAccountOf(row)) ??
+				(await lapsedAccountOf(row, { askedBy: userId })));
 		if (left)
 			throw new TRPCError({ code: "PRECONDITION_FAILED", message: left });
 		const check = await checkDevTarget(userId, row);

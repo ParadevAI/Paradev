@@ -38,19 +38,25 @@ import {
 } from "../../../lib/organization-plugins";
 import { getObject } from "../../../lib/r2";
 import { creatorPlugins } from "../../../lib/sandbox/plugins";
+import { lentPlugins, PARADEV_APP } from "../lentPlugins/lentPlugins";
 import { toUser } from "../views";
-import { devPlugins, turnApps } from "./app-access";
+import { devPlugins, lentTurnApps, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
 
 /** The first-party plugin trees that ship with the API build, from apps/api's folder. */
 const SHIPPED_PLUGINS_DIR = join(process.cwd(), "../../plugins");
 
-/** The stored bundle of an organization plugin the owner may use, as plugins.organization.bundle serves it. */
-function organizationBundleReader(organizationId: string, ownerUserId: string) {
+/** The stored bundle of an organization plugin the person whose plugin it is may use, as plugins.organization.bundle serves it. */
+function organizationBundleReader(
+	organizationId: string,
+	personOf: (plugin: string) => string | null | undefined,
+) {
 	return async (plugin: PluginRef): Promise<OrganizationBundle | null> => {
 		if (plugin.marketplace !== organizationMarketplace(organizationId))
 			return null;
-		const role = await memberRole(ownerUserId, organizationId);
+		const userId = personOf(plugin.name);
+		if (!userId) return null;
+		const role = await memberRole(userId, organizationId);
 		const row = await accessiblePlugin(organizationId, role, plugin.name);
 		if (!row) return null;
 		const object = await getObject(
@@ -65,7 +71,7 @@ function organizationBundleReader(organizationId: string, ownerUserId: string) {
 	};
 }
 
-/** The Dev's plugins as its owner installed them, the list a cloud box gets; a first-party one not installed is at its shipped version. */
+/** A person's plugins that a Dev may use, as they installed them, the list a cloud box gets; a first-party one not installed is at its shipped version. */
 async function installedDevPlugins(
 	names: string[],
 	ownerUserId: string | null,
@@ -208,14 +214,18 @@ export async function resolveTurnDev(
 					.where(eq(chatsGroups.id, agent.groupId))
 					.then(([group]) => group?.title ?? null)
 			: null;
+	const isGroups = agent.kind === "group" || agent.kind === "added";
+	const lent = isGroups ? await lentPlugins([agent.id]) : [];
+	const lenders = new Map(lent.map(({ app, userId }) => [app, userId]));
 	const store = createSkillStore({
 		readPlugin:
 			deps.readPlugin ??
 			createPluginReader({
 				shippedDir: SHIPPED_PLUGINS_DIR,
-				readOrganizationBundle: agent.ownerUserId
-					? organizationBundleReader(agent.organizationId, agent.ownerUserId)
-					: async () => null,
+				readOrganizationBundle: organizationBundleReader(
+					agent.organizationId,
+					(plugin) => (isGroups ? lenders.get(plugin) : agent.ownerUserId),
+				),
 			}),
 		devFiles: agentSkillFiles(files),
 	});
@@ -223,11 +233,21 @@ export async function resolveTurnDev(
 	const [skills, groupName] = await Promise.all([
 		buildSkillIndex({
 			store,
-			plugins: await installedDevPlugins(
-				devPlugins(agent),
-				agent.ownerUserId,
-				agent.organizationId,
-			),
+			plugins: isGroups
+				? (
+						await Promise.all(
+							lent
+								.filter(({ app }) => app !== PARADEV_APP)
+								.map(({ app, userId }) =>
+									installedDevPlugins([app], userId, agent.organizationId),
+								),
+						)
+					).flat()
+				: await installedDevPlugins(
+						devPlugins(agent),
+						agent.ownerUserId,
+						agent.organizationId,
+					),
 			onMissingBundle: (plugin) =>
 				console.warn(
 					`[chats] Dev ${agent.id}: no bundle for the ${plugin.name} plugin at ${plugin.version}; its skills are left out of this turn`,
@@ -247,7 +267,9 @@ export async function resolveTurnDev(
 		ownerName,
 		ownerOneToOne: isOwnerOneToOne,
 		devAsk: isDevAsk,
-		apps: turnApps(agent, ownerName, env.NEXT_PUBLIC_WEB_URL),
+		apps: isGroups
+			? lentTurnApps(lent, env.NEXT_PUBLIC_WEB_URL)
+			: turnApps(agent, ownerName, env.NEXT_PUBLIC_WEB_URL),
 		skills,
 		dailyTokens: deps.dailyTokens ?? DAILY_TOKEN_LIMIT,
 	});

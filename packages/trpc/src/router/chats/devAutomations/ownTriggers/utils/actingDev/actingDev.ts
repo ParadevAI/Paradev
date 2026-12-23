@@ -3,6 +3,7 @@ import { chatsAgents, chatsTurns } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
 import { checkDevRuns } from "../../../../../automation/devTarget";
 import type { BoxClaims } from "../../../../turns/box-auth";
+import { lendersOf } from "../../../utils/lentAccount";
 import { refused } from "../refusals";
 
 /** The turns a person started. A task's turn may come from a Dev, so it is not one. */
@@ -47,6 +48,8 @@ export interface ActingDev {
 	ownerUserId: string | null;
 	/** Whose connected accounts its triggers use: its owner's, or the person's who asked a group's Dev. */
 	accountUserId: string;
+	/** For a group's Dev: whose accounts it uses in the apps members turned on for it, before the asker's. */
+	lenders: ReadonlyMap<string, string>;
 }
 
 export async function changingDev(claims: BoxClaims): Promise<ActingDev> {
@@ -60,14 +63,18 @@ export async function changingDev(claims: BoxClaims): Promise<ActingDev> {
 	return withAccount(dev, claims);
 }
 
-export function withAccount(
+export async function withAccount(
 	dev: { organizationId: string; ownerUserId: string | null },
 	claims: BoxClaims,
-): ActingDev {
+): Promise<ActingDev> {
 	const accountUserId = dev.ownerUserId ?? claims.userId;
 	if (!accountUserId)
 		throw refused(403, "no_person", "This turn acts for nobody");
-	return { ...dev, accountUserId };
+	const lenders = await lendersOf({
+		id: claims.agentId,
+		ownerUserId: dev.ownerUserId,
+	});
+	return { ...dev, accountUserId, lenders };
 }
 
 export async function readingDev(claims: BoxClaims) {
