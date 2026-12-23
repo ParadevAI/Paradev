@@ -94,3 +94,17 @@ test("activity from before the loaded messages waits for the older ones", () => 
 	expect(ids(true)).toEqual(["m1", "activity-a2"]);
 	expect(ids(false)).toEqual(["activity-a1", "m1", "activity-a2"]);
 });
+
+test("a Dev's last message that is also the task's note shows once", () => {
+	const list = taskTimeline(
+		state,
+		"c1",
+		[
+			entry("m1", "progress", "2026-10-10T10:00:01.000Z", "On it?"),
+			entry("a2", "done", "2026-10-10T11:00:00.000Z"),
+		],
+		{ messages: [QUESTION], hasOlder: false },
+		NOW,
+	);
+	expect(list.map(({ id }) => id)).toEqual(["m1", "activity-a2"]);
+});

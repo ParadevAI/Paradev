@@ -88,6 +88,29 @@ test("an app whose server has no threads ignores their events", () => {
 	).toBe(state);
 });
 
+test("a task's thread opens empty, unread by nobody, and goes with its task", () => {
+	const opened = applyEvent(withThreads(), {
+		type: "thread.created",
+		thread: apiThread({ id: "th-task", taskId: "t1", title: null }),
+		message: null,
+	});
+	expect(findThread(opened, "th-task")).toMatchObject({
+		followed: false,
+		unread: 0,
+	});
+	expect(opened.threadMessages?.["th-task"]).toMatchObject({
+		messages: [],
+		stale: true,
+	});
+	const gone = applyEvent(opened, {
+		type: "task.deleted",
+		groupId: "g-me",
+		taskId: "t1",
+	});
+	expect(findThread(gone, "th-task")).toBeUndefined();
+	expect(gone.threadMessages?.["th-task"]).toBeUndefined();
+});
+
 test("a turn in a thread waits, then runs, and is one turn", () => {
 	const queued = applyEvent(opened(), inside({ type: "turn.queued", ...turn }));
 	expect(findThread(queued, "th1")?.turns).toEqual([

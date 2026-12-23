@@ -1,4 +1,5 @@
 import type { ChatState, OlderMessages } from "../chat-state/chat-state.ts";
+import { directDev } from "../devs/devs.ts";
 import type { Message, MessageEvent } from "../model/model.ts";
 
 /** A conversation beside a chat's main one: one a person or a Dev started, a task's, or a trigger's. */
@@ -90,8 +91,14 @@ export const threadOfTask = (
 ): Thread | undefined =>
 	state.threads?.find((thread) => thread.taskId === taskId);
 
-/** The Dev that answers in a thread without a mention. */
-export function threadDevId(state: ChatState, thread: Thread): string | null {
+/** The Dev that answers in a thread without a mention: in a 1:1 always its Dev. */
+export function threadDevId(
+	state: ChatState,
+	thread: Pick<Thread, "chatId" | "taskId" | "devId">,
+): string | null {
+	const chat = state.chats.find(({ id }) => id === thread.chatId);
+	const direct = chat && directDev(state, chat);
+	if (direct) return direct.id;
 	if (!thread.taskId) return thread.devId;
 	return (
 		state.tasks.find((task) => task.id === thread.taskId)?.assigneeDevId ?? null

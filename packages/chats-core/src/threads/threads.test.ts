@@ -4,6 +4,7 @@ import {
 	inThread,
 	openingEvent,
 	type Thread,
+	threadDevId,
 	threadIdOfEvent,
 	threadStatus,
 	threadsOf,
@@ -80,6 +81,52 @@ test("a question for the viewer or for anyone comes before what runs", () => {
 	expect(status({ turns: [queued, running] })).toBe("running");
 	expect(status({ turns: [queued] })).toBe("waiting");
 	expect(status({})).toBe("done");
+});
+
+test("in a 1:1 its Dev answers in every thread, in a group only the thread's or the task's", () => {
+	const dev = (id: string) => ({
+		id,
+		name: id,
+		description: "",
+		kind: "custom" as const,
+		ownerId: "me",
+		color: "#000",
+	});
+	const task = {
+		id: "t1",
+		chatId: "c1",
+		title: "Call mum",
+		description: "",
+		assigneeId: null,
+		status: "todo" as const,
+		due: null,
+		scheduledAt: null,
+		remind: false,
+		repeat: null,
+		createdAt: "2026-10-10T09:00:00.000Z",
+	};
+	const answers = (
+		kind: "direct" | "group",
+		about: Partial<Thread>,
+		assigneeDevId: string | null = null,
+	) => {
+		const base = state({ tasks: [{ ...task, assigneeDevId }] });
+		const [chat] = base.chats;
+		if (!chat) throw new Error("The state has no chat");
+		return threadDevId(
+			{
+				...base,
+				devs: { dev: dev("dev"), other: dev("other") },
+				chats: [{ ...chat, kind, devIds: ["dev", "other"] }],
+			},
+			thread({ devId: null, ...about }),
+		);
+	};
+	expect(answers("direct", { taskId: "t1" })).toBe("dev");
+	expect(answers("direct", {})).toBe("dev");
+	expect(answers("group", { taskId: "t1" })).toBeNull();
+	expect(answers("group", { taskId: "t1" }, "other")).toBe("other");
+	expect(answers("group", { devId: "other" })).toBe("other");
 });
 
 test("a chat's threads are the one used last first", () => {

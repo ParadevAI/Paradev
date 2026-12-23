@@ -165,7 +165,7 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 	}
 }
 
-/** Its writer follows it: their `thread.read` comes on another channel, maybe before this. The first message counts as stale, since more may have been said there before this client knew the thread. */
+/** Its writer follows it: their `thread.read` comes on another channel, maybe before this. What it opens with counts as stale, since more may have been said there before this client knew the thread. */
 function withNewThread(
 	state: ChatState,
 	{ thread, message }: Extract<RealtimeEvent, { type: "thread.created" }>,
@@ -174,12 +174,12 @@ function withNewThread(
 	return {
 		...withThread(state, {
 			...toThread(thread),
-			followed: thread.followed || message.authorId === state.meId,
+			followed: thread.followed || message?.authorId === state.meId,
 		}),
 		threadMessages: {
 			...state.threadMessages,
 			[thread.id]: state.threadMessages?.[thread.id] ?? {
-				messages: [toMessage(message)],
+				messages: message ? [toMessage(message)] : [],
 				older: { hasMore: false, loading: false },
 				stale: true,
 			},
