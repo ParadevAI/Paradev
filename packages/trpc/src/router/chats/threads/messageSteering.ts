@@ -1,5 +1,5 @@
 import { db, dbWs } from "@superset/db/client";
-import { chatsTurns } from "@superset/db/schema";
+import { chatsMessages, chatsThreads, chatsTurns } from "@superset/db/schema";
 import type { Steering } from "@superset/dev-runtime/runTurnStep";
 import { inputsOf, type TranscriptRow } from "@superset/dev-runtime/sessionLog";
 import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm";
@@ -9,10 +9,54 @@ import { lockDev } from "./eventQueue";
 import { inPlace, type Place, publishIn } from "./place";
 
 type TurnRow = typeof chatsTurns.$inferSelect;
-type TaskTurn = Pick<TurnRow, "id" | "agentId"> & Place;
+type TaskTurn = Pick<TurnRow, "id" | "agentId" | "taskId"> & Place;
 
-const LEAD =
-	"People wrote in this thread while you work on its task. Answer each message once, here, with `send_update`, and do what it asks of the task. Then go on with the task: your final message is still its whole result, also if you wrote it already.";
+const leadOf = (work: string, end: string) =>
+	`People wrote in this thread while you work${work}. Answer each message that needs you once, here, with \`send_update\`, and do what it asks. Then go on with your work. ${end}`;
+
+const TASK_LEAD = leadOf(
+	" on its task",
+	"Your final message is still the task's whole result, also if you wrote it already.",
+);
+
+const REPLY_LEAD = leadOf(
+	"",
+	"People see only `send_update` and `reply`, not your final text: at the end, `reply` with what they still need to know, if anything.",
+);
+
+/** After a question or a background job the Dev goes on with the task in such a turn. */
+const GOES_ON: TurnRow["startedBy"][] = ["answer", "notice"];
+
+/** Whether people's messages reach the turn while it runs: the task's own, or one that goes on with it, in the task's thread. */
+export async function takesMessages(
+	turn: Pick<TurnRow, "startedBy" | "threadId" | "taskId" | "parentTurnId">,
+): Promise<boolean> {
+	if (turn.threadId === null || turn.parentTurnId !== null) return false;
+	if (turn.taskId !== null) return true;
+	if (!GOES_ON.includes(turn.startedBy)) return false;
+	const [thread] = await db
+		.select({ taskId: chatsThreads.taskId })
+		.from(chatsThreads)
+		.where(eq(chatsThreads.id, turn.threadId));
+	return Boolean(thread?.taskId);
+}
+
+/** Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. */
+export async function writersOfTaken(
+	turnId: string,
+): Promise<(string | null)[]> {
+	const taken = await db
+		.select({ authorId: chatsMessages.authorId, userId: chatsTurns.userId })
+		.from(chatsTurns)
+		.leftJoin(chatsMessages, eq(chatsMessages.id, chatsTurns.messageId))
+		.where(
+			and(
+				eq(chatsTurns.joinedTurnId, turnId),
+				eq(chatsTurns.startedBy, "message"),
+			),
+		);
+	return taken.map(({ authorId, userId }) => authorId ?? userId);
+}
 
 /** A person's message to the Dev in the thread, with `joined`: null for one that waits, or the turn that took it. */
 const unreadMessages = (turn: TaskTurn, joined: string | null): SQL =>
@@ -50,30 +94,57 @@ const takeMessages = (turn: TaskTurn) =>
 			.returning({ id: chatsTurns.id });
 	});
 
+interface JoinedMessage {
+	text: string;
+	/** The person's words as `text` has them. */
+	body: string;
+	replaced: string[];
+}
+
+/** Whether a turn's input has the message as it reads now: an edit keeps the id. */
+function hasMessage(input: string, messageId: string, body: string) {
+	const at = input.indexOf(messageIdField(messageId).join(": "));
+	if (at < 0) return false;
+	const from = input.slice(at);
+	const words = `\n\n${body}`;
+	return from.endsWith(words) || from.includes(`${words}\n\n`);
+}
+
 /**
  * What people write to the Dev in its task's thread, as what reaches the
- * task's turn while it runs there. A message waits as a queued turn, which
- * the task's turn takes: `joinedTurnId` names it from then on. It is `queued`
+ * turn that works on the task there. A message waits as a queued turn, which
+ * that turn takes: `joinedTurnId` names it from then on. It is `queued`
  * until the session's log has its text and `running` after, and ends with the
- * task's turn, or goes back to the queue when it was not read.
+ * turn that took it, or goes back to the queue when it was not read.
  */
 export function messageSteering(
 	deps: Pick<TurnDeps, "turnRuns" | "now">,
 	turn: TaskTurn,
 	/** The session's log as the step found it. */
 	rows: TranscriptRow[],
-	textOf: (
+	readMessage: (
 		message: Pick<TurnRow, "messageId" | "userId">,
-	) => Promise<string | null>,
+	) => Promise<JoinedMessage | null>,
 ): Steering {
-	const given = new Set<string>();
-	let logged = inputsOf(rows, turn.id);
+	/** The messages this step got, each with the turns of those it replaced. */
+	const given = new Map<string, string[]>();
+	const logged = inputsOf(rows, turn.id);
 	const read = async (ids: string[]) => {
 		if (ids.length === 0) return;
-		await db
-			.update(chatsTurns)
-			.set({ status: "running", startedAt: deps.now?.() ?? new Date() })
-			.where(and(inArray(chatsTurns.id, ids), unreadMessages(turn, turn.id)));
+		const startedAt = deps.now?.() ?? new Date();
+		const replaced = ids.flatMap((id) => given.get(id) ?? []);
+		await Promise.all([
+			db
+				.update(chatsTurns)
+				.set({ status: "running", startedAt })
+				.where(and(inArray(chatsTurns.id, ids), unreadMessages(turn, turn.id))),
+			replaced.length > 0
+				? db
+						.update(chatsTurns)
+						.set({ startedAt })
+						.where(inArray(chatsTurns.id, replaced))
+				: null,
+		]);
 	};
 	const waits = async () => {
 		const [waiting] = await db
@@ -85,11 +156,11 @@ export function messageSteering(
 	};
 	return {
 		async unread() {
-			if (await waits()) {
-				const taken = await takeMessages(turn);
-				// Their own runs find them taken, and stop.
-				await Promise.all(taken.map(({ id }) => deps.turnRuns.free(id)));
-			}
+			const taken = (await waits())
+				? (await takeMessages(turn)).map(({ id }) => id)
+				: [];
+			// Their own runs find them taken, and stop.
+			await Promise.all(taken.map((id) => deps.turnRuns.free(id)));
 			const unread = await db
 				.select({
 					id: chatsTurns.id,
@@ -99,36 +170,45 @@ export function messageSteering(
 				.from(chatsTurns)
 				.where(unreadMessages(turn, turn.id))
 				.orderBy(asc(chatsTurns.createdAt), asc(chatsTurns.id));
-			const isLogged = ({ messageId }: { messageId: string | null }) =>
-				messageId !== null &&
-				logged.some((text) =>
-					text.includes(messageIdField(messageId).join(": ")),
-				);
+			const messages = (
+				await Promise.all(
+					unread
+						.filter(({ id }) => !given.has(id))
+						.map(async (row) => {
+							const message = await readMessage(row);
+							return message ? [{ ...row, ...message }] : [];
+						}),
+				)
+			).flat();
+			for (const { id, replaced } of messages) given.set(id, replaced);
+			const replaced = messages.flatMap((message) => message.replaced);
+			if (replaced.length > 0)
+				await db
+					.update(chatsTurns)
+					.set({ joinedTurnId: turn.id })
+					.where(inArray(chatsTurns.id, replaced));
 			// A step that crashed after the log had them did not mark them read.
-			await read(unread.filter(isLogged).map(({ id }) => id));
-			const fresh = unread.filter(
-				(row) => !isLogged(row) && !given.has(row.id),
+			const known = messages.filter(
+				({ id, messageId, body }) =>
+					!taken.includes(id) &&
+					messageId !== null &&
+					logged.some((input) => hasMessage(input, messageId, body)),
 			);
-			logged = [];
-			const texts = await Promise.all(
-				fresh.map(async ({ id, messageId, userId }) => {
-					given.add(id);
-					// For the apps it no longer waits: the task's turn shows the work.
-					publishIn(turn, {
-						type: "turn.ended",
-						devId: turn.agentId,
-						groupId: turn.groupId,
-						turnId: id,
-					});
-					return { id, text: await textOf({ messageId, userId }) };
-				}),
-			);
-			return texts
-				.flatMap(({ id, text }) => (text ? [{ id, text }] : []))
-				.map(({ id, text }, index) => ({
-					id,
-					text: index === 0 ? `${LEAD}\n\n${text}` : text,
-				}));
+			await read(known.map(({ id }) => id));
+			const fresh = messages.filter((message) => !known.includes(message));
+			// For the apps they no longer wait: the turn that took them shows the work.
+			for (const turnId of [...replaced, ...fresh.map(({ id }) => id)])
+				publishIn(turn, {
+					type: "turn.ended",
+					devId: turn.agentId,
+					groupId: turn.groupId,
+					turnId,
+				});
+			const lead = turn.taskId ? TASK_LEAD : REPLY_LEAD;
+			return fresh.map(({ id, text }, index) => ({
+				id,
+				text: index === 0 ? `${lead}\n\n${text}` : text,
+			}));
 		},
 		read,
 	};

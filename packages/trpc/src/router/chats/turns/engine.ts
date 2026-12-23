@@ -1180,8 +1180,14 @@ const noCardInThread = ({ threadId }: Place, clientId: AnyPgColumn) =>
  * replaced them, since its last reply there. A replaced turn posts nothing,
  * so without this the restarted turn answers only the newest message.
  * Work that was stopped stays stopped, with the messages it took up again.
+ * `runningSince`: when the turn that reads this began. What the Dev posted in
+ * that turn is about its work, so it is no reply to what came meanwhile.
  */
-async function interrupted(agentId: string, message: { id: string } & Place) {
+async function interrupted(
+	agentId: string,
+	message: { id: string } & Place,
+	runningSince: Date | null,
+) {
 	const reply = alias(chatsMessages, "last_reply");
 	const started = alias(chatsTurns, "started_turn");
 	const stopped = alias(chatsTurns, "stopped_turn");
@@ -1206,6 +1212,7 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 		);
 	const rows = await db
 		.select({
+			turnId: chatsTurns.id,
 			text: chatsMessages.text,
 			sender: users,
 			dev: chatsMessages.authorAgentId,
@@ -1218,6 +1225,7 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 				eq(chatsTurns.agentId, agentId),
 				inPlace(chatsTurns, message),
 				eq(chatsTurns.superseded, true),
+				or(isNull(chatsTurns.joinedTurnId), isNull(chatsTurns.startedAt)),
 				isNull(chatsTurns.taskId),
 				ne(chatsMessages.id, message.id),
 				notExists(
@@ -1234,11 +1242,12 @@ async function interrupted(agentId: string, message: { id: string } & Place) {
 							),
 						),
 				),
-				sql`${chatsMessages.createdAt} > coalesce((${lastReplyAt}), '-infinity'::timestamptz)`,
+				sql`${chatsMessages.createdAt} > least(coalesce((${lastReplyAt}), '-infinity'::timestamptz), ${runningSince?.toISOString() ?? "infinity"}::timestamptz)`,
 			),
 		)
 		.orderBy(asc(chatsMessages.createdAt));
 	return rows.slice(-INTERRUPTED_MAX).map((row) => ({
+		turnId: row.turnId,
 		from: row.sender
 			? toUser(row.sender).displayName
 			: row.dev
@@ -1285,7 +1294,8 @@ async function messageTurnText(
 		"messageId" | "agentId" | "userId" | "groupId" | "threadId"
 	>,
 	devs: Promise<RosterDev[]> = loadRoster(turn.groupId),
-	hint: string | null = REPLY_HINT,
+	/** When the running turn that reads it began; that turn says itself how to answer. */
+	runningSince: Date | null = null,
 ) {
 	if (!turn.messageId) return null;
 	const [[row], roster, people, cut] = await Promise.all([
@@ -1301,11 +1311,15 @@ async function messageTurnText(
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
 			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
-		interrupted(turn.agentId, {
-			id: turn.messageId,
-			groupId: turn.groupId,
-			threadId: turn.threadId,
-		}),
+		interrupted(
+			turn.agentId,
+			{
+				id: turn.messageId,
+				groupId: turn.groupId,
+				threadId: turn.threadId,
+			},
+			runningSince,
+		),
 	]);
 	if (!row) return null;
 	const names = new Map<string, string>([
@@ -1376,16 +1390,18 @@ async function messageTurnText(
 		: "";
 	return {
 		userId: row.message.authorId ?? turn.userId,
-		text: `${[header, hint].filter(Boolean).join("\n")}\n\n${body}${unanswered}`,
+		text: `${runningSince ? header : `${header}\n${REPLY_HINT}`}\n\n${body}${unanswered}`,
+		body,
+		replaced: cut.map((entry) => entry.turnId),
 	};
 }
 
-/** A message in a thread as the turn that runs there reads it: that turn says itself how to answer. */
-export async function joinedMessageText(
+/** A message in a thread as the turn that runs there reads it; `replaced`: the turns of earlier messages that its text has too. */
+export async function joinedMessage(
 	turn: Pick<TurnRow, "messageId" | "agentId" | "userId"> & Place,
-): Promise<string | null> {
-	const read = await messageTurnText(turn, undefined, null);
-	return read?.text ?? null;
+	runningSince: Date,
+): Promise<{ text: string; body: string; replaced: string[] } | null> {
+	return messageTurnText(turn, undefined, runningSince);
 }
 
 /**

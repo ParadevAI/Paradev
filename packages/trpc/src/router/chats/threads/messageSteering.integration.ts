@@ -32,8 +32,17 @@ const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { chatsRouter } = await import("../chats");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { claimTurn, endTurnsOn, enqueueTurn, finishTurn, functionTurnInput } =
-	await import("../turns/engine");
+const {
+	claimTurn,
+	endTurnsOn,
+	enqueueTurn,
+	finishTurn,
+	functionTurnInput,
+	postDevMessage,
+} = await import("../turns/engine");
+const { changingDev } = await import(
+	"../devAutomations/ownTriggers/utils/actingDev"
+);
 const { runFunctionStep } = await import("../turns/function-turn");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
@@ -263,8 +272,32 @@ async function say(text: string) {
 	return turnOf(startedRuns[0]);
 }
 
-const step = async (turn: Turn) =>
-	(await runFunctionStep(deps, turn.id, 0, 1)).state;
+const step = async (turn: Turn, index = 0, attempt = 1) =>
+	(await runFunctionStep(deps, turn.id, index, attempt, "Go on.")).state;
+
+/** The scripted model ends a turn in one step: this puts the turn between two steps. */
+const betweenSteps = () =>
+	db
+		.update(chatsTurns)
+		.set({ settledAt: null })
+		.where(eq(chatsTurns.id, task.id));
+
+const edit = (turn: Turn, text: string) =>
+	owner.chats.editMessage({ messageId: turn.messageId ?? "", text });
+
+const recentOf = async (turn: Turn) => {
+	const input = await functionTurnInput(deps, turn.id);
+	if (!input || input === "superseded") throw new Error("nothing to run");
+	return input.chat?.recent ?? [];
+};
+
+const claimsOf = (turn: Turn) => ({
+	turnId: turn.id,
+	agentId: turn.agentId,
+	groupId: turn.groupId,
+	threadId: turn.threadId,
+	userId: turn.userId,
+});
 
 const finish = (turn: Turn) =>
 	finishTurn(deps, turn.id, { timedOut: false, logged: true });
@@ -359,9 +392,7 @@ test("a newer message does not replace one that the task's turn read, which is n
 	await finish(task);
 	expect((await turnOf(first.id)).status).toBe("ended");
 	await claimTurn(deps, next.id);
-	const input = await functionTurnInput(deps, next.id);
-	if (!input || input === "superseded") throw new Error("nothing to run");
-	expect(input.chat?.recent).toContainEqual({
+	expect(await recentOf(next)).toContainEqual({
 		line: expect.stringContaining("Use the new logo"),
 		seen: true,
 	});
@@ -377,4 +408,109 @@ test("deleting a message that the task's turn read does not stop that turn", asy
 	});
 	expect(settledRuns).toEqual([]);
 	expect((await turnOf(task.id)).superseded).toBe(false);
+});
+
+test("an edit between two steps reaches the next step", async () => {
+	const first = await say("Use the red logo");
+	await step(task);
+	await Promise.all([betweenSteps(), edit(first, "Use the blue logo")]);
+	read = [];
+	await step(task, 1);
+	expect(read.join("\n")).toContain("Use the blue logo");
+});
+
+test("an edit that a crashed step took reaches the next attempt", async () => {
+	const first = await say("Use the red logo please");
+	await step(task);
+	await Promise.all([betweenSteps(), edit(first, "Use the red")]);
+	logIsDown = true;
+	await expect(step(task, 1)).rejects.toThrow("the session log is down");
+	logIsDown = false;
+	read = [];
+	await step(task, 1, 2);
+	expect(read.join("\n")).toContain("\n\nUse the red");
+});
+
+test("a trigger change in a task's turn that took a message is refused with what to tell the person", async () => {
+	await say("Do this each Monday");
+	await step(task);
+	await expect(changingDev(claimsOf(task))).rejects.toThrow(
+		"they can ask again when the task is done",
+	);
+});
+
+test("a message that a newer one replaced is read with it, and is not new to the next turn", async () => {
+	await say("Use the red logo");
+	await say("Add a chart");
+	await step(task);
+	expect(read.join("\n")).toContain("Use the red logo");
+	await finish(task);
+	const next = await say("Thanks");
+	await claimTurn(deps, next.id);
+	expect(await recentOf(next)).toContainEqual({
+		line: expect.stringContaining("Use the red logo"),
+		seen: true,
+	});
+});
+
+test("what the Dev posts about its work is no answer to a message that it has not read", async () => {
+	await say("Use the red logo");
+	await postDevMessage(claimsOf(task), {
+		text: "Half done.",
+		endsTurn: false,
+	});
+	await say("Add a chart");
+	await step(task);
+	expect(read.join("\n")).toContain(
+		"Answer them too, in the same reply:\n- Owner: Use the red logo",
+	);
+});
+
+/** The task's turn ended with a question; the Dev goes on with the answer. */
+async function answerTurn() {
+	await db.delete(chatsTurns).where(eq(chatsTurns.id, task.id));
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			...taskTurn,
+			taskId: null,
+			startedBy: "answer",
+			prompt: "## Answer to your question",
+			runtime: "function",
+		})
+		.returning();
+	if (!turn) throw new Error("no turn");
+	expect((await claimTurn(deps, turn.id)).kind).toBe("run");
+	return turn;
+}
+
+test("a message reaches the turn that goes on with the task after a question, which ends with a reply", async () => {
+	const turn = await answerTurn();
+	const joined = await say("Add a chart too");
+	await step(turn);
+	expect((await turnOf(joined.id)).joinedTurnId).toBe(turn.id);
+	expect(read.join("\n")).toContain("at the end, `reply` with");
+	expect(read.join("\n")).not.toContain("the task's whole result");
+});
+
+test("a turn on one person's answer may change triggers, until it took another person's message", async () => {
+	const turn = await answerTurn();
+	expect(await changingDev(claimsOf(turn))).toMatchObject({
+		accountUserId: OWNER,
+	});
+	await say("Do this each Monday");
+	await db
+		.update(chatsTurns)
+		.set({ joinedTurnId: turn.id })
+		.where(eq(chatsTurns.status, "queued"));
+	expect(await changingDev(claimsOf(turn))).toMatchObject({
+		accountUserId: OWNER,
+	});
+	await db
+		.update(chatsMessages)
+		.set({ authorId: null })
+		.where(eq(chatsMessages.groupId, group.id));
+	await expect(changingDev(claimsOf(turn))).rejects.toThrow(
+		"they can ask again when the task is done",
+	);
 });
