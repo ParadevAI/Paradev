@@ -6,13 +6,18 @@ import {
 	type ReadAgentFile,
 } from "../memory/index.ts";
 import { identityLine, orientationPrompt } from "../orientation/index.ts";
-import { PLATFORM_PROMPT } from "../platform/index.ts";
+import { PLATFORM_PROMPT, THREADS_PROMPT } from "../platform/index.ts";
 
 /**
  * A turn step's system prompt, in the box runner's order: who the Dev is and its owner's instructions, then the
  * chat's rules and memory, its apps, and the platform's part last. `read` reads the Dev's files.
+ * `controlsThreads`: the turn has the `threads` tool.
  */
-export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
+export function stepPrompt(
+	definition: DevDefinition,
+	read: ReadAgentFile,
+	opts: { controlsThreads?: boolean } = {},
+) {
 	const { identity, agentDir, chatId, ownerOneToOne, devAsk } =
 		definition.instructions;
 	return {
@@ -36,6 +41,7 @@ export function stepPrompt(definition: DevDefinition, read: ReadAgentFile) {
 				read,
 			}),
 			...appsPrompt(definition.apps),
+			...(opts.controlsThreads ? [THREADS_PROMPT] : []),
 			PLATFORM_PROMPT,
 		],
 	};
