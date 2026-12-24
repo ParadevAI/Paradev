@@ -5,10 +5,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { launchBackfillDays, publishUsage } from "renderer/lib/leaderboard";
-import { nextPublishRetry } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishSchedule";
 import {
 	clearAutoPublishState,
-	writeAutoPublishState,
+	publishBackfill,
 } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
@@ -49,36 +48,24 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 					return false;
 				}
 
-				const backfill = {
+				const { signal, published } = await publishBackfill(
 					handle,
-					lastPublishedAt: 0,
-					lastPayloadHash: null,
-					pendingBackfill: true,
-				};
-				writeAutoPublishState(backfill);
+					activeHostUrl && machineId
+						? async (signal) =>
+								(
+									await publishUsage(
+										activeHostUrl,
+										machineId,
+										launchBackfillDays(),
+										signal,
+									)
+								).days
+						: undefined,
+				);
 
-				let published: number | null = 0;
-				if (activeHostUrl && machineId) {
-					try {
-						published = (
-							await publishUsage(activeHostUrl, machineId, launchBackfillDays())
-						).days;
-						writeAutoPublishState({
-							handle,
-							lastPublishedAt: Date.now(),
-							lastPayloadHash: null,
-							pendingBackfill: false,
-						});
-					} catch {
-						writeAutoPublishState({
-							...backfill,
-							retry: nextPublishRetry(backfill, Date.now()),
-						});
-						published = null;
-					}
-				}
-
+				if (signal.aborted) return false;
 				await refetchMembership();
+				if (signal.aborted) return false;
 
 				if (published === null) {
 					toast.success(`Joined as ${handle}`);

@@ -1,12 +1,70 @@
 import type { AutoPublishState } from "./autoPublishSchedule";
 import {
 	INITIAL_AUTO_PUBLISH_STATE,
+	nextPublishRetry,
 	PUBLISH_INTERVAL_MS,
 } from "./autoPublishSchedule";
 
 const STORAGE_KEY = "leaderboard-auto-publish-v2";
 
+let unsaved: AutoPublishState | undefined;
+let membership = new AbortController();
+let queue = Promise.resolve();
+
+export function membershipSignal(): AbortSignal {
+	return membership.signal;
+}
+
+export function queuePublish<T>(run: () => Promise<T>): Promise<T> {
+	const result = queue.then(run);
+	queue = result.then(
+		() => {},
+		() => {},
+	);
+	return result;
+}
+
+export async function publishBackfill(
+	handle: string,
+	publish?: (signal: AbortSignal) => Promise<number>,
+) {
+	membership.abort();
+	membership = new AbortController();
+	const state = {
+		...INITIAL_AUTO_PUBLISH_STATE,
+		handle,
+		pendingBackfill: true,
+	};
+	writeAutoPublishState(state);
+	const { signal } = membership;
+	if (!publish) return { signal, published: 0 };
+	const published = await queuePublish(async () => {
+		if (signal.aborted) return null;
+		try {
+			const days = await publish(signal);
+			if (signal.aborted) return null;
+			writeAutoPublishState({
+				...state,
+				lastPublishedAt: Date.now(),
+				pendingBackfill: false,
+			});
+			return days;
+		} catch {
+			if (!signal.aborted) {
+				writeAutoPublishState({
+					...state,
+					retry: nextPublishRetry(state, Date.now()),
+				});
+			}
+			return null;
+		}
+	});
+	return { signal, published };
+}
+
 export function readAutoPublishState(handle: string): AutoPublishState {
+	if (unsaved)
+		return unsaved.handle === handle ? unsaved : INITIAL_AUTO_PUBLISH_STATE;
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (!raw) return INITIAL_AUTO_PUBLISH_STATE;
@@ -39,17 +97,21 @@ export function readAutoPublishState(handle: string): AutoPublishState {
 }
 
 export function clearAutoPublishState(): void {
+	membership.abort();
+	membership = new AbortController();
 	try {
 		localStorage.removeItem(STORAGE_KEY);
+		unsaved = undefined;
 	} catch {
-		return;
+		unsaved = INITIAL_AUTO_PUBLISH_STATE;
 	}
 }
 
 export function writeAutoPublishState(state: AutoPublishState): void {
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+		unsaved = undefined;
 	} catch {
-		return;
+		unsaved = state;
 	}
 }

@@ -18,6 +18,8 @@ import {
 	publishWindowDays,
 } from "./autoPublishSchedule";
 import {
+	membershipSignal,
+	queuePublish,
 	readAutoPublishState,
 	writeAutoPublishState,
 } from "./autoPublishState";
@@ -44,7 +46,7 @@ export function createAutoPublisher({
 	handle,
 	activeHostUrl,
 	machineId,
-	signal,
+	signal: hostSignal,
 	build = buildPayload,
 	publish = publishPayload,
 }: {
@@ -55,15 +57,14 @@ export function createAutoPublisher({
 	build?: typeof buildPayload;
 	publish?: typeof publishPayload;
 }) {
-	let inFlight = false;
-	return async () => {
-		if (signal.aborted || inFlight) return;
+	const signal = AbortSignal.any([hostSignal, membershipSignal()]);
+	const run = async () => {
+		if (signal.aborted) return;
 
 		const state = readAutoPublishState(handle);
 		const now = Date.now();
 		if (!isPublishDue(state, now)) return;
 
-		inFlight = true;
 		try {
 			const payload = await build(activeHostUrl, publishWindowDays(state, now));
 			if (signal.aborted) return;
@@ -97,9 +98,15 @@ export function createAutoPublisher({
 				);
 			}
 			console.warn("[leaderboard] auto-publish failed (will retry):", error);
-		} finally {
-			inFlight = false;
 		}
+	};
+
+	let pending: Promise<void> | undefined;
+	return () => {
+		pending ??= queuePublish(run).finally(() => {
+			pending = undefined;
+		});
+		return pending;
 	};
 }
 

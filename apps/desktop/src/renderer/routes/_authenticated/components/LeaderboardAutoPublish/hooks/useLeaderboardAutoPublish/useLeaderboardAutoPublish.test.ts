@@ -5,6 +5,7 @@ import {
 } from "./autoPublishSchedule";
 import {
 	clearAutoPublishState,
+	publishBackfill,
 	readAutoPublishState,
 	writeAutoPublishState,
 } from "./autoPublishState";
@@ -24,14 +25,19 @@ afterEach(clearAutoPublishState);
 
 test("leaving while scanning stops the old publish before it sends usage", async () => {
 	const controller = new AbortController();
+	const scanning = Promise.withResolvers<void>();
 	const publish = mock(async () => ({ awarded: [], written: 0, days: 0 }));
 	const run = createAutoPublisher({
 		...host,
 		signal: controller.signal,
-		build: async () => ({ days: [], factoryDays: [] }),
+		build: async () => {
+			scanning.resolve();
+			return { days: [], factoryDays: [] };
+		},
 		publish,
 	});
 	const pending = run();
+	await scanning.promise;
 	controller.abort();
 	await pending;
 	expect(publish).not.toHaveBeenCalled();
@@ -67,4 +73,85 @@ test("a retry survives a reload without scanning again", async () => {
 	expect(isPublishDue(state, Date.now())).toBe(false);
 	await createAutoPublisher(options)();
 	expect(build).toHaveBeenCalledTimes(1);
+});
+
+test("a storage quota error still backs off across publishers", async () => {
+	const setItem = localStorage.setItem;
+	const build = mock(async () => {
+		throw new Error("offline");
+	});
+	const options = { ...host, signal: new AbortController().signal, build };
+	try {
+		localStorage.setItem = () => {
+			throw new Error("quota");
+		};
+		await createAutoPublisher(options)();
+		await createAutoPublisher(options)();
+		expect(build).toHaveBeenCalledTimes(1);
+	} finally {
+		localStorage.setItem = setItem;
+	}
+});
+
+test("a replacement host waits for a sent publish to settle", async () => {
+	const controller = new AbortController();
+	const started = Promise.withResolvers<void>();
+	const finish = Promise.withResolvers<void>();
+	const order: string[] = [];
+	const build = async () => ({ days: [], factoryDays: [] });
+	const old = createAutoPublisher({
+		...host,
+		signal: controller.signal,
+		build,
+		publish: async () => {
+			started.resolve();
+			await finish.promise;
+			order.push("old");
+			return { awarded: [], days: 0, written: 0 };
+		},
+	})();
+	await started.promise;
+	controller.abort();
+	const replacement = createAutoPublisher({
+		...host,
+		signal: new AbortController().signal,
+		build,
+		publish: async () => {
+			order.push("new");
+			return { awarded: [], days: 0, written: 0 };
+		},
+	})();
+	finish.resolve();
+	await Promise.all([old, replacement]);
+	expect(order).toEqual(["old", "new"]);
+});
+
+test("a failed join cannot overwrite a new membership with the same handle", async () => {
+	const started = Promise.withResolvers<void>();
+	const backfill = Promise.withResolvers<number>();
+	const old = publishBackfill(host.handle, () => {
+		started.resolve();
+		return backfill.promise;
+	});
+	await started.promise;
+	clearAutoPublishState();
+	await publishBackfill(host.handle);
+	backfill.reject(new Error("offline"));
+	expect((await old).signal.aborted).toBe(true);
+	expect(readAutoPublishState(host.handle).retry).toBeUndefined();
+});
+
+test("a background check waits for the join and honors its retry deadline", async () => {
+	const joining = publishBackfill(host.handle, async () => {
+		throw new Error("offline");
+	});
+	const build = mock(async () => ({ days: [], factoryDays: [] }));
+	const run = createAutoPublisher({
+		...host,
+		signal: new AbortController().signal,
+		build,
+	});
+	await Promise.all([joining, run()]);
+	expect(build).not.toHaveBeenCalled();
+	expect(readAutoPublishState(host.handle).retry?.delayMs).toBe(15 * 60_000);
 });

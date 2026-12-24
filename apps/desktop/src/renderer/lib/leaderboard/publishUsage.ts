@@ -51,6 +51,7 @@ export async function publishPayload(
 	let written = 0;
 	const awarded: Awarded = [];
 	for (const batch of publishBatches(payload)) {
+		signal?.throwIfAborted();
 		const result = await apiTrpcClient.leaderboard.publish.mutate({
 			payloadVersion: PUBLISH_PAYLOAD_VERSION,
 			hostId: machineId,
@@ -86,6 +87,11 @@ export async function publishUsage(
 	hostUrl: string,
 	machineId: string,
 	days: number,
+	signal?: AbortSignal,
 ): Promise<PublishResult> {
-	return await publishPayload(machineId, await buildPayload(hostUrl, days));
+	return await publishPayload(
+		machineId,
+		await buildPayload(hostUrl, days),
+		signal,
+	);
 }
