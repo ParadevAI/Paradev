@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { toast } from "@superset/ui/sonner";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
 	type Awarded,
 	buildPayload,
@@ -40,28 +40,37 @@ function announce(awarded: Awarded): void {
 	}
 }
 
-export function useLeaderboardAutoPublish(): void {
-	const { activeHostUrl, machineId } = useLocalHostService();
-	const { handle } = useLeaderboardOptIn();
-	const inFlight = useRef(false);
-
-	const maybePublish = useCallback(async () => {
-		if (!handle || !activeHostUrl || !machineId) return;
-		if (inFlight.current) return;
+export function createAutoPublisher({
+	handle,
+	activeHostUrl,
+	machineId,
+	signal,
+	build = buildPayload,
+	publish = publishPayload,
+}: {
+	handle: string;
+	activeHostUrl: string;
+	machineId: string;
+	signal: AbortSignal;
+	build?: typeof buildPayload;
+	publish?: typeof publishPayload;
+}) {
+	let inFlight = false;
+	return async () => {
+		if (signal.aborted || inFlight) return;
 
 		const state = readAutoPublishState(handle);
 		const now = Date.now();
 		if (!isPublishDue(state, now)) return;
 
-		inFlight.current = true;
+		inFlight = true;
 		try {
-			const payload = await buildPayload(
-				activeHostUrl,
-				publishWindowDays(state, now),
-			);
+			const payload = await build(activeHostUrl, publishWindowDays(state, now));
+			if (signal.aborted) return;
 			const hash = hashPayload(payload);
 			if (hash !== state.lastPayloadHash) {
-				const { awarded } = await publishPayload(machineId, payload);
+				const { awarded } = await publish(machineId, payload, signal);
+				if (signal.aborted) return;
 				announce(awarded);
 			}
 			writeAutoPublishState({
@@ -71,6 +80,7 @@ export function useLeaderboardAutoPublish(): void {
 				pendingBackfill: false,
 			});
 		} catch (error) {
+			if (signal.aborted) return;
 			writeAutoPublishState({
 				...state,
 				handle,
@@ -88,12 +98,24 @@ export function useLeaderboardAutoPublish(): void {
 			}
 			console.warn("[leaderboard] auto-publish failed (will retry):", error);
 		} finally {
-			inFlight.current = false;
+			inFlight = false;
 		}
-	}, [handle, activeHostUrl, machineId]);
+	};
+}
+
+export function useLeaderboardAutoPublish(): void {
+	const { activeHostUrl, machineId } = useLocalHostService();
+	const { handle } = useLeaderboardOptIn();
 
 	useEffect(() => {
 		if (!handle || !activeHostUrl || !machineId) return;
+		const controller = new AbortController();
+		const maybePublish = createAutoPublisher({
+			handle,
+			activeHostUrl,
+			machineId,
+			signal: controller.signal,
+		});
 
 		void maybePublish();
 		const timer = setInterval(() => void maybePublish(), CHECK_INTERVAL_MS);
@@ -104,9 +126,10 @@ export function useLeaderboardAutoPublish(): void {
 		window.addEventListener("focus", onVisibility);
 
 		return () => {
+			controller.abort();
 			clearInterval(timer);
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("focus", onVisibility);
 		};
-	}, [handle, activeHostUrl, machineId, maybePublish]);
+	}, [handle, activeHostUrl, machineId]);
 }

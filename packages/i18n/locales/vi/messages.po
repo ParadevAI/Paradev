@@ -22228,8 +22228,8 @@ msgstr "Các cập nhật, cải tiến và tính năng mới nhất trong Parad
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Automation Launch watch với trigger Sentry và lịch hằng ngày, hai lượt chạy của nó và pull request nháp mà agent đã mở."
 
-msgid "The leaderboard capped some daily cost estimates at {limit} per model and machine. All tokens were counted."
-msgstr "Bảng xếp hạng đã giới hạn một số ước tính chi phí hằng ngày ở mức {limit} cho mỗi mô hình trên mỗi máy. Tất cả token đều được tính."
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "Bảng xếp hạng đã giới hạn một số ước tính chi phí hằng ngày ở mức {limit} cho từng tổ hợp tác nhân, mô hình và máy. Tất cả token đều được tính."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Liên kết có thể sai, hoặc thứ từng ở đây đã chuyển đi."

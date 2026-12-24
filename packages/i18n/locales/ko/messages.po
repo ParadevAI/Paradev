@@ -22228,8 +22228,8 @@ msgstr "Paradev의 최신 업데이트, 개선 사항, 새로운 기능. 매주 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Sentry 트리거와 매일 일정이 있는 Launch watch 자동화, 그 두 번의 실행, 에이전트가 연 초안 풀 리퀘스트."
 
-msgid "The leaderboard capped some daily cost estimates at {limit} per model and machine. All tokens were counted."
-msgstr "리더보드에서 일부 일일 예상 비용에 모델 및 기기별로 {limit} 상한을 적용했습니다. 모든 토큰은 집계되었습니다."
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "리더보드에서 일부 일일 예상 비용에 에이전트, 모델, 기기 조합별로 {limit} 상한을 적용했습니다. 모든 토큰은 집계되었습니다."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "링크가 잘못되었거나, 여기에 있던 내용이 옮겨졌을 수 있습니다."

@@ -22228,8 +22228,8 @@ msgstr "Las últimas actualizaciones, mejoras y funciones nuevas de Paradev. Se 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "La automatización Launch watch con un desencadenante de Sentry y un horario diario, sus dos ejecuciones y el pull request en borrador que abrió el agente."
 
-msgid "The leaderboard capped some daily cost estimates at {limit} per model and machine. All tokens were counted."
-msgstr "La clasificación limitó algunas estimaciones de coste diario a {limit} por modelo y equipo. Se contabilizaron todos los tokens."
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "La clasificación limitó algunas estimaciones de coste diario a {limit} por agente, modelo y equipo. Se contabilizaron todos los tokens."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Puede que el enlace esté mal o que lo que había aquí se haya movido."

@@ -46,6 +46,7 @@ export async function buildPayload(
 export async function publishPayload(
 	machineId: string,
 	payload: LeaderboardPayload,
+	signal?: AbortSignal,
 ): Promise<PublishResult> {
 	let written = 0;
 	const awarded: Awarded = [];
@@ -55,6 +56,7 @@ export async function publishPayload(
 			hostId: machineId,
 			...batch,
 		});
+		signal?.throwIfAborted();
 		written += result.written;
 		awarded.push(...result.awarded);
 	}
@@ -66,7 +68,7 @@ export async function publishPayload(
 		toast.warning(
 			i18n._(
 				msg({
-					message: `The leaderboard capped some daily cost estimates at ${limit} per model and machine. All tokens were counted.`,
+					message: `The leaderboard capped some daily cost estimates at ${limit} per agent, model, and machine. All tokens were counted.`,
 				}),
 			),
 		);
