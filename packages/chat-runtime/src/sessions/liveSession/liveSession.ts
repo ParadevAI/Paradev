@@ -148,6 +148,7 @@ export class LiveSession {
 	private currentTurn: Turn | null = null;
 	private pump: Promise<void> | null = null;
 	private stopped = false;
+	private waitingForShutdown = false;
 	private heldUntilStarted: UserContent[][] = [];
 	private heldPaused: UserContent[][] = [];
 	private onHeldReleased: (() => void) | null = null;
@@ -264,6 +265,16 @@ export class LiveSession {
 			...sessionSelections(this.sessionState),
 			...withoutWaitingContinues({ interrupted, prompts, pausedPrompts }),
 		};
+	}
+
+	// Previous agents settle unfinished journal entries at the end of shutdown.
+	deferPromptsUntil(shutdown: Promise<void>): void {
+		this.waitingForShutdown = true;
+		const release = () => {
+			this.waitingForShutdown = false;
+			if (!this.stopped) this.releaseHeldPrompts();
+		};
+		void shutdown.then(release, release);
 	}
 
 	promptOnceStarted(
@@ -911,6 +922,7 @@ export class LiveSession {
 	}
 
 	private releaseHeldPrompts(): void {
+		if (this.waitingForShutdown) return;
 		const status = this.sessionState.status;
 		if (status === "starting") return;
 		const held = this.heldUntilStarted.splice(0);
@@ -1227,6 +1239,7 @@ export class LiveSession {
 	}
 
 	private deliverNextQueued(): void {
+		if (this.waitingForShutdown) return;
 		if (this.queuePaused || this.inFlight() || this.pendingSteers.length > 0)
 			return;
 		const next = this.queue.shift();

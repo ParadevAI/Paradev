@@ -164,6 +164,36 @@ describe("relaunching a chat's agent", () => {
 		await runtime.dispose();
 	});
 
+	test("a new prompt cannot overtake paused work during a concurrent reopen", async () => {
+		const { runtime, sessionId, launches } = startChat(
+			[REFUSED],
+			[COMPLETED, COMPLETED],
+		);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		const third = runtime.live
+			.require(sessionId)
+			.prompt(text("third"), randomUUID());
+		expect(launches[1]?.agent.prompted).toEqual([]);
+		expect(third.queued).toBe(true);
+		await relaunch;
+		await waitFor(() => launches[1]?.agent.prompted.length === 2);
+		expect(launches[1]?.agent.prompted).toEqual([
+			text("second"),
+			text("third"),
+		]);
+		await runtime.dispose();
+	});
+
 	test("a queued prompt waits for the next agent when the new one does not start", async () => {
 		const { runtime, sessionId, launches } = startChat(
 			[REFUSED],

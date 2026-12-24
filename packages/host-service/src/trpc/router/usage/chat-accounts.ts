@@ -2,7 +2,7 @@ import { hasProviderOverride } from "@superset/agent-setup";
 import { presetForAnyHarness } from "@superset/chat/core";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { agentCliCommand } from "../../../chat-v3/agentCli";
+import { agentCliCommand, chatAgentCommand } from "../../../chat-v3/agentCli";
 import { buildChatAgentEnv } from "../../../chat-v3/agentEnv";
 import {
 	type ChatTarget,
@@ -210,7 +210,7 @@ async function chatLaunch(
 		agent,
 		env,
 		ctx.organizationId,
-		agentCliCommand(agent, env),
+		chatAgentCommand(live.state.harness, agentCliCommand(agent, env)),
 	);
 	return { env, canRoute };
 }

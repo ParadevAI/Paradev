@@ -494,12 +494,18 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
 	};
-	const heldForRelaunch = new Map<string, UserContent[][]>();
+	const heldForRelaunch = new Map<
+		string,
+		{ prompts: UserContent[][]; shutdown: Promise<void> }
+	>();
 	const promptHeldForRelaunch = (sessionId: string): void => {
-		const prompts = heldForRelaunch.get(sessionId);
-		if (!prompts) return;
-		options.live.require(sessionId).promptOnceStarted(prompts, [], () => {
-			heldForRelaunch.delete(sessionId);
+		const held = heldForRelaunch.get(sessionId);
+		if (!held) return;
+		const successor = options.live.require(sessionId);
+		successor.deferPromptsUntil(held.shutdown);
+		successor.promptOnceStarted(held.prompts, [], () => {
+			if (heldForRelaunch.get(sessionId) === held)
+				heldForRelaunch.delete(sessionId);
 		});
 	};
 	const openOnAgentSession = (
@@ -1206,16 +1212,15 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (!found) return false;
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
-			await options.live.dispose(sessionId);
+			const shutdown = options.live.dispose(sessionId);
+			if (limited && queued.length > 0)
+				heldForRelaunch.set(sessionId, { prompts: queued, shutdown });
+			await shutdown;
 			if (options.sessions.get(sessionId)?.closedAt) {
 				options.journal.announce(sessionId);
 				return false;
 			}
-			// The old agent settles unfinished journal entries during disposal. Deliver work only after it finishes.
-			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
-			if (running(sessionId)) {
-				promptHeldForRelaunch(sessionId);
-			} else {
+			if (!running(sessionId)) {
 				commands.continueSession({
 					sessionId,
 					cwd,

@@ -33,7 +33,7 @@ import { importCloudAttachments } from "../trpc/router/attachments/attachments";
 import type { ApiClient } from "../types";
 import { cliFloor } from "./acpCatalogue";
 import { acpHarnessEntries } from "./acpHarnesses";
-import { resolveAgentCli } from "./agentCli";
+import { chatAgentCommand, resolveAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 import { type ClosedMidTurnChat, createClosedMidTurn } from "./closedMidTurn";
@@ -96,17 +96,14 @@ function harnessRegistry(
 									presetId: "claude",
 								}),
 						});
+						const command = chatAgentCommand(options.harness, cli.command);
 						await agents?.launching(
 							options.sessionId,
 							"claude",
 							cli.env,
-							process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
+							command,
 						);
-						return {
-							pathToClaudeCodeExecutable:
-								process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
-							env: cli.env,
-						};
+						return { pathToClaudeCodeExecutable: command, env: cli.env };
 					},
 				}),
 		],
