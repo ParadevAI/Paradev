@@ -1113,8 +1113,17 @@ msgstr "Đã kết nối {displayName}"
 msgid "{displayName} is ready"
 msgstr "{displayName} đã sẵn sàng"
 
+msgid "{displayName} is reconnected"
+msgstr "Đã kết nối lại {displayName}"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} đang tắt. Hãy bật để agent có thể dùng."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} cần thêm quyền truy cập"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} vẫn cần thêm quyền truy cập"
 
 msgid "{distance} ago"
 msgstr "{distance} trước"
@@ -13149,6 +13158,12 @@ msgstr "Thiếu mã cấp quyền. Hãy chạy lại"
 msgid "Missing overview"
 msgstr "Thiếu tổng quan"
 
+msgid "Missing permission"
+msgstr "Thiếu quyền"
+
+msgid "Missing permissions:"
+msgstr "Các quyền còn thiếu:"
+
 msgid "Missing required authorization parameters."
 msgstr "Thiếu tham số cấp quyền bắt buộc."
 
@@ -16572,6 +16587,9 @@ msgstr "Plugin {plugin} chưa được cài"
 
 msgid "Plugin marketplace"
 msgstr "Marketplace plugin"
+
+msgid "Plugin settings"
+msgstr "Cài đặt plugin"
 
 msgid "Plugins"
 msgstr "Plugin"
@@ -25247,6 +25265,9 @@ msgstr "Bạn cần thuộc về một tổ chức để kết nối tài khoả
 msgid "You need to be part of an organization to use integrations."
 msgstr "Bạn cần thuộc một tổ chức để dùng tích hợp."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "Bạn đã kết nối lại {account} nhưng vẫn thiếu quyền. Vai trò của bạn ở đó có thể không cho phép. Hãy xin quyền truy cập từ quản trị viên ở đó rồi kết nối lại."
+
 msgid "You should be a member of at least one team"
 msgstr "Bạn phải là thành viên của ít nhất một nhóm"
 
@@ -25312,8 +25333,14 @@ msgstr "Bạn được mời tham gia {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Tài khoản {account} của bạn đã được kết nối lại sau lỗi này. Agent có thể thử lại."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "Kết nối {account} của bạn đã hết hạn. Hãy kết nối lại để agent có thể tiếp tục."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "Kết nối {account} của bạn vẫn hoạt động nhưng thiếu một quyền mà agent cần. Hãy kết nối lại và chấp thuận quyền truy cập mà {account} yêu cầu."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"

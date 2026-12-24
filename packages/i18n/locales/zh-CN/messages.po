@@ -1113,8 +1113,17 @@ msgstr "{displayName} 已连接"
 msgid "{displayName} is ready"
 msgstr "{displayName} 已就绪"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} 已重新连接"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} 已关闭。请将其开启，以便智能体使用。"
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} 需要更多访问权限"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} 仍需要更多访问权限"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -13149,6 +13158,12 @@ msgstr "缺少授权码。请重新运行"
 msgid "Missing overview"
 msgstr "缺少概览"
 
+msgid "Missing permission"
+msgstr "缺少权限"
+
+msgid "Missing permissions:"
+msgstr "缺少的权限："
+
 msgid "Missing required authorization parameters."
 msgstr "缺少必需的授权参数。"
 
@@ -16572,6 +16587,9 @@ msgstr "插件 {plugin} 未安装"
 
 msgid "Plugin marketplace"
 msgstr "插件市场"
+
+msgid "Plugin settings"
+msgstr "插件设置"
 
 msgid "Plugins"
 msgstr "插件"
@@ -25247,6 +25265,9 @@ msgstr "您需要加入一个组织才能连接账户。"
 msgid "You need to be part of an organization to use integrations."
 msgstr "你需要加入一个组织才能使用集成。"
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "你已重新连接 {account}，但仍缺少该权限。你在 {account} 中的角色可能不允许此操作。请向那里的管理员申请访问权限，然后重新连接。"
+
 msgid "You should be a member of at least one team"
 msgstr "你必须至少属于一个团队"
 
@@ -25312,8 +25333,14 @@ msgstr "你受邀加入{organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "你的 {account} 账号在此错误之后已重新连接。智能体可以重试。"
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "你的 {account} 连接已过期。请重新连接，以便智能体继续。"
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "你的 {account} 连接可用，但缺少智能体需要的一项权限。请重新连接，并批准 {account} 请求的访问权限。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"

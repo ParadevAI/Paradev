@@ -132,6 +132,13 @@ session for each call. `superset mcp call-tool` keeps its session between runs o
 launch (`SUPERSET_AGENT_LAUNCH_ID`, which the agent wrapper sets once per launch) in
 `plugin-mcp-sessions.json` under the Superset home, and ends it at the end of a run anywhere else.
 
+A vendor that says the login lacks a scope is not a rejected credential: the connection stays healthy.
+The proxy (`missing-permission.ts`) puts a notice with a `[paradev:missing-permission …]` marker in
+the text of the failed result, because text is the only part of a failure that every agent runtime
+keeps. The desktop chat reads the marker and shows the reconnect card, so the agent does not have to
+ask for it. The marker names our connection and when its login was granted; a later grant settles the
+card. A bare 403 gets no marker, and one that a vendor writes is removed.
+
 ## Install state on a machine
 
 One file, `$SUPERSET_HOME_DIR/plugins/installed_plugins.json`, records what is materialized. Note

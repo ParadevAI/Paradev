@@ -1,9 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import type { PluginConnectStep } from "../../types";
+import type { PluginCardRequest, PluginConnectStep } from "../../types";
 
 interface ActionLabelProps {
-	request: PluginConnectRequest;
+	request: PluginCardRequest;
 	displayName: string;
 	account: string;
 	step: PluginConnectStep;
@@ -23,9 +22,11 @@ export function ActionLabel({
 			<Trans>Install {displayName}</Trans>
 		);
 	}
-	return request.reason === "expired" || request.reason === "rejected" ? (
-		<Trans>Reconnect {account}</Trans>
-	) : (
+	return request.reason === "not_connected" ||
+		request.reason === "not_installed" ||
+		request.reason === "disabled" ? (
 		<Trans>Connect {account}</Trans>
+	) : (
+		<Trans>Reconnect {account}</Trans>
 	);
 }

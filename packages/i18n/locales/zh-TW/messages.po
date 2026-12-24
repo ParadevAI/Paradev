@@ -1113,8 +1113,17 @@ msgstr "{displayName} 已連線"
 msgid "{displayName} is ready"
 msgstr "{displayName} 已就緒"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} 已重新連線"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} 已關閉。請將其開啟，讓代理程式可以使用。"
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} 需要更多存取權限"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} 仍需要更多存取權限"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -13149,6 +13158,12 @@ msgstr "缺少授權碼。請重新執行"
 msgid "Missing overview"
 msgstr "缺少概覽"
 
+msgid "Missing permission"
+msgstr "缺少權限"
+
+msgid "Missing permissions:"
+msgstr "缺少的權限："
+
 msgid "Missing required authorization parameters."
 msgstr "缺少必需的授權引數。"
 
@@ -16572,6 +16587,9 @@ msgstr "外掛 {plugin} 未安裝"
 
 msgid "Plugin marketplace"
 msgstr "外掛市場"
+
+msgid "Plugin settings"
+msgstr "外掛設定"
 
 msgid "Plugins"
 msgstr "外掛"
@@ -25247,6 +25265,9 @@ msgstr "您需要加入組織才能連接帳戶。"
 msgid "You need to be part of an organization to use integrations."
 msgstr "你需要加入一個組織才能使用整合。"
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "你已重新連線 {account}，但仍缺少該權限。你在 {account} 中的角色可能不允許此操作。請向那裡的管理員申請存取權限，然後重新連線。"
+
 msgid "You should be a member of at least one team"
 msgstr "你必須至少屬於一個團隊"
 
@@ -25312,8 +25333,14 @@ msgstr "你受邀加入{organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "你的 {account} 帳號在此錯誤之後已重新連線。代理程式可以再試一次。"
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "你的 {account} 連線已過期。請重新連線，讓代理程式繼續。"
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "你的 {account} 連線可用，但缺少代理程式需要的一項權限。請重新連線，並核准 {account} 要求的存取權限。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍後在 設定 → 連線 中連結帳號"

@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
@@ -15,16 +14,22 @@ import { PluginIcon } from "renderer/components/PluginIcon";
 import { ActionLabel } from "./components/ActionLabel";
 import { Explanation } from "./components/Explanation";
 import { Headline } from "./components/Headline";
-import type { PluginConnectPhase, PluginConnectStep } from "./types";
+import type {
+	PluginCardRequest,
+	PluginConnectPhase,
+	PluginConnectStep,
+} from "./types";
 
 export interface PluginConnectCardViewProps {
-	request: PluginConnectRequest;
+	request: PluginCardRequest;
 	displayName: string;
 	phase: PluginConnectPhase;
 	step: PluginConnectStep;
 	canContinue: boolean;
 	onConnect: () => void;
 	onContinue: () => void;
+	/** Absent where the plugin has no page to open. */
+	onOpenSettings?: (() => void) | undefined;
 }
 
 export function PluginConnectCardView({
@@ -35,10 +40,14 @@ export function PluginConnectCardView({
 	canContinue,
 	onConnect,
 	onContinue,
+	onOpenSettings,
 }: PluginConnectCardViewProps) {
 	const done = phase === "connected" || phase === "continued";
 	const accounts = done ? [] : request.accounts;
 	const account = request.connectorLabel;
+	const missing = request.reason === "missing_permission" ? request : null;
+	const scopes = done ? [] : (missing?.scopes ?? []);
+	const refused = missing?.refused ?? false;
 
 	return (
 		<section
@@ -71,13 +80,14 @@ export function PluginConnectCardView({
 						</h3>
 						{!done &&
 							(request.reason === "expired" ||
-								request.reason === "rejected") && (
+								request.reason === "rejected" ||
+								missing) && (
 								<Badge className="shrink-0" variant="outline">
-									{request.reason === "expired" ? (
-										<Trans>Expired</Trans>
-									) : (
+									{request.reason === "expired" && <Trans>Expired</Trans>}
+									{request.reason === "rejected" && (
 										<Trans>Sign-in rejected</Trans>
 									)}
+									{missing && <Trans>Missing permission</Trans>}
 								</Badge>
 							)}
 						{phase === "continued" && (
@@ -111,6 +121,22 @@ export function PluginConnectCardView({
 				</ul>
 			)}
 
+			{scopes.length > 0 && (
+				<div className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
+					<span>
+						<Trans>Missing permissions:</Trans>
+					</span>
+					{scopes.map((scope) => (
+						<code
+							className="min-w-0 break-all rounded bg-muted px-1.5 py-0.5 font-mono text-foreground"
+							key={scope}
+						>
+							{scope}
+						</code>
+					))}
+				</div>
+			)}
+
 			{phase !== "continued" && (
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<span className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs">
@@ -123,9 +149,22 @@ export function PluginConnectCardView({
 							)}
 						</span>
 					</span>
-					<div className="ml-auto flex items-center gap-2">
+					<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+						{!done && onOpenSettings && (
+							<Button
+								onClick={onOpenSettings}
+								size="sm"
+								variant={refused ? "default" : "ghost"}
+							>
+								<Trans>Plugin settings</Trans>
+							</Button>
+						)}
 						{phase === "needed" && (
-							<Button onClick={onConnect} size="sm">
+							<Button
+								onClick={onConnect}
+								size="sm"
+								variant={refused ? "outline" : "default"}
+							>
 								<ActionLabel
 									account={account}
 									displayName={displayName}

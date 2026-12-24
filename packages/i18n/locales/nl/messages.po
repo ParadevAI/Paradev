@@ -1113,8 +1113,17 @@ msgstr "{displayName} is verbonden"
 msgid "{displayName} is ready"
 msgstr "{displayName} is klaar"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} is opnieuw verbonden"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} staat uit. Zet het aan zodat de agent het kan gebruiken."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} heeft meer toegang nodig"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} heeft nog steeds meer toegang nodig"
 
 msgid "{distance} ago"
 msgstr "{distance} geleden"
@@ -13149,6 +13158,12 @@ msgstr "Autorisatiecode ontbreekt. Voer opnieuw uit"
 msgid "Missing overview"
 msgstr "Overzicht ontbreekt"
 
+msgid "Missing permission"
+msgstr "Ontbrekend recht"
+
+msgid "Missing permissions:"
+msgstr "Ontbrekende rechten:"
+
 msgid "Missing required authorization parameters."
 msgstr "Vereiste autorisatieparameters ontbreken."
 
@@ -16572,6 +16587,9 @@ msgstr "Plugin {plugin} is niet geïnstalleerd"
 
 msgid "Plugin marketplace"
 msgstr "Plugin-marketplace"
+
+msgid "Plugin settings"
+msgstr "Plugin-instellingen"
 
 msgid "Plugins"
 msgstr "Plugins"
@@ -25247,6 +25265,9 @@ msgstr "Je moet deel uitmaken van een organisatie om accounts te verbinden."
 msgid "You need to be part of an organization to use integrations."
 msgstr "Je moet deel uitmaken van een organisatie om integraties te gebruiken."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "Je hebt {account} opnieuw verbonden, maar het recht ontbreekt nog steeds. Je rol daar staat het mogelijk niet toe. Vraag een beheerder daar om toegang en verbind dan opnieuw."
+
 msgid "You should be a member of at least one team"
 msgstr "Je moet lid zijn van ten minste één team"
 
@@ -25312,8 +25333,14 @@ msgstr "Je bent uitgenodigd voor {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Je {account}-account is na deze fout opnieuw verbonden. De agent kan het opnieuw proberen."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "Je {account}-verbinding is verlopen. Verbind opnieuw zodat de agent verder kan."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "Je {account}-verbinding werkt, maar mist een recht dat de agent nodig heeft. Verbind opnieuw en keur de toegang goed waar {account} om vraagt."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Je kunt je account later verbinden in Instellingen → Verbindingen"

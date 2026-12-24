@@ -23,6 +23,7 @@ import {
 	withAccountArgument,
 	withoutStaleAccountArgument,
 } from "./account-argument";
+import { vendorResult } from "./missing-permission";
 import {
 	installUrl,
 	type PluginTarget,
@@ -219,11 +220,14 @@ function firstPartyServer(
 		if (!checked.ok)
 			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			return await withRenewal(target, recordRejection, (held) =>
-				held.build.callTool(
-					request.params.name,
-					checked.args,
-					held.build.credential(held.secrets),
+			return vendorResult(
+				target,
+				await withRenewal(target, recordRejection, (held) =>
+					held.build.callTool(
+						request.params.name,
+						checked.args,
+						held.build.credential(held.secrets),
+					),
 				),
 			);
 		} catch (error) {
@@ -266,12 +270,15 @@ function remoteServer(
 		if (!checked.ok)
 			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			return await withRenewal(target, recordRejection, (held) =>
-				callUpstream(
-					held,
-					{ ...request.params, arguments: checked.args },
-					extra.signal,
-					sessions,
+			return vendorResult(
+				target,
+				await withRenewal(target, recordRejection, (held) =>
+					callUpstream(
+						held,
+						{ ...request.params, arguments: checked.args },
+						extra.signal,
+						sessions,
+					),
 				),
 			);
 		} catch (error) {
@@ -280,7 +287,7 @@ function remoteServer(
 					`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
 				);
 			if (extra.signal.aborted) throw error;
-			return upstreamFailure(target.plugin, error);
+			return vendorResult(target, upstreamFailure(target.plugin, error));
 		}
 	});
 	return server;
@@ -648,19 +655,22 @@ function multiServer(
 		const params = { ...request.params, arguments: choice.rest };
 		let result: CallToolResult;
 		try {
-			result = await withRenewal(resolved, recordRejection, (held) =>
-				held.kind === "first-party"
-					? held.build.callTool(
-							params.name,
-							choice.rest,
-							held.build.credential(held.secrets),
-						)
-					: callUpstream(held, params, extra.signal, sessions),
+			result = vendorResult(
+				resolved,
+				await withRenewal(resolved, recordRejection, (held) =>
+					held.kind === "first-party"
+						? held.build.callTool(
+								params.name,
+								choice.rest,
+								held.build.credential(held.secrets),
+							)
+						: callUpstream(held, params, extra.signal, sessions),
+				),
 			);
 		} catch (error) {
 			if (!credentialRejected(error)) {
 				if (extra.signal.aborted) throw error;
-				return upstreamFailure(target.plugin, error);
+				return vendorResult(resolved, upstreamFailure(target.plugin, error));
 			}
 			layouts.delete(layoutKey(target));
 			const after = await target.resolve(choice.connectionId).catch(() => null);

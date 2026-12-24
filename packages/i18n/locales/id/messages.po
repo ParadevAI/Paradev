@@ -1113,8 +1113,17 @@ msgstr "{displayName} terhubung"
 msgid "{displayName} is ready"
 msgstr "{displayName} siap"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} terhubung kembali"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} dinonaktifkan. Aktifkan agar agen dapat menggunakannya."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} memerlukan akses lebih"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} masih memerlukan akses lebih"
 
 msgid "{distance} ago"
 msgstr "{distance} lalu"
@@ -13149,6 +13158,12 @@ msgstr "Kode otorisasi tidak ada. Jalankan ulang"
 msgid "Missing overview"
 msgstr "Ringkasan tidak ada"
 
+msgid "Missing permission"
+msgstr "Izin kurang"
+
+msgid "Missing permissions:"
+msgstr "Izin yang kurang:"
+
 msgid "Missing required authorization parameters."
 msgstr "Parameter otorisasi yang wajib tidak ada."
 
@@ -16572,6 +16587,9 @@ msgstr "Plugin {plugin} tidak terpasang"
 
 msgid "Plugin marketplace"
 msgstr "Marketplace plugin"
+
+msgid "Plugin settings"
+msgstr "Pengaturan plugin"
 
 msgid "Plugins"
 msgstr "Plugin"
@@ -25247,6 +25265,9 @@ msgstr "Anda harus menjadi bagian dari organisasi untuk menghubungkan akun."
 msgid "You need to be part of an organization to use integrations."
 msgstr "Anda harus menjadi bagian dari sebuah organisasi untuk memakai integrasi."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "Anda sudah menghubungkan ulang {account}, tetapi izinnya masih kurang. Peran Anda di sana mungkin tidak mengizinkannya. Minta akses kepada admin di sana, lalu hubungkan ulang."
+
 msgid "You should be a member of at least one team"
 msgstr "Anda harus menjadi anggota setidaknya satu tim"
 
@@ -25312,8 +25333,14 @@ msgstr "Anda diundang bergabung ke {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Akun {account} Anda dihubungkan ulang setelah kesalahan ini. Agen bisa mencoba lagi."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "Koneksi {account} Anda kedaluwarsa. Hubungkan ulang agar agen bisa melanjutkan."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "Koneksi {account} Anda berfungsi, tetapi kurang satu izin yang diperlukan agen. Hubungkan ulang dan setujui akses yang diminta {account}."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Akun Anda bisa dihubungkan nanti di Pengaturan → Koneksi"

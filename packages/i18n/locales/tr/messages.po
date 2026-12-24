@@ -1113,8 +1113,17 @@ msgstr "{displayName} bağlandı"
 msgid "{displayName} is ready"
 msgstr "{displayName} hazır"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} yeniden bağlandı"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} kapalı. Ajanın kullanabilmesi için açın."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} daha fazla erişim gerektiriyor"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} hâlâ daha fazla erişim gerektiriyor"
 
 msgid "{distance} ago"
 msgstr "{distance} önce"
@@ -13149,6 +13158,12 @@ msgstr "Yetkilendirme kodu eksik. Yeniden çalıştırın:"
 msgid "Missing overview"
 msgstr "Genel bakış eksik"
 
+msgid "Missing permission"
+msgstr "Eksik izin"
+
+msgid "Missing permissions:"
+msgstr "Eksik izinler:"
+
 msgid "Missing required authorization parameters."
 msgstr "Gerekli yetkilendirme parametreleri eksik."
 
@@ -16572,6 +16587,9 @@ msgstr "{plugin} eklentisi kurulu değil"
 
 msgid "Plugin marketplace"
 msgstr "Eklenti pazar yeri"
+
+msgid "Plugin settings"
+msgstr "Eklenti ayarları"
 
 msgid "Plugins"
 msgstr "Eklentiler"
@@ -25247,6 +25265,9 @@ msgstr "Hesap bağlamak için bir organizasyona üye olmanız gerekir."
 msgid "You need to be part of an organization to use integrations."
 msgstr "Entegrasyonları kullanmak için bir kuruluşun parçası olmanız gerekir."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "{account} yeniden bağlandı, ancak izin hâlâ eksik. Oradaki rolünüz buna izin vermiyor olabilir. Oradaki bir yöneticiden erişim isteyin, ardından yeniden bağlayın."
+
 msgid "You should be a member of at least one team"
 msgstr "En az bir takımın üyesi olmalısınız"
 
@@ -25312,8 +25333,14 @@ msgstr "{organization} kuruluşuna katılmaya davet edildiniz"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "{account} hesabınız bu hatadan sonra yeniden bağlandı. Ajan tekrar deneyebilir."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "{account} bağlantınızın süresi doldu. Ajanın devam edebilmesi için yeniden bağlayın."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "{account} bağlantınız çalışıyor, ancak ajanın ihtiyaç duyduğu bir izin eksik. Yeniden bağlayın ve {account} tarafından istenen erişimi onaylayın."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Hesabınızı daha sonra Ayarlar → Bağlantılar bölümünden bağlayabilirsiniz"

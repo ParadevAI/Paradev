@@ -1,6 +1,10 @@
+import {
+	missingPermissionMarker,
+	readMissingPermission,
+} from "@superset/shared/plugins/missing-permission";
 import type { Cursor } from "../../protocol/cursor";
 import type { SessionState, Turn } from "../../protocol/envelope";
-import type { Item, ToolCall } from "../../protocol/items";
+import type { Item, ToolCall, ToolContent } from "../../protocol/items";
 import {
 	emptySnapshot,
 	type SessionSnapshot,
@@ -16,6 +20,17 @@ export type SessionOutline = {
 	cursor: Cursor | null;
 };
 
+/** A chat shows a card for a missing permission, also for a call whose body it has not read yet. */
+function outlineContent(content: readonly ToolContent[]): ToolContent[] {
+	for (const part of content) {
+		const failure =
+			part.type === "text" ? readMissingPermission(part.text) : null;
+		if (failure)
+			return [{ type: "text", text: missingPermissionMarker(failure) }];
+	}
+	return [];
+}
+
 function outlineToolCall(item: ToolCall): ToolCall {
 	const { rawInput: _rawInput, rawOutput: _rawOutput, ...rest } = item;
 	return {
@@ -24,7 +39,7 @@ function outlineToolCall(item: ToolCall): ToolCall {
 			item.title.length > OUTLINE_TITLE_CHARS
 				? `${item.title.slice(0, OUTLINE_TITLE_CHARS)}…`
 				: item.title,
-		content: [],
+		content: outlineContent(item.content),
 		bodyOmitted: true,
 	};
 }

@@ -1113,8 +1113,17 @@ msgstr "{displayName} je připojen"
 msgid "{displayName} is ready"
 msgstr "{displayName} je připraven"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} je znovu připojen"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} je vypnutý. Zapněte ho, aby ho agent mohl používat."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} potřebuje větší přístup"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} stále potřebuje větší přístup"
 
 msgid "{distance} ago"
 msgstr "před {distance}"
@@ -13149,6 +13158,12 @@ msgstr "Chybí autorizační kód. Spusťte znovu"
 msgid "Missing overview"
 msgstr "Chybí přehled"
 
+msgid "Missing permission"
+msgstr "Chybí oprávnění"
+
+msgid "Missing permissions:"
+msgstr "Chybějící oprávnění:"
+
 msgid "Missing required authorization parameters."
 msgstr "Chybí povinné autorizační parametry."
 
@@ -16572,6 +16587,9 @@ msgstr "Plugin {plugin} není nainstalován"
 
 msgid "Plugin marketplace"
 msgstr "Marketplace pluginů"
+
+msgid "Plugin settings"
+msgstr "Nastavení pluginu"
 
 msgid "Plugins"
 msgstr "Pluginy"
@@ -25247,6 +25265,9 @@ msgstr "Pro připojení účtů musíte být součástí organizace."
 msgid "You need to be part of an organization to use integrations."
 msgstr "Pro používání integrací musíte být součástí organizace."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "{account} jste znovu připojili, ale oprávnění stále chybí. Vaše role tam ho možná nepovoluje. Požádejte tamního správce o přístup a pak účet znovu připojte."
+
 msgid "You should be a member of at least one team"
 msgstr "Musíte být členem alespoň jednoho týmu"
 
@@ -25312,8 +25333,14 @@ msgstr "Byli jste pozváni do {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Váš účet {account} byl po této chybě znovu připojen. Agent to může zkusit znovu."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "Platnost připojení {account} vypršela. Připojte ho znovu, aby agent mohl pokračovat."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "Připojení {account} funguje, ale chybí mu oprávnění, které agent potřebuje. Připojte ho znovu a schvalte přístup, o který {account} požádá."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Účet můžete propojit později v Nastavení → Připojení"

@@ -26,6 +26,28 @@ export interface UpstreamSession {
 	close(): Promise<void>;
 }
 
+/**
+ * A vendor may name the missing scope only in its `WWW-Authenticate` header (RFC 6750), which the
+ * SDK's error drops, so the header goes where the error keeps it: the body.
+ */
+async function withScopeChallenge(response: Response): Promise<Response> {
+	const challenge = response.headers.get("www-authenticate") ?? "";
+	if (
+		response.status !== 403 ||
+		!/\berror="?insufficient_scope\b/i.test(challenge)
+	)
+		return response;
+	const scope = /\bscope="([^"]*)"/i.exec(challenge)?.[1];
+	return Response.json(
+		{
+			error: "insufficient_scope",
+			...(scope ? { scope } : {}),
+			message: await response.text().catch(() => ""),
+		},
+		{ status: 403 },
+	);
+}
+
 export async function upstreamClient(
 	target: UpstreamTarget,
 	resume?: ResumableSession,
@@ -34,10 +56,16 @@ export async function upstreamClient(
 	const transport = new StreamableHTTPClientTransport(new URL(target.url), {
 		requestInit: { headers: target.headers },
 		sessionId: resume?.sessionId,
-		fetch: (url, init) =>
-			credentialFetch(String(url), init ?? {}, "mcp", UPSTREAM_TIMEOUT_MS, {
-				publicOnly: target.publicOnly,
-			}),
+		fetch: async (url, init) =>
+			withScopeChallenge(
+				await credentialFetch(
+					String(url),
+					init ?? {},
+					"mcp",
+					UPSTREAM_TIMEOUT_MS,
+					{ publicOnly: target.publicOnly },
+				),
+			),
 	});
 	await client.connect(transport);
 	if (resume) transport.setProtocolVersion(resume.protocolVersion);

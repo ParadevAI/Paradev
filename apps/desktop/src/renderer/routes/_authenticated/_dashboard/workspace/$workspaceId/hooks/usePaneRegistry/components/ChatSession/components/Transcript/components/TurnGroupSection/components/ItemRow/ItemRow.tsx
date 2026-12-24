@@ -16,6 +16,7 @@ import { ToolCallRow } from "../../../ToolCallRow";
 import { UnknownItemRow } from "../../../UnknownItemRow";
 import { UserMessageRow } from "../../../UserMessageRow";
 import { RailStep } from "../RailStep";
+import { PluginPermissionCards } from "./components/PluginPermissionCards";
 
 export type ItemRowProps = {
 	item: Item;
@@ -89,16 +90,24 @@ export const ItemRow = memo(function ItemRow({
 				);
 			}
 			if (subagentLines(item, childItems)) {
-				return <NestedToolCallRow item={item} />;
+				return (
+					<>
+						<NestedToolCallRow item={item} />
+						<PluginPermissionCards itemId={item.id} />
+					</>
+				);
 			}
 			return (
-				<RailStep>
-					{isNestedTool(item, childItems) ? (
-						<NestedToolCallRow item={item} />
-					) : (
-						<ToolCallRow item={item} />
-					)}
-				</RailStep>
+				<>
+					<RailStep>
+						{isNestedTool(item, childItems) ? (
+							<NestedToolCallRow item={item} />
+						) : (
+							<ToolCallRow item={item} />
+						)}
+					</RailStep>
+					<PluginPermissionCards itemId={item.id} />
+				</>
 			);
 		}
 		case "plan":

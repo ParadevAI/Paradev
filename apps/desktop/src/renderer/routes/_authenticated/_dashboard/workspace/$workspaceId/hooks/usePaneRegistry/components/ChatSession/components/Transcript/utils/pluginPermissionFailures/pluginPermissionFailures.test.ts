@@ -1,0 +1,99 @@
+import { describe, expect, test } from "bun:test";
+import type { ToolCall } from "@superset/chat/protocol";
+import { missingPermissionMarker } from "@superset/shared/plugins/missing-permission";
+import { pluginPermissionFailures } from "./pluginPermissionFailures";
+
+const FIRST_LOGIN = 1_000;
+const SECOND_LOGIN = 2_000;
+
+function failedCall(
+	id: string,
+	grantedAt: number | null,
+	scopes: string[],
+	overrides: Partial<ToolCall> = {},
+): ToolCall {
+	const marker = missingPermissionMarker({
+		connectionId: "conn-acme",
+		grantedAt,
+		scopes,
+	});
+	return {
+		id,
+		kind: "tool_call",
+		startedAtMs: 1,
+		title: id,
+		toolKind: "other",
+		toolName: "mcp__autumn__createPlan",
+		status: "failed",
+		content: [{ type: "text", text: `Lacks access. ${marker}\n\nFailed` }],
+		...overrides,
+	};
+}
+
+const failuresOf = (...calls: [turnId: string, call: ToolCall][]) =>
+	pluginPermissionFailures(
+		new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }])),
+	);
+
+describe("pluginPermissionFailures", () => {
+	test("shows one failure for a login in a turn, with every permission it lacked", () => {
+		const failures = failuresOf(
+			["t1", failedCall("a", null, ["migrations:read"])],
+			["t1", failedCall("b", null, ["plans:write"])],
+		);
+		expect([...failures.keys()]).toEqual(["a"]);
+		expect(failures.get("a")).toEqual([
+			{
+				server: "autumn",
+				connectionId: "conn-acme",
+				grantedAt: null,
+				scopes: ["migrations:read", "plans:write"],
+				refused: false,
+			},
+		]);
+	});
+
+	test("a new login that lacks the same permission was refused it", () => {
+		const failures = failuresOf(
+			["t1", failedCall("a", FIRST_LOGIN, ["plans:write"])],
+			["t2", failedCall("b", SECOND_LOGIN, ["plans:write"])],
+			["t2", failedCall("c", FIRST_LOGIN, ["plans:write"])],
+		);
+		expect(failures.get("a")?.[0]?.refused).toBe(false);
+		expect(failures.get("b")?.[0]?.refused).toBe(true);
+		expect(failures.get("c")?.[0]?.refused).toBe(false);
+	});
+
+	test("reads the JSON text a Codex chat keeps of a result", () => {
+		const claude = failedCall("a", null, ["plans:write"]);
+		const failures = failuresOf([
+			"t1",
+			{
+				...claude,
+				toolName: "autumn/createPlan",
+				mcpServer: { name: "autumn", tool: "createPlan" },
+				content: [
+					{ type: "text", text: JSON.stringify({ content: claude.content }) },
+				],
+			},
+		]);
+		expect(failures.get("a")?.[0]).toMatchObject({
+			server: "autumn",
+			scopes: ["plans:write"],
+		});
+	});
+
+	test("shows a subagent's failure under the call the reader sees", () => {
+		const failures = failuresOf(
+			["t1", failedCall("task", null, [], { toolName: "Task", content: [] })],
+			["t1", failedCall("a", null, [], { parentItemId: "task" })],
+		);
+		expect([...failures.keys()]).toEqual(["task"]);
+	});
+
+	test("ignores the same words from a tool that is not a plugin's", () => {
+		expect(
+			failuresOf(["t1", failedCall("a", null, [], { toolName: "Bash" })]).size,
+		).toBe(0);
+	});
+});

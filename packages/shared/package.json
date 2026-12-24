@@ -624,6 +624,10 @@
 			"types": "./src/plugins/connect-request.ts",
 			"default": "./src/plugins/connect-request.ts"
 		},
+		"./plugins/missing-permission": {
+			"types": "./src/plugins/missing-permission.ts",
+			"default": "./src/plugins/missing-permission.ts"
+		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",
 			"default": "./src/plugins/bundle.ts"

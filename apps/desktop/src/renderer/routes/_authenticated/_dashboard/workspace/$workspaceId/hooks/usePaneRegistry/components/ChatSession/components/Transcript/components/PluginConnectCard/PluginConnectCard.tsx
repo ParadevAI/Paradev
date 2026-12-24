@@ -1,8 +1,10 @@
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	type ReactNode,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -12,15 +14,19 @@ import { PluginIcon } from "renderer/components/PluginIcon";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import { usePluginMutations } from "renderer/routes/_authenticated/_dashboard/hooks/usePluginMutations";
 import { useTurnFailureActions } from "../../../../providers/TurnFailureActionsProvider";
+import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
 import type { PluginConnectCall } from "../../utils/pluginConnectCall";
+import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import {
+	type PluginCardRequest,
 	PluginConnectCardView,
 	type PluginConnectPhase,
 	type PluginConnectStep,
 } from "./components/PluginConnectCardView";
 import { catalogPlugin } from "./utils/catalogPlugin";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
+import { permissionRequest } from "./utils/permissionRequest";
 import { requestSatisfied } from "./utils/requestSatisfied";
 
 const SETUP_REASONS = new Set<PluginConnectRequest["reason"]>([
@@ -37,6 +43,9 @@ export function PluginConnectCard({
 }) {
 	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog();
 	const transcriptPlugins = useTranscriptPlugins();
+	const harness = useTranscriptHarness();
+	const navigate = useNavigate();
+	const { permission } = call;
 	const pluginName = call.request?.plugin ?? call.server;
 	const marketplace = call.request?.marketplace;
 	const entry =
@@ -45,7 +54,8 @@ export function PluginConnectCard({
 				(plugin) =>
 					plugin.name === pluginName && plugin.marketplace === marketplace,
 			)) ||
-		catalogPlugin(catalog, pluginName);
+		(catalogPlugin(catalog, pluginName) ??
+			pluginForMcpServer(catalog, pluginName, harness));
 	const setup = Boolean(call.request && SETUP_REASONS.has(call.request.reason));
 	const slug = call.request?.connector ?? entry?.connector ?? null;
 	const actions = useTurnFailureActions();
@@ -68,9 +78,32 @@ export function PluginConnectCard({
 		connectorLabel;
 
 	const [inferred, setInferred] = useState<PluginConnectRequest | null>(null);
-	const request = call.request ?? inferred;
+	const missing = useMemo(
+		() =>
+			permission && entry?.installed && slug && loaded
+				? permissionRequest({
+						plugin: entry.name,
+						connector: slug,
+						connectorLabel,
+						connections,
+						permission,
+					})
+				: null,
+		[
+			permission,
+			entry?.installed,
+			entry?.name,
+			slug,
+			loaded,
+			connectorLabel,
+			connections,
+		],
+	);
+	const request: PluginCardRequest | null = permission
+		? missing
+		: (call.request ?? inferred);
 	useEffect(() => {
-		if (call.request || inferred || !slug || !loaded) return;
+		if (call.request || permission || inferred || !slug || !loaded) return;
 		setInferred(
 			inferConnectRequest({
 				plugin: entry?.name ?? pluginName,
@@ -81,6 +114,7 @@ export function PluginConnectCard({
 		);
 	}, [
 		call.request,
+		permission,
 		inferred,
 		slug,
 		loaded,
@@ -174,6 +208,15 @@ export function PluginConnectCard({
 				displayName={displayName}
 				onConnect={() => void onConnect()}
 				onContinue={onContinue}
+				onOpenSettings={
+					entry && request.reason !== "not_installed"
+						? () =>
+								void navigate({
+									to: "/plugins/$pluginName",
+									params: { pluginName: entry.name },
+								})
+						: undefined
+				}
 				phase={phase}
 				request={request}
 				step={step}

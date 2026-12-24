@@ -1113,8 +1113,17 @@ msgstr "{displayName} 연결됨"
 msgid "{displayName} is ready"
 msgstr "{displayName} 준비 완료"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} 다시 연결됨"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName}이(가) 꺼져 있습니다. 에이전트가 사용할 수 있도록 켜세요."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName}에 추가 액세스 권한이 필요합니다"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName}에 여전히 추가 액세스 권한이 필요합니다"
 
 msgid "{distance} ago"
 msgstr "{distance} 전"
@@ -13149,6 +13158,12 @@ msgstr "인증 코드가 없습니다. 다시 실행하세요"
 msgid "Missing overview"
 msgstr "개요가 없음"
 
+msgid "Missing permission"
+msgstr "권한 부족"
+
+msgid "Missing permissions:"
+msgstr "부족한 권한:"
+
 msgid "Missing required authorization parameters."
 msgstr "필수 인증 매개변수가 없습니다."
 
@@ -16572,6 +16587,9 @@ msgstr "플러그인 {plugin}이(가) 설치되지 않았습니다"
 
 msgid "Plugin marketplace"
 msgstr "플러그인 마켓플레이스"
+
+msgid "Plugin settings"
+msgstr "플러그인 설정"
 
 msgid "Plugins"
 msgstr "플러그인"
@@ -25247,6 +25265,9 @@ msgstr "계정을 연결하려면 조직에 속해 있어야 합니다."
 msgid "You need to be part of an organization to use integrations."
 msgstr "연동을 사용하려면 조직에 속해 있어야 합니다."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "{account}을(를) 다시 연결했지만 권한이 여전히 부족합니다. 해당 서비스에서의 역할이 이를 허용하지 않을 수 있습니다. 그곳의 관리자에게 액세스 권한을 요청한 다음 다시 연결하세요."
+
 msgid "You should be a member of at least one team"
 msgstr "최소 한 개의 팀에 속해 있어야 합니다"
 
@@ -25312,8 +25333,14 @@ msgstr "{organization}에 초대되었습니다"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "이 오류 이후 {account} 계정이 다시 연결되었습니다. 에이전트가 다시 시도할 수 있습니다."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "{account} 연결이 만료되었습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "{account} 연결은 작동하지만 에이전트에 필요한 권한이 없습니다. 다시 연결하고 {account}에서 요청하는 액세스를 승인하세요."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "계정은 나중에 설정 → 연결에서 연결할 수 있습니다"

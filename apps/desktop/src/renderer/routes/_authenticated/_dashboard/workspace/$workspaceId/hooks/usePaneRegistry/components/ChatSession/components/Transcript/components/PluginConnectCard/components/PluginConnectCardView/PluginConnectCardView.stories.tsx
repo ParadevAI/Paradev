@@ -10,8 +10,11 @@ import {
 	DISABLED,
 	EXPIRED_ACCOUNTS,
 	LONG_LABELS,
+	LONG_PERMISSIONS,
+	MISSING_PERMISSION,
 	NOT_CONNECTED,
 	NOT_INSTALLED,
+	PERMISSION_REFUSED,
 	REJECTED,
 } from "./fixtures";
 import { PluginConnectCardView } from "./PluginConnectCardView";
@@ -33,6 +36,7 @@ const meta = {
 		canContinue: false,
 		onConnect: fn(),
 		onContinue: fn(),
+		onOpenSettings: fn(),
 	},
 } satisfies Meta<typeof PluginConnectCardView>;
 
@@ -47,14 +51,18 @@ export const NotConnected: Story = {
 		const connect = within(canvasElement).getByRole("button", {
 			name: i18n._(msg({ message: "Connect Linear" })),
 		});
-		await expectReachableByTab(connect, 2);
+		await expectReachableByTab(connect, 3);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onConnect).toHaveBeenCalledOnce();
 	},
 };
 
 export const NotInstalled: Story = {
-	args: { request: NOT_INSTALLED, step: "install" },
+	args: {
+		request: NOT_INSTALLED,
+		step: "install",
+		onOpenSettings: undefined,
+	},
 	play: async ({ args, canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", {
@@ -66,7 +74,12 @@ export const NotInstalled: Story = {
 };
 
 export const Installing: Story = {
-	args: { request: NOT_INSTALLED, step: "install", phase: "waiting" },
+	args: {
+		request: NOT_INSTALLED,
+		step: "install",
+		phase: "waiting",
+		onOpenSettings: undefined,
+	},
 	play: async ({ canvasElement }) => {
 		const view = within(canvasElement);
 		await expect(
@@ -99,6 +112,56 @@ export const ExpiredAccounts: Story = {
 
 export const SignInRejected: Story = {
 	args: { request: REJECTED, displayName: "Slack" },
+};
+
+export const MissingPermission: Story = {
+	args: { request: MISSING_PERMISSION, displayName: "Autumn" },
+	play: async ({ args, canvasElement }) => {
+		const view = within(canvasElement);
+		await userEvent.click(
+			view.getByRole("button", {
+				name: i18n._(msg({ message: "Reconnect Autumn" })),
+			}),
+		);
+		await expect(args.onConnect).toHaveBeenCalledOnce();
+		await userEvent.click(
+			view.getByRole("button", {
+				name: i18n._(msg({ message: "Plugin settings" })),
+			}),
+		);
+		await expect(args.onOpenSettings).toHaveBeenCalledOnce();
+	},
+};
+
+export const MissingUnnamedPermission: Story = {
+	args: {
+		request: { ...MISSING_PERMISSION, scopes: [] },
+		displayName: "Autumn",
+	},
+};
+
+/** The user signed in again and the vendor gave the same access. */
+export const PermissionRefused: Story = {
+	args: { request: PERMISSION_REFUSED, displayName: "Autumn" },
+};
+
+export const PermissionReconnected: Story = {
+	args: {
+		request: MISSING_PERMISSION,
+		displayName: "Autumn",
+		phase: "connected",
+		canContinue: true,
+	},
+};
+
+export const NarrowPermissions: Story = {
+	parameters: { paneWidth: 320 },
+	args: { request: LONG_PERMISSIONS, displayName: "Gmail" },
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const Waiting: Story = {

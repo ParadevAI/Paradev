@@ -1113,8 +1113,17 @@ msgstr "{displayName} に接続済み"
 msgid "{displayName} is ready"
 msgstr "{displayName} の準備ができました"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} に再接続済み"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} はオフになっています。エージェントが使えるようにオンにしてください。"
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} には追加のアクセス権が必要です"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} にはまだ追加のアクセス権が必要です"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -13149,6 +13158,12 @@ msgstr "認可コードがありません。再実行してください"
 msgid "Missing overview"
 msgstr "概要が不足"
 
+msgid "Missing permission"
+msgstr "権限不足"
+
+msgid "Missing permissions:"
+msgstr "不足している権限:"
+
 msgid "Missing required authorization parameters."
 msgstr "必要な認可パラメーターがありません。"
 
@@ -16572,6 +16587,9 @@ msgstr "プラグイン {plugin} はインストールされていません"
 
 msgid "Plugin marketplace"
 msgstr "プラグインマーケットプレイス"
+
+msgid "Plugin settings"
+msgstr "プラグイン設定"
 
 msgid "Plugins"
 msgstr "プラグイン"
@@ -25247,6 +25265,9 @@ msgstr "アカウントを接続するには、組織に所属している必要
 msgid "You need to be part of an organization to use integrations."
 msgstr "連携を使うには組織に所属している必要があります。"
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "{account} を再接続しましたが、権限がまだ不足しています。{account} でのあなたのロールでは許可されていない可能性があります。{account} の管理者にアクセス権を依頼してから、再接続してください。"
+
 msgid "You should be a member of at least one team"
 msgstr "少なくとも 1 つのチームに所属している必要があります"
 
@@ -25312,8 +25333,14 @@ msgstr "{organization}への招待が届いています"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "このエラーの後に {account} アカウントが再接続されました。エージェントは再試行できます。"
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "{account} の接続の有効期限が切れました。エージェントが続行できるよう再接続してください。"
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "{account} の接続は機能していますが、エージェントに必要な権限が不足しています。再接続して、{account} が求めるアクセスを承認してください。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"

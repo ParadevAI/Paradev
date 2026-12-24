@@ -9,6 +9,7 @@ import {
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { readPluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import { readMissingPermission } from "@superset/shared/plugins/missing-permission";
 import { at } from "../../../../test/at";
 import { memoryRedis, unreachableRedis } from "../../../../test/session-redis";
 import {
@@ -119,6 +120,12 @@ async function linked(server: Server) {
 			await server.close();
 		},
 	};
+}
+
+function hostedBuild(target: (connectionId: string) => PluginTarget) {
+	const hosted = target("any");
+	if (hosted.kind !== "first-party") throw new Error("unexpected target");
+	return hosted.build;
 }
 
 let layoutsBuilt = 0;
@@ -496,6 +503,51 @@ describe("a vendor rejecting the credential mid-session", () => {
 		} finally {
 			await close();
 		}
+	});
+});
+
+describe("a login without a permission", () => {
+	const refusing = (connectionId: string): PluginTarget => {
+		const target = hostedTarget(connectionId, []);
+		if (target.kind !== "first-party") throw new Error("unexpected target");
+		return {
+			...target,
+			grant: { connectorLabel: "Google", grantedAt: 42, scopes: [] },
+			build: {
+				...target.build,
+				callTool: async () => ({
+					isError: true,
+					content: [{ type: "text", text: "API error: missing_scope" }],
+				}),
+			},
+		};
+	};
+
+	test.each([
+		["one account", () => refusing("id-work"), {}],
+		[
+			"the chosen one of two accounts",
+			() =>
+				multiTarget(async (id) => refusing(id), hostedBuild(refusing) as never),
+			{ superset_account: "id-work" },
+		],
+	])("names %s and leaves it connected", async (_which, target, args) => {
+		const rejected: string[] = [];
+		const { client, close } = await connect(target(), rejected);
+		const result = await client.callTool({
+			name: "send_email",
+			arguments: { body: "hi", ...args },
+		});
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-work",
+			grantedAt: 42,
+			scopes: [],
+		});
+		expect(result.isError).toBe(true);
+		expect(rejected).toEqual([]);
 	});
 });
 
@@ -928,6 +980,7 @@ describe("a vendor that keeps state per MCP session", () => {
 			refuseNextResumed: undefined as Response | undefined,
 			refuseAll: undefined as number | undefined,
 			refuseToken: undefined as string | undefined,
+			refuseCall: undefined as Response | undefined,
 			unreachable: false,
 		};
 
@@ -970,6 +1023,8 @@ describe("a vendor that keeps state per MCP session", () => {
 				throw new TypeError("fetch failed", {
 					cause: new Error("connect ECONNREFUSED"),
 				});
+			if (vendor.refuseCall && String(init?.body).includes("tools/call"))
+				return vendor.refuseCall;
 			const request = new Request(url, init);
 			if (
 				vendor.refuseAll ||
@@ -1241,6 +1296,35 @@ describe("a vendor that keeps state per MCP session", () => {
 			{ outcome: "ok", connectionId: "id-posthog" },
 			{ outcome: "vendor_error", connectionId: "id-posthog" },
 		]);
+	});
+
+	test("a scope named only in the vendor's 403 header reaches the chat", async () => {
+		const vendor = stubVendor();
+		vendor.refuseCall = new Response("Forbidden", {
+			status: 403,
+			headers: {
+				"www-authenticate":
+					'Bearer error="insufficient_scope", scope="plans:write"',
+			},
+		});
+		const rejected: string[] = [];
+		const { client, close } = await connect(
+			{
+				...remote,
+				grant: { connectorLabel: "PostHog", grantedAt: null, scopes: [] },
+			} as PluginTarget,
+			rejected,
+		);
+		const result = await client.callTool({ name: "create", arguments: {} });
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-posthog",
+			grantedAt: null,
+			scopes: ["plans:write"],
+		});
+		expect(rejected).toEqual([]);
 	});
 
 	test("two first calls at once keep one vendor session and end the other", async () => {

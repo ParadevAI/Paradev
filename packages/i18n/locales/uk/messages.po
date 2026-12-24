@@ -1107,8 +1107,17 @@ msgstr "{displayName} підключено"
 msgid "{displayName} is ready"
 msgstr "{displayName} готовий"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} знову підключено"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} вимкнено. Увімкніть його, щоб агент міг ним користуватися."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} потребує ширшого доступу"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} досі потребує ширшого доступу"
 
 msgid "{distance} ago"
 msgstr "{distance} тому"
@@ -13143,6 +13152,12 @@ msgstr "Відсутній код авторизації. Запустіть щ�
 msgid "Missing overview"
 msgstr "Огляд відсутній"
 
+msgid "Missing permission"
+msgstr "Бракує дозволу"
+
+msgid "Missing permissions:"
+msgstr "Відсутні дозволи:"
+
 msgid "Missing required authorization parameters."
 msgstr "Відсутні обов'язкові параметри авторизації."
 
@@ -16566,6 +16581,9 @@ msgstr "Плагін {plugin} не встановлено"
 
 msgid "Plugin marketplace"
 msgstr "Маркетплейс плагінів"
+
+msgid "Plugin settings"
+msgstr "Налаштування плагіна"
 
 msgid "Plugins"
 msgstr "Плагіни"
@@ -25241,6 +25259,9 @@ msgstr "Щоб підключати облікові записи, потріб�
 msgid "You need to be part of an organization to use integrations."
 msgstr "Щоб використовувати інтеграції, потрібно бути учасником організації."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "Ви перепідключили {account}, але дозволу досі немає. Можливо, ваша роль там цього не дозволяє. Попросіть доступ в адміністратора сервісу, а потім підключіть знову."
+
 msgid "You should be a member of at least one team"
 msgstr "Ви маєте бути учасником принаймні однієї команди"
 
@@ -25306,8 +25327,14 @@ msgstr "Вас запрошено приєднатися до {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Ваш обліковий запис {account} перепідключено після цієї помилки. Агент може спробувати ще раз."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "Термін підключення до {account} минув. Підключіть знову, щоб агент міг продовжити."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "Підключення до {account} працює, але йому бракує дозволу, потрібного агенту. Підключіть знову та схваліть доступ, який запитає {account}."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Обліковий запис можна підключити пізніше в «Налаштування → Підключення»"

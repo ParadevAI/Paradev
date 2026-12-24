@@ -1,15 +1,16 @@
 import { Trans } from "@lingui/react/macro";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import type { PluginConnectPhase } from "../../types";
+import type { PluginCardRequest, PluginConnectPhase } from "../../types";
 
 interface CopyProps {
-	request: PluginConnectRequest;
+	request: PluginCardRequest;
 	displayName: string;
 	phase: PluginConnectPhase;
 }
 
 export function Headline({ request, displayName, phase }: CopyProps) {
 	if (phase === "connected" || phase === "continued") {
+		if (request.reason === "missing_permission")
+			return <Trans>{displayName} is reconnected</Trans>;
 		return request.connector ? (
 			<Trans>{displayName} is connected</Trans>
 		) : (
@@ -23,6 +24,12 @@ export function Headline({ request, displayName, phase }: CopyProps) {
 			return <Trans>Turn on {displayName}</Trans>;
 		case "not_connected":
 			return <Trans>Connect {displayName}</Trans>;
+		case "missing_permission":
+			return request.refused ? (
+				<Trans>{displayName} still needs more access</Trans>
+			) : (
+				<Trans>{displayName} needs more access</Trans>
+			);
 		default:
 			return <Trans>Reconnect {displayName}</Trans>;
 	}

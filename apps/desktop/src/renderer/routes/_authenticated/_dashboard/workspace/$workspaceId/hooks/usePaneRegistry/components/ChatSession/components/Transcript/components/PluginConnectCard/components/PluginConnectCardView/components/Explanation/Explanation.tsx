@@ -1,9 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import type { PluginConnectPhase, PluginConnectStep } from "../../types";
+import type {
+	PluginCardRequest,
+	PluginConnectPhase,
+	PluginConnectStep,
+} from "../../types";
 
 interface CopyProps {
-	request: PluginConnectRequest;
+	request: PluginCardRequest;
 	displayName: string;
 	phase: PluginConnectPhase;
 	step: PluginConnectStep;
@@ -22,6 +25,13 @@ export function Explanation({ request, displayName, phase, step }: CopyProps) {
 		);
 	}
 	if (phase === "connected") {
+		if (request.reason === "missing_permission")
+			return (
+				<Trans>
+					Your {account} account was reconnected after this error. The agent can
+					try again.
+				</Trans>
+			);
 		return <Trans>The agent can use {displayName} now.</Trans>;
 	}
 	if (phase === "continued") {
@@ -64,6 +74,19 @@ export function Explanation({ request, displayName, phase, step }: CopyProps) {
 				<Trans>
 					Your {account} connection expired. Reconnect it so the agent can keep
 					going.
+				</Trans>
+			);
+		case "missing_permission":
+			return request.refused ? (
+				<Trans>
+					You reconnected {account}, but the permission is still missing. Your
+					role there may not allow it. Ask an admin there for access, then
+					reconnect.
+				</Trans>
+			) : (
+				<Trans>
+					Your {account} connection works, but it lacks a permission the agent
+					needs. Reconnect it and approve the access {account} asks for.
 				</Trans>
 			);
 		case "rejected":

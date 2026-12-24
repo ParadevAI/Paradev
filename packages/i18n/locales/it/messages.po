@@ -1113,8 +1113,17 @@ msgstr "{displayName} è collegato"
 msgid "{displayName} is ready"
 msgstr "{displayName} è pronto"
 
+msgid "{displayName} is reconnected"
+msgstr "{displayName} è di nuovo collegato"
+
 msgid "{displayName} is turned off. Turn it on so the agent can use it."
 msgstr "{displayName} è disattivato. Attivalo perché l'agente possa usarlo."
+
+msgid "{displayName} needs more access"
+msgstr "{displayName} ha bisogno di più accesso"
+
+msgid "{displayName} still needs more access"
+msgstr "{displayName} ha ancora bisogno di più accesso"
 
 msgid "{distance} ago"
 msgstr "{distance} fa"
@@ -13149,6 +13158,12 @@ msgstr "Codice di autorizzazione mancante. Riesegui"
 msgid "Missing overview"
 msgstr "Manca una panoramica"
 
+msgid "Missing permission"
+msgstr "Autorizzazione mancante"
+
+msgid "Missing permissions:"
+msgstr "Autorizzazioni mancanti:"
+
 msgid "Missing required authorization parameters."
 msgstr "Parametri di autorizzazione obbligatori mancanti."
 
@@ -16572,6 +16587,9 @@ msgstr "Il plugin {plugin} non è installato"
 
 msgid "Plugin marketplace"
 msgstr "Marketplace dei plugin"
+
+msgid "Plugin settings"
+msgstr "Impostazioni del plugin"
 
 msgid "Plugins"
 msgstr "Plugin"
@@ -25247,6 +25265,9 @@ msgstr "Devi far parte di un'organizzazione per connettere account."
 msgid "You need to be part of an organization to use integrations."
 msgstr "Devi far parte di un'organizzazione per usare le integrazioni."
 
+msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
+msgstr "Hai ricollegato {account}, ma l’autorizzazione manca ancora. Il tuo ruolo lì potrebbe non consentirla. Chiedi l’accesso a un amministratore del servizio, poi ricollegalo."
+
 msgid "You should be a member of at least one team"
 msgstr "Devi essere membro di almeno un team"
 
@@ -25312,8 +25333,14 @@ msgstr "Sei stato invitato a entrare in {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
+msgid "Your {account} account was reconnected after this error. The agent can try again."
+msgstr "Il tuo account {account} è stato ricollegato dopo questo errore. L’agente può riprovare."
+
 msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
 msgstr "La connessione a {account} è scaduta. Ricollegala perché l’agente possa continuare."
+
+msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
+msgstr "La connessione a {account} funziona, ma manca un’autorizzazione di cui l’agente ha bisogno. Ricollegala e approva l’accesso richiesto da {account}."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Puoi collegare il tuo account più tardi in Impostazioni → Connessioni"
