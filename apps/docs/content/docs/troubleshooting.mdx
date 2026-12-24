@@ -74,9 +74,9 @@ See [Remote Access](/remote-access) for setup.
 
 ## Automation Run Failed While the Device Was Offline
 
-A run whose target device isn't relay-connected at fire time records as **failed**, with the offline error shown inline under the run; the schedule advances normally.
+A run whose target device isn't relay-connected at fire time records as **missed**; the schedule advances normally.
 
-**Fix:** none needed for a one-off. Use **Retry all** in the Automations list once the device is back online, or retarget the automation to a device that stays online. See [Automations](/automations).
+**Fix:** none needed for a one-off. Once the device is back online, open **All runs → Needs retry** in Automations, select the run, and click **Run again**, or retarget the automation to a device that stays online. See [Automations](/automations).
 
 ## Still Stuck?
 
