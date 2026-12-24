@@ -11,6 +11,7 @@ import {
 } from "@superset/db/schema";
 import type { Connector } from "@superset/shared/connectors";
 import { and, eq, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
+import { takeBackLostPlugins } from "../../router/chats/lentPlugins/takeBack";
 import {
 	decryptOptional,
 	decryptSecret,
@@ -222,6 +223,11 @@ export async function upsertConnection(input: {
 				organizationId,
 				userId,
 				connector: slug,
+				connectionId: row.id,
+			});
+			await takeBackLostPlugins({
+				organizationId,
+				userId,
 				connectionId: row.id,
 			});
 		}

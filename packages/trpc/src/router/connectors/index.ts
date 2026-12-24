@@ -296,6 +296,7 @@ export const connectorsRouter = {
 				organizationId: input.organizationId,
 				userId: existing.ownerKind === "org" ? undefined : ctx.session.user.id,
 				connector: row.connector,
+				connectionId: row.id,
 			});
 			return { disconnected: row.id };
 		}),

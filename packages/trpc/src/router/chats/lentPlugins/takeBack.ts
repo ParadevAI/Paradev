@@ -1,7 +1,7 @@
 import { db, dbWs } from "@superset/db/client";
 import { chatsAgentPlugins, chatsAgents, users } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { pauseTriggersOf } from "../devAutomations/utils/personLeft";
 import { publishAutomationsChanged } from "../devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "../publish";
@@ -14,24 +14,35 @@ export const publishPluginsChanged = (groupId: string) =>
 		groupId,
 	});
 
-/** Ends a member's turn-on of an app, and pauses the Dev's triggers that listened on that member's account. */
-export async function takeBack(lent: {
-	agentId: string;
-	groupId: string;
-	app: string;
-	userId: string;
-}): Promise<void> {
+/**
+ * Ends a member's turn-on of an app, and pauses the Dev's triggers that listened on that member's account.
+ * `connectionId`: only that account's part in it, while the turn-on goes on with the others.
+ */
+export async function takeBack(
+	lent: {
+		agentId: string;
+		groupId: string;
+		app: string;
+		userId: string;
+	},
+	connectionId?: string,
+): Promise<void> {
+	const turnOn = and(
+		eq(chatsAgentPlugins.agentId, lent.agentId),
+		eq(chatsAgentPlugins.app, lent.app),
+		eq(chatsAgentPlugins.userId, lent.userId),
+	);
 	const notes = await dbWs.transaction(async (tx) => {
-		const [ended] = await tx
-			.delete(chatsAgentPlugins)
-			.where(
-				and(
-					eq(chatsAgentPlugins.agentId, lent.agentId),
-					eq(chatsAgentPlugins.app, lent.app),
-					eq(chatsAgentPlugins.userId, lent.userId),
-				),
-			)
-			.returning({ app: chatsAgentPlugins.app });
+		const app = { app: chatsAgentPlugins.app };
+		const [ended] = connectionId
+			? await tx
+					.update(chatsAgentPlugins)
+					.set({
+						connectionIds: sql`array_remove(${chatsAgentPlugins.connectionIds}, ${connectionId}::uuid)`,
+					})
+					.where(turnOn)
+					.returning(app)
+			: await tx.delete(chatsAgentPlugins).where(turnOn).returning(app);
 		if (!ended) return null;
 		const [person] = await tx
 			.select({ id: users.id, name: users.name, email: users.email })
@@ -42,7 +53,7 @@ export async function takeBack(lent: {
 					tx,
 					lent.groupId,
 					{ id: person.id, name: toUser(person).displayName },
-					{ agentId: lent.agentId, app: lent.app },
+					{ agentId: lent.agentId, app: lent.app, connectionId },
 				)
 			: [];
 	});
@@ -63,9 +74,12 @@ interface Lender {
 	userId?: string;
 }
 
+/** `connectionId`: an account that is not the one they turned on any more. */
+type Loss = Lender & { connectionId?: string };
+
 /** Never fails the call it follows: `appCaller` checks each use again in any case. */
 async function takeBackWhere(
-	{ organizationId, userId }: Lender,
+	{ organizationId, userId, connectionId }: Loss,
 	isOver: (lent: {
 		userId: string;
 		organizationId: string;
@@ -93,21 +107,28 @@ async function takeBackWhere(
 					userId ? eq(chatsAgentPlugins.userId, userId) : undefined,
 				),
 			);
-		for (const row of rows) if (await isOver(row)) await takeBack(row);
+		for (const row of rows) {
+			const connectionIds = row.connectionIds.filter(
+				(id) => id !== connectionId,
+			);
+			if (await isOver({ ...row, connectionIds })) await takeBack(row);
+			else if (connectionIds.length < row.connectionIds.length)
+				await takeBack(row, connectionId);
+		}
 	} catch (error) {
 		console.error("[chats] shared plugins were not taken back:", error);
 	}
 }
 
 /**
- * After people disconnected or removed plugins: ends what they had turned on for groups' Devs with them, so that
- * connecting the plugin again does not quietly share it again. `connector`: the one just disconnected; its plugins end
- * without a live connection, while another app's expired sign-in stays turned on.
+ * After people disconnected or removed plugins, or put another account in place of one: ends what they had turned on for
+ * groups' Devs with them, so that connecting the plugin again does not quietly share it again. `connector`: the one just
+ * disconnected; its plugins end without a live connection, while another app's expired sign-in stays turned on.
  */
 export const takeBackLostPlugins = ({
 	connector,
 	...who
-}: Lender & { connector?: string }): Promise<void> =>
+}: Loss & { connector?: string }): Promise<void> =>
 	takeBackWhere(who, async ({ userId, organizationId, app, connectionIds }) => {
 		const plugin = await pluginState(
 			userId,

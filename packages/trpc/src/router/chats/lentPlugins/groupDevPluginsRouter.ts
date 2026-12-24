@@ -62,13 +62,17 @@ async function storedFor(devId: string, app: string) {
 	return stored;
 }
 
-async function readyPlugin(
+/** The accounts a member shares when they turn the app on: the connected ones, which are those they are shown. */
+async function connectedAccounts(
 	userId: string,
 	organizationId: string,
 	app: string,
-) {
+): Promise<string[]> {
 	const plugin = await pluginState(userId, organizationId, app);
-	if (plugin.state === "ready") return plugin;
+	if (plugin.state === "ready")
+		return plugin.accounts.flatMap(({ id, isExpired }) =>
+			isExpired ? [] : [id],
+		);
 	throw new TRPCError({
 		code: "PRECONDITION_FAILED",
 		message: `${appLabel(app)} isn't connected for you: connect it in Plugins first`,
@@ -99,7 +103,7 @@ export const groupDevPluginsRouter = {
 		.mutation(async ({ ctx, input: { devId, app } }) => {
 			const userId = ctx.session.user.id;
 			const dev = await groupsDev(userId, devId);
-			const { connectionIds } = await readyPlugin(
+			const connectionIds = await connectedAccounts(
 				userId,
 				dev.organizationId,
 				app,
@@ -126,6 +130,8 @@ export const groupDevPluginsRouter = {
 			const [lent] = await lentPlugins([devId], app);
 			if (!lent) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 			if (lent.userId !== userId) throw inUse(lent);
+			for (const id of (current && stored?.connectionIds) ?? [])
+				if (!connectionIds.includes(id)) await takeBack(lent, id);
 			publishPluginsChanged(dev.groupId);
 			return view(lent);
 		}),

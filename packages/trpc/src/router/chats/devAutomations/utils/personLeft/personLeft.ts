@@ -18,13 +18,13 @@ type Message = typeof chatsMessages.$inferSelect;
 
 /**
  * Pauses a group's Devs' triggers that listen on a person's own account, with a note for each: all of them when the
- * person leaves the group, or (`lent`) the ones pinned to the account they stop lending one Dev.
+ * person leaves the group, or (`lent`) the ones pinned to an account they stop lending one Dev: `connectionId`, or any.
  */
 export async function pauseTriggersOf(
 	tx: AutomationDbExecutor,
 	groupId: string,
 	person: { id: string; name: string },
-	lent?: { agentId: string; app: string },
+	lent?: { agentId: string; app: string; connectionId?: string },
 ): Promise<Message[]> {
 	const rows = await tx
 		.select({
@@ -50,11 +50,13 @@ export async function pauseTriggersOf(
 							eq(automations.devAgentId, lent.agentId),
 							eq(sql`${automationTriggers.kind}::text`, lent.app),
 							isNotNull(automationTriggers.connectionId),
-							// A disconnect may delete the account's row before the member's turn-on ends.
-							or(
-								isNull(connections.id),
-								eq(connections.connectedByUserId, person.id),
-							),
+							lent.connectionId
+								? eq(automationTriggers.connectionId, lent.connectionId)
+								: // A disconnect may delete the account's row before the member's turn-on ends.
+									or(
+										isNull(connections.id),
+										eq(connections.connectedByUserId, person.id),
+									),
 						)
 					: eq(
 							sql`coalesce(${connections.connectedByUserId}, ${automations.ownerUserId})`,

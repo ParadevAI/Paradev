@@ -49,7 +49,7 @@ export interface PluginState {
 	state: "ready" | "expired" | "off";
 	connector: string | null;
 	/** The person's accounts it works with, or did until their sign-in expired. */
-	connectionIds: string[];
+	accounts: { id: string; isExpired: boolean }[];
 }
 
 /** Whether a person's plugin works in an organization now. `only`: with one of these accounts. */
@@ -62,12 +62,8 @@ export async function pluginState(
 	const as = (
 		state: PluginState["state"],
 		connector: string | null = null,
-		held: { id: string }[] = [],
-	) => ({
-		state,
-		connector,
-		connectionIds: held.map(({ id }) => id),
-	});
+		accounts: PluginState["accounts"] = [],
+	) => ({ state, connector, accounts });
 	if (app === PARADEV_APP) return as("ready");
 	const plugin = await installedPlugin(userId, app).catch((error: unknown) => {
 		if (error instanceof AmbiguousPluginError) return null;
@@ -78,18 +74,23 @@ export async function pluginState(
 		return as("off");
 	const { connector } = plugin;
 	if (!connector) return as("ready");
-	const held = (
+	const accounts = (
 		await userConnections(organizationId, connector, userId, {
 			includeDisconnected: true,
 		})
-	).filter(
-		(connection) =>
-			(!connection.disconnectedAt || isSignInExpired(connection)) &&
-			(!only || only.includes(connection.id)),
-	);
-	if (held.length === 0) return as("off", connector);
-	const isReady = held.some((connection) => !connection.disconnectedAt);
-	return as(isReady ? "ready" : "expired", connector, held);
+	)
+		.filter(
+			(connection) =>
+				(!connection.disconnectedAt || isSignInExpired(connection)) &&
+				(!only || only.includes(connection.id)),
+		)
+		.map(({ id, disconnectedAt }) => ({
+			id,
+			isExpired: disconnectedAt !== null,
+		}));
+	if (accounts.length === 0) return as("off", connector);
+	const isReady = accounts.some(({ isExpired }) => !isExpired);
+	return as(isReady ? "ready" : "expired", connector, accounts);
 }
 
 /**
@@ -151,7 +152,7 @@ export async function lentPlugins(
 	);
 	const checked = await Promise.all(
 		[...inOrganization.values()].map(async (row): Promise<LentPlugin[]> => {
-			const { state, connector, connectionIds } = await pluginState(
+			const { state, connector, accounts } = await pluginState(
 				row.userId,
 				row.organizationId,
 				row.app,
@@ -166,7 +167,7 @@ export async function lentPlugins(
 					app: row.app,
 					connector,
 					userId: row.userId,
-					connectionIds,
+					connectionIds: accounts.map(({ id }) => id),
 					userName: row.name || (row.email.split("@")[0] ?? row.email),
 					state,
 				},

@@ -36,6 +36,7 @@ const {
 } = await import("@superset/db/schema");
 const { findTriggerCandidates } = await import("@superset/db/utils");
 const { and, eq, inArray, like } = await import("drizzle-orm");
+const { getConnector } = await import("@superset/shared/connectors");
 const { firstPartyManifest } = await import("@superset/shared/plugins");
 const { chatsRouter } = await import("../chats");
 const { pluginsRouter } = await import("../../plugins/plugins");
@@ -55,6 +56,7 @@ const { devAutomation } = await import("../devAutomations/store");
 const { dropOtherGoogleAccounts } = await import(
 	"../../integration/google/google"
 );
+const { upsertConnection } = await import("../../../lib/connectors/upsert");
 const { lentPlugins } = await import("./lentPlugins");
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -668,8 +670,94 @@ test("an account that the member connects later is not shared until they turn th
 	expect(listensOnLater).toBe("BAD_REQUEST");
 	expect(await listenersOn(first)).toMatchObject([{ automationId: id }]);
 
+	await db
+		.update(automationTriggers)
+		.set({ connectionId: later })
+		.where(eq(automationTriggers.automationId, id));
+	expect(await listenersOn(later)).toEqual([]);
+
 	await priya.chats.groupDevPlugins.turnOn(input);
 	expect(await shared()).toEqual([first, later].toSorted());
+	expect(await listenersOn(later)).toMatchObject([{ automationId: id }]);
+});
+
+/** Priya lends two mail accounts, and a trigger listens on the first. */
+async function twoLent() {
+	const dev = await groupsDev();
+	const input = { devId: dev.devId, app: "gmail" };
+	const lost = await connected(PRIYA, "gmail");
+	const kept = await account(PRIYA, "gmail");
+	const turnOn = () => priya.chats.groupDevPlugins.turnOn(input);
+	await turnOn();
+	const { id } = await owner.chats.devAutomations.create({
+		...newMail(dev),
+		triggers: [{ config: GMAIL, connectionId: lost }],
+	});
+	expect(await listenersOn(lost)).toHaveLength(1);
+	return {
+		lost,
+		kept,
+		turnOn,
+		comesBack: () =>
+			db
+				.update(connections)
+				.set({ disconnectedAt: null, disconnectReason: null })
+				.where(eq(connections.id, lost)),
+		now: async () => ({
+			shared: (await lentPlugins([dev.devId]))[0]?.connectionIds,
+			isEnabled: (await devAutomation(id))?.enabled,
+			notes: (await pausedNotes(dev.groupId)).length,
+		}),
+	};
+}
+
+test("an account that the member disconnects is not shared again when they connect it again, and its triggers pause", async () => {
+	const { lost, kept, comesBack, now } = await twoLent();
+	await priya.plugins.connections.disconnect({ connectionId: lost });
+	await comesBack();
+	expect(await now()).toEqual({ shared: [kept], isEnabled: false, notes: 1 });
+});
+
+test("turning on again shares only the accounts that are connected, and pauses the triggers on the others", async () => {
+	const { lost, kept, turnOn, comesBack, now } = await twoLent();
+	await disconnectAs(lost, "needs_reauth");
+	await turnOn();
+	await comesBack();
+	expect(await now()).toEqual({ shared: [kept], isEnabled: false, notes: 1 });
+});
+
+test("another account in place of the shared one, under the same id, is not shared", async () => {
+	const dev = await groupsDev();
+	const connector = getConnector("tavily_mcp");
+	if (!connector) throw new Error("no connector");
+	await install(PRIYA, "tavily");
+	const signIn = (accessToken: string) =>
+		upsertConnection({
+			connector,
+			slug: "tavily_mcp",
+			authMethod: "oauth2",
+			organizationId: ORG,
+			userId: PRIYA,
+			tokens: {
+				accessToken,
+				refreshToken: null,
+				expiresAt: null,
+				scopes: null,
+				stored: {},
+				raw: {},
+			},
+			identity: {
+				account: { id: "bearer", label: null },
+				user: { id: "bearer", label: null },
+			},
+		});
+	const first = await signIn("first");
+	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "tavily" });
+	expect(await actsAs(dev, "tavily")).toBe(PRIYA);
+	expect(await signIn("second")).toMatchObject({
+		connectionId: "connectionId" in first && first.connectionId,
+	});
+	expect(await actsAs(dev, "tavily")).toBe("no_apps");
 });
 
 test("another Google account in place of the shared one ends the turn-on and pauses its triggers, with a note", async () => {
@@ -779,12 +867,13 @@ test("an expired sign-in stays listed as expired, whatever the reason, until it 
 
 test("disconnecting the last working account ends it, also when another account's sign-in expired", async () => {
 	const dev = await groupsDev();
-	await disconnectAs(await connected(PRIYA, "gmail"), "needs_reauth");
-	const [first, last] = [
+	const [expires, first, last] = [
+		await connected(PRIYA, "gmail"),
 		await account(PRIYA, "gmail"),
 		await account(PRIYA, "gmail"),
 	];
 	await priya.chats.groupDevPlugins.turnOn({ devId: dev.devId, app: "gmail" });
+	await disconnectAs(expires, "needs_reauth");
 	await priya.plugins.connections.disconnect({ connectionId: first });
 	expect(await actsAs(dev, "gmail")).toBe(PRIYA);
 	await priya.plugins.connections.disconnect({ connectionId: last });

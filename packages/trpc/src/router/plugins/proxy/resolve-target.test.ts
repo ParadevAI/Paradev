@@ -369,6 +369,23 @@ describe("resolveTarget", () => {
 		expect(target.kind).toBe("needs-auth");
 	});
 
+	test("ignores a pinned connection that its owner did not share with the caller", async () => {
+		install = installed("superset", { connector: "acme-crm" });
+		pinned = {
+			id: "conn-4",
+			connectedByUserId: "user-1",
+			organizationId: "org-1",
+		};
+
+		const target = await resolveTarget({
+			...request,
+			connectionId: "conn-4",
+			allowedConnectionIds: ["conn-5"],
+		});
+
+		expect(target.kind).toBe("needs-auth");
+	});
+
 	test("uses a pinned connection the caller owns", async () => {
 		install = installed("superset", {
 			connector: "acme-crm",

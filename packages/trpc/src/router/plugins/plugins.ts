@@ -538,6 +538,7 @@ const connectionsRouter = {
 				organizationId: row.organizationId,
 				userId: ctx.session.user.id,
 				connector: row.connector,
+				connectionId: row.id,
 			});
 			return { disconnected: input.connectionId };
 		}),
