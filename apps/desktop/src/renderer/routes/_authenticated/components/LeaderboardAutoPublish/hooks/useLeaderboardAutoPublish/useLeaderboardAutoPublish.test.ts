@@ -8,6 +8,8 @@ import {
 	captureJoinScope,
 	clearAutoPublishState,
 	disconnectHost,
+	joinLeaderboard,
+	leaveLeaderboard,
 	publishBackfill,
 	readAutoPublishState,
 	writeAutoPublishState,
@@ -228,5 +230,29 @@ test("disconnecting during join keeps the backfill pending for the next host", a
 		},
 		scope,
 	);
+	expect(readAutoPublishState(host.handle).pendingBackfill).toBe(true);
+});
+
+test("overlapping joins publish for the final server handle", async () => {
+	const first = Promise.withResolvers<void>();
+	const order: string[] = [];
+	const one = joinLeaderboard("one", async () => {
+		await first.promise;
+		order.push("one");
+	});
+	const two = joinLeaderboard("two", async () => order.push("two"));
+	first.resolve();
+	await Promise.all([one, two]);
+	expect(order).toEqual(["one", "two"]);
+	expect(readAutoPublishState("two").pendingBackfill).toBe(true);
+});
+
+test("a slow leave cannot clear a later join", async () => {
+	const leave = Promise.withResolvers<void>();
+	const leaving = leaveLeaderboard(() => leave.promise);
+	const rejoining = joinLeaderboard(host.handle, async () => {});
+	leave.resolve();
+	await leaving;
+	expect((await rejoining).signal.aborted).toBe(false);
 	expect(readAutoPublishState(host.handle).pendingBackfill).toBe(true);
 });

@@ -6,9 +6,8 @@ import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { launchBackfillDays, publishUsage } from "renderer/lib/leaderboard";
 import {
-	captureJoinScope,
-	clearAutoPublishState,
-	publishBackfill,
+	joinLeaderboard,
+	leaveLeaderboard,
 } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
@@ -37,22 +36,15 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 
 	const join = useCallback(
 		async (handle: string) => {
-			const scope = captureJoinScope();
 			setJoining(true);
 			try {
-				try {
-					await apiTrpcClient.leaderboard.join.mutate({
-						handle,
-						visibility: "public",
-					});
-				} catch (error) {
-					if (!scope.membership.aborted)
-						toast.error(errorMessage(error, "Couldn't join"));
-					return false;
-				}
-
-				const { signal, published } = await publishBackfill(
+				const { signal, published } = await joinLeaderboard(
 					handle,
+					() =>
+						apiTrpcClient.leaderboard.join.mutate({
+							handle,
+							visibility: "public",
+						}),
 					activeHostUrl && machineId
 						? async (signal) =>
 								(
@@ -64,10 +56,8 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 									)
 								).days
 						: undefined,
-					scope,
 				);
 
-				if (signal.aborted) return false;
 				await refetchMembership();
 				if (signal.aborted) return false;
 
@@ -82,6 +72,9 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 					);
 				}
 				return true;
+			} catch (error) {
+				toast.error(errorMessage(error, "Couldn't join"));
+				return false;
 			} finally {
 				setJoining(false);
 			}
@@ -92,8 +85,7 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 	const leave = useCallback(async () => {
 		setLeaving(true);
 		try {
-			await apiTrpcClient.leaderboard.leave.mutate();
-			clearAutoPublishState();
+			await leaveLeaderboard(() => apiTrpcClient.leaderboard.leave.mutate());
 			await refetchMembership();
 			toast.success("Left the leaderboard and deleted your published usage");
 			return true;

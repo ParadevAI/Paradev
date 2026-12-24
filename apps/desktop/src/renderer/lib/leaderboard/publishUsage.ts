@@ -53,11 +53,14 @@ export async function publishPayload(
 	const awarded: Awarded = [];
 	for (const batch of publishBatches(payload)) {
 		signal?.throwIfAborted();
-		const result = await apiTrpcClient.leaderboard.publish.mutate({
-			payloadVersion: PUBLISH_PAYLOAD_VERSION,
-			hostId: machineId,
-			...batch,
-		});
+		const result = await apiTrpcClient.leaderboard.publish.mutate(
+			{
+				payloadVersion: PUBLISH_PAYLOAD_VERSION,
+				hostId: machineId,
+				...batch,
+			},
+			{ signal, context: { skipBatch: true } },
+		);
 		signal?.throwIfAborted();
 		written += result.written;
 		awarded.push(...result.awarded);

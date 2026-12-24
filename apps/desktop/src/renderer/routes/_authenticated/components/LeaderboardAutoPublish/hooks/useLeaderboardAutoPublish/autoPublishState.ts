@@ -10,7 +10,8 @@ const STORAGE_KEY = "leaderboard-auto-publish-v2";
 let unsaved: AutoPublishState | undefined;
 let host = new AbortController();
 let membership = new AbortController();
-let queue = Promise.resolve();
+const queueMembershipChange = createQueue();
+export const queuePublish = createQueue();
 
 export function captureJoinScope() {
 	return { membership: membership.signal, host: host.signal };
@@ -25,13 +26,37 @@ export function membershipSignal(): AbortSignal {
 	return membership.signal;
 }
 
-export function queuePublish<T>(run: () => Promise<T>): Promise<T> {
-	const result = queue.then(run);
-	queue = result.then(
-		() => {},
-		() => {},
-	);
-	return result;
+function createQueue() {
+	let queue = Promise.resolve();
+	return <T>(run: () => Promise<T>): Promise<T> => {
+		const result = queue.then(run);
+		queue = result.then(
+			() => {},
+			() => {},
+		);
+		return result;
+	};
+}
+
+export async function joinLeaderboard(
+	handle: string,
+	join: () => Promise<unknown>,
+	publish?: (signal: AbortSignal) => Promise<number>,
+) {
+	const connection = host.signal;
+	const { backfill } = await queueMembershipChange(async () => {
+		const scope = { membership: membership.signal, host: connection };
+		await join();
+		return { backfill: publishBackfill(handle, publish, scope) };
+	});
+	return backfill;
+}
+
+export function leaveLeaderboard(leave: () => Promise<unknown>) {
+	return queueMembershipChange(async () => {
+		await leave();
+		clearAutoPublishState();
+	});
 }
 
 export async function publishBackfill(
