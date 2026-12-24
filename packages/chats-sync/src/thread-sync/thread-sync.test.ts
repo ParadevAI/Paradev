@@ -195,6 +195,24 @@ test("a task's thread is asked for once, and is no page of the list", async () =
 	expect(state().olderThreads).toBe(before);
 });
 
+test("a thread keeps its unread count until its messages are there", async () => {
+	const loaded = Promise.withResolvers<ApiThread>();
+	const { sync, markThreadRead, state } = setup([apiThread({ unread: 2 })], {
+		thread: () => loaded.promise,
+	});
+	const open = sync.open("th1");
+	sync.view({ threadIds: ["th1"], active: true });
+	await settled();
+	expect(findThread(state(), "th1")).toMatchObject({ unread: 2 });
+	loaded.resolve(apiThread({ unread: 2 }));
+	await open;
+	sync.changed();
+	await settled();
+	expect(findThread(state(), "th1")).toMatchObject({ unread: 0 });
+	expect(markThreadRead).toHaveBeenCalledTimes(1);
+	sync.stop();
+});
+
 test("a thread on screen is marked read once for each newest message", async () => {
 	const { sync, hear, markThreadRead } = setup([apiThread({ unread: 3 })]);
 	await sync.open("th1");

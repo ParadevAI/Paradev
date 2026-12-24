@@ -270,14 +270,15 @@ export function createThreadSync({
 		const state = getState();
 		if (!state || !viewed.active) return;
 		for (const threadId of viewed.threadIds) {
+			const newest = threadView(state, threadId)
+				.messages.filter(({ id }) => !isLocalId(id))
+				.at(-1);
+			if (!newest && opening.has(threadId)) continue;
 			update((current) =>
 				withThreadFields(current, threadId, (thread) =>
 					thread.unread === 0 ? thread : { ...thread, unread: 0, mentions: 0 },
 				),
 			);
-			const newest = threadView(state, threadId)
-				.messages.filter(({ id }) => !isLocalId(id))
-				.at(-1);
 			if (!newest || marked.get(threadId) === newest.id) continue;
 			marked.set(threadId, newest.id);
 			api.markThreadRead(threadId, newest.id).catch(() => {
