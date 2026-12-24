@@ -332,7 +332,11 @@ export const ColdStart: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Reading usage…")).toBeVisible();
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Reading usage…",
+		);
+		await expect(canvas.queryByRole("button", { name: "Refresh" })).toBeNull();
+		await expect(canvas.queryByRole("button", { name: /emails/ })).toBeNull();
 		await expect(canvas.queryByText("0 accounts")).toBeNull();
 		await expect(
 			canvasElement.querySelector('[data-slot="skeleton"]'),

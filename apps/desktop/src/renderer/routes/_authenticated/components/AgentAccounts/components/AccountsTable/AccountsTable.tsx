@@ -140,7 +140,15 @@ export function AccountsTable({
 			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
 				<span className="text-xs font-medium">
 					{loading ? (
-						<Trans>Reading usage…</Trans>
+						<>
+							<output className="sr-only">
+								<Trans>Reading usage…</Trans>
+							</output>
+							<span
+								aria-hidden="true"
+								className="block h-2.5 w-16 rounded bg-muted"
+							/>
+						</>
 					) : (
 						t({
 							message: plural(accounts.length + unorderedAccounts.length, {
@@ -150,7 +158,7 @@ export function AccountsTable({
 						})
 					)}
 				</span>
-				<div className="ml-auto flex items-center gap-1">
+				<div className="ml-auto flex min-h-6 items-center gap-1">
 					{runningAgents && runningCount > 0 && (
 						<Button
 							variant="ghost"
@@ -167,7 +175,7 @@ export function AccountsTable({
 							})}
 						</Button>
 					)}
-					{toolbar}
+					{!loading && toolbar}
 				</div>
 			</div>
 
