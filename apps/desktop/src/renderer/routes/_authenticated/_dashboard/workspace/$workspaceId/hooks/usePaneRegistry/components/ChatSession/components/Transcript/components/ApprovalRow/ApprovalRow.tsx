@@ -178,7 +178,12 @@ export function ApprovalRow({
 				)}
 			</div>
 			{pending && (
-				<p className="break-words text-muted-foreground text-sm">
+				<p
+					className={cn(
+						"break-words text-muted-foreground text-sm",
+						execute && "max-h-60 overflow-y-auto whitespace-pre-wrap font-mono",
+					)}
+				>
 					{item.title}
 				</p>
 			)}

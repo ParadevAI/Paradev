@@ -165,10 +165,13 @@ export const CommandWithExplanation: Story = {
 
 export const MissingCommand: Story = {
 	args: {
-		item: approval({ title: "Allow this tool call?" }),
+		item: approval({ title: "echo before\ngit push" }),
 		target: shellCall(""),
 	},
 	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("echo before git push").innerText,
+		).toBe("echo before\ngit push");
 		await expect(
 			within(canvasElement).queryByRole("button", {
 				name: i18n._(msg({ message: "Copy command" })),
