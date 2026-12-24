@@ -72,7 +72,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB）和“大”（8 vCPU，16 GB，默认）。Team 和 Ultra 还提供 X-Large（16 vCPU，32 GB），Ultra 另有 2X-Large（32 vCPU，64 GB）。磁盘大小取决于计划，而不是机器规格：Pro 为 50 GB，Team 为 250 GB，Ultra 为 1 TB。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
+机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB）和“大”（8 vCPU，16 GB，默认）。Team 和 Ultra 还提供 X-Large（16 vCPU，32 GB），Ultra 另有 2X-Large（32 vCPU，64 GB）。磁盘大小取决于计划，而不是机器规格：Pro 为 50 GB，Team 为 250 GB，Ultra 为 1 TB。从环境创建的工作区会沿用该环境的磁盘大小，更改计划后也是如此。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
 
 要让后续工作区跳过设置步骤，可以先完整配置好一个工作区，然后在侧边栏中右键点击它，选择 **保存为环境**。从该环境创建的新工作区会从这个快照启动。
 

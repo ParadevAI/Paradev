@@ -172,7 +172,7 @@ Items 1 to 3 are questions. Ask them in one message: the user gets a notificatio
 
 **Try it:** [<new workspace name>](<webUrl of the workspace from step 5>), started fresh from this environment.
 **Environment:** [<environment name>](<the environment link you were given>) · <private | shared with the organization>
-**Recommended box size:** `<small | medium | large | xlarge>`, because <why, from how the build, tests and services ran on the setup box>. Large is the default; pick another size in the new-workspace screen.
+**Recommended box size:** `<small | medium | large | xlarge>`, because <why, from how the build, tests and services ran on the setup box>. A new workspace uses the size of its environment, or Large when the environment sets none; pick another size in the new-workspace screen.
 
 ### What a new workspace gets
 - Installed: <toolchains and dependencies>
