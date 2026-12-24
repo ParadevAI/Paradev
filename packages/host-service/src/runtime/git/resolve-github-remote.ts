@@ -16,23 +16,29 @@ const CACHE_TTL_MS = 5 * 60_000;
 const GITHUB_SSH_HOSTS = new Set(["github.com", "ssh.github.com"]);
 
 const REPO_PATH = "(?<path>[^/\\s]+/[^/\\s]+?)/?";
-const SCP_REMOTE = new RegExp(
-	`^(?:[^@/\\s]+@)?(?<host>[^@:/\\s]+):${REPO_PATH}$`,
-);
+const DESTINATION = "(?<destination>(?:[^@/\\s]+@)?(?<host>[^@:/\\s]+))";
+const SCP_REMOTE = new RegExp(`^${DESTINATION}:${REPO_PATH}$`);
 const SSH_URL_REMOTE = new RegExp(
-	`^ssh://(?:[^@/\\s]+@)?(?<host>[^@:/\\s]+)(?::\\d+)?/${REPO_PATH}$`,
+	`^ssh://${DESTINATION}(?::\\d+)?/${REPO_PATH}$`,
 );
-/** The host comes from a repo's git config, so it must never read as an ssh option. */
-const SAFE_HOST = /^[a-z0-9][a-z0-9._-]*$/i;
+/** It comes from a repo's git config, so it must never read as an ssh option. */
+const SAFE_DESTINATION = /^(?:[a-z0-9_][a-z0-9._-]*@)?[a-z0-9][a-z0-9._-]*$/i;
 
-type LookupHostName = (host: string) => Promise<string | null>;
+type LookupHostName = (destination: string) => Promise<string | null>;
 
-/** The host name ssh connects to for `host`. Reads the ssh config, does not connect. */
-async function lookupSshHostName(host: string): Promise<string | null> {
-	const { stdout } = await execFileAsync(resolveCommand("ssh"), ["-G", host], {
-		encoding: "utf8",
-		timeout: LOOKUP_TIMEOUT_MS,
-	});
+/**
+ * The host name ssh connects to for `[user@]host`. Reads the ssh config, does
+ * not connect. The user matters: `Match user` can pick a different host.
+ */
+async function lookupSshHostName(destination: string): Promise<string | null> {
+	const { stdout } = await execFileAsync(
+		resolveCommand("ssh"),
+		["-G", destination],
+		{
+			encoding: "utf8",
+			timeout: LOOKUP_TIMEOUT_MS,
+		},
+	);
 	return stdout.match(/^hostname (\S+)$/m)?.[1] ?? null;
 }
 
@@ -48,12 +54,12 @@ export function createGitHubRemoteResolver({
 		{ hostName: Promise<string | null>; expiresAt: number }
 	>();
 
-	function hostNameOf(host: string): Promise<string | null> {
-		const cached = cache.get(host);
+	function hostNameOf(destination: string): Promise<string | null> {
+		const cached = cache.get(destination);
 		if (cached && cached.expiresAt > now()) return cached.hostName;
 		// No ssh, or a config it rejects: the remote stays unrecognized.
-		const hostName = lookupHostName(host).catch(() => null);
-		cache.set(host, { hostName, expiresAt: now() + CACHE_TTL_MS });
+		const hostName = lookupHostName(destination).catch(() => null);
+		cache.set(destination, { hostName, expiresAt: now() + CACHE_TTL_MS });
 		return hostName;
 	}
 
@@ -68,12 +74,13 @@ export function createGitHubRemoteResolver({
 		if (parsed) return parsed;
 
 		const url = remoteUrl.trim();
-		const { host, path } =
+		const { destination, host, path } =
 			(SSH_URL_REMOTE.exec(url) ?? SCP_REMOTE.exec(url))?.groups ?? {};
-		if (!host || !path || !SAFE_HOST.test(host)) return null;
+		if (!destination || !host || !path) return null;
+		if (!SAFE_DESTINATION.test(destination)) return null;
 
 		if (!GITHUB_SSH_HOSTS.has(host.toLowerCase())) {
-			const hostName = await hostNameOf(host);
+			const hostName = await hostNameOf(destination);
 			if (!hostName || !GITHUB_SSH_HOSTS.has(hostName.toLowerCase())) {
 				return null;
 			}

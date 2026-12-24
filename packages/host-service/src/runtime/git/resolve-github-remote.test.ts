@@ -14,9 +14,10 @@ function setup(
 	const lookups: string[] = [];
 	const clock = { now: 0 };
 	const resolve = createGitHubRemoteResolver({
-		lookupHostName: async (host) => {
-			lookups.push(host);
-			return hostNames[host] ?? host;
+		lookupHostName: async (destination) => {
+			lookups.push(destination);
+			const host = destination.split("@").at(-1) ?? destination;
+			return hostNames[destination] ?? hostNames[host] ?? host;
 		},
 		now: () => clock.now,
 	});
@@ -40,6 +41,17 @@ describe("resolveGitHubRemote", () => {
 	test("resolves an alias for GitHub's port 443 endpoint", async () => {
 		const { resolve } = setup({ "github-443": "ssh.github.com" });
 		expect(await resolve("git@github-443:acme/foo.git")).toEqual(REPO);
+	});
+
+	test("asks ssh about the remote's own user, which can change the host", async () => {
+		const { resolve, lookups } = setup({
+			"git@work": "gitlab.example.com",
+			work: "github.com",
+		});
+		expect(await resolve("work:acme/foo.git")).toEqual(REPO);
+		expect(await resolve("git@work:acme/foo.git")).toBeNull();
+		expect(await resolve("ssh://git@work/acme/foo.git")).toBeNull();
+		expect(lookups).toEqual(["work", "git@work"]);
 	});
 
 	test("recognizes GitHub hosts without asking ssh", async () => {
@@ -71,6 +83,7 @@ describe("resolveGitHubRemote", () => {
 			"-oProxyCommand=touch:acme/foo",
 			"git@-oProxyCommand=touch:acme/foo",
 			"ssh://-oProxyCommand=touch/acme/foo",
+			"-oProxyCommand=touch@github-work:acme/foo",
 			"git@github-work:group/sub/foo.git",
 		]) {
 			expect(await resolve(url), url).toBeNull();
