@@ -26,8 +26,8 @@ export interface Thread {
 	/** The viewer read or wrote in it before, so that its new messages count as unread for them. */
 	followed: boolean;
 	unread: number;
-	/** How many of the unread messages mention the viewer, of those this client heard: the server does not say. */
-	mentions?: number;
+	/** How many of the unread messages mention the viewer. */
+	mentions: number;
 }
 
 /** What this client holds of a thread's messages, oldest first. */
@@ -225,15 +225,6 @@ export const callsForEach = ({
 }: Pick<Thread, "followed" | "automationRunId">) =>
 	followed && !automationRunId;
 
-/** A newer copy of a thread, with the mentions counted on the one held as far as they can still be unread. */
-export function keepMentions(held: Thread | undefined, thread: Thread): Thread {
-	const counted = Math.max(held?.mentions ?? 0, thread.mentions ?? 0);
-	if (counted === 0) return thread;
-	return thread.followed
-		? { ...thread, mentions: Math.min(counted, thread.unread) }
-		: { ...thread, mentions: counted, unread: counted };
-}
-
 /** Adds a thread or puts this copy in place of the one held. */
 export function withThread(state: ChatState, thread: Thread): ChatState {
 	if (!state.chats.some((chat) => chat.id === thread.chatId)) return state;
@@ -241,7 +232,7 @@ export function withThread(state: ChatState, thread: Thread): ChatState {
 		...state,
 		threads: [
 			...(state.threads ?? []).filter(({ id }) => id !== thread.id),
-			keepMentions(findThread(state, thread.id), thread),
+			thread,
 		],
 	};
 }

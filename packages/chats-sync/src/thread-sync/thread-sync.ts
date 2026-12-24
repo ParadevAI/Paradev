@@ -1,7 +1,6 @@
 import {
 	type ChatState,
 	findThread,
-	keepMentions,
 	type OlderThreads,
 	type Task,
 	type Thread,
@@ -104,25 +103,6 @@ export function withThreadPage(
 	);
 }
 
-/** The server's answer for a thread with what came while it was on its way on top. A mention that the held copy counts is not counted twice. */
-function withAnswer(
-	state: ChatState,
-	threadId: string,
-	events: RealtimeEvent[],
-	put: (state: ChatState) => ChatState,
-): ChatState {
-	const held = findThread(state, threadId);
-	const start = withThreadFields(state, threadId, (thread) => ({
-		...thread,
-		mentions: 0,
-	}));
-	return withThreadFields(
-		events.reduce(applyEvent, put(start)),
-		threadId,
-		(thread) => keepMentions(held, thread),
-	);
-}
-
 const setOlderThreads = (
 	state: ChatState,
 	chatId: string,
@@ -199,9 +179,7 @@ export function createThreadSync({
 		);
 		const [thread, page] = answer;
 		update((state) =>
-			withAnswer(state, threadId, events, (current) =>
-				withThreadPage(current, toThread(thread), page),
-			),
+			events.reduce(applyEvent, withThreadPage(state, toThread(thread), page)),
 		);
 		if (events.length > 0) schedule(threadId);
 		else onThread(thread, requestedAt);
@@ -213,9 +191,7 @@ export function createThreadSync({
 			api.thread(threadId),
 		);
 		update((state) =>
-			withAnswer(state, threadId, events, (current) =>
-				withThread(current, toThread(answer)),
-			),
+			events.reduce(applyEvent, withThread(state, toThread(answer))),
 		);
 		if (events.length > 0) schedule(threadId);
 		else onThread(answer, requestedAt);
@@ -347,10 +323,11 @@ export function createThreadSync({
 			if (
 				event.type !== "thread.event" &&
 				event.type !== "thread.renamed" &&
-				event.type !== "thread.read"
+				event.type !== "thread.read" &&
+				event.type !== "thread.followed"
 			)
 				return;
-			const { threadId } = event.type === "thread.read" ? event.read : event;
+			const { threadId } = "read" in event ? event.read : event;
 			for (const entry of heard.values())
 				if (entry.threadId === threadId) entry.events.push(event);
 			const state = getState();
@@ -360,7 +337,7 @@ export function createThreadSync({
 			// A read can come before its `thread.created`, which does not say that the person follows the thread.
 			if (
 				!thread ||
-				(event.type === "thread.read"
+				("read" in event
 					? unreadAfter(state, event.read) === null
 					: event.event.type === "message.deleted" && thread.unread > 0)
 			)

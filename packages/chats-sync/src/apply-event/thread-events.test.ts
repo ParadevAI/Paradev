@@ -192,17 +192,28 @@ test("a mention is unread also for those who do not follow the thread, until the
 	const named = [mention, mention].reduce(applyEvent, start);
 	expect(thread(named)).toMatchObject({ unread: 1, mentions: 1 });
 
-	const fresh = { ...withThreads(), meId: me };
-	const refreshed = mergeRefresh(named, fresh, new Set());
-	expect(thread(refreshed)).toMatchObject({ unread: 1, mentions: 1 });
-	const read = applyEvent(refreshed, {
+	const upTo = (messageAt: string) => ({
+		groupId: "g-me",
+		threadId: "th1",
+		messageId: "m9",
+		messageAt,
+	});
+	const follows: RealtimeEvent = {
+		type: "thread.followed",
+		read: upTo("2026-10-10T09:19:59.999Z"),
+	};
+	for (const events of [
+		[mention, follows],
+		[follows, mention],
+	])
+		expect(thread(events.reduce(applyEvent, start))).toMatchObject({
+			followed: true,
+			unread: 1,
+			mentions: 1,
+		});
+	const read = applyEvent(named, {
 		type: "thread.read",
-		read: {
-			groupId: "g-me",
-			threadId: "th1",
-			messageId: "m9",
-			messageAt: "2026-10-10T09:20:00.000Z",
-		},
+		read: upTo("2026-10-10T09:20:00.000Z"),
 	});
 	expect(thread(read)).toMatchObject({ unread: 0, mentions: 0 });
 });

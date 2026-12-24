@@ -510,8 +510,8 @@ test("the person a thread was started for has it unread once the Dev answers the
 	expect(
 		published
 			.map(({ type }) => type)
-			.filter((type) => ["thread.created", "thread.read"].includes(type)),
-	).toEqual(["thread.created", "thread.read"]);
+			.filter((type) => ["thread.created", "thread.followed"].includes(type)),
+	).toEqual(["thread.created", "thread.followed"]);
 	const [turn] = await turnsIn(thread.id);
 	await db.insert(chatsMessages).values({
 		groupId: dev.groupId,

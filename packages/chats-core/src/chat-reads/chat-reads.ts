@@ -75,7 +75,7 @@ export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
 	const counts = unreadInMain(state);
 	for (const thread of state.threads ?? []) {
 		const main = counts.get(thread.chatId);
-		const calls = callsForEach(thread) ? thread.unread : (thread.mentions ?? 0);
+		const calls = callsForEach(thread) ? thread.unread : thread.mentions;
 		if (main !== undefined)
 			counts.set(thread.chatId, Math.min(main + calls, UNREAD_MAX));
 	}

@@ -28,6 +28,7 @@ const thread = (fields: Partial<Thread> = {}): Thread => ({
 	questions: [],
 	followed: false,
 	unread: 0,
+	mentions: 0,
 	...fields,
 });
 

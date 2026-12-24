@@ -168,10 +168,11 @@ export async function announceThread(
 	});
 }
 
-/** Tells a person's devices how far they have read a thread. */
+/** Tells a person's devices how far they have read a thread; `thread.followed` when they did not look at it. */
 export function tellRead(
 	userId: string,
 	message: Pick<MessageRow, "id" | "createdAt" | "groupId" | "threadId">,
+	type: "thread.read" | "thread.followed" = "thread.read",
 ): ApiThreadRead {
 	const read = {
 		groupId: message.groupId,
@@ -179,7 +180,7 @@ export function tellRead(
 		messageId: message.id,
 		messageAt: message.createdAt.toISOString(),
 	};
-	publishChats(chatsUserChannel(userId), { type: "thread.read", read });
+	publishChats(chatsUserChannel(userId), { type, read });
 	return read;
 }
 
@@ -193,7 +194,7 @@ export async function followThread(
 		.values(readOf(userId, message))
 		.onConflictDoNothing()
 		.returning({ threadId: chatsThreadReads.threadId });
-	if (row) tellRead(userId, message);
+	if (row) tellRead(userId, message, "thread.followed");
 }
 
 /** Whom a message in a thread mentions follows the thread from then on, and has the message unread. Never fails the message. */

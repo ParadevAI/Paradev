@@ -185,6 +185,7 @@ describe("unread counts", () => {
 			questions: [],
 			followed: true,
 			unread: 0,
+			mentions: 0,
 			...fields,
 		});
 		const state = {

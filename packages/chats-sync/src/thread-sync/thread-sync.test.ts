@@ -96,12 +96,20 @@ test("a thread whose events keep coming is listed at once, each of its mentions 
 			task: null,
 		},
 	});
-	const { sync, hear, update, state } = setup([]);
+	let answer = apiThread();
+	const { sync, hear, update, state } = setup([], {
+		thread: async () => answer,
+	});
 	update((current) => ({ ...current, meId: me }));
 	const first = sync.look("th1");
 	hear(mention("m9", "2026-10-10T09:30:00.000Z"));
 	await first;
 	expect(findThread(state(), "th1")).toMatchObject({ unread: 1, mentions: 1 });
+	answer = apiThread({
+		lastActiveAt: "2026-10-10T09:30:00.000Z",
+		unread: 1,
+		mentions: 1,
+	});
 	const second = sync.look("th1");
 	hear(mention("m10", "2026-10-10T09:31:00.000Z"));
 	await second;

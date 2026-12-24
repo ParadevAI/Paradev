@@ -123,9 +123,9 @@ const devSays = async (groupId: string, threadId: string, devId: string) => {
 	return message;
 };
 
-const readsTold = (userId: string) =>
+const followsTold = (userId: string) =>
 	published.flatMap(({ channel, event }) =>
-		channel === chatsUserChannel(userId) && event.type === "thread.read"
+		channel === chatsUserChannel(userId) && event.type === "thread.followed"
 			? [event.read]
 			: [],
 	);
@@ -415,10 +415,10 @@ test("whom a message mentions follows the thread from that message on", async ()
 	await devSays(groupId, thread.id, devId);
 	expect(await seenBy(member)).toMatchObject({ ...mentioned, unread: 2 });
 
-	const { threadId, messageId } = readsTold(MEMBER)[0] ?? {};
+	const { threadId, messageId } = followsTold(MEMBER)[0] ?? {};
 	expect(threadId).toBe(thread.id);
 	expect(messageId).toBeString();
-	expect(readsTold(OUTSIDER)).toEqual([]);
+	expect(followsTold(OUTSIDER)).toEqual([]);
 });
 
 test("a member who left and is added again does not follow the old threads", async () => {

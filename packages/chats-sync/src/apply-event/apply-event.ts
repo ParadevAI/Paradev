@@ -5,11 +5,11 @@ import {
 	type Dev,
 	findThread,
 	inThread,
-	keepMentions,
 	type Message,
 	mentionsUser,
 	ownedByGroup,
 	type Task,
+	type Thread,
 	type TriggerBatch,
 	withBrief,
 	withFreshQuotes,
@@ -168,6 +168,7 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 					: { ...thread, title: event.title },
 			);
 		case "thread.read":
+		case "thread.followed":
 			return applyThreadRead(state, event.read);
 		// `app.storage` is for the app's frame, `task.activity` for an open task's detail, `trigger.changed`/`.deleted` for
 		// the triggers screens, and status/turn events for the live view, all through the store's signals;
@@ -178,7 +179,7 @@ export function applyEvent(state: ChatState, event: RealtimeEvent): ChatState {
 	}
 }
 
-/** Its writer follows it: their `thread.read` comes on another channel, maybe before this. What it opens with counts as stale, since more may have been said there before this client knew the thread. */
+/** Its writer follows it: their `thread.followed` comes on another channel, maybe before this. What it opens with counts as stale, since more may have been said there before this client knew the thread. */
 function withNewThread(
 	state: ChatState,
 	{ thread, message }: Extract<RealtimeEvent, { type: "thread.created" }>,
@@ -263,7 +264,7 @@ function applyToThread(
 				const isMention = counts && mentionsUser(message.text, state.meId);
 				return {
 					...thread,
-					...(isMention ? { mentions: (thread.mentions ?? 0) + 1 } : {}),
+					...(isMention ? { mentions: thread.mentions + 1 } : {}),
 					unread:
 						thread.unread + (isMention || (counts && thread.followed) ? 1 : 0),
 					lastActiveAt: isNew ? message.at : thread.lastActiveAt,
@@ -319,28 +320,32 @@ function applyToThread(
 	});
 }
 
-/** The messages after a read of a thread; null when this client does not hold them all. */
+/** What is unread after a read of a thread; null when this client does not hold all of its messages. */
 export function unreadAfter(
 	state: ChatState,
 	{ threadId, messageAt }: ApiThreadRead,
-): number | null {
+): Pick<Thread, "unread" | "mentions"> | null {
 	const held = state.threadMessages?.[threadId];
 	const thread = findThread(state, threadId);
 	if ((!held || held.stale) && thread && messageAt < thread.lastActiveAt)
 		return null;
-	return (held?.messages ?? []).filter(
+	const unread = (held?.messages ?? []).filter(
 		(message) => message.at > messageAt && countsAsUnread(state, message),
-	).length;
+	);
+	return {
+		unread: unread.length,
+		mentions: unread.filter(({ text }) => mentionsUser(text, state.meId))
+			.length,
+	};
 }
 
 function applyThreadRead(state: ChatState, read: ApiThreadRead): ChatState {
 	const counted = unreadAfter(state, read);
-	return withThreadFields(state, read.threadId, (thread) => {
-		const unread = counted ?? thread.unread;
-		return thread.followed && thread.unread === unread
+	return withThreadFields(state, read.threadId, (thread) =>
+		thread.followed && (!counted || counted.unread === thread.unread)
 			? thread
-			: keepMentions(undefined, { ...thread, followed: true, unread });
-	});
+			: { ...thread, ...counted, followed: true },
+	);
 }
 
 /**

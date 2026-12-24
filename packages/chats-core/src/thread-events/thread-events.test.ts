@@ -69,6 +69,7 @@ test("a thread's last event is its newest, else the one of its run in the chat",
 		questions: [],
 		followed: false,
 		unread: 0,
+		mentions: 0,
 	};
 	const old = state({ messages: [event("old", 1)] });
 	expect(lastThreadEvent(old, thread)?.id).toBe("old");

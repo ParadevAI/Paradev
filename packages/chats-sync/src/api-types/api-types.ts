@@ -658,6 +658,8 @@ export type RealtimeEvent =
 	  }
 	/** On the user's channel: they read a thread on some device. */
 	| { type: "thread.read"; read: ApiThreadRead }
+	/** On the user's channel: they follow a thread now, and what came after `read` is unread. */
+	| { type: "thread.followed"; read: ApiThreadRead }
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
 	| ({ type: "message.created"; endsTurn?: boolean } & SentMessage)
 	/** Only the message goes: a task or app it carried stays. */
