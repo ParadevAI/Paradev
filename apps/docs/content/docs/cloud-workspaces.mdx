@@ -14,7 +14,7 @@ To run agents on a server in your own cloud account instead, see [Bring Your Own
 
 ## Requirements
 
-- **A paid plan.** Cloud workspaces come with the Pro, Team, and Ultra plans (see [pricing](https://paradev.com/pricing)). Usage counts against your organization's cloud usage limit (see [Usage and billing](#usage-and-billing)).
+- **A paid plan.** Cloud workspaces come with the Pro, Team, Ultra, and Enterprise plans (see [pricing](https://paradev.com/pricing)). Usage counts against your organization's cloud usage limit (see [Usage and billing](#usage-and-billing)).
 - **GitHub.** Connect GitHub in **Integrations** and give the Paradev GitHub App access to each repository you want to use. A cloud workspace clones its repositories through the app.
 - **Agent sign-in.** Sign in to your agents under **Settings → Agents**. Cloud workspaces use that sign-in; see [Credentials](#credentials).
 
@@ -72,7 +72,7 @@ Each cloud workspace runs on a machine size you pick when you create it. Every s
 
 - **Large is the default.**
 - **Usage scales with memory.** An hour on Large counts twice as much as an hour on Medium.
-- **You can't resize a workspace.** Start a new one instead.
+- **You can resize a workspace.** Right-click it in the sidebar and choose **Machine size**, or run `paradev workspaces update <id> --machine-size <size>`. A running workspace restarts at the new size. Files and uncommitted changes stay, start services and agent sessions start again, and anything else running in a terminal stops. The disk size does not change.
 - **X-Large** comes with Team and Ultra. **2X-Large** comes with Ultra.
 - If your organization loses access to a size, its workspaces wake on the default size.
 
@@ -84,7 +84,8 @@ Disk size depends on your plan, not on the machine size. The disk holds the chec
 | --- | --- |
 | Pro | 50 GB |
 | Team | 250 GB |
-| Ultra and Enterprise | 1 TB |
+| Ultra | 1 TB |
+| Enterprise | Custom |
 
 A workspace keeps the disk size it was created with, also after a plan change. An environment keeps its size too, also after a rebuild, and new workspaces from it get that size. To use your current plan's size, create a new environment.
 
