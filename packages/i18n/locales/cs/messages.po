@@ -21169,11 +21169,11 @@ msgstr "V režimu Plný přístup se stále ptá"
 msgid "Still can't reach the host."
 msgstr "Host je stále nedostupný."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "Stále chybí {permissions}. Vaše role ve službě {service} to možná nepovoluje."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Stále chybí {permissions}. Nebylo uděleno, nebo ho vaše role ve službě {service} nepovoluje."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Stále chybí oprávnění. Vaše role ve službě {service} ho možná nepovoluje."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Stále chybí oprávnění. Nebylo uděleno, nebo ho vaše role ve službě {service} nepovoluje."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Stále to zkoušíme. Pokud to dál selhává, archivujte ho a vytvořte nový."

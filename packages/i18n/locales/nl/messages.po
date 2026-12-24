@@ -21169,11 +21169,11 @@ msgstr "Vraagt nog steeds in de modus Volledige toegang"
 msgid "Still can't reach the host."
 msgstr "De host is nog steeds onbereikbaar."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "{permissions} ontbreekt nog steeds. Je rol in {service} staat het mogelijk niet toe."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} ontbreekt nog steeds. Het is niet verleend, of je rol in {service} staat het niet toe."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Er ontbreekt nog steeds een recht. Je rol in {service} staat het mogelijk niet toe."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Er ontbreekt nog steeds een recht. Het is niet verleend, of je rol in {service} staat het niet toe."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "We blijven het proberen. Als het blijft mislukken, archiveer deze en maak een nieuwe aan."

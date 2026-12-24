@@ -116,6 +116,13 @@ describe("vendorResult", () => {
 		expect(text.endsWith(AUTUMN_FAILURE)).toBe(true);
 	});
 
+	test("tells the agent both reasons a new sign-in can leave the permission missing", () => {
+		const text = firstText(vendorResult(TARGET, failed(AUTUMN_FAILURE)));
+		expect(text).toContain(
+			"the permission was not granted at sign-in, or their role in Autumn does not allow it",
+		);
+	});
+
 	test("does not call a scope missing that the login has", () => {
 		const text = firstText(
 			vendorResult(

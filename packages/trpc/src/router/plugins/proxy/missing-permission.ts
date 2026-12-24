@@ -154,7 +154,7 @@ function notice(
 	return [
 		`The connected ${account} lacks ${lacks}. Its other tools still work.`,
 		`Stop and tell the user to reconnect ${grant.connectorLabel}: a Paradev chat shows them a card with a button for it. Where they see no card, they can disconnect the account and connect it again in Paradev under Plugins.`,
-		`If they already reconnected it after this same error, do not ask again: tell them that their role in ${grant.connectorLabel} may not allow it.`,
+		`If they already reconnected it after this same error, do not ask again: tell them that the permission was not granted at sign-in, or their role in ${grant.connectorLabel} does not allow it.`,
 		missingPermissionMarker({
 			connectionId: target.connectionId,
 			grantedAt: grant.grantedAt,

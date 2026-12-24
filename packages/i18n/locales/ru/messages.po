@@ -21169,11 +21169,11 @@ msgstr "Спрашивает даже в режиме «Полный досту�
 msgid "Still can't reach the host."
 msgstr "Хост по-прежнему недоступен."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "Всё ещё не хватает {permissions}. Возможно, ваша роль в {service} этого не позволяет."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Всё ещё не хватает {permissions}. Разрешение не было выдано, или ваша роль в {service} этого не позволяет."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Всё ещё не хватает разрешения. Возможно, ваша роль в {service} этого не позволяет."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Всё ещё не хватает разрешения. Оно не было выдано, или ваша роль в {service} этого не позволяет."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Продолжаем попытки. Если не получится, архивируйте её и создайте новую."

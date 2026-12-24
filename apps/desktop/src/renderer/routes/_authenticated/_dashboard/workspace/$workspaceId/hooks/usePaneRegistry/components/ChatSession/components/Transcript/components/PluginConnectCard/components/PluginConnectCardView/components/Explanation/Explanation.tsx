@@ -36,12 +36,13 @@ export function Explanation({ request, done }: ExplanationProps) {
 			if (request.refused)
 				return permissions ? (
 					<Trans>
-						Still missing {permissions}. Your role in {service} may not allow
-						it.
+						Still missing {permissions}. It was not granted, or your role in{" "}
+						{service} does not allow it.
 					</Trans>
 				) : (
 					<Trans>
-						Still missing a permission. Your role in {service} may not allow it.
+						Still missing a permission. It was not granted, or your role in{" "}
+						{service} does not allow it.
 					</Trans>
 				);
 			return permissions ? (

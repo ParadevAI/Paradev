@@ -21169,11 +21169,11 @@ msgstr "Nadal pyta w trybie Pełny dostęp"
 msgid "Still can't reach the host."
 msgstr "Host nadal jest nieosiągalny."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "Nadal brakuje {permissions}. Twoja rola w {service} może na to nie pozwalać."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Nadal brakuje {permissions}. Nie zostało przyznane albo Twoja rola w {service} na to nie pozwala."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Nadal brakuje uprawnienia. Twoja rola w {service} może na nie nie pozwalać."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Nadal brakuje uprawnienia. Nie zostało przyznane albo Twoja rola w {service} na nie nie pozwala."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Wciąż próbujemy. Jeśli nadal się nie uda, zarchiwizuj go i utwórz nowy."

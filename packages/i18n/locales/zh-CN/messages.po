@@ -21169,11 +21169,11 @@ msgstr "完全访问模式下仍会询问"
 msgid "Still can't reach the host."
 msgstr "仍然无法连接到主机。"
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "仍缺少 {permissions}。你在 {service} 中的角色可能不允许。"
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少 {permissions}。该权限未被授予，或者你在 {service} 中的角色不允许。"
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "仍缺少一项权限。你在 {service} 中的角色可能不允许。"
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少一项权限。该权限未被授予，或者你在 {service} 中的角色不允许。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重试。如果一直失败，归档它，再建一个。"

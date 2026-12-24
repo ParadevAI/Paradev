@@ -21169,11 +21169,11 @@ msgstr "전체 액세스 모드에서도 확인을 요청합니다"
 msgid "Still can't reach the host."
 msgstr "아직 호스트에 연결할 수 없습니다."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "{permissions} 권한이 여전히 없습니다. {service}에서의 역할이 허용하지 않을 수 있습니다."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} 권한이 여전히 없습니다. 권한이 부여되지 않았거나 {service}에서의 역할이 허용하지 않습니다."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "권한이 여전히 부족합니다. {service}에서의 역할이 허용하지 않을 수 있습니다."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "권한이 여전히 부족합니다. 권한이 부여되지 않았거나 {service}에서의 역할이 허용하지 않습니다."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "계속 시도하는 중입니다. 계속 실패하면 보관하고 새로 만드세요."

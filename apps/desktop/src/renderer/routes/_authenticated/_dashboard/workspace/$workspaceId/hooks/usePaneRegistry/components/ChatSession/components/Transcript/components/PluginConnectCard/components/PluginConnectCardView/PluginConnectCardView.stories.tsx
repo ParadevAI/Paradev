@@ -143,6 +143,11 @@ export const MissingUnnamedPermission: Story = {
 /** The user signed in again and the vendor gave the same access. */
 export const PermissionRefused: Story = {
 	args: { request: PERMISSION_REFUSED, displayName: "Autumn" },
+	play: async ({ canvasElement }) => {
+		await expect(card(canvasElement)).toHaveTextContent(
+			/was not granted, or your role in Autumn/,
+		);
+	},
 };
 
 export const PermissionReconnected: Story = {

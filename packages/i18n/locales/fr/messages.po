@@ -21169,11 +21169,11 @@ msgstr "Demande quand même en mode Accès complet"
 msgid "Still can't reach the host."
 msgstr "L'hôte reste injoignable."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "Il manque toujours {permissions}. Votre rôle dans {service} ne le permet peut-être pas."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Il manque toujours {permissions}. Cela n’a pas été accordé, ou votre rôle dans {service} ne le permet pas."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Il manque toujours une autorisation. Votre rôle dans {service} ne la permet peut-être pas."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Il manque toujours une autorisation. Elle n’a pas été accordée, ou votre rôle dans {service} ne la permet pas."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Nouvelle tentative en cours. Si l'échec persiste, archivez-le et créez-en un nouveau."

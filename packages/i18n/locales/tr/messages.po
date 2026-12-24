@@ -21169,11 +21169,11 @@ msgstr "Tam erişim modunda bile sorar"
 msgid "Still can't reach the host."
 msgstr "Host'a hâlâ ulaşılamıyor."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "{permissions} hâlâ eksik. {service} içindeki rolün buna izin vermiyor olabilir."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} hâlâ eksik. İzin verilmedi veya {service} içindeki rolün buna izin vermiyor."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Bir izin hâlâ eksik. {service} içindeki rolün buna izin vermiyor olabilir."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Bir izin hâlâ eksik. İzin verilmedi veya {service} içindeki rolün buna izin vermiyor."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Hâlâ deneniyor. Başarısız olmaya devam ederse bunu arşivleyip yeni bir tane oluşturun."

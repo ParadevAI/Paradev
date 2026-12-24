@@ -21169,11 +21169,11 @@ msgstr "完整存取模式下仍會詢問"
 msgid "Still can't reach the host."
 msgstr "仍然無法連線到主機。"
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "仍缺少 {permissions}。你在 {service} 中的角色可能不允許。"
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少 {permissions}。該權限未被授予，或者你在 {service} 中的角色不允許。"
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "仍缺少一項權限。你在 {service} 中的角色可能不允許。"
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少一項權限。該權限未被授予，或者你在 {service} 中的角色不允許。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重試。如果一直失敗，封存它，再建一個。"

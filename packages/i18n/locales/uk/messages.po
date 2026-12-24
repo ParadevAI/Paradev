@@ -21163,11 +21163,11 @@ msgstr "Запитує навіть у режимі «Повний доступ�
 msgid "Still can't reach the host."
 msgstr "Хост досі недоступний."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "Досі бракує {permissions}. Можливо, ваша роль у {service} цього не дозволяє."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Досі бракує {permissions}. Дозвіл не було надано, або ваша роль у {service} цього не дозволяє."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Досі бракує дозволу. Можливо, ваша роль у {service} цього не дозволяє."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Досі бракує дозволу. Його не було надано, або ваша роль у {service} цього не дозволяє."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ще пробуємо. Якщо не вдасться, архівуйте його й створіть новий."

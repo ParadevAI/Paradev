@@ -21169,11 +21169,11 @@ msgstr "Tetap bertanya dalam mode Akses penuh"
 msgid "Still can't reach the host."
 msgstr "Host masih tidak dapat dijangkau."
 
-msgid "Still missing {permissions}. Your role in {service} may not allow it."
-msgstr "{permissions} masih kurang. Peran Anda di {service} mungkin tidak mengizinkannya."
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} masih kurang. Izin itu tidak diberikan, atau peran Anda di {service} tidak mengizinkannya."
 
-msgid "Still missing a permission. Your role in {service} may not allow it."
-msgstr "Masih ada izin yang kurang. Peran Anda di {service} mungkin tidak mengizinkannya."
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Masih ada izin yang kurang. Izin itu tidak diberikan, atau peran Anda di {service} tidak mengizinkannya."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Masih mencoba. Jika terus gagal, arsipkan dan buat yang baru."
