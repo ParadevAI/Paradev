@@ -48,6 +48,11 @@ describe("missingScopes", () => {
 		],
 		["Slack", "Error: Slack API error: missing_scope", []],
 		[
+			"a Python client of Slack",
+			"Error: {'ok': False, 'error': 'missing_scope', 'needed': 'chat:write'}",
+			[],
+		],
+		[
 			"Google",
 			"Error: Gmail API error: Request had insufficient authentication scopes.",
 			[],
@@ -70,6 +75,22 @@ describe("missingScopes", () => {
 		["a rate limit", 'failed (403): {"message":"API rate limit exceeded"}'],
 		["a bare 403", "Error: Gmail API error: 403 Forbidden"],
 		["a query's own words", 'column "missing_scope" does not exist'],
+		[
+			"a query the vendor repeats",
+			'Query failed: no rows for select * from logs where message like "%insufficient scope%"',
+		],
+		[
+			"a title the vendor repeats",
+			'No issue found with title "Fix: token missing required scopes on refresh"',
+		],
+		[
+			"an input the vendor repeats in JSON",
+			'{"error":"not_found","query":"error: insufficient_scope"}',
+		],
+		[
+			"a title the vendor repeats in its message",
+			'failed (404): {"message":"No issue with title \\"token missing required scopes\\""}',
+		],
 	])("a refusal for %s is not a missing permission", (_why, text) => {
 		expect(missingScopes(failed(text))).toBeNull();
 	});
