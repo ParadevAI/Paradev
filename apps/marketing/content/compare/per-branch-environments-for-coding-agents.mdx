@@ -2,7 +2,7 @@
 title: "Per-Branch Environments for Coding Agents: Database and Docker"
 description: "Give each coding agent its own database and Docker services per branch with Compose projects, database branches, and Paradev setup scripts."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "tutorial"
 competitors:
   - claude-code
@@ -170,7 +170,7 @@ Move to a machine per branch when the stacks no longer fit on your laptop, or wh
 **Cloud workspaces.** Each one runs in a cloud sandbox with a separate clone at `/workspace`, started from an **environment**: the repositories to clone, the variables to set, and the region. The primary repository's Paradev config sets the workspace's setup scripts. Per the [cloud workspace docs](https://docs.paradev.com/cloud-workspaces):
 
 - Cloud workspaces come with every paid plan.
-- Sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB, the default), and Large (8 vCPU, 16 GB). X-Large and 2X-Large are on request. Every size has a 64 GB disk.
+- Sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB), and Large (8 vCPU, 16 GB, the default). Team and Ultra add X-Large (16 vCPU, 32 GB), and Ultra adds 2X-Large (32 vCPU, 64 GB). Each workspace has a 50 GB disk on Pro, 250 GB on Team, and 1 TB on Ultra.
 - The docs suggest Medium for one dev stack and Large for two or more dev stacks or browser tests.
 - **Save as environment** takes a snapshot of a workspace you set up, so new workspaces start from it and skip the install.
 - Paradev forwards no port from a cloud workspace until you click **Forward**.

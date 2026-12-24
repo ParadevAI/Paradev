@@ -2,7 +2,7 @@
 title: "Cloud Workspaces That Keep Coding Agents Running After You Close Your Laptop (2026)"
 description: "Cloud workspaces that keep Claude Code and Codex working with your laptop closed: Paradev, Claude Code cloud, and Codex Cloud compared."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "roundup"
 competitors:
   - claude-code
@@ -72,7 +72,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-Machine sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB, the default), and Large (8 vCPU, 16 GB), each with a 64 GB disk. Two larger sizes are available on request. The docs give a rule of thumb: if the project runs well on an 8 GB laptop, use Medium.
+Machine sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB), and Large (8 vCPU, 16 GB, the default). Team and Ultra add X-Large (16 vCPU, 32 GB), and Ultra adds 2X-Large (32 vCPU, 64 GB). The disk depends on your plan, not on the machine size: 50 GB on Pro, 250 GB on Team, and 1 TB on Ultra. The docs give a rule of thumb: if the project runs well on an 8 GB laptop, use Medium.
 
 To skip setup on later workspaces, set one workspace up fully, then right-click it in the sidebar and choose **Save as environment**. New workspaces from that environment start from the snapshot.
 

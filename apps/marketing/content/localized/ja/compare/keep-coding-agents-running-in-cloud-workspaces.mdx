@@ -2,7 +2,7 @@
 title: "ノートパソコンを閉じてもコーディングエージェントが動き続けるクラウドワークスペース（2026年）"
 description: "ノートパソコンを閉じてもコーディングエージェントが動き続けるクラウドワークスペースはどれか、Claude CodeとCodexのサブスクリプションを使えるのはどれか。Paradevのクラウドワークスペース、Claude Codeのクラウドセッション、Codex Cloud、Cursor Cloud Agentsを比較。"
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "roundup"
 competitors:
   - claude-code
@@ -72,7 +72,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-マシンサイズは小（2 vCPU、4 GB）、中（4 vCPU、8 GB、デフォルト）、大（8 vCPU、16 GB）で、いずれも64 GBのディスクが付きます。さらに大きい2つのサイズもリクエストに応じて利用できます。ドキュメントには目安が示されています。プロジェクトが8 GBのノートパソコンで快適に動くなら、中を使ってください。
+マシンサイズは小（2 vCPU、4 GB）、中（4 vCPU、8 GB）、大（8 vCPU、16 GB、デフォルト）です。TeamとUltraではX-Large（16 vCPU、32 GB）、Ultraではさらに2X-Large（32 vCPU、64 GB）も使えます。ディスク容量はマシンサイズではなくプランで決まり、Proは50 GB、Teamは250 GB、Ultraは1 TBです。ドキュメントには目安が示されています。プロジェクトが8 GBのノートパソコンで快適に動くなら、中を使ってください。
 
 以降のワークスペースでセットアップを省くには、1つのワークスペースを完全にセットアップしてから、サイドバーでそれを右クリックし、**環境として保存**を選びます。その環境から作る新しいワークスペースは、そのスナップショットから始まります。
 

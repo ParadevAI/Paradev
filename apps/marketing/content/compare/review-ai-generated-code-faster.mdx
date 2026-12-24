@@ -61,7 +61,7 @@ Four tools can: a Paradev automation with a GitHub trigger, Claude Code Review, 
 **Paradev.** An [automation](https://docs.paradev.com/automations) runs an agent session when a GitHub event arrives. Automations need a Pro or Enterprise plan.
 
 1. Connect GitHub under **Integrations**.
-2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and the reviewer agent. The agent can be Claude, Codex, Amp, or another one you set up under **Settings → Agents**, so the reviewer can differ from the author.
+2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and the reviewer agent. The agent can be Claude, Codex, Amp, or another one you set up under **Settings → Terminal → Agent settings**, so the reviewer can differ from the author.
 3. Under **Triggers**, click **Add Trigger → GitHub → Pull request… → Opened**, with **Anyone** as the author, scoped to one repository. Add **Pull request… → Pushed** to review again after new commits.
 4. Write a prompt that comments and stops. This one follows the docs' [review recipe](https://docs.paradev.com/recipes/review-requested-prs):
 

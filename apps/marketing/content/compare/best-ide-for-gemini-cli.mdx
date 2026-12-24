@@ -69,7 +69,7 @@ Despite the name, Claude Squad manages Claude Code, Codex, Gemini, Aider, and ot
 
 ### Paradev
 
-Paradev runs Gemini CLI as a built-in agent. Each new local branch-based workspace gets its own Git worktree, branch, and terminals, so you can run several Gemini CLI sessions on one repository next to Claude Code, Codex, and Google's newer Antigravity CLI. Paradev launches Gemini with `--approval-mode=auto_edit` by default; you can change the command in **Settings → Agents**. It installs lifecycle hooks into `~/.gemini/settings.json` so the sidebar shows when each session starts and finishes, and an interrupted session resumes with `gemini --resume`.
+Paradev runs Gemini CLI as a built-in agent. Each new local branch-based workspace gets its own Git worktree, branch, and terminals, so you can run several Gemini CLI sessions on one repository next to Claude Code, Codex, and Google's newer Antigravity CLI. Paradev launches Gemini with `--approval-mode=auto_edit` by default; you can change the command in **Settings → Terminal → Agent settings**. It installs lifecycle hooks into `~/.gemini/settings.json` so the sidebar shows when each session starts and finishes, and an interrupted session resumes with `gemini --resume`.
 
 Around the agents, Paradev is a full desktop app, not a terminal wrapper. The Changes pane lets you review, commit, push, and open a pull request. The PR pane shows checks and review threads. A browser pane previews your app, and a file editor handles small fixes. You can also hand a workspace to VS Code, Cursor, JetBrains, or Xcode. Paradev never proxies model calls: Gemini CLI signs in with your own Google account or API key.
 
