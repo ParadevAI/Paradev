@@ -5979,6 +5979,9 @@ msgstr "Продовжити цей чат під іншим логіном"
 msgid "Continue this chat once the limit resets"
 msgstr "Продовжити цей чат, щойно ліміт скинеться"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Продовжити цей чат з обліковим записом {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Перейти до {0}"
@@ -22613,6 +22616,9 @@ msgstr "Цю дію неможливо скасувати."
 
 msgid "This channel is archived"
 msgstr "Цей канал архівовано"
+
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Цей чат і нові агенти {providerLabel} спочатку спробують скористатися обліковим записом {accountLabel}. Можуть використовуватися й інші облікові записи зі стягненням плати."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Не вдалося перенести цей чат сюди. Він і далі в робочому просторі, звідки прийшов."

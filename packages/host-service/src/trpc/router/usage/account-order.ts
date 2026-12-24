@@ -148,11 +148,16 @@ function limitsEveryModel(windowId: string): boolean {
 	return !windowId.includes(":") && windowId !== "seven_day_sonnet";
 }
 
-export function isLocalAccountUsable(account: UsageAccount): boolean {
-	if (SIGNED_OUT.has(account.status)) return false;
-	return !account.windows.some(
+export function hasAvailableQuota(
+	windows: readonly { id: string; usedPercent: number }[],
+): boolean {
+	return !windows.some(
 		(window) => limitsEveryModel(window.id) && window.usedPercent >= 100,
 	);
+}
+
+export function isLocalAccountUsable(account: UsageAccount): boolean {
+	return !SIGNED_OUT.has(account.status) && hasAvailableQuota(account.windows);
 }
 
 export type LaunchTarget =

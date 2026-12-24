@@ -5985,6 +5985,9 @@ msgstr "Deze chat voortzetten met een andere login"
 msgid "Continue this chat once the limit resets"
 msgstr "Deze chat voortzetten zodra de limiet is gereset"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Deze chat voortzetten met {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Doorgaan naar {0}"
@@ -22619,6 +22622,9 @@ msgstr "Dit kan niet ongedaan worden gemaakt."
 
 msgid "This channel is archived"
 msgstr "Dit kanaal is gearchiveerd"
+
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Deze chat en nieuwe {providerLabel}-agents proberen eerst {accountLabel}. Ook andere accounts kunnen worden gebruikt en belast."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Deze chat kon niet hierheen worden verplaatst. Hij staat nog in de werkruimte waar hij vandaan kwam."

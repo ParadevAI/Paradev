@@ -5985,6 +5985,9 @@ msgstr "別のログインでこのチャットを続ける"
 msgid "Continue this chat once the limit resets"
 msgstr "上限がリセットされたらこのチャットを続ける"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "{accountLabel} でこのチャットを続けますか？"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "{0} に進む"
@@ -22619,6 +22622,9 @@ msgstr "この操作は元に戻せません。"
 
 msgid "This channel is archived"
 msgstr "このチャンネルはアーカイブされています"
+
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "このチャットと新しい {providerLabel} エージェントは、まず {accountLabel} を試します。他のアカウントが使用され、課金される場合があります。"
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "このチャットをここに移動できませんでした。チャットは移動元のワークスペースに残っています。"

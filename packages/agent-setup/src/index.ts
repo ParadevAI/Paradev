@@ -198,6 +198,7 @@ export {
 	skillsRoot,
 	writeKnownMarketplaces,
 } from "./plugin-state";
+export { hasProviderOverride } from "./provider-overrides";
 export {
 	type McpReconcileReport,
 	reconcileMcpServers,

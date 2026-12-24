@@ -142,11 +142,13 @@ export class LiveSession {
 	private steerTarget: string | null = null;
 	private queuePaused = false;
 	private limitedTurnId: string | null = null;
+	private scheduleRevision = 0;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
 	private currentTurn: Turn | null = null;
 	private pump: Promise<void> | null = null;
 	private stopped = false;
+	private waitingForShutdown = false;
 	private heldUntilStarted: UserContent[][] = [];
 	private heldPaused: UserContent[][] = [];
 	private onHeldReleased: (() => void) | null = null;
@@ -263,6 +265,21 @@ export class LiveSession {
 			...sessionSelections(this.sessionState),
 			...withoutWaitingContinues({ interrupted, prompts, pausedPrompts }),
 		};
+	}
+
+	// Previous agents settle unfinished journal entries at the end of shutdown.
+	deferPromptsUntil(shutdown: Promise<void>): void {
+		this.waitingForShutdown = true;
+		const release = () => {
+			this.waitingForShutdown = false;
+			if (this.stopped) return;
+			try {
+				this.releaseHeldPrompts();
+			} catch (error) {
+				this.fail(error);
+			}
+		};
+		void shutdown.then(release, release);
 	}
 
 	promptOnceStarted(
@@ -466,6 +483,10 @@ export class LiveSession {
 
 	private steerFirst(steered: PendingPrompt): void {
 		this.queue.unshift(steered);
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0) {
+			this.steerTarget = steered.item.id;
+			return;
+		}
 		if (this.queuePaused) {
 			this.queuePaused = false;
 			this.emitSession({ queuePaused: false });
@@ -506,9 +527,14 @@ export class LiveSession {
 		}
 	}
 
+	get usageLimitRevision() {
+		return this.scheduleRevision;
+	}
+
 	respondToUsageLimit(action: UsageLimitAction): void {
 		const limit = this.sessionState.usageLimit;
 		if (this.stopped || !limit) return;
+		this.scheduleRevision++;
 		switch (action) {
 			case "resume":
 				this.resumeAfterLimit();
@@ -586,6 +612,7 @@ export class LiveSession {
 
 	/** A refused turn stops the queue until someone chooses to go on. */
 	private limitReached(limit: UsageLimit): void {
+		this.scheduleRevision++;
 		this.limitedTurnId = this.currentTurn?.id ?? null;
 		const pausing = this.queue.length > 0 && !this.queuePaused;
 		if (pausing) this.queuePaused = true;
@@ -904,6 +931,7 @@ export class LiveSession {
 	}
 
 	private releaseHeldPrompts(): void {
+		if (this.waitingForShutdown) return;
 		const status = this.sessionState.status;
 		if (status === "starting") return;
 		const held = this.heldUntilStarted.splice(0);
@@ -911,13 +939,22 @@ export class LiveSession {
 		const onReleased = this.onHeldReleased;
 		this.onHeldReleased = null;
 		if (status === "dead") return;
-		onReleased?.();
 		const ready = held.map((content) => this.queuedPrompt(content));
+		if (
+			ready.length &&
+			this.steerTarget &&
+			this.queue[0]?.item.id === this.steerTarget
+		) {
+			this.steerTarget = null;
+			const selected = this.queue.shift();
+			if (selected) ready.unshift(selected);
+		}
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		const first = idle && this.queuePaused ? ready.shift() : undefined;
 		this.queue.unshift(...ready);
 		if (first) this.deliver(first);
 		else if (idle) this.deliverNextQueued();
+		onReleased?.();
 		if (paused.length === 0) return;
 		this.queue.push(...paused.map((content) => this.queuedPrompt(content)));
 		if (!this.queuePaused) {
@@ -1071,6 +1108,8 @@ export class LiveSession {
 	}
 
 	private steerableTurn(expectedTurnId?: string): Turn | null {
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0)
+			return null;
 		const turn = this.currentTurn;
 		if (turn?.status !== "running" || this.inFlight()) return null;
 		if (expectedTurnId && expectedTurnId !== turn.id) return null;
@@ -1220,6 +1259,7 @@ export class LiveSession {
 	}
 
 	private deliverNextQueued(): void {
+		if (this.waitingForShutdown) return;
 		if (this.queuePaused || this.inFlight() || this.pendingSteers.length > 0)
 			return;
 		const next = this.queue.shift();

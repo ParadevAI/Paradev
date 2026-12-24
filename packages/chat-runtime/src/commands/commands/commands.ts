@@ -327,7 +327,7 @@ export type ChatCommands = {
 	closeSession(input: CloseSessionInput): Promise<void>;
 	closeScope(scopeId: string): Promise<void>;
 	canRelaunchSession(sessionId: string): boolean;
-	relaunchSession(sessionId: string): Promise<boolean>;
+	relaunchSession(sessionId: string, accountKey?: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
 	): Promise<CreateSessionResult | null>;
@@ -494,12 +494,22 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
 	};
-	const heldForRelaunch = new Map<string, UserContent[][]>();
+	const heldForRelaunch = new Map<
+		string,
+		{ prompts: UserContent[][]; shutdown: Promise<void>; accountKey?: string }
+	>();
 	const promptHeldForRelaunch = (sessionId: string): void => {
-		const prompts = heldForRelaunch.get(sessionId);
-		if (!prompts) return;
-		options.live.require(sessionId).promptOnceStarted(prompts, [], () => {
+		const held = heldForRelaunch.get(sessionId);
+		if (!held) return;
+		if (!held.prompts.length) {
 			heldForRelaunch.delete(sessionId);
+			return;
+		}
+		const successor = options.live.require(sessionId);
+		successor.deferPromptsUntil(held.shutdown);
+		successor.promptOnceStarted(held.prompts, [], () => {
+			if (heldForRelaunch.get(sessionId) === held)
+				heldForRelaunch.delete(sessionId);
 		});
 	};
 	const openOnAgentSession = (
@@ -912,6 +922,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
 				harness: session.harness,
+				relaunchAccountKey: heldForRelaunch.get(input.sessionId)?.accountKey,
 				...(input.agentConfigId ? { agentConfigId: input.agentConfigId } : {}),
 				cwd: input.cwd,
 				...selections,
@@ -1201,28 +1212,38 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		canRelaunchSession: (sessionId) => relaunchable(sessionId) !== null,
 
-		async relaunchSession(sessionId) {
+		async relaunchSession(sessionId, accountKey) {
 			const found = relaunchable(sessionId);
 			if (!found) return false;
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
-			await options.live.dispose(sessionId);
+			const shutdown = options.live.dispose(sessionId);
+			if (limited && (queued.length > 0 || accountKey))
+				heldForRelaunch.set(sessionId, {
+					prompts: queued,
+					shutdown,
+					accountKey,
+				});
+			await shutdown;
 			if (options.sessions.get(sessionId)?.closedAt) {
 				options.journal.announce(sessionId);
 				return false;
 			}
-			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
-			commands.continueSession({
-				sessionId,
-				cwd,
-				harnessSessionId,
-				agentConfigId: live.agentConfigId,
-				terminalId: live.terminalId,
-			});
+			if (!running(sessionId)) {
+				commands.continueSession({
+					sessionId,
+					cwd,
+					harnessSessionId,
+					agentConfigId: live.agentConfigId,
+					terminalId: live.terminalId,
+				});
+			}
 			if (limited && queued.length === 0) {
-				options.live
-					.require(sessionId)
-					.promptOnceStarted([[{ type: "text", text: CONTINUE_PROMPT }]]);
+				const successor = options.live.require(sessionId);
+				if (!successor.busy && !successor.promptsSent && !successor.queuedCount)
+					successor.promptOnceStarted([
+						[{ type: "text", text: CONTINUE_PROMPT }],
+					]);
 			}
 			return true;
 		},

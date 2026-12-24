@@ -5985,6 +5985,9 @@ msgstr "다른 로그인으로 이 채팅 계속하기"
 msgid "Continue this chat once the limit resets"
 msgstr "한도가 초기화되면 이 채팅 계속하기"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "{accountLabel} 계정으로 이 채팅을 계속할까요?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "{0}(으)로 계속"
@@ -22619,6 +22622,9 @@ msgstr "되돌릴 수 없습니다."
 
 msgid "This channel is archived"
 msgstr "이 채널은 보관되었습니다"
+
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "이 채팅과 새 {providerLabel} 에이전트는 {accountLabel} 계정을 먼저 시도합니다. 다른 계정이 사용되고 해당 계정에 요금이 청구될 수 있습니다."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "이 채팅을 여기로 옮기지 못했습니다. 채팅은 원래 워크스페이스에 그대로 있습니다."

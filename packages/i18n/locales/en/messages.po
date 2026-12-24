@@ -5985,6 +5985,9 @@ msgstr "Continue this chat on another login"
 msgid "Continue this chat once the limit resets"
 msgstr "Continue this chat once the limit resets"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Continue this chat with {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Continue to {0}"
@@ -22619,6 +22622,9 @@ msgstr "This cannot be undone."
 
 msgid "This channel is archived"
 msgstr "This channel is archived"
+
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "This chat couldn't move here. It is still in the workspace it came from."

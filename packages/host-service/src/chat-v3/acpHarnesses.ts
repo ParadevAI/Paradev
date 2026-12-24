@@ -52,7 +52,15 @@ export function acpHarnessFactory(
 				const launch =
 					discovery?.launch ?? (await resolveAcpLaunch(db, options));
 				const env = launch.env;
-				if (!discovery)
+				if (!discovery) {
+					if (entry.binary === "claude" || entry.binary === "codex")
+						await agents?.launching(
+							options.sessionId,
+							entry.binary,
+							env,
+							launch.identity.command,
+							options.relaunchAccountKey,
+						);
 					void captureSessionAccount(
 						entry.binary,
 						(entry.binary === "codex"
@@ -68,6 +76,7 @@ export function acpHarnessFactory(
 							if (account) agents?.accountCaptured(options.sessionId, account);
 						})
 						.catch(() => undefined);
+				}
 				return launch;
 			},
 		});

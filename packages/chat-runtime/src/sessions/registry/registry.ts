@@ -23,6 +23,7 @@ export type HarnessFactoryOptions = ChatSelections & {
 	harness: string;
 	/** The host agent config the harness launches with. */
 	agentConfigId?: string;
+	relaunchAccountKey?: string;
 	cwd: string;
 	resume?: HarnessStartOptions["resume"];
 	fork?: HarnessStartOptions["fork"];

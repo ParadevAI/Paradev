@@ -824,6 +824,135 @@ describe("AcpAdapter", () => {
 		expect(passing.kind).not.toBe("usage_limit");
 	});
 
+	it.each([
+		[
+			"You’ve hit your usage limit. Upgrade to Pro or try again at 8:13 PM.",
+			true,
+		],
+		["The user said: You've hit your usage limit.", false],
+		["", false],
+	] as const)("Usage refusal before a bare internal error: %s", async (reply, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [reply.slice(0, 9), reply.slice(9)].map((text) => ({
+				sessionUpdate: "agent_message_chunk",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("failed");
+		expect(turn?.error?.kind === "usage_limit").toBe(limited);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["Let me check.", "You've hit your usage limit.", true],
+		["You've hit your usage limit.", "Something else failed.", false],
+	] as const)("only the final reply counts before an internal error: %s then %s", async (first, last, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [first, last.slice(0, 8), last.slice(8)].map((text, index) => ({
+				sessionUpdate: "agent_message_chunk",
+				messageId: index === 0 ? "first" : "last",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		await adapter.dispose();
+	});
+
+	it.each([
+		[
+			"omitted final content",
+			[
+				{
+					sessionUpdate: "agent_message_chunk",
+					messageId: "m",
+					content: { type: "text", text: "You've hit your usage limit." },
+				},
+				{ sessionUpdate: "agent_message", messageId: "m" },
+			],
+		],
+		[
+			"multiple text blocks",
+			[
+				{
+					sessionUpdate: "agent_message",
+					messageId: "m",
+					content: ["You've hit your ", "usage limit."].map((text) => ({
+						type: "text",
+						text,
+					})),
+				},
+			],
+		],
+	] as const)("recognizes a refusal with %s", async (_, updates) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [...updates],
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((s) => s.usageLimit)).toBe(true);
+		await adapter.dispose();
+	});
+
+	it("an idle steer cannot inherit a refusal from the completed turn", async () => {
+		const agent = new FakeAcpAgent();
+		agent.insertOnPrompt = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "You've hit your usage limit." },
+		});
+		agent.holdInsertions = true;
+		const steer = adapter.steer([{ type: "text", text: "next" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "end_turn",
+		});
+		agent.releaseInsertions();
+		expect(await steer).toBe(true);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "error",
+			error: { code: -32603, message: "Internal error" },
+		});
+		await flush();
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : [])).at(-1)?.status,
+		).toBe("failed");
+		expect(sessionsOf(events).some((s) => s.usageLimit)).toBe(false);
+		await adapter.dispose();
+	});
+
 	it("a quota refusal is a limit even when its words do not say so", async () => {
 		const agent = new FakeAcpAgent();
 		const words = "This API key's project budget is used up.";

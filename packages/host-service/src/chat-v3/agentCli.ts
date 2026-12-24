@@ -60,6 +60,14 @@ export function agentCliCommand(
 	);
 }
 
+export function chatAgentCommand(
+	harness: string,
+	command: string,
+	claudeSdkBinary = process.env.SUPERSET_CHAT_V3_CLAUDE_BIN,
+): string {
+	return harness === "claude-code" ? (claudeSdkBinary ?? command) : command;
+}
+
 const cache = new Map<string, { at: number; version: string | null }>();
 
 async function probeVersion(

@@ -14,6 +14,7 @@ export function QueuedSheet() {
 		queued,
 		queuePaused,
 		queuePausedByShutdown,
+		queuePausedByLimit,
 		queueControls,
 		steerQueued,
 		removeQueued,
@@ -49,6 +50,7 @@ export function QueuedSheet() {
 					}}
 					paused={queuePaused}
 					pausedByShutdown={queuePausedByShutdown}
+					pausedByLimit={queuePausedByLimit}
 					prompts={queued}
 				/>
 			</ScrollView>
