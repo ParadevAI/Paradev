@@ -33,22 +33,14 @@ import { mentionNames, taskChangeClientId, toUser } from "../../views";
 import { inPlace, mainOf } from "../place";
 import { threadLinkText } from "../threadLink";
 import { taskNotDeleted, unanswered } from "../threads";
+import { type Asks, entriesOf, entryOf, MARK } from "./attentionPrompt";
 
 type TurnRow = typeof chatsTurns.$inferSelect;
 type Reader = Pick<typeof dbWs, "select">;
 
-/**
- * What a thread's turn left for a person: a question, an event it reported as
- * told, a task it put back to do, or its error.
- */
-type Asks = "asked" | "told" | "blocked" | "failed";
-
 /** Threads that end this close together give one message in the main chat. */
 export const JOIN_MS = 20_000;
 
-/** Starts the prompt of a turn that tells the main chat; the thread turns it is for follow, as `<id>:<asks>`. */
-const MARK = "threads-need-a-person:";
-const ID_CHARS = 36;
 const LINE_MAX = 300;
 
 const oneLine = (text: string) => {
@@ -154,16 +146,6 @@ const isAttentionTurn = (
 	turn.threadId === null &&
 	turn.prompt?.startsWith(MARK) === true;
 
-function entriesOf(prompt: string) {
-	return prompt
-		.slice(MARK.length)
-		.split(",")
-		.map((entry) => ({
-			turnId: entry.slice(0, ID_CHARS),
-			asks: entry.slice(ID_CHARS + 1) as Asks,
-		}));
-}
-
 /**
  * A thread's turn ended and needs a person: the Dev says so in the main
  * conversation, in a turn of its own. While that turn is queued, later
@@ -175,7 +157,7 @@ export async function tellMainChat(
 	asks: Asks,
 ): Promise<void> {
 	const runtime = await runtimeForTurn(deps, turn.agentId);
-	const entry = `${turn.id}:${asks}`;
+	const entry = entryOf(turn.id, asks);
 	const made = await dbWs.transaction(async (tx) => {
 		await tx
 			.select({ id: chatsAgents.id })

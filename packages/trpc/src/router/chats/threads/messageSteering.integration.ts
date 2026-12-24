@@ -45,6 +45,7 @@ const { changingDev } = await import(
 	"../devAutomations/ownTriggers/utils/actingDev"
 );
 const { createChatTask, devActor } = await import("../tasks/chat-tasks");
+const { tellMainChat } = await import("./attention");
 const { runFunctionStep } = await import("../turns/function-turn");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
@@ -464,8 +465,8 @@ async function ask(parentTurnId: string, agentId: string) {
 	return asked;
 }
 
-/** The task's running turn took another person's message. */
-async function memberJoins() {
+/** Another person's message in the task's thread, and the turn that waits for it. */
+async function memberWrites(joinedTurnId: string | null = null) {
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -476,15 +477,19 @@ async function memberJoins() {
 		})
 		.returning();
 	if (!message) throw new Error("not stored");
-	await db.insert(chatsTurns).values({
-		agentId: task.agentId,
-		groupId: group.id,
-		threadId: task.threadId,
-		messageId: message.id,
-		userId: MEMBER,
-		startedBy: "message",
-		joinedTurnId: task.id,
-	});
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: task.agentId,
+			groupId: group.id,
+			threadId: task.threadId,
+			messageId: message.id,
+			startedBy: "message",
+			joinedTurnId,
+		})
+		.returning();
+	if (!turn) throw new Error("not queued");
+	return turn;
 }
 
 const hasOwnersRights = async (turn: Turn) =>
@@ -493,11 +498,11 @@ const hasOwnersRights = async (turn: Turn) =>
 test("a Dev that is asked in a task's turn has not its owner's rights once another person's message joined that turn", async () => {
 	const asked = await ask((await ask(task.id, task.agentId)).id, other.id);
 	expect(await hasOwnersRights(asked)).toBe(true);
-	await memberJoins();
+	await memberWrites(task.id);
 	expect(await hasOwnersRights(asked)).toBe(false);
 });
 
-test("nor in what the turn leaves for later: a task it makes, and the notice of its background work", async () => {
+test("nor in what the turn leaves for later: a task it makes, the notice of its background work, and what it tells the main chat", async () => {
 	const later = {
 		task: async () => {
 			const { task: made } = await createChatTask(
@@ -512,8 +517,19 @@ test("nor in what the turn leaves for later: a task it makes, and the notice of 
 			await enqueueNoticeTurn(deps, claimsOf(task), "The build ended");
 			return eq(chatsTurns.startedBy, "notice");
 		},
+		mainChat: async () => {
+			await db.delete(chatsTurns).where(eq(chatsTurns.startedBy, "notice"));
+			const [earlier] = await db
+				.insert(chatsTurns)
+				.values({ ...taskTurn, startedBy: "task" })
+				.returning();
+			if (!earlier) throw new Error("no turn");
+			await tellMainChat(deps, earlier, "failed");
+			await tellMainChat(deps, task, "blocked");
+			return eq(chatsTurns.startedBy, "notice");
+		},
 	};
-	for (const leave of [later.task, later.notice]) {
+	for (const leave of [later.task, later.notice, later.mainChat]) {
 		const [turn] = await db
 			.select()
 			.from(chatsTurns)
@@ -522,9 +538,23 @@ test("nor in what the turn leaves for later: a task it makes, and the notice of 
 		const asked = await ask(turn.id, other.id);
 		await db.delete(chatsTurns).where(eq(chatsTurns.joinedTurnId, task.id));
 		expect(await hasOwnersRights(asked)).toBe(true);
-		await memberJoins();
+		await memberWrites(task.id);
 		expect(await hasOwnersRights(asked)).toBe(false);
 	}
+});
+
+test("a message that was deleted after a turn took it still counts as its writer's", async () => {
+	const asked = await ask(task.id, other.id);
+	const takenAndDeleted = async (turn: Turn, index: number) => {
+		await step(task, index);
+		await betweenSteps();
+		expect((await turnOf(turn.id)).joinedTurnId).toBe(task.id);
+		await owner.chats.deleteMessage({ messageId: turn.messageId ?? "" });
+	};
+	await takenAndDeleted(await say("Look at my other tasks too"), 0);
+	expect(await hasOwnersRights(asked)).toBe(true);
+	await takenAndDeleted(await memberWrites(), 1);
+	expect(await hasOwnersRights(asked)).toBe(false);
 });
 
 test("a message that a newer one replaced is read with it, and is not new to the next turn", async () => {

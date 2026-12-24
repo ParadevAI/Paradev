@@ -5,6 +5,7 @@ import { inputsOf, type TranscriptRow } from "@superset/dev-runtime/sessionLog";
 import { and, asc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import type { TurnDeps } from "../turns/engine";
 import { messageIdField } from "../turns/turn-header";
+import { entryIdsIn } from "./attention/attentionPrompt";
 import { lockDev } from "./eventQueue";
 import { inPlace, type Place, publishIn } from "./place";
 
@@ -42,8 +43,8 @@ export async function takesMessages(
 }
 
 /**
- * The turn and those whose work it goes on with: the one that waits for its answer, the one that made its task, and,
- * after a question or a background job, the Dev's earlier ones in the thread.
+ * The turn and those whose work it goes on with: the one that waits for its answer, the one that made its task, those
+ * it tells the main chat about, and, after a question or a background job, the Dev's earlier ones in the thread.
  */
 const workOf = (turnId: string) => sql`array(
 	with recursive work as (
@@ -62,6 +63,8 @@ const workOf = (turnId: string) => sql`array(
 				and previous.thread_id = turn.thread_id
 				and previous.agent_id = turn.agent_id
 				and previous.created_at < turn.created_at
+			union all
+			(${entryIdsIn(sql`turn.prompt`)} and turn.started_by = 'notice' and turn.thread_id is null)
 		) earlier
 		where earlier.id is not null
 	)
@@ -98,6 +101,11 @@ const unreadMessages = (turn: TaskTurn, joined: string | null): SQL =>
 			: eq(chatsTurns.joinedTurnId, joined),
 	) as SQL;
 
+/** A message that is deleted later still counts as its writer's. */
+const keepsWriter = sql`coalesce(${chatsTurns.userId}, (
+	select ${chatsMessages.authorId} from ${chatsMessages} where ${chatsMessages.id} = ${chatsTurns.messageId}
+))`;
+
 /** Under the Dev's row lock, as claims are, so a message is claimed by its own run or taken, never both. */
 const takeMessages = (turn: TaskTurn) =>
 	dbWs.transaction(async (tx) => {
@@ -116,7 +124,7 @@ const takeMessages = (turn: TaskTurn) =>
 		if (!taker) return [];
 		return tx
 			.update(chatsTurns)
-			.set({ joinedTurnId: turn.id })
+			.set({ joinedTurnId: turn.id, userId: keepsWriter })
 			.where(unreadMessages(turn, null))
 			.returning({ id: chatsTurns.id });
 	});
@@ -212,7 +220,7 @@ export function messageSteering(
 			if (replaced.length > 0)
 				await db
 					.update(chatsTurns)
-					.set({ joinedTurnId: turn.id })
+					.set({ joinedTurnId: turn.id, userId: keepsWriter })
 					.where(inArray(chatsTurns.id, replaced));
 			// A step that crashed after the log had them did not mark them read.
 			const known = messages.filter(
