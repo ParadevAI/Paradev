@@ -310,25 +310,28 @@ export async function changeLimitedAccount({
 		if (stillLimited()) restarted = await relaunch();
 		return restarted;
 	} finally {
-		if (scheduled && !restarted && stillLimited() && getLimit() === paused)
+		if (scheduled && !restarted && paused && getLimit() === paused)
 			respond("resume_at_reset");
 	}
 }
 
-export function switchChatAccount(
+export async function switchChatAccount(
 	ctx: HostServiceContext,
 	input: LimitedChat & { key: string },
 	getLocal: () => Promise<UsageAccount[]>,
 	setLocal: (agent: Provider, selection: string | null) => Promise<void>,
 ) {
-	return inAccountOrderQueue(async () => {
+	const successor = await inAccountOrderQueue(async () => {
 		const accounts = await chatAccounts(ctx, input, getLocal);
 		const choice = accounts?.choices.find((a) => a.key === input.key);
 		const session = limitedChat(ctx, input);
 		if (!choice || !session) throw new TRPCError({ code: "CONFLICT" });
 		const { chat, live, agent } = session;
-		return changeLimitedAccount({
-			getLimit: () => live.state.usageLimit,
+		const restarted = await changeLimitedAccount({
+			getLimit: () =>
+				chat.live.get(input.sessionId) === live
+					? live.state.usageLimit
+					: undefined,
 			respond: (action) => live.respondToUsageLimit(action),
 			select: async () => {
 				if (choice.managed) {
@@ -346,5 +349,7 @@ export function switchChatAccount(
 			stillLimited: () => limitedChat(ctx, input)?.live === live,
 			relaunch: () => chat.commands.relaunchSession(input.sessionId),
 		});
+		return restarted ? chat.live.get(input.sessionId) : null;
 	});
+	return successor ? successor.whenStarted() : false;
 }

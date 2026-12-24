@@ -139,6 +139,26 @@ describe("relaunching a chat's agent", () => {
 		await runtime.dispose();
 	});
 
+	test("a concurrent continuation adopts the paused prompts during shutdown", async () => {
+		const { runtime, sessionId, launches } = startChat([REFUSED], [COMPLETED]);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		expect(await relaunch).toBe(true);
+		await idle(runtime, sessionId);
+		expect(launches).toHaveLength(2);
+		expect(launches[1]?.agent.prompted).toEqual([text("second")]);
+		await runtime.dispose();
+	});
+
 	test("a queued prompt waits for the next agent when the new one does not start", async () => {
 		const { runtime, sessionId, launches } = startChat(
 			[REFUSED],
@@ -152,6 +172,7 @@ describe("relaunching a chat's agent", () => {
 		await limited(runtime, sessionId);
 
 		expect(await runtime.commands.relaunchSession(sessionId)).toBe(true);
+		expect(await runtime.live.require(sessionId).whenStarted()).toBe(false);
 		await waitFor(() => state(runtime, sessionId)?.status === "dead");
 		runtime.commands.continueSession({
 			sessionId,

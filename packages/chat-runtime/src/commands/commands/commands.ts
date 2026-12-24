@@ -1206,12 +1206,14 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (!found) return false;
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
+			// dispose removes the live entry before awaiting shutdown. A concurrent continuation can claim the queue then.
+			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
 			await options.live.dispose(sessionId);
 			if (options.sessions.get(sessionId)?.closedAt) {
 				options.journal.announce(sessionId);
 				return false;
 			}
-			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
+			if (running(sessionId)) return queued.length > 0 || !limited;
 			commands.continueSession({
 				sessionId,
 				cwd,

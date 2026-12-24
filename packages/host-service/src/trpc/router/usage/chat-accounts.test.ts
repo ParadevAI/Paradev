@@ -166,7 +166,7 @@ test("a chat that continued during account selection is never restarted or rearm
 	let limited = true;
 	expect(
 		await changeLimitedAccount({
-			getLimit: () => scheduled,
+			getLimit: () => (limited ? scheduled : undefined),
 			respond,
 			select: async () => {
 				limited = false;
@@ -308,4 +308,21 @@ test("two profiles sharing the same quota are not alternatives", () => {
 		null,
 	);
 	expect(accounts.choices).toEqual([]);
+});
+
+test("a chat that becomes busy during selection keeps its scheduled resume", async () => {
+	const respond = mock((_action: string) => {});
+	const relaunch = mock(async () => true);
+	await changeLimitedAccount({
+		getLimit: () => scheduled,
+		respond,
+		select: async () => {},
+		stillLimited: () => false,
+		relaunch,
+	});
+	expect(relaunch).not.toHaveBeenCalled();
+	expect(respond.mock.calls).toEqual([
+		["cancel_resume_at_reset"],
+		["resume_at_reset"],
+	]);
 });
