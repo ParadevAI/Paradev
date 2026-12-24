@@ -41,6 +41,24 @@ export function useHostRouterAccounts(hostUrl: string | null) {
 	return { ...query, invalidate };
 }
 
+export function useHostAccountSnapshot(
+	hostUrl: string | null,
+	enabled: boolean,
+) {
+	return useQuery({
+		queryKey: [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl, "snapshot"],
+		enabled: !!hostUrl && enabled,
+		queryFn: () => {
+			if (!hostUrl) throw new Error("No host");
+			return getHostServiceClientByUrl(
+				hostUrl,
+			).agentRouter.accountSnapshot.query();
+		},
+		// Older hosts only have the live accounts query.
+		retry: false,
+	});
+}
+
 export function useHostPdevUsage(
 	hostUrl: string | null,
 	sessionId: string | null = null,

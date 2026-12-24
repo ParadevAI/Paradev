@@ -2,7 +2,16 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { makeRouterAccountDefault, renameRouterAccount } from "./agent-router";
+import { readAccountOrder, writeAccountOrder } from "../usage/account-order";
+import {
+	forgetCachedRouterAccount,
+	readAccountSnapshot,
+} from "./account-snapshot";
+import {
+	listAndSyncRouterAccounts,
+	makeRouterAccountDefault,
+	renameRouterAccount,
+} from "./agent-router";
 import { localDefaultAgents, routeStatePath } from "./route-state";
 import type { RouterAccount } from "./types";
 
@@ -101,4 +110,49 @@ test("renaming an account sends the new label to the router", async () => {
 			body: { label: "Work" },
 		},
 	]);
+});
+
+test("a router outage keeps the last successful accounts and the current local order", async () => {
+	const scope = { organizationId: ORG, userId: "user" };
+	const before = readAccountOrder();
+	const read = (response: Response) =>
+		listAndSyncRouterAccounts({
+			...scope,
+			fetch: (async () => response) as unknown as typeof fetch,
+		});
+	try {
+		await read(Response.json({ accounts: [{ ...added, extra: "ignored" }] }));
+		const order = [{ agent: "claude" as const, key: "local:work" }];
+		writeAccountOrder(order);
+		markLocalDefault();
+		await expect(read(new Response(null, { status: 500 }))).rejects.toThrow();
+		expect(await readAccountSnapshot(scope)).toEqual({
+			accounts: [added],
+			accountOrder: order,
+			localDefaultAgents: ["claude"],
+		});
+		expect(
+			(await readAccountSnapshot({ ...scope, userId: "other" })).accounts,
+		).toEqual([]);
+		expect(
+			(await readAccountSnapshot({ ...scope, organizationId: "other" }))
+				.accounts,
+		).toEqual([]);
+		await read(Response.json({ accounts: [] }));
+		expect((await readAccountSnapshot(scope)).accounts).toEqual([]);
+	} finally {
+		writeAccountOrder(before);
+	}
+});
+
+test("removal drops only that account from the offline list before the next router read", async () => {
+	const scope = { organizationId: ORG, userId: "user" };
+	const other = { ...added, id: "other" };
+	await listAndSyncRouterAccounts({
+		...scope,
+		fetch: (async () =>
+			Response.json({ accounts: [added, other] })) as unknown as typeof fetch,
+	});
+	await forgetCachedRouterAccount(scope, added.id);
+	expect((await readAccountSnapshot(scope)).accounts).toEqual([other]);
 });

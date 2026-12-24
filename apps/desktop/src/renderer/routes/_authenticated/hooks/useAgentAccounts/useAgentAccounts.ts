@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
+import {
+	useHostAccountSnapshot,
+	useHostRouterAccounts,
+} from "renderer/hooks/host-service/useHostAgentRouter";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import {
 	type AccountAgent,
@@ -15,7 +18,9 @@ import {
 /** The agent accounts of one host: every screen that shows or picks an account reads them here. */
 export function useAgentAccounts(hostUrl: string | null) {
 	const quotaQuery = useHostUsageQuota(hostUrl);
-	const routerQuery = useHostRouterAccounts(hostUrl);
+	const live = useHostRouterAccounts(hostUrl);
+	const snapshot = useHostAccountSnapshot(hostUrl, !live.data);
+	const routerQuery = { ...live, data: live.data ?? snapshot.data };
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
 	const routerAccounts = routerQuery.data?.accounts ?? [];

@@ -26,11 +26,15 @@ export interface AccountOrderEntry {
 }
 
 /** Empty for an agent whose accounts are not ordered. */
-export function accountOrderEntry(account: UsageAccount): AccountOrderEntry[] {
+export function accountOrderEntry(account: AgentAccount): AccountOrderEntry[] {
 	const { agent } = account;
-	return agent === "claude" || agent === "codex" || agent === "agy"
-		? [{ agent, key: accountOrderKey(account) }]
-		: [];
+	if (agent !== "claude" && agent !== "codex" && agent !== "agy") return [];
+	const entries: AccountOrderEntry[] = [
+		{ agent, key: accountOrderKey(account) },
+	];
+	if (account.login)
+		entries.push({ agent, key: accountOrderKey(account.login) });
+	return entries;
 }
 
 /** Rows in the person's order. A row the order does not name keeps its place after the named ones. */
@@ -38,16 +42,19 @@ export function inAccountOrder<T extends UsageAccount>(
 	rows: readonly T[],
 	order: readonly AccountOrderEntry[],
 ): T[] {
-	const position = (row: T) => {
+	const position = (row: AgentAccount) => {
 		const key = accountOrderKey(row);
+		const localKey = row.login && accountOrderKey(row.login);
 		const index = order.findIndex(
-			(entry) => entry.agent === row.agent && entry.key === key,
+			(entry) =>
+				entry.agent === row.agent &&
+				(entry.key === key || entry.key === localKey),
 		);
 		return index === -1 ? order.length : index;
 	};
 	return rows
-		.map((row, index) => ({ row, index }))
-		.sort((a, b) => position(a.row) - position(b.row) || a.index - b.index)
+		.map((row) => ({ row, rank: position(row) }))
+		.sort((a, b) => a.rank - b.rank)
 		.map(({ row }) => row);
 }
 

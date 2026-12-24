@@ -8,6 +8,11 @@ import {
 	readAccountOrder,
 	routerOrderKey,
 } from "../usage/account-order";
+import {
+	cacheRouterAccounts,
+	forgetCachedRouterAccount,
+	readAccountSnapshot,
+} from "./account-snapshot";
 import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
@@ -23,8 +28,13 @@ const AGENT = z.enum(["claude", "codex", "pdev", "agy"]);
 export function caller(ctx: {
 	apiAuth?: RouterCaller["apiAuth"];
 	organizationId: string;
+	userId?: string;
 }): RouterCaller {
-	return { apiAuth: ctx.apiAuth, organizationId: ctx.organizationId };
+	return {
+		apiAuth: ctx.apiAuth,
+		organizationId: ctx.organizationId,
+		userId: ctx.userId,
+	};
 }
 
 export async function listAndSyncRouterAccounts(
@@ -35,6 +45,7 @@ export async function listAndSyncRouterAccounts(
 		"/v1/accounts",
 	);
 	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
+	await cacheRouterAccounts(target, accounts);
 	return accounts;
 }
 
@@ -132,6 +143,7 @@ async function changed<T>(
 }
 
 export const agentRouterRouter = router({
+	accountSnapshot: queryProcedure.query(({ ctx }) => readAccountSnapshot(ctx)),
 	accounts: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })
 		.query(async ({ ctx }) => ({
@@ -232,13 +244,13 @@ export const agentRouterRouter = router({
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			const result = await changed(ctx, (target) =>
-				callRouter<{ removed: boolean; defaultAccountId: string | null }>(
-					target,
-					`/v1/accounts/${input.id}`,
-					{ method: "DELETE" },
-				),
-			);
+			const target = caller(ctx);
+			const result = await callRouter<{
+				removed: boolean;
+				defaultAccountId: string | null;
+			}>(target, `/v1/accounts/${input.id}`, { method: "DELETE" });
+			await forgetCachedRouterAccount(target, input.id);
+			await syncAfterChange(target);
 			forgetAccount(routerOrderKey(input.id));
 			return result;
 		}),
