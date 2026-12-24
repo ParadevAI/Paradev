@@ -51,6 +51,8 @@ export type TranscriptRow =
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
+			/** A tool call that no turn came after, so its card can still continue the chat. */
+			latest?: boolean;
 	  }
 	| { kind: "outbox"; key: string; groupStart: boolean; entry: OutboxEntry }
 	| {
@@ -236,6 +238,9 @@ export function transcriptRows(
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
+				...(item.kind === "tool_call" && group === groups.at(-1)
+					? { latest: true }
+					: {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
 		};

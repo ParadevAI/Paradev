@@ -5,19 +5,31 @@ const { useAutoContinue } = await import("./useAutoContinue");
 
 afterEach(cleanup);
 
-test("a login renewed while the chat is blocked continues once, after the block clears", () => {
+function setup() {
 	const onContinue = mock(() => {});
 	const { rerender } = renderHook(
-		(canContinue: boolean) =>
-			useAutoContinue({ wanted: true, canContinue, onContinue }),
-		{ initialProps: false },
+		(state: { canContinue: boolean; latest: boolean }) =>
+			useAutoContinue({ startedHere: true, onContinue, ...state }),
+		{ initialProps: { canContinue: false, latest: true } },
 	);
+	return { onContinue, rerender };
+}
+
+test("a login renewed while the chat is blocked continues once, after the block clears", () => {
+	const { onContinue, rerender } = setup();
 	expect(onContinue).not.toHaveBeenCalled();
 
-	rerender(true);
+	rerender({ canContinue: true, latest: true });
 	expect(onContinue).toHaveBeenCalledTimes(1);
 
-	rerender(false);
-	rerender(true);
+	rerender({ canContinue: false, latest: true });
+	rerender({ canContinue: true, latest: true });
 	expect(onContinue).toHaveBeenCalledTimes(1);
+});
+
+test("does not continue by itself once the user has moved on to another turn", () => {
+	const { onContinue, rerender } = setup();
+	rerender({ canContinue: false, latest: false });
+	rerender({ canContinue: true, latest: false });
+	expect(onContinue).not.toHaveBeenCalled();
 });

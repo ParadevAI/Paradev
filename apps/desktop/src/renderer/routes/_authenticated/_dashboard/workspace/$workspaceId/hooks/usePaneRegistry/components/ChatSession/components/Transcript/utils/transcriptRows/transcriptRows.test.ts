@@ -586,6 +586,19 @@ test("a subagent's task call leaves its tool run", () => {
 	).toEqual([["r1", "r2"], "task-1", "r3"]);
 });
 
+test("a call shown on its own row says when no turn came after its turn", () => {
+	const turn = (turnId: string): TurnGroup => ({
+		...group(turnId, false),
+		entries: [{ kind: "item", item: publish(`call-${turnId}`, 2) }],
+	});
+	const latest = (groups: TurnGroup[]) =>
+		transcriptRows(groups, [], new Set(), find, new Set(), () => true).map(
+			(row) => row.kind === "item" && row.latest === true,
+		);
+	expect(latest([turn("t1")])).toEqual([true]);
+	expect(latest([turn("t1"), turn("t2")])).toEqual([false, true]);
+});
+
 test("a failed turn says its failure once, on the turn's own row, keeping the stderr an older host put only in the notice", () => {
 	const notice = (id: string, text: string): Item => ({
 		id,

@@ -69,27 +69,30 @@ export function pluginPermissionFailures(
 			missing.connectionId,
 			missing.grantedAt,
 		].join("|");
-		const refused = [...byTurn.values()].some(
-			(earlier) =>
-				earlier.connectionId === missing.connectionId &&
-				(earlier.grantedAt ?? 0) < (missing.grantedAt ?? 0) &&
-				sameNeed(earlier.scopes, missing.scopes),
-		);
 		const same = byTurn.get(key);
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
-			same.refused ||= refused;
 			continue;
 		}
 		const failure = {
 			...missing,
 			server: tool.server,
 			failedAt: call.completedAtMs ?? call.startedAtMs,
-			refused,
+			refused: false,
 		};
 		byTurn.set(key, failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);
+	}
+	// Last, because calls stay in the order they started, not the order they failed.
+	const failures = [...byTurn.values()];
+	for (const failure of failures) {
+		failure.refused = failures.some(
+			(other) =>
+				other.connectionId === failure.connectionId &&
+				(other.grantedAt ?? 0) < (failure.grantedAt ?? 0) &&
+				sameNeed(other.scopes, failure.scopes),
+		);
 	}
 	return shown;
 }

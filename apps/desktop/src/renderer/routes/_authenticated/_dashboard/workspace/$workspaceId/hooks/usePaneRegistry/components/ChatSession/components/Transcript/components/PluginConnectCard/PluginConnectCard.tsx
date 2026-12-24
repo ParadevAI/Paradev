@@ -38,9 +38,12 @@ const SETUP_REASONS = new Set<PluginConnectRequest["reason"]>([
 export function PluginConnectCard({
 	call,
 	fallback,
+	latest,
 }: {
 	call: PluginConnectCall;
 	fallback: ReactNode;
+	/** No turn came after the call. */
+	latest: boolean;
 }) {
 	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog();
 	const transcriptPlugins = useTranscriptPlugins();
@@ -189,7 +192,7 @@ export function PluginConnectCard({
 
 	const canContinue =
 		becameSatisfied && Boolean(restartAndContinue) && !actions?.blocked;
-	useAutoContinue({ wanted: startedHere, canContinue, onContinue });
+	useAutoContinue({ startedHere, latest, canContinue, onContinue });
 
 	if (!request) return !slug && !catalogLoading ? fallback : null;
 	if (initiallySatisfied === null) return null;

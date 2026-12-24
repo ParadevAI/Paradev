@@ -1,19 +1,24 @@
 import { useEffect, useRef } from "react";
 
-/** Continues the chat one time, as soon as it is wanted and nothing blocks it. */
+/**
+ * Continues the chat one time after a sign-in that started here, unless the user has sent
+ * something else since: then only the Continue button does.
+ */
 export function useAutoContinue({
-	wanted,
+	startedHere,
+	latest,
 	canContinue,
 	onContinue,
 }: {
-	wanted: boolean;
+	startedHere: boolean;
+	latest: boolean;
 	canContinue: boolean;
 	onContinue: () => void;
 }): void {
 	const done = useRef(false);
 	useEffect(() => {
-		if (!wanted || !canContinue || done.current) return;
+		if (!startedHere || !latest || !canContinue || done.current) return;
 		done.current = true;
 		onContinue();
-	}, [wanted, canContinue, onContinue]);
+	}, [startedHere, latest, canContinue, onContinue]);
 }

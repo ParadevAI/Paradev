@@ -32,6 +32,7 @@ export type ItemRowProps = {
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
 	lastReply?: boolean;
+	latest?: boolean | undefined;
 	pagesShownEarlier?: string | undefined;
 };
 
@@ -43,6 +44,7 @@ export const ItemRow = memo(function ItemRow({
 	childItems,
 	commands,
 	lastReply = false,
+	latest = false,
 	harness,
 	item,
 	onFork,
@@ -85,6 +87,7 @@ export const ItemRow = memo(function ItemRow({
 						<PluginConnectCard
 							call={connectCall}
 							fallback={<ToolCallRow item={item} />}
+							latest={latest}
 						/>
 					</RailStep>
 				);
@@ -93,7 +96,7 @@ export const ItemRow = memo(function ItemRow({
 				return (
 					<>
 						<NestedToolCallRow item={item} />
-						<PluginPermissionCards itemId={item.id} />
+						<PluginPermissionCards itemId={item.id} latest={latest} />
 					</>
 				);
 			}
@@ -106,7 +109,7 @@ export const ItemRow = memo(function ItemRow({
 							<ToolCallRow item={item} />
 						)}
 					</RailStep>
-					<PluginPermissionCards itemId={item.id} />
+					<PluginPermissionCards itemId={item.id} latest={latest} />
 				</>
 			);
 		}

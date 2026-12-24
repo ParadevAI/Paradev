@@ -66,6 +66,15 @@ describe("pluginPermissionFailures", () => {
 		expect(failures.get("c")?.[0]?.refused).toBe(false);
 	});
 
+	test("a call that started first but ran under the new login was refused it too", () => {
+		const failures = failuresOf(
+			["t1", failedCall("waited", SECOND_LOGIN, ["plans:write"])],
+			["t1", failedCall("ran", FIRST_LOGIN, ["plans:write"])],
+		);
+		expect(failures.get("waited")?.[0]?.refused).toBe(true);
+		expect(failures.get("ran")?.[0]?.refused).toBe(false);
+	});
+
 	test("reads the JSON text a Codex chat keeps of a result", () => {
 		const claude = failedCall("a", null, ["plans:write"]);
 		const failures = failuresOf([
