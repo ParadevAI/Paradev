@@ -105,8 +105,9 @@ const SCOPE_FIELD = new RegExp(
 	`\\b${SCOPE_KEY}\\\\*"\\s*:\\s*(\\[[^\\]]{0,2000}\\]|\\\\*"[^"\\\\]{0,2000})`,
 	"gi",
 );
-/** GitHub lists the scopes of which the token needs one. */
-const SCOPE_LIST = /\bfollowing scopes?\s*:\s*(\[[^\]]{0,2000}\])/gi;
+/** GitHub lists the scopes of which the token needs one, so the first is enough to name. */
+const ONE_OF_SCOPES =
+	/\bone of the following scopes?\s*:\s*\[([^\],]{0,200})/gi;
 const SCOPE_PROSE =
 	/\bmissing(?: the)?(?: required| necessary)?(?: \w+)?(?: scopes?| permissions?)?(?:\s*:)?\s+([^\n{}]{1,2000})/gi;
 /** In prose, only a word such as `plans:write` is surely a scope; a link is not one. */
@@ -119,7 +120,7 @@ function scopesIn(text: string): string[] {
 			.split(/[\s,"'`[\]\\]+/)
 			.map((word) => word.replace(/[.:;]+$/, ""))
 			.filter(Boolean);
-	const named = [SCOPE_FIELD, SCOPE_LIST].flatMap((pattern) =>
+	const named = [SCOPE_FIELD, ONE_OF_SCOPES].flatMap((pattern) =>
 		[...text.matchAll(pattern)].flatMap((match) =>
 			words(match[1] ?? "").filter((word) => SCOPE.test(word)),
 		),

@@ -64,7 +64,7 @@ describe("missingScopes", () => {
 		],
 		[
 			"GitHub",
-			"Your token has not been granted the required scopes to execute this query. The 'login' field requires one of the following scopes: ['read:org'], but your token has only been granted the: ['repo', 'read:user'] scopes.",
+			"Your token has not been granted the required scopes to execute this query. The 'login' field requires one of the following scopes: ['read:org', 'admin:org'], but your token has only been granted the: ['repo', 'read:user'] scopes.",
 			["read:org"],
 		],
 		[
