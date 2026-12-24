@@ -149,6 +149,18 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "pi --no-tools -p",
 	}),
 	createBuiltinTerminalAgent({
+		id: "throng",
+		label: "Throng",
+		description:
+			"Run a local Throng session or send a task to the configured model. Requires the throng CLI on PATH.",
+		command: "throng",
+		// Read tasks from stdin so multiline prompts and leading flags stay data.
+		promptCommand: "throng --mode ask -p -",
+		promptTransport: "stdin",
+		resumeCommand: "throng --resume",
+		nonInteractiveCommand: "throng --mode plan -p",
+	}),
+	createBuiltinTerminalAgent({
 		id: "pdev",
 		label: "pdev",
 		description:
