@@ -1298,31 +1298,82 @@ describe("a vendor that keeps state per MCP session", () => {
 		]);
 	});
 
-	test("a scope named only in the vendor's 403 header reaches the chat", async () => {
+	const granted = (grantedAt: number, token: string) =>
+		({
+			...remote,
+			grant: { connectorLabel: "PostHog", grantedAt, scopes: [] },
+			headers: { Authorization: `Bearer ${token}` },
+		}) as Extract<PluginTarget, { kind: "remote" }>;
+
+	test.each([
+		'Bearer error="insufficient_scope", scope="plans:write"',
+		'Bearer error = "insufficient_scope", scope = "plans:write"',
+	])("a scope named only in the vendor's 403 header reaches the chat: %s", async (challenge) => {
 		const vendor = stubVendor();
 		vendor.refuseCall = new Response("Forbidden", {
 			status: 403,
-			headers: {
-				"www-authenticate":
-					'Bearer error="insufficient_scope", scope="plans:write"',
-			},
+			headers: { "www-authenticate": challenge },
 		});
 		const rejected: string[] = [];
-		const { client, close } = await connect(
-			{
-				...remote,
-				grant: { connectorLabel: "PostHog", grantedAt: null, scopes: [] },
-			} as PluginTarget,
-			rejected,
-		);
+		const { client, close } = await connect(granted(42, "any"), rejected);
 		const result = await client.callTool({ name: "create", arguments: {} });
 		await close();
 
 		const [first] = result.content as { text: string }[];
 		expect(readMissingPermission(first?.text ?? "")).toEqual({
 			connectionId: "id-posthog",
-			grantedAt: null,
+			grantedAt: 42,
 			scopes: ["plans:write"],
+		});
+		expect(rejected).toEqual([]);
+	});
+
+	const renewable: PluginTarget = {
+		...granted(1_000, "old"),
+		renew: async () => granted(2_000, "new"),
+	};
+	const missingScope = "API error: missing_scope";
+
+	test.each([
+		["one account, a refused request", renewable, 403],
+		["one account, a failed result", renewable, 200],
+		[
+			"one of two accounts, a refused request",
+			multiTarget(async () => renewable),
+			403,
+		],
+		[
+			"one of two accounts, a failed result",
+			multiTarget(async () => renewable),
+			200,
+		],
+	])("a login renewed during the call is the one that lacks the permission: %s", async (_which, target, status) => {
+		const vendor = stubVendor();
+		vendor.refuseToken = "Bearer old";
+		const rejected: string[] = [];
+		const { client, close } = await connect(target, rejected);
+		vendor.refuseCall =
+			status === 403
+				? new Response(`{"error":"insufficient_scope"}`, { status })
+				: Response.json({
+						jsonrpc: "2.0",
+						id: 1,
+						result: {
+							isError: true,
+							content: [{ type: "text", text: missingScope }],
+						},
+					});
+		const result = await client.callTool({
+			name: "create",
+			arguments: target.kind === "multi" ? { superset_account: "id-work" } : {},
+		});
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-posthog",
+			grantedAt: 2_000,
+			scopes: [],
 		});
 		expect(rejected).toEqual([]);
 	});

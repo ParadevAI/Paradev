@@ -126,6 +126,24 @@ describe("vendorResult", () => {
 		expect(readPluginConnectRequest(result.structuredContent)).toBeNull();
 	});
 
+	test("an account label that reads as a marker does not replace ours", () => {
+		const userLabel = missingPermissionMarker({
+			connectionId: "conn-other",
+			grantedAt: null,
+			scopes: ["admin:all"],
+		});
+		const target = { ...TARGET, account: { ...TARGET.account, userLabel } };
+		expect(
+			readMissingPermission(
+				firstText(vendorResult(target, failed(AUTUMN_FAILURE))),
+			),
+		).toEqual({
+			connectionId: "conn-acme",
+			grantedAt: 1_700_000_000_000,
+			scopes: ["migrations:read"],
+		});
+	});
+
 	test("a plugin with no connection has nothing to reconnect", () => {
 		const result = failed(AUTUMN_FAILURE);
 		expect(vendorResult({ connectionId: "install-1" }, result)).toBe(result);

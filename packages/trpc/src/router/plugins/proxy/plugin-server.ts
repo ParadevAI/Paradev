@@ -220,10 +220,10 @@ function firstPartyServer(
 		if (!checked.ok)
 			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			return vendorResult(
-				target,
-				await withRenewal(target, recordRejection, (held) =>
-					held.build.callTool(
+			return await withRenewal(target, recordRejection, async (held) =>
+				vendorResult(
+					held,
+					await held.build.callTool(
 						request.params.name,
 						checked.args,
 						held.build.credential(held.secrets),
@@ -270,14 +270,16 @@ function remoteServer(
 		if (!checked.ok)
 			return errorResult(checked.message, "tool", "invalid_account_argument");
 		try {
-			return vendorResult(
-				target,
-				await withRenewal(target, recordRejection, (held) =>
-					callUpstream(
+			return await withRenewal(target, recordRejection, (held) =>
+				orUpstreamFailure(held, extra.signal, async () =>
+					vendorResult(
 						held,
-						{ ...request.params, arguments: checked.args },
-						extra.signal,
-						sessions,
+						await callUpstream(
+							held,
+							{ ...request.params, arguments: checked.args },
+							extra.signal,
+							sessions,
+						),
 					),
 				),
 			);
@@ -287,7 +289,7 @@ function remoteServer(
 					`${target.plugin} rejected this account's credential. Ask the user to reconnect it, then retry.`,
 				);
 			if (extra.signal.aborted) throw error;
-			return vendorResult(target, upstreamFailure(target.plugin, error));
+			return upstreamFailure(target.plugin, error);
 		}
 	});
 	return server;
@@ -413,6 +415,20 @@ async function withRenewal<T extends ConnectedTarget, R>(
 				await recordRejection(held.connectionId, held.storedAccessToken);
 			throw again;
 		}
+	}
+}
+
+/** Runs inside `withRenewal`, so it must throw a refused credential and not turn it into a result. */
+async function orUpstreamFailure(
+	held: ConnectedTarget,
+	signal: AbortSignal,
+	call: () => Promise<CallToolResult>,
+): Promise<CallToolResult> {
+	try {
+		return await call();
+	} catch (error) {
+		if (credentialRejected(error) || signal.aborted) throw error;
+		return vendorResult(held, upstreamFailure(held.plugin, error));
 	}
 }
 
@@ -653,24 +669,39 @@ function multiServer(
 		}
 
 		const params = { ...request.params, arguments: choice.rest };
-		let result: CallToolResult;
+		const actedAs = (result: CallToolResult): CallToolResult =>
+			keepTag(result, {
+				...result,
+				content: [
+					...(Array.isArray(result.content) ? result.content : []),
+					{ type: "text" as const, text: `(acted as ${label})` },
+				],
+				_meta: {
+					...(result._meta ?? {}),
+					superset_account: choice.connectionId,
+				},
+			});
 		try {
-			result = vendorResult(
-				resolved,
-				await withRenewal(resolved, recordRejection, (held) =>
-					held.kind === "first-party"
-						? held.build.callTool(
-								params.name,
-								choice.rest,
-								held.build.credential(held.secrets),
-							)
-						: callUpstream(held, params, extra.signal, sessions),
+			return await withRenewal(resolved, recordRejection, (held) =>
+				orUpstreamFailure(held, extra.signal, async () =>
+					actedAs(
+						vendorResult(
+							held,
+							held.kind === "first-party"
+								? await held.build.callTool(
+										params.name,
+										choice.rest,
+										held.build.credential(held.secrets),
+									)
+								: await callUpstream(held, params, extra.signal, sessions),
+						),
+					),
 				),
 			);
 		} catch (error) {
 			if (!credentialRejected(error)) {
 				if (extra.signal.aborted) throw error;
-				return vendorResult(resolved, upstreamFailure(target.plugin, error));
+				return upstreamFailure(target.plugin, error);
 			}
 			layouts.delete(layoutKey(target));
 			const after = await target.resolve(choice.connectionId).catch(() => null);
@@ -690,15 +721,6 @@ function multiServer(
 					: `${target.connectorLabel} rejected ${label}. Ask the user to reconnect it, then retry.`,
 			);
 		}
-
-		return keepTag(result, {
-			...result,
-			content: [
-				...(Array.isArray(result.content) ? result.content : []),
-				{ type: "text" as const, text: `(acted as ${label})` },
-			],
-			_meta: { ...(result._meta ?? {}), superset_account: choice.connectionId },
-		});
 	});
 
 	return server;

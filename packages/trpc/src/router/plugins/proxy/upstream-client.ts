@@ -34,10 +34,10 @@ async function withScopeChallenge(response: Response): Promise<Response> {
 	const challenge = response.headers.get("www-authenticate") ?? "";
 	if (
 		response.status !== 403 ||
-		!/\berror="?insufficient_scope\b/i.test(challenge)
+		!/\berror\s*=\s*"?insufficient_scope\b/i.test(challenge)
 	)
 		return response;
-	const scope = /\bscope="([^"]*)"/i.exec(challenge)?.[1];
+	const scope = /\bscope\s*=\s*"([^"]*)"/i.exec(challenge)?.[1];
 	return Response.json(
 		{
 			error: "insufficient_scope",
