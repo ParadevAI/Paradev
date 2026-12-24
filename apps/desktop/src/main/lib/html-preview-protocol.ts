@@ -21,7 +21,7 @@ const FILE_POINTER_SCRIPT = `<script>window.addEventListener("pointerdown",()=>p
 function withFilePointerListener(html: string): string {
 	// Stay after the doctype to preserve standards mode. Only scan the prologue.
 	const opening =
-		/\s*(?:<!--[\s\S]*?-->|<!doctype\b[^>]*>|<(?:html|head)(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>)/iy;
+		/[\t\n\f\r ]*(?:<!--(?:-?>|[\s\S]*?--!?>)|<(?:\?|!(?!--))[^>]*>|<(?:html|head)(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>)/iy;
 	let offset = 0;
 	while (opening.test(html)) offset = opening.lastIndex;
 	return html.slice(0, offset) + FILE_POINTER_SCRIPT + html.slice(offset);

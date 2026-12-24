@@ -25,6 +25,8 @@ describe("htmlPreviewProtocolHandler", () => {
 	test.each([
 		'<!doctype html><html><head data-title="a > b">',
 		"<!-- License -->\n<!DOCTYPE html>",
+		'<?xml version="1.0"?>\n<!DOCTYPE html>',
+		"<!--><!---><!-- License --!><!doctype html>",
 	])("keeps %s before the listener and the file's own script restrictions after it", async (head) => {
 		const rest = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'"></head><body>Page</body></html>`;
 		const response = htmlPreviewProtocolHandler(
@@ -36,6 +38,14 @@ describe("htmlPreviewProtocolHandler", () => {
 			HTML_PREVIEW_POINTER_DOWN,
 		);
 		expect(body.endsWith(rest)).toBe(true);
+	});
+
+	test("an abruptly closed comment cannot put the listener inside a textarea", async () => {
+		const content = "<textarea>--></textarea><p>Example</p>";
+		const response = htmlPreviewProtocolHandler(
+			new Request(htmlPreviewUrl(`<!-->${content}`, "file")),
+		);
+		expect((await response.text()).endsWith(content)).toBe(true);
 	});
 
 	test("serves the document with the preview policy as a header", async () => {
