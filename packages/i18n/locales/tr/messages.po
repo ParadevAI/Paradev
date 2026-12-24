@@ -721,8 +721,11 @@ msgstr "tüm token'ların %{0} kadarı · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "toplam maliyetin %{0} kadarı · {1} token · * API liste fiyatlarıyla"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} kayıtlı oturumu artık kabul etmiyor. Ajanın devam edebilmesi için yeniden bağlayın."
+msgid "{account} is missing {permissions}"
+msgstr "{account} için {permissions} eksik"
+
+msgid "{account} is missing a permission"
+msgstr "{account} için bir izin eksik"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, one {# etkin} other {# etkin}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} o zaman başlar"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, one {# Dev} other {# Dev}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} bağlandı"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} hazır"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} kapalı. Ajanın kullanabilmesi için açın."
-
 msgid "{distance} ago"
 msgstr "{distance} önce"
 
@@ -1287,9 +1281,6 @@ msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında ba
 msgid "{n} from {from}"
 msgstr "{from} kaynağından {n}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} sohbet için çok eski"
-
 msgid "{name} accounts"
 msgstr "{name} hesapları"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} yerleşiktir ve kaldırılamaz"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} yerleşiktir ve değiştirilemez"
 
-msgid "{name} is installed"
-msgstr "{name} kurulu"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} eklenmedi"
@@ -1352,9 +1340,6 @@ msgstr "{name} uyanıyor…"
 
 msgid "{name} is working"
 msgstr "{name} çalışıyor"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} henüz kurulu değil"
 
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
@@ -2254,9 +2239,6 @@ msgstr "{0} hesabı ekle"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} öğesini çalışma alanına ekle"
-
-msgid "Add {displayName}"
-msgstr "{displayName} ekle"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} eklensin mi?"
@@ -3736,6 +3718,9 @@ msgstr "Görevleri otomatikleştirin"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
 
+msgid "Automatic installation requires macOS."
+msgstr "Otomatik kurulum için macOS gerekir."
+
 msgid "Automation"
 msgstr "Otomasyon"
 
@@ -4657,12 +4642,6 @@ msgstr "Sohbet arayüzü"
 
 msgid "Chat name"
 msgstr "Sohbet adı"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. Paradev sizin için güncelleyebilir."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. {name} sürümünüzü güncelleyip Yeniden dene'ye tıklayın."
 
 msgid "Chat not found"
 msgstr "Sohbet bulunamadı"
@@ -5697,12 +5676,6 @@ msgstr "{0} ile çakışıyor"
 msgid "Connect"
 msgstr "Bağla"
 
-msgid "Connect {account}"
-msgstr "{account} bağla"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} bağla"
-
 msgid "Connect {name}"
 msgstr "{name} bağla"
 
@@ -5792,6 +5765,9 @@ msgstr "Pull request'lerde çalışma alanı yerine kendi adınıza işlem yapma
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "{pluginLabel} hesabınızı bağlayın, ardından bu sayfayı yeniden yükleyin."
+
+msgid "Connect your {service} account to continue"
+msgstr "Devam etmek için {service} hesabını bağla"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace aboneliğinizi bağlayın"
@@ -6010,9 +5986,6 @@ msgstr "GitHub ile devam et"
 
 msgid "Continue with Google"
 msgstr "Google ile devam et"
-
-msgid "Continued"
-msgstr "Devam edildi"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Bir aracı oturumunu sürdürmek için sabitlenmiş bir çalışma alanı gerekir"
@@ -8167,9 +8140,6 @@ msgstr "GitHub bağlantısı kesilsin mi?"
 msgid "Disconnect Google?"
 msgstr "Google bağlantısı kesilsin mi?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Bağlantıyı istediğiniz zaman Eklentiler'den kesebilirsiniz."
-
 msgid "Disconnect Linear?"
 msgstr "Linear bağlantısı kesilsin mi?"
 
@@ -9826,9 +9796,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "İncelemeyi bitir"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "{account} oturum açma işlemini tarayıcınızda tamamlayın. Ardından ajan kendiliğinden devam eder."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "{agentLabel} oturum açma işlemini tarayıcınızda tamamlayın"
 
@@ -11168,9 +11135,6 @@ msgstr "Yalnızca birkaç ayda <0>on binlerce mühendis</0> Paradev'i birincil I
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Yerel çalışma alanlarında kodunuz ve ajan oturumlarınız makinenizde kalır. Bulut çalışma alanları bir sandbox içinde çalışır."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Manuel modda Paradev bu ajanın oturumunu açmaz. Betiğinizin yeniden oturum açmasını sağlayıp devam edin ya da ajan ayarlarından manuel modu kapatın."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Haftada beş gün San Francisco'da ofisten çalışıyoruz. Doğrudan kurucularla çalışırsınız."
 
@@ -11313,9 +11277,6 @@ msgstr "{0} inceleniyor"
 msgid "Install"
 msgstr "Kur"
 
-msgid "Install {displayName}"
-msgstr "{displayName} yükle"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} kurulsun mu?"
 
@@ -11327,9 +11288,6 @@ msgstr "Kur ve yeniden başlat"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradev uygulamasında bir eklenti yükleyin, her ajan onu kullanabilsin."
-
-msgid "Install and connect"
-msgstr "Yükle ve bağla"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools'u yükle"
@@ -11348,6 +11306,9 @@ msgstr "GitHub App'i kur"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI'yi yükle"
+
+msgid "Install it to continue"
+msgstr "Devam etmek için kur"
 
 msgid "Install it yourself"
 msgstr "Kendiniz kurun"
@@ -11422,9 +11383,6 @@ msgstr "Kurulum yolu"
 
 msgid "Installing"
 msgstr "Yükleniyor"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} yükleniyor"
 
 msgid "Installing..."
 msgstr "Kuruluyor..."
@@ -12843,6 +12801,9 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 
 msgid "Manual"
 msgstr "Elle"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Manuel mod açık. Betiğinizle oturum açtırın, sonra devam edin."
 
 msgid "Manual order"
 msgstr "Manuel sıralama"
@@ -14608,6 +14569,9 @@ msgstr "Kurulu değil · özel depolar ve pull request'ler için gerekli"
 msgid "Not installed · runs your chats and tasks"
 msgstr "Kurulu değil · sohbetlerinizi ve görevlerinizi çalıştırır"
 
+msgid "Not installed on this computer"
+msgstr "Bu bilgisayarda kurulu değil"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "Yüklü değil. Önce Eklentiler'den ekleyin."
 
@@ -15158,9 +15122,6 @@ msgstr "İnceleme durumunu, kontrolleri ve yorumları görmek için bir pull req
 
 msgid "Open actions menu"
 msgstr "Eylemler menüsünü aç"
-
-msgid "Open again"
-msgstr "Yeniden aç"
 
 msgid "Open agents in chat"
 msgstr "Ajanları sohbette aç"
@@ -16585,6 +16546,9 @@ msgstr "{plugin} eklentisi kurulu değil"
 msgid "Plugin marketplace"
 msgstr "Eklenti pazar yeri"
 
+msgid "Plugin settings"
+msgstr "Eklenti ayarları"
+
 msgid "Plugins"
 msgstr "Eklentiler"
 
@@ -17530,6 +17494,9 @@ msgstr "Çalışma alanı etkinliği okunuyor"
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
 
+msgid "Ready"
+msgstr "Hazır"
+
 msgid "Ready for review"
 msgstr "İncelemeye hazır"
 
@@ -17624,12 +17591,6 @@ msgstr "Önerilen boyut 256×256."
 msgid "Reconnect"
 msgstr "Yeniden bağlan"
 
-msgid "Reconnect {account}"
-msgstr "{account} yeniden bağla"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} yeniden bağla"
-
 msgid "Reconnect {name}"
 msgstr "{name} hesabını yeniden bağla"
 
@@ -17641,6 +17602,9 @@ msgstr "Linear'a yeniden bağlan"
 
 msgid "Reconnect required"
 msgstr "Yeniden bağlanmak gerekiyor"
+
+msgid "Reconnected"
+msgstr "Yeniden bağlandı"
 
 msgid "Reconnecting"
 msgstr "Yeniden bağlanılıyor"
@@ -17890,9 +17854,6 @@ msgstr "Simgeyi kaldır"
 
 msgid "Remove image"
 msgstr "Görseli kaldır"
-
-msgid "Remove it any time in Plugins."
-msgstr "İstediğiniz zaman Eklentiler'den kaldırabilirsiniz."
 
 msgid "Remove link"
 msgstr "Bağlantıyı kaldır"
@@ -20480,6 +20441,9 @@ msgstr "Oturum açma tamamlanmadı."
 msgid "Sign-in expired"
 msgstr "Oturum süresi doldu"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} oturumunun süresi doldu"
+
 msgid "Sign-in expired. Run"
 msgstr "Oturum süresi doldu. Bu host'ta bir terminalde"
 
@@ -20489,8 +20453,8 @@ msgstr "Oturum açılamadı"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Oturum açılamadı ({reason}). Lütfen tekrar deneyin."
 
-msgid "Sign-in rejected"
-msgstr "Oturum açma reddedildi"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} oturumu reddedildi"
 
 msgid "Sign-up completion"
 msgstr "Kayıt tamamlama"
@@ -21219,6 +21183,12 @@ msgstr "Tam erişim modunda bile sorar"
 
 msgid "Still can't reach the host."
 msgstr "Host'a hâlâ ulaşılamıyor."
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} hâlâ eksik. İzin verilmedi veya {service} içindeki rolün buna izin vermiyor."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Bir izin hâlâ eksik. İzin verilmedi veya {service} içindeki rolün buna izin vermiyor."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Hâlâ deneniyor. Başarısız olmaya devam ederse bunu arşivleyip yeni bir tane oluşturun."
@@ -21954,23 +21924,11 @@ msgstr "2026 bahsi"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Her ajanın bulutta çalışırken kullandığı hesap."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Hesap kullanım veya harcama sınırına ulaştığı için bu istek durduruldu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan veya yöneticinizden sınırı yükseltmesini isteyin ya da başka bir hesaba geçin."
-
 msgid "the active organization"
 msgstr "etkin kuruluş"
 
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "Ajan bunu {displayName} ile yapabilir. Yükleyin ve {account} hesabınızı bağlayın."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "Ajan bunu {displayName} ile yapabilir. Devam etmek için yükleyin."
-
-msgid "The agent can use {displayName} now."
-msgstr "Ajan artık {displayName} kullanabilir."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Ajan değişikliği test etmek için aynı bölmede tıklar ve yazar. Siz de izlersiniz."
@@ -21987,17 +21945,8 @@ msgstr "Ajanın oturumu kapalı"
 msgid "The agent lost this conversation"
 msgstr "Ajan bu konuşmayı kaybetti"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "Ajanın bu istek için {account} hesabınıza ihtiyacı var."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "Ajanın bu istek için {displayName} kullanabilmesi için {account} hesabınıza ihtiyacı var."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Ajan, bir görevi biletten farka kadar sahiplenir. İnsan tuş vuruşlarını değil, sonucu inceler. Dikkat, kod yazmaktan işi tanımlamaya ve değerlendirmeye kayar. Bir mühendis, yalıtılmış çalışma alanlarında aynı anda birkaç ajan çalıştırır."
-
-msgid "The agent picked up where it stopped."
-msgstr "Ajan kaldığı yerden devam etti."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Ajan son çalıştırmanın kaldığı yerden devam eder"
@@ -22640,9 +22589,6 @@ msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çal�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Bu sohbet {name} gerektirir. Paradev bunu sizin için kurabilir. Yaklaşık bir dakika sürer ve Mac'inizde başka hiçbir şey değişmez."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Konuşma bir terminalde devam ettiği için bu sohbet durdu."
@@ -23416,9 +23362,6 @@ msgstr "Farklı bir arama terimi veya başka bir yer deneyin."
 msgid "Try again"
 msgstr "Yeniden dene"
 
-msgid "Try again to start this chat."
-msgstr "Bu sohbeti başlatmak için yeniden deneyin."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Tekrar deneyin ya da bunu kapatıp sohbette Devam'a basın."
 
@@ -23455,11 +23398,11 @@ msgstr "Ayarlar → Genel bölümünden yeniden açabilirsiniz."
 msgid "Turn off"
 msgstr "Kapat"
 
+msgid "Turn on"
+msgstr "Aç"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
@@ -23470,14 +23413,14 @@ msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan
 msgid "turn the onboarding findings into a page"
 msgstr "onboarding bulgularını bir sayfaya dönüştür"
 
+msgid "Turned off"
+msgstr "Kapalı"
+
 msgid "Turned off because its files changed"
 msgstr "Dosyaları değiştiği için kapatıldı"
 
 msgid "Turning on"
 msgstr "Açılıyor"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} açılıyor"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24238,6 +24181,12 @@ msgstr "{version} sürümü kullanılabilir"
 msgid "Version {version} is the latest version."
 msgstr "{version} sürümü en son sürümdür."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "{version} sürümü çok eski. Sohbet için {minVersion} veya daha yeni bir sürüm gerekir."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "{version} sürümü çok eski. {minVersion} veya daha yeni bir sürüme güncelleyip yeniden deneyin."
+
 msgid "Version Control"
 msgstr "Sürüm kontrolü"
 
@@ -24377,6 +24326,9 @@ msgstr "Ses düzeyi"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Sınırın sıfırlanmasını bekleyin veya hesap değiştirin"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ajanları başlatmadan önce çalışma alanı kurulumunu bekle"
 
@@ -24397,11 +24349,11 @@ msgstr "Son dakikanın %{0} kadarı CPU beklemekle geçti"
 msgid "waiting for {0} and {1}…"
 msgstr "{0} ve {1} bekleniyor…"
 
-msgid "Waiting for {account}"
-msgstr "{account} bekleniyor"
-
 msgid "Waiting for {name}…"
 msgstr "{name} bekleniyor…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "{service} oturumu bekleniyor…"
 
 msgid "Waiting for a free slot…"
 msgstr "Boş yer bekleniyor…"
@@ -25332,9 +25284,6 @@ msgstr "{organization} kuruluşuna katılmaya davet edildiniz"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "{account} bağlantınızın süresi doldu. Ajanın devam edebilmesi için yeniden bağlayın."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Hesabınızı daha sonra Ayarlar → Bağlantılar bölümünden bağlayabilirsiniz"

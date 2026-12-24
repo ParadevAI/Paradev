@@ -1,0 +1,1 @@
+export { mcpToolOf } from "./mcpToolOf";

@@ -51,6 +51,8 @@ export type TranscriptRow =
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
+			/** A tool call that no turn or message of the user came after, so its card can still continue the chat. */
+			latest?: boolean;
 	  }
 	| { kind: "outbox"; key: string; groupStart: boolean; entry: OutboxEntry }
 	| {
@@ -210,7 +212,7 @@ export function transcriptRows(
 			unwrapLoneCall();
 			run = null;
 		};
-		const pushItem = (item: Item) => {
+		const pushItem = (item: Item, latest = false) => {
 			endRun();
 			const clientId =
 				item.kind === "user_message"
@@ -236,6 +238,7 @@ export function transcriptRows(
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
+				...(latest ? { latest } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
 		};
@@ -266,6 +269,9 @@ export function transcriptRows(
 			runAt = rows.length;
 			push(run);
 		};
+		const lastMessageAt = group.entries.findLastIndex(
+			(entry) => entry.kind === "item" && entry.item.kind === "user_message",
+		);
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
@@ -317,7 +323,7 @@ export function transcriptRows(
 				}
 				addTools(chunk, chunk, index);
 				chunk = [];
-				pushItem(tool);
+				pushItem(tool, group === groups.at(-1) && index > lastMessageAt);
 			}
 			addTools(chunk, chunk, index);
 		}

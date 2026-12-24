@@ -721,8 +721,11 @@ msgstr "{0}% toàn bộ token · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để agent có thể tiếp tục."
+msgid "{account} is missing {permissions}"
+msgstr "{account} thiếu {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} thiếu một quyền"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {# đang hoạt động}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} bắt đầu vào lúc đó"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# Dev}}"
 
-msgid "{displayName} is connected"
-msgstr "Đã kết nối {displayName}"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} đã sẵn sàng"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} đang tắt. Hãy bật để agent có thể dùng."
-
 msgid "{distance} ago"
 msgstr "{distance} trước"
 
@@ -1287,9 +1281,6 @@ msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần ch�
 msgid "{n} from {from}"
 msgstr "{n} từ {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} quá cũ để dùng chat"
-
 msgid "{name} accounts"
 msgstr "Tài khoản {name}"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} là tích hợp sẵn nên không thể gỡ"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} là tích hợp sẵn nên không thể thay thế"
 
-msgid "{name} is installed"
-msgstr "{name} đã được cài đặt"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} chưa được thêm"
@@ -1352,9 +1340,6 @@ msgstr "{name} đang khởi động…"
 
 msgid "{name} is working"
 msgstr "{name} đang làm việc"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} chưa được cài đặt"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -2254,9 +2239,6 @@ msgstr "Thêm tài khoản {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Thêm {0} vào workspace"
-
-msgid "Add {displayName}"
-msgstr "Thêm {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
@@ -3736,6 +3718,9 @@ msgstr "Tự động hóa tác vụ"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
 
+msgid "Automatic installation requires macOS."
+msgstr "Cần có macOS để cài đặt tự động."
+
 msgid "Automation"
 msgstr "Tự động hóa"
 
@@ -4657,12 +4642,6 @@ msgstr "Giao diện chat"
 
 msgid "Chat name"
 msgstr "Tên cuộc trò chuyện"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Chat cần phiên bản {minVersion} trở lên. Paradev có thể cập nhật giúp bạn."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Chat cần phiên bản {minVersion} trở lên. Hãy cập nhật {name} của bạn, rồi bấm Thử lại."
 
 msgid "Chat not found"
 msgstr "Không tìm thấy cuộc trò chuyện"
@@ -5697,12 +5676,6 @@ msgstr "Xung đột với {0}"
 msgid "Connect"
 msgstr "Kết nối"
 
-msgid "Connect {account}"
-msgstr "Kết nối {account}"
-
-msgid "Connect {displayName}"
-msgstr "Kết nối {displayName}"
-
 msgid "Connect {name}"
 msgstr "Kết nối {name}"
 
@@ -5792,6 +5765,9 @@ msgstr "Kết nối để thao tác với pull request dưới tên của bạn 
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Kết nối tài khoản {pluginLabel} của bạn, sau đó tải lại trang này."
+
+msgid "Connect your {service} account to continue"
+msgstr "Kết nối tài khoản {service} của bạn để tiếp tục"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Kết nối gói đăng ký AWS Marketplace của bạn"
@@ -6010,9 +5986,6 @@ msgstr "Tiếp tục với GitHub"
 
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
-
-msgid "Continued"
-msgstr "Đã tiếp tục"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
@@ -8167,9 +8140,6 @@ msgstr "Ngắt kết nối GitHub?"
 msgid "Disconnect Google?"
 msgstr "Ngắt kết nối Google?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Bạn có thể ngắt kết nối bất cứ lúc nào trong Plugin."
-
 msgid "Disconnect Linear?"
 msgstr "Ngắt kết nối Linear?"
 
@@ -9826,9 +9796,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Hoàn tất review"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Sau đó agent sẽ tự tiếp tục."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
 
@@ -11168,9 +11135,6 @@ msgstr "Chỉ trong vài tháng, <0>hàng chục nghìn kỹ sư</0> dùng Parad
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Trong workspace cục bộ, mã và phiên agent của bạn ở lại trên máy của bạn. Không gian làm việc đám mây chạy trong sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Ở chế độ thủ công, Paradev không đăng nhập cho agent này. Hãy để script của bạn đăng nhập lại rồi tiếp tục, hoặc tắt chế độ thủ công trong cài đặt agent."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Làm việc trực tiếp tại văn phòng San Francisco, năm ngày mỗi tuần. Bạn làm việc trực tiếp với các nhà sáng lập."
 
@@ -11313,9 +11277,6 @@ msgstr "Đang kiểm tra {0}"
 msgid "Install"
 msgstr "Cài đặt"
 
-msgid "Install {displayName}"
-msgstr "Cài đặt {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "Cài đặt {pluginLabel}?"
 
@@ -11327,9 +11288,6 @@ msgstr "Cài đặt & khởi động lại"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Cài plugin trong ứng dụng Paradev và mọi agent đều dùng được."
-
-msgid "Install and connect"
-msgstr "Cài đặt và kết nối"
 
 msgid "Install Command Line Tools"
 msgstr "Cài đặt Command Line Tools"
@@ -11348,6 +11306,9 @@ msgstr "Cài GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "Cài đặt để tiếp tục"
 
 msgid "Install it yourself"
 msgstr "Tự cài đặt"
@@ -11422,9 +11383,6 @@ msgstr "Cài đặt qua"
 
 msgid "Installing"
 msgstr "Đang cài đặt"
-
-msgid "Installing {displayName}"
-msgstr "Đang cài đặt {displayName}"
 
 msgid "Installing..."
 msgstr "Đang cài đặt..."
@@ -12843,6 +12801,9 @@ msgstr "Tài khoản agent được quản lý trong Orca. Hãy đăng nhập l�
 
 msgid "Manual"
 msgstr "Thủ công"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Chế độ thủ công đang bật. Hãy đăng nhập cho agent bằng script của bạn, rồi tiếp tục."
 
 msgid "Manual order"
 msgstr "Thứ tự thủ công"
@@ -14608,6 +14569,9 @@ msgstr "Chưa cài đặt · cần cho kho mã riêng tư và pull request"
 msgid "Not installed · runs your chats and tasks"
 msgstr "Chưa cài đặt · chạy các chat và tác vụ của bạn"
 
+msgid "Not installed on this computer"
+msgstr "Chưa được cài đặt trên máy tính này"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "Chưa cài đặt. Hãy thêm nó trong Plugin trước."
 
@@ -15158,9 +15122,6 @@ msgstr "Hãy mở một pull request để xem trạng thái review, check và b
 
 msgid "Open actions menu"
 msgstr "Mở menu hành động"
-
-msgid "Open again"
-msgstr "Mở lại"
 
 msgid "Open agents in chat"
 msgstr "Mở agent trong chat"
@@ -16585,6 +16546,9 @@ msgstr "Plugin {plugin} chưa được cài"
 msgid "Plugin marketplace"
 msgstr "Marketplace plugin"
 
+msgid "Plugin settings"
+msgstr "Cài đặt plugin"
+
 msgid "Plugins"
 msgstr "Plugin"
 
@@ -17530,6 +17494,9 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
+msgid "Ready"
+msgstr "Sẵn sàng"
+
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17624,12 +17591,6 @@ msgstr "Kích thước khuyến nghị 256×256."
 msgid "Reconnect"
 msgstr "Kết nối lại"
 
-msgid "Reconnect {account}"
-msgstr "Kết nối lại {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "Kết nối lại {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "Kết nối lại {name}"
 
@@ -17641,6 +17602,9 @@ msgstr "Kết nối lại Linear"
 
 msgid "Reconnect required"
 msgstr "Cần kết nối lại"
+
+msgid "Reconnected"
+msgstr "Đã kết nối lại"
 
 msgid "Reconnecting"
 msgstr "Đang kết nối lại"
@@ -17890,9 +17854,6 @@ msgstr "Gỡ biểu tượng"
 
 msgid "Remove image"
 msgstr "Xóa hình ảnh"
-
-msgid "Remove it any time in Plugins."
-msgstr "Bạn có thể gỡ bất cứ lúc nào trong Plugin."
 
 msgid "Remove link"
 msgstr "Xóa liên kết"
@@ -20480,6 +20441,9 @@ msgstr "Đăng nhập chưa hoàn tất."
 msgid "Sign-in expired"
 msgstr "Đăng nhập đã hết hạn"
 
+msgid "Sign-in expired for {account}"
+msgstr "Phiên đăng nhập của {account} đã hết hạn"
+
 msgid "Sign-in expired. Run"
 msgstr "Đăng nhập đã hết hạn. Hãy chạy"
 
@@ -20489,8 +20453,8 @@ msgstr "Đăng nhập thất bại"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Đăng nhập thất bại ({reason}). Vui lòng thử lại."
 
-msgid "Sign-in rejected"
-msgstr "Đăng nhập bị từ chối"
+msgid "Sign-in rejected for {account}"
+msgstr "Đăng nhập của {account} bị từ chối"
 
 msgid "Sign-up completion"
 msgstr "Tỷ lệ hoàn tất đăng ký"
@@ -21219,6 +21183,12 @@ msgstr "Vẫn hỏi ở chế độ Toàn quyền truy cập"
 
 msgid "Still can't reach the host."
 msgstr "Vẫn không thể kết nối tới host."
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Vẫn thiếu {permissions}. Quyền này chưa được cấp, hoặc vai trò của bạn trong {service} không cho phép."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Vẫn thiếu một quyền. Quyền này chưa được cấp, hoặc vai trò của bạn trong {service} không cho phép."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Vẫn đang thử. Nếu tiếp tục lỗi, hãy lưu trữ nó và tạo cái mới."
@@ -21954,23 +21924,11 @@ msgstr "Canh bạc 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Tài khoản mà mỗi agent dùng khi chạy trên đám mây."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu nên yêu cầu này đã dừng. Hãy chờ giới hạn được đặt lại, nhờ nhà cung cấp hoặc quản trị viên tăng giới hạn, hoặc chuyển sang tài khoản khác."
-
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"
 
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt và kết nối tài khoản {account} của bạn."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt để tiếp tục."
-
-msgid "The agent can use {displayName} now."
-msgstr "Agent giờ có thể dùng {displayName}."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
@@ -21987,17 +21945,8 @@ msgstr "Agent đã đăng xuất"
 msgid "The agent lost this conversation"
 msgstr "Agent đã mất cuộc trò chuyện này"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "Agent cần tài khoản {account} của bạn cho yêu cầu này."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "Agent cần tài khoản {account} của bạn để dùng {displayName} cho yêu cầu này."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent làm chủ một tác vụ từ ticket đến diff. Con người review kết quả, không phải từng thao tác gõ. Sự chú ý dịch từ viết code sang đặc tả công việc và đánh giá nó. Một kỹ sư chạy nhiều agent cùng lúc trong các workspace tách biệt."
-
-msgid "The agent picked up where it stopped."
-msgstr "Agent đã tiếp tục từ chỗ đã dừng."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent tiếp tục từ chỗ lần chạy trước dừng lại"
@@ -22640,9 +22589,6 @@ msgstr "Cuộc trò chuyện này dài nên chỉ hiển thị phần mới nh�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Cuộc trò chuyện này có thể đã bị xóa hoặc bạn không có quyền truy cập."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Chat này cần {name}. Paradev có thể cài đặt giúp bạn. Mất khoảng một phút và không có gì khác thay đổi trên máy Mac của bạn."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Cuộc trò chuyện này đã dừng vì nó được tiếp tục trong một terminal."
@@ -23416,9 +23362,6 @@ msgstr "Hãy thử từ khóa khác hoặc nơi khác."
 msgid "Try again"
 msgstr "Thử lại"
 
-msgid "Try again to start this chat."
-msgstr "Thử lại để bắt đầu chat này."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Thử lại, hoặc đóng cửa sổ này và nhấn Tiếp tục trong cuộc trò chuyện."
 
@@ -23455,11 +23398,11 @@ msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 msgid "Turn off"
 msgstr "Tắt"
 
+msgid "Turn on"
+msgstr "Bật"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
-
-msgid "Turn on {displayName}"
-msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
@@ -23470,14 +23413,14 @@ msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace
 msgid "turn the onboarding findings into a page"
 msgstr "biến kết quả nghiên cứu onboarding thành một trang"
 
+msgid "Turned off"
+msgstr "Đã tắt"
+
 msgid "Turned off because its files changed"
 msgstr "Đã tắt vì các tệp của tiện ích đã thay đổi"
 
 msgid "Turning on"
 msgstr "Đang bật"
-
-msgid "Turning on {displayName}"
-msgstr "Đang bật {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24238,6 +24181,12 @@ msgstr "Đã có phiên bản {version}"
 msgid "Version {version} is the latest version."
 msgstr "Phiên bản {version} là phiên bản mới nhất."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Phiên bản {version} quá cũ. Chat cần phiên bản {minVersion} trở lên."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Phiên bản {version} quá cũ. Hãy cập nhật lên {minVersion} trở lên, rồi thử lại."
+
 msgid "Version Control"
 msgstr "Quản lý phiên bản"
 
@@ -24377,6 +24326,9 @@ msgstr "Âm lượng"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Hãy chờ giới hạn được đặt lại, hoặc chuyển tài khoản"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
 
@@ -24397,11 +24349,11 @@ msgstr "Chờ CPU {0}% trong phút vừa qua"
 msgid "waiting for {0} and {1}…"
 msgstr "đang chờ {0} và {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Đang chờ {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Đang chờ {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Đang chờ đăng nhập {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Đang chờ chỗ trống…"
@@ -25332,9 +25284,6 @@ msgstr "Bạn được mời tham gia {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Kết nối {account} của bạn đã hết hạn. Hãy kết nối lại để agent có thể tiếp tục."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"

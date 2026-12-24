@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AgentMissingCard } from "./AgentMissingCard";
 
 const DETAIL =
@@ -27,8 +27,25 @@ export const Missing: Story = {};
 export const DetailsOpen: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Show details",
+			}),
+		);
 		await expect(await canvas.findByText(DETAIL)).toBeVisible();
+	},
+};
+
+export const MenuOpen: Story = {
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "More actions" }),
+		);
+		const codex = await within(document.body).findByRole("menuitem", {
+			name: "Codex",
+		});
+		await waitFor(() => expect(codex).toBeVisible());
 	},
 };
 
@@ -41,7 +58,9 @@ export const Installing: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await canvas.findByRole("button", { name: "Cancel" });
-		await expect(canvas.queryByRole("button", { name: "Details" })).toBeNull();
+		await expect(
+			canvas.queryByRole("button", { name: "More actions" }),
+		).toBeNull();
 	},
 };
 
