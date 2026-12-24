@@ -109,7 +109,7 @@ describe("pluginPermissionFailures", () => {
 		expect(failures.get("unnamed")?.[0]?.refused).toBe(true);
 	});
 
-	test("a failure is recovered once every tool that failed has worked after it in its turn", () => {
+	test("a failure is recovered once every tool that failed has worked after it", () => {
 		const CREATE = "mcp__autumn__createPlan";
 		const DELETE = "mcp__autumn__deletePlan";
 		const failed = (id: string, toolName: string, completedAtMs: number) =>
@@ -127,6 +127,10 @@ describe("pluginPermissionFailures", () => {
 			failuresOf(...calls.map((call): [string, ToolCall] => ["t1", call]))
 				.get("a")
 				?.map((failure) => failure.recovered);
+		const recoveredLater = failuresOf(
+			["t1", failed("a", CREATE, 100)],
+			["t2", worked("b", CREATE, 200)],
+		).get("a");
 		const failure = failed("a", CREATE, 100);
 
 		expect(recovered(failure)).toEqual([false]);
@@ -135,6 +139,7 @@ describe("pluginPermissionFailures", () => {
 		).toEqual([false]);
 		expect(recovered(failure, worked("b", CREATE, 200))).toEqual([true]);
 		expect(recovered(failure, worked("b", CREATE, 50))).toEqual([false]);
+		expect(recoveredLater?.[0]?.recovered).toBe(true);
 		expect(
 			recovered(failure, worked("b", CREATE, 200), failed("c", CREATE, 300)),
 		).toEqual([false]);

@@ -18,6 +18,8 @@ export type PluginPermissionRequest = Omit<PluginConnectRequest, "reason"> &
 		reason: "missing_permission";
 		/** A new login was refused the same permission. */
 		refused: boolean;
+		/** Every tool that failed worked again later in the chat. */
+		recovered: boolean;
 	};
 
 export type PluginCardRequest = PluginConnectRequest | PluginPermissionRequest;

@@ -26,6 +26,7 @@ import {
 } from "./components/PluginConnectCardView";
 import { useAutoContinue } from "./hooks/useAutoContinue";
 import { catalogPlugin } from "./utils/catalogPlugin";
+import { continuation } from "./utils/continuation";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
 import { permissionRequest } from "./utils/permissionRequest";
 import { requestSatisfied } from "./utils/requestSatisfied";
@@ -64,6 +65,7 @@ export function PluginConnectCard({
 	const slug = call.request?.connector ?? entry?.connector ?? null;
 	const actions = useTurnFailureActions();
 	const restartAndContinue = actions?.restartAndContinue;
+	const continueTask = actions?.continueTask;
 	const { install } = usePluginMutations();
 	const [startedHere, setStartedHere] = useState(false);
 	const [installing, setInstalling] = useState(false);
@@ -182,16 +184,18 @@ export function PluginConnectCard({
 		if (!open && !connected) setStartedHere(false);
 	};
 
+	const how = request ? continuation(request, connections) : null;
+	const goOn = how === "send" ? continueTask : how && restartAndContinue;
 	const onContinue = useCallback(() => {
-		if (!restartAndContinue) return;
+		if (!goOn) return;
 		setContinued(true);
-		void restartAndContinue().then((restarted) => {
-			if (!restarted) setContinued(false);
+		const started: unknown = goOn();
+		void Promise.resolve(started).then((restarted) => {
+			if (restarted === false) setContinued(false);
 		});
-	}, [restartAndContinue]);
+	}, [goOn]);
 
-	const canContinue =
-		becameSatisfied && Boolean(restartAndContinue) && !actions?.blocked;
+	const canContinue = becameSatisfied && Boolean(goOn) && !actions?.blocked;
 	useAutoContinue({ startedHere, latest, canContinue, onContinue });
 
 	if (!request) return !slug && !catalogLoading ? fallback : null;

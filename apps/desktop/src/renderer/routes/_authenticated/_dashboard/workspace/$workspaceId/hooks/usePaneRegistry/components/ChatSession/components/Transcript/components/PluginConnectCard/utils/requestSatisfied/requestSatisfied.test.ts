@@ -63,6 +63,7 @@ describe("requestSatisfied", () => {
 			failedAt: 5_000,
 			scopes: ["plans:write"],
 			refused: false,
+			recovered: false,
 		};
 		const granted = (id: string, grantedAt: number | null) => ({
 			...mine(id, false),

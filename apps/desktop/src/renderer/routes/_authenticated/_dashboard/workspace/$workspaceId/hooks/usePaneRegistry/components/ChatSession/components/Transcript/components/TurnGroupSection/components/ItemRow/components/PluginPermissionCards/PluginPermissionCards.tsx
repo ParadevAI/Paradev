@@ -17,7 +17,7 @@ export function PluginPermissionCards({
 			<PluginConnectCard
 				call={{ server: failure.server, request: null, permission: failure }}
 				fallback={null}
-				latest={latest && !failure.recovered}
+				latest={latest}
 			/>
 		</RailStep>
 	));
