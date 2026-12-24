@@ -7,6 +7,7 @@ import type {
 	CallToolRequest,
 	CallToolResult,
 } from "@modelcontextprotocol/sdk/types.js";
+import { waitUntil } from "@vercel/functions";
 import { credentialFetch } from "../manifest";
 import type { ResumableSession, UpstreamSessions } from "./upstream-sessions";
 
@@ -131,9 +132,11 @@ export async function callUpstream(
 	let stored = await sessions?.get(target.connectionId);
 	if (sessions && stored && openedByAnotherLogin(stored, grantedAt)) {
 		await sessions.drop(target.connectionId);
-		void upstreamClient(target, stored)
-			.then((old) => old.close())
-			.catch(() => {});
+		waitUntil(
+			upstreamClient(target, stored)
+				.then((old) => old.close())
+				.catch(() => {}),
+		);
 		stored = null;
 	}
 	if (sessions && stored) {
