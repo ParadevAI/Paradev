@@ -115,8 +115,11 @@ export function ChatRecovery({
 			busy={busy}
 			disabled={disabled}
 			onRespond={(action) =>
-				void run(t({ message: "Could not resume" }), () =>
-					chat.respondToUsageLimit(action),
+				void run(
+					action === "resume"
+						? t({ message: "Could not resume" })
+						: t({ message: "Something went wrong. Please try again." }),
+					() => chat.respondToUsageLimit(action),
 				)
 			}
 			onSwitch={(key) =>
