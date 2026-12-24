@@ -18,8 +18,22 @@ describe("htmlPreviewProtocolHandler", () => {
 		);
 		expect(response.status).toBe(200);
 		const body = await response.text();
-		expect(body.startsWith(html)).toBe(true);
-		expect(body.slice(html.length)).toContain(HTML_PREVIEW_POINTER_DOWN);
+		expect(body.endsWith(html)).toBe(true);
+		expect(body).toContain(HTML_PREVIEW_POINTER_DOWN);
+	});
+
+	test("installs the pane listener before a file's own script restrictions", async () => {
+		const head = "<!doctype html><html><head>";
+		const rest = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'"></head><body>Page</body></html>`;
+		const response = htmlPreviewProtocolHandler(
+			new Request(htmlPreviewUrl(head + rest, "file")),
+		);
+		const body = await response.text();
+		expect(body.startsWith(head)).toBe(true);
+		expect(body.slice(head.length, body.indexOf(rest))).toContain(
+			HTML_PREVIEW_POINTER_DOWN,
+		);
+		expect(body.endsWith(rest)).toBe(true);
 	});
 
 	test("serves the document with the preview policy as a header", async () => {

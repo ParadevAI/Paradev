@@ -6,6 +6,7 @@ import {
 	HTML_PREVIEW_SCHEME,
 	readHtmlPreviewUrl,
 } from "@superset/shared/html-preview";
+import { injectIntoHead } from "@superset/shared/usercontent";
 
 const DOCUMENT_HEADERS = {
 	"Content-Type": "text/html; charset=utf-8",
@@ -15,17 +16,18 @@ const DOCUMENT_HEADERS = {
 	"Cache-Control": "no-store",
 };
 
-// Add the listener after the size check so the full byte limit belongs to the file.
-const FILE_POINTER_SCRIPT = Buffer.from(
-	`<script>window.addEventListener("pointerdown",()=>parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*"),true);document.currentScript.remove()</script>`,
-);
+// The host listener must run before a file's own meta CSP can block inline scripts.
+const FILE_POINTER_SCRIPT = `<script>window.addEventListener("pointerdown",()=>parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*"),true);document.currentScript.remove()</script>`;
 
 /** Serve previews from their own origin so they do not inherit the renderer's policy. */
 export function htmlPreviewProtocolHandler(request: Request): Response {
 	const read = readHtmlPreviewUrl(request.url);
 	if (read.status === "ok") {
 		const body = read.isFile
-			? Buffer.concat([read.document, FILE_POINTER_SCRIPT])
+			? injectIntoHead(
+					new TextDecoder().decode(read.document),
+					FILE_POINTER_SCRIPT,
+				)
 			: read.document;
 		return new Response(body, {
 			status: 200,

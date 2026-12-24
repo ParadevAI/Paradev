@@ -102,7 +102,7 @@ export function injectHeadScriptTag(html: string, src: string): string {
 	return injectIntoHead(html, `<script src="${src}"></script>`);
 }
 
-function injectIntoHead(html: string, tag: string): string {
+export function injectIntoHead(html: string, tag: string): string {
 	const head = findHeadTag(html);
 	if (head) {
 		const at = head.index + head.length;
