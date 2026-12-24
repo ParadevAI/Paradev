@@ -721,8 +721,11 @@ msgstr "전체 토큰의 {0}% · 토큰 {1}개"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "전체 비용의 {0}% · 토큰 {1}개 · * API 정가 기준"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account}에서 저장된 로그인을 더 이상 허용하지 않습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
+msgid "{account} is missing {permissions}"
+msgstr "{account}에 {permissions} 권한이 없습니다"
+
+msgid "{account} is missing a permission"
+msgstr "{account}에 필요한 권한이 없습니다"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {#개 활성}}"
@@ -1106,24 +1109,6 @@ msgstr "{devName}이(가) 그때 시작합니다"
 
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {Dev #개}}"
-
-msgid "{displayName} is connected"
-msgstr "{displayName} 연결됨"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} 준비 완료"
-
-msgid "{displayName} is reconnected"
-msgstr "{displayName} 다시 연결됨"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName}이(가) 꺼져 있습니다. 에이전트가 사용할 수 있도록 켜세요."
-
-msgid "{displayName} needs more access"
-msgstr "{displayName}에 추가 액세스 권한이 필요합니다"
-
-msgid "{displayName} still needs more access"
-msgstr "{displayName}에 여전히 추가 액세스 권한이 필요합니다"
 
 msgid "{distance} ago"
 msgstr "{distance} 전"
@@ -2263,9 +2248,6 @@ msgstr "{0} 계정 추가"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0}을(를) 워크스페이스에 추가"
-
-msgid "Add {displayName}"
-msgstr "{displayName} 추가"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
@@ -5703,12 +5685,6 @@ msgstr "{0}과(와) 충돌"
 msgid "Connect"
 msgstr "연결"
 
-msgid "Connect {account}"
-msgstr "{account} 연결"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} 연결"
-
 msgid "Connect {name}"
 msgstr "{name} 연결"
 
@@ -5798,6 +5774,9 @@ msgstr "연결하면 워크스페이스가 아닌 본인 계정으로 풀 리퀘
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "{pluginLabel} 계정을 연결한 다음 이 페이지를 새로 고치세요."
+
+msgid "Connect your {service} account to continue"
+msgstr "계속하려면 {service} 계정을 연결하세요"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace 구독 연결"
@@ -6013,9 +5992,6 @@ msgstr "GitHub로 계속하기"
 
 msgid "Continue with Google"
 msgstr "Google로 계속하기"
-
-msgid "Continued"
-msgstr "이어서 진행함"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "에이전트 세션을 계속하려면 고정된 워크스페이스가 필요합니다"
@@ -8167,9 +8143,6 @@ msgstr "GitHub 연결을 해제할까요?"
 msgid "Disconnect Google?"
 msgstr "Google 연결을 해제할까요?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "플러그인에서 언제든지 연결을 해제할 수 있습니다."
-
 msgid "Disconnect Linear?"
 msgstr "Linear 연결을 해제할까요?"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "브라우저에서 {account} 로그인을 완료하세요. 완료하면 에이전트가 알아서 이어서 진행합니다."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
 
@@ -11310,9 +11280,6 @@ msgstr "{0} 검사 중"
 msgid "Install"
 msgstr "설치"
 
-msgid "Install {displayName}"
-msgstr "{displayName} 설치"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel}을(를) 설치할까요?"
 
@@ -11324,9 +11291,6 @@ msgstr "설치 후 재시작"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradev 앱에서 플러그인을 설치하면 모든 에이전트가 사용할 수 있습니다."
-
-msgid "Install and connect"
-msgstr "설치 및 연결"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools 설치"
@@ -11345,6 +11309,9 @@ msgstr "GitHub App 설치"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI 설치"
+
+msgid "Install it to continue"
+msgstr "계속하려면 설치하세요"
 
 msgid "Install it yourself"
 msgstr "직접 설치"
@@ -11419,9 +11386,6 @@ msgstr "설치 경로"
 
 msgid "Installing"
 msgstr "설치 중"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} 설치 중"
 
 msgid "Installing..."
 msgstr "설치 중..."
@@ -13157,12 +13121,6 @@ msgstr "인증 코드가 없습니다. 다시 실행하세요"
 
 msgid "Missing overview"
 msgstr "개요가 없음"
-
-msgid "Missing permission"
-msgstr "권한 부족"
-
-msgid "Missing permissions:"
-msgstr "부족한 권한:"
 
 msgid "Missing required authorization parameters."
 msgstr "필수 인증 매개변수가 없습니다."
@@ -15161,9 +15119,6 @@ msgstr "리뷰 상태, 검사, 코멘트를 보려면 풀 리퀘스트를 여세
 
 msgid "Open actions menu"
 msgstr "작업 메뉴 열기"
-
-msgid "Open again"
-msgstr "다시 열기"
 
 msgid "Open agents in chat"
 msgstr "에이전트를 채팅에서 열기"
@@ -17536,6 +17491,9 @@ msgstr "워크스페이스 활동 읽는 중"
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
 
+msgid "Ready"
+msgstr "준비됨"
+
 msgid "Ready for review"
 msgstr "리뷰 준비됨"
 
@@ -17630,12 +17588,6 @@ msgstr "권장 크기 256×256."
 msgid "Reconnect"
 msgstr "다시 연결"
 
-msgid "Reconnect {account}"
-msgstr "{account} 다시 연결"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} 다시 연결"
-
 msgid "Reconnect {name}"
 msgstr "{name} 다시 연결"
 
@@ -17647,6 +17599,9 @@ msgstr "Linear 다시 연결"
 
 msgid "Reconnect required"
 msgstr "다시 연결 필요"
+
+msgid "Reconnected"
+msgstr "다시 연결됨"
 
 msgid "Reconnecting"
 msgstr "다시 연결하는 중"
@@ -17896,9 +17851,6 @@ msgstr "아이콘 제거"
 
 msgid "Remove image"
 msgstr "이미지 제거"
-
-msgid "Remove it any time in Plugins."
-msgstr "플러그인에서 언제든지 제거할 수 있습니다."
 
 msgid "Remove link"
 msgstr "링크 제거"
@@ -20483,6 +20435,9 @@ msgstr "로그인이 완료되지 않았습니다."
 msgid "Sign-in expired"
 msgstr "로그인 만료됨"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} 로그인이 만료되었습니다"
+
 msgid "Sign-in expired. Run"
 msgstr "로그인이 만료되었습니다. 다음 명령을 실행하세요:"
 
@@ -20492,8 +20447,8 @@ msgstr "로그인 실패"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "로그인에 실패했습니다({reason}). 다시 시도해 주세요."
 
-msgid "Sign-in rejected"
-msgstr "로그인 거부됨"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} 로그인이 거부되었습니다"
 
 msgid "Sign-up completion"
 msgstr "가입 완료율"
@@ -21225,6 +21180,12 @@ msgstr "전체 액세스 모드에서도 확인을 요청합니다"
 
 msgid "Still can't reach the host."
 msgstr "아직 호스트에 연결할 수 없습니다."
+
+msgid "Still missing {permissions}. Your role in {service} may not allow it."
+msgstr "{permissions} 권한이 여전히 없습니다. {service}에서의 역할이 허용하지 않을 수 있습니다."
+
+msgid "Still missing a permission. Your role in {service} may not allow it."
+msgstr "권한이 여전히 부족합니다. {service}에서의 역할이 허용하지 않을 수 있습니다."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "계속 시도하는 중입니다. 계속 실패하면 보관하고 새로 만드세요."
@@ -21969,15 +21930,6 @@ msgstr "활성 조직"
 msgid "The address is unreachable"
 msgstr "이 주소에 연결할 수 없습니다"
 
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 설치하고 {account} 계정을 연결하세요."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 계속하려면 설치하세요."
-
-msgid "The agent can use {displayName} now."
-msgstr "이제 에이전트가 {displayName}을(를) 사용할 수 있습니다."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "에이전트가 같은 패널에서 클릭하고 입력하며 변경 사항을 테스트합니다. 그 과정을 지켜보세요."
 
@@ -21993,17 +21945,8 @@ msgstr "에이전트가 로그아웃되었습니다"
 msgid "The agent lost this conversation"
 msgstr "에이전트가 이 대화를 잃어버렸습니다"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "이 요청에는 에이전트에 {account} 계정이 필요합니다."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "이 요청에 {displayName}을(를) 사용하려면 에이전트에 {account} 계정이 필요합니다."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "에이전트가 티켓부터 차이까지 작업을 맡습니다. 사람은 키 입력이 아니라 결과를 리뷰합니다. 관심은 코드를 쓰는 데서 일을 명세하고 판단하는 데로 옮겨 갑니다. 엔지니어 한 명이 격리된 워크스페이스에서 여러 에이전트를 동시에 돌립니다."
-
-msgid "The agent picked up where it stopped."
-msgstr "에이전트가 멈춘 곳에서 이어서 진행했습니다."
 
 msgid "The agent picks up where the last run left off"
 msgstr "에이전트가 마지막 실행이 끝난 곳에서 이어갑니다"
@@ -23455,11 +23398,11 @@ msgstr "설정 → 일반에서 다시 켤 수 있습니다."
 msgid "Turn off"
 msgstr "끄기"
 
+msgid "Turn on"
+msgstr "켜기"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
@@ -23470,14 +23413,14 @@ msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이�
 msgid "turn the onboarding findings into a page"
 msgstr "온보딩 조사 결과를 페이지로 만들어 줘"
 
+msgid "Turned off"
+msgstr "꺼짐"
+
 msgid "Turned off because its files changed"
 msgstr "파일이 변경되어 꺼졌습니다"
 
 msgid "Turning on"
 msgstr "켜는 중"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} 켜는 중"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24394,11 +24337,11 @@ msgstr "지난 1분 중 {0}% 동안 CPU 대기"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}와 {1}을(를) 기다리는 중…"
 
-msgid "Waiting for {account}"
-msgstr "{account} 대기 중"
-
 msgid "Waiting for {name}…"
 msgstr "{name} 기다리는 중…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "{service} 로그인을 기다리는 중…"
 
 msgid "Waiting for a free slot…"
 msgstr "빈 자리를 기다리는 중…"
@@ -25265,9 +25208,6 @@ msgstr "계정을 연결하려면 조직에 속해 있어야 합니다."
 msgid "You need to be part of an organization to use integrations."
 msgstr "연동을 사용하려면 조직에 속해 있어야 합니다."
 
-msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
-msgstr "{account}을(를) 다시 연결했지만 권한이 여전히 부족합니다. 해당 서비스에서의 역할이 이를 허용하지 않을 수 있습니다. 그곳의 관리자에게 액세스 권한을 요청한 다음 다시 연결하세요."
-
 msgid "You should be a member of at least one team"
 msgstr "최소 한 개의 팀에 속해 있어야 합니다"
 
@@ -25332,15 +25272,6 @@ msgstr "{organization}에 초대되었습니다"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} account was reconnected after this error. The agent can try again."
-msgstr "이 오류 이후 {account} 계정이 다시 연결되었습니다. 에이전트가 다시 시도할 수 있습니다."
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "{account} 연결이 만료되었습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
-
-msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
-msgstr "{account} 연결은 작동하지만 에이전트에 필요한 권한이 없습니다. 다시 연결하고 {account}에서 요청하는 액세스를 승인하세요."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "계정은 나중에 설정 → 연결에서 연결할 수 있습니다"

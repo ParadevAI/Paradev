@@ -715,8 +715,11 @@ msgstr "{0}% усіх токенів · {1} токенів"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% загальної вартості · {1} токенів · * за базовими цінами API"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} більше не приймає збережений вхід. Підключіть знову, щоб агент міг продовжити."
+msgid "{account} is missing {permissions}"
+msgstr "Для {account} бракує {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "Для {account} бракує дозволу"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, one {# активний} few {# активні} many {# активних} other {# активного}}"
@@ -1100,24 +1103,6 @@ msgstr "{devName} почне в цей час"
 
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, one {# Dev} few {# Dev} many {# Dev} other {# Dev}}"
-
-msgid "{displayName} is connected"
-msgstr "{displayName} підключено"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} готовий"
-
-msgid "{displayName} is reconnected"
-msgstr "{displayName} знову підключено"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} вимкнено. Увімкніть його, щоб агент міг ним користуватися."
-
-msgid "{displayName} needs more access"
-msgstr "{displayName} потребує ширшого доступу"
-
-msgid "{displayName} still needs more access"
-msgstr "{displayName} досі потребує ширшого доступу"
 
 msgid "{distance} ago"
 msgstr "{distance} тому"
@@ -2257,9 +2242,6 @@ msgstr "Додати обліковий запис {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Додати {0} до робочого простору"
-
-msgid "Add {displayName}"
-msgstr "Додати {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
@@ -5697,12 +5679,6 @@ msgstr "Конфлікти з {0}"
 msgid "Connect"
 msgstr "Підключити"
 
-msgid "Connect {account}"
-msgstr "Підключити {account}"
-
-msgid "Connect {displayName}"
-msgstr "Підключити {displayName}"
-
 msgid "Connect {name}"
 msgstr "Підключити {name}"
 
@@ -5792,6 +5768,9 @@ msgstr "Підключіться, щоб працювати з пул-рекве
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Підключіть свій обліковий запис {pluginLabel}, а потім перезавантажте цю сторінку."
+
+msgid "Connect your {service} account to continue"
+msgstr "Щоб продовжити, підключіть обліковий запис {service}"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Підключіть підписку AWS Marketplace"
@@ -6007,9 +5986,6 @@ msgstr "Продовжити через GitHub"
 
 msgid "Continue with Google"
 msgstr "Продовжити через Google"
-
-msgid "Continued"
-msgstr "Продовжено"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Щоб продовжити сеанс агента, потрібен закріплений робочий простір"
@@ -8161,9 +8137,6 @@ msgstr "Від'єднати GitHub?"
 msgid "Disconnect Google?"
 msgstr "Від'єднати Google?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Відключити можна будь-коли в розділі «Плагіни»."
-
 msgid "Disconnect Linear?"
 msgstr "Від'єднати Linear?"
 
@@ -9820,9 +9793,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Завершити рев'ю"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Завершіть вхід у {account} у браузері. Після цього агент продовжить сам."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершіть вхід у {agentLabel} у браузері"
 
@@ -11304,9 +11274,6 @@ msgstr "Аналізуємо {0}"
 msgid "Install"
 msgstr "Встановити"
 
-msgid "Install {displayName}"
-msgstr "Встановити {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "Встановити {pluginLabel}?"
 
@@ -11318,9 +11285,6 @@ msgstr "Встановити й перезапустити"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Установіть плагін у застосунку Paradev, і його зможе використовувати будь-який агент."
-
-msgid "Install and connect"
-msgstr "Встановити й підключити"
 
 msgid "Install Command Line Tools"
 msgstr "Встановити Command Line Tools"
@@ -11339,6 +11303,9 @@ msgstr "Встановити GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "Встановити GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "Встановіть, щоб продовжити"
 
 msgid "Install it yourself"
 msgstr "Встановити самостійно"
@@ -11413,9 +11380,6 @@ msgstr "Встановлено через"
 
 msgid "Installing"
 msgstr "Встановлення"
-
-msgid "Installing {displayName}"
-msgstr "Встановлення {displayName}"
 
 msgid "Installing..."
 msgstr "Встановлення..."
@@ -13151,12 +13115,6 @@ msgstr "Відсутній код авторизації. Запустіть щ�
 
 msgid "Missing overview"
 msgstr "Огляд відсутній"
-
-msgid "Missing permission"
-msgstr "Бракує дозволу"
-
-msgid "Missing permissions:"
-msgstr "Відсутні дозволи:"
 
 msgid "Missing required authorization parameters."
 msgstr "Відсутні обов'язкові параметри авторизації."
@@ -15155,9 +15113,6 @@ msgstr "Відкрийте пул-реквест, щоб побачити ста
 
 msgid "Open actions menu"
 msgstr "Відкрити меню дій"
-
-msgid "Open again"
-msgstr "Відкрити знову"
 
 msgid "Open agents in chat"
 msgstr "Відкривати агентів у чаті"
@@ -17530,6 +17485,9 @@ msgstr "Читання активності робочого простору"
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
 
+msgid "Ready"
+msgstr "Готово"
+
 msgid "Ready for review"
 msgstr "Готово до рев'ю"
 
@@ -17624,12 +17582,6 @@ msgstr "Рекомендований розмір 256×256."
 msgid "Reconnect"
 msgstr "Підключитися знову"
 
-msgid "Reconnect {account}"
-msgstr "Перепідключити {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "Перепідключити {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "Повторно підключити {name}"
 
@@ -17641,6 +17593,9 @@ msgstr "Повторно підключити Linear"
 
 msgid "Reconnect required"
 msgstr "Потрібно повторно підключитися"
+
+msgid "Reconnected"
+msgstr "Знову підключено"
 
 msgid "Reconnecting"
 msgstr "Повторне підключення"
@@ -17890,9 +17845,6 @@ msgstr "Прибрати значок"
 
 msgid "Remove image"
 msgstr "Прибрати зображення"
-
-msgid "Remove it any time in Plugins."
-msgstr "Видалити можна будь-коли в розділі «Плагіни»."
 
 msgid "Remove link"
 msgstr "Прибрати посилання"
@@ -20477,6 +20429,9 @@ msgstr "Вхід не завершено."
 msgid "Sign-in expired"
 msgstr "Термін дії входу минув"
 
+msgid "Sign-in expired for {account}"
+msgstr "Термін входу минув: {account}"
+
 msgid "Sign-in expired. Run"
 msgstr "Термін дії входу минув. Виконайте"
 
@@ -20486,8 +20441,8 @@ msgstr "Не вдалося увійти"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Не вдалося увійти ({reason}). Спробуйте ще раз."
 
-msgid "Sign-in rejected"
-msgstr "Вхід відхилено"
+msgid "Sign-in rejected for {account}"
+msgstr "Вхід відхилено: {account}"
 
 msgid "Sign-up completion"
 msgstr "Частка завершених реєстрацій"
@@ -21219,6 +21174,12 @@ msgstr "Запитує навіть у режимі «Повний доступ�
 
 msgid "Still can't reach the host."
 msgstr "Хост досі недоступний."
+
+msgid "Still missing {permissions}. Your role in {service} may not allow it."
+msgstr "Досі бракує {permissions}. Можливо, ваша роль у {service} цього не дозволяє."
+
+msgid "Still missing a permission. Your role in {service} may not allow it."
+msgstr "Досі бракує дозволу. Можливо, ваша роль у {service} цього не дозволяє."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ще пробуємо. Якщо не вдасться, архівуйте його й створіть новий."
@@ -21963,15 +21924,6 @@ msgstr "активна організація"
 msgid "The address is unreachable"
 msgstr "Адреса недоступна"
 
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "Агент може зробити це за допомогою {displayName}. Встановіть його та підключіть обліковий запис {account}."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "Агент може зробити це за допомогою {displayName}. Встановіть його, щоб продовжити."
-
-msgid "The agent can use {displayName} now."
-msgstr "Тепер агент може використовувати {displayName}."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент клацає й вводить текст у тій самій панелі, щоб перевірити зміну. Ви бачите все наживо."
 
@@ -21987,17 +21939,8 @@ msgstr "Агент вийшов із системи"
 msgid "The agent lost this conversation"
 msgstr "Агент втратив цю розмову"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "Для цього запиту агенту потрібен ваш обліковий запис {account}."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "Агенту потрібен ваш обліковий запис {account}, щоб використати {displayName} для цього запиту."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Агент веде завдання від тікета до diff. Людина перевіряє результат, а не натискання клавіш. Увага зміщується з написання коду на постановку завдань та оцінку результату. Один інженер запускає кількох агентів одночасно в ізольованих робочих просторах."
-
-msgid "The agent picked up where it stopped."
-msgstr "Агент продовжив з місця, де зупинився."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Агент продовжує з того місця, де зупинився останній запуск"
@@ -23449,11 +23392,11 @@ msgstr "Його можна знову ввімкнути в розділі «Н
 msgid "Turn off"
 msgstr "Вимкнути"
 
+msgid "Turn on"
+msgstr "Увімкнути"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Увімкніть «Дозволити віддалений доступ до цього пристрою через релей»"
-
-msgid "Turn on {displayName}"
-msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
@@ -23464,14 +23407,14 @@ msgstr "Перетворюйте розмови в Slack на завдання, 
 msgid "turn the onboarding findings into a page"
 msgstr "перетвори висновки з онбордингу на сторінку"
 
+msgid "Turned off"
+msgstr "Вимкнено"
+
 msgid "Turned off because its files changed"
 msgstr "Вимкнено, бо його файли змінилися"
 
 msgid "Turning on"
 msgstr "Увімкнення"
-
-msgid "Turning on {displayName}"
-msgstr "Увімкнення {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24388,11 +24331,11 @@ msgstr "Очікування CPU {0}% останньої хвилини"
 msgid "waiting for {0} and {1}…"
 msgstr "чекаємо на {0} і {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Очікування {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Очікування {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Очікування входу в {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Очікування вільного місця…"
@@ -25259,9 +25202,6 @@ msgstr "Щоб підключати облікові записи, потріб�
 msgid "You need to be part of an organization to use integrations."
 msgstr "Щоб використовувати інтеграції, потрібно бути учасником організації."
 
-msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
-msgstr "Ви перепідключили {account}, але дозволу досі немає. Можливо, ваша роль там цього не дозволяє. Попросіть доступ в адміністратора сервісу, а потім підключіть знову."
-
 msgid "You should be a member of at least one team"
 msgstr "Ви маєте бути учасником принаймні однієї команди"
 
@@ -25326,15 +25266,6 @@ msgstr "Вас запрошено приєднатися до {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} account was reconnected after this error. The agent can try again."
-msgstr "Ваш обліковий запис {account} перепідключено після цієї помилки. Агент може спробувати ще раз."
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Термін підключення до {account} минув. Підключіть знову, щоб агент міг продовжити."
-
-msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
-msgstr "Підключення до {account} працює, але йому бракує дозволу, потрібного агенту. Підключіть знову та схваліть доступ, який запитає {account}."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Обліковий запис можна підключити пізніше в «Налаштування → Підключення»"

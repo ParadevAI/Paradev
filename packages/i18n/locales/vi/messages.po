@@ -721,8 +721,11 @@ msgstr "{0}% toàn bộ token · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để agent có thể tiếp tục."
+msgid "{account} is missing {permissions}"
+msgstr "{account} thiếu {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} thiếu một quyền"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {# đang hoạt động}}"
@@ -1106,24 +1109,6 @@ msgstr "{devName} bắt đầu vào lúc đó"
 
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# Dev}}"
-
-msgid "{displayName} is connected"
-msgstr "Đã kết nối {displayName}"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} đã sẵn sàng"
-
-msgid "{displayName} is reconnected"
-msgstr "Đã kết nối lại {displayName}"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} đang tắt. Hãy bật để agent có thể dùng."
-
-msgid "{displayName} needs more access"
-msgstr "{displayName} cần thêm quyền truy cập"
-
-msgid "{displayName} still needs more access"
-msgstr "{displayName} vẫn cần thêm quyền truy cập"
 
 msgid "{distance} ago"
 msgstr "{distance} trước"
@@ -2263,9 +2248,6 @@ msgstr "Thêm tài khoản {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Thêm {0} vào workspace"
-
-msgid "Add {displayName}"
-msgstr "Thêm {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
@@ -5703,12 +5685,6 @@ msgstr "Xung đột với {0}"
 msgid "Connect"
 msgstr "Kết nối"
 
-msgid "Connect {account}"
-msgstr "Kết nối {account}"
-
-msgid "Connect {displayName}"
-msgstr "Kết nối {displayName}"
-
 msgid "Connect {name}"
 msgstr "Kết nối {name}"
 
@@ -5798,6 +5774,9 @@ msgstr "Kết nối để thao tác với pull request dưới tên của bạn 
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Kết nối tài khoản {pluginLabel} của bạn, sau đó tải lại trang này."
+
+msgid "Connect your {service} account to continue"
+msgstr "Kết nối tài khoản {service} của bạn để tiếp tục"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Kết nối gói đăng ký AWS Marketplace của bạn"
@@ -6013,9 +5992,6 @@ msgstr "Tiếp tục với GitHub"
 
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
-
-msgid "Continued"
-msgstr "Đã tiếp tục"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
@@ -8167,9 +8143,6 @@ msgstr "Ngắt kết nối GitHub?"
 msgid "Disconnect Google?"
 msgstr "Ngắt kết nối Google?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Bạn có thể ngắt kết nối bất cứ lúc nào trong Plugin."
-
 msgid "Disconnect Linear?"
 msgstr "Ngắt kết nối Linear?"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Hoàn tất review"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Sau đó agent sẽ tự tiếp tục."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
 
@@ -11310,9 +11280,6 @@ msgstr "Đang kiểm tra {0}"
 msgid "Install"
 msgstr "Cài đặt"
 
-msgid "Install {displayName}"
-msgstr "Cài đặt {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "Cài đặt {pluginLabel}?"
 
@@ -11324,9 +11291,6 @@ msgstr "Cài đặt & khởi động lại"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Cài plugin trong ứng dụng Paradev và mọi agent đều dùng được."
-
-msgid "Install and connect"
-msgstr "Cài đặt và kết nối"
 
 msgid "Install Command Line Tools"
 msgstr "Cài đặt Command Line Tools"
@@ -11345,6 +11309,9 @@ msgstr "Cài GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "Cài đặt để tiếp tục"
 
 msgid "Install it yourself"
 msgstr "Tự cài đặt"
@@ -11419,9 +11386,6 @@ msgstr "Cài đặt qua"
 
 msgid "Installing"
 msgstr "Đang cài đặt"
-
-msgid "Installing {displayName}"
-msgstr "Đang cài đặt {displayName}"
 
 msgid "Installing..."
 msgstr "Đang cài đặt..."
@@ -13157,12 +13121,6 @@ msgstr "Thiếu mã cấp quyền. Hãy chạy lại"
 
 msgid "Missing overview"
 msgstr "Thiếu tổng quan"
-
-msgid "Missing permission"
-msgstr "Thiếu quyền"
-
-msgid "Missing permissions:"
-msgstr "Các quyền còn thiếu:"
 
 msgid "Missing required authorization parameters."
 msgstr "Thiếu tham số cấp quyền bắt buộc."
@@ -15161,9 +15119,6 @@ msgstr "Hãy mở một pull request để xem trạng thái review, check và b
 
 msgid "Open actions menu"
 msgstr "Mở menu hành động"
-
-msgid "Open again"
-msgstr "Mở lại"
 
 msgid "Open agents in chat"
 msgstr "Mở agent trong chat"
@@ -17536,6 +17491,9 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
+msgid "Ready"
+msgstr "Sẵn sàng"
+
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17630,12 +17588,6 @@ msgstr "Kích thước khuyến nghị 256×256."
 msgid "Reconnect"
 msgstr "Kết nối lại"
 
-msgid "Reconnect {account}"
-msgstr "Kết nối lại {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "Kết nối lại {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "Kết nối lại {name}"
 
@@ -17647,6 +17599,9 @@ msgstr "Kết nối lại Linear"
 
 msgid "Reconnect required"
 msgstr "Cần kết nối lại"
+
+msgid "Reconnected"
+msgstr "Đã kết nối lại"
 
 msgid "Reconnecting"
 msgstr "Đang kết nối lại"
@@ -17896,9 +17851,6 @@ msgstr "Gỡ biểu tượng"
 
 msgid "Remove image"
 msgstr "Xóa hình ảnh"
-
-msgid "Remove it any time in Plugins."
-msgstr "Bạn có thể gỡ bất cứ lúc nào trong Plugin."
 
 msgid "Remove link"
 msgstr "Xóa liên kết"
@@ -20483,6 +20435,9 @@ msgstr "Đăng nhập chưa hoàn tất."
 msgid "Sign-in expired"
 msgstr "Đăng nhập đã hết hạn"
 
+msgid "Sign-in expired for {account}"
+msgstr "Phiên đăng nhập của {account} đã hết hạn"
+
 msgid "Sign-in expired. Run"
 msgstr "Đăng nhập đã hết hạn. Hãy chạy"
 
@@ -20492,8 +20447,8 @@ msgstr "Đăng nhập thất bại"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Đăng nhập thất bại ({reason}). Vui lòng thử lại."
 
-msgid "Sign-in rejected"
-msgstr "Đăng nhập bị từ chối"
+msgid "Sign-in rejected for {account}"
+msgstr "Đăng nhập của {account} bị từ chối"
 
 msgid "Sign-up completion"
 msgstr "Tỷ lệ hoàn tất đăng ký"
@@ -21225,6 +21180,12 @@ msgstr "Vẫn hỏi ở chế độ Toàn quyền truy cập"
 
 msgid "Still can't reach the host."
 msgstr "Vẫn không thể kết nối tới host."
+
+msgid "Still missing {permissions}. Your role in {service} may not allow it."
+msgstr "Vẫn thiếu {permissions}. Vai trò của bạn trong {service} có thể không cho phép."
+
+msgid "Still missing a permission. Your role in {service} may not allow it."
+msgstr "Vẫn thiếu một quyền. Vai trò của bạn trong {service} có thể không cho phép."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Vẫn đang thử. Nếu tiếp tục lỗi, hãy lưu trữ nó và tạo cái mới."
@@ -21969,15 +21930,6 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt và kết nối tài khoản {account} của bạn."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt để tiếp tục."
-
-msgid "The agent can use {displayName} now."
-msgstr "Agent giờ có thể dùng {displayName}."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
 
@@ -21993,17 +21945,8 @@ msgstr "Agent đã đăng xuất"
 msgid "The agent lost this conversation"
 msgstr "Agent đã mất cuộc trò chuyện này"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "Agent cần tài khoản {account} của bạn cho yêu cầu này."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "Agent cần tài khoản {account} của bạn để dùng {displayName} cho yêu cầu này."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent làm chủ một tác vụ từ ticket đến diff. Con người review kết quả, không phải từng thao tác gõ. Sự chú ý dịch từ viết code sang đặc tả công việc và đánh giá nó. Một kỹ sư chạy nhiều agent cùng lúc trong các workspace tách biệt."
-
-msgid "The agent picked up where it stopped."
-msgstr "Agent đã tiếp tục từ chỗ đã dừng."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent tiếp tục từ chỗ lần chạy trước dừng lại"
@@ -23455,11 +23398,11 @@ msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 msgid "Turn off"
 msgstr "Tắt"
 
+msgid "Turn on"
+msgstr "Bật"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
-
-msgid "Turn on {displayName}"
-msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
@@ -23470,14 +23413,14 @@ msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace
 msgid "turn the onboarding findings into a page"
 msgstr "biến kết quả nghiên cứu onboarding thành một trang"
 
+msgid "Turned off"
+msgstr "Đã tắt"
+
 msgid "Turned off because its files changed"
 msgstr "Đã tắt vì các tệp của tiện ích đã thay đổi"
 
 msgid "Turning on"
 msgstr "Đang bật"
-
-msgid "Turning on {displayName}"
-msgstr "Đang bật {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24394,11 +24337,11 @@ msgstr "Chờ CPU {0}% trong phút vừa qua"
 msgid "waiting for {0} and {1}…"
 msgstr "đang chờ {0} và {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Đang chờ {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Đang chờ {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Đang chờ đăng nhập {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Đang chờ chỗ trống…"
@@ -25265,9 +25208,6 @@ msgstr "Bạn cần thuộc về một tổ chức để kết nối tài khoả
 msgid "You need to be part of an organization to use integrations."
 msgstr "Bạn cần thuộc một tổ chức để dùng tích hợp."
 
-msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
-msgstr "Bạn đã kết nối lại {account} nhưng vẫn thiếu quyền. Vai trò của bạn ở đó có thể không cho phép. Hãy xin quyền truy cập từ quản trị viên ở đó rồi kết nối lại."
-
 msgid "You should be a member of at least one team"
 msgstr "Bạn phải là thành viên của ít nhất một nhóm"
 
@@ -25332,15 +25272,6 @@ msgstr "Bạn được mời tham gia {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} account was reconnected after this error. The agent can try again."
-msgstr "Tài khoản {account} của bạn đã được kết nối lại sau lỗi này. Agent có thể thử lại."
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Kết nối {account} của bạn đã hết hạn. Hãy kết nối lại để agent có thể tiếp tục."
-
-msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
-msgstr "Kết nối {account} của bạn vẫn hoạt động nhưng thiếu một quyền mà agent cần. Hãy kết nối lại và chấp thuận quyền truy cập mà {account} yêu cầu."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"

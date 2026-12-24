@@ -49,7 +49,7 @@ const card = (canvasElement: HTMLElement) =>
 export const NotConnected: Story = {
 	play: async ({ args, canvasElement }) => {
 		const connect = within(canvasElement).getByRole("button", {
-			name: i18n._(msg({ message: "Connect Linear" })),
+			name: i18n._(msg({ message: "Connect" })),
 		});
 		await expectReachableByTab(connect, 3);
 		await userEvent.keyboard("{Enter}");
@@ -66,7 +66,7 @@ export const NotInstalled: Story = {
 	play: async ({ args, canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", {
-				name: i18n._(msg({ message: "Install and connect" })),
+				name: i18n._(msg({ message: "Install" })),
 			}),
 		);
 		await expect(args.onConnect).toHaveBeenCalledOnce();
@@ -89,7 +89,7 @@ export const Installing: Story = {
 		).toBeDisabled();
 		await expect(
 			view.queryByRole("button", {
-				name: i18n._(msg({ message: "Open again" })),
+				name: i18n._(msg({ message: "Reopen" })),
 			}),
 		).toBeNull();
 	},
@@ -100,7 +100,7 @@ export const TurnedOff: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).getByRole("button", {
-				name: i18n._(msg({ message: "Turn on Sentry" })),
+				name: i18n._(msg({ message: "Turn on" })),
 			}),
 		).toBeVisible();
 	},
@@ -120,7 +120,7 @@ export const MissingPermission: Story = {
 		const view = within(canvasElement);
 		await userEvent.click(
 			view.getByRole("button", {
-				name: i18n._(msg({ message: "Reconnect Autumn" })),
+				name: i18n._(msg({ message: "Reconnect" })),
 			}),
 		);
 		await expect(args.onConnect).toHaveBeenCalledOnce();
@@ -169,7 +169,7 @@ export const Waiting: Story = {
 	play: async ({ args, canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", {
-				name: i18n._(msg({ message: "Open again" })),
+				name: i18n._(msg({ message: "Reopen" })),
 			}),
 		);
 		await expect(args.onConnect).toHaveBeenCalledOnce();

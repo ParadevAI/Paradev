@@ -721,8 +721,11 @@ msgstr "全トークンの{0}% · {1}トークン"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "総コストの{0}% · {1}トークン · * API定価換算"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} は保存済みのサインインを受け付けなくなりました。エージェントが続行できるよう再接続してください。"
+msgid "{account} is missing {permissions}"
+msgstr "{account} に {permissions} がありません"
+
+msgid "{account} is missing a permission"
+msgstr "{account} に必要な権限がありません"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {有効 #}}"
@@ -1106,24 +1109,6 @@ msgstr "{devName} はその時刻に開始します"
 
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# Devs}}"
-
-msgid "{displayName} is connected"
-msgstr "{displayName} に接続済み"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} の準備ができました"
-
-msgid "{displayName} is reconnected"
-msgstr "{displayName} に再接続済み"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} はオフになっています。エージェントが使えるようにオンにしてください。"
-
-msgid "{displayName} needs more access"
-msgstr "{displayName} には追加のアクセス権が必要です"
-
-msgid "{displayName} still needs more access"
-msgstr "{displayName} にはまだ追加のアクセス権が必要です"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -2263,9 +2248,6 @@ msgstr "{0}アカウントを追加"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} をワークスペースに追加"
-
-msgid "Add {displayName}"
-msgstr "{displayName} を追加"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} を追加しますか？"
@@ -5703,12 +5685,6 @@ msgstr "{0} とコンフリクトしています"
 msgid "Connect"
 msgstr "接続"
 
-msgid "Connect {account}"
-msgstr "{account} を接続"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} を接続"
-
 msgid "Connect {name}"
 msgstr "{name} を接続"
 
@@ -5798,6 +5774,9 @@ msgstr "接続すると、ワークスペースではなく自分としてプル
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "{pluginLabel} アカウントを接続してから、このページを再読み込みしてください。"
+
+msgid "Connect your {service} account to continue"
+msgstr "続行するには {service} アカウントを接続してください"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを接続"
@@ -6013,9 +5992,6 @@ msgstr "GitHubで続行"
 
 msgid "Continue with Google"
 msgstr "Googleで続行"
-
-msgid "Continued"
-msgstr "続行済み"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "エージェントセッションを継続するには、ワークスペースをピン留めする必要があります"
@@ -8167,9 +8143,6 @@ msgstr "GitHubの接続を解除しますか?"
 msgid "Disconnect Google?"
 msgstr "Googleの接続を解除しますか?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "プラグインからいつでも接続を解除できます。"
-
 msgid "Disconnect Linear?"
 msgstr "Linearの接続を解除しますか?"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "レビューを完了"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "ブラウザで {account} へのサインインを完了してください。完了するとエージェントが自動で再開します。"
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
 
@@ -11310,9 +11280,6 @@ msgstr "{0}を検査中"
 msgid "Install"
 msgstr "インストール"
 
-msgid "Install {displayName}"
-msgstr "{displayName} をインストール"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} をインストールしますか？"
 
@@ -11324,9 +11291,6 @@ msgstr "インストールして再起動"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradevアプリでプラグインをインストールすると、すべてのエージェントが使えます。"
-
-msgid "Install and connect"
-msgstr "インストールして接続"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Toolsをインストール"
@@ -11345,6 +11309,9 @@ msgstr "GitHub Appをインストール"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI をインストール"
+
+msgid "Install it to continue"
+msgstr "続行するにはインストールしてください"
 
 msgid "Install it yourself"
 msgstr "自分でインストール"
@@ -11419,9 +11386,6 @@ msgstr "インストール方法"
 
 msgid "Installing"
 msgstr "インストール中"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} をインストール中"
 
 msgid "Installing..."
 msgstr "インストール中..."
@@ -13157,12 +13121,6 @@ msgstr "認可コードがありません。再実行してください"
 
 msgid "Missing overview"
 msgstr "概要が不足"
-
-msgid "Missing permission"
-msgstr "権限不足"
-
-msgid "Missing permissions:"
-msgstr "不足している権限:"
 
 msgid "Missing required authorization parameters."
 msgstr "必要な認可パラメーターがありません。"
@@ -15161,9 +15119,6 @@ msgstr "プルリクエストを開くと、レビュー状態、チェック、
 
 msgid "Open actions menu"
 msgstr "アクションメニューを開く"
-
-msgid "Open again"
-msgstr "もう一度開く"
 
 msgid "Open agents in chat"
 msgstr "エージェントをチャットで開く"
@@ -17536,6 +17491,9 @@ msgstr "ワークスペースのアクティビティを読み取り中"
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
 
+msgid "Ready"
+msgstr "準備完了"
+
 msgid "Ready for review"
 msgstr "レビュー可能"
 
@@ -17630,12 +17588,6 @@ msgstr "推奨サイズは256×256です。"
 msgid "Reconnect"
 msgstr "再接続"
 
-msgid "Reconnect {account}"
-msgstr "{account} を再接続"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} を再接続"
-
 msgid "Reconnect {name}"
 msgstr "{name} を再接続"
 
@@ -17647,6 +17599,9 @@ msgstr "Linearを再接続"
 
 msgid "Reconnect required"
 msgstr "再接続が必要です"
+
+msgid "Reconnected"
+msgstr "再接続済み"
 
 msgid "Reconnecting"
 msgstr "再接続中"
@@ -17896,9 +17851,6 @@ msgstr "アイコンを削除"
 
 msgid "Remove image"
 msgstr "画像を削除"
-
-msgid "Remove it any time in Plugins."
-msgstr "プラグインからいつでも削除できます。"
 
 msgid "Remove link"
 msgstr "リンクを削除"
@@ -20483,6 +20435,9 @@ msgstr "サインインが完了しませんでした。"
 msgid "Sign-in expired"
 msgstr "サインインの期限切れ"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} のサインインの有効期限が切れました"
+
 msgid "Sign-in expired. Run"
 msgstr "サインインの期限切れ。次を実行:"
 
@@ -20492,8 +20447,8 @@ msgstr "サインインに失敗しました"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "サインインに失敗しました（{reason}）。もう一度お試しください。"
 
-msgid "Sign-in rejected"
-msgstr "サインインが拒否されました"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} のサインインが拒否されました"
 
 msgid "Sign-up completion"
 msgstr "登録完了率"
@@ -21225,6 +21180,12 @@ msgstr "フルアクセスでも確認が必要です"
 
 msgid "Still can't reach the host."
 msgstr "ホストにまだ接続できません。"
+
+msgid "Still missing {permissions}. Your role in {service} may not allow it."
+msgstr "{permissions} がまだありません。{service} でのあなたのロールでは許可されていない可能性があります。"
+
+msgid "Still missing a permission. Your role in {service} may not allow it."
+msgstr "権限がまだ不足しています。{service} でのあなたのロールでは許可されていない可能性があります。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "再試行しています。失敗が続く場合は、アーカイブして新しく作成してください。"
@@ -21969,15 +21930,6 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "エージェントは {displayName} でこれを行えます。インストールして {account} アカウントを接続してください。"
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "エージェントは {displayName} でこれを行えます。続けるにはインストールしてください。"
-
-msgid "The agent can use {displayName} now."
-msgstr "エージェントが {displayName} を使えるようになりました。"
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
 
@@ -21993,17 +21945,8 @@ msgstr "エージェントがサインアウトしています"
 msgid "The agent lost this conversation"
 msgstr "エージェントがこの会話を失いました"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "このリクエストには、エージェントにあなたの {account} アカウントが必要です。"
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "このリクエストで {displayName} を使うには、エージェントにあなたの {account} アカウントが必要です。"
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "エージェントがチケットから差分までタスクを引き受けます。人間はキー入力ではなく結果をレビューします。関心はコードを書くことから、作業を仕様化し判断することへ移ります。エンジニア1人が独立したワークスペースで複数のエージェントを同時に動かします。"
-
-msgid "The agent picked up where it stopped."
-msgstr "エージェントは中断したところから再開しました。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "エージェントは前回の実行の続きから再開します"
@@ -23455,11 +23398,11 @@ msgstr "「設定 → 全般」から再び表示できます。"
 msgid "Turn off"
 msgstr "オフにする"
 
+msgid "Turn on"
+msgstr "オンにする"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにする"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
@@ -23470,14 +23413,14 @@ msgstr "Slackの会話をタスクに変え、ワークスペースからエー�
 msgid "turn the onboarding findings into a page"
 msgstr "オンボーディングの調査結果をページにして"
 
+msgid "Turned off"
+msgstr "オフ"
+
 msgid "Turned off because its files changed"
 msgstr "ファイルが変更されたためオフになっています"
 
 msgid "Turning on"
 msgstr "オンにしています"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} をオンにしています"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24394,11 +24337,11 @@ msgstr "直近 1 分間の {0}% は CPU 待ち"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}と{1}を待っています…"
 
-msgid "Waiting for {account}"
-msgstr "{account} を待機中"
-
 msgid "Waiting for {name}…"
 msgstr "{name} を待っています…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "{service} へのサインインを待っています…"
 
 msgid "Waiting for a free slot…"
 msgstr "空きを待っています…"
@@ -25265,9 +25208,6 @@ msgstr "アカウントを接続するには、組織に所属している必要
 msgid "You need to be part of an organization to use integrations."
 msgstr "連携を使うには組織に所属している必要があります。"
 
-msgid "You reconnected {account}, but the permission is still missing. Your role there may not allow it. Ask an admin there for access, then reconnect."
-msgstr "{account} を再接続しましたが、権限がまだ不足しています。{account} でのあなたのロールでは許可されていない可能性があります。{account} の管理者にアクセス権を依頼してから、再接続してください。"
-
 msgid "You should be a member of at least one team"
 msgstr "少なくとも 1 つのチームに所属している必要があります"
 
@@ -25332,15 +25272,6 @@ msgstr "{organization}への招待が届いています"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} account was reconnected after this error. The agent can try again."
-msgstr "このエラーの後に {account} アカウントが再接続されました。エージェントは再試行できます。"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "{account} の接続の有効期限が切れました。エージェントが続行できるよう再接続してください。"
-
-msgid "Your {account} connection works, but it lacks a permission the agent needs. Reconnect it and approve the access {account} asks for."
-msgstr "{account} の接続は機能していますが、エージェントに必要な権限が不足しています。再接続して、{account} が求めるアクセスを承認してください。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"
