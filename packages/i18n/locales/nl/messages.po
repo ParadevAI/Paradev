@@ -20664,9 +20664,6 @@ msgctxt "machine size"
 msgid "Small"
 msgstr "Klein"
 
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "Klein, Middel of Groot, tot 8 vCPU en 16 GB. Het verbruik hangt af van het geheugen."
-
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
 msgstr "Werk je backlog weg."
@@ -23787,6 +23784,9 @@ msgstr "Maximaal {MAX_SAVED_VIEWS} opgeslagen weergaven"
 
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "Tot 25. Een run start zodra een van de triggers afgaat."
+
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "Tot 32 vCPU en 64 GB, afhankelijk van je abonnement. Het verbruik hangt af van het geheugen."
 
 msgid "Up to date"
 msgstr "Up-to-date"

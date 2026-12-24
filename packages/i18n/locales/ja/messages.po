@@ -20664,9 +20664,6 @@ msgctxt "machine size"
 msgid "Small"
 msgstr "小"
 
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "小、中、大から選べ、最大 8 vCPU・16 GB です。使用量はメモリに比例します。"
-
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
 msgstr "バックログを、一気に片付けよう。"
@@ -23787,6 +23784,9 @@ msgstr "保存できるビューは {MAX_SAVED_VIEWS} 個まで"
 
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "最大25個です。どれか1つが発火すると実行が始まります。"
+
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "プランに応じて最大 32 vCPU・64 GB です。使用量はメモリに比例します。"
 
 msgid "Up to date"
 msgstr "最新"

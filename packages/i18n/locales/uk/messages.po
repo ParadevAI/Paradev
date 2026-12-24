@@ -20658,9 +20658,6 @@ msgctxt "machine size"
 msgid "Small"
 msgstr "Мала"
 
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "Мала, Середня або Велика, до 8 vCPU і 16 ГБ. Витрата залежить від пам'яті."
-
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
 msgstr "Розгребіть свій беклог."
@@ -23781,6 +23778,9 @@ msgstr "До {MAX_SAVED_VIEWS} збережених подань"
 
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "До 25. Запуск починається, щойно спрацює будь-який із них."
+
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "До 32 vCPU і 64 ГБ залежно від тарифу. Витрата залежить від пам'яті."
 
 msgid "Up to date"
 msgstr "Актуально"

@@ -20664,9 +20664,6 @@ msgctxt "machine size"
 msgid "Small"
 msgstr "Petite"
 
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "Petite, Moyenne ou Grande, jusqu'à 8 vCPU et 16 Go. L'utilisation dépend de la mémoire."
-
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
 msgstr "Videz votre backlog."
@@ -23787,6 +23784,9 @@ msgstr "Jusqu’à {MAX_SAVED_VIEWS} vues enregistrées"
 
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "Jusqu'à 25. Une exécution démarre dès que l'un d'eux se produit."
+
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "Jusqu'à 32 vCPU et 64 Go, selon votre forfait. L'utilisation dépend de la mémoire."
 
 msgid "Up to date"
 msgstr "À jour"

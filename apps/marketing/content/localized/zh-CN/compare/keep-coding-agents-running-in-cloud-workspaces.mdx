@@ -2,7 +2,7 @@
 title: "合上笔记本后让编码智能体继续运行的云端工作区（2026）"
 description: "哪些工具能在云端工作区中运行编码智能体，让它们在你合上笔记本后继续工作，又有哪些工具允许你使用自己的 Claude Code 和 Codex 订阅。对比 Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents。"
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "roundup"
 competitors:
   - claude-code
@@ -72,7 +72,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB，默认）和“大”（8 vCPU，16 GB），每种都带 64 GB 磁盘。另有两种更大的规格可按需申请。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
+机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB）和“大”（8 vCPU，16 GB，默认）。Team 和 Ultra 还提供 X-Large（16 vCPU，32 GB），Ultra 另有 2X-Large（32 vCPU，64 GB）。磁盘大小取决于计划，而不是机器规格：Pro 为 50 GB，Team 为 250 GB，Ultra 为 1 TB。从环境创建的工作区会沿用该环境的磁盘大小，更改计划后也是如此。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
 
 要让后续工作区跳过设置步骤，可以先完整配置好一个工作区，然后在侧边栏中右键点击它，选择 **保存为环境**。从该环境创建的新工作区会从这个快照启动。
 
