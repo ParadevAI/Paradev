@@ -5982,6 +5982,9 @@ msgstr "Lanjutkan chat ini dengan login lain"
 msgid "Continue this chat once the limit resets"
 msgstr "Lanjutkan chat ini setelah batas direset"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Lanjutkan obrolan ini dengan {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Lanjutkan ke {0}"
@@ -23442,6 +23445,9 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
+
+msgid "Turn on Sentry"
+msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."

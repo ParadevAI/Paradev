@@ -65,3 +65,7 @@ export const PastedText: Story = { args: { prompts: [PASTED, ...PROMPTS] } };
 
 /** The host cannot steer or edit the queue: no buttons. */
 export const ReadOnly: Story = { args: { actionable: false, paused: true } };
+
+export const PausedByLimit: Story = {
+	args: { paused: true, pausedByLimit: true },
+};

@@ -1,0 +1,222 @@
+import { expect, mock, test } from "bun:test";
+import type { RouterAccount } from "../agent-router/types";
+import {
+	changeLimitedAccount,
+	chatAccountChoices,
+	pinsChatAccount,
+} from "./chat-accounts";
+import type { UsageAccount } from "./types";
+
+function routerLogin(
+	id: string,
+	overrides: Partial<RouterAccount> = {},
+): RouterAccount {
+	return {
+		id,
+		agent: "codex",
+		kind: "subscription",
+		provider: "openai",
+		label: id,
+		email: null,
+		plan: null,
+		hint: id,
+		isDefault: false,
+		priority: 0,
+		status: "ok",
+		statusDetail: null,
+		quota: [],
+		quotaAt: null,
+		expiresAt: null,
+		lastUsedAt: null,
+		createdAt: new Date(0).toISOString(),
+		...overrides,
+	};
+}
+
+function login(
+	selection: string | null,
+	overrides: Partial<UsageAccount> = {},
+): UsageAccount {
+	return {
+		agent: "codex",
+		credentialKind: "subscription",
+		accountKey: selection ?? "system",
+		sourceLabel: selection ?? "system",
+		email: null,
+		plan: null,
+		status: "ok",
+		statusDetail: null,
+		windows: [],
+		creditsBalance: null,
+		extraUsage: null,
+		selection,
+		isDefault: false,
+		fetchedAt: new Date(0),
+		...overrides,
+	};
+}
+
+test("a limited login can switch only to other usable accounts of this agent", () => {
+	const email = "work@example.com";
+	const result = chatAccountChoices(
+		"codex",
+		[
+			routerLogin("Work", { email, isDefault: true, status: "limit_reached" }),
+			routerLogin("Claude", { agent: "claude" }),
+			routerLogin("Revoked", { status: "revoked" }),
+			routerLogin("Full", { status: "limit_reached" }),
+			routerLogin("Exhausted", {
+				quota: [
+					{
+						id: "five_hour",
+						label: "Session",
+						usedPercent: 100,
+						resetsAt: null,
+					},
+				],
+			}),
+			routerLogin("Personal"),
+		],
+		[
+			login(null, { email }),
+			login("expired", { status: "token_expired" }),
+			login("offline", { status: "signed_out" }),
+			login("full", {
+				windows: [
+					{
+						id: "five_hour",
+						label: "Session",
+						usedPercent: 100,
+						resetsAt: null,
+					},
+				],
+			}),
+			login("spare", {
+				windows: [
+					{
+						id: "five_hour",
+						label: "Session",
+						usedPercent: 23,
+						resetsAt: null,
+					},
+				],
+			}),
+		],
+		false,
+		null,
+	);
+	expect(result.current).toBe("Work");
+	expect(result.choices).toEqual([
+		{
+			key: "router:Personal",
+			name: "Personal",
+			managed: true,
+			api: false,
+			percent: null,
+		},
+		{
+			key: "local:spare",
+			name: "spare",
+			managed: false,
+			api: false,
+			percent: 23,
+		},
+	]);
+});
+
+test("a local default leaves the router and system login available", () => {
+	const result = chatAccountChoices(
+		"codex",
+		[routerLogin("Work", { isDefault: true })],
+		[login("studio"), login(null)],
+		true,
+		"studio",
+	);
+	expect(result.current).toBe("studio");
+	expect(result.choices.map((choice) => choice.key)).toEqual([
+		"router:Work",
+		"local:",
+	]);
+});
+
+test("a failed account switch restores a scheduled resume", async () => {
+	const respond = mock((_action: string) => {});
+	await expect(
+		changeLimitedAccount({
+			scheduled: true,
+			respond,
+			select: async () => {
+				throw new Error("offline");
+			},
+			stillLimited: () => true,
+			relaunch: async () => true,
+		}),
+	).rejects.toThrow("offline");
+	expect(respond.mock.calls).toEqual([
+		["cancel_resume_at_reset"],
+		["resume_at_reset"],
+	]);
+});
+
+test("a chat that continued during account selection is never restarted or rearmed", async () => {
+	const respond = mock((_action: string) => {});
+	const relaunch = mock(async () => true);
+	let limited = true;
+	expect(
+		await changeLimitedAccount({
+			scheduled: true,
+			respond,
+			select: async () => {
+				limited = false;
+			},
+			stillLimited: () => limited,
+			relaunch,
+		}),
+	).toBe(false);
+	expect(respond.mock.calls).toEqual([["cancel_resume_at_reset"]]);
+	expect(relaunch).not.toHaveBeenCalled();
+});
+
+test("a successful switch cancels the old timer before selection and relaunches once", async () => {
+	const steps: string[] = [];
+	expect(
+		await changeLimitedAccount({
+			scheduled: true,
+			respond: (action) => steps.push(action),
+			select: async () => steps.push("switch"),
+			stillLimited: () => true,
+			relaunch: async () => {
+				steps.push("relaunch");
+				return true;
+			},
+		}),
+	).toBe(true);
+	expect(steps).toEqual(["cancel_resume_at_reset", "switch", "relaunch"]);
+});
+
+test("two Codex seats on the same email remain distinct", () => {
+	const email = "owner@example.com";
+	const { choices } = chatAccountChoices(
+		"codex",
+		[],
+		[login(null, { email }), login("studio", { email, sourceLabel: "Work" })],
+		true,
+		null,
+	);
+	expect(choices.map((a) => [a.key, a.name])).toEqual([
+		["local:studio", "Work"],
+	]);
+});
+
+test("a profile or credential pinned by the chat takes precedence over the host default", () => {
+	expect(
+		pinsChatAccount("claude", { CLAUDE_CONFIG_DIR: "/profiles/personal" }),
+	).toBe(true);
+	expect(pinsChatAccount("claude", { ANTHROPIC_API_KEY: "test" })).toBe(true);
+	expect(pinsChatAccount("codex", { CODEX_HOME: "/profiles/other" })).toBe(
+		true,
+	);
+	expect(
+		pinsChatAccount("codex", { CLAUDE_CONFIG_DIR: "/profiles/personal" }),
+	).toBe(false);
+});

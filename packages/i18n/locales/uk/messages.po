@@ -5976,6 +5976,9 @@ msgstr "Продовжити цей чат під іншим логіном"
 msgid "Continue this chat once the limit resets"
 msgstr "Продовжити цей чат, щойно ліміт скинеться"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Продовжити цей чат з обліковим записом {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Перейти до {0}"
@@ -23436,6 +23439,9 @@ msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
+
+msgid "Turn on Sentry"
+msgstr "Увімкнути Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."

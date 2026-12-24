@@ -5982,6 +5982,9 @@ msgstr "Deze chat voortzetten met een andere login"
 msgid "Continue this chat once the limit resets"
 msgstr "Deze chat voortzetten zodra de limiet is gereset"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Deze chat voortzetten met {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Doorgaan naar {0}"
@@ -23442,6 +23445,9 @@ msgstr "{displayName} aanzetten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zet Design aan en klik op het deel van de pagina dat je wilt wijzigen."
+
+msgid "Turn on Sentry"
+msgstr "Sentry aanzetten"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruimte en houd teamgenoten op de hoogte waar het werk begint."

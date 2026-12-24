@@ -5982,6 +5982,9 @@ msgstr "Tiếp tục cuộc trò chuyện này với tài khoản khác"
 msgid "Continue this chat once the limit resets"
 msgstr "Tiếp tục cuộc trò chuyện này khi giới hạn được đặt lại"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Tiếp tục cuộc trò chuyện này bằng {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Tiếp tục đến {0}"
@@ -23442,6 +23445,9 @@ msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
+
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."

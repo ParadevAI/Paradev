@@ -1736,7 +1736,13 @@ export class AcpAdapter implements HarnessAdapter {
 		failure: TurnError,
 		error?: AgentError,
 	): void {
-		const limit = this.usageLimitFrom(failure.message, error);
+		const refusalInReply =
+			failure.message === "Internal error" &&
+			/^You['’]ve hit your usage limit\.(?:\s|$)/i.test(this.turnReply.trim());
+		const limit = this.usageLimitFrom(
+			refusalInReply ? this.turnReply : failure.message,
+			error,
+		);
 		if (limit) this.emitSession({ usageLimit: limit });
 		this.failTurn(
 			turnId,
@@ -1885,11 +1891,18 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 		}
 
-		if (this.options.failureReply) {
-			if (variant === "agent_message_chunk" || variant === "agent_message")
+		if (variant === "agent_message_chunk" || variant === "agent_message") {
+			if (this.options.failureReply)
 				this.turnReply += replyText(outer.data.update);
-			if (variant === "tool_call" || variant === "tool_call_update")
-				this.turnUsedTools = true;
+			else if (this.turnReply.length < 1024)
+				this.turnReply += replyText(outer.data.update).slice(
+					0,
+					1024 - this.turnReply.length,
+				);
+		}
+		if (variant === "tool_call" || variant === "tool_call_update") {
+			this.turnUsedTools = true;
+			this.turnReply = "";
 		}
 
 		switch (variant) {

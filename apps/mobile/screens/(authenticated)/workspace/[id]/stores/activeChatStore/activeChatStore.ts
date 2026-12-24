@@ -14,6 +14,7 @@ export interface ActiveChat {
 	running: boolean;
 	queued: UserMessage[];
 	queuePaused: boolean;
+	queuePausedByLimit: boolean;
 	/** Paradev closed while it waited, not the user's interrupt. */
 	queuePausedByShutdown: boolean;
 	queueControls: boolean;
@@ -34,6 +35,7 @@ const EMPTY: ActiveChat = {
 	running: false,
 	queued: [],
 	queuePaused: false,
+	queuePausedByLimit: false,
 	queuePausedByShutdown: false,
 	queueControls: false,
 	selectMode: noop,

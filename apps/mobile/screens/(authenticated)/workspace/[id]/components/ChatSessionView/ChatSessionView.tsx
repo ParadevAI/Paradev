@@ -65,6 +65,7 @@ import {
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { ChatRecovery } from "./components/ChatRecovery";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -249,6 +250,8 @@ export const ChatSessionView = forwardRef<
 	const session = chat.snapshot.session;
 	const starting = session?.status === "starting";
 	const queuePaused = session?.queuePaused === true;
+	const queuePausedByLimit =
+		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
@@ -401,6 +404,7 @@ export const ChatSessionView = forwardRef<
 			running: turnId !== null,
 			queued,
 			queuePaused,
+			queuePausedByLimit,
 			queuePausedByShutdown,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
@@ -420,6 +424,7 @@ export const ChatSessionView = forwardRef<
 		turnId,
 		queued,
 		queuePaused,
+		queuePausedByLimit,
 		queuePausedByShutdown,
 		queueControls,
 	]);
@@ -572,6 +577,15 @@ export const ChatSessionView = forwardRef<
 				pointerEvents="box-none"
 			>
 				{notice ? <ChatNotice {...notice} /> : null}
+				{!showPlaceholder && !starting && session?.status !== "dead" && (
+					<ChatRecovery
+						key={sessionId}
+						chat={chat}
+						sessionId={sessionId}
+						hostUrl={hostUrl}
+						blocked={turnId !== null || pendingPrompts.length > 0}
+					/>
+				)}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"

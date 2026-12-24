@@ -824,6 +824,37 @@ describe("AcpAdapter", () => {
 		expect(passing.kind).not.toBe("usage_limit");
 	});
 
+	it.each([
+		[
+			"You’ve hit your usage limit. Upgrade to Pro or try again at 8:13 PM.",
+			true,
+		],
+		["The user said: You've hit your usage limit.", false],
+		["", false],
+	] as const)("Usage refusal before a bare internal error: %s", async (reply, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [reply.slice(0, 9), reply.slice(9)].map((text) => ({
+				sessionUpdate: "agent_message_chunk",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("failed");
+		expect(turn?.error?.kind === "usage_limit").toBe(limited);
+		await adapter.dispose();
+	});
+
 	it("a quota refusal is a limit even when its words do not say so", async () => {
 		const agent = new FakeAcpAgent();
 		const words = "This API key's project budget is used up.";

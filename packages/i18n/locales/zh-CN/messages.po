@@ -5982,6 +5982,9 @@ msgstr "使用其他账号继续此对话"
 msgid "Continue this chat once the limit resets"
 msgstr "上限重置后继续此对话"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "使用 {accountLabel} 继续此对话？"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "继续前往 {0}"
@@ -23442,6 +23445,9 @@ msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
+
+msgid "Turn on Sentry"
+msgstr "开启 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"
