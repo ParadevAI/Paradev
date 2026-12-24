@@ -77,7 +77,12 @@ import {
 } from "../threads/eventQueue";
 import { inPlace, mainOf, type Place, publishIn } from "../threads/place";
 import { threadTaskNote } from "../threads/task-thread";
-import { devOfThread, threadNote, touchThread } from "../threads/threads";
+import {
+	devOfThread,
+	followMentioned,
+	threadNote,
+	touchThread,
+} from "../threads/threads";
 import {
 	ANY_TASK_CHANGE,
 	messageView,
@@ -2362,7 +2367,7 @@ export async function postDevMessage(
 		task: null,
 		...(input.endsTurn ? { endsTurn: true } : {}),
 	});
-	await touchThread(turn);
+	await Promise.all([touchThread(turn), followMentioned(message)]);
 	return true;
 }
 

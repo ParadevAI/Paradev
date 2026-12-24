@@ -1,7 +1,13 @@
-import { plainText, renderMentions } from "@superset/chats-core";
+import {
+	mentionToken,
+	parseMentionTokens,
+	plainText,
+	renderMentions,
+} from "@superset/chats-core";
 import type { ApiThread, ApiThreadRead } from "@superset/chats-sync";
 import { db, dbWs } from "@superset/db/client";
 import {
+	chatsGroupMembers,
 	chatsMessages,
 	chatsQuestions,
 	chatsTasks,
@@ -190,6 +196,42 @@ export async function followThread(
 	if (row) tellRead(userId, message);
 }
 
+/** Whom a message in a thread mentions follows the thread from then on, and has the message unread. Never fails the message. */
+export async function followMentioned(
+	message: Pick<
+		MessageRow,
+		"id" | "text" | "authorId" | "createdAt" | "groupId" | "threadId"
+	>,
+): Promise<void> {
+	if (message.threadId === null) return;
+	const ids = parseMentionTokens(message.text).flatMap(({ kind, id }) =>
+		kind === "user" && id !== message.authorId ? [id] : [],
+	);
+	if (ids.length === 0) return;
+	const createdAt = new Date(message.createdAt.getTime() - 1);
+	try {
+		const mentioned = await db
+			.select({ userId: chatsGroupMembers.userId })
+			.from(chatsGroupMembers)
+			.where(
+				and(
+					eq(chatsGroupMembers.groupId, message.groupId),
+					inArray(chatsGroupMembers.userId, ids),
+				),
+			);
+		await Promise.all(
+			mentioned.map(({ userId }) =>
+				followThread(userId, { ...message, createdAt }),
+			),
+		);
+	} catch (error) {
+		console.error(
+			`[chats] thread ${message.threadId}: who message ${message.id} mentions does not follow it:`,
+			error,
+		);
+	}
+}
+
 /** The person has read the thread up to the message, and their other devices hear it; null when they already had. */
 export async function readThread(
 	userId: string,
@@ -302,6 +344,7 @@ export const newThreadView = (thread: ThreadRow): ApiThread => ({
 	questions: [],
 	followed: false,
 	unread: 0,
+	mentions: 0,
 });
 
 /** The turn still waits or runs: one that began long ago was lost. */
@@ -374,6 +417,7 @@ export async function threadViews(
 			.select({
 				threadId: chatsThreadReads.threadId,
 				unread: sql<number>`least(count(${chatsMessages.id}), ${UNREAD_MAX})::int`,
+				mentions: sql<number>`least(count(${chatsMessages.id}) filter (where position(${mentionToken({ kind: "user", id: userId })} in lower(${chatsMessages.text})) > 0), ${UNREAD_MAX})::int`,
 			})
 			.from(chatsThreadReads)
 			.leftJoin(
@@ -382,6 +426,11 @@ export async function threadViews(
 					eq(chatsMessages.threadId, chatsThreadReads.threadId),
 					sql`(date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsThreadReads.lastReadMessageAt}, ${chatsThreadReads.lastReadMessageId})`,
 					sql`${chatsMessages.authorId} is distinct from ${userId}`,
+					or(
+						isNotNull(chatsMessages.authorId),
+						isNotNull(chatsMessages.authorAgentId),
+					),
+					isNull(chatsMessages.event),
 				),
 			)
 			.where(
@@ -392,7 +441,7 @@ export async function threadViews(
 			)
 			.groupBy(chatsThreadReads.threadId),
 	]);
-	const unread = new Map(reads.map((read) => [read.threadId, read.unread]));
+	const readsOf = new Map(reads.map((read) => [read.threadId, read]));
 	return threads.map((thread) => ({
 		...newThreadView(thread),
 		turns: turns
@@ -405,8 +454,9 @@ export async function threadViews(
 		questions: questions
 			.filter((question) => question.threadId === thread.id)
 			.map(({ id, forUserId }) => ({ id, forUserId })),
-		followed: unread.has(thread.id),
-		unread: unread.get(thread.id) ?? 0,
+		followed: readsOf.has(thread.id),
+		unread: readsOf.get(thread.id)?.unread ?? 0,
+		mentions: readsOf.get(thread.id)?.mentions ?? 0,
 	}));
 }
 

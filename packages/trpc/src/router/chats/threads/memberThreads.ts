@@ -16,6 +16,7 @@ import {
 	announceThread,
 	currentThreads,
 	findThread,
+	followMentioned,
 	openThread,
 	readThread,
 	tellRead,
@@ -44,14 +45,16 @@ export async function threadsAtStart(
 /** A person wrote in a thread: it moves up in the list, and they have read it. Their message is sent, so this never fails it. */
 export async function wroteInThread(userId: string, message: MessageRow) {
 	if (message.threadId === null) return;
-	await Promise.all([touchThread(message), readThread(userId, message)]).catch(
-		(error) => {
-			console.error(
-				`[chats] thread ${message.threadId}: message ${message.id} was not counted as read:`,
-				error,
-			);
-		},
-	);
+	await Promise.all([
+		touchThread(message),
+		readThread(userId, message),
+		followMentioned(message),
+	]).catch((error) => {
+		console.error(
+			`[chats] thread ${message.threadId}: message ${message.id} was not counted as read:`,
+			error,
+		);
+	});
 }
 
 async function sentBefore(groupId: string, clientId: string) {
@@ -126,6 +129,7 @@ export async function startThread(
 	const [woken, started] = await Promise.all([
 		wakeDevs(message),
 		startedThread(userId, message),
+		followMentioned(message),
 	]);
 	return { ...started, ...woken };
 }

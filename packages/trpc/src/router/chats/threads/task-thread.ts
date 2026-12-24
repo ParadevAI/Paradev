@@ -12,6 +12,7 @@ import { messageView, toUser } from "../views";
 import { publishIn } from "./place";
 import {
 	announceThread,
+	followMentioned,
 	openThread,
 	type ThreadRow,
 	touchThread,
@@ -118,6 +119,6 @@ export async function postTaskAnswer(
 		message: await messageView(message),
 		task: null,
 	});
-	await touchThread(turn);
+	await Promise.all([touchThread(turn), followMentioned(message)]);
 	return message.id;
 }

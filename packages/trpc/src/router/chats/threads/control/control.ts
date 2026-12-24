@@ -69,6 +69,7 @@ import { threadLink } from "../threadLink";
 import {
 	announceThread,
 	devOfThread,
+	followMentioned,
 	followThread,
 	isAlive,
 	needsAnswer,
@@ -437,6 +438,7 @@ async function actOn(
 		});
 		await touchThread(place);
 	}
+	await followMentioned(message);
 	// So that the answer there is unread for the person it was sent for.
 	if (userId)
 		await followThread(userId, message).catch((error: unknown) =>

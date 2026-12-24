@@ -181,6 +181,7 @@ export function apiThread(overrides: Partial<ApiThread> = {}): ApiThread {
 		questions: [],
 		followed: false,
 		unread: 0,
+		mentions: 0,
 		...overrides,
 	};
 }

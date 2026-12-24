@@ -108,6 +108,8 @@ export interface ApiThread {
 	followed: boolean;
 	/** The viewer's unread messages, up to 99; 0 in a thread they do not follow. */
 	unread: number;
+	/** How many of the unread ones mention the viewer. */
+	mentions: number;
 }
 
 /** A page of a chat's threads, the one used last first. */

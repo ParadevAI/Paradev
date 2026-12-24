@@ -123,6 +123,13 @@ const devSays = async (groupId: string, threadId: string, devId: string) => {
 	return message;
 };
 
+const readsTold = (userId: string) =>
+	published.flatMap(({ channel, event }) =>
+		channel === chatsUserChannel(userId) && event.type === "thread.read"
+			? [event.read]
+			: [],
+	);
+
 const bootstrap = (by = owner) => by.bootstrap({ organizationId: ORG });
 
 beforeAll(async () => {
@@ -371,6 +378,9 @@ test("a thread counts as unread for those who read or wrote in it before", async
 	const { groupId, devId } = await sharedGroup();
 	const { thread } = await start(groupId, "status?");
 	const said = await devSays(groupId, thread.id, devId);
+	await db
+		.insert(chatsMessages)
+		.values({ groupId, threadId: thread.id, text: "A note of no author" });
 	const seenBy = (by: typeof owner) => by.threads.get({ threadId: thread.id });
 	expect(await seenBy(owner)).toMatchObject({ followed: true, unread: 1 });
 	expect(await seenBy(member)).toMatchObject({ followed: false, unread: 0 });
@@ -388,6 +398,27 @@ test("a thread counts as unread for those who read or wrote in it before", async
 		{ channel: chatsUserChannel(OWNER), event: { type: "thread.read" } },
 	]);
 	expect((await seenBy(owner)).unread).toBe(0);
+});
+
+test("whom a message mentions follows the thread from that message on", async () => {
+	const { groupId, devId } = await sharedGroup();
+	const { thread } = await start(groupId, "status?");
+	const seenBy = (by: typeof owner) => by.threads.get({ threadId: thread.id });
+	await owner.sendMessage({
+		groupId,
+		threadId: thread.id,
+		text: `<@user:${MEMBER}> and <@user:${OUTSIDER}>, look at this`,
+	});
+	const mentioned = { followed: true, unread: 1, mentions: 1 };
+	expect(await seenBy(member)).toMatchObject(mentioned);
+	expect(await seenBy(owner)).toMatchObject({ unread: 0, mentions: 0 });
+	await devSays(groupId, thread.id, devId);
+	expect(await seenBy(member)).toMatchObject({ ...mentioned, unread: 2 });
+
+	const { threadId, messageId } = readsTold(MEMBER)[0] ?? {};
+	expect(threadId).toBe(thread.id);
+	expect(messageId).toBeString();
+	expect(readsTold(OUTSIDER)).toEqual([]);
 });
 
 test("a member who left and is added again does not follow the old threads", async () => {
