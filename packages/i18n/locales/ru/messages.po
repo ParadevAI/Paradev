@@ -6861,6 +6861,9 @@ msgstr "Не удалось опубликовать комментарий"
 msgid "Couldn't post reply"
 msgstr "Не удалось отправить ответ"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Не удалось опубликовать данные об использовании в рейтинге. Мы автоматически повторим попытку."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не удалось подключиться к {vendor}. Проверьте подключение к интернету и повторите попытку."
 
@@ -22233,6 +22236,9 @@ msgstr "Свежие обновления, улучшения и новые во
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Автоматизация Launch watch с триггером Sentry и ежедневным расписанием, два её запуска и черновой pull request, открытый агентом."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "В рейтинге некоторые оценки дневных затрат ограничены суммой {limit} для каждой комбинации агента, модели и машины. Все токены учтены."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Возможно, ссылка неверна или то, что здесь было, переехало."
