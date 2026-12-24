@@ -106,10 +106,14 @@ export function AccountPicker({
 												{accounts.current}
 											</Text>
 											<Text className="text-muted-foreground text-sm">
-												{t({ message: "Default" })}
+												{accounts.currentIsDefault
+													? t({ message: "Default" })
+													: t({ message: "Current" })}
 											</Text>
 										</View>
-										<Icon as={Check} className="text-foreground size-5" />
+										{accounts.currentIsDefault ? (
+											<Icon as={Check} className="text-foreground size-5" />
+										) : null}
 									</View>
 								) : null}
 								{accounts.choices.map((a) => {
@@ -140,9 +144,11 @@ export function AccountPicker({
 													{a.name}
 												</Text>
 												<Text className="text-muted-foreground text-sm">
-													{a.managed
-														? t({ message: "Managed" })
-														: t({ message: "Local" })}
+													{a.key === accounts.defaultKey
+														? t({ message: "Default" })
+														: a.managed
+															? t({ message: "Managed" })
+															: t({ message: "Local" })}
 												</Text>
 											</View>
 											<Text
@@ -158,7 +164,9 @@ export function AccountPicker({
 														? t({ message: `${percent} used` })
 														: t({ message: "Usage unavailable" })}
 											</Text>
-											{!stacked ? (
+											{a.key === accounts.defaultKey ? (
+												<Icon as={Check} className="text-foreground size-5" />
+											) : !stacked ? (
 												<Icon
 													as={ChevronRight}
 													className="text-muted-foreground size-4"

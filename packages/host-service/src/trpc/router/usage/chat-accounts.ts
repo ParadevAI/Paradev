@@ -84,6 +84,7 @@ export function chatAccountChoices(
 	local: UsageAccount[],
 	preferLocal: boolean,
 	selection: string | null,
+	runningSelection: string | null = selection,
 ) {
 	const routed = managed
 		.filter(
@@ -121,7 +122,7 @@ export function chatAccountChoices(
 					? a.email
 					: a.sourceLabel),
 			email: a.email,
-			current: !primary && selection === a.selection,
+			current: !primary && runningSelection === a.selection,
 			available: isLocalAccountUsable(a),
 			managed: false,
 			api: a.credentialKind === "api_key",
@@ -129,6 +130,10 @@ export function chatAccountChoices(
 		});
 	}
 	const current = rows.find((a) => a.current);
+	const defaultKey = primary
+		? routerOrderKey(primary.id)
+		: localOrderKey(selection);
+	const defaultName = rows.find((a) => a.key === defaultKey)?.name ?? null;
 	const choices = rows.filter(
 		(a) =>
 			!a.current &&
@@ -140,6 +145,9 @@ export function chatAccountChoices(
 	);
 	return {
 		current: current?.name ?? null,
+		defaultName,
+		defaultKey,
+		currentIsDefault: current?.key === defaultKey,
 		choices: choices.map(({ key, name, managed, api, percent }) => ({
 			key,
 			name,
@@ -174,17 +182,14 @@ export async function chatAccounts(
 		.find((binding) => binding.chatSessionId === input.sessionId)?.account;
 	const defaults = getDefaultAccountSelections(ctx.db);
 	const selection =
-		snapshot?.agent === agent
-			? snapshot.selection
-			: agent === "claude"
-				? defaults.claudeConfigDir
-				: defaults.codexHome;
+		agent === "claude" ? defaults.claudeConfigDir : defaults.codexHome;
 	return chatAccountChoices(
 		agent,
 		managed,
 		local,
 		localDefaultAgents().includes(agent),
 		selection,
+		snapshot?.agent === agent ? snapshot.selection : selection,
 	);
 }
 

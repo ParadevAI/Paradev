@@ -121,13 +121,13 @@ export function UsageLimitNotice({
 						accessibilityLiveRegion="polite"
 					>
 						<Text className="text-[15px] font-semibold">{title}</Text>
-						{accounts?.current ? (
+						{accounts?.defaultName ? (
 							<Text
 								numberOfLines={1}
 								ellipsizeMode="middle"
 								className="text-muted-foreground text-sm"
 							>
-								{t({ message: "Default" })} · {accounts.current}
+								{t({ message: "Default" })} · {accounts.defaultName}
 							</Text>
 						) : null}
 						{timing || limit.model ? (

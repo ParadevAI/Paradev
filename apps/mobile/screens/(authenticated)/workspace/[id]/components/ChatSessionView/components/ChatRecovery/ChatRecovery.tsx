@@ -124,11 +124,26 @@ export function ChatRecovery({
 			}
 			onSwitch={(key) =>
 				void run(t({ message: "Couldn't switch the account" }), async () => {
-					const restarted = await getHostServiceClientByUrl(
-						hostUrl,
-					).usage.switchChatAccount.mutate({ ...input, key });
-					if (!restarted)
-						Alert.alert(t({ message: "Could not resume the chat" }));
+					try {
+						const restarted = await getHostServiceClientByUrl(
+							hostUrl,
+						).usage.switchChatAccount.mutate({ ...input, key });
+						if (!restarted) {
+							const accountLabel = accounts.data?.choices.find(
+								(a) => a.key === key,
+							)?.name;
+							Alert.alert(
+								t({ message: "Could not resume the chat" }),
+								accountLabel
+									? t({
+											message: `New ${providerLabel} agents will use ${accountLabel}.`,
+										})
+									: undefined,
+							);
+						}
+					} finally {
+						void accounts.refetch();
+					}
 				})
 			}
 		/>

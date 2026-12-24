@@ -855,6 +855,29 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it.each([
+		["Let me check.", "You've hit your usage limit.", true],
+		["You've hit your usage limit.", "Something else failed.", false],
+	] as const)("only the final reply counts before an internal error: %s then %s", async (first, last, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [first, last.slice(0, 8), last.slice(8)].map((text, index) => ({
+				sessionUpdate: "agent_message_chunk",
+				messageId: index === 0 ? "first" : "last",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		await adapter.dispose();
+	});
+
 	it("a quota refusal is a limit even when its words do not say so", async () => {
 		const agent = new FakeAcpAgent();
 		const words = "This API key's project budget is used up.";

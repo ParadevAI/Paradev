@@ -36,6 +36,9 @@ export const SwitchAccount: Story = {
 	args: {
 		accounts: {
 			current: "work@example.com",
+			defaultName: "work@example.com",
+			defaultKey: "work",
+			currentIsDefault: true,
 			choices: [
 				{
 					key: "personal",

@@ -220,3 +220,17 @@ test("a profile or credential pinned by the chat takes precedence over the host 
 		pinsChatAccount("codex", { CLAUDE_CONFIG_DIR: "/profiles/personal" }),
 	).toBe(false);
 });
+
+test("a new host default remains selectable when the limited chat uses a different login", () => {
+	const accounts = chatAccountChoices(
+		"codex",
+		[],
+		[login("old"), login("new")],
+		true,
+		"new",
+		"old",
+	);
+	expect(accounts.current).toBe("old");
+	expect(accounts.defaultName).toBe("new");
+	expect(accounts.choices.map((c) => c.key)).toEqual(["local:new"]);
+});

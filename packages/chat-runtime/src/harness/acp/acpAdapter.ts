@@ -594,6 +594,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private booleanConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
 	private turnReply = "";
+	private lastReply = "";
+	private lastReplyId: string | null = null;
 	private turnUsedTools = false;
 	private modelSetSinceStart = false;
 	private speedPickedSinceStart = false;
@@ -1618,6 +1620,8 @@ export class AcpAdapter implements HarnessAdapter {
 			if (v2) this.v2Turn = { id: turnId, inserted: false };
 			this.turnStderr = "";
 			this.turnReply = "";
+			this.lastReply = "";
+			this.lastReplyId = null;
 			this.turnUsedTools = false;
 			const response = await client.request("session/prompt", {
 				sessionId,
@@ -1738,9 +1742,9 @@ export class AcpAdapter implements HarnessAdapter {
 	): void {
 		const refusalInReply =
 			failure.message === "Internal error" &&
-			/^You['’]ve hit your usage limit\.(?:\s|$)/i.test(this.turnReply.trim());
+			/^You['’]ve hit your usage limit\.(?:\s|$)/i.test(this.lastReply.trim());
 		const limit = this.usageLimitFrom(
-			refusalInReply ? this.turnReply : failure.message,
+			refusalInReply ? this.lastReply : failure.message,
 			error,
 		);
 		if (limit) this.emitSession({ usageLimit: limit });
@@ -1892,17 +1896,21 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 
 		if (variant === "agent_message_chunk" || variant === "agent_message") {
-			if (this.options.failureReply)
-				this.turnReply += replyText(outer.data.update);
-			else if (this.turnReply.length < 1024)
-				this.turnReply += replyText(outer.data.update).slice(
-					0,
-					1024 - this.turnReply.length,
-				);
+			const update = outer.data.update;
+			const messageId = messageIdOf(update);
+			if (variant === "agent_message" || this.lastReplyId !== messageId) {
+				this.lastReplyId = messageId;
+				this.lastReply = "";
+			}
+			if (this.options.failureReply || this.lastReply.length < 1024) {
+				const text = replyText(update);
+				if (this.options.failureReply) this.turnReply += text;
+				this.lastReply += text.slice(0, 1024 - this.lastReply.length);
+			}
 		}
 		if (variant === "tool_call" || variant === "tool_call_update") {
 			this.turnUsedTools = true;
-			this.turnReply = "";
+			this.lastReply = "";
 		}
 
 		switch (variant) {
