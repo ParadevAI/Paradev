@@ -9,7 +9,6 @@ export {
 	contentRevision,
 	documentEtag,
 	injectHeadScriptTag,
-	injectIntoHead,
 	injectScriptTag,
 	injectStyleTag,
 	isRuntimeScriptPath,

@@ -6,7 +6,6 @@ import {
 	HTML_PREVIEW_SCHEME,
 	readHtmlPreviewUrl,
 } from "@superset/shared/html-preview";
-import { injectIntoHead } from "@superset/shared/usercontent";
 
 const DOCUMENT_HEADERS = {
 	"Content-Type": "text/html; charset=utf-8",
@@ -19,15 +18,21 @@ const DOCUMENT_HEADERS = {
 // The host listener must run before a file's own meta CSP can block inline scripts.
 const FILE_POINTER_SCRIPT = `<script>window.addEventListener("pointerdown",()=>parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*"),true);document.currentScript.remove()</script>`;
 
+function withFilePointerListener(html: string): string {
+	// Stay after the doctype to preserve standards mode. Only scan the prologue.
+	const opening =
+		/\s*(?:<!--[\s\S]*?-->|<!doctype\b[^>]*>|<(?:html|head)(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>)/iy;
+	let offset = 0;
+	while (opening.test(html)) offset = opening.lastIndex;
+	return html.slice(0, offset) + FILE_POINTER_SCRIPT + html.slice(offset);
+}
+
 /** Serve previews from their own origin so they do not inherit the renderer's policy. */
 export function htmlPreviewProtocolHandler(request: Request): Response {
 	const read = readHtmlPreviewUrl(request.url);
 	if (read.status === "ok") {
 		const body = read.isFile
-			? injectIntoHead(
-					new TextDecoder().decode(read.document),
-					FILE_POINTER_SCRIPT,
-				)
+			? withFilePointerListener(new TextDecoder().decode(read.document))
 			: read.document;
 		return new Response(body, {
 			status: 200,

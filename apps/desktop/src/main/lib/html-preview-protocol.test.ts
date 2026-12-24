@@ -22,8 +22,10 @@ describe("htmlPreviewProtocolHandler", () => {
 		expect(body).toContain(HTML_PREVIEW_POINTER_DOWN);
 	});
 
-	test("installs the pane listener before a file's own script restrictions", async () => {
-		const head = "<!doctype html><html><head>";
+	test.each([
+		'<!doctype html><html><head data-title="a > b">',
+		"<!-- License -->\n<!DOCTYPE html>",
+	])("keeps %s before the listener and the file's own script restrictions after it", async (head) => {
 		const rest = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'"></head><body>Page</body></html>`;
 		const response = htmlPreviewProtocolHandler(
 			new Request(htmlPreviewUrl(head + rest, "file")),
