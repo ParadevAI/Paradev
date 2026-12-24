@@ -5,11 +5,11 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
 import { ConnectConnectorDialog } from "renderer/components/ConnectorSection/components/ConnectConnectorDialog";
 import { useConnector } from "renderer/components/ConnectorSection/hooks/useConnector";
+import { useDisconnectingConnectionIds } from "renderer/components/ConnectorSection/hooks/useDisconnectingConnectionIds";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import { usePluginMutations } from "renderer/routes/_authenticated/_dashboard/hooks/usePluginMutations";
@@ -24,6 +24,7 @@ import {
 	type PluginConnectPhase,
 	type PluginConnectStep,
 } from "./components/PluginConnectCardView";
+import { useAutoContinue } from "./hooks/useAutoContinue";
 import { catalogPlugin } from "./utils/catalogPlugin";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
 import { permissionRequest } from "./utils/permissionRequest";
@@ -68,6 +69,7 @@ export function PluginConnectCard({
 	const { connector, connections, isPending, openOAuth } = useConnector(
 		slug ?? "",
 	);
+	const disconnecting = useDisconnectingConnectionIds();
 	const loaded = !catalogLoading && (!slug || !isPending);
 	const connectorLabel =
 		call.request?.connectorLabel ?? connector?.displayName ?? pluginName;
@@ -126,7 +128,8 @@ export function PluginConnectCard({
 
 	const installed = !setup || Boolean(entry?.installed);
 	const connected =
-		!slug || (request ? requestSatisfied(request, connections) : false);
+		!slug ||
+		(request ? requestSatisfied(request, connections, disconnecting) : false);
 	const satisfied = loaded && installed && connected;
 	const [initiallySatisfied, setInitiallySatisfied] = useState<boolean | null>(
 		null,
@@ -186,12 +189,7 @@ export function PluginConnectCard({
 
 	const canContinue =
 		becameSatisfied && Boolean(restartAndContinue) && !actions?.blocked;
-	const autoContinued = useRef(false);
-	useEffect(() => {
-		if (!startedHere || !becameSatisfied || autoContinued.current) return;
-		autoContinued.current = true;
-		if (canContinue) onContinue();
-	}, [startedHere, becameSatisfied, canContinue, onContinue]);
+	useAutoContinue({ wanted: startedHere, canContinue, onContinue });
 
 	if (!request) return !slug && !catalogLoading ? fallback : null;
 	if (initiallySatisfied === null) return null;

@@ -17,9 +17,9 @@ export function permissionRequest({
 		externalUserLabel?: string | null;
 		externalAccountLabel?: string | null;
 	}[];
-	permission: MissingPermission & { refused: boolean };
+	permission: MissingPermission & { failedAt: number; refused: boolean };
 }): PluginPermissionRequest {
-	const { connectionId, grantedAt, refused, scopes } = permission;
+	const { connectionId, failedAt, grantedAt, refused, scopes } = permission;
 	const failed = connections.find(({ id }) => id === connectionId);
 	const label = failed && accountIdentity(failed);
 	return {
@@ -31,6 +31,7 @@ export function permissionRequest({
 		accounts: label ? [{ connectionId, label, connectUrl: null }] : [],
 		connectionId,
 		grantedAt,
+		failedAt,
 		scopes,
 		refused,
 	};

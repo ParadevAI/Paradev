@@ -79,6 +79,7 @@ export const MISSING_PERMISSION: PluginPermissionRequest = {
 	],
 	connectionId: "conn-acme",
 	grantedAt: null,
+	failedAt: 1_790_000_100_000,
 	scopes: ["migrations:read", "migrations:write"],
 	refused: false,
 };

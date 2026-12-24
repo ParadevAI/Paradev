@@ -18,13 +18,20 @@ export function ownConnections<T extends ConnectionStatus>(
 export function requestSatisfied(
 	request: PluginCardRequest,
 	connections: readonly ConnectionStatus[],
+	/** Already gone from `connections`, but the server can still refuse to disconnect them. */
+	disconnecting: readonly string[] = [],
 ): boolean {
 	const healthy = ownConnections(connections).filter(
 		(connection) => !connection.needsReauth,
 	);
 	if (request.reason === "missing_permission") {
 		const failed = connections.find(({ id }) => id === request.connectionId);
-		if (!failed) return healthy.length > 0;
+		if (!failed) {
+			return (
+				!disconnecting.includes(request.connectionId) &&
+				healthy.some(({ grantedAt }) => (grantedAt ?? 0) > request.failedAt)
+			);
+		}
 		return (
 			!failed.needsReauth && (failed.grantedAt ?? 0) > (request.grantedAt ?? 0)
 		);
