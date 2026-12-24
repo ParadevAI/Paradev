@@ -1118,7 +1118,7 @@ msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} de este workspace ya está publicado como página en otra organización. Mueve el archivo o publica con el id de esa página."
 
 msgid "{failed, plural, one {# failed} other {# failed}}"
-msgstr "{failed, plural, one {# fallida} other {# fallidas}}"
+msgstr "{failed, plural, one {# con error} other {# con error}}"
 
 msgid "{failing} of {total} check failing"
 msgstr "{failing} de {total} comprobación falla"
@@ -2118,7 +2118,10 @@ msgid "a teammate"
 msgstr "un compañero de equipo"
 
 msgid "A trigger started this thread"
-msgstr "Un activador inició este hilo"
+msgstr "Un disparador inició este hilo"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "El evento de un disparador también puede iniciar a {devName}, y entonces también actúa en tu nombre."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identificador único para la organización (generado a partir del nombre)"
@@ -8339,7 +8342,7 @@ msgstr "Hecho"
 
 msgctxt "threads"
 msgid "Done"
-msgstr "Listo"
+msgstr "Terminados"
 
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Listo: el estilo de chip con borde que usa la barra de presets es ahora el predeterminado de todos los tooltips, y se han quitado las anulaciones copiadas y pegadas (neto −90 líneas)."
@@ -14501,7 +14504,7 @@ msgid "No triggers"
 msgstr "Sin disparadores"
 
 msgid "No triggers yet"
-msgstr "Aún no hay desencadenantes"
+msgstr "Aún no hay disparadores"
 
 msgid "No Updates"
 msgstr "Sin actualizaciones"
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "En pausa"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "En pausa"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "En pausa"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "En pausa"
 

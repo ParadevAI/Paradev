@@ -1112,7 +1112,7 @@ msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
 
 msgid "{failed, plural, one {# failed} other {# failed}}"
-msgstr "{failed, plural, one {# не пройдено} few {# не пройдено} many {# не пройдено} other {# не пройдено}}"
+msgstr "{failed, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
 msgid "{failing} of {total} check failing"
 msgstr "Не пройдено {failing} з {total} перевірки"
@@ -1454,7 +1454,7 @@ msgid "{person}'s, for everyone here"
 msgstr "Власник: {person}, для всіх тут"
 
 msgid "{person}'s, they need to connect it again"
-msgstr "Власник: {person}, потрібно підключити знову"
+msgstr "Власник: {person}, має підключити його знову"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · дата приєднання: {joined}"
@@ -1632,7 +1632,7 @@ msgid "{title} (copy)"
 msgstr "{title} (копія)"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} зберігає пам'ять і правила та починає з чистої розмови. Тут можна працювати, поки виконуються інші треди."
+msgstr "{title} зберігає пам'ять і правила та починає з чистої розмови. Dev може працювати тут, поки виконуються інші треди."
 
 msgid "{title}, needs you"
 msgstr "{title}, чекає на вас"
@@ -2113,6 +2113,9 @@ msgstr "учасник команди"
 
 msgid "A trigger started this thread"
 msgstr "Цей тред почав тригер"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Подія тригера теж може запустити {devName}, і Dev тоді теж діє від вашого імені."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Унікальний ідентифікатор вашої організації (створюється автоматично з назви)"
@@ -16322,6 +16325,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Призупинено"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Призупинений"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Призупинені"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Призупинено автоматизацію"
@@ -21233,7 +21244,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Запуститься з розміром {label} під час наступного пробудження"
 
 msgid "Starts when one finishes"
-msgstr "Почнеться, коли завершиться інший"
+msgstr "Почнеться, коли завершиться інший тред"
 
 msgid "State"
 msgstr "Стан"

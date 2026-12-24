@@ -2120,6 +2120,9 @@ msgstr "um colega de equipe"
 msgid "A trigger started this thread"
 msgstr "Um gatilho iniciou esta thread"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "O evento de um gatilho também pode iniciar {devName}, que nesse caso também age como você."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Um identificador único para sua organização (gerado a partir do nome)"
 
@@ -8961,7 +8964,7 @@ msgid "Everyone in this group can then have {devName} act as you in {appName}: r
 msgstr "Todos neste grupo poderão fazer {devName} agir como você em {appName}: ler o que você vê lá e fazer alterações em seu nome. Você ou o proprietário do grupo pode desativar isso aqui."
 
 msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
-msgstr "Todos neste grupo poderão fazer {devName} agir como você no Paradev: nos seus computadores, nos seus projetos e na sua conta. Você ou o proprietário do grupo pode desativar isso aqui."
+msgstr "Todos neste grupo poderão fazer {devName} agir como você no Paradev: nos seus computadores, nos seus projetos e com os custos cobrados de você. Você ou o proprietário do grupo pode desativar isso aqui."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Todos nesta organização usam esta conta."
@@ -16328,6 +16331,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pausado"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Pausado"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Pausados"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automação pausada"
@@ -21239,7 +21250,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "Inicia em {label} na próxima vez que acordar"
 
 msgid "Starts when one finishes"
-msgstr "Começa quando outra terminar"
+msgstr "Começa quando outra thread terminar"
 
 msgid "State"
 msgstr "Estado"
@@ -23828,7 +23839,7 @@ msgstr "Sem classificação até que {0} dias tenham atividade."
 
 msgctxt "threads"
 msgid "unread"
-msgstr "não lida"
+msgstr "mensagens não lidas"
 
 msgid "Unresolve"
 msgstr "Reabrir"

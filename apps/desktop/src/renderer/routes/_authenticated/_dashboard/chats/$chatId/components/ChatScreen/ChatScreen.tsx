@@ -6,7 +6,7 @@ import {
 	directDev,
 	findThread,
 	threadOfTask,
-	unreadCounts,
+	unreadInMain,
 } from "@superset/chats-core";
 import {
 	isNewThread,
@@ -14,7 +14,14 @@ import {
 	type ThreadTalk,
 } from "@superset/chats-sync";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
@@ -26,6 +33,7 @@ import {
 	useThreadTabs,
 	useThreadTabsStore,
 } from "../../../stores/threadTabsStore";
+import { chatDraft } from "../../../utils/chatDrafts";
 import { useConversation } from "../../hooks/useConversation";
 import {
 	type Preview,
@@ -46,6 +54,7 @@ import { ChatHeader } from "./components/ChatHeader";
 import { ChatSidePanel } from "./components/ChatSidePanel";
 import { ThreadsHeader } from "./components/ThreadsHeader";
 import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
+import { useLinkedThread } from "./hooks/useLinkedThread";
 import { useThreadShortcuts } from "./hooks/useThreadShortcuts";
 import { useThreadsOnScreen } from "./hooks/useThreadsOnScreen";
 import { useThreadTabItems } from "./hooks/useThreadTabItems";
@@ -59,9 +68,9 @@ interface ChatScreenProps {
 	chatId: string;
 	/** The task whose panel is open when the chat opens. */
 	initialTaskId?: string;
-	/** The thread a link led to. */
+	/** The thread a link led to, or `MAIN_CONVERSATION`. */
 	linkedThreadId?: string;
-	/** The linked thread has its tab. */
+	/** The linked conversation is in front. */
 	onThreadShown?: () => void;
 }
 
@@ -159,11 +168,17 @@ export function ChatScreen({
 		(threadId: string) => openThread({ chatId, threadId }),
 		[openThread, chatId],
 	);
-	useEffect(() => {
-		if (!hasThreads || !linkedThreadId) return;
-		openOwnThread(linkedThreadId);
-		onThreadShown?.();
-	}, [hasThreads, linkedThreadId, openOwnThread, onThreadShown]);
+	const showMain = useCallback(
+		() => showTab(tabsKey, null),
+		[showTab, tabsKey],
+	);
+	useLinkedThread({
+		enabled: hasThreads,
+		threadId: linkedThreadId,
+		onOpen: openOwnThread,
+		onShowMain: showMain,
+		onShown: onThreadShown,
+	});
 
 	const openInMessages = useMemo(
 		() => ({
@@ -178,13 +193,20 @@ export function ChatScreen({
 		}),
 		[openPage, activeTaskId],
 	);
+	// A task is in one place: in the center, it leaves the panel.
+	const isInCenter = panel?.kind === "task" && panel.id === activeTaskId;
+	useLayoutEffect(() => {
+		if (isInCenter) openPage("tasks");
+	}, [isInCenter, openPage]);
 	const [isThreadListOpen, setThreadListOpen] = useState(false);
 	const preview = useMemo<Preview>(
 		() => ({
 			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
 			openPage: (slug) => setPanel({ kind: "page", slug }),
 			openThread: hasThreads ? openThread : undefined,
-			openThreadList: hasThreads ? () => setThreadListOpen(true) : undefined,
+			toggleThreadList: hasThreads
+				? () => setThreadListOpen((isOpen) => !isOpen)
+				: undefined,
 		}),
 		[hasThreads, openThread],
 	);
@@ -242,10 +264,19 @@ export function ChatScreen({
 
 	const rowRef = useRef<HTMLDivElement>(null);
 	const chatRef = useRef<HTMLDivElement>(null);
-	const startThread = () => openTab(tabsKey, newThreadId());
+	const mainPlace = useRef<number | null>(null);
+	const startThread = () => {
+		const closed = useThreadTabsStore.getState().closedNew[tabsKey];
+		const unsent = closed?.findLast(
+			(id) =>
+				!tabs.includes(id) && (chatDraft(id) || state?.threadMessages?.[id]),
+		);
+		openTab(tabsKey, unsent ?? newThreadId());
+	};
 	useThreadShortcuts({
 		enabled: hasThreads,
-		chatRef,
+		// A workspace beside the chat has tabs of its own; the chat's other panels have none.
+		chatRef: panel?.kind === "workspace" ? chatRef : rowRef,
 		tabs,
 		active: activeTab,
 		onShow: show,
@@ -346,10 +377,7 @@ export function ChatScreen({
 				chats={chats}
 				now={now}
 				open={openInMessages}
-				onExpand={() => {
-					openTab(tabsKey, taskTab(openTask.id));
-					closePanel();
-				}}
+				onExpand={() => openTab(tabsKey, taskTab(openTask.id))}
 				onBack={() => openPage("tasks")}
 				onClose={closePanel}
 			/>
@@ -379,12 +407,12 @@ export function ChatScreen({
 				onScope={setScope}
 				onOpenTask={openInMessages.openTask}
 				onShowMessage={(id) => {
-					show(null);
+					showMain();
 					jumpTo(id);
 				}}
 				onOpenThread={hasThreads ? openOwnThread : undefined}
 				onSend={(text) => {
-					show(null);
+					showMain();
 					dispatch?.({ type: "send", chatId, text });
 				}}
 				onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
@@ -412,7 +440,7 @@ export function ChatScreen({
 							state={state}
 							chat={chat}
 							title={title}
-							unread={readsMain ? 0 : (unreadCounts(state).get(chatId) ?? 0)}
+							unread={readsMain ? 0 : (unreadInMain(state).get(chatId) ?? 0)}
 							tabs={tabItems}
 							activeTab={activeTab}
 							onShowTab={show}
@@ -475,6 +503,7 @@ export function ChatScreen({
 							turns={chats.turns}
 							now={now}
 							draftKey={chatId}
+							scrollPlace={mainPlace}
 							placeholder={
 								groupDevName
 									? t({

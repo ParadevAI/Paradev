@@ -1348,7 +1348,7 @@ msgid "{name} plugin"
 msgstr "{name} 插件"
 
 msgid "{name} started this thread"
-msgstr "{name} 发起了此话题"
+msgstr "{name} 发起了此讨论串"
 
 msgid "{name} started working"
 msgstr "{name} 开始工作"
@@ -1559,7 +1559,7 @@ msgid "{running, plural, one {# event running} other {# events running}}"
 msgstr "{running, plural, other {# 个事件进行中}}"
 
 msgid "{running, plural, one {# thread running} other {# threads running}}"
-msgstr "{running, plural, other {# 个话题进行中}}"
+msgstr "{running, plural, other {# 个讨论串进行中}}"
 
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重启 # 个正在运行的智能体}}"
@@ -1638,7 +1638,7 @@ msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} 会保留记忆和规则，并从全新的对话开始。其他话题进行时，它也可以在这里工作。"
+msgstr "{title} 会保留记忆和规则，并从全新的对话开始。其他讨论串进行时，它也可以在这里工作。"
 
 msgid "{title}, needs you"
 msgstr "{title}，需要你处理"
@@ -2118,7 +2118,10 @@ msgid "a teammate"
 msgstr "某位队友"
 
 msgid "A trigger started this thread"
-msgstr "此话题由触发器发起"
+msgstr "此讨论串由触发器发起"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "触发器的事件也可以启动 {devName}，届时它同样会以你的身份操作。"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "组织的唯一标识符（根据名称自动生成）"
@@ -6778,7 +6781,7 @@ msgid "Couldn't load it. Check your connection and try again."
 msgstr "无法加载。请检查网络连接后重试。"
 
 msgid "Couldn't load more threads."
-msgstr "无法加载更多话题。"
+msgstr "无法加载更多讨论串。"
 
 msgid "Couldn't load pages"
 msgstr "无法加载页面"
@@ -6805,7 +6808,7 @@ msgid "Couldn't load the plugins."
 msgstr "无法加载插件。"
 
 msgid "Couldn't load the thread."
-msgstr "无法加载话题。"
+msgstr "无法加载讨论串。"
 
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
@@ -8955,7 +8958,7 @@ msgid "Everyone argues about whether this generalizes. That argument is the sign
 msgstr "所有人都在争论这能否推广。这场争论本身就说明这一级别已经达到了。"
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
-msgstr "群组中的所有人都能看到此话题。提及 Dev 即可向它提问。其他话题进行时，它也可以在这里工作。"
+msgstr "群组中的所有人都能看到此讨论串。提及 Dev 即可向它提问。其他讨论串进行时，它也可以在这里工作。"
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
 msgstr "开启后，此群组中的所有人都可以让 {devName} 在 {appName} 中以你的身份操作：读取你能看到的内容，并以你的名义进行更改。你或群主可以在这里关闭。"
@@ -13103,7 +13106,7 @@ msgid "Message {devName} about this task"
 msgstr "就此任务发消息给 {devName}"
 
 msgid "Message {devName} in this thread"
-msgstr "在此话题中发消息给 {devName}"
+msgstr "在此讨论串中发消息给 {devName}"
 
 msgid "Message {name}…"
 msgstr "发消息给 {name}…"
@@ -13124,10 +13127,10 @@ msgid "Message not found"
 msgstr "未找到消息"
 
 msgid "Message this thread"
-msgstr "在此话题中发消息"
+msgstr "在此讨论串中发消息"
 
 msgid "Message this thread, or ask @{askedName}"
-msgstr "在此话题中发消息，或询问 @{askedName}"
+msgstr "在此讨论串中发消息，或询问 @{askedName}"
 
 msgid "Message..."
 msgstr "消息..."
@@ -13742,13 +13745,13 @@ msgid "New Terminal"
 msgstr "新建终端"
 
 msgid "New thread"
-msgstr "新话题"
+msgstr "新讨论串"
 
 msgid "New thread in {title}"
-msgstr "{title} 中的新话题"
+msgstr "{title} 中的新讨论串"
 
 msgid "New thread with {title}"
-msgstr "与 {title} 的新话题"
+msgstr "与 {title} 的新讨论串"
 
 msgid "New view"
 msgstr "新建视图"
@@ -14492,7 +14495,7 @@ msgid "No themes were imported"
 msgstr "没有导入任何主题"
 
 msgid "No threads yet."
-msgstr "还没有话题。"
+msgstr "还没有讨论串。"
 
 msgid "No token found. Try again."
 msgstr "未找到令牌。请重试。"
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "已暂停"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "已暂停"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "已暂停"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "已暂停"
 
@@ -21239,7 +21250,7 @@ msgid "Starts at {label} when it next wakes"
 msgstr "下次唤醒时将以 {label} 启动"
 
 msgid "Starts when one finishes"
-msgstr "等其他话题完成后开始"
+msgstr "等其他讨论串完成后开始"
 
 msgid "State"
 msgstr "状态"
@@ -23150,13 +23161,13 @@ msgid "Thought for a few seconds"
 msgstr "思考了几秒"
 
 msgid "Thread"
-msgstr "话题"
+msgstr "讨论串"
 
 msgid "Thread not found"
 msgstr "未找到讨论串"
 
 msgid "Threads"
-msgstr "话题"
+msgstr "讨论串"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三个步骤 · 涉及packages/ui和apps/desktop"
@@ -25359,7 +25370,7 @@ msgid "You should be a member of at least one team"
 msgstr "你必须至少属于一个团队"
 
 msgid "You started this thread"
-msgstr "你发起了此话题"
+msgstr "你发起了此讨论串"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

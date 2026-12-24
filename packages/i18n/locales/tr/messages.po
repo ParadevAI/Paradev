@@ -1285,7 +1285,7 @@ msgid "{name} asks"
 msgstr "{name} soruyor"
 
 msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
-msgstr "{name} gruba ait. Bir eklentinizi açın; buradaki herkes {name} için orada sizin adınıza işlem yapmasını isteyebilir."
+msgstr "{name} gruba ait. Bir eklentinizi açarsanız buradaki herkes {name} adlı Dev'den orada sizin adınıza işlem yapmasını isteyebilir."
 
 msgid "{name} can't take messages now."
 msgstr "{name} şu anda mesaj alamıyor."
@@ -2119,6 +2119,9 @@ msgstr "bir takım arkadaşı"
 
 msgid "A trigger started this thread"
 msgstr "Bu konuyu bir tetikleyici başlattı"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Bir tetikleyicinin olayı da {devName} adlı Dev'i başlatabilir; Dev o zaman da sizin adınıza işlem yapar."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
@@ -8958,10 +8961,10 @@ msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can w
 msgstr "Bu konuyu gruptaki herkes görür. Sormak için bir Dev'den bahsedin. Diğer konular sürerken burada çalışabilir."
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
-msgstr "Bu gruptaki herkes {devName} için {appName} içinde sizin adınıza işlem yapmasını isteyebilir: orada görebildiklerinizi okur ve sizin adınıza değişiklik yapar. Siz veya grubun sahibi bunu buradan kapatabilir."
+msgstr "Açarsanız bu gruptaki herkes {devName} adlı Dev'den {appName} içinde sizin adınıza işlem yapmasını isteyebilir: orada görebildiklerinizi okumasını ve sizin adınıza değişiklik yapmasını. Siz veya grubun sahibi bunu buradan kapatabilir."
 
 msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
-msgstr "Bu gruptaki herkes {devName} için Paradev içinde sizin adınıza işlem yapmasını isteyebilir: bilgisayarlarınızda, projelerinizde ve ücreti size ait olarak. Siz veya grubun sahibi bunu buradan kapatabilir."
+msgstr "Açarsanız bu gruptaki herkes {devName} adlı Dev'den Paradev içinde sizin adınıza işlem yapmasını isteyebilir: bilgisayarlarınızda, projelerinizde ve ücreti size ait olmak üzere. Siz veya grubun sahibi bunu buradan kapatabilir."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Bu kuruluştaki herkes bu hesabı kullanır."
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "Duraklatıldı"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "Duraklatıldı"
 

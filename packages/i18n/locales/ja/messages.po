@@ -2120,6 +2120,9 @@ msgstr "チームメンバー"
 msgid "A trigger started this thread"
 msgstr "トリガーがこのスレッドを開始しました"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "トリガーのイベントでも {devName} が開始され、その場合もあなたとして操作します。"
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
 
@@ -8955,7 +8958,7 @@ msgid "Everyone argues about whether this generalizes. That argument is the sign
 msgstr "これが一般化するかどうかで議論が起きます。その議論こそ、このレベルに到達した証拠です。"
 
 msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
-msgstr "このスレッドはグループの全員に表示されます。質問するには Dev をメンションしてください。ほかのスレッドの実行中もここで作業できます。"
+msgstr "このスレッドはグループの全員に表示されます。質問するには Dev をメンションしてください。Dev はほかのスレッドの実行中もここで作業できます。"
 
 msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
 msgstr "オンにすると、このグループの全員が {devName} に {appName} であなたとして操作させることができます。あなたが見られる内容を読み、あなたの名前で変更できます。あなたまたはグループのオーナーがここでオフにできます。"
@@ -16327,6 +16330,14 @@ msgstr "一時停止中"
 msgctxt "project state"
 msgid "Paused"
 msgstr "一時停止"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "一時停止中"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "一時停止中"
 
 msgctxt "Paradev tool"
 msgid "Paused automation"
@@ -25442,7 +25453,7 @@ msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
 
 msgid "Your accounts it can use:"
-msgstr "利用できるあなたのアカウント:"
+msgstr "Dev が利用できるあなたのアカウント:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

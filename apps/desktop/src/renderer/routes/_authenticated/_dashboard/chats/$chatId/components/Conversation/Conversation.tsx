@@ -13,7 +13,7 @@ import {
 	EMPTY_LIVE,
 	type LiveTurns,
 } from "@superset/chats-sync";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useChats } from "../../../hooks/useChats";
 import type { ConversationControls } from "../../hooks/useConversation";
 import { ChatComposer } from "../ChatComposer";
@@ -40,6 +40,8 @@ interface ConversationProps extends ConversationFrame {
 	top?: ReactNode;
 	/** Shown above the oldest message once the whole history is loaded. */
 	intro?: ReactNode;
+	/** Keeps the reader's place while the conversation is not on screen: see `ChatThread`. */
+	scrollPlace?: RefObject<number | null>;
 	isThread?: boolean;
 }
 
@@ -54,6 +56,7 @@ export function Conversation({
 	placeholder,
 	top,
 	intro = null,
+	scrollPlace,
 	isThread,
 	autoFocus,
 	takesFocusKey,
@@ -92,6 +95,7 @@ export function Conversation({
 				onLoadOlderWork={chats?.live.loadOlderWork}
 				top={top}
 				intro={intro}
+				scrollPlace={scrollPlace}
 			/>
 			<div className="relative mx-auto w-full max-w-[720px] shrink-0 px-4 pb-4">
 				{typing && (

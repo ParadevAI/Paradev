@@ -53,19 +53,18 @@ export function ThreadRow({
 			? t({ message: "Asking you" })
 			: t({ message: "Asking anyone here" });
 	};
-	const outcome = () => {
-		const event = lastThreadEvent(state, thread);
-		if (!event?.eventStatus) return null;
-		return event.eventNote
-			? renderMentions(
-					event.eventNote,
-					(ref) =>
-						(ref.kind === "dev"
-							? state.devs[ref.id]?.name
-							: state.members[ref.id]?.name) ?? t({ message: "someone" }),
-				)
-			: eventStatus(event.eventStatus).label;
-	};
+	const event = status === "done" ? lastThreadEvent(state, thread) : undefined;
+	const outcome = event?.eventStatus && eventStatus(event.eventStatus);
+	const note =
+		outcome &&
+		event?.eventNote &&
+		renderMentions(
+			event.eventNote,
+			(ref) =>
+				(ref.kind === "dev"
+					? state.devs[ref.id]?.name
+					: state.members[ref.id]?.name) ?? t({ message: "someone" }),
+		);
 	const devNames = isGroup
 		? threadDevs(state, thread)
 				.map(({ name }) => name)
@@ -75,9 +74,9 @@ export function ThreadRow({
 		needsYou: asked,
 		running: () => t({ message: "Working on it" }),
 		waiting: () => t({ message: "Starts when one finishes" }),
-		done: outcome,
+		done: () => outcome?.label,
 	}[status]();
-	const line = [devNames, about].filter(Boolean).join(" · ");
+	const line = [devNames, about, note].filter(Boolean).join(" · ");
 	const at = new Date(thread.lastActiveAt);
 
 	return (
@@ -102,7 +101,9 @@ export function ThreadRow({
 						<span
 							className={cn(
 								"size-2 rounded-full",
-								status === "needsYou" ? "bg-highlight" : "bg-success",
+								status === "needsYou"
+									? "bg-highlight"
+									: (outcome?.dot ?? "bg-success"),
 							)}
 						/>
 					)}

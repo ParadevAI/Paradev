@@ -89,9 +89,12 @@ export const ActivityAndMessages: Story = {
 		await expect(
 			canvas.getByRole("textbox", { name: "Prompt" }),
 		).not.toHaveFocus();
-		await expect(
-			canvas.getByText("Message Juniper about this task"),
-		).toBeVisible();
+		const placeholder = canvas.getByText("Message Juniper about this task");
+		await expect(placeholder).toBeVisible();
+		await expect(placeholder).toHaveStyle({
+			whiteSpace: "nowrap",
+			textOverflow: "ellipsis",
+		});
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Open in a tab" }),
 		);

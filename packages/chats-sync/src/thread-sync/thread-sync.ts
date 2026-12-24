@@ -1,11 +1,13 @@
 import {
 	type ChatState,
 	findThread,
+	keepMentions,
 	type OlderThreads,
 	type Task,
 	type Thread,
 	threadOfTask,
 	threadView,
+	withoutThreads,
 	withThread,
 	withThreadFields,
 } from "@superset/chats-core";
@@ -17,7 +19,7 @@ import type {
 	StartedThread,
 	SyncSignal,
 } from "../api-types/api-types.ts";
-import { applyEvent } from "../apply-event/apply-event.ts";
+import { applyEvent, unreadAfter } from "../apply-event/apply-event.ts";
 import {
 	oldestThread,
 	toApp,
@@ -25,6 +27,7 @@ import {
 	toTask,
 	toThread,
 } from "../from-api/from-api.ts";
+import { ApiError } from "../http/http.ts";
 import { withCards } from "../message-history/message-history.ts";
 import { isLocalId } from "../optimistic/optimistic.ts";
 import type { SyncApi } from "../sync-api/sync-api.ts";
@@ -101,6 +104,25 @@ export function withThreadPage(
 	);
 }
 
+/** The server's answer for a thread with what came while it was on its way on top. A mention that the held copy counts is not counted twice. */
+function withAnswer(
+	state: ChatState,
+	threadId: string,
+	events: RealtimeEvent[],
+	put: (state: ChatState) => ChatState,
+): ChatState {
+	const held = findThread(state, threadId);
+	const start = withThreadFields(state, threadId, (thread) => ({
+		...thread,
+		mentions: 0,
+	}));
+	return withThreadFields(
+		events.reduce(applyEvent, put(start)),
+		threadId,
+		(thread) => keepMentions(held, thread),
+	);
+}
+
 const setOlderThreads = (
 	state: ChatState,
 	chatId: string,
@@ -138,6 +160,8 @@ export function createThreadSync({
 	const opening = new Map<string, Promise<void>>();
 	const paging = new Map<string, Promise<void>>();
 	const refreshes = new Map<string, ReturnType<typeof setTimeout>>();
+	/** When something last came in each thread since the last bootstrap. */
+	const heardAt = new Map<string, number>();
 	/** What came in each thread while a request for it was on its way, by request. */
 	const heard = new Map<
 		object,
@@ -156,6 +180,10 @@ export function createThreadSync({
 		heard.set(request, entry);
 		try {
 			return { answer: await ask(), events: entry.events };
+		} catch (error) {
+			if (error instanceof ApiError && error.status === 404)
+				update((state) => withoutThreads(state, ({ id }) => id === threadId));
+			throw error;
 		} finally {
 			heard.delete(request);
 		}
@@ -171,7 +199,9 @@ export function createThreadSync({
 		);
 		const [thread, page] = answer;
 		update((state) =>
-			events.reduce(applyEvent, withThreadPage(state, toThread(thread), page)),
+			withAnswer(state, threadId, events, (current) =>
+				withThreadPage(current, toThread(thread), page),
+			),
 		);
 		if (events.length > 0) schedule(threadId);
 		else onThread(thread, requestedAt);
@@ -182,9 +212,13 @@ export function createThreadSync({
 		const { answer, events } = await listening(threadId, () =>
 			api.thread(threadId),
 		);
-		if (events.length > 0) return schedule(threadId);
-		update((state) => withThread(state, toThread(answer)));
-		onThread(answer, requestedAt);
+		update((state) =>
+			withAnswer(state, threadId, events, (current) =>
+				withThread(current, toThread(answer)),
+			),
+		);
+		if (events.length > 0) schedule(threadId);
+		else onThread(answer, requestedAt);
 	}
 
 	function schedule(threadId: string) {
@@ -199,6 +233,15 @@ export function createThreadSync({
 	}
 
 	async function page(chatId: string, older: OlderThreads) {
+		/** A bootstrap in between has its own place to go back from, which stays. */
+		const paged = (state: ChatState, next: OlderThreads) =>
+			setOlderThreads(
+				state,
+				chatId,
+				state.olderThreads?.[chatId]?.before?.id === older.before?.id
+					? next
+					: { hasMore: true, ...state.olderThreads?.[chatId], loading: false },
+			);
 		update((state) =>
 			setOlderThreads(state, chatId, {
 				hasMore: true,
@@ -212,14 +255,14 @@ export function createThreadSync({
 				limit: THREAD_PAGE_SIZE,
 			});
 			update((state) =>
-				setOlderThreads(
+				paged(
 					threads
-						.filter(({ id }) => !findThread(state, id))
-						.reduce(
-							(next, thread) => withThread(next, toThread(thread)),
-							state,
-						),
-					chatId,
+						.map(toThread)
+						.filter(({ id, lastActiveAt }) => {
+							const held = findThread(state, id);
+							return !held || held.lastActiveAt < lastActiveAt;
+						})
+						.reduce(withThread, state),
 					{
 						hasMore: hasMore && threads.length > 0,
 						loading: false,
@@ -229,11 +272,7 @@ export function createThreadSync({
 			);
 		} catch (error) {
 			update((state) =>
-				setOlderThreads(state, chatId, {
-					...older,
-					loading: false,
-					failed: true,
-				}),
+				paged(state, { ...older, loading: false, failed: true }),
 			);
 			throw error;
 		}
@@ -257,7 +296,7 @@ export function createThreadSync({
 		for (const threadId of viewed.threadIds) {
 			update((current) =>
 				withThreadFields(current, threadId, (thread) =>
-					thread.unread === 0 ? thread : { ...thread, unread: 0 },
+					thread.unread === 0 ? thread : { ...thread, unread: 0, mentions: 0 },
 				),
 			);
 			const newest = threadView(state, threadId)
@@ -297,6 +336,12 @@ export function createThreadSync({
 			return thread.id;
 		},
 		signal(signal: SyncSignal) {
+			if (signal.type === "bootstrapped") {
+				// The snapshot may or may not count what came while it was read.
+				for (const [threadId, at] of heardAt)
+					if (at >= signal.requestedAt) schedule(threadId);
+				heardAt.clear();
+			}
 			if (signal.type !== "event" || !getState()?.threads) return;
 			const { event } = signal;
 			if (
@@ -309,11 +354,15 @@ export function createThreadSync({
 			for (const entry of heard.values())
 				if (entry.threadId === threadId) entry.events.push(event);
 			const state = getState();
+			if (!state || event.type === "thread.renamed") return;
+			const thread = findThread(state, threadId);
+			if (event.type === "thread.event") heardAt.set(threadId, signal.at);
 			// A read can come before its `thread.created`, which does not say that the person follows the thread.
 			if (
-				event.type !== "thread.renamed" &&
-				state &&
-				!findThread(state, threadId)
+				!thread ||
+				(event.type === "thread.read"
+					? unreadAfter(state, event.read) === null
+					: event.event.type === "message.deleted" && thread.unread > 0)
 			)
 				schedule(threadId);
 		},

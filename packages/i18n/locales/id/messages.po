@@ -2120,6 +2120,9 @@ msgstr "rekan tim"
 msgid "A trigger started this thread"
 msgstr "Pemicu memulai thread ini"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Event dari pemicu juga dapat memulai {devName}, dan saat itu Dev ini juga bertindak sebagai Anda."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Pengenal unik untuk organisasi Anda (dibuat otomatis dari nama)"
 
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "Dijeda"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "Dijeda"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Dijeda"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "Dijeda"
 

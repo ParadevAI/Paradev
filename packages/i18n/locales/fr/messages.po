@@ -1638,7 +1638,7 @@ msgid "{title} (copy)"
 msgstr "{title} (copie)"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} garde sa mémoire et ses règles, et commence avec une conversation vierge. Le travail peut avancer ici pendant que d'autres fils sont en cours."
+msgstr "{title} garde sa mémoire et ses règles, et commence avec une conversation vierge. Le Dev peut travailler ici pendant que d'autres fils sont en cours."
 
 msgid "{title}, needs you"
 msgstr "{title}, a besoin de vous"
@@ -2119,6 +2119,9 @@ msgstr "un coéquipier"
 
 msgid "A trigger started this thread"
 msgstr "Un déclencheur a lancé ce fil"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "L'événement d'un déclencheur peut aussi lancer {devName}, qui agit alors également en votre nom."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identifiant unique pour votre organisation (généré automatiquement à partir du nom)"
@@ -8339,7 +8342,7 @@ msgstr "Terminé"
 
 msgctxt "threads"
 msgid "Done"
-msgstr "Terminé"
+msgstr "Terminés"
 
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Terminé — le style chip bordé utilisé par la barre de préréglages est désormais celui par défaut pour chaque tooltip, et les surcharges copiées-collées sont supprimées (net −90 lignes)."
@@ -16328,6 +16331,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "En pause"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "En pause"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "En pause"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatisation mise en pause"
@@ -23828,7 +23839,7 @@ msgstr "Non classé tant que {0} jours n'ont pas d'activité."
 
 msgctxt "threads"
 msgid "unread"
-msgstr "non lu"
+msgstr "messages non lus"
 
 msgid "Unresolve"
 msgstr "Rouvrir"

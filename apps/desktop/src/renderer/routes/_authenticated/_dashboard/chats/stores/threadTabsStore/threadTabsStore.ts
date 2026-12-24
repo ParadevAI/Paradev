@@ -1,6 +1,7 @@
 import { isNewThread } from "@superset/chats-sync";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { chatDraft } from "../../utils/chatDrafts";
 
 const MAX_TABS_PER_CHAT = 20;
 const MAX_CHATS = 50;
@@ -20,6 +21,8 @@ interface ThreadTabsState {
 	open: Record<string, string[]>;
 	/** The tab in front in each chat; none is the main conversation. */
 	active: Record<string, string>;
+	/** The new threads whose tabs were closed in each chat, until the app closes: `+` brings back one with unsent words. */
+	closedNew: Record<string, string[]>;
 	openTab: (key: string, tab: string) => void;
 	closeTab: (key: string, tab: string) => void;
 	/** Closes the tab of a thread that is gone. In front, it leads to the main conversation and not to its neighbour. */
@@ -30,6 +33,13 @@ interface ThreadTabsState {
 	replaceTab: (tab: string, by: string) => void;
 }
 
+/** With one tab too many, the oldest without a draft goes; the last is the one just opened. */
+function withinLimit(tabs: string[]): string[] {
+	if (tabs.length <= MAX_TABS_PER_CHAT) return tabs;
+	const gone = tabs.slice(0, -1).find((tab) => !chatDraft(tab)) ?? tabs[0];
+	return tabs.filter((tab) => tab !== gone);
+}
+
 function withTabs(
 	open: Record<string, string[]>,
 	key: string,
@@ -38,10 +48,9 @@ function withTabs(
 	const { [key]: _tabs, ...others } = open;
 	if (tabs.length === 0) return others;
 	return Object.fromEntries(
-		[
-			...Object.entries(others),
-			[key, tabs.slice(-MAX_TABS_PER_CHAT)] as const,
-		].slice(-MAX_CHATS),
+		[...Object.entries(others), [key, withinLimit(tabs)] as const].slice(
+			-MAX_CHATS,
+		),
 	);
 }
 
@@ -58,6 +67,7 @@ export const useThreadTabsStore = create<ThreadTabsState>()(
 		(set) => ({
 			open: {},
 			active: {},
+			closedNew: {},
 			openTab: (key, tab) =>
 				set(({ open, active }) => ({
 					open: open[key]?.includes(tab)
@@ -66,14 +76,20 @@ export const useThreadTabsStore = create<ThreadTabsState>()(
 					active: { ...active, [key]: tab },
 				})),
 			closeTab: (key, tab) =>
-				set(({ open, active }) => {
+				set(({ open, active, closedNew }) => {
 					const tabs = open[key] ?? NO_TABS;
 					const index = tabs.indexOf(tab);
 					if (index === -1) return {};
 					const left = tabs.filter((entry) => entry !== tab);
 					const next = left[index] ?? left[index - 1];
+					const closed = (closedNew[key] ?? NO_TABS).filter(
+						(entry) => entry !== tab,
+					);
 					return {
 						open: withTabs(open, key, left),
+						...(isNewThread(tab)
+							? { closedNew: { ...closedNew, [key]: [...closed, tab] } }
+							: {}),
 						active:
 							active[key] !== tab
 								? active

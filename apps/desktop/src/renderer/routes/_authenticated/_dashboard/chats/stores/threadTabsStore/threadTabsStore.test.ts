@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { newThreadId } from "@superset/chats-sync";
+import { keepChatDraft } from "../../utils/chatDrafts";
 import { taskIdOfTab, taskTab, useThreadTabsStore } from "./threadTabsStore";
 
 const store = () => useThreadTabsStore.getState();
@@ -50,6 +51,19 @@ test("the oldest tabs and the chats used longest ago are let go", () => {
 	for (let chat = 0; chat < 50; chat++) store().openTab(`me:${chat}`, "a");
 	expect(Object.keys(store().open)).toHaveLength(50);
 	expect(store().open["me:busy"]).toBeUndefined();
+});
+
+test("a tab with unsent words stays when there are too many", () => {
+	for (let tab = 0; tab < 20; tab++) store().openTab("me:busy", `t${tab}`);
+	for (const tab of ["t0", "t2"])
+		keepChatDraft(tab, {
+			segments: [{ type: "text", text: "unsent" }],
+			attachments: [],
+		});
+	store().openTab("me:busy", "t20");
+	store().openTab("me:busy", "t21");
+	expect(store().open["me:busy"]?.slice(0, 3)).toEqual(["t0", "t2", "t4"]);
+	for (const tab of ["t0", "t2"]) keepChatDraft(tab, null);
 });
 
 test("a task's tab names its task", () => {

@@ -11,9 +11,12 @@ export interface Preview {
 	openPage: (slug: string) => void;
 	/** Opens a thread's tab, in this chat or another; absent while the server has no threads. */
 	openThread?: (target: ThreadTarget) => void;
-	/** Shows the list of this chat's threads; absent like `openThread`. */
-	openThreadList?: () => void;
+	/** Opens or closes the list of this chat's threads; absent like `openThread`. */
+	toggleThreadList?: () => void;
 }
+
+/** On what toggles the thread list: a press there is not one outside the list, which would close it first. */
+export const TOGGLES_THREAD_LIST = "data-toggles-thread-list";
 
 const PreviewContext = createContext<Preview | null>(null);
 

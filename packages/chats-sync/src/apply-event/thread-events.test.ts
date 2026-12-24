@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { findThread, threadTitle, threadView } from "@superset/chats-core";
+import {
+	type ChatState,
+	findThread,
+	threadTitle,
+	threadView,
+} from "@superset/chats-core";
 import type { RealtimeEvent } from "../api-types/api-types.ts";
 import { fromBootstrap, toThread } from "../from-api/from-api.ts";
 import {
@@ -179,6 +184,37 @@ test("a message is unread once, for those who follow the thread", () => {
 	expect(findThread(mine, "th1")?.unread).toBe(0);
 });
 
+test("a mention is unread also for those who do not follow the thread, until they read it", () => {
+	const me = "11111111-1111-4111-8111-111111111111";
+	const start = { ...withThreads(), meId: me };
+	const mention = said("m9", { authorId: "u2", text: `<@user:${me}> look` });
+	const thread = (state: ChatState) => findThread(state, "th1");
+	const named = [mention, mention].reduce(applyEvent, start);
+	expect(thread(named)).toMatchObject({ unread: 1, mentions: 1 });
+
+	const fresh = { ...withThreads(), meId: me };
+	const refreshed = mergeRefresh(named, fresh, new Set());
+	expect(thread(refreshed)).toMatchObject({ unread: 1, mentions: 1 });
+	const read = applyEvent(refreshed, {
+		type: "thread.read",
+		read: {
+			groupId: "g-me",
+			threadId: "th1",
+			messageId: "m9",
+			messageAt: "2026-10-10T09:20:00.000Z",
+		},
+	});
+	expect(thread(read)).toMatchObject({ unread: 0, mentions: 0 });
+});
+
+test("a note in a followed thread is not unread, as in the main conversation", () => {
+	const followed = fromBootstrap(
+		bootstrap({ threads: [apiThread({ followed: true })] }),
+	);
+	const note = said("m9", { authorId: null, authorDevId: null });
+	expect(findThread(applyEvent(followed, note), "th1")?.unread).toBe(0);
+});
+
 test("a new thread shows its first message, and the thread its reader follows from then on", () => {
 	const created = applyEvent(fromBootstrap(bootstrap({ threads: [] })), {
 		type: "thread.created",
@@ -293,6 +329,9 @@ test("a bootstrap brings back the turns that run in threads and ends those that 
 		"turn-1",
 	]);
 	expect(liveTurnsReducer(live, bootstrapped([])).threads).toEqual({});
+	expect(
+		liveTurnsReducer(live, { ...bootstrapped([]), threads: [] }).threads,
+	).toEqual({});
 });
 
 test("a new bootstrap keeps older threads and marks the messages held as stale", () => {
@@ -314,6 +353,13 @@ test("a new bootstrap keeps older threads and marks the messages held as stale",
 		stale: true,
 		messages: [{ id: "first" }],
 	});
+	const heard = mergeRefresh(
+		local,
+		withThreads(),
+		new Set(),
+		new Set(["deleted"]),
+	);
+	expect(findThread(heard, "deleted")).toBeDefined();
 });
 
 test("an old thread with an open question does not hide the threads between it and the latest", () => {

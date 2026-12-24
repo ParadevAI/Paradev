@@ -221,7 +221,7 @@ export const EachEventInItsThread: Story = {
 	},
 };
 
-const openThreadList = fn();
+const toggleThreadList = fn();
 
 export const InItsThread: Story = {
 	args: {
@@ -253,7 +253,7 @@ export const InItsThread: Story = {
 					openWorkspace: fn(),
 					openPage: fn(),
 					openThread,
-					openThreadList,
+					toggleThreadList,
 				}}
 			>
 				<Story />
@@ -272,6 +272,6 @@ export const InItsThread: Story = {
 				.getAllByRole("listitem")
 				.map((row) => row.querySelector("a")?.href),
 		).toEqual([PR_OPENED.event?.url, STRETCH[0]?.event?.url]);
-		await expect(openThreadList).not.toHaveBeenCalled();
+		await expect(toggleThreadList).not.toHaveBeenCalled();
 	},
 };

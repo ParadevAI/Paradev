@@ -118,6 +118,7 @@ export const SaysWhatItSharesBeforeTurningOn: Story = {
 		await noDialog();
 		await expect(args.onTurnOn).not.toHaveBeenCalled();
 		await expect(toggle(canvasElement, /GitHub/)).not.toBeChecked();
+		await expect(toggle(canvasElement, /GitHub/)).toHaveFocus();
 
 		await userEvent.click(toggle(canvasElement, /GitHub/));
 		await userEvent.click(
@@ -135,7 +136,7 @@ export const TurningOnParadev: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(toggle(canvasElement, /Paradev/));
 		await expect(await dialog()).toHaveTextContent(
-			/act as you in Paradev: on your computers, in your projects and on your bill.*People added to this group later can use it too/,
+			/act as you in Paradev: on your computers, in your projects and on your bill.*A trigger's event can start Launch too, and it then also acts as you.*People added to this group later can use it too/,
 		);
 	},
 };

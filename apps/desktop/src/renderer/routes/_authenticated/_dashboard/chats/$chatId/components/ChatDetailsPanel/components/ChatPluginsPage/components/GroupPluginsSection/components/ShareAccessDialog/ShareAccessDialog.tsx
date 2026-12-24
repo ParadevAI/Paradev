@@ -9,7 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export interface SharedApp {
 	name: string;
@@ -26,7 +26,7 @@ interface ShareAccessDialogProps {
 	onConfirm: (app: SharedApp) => void;
 }
 
-/** Says, before a member turns on their own access for a group's Dev, that everyone in the group can then use it. */
+/** Says, before a member turns on their own access for a group's Dev, that everyone in the group and its triggers can then use it. */
 export function ShareAccessDialog({
 	app,
 	devName,
@@ -36,6 +36,8 @@ export function ShareAccessDialog({
 	const [shown, setShown] = useState(app);
 	if (app !== null && app !== shown) setShown(app);
 	const appName = shown?.displayName ?? "";
+	// The dialog has no trigger of its own to give the focus back to.
+	const openedFrom = useRef<Element | null>(null);
 	const accounts = shown?.accounts ?? [];
 	return (
 		<AlertDialog
@@ -44,7 +46,15 @@ export function ShareAccessDialog({
 				if (!open) onCancel();
 			}}
 		>
-			<AlertDialogContent>
+			<AlertDialogContent
+				onOpenAutoFocus={() => {
+					openedFrom.current = document.activeElement;
+				}}
+				onCloseAutoFocus={() => {
+					if (openedFrom.current instanceof HTMLElement)
+						openedFrom.current.focus();
+				}}
+			>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						<Trans>Let everyone here use your {appName}?</Trans>
@@ -63,6 +73,10 @@ export function ShareAccessDialog({
 								name. You or the group's owner can turn it off here.
 							</Trans>
 						)}{" "}
+						<Trans>
+							A trigger's event can start {devName} too, and it then also acts
+							as you.
+						</Trans>{" "}
 						<Trans>People added to this group later can use it too.</Trans>
 					</AlertDialogDescription>
 					{accounts.length > 0 && (

@@ -1,5 +1,6 @@
 import type { ChatState } from "../chat-state/chat-state.ts";
 import type { ChatRead, Message } from "../model/model.ts";
+import { callsForEach } from "../threads/threads.ts";
 
 /** Unread counts stop here, as the server counts them; a badge shows "99" for anything more. */
 export const UNREAD_MAX = 99;
@@ -41,17 +42,18 @@ export function myRead(state: ChatState, chatId: string): ChatRead | undefined {
  * A message that counts as unread when after the viewer's read: someone else's or a Dev's, not a note, their own or
  * an automation's event (a Dev that needs someone replies to it).
  */
-const countsAsUnread = (state: ChatState, m: Message) =>
-	m.authorId !== state.meId &&
-	(m.authorId !== null || !!m.authorDevId) &&
-	!m.event;
+export const countsAsUnread = (
+	{ meId }: Pick<ChatState, "meId">,
+	m: { authorId: string | null; authorDevId?: string | null; event?: unknown },
+) =>
+	m.authorId !== meId && (m.authorId !== null || !!m.authorDevId) && !m.event;
 
 /**
- * Each chat's unread count, up to 99: messages after the viewer's read that others and Devs wrote (all of them in a
+ * What is unread in each chat's main conversation, up to 99: messages after the viewer's read that others and Devs wrote (all of them in a
  * chat never read). Counted from the loaded messages, which are each chat's latest 200, so a read further back than
  * those is 99 anyway.
  */
-export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
+export function unreadInMain(state: ChatState): Map<string, number> {
 	const readAt = new Map<string, string>();
 	for (const r of state.reads ?? [])
 		if (r.reader.kind === "person" && r.reader.id === state.meId)
@@ -64,6 +66,18 @@ export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
 				m.chatId,
 				Math.min((counts.get(m.chatId) ?? 0) + 1, UNREAD_MAX),
 			);
+	}
+	return counts;
+}
+
+/** Each chat's unread count, up to 99: its main conversation, and what calls the viewer in its threads. */
+export function unreadCounts(state: ChatState): ReadonlyMap<string, number> {
+	const counts = unreadInMain(state);
+	for (const thread of state.threads ?? []) {
+		const main = counts.get(thread.chatId);
+		const calls = callsForEach(thread) ? thread.unread : (thread.mentions ?? 0);
+		if (main !== undefined)
+			counts.set(thread.chatId, Math.min(main + calls, UNREAD_MAX));
 	}
 	return counts;
 }

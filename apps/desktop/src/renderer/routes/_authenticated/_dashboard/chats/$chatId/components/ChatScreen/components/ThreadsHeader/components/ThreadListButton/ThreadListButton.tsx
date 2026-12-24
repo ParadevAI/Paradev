@@ -10,6 +10,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
 import { LuLoaderCircle, LuMessagesSquare } from "react-icons/lu";
+import { TOGGLES_THREAD_LIST } from "../../../../../../providers/WorkspacePreviewProvider";
 import { ThreadList, type ThreadListProps } from "./components/ThreadList";
 
 interface ThreadListButtonProps extends ThreadListProps {
@@ -62,6 +63,8 @@ export function ThreadListButton({
 					className={cn(
 						headerTabClassName(isOpen),
 						"no-drag relative gap-1.5 px-2",
+						// Room for the dot beside the count.
+						running > 0 && calls && "pr-3.5",
 					)}
 				>
 					{running > 0 ? (
@@ -96,6 +99,10 @@ export function ThreadListButton({
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
 					(event.currentTarget as HTMLElement).focus({ preventScroll: true });
+				}}
+				onInteractOutside={(event) => {
+					if ((event.target as Element).closest(`[${TOGGLES_THREAD_LIST}]`))
+						event.preventDefault();
 				}}
 				className="max-h-(--radix-popover-content-available-height) w-[380px] overflow-y-auto p-1.5"
 			>

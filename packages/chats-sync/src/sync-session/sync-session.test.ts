@@ -46,6 +46,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 function setup(bootstraps: Promise<Bootstrap>[]) {
 	const socket = fakeSocket();
 	const snapshots: ChatState[] = [];
+	const heardThreads: string[][] = [];
 	const events: RealtimeEvent[] = [];
 	const signals: SyncSignal["type"][] = [];
 	const sent: SyncSignal[] = [];
@@ -63,7 +64,10 @@ function setup(bootstraps: Promise<Bootstrap>[]) {
 			},
 		},
 		realtimeUrl: "ws://rt.test/realtime",
-		onSnapshot: (fresh) => snapshots.push(fresh),
+		onSnapshot: (fresh, _confirmed, heard) => {
+			snapshots.push(fresh);
+			heardThreads.push([...heard]);
+		},
 		onLoadError: () => loadErrors++,
 		onEvent: (event) => events.push(event),
 		signal: (s) => {
@@ -81,6 +85,7 @@ function setup(bootstraps: Promise<Bootstrap>[]) {
 		session,
 		socket,
 		snapshots,
+		heardThreads,
 		events,
 		signals,
 		sent,
@@ -109,6 +114,28 @@ describe("startSync", () => {
 		await settle();
 		expect(snapshots[0]!.messages.map((m) => m.id)).toContain("m-late");
 		expect(signals).toEqual(["event", "bootstrapped"]);
+		session.stop();
+	});
+
+	test("a thread heard of while the bootstrap is in flight is handed on", async () => {
+		const first = deferred<Bootstrap>();
+		const { session, socket, heardThreads } = setup([first.promise]);
+		await settle();
+		socket.fire({ type: "hello", channel: CHANNEL, seq: 1, resumed: true });
+		socket.fire({
+			type: "event",
+			channel: CHANNEL,
+			seq: 2,
+			data: {
+				type: "thread.event",
+				groupId: "g-me",
+				threadId: "old",
+				event: { type: "message.deleted", groupId: "g-me", messageId: "m1" },
+			} satisfies RealtimeEvent,
+		});
+		first.resolve(bootstrap());
+		await settle();
+		expect(heardThreads).toEqual([["old"]]);
 		session.stop();
 	});
 

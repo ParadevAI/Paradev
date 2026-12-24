@@ -1638,7 +1638,7 @@ msgid "{title} (copy)"
 msgstr "{title} (kopie)"
 
 msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
-msgstr "{title} houdt geheugen en regels en begint met een schoon gesprek. Hier kan worden gewerkt terwijl andere threads lopen."
+msgstr "{title} houdt geheugen en regels en begint met een schoon gesprek. De Dev kan hier werken terwijl andere threads lopen."
 
 msgid "{title}, needs you"
 msgstr "{title}, heeft je nodig"
@@ -2119,6 +2119,9 @@ msgstr "een teamgenoot"
 
 msgid "A trigger started this thread"
 msgstr "Een trigger heeft deze thread gestart"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Ook een gebeurtenis van een trigger kan {devName} starten, en ook dan handelt de Dev namens jou."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Een unieke identifier voor je organisatie (automatisch afgeleid van de naam)"
@@ -6778,7 +6781,7 @@ msgid "Couldn't load it. Check your connection and try again."
 msgstr "Laden mislukt. Controleer je verbinding en probeer het opnieuw."
 
 msgid "Couldn't load more threads."
-msgstr "Kan niet meer threads laden."
+msgstr "Kan de overige threads niet laden."
 
 msgid "Couldn't load pages"
 msgstr "Kan pagina's niet laden"
@@ -16328,6 +16331,14 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Gepauzeerd"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Gepauzeerd"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automatisering gepauzeerd"
@@ -25442,7 +25453,7 @@ msgid "Your accounts are in Settings → Agents"
 msgstr "Je accounts staan in Instellingen → Agents"
 
 msgid "Your accounts it can use:"
-msgstr "Jouw accounts die gebruikt kunnen worden:"
+msgstr "Jouw accounts die de Dev kan gebruiken:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."

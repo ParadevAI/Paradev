@@ -51,7 +51,7 @@ export function TriggerPage({
 	const { id, title, devId, enabled, source, more, labels, canChange } =
 		trigger;
 	const dev = state.devs[devId];
-	const devName = dev?.name ?? t({ message: "Dev" });
+	const devName = dev?.name ?? "Dev";
 	const { instructions, hasLoadError, reload } = useTriggerInstructions({
 		chatId,
 		devId,
@@ -86,7 +86,7 @@ export function TriggerPage({
 						{enabled ? (
 							<Trans context="trigger status">On</Trans>
 						) : (
-							<Trans>Paused</Trans>
+							<Trans context="trigger status">Paused</Trans>
 						)}
 					</span>
 					{source && (

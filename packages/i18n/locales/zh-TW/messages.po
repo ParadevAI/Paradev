@@ -1285,7 +1285,7 @@ msgid "{name} asks"
 msgstr "{name} 請求確認"
 
 msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
-msgstr "{name} 屬於群組。開啟你的一個外掛程式後，這裡的所有人都可以讓 {name} 在其中以你的身分操作。"
+msgstr "{name} 屬於群組。開啟你的一個外掛後，這裡的所有人都可以讓 {name} 在其中以你的身分操作。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前無法接收訊息。"
@@ -2119,6 +2119,9 @@ msgstr "某位隊友"
 
 msgid "A trigger started this thread"
 msgstr "此討論串由觸發器開始"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "觸發器的事件也可以啟動 {devName}，屆時它同樣會以你的身分操作。"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織的唯一識別符號（根據名稱自動生成）"
@@ -6650,7 +6653,7 @@ msgid "Couldn't change the machine size: {0}"
 msgstr "無法變更機器規格：{0}"
 
 msgid "Couldn't change the plugin"
-msgstr "無法變更外掛程式"
+msgstr "無法變更外掛"
 
 msgid "Couldn't change the trigger"
 msgstr "無法變更觸發器"
@@ -6802,7 +6805,7 @@ msgid "Couldn't load the instructions."
 msgstr "無法載入指示。"
 
 msgid "Couldn't load the plugins."
-msgstr "無法載入外掛程式。"
+msgstr "無法載入外掛。"
 
 msgid "Couldn't load the thread."
 msgstr "無法載入討論串。"
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "已暫停"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "已暫停"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "已暫停"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "已暫停"
 

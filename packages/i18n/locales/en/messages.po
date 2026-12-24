@@ -2120,6 +2120,9 @@ msgstr "a teammate"
 msgid "A trigger started this thread"
 msgstr "A trigger started this thread"
 
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "A trigger's event can start {devName} too, and it then also acts as you."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "A unique identifier for your organization (auto-generated from name)"
 
@@ -16325,6 +16328,14 @@ msgid "Paused"
 msgstr "Paused"
 
 msgctxt "project state"
+msgid "Paused"
+msgstr "Paused"
+
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Paused"
+
+msgctxt "triggers"
 msgid "Paused"
 msgstr "Paused"
 

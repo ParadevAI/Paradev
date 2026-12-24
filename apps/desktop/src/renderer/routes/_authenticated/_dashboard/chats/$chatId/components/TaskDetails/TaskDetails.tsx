@@ -11,12 +11,13 @@ import {
 	type TaskPatch,
 } from "@superset/chats-sync";
 import { cn } from "@superset/ui/utils";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { TaskAssigneeMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskAssigneeMenu";
 import { TaskStatusMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskStatusMenu";
 import { TaskWhenMenu } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskWhenMenu";
 import { TaskDescription } from "./components/TaskDescription";
 import { TaskLabelsMenu } from "./components/TaskLabelsMenu";
+import { useTextDraft } from "./hooks/useTextDraft";
 
 interface TaskDetailsProps {
 	state: ChatState;
@@ -39,26 +40,24 @@ export function TaskDetails({
 	menu,
 }: TaskDetailsProps) {
 	const { t } = useLingui();
-	const [title, setTitle] = useState(task.title);
-	useEffect(() => setTitle(task.title), [task.title]);
 	const chat = state.chats.find((candidate) => candidate.id === task.chatId);
 	const assignee = taskAssignee(state, task);
 	const dev = assignee?.kind === "dev" ? assignee : null;
 	const update = (patch: TaskPatch) => void taskActions.update(task.id, patch);
+	const title = useTextDraft((text) => {
+		const next = text.trim();
+		if (next && next !== task.title) update({ title: next });
+	});
 	const done = task.status === "done";
 	return (
 		<>
 			<div className="flex items-start gap-2">
 				<textarea
 					rows={1}
-					value={title}
+					value={title.draft ?? task.title}
 					aria-label={t({ message: "Task title" })}
-					onChange={(event) => setTitle(event.target.value)}
-					onBlur={() => {
-						const next = title.trim();
-						if (next && next !== task.title) update({ title: next });
-						else setTitle(task.title);
-					}}
+					onChange={(event) => title.change(event.target.value)}
+					onBlur={title.finish}
 					onKeyDown={(event) => {
 						if (event.key === "Enter") {
 							event.preventDefault();

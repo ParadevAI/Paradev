@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChatState } from "@superset/chats-core";
 import { ApiError } from "@superset/chats-sync";
+import { getDispatchChord, type HotkeyId } from "renderer/hotkeys";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryLocalHostService } from "renderer/lib/storybook/StoryLocalHostService";
@@ -26,6 +27,26 @@ import {
 	threadSync,
 } from "../ThreadConversation/fixtures";
 import { ChatScreen } from "./ChatScreen";
+
+/** Presses the keys a hotkey has on this system where the focus is. */
+function pressHotkey(id: HotkeyId) {
+	const parts = (getDispatchChord(id) ?? "").split("+");
+	const key = parts.at(-1) ?? "";
+	document.activeElement?.dispatchEvent(
+		new KeyboardEvent("keydown", {
+			key,
+			code: `Key${key.toUpperCase()}`,
+			metaKey: parts.includes("meta"),
+			ctrlKey: parts.includes("ctrl"),
+			shiftKey: parts.includes("shift"),
+			altKey: parts.includes("alt"),
+			bubbles: true,
+			cancelable: true,
+		}),
+	);
+}
+const fileInput = (within: HTMLElement) =>
+	within.querySelector<HTMLInputElement>('input[type="file"]') as HTMLElement;
 
 const LINKED_CHAT = "0b0f7a1e-1111-4222-8333-444455556666";
 const LINKED_THREAD = "9c9f7a1e-1111-4222-8333-444455556666";
@@ -119,6 +140,91 @@ export const GroupWithThreads: Story = {
 		).toBeVisible();
 		await expect(names()).toHaveLength(4);
 		await expect(names().at(-1)).toBe("New thread");
+
+		const box = () => canvas.findByRole("textbox", { name: "Prompt" });
+		const menu = new File(["Pasta"], "menu.pdf", { type: "application/pdf" });
+		await userEvent.type(await box(), "Which place has a table?");
+		await userEvent.upload(fileInput(canvasElement), menu);
+		await canvas.findByText(/^menu/);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Close New thread" }),
+		);
+		await expect(names()).toHaveLength(3);
+		await userEvent.click(canvas.getByRole("button", { name: "New thread" }));
+		await waitFor(async () =>
+			expect(await box()).toHaveTextContent("Which place has a table?"),
+		);
+		await canvas.findByText(/^menu/);
+
+		await userEvent.click(canvas.getByRole("button", { name: /^Trip/ }));
+		await userEvent.upload(fileInput(canvasElement), menu);
+		await canvas.findByText(/^menu/);
+		await userEvent.click(tabs.getByRole("button", { name: "New thread" }));
+		await userEvent.click(canvas.getByRole("button", { name: /^Trip/ }));
+		await canvas.findByText(/^menu/);
+	},
+};
+
+/** Enough to scroll, the last one the viewer's own. */
+const LONG: ChatState = {
+	...LOADED,
+	messages: [
+		...LOADED.messages,
+		...Array.from({ length: 30 }, (_, n) => ({
+			id: `long-${n}`,
+			chatId: "g-trip",
+			authorId: n === 29 ? LOADED.meId : "u2",
+			text: `Point ${n + 1} for the trip`,
+			at: new Date(NOW.getTime() - (31 - n) * 30_000).toISOString(),
+		})),
+	],
+};
+
+export const LongMainConversation: Story = {
+	beforeEach: () => {
+		useChatsBridge.getState().setStore({ ...STORE, state: LONG });
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const list = async () => {
+			const list = (await canvas.findByText("Point 3 for the trip")).closest(
+				".overflow-y-auto",
+			);
+			if (!list) throw new Error("The messages do not scroll");
+			return list;
+		};
+		const box = () => canvas.findByRole("textbox", { name: "Prompt" });
+		const leaveAndReturn = async () => {
+			for (const name of ["Where do we eat on Friday?", /^Trip/])
+				await userEvent.click(canvas.getByRole("button", { name }));
+		};
+		const below = async () => {
+			const { scrollHeight, scrollTop, clientHeight } = await list();
+			return Math.round(scrollHeight - scrollTop - clientHeight);
+		};
+		await waitFor(async () => expect(await below()).toBe(0));
+		await leaveAndReturn();
+		await waitFor(async () => expect(await below()).toBe(0));
+		// The button takes the pointer only while the message is hovered, which a test cannot do.
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Edit message" }),
+			{ pointerEventsCheck: 0 },
+		);
+		await waitFor(async () =>
+			expect(await box()).toHaveTextContent("Point 30 for the trip"),
+		);
+		await waitFor(async () => expect(await box()).toHaveFocus());
+		await userEvent.keyboard(" and home");
+		(await list()).scrollTop = 200;
+		await waitFor(async () => expect(await below()).toBeGreaterThan(200));
+		// The place is kept from the scroll event, which comes with the next frame.
+		await new Promise(requestAnimationFrame);
+		await leaveAndReturn();
+		await expect((await list()).scrollTop).toBe(200);
+		await expect(canvas.getByText("Editing message")).toBeVisible();
+		await waitFor(async () =>
+			expect(await box()).toHaveTextContent("Point 30 for the trip and home"),
+		);
 	},
 };
 
@@ -128,11 +234,16 @@ export const EventsOpenTheThreadList: Story = {
 		await expect(
 			await canvas.findByText("I put the open points here as threads."),
 		).toBeVisible();
-		await userEvent.click(
-			canvas.getByRole("button", {
-				name: "Trip · 3 events · 1 handled · 1 running · 1 waiting",
-			}),
+		const line = canvas.getByRole("button", {
+			name: "Trip · 3 events · 1 handled · 1 running · 1 waiting",
+		});
+		await userEvent.click(line);
+		await within(document.body).findByRole("dialog", { name: "Threads" });
+		await userEvent.click(line);
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
 		);
+		await userEvent.click(line);
 		const list = within(
 			await within(document.body).findByRole("dialog", { name: "Threads" }),
 		);
@@ -222,6 +333,25 @@ export const TaskInItsTab: Story = {
 		await expect(useThreadTabsStore.getState().open).toEqual({
 			[chatTabsKey(LOADED.meId, "g-me")]: [taskTab(TASK_ID)],
 		});
+		const tabs = within(canvas.getByRole("navigation"));
+		await userEvent.click(tabs.getByRole("button", { name: "Juniper" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Chat details" }));
+		const panel = async () => within(await canvas.findByRole("complementary"));
+		await userEvent.click(
+			await (await panel()).findByRole("button", { name: /^Tasks/ }),
+		);
+		await userEvent.click(
+			await (await panel()).findByText("Fix the login redirect"),
+		);
+		await (await panel()).findByRole("textbox", { name: "Prompt" });
+		await userEvent.click(canvas.getByRole("button", tab));
+		await waitFor(() =>
+			expect(canvas.getAllByRole("textbox", { name: "Prompt" })).toHaveLength(
+				1,
+			),
+		);
+		await (await panel()).findByText("Fix the login redirect");
+
 		const choose = async (name: RegExp) => {
 			await userEvent.click(canvas.getByRole("button", { name: "More" }));
 			await userEvent.click(
@@ -233,5 +363,9 @@ export const TaskInItsTab: Story = {
 		await choose(/^Delete task$/);
 		await expect(taskActions.remove).toHaveBeenCalledWith(TASK_ID);
 		await waitFor(() => expect(canvas.queryByRole("button", tab)).toBeNull());
+
+		(await panel()).getAllByRole("button")[0]?.focus();
+		pressHotkey("NEW_GROUP");
+		await canvas.findByRole("button", { name: "New thread", current: "page" });
 	},
 };
