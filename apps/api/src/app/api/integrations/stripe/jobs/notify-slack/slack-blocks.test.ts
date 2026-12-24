@@ -44,6 +44,17 @@ describe("formatSubscriptionCancelled", () => {
 		expect(blocks[1]).toEqual(formatSubscriptionStarted(enriched, profile)[1]);
 	});
 
+	test("keeps the escaped source within Slack's field limit", () => {
+		const blocks = formatSubscriptionCancelled(createEnrichedSubscription(), {
+			...profile,
+			firstSource: "&".repeat(500),
+		}) as Array<{ fields?: Array<{ text: string }> }>;
+
+		const source = blocks[1]?.fields?.[4]?.text;
+		expect(source).toMatch(/^\*First source:\*\n(&amp;)+…$/);
+		expect(source?.length).toBeLessThanOrEqual(2000);
+	});
+
 	test("includes Stripe cancellation details and the access end date", () => {
 		const blocks = formatSubscriptionCancelled(
 			createEnrichedSubscription({

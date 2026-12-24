@@ -387,6 +387,17 @@ function signedUpText(profile: SubscriberProfile): string {
 	return `${date} · subscribed ${days} ${days === 1 ? "day" : "days"} later`;
 }
 
+function firstSourceField(source: string): string {
+	const maxFieldLength = 2000;
+	let text = "*First source:*\n";
+	for (const character of source) {
+		const escaped = escapeSlackMrkdwn(character);
+		if (text.length + escaped.length > maxFieldLength - 1) return `${text}…`;
+		text += escaped;
+	}
+	return text;
+}
+
 /**
  * Row 1: Organization | Email
  * Row 2: Plan         | Total
@@ -408,10 +419,7 @@ function subscriberFields(
 				text: `*Plan:*\n${enriched.planName} · ${enriched.interval} · ${seats}`,
 			},
 			{ type: "mrkdwn", text: totalField(enriched) },
-			{
-				type: "mrkdwn",
-				text: `*First source:*\n${escapeSlackMrkdwn(profile.firstSource)}`,
-			},
+			{ type: "mrkdwn", text: firstSourceField(profile.firstSource) },
 			{ type: "mrkdwn", text: `*Signed up:*\n${signedUpText(profile)}` },
 			{ type: "mrkdwn", text: priceField(enriched) },
 			{ type: "mrkdwn", text: discountField(enriched) },
