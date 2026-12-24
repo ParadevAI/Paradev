@@ -37,10 +37,11 @@ interface LeaderboardPayload {
 export async function buildPayload(
 	hostUrl: string,
 	days: number,
+	signal?: AbortSignal,
 ): Promise<LeaderboardPayload> {
 	return await getHostServiceClientByUrl(
 		hostUrl,
-	).usage.leaderboardPayload.query({ days });
+	).usage.leaderboardPayload.query({ days }, { signal });
 }
 
 export async function publishPayload(
@@ -91,7 +92,7 @@ export async function publishUsage(
 ): Promise<PublishResult> {
 	return await publishPayload(
 		machineId,
-		await buildPayload(hostUrl, days),
+		await buildPayload(hostUrl, days, signal),
 		signal,
 	);
 }

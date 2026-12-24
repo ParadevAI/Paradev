@@ -8,8 +8,18 @@ import {
 const STORAGE_KEY = "leaderboard-auto-publish-v2";
 
 let unsaved: AutoPublishState | undefined;
+let host = new AbortController();
 let membership = new AbortController();
 let queue = Promise.resolve();
+
+export function captureJoinScope() {
+	return { membership: membership.signal, host: host.signal };
+}
+
+export function disconnectHost() {
+	host.abort();
+	host = new AbortController();
+}
 
 export function membershipSignal(): AbortSignal {
 	return membership.signal;
@@ -27,7 +37,10 @@ export function queuePublish<T>(run: () => Promise<T>): Promise<T> {
 export async function publishBackfill(
 	handle: string,
 	publish?: (signal: AbortSignal) => Promise<number>,
+	scope = captureJoinScope(),
 ) {
+	if (scope.membership.aborted)
+		return { signal: scope.membership, published: null };
 	membership.abort();
 	membership = new AbortController();
 	const state = {
@@ -37,12 +50,13 @@ export async function publishBackfill(
 	};
 	writeAutoPublishState(state);
 	const { signal } = membership;
-	if (!publish) return { signal, published: 0 };
+	if (!publish || scope.host.aborted) return { signal, published: 0 };
+	const attempt = AbortSignal.any([signal, scope.host]);
 	const published = await queuePublish(async () => {
-		if (signal.aborted) return null;
+		if (attempt.aborted) return null;
 		try {
-			const days = await publish(signal);
-			if (signal.aborted) return null;
+			const days = await publish(attempt);
+			if (attempt.aborted) return null;
 			writeAutoPublishState({
 				...state,
 				lastPublishedAt: Date.now(),
@@ -50,7 +64,7 @@ export async function publishBackfill(
 			});
 			return days;
 		} catch {
-			if (!signal.aborted) {
+			if (!attempt.aborted) {
 				writeAutoPublishState({
 					...state,
 					retry: nextPublishRetry(state, Date.now()),
@@ -59,7 +73,7 @@ export async function publishBackfill(
 			return null;
 		}
 	});
-	return { signal, published };
+	return { signal, published: scope.host.aborted ? 0 : published };
 }
 
 export function readAutoPublishState(handle: string): AutoPublishState {

@@ -1,10 +1,13 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import {
+	hashPayload,
 	INITIAL_AUTO_PUBLISH_STATE,
 	isPublishDue,
 } from "./autoPublishSchedule";
 import {
+	captureJoinScope,
 	clearAutoPublishState,
+	disconnectHost,
 	publishBackfill,
 	readAutoPublishState,
 	writeAutoPublishState,
@@ -171,4 +174,59 @@ test("a mounted publisher resumes on a new membership with the same handle", asy
 	await publishBackfill(host.handle);
 	await run();
 	expect(build).toHaveBeenCalledTimes(1);
+});
+
+test("a reconnect repairs a sent change even when usage returns to the previous totals", async () => {
+	const day = {
+		day: "2026-12-22",
+		sessions: 1,
+		parallelSessions: 0,
+		agentPrsMerged: 0,
+	};
+	const original = { days: [], factoryDays: [day] };
+	writeAutoPublishState({
+		...INITIAL_AUTO_PUBLISH_STATE,
+		handle: host.handle,
+		lastPayloadHash: hashPayload(original),
+	});
+	const controller = new AbortController();
+	await createAutoPublisher({
+		...host,
+		signal: controller.signal,
+		build: async () => ({ days: [], factoryDays: [{ ...day, sessions: 2 }] }),
+		publish: async () => {
+			controller.abort();
+			return { awarded: [], written: 1, days: 1 };
+		},
+	})();
+	const repair = mock(async () => ({ awarded: [], written: 1, days: 1 }));
+	await createAutoPublisher({
+		...host,
+		signal: new AbortController().signal,
+		build: async () => original,
+		publish: repair,
+	})();
+	expect(repair).toHaveBeenCalledTimes(1);
+});
+
+test("a delayed join response cannot replace a newer membership", async () => {
+	const stale = captureJoinScope();
+	clearAutoPublishState();
+	const current = await publishBackfill("new");
+	await publishBackfill("old", undefined, stale);
+	expect(current.signal.aborted).toBe(false);
+	expect(readAutoPublishState("new").pendingBackfill).toBe(true);
+});
+
+test("disconnecting during join keeps the backfill pending for the next host", async () => {
+	const scope = captureJoinScope();
+	await publishBackfill(
+		host.handle,
+		async () => {
+			disconnectHost();
+			return 1;
+		},
+		scope,
+	);
+	expect(readAutoPublishState(host.handle).pendingBackfill).toBe(true);
 });

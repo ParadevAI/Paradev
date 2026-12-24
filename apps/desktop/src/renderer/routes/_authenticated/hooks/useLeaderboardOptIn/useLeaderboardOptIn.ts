@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { launchBackfillDays, publishUsage } from "renderer/lib/leaderboard";
 import {
+	captureJoinScope,
 	clearAutoPublishState,
 	publishBackfill,
 } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishState";
@@ -36,6 +37,7 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 
 	const join = useCallback(
 		async (handle: string) => {
+			const scope = captureJoinScope();
 			setJoining(true);
 			try {
 				try {
@@ -44,7 +46,8 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 						visibility: "public",
 					});
 				} catch (error) {
-					toast.error(errorMessage(error, "Couldn't join"));
+					if (!scope.membership.aborted)
+						toast.error(errorMessage(error, "Couldn't join"));
 					return false;
 				}
 
@@ -61,6 +64,7 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 									)
 								).days
 						: undefined,
+					scope,
 				);
 
 				if (signal.aborted) return false;

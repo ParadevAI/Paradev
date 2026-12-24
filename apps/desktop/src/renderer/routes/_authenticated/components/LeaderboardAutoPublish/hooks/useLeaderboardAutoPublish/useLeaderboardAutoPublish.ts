@@ -18,6 +18,7 @@ import {
 	publishWindowDays,
 } from "./autoPublishSchedule";
 import {
+	disconnectHost,
 	membershipSignal,
 	queuePublish,
 	readAutoPublishState,
@@ -67,10 +68,18 @@ export function createAutoPublisher({
 		if (!isPublishDue(state, now)) return;
 
 		try {
-			const payload = await build(activeHostUrl, publishWindowDays(state, now));
+			const payload = await build(
+				activeHostUrl,
+				publishWindowDays(state, now),
+				signal,
+			);
 			if (signal.aborted) return;
 			const hash = hashPayload(payload);
 			if (hash !== state.lastPayloadHash) {
+				if (state.lastPayloadHash !== null) {
+					state.lastPayloadHash = null;
+					writeAutoPublishState(state);
+				}
 				const { awarded } = await publish(machineId, payload, signal);
 				if (signal.aborted) return;
 				announce(awarded);
@@ -116,6 +125,10 @@ export function createAutoPublisher({
 export function useLeaderboardAutoPublish(): void {
 	const { activeHostUrl, machineId } = useLocalHostService();
 	const { handle } = useLeaderboardOptIn();
+
+	useEffect(() => {
+		if (activeHostUrl && machineId) return disconnectHost;
+	}, [activeHostUrl, machineId]);
 
 	useEffect(() => {
 		if (!handle || !activeHostUrl || !machineId) return;
