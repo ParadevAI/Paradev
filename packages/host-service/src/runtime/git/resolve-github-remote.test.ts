@@ -14,10 +14,13 @@ function setup(
 	const lookups: string[] = [];
 	const clock = { now: 0 };
 	const resolve = createGitHubRemoteResolver({
-		lookupHostName: async (destination) => {
-			lookups.push(destination);
+		lookupHostName: async (destination, port) => {
+			const key = port ? `${destination}:${port}` : destination;
+			lookups.push(key);
 			const host = destination.split("@").at(-1) ?? destination;
-			return hostNames[destination] ?? hostNames[host] ?? host;
+			return (
+				hostNames[key] ?? hostNames[destination] ?? hostNames[host] ?? host
+			);
 		},
 		now: () => clock.now,
 	});
@@ -52,6 +55,16 @@ describe("resolveGitHubRemote", () => {
 		expect(await resolve("git@work:acme/foo.git")).toBeNull();
 		expect(await resolve("ssh://git@work/acme/foo.git")).toBeNull();
 		expect(lookups).toEqual(["work", "git@work"]);
+	});
+
+	test("asks ssh about the remote's own port, which can change the host", async () => {
+		const { resolve, lookups } = setup({
+			"git@work:443": "gitlab.example.com",
+			"git@work": "github.com",
+		});
+		expect(await resolve("ssh://git@work/acme/foo.git")).toEqual(REPO);
+		expect(await resolve("ssh://git@work:443/acme/foo.git")).toBeNull();
+		expect(lookups).toEqual(["git@work", "git@work:443"]);
 	});
 
 	test("recognizes GitHub hosts without asking ssh", async () => {
@@ -91,16 +104,26 @@ describe("resolveGitHubRemote", () => {
 		expect(lookups).toEqual([]);
 	});
 
-	test("returns null when ssh fails", async () => {
+	test("returns null when ssh fails, and asks again after 30 seconds", async () => {
+		const clock = { now: 0 };
+		let failing = true;
 		const resolve = createGitHubRemoteResolver({
 			lookupHostName: async () => {
-				throw new Error("spawn ssh ENOENT");
+				if (failing) throw new Error("spawn ssh ENOENT");
+				return "github.com";
 			},
+			now: () => clock.now,
 		});
 		expect(await resolve("git@github-work:acme/foo.git")).toBeNull();
+
+		failing = false;
+		clock.now = 29_999;
+		expect(await resolve("git@github-work:acme/foo.git")).toBeNull();
+		clock.now = 30_000;
+		expect(await resolve("git@github-work:acme/foo.git")).toEqual(REPO);
 	});
 
-	test("looks a host up once until the cached answer expires", async () => {
+	test("looks a host up once until the cached answer expires after 5 minutes", async () => {
 		const { resolve, lookups, clock } = setup();
 		await Promise.all([
 			resolve("git@github-work:acme/foo.git"),
@@ -108,7 +131,11 @@ describe("resolveGitHubRemote", () => {
 		]);
 		expect(lookups).toHaveLength(1);
 
-		clock.now = 60 * 60_000;
+		clock.now = 5 * 60_000 - 1;
+		await resolve("git@github-work:acme/foo.git");
+		expect(lookups).toHaveLength(1);
+
+		clock.now = 5 * 60_000;
 		await resolve("git@github-work:acme/foo.git");
 		expect(lookups).toHaveLength(2);
 	});
