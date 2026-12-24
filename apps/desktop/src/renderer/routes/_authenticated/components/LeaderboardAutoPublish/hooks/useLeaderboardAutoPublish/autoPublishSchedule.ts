@@ -12,6 +12,7 @@ export interface AutoPublishState {
 	lastPublishedAt: number;
 	lastPayloadHash: string | null;
 	pendingBackfill: boolean;
+	retry?: { at: number; delayMs: number };
 }
 
 export const INITIAL_AUTO_PUBLISH_STATE: AutoPublishState = {
@@ -21,7 +22,20 @@ export const INITIAL_AUTO_PUBLISH_STATE: AutoPublishState = {
 	pendingBackfill: false,
 };
 
+export function nextPublishRetry(state: AutoPublishState, now: number) {
+	const delayMs = state.retry
+		? Math.min(state.retry.delayMs * 2, PUBLISH_INTERVAL_MS)
+		: 15 * 60 * 1000;
+	return { at: now + delayMs, delayMs };
+}
+
 export function isPublishDue(state: AutoPublishState, now: number): boolean {
+	if (
+		state.retry &&
+		state.retry.at > now &&
+		state.retry.at - now <= state.retry.delayMs
+	)
+		return false;
 	if (state.lastPublishedAt > now) return true;
 	return now - state.lastPublishedAt >= PUBLISH_INTERVAL_MS;
 }

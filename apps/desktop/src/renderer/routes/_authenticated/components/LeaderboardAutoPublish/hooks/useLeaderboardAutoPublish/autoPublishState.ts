@@ -1,5 +1,8 @@
 import type { AutoPublishState } from "./autoPublishSchedule";
-import { INITIAL_AUTO_PUBLISH_STATE } from "./autoPublishSchedule";
+import {
+	INITIAL_AUTO_PUBLISH_STATE,
+	PUBLISH_INTERVAL_MS,
+} from "./autoPublishSchedule";
 
 const STORAGE_KEY = "leaderboard-auto-publish-v2";
 
@@ -21,6 +24,14 @@ export function readAutoPublishState(handle: string): AutoPublishState {
 					? parsed.lastPayloadHash
 					: null,
 			pendingBackfill: parsed.pendingBackfill === true,
+			retry:
+				parsed.retry &&
+				Number.isFinite(parsed.retry.at) &&
+				Number.isFinite(parsed.retry.delayMs) &&
+				parsed.retry.delayMs > 0 &&
+				parsed.retry.delayMs <= PUBLISH_INTERVAL_MS
+					? parsed.retry
+					: undefined,
 		};
 	} catch {
 		return INITIAL_AUTO_PUBLISH_STATE;

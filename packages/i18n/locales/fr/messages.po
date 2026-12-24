@@ -6858,6 +6858,9 @@ msgstr "Impossible de publier le commentaire"
 msgid "Couldn't post reply"
 msgstr "Impossible de publier la réponse"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Impossible de publier l’utilisation dans le classement. Une nouvelle tentative sera effectuée automatiquement."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Impossible de joindre {vendor}. Vérifiez votre connexion Internet et réessayez."
 
@@ -22224,6 +22227,9 @@ msgstr "Les dernières nouveautés, améliorations et fonctionnalités de Parade
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "L'automatisation Launch watch avec un déclencheur Sentry et un planning quotidien, ses deux exécutions et la pull request en brouillon ouverte par l'agent."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per model and machine. All tokens were counted."
+msgstr "Le classement a plafonné certaines estimations de coût journalier à {limit} par modèle et par machine. Tous les jetons ont été comptés."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Le lien est peut-être erroné, ou ce qui se trouvait ici a été déplacé."

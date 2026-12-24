@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { launchBackfillDays, publishUsage } from "renderer/lib/leaderboard";
+import { nextPublishRetry } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishSchedule";
 import {
 	clearAutoPublishState,
 	writeAutoPublishState,
@@ -48,12 +49,13 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 					return false;
 				}
 
-				writeAutoPublishState({
+				const backfill = {
 					handle,
 					lastPublishedAt: 0,
 					lastPayloadHash: null,
 					pendingBackfill: true,
-				});
+				};
+				writeAutoPublishState(backfill);
 
 				let published: number | null = 0;
 				if (activeHostUrl && machineId) {
@@ -68,6 +70,10 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 							pendingBackfill: false,
 						});
 					} catch {
+						writeAutoPublishState({
+							...backfill,
+							retry: nextPublishRetry(backfill, Date.now()),
+						});
 						published = null;
 					}
 				}

@@ -14,6 +14,7 @@ import {
 	CHECK_INTERVAL_MS,
 	hashPayload,
 	isPublishDue,
+	nextPublishRetry,
 	publishWindowDays,
 } from "./autoPublishSchedule";
 import {
@@ -70,6 +71,21 @@ export function useLeaderboardAutoPublish(): void {
 				pendingBackfill: false,
 			});
 		} catch (error) {
+			writeAutoPublishState({
+				...state,
+				handle,
+				retry: nextPublishRetry(state, Date.now()),
+			});
+			if (!state.retry) {
+				toast.error(
+					i18n._(
+						msg({
+							message:
+								"Couldn’t publish leaderboard usage. We’ll retry automatically.",
+						}),
+					),
+				);
+			}
 			console.warn("[leaderboard] auto-publish failed (will retry):", error);
 		} finally {
 			inFlight.current = false;

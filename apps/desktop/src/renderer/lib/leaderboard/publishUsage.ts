@@ -1,10 +1,17 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "@superset/i18n";
+import { formatCurrency } from "@superset/i18n/format";
 import type { RouterInputs, RouterOutputs } from "@superset/trpc";
 import {
 	daysSinceLaunch,
 	MAX_BACKFILL_DAYS,
 } from "@superset/trpc/leaderboard-periods";
 import { publishBatches } from "@superset/trpc/leaderboard-publish-batches";
-import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
+import {
+	MAX_USD_PER_ROW,
+	PUBLISH_PAYLOAD_VERSION,
+} from "@superset/trpc/leaderboard-schema";
+import { toast } from "@superset/ui/sonner";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
@@ -50,6 +57,19 @@ export async function publishPayload(
 		});
 		written += result.written;
 		awarded.push(...result.awarded);
+	}
+
+	if (payload.days.some((row) => row.usdEstimate > MAX_USD_PER_ROW)) {
+		const limit = formatCurrency(MAX_USD_PER_ROW, "USD", {
+			maximumFractionDigits: 0,
+		});
+		toast.warning(
+			i18n._(
+				msg({
+					message: `The leaderboard capped some daily cost estimates at ${limit} per model and machine. All tokens were counted.`,
+				}),
+			),
+		);
 	}
 
 	const days = new Set([
