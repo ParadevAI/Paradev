@@ -42,10 +42,14 @@ export function useAgentAccounts(hostUrl: string | null) {
 			: localAccounts.filter((account) => account.agent === agent),
 	);
 
-	const orderedAccounts = inAccountOrder(
+	const ordered = inAccountOrder(
 		(["claude", "codex", "agy"] as const).flatMap(displayAccountsFor),
 		order,
 	);
+
+	const orderedAccounts = routerQuery.isSuccess
+		? ordered
+		: ordered.map((account) => account.login ?? account);
 
 	const refresh = () => {
 		setIsRefreshing(true);

@@ -54,10 +54,10 @@ export async function listAndSyncRouterAccounts(
 		}
 		throw error;
 	});
-	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
 	if (scope.session && scope.session === (await accountScope(target)).session) {
 		await cacheRouterAccounts(scope, accounts, version);
 	}
+	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
 	return accounts;
 }
 

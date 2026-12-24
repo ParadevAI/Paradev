@@ -1,5 +1,9 @@
 import type { AppRouter } from "@superset/host-service";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useCallback } from "react";
@@ -29,6 +33,26 @@ function accessDenied(error: unknown) {
 	return (
 		error instanceof TRPCClientError &&
 		(error.data?.code === "UNAUTHORIZED" || error.data?.code === "FORBIDDEN")
+	);
+}
+
+export async function forgetRemovedAccount(
+	queryClient: QueryClient,
+	hostUrl: string,
+	id: string,
+) {
+	const queryKey = [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl];
+	await queryClient.cancelQueries({ queryKey });
+	queryClient.setQueriesData<RouterOutputs["agentRouter"]["accounts"]>(
+		{ queryKey },
+		(previous) =>
+			previous && {
+				...previous,
+				accounts: previous.accounts.filter((account) => account.id !== id),
+				accountOrder: previous.accountOrder?.filter(
+					(entry) => entry.key !== `router:${id}`,
+				),
+			},
 	);
 }
 
@@ -70,7 +94,17 @@ export function useHostRouterAccounts(hostUrl: string | null) {
 			queryClient.invalidateQueries({ queryKey: HOST_AGENT_ROUTER_QUERY_KEY }),
 		[queryClient],
 	);
-	return { ...query, invalidate };
+	const removeAccount = useCallback(
+		async (id: string) => {
+			if (!hostUrl) throw new Error("No host");
+			await getHostServiceClientByUrl(hostUrl).agentRouter.remove.mutate({
+				id,
+			});
+			await forgetRemovedAccount(queryClient, hostUrl, id);
+		},
+		[hostUrl, queryClient],
+	);
+	return { ...query, invalidate, removeAccount };
 }
 
 export function useHostAccountSnapshot(

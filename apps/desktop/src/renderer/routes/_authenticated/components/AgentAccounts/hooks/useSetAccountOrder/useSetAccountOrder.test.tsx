@@ -62,9 +62,12 @@ test("a cold router failure shows the saved list read-only until the live list l
 		},
 	);
 	try {
-		expect(result.current.rows).toEqual(["router:work", "router:managed", "a"]);
+		expect(result.current.rows).toEqual(["b", "router:managed", "a"]);
 		expect(result.current.choices).toEqual(["b", "a"]);
 		expect(result.current.setOrder).toBeUndefined();
+		client.setQueryData(key, saved);
+		rerender();
+		expect(result.current.rows).toEqual(["router:work", "router:managed", "a"]);
 		client.setQueryData(key, { ...saved, accounts: [] });
 		rerender();
 		expect(result.current.rows).toEqual(["b", "a"]);
