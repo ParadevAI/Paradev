@@ -3041,6 +3041,9 @@ msgstr "Anthropic API 金鑰。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自動化只能使用你建立的雲端工作區"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "如果路徑中的變數為空，此命令可能會誤刪資料夾。"
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "環境儲存你的儲存庫、變數和區域。可以從它啟動任意數量的工作區。"
 
@@ -6861,6 +6864,9 @@ msgstr "無法發佈留言"
 msgid "Couldn't post reply"
 msgstr "無法釋出回覆"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "無法將用量發佈至排行榜。系統會自動重試。"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 
@@ -10183,6 +10189,9 @@ msgstr "完整的應用程式側邊欄系統（SidebarProvider、SidebarMenu…�
 
 msgid "Full changelog →"
 msgstr "完整更新日誌 →"
+
+msgid "Full command"
+msgstr "完整命令"
 
 msgid "Full Disk Access"
 msgstr "完全磁碟存取權限"
@@ -18866,6 +18875,9 @@ msgstr "依計劃或事件執行、隨需執行、暫停、恢復並查看日誌
 msgid "Run on any machine"
 msgstr "在任何機器上執行"
 
+msgid "Run once"
+msgstr "執行一次"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "用 Paradev 平行執行程式設計代理"
 
@@ -22227,6 +22239,9 @@ msgstr "Paradev的最新更新、改進和新功能，每週更新。詳細的�
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "帶有 Sentry 觸發器和每日排程的 Launch watch 自動化、它的兩次執行，以及代理程式開的草稿 pull request。"
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "排行榜已將部分每日預估費用限制為每台機器上每個代理程式和模型組合 {limit}。所有 Token 均已計入。"
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "連結可能有誤，或者這裡的內容已經移走了。"

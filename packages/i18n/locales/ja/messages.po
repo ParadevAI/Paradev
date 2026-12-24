@@ -3041,6 +3041,9 @@ msgstr "AnthropicのAPIキー。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "オートメーションで使用できるのは、自分が作成したクラウドワークスペースのみです"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "パス内の変数が空の場合、このコマンドで誤ったフォルダが削除されるおそれがあります。"
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "環境にはリポジトリ、変数、リージョンを保存します。そこから必要なだけワークスペースを起動できます。"
 
@@ -6861,6 +6864,9 @@ msgstr "コメントを投稿できませんでした"
 msgid "Couldn't post reply"
 msgstr "返信を投稿できませんでした"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "使用状況をランキングに公開できませんでした。自動的に再試行します。"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} に接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
 
@@ -10183,6 +10189,9 @@ msgstr "アプリ全体のサイドバーシステム（SidebarProvider、Sideba
 
 msgid "Full changelog →"
 msgstr "Changelog全体 →"
+
+msgid "Full command"
+msgstr "コマンド全体"
 
 msgid "Full Disk Access"
 msgstr "フルディスクアクセス"
@@ -18866,6 +18875,9 @@ msgstr "スケジュールやイベントで実行、オンデマンド実行、
 msgid "Run on any machine"
 msgstr "どのマシンでも実行"
 
+msgid "Run once"
+msgstr "1 回だけ実行"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev で並列コーディングエージェントを実行"
 
@@ -22227,6 +22239,9 @@ msgstr "Paradevの最新のアップデート、改善、新機能。毎週更�
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Sentryトリガーと毎日のスケジュールを持つLaunch watchオートメーション、その2つの実行、エージェントが作成したドラフトのプルリクエスト。"
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "ランキングでは、一部の推定日額にエージェント、モデル、マシンの組み合わせごとに {limit} の上限が適用されました。すべてのトークンが集計されています。"
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "リンクが間違っているか、ここにあったものが移動した可能性があります。"

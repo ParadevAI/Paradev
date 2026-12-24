@@ -99,11 +99,18 @@ export function moveAccountToFront(
  */
 export function mergeAccountOrder(
 	previous: readonly OrderEntry[],
-	next: readonly OrderEntry[],
+	next: readonly (OrderEntry & { localKey?: string })[],
 ): OrderEntry[] {
 	const named = new Set(next.map(({ agent, key }) => `${agent}\n${key}`));
 	return [
-		...next,
+		...next.flatMap(({ agent, key, localKey }) =>
+			localKey && key.startsWith(ROUTER_PREFIX)
+				? [
+						{ agent, key },
+						{ agent, key: localKey },
+					]
+				: [{ agent, key }],
+		),
 		...previous.filter(
 			({ agent, key }) =>
 				key.startsWith(ROUTER_PREFIX) && !named.has(`${agent}\n${key}`),

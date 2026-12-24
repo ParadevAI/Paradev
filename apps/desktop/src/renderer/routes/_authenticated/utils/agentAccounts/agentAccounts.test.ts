@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import {
+	accountOrderEntry,
 	agentAccountName,
 	cloudRouterAccount,
 	dedupeLocalAccounts,
@@ -339,6 +340,59 @@ describe("sessionAgentAccount", () => {
 });
 
 describe("the person's account order", () => {
+	test("two managed accounts cannot claim the same local login and position", () => {
+		const login = account("work");
+		const options = {
+			agent: "claude" as const,
+			routerAccounts: [
+				router({ id: "a", email: login.email, plan: "max" }),
+				router({ id: "c", priority: 2 }),
+				router({ id: "b", email: login.email, plan: "team", priority: 3 }),
+			],
+			localAccounts: [login],
+			localDefault: false,
+		};
+		const order = listAgentAccounts(options).flatMap(accountOrderEntry);
+		expect(
+			listAgentAccounts({ ...options, order }).map((row) => row.accountKey),
+		).toEqual(["router:a", "router:c", "router:b", "work"]);
+	});
+
+	test("a merged account keeps its place when only its local login is available", () => {
+		const login = account("work", { selection: null });
+		const other = account("personal", { email: "other@example.com" });
+		const managed = router({ email: login.email });
+		const options = {
+			agent: "claude" as const,
+			localAccounts: [other, login],
+			localDefault: false,
+		};
+		const order = listAgentAccounts({
+			...options,
+			routerAccounts: [managed],
+		}).flatMap(accountOrderEntry);
+		expect(order).toEqual([
+			{ agent: "claude", key: "router:a", localKey: "local:" },
+			{ agent: "claude", key: "local:personal" },
+		]);
+		expect(
+			listAgentAccounts({ ...options, routerAccounts: [], order }),
+		).toEqual([login, other]);
+	});
+
+	test("a local login keeps its place when it merges with a router account", () => {
+		const login = account("work");
+		const other = account("personal", { email: "other@example.com" });
+		const rows = listAgentAccounts({
+			agent: "claude",
+			localAccounts: [other, login],
+			routerAccounts: [router({ email: login.email })],
+			localDefault: true,
+			order: [login, other].flatMap(accountOrderEntry),
+		});
+		expect(rows.map((row) => row.accountKey)).toEqual(["router:a", "personal"]);
+	});
+
 	test("before the person orders an agent, the account launches use comes first", () => {
 		const rows = (localDefault: boolean) =>
 			listAgentAccounts({

@@ -3041,6 +3041,9 @@ msgstr "Anthropic API 키."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "자동화는 내가 만든 클라우드 워크스페이스만 사용할 수 있습니다"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "경로의 변수가 비어 있으면 이 명령이 잘못된 폴더를 삭제할 수 있습니다."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "환경에는 저장소, 변수, 리전이 담깁니다. 필요한 만큼 워크스페이스를 시작하세요."
 
@@ -6861,6 +6864,9 @@ msgstr "댓글을 게시할 수 없습니다"
 msgid "Couldn't post reply"
 msgstr "답글을 게시하지 못했습니다"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "리더보드에 사용량을 게시하지 못했습니다. 자동으로 다시 시도합니다."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor}에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
 
@@ -10183,6 +10189,9 @@ msgstr "전체 앱 사이드바 시스템(SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "전체 변경 로그 →"
+
+msgid "Full command"
+msgstr "전체 명령어"
 
 msgid "Full Disk Access"
 msgstr "전체 디스크 접근 권한"
@@ -18866,6 +18875,9 @@ msgstr "일정이나 이벤트로 실행, 필요할 때 실행, 일시 중지, �
 msgid "Run on any machine"
 msgstr "어떤 머신에서든 실행"
 
+msgid "Run once"
+msgstr "한 번만 실행"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev로 병렬 코딩 에이전트 실행"
 
@@ -22227,6 +22239,9 @@ msgstr "Paradev의 최신 업데이트, 개선 사항, 새로운 기능. 매주 
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Sentry 트리거와 매일 일정이 있는 Launch watch 자동화, 그 두 번의 실행, 에이전트가 연 초안 풀 리퀘스트."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "리더보드에서 일부 일일 예상 비용에 에이전트, 모델, 기기 조합별로 {limit} 상한을 적용했습니다. 모든 토큰은 집계되었습니다."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "링크가 잘못되었거나, 여기에 있던 내용이 옮겨졌을 수 있습니다."

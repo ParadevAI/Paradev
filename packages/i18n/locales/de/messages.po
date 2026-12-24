@@ -3041,6 +3041,9 @@ msgstr "Ein Anthropic-API-Schlüssel."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Eine Automatisierung kann nur einen Cloud-Arbeitsbereich verwenden, den du erstellt hast"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Wenn eine Variable im Pfad leer ist, könnte dieser Befehl den falschen Ordner löschen."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Eine Umgebung enthält deine Repositorys, Variablen und Region. Starte daraus so viele Arbeitsbereiche, wie du brauchst."
 
@@ -6861,6 +6864,9 @@ msgstr "Kommentar konnte nicht gepostet werden"
 msgid "Couldn't post reply"
 msgstr "Antwort konnte nicht gesendet werden"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Die Nutzung konnte nicht in der Rangliste veröffentlicht werden. Wir versuchen es automatisch erneut."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
 
@@ -10183,6 +10189,9 @@ msgstr "Vollständiges App-Seitenleistensystem (SidebarProvider, SidebarMenu…)
 
 msgid "Full changelog →"
 msgstr "Vollständiger Changelog →"
+
+msgid "Full command"
+msgstr "Vollständiger Befehl"
 
 msgid "Full Disk Access"
 msgstr "Vollständiger Festplattenzugriff"
@@ -18866,6 +18875,9 @@ msgstr "Nach Zeitplan oder bei Ereignissen ausführen, bei Bedarf starten, pausi
 msgid "Run on any machine"
 msgstr "Auf jedem Rechner"
 
+msgid "Run once"
+msgstr "Einmal ausführen"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Parallele Coding-Agenten mit Paradev ausführen"
 
@@ -22227,6 +22239,9 @@ msgstr "Die neuesten Updates, Verbesserungen und Funktionen in Paradev. Wöchent
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Die Automatisierung Launch watch mit einem Sentry-Auslöser und einem täglichen Zeitplan, ihre zwei Ausführungen und der Draft-Pull-Request, den der Agent geöffnet hat."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "Die Rangliste hat einige tägliche Kostenschätzungen auf {limit} pro Agent, Modell und Rechner begrenzt. Alle Token wurden gezählt."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Der Link ist womöglich falsch, oder was hier war, ist umgezogen."

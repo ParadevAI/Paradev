@@ -428,6 +428,7 @@ export const usageRouter = router({
 						z.object({
 							agent: z.enum(ORDERED_AGENTS),
 							key: z.string().max(4096).refine(isOrderKey),
+							localKey: z.string().max(4096).startsWith("local:").optional(),
 						}),
 					)
 					.max(500),

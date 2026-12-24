@@ -3041,6 +3041,9 @@ msgstr "Kunci API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Otomatisasi hanya bisa menggunakan workspace cloud yang kamu buat"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Jika variabel dalam jalur kosong, perintah ini bisa menghapus folder yang salah."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Lingkungan menyimpan repositori, variabel, dan region Anda. Mulai workspace sebanyak yang Anda perlukan darinya."
 
@@ -6861,6 +6864,9 @@ msgstr "Tidak dapat memposting komentar"
 msgid "Couldn't post reply"
 msgstr "Tidak bisa mengirim balasan"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Gagal memublikasikan penggunaan di papan peringkat. Kami akan mencoba lagi secara otomatis."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Tidak dapat menjangkau {vendor}. Periksa koneksi internet Anda, lalu coba lagi."
 
@@ -10183,6 +10189,9 @@ msgstr "Sistem sidebar aplikasi lengkap (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Changelog lengkap →"
+
+msgid "Full command"
+msgstr "Perintah lengkap"
 
 msgid "Full Disk Access"
 msgstr "Full Disk Access"
@@ -18866,6 +18875,9 @@ msgstr "Jalankan sesuai jadwal atau saat ada event, sesuai permintaan, jeda, lan
 msgid "Run on any machine"
 msgstr "Di mesin mana pun"
 
+msgid "Run once"
+msgstr "Jalankan sekali"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Jalankan agen coding paralel dengan Paradev"
 
@@ -22227,6 +22239,9 @@ msgstr "Pembaruan, peningkatan, dan fitur terbaru di Paradev. Diperbarui tiap mi
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Otomatisasi Launch watch dengan pemicu Sentry dan jadwal harian, dua run-nya, dan draft pull request yang dibuka agen."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "Papan peringkat membatasi beberapa estimasi biaya harian hingga {limit} per agen, model, dan mesin. Semua token tetap dihitung."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Tautannya mungkin salah, atau isinya sudah dipindahkan."

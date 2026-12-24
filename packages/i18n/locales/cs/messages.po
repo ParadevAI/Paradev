@@ -3041,6 +3041,9 @@ msgstr "Klíč API od Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatizace může používat jen cloudový pracovní prostor, který jste vytvořili"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Prázdná proměnná v cestě může způsobit, že tento příkaz smaže nesprávnou složku."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Prostředí obsahuje vaše repozitáře, proměnné a region. Spusťte z něj tolik pracovních prostorů, kolik potřebujete."
 
@@ -6861,6 +6864,9 @@ msgstr "Komentář se nepodařilo odeslat"
 msgid "Couldn't post reply"
 msgstr "Nepodařilo se odeslat odpověď"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Využití se nepodařilo zveřejnit v žebříčku. Zkusíme to znovu automaticky."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Nepodařilo se spojit s {vendor}. Zkontrolujte připojení k internetu a zkuste to znovu."
 
@@ -10183,6 +10189,9 @@ msgstr "Úplný systém postranního panelu aplikace (SidebarProvider, SidebarMe
 
 msgid "Full changelog →"
 msgstr "Celý changelog →"
+
+msgid "Full command"
+msgstr "Celý příkaz"
 
 msgid "Full Disk Access"
 msgstr "Plný přístup k disku"
@@ -18866,6 +18875,9 @@ msgstr "Spouštění podle plánu nebo událostí, na vyžádání, pozastavení
 msgid "Run on any machine"
 msgstr "Na jakémkoli počítači"
 
+msgid "Run once"
+msgstr "Spustit jednou"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Spouštějte paralelní coding agenty s Paradev"
 
@@ -22227,6 +22239,9 @@ msgstr "Nejnovější změny, vylepšení a nové funkce v Paradev. Aktualizová
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Automatizace Launch watch se spouštěčem ze Sentry a denním plánem, její dva běhy a draft pull request, který agent otevřel."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "V žebříčku jsme některé odhady denních nákladů omezili na {limit} pro každou kombinaci agenta, modelu a počítače. Započítali jsme všechny tokeny."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Odkaz může být špatný, nebo se to, co tu bylo, přesunulo."

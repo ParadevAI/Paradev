@@ -3035,6 +3035,9 @@ msgstr "Ключ API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Автоматизація може використовувати лише хмарний робочий простір, який створили ви"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Якщо змінна в шляху порожня, ця команда може видалити не ту папку."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Середовище містить ваші репозиторії, змінні та регіон. Запускайте з нього стільки робочих просторів, скільки потрібно."
 
@@ -6855,6 +6858,9 @@ msgstr "Не вдалося опублікувати коментар"
 msgid "Couldn't post reply"
 msgstr "Не вдалося опублікувати відповідь"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Не вдалося опублікувати дані про використання в рейтингу. Ми автоматично повторимо спробу."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не вдалося під’єднатися до {vendor}. Перевірте підключення до інтернету й спробуйте ще раз."
 
@@ -10177,6 +10183,9 @@ msgstr "Повна система бічної панелі застосунку
 
 msgid "Full changelog →"
 msgstr "Повний журнал змін →"
+
+msgid "Full command"
+msgstr "Повна команда"
 
 msgid "Full Disk Access"
 msgstr "Повний доступ до диска"
@@ -18860,6 +18869,9 @@ msgstr "Запуск за розкладом або за подіями, зап�
 msgid "Run on any machine"
 msgstr "На будь-якій машині"
 
+msgid "Run once"
+msgstr "Виконати один раз"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте кодинг-агентів паралельно з Paradev"
 
@@ -22221,6 +22233,9 @@ msgstr "Останні оновлення, покращення й нові фу
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Автоматизація Launch watch із тригером Sentry і щоденним розкладом, два її запуски та чернетка пул-реквесту, яку відкрив агент."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "У рейтингу деякі оцінки щоденних витрат обмежено сумою {limit} для кожної комбінації агента, моделі й машини. Усі токени враховано."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Можливо, посилання неправильне або те, що тут було, переміщено."

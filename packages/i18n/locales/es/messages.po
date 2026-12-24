@@ -3041,6 +3041,9 @@ msgstr "Una clave de API de Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Una automatización solo puede usar un espacio de trabajo en la nube que hayas creado tú"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Si una variable de la ruta está vacía, este comando podría eliminar la carpeta equivocada."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Un entorno contiene tus repositorios, variables y región. Inicia tantos espacios de trabajo como necesites a partir de él."
 
@@ -6861,6 +6864,9 @@ msgstr "No se pudo publicar el comentario"
 msgid "Couldn't post reply"
 msgstr "No se pudo publicar la respuesta"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "No se pudo publicar el uso en la clasificación. Volveremos a intentarlo automáticamente."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "No se pudo conectar con {vendor}. Comprueba tu conexión a internet y vuelve a intentarlo."
 
@@ -10183,6 +10189,9 @@ msgstr "Sistema completo de barra lateral de la app (SidebarProvider, SidebarMen
 
 msgid "Full changelog →"
 msgstr "Registro de cambios completo →"
+
+msgid "Full command"
+msgstr "Comando completo"
 
 msgid "Full Disk Access"
 msgstr "Acceso total al disco"
@@ -18866,6 +18875,9 @@ msgstr "Ejecuta según una programación o con eventos, bajo demanda, pausa, rea
 msgid "Run on any machine"
 msgstr "En cualquier máquina"
 
+msgid "Run once"
+msgstr "Ejecutar una vez"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Ejecuta agentes de código en paralelo con Paradev"
 
@@ -22227,6 +22239,9 @@ msgstr "Las últimas actualizaciones, mejoras y funciones nuevas de Paradev. Se 
 
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "La automatización Launch watch con un desencadenante de Sentry y un horario diario, sus dos ejecuciones y el pull request en borrador que abrió el agente."
+
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "La clasificación limitó algunas estimaciones de coste diario a {limit} por agente, modelo y equipo. Se contabilizaron todos los tokens."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Puede que el enlace esté mal o que lo que había aquí se haya movido."
