@@ -22,6 +22,7 @@ import { captureDesignModeScreenshot } from "./design-mode-screenshot";
 import { buildDesignModeScript } from "./design-mode-script";
 import { watchGuestMouseDown } from "./focus-forward";
 import { buildGuestContextMenu } from "./guest-context-menu";
+import { type GuestGesture, trackGuestGesture } from "./guest-gesture";
 import { markBrowserPanePopup, shouldOpenAsPopup } from "./popup-window";
 
 interface ConsoleEntry {
@@ -1112,15 +1113,39 @@ class BrowserManager extends EventEmitter {
 	// the guest itself, so the policy holds whether the load came from the
 	// toolbar, a link, or a raw CDP `Page.navigate` (which skips sanitizeUrl).
 	private setupNavigationGuard(paneId: string, wc: Electron.WebContents): void {
-		this.navigationListeners.set(
-			paneId,
-			attachNavigationGuard(wc, (url) => this.emit("deep-link", url)),
+		this.navigationListeners.set(paneId, this.guardGuest(wc));
+	}
+
+	private guestGestures = new WeakMap<Electron.WebContents, GuestGesture>();
+
+	private guardGuest(wc: Electron.WebContents): () => void {
+		const gesture = trackGuestGesture(wc);
+		this.guestGestures.set(wc, gesture);
+		const detach = attachNavigationGuard(wc, (url) =>
+			this.requestDeepLink(wc, url),
 		);
+		return () => {
+			detach();
+			gesture.dispose();
+			this.guestGestures.delete(wc);
+		};
+	}
+
+	/**
+	 * A guest page reaches the app router only from a click or key press. The
+	 * `deep-link` listener still asks the user before it acts.
+	 */
+	private requestDeepLink(wc: Electron.WebContents, url: string): void {
+		if (this.guestGestures.get(wc)?.consume()) {
+			this.emit("deep-link", url);
+			return;
+		}
+		console.warn("[browser] Dropped an app link a page opened without a click");
 	}
 
 	private setupWindowOpen(paneId: string, wc: Electron.WebContents): void {
 		wc.setWindowOpenHandler((details) =>
-			this.resolveWindowOpen(paneId, details),
+			this.resolveWindowOpen(paneId, wc, details),
 		);
 		const onCreated = (window: Electron.BrowserWindow) => {
 			this.configurePopupWindow(paneId, window);
@@ -1155,10 +1180,11 @@ class BrowserManager extends EventEmitter {
 	 */
 	private resolveWindowOpen(
 		paneId: string,
+		opener: Electron.WebContents,
 		details: Electron.HandlerDetails,
 	): Electron.WindowOpenHandlerResponse {
 		if (isDeepLinkUrl(details.url)) {
-			this.emit("deep-link", details.url);
+			this.requestDeepLink(opener, details.url);
 			return { action: "deny" };
 		}
 		if (!isAllowedGuestUrl(details.url)) return { action: "deny" };
@@ -1195,11 +1221,9 @@ class BrowserManager extends EventEmitter {
 		wc.on("context-menu", (_event, params) => {
 			this.popupContextMenu(wc, params);
 		});
-		const detachGuard = attachNavigationGuard(wc, (url) =>
-			this.emit("deep-link", url),
-		);
+		const detachGuard = this.guardGuest(wc);
 		wc.setWindowOpenHandler((details) =>
-			this.resolveWindowOpen(paneId, details),
+			this.resolveWindowOpen(paneId, wc, details),
 		);
 		wc.on("did-create-window", (child) => {
 			this.configurePopupWindow(paneId, child);

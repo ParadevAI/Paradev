@@ -716,6 +716,12 @@ describe("deep links from guest pages", () => {
 		return event.defaultPrevented;
 	}
 
+	function click(wc: FakeWebContents): void {
+		for (const listener of wc.listeners.get("before-mouse-event") ?? []) {
+			listener({}, { type: "mouseDown" });
+		}
+	}
+
 	function collectDeepLinks(): { urls: string[]; stop: () => void } {
 		const urls: string[] = [];
 		const listener = (url: string) => {
@@ -728,6 +734,7 @@ describe("deep links from guest pages", () => {
 	test("a superset:// link click is cancelled in the guest and handed to the app", () => {
 		const wc = register("pane-deep-link");
 		const { urls, stop } = collectDeepLinks();
+		click(wc);
 		expect(navigate(wc, "superset://pages/my-page")).toBe(true);
 		expect(urls).toEqual(["superset://pages/my-page"]);
 		stop();
@@ -736,6 +743,7 @@ describe("deep links from guest pages", () => {
 	test("a paradev:// link click is handed to the app", () => {
 		const wc = register("pane-deep-link-paradev");
 		const { urls, stop } = collectDeepLinks();
+		click(wc);
 		expect(navigate(wc, "paradev://pages/my-page")).toBe(true);
 		expect(urls).toEqual(["paradev://pages/my-page"]);
 		stop();
@@ -744,6 +752,7 @@ describe("deep links from guest pages", () => {
 	test("the instance's own registered scheme is handled the same way", () => {
 		const wc = register("pane-deep-link-own");
 		const { urls, stop } = collectDeepLinks();
+		click(wc);
 		const url = `${PROTOCOL_SCHEME}://tasks/my-task`;
 		expect(navigate(wc, url)).toBe(true);
 		expect(urls).toEqual([url]);
@@ -753,6 +762,7 @@ describe("deep links from guest pages", () => {
 	test("a target=_blank superset:// link is denied as a window and handed to the app", () => {
 		const wc = register("pane-deep-link-blank");
 		const { urls, stop } = collectDeepLinks();
+		click(wc);
 		const result = wc.windowOpen?.({
 			url: "superset://pages/my-page",
 			frameName: "_blank",
@@ -762,6 +772,32 @@ describe("deep links from guest pages", () => {
 		} as Electron.HandlerDetails);
 		expect(result?.action).toBe("deny");
 		expect(urls).toEqual(["superset://pages/my-page"]);
+		stop();
+	});
+
+	test("a deep link without a click or key press is cancelled and dropped", () => {
+		const wc = register("pane-deep-link-no-gesture");
+		const { urls, stop } = collectDeepLinks();
+		expect(navigate(wc, "superset://workspace/abc")).toBe(true);
+		const result = wc.windowOpen?.({
+			url: "superset://workspace/abc",
+			frameName: "_blank",
+			features: "",
+			disposition: "foreground-tab",
+			referrer: { url: "", policy: "default" },
+		} as Electron.HandlerDetails);
+		expect(result?.action).toBe("deny");
+		expect(urls).toEqual([]);
+		stop();
+	});
+
+	test("one click hands over one deep link", () => {
+		const wc = register("pane-deep-link-once");
+		const { urls, stop } = collectDeepLinks();
+		click(wc);
+		navigate(wc, "superset://tasks/a");
+		navigate(wc, "superset://tasks/b");
+		expect(urls).toEqual(["superset://tasks/a"]);
 		stop();
 	});
 
