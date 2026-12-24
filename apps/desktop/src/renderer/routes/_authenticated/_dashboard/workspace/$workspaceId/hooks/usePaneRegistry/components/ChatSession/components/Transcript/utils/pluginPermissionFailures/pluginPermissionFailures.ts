@@ -11,7 +11,7 @@ export interface PluginPermissionFailure extends MissingPermission {
 	server: string;
 	/** An earlier login in this chat failed the same way, so signing in again did not help. */
 	refused: boolean;
-	/** The same tool worked later in the turn, so the agent has nothing left to continue. */
+	/** Every tool that failed worked later in the turn, so the agent has nothing left to continue. */
 	recovered: boolean;
 }
 
@@ -53,24 +53,21 @@ export function pluginPermissionFailures(
 	const shown = new Map<string, PluginPermissionFailure[]>();
 	/** Failures with a call that named no permission, so it can be any of them. */
 	const unnamed = new Set<PluginPermissionFailure>();
-	const failedCalls = new Map<
-		PluginPermissionFailure,
-		{ turnId: string; tools: Set<string> }
-	>();
+	/** When a tool last failed for a login and last worked in a turn, both by the host's clock. */
+	const lastFailed = new Map<PluginPermissionFailure, Map<string, number>>();
+	const lastWorked = new Map<string, number>();
 	for (const { item, turnId } of items.values()) {
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
 		const tool = call.status === "running" ? null : mcpToolOf(call);
 		const missing = tool && missingPermissionOf(call);
+		const endedAt = call.completedAtMs ?? call.startedAtMs;
+		const turnTool = [turnId, tool?.server, tool?.tool].join("|");
 		if (tool && !missing && call.status === "completed") {
-			for (const [failure, failed] of failedCalls) {
-				if (
-					failed.turnId === turnId &&
-					failure.server === tool.server &&
-					failed.tools.has(tool.tool)
-				)
-					failure.recovered = true;
-			}
+			lastWorked.set(
+				turnTool,
+				Math.max(lastWorked.get(turnTool) ?? 0, endedAt),
+			);
 		}
 		if (!missing) continue;
 
@@ -84,8 +81,8 @@ export function pluginPermissionFailures(
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
 			same.failedAt = Math.min(same.failedAt, missing.failedAt);
-			same.recovered = false;
-			failedCalls.get(same)?.tools.add(tool.tool);
+			const tools = lastFailed.get(same);
+			tools?.set(turnTool, Math.max(tools.get(turnTool) ?? 0, endedAt));
 			if (missing.scopes.length === 0) unnamed.add(same);
 			continue;
 		}
@@ -96,7 +93,7 @@ export function pluginPermissionFailures(
 			recovered: false,
 		};
 		byTurn.set(key, failure);
-		failedCalls.set(failure, { turnId, tools: new Set([tool.tool]) });
+		lastFailed.set(failure, new Map([[turnTool, endedAt]]));
 		if (missing.scopes.length === 0) unnamed.add(failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);
@@ -108,6 +105,9 @@ export function pluginPermissionFailures(
 		unnamed.has(b) ||
 		a.scopes.some((scope) => b.scopes.includes(scope));
 	for (const failure of failures) {
+		failure.recovered = [...(lastFailed.get(failure) ?? [])].every(
+			([turnTool, failedAt]) => (lastWorked.get(turnTool) ?? 0) > failedAt,
+		);
 		failure.refused = failures.some(
 			(other) =>
 				other.connectionId === failure.connectionId &&

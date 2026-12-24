@@ -109,9 +109,17 @@ describe("pluginPermissionFailures", () => {
 		expect(failures.get("unnamed")?.[0]?.refused).toBe(true);
 	});
 
-	test("a failure is recovered once the same tool worked later in its turn", () => {
-		const worked = (id: string, toolName: string): ToolCall => ({
-			...failedCall(id, null, [], { toolName }),
+	test("a failure is recovered once every tool that failed has worked after it in its turn", () => {
+		const CREATE = "mcp__autumn__createPlan";
+		const DELETE = "mcp__autumn__deletePlan";
+		const failed = (id: string, toolName: string, completedAtMs: number) =>
+			failedCall(id, FIRST_LOGIN, ["plans:write"], { toolName, completedAtMs });
+		const worked = (
+			id: string,
+			toolName: string,
+			completedAtMs: number,
+		): ToolCall => ({
+			...failed(id, toolName, completedAtMs),
 			status: "completed",
 			content: [{ type: "text", text: "Done" }],
 		});
@@ -119,21 +127,19 @@ describe("pluginPermissionFailures", () => {
 			failuresOf(...calls.map((call): [string, ToolCall] => ["t1", call]))
 				.get("a")
 				?.map((failure) => failure.recovered);
-		const failure = failedCall("a", FIRST_LOGIN, ["plans:write"]);
+		const failure = failed("a", CREATE, 100);
 
 		expect(recovered(failure)).toEqual([false]);
-		expect(recovered(failure, worked("b", "mcp__autumn__listPlans"))).toEqual([
-			false,
-		]);
-		expect(recovered(failure, worked("b", "mcp__autumn__createPlan"))).toEqual([
-			true,
-		]);
 		expect(
-			recovered(
-				failure,
-				worked("b", "mcp__autumn__createPlan"),
-				failedCall("c", FIRST_LOGIN, ["plans:write"]),
-			),
+			recovered(failure, worked("b", "mcp__autumn__listPlans", 200)),
+		).toEqual([false]);
+		expect(recovered(failure, worked("b", CREATE, 200))).toEqual([true]);
+		expect(recovered(failure, worked("b", CREATE, 50))).toEqual([false]);
+		expect(
+			recovered(failure, worked("b", CREATE, 200), failed("c", CREATE, 300)),
+		).toEqual([false]);
+		expect(
+			recovered(failure, failed("b", DELETE, 150), worked("c", CREATE, 200)),
 		).toEqual([false]);
 	});
 
