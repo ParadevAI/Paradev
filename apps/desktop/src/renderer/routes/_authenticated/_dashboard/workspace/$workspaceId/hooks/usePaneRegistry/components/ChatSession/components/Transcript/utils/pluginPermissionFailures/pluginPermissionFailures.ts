@@ -9,8 +9,6 @@ import { mcpToolOf } from "../mcpToolOf";
 export interface PluginPermissionFailure extends MissingPermission {
 	/** The MCP server the agent called: the plugin comes from here, never from the result's text. */
 	server: string;
-	/** When the first of these calls failed. */
-	failedAt: number;
 	/** An earlier login in this chat failed the same way, so signing in again did not help. */
 	refused: boolean;
 }
@@ -66,18 +64,16 @@ export function pluginPermissionFailures(
 			missing.connectionId,
 			missing.grantedAt,
 		].join("|");
-		const failedAt = call.completedAtMs ?? call.startedAtMs;
 		const same = byTurn.get(key);
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
-			same.failedAt = Math.min(same.failedAt, failedAt);
+			same.failedAt = Math.min(same.failedAt, missing.failedAt);
 			if (missing.scopes.length === 0) unnamed.add(same);
 			continue;
 		}
 		const failure = {
 			...missing,
 			server: tool.server,
-			failedAt,
 			refused: false,
 		};
 		byTurn.set(key, failure);

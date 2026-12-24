@@ -16,7 +16,6 @@ export type PluginConnectStep = "install" | "turn_on" | "connect";
 export type PluginPermissionRequest = Omit<PluginConnectRequest, "reason"> &
 	MissingPermission & {
 		reason: "missing_permission";
-		failedAt: number;
 		/** A new login was refused the same permission. */
 		refused: boolean;
 	};

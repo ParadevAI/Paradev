@@ -544,6 +544,7 @@ describe("a login without a permission", () => {
 		expect(readMissingPermission(first?.text ?? "")).toEqual({
 			connectionId: "id-work",
 			grantedAt: 42,
+			failedAt: expect.any(Number),
 			scopes: [],
 		});
 		expect(result.isError).toBe(true);
@@ -1323,6 +1324,7 @@ describe("a vendor that keeps state per MCP session", () => {
 		expect(readMissingPermission(first?.text ?? "")).toEqual({
 			connectionId: "id-posthog",
 			grantedAt: 42,
+			failedAt: expect.any(Number),
 			scopes: ["plans:write"],
 		});
 		expect(rejected).toEqual([]);
@@ -1373,6 +1375,7 @@ describe("a vendor that keeps state per MCP session", () => {
 		expect(readMissingPermission(first?.text ?? "")).toEqual({
 			connectionId: "id-posthog",
 			grantedAt: 2_000,
+			failedAt: expect.any(Number),
 			scopes: [],
 		});
 		expect(rejected).toEqual([]);

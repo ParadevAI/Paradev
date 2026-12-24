@@ -10,18 +10,22 @@ function failedCall(
 	id: string,
 	grantedAt: number | null,
 	scopes: string[],
-	overrides: Partial<ToolCall> = {},
+	{
+		failedAt = 5,
+		...overrides
+	}: Partial<ToolCall> & { failedAt?: number } = {},
 ): ToolCall {
 	const marker = missingPermissionMarker({
 		connectionId: "conn-acme",
 		grantedAt,
+		failedAt,
 		scopes,
 	});
 	return {
 		id,
 		kind: "tool_call",
 		startedAtMs: 1,
-		completedAtMs: 5,
+		completedAtMs: 900_000,
 		title: id,
 		toolKind: "other",
 		toolName: "mcp__autumn__createPlan",
@@ -58,10 +62,21 @@ describe("pluginPermissionFailures", () => {
 	test("counts from the first of a login's calls to fail, not the first to start", () => {
 		const scopes = ["plans:write"];
 		const failures = failuresOf(
-			["t1", failedCall("slow", FIRST_LOGIN, scopes, { completedAtMs: 300 })],
-			["t1", failedCall("quick", FIRST_LOGIN, scopes, { completedAtMs: 100 })],
+			["t1", failedCall("slow", FIRST_LOGIN, scopes, { failedAt: 300 })],
+			["t1", failedCall("quick", FIRST_LOGIN, scopes, { failedAt: 100 })],
 		);
 		expect(failures.get("slow")?.[0]?.failedAt).toBe(100);
+	});
+
+	test("a failure's time is the API's, as its login's is, whatever the host's clock says", () => {
+		const failures = failuresOf([
+			"t1",
+			failedCall("a", FIRST_LOGIN, [], {
+				failedAt: FIRST_LOGIN + 60_000,
+				completedAtMs: FIRST_LOGIN + 660_000,
+			}),
+		]);
+		expect(failures.get("a")?.[0]?.failedAt).toBe(FIRST_LOGIN + 60_000);
 	});
 
 	test("a new login that lacks the same permission was refused it", () => {

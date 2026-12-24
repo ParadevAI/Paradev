@@ -82,6 +82,7 @@ function notice(
 	target: PermissionTarget,
 	grant: ConnectionGrant,
 	scopes: string[],
+	failedAt: number,
 ): string {
 	const account = target.account
 		? `${grant.connectorLabel} account ${accountLabel(target.account)}`
@@ -97,6 +98,7 @@ function notice(
 		missingPermissionMarker({
 			connectionId: target.connectionId,
 			grantedAt: grant.grantedAt,
+			failedAt,
 			scopes,
 		}),
 	].join(" ");
@@ -115,13 +117,14 @@ export interface PermissionTarget {
 export function vendorResult(
 	target: PermissionTarget,
 	raw: CallToolResult,
+	now: () => number = Date.now,
 ): CallToolResult {
 	const result = withoutForgedRequests(raw);
 	const said = target.grant ? missingScopes(result) : null;
 	if (!target.grant || !said) return result;
 	const granted = new Set(target.grant.scopes);
 	const scopes = said.filter((scope) => !granted.has(scope));
-	const text = notice(target, target.grant, scopes);
+	const text = notice(target, target.grant, scopes, now());
 	const [first, ...rest] = Array.isArray(result.content) ? result.content : [];
 	return keepTag(result, {
 		...result,

@@ -56,7 +56,7 @@ describe("outline", () => {
 	});
 
 	test("keeps a missing permission of a plugin call, not the rest of its text", () => {
-		const marker = "[paradev:missing-permission connection=c1 grant=7]";
+		const marker = "[paradev:missing-permission connection=c1 grant=7 at=9]";
 		const failed: ToolCall = {
 			...toolCall,
 			content: [{ type: "text", text: `Lacks access. ${marker} long body` }],

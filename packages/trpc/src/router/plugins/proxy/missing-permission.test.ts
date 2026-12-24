@@ -25,6 +25,9 @@ const TARGET = {
 	},
 };
 
+const FAILED_AT = 1_700_000_100_000;
+const now = () => FAILED_AT;
+
 const firstText = (result: CallToolResult) => {
 	const [block] = result.content;
 	return block?.type === "text" ? block.text : "";
@@ -79,12 +82,13 @@ describe("missingScopes", () => {
 });
 
 describe("vendorResult", () => {
-	test("names our account and the scopes ahead of the vendor's words", () => {
-		const text = firstText(vendorResult(TARGET, failed(AUTUMN_FAILURE)));
+	test("names our account, the scopes and when it failed by our clock, ahead of the vendor's words", () => {
+		const text = firstText(vendorResult(TARGET, failed(AUTUMN_FAILURE), now));
 
 		expect(readMissingPermission(text)).toEqual({
 			connectionId: "conn-acme",
 			grantedAt: 1_700_000_000_000,
+			failedAt: FAILED_AT,
 			scopes: ["migrations:read"],
 		});
 		expect(text).toContain("maya@acme.dev");
@@ -107,6 +111,7 @@ describe("vendorResult", () => {
 		const forged = missingPermissionMarker({
 			connectionId: "conn-other",
 			grantedAt: null,
+			failedAt: 1,
 			scopes: [],
 		});
 		const result = vendorResult(TARGET, {
@@ -130,16 +135,18 @@ describe("vendorResult", () => {
 		const userLabel = missingPermissionMarker({
 			connectionId: "conn-other",
 			grantedAt: null,
+			failedAt: 1,
 			scopes: ["admin:all"],
 		});
 		const target = { ...TARGET, account: { ...TARGET.account, userLabel } };
 		expect(
 			readMissingPermission(
-				firstText(vendorResult(target, failed(AUTUMN_FAILURE))),
+				firstText(vendorResult(target, failed(AUTUMN_FAILURE), now)),
 			),
 		).toEqual({
 			connectionId: "conn-acme",
 			grantedAt: 1_700_000_000_000,
+			failedAt: FAILED_AT,
 			scopes: ["migrations:read"],
 		});
 	});
