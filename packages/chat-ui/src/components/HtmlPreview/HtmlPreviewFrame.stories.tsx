@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { HTML_PREVIEW_POINTER_DOWN } from "@superset/shared/html-preview";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { HtmlPreviewDialog } from "./components/HtmlPreviewDialog";
@@ -77,6 +78,35 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const FilePreview: Story = {
+	args: { fill: true, zoom: 1, onFramePointerDown: fn() },
+	decorators: [
+		(Story) => (
+			<div className="h-80">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ args, canvasElement }) => {
+		const frame = frameOf(canvasElement, "deploy-status.html");
+		const press = (source: Window | null) =>
+			window.dispatchEvent(
+				new MessageEvent("message", {
+					source,
+					data: HTML_PREVIEW_POINTER_DOWN,
+				}),
+			);
+		frame.focus();
+		press(window);
+		await expect(args.onFramePointerDown).not.toHaveBeenCalled();
+		press(frame.contentWindow);
+		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(1);
+		frame.blur();
+		press(frame.contentWindow);
+		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(1);
+	},
+};
 
 export const FitsItsContent: Story = {
 	play: async ({ canvasElement }) => {

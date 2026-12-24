@@ -164,13 +164,14 @@ export function FilePane({
 	}
 
 	const ViewRenderer = activeView.Renderer;
+	const pinPreview = () => {
+		if (inRightPane && !context.pane.pinned) context.actions.pin();
+	};
 
 	return (
 		<div
 			className="flex h-full w-full flex-col"
-			onPointerDownCapture={() => {
-				if (inRightPane && !context.pane.pinned) context.actions.pin();
-			}}
+			onPointerDownCapture={pinPreview}
 			onBlurCapture={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget as Node)) {
 					fileAutoSave.onFocusChange(documentId);
@@ -235,6 +236,10 @@ export function FilePane({
 						isActive={context.isActive}
 						onChangeView={handleChangeView}
 						onForceView={handleForceView}
+						onFramePointerDown={() => {
+							context.actions.focus();
+							pinPreview();
+						}}
 						onOpenUrl={handleOpenUrl}
 						pendingPosition={data.pendingPosition}
 						onPositionRevealed={handlePositionRevealed}

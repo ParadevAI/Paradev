@@ -1,3 +1,4 @@
+import { HTML_PREVIEW_POINTER_DOWN } from "@superset/shared/html-preview";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -21,6 +22,7 @@ export function HtmlPreviewFrame({
 	className,
 	fill = false,
 	onEscape,
+	onFramePointerDown,
 	src,
 	title,
 	zoom,
@@ -32,6 +34,7 @@ export function HtmlPreviewFrame({
 	fill?: boolean;
 	/** Escape pressed inside the page. */
 	onEscape?: () => void;
+	onFramePointerDown?: () => void;
 	className?: string;
 }) {
 	const boxRef = useRef<HTMLDivElement>(null);
@@ -57,7 +60,12 @@ export function HtmlPreviewFrame({
 
 	useEffect(() => {
 		const onMessage = (event: MessageEvent) => {
-			if (event.source !== frameRef.current?.contentWindow) return;
+			const frame = frameRef.current;
+			if (!frame || event.source !== frame.contentWindow) return;
+			if (event.data === HTML_PREVIEW_POINTER_DOWN) {
+				if (frame.ownerDocument.activeElement === frame) onFramePointerDown?.();
+				return;
+			}
 			if (isPreviewEscape(event.data)) {
 				onEscapeRef.current?.();
 				return;
@@ -75,7 +83,7 @@ export function HtmlPreviewFrame({
 		};
 		window.addEventListener("message", onMessage);
 		return () => window.removeEventListener("message", onMessage);
-	}, []);
+	}, [onFramePointerDown]);
 
 	const scale = previewScale(zoom, box.width, page?.width || null);
 	const pageHeight = Math.min(

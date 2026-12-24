@@ -9,6 +9,7 @@ export const HTML_PREVIEW_SCHEME = "superset-preview";
 export const HTML_PREVIEW_HOST = "document";
 export const HTML_PREVIEW_PARAM = "d";
 export const HTML_PREVIEW_MAX_BYTES = 1024 * 1024;
+export const HTML_PREVIEW_POINTER_DOWN = "html-preview:pointer-down";
 
 /** Inline scripts and styles run; no network, no forms, no base override. */
 export const HTML_PREVIEW_CSP = [
@@ -49,13 +50,17 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
 }
 
 /** The URL a frame loads to show `document`; the document travels in the URL. */
-export function htmlPreviewUrl(document: string): string {
+export function htmlPreviewUrl(
+	document: string,
+	source: "chat" | "file" = "chat",
+): string {
 	const encoded = base64Url(new TextEncoder().encode(document));
-	return `${HTML_PREVIEW_SCHEME}://${HTML_PREVIEW_HOST}/?${HTML_PREVIEW_PARAM}=${encoded}`;
+	const url = `${HTML_PREVIEW_SCHEME}://${HTML_PREVIEW_HOST}/?${HTML_PREVIEW_PARAM}=${encoded}`;
+	return source === "file" ? `${url}&file` : url;
 }
 
 export type HtmlPreviewRequest =
-	| { status: "ok"; document: Uint8Array<ArrayBuffer> }
+	| { status: "ok"; document: Uint8Array<ArrayBuffer>; isFile: boolean }
 	| { status: "not-found" }
 	| { status: "too-large" };
 
@@ -83,5 +88,5 @@ export function readHtmlPreviewUrl(url: string): HtmlPreviewRequest {
 	if (!document) return { status: "not-found" };
 	if (document.byteLength > HTML_PREVIEW_MAX_BYTES)
 		return { status: "too-large" };
-	return { status: "ok", document };
+	return { status: "ok", document, isFile: parsed.searchParams.has("file") };
 }

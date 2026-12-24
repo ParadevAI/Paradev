@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	HTML_PREVIEW_CSP,
 	HTML_PREVIEW_MAX_BYTES,
+	HTML_PREVIEW_POINTER_DOWN,
 	htmlPreviewUrl,
 } from "@superset/shared/html-preview";
 import {
@@ -10,6 +11,17 @@ import {
 } from "./html-preview-protocol";
 
 describe("htmlPreviewProtocolHandler", () => {
+	test("a file at the byte limit can still report pointer presses", async () => {
+		const html = "<h1>Page</h1>".padEnd(HTML_PREVIEW_MAX_BYTES);
+		const response = htmlPreviewProtocolHandler(
+			new Request(htmlPreviewUrl(html, "file")),
+		);
+		expect(response.status).toBe(200);
+		const body = await response.text();
+		expect(body.startsWith(html)).toBe(true);
+		expect(body.slice(html.length)).toContain(HTML_PREVIEW_POINTER_DOWN);
+	});
+
 	test("serves the document with the preview policy as a header", async () => {
 		const response = htmlPreviewProtocolHandler(
 			new Request(htmlPreviewUrl("<p>hi</p>")),
