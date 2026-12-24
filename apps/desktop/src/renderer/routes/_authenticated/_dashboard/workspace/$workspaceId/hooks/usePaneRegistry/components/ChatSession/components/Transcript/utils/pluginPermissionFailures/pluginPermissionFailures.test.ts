@@ -55,6 +55,15 @@ describe("pluginPermissionFailures", () => {
 		]);
 	});
 
+	test("counts from the first of a login's calls to fail, not the first to start", () => {
+		const scopes = ["plans:write"];
+		const failures = failuresOf(
+			["t1", failedCall("slow", FIRST_LOGIN, scopes, { completedAtMs: 300 })],
+			["t1", failedCall("quick", FIRST_LOGIN, scopes, { completedAtMs: 100 })],
+		);
+		expect(failures.get("slow")?.[0]?.failedAt).toBe(100);
+	});
+
 	test("a new login that lacks the same permission was refused it", () => {
 		const failures = failuresOf(
 			["t1", failedCall("a", FIRST_LOGIN, ["plans:write"])],

@@ -69,15 +69,17 @@ export function pluginPermissionFailures(
 			missing.connectionId,
 			missing.grantedAt,
 		].join("|");
+		const failedAt = call.completedAtMs ?? call.startedAtMs;
 		const same = byTurn.get(key);
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
+			same.failedAt = Math.min(same.failedAt, failedAt);
 			continue;
 		}
 		const failure = {
 			...missing,
 			server: tool.server,
-			failedAt: call.completedAtMs ?? call.startedAtMs,
+			failedAt,
 			refused: false,
 		};
 		byTurn.set(key, failure);
