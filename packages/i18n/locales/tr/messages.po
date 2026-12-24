@@ -1281,9 +1281,6 @@ msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında ba
 msgid "{n} from {from}"
 msgstr "{from} kaynağından {n}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} sohbet için çok eski"
-
 msgid "{name} accounts"
 msgstr "{name} hesapları"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} yerleşiktir ve kaldırılamaz"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} yerleşiktir ve değiştirilemez"
 
-msgid "{name} is installed"
-msgstr "{name} kurulu"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} eklenmedi"
@@ -1346,9 +1340,6 @@ msgstr "{name} uyanıyor…"
 
 msgid "{name} is working"
 msgstr "{name} çalışıyor"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} henüz kurulu değil"
 
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
@@ -4645,12 +4636,6 @@ msgstr "Sohbet arayüzü"
 
 msgid "Chat name"
 msgstr "Sohbet adı"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. Paradev sizin için güncelleyebilir."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. {name} sürümünüzü güncelleyip Yeniden dene'ye tıklayın."
 
 msgid "Chat not found"
 msgstr "Sohbet bulunamadı"
@@ -11135,9 +11120,6 @@ msgstr "Yalnızca birkaç ayda <0>on binlerce mühendis</0> Paradev'i birincil I
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Yerel çalışma alanlarında kodunuz ve ajan oturumlarınız makinenizde kalır. Bulut çalışma alanları bir sandbox içinde çalışır."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Manuel modda Paradev bu ajanın oturumunu açmaz. Betiğinizin yeniden oturum açmasını sağlayıp devam edin ya da ajan ayarlarından manuel modu kapatın."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Haftada beş gün San Francisco'da ofisten çalışıyoruz. Doğrudan kurucularla çalışırsınız."
 
@@ -12804,6 +12786,9 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 
 msgid "Manual"
 msgstr "Elle"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Manuel mod açık. Betiğinizle oturum açtırın, sonra devam edin."
 
 msgid "Manual order"
 msgstr "Manuel sıralama"
@@ -14568,6 +14553,9 @@ msgstr "Kurulu değil · özel depolar ve pull request'ler için gerekli"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "Kurulu değil · sohbetlerinizi ve görevlerinizi çalıştırır"
+
+msgid "Not installed on this computer"
+msgstr "Bu bilgisayarda kurulu değil"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "Yüklü değil. Önce Eklentiler'den ekleyin."
@@ -21921,9 +21909,6 @@ msgstr "2026 bahsi"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Her ajanın bulutta çalışırken kullandığı hesap."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Hesap kullanım veya harcama sınırına ulaştığı için bu istek durduruldu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan veya yöneticinizden sınırı yükseltmesini isteyin ya da başka bir hesaba geçin."
-
 msgid "the active organization"
 msgstr "etkin kuruluş"
 
@@ -22583,9 +22568,6 @@ msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çal�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Bu sohbet {name} gerektirir. Paradev bunu sizin için kurabilir. Yaklaşık bir dakika sürer ve Mac'inizde başka hiçbir şey değişmez."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Konuşma bir terminalde devam ettiği için bu sohbet durdu."
@@ -23358,9 +23340,6 @@ msgstr "Farklı bir arama terimi veya başka bir yer deneyin."
 
 msgid "Try again"
 msgstr "Yeniden dene"
-
-msgid "Try again to start this chat."
-msgstr "Bu sohbeti başlatmak için yeniden deneyin."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Tekrar deneyin ya da bunu kapatıp sohbette Devam'a basın."
@@ -24178,6 +24157,12 @@ msgstr "{version} sürümü kullanılabilir"
 msgid "Version {version} is the latest version."
 msgstr "{version} sürümü en son sürümdür."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "{version} sürümü çok eski. Sohbet için {minVersion} veya daha yeni bir sürüm gerekir."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "{version} sürümü çok eski. {minVersion} veya daha yeni bir sürüme güncelleyip yeniden deneyin."
+
 msgid "Version Control"
 msgstr "Sürüm kontrolü"
 
@@ -24316,6 +24301,9 @@ msgstr "Ses düzeyi"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Sınırın sıfırlanmasını bekleyin veya hesap değiştirin"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ajanları başlatmadan önce çalışma alanı kurulumunu bekle"

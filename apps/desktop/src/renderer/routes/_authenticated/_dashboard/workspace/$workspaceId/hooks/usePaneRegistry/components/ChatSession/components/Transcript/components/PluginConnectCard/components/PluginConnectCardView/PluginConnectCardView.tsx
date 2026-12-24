@@ -4,6 +4,7 @@ import { Button } from "@superset/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { Loader2, Settings } from "lucide-react";
 import { PluginIcon } from "renderer/components/PluginIcon";
+import { ActionCard } from "../../../../../../../ActionCard";
 import { ActionLabel } from "./components/ActionLabel";
 import { Explanation } from "./components/Explanation";
 import type {
@@ -42,25 +43,22 @@ export function PluginConnectCardView({
 	const settingsLabel = t({ message: "Plugin settings" });
 
 	return (
-		<section
+		<ActionCard
 			aria-label={displayName}
-			className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
-		>
-			<div className="flex min-w-0 flex-wrap items-start gap-2.5">
+			icon={
 				<PluginIcon
-					className="size-11 shrink-0 rounded-xl"
+					className="size-11 rounded-none bg-transparent"
 					pluginName={request.plugin}
 				/>
-				<div className="flex min-h-11 min-w-0 flex-1 basis-32 flex-col justify-center">
-					<h3 className="truncate font-medium text-sm">{displayName}</h3>
-					<p
-						aria-live="polite"
-						className="text-muted-foreground text-sm [overflow-wrap:anywhere]"
-					>
-						<Explanation done={done} request={request} />
-					</p>
-				</div>
-				<div className="ml-auto flex shrink-0 items-center gap-1 self-stretch empty:hidden">
+			}
+			title={displayName}
+			description={
+				<span aria-live="polite">
+					<Explanation done={done} request={request} />
+				</span>
+			}
+			actions={
+				<>
 					{phase === "needed" && onOpenSettings && (
 						<Tooltip>
 							<TooltipTrigger asChild>
@@ -101,8 +99,9 @@ export function PluginConnectCardView({
 							<Trans>Continue</Trans>
 						</Button>
 					)}
-				</div>
-			</div>
+				</>
+			}
+		>
 			{signingIn && (
 				<div className="flex min-w-0 items-center gap-2 text-sm">
 					<SpinningIcon
@@ -117,6 +116,6 @@ export function PluginConnectCardView({
 					</Button>
 				</div>
 			)}
-		</section>
+		</ActionCard>
 	);
 }

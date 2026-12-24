@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AgentMissingCard } from "./AgentMissingCard";
 
 afterEach(cleanup);
@@ -7,7 +7,7 @@ afterEach(cleanup);
 const DETAIL = "claude was not found, so this chat cannot start.";
 
 describe("AgentMissingCard", () => {
-	test("replaces the raw error with an install offer and keeps it under Details", () => {
+	test("replaces the raw error with an install offer and keeps it in the menu", () => {
 		render(
 			<AgentMissingCard
 				agent="claude"
@@ -17,13 +17,14 @@ describe("AgentMissingCard", () => {
 				onRetry={() => {}}
 			/>,
 		);
-		expect(screen.getByText("Claude Code isn't installed yet")).toBeTruthy();
+		expect(screen.getByText("Claude Code")).toBeTruthy();
+		expect(screen.getByText("Not installed on this computer")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "Install" })).toBeTruthy();
-		expect(
-			screen.getByRole("button", { name: "Use another agent" }),
-		).toBeTruthy();
-		expect(screen.getByText("Details")).toBeTruthy();
-		expect(screen.queryByText(/npm i -g/)).toBeNull();
+		expect(screen.queryByText(DETAIL)).toBeNull();
+		fireEvent.keyDown(screen.getByLabelText("More actions"), { key: "Enter" });
+		expect(screen.getByRole("menuitem", { name: "Codex" })).toBeTruthy();
+		fireEvent.click(screen.getByText("Show details"));
+		expect(screen.getByText(DETAIL)).toBeTruthy();
 	});
 
 	test("offers no other agent when there is none", () => {
@@ -35,11 +36,8 @@ describe("AgentMissingCard", () => {
 				onRetry={() => {}}
 			/>,
 		);
-		expect(screen.getByText("Codex isn't installed yet")).toBeTruthy();
-		expect(
-			screen.queryByRole("button", { name: "Use another agent" }),
-		).toBeNull();
-		expect(screen.queryByText("Details")).toBeNull();
+		expect(screen.getByRole("button", { name: "Install" })).toBeTruthy();
+		expect(screen.queryByLabelText("More actions")).toBeNull();
 	});
 
 	test("offers Try again straight away when the agent was installed elsewhere", () => {
@@ -53,10 +51,10 @@ describe("AgentMissingCard", () => {
 				onRetry={() => {}}
 			/>,
 		);
-		expect(screen.getByText("Claude Code is installed")).toBeTruthy();
+		expect(screen.getByText("Installed")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
-		expect(screen.queryByText("Details")).toBeNull();
+		expect(screen.queryByLabelText("More actions")).toBeNull();
 	});
 
 	test("an install too old for chat offers an update, or Try again when it is the user's own", () => {
@@ -70,9 +68,7 @@ describe("AgentMissingCard", () => {
 				onRetry={() => {}}
 			/>,
 		);
-		expect(
-			screen.getByText("Claude Code 2.0.1 is too old for chat"),
-		).toBeTruthy();
+		expect(screen.getByText(/Version 2\.0\.1 is too old/)).toBeTruthy();
 		expect(screen.getByRole("button", { name: "Update" })).toBeTruthy();
 		cleanup();
 

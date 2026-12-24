@@ -1281,9 +1281,6 @@ msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니�
 msgid "{n} from {from}"
 msgstr "{from}에서 {n}개"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
-
 msgid "{name} accounts"
 msgstr "{name} 계정"
 
@@ -1322,9 +1319,6 @@ msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name}은(는) 기본 제공이라 교체할 수 없습니다"
 
-msgid "{name} is installed"
-msgstr "{name}이(가) 설치되었습니다"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name}이(가) 추가되지 않았습니다"
@@ -1346,9 +1340,6 @@ msgstr "{name} 깨우는 중…"
 
 msgid "{name} is working"
 msgstr "{name} 작업 중"
-
-msgid "{name} isn't installed yet"
-msgstr "{name}이(가) 아직 설치되지 않았습니다"
 
 msgid "{name} plugin"
 msgstr "{name} 플러그인"
@@ -4645,12 +4636,6 @@ msgstr "채팅 인터페이스"
 
 msgid "Chat name"
 msgstr "채팅 이름"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "채팅에는 {minVersion} 이상이 필요합니다. Paradev가 대신 업데이트할 수 있습니다."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "채팅에는 {minVersion} 이상이 필요합니다. {name}을(를) 업데이트한 다음 다시 시도를 클릭하세요."
 
 msgid "Chat not found"
 msgstr "채팅을 찾을 수 없음"
@@ -11135,9 +11120,6 @@ msgstr "몇 달 만에 <0>수만 명의 엔지니어</0>가 Wix, DoorDash, Netfl
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "로컬 워크스페이스에서는 코드와 에이전트 세션이 당신의 기기에 남습니다. 클라우드 워크스페이스는 샌드박스에서 실행됩니다."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "수동 모드에서는 Paradev가 이 에이전트를 로그인시키지 않습니다. 스크립트로 다시 로그인시킨 뒤 계속하거나, 에이전트 설정에서 수동 모드를 끄세요."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "샌프란시스코 사무실에서 주 5일 근무합니다. 창업자와 직접 함께 일합니다."
 
@@ -12804,6 +12786,9 @@ msgstr "Orca의 관리형 에이전트 계정. 각 에이전트에 다시 로그
 
 msgid "Manual"
 msgstr "수동"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "수동 모드가 켜져 있습니다. 스크립트로 로그인시킨 뒤 계속하세요."
 
 msgid "Manual order"
 msgstr "수동 정렬"
@@ -14568,6 +14553,9 @@ msgstr "설치되지 않음 · 비공개 저장소와 풀 리퀘스트에 필요
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "설치되지 않음 · 채팅과 작업을 실행합니다"
+
+msgid "Not installed on this computer"
+msgstr "이 컴퓨터에 설치되어 있지 않습니다"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "설치되지 않았습니다. 먼저 플러그인에서 추가하세요."
@@ -21921,9 +21909,6 @@ msgstr "2026년의 베팅"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "각 에이전트가 클라우드에서 실행될 때 사용하는 계정입니다."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
-
 msgid "the active organization"
 msgstr "활성 조직"
 
@@ -22583,9 +22568,6 @@ msgstr "이 채팅은 길어서 최신 부분만 표시합니다. 워크스페�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "이 채팅은 삭제되었거나 접근 권한이 없을 수 있습니다."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "이 채팅에는 {name}이(가) 필요합니다. Paradev가 대신 설치할 수 있습니다. 1분 정도 걸리며 Mac의 다른 부분은 바뀌지 않습니다."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "대화가 터미널에서 계속되어 이 채팅이 중지되었습니다."
@@ -23358,9 +23340,6 @@ msgstr "다른 검색어를 쓰거나 다른 위치를 선택해 보세요."
 
 msgid "Try again"
 msgstr "다시 시도"
-
-msgid "Try again to start this chat."
-msgstr "다시 시도해 이 채팅을 시작하세요."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "다시 시도하거나, 이 창을 닫고 채팅에서 계속을 누르세요."
@@ -24178,6 +24157,12 @@ msgstr "버전 {version} 사용 가능"
 msgid "Version {version} is the latest version."
 msgstr "버전 {version}이 최신 버전입니다."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "버전 {version}은(는) 너무 오래되었습니다. 채팅에는 {minVersion} 이상이 필요합니다."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "버전 {version}은(는) 너무 오래되었습니다. {minVersion} 이상으로 업데이트한 다음 다시 시도하세요."
+
 msgid "Version Control"
 msgstr "버전 관리"
 
@@ -24316,6 +24301,9 @@ msgstr "볼륨"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "한도가 재설정될 때까지 기다리거나 계정을 전환하세요"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"

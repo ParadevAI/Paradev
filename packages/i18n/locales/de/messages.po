@@ -1281,9 +1281,6 @@ msgstr "Bei {myFailedCount} deiner Automatisierungen ist der letzte Lauf fehlges
 msgid "{n} from {from}"
 msgstr "{n} von {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} ist zu alt für den Chat"
-
 msgid "{name} accounts"
 msgstr "{name}-Konten"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} ist integriert und kann nicht entfernt werden"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} ist integriert und kann nicht ersetzt werden"
 
-msgid "{name} is installed"
-msgstr "{name} ist installiert"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} ist nicht hinzugefügt"
@@ -1346,9 +1340,6 @@ msgstr "{name} wacht auf…"
 
 msgid "{name} is working"
 msgstr "{name} arbeitet"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} ist noch nicht installiert"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -4645,12 +4636,6 @@ msgstr "Chat-Oberfläche"
 
 msgid "Chat name"
 msgstr "Chatname"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Der Chat braucht {minVersion} oder neuer. Paradev kann es für dich aktualisieren."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Der Chat braucht {minVersion} oder neuer. Aktualisiere dein {name} und klicke dann auf Erneut versuchen."
 
 msgid "Chat not found"
 msgstr "Chat nicht gefunden"
@@ -11135,9 +11120,6 @@ msgstr "In nur wenigen Monaten nutzen <0>Zehntausende Entwickler</0> Paradev als
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "In lokalen Arbeitsbereichen bleiben dein Code und deine Agenten-Sitzungen auf deinem Rechner. Cloud-Arbeitsbereiche laufen in einer Sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Im manuellen Modus meldet Paradev diesen Agenten nicht an. Lass dein Skript ihn wieder anmelden und mach dann weiter, oder schalte den manuellen Modus in den Agenten-Einstellungen aus."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Vor Ort in San Francisco, fünf Tage pro Woche. Du arbeitest direkt mit den Gründern zusammen."
 
@@ -12804,6 +12786,9 @@ msgstr "Verwaltete Agentenkonten in Orca. Melde dich bei jedem Agenten neu an"
 
 msgid "Manual"
 msgstr "Manuell"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Der manuelle Modus ist an. Melde ihn mit deinem Skript an und mach dann weiter."
 
 msgid "Manual order"
 msgstr "Manuelle Reihenfolge"
@@ -14568,6 +14553,9 @@ msgstr "Nicht installiert · nötig für private Repositorys und Pull Requests"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "Nicht installiert · führt deine Chats und Aufgaben aus"
+
+msgid "Not installed on this computer"
+msgstr "Auf diesem Computer nicht installiert"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "Nicht installiert. Füge es zuerst unter Plugins hinzu."
@@ -21921,9 +21909,6 @@ msgstr "Die Wette für 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Das Konto, das jeder Agent nutzt, wenn er in der Cloud läuft."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Das Konto hat sein Nutzungs- oder Ausgabenlimit erreicht, deshalb wurde diese Anfrage gestoppt. Warte, bis das Limit zurückgesetzt wird, bitte deinen Anbieter oder Admin, es zu erhöhen, oder wechsle zu einem anderen Konto."
-
 msgid "the active organization"
 msgstr "die aktive Organisation"
 
@@ -22583,9 +22568,6 @@ msgstr "Dieser Chat ist lang, daher wird nur der neueste Teil angezeigt. Alles �
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Dieser Chat wurde möglicherweise entfernt oder du hast keinen Zugriff."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Dieser Chat braucht {name}. Paradev kann es für dich installieren. Das dauert etwa eine Minute, und sonst ändert sich nichts auf deinem Mac."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Dieser Chat wurde beendet, weil die Unterhaltung in einem Terminal fortgesetzt wurde."
@@ -23358,9 +23340,6 @@ msgstr "Versuche einen anderen Suchbegriff oder einen anderen Ort."
 
 msgid "Try again"
 msgstr "Erneut versuchen"
-
-msgid "Try again to start this chat."
-msgstr "Versuche es erneut, um diesen Chat zu starten."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Versuche es erneut, oder schließe dies und klicke im Chat auf Fortfahren."
@@ -24178,6 +24157,12 @@ msgstr "Version {version} ist verfügbar"
 msgid "Version {version} is the latest version."
 msgstr "Version {version} ist die neueste Version."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Version {version} ist zu alt. Der Chat braucht {minVersion} oder neuer."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Version {version} ist zu alt. Aktualisiere auf {minVersion} oder neuer und versuche es dann erneut."
+
 msgid "Version Control"
 msgstr "Versionskontrolle"
 
@@ -24316,6 +24301,9 @@ msgstr "Lautstärke"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Warte, bis das Limit zurückgesetzt wird, oder wechsle das Konto"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Auf das Arbeitsbereich-Setup warten, bevor Agenten starten"

@@ -1281,9 +1281,6 @@ msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
 msgid "{n} from {from}"
 msgstr "{n} dari {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} terlalu lama untuk chat"
-
 msgid "{name} accounts"
 msgstr "Akun {name}"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} bawaan dan tidak dapat dihapus"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} bawaan dan tidak dapat diganti"
 
-msgid "{name} is installed"
-msgstr "{name} sudah terpasang"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} belum ditambahkan"
@@ -1346,9 +1340,6 @@ msgstr "{name} sedang bangun…"
 
 msgid "{name} is working"
 msgstr "{name} sedang bekerja"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} belum terpasang"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -4645,12 +4636,6 @@ msgstr "Antarmuka chat"
 
 msgid "Chat name"
 msgstr "Nama obrolan"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Chat memerlukan {minVersion} atau yang lebih baru. Paradev dapat memperbaruinya untuk Anda."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Chat memerlukan {minVersion} atau yang lebih baru. Perbarui {name} Anda, lalu klik Coba lagi."
 
 msgid "Chat not found"
 msgstr "Chat tidak ditemukan"
@@ -11135,9 +11120,6 @@ msgstr "Hanya dalam beberapa bulan, <0>puluhan ribu engineer</0> memakai Paradev
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Di workspace lokal, kode dan sesi agen Anda tetap di mesin Anda. Workspace cloud berjalan di sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Dalam mode manual, Paradev tidak melakukan login untuk agen ini. Minta skrip Anda login lagi, lalu lanjutkan, atau matikan mode manual di pengaturan agen."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Bekerja langsung di kantor San Francisco, lima hari seminggu. Anda bekerja langsung dengan para pendiri."
 
@@ -12804,6 +12786,9 @@ msgstr "Akun agen terkelola di Orca. Masuk lagi ke setiap agen"
 
 msgid "Manual"
 msgstr "Manual"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Mode manual aktif. Login-kan agen dengan skrip Anda, lalu lanjutkan."
 
 msgid "Manual order"
 msgstr "Urutan manual"
@@ -14568,6 +14553,9 @@ msgstr "Belum terpasang · diperlukan untuk repositori pribadi dan pull request"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "Belum terpasang · menjalankan chat dan tugas Anda"
+
+msgid "Not installed on this computer"
+msgstr "Tidak terpasang di komputer ini"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "Belum terpasang. Tambahkan dulu di Plugin."
@@ -21921,9 +21909,6 @@ msgstr "Taruhan 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Akun yang digunakan setiap agen saat berjalan di cloud."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Akun telah mencapai batas penggunaan atau pengeluaran, jadi permintaan ini dihentikan. Tunggu hingga batas direset, minta penyedia atau admin Anda untuk menaikkannya, atau beralih ke akun lain."
-
 msgid "the active organization"
 msgstr "organisasi aktif"
 
@@ -22583,9 +22568,6 @@ msgstr "Chat ini panjang, jadi hanya bagian terbarunya yang ditampilkan. Semuany
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Obrolan ini mungkin telah dihapus atau Anda tidak memiliki akses."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Chat ini membutuhkan {name}. Paradev bisa memasangnya untuk Anda. Butuh sekitar satu menit, dan tidak ada lagi yang berubah di Mac Anda."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Chat ini berhenti karena percakapan dilanjutkan di terminal."
@@ -23358,9 +23340,6 @@ msgstr "Coba kata kunci lain atau tempat lain."
 
 msgid "Try again"
 msgstr "Coba lagi"
-
-msgid "Try again to start this chat."
-msgstr "Coba lagi untuk memulai chat ini."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Coba lagi, atau tutup ini dan tekan Lanjutkan di obrolan."
@@ -24178,6 +24157,12 @@ msgstr "Versi {version} tersedia"
 msgid "Version {version} is the latest version."
 msgstr "Versi {version} adalah versi terbaru."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Versi {version} terlalu lama. Chat memerlukan {minVersion} atau yang lebih baru."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Versi {version} terlalu lama. Perbarui ke {minVersion} atau yang lebih baru, lalu coba lagi."
+
 msgid "Version Control"
 msgstr "Version Control"
 
@@ -24316,6 +24301,9 @@ msgstr "Volume"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Tunggu hingga batas direset, atau ganti akun"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Tunggu setup workspace sebelum menjalankan agen"

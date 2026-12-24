@@ -1281,9 +1281,6 @@ msgstr "自分のオートメーションのうち{myFailedCount}件が前回の
 msgid "{n} from {from}"
 msgstr "{from} から {n} 件"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} はチャットには古すぎます"
-
 msgid "{name} accounts"
 msgstr "{name} のアカウント"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} は組み込みのため削除できません"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} は組み込みのため置き換えられません"
 
-msgid "{name} is installed"
-msgstr "{name} はインストール済みです"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} は追加されていません"
@@ -1346,9 +1340,6 @@ msgstr "{name} を起動中…"
 
 msgid "{name} is working"
 msgstr "{name} が作業中"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} はまだインストールされていません"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
@@ -4645,12 +4636,6 @@ msgstr "チャット画面"
 
 msgid "Chat name"
 msgstr "チャット名"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "チャットには {minVersion} 以降が必要です。Paradev が更新できます。"
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "チャットには {minVersion} 以降が必要です。{name} を更新してから、［再試行］をクリックしてください。"
 
 msgid "Chat not found"
 msgstr "チャットが見つかりません"
@@ -11135,9 +11120,6 @@ msgstr "わずか数か月で、Wix、DoorDash、Netflixといった企業を含
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "ローカルワークスペースでは、コードとエージェントのセッションはあなたのマシンに留まります。クラウドワークスペースはサンドボックスで動きます。"
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "手動モードでは、Paradev はこのエージェントにサインインしません。スクリプトで再度サインインさせてから続行するか、エージェント設定で手動モードをオフにしてください。"
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "サンフランシスコのオフィスで週5日勤務。創業者と直接一緒に働きます。"
 
@@ -12804,6 +12786,9 @@ msgstr "Orca の管理対象エージェントアカウント。各エージェ�
 
 msgid "Manual"
 msgstr "手作業"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "手動モードがオンです。スクリプトでサインインさせてから続行してください。"
 
 msgid "Manual order"
 msgstr "手動順"
@@ -14568,6 +14553,9 @@ msgstr "未インストール · プライベートリポジトリとプルリ�
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "未インストール · チャットとタスクを実行します"
+
+msgid "Not installed on this computer"
+msgstr "このコンピューターにインストールされていません"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "未インストールです。先にプラグインで追加してください。"
@@ -21921,9 +21909,6 @@ msgstr "2026年の賭け"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "各エージェントがクラウドで実行するときに使うアカウントです。"
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "アカウントが使用量または支出の上限に達したため、このリクエストは停止しました。上限のリセットを待つか、プロバイダーまたは管理者に上限の引き上げを依頼するか、別のアカウントに切り替えてください。"
-
 msgid "the active organization"
 msgstr "アクティブな組織"
 
@@ -22583,9 +22568,6 @@ msgstr "このチャットは長いため、最新の部分だけを表示して
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "このチャットには {name} が必要です。Paradev がインストールできます。約 1 分で終わり、Mac のほかの部分は変わりません。"
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "会話がターミナルで続行されたため、このチャットは停止しました。"
@@ -23358,9 +23340,6 @@ msgstr "別の検索語や別の場所を試してください。"
 
 msgid "Try again"
 msgstr "再試行"
-
-msgid "Try again to start this chat."
-msgstr "もう一度試してこのチャットを開始してください。"
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "もう一度お試しいただくか、これを閉じてチャットで「続行」を押してください。"
@@ -24178,6 +24157,12 @@ msgstr "バージョン{version}が利用可能です"
 msgid "Version {version} is the latest version."
 msgstr "バージョン{version}が最新です。"
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "バージョン {version} は古すぎます。チャットには {minVersion} 以降が必要です。"
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "バージョン {version} は古すぎます。{minVersion} 以降に更新してから、もう一度お試しください。"
+
 msgid "Version Control"
 msgstr "バージョン管理"
 
@@ -24316,6 +24301,9 @@ msgstr "音量"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "上限のリセットを待つか、アカウントを切り替えてください"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"

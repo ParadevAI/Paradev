@@ -20,6 +20,23 @@ import {
 } from "../../../../../ToolCallRow/storyChecks";
 import { TurnFailureCard } from "./TurnFailureCard";
 
+async function openMenu(canvasElement: HTMLElement) {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "More actions" }),
+	);
+	const menu = await within(document.body).findByRole("menu");
+	await waitFor(() => expect(menu).toBeVisible());
+	return within(menu);
+}
+
+async function showDetails(canvasElement: HTMLElement) {
+	const menu = await openMenu(canvasElement);
+	await userEvent.click(menu.getByRole("menuitem", { name: "Show details" }));
+	const details = await within(canvasElement).findByLabelText("Details");
+	await expect(details).toBeVisible();
+	return details;
+}
+
 const meta = {
 	component: TurnFailureCard,
 	decorators: [
@@ -66,8 +83,9 @@ export const UsageCreditsRequired: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Usage limit reached")).toBeVisible();
+		const menu = await openMenu(canvasElement);
 		await expect(
-			canvas.getByRole("button", { name: "Change model" }),
+			menu.getByRole("menuitem", { name: "Change model" }),
 		).toBeVisible();
 	},
 };
@@ -75,7 +93,7 @@ export const UsageCreditsRequired: Story = {
 export const SpendLimitDetails: Story = {
 	args: SpendLimit.args,
 	play: async ({ canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByText("Show details"));
+		await showDetails(canvasElement);
 	},
 };
 
@@ -86,6 +104,24 @@ export const Crashed: Story = {
 			message: "acp agent exited (code 1)",
 			detail: "Segmentation fault",
 		},
+	},
+};
+
+export const CopyError: Story = {
+	args: Crashed.args,
+	beforeEach: () => {
+		const writeText = navigator.clipboard.writeText;
+		navigator.clipboard.writeText = async () => {};
+		return () => {
+			navigator.clipboard.writeText = writeText;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		await userEvent.click(menu.getByRole("menuitem", { name: "Copy error" }));
+		await expect(
+			await menu.findByRole("menuitem", { name: "Copied" }),
+		).toBeVisible();
 	},
 };
 
@@ -165,7 +201,7 @@ const claudeAuthError = {
 
 async function openSignIn(canvasElement: HTMLElement) {
 	await userEvent.click(
-		within(canvasElement).getByRole("button", { name: "Sign in to Claude" }),
+		within(canvasElement).getByRole("button", { name: "Sign in" }),
 	);
 	const dialog = await within(document.body).findByRole("dialog");
 	await waitFor(() => expect(dialog).toBeVisible());
@@ -373,11 +409,7 @@ export const LongDetailsExpanded: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const toggle = within(canvasElement).getByRole("button", {
-			name: "Show details",
-		});
-		await userEvent.click(toggle);
-		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+		await showDetails(canvasElement);
 	},
 };
 
@@ -532,7 +564,7 @@ export const SpendLimitNarrow: Story = {
 	decorators: [paneDecorator],
 	parameters: { paneWidth: NARROW_PANE },
 	play: async ({ canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByText("Show details"));
+		await showDetails(canvasElement);
 		await expectLaidOut(canvasElement);
 	},
 };

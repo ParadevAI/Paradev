@@ -1281,9 +1281,6 @@ msgstr "Vaše automatizace s neúspěšným posledním během: {myFailedCount}"
 msgid "{n} from {from}"
 msgstr "{n} z {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} je pro chat příliš starý"
-
 msgid "{name} accounts"
 msgstr "Účty {name}"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} je vestavěný a nelze jej odebrat"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} je vestavěný a nelze jej nahradit"
 
-msgid "{name} is installed"
-msgstr "{name} je nainstalovaný"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} není přidán"
@@ -1346,9 +1340,6 @@ msgstr "{name} se probouzí…"
 
 msgid "{name} is working"
 msgstr "{name} pracuje"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} zatím není nainstalovaný"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -4645,12 +4636,6 @@ msgstr "Rozhraní chatu"
 
 msgid "Chat name"
 msgstr "Název chatu"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Chat potřebuje verzi {minVersion} nebo novější. Paradev ji může aktualizovat za vás."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Chat potřebuje verzi {minVersion} nebo novější. Aktualizujte {name} a pak klikněte na Zkusit znovu."
 
 msgid "Chat not found"
 msgstr "Chat nenalezen"
@@ -11135,9 +11120,6 @@ msgstr "Za pouhých pár měsíců používají Paradev jako hlavní IDE <0>des�
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "V lokálních pracovních prostorech zůstávají váš kód a relace agentů na vašem počítači. Cloudové pracovní prostory běží v sandboxu."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "V ručním režimu Paradev tohoto agenta nepřihlašuje. Nechte svůj skript, ať ho znovu přihlásí, a pokračujte, nebo vypněte ruční režim v nastavení agentů."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Osobně v San Franciscu, pět dní v týdnu. Pracujete přímo se zakladateli."
 
@@ -12804,6 +12786,9 @@ msgstr "Spravované účty agentů v aplikaci Orca. Přihlaste se ke každému a
 
 msgid "Manual"
 msgstr "Manuální"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Ruční režim je zapnutý. Přihlaste ho svým skriptem a pak pokračujte."
 
 msgid "Manual order"
 msgstr "Ruční řazení"
@@ -14568,6 +14553,9 @@ msgstr "Nenainstalováno · potřeba pro soukromé repozitáře a pull requesty"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "Nenainstalováno · spouští vaše chaty a úlohy"
+
+msgid "Not installed on this computer"
+msgstr "V tomto počítači není nainstalováno"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "Není nainstalováno. Nejprve ho přidejte v Pluginech."
@@ -21921,9 +21909,6 @@ msgstr "Sázka na rok 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Účet, který každý agent používá, když běží v cloudu."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Účet dosáhl limitu využití nebo útraty, proto se tento požadavek zastavil. Počkejte na obnovení limitu, požádejte poskytovatele nebo správce o jeho navýšení, nebo přepněte na jiný účet."
-
 msgid "the active organization"
 msgstr "aktivní organizaci"
 
@@ -22583,9 +22568,6 @@ msgstr "Tento chat je dlouhý, proto se zobrazuje jen jeho nejnovější část.
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Tento chat mohl být odstraněn, nebo k němu nemáte přístup."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Tento chat potřebuje {name}. Paradev ho může nainstalovat za vás. Trvá to asi minutu a na vašem Macu se nic jiného nezmění."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Tento chat se zastavil, protože konverzace pokračovala v terminálu."
@@ -23358,9 +23340,6 @@ msgstr "Zkuste jiný hledaný výraz nebo jiné místo."
 
 msgid "Try again"
 msgstr "Zkusit znovu"
-
-msgid "Try again to start this chat."
-msgstr "Zkuste to znovu a spusťte tento chat."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Zkuste to znovu, nebo okno zavřete a v chatu stiskněte Pokračovat."
@@ -24178,6 +24157,12 @@ msgstr "Je k dispozici verze {version}"
 msgid "Version {version} is the latest version."
 msgstr "Verze {version} je nejnovější."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Verze {version} je příliš stará. Chat potřebuje {minVersion} nebo novější."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Verze {version} je příliš stará. Aktualizujte na {minVersion} nebo novější a pak to zkuste znovu."
+
 msgid "Version Control"
 msgstr "Správa verzí"
 
@@ -24316,6 +24301,9 @@ msgstr "Hlasitost"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Počkejte na obnovení limitu, nebo přepněte účet"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Před spuštěním agentů počkat na setup pracovního prostoru"

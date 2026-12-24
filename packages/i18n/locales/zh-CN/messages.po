@@ -1281,9 +1281,6 @@ msgstr "你有{myFailedCount}个自动化上次运行失败"
 msgid "{n} from {from}"
 msgstr "来自 {from} 的 {n} 个"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} 版本太旧，无法用于聊天"
-
 msgid "{name} accounts"
 msgstr "{name} 账号"
 
@@ -1322,9 +1319,6 @@ msgstr "{name} 是内置的，无法移除"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} 是内置的，无法替换"
 
-msgid "{name} is installed"
-msgstr "{name} 已安装"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未添加"
@@ -1346,9 +1340,6 @@ msgstr "{name} 正在唤醒…"
 
 msgid "{name} is working"
 msgstr "{name} 正在工作"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} 尚未安装"
 
 msgid "{name} plugin"
 msgstr "{name} 插件"
@@ -4645,12 +4636,6 @@ msgstr "聊天界面"
 
 msgid "Chat name"
 msgstr "聊天名称"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "聊天需要 {minVersion} 或更高版本。Paradev 可以为你更新。"
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "聊天需要 {minVersion} 或更高版本。请更新你的 {name}，然后点击“重试”。"
 
 msgid "Chat not found"
 msgstr "未找到聊天"
@@ -11135,9 +11120,6 @@ msgstr "短短几个月，<0>数万名工程师</0>把Paradev当作主力IDE，�
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "在本地工作区中，你的代码和智能体会话都留在你的电脑上。云工作区运行在沙箱中。"
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "在手动模式下，Paradev 不会为此智能体登录。请让你的脚本重新登录后继续，或在智能体设置中关闭手动模式。"
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "在旧金山办公室线下办公，每周五天。你将直接与创始人共事。"
 
@@ -12804,6 +12786,9 @@ msgstr "Orca 中的托管智能体账号。请重新登录每个智能体"
 
 msgid "Manual"
 msgstr "手动"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "手动模式已开启。请用你的脚本为它登录，然后继续。"
 
 msgid "Manual order"
 msgstr "手动排序"
@@ -14568,6 +14553,9 @@ msgstr "未安装 · 私有仓库和拉取请求需要它"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "未安装 · 用于运行你的聊天和任务"
+
+msgid "Not installed on this computer"
+msgstr "未安装在此电脑上"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "未安装。请先在插件中添加。"
@@ -21921,9 +21909,6 @@ msgstr "2026年的赌注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每个智能体在云中运行时使用的账号。"
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "该账户已达到用量或支出上限，因此此请求已停止。请等待上限重置、请提供商或管理员提高上限，或切换到其他账户。"
-
 msgid "the active organization"
 msgstr "当前组织"
 
@@ -22583,9 +22568,6 @@ msgstr "此聊天较长，因此只显示最新部分。工作区启动后会完
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被删除，或你没有访问权限。"
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "此聊天需要 {name}。Paradev 可以为你安装，大约需要一分钟，Mac 上的其他内容不会改变。"
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "由于对话已在终端中继续，此聊天已停止。"
@@ -23358,9 +23340,6 @@ msgstr "试试其他搜索词或其他位置。"
 
 msgid "Try again"
 msgstr "重试"
-
-msgid "Try again to start this chat."
-msgstr "请重试以开始此聊天。"
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "请重试，或关闭此窗口并在聊天中点击“继续”。"
@@ -24178,6 +24157,12 @@ msgstr "版本{version}现已可用"
 msgid "Version {version} is the latest version."
 msgstr "版本{version}已是最新版本。"
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "版本 {version} 太旧。聊天需要 {minVersion} 或更高版本。"
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "版本 {version} 太旧。请更新到 {minVersion} 或更高版本，然后重试。"
+
 msgid "Version Control"
 msgstr "版本控制"
 
@@ -24316,6 +24301,9 @@ msgstr "音量"
 
 msgid "VS Code"
 msgstr "VS Code"
+
+msgid "Wait for the limit to reset, or switch account"
+msgstr "请等待上限重置，或切换账号"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "启动智能体前等待工作区设置完成"
