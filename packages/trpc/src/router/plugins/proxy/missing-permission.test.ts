@@ -93,8 +93,8 @@ describe("missingScopes", () => {
 			'{"error":"not_found","query":"error: insufficient_scope"}',
 		],
 		[
-			"an input object the vendor repeats in JSON",
-			'{"error":"not_found","input":{"message":"insufficient scopes"}}',
+			"an object the vendor repeats in JSON",
+			'{"error":"not_found","data":{"message":"insufficient scopes"}}',
 		],
 		[
 			"a title the vendor repeats in its message",
@@ -102,6 +102,24 @@ describe("missingScopes", () => {
 		],
 	])("a refusal for %s is not a missing permission", (_why, text) => {
 		expect(missingScopes(failed(text))).toBeNull();
+	});
+
+	test("a huge odd text is read within the time limit of a test", () => {
+		expect(missingScopes(failed("\\".repeat(200_000)))).toBeNull();
+		expect(
+			missingScopes(
+				failed(`insufficient scopes, missing${"\n".repeat(200_000)}`),
+			),
+		).toEqual([]);
+		expect(
+			missingScopes({
+				isError: true,
+				content: [],
+				structuredContent: JSON.parse(
+					`${'{"error":'.repeat(5_000)}"insufficient_scope"${"}".repeat(5_000)}`,
+				),
+			}),
+		).toBeNull();
 	});
 
 	test("a result that only mentions the words is not a failure", () => {

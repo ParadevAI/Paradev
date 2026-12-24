@@ -26,12 +26,10 @@ const SAYS_MISSING_SCOPE = [
 ];
 
 const FAILURE_KEY =
-	"(?:errors?|error_?(?:code|description|message|type)|messages?|msg|details?|reason|code|type|status)";
+	"(?:errors?|error_?(?:code|description|message|type)|messages?|msg|details?|extensions|reason|code|type|status)";
 const SCOPE_KEY = "(?:needed|missing|missing_scopes?|required_scopes?|scopes?)";
 const IS_FAILURE_KEY = new RegExp(`^${FAILURE_KEY}$`, "i");
 const IS_SCOPE_KEY = new RegExp(`^${SCOPE_KEY}$`, "i");
-const IS_CALLERS_KEY =
-	/^(?:inputs?|query|request|params|parameters|args|arguments|variables|payload)$/i;
 const AFTER_OWN_KEY = new RegExp(
 	`\\b(?:${FAILURE_KEY}|${SCOPE_KEY})["']?\\s*[:=]\\s*$`,
 	"i",
@@ -39,6 +37,9 @@ const AFTER_OWN_KEY = new RegExp(
 const QUOTED = /"[^"\n]*"|`[^`\n]*`|(?<!\w)'[^'\n]*'(?!\w)/g;
 const QUOTED_KEY = /^.[\w.-]{1,40}.$/;
 const SCOPE = /^[a-z][\w.:/*-]{0,127}$/i;
+/** A vendor says why a call failed near the start, and a body of any size must not hold up the API. */
+const MAX_TEXT = 10_000;
+const MAX_DEPTH = 20;
 
 function jsonIn(
 	text: string,
@@ -57,19 +58,24 @@ function jsonIn(
 	}
 }
 
-function ownJson(value: unknown, key: string): string[] {
-	if (IS_CALLERS_KEY.test(key)) return [];
+/** Only the top level and what is under a key that describes the failure: the rest can repeat the call. */
+function ownJson(value: unknown, key: string, depth = 0): string[] {
+	if (depth > MAX_DEPTH) return [];
+	const described = IS_FAILURE_KEY.test(key);
 	if (IS_SCOPE_KEY.test(key)) return [`"${key}": ${JSON.stringify(value)}`];
 	if (typeof value === "string")
-		return IS_FAILURE_KEY.test(key) ? [`${key}: ${ownWords(value)}`] : [];
-	if (Array.isArray(value)) return value.flatMap((each) => ownJson(each, key));
-	if (value && typeof value === "object")
-		return Object.entries(value).flatMap(([name, each]) => ownJson(each, name));
+		return described ? [`${key}: ${ownWords(value)}`] : [];
+	if (Array.isArray(value))
+		return value.flatMap((each) => ownJson(each, key, depth + 1));
+	if (value && typeof value === "object" && (described || key === ""))
+		return Object.entries(value).flatMap(([name, each]) =>
+			ownJson(each, name, depth + 1),
+		);
 	return [];
 }
 
 function ownProse(text: string): string {
-	const flat = text.replace(/\\+(["'])/g, "$1");
+	const flat = text.replace(/(?<!\\)\\+(["'])/g, "$1");
 	return flat.replace(QUOTED, (span: string, at: number) => {
 		const isKey =
 			QUOTED_KEY.test(span) && /^\s*[:=]/.test(flat.slice(at + span.length));
@@ -83,7 +89,8 @@ function ownProse(text: string): string {
  * A vendor's text without what it repeats from the call. A query, a title or an input can hold the
  * same words as a missing scope: a quoted phrase, or JSON under a key that does not describe the failure.
  */
-function ownWords(text: string): string {
+function ownWords(full: string): string {
+	const text = full.slice(0, MAX_TEXT);
 	const json = jsonIn(text);
 	if (!json) return ownProse(text);
 	return [
@@ -98,7 +105,7 @@ const SCOPE_FIELD = new RegExp(
 	"gi",
 );
 const SCOPE_PROSE =
-	/\bmissing(?: the)?(?: required| necessary)?(?: \w+)?(?: scopes?| permissions?)?\s*:?\s+([^\n{}]{1,2000})/gi;
+	/\bmissing(?: the)?(?: required| necessary)?(?: \w+)?(?: scopes?| permissions?)?(?:\s*:)?\s+([^\n{}]{1,2000})/gi;
 /** In prose, only a word such as `plans:write` is surely a scope; a link is not one. */
 const NAMESPACED_SCOPE = /^(?!https?:)[a-z][\w.*-]*:[\w.:/*-]+$/i;
 const MAX_SCOPES = 10;
