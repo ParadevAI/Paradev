@@ -3041,6 +3041,9 @@ msgstr "Kunci API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Otomatisasi hanya bisa menggunakan workspace cloud yang kamu buat"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Jika variabel dalam jalur kosong, perintah ini bisa menghapus folder yang salah."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Lingkungan menyimpan repositori, variabel, dan region Anda. Mulai workspace sebanyak yang Anda perlukan darinya."
 
@@ -10180,6 +10183,9 @@ msgstr "Sistem sidebar aplikasi lengkap (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Changelog lengkap →"
+
+msgid "Full command"
+msgstr "Perintah lengkap"
 
 msgid "Full Disk Access"
 msgstr "Full Disk Access"
@@ -18862,6 +18868,9 @@ msgstr "Jalankan sesuai jadwal atau saat ada event, sesuai permintaan, jeda, lan
 
 msgid "Run on any machine"
 msgstr "Di mesin mana pun"
+
+msgid "Run once"
+msgstr "Jalankan sekali"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Jalankan agen coding paralel dengan Paradev"

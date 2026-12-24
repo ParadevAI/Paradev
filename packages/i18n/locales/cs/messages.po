@@ -3041,6 +3041,9 @@ msgstr "Klíč API od Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatizace může používat jen cloudový pracovní prostor, který jste vytvořili"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Prázdná proměnná v cestě může způsobit, že tento příkaz smaže nesprávnou složku."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Prostředí obsahuje vaše repozitáře, proměnné a region. Spusťte z něj tolik pracovních prostorů, kolik potřebujete."
 
@@ -10180,6 +10183,9 @@ msgstr "Úplný systém postranního panelu aplikace (SidebarProvider, SidebarMe
 
 msgid "Full changelog →"
 msgstr "Celý changelog →"
+
+msgid "Full command"
+msgstr "Celý příkaz"
 
 msgid "Full Disk Access"
 msgstr "Plný přístup k disku"
@@ -18862,6 +18868,9 @@ msgstr "Spouštění podle plánu nebo událostí, na vyžádání, pozastavení
 
 msgid "Run on any machine"
 msgstr "Na jakémkoli počítači"
+
+msgid "Run once"
+msgstr "Spustit jednou"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Spouštějte paralelní coding agenty s Paradev"

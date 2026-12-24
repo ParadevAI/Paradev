@@ -3041,6 +3041,9 @@ msgstr "Ключ API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Автоматизация может использовать только облачную рабочую область, которую создали вы"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Если переменная в пути пуста, эта команда может удалить не ту папку."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Окружение хранит репозитории, переменные и регион. Запускайте из него столько рабочих областей, сколько нужно."
 
@@ -10180,6 +10183,9 @@ msgstr "Полная система боковой панели приложен
 
 msgid "Full changelog →"
 msgstr "Полный changelog →"
+
+msgid "Full command"
+msgstr "Команда целиком"
 
 msgid "Full Disk Access"
 msgstr "Полный доступ к диску"
@@ -18862,6 +18868,9 @@ msgstr "Запуск по расписанию или по событиям, з�
 
 msgid "Run on any machine"
 msgstr "На любой машине"
+
+msgid "Run once"
+msgstr "Выполнить один раз"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте параллельных агентов для кода в Paradev"

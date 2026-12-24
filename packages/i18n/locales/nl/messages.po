@@ -3041,6 +3041,9 @@ msgstr "Een Anthropic-API-sleutel."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Een automatisering kan alleen een cloudwerkruimte gebruiken die je zelf hebt aangemaakt"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Als een variabele in het pad leeg is, kan deze opdracht de verkeerde map verwijderen."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Een omgeving bevat je repository's, variabelen en regio. Start er zoveel werkruimtes uit als je nodig hebt."
 
@@ -10180,6 +10183,9 @@ msgstr "Volledig zijbalksysteem voor de app (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Volledige changelog →"
+
+msgid "Full command"
+msgstr "Volledige opdracht"
 
 msgid "Full Disk Access"
 msgstr "Volledige Schijftoegang"
@@ -18862,6 +18868,9 @@ msgstr "Draai volgens schema of bij gebeurtenissen, op aanvraag, pauzeer, hervat
 
 msgid "Run on any machine"
 msgstr "Op elke machine"
+
+msgid "Run once"
+msgstr "Eén keer uitvoeren"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Voer parallelle coding agents uit met Paradev"

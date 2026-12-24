@@ -3041,6 +3041,9 @@ msgstr "Một khóa API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Tự động hóa chỉ có thể dùng workspace cloud do bạn tạo"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Nếu một biến trong đường dẫn bị trống, lệnh này có thể xóa nhầm thư mục."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Một môi trường chứa các kho mã, biến và vùng của bạn. Khởi tạo bao nhiêu không gian làm việc từ đó tùy bạn."
 
@@ -10180,6 +10183,9 @@ msgstr "Hệ thống thanh bên đầy đủ của ứng dụng (SidebarProvider
 
 msgid "Full changelog →"
 msgstr "Changelog đầy đủ →"
+
+msgid "Full command"
+msgstr "Toàn bộ lệnh"
 
 msgid "Full Disk Access"
 msgstr "Full Disk Access"
@@ -18862,6 +18868,9 @@ msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừ
 
 msgid "Run on any machine"
 msgstr "Chạy trên mọi máy"
+
+msgid "Run once"
+msgstr "Chạy một lần"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Chạy song song các coding agent với Paradev"

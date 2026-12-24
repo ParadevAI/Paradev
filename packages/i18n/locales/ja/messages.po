@@ -3041,6 +3041,9 @@ msgstr "AnthropicのAPIキー。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "オートメーションで使用できるのは、自分が作成したクラウドワークスペースのみです"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "パス内の変数が空の場合、このコマンドで誤ったフォルダが削除されるおそれがあります。"
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "環境にはリポジトリ、変数、リージョンを保存します。そこから必要なだけワークスペースを起動できます。"
 
@@ -10180,6 +10183,9 @@ msgstr "アプリ全体のサイドバーシステム（SidebarProvider、Sideba
 
 msgid "Full changelog →"
 msgstr "Changelog全体 →"
+
+msgid "Full command"
+msgstr "コマンド全体"
 
 msgid "Full Disk Access"
 msgstr "フルディスクアクセス"
@@ -18862,6 +18868,9 @@ msgstr "スケジュールやイベントで実行、オンデマンド実行、
 
 msgid "Run on any machine"
 msgstr "どのマシンでも実行"
+
+msgid "Run once"
+msgstr "1 回だけ実行"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev で並列コーディングエージェントを実行"
