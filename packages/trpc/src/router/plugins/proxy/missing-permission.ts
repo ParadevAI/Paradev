@@ -23,6 +23,7 @@ const SAYS_MISSING_SCOPE = [
 	new RegExp(`(?:^|:\\s*)${SCOPE_CODE}\\s*(?:$|[.,;(\\n])`, "im"),
 	/\binsufficient (?:authentication |oauth |token |api )?scopes?\b/i,
 	/\bmissing (?:the )?(?:required|necessary) (?:\w+ )?scopes?\b/i,
+	/\bnot (?:been )?granted the (?:required|necessary) (?:\w+ )?scopes?\b/i,
 ];
 
 const FAILURE_KEY =

@@ -63,6 +63,11 @@ describe("missingScopes", () => {
 			[],
 		],
 		[
+			"GitHub",
+			"Your token has not been granted the required scopes to execute this query. The 'login' field requires one of the following scopes: ['read:org'], but your token has only been granted the: ['repo'] scopes.",
+			[],
+		],
+		[
 			"PostHog",
 			"API key missing required scope 'insight:write'. See https://posthog.com/docs",
 			["insight:write"],
