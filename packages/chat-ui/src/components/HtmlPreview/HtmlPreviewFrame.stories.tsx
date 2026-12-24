@@ -90,21 +90,41 @@ export const FilePreview: Story = {
 	],
 	play: async ({ args, canvasElement }) => {
 		const frame = frameOf(canvasElement, "deploy-status.html");
-		const press = (source: Window | null) =>
+		const connect = (source: Window | null, ports: MessagePort[]) =>
 			window.dispatchEvent(
 				new MessageEvent("message", {
 					source,
+					ports,
 					data: HTML_PREVIEW_POINTER_DOWN,
 				}),
 			);
+		const listener = new MessageChannel();
+		const other = new MessageChannel();
 		frame.focus();
-		press(window);
+		connect(window, [other.port2]);
+		connect(frame.contentWindow, [listener.port2]);
+		connect(frame.contentWindow, []);
+		connect(frame.contentWindow, [other.port2]);
+		const press = () => new MessageEvent("message", { data: "pointerdown" });
+		other.port2.dispatchEvent(press());
 		await expect(args.onFramePointerDown).not.toHaveBeenCalled();
-		press(frame.contentWindow);
-		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(1);
+		listener.port1.postMessage("pointerdown");
+		await waitFor(() =>
+			expect(args.onFramePointerDown).toHaveBeenCalledTimes(1),
+		);
 		frame.blur();
-		press(frame.contentWindow);
+		listener.port2.dispatchEvent(press());
 		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(1);
+		listener.port2.dispatchEvent(
+			new MessageEvent("message", { data: "pagehide" }),
+		);
+		frame.focus();
+		connect(frame.contentWindow, [other.port2]);
+		other.port2.dispatchEvent(press());
+		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(2);
+		listener.port1.close();
+		other.port1.close();
+		other.port2.close();
 	},
 };
 

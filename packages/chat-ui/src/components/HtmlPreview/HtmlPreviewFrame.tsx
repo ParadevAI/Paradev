@@ -1,6 +1,12 @@
 import { HTML_PREVIEW_POINTER_DOWN } from "@superset/shared/html-preview";
 import { cn } from "@superset/ui/utils";
-import { useEffect, useRef, useState } from "react";
+import {
+	useEffect,
+	useEffectEvent,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import {
 	isPreviewEscape,
 	PREVIEW_MAX_HEIGHT,
@@ -39,6 +45,7 @@ export function HtmlPreviewFrame({
 }) {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const frameRef = useRef<HTMLIFrameElement>(null);
+	const onPress = useEffectEvent(() => onFramePointerDown?.());
 	const onEscapeRef = useRef(onEscape);
 	useEffect(() => {
 		onEscapeRef.current = onEscape;
@@ -58,12 +65,26 @@ export function HtmlPreviewFrame({
 		return () => observer.disconnect();
 	}, []);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
+		let pointerPort: MessagePort | undefined;
 		const onMessage = (event: MessageEvent) => {
 			const frame = frameRef.current;
 			if (!frame || event.source !== frame.contentWindow) return;
 			if (event.data === HTML_PREVIEW_POINTER_DOWN) {
-				if (frame.ownerDocument.activeElement === frame) onFramePointerDown?.();
+				// Only the first port comes from the listener installed before the file runs.
+				if (pointerPort || !event.ports[0]) return;
+				pointerPort = event.ports[0];
+				pointerPort.onmessage = ({ data }) => {
+					if (data === "pagehide") {
+						pointerPort?.close();
+						pointerPort = undefined;
+					} else if (
+						data === "pointerdown" &&
+						frame.ownerDocument.activeElement === frame
+					) {
+						onPress();
+					}
+				};
 				return;
 			}
 			if (isPreviewEscape(event.data)) {
@@ -82,8 +103,11 @@ export function HtmlPreviewFrame({
 			});
 		};
 		window.addEventListener("message", onMessage);
-		return () => window.removeEventListener("message", onMessage);
-	}, [onFramePointerDown]);
+		return () => {
+			window.removeEventListener("message", onMessage);
+			pointerPort?.close();
+		};
+	}, []);
 
 	const scale = previewScale(zoom, box.width, page?.width || null);
 	const pageHeight = Math.min(

@@ -15,8 +15,15 @@ const DOCUMENT_HEADERS = {
 	"Cache-Control": "no-store",
 };
 
-// The host listener must run before a file's own meta CSP can block inline scripts.
-const FILE_POINTER_SCRIPT = `<script>window.addEventListener("pointerdown",()=>parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*"),true);document.currentScript.remove()</script>`;
+// Establish the private channel before any file script or meta CSP takes effect.
+const FILE_POINTER_SCRIPT = `<script>(()=>{
+	const {port1,port2}=new MessageChannel();
+	const send=port1.postMessage.bind(port1);
+	parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*",[port2]);
+	window.addEventListener("pointerdown",e=>{if(e.isTrusted)send("pointerdown")},true);
+	window.addEventListener("pagehide",e=>{if(e.isTrusted)send("pagehide")},true);
+	document.currentScript.remove();
+})()</script>`;
 
 function withFilePointerListener(html: string): string {
 	// Stay after the doctype to preserve standards mode. Only scan the prologue.

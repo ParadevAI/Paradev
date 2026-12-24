@@ -32,6 +32,7 @@ export function HtmlPreviewView({
 
 	return (
 		<HtmlPreviewFrame
+			key={src}
 			fill
 			src={src}
 			title={getBaseName(filePath)}
