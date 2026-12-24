@@ -13,10 +13,10 @@ import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
-import { DetailScroll } from "../DetailScroll";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
+import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 import { QuestionForm } from "./components/QuestionForm";
@@ -73,6 +73,37 @@ export function ApprovalRow({
 	const command =
 		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
 	const Icon = command ? SquareTerminal : ShieldQuestion;
+	const actions =
+		options.length > 0 ? (
+			<OptionButtons
+				command={command}
+				item={{ ...item, options }}
+				onRespond={onRespond}
+			/>
+		) : (
+			<div className="flex flex-wrap items-center justify-end gap-2">
+				<Button
+					onClick={() => onRespond(item.id, { type: "decline" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Deny</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept_for_session" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Allow for session</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept" })}
+					size="sm"
+				>
+					{command ? <Trans>Run once</Trans> : <Trans>Allow</Trans>}
+				</Button>
+			</div>
+		);
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
@@ -82,6 +113,10 @@ export function ApprovalRow({
 			onRespond={onRespond}
 			url={item.link.url}
 		/>
+	) : pending && command ? (
+		<CommandApproval key={item.id} item={item} unrestricted={unrestricted}>
+			{actions}
+		</CommandApproval>
 	) : (
 		<div
 			className={cn(
@@ -102,11 +137,7 @@ export function ApprovalRow({
 				/>
 				{pending ? (
 					<span className="font-medium">
-						{command ? (
-							<Trans>Run this command?</Trans>
-						) : (
-							<Trans>Allow this action?</Trans>
-						)}
+						<Trans>Allow this action?</Trans>
 					</span>
 				) : (
 					!afterTarget && (
@@ -135,57 +166,18 @@ export function ApprovalRow({
 					</Badge>
 				)}
 			</div>
-			{pending &&
-				(command ? (
-					<DetailScroll
-						className="overflow-hidden rounded-lg has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
-						contentKey={item.title}
-						focusable
-						scrollClassName="bg-background"
-						size="summary"
-					>
-						<pre className="whitespace-pre-wrap break-words px-3 py-2 font-mono text-[12.5px] leading-relaxed">
-							{item.title}
-						</pre>
-					</DetailScroll>
-				) : (
-					<p className="break-words text-muted-foreground text-sm">
-						{item.title}
-					</p>
-				))}
+			{pending && (
+				<p className="break-words text-muted-foreground text-sm">
+					{item.title}
+				</p>
+			)}
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
 			{pending && item.detail && (
 				<ToolContentList itemId={item.id} items={item.detail} />
 			)}
-			{pending &&
-				(options.length > 0 ? (
-					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
-				) : (
-					<div className="flex items-center justify-end gap-2">
-						<Button
-							onClick={() => onRespond(item.id, { type: "decline" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Deny</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Allow for session</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept" })}
-							size="sm"
-						>
-							<Trans>Allow</Trans>
-						</Button>
-					</div>
-				))}
+			{pending && actions}
 		</div>
 	);
 	if (!asker) return card;

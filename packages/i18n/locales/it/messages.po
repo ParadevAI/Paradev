@@ -3041,6 +3041,9 @@ msgstr "Una chiave API di Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Un'automazione può usare solo un workspace cloud che hai creato tu"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Se una variabile nel percorso è vuota, questo comando potrebbe eliminare la cartella sbagliata."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Un ambiente contiene repository, variabili e regione. Avvia da esso tutti gli spazi di lavoro che ti servono."
 
@@ -10180,6 +10183,9 @@ msgstr "Sistema completo di barra laterale dell’app (SidebarProvider, SidebarM
 
 msgid "Full changelog →"
 msgstr "Changelog completo →"
+
+msgid "Full command"
+msgstr "Comando completo"
 
 msgid "Full Disk Access"
 msgstr "Accesso completo al disco"
@@ -18862,6 +18868,9 @@ msgstr "Esegui secondo una pianificazione o con eventi, su richiesta, metti in p
 
 msgid "Run on any machine"
 msgstr "Su qualsiasi macchina"
+
+msgid "Run once"
+msgstr "Esegui una volta"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "Esegui agenti di coding in parallelo con Paradev"
