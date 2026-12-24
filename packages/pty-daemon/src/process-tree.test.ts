@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
 	collectProcessSignalTargets,
+	createProcessTableReader,
 	hasRunningForegroundProcess,
 	parseForegroundProcessState,
 	parseProcessTable,
+	readProcessTableAsync,
 } from "./process-tree.ts";
 
 describe("parseProcessTable", () => {
@@ -108,5 +110,101 @@ describe("hasRunningForegroundProcess", () => {
 		expect(await hasRunningForegroundProcess(-5)).toBe(false);
 		expect(await hasRunningForegroundProcess(Number.NaN)).toBe(false);
 		expect(await hasRunningForegroundProcess(1.5)).toBe(false);
+	});
+});
+
+describe("readProcessTableAsync", () => {
+	test("resolves null at the deadline and cleans up a child that never exits", async () => {
+		const signals: Array<NodeJS.Signals | number | undefined> = [];
+		let stdoutDestroyed = false;
+		let stderrDestroyed = false;
+		let unrefed = false;
+		let savedCallback: ((error: Error | null, stdout: string) => void) | null =
+			null;
+
+		const result = await readProcessTableAsync(
+			20,
+			(_file, _args, _opts, cb) => {
+				savedCallback = cb;
+				return {
+					kill: (sig) => {
+						signals.push(sig);
+						return true;
+					},
+					unref: () => {
+						unrefed = true;
+					},
+					stdout: {
+						destroy: () => {
+							stdoutDestroyed = true;
+						},
+					},
+					stderr: {
+						destroy: () => {
+							stderrDestroyed = true;
+						},
+					},
+				};
+			},
+		);
+
+		expect(result).toBeNull();
+		expect(signals).toEqual(["SIGKILL"]);
+		expect(stdoutDestroyed).toBe(true);
+		expect(stderrDestroyed).toBe(true);
+		expect(unrefed).toBe(true);
+		// Late callback after timeout must be a safe no-op.
+		expect(() => savedCallback?.(null, "  100 1 100 ?? S\n")).not.toThrow();
+	});
+
+	test("parses stdout and skips cleanup when ps finishes before the deadline", async () => {
+		let killed = false;
+		const result = await readProcessTableAsync(
+			200,
+			(_file, _args, _opts, cb) => {
+				queueMicrotask(() => cb(null, "  100 1 100 ttys001 Ss\n"));
+				return {
+					kill: () => {
+						killed = true;
+						return true;
+					},
+					unref: () => {},
+				};
+			},
+		);
+
+		expect(result).toEqual([{ pid: 100, ppid: 1, pgid: 100, tty: "ttys001" }]);
+		expect(killed).toBe(false);
+	});
+
+	test("coalesces concurrent reads while preserving shorter caller deadlines", async () => {
+		let spawns = 0;
+		const callbacks: Array<(error: Error | null, stdout: string) => void> = [];
+		const readTable = createProcessTableReader((_file, _args, _opts, cb) => {
+			spawns++;
+			callbacks.push(cb);
+			return {
+				kill: () => true,
+				unref: () => {},
+			};
+		}, 200);
+
+		const shortWaiter = readTable(20);
+		const fullWaiter = readTable();
+		expect(spawns).toBe(1);
+
+		expect(await shortWaiter).toBeNull();
+		callbacks[0]?.(null, "  100 1 100 ttys001 Ss\n");
+		expect(await fullWaiter).toEqual([
+			{ pid: 100, ppid: 1, pgid: 100, tty: "ttys001" },
+		]);
+
+		// Next read after settlement starts a fresh ps snapshot.
+		const nextRead = readTable();
+		expect(spawns).toBe(2);
+		callbacks[1]?.(null, "  200 1 200 ttys002 Ss\n");
+		expect(await nextRead).toEqual([
+			{ pid: 200, ppid: 1, pgid: 200, tty: "ttys002" },
+		]);
 	});
 });
