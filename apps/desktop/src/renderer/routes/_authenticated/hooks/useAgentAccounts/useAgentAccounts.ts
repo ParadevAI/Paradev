@@ -18,33 +18,32 @@ import {
 /** The agent accounts of one host: every screen that shows or picks an account reads them here. */
 export function useAgentAccounts(hostUrl: string | null) {
 	const quotaQuery = useHostUsageQuota(hostUrl);
-	const live = useHostRouterAccounts(hostUrl);
-	const snapshot = useHostAccountSnapshot(hostUrl, !live.data);
-	const routerQuery = { ...live, data: live.data ?? snapshot.data };
+	const routerQuery = useHostRouterAccounts(hostUrl);
+	const snapshot = useHostAccountSnapshot(hostUrl, !routerQuery.data);
+	const display = routerQuery.data ?? snapshot.data;
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
-	const routerAccounts = routerQuery.data?.accounts ?? [];
 	const localAccounts = dedupeLocalAccounts(quotaQuery.data ?? []);
-	const order = routerQuery.data?.accountOrder ?? [];
-	const accountsFor = (agent: AccountAgent) =>
+	const order = display?.accountOrder ?? [];
+	const rowsFor = (agent: AccountAgent, source: typeof display) =>
 		listAgentAccounts({
 			agent,
-			routerAccounts,
+			routerAccounts: source?.accounts ?? [],
 			localAccounts: isManagedAgent(agent)
 				? localAccounts.filter((account) => account.agent === agent)
 				: [],
-			localDefault:
-				routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+			localDefault: source?.localDefaultAgents?.includes(agent) ?? false,
 			order,
 		});
+	const displayAccountsFor = (agent: AccountAgent) => rowsFor(agent, display);
 	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
 		isManagedAgent(agent)
-			? accountsFor(agent)
+			? displayAccountsFor(agent)
 			: localAccounts.filter((account) => account.agent === agent),
 	);
 
 	const orderedAccounts = inAccountOrder(
-		(["claude", "codex", "agy"] as const).flatMap(accountsFor),
+		(["claude", "codex", "agy"] as const).flatMap(displayAccountsFor),
 		order,
 	);
 
@@ -63,7 +62,8 @@ export function useAgentAccounts(hostUrl: string | null) {
 		localAccounts,
 		accounts,
 		orderedAccounts,
-		accountsFor,
+		accountsFor: (agent: AccountAgent) =>
+			rowsFor(agent, routerQuery.isSuccess ? routerQuery.data : undefined),
 		refresh,
 		isRefreshing,
 	};

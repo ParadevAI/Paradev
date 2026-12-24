@@ -340,6 +340,24 @@ describe("sessionAgentAccount", () => {
 });
 
 describe("the person's account order", () => {
+	test("two managed accounts cannot claim the same local login and position", () => {
+		const login = account("work");
+		const options = {
+			agent: "claude" as const,
+			routerAccounts: [
+				router({ id: "a", email: login.email, plan: "max" }),
+				router({ id: "c", priority: 2 }),
+				router({ id: "b", email: login.email, plan: "team", priority: 3 }),
+			],
+			localAccounts: [login],
+			localDefault: false,
+		};
+		const order = listAgentAccounts(options).flatMap(accountOrderEntry);
+		expect(
+			listAgentAccounts({ ...options, order }).map((row) => row.accountKey),
+		).toEqual(["router:a", "router:c", "router:b", "work"]);
+	});
+
 	test("a merged account keeps its place when only its local login is available", () => {
 		const login = account("work", { selection: null });
 		const other = account("personal", { email: "other@example.com" });

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { readAccountOrder, writeAccountOrder } from "../usage/account-order";
 import {
+	accountScope,
 	forgetCachedRouterAccount,
 	readAccountSnapshot,
 } from "./account-snapshot";
@@ -112,12 +113,21 @@ test("renaming an account sends the new label to the router", async () => {
 	]);
 });
 
+const host = {
+	organizationId: ORG,
+	apiAuth: {
+		getHeaders: async () => ({}),
+		invalidateCache() {},
+		getSessionScope: async () => "session",
+	},
+};
+
 test("a router outage keeps the last successful accounts and the current local order", async () => {
-	const scope = { organizationId: ORG, userId: "user" };
+	const scope = await accountScope(host);
 	const before = readAccountOrder();
 	const read = (response: Response) =>
 		listAndSyncRouterAccounts({
-			...scope,
+			...host,
 			fetch: (async () => response) as unknown as typeof fetch,
 		});
 	try {
@@ -132,7 +142,7 @@ test("a router outage keeps the last successful accounts and the current local o
 			localDefaultAgents: ["claude"],
 		});
 		expect(
-			(await readAccountSnapshot({ ...scope, userId: "other" })).accounts,
+			(await readAccountSnapshot({ ...scope, session: "other" })).accounts,
 		).toEqual([]);
 		expect(
 			(await readAccountSnapshot({ ...scope, organizationId: "other" }))
@@ -146,10 +156,10 @@ test("a router outage keeps the last successful accounts and the current local o
 });
 
 test("removal drops only that account from the offline list before the next router read", async () => {
-	const scope = { organizationId: ORG, userId: "user" };
+	const scope = await accountScope(host);
 	const other = { ...added, id: "other" };
 	await listAndSyncRouterAccounts({
-		...scope,
+		...host,
 		fetch: (async () =>
 			Response.json({ accounts: [added, other] })) as unknown as typeof fetch,
 	});

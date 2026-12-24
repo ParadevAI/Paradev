@@ -11,7 +11,6 @@ const TIMEOUT_MS = 15_000;
 export interface RouterCaller {
 	apiAuth?: ApiAuthProvider;
 	organizationId: string;
-	userId?: string;
 	fetch?: typeof fetch;
 }
 

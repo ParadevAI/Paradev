@@ -164,50 +164,59 @@ export function listAgentAccounts({
 }): AgentAccount[] {
 	const routedId =
 		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
-	const merged = new Set<UsageAccount>();
-	const routed = routerAccounts
+	const matches = routerAccounts
 		.filter((account) => account.agent === agent)
 		.sort((a, b) => a.priority - b.priority)
-		.map((account): AgentAccount => {
-			const row: UsageAccount = {
-				agent,
-				credentialKind: account.kind,
-				accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
-				sourceLabel: account.hint,
-				label: account.label,
-				email: account.email,
-				plan: account.plan,
-				status: !isUsableRouterAccount(account)
-					? "signed_out"
-					: account.quota.length > 0 || account.kind === "api_key"
-						? "ok"
-						: "unavailable",
-				statusDetail: account.statusDetail,
-				windows: account.quota.map((window) => ({
-					...window,
-					resetsAt: window.resetsAt ? new Date(window.resetsAt) : null,
-				})),
-				creditsBalance: null,
-				extraUsage: null,
-				selection: null,
-				isDefault: account.id === routedId,
-				fetchedAt: new Date(account.quotaAt ?? account.createdAt),
-			};
-			const login = sameAccountLogin(account, localAccounts);
-			if (!login) return row;
-			merged.add(login);
-			return {
-				...row,
-				plan: row.plan ?? login.plan,
-				status: "ok",
-				windows: login.windows,
-				creditsBalance: login.creditsBalance,
-				extraUsage: login.extraUsage,
-				isDefault: row.isDefault || (!routedId && login.isDefault),
-				fetchedAt: login.fetchedAt,
-				login,
-			};
-		});
+		.map((account) => ({
+			account,
+			login: sameAccountLogin(account, localAccounts),
+		}));
+	const merged = new Set<UsageAccount>();
+	const routed = matches.map(({ account, login }): AgentAccount => {
+		const row: UsageAccount = {
+			agent,
+			credentialKind: account.kind,
+			accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
+			sourceLabel: account.hint,
+			label: account.label,
+			email: account.email,
+			plan: account.plan,
+			status: !isUsableRouterAccount(account)
+				? "signed_out"
+				: account.quota.length > 0 || account.kind === "api_key"
+					? "ok"
+					: "unavailable",
+			statusDetail: account.statusDetail,
+			windows: account.quota.map((window) => ({
+				...window,
+				resetsAt: window.resetsAt ? new Date(window.resetsAt) : null,
+			})),
+			creditsBalance: null,
+			extraUsage: null,
+			selection: null,
+			isDefault: account.id === routedId,
+			fetchedAt: new Date(account.quotaAt ?? account.createdAt),
+		};
+		if (
+			!login ||
+			matches.some(
+				(other) => other.account !== account && other.login === login,
+			)
+		)
+			return row;
+		merged.add(login);
+		return {
+			...row,
+			plan: row.plan ?? login.plan,
+			status: "ok",
+			windows: login.windows,
+			creditsBalance: login.creditsBalance,
+			extraUsage: login.extraUsage,
+			isDefault: row.isDefault || (!routedId && login.isDefault),
+			fetchedAt: login.fetchedAt,
+			login,
+		};
+	});
 	const rows = [
 		...routed,
 		...localAccounts

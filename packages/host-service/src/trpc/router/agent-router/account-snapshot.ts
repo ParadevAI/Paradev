@@ -4,16 +4,26 @@ import { dirname, join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { z } from "zod";
 import { readAccountOrder } from "../usage/account-order";
+import type { RouterCaller } from "./client";
 import { localDefaultAgents } from "./route-state";
 import { type RouterAccount, routerAccount } from "./types";
 
 interface Scope {
 	organizationId: string;
-	userId?: string;
+	session: string | null;
+}
+
+// The host calls the router with its own session, including for background sync and relayed requests.
+export async function accountScope({
+	organizationId,
+	apiAuth,
+}: RouterCaller): Promise<Scope> {
+	const session = await apiAuth?.getSessionScope?.().catch(() => null);
+	return { organizationId, session: session ?? null };
 }
 
 const snapshot = z.object({
-	userId: z.string(),
+	session: z.string(),
 	accounts: z.array(routerAccount),
 });
 
@@ -22,15 +32,15 @@ function snapshotPath(home: string, organizationId: string) {
 }
 
 export async function cacheRouterAccounts(
-	{ organizationId, userId }: Scope,
+	{ organizationId, session }: Scope,
 	accounts: RouterAccount[],
 	home = resolveAppHomeDir(),
 ) {
-	if (!userId) return;
+	if (!session) return;
 	const path = snapshotPath(home, organizationId);
 	const temporary = `${path}.${randomUUID()}.tmp`;
 	try {
-		const data = snapshot.parse({ userId, accounts });
+		const data = snapshot.parse({ session, accounts });
 		await mkdir(dirname(path), { recursive: true });
 		await writeFile(temporary, JSON.stringify(data), { mode: 0o600 });
 		await rename(temporary, path);
@@ -40,12 +50,15 @@ export async function cacheRouterAccounts(
 	}
 }
 
-async function cachedAccounts({ organizationId, userId }: Scope, home: string) {
-	if (!userId) return [];
+async function cachedAccounts(
+	{ organizationId, session }: Scope,
+	home: string,
+) {
+	if (!session) return [];
 	try {
 		const raw = await readFile(snapshotPath(home, organizationId), "utf8");
 		const data = snapshot.parse(JSON.parse(raw));
-		return data.userId === userId ? data.accounts : [];
+		return data.session === session ? data.accounts : [];
 	} catch {
 		return [];
 	}

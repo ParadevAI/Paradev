@@ -157,9 +157,10 @@ export function useAgentAccountActions(
 		onRouterAccountAdded();
 	};
 
-	const actionsFor = (account: AgentAccount): AccountRowActions => {
+	const actionsFor = (account: AgentAccount): AccountRowActions | undefined => {
 		const id = routerAccountId(account);
 		if (id) {
+			if (!routerQuery.isSuccess) return undefined;
 			const { login } = account;
 			return {
 				onReconnect: () => startReconnect(account),

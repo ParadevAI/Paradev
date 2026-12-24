@@ -19,11 +19,20 @@ test("a cold router failure shows the saved list read-only until the live list l
 		agent,
 		selection,
 		accountKey: selection,
+		email: `${selection}@example.test`,
 		credentialKind: "subscription",
 		status: "ok",
 	}));
 	const saved = {
 		accounts: [
+			{
+				agent,
+				id: "work",
+				kind: "subscription",
+				quota: [],
+				status: "ok",
+				email: "b@example.test",
+			},
 			{ agent, id: "managed", kind: "subscription", quota: [], status: "ok" },
 		],
 		accountOrder: ["local:b", "router:managed", "local:a"].map((key) => ({
@@ -38,10 +47,14 @@ test("a cold router failure shows the saved list read-only until the live list l
 		queryFn: () => Promise.reject(new Error("router offline")),
 	});
 	const { result, rerender, unmount } = renderHook(
-		() => ({
-			rows: useAgentAccounts(host).orderedAccounts.map((row) => row.accountKey),
-			setOrder: useSetAccountOrder(host).setOrder,
-		}),
+		() => {
+			const { orderedAccounts, accountsFor } = useAgentAccounts(host);
+			return {
+				rows: orderedAccounts.map((row) => row.accountKey),
+				choices: accountsFor("claude").map((row) => row.accountKey),
+				setOrder: useSetAccountOrder(host).setOrder,
+			};
+		},
 		{
 			wrapper: ({ children }) => (
 				<QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -49,7 +62,8 @@ test("a cold router failure shows the saved list read-only until the live list l
 		},
 	);
 	try {
-		expect(result.current.rows).toEqual(["b", "router:managed", "a"]);
+		expect(result.current.rows).toEqual(["router:work", "router:managed", "a"]);
+		expect(result.current.choices).toEqual(["b", "a"]);
 		expect(result.current.setOrder).toBeUndefined();
 		client.setQueryData(key, { ...saved, accounts: [] });
 		rerender();
