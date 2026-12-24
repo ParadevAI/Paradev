@@ -1050,6 +1050,9 @@ msgstr "{count} GitHub yıldızı"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} ana makine bu uygulamadan daha eski bir ana makine hizmeti çalıştırıyor"
 
+msgid "{count} per seat"
+msgstr "Koltuk başına {count}"
+
 msgid "{count} selected"
 msgstr "{count} seçildi"
 

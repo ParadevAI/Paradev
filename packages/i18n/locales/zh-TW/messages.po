@@ -1050,6 +1050,9 @@ msgstr "{count}個GitHub星標"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} 台主機執行的主機服務比此應用程式舊"
 
+msgid "{count} per seat"
+msgstr "每席位 {count} 個"
+
 msgid "{count} selected"
 msgstr "已選取 {count} 個"
 

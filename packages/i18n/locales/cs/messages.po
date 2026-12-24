@@ -1050,6 +1050,9 @@ msgstr "{count} hvězd na GitHubu"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hostitelů používá starší službu hostitele než tato aplikace"
 
+msgid "{count} per seat"
+msgstr "{count} na místo"
+
 msgid "{count} selected"
 msgstr "Vybráno: {count}"
 
