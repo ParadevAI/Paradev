@@ -2,7 +2,6 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import {
 	HTML_PREVIEW_CSP,
-	HTML_PREVIEW_POINTER_DOWN,
 	HTML_PREVIEW_SCHEME,
 	readHtmlPreviewUrl,
 } from "@superset/shared/html-preview";
@@ -15,33 +14,14 @@ const DOCUMENT_HEADERS = {
 	"Cache-Control": "no-store",
 };
 
-// Establish the private channel before any file script or meta CSP takes effect.
-const FILE_POINTER_SCRIPT = `<script>(()=>{
-	const {port1,port2}=new MessageChannel();
-	const send=port1.postMessage.bind(port1);
-	parent.postMessage("${HTML_PREVIEW_POINTER_DOWN}","*",[port2]);
-	window.addEventListener("pointerdown",e=>{if(e.isTrusted)send("pointerdown")},true);
-	window.addEventListener("pagehide",e=>{if(e.isTrusted)send("pagehide")},true);
-	document.currentScript.remove();
-})()</script>`;
-
-function withFilePointerListener(html: string): string {
-	// Stay after the doctype to preserve standards mode. Only scan the prologue.
-	const opening =
-		/[\t\n\f\r ]*(?:<!--(?:-?>|[\s\S]*?--!?>)|<(?:\?|!(?!--))[^>]*>|<(?:html|head)(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>)/iy;
-	let offset = 0;
-	while (opening.test(html)) offset = opening.lastIndex;
-	return html.slice(0, offset) + FILE_POINTER_SCRIPT + html.slice(offset);
-}
-
-/** Serve previews from their own origin so they do not inherit the renderer's policy. */
+/**
+ * Serves a chat reply's HTML fence from its own origin, with the policy as a
+ * header, so the renderer's own policy is not what the frame inherits.
+ */
 export function htmlPreviewProtocolHandler(request: Request): Response {
 	const read = readHtmlPreviewUrl(request.url);
 	if (read.status === "ok") {
-		const body = read.isFile
-			? withFilePointerListener(new TextDecoder().decode(read.document))
-			: read.document;
-		return new Response(body, {
+		return new Response(read.document, {
 			status: 200,
 			headers: DOCUMENT_HEADERS,
 		});

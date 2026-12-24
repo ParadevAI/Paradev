@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { HTML_PREVIEW_POINTER_DOWN } from "@superset/shared/html-preview";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { HtmlPreviewDialog } from "./components/HtmlPreviewDialog";
@@ -78,50 +77,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-export const FilePreview: Story = {
-	args: { fill: true, zoom: 1, onFramePointerDown: fn() },
-	decorators: [
-		(Story) => (
-			<div className="h-80">
-				<Story />
-			</div>
-		),
-	],
-	play: async ({ args, canvasElement }) => {
-		const frame = frameOf(canvasElement, "deploy-status.html");
-		const connect = (source: Window | null, ports: MessagePort[]) =>
-			window.dispatchEvent(
-				new MessageEvent("message", {
-					source,
-					ports,
-					data: HTML_PREVIEW_POINTER_DOWN,
-				}),
-			);
-		const listener = new MessageChannel();
-		const other = new MessageChannel();
-		connect(window, [other.port2]);
-		connect(frame.contentWindow, [listener.port2]);
-		connect(frame.contentWindow, []);
-		connect(frame.contentWindow, [other.port2]);
-		const press = () => new MessageEvent("message", { data: "pointerdown" });
-		other.port2.dispatchEvent(press());
-		await expect(args.onFramePointerDown).not.toHaveBeenCalled();
-		listener.port1.postMessage("pointerdown");
-		await waitFor(() =>
-			expect(args.onFramePointerDown).toHaveBeenCalledTimes(1),
-		);
-		listener.port2.dispatchEvent(
-			new MessageEvent("message", { data: "pagehide" }),
-		);
-		connect(frame.contentWindow, [other.port2]);
-		other.port2.dispatchEvent(press());
-		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(2);
-		listener.port1.close();
-		other.port1.close();
-		other.port2.close();
-	},
-};
 
 export const FitsItsContent: Story = {
 	play: async ({ canvasElement }) => {

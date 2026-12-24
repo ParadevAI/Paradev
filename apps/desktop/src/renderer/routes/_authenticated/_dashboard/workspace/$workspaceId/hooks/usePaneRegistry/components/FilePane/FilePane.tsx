@@ -237,6 +237,12 @@ export function FilePane({
 						onChangeView={handleChangeView}
 						onForceView={handleForceView}
 						onFramePointerDown={() => {
+							const current = context.store
+								.getState()
+								.tabs.find((tab) => tab.id === context.tab.id)?.panes[
+								context.pane.id
+							];
+							if (current?.data !== data) return;
 							context.actions.focus();
 							pinPreview();
 						}}

@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
 	HTML_PREVIEW_CSP,
 	HTML_PREVIEW_MAX_BYTES,
-	HTML_PREVIEW_POINTER_DOWN,
 	htmlPreviewUrl,
 } from "@superset/shared/html-preview";
 import {
@@ -11,43 +10,6 @@ import {
 } from "./html-preview-protocol";
 
 describe("htmlPreviewProtocolHandler", () => {
-	test("a file at the byte limit can still report pointer presses", async () => {
-		const html = "<h1>Page</h1>".padEnd(HTML_PREVIEW_MAX_BYTES);
-		const response = htmlPreviewProtocolHandler(
-			new Request(htmlPreviewUrl(html, "file")),
-		);
-		expect(response.status).toBe(200);
-		const body = await response.text();
-		expect(body.endsWith(html)).toBe(true);
-		expect(body).toContain(HTML_PREVIEW_POINTER_DOWN);
-	});
-
-	test.each([
-		'<!doctype html><html><head data-title="a > b">',
-		"<!-- License -->\n<!DOCTYPE html>",
-		'<?xml version="1.0"?>\n<!DOCTYPE html>',
-		"<!--><!---><!-- License --!><!doctype html>",
-	])("keeps %s before the listener and the file's own script restrictions after it", async (head) => {
-		const rest = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'"></head><body>Page</body></html>`;
-		const response = htmlPreviewProtocolHandler(
-			new Request(htmlPreviewUrl(head + rest, "file")),
-		);
-		const body = await response.text();
-		expect(body.startsWith(head)).toBe(true);
-		expect(body.slice(head.length, body.indexOf(rest))).toContain(
-			HTML_PREVIEW_POINTER_DOWN,
-		);
-		expect(body.endsWith(rest)).toBe(true);
-	});
-
-	test("an abruptly closed comment cannot put the listener inside a textarea", async () => {
-		const content = "<textarea>--></textarea><p>Example</p>";
-		const response = htmlPreviewProtocolHandler(
-			new Request(htmlPreviewUrl(`<!-->${content}`, "file")),
-		);
-		expect((await response.text()).endsWith(content)).toBe(true);
-	});
-
 	test("serves the document with the preview policy as a header", async () => {
 		const response = htmlPreviewProtocolHandler(
 			new Request(htmlPreviewUrl("<p>hi</p>")),

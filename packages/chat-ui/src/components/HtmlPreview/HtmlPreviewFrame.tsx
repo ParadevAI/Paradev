@@ -1,12 +1,5 @@
-import { HTML_PREVIEW_POINTER_DOWN } from "@superset/shared/html-preview";
 import { cn } from "@superset/ui/utils";
-import {
-	useEffect,
-	useEffectEvent,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	isPreviewEscape,
 	PREVIEW_MAX_HEIGHT,
@@ -28,7 +21,6 @@ export function HtmlPreviewFrame({
 	className,
 	fill = false,
 	onEscape,
-	onFramePointerDown,
 	src,
 	title,
 	zoom,
@@ -40,12 +32,10 @@ export function HtmlPreviewFrame({
 	fill?: boolean;
 	/** Escape pressed inside the page. */
 	onEscape?: () => void;
-	onFramePointerDown?: () => void;
 	className?: string;
 }) {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const frameRef = useRef<HTMLIFrameElement>(null);
-	const onPress = useEffectEvent(() => onFramePointerDown?.());
 	const onEscapeRef = useRef(onEscape);
 	useEffect(() => {
 		onEscapeRef.current = onEscape;
@@ -65,25 +55,9 @@ export function HtmlPreviewFrame({
 		return () => observer.disconnect();
 	}, []);
 
-	useLayoutEffect(() => {
-		let pointerPort: MessagePort | undefined;
+	useEffect(() => {
 		const onMessage = (event: MessageEvent) => {
-			const frame = frameRef.current;
-			if (!frame || event.source !== frame.contentWindow) return;
-			if (event.data === HTML_PREVIEW_POINTER_DOWN) {
-				// Only the first port comes from the listener installed before the file runs.
-				if (pointerPort || !event.ports[0]) return;
-				pointerPort = event.ports[0];
-				pointerPort.onmessage = ({ data }) => {
-					if (data === "pagehide") {
-						pointerPort?.close();
-						pointerPort = undefined;
-					} else if (data === "pointerdown") {
-						onPress();
-					}
-				};
-				return;
-			}
+			if (event.source !== frameRef.current?.contentWindow) return;
 			if (isPreviewEscape(event.data)) {
 				onEscapeRef.current?.();
 				return;
@@ -100,10 +74,7 @@ export function HtmlPreviewFrame({
 			});
 		};
 		window.addEventListener("message", onMessage);
-		return () => {
-			window.removeEventListener("message", onMessage);
-			pointerPort?.close();
-		};
+		return () => window.removeEventListener("message", onMessage);
 	}, []);
 
 	const scale = previewScale(zoom, box.width, page?.width || null);
