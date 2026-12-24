@@ -100,7 +100,6 @@ export const FilePreview: Story = {
 			);
 		const listener = new MessageChannel();
 		const other = new MessageChannel();
-		frame.focus();
 		connect(window, [other.port2]);
 		connect(frame.contentWindow, [listener.port2]);
 		connect(frame.contentWindow, []);
@@ -112,13 +111,9 @@ export const FilePreview: Story = {
 		await waitFor(() =>
 			expect(args.onFramePointerDown).toHaveBeenCalledTimes(1),
 		);
-		frame.blur();
-		listener.port2.dispatchEvent(press());
-		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(1);
 		listener.port2.dispatchEvent(
 			new MessageEvent("message", { data: "pagehide" }),
 		);
-		frame.focus();
 		connect(frame.contentWindow, [other.port2]);
 		other.port2.dispatchEvent(press());
 		await expect(args.onFramePointerDown).toHaveBeenCalledTimes(2);

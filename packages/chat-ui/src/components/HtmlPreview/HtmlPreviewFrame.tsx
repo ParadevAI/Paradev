@@ -78,10 +78,7 @@ export function HtmlPreviewFrame({
 					if (data === "pagehide") {
 						pointerPort?.close();
 						pointerPort = undefined;
-					} else if (
-						data === "pointerdown" &&
-						frame.ownerDocument.activeElement === frame
-					) {
+					} else if (data === "pointerdown") {
 						onPress();
 					}
 				};
