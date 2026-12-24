@@ -57,11 +57,12 @@ export function createAutoPublisher({
 	build?: typeof buildPayload;
 	publish?: typeof publishPayload;
 }) {
-	const signal = AbortSignal.any([hostSignal, membershipSignal()]);
-	const run = async () => {
+	const initialMembership = membershipSignal();
+	const run = async (signal: AbortSignal) => {
 		if (signal.aborted) return;
 
 		const state = readAutoPublishState(handle);
+		if (initialMembership.aborted && state.handle !== handle) return;
 		const now = Date.now();
 		if (!isPublishDue(state, now)) return;
 
@@ -103,7 +104,9 @@ export function createAutoPublisher({
 
 	let pending: Promise<void> | undefined;
 	return () => {
-		pending ??= queuePublish(run).finally(() => {
+		if (pending) return pending;
+		const signal = AbortSignal.any([hostSignal, membershipSignal()]);
+		pending = queuePublish(() => run(signal)).finally(() => {
 			pending = undefined;
 		});
 		return pending;

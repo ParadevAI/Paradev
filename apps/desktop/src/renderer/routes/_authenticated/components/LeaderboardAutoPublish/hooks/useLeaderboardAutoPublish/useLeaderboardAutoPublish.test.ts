@@ -155,3 +155,20 @@ test("a background check waits for the join and honors its retry deadline", asyn
 	expect(build).not.toHaveBeenCalled();
 	expect(readAutoPublishState(host.handle).retry?.delayMs).toBe(15 * 60_000);
 });
+
+test("a mounted publisher resumes on a new membership with the same handle", async () => {
+	const build = mock(async () => ({ days: [], factoryDays: [] }));
+	const run = createAutoPublisher({
+		...host,
+		signal: new AbortController().signal,
+		build,
+	});
+	clearAutoPublishState();
+	await run();
+	await publishBackfill("other");
+	await run();
+	expect(build).not.toHaveBeenCalled();
+	await publishBackfill(host.handle);
+	await run();
+	expect(build).toHaveBeenCalledTimes(1);
+});
