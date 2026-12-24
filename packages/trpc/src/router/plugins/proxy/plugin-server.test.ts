@@ -982,6 +982,7 @@ describe("a vendor that keeps state per MCP session", () => {
 			refuseAll: undefined as number | undefined,
 			refuseToken: undefined as string | undefined,
 			refuseCall: undefined as Response | undefined,
+			holdDelete: undefined as Promise<void> | undefined,
 			unreachable: false,
 		};
 
@@ -1027,6 +1028,7 @@ describe("a vendor that keeps state per MCP session", () => {
 			if (vendor.refuseCall && String(init?.body).includes("tools/call"))
 				return vendor.refuseCall;
 			const request = new Request(url, init);
+			if (request.method === "DELETE") await vendor.holdDelete;
 			if (
 				vendor.refuseAll ||
 				request.headers.get("authorization") === vendor.refuseToken
@@ -1318,8 +1320,17 @@ describe("a vendor that keeps state per MCP session", () => {
 		await call(granted(1_000, "old"));
 		await call(granted(1_000, "old"));
 		expect(vendor.initialized).toBe(1);
+
+		let closeOld = () => {};
+		vendor.holdDelete = new Promise((resolve) => {
+			closeOld = resolve;
+		});
 		await call(granted(2_000, "new"));
 		expect(vendor.initialized).toBe(2);
+		expect(vendor.deleted).toHaveLength(0);
+		closeOld();
+		for (let turn = 0; turn < 50 && vendor.deleted.length === 0; turn++)
+			await new Promise((resolve) => setImmediate(resolve));
 		expect(vendor.deleted).toHaveLength(1);
 	});
 

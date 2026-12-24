@@ -131,10 +131,9 @@ export async function callUpstream(
 	let stored = await sessions?.get(target.connectionId);
 	if (sessions && stored && openedByAnotherLogin(stored, grantedAt)) {
 		await sessions.drop(target.connectionId);
-		await upstreamClient(target, stored).then(
-			(old) => old.close(),
-			() => {},
-		);
+		void upstreamClient(target, stored)
+			.then((old) => old.close())
+			.catch(() => {});
 		stored = null;
 	}
 	if (sessions && stored) {
