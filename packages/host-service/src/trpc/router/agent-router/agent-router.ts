@@ -12,6 +12,7 @@ import {
 	accountScope,
 	cacheRouterAccounts,
 	forgetCachedRouterAccount,
+	nextSnapshotRevision,
 	readAccountSnapshot,
 } from "./account-snapshot";
 import { callRouter, type RouterCaller } from "./client";
@@ -39,14 +40,23 @@ export function caller(ctx: {
 export async function listAndSyncRouterAccounts(
 	target: RouterCaller,
 ): Promise<RouterAccount[]> {
+	const version = nextSnapshotRevision();
 	const scope = await accountScope(target);
 	const { accounts } = await callRouter<{ accounts: RouterAccount[] }>(
 		target,
 		"/v1/accounts",
-	);
+	).catch(async (error: unknown) => {
+		if (
+			error instanceof TRPCError &&
+			(error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")
+		) {
+			await cacheRouterAccounts(scope, [], nextSnapshotRevision());
+		}
+		throw error;
+	});
 	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
 	if (scope.session && scope.session === (await accountScope(target)).session) {
-		await cacheRouterAccounts(scope, accounts);
+		await cacheRouterAccounts(scope, accounts, version);
 	}
 	return accounts;
 }

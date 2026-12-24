@@ -160,7 +160,8 @@ export function useAgentAccountActions(
 	const actionsFor = (account: AgentAccount): AccountRowActions | undefined => {
 		const id = routerAccountId(account);
 		if (id) {
-			if (!routerQuery.isSuccess) return undefined;
+			if (!routerQuery.isSuccess)
+				return account.login ? actionsFor(account.login) : undefined;
 			const { login } = account;
 			return {
 				onReconnect: () => startReconnect(account),
@@ -299,8 +300,6 @@ export function useAgentAccountActions(
 	);
 
 	return {
-		isPending: quotaQuery.isPending,
-		loadFailed: routerQuery.isError,
 		startAdd,
 		addDisabled: !hostUrl,
 		actionsFor,

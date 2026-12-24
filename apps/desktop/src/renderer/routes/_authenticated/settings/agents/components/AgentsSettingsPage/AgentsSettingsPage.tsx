@@ -47,10 +47,10 @@ export function AgentsSettingsPage({
 	const {
 		orderedAccounts,
 		accounts: hostAccounts,
-		quotaQuery,
-		routerQuery,
+		isLoading,
+		isBusy,
+		loadFailed,
 		refresh,
-		isRefreshing,
 	} = useAgentAccounts(activeHostUrl);
 	const { hideEmails } = useUsageEmails();
 	const { setOrder } = useSetAccountOrder(activeHostUrl, restartRunning.offer);
@@ -69,10 +69,14 @@ export function AgentsSettingsPage({
 						<Trans>Agents</Trans>
 					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						<Trans>
-							New agent launches use your accounts in this order. Drag to change
-							it.
-						</Trans>
+						{setOrder ? (
+							<Trans>
+								New agent launches use your accounts in this order. Drag to
+								change it.
+							</Trans>
+						) : (
+							<Trans>New agents use your accounts in this order.</Trans>
+						)}
 					</p>
 				</div>
 				<Button
@@ -89,11 +93,6 @@ export function AgentsSettingsPage({
 			</header>
 
 			<section className="space-y-2">
-				{providers.some((provider) => provider.loadFailed) && (
-					<p className="text-xs text-muted-foreground">
-						<Trans>Can't load your Paradev accounts right now.</Trans>
-					</p>
-				)}
 				{accounts.length + otherLogins.length === 0 && claude.addDisabled ? (
 					<p className="text-xs text-muted-foreground">
 						<Trans>The host service on this computer is not running.</Trans>
@@ -102,9 +101,9 @@ export function AgentsSettingsPage({
 					<AccountsTable
 						accounts={accounts}
 						unorderedAccounts={otherLogins}
-						isPending={
-							accounts.length + otherLogins.length === 0 && claude.isPending
-						}
+						isPending={isLoading}
+						loadFailed={loadFailed}
+						reorderDisabled={!setOrder}
 						showLocalTag
 						hideEmails={hideEmails}
 						focusedAccountKey={focusedAccountKey}
@@ -112,7 +111,8 @@ export function AgentsSettingsPage({
 						onReorder={setOrder}
 						toolbar={
 							<AccountsToolbar
-								isBusy={quotaQuery.isFetching || isRefreshing}
+								isBusy={isBusy}
+								loadFailed={loadFailed}
 								onRefresh={refresh}
 							/>
 						}
@@ -125,7 +125,7 @@ export function AgentsSettingsPage({
 				<UsageRingsToggle
 					accounts={hostAccounts}
 					hostUrl={activeHostUrl}
-					loading={quotaQuery.isLoading || routerQuery.isLoading}
+					loading={isLoading}
 					hideEmails={hideEmails}
 				/>
 				{restartRunning.dialog}

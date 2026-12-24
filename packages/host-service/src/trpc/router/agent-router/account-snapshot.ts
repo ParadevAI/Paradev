@@ -31,7 +31,37 @@ function snapshotPath(home: string, organizationId: string) {
 	return join(home, "state", `agent-accounts-${organizationId}`);
 }
 
-export async function cacheRouterAccounts(
+let revision = 0;
+const lastSaved = new Map<string, number>();
+let writing = Promise.resolve();
+
+export function nextSnapshotRevision() {
+	return ++revision;
+}
+
+function updateSnapshot(
+	scope: Scope,
+	version: number,
+	update: () => Promise<void>,
+) {
+	const run = writing.then(async () => {
+		if (version <= (lastSaved.get(scope.organizationId) ?? 0)) return;
+		lastSaved.set(scope.organizationId, version);
+		await update();
+	});
+	writing = run.catch(() => undefined);
+	return run;
+}
+
+export function cacheRouterAccounts(
+	scope: Scope,
+	accounts: RouterAccount[],
+	version: number,
+) {
+	return updateSnapshot(scope, version, () => writeSnapshot(scope, accounts));
+}
+
+async function writeSnapshot(
 	{ organizationId, session }: Scope,
 	accounts: RouterAccount[],
 	home = resolveAppHomeDir(),
@@ -64,11 +94,13 @@ async function cachedAccounts(
 	}
 }
 
-export async function forgetCachedRouterAccount(scope: Scope, id: string) {
-	const accounts = await cachedAccounts(scope, resolveAppHomeDir());
-	const remaining = accounts.filter((account) => account.id !== id);
-	if (remaining.length !== accounts.length)
-		await cacheRouterAccounts(scope, remaining);
+export function forgetCachedRouterAccount(scope: Scope, id: string) {
+	return updateSnapshot(scope, nextSnapshotRevision(), async () => {
+		const accounts = await cachedAccounts(scope, resolveAppHomeDir());
+		const remaining = accounts.filter((account) => account.id !== id);
+		if (remaining.length !== accounts.length)
+			await writeSnapshot(scope, remaining);
+	});
 }
 
 export async function readAccountSnapshot(

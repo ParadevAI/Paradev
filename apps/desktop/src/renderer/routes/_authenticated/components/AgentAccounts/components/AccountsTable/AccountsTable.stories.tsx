@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import { AccountsToolbar } from "renderer/routes/_authenticated/settings/agents/components/AccountsToolbar";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 
@@ -319,6 +320,83 @@ export const MixedAgents: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("2 accounts")).toBeVisible();
 		await expect(canvas.getByText("plus · ~/.codex")).toBeVisible();
+	},
+};
+
+export const ColdStart: Story = {
+	args: {
+		agent: undefined,
+		accounts: [],
+		isPending: true,
+		toolbar: <AccountsToolbar isBusy onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Reading usage…")).toBeVisible();
+		await expect(canvas.queryByText("0 accounts")).toBeNull();
+		await expect(
+			canvasElement.querySelector('[data-slot="skeleton"]'),
+		).toBeVisible();
+	},
+};
+
+const cachedRows = [codexAccount, personalAccount, workAccount];
+const retry = fn();
+
+export const RouterUnavailable: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		loadFailed: true,
+		reorderDisabled: true,
+		toolbar: <AccountsToolbar isBusy={false} loadFailed onRefresh={retry} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const handles = canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		});
+		await expect(handles).toHaveLength(3);
+		for (const handle of handles) await expect(handle).toBeDisabled();
+		await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+		await expect(retry).toHaveBeenCalled();
+	},
+};
+
+export const CachedWhileLoading: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		isPending: true,
+		reorderDisabled: true,
+		toolbar: <AccountsToolbar isBusy onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("3 accounts")).toBeVisible();
+		await expect(canvas.queryByText("Reading usage…")).toBeNull();
+		await expect(
+			canvas.getByRole("button", { name: "Refresh" }),
+		).toBeDisabled();
+	},
+};
+
+export const ReadyToReorder: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		onReorder: fn(),
+		toolbar: <AccountsToolbar isBusy={false} onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const handle of canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		}))
+			await expect(handle).toBeEnabled();
 	},
 };
 

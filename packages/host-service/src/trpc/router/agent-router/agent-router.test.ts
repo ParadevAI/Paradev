@@ -5,7 +5,9 @@ import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { readAccountOrder, writeAccountOrder } from "../usage/account-order";
 import {
 	accountScope,
+	cacheRouterAccounts,
 	forgetCachedRouterAccount,
+	nextSnapshotRevision,
 	readAccountSnapshot,
 } from "./account-snapshot";
 import {
@@ -163,6 +165,21 @@ test("removal drops only that account from the offline list before the next rout
 		fetch: (async () =>
 			Response.json({ accounts: [added, other] })) as unknown as typeof fetch,
 	});
+	const pending = nextSnapshotRevision();
 	await forgetCachedRouterAccount(scope, added.id);
+	await cacheRouterAccounts(scope, [added, other], pending);
 	expect((await readAccountSnapshot(scope)).accounts).toEqual([other]);
+});
+
+test("a final authorization denial clears the host snapshot", async () => {
+	const scope = await accountScope(host);
+	await cacheRouterAccounts(scope, [added], nextSnapshotRevision());
+	const fetch = async () => new Response(null, { status: 403 });
+	await expect(
+		listAndSyncRouterAccounts({
+			...host,
+			fetch: fetch as unknown as typeof globalThis.fetch,
+		}),
+	).rejects.toMatchObject({ code: "FORBIDDEN" });
+	expect((await readAccountSnapshot(scope)).accounts).toEqual([]);
 });

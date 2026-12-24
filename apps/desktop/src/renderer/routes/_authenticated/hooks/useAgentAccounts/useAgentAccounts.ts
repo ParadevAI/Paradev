@@ -59,6 +59,10 @@ export function useAgentAccounts(hostUrl: string | null) {
 	return {
 		quotaQuery,
 		routerQuery,
+		isLoading:
+			quotaQuery.isLoading || routerQuery.isLoading || snapshot.isLoading,
+		isBusy: quotaQuery.isFetching || routerQuery.isFetching || isRefreshing,
+		loadFailed: routerQuery.isError || quotaQuery.isError,
 		localAccounts,
 		accounts,
 		orderedAccounts,

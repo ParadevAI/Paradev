@@ -1,8 +1,13 @@
 import type { AppRouter } from "@superset/host-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useCallback } from "react";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import {
+	getHostServiceClientByUrl,
+	hostServiceQueryRetry,
+	hostServiceQueryRetryDelay,
+} from "renderer/lib/host-service-client";
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 export type RouterAccount =
@@ -20,6 +25,13 @@ export const HOST_ROUTER_ACCOUNTS_QUERY_KEY = [
 const ACCOUNTS_REFETCH_MS = 60_000;
 const PDEV_USAGE_REFETCH_MS = 60_000;
 
+function accessDenied(error: unknown) {
+	return (
+		error instanceof TRPCClientError &&
+		(error.data?.code === "UNAUTHORIZED" || error.data?.code === "FORBIDDEN")
+	);
+}
+
 export function useHostRouterAccounts(hostUrl: string | null) {
 	const queryClient = useQueryClient();
 	const queryKey = [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl];
@@ -28,10 +40,30 @@ export function useHostRouterAccounts(hostUrl: string | null) {
 		enabled: !!hostUrl,
 		queryFn: () => {
 			if (!hostUrl) throw new Error("No host");
-			return getHostServiceClientByUrl(hostUrl).agentRouter.accounts.query();
+			return getHostServiceClientByUrl(hostUrl)
+				.agentRouter.accounts.query()
+				.catch(async (error: unknown) => {
+					if (accessDenied(error)) {
+						const snapshotKey = [...queryKey, "snapshot"];
+						await queryClient.cancelQueries({ queryKey: snapshotKey });
+						if (!queryClient.getQueryData(snapshotKey)) {
+							void queryClient.refetchQueries({
+								queryKey: snapshotKey,
+								type: "active",
+							});
+						}
+						queryClient.setQueriesData<
+							RouterOutputs["agentRouter"]["accounts"]
+						>(
+							{ queryKey },
+							(previous) => previous && { ...previous, accounts: [] },
+						);
+					}
+					throw error;
+				});
 		},
 		refetchInterval: ACCOUNTS_REFETCH_MS,
-		retry: 1,
+		retry: (count, error) => count < 1 && !accessDenied(error),
 	});
 	const invalidate = useCallback(
 		() =>
@@ -54,8 +86,8 @@ export function useHostAccountSnapshot(
 				hostUrl,
 			).agentRouter.accountSnapshot.query();
 		},
-		// Older hosts only have the live accounts query.
-		retry: false,
+		retry: hostServiceQueryRetry,
+		retryDelay: hostServiceQueryRetryDelay,
 	});
 }
 
