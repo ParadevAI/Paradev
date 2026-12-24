@@ -42,11 +42,6 @@ function topLevelId(items: Items, call: ToolCall): string {
 	return id;
 }
 
-function sameNeed(a: readonly string[], b: readonly string[]): boolean {
-	if (a.length === 0 || b.length === 0) return true;
-	return a.some((scope) => b.includes(scope));
-}
-
 /**
  * The missing permissions to show, by the top-level item to show them under: one for each login
  * in a turn, however many calls it failed.
@@ -56,6 +51,8 @@ export function pluginPermissionFailures(
 ): ReadonlyMap<string, readonly PluginPermissionFailure[]> {
 	const byTurn = new Map<string, PluginPermissionFailure>();
 	const shown = new Map<string, PluginPermissionFailure[]>();
+	/** Failures with a call that named no permission, so it can be any of them. */
+	const unnamed = new Set<PluginPermissionFailure>();
 	for (const { item, turnId } of items.values()) {
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
@@ -74,6 +71,7 @@ export function pluginPermissionFailures(
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
 			same.failedAt = Math.min(same.failedAt, failedAt);
+			if (missing.scopes.length === 0) unnamed.add(same);
 			continue;
 		}
 		const failure = {
@@ -83,17 +81,22 @@ export function pluginPermissionFailures(
 			refused: false,
 		};
 		byTurn.set(key, failure);
+		if (missing.scopes.length === 0) unnamed.add(failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);
 	}
 	// Last, because calls stay in the order they started, not the order they failed.
 	const failures = [...byTurn.values()];
+	const sameNeed = (a: PluginPermissionFailure, b: PluginPermissionFailure) =>
+		unnamed.has(a) ||
+		unnamed.has(b) ||
+		a.scopes.some((scope) => b.scopes.includes(scope));
 	for (const failure of failures) {
 		failure.refused = failures.some(
 			(other) =>
 				other.connectionId === failure.connectionId &&
 				(other.grantedAt ?? 0) < (failure.grantedAt ?? 0) &&
-				sameNeed(other.scopes, failure.scopes),
+				sameNeed(other, failure),
 		);
 	}
 	return shown;

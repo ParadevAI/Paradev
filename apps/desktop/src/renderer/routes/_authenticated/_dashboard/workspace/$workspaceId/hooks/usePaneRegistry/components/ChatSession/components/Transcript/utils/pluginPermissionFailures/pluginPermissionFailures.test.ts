@@ -84,6 +84,15 @@ describe("pluginPermissionFailures", () => {
 		expect(failures.get("ran")?.[0]?.refused).toBe(false);
 	});
 
+	test("a failure that names no permission still counts as refused beside one that does", () => {
+		const failures = failuresOf(
+			["t1", failedCall("old", FIRST_LOGIN, ["plans:read"])],
+			["t2", failedCall("unnamed", SECOND_LOGIN, [])],
+			["t2", failedCall("named", SECOND_LOGIN, ["plans:write"])],
+		);
+		expect(failures.get("unnamed")?.[0]?.refused).toBe(true);
+	});
+
 	test("reads the JSON text a Codex chat keeps of a result", () => {
 		const claude = failedCall("a", null, ["plans:write"]);
 		const failures = failuresOf([
