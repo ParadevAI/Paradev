@@ -22,6 +22,15 @@ const said = (id: string, at: string): RealtimeEvent => ({
 		task: null,
 	},
 });
+const ME_ID = "11111111-1111-4111-8111-111111111111";
+const mentionOfMe = (id: string, at: string) =>
+	apiMessage({
+		id,
+		at,
+		threadId: "th1",
+		authorId: "u2",
+		text: `<@user:${ME_ID}> look`,
+	});
 const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 function setup(threads: ApiThread[], api: Partial<ThreadsApi> = {}) {
@@ -79,20 +88,13 @@ test("something said in a thread the app does not hold brings the thread", async
 });
 
 test("a thread whose events keep coming is listed at once, each of its mentions counted once", async () => {
-	const me = "11111111-1111-4111-8111-111111111111";
 	const mention = (id: string, at: string): RealtimeEvent => ({
 		type: "thread.event",
 		groupId: "g-me",
 		threadId: "th1",
 		event: {
 			type: "message.created",
-			message: apiMessage({
-				id,
-				at,
-				threadId: "th1",
-				authorId: "u2",
-				text: `<@user:${me}> look`,
-			}),
+			message: mentionOfMe(id, at),
 			task: null,
 		},
 	});
@@ -100,7 +102,7 @@ test("a thread whose events keep coming is listed at once, each of its mentions 
 	const { sync, hear, update, state } = setup([], {
 		thread: async () => answer,
 	});
-	update((current) => ({ ...current, meId: me }));
+	update((current) => ({ ...current, meId: ME_ID }));
 	const first = sync.look("th1");
 	hear(mention("m9", "2026-10-10T09:30:00.000Z"));
 	await first;
@@ -210,6 +212,39 @@ test("a thread keeps its unread count until its messages are there", async () =>
 	await settled();
 	expect(findThread(state(), "th1")).toMatchObject({ unread: 0 });
 	expect(markThreadRead).toHaveBeenCalledTimes(1);
+	sync.stop();
+});
+
+test("an answer from before the server knew of a read does not bring the count back", async () => {
+	const loaded = Promise.withResolvers<ApiThread>();
+	const confirmed = Promise.withResolvers<void>();
+	const unread = apiThread({ followed: true, unread: 1 });
+	let answer: ApiThread | Promise<ApiThread> = loaded.promise;
+	const { sync, hear, update, state } = setup([], {
+		thread: async () => answer,
+		markThreadRead: () => confirmed.promise,
+	});
+	update((current) => ({ ...current, meId: ME_ID }));
+	const message = mentionOfMe("first", "2026-10-10T09:10:00.000Z");
+	hear({ type: "thread.created", thread: apiThread(), message });
+	const count = () => findThread(state(), "th1")?.unread;
+	expect(count()).toBe(1);
+
+	const open = sync.open("th1");
+	sync.view({ threadIds: ["th1"], active: true });
+	await settled();
+	expect(count()).toBe(0);
+	loaded.resolve(unread);
+	await open;
+	expect(count()).toBe(0);
+	answer = unread;
+	await sync.look("th1");
+	expect(count()).toBe(0);
+
+	confirmed.resolve();
+	await settled();
+	await sync.look("th1");
+	expect(count()).toBe(1);
 	sync.stop();
 });
 

@@ -14,6 +14,7 @@ import type {
 	ApiMessagePage,
 	ApiThread,
 	ApiThreadPage,
+	ApiThreadRead,
 	RealtimeEvent,
 	StartedThread,
 	SyncSignal,
@@ -112,6 +113,13 @@ const setOlderThreads = (
 	olderThreads: { ...state.olderThreads, [chatId]: older },
 });
 
+/** What came in a thread while a request for it was on its way, and a read of it that the answer may not count. */
+interface Heard {
+	threadId: string;
+	events: RealtimeEvent[];
+	read?: ApiThreadRead;
+}
+
 interface Deps {
 	api: Pick<
 		ThreadsApi,
@@ -142,24 +150,33 @@ export function createThreadSync({
 	const refreshes = new Map<string, ReturnType<typeof setTimeout>>();
 	/** When something last came in each thread since the last bootstrap. */
 	const heardAt = new Map<string, number>();
-	/** What came in each thread while a request for it was on its way, by request. */
-	const heard = new Map<
-		object,
-		{ threadId: string; events: RealtimeEvent[] }
-	>();
+	const heard = new Map<object, Heard>();
 	let viewed: { threadIds: string[]; active: boolean } = {
 		threadIds: [],
 		active: false,
 	};
 	const marked = new Map<string, string>();
+	/** The reads that the server has not confirmed. */
+	const reading = new Map<string, ApiThreadRead>();
 	let readTimer: ReturnType<typeof setTimeout> | null = null;
 
 	async function listening<T>(threadId: string, ask: () => Promise<T>) {
 		const request = {};
-		const entry = { threadId, events: [] as RealtimeEvent[] };
+		const entry: Heard = {
+			threadId,
+			events: [],
+			read: reading.get(threadId),
+		};
 		heard.set(request, entry);
 		try {
-			return { answer: await ask(), events: entry.events };
+			const answer = await ask();
+			const { events, read } = entry;
+			const replay = (state: ChatState) =>
+				[
+					...events,
+					...(read ? [{ type: "thread.read" as const, read }] : []),
+				].reduce(applyEvent, state);
+			return { answer, events, replay };
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 404)
 				update((state) => withoutThreads(state, ({ id }) => id === threadId));
@@ -171,28 +188,24 @@ export function createThreadSync({
 
 	async function load(threadId: string) {
 		const requestedAt = Date.now();
-		const { answer, events } = await listening(threadId, () =>
+		const { answer, events, replay } = await listening(threadId, () =>
 			Promise.all([
 				api.thread(threadId),
 				api.threadMessages(threadId, { limit: THREAD_MESSAGES_PAGE_SIZE }),
 			]),
 		);
 		const [thread, page] = answer;
-		update((state) =>
-			events.reduce(applyEvent, withThreadPage(state, toThread(thread), page)),
-		);
+		update((state) => replay(withThreadPage(state, toThread(thread), page)));
 		if (events.length > 0) schedule(threadId);
 		else onThread(thread, requestedAt);
 	}
 
 	async function refresh(threadId: string) {
 		const requestedAt = Date.now();
-		const { answer, events } = await listening(threadId, () =>
+		const { answer, events, replay } = await listening(threadId, () =>
 			api.thread(threadId),
 		);
-		update((state) =>
-			events.reduce(applyEvent, withThread(state, toThread(answer))),
-		);
+		update((state) => replay(withThread(state, toThread(answer))));
 		if (events.length > 0) schedule(threadId);
 		else onThread(answer, requestedAt);
 	}
@@ -273,17 +286,31 @@ export function createThreadSync({
 			const newest = threadView(state, threadId)
 				.messages.filter(({ id }) => !isLocalId(id))
 				.at(-1);
-			if (!newest && opening.has(threadId)) continue;
+			if (!newest) continue;
 			update((current) =>
 				withThreadFields(current, threadId, (thread) =>
 					thread.unread === 0 ? thread : { ...thread, unread: 0, mentions: 0 },
 				),
 			);
-			if (!newest || marked.get(threadId) === newest.id) continue;
+			if (marked.get(threadId) === newest.id) continue;
 			marked.set(threadId, newest.id);
-			api.markThreadRead(threadId, newest.id).catch(() => {
-				marked.delete(threadId);
-			});
+			const read = {
+				groupId: newest.chatId,
+				threadId,
+				messageId: newest.id,
+				messageAt: newest.at,
+			};
+			reading.set(threadId, read);
+			for (const entry of heard.values())
+				if (entry.threadId === threadId) entry.read = read;
+			api
+				.markThreadRead(threadId, newest.id)
+				.catch(() => {
+					marked.delete(threadId);
+				})
+				.finally(() => {
+					if (reading.get(threadId) === read) reading.delete(threadId);
+				});
 		}
 	}
 
