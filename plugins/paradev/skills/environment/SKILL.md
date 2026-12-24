@@ -114,7 +114,7 @@ Never pass a value with `--body`: it ends up in the process list and the shell h
 paradev workspaces create --environment <environment-id> --name "Set up <name>" --machine-size large
 ```
 
-Always pass `--machine-size large`. The default size runs out of memory on many production builds and makes every install and lint slow.
+Always pass `--machine-size large`. Without it the box uses the environment's size, and a smaller size runs out of memory on many production builds and makes every install and lint slow.
 
 The command returns while the box is still starting. Poll `paradev workspaces get <workspace-id> --json` until `status` is `awake` (`ready` from a CLI older than 2.0.10); stop and report if it is `failed`. Then work inside the box through terminals:
 
@@ -172,7 +172,7 @@ Items 1 to 3 are questions. Ask them in one message: the user gets a notificatio
 
 **Try it:** [<new workspace name>](<webUrl of the workspace from step 5>), started fresh from this environment.
 **Environment:** [<environment name>](<the environment link you were given>) · <private | shared with the organization>
-**Recommended box size:** `<small | medium | large | xlarge>`, because <why, from how the build, tests and services ran on the setup box>. Pick it in the new-workspace screen; it is not the default.
+**Recommended box size:** `<small | medium | large | xlarge>`, because <why, from how the build, tests and services ran on the setup box>. A new workspace uses the size of its environment, or Large when the environment sets none; pick another size in the new-workspace screen.
 
 ### What a new workspace gets
 - Installed: <toolchains and dependencies>

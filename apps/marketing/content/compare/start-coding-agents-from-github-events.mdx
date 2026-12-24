@@ -35,7 +35,7 @@ Five routes do it: a Paradev automation, Claude Code GitHub Actions, the Codex G
 
 | Route | Starts on | Agent | Runs on | Where the result lands |
 | --- | --- | --- | --- | --- |
-| Paradev GitHub trigger (Pro) | Pull request events, label change, checks completed, workflow run completed, and more | Claude, Codex, Amp, or any agent set up under **Settings → Agents** | The device you pick, or a cloud workspace | A workspace you can open, plus a pull request if the prompt asks for one |
+| Paradev GitHub trigger (Pro) | Pull request events, label change, checks completed, workflow run completed, and more | Claude, Codex, Amp, or any agent set up under **Settings → Terminal → Agent settings** | The device you pick, or a cloud workspace | A workspace you can open, plus a pull request if the prompt asks for one |
 | Paradev webhook trigger (Pro) | Any POST, for example from a workflow on `issues` with the `labeled` type | Same | Same | Same |
 | Claude Code GitHub Actions | Any GitHub event, when the workflow passes a `prompt` | Claude Code | GitHub-hosted runners | The workflow run log by default; a comment when the prompt directs it and Claude has a tool that can post |
 | Codex GitHub Action | Any workflow event; OpenAI's example uses `pull_request` | Codex, through `codex exec` | The runner your job names | The action's output, which a later job can post or apply |

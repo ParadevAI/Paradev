@@ -2,7 +2,7 @@
 title: "How to Switch Between Two Claude Code Accounts Without Losing Your Sessions (2026)"
 description: "Switch between work and personal Claude accounts without losing sessions: CLAUDE_CONFIG_DIR, what is allowed, Paradev, and claude-swap."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "tutorial"
 competitors:
   - claude-code
@@ -18,7 +18,7 @@ keywords:
   - codex multiple accounts CODEX_HOME
 ---
 
-To switch between two Claude accounts without losing a coding-agent session, keep each login in its own config directory and keep one shared conversation history. [Paradev](https://paradev.com) does this from its Usage page: **Add account** signs in a second Claude Code or Codex account, **Make default** picks the one new agent launches use, and `claude --resume` shows the same sessions whichever account is active. Without Paradev, Claude Code's `CLAUDE_CONFIG_DIR` variable does the same job by hand, and open-source helpers such as claude-swap, cc-accounts, and ccam wrap it.
+To switch between two Claude accounts without losing a coding-agent session, keep each login in its own config directory and keep one shared conversation history. [Paradev](https://paradev.com) does this in **Settings → Agents**: **Add account** signs in a second Claude Code or Codex account, the order of the list sets which one new agent launches use, and `claude --resume` shows the same sessions whichever account is active. Without Paradev, Claude Code's `CLAUDE_CONFIG_DIR` variable does the same job by hand, and open-source helpers such as claude-swap, cc-accounts, and ccam wrap it.
 
 This guide is for someone who has two subscriptions of their own, such as a work seat and a personal plan. Paradev publishes it. Details about other tools come from their own docs and READMEs as of December 2026.
 
@@ -65,14 +65,14 @@ Codex follows the same idea. It stores its local state under `CODEX_HOME`, which
 
 ## How do I switch accounts in Paradev?
 
-Open the [Usage](https://docs.paradev.com/usage) page (the gauge icon in the sidebar), add the second account once, and pick a default. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions; it never proxies model calls.
+Open **Settings → Agents**, add the second account once, and drag the account you want to use first to the top. The [docs](https://docs.paradev.com/usage#multiple-accounts) cover each option. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions; it never proxies model calls.
 
-1. Click **Add account**. Pick a profile name and billing type, then complete the Claude Code or Codex sign-in in the terminal inside the dialog. Paradev detects a successful sign-in on its own.
-2. Each account gets a card with its email, plan, and one meter per quota window, such as **Session (5h)** and **Weekly** for Claude. Each meter shows the fill percentage and the time until reset.
-3. Click **Make default** on the account you want. New agent launches use it.
-4. A running agent keeps its account until you relaunch it. Relaunch, then run `claude --resume` and pick the session.
+1. Click **Add account**. Pick Claude Code or Codex, choose **Subscription** or **API key**, and choose the **Token storage**: **Managed** also works in cloud workspaces, **Local** stays on this machine. Click **Continue** and finish the sign-in.
+2. Each account gets a row with its email, plan, and quota meters, such as the 5-hour session and weekly windows for Claude, and the time until the next reset.
+3. Drag a row to change the order. A new agent uses the first of its provider's accounts that can take work, and skips a local login that is signed out or at its limit.
+4. A running agent keeps its account. After you change the order, Paradev offers to restart running Claude Code and Codex agents on the first account, and each conversation continues.
 
-A profile in Paradev is a config directory the CLI is pointed at: `CLAUDE_CONFIG_DIR` for Claude Code, `CODEX_HOME` for Codex. Paradev's agent wrappers resolve the default again each time an agent starts in a Paradev terminal, so the switch also applies to agents you start by hand. A value you export yourself always wins.
+A profile in Paradev is a config directory the CLI is pointed at: `CLAUDE_CONFIG_DIR` for Claude Code, `CODEX_HOME` for Codex. Paradev's agent wrappers resolve the account again each time an agent starts in a Paradev terminal, so the switch also applies to agents you start by hand. A value you export yourself always wins.
 
 What Paradev adds to the manual setup is the shared part:
 
@@ -80,7 +80,7 @@ What Paradev adds to the manual setup is the shared part:
 - **One setup.** Skills, plugins, MCP servers, and settings are shared across accounts.
 - **Separate identity.** Logins, credentials, and account identity stay per account.
 
-The **…** menu on a card has **Switch sign-in…**, which signs that profile in to a different account, and **Remove…** for secondary profiles. Removing a profile deletes it and its credentials, never your shared setup or history. If a sign-in expires, the card shows the exact login command to run. In Paradev, only Claude Code and Codex support switching between several accounts.
+The **…** menu on a row has **Switch sign-in…**, which signs that profile in to a different account, and, on every row except your system login, **Remove…**. Removing a profile deletes it and its credentials, never your shared setup or history. If a sign-in expires, the row shows the exact login command to run. In Paradev, only Claude Code and Codex support switching between several accounts.
 
 If the second subscription is with another provider, the fork icon on an agent terminal has **Continue with another agent**. It starts a fresh session of the agent you pick, seeded with the last 36,000 characters of the current one. That text goes to the target agent's provider, so check it for secrets first. See [Agent Sessions](https://docs.paradev.com/agent-sessions).
 
@@ -111,7 +111,7 @@ Anthropic documents signing in to work and personal accounts side by side. Its C
 
 ### Does switching accounts change a session that is already running?
 
-No. In Paradev, a running agent keeps its account until you relaunch it. With an alias, the account is fixed when the CLI starts.
+No. In Paradev, a running agent keeps its account until it restarts. With an alias, the account is fixed when the CLI starts.
 
 ### Can I do the same with two Codex accounts?
 

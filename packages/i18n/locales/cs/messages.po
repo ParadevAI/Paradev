@@ -20664,9 +20664,6 @@ msgctxt "machine size"
 msgid "Small"
 msgstr "Malý"
 
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "Malý, Střední nebo Velký, až 8 vCPU a 16 GB. Spotřeba závisí na paměti."
-
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
 msgstr "Zdolejte svůj backlog."
@@ -23787,6 +23784,9 @@ msgstr "Nejvýše {MAX_SAVED_VIEWS} uložených pohledů"
 
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "Až 25. Běh začne, když se spustí kterýkoli z nich."
+
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "Až 32 vCPU a 64 GB podle vašeho tarifu. Spotřeba závisí na paměti."
 
 msgid "Up to date"
 msgstr "Aktuální"

@@ -169,7 +169,7 @@ The third pattern needs care. Two agents that push to the same PR branch at the 
 
 To hand a specific line to an agent, open the PR's **Code** tab, select the lines, and send a comment. The agent receives the file, the line range, and the side of the diff. If a workspace is already linked to the PR, the comment goes to one of its running agents or a new session. If not, Paradev creates a PR-checkout workspace and starts the agent with your comment as the first prompt. You can also post the comment on GitHub at the same time.
 
-On the iPhone and iPad app, an open PR shows **Fix Checks with Agent** when checks fail or the branch has conflicts, and **Address Comments with Agent** when reviewers left comments.
+On the iPhone, iPad, and Android app, an open PR shows **Fix Checks with Agent** when checks fail or the branch has conflicts, and **Address Comments with Agent** when reviewers left comments.
 
 ## How do I make an agent respond to pull request events automatically?
 
@@ -201,7 +201,7 @@ Pick Claude Code for one automation and Codex for another, and both review the s
 
 - **Forks are only partly skipped.** Pull request events from forks (opened, pushed, reviews, review comments, threads) do not start runs, and a run never checks out a fork's branch. A top-level comment on a fork's pull request can still fire **Comment added**, and checks and workflow runs from fork pull requests still fire. Filter comment triggers by people you trust.
 - **Watch for loops.** An agent's own comment can match a **Comment added** trigger. Filter that trigger by people.
-- **The device must be online.** If the target machine is asleep, the run is recorded as missed and is not retried. Use **Run now** later.
+- **The device must be online.** If the target machine is asleep, the run is recorded as missed and is not retried. **Run now** starts a run without the pull request's details, so trigger the event again when the machine is online.
 
 The [review-requested recipe](https://docs.paradev.com/recipes/review-requested-prs) and the [PR feedback recipe](https://docs.paradev.com/recipes/pr-feedback) have full prompts.
 
