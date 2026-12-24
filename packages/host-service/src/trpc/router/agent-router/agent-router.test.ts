@@ -2,7 +2,19 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { makeRouterAccountDefault, renameRouterAccount } from "./agent-router";
+import { readAccountOrder, writeAccountOrder } from "../usage/account-order";
+import {
+	accountScope,
+	cacheRouterAccounts,
+	forgetCachedRouterAccount,
+	nextSnapshotRevision,
+	readAccountSnapshot,
+} from "./account-snapshot";
+import {
+	listAndSyncRouterAccounts,
+	makeRouterAccountDefault,
+	renameRouterAccount,
+} from "./agent-router";
 import { localDefaultAgents, routeStatePath } from "./route-state";
 import type { RouterAccount } from "./types";
 
@@ -101,4 +113,73 @@ test("renaming an account sends the new label to the router", async () => {
 			body: { label: "Work" },
 		},
 	]);
+});
+
+const host = {
+	organizationId: ORG,
+	apiAuth: {
+		getHeaders: async () => ({}),
+		invalidateCache() {},
+		getSessionScope: async () => "session",
+	},
+};
+
+test("a router outage keeps the last successful accounts and the current local order", async () => {
+	const scope = await accountScope(host);
+	const before = readAccountOrder();
+	const read = (response: Response) =>
+		listAndSyncRouterAccounts({
+			...host,
+			fetch: (async () => response) as unknown as typeof fetch,
+		});
+	try {
+		await read(Response.json({ accounts: [{ ...added, extra: "ignored" }] }));
+		const order = [{ agent: "claude" as const, key: "local:work" }];
+		writeAccountOrder(order);
+		markLocalDefault();
+		await expect(read(new Response(null, { status: 500 }))).rejects.toThrow();
+		expect(await readAccountSnapshot(scope)).toEqual({
+			accounts: [added],
+			accountOrder: order,
+			localDefaultAgents: ["claude"],
+		});
+		expect(
+			(await readAccountSnapshot({ ...scope, session: "other" })).accounts,
+		).toEqual([]);
+		expect(
+			(await readAccountSnapshot({ ...scope, organizationId: "other" }))
+				.accounts,
+		).toEqual([]);
+		await read(Response.json({ accounts: [] }));
+		expect((await readAccountSnapshot(scope)).accounts).toEqual([]);
+	} finally {
+		writeAccountOrder(before);
+	}
+});
+
+test("removal drops only that account from the offline list before the next router read", async () => {
+	const scope = await accountScope(host);
+	const other = { ...added, id: "other" };
+	await listAndSyncRouterAccounts({
+		...host,
+		fetch: (async () =>
+			Response.json({ accounts: [added, other] })) as unknown as typeof fetch,
+	});
+	const pending = nextSnapshotRevision();
+	await forgetCachedRouterAccount(scope, added.id);
+	await cacheRouterAccounts(scope, [added, other], pending);
+	expect((await readAccountSnapshot(scope)).accounts).toEqual([other]);
+});
+
+test("a final authorization denial clears the host snapshot", async () => {
+	const scope = await accountScope(host);
+	await cacheRouterAccounts(scope, [added], nextSnapshotRevision());
+	const fetch = async () => new Response(null, { status: 403 });
+	await expect(
+		listAndSyncRouterAccounts({
+			...host,
+			fetch: fetch as unknown as typeof globalThis.fetch,
+		}),
+	).rejects.toMatchObject({ code: "FORBIDDEN" });
+	expect((await readAccountSnapshot(scope)).accounts).toEqual([]);
 });

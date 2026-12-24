@@ -20,11 +20,10 @@ export function HostAccountsView({
 	hostUrl: string;
 	focusedAccountKey?: string;
 }) {
-	const { quotaQuery, routerQuery, accounts, refresh, isRefreshing } =
+	const { accounts, refresh, isBusy, isLoading, loadFailed } =
 		useAgentAccounts(hostUrl);
 	const isDark = useIsDarkTheme();
 	const { hideEmails } = useUsageEmails();
-	const isBusy = quotaQuery.isFetching || isRefreshing;
 
 	return (
 		<div className="mx-auto w-full max-w-4xl space-y-6 p-6">
@@ -43,14 +42,12 @@ export function HostAccountsView({
 			</header>
 
 			<div className="flex justify-end">
-				<AccountsToolbar isBusy={isBusy} onRefresh={refresh} />
+				<AccountsToolbar
+					isBusy={isBusy}
+					loadFailed={loadFailed}
+					onRefresh={refresh}
+				/>
 			</div>
-
-			{routerQuery.isError && (
-				<p className="text-xs text-muted-foreground">
-					<Trans>Can't load your Paradev accounts right now.</Trans>
-				</p>
-			)}
 
 			{visibleQuotaAgents(accounts).map((agent) => {
 				const icon = getPresetIcon(agent, isDark);
@@ -68,7 +65,8 @@ export function HostAccountsView({
 						<AccountsTable
 							agent={agent}
 							accounts={agentAccounts}
-							isPending={quotaQuery.isPending}
+							isPending={isLoading}
+							loadFailed={loadFailed}
 							hideEmails={hideEmails}
 							showLocalTag={isManagedAgent(agent)}
 							focusedAccountKey={focusedAccountKey}

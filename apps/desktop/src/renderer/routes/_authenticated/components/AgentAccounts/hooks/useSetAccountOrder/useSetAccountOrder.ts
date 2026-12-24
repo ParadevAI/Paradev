@@ -25,7 +25,8 @@ export function useSetAccountOrder(
 ) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const { orderedAccounts } = useAgentAccounts(hostUrl);
+	const { orderedAccounts, routerQuery, quotaQuery } =
+		useAgentAccounts(hostUrl);
 	const mutation = useMutation({
 		mutationFn: async ({
 			order,
@@ -75,17 +76,19 @@ export function useSetAccountOrder(
 				}),
 			]),
 	});
-	return {
-		setOrder: (accounts: readonly AgentAccount[]) => {
-			const order = accounts.flatMap(accountOrderEntry);
-			return mutation.mutateAsync({
+	const setOrder = (accounts: readonly AgentAccount[]) => {
+		const order = accounts.flatMap(accountOrderEntry);
+		return mutation.mutateAsync({
+			order,
+			reordered: reorderedAgents(
+				orderedAccounts.flatMap(accountOrderEntry),
 				order,
-				reordered: reorderedAgents(
-					orderedAccounts.flatMap(accountOrderEntry),
-					order,
-				),
-			});
-		},
+			),
+		});
+	};
+	return {
+		setOrder:
+			routerQuery.isSuccess && quotaQuery.isSuccess ? setOrder : undefined,
 		isPending: mutation.isPending,
 	};
 }

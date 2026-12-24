@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
 	createSessionJwtCache,
 	mintSessionJwt,
@@ -55,6 +56,11 @@ export class JwtApiAuthProvider implements ApiAuthProvider {
 			retryBaseMs: MINT_RETRY_BASE_MS,
 			retryMaxMs: MINT_RETRY_MAX_MS,
 		});
+	}
+
+	async getSessionScope(): Promise<string | null> {
+		const token = await this.getSessionToken();
+		return token ? createHash("sha256").update(token).digest("hex") : null;
 	}
 
 	async getHeaders(): Promise<Record<string, string>> {

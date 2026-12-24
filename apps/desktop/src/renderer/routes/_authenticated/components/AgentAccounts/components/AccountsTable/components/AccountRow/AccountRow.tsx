@@ -111,8 +111,9 @@ export function AccountRow({
 						<button
 							type="button"
 							{...dragHandle}
+							disabled={dragHandle["aria-disabled"] === true}
 							aria-label={t({ message: `Move ${name} in the order` })}
-							className="-ml-1.5 -mr-1 flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing"
+							className="-ml-1.5 -mr-1 flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							<LuGripVertical className="size-3.5" />
 						</button>
