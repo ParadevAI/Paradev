@@ -139,13 +139,13 @@ test("a local default leaves the router and system login available", () => {
 	]);
 });
 
-const scheduled = { resumeAtReset: true };
+const scheduled = { resumeAtReset: true, revision: 0 };
 
-test("a failed account switch restores a scheduled resume", async () => {
+test("a failed account switch restores a scheduled resume across session snapshots", async () => {
 	const respond = mock((_action: string) => {});
 	await expect(
 		changeLimitedAccount({
-			getLimit: () => scheduled,
+			getLimit: () => ({ ...scheduled }),
 			respond,
 			select: async () => {
 				throw new Error("offline");
@@ -255,14 +255,14 @@ test("a managed default is selectable while the limited chat is still on the sys
 test("a later cancellation wins over restoring a failed switch", async () => {
 	let limit = scheduled;
 	const respond = mock((_action: string) => {
-		limit = { resumeAtReset: false };
+		limit = { resumeAtReset: false, revision: limit.revision + 1 };
 	});
 	await expect(
 		changeLimitedAccount({
 			getLimit: () => limit,
 			respond,
 			select: async () => {
-				limit = { resumeAtReset: false };
+				limit = { resumeAtReset: false, revision: limit.revision + 1 };
 				throw new Error("offline");
 			},
 			stillLimited: () => true,

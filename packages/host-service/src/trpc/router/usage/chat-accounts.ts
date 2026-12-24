@@ -1,15 +1,15 @@
-import { join } from "node:path";
-import {
-	getBinDir,
-	hasProviderOverride,
-	resolveAppHomeDir,
-} from "@superset/agent-setup";
-import { isExecutableFile } from "@superset/agent-setup/agent-binary";
+import { hasProviderOverride } from "@superset/agent-setup";
 import { presetForAnyHarness } from "@superset/chat/core";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { agentCliCommand } from "../../../chat-v3/agentCli";
 import { buildChatAgentEnv } from "../../../chat-v3/agentEnv";
-import { chatLaunchTarget } from "../../../chat-v3/chatLaunchTarget";
+import {
+	type ChatTarget,
+	canRouteChat,
+	chatLaunchTarget,
+	withChatAccount,
+} from "../../../chat-v3/chatLaunchTarget";
 import {
 	chatLaunchPresetId,
 	resolveHostAgentConfig,
@@ -26,7 +26,6 @@ import {
 	hasAvailableQuota,
 	inAccountOrderQueue,
 	isLocalAccountUsable,
-	type LaunchTarget,
 	localOrderKey,
 	routerOrderKey,
 } from "./account-order";
@@ -97,7 +96,7 @@ export function chatAccountChoices(
 	local: UsageAccount[],
 	preferLocal: boolean,
 	selection: string | null,
-	running?: LaunchTarget,
+	running?: ChatTarget,
 ) {
 	const routed = managed
 		.filter(
@@ -114,7 +113,9 @@ export function chatAccountChoices(
 		running?.kind === "local"
 			? localOrderKey(running.selection)
 			: running?.kind === "router"
-				? routerDefault && routerOrderKey(routerDefault.id)
+				? running.accountId
+					? routerOrderKey(running.accountId)
+					: routerDefault && routerOrderKey(routerDefault.id)
 				: defaultKey;
 	const localLogins = local.filter(
 		(a) =>
@@ -205,12 +206,12 @@ async function chatLaunch(
 		presetId: agent,
 	});
 	if (await hasProviderOverride(agent, env, cwd)) return null;
-	const canRoute =
-		env.SUPERSET_ORGANIZATION_ID === ctx.organizationId &&
-		env.SUPERSET_HOME_DIR === resolveAppHomeDir() &&
-		isExecutableFile(join(getBinDir(), agent)) &&
-		(!!env.SUPERSET_SANDBOX_WORKSPACE_ID ||
-			isExecutableFile(join(getBinDir(), "superset")));
+	const canRoute = canRouteChat(
+		agent,
+		env,
+		ctx.organizationId,
+		agentCliCommand(agent, env),
+	);
 	return { env, canRoute };
 }
 
@@ -295,7 +296,7 @@ export async function changeLimitedAccount({
 	stillLimited,
 	relaunch,
 }: {
-	getLimit: () => { resumeAtReset?: boolean } | undefined;
+	getLimit: () => { revision: number; resumeAtReset?: boolean } | undefined;
 	respond: (action: "cancel_resume_at_reset" | "resume_at_reset") => void;
 	select: () => Promise<unknown>;
 	stillLimited: () => boolean;
@@ -310,7 +311,12 @@ export async function changeLimitedAccount({
 		if (stillLimited()) restarted = await relaunch();
 		return restarted;
 	} finally {
-		if (scheduled && !restarted && paused && getLimit() === paused)
+		if (
+			scheduled &&
+			!restarted &&
+			paused &&
+			getLimit()?.revision === paused.revision
+		)
 			respond("resume_at_reset");
 	}
 }
@@ -321,16 +327,20 @@ export async function switchChatAccount(
 	getLocal: () => Promise<UsageAccount[]>,
 	setLocal: (agent: Provider, selection: string | null) => Promise<void>,
 ) {
-	const successor = await inAccountOrderQueue(async () => {
+	return inAccountOrderQueue(async () => {
 		const accounts = await chatAccounts(ctx, input, getLocal);
 		const choice = accounts?.choices.find((a) => a.key === input.key);
 		const session = limitedChat(ctx, input);
 		if (!choice || !session) throw new TRPCError({ code: "CONFLICT" });
 		const { chat, live, agent } = session;
+
 		const restarted = await changeLimitedAccount({
 			getLimit: () =>
-				chat.live.get(input.sessionId) === live
-					? live.state.usageLimit
+				chat.live.get(input.sessionId) === live && live.state.usageLimit
+					? {
+							revision: live.usageLimitRevision,
+							resumeAtReset: live.state.usageLimit.resumeAtReset,
+						}
 					: undefined,
 			respond: (action) => live.respondToUsageLimit(action),
 			select: async () => {
@@ -347,9 +357,13 @@ export async function switchChatAccount(
 					throw new TRPCError({ code: "CONFLICT" });
 			},
 			stillLimited: () => limitedChat(ctx, input)?.live === live,
-			relaunch: () => chat.commands.relaunchSession(input.sessionId),
+			relaunch: () =>
+				withChatAccount(ctx.db, input.sessionId, choice.key, async () => {
+					if (!(await chat.commands.relaunchSession(input.sessionId)))
+						return false;
+					return (await chat.live.get(input.sessionId)?.whenStarted()) === true;
+				}),
 		});
-		return restarted ? chat.live.get(input.sessionId) : null;
+		return restarted;
 	});
-	return successor ? successor.whenStarted() : false;
 }

@@ -155,9 +155,13 @@ export function AccountPickerSheet() {
 										{t({ message: `Continue this chat with ${accountLabel}?` })}
 									</AlertDialogTitle>
 									<AlertDialogDescription className="text-center">
-										{t({
-											message: `New ${providerLabel} agents will use ${accountLabel}.`,
-										})}
+										{choice.managed
+											? t({
+													message: `This chat and new ${providerLabel} agents will try ${accountLabel} first. Other accounts may be used and billed.`,
+												})
+											: t({
+													message: `New ${providerLabel} agents will use ${accountLabel}.`,
+												})}
 									</AlertDialogDescription>
 								</AlertDialogHeader>
 							</ScrollView>

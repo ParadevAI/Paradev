@@ -22608,6 +22608,9 @@ msgstr "Ini tidak bisa dibatalkan."
 msgid "This channel is archived"
 msgstr "Kanal ini diarsipkan"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Obrolan ini dan agen {providerLabel} baru akan mencoba {accountLabel} terlebih dahulu. Akun lain mungkin digunakan dan dikenai biaya."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Chat ini tidak dapat dipindahkan ke sini. Chat masih berada di workspace asalnya."
 

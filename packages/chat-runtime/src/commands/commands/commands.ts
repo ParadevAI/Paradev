@@ -1206,25 +1206,30 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (!found) return false;
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
-			// dispose removes the live entry before awaiting shutdown. A concurrent continuation can claim the queue then.
-			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
 			await options.live.dispose(sessionId);
 			if (options.sessions.get(sessionId)?.closedAt) {
 				options.journal.announce(sessionId);
 				return false;
 			}
-			if (running(sessionId)) return queued.length > 0 || !limited;
-			commands.continueSession({
-				sessionId,
-				cwd,
-				harnessSessionId,
-				agentConfigId: live.agentConfigId,
-				terminalId: live.terminalId,
-			});
+			// The old agent settles unfinished journal entries during disposal. Deliver work only after it finishes.
+			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
+			if (running(sessionId)) {
+				promptHeldForRelaunch(sessionId);
+			} else {
+				commands.continueSession({
+					sessionId,
+					cwd,
+					harnessSessionId,
+					agentConfigId: live.agentConfigId,
+					terminalId: live.terminalId,
+				});
+			}
 			if (limited && queued.length === 0) {
-				options.live
-					.require(sessionId)
-					.promptOnceStarted([[{ type: "text", text: CONTINUE_PROMPT }]]);
+				const successor = options.live.require(sessionId);
+				if (!successor.busy && !successor.promptsSent && !successor.queuedCount)
+					successor.promptOnceStarted([
+						[{ type: "text", text: CONTINUE_PROMPT }],
+					]);
 			}
 			return true;
 		},

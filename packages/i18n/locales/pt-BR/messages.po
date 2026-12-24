@@ -22608,6 +22608,9 @@ msgstr "Não dá para desfazer."
 msgid "This channel is archived"
 msgstr "Este canal está arquivado"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Este chat e os novos agentes do {providerLabel} tentarão usar {accountLabel} primeiro. Outras contas poderão ser usadas e receber cobranças."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Não foi possível mover este chat para cá. Ele continua na área de trabalho de onde veio."
 

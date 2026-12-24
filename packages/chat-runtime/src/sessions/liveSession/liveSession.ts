@@ -142,6 +142,7 @@ export class LiveSession {
 	private steerTarget: string | null = null;
 	private queuePaused = false;
 	private limitedTurnId: string | null = null;
+	private scheduleRevision = 0;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
 	private currentTurn: Turn | null = null;
@@ -506,9 +507,14 @@ export class LiveSession {
 		}
 	}
 
+	get usageLimitRevision() {
+		return this.scheduleRevision;
+	}
+
 	respondToUsageLimit(action: UsageLimitAction): void {
 		const limit = this.sessionState.usageLimit;
 		if (this.stopped || !limit) return;
+		this.scheduleRevision++;
 		switch (action) {
 			case "resume":
 				this.resumeAfterLimit();
@@ -586,6 +592,7 @@ export class LiveSession {
 
 	/** A refused turn stops the queue until someone chooses to go on. */
 	private limitReached(limit: UsageLimit): void {
+		this.scheduleRevision++;
 		this.limitedTurnId = this.currentTurn?.id ?? null;
 		const pausing = this.queue.length > 0 && !this.queuePaused;
 		if (pausing) this.queuePaused = true;

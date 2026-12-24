@@ -22608,6 +22608,9 @@ msgstr "Nelze vrátit zpět."
 msgid "This channel is archived"
 msgstr "Tento kanál je archivovaný"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Tento chat a noví agenti {providerLabel} nejprve zkusí účet {accountLabel}. Mohou se použít i jiné účty a mohou se jim účtovat poplatky."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Tento chat se sem nepodařilo přesunout. Zůstává v pracovním prostoru, ze kterého přišel."
 

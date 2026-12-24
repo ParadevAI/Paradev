@@ -22608,6 +22608,9 @@ msgstr "Bu geri alınamaz."
 msgid "This channel is archived"
 msgstr "Bu kanal arşivlendi"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Bu sohbet ve yeni {providerLabel} aracıları önce {accountLabel} hesabını deneyecek. Diğer hesaplar da kullanılabilir ve ücretlendirilebilir."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Bu sohbet buraya taşınamadı. Geldiği çalışma alanında duruyor."
 

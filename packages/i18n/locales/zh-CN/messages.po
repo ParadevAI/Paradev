@@ -22608,6 +22608,9 @@ msgstr "此操作无法撤销。"
 msgid "This channel is archived"
 msgstr "此频道已归档"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "此对话和新的 {providerLabel} 智能体会先尝试使用 {accountLabel}，也可能使用其他账号并向其收费。"
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "无法将此聊天移到这里。它仍在原来的工作区中。"
 

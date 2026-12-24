@@ -96,7 +96,12 @@ function harnessRegistry(
 									presetId: "claude",
 								}),
 						});
-						agents?.launching(options.sessionId, "claude", cli.env);
+						await agents?.launching(
+							options.sessionId,
+							"claude",
+							cli.env,
+							process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
+						);
 						return {
 							pathToClaudeCodeExecutable:
 								process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
@@ -124,7 +129,12 @@ function harnessRegistry(
 									presetId: "codex",
 								}),
 						});
-						agents?.launching(options.sessionId, "codex", cli.env);
+						await agents?.launching(
+							options.sessionId,
+							"codex",
+							cli.env,
+							cli.command,
+						);
 						return { command: cli.command, env: cli.env };
 					},
 				}),

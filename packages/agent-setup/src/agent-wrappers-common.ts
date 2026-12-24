@@ -206,7 +206,7 @@ export function buildDefaultAccountResolver(
   fi`
 		: `unset ${envVar}
   unset SUPERSET_DEFAULT_${envVar}`;
-	return `if [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
+	return `if [ -z "$SUPERSET_CHAT_ACCOUNT" ] && [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
   && { [ -z "\${${envVar}}" ] || [ "\${${envVar}}" = "\${SUPERSET_DEFAULT_${envVar}}" ]; } \\
   && [ -f ${pointer} ]; then
   superset_default_account="$(cat ${pointer} 2>/dev/null)"
@@ -266,11 +266,16 @@ if [ -n "$SUPERSET_LOCAL_CLAUDE_TOKEN_SET" ]; then
 fi
 superset_router_url=""
 if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
-  && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
+  && [ -z "$ANTHROPIC_BASE_URL" ] && [ "$SUPERSET_CHAT_ACCOUNT" != local ] && { [ -n "$SUPERSET_CHAT_ACCOUNT" ] || [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ]; } \\
   && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
   superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"
 fi
 if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
+  if [ -n "$SUPERSET_CHAT_ACCOUNT" ]; then
+    [[ "$SUPERSET_CHAT_ACCOUNT" =~ ^router:[a-zA-Z0-9_-]+$ ]] || exit 1
+    export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}x-pdev-account: \${SUPERSET_CHAT_ACCOUNT#router:}"
+  fi
   export ANTHROPIC_BASE_URL="$superset_router_url/claude"
   export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
   unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
@@ -287,11 +292,14 @@ if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
     export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
     _superset_claude_args=(--settings ${settings})
   fi
+elif [[ "$SUPERSET_CHAT_ACCOUNT" == router:* ]]; then
+  exit 1
 elif [ -z "$SUPERSET_SANDBOX_WORKSPACE_ID$ANTHROPIC_BASE_URL" ] && [[ "$CLAUDE_CONFIG_DIR" == "$HOME"/.claude-paradev-* ]] && [ -f "$CLAUDE_CONFIG_DIR/.paradev-setup-token" ] && ! _superset_own_claude_setup "$@"; then
   unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
   export CLAUDE_CODE_OAUTH_TOKEN="$(<"$CLAUDE_CONFIG_DIR/.paradev-setup-token")"
   export SUPERSET_LOCAL_CLAUDE_TOKEN_SET=1
 fi
+unset SUPERSET_CHAT_ACCOUNT
 
 `;
 }

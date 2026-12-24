@@ -22608,6 +22608,9 @@ msgstr "此操作無法復原。"
 msgid "This channel is archived"
 msgstr "此頻道已封存"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "此對話和新的 {providerLabel} 代理程式會先嘗試使用 {accountLabel}，也可能使用其他帳號並向其收費。"
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "無法將此聊天移到這裡。它仍在原本的工作區中。"
 

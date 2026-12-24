@@ -22608,6 +22608,9 @@ msgstr "Không thể hoàn tác."
 msgid "This channel is archived"
 msgstr "Kênh này đã được lưu trữ"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Cuộc trò chuyện này và các tác nhân {providerLabel} mới sẽ thử {accountLabel} trước. Các tài khoản khác có thể được sử dụng và tính phí."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Không thể chuyển cuộc trò chuyện này đến đây. Nó vẫn ở workspace ban đầu."
 

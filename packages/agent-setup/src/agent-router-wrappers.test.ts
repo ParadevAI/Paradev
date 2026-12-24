@@ -123,6 +123,16 @@ describe("buildClaudeRouterBlock", () => {
 		expect(result.OAUTH).toBe("sk-ant-oat01-local");
 	});
 
+	it("sends the confirmed Claude account even after the local default changes", () => {
+		const root = home("https://router.test");
+		writeFileSync(join(root, "state", "agent-local-default-claude"), "");
+		const env = {
+			SUPERSET_HOME_DIR: root,
+			SUPERSET_CHAT_ACCOUNT: "router:team",
+		};
+		expect(launch(env).HEADERS).toContain("x-pdev-account: team");
+		expect(launch({ ...env, SUPERSET_CHAT_ACCOUNT: "local" }).BASE).toBe("");
+	});
 	it("keeps a base URL the user exported", () => {
 		const result = launch({
 			SUPERSET_HOME_DIR: home("https://router.test"),
@@ -261,6 +271,24 @@ describe("Codex wrapper router provider", () => {
 		expect(await routedWith(config)).toBe(true);
 	});
 
+	it("carries the confirmed Codex preference across a concurrent change of default", () => {
+		const root = routerHome("https://router.test");
+		writeFileSync(join(root, "state", "agent-local-default-codex"), "");
+		const env = {
+			SUPERSET_HOME_DIR: root,
+			SUPERSET_CHAT_ACCOUNT: "router:team",
+		};
+		expect(codexArgs(env).join(" ")).toContain('"x-pdev-account"="team"');
+		expect(() =>
+			codexArgs({ ...env, OPENAI_BASE_URL: "https://custom.test" }),
+		).toThrow();
+		expect(
+			codexArgs({
+				SUPERSET_HOME_DIR: routerHome("https://router.test"),
+				SUPERSET_CHAT_ACCOUNT: "local",
+			}),
+		).not.toContain('model_provider="paradev-router"');
+	});
 	it("adds nothing without a router account", () => {
 		expect(
 			codexArgs({ SUPERSET_HOME_DIR: routerHome("") }).some((arg) =>

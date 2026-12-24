@@ -54,7 +54,12 @@ export function acpHarnessFactory(
 				const env = launch.env;
 				if (!discovery) {
 					if (entry.binary === "claude" || entry.binary === "codex")
-						agents?.launching(options.sessionId, entry.binary, env);
+						await agents?.launching(
+							options.sessionId,
+							entry.binary,
+							env,
+							launch.identity.command,
+						);
 					void captureSessionAccount(
 						entry.binary,
 						(entry.binary === "codex"
