@@ -4,7 +4,14 @@ import type { UsageLimit, UsageLimitAction } from "@superset/chat/protocol";
 import { formatDateTime } from "@superset/i18n/format";
 import { Clock3, Gauge, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, AppState, Pressable, View } from "react-native";
+import {
+	ActivityIndicator,
+	AppState,
+	Pressable,
+	ScrollView,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
@@ -43,6 +50,7 @@ export function UsageLimitNotice({
 	disabled,
 }: Props) {
 	const { i18n, t } = useLingui();
+	const { height } = useWindowDimensions();
 	const { resetsAtMs, resumeAtReset, window } = limit;
 	const [now, setNow] = useState(Date.now);
 	useEffect(() => {
@@ -99,104 +107,112 @@ export function UsageLimitNotice({
 					onSwitch={onSwitch}
 				/>
 			) : null}
-			<View className="flex-row items-start gap-2.5">
-				<Icon
-					as={resumeAtReset ? Clock3 : Gauge}
-					className="mt-0.5 size-5 text-amber-600 dark:text-amber-400"
-				/>
-				<View
-					className="min-w-0 flex-1 gap-0.5"
-					accessibilityLiveRegion="polite"
-				>
-					<Text className="text-[15px] font-semibold">{title}</Text>
-					{accounts?.current ? (
-						<Text
-							numberOfLines={1}
-							ellipsizeMode="middle"
-							className="text-muted-foreground text-sm"
-						>
-							{t({ message: "Default" })} · {accounts.current}
-						</Text>
-					) : null}
-					{timing || limit.model ? (
-						<Text className="text-muted-foreground text-sm">
-							{[limit.model, timing].filter(Boolean).join(" · ")}
-						</Text>
-					) : null}
-					{accountsError ? (
+			<ScrollView
+				style={{ maxHeight: height * 0.5 }}
+				keyboardShouldPersistTaps="handled"
+			>
+				<View className="flex-row items-start gap-2.5">
+					<Icon
+						as={resumeAtReset ? Clock3 : Gauge}
+						className="mt-0.5 size-5 text-amber-600 dark:text-amber-400"
+					/>
+					<View
+						className="min-w-0 flex-1 gap-0.5"
+						accessibilityLiveRegion="polite"
+					>
+						<Text className="text-[15px] font-semibold">{title}</Text>
+						{accounts?.current ? (
+							<Text
+								numberOfLines={1}
+								ellipsizeMode="middle"
+								className="text-muted-foreground text-sm"
+							>
+								{t({ message: "Default" })} · {accounts.current}
+							</Text>
+						) : null}
+						{timing || limit.model ? (
+							<Text className="text-muted-foreground text-sm">
+								{[limit.model, timing].filter(Boolean).join(" · ")}
+							</Text>
+						) : null}
+						{accountsError ? (
+							<Pressable
+								accessibilityRole="button"
+								disabled={locked}
+								onPress={onRefresh}
+							>
+								<Text className="text-muted-foreground text-sm underline">
+									{accountsError}
+								</Text>
+							</Pressable>
+						) : null}
+					</View>
+					{busy ? <ActivityIndicator size="small" /> : null}
+					{!resumeAtReset ? (
 						<Pressable
 							accessibilityRole="button"
+							accessibilityLabel={t({
+								message: "Dismiss the usage limit notice",
+							})}
+							hitSlop={10}
 							disabled={locked}
-							onPress={onRefresh}
+							onPress={() => onRespond("dismiss")}
+							className="p-1"
 						>
-							<Text className="text-muted-foreground text-sm underline">
-								{accountsError}
-							</Text>
+							<Icon as={X} className="text-muted-foreground size-4" />
 						</Pressable>
 					) : null}
 				</View>
-				{busy ? <ActivityIndicator size="small" /> : null}
-				{!resumeAtReset ? (
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={t({
-							message: "Dismiss the usage limit notice",
-						})}
-						hitSlop={10}
-						disabled={locked}
-						onPress={() => onRespond("dismiss")}
-						className="p-1"
-					>
-						<Icon as={X} className="text-muted-foreground size-4" />
-					</Pressable>
-				) : null}
-			</View>
-			<View
-				className={cn("mt-2 flex-row flex-wrap gap-1", locked && "opacity-50")}
-			>
-				{canSwitch ? (
-					<Pressable
-						accessibilityRole="button"
-						disabled={locked}
-						onPress={() => setPicking(true)}
-						className="bg-primary min-h-11 max-w-full justify-center rounded-full px-4 active:opacity-60"
-					>
-						<Text className="text-primary-foreground text-sm font-semibold">
-							{t({ message: "Switch account" })}
-						</Text>
-					</Pressable>
-				) : null}
-				<Pressable
-					accessibilityRole="button"
-					disabled={locked}
-					onPress={() =>
-						onRespond(
-							resumeAtReset
-								? "cancel_resume_at_reset"
-								: waiting
-									? "resume_at_reset"
-									: "resume",
-						)
-					}
+				<View
 					className={cn(
-						"min-h-11 max-w-full justify-center rounded-full px-3 active:opacity-60",
-						!canSwitch && "bg-primary",
+						"mt-2 flex-row flex-wrap gap-1",
+						locked && "opacity-50",
 					)}
 				>
-					<Text
+					{canSwitch ? (
+						<Pressable
+							accessibilityRole="button"
+							disabled={locked}
+							onPress={() => setPicking(true)}
+							className="bg-primary min-h-11 max-w-full justify-center rounded-full px-4 active:opacity-60"
+						>
+							<Text className="text-primary-foreground text-center text-sm font-semibold">
+								{t({ message: "Switch account" })}
+							</Text>
+						</Pressable>
+					) : null}
+					<Pressable
+						accessibilityRole="button"
+						disabled={locked}
+						onPress={() =>
+							onRespond(
+								resumeAtReset
+									? "cancel_resume_at_reset"
+									: waiting
+										? "resume_at_reset"
+										: "resume",
+							)
+						}
 						className={cn(
-							"text-sm font-semibold",
-							!canSwitch && "text-primary-foreground",
+							"min-h-11 max-w-full justify-center rounded-full px-3 active:opacity-60",
+							!canSwitch && "bg-primary",
 						)}
 					>
-						{resumeAtReset
-							? t({ message: "Cancel the automatic resume" })
-							: waiting
-								? t({ message: "Resume at reset" })
-								: t({ message: "Try again" })}
-					</Text>
-				</Pressable>
-			</View>
+						<Text
+							className={cn(
+								"text-center text-sm font-semibold",
+								!canSwitch && "text-primary-foreground",
+							)}
+						>
+							{resumeAtReset
+								? t({ message: "Cancel the automatic resume" })
+								: waiting
+									? t({ message: "Resume at reset" })
+									: t({ message: "Try again" })}
+						</Text>
+					</Pressable>
+				</View>
+			</ScrollView>
 		</View>
 	);
 }
