@@ -281,7 +281,7 @@ test("a queued join cannot publish under a different account", async () => {
 	}
 });
 
-test("leave can delete usage while an old join response is outstanding", async () => {
+test("an outstanding join cannot restore the profile after leave", async () => {
 	const response = Promise.withResolvers<void>();
 	const started = Promise.withResolvers<void>();
 	const order: string[] = [];
@@ -294,7 +294,7 @@ test("leave can delete usage while an old join response is outstanding", async (
 	const leaving = leaveLeaderboard(async () => order.push("leave"));
 	response.resolve();
 	await Promise.allSettled([joining, leaving]);
-	expect(order).toEqual(["leave", "acknowledged"]);
+	expect(order).toEqual(["acknowledged", "leave"]);
 	expect(readAutoPublishState("one").pendingBackfill).toBe(false);
 });
 
@@ -330,4 +330,37 @@ test("changing accounts during a scan stops the upload", async () => {
 	} finally {
 		setAuthToken(token);
 	}
+});
+
+test("a failed leave preserves the accepted join's pending history", async () => {
+	const response = Promise.withResolvers<void>();
+	const started = Promise.withResolvers<void>();
+	const joining = joinLeaderboard(host.handle, () => {
+		started.resolve();
+		return response.promise;
+	});
+	await started.promise;
+	const leaving = leaveLeaderboard(async () => {
+		throw new Error("offline");
+	});
+	response.resolve();
+	await Promise.allSettled([joining, leaving]);
+	expect(readAutoPublishState(host.handle).pendingBackfill).toBe(true);
+});
+
+test("a second failed leave cannot prevent cleanup from the first", async () => {
+	await publishBackfill(host.handle);
+	const response = Promise.withResolvers<void>();
+	const started = Promise.withResolvers<void>();
+	const first = leaveLeaderboard(() => {
+		started.resolve();
+		return response.promise;
+	});
+	await started.promise;
+	const second = leaveLeaderboard(async () => {
+		throw new Error("offline");
+	});
+	response.resolve();
+	await Promise.allSettled([first, second]);
+	expect(readAutoPublishState(host.handle)).toEqual(INITIAL_AUTO_PUBLISH_STATE);
 });
