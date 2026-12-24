@@ -1306,6 +1306,23 @@ describe("a vendor that keeps state per MCP session", () => {
 			headers: { Authorization: `Bearer ${token}` },
 		}) as Extract<PluginTarget, { kind: "remote" }>;
 
+	test("a new login does not go on in the vendor session that the old login opened", async () => {
+		const vendor = stubVendor();
+		const { sessions } = callerSession();
+		const call = async (target: PluginTarget) => {
+			const { client, close } = await connect(target, [], sessions);
+			await client.callTool({ name: "project_get", arguments: {} });
+			await close();
+		};
+
+		await call(granted(1_000, "old"));
+		await call(granted(1_000, "old"));
+		expect(vendor.initialized).toBe(1);
+		await call(granted(2_000, "new"));
+		expect(vendor.initialized).toBe(2);
+		expect(vendor.deleted).toHaveLength(1);
+	});
+
 	test.each([
 		'Bearer error="insufficient_scope", scope="plans:write"',
 		'Bearer error = "insufficient_scope", scope = "plans:write"',

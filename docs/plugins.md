@@ -126,7 +126,8 @@ agent.
 
 The proxy gives each caller an `Mcp-Session-Id` and keeps one vendor MCP session per caller session
 and connection, so state that a vendor keeps per session (an active project or organization) lasts
-from one call to the next. The vendor session id is in Redis for one hour after its last successful use. A
+from one call to the next. A new sign-in starts a new vendor session, because a vendor can read the
+login only when a session starts. The vendor session id is in Redis for one hour after its last successful use. A
 caller that does not send the id back, or any caller while Redis cannot be reached, gets a new vendor
 session for each call. `superset mcp call-tool` keeps its session between runs of one agent
 launch (`SUPERSET_AGENT_LAUNCH_ID`, which the agent wrapper sets once per launch) in

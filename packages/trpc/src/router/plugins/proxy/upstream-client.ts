@@ -104,8 +104,19 @@ function sessionGone(error: unknown): boolean {
 	);
 }
 
+/** A vendor can read the login only when a session starts, so a new login does not go on in an old one. */
+function openedByAnotherLogin(
+	stored: ResumableSession,
+	grantedAt: number | null,
+): boolean {
+	return stored.grantedAt !== undefined && stored.grantedAt !== grantedAt;
+}
+
 export async function callUpstream(
-	target: UpstreamTarget & { connectionId: string },
+	target: UpstreamTarget & {
+		connectionId: string;
+		grant?: { grantedAt: number | null };
+	},
 	params: CallToolRequest["params"],
 	signal: AbortSignal,
 	sessions?: UpstreamSessions,
@@ -116,7 +127,16 @@ export async function callUpstream(
 			timeout: UPSTREAM_TIMEOUT_MS,
 		})) as CallToolResult;
 
-	const stored = await sessions?.get(target.connectionId);
+	const grantedAt = target.grant?.grantedAt ?? null;
+	let stored = await sessions?.get(target.connectionId);
+	if (sessions && stored && openedByAnotherLogin(stored, grantedAt)) {
+		await sessions.drop(target.connectionId);
+		await upstreamClient(target, stored).then(
+			(old) => old.close(),
+			() => {},
+		);
+		stored = null;
+	}
 	if (sessions && stored) {
 		const session = await upstreamClient(target, stored);
 		try {
@@ -135,7 +155,7 @@ export async function callUpstream(
 	const resumable = session.resumable();
 	const kept =
 		sessions && resumable
-			? await sessions.claim(target.connectionId, resumable)
+			? await sessions.claim(target.connectionId, { ...resumable, grantedAt })
 			: false;
 	try {
 		return await call(session);
