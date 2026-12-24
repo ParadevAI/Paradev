@@ -2561,7 +2561,7 @@ Linear, Paradev tasks are not listed or resolved, and the reverse. Pass
 		{ flag: "--labels <a,b>", description: "Comma-separated labels. A task must have all of them. A label also matches its sub-labels: `acme` matches `acme/web`. Paradev only." },
 		{ flag: "--due-from <date>", description: "Tasks due on or after this date (YYYY-MM-DD)." },
 		{ flag: "--due-to <date>", description: "Tasks due on or before this date (YYYY-MM-DD)." },
-		{ flag: "--sort-by <field>", description: "createdAt | updatedAt | dueDate | priority. Default: createdAt, or updatedAt for Linear when you pass no sort option. With `--search` on Linear, the first 500 matches are sorted." },
+		{ flag: "--sort-by <field>", description: "createdAt | updatedAt | dueDate | priority. Default: createdAt. On Linear with no sort option, the order is updatedAt, or Linear's search order when you pass `--search`. On Linear with `--search` and a sort option, the first 500 matches are sorted." },
 		{ flag: "--sort-order <dir>", description: "asc | desc. Default: desc." },
 		{ flag: "--limit <n>", description: "Default 50." },
 		{ flag: "--offset <n>", description: "Default 0." },
