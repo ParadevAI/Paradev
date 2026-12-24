@@ -122,6 +122,18 @@ test("a saved order keeps the router accounts the client did not send", () => {
 	]);
 });
 
+test("a merged row stores its local fallback immediately after the managed key", () => {
+	const agent = "codex" as const;
+	const managed = { agent, key: routerOrderKey("work") };
+	const localKey = localOrderKey("/work");
+	const personal = { agent, key: localOrderKey(null) };
+	expect(mergeAccountOrder([], [{ ...managed, localKey }, personal])).toEqual([
+		managed,
+		{ agent, key: localKey },
+		personal,
+	]);
+});
+
 test("a removed account leaves the order", async () => {
 	const home = await mkdtemp(join(tmpdir(), "account-order-"));
 	try {

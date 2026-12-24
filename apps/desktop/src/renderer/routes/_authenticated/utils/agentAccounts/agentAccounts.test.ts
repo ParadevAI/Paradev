@@ -371,10 +371,9 @@ describe("the person's account order", () => {
 			...options,
 			routerAccounts: [managed],
 		}).flatMap(accountOrderEntry);
-		expect(order.map(({ key }) => key)).toEqual([
-			"router:a",
-			"local:",
-			"local:personal",
+		expect(order).toEqual([
+			{ agent: "claude", key: "router:a", localKey: "local:" },
+			{ agent: "claude", key: "local:personal" },
 		]);
 		expect(
 			listAgentAccounts({ ...options, routerAccounts: [], order }),

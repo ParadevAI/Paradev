@@ -23,18 +23,17 @@ export function accountOrderKey(account: UsageAccount): string {
 export interface AccountOrderEntry {
 	agent: AccountAgent;
 	key: string;
+	localKey?: string;
 }
 
 /** Empty for an agent whose accounts are not ordered. */
 export function accountOrderEntry(account: AgentAccount): AccountOrderEntry[] {
 	const { agent } = account;
 	if (agent !== "claude" && agent !== "codex" && agent !== "agy") return [];
-	const entries: AccountOrderEntry[] = [
-		{ agent, key: accountOrderKey(account) },
-	];
-	if (account.login)
-		entries.push({ agent, key: accountOrderKey(account.login) });
-	return entries;
+	const key = accountOrderKey(account);
+	return account.login
+		? [{ agent, key, localKey: accountOrderKey(account.login) }]
+		: [{ agent, key }];
 }
 
 /** Rows in the person's order. A row the order does not name keeps its place after the named ones. */
@@ -48,7 +47,7 @@ export function inAccountOrder<T extends UsageAccount>(
 		const index = order.findIndex(
 			(entry) =>
 				entry.agent === row.agent &&
-				(entry.key === key || entry.key === localKey),
+				(entry.key === key || entry.key === localKey || entry.localKey === key),
 		);
 		return index === -1 ? order.length : index;
 	};
