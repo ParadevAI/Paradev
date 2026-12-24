@@ -230,7 +230,7 @@ test("a new host default remains selectable when the limited chat uses a differe
 		[login("old"), login("new")],
 		true,
 		"new",
-		"old",
+		{ kind: "local", selection: "old" },
 	);
 	expect(accounts.current).toBe("old");
 	expect(accounts.defaultName).toBe("new");
@@ -244,7 +244,7 @@ test("a managed default is selectable while the limited chat is still on the sys
 		[login(null)],
 		false,
 		null,
-		null,
+		{ kind: "local", selection: null },
 	);
 	expect(accounts.current).toBe("system");
 	expect(accounts.currentIsDefault).toBe(false);
@@ -270,4 +270,42 @@ test("a later cancellation wins over restoring a failed switch", async () => {
 		}),
 	).rejects.toThrow("offline");
 	expect(respond.mock.calls).toEqual([["cancel_resume_at_reset"]]);
+});
+
+test("switching the default to local leaves the system login available to a managed chat", () => {
+	const accounts = chatAccountChoices(
+		"codex",
+		[routerLogin("Work", { isDefault: true, status: "limit_reached" })],
+		[login(null)],
+		true,
+		null,
+		{ kind: "router" },
+	);
+	expect(accounts.current).toBe("Work");
+	expect(accounts.defaultName).toBe("system");
+	expect(accounts.choices.map((c) => c.key)).toEqual(["local:"]);
+});
+
+test("a workspace seat and a personal plan with one email can switch across sources", () => {
+	const email = "owner@example.com";
+	const accounts = chatAccountChoices(
+		"codex",
+		[routerLogin("Work", { isDefault: true, email, plan: "team" })],
+		[login(null, { email, plan: "plus" })],
+		false,
+		null,
+	);
+	expect(accounts.choices.map((c) => c.key)).toEqual(["local:"]);
+});
+
+test("two profiles sharing the same quota are not alternatives", () => {
+	const quotaIdentity = "seat";
+	const accounts = chatAccountChoices(
+		"codex",
+		[],
+		[login(null, { quotaIdentity }), login("copy", { quotaIdentity })],
+		true,
+		null,
+	);
+	expect(accounts.choices).toEqual([]);
 });

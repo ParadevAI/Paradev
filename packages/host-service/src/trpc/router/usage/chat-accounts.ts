@@ -9,6 +9,7 @@ import { presetForAnyHarness } from "@superset/chat/core";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { buildChatAgentEnv } from "../../../chat-v3/agentEnv";
+import { chatLaunchTarget } from "../../../chat-v3/chatLaunchTarget";
 import {
 	chatLaunchPresetId,
 	resolveHostAgentConfig,
@@ -25,6 +26,7 @@ import {
 	hasAvailableQuota,
 	inAccountOrderQueue,
 	isLocalAccountUsable,
+	type LaunchTarget,
 	localOrderKey,
 	routerOrderKey,
 } from "./account-order";
@@ -95,7 +97,7 @@ export function chatAccountChoices(
 	local: UsageAccount[],
 	preferLocal: boolean,
 	selection: string | null,
-	runningSelection: string | null | undefined = undefined,
+	running?: LaunchTarget,
 ) {
 	const routed = managed
 		.filter(
@@ -103,40 +105,50 @@ export function chatAccountChoices(
 				a.agent === agent && a.status !== "expired" && a.status !== "revoked",
 		)
 		.sort((a, b) => a.priority - b.priority);
-	const primary = preferLocal
-		? undefined
-		: (routed.find((a) => a.isDefault) ?? routed[0]);
+	const routerDefault = routed.find((a) => a.isDefault) ?? routed[0];
+	const primary = preferLocal ? undefined : routerDefault;
+	const defaultKey = primary
+		? routerOrderKey(primary.id)
+		: localOrderKey(selection);
+	const currentKey =
+		running?.kind === "local"
+			? localOrderKey(running.selection)
+			: running?.kind === "router"
+				? routerDefault && routerOrderKey(routerDefault.id)
+				: defaultKey;
+	const localLogins = local.filter(
+		(a) =>
+			a.agent === agent &&
+			a.status !== "signed_out" &&
+			a.status !== "token_expired",
+	);
 	const rows = routed.map((a) => ({
 		key: routerOrderKey(a.id),
 		name: a.label || a.email || a.hint,
-		email: a.email,
-		current: runningSelection === undefined && a === primary,
+		email: a.email?.toLowerCase(),
+		plan: a.plan?.toLowerCase(),
+		quotaIdentity: null as string | null,
+		current: routerOrderKey(a.id) === currentKey,
 		available: a.status === "ok" && hasAvailableQuota(a.quota),
 		managed: true,
 		api: a.kind === "api_key",
 		percent: usage(a.quota),
 	}));
-	for (const a of local) {
-		if (
-			a.agent !== agent ||
-			a.status === "signed_out" ||
-			a.status === "token_expired"
-		)
-			continue;
+	for (const a of localLogins) {
 		rows.push({
 			key: localOrderKey(a.selection),
 			name:
 				a.label ||
-				(a.email &&
-				local.filter((b) => b.agent === agent && b.email === a.email).length ===
-					1
+				(a.email && localLogins.filter((b) => b.email === a.email).length === 1
 					? a.email
 					: a.sourceLabel),
-			email: a.email,
-			current:
-				runningSelection === undefined
-					? !primary && selection === a.selection
-					: runningSelection === a.selection,
+			email: a.localSetupToken ? undefined : a.email?.toLowerCase(),
+			plan: a.plan?.toLowerCase(),
+			quotaIdentity:
+				a.credentialKind === "subscription" && !a.localSetupToken
+					? (a.quotaIdentity ?? a.accountKey)
+					: null,
+			current: localOrderKey(a.selection) === currentKey,
 			available: isLocalAccountUsable(a),
 			managed: false,
 			api: a.credentialKind === "api_key",
@@ -144,18 +156,24 @@ export function chatAccountChoices(
 		});
 	}
 	const current = rows.find((a) => a.current);
-	const defaultKey = primary
-		? routerOrderKey(primary.id)
-		: localOrderKey(selection);
 	const defaultName = rows.find((a) => a.key === defaultKey)?.name ?? null;
+	const matches =
+		current?.email && !current.api
+			? rows.filter(
+					(a) =>
+						a.managed !== current.managed &&
+						!a.api &&
+						a.email === current.email &&
+						(!a.plan || !current.plan || a.plan === current.plan),
+				)
+			: [];
+	const duplicate = matches.length === 1 ? matches[0] : undefined;
 	const choices = rows.filter(
 		(a) =>
 			!a.current &&
 			a.available &&
-			(a.managed === current?.managed ||
-				!current?.email ||
-				a.email !== current.email ||
-				a.api !== current.api),
+			a !== duplicate &&
+			(!current?.quotaIdentity || a.quotaIdentity !== current.quotaIdentity),
 	);
 	return {
 		current: current?.name ?? null,
@@ -236,9 +254,7 @@ export async function chatAccounts(
 	]);
 	const launch = await chatLaunch(ctx, session);
 	if (!launch) return null;
-	const snapshot = ctx.terminalAgentStore
-		.list()
-		.find((binding) => binding.chatSessionId === input.sessionId)?.account;
+	const running = await chatLaunchTarget(session.live);
 	const defaults = getDefaultAccountSelections(ctx.db);
 	const selection =
 		agent === "claude" ? defaults.claudeConfigDir : defaults.codexHome;
@@ -268,9 +284,7 @@ export async function chatAccounts(
 		eligible.filter((a) => a !== null),
 		localDefaultAgents().includes(agent),
 		selection,
-		snapshot?.agent === agent && snapshot.managedAtLaunch === false
-			? snapshot.selection
-			: undefined,
+		running,
 	);
 }
 
@@ -318,16 +332,11 @@ export function switchChatAccount(
 			respond: (action) => live.respondToUsageLimit(action),
 			select: async () => {
 				if (choice.managed) {
-					const { account } = await makeRouterAccountDefault(
+					await makeRouterAccountDefault(
 						caller(ctx),
 						choice.key.slice("router:".length),
+						agent,
 					);
-					if (
-						!account.isDefault ||
-						account.agent !== agent ||
-						routerOrderKey(account.id) !== choice.key
-					)
-						throw new TRPCError({ code: "CONFLICT" });
 				} else {
 					await setLocal(agent, choice.key.slice("local:".length) || null);
 				}

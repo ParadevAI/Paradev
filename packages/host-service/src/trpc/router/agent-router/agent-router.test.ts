@@ -102,3 +102,22 @@ test("renaming an account sends the new label to the router", async () => {
 		},
 	]);
 });
+
+test("a chat cannot resume on an unverified default after the router accepts a change", async () => {
+	let changed = false;
+	const fetcher = (async (_url: string, init?: RequestInit) => {
+		if (init?.method === "POST") {
+			changed = true;
+			return new Response(null, { status: 204 });
+		}
+		return Response.json({ accounts: changed ? [] : [added] });
+	}) as unknown as typeof fetch;
+	await expect(
+		makeRouterAccountDefault(
+			{ organizationId: ORG, fetch: fetcher },
+			ID,
+			"claude",
+		),
+	).rejects.toMatchObject({ code: "CONFLICT" });
+	expect(changed).toBe(true);
+});

@@ -9,7 +9,6 @@ import {
 } from "../profiles";
 
 export interface SessionAccount {
-	managedAtLaunch?: boolean;
 	agent: "claude" | "codex";
 	selection: string | null;
 	credentialKind: "subscription" | "api_key";

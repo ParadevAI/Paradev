@@ -6,10 +6,6 @@ import {
 	getAgentModelSupport,
 } from "@superset/shared/agent-models";
 import type { HostDb } from "../db";
-import {
-	isAgentRouted,
-	localDefaultAgents,
-} from "../trpc/router/agent-router/route-state";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
@@ -56,33 +52,22 @@ export function acpHarnessFactory(
 				const launch =
 					discovery?.launch ?? (await resolveAcpLaunch(db, options));
 				const env = launch.env;
-				const agent = entry.binary;
-				if (!discovery && (agent === "codex" || agent === "claude")) {
-					const routed =
-						env.SUPERSET_ORGANIZATION_ID &&
-						!localDefaultAgents().includes(agent)
-							? isAgentRouted(agent, env.SUPERSET_ORGANIZATION_ID)
-							: false;
-					void Promise.all([
-						routed,
-						captureSessionAccount(
-							entry.binary,
-							(entry.binary === "codex"
-								? env.CODEX_HOME
-								: env.CLAUDE_CONFIG_DIR) ?? "",
-							Boolean(
-								entry.binary === "codex"
-									? env.OPENAI_API_KEY
-									: env.ANTHROPIC_API_KEY,
-							),
+				if (!discovery) {
+					if (entry.binary === "claude" || entry.binary === "codex")
+						agents?.launching(options.sessionId, entry.binary, env);
+					void captureSessionAccount(
+						entry.binary,
+						(entry.binary === "codex"
+							? env.CODEX_HOME
+							: env.CLAUDE_CONFIG_DIR) ?? "",
+						Boolean(
+							entry.binary === "codex"
+								? env.OPENAI_API_KEY
+								: env.ANTHROPIC_API_KEY,
 						),
-					])
-						.then(([managedAtLaunch, account]) => {
-							if (account)
-								agents?.accountCaptured(options.sessionId, {
-									...account,
-									managedAtLaunch,
-								});
+					)
+						.then((account) => {
+							if (account) agents?.accountCaptured(options.sessionId, account);
 						})
 						.catch(() => undefined);
 				}

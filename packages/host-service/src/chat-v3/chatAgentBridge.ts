@@ -20,6 +20,7 @@ import type { SessionAccount } from "../trpc/router/usage/session-account/sessio
 import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
 import { harnessBinary } from "./acpCatalogue";
+import { recordChatLaunch } from "./chatLaunchTarget";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<
@@ -73,6 +74,11 @@ function sameTasks(
 }
 
 export type ChatAgentBridge = LiveSessionObserver & {
+	launching(
+		sessionId: string,
+		agent: "codex" | "claude",
+		env: NodeJS.ProcessEnv,
+	): void;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
@@ -212,6 +218,10 @@ export function createChatAgentBridge(
 			attach(chat);
 		},
 
+		launching(sessionId, agent, env) {
+			const session = ctx.runtime.chat?.().live.get(sessionId);
+			if (session) recordChatLaunch(session, agent, env);
+		},
 		spawned(sessionId, pid) {
 			const spawnedChat = chats.get(sessionId);
 			if (spawnedChat) spawnedChat.pid = pid;

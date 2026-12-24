@@ -4,6 +4,7 @@ import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import {
 	forgetAccount,
+	hasAvailableQuota,
 	moveAccountToFront,
 	readAccountOrder,
 	routerOrderKey,
@@ -83,6 +84,7 @@ async function added(
 export async function makeRouterAccountDefault(
 	target: RouterCaller,
 	id: string,
+	forChat?: "codex" | "claude",
 ): Promise<{ account: RouterAccount }> {
 	const account = (await listAndSyncRouterAccounts(target)).find(
 		(candidate) => candidate.id === id,
@@ -93,6 +95,9 @@ export async function makeRouterAccountDefault(
 			message: "This account is no longer in Paradev.",
 		});
 	}
+	const eligible = (a: RouterAccount) =>
+		a.agent === forChat && a.status === "ok" && hasAvailableQuota(a.quota);
+	if (forChat && !eligible(account)) throw new TRPCError({ code: "CONFLICT" });
 	const result = await callRouter<{ account?: RouterAccount }>(
 		target,
 		`/v1/accounts/${id}/default`,
@@ -105,6 +110,8 @@ export async function makeRouterAccountDefault(
 	const synced = (await syncAfterChange(target)).find(
 		(candidate) => candidate.id === id,
 	);
+	if (forChat && (!synced?.isDefault || !eligible(synced)))
+		throw new TRPCError({ code: "CONFLICT" });
 	return {
 		account: synced ?? result.account ?? { ...account, isDefault: true },
 	};
