@@ -42,7 +42,7 @@ export function PluginConnectCard({
 }: {
 	call: PluginConnectCall;
 	fallback: ReactNode;
-	/** No turn came after the call. */
+	/** Nothing from the user came after the call. */
 	latest: boolean;
 }) {
 	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog();

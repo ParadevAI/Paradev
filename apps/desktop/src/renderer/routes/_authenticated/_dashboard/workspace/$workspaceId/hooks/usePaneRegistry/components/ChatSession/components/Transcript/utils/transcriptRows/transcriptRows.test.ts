@@ -599,6 +599,38 @@ test("a call shown on its own row says when no turn came after its turn", () => 
 	expect(latest([turn("t1"), turn("t2")])).toEqual([false, true]);
 });
 
+test("a call is not the latest once the user sent a message later in its turn", () => {
+	const later: UserMessage = { ...prompt, id: "item-2", clientId: "client-2" };
+	const rows = transcriptRows(
+		[
+			{
+				...group("t1", false),
+				entries: [
+					{ kind: "item", item: prompt },
+					{ kind: "item", item: publish("before", 2) },
+					{ kind: "item", item: later },
+					{ kind: "item", item: publish("after", 3) },
+				],
+			},
+		],
+		[],
+		new Set(),
+		find,
+		new Set(),
+		() => true,
+	);
+	expect(
+		rows.flatMap((row) =>
+			row.kind === "item" && row.item.kind === "tool_call"
+				? [[row.item.id, row.latest === true]]
+				: [],
+		),
+	).toEqual([
+		["before", false],
+		["after", true],
+	]);
+});
+
 test("a failed turn says its failure once, on the turn's own row, keeping the stderr an older host put only in the notice", () => {
 	const notice = (id: string, text: string): Item => ({
 		id,
