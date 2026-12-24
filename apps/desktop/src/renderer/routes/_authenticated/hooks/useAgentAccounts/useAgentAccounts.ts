@@ -10,6 +10,7 @@ import {
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
+	type AgentAccount,
 	dedupeLocalAccounts,
 	inAccountOrder,
 	listAgentAccounts,
@@ -47,9 +48,16 @@ export function useAgentAccounts(hostUrl: string | null) {
 		order,
 	);
 
-	const orderedAccounts = routerQuery.isSuccess
-		? ordered
-		: ordered.map((account) => account.login ?? account);
+	const settingsRow = (account: AgentAccount) =>
+		routerQuery.isSuccess ? account : (account.login ?? account);
+	const orderedAccountKey = (key?: string) => {
+		if (!key) return key;
+		const row = ordered.find(
+			(account) =>
+				account.accountKey === key || account.login?.accountKey === key,
+		);
+		return row ? settingsRow(row).accountKey : key;
+	};
 
 	const refresh = () => {
 		setIsRefreshing(true);
@@ -69,7 +77,8 @@ export function useAgentAccounts(hostUrl: string | null) {
 		loadFailed: routerQuery.isError || quotaQuery.isError,
 		localAccounts,
 		accounts,
-		orderedAccounts,
+		orderedAccounts: ordered.map(settingsRow),
+		orderedAccountKey,
 		accountsFor: (agent: AccountAgent) =>
 			rowsFor(agent, routerQuery.isSuccess ? routerQuery.data : undefined),
 		refresh,

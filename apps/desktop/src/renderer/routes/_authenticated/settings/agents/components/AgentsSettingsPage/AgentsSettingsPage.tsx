@@ -46,6 +46,7 @@ export function AgentsSettingsPage({
 	];
 	const {
 		orderedAccounts,
+		orderedAccountKey,
 		accounts: hostAccounts,
 		isLoading,
 		isBusy,
@@ -106,7 +107,7 @@ export function AgentsSettingsPage({
 						reorderDisabled={!setOrder}
 						showLocalTag
 						hideEmails={hideEmails}
-						focusedAccountKey={focusedAccountKey}
+						focusedAccountKey={orderedAccountKey(focusedAccountKey)}
 						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
 						onReorder={setOrder}
 						toolbar={
