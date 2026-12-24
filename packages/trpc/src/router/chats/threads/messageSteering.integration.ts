@@ -35,6 +35,7 @@ const { generateBoxKeys } = await import("../turns/box-tokens");
 const {
 	claimTurn,
 	endTurnsOn,
+	enqueueNoticeTurn,
 	enqueueTurn,
 	finishTurn,
 	functionTurnInput,
@@ -43,7 +44,7 @@ const {
 const { changingDev } = await import(
 	"../devAutomations/ownTriggers/utils/actingDev"
 );
-const { devActor } = await import("../tasks/chat-tasks");
+const { createChatTask, devActor } = await import("../tasks/chat-tasks");
 const { runFunctionStep } = await import("../turns/function-turn");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
@@ -445,24 +446,26 @@ test("a trigger change in a task's turn that took a message is refused with what
 	);
 });
 
-test("a Dev that is asked in a task's turn has not its owner's rights once another person's message joined that turn", async () => {
-	const ask = async (parentTurnId: string, agentId: string) => {
-		const [asked] = await db
-			.insert(chatsTurns)
-			.values({
-				agentId,
-				groupId: group.id,
-				threadId: task.threadId,
-				parentTurnId,
-				userId: OWNER,
-				startedBy: "ask",
-				prompt: "Look at the other tasks",
-			})
-			.returning();
-		if (!asked) throw new Error("not asked");
-		return asked;
-	};
-	const asked = await ask((await ask(task.id, task.agentId)).id, other.id);
+/** A turn of `agentId` on the question that a turn asks it for the group's owner. */
+async function ask(parentTurnId: string, agentId: string) {
+	const [asked] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId,
+			groupId: group.id,
+			threadId: task.threadId,
+			parentTurnId,
+			userId: OWNER,
+			startedBy: "ask",
+			prompt: "Look at the other tasks",
+		})
+		.returning();
+	if (!asked) throw new Error("not asked");
+	return asked;
+}
+
+/** The task's running turn took another person's message. */
+async function memberJoins() {
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
@@ -473,7 +476,6 @@ test("a Dev that is asked in a task's turn has not its owner's rights once anoth
 		})
 		.returning();
 	if (!message) throw new Error("not stored");
-	expect((await devActor(claimsOf(asked))).forOwner).toBe(true);
 	await db.insert(chatsTurns).values({
 		agentId: task.agentId,
 		groupId: group.id,
@@ -483,7 +485,46 @@ test("a Dev that is asked in a task's turn has not its owner's rights once anoth
 		startedBy: "message",
 		joinedTurnId: task.id,
 	});
-	expect((await devActor(claimsOf(asked))).forOwner).toBe(false);
+}
+
+const hasOwnersRights = async (turn: Turn) =>
+	(await devActor(claimsOf(turn))).forOwner;
+
+test("a Dev that is asked in a task's turn has not its owner's rights once another person's message joined that turn", async () => {
+	const asked = await ask((await ask(task.id, task.agentId)).id, other.id);
+	expect(await hasOwnersRights(asked)).toBe(true);
+	await memberJoins();
+	expect(await hasOwnersRights(asked)).toBe(false);
+});
+
+test("nor in what the turn leaves for later: a task it makes, and the notice of its background work", async () => {
+	const later = {
+		task: async () => {
+			const { task: made } = await createChatTask(
+				deps,
+				await devActor(claimsOf(task)),
+				group.id,
+				{ title: "Look again", assignee: "me" },
+			);
+			return eq(chatsTurns.taskId, made?.id ?? "");
+		},
+		notice: async () => {
+			await enqueueNoticeTurn(deps, claimsOf(task), "The build ended");
+			return eq(chatsTurns.startedBy, "notice");
+		},
+	};
+	for (const leave of [later.task, later.notice]) {
+		const [turn] = await db
+			.select()
+			.from(chatsTurns)
+			.where(await leave());
+		if (!turn) throw new Error("nothing was left for later");
+		const asked = await ask(turn.id, other.id);
+		await db.delete(chatsTurns).where(eq(chatsTurns.joinedTurnId, task.id));
+		expect(await hasOwnersRights(asked)).toBe(true);
+		await memberJoins();
+		expect(await hasOwnersRights(asked)).toBe(false);
+	}
 });
 
 test("a message that a newer one replaced is read with it, and is not new to the next turn", async () => {

@@ -41,20 +41,34 @@ export async function takesMessages(
 	return Boolean(thread?.taskId);
 }
 
-/** The turn, and the turns that wait for its answer: a Dev that is asked can ask the next one. */
-const withAskers = (turnId: string) => sql`array(
-	with recursive asking as (
-		select ${chatsTurns.id}, ${chatsTurns.parentTurnId} from ${chatsTurns} where ${chatsTurns.id} = ${turnId}
+/**
+ * The turn and those whose work it goes on with: the one that waits for its answer, the one that made its task, and,
+ * after a question or a background job, the Dev's earlier ones in the thread.
+ */
+const workOf = (turnId: string) => sql`array(
+	with recursive work as (
+		select ${turnId}::uuid as id
 		union
-		select asker.id, asker.parent_turn_id from ${chatsTurns} asker inner join asking on asker.id = asking.parent_turn_id
+		select earlier.id
+		from work
+		inner join ${chatsTurns} turn on turn.id = work.id
+		cross join lateral (
+			select turn.parent_turn_id as id
+			union all
+			select card.turn_id from ${chatsMessages} card where card.task_id = turn.task_id
+			union all
+			select previous.id from ${chatsTurns} previous
+			where turn.started_by in ${GOES_ON}
+				and previous.thread_id = turn.thread_id
+				and previous.agent_id = turn.agent_id
+				and previous.created_at < turn.created_at
+		) earlier
+		where earlier.id is not null
 	)
-	select id from asking
+	select id from work
 )`;
 
-/**
- * Who wrote the messages that the turn took, and those that a newer one replaced and brought with it. For a turn on
- * another Dev's question, also those that the asking turns took.
- */
+/** Who wrote the messages that were taken in the turn's work, and those that a newer one replaced and brought with it. */
 export async function writersOfTaken(
 	turnId: string,
 ): Promise<(string | null)[]> {
@@ -64,7 +78,7 @@ export async function writersOfTaken(
 		.leftJoin(chatsMessages, eq(chatsMessages.id, chatsTurns.messageId))
 		.where(
 			and(
-				sql`${chatsTurns.joinedTurnId} = any(${withAskers(turnId)})`,
+				sql`${chatsTurns.joinedTurnId} = any(${workOf(turnId)})`,
 				eq(chatsTurns.startedBy, "message"),
 			),
 		);
