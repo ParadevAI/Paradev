@@ -153,14 +153,6 @@ msgstr "{0, plural, one {#件のコメント} other {#件のコメント}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#件のコミット} other {#件のコミット}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# 件は完了できませんでした。}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {# 件のイベントが届きました: {sources}。}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {既存のテーマを#件更新しました} other {既存のテーマを#件更新しました}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {# 個のラベル}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# 件は対応不要でした。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {#件のセッションが実行中} other {#件のセ�
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#件スキップ} other {#件スキップ}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# 件はまだ実行中です。}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {差分は省略されています — ホストには�
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {#個のポートを閉じられませんでした} other {#個のポートを閉じられませんでした}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {# 件を自分で対応しました。}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {#件のオートメーションは「グループなし」に移動します。オートメーション自体は残ります。} other {#件のオートメーションは「グループなし」に移動します。オートメーション自体は残ります。}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {#件のワークスペースで実行} other {#件の�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {さらに#行を表示} other {さらに#行を表示}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {# 件のイベントをすべて表示}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} が作業中…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} がトリガーを追加しました: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} がトリガーを変更しました: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} がトリガーを一時停止しました: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} がトリガーを削除しました: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} がトリガーを再開しました: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} は今すぐ開始し、その時刻にリマインドします"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {対応済み # 件}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {非表示の#行} other {非表示の#行}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}分{rest}秒"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {ほか # 件}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "自分のオートメーションのうち{myFailedCount}件が前回の実行に失敗しました"
-
-msgid "{n} from {from}"
-msgstr "{from} から {n} 件"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} はチャットには古すぎます"
@@ -1296,8 +1284,8 @@ msgstr "{name} のアカウント"
 msgid "{name} asks"
 msgstr "{name} が確認を求めています"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} はグループの Dev なので、誰のプラグインも使いません。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} はグループの Dev です。自分のプラグインをオンにすると、ここにいる全員が {name} にそのプラグインであなたとして操作させることができます。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} は現在メッセージを受け取れません。"
@@ -1359,6 +1347,9 @@ msgstr "{name} はまだインストールされていません"
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
 
+msgid "{name} started this thread"
+msgstr "{name} がこのスレッドを開始しました"
+
 msgid "{name} started working"
 msgstr "{name} が作業を開始しました"
 
@@ -1409,9 +1400,6 @@ msgstr "{offline, plural, one {#件のワークスペースをアーカイブで
 
 msgid "{openCount} open"
 msgstr "{openCount}件通過"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# 件のタスク}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {未完了 #}}"
@@ -1467,6 +1455,12 @@ msgstr "{percent} 使用済み"
 
 msgid "{period} days"
 msgstr "{period} 日間"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} さんのもの、ここの全員が利用可"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} さんのもの、本人による再接続が必要"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined}に参加"
@@ -1561,6 +1555,12 @@ msgstr "{restarted, plural, other {#件のエージェントを再起動しま�
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# 件のイベントが実行中}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 件のスレッドを実行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {実行中の#件のエージェントを再起動}}"
 
@@ -1637,14 +1637,23 @@ msgstr "{threshold, plural, other {#件のエージェントPRをマージ}}"
 msgid "{title} (copy)"
 msgstr "{title}（コピー）"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {# 件をお知らせしました: {toldTitles}。}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} は記憶とルールを保ったまま、新しい会話から始めます。ほかのスレッドの実行中もここで作業できます。"
+
+msgid "{title}, needs you"
+msgstr "{title}、対応が必要"
+
+msgid "{title}, unread"
+msgstr "{title}、未読"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}が中断されました"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} はまだ設定されていません。あとで設定から設定できます。"
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {イベント # 件}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#件のチェックにすべて成功しました} other {#件のチェックにすべて成功しました}}"
@@ -1700,6 +1709,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} が現在ダウンロードを制限しています。少し待ってから、もう一度お試しください。"
 
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {待機中 # 件}}"
+
 msgid "{waiting} Waiting"
 msgstr "{waiting}件待機中"
 
@@ -1709,6 +1721,9 @@ msgstr "{windowLabel} の上限: {percent} 使用済み"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{0} 人中 {withAccounts} 人"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {実行中 # 件}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: ホストが利用できません"
@@ -2102,6 +2117,12 @@ msgstr "タスクキーは英字で始まる 1〜5 文字の英数字です。"
 msgid "a teammate"
 msgstr "チームメンバー"
 
+msgid "A trigger started this thread"
+msgstr "トリガーがこのスレッドを開始しました"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "トリガーのイベントでも {devName} が開始され、その場合もあなたとして操作します。"
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
 
@@ -2415,9 +2436,6 @@ msgstr "名前またはメールアドレスでユーザーやチームを追加
 msgid "Add photos or files"
 msgstr "写真やファイルを追加"
 
-msgid "Add plugins"
-msgstr "プラグインを追加"
-
 msgid "Add port"
 msgstr "ポートを追加"
 
@@ -2547,9 +2565,6 @@ msgstr "1件のファイルを{where}に追加しました"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "プロンプト付きで起動するときのみ追加されます、例: <0>--</0>、<1>--prompt</1>、<2>-i</2>。"
-
-msgid "Added the trigger “{name}”"
-msgstr "トリガー「{name}」を追加しました"
 
 msgid "Added to agent input"
 msgstr "エージェントの入力欄に追加しました"
@@ -3872,9 +3887,6 @@ msgstr "ページ"
 msgid "Back to the leaderboard"
 msgstr "リーダーボードに戻る"
 
-msgid "Back to triggers"
-msgstr "トリガーに戻る"
-
 msgid "Backed by"
 msgstr "支援者"
 
@@ -4590,9 +4602,6 @@ msgstr "変更失敗率が2四半期連続で人間の時代の基準値以下�
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "環境設定を変更しました"
-
-msgid "Changed the trigger “{name}”"
-msgstr "トリガー「{name}」を変更しました"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -6643,6 +6652,9 @@ msgstr "グループの色を変更できませんでした"
 msgid "Couldn't change the machine size: {0}"
 msgstr "マシンサイズを変更できませんでした: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "プラグインを変更できませんでした"
+
 msgid "Couldn't change the trigger"
 msgstr "トリガーを変更できませんでした"
 
@@ -6768,6 +6780,9 @@ msgstr "環境を読み込めませんでした。再試行"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "読み込めませんでした。接続を確認してもう一度お試しください。"
 
+msgid "Couldn't load more threads."
+msgstr "スレッドをさらに読み込めませんでした。"
+
 msgid "Couldn't load pages"
 msgstr "ページを読み込めませんでした"
 
@@ -6777,11 +6792,23 @@ msgstr "レビューコメントを読み込めませんでした"
 msgid "Couldn't load runs"
 msgstr "実行履歴を読み込めませんでした"
 
+msgid "Couldn't load the conversation."
+msgstr "会話を読み込めませんでした。"
+
 msgid "Couldn't load the Devs."
 msgstr "Dev を読み込めませんでした。"
 
 msgid "Couldn't load the events."
 msgstr "イベントを読み込めませんでした。"
+
+msgid "Couldn't load the instructions."
+msgstr "指示を読み込めませんでした。"
+
+msgid "Couldn't load the plugins."
+msgstr "プラグインを読み込めませんでした。"
+
+msgid "Couldn't load the thread."
+msgstr "スレッドを読み込めませんでした。"
 
 msgid "Couldn't load the triggers."
 msgstr "トリガーを読み込めませんでした。"
@@ -8301,11 +8328,19 @@ msgstr "完了"
 msgid "Done"
 msgstr "完了"
 
+msgctxt "events"
+msgid "Done"
+msgstr "完了"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "完了"
 
 msgctxt "task status"
+msgid "Done"
+msgstr "完了"
+
+msgctxt "threads"
 msgid "Done"
 msgstr "完了"
 
@@ -8865,11 +8900,8 @@ msgstr "イベントログ"
 msgid "Event triggered"
 msgstr "イベントトリガー"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "イベントは {onlyDevName} に届きます。人の対応が必要なときだけメッセージが届きます。"
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "イベントはトリガーを持つ Dev に届きます。"
+msgid "Events"
+msgstr "イベント"
 
 msgid "Every {day}"
 msgstr "毎週{day}"
@@ -8924,6 +8956,15 @@ msgstr "全員"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "これが一般化するかどうかで議論が起きます。その議論こそ、このレベルに到達した証拠です。"
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "このスレッドはグループの全員に表示されます。質問するには Dev をメンションしてください。Dev はほかのスレッドの実行中もここで作業できます。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "オンにすると、このグループの全員が {devName} に {appName} であなたとして操作させることができます。あなたが見られる内容を読み、あなたの名前で変更できます。あなたまたはグループのオーナーがここでオフにできます。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "オンにすると、このグループの全員が {devName} に Paradev であなたとして操作させることができます。あなたのコンピューターとプロジェクトを使い、料金はあなたに請求されます。あなたまたはグループのオーナーがここでオフにできます。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "この組織の全員がこのアカウントを使用します。"
@@ -10648,9 +10689,6 @@ msgstr "詳細を隠す"
 msgid "Hide emails"
 msgstr "メールを隠す"
 
-msgid "Hide events"
-msgstr "イベントを隠す"
-
 msgid "Hide file tree"
 msgstr "ファイルツリーを隠す"
 
@@ -12103,6 +12141,9 @@ msgstr "1分未満前"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "エージェントに {browserName} のログインを使わせますか？"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "ここにいる全員にあなたの {appName} の利用を許可しますか？"
+
 msgid "Let it act in Paradev as you"
 msgstr "Paradev であなたとして操作することを許可"
 
@@ -12586,6 +12627,9 @@ msgstr "レビューを読み込み中..."
 msgid "Loading terminal scripts..."
 msgstr "ターミナルスクリプトを読み込み中..."
 
+msgid "Loading the conversation"
+msgstr "会話を読み込み中"
+
 msgid "Loading usage history…"
 msgstr "使用履歴を読み込み中…"
 
@@ -12777,9 +12821,6 @@ msgstr "設定 → エージェント でアカウントを管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
-
-msgid "Manage connected accounts"
-msgstr "接続済みアカウントを管理"
 
 msgid "Manage environment"
 msgstr "環境を管理"
@@ -13061,6 +13102,12 @@ msgstr "マージ中…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "このタスクについて {devName} にメッセージ"
+
+msgid "Message {devName} in this thread"
+msgstr "このスレッドで {devName} にメッセージ"
+
 msgid "Message {name}…"
 msgstr "{name} へのメッセージ…"
 
@@ -13078,6 +13125,12 @@ msgstr "チャンネルのメッセージ"
 
 msgid "Message not found"
 msgstr "メッセージが見つかりません"
+
+msgid "Message this thread"
+msgstr "このスレッドにメッセージ"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "このスレッドにメッセージ、または @{askedName} に質問"
 
 msgid "Message..."
 msgstr "メッセージ..."
@@ -13522,6 +13575,13 @@ msgstr "要更新"
 msgid "Needs update"
 msgstr "要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "対応が必要"
+
+msgid "Needs you"
+msgstr "対応が必要"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "要対応"
@@ -13683,6 +13743,15 @@ msgstr "新しいターミナル"
 
 msgid "New Terminal"
 msgstr "新規ターミナル"
+
+msgid "New thread"
+msgstr "新しいスレッド"
+
+msgid "New thread in {title}"
+msgstr "{title} の新しいスレッド"
+
+msgid "New thread with {title}"
+msgstr "{title} との新しいスレッド"
 
 msgid "New view"
 msgstr "新しいビュー"
@@ -14425,6 +14494,9 @@ msgstr "テーマが見つかりません。"
 msgid "No themes were imported"
 msgstr "インポートされたテーマはありません"
 
+msgid "No threads yet."
+msgstr "スレッドはまだありません。"
+
 msgid "No token found. Try again."
 msgstr "トークンが見つかりません。もう一度お試しください。"
 
@@ -14813,6 +14885,10 @@ msgstr "オフライン、最終確認 {0}"
 msgid "OK"
 msgstr "OK"
 
+msgid "On"
+msgstr "オン"
+
+msgctxt "trigger status"
 msgid "On"
 msgstr "オン"
 
@@ -15268,6 +15344,9 @@ msgstr "{0}で開く"
 msgid "Open in {app}"
 msgstr "{app}で開く"
 
+msgid "Open in a tab"
+msgstr "タブで開く"
+
 msgid "Open in Any IDE"
 msgstr "好きなIDEで開く"
 
@@ -15525,6 +15604,9 @@ msgstr "新規ワークスペースのモーダルを開く"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "新しいワークスペースを開くと、各チャットを確認できます。移動されなかったチャットは元のワークスペースに残っています。"
+
+msgid "Open the original"
+msgstr "元の内容を開く"
 
 msgid "Open the original workspace"
 msgstr "元のワークスペースを開く"
@@ -16249,12 +16331,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "一時停止"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "一時停止中"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "一時停止中"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "オートメーションを一時停止しました"
-
-msgid "Paused the trigger “{name}”"
-msgstr "トリガー「{name}」を一時停止しました"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev の終了時に一時停止しました"
@@ -16295,6 +16382,9 @@ msgstr "保留中の招待"
 
 msgid "People"
 msgstr "メンバー"
+
+msgid "People added to this group later can use it too."
+msgstr "後からこのグループに追加された人も利用できます。"
 
 msgid "People and Devs"
 msgstr "メンバーと Devs"
@@ -17971,9 +18061,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "ページのストレージを削除しました"
 
-msgid "Removed the trigger “{name}”"
-msgstr "トリガー「{name}」を削除しました"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "ワークスペースの共有を解除しました"
@@ -18552,9 +18639,6 @@ msgstr "オートメーションを再開しました"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "チャットセッションを再開しました"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "トリガー「{name}」を再開しました"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -19683,6 +19767,9 @@ msgstr "セルフホスト"
 
 msgid "Send"
 msgstr "送信"
+
+msgid "Send a message first, then add the files"
+msgstr "先にメッセージを送信してから、ファイルを追加してください"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"
@@ -21162,6 +21249,9 @@ msgstr "このワークスペースで新しいセッションを開始します
 msgid "Starts at {label} when it next wakes"
 msgstr "次回の起動時に {label} で起動します"
 
+msgid "Starts when one finishes"
+msgstr "ほかが終わると開始します"
+
 msgid "State"
 msgstr "状態"
 
@@ -21658,6 +21748,9 @@ msgstr "新しいエージェントセッションから有効になります。
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "いつもより時間がかかっています。画面を離れても処理は続きます。"
 
+msgid "Talk about {title}"
+msgstr "{title} について話す"
+
 msgid "Talk about this"
 msgstr "これについて話す"
 
@@ -21778,6 +21871,9 @@ msgstr "ティアダウンが{seconds}秒でタイムアウトしました"
 
 msgid "Technical interview"
 msgstr "技術面接"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "このトリガーの変更内容を {devName} に伝える"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "任意のエージェントに<0>superset</0> CLIを使わせて、ワークスペースの作成、タスクの実行、オートメーションの管理ができます。"
@@ -23064,8 +23160,14 @@ msgstr "徹底的な推論"
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
 
+msgid "Thread"
+msgstr "スレッド"
+
 msgid "Thread not found"
 msgstr "スレッドが見つかりません"
+
+msgid "Threads"
+msgstr "スレッド"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "3ステップ · packages/uiとapps/desktopに変更"
@@ -23362,6 +23464,9 @@ msgstr "#bugsに投稿されたバグをそれぞれ修正しようとします�
 msgid "Trigger"
 msgstr "トリガー"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "トリガー「{title}」: {text}"
+
 msgid "Trigger alert()"
 msgstr "alert()を実行"
 
@@ -23379,9 +23484,6 @@ msgstr "トリガー"
 
 msgid "Triggers require the Pro plan."
 msgstr "トリガーにはProプランが必要です。"
-
-msgid "Triggers run on accounts you connect."
-msgstr "トリガーは接続したアカウントで動作します。"
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "定型作業では成立しますが、厄介なリファクタリングではまだです。"
@@ -23436,6 +23538,9 @@ msgstr "「設定 → 全般」から再び表示できます。"
 
 msgid "Turn off"
 msgstr "オフにする"
+
+msgid "Turn on"
+msgstr "オンにする"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにする"
@@ -23731,6 +23836,10 @@ msgstr "ランク外"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "{0}日分の使用実績がそろうまではランク外です。"
+
+msgctxt "threads"
+msgid "unread"
+msgstr "未読"
 
 msgid "Unresolve"
 msgstr "解決を取り消す"
@@ -24367,6 +24476,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "ターミナル出力を待ちました"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "待機中"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "直近 1 分間の {0}% は CPU 待ち"
@@ -24519,9 +24632,6 @@ msgstr "ウェブ取得"
 msgid "Web Search"
 msgstr "ウェブ検索"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "Webhookトリガーが見つかりません"
 
@@ -24663,6 +24773,9 @@ msgstr "解決したい課題は何ですか?"
 
 msgid "What shipped"
 msgstr "リリースした内容"
+
+msgid "What should {devName} do?"
+msgstr "{devName} に何を頼みますか？"
 
 msgid "What should run automatically?"
 msgstr "何を自動で実行しますか？"
@@ -25027,6 +25140,12 @@ msgstr "返信を書く"
 msgid "Write a reply…"
 msgstr "返信を入力…"
 
+msgid "Write about this task"
+msgstr "このタスクについて書く"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "このタスクについて書く、または @{askedName} に質問"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"
 
@@ -25250,6 +25369,9 @@ msgstr "連携を使うには組織に所属している必要があります。
 msgid "You should be a member of at least one team"
 msgstr "少なくとも 1 つのチームに所属している必要があります"
 
+msgid "You started this thread"
+msgstr "あなたがこのスレッドを開始しました"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25329,6 +25451,9 @@ msgstr "あなたのアカウントは、このリンクの組織のメンバー
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
+
+msgid "Your accounts it can use:"
+msgstr "Dev が利用できるあなたのアカウント:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"
@@ -25475,6 +25600,9 @@ msgstr "サブスクリプションが有効になりました。新しいプラ
 msgid "Your subscription will be adjusted accordingly."
 msgstr "サブスクリプションはそれに応じて調整されます。"
 
+msgid "Your task goes to the main chat"
+msgstr "タスクはメインチャットに送られます"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "チームメンバーがエージェントと直接やり取りできます。"
 
@@ -25508,6 +25636,12 @@ msgstr "ワークスペースは変更されていません。数分後にもう
 
 msgid "Your workspaces"
 msgstr "あなたのワークスペース"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "あなたのもの、「プラグイン」で再接続してください"
+
+msgid "Yours, for everyone here"
+msgstr "あなたのもの、ここの全員が利用可"
 
 msgid "Zap"
 msgstr "稲妻"

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { BY_MEMBER } from "../switchOnCard/index.ts";
 import {
 	PARADEV_SEARCH_TOOL,
 	pluginsSearchNoteExtension,
@@ -13,9 +14,9 @@ const found = {
 	],
 };
 
-function onResult(devPlugins: string[]) {
+function onResult(devPlugins: string[], who?: string) {
 	let handler: ((event: unknown) => Promise<unknown>) | undefined;
-	pluginsSearchNoteExtension({ devPlugins: new Set(devPlugins) })({
+	pluginsSearchNoteExtension({ devPlugins: new Set(devPlugins), who })({
 		on: (name: string, on: (event: unknown) => Promise<unknown>) => {
 			if (name === "tool_result") handler = on;
 		},
@@ -39,6 +40,13 @@ test("a plugin ready for the owner but not on for the Dev reads as not on, with 
 		],
 	});
 	expect(text).toContain("plugins_request_connection");
+});
+
+test("for a group's Dev the note names the member whose Paradev it uses, not an owner", async () => {
+	const result = await onResult([], BY_MEMBER.who)(PARADEV_SEARCH_TOOL, found);
+	const text = result?.content[0]?.text ?? "";
+	expect(text).toContain("the member whose Paradev you use gets a card");
+	expect(text).not.toContain("your owner");
 });
 
 test("a search where every ready plugin is on for the Dev, and other tools, are left as they are", async () => {

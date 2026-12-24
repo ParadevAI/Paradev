@@ -1,1 +1,1 @@
-export { chatDraft, keepChatDraft } from "./chatDrafts";
+export { chatDraft, keepChatDraft, moveChatDraft } from "./chatDrafts";

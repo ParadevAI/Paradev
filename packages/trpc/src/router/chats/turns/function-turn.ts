@@ -29,6 +29,9 @@ import {
 import type { PluginReader } from "@superset/dev-runtime/skills";
 import { syncBoxSkills } from "@superset/dev-runtime/skills";
 import { eq } from "drizzle-orm";
+import { controlsThreads, stepThreads } from "../threads/control";
+import { eventSteering, takesEvents } from "../threads/eventQueue";
+import { messageSteering, takesMessages } from "../threads/messageSteering";
 import { backgroundHost } from "./background-host";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
@@ -42,6 +45,7 @@ import {
 	boxForFunctionTurn,
 	ensureBox,
 	functionTurnInput,
+	joinedMessage,
 	postedInTurn,
 	settleFunctionTurn,
 	type TurnDeps,
@@ -135,14 +139,19 @@ export async function runFunctionStep(
 	const claims: BoxClaims = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
+		threadId: turn.threadId,
 		userId: started.userId,
 		turnId,
 	};
 	const checks = turnChecks(turnId, claims, now);
 	checks.readAhead();
-	const chat = { agentId: turn.agentId, groupId: turn.groupId };
+	const chat = {
+		agentId: turn.agentId,
+		groupId: turn.groupId,
+		threadId: turn.threadId,
+	};
 	// A session whose log was deleted is replaced: the turn starts a new one from the chat's recent messages.
-	const opened = openSession(turn.agentId, turn.groupId).then(async (row) => {
+	const opened = openSession(turn.agentId, turn).then(async (row) => {
 		try {
 			return { session: row, logged: await fn.sessionLog(row.id).read() };
 		} catch (error) {
@@ -173,22 +182,29 @@ export async function runFunctionStep(
 	const readHost = devBoxClient(deps, turn.agentId, () =>
 		ensureNamedBox(turn.agentId),
 	);
-	const [{ session, logged }, { definition, store, files }] = await Promise.all(
-		[
-			opened,
-			resolveTurnDev(
-				{ devId: turn.agentId, turnId, turn },
-				{
-					readFiles: async () =>
-						readAgentFiles(readHost, {
-							chatId: turn.groupId,
-							maxBytes: AGENT_FILE_MAX_BYTES,
-						}),
-					readPlugin: fn.readPlugin,
-				},
-			),
-		],
-	);
+	const [
+		{ session, logged },
+		{ definition, store, files },
+		withThreads,
+		takes,
+		joinable,
+	] = await Promise.all([
+		opened,
+		resolveTurnDev(
+			{ devId: turn.agentId, turnId, turn },
+			{
+				readFiles: async () =>
+					readAgentFiles(readHost, {
+						chatId: turn.groupId,
+						maxBytes: AGENT_FILE_MAX_BYTES,
+					}),
+				readPlugin: fn.readPlugin,
+			},
+		),
+		controlsThreads(deps, turn),
+		takesEvents(turn),
+		takesMessages(turn),
+	]);
 	const sessionLog = fn.sessionLog(session.id);
 	const fresh = isFresh(logged);
 	const resumed = hasInput(logged, turnId);
@@ -253,7 +269,9 @@ export async function runFunctionStep(
 			models.map(({ model, ...usage }) => recordUsage(claims, model, usage)),
 		);
 	};
-	const prompt = stepPrompt(definition, agentFileReader(files));
+	const prompt = stepPrompt(definition, agentFileReader(files), {
+		controlsThreads: withThreads,
+	});
 	const rollOver = async (reason: RolloverReason, entries: unknown[]) => {
 		const handover =
 			reason === "overflow"
@@ -273,6 +291,7 @@ export async function runFunctionStep(
 	const scope = {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
+		threadId: turn.threadId,
 		turnId,
 		sessionId: session.id,
 	};
@@ -306,7 +325,8 @@ export async function runFunctionStep(
 		rows: logged,
 		box,
 		chatActions: stepChatActions(claims, {
-			reportsEvent: turn.automationRunId !== null,
+			reportsEvent: turn.automationRunId !== null || takes,
+			...(withThreads ? { threads: stepThreads(deps, claims) } : {}),
 		}),
 		chatSearch: stepChatSearch(claims),
 		background: withHelpers(
@@ -321,6 +341,18 @@ export async function runFunctionStep(
 		canBackground,
 		model: await fn.model(definition),
 		budgetMs: fn.budgetMs,
+		...(takes
+			? {
+					steering: eventSteering(deps, turn, logged),
+				}
+			: {}),
+		...(joinable
+			? {
+					steering: messageSteering(deps, turn, logged, (message) =>
+						joinedMessage({ ...turn, ...message }, turn.startedAt ?? now()),
+					),
+				}
+			: {}),
 		runLimits: { modelCalls: Number.POSITIVE_INFINITY, untilMs },
 		...(apps ? { apps } : {}),
 		skills: store,

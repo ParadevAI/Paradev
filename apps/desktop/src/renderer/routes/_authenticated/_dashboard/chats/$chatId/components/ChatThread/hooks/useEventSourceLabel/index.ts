@@ -1,1 +1,0 @@
-export { useEventSourceLabel } from "./useEventSourceLabel";

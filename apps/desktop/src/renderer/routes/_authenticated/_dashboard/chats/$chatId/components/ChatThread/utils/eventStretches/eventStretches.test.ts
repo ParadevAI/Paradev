@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { EventStatus, Message, ThreadItem } from "@superset/chats-core";
+import type {
+	EventStatus,
+	Message,
+	ThreadItem,
+	ThreadStatus,
+} from "@superset/chats-core";
 import { eventCounts, foldEventStretches } from "./eventStretches";
 
 const at = (minute: number) =>
@@ -10,22 +15,20 @@ const event = (
 	minute: number,
 	fields: {
 		devId?: string;
-		source?: string;
 		status?: EventStatus;
-		title?: string;
 	} = {},
 ): Message => ({
 	id,
 	chatId: "g1",
 	authorId: null,
 	authorDevId: fields.devId ?? "d1",
-	text: fields.title ?? id,
+	text: id,
 	at: at(minute),
 	event: {
 		automationId: "a1",
 		automationName: "Triage",
-		source: fields.source ?? "linear",
-		title: fields.title ?? id,
+		source: "linear",
+		title: id,
 		url: null,
 		at: at(minute),
 	},
@@ -59,7 +62,7 @@ const shape = (items: ThreadItem[]) =>
 	);
 
 describe("foldEventStretches", () => {
-	test("two or more events of one Dev in a row fold into one stretch; a lone event stays a message", () => {
+	test("events of one Dev in a row fold into one stretch, and so does a lone event", () => {
 		expect(
 			shape([
 				row(event("e1", 1)),
@@ -68,7 +71,7 @@ describe("foldEventStretches", () => {
 				row(said("hi", 4)),
 				row(event("e4", 5)),
 			]),
-		).toEqual(["stretch:e1,e2,e3", "hi", "e4"]);
+		).toEqual(["stretch:e1,e2,e3", "hi", "stretch:e4"]);
 	});
 
 	test("another message or another Dev's event ends a stretch", () => {
@@ -81,7 +84,7 @@ describe("foldEventStretches", () => {
 				row(said("reply", 5, "d2")),
 				row(event("x3", 6, { devId: "d2" })),
 			]),
-		).toEqual(["stretch:e1,e2", "stretch:x1,x2", "reply", "x3"]);
+		).toEqual(["stretch:e1,e2", "stretch:x1,x2", "reply", "stretch:x3"]);
 	});
 
 	test("a time line inside a stretch folds in with it; a new day ends it", () => {
@@ -97,49 +100,70 @@ describe("foldEventStretches", () => {
 		).toEqual(["stretch:e1,e2", "day", "stretch:e3,e4"]);
 	});
 
-	test("the Dev's messages around events open and end their own runs", () => {
+	test("the Dev's messages around events and trigger notes open and end their own runs", () => {
+		const note: Message = {
+			...said("note", 4, "d1"),
+			automationChange: {
+				automationId: "a1",
+				name: "Triage",
+				action: "created",
+				triggers: [],
+				labels: {},
+			},
+		};
 		const rows = foldEventStretches([
 			row(said("before", 1, "d1"), true, false),
 			row(event("e1", 2), false, false),
-			row(said("after", 3, "d1"), false, true),
+			row(said("between", 3, "d1"), false, false),
+			row(note, false, false),
+			row(said("after", 5, "d1"), false, false),
+			row(said("last", 6, "d1"), false, true),
 		]);
 		expect(
-			rows.map((r) => (r.kind === "message" ? [r.first, r.last] : r.kind)),
+			rows.flatMap((r) =>
+				r.kind === "message" ? [[r.message.id, r.first, r.last]] : [],
+			),
 		).toEqual([
-			[true, true],
-			[true, true],
-			[true, true],
+			["before", true, true],
+			["between", true, true],
+			["note", false, false],
+			["after", true, false],
+			["last", false, true],
 		]);
 	});
 });
 
 describe("eventCounts", () => {
-	test("counts by source, most first, and by what the Dev did", () => {
-		const counts = eventCounts([
-			event("e1", 1, { source: "sentry", status: "did" }),
-			event("e2", 2, {
-				source: "linear",
-				status: "told",
-				title: "Checkout fails for EU cards",
-			}),
-			event("e3", 3, { source: "linear", status: "skipped" }),
-			event("e4", 4, { source: "linear", status: "failed" }),
-			event("e5", 5, { source: "sentry" }),
-			event("e6", 6, { source: "linear", status: "skipped" }),
-		]);
-		expect(counts).toEqual({
-			total: 6,
-			bySource: [
-				{ source: "linear", count: 4 },
-				{ source: "sentry", count: 2 },
-			],
-			told: [expect.objectContaining({ id: "e2" })],
-			did: 1,
-			skipped: 2,
-			failed: 1,
+	test("an event that needed nothing is handled; one the chat was told about is only in the total", () => {
+		expect(
+			eventCounts([
+				event("e1", 1, { status: "did" }),
+				event("e2", 2, { status: "told" }),
+				event("e3", 3, { status: "skipped" }),
+				event("e4", 4, { status: "failed" }),
+				event("e5", 5),
+			]),
+		).toEqual({
+			total: 5,
+			handled: 2,
 			working: 1,
-			from: at(1),
-			to: at(6),
+			waiting: 0,
+			failed: 1,
 		});
+	});
+
+	test("an open event is counted by what its thread waits for; one that needs a person, or stopped, is only in the total", () => {
+		const statuses: Record<string, ThreadStatus> = {
+			e1: "running",
+			e2: "waiting",
+			e3: "needsYou",
+			e5: "done",
+		};
+		expect(
+			eventCounts(
+				[1, 2, 3, 4, 5].map((n) => event(`e${n}`, n)),
+				({ id }) => statuses[id] ?? null,
+			),
+		).toEqual({ total: 5, handled: 0, working: 2, waiting: 1, failed: 0 });
 	});
 });

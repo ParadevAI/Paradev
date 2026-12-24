@@ -1,28 +1,20 @@
-import type { Message, ThreadItem } from "@superset/chats-core";
+import type { Message, ThreadItem, ThreadStatus } from "@superset/chats-core";
 
 export interface EventCounts {
 	total: number;
-	/** How many came from each source, most first. */
-	bySource: { source: string; count: number }[];
-	/** The events the Dev told the chat about: each needs a person. */
-	told: Message[];
-	did: number;
-	skipped: number;
-	failed: number;
+	handled: number;
 	/** Still being worked on. */
 	working: number;
-	/** ISO times of the first and the last event. */
-	from: string;
-	to: string;
+	/** Its thread starts when another finishes. */
+	waiting: number;
+	failed: number;
 }
 
-/** A run of event messages from one Dev with no other message between them, shown as one summary. */
 export interface EventStretch {
 	kind: "eventStretch";
 	key: string;
 	devId: string;
 	events: Message[];
-	counts: EventCounts;
 }
 
 export type ThreadRow = ThreadItem | EventStretch;
@@ -32,38 +24,41 @@ type MessageItem = Extract<ThreadItem, { kind: "message" }>;
 const isEvent = (item: ThreadItem | undefined): item is MessageItem =>
 	item?.kind === "message" && !!item.message.event;
 
-export function eventCounts(events: Message[]): EventCounts {
-	const bySource = new Map<string, number>();
-	const counts = {
-		told: [] as Message[],
-		did: 0,
-		skipped: 0,
-		failed: 0,
-		working: 0,
-	};
-	for (const message of events) {
-		const source = message.event?.source ?? "";
-		bySource.set(source, (bySource.get(source) ?? 0) + 1);
-		const status = message.eventStatus;
-		if (status === "told") counts.told.push(message);
-		else if (status) counts[status] += 1;
-		else counts.working += 1;
-	}
+/**
+ * An event the Dev told the chat about is only in the total: the Dev's own message says the rest. So is one whose
+ * thread waits for a person, or has nothing at work any more.
+ */
+export function eventCounts(
+	events: Message[],
+	threadStatusOf: (event: Message) => ThreadStatus | null = () => null,
+): EventCounts {
+	const count = (...statuses: Message["eventStatus"][]) =>
+		events.filter(({ eventStatus }) => statuses.includes(eventStatus)).length;
+	const open = events
+		.filter(({ eventStatus }) => !eventStatus)
+		.map(threadStatusOf);
+	const waiting = open.filter((status) => status === "waiting").length;
+	const working = open.filter(
+		(status) => status === null || status === "running",
+	).length;
 	return {
 		total: events.length,
-		bySource: [...bySource]
-			.map(([source, count]) => ({ source, count }))
-			.sort((a, b) => b.count - a.count),
-		...counts,
-		from: events[0]?.at ?? "",
-		to: events.at(-1)?.at ?? "",
+		handled: count("did", "skipped"),
+		working,
+		waiting,
+		failed: count("failed"),
 	};
 }
 
+/** A note in the middle of the thread, so no bubble's run goes through it. */
+const isCentred = (row: ThreadRow | undefined) =>
+	row?.kind === "eventStretch" ||
+	(row?.kind === "message" && !!row.message.automationChange);
+
 /**
- * Folds each run of two or more event messages from one Dev into one stretch. A time line between two of its events
- * folds in with them; a new day, another message or another Dev's event ends it. An event is never part of a run of
- * bubbles, so the Dev's messages around it open and end their own.
+ * Folds each run of event messages from one Dev into one stretch. A time line between two of its events folds in with
+ * them; a new day, another message or another Dev's event ends it. The Dev's messages around a stretch, or around the
+ * note of a trigger change, open and end their own runs of bubbles.
  */
 export function foldEventStretches(items: ThreadItem[]): ThreadRow[] {
 	const rows: ThreadRow[] = [];
@@ -86,31 +81,21 @@ export function foldEventStretches(items: ThreadItem[]): ThreadRow[] {
 			next += 1;
 			end = next;
 		}
-		rows.push(
-			events.length > 1
-				? {
-						kind: "eventStretch",
-						key: `events-${item.key}`,
-						devId: devId ?? "",
-						events,
-						counts: eventCounts(events),
-					}
-				: { ...item, first: true, last: true },
-		);
+		rows.push({
+			kind: "eventStretch",
+			key: `events-${item.key}`,
+			devId: devId ?? "",
+			events,
+		});
 		i = end;
 	}
-	return rows.map((row, index) => {
-		if (row.kind !== "message") return row;
-		const before = rows[index - 1];
-		const after = rows[index + 1];
-		const eventBefore = before?.kind === "eventStretch" || isEvent(before);
-		const eventAfter = after?.kind === "eventStretch" || isEvent(after);
-		return eventBefore || eventAfter
+	return rows.map((row, index) =>
+		row.kind === "message"
 			? {
 					...row,
-					first: row.first || eventBefore,
-					last: row.last || eventAfter,
+					first: row.first || isCentred(rows[index - 1]),
+					last: row.last || isCentred(rows[index + 1]),
 				}
-			: row;
-	});
+			: row,
+	);
 }

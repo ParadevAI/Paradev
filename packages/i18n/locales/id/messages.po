@@ -153,14 +153,6 @@ msgstr "{0, plural, one {# komentar} other {# komentar}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# Commit} other {# Commit}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# tidak dapat diselesaikan.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {# peristiwa masuk: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# tema yang ada diperbarui} other {# tema yang ada diperbarui}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {# label}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# login}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# tidak memerlukan apa pun.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {# sesi berjalan} other {# sesi berjalan}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# dilewati} other {# dilewati}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# masih berjalan.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {Diff dipotong — # baris lagi ada di host} other {Diff
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Gagal menutup # port} other {Gagal menutup # port}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {Menangani # sendiri.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.} other {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya tetap ada.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {Jalankan # Workspace} other {Jalankan # Workspace}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Tampilkan # baris lagi} other {Tampilkan # baris lagi}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {Tampilkan semua # peristiwa}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} sedang bekerja…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} menambahkan pemicu: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} mengubah pemicu: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} menjeda pemicu: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} menghapus pemicu: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} melanjutkan pemicu: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} mulai sekarang dan mengingatkan Anda saat itu"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {# ditangani}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# baris tersembunyi} other {# baris tersembunyi}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} mnt {rest} dtk"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {# lainnya}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
-
-msgid "{n} from {from}"
-msgstr "{n} dari {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} terlalu lama untuk chat"
@@ -1296,8 +1284,8 @@ msgstr "Akun {name}"
 msgid "{name} asks"
 msgstr "{name} bertanya"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} milik grup dan tidak memakai plugin siapa pun."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} milik grup. Nyalakan salah satu plugin Anda, dan semua orang di sini dapat meminta {name} bertindak sebagai Anda di sana."
 
 msgid "{name} can't take messages now."
 msgstr "{name} tidak dapat menerima pesan sekarang."
@@ -1359,6 +1347,9 @@ msgstr "{name} belum terpasang"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} memulai thread ini"
+
 msgid "{name} started working"
 msgstr "{name} mulai bekerja"
 
@@ -1409,9 +1400,6 @@ msgstr "{offline, plural, one {Tidak dapat mengarsipkan # workspace: host-nya of
 
 msgid "{openCount} open"
 msgstr "{openCount} terbuka"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# tugas}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {# terbuka}}"
@@ -1467,6 +1455,12 @@ msgstr "{percent} terpakai"
 
 msgid "{period} days"
 msgstr "{period} hari"
+
+msgid "{person}'s, for everyone here"
+msgstr "Milik {person}, untuk semua orang di sini"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Milik {person}, perlu dihubungkan lagi olehnya"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Bergabung {joined}"
@@ -1561,6 +1555,12 @@ msgstr "{restarted, plural, other {# agen dimulai ulang.}}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {Perubahan pada # file dibatalkan.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# peristiwa berjalan}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# thread berjalan}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {Mulai ulang # agen yang berjalan}}"
 
@@ -1637,14 +1637,23 @@ msgstr "{threshold, plural, other {# PR agen digabungkan}}"
 msgid "{title} (copy)"
 msgstr "{title} (salinan)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {Memberi tahu Anda tentang #: {toldTitles}.}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} menyimpan memori dan aturannya, dan memulai dengan percakapan bersih. Ia bisa bekerja di sini selagi thread lain berjalan."
+
+msgid "{title}, needs you"
+msgstr "{title}, membutuhkan Anda"
+
+msgid "{title}, unread"
+msgstr "{title}, belum dibaca"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} belum diatur. Anda bisa mengaturnya nanti di Pengaturan."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {# peristiwa}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Semua # check lulus} other {Semua # check lulus}}"
@@ -1700,6 +1709,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} sedang membatasi unduhan. Tunggu sebentar, lalu coba lagi."
 
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# menunggu}}"
+
 msgid "{waiting} Waiting"
 msgstr "{waiting} Menunggu"
 
@@ -1709,6 +1721,9 @@ msgstr "Batas {windowLabel}: {percent} terpakai"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} dari {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {# berjalan}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: host tidak tersedia"
@@ -2102,6 +2117,12 @@ msgstr "Kunci tugas terdiri dari 1 hingga 5 huruf atau angka dan diawali huruf."
 msgid "a teammate"
 msgstr "rekan tim"
 
+msgid "A trigger started this thread"
+msgstr "Pemicu memulai thread ini"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Event dari pemicu juga dapat memulai {devName}, dan saat itu Dev ini juga bertindak sebagai Anda."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Pengenal unik untuk organisasi Anda (dibuat otomatis dari nama)"
 
@@ -2415,9 +2436,6 @@ msgstr "Tambah orang atau tim berdasarkan nama atau email"
 msgid "Add photos or files"
 msgstr "Tambah foto atau file"
 
-msgid "Add plugins"
-msgstr "Tambahkan plugin"
-
 msgid "Add port"
 msgstr "Tambah port"
 
@@ -2547,9 +2565,6 @@ msgstr "Menambahkan 1 file ke {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "Pemicu “{name}” ditambahkan"
 
 msgid "Added to agent input"
 msgstr "Ditambahkan ke input agen"
@@ -3872,9 +3887,6 @@ msgstr "Kembali ke halaman"
 msgid "Back to the leaderboard"
 msgstr "Kembali ke papan peringkat"
 
-msgid "Back to triggers"
-msgstr "Kembali ke pemicu"
-
 msgid "Backed by"
 msgstr "Didukung oleh"
 
@@ -4590,9 +4602,6 @@ msgstr "Tingkat kegagalan perubahan sama atau di bawah baseline era manusia sela
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Konfigurasi environment diubah"
-
-msgid "Changed the trigger “{name}”"
-msgstr "Pemicu “{name}” diubah"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -6643,6 +6652,9 @@ msgstr "Tidak dapat mengubah warna grup"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Tidak dapat mengubah ukuran mesin: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Tidak dapat mengubah plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Tidak dapat mengubah pemicu"
 
@@ -6768,6 +6780,9 @@ msgstr "Gagal memuat environment. Coba lagi"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Tidak dapat memuat. Periksa koneksi Anda dan coba lagi."
 
+msgid "Couldn't load more threads."
+msgstr "Tidak dapat memuat thread lainnya."
+
 msgid "Couldn't load pages"
 msgstr "Tidak dapat memuat halaman"
 
@@ -6777,11 +6792,23 @@ msgstr "Tidak bisa memuat komentar review"
 msgid "Couldn't load runs"
 msgstr "Tidak dapat memuat run"
 
+msgid "Couldn't load the conversation."
+msgstr "Tidak dapat memuat percakapan."
+
 msgid "Couldn't load the Devs."
 msgstr "Tidak dapat memuat Dev."
 
 msgid "Couldn't load the events."
 msgstr "Tidak dapat memuat peristiwa."
+
+msgid "Couldn't load the instructions."
+msgstr "Tidak dapat memuat instruksi."
+
+msgid "Couldn't load the plugins."
+msgstr "Tidak dapat memuat plugin."
+
+msgid "Couldn't load the thread."
+msgstr "Tidak dapat memuat thread."
 
 msgid "Couldn't load the triggers."
 msgstr "Tidak dapat memuat pemicu."
@@ -8301,11 +8328,19 @@ msgstr "selesai"
 msgid "Done"
 msgstr "Selesai"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Selesai"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Selesai"
 
 msgctxt "task status"
+msgid "Done"
+msgstr "Selesai"
+
+msgctxt "threads"
 msgid "Done"
 msgstr "Selesai"
 
@@ -8865,11 +8900,8 @@ msgstr "Log peristiwa"
 msgid "Event triggered"
 msgstr "Dipicu event"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Peristiwa dikirim ke {onlyDevName}. Anda hanya dikirimi pesan saat seseorang dibutuhkan."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Peristiwa dikirim ke Dev pemilik pemicu."
+msgid "Events"
+msgstr "Peristiwa"
 
 msgid "Every {day}"
 msgstr "Setiap {day}"
@@ -8924,6 +8956,15 @@ msgstr "Semua orang"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Semua orang berdebat apakah ini bisa digeneralisasi. Perdebatan itu justru tanda bahwa levelnya sudah tercapai."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Semua orang di grup melihat thread ini. Sebut Dev untuk bertanya kepadanya. Ia bisa bekerja di sini selagi thread lain berjalan."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Semua orang di grup ini lalu dapat meminta {devName} bertindak sebagai Anda di {appName}: membaca yang dapat Anda lihat di sana dan membuat perubahan atas nama Anda. Anda atau pemilik grup dapat mematikannya di sini."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Semua orang di grup ini lalu dapat meminta {devName} bertindak sebagai Anda di Paradev: di komputer Anda, dalam proyek Anda, dan atas tagihan Anda. Anda atau pemilik grup dapat mematikannya di sini."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Semua orang di organisasi ini menggunakan akun ini."
@@ -10648,9 +10689,6 @@ msgstr "Sembunyikan Detail"
 msgid "Hide emails"
 msgstr "Sembunyikan email"
 
-msgid "Hide events"
-msgstr "Sembunyikan peristiwa"
-
 msgid "Hide file tree"
 msgstr "Sembunyikan pohon file"
 
@@ -12103,6 +12141,9 @@ msgstr "kurang dari semenit lalu"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Izinkan agen memakai login {browserName} Anda?"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "Izinkan semua orang di sini memakai {appName} Anda?"
+
 msgid "Let it act in Paradev as you"
 msgstr "Izinkan ia bertindak di Paradev atas nama Anda"
 
@@ -12586,6 +12627,9 @@ msgstr "Memuat review..."
 msgid "Loading terminal scripts..."
 msgstr "Memuat skrip terminal..."
 
+msgid "Loading the conversation"
+msgstr "Memuat percakapan"
+
 msgid "Loading usage history…"
 msgstr "Memuat riwayat penggunaan…"
 
@@ -12777,9 +12821,6 @@ msgstr "Kelola akun di Pengaturan → Agen"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
-
-msgid "Manage connected accounts"
-msgstr "Kelola akun terhubung"
 
 msgid "Manage environment"
 msgstr "Kelola environment"
@@ -13061,6 +13102,12 @@ msgstr "Melakukan merge…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Pesan untuk {devName} tentang tugas ini"
+
+msgid "Message {devName} in this thread"
+msgstr "Pesan untuk {devName} di thread ini"
+
 msgid "Message {name}…"
 msgstr "Pesan untuk {name}…"
 
@@ -13078,6 +13125,12 @@ msgstr "Pesan di channel"
 
 msgid "Message not found"
 msgstr "Pesan tidak ditemukan"
+
+msgid "Message this thread"
+msgstr "Pesan di thread ini"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Pesan di thread ini, atau tanya @{askedName}"
 
 msgid "Message..."
 msgstr "Pesan..."
@@ -13522,6 +13575,13 @@ msgstr "perlu diperbarui"
 msgid "Needs update"
 msgstr "Perlu diperbarui"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "membutuhkan Anda"
+
+msgid "Needs you"
+msgstr "Membutuhkan Anda"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Butuh Anda"
@@ -13683,6 +13743,15 @@ msgstr "Terminal baru"
 
 msgid "New Terminal"
 msgstr "Terminal Baru"
+
+msgid "New thread"
+msgstr "Thread baru"
+
+msgid "New thread in {title}"
+msgstr "Thread baru di {title}"
+
+msgid "New thread with {title}"
+msgstr "Thread baru dengan {title}"
 
 msgid "New view"
 msgstr "Tampilan baru"
@@ -14425,6 +14494,9 @@ msgstr "Tidak ada tema ditemukan."
 msgid "No themes were imported"
 msgstr "Tidak ada tema yang diimpor"
 
+msgid "No threads yet."
+msgstr "Belum ada thread."
+
 msgid "No token found. Try again."
 msgstr "Token tidak ditemukan. Coba lagi."
 
@@ -14813,6 +14885,10 @@ msgstr "offline, terlihat {0}"
 msgid "OK"
 msgstr "OK"
 
+msgid "On"
+msgstr "Nyala"
+
+msgctxt "trigger status"
 msgid "On"
 msgstr "Nyala"
 
@@ -15268,6 +15344,9 @@ msgstr "Buka di {0}"
 msgid "Open in {app}"
 msgstr "Buka di {app}"
 
+msgid "Open in a tab"
+msgstr "Buka di tab"
+
 msgid "Open in Any IDE"
 msgstr "Buka di IDE Mana Pun"
 
@@ -15525,6 +15604,9 @@ msgstr "Buka modal workspace baru"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Buka workspace baru untuk melihat setiap chat. Chat yang tidak dipindahkan masih ada di workspace asli."
+
+msgid "Open the original"
+msgstr "Buka aslinya"
 
 msgid "Open the original workspace"
 msgstr "Buka workspace asli"
@@ -16249,12 +16331,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Dijeda"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Dijeda"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomatisasi dijeda"
-
-msgid "Paused the trigger “{name}”"
-msgstr "Pemicu “{name}” dijeda"
 
 msgid "Paused when Paradev closed"
 msgstr "Dijeda saat Paradev ditutup"
@@ -16295,6 +16382,9 @@ msgstr "Undangan Tertunda"
 
 msgid "People"
 msgstr "Orang"
+
+msgid "People added to this group later can use it too."
+msgstr "Orang yang ditambahkan ke grup ini nanti juga dapat memakainya."
 
 msgid "People and Devs"
 msgstr "Orang dan Devs"
@@ -17971,9 +18061,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Penyimpanan halaman dihapus"
 
-msgid "Removed the trigger “{name}”"
-msgstr "Pemicu “{name}” dihapus"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "Berbagi workspace dihapus"
@@ -18552,9 +18639,6 @@ msgstr "Otomatisasi dilanjutkan"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sesi chat dilanjutkan"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "Pemicu “{name}” dilanjutkan"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -19683,6 +19767,9 @@ msgstr "Hosting mandiri"
 
 msgid "Send"
 msgstr "Kirim"
+
+msgid "Send a message first, then add the files"
+msgstr "Kirim pesan dulu, lalu tambahkan file"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Kirim undangan untuk bergabung ke {organizationName}. Kedaluwarsa dalam 48 jam."
@@ -21162,6 +21249,9 @@ msgstr "Memulai sesi baru di workspace ini"
 msgid "Starts at {label} when it next wakes"
 msgstr "Akan dimulai sebagai {label} saat aktif kembali"
 
+msgid "Starts when one finishes"
+msgstr "Dimulai saat yang lain selesai"
+
 msgid "State"
 msgstr "Status"
 
@@ -21658,6 +21748,9 @@ msgstr "Berlaku pada sesi agen yang baru."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Lebih lama dari biasanya. Prosesnya tetap jalan kalau Anda keluar."
 
+msgid "Talk about {title}"
+msgstr "Bicarakan {title}"
+
 msgid "Talk about this"
 msgstr "Bahas ini"
 
@@ -21778,6 +21871,9 @@ msgstr "Teardown kehabisan waktu setelah {seconds}d"
 
 msgid "Technical interview"
 msgstr "Wawancara teknis"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Beri tahu {devName} apa yang perlu diubah pada pemicu ini"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Minta agen mana pun memakai CLI <0>superset</0> untuk menjalankan workspace, run tugas, atau mengelola otomatisasi."
@@ -23064,8 +23160,14 @@ msgstr "Upaya penalaran menyeluruh"
 msgid "Thought for a few seconds"
 msgstr "Berpikir beberapa detik"
 
+msgid "Thread"
+msgstr "Thread"
+
 msgid "Thread not found"
 msgstr "Thread tidak ditemukan"
+
+msgid "Threads"
+msgstr "Thread"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tiga langkah · menyentuh packages/ui dan apps/desktop"
@@ -23362,6 +23464,9 @@ msgstr "Mencoba memperbaiki setiap bug yang diposting di #bugs."
 msgid "Trigger"
 msgstr "Pemicu"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "Pemicu “{title}”: {text}"
+
 msgid "Trigger alert()"
 msgstr "Picu alert()"
 
@@ -23379,9 +23484,6 @@ msgstr "Pemicu"
 
 msgid "Triggers require the Pro plan."
 msgstr "Pemicu memerlukan paket Pro."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Pemicu berjalan pada akun yang Anda hubungkan."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Berlaku untuk pekerjaan rutin, belum untuk refactor yang rumit."
@@ -23436,6 +23538,9 @@ msgstr "Anda dapat mengaktifkannya lagi di Pengaturan → Umum."
 
 msgid "Turn off"
 msgstr "Matikan"
+
+msgid "Turn on"
+msgstr "Nyalakan"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Aktifkan “Izinkan akses jarak jauh ke perangkat ini melalui relay”"
@@ -23731,6 +23836,10 @@ msgstr "Belum berperingkat"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Tanpa peringkat sampai ada {0} hari dengan penggunaan."
+
+msgctxt "threads"
+msgid "unread"
+msgstr "belum dibaca"
 
 msgid "Unresolve"
 msgstr "Buka lagi"
@@ -24367,6 +24476,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Selesai menunggu output terminal"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Menunggu"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Menunggu CPU {0}% dari menit terakhir"
@@ -24519,9 +24632,6 @@ msgstr "Pengambilan web"
 msgid "Web Search"
 msgstr "Pencarian web"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "Pemicu webhook tidak ditemukan"
 
@@ -24663,6 +24773,9 @@ msgstr "Masalah apa yang ingin Anda selesaikan?"
 
 msgid "What shipped"
 msgstr "Yang telah dirilis"
+
+msgid "What should {devName} do?"
+msgstr "Apa yang harus dilakukan {devName}?"
 
 msgid "What should run automatically?"
 msgstr "Apa yang perlu berjalan otomatis?"
@@ -25027,6 +25140,12 @@ msgstr "Tulis balasan"
 msgid "Write a reply…"
 msgstr "Tulis balasan…"
 
+msgid "Write about this task"
+msgstr "Tulis tentang tugas ini"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Tulis tentang tugas ini, atau tanya @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Tulis dokumentasi untuk bagian yang selalu ditanyakan…"
 
@@ -25250,6 +25369,9 @@ msgstr "Anda harus menjadi bagian dari sebuah organisasi untuk memakai integrasi
 msgid "You should be a member of at least one team"
 msgstr "Anda harus menjadi anggota setidaknya satu tim"
 
+msgid "You started this thread"
+msgstr "Anda memulai thread ini"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25329,6 +25451,9 @@ msgstr "Akun Anda bukan anggota organisasi untuk tautan ini."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Akun Anda ada di Pengaturan → Agen"
+
+msgid "Your accounts it can use:"
+msgstr "Akun Anda yang dapat dipakainya:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."
@@ -25475,6 +25600,9 @@ msgstr "Langganan Anda aktif. Fitur paket baru Anda siap digunakan."
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Langganan Anda akan disesuaikan."
 
+msgid "Your task goes to the main chat"
+msgstr "Tugas Anda masuk ke obrolan utama"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Rekan tim Anda bisa berbicara langsung dengan agen Anda."
 
@@ -25508,6 +25636,12 @@ msgstr "Workspace Anda tidak berubah. Anda dapat memindahkannya lagi dalam beber
 
 msgid "Your workspaces"
 msgstr "Workspace Anda"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Milik Anda, hubungkan lagi di Plugin"
+
+msgid "Yours, for everyone here"
+msgstr "Milik Anda, untuk semua orang di sini"
 
 msgid "Zap"
 msgstr "Petir"

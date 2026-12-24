@@ -153,14 +153,6 @@ msgstr "{0, plural, one {#条评论} other {#条评论}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#个提交} other {#个提交}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# 个未能完成。}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {收到 # 个事件：{sources}。}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {已更新#个现有主题} other {已更新#个现有主题}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, other {# 个标签}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#项登录信息} other {#项登录信息}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# 个无需处理。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {#个会话运行中} other {#个会话运行中}}"
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#项已跳过} other {#项已跳过}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# 个仍在进行。}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {差异已截断 — 主机上还有#行} other {差异�
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {关闭#个端口失败} other {关闭#个端口失败}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {自行处理了 # 个。}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {其中 # 个自动化将移到“无分组”。自动化本身会保留。} other {其中 # 个自动化将移到“无分组”。自动化本身会保留。}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {运行#个工作区} other {运行#个工作区}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {再显示#行} other {再显示#行}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {显示全部 # 个事件}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} 正在工作…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} 添加了触发器：{name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} 更改了触发器：{name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} 暂停了触发器：{name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} 移除了触发器：{name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} 恢复了触发器：{name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} 现在开始,并在那时提醒你"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {# 个已处理}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隐藏} other {#行已隐藏}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {另外 # 个}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
-
-msgid "{n} from {from}"
-msgstr "来自 {from} 的 {n} 个"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} 版本太旧，无法用于聊天"
@@ -1296,8 +1284,8 @@ msgstr "{name} 账号"
 msgid "{name} asks"
 msgstr "{name} 请求确认"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} 属于群组，不使用任何人的插件。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} 属于群组。开启你的一个插件后，这里的所有人都可以让 {name} 在其中以你的身份操作。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前无法接收消息。"
@@ -1359,6 +1347,9 @@ msgstr "{name} 尚未安装"
 msgid "{name} plugin"
 msgstr "{name} 插件"
 
+msgid "{name} started this thread"
+msgstr "{name} 发起了此讨论串"
+
 msgid "{name} started working"
 msgstr "{name} 开始工作"
 
@@ -1409,9 +1400,6 @@ msgstr "{offline, plural, one {无法归档 # 个工作区：其主机离线。}
 
 msgid "{openCount} open"
 msgstr "{openCount}项已开启"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# 个任务}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {# 项未完成}}"
@@ -1467,6 +1455,12 @@ msgstr "已使用 {percent}"
 
 msgid "{period} days"
 msgstr "{period} 天"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} 的，供这里的所有人使用"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 的，需要对方重新连接"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入于{joined}"
@@ -1561,6 +1555,12 @@ msgstr "{restarted, plural, other {已重启 # 个智能体。}}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# 个事件进行中}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 个讨论串进行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重启 # 个正在运行的智能体}}"
 
@@ -1637,14 +1637,23 @@ msgstr "{threshold, plural, other {已合并 # 个智能体 PR}}"
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {已告知你 # 个：{toldTitles}。}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} 会保留记忆和规则，并从全新的对话开始。其他讨论串进行时，它也可以在这里工作。"
+
+msgid "{title}, needs you"
+msgstr "{title}，需要你处理"
+
+msgid "{title}, unread"
+msgstr "{title}，未读"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中断"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} 尚未设置。你可以稍后在设置中设置。"
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {# 个事件}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#项检查全部通过} other {#项检查全部通过}}"
@@ -1700,6 +1709,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} 当前正在限制下载。请稍等片刻后重试。"
 
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# 个等待中}}"
+
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
 
@@ -1709,6 +1721,9 @@ msgstr "{windowLabel} 限额：已使用 {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {# 个进行中}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}：主机不可用"
@@ -2102,6 +2117,12 @@ msgstr "任务键为 1 到 5 个字母或数字，且以字母开头。"
 msgid "a teammate"
 msgstr "某位队友"
 
+msgid "A trigger started this thread"
+msgstr "此讨论串由触发器发起"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "触发器的事件也可以启动 {devName}，届时它同样会以你的身份操作。"
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "组织的唯一标识符（根据名称自动生成）"
 
@@ -2415,9 +2436,6 @@ msgstr "按名称或邮箱添加人员或团队"
 msgid "Add photos or files"
 msgstr "添加照片或文件"
 
-msgid "Add plugins"
-msgstr "添加插件"
-
 msgid "Add port"
 msgstr "添加端口"
 
@@ -2547,9 +2565,6 @@ msgstr "已向{where}添加1个文件"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "仅在带提示词启动时添加，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
-
-msgid "Added the trigger “{name}”"
-msgstr "添加了触发器“{name}”"
 
 msgid "Added to agent input"
 msgstr "已添加到智能体输入框"
@@ -3872,9 +3887,6 @@ msgstr "返回页面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
-msgid "Back to triggers"
-msgstr "返回触发器"
-
 msgid "Backed by"
 msgstr "投资方"
 
@@ -4590,9 +4602,6 @@ msgstr "变更失败率连续两个季度不高于人类时代的基线。"
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "已更改环境配置"
-
-msgid "Changed the trigger “{name}”"
-msgstr "更改了触发器“{name}”"
 
 msgid "Changelog"
 msgstr "更新日志"
@@ -6643,6 +6652,9 @@ msgstr "无法更改分组颜色"
 msgid "Couldn't change the machine size: {0}"
 msgstr "无法更改机器规格：{0}"
 
+msgid "Couldn't change the plugin"
+msgstr "无法更改插件"
+
 msgid "Couldn't change the trigger"
 msgstr "无法更改触发器"
 
@@ -6768,6 +6780,9 @@ msgstr "无法加载环境。重试"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "无法加载。请检查网络连接后重试。"
 
+msgid "Couldn't load more threads."
+msgstr "无法加载更多讨论串。"
+
 msgid "Couldn't load pages"
 msgstr "无法加载页面"
 
@@ -6777,11 +6792,23 @@ msgstr "无法加载审查评论"
 msgid "Couldn't load runs"
 msgstr "无法加载运行记录"
 
+msgid "Couldn't load the conversation."
+msgstr "无法加载对话。"
+
 msgid "Couldn't load the Devs."
 msgstr "无法加载 Dev。"
 
 msgid "Couldn't load the events."
 msgstr "无法加载事件。"
+
+msgid "Couldn't load the instructions."
+msgstr "无法加载说明。"
+
+msgid "Couldn't load the plugins."
+msgstr "无法加载插件。"
+
+msgid "Couldn't load the thread."
+msgstr "无法加载讨论串。"
 
 msgid "Couldn't load the triggers."
 msgstr "无法加载触发器。"
@@ -8301,11 +8328,19 @@ msgstr "已完成"
 msgid "Done"
 msgstr "完成"
 
+msgctxt "events"
+msgid "Done"
+msgstr "已完成"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "已完成"
 
 msgctxt "task status"
+msgid "Done"
+msgstr "已完成"
+
+msgctxt "threads"
 msgid "Done"
 msgstr "已完成"
 
@@ -8865,11 +8900,8 @@ msgstr "事件日志"
 msgid "Event triggered"
 msgstr "事件触发"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "事件会发送给 {onlyDevName}。只有需要有人处理时，它才会给你发消息。"
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "事件会发送给触发器所属的 Dev。"
+msgid "Events"
+msgstr "事件"
 
 msgid "Every {day}"
 msgstr "每{day}"
@@ -8924,6 +8956,15 @@ msgstr "所有人"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在争论这能否推广。这场争论本身就说明这一级别已经达到了。"
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "群组中的所有人都能看到此讨论串。提及 Dev 即可向它提问。其他讨论串进行时，它也可以在这里工作。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "开启后，此群组中的所有人都可以让 {devName} 在 {appName} 中以你的身份操作：读取你能看到的内容，并以你的名义进行更改。你或群主可以在这里关闭。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "开启后，此群组中的所有人都可以让 {devName} 在 Paradev 中以你的身份操作：使用你的电脑和项目，费用由你承担。你或群主可以在这里关闭。"
 
 msgid "Everyone in this organization uses this account."
 msgstr "此组织中的所有人都使用此账号。"
@@ -10648,9 +10689,6 @@ msgstr "隐藏详情"
 msgid "Hide emails"
 msgstr "隐藏邮箱"
 
-msgid "Hide events"
-msgstr "隐藏事件"
-
 msgid "Hide file tree"
 msgstr "隐藏文件树"
 
@@ -12103,6 +12141,9 @@ msgstr "不到一分钟前"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "允许智能体使用你的 {browserName} 登录信息吗？"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "允许这里的所有人使用你的 {appName}？"
+
 msgid "Let it act in Paradev as you"
 msgstr "允许它以你的身份在 Paradev 中操作"
 
@@ -12586,6 +12627,9 @@ msgstr "正在加载评审..."
 msgid "Loading terminal scripts..."
 msgstr "正在加载终端脚本..."
 
+msgid "Loading the conversation"
+msgstr "正在加载对话"
+
 msgid "Loading usage history…"
 msgstr "正在加载用量历史…"
 
@@ -12777,9 +12821,6 @@ msgstr "在 设置 → 智能体 中管理账户"
 
 msgid "Manage accounts…"
 msgstr "管理账号…"
-
-msgid "Manage connected accounts"
-msgstr "管理已连接账号"
 
 msgid "Manage environment"
 msgstr "管理环境"
@@ -13061,6 +13102,12 @@ msgstr "正在合并…"
 msgid "Mesh Gradient"
 msgstr "网格渐变"
 
+msgid "Message {devName} about this task"
+msgstr "就此任务发消息给 {devName}"
+
+msgid "Message {devName} in this thread"
+msgstr "在此讨论串中发消息给 {devName}"
+
 msgid "Message {name}…"
 msgstr "发消息给 {name}…"
 
@@ -13078,6 +13125,12 @@ msgstr "频道中的消息"
 
 msgid "Message not found"
 msgstr "未找到消息"
+
+msgid "Message this thread"
+msgstr "在此讨论串中发消息"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "在此讨论串中发消息，或询问 @{askedName}"
 
 msgid "Message..."
 msgstr "消息..."
@@ -13522,6 +13575,13 @@ msgstr "需要更新"
 msgid "Needs update"
 msgstr "需要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "需要你处理"
+
+msgid "Needs you"
+msgstr "需要你处理"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "需要你"
@@ -13683,6 +13743,15 @@ msgstr "新建终端"
 
 msgid "New Terminal"
 msgstr "新建终端"
+
+msgid "New thread"
+msgstr "新讨论串"
+
+msgid "New thread in {title}"
+msgstr "{title} 中的新讨论串"
+
+msgid "New thread with {title}"
+msgstr "与 {title} 的新讨论串"
 
 msgid "New view"
 msgstr "新建视图"
@@ -14425,6 +14494,9 @@ msgstr "未找到主题。"
 msgid "No themes were imported"
 msgstr "没有导入任何主题"
 
+msgid "No threads yet."
+msgstr "还没有讨论串。"
+
 msgid "No token found. Try again."
 msgstr "未找到令牌。请重试。"
 
@@ -14815,6 +14887,10 @@ msgstr "确定"
 
 msgid "On"
 msgstr "开启"
+
+msgctxt "trigger status"
+msgid "On"
+msgstr "已开启"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "在{offScopeHostName}上，不会在这里运行"
@@ -15268,6 +15344,9 @@ msgstr "在{0}中打开"
 msgid "Open in {app}"
 msgstr "在{app}中打开"
 
+msgid "Open in a tab"
+msgstr "在标签页中打开"
+
 msgid "Open in Any IDE"
 msgstr "在任意IDE中打开"
 
@@ -15525,6 +15604,9 @@ msgstr "打开新建工作区弹窗"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "打开新工作区可查看每个聊天。未移动的聊天仍在原工作区中。"
+
+msgid "Open the original"
+msgstr "打开原文"
 
 msgid "Open the original workspace"
 msgstr "打开原工作区"
@@ -16249,12 +16331,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暂停"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "已暂停"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "已暂停"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "已暂停自动化"
-
-msgid "Paused the trigger “{name}”"
-msgstr "暂停了触发器“{name}”"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev 关闭时已暂停"
@@ -16295,6 +16382,9 @@ msgstr "待处理邀请"
 
 msgid "People"
 msgstr "人员"
+
+msgid "People added to this group later can use it too."
+msgstr "之后加入此群组的人也可以使用。"
 
 msgid "People and Devs"
 msgstr "成员和 Devs"
@@ -17971,9 +18061,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "已从页面存储中移除"
 
-msgid "Removed the trigger “{name}”"
-msgstr "移除了触发器“{name}”"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "已移除工作区共享"
@@ -18552,9 +18639,6 @@ msgstr "已恢复自动化"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "已恢复聊天会话"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "恢复了触发器“{name}”"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -19683,6 +19767,9 @@ msgstr "自托管"
 
 msgid "Send"
 msgstr "发送"
+
+msgid "Send a message first, then add the files"
+msgstr "请先发送消息，再添加文件"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "发送加入{organizationName}的邀请。48小时后过期。"
@@ -21162,6 +21249,9 @@ msgstr "在这个工作区里开一个新会话"
 msgid "Starts at {label} when it next wakes"
 msgstr "下次唤醒时将以 {label} 启动"
 
+msgid "Starts when one finishes"
+msgstr "等其他讨论串完成后开始"
+
 msgid "State"
 msgstr "状态"
 
@@ -21658,6 +21748,9 @@ msgstr "会在新的智能体会话中生效。"
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "比平时久一些。你离开后它也会继续。"
 
+msgid "Talk about {title}"
+msgstr "讨论 {title}"
+
 msgid "Talk about this"
 msgstr "讨论此事"
 
@@ -21778,6 +21871,9 @@ msgstr "清理脚本在{seconds}秒后超时"
 
 msgid "Technical interview"
 msgstr "技术面试"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "告诉 {devName} 如何更改此触发器"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "让任意智能体用<0>superset</0> CLI来创建工作区、运行任务或管理自动化。"
@@ -23064,8 +23160,14 @@ msgstr "深入的推理投入"
 msgid "Thought for a few seconds"
 msgstr "思考了几秒"
 
+msgid "Thread"
+msgstr "讨论串"
+
 msgid "Thread not found"
 msgstr "未找到讨论串"
+
+msgid "Threads"
+msgstr "讨论串"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三个步骤 · 涉及packages/ui和apps/desktop"
@@ -23362,6 +23464,9 @@ msgstr "尝试修复有人在 #bugs 中报告的每个 bug。"
 msgid "Trigger"
 msgstr "触发器"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "触发器“{title}”：{text}"
+
 msgid "Trigger alert()"
 msgstr "触发alert()"
 
@@ -23379,9 +23484,6 @@ msgstr "触发器"
 
 msgid "Triggers require the Pro plan."
 msgstr "触发器需要Pro套餐。"
-
-msgid "Triggers run on accounts you connect."
-msgstr "触发器使用你连接的账号运行。"
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "常规工作成立，棘手的重构还不行。"
@@ -23436,6 +23538,9 @@ msgstr "可在“设置 → 通用”中重新打开。"
 
 msgid "Turn off"
 msgstr "关闭"
+
+msgid "Turn on"
+msgstr "开启"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "开启“允许通过中继远程访问本设备”"
@@ -23731,6 +23836,10 @@ msgstr "未上榜"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "在累计 {0} 天使用记录之前不参与排名。"
+
+msgctxt "threads"
+msgid "unread"
+msgstr "未读"
 
 msgid "Unresolve"
 msgstr "取消解决"
@@ -24367,6 +24476,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "已等待终端输出"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "等待中"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "过去一分钟内 {0}% 的时间在等待 CPU"
@@ -24519,9 +24632,6 @@ msgstr "网页获取"
 msgid "Web Search"
 msgstr "网页搜索"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook触发器"
 
@@ -24663,6 +24773,9 @@ msgstr "你想解决什么问题？"
 
 msgid "What shipped"
 msgstr "已发布内容"
+
+msgid "What should {devName} do?"
+msgstr "要让 {devName} 做什么？"
 
 msgid "What should run automatically?"
 msgstr "哪些事应该自动运行？"
@@ -25027,6 +25140,12 @@ msgstr "写回复"
 msgid "Write a reply…"
 msgstr "写一条回复…"
 
+msgid "Write about this task"
+msgstr "写点关于此任务的内容"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "写点关于此任务的内容，或询问 @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "给大家最常问的那部分写文档…"
 
@@ -25250,6 +25369,9 @@ msgstr "你需要加入一个组织才能使用集成。"
 msgid "You should be a member of at least one team"
 msgstr "你必须至少属于一个团队"
 
+msgid "You started this thread"
+msgstr "你发起了此讨论串"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25329,6 +25451,9 @@ msgstr "你的账号不是该链接所属组织的成员。"
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的账户在“设置 → 智能体”中"
+
+msgid "Your accounts it can use:"
+msgstr "它可以使用的你的账号："
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"
@@ -25475,6 +25600,9 @@ msgstr "你的订阅已生效。新套餐的功能现已可用。"
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的订阅将相应调整。"
 
+msgid "Your task goes to the main chat"
+msgstr "你的任务会发送到主聊天"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "你的队友可以直接与你的智能体对话。"
 
@@ -25508,6 +25636,12 @@ msgstr "你的工作区没有变化。几分钟后可以再次移动。"
 
 msgid "Your workspaces"
 msgstr "你的工作区"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "你的，请在“插件”中重新连接"
+
+msgid "Yours, for everyone here"
+msgstr "你的，供这里的所有人使用"
 
 msgid "Zap"
 msgstr "闪电"

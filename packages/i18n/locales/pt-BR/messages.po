@@ -153,14 +153,6 @@ msgstr "{0, plural, one {# comentário} other {# comentários}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commits}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, one {# não pôde ser concluído.} other {# não puderam ser concluídos.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, one {Chegou # evento: {sources}.} other {Chegaram # eventos: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# tema existente atualizado} other {# temas existentes atualizados}}"
@@ -204,10 +196,6 @@ msgstr "{0, plural, one {# rótulo} other {# rótulos}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# logins}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, one {# não precisava de nada.} other {# não precisavam de nada.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -275,10 +263,6 @@ msgstr "{0, plural, one {# sessão em execução} other {# sessões em execuçã
 #. placeholder {0}: summary.skipped
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# ignorado} other {# ignorados}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, one {# ainda em andamento.} other {# ainda em andamento.}}"
 
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
@@ -371,10 +355,6 @@ msgstr "{0, plural, one {Diff truncado — mais # linha no host} other {Diff tru
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Falha ao fechar # porta} other {Falha ao fechar # portas}}"
 
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, one {Resolveu # por conta própria.} other {Resolveu # por conta própria.}}"
-
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
 msgstr "{0, plural, one {Sua # automação vai para \"Sem grupo\". A automação em si é mantida.} other {Suas # automações vão para \"Sem grupo\". As automações em si são mantidas.}}"
@@ -420,10 +400,6 @@ msgstr "{0, plural, one {Executar # área de trabalho} other {Executar # áreas 
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Mostrar mais # linha} other {Mostrar mais # linhas}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, one {Mostrar os # eventos} other {Mostrar os # eventos}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -1098,6 +1074,21 @@ msgstr "{dev} está trabalhando…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} adicionou um gatilho: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} alterou um gatilho: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} pausou um gatilho: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} removeu um gatilho: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} retomou um gatilho: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} começa agora e lembra você nesse horário"
 
@@ -1164,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, one {# resolvido} other {# resolvidos}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# linha oculta} other {# linhas ocultas}}"
@@ -1278,14 +1272,8 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, one {mais #} other {mais #}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Suas automações com falha na última execução: {myFailedCount}"
-
-msgid "{n} from {from}"
-msgstr "{n} do {from}"
 
 msgid "{name} {version} is too old for chat"
 msgstr "{name} {version} é antigo demais para o chat"
@@ -1296,8 +1284,8 @@ msgstr "Contas do {name}"
 msgid "{name} asks"
 msgstr "{name} pergunta"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} pertence ao grupo e não usa os plugins de ninguém."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} pertence ao grupo. Ative um dos seus plugins, e todos aqui poderão fazer {name} agir como você nele."
 
 msgid "{name} can't take messages now."
 msgstr "{name} não pode receber mensagens agora."
@@ -1359,6 +1347,9 @@ msgstr "{name} ainda não está instalado"
 msgid "{name} plugin"
 msgstr "Plugin {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} iniciou esta thread"
+
 msgid "{name} started working"
 msgstr "{name} começou a trabalhar"
 
@@ -1409,9 +1400,6 @@ msgstr "{offline, plural, one {Não é possível arquivar # área de trabalho: o
 
 msgid "{openCount} open"
 msgstr "{openCount} abertos"
-
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, one {# tarefa} other {# tarefas}}"
 
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, one {# aberta} other {# abertas}}"
@@ -1467,6 +1455,12 @@ msgstr "{percent} usado"
 
 msgid "{period} days"
 msgstr "{period} dias"
+
+msgid "{person}'s, for everyone here"
+msgstr "De {person}, para todos aqui"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "De {person}, que precisa conectá-lo novamente"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Entrou em {joined}"
@@ -1561,6 +1555,12 @@ msgstr "{restarted, plural, one {# agente reiniciado.} other {# agentes reinicia
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {As alterações em # arquivo foram desfeitas.} other {As alterações em # arquivos foram desfeitas.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, one {# evento em andamento} other {# eventos em andamento}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# thread em andamento} other {# threads em andamento}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Reiniciar # agente em execução} other {Reiniciar # agentes em execução}}"
 
@@ -1637,14 +1637,23 @@ msgstr "{threshold, plural, one {# PR de agente mesclado} other {# PRs de agente
 msgid "{title} (copy)"
 msgstr "{title} (cópia)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, one {Avisou você sobre #: {toldTitles}.} other {Avisou você sobre #: {toldTitles}.}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} mantém a memória e as regras e começa com uma conversa limpa. Pode trabalhar aqui enquanto outras threads estão em andamento."
+
+msgid "{title}, needs you"
+msgstr "{title}, precisa de você"
+
+msgid "{title}, unread"
+msgstr "{title}, não lida"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrompida"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} ainda não estão configurados. Você pode configurá-los depois em Configurações."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, one {# evento} other {# eventos}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {A verificação passou} other {Todas as # verificações passaram}}"
@@ -1700,6 +1709,9 @@ msgstr "{vcpuCount} vCPU · {memory} GB"
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} está limitando downloads agora. Aguarde um minuto e tente novamente."
 
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# aguardando} other {# aguardando}}"
+
 msgid "{waiting} Waiting"
 msgstr "{waiting} aguardando"
 
@@ -1709,6 +1721,9 @@ msgstr "Limite {windowLabel}: {percent} usado"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} de {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, one {# em andamento} other {# em andamento}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: o host está indisponível"
@@ -2102,6 +2117,12 @@ msgstr "Uma chave de tarefa tem de 1 a 5 letras ou números e começa com uma le
 msgid "a teammate"
 msgstr "um colega de equipe"
 
+msgid "A trigger started this thread"
+msgstr "Um gatilho iniciou esta thread"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "O evento de um gatilho também pode iniciar {devName}, que nesse caso também age como você."
+
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Um identificador único para sua organização (gerado a partir do nome)"
 
@@ -2415,9 +2436,6 @@ msgstr "Adicione pessoas ou equipes por nome ou e-mail"
 msgid "Add photos or files"
 msgstr "Adicionar fotos ou arquivos"
 
-msgid "Add plugins"
-msgstr "Adicionar plugins"
-
 msgid "Add port"
 msgstr "Adicionar porta"
 
@@ -2547,9 +2565,6 @@ msgstr "1 arquivo adicionado a {where}"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Adicionados só ao iniciar com um prompt, ex.: <0>--</0>, <1>--prompt</1>, <2>-i</2>."
-
-msgid "Added the trigger “{name}”"
-msgstr "Gatilho “{name}” adicionado"
 
 msgid "Added to agent input"
 msgstr "Adicionado à entrada do agente"
@@ -3872,9 +3887,6 @@ msgstr "Voltar para as páginas"
 msgid "Back to the leaderboard"
 msgstr "Voltar ao ranking"
 
-msgid "Back to triggers"
-msgstr "Voltar aos gatilhos"
-
 msgid "Backed by"
 msgstr "Com o apoio de"
 
@@ -4590,9 +4602,6 @@ msgstr "Taxa de falha por mudança igual ou abaixo da linha de base da era human
 msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Configuração do ambiente alterada"
-
-msgid "Changed the trigger “{name}”"
-msgstr "Gatilho “{name}” alterado"
 
 msgid "Changelog"
 msgstr "Changelog"
@@ -6643,6 +6652,9 @@ msgstr "Não foi possível alterar a cor do grupo"
 msgid "Couldn't change the machine size: {0}"
 msgstr "Não foi possível alterar o tamanho da máquina: {0}"
 
+msgid "Couldn't change the plugin"
+msgstr "Não foi possível alterar o plugin"
+
 msgid "Couldn't change the trigger"
 msgstr "Não foi possível alterar o gatilho"
 
@@ -6768,6 +6780,9 @@ msgstr "Não foi possível carregar os ambientes. Tentar de novo"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Não foi possível carregar. Verifique sua conexão e tente novamente."
 
+msgid "Couldn't load more threads."
+msgstr "Não foi possível carregar mais threads."
+
 msgid "Couldn't load pages"
 msgstr "Não foi possível carregar as páginas"
 
@@ -6777,11 +6792,23 @@ msgstr "Não foi possível carregar os comentários de revisão"
 msgid "Couldn't load runs"
 msgstr "Não foi possível carregar as execuções"
 
+msgid "Couldn't load the conversation."
+msgstr "Não foi possível carregar a conversa."
+
 msgid "Couldn't load the Devs."
 msgstr "Não foi possível carregar os Devs."
 
 msgid "Couldn't load the events."
 msgstr "Não foi possível carregar os eventos."
+
+msgid "Couldn't load the instructions."
+msgstr "Não foi possível carregar as instruções."
+
+msgid "Couldn't load the plugins."
+msgstr "Não foi possível carregar os plugins."
+
+msgid "Couldn't load the thread."
+msgstr "Não foi possível carregar a thread."
 
 msgid "Couldn't load the triggers."
 msgstr "Não foi possível carregar os gatilhos."
@@ -8301,6 +8328,10 @@ msgstr "concluído"
 msgid "Done"
 msgstr "Concluir"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Concluídos"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Concluído"
@@ -8308,6 +8339,10 @@ msgstr "Concluído"
 msgctxt "task status"
 msgid "Done"
 msgstr "Concluída"
+
+msgctxt "threads"
+msgid "Done"
+msgstr "Concluídas"
 
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Pronto — o estilo de chip com borda usado na barra de presets agora é o padrão de todo tooltip, e as sobrescritas copiadas foram removidas (líquido −90 linhas)."
@@ -8865,11 +8900,8 @@ msgstr "Log de eventos"
 msgid "Event triggered"
 msgstr "Disparada por evento"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Os eventos vão para {onlyDevName}. Você só recebe uma mensagem quando alguém é necessário."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Os eventos vão para o Dev dono do gatilho."
+msgid "Events"
+msgstr "Eventos"
 
 msgid "Every {day}"
 msgstr "Cada {day}"
@@ -8924,6 +8956,15 @@ msgstr "Todos"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Todo mundo discute se isso generaliza. Essa discussão é o sinal de que o nível foi alcançado."
+
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Todos no grupo veem esta thread. Mencione um Dev para perguntar a ele. Ele pode trabalhar aqui enquanto outras threads estão em andamento."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Todos neste grupo poderão fazer {devName} agir como você em {appName}: ler o que você vê lá e fazer alterações em seu nome. Você ou o proprietário do grupo pode desativar isso aqui."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Todos neste grupo poderão fazer {devName} agir como você no Paradev: nos seus computadores, nos seus projetos e com os custos cobrados de você. Você ou o proprietário do grupo pode desativar isso aqui."
 
 msgid "Everyone in this organization uses this account."
 msgstr "Todos nesta organização usam esta conta."
@@ -10648,9 +10689,6 @@ msgstr "Ocultar detalhes"
 msgid "Hide emails"
 msgstr "Ocultar e-mails"
 
-msgid "Hide events"
-msgstr "Ocultar eventos"
-
 msgid "Hide file tree"
 msgstr "Ocultar a árvore de arquivos"
 
@@ -12103,6 +12141,9 @@ msgstr "há menos de um minuto"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Permitir que um agente use seus logins do {browserName}?"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "Permitir que todos aqui usem seu {appName}?"
+
 msgid "Let it act in Paradev as you"
 msgstr "Permitir que ele aja no Paradev como você"
 
@@ -12586,6 +12627,9 @@ msgstr "Carregando a revisão..."
 msgid "Loading terminal scripts..."
 msgstr "Carregando os scripts de terminal..."
 
+msgid "Loading the conversation"
+msgstr "Carregando a conversa"
+
 msgid "Loading usage history…"
 msgstr "Carregando o histórico de uso…"
 
@@ -12777,9 +12821,6 @@ msgstr "Gerenciar contas em Configurações → Agentes"
 
 msgid "Manage accounts…"
 msgstr "Gerenciar contas…"
-
-msgid "Manage connected accounts"
-msgstr "Gerenciar contas conectadas"
 
 msgid "Manage environment"
 msgstr "Gerenciar ambiente"
@@ -13061,6 +13102,12 @@ msgstr "Fazendo merge…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message {devName} about this task"
+msgstr "Mensagem para {devName} sobre esta tarefa"
+
+msgid "Message {devName} in this thread"
+msgstr "Mensagem para {devName} nesta thread"
+
 msgid "Message {name}…"
 msgstr "Mensagem para {name}…"
 
@@ -13078,6 +13125,12 @@ msgstr "Mensagem no canal"
 
 msgid "Message not found"
 msgstr "Mensagem não encontrada"
+
+msgid "Message this thread"
+msgstr "Mensagem nesta thread"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Mensagem nesta thread ou pergunte a @{askedName}"
 
 msgid "Message..."
 msgstr "Mensagem..."
@@ -13522,6 +13575,13 @@ msgstr "precisa atualizar"
 msgid "Needs update"
 msgstr "Precisa atualizar"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "precisa de você"
+
+msgid "Needs you"
+msgstr "Precisa de você"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Precisa de você"
@@ -13683,6 +13743,15 @@ msgstr "Novo terminal"
 
 msgid "New Terminal"
 msgstr "Novo terminal"
+
+msgid "New thread"
+msgstr "Nova thread"
+
+msgid "New thread in {title}"
+msgstr "Nova thread em {title}"
+
+msgid "New thread with {title}"
+msgstr "Nova thread com {title}"
 
 msgid "New view"
 msgstr "Nova visualização"
@@ -14425,6 +14494,9 @@ msgstr "Nenhum tema encontrado."
 msgid "No themes were imported"
 msgstr "Nenhum tema foi importado"
 
+msgid "No threads yet."
+msgstr "Nenhuma thread ainda."
+
 msgid "No token found. Try again."
 msgstr "Nenhum token encontrado. Tente novamente."
 
@@ -14813,6 +14885,10 @@ msgstr "offline, visto {0}"
 msgid "OK"
 msgstr "OK"
 
+msgid "On"
+msgstr "Ligado"
+
+msgctxt "trigger status"
 msgid "On"
 msgstr "Ligado"
 
@@ -15268,6 +15344,9 @@ msgstr "Abrir no {0}"
 msgid "Open in {app}"
 msgstr "Abrir no {app}"
 
+msgid "Open in a tab"
+msgstr "Abrir em uma aba"
+
 msgid "Open in Any IDE"
 msgstr "Abra em qualquer IDE"
 
@@ -15525,6 +15604,9 @@ msgstr "Abrir a janela de nova área de trabalho"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Abra a nova área de trabalho para ver cada chat. Um chat que não foi movido ainda está na área de trabalho original."
+
+msgid "Open the original"
+msgstr "Abrir o original"
 
 msgid "Open the original workspace"
 msgstr "Abrir a área de trabalho original"
@@ -16249,12 +16331,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pausado"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Pausado"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Pausados"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Automação pausada"
-
-msgid "Paused the trigger “{name}”"
-msgstr "Gatilho “{name}” pausado"
 
 msgid "Paused when Paradev closed"
 msgstr "Pausado quando o Paradev foi fechado"
@@ -16295,6 +16382,9 @@ msgstr "Convites pendentes"
 
 msgid "People"
 msgstr "Pessoas"
+
+msgid "People added to this group later can use it too."
+msgstr "Pessoas adicionadas a este grupo depois também poderão usá-lo."
 
 msgid "People and Devs"
 msgstr "Pessoas e Devs"
@@ -17971,9 +18061,6 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Armazenamento da página removido"
 
-msgid "Removed the trigger “{name}”"
-msgstr "Gatilho “{name}” removido"
-
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
 msgstr "Compartilhamento da área de trabalho removido"
@@ -18552,9 +18639,6 @@ msgstr "Automação retomada"
 msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sessão de chat retomada"
-
-msgid "Resumed the trigger “{name}”"
-msgstr "Gatilho “{name}” retomado"
 
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
@@ -19683,6 +19767,9 @@ msgstr "Auto-hospedado"
 
 msgid "Send"
 msgstr "Enviar"
+
+msgid "Send a message first, then add the files"
+msgstr "Envie uma mensagem primeiro e depois adicione os arquivos"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Envie um convite para entrar em {organizationName}. Expira em 48 horas."
@@ -21162,6 +21249,9 @@ msgstr "Inicia uma sessão nova nesta área de trabalho"
 msgid "Starts at {label} when it next wakes"
 msgstr "Inicia em {label} na próxima vez que acordar"
 
+msgid "Starts when one finishes"
+msgstr "Começa quando outra thread terminar"
+
 msgid "State"
 msgstr "Estado"
 
@@ -21658,6 +21748,9 @@ msgstr "Vale para novas sessões de agente."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Está demorando mais que o normal. Continua rodando mesmo se você sair."
 
+msgid "Talk about {title}"
+msgstr "Falar sobre {title}"
+
 msgid "Talk about this"
 msgstr "Falar sobre isso"
 
@@ -21778,6 +21871,9 @@ msgstr "O teardown expirou depois de {seconds}s"
 
 msgid "Technical interview"
 msgstr "Entrevista técnica"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Diga a {devName} o que mudar neste gatilho"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Peça a qualquer agente para usar a CLI <0>superset</0> para criar áreas de trabalho, executar tarefas ou gerenciar automações."
@@ -23064,8 +23160,14 @@ msgstr "Esforço de raciocínio minucioso"
 msgid "Thought for a few seconds"
 msgstr "Pensou por alguns segundos"
 
+msgid "Thread"
+msgstr "Thread"
+
 msgid "Thread not found"
 msgstr "Thread não encontrada"
+
+msgid "Threads"
+msgstr "Threads"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Três passos · mexe em packages/ui e apps/desktop"
@@ -23362,6 +23464,9 @@ msgstr "Tenta corrigir cada bug que alguém posta em #bugs."
 msgid "Trigger"
 msgstr "Gatilho"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "Gatilho “{title}”: {text}"
+
 msgid "Trigger alert()"
 msgstr "Disparar alert()"
 
@@ -23379,9 +23484,6 @@ msgstr "Gatilhos"
 
 msgid "Triggers require the Pro plan."
 msgstr "Os gatilhos exigem o plano Pro."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Os gatilhos funcionam com as contas que você conecta."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Verdade para trabalho rotineiro, ainda não para refatorações cabeludas."
@@ -23436,6 +23538,9 @@ msgstr "Você pode ativá-lo novamente em Configurações → Geral."
 
 msgid "Turn off"
 msgstr "Desativar"
+
+msgid "Turn on"
+msgstr "Ativar"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Ative “Permitir acesso remoto a este dispositivo via relay”"
@@ -23731,6 +23836,10 @@ msgstr "Sem posição"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Sem classificação até que {0} dias tenham atividade."
+
+msgctxt "threads"
+msgid "unread"
+msgstr "mensagens não lidas"
 
 msgid "Unresolve"
 msgstr "Reabrir"
@@ -24367,6 +24476,10 @@ msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Saída do terminal aguardada"
 
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Aguardando"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Aguardando a CPU em {0}% do último minuto"
@@ -24519,9 +24632,6 @@ msgstr "Busca de conteúdo web"
 msgid "Web Search"
 msgstr "Pesquisa web"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "Gatilho de webhook não encontrado"
 
@@ -24663,6 +24773,9 @@ msgstr "Que problema você quer resolver?"
 
 msgid "What shipped"
 msgstr "O que foi lançado"
+
+msgid "What should {devName} do?"
+msgstr "O que {devName} deve fazer?"
 
 msgid "What should run automatically?"
 msgstr "O que deve rodar automaticamente?"
@@ -25027,6 +25140,12 @@ msgstr "Escreva uma resposta"
 msgid "Write a reply…"
 msgstr "Escreva uma resposta…"
 
+msgid "Write about this task"
+msgstr "Escreva sobre esta tarefa"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Escreva sobre esta tarefa ou pergunte a @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Escreva a documentação da parte que todo mundo pergunta…"
 
@@ -25250,6 +25369,9 @@ msgstr "Você precisa fazer parte de uma organização para usar integrações."
 msgid "You should be a member of at least one team"
 msgstr "Você precisa ser membro de pelo menos uma equipe"
 
+msgid "You started this thread"
+msgstr "Você iniciou esta thread"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25329,6 +25451,9 @@ msgstr "Sua conta não é membro da organização deste link."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Suas contas estão em Configurações → Agentes"
+
+msgid "Your accounts it can use:"
+msgstr "Suas contas que ele pode usar:"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Seu agente pode abrir qualquer página e percorrê-la com os comandos superset browser. Ele usa o painel que você está vendo, então você vê cada passo."
@@ -25475,6 +25600,9 @@ msgstr "Sua assinatura está ativa. Os recursos do seu novo plano já estão dis
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Sua assinatura será ajustada conforme isso."
 
+msgid "Your task goes to the main chat"
+msgstr "Sua tarefa vai para o chat principal"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Sua equipe pode falar diretamente com o seu agente."
 
@@ -25508,6 +25636,12 @@ msgstr "Sua área de trabalho não mudou. Você pode movê-la de novo em alguns 
 
 msgid "Your workspaces"
 msgstr "Suas áreas de trabalho"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Seu, conecte-o novamente em Plugins"
+
+msgid "Yours, for everyone here"
+msgstr "Seu, para todos aqui"
 
 msgid "Zap"
 msgstr "Raio"

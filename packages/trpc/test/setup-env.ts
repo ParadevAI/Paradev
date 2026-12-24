@@ -25,6 +25,7 @@ process.env.R2_PRIVATE_BUCKET ??= "private-placeholder";
 process.env.R2_PUBLIC_BUCKET ??= "public-placeholder";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
 process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;
+process.env.BETTER_AUTH_SECRET ??= "test-better-auth-secret-placeholder-0000";
 process.env.SANDBOX_GATE_SECRET ??= "test-sandbox-gate-secret-placeholder-0000";
 process.env.AGENT_WORKER_SECRET ??=
 	"test-agent-worker-secret-placeholder-00000";

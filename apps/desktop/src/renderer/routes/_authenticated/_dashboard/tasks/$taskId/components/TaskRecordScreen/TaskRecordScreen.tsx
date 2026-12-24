@@ -16,10 +16,10 @@ import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/comp
 import { useCloudWorkspaceListItems } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceListItems";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
+import { useTaskLabelMutations } from "renderer/routes/_authenticated/_dashboard/hooks/useTaskLabelMutations";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { TASK_LIST_REFETCH_INTERVAL } from "../../../components/TasksView/hooks/useTasksData";
-import { useTaskLabelMutations } from "../../hooks/useTaskLabelMutations";
 import type {
 	NewTaskComment,
 	TaskProjectValue,

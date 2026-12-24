@@ -9,7 +9,7 @@ import { NOTIFICATION_EVENTS } from "shared/constants";
 import {
 	chatNotification,
 	chatNotificationGroup,
-	chatOfReplyTarget,
+	placeOfReplyTarget,
 } from "../../utils/chatNotification";
 import type { ChatsStore } from "../useChatsStore";
 
@@ -33,23 +33,16 @@ async function playSound() {
 
 /**
  * Desktop notifications for new messages and questions: a click opens the
- * chat, a reply typed in the notification is sent to it, and reading the chat
+ * conversation, a reply typed in the notification is sent to it, and reading it
  * anywhere takes its notifications away.
  */
 export function useChatNotifications(store: ChatsStore) {
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
 	const viewed = matchRoute({ to: "/chats/$chatId", fuzzy: true });
-	const latest = useRef({
-		state: store.state,
-		openChatId: null as string | null,
-	});
-	latest.current = {
-		state: store.state,
-		openChatId: viewed ? viewed.chatId : null,
-	};
-	const dispatch = useRef(store.dispatch);
-	dispatch.current = store.dispatch;
+	const current = { ...store, openChatId: viewed ? viewed.chatId : null };
+	const latest = useRef(current);
+	latest.current = current;
 
 	electronTrpc.notifications.subscribe.useSubscription(undefined, {
 		onData: (event) => {
@@ -57,9 +50,13 @@ export function useChatNotifications(store: ChatsStore) {
 				void navigate({ href: event.data.path });
 			}
 			if (event.type === NOTIFICATION_EVENTS.NOTIFICATION_REPLY && event.data) {
-				const chatId = chatOfReplyTarget(event.data.target);
-				if (chatId)
-					dispatch.current({ type: "send", chatId, text: event.data.text });
+				const place = placeOfReplyTarget(event.data.target);
+				if (!place) return;
+				const { chatId, threadId } = place;
+				const talk = threadId
+					? latest.current.threadTalks.of(chatId, threadId)
+					: latest.current;
+				talk.dispatch({ type: "send", chatId, text: event.data.text });
 			}
 		},
 	});
@@ -72,10 +69,15 @@ export function useChatNotifications(store: ChatsStore) {
 			const { state, openChatId } = latest.current;
 			if (!state) return;
 			const { event } = signal;
-			if (event.type === "chat.read") {
-				if (event.userId !== state.meId) return;
+			const readGroup =
+				event.type === "thread.read"
+					? chatNotificationGroup(event.read.groupId, event.read.threadId)
+					: event.type === "chat.read" && event.userId === state.meId
+						? chatNotificationGroup(event.groupId)
+						: null;
+			if (readGroup) {
 				void electronTrpcClient.notifications.closeGroup
-					.mutate({ groupId: chatNotificationGroup(event.groupId) })
+					.mutate({ groupId: readGroup })
 					.catch(warn("clearing notifications"));
 				return;
 			}

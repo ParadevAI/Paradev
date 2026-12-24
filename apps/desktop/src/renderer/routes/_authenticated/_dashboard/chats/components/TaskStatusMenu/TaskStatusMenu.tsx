@@ -12,9 +12,7 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
 import { TaskStatusRing } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskStatusRing";
-
-export const TASK_CHIP =
-	"flex h-7 min-w-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-border px-2 text-sm hover:bg-fill-hover";
+import { PANEL_CHIP_BUTTON } from "../../constants";
 
 interface TaskStatusMenuProps {
 	status: TaskStatus;
@@ -32,7 +30,7 @@ export function TaskStatusMenu({ status, onChange }: TaskStatusMenuProps) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<button type="button" className={cn(TASK_CHIP, "shrink-0")}>
+				<button type="button" className={cn(PANEL_CHIP_BUTTON, "shrink-0")}>
 					<TaskStatusRing status={status} size={14} />
 					{label[status]}
 				</button>

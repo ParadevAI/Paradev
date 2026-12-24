@@ -96,7 +96,7 @@ export function triggersExtension(actions: TriggerActions) {
 			name: TRIGGERS_TOOL,
 			label: "Triggers",
 			description:
-				"Your own triggers: each sends you the events of a connected app (Slack, GitHub, Linear, Sentry and others), or a time on a schedule, and each event starts a turn of yours in this chat with the trigger's instructions. apps shows what you can listen to and what each event needs; events shows what came in and what you did. You can change triggers only when a person's message started your turn. Every change shows as your card in the chat, so do not repeat it in your reply.",
+				"Your own triggers: each sends you the events of a connected app (Slack, GitHub, Linear, Sentry and others), or a time on a schedule, and each event starts a turn of yours in this chat with the trigger's instructions. apps shows what you can listen to and what each event needs; events shows what came in and what you did. You can change triggers only when a person's message started your turn. Say in your reply what you changed, in a few words: a chat with you alone shows no note of it.",
 			promptSnippet: "List and change your own triggers, and see their events",
 			parameters: TriggersParams,
 			executionMode: "sequential",
@@ -125,7 +125,7 @@ const given = <T extends object>(fields: T): T =>
 	) as T;
 
 const changed = (did: string, trigger: OwnTrigger) =>
-	`${did}. Its card is in the chat.\n${triggerText(trigger)}`;
+	`${did}. Say so in your reply.\n${triggerText(trigger)}`;
 
 async function run(
 	actions: TriggerActions,
@@ -182,6 +182,6 @@ async function run(
 			return changed("Resumed", await actions.resume(id, toolCallId));
 		case "remove":
 			await actions.remove(id, toolCallId);
-			return "Removed. Its card is in the chat.";
+			return "Removed. Say so in your reply.";
 	}
 }

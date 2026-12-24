@@ -1,0 +1,1 @@
+export { isThreadGone } from "./isThreadGone";

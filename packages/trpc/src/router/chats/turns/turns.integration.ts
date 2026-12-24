@@ -39,6 +39,7 @@ const {
 const { mentionToken } = await import("@superset/chats-core");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
+const { postEventMessage } = await import("../eventMessages");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { finishTurn, postDevMessage, settleTurn, stopIfIdle } = await import(
@@ -320,6 +321,36 @@ test("a newer message replaces the turn for the one before it", async () => {
 	]);
 });
 
+test("an event that comes in between two messages is no reply to the first", async () => {
+	const { dev, group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Watcher",
+		color: COLOR,
+		description: "Watches deploys",
+	});
+	await owner.chats.sendMessage({ groupId: group.id, text: "first" });
+	await startedTurn(1);
+	const event = await postEventMessage({
+		runId: crypto.randomUUID(),
+		agentId: dev.id,
+		groupId: group.id,
+		event: {
+			automationId: crypto.randomUUID(),
+			automationName: "Deploys",
+			source: "github",
+			title: "The deploy failed",
+			url: null,
+			at: new Date().toISOString(),
+		},
+	});
+	expect(event?.threadId).toBeNull();
+	await owner.chats.sendMessage({ groupId: group.id, text: "second" });
+	const second = await startedTurn(2);
+	expect(second.text).toContain("- Person 0: first");
+	await reply(second, "answering both");
+	await runs.idle();
+});
+
 test("a replaced turn that still runs can't post a question", async () => {
 	const { group, dev } = await owner.chats.createDev({
 		organizationId: ORG,
@@ -340,6 +371,7 @@ test("a replaced turn that still runs can't post a question", async () => {
 	const claims = {
 		agentId: dev.id,
 		groupId: group.id,
+		threadId: null,
 		userId: OWNER,
 		turnId: turn?.id ?? "",
 	};
@@ -359,6 +391,7 @@ test("a note each step of a turn repeats, as for an app that didn't open, is in 
 	const claims = {
 		agentId: dev.id,
 		groupId: group.id,
+		threadId: null,
 		userId: OWNER,
 		turnId: crypto.randomUUID(),
 	};

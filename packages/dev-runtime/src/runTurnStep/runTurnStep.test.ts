@@ -25,8 +25,8 @@ import { Type } from "typebox";
 import {
 	cardOpenText,
 	cardShownText,
-	HELPER_NO_CARD,
 	helperConnectText,
+	helperNoCard,
 	nobodyToConnectText,
 } from "../apps/index.ts";
 import type { BackgroundHost } from "../background/index.ts";
@@ -568,6 +568,72 @@ describe("runTurnStep", () => {
 		expect(retried.state).toBe("done");
 		expect(note).toContain("it was posted (message m-1)");
 		expect(chat.replies).toEqual(["Hi"]);
+	});
+
+	test("a message to a thread cut off by a throw is finished on retry, and the note says who acts on it", async () => {
+		const { log } = memoryLog({ down: firstAttemptFromToolResult() });
+		const { box } = fakeBox();
+		const calls: string[] = [];
+		const sent = {
+			thread: {
+				id: "3f2a81c0-0000-4000-8000-000000000000",
+				title: "Pay the rent",
+				state: "waiting" as const,
+				about: "started by you",
+				lastActiveAt: "2026-12-22T09:14:00.000Z",
+				link: "https://app.test/chats/c1/threads/3f2a81c0",
+			},
+			actedOnBy: "you",
+			closedQuestions: [],
+		};
+		const unused = async () => {
+			throw new Error("not called");
+		};
+		let note = "";
+		const input = stepInput({
+			sessionLog: log,
+			box,
+			chatActions: {
+				...fakeChat().actions,
+				threads: {
+					list: unused,
+					read: unused,
+					start: unused,
+					stop: unused,
+					send: async (_id, _text, toolCallId) => {
+						calls.push(`send ${toolCallId}`);
+						return sent;
+					},
+					resume: async (toolCallId) => {
+						calls.push(`resume ${toolCallId}`);
+						return sent;
+					},
+				},
+			},
+			model: await scriptedModel([
+				fauxAssistantMessage(
+					[
+						fauxToolCall(
+							"threads",
+							{ action: "send", id: "3f2a81c0", message: "Pay it" },
+							{ id: "c1" },
+						),
+					],
+					{ stopReason: "toolUse" },
+				),
+				fauxAssistantMessage(""),
+				(context) => {
+					note = contextText(context);
+					return fauxAssistantMessage("");
+				},
+			]),
+		});
+		await expect(runTurnStep(input)).rejects.toThrow("the session log is down");
+		await runTurnStep({ ...input, turn: { ...input.turn, attempt: 1 } });
+		expect(calls).toEqual(["send c1", "resume c1"]);
+		expect(note).toContain("Its message is in 3f2a81c0  Pay the rent");
+		expect(note).toContain("You act on it there");
+		expect(note).toContain("Do not send it or start the thread again");
 	});
 
 	test("a retried step after a wait sends the helpers' results once", async () => {
@@ -1416,6 +1482,80 @@ describe("a helper's messages", () => {
 	});
 });
 
+describe("what a turn must hear before it ends", () => {
+	const lastWord = () => {
+		const read: string[] = [];
+		let given = false;
+		return {
+			read,
+			steering: {
+				unread: async () => [],
+				read: async (ids: string[]) => void read.push(...ids),
+				beforeEnd: async () => {
+					if (given) return null;
+					given = true;
+					return { id: "last", text: "Two events have no report" };
+				},
+			},
+		};
+	};
+
+	test("comes after its last answer, in the same turn", async () => {
+		const { log } = memoryLog();
+		const { read, steering } = lastWord();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage("Done."),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Reported.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({ sessionLog: log, box: fakeBox().box, model, steering }),
+		);
+		expect(result).toMatchObject({ state: "done", answer: "Reported." });
+		expect(seen[0]).toContain("Two events have no report");
+		expect(read).toEqual(["last"]);
+	});
+
+	test("comes after a question too, and the turn still ends as asked", async () => {
+		const { log } = memoryLog();
+		const { steering } = lastWord();
+		const seen: string[] = [];
+		const model = await scriptedModel([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("question", {
+						questions: [
+							{
+								question: "Which day?",
+								options: [{ label: "Friday" }, { label: "Saturday" }],
+							},
+						],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			(context) => {
+				seen.push(contextText(context));
+				return fauxAssistantMessage("Reported.");
+			},
+		]);
+		const result = await runTurnStep(
+			stepInput({
+				sessionLog: log,
+				box: fakeBox().box,
+				model,
+				steering,
+				chatActions: fakeChat().actions,
+			}),
+		);
+		expect(result.state).toBe("asked");
+		expect(seen[0]).toContain("Two events have no report");
+	});
+});
+
 describe("an app the owner has not connected", () => {
 	const LINEAR_CONNECT: PluginConnectRequest = {
 		plugin: "linear",
@@ -1529,7 +1669,7 @@ describe("an app the owner has not connected", () => {
 				apps: linearApp("mcp__paradev__plugins_request_connection"),
 			}),
 		);
-		expect(seen).toContain(HELPER_NO_CARD);
+		expect(seen).toContain(helperNoCard());
 		expect(seen).not.toContain("Ask the user to connect Linear.");
 	});
 

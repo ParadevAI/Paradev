@@ -8,6 +8,7 @@ import {
 } from "@superset/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
+import { inPlace, mainOf, type Place } from "../threads/place";
 import {
 	type BoxKeys,
 	verifyBoxCredential,
@@ -35,9 +36,8 @@ export class BoxRequestError extends Error {
 }
 
 /** Which Dev is acting, and in which chat and turn, for a box's request. */
-export interface BoxClaims {
+export interface BoxClaims extends Place {
 	agentId: string;
-	groupId: string;
 	userId: string | null;
 	turnId: string;
 	/**
@@ -129,7 +129,8 @@ async function wasInChat(agentId: string, groupId: string) {
 /**
  * `boxAgent`, during the Dev's running turn in that chat. With `background`,
  * also after a turn there in the last two hours, acting as that turn. Only a
- * turn that runs in the box: a function turn's box acts with the turn token.
+ * turn that runs in the box: a function turn's box acts with the turn token,
+ * as every turn in a thread does.
  */
 export async function boxTurn(
 	keys: BoxKeys,
@@ -143,7 +144,7 @@ export async function boxTurn(
 		.where(
 			and(
 				eq(chatsTurns.agentId, agentId),
-				eq(chatsTurns.groupId, groupId),
+				inPlace(chatsTurns, mainOf({ groupId })),
 				eq(chatsTurns.status, "running"),
 			),
 		)
@@ -157,7 +158,7 @@ export async function boxTurn(
 			.where(
 				and(
 					eq(chatsTurns.agentId, agentId),
-					eq(chatsTurns.groupId, groupId),
+					inPlace(chatsTurns, mainOf({ groupId })),
 					gt(chatsTurns.startedAt, since),
 				),
 			)
@@ -168,6 +169,7 @@ export async function boxTurn(
 			return {
 				agentId,
 				groupId,
+				threadId: null,
 				userId: last.userId,
 				turnId: last.id,
 				background: true,
@@ -182,7 +184,13 @@ export async function boxTurn(
 		);
 	}
 	inBox(turn);
-	return { agentId, groupId, userId: turn.userId, turnId: turn.id };
+	return {
+		agentId,
+		groupId,
+		threadId: null,
+		userId: turn.userId,
+		turnId: turn.id,
+	};
 }
 
 const turnAuth = {
@@ -223,14 +231,13 @@ export async function refuseHelperChange(
 		throw new BoxRequestError(
 			403,
 			"helper",
-			"A helper can only read the chat. Replying, asking, notices, triggers, tasks and files are for the Dev you work for: put what should happen in your result.",
+			"A helper can only read the chat. Replying, asking, notices, threads, triggers, tasks and files are for the Dev you work for: put what should happen in your result.",
 		);
 }
 
-export interface TurnRow {
+export interface TurnRow extends Place {
 	id: string;
 	agentId: string;
-	groupId: string;
 	userId: string | null;
 	status: (typeof chatsTurns.$inferSelect)["status"];
 }
@@ -242,6 +249,7 @@ async function findTurn(turnId: string): Promise<TurnRow | undefined> {
 			id: chatsTurns.id,
 			agentId: chatsTurns.agentId,
 			groupId: chatsTurns.groupId,
+			threadId: chatsTurns.threadId,
 			userId: chatsTurns.userId,
 			status: chatsTurns.status,
 		})
@@ -322,6 +330,7 @@ export async function tokenTurn(
 	return {
 		agentId: turn.agentId,
 		groupId: turn.groupId,
+		threadId: turn.threadId,
 		userId: turn.userId,
 		turnId: turn.id,
 	};

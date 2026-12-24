@@ -4,6 +4,7 @@ import type { QuestionApi } from "../chatUi/chatUi.ts";
 import type { PostReply } from "../replyTool/replyTool.ts";
 import type { ReportEvent } from "../reportEventTool/reportEventTool.ts";
 import type { PostSketch } from "../sketchTool/sketchTool.ts";
+import type { ThreadActions } from "../threadsTool/threadsTool.ts";
 import type { TriggerActions } from "../triggersTool/triggersTool.ts";
 import type { PostUpdate } from "../updateTool/updateTool.ts";
 
@@ -20,10 +21,14 @@ export interface ChatActions {
 	connect?: ShowConnectCard;
 	/** Where the turn's owner can switch a plugin that is ready for them on for the Dev. */
 	switchOn?: ShowSwitchOnCard;
-	/** Present only in a trigger's turn: records what the Dev did with its event. */
+	/** Present only in a turn that may have a trigger's events: records what the Dev did with one. */
 	reportEvent?: ReportEvent;
+	/** The ids (`#1a2b3c4d`) of the turn's events with no report yet, where a turn may have more than one. */
+	openEvents?: () => Promise<string[]>;
 	/** The Dev's own triggers. */
 	triggers?: TriggerActions;
+	/** Present only in a turn of the chat's main conversation, where threads are on. */
+	threads?: ThreadActions;
 	/** The message a call posted (a `reply`, a `send_update`, a trigger's change), so a retried step does not post it again. */
 	findByToolCall?: (
 		toolCallId: string,

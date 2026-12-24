@@ -6,8 +6,8 @@ import {
 	bootstrap,
 	PRIYA,
 } from "@superset/chats-sync/test-fixtures";
-import type { ChatTriggers } from "./components/ChatTriggersPage";
-import type { TriggerEvent } from "./components/ChatTriggersPage/hooks/useTriggerEvents";
+import type { TriggerEvent } from "./components/TriggerActivity/hooks/useTriggerEvents";
+import type { ChatTriggers } from "./types";
 
 export const NOW = new Date("2026-10-10T12:00:00.000Z");
 
@@ -109,9 +109,21 @@ export const INSTALLED_PLUGINS = [
 	name,
 	displayName,
 	accounts: [account],
+	connector: name,
+	connections: [{ id: `connection-${name}` }],
 	installed: true,
 	enabled: true,
 }));
+
+export const GROUP_PLUGINS = [
+	{
+		devId: "m-trip",
+		app: "notion",
+		userId: "u2",
+		userName: "Priya",
+		state: "ready" as const,
+	},
+];
 
 export const MEMBERS = [
 	{ user: { id: "u1", name: "harshith", image: null } },
@@ -188,6 +200,7 @@ const supportEvent = (
 	note: null,
 	link: null,
 	messageId: `message-${event.id}`,
+	threadId: null,
 	taskId: null,
 	...event,
 });
@@ -226,6 +239,7 @@ export const SUPPORT_EVENTS: TriggerEvent[] = [
 		outcome: "failed",
 		note: "The Dev ran out of time.",
 		messageId: null,
+		threadId: null,
 		at: new Date("2026-10-01T15:00:00.000Z"),
 	}),
 ];
@@ -239,6 +253,16 @@ export const TASK_EVENTS: TriggerEvent[] = [
 		note: "Moved the check-in to 23:00.",
 		link: "https://app.paradev.test/tasks/TRIP-2",
 		messageId: null,
+		threadId: null,
 		taskId: "t-hotel",
 	}),
+];
+
+/** The parts of a Dev's own list that the trigger page reads. */
+export const OWN_TRIGGERS = [
+	{
+		id: "auto-support",
+		prompt:
+			"Read each new message in #support. File real bugs in Linear. Ask Harshith first when something is urgent.",
+	},
 ];

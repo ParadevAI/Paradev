@@ -1,6 +1,7 @@
 import { db } from "@superset/db/client";
 import { chatsGroupAgents, chatsTurns } from "@superset/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { inPlace, mainOf } from "../threads/place";
 import { signBoxToken } from "./box-tokens";
 import type { TurnDeps } from "./engine";
 
@@ -38,7 +39,7 @@ export async function watchTicket(
 			.where(
 				and(
 					eq(chatsTurns.agentId, devId),
-					eq(chatsTurns.groupId, groupId),
+					inPlace(chatsTurns, mainOf({ groupId })),
 					inArray(chatsTurns.status, ["queued", "running"]),
 				),
 			)

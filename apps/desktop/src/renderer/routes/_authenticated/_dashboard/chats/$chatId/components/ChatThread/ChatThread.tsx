@@ -1,24 +1,26 @@
 import {
 	type ChatState,
-	messagesOf,
+	messagesAndThreadEvents,
 	toThreadItems,
 } from "@superset/chats-core";
 import type { FailedTurn, LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
+import { cn } from "@superset/ui/utils";
 import {
 	Fragment,
 	type ReactNode,
+	type RefObject,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 } from "react";
 import { LuLoader } from "react-icons/lu";
+import type { MessageHighlight } from "../../hooks/useMessageJump";
 import { type MessageActions, MessageItem } from "../MessageItem";
 import { ThreadTime } from "../ThreadTime";
-import { EventCard } from "./components/EventCard";
-import { EventSummary } from "./components/EventSummary";
+import { EventLine } from "./components/EventLine";
 import { TurnStatusLine } from "./components/TurnStatusLine";
 import { WorkingRow } from "./components/WorkingRow";
 import { foldEventStretches } from "./utils/eventStretches";
@@ -29,10 +31,13 @@ interface ChatThreadProps {
 	state: ChatState;
 	chatId: string;
 	isGroup: boolean;
+	isThread?: boolean;
 	now: Date;
-	highlightedId: string | null;
+	highlight: MessageHighlight | null;
 	actions: MessageActions;
 	onLoadOlder: () => void;
+	/** Shown above everything, however much of the history is loaded. */
+	top?: ReactNode;
 	/** Shown above the oldest message once the whole history is loaded. */
 	intro: ReactNode;
 	/** Devs at work in this chat, shown after the newest message. */
@@ -45,6 +50,8 @@ interface ChatThreadProps {
 	showsWork: (devId: string) => boolean;
 	/** Loads what a running turn did before what is shown of it. */
 	onLoadOlderWork?: (turnId: string) => void;
+	/** How far down the reader is, null at the bottom. Given from outside, it brings them back there. */
+	scrollPlace?: RefObject<number | null>;
 }
 
 /**
@@ -56,26 +63,40 @@ export function ChatThread({
 	state,
 	chatId,
 	isGroup,
+	isThread,
 	now,
-	highlightedId,
+	highlight,
 	actions,
 	onLoadOlder,
+	top,
 	intro,
 	working,
 	live,
 	failures,
 	showsWork,
 	onLoadOlderWork,
+	scrollPlace,
 }: ChatThreadProps) {
-	const messages = useMemo(() => messagesOf(state, chatId), [state, chatId]);
+	const messages = useMemo(
+		() => messagesAndThreadEvents(state, chatId),
+		[state, chatId],
+	);
 	const rows = useMemo(
-		() => foldEventStretches(toThreadItems(messages)),
-		[messages],
+		() =>
+			foldEventStretches(
+				toThreadItems(
+					isGroup
+						? messages
+						: messages.filter((message) => !message.automationChange),
+				),
+			),
+		[messages, isGroup],
 	);
 	const older = olderMessagesOf(state, chatId);
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
-	const nearBottom = useRef(true);
+	const ownPlace = useRef<number | null>(null);
+	const place = scrollPlace ?? ownPlace;
 	const anchor = useRef<{ firstId: string; height: number } | null>(null);
 	const firstId = messages[0]?.id;
 	const lastId = messages.at(-1)?.id;
@@ -94,15 +115,12 @@ export function ChatThread({
 		const scroller = scrollerRef.current;
 		if (!scroller) return;
 		const before = anchor.current;
-		if (
-			before &&
-			firstId &&
-			before.firstId !== firstId &&
-			!nearBottom.current
-		) {
-			scroller.scrollTop += scroller.scrollHeight - before.height;
-		} else if (nearBottom.current) {
+		if (place.current === null) {
 			scroller.scrollTop = scroller.scrollHeight;
+		} else if (!before) {
+			scroller.scrollTop = place.current;
+		} else if (firstId && before.firstId !== firstId) {
+			scroller.scrollTop += scroller.scrollHeight - before.height;
 		}
 		anchor.current = firstId
 			? { firstId, height: scroller.scrollHeight }
@@ -115,16 +133,16 @@ export function ChatThread({
 		const content = scroller?.firstElementChild;
 		if (!scroller || !content) return;
 		const observer = new ResizeObserver(() => {
-			if (nearBottom.current) scroller.scrollTop = scroller.scrollHeight;
+			if (place.current === null) scroller.scrollTop = scroller.scrollHeight;
 		});
 		observer.observe(content);
 		return () => observer.disconnect();
-	}, []);
+	}, [place]);
 
 	useEffect(() => {
 		const sentinel = sentinelRef.current;
 		const scroller = scrollerRef.current;
-		if (!sentinel || !scroller || !older.hasMore) return;
+		if (!sentinel || !scroller || !older.hasMore || older.loading) return;
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (entry?.isIntersecting) onLoadOlder();
@@ -133,19 +151,25 @@ export function ChatThread({
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
-	}, [older.hasMore, onLoadOlder]);
+	}, [older.hasMore, older.loading, onLoadOlder]);
 
 	return (
 		<div
 			ref={scrollerRef}
 			onScroll={(event) => {
 				const el = event.currentTarget;
-				nearBottom.current =
-					el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+				const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+				place.current = below < NEAR_BOTTOM_PX ? null : el.scrollTop;
 			}}
 			className="min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
 		>
-			<div className="mx-auto w-full max-w-[720px]">
+			<div
+				className={cn(
+					"mx-auto w-full max-w-[720px]",
+					rows.length === 0 && "flex min-h-full flex-col",
+				)}
+			>
+				{top}
 				{older.hasMore ? (
 					<div
 						ref={sentinelRef}
@@ -164,11 +188,14 @@ export function ChatThread({
 				{rows.map((item) => {
 					if (item.kind === "eventStretch") {
 						return (
-							<EventSummary
+							<EventLine
 								key={item.key}
 								state={state}
 								stretch={item}
-								highlightedId={highlightedId}
+								isGroup={isGroup}
+								isInThread={isThread}
+								now={now}
+								highlight={highlight}
 								onTalk={actions.reply}
 							/>
 						);
@@ -184,27 +211,19 @@ export function ChatThread({
 						);
 					}
 					if (item.kind !== "message") return null;
-					if (item.message.event) {
-						return (
-							<EventCard
-								key={item.key}
-								state={state}
-								message={item.message}
-								isHighlighted={item.message.id === highlightedId}
-								onTalk={actions.reply}
-							/>
-						);
-					}
 					const cards = item.tasks ?? [];
+					const lastCard = cards.findLastIndex(
+						(card) => !card.automationChange,
+					);
 					return (
 						<Fragment key={item.key}>
 							<MessageItem
 								state={state}
 								message={item.message}
 								first={item.first}
-								last={item.last && cards.length === 0}
+								last={item.last && lastCard === -1}
 								isGroup={isGroup}
-								isHighlighted={item.message.id === highlightedId}
+								isHighlighted={item.message.id === highlight?.id}
 								actions={actions}
 							/>
 							{cards.map((card, index) => (
@@ -213,9 +232,9 @@ export function ChatThread({
 									state={state}
 									message={card}
 									first={false}
-									last={item.last && index === cards.length - 1}
+									last={item.last && index === lastCard}
 									isGroup={isGroup}
-									isHighlighted={card.id === highlightedId}
+									isHighlighted={card.id === highlight?.id}
 									actions={actions}
 								/>
 							))}

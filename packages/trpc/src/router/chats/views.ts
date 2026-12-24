@@ -40,6 +40,9 @@ const TASK_CHANGE = /^task-status:(todo|in_progress|done):/;
 export const taskChangeClientId = (status: TaskStatus, key: string) =>
 	`task-status:${status}:${key}`;
 
+/** What every such card's client id is like. */
+export const ANY_TASK_CHANGE = "task-status:%";
+
 const taskChange = (clientId: string | null) => {
 	const status = clientId?.match(TASK_CHANGE)?.[1] as TaskStatus | undefined;
 	return status ? { taskChange: { status } } : {};
@@ -147,6 +150,7 @@ export const toMessage = (
 ): ApiMessage => ({
 	id: message.id,
 	groupId: message.groupId,
+	...(message.threadId ? { threadId: message.threadId } : {}),
 	authorId: message.authorId,
 	authorDevId: message.authorAgentId,
 	text: message.text,
@@ -172,7 +176,9 @@ export const toMessage = (
 	at: message.createdAt.toISOString(),
 });
 
-async function mentionNames(texts: string[]): Promise<Map<string, string>> {
+export async function mentionNames(
+	texts: string[],
+): Promise<Map<string, string>> {
 	const refs = texts.flatMap(parseMentionTokens);
 	const userIds = [
 		...new Set(refs.flatMap((ref) => (ref.kind === "user" ? [ref.id] : []))),

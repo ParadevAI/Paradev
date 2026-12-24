@@ -198,7 +198,7 @@ async function turnFor(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("no turn");
-	const claims = { ...dev, userId, turnId: turn.id };
+	const claims = { ...dev, threadId: null, userId, turnId: turn.id };
 	const triggers = stepChatActions(claims).triggers;
 	if (!triggers) throw new Error("no triggers tool");
 	return { claims, triggers };
@@ -734,7 +734,7 @@ test("a group's Dev makes one for a member, and refuses apps that need an accoun
 	).toEqual([expect.objectContaining({ id, createdByDev: true })]);
 	expect(
 		await message(tool.add({ ...WATCH, app: "gmail", event: undefined }, "c2")),
-	).toContain("use a member's Dev");
+	).toContain("on the chat's Plugins page");
 	expect(
 		await message(
 			tool.add(

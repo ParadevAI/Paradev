@@ -30,7 +30,7 @@ export function WorkspaceChatPanel({
 	const workspace = workspaces.find((row) => row.id === workspaceId);
 	const open = () => void navigateToWorkspace(workspaceId, navigate);
 	return (
-		<aside className="flex h-full w-[460px] shrink-0 flex-col border-border border-l">
+		<aside className="flex h-full flex-col">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
 				<div className="flex min-w-0 flex-1 items-baseline gap-2">
 					<h2 className="truncate font-medium text-sm">

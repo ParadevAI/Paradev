@@ -1,1 +1,1 @@
-export { useEventStatus } from "./useEventStatus";
+export { type EventOutcome, useEventStatus } from "./useEventStatus";

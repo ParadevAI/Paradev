@@ -24,7 +24,7 @@ export function PagePanel({ slug, onClose }: PagePanelProps) {
 	} | null>(null);
 	const title = resolved?.slug === slug ? resolved.title : null;
 	return (
-		<aside className="flex h-full w-[520px] shrink-0 flex-col border-border border-l">
+		<aside className="flex h-full flex-col">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
 				<h2 className="min-w-0 flex-1 truncate font-medium text-sm">
 					{title ?? <Trans>Page</Trans>}

@@ -6,10 +6,9 @@ import {
 	chatsSessions,
 	chatsTurns,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { settleTurnEvent } from "../eventMessages";
-import { publishChats } from "../publish";
+import { publishIn } from "../threads/place";
 import { boxClientIfUp } from "./box-exec";
 import { stopUnlessWorking, type TurnDeps } from "./engine";
 import { scheduleIdleStop } from "./idle-stop";
@@ -229,6 +228,46 @@ export async function releaseChat(
 }
 
 /**
+ * A thread that is deleted: its jobs end while their rows are there. Returns
+ * what deletes its sessions' logs, for after the thread is gone.
+ */
+export async function endThreadWork(
+	deps: TurnDeps,
+	threadId: string,
+): Promise<() => Promise<void>> {
+	const [sessions, jobs] = await Promise.all([
+		db
+			.select({ id: chatsSessions.id })
+			.from(chatsSessions)
+			.where(eq(chatsSessions.threadId, threadId)),
+		db
+			.select({ id: chatsJobs.id, agentId: chatsJobs.agentId })
+			.from(chatsJobs)
+			.innerJoin(chatsSessions, eq(chatsSessions.id, chatsJobs.sessionId))
+			.where(
+				and(
+					eq(chatsSessions.threadId, threadId),
+					eq(chatsJobs.status, "running"),
+				),
+			),
+	]);
+	await Promise.all(
+		[...new Set(jobs.map((job) => job.agentId))].map((agentId) =>
+			terminateJobs(
+				deps,
+				agentId,
+				jobs.filter((job) => job.agentId === agentId).map((job) => job.id),
+			).catch(logged(`jobs of Dev ${agentId} in thread ${threadId} not ended`)),
+		),
+	);
+	return () =>
+		deleteSessionLogs(
+			deps,
+			sessions.map((session) => session.id),
+		);
+}
+
+/**
  * Sessions that go on their own, not with their chat or Dev: the helpers they
  * started go with their sessions, so their runs find them gone and stop, and
  * the helpers' logs are deleted.
@@ -271,13 +310,14 @@ export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
 			id: chatsTurns.id,
 			agentId: chatsTurns.agentId,
 			groupId: chatsTurns.groupId,
+			threadId: chatsTurns.threadId,
 			automationRunId: chatsTurns.automationRunId,
 			superseded: chatsTurns.superseded,
 			answer: chatsTurns.answer,
 		});
 	for (const turn of lost) {
 		await settleTurnEvent(turn, { error: "the server restarted" });
-		publishChats(chatsGroupChannel(turn.groupId), {
+		publishIn(turn, {
 			type: "turn.ended",
 			devId: turn.agentId,
 			groupId: turn.groupId,

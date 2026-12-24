@@ -74,7 +74,7 @@ export function MessageDetailsPanel({
 	const name = dev?.name ?? t({ message: "The Dev" });
 
 	return (
-		<aside className="flex h-full w-[420px] shrink-0 flex-col border-border border-l">
+		<aside className="flex h-full flex-col">
 			<div className="flex h-12 shrink-0 items-center justify-between pr-3 pl-4">
 				<h2 className="font-medium text-sm">
 					<Trans>Message details</Trans>

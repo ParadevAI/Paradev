@@ -84,9 +84,61 @@ export interface ApiGroupDev {
 	addedBy: string | null;
 }
 
+/** A conversation of its own in a chat, which every member can open: one a person started, a task's, or a trigger's. */
+export interface ApiThread {
+	id: string;
+	groupId: string;
+	/** Null for a task's thread, which goes by the task's title. */
+	title: string | null;
+	taskId: string | null;
+	automationId: string | null;
+	/** The event that opened it. */
+	automationRunId: string | null;
+	/** The Dev that answers without a mention; null in a task's thread, where the task's Dev does, and when nobody does. */
+	devId: string | null;
+	createdBy: string | null;
+	createdByDevId: string | null;
+	lastActiveAt: string;
+	createdAt: string;
+	/** The Devs' turns that wait or run in it now. */
+	turns: { turnId: string; devId: string; status: "queued" | "running" }[];
+	/** The open questions in it, and whom each is for; null is anyone. */
+	questions: { id: string; forUserId: string | null }[];
+	/** The viewer read or wrote in it before, so that its new messages count as unread for them. */
+	followed: boolean;
+	/** The viewer's unread messages, up to 99; 0 in a thread they do not follow. */
+	unread: number;
+	/** How many of the unread ones mention the viewer. */
+	mentions: number;
+}
+
+/** A page of a chat's threads, the one used last first. */
+export interface ApiThreadPage {
+	threads: ApiThread[];
+	hasMore: boolean;
+}
+
+/** What starting a thread returns: it, and the message that opened it. */
+export interface StartedThread {
+	thread: ApiThread;
+	message: ApiMessage;
+	ambiguousMentions?: string[];
+}
+
+/** How far the viewer has read a thread. */
+export interface ApiThreadRead {
+	groupId: string;
+	threadId: string;
+	messageId: string;
+	/** The read message's time, which orders reads. */
+	messageAt: string;
+}
+
 export interface ApiMessage {
 	id: string;
 	groupId: string;
+	/** The thread it is in; absent in the chat's main conversation. */
+	threadId?: string;
 	authorId: string | null;
 	authorDevId: string | null;
 	text: string;
@@ -300,6 +352,13 @@ export interface Bootstrap {
 	briefs?: ApiChatBrief[];
 	/** The turns running now in the person's chats, so an app that just started can follow them; absent from older servers. */
 	runningTurns?: ApiRunningTurn[];
+	/** Each chat's latest threads, the one used last first; absent while the viewer's organization has none. */
+	threads?: ApiThread[];
+	/**
+	 * The events of triggers that went into threads, oldest first, for as far back as each chat's loaded messages go:
+	 * the main conversation shows a line for them. Absent as `threads` is.
+	 */
+	threadEvents?: ApiMessage[];
 }
 
 /** A turn running in one of the person's chats, as a `turn.started` event would have named it. */
@@ -333,6 +392,8 @@ export interface ApiChatRead {
 /** A page of a chat's older messages (`GET /groups/:id/messages?beforeId=…&cards=1`) with the apps and tasks they carry as cards. */
 export interface ApiMessagePage {
 	messages: ApiMessage[];
+	/** The events in threads from the time of these messages, for the main conversation's lines; absent from older servers. */
+	threadEvents?: ApiMessage[];
 	apps: ApiApp[];
 	tasks: ApiTask[];
 }
@@ -579,6 +640,26 @@ export type TurnEndReason =
 
 /** Events on the user's and groups' realtime channels. */
 export type RealtimeEvent =
+	/** To every member alike: `followed` is false for its writer too, until their `thread.read`. A task's thread opens with no message. */
+	| { type: "thread.created"; thread: ApiThread; message: ApiMessage | null }
+	/** What happened in a thread. Apps from before threads drop it: they would show it in the main conversation. */
+	| {
+			type: "thread.event";
+			groupId: string;
+			threadId: string;
+			event: RealtimeEvent;
+	  }
+	/** A thread that a person started goes by its first message, which was edited or deleted. Empty when nothing is left to name it. */
+	| {
+			type: "thread.renamed";
+			groupId: string;
+			threadId: string;
+			title: string;
+	  }
+	/** On the user's channel: they read a thread on some device. */
+	| { type: "thread.read"; read: ApiThreadRead }
+	/** On the user's channel: they follow a thread now, and what came after `read` is unread. */
+	| { type: "thread.followed"; read: ApiThreadRead }
 	/** `endsTurn`: a Dev's reply, which ends its turn's live view (`turn.ended` follows). */
 	| ({ type: "message.created"; endsTurn?: boolean } & SentMessage)
 	/** Only the message goes: a task or app it carried stays. */
@@ -629,6 +710,13 @@ export type RealtimeEvent =
 			groupId: string;
 			status: ApiDev["status"];
 	  }
+	/** Only in a thread: a turn waits there for its session, or for one of the Dev's other threads to end. */
+	| {
+			type: "turn.queued";
+			devId: string;
+			groupId: string;
+			turnId: string;
+	  }
 	/** `parentTurnId`: a `dev ask` turn, nested in the asking Dev's. `triggerId`: a trigger turn, quiet in the chat. */
 	| {
 			type: "turn.started";
@@ -657,6 +745,8 @@ export type RealtimeEvent =
 	  }
 	/** An automation of a Dev in the chat changed, or a run of one started or ended: read the chat's list again. */
 	| { type: "dev_automations.changed"; groupId: string }
+	/** A member turned an app on or off for one of the group's Devs: read the list again. */
+	| { type: "dev_plugins.changed"; groupId: string }
 	| { type: "trigger.changed"; trigger: ApiTrigger }
 	| { type: "trigger.deleted"; groupId: string; triggerId: string }
 	/** A trigger turn took events (`finished` false), or is done (its outcome; a count of 0 when it gave them back); the same batch again replaces it. */
@@ -680,6 +770,8 @@ export type SyncSignal =
 			type: "bootstrapped";
 			devs: Pick<ApiDev, "id" | "status">[];
 			runningTurns?: ApiRunningTurn[];
+			/** The threads as the bootstrap had them, whose turns are not in `runningTurns`. */
+			threads?: ApiThread[];
 			requestedAt: number;
 	  };
 

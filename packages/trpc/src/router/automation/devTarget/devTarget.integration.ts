@@ -5,7 +5,10 @@ stub(await import("../../chats/publish"), { publishChats: () => {} });
 
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
-stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
+const { THREADS_FLAG } = await import("../../chats/threads/flag");
+stub(posthog, {
+	isFeatureEnabled: (flag: string) => Promise.resolve(flag !== THREADS_FLAG),
+});
 const {
 	chatsAgents,
 	chatsGroupAgents,

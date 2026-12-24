@@ -14,12 +14,16 @@ import { and, eq, isNull, notExists, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { posthog } from "../../../lib/analytics";
 import { organizationFlagEnabled } from "../../../lib/feature-flags";
+import { lapsedAccountOf } from "../../chats/devAutomations/utils/lentAccount";
 import { publishAutomationsChanged } from "../../chats/devAutomations/utils/publishAutomationsChanged";
 import { failRunEvent, postEventMessage } from "../../chats/eventMessages";
+import { threadsOn } from "../../chats/threads/flag";
+import { threadKey } from "../../chats/threads/threadKey";
 import {
 	enqueueAutomationTurn,
 	type TurnDeps,
 	TurnNotStarted,
+	turnFlags,
 } from "../../chats/turns/engine";
 import { type Flags, LOOP_OUTSIDE_FLAG } from "../../chats/turns/loop-outside";
 import { chatsTurnRuntime } from "../../chats/turns/runtime";
@@ -42,7 +46,7 @@ type Refusal = {
 	message: string;
 };
 
-/** `ownerUserId`: whose plugins and connections the Dev has; null for a group's Dev, which has none. */
+/** `ownerUserId`: whose plugins and connections the Dev has; null for a group's Dev, which has the ones members turned on for it. */
 type DevFacts = {
 	ok: true;
 	organizationId: string;
@@ -60,7 +64,7 @@ const refuse = (code: Refusal["code"], message: string): Refusal => ({
 });
 
 /** The role in the chat of a member who is still in its organization. */
-async function roleIn(userId: string, groupId: string) {
+export async function roleIn(userId: string, groupId: string) {
 	const [row] = await db
 		.select({ role: chatsGroupMembers.role })
 		.from(chatsGroupMembers)
@@ -185,7 +189,7 @@ export async function checkDevTarget(
 
 /**
  * One run of an automation that targets a Dev: a turn for the Dev in its
- * chat, linked to the run, for the Dev's owner. A Dev that cannot run there
+ * chat, or in a thread there, linked to the run, for the Dev's owner. A Dev that cannot run there
  * rejects the run. A repeated cause finds its run and does nothing, unless an
  * earlier try stored that run but never gave it a turn: then it carries it on.
  */
@@ -212,7 +216,9 @@ async function startRun(
 		? check.message
 		: check.organizationId !== automation.organizationId
 			? "The Dev is not in this automation's organization"
-			: null;
+			: cause.triggerId
+				? await lapsedAccountOf(automation, { triggerId: cause.triggerId })
+				: null;
 	const error = refusal ?? (deps ? null : "Devs do not run here");
 	if (error !== null || !deps || !check.ok) {
 		const [run] = await db
@@ -258,22 +264,35 @@ async function startRun(
 	try {
 		const event = await causeEvent(cause);
 		const source = event?.provider ?? "schedule";
-		const posted = await postEventMessage({
-			runId: run.id,
-			agentId: automation.devAgentId,
-			groupId: automation.devGroupId,
-			event: {
-				automationId: automation.id,
-				automationName: automation.name,
-				source,
-				title: eventTitle(event, automation.name),
-				url: event?.url ?? null,
-				at: (event?.receivedAt ?? now).toISOString(),
-			},
-		});
+		const post = async () =>
+			postEventMessage({
+				runId: run.id,
+				agentId: automation.devAgentId,
+				groupId: automation.devGroupId,
+				event: {
+					automationId: automation.id,
+					automationName: automation.name,
+					source,
+					title: eventTitle(event, automation.name),
+					url: event?.url ?? null,
+					at: (event?.receivedAt ?? now).toISOString(),
+				},
+				...((await threadsOn(
+					deps.flags ?? turnFlags,
+					automation.organizationId,
+				))
+					? { thread: { key: threadKey(event) } }
+					: {}),
+			});
+		// An earlier try's message says where the run is: the flag may have changed since.
+		const message =
+			(stored ? null : await eventMessageOf(run.id)) ??
+			(await post()) ??
+			(await eventMessageOf(run.id));
 		await enqueueAutomationTurn(deps, {
 			agentId: automation.devAgentId,
 			groupId: automation.devGroupId,
+			threadId: message?.threadId ?? null,
 			userId: check.ownerUserId,
 			automationRunId: run.id,
 			prompt: devRunPrompt({
@@ -282,7 +301,7 @@ async function startRun(
 				triggerKind: source,
 				at: now,
 				event,
-				eventMessageId: posted?.id ?? (await eventMessageIdOf(run.id)),
+				eventMessageId: message?.id,
 			}),
 		});
 	} catch (failure) {
@@ -340,10 +359,10 @@ async function runWithoutTurn(automationId: string, cause: RunCause) {
 	return run;
 }
 
-async function eventMessageIdOf(runId: string) {
+async function eventMessageOf(runId: string) {
 	const [message] = await db
-		.select({ id: chatsMessages.id })
+		.select({ id: chatsMessages.id, threadId: chatsMessages.threadId })
 		.from(chatsMessages)
 		.where(eq(chatsMessages.automationRunId, runId));
-	return message?.id ?? null;
+	return message ?? null;
 }

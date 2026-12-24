@@ -135,6 +135,8 @@ interface WatchedTurn {
 	turnId: string | null;
 	devId: string;
 	groupId: string;
+	/** Set for a turn in a thread, which never runs in a box. */
+	threadId?: string;
 }
 
 export interface FollowedTurn {
@@ -148,7 +150,7 @@ export interface FollowedTurn {
  * that isn't there either.
  */
 export type FollowTurn = (
-	turn: { turnId: string; devId: string; groupId: string },
+	turn: { turnId: string; devId: string; groupId: string; threadId?: string },
 	onStream: (stream: TurnStream) => void,
 ) => FollowedTurn;
 
@@ -195,7 +197,7 @@ export function createTurnWatches(opts: {
 						),
 					);
 				};
-				if (givenUp.has(turnId)) {
+				if (turn.threadId || givenUp.has(turnId)) {
 					follow();
 					continue;
 				}

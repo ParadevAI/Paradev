@@ -7,6 +7,7 @@ const turn: TurnRow = {
 	id: "turn-1",
 	agentId: "agent-1",
 	groupId: "chat-1",
+	threadId: null,
 	userId: "user-1",
 	status: "running",
 };
@@ -38,6 +39,7 @@ test("a running turn's token acts in that turn", async () => {
 	).toEqual({
 		agentId: "agent-1",
 		groupId: "chat-1",
+		threadId: null,
 		userId: "user-1",
 		turnId: "turn-1",
 	});

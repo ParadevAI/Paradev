@@ -32,6 +32,7 @@ const GROUP = crypto.randomUUID();
 const PARENT = {
 	agentId: AGENT,
 	groupId: GROUP,
+	threadId: null,
 	sessionId: crypto.randomUUID(),
 	turnId: crypto.randomUUID(),
 	userId: null,
@@ -200,6 +201,7 @@ test("a helper under the limit gets its session and running row, and one run wit
 				id,
 				agentId: AGENT,
 				groupId: GROUP,
+				threadId: null,
 				kind: "helper",
 				parentSessionId: PARENT.sessionId,
 			},

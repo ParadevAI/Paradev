@@ -15,13 +15,13 @@ import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
 import { useId, useState } from "react";
 import { LuBell, LuCalendar } from "react-icons/lu";
+import { PANEL_CHIP_BUTTON } from "../../constants";
 import {
 	NO_SCHEDULE,
 	type ScheduleFields,
 	scheduleFields,
 	scheduleOf,
 } from "../../utils/taskSchedule";
-import { TASK_CHIP } from "../TaskStatusMenu";
 
 interface TaskWhenMenuProps {
 	value: Pick<
@@ -68,7 +68,7 @@ export function TaskWhenMenu({
 				<button
 					type="button"
 					className={cn(
-						TASK_CHIP,
+						PANEL_CHIP_BUTTON,
 						!when && "text-muted-foreground",
 						when?.tone === "overdue" && "text-destructive",
 					)}

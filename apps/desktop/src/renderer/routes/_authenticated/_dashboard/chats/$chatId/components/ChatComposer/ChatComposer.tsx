@@ -12,6 +12,7 @@ import {
 } from "@superset/chats-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuPencil, LuReply, LuX } from "react-icons/lu";
+import { useHotkey } from "renderer/hotkeys";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { FaceAvatar } from "renderer/routes/_authenticated/_dashboard/components/FaceAvatar";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -42,18 +43,22 @@ function draftOf(text: string, candidates: MentionCandidate[]): ComposerDraft {
 }
 
 interface ChatComposerProps {
-	/** The chat, whose unsent words are kept while it is not on screen. */
-	chatId: string;
+	/** The conversation, whose unsent words are kept while it is not on screen. */
+	draftKey: string;
 	placeholder: string;
 	/** Who an @ can name in this chat. */
 	candidates: MentionCandidate[];
+	/** Whether the key that focuses the message box comes here, and not to a workspace's chat open beside it. */
+	takesFocusKey?: boolean;
+	/** False beside another conversation, which keeps the keyboard. */
+	autoFocus?: boolean;
 	/** The message the next send answers. */
 	replyingTo: { name: string; text: string } | null;
 	/** The viewer's own message whose words the composer holds. */
 	editing: { text: string } | null;
 	onCancel: () => void;
-	/** Each file goes as its own message; the text is the first one's caption. */
-	onSend: (text: string, files: File[]) => void;
+	/** Returns false when nothing went: the words and files then stay. */
+	onSend: (text: string, files: File[]) => boolean;
 	/** The draft's words after each edit, for telling the chat someone is typing. */
 	onTextChange: (text: string) => void;
 	/** Up in an empty composer: edit the last message you sent. */
@@ -62,9 +67,11 @@ interface ChatComposerProps {
 
 /** The app's composer, in a chat: @ names its people and Devs, and a strip says what a send answers or changes. */
 export function ChatComposer({
-	chatId,
+	draftKey,
 	placeholder,
 	candidates,
+	takesFocusKey = true,
+	autoFocus = true,
 	replyingTo,
 	editing,
 	onCancel,
@@ -74,32 +81,45 @@ export function ChatComposer({
 }: ChatComposerProps) {
 	const { t } = useLingui();
 	const composer = useRef<PromptInputHandle>(null);
+	useHotkey("FOCUS_CHAT_INPUT", () => composer.current?.focus(), {
+		enabled: takesFocusKey,
+	});
 	const candidatesRef = useRef(candidates);
 	candidatesRef.current = candidates;
 
 	// The composer has no way to empty itself, so dropping an edit mounts a new one.
 	const [draftEpoch, setDraftEpoch] = useState(0);
 	const editingText = editing?.text;
+	const editKey = `${draftKey}:edit`;
+	// The words of an edit that was on screen before, read before the composer reports its empty start.
+	const [changed] = useState(() =>
+		editing ? { text: editing.text, draft: chatDraft(editKey) } : null,
+	);
+	const resumed = useRef(changed);
 	const wasEditing = useRef(false);
 	useEffect(() => {
+		const endsEdit = editingText === undefined && wasEditing.current;
 		if (editingText !== undefined) {
 			wasEditing.current = true;
+			if (resumed.current?.text !== editingText) resumed.current = null;
 			composer.current?.restoreDraft(
-				draftOf(editingText, candidatesRef.current),
+				resumed.current?.draft ?? draftOf(editingText, candidatesRef.current),
 			);
 		} else if (wasEditing.current) {
 			// The edit ended some other way (a reply began, it was sent): its words must not stay to be sent as new.
 			wasEditing.current = false;
+			resumed.current = null;
 			setDraftEpoch((epoch) => epoch + 1);
 		}
-		composer.current?.focus();
-	}, [editingText]);
+		if (autoFocus || endsEdit || editingText !== undefined)
+			composer.current?.focus();
+	}, [editingText, autoFocus]);
 
 	const isEditing = editing !== null;
 	const isEditingRef = useRef(isEditing);
 	isEditingRef.current = isEditing;
 	// Read before the composer mounts: it reports its empty start, which would clear what was kept.
-	const [kept] = useState(() => chatDraft(chatId));
+	const [kept] = useState(() => chatDraft(draftKey));
 	useEffect(() => {
 		if (kept && !isEditingRef.current) composer.current?.restoreDraft(kept);
 	}, [kept]);
@@ -202,19 +222,22 @@ export function ChatComposer({
 				layout="inline"
 				placeholder={placeholder}
 				mentionProviders={allProviders}
-				autoFocus
+				autoFocus={autoFocus || draftEpoch > 0}
 				onDraftChange={(draft) => {
 					const text = draftText(draft.segments);
-					if (!isEditingRef.current) {
-						keepChatDraft(chatId, text.trim() === "" ? null : draft);
-					}
+					const isEmpty = text.trim() === "" && draft.attachments.length === 0;
+					keepChatDraft(
+						isEditingRef.current ? editKey : draftKey,
+						isEmpty ? null : draft,
+					);
 					onTextChange(text);
 				}}
 				onSubmit={(payload) => {
 					const text = payload.text.trim();
 					if (text === "" && payload.files.length === 0) return false;
-					if (!isEditingRef.current) keepChatDraft(chatId, null);
-					onSend(text, payload.files);
+					const wasNew = !isEditingRef.current;
+					if (!onSend(text, payload.files)) return false;
+					if (wasNew) keepChatDraft(draftKey, null);
 				}}
 			/>
 		</div>

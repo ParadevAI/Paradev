@@ -105,6 +105,8 @@ export interface TargetRequest {
 	marketplace?: string;
 	plugin: string;
 	connectionId?: string | null;
+	/** Where the person lets somebody else use only some of their accounts: those. */
+	allowedConnectionIds?: string[] | null;
 }
 
 export function connectUrl(
@@ -125,11 +127,19 @@ export function connectUrl(
 export const installUrl = (plugin: string) =>
 	`${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(plugin)}`;
 
+const mayUse = (
+	{ allowedConnectionIds }: TargetRequest,
+	connectionId: string,
+): boolean =>
+	!allowedConnectionIds || allowedConnectionIds.includes(connectionId);
+
 async function pinnedConnection(
 	connectionId: string,
 	slug: string,
-	{ userId, organizationId }: TargetRequest,
+	request: TargetRequest,
 ): Promise<SelectConnection | null> {
+	const { userId, organizationId } = request;
+	if (!mayUse(request, connectionId)) return null;
 	const row = await connectionById(connectionId, { connector: slug });
 	if (!row) return null;
 	if (row.connectedByUserId !== userId) return null;
@@ -290,8 +300,9 @@ export async function resolveTarget(
 			})
 		).filter(
 			(candidate) =>
-				!candidate.disconnectedAt ||
-				candidate.disconnectReason === NEEDS_REAUTH,
+				mayUse(request, candidate.id) &&
+				(!candidate.disconnectedAt ||
+					candidate.disconnectReason === NEEDS_REAUTH),
 		);
 		if (rows.length > 1) {
 			return {

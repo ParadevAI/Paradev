@@ -4,7 +4,13 @@ import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcPro
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { WorkspacePreviewProvider } from "../../providers/WorkspacePreviewProvider";
-import { message, NOW, READABLE_PAGE, STATE } from "./fixtures";
+import {
+	AUTOMATION_CHANGE,
+	message,
+	NOW,
+	READABLE_PAGE,
+	STATE,
+} from "./fixtures";
 import { type MessageActions, MessageItem } from "./MessageItem";
 
 const actions: MessageActions = {
@@ -20,12 +26,15 @@ const actions: MessageActions = {
 	details: fn(),
 	openTask: fn(),
 	toggleTask: fn(),
-	openTriggers: fn(),
+	openTrigger: fn(),
 	fileLink: fn(async () => ""),
 	openFile: fn(),
 };
 
-const preview = { openPage: fn(), openWorkspace: fn() };
+const preview = { openPage: fn(), openWorkspace: fn(), openThread: fn() };
+
+const CHAT_ID = "11111111-1111-4111-8111-111111111111";
+const THREAD_ID = "22222222-2222-4222-8222-222222222222";
 
 const THREAD = [
 	"ask",
@@ -84,14 +93,49 @@ export const ThreadWithCards: Story = {
 		await userEvent.click(canvas.getByText("Book the flights to Lisbon"));
 		await expect(actions.openTask).toHaveBeenCalledWith("t-flights");
 		await userEvent.click(
-			canvas.getByText("Added the trigger “Watch #support”"),
+			canvas.getByText(/^Trip added a trigger: Watch #support/),
 		);
-		await expect(actions.openTriggers).toHaveBeenCalledOnce();
+		await expect(actions.openTrigger).toHaveBeenCalledWith(
+			AUTOMATION_CHANGE.automationId,
+		);
 		const pageCards = await canvas.findAllByRole("link", {
 			name: /Lisbon trip: flights and hotels/,
 		});
 		await expect(pageCards).toHaveLength(2);
 		await userEvent.click(pageCards[0] as HTMLElement);
 		await expect(preview.openPage).toHaveBeenCalledWith("lisbon-plan-ab12cd");
+	},
+};
+
+const THREAD_LINK = `https://app.paradev.com/chats/${CHAT_ID}/threads/${THREAD_ID}`;
+
+export const LinkToAThread: Story = {
+	args: {
+		message: {
+			...message("page-in-text"),
+			id: "thread-link",
+			text: `I started on it in [Late check-in](${THREAD_LINK}). [](${THREAD_LINK}) needs you.`,
+		},
+	},
+	render: (args) => (
+		<StoryRouter>
+			<WorkspacePreviewProvider value={preview}>
+				<div className="flex w-[720px] flex-col bg-background py-4">
+					<MessageItem {...args} />
+				</div>
+			</WorkspacePreviewProvider>
+		</StoryRouter>
+	),
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("link", { name: "Late check-in" }),
+		);
+		await expect(
+			within(canvasElement).getByRole("link", { name: "Thread" }),
+		).toBeVisible();
+		await expect(preview.openThread).toHaveBeenCalledWith({
+			chatId: CHAT_ID,
+			threadId: THREAD_ID,
+		});
 	},
 };
