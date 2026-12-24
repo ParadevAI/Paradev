@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isUsageLimitMessage, type TurnError } from "@superset/chat/protocol";
+import {
+	isUsageLimitMessage,
+	sessionFailureKind,
+	type TurnError,
+} from "@superset/chat/protocol";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { useRouter } from "@tanstack/react-router";
@@ -52,7 +56,8 @@ export function TurnFailureCard({
 	const actions = useTurnFailureActions();
 	const { workspaceId } = useChatPaneActions();
 	const router = useRouter({ warn: false });
-	const hostKind = error?.kind ?? "unknown";
+	const sessionFailure = sessionFailureKind(error);
+	const hostKind = sessionFailure ?? error?.kind ?? "unknown";
 	const kind =
 		hostKind === "unknown" && isUsageLimitMessage(error?.message ?? "")
 			? "usage_limit"
@@ -108,15 +113,25 @@ export function TurnFailureCard({
 	}
 
 	const recovery = latest ? actions : null;
-	const run = (next: Running, action: () => void) => {
-		setRunning(next);
-		action();
-	};
-	const restartAgent = (restart: () => Promise<boolean>) => {
-		setRunning("restart");
-		void restart().then((restarted) => {
-			if (!restarted) setRunning(null);
-		});
+	const continueTask = () => {
+		if (!recovery || running !== null) return;
+		if (kind === "auth" && recovery.restartAndContinue) {
+			setRunning("restart");
+			void recovery.restartAndContinue().then((started) => {
+				if (!started) setRunning(null);
+			});
+			return;
+		}
+		setRunning("continue");
+		if (!recovery.continueAfterFailure) {
+			recovery.continueTask();
+			return;
+		}
+		void recovery
+			.continueAfterFailure(sessionFailure ? turnId : undefined)
+			.then((started) => {
+				if (!started) setRunning(null);
+			});
 	};
 	const startNewChat = (start: () => Promise<boolean>) => {
 		setRunning("new_chat");
@@ -139,21 +154,21 @@ export function TurnFailureCard({
 	const newChat = recovery?.startNewChat;
 	const buttons: Record<FailureAction, ActionButton | null> | null = recovery
 		? {
-				continue: {
-					label:
-						running === "continue" ? (
-							<Trans>Continuing…</Trans>
-						) : running === "restart" ? (
-							<Trans>Restarting the agent…</Trans>
-						) : (
-							<Trans>Continue</Trans>
-						),
-					disabled: blocked,
-					onClick: () =>
-						restart
-							? restartAgent(restart)
-							: run("continue", recovery.continueTask),
-				},
+				continue:
+					kind === "session_lost" && !recovery.continueAfterFailure
+						? null
+						: {
+								label:
+									running === "continue" ? (
+										<Trans>Continuing…</Trans>
+									) : running === "restart" ? (
+										<Trans>Restarting the agent…</Trans>
+									) : (
+										<Trans>Continue</Trans>
+									),
+								disabled: blocked || running !== null,
+								onClick: continueTask,
+							},
 				change_model: changeModel
 					? {
 							label: <Trans>Change model</Trans>,
@@ -230,7 +245,7 @@ export function TurnFailureCard({
 		<Button
 			aria-expanded={button.expanded}
 			className={index === 0 ? tone.primary : undefined}
-			disabled={button.disabled}
+			disabled={button.disabled || (!!sessionFailure && running !== null)}
 			key={button.action}
 			onClick={button.onClick}
 			size="xs"

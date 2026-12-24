@@ -40,7 +40,7 @@ export const FAILURE_ACTIONS: Record<
 	context_too_long: ["new_chat", "continue"],
 	refused: ["continue", "change_model"],
 	usage_limit: ["switch_account", "change_model", "continue"],
-	session_lost: ["new_chat"],
+	session_lost: ["continue", "new_chat"],
 	host_stopped: ["continue"],
 	unknown: ["continue", "change_model"],
 };

@@ -183,7 +183,7 @@ export function SessionView({
 	canForkToWorktree?: boolean;
 	onEditMessage?: (request: ChatEditRequest) => void;
 	/** Restarts the agent and sends `prompt` once it is back. */
-	onRestartAndContinue?: (prompt: string) => Promise<boolean>;
+	onRestartAndContinue?: (prompt: UserContent[]) => Promise<boolean>;
 	/** Takes prompts the host refused because the chat's agent is gone; false leaves them to the composer. */
 	onSessionGone?: (prompts: UserContent[][]) => boolean;
 	/** Resolves false when the new chat could not be started. */
@@ -744,6 +744,7 @@ export function SessionView({
 		useAgentSignIn(presetId);
 	const { failureActions, onSetConfigOption, onModelPickerOpenChange } =
 		useFailureRecovery({
+			client,
 			accountSwitch,
 			blocked:
 				!loaded ||

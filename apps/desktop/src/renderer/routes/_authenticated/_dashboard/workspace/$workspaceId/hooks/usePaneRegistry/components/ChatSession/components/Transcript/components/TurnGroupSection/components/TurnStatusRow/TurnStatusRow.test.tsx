@@ -206,6 +206,39 @@ test("an unclassified limit on an agent with switchable logins offers the accoun
 	expect(view.getByText("Change model")).toBeTruthy();
 });
 
+test("an older Claude process exit can restart the agent without prompting the dead session", () => {
+	const continueAfterFailure = mock(async () => true);
+	const continueTask = mock(() => {});
+	const view = render(
+		<TurnFailureActionsProvider
+			value={{
+				blocked: false,
+				continueTask,
+				continueAfterFailure,
+				dismissed: new Set(),
+				setDismissed: () => {},
+			}}
+		>
+			<TurnStatusRow
+				error={{
+					kind: "unknown",
+					message:
+						"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
+				}}
+				latest
+				status="failed"
+				turnId="t1"
+			/>
+		</TurnFailureActionsProvider>,
+	);
+	const button = view.getByRole("button", { name: "Continue" });
+	fireEvent.click(button);
+	fireEvent.click(button);
+	expect(continueAfterFailure).toHaveBeenCalledTimes(1);
+	expect(continueAfterFailure).toHaveBeenCalledWith("t1");
+	expect(continueTask).not.toHaveBeenCalled();
+});
+
 function authCard(actions: Partial<TurnFailureActions>) {
 	return render(
 		<TurnFailureActionsProvider

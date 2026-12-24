@@ -18601,6 +18601,9 @@ msgstr "Zkuste to znovu za pár sekund; pokud potíže přetrvávají, restartuj
 msgid "Retry in a few seconds."
 msgstr "Zkuste to znovu za pár sekund."
 
+msgid "Retry recovery"
+msgstr "Zkusit obnovení znovu"
+
 msgid "Retrying at {until}"
 msgstr "Další pokus v {until}"
 
@@ -23463,6 +23466,9 @@ msgstr "Zapnout {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
+
+msgid "Turn on Sentry"
+msgstr "Zapnout Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."

@@ -18601,6 +18601,9 @@ msgstr "Retry in a few seconds; if it persists, restart Paradev."
 msgid "Retry in a few seconds."
 msgstr "Retry in a few seconds."
 
+msgid "Retry recovery"
+msgstr "Retry recovery"
+
 msgid "Retrying at {until}"
 msgstr "Retrying at {until}"
 
@@ -23463,6 +23466,9 @@ msgstr "Turn on {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Turn on Design and click the part of the page you want to change."
+
+msgid "Turn on Sentry"
+msgstr "Turn on Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."

@@ -14,7 +14,9 @@ Object.assign(globalThis, {
 });
 afterAll(() => Object.assign(globalThis, domEvents));
 
-const { cleanup, render, waitFor } = await import("@testing-library/react");
+const { cleanup, fireEvent, render, waitFor } = await import(
+	"@testing-library/react"
+);
 const { AcpChatPane } = await import("./AcpChatPane");
 
 let host: ChatHost;
@@ -95,6 +97,147 @@ test("a stopped chat is closed, resumed as a replacement, and handed over once t
 		resume: { harnessSessionId: "harness-1", replacesSessionId: CHAT_ID },
 	});
 	expect(host.callsTo("prompt")).toHaveLength(0);
+});
+
+const UPLOAD: UserContent[] = [
+	{
+		type: "attachment",
+		attachmentId: "file-1",
+		name: "screen.png",
+		mimeType: "image/png",
+	},
+];
+
+function lostConversation(content = HELD) {
+	host = startChatHost();
+	host.setSession(CHAT_ID, chat({ live: true }));
+	host.setHistory(CHAT_ID, [
+		{
+			v: 1,
+			sessionId: CHAT_ID,
+			ts: 1,
+			cursor: { epoch: "e1", seq: 1 },
+			event: {
+				type: "item",
+				turnId: "t1",
+				item: {
+					id: "u1",
+					kind: "user_message",
+					clientId: "c1",
+					startedAtMs: 1,
+					content,
+				},
+			},
+		},
+		{
+			v: 1,
+			sessionId: CHAT_ID,
+			ts: 2,
+			cursor: { epoch: "e1", seq: 2 },
+			event: {
+				type: "turn",
+				turn: {
+					id: "t1",
+					status: "failed",
+					startedAtMs: 1,
+					completedAtMs: 2,
+					error: { kind: "session_lost", message: "Resource not found" },
+				},
+			},
+		},
+	]);
+}
+
+test("Continue reuses the agent when the conversation was already recovered", async () => {
+	lostConversation();
+	const { view } = open();
+	const button = await view.findByRole("button", { name: "Continue" });
+	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+	host.setHistory(CHAT_ID, [
+		{
+			v: 1,
+			sessionId: CHAT_ID,
+			ts: 3,
+			cursor: { epoch: "e1", seq: 3 },
+			event: {
+				type: "session",
+				session: { status: "starting", harness: "claude-acp" },
+			},
+		},
+	]);
+	fireEvent.click(button);
+	await waitFor(() => expect(host.callsTo("prompt")).toHaveLength(1));
+	expect(host.callsTo("prompt")[0]?.input).toMatchObject({
+		sessionId: CHAT_ID,
+		content: HELD,
+	});
+	expect(host.callsTo("closeSession")).toHaveLength(0);
+	expect(host.callsTo("createSession")).toHaveLength(0);
+});
+
+test("Continue reopens a lost conversation even if the old host reports it as idle", async () => {
+	lostConversation(UPLOAD);
+	host.setSession("created-1", replacement({ live: true, status: "idle" }));
+	const { view, events } = open();
+	const button = await view.findByRole("button", { name: "Continue" });
+	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+	fireEvent.click(button);
+	await waitFor(() =>
+		expect(events.created).toEqual([
+			{ sessionId: "created-1", prompt: UPLOAD },
+		]),
+	);
+	expect(host.callsTo("closeSession")).toHaveLength(1);
+	expect(host.callsTo("createSession")[0]?.input.resume).toEqual({
+		harnessSessionId: "harness-1",
+		replacesSessionId: CHAT_ID,
+	});
+	expect(host.callsTo("prompt")).toHaveLength(0);
+});
+
+test("three failed resumes stop automatic recovery until the user retries", async () => {
+	lostConversation();
+	for (let i = 1; i <= 3; i++)
+		host.setSession(
+			`created-${i}`,
+			replacement({ live: true, status: "dead" }),
+		);
+	host.setSession("created-4", replacement({ live: true, status: "idle" }));
+	const { view, events } = open({ recoveryDelayMs: 1 });
+	const button = await view.findByRole("button", { name: "Continue" });
+	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+	host.setSession(CHAT_ID, chat({ live: false }));
+	fireEvent.click(button);
+	await view.findByRole("button", { name: "Retry recovery" });
+	await afterAnotherCheck();
+	expect(host.callsTo("createSession")).toHaveLength(3);
+	expect(view.getByRole("button", { name: "Start a new chat" })).toBeTruthy();
+	fireEvent.click(view.getByRole("button", { name: "Retry recovery" }));
+	await waitFor(() =>
+		expect(events.created).toEqual([{ sessionId: "created-4", prompt: HELD }]),
+	);
+	expect(host.callsTo("createSession")).toHaveLength(4);
+	expect(host.callsTo("prompt")).toHaveLength(0);
+});
+
+test("a missing replacement uses up an attempt without receiving the pending prompt", async () => {
+	lostConversation();
+	for (let i = 1; i <= 3; i++)
+		host.setSession(
+			`created-${i}`,
+			replacement({ live: false, status: "starting" }),
+		);
+	const { view, events } = open({ recoveryDelayMs: 1, recoveryTimeoutMs: 5 });
+	const button = await view.findByRole("button", { name: "Continue" });
+	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+	fireEvent.click(button);
+	await view.findByRole("button", { name: "Retry recovery" });
+	await waitFor(() =>
+		expect(calledFor("closeSession", "created-3")).toBe(true),
+	);
+	expect(host.callsTo("createSession")).toHaveLength(3);
+	expect(host.callsTo("prompt")).toHaveLength(0);
+	expect(events.created).toHaveLength(0);
 });
 
 test("a chat closed from another client is not recovered", async () => {

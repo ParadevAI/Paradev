@@ -18595,6 +18595,9 @@ msgstr "Повторіть спробу за кілька секунд; якщо
 msgid "Retry in a few seconds."
 msgstr "Повторіть спробу за кілька секунд."
 
+msgid "Retry recovery"
+msgstr "Повторити відновлення"
+
 msgid "Retrying at {until}"
 msgstr "Повторна спроба о {until}"
 
@@ -23457,6 +23460,9 @@ msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
+
+msgid "Turn on Sentry"
+msgstr "Увімкнути Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."

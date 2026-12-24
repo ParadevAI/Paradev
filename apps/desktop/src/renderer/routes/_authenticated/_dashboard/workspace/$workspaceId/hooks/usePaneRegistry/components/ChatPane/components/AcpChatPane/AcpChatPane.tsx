@@ -130,6 +130,8 @@ export function AcpChatPane({
 	onRewound,
 	pendingPrompts,
 	launching = false,
+	recoveryDelayMs = 1_000,
+	recoveryTimeoutMs = REPLACEMENT_TIMEOUT_MS,
 	launchPrompt,
 	sessionId,
 	terminalId,
@@ -151,6 +153,8 @@ export function AcpChatPane({
 	pendingPrompts: UserContent[][];
 	/** A cloud create launched this pane's chat, which the box may not have made yet. */
 	launching?: boolean;
+	recoveryDelayMs?: number;
+	recoveryTimeoutMs?: number;
 	/** A cloud launch's first prompt, which the agent got before this pane. */
 	launchPrompt?: string;
 	onPendingPromptsSent: () => void;
@@ -159,7 +163,7 @@ export function AcpChatPane({
 	onLaunchedInTerminal?: () => void;
 	onQueuePrompt: (content: UserContent[]) => void;
 	onRestoreQueuedPrompts: (prompts: UserContent[][]) => void;
-	onSessionCreated: (sessionId: string, pendingPrompt?: string) => void;
+	onSessionCreated: (sessionId: string, pendingPrompt?: UserContent[]) => void;
 	onModeChange?: (modeId: string) => void;
 	onSessionInfo: (info: SessionInfo) => void;
 	onOpenFile?: OpenFile;
@@ -262,6 +266,8 @@ export function AcpChatPane({
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
 	const recoveryInFlight = useRef(false);
+	const continueAfterRestart = useRef<UserContent[] | null>(null);
+	const recoveries = useRef(0);
 	// A switch to another agent remounts this pane; its pending calls must not
 	// write the old agent back over the new one.
 	const mounted = useRef(true);
@@ -322,7 +328,8 @@ export function AcpChatPane({
 									.then((created) => created.sessionId),
 							isReachableFailure: (error) =>
 								error instanceof TRPCClientError && error.data != null,
-							shouldContinue: () => isChatCreateWatched(createKey),
+							shouldContinue: () =>
+								!replacing && isChatCreateWatched(createKey),
 						}),
 					(orphan) => {
 						void wiring.transport
@@ -422,6 +429,7 @@ export function AcpChatPane({
 
 	const startFresh = useCallback(() => {
 		if (!harness) return;
+		continueAfterRestart.current = null;
 		attaching.current = false;
 		void start(harness);
 	}, [harness, start]);
@@ -600,8 +608,14 @@ export function AcpChatPane({
 			!waitingForMove &&
 			!launch.awaiting,
 	);
-	const recoveries = useRef(0);
-	if (stored?.live && !sessionDead) recoveries.current = 0;
+	if (
+		stored?.live &&
+		!sessionDead &&
+		stored.session?.status !== "starting" &&
+		!recoveryInFlight.current
+	) {
+		recoveries.current = 0;
+	}
 	// A chat whose agent never ran has nothing to resume, so the next session
 	// is sent what the user asked this one. Once: the prompts then wait in the pane.
 	const carriedFrom = useRef(new Set<string>());
@@ -624,15 +638,19 @@ export function AcpChatPane({
 	const recover = useCallback(() => {
 		if (!harness || !sessionId || recoveryInFlight.current) return;
 		recoveryInFlight.current = true;
-		void wiring.transport
-			.closeSession({ sessionId })
-			.catch(() => undefined)
+		recoveries.current += 1;
+		const stopped =
+			sessionStopped && continueAfterRestart.current !== null
+				? Promise.resolve()
+				: wiring.transport.closeSession({ sessionId }).catch(() => undefined);
+		void stopped
 			.then(() => carryUnsentPrompts(sessionId))
 			.then(() => start(harness, agentSessionId, true));
 	}, [
 		harness,
 		agentSessionId,
 		sessionId,
+		sessionStopped,
 		start,
 		wiring.transport,
 		carryUnsentPrompts,
@@ -700,17 +718,17 @@ export function AcpChatPane({
 			t,
 		],
 	);
-	const continueAfterRestart = useRef<string | null>(null);
 	useEffect(() => {
 		if (continuedInTerminal) continueAfterRestart.current = null;
 	}, [continuedInTerminal]);
 	const restartAndContinue = useCallback(
-		async (prompt: string) => {
+		async (prompt: UserContent[]) => {
 			if (!sessionId) return false;
 			if (continueAfterRestart.current !== null) return true;
 			continueAfterRestart.current = prompt;
 			try {
 				await wiring.transport.closeSession({ sessionId });
+				checkSession();
 				return true;
 			} catch (error) {
 				continueAfterRestart.current = null;
@@ -719,10 +737,11 @@ export function AcpChatPane({
 				return false;
 			}
 		},
-		[sessionId, wiring.transport, t],
+		[sessionId, wiring.transport, t, checkSession],
 	);
 	const { data: replacementState } = useQuery({
 		enabled: replacement !== null,
+		gcTime: 0,
 		queryKey: ["acp-chat-replacement", replacement],
 		queryFn: () =>
 			replacement
@@ -738,6 +757,15 @@ export function AcpChatPane({
 		if (!replacement) return;
 		const commit = () => {
 			recoveryInFlight.current = false;
+			if (replacement === sessionId && replacementState?.live) {
+				queryClient.setQueriesData(
+					{
+						queryKey: ["acp-chat-session", sessionId, hostUrl],
+						type: "active",
+					},
+					replacementState,
+				);
+			}
 			const prompt = continueAfterRestart.current ?? undefined;
 			continueAfterRestart.current = null;
 			if (sessionId) carryReaderPosition(sessionId, replacement);
@@ -747,7 +775,6 @@ export function AcpChatPane({
 		const status = replacementState?.session?.status;
 		if (status === "dead") {
 			recoveryInFlight.current = false;
-			continueAfterRestart.current = null;
 			releaseReplacement();
 			setFailure(
 				replacementState?.lastError ??
@@ -770,33 +797,53 @@ export function AcpChatPane({
 				current = false;
 			};
 		}
-		const timer = setTimeout(commit, REPLACEMENT_TIMEOUT_MS);
-		return () => clearTimeout(timer);
 	}, [
 		replacement,
 		replacementState,
+		queryClient,
+		hostUrl,
 		sessionId,
 		wiring,
 		onSessionCreated,
 		releaseReplacement,
 		t,
 	]);
+	const awaitingReplacement = !replacementState?.live;
+	useEffect(() => {
+		if (!replacement || !awaitingReplacement) return;
+		const timer = setTimeout(() => {
+			recoveryInFlight.current = false;
+			releaseReplacement();
+			setFailure(t({ message: "The connection timed out" }));
+			void wiring.transport
+				.closeSession({ sessionId: replacement })
+				.catch(() => undefined)
+				.then(checkSession);
+		}, recoveryTimeoutMs);
+		return () => clearTimeout(timer);
+	}, [
+		replacement,
+		awaitingReplacement,
+		recoveryTimeoutMs,
+		releaseReplacement,
+		checkSession,
+		wiring.transport,
+		t,
+	]);
 	const recovering =
 		switchingAccount ||
 		replacement !== null ||
-		(recoverable && recoveries.current < MAX_RECOVERIES);
+		(recoverable &&
+			(recoveryInFlight.current || recoveries.current < MAX_RECOVERIES));
 	useEffect(() => {
-		if (!recovering || recoveryInFlight.current) return;
+		if (!recovering || replacement !== null || recoveryInFlight.current) return;
 		const delayMs =
 			recoveries.current === 0 && failure === null
 				? 0
-				: 1_000 * 2 ** Math.max(recoveries.current - 1, 0);
-		const timer = setTimeout(() => {
-			recoveries.current += 1;
-			recover();
-		}, delayMs);
+				: recoveryDelayMs * 2 ** Math.max(recoveries.current - 1, 0);
+		const timer = setTimeout(recover, delayMs);
 		return () => clearTimeout(timer);
-	}, [recovering, recover, failure]);
+	}, [recovering, recover, failure, recoveryDelayMs, replacement]);
 	const retryRecovery = useCallback(() => {
 		recoveries.current = 0;
 		setFailure(null);

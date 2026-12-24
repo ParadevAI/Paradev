@@ -66,6 +66,9 @@ export function startChatHost() {
 		}),
 		closeSession: t.procedure.input(anyInput).mutation(({ input }) => {
 			recorded("closeSession", input);
+			const id = sessionIdOf(input);
+			const previous = sessions.get(id);
+			if (previous) sessions.set(id, { ...previous, live: false });
 			return { closed: true };
 		}),
 		prompt: t.procedure.input(anyInput).mutation(({ input }) => {

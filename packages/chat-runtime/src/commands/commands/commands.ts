@@ -65,6 +65,7 @@ import {
 	respondToUsageLimitInputSchema,
 	resumeQueueInputSchema,
 	rewindSessionInputSchema,
+	sessionFailureKind,
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
 	setModeInputSchema,
@@ -791,6 +792,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!selections.modeId && parsed.fallbackModeId) {
 					selections.modeId = parsed.fallbackModeId;
 				}
+				const carried = replay?.ok
+					? carriedFrom(replay.snapshot, parsed.harness)
+					: null;
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const terminalId =
 					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
@@ -814,7 +818,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						...(agentConfigId ? { agentConfigId } : {}),
 						cwd: parsed.cwd,
 						...selections,
-						resume: parsed.resume,
+						resume:
+							parsed.resume && sessionFailureKind(carried?.turn?.error)
+								? { ...parsed.resume, requireHistory: true }
+								: parsed.resume,
 						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
 					});
@@ -835,11 +842,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						}
 					});
 				}
-				if (replay?.ok) {
-					options.live
-						.require(sessionId)
-						.carryFrom(carriedFrom(replay.snapshot, parsed.harness));
-				}
+				if (carried) options.live.require(sessionId).carryFrom(carried);
 				if (resumed) sendPending(resumed, sessionId);
 				retireStopped(launched ? [...sharing, launched] : sharing, sessionId);
 				return { sessionId, epoch: opened.epoch };
@@ -927,7 +930,16 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				cwd: input.cwd,
 				...selections,
 				// The history is already in the journal: replaying it again would show it twice.
-				resume: { harnessSessionId: input.harnessSessionId, quiet: true },
+				resume: {
+					harnessSessionId: input.harnessSessionId,
+					quiet: true,
+					...(replay.ok &&
+					Array.from(replay.snapshot.turns.values()).some((turn) =>
+						sessionFailureKind(turn.error),
+					)
+						? { requireHistory: true }
+						: {}),
+				},
 				terminalId: input.terminalId,
 			});
 			promptHeldForRelaunch(input.sessionId);
