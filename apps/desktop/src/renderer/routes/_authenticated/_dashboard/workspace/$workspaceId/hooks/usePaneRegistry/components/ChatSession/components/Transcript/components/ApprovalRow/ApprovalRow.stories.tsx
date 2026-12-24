@@ -163,6 +163,29 @@ export const CommandWithExplanation: Story = {
 	},
 };
 
+export const LongCommandTitle: Story = {
+	parameters: { paneWidth: 320 },
+	args: {
+		item: approval({ title: LONG_COMMAND.replaceAll(" && ", " | ") }),
+		target: shellCall(LONG_COMMAND),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const title = canvas.getByText(LONG_COMMAND.replaceAll(" && ", " | "));
+		const viewport = title.closest<HTMLElement>("[tabindex]");
+		if (!viewport) throw new Error("Missing title scroller");
+		await waitFor(() => expect(viewport.tabIndex).toBe(0));
+		await expect(viewport.clientHeight).toBeLessThan(viewport.scrollHeight);
+		await expectReachableByTab(viewport, 4);
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole("button", {
+				name: i18n._(msg({ message: "Full command" })),
+			}),
+		).toHaveFocus();
+	},
+};
+
 export const MissingCommand: Story = {
 	args: {
 		item: approval({ title: "echo before\ngit push" }),

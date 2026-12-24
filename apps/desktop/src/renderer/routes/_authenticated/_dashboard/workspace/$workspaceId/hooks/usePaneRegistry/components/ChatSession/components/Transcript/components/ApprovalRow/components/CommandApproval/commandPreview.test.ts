@@ -15,6 +15,10 @@ test("keeps both ends of a multi-line command in the preview", () => {
 	);
 });
 
+test("keeps a short single line intact without a disclosure", () => {
+	expect(commandPreview("bun test ").preview).toBe("bun test ");
+});
+
 test("shows the command between blank lines", () => {
 	expect(commandPreview("\n  bun run build\n").preview).toBe("bun run build");
 });

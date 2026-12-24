@@ -3,6 +3,7 @@ const VARIABLE_PATH_WARNING =
 const PREVIEW_LENGTH = 96;
 
 function excerpt(text: string, limit: number) {
+	if (text.length <= limit && !text.includes("\n")) return text;
 	const trimmed = text.trim();
 	if (trimmed.length <= limit && !trimmed.includes("\n")) return trimmed;
 	const head = Math.floor(((limit - 3) * 2) / 3);

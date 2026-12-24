@@ -26,7 +26,7 @@ export function CommandApproval({
 	const [expanded, setExpanded] = useState(false);
 	const detailId = useId();
 	const description =
-		item.title !== command && item.title !== item.reason
+		item.title.trim() !== command.trim() && item.title !== item.reason
 			? item.title
 			: undefined;
 	const detail = item.detail?.filter(
@@ -65,9 +65,16 @@ export function CommandApproval({
 				/>
 			</div>
 			{description && (
-				<p className="break-words text-[13px] text-muted-foreground">
-					{description}
-				</p>
+				<DetailScroll
+					className="rounded has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
+					contentKey={description}
+					focusable
+					scrollClassName="max-h-16"
+				>
+					<p className="break-words text-[13px] text-muted-foreground">
+						{description}
+					</p>
+				</DetailScroll>
 			)}
 			{(reason || unrestricted) && (
 				<div className="flex items-start gap-2 text-[13px] leading-5">
