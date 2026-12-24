@@ -11,6 +11,8 @@ export interface PluginPermissionFailure extends MissingPermission {
 	server: string;
 	/** An earlier login in this chat failed the same way, so signing in again did not help. */
 	refused: boolean;
+	/** The same tool worked later in the turn, so the agent has nothing left to continue. */
+	recovered: boolean;
 }
 
 type Items = SessionSnapshot["items"];
@@ -51,11 +53,25 @@ export function pluginPermissionFailures(
 	const shown = new Map<string, PluginPermissionFailure[]>();
 	/** Failures with a call that named no permission, so it can be any of them. */
 	const unnamed = new Set<PluginPermissionFailure>();
+	const failedCalls = new Map<
+		PluginPermissionFailure,
+		{ turnId: string; tools: Set<string> }
+	>();
 	for (const { item, turnId } of items.values()) {
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
 		const tool = call.status === "running" ? null : mcpToolOf(call);
 		const missing = tool && missingPermissionOf(call);
+		if (tool && !missing && call.status === "completed") {
+			for (const [failure, failed] of failedCalls) {
+				if (
+					failed.turnId === turnId &&
+					failure.server === tool.server &&
+					failed.tools.has(tool.tool)
+				)
+					failure.recovered = true;
+			}
+		}
 		if (!missing) continue;
 
 		const key = [
@@ -68,6 +84,8 @@ export function pluginPermissionFailures(
 		if (same) {
 			same.scopes = [...new Set([...same.scopes, ...missing.scopes])];
 			same.failedAt = Math.min(same.failedAt, missing.failedAt);
+			same.recovered = false;
+			failedCalls.get(same)?.tools.add(tool.tool);
 			if (missing.scopes.length === 0) unnamed.add(same);
 			continue;
 		}
@@ -75,8 +93,10 @@ export function pluginPermissionFailures(
 			...missing,
 			server: tool.server,
 			refused: false,
+			recovered: false,
 		};
 		byTurn.set(key, failure);
+		failedCalls.set(failure, { turnId, tools: new Set([tool.tool]) });
 		if (missing.scopes.length === 0) unnamed.add(failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);

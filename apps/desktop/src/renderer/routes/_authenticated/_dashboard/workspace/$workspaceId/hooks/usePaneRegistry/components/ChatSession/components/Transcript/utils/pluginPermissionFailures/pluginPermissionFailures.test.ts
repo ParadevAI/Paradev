@@ -55,6 +55,7 @@ describe("pluginPermissionFailures", () => {
 				failedAt: 5,
 				scopes: ["migrations:read", "plans:write"],
 				refused: false,
+				recovered: false,
 			},
 		]);
 	});
@@ -106,6 +107,34 @@ describe("pluginPermissionFailures", () => {
 			["t2", failedCall("named", SECOND_LOGIN, ["plans:write"])],
 		);
 		expect(failures.get("unnamed")?.[0]?.refused).toBe(true);
+	});
+
+	test("a failure is recovered once the same tool worked later in its turn", () => {
+		const worked = (id: string, toolName: string): ToolCall => ({
+			...failedCall(id, null, [], { toolName }),
+			status: "completed",
+			content: [{ type: "text", text: "Done" }],
+		});
+		const recovered = (...calls: ToolCall[]) =>
+			failuresOf(...calls.map((call): [string, ToolCall] => ["t1", call]))
+				.get("a")
+				?.map((failure) => failure.recovered);
+		const failure = failedCall("a", FIRST_LOGIN, ["plans:write"]);
+
+		expect(recovered(failure)).toEqual([false]);
+		expect(recovered(failure, worked("b", "mcp__autumn__listPlans"))).toEqual([
+			false,
+		]);
+		expect(recovered(failure, worked("b", "mcp__autumn__createPlan"))).toEqual([
+			true,
+		]);
+		expect(
+			recovered(
+				failure,
+				worked("b", "mcp__autumn__createPlan"),
+				failedCall("c", FIRST_LOGIN, ["plans:write"]),
+			),
+		).toEqual([false]);
 	});
 
 	test("reads the JSON text a Codex chat keeps of a result", () => {
