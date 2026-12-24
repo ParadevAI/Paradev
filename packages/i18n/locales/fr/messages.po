@@ -3715,6 +3715,9 @@ msgstr "Automatiser les tâches"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiser la configuration des espaces de travail pour {projectName}"
 
+msgid "Automatic installation requires macOS."
+msgstr "L’installation automatique nécessite macOS."
+
 msgid "Automation"
 msgstr "Automatisation"
 

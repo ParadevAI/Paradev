@@ -3715,6 +3715,9 @@ msgstr "Taken automatiseren"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiseer het instellen van werkruimtes voor {projectName}"
 
+msgid "Automatic installation requires macOS."
+msgstr "Voor automatische installatie is macOS vereist."
+
 msgid "Automation"
 msgstr "Automatisering"
 

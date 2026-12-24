@@ -12,9 +12,11 @@ import {
 	type CodingAgentId,
 	CodingAgentSetup,
 } from "renderer/routes/_authenticated/components/CodingAgentSetup";
+import { ToolInstallProgress } from "renderer/routes/_authenticated/components/ToolInstallProgress";
 import { ActionCard } from "../../../../../ActionCard";
 import { ActionCardDetails } from "../../../../../ActionCardDetails";
 import { ActionCardMenu } from "../../../../../ActionCardMenu";
+import { AgentInstallFailureCard } from "./components/AgentInstallFailureCard";
 
 interface AgentMissingCardProps {
 	agent: CodingAgentId;
@@ -43,80 +45,104 @@ export function AgentMissingCard({
 	onRetry,
 }: AgentMissingCardProps) {
 	const name = CODING_AGENT_NAMES[agent];
-	const [picked, setPhase] = useState<
-		"missing" | "installing" | "installed" | null
-	>(null);
+	const [started, setStarted] = useState(false);
 	const [detailOpen, setDetailOpen] = useState(false);
-	const phase =
-		picked ??
-		(installRunning ? "installing" : installed ? "installed" : "missing");
 	const version = outdated?.version;
 	const minVersion = outdated?.minVersion;
-
-	const missing = phase === "missing";
-	const canSwitch = missing && otherAgents.length > 0;
-
+	const canSwitch = otherAgents.length > 0;
+	const menuItems =
+		canSwitch || detail ? (
+			<>
+				{canSwitch && (
+					<DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
+						<Trans>Use another agent</Trans>
+					</DropdownMenuLabel>
+				)}
+				{canSwitch &&
+					otherAgents.map((other) => (
+						<DropdownMenuItem
+							key={other.presetId}
+							onSelect={() => onUseAgent(other.presetId)}
+						>
+							<AgentIcon presetId={other.presetId} className="size-4" />
+							{other.label}
+						</DropdownMenuItem>
+					))}
+				{canSwitch && detail && <DropdownMenuSeparator />}
+				{detail && (
+					<DropdownMenuItem onSelect={() => setDetailOpen((open) => !open)}>
+						{detailOpen ? (
+							<Trans>Hide details</Trans>
+						) : (
+							<Trans>Show details</Trans>
+						)}
+					</DropdownMenuItem>
+				)}
+			</>
+		) : null;
+	const details = detail && detailOpen && <ActionCardDetails text={detail} />;
+	const icon = <AgentIcon presetId={agent} className="size-6" />;
+	const finish = () => setStarted(false);
 	return (
 		<div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
-			<ActionCard
-				aria-label={name}
-				icon={<AgentIcon presetId={agent} className="size-6" />}
-				title={name}
-				description={
-					phase === "installed" ? (
-						<Trans>Installed</Trans>
-					) : outdated?.ownInstall ? (
-						<Trans>
-							Version {version} is too old. Update it to {minVersion} or newer,
-							then try again.
-						</Trans>
-					) : outdated ? (
-						<Trans>
-							Version {version} is too old. Chat needs {minVersion} or newer.
-						</Trans>
-					) : (
-						<Trans>Not installed on this computer</Trans>
-					)
-				}
-				actions={
-					phase !== "installing" && (
+			{started || installRunning ? (
+				<CodingAgentSetup
+					agent={agent}
+					step="install"
+					onInstalled={finish}
+					onSignedIn={() => {}}
+					onCancel={finish}
+					renderInstall={(progress) =>
+						progress.state.stage === "failed" ? (
+							<AgentInstallFailureCard
+								{...progress}
+								agent={agent}
+								reason={progress.state.reason}
+								menuItems={menuItems}
+							>
+								{details}
+							</AgentInstallFailureCard>
+						) : (
+							<ActionCard aria-label={name} icon={icon} title={name}>
+								<ToolInstallProgress {...progress} />
+							</ActionCard>
+						)
+					}
+				/>
+			) : (
+				<ActionCard
+					aria-label={name}
+					icon={icon}
+					title={name}
+					description={
+						installed ? (
+							<Trans>Installed</Trans>
+						) : outdated?.ownInstall ? (
+							<Trans>
+								Version {version} is too old. Update it to {minVersion} or
+								newer, then try again.
+							</Trans>
+						) : outdated ? (
+							<Trans>
+								Version {version} is too old. Chat needs {minVersion} or newer.
+							</Trans>
+						) : (
+							<Trans>Not installed on this computer</Trans>
+						)
+					}
+					actions={
 						<>
-							{(canSwitch || (missing && detail)) && (
-								<ActionCardMenu>
-									{canSwitch && (
-										<DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
-											<Trans>Use another agent</Trans>
-										</DropdownMenuLabel>
-									)}
-									{canSwitch &&
-										otherAgents.map((other) => (
-											<DropdownMenuItem
-												key={other.presetId}
-												onSelect={() => onUseAgent(other.presetId)}
-											>
-												<AgentIcon
-													presetId={other.presetId}
-													className="size-4"
-												/>
-												{other.label}
-											</DropdownMenuItem>
-										))}
-									{canSwitch && detail && <DropdownMenuSeparator />}
-									{detail && (
-										<DropdownMenuItem
-											onSelect={() => setDetailOpen((open) => !open)}
-										>
-											{detailOpen ? (
-												<Trans>Hide details</Trans>
-											) : (
-												<Trans>Show details</Trans>
-											)}
-										</DropdownMenuItem>
-									)}
-								</ActionCardMenu>
+							{!installed && menuItems && (
+								<ActionCardMenu>{menuItems}</ActionCardMenu>
 							)}
-							{missing && !outdated?.ownInstall ? (
-								<Button size="sm" onClick={() => setPhase("installing")}>
+							{!installed && !outdated?.ownInstall ? (
+								<Button
+									size="sm"
+									onClick={() => {
+										setDetailOpen(false);
+										setStarted(true);
+									}}
+								>
 									{outdated ? <Trans>Update</Trans> : <Trans>Install</Trans>}
 								</Button>
 							) : (
@@ -125,20 +151,11 @@ export function AgentMissingCard({
 								</Button>
 							)}
 						</>
-					)
-				}
-			>
-				{phase === "installing" && (
-					<CodingAgentSetup
-						agent={agent}
-						step="install"
-						onInstalled={() => setPhase("installed")}
-						onSignedIn={() => {}}
-						onCancel={() => setPhase("missing")}
-					/>
-				)}
-				{missing && detail && detailOpen && <ActionCardDetails text={detail} />}
-			</ActionCard>
+					}
+				>
+					{!installed && details}
+				</ActionCard>
+			)}
 		</div>
 	);
 }

@@ -38,7 +38,7 @@ export function ActionCard({
 						</p>
 					)}
 				</div>
-				<div className="ml-auto flex shrink-0 items-center gap-1 self-stretch empty:hidden">
+				<div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 self-stretch empty:hidden">
 					{actions}
 				</div>
 			</div>

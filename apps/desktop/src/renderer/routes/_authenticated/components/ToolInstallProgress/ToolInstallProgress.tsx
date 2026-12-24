@@ -3,15 +3,13 @@ import { formatPercent } from "@superset/i18n/format";
 import { Button } from "@superset/ui/button";
 import { Progress } from "@superset/ui/progress";
 import { Spinner } from "@superset/ui/spinner";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
-import type {
-	ToolInstallFailure,
-	ToolInstallState,
-} from "./hooks/useToolInstallState";
+import { useToolInstallFailure } from "./hooks/useToolInstallFailure";
+import type { ToolInstallState } from "./hooks/useToolInstallState";
 
-interface ToolInstallProgressProps {
+export interface ToolInstallProgressProps {
 	state: ToolInstallState;
 	/** The tool's name, e.g. "GitHub CLI". */
 	name: string;
@@ -36,31 +34,16 @@ export function ToolInstallProgress({
 	onCancel,
 }: ToolInstallProgressProps) {
 	const { t } = useLingui();
-	const [checking, setChecking] = useState(false);
-	const [stillMissing, setStillMissing] = useState(false);
-
+	const { message, checking, stillMissing, checkAgain } = useToolInstallFailure(
+		name,
+		vendor,
+		onCheckAgain,
+	);
 	if (state.stage === "failed") {
-		const messages: Record<ToolInstallFailure, string> = {
-			unsupported: t`Paradev can install ${name} on a Mac only. Install it yourself, then click Check again.`,
-			offline: t`Couldn't reach ${vendor}. Check your internet connection and try again.`,
-			"rate-limited": t`${vendor} is limiting downloads right now. Wait a minute and try again.`,
-			download: t`The download didn't finish. Try again.`,
-			checksum: t`The download looked wrong, so Paradev didn't install it. Try again.`,
-			signature: t`The download isn't signed by ${vendor}, so Paradev didn't install it.`,
-			"disk-full": t`There isn't enough free disk space to install ${name}. Free up some space and try again.`,
-			install: t`Couldn't set up ${name} on this computer.`,
-			stalled: t`The install stopped responding.`,
-		};
-		const checkAgain = async () => {
-			setChecking(true);
-			const installed = await onCheckAgain().catch(() => false);
-			setChecking(false);
-			setStillMissing(!installed);
-		};
 		return (
 			<div className="flex flex-col gap-2">
 				<StepError
-					message={messages[state.reason]}
+					message={message(state.reason)}
 					onRetry={onRetry}
 					fallback={
 						<>

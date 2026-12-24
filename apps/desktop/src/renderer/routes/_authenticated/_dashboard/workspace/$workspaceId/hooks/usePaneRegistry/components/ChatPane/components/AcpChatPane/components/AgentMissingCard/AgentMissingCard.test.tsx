@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { QueryClient } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { TRPCLink } from "@trpc/client";
+import { observable } from "@trpc/server/observable";
+import type { AppRouter } from "lib/trpc/routers";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { AgentMissingCard } from "./AgentMissingCard";
 
 afterEach(cleanup);
@@ -83,5 +88,49 @@ describe("AgentMissingCard", () => {
 		);
 		expect(screen.queryByRole("button", { name: "Update" })).toBeNull();
 		expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+	});
+
+	test("a manual install below the minimum still needs an update after Check again", async () => {
+		const link: TRPCLink<AppRouter> =
+			() =>
+			({ op }) =>
+				observable((observer) => {
+					if (op.path === "codingAgents.install") {
+						observer.next({
+							result: {
+								type: "data",
+								data: { stage: "failed", reason: "unsupported" },
+							},
+						});
+					} else if (op.path === "codingAgents.status") {
+						observer.next({
+							result: {
+								data: { installed: true, usable: false, version: "2.0.1" },
+							},
+						});
+					}
+					observer.complete();
+				});
+		const queryClient = new QueryClient();
+		const client = electronTrpc.createClient({ links: [link] });
+		render(
+			<electronTrpc.Provider client={client} queryClient={queryClient}>
+				<AgentMissingCard
+					agent="claude"
+					outdated={{
+						version: "2.0.1",
+						minVersion: "2.1.226",
+						ownInstall: false,
+					}}
+					otherAgents={[]}
+					onUseAgent={() => {}}
+					onRetry={() => {}}
+				/>
+			</electronTrpc.Provider>,
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Update" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Check again" }));
+		expect(await screen.findByRole("button", { name: "Update" })).toBeTruthy();
+		expect(screen.queryByText("Installed")).toBeNull();
 	});
 });

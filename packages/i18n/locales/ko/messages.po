@@ -3715,6 +3715,9 @@ msgstr "작업 자동화"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}의 워크스페이스 설정 자동화"
 
+msgid "Automatic installation requires macOS."
+msgstr "자동 설치에는 macOS가 필요합니다."
+
 msgid "Automation"
 msgstr "자동화"
 
