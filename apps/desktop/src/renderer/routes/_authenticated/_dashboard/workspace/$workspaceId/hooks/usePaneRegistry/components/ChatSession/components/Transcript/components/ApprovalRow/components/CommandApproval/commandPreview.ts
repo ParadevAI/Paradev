@@ -2,25 +2,33 @@ const VARIABLE_PATH_WARNING =
 	/^Dangerous rm operation on possibly-empty variable path: ([^\n]+?) in `(rm [^`\n]+)`(?: \(rewrite it as [^\n]+\))?$/;
 const PREVIEW_LENGTH = 96;
 
+function excerpt(text: string, limit: number) {
+	const trimmed = text.trim();
+	if (trimmed.length <= limit && !trimmed.includes("\n")) return trimmed;
+	const head = Math.floor(((limit - 3) * 2) / 3);
+	const tail = limit - 3 - head;
+	const first = trimmed.slice(0, head).split("\n", 1)[0];
+	const last = trimmed.slice(-tail).split("\n").at(-1);
+	return `${first} … ${last}`;
+}
+
 export function commandPreview(command: string, reason?: string) {
 	const match = reason?.match(VARIABLE_PATH_WARNING);
-	if (match?.[1] && match[2]) {
-		const path = match[1];
-		const text = match[2];
+	const path = match?.[1];
+	const text = match?.[2];
+	if (text && path && text.includes(path)) {
 		const start = command.indexOf(text);
-		if (start !== -1 && text.includes(path)) {
-			const end = start + text.length;
+		if (start !== -1 && start === command.lastIndexOf(text)) {
+			const prefix = start > 0 ? "… " : "";
+			const suffix = start + text.length < command.length ? " …" : "";
 			return {
 				preview:
-					(start > 0 ? "… " : "") + text + (end < command.length ? " …" : ""),
+					prefix +
+					excerpt(text, PREVIEW_LENGTH - prefix.length - suffix.length) +
+					suffix,
 				deletion: { start, text },
 			};
 		}
 	}
-	if (command.length <= PREVIEW_LENGTH && !command.includes("\n")) {
-		return { preview: command };
-	}
-	const first = command.slice(0, 64).split("\n", 1)[0] ?? "";
-	const last = command.slice(-32).split("\n").at(-1) ?? "";
-	return { preview: `${first} … ${last}` };
+	return { preview: excerpt(command, PREVIEW_LENGTH) };
 }

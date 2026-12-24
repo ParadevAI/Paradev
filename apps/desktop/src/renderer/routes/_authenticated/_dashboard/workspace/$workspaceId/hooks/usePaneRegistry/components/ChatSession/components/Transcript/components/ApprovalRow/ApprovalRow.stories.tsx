@@ -13,6 +13,7 @@ import {
 	approval,
 	LONG_COMMAND,
 	LONG_TITLE,
+	RISKY_COMMAND,
 	shellCall,
 	UNBROKEN_PATH,
 } from "./fixtures";
@@ -54,7 +55,7 @@ export const Pending: Story = {
 export const PendingCommand: Story = {
 	args: {
 		item: approval({ title: "bun run test --filter=@superset/desktop" }),
-		target: shellCall,
+		target: shellCall("bun run test --filter=@superset/desktop"),
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -81,7 +82,7 @@ export const RiskyCommand: Story = {
 	],
 	args: {
 		item: approval({
-			title: `${LONG_COMMAND} && rm -rf $W/$d/node_modules && git status`,
+			title: RISKY_COMMAND,
 			reason:
 				"Dangerous rm operation on possibly-empty variable path: $W/$d/node_modules in `rm -rf $W/$d/node_modules` (rewrite it as a literal path)",
 			options: [
@@ -89,7 +90,7 @@ export const RiskyCommand: Story = {
 				{ optionId: "no", kind: "reject_once", label: "No" },
 			],
 		}),
-		target: shellCall,
+		target: shellCall(RISKY_COMMAND),
 	},
 };
 
@@ -139,6 +140,40 @@ export const ReviewRiskyCommand: Story = {
 			type: "option",
 			optionId: "yes",
 		});
+	},
+};
+
+export const CommandWithExplanation: Story = {
+	args: {
+		item: approval({ title: "Push the requested branch?" }),
+		target: shellCall("git push origin HEAD"),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		await userEvent.click(
+			canvas.getByRole("button", {
+				name: i18n._(msg({ message: "Copy command" })),
+			}),
+		);
+		await expect(write).toHaveBeenCalledWith("git push origin HEAD");
+		await expect(canvas.getByText("Push the requested branch?")).toBeVisible();
+	},
+};
+
+export const MissingCommand: Story = {
+	args: {
+		item: approval({ title: "Allow this tool call?" }),
+		target: shellCall(""),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).queryByRole("button", {
+				name: i18n._(msg({ message: "Copy command" })),
+			}),
+		).toBeNull();
 	},
 };
 
@@ -290,7 +325,7 @@ export const UnbrokenPathPending: Story = {
 export const UnbrokenCommandPending: Story = {
 	args: {
 		item: approval({ title: `cat ${UNBROKEN_PATH}` }),
-		target: shellCall,
+		target: shellCall(`cat ${UNBROKEN_PATH}`),
 	},
 	play: async ({ canvasElement }) =>
 		expectSoundLayout(
@@ -318,7 +353,10 @@ const fadesAtEdge = (box: HTMLElement, edge: "top" | "bottom") => {
 /** A command taller than its box fades at the cut edge, takes focus from the keyboard and scrolls to its end. */
 export const LongCommandPending: Story = {
 	parameters: { paneWidth: 320 },
-	args: { item: approval({ title: LONG_COMMAND }), target: shellCall },
+	args: {
+		item: approval({ title: LONG_COMMAND }),
+		target: shellCall(LONG_COMMAND),
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const expand = canvas.getByRole("button", {

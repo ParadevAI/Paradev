@@ -605,6 +605,7 @@ export function everyKindChat(): ChatScript {
 	chat.turn("running");
 	chat.user("Commit the change and push it.");
 	const push = chat.tool({
+		rawInput: { command: "git push origin dark-mode" },
 		title: "git push origin dark-mode",
 		toolKind: "execute",
 		toolName: "Bash",

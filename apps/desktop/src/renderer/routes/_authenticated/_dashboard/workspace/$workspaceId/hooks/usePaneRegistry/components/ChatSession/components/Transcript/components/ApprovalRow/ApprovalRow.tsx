@@ -13,6 +13,7 @@ import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
+import { toolCallCommand } from "../../utils/shellIntent";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
@@ -70,13 +71,18 @@ export function ApprovalRow({
 	const pending = item.status === "pending";
 	const unrestricted = isUnrestrictedMode(useSessionMode());
 	const options = item.options ?? [];
-	const command =
-		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
-	const Icon = command ? SquareTerminal : ShieldQuestion;
+	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
+	const execute = tool?.toolKind === "execute";
+	const terminal = item.detail?.find((entry) => entry.type === "terminal");
+	const command = execute
+		? (toolCallCommand(tool) ??
+			(terminal?.command.trim() ? terminal.command : undefined))
+		: undefined;
+	const Icon = execute ? SquareTerminal : ShieldQuestion;
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons
-				command={command}
+				command={!!command}
 				item={{ ...item, options }}
 				onRespond={onRespond}
 			/>
@@ -114,7 +120,12 @@ export function ApprovalRow({
 			url={item.link.url}
 		/>
 	) : pending && command ? (
-		<CommandApproval key={item.id} item={item} unrestricted={unrestricted}>
+		<CommandApproval
+			key={item.id}
+			item={item}
+			command={command}
+			unrestricted={unrestricted}
+		>
 			{actions}
 		</CommandApproval>
 	) : (

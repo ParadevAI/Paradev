@@ -14,3 +14,25 @@ test("keeps both ends of a multi-line command in the preview", () => {
 		"bun install … git push",
 	);
 });
+
+test("shows the command between blank lines", () => {
+	expect(commandPreview("\n  bun run build\n").preview).toBe("bun run build");
+});
+
+test("keeps the original warning for an ambiguous deletion", () => {
+	const reason =
+		"Dangerous rm operation on possibly-empty variable path: $dir/tmp in `rm -rf $dir/tmp`";
+	expect(
+		commandPreview("echo 'rm -rf $dir/tmp' && rm -rf $dir/tmp", reason)
+			.deletion,
+	).toBeUndefined();
+});
+
+test("bounds the excerpt without shortening the highlighted deletion", () => {
+	const path = `$dir/${"build/".repeat(50)}tmp`;
+	const text = `rm -rf ${path}`;
+	const reason = `Dangerous rm operation on possibly-empty variable path: ${path} in \`${text}\``;
+	const result = commandPreview(`cd packages && ${text} && git status`, reason);
+	expect(result.preview.length).toBeLessThanOrEqual(96);
+	expect(result.deletion?.text).toBe(text);
+});

@@ -5,7 +5,6 @@ import { type ReactNode, useId, useState } from "react";
 import { CopyButton } from "../../../../../CopyButton";
 import { DetailScroll } from "../../../DetailScroll";
 import { ToolContentList } from "../../../ToolContentList";
-import { ApprovalReason } from "../ApprovalReason";
 import { commandPreview } from "./commandPreview";
 
 function revealDeletion(element: HTMLElement | null) {
@@ -14,17 +13,29 @@ function revealDeletion(element: HTMLElement | null) {
 
 export function CommandApproval({
 	item,
+	command,
 	unrestricted,
 	children,
 }: {
 	item: ApprovalRequest;
+	command: string;
 	unrestricted: boolean;
 	children: ReactNode;
 }) {
 	const { t } = useLingui();
 	const [expanded, setExpanded] = useState(false);
 	const detailId = useId();
-	const command = item.title;
+	const description =
+		item.title !== command && item.title !== item.reason
+			? item.title
+			: undefined;
+	const detail = item.detail?.filter(
+		(entry) =>
+			entry.type !== "terminal" ||
+			entry.command !== command ||
+			entry.output ||
+			entry.exitCode != null,
+	);
 	const { preview, deletion } = commandPreview(command, item.reason);
 	const canExpand = preview !== command || !!deletion;
 	const reason = deletion
@@ -32,10 +43,7 @@ export function CommandApproval({
 				message:
 					"An empty path variable could cause this command to delete the wrong folder.",
 			})
-		: item.reason ||
-			(unrestricted
-				? t({ message: "Still asks in Full access mode" })
-				: undefined);
+		: item.reason;
 	return (
 		<fieldset
 			className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-warning/30 bg-warning/[0.04] px-3 py-2.5"
@@ -56,10 +64,22 @@ export function CommandApproval({
 					text={command}
 				/>
 			</div>
-			{reason && (
+			{description && (
+				<p className="break-words text-[13px] text-muted-foreground">
+					{description}
+				</p>
+			)}
+			{(reason || unrestricted) && (
 				<div className="flex items-start gap-2 text-[13px] leading-5">
 					<TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-					<p className="min-w-0 break-words">{reason}</p>
+					<div className="min-w-0 break-words">
+						{unrestricted && (
+							<span className="text-muted-foreground">
+								<Trans>Still asks in Full access mode</Trans>
+							</span>
+						)}
+						{reason && <p>{reason}</p>}
+					</div>
 				</div>
 			)}
 			{canExpand && expanded && (
@@ -92,11 +112,15 @@ export function CommandApproval({
 						</pre>
 					</DetailScroll>
 					{deletion && (
-						<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
+						<p className="break-words text-muted-foreground text-xs">
+							{item.reason}
+						</p>
 					)}
 				</div>
 			)}
-			{item.detail && <ToolContentList itemId={item.id} items={item.detail} />}
+			{detail && detail.length > 0 && (
+				<ToolContentList itemId={item.id} items={detail} />
+			)}
 			<div className="mt-1 flex flex-wrap items-center justify-end gap-2">
 				{canExpand && (
 					<button
