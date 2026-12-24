@@ -3,21 +3,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { LiveSession } from "@superset/chat-runtime";
-import type { HostDb } from "../db";
-import {
-	chatLaunchTarget,
-	recordChatLaunch,
-	withChatAccount,
-} from "./chatLaunchTarget";
+import { chatLaunchTarget, recordChatLaunch } from "./chatLaunchTarget";
 
 test("a managed switch cannot launch a direct agent binary without the router wrapper", async () => {
-	const db = {} as HostDb;
 	const session = { sessionId: "chat" } as LiveSession;
-	const start = () =>
-		recordChatLaunch(db, session, "codex", {}, "/usr/bin/codex", "org");
-	await expect(
-		withChatAccount(db, session.sessionId, "router:studio", start),
-	).rejects.toThrow("router is unavailable");
+	const start = (key?: string) =>
+		recordChatLaunch(session, "codex", {}, "/usr/bin/codex", "org", key);
+	await expect(start("router:studio")).rejects.toThrow("router is unavailable");
 	await start();
 	expect(await chatLaunchTarget(session)).toEqual({
 		kind: "local",
@@ -26,7 +18,6 @@ test("a managed switch cannot launch a direct agent binary without the router wr
 });
 
 test("a local restart uses the chosen profile even if the default changed", async () => {
-	const db = {} as HostDb;
 	const session = { sessionId: "chat" } as LiveSession;
 	const profile = mkdtempSync(join(tmpdir(), "codex-profile-"));
 	try {
@@ -34,8 +25,13 @@ test("a local restart uses the chosen profile even if the default changed", asyn
 			CODEX_HOME: "other",
 			SUPERSET_DEFAULT_CODEX_HOME: "other",
 		};
-		await withChatAccount(db, session.sessionId, `local:${profile}`, () =>
-			recordChatLaunch(db, session, "codex", env, "codex", "org"),
+		await recordChatLaunch(
+			session,
+			"codex",
+			env,
+			"codex",
+			"org",
+			`local:${profile}`,
 		);
 		expect(env.CODEX_HOME).toBe(profile);
 		expect(env.SUPERSET_CHAT_ACCOUNT).toBe("local");

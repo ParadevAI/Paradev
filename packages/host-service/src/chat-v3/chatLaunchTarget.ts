@@ -6,7 +6,6 @@ import {
 } from "@superset/agent-setup";
 import { isExecutableFile } from "@superset/agent-setup/agent-binary";
 import type { LiveSession } from "@superset/chat-runtime";
-import type { HostDb } from "../db";
 import {
 	isAgentRouted,
 	localDefaultAgents,
@@ -17,23 +16,6 @@ import { ambientClaudeConfigDir } from "../trpc/router/usage/default-account";
 type Agent = "claude" | "codex";
 export type ChatTarget = LaunchTarget & { accountId?: string };
 const launches = new WeakMap<LiveSession, Promise<ChatTarget>>();
-const pending = new WeakMap<HostDb, Map<string, string>>();
-
-export async function withChatAccount<T>(
-	db: HostDb,
-	sessionId: string,
-	key: string,
-	start: () => Promise<T>,
-) {
-	const targets = pending.get(db) ?? new Map<string, string>();
-	pending.set(db, targets);
-	targets.set(sessionId, key);
-	try {
-		return await start();
-	} finally {
-		if (targets.get(sessionId) === key) targets.delete(sessionId);
-	}
-}
 
 export function canRouteChat(
 	agent: Agent,
@@ -52,14 +34,13 @@ export function canRouteChat(
 }
 
 export async function recordChatLaunch(
-	db: HostDb,
 	session: LiveSession,
 	agent: Agent,
 	env: NodeJS.ProcessEnv,
 	command: string,
 	org: string,
+	key?: string,
 ) {
-	const key = pending.get(db)?.get(session.sessionId);
 	delete env.SUPERSET_CHAT_ACCOUNT;
 	const canRoute = canRouteChat(agent, env, org, command);
 	if (key) {

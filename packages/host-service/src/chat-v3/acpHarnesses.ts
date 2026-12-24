@@ -59,6 +59,7 @@ export function acpHarnessFactory(
 							entry.binary,
 							env,
 							launch.identity.command,
+							options.relaunchAccountKey,
 						);
 					void captureSessionAccount(
 						entry.binary,

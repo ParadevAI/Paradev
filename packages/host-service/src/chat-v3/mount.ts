@@ -102,6 +102,7 @@ function harnessRegistry(
 							"claude",
 							cli.env,
 							command,
+							options.relaunchAccountKey,
 						);
 						return { pathToClaudeCodeExecutable: command, env: cli.env };
 					},
@@ -131,6 +132,7 @@ function harnessRegistry(
 							"codex",
 							cli.env,
 							cli.command,
+							options.relaunchAccountKey,
 						);
 						return { command: cli.command, env: cli.env };
 					},

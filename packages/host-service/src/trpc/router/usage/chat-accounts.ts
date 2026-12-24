@@ -8,7 +8,6 @@ import {
 	type ChatTarget,
 	canRouteChat,
 	chatLaunchTarget,
-	withChatAccount,
 } from "../../../chat-v3/chatLaunchTarget";
 import {
 	chatLaunchPresetId,
@@ -334,7 +333,7 @@ export async function switchChatAccount(
 		if (!choice || !session) throw new TRPCError({ code: "CONFLICT" });
 		const { chat, live, agent } = session;
 
-		const restarted = await changeLimitedAccount({
+		return changeLimitedAccount({
 			getLimit: () =>
 				chat.live.get(input.sessionId) === live && live.state.usageLimit
 					? {
@@ -357,13 +356,11 @@ export async function switchChatAccount(
 					throw new TRPCError({ code: "CONFLICT" });
 			},
 			stillLimited: () => limitedChat(ctx, input)?.live === live,
-			relaunch: () =>
-				withChatAccount(ctx.db, input.sessionId, choice.key, async () => {
-					if (!(await chat.commands.relaunchSession(input.sessionId)))
-						return false;
-					return (await chat.live.get(input.sessionId)?.whenStarted()) === true;
-				}),
+			relaunch: async () => {
+				if (!(await chat.commands.relaunchSession(input.sessionId, choice.key)))
+					return false;
+				return (await chat.live.get(input.sessionId)?.whenStarted()) === true;
+			},
 		});
-		return restarted;
 	});
 }

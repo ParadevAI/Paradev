@@ -79,6 +79,7 @@ export type ChatAgentBridge = LiveSessionObserver & {
 		agent: "codex" | "claude",
 		env: NodeJS.ProcessEnv,
 		command: string,
+		accountKey?: string,
 	): Promise<void>;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
@@ -219,16 +220,16 @@ export function createChatAgentBridge(
 			attach(chat);
 		},
 
-		async launching(sessionId, agent, env, command) {
+		async launching(sessionId, agent, env, command, accountKey) {
 			const session = ctx.runtime.chat?.().live.get(sessionId);
 			if (session)
 				await recordChatLaunch(
-					ctx.db,
 					session,
 					agent,
 					env,
 					command,
 					ctx.organizationId,
+					accountKey,
 				);
 		},
 		spawned(sessionId, pid) {

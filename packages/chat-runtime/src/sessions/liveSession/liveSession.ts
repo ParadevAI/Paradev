@@ -272,7 +272,12 @@ export class LiveSession {
 		this.waitingForShutdown = true;
 		const release = () => {
 			this.waitingForShutdown = false;
-			if (!this.stopped) this.releaseHeldPrompts();
+			if (this.stopped) return;
+			try {
+				this.releaseHeldPrompts();
+			} catch (error) {
+				this.fail(error);
+			}
 		};
 		void shutdown.then(release, release);
 	}
@@ -478,6 +483,10 @@ export class LiveSession {
 
 	private steerFirst(steered: PendingPrompt): void {
 		this.queue.unshift(steered);
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0) {
+			this.steerTarget = steered.item.id;
+			return;
+		}
 		if (this.queuePaused) {
 			this.queuePaused = false;
 			this.emitSession({ queuePaused: false });
@@ -930,13 +939,22 @@ export class LiveSession {
 		const onReleased = this.onHeldReleased;
 		this.onHeldReleased = null;
 		if (status === "dead") return;
-		onReleased?.();
 		const ready = held.map((content) => this.queuedPrompt(content));
+		if (
+			ready.length &&
+			this.steerTarget &&
+			this.queue[0]?.item.id === this.steerTarget
+		) {
+			this.steerTarget = null;
+			const selected = this.queue.shift();
+			if (selected) ready.unshift(selected);
+		}
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		const first = idle && this.queuePaused ? ready.shift() : undefined;
 		this.queue.unshift(...ready);
 		if (first) this.deliver(first);
 		else if (idle) this.deliverNextQueued();
+		onReleased?.();
 		if (paused.length === 0) return;
 		this.queue.push(...paused.map((content) => this.queuedPrompt(content)));
 		if (!this.queuePaused) {
@@ -1090,6 +1108,8 @@ export class LiveSession {
 	}
 
 	private steerableTurn(expectedTurnId?: string): Turn | null {
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0)
+			return null;
 		const turn = this.currentTurn;
 		if (turn?.status !== "running" || this.inFlight()) return null;
 		if (expectedTurnId && expectedTurnId !== turn.id) return null;
