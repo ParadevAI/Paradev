@@ -46,6 +46,11 @@ describe("missingScopes", () => {
 			'{"detail":"{\\"error\\":\\"insufficient_scope\\"}"}',
 			[],
 		],
+		[
+			"a body that also repeats a query",
+			'{"error":"insufficient_scope","scope":"plans:write","query":"missing required scopes: admin:all"}',
+			["plans:write"],
+		],
 		["Slack", "Error: Slack API error: missing_scope", []],
 		[
 			"a Python client of Slack",
@@ -86,6 +91,10 @@ describe("missingScopes", () => {
 		[
 			"an input the vendor repeats in JSON",
 			'{"error":"not_found","query":"error: insufficient_scope"}',
+		],
+		[
+			"an input object the vendor repeats in JSON",
+			'{"error":"not_found","input":{"message":"insufficient scopes"}}',
 		],
 		[
 			"a title the vendor repeats in its message",

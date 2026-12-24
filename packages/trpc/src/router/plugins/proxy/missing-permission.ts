@@ -27,13 +27,18 @@ const SAYS_MISSING_SCOPE = [
 
 const FAILURE_KEY =
 	"(?:errors?|error_?(?:code|description|message|type)|messages?|msg|details?|reason|code|type|status)";
+const SCOPE_KEY = "(?:needed|missing|missing_scopes?|required_scopes?|scopes?)";
 const IS_FAILURE_KEY = new RegExp(`^${FAILURE_KEY}$`, "i");
-const AFTER_FAILURE_KEY = new RegExp(
-	`\\b${FAILURE_KEY}["']?\\s*[:=]\\s*$`,
+const IS_SCOPE_KEY = new RegExp(`^${SCOPE_KEY}$`, "i");
+const IS_CALLERS_KEY =
+	/^(?:inputs?|query|request|params|parameters|args|arguments|variables|payload)$/i;
+const AFTER_OWN_KEY = new RegExp(
+	`\\b(?:${FAILURE_KEY}|${SCOPE_KEY})["']?\\s*[:=]\\s*$`,
 	"i",
 );
 const QUOTED = /"[^"\n]*"|`[^`\n]*`|(?<!\w)'[^'\n]*'(?!\w)/g;
 const QUOTED_KEY = /^.[\w.-]{1,40}.$/;
+const SCOPE = /^[a-z][\w.:/*-]{0,127}$/i;
 
 function jsonIn(
 	text: string,
@@ -53,6 +58,8 @@ function jsonIn(
 }
 
 function ownJson(value: unknown, key: string): string[] {
+	if (IS_CALLERS_KEY.test(key)) return [];
+	if (IS_SCOPE_KEY.test(key)) return [`"${key}": ${JSON.stringify(value)}`];
 	if (typeof value === "string")
 		return IS_FAILURE_KEY.test(key) ? [`${key}: ${ownWords(value)}`] : [];
 	if (Array.isArray(value)) return value.flatMap((each) => ownJson(each, key));
@@ -66,16 +73,15 @@ function ownProse(text: string): string {
 	return flat.replace(QUOTED, (span: string, at: number) => {
 		const isKey =
 			QUOTED_KEY.test(span) && /^\s*[:=]/.test(flat.slice(at + span.length));
-		const isFailure = AFTER_FAILURE_KEY.test(
-			flat.slice(Math.max(0, at - 40), at),
-		);
-		return isKey || isFailure ? span : `${span[0]}${span.at(-1)}`;
+		const isOwnValue = AFTER_OWN_KEY.test(flat.slice(Math.max(0, at - 40), at));
+		const isName = SCOPE.test(span.slice(1, -1));
+		return isKey || isOwnValue || isName ? span : `${span[0]}${span.at(-1)}`;
 	});
 }
 
 /**
  * A vendor's text without what it repeats from the call. A query, a title or an input can hold the
- * same words as a missing scope: in quotes, or in JSON under a key that does not describe the failure.
+ * same words as a missing scope: a quoted phrase, or JSON under a key that does not describe the failure.
  */
 function ownWords(text: string): string {
 	const json = jsonIn(text);
@@ -87,11 +93,12 @@ function ownWords(text: string): string {
 	].join("\n");
 }
 
-const SCOPE_FIELD =
-	/\b(?:needed|missing|missing_scopes?|required_scopes?|scopes?)\\*"\s*:\s*(\[[^\]]{0,2000}\]|\\*"[^"\\]{0,2000})/gi;
+const SCOPE_FIELD = new RegExp(
+	`\\b${SCOPE_KEY}\\\\*"\\s*:\\s*(\\[[^\\]]{0,2000}\\]|\\\\*"[^"\\\\]{0,2000})`,
+	"gi",
+);
 const SCOPE_PROSE =
 	/\bmissing(?: the)?(?: required| necessary)?(?: \w+)?(?: scopes?| permissions?)?\s*:?\s+([^\n{}]{1,2000})/gi;
-const SCOPE = /^[a-z][\w.:/*-]{0,127}$/i;
 /** In prose, only a word such as `plans:write` is surely a scope; a link is not one. */
 const NAMESPACED_SCOPE = /^(?!https?:)[a-z][\w.*-]*:[\w.:/*-]+$/i;
 const MAX_SCOPES = 10;
@@ -118,12 +125,13 @@ export function missingScopes(result: CallToolResult): string[] | null {
 	const texts = (Array.isArray(result.content) ? result.content : []).flatMap(
 		(block) => (block.type === "text" ? [block.text] : []),
 	);
-	const structured = result.structuredContent;
-	const own = [...texts.map(ownWords), ...ownJson(structured, "")].join("\n");
-	if (!SAYS_MISSING_SCOPE.some((pattern) => pattern.test(own))) return null;
-	return scopesIn(
-		[...texts, ...(structured ? [JSON.stringify(structured)] : [])].join("\n"),
-	);
+	const own = [
+		...texts.map(ownWords),
+		...ownJson(result.structuredContent, ""),
+	].join("\n");
+	return SAYS_MISSING_SCOPE.some((pattern) => pattern.test(own))
+		? scopesIn(own)
+		: null;
 }
 
 /** Only our own server may ask for a card, so a vendor's result loses anything that reads as our request. */
