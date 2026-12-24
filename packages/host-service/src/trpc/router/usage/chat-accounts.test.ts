@@ -139,11 +139,13 @@ test("a local default leaves the router and system login available", () => {
 	]);
 });
 
+const scheduled = { resumeAtReset: true };
+
 test("a failed account switch restores a scheduled resume", async () => {
 	const respond = mock((_action: string) => {});
 	await expect(
 		changeLimitedAccount({
-			scheduled: true,
+			getLimit: () => scheduled,
 			respond,
 			select: async () => {
 				throw new Error("offline");
@@ -164,7 +166,7 @@ test("a chat that continued during account selection is never restarted or rearm
 	let limited = true;
 	expect(
 		await changeLimitedAccount({
-			scheduled: true,
+			getLimit: () => scheduled,
 			respond,
 			select: async () => {
 				limited = false;
@@ -181,7 +183,7 @@ test("a successful switch cancels the old timer before selection and relaunches 
 	const steps: string[] = [];
 	expect(
 		await changeLimitedAccount({
-			scheduled: true,
+			getLimit: () => scheduled,
 			respond: (action) => steps.push(action),
 			select: async () => steps.push("switch"),
 			stillLimited: () => true,
@@ -233,4 +235,39 @@ test("a new host default remains selectable when the limited chat uses a differe
 	expect(accounts.current).toBe("old");
 	expect(accounts.defaultName).toBe("new");
 	expect(accounts.choices.map((c) => c.key)).toEqual(["local:new"]);
+});
+
+test("a managed default is selectable while the limited chat is still on the system login", () => {
+	const accounts = chatAccountChoices(
+		"codex",
+		[routerLogin("Studio", { isDefault: true })],
+		[login(null)],
+		false,
+		null,
+		null,
+	);
+	expect(accounts.current).toBe("system");
+	expect(accounts.currentIsDefault).toBe(false);
+	expect(accounts.defaultName).toBe("Studio");
+	expect(accounts.choices.map((c) => c.key)).toEqual(["router:Studio"]);
+});
+
+test("a later cancellation wins over restoring a failed switch", async () => {
+	let limit = scheduled;
+	const respond = mock((_action: string) => {
+		limit = { resumeAtReset: false };
+	});
+	await expect(
+		changeLimitedAccount({
+			getLimit: () => limit,
+			respond,
+			select: async () => {
+				limit = { resumeAtReset: false };
+				throw new Error("offline");
+			},
+			stillLimited: () => true,
+			relaunch: async () => true,
+		}),
+	).rejects.toThrow("offline");
+	expect(respond.mock.calls).toEqual([["cancel_resume_at_reset"]]);
 });

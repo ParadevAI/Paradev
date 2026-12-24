@@ -1618,11 +1618,7 @@ export class AcpAdapter implements HarnessAdapter {
 			if (this.heldTurnId !== turnId || this.dead || this.disposed) return;
 			this.heldTurnId = null;
 			if (v2) this.v2Turn = { id: turnId, inserted: false };
-			this.turnStderr = "";
-			this.turnReply = "";
-			this.lastReply = "";
-			this.lastReplyId = null;
-			this.turnUsedTools = false;
+			this.resetTurnEvidence();
 			const response = await client.request("session/prompt", {
 				sessionId,
 				prompt,
@@ -1687,12 +1683,20 @@ export class AcpAdapter implements HarnessAdapter {
 		this.endV2Turn(turnId, idle);
 	}
 
+	private resetTurnEvidence() {
+		this.turnStderr = "";
+		this.turnReply = "";
+		this.lastReply = "";
+		this.lastReplyId = null;
+		this.turnUsedTools = false;
+	}
+
 	private steerInserted(turnId: string, messageId: string): void {
 		const insertedAfterLastIdle = this.insertedAfterLastIdle(messageId);
 		if (this.v2Turn?.id === turnId || this.currentTurn?.id !== turnId) return;
 		if (this.currentTurn.status === "running" || !insertedAfterLastIdle) return;
 		const id = this.mintId();
-		this.turnStderr = "";
+		this.resetTurnEvidence();
 		this.emitTurn({ id, status: "running", startedAtMs: this.now() });
 		this.emitSession({ status: this.statusAfterApprovals() });
 		this.v2Turn = { id, inserted: true };
@@ -1898,7 +1902,10 @@ export class AcpAdapter implements HarnessAdapter {
 		if (variant === "agent_message_chunk" || variant === "agent_message") {
 			const update = outer.data.update;
 			const messageId = messageIdOf(update);
-			if (variant === "agent_message" || this.lastReplyId !== messageId) {
+			if (
+				(variant === "agent_message" && update.content !== undefined) ||
+				this.lastReplyId !== messageId
+			) {
 				this.lastReplyId = messageId;
 				this.lastReply = "";
 			}
@@ -3692,10 +3699,12 @@ export function createAcpAdapter(options: AcpAdapterOptions): HarnessAdapter {
 
 function replyText(raw: unknown): string {
 	const content = (raw as { content?: unknown } | null)?.content;
-	const block = acpContentBlockSchema.safeParse(
-		Array.isArray(content) ? content[0] : content,
-	);
-	return block.success ? (block.data.text ?? "") : "";
+	let text = "";
+	for (const value of Array.isArray(content) ? content : [content]) {
+		const block = acpContentBlockSchema.safeParse(value);
+		if (block.success) text += block.data.text ?? "";
+	}
+	return text;
 }
 
 function isHiddenUserMessage(raw: unknown): boolean {

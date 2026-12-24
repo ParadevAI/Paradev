@@ -22,41 +22,16 @@ const meta = {
 	],
 	args: {
 		limit,
-		providerLabel: "Codex",
 		busy: false,
 		disabled: false,
 		onRefresh: action("refresh"),
 		onRespond: action("respond"),
-		onSwitch: action("switch"),
 	},
 } satisfies Meta<typeof UsageLimitNotice>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const SwitchAccount: Story = {
-	args: {
-		accounts: {
-			current: "work@example.com",
-			defaultName: "work@example.com",
-			defaultKey: "work",
-			currentIsDefault: true,
-			choices: [
-				{
-					key: "personal",
-					name: "Personal",
-					managed: true,
-					api: false,
-					percent: 23,
-				},
-				{
-					key: "local",
-					name: "Studio",
-					managed: false,
-					api: false,
-					percent: 61,
-				},
-			],
-		},
-	},
+	args: { defaultName: "work@example.com", onSwitch: action("switch") },
 };
 export const AtLimit: Story = {};
 export const Scheduled: Story = {

@@ -46,6 +46,7 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
 	useListTimingLog,
 	useRowsDrawnLog,
@@ -386,7 +387,21 @@ export const ChatSessionView = forwardRef<
 		[chat, failAlert, t],
 	);
 
+	const hitAtMs = session?.usageLimit?.hitAtMs;
+	const recovery = useChatRecovery({
+		chat,
+		sessionId,
+		hostUrl,
+		blocked:
+			showPlaceholder ||
+			starting ||
+			session?.status === "dead" ||
+			turnId !== null ||
+			pendingPrompts.length > 0,
+	});
+	const { available, providerLabel, disabled, busy } = recovery;
 	const actions = {
+		switchAccount: recovery.switchAccount,
 		selectMode,
 		selectConfigOption,
 		stop,
@@ -398,6 +413,16 @@ export const ChatSessionView = forwardRef<
 	actionsRef.current = actions;
 	useEffect(() => {
 		useActiveChatStore.getState().publish(sessionId, {
+			accountPicker:
+				hitAtMs !== undefined && providerLabel && available?.choices.length
+					? {
+							hitAtMs,
+							providerLabel,
+							accounts: available,
+							disabled: disabled || busy,
+							onSwitch: (key) => actionsRef.current.switchAccount(hitAtMs, key),
+						}
+					: undefined,
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
 			configOptions,
@@ -416,6 +441,11 @@ export const ChatSessionView = forwardRef<
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [
+		hitAtMs,
+		providerLabel,
+		available,
+		disabled,
+		busy,
 		sessionId,
 		modes,
 		pendingModeId,
@@ -581,9 +611,17 @@ export const ChatSessionView = forwardRef<
 					<ChatRecovery
 						key={sessionId}
 						chat={chat}
-						sessionId={sessionId}
-						hostUrl={hostUrl}
-						blocked={turnId !== null || pendingPrompts.length > 0}
+						recovery={recovery}
+						onPickAccount={() =>
+							router.push({
+								pathname: "/(authenticated)/workspace/[id]/switch-account",
+								params: {
+									id: workspaceId,
+									session: sessionId,
+									hitAtMs: String(hitAtMs),
+								},
+							})
+						}
 					/>
 				)}
 				{pullRequestChip || queued.length > 0 ? (
