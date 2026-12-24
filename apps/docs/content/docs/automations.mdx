@@ -123,7 +123,7 @@ Each time an automation fires, a **run** is recorded on the detail page's **Run 
 
 - **created**: the workspace was created on the target device (a run's success state)
 - **creating**: the handoff is in flight
-- **missed**: no device was online to take the run. It isn't retried
+- **missed**: no device was online to take the run. It isn't retried automatically; see [Retry Failed Runs](#retry-failed-runs)
 - **failed**: the handoff broke. The error shows inline under the run, selectable for copying
 
 The schedule advances to the next occurrence either way.
@@ -162,7 +162,15 @@ On the **Mine** tab, **⌘-click** a row (Ctrl-click on Windows and Linux) to st
 
 ## Retry Failed Runs
 
-On the **Mine** tab, **Retry all** appears in the header when any of your automations' latest run failed, and re-dispatches all of them. The **Failed** stat card filters to failing automations. Hover a row you own for **Run now** to re-dispatch one.
+**Run history** lists the runs of every automation in your organization. Open it with **All runs** above the automations list. To see one status, click the **Failed runs** or **Missed** card. The red count beside **Automations** in the sidebar opens your own runs that need a retry.
+
+1. Open the **Needs retry** tab. It lists failed and missed runs together.
+2. Choose **Everyone** or **Only me** in the owner menu.
+3. Select the runs to retry and click **Run again**. Each automation starts once, even if you select several of its runs.
+
+You can select only failed or missed runs that a schedule or **Run now** started, and only for automations you own. A run that an event or webhook started cannot be run again, because the new run would not get the event's details.
+
+To start one automation from the list, hover a row you own and click **Run now**.
 
 ## Limits
 

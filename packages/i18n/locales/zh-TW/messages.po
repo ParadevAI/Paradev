@@ -3041,6 +3041,9 @@ msgstr "Anthropic API 金鑰。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自動化只能使用你建立的雲端工作區"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "如果路徑中的變數為空，此命令可能會誤刪資料夾。"
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "環境儲存你的儲存庫、變數和區域。可以從它啟動任意數量的工作區。"
 
@@ -10180,6 +10183,9 @@ msgstr "完整的應用程式側邊欄系統（SidebarProvider、SidebarMenu…�
 
 msgid "Full changelog →"
 msgstr "完整更新日誌 →"
+
+msgid "Full command"
+msgstr "完整命令"
 
 msgid "Full Disk Access"
 msgstr "完全磁碟存取權限"
@@ -18862,6 +18868,9 @@ msgstr "依計劃或事件執行、隨需執行、暫停、恢復並查看日誌
 
 msgid "Run on any machine"
 msgstr "在任何機器上執行"
+
+msgid "Run once"
+msgstr "執行一次"
 
 msgid "Run parallel coding agents with Paradev"
 msgstr "用 Paradev 平行執行程式設計代理"

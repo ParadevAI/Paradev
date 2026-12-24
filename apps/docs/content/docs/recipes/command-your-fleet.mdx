@@ -53,7 +53,7 @@ One caveat: `send` delivers to *every* terminal, including plain shells, where t
 paradev workspaces list --project my-app --quiet | xargs -L1 paradev workspaces archive
 ```
 
-Archives every listed workspace (the project's `main` workspace cannot be archived). An archived workspace loses its uncommitted changes. Filter with `--search` to target only the fleet you launched.
+Archives every listed workspace (the project's `main` workspace cannot be archived). You can restore an archived workspace until its host deletes it, 1 day later by default. Uncommitted changes are saved first; see [Archived Workspaces](/workspaces#archived-workspaces). Filter with `--search` to target only the fleet you launched.
 
 ## Variations
 

@@ -387,13 +387,24 @@ function signedUpText(profile: SubscriberProfile): string {
 	return `${date} · subscribed ${days} ${days === 1 ? "day" : "days"} later`;
 }
 
+function firstSourceField(source: string): string {
+	const maxFieldLength = 2000;
+	let text = "*First source:*\n";
+	for (const character of source) {
+		const escaped = escapeSlackMrkdwn(character);
+		if (text.length + escaped.length > maxFieldLength - 1) return `${text}…`;
+		text += escaped;
+	}
+	return text;
+}
+
 /**
  * Row 1: Organization | Email
  * Row 2: Plan         | Total
  * Row 3: First source | Signed up
  * Row 4: Price        | Discount
  */
-function subscriptionStartedFields(
+function subscriberFields(
 	enriched: EnrichedSubscription,
 	profile: SubscriberProfile,
 ): unknown {
@@ -408,10 +419,7 @@ function subscriptionStartedFields(
 				text: `*Plan:*\n${enriched.planName} · ${enriched.interval} · ${seats}`,
 			},
 			{ type: "mrkdwn", text: totalField(enriched) },
-			{
-				type: "mrkdwn",
-				text: `*First source:*\n${escapeSlackMrkdwn(profile.firstSource)}`,
-			},
+			{ type: "mrkdwn", text: firstSourceField(profile.firstSource) },
 			{ type: "mrkdwn", text: `*Signed up:*\n${signedUpText(profile)}` },
 			{ type: "mrkdwn", text: priceField(enriched) },
 			{ type: "mrkdwn", text: discountField(enriched) },
@@ -434,7 +442,7 @@ export function formatSubscriptionStarted(
 				emoji: true,
 			},
 		},
-		subscriptionStartedFields(enriched, profile),
+		subscriberFields(enriched, profile),
 		stripeDashboardButtons(
 			enriched.stripeCustomerId,
 			enriched.stripeSubscriptionId,
@@ -444,6 +452,7 @@ export function formatSubscriptionStarted(
 
 export function formatSubscriptionCancelled(
 	enriched: EnrichedSubscription,
+	profile: SubscriberProfile,
 ): unknown[] {
 	const endsAtStr = enriched.accessEndsAt
 		? enriched.accessEndsAt.toLocaleDateString("en-US", {
@@ -457,7 +466,7 @@ export function formatSubscriptionCancelled(
 			type: "header",
 			text: { type: "plain_text", text: "Subscription Cancelled", emoji: true },
 		},
-		standardFields(enriched),
+		subscriberFields(enriched, profile),
 		{
 			type: "section",
 			text: { type: "mrkdwn", text: `*Access ends:*\n${endsAtStr}` },

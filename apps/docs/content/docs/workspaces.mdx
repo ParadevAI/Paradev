@@ -73,16 +73,25 @@ If sorting or filtering prevents a sidebar drag, the notice offers an action to 
 
 ## List and Board Views
 
-The workspaces page toggles between **List** and **Board** layouts; Board is the default. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, **Merged**, and **Deleted**. Merged and Deleted are history: deleted workspaces keep a card instead of vanishing, and both auto-hide while empty when Archived is **Hidden** (the default).
+The workspaces page has a tab for each view: **All**, **Needs me**, **Working**, **Cloud** (when your organization has cloud workspaces), and **Archived**, plus the views you save. Choose **List** (the default) or **Board** in the **Display** menu. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. **Merged** appears only while a workspace has a merged pull request.
 
 Toolbar controls live in two menus, shared by both layouts:
 
-- **Filter** - Project, PR state, Agent, Pinned (All workspaces / Pinned / Unpinned), and Device. Active filters show a count badge and sync to the URL.
-- **Display** - **Sort by**, the **Archived** window (Hidden, Past week, Past month, All), and, in Board view, **Lanes**: a checkbox per column to hide or show it. Lane visibility stays out of the URL and resets on restart.
+- **Filter** - Host, Project, Creator, and Status. To keep a set of filters, save it as a view.
+- **Display** - **Layout**, **Ordering** (Last agent message, Created, or Name), and, in List view, **Grouping**.
 
 ## Archived Workspaces
 
-By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too. The Archived list and board show the duration when it is the same for all local archives.
+The **Archived** tab lists the workspaces you archived, newest first. Open it from the workspaces page, with **Go to Archived** in the command palette, or with **View** in the notification after you archive.
+
+- Each workspace on this device shows the time left before it is deleted. Cloud workspaces and workspaces on other devices show when they were archived.
+- **Restore** brings a workspace back. See [Restore a Workspace](#restore-a-workspace).
+- **Delete forever** appears when you hover a workspace on one of your devices. It asks you to confirm. Cloud workspaces do not have it.
+- **Delete archived workspaces on this device**, above the list, sets how long this device keeps them. If a shorter time would delete some of them now, Paradev asks you to confirm.
+
+To delete a workspace without archiving it first, right-click it in the sidebar and choose **Delete…**. Cloud workspaces do not have this option.
+
+By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too.
 
 You have 1 minute to undo an archive before teardown starts. With **Immediately**, the host can delete the workspace after that minute. Cleanup can take longer. Restoring a workspace runs setup again if teardown succeeded.
 
@@ -98,10 +107,10 @@ To get saved changes back, run `git worktree add -b <new-branch> ../recovered re
 
 ## Restore a Workspace
 
-Right-click an archived card in the **Deleted** or **Merged** lane (or an archived row in List view) and choose **Restore**. Paradev re-creates the worktree at its original path on its original branch and makes the workspace live again.
+On the **Archived** tab, click **Restore** or click the row. The workspace returns to the sidebar and you stay on the tab. Choose **Open** in the notification to go to the workspace.
 
-- Only committed work comes back. Uncommitted changes of a workspace that the host deleted are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
-- Restore fails and the workspace stays archived if the branch no longer exists locally or on the remote.
+- Until the host deletes it, a workspace comes back with its files and uncommitted changes.
+- After the host deletes it, a workspace leaves the Archived tab. Its branch is kept, so you can create a workspace from that branch. Uncommitted changes are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
 - Restore is unavailable while the device is offline.
 
 ## Ahead/Behind Status
