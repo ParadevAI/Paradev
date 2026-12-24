@@ -393,7 +393,7 @@ function signedUpText(profile: SubscriberProfile): string {
  * Row 3: First source | Signed up
  * Row 4: Price        | Discount
  */
-function subscriptionStartedFields(
+function subscriberFields(
 	enriched: EnrichedSubscription,
 	profile: SubscriberProfile,
 ): unknown {
@@ -434,7 +434,7 @@ export function formatSubscriptionStarted(
 				emoji: true,
 			},
 		},
-		subscriptionStartedFields(enriched, profile),
+		subscriberFields(enriched, profile),
 		stripeDashboardButtons(
 			enriched.stripeCustomerId,
 			enriched.stripeSubscriptionId,
@@ -444,6 +444,7 @@ export function formatSubscriptionStarted(
 
 export function formatSubscriptionCancelled(
 	enriched: EnrichedSubscription,
+	profile: SubscriberProfile,
 ): unknown[] {
 	const endsAtStr = enriched.accessEndsAt
 		? enriched.accessEndsAt.toLocaleDateString("en-US", {
@@ -457,7 +458,7 @@ export function formatSubscriptionCancelled(
 			type: "header",
 			text: { type: "plain_text", text: "Subscription Cancelled", emoji: true },
 		},
-		standardFields(enriched),
+		subscriberFields(enriched, profile),
 		{
 			type: "section",
 			text: { type: "mrkdwn", text: `*Access ends:*\n${endsAtStr}` },

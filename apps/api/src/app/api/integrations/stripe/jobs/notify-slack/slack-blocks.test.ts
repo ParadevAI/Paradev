@@ -31,19 +31,35 @@ function createEnrichedSubscription(
 }
 
 describe("formatSubscriptionCancelled", () => {
-	test("includes Stripe cancellation details in Slack blocks", () => {
+	const profile = {
+		signedUpAt: new Date("2026-04-01T00:00:00.000Z"),
+		subscribedAt: new Date("2026-04-03T00:00:00.000Z"),
+		firstSource: "Google search",
+	};
+
+	test("shows the same subscriber details as a new subscription", () => {
+		const enriched = createEnrichedSubscription();
+		const blocks = formatSubscriptionCancelled(enriched, profile);
+
+		expect(blocks[1]).toEqual(formatSubscriptionStarted(enriched, profile)[1]);
+	});
+
+	test("includes Stripe cancellation details and the access end date", () => {
 		const blocks = formatSubscriptionCancelled(
 			createEnrichedSubscription({
+				accessEndsAt: new Date(2026, 4, 31),
 				cancellationDetails: {
 					comment: "Missing an admin approval workflow.",
 					feedback: "missing_features",
 					reason: "cancellation_requested",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
 
+		expect(serializedBlocks).toContain("*Access ends:*\\nMay 31, 2026");
 		expect(serializedBlocks).toContain(
 			"*Cancellation reason:*\\nMissing features",
 		);
@@ -59,6 +75,7 @@ describe("formatSubscriptionCancelled", () => {
 	test("renders N/A when the customer email is missing", () => {
 		const blocks = formatSubscriptionCancelled(
 			createEnrichedSubscription({ customerEmail: null }),
+			profile,
 		);
 
 		expect(JSON.stringify(blocks)).toContain("*Email:*\\nN/A");
@@ -73,6 +90,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "account_closed",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
@@ -92,6 +110,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "<!subteam^S123>",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
@@ -112,6 +131,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "cancellation_requested",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
