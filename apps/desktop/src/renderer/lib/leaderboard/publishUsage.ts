@@ -48,18 +48,20 @@ export async function publishPayload(
 	machineId: string,
 	payload: LeaderboardPayload,
 	signal?: AbortSignal,
+	membership = signal,
 ): Promise<PublishResult> {
 	let written = 0;
 	const awarded: Awarded = [];
 	for (const batch of publishBatches(payload)) {
 		signal?.throwIfAborted();
+		// A reconnect must wait for a sent write. Canceling HTTP cannot undo a server upsert.
 		const result = await apiTrpcClient.leaderboard.publish.mutate(
 			{
 				payloadVersion: PUBLISH_PAYLOAD_VERSION,
 				hostId: machineId,
 				...batch,
 			},
-			{ signal, context: { skipBatch: true } },
+			{ signal: membership, context: { skipBatch: true } },
 		);
 		signal?.throwIfAborted();
 		written += result.written;
@@ -92,10 +94,12 @@ export async function publishUsage(
 	machineId: string,
 	days: number,
 	signal?: AbortSignal,
+	membership = signal,
 ): Promise<PublishResult> {
 	return await publishPayload(
 		machineId,
 		await buildPayload(hostUrl, days, signal),
 		signal,
+		membership,
 	);
 }

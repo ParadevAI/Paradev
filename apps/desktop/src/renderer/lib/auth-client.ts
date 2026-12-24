@@ -12,6 +12,7 @@ import { useSyncExternalStore } from "react";
 import { env } from "renderer/env.renderer";
 
 let authToken: string | null = null;
+let authSession = new AbortController();
 const authTokenListeners = new Set<() => void>();
 
 function subscribeAuthToken(listener: () => void): () => void {
@@ -26,7 +27,14 @@ function getServerAuthToken(): null {
 export function setAuthToken(token: string | null) {
 	if (authToken === token) return;
 	authToken = token;
+	const previous = authSession;
+	authSession = new AbortController();
+	previous.abort();
 	for (const listener of authTokenListeners) listener();
+}
+
+export function getAuthSessionSignal(): AbortSignal {
+	return authSession.signal;
 }
 
 export function getAuthToken(): string | null {

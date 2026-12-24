@@ -40,19 +40,23 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 			try {
 				const { signal, published } = await joinLeaderboard(
 					handle,
-					() =>
-						apiTrpcClient.leaderboard.join.mutate({
-							handle,
-							visibility: "public",
-						}),
+					(session) =>
+						apiTrpcClient.leaderboard.join.mutate(
+							{
+								handle,
+								visibility: "public",
+							},
+							{ signal: session, context: { skipBatch: true } },
+						),
 					activeHostUrl && machineId
-						? async (signal) =>
+						? async (signal, membership) =>
 								(
 									await publishUsage(
 										activeHostUrl,
 										machineId,
 										launchBackfillDays(),
 										signal,
+										membership,
 									)
 								).days
 						: undefined,
@@ -73,6 +77,8 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 				}
 				return true;
 			} catch (error) {
+				if (error instanceof DOMException && error.name === "AbortError")
+					return false;
 				toast.error(errorMessage(error, "Couldn't join"));
 				return false;
 			} finally {
@@ -85,11 +91,18 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 	const leave = useCallback(async () => {
 		setLeaving(true);
 		try {
-			await leaveLeaderboard(() => apiTrpcClient.leaderboard.leave.mutate());
+			await leaveLeaderboard((session) =>
+				apiTrpcClient.leaderboard.leave.mutate(undefined, {
+					signal: session,
+					context: { skipBatch: true },
+				}),
+			);
 			await refetchMembership();
 			toast.success("Left the leaderboard and deleted your published usage");
 			return true;
 		} catch (error) {
+			if (error instanceof DOMException && error.name === "AbortError")
+				return false;
 			toast.error(errorMessage(error, "Couldn't leave"));
 			return false;
 		} finally {

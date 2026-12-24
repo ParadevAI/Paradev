@@ -1,3 +1,4 @@
+import { getAuthSessionSignal } from "renderer/lib/auth-client";
 import type { AutoPublishState } from "./autoPublishSchedule";
 import {
 	INITIAL_AUTO_PUBLISH_STATE,
@@ -10,11 +11,11 @@ const STORAGE_KEY = "leaderboard-auto-publish-v2";
 let unsaved: AutoPublishState | undefined;
 let host = new AbortController();
 let membership = new AbortController();
-const queueMembershipChange = createQueue();
+let queueMembershipChange = createQueue();
 export const queuePublish = createQueue();
 
 export function captureJoinScope() {
-	return { membership: membership.signal, host: host.signal };
+	return { membership: membershipSignal(), host: host.signal };
 }
 
 export function disconnectHost() {
@@ -23,7 +24,7 @@ export function disconnectHost() {
 }
 
 export function membershipSignal(): AbortSignal {
-	return membership.signal;
+	return AbortSignal.any([membership.signal, getAuthSessionSignal()]);
 }
 
 function createQueue() {
@@ -38,30 +39,55 @@ function createQueue() {
 	};
 }
 
+function changeMembership<T>(change: (check: () => void) => Promise<T>) {
+	const queue = queueMembershipChange;
+	const session = getAuthSessionSignal();
+
+	const check = () => {
+		if (queue !== queueMembershipChange || session.aborted) {
+			throw new DOMException("Membership changed", "AbortError");
+		}
+	};
+	return queue(() => {
+		check();
+		return change(check);
+	});
+}
+
+type Backfill = (
+	signal: AbortSignal,
+	membership: AbortSignal,
+) => Promise<number>;
+
 export async function joinLeaderboard(
 	handle: string,
-	join: () => Promise<unknown>,
-	publish?: (signal: AbortSignal) => Promise<number>,
+	join: (session: AbortSignal) => Promise<unknown>,
+	publish?: Backfill,
 ) {
 	const connection = host.signal;
-	const { backfill } = await queueMembershipChange(async () => {
-		const scope = { membership: membership.signal, host: connection };
-		await join();
+	const { backfill } = await changeMembership(async (check) => {
+		const scope = { membership: membershipSignal(), host: connection };
+		await join(getAuthSessionSignal());
+		check();
 		return { backfill: publishBackfill(handle, publish, scope) };
 	});
 	return backfill;
 }
 
-export function leaveLeaderboard(leave: () => Promise<unknown>) {
-	return queueMembershipChange(async () => {
-		await leave();
+export function leaveLeaderboard(
+	leave: (session: AbortSignal) => Promise<unknown>,
+) {
+	queueMembershipChange = createQueue();
+	return changeMembership(async (check) => {
+		await leave(getAuthSessionSignal());
+		check();
 		clearAutoPublishState();
 	});
 }
 
 export async function publishBackfill(
 	handle: string,
-	publish?: (signal: AbortSignal) => Promise<number>,
+	publish?: Backfill,
 	scope = captureJoinScope(),
 ) {
 	if (scope.membership.aborted)
@@ -74,13 +100,13 @@ export async function publishBackfill(
 		pendingBackfill: true,
 	};
 	writeAutoPublishState(state);
-	const { signal } = membership;
+	const signal = membershipSignal();
 	if (!publish || scope.host.aborted) return { signal, published: 0 };
 	const attempt = AbortSignal.any([signal, scope.host]);
 	const published = await queuePublish(async () => {
 		if (attempt.aborted) return null;
 		try {
-			const days = await publish(attempt);
+			const days = await publish(attempt, signal);
 			if (attempt.aborted) return null;
 			writeAutoPublishState({
 				...state,

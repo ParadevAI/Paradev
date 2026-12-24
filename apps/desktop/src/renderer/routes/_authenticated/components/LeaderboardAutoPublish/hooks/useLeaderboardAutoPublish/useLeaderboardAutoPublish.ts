@@ -2,6 +2,7 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { toast } from "@superset/ui/sonner";
 import { useEffect } from "react";
+import { getAuthSessionSignal, useAuthToken } from "renderer/lib/auth-client";
 import {
 	type Awarded,
 	buildPayload,
@@ -58,8 +59,9 @@ export function createAutoPublisher({
 	build?: typeof buildPayload;
 	publish?: typeof publishPayload;
 }) {
+	const session = getAuthSessionSignal();
 	const initialMembership = membershipSignal();
-	const run = async (signal: AbortSignal) => {
+	const run = async (signal: AbortSignal, membership: AbortSignal) => {
 		if (signal.aborted) return;
 
 		const state = readAutoPublishState(handle);
@@ -80,7 +82,12 @@ export function createAutoPublisher({
 					state.lastPayloadHash = null;
 					writeAutoPublishState(state);
 				}
-				const { awarded } = await publish(machineId, payload, signal);
+				const { awarded } = await publish(
+					machineId,
+					payload,
+					signal,
+					membership,
+				);
 				if (signal.aborted) return;
 				announce(awarded);
 			}
@@ -114,8 +121,9 @@ export function createAutoPublisher({
 	let pending: Promise<void> | undefined;
 	return () => {
 		if (pending) return pending;
-		const signal = AbortSignal.any([hostSignal, membershipSignal()]);
-		pending = queuePublish(() => run(signal)).finally(() => {
+		const membership = membershipSignal();
+		const signal = AbortSignal.any([hostSignal, membership, session]);
+		pending = queuePublish(() => run(signal, membership)).finally(() => {
 			pending = undefined;
 		});
 		return pending;
@@ -125,13 +133,14 @@ export function createAutoPublisher({
 export function useLeaderboardAutoPublish(): void {
 	const { activeHostUrl, machineId } = useLocalHostService();
 	const { handle } = useLeaderboardOptIn();
+	const token = useAuthToken();
 
 	useEffect(() => {
 		if (activeHostUrl && machineId) return disconnectHost;
 	}, [activeHostUrl, machineId]);
 
 	useEffect(() => {
-		if (!handle || !activeHostUrl || !machineId) return;
+		if (!token || !handle || !activeHostUrl || !machineId) return;
 		const controller = new AbortController();
 		const maybePublish = createAutoPublisher({
 			handle,
@@ -154,5 +163,5 @@ export function useLeaderboardAutoPublish(): void {
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("focus", onVisibility);
 		};
-	}, [handle, activeHostUrl, machineId]);
+	}, [token, handle, activeHostUrl, machineId]);
 }

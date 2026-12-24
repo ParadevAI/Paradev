@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import { getAuthToken, setAuthToken } from "renderer/lib/auth-client";
 import {
 	hashPayload,
 	INITIAL_AUTO_PUBLISH_STATE,
@@ -255,4 +256,78 @@ test("a slow leave cannot clear a later join", async () => {
 	await leaving;
 	expect((await rejoining).signal.aborted).toBe(false);
 	expect(readAutoPublishState(host.handle).pendingBackfill).toBe(true);
+});
+
+test("a queued join cannot publish under a different account", async () => {
+	const token = getAuthToken();
+	try {
+		setAuthToken("first");
+		const slow = Promise.withResolvers<void>();
+		const started = Promise.withResolvers<void>();
+		const first = joinLeaderboard("first", () => {
+			started.resolve();
+			return slow.promise;
+		});
+		await started.promise;
+		const join = mock(async () => {});
+		const queued = joinLeaderboard("queued", join);
+		setAuthToken("second");
+		slow.resolve();
+		await Promise.allSettled([first, queued]);
+		expect(join).not.toHaveBeenCalled();
+		expect(readAutoPublishState("first").pendingBackfill).toBe(false);
+	} finally {
+		setAuthToken(token);
+	}
+});
+
+test("leave can delete usage while an old join response is outstanding", async () => {
+	const response = Promise.withResolvers<void>();
+	const started = Promise.withResolvers<void>();
+	const order: string[] = [];
+	const joining = joinLeaderboard("one", async () => {
+		started.resolve();
+		await response.promise;
+		order.push("acknowledged");
+	});
+	await started.promise;
+	const leaving = leaveLeaderboard(async () => order.push("leave"));
+	response.resolve();
+	await Promise.allSettled([joining, leaving]);
+	expect(order).toEqual(["leave", "acknowledged"]);
+	expect(readAutoPublishState("one").pendingBackfill).toBe(false);
+});
+
+test("a queued leave cannot delete a different account's usage", async () => {
+	const token = getAuthToken();
+	try {
+		setAuthToken("first");
+		const remove = mock(async () => {});
+		const leaving = leaveLeaderboard(remove);
+		setAuthToken("second");
+		await expect(leaving).rejects.toMatchObject({ name: "AbortError" });
+		expect(remove).not.toHaveBeenCalled();
+	} finally {
+		setAuthToken(token);
+	}
+});
+
+test("changing accounts during a scan stops the upload", async () => {
+	const token = getAuthToken();
+	try {
+		setAuthToken("first");
+		const publish = mock(async () => ({ awarded: [], written: 0, days: 0 }));
+		await createAutoPublisher({
+			...host,
+			signal: new AbortController().signal,
+			publish,
+			build: async () => {
+				setAuthToken("second");
+				return { days: [], factoryDays: [] };
+			},
+		})();
+		expect(publish).not.toHaveBeenCalled();
+	} finally {
+		setAuthToken(token);
+	}
 });
