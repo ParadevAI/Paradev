@@ -1562,17 +1562,28 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 
 			if (this.options.fixedMode) {
-				const responseModeId =
-					(parsed.success ? parsed.data.modes?.currentModeId : undefined) ??
-					modeOptionValueOf(response);
-				const reportedModeId = resumed
-					? (responseModeId ?? this.reportedModeId)
-					: (this.reportedModeId ?? responseModeId);
-				this.reportedModeId = reportedModeId;
+				const responseModesId = parsed.success
+					? parsed.data.modes?.currentModeId
+					: undefined;
+				const responseConfigModeId = modeOptionValueOf(response);
 				const explicitModeId =
 					startOptions.modeId && startOptions.modeId !== AGENT_DEFAULT_MODE
 						? startOptions.modeId
 						: undefined;
+				const postNewUpdate = !resumed ? this.reportedModeId : undefined;
+				const responseConflict =
+					responseModesId !== undefined &&
+					responseConfigModeId !== undefined &&
+					responseModesId !== responseConfigModeId;
+				if (explicitModeId && !postNewUpdate && responseConflict) {
+					throw new Error(
+						`Agent reported conflicting modes ("${responseModesId}" and "${responseConfigModeId}") for requested mode "${explicitModeId}".`,
+					);
+				}
+				const responseModeId = responseModesId ?? responseConfigModeId;
+				const reportedModeId =
+					postNewUpdate ?? responseModeId ?? this.reportedModeId;
+				this.reportedModeId = reportedModeId;
 				if (explicitModeId && reportedModeId !== explicitModeId) {
 					throw new Error(
 						reportedModeId
@@ -1614,7 +1625,9 @@ export class AcpAdapter implements HarnessAdapter {
 									: {}),
 							}),
 			});
-			this.handleConfigOptions(response);
+			this.handleConfigOptions(response, {
+				ignoreFixedMode: this.options.fixedMode === true,
+			});
 			this.applyStartSelections(
 				startOptions,
 				parsed.success ? parsed.data.modes : undefined,
@@ -2724,7 +2737,10 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 	}
 
-	private handleConfigOptions(raw: unknown): void {
+	private handleConfigOptions(
+		raw: unknown,
+		{ ignoreFixedMode = false }: { ignoreFixedMode?: boolean } = {},
+	): void {
 		const parsed = acpConfigOptionUpdateSchema.safeParse(raw);
 		if (!parsed.success) return;
 		this.booleanConfigIds = new Set();
@@ -2736,7 +2752,7 @@ export class AcpAdapter implements HarnessAdapter {
 			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
 			if (this.options.fixedMode && option.category === "mode") {
 				this.fixedModeConfigIds.add(id);
-				if (typeof option.currentValue === "string") {
+				if (!ignoreFixedMode && typeof option.currentValue === "string") {
 					fixedModeValue = option.currentValue;
 					this.reportedModeId = option.currentValue;
 				}
@@ -3806,6 +3822,16 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitSession(session: Partial<SessionState>): void {
+		if (
+			this.validatingFixedMode &&
+			session.status !== undefined &&
+			session.status !== "starting" &&
+			session.status !== "dead"
+		) {
+			const { status: _unvalidated, ...rest } = session;
+			session = rest;
+			if (Object.keys(session).length === 0) return;
+		}
 		if (this.replanning && session.modeId === ASK_MODE_ID) {
 			const { modeId: _passingThrough, ...rest } = session;
 			session = rest;

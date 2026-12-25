@@ -21,7 +21,6 @@ import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
-import { randomUUID } from "expo-crypto";
 import {
 	type NativeStackNavigationProp,
 	Stack,
@@ -69,7 +68,6 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
-import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
@@ -122,12 +120,10 @@ import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/termi
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
 import {
 	askHostChatSupport,
-	canFallbackToTerminal,
 	hostChatsWith,
 	rememberedStartMode,
 	terminalFallbackUnavailableMessage,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
-import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
 import { ScrollToBottomButton } from "../components/ScrollToBottomButton";
 import {
@@ -197,10 +193,7 @@ import {
 	WorkspaceHeaderToolbar,
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
-import {
-	type BlankChatLaunchAttempt,
-	runBlankChatLaunch,
-} from "./utils/blankChatLaunch";
+import { blankWorkspaceLaunch } from "./utils/blankWorkspaceSurface";
 import { boxAnswers } from "./utils/boxAnswers";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
@@ -1456,7 +1449,6 @@ export function WorkspaceScreen() {
 	// draft with a newline appended instead of being submitted (#6284). The host
 	// separates and delays the Enter, and frames the text as a bracketed paste
 	// only when the running program actually has that mode on.
-	const blankChatAttemptRef = useRef<BlankChatLaunchAttempt | null>(null);
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
 			if (failedCreate && id) {
@@ -1497,11 +1489,14 @@ export function WorkspaceScreen() {
 							askHostChatSupport(queryClient, hostUrl, client),
 							{ presetId: launchPreset, hostVersion },
 						));
-					if (
-						chatRequested &&
-						!hostSupportsChat &&
-						!canFallbackToTerminal(launchPreset, modeId)
-					) {
+					const decision = blankWorkspaceLaunch({
+						chatRequested,
+						hostSupportsChat,
+						hostVersion,
+						presetId: launchPreset,
+						modeId,
+					});
+					if (decision.kind === "error") {
 						throw new Error(
 							terminalFallbackUnavailableMessage({
 								agentLabel: preset?.label ?? launchPreset,
@@ -1516,47 +1511,14 @@ export function WorkspaceScreen() {
 						modelByAgent: prefs.modelByAgent,
 						effortByAgent: prefs.effortByAgent,
 					});
-					if (hostSupportsChat && harness && !hostStartsChats(hostVersion)) {
-						const transport = getChatTransport(hostUrl);
-						const sessionId = await runBlankChatLaunch({
-							attemptRef: blankChatAttemptRef,
-							request: {
-								hostUrl,
-								workspaceId: id,
-								harness,
-								agentConfigId: preset?.id,
-								modelId: launchModel ?? undefined,
-								effortId: launchEffort ?? undefined,
-								modeId,
-								text,
-							},
-							mintId: randomUUID,
-							createSession: (input) => transport.createSession(input),
-							sendPrompt: ({
-								sessionId: targetId,
-								commandId,
-								clientId,
-								text: promptText,
-							}) =>
-								transport.prompt({
-									commandId,
-									sessionId: targetId,
-									clientId,
-									content: [{ type: "text", text: promptText }],
-								}),
-						});
-						openDesktopChatTab(client, id, sessionId);
-						openSession(sessionId);
-						return sessionId;
-					}
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent: preset?.id ?? agent,
 						prompt: text,
 						model: launchModel ?? undefined,
 						effort: launchEffort ?? undefined,
-						...(hostSupportsChat
-							? { surface: "chat" as const, mode: modeId }
+						...(decision.kind === "chat"
+							? { surface: "chat" as const, mode: decision.modeId }
 							: {}),
 					});
 					if (result.chatSessionId)
