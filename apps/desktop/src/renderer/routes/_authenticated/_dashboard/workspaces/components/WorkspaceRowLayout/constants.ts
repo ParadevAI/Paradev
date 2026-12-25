@@ -1,0 +1,2 @@
+export const WORKSPACE_ROW_HEIGHT = 45;
+export const WORKSPACE_ROW_OVERSCAN = 8;

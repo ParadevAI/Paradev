@@ -27,6 +27,10 @@ import {
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { useProjectLocalMetaStore } from "renderer/stores/project-local-meta";
 import { useWorkspacesFilterStore } from "../../stores/workspacesFilterStore";
+import {
+	WORKSPACE_ROW_HEIGHT,
+	WORKSPACE_ROW_OVERSCAN,
+} from "../WorkspaceRowLayout/constants";
 import { WorkspacesEmptyState } from "../WorkspacesEmptyState";
 import { WorkspaceRow } from "./components/WorkspaceRow";
 
@@ -36,8 +40,6 @@ interface WorkspacesListProps {
 }
 
 const ESTIMATED_HEADER_HEIGHT = 30;
-const ESTIMATED_ROW_HEIGHT = 45;
-const OVERSCAN = 8;
 
 type ListItem =
 	| {
@@ -146,9 +148,9 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 		estimateSize: (index) =>
 			items[index]?.kind === "header"
 				? ESTIMATED_HEADER_HEIGHT
-				: ESTIMATED_ROW_HEIGHT,
+				: WORKSPACE_ROW_HEIGHT,
 		getItemKey: (index) => items[index]?.key ?? index,
-		overscan: OVERSCAN,
+		overscan: WORKSPACE_ROW_OVERSCAN,
 		rangeExtractor,
 	});
 

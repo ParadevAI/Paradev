@@ -1,4 +1,3 @@
-import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
@@ -7,6 +6,7 @@ import { CgLaptop } from "react-icons/cg";
 import { LuGitBranch, LuMonitor } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
 import { WorkspaceChecksDot } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceChecksDot";
+import { WorkspaceDiffStats } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceDiffStats";
 import { WorkspaceOwnerAvatar } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceOwnerAvatar";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import { WorkspaceStateGlyph } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceStateGlyph";
@@ -14,12 +14,6 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
-
-/** 181909 → "181.9k" — keeps outlier churn from blowing out the pill. */
-function formatCount(count: number): string {
-	if (count < 10_000) return String(count);
-	return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
-}
 
 const PILL_CLASS =
 	"inline-flex h-5 shrink-0 items-center gap-1 rounded-md border border-border/60 bg-background/40 px-1.5 text-[11px] tabular-nums leading-none text-muted-foreground";
@@ -44,9 +38,6 @@ export function BoardCardBody({
 	const showBranch =
 		workspace.type !== "session" &&
 		workspace.branch.toLowerCase() !== workspace.name.toLowerCase();
-	const hasDiff =
-		workspace.diffStats != null &&
-		(workspace.diffStats.additions > 0 || workspace.diffStats.deletions > 0);
 	const timeLabel = formatCompactRelativeTime(
 		workspaceActivityAt(workspace),
 		now,
@@ -140,24 +131,7 @@ export function BoardCardBody({
 						/>
 					</span>
 				) : null}
-				{hasDiff && workspace.diffStats ? (
-					<span
-						className={cn(PILL_CLASS, "font-mono")}
-						title={t({
-							message: plural(workspace.diffStats.fileCount, {
-								one: "# changed file",
-								other: "# changed files",
-							}),
-						})}
-					>
-						<span className="text-emerald-600/80 dark:text-emerald-400/70">
-							+{formatCount(workspace.diffStats.additions)}
-						</span>
-						<span className="text-red-600/80 dark:text-red-400/70">
-							−{formatCount(workspace.diffStats.deletions)}
-						</span>
-					</span>
-				) : null}
+				<WorkspaceDiffStats workspace={workspace} className={PILL_CLASS} />
 				<span className="ml-auto flex shrink-0 items-center">
 					<WorkspaceStateGlyph workspace={workspace} />
 				</span>

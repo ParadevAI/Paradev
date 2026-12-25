@@ -15,6 +15,10 @@ import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useNow } from "renderer/hooks/useNow";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useWorkspacesFilterStore } from "../../stores/workspacesFilterStore";
+import {
+	WORKSPACE_ROW_HEIGHT,
+	WORKSPACE_ROW_OVERSCAN,
+} from "../WorkspaceRowLayout/constants";
 import { ArchivedRetentionSetting } from "./components/ArchivedRetentionSetting";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
 import { ArchiveFilters } from "./components/ArchiveFilters";
@@ -30,9 +34,6 @@ interface ArchivedWorkspacesListProps {
 	cloudArchivesFailed: boolean;
 	onRetryCloudArchives: () => void;
 }
-
-const ESTIMATED_ROW_HEIGHT = 45;
-const OVERSCAN = 8;
 
 export function ArchivedWorkspacesList({
 	archivedWorkspaces,
@@ -62,9 +63,9 @@ export function ArchivedWorkspacesList({
 	const virtualizer = useVirtualizer({
 		count: rows.length,
 		getScrollElement: () => scrollRef.current,
-		estimateSize: () => ESTIMATED_ROW_HEIGHT,
+		estimateSize: () => WORKSPACE_ROW_HEIGHT,
 		getItemKey: (index) => rows[index]?.id ?? index,
-		overscan: OVERSCAN,
+		overscan: WORKSPACE_ROW_OVERSCAN,
 	});
 
 	return (

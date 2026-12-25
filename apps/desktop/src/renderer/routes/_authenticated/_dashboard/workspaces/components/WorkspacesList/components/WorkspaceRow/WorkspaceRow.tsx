@@ -1,19 +1,10 @@
-import { plural } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { memo, type ReactNode, useEffect, useState } from "react";
-import {
-	LuArchive,
-	LuMonitor,
-	LuMonitorOff,
-	LuPin,
-	LuPinOff,
-} from "react-icons/lu";
-import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
-import { useFocusVisible } from "renderer/hooks/useFocusVisible";
+import { LuArchive, LuPin, LuPinOff } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
 import { pullRequestRefFromUrl } from "renderer/lib/github/pullRequestRef";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
@@ -22,25 +13,18 @@ import {
 	type WorkspaceActions,
 	WorkspaceContextMenu,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceContextMenu";
-import { WorkspaceOwnerAvatar } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceOwnerAvatar";
-import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
+import { WorkspaceDiffStats } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceDiffStats";
+import { WorkspaceRowLayout } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout";
 import { WorkspaceStateGlyph } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceStateGlyph";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { hasLiveWorkspaceState } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/hasLiveWorkspaceState";
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
-import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
 
 interface WorkspaceRowProps {
 	workspace: AccessibleV2Workspace;
 	isCurrentRoute: boolean;
-}
-
-/** 181909 → "181.9k" — keeps outlier churn from blowing out the stats slot. */
-function formatCount(count: number): string {
-	if (count < 10_000) return String(count);
-	return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
 }
 
 const HOVER_ACTION_CLASS =
@@ -63,15 +47,7 @@ function RowHoverAction({
 				<button
 					type="button"
 					disabled={disabled}
-					onClick={(event) => {
-						event.stopPropagation();
-						onClick();
-					}}
-					onKeyDown={(event) => {
-						if (event.key === "Enter" || event.key === " ") {
-							event.stopPropagation();
-						}
-					}}
+					onClick={onClick}
 					aria-label={label}
 					className={HOVER_ACTION_CLASS}
 				>
@@ -96,19 +72,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const isCloud = workspace.hostType === "cloud";
-	// The local device is the one running this app — it can't be offline from
-	// its own point of view, whatever presence says.
-	const isDeviceOffline =
-		!workspace.hostIsOnline && workspace.hostType === "remote-device";
-	// Drives the name's hover-reveal for keyboard users: the row, not the
-	// name span, is what's actually tabbable.
-	const {
-		isFocusVisible: isFocused,
-		onFocus: handleRowFocus,
-		onBlur: handleRowBlur,
-	} = useFocusVisible();
-
 	// The selected look appears on click, not once the route has changed: a
 	// slow route transition otherwise reads as a click that did nothing.
 	const [isOpening, setIsOpening] = useState(false);
@@ -144,29 +107,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 		.filter(Boolean)
 		.join("\n");
 
-	// The branch stays one hover away rather than taking a slot of its own.
-	const rowTitle = [
-		workspace.pr
-			? t({
-					message: `PR #${workspace.pr.prNumber} (${workspace.pr.state})`,
-				})
-			: null,
-		workspace.type !== "session" &&
-		workspace.branch.toLowerCase() !== workspace.name.toLowerCase()
-			? t({
-					message: `Branch: ${workspace.branch}`,
-				})
-			: null,
-	]
-		.filter(Boolean)
-		.join("\n");
-
-	const whereLabel = isCloud
-		? t({ message: "Cloud workspace" })
-		: isDeviceOffline
-			? t({ message: `${workspace.hostName}: device offline` })
-			: workspace.hostName;
-
 	const renderHoverActions = (actions: WorkspaceActions) => (
 		<>
 			{workspace.isInSidebar ? (
@@ -198,85 +138,41 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 	return (
 		<WorkspaceContextMenu workspace={workspace} isCurrentRoute={isCurrentRoute}>
 			{(actions) => (
-				// biome-ignore lint/a11y/useSemanticElements: The row contains nested action buttons, so it cannot be a native button.
-				<div
-					role="button"
+				<WorkspaceRowLayout
+					workspace={workspace}
 					aria-current={isCurrentRoute ? "page" : undefined}
-					tabIndex={0}
-					onClick={() => {
+					onActivate={() => {
 						setIsOpening(true);
 						actions.open();
 					}}
-					onKeyDown={(event) => {
-						if (event.target !== event.currentTarget) return;
-						if (event.key === "Enter" || event.key === " ") {
-							event.preventDefault();
-							setIsOpening(true);
-							actions.open();
-						}
-					}}
-					onFocus={handleRowFocus}
-					onBlur={handleRowBlur}
-					title={rowTitle || undefined}
+					title={
+						workspace.pr
+							? t({
+									message: `PR #${workspace.pr.prNumber} (${workspace.pr.state})`,
+								})
+							: undefined
+					}
 					className={cn(
-						"group flex items-center gap-3 @max-md:gap-1.5 @max-md:px-3 border-b border-border/40 px-6 py-3 text-sm outline-none transition-colors",
-						"focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset",
-						"cursor-pointer",
-						isCurrentRoute || isOpening
-							? "bg-muted hover:bg-muted focus-visible:bg-muted"
-							: "hover:bg-accent/50 focus-visible:bg-accent/50",
+						(isCurrentRoute || isOpening) &&
+							"bg-muted hover:bg-muted focus-visible:bg-muted",
 					)}
+					status={
+						showsLiveState ? (
+							<WorkspaceStateGlyph workspace={workspace} />
+						) : undefined
+					}
+					muted={
+						workspace.pr?.state === "merged" ||
+						workspace.sandboxStatus === "failed"
+					}
+					timeLabel={timeLabel}
+					timeTitle={timeTitle}
+					hoverActions={renderHoverActions(actions)}
 				>
-					{/* Rows without a live state keep the empty slot so names line up. */}
-					{showsLiveState ? (
-						<WorkspaceStateGlyph workspace={workspace} />
-					) : (
-						<span aria-hidden className="size-4 shrink-0" />
-					)}
-
-					{/* Name and creator travel together: the avatar hugs the text
-					    instead of drifting to the far end of the flexible cell. */}
-					<span className="flex min-w-0 flex-1 items-center gap-2">
-						<WorkspaceNameMarquee
-							name={workspace.name}
-							forceActive={isFocused}
-							className={cn(
-								"min-w-0 font-medium",
-								// Done and dead states recede so live work owns the contrast.
-								workspace.pr?.state === "merged" ||
-									workspace.sandboxStatus === "failed"
-									? "text-muted-foreground"
-									: "text-foreground",
-							)}
-						/>
-						<WorkspaceOwnerAvatar workspace={workspace} />
-						{/* Place mark, as the old row had it: cloud, or another device
-						    (crossed out while it is offline). This device shows nothing. */}
-						{workspace.hostType !== "local-device" ? (
-							<span
-								title={whereLabel}
-								className={cn(
-									"flex shrink-0 items-center text-muted-foreground/70",
-									isDeviceOffline && "text-muted-foreground/50",
-								)}
-							>
-								{isCloud ? (
-									<CloudGlyph className="size-3.5" />
-								) : isDeviceOffline ? (
-									<LuMonitorOff className="size-3.5" strokeWidth={2} />
-								) : (
-									<LuMonitor className="size-3.5" strokeWidth={2} />
-								)}
-								<span className="sr-only">{whereLabel}</span>
-							</span>
-						) : null}
-					</span>
-
 					{workspace.pr ? (
 						<button
 							type="button"
-							onClick={(event) => {
-								event.stopPropagation();
+							onClick={() => {
 								if (!workspace.pr) return;
 								// Opens the PR pane inside the workspace instead of GitHub.
 								const ref = pullRequestRefFromUrl(workspace.pr.url);
@@ -304,60 +200,11 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 						</button>
 					) : null}
 
-					{workspace.diffStats &&
-					(workspace.diffStats.additions > 0 ||
-						workspace.diffStats.deletions > 0) ? (
-						<span
-							className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums leading-none @max-lg:hidden"
-							title={t({
-								message: plural(workspace.diffStats.fileCount, {
-									one: "# changed file",
-									other: "# changed files",
-								}),
-							})}
-						>
-							<span className="text-emerald-600/80 dark:text-emerald-400/70">
-								+{formatCount(workspace.diffStats.additions)}
-							</span>
-							<span className="text-red-600/80 dark:text-red-400/70">
-								−{formatCount(workspace.diffStats.deletions)}
-							</span>
-						</span>
-					) : null}
-
-					<span
-						className="flex max-w-32 shrink-0 items-center gap-1.5 text-xs text-muted-foreground @max-3xl:hidden"
-						title={workspace.projectName ?? t({ message: "Session" })}
-					>
-						<WorkspaceProjectIcon
-							projectName={workspace.projectName ?? t({ message: "Session" })}
-							iconUrl={workspace.projectIconUrl}
-							size="sm"
-							className="size-4 rounded-sm text-[9px]"
-						/>
-						<span className="min-w-0 truncate">
-							{workspace.projectName ?? <Trans>Session</Trans>}
-						</span>
-					</span>
-
-					{/* Hover swaps the row's actions in over the age, so the slot
-					    keeps one width. */}
-					<span className="grid w-[3.25rem] shrink-0 items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
-						<span
-							className={cn(
-								"flex items-center whitespace-nowrap text-xs tabular-nums text-muted-foreground",
-								"group-hover:invisible group-focus-within:invisible",
-								isDeviceOffline && "text-muted-foreground/60",
-							)}
-							title={timeTitle}
-						>
-							{timeLabel}
-						</span>
-						<span className="hidden items-center gap-1 group-hover:flex group-focus-within:flex">
-							{renderHoverActions(actions)}
-						</span>
-					</span>
-				</div>
+					<WorkspaceDiffStats
+						workspace={workspace}
+						className="flex shrink-0 items-center gap-1.5 text-[11px] tabular-nums leading-none @max-lg:hidden"
+					/>
+				</WorkspaceRowLayout>
 			)}
 		</WorkspaceContextMenu>
 	);

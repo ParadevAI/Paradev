@@ -1,21 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout/fixtures";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ArchivedWorkspaceRowView } from "./ArchivedWorkspaceRowView";
 
 const meta = {
 	component: ArchivedWorkspaceRowView,
 	args: {
-		name: "sidebar-quota-rings",
-		projectName: "paradev",
-		projectIconUrl: null,
-		place: "this-device",
-		placeLabel: "Avi's MacBook Pro",
-		owner: {
-			createdByName: "Avi Chen",
-			createdByImage: null,
-			isCreatedByCurrentUser: false,
-		},
-		branchLabel: "Branch: avi/sidebar-quota-rings",
+		workspace,
 		timeLabel: "3h",
 		archivedAtLabel: "Archived 3 hours ago",
 		retentionLabel: "21h left",
@@ -43,11 +34,13 @@ export const DeletedSoon: Story = {
 
 export const CloudArchive: Story = {
 	args: {
-		name: "PR #11495 review: Plugin reconnect card in chat",
-		branchLabel: "Branch: superset/cloud-pr-review-899af682",
+		workspace: {
+			...workspace,
+			name: "PR #11495 review: Plugin reconnect card in chat",
+			branch: "superset/cloud-pr-review-899af682",
+			hostType: "cloud",
+		},
 		retentionLabel: null,
-		place: "cloud",
-		placeLabel: "Cloud workspace",
 		timeLabel: "1h",
 		archivedAtLabel: "Archived 1 hour ago",
 		onDeleteForever: undefined,
@@ -56,9 +49,13 @@ export const CloudArchive: Story = {
 
 export const DeviceOffline: Story = {
 	args: {
-		place: "other-device",
+		workspace: {
+			...workspace,
+			hostType: "remote-device",
+			hostName: "Mac Studio",
+			hostIsOnline: false,
+		},
 		retentionLabel: null,
-		placeLabel: "Mac Studio",
 		timeLabel: "3h",
 		archivedAtLabel: "Archived 3 hours ago",
 		restore: {
@@ -120,9 +117,11 @@ export const MixedHosts: Story = {
 			<ArchivedWorkspaceRowView {...args} />
 			<ArchivedWorkspaceRowView
 				{...args}
-				place="cloud"
-				placeLabel="Cloud workspace"
-				branchLabel="Branch: superset/cloud-pr-review-899af682"
+				workspace={{
+					...workspace,
+					hostType: "cloud",
+					branch: "superset/cloud-pr-review-899af682",
+				}}
 				onDeleteForever={undefined}
 				retentionLabel={null}
 			/>
@@ -148,8 +147,11 @@ export const NarrowRemote: Story = {
 		<div className="@container w-80">
 			<ArchivedWorkspaceRowView
 				{...args}
-				place="other-device"
-				placeLabel="Workstation"
+				workspace={{
+					...workspace,
+					hostType: "remote-device",
+					hostName: "Workstation",
+				}}
 				retentionLabel={null}
 			/>
 		</div>
@@ -157,9 +159,35 @@ export const NarrowRemote: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByText(args.name).getBoundingClientRect().width,
+			canvas.getByText(args.workspace.name).getBoundingClientRect().width,
 		).toBeGreaterThan(0);
 		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
 		await expect(args.restore?.onRestore).toHaveBeenCalledOnce();
+	},
+};
+
+export const KeyboardRestore: Story = {
+	args: { onRowClick: fn() },
+	render: (args) => (
+		<div data-archived-rows>
+			<ArchivedWorkspaceRowView {...args} />
+			<ArchivedWorkspaceRowView
+				{...args}
+				workspace={{ ...workspace, name: "Next workspace" }}
+			/>
+		</div>
+	),
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await userEvent.keyboard("{ArrowDown}");
+		await expect(
+			canvas.getByRole("button", { name: /Next workspace/ }),
+		).toHaveFocus();
+		await userEvent.keyboard("{ArrowUp}{Enter}");
+		await expect(args.onRowClick).toHaveBeenCalledOnce();
+		await expect(
+			canvas.getByRole("button", { name: /Next workspace/ }),
+		).toHaveFocus();
 	},
 };

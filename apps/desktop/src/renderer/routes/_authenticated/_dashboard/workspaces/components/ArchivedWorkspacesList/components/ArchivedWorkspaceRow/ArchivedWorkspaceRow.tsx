@@ -56,13 +56,7 @@ export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 		<WorkspaceContextMenu workspace={workspace}>
 			{(actions) => (
 				<ArchivedWorkspaceRowView
-					name={workspace.name}
-					owner={workspace}
-					branchLabel={
-						workspace.branch && workspace.branch !== workspace.name
-							? t({ message: `Branch: ${workspace.branch}` })
-							: undefined
-					}
+					workspace={workspace}
 					archivedAtLabel={
 						archivedAt === null
 							? timeLabel
@@ -71,20 +65,6 @@ export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 									.join("\n")
 					}
 					retentionLabel={retentionLabel}
-					projectName={workspace.projectName}
-					projectIconUrl={workspace.projectIconUrl}
-					place={
-						workspace.hostType === "cloud"
-							? "cloud"
-							: workspace.hostType === "local-device"
-								? "this-device"
-								: "other-device"
-					}
-					placeLabel={
-						workspace.hostType === "cloud"
-							? t({ message: "Cloud workspace" })
-							: workspace.hostName
-					}
 					timeLabel={archivedAt === null ? "—" : formatAge(archivedAt, now)}
 					isBackAfterFailedRestore={restoreJustFailed}
 					isDeletedSoon={
