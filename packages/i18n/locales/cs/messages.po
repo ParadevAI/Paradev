@@ -4860,6 +4860,9 @@ msgstr "Vyberte MCP server"
 msgid "Choose app"
 msgstr "Vyberte aplikaci"
 
+msgid "Choose copy format"
+msgstr "Vybrat formát kopírování"
+
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Zvolte, jak se zobrazení změn otevírá z horní lišty"
 

@@ -1,2 +1,2 @@
-export const TABLE_SCROLLER_CLASSNAME = "max-w-full overflow-x-auto";
-export const TABLE_CLASSNAME = "border border-border";
+export const TABLE_CELL_CLASSNAME =
+	"px-0 py-1.5 whitespace-normal not-last:pe-3";

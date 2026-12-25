@@ -488,3 +488,68 @@ export const UnorderedAccountsAfterOrdered: Story = {
 		await expect(canvas.getAllByText("Local")).toHaveLength(6);
 	},
 };
+
+export const PriorityOrder: Story = {
+	decorators: [
+		(Story) => (
+			<div data-testid="priority">
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		agent: undefined,
+		showLocalTag: true,
+		onReorder: fn(),
+		actionsFor: () => rowActions,
+		accounts: [
+			{
+				...codexAccount,
+				windows: [
+					{
+						id: "primary",
+						label: "Session (5h)",
+						usedPercent: 12,
+						resetsAt: null,
+					},
+					{ id: "secondary", label: "Weekly", usedPercent: 40, resetsAt: null },
+				],
+			},
+			{
+				...personalAccount,
+				email: "personal@example.com",
+				windows: [
+					{ id: "five_hour", label: "Session", usedPercent: 6, resetsAt: null },
+					{ id: "seven_day", label: "Weekly", usedPercent: 34, resetsAt: null },
+				],
+			},
+			{
+				...codexAccount,
+				accountKey: "codex-work",
+				sourceLabel: "~/.codex-2",
+				email: "work@example.com",
+			},
+		],
+	},
+
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("5h used")).toBeVisible();
+		await expect(canvas.getByText("7d used")).toBeVisible();
+		await expect(canvas.getByText("Resets")).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: "Account actions" }),
+		).toHaveLength(3);
+		await expect(canvas.queryByText("5h")).toBeNull();
+	},
+};
+
+export const ManagedAndLocal: Story = {
+	args: {
+		agent: undefined,
+		showLocalTag: true,
+		onReorder: fn(),
+		actionsFor: () => rowActions,
+		accounts: [routerAccount, personalAccount],
+	},
+};

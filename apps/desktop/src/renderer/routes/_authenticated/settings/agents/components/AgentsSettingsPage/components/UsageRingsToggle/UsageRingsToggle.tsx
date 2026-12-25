@@ -31,8 +31,14 @@ export function UsageRingsToggle({
 		ringWindows(pdevUsageAccount(pdev.data)).length > 0;
 
 	return (
-		<div className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+		<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
 			<div className="flex min-w-0 items-center gap-3">
+				<Switch
+					id="usage-rail-rings"
+					aria-describedby="usage-rail-rings-description"
+					checked={isShown}
+					onCheckedChange={(shown) => updateSetting("showRailUsage", shown)}
+				/>
 				<Label
 					id="usage-rail-rings-label"
 					htmlFor="usage-rail-rings"
@@ -46,12 +52,6 @@ export function UsageRingsToggle({
 						the sidebar
 					</Trans>
 				</span>
-				<Switch
-					id="usage-rail-rings"
-					aria-describedby="usage-rail-rings-description"
-					checked={isShown}
-					onCheckedChange={(shown) => updateSetting("showRailUsage", shown)}
-				/>
 			</div>
 			<UsageRingsMenu
 				accounts={accounts}

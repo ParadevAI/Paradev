@@ -53,3 +53,28 @@ describe("quotaColumns", () => {
 		expect(binding?.id).toBe("primary");
 	});
 });
+
+test("mixed providers share only matching quota windows", () => {
+	const columns = quotaColumns([
+		{
+			...account([
+				{
+					id: "primary",
+					label: "Session (5h)",
+					usedPercent: 12,
+					resetsAt: null,
+				},
+				{ id: "secondary", label: "30d", usedPercent: 40, resetsAt: null },
+			]),
+			agent: "codex",
+		},
+		{
+			...account([
+				{ id: "five_hour", label: "Session", usedPercent: 6, resetsAt: null },
+				{ id: "seven_day", label: "Weekly", usedPercent: 34, resetsAt: null },
+			]),
+			agent: "claude",
+		},
+	]);
+	expect(columns.map((column) => column.label)).toEqual(["5h", ""]);
+});

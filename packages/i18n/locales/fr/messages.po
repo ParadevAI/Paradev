@@ -4860,6 +4860,9 @@ msgstr "Choisissez un serveur MCP"
 msgid "Choose app"
 msgstr "Choisir une application"
 
+msgid "Choose copy format"
+msgstr "Choisir le format de copie"
+
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Choisissez comment la vue des changements s'ouvre depuis la barre supérieure"
 
