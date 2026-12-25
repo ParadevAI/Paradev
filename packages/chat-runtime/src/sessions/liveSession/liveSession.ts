@@ -13,6 +13,7 @@ import {
 	type Item,
 	isUsageLimitMessage,
 	type SessionState,
+	sessionFailureKind,
 	sessionStateSchema,
 	type Turn,
 	type TurnError,
@@ -748,7 +749,7 @@ export class LiveSession {
 		this.stopped = true;
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
-		this.discardPending();
+		this.clearPending({ keepQueued: false });
 		await this.options.adapter.dispose();
 		await this.pump;
 		this.settleStranded();
@@ -825,7 +826,7 @@ export class LiveSession {
 					}
 					this.noteSilentTurn(event.turn);
 					this.settleCheckpoint(event.turn.id);
-					this.deliverNextQueued();
+					if (!sessionFailureKind(event.turn.error)) this.deliverNextQueued();
 				}
 				return;
 			}
@@ -833,7 +834,9 @@ export class LiveSession {
 				if (event.session.status === "dead") {
 					this.stopped = true;
 					this.clearResumeTimer();
-					this.discardPending();
+					this.clearPending({
+						keepQueued: !!sessionFailureKind(this.currentTurn?.error),
+					});
 				}
 				if (event.session.status && event.session.status !== "starting") {
 					this.settleStarted(event.session.status !== "dead");
@@ -1177,7 +1180,7 @@ export class LiveSession {
 		const turn = this.currentTurn;
 		const message = error instanceof Error ? error.message : String(error);
 		this.failRunningTurn(message, failedAtMs);
-		this.discardPending();
+		this.clearPending({ keepQueued: false });
 		this.settleStranded();
 		this.appendDurable({
 			type: "item",
@@ -1237,7 +1240,7 @@ export class LiveSession {
 		});
 	}
 
-	private discardPending(): void {
+	private clearPending({ keepQueued }: { keepQueued: boolean }): void {
 		const inFlight = this.inFlight();
 		const pending = [
 			...(inFlight?.item.queued ? [inFlight] : []),
@@ -1249,7 +1252,7 @@ export class LiveSession {
 		this.awaitingTurn = null;
 		this.capturing = null;
 		this.steerTarget = null;
-		for (const prompt of pending) this.discard(prompt);
+		if (!keepQueued) for (const prompt of pending) this.discard(prompt);
 	}
 
 	private requireQueuedIndex(itemId: string): number {

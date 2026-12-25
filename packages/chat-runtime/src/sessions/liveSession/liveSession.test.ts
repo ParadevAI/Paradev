@@ -777,6 +777,46 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("a lost conversation leaves unsent prompts queued for the replacement", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			turns: [
+				[
+					{ kind: "turn", turn: turn("t1") },
+					{
+						kind: "turn",
+						turn: turn("t1", {
+							status: "failed",
+							error: { kind: "session_lost", message: "Resource not found" },
+						}),
+					},
+					{ kind: "session", session: { status: "dead" } },
+				],
+			],
+		});
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			sendPrompt(runtime, sessionId, "third");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			await runtime.commands.closeSession({ sessionId });
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveQueuedPrompts(snapshot).map((message) => message.content),
+			).toEqual([
+				[{ type: "text", text: "second" }],
+				[{ type: "text", text: "third" }],
+			]);
+			expect(adapters[0]?.prompted).toHaveLength(1);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("a prompt sent while the agent is working is queued, not steered", async () => {
 		const { runtime, sessionId } = startSession({
 			...GATED_THEN_QUICK,

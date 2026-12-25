@@ -3292,8 +3292,7 @@ export class AcpAdapter implements HarnessAdapter {
 		return blocks;
 	}
 
-	private handleExit(code: number | null): void {
-		if (this.disposed || this.dead) return;
+	private settleAgentWork(): void {
 		this.dead = true;
 		this.stalePendingApprovals();
 		for (const sessionId of [...this.subagents.keys()]) {
@@ -3301,6 +3300,11 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		this.backgroundTasks.clear();
 		this.endCompactions();
+	}
+
+	private handleExit(code: number | null): void {
+		if (this.disposed || this.dead) return;
+		this.settleAgentWork();
 		const message = `acp agent exited (code ${code ?? "null"})`;
 		if (this.stderrTail) console.warn(`[acp] ${message}\n${this.stderrTail}`);
 		if (this.currentTurn?.status === "running") {
@@ -3319,7 +3323,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private stopFailedSession(): void {
-		this.dead = true;
+		this.settleAgentWork();
 		this.emitSession({ status: "dead" });
 		this.queue.close();
 		this.client

@@ -53,10 +53,19 @@ export function startChatHost() {
 		}),
 		getItems: t.procedure.input(anyInput).query(({ input }) => {
 			recorded("getItems", input);
+			const { limit, before } = input as {
+				limit?: number;
+				before?: { seq: number };
+			};
+			const items = (histories.get(sessionIdOf(input)) ?? []).filter(
+				(e) => !before || e.cursor.seq < before.seq,
+			);
+			const envelopes = limit ? items.slice(-limit) : items;
 			return {
 				ok: true,
-				envelopes: histories.get(sessionIdOf(input)) ?? [],
-				nextBefore: null,
+				envelopes,
+				nextBefore:
+					items.length > envelopes.length ? envelopes[0]?.cursor : null,
 			};
 		}),
 		createSession: t.procedure.input(anyInput).mutation(({ input }) => {

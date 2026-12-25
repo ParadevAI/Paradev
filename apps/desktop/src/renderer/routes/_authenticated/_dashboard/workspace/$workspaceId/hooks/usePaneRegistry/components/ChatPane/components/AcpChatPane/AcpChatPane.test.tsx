@@ -108,7 +108,7 @@ const UPLOAD: UserContent[] = [
 	},
 ];
 
-function lostConversation(content = HELD) {
+function lostConversation(content = HELD, updates = 0) {
 	host = startChatHost();
 	host.setSession(CHAT_ID, chat({ live: true }));
 	host.setHistory(CHAT_ID, [
@@ -129,11 +129,21 @@ function lostConversation(content = HELD) {
 				},
 			},
 		},
+		...Array.from({ length: updates }, (_, index) => ({
+			v: 1 as const,
+			sessionId: CHAT_ID,
+			ts: 2,
+			cursor: { epoch: "e1", seq: index + 2 },
+			event: {
+				type: "session" as const,
+				session: { status: "running" as const, harness: "claude-acp" },
+			},
+		})),
 		{
 			v: 1,
 			sessionId: CHAT_ID,
 			ts: 2,
-			cursor: { epoch: "e1", seq: 2 },
+			cursor: { epoch: "e1", seq: 2 + updates },
 			event: {
 				type: "turn",
 				turn: {
@@ -176,7 +186,7 @@ test("Continue reuses the agent when the conversation was already recovered", as
 });
 
 test("Continue reopens a lost conversation even if the old host reports it as idle", async () => {
-	lostConversation(UPLOAD);
+	lostConversation(UPLOAD, 110);
 	host.setSession("created-1", replacement({ live: true, status: "idle" }));
 	const { view, events } = open();
 	const button = await view.findByRole("button", { name: "Continue" });

@@ -1,7 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { SessionConfigOption, UserContent } from "@superset/chat/protocol";
+import type {
+	Cursor,
+	SessionConfigOption,
+	UserContent,
+} from "@superset/chat/protocol";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
@@ -17,25 +21,31 @@ async function needsRestart(client: SessionClient, lostTurnId?: string) {
 	if (!live || session?.status === "dead") return true;
 	if (!lostTurnId || session?.status !== "idle") return false;
 	// Older hosts report an idle adapter even after Claude has dropped its session.
-	const history = await client.getItems({ limit: 32 });
-	if (!history.ok) return true;
-	const last = history.envelopes.findLast(
-		({ event }) =>
-			event.type === "turn" ||
-			(event.type === "session" && event.session.status === "starting"),
-	);
-	if (last?.event.type !== "turn" || last.event.turn.id !== lostTurnId)
-		return false;
-	// A replacement replays the failure card after startup without rerunning its turn.
-	return history.envelopes.some(
-		({ event }) =>
-			(event.type === "item" &&
+	let before: Cursor | undefined;
+	do {
+		const history = await client.getItems({
+			limit: 100,
+			...(before ? { before } : {}),
+		});
+		if (!history.ok) return true;
+		for (const { event } of history.envelopes.toReversed()) {
+			// A replacement carries the failed turn without running it again.
+			if (event.type === "session" && event.session.status === "starting")
+				return false;
+			if (event.type === "turn") {
+				if (event.turn.id !== lostTurnId) return false;
+				if (event.turn.status === "running") return true;
+			}
+			if (
+				event.type === "item" &&
 				event.turnId === lostTurnId &&
-				event.item.kind === "user_message") ||
-			(event.type === "turn" &&
-				event.turn.id === lostTurnId &&
-				event.turn.status === "running"),
-	);
+				event.item.kind === "user_message"
+			)
+				return true;
+		}
+		before = history.nextBefore ?? undefined;
+	} while (before);
+	return false;
 }
 
 export function useFailureRecovery({
