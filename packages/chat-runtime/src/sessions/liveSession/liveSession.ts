@@ -78,6 +78,7 @@ export type QueueState = {
 };
 
 export type CarriedSession = {
+	unanswered?: UserMessage | undefined;
 	turn: Turn | null;
 	canceledToolIds: ReadonlySet<string>;
 	/** `replayKey`s of the stop notes the replaced session hid. */
@@ -154,6 +155,8 @@ export class LiveSession {
 	private heldPaused: UserContent[][] = [];
 	private onHeldReleased: (() => void) | null = null;
 	private carriedFailure: Turn | null = null;
+	private unanswered: UserMessage | undefined;
+	private replayedPromptId: string | undefined;
 	private carriedCanceledToolIds: ReadonlySet<string> = new Set();
 	private hiddenStopKeys: ReadonlySet<string> = new Set();
 	/** Queued prompts taken from the replaced session, not yet claimed by a resume. */
@@ -328,6 +331,7 @@ export class LiveSession {
 	carryFrom(replaced: CarriedSession): void {
 		this.carriedCanceledToolIds = replaced.canceledToolIds;
 		this.hiddenStopKeys = replaced.hiddenStopKeys;
+		this.unanswered = replaced.unanswered;
 		if (replaced.turn) this.carryFailedTurn(replaced.turn);
 		if (replaced.queued.length === 0) return;
 		this.carriedQueue = [...replaced.queued];
@@ -782,6 +786,14 @@ export class LiveSession {
 				) {
 					this.turnAnchors.set(event.turnId, event.item.id);
 				}
+				if (this.unanswered && event.item.kind !== "notice") {
+					this.replayedPromptId =
+						event.item.kind === "user_message" &&
+						JSON.stringify(event.item.content) ===
+							JSON.stringify(this.unanswered.content)
+							? event.item.id
+							: undefined;
+				}
 				this.noteReplayedStop(event.item, event.turnId);
 				this.appendDurable({
 					type: "item",
@@ -904,6 +916,19 @@ export class LiveSession {
 			type: "turn",
 			turn: { ...turn, startedAtMs: at, completedAtMs: at },
 		});
+		if (this.unanswered) {
+			this.appendDurable({
+				type: "item",
+				turnId: turn.id,
+				item: {
+					...this.unanswered,
+					id: this.replayedPromptId ?? this.unanswered.id,
+					startedAtMs: at,
+				},
+			});
+			this.unanswered = undefined;
+			this.replayedPromptId = undefined;
+		}
 		this.appendDurable({
 			type: "item",
 			item: {

@@ -22,6 +22,7 @@ async function needsRestart(client: SessionClient, lostTurnId?: string) {
 	if (!lostTurnId || session?.status !== "idle") return false;
 	// Older hosts report an idle adapter even after Claude has dropped its session.
 	let before: Cursor | undefined;
+	let foundFailure = false;
 	do {
 		const history = await client.getItems({
 			limit: 100,
@@ -35,8 +36,10 @@ async function needsRestart(client: SessionClient, lostTurnId?: string) {
 			if (event.type === "turn") {
 				if (event.turn.id !== lostTurnId) return false;
 				if (event.turn.status === "running") return true;
+				foundFailure = true;
 			}
 			if (
+				foundFailure &&
 				event.type === "item" &&
 				event.turnId === lostTurnId &&
 				event.item.kind === "user_message"

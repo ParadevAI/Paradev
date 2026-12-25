@@ -19,6 +19,8 @@ import {
 	selectionCategoryOf,
 	selectionKey,
 	sessionSelections,
+	type TurnGroup,
+	unansweredMessage,
 	userStopOf,
 } from "@superset/chat/core";
 import type {
@@ -221,8 +223,13 @@ function carriedFrom(
 		.sort((a, b) => a.startedAtMs - b.startedAtMs)
 		.map((message) => message.content)
 		.filter((content) => !isContinuePrompt(content));
+	const last = deriveTimeline(snapshot).at(-1);
+	const turn = failedLastTurn(last);
 	return {
-		turn: failedLastTurn(snapshot),
+		turn,
+		unanswered: sessionFailureKind(turn?.error)
+			? unansweredMessage(last)
+			: undefined,
 		canceledToolIds,
 		hiddenStopKeys,
 		queued,
@@ -230,8 +237,8 @@ function carriedFrom(
 }
 
 /** A turn that ended without the user asking stays visible in the session that replaces it. */
-function failedLastTurn(snapshot: SessionSnapshot): Turn | null {
-	const last = deriveTimeline(snapshot).at(-1)?.turn;
+function failedLastTurn(group?: TurnGroup): Turn | null {
+	const last = group?.turn;
 	if (last?.status === "failed") return last;
 	return last?.status === "interrupted" && last.error?.kind === "host_stopped"
 		? last

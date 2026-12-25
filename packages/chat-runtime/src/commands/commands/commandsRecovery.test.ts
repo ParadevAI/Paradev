@@ -8,6 +8,7 @@ import {
 	deriveTimeline,
 	emptySnapshot,
 	reduceMany,
+	unansweredMessage,
 } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { eq } from "drizzle-orm";
@@ -259,6 +260,9 @@ describe("replacing a chat whose agent died", () => {
 				),
 			);
 		expect(timeline().map((group) => group.turnId)).toEqual(["history", "t1"]);
+		expect(unansweredMessage(timeline().at(-1))?.content).toEqual([
+			{ type: "text", text: "build it" },
+		]);
 		expect(timeline().at(-1)?.turn).toMatchObject({
 			status: "failed",
 			error: { message: "acp agent exited (code 1)", kind: "crashed" },
