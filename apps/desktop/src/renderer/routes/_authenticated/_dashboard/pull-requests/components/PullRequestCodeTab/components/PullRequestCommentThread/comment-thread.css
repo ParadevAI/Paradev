@@ -53,7 +53,6 @@
 .pr-diff-comment-body h5,
 .pr-diff-comment-body h6,
 .pr-diff-comment-body details,
-.pr-diff-comment-body table,
 .pr-diff-comment-body hr {
 	margin: 0;
 }
@@ -203,25 +202,6 @@
 
 .pr-diff-comment-body details > *:not(summary) {
 	margin-top: 0.3rem;
-}
-
-.pr-diff-comment-body table {
-	border-collapse: collapse;
-	display: block;
-	overflow-x: auto;
-	font-size: 12px;
-}
-
-.pr-diff-comment-body th,
-.pr-diff-comment-body td {
-	border: 1px solid var(--border);
-	padding: 0.25rem 0.5rem;
-	text-align: left;
-}
-
-.pr-diff-comment-body th {
-	background: var(--muted);
-	font-weight: 600;
 }
 
 .pr-diff-comment-body hr {
