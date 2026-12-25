@@ -6933,6 +6933,9 @@ msgstr "메시지를 보내지 못했습니다. 입력란으로 다시 옮겼습
 msgid "Couldn't set up {name} on this computer."
 msgstr "이 컴퓨터에서 {name}을(를) 설정할 수 없습니다."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "로그인하지 못했습니다. Safari 또는 Chrome에서 다시 시도해 주세요."
+
 msgid "Couldn't stage changes"
 msgstr "변경 사항을 스테이징하지 못했습니다"
 
@@ -15525,9 +15528,6 @@ msgstr "'다음에서 열기' 메뉴에서 선택한 앱(VS Code, Cursor 등)에
 
 msgid "Open this link?"
 msgstr "이 링크를 열까요?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Safari 또는 Chrome에서 이 페이지를 여세요."
 
 msgid "Open this run's workspace"
 msgstr "이 실행의 워크스페이스 열기"

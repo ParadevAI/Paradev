@@ -6933,6 +6933,9 @@ msgstr "Mesajınız gönderilemedi. Yazma alanına geri kondu."
 msgid "Couldn't set up {name} on this computer."
 msgstr "{name} bu bilgisayarda ayarlanamadı."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Oturum açılamadı. Lütfen Safari veya Chrome’da tekrar deneyin."
+
 msgid "Couldn't stage changes"
 msgstr "Değişiklikler hazırlanamadı"
 
@@ -15525,9 +15528,6 @@ msgstr "Çalışma alanını \"Şununla aç\" menüsünde seçilen uygulamada a�
 
 msgid "Open this link?"
 msgstr "Bu bağlantı açılsın mı?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Bu sayfayı Safari veya Chrome’da açın."
 
 msgid "Open this run's workspace"
 msgstr "Bu çalıştırmanın çalışma alanını aç"

@@ -6933,6 +6933,9 @@ msgstr "Je bericht kon niet worden verzonden. Het staat weer in het invoerveld."
 msgid "Couldn't set up {name} on this computer."
 msgstr "Kan {name} niet instellen op deze computer."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Inloggen is niet gelukt. Probeer het opnieuw in Safari of Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Kan wijzigingen niet stagen"
 
@@ -15525,9 +15528,6 @@ msgstr "De werkruimte openen in de app die is gekozen in het menu 'Openen in' (V
 
 msgid "Open this link?"
 msgstr "Deze link openen?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Open deze pagina in Safari of Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Werkruimte van deze run openen"

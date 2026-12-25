@@ -6933,6 +6933,9 @@ msgstr "No se pudo enviar tu mensaje. Está de vuelta en el editor."
 msgid "Couldn't set up {name} on this computer."
 msgstr "No se pudo configurar {name} en este equipo."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "No se pudo iniciar sesión. Vuelve a intentarlo en Safari o Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "No se pudieron preparar los cambios"
 
@@ -15525,9 +15528,6 @@ msgstr "Abrir el espacio de trabajo en la app elegida en el menú «Abrir en» (
 
 msgid "Open this link?"
 msgstr "¿Abrir este enlace?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Abre esta página en Safari o Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Abrir el espacio de trabajo de esta ejecución"

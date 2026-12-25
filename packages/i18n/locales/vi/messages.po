@@ -6933,6 +6933,9 @@ msgstr "Không gửi được tin nhắn. Tin nhắn đã được trả lại �
 msgid "Couldn't set up {name} on this computer."
 msgstr "Không thể thiết lập {name} trên máy tính này."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Không thể đăng nhập. Vui lòng thử lại trong Safari hoặc Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Không thể stage các thay đổi"
 
@@ -15525,9 +15528,6 @@ msgstr "Mở workspace trong ứng dụng đã chọn ở menu \"Mở trong\" (V
 
 msgid "Open this link?"
 msgstr "Mở liên kết này?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Mở trang này trong Safari hoặc Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Mở workspace của lần chạy này"

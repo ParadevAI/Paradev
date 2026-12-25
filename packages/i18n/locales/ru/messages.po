@@ -6933,6 +6933,9 @@ msgstr "Не удалось отправить сообщение. Оно сно
 msgid "Couldn't set up {name} on this computer."
 msgstr "Не удалось настроить {name} на этом компьютере."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Не удалось войти. Повторите попытку в Safari или Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Не удалось проиндексировать изменения"
 
@@ -15525,9 +15528,6 @@ msgstr "Открыть рабочую область в приложении, в
 
 msgid "Open this link?"
 msgstr "Открыть эту ссылку?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Откройте эту страницу в Safari или Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Открыть рабочую область этого запуска"

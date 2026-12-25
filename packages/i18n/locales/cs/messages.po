@@ -6933,6 +6933,9 @@ msgstr "Zprávu se nepodařilo odeslat. Je zpět v poli pro psaní."
 msgid "Couldn't set up {name} on this computer."
 msgstr "{name} se na tomto počítači nepodařilo nastavit."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Přihlášení se nezdařilo. Zkuste to znovu v Safari nebo Chromu."
+
 msgid "Couldn't stage changes"
 msgstr "Nepodařilo se připravit změny"
 
@@ -15525,9 +15528,6 @@ msgstr "Otevřít pracovní prostor v aplikaci vybrané v nabídce „Otevřít 
 
 msgid "Open this link?"
 msgstr "Otevřít tento odkaz?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Otevřete tuto stránku v Safari nebo Chromu."
 
 msgid "Open this run's workspace"
 msgstr "Otevřít pracovní prostor tohoto běhu"

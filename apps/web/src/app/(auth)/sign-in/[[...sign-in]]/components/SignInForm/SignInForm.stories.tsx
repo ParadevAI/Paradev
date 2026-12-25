@@ -89,7 +89,7 @@ export const StateMismatch: Story = {
 	play: async ({ canvasElement }) => {
 		const alert = within(canvasElement).getByRole("alert");
 		await expect(alert).toHaveTextContent(
-			/open this page in Safari or Chrome/i,
+			"Couldn’t sign in. Please try again in Safari or Chrome.",
 		);
 		await expect(alert).not.toHaveTextContent("state_mismatch");
 	},

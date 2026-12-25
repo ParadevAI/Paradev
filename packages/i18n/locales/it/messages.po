@@ -6933,6 +6933,9 @@ msgstr "Impossibile inviare il messaggio. È di nuovo nel campo di scrittura."
 msgid "Couldn't set up {name} on this computer."
 msgstr "Impossibile configurare {name} su questo computer."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Accesso non riuscito. Riprova in Safari o Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Impossibile aggiungere le modifiche allo stage"
 
@@ -15525,9 +15528,6 @@ msgstr "Apri il workspace nell'app scelta nel menu \"Apri in\" (VS Code, Cursor,
 
 msgid "Open this link?"
 msgstr "Aprire questo link?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Apri questa pagina in Safari o Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Apri il workspace di questa esecuzione"

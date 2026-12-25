@@ -6933,6 +6933,9 @@ msgstr "Deine Nachricht konnte nicht gesendet werden. Sie ist wieder im Eingabef
 msgid "Couldn't set up {name} on this computer."
 msgstr "{name} konnte auf diesem Computer nicht eingerichtet werden."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Anmeldung fehlgeschlagen. Bitte versuche es in Safari oder Chrome erneut."
+
 msgid "Couldn't stage changes"
 msgstr "Änderungen konnten nicht gestaged werden"
 
@@ -15525,9 +15528,6 @@ msgstr "Den Arbeitsbereich in der im Menü „Öffnen in“ gewählten App öffn
 
 msgid "Open this link?"
 msgstr "Diesen Link öffnen?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Öffne diese Seite in Safari oder Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Arbeitsbereich dieser Ausführung öffnen"

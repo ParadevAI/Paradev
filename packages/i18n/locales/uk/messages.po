@@ -6927,6 +6927,9 @@ msgstr "Не вдалося надіслати повідомлення. Йог�
 msgid "Couldn't set up {name} on this computer."
 msgstr "Не вдалося налаштувати {name} на цьому комп’ютері."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Не вдалося ввійти. Спробуйте ще раз у Safari або Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Не вдалося проіндексувати зміни"
 
@@ -15519,9 +15522,6 @@ msgstr "Відкрити робочий простір у застосунку, 
 
 msgid "Open this link?"
 msgstr "Відкрити це посилання?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Відкрийте цю сторінку в Safari або Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Відкрити робочий простір цього запуску"

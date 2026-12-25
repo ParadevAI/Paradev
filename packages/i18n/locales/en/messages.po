@@ -6933,6 +6933,9 @@ msgstr "Couldn't send your message. It's back in the composer."
 msgid "Couldn't set up {name} on this computer."
 msgstr "Couldn't set up {name} on this computer."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Couldn’t sign in. Please try again in Safari or Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Couldn't stage changes"
 
@@ -15525,9 +15528,6 @@ msgstr "Open the workspace in the app picked in the Open In menu (VS Code, Curso
 
 msgid "Open this link?"
 msgstr "Open this link?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Open this page in Safari or Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Open this run's workspace"

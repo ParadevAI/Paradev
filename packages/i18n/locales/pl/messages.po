@@ -6933,6 +6933,9 @@ msgstr "Nie udało się wysłać wiadomości. Wróciła do pola wpisywania."
 msgid "Couldn't set up {name} on this computer."
 msgstr "Nie udało się skonfigurować {name} na tym komputerze."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Nie udało się zalogować. Spróbuj ponownie w Safari lub Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Nie udało się dodać zmian do indeksu"
 
@@ -15525,9 +15528,6 @@ msgstr "Otwórz obszar roboczy w aplikacji wybranej w menu „Otwórz w” (VS C
 
 msgid "Open this link?"
 msgstr "Otworzyć ten link?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Otwórz tę stronę w Safari lub Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Otwórz obszar roboczy tego uruchomienia"

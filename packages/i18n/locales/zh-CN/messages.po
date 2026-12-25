@@ -6933,6 +6933,9 @@ msgstr "无法发送你的消息。消息已放回输入框。"
 msgid "Couldn't set up {name} on this computer."
 msgstr "无法在这台电脑上设置 {name}。"
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "登录失败。请在 Safari 或 Chrome 中重试。"
+
 msgid "Couldn't stage changes"
 msgstr "无法暂存更改"
 
@@ -15525,9 +15528,6 @@ msgstr "在“打开方式”菜单中选定的应用（VS Code、Cursor等）�
 
 msgid "Open this link?"
 msgstr "打开此链接？"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "请在 Safari 或 Chrome 中打开此页面。"
 
 msgid "Open this run's workspace"
 msgstr "打开此次运行的工作区"

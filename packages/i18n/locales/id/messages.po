@@ -6933,6 +6933,9 @@ msgstr "Pesan Anda tidak dapat dikirim. Pesan sudah kembali di kolom penulisan."
 msgid "Couldn't set up {name} on this computer."
 msgstr "Tidak dapat mengatur {name} di komputer ini."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Gagal masuk. Coba lagi di Safari atau Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Tidak bisa men-stage perubahan"
 
@@ -15525,9 +15528,6 @@ msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cu
 
 msgid "Open this link?"
 msgstr "Buka tautan ini?"
-
-msgid "Open this page in Safari or Chrome."
-msgstr "Buka halaman ini di Safari atau Chrome."
 
 msgid "Open this run's workspace"
 msgstr "Buka workspace run ini"

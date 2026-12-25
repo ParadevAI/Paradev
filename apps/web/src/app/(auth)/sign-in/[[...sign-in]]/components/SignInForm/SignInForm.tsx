@@ -72,7 +72,7 @@ export function SignInForm({
 		if (!callbackError) return null;
 		if (callbackError === "state_mismatch") {
 			return t({
-				message: "Open this page in Safari or Chrome.",
+				message: "Couldn’t sign in. Please try again in Safari or Chrome.",
 			});
 		}
 		if (callbackError === "account_not_linked") {
