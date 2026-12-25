@@ -36,6 +36,11 @@ export const WAIT = {
 				or(
 					isNull(cloudWorkspaces.sandboxExpiresAt),
 					lt(cloudWorkspaces.sandboxExpiresAt, cutoff),
+					// Only a session a stopped boot recorded: billing off writes no boots, and then the expiry is the only clock.
+					and(
+						lt(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
+						sql`exists (select 1 from ${cloudWorkspaceBoots} where ${cloudWorkspaceBoots.cloudWorkspaceId} = ${cloudWorkspaces.id} and ${cloudWorkspaceBoots.vercelSessionId} = ${cloudWorkspaces.sandboxSessionId} and ${cloudWorkspaceBoots.stoppedAt} is not null)`,
+					),
 				),
 				noBootAfter(cutoff, true),
 			),
