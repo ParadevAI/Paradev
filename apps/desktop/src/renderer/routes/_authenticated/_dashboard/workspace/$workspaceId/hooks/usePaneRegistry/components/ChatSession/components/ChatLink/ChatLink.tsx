@@ -45,14 +45,6 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 
 	if (!href) return <MarkdownLink {...props} />;
 
-	const video = isLocalPath && chatVideoSource(href, actions);
-	if (video)
-		return (
-			<ChatVideo key={`${workspaceId}:${href}`} {...video}>
-				{props.children}
-			</ChatVideo>
-		);
-
 	const webUrl = env.NEXT_PUBLIC_WEB_URL;
 	const appLink = isLocalPath ? null : parseSupersetAppLink(href, webUrl);
 	const unfurl = unfurlLink(href, isLocalPath, webUrl);
@@ -110,7 +102,13 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 		</MarkdownLink>
 	);
 	if (isLocalPath) {
-		return <FileLinkMenu reference={href}>{anchor}</FileLinkMenu>;
+		const fileLink = <FileLinkMenu reference={href}>{anchor}</FileLinkMenu>;
+		const video = chatVideoSource(href, actions);
+		return video ? (
+			<ChatVideo key={`${workspaceId}:${href}`} {...video} link={fileLink} />
+		) : (
+			fileLink
+		);
 	}
 	const link = <LinkMenu href={href}>{anchor}</LinkMenu>;
 	if (appLink?.kind === "chat") {

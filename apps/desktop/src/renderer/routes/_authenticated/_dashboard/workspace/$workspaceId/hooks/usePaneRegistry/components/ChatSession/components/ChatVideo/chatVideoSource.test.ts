@@ -32,3 +32,8 @@ test("only offers inline playback for workspace video paths", () => {
 	}
 	expect(chatVideoSource("demo.mp4", {})).toBeNull();
 });
+
+test("excessive paths do not start a metadata lookup for every ancestor", () => {
+	expect(chatVideoSource(`${"a/".repeat(5000)}clip.mp4`, workspace)).toBeNull();
+	expect(chatVideoSource(`${"b".repeat(4096)}.mp4`, workspace)).toBeNull();
+});

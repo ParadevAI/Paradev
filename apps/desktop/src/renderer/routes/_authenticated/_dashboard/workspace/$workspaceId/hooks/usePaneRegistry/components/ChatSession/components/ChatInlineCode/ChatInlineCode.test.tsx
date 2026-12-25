@@ -97,3 +97,24 @@ test("sandbox code opens the workspace file and leaves invalid paths inert", () 
 		"notes.md#L6",
 	]);
 });
+
+test("a video link with a code label opens the file separately from playback", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = render(
+		<ChatPaneActionsProvider
+			openLink={openLink}
+			workspaceId="cloud"
+			worktreePath="/workspace"
+		>
+			<ChatMarkdown
+				components={{ inlineCode: ChatInlineCode, a: ChatLink }}
+				remarkPlugins={[remarkLocalPathLinks]}
+			>
+				{"[`demo.mp4`](sandbox:/workspace/demo.mp4)"}
+			</ChatMarkdown>
+		</ChatPaneActionsProvider>,
+	);
+	fireEvent.click(view.getByRole("link"));
+	expect(openLink.mock.calls.map(([href]) => href)).toEqual(["demo.mp4"]);
+	expect(view.getByRole("button").getAttribute("aria-expanded")).toBe("false");
+});

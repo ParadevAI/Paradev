@@ -79,3 +79,16 @@ export const MissingFile: Story = {
 		);
 	},
 };
+
+export const LinkedVideo: Story = {
+	args: { link: <a href="#file">Watch the full demo</a> },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("link", { name: "Watch the full demo" }),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Play demo.mp4" }),
+		).toHaveAttribute("aria-expanded", "false");
+	},
+};

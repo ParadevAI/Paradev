@@ -28,6 +28,7 @@ export function chatWorkspacePath(source: string): string | null {
 	return path;
 }
 
+/** Chat images are relative to the worktree, never the renderer document. */
 export function chatImagePath(source: string): string | null {
 	const path = chatWorkspacePath(source);
 	return path && RASTER_IMAGE_EXTENSIONS.has(getFileExtension(path))

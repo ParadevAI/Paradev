@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { useIsInsideChatLink } from "../../../../providers/ChatLinkProvider";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
+import { workspaceFileReference } from "../../../../utils/workspaceSource";
 
 export function WorkspaceImage({
 	workspaceId,
@@ -35,7 +36,9 @@ export function WorkspaceImage({
 						type="button"
 						title={source}
 						className="inline-flex items-center gap-1 text-link hover:underline"
-						onClick={(event) => openLink(source, event, "pane")}
+						onClick={(event) =>
+							openLink(workspaceFileReference(source), event, "pane")
+						}
 					>
 						<Trans>Open in tab</Trans>
 						<ArrowUpRight className="size-3.5" />
