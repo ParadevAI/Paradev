@@ -7,6 +7,7 @@ import type { FilePaneData, PaneViewerData } from "../../../../../../types";
 import { FileOpenInButton } from "../../../FileOpenInButton";
 import { orderForToggle, resolveActivePaneView } from "../../registry";
 import { FileViewToggle } from "../FileViewToggle";
+import { FileWrapToggle } from "../FileWrapToggle";
 
 interface FilePaneHeaderExtrasProps {
 	context: RendererContext<PaneViewerData>;
@@ -61,6 +62,9 @@ export function FilePaneHeaderExtras({
 						)}
 					</Button>
 				)}
+			{activeView?.id === "code" && document.content.kind === "text" && (
+				<FileWrapToggle />
+			)}
 			{shouldShowToggle && activeView && (
 				<FileViewToggle
 					views={orderForToggle(views)}

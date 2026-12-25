@@ -1,5 +1,6 @@
 import { EditorSelection } from "@codemirror/state";
 import { type LayerMarker, layer, RectangleMarker } from "@codemirror/view";
+import { stackSelectionRows } from "./utils/stackSelectionRows";
 
 // How far past the last character each line's selection rect extends, so the
 // selection breathes on the right edge instead of cutting flush with the text.
@@ -51,15 +52,17 @@ export const contourSelectionLayer = layer({
 				const lineRange = isEmpty
 					? EditorSelection.cursor(line.from)
 					: EditorSelection.range(selStart, selEnd);
-				for (const m of RectangleMarker.forRange(
+				const rects = RectangleMarker.forRange(
 					view,
 					"cm-contourSelection",
 					lineRange,
-				)) {
-					// Expand each rect to fill the full line-cell height. Use exactly
-					// lineHeight (no +1) so consecutive rects abut without overlap —
-					// overlap darkens at transparent fill alphas into a visible stripe.
-					const gap = Math.max(0, lineHeight - m.height);
+				);
+				// Expand each rect to at least one line cell, and stack wrapped rows
+				// so they abut without overlap — overlap darkens at transparent fill
+				// alphas into a visible stripe.
+				const rows = stackSelectionRows(rects, lineHeight);
+				rects.forEach((m, i) => {
+					const { top, height } = rows[i];
 					const width = isEmpty
 						? emptyLineWidth
 						: (m.width ?? 0) + TRAILING_PAD;
@@ -67,12 +70,12 @@ export const contourSelectionLayer = layer({
 						new RectangleMarker(
 							"cm-contourSelection",
 							m.left,
-							m.top - gap / 2,
+							top,
 							width,
-							lineHeight,
+							height,
 						),
 					);
-				}
+				});
 			}
 		}
 		return markers;

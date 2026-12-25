@@ -1,0 +1,1 @@
+export { fitToLineCell } from "./fitToLineCell";
