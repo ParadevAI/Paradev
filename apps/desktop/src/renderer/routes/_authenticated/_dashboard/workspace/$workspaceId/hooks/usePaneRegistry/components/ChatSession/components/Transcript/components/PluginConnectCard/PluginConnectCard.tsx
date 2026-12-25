@@ -28,6 +28,7 @@ import { useAutoContinue } from "./hooks/useAutoContinue";
 import { catalogPlugin } from "./utils/catalogPlugin";
 import { continuation } from "./utils/continuation";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
+import { metAfterRequest } from "./utils/metAfterRequest";
 import { permissionRequest } from "./utils/permissionRequest";
 import { requestSatisfied } from "./utils/requestSatisfied";
 
@@ -144,7 +145,14 @@ export function PluginConnectCard({
 			setInitiallySatisfied(satisfied);
 		}
 	}, [loaded, request, satisfied, initiallySatisfied]);
-	const becameSatisfied = satisfied && initiallySatisfied === false;
+	const becameSatisfied =
+		request !== null &&
+		metAfterRequest({
+			request,
+			satisfied,
+			sawUnmet: initiallySatisfied === false,
+			latest,
+		});
 
 	let step: PluginConnectStep = "connect";
 	if (!installed) {
