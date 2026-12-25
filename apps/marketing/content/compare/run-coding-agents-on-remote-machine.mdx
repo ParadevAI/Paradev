@@ -95,7 +95,7 @@ Restart=on-failure
 KillMode=process
 ```
 
-Keep `KillMode=process`; other modes stop every terminal and agent when the service restarts. See [Host Server](https://docs.paradev.com/cli/host-server).
+Keep `KillMode=process`; other modes stop every terminal and agent when the service restarts. See [Host Server](https://docs.paradev.com/cli/host-server). Add `--auto-update` to a daemon start if you want the host to update itself.
 
 You can then check on agents from your laptop when it wakes, or from [Paradev's mobile app](/blog/superset-mobile) (Pro; iPhone and iPad need iOS 26 or iPadOS 26 or later). Scheduled [Automations](https://docs.paradev.com/automations) also target a device, so a nightly run can fire on the always-on host. If that device is offline at fire time, the run is recorded as missed and is not retried, and the schedule moves to the next occurrence.
 

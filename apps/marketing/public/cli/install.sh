@@ -4,13 +4,14 @@
 # Usage:
 #   curl -fsSL https://paradev.com/cli/install.sh | sh
 #
-# Installs the Paradev CLI and host-service to ~/superset/.
-# Adds ~/superset/bin to PATH via your shell profile.
+# Installs the Paradev CLI and host-service to ~/.paradev/runtime/.
+# Adds ~/.paradev/runtime/bin to PATH via your shell profile.
 
 set -eu
 
 REPO="paradevai/paradev"
-INSTALL_DIR="${SUPERSET_HOME:-$HOME/superset}"
+PREFIX="${SUPERSET_HOME:-$HOME/.paradev}"
+INSTALL_DIR="$PREFIX/runtime"
 TAG="${SUPERSET_VERSION:-latest}"
 
 BOLD='\033[1m'
@@ -58,18 +59,7 @@ install_release() {
     mkdir "$stage/new"
     curl -fsSL -o "$stage/archive.tar.gz" "$base/cli-v$version/paradev-$target.tar.gz" || error "Cannot install CLI $version. For hosts add, update the desktop app or local CLI first."
     tar -xzf "$stage/archive.tar.gz" -C "$stage/new"
-    [ "$("$stage/new/bin/superset" --version)" = "$version" ] || error "Unexpected release version"
-    previous=""
-    if [ -n "$migrate_from" ]; then
-        printf '%s\n' "$migrate_from" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid installed version"
-        previous="$stage/previous"
-        mkdir "$previous"
-        curl -fsL -o "$stage/previous.tar.gz" "$base/cli-v$migrate_from/superset-$target.tar.gz" ||
-            curl -fsSL -o "$stage/previous.tar.gz" "$base/cli-v$migrate_from/paradev-$target.tar.gz" ||
-            error "Cannot verify installed CLI $migrate_from"
-        tar -xzf "$stage/previous.tar.gz" -C "$previous"
-    fi
-    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$previous"
+    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$version"
 }
 
 detect_shell_profile() {
@@ -129,15 +119,13 @@ main() {
     target="$(detect_target)"
     info "Platform: $target"
 
-    mkdir -p "$INSTALL_DIR"
-    stage="$(mktemp -d "$INSTALL_DIR/.paradev-stage-XXXXXX")"
+    mkdir -p "$PREFIX"
+    stage="$(mktemp -d "$PREFIX/.paradev-stage-XXXXXX")"
     trap 'rm -rf "$stage"' EXIT
-    migrate_from=""
     show_steps=yes
     while [ "$#" -gt 0 ]; do
         case "$1" in
             --no-next-steps) show_steps=no ;;
-            --migrate-from) shift; migrate_from="${1:?Specify the installed CLI version}" ;;
             *) error "Unknown option $1" ;;
         esac
         shift

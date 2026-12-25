@@ -279,7 +279,7 @@ talk to when targeting this machine.
 	name="paradev start"
 	options={[
 		{ flag: "--daemon", description: "Run detached." },
-		{ flag: "--auto-update", description: "Deprecated. Automatic host updates are disabled." },
+		{ flag: "--auto-update", description: "Check hourly for a newer release, install it, and restart the host. Requires --daemon. Off by default." },
 		{ flag: "--port <n>", description: "Specific port. Default: a free loopback port." },
 		{ flag: "--org <id>", description: "Organization to register under. Default: the active organization." },
 	]}
@@ -414,31 +414,53 @@ The host server state. Three shapes depending on what's running.
 
 ### update
 
-Check the installed standalone CLI version. Use the
-[standalone installer](/cli/getting-started#standalone-install) to upgrade.
-Older versions can delete personal files when they install an update.
+Update the Paradev CLI and host server binary.
 
 <Command
-	name="paradev update --check"
+	name="paradev update"
 	options={[
-		{ flag: "--version <version>", description: "Compare with a specific version." },
+		{ flag: "--check", description: "Only check for updates; don't install." },
+		{ flag: "--force", description: "Re-install even if already on that version." },
+		{ flag: "--version <version>", description: "Install a specific release that supports the managed runtime." },
 	]}
 >
+Use this command only after a [managed standalone install](/cli/getting-started#standalone-install).
+Older updaters can delete projects. The managed updater downloads
+`paradev-<platform>.tar.gz` from GitHub Releases and replaces only the
+verified runtime directory. It refuses to replace a modified runtime.
+Use the desktop app or Homebrew to update their copies.
+
 ```bash
-paradev update --check
-paradev update --check --version 2.0.24
+paradev update                     # upgrade to the latest release
+paradev update --check             # show current → target without installing
+paradev update --version <version> # install a specific supported release
 ```
 
 <CommandReturns>
-The current and target versions and whether they match.
+The current and target version, plus whether anything changed.
+
+<HumanOutput>
+```text
+Updated 0.1.4 → 0.1.5 (/Users/you/.paradev/runtime)
+```
+</HumanOutput>
 
 <JsonOutput>
 ```ts
+// --check
 {
   current: string;
   target: string;
   upToDate: boolean;
   pinned: boolean;
+}
+
+// install
+{
+  current: string;
+  target: string;
+  updated: boolean;
+  installRoot?: string;
 }
 ```
 </JsonOutput>

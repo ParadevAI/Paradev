@@ -1041,7 +1041,7 @@ describe("DaemonSupervisor auto-update best effort", () => {
 		invokeKickoffAutoUpdate(sup, "org-auto-best-effort", instance);
 		await flushAutoUpdate();
 
-		expect(runUpdateMock).toHaveBeenCalledWith("org-auto-best-effort");
+		expect(runUpdateMock).toHaveBeenCalledWith("org-auto-best-effort", true);
 		expect(forceRestartMock).not.toHaveBeenCalled();
 		expect(getInstancePid(sup, "org-auto-best-effort")).toBe(instance.pid);
 		const status = sup.getUpdateStatus("org-auto-best-effort");
@@ -1150,7 +1150,7 @@ describe("DaemonSupervisor auto-update best effort", () => {
 		invokeKickoffAutoUpdate(sup, "org-auto-live", instance);
 		await flushAutoUpdate();
 
-		expect(runUpdateMock).toHaveBeenCalledWith("org-auto-live");
+		expect(runUpdateMock).toHaveBeenCalledWith("org-auto-live", true);
 		expect(
 			loggedEvents.some(
 				(e) =>

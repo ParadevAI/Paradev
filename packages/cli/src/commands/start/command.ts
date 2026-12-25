@@ -23,14 +23,17 @@ export default command({
 	description: "Start the host service",
 	options: {
 		daemon: boolean().desc("Run in background"),
-		autoUpdate: boolean().desc("Deprecated. Automatic updates are disabled"),
+		autoUpdate: boolean().desc(
+			"Automatically update and restart this host hourly (requires --daemon)",
+		),
 		port: number().desc("Port to listen on"),
 		org: string().desc("Organization to register under (id, slug, or name)"),
 	},
 	run: async ({ ctx, options, signal }) => {
-		if (options.autoUpdate) {
-			console.error(
-				"Automatic host updates are disabled. Use the standalone installer to upgrade.",
+		if (options.autoUpdate && !options.daemon) {
+			throw new CLIError(
+				"--auto-update requires --daemon because updates replace the host process.",
+				"Run paradev start --daemon --auto-update.",
 			);
 		}
 
@@ -67,6 +70,7 @@ export default command({
 				api: ctx.api,
 				port: options.port,
 				daemon: options.daemon ?? false,
+				autoUpdate: options.autoUpdate ?? false,
 			});
 
 			spinner.stop(

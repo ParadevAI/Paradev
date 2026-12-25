@@ -1,47 +1,62 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import type { HostInstallSource } from "@superset/shared/host-version";
+import { dirname } from "node:path";
 import { env } from "../env";
-import { getHostInstallSource } from "../install-source";
+import { getHostInstallSource, HOST_SERVICE_VERSION } from "../install-source";
+import {
+	execCliUpdate,
+	pollHostHealth,
+	SelfUpdater,
+	type SelfUpdaterDeps,
+	spawnDetachedHost,
+} from "./SelfUpdater";
 
-export type SelfUpdatePhase = "idle" | "downloading" | "restarting" | "failed";
+export {
+	SelfUpdateError,
+	type SelfUpdateStatus,
+	type StartUpdateInput,
+} from "./SelfUpdater";
+
+let instance: SelfUpdater | null = null;
+
+function productionDeps(): Omit<SelfUpdaterDeps, "stopServing"> {
+	return {
+		installSource: getHostInstallSource(),
+		currentVersion: HOST_SERVICE_VERSION,
+		execPath: process.execPath,
+		port: env.PORT,
+		secret: env.HOST_SERVICE_SECRET,
+		stateDir: dirname(env.HOST_DB_PATH),
+		runCliUpdate: execCliUpdate,
+		spawnHost: spawnDetachedHost,
+		pollHealth: pollHostHealth,
+		exit: (code) => process.exit(code),
+		log: (message) => console.log(message),
+	};
+}
 
 /**
- * Written by the process that ran an update, read by whatever process
- * serves next, so the outcome survives the restart in between.
+ * Wire the updater to this process. Only the standalone entry calls this
+ * (it owns the HTTP server and relay socket the updater has to stop); the
+ * desktop entry never does, and its host-service reports `updatable: false`.
  */
-export interface LastUpdateResult {
-	outcome: "updated" | "rolled-back" | "failed";
-	from: string;
-	to: string;
-	at: number;
-	error?: string;
+export function configureSelfUpdater(
+	overrides: Pick<SelfUpdaterDeps, "stopServing"> & Partial<SelfUpdaterDeps>,
+): SelfUpdater {
+	instance = new SelfUpdater({ ...productionDeps(), ...overrides });
+	return instance;
 }
 
-export interface SelfUpdateStatus {
-	phase: SelfUpdatePhase;
-	target: string | null;
-	startedAt: number | null;
-	error: string | null;
-	/** True when this process can update itself in place. */
-	updatable: boolean;
-	installSource: HostInstallSource;
-	lastResult: LastUpdateResult | null;
-}
-
-export function updateStatus(): SelfUpdateStatus {
-	let lastResult: LastUpdateResult | null = null;
-	try {
-		const marker = join(dirname(env.HOST_DB_PATH), "host-update.json");
-		lastResult = JSON.parse(readFileSync(marker, "utf8")) as LastUpdateResult;
-	} catch {}
-	return {
-		phase: "idle",
-		target: null,
-		startedAt: null,
-		error: null,
-		updatable: false,
-		installSource: getHostInstallSource(),
-		lastResult,
-	};
+export function getSelfUpdater(): SelfUpdater {
+	if (!instance) {
+		instance = new SelfUpdater({
+			...productionDeps(),
+			installSource:
+				getHostInstallSource() === "cli" ? "unknown" : getHostInstallSource(),
+			// Nothing registered a way to stop serving, so this process must
+			// not restart itself out from under whatever embeds it.
+			stopServing: async () => {
+				throw new Error("This host-service was not started standalone");
+			},
+		});
+	}
+	return instance;
 }

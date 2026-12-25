@@ -84,8 +84,8 @@ Coordinate the installer and documentation deploy with publication. The new
 installer needs the `cli-v2-latest/version.txt` manifest and fails closed until
 it exists. The release workflow retires `cli-latest` including all its old
 rolling archives. Never republish those archives or rerun a historical
-workflow that would recreate the old feed. Keep historical version tags for
-`--migrate-from` comparisons. Check both CLI names and an old binary against
+workflow that would recreate the old feed. An old binary can still install a historical
+archive with an explicit pin. Check both CLI names and an old binary against
 the published feed before announcing the release.
 The App Store review host runs its own copy of `/opt/review-host/update.sh`.
 Before publishing the first `paradev-<target>.tar.gz` archives, refresh that

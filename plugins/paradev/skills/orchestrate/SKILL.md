@@ -29,7 +29,7 @@ CLI only: `agents wait`, `terminals send --keys`, `terminals wait`, `terminals a
 With the CLI (with MCP only, skip steps 1 and 2 and resolve targets with the list tools):
 
 1. `paradev auth whoami --json`.
-2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If not, use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install); never substitute other commands.
+2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If any are missing, update the desktop app for a bundled CLI. For a [standalone install](https://docs.paradev.com/cli/getting-started#standalone-install), check `~/.paradev/runtime/bin/paradev` directly. Never substitute other commands.
 3. Resolve targets: `paradev hosts list --json`, `paradev agents list --local --json`, `paradev workspaces list --local --json`.
 
 Agent and terminal commands never default `--workspace`; pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` for the current one. Without `--local` or `--host`, commands target the cloud when the account has cloud workspaces. Wake an offline host with `hosts wake <id>`. `paradev hosts add <ssh-target>` turns an SSH machine into a host; it changes that machine, so ask first. Do not use `--agent superset`: it makes a chat session that terminal commands cannot drive.

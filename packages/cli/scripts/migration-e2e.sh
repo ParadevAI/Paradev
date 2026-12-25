@@ -17,13 +17,17 @@ cp "$(dirname "$0")/../../../apps/marketing/public/cli/install.sh" "$tmp/"
 cat >"$tmp/test.sh" <<'EOF'
 set -euo pipefail
 echo "$digest  legacy.tar.gz" | sha256sum --check
-export HOME=/test/home SUPERSET_HOME=/test/home/superset SHELL=/bin/bash
-root=$SUPERSET_HOME
+export HOME=/home SHELL=/bin/bash
+root=$HOME/superset
+mkdir -p "$HOME/.paradev/bin" "$HOME/.paradev/worktrees/demo"
+echo desktop >"$HOME/.paradev/bin/paradev"
+echo work >"$HOME/.paradev/worktrees/demo/untracked"
 mkdir -p "$root/lib" "$root/projects" "$root.bak" "$root.failed" fresh
 tar -xzf legacy.tar.gz -C "$root"
 tar -xzf current.tar.gz -C fresh
 version=$(fresh/bin/superset --version)
 [[ $("$root/bin/superset" --version) == 2.0.24 ]]
+sha256sum "$HOME/.paradev/bin/paradev" "$HOME/.paradev/worktrees/demo/untracked" "$root/bin/superset" >checksums
 for file in "$root/lib/personal" "$root/projects/.env" "$root.bak/work" "$root.failed/work"; do
   echo personal >"$file"
   sha256sum "$file" >>checksums
@@ -60,33 +64,28 @@ if "$root/bin/superset" update --force --version 99.0.1 >pin.log 2>&1; then exit
 grep '404' pin.log
 sha256sum --check checksums
 
-mkdir "custom root" outside
-ln -s "$PWD/outside" "custom root/lib"
-if fresh/lib/node fresh/lib/install.mjs "custom root" fresh >symlink.log 2>&1; then exit 1; fi
-grep "Refusing to follow links" symlink.log
-test ! -e outside/node
-test ! -e "custom root/bin"
+runtime="$HOME/.paradev/runtime"
+mkdir "$runtime"
+echo mine >"$runtime/project"
+if sh install.sh >collision.log 2>&1; then exit 1; fi
+grep 'unmanaged or modified' collision.log
+test "$(cat "$runtime/project")" = mine
+mv "$runtime" "$HOME/personal"
 if SUPERSET_VERSION=cli-v99.0.1 sh install.sh --no-next-steps >wrong.log 2>&1; then exit 1; fi
 grep 'Unexpected release version' wrong.log
-
-cp "$root/bin/superset-host" original
-echo local-edit >>"$root/bin/superset-host"
-sha256sum "$root/bin/superset" "$root/bin/superset-host" >before
-if sh install.sh --migrate-from 2.0.24 >collision.log 2>&1; then exit 1; fi
-grep 'Refusing to overwrite' collision.log
-sha256sum --check before
-cp original "$root/bin/superset-host"
-
-sh install.sh --migrate-from 2.0.24 --no-next-steps
-[[ $("$root/bin/paradev" --version) == "$version" ]]
-"$root/bin/paradev" update --check --json | grep "$version"
-for options in "" "--force" "--version 2.0.24 --force --keep-backup"; do
-  if "$root/bin/superset" update $options >update.log 2>&1; then exit 1; fi
-  grep 'self-update is disabled' update.log
-done
-SUPERSET_VERSION="cli-v$version" sh install.sh --no-next-steps
+sh install.sh --no-next-steps
+[[ $("$runtime/bin/paradev" --version) == "$version" ]]
+"$runtime/bin/paradev" update --check --json | grep "$version"
+SUPERSET_INSTALL_ROOT="$root" "$runtime/bin/superset" update --force
+"$runtime/bin/paradev" update --force --version "$version"
+if fresh/bin/superset update --force >unmanaged.log 2>&1; then exit 1; fi
+grep 'not a managed standalone' unmanaged.log
 (cd fresh && find . -type f -print0 | xargs -0 sha256sum) >bundle
-(cd "$root" && sha256sum --quiet --check /test/bundle)
+(cd "$runtime" && sha256sum --quiet --check /test/bundle)
+echo work >"$runtime/project"
+if "$runtime/bin/paradev" update --force >edit.log 2>&1; then exit 1; fi
+grep 'unmanaged or modified' edit.log
+test "$(cat "$runtime/project")" = work
 sha256sum --check checksums
 test -L "$root/projects/link"
 EOF

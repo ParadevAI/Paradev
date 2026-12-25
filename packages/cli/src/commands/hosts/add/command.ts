@@ -28,9 +28,11 @@ import {
 	type HostTarget,
 } from "../../../lib/ssh-host-setup/platform";
 import {
+	LEGACY_CLI,
 	PROBE_SCRIPT,
 	parseProbe,
 	type RemoteFacts,
+	STANDALONE_CLI,
 } from "../../../lib/ssh-host-setup/probe";
 import {
 	installServiceScript,
@@ -59,14 +61,19 @@ async function install(
 	yes: boolean,
 ): Promise<{ bin: string; installed: boolean }> {
 	const wanted = env.VERSION === "0.0.0-dev" ? null : env.VERSION;
-	if (facts.bin && facts.hostRuntime && (!wanted || facts.version === wanted)) {
+	if (
+		facts.bin &&
+		facts.bin !== `${facts.home}/${LEGACY_CLI}` &&
+		facts.hostRuntime &&
+		(!wanted || facts.version === wanted)
+	) {
 		log.info(`Paradev CLI ${facts.version ?? ""} found at ${facts.bin}`);
 		return { bin: facts.bin, installed: false };
 	}
 	const action =
-		facts.bin && facts.hostRuntime
+		facts.bin === `${facts.home}/${STANDALONE_CLI}` && facts.hostRuntime
 			? `Update the Paradev CLI on ${ssh.target} from ${facts.version ?? "an unknown version"} to ${wanted}?`
-			: `Install the Paradev CLI${wanted ? ` ${wanted}` : ""} on ${ssh.target} (into ~/superset)?`;
+			: `Install the Paradev CLI${wanted ? ` ${wanted}` : ""} on ${ssh.target} (into ~/.paradev/runtime)?`;
 	if (!(await confirmStep(action, yes))) {
 		throw new CLIError("Cancelled", "The host needs the Paradev CLI to run.");
 	}
@@ -77,19 +84,16 @@ async function install(
 		);
 	}
 	const tag = wanted ? `cli-v${wanted}` : "latest";
-	const migrate =
-		facts.version && facts.bin === `${facts.home}/superset/bin/superset`
-			? ` --migrate-from ${shellQuote(facts.version)}`
-			: "";
 	const exitCode = await ssh.stream(`set -e
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
 curl -fsSL ${INSTALL_URL} -o "$script"
-SUPERSET_HOME="$HOME/superset" SUPERSET_VERSION=${tag} sh "$script" --no-next-steps${migrate}`);
+unset SUPERSET_HOME
+SUPERSET_VERSION=${tag} sh "$script" --no-next-steps`);
 	if (exitCode !== 0) {
 		throw new CLIError(`Installing the Paradev CLI on ${ssh.target} failed`);
 	}
-	return { bin: `${facts.home}/superset/bin/superset`, installed: true };
+	return { bin: `${facts.home}/${STANDALONE_CLI}`, installed: true };
 }
 
 async function signIn({

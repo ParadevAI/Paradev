@@ -1,7 +1,7 @@
 /**
  * Builds a standalone Superset CLI distribution tarball.
  *
- * Bundle layout (extracts into ~/superset/):
+ * Bundle layout (installs under ~/.paradev/runtime/):
  *   bin/superset                 — Bun-compiled CLI binary; released installers and `update` check this path
  *   bin/paradev                  — Symlink to bin/superset; the name help and docs show
  *   bin/superset-host            — Shell wrapper to run the host-service

@@ -55,7 +55,7 @@ jobs:
               "### Upgrading a standalone CLI\n\n"
               "Back up personal files in your install folder and stop running hosts. "
               "Use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install) "
-              "with `--migrate-from <installed version>`, then restart your hosts. Older updaters can delete personal files in that folder. "
+              "once to install under `~/.paradev/runtime`. Point services to the new path before restarting. Older updaters can delete personal files. "
               "They cannot download the new archives. Homebrew users can run `brew upgrade`.\n\n"
           ) + path.read_text()
           limit = 120_000
