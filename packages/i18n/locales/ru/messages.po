@@ -3634,6 +3634,9 @@ msgstr "Попробовать до прохождения проверок"
 msgid "Attempted changes"
 msgstr "Попытка изменений"
 
+msgid "Attention"
+msgstr "Внимание"
+
 msgid "Attention queue"
 msgstr "Очередь внимания"
 
@@ -18188,6 +18191,9 @@ msgstr "запросил(а) изменения"
 
 msgid "Requested Changes"
 msgstr "Запросил изменения"
+
+msgid "Requests"
+msgstr "Запросы"
 
 msgid "required"
 msgstr "обязательный"

@@ -3634,6 +3634,9 @@ msgstr "Attempt before checks pass"
 msgid "Attempted changes"
 msgstr "Attempted changes"
 
+msgid "Attention"
+msgstr "Attention"
+
 msgid "Attention queue"
 msgstr "Attention queue"
 
@@ -18188,6 +18191,9 @@ msgstr "requested changes"
 
 msgid "Requested Changes"
 msgstr "Requested Changes"
+
+msgid "Requests"
+msgstr "Requests"
 
 msgid "required"
 msgstr "required"

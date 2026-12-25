@@ -3634,6 +3634,9 @@ msgstr "Tentar antes de as verificações passarem"
 msgid "Attempted changes"
 msgstr "Alterações tentadas"
 
+msgid "Attention"
+msgstr "Atenção"
+
 msgid "Attention queue"
 msgstr "Fila de atenção"
 
@@ -18188,6 +18191,9 @@ msgstr "solicitou alterações"
 
 msgid "Requested Changes"
 msgstr "Alterações solicitadas"
+
+msgid "Requests"
+msgstr "Solicitações"
 
 msgid "required"
 msgstr "obrigatório"

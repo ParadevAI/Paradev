@@ -3634,6 +3634,9 @@ msgstr "Thử trước khi các check qua"
 msgid "Attempted changes"
 msgstr "Thay đổi đã thử"
 
+msgid "Attention"
+msgstr "Cần chú ý"
+
 msgid "Attention queue"
 msgstr "Hàng chờ cần chú ý"
 
@@ -18188,6 +18191,9 @@ msgstr "đã yêu cầu thay đổi"
 
 msgid "Requested Changes"
 msgstr "Đã yêu cầu thay đổi"
+
+msgid "Requests"
+msgstr "Yêu cầu"
 
 msgid "required"
 msgstr "bắt buộc"

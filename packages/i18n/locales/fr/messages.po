@@ -3634,6 +3634,9 @@ msgstr "Tenter avant la réussite des vérifications"
 msgid "Attempted changes"
 msgstr "Modifications tentées"
 
+msgid "Attention"
+msgstr "À surveiller"
+
 msgid "Attention queue"
 msgstr "File d'attention"
 
@@ -18188,6 +18191,9 @@ msgstr "a demandé des modifications"
 
 msgid "Requested Changes"
 msgstr "Modifications demandées"
+
+msgid "Requests"
+msgstr "Requêtes"
 
 msgid "required"
 msgstr "requis"
