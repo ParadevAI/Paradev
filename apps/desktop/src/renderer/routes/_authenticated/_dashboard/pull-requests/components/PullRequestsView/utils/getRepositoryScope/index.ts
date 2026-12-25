@@ -1,0 +1,1 @@
+export { getRepositoryScope } from "./getRepositoryScope";

@@ -249,14 +249,15 @@ export function applyProjectChangedEvent(
 	},
 	projectId: string,
 ): HostProjectRow[] | undefined {
+	// Only project.list can establish the complete inventory used to prune filters.
+	if (!rows) return rows;
 	if (event.eventType === "deleted") {
-		if (!rows) return rows;
 		const next = rows.filter((row) => row.id !== projectId);
 		return next.length === rows.length ? rows : next;
 	}
 	const snapshot = event.project;
 	if (!snapshot) return rows;
-	const existing = rows?.find((row) => row.id === snapshot.id);
+	const existing = rows.find((row) => row.id === snapshot.id);
 	const nextRow: HostProjectRow = {
 		id: snapshot.id,
 		name: snapshot.name,
@@ -273,7 +274,6 @@ export function applyProjectChangedEvent(
 		// the field as a compatibility adapter; omission keeps the last value.
 		tagSettings: snapshot.tagSettings ?? existing?.tagSettings,
 	};
-	if (!rows) return [nextRow];
 	return existing
 		? rows.map((row) => (row.id === nextRow.id ? nextRow : row))
 		: [...rows, nextRow];

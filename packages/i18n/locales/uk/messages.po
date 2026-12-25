@@ -2846,6 +2846,9 @@ msgstr "Усі відкриті"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Усі відкриті сеанси термінала буде завершено, а запущені служби хоста — зупинено. Якщо потрібно, щоб служби працювали до наступного запуску, скористайтеся «Закрити {displayName}»."
 
+msgid "All organizations"
+msgstr "Усі організації"
+
 msgid "All pages"
 msgstr "Усі сторінки"
 

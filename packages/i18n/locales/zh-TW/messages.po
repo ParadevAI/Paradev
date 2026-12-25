@@ -2852,6 +2852,9 @@ msgstr "全部未完成"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務也會停止。如果希望服務繼續執行以便下次啟動，請改用「關閉{displayName}」。"
 
+msgid "All organizations"
+msgstr "所有組織"
+
 msgid "All pages"
 msgstr "所有頁面"
 
