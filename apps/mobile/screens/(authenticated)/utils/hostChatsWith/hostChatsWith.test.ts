@@ -15,4 +15,9 @@ describe("hostChatsWith", () => {
 		const offline = () => Promise.reject(new Error("fetch failed"));
 		expect(await hostChatsWith("fx", offline)).toBe(true);
 	});
+
+	it("keeps the chat when the host times out", async () => {
+		const hung = () => new Promise<{ supported: boolean }>(() => {});
+		expect(await hostChatsWith("fx", hung, 10)).toBe(true);
+	});
 });

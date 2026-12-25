@@ -31,16 +31,19 @@ export function launchArgs(
 ): string[] {
 	if (!entry.modeFlag) return entry.args;
 	if (options.modeId === AGENT_DEFAULT_MODE) return entry.args;
-	const allowed = acpStartModes(presetForAcpHarness(options.harness))?.modes;
-	const requested =
-		options.modeId &&
-		(!allowed || allowed.some((mode) => mode.id === options.modeId))
-			? options.modeId
-			: undefined;
-	const modeId =
-		requested ??
-		(!options.resume && !options.fork ? entry.startModeId : undefined);
-	return modeId ? [...entry.args, entry.modeFlag, modeId] : entry.args;
+	if (options.modeId !== undefined) {
+		const allowed = acpStartModes(presetForAcpHarness(options.harness))?.modes;
+		if (allowed && !allowed.some((mode) => mode.id === options.modeId)) {
+			throw new Error(
+				`Unsupported mode "${options.modeId}" for ${options.harness}. Allowed modes: ${allowed.map((mode) => mode.id).join(", ")}.`,
+			);
+		}
+		return [...entry.args, entry.modeFlag, options.modeId];
+	}
+	if (!options.resume && !options.fork && entry.startModeId) {
+		return [...entry.args, entry.modeFlag, entry.startModeId];
+	}
+	return entry.args;
 }
 
 export async function resolveAcpLaunch(

@@ -68,19 +68,19 @@ describe("launchArgs", () => {
 		).toEqual(["acp"]);
 	});
 
-	it("ignores unknown mode ids", () => {
-		expect(launchArgs(fx, { harness: "fx-acp", modeId: "unknown" })).toEqual([
-			"acp",
-			"--permission-mode",
-			"full-access",
-		]);
-		expect(
+	it("rejects unknown mode ids instead of widening to full-access", () => {
+		for (const modeId of ["read-only", "default", "plan", "unknown", ""]) {
+			expect(() => launchArgs(fx, { harness: "fx-acp", modeId })).toThrow(
+				/Unsupported mode/,
+			);
+		}
+		expect(() =>
 			launchArgs(fx, {
 				harness: "fx-acp",
 				modeId: "unknown",
 				resume: { harnessSessionId: "s1" },
 			}),
-		).toEqual(["acp"]);
+		).toThrow(/Unsupported mode/);
 	});
 
 	it("returns base args for harnesses without modeFlag", () => {
