@@ -78,3 +78,5 @@ export function isVideoFile(filePath: string): boolean {
 export function isBinaryMediaFile(filePath: string): boolean {
 	return BINARY_MEDIA_EXTENSIONS.has(getFileExtension(filePath));
 }
+
+export const CHAT_VIDEO_CHUNK_BYTES = 2 * 1024 * 1024;

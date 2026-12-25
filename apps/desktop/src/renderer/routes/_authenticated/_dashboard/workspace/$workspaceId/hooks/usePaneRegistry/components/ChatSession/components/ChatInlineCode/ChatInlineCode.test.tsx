@@ -81,3 +81,47 @@ test("inline code inside a link leaves navigation to its destination", () => {
 	expect(code.getAttribute("role")).toBeNull();
 	expect(code.getAttribute("tabindex")).toBeNull();
 });
+
+test("sandbox code opens the workspace file and leaves invalid paths inert", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = renderProse(
+		"`sandbox:/workspace/notes.md#L6` and `sandbox:/workspace/../private.md`",
+		openLink,
+	);
+	const chip = view.getByRole("link");
+	expect(chip.textContent).toBe("sandbox:/workspace/notes.md#L6");
+	fireEvent.click(chip);
+	fireEvent.keyDown(chip, { key: "Enter" });
+	expect(openLink.mock.calls.map(([href]) => href)).toEqual([
+		"notes.md#L6",
+		"notes.md#L6",
+	]);
+});
+
+test("a video link with a code label opens the file separately from playback", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = render(
+		<ChatPaneActionsProvider
+			openLink={openLink}
+			workspaceId="cloud"
+			worktreePath="/workspace"
+		>
+			<ChatMarkdown
+				components={{ inlineCode: ChatInlineCode, a: ChatLink }}
+				remarkPlugins={[remarkLocalPathLinks]}
+			>
+				{"[`demo.mp4`](sandbox:/workspace/demo.mp4)"}
+			</ChatMarkdown>
+		</ChatPaneActionsProvider>,
+	);
+	fireEvent.click(view.getByRole("link"));
+	expect(openLink.mock.calls.map(([href]) => href)).toEqual(["demo.mp4"]);
+	expect(view.getByRole("button").getAttribute("aria-expanded")).toBe("false");
+});
+
+test("a sandbox file chip sends the selected line and column to the file opener", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = renderProse("`sandbox:/workspace/src/app.ts:12:3`", openLink);
+	fireEvent.keyDown(view.getByRole("link"), { key: "Enter" });
+	expect(openLink.mock.calls[0]?.[0]).toBe("./src/app.ts:12:3");
+});

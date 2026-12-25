@@ -3,6 +3,7 @@ import "@sentry/electron/preload";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { TELEMETRY_ENABLED_CHANNEL } from "shared/telemetry-ipc";
 import { exposeElectronTRPC } from "trpc-electron/main";
+import { openWorkspaceVideo } from "./workspace-video";
 
 declare const __APP_VERSION__: string;
 
@@ -17,6 +18,7 @@ declare global {
 }
 
 const API = {
+	openWorkspaceVideo,
 	sayHelloFromBridge: () => console.log("\nHello from bridgeAPI! 👋\n\n"),
 	username: process.env.USER,
 	appVersion: __APP_VERSION__,
