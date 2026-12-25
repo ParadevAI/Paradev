@@ -38,7 +38,7 @@ export function UpgradeMenuItem({
 
 	const content = (
 		<>
-			<HiOutlineArrowUpCircle className="text-highlight" />
+			<HiOutlineArrowUpCircle />
 			{planName ? (
 				<Trans>Upgrade to {planName}</Trans>
 			) : (
@@ -46,12 +46,9 @@ export function UpgradeMenuItem({
 			)}
 		</>
 	);
-	const className =
-		"bg-highlight/10 text-highlight focus:bg-highlight/20 focus:text-highlight";
 	if (provider === "stripe") {
 		return (
 			<DropdownMenuItem
-				className={className}
 				onSelect={() => openUrl.mutate(`${COMPANY.MARKETING_URL}/pricing`)}
 			>
 				{content}
@@ -59,7 +56,7 @@ export function UpgradeMenuItem({
 		);
 	}
 	return (
-		<DropdownMenuItem asChild className={className}>
+		<DropdownMenuItem asChild>
 			<Link to="/settings/billing/plans">{content}</Link>
 		</DropdownMenuItem>
 	);
