@@ -135,7 +135,7 @@ Paradev도 같은 방식으로 worktree를 사용합니다. Paradev의 제품 �
 2. **포트가 사용 중이면 명확하게 실패하게 하세요.** Vite에서 `server.strictPort: true`를 설정하면 포트가 사용 중일 때 다음 포트로 옮겨 가지 않고 서버가 종료됩니다.
 3. **터미널 이름을 브랜치에 맞추세요.** tmux에서 worktree마다 이름을 붙인 세션 하나(`tmux new -s myapp-auth -c ../myapp-auth`)에 에이전트, 개발 서버, 테스트 창을 모아 두세요. 세션에서 분리(detach)해도 프로세스는 계속 실행됩니다.
 
-브랜치별 데이터베이스나 서비스 스택이 필요하면 `docker compose -p <project-name> up -d`로 worktree마다 자체 [프로젝트 이름](https://docs.docker.com/compose/how-tos/project-name/)을 지정해 컨테이너와 볼륨이 충돌하지 않게 하세요. 먼저 브랜치 이름을 유효한 Compose 이름으로 바꾸세요. 소문자, 숫자, 대시, 밑줄만 쓸 수 있으므로 `fix/auth`는 `fix-auth`가 됩니다.
+브랜치별 데이터베이스나 서비스 스택이 필요하면 `docker compose -p <project-name> up -d`로 worktree마다 자체 [프로젝트 이름](https://docs.docker.com/compose/how-tos/project-name/)을 지정해 컨테이너와 볼륨이 충돌하지 않게 하세요. 먼저 브랜치 이름을 유효한 Compose 이름으로 바꾸세요. 소문자, 숫자, 대시, 밑줄만 쓸 수 있고 첫 글자는 소문자나 숫자여야 하므로 `fix/auth`는 `fix-auth`가 됩니다. 정리할 때 실행하는 `docker compose down`에도 같은 `-p` 이름을 지정하세요. 그러지 않으면 서비스가 계속 실행됩니다.
 
 **Paradev의 처리 방식.** Paradev는 포트 범위를 자동으로 할당하지 않습니다. 각 워크스페이스의 프로세스가 수신 대기 중인 포트를 감지해 해당 워크스페이스 아래에 묶고, 포트 패널과 사이드바의 워크스페이스 행 아래 칩으로 표시합니다. 포트에서 해당 프로세스를 종료하거나, 그 포트를 쓰는 터미널로 이동하거나, 앱 내 브라우저 창에서 열 수 있습니다(**⌘⇧B**로 새 브라우저 탭을 엽니다). Paradev 구성 파일 옆(`.paradev/`, 이전 구성에서는 `.superset/`)에 `ports.json`을 추가하면 3000에 "Frontend Dev Server"처럼 포트 레이블을 붙일 수 있습니다. 각 워크스페이스는 자체 worktree에서 레이블을 읽습니다. [포트 문서](https://docs.paradev.com/ports)를 참조하세요.
 

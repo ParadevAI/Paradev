@@ -28,7 +28,7 @@ Running multiple Claude Code sessions is easy. Running them without stepping on 
 
 If two sessions share one working directory, they can both edit the same files, overwrite each other's changes, and leave you with a review mess. Even when they touch different files, you still have to remember which branch belongs to which task, which terminal owns which session, and what changed where.
 
-Running multiple agents is first an isolation problem and second an interface problem. Paradev handles both: a worktree per session, and one list that shows which session needs you.
+Running multiple agents is first an isolation problem and second an interface problem. Paradev handles both: create one workspace per task, and each new local branch workspace gets its own worktree, with one list that shows which session needs you.
 
 For a complete exercise with three scoped prompts, a deliberate approval pause, separate previews, and an integration check, follow the [three-task walkthrough](/blog/parallel-coding-agents-guide).
 
