@@ -101,6 +101,15 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g opencode-ai@latest",
 		note: "1.15.5 verified: initialize reports OpenCode 1.15.5 and session/new returns a session with model options.",
 	},
+	"kiro-acp": {
+		registryId: "kiro",
+		binary: "kiro-cli",
+		args: ["acp"],
+		minVersion: "1.25.0",
+		upgrade: "kiro-cli update",
+		protocolVersion: 1,
+		note: "3.13.0 verified: `kiro-cli acp` is its own ACP server on protocol v1 and returns modes plus model, thought_level, mode and autopilot config options, with session/load resume. 1.25.0 is the floor because it introduced `kiro-cli acp`.",
+	},
 	"pi-acp": {
 		registryId: "pi-acp",
 		binary: "pi",
@@ -143,6 +152,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	agy: "agy-acp",
+	kiro: "kiro-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
