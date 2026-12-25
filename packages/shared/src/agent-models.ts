@@ -791,12 +791,33 @@ export function resolveAgentLaunchPresetId(
 	presetId: string,
 	command: string,
 ): string {
+	return executableName(command) === "omp" ? "omp" : presetId;
+}
+
+export function isCustomPreset(presetId: string): boolean {
+	return presetId.startsWith("custom");
+}
+
+/**
+ * The preset an agent chats as. A custom agent that runs `claude` or `codex`
+ * chats as that CLI; its terminal launch keeps its own preset.
+ */
+export function resolveChatLaunchPresetId(
+	presetId: string,
+	command: string,
+): string {
+	const executable = executableName(command);
+	return isCustomPreset(presetId) &&
+		(executable === "claude" || executable === "codex")
+		? executable
+		: resolveAgentLaunchPresetId(presetId, command);
+}
+
+function executableName(command: string): string {
 	const [commandToken = ""] = command.trim().split(/\s+/);
-	const commandParts = commandToken.split(/[\\/]/);
-	const executable = (
-		commandParts[commandParts.length - 1] ?? ""
-	).toLowerCase();
-	return executable === "omp" || executable === "omp.exe" ? "omp" : presetId;
+	return (commandToken.split(/[\\/]/).pop() ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
 }
 
 export function getAgentModelSupport(
@@ -1011,11 +1032,14 @@ export function resolveLaunchSelection({
 	presetId,
 	saved,
 	catalog,
+	preferReported = false,
 }: {
 	presetId: string | null;
 	saved: { model?: string | null; effort?: string | null };
 	catalog?: Pick<AgentModelCatalog, "models" | "defaultModel"> &
 		Partial<Pick<AgentModelCatalog, "availability">>;
+	/** With none saved, the model the agent says it runs comes before our default. */
+	preferReported?: boolean;
 }): LaunchSelection {
 	if (!presetId)
 		return {
@@ -1032,7 +1056,8 @@ export function resolveLaunchSelection({
 		: support?.models;
 	const wanted = saved.model
 		? resolveModel(presetId, saved.model).modelId
-		: offered?.some((option) => option.id === support?.defaultModel)
+		: !(preferReported && catalog?.defaultModel) &&
+				offered?.some((option) => option.id === support?.defaultModel)
 			? support?.defaultModel
 			: (catalog?.defaultModel?.id ?? offered?.[0]?.id);
 	const model =

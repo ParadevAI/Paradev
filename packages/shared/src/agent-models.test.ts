@@ -12,6 +12,7 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	resolveAgentLaunchPresetId,
+	resolveChatLaunchPresetId,
 	resolveLaunchSelection,
 	resolveModel,
 	SUPERSET_CHAT_MODELS,
@@ -335,6 +336,24 @@ describe("getAgentModeSupport", () => {
 
 	it("returns undefined for presets without launch modes", () => {
 		expect(getAgentModeSupport("claude")).toBeUndefined();
+	});
+});
+
+describe("resolveChatLaunchPresetId", () => {
+	it.each([
+		["custom", "claude", "claude"],
+		["custom:work", "/opt/homebrew/bin/codex", "codex"],
+		["custom", "C:\\Tools\\CLAUDE.EXE", "claude"],
+		["custom", "claude --settings x.json", "claude"],
+		["custom", "claude-wrapper", "custom"],
+		["custom", "omp", "omp"],
+		["pi", "claude", "pi"],
+	])("%s running %s chats as %s", (presetId, command, expected) => {
+		expect(resolveChatLaunchPresetId(presetId, command)).toBe(expected);
+	});
+
+	it("leaves the terminal launch of a custom agent alone", () => {
+		expect(resolveAgentLaunchPresetId("custom", "claude")).toBe("custom");
 	});
 });
 

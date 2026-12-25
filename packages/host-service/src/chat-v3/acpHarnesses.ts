@@ -4,11 +4,13 @@ import { createAcpAdapter } from "@superset/chat-runtime";
 import {
 	DEFAULT_EFFORT_ID,
 	getAgentModelSupport,
+	isCustomPreset,
 } from "@superset/shared/agent-models";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
+import { chatAgentConfig } from "./agentEnv";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 
@@ -28,15 +30,17 @@ export function acpHarnessFactory(
 			? getAgentModelSupport(preset)?.defaultModel
 			: undefined;
 
-	return (options) =>
-		createAcpAdapter({
+	return (options) => {
+		const config = chatAgentConfig(db, options.agentConfigId, preset);
+		const choosesOwnModel = config !== null && isCustomPreset(config.presetId);
+		return createAcpAdapter({
 			command: entry.binary,
 			...(discovery ? { startupTimeoutMs: discovery.startupTimeoutMs } : {}),
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
-			...(defaultModelId ? { defaultModelId } : {}),
+			...(defaultModelId && !choosesOwnModel ? { defaultModelId } : {}),
 			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
 			...(entry.failureReply ? { failureReply: entry.failureReply } : {}),
 			...(entry.replanFromModeId
@@ -81,6 +85,7 @@ export function acpHarnessFactory(
 				return launch;
 			},
 		});
+	};
 }
 
 export function acpHarnessEntries(

@@ -13,6 +13,7 @@ import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
 	agentLaunchEnv,
 	chatLaunchPresetId,
+	type ResolvedHostAgentConfig,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account";
@@ -50,21 +51,20 @@ function withoutAmbientKeys(
 }
 
 /**
- * The launch env an agent config adds, account dir and keys included. A config
- * edited to run another CLI since the chat started adds nothing: its env
- * belongs to that CLI.
+ * The agent config a chat runs under. Null for a config edited to run another
+ * CLI since the chat started: its env and args belong to that CLI.
  */
-function configEnv(
+export function chatAgentConfig(
 	db: HostDb,
 	agentConfigId: string | undefined,
 	presetId: string | undefined,
-): Record<string, string> {
+): ResolvedHostAgentConfig | null {
 	const config = agentConfigId
 		? resolveHostAgentConfig(db, agentConfigId)
 		: null;
-	if (!config || !presetId || chatLaunchPresetId(config) !== presetId)
-		return {};
-	return agentLaunchEnv(db, config);
+	return config && presetId && chatLaunchPresetId(config) === presetId
+		? config
+		: null;
 }
 
 /** A key the config brings replaces both base keys, so a sandbox token cannot win over it. */
@@ -106,11 +106,12 @@ export async function buildChatAgentEnv(options: {
 		options.workspaceId,
 		options.projectId,
 	);
-	const overlay = configEnv(
+	const config = chatAgentConfig(
 		options.db,
 		options.agentConfigId,
 		options.presetId,
 	);
+	const overlay = config ? agentLaunchEnv(options.db, config) : {};
 	return withAppPathDirs({
 		...withoutReplacedKeys(
 			withoutAmbientKeys({

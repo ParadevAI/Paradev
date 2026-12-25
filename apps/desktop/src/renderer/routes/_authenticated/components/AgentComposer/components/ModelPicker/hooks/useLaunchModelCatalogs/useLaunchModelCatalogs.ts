@@ -28,7 +28,7 @@ export function useLaunchModelCatalogs({
 	const modelAgents = useMemo(
 		() =>
 			agents.flatMap((agent) => {
-				const presetId = launchPresetIdOf(agent);
+				const presetId = launchPresetIdOf(agent, acpChatEnabled);
 				const chat = acpChatEnabled && Boolean(acpHarnessForPreset(presetId));
 				if (!chat && !getAgentModelSupport(presetId)) return [];
 				return [
@@ -64,7 +64,8 @@ export function useLaunchModelCatalogs({
 			onLoad: entry?.load,
 			catalogKey: entry?.key,
 			models: entry?.models ?? [
-				...(getAgentModelSupport(launchPresetIdOf(agent))?.models ?? []),
+				...(getAgentModelSupport(launchPresetIdOf(agent, acpChatEnabled))
+					?.models ?? []),
 			],
 		};
 	});

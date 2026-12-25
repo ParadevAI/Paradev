@@ -122,6 +122,7 @@ import {
 	resolveLaunchProject,
 	toLaunchProject,
 } from "./utils/resolveLaunchProject";
+import { savedChoiceKeyOf } from "./utils/savedChoiceKeyOf";
 
 const NO_HIDDEN_MODES: ReadonlySet<string> = new Set();
 const DIRECT_MODE_ID = "direct";
@@ -608,7 +609,7 @@ export function NewWorkspaceScreen({
 	const agentConfigs = useMemo(
 		() =>
 			(isCloudHost ? cloudAgents : hostAgents).filter(
-				(agent) => launchPresetIdOf(agent) !== "mastracode",
+				(agent) => launchPresetIdOf(agent, false) !== "mastracode",
 			),
 		[isCloudHost, cloudAgents, hostAgents],
 	);
@@ -631,18 +632,17 @@ export function NewWorkspaceScreen({
 	const selectedAgent =
 		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
-	const selectedPresetId = useMemo(() => {
-		const agent = agentConfigs.find(
-			(candidate) => candidate.id === selectedAgent,
-		);
-		return agent ? launchPresetIdOf(agent) : null;
-	}, [agentConfigs, selectedAgent]);
 	const acpChatEnabled = useAcpChatEnabled();
+	const selectedAgentChoice = agentConfigs.find(
+		(candidate) => candidate.id === selectedAgent,
+	);
+	const selectedPresetId = selectedAgentChoice
+		? launchPresetIdOf(selectedAgentChoice, acpChatEnabled)
+		: null;
 	const { choices, selection, setModel, setEffort, launchModel, launchEffort } =
 		useLaunchSelection({
 			agents: agentConfigs,
 			selectedAgent,
-			selectedPresetId,
 			hostUrl: launchHostUrl,
 			projectId: isCloudHost ? undefined : (projectId ?? undefined),
 		});
@@ -672,7 +672,9 @@ export function NewWorkspaceScreen({
 	);
 	const [savedMode, setSelectedMode] = usePresetChoice(
 		MODE_STORAGE_KEY,
-		pickerModes ? selectedPresetId : null,
+		pickerModes && selectedAgentChoice
+			? savedChoiceKeyOf(selectedAgentChoice)
+			: null,
 	);
 	const selectedMode =
 		savedMode && validModeIds?.includes(savedMode) ? savedMode : null;
@@ -793,7 +795,7 @@ export function NewWorkspaceScreen({
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
 		selectedAgent,
-		selectedPresetId,
+		selectedAgentChoice ? launchPresetIdOf(selectedAgentChoice, true) : null,
 		launchModel,
 		launchEffort,
 		modeForLaunch,

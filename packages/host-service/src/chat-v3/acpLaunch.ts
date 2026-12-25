@@ -2,10 +2,12 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { presetForAcpHarness } from "@superset/chat/core";
 import type { HarnessFactory } from "@superset/chat-runtime";
+import { isCustomPreset } from "@superset/shared/agent-models";
 import type { HostDb } from "../db";
 import { ACP_HARNESSES } from "./acpCatalogue";
+import { claudeSessionMeta, codexConfigFromArgs } from "./agentArgs";
 import { resolveAgentCli } from "./agentCli";
-import { buildChatAgentEnv } from "./agentEnv";
+import { buildChatAgentEnv, chatAgentConfig } from "./agentEnv";
 import { agentLoginCommand } from "./agentLogin";
 
 function resolveAdapterEntry(packageName: string): string {
@@ -29,6 +31,7 @@ export async function resolveAcpLaunch(
 ) {
 	const entry = ACP_HARNESSES[options.harness];
 	if (!entry) throw new Error("Unsupported ACP harness");
+	const presetId = presetForAcpHarness(options.harness) ?? entry.binary;
 	const cli = await resolveAgentCli({
 		binary: entry.binary,
 		signal,
@@ -43,10 +46,17 @@ export async function resolveAcpLaunch(
 				projectId,
 				terminalId: options.terminalId,
 				agentConfigId: options.agentConfigId,
-				presetId: presetForAcpHarness(options.harness) ?? entry.binary,
+				presetId,
 			}),
 	});
 	const env = withEnvDefaults(cli.env, entry.envDefaults);
+	const config = chatAgentConfig(db, options.agentConfigId, presetId);
+	const agentArgs =
+		config && isCustomPreset(config.presetId) ? config.args : [];
+	const sessionMeta =
+		presetId === "claude" ? claudeSessionMeta(agentArgs) : undefined;
+	if (presetId === "codex")
+		env.CODEX_CONFIG = await codexConfigFromArgs(agentArgs, env);
 	const loginCommand = agentLoginCommand(entry.binary, env);
 	const identity = { command: cli.command, version: cli.version };
 	if (!entry.adapter)
@@ -62,6 +72,7 @@ export async function resolveAcpLaunch(
 			[entry.executableEnv]: cli.command,
 		},
 		loginCommand,
+		sessionMeta,
 	};
 }
 export type AcpLaunch = Awaited<ReturnType<typeof resolveAcpLaunch>>;

@@ -63,6 +63,16 @@ describe("agentLaunchPreset", () => {
 		).toBe(false);
 	});
 
+	test("a custom agent that runs claude opens as a claude chat", () => {
+		expect(
+			agentLaunchPreset({
+				presetId: "custom",
+				launchPresetId: "custom",
+				chatPresetId: "claude",
+			}),
+		).toBe("claude");
+	});
+
 	test("falls back to the preset, then the icon", () => {
 		expect(agentLaunchPreset({ presetId: "codex", iconId: "x" })).toBe("codex");
 		expect(agentLaunchPreset({ iconId: "claude" })).toBe("claude");

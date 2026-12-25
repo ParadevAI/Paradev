@@ -6,6 +6,7 @@ export type {
 } from "./acpAdapter";
 export { AcpAdapter, createAcpAdapter } from "./acpAdapter";
 export type { AcpImageSource } from "./imageBlocks";
+export { mergeRecords } from "./mergeRecords";
 export type {
 	AcpNotification,
 	AcpRpcClientOptions,
