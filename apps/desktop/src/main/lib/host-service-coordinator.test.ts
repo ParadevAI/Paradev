@@ -787,6 +787,20 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		}
 	});
 
+	test.each([
+		"restart",
+		"reset",
+	] as const)("a stale %s cannot displace the current session's pending host", async (action) => {
+		const current = { ...spawnConfig, authToken: "current-token" };
+		const launch = coordinator.reconcile(["org-1"], current);
+		const stale = coordinator[action]("org-1", spawnConfig);
+		await expect(stale).rejects.toThrow("start cancelled");
+		await launch;
+		expect(spawnMock).toHaveBeenCalledTimes(1);
+		expect(spawnMock.mock.calls[0]?.[1]).toEqual(current);
+		expect(removeManifestMock).not.toHaveBeenCalled();
+	});
+
 	test("adopts a healthy foreign host-service instead of spawning", async () => {
 		manifestStore.current = baseManifest(4321, "http://127.0.0.1:55555");
 		pollHealthCheckMock.mockImplementation(() => Promise.resolve(true));

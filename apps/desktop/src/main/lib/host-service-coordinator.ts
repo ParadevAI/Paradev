@@ -331,6 +331,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	 */
 	private killEscalations = new Map<number, ReturnType<typeof setTimeout>>();
 	private reconciliationGeneration = 0;
+	private reconciledToken: string | null = null;
 	private configProvider: (() => Promise<SpawnConfig | null>) | null = null;
 	/**
 	 * Seam for the respawn delay. Production uses `setTimeout`; tests replace it so
@@ -374,11 +375,25 @@ export class HostServiceCoordinator extends EventEmitter {
 		return this.startWithPreferredPorts(organizationId, config);
 	}
 
+	private assertCurrentSession(
+		organizationId: string,
+		config: SpawnConfig,
+	): void {
+		if (this.reconciliationGeneration === 0) return;
+		if (
+			config.authToken !== this.reconciledToken ||
+			!this.desiredOrganizationIds.has(organizationId)
+		) {
+			throw new HostStartCancelled("Host service start cancelled");
+		}
+	}
+
 	private async startWithPreferredPorts(
 		organizationId: string,
 		config: SpawnConfig,
 		preferredPorts?: Iterable<number>,
 	): Promise<Connection> {
+		this.assertCurrentSession(organizationId, config);
 		const existing = this.instances.get(organizationId);
 		if (existing?.status === "running") {
 			// An adopted entry points at a foreign instance's child we don't
@@ -569,6 +584,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	/** Returns the pids of the children it sent SIGTERM to. */
 	stopAll(options: { resumeChats?: boolean } = {}): number[] {
 		this.reconciliationGeneration++;
+		this.reconciledToken = null;
 		this.desiredOrganizationIds.clear();
 		for (const pending of this.pendingStarts.values()) {
 			pending.controller.abort();
@@ -591,6 +607,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 	): Promise<Connection> {
 		assertSafeOrganizationId(organizationId);
+		this.assertCurrentSession(organizationId, config);
 		const preferredPorts = this.getPreferredPorts(organizationId);
 		this.stop(organizationId);
 		return this.startWithPreferredPorts(organizationId, config, preferredPorts);
@@ -610,6 +627,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 	): Promise<Connection> {
 		assertSafeOrganizationId(organizationId);
+		this.assertCurrentSession(organizationId, config);
 		// Capture the manifest pid *before* stop() — stop() removes the manifest
 		// for tracked instances and only sends SIGTERM, which a wedged process
 		// can ignore. We escalate to SIGKILL on whatever pid the manifest named.
@@ -694,6 +712,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 	): Promise<void> {
 		const generation = ++this.reconciliationGeneration;
+		this.reconciledToken = config.authToken;
 		this.desiredOrganizationIds = new Set(
 			[...organizationIds].filter(isSafeOrganizationId),
 		);
