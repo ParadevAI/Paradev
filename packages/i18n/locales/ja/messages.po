@@ -721,8 +721,11 @@ msgstr "全トークンの{0}% · {1}トークン"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "総コストの{0}% · {1}トークン · * API定価換算"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} は保存済みのサインインを受け付けなくなりました。エージェントが続行できるよう再接続してください。"
+msgid "{account} is missing {permissions}"
+msgstr "{account} に {permissions} がありません"
+
+msgid "{account} is missing a permission"
+msgstr "{account} に必要な権限がありません"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {有効 #}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} はその時刻に開始します"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# Devs}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} に接続済み"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} の準備ができました"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} はオフになっています。エージェントが使えるようにオンにしてください。"
-
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -1287,9 +1281,6 @@ msgstr "自分のオートメーションのうち{myFailedCount}件が前回の
 msgid "{n} from {from}"
 msgstr "{from} から {n} 件"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} はチャットには古すぎます"
-
 msgid "{name} accounts"
 msgstr "{name} のアカウント"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} は組み込みのため削除できません"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} は組み込みのため置き換えられません"
 
-msgid "{name} is installed"
-msgstr "{name} はインストール済みです"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} は追加されていません"
@@ -1352,9 +1340,6 @@ msgstr "{name} を起動中…"
 
 msgid "{name} is working"
 msgstr "{name} が作業中"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} はまだインストールされていません"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
@@ -2254,9 +2239,6 @@ msgstr "{0}アカウントを追加"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} をワークスペースに追加"
-
-msgid "Add {displayName}"
-msgstr "{displayName} を追加"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} を追加しますか？"
@@ -3736,6 +3718,9 @@ msgstr "タスクを自動化"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}のワークスペースのセットアップを自動化"
 
+msgid "Automatic installation requires macOS."
+msgstr "自動インストールには macOS が必要です。"
+
 msgid "Automation"
 msgstr "オートメーション"
 
@@ -4658,12 +4643,6 @@ msgstr "チャット画面"
 msgid "Chat name"
 msgstr "チャット名"
 
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "チャットには {minVersion} 以降が必要です。Paradev が更新できます。"
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "チャットには {minVersion} 以降が必要です。{name} を更新してから、［再試行］をクリックしてください。"
-
 msgid "Chat not found"
 msgstr "チャットが見つかりません"
 
@@ -4880,6 +4859,9 @@ msgstr "MCPサーバーを選択"
 
 msgid "Choose app"
 msgstr "アプリを選択"
+
+msgid "Choose copy format"
+msgstr "コピー形式を選択"
 
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "トップバーから変更ビューをどのように開くかを選択します"
@@ -5697,12 +5679,6 @@ msgstr "{0} とコンフリクトしています"
 msgid "Connect"
 msgstr "接続"
 
-msgid "Connect {account}"
-msgstr "{account} を接続"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} を接続"
-
 msgid "Connect {name}"
 msgstr "{name} を接続"
 
@@ -5792,6 +5768,9 @@ msgstr "接続すると、ワークスペースではなく自分としてプル
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "{pluginLabel} アカウントを接続してから、このページを再読み込みしてください。"
+
+msgid "Connect your {service} account to continue"
+msgstr "続行するには {service} アカウントを接続してください"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを接続"
@@ -6010,9 +5989,6 @@ msgstr "GitHubで続行"
 
 msgid "Continue with Google"
 msgstr "Googleで続行"
-
-msgid "Continued"
-msgstr "続行済み"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "エージェントセッションを継続するには、ワークスペースをピン留めする必要があります"
@@ -8167,9 +8143,6 @@ msgstr "GitHubの接続を解除しますか?"
 msgid "Disconnect Google?"
 msgstr "Googleの接続を解除しますか?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "プラグインからいつでも接続を解除できます。"
-
 msgid "Disconnect Linear?"
 msgstr "Linearの接続を解除しますか?"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "レビューを完了"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "ブラウザで {account} へのサインインを完了してください。完了するとエージェントが自動で再開します。"
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
 
@@ -11168,9 +11138,6 @@ msgstr "わずか数か月で、Wix、DoorDash、Netflixといった企業を含
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "ローカルワークスペースでは、コードとエージェントのセッションはあなたのマシンに留まります。クラウドワークスペースはサンドボックスで動きます。"
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "手動モードでは、Paradev はこのエージェントにサインインしません。スクリプトで再度サインインさせてから続行するか、エージェント設定で手動モードをオフにしてください。"
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "サンフランシスコのオフィスで週5日勤務。創業者と直接一緒に働きます。"
 
@@ -11316,9 +11283,6 @@ msgstr "{0}を検査中"
 msgid "Install"
 msgstr "インストール"
 
-msgid "Install {displayName}"
-msgstr "{displayName} をインストール"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} をインストールしますか？"
 
@@ -11330,9 +11294,6 @@ msgstr "インストールして再起動"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradevアプリでプラグインをインストールすると、すべてのエージェントが使えます。"
-
-msgid "Install and connect"
-msgstr "インストールして接続"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Toolsをインストール"
@@ -11351,6 +11312,9 @@ msgstr "GitHub Appをインストール"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI をインストール"
+
+msgid "Install it to continue"
+msgstr "続行するにはインストールしてください"
 
 msgid "Install it yourself"
 msgstr "自分でインストール"
@@ -11425,9 +11389,6 @@ msgstr "インストール方法"
 
 msgid "Installing"
 msgstr "インストール中"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} をインストール中"
 
 msgid "Installing..."
 msgstr "インストール中..."
@@ -12846,6 +12807,9 @@ msgstr "Orca の管理対象エージェントアカウント。各エージェ�
 
 msgid "Manual"
 msgstr "手作業"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "手動モードがオンです。スクリプトでサインインさせてから続行してください。"
 
 msgid "Manual order"
 msgstr "手動順"
@@ -14611,6 +14575,9 @@ msgstr "未インストール · プライベートリポジトリとプルリ�
 msgid "Not installed · runs your chats and tasks"
 msgstr "未インストール · チャットとタスクを実行します"
 
+msgid "Not installed on this computer"
+msgstr "このコンピューターにインストールされていません"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "未インストールです。先にプラグインで追加してください。"
 
@@ -15161,9 +15128,6 @@ msgstr "プルリクエストを開くと、レビュー状態、チェック、
 
 msgid "Open actions menu"
 msgstr "アクションメニューを開く"
-
-msgid "Open again"
-msgstr "もう一度開く"
 
 msgid "Open agents in chat"
 msgstr "エージェントをチャットで開く"
@@ -16588,6 +16552,9 @@ msgstr "プラグイン {plugin} はインストールされていません"
 msgid "Plugin marketplace"
 msgstr "プラグインマーケットプレイス"
 
+msgid "Plugin settings"
+msgstr "プラグイン設定"
+
 msgid "Plugins"
 msgstr "プラグイン"
 
@@ -17533,6 +17500,9 @@ msgstr "ワークスペースのアクティビティを読み取り中"
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
 
+msgid "Ready"
+msgstr "準備完了"
+
 msgid "Ready for review"
 msgstr "レビュー可能"
 
@@ -17627,12 +17597,6 @@ msgstr "推奨サイズは256×256です。"
 msgid "Reconnect"
 msgstr "再接続"
 
-msgid "Reconnect {account}"
-msgstr "{account} を再接続"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} を再接続"
-
 msgid "Reconnect {name}"
 msgstr "{name} を再接続"
 
@@ -17644,6 +17608,9 @@ msgstr "Linearを再接続"
 
 msgid "Reconnect required"
 msgstr "再接続が必要です"
+
+msgid "Reconnected"
+msgstr "再接続済み"
 
 msgid "Reconnecting"
 msgstr "再接続中"
@@ -17893,9 +17860,6 @@ msgstr "アイコンを削除"
 
 msgid "Remove image"
 msgstr "画像を削除"
-
-msgid "Remove it any time in Plugins."
-msgstr "プラグインからいつでも削除できます。"
 
 msgid "Remove link"
 msgstr "リンクを削除"
@@ -18603,6 +18567,9 @@ msgstr "数秒後に再試行してください。解消しない場合はParade
 
 msgid "Retry in a few seconds."
 msgstr "数秒後に再試行してください。"
+
+msgid "Retry recovery"
+msgstr "復元を再試行"
 
 msgid "Retrying at {until}"
 msgstr "{until} に再試行"
@@ -20483,6 +20450,9 @@ msgstr "サインインが完了しませんでした。"
 msgid "Sign-in expired"
 msgstr "サインインの期限切れ"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} のサインインの有効期限が切れました"
+
 msgid "Sign-in expired. Run"
 msgstr "サインインの期限切れ。次を実行:"
 
@@ -20492,8 +20462,8 @@ msgstr "サインインに失敗しました"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "サインインに失敗しました（{reason}）。もう一度お試しください。"
 
-msgid "Sign-in rejected"
-msgstr "サインインが拒否されました"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} のサインインが拒否されました"
 
 msgid "Sign-up completion"
 msgstr "登録完了率"
@@ -21222,6 +21192,12 @@ msgstr "フルアクセスでも確認が必要です"
 
 msgid "Still can't reach the host."
 msgstr "ホストにまだ接続できません。"
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} がまだありません。付与されなかったか、{service} でのあなたのロールでは許可されていません。"
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "権限がまだ不足しています。付与されなかったか、{service} でのあなたのロールでは許可されていません。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "再試行しています。失敗が続く場合は、アーカイブして新しく作成してください。"
@@ -21957,23 +21933,11 @@ msgstr "2026年の賭け"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "各エージェントがクラウドで実行するときに使うアカウントです。"
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "アカウントが使用量または支出の上限に達したため、このリクエストは停止しました。上限のリセットを待つか、プロバイダーまたは管理者に上限の引き上げを依頼するか、別のアカウントに切り替えてください。"
-
 msgid "the active organization"
 msgstr "アクティブな組織"
 
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "エージェントは {displayName} でこれを行えます。インストールして {account} アカウントを接続してください。"
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "エージェントは {displayName} でこれを行えます。続けるにはインストールしてください。"
-
-msgid "The agent can use {displayName} now."
-msgstr "エージェントが {displayName} を使えるようになりました。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
@@ -21990,17 +21954,8 @@ msgstr "エージェントがサインアウトしています"
 msgid "The agent lost this conversation"
 msgstr "エージェントがこの会話を失いました"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "このリクエストには、エージェントにあなたの {account} アカウントが必要です。"
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "このリクエストで {displayName} を使うには、エージェントにあなたの {account} アカウントが必要です。"
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "エージェントがチケットから差分までタスクを引き受けます。人間はキー入力ではなく結果をレビューします。関心はコードを書くことから、作業を仕様化し判断することへ移ります。エンジニア1人が独立したワークスペースで複数のエージェントを同時に動かします。"
-
-msgid "The agent picked up where it stopped."
-msgstr "エージェントは中断したところから再開しました。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "エージェントは前回の実行の続きから再開します"
@@ -22643,9 +22598,6 @@ msgstr "このチャットは長いため、最新の部分だけを表示して
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "このチャットには {name} が必要です。Paradev がインストールできます。約 1 分で終わり、Mac のほかの部分は変わりません。"
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "会話がターミナルで続行されたため、このチャットは停止しました。"
@@ -23419,9 +23371,6 @@ msgstr "別の検索語や別の場所を試してください。"
 msgid "Try again"
 msgstr "再試行"
 
-msgid "Try again to start this chat."
-msgstr "もう一度試してこのチャットを開始してください。"
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "もう一度お試しいただくか、これを閉じてチャットで「続行」を押してください。"
 
@@ -23458,11 +23407,11 @@ msgstr "「設定 → 全般」から再び表示できます。"
 msgid "Turn off"
 msgstr "オフにする"
 
+msgid "Turn on"
+msgstr "オンにする"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにする"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
@@ -23473,14 +23422,14 @@ msgstr "Slackの会話をタスクに変え、ワークスペースからエー�
 msgid "turn the onboarding findings into a page"
 msgstr "オンボーディングの調査結果をページにして"
 
+msgid "Turned off"
+msgstr "オフ"
+
 msgid "Turned off because its files changed"
 msgstr "ファイルが変更されたためオフになっています"
 
 msgid "Turning on"
 msgstr "オンにしています"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} をオンにしています"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24241,6 +24190,12 @@ msgstr "バージョン{version}が利用可能です"
 msgid "Version {version} is the latest version."
 msgstr "バージョン{version}が最新です。"
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "バージョン {version} は古すぎます。チャットには {minVersion} 以降が必要です。"
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "バージョン {version} は古すぎます。{minVersion} 以降に更新してから、もう一度お試しください。"
+
 msgid "Version Control"
 msgstr "バージョン管理"
 
@@ -24380,6 +24335,9 @@ msgstr "音量"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "上限のリセットを待つか、アカウントを切り替えてください"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"
 
@@ -24400,11 +24358,11 @@ msgstr "直近 1 分間の {0}% は CPU 待ち"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}と{1}を待っています…"
 
-msgid "Waiting for {account}"
-msgstr "{account} を待機中"
-
 msgid "Waiting for {name}…"
 msgstr "{name} を待っています…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "{service} へのサインインを待っています…"
 
 msgid "Waiting for a free slot…"
 msgstr "空きを待っています…"
@@ -25335,9 +25293,6 @@ msgstr "{organization}への招待が届いています"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "{account} の接続の有効期限が切れました。エージェントが続行できるよう再接続してください。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"

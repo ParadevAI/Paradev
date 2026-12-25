@@ -777,6 +777,218 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	const lostConversation: FakeHarnessScript = {
+		start: [
+			{
+				kind: "session",
+				session: { status: "idle", harnessSessionId: "agent-1" },
+			},
+		],
+		turns: [
+			[
+				{ kind: "turn", turn: turn("t1") },
+				{
+					kind: "turn",
+					turn: turn("t1", {
+						status: "failed",
+						error: { kind: "session_lost", message: "Resource not found" },
+					}),
+				},
+				{ kind: "session", session: { status: "dead" } },
+			],
+		],
+	};
+
+	test("a replay that combines text parts has only one copy of the unanswered request", async () => {
+		const script = { ...lostConversation };
+		const { runtime, sessionId } = startSessionWithAdapters(script);
+		try {
+			const content = [
+				{ type: "text" as const, text: "fix " },
+				{ type: "text" as const, text: "the test" },
+			];
+			runtime.commands.prompt({
+				commandId: randomUUID(),
+				sessionId,
+				clientId: "client",
+				content,
+			});
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			script.start = [
+				{
+					kind: "item",
+					turnId: "history",
+					item: {
+						kind: "user_message",
+						id: "replayed",
+						startedAtMs: 1,
+						content: [{ type: "text", text: "fix the test" }],
+					},
+				},
+				...(lostConversation.start ?? []),
+			];
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(next.sessionId).state.status === "idle",
+			);
+			const messages = [
+				...snapshotOf(runtime, next.sessionId).items.values(),
+			].filter(({ item }) => item.kind === "user_message");
+			expect(messages).toMatchObject([
+				{ turnId: "t1", item: { id: "replayed", content } },
+			]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a failed recovery leaves the queue with its source", async () => {
+		const script = { ...lostConversation };
+		const { runtime, sessionId } = startSessionWithAdapters(script);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			script.start = [{ kind: "session", session: { status: "dead" } }];
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(next.sessionId).state.status === "dead",
+			);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				1,
+			);
+			expect(
+				deriveQueuedPrompts(snapshotOf(runtime, next.sessionId)),
+			).toHaveLength(0);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a same-session resume restores the paused queue with its original item IDs", async () => {
+		const { runtime, sessionId } = startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			const next = sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			runtime.commands.continueSession({
+				sessionId,
+				cwd: "/tmp/workspace",
+				harnessSessionId: "agent-1",
+			});
+			const reopened = runtime.live.require(sessionId);
+			await waitFor(() => reopened.state.status === "idle");
+			expect(reopened.queuedCount).toBe(1);
+			expect(reopened.state.queuePausedByRecovery).toBe(true);
+			reopened.removeQueued(next.itemId);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				0,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test.each([
+		{ harnessSessionId: "different" },
+		{ harnessSessionId: "agent-1", agentConfigId: "other" },
+	])("a different conversation or account cannot inherit a lost chat's request or queue (%o)", async ({
+		harnessSessionId,
+		agentConfigId,
+	}) => {
+		const { runtime, sessionId } = startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			const other = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				agentConfigId,
+				resume: { harnessSessionId, replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(other.sessionId).state.status === "idle",
+			);
+			expect(
+				userMessages(journalEnvelopes(runtime, other.sessionId)),
+			).toHaveLength(0);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				1,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a lost conversation leaves unsent prompts queued for the replacement", async () => {
+		const { runtime, sessionId, adapters } =
+			startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			sendPrompt(runtime, sessionId, "third");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			await runtime.commands.closeSession({ sessionId });
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveQueuedPrompts(snapshot).map((message) => message.content),
+			).toEqual([
+				[{ type: "text", text: "second" }],
+				[{ type: "text", text: "third" }],
+			]);
+			expect(adapters[0]?.prompted).toHaveLength(1);
+			expect(snapshot.session?.queueControls).toBe(false);
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			const replacement = runtime.live.require(next.sessionId);
+			await waitFor(() => replacement.state.status !== "starting");
+			expect(replacement.state).toMatchObject({
+				queuePaused: true,
+				queuePausedByRecovery: true,
+				queuePausedByShutdown: false,
+			});
+			expect(replacement.queuedCount).toBe(2);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				0,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("a prompt sent while the agent is working is queued, not steered", async () => {
 		const { runtime, sessionId } = startSession({
 			...GATED_THEN_QUICK,

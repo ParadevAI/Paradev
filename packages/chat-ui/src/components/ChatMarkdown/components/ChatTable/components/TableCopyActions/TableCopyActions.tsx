@@ -1,6 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { Check, Copy } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import {
 	type TableCopyFormat,
@@ -9,50 +15,15 @@ import {
 
 const COPIED_MS = 1500;
 
-type Outcome = { format: TableCopyFormat; ok: boolean };
-
-function CopyAction({
-	children,
-	onClick,
-	outcome,
-}: {
-	children: string;
-	onClick: () => void;
-	outcome: boolean | null;
-}) {
-	const { t } = useLingui();
-	return (
-		<button
-			className={cn(
-				"flex items-center gap-1 rounded-md px-1.5 py-0.5 text-foreground/55 transition-colors hover:bg-foreground/10 hover:text-foreground",
-				outcome === true && "text-foreground",
-				outcome === false && "text-destructive",
-			)}
-			onClick={onClick}
-			type="button"
-		>
-			{outcome === true ? (
-				<Check className="size-3" />
-			) : (
-				<Copy className="size-3" />
-			)}
-			{outcome === null
-				? children
-				: outcome
-					? t({ message: "Copied" })
-					: t({ message: "Copy failed" })}
-		</button>
-	);
-}
-
-/** Copies the table beside it as Markdown or as CSV. */
 export function TableCopyActions({
 	table,
 }: {
 	table: RefObject<HTMLTableElement | null>;
 }) {
 	const { t } = useLingui();
-	const [outcome, setOutcome] = useState<Outcome | null>(null);
+	const markdownLabel = t({ message: "Copy as Markdown" });
+	const menuLabel = t({ message: "Choose copy format" });
+	const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	useEffect(
 		() => () => {
@@ -61,36 +32,62 @@ export function TableCopyActions({
 		[],
 	);
 
-	const show = (next: Outcome) => {
-		setOutcome(next);
+	const copy = async (format: TableCopyFormat) => {
+		const element = table.current;
+		if (!element) return;
+		try {
+			await navigator.clipboard.writeText(tableClipboardText(element, format));
+			setOutcome("copied");
+		} catch (error) {
+			console.error("[chat] table copy failed", error);
+			setOutcome("failed");
+		}
 		if (timer.current) clearTimeout(timer.current);
 		timer.current = setTimeout(() => setOutcome(null), COPIED_MS);
 	};
-	const copy = (format: TableCopyFormat) => {
-		const element = table.current;
-		if (!element) return;
-		navigator.clipboard.writeText(tableClipboardText(element, format)).then(
-			() => show({ format, ok: true }),
-			(error: unknown) => {
-				console.error("[chat] table copy failed", error);
-				show({ format, ok: false });
-			},
-		);
-	};
-	const outcomeOf = (format: TableCopyFormat) =>
-		outcome?.format === format ? outcome.ok : null;
 
 	return (
-		<div className="mt-1 flex items-center gap-0.5 text-xs">
-			<CopyAction
+		<div className="mt-1 flex w-fit items-stretch rounded-md border border-border text-muted-foreground text-xs">
+			<button
+				aria-label={outcome === null ? markdownLabel : undefined}
+				aria-live="polite"
+				className={cn(
+					"flex items-center gap-1.5 rounded-s-md px-2 py-1 hover:bg-foreground/5 hover:text-foreground",
+					outcome === "copied" && "text-foreground",
+					outcome === "failed" && "text-destructive",
+				)}
 				onClick={() => copy("markdown")}
-				outcome={outcomeOf("markdown")}
+				title={markdownLabel}
+				type="button"
 			>
-				{t({ message: "Copy as Markdown" })}
-			</CopyAction>
-			<CopyAction onClick={() => copy("csv")} outcome={outcomeOf("csv")}>
-				{t({ message: "Copy as CSV" })}
-			</CopyAction>
+				{outcome === "copied" ? (
+					<Check className="size-3.5" />
+				) : (
+					<Copy className="size-3.5" />
+				)}
+				{outcome === "copied"
+					? t({ message: "Copied" })
+					: outcome === "failed"
+						? t({ message: "Copy failed" })
+						: t({ message: "Copy" })}
+			</button>
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					aria-label={menuLabel}
+					className="flex items-center rounded-e-md border-border border-s px-1.5 hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5"
+					title={menuLabel}
+				>
+					<ChevronDown className="size-3.5" />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="start">
+					<DropdownMenuItem onSelect={() => copy("markdown")}>
+						{markdownLabel}
+					</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => copy("csv")}>
+						{t({ message: "Copy as CSV" })}
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
 		</div>
 	);
 }

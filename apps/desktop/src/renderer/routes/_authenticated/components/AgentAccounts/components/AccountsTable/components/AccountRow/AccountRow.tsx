@@ -51,6 +51,7 @@ export function AccountRow({
 	actions,
 	focusRef,
 	showLocalTag,
+	priority = false,
 	alignWithDragHandle = false,
 	dragHandle,
 }: {
@@ -65,6 +66,7 @@ export function AccountRow({
 	actions?: AccountRowActions;
 	focusRef?: Ref<HTMLDivElement>;
 	showLocalTag: boolean;
+	priority?: boolean;
 	alignWithDragHandle?: boolean;
 	/** Present when the row can be dragged to a new place in the order. */
 	dragHandle?: HTMLAttributes<HTMLButtonElement>;
@@ -80,11 +82,33 @@ export function AccountRow({
 	const hidden = (text: string | null | undefined) =>
 		hideEmails && text?.includes("@") === true;
 	const name = agentAccountName(account) ?? QUOTA_AGENT_LABELS[account.agent];
+	const managed = routerAccountId(account) !== null;
 	const subtitle = [
 		account.plan,
 		account.email && !hidden(account.label) ? account.label : null,
-		routerAccountId(account) === null ? account.sourceLabel : null,
-	].filter(Boolean);
+		managed ? null : account.sourceLabel,
+	]
+		.filter(Boolean)
+		.join(" · ");
+	const tag = showLocalTag && (
+		<span
+			className={
+				priority
+					? "shrink-0 rounded bg-foreground/10 px-1 text-[9px] font-medium leading-[13px] text-foreground/85"
+					: "shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
+			}
+			title={
+				managed || !isManagedAgent(account.agent)
+					? undefined
+					: t({
+							message:
+								"Signed in on this machine only. Add the account to use it in cloud workspaces.",
+						})
+			}
+		>
+			{managed ? <Trans>Managed</Trans> : <Trans>Local</Trans>}
+		</span>
+	);
 	const statusLabel =
 		account.credentialKind === "api_key"
 			? t({ message: "Billed per token" })
@@ -103,30 +127,34 @@ export function AccountRow({
 			className="border-t outline-none first:border-t-0"
 		>
 			<div
-				className="grid items-center gap-3 px-3 py-2"
+				className="grid items-center gap-3 px-3 py-2 @max-[36rem]/priority:gap-1 @max-[36rem]/priority:px-1.5"
 				style={{ gridTemplateColumns: gridTemplate }}
 			>
-				<div className="flex min-w-0 items-center gap-2.5">
+				<div className="flex min-w-0 items-center gap-2.5 @max-[36rem]/priority:gap-1">
 					{dragHandle && (
 						<button
 							type="button"
 							{...dragHandle}
 							disabled={dragHandle["aria-disabled"] === true}
 							aria-label={t({ message: `Move ${name} in the order` })}
-							className="-ml-1.5 -mr-1 flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60"
+							className="-ml-1.5 -mr-1 @max-[36rem]/priority:mx-0 flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							<LuGripVertical className="size-3.5" />
 						</button>
 					)}
 					{!dragHandle && alignWithDragHandle && (
-						<span aria-hidden className="-ml-1.5 -mr-1 w-4 shrink-0" />
+						<span
+							aria-hidden
+							className="-ml-1.5 -mr-1 @max-[36rem]/priority:mx-0 w-4 shrink-0"
+						/>
 					)}
-					<span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-muted/50">
+					<span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-muted/50 @max-[36rem]/priority:size-5">
 						{icon && <img src={icon} alt="" className="size-4" />}
 					</span>
 					<div className="min-w-0">
 						<div className="flex items-center gap-1.5">
 							<span
+								title={priority && !hidden(name) ? name : undefined}
 								className={cn(
 									"truncate text-xs font-medium",
 									hidden(name) && "select-none blur-[5px]",
@@ -134,33 +162,23 @@ export function AccountRow({
 							>
 								{hidden(name) ? <Trans>Email hidden</Trans> : name}
 							</span>
-							{showLocalTag && (
-								<span
-									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
-									title={
-										routerAccountId(account) || !isManagedAgent(account.agent)
-											? undefined
-											: t({
-													message:
-														"Signed in on this machine only. Add the account to use it in cloud workspaces.",
-												})
-									}
-								>
-									{routerAccountId(account) ? (
-										<Trans>Managed</Trans>
-									) : (
-										<Trans>Local</Trans>
-									)}
-								</span>
-							)}
+							{!priority && tag}
 							{account.credentialKind === "api_key" && (
 								<span className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
 									<Trans>API</Trans>
 								</span>
 							)}
 						</div>
-						<div className="truncate text-[10px] text-muted-foreground">
-							{subtitle.join(" · ")}
+						<div className="flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
+							{subtitle && (
+								<span
+									className="truncate"
+									title={priority && !hidden(subtitle) ? subtitle : undefined}
+								>
+									{subtitle}
+								</span>
+							)}
+							{priority && tag}
 						</div>
 					</div>
 				</div>
@@ -176,8 +194,11 @@ export function AccountRow({
 									: account.windows[column.position];
 							return (
 								<div key={column.id}>
-									{window && column.position !== undefined && (
-										<div className="truncate text-[9px] leading-tight text-muted-foreground">
+									{window && !column.label && (
+										<div
+											className="truncate text-[9px] leading-tight text-muted-foreground"
+											title={window.label}
+										>
 											{shortWindowLabel(window)}
 										</div>
 									)}
@@ -197,7 +218,11 @@ export function AccountRow({
 									: undefined
 							}
 						>
-							{reset?.resetsAt ? formatResetIn(reset.resetsAt, now) : ""}
+							{reset?.resetsAt
+								? formatResetIn(reset.resetsAt, now)
+								: priority
+									? "—"
+									: ""}
 						</span>
 					</>
 				) : (

@@ -51,7 +51,6 @@
 .diff-comment-body h5,
 .diff-comment-body h6,
 .diff-comment-body details,
-.diff-comment-body table,
 .diff-comment-body hr {
 	margin: 0;
 }
@@ -201,25 +200,6 @@
 
 .diff-comment-body details > *:not(summary) {
 	margin-top: 0.3rem;
-}
-
-.diff-comment-body table {
-	border-collapse: collapse;
-	display: block;
-	overflow-x: auto;
-	font-size: 12px;
-}
-
-.diff-comment-body th,
-.diff-comment-body td {
-	border: 1px solid var(--border);
-	padding: 0.25rem 0.5rem;
-	text-align: left;
-}
-
-.diff-comment-body th {
-	background: var(--muted);
-	font-weight: 600;
 }
 
 .diff-comment-body hr {

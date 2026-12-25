@@ -36,6 +36,7 @@ import {
 	OrganizationDropdownTrigger,
 	type OrganizationDropdownVariant,
 } from "./components/OrganizationDropdownTrigger";
+import { PlanActions } from "./components/PlanActions";
 import { SubmitPromptDialog } from "./components/SubmitPromptDialog";
 
 export function OrganizationDropdown({
@@ -84,10 +85,12 @@ export function OrganizationDropdown({
 			message: "Organization",
 		});
 
-	const { plan: currentPlan, activePlan } = useCurrentPlan();
+	const { plan: currentPlan, activePlan, isReady } = useCurrentPlan();
 	const isPaid = currentPlan !== "free";
 	const planName = activePlan?.planTier ?? currentPlan;
-	const planLabel = planName.charAt(0).toUpperCase() + planName.slice(1);
+	const planLabel = isPaid
+		? planName.charAt(0).toUpperCase() + planName.slice(1)
+		: t({ message: "Free" });
 	const triggerButton = (
 		<OrganizationDropdownTrigger
 			variant={variant}
@@ -116,6 +119,7 @@ export function OrganizationDropdown({
 							: "w-56"
 					}
 				>
+					<PlanActions planLabel={isReady ? planLabel : null} />
 					{variant === "rail" && (
 						<>
 							<DropdownMenuItem

@@ -721,8 +721,11 @@ msgstr "佔全部token的{0}% · {1}個token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "佔總費用的{0}% · {1}個token · * 按API標價計算"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} 不再接受已儲存的登入。請重新連線，讓代理程式繼續。"
+msgid "{account} is missing {permissions}"
+msgstr "{account} 缺少 {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} 缺少一項權限"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {# 個啟用中}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} 在那時開始"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# 個 Dev}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} 已連線"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} 已就緒"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} 已關閉。請將其開啟，讓代理程式可以使用。"
-
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -1287,9 +1281,6 @@ msgstr "你有{myFailedCount}個自動化上次執行失敗"
 msgid "{n} from {from}"
 msgstr "來自 {from} 的 {n} 個"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} 版本太舊，無法用於聊天"
-
 msgid "{name} accounts"
 msgstr "{name} 帳號"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} 是內建的，無法移除"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} 是內建的，無法取代"
 
-msgid "{name} is installed"
-msgstr "{name} 已安裝"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未新增"
@@ -1352,9 +1340,6 @@ msgstr "{name} 正在喚醒…"
 
 msgid "{name} is working"
 msgstr "{name} 正在工作"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} 尚未安裝"
 
 msgid "{name} plugin"
 msgstr "{name} 外掛程式"
@@ -2254,9 +2239,6 @@ msgstr "新增{0}帳戶"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "將{0}新增到工作區"
-
-msgid "Add {displayName}"
-msgstr "新增 {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "要新增「{localizedName}」嗎？"
@@ -3736,6 +3718,9 @@ msgstr "自動化任務"
 msgid "Automate workspace setup for {projectName}"
 msgstr "為{projectName}自動化工作區初始化"
 
+msgid "Automatic installation requires macOS."
+msgstr "自動安裝需要 macOS。"
+
 msgid "Automation"
 msgstr "自動化"
 
@@ -4658,12 +4643,6 @@ msgstr "聊天介面"
 msgid "Chat name"
 msgstr "聊天名稱"
 
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "聊天需要 {minVersion} 或更新版本。Paradev 可以為你更新。"
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "聊天需要 {minVersion} 或更新版本。請更新你的 {name}，然後按一下「再試一次」。"
-
 msgid "Chat not found"
 msgstr "找不到聊天"
 
@@ -4880,6 +4859,9 @@ msgstr "選擇一個MCP伺服器"
 
 msgid "Choose app"
 msgstr "選擇應用"
+
+msgid "Choose copy format"
+msgstr "選擇複製格式"
 
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "選擇從頂欄開啟變更檢視的方式"
@@ -5697,12 +5679,6 @@ msgstr "與 {0} 衝突"
 msgid "Connect"
 msgstr "連線"
 
-msgid "Connect {account}"
-msgstr "連線 {account}"
-
-msgid "Connect {displayName}"
-msgstr "連線 {displayName}"
-
 msgid "Connect {name}"
 msgstr "連線 {name}"
 
@@ -5792,6 +5768,9 @@ msgstr "連接後，將以你自己的身分而非工作區的身分處理拉取
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "連線你的 {pluginLabel} 帳戶，然後重新載入此頁面。"
+
+msgid "Connect your {service} account to continue"
+msgstr "連線你的 {service} 帳號以繼續"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "連結你的 AWS Marketplace 訂閱"
@@ -6010,9 +5989,6 @@ msgstr "使用GitHub繼續"
 
 msgid "Continue with Google"
 msgstr "使用Google繼續"
-
-msgid "Continued"
-msgstr "已繼續"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "繼續代理程式工作階段需要已釘選的工作區"
@@ -8167,9 +8143,6 @@ msgstr "斷開GitHub連線？"
 msgid "Disconnect Google?"
 msgstr "斷開Google連線？"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "可隨時在「外掛程式」中中斷連線。"
-
 msgid "Disconnect Linear?"
 msgstr "斷開Linear連線？"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "完成審查"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "請在瀏覽器中完成 {account} 登入。完成後代理程式會自動繼續。"
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "請在瀏覽器中完成 {agentLabel} 登入"
 
@@ -11168,9 +11138,6 @@ msgstr "短短幾個月，<0>數萬名工程師</0>把Paradev當作主力IDE，�
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "在本機工作區中，你的程式碼和代理程式工作階段都留在你的電腦上。雲端工作區在沙箱中執行。"
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "在手動模式下，Paradev 不會為此代理程式登入。請讓你的腳本重新登入後繼續，或在代理程式設定中關閉手動模式。"
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "在舊金山辦公室實體上班，每週五天。你將直接與創辦人共事。"
 
@@ -11316,9 +11283,6 @@ msgstr "正在檢查{0}"
 msgid "Install"
 msgstr "安裝"
 
-msgid "Install {displayName}"
-msgstr "安裝 {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "安裝 {pluginLabel}？"
 
@@ -11330,9 +11294,6 @@ msgstr "安裝並重啟"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 應用程式中安裝外掛，每個代理程式都能使用它。"
-
-msgid "Install and connect"
-msgstr "安裝並連線"
 
 msgid "Install Command Line Tools"
 msgstr "安裝 Command Line Tools"
@@ -11351,6 +11312,9 @@ msgstr "安裝GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "安裝 GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "安裝後即可繼續"
 
 msgid "Install it yourself"
 msgstr "自行安裝"
@@ -11425,9 +11389,6 @@ msgstr "安裝方式"
 
 msgid "Installing"
 msgstr "正在安裝"
-
-msgid "Installing {displayName}"
-msgstr "正在安裝 {displayName}"
 
 msgid "Installing..."
 msgstr "正在安裝..."
@@ -12846,6 +12807,9 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 
 msgid "Manual"
 msgstr "手動"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "手動模式已開啟。請用你的腳本為它登入，然後繼續。"
 
 msgid "Manual order"
 msgstr "手動排序"
@@ -14611,6 +14575,9 @@ msgstr "未安裝 · 私人儲存庫和拉取請求需要它"
 msgid "Not installed · runs your chats and tasks"
 msgstr "未安裝 · 用於執行你的聊天和任務"
 
+msgid "Not installed on this computer"
+msgstr "未安裝在這台電腦上"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "尚未安裝。請先在外掛中新增。"
 
@@ -15161,9 +15128,6 @@ msgstr "建立拉取請求後即可檢視評審狀態、檢查和評論。"
 
 msgid "Open actions menu"
 msgstr "開啟操作選單"
-
-msgid "Open again"
-msgstr "再次開啟"
 
 msgid "Open agents in chat"
 msgstr "在聊天中開啟代理程式"
@@ -16588,6 +16552,9 @@ msgstr "外掛 {plugin} 未安裝"
 msgid "Plugin marketplace"
 msgstr "外掛市場"
 
+msgid "Plugin settings"
+msgstr "外掛設定"
+
 msgid "Plugins"
 msgstr "外掛"
 
@@ -17533,6 +17500,9 @@ msgstr "正在讀取工作區活動"
 msgid "Reading your local usage…"
 msgstr "正在讀取本地用量…"
 
+msgid "Ready"
+msgstr "就緒"
+
 msgid "Ready for review"
 msgstr "待審查"
 
@@ -17627,12 +17597,6 @@ msgstr "推薦尺寸256×256。"
 msgid "Reconnect"
 msgstr "重新連線"
 
-msgid "Reconnect {account}"
-msgstr "重新連線 {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "重新連線 {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "重新連線 {name}"
 
@@ -17644,6 +17608,9 @@ msgstr "重新連線Linear"
 
 msgid "Reconnect required"
 msgstr "需要重新連線"
+
+msgid "Reconnected"
+msgstr "已重新連線"
 
 msgid "Reconnecting"
 msgstr "正在重新連線"
@@ -17893,9 +17860,6 @@ msgstr "移除圖示"
 
 msgid "Remove image"
 msgstr "移除圖片"
-
-msgid "Remove it any time in Plugins."
-msgstr "可隨時在「外掛程式」中移除。"
 
 msgid "Remove link"
 msgstr "移除連結"
@@ -18603,6 +18567,9 @@ msgstr "請在幾秒後重試；若問題持續，請重啟Paradev。"
 
 msgid "Retry in a few seconds."
 msgstr "請在幾秒後重試。"
+
+msgid "Retry recovery"
+msgstr "重試復原"
 
 msgid "Retrying at {until}"
 msgstr "將於 {until} 重試"
@@ -20483,6 +20450,9 @@ msgstr "登入未完成。"
 msgid "Sign-in expired"
 msgstr "登入已過期"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} 的登入已過期"
+
 msgid "Sign-in expired. Run"
 msgstr "登入已過期。請執行"
 
@@ -20492,8 +20462,8 @@ msgstr "登入失敗"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "登入失敗（{reason}）。請再試一次。"
 
-msgid "Sign-in rejected"
-msgstr "登入遭拒"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} 的登入遭拒"
 
 msgid "Sign-up completion"
 msgstr "註冊完成率"
@@ -21222,6 +21192,12 @@ msgstr "完整存取模式下仍會詢問"
 
 msgid "Still can't reach the host."
 msgstr "仍然無法連線到主機。"
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少 {permissions}。該權限未被授予，或者你在 {service} 中的角色不允許。"
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少一項權限。該權限未被授予，或者你在 {service} 中的角色不允許。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重試。如果一直失敗，封存它，再建一個。"
@@ -21957,23 +21933,11 @@ msgstr "2026年的賭注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每個代理程式在雲端執行時使用的帳號。"
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "此帳戶已達到用量或支出上限，因此這個請求已停止。請等待上限重設、請供應商或管理員提高上限，或切換到其他帳戶。"
-
 msgid "the active organization"
 msgstr "目前組織"
 
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "代理程式可以透過 {displayName} 完成此操作。請安裝並連結你的 {account} 帳戶。"
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "代理程式可以透過 {displayName} 完成此操作。請安裝以繼續。"
-
-msgid "The agent can use {displayName} now."
-msgstr "代理程式現在可以使用 {displayName} 了。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
@@ -21990,17 +21954,8 @@ msgstr "代理程式已登出"
 msgid "The agent lost this conversation"
 msgstr "代理遺失了此對話"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "代理程式需要你的 {account} 帳號來處理此請求。"
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "代理程式需要你的 {account} 帳號，才能在此請求中使用 {displayName}。"
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "代理程式從工單一路負責到差異。人類審查結果，而不是擊鍵過程。注意力從寫程式碼轉向定義工作和判斷成果。一名工程師在隔離工作區裡同時跑好幾個代理程式。"
-
-msgid "The agent picked up where it stopped."
-msgstr "代理程式已從中斷處繼續。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "代理會從上次執行停下的地方繼續"
@@ -22643,9 +22598,6 @@ msgstr "此聊天較長，因此只顯示最新部分。工作區啟動後會完
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被移除，或你沒有存取權限。"
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "此聊天需要 {name}。Paradev 可以為你安裝，大約需要一分鐘，Mac 上的其他內容不會改變。"
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "由於對話已在終端機中繼續，此聊天已停止。"
@@ -23419,9 +23371,6 @@ msgstr "試試其他搜尋詞或其他位置。"
 msgid "Try again"
 msgstr "重試"
 
-msgid "Try again to start this chat."
-msgstr "請重試以開始此聊天。"
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "請再試一次，或關閉此視窗並在聊天中按「繼續」。"
 
@@ -23458,11 +23407,11 @@ msgstr "可在「設定 → 通用」中重新開啟。"
 msgid "Turn off"
 msgstr "關閉"
 
+msgid "Turn on"
+msgstr "開啟"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "開啟「允許透過中繼遠端存取此裝置」"
-
-msgid "Turn on {displayName}"
-msgstr "開啟 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
@@ -23473,14 +23422,14 @@ msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友�
 msgid "turn the onboarding findings into a page"
 msgstr "把新手引導的調查結果做成頁面"
 
+msgid "Turned off"
+msgstr "已關閉"
+
 msgid "Turned off because its files changed"
 msgstr "已關閉，因為其檔案已變更"
 
 msgid "Turning on"
 msgstr "正在開啟"
-
-msgid "Turning on {displayName}"
-msgstr "正在開啟 {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24241,6 +24190,12 @@ msgstr "版本{version}現已可用"
 msgid "Version {version} is the latest version."
 msgstr "版本{version}已是最新版本。"
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "版本 {version} 太舊。聊天需要 {minVersion} 或更新版本。"
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "版本 {version} 太舊。請更新到 {minVersion} 或更新版本，然後再試一次。"
+
 msgid "Version Control"
 msgstr "版本控制"
 
@@ -24380,6 +24335,9 @@ msgstr "音量"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "請等待上限重設，或切換帳號"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
 
@@ -24400,11 +24358,11 @@ msgstr "過去一分鐘內有 {0}% 的時間在等待 CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "正在等待 {0} 和 {1}…"
 
-msgid "Waiting for {account}"
-msgstr "正在等待 {account}"
-
 msgid "Waiting for {name}…"
 msgstr "正在等待 {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "正在等待登入 {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "正在等待空位…"
@@ -25335,9 +25293,6 @@ msgstr "你受邀加入{organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "你的 {account} 連線已過期。請重新連線，讓代理程式繼續。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍後在 設定 → 連線 中連結帳號"

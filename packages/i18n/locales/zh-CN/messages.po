@@ -721,8 +721,11 @@ msgstr "占全部token的{0}% · {1}个token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "占总费用的{0}% · {1}个token · * 按API标价计算"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} 不再接受已保存的登录。请重新连接，以便智能体继续。"
+msgid "{account} is missing {permissions}"
+msgstr "{account} 缺少 {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} 缺少一项权限"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {# 个启用中}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} 在那时开始"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {# 个 Dev}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} 已连接"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} 已就绪"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} 已关闭。请将其开启，以便智能体使用。"
-
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -1287,9 +1281,6 @@ msgstr "你有{myFailedCount}个自动化上次运行失败"
 msgid "{n} from {from}"
 msgstr "来自 {from} 的 {n} 个"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} 版本太旧，无法用于聊天"
-
 msgid "{name} accounts"
 msgstr "{name} 账号"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} 是内置的，无法移除"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} 是内置的，无法替换"
 
-msgid "{name} is installed"
-msgstr "{name} 已安装"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未添加"
@@ -1352,9 +1340,6 @@ msgstr "{name} 正在唤醒…"
 
 msgid "{name} is working"
 msgstr "{name} 正在工作"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} 尚未安装"
 
 msgid "{name} plugin"
 msgstr "{name} 插件"
@@ -2254,9 +2239,6 @@ msgstr "添加{0}账户"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "将{0}添加到工作区"
-
-msgid "Add {displayName}"
-msgstr "添加 {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "要添加“{localizedName}”吗？"
@@ -3736,6 +3718,9 @@ msgstr "自动化任务"
 msgid "Automate workspace setup for {projectName}"
 msgstr "为{projectName}自动化工作区初始化"
 
+msgid "Automatic installation requires macOS."
+msgstr "自动安装需要 macOS。"
+
 msgid "Automation"
 msgstr "自动化"
 
@@ -4658,12 +4643,6 @@ msgstr "聊天界面"
 msgid "Chat name"
 msgstr "聊天名称"
 
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "聊天需要 {minVersion} 或更高版本。Paradev 可以为你更新。"
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "聊天需要 {minVersion} 或更高版本。请更新你的 {name}，然后点击“重试”。"
-
 msgid "Chat not found"
 msgstr "未找到聊天"
 
@@ -4880,6 +4859,9 @@ msgstr "选择一个MCP服务器"
 
 msgid "Choose app"
 msgstr "选择应用"
+
+msgid "Choose copy format"
+msgstr "选择复制格式"
 
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "选择从顶栏打开更改视图的方式"
@@ -5697,12 +5679,6 @@ msgstr "与 {0} 冲突"
 msgid "Connect"
 msgstr "连接"
 
-msgid "Connect {account}"
-msgstr "连接 {account}"
-
-msgid "Connect {displayName}"
-msgstr "连接 {displayName}"
-
 msgid "Connect {name}"
 msgstr "连接 {name}"
 
@@ -5792,6 +5768,9 @@ msgstr "连接后，将以你自己的身份而非工作区的身份处理拉取
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "连接你的 {pluginLabel} 账户，然后重新加载此页面。"
+
+msgid "Connect your {service} account to continue"
+msgstr "连接你的 {service} 账号以继续"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "关联你的 AWS Marketplace 订阅"
@@ -6010,9 +5989,6 @@ msgstr "使用GitHub继续"
 
 msgid "Continue with Google"
 msgstr "使用Google继续"
-
-msgid "Continued"
-msgstr "已继续"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "继续智能体会话需要固定的工作区"
@@ -8167,9 +8143,6 @@ msgstr "断开GitHub连接？"
 msgid "Disconnect Google?"
 msgstr "断开Google连接？"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "可随时在“插件”中断开连接。"
-
 msgid "Disconnect Linear?"
 msgstr "断开Linear连接？"
 
@@ -9826,9 +9799,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "完成审查"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "请在浏览器中完成 {account} 登录。完成后智能体会自动继续。"
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "请在浏览器中完成 {agentLabel} 登录"
 
@@ -11168,9 +11138,6 @@ msgstr "短短几个月，<0>数万名工程师</0>把Paradev当作主力IDE，�
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "在本地工作区中，你的代码和智能体会话都留在你的电脑上。云工作区运行在沙箱中。"
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "在手动模式下，Paradev 不会为此智能体登录。请让你的脚本重新登录后继续，或在智能体设置中关闭手动模式。"
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "在旧金山办公室线下办公，每周五天。你将直接与创始人共事。"
 
@@ -11316,9 +11283,6 @@ msgstr "正在检查{0}"
 msgid "Install"
 msgstr "安装"
 
-msgid "Install {displayName}"
-msgstr "安装 {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "安装 {pluginLabel}？"
 
@@ -11330,9 +11294,6 @@ msgstr "安装并重启"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 应用中安装插件，每个智能体都能使用它。"
-
-msgid "Install and connect"
-msgstr "安装并连接"
 
 msgid "Install Command Line Tools"
 msgstr "安装 Command Line Tools"
@@ -11351,6 +11312,9 @@ msgstr "安装GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "安装 GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "安装后即可继续"
 
 msgid "Install it yourself"
 msgstr "自行安装"
@@ -11425,9 +11389,6 @@ msgstr "安装方式"
 
 msgid "Installing"
 msgstr "正在安装"
-
-msgid "Installing {displayName}"
-msgstr "正在安装 {displayName}"
 
 msgid "Installing..."
 msgstr "正在安装..."
@@ -12846,6 +12807,9 @@ msgstr "Orca 中的托管智能体账号。请重新登录每个智能体"
 
 msgid "Manual"
 msgstr "手动"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "手动模式已开启。请用你的脚本为它登录，然后继续。"
 
 msgid "Manual order"
 msgstr "手动排序"
@@ -14611,6 +14575,9 @@ msgstr "未安装 · 私有仓库和拉取请求需要它"
 msgid "Not installed · runs your chats and tasks"
 msgstr "未安装 · 用于运行你的聊天和任务"
 
+msgid "Not installed on this computer"
+msgstr "未安装在此电脑上"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "未安装。请先在插件中添加。"
 
@@ -15161,9 +15128,6 @@ msgstr "创建拉取请求后即可查看评审状态、检查和评论。"
 
 msgid "Open actions menu"
 msgstr "打开操作菜单"
-
-msgid "Open again"
-msgstr "再次打开"
 
 msgid "Open agents in chat"
 msgstr "在聊天中打开智能体"
@@ -16588,6 +16552,9 @@ msgstr "插件 {plugin} 未安装"
 msgid "Plugin marketplace"
 msgstr "插件市场"
 
+msgid "Plugin settings"
+msgstr "插件设置"
+
 msgid "Plugins"
 msgstr "插件"
 
@@ -17533,6 +17500,9 @@ msgstr "正在读取工作区活动"
 msgid "Reading your local usage…"
 msgstr "正在读取本地用量…"
 
+msgid "Ready"
+msgstr "就绪"
+
 msgid "Ready for review"
 msgstr "待审查"
 
@@ -17627,12 +17597,6 @@ msgstr "推荐尺寸256×256。"
 msgid "Reconnect"
 msgstr "重新连接"
 
-msgid "Reconnect {account}"
-msgstr "重新连接 {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "重新连接 {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "重新连接 {name}"
 
@@ -17644,6 +17608,9 @@ msgstr "重新连接Linear"
 
 msgid "Reconnect required"
 msgstr "需要重新连接"
+
+msgid "Reconnected"
+msgstr "已重新连接"
 
 msgid "Reconnecting"
 msgstr "正在重新连接"
@@ -17893,9 +17860,6 @@ msgstr "移除图标"
 
 msgid "Remove image"
 msgstr "移除图片"
-
-msgid "Remove it any time in Plugins."
-msgstr "可随时在“插件”中移除。"
 
 msgid "Remove link"
 msgstr "移除链接"
@@ -18603,6 +18567,9 @@ msgstr "请在几秒后重试；若问题持续，请重启Paradev。"
 
 msgid "Retry in a few seconds."
 msgstr "请在几秒后重试。"
+
+msgid "Retry recovery"
+msgstr "重试恢复"
 
 msgid "Retrying at {until}"
 msgstr "将于 {until} 重试"
@@ -20483,6 +20450,9 @@ msgstr "登录未完成。"
 msgid "Sign-in expired"
 msgstr "登录已过期"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} 的登录已过期"
+
 msgid "Sign-in expired. Run"
 msgstr "登录已过期。请运行"
 
@@ -20492,8 +20462,8 @@ msgstr "登录失败"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "登录失败（{reason}）。请重试。"
 
-msgid "Sign-in rejected"
-msgstr "登录被拒绝"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} 的登录被拒绝"
 
 msgid "Sign-up completion"
 msgstr "注册完成率"
@@ -21222,6 +21192,12 @@ msgstr "完全访问模式下仍会询问"
 
 msgid "Still can't reach the host."
 msgstr "仍然无法连接到主机。"
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少 {permissions}。该权限未被授予，或者你在 {service} 中的角色不允许。"
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "仍缺少一项权限。该权限未被授予，或者你在 {service} 中的角色不允许。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重试。如果一直失败，归档它，再建一个。"
@@ -21957,23 +21933,11 @@ msgstr "2026年的赌注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每个智能体在云中运行时使用的账号。"
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "该账户已达到用量或支出上限，因此此请求已停止。请等待上限重置、请提供商或管理员提高上限，或切换到其他账户。"
-
 msgid "the active organization"
 msgstr "当前组织"
 
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "智能体可以借助 {displayName} 完成此操作。请安装并连接你的 {account} 账号。"
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "智能体可以借助 {displayName} 完成此操作。请安装以继续。"
-
-msgid "The agent can use {displayName} now."
-msgstr "智能体现在可以使用 {displayName} 了。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"
@@ -21990,17 +21954,8 @@ msgstr "智能体已退出登录"
 msgid "The agent lost this conversation"
 msgstr "智能体丢失了此对话"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "智能体需要你的 {account} 账号来处理此请求。"
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "智能体需要你的 {account} 账号才能在此请求中使用 {displayName}。"
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "智能体从工单一路负责到差异。人类审查结果，而不是击键过程。注意力从写代码转向定义工作和判断成果。一名工程师在隔离工作区里同时跑好几个智能体。"
-
-msgid "The agent picked up where it stopped."
-msgstr "智能体已从中断处继续。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "智能体会从上次运行停下的地方继续"
@@ -22643,9 +22598,6 @@ msgstr "此聊天较长，因此只显示最新部分。工作区启动后会完
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被删除，或你没有访问权限。"
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "此聊天需要 {name}。Paradev 可以为你安装，大约需要一分钟，Mac 上的其他内容不会改变。"
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "由于对话已在终端中继续，此聊天已停止。"
@@ -23419,9 +23371,6 @@ msgstr "试试其他搜索词或其他位置。"
 msgid "Try again"
 msgstr "重试"
 
-msgid "Try again to start this chat."
-msgstr "请重试以开始此聊天。"
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "请重试，或关闭此窗口并在聊天中点击“继续”。"
 
@@ -23458,11 +23407,11 @@ msgstr "可在“设置 → 通用”中重新打开。"
 msgid "Turn off"
 msgstr "关闭"
 
+msgid "Turn on"
+msgstr "开启"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "开启“允许通过中继远程访问本设备”"
-
-msgid "Turn on {displayName}"
-msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
@@ -23473,14 +23422,14 @@ msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在�
 msgid "turn the onboarding findings into a page"
 msgstr "把新手引导的调研结果做成页面"
 
+msgid "Turned off"
+msgstr "已关闭"
+
 msgid "Turned off because its files changed"
 msgstr "已关闭，因为其文件已更改"
 
 msgid "Turning on"
 msgstr "正在开启"
-
-msgid "Turning on {displayName}"
-msgstr "正在开启 {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24241,6 +24190,12 @@ msgstr "版本{version}现已可用"
 msgid "Version {version} is the latest version."
 msgstr "版本{version}已是最新版本。"
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "版本 {version} 太旧。聊天需要 {minVersion} 或更高版本。"
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "版本 {version} 太旧。请更新到 {minVersion} 或更高版本，然后重试。"
+
 msgid "Version Control"
 msgstr "版本控制"
 
@@ -24380,6 +24335,9 @@ msgstr "音量"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "请等待上限重置，或切换账号"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "启动智能体前等待工作区设置完成"
 
@@ -24400,11 +24358,11 @@ msgstr "过去一分钟内 {0}% 的时间在等待 CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "正在等待 {0} 和 {1}…"
 
-msgid "Waiting for {account}"
-msgstr "正在等待 {account}"
-
 msgid "Waiting for {name}…"
 msgstr "正在等待 {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "正在等待登录 {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "正在等待空位…"
@@ -25335,9 +25293,6 @@ msgstr "你受邀加入{organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "你的 {account} 连接已过期。请重新连接，以便智能体继续。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"

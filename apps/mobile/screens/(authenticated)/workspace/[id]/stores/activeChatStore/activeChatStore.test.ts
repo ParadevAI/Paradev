@@ -20,6 +20,7 @@ function chat(overrides: Partial<ActiveChat> = {}): ActiveChat {
 		configOptions: [],
 		selectConfigOption: noop,
 		queuePausedByShutdown: false,
+		queuePausedByRecovery: false,
 		queueControls: true,
 		selectMode: noop,
 		stop: noop,

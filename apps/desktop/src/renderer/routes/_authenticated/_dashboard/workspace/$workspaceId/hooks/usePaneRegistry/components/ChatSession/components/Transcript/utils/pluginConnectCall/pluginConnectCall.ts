@@ -3,21 +3,16 @@ import {
 	type PluginConnectRequest,
 	readPluginConnectRequest,
 } from "@superset/shared/plugins/connect-request";
+import { mcpToolOf } from "../mcpToolOf";
+import type { PluginPermissionFailure } from "../pluginPermissionFailures";
 
-const CLAUDE_MCP_TOOL = /^mcp__(.+?)__(.+)$/;
 const PARADEV_SERVERS: ReadonlySet<string> = new Set(["paradev", "superset"]);
 
 export interface PluginConnectCall {
 	server: string;
 	request: PluginConnectRequest | null;
-}
-
-function mcpTool(item: ToolCall): { server: string; tool: string } | null {
-	if (item.mcpServer) {
-		return { server: item.mcpServer.name, tool: item.mcpServer.tool };
-	}
-	const match = CLAUDE_MCP_TOOL.exec(item.toolName ?? "");
-	return match?.[1] && match[2] ? { server: match[1], tool: match[2] } : null;
+	/** The call failed because the plugin's login lacks a permission. */
+	permission?: PluginPermissionFailure;
 }
 
 function jsonText(item: ToolCall): unknown {
@@ -32,7 +27,7 @@ function jsonText(item: ToolCall): unknown {
 
 export function pluginConnectCall(item: ToolCall): PluginConnectCall | null {
 	if (item.status === "running") return null;
-	const tool = mcpTool(item);
+	const tool = mcpToolOf(item);
 	const raw = item.rawOutput as { structuredContent?: unknown } | undefined;
 	if (
 		tool &&

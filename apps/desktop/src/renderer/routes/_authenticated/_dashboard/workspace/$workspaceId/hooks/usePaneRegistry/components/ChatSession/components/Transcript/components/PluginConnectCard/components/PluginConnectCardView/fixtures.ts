@@ -1,4 +1,5 @@
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import type { PluginPermissionRequest } from "./types";
 
 const LINEAR_CONNECT_URL =
 	"https://api.paradev.sh/api/connectors/linear/connect?method=oauth2";
@@ -65,4 +66,38 @@ export const DISABLED: PluginConnectRequest = {
 	connectUrl: null,
 	reason: "disabled",
 	accounts: [],
+};
+
+export const MISSING_PERMISSION: PluginPermissionRequest = {
+	plugin: "autumn",
+	connector: "autumn_mcp",
+	connectorLabel: "Autumn",
+	connectUrl: null,
+	reason: "missing_permission",
+	accounts: [
+		{ connectionId: "conn-acme", label: "maya@acme.dev", connectUrl: null },
+	],
+	connectionId: "conn-acme",
+	grantedAt: null,
+	failedAt: 1_790_000_100_000,
+	scopes: ["migrations:read", "migrations:write"],
+	refused: false,
+	recovered: false,
+};
+
+export const PERMISSION_REFUSED: PluginPermissionRequest = {
+	...MISSING_PERMISSION,
+	grantedAt: 1_790_000_000_000,
+	refused: true,
+};
+
+export const LONG_PERMISSIONS: PluginPermissionRequest = {
+	...MISSING_PERMISSION,
+	plugin: "gmail",
+	connector: "google",
+	connectorLabel: "Google",
+	scopes: [
+		"https://www.googleapis.com/auth/gmail.settings.basic",
+		"https://www.googleapis.com/auth/calendar.events",
+	],
 };

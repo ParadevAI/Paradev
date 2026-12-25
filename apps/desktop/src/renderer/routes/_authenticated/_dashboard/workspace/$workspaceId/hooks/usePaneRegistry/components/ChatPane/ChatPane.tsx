@@ -276,11 +276,10 @@ export function ChatPane({
 						launchSessionId: _launched,
 						...rest
 					} = latest.current;
-					latest.current = {
-						...rest,
-						sessionId,
-						...(pendingPrompt ? { pendingPrompt } : {}),
-					};
+					const resumed = { ...rest, sessionId };
+					latest.current = pendingPrompt
+						? prependChatPrompts(resumed, [pendingPrompt])
+						: resumed;
 					ctx.actions.updateData(latest.current);
 				}}
 				onOpenDiff={openDiff}

@@ -131,6 +131,7 @@ export function TurnGroupSection({
 						lastReply={lastReply}
 						harness={harness}
 						item={row.item}
+						latest={row.latest}
 						onFork={onFork}
 						onRespond={onRespond}
 						pagesShownEarlier={row.pagesShownEarlier}

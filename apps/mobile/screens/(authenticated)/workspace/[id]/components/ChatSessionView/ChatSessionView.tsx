@@ -254,6 +254,7 @@ export const ChatSessionView = forwardRef<
 	const queuePausedByLimit =
 		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
+	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
@@ -431,6 +432,7 @@ export const ChatSessionView = forwardRef<
 			queuePaused,
 			queuePausedByLimit,
 			queuePausedByShutdown,
+			queuePausedByRecovery,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
 			selectConfigOption: (configId, value) =>
@@ -456,6 +458,7 @@ export const ChatSessionView = forwardRef<
 		queuePaused,
 		queuePausedByLimit,
 		queuePausedByShutdown,
+		queuePausedByRecovery,
 		queueControls,
 	]);
 	useEffect(

@@ -57,10 +57,23 @@ export const CopiedMarkdown: Story = {
 			expect(canvas.getByRole("button", { name: "Copied" })).toBeVisible(),
 		);
 		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toBeVisible();
 		await expect(writeText).toHaveBeenCalledWith(
 			expect.stringContaining("| apps/desktop |"),
+		);
+	},
+};
+
+export const FormatMenu: Story = {
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Choose copy format" }),
+		);
+		await waitFor(() =>
+			expect(
+				within(document.body).getByRole("menuitem", { name: "Copy as CSV" }),
+			).toBeVisible(),
 		);
 	},
 };
@@ -71,7 +84,12 @@ export const CsvQuotesCells: Story = {
 			undefined,
 		);
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Copy as CSV" }),
+			within(canvasElement).getByRole("button", { name: "Choose copy format" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Copy as CSV",
+			}),
 		);
 		await expect(writeText).toHaveBeenCalledWith(
 			expect.stringContaining('"2 failed, with ""quotes"""'),
@@ -86,7 +104,9 @@ export const CopyFailed: Story = {
 		);
 		spyOn(console, "error").mockImplementation(() => {});
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Copy as CSV" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Copy as Markdown" }),
+		);
 		await expect(
 			await canvas.findByRole("button", { name: "Copy failed" }),
 		).toBeVisible();

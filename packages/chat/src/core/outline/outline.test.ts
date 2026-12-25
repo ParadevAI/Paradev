@@ -55,6 +55,21 @@ describe("outline", () => {
 		expect(restored.cursor).toEqual({ epoch: 1, seq: 9 });
 	});
 
+	test("keeps a missing permission of a plugin call, not the rest of its text", () => {
+		const marker = "[paradev:missing-permission connection=c1 grant=7 at=9]";
+		const failed: ToolCall = {
+			...toolCall,
+			content: [{ type: "text", text: `Lacks access. ${marker} long body` }],
+		};
+		const [stored] = outlineSnapshot({
+			...snapshot,
+			items: new Map([[failed.id, { item: failed, turnId: "t1" }]]),
+		}).items;
+		expect((stored?.item as ToolCall).content).toEqual([
+			{ type: "text", text: marker },
+		]);
+	});
+
 	test("fills a body only while the row still waits for one", () => {
 		const outlined = snapshotFromOutline(outlineSnapshot(snapshot));
 		const filled = withItemBodies(outlined, [{ item: toolCall, turnId: "t1" }]);

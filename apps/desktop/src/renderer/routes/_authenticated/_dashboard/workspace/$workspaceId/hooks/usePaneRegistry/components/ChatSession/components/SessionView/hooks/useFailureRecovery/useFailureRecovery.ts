@@ -1,5 +1,12 @@
+import { useLingui } from "@lingui/react/macro";
+import type { SessionClient } from "@superset/chat/client";
 import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { SessionConfigOption, UserContent } from "@superset/chat/protocol";
+import type {
+	Cursor,
+	SessionConfigOption,
+	UserContent,
+} from "@superset/chat/protocol";
+import { toast } from "@superset/ui/sonner";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
 	AgentSignIn,
@@ -9,7 +16,43 @@ import type { AccountSwitch } from "../../../UsageAccountMenu";
 
 const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
+async function needsRestart(client: SessionClient, lostTurnId?: string) {
+	const { live, session } = await client.getSession();
+	if (!live || session?.status === "dead") return true;
+	if (!lostTurnId || session?.status !== "idle") return false;
+	// Older hosts report an idle adapter even after Claude has dropped its session.
+	let before: Cursor | undefined;
+	let foundFailure = false;
+	do {
+		const history = await client.getItems({
+			limit: 100,
+			...(before ? { before } : {}),
+		});
+		if (!history.ok) return true;
+		for (const { event } of history.envelopes.toReversed()) {
+			// A replacement carries the failed turn without running it again.
+			if (event.type === "session" && event.session.status === "starting")
+				return false;
+			if (event.type === "turn") {
+				if (event.turn.id !== lostTurnId) return false;
+				if (event.turn.status === "running") return true;
+				foundFailure = true;
+			}
+			if (
+				foundFailure &&
+				event.type === "item" &&
+				event.turnId === lostTurnId &&
+				event.item.kind === "user_message"
+			)
+				return true;
+		}
+		before = history.nextBefore ?? undefined;
+	} while (before);
+	return false;
+}
+
 export function useFailureRecovery({
+	client,
 	accountSwitch,
 	blocked,
 	canSwitchAgent = false,
@@ -24,6 +67,7 @@ export function useFailureRecovery({
 	sendPrompt,
 	setConfigOption,
 }: {
+	client?: SessionClient;
 	accountSwitch?: AccountSwitch | undefined;
 	blocked: boolean;
 	canSwitchAgent?: boolean;
@@ -32,8 +76,10 @@ export function useFailureRecovery({
 	openAgentSettings?: () => void;
 	agentSignIn?: AgentSignIn;
 	/** Resent after a restart for a sign-in: the agent never ran it. */
-	lastPrompt?: string;
-	onRestartAndContinue?: ((prompt: string) => Promise<boolean>) | undefined;
+	lastPrompt?: UserContent[];
+	onRestartAndContinue?:
+		| ((prompt: UserContent[]) => Promise<boolean>)
+		| undefined;
 	onStartNewChat?: (() => Promise<boolean>) | undefined;
 	openModelPicker: () => void;
 	sendPrompt: (content: UserContent[]) => unknown;
@@ -43,6 +89,7 @@ export function useFailureRecovery({
 		options?: { confirm?: boolean },
 	) => Promise<void>;
 }) {
+	const { t } = useLingui();
 	const continueAfterModelPick = useRef(false);
 	const [dismissed, setDismissedSet] = useState<ReadonlySet<string>>(
 		() => new Set(),
@@ -50,6 +97,28 @@ export function useFailureRecovery({
 	const continueTask = useCallback(() => {
 		sendPrompt(CONTINUE);
 	}, [sendPrompt]);
+
+	const continueAfterFailure = useCallback(
+		async (lostTurnId?: string) => {
+			const prompt = lostTurnId && lastPrompt ? lastPrompt : CONTINUE;
+			try {
+				if (
+					client &&
+					onRestartAndContinue &&
+					(await needsRestart(client, lostTurnId))
+				) {
+					return await onRestartAndContinue(prompt);
+				}
+				sendPrompt(prompt);
+				return true;
+			} catch (error) {
+				console.warn("[chat] could not continue the conversation", error);
+				toast.error(t({ message: "Couldn't reach this workspace's chat." }));
+				return false;
+			}
+		},
+		[client, lastPrompt, onRestartAndContinue, sendPrompt, t],
+	);
 
 	const onSetConfigOption = useCallback(
 		(configId: string, value: string) => {
@@ -91,6 +160,7 @@ export function useFailureRecovery({
 		() => ({
 			blocked,
 			continueTask,
+			...(onRestartAndContinue && client ? { continueAfterFailure } : {}),
 			...(canChangeModel
 				? {
 						changeModel: () => {
@@ -102,7 +172,7 @@ export function useFailureRecovery({
 			...(onRestartAndContinue
 				? {
 						restartAndContinue: () =>
-							onRestartAndContinue(lastPrompt ?? CONTINUE_PROMPT),
+							onRestartAndContinue(lastPrompt ?? CONTINUE),
 					}
 				: {}),
 			...(onStartNewChat ? { startNewChat: onStartNewChat } : {}),
@@ -115,6 +185,8 @@ export function useFailureRecovery({
 		[
 			blocked,
 			continueTask,
+			client,
+			continueAfterFailure,
 			canChangeModel,
 			openModelPicker,
 			onRestartAndContinue,

@@ -1,0 +1,43 @@
+.comment-md-table {
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+}
+
+.comment-md-table table {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: 12px;
+	white-space: normal;
+	overflow-wrap: break-word;
+	word-break: normal;
+}
+
+.comment-md-table th,
+.comment-md-table td {
+	border: 1px solid var(--border);
+	padding: 0.25rem 0.5rem;
+	text-align: left;
+}
+
+.comment-md-table th {
+	background: var(--muted);
+	font-weight: 600;
+}
+
+.comment-md-table :is(th, td):has(code) {
+	max-width: none;
+}
+
+.comment-md-table :not(pre) > code {
+	white-space: nowrap;
+	overflow-wrap: normal;
+}
+
+.comment-md-table :is(th, td) img {
+	display: inline-block;
+	max-width: 20rem;
+	vertical-align: middle;
+}
