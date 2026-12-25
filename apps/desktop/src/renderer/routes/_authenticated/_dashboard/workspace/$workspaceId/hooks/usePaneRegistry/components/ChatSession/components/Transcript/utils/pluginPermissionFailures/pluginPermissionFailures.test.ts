@@ -290,6 +290,29 @@ describe("pluginPermissionFailures", () => {
 		expect(failures.get("a")?.[0]?.resumed).toBe(true);
 	});
 
+	test("carrying a failed turn across a restart does not redeliver its Continue", () => {
+		const failure = failedCall("a", FIRST_LOGIN, [], {
+			startedAtMs: 150,
+			completedAtMs: 200,
+		});
+		const message: UserMessage = {
+			id: "continue",
+			kind: "user_message",
+			startedAtMs: 100,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const failures = pluginPermissionFailures({
+			items: itemsOf(["t1", message], ["t1", failure]),
+			turns: new Map([
+				[
+					"t1",
+					{ id: "t1", status: "failed", startedAtMs: 300, completedAtMs: 300 },
+				],
+			]),
+		});
+		expect(failures.get("a")?.[0]?.resumed).toBe(false);
+	});
+
 	test("reads the JSON text a Codex chat keeps of a result", () => {
 		const claude = failedCall("a", null, ["plans:write"]);
 		const failures = failuresOf([

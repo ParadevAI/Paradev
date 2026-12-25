@@ -63,7 +63,8 @@ export function pluginPermissionFailures({
 	const lastFailed = new Map<PluginPermissionFailure, Map<string, number>>();
 	const lastWorked = new Map<string, number>();
 	const lastStarted = new Map<string, number>();
-	let lastContinue = 0;
+	const continues = new Map<string, number>();
+	const firstTool = new Map<string, number>();
 	for (const { item, turnId } of items.values()) {
 		if (item.kind === "user_message") {
 			const message = item as UserMessage;
@@ -72,17 +73,19 @@ export function pluginPermissionFailures({
 				!message.discarded &&
 				isContinuePrompt(message.content)
 			) {
-				// A delivered queue entry keeps the time it was written.
-				lastContinue = Math.max(
-					lastContinue,
-					message.startedAtMs,
-					turns.get(turnId)?.startedAtMs ?? 0,
+				continues.set(
+					turnId,
+					Math.max(continues.get(turnId) ?? 0, message.startedAtMs),
 				);
 			}
 			continue;
 		}
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
+		firstTool.set(
+			turnId,
+			Math.min(firstTool.get(turnId) ?? Infinity, call.startedAtMs),
+		);
 		const called = mcpToolOf(call);
 		const tool = call.status === "running" ? null : called;
 		const missing = tool && missingPermissionOf(call);
@@ -129,6 +132,16 @@ export function pluginPermissionFailures({
 		if (missing.scopes.length === 0) unnamed.add(failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);
+	}
+	let lastContinue = 0;
+	for (const [turnId, sentAt] of continues) {
+		// Queued prompts keep their enqueue time. A restart can move the turn start past its own tools.
+		const started = turns.get(turnId)?.startedAtMs ?? sentAt;
+		lastContinue = Math.max(
+			lastContinue,
+			sentAt,
+			Math.min(started, firstTool.get(turnId) ?? started),
+		);
 	}
 	// Last, because calls stay in the order they started, not the order they failed.
 	const failures = [...byTurn.values()];
