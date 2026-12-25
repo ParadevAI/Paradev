@@ -55,10 +55,10 @@ function jsonMcpServersStale(
 	}
 	const wrong = Object.entries(desired)
 		.filter(([name, config]) => {
-			if (!(name in current)) return true;
+			if (!Object.hasOwn(current, name)) return true;
 			// Only ours is ours to correct. A value we did not write belongs to the
 			// user, and the sync leaves it alone — so it is not stale, it is theirs.
-			const ours = tracked[name];
+			const ours = Object.hasOwn(tracked, name) ? tracked[name] : undefined;
 			if (ours === undefined) return false;
 			return (
 				hashMcpServerValue(current[name]) !==
@@ -69,7 +69,7 @@ function jsonMcpServersStale(
 	// An entry we wrote that the desired set no longer names has to come out,
 	// or a plugin uninstalled on the account keeps its server for good.
 	const removed = Object.keys(tracked).filter(
-		(name) => !(name in desired) && name in current,
+		(name) => !Object.hasOwn(desired, name) && Object.hasOwn(current, name),
 	);
 	return [...wrong, ...removed];
 }
@@ -97,7 +97,10 @@ function codexStale(
 			: [
 					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
 				].map((match) => match[1] as string);
-	return [...missing, ...managed.filter((name) => !(name in desired))];
+	return [
+		...missing,
+		...managed.filter((name) => !Object.hasOwn(desired, name)),
+	];
 }
 
 /**
