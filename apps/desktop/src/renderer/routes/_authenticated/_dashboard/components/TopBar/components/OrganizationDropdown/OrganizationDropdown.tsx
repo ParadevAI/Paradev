@@ -15,12 +15,14 @@ import {
 import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { FiUsers } from "react-icons/fi";
 import {
 	HiCheck,
 	HiOutlineArrowRightOnRectangle,
 	HiOutlineArrowsRightLeft,
 	HiOutlineCog6Tooth,
 	HiOutlinePlus,
+	HiOutlineWindow,
 } from "react-icons/hi2";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { useSignOut } from "renderer/hooks/useSignOut";
@@ -29,7 +31,7 @@ import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
-import { MoreSubMenu } from "./components/MoreSubMenu";
+import { HelpSubMenu } from "./components/HelpSubMenu";
 import {
 	OrganizationDropdownTrigger,
 	type OrganizationDropdownVariant,
@@ -118,21 +120,34 @@ export function OrganizationDropdown({
 					}
 				>
 					<PlanActions planLabel={isReady ? planLabel : null} />
-					<DropdownMenuSeparator />
+					{variant === "rail" && (
+						<>
+							<DropdownMenuItem
+								onSelect={() => navigate({ to: "/settings/account" })}
+							>
+								<HiOutlineCog6Tooth className="h-4 w-4" />
+								<span>
+									<Trans>Settings</Trans>
+								</span>
+								{settingsShortcut !== "Unassigned" && (
+									<DropdownMenuShortcut>
+										{settingsShortcut}
+									</DropdownMenuShortcut>
+								)}
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+						</>
+					)}
+
+					{/* Organization */}
 					<DropdownMenuItem
-						onSelect={() => navigate({ to: "/settings/account" })}
+						onSelect={() => navigate({ to: "/settings/organization" })}
 					>
-						<HiOutlineCog6Tooth />
-						<Trans>Settings</Trans>
-						{settingsShortcut !== "Unassigned" && (
-							<DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut>
-						)}
+						<FiUsers className="h-4 w-4" />
+						<span>
+							<Trans>Manage members</Trans>
+						</span>
 					</DropdownMenuItem>
-					<MoreSubMenu
-						onNewWindow={() => openNewWindow.mutate()}
-						onSubmitPrompt={() => setSubmitPromptOpen(true)}
-					/>
-					<DropdownMenuSeparator />
 					{organizations && organizations.length > 0 && (
 						<DropdownMenuSub>
 							<DropdownMenuSubTrigger className="gap-2">
@@ -180,6 +195,18 @@ export function OrganizationDropdown({
 						</DropdownMenuSub>
 					)}
 
+					<DropdownMenuItem onSelect={() => openNewWindow.mutate()}>
+						<HiOutlineWindow className="h-4 w-4" />
+						<span>
+							<Trans>New window</Trans>
+						</span>
+					</DropdownMenuItem>
+
+					<HelpSubMenu onSubmitPrompt={() => setSubmitPromptOpen(true)} />
+
+					<DropdownMenuSeparator />
+
+					{/* Account */}
 					<DropdownMenuItem onSelect={handleSignOut} className="gap-2">
 						<HiOutlineArrowRightOnRectangle className="h-4 w-4" />
 						<span>

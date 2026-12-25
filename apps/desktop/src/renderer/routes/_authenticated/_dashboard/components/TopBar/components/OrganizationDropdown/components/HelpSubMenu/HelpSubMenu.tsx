@@ -10,13 +10,11 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { useNavigate } from "@tanstack/react-router";
 import { FaDiscord, FaGithub, FaXTwitter } from "react-icons/fa6";
-import { FiUsers } from "react-icons/fi";
 import {
 	HiOutlineBookOpen,
 	HiOutlineChatBubbleLeftRight,
-	HiOutlineEllipsisHorizontal,
 	HiOutlineEnvelope,
-	HiOutlineWindow,
+	HiOutlineQuestionMarkCircle,
 } from "react-icons/hi2";
 import { IoBugOutline } from "react-icons/io5";
 import { LuKeyboard, LuMegaphone } from "react-icons/lu";
@@ -26,12 +24,11 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 
 import { useGettingStartedStore } from "renderer/stores/getting-started";
 
-interface MoreSubMenuProps {
+interface HelpSubMenuProps {
 	onSubmitPrompt: () => void;
-	onNewWindow: () => void;
 }
 
-export function MoreSubMenu({ onSubmitPrompt, onNewWindow }: MoreSubMenuProps) {
+export function HelpSubMenu({ onSubmitPrompt }: HelpSubMenuProps) {
 	const navigate = useNavigate();
 	const { plan, isReady } = useCurrentPlan();
 	const shortcutsHotkey = useHotkeyDisplay("SHOW_HOTKEYS").text;
@@ -44,22 +41,12 @@ export function MoreSubMenu({ onSubmitPrompt, onNewWindow }: MoreSubMenuProps) {
 	return (
 		<DropdownMenuSub>
 			<DropdownMenuSubTrigger>
-				<HiOutlineEllipsisHorizontal className="h-4 w-4" />
+				<HiOutlineQuestionMarkCircle className="h-4 w-4" />
 				<span>
-					<Trans>More</Trans>
+					<Trans>Help</Trans>
 				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent className="w-56">
-				<DropdownMenuItem onSelect={onNewWindow}>
-					<HiOutlineWindow />
-					<Trans>New window</Trans>
-				</DropdownMenuItem>
-				<DropdownMenuItem
-					onSelect={() => navigate({ to: "/settings/organization" })}
-				>
-					<FiUsers />
-					<Trans>Manage members</Trans>
-				</DropdownMenuItem>
 				{isReady && isPaidPlanTier(plan) && (
 					<DropdownMenuItem
 						onSelect={() => useGettingStartedStore.getState().show()}
