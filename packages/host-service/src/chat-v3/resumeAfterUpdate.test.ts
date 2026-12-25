@@ -244,4 +244,64 @@ describe("chats a quit cut off", () => {
 			}),
 		]);
 	});
+
+	test("tracks resumed sessions as pending until the agent starts", () => {
+		const markerPath = markerIn({ requestedAt: 1_000 });
+		const { runtime } = fakeRuntime([UNFINISHED]);
+
+		recordUnfinishedChats(runtime, markerPath);
+		const result = resumeUnfinishedChats({
+			markerPath,
+			runtime: () => runtime,
+			resolveCwd: (scopeId) => `/worktrees/${scopeId}`,
+			now: 2_000,
+		});
+
+		expect(result.resumed).toBe(1);
+		expect(result.offer).toEqual([]);
+		expect(result.pendingResumes).toEqual([
+			{
+				newSessionId: "chat-2",
+				chat: expect.objectContaining({
+					sessionId: "chat-1",
+					interrupted: true,
+					prompts: [[{ type: "text", text: "queued" }]],
+				}),
+			},
+		]);
+	});
+
+	test("wraps resumeSession with aroundResume before lifecycle hooks run", () => {
+		const markerPath = markerIn({ requestedAt: 1_000 });
+		const events: string[] = [];
+		const { runtime } = fakeRuntime([UNFINISHED]);
+		const origResume = runtime.commands.resumeSession;
+		runtime.commands.resumeSession = (input) => {
+			events.push(`resumeSession:${input.sourceSessionId}`);
+			return origResume(input);
+		};
+
+		recordUnfinishedChats(runtime, markerPath);
+		const result = resumeUnfinishedChats({
+			markerPath,
+			runtime: () => runtime,
+			resolveCwd: (scopeId) => `/worktrees/${scopeId}`,
+			now: 2_000,
+			aroundResume: (chat, run) => {
+				events.push(`enter:${chat.sessionId}`);
+				try {
+					return run();
+				} finally {
+					events.push(`exit:${chat.sessionId}`);
+				}
+			},
+		});
+
+		expect(result.resumed).toBe(1);
+		expect(events).toEqual([
+			"enter:chat-1",
+			"resumeSession:chat-1",
+			"exit:chat-1",
+		]);
+	});
 });
