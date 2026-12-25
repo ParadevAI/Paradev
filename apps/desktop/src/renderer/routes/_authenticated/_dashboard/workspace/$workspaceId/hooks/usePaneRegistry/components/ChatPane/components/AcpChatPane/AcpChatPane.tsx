@@ -783,6 +783,23 @@ export function AcpChatPane({
 			return;
 		}
 		if (replacementState?.live && status !== "starting") {
+			const reopened = replacementState.session?.harnessSessionId;
+			if (
+				continueAfterRestart.current &&
+				agentSessionId &&
+				reopened &&
+				reopened !== agentSessionId
+			) {
+				recoveryInFlight.current = false;
+				releaseReplacement();
+				setFailure(
+					t({ message: "The agent stopped while resuming the conversation." }),
+				);
+				void wiring.transport
+					.closeSession({ sessionId: replacement })
+					.catch(() => undefined);
+				return;
+			}
 			if (warmed.current?.sessionId !== replacement) {
 				warmed.current = {
 					sessionId: replacement,
@@ -800,6 +817,7 @@ export function AcpChatPane({
 	}, [
 		replacement,
 		replacementState,
+		agentSessionId,
 		queryClient,
 		hostUrl,
 		sessionId,

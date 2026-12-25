@@ -201,6 +201,16 @@ export function sessionsTitled<Row extends { title: string | null }>(
 		: rows;
 }
 
+function savedQueue(snapshot: SessionSnapshot): CarriedSession["queued"] {
+	return deriveQueuedPrompts(snapshot)
+		.sort((a, b) => a.startedAtMs - b.startedAtMs)
+		.filter((item) => !isContinuePrompt(item.content))
+		.flatMap((item) => {
+			const stored = snapshot.items.get(item.id);
+			return stored ? [{ item, turnId: stored.turnId }] : [];
+		});
+}
+
 function carriedFrom(
 	snapshot: SessionSnapshot,
 	harness: string,
@@ -219,10 +229,6 @@ function carriedFrom(
 		)
 			hiddenStopKeys.add(replayKey(item.id));
 	}
-	const queued = deriveQueuedPrompts(snapshot)
-		.sort((a, b) => a.startedAtMs - b.startedAtMs)
-		.map((message) => message.content)
-		.filter((content) => !isContinuePrompt(content));
 	const last = deriveTimeline(snapshot).at(-1);
 	const turn = failedLastTurn(last);
 	return {
@@ -232,7 +238,7 @@ function carriedFrom(
 			: undefined,
 		canceledToolIds,
 		hiddenStopKeys,
-		queued,
+		queued: savedQueue(snapshot),
 	};
 }
 
@@ -799,10 +805,21 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!selections.modeId && parsed.fallbackModeId) {
 					selections.modeId = parsed.fallbackModeId;
 				}
-				const carried = replay?.ok
-					? carriedFrom(replay.snapshot, parsed.harness)
-					: null;
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
+				const source =
+					replay?.ok &&
+					replacedRow?.harness === parsed.harness &&
+					(replacedRow.agentConfigId ?? null) === agentConfigId
+						? carriedFrom(replay.snapshot, parsed.harness)
+						: null;
+				const sameConversation =
+					replacedRow?.harnessSessionId === harnessSessionId;
+				const carried =
+					sameConversation ||
+					(!replacedRow?.harnessSessionId &&
+						!sessionFailureKind(source?.turn?.error))
+						? source
+						: null;
 				const terminalId =
 					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
 				const sessionId =
@@ -849,7 +866,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						}
 					});
 				}
-				if (carried) options.live.require(sessionId).carryFrom(carried);
+				if (carried && replaced) {
+					options.live.require(sessionId).carryFrom(carried, replaced);
+				}
 				if (resumed) sendPending(resumed, sessionId);
 				retireStopped(launched ? [...sharing, launched] : sharing, sessionId);
 				return { sessionId, epoch: opened.epoch };
@@ -910,6 +929,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const selections = replay.ok
 				? sessionSelections(replay.snapshot.session)
 				: {};
+			const recovering =
+				replay.ok &&
+				Array.from(replay.snapshot.turns.values()).some((turn) =>
+					sessionFailureKind(turn.error),
+				);
 			const opened = options.journal.open({
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
@@ -940,15 +964,21 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				resume: {
 					harnessSessionId: input.harnessSessionId,
 					quiet: true,
-					...(replay.ok &&
-					Array.from(replay.snapshot.turns.values()).some((turn) =>
-						sessionFailureKind(turn.error),
-					)
-						? { requireHistory: true }
-						: {}),
+					...(recovering ? { requireHistory: true } : {}),
 				},
 				terminalId: input.terminalId,
 			});
+			if (
+				replay.ok &&
+				recovering &&
+				session.harnessSessionId === input.harnessSessionId &&
+				runsConfig(input.sessionId, input.agentConfigId) &&
+				!heldForRelaunch.has(input.sessionId)
+			) {
+				const queue = savedQueue(replay.snapshot);
+				if (queue.length)
+					options.live.require(input.sessionId).restoreQueue(queue);
+			}
 			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
 		},

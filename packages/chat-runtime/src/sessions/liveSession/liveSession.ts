@@ -3,6 +3,7 @@ import {
 	type ChatSelections,
 	CONTINUE_PROMPT,
 	sessionSelections,
+	userMessageText,
 	userStopOf,
 	withoutWaitingContinues,
 } from "@superset/chat/core";
@@ -84,7 +85,7 @@ export type CarriedSession = {
 	/** `replayKey`s of the stop notes the replaced session hid. */
 	hiddenStopKeys: ReadonlySet<string>;
 	/** Prompts still waiting in its queue, oldest first. */
-	queued: UserContent[][];
+	queued: { item: UserMessage; turnId: string }[];
 };
 
 /**
@@ -117,6 +118,15 @@ type PendingPrompt = {
 	/** The worktree snapshot taken just before the prompt was sent. */
 	before?: string | null;
 };
+
+function matchesReplay(replayed: UserMessage, original: UserMessage) {
+	if (
+		replayed.content.every((part) => part.type === "text") &&
+		original.content.every((part) => part.type === "text")
+	)
+		return userMessageText(replayed, "") === userMessageText(original, "");
+	return JSON.stringify(replayed.content) === JSON.stringify(original.content);
+}
 
 function withoutQueued(item: UserMessage): UserMessage {
 	const next = { ...item };
@@ -154,6 +164,11 @@ export class LiveSession {
 	private heldUntilStarted: UserContent[][] = [];
 	private heldPaused: UserContent[][] = [];
 	private recoveringQueue = false;
+	private restoredQueue: CarriedSession["queued"] = [];
+	private queueSource: {
+		sessionId: string;
+		queued: CarriedSession["queued"];
+	} | null = null;
 	private onHeldReleased: (() => void) | null = null;
 	private carriedFailure: Turn | null = null;
 	private unanswered: UserMessage | undefined;
@@ -329,16 +344,25 @@ export class LiveSession {
 	 * this one replaces. Its replay reports commands Paradev stopped as failed,
 	 * and replays the stop notes a shutdown made the agent write.
 	 */
-	carryFrom(replaced: CarriedSession): void {
+	carryFrom(replaced: CarriedSession, sourceId: string): void {
 		this.carriedCanceledToolIds = replaced.canceledToolIds;
 		this.hiddenStopKeys = replaced.hiddenStopKeys;
 		this.unanswered = replaced.unanswered;
 		if (replaced.turn) this.carryFailedTurn(replaced.turn);
 		if (replaced.queued.length === 0) return;
 		this.recoveringQueue = !!sessionFailureKind(replaced.turn?.error);
-		this.carriedQueue = [...replaced.queued];
+		if (this.recoveringQueue)
+			this.queueSource = { sessionId: sourceId, queued: replaced.queued };
+		this.carriedQueue = replaced.queued.map(({ item }) => item.content);
 		this.carriedPrompts += replaced.queued.length;
-		this.heldPaused.push(...replaced.queued);
+		this.heldPaused.push(...this.carriedQueue);
+		this.releaseHeldPrompts();
+	}
+
+	restoreQueue(queued: CarriedSession["queued"]): void {
+		this.restoredQueue = queued;
+		this.recoveringQueue = true;
+		this.carriedPrompts += queued.length;
 		this.releaseHeldPrompts();
 	}
 
@@ -798,8 +822,7 @@ export class LiveSession {
 				if (this.unanswered && event.item.kind !== "notice") {
 					this.replayedPromptId =
 						event.item.kind === "user_message" &&
-						JSON.stringify(event.item.content) ===
-							JSON.stringify(this.unanswered.content)
+						matchesReplay(event.item as UserMessage, this.unanswered)
 							? event.item.id
 							: undefined;
 				}
@@ -994,8 +1017,26 @@ export class LiveSession {
 		if (first) this.deliver(first);
 		else if (idle) this.deliverNextQueued();
 		onReleased?.();
-		if (paused.length === 0) return;
 		this.queue.push(...paused.map((content) => this.queuedPrompt(content)));
+		if (this.queueSource) {
+			const { sessionId, queued } = this.queueSource;
+			this.queueSource = null;
+			for (const { item, turnId } of queued) {
+				this.options.journal.append(sessionId, {
+					type: "item",
+					turnId,
+					item: { ...withoutQueued(item), discarded: true },
+				});
+			}
+		}
+		if (paused.length === 0 && this.restoredQueue.length === 0) return;
+		for (const { item, turnId } of this.restoredQueue.splice(0))
+			this.queue.push({
+				item,
+				turnId,
+				content: item.content,
+				seq: ++this.sent,
+			});
 		if (!this.queuePaused) {
 			this.queuePaused = true;
 			this.emitSession({
@@ -1315,6 +1356,7 @@ export class LiveSession {
 
 	private emitSession(partial: Partial<SessionState>): void {
 		const merged: SessionState = { ...this.sessionState, ...partial };
+		if (merged.status === "dead") merged.queueControls = false;
 		const status =
 			this.hasPendingWork() && merged.status !== "awaiting_input"
 				? "running"

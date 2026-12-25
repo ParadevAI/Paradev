@@ -205,6 +205,31 @@ test("Continue reopens a lost conversation even if the old host reports it as id
 	expect(host.callsTo("prompt")).toHaveLength(0);
 });
 
+test("Continue never sends the request to a blank conversation returned by an older host", async () => {
+	lostConversation(UPLOAD);
+	for (let i = 1; i <= 3; i++)
+		host.setSession(`created-${i}`, {
+			live: true,
+			session: {
+				id: `created-${i}`,
+				status: "idle",
+				harnessSessionId: "fresh",
+			},
+		});
+	const { view, events } = open({ recoveryDelayMs: 1 });
+	const button = await view.findByRole("button", { name: "Continue" });
+	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+	host.setSession(CHAT_ID, chat({ live: false }));
+	fireEvent.click(button);
+	await waitFor(() => expect(host.callsTo("createSession")).toHaveLength(3));
+	await view.findByRole("button", { name: "Retry recovery" });
+	expect(events.created).toEqual([]);
+	expect(host.callsTo("prompt")).toHaveLength(0);
+	await waitFor(() =>
+		expect(calledFor("closeSession", "created-3")).toBe(true),
+	);
+});
+
 test("three failed resumes stop automatic recovery until the user retries", async () => {
 	lostConversation();
 	for (let i = 1; i <= 3; i++)
@@ -218,6 +243,7 @@ test("three failed resumes stop automatic recovery until the user retries", asyn
 	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
 	host.setSession(CHAT_ID, chat({ live: false }));
 	fireEvent.click(button);
+	await waitFor(() => expect(host.callsTo("createSession")).toHaveLength(3));
 	await view.findByRole("button", { name: "Retry recovery" });
 	await afterAnotherCheck();
 	expect(host.callsTo("createSession")).toHaveLength(3);
@@ -241,6 +267,7 @@ test("a missing replacement uses up an attempt without receiving the pending pro
 	const button = await view.findByRole("button", { name: "Continue" });
 	await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
 	fireEvent.click(button);
+	await waitFor(() => expect(host.callsTo("createSession")).toHaveLength(3));
 	await view.findByRole("button", { name: "Retry recovery" });
 	await waitFor(() =>
 		expect(calledFor("closeSession", "created-3")).toBe(true),
