@@ -1,4 +1,8 @@
-import { getAgentEfforts } from "@superset/shared/agent-models";
+import {
+	chatLaunchPresetId,
+	getAgentEfforts,
+	resolveAgentLaunchPresetId,
+} from "@superset/shared/agent-models";
 import { isRetiredAgentPreset } from "@superset/shared/host-agent-presets";
 import { z } from "zod";
 import { ToolError } from "../../errors";
@@ -42,15 +46,19 @@ export const agentsModels = defineOperation({
 		const configs = (await host.settings.agentConfigs.list.query()).filter(
 			(config) => !isRetiredAgentPreset(config.presetId),
 		);
-		const presetId = configs.find(
+		const config = configs.find(
 			(config) => config.id === input.agent || config.presetId === input.agent,
-		)?.presetId;
-		if (!presetId) {
+		);
+		if (!config) {
 			const known = [...new Set(configs.map((config) => config.presetId))];
 			throw new ToolError(
 				`No agent "${input.agent}" on this host. Configured agents: ${known.join(", ")}.`,
 			);
 		}
+		const presetId =
+			surface === "chat"
+				? chatLaunchPresetId(config)
+				: resolveAgentLaunchPresetId(config.presetId, config.command);
 		const catalog = await host.agents.models.query({
 			agent: input.agent,
 			surface,

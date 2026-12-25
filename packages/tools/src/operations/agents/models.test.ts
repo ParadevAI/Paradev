@@ -4,12 +4,16 @@ import { createHostClient } from "../../links";
 import { agentsModels } from "./models";
 
 const CONFIG_ID = "00000000-0000-4000-8000-000000000001";
+const CUSTOM_ID = "00000000-0000-4000-8000-000000000002";
 
 function setup(experimentalChat: boolean) {
 	let modelsInput: unknown;
 	const host = createHostClient(async (path, _type, input) => {
 		if (path === "settings.agentConfigs.list") {
-			return [{ id: CONFIG_ID, presetId: "claude" }];
+			return [
+				{ id: CONFIG_ID, presetId: "claude", command: "claude" },
+				{ id: CUSTOM_ID, presetId: "custom-work", command: "claude" },
+			];
 		}
 		modelsInput = input;
 		return {
@@ -76,13 +80,32 @@ test("asks the host for the surface the chat setting picks unless one is given",
 	});
 });
 
+test("reads efforts as the agent a custom chat instance launches", async () => {
+	const { ctx } = setup(false);
+
+	const chat = await agentsModels.run(
+		{ hostId: "host-1", agent: CUSTOM_ID, surface: "chat" },
+		ctx,
+	);
+	const terminal = await agentsModels.run(
+		{ hostId: "host-1", agent: CUSTOM_ID, surface: "terminal" },
+		ctx,
+	);
+
+	expect(chat.models.map((model) => model.efforts)).toEqual([
+		["low", "medium", "high", "xhigh", "max"],
+		["low"],
+	]);
+	expect(terminal.models.map((model) => model.efforts)).toEqual([[], []]);
+});
+
 test("rejects an agent the host has not configured", async () => {
 	const { ctx, modelsInput } = setup(false);
 
 	await expect(
 		agentsModels.run({ hostId: "host-1", agent: "cluade" }, ctx),
 	).rejects.toThrow(
-		'No agent "cluade" on this host. Configured agents: claude.',
+		'No agent "cluade" on this host. Configured agents: claude, custom-work.',
 	);
 	expect(modelsInput()).toBeUndefined();
 });

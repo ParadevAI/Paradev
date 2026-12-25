@@ -22,7 +22,7 @@ export default command({
 	},
 	display: (data) => {
 		const output = data as ModelsOutput;
-		return table(
+		const rows = table(
 			output.models.map((model) => ({
 				id:
 					model.id === output.defaultModel ? `${model.id} (default)` : model.id,
@@ -32,6 +32,8 @@ export default command({
 			["id", "label", "efforts"],
 			["MODEL", "LABEL", "EFFORTS"],
 		);
+		if (output.availability === "reported") return rows;
+		return `${rows}\n\n${output.agent} did not report its models, so this is Paradev's bundled list and may not match what the agent accepts.`;
 	},
 	run: async ({ ctx, options }) => {
 		const flags = {

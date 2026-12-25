@@ -787,6 +787,24 @@ export function resolveAgentLaunchPresetId(
 	return executable === "omp" || executable === "omp.exe" ? "omp" : presetId;
 }
 
+export function chatLaunchPresetId(config: {
+	presetId: string;
+	command: string;
+}): string {
+	const launchPresetId = resolveAgentLaunchPresetId(
+		config.presetId,
+		config.command,
+	);
+	if (!config.presetId.startsWith("custom")) return launchPresetId;
+	const [commandToken = ""] = config.command.trim().split(/\s+/);
+	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+	return executable === "claude" || executable === "codex"
+		? executable
+		: launchPresetId;
+}
+
 export function getAgentModelSupport(
 	presetId: string,
 ): AgentModelSupport | undefined {
