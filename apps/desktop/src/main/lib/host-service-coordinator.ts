@@ -702,9 +702,8 @@ export class HostServiceCoordinator extends EventEmitter {
 		await Promise.all(
 			[...this.desiredOrganizationIds].map(async (organizationId) => {
 				try {
-					await this.start(organizationId, config);
+					await this.awaitDesiredStart(organizationId, config);
 				} catch (error) {
-					if (error instanceof HostStartCancelled) return;
 					if (this.reconciliationGeneration !== generation) return;
 					if (!this.desiredOrganizationIds.has(organizationId)) return;
 					log.warn(
@@ -722,6 +721,21 @@ export class HostServiceCoordinator extends EventEmitter {
 		// is in flight. Re-check after every start settles so the older call cannot
 		// leave a service running for an organization that is no longer desired.
 		this.stopUndesiredOrganizations();
+	}
+
+	private async awaitDesiredStart(organizationId: string, config: SpawnConfig) {
+		let start = this.start(organizationId, config);
+		for (;;) {
+			try {
+				await start;
+				return;
+			} catch (error) {
+				if (!(error instanceof HostStartCancelled)) throw error;
+				const replacement = this.pendingStarts.get(organizationId);
+				if (!replacement || replacement.controller.signal.aborted) return;
+				start = replacement.promise;
+			}
+		}
 	}
 
 	private stopUndesiredOrganizations(): void {

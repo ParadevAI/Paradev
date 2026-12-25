@@ -418,6 +418,23 @@ describe("HostServiceCoordinator.reconcile", () => {
 		expect(coordinator.getProcessStatus("org-1")).toBe("running");
 	});
 
+	test("a failed manual restart during reconciliation keeps background recovery", async () => {
+		manifestStore.current = baseManifest(1234);
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock
+			.mockImplementationOnce(() => ready.promise)
+			.mockImplementationOnce(async () => {
+				throw new Error("replacement failed");
+			});
+		const launch = coordinator.reconcile(["org-1"], spawnConfig);
+		const restart = coordinator.restart("org-1", spawnConfig);
+		ready.resolve(true);
+
+		await expect(restart).rejects.toThrow("replacement failed");
+		await launch;
+		expect(internals.respawns.has("org-1")).toBe(true);
+	});
+
 	test("a membership refresh joins a restart waiting for a cancelled start", async () => {
 		manifestStore.current = baseManifest(1234);
 		const ready = Promise.withResolvers<boolean>();
