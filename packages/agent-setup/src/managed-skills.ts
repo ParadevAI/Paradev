@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import os from "node:os";
@@ -197,10 +198,14 @@ async function syncDir(
 		for (const file of listFilesRecursive(tree.src)) {
 			const source = path.join(tree.src, file);
 			const relative = path.join(tree.destRelative, file);
+			const bytes = fs.readFileSync(source);
 			copies.push({
 				source,
 				relative,
-				contents: tree.transform?.(file, fs.readFileSync(source, "utf-8")),
+				contents:
+					tree.transform && isUtf8(bytes)
+						? tree.transform(file, bytes.toString("utf-8"))
+						: undefined,
 			});
 		}
 	}
@@ -212,7 +217,7 @@ async function syncDir(
 		const executable = (fs.statSync(source).mode & 0o111) !== 0;
 		writeFileIfChanged(
 			target,
-			contents ?? fs.readFileSync(source, "utf-8"),
+			contents ?? fs.readFileSync(source),
 			executable ? 0o755 : 0o644,
 		);
 	}
