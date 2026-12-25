@@ -388,6 +388,19 @@ describe("HostServiceCoordinator.reconcile", () => {
 		expect(coordinator.getProcessStatus("org-1")).toBe("stopped");
 	});
 
+	test("stopping a pending start does not schedule a respawn", async () => {
+		manifestStore.current = baseManifest(1234);
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock.mockImplementationOnce(() => ready.promise);
+		const launch = coordinator.reconcile(["org-1"], spawnConfig);
+		coordinator.stop("org-1");
+		ready.resolve(false);
+		await launch;
+
+		expect(coordinator.getProcessStatus("org-1")).toBe("stopped");
+		expect(internals.respawns.has("org-1")).toBe(false);
+	});
+
 	test("stops a running service removed from the authenticated set", async () => {
 		internals.instances.set("stale-org", {
 			pid: 2001,
@@ -776,6 +789,36 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		await Promise.all([launch, restart]);
 		expect(killedPids).toHaveLength(0);
 		expect(spawnMock).not.toHaveBeenCalled();
+	});
+
+	test("cancelling during process inspection leaves the peer's host alone", async () => {
+		manifestStore.current = {
+			...baseManifest(4321),
+			startedAt: Date.now() - 20_000,
+		};
+		isProcessAliveMock.mockImplementation(() => killedPids.length === 0);
+		pollHealthCheckMock.mockImplementation(async () => false);
+		const inspecting = Promise.withResolvers<void>();
+		const identity = Promise.withResolvers<{
+			elapsedMs: number;
+			command: string;
+		}>();
+		(
+			coordinator as unknown as {
+				inspectProcess: () => typeof identity.promise;
+			}
+		).inspectProcess = () => {
+			inspecting.resolve();
+			return identity.promise;
+		};
+
+		const launch = coordinator.start("org-1", spawnConfig);
+		await inspecting.promise;
+		coordinator.stop("org-1");
+		identity.resolve({ elapsedMs: 30_000, command: "/app/host-service.js" });
+		await expect(launch).rejects.toThrow("start cancelled");
+		expect(killedPids).toHaveLength(0);
+		expect(removeManifestMock).not.toHaveBeenCalled();
 	});
 
 	test("reaps an alive-but-unhealthy manifest holder started this boot before spawning", async () => {

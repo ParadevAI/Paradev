@@ -96,6 +96,8 @@ interface HostServiceProcess {
 	owned: boolean;
 }
 
+class HostStartCancelled extends Error {}
+
 interface PendingStart {
 	config: SpawnConfig;
 	controller: AbortController;
@@ -426,7 +428,14 @@ export class HostServiceCoordinator extends EventEmitter {
 			}
 			return connection;
 		};
-		const startPromise = start();
+		const startPromise = start().catch((error: unknown) => {
+			if (controller.signal.aborted) {
+				throw new HostStartCancelled("Host service start cancelled", {
+					cause: error,
+				});
+			}
+			throw error;
+		});
 		const pendingStart = { config, controller, promise: startPromise };
 		this.pendingStarts.set(organizationId, pendingStart);
 
@@ -695,6 +704,7 @@ export class HostServiceCoordinator extends EventEmitter {
 				try {
 					await this.start(organizationId, config);
 				} catch (error) {
+					if (error instanceof HostStartCancelled) return;
 					if (this.reconciliationGeneration !== generation) return;
 					if (!this.desiredOrganizationIds.has(organizationId)) return;
 					log.warn(
