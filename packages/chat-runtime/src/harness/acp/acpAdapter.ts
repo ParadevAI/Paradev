@@ -520,9 +520,9 @@ function replyPrompt(
 		const question = owner
 			? owner.title || form.message
 			: title || form.message;
-		return [{ question, answer }];
+		return [`> ${question.replace(/[\r\n]+/g, " ")}\n\n${answer}`];
 	});
-	return replies.length ? JSON.stringify(replies) : null;
+	return replies.join("\n\n") || null;
 }
 
 function formErrors(

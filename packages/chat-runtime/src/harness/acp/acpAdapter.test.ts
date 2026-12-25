@@ -2705,9 +2705,7 @@ describe("AcpAdapter", () => {
 			prompt: [
 				{
 					type: "text",
-					text: JSON.stringify([
-						{ question: "Which database?", answer: "Redis" },
-					]),
+					text: "> Which database?\n\nRedis",
 				},
 			],
 		});
@@ -2753,9 +2751,7 @@ describe("AcpAdapter", () => {
 			prompt: [
 				{
 					type: "text",
-					text: JSON.stringify([
-						{ question: "Which database?", answer: "Postgres" },
-					]),
+					text: "> Which database?\n\nPostgres",
 				},
 			],
 		});
