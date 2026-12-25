@@ -3118,11 +3118,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private raiseApproval(pending: PendingApproval): void {
 		this.pendingApprovals.set(pending.item.id, pending);
 		this.emitItem(pending.item, pending.turnId);
-		if (
-			isBlockingApproval(pending.item) ||
-			this.currentTurn?.status !== "running"
-		)
-			this.emitSession({ status: "awaiting_input" });
+		this.emitSession({ status: this.statusAfterApprovals() });
 	}
 
 	private sendCustomAnswer(): void {
@@ -3228,6 +3224,7 @@ export class AcpAdapter implements HarnessAdapter {
 		if (pending.item.form) {
 			if (decision.type === "form") {
 				if (
+					!pending.item.parentItemId &&
 					!isBlockingApproval(pending.item) &&
 					this.currentTurn?.status !== "running"
 				) {

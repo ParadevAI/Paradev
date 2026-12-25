@@ -38,32 +38,31 @@ const outbox = (clientId: string): OutboxEntry => ({
 
 describe("chatRows", () => {
 	test("only a blocking question replaces the working line", () => {
-		const rows = (nonBlocking: boolean) =>
+		const rows = (...questions: boolean[]) =>
 			chatRows(
 				[
 					{
 						turn: turn("t1", "running"),
 						turnId: "t1",
-						entries: [
-							{
-								kind: "item",
-								item: {
-									kind: "approval_request",
-									id: "q1",
-									targetItemId: null,
-									title: "Name?",
-									status: "pending",
-									startedAtMs: 2,
-									form: { message: "Name?", fields: [], nonBlocking },
-								},
+						entries: questions.map((nonBlocking, index) => ({
+							kind: "item" as const,
+							item: {
+								kind: "approval_request",
+								id: `q${index}`,
+								targetItemId: null,
+								title: "Name?",
+								status: "pending",
+								startedAtMs: 2,
+								form: { message: "Name?", fields: [], nonBlocking },
 							},
-						],
+						})),
 					},
 				],
 				[],
 			).map((row) => row.kind);
 		expect(rows(true)).toEqual(["item", "working"]);
 		expect(rows(false)).toEqual(["item"]);
+		expect(rows(false, true)).toEqual(["item", "item"]);
 	});
 
 	test("an echoed prompt replaces its outbox bubble under the same key", () => {

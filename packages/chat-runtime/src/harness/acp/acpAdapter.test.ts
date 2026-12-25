@@ -5050,6 +5050,16 @@ describe("AcpAdapter on protocol v2", () => {
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
 
+		const id = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		agent.cancelRequest(id);
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
+
 		agent.notify("sess-1", {
 			sessionUpdate: "agent_message_chunk",
 			content: { type: "text", text: "The helper finished." },
@@ -6333,6 +6343,38 @@ describe("AcpAdapter on protocol v2", () => {
 			sessionsOf(events)
 				.filter((session) => session.status)
 				.at(-1)?.status;
+
+		it("answers a live subagent on its own request while the main session is idle", async () => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			agent.notify("sess-1", announce("child-1"));
+			const id = agent.requestElicitation({
+				sessionId: "child-1",
+				_meta: { codex: { delivery: "async" } },
+				message: "Which database?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			});
+			await flush();
+			const question = itemsOf(events).find(
+				(item) => item.kind === "approval_request",
+			);
+			adapter.respondToApproval(question?.id ?? "", {
+				type: "form",
+				values: { database: "Redis" },
+			});
+			await flush();
+			expect(agent.responseTo(id)?.result).toEqual({
+				action: "accept",
+				content: { database: "Redis" },
+			});
+			expect(
+				agent.sent.some((frame) => frame.method === "session/prompt"),
+			).toBe(false);
+			expect(statusOf(events)).toBe("idle");
+			await adapter.dispose();
+		});
 
 		it("answering a subagent's approval while the main session is idle leaves it idle", async () => {
 			const agent = new FakeAcpAgent();
