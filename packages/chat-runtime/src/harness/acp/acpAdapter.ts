@@ -1522,6 +1522,7 @@ export class AcpAdapter implements HarnessAdapter {
 							"info",
 							"No earlier conversation to open, so this is a new one.",
 						);
+						this.reportedModeId = undefined;
 						response = await client.request(
 							"session/new",
 							{ cwd: startOptions.cwd, mcpServers: [] },
@@ -1570,26 +1571,33 @@ export class AcpAdapter implements HarnessAdapter {
 					startOptions.modeId && startOptions.modeId !== AGENT_DEFAULT_MODE
 						? startOptions.modeId
 						: undefined;
-				const postNewUpdate = !resumed ? this.reportedModeId : undefined;
-				const responseConflict =
-					responseModesId !== undefined &&
-					responseConfigModeId !== undefined &&
-					responseModesId !== responseConfigModeId;
-				if (explicitModeId && !postNewUpdate && responseConflict) {
-					throw new Error(
-						`Agent reported conflicting modes ("${responseModesId}" and "${responseConfigModeId}") for requested mode "${explicitModeId}".`,
+				if (explicitModeId) {
+					const reportedValues = [
+						responseModesId,
+						responseConfigModeId,
+						...(resumed
+							? responseModesId === undefined &&
+								responseConfigModeId === undefined
+								? [this.reportedModeId]
+								: []
+							: [this.reportedModeId]),
+					].filter((value): value is string => value !== undefined);
+					const mismatch = reportedValues.find(
+						(value) => value !== explicitModeId,
 					);
-				}
-				const responseModeId = responseModesId ?? responseConfigModeId;
-				const reportedModeId =
-					postNewUpdate ?? responseModeId ?? this.reportedModeId;
-				this.reportedModeId = reportedModeId;
-				if (explicitModeId && reportedModeId !== explicitModeId) {
-					throw new Error(
-						reportedModeId
-							? `Agent started in mode "${reportedModeId}" instead of requested mode "${explicitModeId}".`
-							: `Agent did not confirm requested mode "${explicitModeId}".`,
-					);
+					if (reportedValues.length === 0 || mismatch) {
+						throw new Error(
+							mismatch
+								? `Agent started in mode "${mismatch}" instead of requested mode "${explicitModeId}".`
+								: `Agent did not confirm requested mode "${explicitModeId}".`,
+						);
+					}
+					this.reportedModeId = explicitModeId;
+				} else {
+					const responseModeId = responseModesId ?? responseConfigModeId;
+					this.reportedModeId = resumed
+						? (responseModeId ?? this.reportedModeId)
+						: (this.reportedModeId ?? responseModeId);
 				}
 				this.validatingFixedMode = false;
 			}

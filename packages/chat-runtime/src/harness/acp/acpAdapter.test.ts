@@ -91,6 +91,8 @@ class FakeAcpAgent {
 	/** Leave subagent steers unanswered until the test answers them. */
 	holdChildPrompts = false;
 	readonly heldChildPrompts: number[] = [];
+	/** Updates sent right before session/load fails with Resource not found. */
+	loadErrorPreUpdates: Record<string, unknown>[] | null = null;
 	/** Updates sent immediately before the session/new response. */
 	newSessionPreUpdates: Record<string, unknown>[] | null = null;
 	/** Updates sent immediately after the session/new response in the same chunk. */
@@ -449,6 +451,10 @@ class FakeAcpAgent {
 					error: this.loadErrorFor(frame),
 				});
 			} else if (resumes && this.loadFails) {
+				const sessionId = (frame.params as { sessionId: string }).sessionId;
+				for (const update of this.loadErrorPreUpdates ?? []) {
+					this.notify(sessionId, update);
+				}
 				this.deliver({
 					jsonrpc: "2.0",
 					id: frame.id,
@@ -8465,17 +8471,50 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
-	it("keeps a post-response ask update over a stale full-access config option, while later updates still publish", async () => {
-		const agent = new FakeAcpAgent();
-		agent.protocolVersion = 1;
-		agent.newSessionModes = {
+	it("rejects a fixedMode new session when any update or response disagrees with the requested mode", async () => {
+		const preUpdateAgent = new FakeAcpAgent();
+		preUpdateAgent.protocolVersion = 1;
+		preUpdateAgent.newSessionPreUpdates = [
+			{ sessionUpdate: "current_mode_update", currentModeId: "ask" },
+		];
+		preUpdateAgent.newSessionModes = {
 			currentModeId: "full-access",
 			availableModes: [
 				{ id: "ask", name: "Ask" },
 				{ id: "full-access", name: "Full access" },
 			],
 		};
-		agent.newSessionConfigOptions = [
+		const preRun = startAdapter(
+			preUpdateAgent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+		expect(sessionsOf(preRun.events).at(-1)?.status).toBe("dead");
+		expect(sessionsOf(preRun.events).some((s) => s.status === "idle")).toBe(
+			false,
+		);
+		expect(
+			sessionsOf(preRun.events).some((s) => s.modeId === "full-access"),
+		).toBe(false);
+		expect(
+			sessionsOf(preRun.events)
+				.filter((s) => s.modeId)
+				.at(-1)?.modeId,
+		).toBe("ask");
+		await preRun.adapter.dispose();
+
+		const postUpdateAgent = new FakeAcpAgent();
+		postUpdateAgent.protocolVersion = 1;
+		postUpdateAgent.newSessionModes = {
+			currentModeId: "full-access",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		postUpdateAgent.newSessionConfigOptions = [
 			MODEL_OPTION,
 			{
 				id: "mode",
@@ -8489,8 +8528,54 @@ describe("AcpAdapter config options", () => {
 				],
 			},
 		];
-		agent.newSessionPostUpdates = [
+		postUpdateAgent.newSessionPostUpdates = [
 			{ sessionUpdate: "current_mode_update", currentModeId: "ask" },
+		];
+		const postRun = startAdapter(
+			postUpdateAgent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+		expect(sessionsOf(postRun.events).at(-1)?.status).toBe("dead");
+		expect(sessionsOf(postRun.events).some((s) => s.status === "idle")).toBe(
+			false,
+		);
+		expect(
+			sessionsOf(postRun.events).some((s) => s.modeId === "full-access"),
+		).toBe(false);
+		expect(
+			sessionsOf(postRun.events)
+				.filter((s) => s.modeId)
+				.at(-1)?.modeId,
+		).toBe("ask");
+		await postRun.adapter.dispose();
+	});
+
+	it("still publishes later config_option_update mode changes after a normal fixedMode start", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "ask",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "auto", name: "Auto" },
+			],
+		};
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "mode",
+				name: "Mode",
+				category: "mode",
+				type: "select",
+				currentValue: "ask",
+				options: [
+					{ value: "ask", name: "Ask" },
+					{ value: "auto", name: "Auto" },
+				],
+			},
 		];
 		const { adapter, events } = startAdapter(
 			agent,
@@ -8499,11 +8584,11 @@ describe("AcpAdapter config options", () => {
 			{ fixedMode: true },
 		);
 		await flush(20);
-
-		const afterStart = sessionsOf(events);
-		expect(afterStart.filter((s) => s.status).at(-1)?.status).toBe("idle");
-		expect(afterStart.some((s) => s.modeId === "full-access")).toBe(false);
-		expect(afterStart.filter((s) => s.modeId).at(-1)?.modeId).toBe("ask");
+		expect(
+			sessionsOf(events)
+				.filter((s) => s.status)
+				.at(-1)?.status,
+		).toBe("idle");
 		expect(await adapter.startSelections()).toEqual({ modeId: "ask" });
 
 		agent.notify("sess-1", {
@@ -8519,7 +8604,6 @@ describe("AcpAdapter config options", () => {
 					options: [
 						{ value: "ask", name: "Ask" },
 						{ value: "auto", name: "Auto" },
-						{ value: "full-access", name: "Full access" },
 					],
 				},
 			],
@@ -8530,6 +8614,36 @@ describe("AcpAdapter config options", () => {
 				.filter((s) => s.modeId)
 				.at(-1)?.modeId,
 		).toBe("auto");
+
+		await adapter.dispose();
+	});
+
+	it("clears mode updates from a failed session/load before validating the fallback session/new", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.loadFails = true;
+		agent.loadErrorPreUpdates = [
+			{ sessionUpdate: "current_mode_update", currentModeId: "full-access" },
+		];
+		agent.newSessionModes = {
+			currentModeId: "ask",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		const { adapter, events } = startAdapter(
+			agent,
+			"sess-1",
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.filter((s) => s.status).at(-1)?.status).toBe("idle");
+		expect(sessions.some((s) => s.modeId === "full-access")).toBe(false);
+		expect(sessions.filter((s) => s.modeId).at(-1)?.modeId).toBe("ask");
 
 		await adapter.dispose();
 	});
