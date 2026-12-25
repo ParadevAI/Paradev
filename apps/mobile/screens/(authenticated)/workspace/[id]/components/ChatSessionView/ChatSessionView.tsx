@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	composerAnswer,
+	composerApprovals,
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
@@ -479,19 +479,15 @@ export const ChatSessionView = forwardRef<
 						type: "attachment" as const,
 					})),
 				];
-				const pending = loaded
-					? approvals.filter((approval) => !approval.parentItemId)
-					: [];
-				const [question] = pending;
-				const answer =
-					pending.length === 1 && question
-						? composerAnswer(question, content)
-						: null;
-				if (question && answer) {
-					await chat.respondToApproval(question.id, answer);
+				const { answer, blocking } = composerApprovals(
+					loaded ? approvals : [],
+					content,
+				);
+				if (answer) {
+					await chat.respondToApproval(answer.id, answer.decision);
 					return;
 				}
-				for (const approval of pending) {
+				for (const approval of blocking) {
 					void chat
 						.respondToApproval(approval.id, { type: "cancel" })
 						.catch(() => {});
@@ -500,7 +496,7 @@ export const ChatSessionView = forwardRef<
 					content,
 					promptSteer({
 						runningTurnId: turnId,
-						hasPendingApproval: pending.length > 0,
+						hasPendingApproval: blocking.length > 0,
 						steer: steerByDefault,
 						softDefault: true,
 					}),

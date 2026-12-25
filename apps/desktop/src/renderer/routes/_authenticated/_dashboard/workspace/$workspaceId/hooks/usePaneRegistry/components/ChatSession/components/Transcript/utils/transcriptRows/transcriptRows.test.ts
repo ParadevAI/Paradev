@@ -301,7 +301,7 @@ describe("transcriptRows", () => {
 		expect(rows[0]?.groupStart).toBe(true);
 	});
 
-	test("the clock of a turn held on a pending approval waits", () => {
+	test("only blocking requests pause the turn clock", () => {
 		const approval: ApprovalRequest = {
 			id: "ap1",
 			kind: "approval_request",
@@ -310,7 +310,7 @@ describe("transcriptRows", () => {
 			status: "pending",
 			startedAtMs: 3,
 		};
-		const held = (status: ApprovalRequest["status"]) =>
+		const held = (...items: ApprovalRequest[]) =>
 			transcriptRows(
 				[
 					{
@@ -318,7 +318,7 @@ describe("transcriptRows", () => {
 						turn: { id: "t1", status: "running", startedAtMs: 2 },
 						entries: [
 							{ kind: "item", item: prompt },
-							{ kind: "item", item: { ...approval, status } },
+							...items.map((item) => ({ kind: "item" as const, item })),
 						],
 					},
 				],
@@ -326,8 +326,23 @@ describe("transcriptRows", () => {
 				new Set(),
 				find,
 			).find((row) => row.kind === "working");
-		expect(held("pending")).toMatchObject({ running: true, waiting: true });
-		expect(held("answered")).toMatchObject({ running: true, waiting: false });
+		const question = {
+			...approval,
+			id: "q1",
+			form: { message: "Which color?", fields: [], nonBlocking: true },
+		};
+		expect(held(approval)).toMatchObject({
+			running: true,
+			inputState: "waiting",
+		});
+		expect(held(question)).toMatchObject({
+			running: true,
+			inputState: "requested",
+		});
+		expect(held(question, approval)?.inputState).toBe("waiting");
+		const answered = held({ ...approval, status: "answered" });
+		expect(answered?.running).toBe(true);
+		expect(answered?.inputState).toBeUndefined();
 	});
 
 	test("a running turn with nothing in flight has been thinking since its last step ended", () => {

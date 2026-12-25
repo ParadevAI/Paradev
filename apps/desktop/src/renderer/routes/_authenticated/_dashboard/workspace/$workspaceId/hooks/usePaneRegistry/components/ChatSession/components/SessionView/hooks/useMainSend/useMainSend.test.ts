@@ -30,6 +30,10 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 		useMainSend({
 			approvals: [
 				approval("approval:main"),
+				{
+					...approval("question"),
+					form: { message: "Which color?", fields: [], nonBlocking: true },
+				},
 				approval("approval:sub", "subagent:c1"),
 			],
 			holdPrompt: undefined,
@@ -53,17 +57,22 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 	expect(sendPrompt).toHaveBeenCalledTimes(1);
 });
 
-function sentWith(softSteer: boolean, steer: boolean) {
+function sentWith(
+	softSteer: boolean,
+	steer: boolean,
+	approvals: ApprovalRequest[] = [],
+) {
+	const respondToApproval = mock(async () => {});
 	const sendPrompt = mock(
 		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
 	);
 	const { result } = renderHook(() =>
 		useMainSend({
-			approvals: [],
+			approvals,
 			holdPrompt: undefined,
 			loaded: true,
 			onAnswerFailed: () => {},
-			respondToApproval: async () => {},
+			respondToApproval,
 			runningTurnId: "t1",
 			sendPrompt,
 			softSteer,
@@ -73,6 +82,8 @@ function sentWith(softSteer: boolean, steer: boolean) {
 		steer,
 		draft: { segments: [], attachments: [] },
 	});
+	expect(sendPrompt).toHaveBeenCalledTimes(1);
+	expect(respondToApproval).not.toHaveBeenCalled();
 	return sendPrompt.mock.calls[0]?.[1];
 }
 
@@ -81,4 +92,62 @@ test("a steer is soft when steering is the default, and hard when asked for by h
 	expect(sentWith(true, false)).toBeUndefined();
 	expect(sentWith(false, true)).toEqual({ expectedTurnId: "t1" });
 	expect(sentWith(false, false)).toBeUndefined();
+});
+
+test("a new prompt queues normally while Codex has an async question open", () => {
+	expect(
+		sentWith(false, false, [
+			{
+				...approval("q1"),
+				form: {
+					message: "Which color?",
+					fields: [
+						{
+							id: "color",
+							input: "single",
+							options: [
+								{ value: "blue", label: "Blue" },
+								{ value: "red", label: "Red" },
+							],
+						},
+					],
+					nonBlocking: true,
+				},
+			},
+		]),
+	).toBeUndefined();
+});
+
+test("a typed reply answers the only async text question without sending a second prompt", () => {
+	const respondToApproval = mock(async (_id: string, _answer: Decision) => {});
+	const sendPrompt = mock(() => {});
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [
+				{
+					...approval("q1"),
+					form: {
+						message: "Project name?",
+						fields: [{ id: "name", input: "text" }],
+						nonBlocking: true,
+					},
+				},
+			],
+			loaded: true,
+			holdPrompt: undefined,
+			onAnswerFailed: () => {},
+			respondToApproval,
+			runningTurnId: "t1",
+			sendPrompt,
+			softSteer: true,
+		}),
+	);
+	result.current([{ type: "text", text: "Orchid" }], {
+		steer: true,
+		draft: { segments: [], attachments: [] },
+	});
+	expect(respondToApproval.mock.calls).toEqual([
+		["q1", { type: "form", values: { name: "Orchid" } }],
+	]);
+	expect(sendPrompt).not.toHaveBeenCalled();
 });

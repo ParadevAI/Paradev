@@ -27,20 +27,21 @@ export function WorkingFor({
 	startedAtMs,
 	stopped = false,
 	thinkingSinceMs,
-	waiting = false,
+	inputState,
 }: {
 	startedAtMs: number;
 	completedAtMs?: number | undefined;
 	expanded?: boolean | undefined;
 	label?: string;
 	onToggle?: (() => void) | undefined;
-	waiting?: boolean | undefined;
+	inputState?: "requested" | "waiting" | undefined;
 	stopped?: boolean | undefined;
 	background?: boolean | undefined;
 	thinkingSinceMs?: number | undefined;
 }) {
 	const { t } = useLingui();
 	const running = completedAtMs === undefined;
+	const waiting = inputState === "waiting";
 	const ticking = running && !waiting && !background;
 	const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -69,7 +70,7 @@ export function WorkingFor({
 				: t`Thinking for ${Math.floor(thinkingSeconds / 60)}m ${thinkingSeconds % 60}s`;
 
 	const workLabel = waiting
-		? t({ message: "Needs input" })
+		? t({ message: "Waiting for your input" })
 		: background
 			? t({ message: "Waiting on background work" })
 			: stopped && !running
@@ -91,7 +92,10 @@ export function WorkingFor({
 				? thinkingLabel
 				: `${workLabel} · ${thinkingLabel}`;
 
-	const label = labelOverride ?? turnLabel;
+	const requested =
+		inputState === "requested" ? t({ message: "Input requested" }) : undefined;
+	const label =
+		labelOverride ?? (requested ? `${requested} · ${turnLabel}` : turnLabel);
 
 	const content = (
 		<>
@@ -120,7 +124,8 @@ export function WorkingFor({
 	return (
 		<div className="flex min-w-0 items-center gap-1.5 py-1 font-sans text-foreground/50 text-sm">
 			<output className="sr-only">
-				{background ? t({ message: "Waiting on background work" }) : ""}
+				{requested ??
+					(background ? t({ message: "Waiting on background work" }) : "")}
 			</output>
 			{onToggle ? (
 				<button

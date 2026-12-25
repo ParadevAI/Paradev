@@ -5,6 +5,7 @@ import type {
 	UserContent,
 } from "../../protocol";
 import { isInvalidNumber, questionPages } from "../questionPages/questionPages";
+import { isBlockingApproval } from "../timeline/deriveTimeline";
 import { userMessageText } from "../transcript/transcript";
 
 const YES = /^(yes|y|true)$/i;
@@ -31,8 +32,17 @@ export function composerAnswer(
 	if (!approval.form) return null;
 	const text = userMessageText({ content }).trim();
 	if (text === "" || content.some((part) => part.type !== "text")) return null;
-	const [page, ...rest] = questionPages(approval.form.fields);
-	if (!page || rest.length > 0) return null;
+	const { fields, nonBlocking } = approval.form;
+	const [page, ...rest] = questionPages(fields);
+	const [note] = rest;
+	const optionalNote =
+		nonBlocking &&
+		rest.length === 1 &&
+		note &&
+		!note.field.required &&
+		note.field.noteFor === page?.field.id &&
+		!note.other;
+	if (!page || (rest.length > 0 && !optionalNote)) return null;
 	const { field, other } = page;
 	const answer = (id: string, value: string | string[]): Decision => ({
 		type: "form",
@@ -52,4 +62,22 @@ export function composerAnswer(
 		return answer(field.id, text);
 	}
 	return null;
+}
+
+export function composerApprovals(
+	approvals: readonly ApprovalRequest[],
+	content: UserContent[],
+) {
+	const main = approvals.filter((approval) => !approval.parentItemId);
+	const blocking = main.filter(isBlockingApproval);
+	const candidates = blocking.length ? blocking : main;
+	const [question] = candidates;
+	const decision =
+		candidates.length === 1 && question
+			? composerAnswer(question, content)
+			: null;
+	return {
+		answer: question && decision ? { id: question.id, decision } : null,
+		blocking,
+	};
 }
