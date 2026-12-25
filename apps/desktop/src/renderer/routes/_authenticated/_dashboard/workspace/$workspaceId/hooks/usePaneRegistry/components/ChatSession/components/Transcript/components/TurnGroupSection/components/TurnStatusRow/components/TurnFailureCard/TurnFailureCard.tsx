@@ -1,17 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isUsageLimitMessage, type TurnError } from "@superset/chat/protocol";
 import { Button } from "@superset/ui/button";
+import {
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+} from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
 import { useRouter } from "@tanstack/react-router";
-import { ChevronRight, Gauge, X } from "lucide-react";
 import {
 	type ReactNode,
 	useEffect,
-	useId,
 	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
+import { ActionCard } from "../../../../../../../../../ActionCard";
+import { ActionCardDetails } from "../../../../../../../../../ActionCardDetails";
+import { ActionCardMenu } from "../../../../../../../../../ActionCardMenu";
 import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { useTurnFailureActions } from "../../../../../../../../providers/TurnFailureActionsProvider";
 import {
@@ -19,7 +24,7 @@ import {
 	UsageAccountMenu,
 } from "../../../../../../../UsageAccountMenu";
 import { AgentSignInDialog } from "./components/AgentSignInDialog";
-import { CopyErrorButton } from "./components/CopyErrorButton";
+import { CopyErrorItem } from "./components/CopyErrorItem";
 import { SignInCommand } from "./components/SignInCommand";
 import {
 	FAILURE_ACTIONS,
@@ -60,9 +65,6 @@ export function TurnFailureCard({
 	const limit = kind === "usage_limit";
 	const tone = TONES[limit ? "limit" : "failure"];
 	const manualSignIn = kind === "auth" && actions?.manualSignIn === true;
-	const title = i18n._(
-		manualSignIn ? MANUAL_SIGN_IN_TITLE : FAILURE_TITLES[kind],
-	);
 	const text = [error?.message, error?.detail].filter(Boolean).join("\n\n");
 	const [expanded, setExpanded] = useState(false);
 	const [clamped, setClamped] = useState(false);
@@ -70,24 +72,36 @@ export function TurnFailureCard({
 	const [signInOpen, setSignInOpen] = useState(false);
 	const [running, setRunning] = useState<Running | null>(null);
 	const [newChatFailed, setNewChatFailed] = useState(false);
-	const textRef = useRef<HTMLParagraphElement>(null);
-	const detailsId = useId();
+	const textRef = useRef<HTMLSpanElement>(null);
 	const blocked = actions?.blocked ?? true;
 	const dismissed = actions?.dismissed.has(turnId) === true;
 
 	useLayoutEffect(() => {
 		const node = textRef.current;
-		if (!node || expanded || dismissed) return;
+		if (!node || dismissed) return;
 		const measure = () => setClamped(node.scrollHeight > node.clientHeight + 1);
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(node);
 		return () => observer.disconnect();
-	}, [expanded, dismissed]);
+	}, [dismissed]);
 
 	useEffect(() => {
 		if (!blocked) setRunning(null);
 	}, [blocked]);
+
+	const recovery = latest ? actions : null;
+	const restart = kind === "auth" ? recovery?.restartAndContinue : undefined;
+	const offeredSignIn =
+		restart && !manualSignIn ? recovery?.agentSignIn : undefined;
+	const agentSignIn =
+		offeredSignIn?.mode === "command" && error?.loginCommand
+			? { ...offeredSignIn, command: error.loginCommand }
+			: offeredSignIn;
+	const label = agentSignIn?.label;
+	const title = label
+		? t({ message: `Sign in to ${label}` })
+		: i18n._(manualSignIn ? MANUAL_SIGN_IN_TITLE : FAILURE_TITLES[kind]);
 
 	if (actions && dismissed) {
 		return (
@@ -107,7 +121,6 @@ export function TurnFailureCard({
 		);
 	}
 
-	const recovery = latest ? actions : null;
 	const run = (next: Running, action: () => void) => {
 		setRunning(next);
 		action();
@@ -127,14 +140,6 @@ export function TurnFailureCard({
 			setNewChatFailed(true);
 		});
 	};
-	const restart = kind === "auth" ? recovery?.restartAndContinue : undefined;
-	const offeredSignIn =
-		restart && !manualSignIn ? recovery?.agentSignIn : undefined;
-	const agentSignIn =
-		offeredSignIn?.mode === "command" && error?.loginCommand
-			? { ...offeredSignIn, command: error.loginCommand }
-			: offeredSignIn;
-	const label = agentSignIn?.label;
 	const changeModel = recovery?.changeModel;
 	const newChat = recovery?.startNewChat;
 	const buttons: Record<FailureAction, ActionButton | null> | null = recovery
@@ -163,7 +168,7 @@ export function TurnFailureCard({
 					: null,
 				sign_in: label
 					? {
-							label: <Trans>Sign in to {label}</Trans>,
+							label: <Trans>Sign in</Trans>,
 							disabled: false,
 							onClick: () => setSignInOpen(true),
 						}
@@ -221,126 +226,103 @@ export function TurnFailureCard({
 			)
 		: [];
 
-	const copyError = (
-		<CopyErrorButton
-			text={[title, error?.message, error?.detail].filter(Boolean).join("\n\n")}
-		/>
-	);
-	const offeredButtons = offered.map((button, index) => (
-		<Button
-			aria-expanded={button.expanded}
-			className={index === 0 ? tone.primary : undefined}
-			disabled={button.disabled}
-			key={button.action}
-			onClick={button.onClick}
-			size="xs"
-			variant="outline"
-		>
-			{button.label}
-		</Button>
-	));
+	const runningAction = running === "new_chat" ? "new_chat" : "continue";
+	const main =
+		(running && offered.find(({ action }) => action === runningAction)) ||
+		(accountSwitch ? undefined : offered[0]);
+	const others = offered.filter((button) => button !== main);
+	const messageShown = !limit && !manualSignIn;
+	const details = messageShown && !clamped ? error?.detail : text;
 
 	return (
-		<div
-			className={cn(
-				"relative flex w-full max-w-[36rem] gap-2.5 rounded-lg border py-2.5 pr-9 pl-3 font-sans text-xs",
-				tone.card,
-			)}
+		<ActionCard
 			data-turn-failure={kind}
 			role={limit ? "status" : "alert"}
-		>
-			{limit ? (
-				<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-					<Gauge className="size-3.5" />
-				</span>
-			) : (
-				<tone.Icon className={cn("mt-0.5 size-4 shrink-0", tone.icon)} />
-			)}
-			<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-				<div
-					className={cn(
-						"font-medium text-sm",
-						limit ? "leading-6" : "leading-5",
-						tone.title,
-					)}
-				>
-					{title}
-				</div>
-				{limit && (
-					<p className="text-muted-foreground leading-5">
-						<Trans>
-							The account reached its usage or spend limit, so this request
-							stopped. Wait for the limit to reset, ask your provider or admin
-							to raise it, or switch to another account.
-						</Trans>
-					</p>
-				)}
-				{text && (!limit || expanded) && (
-					<p
-						className={cn(
-							"wrap-anywhere whitespace-pre-wrap font-mono text-[12px] text-foreground/70 leading-5",
-							expanded ? "max-h-60 overflow-y-auto" : "line-clamp-3",
-							limit && "order-last rounded-md bg-muted/50 px-2 py-1.5",
+			icon={<tone.Icon className={cn("size-5", tone.icon)} />}
+			title={title}
+			description={
+				limit ? (
+					<Trans>Wait for the limit to reset, or switch account</Trans>
+				) : manualSignIn ? (
+					<Trans>
+						Manual mode is on. Sign it in with your script, then continue.
+					</Trans>
+				) : (
+					error?.message && (
+						<span className="line-clamp-2" ref={textRef}>
+							{error.message}
+						</span>
+					)
+				)
+			}
+			actions={
+				<>
+					<ActionCardMenu>
+						{others.map((button) => (
+							<DropdownMenuItem
+								disabled={button.disabled}
+								key={button.action}
+								onSelect={button.onClick}
+							>
+								{button.label}
+							</DropdownMenuItem>
+						))}
+						{others.length > 0 && <DropdownMenuSeparator />}
+						{details && (
+							<DropdownMenuItem onSelect={() => setExpanded((open) => !open)}>
+								{expanded ? (
+									<Trans>Hide details</Trans>
+								) : (
+									<Trans>Show details</Trans>
+								)}
+							</DropdownMenuItem>
 						)}
-						id={detailsId}
-						ref={textRef}
-						tabIndex={expanded ? 0 : undefined}
-					>
-						{text}
-					</p>
-				)}
-				{limit && expanded && (
-					<div className="-ml-2 order-last">{copyError}</div>
-				)}
-				{manualSignIn && (
-					<p className="text-muted-foreground">
-						<Trans>
-							In manual mode, Paradev doesn't sign this agent in. Have your
-							script sign it in again and continue, or turn off manual mode in
-							agent settings.
-						</Trans>
-					</p>
-				)}
-				{signingIn && recovery && !manualSignIn && (
-					<SignInCommand command={error?.loginCommand} />
-				)}
-				{newChatFailed && (
-					<p className="text-destructive">
-						<Trans>Couldn't start a new chat.</Trans>
-					</p>
-				)}
-				<div
-					className={cn(
-						"flex flex-wrap items-center gap-1",
-						limit ? "mt-0.5" : "-ml-2",
-					)}
-				>
-					{accountSwitch && (
-						<UsageAccountMenu {...accountSwitch} align="start" />
-					)}
-					{limit && offeredButtons}
-					{(limit ? Boolean(text) : clamped || expanded) && (
+						<CopyErrorItem
+							text={[title, error?.message, error?.detail]
+								.filter(Boolean)
+								.join("\n\n")}
+						/>
+						{actions && (
+							<DropdownMenuItem
+								onSelect={() => actions.setDismissed(turnId, true)}
+							>
+								<Trans>Dismiss error</Trans>
+							</DropdownMenuItem>
+						)}
+					</ActionCardMenu>
+					{main ? (
 						<Button
-							aria-controls={detailsId}
-							aria-expanded={expanded}
-							onClick={() => setExpanded((open) => !open)}
-							size="xs"
-							variant="ghost"
+							aria-expanded={main.expanded}
+							disabled={main.disabled}
+							onClick={main.onClick}
+							size="sm"
 						>
-							<ChevronRight
-								className={cn("transition-transform", expanded && "rotate-90")}
-							/>
-							{expanded ? (
-								<Trans>Hide details</Trans>
-							) : (
-								<Trans>Show details</Trans>
-							)}
+							{main.label}
 						</Button>
+					) : (
+						accountSwitch && (
+							<UsageAccountMenu
+								{...accountSwitch}
+								trigger={
+									<Button size="sm">
+										<Trans>Switch account</Trans>
+									</Button>
+								}
+							/>
+						)
 					)}
-					{!limit && copyError}
-					{!limit && offeredButtons}
-				</div>
-			</div>
+				</>
+			}
+		>
+			{signingIn && recovery && !manualSignIn && (
+				<SignInCommand command={error?.loginCommand} />
+			)}
+			{newChatFailed && (
+				<p className="text-destructive">
+					<Trans>Couldn't start a new chat.</Trans>
+				</p>
+			)}
+			{expanded && details && <ActionCardDetails text={details} />}
 			{agentSignIn && restart && (
 				<AgentSignInDialog
 					onOpenChange={setSignInOpen}
@@ -349,19 +331,6 @@ export function TurnFailureCard({
 					signIn={agentSignIn}
 				/>
 			)}
-			{actions && (
-				<button
-					aria-label={t({ message: "Dismiss error" })}
-					className={cn(
-						"absolute top-2 right-2 rounded p-1 transition-colors",
-						tone.dismiss,
-					)}
-					onClick={() => actions.setDismissed(turnId, true)}
-					type="button"
-				>
-					<X className="size-3.5" />
-				</button>
-			)}
-		</div>
+		</ActionCard>
 	);
 }

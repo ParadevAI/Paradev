@@ -721,8 +721,11 @@ msgstr "{0}% van alle tokens · {1} tokens"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% van de totale kosten · {1} tokens · * tegen API-lijstprijzen"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} accepteert de opgeslagen aanmelding niet meer. Verbind opnieuw zodat de agent verder kan."
+msgid "{account} is missing {permissions}"
+msgstr "{account} mist {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} mist een recht"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, one {# actief} other {# actief}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} begint dan"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, one {# Dev} other {# Devs}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} is verbonden"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} is klaar"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} staat uit. Zet het aan zodat de agent het kan gebruiken."
-
 msgid "{distance} ago"
 msgstr "{distance} geleden"
 
@@ -1287,9 +1281,6 @@ msgstr "Bij {myFailedCount} van je automatiseringen is de laatste run mislukt"
 msgid "{n} from {from}"
 msgstr "{n} van {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} is te oud voor chat"
-
 msgid "{name} accounts"
 msgstr "{name}-accounts"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} is ingebouwd en kan niet worden verwijderd"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} is ingebouwd en kan niet worden vervangen"
 
-msgid "{name} is installed"
-msgstr "{name} is geïnstalleerd"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} is niet toegevoegd"
@@ -1352,9 +1340,6 @@ msgstr "{name} wordt wakker…"
 
 msgid "{name} is working"
 msgstr "{name} is aan het werk"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} is nog niet geïnstalleerd"
 
 msgid "{name} plugin"
 msgstr "Plug-in {name}"
@@ -2254,9 +2239,6 @@ msgstr "{0}-account toevoegen"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} toevoegen aan werkruimte"
-
-msgid "Add {displayName}"
-msgstr "{displayName} toevoegen"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} toevoegen?"
@@ -3736,6 +3718,9 @@ msgstr "Taken automatiseren"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiseer het instellen van werkruimtes voor {projectName}"
 
+msgid "Automatic installation requires macOS."
+msgstr "Voor automatische installatie is macOS vereist."
+
 msgid "Automation"
 msgstr "Automatisering"
 
@@ -4657,12 +4642,6 @@ msgstr "Chatinterface"
 
 msgid "Chat name"
 msgstr "Chatnaam"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Chat heeft {minVersion} of nieuwer nodig. Paradev kan het voor je bijwerken."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Chat heeft {minVersion} of nieuwer nodig. Werk je {name} bij en klik daarna op Opnieuw proberen."
 
 msgid "Chat not found"
 msgstr "Chat niet gevonden"
@@ -5697,12 +5676,6 @@ msgstr "Conflicten met {0}"
 msgid "Connect"
 msgstr "Verbinden"
 
-msgid "Connect {account}"
-msgstr "{account} verbinden"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} verbinden"
-
 msgid "Connect {name}"
 msgstr "{name} verbinden"
 
@@ -5792,6 +5765,9 @@ msgstr "Koppel om pull requests met je eigen account te beheren in plaats van vi
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Verbind je {pluginLabel}-account en laad deze pagina daarna opnieuw."
+
+msgid "Connect your {service} account to continue"
+msgstr "Verbind je {service}-account om door te gaan"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Je AWS Marketplace-abonnement koppelen"
@@ -6010,9 +5986,6 @@ msgstr "Doorgaan met GitHub"
 
 msgid "Continue with Google"
 msgstr "Doorgaan met Google"
-
-msgid "Continued"
-msgstr "Hervat"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Een agentsessie voortzetten vereist een vastgezette workspace"
@@ -8167,9 +8140,6 @@ msgstr "GitHub loskoppelen?"
 msgid "Disconnect Google?"
 msgstr "Google loskoppelen?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Je kunt de verbinding altijd verbreken in Plug-ins."
-
 msgid "Disconnect Linear?"
 msgstr "Linear loskoppelen?"
 
@@ -9826,9 +9796,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Review afronden"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Rond het aanmelden bij {account} af in je browser. Daarna gaat de agent vanzelf verder."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Rond het inloggen bij {agentLabel} af in je browser"
 
@@ -11168,9 +11135,6 @@ msgstr "In een paar maanden tijd draaien <0>tienduizenden engineers</0> Paradev 
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "In lokale werkruimtes blijven je code en agentsessies op je machine. Cloudwerkruimtes draaien in een sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "In de handmatige modus logt Paradev deze agent niet in. Laat je script hem opnieuw inloggen en ga verder, of zet de handmatige modus uit in de agentinstellingen."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Op kantoor in San Francisco, vijf dagen per week. Je werkt direct samen met de oprichters."
 
@@ -11313,9 +11277,6 @@ msgstr "{0} inspecteren"
 msgid "Install"
 msgstr "Installeren"
 
-msgid "Install {displayName}"
-msgstr "{displayName} installeren"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} installeren?"
 
@@ -11327,9 +11288,6 @@ msgstr "Installeren en herstarten"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Installeer een plugin in de Paradev-app en elke agent kan hem gebruiken."
-
-msgid "Install and connect"
-msgstr "Installeren en verbinden"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools installeren"
@@ -11348,6 +11306,9 @@ msgstr "GitHub App installeren"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installeren"
+
+msgid "Install it to continue"
+msgstr "Installeer het om door te gaan"
 
 msgid "Install it yourself"
 msgstr "Zelf installeren"
@@ -11422,9 +11383,6 @@ msgstr "Geïnstalleerd via"
 
 msgid "Installing"
 msgstr "Installeren"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} installeren…"
 
 msgid "Installing..."
 msgstr "Installeren..."
@@ -12843,6 +12801,9 @@ msgstr "Beheerde agentaccounts in Orca. Log opnieuw in bij elke agent"
 
 msgid "Manual"
 msgstr "Handmatig"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "De handmatige modus staat aan. Log de agent in met je script en ga dan verder."
 
 msgid "Manual order"
 msgstr "Handmatige volgorde"
@@ -14608,6 +14569,9 @@ msgstr "Niet geïnstalleerd · nodig voor privérepository's en pull requests"
 msgid "Not installed · runs your chats and tasks"
 msgstr "Niet geïnstalleerd · voert je chats en taken uit"
 
+msgid "Not installed on this computer"
+msgstr "Niet geïnstalleerd op deze computer"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "Niet geïnstalleerd. Voeg het eerst toe in Plugins."
 
@@ -15158,9 +15122,6 @@ msgstr "Open een pull request om reviewstatus, checks en opmerkingen te zien."
 
 msgid "Open actions menu"
 msgstr "Actiemenu openen"
-
-msgid "Open again"
-msgstr "Opnieuw openen"
 
 msgid "Open agents in chat"
 msgstr "Agents openen in chat"
@@ -16585,6 +16546,9 @@ msgstr "Plugin {plugin} is niet geïnstalleerd"
 msgid "Plugin marketplace"
 msgstr "Plugin-marketplace"
 
+msgid "Plugin settings"
+msgstr "Plugin-instellingen"
+
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -17530,6 +17494,9 @@ msgstr "Werkruimteactiviteit lezen"
 msgid "Reading your local usage…"
 msgstr "Je lokale gebruik wordt gelezen…"
 
+msgid "Ready"
+msgstr "Klaar"
+
 msgid "Ready for review"
 msgstr "Klaar voor review"
 
@@ -17624,12 +17591,6 @@ msgstr "Aanbevolen formaat 256×256."
 msgid "Reconnect"
 msgstr "Opnieuw verbinden"
 
-msgid "Reconnect {account}"
-msgstr "{account} opnieuw verbinden"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} opnieuw verbinden"
-
 msgid "Reconnect {name}"
 msgstr "{name} opnieuw verbinden"
 
@@ -17641,6 +17602,9 @@ msgstr "Linear opnieuw verbinden"
 
 msgid "Reconnect required"
 msgstr "Opnieuw verbinden vereist"
+
+msgid "Reconnected"
+msgstr "Opnieuw verbonden"
 
 msgid "Reconnecting"
 msgstr "Opnieuw verbinden"
@@ -17890,9 +17854,6 @@ msgstr "Icoon verwijderen"
 
 msgid "Remove image"
 msgstr "Afbeelding verwijderen"
-
-msgid "Remove it any time in Plugins."
-msgstr "Je kunt het altijd verwijderen in Plug-ins."
 
 msgid "Remove link"
 msgstr "Link verwijderen"
@@ -20480,6 +20441,9 @@ msgstr "Inloggen is niet voltooid."
 msgid "Sign-in expired"
 msgstr "Login verlopen"
 
+msgid "Sign-in expired for {account}"
+msgstr "Aanmelding verlopen voor {account}"
+
 msgid "Sign-in expired. Run"
 msgstr "Login verlopen. Voer"
 
@@ -20489,8 +20453,8 @@ msgstr "Inloggen mislukt"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Inloggen mislukt ({reason}). Probeer het opnieuw."
 
-msgid "Sign-in rejected"
-msgstr "Aanmelding geweigerd"
+msgid "Sign-in rejected for {account}"
+msgstr "Aanmelding geweigerd voor {account}"
 
 msgid "Sign-up completion"
 msgstr "Voltooiingsgraad aanmeldingen"
@@ -21219,6 +21183,12 @@ msgstr "Vraagt nog steeds in de modus Volledige toegang"
 
 msgid "Still can't reach the host."
 msgstr "De host is nog steeds onbereikbaar."
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} ontbreekt nog steeds. Het is niet verleend, of je rol in {service} staat het niet toe."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Er ontbreekt nog steeds een recht. Het is niet verleend, of je rol in {service} staat het niet toe."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "We blijven het proberen. Als het blijft mislukken, archiveer deze en maak een nieuwe aan."
@@ -21954,23 +21924,11 @@ msgstr "De weddenschap voor 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Het account dat elke agent gebruikt als hij in de cloud draait."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Het account heeft de gebruiks- of uitgavenlimiet bereikt, dus dit verzoek is gestopt. Wacht tot de limiet wordt gereset, vraag je provider of beheerder om de limiet te verhogen of schakel over naar een ander account."
-
 msgid "the active organization"
 msgstr "de actieve organisatie"
 
 msgid "The address is unreachable"
 msgstr "Het adres is onbereikbaar"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "De agent kan dit doen met {displayName}. Installeer het en verbind je {account}-account."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "De agent kan dit doen met {displayName}. Installeer het om door te gaan."
-
-msgid "The agent can use {displayName} now."
-msgstr "De agent kan {displayName} nu gebruiken."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "De agent klikt en typt in hetzelfde paneel om de wijziging te testen. Jij kijkt mee."
@@ -21987,17 +21945,8 @@ msgstr "De agent is uitgelogd"
 msgid "The agent lost this conversation"
 msgstr "De agent is dit gesprek kwijt"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "De agent heeft je {account}-account nodig voor dit verzoek."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "De agent heeft je {account}-account nodig om {displayName} voor dit verzoek te gebruiken."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "De agent bezit een taak van ticket tot diff. De mens reviewt het resultaat, niet de toetsaanslagen. De aandacht verschuift van code schrijven naar werk specificeren en beoordelen. Eén engineer laat meerdere agents tegelijk draaien in geïsoleerde werkruimtes."
-
-msgid "The agent picked up where it stopped."
-msgstr "De agent ging verder waar hij stopte."
 
 msgid "The agent picks up where the last run left off"
 msgstr "De agent gaat verder waar de laatste run stopte"
@@ -22640,9 +22589,6 @@ msgstr "Deze chat is lang, dus alleen het nieuwste deel wordt getoond. Alles ope
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Deze chat is mogelijk verwijderd of je hebt geen toegang."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Deze chat heeft {name} nodig. Paradev kan het voor je installeren. Het duurt ongeveer een minuut en verder verandert er niets op je Mac."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Deze chat is gestopt omdat het gesprek in een terminal verderging."
@@ -23416,9 +23362,6 @@ msgstr "Probeer een andere zoekterm of een andere plek."
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
-msgid "Try again to start this chat."
-msgstr "Probeer het opnieuw om deze chat te starten."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Probeer het opnieuw, of sluit dit en druk in de chat op Doorgaan."
 
@@ -23455,11 +23398,11 @@ msgstr "Je kunt het weer aanzetten via Instellingen → Algemeen."
 msgid "Turn off"
 msgstr "Uitzetten"
 
+msgid "Turn on"
+msgstr "Inschakelen"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zet “Externe toegang tot dit apparaat via de relay toestaan” aan"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} aanzetten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zet Design aan en klik op het deel van de pagina dat je wilt wijzigen."
@@ -23470,14 +23413,14 @@ msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruim
 msgid "turn the onboarding findings into a page"
 msgstr "maak van de onboarding-bevindingen een pagina"
 
+msgid "Turned off"
+msgstr "Uitgeschakeld"
+
 msgid "Turned off because its files changed"
 msgstr "Uitgeschakeld omdat de bestanden zijn gewijzigd"
 
 msgid "Turning on"
 msgstr "Aanzetten"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} aanzetten…"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24238,6 +24181,12 @@ msgstr "Versie {version} is beschikbaar"
 msgid "Version {version} is the latest version."
 msgstr "Versie {version} is de nieuwste versie."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Versie {version} is te oud. Chat heeft {minVersion} of nieuwer nodig."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Versie {version} is te oud. Werk bij naar {minVersion} of nieuwer en probeer het dan opnieuw."
+
 msgid "Version Control"
 msgstr "Versiebeheer"
 
@@ -24377,6 +24326,9 @@ msgstr "Volume"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Wacht tot de limiet wordt gereset of wissel van account"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wachten op werkruimte-setup voordat agents starten"
 
@@ -24397,11 +24349,11 @@ msgstr "{0}% van de laatste minuut gewacht op de CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "wachten op {0} en {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Wachten op {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Wachten op {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Wachten op aanmelding bij {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Wachten op een vrije plek…"
@@ -25332,9 +25284,6 @@ msgstr "Je bent uitgenodigd voor {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Je {account}-verbinding is verlopen. Verbind opnieuw zodat de agent verder kan."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Je kunt je account later verbinden in Instellingen → Verbindingen"

@@ -1,3 +1,4 @@
+export { useToolInstallFailure } from "./hooks/useToolInstallFailure";
 export {
 	isInstallRunning,
 	type ToolInstallEvent,
@@ -5,4 +6,7 @@ export {
 	type ToolInstallState,
 	useToolInstallState,
 } from "./hooks/useToolInstallState";
-export { ToolInstallProgress } from "./ToolInstallProgress";
+export {
+	ToolInstallProgress,
+	type ToolInstallProgressProps,
+} from "./ToolInstallProgress";
