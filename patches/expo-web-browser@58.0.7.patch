@@ -1,0 +1,12 @@
+diff --git a/ios/WebAuthSession.swift b/ios/WebAuthSession.swift
+index e2223a9..5a39e09 100644
+--- a/ios/WebAuthSession.swift
++++ b/ios/WebAuthSession.swift
+@@ -78,6 +78,6 @@ final internal class WebAuthSession {
+   private func finish(with result: [String: String?]) {
+     promise?.resolve(result)
+     promise = nil
+-    authSession = nil
++    // Superset patch: keep authSession. UIKit still uses it while the sheet closes (FB12132525).
+   }
+ }
