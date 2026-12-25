@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
 import {
 	chmodSync,
 	existsSync,
@@ -35,6 +36,7 @@ function fixture() {
 			"bin/superset-host",
 			"lib/node",
 			"lib/host-service.js",
+			"lib/pty-daemon.js",
 		])
 			writeFileSync(join(path, file), version, { mode: 0o755 });
 		symlinkSync("superset", join(path, "bin/paradev"));
@@ -85,7 +87,11 @@ test("migration preserves the old launchers and leaves legacy libraries alone", 
 	const { stage } = fixture();
 	const root = stage("1.0.0");
 	writeFileSync(join(root, "lib/personal"), "keep");
-	installBundle(root, stage("1.1.0"));
+	installBundle(root, stage("1.1.0"), undefined, { legacy: stage("1.0.0") });
+	expect(readFileSync(join(root, "lib/pty-daemon.js"), "utf8")).toBe("1.1.0");
+	expect(
+		readFileSync(join(root, ".paradev-cli/legacy/pty-daemon.js"), "utf8"),
+	).toBe("1.0.0");
 	expect(readFileSync(join(root, ".paradev-cli/legacy/superset"), "utf8")).toBe(
 		"1.0.0",
 	);
@@ -126,15 +132,36 @@ test("an unrelated executable is never replaced on a fresh install", () => {
 	expect(readFileSync(path, "utf8")).toBe("personal");
 });
 
+function installWithNode(root: string, staged: string, busy?: string) {
+	return execFileSync(
+		"node",
+		[
+			"--experimental-strip-types",
+			"--input-type=module",
+			"-e",
+			`
+ import { installBundle, pinRelease } from "./install-bundle.ts";
+ const [root, staged, busy] = process.argv.slice(1);
+ if (busy) pinRelease(busy);
+ console.log(installBundle(root, staged));
+ `,
+			root,
+			staged,
+			...(busy ? [busy] : []),
+		],
+		{ cwd: import.meta.dirname, encoding: "utf8" },
+	).trim();
+}
+
 test("repeated installs prune only unmodified, unused releases older than the rollback version", () => {
 	const { root, stage } = fixture();
 	const modified = installBundle(root, stage("1.0.0"));
 	writeFileSync(join(modified, "work"), "untracked");
 	const busy = installBundle(root, stage("1.0.1"));
-	mkdirSync(join(busy, `.in-use-${process.pid}-ABC123`));
+
 	const unused = installBundle(root, stage("1.0.2"));
 	const previous = installBundle(root, stage("1.0.3"));
-	const current = installBundle(root, stage("1.0.3"));
+	const current = installWithNode(root, stage("1.0.3"), join(busy, "lib/node"));
 	expect(current).not.toBe(previous);
 	expect(existsSync(previous)).toBe(true);
 	expect(existsSync(unused)).toBe(false);
@@ -145,6 +172,8 @@ test("repeated installs prune only unmodified, unused releases older than the ro
 		/Invalid/,
 	);
 	expect(currentRelease(root)).toBe(current);
+	installWithNode(root, stage("1.0.4"));
+	expect(existsSync(busy)).toBe(false);
 });
 
 test("a non-executable bundle cannot become current", () => {
@@ -153,5 +182,25 @@ test("a non-executable bundle cannot become current", () => {
 	const next = stage("1.1.0");
 	chmodSync(join(next, "bin/superset"), 0o644);
 	expect(() => installBundle(root, next)).toThrow();
+	expect(currentRelease(root)).toBe(first);
+});
+
+test("a locally edited legacy launcher blocks migration", () => {
+	const { stage } = fixture();
+	const root = stage("1.0.0");
+	writeFileSync(join(root, "bin/superset-host"), "custom");
+	expect(() =>
+		installBundle(root, stage("1.1.0"), undefined, { legacy: stage("1.0.0") }),
+	).toThrow(/Refusing/);
+	expect(readFileSync(join(root, "bin/superset-host"), "utf8")).toBe("custom");
+	expect(existsSync(join(root, ".paradev-cli/current"))).toBe(false);
+});
+
+test("an orphaned installer cannot switch the active release", () => {
+	const { root, stage } = fixture();
+	const first = installBundle(root, stage("1.0.0"));
+	expect(() =>
+		installBundle(root, stage("1.1.0"), "1.1.0", { cliPid: -1 }),
+	).toThrow(/cancelled/);
 	expect(currentRelease(root)).toBe(first);
 });

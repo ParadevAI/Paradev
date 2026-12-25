@@ -307,6 +307,12 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 	const destModules = join(libDir, "node_modules");
 	mkdirSync(destModules, { recursive: true });
 	const hostServiceDir = join(repoRoot, "packages", "host-service");
+	copyPackageWithDeps(
+		"fs-native-extensions",
+		join(repoRoot, "packages/shared"),
+		repoRoot,
+		destModules,
+	);
 	const packages = [...RUNTIME_PACKAGES, ...TARGET_NATIVE_PACKAGES[target]];
 	for (const pkg of packages) {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
@@ -504,8 +510,8 @@ async function main(): Promise<void> {
 		join(import.meta.dir, "install-bundle.ts"),
 		"--target=node",
 		"--outfile",
-		join(stagingRoot, "lib", "install.cjs"),
-		"--format=cjs",
+		join(stagingRoot, "lib", "install.mjs"),
+		"--format=esm",
 	]);
 	const version = installedVersion(cliDir);
 	if (!version) throw new Error("Missing CLI version");

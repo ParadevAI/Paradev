@@ -48,48 +48,35 @@ detect_target() {
     esac
 }
 
-download_tarball() {
-    target="$1"
-    tmp="$stage/archive.tar.gz"
-    if [ "$TAG" = "latest" ]; then
-        tag="cli-latest"
-    else
-        tag="$TAG"
-    fi
-
-    for release in "$tag" cli-latest; do
-        base="https://github.com/${REPO}/releases/download/${release}"
-        for prefix in paradev superset; do
-            url="$base/$prefix-${target}.tar.gz"
-            info "Downloading $url"
-            if curl -fsSL -o "$tmp" "$url"; then
-                echo "$tmp"
-                return
-            fi
-        done
-        [ "$release" != "cli-latest" ] || break
-        warn "No CLI release ${TAG} for ${target}. Installing the latest release."
-    done
-    rm -f "$tmp"
-    error "Failed to download the Paradev CLI for $target"
+download_bundle() {
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
+    curl -fsSL -o "$stage/archive.tar.gz" "$base/cli-v$version/paradev-$target.tar.gz"
 }
 
-extract_tarball() {
-    tarball="$1"
+install_release() {
+    base="https://github.com/$REPO/releases/download"
+    version="${TAG#cli-v}"
     mkdir "$stage/new"
-    tar -xzf "$tarball" -C "$stage/new"
-    if [ ! -f "$stage/new/lib/install.cjs" ]; then
-        for path in "$INSTALL_DIR"/* "$INSTALL_DIR"/.[!.]* "$INSTALL_DIR"/..?*; do
-            [ "$path" != "$stage" ] || continue
-            if [ -e "$path" ] || [ -L "$path" ]; then
-                error "Older releases need a fresh install directory. Set SUPERSET_HOME to an empty directory."
-            fi
-        done
-        tar -xkzf "$tarball" -C "$INSTALL_DIR"
-        return
+    if [ "$TAG" != latest ] && ! download_bundle; then
+        # Older desktop builds ask for their own tag when provisioning a remote host.
+        [ "$show_steps" = no ] || error "Could not download versioned CLI $version"
+        warn "No versioned CLI for $TAG. Installing the latest versioned release."
+        version=latest
     fi
-
-    "$stage/new/lib/node" "$stage/new/lib/install.cjs" "$INSTALL_DIR" "$stage/new"
+    if [ "$version" = latest ]; then
+        version="$(curl -fsSL "$base/cli-v2-latest/version.txt")" || error "No versioned release available. Do not run the legacy update command."
+        download_bundle || error "Could not download versioned CLI $version"
+    fi
+    tar -xzf "$stage/archive.tar.gz" -C "$stage/new"
+    legacy=""
+    if [ -n "$migrate_from" ] && [ ! -L "$INSTALL_DIR/.paradev-cli/current" ]; then
+        printf '%s\n' "$migrate_from" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid legacy version"
+        legacy="$stage/legacy"
+        mkdir "$legacy"
+        curl -fsSL -o "$stage/legacy.tar.gz" "$base/cli-v$migrate_from/superset-$target.tar.gz" || error "Cannot verify legacy CLI $migrate_from"
+        tar -xzf "$stage/legacy.tar.gz" -C "$legacy"
+    fi
+    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$version" --install "$legacy"
 }
 
 detect_shell_profile() {
@@ -152,8 +139,17 @@ main() {
     mkdir -p "$INSTALL_DIR"
     stage="$(mktemp -d "$INSTALL_DIR/.paradev-stage-XXXXXX")"
     trap 'rm -rf "$stage"' EXIT
-    tarball="$(download_tarball "$target")"
-    extract_tarball "$tarball"
+    migrate_from=""
+    show_steps=yes
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --no-next-steps) show_steps=no ;;
+            --migrate-from) shift; migrate_from="${1:?Specify the installed CLI version}" ;;
+            *) error "Unknown option $1" ;;
+        esac
+        shift
+    done
+    install_release
 
     # Verify binaries exist and are executable. Tarball already ships them
     # with +x, so this is a sanity check, not a chmod fallback.
@@ -170,7 +166,7 @@ main() {
 
     printf "\n${GREEN}${BOLD}Installed!${RESET}\n"
     # `paradev hosts add` signs the machine in itself, so it skips this advice.
-    if [ "${1:-}" = "--no-next-steps" ]; then
+    if [ "$show_steps" = no ]; then
         return
     fi
     printf "Run ${BOLD}exec \$SHELL${RESET} (or open a new terminal) to load the updated PATH.\n"

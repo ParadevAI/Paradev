@@ -424,7 +424,11 @@ Update the Paradev CLI and host server binary.
 		{ flag: "--version <version>", description: "Install a specific versioned CLI bundle." },
 	]}
 >
-Downloads `paradev-<platform>.tar.gz` from GitHub Releases. The standalone
+**Only use this command after the [one-time migration](/cli/getting-started#standalone-install)
+or a fresh versioned install.** The old updater can delete projects. If the new feed
+is unavailable, wait for the release.
+
+The versioned CLI downloads `paradev-<platform>.tar.gz` from GitHub Releases. The standalone
 CLI verifies the new bundle and switches `.paradev-cli/current` to it in a
 single operation. Both command names and the host use that release. Keep
 personal files outside the private `.paradev-cli` directory.
@@ -432,10 +436,6 @@ personal files outside the private `.paradev-cli` directory.
 The previous release stays available for rollback. A later update removes
 older releases only if their contents are unchanged and no host or terminal
 daemon is using them.
-
-For standalone versions through 2.0.24, [run the installer once](/cli/getting-started#standalone-install)
-before using this command. Older updaters can delete other files in the
-install directory when installing an older release.
 
 ```bash
 paradev update                     # upgrade to the latest release

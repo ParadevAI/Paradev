@@ -287,7 +287,7 @@ export class Server {
 		delete successorEnv.SUPERSET_PTY_DAEMON_VERSION;
 		let child: childProcess.ChildProcess;
 		try {
-			const root = installRootFromExecPath(scriptPath);
+			const root = installRootFromExecPath(fs.realpathSync(scriptPath));
 			const lib = root && path.join(currentRelease(root), "lib");
 			const executable = lib ? path.join(lib, "node") : process.execPath;
 			const successorScript = lib

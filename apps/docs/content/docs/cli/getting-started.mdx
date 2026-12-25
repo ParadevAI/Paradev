@@ -30,19 +30,30 @@ export PATH="$HOME/.paradev/bin:$PATH"
 
 ### Standalone install
 
-For standalone versions through 2.0.24, **avoid the old update command**.
-It can delete personal files in the install directory. Once the first versioned
-bundle is available, back up personal files and stop your hosts. Export the
-same `SUPERSET_HOME` if you use a custom install path.
+**For standalone versions through 2.0.24, avoid the old update command.**
+It can delete other files in your install directory. Disable automatic updates
+and stop the standalone hosts before migrating. Wait until the
+[versioned release feed](https://github.com/paradevai/paradev/releases/tag/cli-v2-latest)
+is available.
 
-Run this command for a fresh install or a one-time migration.
+For a fresh installation, run:
 
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | SUPERSET_VERSION=latest sh
 ```
 
-Migration keeps the original launchers under `.paradev-cli/legacy` and leaves
-your existing libraries, projects and backups in place. Restart your hosts
+For an existing standalone installation, back up personal files and check
+`superset --version`. Export the same `SUPERSET_HOME` if you use a custom path.
+Replace `2.0.24` below with your installed version.
+
+```bash
+curl -fsSL https://paradev.com/cli/install.sh | SUPERSET_VERSION=latest sh -s -- --migrate-from 2.0.24
+```
+
+The installer downloads the original release for comparison. It preserves
+matching launchers and the terminal daemon script under `.paradev-cli/legacy`
+and links their original paths to the active release. It stops if those files
+differ. Your projects and existing backups stay in place. Restart your hosts
 after installation. Future updates use `paradev update`.
 
 The script auto-detects your platform (macOS on Apple Silicon or Intel, Linux on

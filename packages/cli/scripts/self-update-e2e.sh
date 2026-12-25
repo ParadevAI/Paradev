@@ -108,6 +108,7 @@ update_status() { curl -fsS -m 2 -H "Authorization: Bearer $SECRET" "http://127.
 await_download_done() {
   local port="$1"
   for _ in $(seq 1 600); do
+    kill -0 "$HSPID" 2>/dev/null || return 0
     local body
     if ! body="$(update_status "$port")"; then return 0; fi
     local phase; phase="$(printf '%s' "$body" | json_field result.data.json.phase)"
@@ -125,7 +126,7 @@ install_fixture() {
   printf 'personal' >"$root/projects/work"
   printf 'backup' >"$root.bak/work"
   cp -R "$DIST" "$root/staged"
-  "$DIST/lib/node" "$DIST/lib/install.cjs" "$root" "$root/staged"
+  "$DIST/lib/node" "$DIST/lib/install.mjs" "$root" "$root/staged"
 }
 
 check_fixture() {

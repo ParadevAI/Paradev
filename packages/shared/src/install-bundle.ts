@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import {
 	accessSync,
+	closeSync,
 	constants,
+	fstatSync,
 	linkSync,
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	openSync,
 	readdirSync,
 	readFileSync,
 	readlinkSync,
@@ -15,10 +18,10 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
 
 const store = ".paradev-cli";
-const pinPattern = /^\.in-use-([1-9]\d*)-\w{6}$/;
 const manifest = "paradev-release.json";
 const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
 const releasePattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?-\w{6}$/;
@@ -42,7 +45,7 @@ function inventory(root: string) {
 		for (const name of readdirSync(dir).sort()) {
 			const path = join(dir, name);
 			const key = relative(root, path);
-			if (key === manifest || pinPattern.test(key)) continue;
+			if (key === manifest) continue;
 			const info = lstatSync(path);
 			hash.update(JSON.stringify(key));
 			if (info.isDirectory()) {
@@ -151,87 +154,128 @@ export function rollbackRelease(root: string, previous: string) {
 	return version;
 }
 
-// Other hosts and detached terminal daemons may still need their original files.
+function lockFile(file: string, shared: boolean, create = false) {
+	const fd = openSync(
+		file,
+		constants.O_NOFOLLOW |
+			(create ? constants.O_CREAT : 0) |
+			(shared ? constants.O_RDONLY : constants.O_RDWR),
+		0o600,
+	);
+	try {
+		// Bun cannot call the native module's uv_get_osfhandle. Install with bundled Node.
+		if (process.versions.bun) throw new Error("Release locks require Node.js");
+		const { tryLock }: typeof import("fs-native-extensions") = createRequire(
+			import.meta.url,
+		)("fs-native-extensions");
+		if (!tryLock(fd, { shared })) throw new Error(`Lock busy: ${file}`);
+		// A paused reader can acquire the lock after cleanup unlinked the file.
+		const locked = fstatSync(fd);
+		const current = stat(file);
+		if (
+			!locked.isFile() ||
+			current?.ino !== locked.ino ||
+			current.dev !== locked.dev
+		)
+			throw new Error(`Lock file changed: ${file}`);
+		return () => closeSync(fd);
+	} catch (error) {
+		closeSync(fd);
+		throw error;
+	}
+}
+
+// The host can time out and release its update lock while the installer child is still running.
+export function lockActivation(root: string) {
+	if (!stat(root)?.isDirectory())
+		throw new Error(`Invalid install directory: ${root}`);
+	const dir = join(root, store);
+	directory(dir);
+	return lockFile(join(dir, "activation.lock"), false, true);
+}
+
 export function pinRelease(...paths: string[]) {
 	const releases = new Set(
 		paths.filter(installRootFromExecPath).map((file) => dirname(dirname(file))),
 	);
-	for (const release of releases) {
-		const pin = mkdtempSync(join(release, `.in-use-${process.pid}-`));
-		process.once("exit", () => {
-			try {
-				rmdirSync(pin);
-			} catch {}
-		});
-	}
-}
-
-function inUse(path: string) {
-	for (const entry of readdirSync(path)) {
-		const pid = pinPattern.exec(entry)?.[1];
-		if (!pid) continue;
-		try {
-			process.kill(Number(pid), 0);
-			return true;
-		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code !== "ESRCH") return true;
-			rmdirSync(join(path, entry));
-		}
-	}
-	return false;
+	for (const release of releases) lockFile(join(release, manifest), true);
 }
 
 function pruneRelease(path: string) {
+	let unlock: (() => void) | undefined;
 	try {
-		if (!stat(path)?.isDirectory() || inUse(path)) return;
+		if (!stat(path)?.isDirectory()) return;
+		unlock = lockFile(join(path, manifest), false);
 		const { version, files, folders } = verifyRelease(path);
-		if (!basename(path).startsWith(`${version}-`) || inUse(path)) return;
+		if (!basename(path).startsWith(`${version}-`)) return;
+		unlinkSync(join(path, manifest));
 		for (const file of files) unlinkSync(file);
 		for (const folder of folders) rmdirSync(folder);
-		unlinkSync(join(path, manifest));
 		rmdirSync(path);
 	} catch {
-		// Leave modified or incomplete releases for manual recovery.
+		// Leave busy, modified or incomplete releases for the next update.
+	} finally {
+		unlock?.();
 	}
 }
 
-function launcherTarget(name: string) {
-	return join("..", store, "current", "bin", name);
-}
-
-function prepareLaunchers(root: string, installed: boolean) {
-	const bin = join(root, "bin");
+function prepareLaunchers(root: string, installed: boolean, legacy?: string) {
 	const backup = join(root, store, "legacy");
-	const legacy =
-		!installed &&
-		[
-			"bin/superset",
-			"bin/superset-host",
-			"lib/node",
-			"lib/host-service.js",
-		].every((path) => stat(join(root, path))?.isFile());
-	return launchers.filter((name) => {
-		const path = join(bin, name);
+	const entries = launchers.map((name) => join("bin", name));
+	const daemon = "lib/pty-daemon.js";
+	if (
+		(!installed && legacy && stat(join(legacy, daemon))?.isFile()) ||
+		stat(join(backup, basename(daemon)))
+	) {
+		if (!stat(join(root, "lib"))?.isDirectory())
+			throw new Error("Invalid legacy library directory");
+		entries.push(daemon);
+	}
+	const pending = [];
+	const backups = [];
+	for (const entry of entries) {
+		const path = join(root, entry);
+		const target = join("..", store, "current", entry);
 		const info = stat(path);
-		if (!info) return true;
-		if (info.isSymbolicLink() && readlinkSync(path) === launcherTarget(name))
-			return false;
-		if (!info.isFile() || !(info.mode & 0o111))
-			throw new Error(`Refusing to replace ${path}`);
-		if (legacy) directory(backup);
-		const saved = join(backup, name);
-		if (legacy && !stat(saved)) linkSync(path, saved);
-		const original = stat(saved);
-		if (!original || original.ino !== info.ino || original.dev !== info.dev)
-			throw new Error(`Refusing to replace ${path}`);
-		return true;
-	});
+		if (info?.isSymbolicLink() && readlinkSync(path) === target) continue;
+		if (info) {
+			const saved = join(backup, basename(entry));
+			const original = stat(saved);
+			if (!info.isFile() || (entry !== daemon && !(info.mode & 0o111)))
+				throw new Error(`Refusing to replace ${path}`);
+			if (
+				original &&
+				(!stat(backup)?.isDirectory() ||
+					original.ino !== info.ino ||
+					original.dev !== info.dev)
+			)
+				throw new Error(`Refusing to replace ${path}`);
+			if (!installed) {
+				if (
+					!legacy ||
+					!stat(join(legacy, entry))?.isFile() ||
+					!readFileSync(path).equals(readFileSync(join(legacy, entry)))
+				)
+					throw new Error(
+						`Refusing to replace ${path}. For a standalone migration specify --migrate-from <installed version>.`,
+					);
+				if (!original) backups.push({ path, saved });
+			} else if (!original) {
+				throw new Error(`Refusing to replace ${path}`);
+			}
+		}
+		pending.push({ path, target });
+	}
+	if (backups.length) directory(backup);
+	for (const { path, saved } of backups) linkSync(path, saved);
+	return pending;
 }
 
 export function installBundle(
 	root: string,
 	staged: string,
 	expectedVersion?: string,
+	options: { legacy?: string; cliPid?: number } = {},
 ) {
 	const { version } = verifyRelease(staged);
 	if (expectedVersion && version !== expectedVersion)
@@ -252,17 +296,19 @@ export function installBundle(
 		(!stat(alias)?.isSymbolicLink() || readlinkSync(alias) !== "superset")
 	)
 		throw new Error(`Refusing to replace ${alias}`);
-	const pending = prepareLaunchers(root, !!previous);
+	const pending = prepareLaunchers(root, !!previous, options.legacy);
 	if (previous) {
 		for (const name of readdirSync(releases)) {
 			if (releasePattern.test(name) && name !== basename(previous))
 				pruneRelease(join(releases, name));
 		}
 	}
+	if (options.cliPid !== undefined && process.ppid !== options.cliPid)
+		throw new Error("Update cancelled before activation");
 	const release = mkdtempSync(join(releases, `${version}-`));
 	renameSync(staged, release);
 	switchLink(current, relative(dir, release));
-	for (const name of pending) switchLink(join(bin, name), launcherTarget(name));
+	for (const { path, target } of pending) switchLink(path, target);
 	if (!stat(alias)) symlinkSync("superset", alias);
 	return release;
 }

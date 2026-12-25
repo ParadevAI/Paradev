@@ -1,26 +1,21 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { promisify } from "node:util";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
 import {
 	currentRelease,
-	installBundle,
 	installRootFromExecPath,
 } from "@superset/shared/install-bundle";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import { command } from "../../lib/command";
 import { env, isDesktopBundled } from "../../lib/env";
 
-// `cli-latest` is a rolling GH Release/tag updated by build-cli.yml on every
-// CLI release. Reading from a fixed download path (rather than the global
-// `/releases/latest` endpoint, which doesn't filter by tag prefix) keeps the
-// CLI's update channel independent of desktop releases — which would otherwise
-// shadow CLI on `/releases/latest`.
-const ROLLING_DOWNLOAD_BASE =
-	"https://github.com/paradevai/paradev/releases/download/cli-latest";
+const SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
+const DOWNLOAD_BASE = "https://github.com/paradevai/paradev/releases/download";
 
 function detectTarget(): string {
 	const arch = process.arch === "arm64" ? "arm64" : "x64";
@@ -36,7 +31,7 @@ function getCurrentVersion(): string {
 }
 
 async function fetchLatestVersion(): Promise<string> {
-	const response = await fetch(`${ROLLING_DOWNLOAD_BASE}/version.txt`, {
+	const response = await fetch(`${DOWNLOAD_BASE}/cli-v2-latest/version.txt`, {
 		redirect: "follow",
 	});
 	if (!response.ok) {
@@ -45,20 +40,15 @@ async function fetchLatestVersion(): Promise<string> {
 		);
 	}
 	const version = (await response.text()).trim();
-	if (!version) {
-		throw new CLIError("Empty version manifest at cli-latest");
+	if (!SEMVER_RE.test(version)) {
+		throw new CLIError("Invalid version manifest at cli-v2-latest");
 	}
 	return version;
 }
 
-function tarballUrl(target: string, version?: string): string {
-	if (!version) {
-		return `${ROLLING_DOWNLOAD_BASE}/paradev-${target}.tar.gz`;
-	}
-	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/paradev-${target}.tar.gz`;
+function tarballUrl(target: string, version: string): string {
+	return `${DOWNLOAD_BASE}/cli-v${version}/paradev-${target}.tar.gz`;
 }
-
-const SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
 
 async function downloadAndExtract(url: string, destDir: string): Promise<void> {
 	const response = await fetch(url);
@@ -172,10 +162,17 @@ export default command({
 		});
 		let tempDir: string | undefined;
 		try {
-			currentRelease(installRoot);
+			const lib = join(currentRelease(installRoot), "lib");
 			tempDir = mkdtempSync(join(installRoot, ".paradev-stage-"));
-			await downloadAndExtract(tarballUrl(target, pinnedVersion), tempDir);
-			installBundle(installRoot, tempDir, targetVersion);
+			await downloadAndExtract(tarballUrl(target, targetVersion), tempDir);
+			await promisify(execFile)(join(lib, "node"), [
+				join(lib, "install.mjs"),
+				installRoot,
+				tempDir,
+				targetVersion,
+				"--update",
+				String(process.pid),
+			]);
 			tempDir = undefined;
 
 			return {

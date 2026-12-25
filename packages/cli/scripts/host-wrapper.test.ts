@@ -54,4 +54,24 @@ describe("writeHostWrapper", () => {
 			]);
 		}
 	});
+
+	it("keeps a custom migrations directory when a versioned host starts", () => {
+		const root = join(prefix, ".paradev-cli/releases/1.2.3-abcdef");
+		mkdirSync(join(root, "bin"), { recursive: true });
+		mkdirSync(join(root, "lib"));
+		writeHostWrapper(join(root, "bin"));
+		writeFileSync(
+			join(root, "lib/node"),
+			'#!/bin/sh\necho "$HOST_MIGRATIONS_FOLDER"\n',
+			{ mode: 0o755 },
+		);
+		for (const folder of ["", "/custom path"]) {
+			const result = spawnSync(join(root, "bin/superset-host"), [], {
+				env: { ...process.env, HOST_MIGRATIONS_FOLDER: folder },
+			});
+			expect(result.stdout.toString().trim()).toBe(
+				folder || join(root, "share/migrations"),
+			);
+		}
+	});
 });

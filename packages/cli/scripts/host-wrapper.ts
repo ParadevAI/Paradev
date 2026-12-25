@@ -13,7 +13,7 @@ while [ -L "$self" ]; do
 done
 ROOT="$(cd -P "$(dirname "$self")/.." && pwd)"
 case "$ROOT" in
-	*/.paradev-cli/releases/*) export HOST_MIGRATIONS_FOLDER="$ROOT/share/migrations" ;;
+	*/.paradev-cli/releases/*) export HOST_MIGRATIONS_FOLDER="\${HOST_MIGRATIONS_FOLDER:-$ROOT/share/migrations}" ;;
 esac
 export NODE_PATH="$ROOT/lib/node_modules"
 exec "$ROOT/lib/node" "$ROOT/lib/host-service.js" "$@"

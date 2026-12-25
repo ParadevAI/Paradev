@@ -457,10 +457,16 @@ export function execCliUpdate(
  * stdio (the rotating log file under `superset start --daemon`).
  */
 export function spawnDetachedHost(hostBin: string): SpawnedHost {
+	const env = { ...process.env };
+	if (
+		env.HOST_MIGRATIONS_FOLDER ===
+		join(dirname(process.execPath), "../share/migrations")
+	)
+		delete env.HOST_MIGRATIONS_FOLDER;
 	const child = spawn(hostBin, [], {
 		detached: true,
 		stdio: "inherit",
-		env: process.env,
+		env,
 	});
 	child.on("error", () => {
 		// Startup failure is observed by the health probe and triggers rollback.
