@@ -22,7 +22,7 @@ describe("@shadcn/react message scroller small upward scroll patch", () => {
 	});
 
 	test("passes wheel events to userScrollIntent and ignores a downward wheel release", () => {
-		expect(src).toContain('(e?.type!=="wheel"||e.deltaY<=0)');
+		expect(src).toContain('(f.current!=="following-bottom"||e?.type!=="wheel"||e.deltaY<=0)');
 		expect(src).toContain("function _(v){O(v),l?.(v);}");
 		expect(src).toContain("function V(v){O(v),o?.(v);}");
 		expect(src).toContain("function U(v){De.has(v.key)&&O(v),r?.(v);}");

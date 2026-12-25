@@ -885,7 +885,7 @@ version. If it is, delete the patch, this section and the test. If not, `bun pat
 **What it changes** (`dist/message-scroller/index.js`):
 
 - `commitScrollState` only returns to following-bottom from free-scrolling when the viewport moved down (`D`), not whenever it is merely within the threshold.
-- `userScrollIntent` receives the wheel, touch and key event. A wheel event with `deltaY > 0` no longer releases follow mode, so scrolling down at the bottom keeps following the stream. An upward wheel or key still releases it, and the reader can resume following by scrolling down into the end zone.
+- `userScrollIntent` receives the wheel, touch and key event. While following-bottom, a wheel event with `deltaY > 0` no longer releases follow mode, so scrolling down at the bottom keeps following the stream. In the other modes (free-scrolling, settling-jump, anchored-to-message) the wheel still releases as before. An upward wheel or key still releases following-bottom, and the reader can resume following by scrolling down into the end zone.
 
 **Guard test:** `packages/chat-ui/src/components/MessageScroller/shadcn-react-scroll-patch.test.ts`.
 
