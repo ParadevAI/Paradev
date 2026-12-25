@@ -1520,24 +1520,29 @@ export function WorkspaceScreen() {
 						const transport = getChatTransport(hostUrl);
 						const sessionId = await runBlankChatLaunch({
 							attemptRef: blankChatAttemptRef,
-							text,
+							request: {
+								hostUrl,
+								workspaceId: id,
+								harness,
+								agentConfigId: preset?.id,
+								modelId: launchModel ?? undefined,
+								effortId: launchEffort ?? undefined,
+								modeId,
+								text,
+							},
 							mintId: randomUUID,
-							createSession: (commandId) =>
-								transport.createSession({
-									commandId,
-									workspaceId: id,
-									harness,
-									agentConfigId: preset?.id,
-									modelId: launchModel ?? undefined,
-									effortId: launchEffort ?? undefined,
-									modeId,
-								}),
-							sendPrompt: ({ sessionId: targetId, commandId, clientId }) =>
+							createSession: (input) => transport.createSession(input),
+							sendPrompt: ({
+								sessionId: targetId,
+								commandId,
+								clientId,
+								text: promptText,
+							}) =>
 								transport.prompt({
 									commandId,
 									sessionId: targetId,
 									clientId,
-									content: [{ type: "text", text }],
+									content: [{ type: "text", text: promptText }],
 								}),
 						});
 						openDesktopChatTab(client, id, sessionId);

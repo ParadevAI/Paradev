@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
 	type BlankChatLaunchAttempt,
+	type BlankChatLaunchRequest,
 	runBlankChatLaunch,
 } from "./blankChatLaunch";
 
@@ -9,8 +10,19 @@ function makeMinter() {
 	return () => `id-${++next}`;
 }
 
+const BASE_REQUEST: BlankChatLaunchRequest = {
+	hostUrl: "https://host.example",
+	workspaceId: "ws-1",
+	harness: "fx-acp",
+	agentConfigId: "cfg-1",
+	modelId: "opus",
+	effortId: "high",
+	modeId: "full-access",
+	text: "hello",
+};
+
 describe("runBlankChatLaunch", () => {
-	it("reuses the same ids and session when a failed prompt is resent with the same text", async () => {
+	it("reuses the same ids and session when a failed prompt is resent with an identical request", async () => {
 		const attemptRef: { current: BlankChatLaunchAttempt | null } = {
 			current: null,
 		};
@@ -20,15 +32,16 @@ describe("runBlankChatLaunch", () => {
 			sessionId: string;
 			commandId: string;
 			clientId: string;
+			text: string;
 		}[] = [];
 		let failPrompt = true;
 
-		const run = (text: string) =>
+		const run = (request: BlankChatLaunchRequest) =>
 			runBlankChatLaunch({
 				attemptRef,
-				text,
+				request,
 				mintId,
-				createSession: async (commandId) => {
+				createSession: async ({ commandId }) => {
 					createdCommands.push(commandId);
 					return { sessionId: `sess-${createdCommands.length}` };
 				},
@@ -41,11 +54,11 @@ describe("runBlankChatLaunch", () => {
 				},
 			});
 
-		await expect(run("hello")).rejects.toThrow("timeout");
+		await expect(run(BASE_REQUEST)).rejects.toThrow("timeout");
 		expect(createdCommands).toHaveLength(1);
 		expect(promptCalls).toHaveLength(1);
 
-		const sessionId = await run("hello");
+		const sessionId = await run({ ...BASE_REQUEST });
 		expect(sessionId).toBe("sess-1");
 		expect(createdCommands).toHaveLength(1);
 		expect(promptCalls).toHaveLength(2);
@@ -53,7 +66,7 @@ describe("runBlankChatLaunch", () => {
 		expect(attemptRef.current).toBeNull();
 	});
 
-	it("reuses createCommandId when createSession fails and the same text is resent", async () => {
+	it("reuses createCommandId when createSession fails and the same request is resent", async () => {
 		const attemptRef: { current: BlankChatLaunchAttempt | null } = {
 			current: null,
 		};
@@ -61,12 +74,12 @@ describe("runBlankChatLaunch", () => {
 		const createdCommands: string[] = [];
 		let failCreate = true;
 
-		const run = (text: string) =>
+		const run = (request: BlankChatLaunchRequest) =>
 			runBlankChatLaunch({
 				attemptRef,
-				text,
+				request,
 				mintId,
-				createSession: async (commandId) => {
+				createSession: async ({ commandId }) => {
 					createdCommands.push(commandId);
 					if (failCreate) {
 						failCreate = false;
@@ -77,12 +90,21 @@ describe("runBlankChatLaunch", () => {
 				sendPrompt: async () => {},
 			});
 
-		await expect(run("hello")).rejects.toThrow("timeout");
-		expect(await run("hello")).toBe("sess-1");
+		await expect(run(BASE_REQUEST)).rejects.toThrow("timeout");
+		expect(await run({ ...BASE_REQUEST })).toBe("sess-1");
 		expect(createdCommands).toEqual([createdCommands[0], createdCommands[0]]);
 	});
 
-	it("mints fresh ids when different text is sent after a failure", async () => {
+	it.each<[string, Partial<BlankChatLaunchRequest>]>([
+		["different text", { text: "second" }],
+		["different modeId", { modeId: "ask" }],
+		["different workspaceId", { workspaceId: "ws-2" }],
+		["different hostUrl", { hostUrl: "https://host-2.example" }],
+		["different harness", { harness: "claude-acp" }],
+		["different agentConfigId", { agentConfigId: "cfg-2" }],
+		["different modelId", { modelId: "sonnet" }],
+		["different effortId", { effortId: "low" }],
+	])("mints fresh ids and creates a new chat on %s", async (_label, patch) => {
 		const attemptRef: { current: BlankChatLaunchAttempt | null } = {
 			current: null,
 		};
@@ -91,12 +113,12 @@ describe("runBlankChatLaunch", () => {
 		const promptCommands: string[] = [];
 		let failPrompt = true;
 
-		const run = (text: string) =>
+		const run = (request: BlankChatLaunchRequest) =>
 			runBlankChatLaunch({
 				attemptRef,
-				text,
+				request,
 				mintId,
-				createSession: async (commandId) => {
+				createSession: async ({ commandId }) => {
 					createdCommands.push(commandId);
 					return { sessionId: `sess-${createdCommands.length}` };
 				},
@@ -109,8 +131,8 @@ describe("runBlankChatLaunch", () => {
 				},
 			});
 
-		await expect(run("first")).rejects.toThrow("timeout");
-		expect(await run("second")).toBe("sess-2");
+		await expect(run(BASE_REQUEST)).rejects.toThrow("timeout");
+		expect(await run({ ...BASE_REQUEST, ...patch })).toBe("sess-2");
 		expect(createdCommands).toHaveLength(2);
 		expect(createdCommands[0]).not.toBe(createdCommands[1]);
 		expect(promptCommands[0]).not.toBe(promptCommands[1]);
