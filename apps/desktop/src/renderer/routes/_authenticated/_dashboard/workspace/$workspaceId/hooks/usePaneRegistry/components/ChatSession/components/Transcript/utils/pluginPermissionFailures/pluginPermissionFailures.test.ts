@@ -158,6 +158,7 @@ describe("pluginPermissionFailures", () => {
 		) =>
 			failedCall(id, FIRST_LOGIN, ["plans:write"], {
 				toolName: CREATE,
+				startedAtMs: completedAtMs - 10,
 				completedAtMs,
 				...overrides,
 			});
@@ -178,6 +179,7 @@ describe("pluginPermissionFailures", () => {
 				[
 					"t2",
 					failedCall("b", SECOND_LOGIN, ["plans:write"], {
+						startedAtMs: 190,
 						completedAtMs: 200,
 					}),
 				],
@@ -189,6 +191,29 @@ describe("pluginPermissionFailures", () => {
 				[
 					"t2",
 					call("b", 200, { content: [{ type: "text", text: "Timed out" }] }),
+				],
+			),
+		).toBe(true);
+		const timedOut = {
+			content: [{ type: "text" as const, text: "Timed out" }],
+		};
+		expect(
+			retried(
+				["t1", call("a", 100)],
+				["t1", call("b", 300, { startedAtMs: 50, ...timedOut })],
+			),
+		).toBe(false);
+		expect(
+			retried(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					call("b", 0, {
+						startedAtMs: 150,
+						completedAtMs: undefined,
+						status: "running",
+						content: [],
+					}),
 				],
 			),
 		).toBe(true);

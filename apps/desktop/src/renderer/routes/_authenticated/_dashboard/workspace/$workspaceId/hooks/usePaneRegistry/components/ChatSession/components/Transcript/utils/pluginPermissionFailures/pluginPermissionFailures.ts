@@ -13,7 +13,7 @@ export interface PluginPermissionFailure extends MissingPermission {
 	refused: boolean;
 	/** Every tool that failed worked later in the chat, so the agent has nothing left to continue. */
 	recovered: boolean;
-	/** The agent called a tool that failed again after the failure, so it already went on. */
+	/** The agent started a call to a tool that failed after the failure, so it already went on. */
 	retried: boolean;
 }
 
@@ -58,18 +58,19 @@ export function pluginPermissionFailures(
 	/** When a tool last failed for a login and last worked in the chat, both by the host's clock. */
 	const lastFailed = new Map<PluginPermissionFailure, Map<string, number>>();
 	const lastWorked = new Map<string, number>();
-	const lastCalled = new Map<string, number>();
+	const lastStarted = new Map<string, number>();
 	for (const { item, turnId } of items.values()) {
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
-		const tool = call.status === "running" ? null : mcpToolOf(call);
+		const called = mcpToolOf(call);
+		const tool = call.status === "running" ? null : called;
 		const missing = tool && missingPermissionOf(call);
 		const endedAt = call.completedAtMs ?? call.startedAtMs;
-		const serverTool = [tool?.server, tool?.tool].join("|");
-		if (tool) {
-			lastCalled.set(
+		const serverTool = [called?.server, called?.tool].join("|");
+		if (called) {
+			lastStarted.set(
 				serverTool,
-				Math.max(lastCalled.get(serverTool) ?? 0, endedAt),
+				Math.max(lastStarted.get(serverTool) ?? 0, call.startedAtMs),
 			);
 		}
 		if (tool && !missing && call.status === "completed") {
@@ -120,7 +121,7 @@ export function pluginPermissionFailures(
 			([serverTool, failedAt]) => (lastWorked.get(serverTool) ?? 0) > failedAt,
 		);
 		failure.retried = failed.some(
-			([serverTool, failedAt]) => (lastCalled.get(serverTool) ?? 0) > failedAt,
+			([serverTool, failedAt]) => (lastStarted.get(serverTool) ?? 0) > failedAt,
 		);
 		failure.refused = failures.some(
 			(other) =>
