@@ -237,6 +237,7 @@ describe("HostServiceCoordinator stable secret", () => {
 });
 
 interface ReconcileInternals {
+	buildEnv: () => Promise<Record<string, string>>;
 	instances: Map<
 		string,
 		{
@@ -305,6 +306,86 @@ describe("HostServiceCoordinator.reconcile", () => {
 
 		expect(startMock).toHaveBeenCalledTimes(1);
 		expect(startMock).toHaveBeenCalledWith("org-1", spawnConfig);
+	});
+
+	test("a membership refresh keeps the host restoring chats during startup", async () => {
+		const checking = Promise.withResolvers<void>();
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock.mockImplementationOnce(() => {
+			checking.resolve();
+			return ready.promise;
+		});
+		internals.buildEnv = async () => ({});
+		const kill = mock(() => true);
+		const child = Object.assign(new EventEmitter(), {
+			pid: 1234,
+			stdout: null,
+			stderr: null,
+			unref: () => {},
+			kill,
+		}) as unknown as ReturnType<typeof childProcess.spawn>;
+		const spawn = spyOn(childProcess, "spawn").mockReturnValue(child);
+		try {
+			const launch = coordinator.reconcile(["org-1"], spawnConfig);
+			await checking.promise;
+			const refresh = coordinator.reconcile(["org-1"], { ...spawnConfig });
+			ready.resolve(true);
+			await Promise.all([launch, refresh]);
+
+			expect(kill).not.toHaveBeenCalled();
+			expect(spawn).toHaveBeenCalledTimes(1);
+			expect(coordinator.getProcessStatus("org-1")).toBe("running");
+		} finally {
+			spawn.mockRestore();
+		}
+	});
+
+	test("a new token replaces a pending start for the same organization", async () => {
+		manifestStore.current = baseManifest(1234);
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock.mockImplementationOnce(() => ready.promise);
+
+		const first = coordinator.start("org-1", spawnConfig);
+		const refresh = coordinator.reconcile(["org-1"], {
+			...spawnConfig,
+			authToken: "new-token",
+		});
+		ready.resolve(true);
+
+		await expect(first).rejects.toThrow("start cancelled");
+		await refresh;
+		expect(coordinator.getProcessStatus("org-1")).toBe("running");
+	});
+
+	test("a membership refresh joins a restart waiting for a cancelled start", async () => {
+		manifestStore.current = baseManifest(1234);
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock.mockImplementationOnce(() => ready.promise);
+		const first = coordinator.reconcile(["org-1"], spawnConfig);
+		const restart = coordinator.restart("org-1", spawnConfig);
+		const refresh = coordinator.reconcile(["org-1"], spawnConfig);
+		ready.resolve(true);
+		const [, connection] = await Promise.all([first, restart, refresh]);
+		expect(coordinator.getConnection("org-1")).toEqual(connection);
+		expect(pollHealthCheckMock).toHaveBeenCalledTimes(2);
+	});
+
+	test("sign-out also cancels a replacement waiting for the old start", async () => {
+		manifestStore.current = baseManifest(1234);
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock.mockImplementationOnce(() => ready.promise);
+
+		const launch = coordinator.reconcile(["org-1"], spawnConfig);
+		const refresh = coordinator.reconcile(["org-1"], {
+			...spawnConfig,
+			authToken: "new-token",
+		});
+		coordinator.stopAll();
+		ready.resolve(true);
+		await Promise.all([launch, refresh]);
+
+		expect(pollHealthCheckMock).toHaveBeenCalledTimes(1);
+		expect(coordinator.getProcessStatus("org-1")).toBe("stopped");
 	});
 
 	test("stops a running service removed from the authenticated set", async () => {
@@ -672,6 +753,30 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 			}
 		).inspectProcess = async () => identity;
 	}
+
+	test("cancelling the second adoption probe never kills a peer's host", async () => {
+		manifestStore.current = {
+			...baseManifest(4321),
+			startedAt: Date.now() - 20_000,
+		};
+		isProcessAliveMock.mockImplementation(() => killedPids.length === 0);
+		stubHolderIdentity();
+		const checking = Promise.withResolvers<void>();
+		const ready = Promise.withResolvers<boolean>();
+		pollHealthCheckMock
+			.mockImplementationOnce(async () => false)
+			.mockImplementationOnce(() => {
+				checking.resolve();
+				return ready.promise;
+			});
+		const launch = coordinator.reconcile(["org-1"], spawnConfig);
+		await checking.promise;
+		const restart = coordinator.restart("org-1", spawnConfig);
+		ready.resolve(false);
+		await Promise.all([launch, restart]);
+		expect(killedPids).toHaveLength(0);
+		expect(spawnMock).not.toHaveBeenCalled();
+	});
 
 	test("reaps an alive-but-unhealthy manifest holder started this boot before spawning", async () => {
 		manifestStore.current = {

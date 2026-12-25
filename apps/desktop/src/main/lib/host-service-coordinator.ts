@@ -97,7 +97,8 @@ interface HostServiceProcess {
 }
 
 interface PendingStart {
-	generation: number;
+	config: SpawnConfig;
+	controller: AbortController;
 	promise: Promise<Connection>;
 }
 
@@ -327,7 +328,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * signalled.
 	 */
 	private killEscalations = new Map<number, ReturnType<typeof setTimeout>>();
-	private startGeneration = 0;
+	private reconciliationGeneration = 0;
 	private configProvider: (() => Promise<SpawnConfig | null>) | null = null;
 	/**
 	 * Seam for the respawn delay. Production uses `setTimeout`; tests replace it so
@@ -376,7 +377,6 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 		preferredPorts?: Iterable<number>,
 	): Promise<Connection> {
-		const generation = this.startGeneration;
 		const existing = this.instances.get(organizationId);
 		if (existing?.status === "running") {
 			// An adopted entry points at a foreign instance's child we don't
@@ -394,35 +394,40 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 
 		const pending = this.pendingStarts.get(organizationId);
-		if (pending) {
-			if (pending.generation === generation) return pending.promise;
-			try {
-				await pending.promise;
-			} catch {
-				// A superseded start is expected to reject after teardown.
-			}
-			return this.startWithPreferredPorts(
-				organizationId,
-				config,
-				preferredPorts,
-			);
+		if (
+			pending &&
+			!pending.controller.signal.aborted &&
+			pending.config.authToken === config.authToken &&
+			pending.config.cloudApiUrl === config.cloudApiUrl
+		) {
+			return pending.promise;
 		}
 
-		const isStartAllowed = () => this.startGeneration === generation;
-
-		const startPromise = this.startOrAdopt(
-			organizationId,
-			config,
-			preferredPorts ?? this.getPreferredPorts(organizationId),
-			isStartAllowed,
-		).then((connection) => {
+		const controller = new AbortController();
+		const isStartAllowed = () => !controller.signal.aborted;
+		const start = async () => {
+			if (pending) {
+				pending.controller.abort();
+				try {
+					await pending.promise;
+				} catch {
+					// A superseded start is expected to reject after teardown.
+				}
+			}
+			const connection = await this.startOrAdopt(
+				organizationId,
+				config,
+				preferredPorts ?? this.getPreferredPorts(organizationId),
+				isStartAllowed,
+			);
 			if (!isStartAllowed()) {
-				this.stop(organizationId);
+				this.stopInstance(organizationId);
 				throw new Error("Host service start cancelled");
 			}
 			return connection;
-		});
-		const pendingStart = { generation, promise: startPromise };
+		};
+		const startPromise = start();
+		const pendingStart = { config, controller, promise: startPromise };
 		this.pendingStarts.set(organizationId, pendingStart);
 
 		try {
@@ -482,11 +487,19 @@ export class HostServiceCoordinator extends EventEmitter {
 		organizationId: string,
 		options: { resumeChats?: boolean } = {},
 	): number | null {
+		this.pendingStarts.get(organizationId)?.controller.abort();
 		// Cancel first, and unconditionally: a respawn may be pending with no
 		// instance tracked (the crashed one was already deleted), and quitting or
 		// restarting must not let that timer resurrect a child.
 		this.clearRespawnState(organizationId);
 
+		return this.stopInstance(organizationId, options);
+	}
+
+	private stopInstance(
+		organizationId: string,
+		options: { resumeChats?: boolean } = {},
+	): number | null {
 		const instance = this.instances.get(organizationId);
 		if (!instance) return null;
 
@@ -546,8 +559,11 @@ export class HostServiceCoordinator extends EventEmitter {
 
 	/** Returns the pids of the children it sent SIGTERM to. */
 	stopAll(options: { resumeChats?: boolean } = {}): number[] {
-		this.startGeneration++;
+		this.reconciliationGeneration++;
 		this.desiredOrganizationIds.clear();
+		for (const pending of this.pendingStarts.values()) {
+			pending.controller.abort();
+		}
 		const signalledPids: number[] = [];
 		for (const [id] of this.instances) {
 			const pid = this.stop(id, options);
@@ -668,8 +684,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		organizationIds: Iterable<string>,
 		config: SpawnConfig,
 	): Promise<void> {
-		this.startGeneration++;
-		const reconciliationGeneration = this.startGeneration;
+		const generation = ++this.reconciliationGeneration;
 		this.desiredOrganizationIds = new Set(
 			[...organizationIds].filter(isSafeOrganizationId),
 		);
@@ -680,7 +695,7 @@ export class HostServiceCoordinator extends EventEmitter {
 				try {
 					await this.start(organizationId, config);
 				} catch (error) {
-					if (this.startGeneration !== reconciliationGeneration) return;
+					if (this.reconciliationGeneration !== generation) return;
 					if (!this.desiredOrganizationIds.has(organizationId)) return;
 					log.warn(
 						`[host-service-coordinator] start failed for org ${organizationId}:`,
@@ -835,7 +850,7 @@ export class HostServiceCoordinator extends EventEmitter {
 					// attempt and taking the lock — re-check before spawning.
 					const raced = await this.tryAdopt(organizationId, isStartAllowed);
 					if (raced) return raced;
-					await this.reapWedgedManifestHolder(organizationId);
+					await this.reapWedgedManifestHolder(organizationId, isStartAllowed);
 					return await this.spawn(
 						organizationId,
 						config,
@@ -1454,7 +1469,9 @@ export class HostServiceCoordinator extends EventEmitter {
 	 */
 	private async reapWedgedManifestHolder(
 		organizationId: string,
+		isStartAllowed: () => boolean,
 	): Promise<void> {
+		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		const manifest = this.deps.readManifest(organizationId);
 		if (!manifest || !this.deps.isProcessAlive(manifest.pid)) return;
 		// tryAdopt() returns null without probing when the endpoint is
@@ -1468,6 +1485,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (manifest.startedAt < bootedAt) return;
 
 		const identity = await this.inspectProcess(manifest.pid);
+		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		const processStartedAt =
 			identity == null ? null : Date.now() - identity.elapsedMs;
 		const looksLikeHolder =
