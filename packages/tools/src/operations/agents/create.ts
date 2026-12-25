@@ -12,7 +12,7 @@ export const agentsCreate = defineOperation({
 	cli: ["agents", "create"],
 	title: "Launch agent",
 	description:
-		"Launch an agent session in an existing workspace. It opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. The result says which: `kind: chat` with the chat's `sessionId`, or `kind: terminal` with the terminal id as `sessionId`. For a chat, wait with agents_wait and read, follow up on or close it with sessions_read, sessions_send and sessions_close, all by `sessionId`. Omit hostId for a cloud workspace. Use it to start another agent in a workspace that exists; to create a workspace and launch in one step, pass `agents` to workspaces_create.",
+		"Launch an agent session in an existing workspace. It opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal; pass `surface` to choose per launch. The result says which: `kind: chat` with the chat's `sessionId`, or `kind: terminal` with the terminal id as `sessionId`. For a chat, wait with agents_wait and read, follow up on or close it with sessions_read, sessions_send and sessions_close, all by `sessionId`. Omit hostId for a cloud workspace. Use it to start another agent in a workspace that exists; to create a workspace and launch in one step, pass `agents` to workspaces_create.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
@@ -77,6 +77,12 @@ export const agentsCreate = defineOperation({
 			.describe(
 				"Reasoning effort for this launch. Supported values depend on the agent; omit to use its default.",
 			),
+		surface: z
+			.enum(["terminal", "chat"])
+			.optional()
+			.describe(
+				"Open the agent as a terminal or a chat, whatever the user's chat setting. `chat` is a preference: agents without chat support, resumes and forks still open a terminal. Omit to follow the chat setting.",
+			),
 		attachmentIds: z
 			.array(z.string().uuid())
 			.optional()
@@ -100,7 +106,7 @@ export const agentsCreate = defineOperation({
 			workspaceId: input.workspaceId,
 			agent: input.agent,
 			prompt,
-			surface: await resolveAgentSurface(ctx.api),
+			surface: input.surface ?? (await resolveAgentSurface(ctx.api)),
 			resumeSessionId: input.resumeSessionId,
 			forkSessionId: input.forkSessionId,
 			model: input.model,

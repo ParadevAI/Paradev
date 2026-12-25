@@ -1502,6 +1502,7 @@ paradev agents list --host host_…
 		{ flag: "--context-chars <n>", description: "With `--from-terminal`, cap the handed-over context at 1-36000 characters. Default 36000 (roughly 9-12k tokens)." },
 		{ flag: "--model <id>", description: "Model for this launch. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for this launch. Omit to use the agent default." },
+		{ flag: "--surface <terminal|chat>", description: "Open the agent as a terminal or a chat, whatever your chat setting. `chat` still opens a terminal in the cases listed below. Omit to follow the chat setting." },
 		{ flag: "--attachment-id <uuid>", description: "Pre-uploaded attachment UUID; pass repeatedly for multiple attachments." },
 		{ flag: "--attachment <path>", description: "Local file path to upload as an attachment. Repeatable. Up to 25 MB a file for a workspace on a host, 200 MB for a cloud workspace." },
 	]}
@@ -1516,6 +1517,8 @@ HostAgentConfig instance) as a chat or a terminal session on its host. It opens
 as a chat when your chat setting is on and the agent supports chat. It opens as
 a terminal when the setting is off, for an agent without chat, with
 `--resume-session` or `--fork-session`, and when an attachment cannot be found.
+`--surface` replaces the chat setting for one launch: scripts that supervise
+agents with `paradev terminals` pass `--surface terminal`.
 For a chat, `sessionId` is the chat session ID that `paradev sessions` and
 `agents wait --session` take.
 
