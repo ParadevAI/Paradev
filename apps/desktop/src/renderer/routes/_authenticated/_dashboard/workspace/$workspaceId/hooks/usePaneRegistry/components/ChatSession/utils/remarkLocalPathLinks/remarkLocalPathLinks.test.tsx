@@ -92,3 +92,16 @@ test("file URL images go to the workspace renderer without a browser file reques
 	expect(html).toContain('source="file:///workspace/demo.gif"');
 	expect(html).not.toContain("<img");
 });
+
+test("sandbox file locations preserve line and column ranges after path validation", () => {
+	expect(
+		hrefs(
+			"[line](sandbox:/workspace/src/app.ts:12) [range](sandbox:/workspace/app.ts:12:3-18:5)",
+		),
+	).toEqual(hrefs("[line](./src/app.ts:12) [range](./app.ts:12:3-18:5)"));
+	expect(
+		hrefs(
+			"[escape](sandbox:/workspace/../private.ts:12) [scheme](sandbox:/workspace/file:///tmp/x:12)",
+		),
+	).toEqual([]);
+});

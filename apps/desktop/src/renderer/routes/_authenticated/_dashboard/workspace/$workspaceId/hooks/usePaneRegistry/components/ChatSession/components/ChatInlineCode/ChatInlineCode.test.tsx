@@ -118,3 +118,10 @@ test("a video link with a code label opens the file separately from playback", (
 	expect(openLink.mock.calls.map(([href]) => href)).toEqual(["demo.mp4"]);
 	expect(view.getByRole("button").getAttribute("aria-expanded")).toBe("false");
 });
+
+test("a sandbox file chip sends the selected line and column to the file opener", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = renderProse("`sandbox:/workspace/src/app.ts:12:3`", openLink);
+	fireEvent.keyDown(view.getByRole("link"), { key: "Enter" });
+	expect(openLink.mock.calls[0]?.[0]).toBe("./src/app.ts:12:3");
+});

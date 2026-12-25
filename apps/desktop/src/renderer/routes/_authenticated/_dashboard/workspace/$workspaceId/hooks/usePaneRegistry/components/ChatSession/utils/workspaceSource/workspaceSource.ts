@@ -1,5 +1,6 @@
 import { chatWorkspacePath } from "@superset/chat/core";
 import { bareWebUrl } from "renderer/lib/bareWebUrl";
+import { splitFileLocation } from "renderer/lib/fileLocation";
 
 export function workspaceFileReference(source: string): string {
 	return bareWebUrl(source) ? `./${source}` : source;
@@ -11,7 +12,16 @@ export function sandboxWorkspaceSource(source: string): string | null {
 	if (!/^sandbox:/i.test(source)) return source;
 	if (!SANDBOX_ROOT.test(source)) return null;
 	const relative = source.replace(SANDBOX_ROOT, "");
-	return chatWorkspacePath(relative) ? workspaceFileReference(relative) : null;
+	const location = splitFileLocation(relative);
+	if (!chatWorkspacePath(location.path)) return null;
+	if (
+		relative.includes(":") &&
+		location.row !== undefined &&
+		!relative.startsWith("./")
+	) {
+		return `./${relative}`;
+	}
+	return workspaceFileReference(relative);
 }
 
 export function workspaceMediaSource(source: string, root?: string): string {
