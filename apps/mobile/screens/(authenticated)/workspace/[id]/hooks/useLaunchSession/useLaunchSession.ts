@@ -105,7 +105,7 @@ export function useLaunchSession({
 				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
 					workspaceId,
-					agent: preset.presetId,
+					agent: preset.id,
 					prompt: "",
 					model: model?.id,
 					effort: effort?.id,
