@@ -4266,8 +4266,8 @@ msgstr "autor: {author} · zgłoszone przez {submittedBy} · dodano {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Autoryzując, zezwalasz tej aplikacji na dostęp do Twoich danych zgodnie z jej warunkami korzystania i polityką prywatności."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Klikając „kontynuuj”, akceptujesz <0>Warunki korzystania z usługi</0> i <1>Politykę prywatności</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Kontynuując, akceptujesz <0>Warunki korzystania z usługi</0> i <1>Politykę prywatności</1>."
 
 msgid "By day"
 msgstr "Według dni"
@@ -6932,6 +6932,9 @@ msgstr "Nie udało się wysłać wiadomości. Wróciła do pola wpisywania."
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Nie udało się skonfigurować {name} na tym komputerze."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Nie udało się zalogować. Spróbuj ponownie w Safari lub Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Nie udało się dodać zmian do indeksu"

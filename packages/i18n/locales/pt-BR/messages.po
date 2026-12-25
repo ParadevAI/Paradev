@@ -4266,8 +4266,8 @@ msgstr "por {author} · enviado por {submittedBy} · adicionado em {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Ao autorizar, você permite que este aplicativo acesse seus dados conforme os termos de serviço e a política de privacidade dele."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Ao clicar em continuar, você concorda com nossos <0>Termos de Serviço</0> e nossa <1>Política de Privacidade</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Ao continuar, você concorda com nossos <0>Termos de Serviço</0> e nossa <1>Política de Privacidade</1>."
 
 msgid "By day"
 msgstr "Por dia"
@@ -6932,6 +6932,9 @@ msgstr "Não foi possível enviar sua mensagem. Ela voltou para o campo de texto
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Não foi possível configurar o {name} neste computador."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Não foi possível entrar. Tente novamente no Safari ou no Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Não foi possível adicionar as alterações ao stage"

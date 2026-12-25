@@ -4266,8 +4266,8 @@ msgstr "bởi {author} · gửi bởi {submittedBy} · thêm {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Khi cấp quyền, bạn cho phép ứng dụng này truy cập dữ liệu của bạn theo điều khoản dịch vụ và chính sách quyền riêng tư của họ."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Khi nhấn tiếp tục, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Khi tiếp tục, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi."
 
 msgid "By day"
 msgstr "Theo ngày"
@@ -6932,6 +6932,9 @@ msgstr "Không gửi được tin nhắn. Tin nhắn đã được trả lại �
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Không thể thiết lập {name} trên máy tính này."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Không thể đăng nhập. Vui lòng thử lại trong Safari hoặc Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Không thể stage các thay đổi"
