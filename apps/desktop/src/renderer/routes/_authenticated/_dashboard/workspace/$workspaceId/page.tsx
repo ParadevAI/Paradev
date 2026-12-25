@@ -608,6 +608,7 @@ function WorkspaceContent() {
 		matchedPresets,
 		executePreset,
 		addTerminalTab,
+		addChatTab,
 		openChangesPane: openChanges,
 		paneRegistry,
 		launcher,
@@ -626,7 +627,6 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
-	useHotkey("NEW_CHAT", addChatTab);
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});

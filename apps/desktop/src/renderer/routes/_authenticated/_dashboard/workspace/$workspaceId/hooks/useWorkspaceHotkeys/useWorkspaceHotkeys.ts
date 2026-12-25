@@ -8,7 +8,7 @@ import {
 	type WorkspaceStore,
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
-import { useHotkey } from "renderer/hotkeys";
+import { getBinding, PLATFORM, useHotkey } from "renderer/hotkeys";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import type { StoreApi } from "zustand";
 import {
@@ -28,6 +28,7 @@ import { cycleActiveTab } from "../../utils/cycleActiveTab";
 import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
 import type { TerminalLauncher } from "../useTerminalLauncher";
+import { resolveNewTabKind } from "./resolveNewTabKind";
 
 export function useWorkspaceHotkeys({
 	store,
@@ -35,6 +36,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets,
 	executePreset,
 	addTerminalTab,
+	addChatTab,
 	openChangesPane,
 	paneRegistry,
 	launcher,
@@ -47,6 +49,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets: TerminalPresetRow[];
 	executePreset: (preset: TerminalPresetRow) => void | Promise<void>;
 	addTerminalTab: () => Promise<void>;
+	addChatTab: () => void;
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
@@ -83,6 +86,19 @@ export function useWorkspaceHotkeys({
 	useHotkey("NEW_GROUP", async () => {
 		if (replaceFocusedNewTab("terminal")) return;
 		await addTerminalTab();
+	});
+
+	useHotkey("NEW_CHAT", (event) => {
+		const kind = resolveNewTabKind(
+			event.target,
+			PLATFORM,
+			getBinding("NEW_CHAT"),
+		);
+		if (kind === "terminal") {
+			void addTerminalTab();
+			return;
+		}
+		addChatTab();
 	});
 
 	useHotkey("NEW_BROWSER", () => {
