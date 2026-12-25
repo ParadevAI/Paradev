@@ -58,19 +58,6 @@ function agentModelCatalogQuery(target: {
 	};
 }
 
-/** The model and effort a launch of this agent sends now. */
-export function currentAgentLaunchPreferences(
-	config: LaunchConfig,
-): AgentLaunchPreferences {
-	const { modelByAgent, effortByAgent } =
-		useNewSessionPreferencesStore.getState();
-	return resolveAgentLaunchPreferences({
-		presetId: agentLaunchPresetId(config),
-		modelByAgent,
-		effortByAgent,
-	});
-}
-
 /** "Opus · High": the model and effort a launch sends; null when it sends neither. */
 export function describeAgentLaunchPreferences({
 	model,

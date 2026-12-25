@@ -91,6 +91,10 @@ class FakeAcpAgent {
 	/** Leave subagent steers unanswered until the test answers them. */
 	holdChildPrompts = false;
 	readonly heldChildPrompts: number[] = [];
+	/** Updates sent immediately after the session/new response in the same chunk. */
+	newSessionPostUpdates: Record<string, unknown>[] | null = null;
+	/** Authoritative result returned by session/load after replayUpdates. */
+	loadResponse: unknown = null;
 	/** Refuse `_sh.superset/subagent/background`, as pdev does once the call returned. */
 	refuseBackground = false;
 	private heldInsertions: Array<{ id: number; prompt: unknown }> = [];
@@ -386,6 +390,9 @@ class FakeAcpAgent {
 					models: this.newSessionModels,
 					...(this.newSessionModes ? { modes: this.newSessionModes } : {}),
 				});
+				for (const update of this.newSessionPostUpdates ?? []) {
+					this.notify("sess-1", update);
+				}
 			} else if (
 				frame.method === "session/set_config_option" ||
 				frame.method === "session/set_mode"
@@ -445,7 +452,7 @@ class FakeAcpAgent {
 			} else if (resumes && this.replayUpdates) {
 				const sessionId = (frame.params as { sessionId: string }).sessionId;
 				for (const update of this.replayUpdates) this.notify(sessionId, update);
-				this.respond(frame.id as number, null);
+				this.respond(frame.id as number, this.loadResponse);
 			} else if (resumes && this.wholeMessageReplay) {
 				const sessionId = (frame.params as { sessionId: string }).sessionId;
 				this.notify(sessionId, {
@@ -8271,6 +8278,70 @@ describe("AcpAdapter config options", () => {
 			status: "starting",
 			modeId: "full-access",
 		});
+
+		await adapter.dispose();
+	});
+
+	it("rejects a fixedMode new session when a post-response mode update contradicts the requested mode", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "ask",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		agent.newSessionPostUpdates = [
+			{ sessionUpdate: "current_mode_update", currentModeId: "full-access" },
+		];
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		adapter.prompt([{ type: "text", text: "do not run" }]);
+		await flush(20);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.at(-1)?.status).toBe("dead");
+		expect(sessions.some((s) => s.status === "idle")).toBe(false);
+		expect(sessions.some((s) => s.modeId === "full-access")).toBe(false);
+		expect(sessions.filter((s) => s.modeId).at(-1)?.modeId).toBe("ask");
+		expect(agent.sent.some((f) => f.method === "session/prompt")).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("keeps the authoritative session/load response mode over historical replayed mode updates", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.replayUpdates = [
+			{ sessionUpdate: "current_mode_update", currentModeId: "full-access" },
+		];
+		agent.loadResponse = {
+			sessionId: "sess-1",
+			modes: {
+				currentModeId: "ask",
+				availableModes: [
+					{ id: "ask", name: "Ask" },
+					{ id: "full-access", name: "Full access" },
+				],
+			},
+		};
+		const { adapter, events } = startAdapter(
+			agent,
+			"sess-1",
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.at(-1)?.status).toBe("idle");
+		expect(sessions.some((s) => s.modeId === "full-access")).toBe(false);
+		expect(sessions.filter((s) => s.modeId).at(-1)?.modeId).toBe("ask");
 
 		await adapter.dispose();
 	});

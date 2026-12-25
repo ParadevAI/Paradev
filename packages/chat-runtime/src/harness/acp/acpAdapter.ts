@@ -1562,10 +1562,12 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 
 			if (this.options.fixedMode) {
-				const reportedModeId =
+				const responseModeId =
 					(parsed.success ? parsed.data.modes?.currentModeId : undefined) ??
-					modeOptionValueOf(response) ??
-					this.reportedModeId;
+					modeOptionValueOf(response);
+				const reportedModeId = resumed
+					? (responseModeId ?? this.reportedModeId)
+					: (this.reportedModeId ?? responseModeId);
 				this.reportedModeId = reportedModeId;
 				const explicitModeId =
 					startOptions.modeId && startOptions.modeId !== AGENT_DEFAULT_MODE

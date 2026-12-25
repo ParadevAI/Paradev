@@ -197,6 +197,10 @@ import {
 	WorkspaceHeaderToolbar,
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import {
+	type BlankChatLaunchAttempt,
+	runBlankChatLaunch,
+} from "./utils/blankChatLaunch";
 import { boxAnswers } from "./utils/boxAnswers";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
@@ -1452,6 +1456,7 @@ export function WorkspaceScreen() {
 	// draft with a newline appended instead of being submitted (#6284). The host
 	// separates and delays the Enter, and frames the text as a bracketed paste
 	// only when the running program actually has that mode on.
+	const blankChatAttemptRef = useRef<BlankChatLaunchAttempt | null>(null);
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
 			if (failedCreate && id) {
@@ -1513,25 +1518,31 @@ export function WorkspaceScreen() {
 					});
 					if (hostSupportsChat && harness && !hostStartsChats(hostVersion)) {
 						const transport = getChatTransport(hostUrl);
-						const created = await transport.createSession({
-							commandId: randomUUID(),
-							workspaceId: id,
-							harness,
-							agentConfigId: preset?.id,
-							modelId: launchModel ?? undefined,
-							effortId: launchEffort ?? undefined,
-							modeId,
+						const sessionId = await runBlankChatLaunch({
+							attemptRef: blankChatAttemptRef,
+							text,
+							mintId: randomUUID,
+							createSession: (commandId) =>
+								transport.createSession({
+									commandId,
+									workspaceId: id,
+									harness,
+									agentConfigId: preset?.id,
+									modelId: launchModel ?? undefined,
+									effortId: launchEffort ?? undefined,
+									modeId,
+								}),
+							sendPrompt: ({ sessionId: targetId, commandId, clientId }) =>
+								transport.prompt({
+									commandId,
+									sessionId: targetId,
+									clientId,
+									content: [{ type: "text", text }],
+								}),
 						});
-						const promptCommandId = randomUUID();
-						await transport.prompt({
-							commandId: promptCommandId,
-							sessionId: created.sessionId,
-							clientId: `mobile-launch:${promptCommandId}`,
-							content: [{ type: "text", text }],
-						});
-						openDesktopChatTab(client, id, created.sessionId);
-						openSession(created.sessionId);
-						return created.sessionId;
+						openDesktopChatTab(client, id, sessionId);
+						openSession(sessionId);
+						return sessionId;
 					}
 					const result = await client.agents.run.mutate({
 						workspaceId: id,

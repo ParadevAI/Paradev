@@ -1,7 +1,6 @@
 export {
 	type AgentLaunchPreferences,
 	agentLaunchPresetId,
-	currentAgentLaunchPreferences,
 	describeAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
 	useAgentLaunchDescriptions,
