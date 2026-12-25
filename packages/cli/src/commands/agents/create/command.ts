@@ -46,6 +46,11 @@ export default command({
 		effort: string().desc(
 			"Reasoning effort for this launch (agent-specific; omit to use the agent default)",
 		),
+		surface: string()
+			.enum("terminal", "chat")
+			.desc(
+				"Open the agent as a terminal or a chat, whatever your chat setting (default: follow the chat setting)",
+			),
 		attachmentId: string()
 			.variadic()
 			.desc("Pre-uploaded attachment UUID; pass --attachment-id repeatedly"),
@@ -87,6 +92,7 @@ export default command({
 				contextChars: options.contextChars ?? undefined,
 				model: options.model ?? undefined,
 				effort: options.effort ?? undefined,
+				surface: options.surface ?? undefined,
 				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
 			},
 			tools,
