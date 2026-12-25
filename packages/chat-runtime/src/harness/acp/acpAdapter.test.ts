@@ -2718,7 +2718,7 @@ describe("AcpAdapter", () => {
 	});
 
 	it("accepts an empty optional v1 answer after completion without sending a prompt", async () => {
-		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		const { agent, adapter, events, requestId, latest } = await openQuestion(1);
 		agent.releasePrompts("end_turn");
 		await flush();
 		adapter.respondToApproval(latest()?.id ?? "", { type: "form", values: {} });
@@ -2728,9 +2728,52 @@ describe("AcpAdapter", () => {
 			content: {},
 		});
 		expect(latest()?.status).toBe("answered");
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
 		expect(
 			agent.sent.filter((f) => f.method === "session/prompt"),
 		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps an earlier question recoverable when a follow-up is stopped before dispatch", async () => {
+		const { agent, adapter, events, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "one more thing" }]);
+		adapter.cancelTurn();
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps commas inside individual choices in a late v1 reply", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			database: {
+				type: "array",
+				items: { enum: ["Redis, hosted", "Redis", "hosted", "SQLite"] },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { database: ["Redis, hosted", "SQLite"] },
+		});
+		await flush();
+		const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+		expect(prompts).toHaveLength(2);
+		expect(prompts.at(-1)?.params).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\n- Redis, hosted\n- SQLite",
+				},
+			],
+		});
 		await adapter.dispose();
 	});
 

@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-	answerText,
 	type ChatSelections,
 	isBlockingApproval,
 	isToggleOption,
@@ -514,7 +513,10 @@ function replyPrompt(
 	values: Extract<Decision, { type: "form" }>["values"],
 ): string | null {
 	const replies = form.fields.flatMap(({ id, title, noteFor }) => {
-		const answer = answerText(values[id]);
+		const value = values[id];
+		const answer = Array.isArray(value)
+			? value.map((choice) => `- ${choice.replace(/[\r\n]+/g, " ")}`).join("\n")
+			: value?.trim();
 		if (!answer) return [];
 		const owner = noteFor && form.fields.find((field) => field.id === noteFor);
 		const question = owner
@@ -797,7 +799,8 @@ export class AcpAdapter implements HarnessAdapter {
 				status: "interrupted",
 				completedAtMs: this.now(),
 			});
-			if (this.sessionId) this.emitSession({ status: "idle" });
+			if (this.sessionId)
+				this.emitSession({ status: this.statusAfterApprovals() });
 			return;
 		}
 		if (!this.client || !this.sessionId) return;
