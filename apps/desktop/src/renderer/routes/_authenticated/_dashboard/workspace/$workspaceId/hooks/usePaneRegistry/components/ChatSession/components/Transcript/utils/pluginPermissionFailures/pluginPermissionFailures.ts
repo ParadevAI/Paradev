@@ -48,9 +48,13 @@ function topLevelId(items: Items, call: ToolCall): string {
  * The missing permissions to show, by the top-level item to show them under: one for each login
  * in a turn, however many calls it failed.
  */
-export function pluginPermissionFailures(
-	items: Items,
-): ReadonlyMap<string, readonly PluginPermissionFailure[]> {
+export function pluginPermissionFailures({
+	items,
+	turns,
+}: Pick<SessionSnapshot, "items" | "turns">): ReadonlyMap<
+	string,
+	readonly PluginPermissionFailure[]
+> {
 	const byTurn = new Map<string, PluginPermissionFailure>();
 	const shown = new Map<string, PluginPermissionFailure[]>();
 	/** Failures with a call that named no permission, so it can be any of them. */
@@ -68,7 +72,12 @@ export function pluginPermissionFailures(
 				!message.discarded &&
 				isContinuePrompt(message.content)
 			) {
-				lastContinue = Math.max(lastContinue, message.startedAtMs);
+				// A delivered queue entry keeps the time it was written.
+				lastContinue = Math.max(
+					lastContinue,
+					message.startedAtMs,
+					turns.get(turnId)?.startedAtMs ?? 0,
+				);
 			}
 			continue;
 		}

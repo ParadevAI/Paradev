@@ -36,12 +36,16 @@ function failedCall(
 	};
 }
 
+const itemsOf = (...calls: [turnId: string, call: ToolCall | UserMessage][]) =>
+	new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }]));
+
 const failuresOf = (
 	...calls: [turnId: string, call: ToolCall | UserMessage][]
 ) =>
-	pluginPermissionFailures(
-		new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }])),
-	);
+	pluginPermissionFailures({
+		items: itemsOf(...calls),
+		turns: new Map(),
+	});
 
 describe("pluginPermissionFailures", () => {
 	test("shows one failure for a login in a turn, with every permission it lacked", () => {
@@ -267,6 +271,23 @@ describe("pluginPermissionFailures", () => {
 		expect(
 			resumed({ content: [{ type: "text", text: "What happened?" }] }),
 		).toBe(false);
+	});
+
+	test("a Continue queued before the failure resumes it when the next turn starts", () => {
+		const failure = failedCall("a", FIRST_LOGIN, [], { completedAtMs: 200 });
+		const message: UserMessage = {
+			id: "continue",
+			kind: "user_message",
+			startedAtMs: 150,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const failures = pluginPermissionFailures({
+			items: itemsOf(["t1", failure], ["t2", message]),
+			turns: new Map([
+				["t2", { id: "t2", status: "running", startedAtMs: 250 }],
+			]),
+		});
+		expect(failures.get("a")?.[0]?.resumed).toBe(true);
 	});
 
 	test("reads the JSON text a Codex chat keeps of a result", () => {
