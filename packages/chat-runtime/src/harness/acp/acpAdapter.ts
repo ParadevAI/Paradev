@@ -344,6 +344,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	 */
 	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
+	/** Permission mode is fixed at process launch; never send ACP mode RPCs or expose a mode picker. */
+	fixedMode?: boolean;
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
 	shellPollMs?: number;
@@ -615,6 +617,7 @@ export class AcpAdapter implements HarnessAdapter {
 	);
 	private configOptions: SessionConfigOption[] = [];
 	private booleanConfigIds = new Set<string>();
+	private booleanStringConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
 	private turnReply = "";
 	private lastReply = "";
@@ -887,6 +890,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	setMode(modeId: string): Promise<boolean> {
+		if (this.options.fixedMode) return Promise.resolve(false);
 		if (this.options.clientApprovalModes) {
 			if (!isClientApprovalMode(modeId)) return Promise.resolve(false);
 			this.emitSession({ modeId });
@@ -1042,6 +1046,8 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		const changed = previous.find((option) => option.id === configId);
 		const category = changed && selectionCategoryOf(changed);
+		if (this.options.fixedMode && category === "mode")
+			return Promise.resolve(false);
 		const field =
 			category === "model"
 				? "modelId"
@@ -1073,7 +1079,11 @@ export class AcpAdapter implements HarnessAdapter {
 				...(this.booleanConfigIds.has(sent.configId)
 					? { type: "boolean", value: sent.value === TOGGLE_ON }
 					: {
-							value: sent.value,
+							value: this.booleanStringConfigIds.has(sent.configId)
+								? sent.value === TOGGLE_ON
+									? "true"
+									: "false"
+								: sent.value,
 							...(this.negotiatedVersion >= 2 ? { type: "id" } : {}),
 						}),
 			},
@@ -1545,7 +1555,9 @@ export class AcpAdapter implements HarnessAdapter {
 							...(parsed.success && parsed.data.modes?.currentModeId
 								? { modeId: parsed.data.modes.currentModeId }
 								: {}),
-							...(parsed.success && parsed.data.modes?.availableModes
+							...(parsed.success &&
+							!this.options.fixedMode &&
+							parsed.data.modes?.availableModes
 								? {
 										availableModes: parsed.data.modes.availableModes.map(
 											(mode) => ({
@@ -2664,9 +2676,16 @@ export class AcpAdapter implements HarnessAdapter {
 		const parsed = acpConfigOptionUpdateSchema.safeParse(raw);
 		if (!parsed.success) return;
 		this.booleanConfigIds = new Set();
+		this.booleanStringConfigIds = new Set();
+		let fixedModeValue: string | undefined;
 		const listed = parsed.data.configOptions.flatMap((option) => {
 			const id = option.configId ?? option.id;
 			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
+			if (this.options.fixedMode && option.category === "mode") {
+				if (typeof option.currentValue === "string")
+					fixedModeValue = option.currentValue;
+				return [];
+			}
 			if (option.type === "boolean") {
 				if (id !== FAST_CONFIG_ID && option.category !== SPEED_CATEGORY)
 					return [];
@@ -2687,6 +2706,40 @@ export class AcpAdapter implements HarnessAdapter {
 			if (option.type && option.type !== "select") return [];
 			const hidesAlias =
 				option.category === "model" || option.category === "thought_level";
+			const entries = flattenSelectOptions(option.options ?? [], (name) =>
+				this.optionLabel(name),
+			)
+				.filter((entry) => !(hidesAlias && entry.id === RUNTIME_DEFAULT_ALIAS))
+				.map((entry) =>
+					option.category === "thought_level"
+						? { ...entry, label: EFFORT_LABELS[entry.id] ?? entry.label }
+						: entry,
+				);
+			if (
+				(id === FAST_CONFIG_ID || option.category === SPEED_CATEGORY) &&
+				isBooleanStringOptions(entries)
+			) {
+				this.booleanStringConfigIds.add(id);
+				return [
+					{
+						id,
+						label: this.optionLabel(option.name),
+						...(option.category ? { category: option.category } : {}),
+						...(option.currentValue === "true" ||
+						option.currentValue === "false"
+							? {
+									currentValue:
+										option.currentValue === "true" ? TOGGLE_ON : TOGGLE_OFF,
+								}
+							: {}),
+						options: entries.map((entry) =>
+							entry.id === "true"
+								? { ...entry, id: TOGGLE_ON, label: "On" }
+								: { ...entry, id: TOGGLE_OFF, label: "Off" },
+						),
+					},
+				];
+			}
 			return [
 				{
 					id,
@@ -2695,30 +2748,22 @@ export class AcpAdapter implements HarnessAdapter {
 					...(typeof option.currentValue === "string"
 						? { currentValue: option.currentValue }
 						: {}),
-					options: flattenSelectOptions(option.options ?? [], (name) =>
-						this.optionLabel(name),
-					)
-						.filter(
-							(entry) => !(hidesAlias && entry.id === RUNTIME_DEFAULT_ALIAS),
-						)
-						.map((entry) =>
-							option.category === "thought_level"
-								? { ...entry, label: EFFORT_LABELS[entry.id] ?? entry.label }
-								: entry,
-						),
+					options: entries,
 				},
 			];
 		});
 		this.configOptions = this.mergeSpeedToggles(listed);
 		this.reportedConfigOptions = this.configOptions;
-		const mode = this.options.clientApprovalModes
-			? undefined
-			: this.configOptions.find((option) => option.category === "mode");
+		const mode =
+			this.options.clientApprovalModes || this.options.fixedMode
+				? undefined
+				: this.configOptions.find((option) => option.category === "mode");
 		if (mode) this.modeConfigId = mode.id;
 		const previousModeId = this.modeId;
+		const nextModeId = mode?.currentValue ?? fixedModeValue;
 		this.emitSession({
 			configOptions: this.configOptions,
-			...(mode?.currentValue ? { modeId: mode.currentValue } : {}),
+			...(nextModeId ? { modeId: nextModeId } : {}),
 			...(mode?.options.length
 				? {
 						availableModes: mode.options.map((option) => ({
@@ -2762,7 +2807,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private restoreModeAfterContextReset(): void {
 		const modeId = this.modeAfterContextReset;
-		if (!modeId) return;
+		if (!modeId || this.options.fixedMode) return;
 		this.modeAfterContextReset = null;
 		if (this.modeId === modeId) return;
 		this.emitSession({ modeId });
@@ -2897,7 +2942,9 @@ export class AcpAdapter implements HarnessAdapter {
 			...(startOptions.modelId ? { modelId: startOptions.modelId } : {}),
 			...(startOptions.effortId ? { effortId: startOptions.effortId } : {}),
 			...(startOptions.fast ? { fast: startOptions.fast } : {}),
-			...(modeId && !this.options.clientApprovalModes ? { modeId } : {}),
+			...(modeId && !this.options.clientApprovalModes && !this.options.fixedMode
+				? { modeId }
+				: {}),
 		};
 		const configured: Promise<ChatSelections> =
 			this.configOptions.length > 0
@@ -2916,18 +2963,23 @@ export class AcpAdapter implements HarnessAdapter {
 			return taken;
 		});
 		this.trackSelection(confirmed);
+		const fixedCurrentMode = sessionModes?.currentModeId ?? this.modeId;
 		let sessionMode: Promise<string | undefined> = Promise.resolve(
 			this.options.clientApprovalModes && modeId && isClientApprovalMode(modeId)
 				? modeId
-				: undefined,
+				: this.options.fixedMode && modeId && fixedCurrentMode === modeId
+					? modeId
+					: undefined,
 		);
 		if (
+			!this.options.fixedMode &&
 			modeId &&
 			!this.modeConfigId &&
 			sessionModes?.currentModeId === modeId
 		) {
 			sessionMode = Promise.resolve(modeId);
 		} else if (
+			!this.options.fixedMode &&
 			modeId &&
 			!this.modeConfigId &&
 			sessionModes?.availableModes?.some((mode) => mode.id === modeId)
@@ -3818,6 +3870,16 @@ function selectedOptionId(outcome: unknown): string | undefined {
 	const optionId = (outcome as { outcome?: { optionId?: unknown } }).outcome
 		?.optionId;
 	return typeof optionId === "string" ? optionId : undefined;
+}
+
+function isBooleanStringOptions(
+	options: readonly SessionConfigOption["options"][number][],
+): boolean {
+	return (
+		options.length === 2 &&
+		options.some((entry) => entry.id === "true") &&
+		options.some((entry) => entry.id === "false")
+	);
 }
 
 function flattenSelectOptions(

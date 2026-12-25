@@ -119,6 +119,10 @@ import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinne
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/terminalTabOrderStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
+import {
+	askHostChatSupport,
+	hostChatsWith,
+} from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
 import { ScrollToBottomButton } from "../components/ScrollToBottomButton";
@@ -1452,14 +1456,18 @@ export function WorkspaceScreen() {
 						configs.find((config) => config.presetId === prefs.agentId) ??
 						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
 					const agent = preset?.presetId ?? prefs.agentId;
+					const client = getHostServiceClientByUrl(hostUrl);
 					const chat =
 						(await resolveAcpChatEnabled()) &&
 						acpHarnessForPreset(agent) !== undefined &&
-						hostStartsChats(hostVersion);
+						hostStartsChats(hostVersion) &&
+						(await hostChatsWith(
+							agent,
+							askHostChatSupport(queryClient, hostUrl, client),
+						));
 					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
 					);
-					const client = getHostServiceClientByUrl(hostUrl);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent,
@@ -1564,6 +1572,7 @@ export function WorkspaceScreen() {
 			failedCreate,
 			createCloudWorkspace,
 			t,
+			queryClient,
 		],
 	);
 

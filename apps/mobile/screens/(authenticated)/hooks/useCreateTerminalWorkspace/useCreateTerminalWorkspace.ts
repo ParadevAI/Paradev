@@ -20,6 +20,10 @@ import {
 	type PendingWorkspaceCreateInput,
 	usePendingWorkspaceCreatesStore,
 } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
+import {
+	askHostChatSupport,
+	hostChatsWith,
+} from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 
 type CreateTerminalWorkspaceArgs = PendingWorkspaceCreateInput & {
@@ -97,7 +101,7 @@ export function useCreateTerminalWorkspace() {
 		}: CreateTerminalWorkspaceArgs) => {
 			const { target, baseBranch, agentId, model, effort, mode, message } =
 				input;
-			const chatHarness = (await resolveAcpChatEnabled())
+			const candidateChatHarness = (await resolveAcpChatEnabled())
 				? acpHarnessForPreset(agentId)
 				: undefined;
 			const workspaceId = randomUUID();
@@ -120,6 +124,14 @@ export function useCreateTerminalWorkspace() {
 			let startChatOnPhone: (() => void) | null = null;
 			try {
 				const client = getHostServiceClientByUrl(target.hostUrl);
+				const chatHarness =
+					candidateChatHarness &&
+					(await hostChatsWith(
+						agentId,
+						askHostChatSupport(queryClient, target.hostUrl, client),
+					))
+						? candidateChatHarness
+						: undefined;
 				const imported = await importAttachments(
 					client,
 					input.attachmentFileIds,

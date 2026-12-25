@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { AGENT_DEFAULT_MODE } from "@superset/chat/protocol";
 import { ACP_HARNESSES } from "./acpCatalogue";
-import { withEnvDefaults } from "./acpLaunch";
+import { launchArgs, withEnvDefaults } from "./acpLaunch";
 
 describe("withEnvDefaults", () => {
 	const claudeDefaults = ACP_HARNESSES["claude-acp"]?.envDefaults;
@@ -24,5 +25,67 @@ describe("withEnvDefaults", () => {
 			withEnvDefaults({ CLAUDE_CODE_ARTIFACT: "0" }, claudeDefaults)
 				.CLAUDE_CODE_ARTIFACT,
 		).toBe("0");
+	});
+});
+
+describe("launchArgs", () => {
+	const fx = ACP_HARNESSES["fx-acp"];
+	const agy = ACP_HARNESSES["agy-acp"];
+	if (!fx || !agy) throw new Error("expected fx-acp and agy-acp entries");
+
+	it("passes the default mode flag on a new fx chat", () => {
+		expect(launchArgs(fx, { harness: "fx-acp" })).toEqual([
+			"acp",
+			"--permission-mode",
+			"full-access",
+		]);
+	});
+
+	it("passes an explicit fx mode on new and resumed chats", () => {
+		expect(launchArgs(fx, { harness: "fx-acp", modeId: "ask" })).toEqual([
+			"acp",
+			"--permission-mode",
+			"ask",
+		]);
+		expect(
+			launchArgs(fx, {
+				harness: "fx-acp",
+				modeId: "auto",
+				resume: { harnessSessionId: "s1" },
+			}),
+		).toEqual(["acp", "--permission-mode", "auto"]);
+	});
+
+	it("omits the mode flag for agent default or resumed chats without a mode", () => {
+		expect(
+			launchArgs(fx, { harness: "fx-acp", modeId: AGENT_DEFAULT_MODE }),
+		).toEqual(["acp"]);
+		expect(
+			launchArgs(fx, {
+				harness: "fx-acp",
+				resume: { harnessSessionId: "s1" },
+			}),
+		).toEqual(["acp"]);
+	});
+
+	it("ignores unknown mode ids", () => {
+		expect(launchArgs(fx, { harness: "fx-acp", modeId: "unknown" })).toEqual([
+			"acp",
+			"--permission-mode",
+			"full-access",
+		]);
+		expect(
+			launchArgs(fx, {
+				harness: "fx-acp",
+				modeId: "unknown",
+				resume: { harnessSessionId: "s1" },
+			}),
+		).toEqual(["acp"]);
+	});
+
+	it("returns base args for harnesses without modeFlag", () => {
+		expect(launchArgs(agy, { harness: "agy-acp", modeId: "auto" })).toEqual([
+			"acp",
+		]);
 	});
 });

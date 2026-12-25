@@ -621,6 +621,7 @@ function startAdapter(
 		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
+		| "fixedMode"
 		| "shellPollMs"
 		| "backgroundDetailIntervalMs"
 		| "startupTimeoutMs"
@@ -7939,6 +7940,139 @@ describe("AcpAdapter config options", () => {
 		).toEqual([
 			{ sessionId: "sess-1", configId: "fast", type: "boolean", value: false },
 		]);
+
+		await adapter.dispose();
+	});
+
+	it("normalizes a true/false fast select option to on/off and maps picks back", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "fast",
+				name: "Fast Mode",
+				category: "model_config",
+				type: "select",
+				currentValue: "false",
+				options: [
+					{ value: "false", name: "off" },
+					{ value: "true", name: "on" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const fastOption = sessionsOf(events)
+			.pop()
+			?.configOptions?.find((option) => option.id === "fast");
+		expect(fastOption).toMatchObject({
+			id: "fast",
+			currentValue: "off",
+			options: [
+				{ id: "off", label: "Off" },
+				{ id: "on", label: "On" },
+			],
+		});
+
+		expect(await adapter.setConfigOption("fast", "on")).toBe(true);
+		expect(await adapter.setConfigOption("fast", "off")).toBe(true);
+		expect(
+			agent.sent
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params),
+		).toEqual([
+			{ sessionId: "sess-1", configId: "fast", value: "true" },
+			{ sessionId: "sess-1", configId: "fast", value: "false" },
+		]);
+		expect(
+			sessionsOf(events)
+				.pop()
+				?.configOptions?.find((option) => option.id === "fast")?.currentValue,
+		).toBe("off");
+
+		await adapter.dispose();
+	});
+
+	it("starts a chat with a remembered fast selection on a true/false fast select option", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "fast",
+				name: "Fast Mode",
+				category: "model_config",
+				type: "select",
+				currentValue: "false",
+				options: [
+					{ value: "false", name: "off" },
+					{ value: "true", name: "on" },
+				],
+			},
+		];
+		const { adapter } = startAdapter(agent, undefined, { fast: "on" });
+		await flush(20);
+		expect(
+			agent.sent
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params),
+		).toEqual([{ sessionId: "sess-1", configId: "fast", value: "true" }]);
+		expect(await adapter.startSelections()).toEqual({ fast: "on" });
+
+		await adapter.dispose();
+	});
+
+	it("never sends mode RPCs or exposes a mode picker when fixedMode is set", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "full-access",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "auto", name: "Auto" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "mode",
+				name: "Mode",
+				category: "mode",
+				type: "select",
+				currentValue: "full-access",
+				options: [
+					{ value: "ask", name: "Ask" },
+					{ value: "auto", name: "Auto" },
+					{ value: "full-access", name: "Full access" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{ modeId: "full-access" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.some((s) => s.availableModes !== undefined)).toBe(false);
+		expect(
+			sessions.at(-1)?.configOptions?.some((o) => o.category === "mode"),
+		).toBe(false);
+		expect(sessions.find((s) => s.modeId)?.modeId).toBe("full-access");
+		expect(await adapter.startSelections()).toEqual({ modeId: "full-access" });
+		expect(await adapter.setMode("ask")).toBe(false);
+		expect(
+			agent.sent.filter(
+				(f) =>
+					f.method === "session/set_mode" ||
+					(f.method === "session/set_config_option" &&
+						(f.params as { configId?: string }).configId === "mode"),
+			),
+		).toEqual([]);
 
 		await adapter.dispose();
 	});

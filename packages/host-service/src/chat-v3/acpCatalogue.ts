@@ -17,6 +17,11 @@ export type AcpHarness = {
 	upgrade?: string;
 	/** The agent's own mode id that a new chat starts in when it asks for none. */
 	startModeId?: string;
+	/**
+	 * CLI flag that sets the permission mode at process launch instead of sending
+	 * ACP mode RPCs, for agents whose ACP mode RPC writes global config.
+	 */
+	modeFlag?: string;
 	/** The mark in front of an error the agent writes as its reply (see `AcpAdapterOptions`). */
 	failureReply?: RegExp;
 	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
@@ -111,9 +116,10 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		install: "curl -fsSL https://fx.sh/setup.sh | bash",
 		upgrade: "fx upgrade",
 		startModeId: "full-access",
+		modeFlag: "--permission-mode",
 		protocolVersion: 1,
 		verify: { args: ["acp", "--help"], match: /ACP server/i },
-		note: "0.0.21 verified: `fx acp` is its own ACP server on protocol v1 and returns modes (ask, auto, full-access) plus provider, model, effort (thought_level), mode and fast config options, with session/load resume and token usage. `verify` rejects the unrelated `fx` JSON viewer CLI.",
+		note: "0.0.21 verified: `fx acp` is its own ACP server on protocol v1 and returns modes (ask, auto, full-access) plus provider, model, effort (thought_level), mode and fast config options, with session/load resume and token usage. Mode is passed via `--permission-mode` because ACP mode RPCs write `~/.fx/settings.json`. `verify` rejects the unrelated `fx` JSON viewer CLI.",
 	},
 	"pi-acp": {
 		registryId: "pi-acp",

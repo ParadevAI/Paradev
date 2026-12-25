@@ -44,6 +44,7 @@ describe("ACP_HARNESSES", () => {
 			binary: "fx",
 			args: ["acp"],
 			startModeId: "full-access",
+			modeFlag: "--permission-mode",
 			protocolVersion: 1,
 		});
 		expect(ACP_HARNESSES["fx-acp"]?.adapter).toBeUndefined();

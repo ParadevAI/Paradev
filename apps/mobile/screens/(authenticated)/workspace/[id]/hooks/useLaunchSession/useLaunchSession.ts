@@ -14,6 +14,10 @@ import {
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { currentAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
+import {
+	askHostChatSupport,
+	hostChatsWith,
+} from "@/screens/(authenticated)/utils/hostChatsWith";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
 import { returnFailedLaunch } from "./utils/returnFailedLaunch";
@@ -59,10 +63,21 @@ export function useLaunchSession({
 				),
 				resolveAcpChatEnabled,
 			);
-			const chatHarness = chat
+			const candidateHarness = chat
 				? acpHarnessForPreset(preset?.presetId)
 				: undefined;
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
+			const chatHarness =
+				candidateHarness &&
+				preset &&
+				(!client ||
+					!hostUrl ||
+					(await hostChatsWith(
+						preset.presetId,
+						askHostChatSupport(queryClient, hostUrl, client),
+					)))
+					? candidateHarness
+					: undefined;
 			const launchFor = currentAgentLaunchPreferences;
 			let launched: LaunchedSession;
 			if (preset === null) {
