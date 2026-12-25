@@ -16,6 +16,7 @@ interface QueuedPromptsProps {
 	prompts: UserMessage[];
 	paused: boolean;
 	pausedByShutdown?: boolean;
+	pausedByRecovery?: boolean;
 	pausedByLimit?: boolean;
 	actionable: boolean;
 	onSteer: (itemId: string) => void;
@@ -27,6 +28,7 @@ export function QueuedPrompts({
 	prompts,
 	paused,
 	pausedByShutdown = false,
+	pausedByRecovery = false,
 	pausedByLimit = false,
 	actionable,
 	onSteer,
@@ -41,6 +43,8 @@ export function QueuedPrompts({
 					<Text className="text-muted-foreground min-w-0 flex-1 text-[13px]">
 						{pausedByLimit ? (
 							<Trans>Queue paused by the usage limit</Trans>
+						) : pausedByRecovery ? (
+							<Trans>Queue paused</Trans>
 						) : pausedByShutdown ? (
 							<Trans>Queue paused when Paradev closed</Trans>
 						) : (

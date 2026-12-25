@@ -153,6 +153,7 @@ export class LiveSession {
 	private waitingForShutdown = false;
 	private heldUntilStarted: UserContent[][] = [];
 	private heldPaused: UserContent[][] = [];
+	private recoveringQueue = false;
 	private onHeldReleased: (() => void) | null = null;
 	private carriedFailure: Turn | null = null;
 	private unanswered: UserMessage | undefined;
@@ -334,6 +335,7 @@ export class LiveSession {
 		this.unanswered = replaced.unanswered;
 		if (replaced.turn) this.carryFailedTurn(replaced.turn);
 		if (replaced.queued.length === 0) return;
+		this.recoveringQueue = !!sessionFailureKind(replaced.turn?.error);
 		this.carriedQueue = [...replaced.queued];
 		this.carriedPrompts += replaced.queued.length;
 		this.heldPaused.push(...replaced.queued);
@@ -421,6 +423,7 @@ export class LiveSession {
 				this.emitSession({
 					queuePaused: true,
 					queuePausedByLimit: true,
+					queuePausedByRecovery: false,
 					queuePausedByShutdown: false,
 				});
 			}
@@ -625,7 +628,11 @@ export class LiveSession {
 			queuePaused: this.queuePaused,
 			usageLimit: limit,
 			...(pausing
-				? { queuePausedByLimit: true, queuePausedByShutdown: false }
+				? {
+						queuePausedByLimit: true,
+						queuePausedByRecovery: false,
+						queuePausedByShutdown: false,
+					}
 				: {}),
 		});
 	}
@@ -651,6 +658,7 @@ export class LiveSession {
 				this.emitSession({
 					queuePaused: true,
 					queuePausedByLimit: false,
+					queuePausedByRecovery: false,
 					queuePausedByShutdown: false,
 				});
 				return;
@@ -668,6 +676,7 @@ export class LiveSession {
 			this.emitSession({
 				queuePaused: true,
 				queuePausedByLimit: false,
+				queuePausedByRecovery: false,
 				queuePausedByShutdown: false,
 			});
 		}
@@ -964,6 +973,8 @@ export class LiveSession {
 		if (status === "starting") return;
 		const held = this.heldUntilStarted.splice(0);
 		const paused = this.heldPaused.splice(0);
+		const recoveringQueue = this.recoveringQueue;
+		this.recoveringQueue = false;
 		const onReleased = this.onHeldReleased;
 		this.onHeldReleased = null;
 		if (status === "dead") return;
@@ -990,7 +1001,8 @@ export class LiveSession {
 			this.emitSession({
 				queuePaused: true,
 				queuePausedByLimit: false,
-				queuePausedByShutdown: true,
+				queuePausedByShutdown: !recoveringQueue,
+				queuePausedByRecovery: recoveringQueue,
 			});
 		}
 	}

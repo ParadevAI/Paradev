@@ -670,6 +670,7 @@ export function SessionView({
 				sessionState?.usageLimit !== undefined ||
 				sessionState?.queuePausedByLimit === true,
 			pausedByShutdown: sessionState?.queuePausedByShutdown === true,
+			pausedByRecovery: sessionState?.queuePausedByRecovery === true,
 			actionable: sessionState?.queueControls === true,
 			remove: session.removeQueuedPrompt,
 			resume: session.resumeQueue,
@@ -683,6 +684,7 @@ export function SessionView({
 			sessionState?.usageLimit,
 			sessionState?.queuePausedByLimit,
 			sessionState?.queuePausedByShutdown,
+			sessionState?.queuePausedByRecovery,
 			sessionState?.queueControls,
 			session.removeQueuedPrompt,
 			session.resumeQueue,

@@ -779,6 +779,12 @@ describe("LiveSession", () => {
 
 	test("a lost conversation leaves unsent prompts queued for the replacement", async () => {
 		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
 			turns: [
 				[
 					{ kind: "turn", turn: turn("t1") },
@@ -812,6 +818,21 @@ describe("LiveSession", () => {
 				[{ type: "text", text: "third" }],
 			]);
 			expect(adapters[0]?.prompted).toHaveLength(1);
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			const replacement = runtime.live.require(next.sessionId);
+			await waitFor(() => replacement.state.status !== "starting");
+			expect(replacement.state).toMatchObject({
+				queuePaused: true,
+				queuePausedByRecovery: true,
+				queuePausedByShutdown: false,
+			});
+			expect(replacement.queuedCount).toBe(2);
 		} finally {
 			await runtime.dispose();
 		}
