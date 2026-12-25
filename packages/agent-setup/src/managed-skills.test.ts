@@ -199,6 +199,41 @@ describe("createManagedSkills", () => {
 		);
 	});
 
+	it("provisions the Claude plugin into the CLAUDE_CONFIG_DIR the user exported", async () => {
+		const userDir = path.join(TEST_ROOT, "work-claude");
+		const provision = (env: NodeJS.ProcessEnv) =>
+			createManagedSkills({
+				homeDir: HOME_DIR,
+				templatesDir: TEMPLATES_DIR,
+				env,
+			});
+
+		await provision({
+			CLAUDE_CONFIG_DIR: userDir,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: userDir,
+		});
+		expect(existsSync(path.join(claudePlugin, MANAGED_SENTINEL_NAME))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(userDir, "skills"))).toBe(false);
+
+		rmSync(claudePlugin, { recursive: true });
+		await provision({ CLAUDE_CONFIG_DIR: userDir });
+		expect(
+			existsSync(
+				path.join(
+					userDir,
+					"skills",
+					"paradev",
+					"skills",
+					"feedback",
+					"SKILL.md",
+				),
+			),
+		).toBe(true);
+		expect(existsSync(claudePlugin)).toBe(false);
+	});
+
 	it("provisions prefixed skill dirs for other agents with rewritten names", async () => {
 		await run();
 

@@ -36,20 +36,35 @@ export function resolveAmbientCodexHome(
 	return path.join(homeDir, ".codex");
 }
 
-export function resolveAmbientClaudeStatePath(
-	homeDir: string = os.homedir(),
-	env: NodeJS.ProcessEnv = process.env,
-): string {
+// A CLAUDE_CONFIG_DIR equal to SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR is Paradev's account injection, not the user's.
+function ambientClaudeConfigDirFromEnv(
+	env: NodeJS.ProcessEnv,
+): string | undefined {
 	const fromEnv = env.CLAUDE_CONFIG_DIR?.trim();
 	const supersetInjected = env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR?.trim();
 	if (
 		fromEnv &&
 		(!supersetInjected || canonical(fromEnv) !== canonical(supersetInjected))
 	) {
-		return path.join(path.resolve(fromEnv), ".claude.json");
+		return path.resolve(fromEnv);
 	}
 	const preservedAmbient = env.SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR?.trim();
-	if (preservedAmbient)
-		return path.join(path.resolve(preservedAmbient), ".claude.json");
-	return path.join(homeDir, ".claude.json");
+	return preservedAmbient ? path.resolve(preservedAmbient) : undefined;
+}
+
+export function resolveAmbientClaudeConfigDir(
+	homeDir: string = os.homedir(),
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	return ambientClaudeConfigDirFromEnv(env) ?? path.join(homeDir, ".claude");
+}
+
+export function resolveAmbientClaudeStatePath(
+	homeDir: string = os.homedir(),
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	const configDir = ambientClaudeConfigDirFromEnv(env);
+	return configDir
+		? path.join(configDir, ".claude.json")
+		: path.join(homeDir, ".claude.json");
 }
