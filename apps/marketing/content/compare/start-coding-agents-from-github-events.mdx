@@ -2,7 +2,7 @@
 title: "Start Coding Agents From GitHub Labels and Failed Checks"
 description: "Start a coding agent when a GitHub issue gets a label or a check fails: Paradev automations, GitHub Actions, and Copilot compared."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "tutorial"
 competitors:
   - claude-code
@@ -46,7 +46,7 @@ Five routes do it: a Paradev automation, Claude Code GitHub Actions, the Codex G
 
 Create an automation with a GitHub **Checks completed** or **Workflow run completed** trigger on the repository, and write a prompt that checks out the pull request, fixes the failure, and pushes. A run checks out the pull request's branch for pull request events. A check or workflow run event starts on a fresh branch, so the prompt checks out the pull request with `gh pr checkout`.
 
-1. Connect GitHub under **Integrations**. Automations need a Pro or Enterprise subscription on the organization.
+1. Connect GitHub under **Integrations**. Automations need a paid plan on the organization.
 2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and an agent.
 3. Under **Triggers**, click **Add Trigger**, choose GitHub, and pick **Workflow run completed… → Failure** so only failed runs start the agent. **Checks completed** fires on every result, so the prompt below stops when everything passed. Set the repository, which is required. Narrow it by branch if you want. Press **Save**.
 4. Write a prompt that stops when it should:
@@ -136,7 +136,7 @@ Yes, for pull request events in a project linked to that repository. If the devi
 
 ### Which Paradev plan do I need?
 
-Automations are a Pro feature. Creating, running, and resuming one needs a Pro or Enterprise subscription on the organization. Cloud workspaces come with every paid plan. See [pricing](/pricing).
+Automations come with every paid plan. Creating, running, and resuming one needs a paid plan on the organization. Cloud workspaces come with every paid plan. See [pricing](/pricing).
 
 ### Does GitHub Copilot cloud agent start on a label?
 

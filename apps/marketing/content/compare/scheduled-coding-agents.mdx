@@ -2,7 +2,7 @@
 title: "Scheduled Coding Agents in 2026: Nightly Maintenance, Weekly Flaky-Test Fixes, and Team Runs You Review"
 description: "Run coding agents on a schedule and review their work: nightly maintenance, weekly flaky-test fixes, and Routines vs Paradev Automations."
 date: 2026-10-07
-lastUpdated: 2026-12-24
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - github-actions
@@ -69,6 +69,14 @@ Paradev Automations come with [every paid plan](/pricing). If your host is offli
 ## I want a coding agent to run nightly maintenance and leave changes for me to review in the morning. Which tools fit?
 
 The tools that fit run the agent unattended on a daily schedule and leave a branch, diff, or pull request for a person to review: Paradev Automations, GitHub Actions with a headless agent, Claude Code Routines or Desktop scheduled tasks, Codex scheduled tasks, Cursor Automations, VS Code automations, GitHub Copilot cloud agent automations, and Devin. In Paradev, you create an automation with a daily schedule, a maintenance prompt, and an agent such as Claude Code or Codex, and each night's run leaves a workspace you open from **Run History** in the morning.
+
+| Tool | Agents it can run at night | What waits for you in the morning | Works with your computer off |
+| --- | --- | --- | --- |
+| **Paradev Automations** | Claude Code, Codex, or another agent you set up | A workspace per run, with its own branch, diff, and agent session | Yes, with **Cloud** as the device |
+| **Claude Code Routines** | Claude Code | A session and a `claude/` branch | Yes |
+| **Codex scheduled tasks** | Codex | A result in the scheduled inbox | Yes for cloud tasks, no for local ones |
+| **Cursor Automations** | Cursor's agent | A pull request | Yes |
+| **GitHub Actions and an agent CLI** | Any agent with a headless mode | A draft pull request, if the workflow opens one | Yes, on GitHub's runners |
 
 The choice comes down to where the code needs to run.
 

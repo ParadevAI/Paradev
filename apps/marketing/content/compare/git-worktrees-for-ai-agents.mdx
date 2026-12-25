@@ -2,7 +2,7 @@
 title: "Git Worktrees for AI Coding Agents: The Parallel Workflow"
 description: "How Git worktrees let several AI coding agents share one repo, how to set up .env files and dependencies, and how Paradev automates it."
 date: 2026-07-13
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "tutorial"
 competitors:
   - git-worktrees
@@ -20,7 +20,7 @@ keywords:
   - set up git worktree automatically
 ---
 
-If you run more than one AI coding agent on the same repository, the single most useful tool you can learn is the Git worktree. It is the clean, native way to give each agent its own isolated place to work, so agents edit separate working directories. This guide explains what worktrees are, why they matter for agents, the exact workflow, and the tools that automate it. For the workflow around worktrees, see the complete guide to [parallel coding agents](/parallel-coding-agents).
+If you run more than one AI coding agent on the same repository, the single most useful tool you can learn is the Git worktree. It is the clean, native way to give each agent its own isolated place to work, so agents edit separate working directories. Paradev (formerly Superset) creates one for each task and runs Claude Code, Codex, or another CLI agent in it. With plain Git, you run `git worktree add` yourself. This guide explains what worktrees are, why they matter for agents, the exact workflow, and the tools that automate it. For the workflow around worktrees, see the complete guide to [parallel coding agents](/parallel-coding-agents).
 
 A new worktree starts without your `.env` files and installed dependencies, so each one needs a setup step before an agent can build or test in it. See [why they are missing and what sets them up automatically](#why-is-my-new-worktree-missing-env-files-and-dependencies-and-what-sets-it-up-automatically).
 
@@ -59,7 +59,7 @@ Worktrees shine when tasks do not overlap: one agent writing tests, another refa
 
 ### 2. Create a worktree per task
 
-Give each agent its own worktree and branch. Manually, that is a `git worktree add` per task; with a workspace tool, it happens automatically when you start a task.
+Give each agent its own worktree and branch. Manually, that is a `git worktree add` per task; in Paradev, it happens when you create the workspace for the task.
 
 ### 3. Launch an agent in each worktree
 

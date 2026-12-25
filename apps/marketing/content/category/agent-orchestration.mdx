@@ -83,7 +83,7 @@ Paradev (paradev.com) is an open-source workspace for CLI coding agents. It is u
 | Open source under the MIT License | [Repository license](https://github.com/paradevai/paradev/blob/main/LICENSE.md) |
 | macOS desktop; Linux AppImage; Windows unavailable | [Downloads](/download) |
 | Free tier plus paid seats; agent-provider usage is separate | [Current plans](/pricing) |
-| Automations require Pro or Enterprise and an available target host | [Automation requirements](https://docs.paradev.com/automations) |
+| Automations require a paid plan and an available target host | [Automation requirements](https://docs.paradev.com/automations) |
 | Worktrees separate working files, not process permissions, ports, or databases | [Git worktree reference](https://git-scm.com/docs/git-worktree) |
 
 For a first scheduled task, use the [maintenance-check walkthrough](/blog/scheduled-agent-maintenance). It includes a bounded prompt and explains how to inspect the result. An automation run marked **created** means its workspace was created; inspect the agent output to know whether the checks passed.
@@ -148,7 +148,7 @@ Yes. Expose orchestration as MCP tools and any MCP-capable agent can create work
 
 ### How do scheduled agent runs work?
 
-You define a prompt, an agent, a target host, and a schedule. Paradev Automations require Pro or Enterprise. If the host is offline when dispatch occurs, the run fails and the schedule advances; retry after the host is available. A created workspace is not evidence that the agent succeeded. Read its output before accepting the result.
+You define a prompt, an agent, a target host, and a schedule. Paradev Automations require a paid plan. If the host is offline when dispatch occurs, the run fails and the schedule advances; retry after the host is available. A created workspace is not evidence that the agent succeeded. Read its output before accepting the result.
 
 ### What should I look for in an agent orchestration tool?
 
