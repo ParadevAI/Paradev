@@ -75,7 +75,13 @@ export type TerminalLifecycleMessage =
 			eventType: "resumed";
 			resumedTerminalId: string;
 			label: string;
-	  });
+	  })
+	/**
+	 * The terminal's saved name changed. Terminals that are not attached to a
+	 * pane never see the websocket title push, so renderers refetch
+	 * `terminal.list` on this instead of showing the old name until next focus.
+	 */
+	| (TerminalLifecycleBase & { eventType: "renamed" });
 
 /** `Omit` that keeps a union a union instead of collapsing it. */
 export type DistributiveOmit<T, K extends keyof T> = T extends unknown
