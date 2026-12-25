@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Aufgelistet"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Agentenmodelle aufgelistet"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Agenten aufgelistet"
 
@@ -12347,6 +12351,10 @@ msgstr "Zuhörstatus nicht verfügbar"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Auflisten"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Agentenmodelle werden aufgelistet"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

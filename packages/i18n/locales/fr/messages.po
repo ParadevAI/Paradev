@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Listé"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Modèles de l'agent listés"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Agents listés"
 
@@ -12347,6 +12351,10 @@ msgstr "État d’écoute indisponible"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listage de"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Listage des modèles de l'agent"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

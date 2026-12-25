@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Выведен список"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Получен список моделей агента"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Получен список агентов"
 
@@ -12347,6 +12351,10 @@ msgstr "Статус получения комментариев недосту�
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Список"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Получение списка моделей агента"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

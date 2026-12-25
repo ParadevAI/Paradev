@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Wyświetlono"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Wyświetlono listę modeli agenta"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Wyświetlono listę agentów"
 
@@ -12347,6 +12351,10 @@ msgstr "Status nasłuchiwania jest niedostępny"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Wyświetlanie"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Wyświetlanie listy modeli agenta"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Ditampilkan"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Daftar model agen dimuat"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Daftar agen dimuat"
 
@@ -12347,6 +12351,10 @@ msgstr "Status mendengarkan tidak tersedia"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Menampilkan"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Sedang memuat daftar model agen"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Listelendi"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Ajan modelleri listelendi"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Ajanlar listelendi"
 
@@ -12347,6 +12351,10 @@ msgstr "Dinleme durumu kullanılamıyor"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Ajan modelleri listeleniyor"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

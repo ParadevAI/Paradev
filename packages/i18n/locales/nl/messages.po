@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Weergegeven"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Agentmodellen weergegeven"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Agents weergegeven"
 
@@ -12347,6 +12351,10 @@ msgstr "Luisterstatus niet beschikbaar"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Agentmodellen weergeven"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Đã liệt kê"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Đã liệt kê mô hình của agent"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Đã liệt kê agent"
 
@@ -12347,6 +12351,10 @@ msgstr "Không có thông tin trạng thái lắng nghe"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Đang liệt kê"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Đang liệt kê mô hình của agent"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

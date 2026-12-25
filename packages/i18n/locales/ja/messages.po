@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "一覧表示済み"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "エージェントのモデルを一覧表示しました"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "エージェントを一覧表示しました"
 
@@ -12347,6 +12351,10 @@ msgstr "コメント受信状態を確認できません"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "一覧表示中"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "エージェントのモデルを一覧表示中"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"
