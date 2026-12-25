@@ -37,7 +37,7 @@ migrate once. If you set `SUPERSET_HOME`, export the same path again first.
 
 ```bash
 previous=$("${SUPERSET_HOME:-$HOME/superset}/bin/superset" --version)
-curl -fsSL https://paradev.com/cli/install.sh | sh -s -- --from-version "$previous"
+curl -fsSL https://paradev.com/cli/install.sh | SUPERSET_VERSION=latest sh -s -- --from-version "$previous"
 ```
 
 The installer downloads the previous release to check which files belong to

@@ -79,6 +79,15 @@ auto-updater reads. Publishing (either way) also triggers
 `release-cli-lockstep.yml`, which tags `cli-v<version>` and ships the matching
 standalone CLI — no manual CLI step.
 
+## Before the first release with Paradev archive names
+
+Deploy the updated standalone installer and migration instructions first.
+The App Store review host runs its own copy of `/opt/review-host/update.sh`.
+Before publishing the first `paradev-<target>.tar.gz` archives, refresh that
+copy with `apps/review-host/update.sh` from the release checkout. Verify the
+files match before triggering the update. The updated script accepts both
+archive names.
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
