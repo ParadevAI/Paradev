@@ -35,6 +35,7 @@ export async function resolveAcpLaunch(
 		minVersion: entry.minVersion,
 		install: entry.install,
 		upgrade: entry.upgrade,
+		verify: entry.verify,
 		env: () =>
 			buildChatAgentEnv({
 				db,

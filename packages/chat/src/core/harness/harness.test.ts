@@ -57,6 +57,16 @@ describe("acpStartModes", () => {
 		).toEqual(["default", "accept-edits", "auto"]);
 	});
 
+	test("fx starts in full-access alongside ask and auto", () => {
+		const start = acpStartModes("fx");
+		expect(start?.defaultModeId).toBe("full-access");
+		expect(start?.modes.map((mode) => mode.id)).toEqual([
+			"ask",
+			"auto",
+			"full-access",
+		]);
+	});
+
 	test("a start mode's default is one of its modes, and agents without known modes offer none", () => {
 		for (const preset of ["claude", "codex", "pdev", "agy", "fx"]) {
 			const start = acpStartModes(preset);

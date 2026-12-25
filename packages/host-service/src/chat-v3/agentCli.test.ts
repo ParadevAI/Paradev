@@ -97,4 +97,25 @@ describe("resolveAgentCli", () => {
 		install("2.1.0");
 		expect((await resolve()).version).toBe("2.1.0");
 	});
+
+	it("rejects an unrelated binary of the same name when verify fails", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "agent-cli-"));
+		dirs.push(dir);
+		const binary = join(dir, "fx");
+		writeFileSync(
+			binary,
+			'#!/bin/sh\nif [ "$1" = "--version" ]; then echo 39.0.0; exit 0; fi\necho "JSON viewer" >&2\nexit 1\n',
+		);
+		chmodSync(binary, 0o755);
+
+		await expect(
+			resolveAgentCli({
+				binary: "fx",
+				minVersion: "0.0.21",
+				install: "curl -fsSL https://fx.sh/setup.sh | bash",
+				verify: { args: ["acp", "--help"], match: /ACP server/i },
+				env: async () => ({ PATH: dir }),
+			}),
+		).rejects.toThrow("fx was not found");
+	});
 });
