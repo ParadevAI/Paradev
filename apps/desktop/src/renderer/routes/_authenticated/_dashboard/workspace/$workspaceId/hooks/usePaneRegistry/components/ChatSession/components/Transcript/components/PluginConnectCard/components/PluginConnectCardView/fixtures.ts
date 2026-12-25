@@ -83,6 +83,7 @@ export const MISSING_PERMISSION: PluginPermissionRequest = {
 	scopes: ["migrations:read", "migrations:write"],
 	refused: false,
 	recovered: false,
+	retried: false,
 };
 
 export const PERMISSION_REFUSED: PluginPermissionRequest = {

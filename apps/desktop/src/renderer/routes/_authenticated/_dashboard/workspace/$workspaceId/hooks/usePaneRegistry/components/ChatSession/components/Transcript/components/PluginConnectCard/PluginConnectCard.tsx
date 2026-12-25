@@ -151,7 +151,6 @@ export function PluginConnectCard({
 			request,
 			satisfied,
 			sawUnmet: initiallySatisfied === false,
-			latest,
 		});
 
 	let step: PluginConnectStep = "connect";

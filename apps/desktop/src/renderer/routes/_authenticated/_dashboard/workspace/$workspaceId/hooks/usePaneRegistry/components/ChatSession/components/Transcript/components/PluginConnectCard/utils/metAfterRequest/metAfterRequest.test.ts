@@ -21,6 +21,7 @@ const PERMISSION: PluginPermissionRequest = {
 	scopes: ["issues:create"],
 	refused: false,
 	recovered: false,
+	retried: false,
 };
 
 test("a card that watched the sign-in has something to continue", () => {
@@ -29,29 +30,22 @@ test("a card that watched the sign-in has something to continue", () => {
 			request: NOT_CONNECTED,
 			satisfied: true,
 			sawUnmet: true,
-			latest: false,
 		}),
 	).toBe(true);
 });
 
 test("a missing permission that was met while the card was off screen can still continue", () => {
 	expect(
-		metAfterRequest({
-			request: PERMISSION,
-			satisfied: true,
-			sawUnmet: false,
-			latest: true,
-		}),
+		metAfterRequest({ request: PERMISSION, satisfied: true, sawUnmet: false }),
 	).toBe(true);
 });
 
-test("a card shown again after the user sent something else has nothing to continue", () => {
+test("a card shown again after the agent called the tool again has nothing to continue", () => {
 	expect(
 		metAfterRequest({
-			request: PERMISSION,
+			request: { ...PERMISSION, retried: true },
 			satisfied: true,
 			sawUnmet: false,
-			latest: false,
 		}),
 	).toBe(false);
 });
@@ -62,18 +56,12 @@ test("a connection that was there when the card first showed was not made for it
 			request: NOT_CONNECTED,
 			satisfied: true,
 			sawUnmet: false,
-			latest: true,
 		}),
 	).toBe(false);
 });
 
 test("a request that is not met has nothing to continue", () => {
 	expect(
-		metAfterRequest({
-			request: PERMISSION,
-			satisfied: false,
-			sawUnmet: true,
-			latest: true,
-		}),
+		metAfterRequest({ request: PERMISSION, satisfied: false, sawUnmet: true }),
 	).toBe(false);
 });

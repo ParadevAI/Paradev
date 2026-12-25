@@ -56,6 +56,7 @@ describe("pluginPermissionFailures", () => {
 				scopes: ["migrations:read", "plans:write"],
 				refused: false,
 				recovered: false,
+				retried: false,
 			},
 		]);
 	});
@@ -146,6 +147,51 @@ describe("pluginPermissionFailures", () => {
 		expect(
 			recovered(failure, failed("b", DELETE, 150), worked("c", CREATE, 200)),
 		).toEqual([false]);
+	});
+
+	test("a failure is retried once a tool that failed was called again after it", () => {
+		const CREATE = "mcp__autumn__createPlan";
+		const call = (
+			id: string,
+			completedAtMs: number,
+			overrides: Partial<ToolCall> = {},
+		) =>
+			failedCall(id, FIRST_LOGIN, ["plans:write"], {
+				toolName: CREATE,
+				completedAtMs,
+				...overrides,
+			});
+		const retried = (...calls: [string, ToolCall][]) =>
+			failuresOf(...calls).get("a")?.[0]?.retried;
+
+		expect(retried(["t1", call("a", 100)])).toBe(false);
+		expect(retried(["t1", call("a", 100)], ["t1", call("b", 150)])).toBe(false);
+		expect(
+			retried(
+				["t1", call("a", 100)],
+				["t2", call("b", 200, { toolName: "mcp__autumn__listPlans" })],
+			),
+		).toBe(false);
+		expect(
+			retried(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					failedCall("b", SECOND_LOGIN, ["plans:write"], {
+						completedAtMs: 200,
+					}),
+				],
+			),
+		).toBe(true);
+		expect(
+			retried(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					call("b", 200, { content: [{ type: "text", text: "Timed out" }] }),
+				],
+			),
+		).toBe(true);
 	});
 
 	test("reads the JSON text a Codex chat keeps of a result", () => {

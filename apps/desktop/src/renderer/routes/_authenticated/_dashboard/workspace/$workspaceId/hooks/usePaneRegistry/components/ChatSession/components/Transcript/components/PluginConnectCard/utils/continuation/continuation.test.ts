@@ -21,6 +21,7 @@ const PERMISSION: PluginPermissionRequest = {
 	scopes: ["issues:create"],
 	refused: false,
 	recovered: false,
+	retried: false,
 };
 
 test("a new login on the same connection needs no restart: the agent's next call already uses it", () => {

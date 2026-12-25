@@ -9,16 +9,13 @@ export function metAfterRequest({
 	request,
 	satisfied,
 	sawUnmet,
-	latest,
 }: {
 	request: PluginCardRequest;
 	satisfied: boolean;
 	/** The card was on screen while the request was not met. */
 	sawUnmet: boolean;
-	/** Nothing from the user came after the call. */
-	latest: boolean;
 }): boolean {
 	if (!satisfied) return false;
 	if (sawUnmet) return true;
-	return request.reason === "missing_permission" && latest;
+	return request.reason === "missing_permission" && !request.retried;
 }

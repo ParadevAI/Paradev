@@ -20,6 +20,8 @@ export type PluginPermissionRequest = Omit<PluginConnectRequest, "reason"> &
 		refused: boolean;
 		/** Every tool that failed worked again later in the chat. */
 		recovered: boolean;
+		/** The agent called a failed tool again after the failure. */
+		retried: boolean;
 	};
 
 export type PluginCardRequest = PluginConnectRequest | PluginPermissionRequest;
