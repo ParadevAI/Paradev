@@ -13,7 +13,7 @@ import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
-import { useHotkey } from "renderer/hotkeys";
+import { PLATFORM, useHotkey, useHotkeyOverridesStore } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
@@ -608,7 +608,6 @@ function WorkspaceContent() {
 		matchedPresets,
 		executePreset,
 		addTerminalTab,
-		addChatTab,
 		openChangesPane: openChanges,
 		paneRegistry,
 		launcher,
@@ -627,6 +626,17 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
+	useHotkey("NEW_CHAT", () => {
+		if (
+			PLATFORM === "mac" &&
+			!useHotkeyOverridesStore.getState().overrides.NEW_CHAT &&
+			document.activeElement?.closest("[data-terminal-pane]")
+		) {
+			void addTerminalTab();
+			return;
+		}
+		addChatTab();
+	});
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});
