@@ -77,16 +77,11 @@ async function install(
 		);
 	}
 	const tag = wanted ? `cli-v${wanted}` : "latest";
-	const previous =
-		facts.version &&
-		/^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$/.test(facts.version)
-			? `--from-version ${facts.version} `
-			: "";
 	const exitCode = await ssh.stream(`set -e
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
 curl -fsSL ${INSTALL_URL} -o "$script"
-SUPERSET_HOME="$HOME/superset" SUPERSET_VERSION=${tag} sh "$script" ${previous}--no-next-steps`);
+SUPERSET_HOME="$HOME/superset" SUPERSET_VERSION=${tag} sh "$script" --no-next-steps`);
 	if (exitCode !== 0) {
 		throw new CLIError(`Installing the Paradev CLI on ${ssh.target} failed`);
 	}

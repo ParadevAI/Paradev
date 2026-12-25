@@ -1,7 +1,7 @@
 /**
  * Builds a standalone Superset CLI distribution tarball.
  *
- * Bundle layout (extracts into ~/superset/):
+ * Bundle layout inside each standalone release:
  *   bin/superset                 — Bun-compiled CLI binary; released installers and `update` check this path
  *   bin/paradev                  — Symlink to bin/superset; the name help and docs show
  *   bin/superset-host            — Shell wrapper to run the host-service
@@ -35,7 +35,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { writeBundleInventory } from "@superset/shared/install-bundle";
+import { writeReleaseManifest } from "@superset/shared/install-bundle";
 import { writeHostWrapper } from "./host-wrapper";
 import { linkBinAliases } from "./link-bin-aliases";
 import { RUNTIME_PACKAGES } from "./runtime-packages";
@@ -507,7 +507,9 @@ async function main(): Promise<void> {
 		join(stagingRoot, "lib", "install.cjs"),
 		"--format=cjs",
 	]);
-	writeBundleInventory(stagingRoot);
+	const version = installedVersion(cliDir);
+	if (!version) throw new Error("Missing CLI version");
+	writeReleaseManifest(stagingRoot, version);
 
 	// Legacy updaters replace the entire install root if they find a superset-*.tar.gz asset.
 	const tarball = join(cliDir, "dist", `paradev-${target}.tar.gz`);

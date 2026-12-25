@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import {
+	accessSync,
+	constants,
 	linkSync,
 	lstatSync,
 	mkdirSync,
@@ -8,149 +10,259 @@ import {
 	readFileSync,
 	readlinkSync,
 	renameSync,
-	rmSync,
+	rmdirSync,
 	symlinkSync,
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
-const inventory = "paradev-install.json";
+const store = ".paradev-cli";
+const pinPattern = /^\.in-use-([1-9]\d*)-\w{6}$/;
+const manifest = "paradev-release.json";
+const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
+const releasePattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?-\w{6}$/;
+const launchers = ["superset", "superset-host"] as const;
 
-function fingerprint(file: string): string {
-	const stat = lstatSync(file);
-	if (stat.isSymbolicLink()) return `link:${readlinkSync(file)}`;
-	if (!stat.isFile()) throw new Error(`Expected a file at ${file}`);
-	return createHash("sha256").update(readFileSync(file)).digest("hex");
+function stat(path: string) {
+	return lstatSync(path, { throwIfNoEntry: false });
 }
 
-export function writeBundleInventory(root: string): void {
-	const files: Record<string, string> = {};
+function directory(path: string) {
+	if (!stat(path)) mkdirSync(path);
+	if (!lstatSync(path).isDirectory())
+		throw new Error(`Expected a directory at ${path}`);
+}
+
+function inventory(root: string) {
+	const hash = createHash("sha256");
+	const files: string[] = [];
+	const folders: string[] = [];
 	function visit(dir: string) {
-		for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-			const path = join(dir, entry.name);
-			if (entry.isDirectory()) visit(path);
-			else files[path] = fingerprint(join(root, path));
+		for (const name of readdirSync(dir).sort()) {
+			const path = join(dir, name);
+			const key = relative(root, path);
+			if (key === manifest || pinPattern.test(key)) continue;
+			const info = lstatSync(path);
+			hash.update(JSON.stringify(key));
+			if (info.isDirectory()) {
+				hash.update("d");
+				visit(path);
+				folders.push(path);
+			} else {
+				if (info.isSymbolicLink())
+					hash.update(`l${JSON.stringify(readlinkSync(path))}`);
+				else if (info.isFile())
+					hash.update(
+						`f${createHash("sha256").update(readFileSync(path)).digest("hex")}`,
+					);
+				else throw new Error(`Unexpected file at ${path}`);
+				files.push(path);
+			}
 		}
 	}
-	for (const dir of ["bin", "lib", "share"]) visit(dir);
-	writeFileSync(join(root, inventory), JSON.stringify(files));
+	visit(root);
+	return { digest: hash.digest("hex"), files, folders };
 }
 
-function verifyBundle(root: string, source = root): string[] {
-	const file = join(source, inventory);
-	if (!lstatSync(root).isDirectory() || !lstatSync(file).isFile()) {
-		throw new Error(`Invalid Paradev install at ${root}`);
+export function writeReleaseManifest(root: string, version: string) {
+	writeFileSync(
+		join(root, manifest),
+		JSON.stringify({ version, digest: inventory(root).digest }),
+	);
+}
+
+function verifyRelease(path: string) {
+	if (!stat(path)?.isDirectory() || !stat(join(path, manifest))?.isFile())
+		throw new Error(`Missing Paradev release at ${path}`);
+	const { version, digest } = JSON.parse(
+		readFileSync(join(path, manifest), "utf8"),
+	);
+	if (typeof version !== "string" || !versionPattern.test(version))
+		throw new Error("Invalid Paradev release version");
+	const contents = inventory(path);
+	if (contents.digest !== digest)
+		throw new Error(`Modified or incomplete Paradev release at ${path}`);
+	for (const entry of [
+		"bin/superset",
+		"bin/superset-host",
+		"lib/node",
+		"lib/host-service.js",
+	]) {
+		const file = join(path, entry);
+		if (!stat(file)?.isFile()) throw new Error(`Missing ${entry}`);
+		accessSync(
+			file,
+			entry === "lib/host-service.js" ? constants.R_OK : constants.X_OK,
+		);
 	}
-	const files = JSON.parse(readFileSync(file, "utf8")) as Record<
-		string,
-		string
-	>;
+	return { version, ...contents };
+}
+
+export function installRootFromExecPath(execPath: string): string | null {
+	const bundle = dirname(dirname(execPath));
+	const releases = dirname(bundle);
 	if (
-		!files["bin/superset"] ||
-		!files["bin/superset-host"] ||
-		!files["lib/node"]
+		!releasePattern.test(basename(bundle)) ||
+		basename(releases) !== "releases" ||
+		basename(dirname(releases)) !== store
+	)
+		return null;
+	return dirname(dirname(releases));
+}
+
+export function currentRelease(root: string): string {
+	const dir = join(root, store);
+	const target = readlinkSync(join(dir, "current"));
+	if (
+		!stat(dir)?.isDirectory() ||
+		!stat(join(dir, "releases"))?.isDirectory() ||
+		dirname(target) !== "releases" ||
+		!releasePattern.test(basename(target)) ||
+		!stat(join(dir, target))?.isDirectory()
 	) {
-		throw new Error(`Incomplete Paradev install at ${root}`);
+		throw new Error(`Invalid Paradev release link at ${dir}`);
 	}
-	const dirs = new Set<string>();
-	for (const [path, expected] of Object.entries(files)) {
-		if (!/^(bin|lib|share)\//.test(path) || normalize(path) !== path) {
-			throw new Error(`Invalid bundle path: ${path}`);
-		}
-		const full = join(root, path);
-		checkParents(root, path, dirs);
-		if (fingerprint(full) !== expected) {
-			throw new Error(`Refusing to replace modified file: ${full}`);
+	return join(dir, target);
+}
+
+function switchLink(link: string, target: string) {
+	const temp = mkdtempSync(join(dirname(link), ".switch-"));
+	const next = join(temp, "next");
+	try {
+		symlinkSync(target, next);
+		renameSync(next, link);
+	} finally {
+		if (stat(next)) unlinkSync(next);
+		rmdirSync(temp);
+	}
+}
+
+export function rollbackRelease(root: string, previous: string) {
+	const dir = join(root, store);
+	if (
+		dirname(previous) !== join(dir, "releases") ||
+		!releasePattern.test(basename(previous))
+	)
+		throw new Error("Invalid rollback release");
+	currentRelease(root);
+	const { version } = verifyRelease(previous);
+	switchLink(join(dir, "current"), relative(dir, previous));
+	return version;
+}
+
+// Other hosts and detached terminal daemons may still need their original files.
+export function pinRelease(...paths: string[]) {
+	const releases = new Set(
+		paths.filter(installRootFromExecPath).map((file) => dirname(dirname(file))),
+	);
+	for (const release of releases) {
+		const pin = mkdtempSync(join(release, `.in-use-${process.pid}-`));
+		process.once("exit", () => {
+			try {
+				rmdirSync(pin);
+			} catch {}
+		});
+	}
+}
+
+function inUse(path: string) {
+	for (const entry of readdirSync(path)) {
+		const pid = pinPattern.exec(entry)?.[1];
+		if (!pid) continue;
+		try {
+			process.kill(Number(pid), 0);
+			return true;
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "ESRCH") return true;
+			rmdirSync(join(path, entry));
 		}
 	}
-	return root === source
-		? [...Object.keys(files), inventory]
-		: Object.keys(files);
+	return false;
 }
 
-function checkParents(root: string, path: string, checked: Set<string>) {
-	const parent = dirname(path);
-	if (parent === "." || checked.has(parent)) return;
-	checkParents(root, parent, checked);
-	const dir = join(root, parent);
-	const stat = lstatSync(dir, { throwIfNoEntry: false });
-	if (stat && !stat.isDirectory())
-		throw new Error(`Expected a directory at ${dir}`);
-	checked.add(parent);
+function pruneRelease(path: string) {
+	try {
+		if (!stat(path)?.isDirectory() || inUse(path)) return;
+		const { version, files, folders } = verifyRelease(path);
+		if (!basename(path).startsWith(`${version}-`) || inUse(path)) return;
+		for (const file of files) unlinkSync(file);
+		for (const folder of folders) rmdirSync(folder);
+		unlinkSync(join(path, manifest));
+		rmdirSync(path);
+	} catch {
+		// Leave modified or incomplete releases for manual recovery.
+	}
 }
 
-function linkFile(src: string, dest: string) {
-	// macOS link() follows symlinks, which would turn bin/paradev into a second binary.
-	if (lstatSync(src).isSymbolicLink()) symlinkSync(readlinkSync(src), dest);
-	else linkSync(src, dest);
+function launcherTarget(name: string) {
+	return join("..", store, "current", "bin", name);
 }
 
-export function replaceBundle(root: string, staged: string): string {
-	return installFiles(root, staged, verifyBundle(root));
+function prepareLaunchers(root: string, installed: boolean) {
+	const bin = join(root, "bin");
+	const backup = join(root, store, "legacy");
+	const legacy =
+		!installed &&
+		[
+			"bin/superset",
+			"bin/superset-host",
+			"lib/node",
+			"lib/host-service.js",
+		].every((path) => stat(join(root, path))?.isFile());
+	return launchers.filter((name) => {
+		const path = join(bin, name);
+		const info = stat(path);
+		if (!info) return true;
+		if (info.isSymbolicLink() && readlinkSync(path) === launcherTarget(name))
+			return false;
+		if (!info.isFile() || !(info.mode & 0o111))
+			throw new Error(`Refusing to replace ${path}`);
+		if (legacy) directory(backup);
+		const saved = join(backup, name);
+		if (legacy && !stat(saved)) linkSync(path, saved);
+		const original = stat(saved);
+		if (!original || original.ino !== info.ino || original.dev !== info.dev)
+			throw new Error(`Refusing to replace ${path}`);
+		return true;
+	});
 }
 
 export function installBundle(
 	root: string,
 	staged: string,
-	legacy?: string,
-): void {
-	if (!lstatSync(root).isDirectory())
+	expectedVersion?: string,
+) {
+	const { version } = verifyRelease(staged);
+	if (expectedVersion && version !== expectedVersion)
+		throw new Error(`Expected CLI ${expectedVersion}, received ${version}`);
+	const dir = join(root, store);
+	const bin = join(root, "bin");
+	const releases = join(dir, "releases");
+	const current = join(dir, "current");
+	if (!stat(root)?.isDirectory())
 		throw new Error(`Invalid install directory: ${root}`);
-	if (lstatSync(join(root, inventory), { throwIfNoEntry: false })) {
-		rmSync(replaceBundle(root, staged), { recursive: true });
-		return;
-	}
-	if (legacy) writeBundleInventory(legacy);
-	const files = legacy ? verifyBundle(root, legacy) : [];
-	rmSync(installFiles(root, staged, files), { recursive: true });
-}
-
-function installFiles(root: string, staged: string, files: string[]): string {
-	const current = new Set(files);
-	const next = verifyBundle(staged);
-	const dirs = new Set<string>();
-	for (const path of next) {
-		if (current.has(path)) continue;
-		checkParents(root, path, dirs);
-		const dest = join(root, path);
-		if (lstatSync(dest, { throwIfNoEntry: false })) {
-			throw new Error(`Refusing to overwrite an unowned file: ${dest}`);
+	directory(bin);
+	directory(dir);
+	directory(releases);
+	const previous = stat(current) ? currentRelease(root) : null;
+	const alias = join(bin, "paradev");
+	if (
+		stat(alias) &&
+		(!stat(alias)?.isSymbolicLink() || readlinkSync(alias) !== "superset")
+	)
+		throw new Error(`Refusing to replace ${alias}`);
+	const pending = prepareLaunchers(root, !!previous);
+	if (previous) {
+		for (const name of readdirSync(releases)) {
+			if (releasePattern.test(name) && name !== basename(previous))
+				pruneRelease(join(releases, name));
 		}
 	}
-
-	const backup = mkdtempSync(`${root}.bak-`);
-	const replaced: string[] = [];
-	const incoming = new Set(next);
-	try {
-		for (const path of current) {
-			const dest = join(backup, path);
-			mkdirSync(dirname(dest), { recursive: true });
-			linkFile(join(root, path), dest);
-		}
-		for (const path of next) {
-			const dest = join(root, path);
-			if (current.has(path)) {
-				renameSync(join(staged, path), dest);
-			} else {
-				mkdirSync(dirname(dest), { recursive: true });
-				linkFile(join(staged, path), dest);
-			}
-			replaced.push(path);
-		}
-		for (const path of current) {
-			if (incoming.has(path)) continue;
-			unlinkSync(join(root, path));
-			replaced.push(path);
-		}
-		return backup;
-	} catch (error) {
-		for (const path of replaced.reverse()) {
-			const dest = join(root, path);
-			if (current.has(path)) renameSync(join(backup, path), dest);
-			else unlinkSync(dest);
-		}
-		rmSync(backup, { recursive: true, force: true });
-		throw error;
-	}
+	const release = mkdtempSync(join(releases, `${version}-`));
+	renameSync(staged, release);
+	switchLink(current, relative(dir, release));
+	for (const name of pending) switchLink(join(bin, name), launcherTarget(name));
+	if (!stat(alias)) symlinkSync("superset", alias);
+	return release;
 }

@@ -1,19 +1,15 @@
 import { spawn } from "node:child_process";
-import {
-	chmodSync,
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readdirSync,
-	rmSync,
-	statSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
-import { replaceBundle } from "@superset/shared/install-bundle";
+import {
+	currentRelease,
+	installBundle,
+	installRootFromExecPath,
+} from "@superset/shared/install-bundle";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import { command } from "../../lib/command";
 import { env, isDesktopBundled } from "../../lib/env";
@@ -70,43 +66,26 @@ async function downloadAndExtract(url: string, destDir: string): Promise<void> {
 		throw new CLIError(`Download failed: ${response.status}`);
 	}
 
-	mkdirSync(destDir, { recursive: true });
-
 	const tar = spawn("tar", ["-xzf", "-", "-C", destDir], {
 		stdio: ["pipe", "ignore", "inherit"],
 	});
 
-	await pipeline(
-		Readable.fromWeb(
-			response.body as unknown as Parameters<typeof Readable.fromWeb>[0],
-		),
-		tar.stdin,
-	);
-
-	await new Promise<void>((resolve, reject) => {
+	const extracted = new Promise<void>((resolve, reject) => {
 		tar.once("error", reject);
 		tar.once("close", (code) => {
 			if (code === 0) resolve();
 			else reject(new CLIError(`tar exited with code ${code}`));
 		});
 	});
-}
-
-function findExtractedRoot(extractDir: string): string {
-	const entries = readdirSync(extractDir);
-	if (entries.length === 1) {
-		const sole = join(extractDir, entries[0] ?? "");
-		if (statSync(sole).isDirectory()) return sole;
-	}
-	return extractDir;
-}
-
-function resolveInstallRoot(): string {
-	if (process.env.SUPERSET_INSTALL_ROOT) {
-		return process.env.SUPERSET_INSTALL_ROOT;
-	}
-	const cliBin = process.execPath;
-	return dirname(dirname(cliBin));
+	await Promise.all([
+		extracted,
+		pipeline(
+			Readable.fromWeb(
+				response.body as unknown as Parameters<typeof Readable.fromWeb>[0],
+			),
+			tar.stdin,
+		),
+	]);
 }
 
 export default command({
@@ -116,11 +95,9 @@ export default command({
 	options: {
 		check: boolean().desc("Only check for updates; don't install"),
 		force: boolean().desc("Re-install even if already on that version"),
-		version: string().desc(
-			"Install a specific CLI release with a file inventory",
-		),
+		version: string().desc("Install a specific versioned CLI bundle"),
 		keepBackup: boolean().desc(
-			"Keep the previous bundle for rollback and return its path in backupRoot",
+			"Retired. Versioned installs always retain the previous release",
 		),
 	},
 	run: async ({ options }) => {
@@ -168,7 +145,7 @@ export default command({
 		}
 
 		// Legacy hosts unconditionally delete <root>.bak or roll back the entire root.
-		if (options.keepBackup && process.env.SUPERSET_INSTALL_ROOT) {
+		if (options.keepBackup) {
 			throw new CLIError(
 				"Restart the host with the installed Paradev CLI before updating.",
 			);
@@ -185,31 +162,21 @@ export default command({
 			};
 		}
 
-		const installRoot = resolveInstallRoot();
-		// Stage as a sibling of the install root so the final renameSync()
-		// is an intra-filesystem move. tmpdir() is frequently a separate
-		// mount (tmpfs on Linux) — renaming across it fails with EXDEV.
+		const installRoot = installRootFromExecPath(realpathSync(process.execPath));
+		if (!installRoot)
+			throw new CLIError(
+				"Use the standalone installer or the package manager that installed this CLI.",
+			);
 		const releaseLock = acquireInstallUpdateLock(installRoot, {
 			parentPid: process.ppid,
 		});
 		let tempDir: string | undefined;
 		try {
-			tempDir = mkdtempSync(`${installRoot}.update-`);
+			currentRelease(installRoot);
+			tempDir = mkdtempSync(join(installRoot, ".paradev-stage-"));
 			await downloadAndExtract(tarballUrl(target, pinnedVersion), tempDir);
-			const newRoot = findExtractedRoot(tempDir);
-			const newBin = join(newRoot, "bin", "superset");
-			if (!existsSync(newBin)) {
-				throw new CLIError(
-					`Extracted archive missing bin/superset (expected at ${newBin})`,
-				);
-			}
-			chmodSync(newBin, 0o755);
-			const newHostBin = join(newRoot, "bin", "superset-host");
-			if (existsSync(newHostBin)) chmodSync(newHostBin, 0o755);
-
-			const backupRoot = replaceBundle(installRoot, newRoot);
-			if (!options.keepBackup)
-				rmSync(backupRoot, { recursive: true, force: true });
+			installBundle(installRoot, tempDir, targetVersion);
+			tempDir = undefined;
 
 			return {
 				data: {
@@ -217,7 +184,6 @@ export default command({
 					target: targetVersion,
 					updated: true,
 					installRoot,
-					...(options.keepBackup ? { backupRoot } : {}),
 				},
 				message: pinnedVersion
 					? `Installed ${targetVersion} (${installRoot})`

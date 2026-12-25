@@ -421,13 +421,17 @@ Update the Paradev CLI and host server binary.
 	options={[
 		{ flag: "--check", description: "Only check for updates; don't install." },
 		{ flag: "--force", description: "Re-install even if already on that version." },
-		{ flag: "--version <version>", description: "Install a specific release that includes a file inventory." },
+		{ flag: "--version <version>", description: "Install a specific versioned CLI bundle." },
 	]}
 >
 Downloads `paradev-<platform>.tar.gz` from GitHub Releases. The standalone
-CLI verifies the installed files against the release inventory and replaces
-only files owned by Paradev. If an installed file has changed or a new path
-conflicts with a local file, the update stops.
+CLI verifies the new bundle and switches `.paradev-cli/current` to it in a
+single operation. Both command names and the host use that release. Keep
+personal files outside the private `.paradev-cli` directory.
+
+The previous release stays available for rollback. A later update removes
+older releases only if their contents are unchanged and no host or terminal
+daemon is using them.
 
 For standalone versions through 2.0.24, [run the installer once](/cli/getting-started#standalone-install)
 before using this command. Older updaters can delete other files in the
@@ -436,7 +440,7 @@ install directory when installing an older release.
 ```bash
 paradev update                     # upgrade to the latest release
 paradev update --check             # show current → target without installing
-paradev update --version <version> # install a release with a file inventory
+paradev update --version <version> # install a versioned bundle
 ```
 
 <CommandReturns>

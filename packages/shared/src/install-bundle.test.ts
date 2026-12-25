@@ -1,131 +1,157 @@
 import { afterEach, expect, test } from "bun:test";
 import {
-	cpSync,
+	chmodSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	readlinkSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	currentRelease,
 	installBundle,
-	replaceBundle,
-	writeBundleInventory,
+	installRootFromExecPath,
+	rollbackRelease,
+	writeReleaseManifest,
 } from "./install-bundle";
 
 const scratch: string[] = [];
 function fixture() {
-	const dir = mkdtempSync(join(tmpdir(), "install-bundle-"));
+	const dir = mkdtempSync(join(tmpdir(), "versioned cli-"));
 	scratch.push(dir);
 	const root = join(dir, "superset");
-	const staged = join(dir, "new");
-	for (const bundle of [root, staged]) {
-		for (const name of ["bin", "lib", "share"])
-			mkdirSync(join(bundle, name), { recursive: true });
-		for (const path of ["bin/superset", "bin/superset-host", "lib/node"]) {
-			writeFileSync(join(bundle, path), bundle === root ? "old" : "new");
-		}
-		symlinkSync("superset", join(bundle, "bin/paradev"));
-		writeFileSync(
-			join(bundle, bundle === root ? "lib/obsolete" : "lib/added"),
-			"runtime",
-		);
-		writeBundleInventory(bundle);
+	mkdirSync(root);
+	function stage(version: string) {
+		const path = mkdtempSync(join(dir, "stage-"));
+		for (const name of ["bin", "lib", "share"]) mkdirSync(join(path, name));
+		for (const file of [
+			"bin/superset",
+			"bin/superset-host",
+			"lib/node",
+			"lib/host-service.js",
+		])
+			writeFileSync(join(path, file), version, { mode: 0o755 });
+		symlinkSync("superset", join(path, "bin/paradev"));
+		writeReleaseManifest(path, version);
+		return path;
 	}
-	return { root, staged };
+	return { root, stage };
 }
+
 afterEach(() => {
 	for (const dir of scratch.splice(0))
 		rmSync(dir, { recursive: true, force: true });
 });
 
-test("updates only shipped files and leaves projects and previous backups in place", () => {
-	const { root, staged } = fixture();
+test("all launchers switch together and rollback leaves projects and backups in place", () => {
+	const { root, stage } = fixture();
 	const extra = [
 		join(root, "projects"),
-		join(root, "lib", "personal"),
+		join(root, "lib"),
 		join(root, ".git"),
 		`${root}.bak`,
+		`${root}.failed`,
 	];
 	for (const dir of extra) {
 		mkdirSync(dir);
-		writeFileSync(join(dir, "work"), "uncommitted");
+		writeFileSync(join(dir, "work"), "private");
 	}
-	const backup = replaceBundle(root, staged);
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("new");
+	const first = installBundle(root, stage("1.0.0"));
+	const cli = join(root, "bin/superset");
+	const old = statSync(cli).ino;
+	const second = installBundle(root, stage("1.1.0"), "1.1.0");
+	expect(installRootFromExecPath(join(first, "lib/node"))).toBe(root);
+	expect(currentRelease(root)).toBe(second);
 	expect(readlinkSync(join(root, "bin/paradev"))).toBe("superset");
-	expect(existsSync(join(root, "lib/obsolete"))).toBe(false);
-	expect(existsSync(join(root, "lib/added"))).toBe(true);
-	rmSync(backup, { recursive: true });
+	for (const name of ["superset", "paradev", "superset-host"])
+		expect(readFileSync(join(root, "bin", name), "utf8")).toBe("1.1.0");
+	writeFileSync(join(root, "bin/personal"), "during restart");
+	rollbackRelease(root, first);
+	expect(statSync(cli).ino).toBe(old);
+	expect(readFileSync(join(root, "bin/personal"), "utf8")).toBe(
+		"during restart",
+	);
 	for (const dir of extra)
-		expect(readFileSync(join(dir, "work"), "utf8")).toBe("uncommitted");
+		expect(readFileSync(join(dir, "work"), "utf8")).toBe("private");
 });
 
-test("rolls back the bundle without losing files added during restart", () => {
-	const { root, staged } = fixture();
-	const backup = replaceBundle(root, staged);
-	writeFileSync(join(root, "bin/personal"), "keep");
-	replaceBundle(root, backup);
-	expect(readlinkSync(join(root, "bin/paradev"))).toBe("superset");
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("old");
-	expect(readFileSync(join(root, "bin/personal"), "utf8")).toBe("keep");
-	expect(existsSync(join(root, "lib/obsolete"))).toBe(true);
-	expect(existsSync(join(root, "lib/added"))).toBe(false);
+test("migration preserves the old launchers and leaves legacy libraries alone", () => {
+	const { stage } = fixture();
+	const root = stage("1.0.0");
+	writeFileSync(join(root, "lib/personal"), "keep");
+	installBundle(root, stage("1.1.0"));
+	expect(readFileSync(join(root, ".paradev-cli/legacy/superset"), "utf8")).toBe(
+		"1.0.0",
+	);
+	expect(readFileSync(join(root, "lib/node"), "utf8")).toBe("1.0.0");
+	expect(readFileSync(join(root, "lib/personal"), "utf8")).toBe("keep");
+	expect(readFileSync(join(root, "bin/paradev"), "utf8")).toBe("1.1.0");
+});
+
+test("a damaged or mismatched download cannot move the active link", () => {
+	const { root, stage } = fixture();
+	const first = installBundle(root, stage("1.0.0"));
+	const next = stage("1.1.0");
+	expect(() => installBundle(root, next, "1.2.0")).toThrow(/Expected CLI/);
+	rmSync(join(next, "lib/node"));
+	expect(() => installBundle(root, next)).toThrow(/incomplete/);
+	expect(currentRelease(root)).toBe(first);
 });
 
 test.each([
-	"lib/added",
-	"lib/node",
-])("refuses to overwrite a local file at %s before changing the install", (path) => {
-	const { root, staged } = fixture();
-	writeFileSync(join(root, path), "local");
-	expect(() => replaceBundle(root, staged)).toThrow(/Refusing/);
-	expect(readFileSync(join(root, path), "utf8")).toBe("local");
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("old");
+	"bin",
+	".paradev-cli",
+])("refuses to write through a %s symlink", (name) => {
+	const { root, stage } = fixture();
+	const personal = join(root, "personal");
+	mkdirSync(personal);
+	symlinkSync(personal, join(root, name));
+	expect(() => installBundle(root, stage("1.0.0"))).toThrow(/directory/);
+	expect(existsSync(join(personal, "current"))).toBe(false);
+	expect(existsSync(join(personal, "superset"))).toBe(false);
 });
 
-test("does not follow a symlink to a user directory for new files", () => {
-	const { root, staged } = fixture();
-	symlinkSync(root, join(root, "share/projects"));
-	mkdirSync(join(staged, "share/projects"));
-	writeFileSync(join(staged, "share/projects/private"), "new");
-	writeBundleInventory(staged);
-	expect(() => replaceBundle(root, staged)).toThrow(/directory/);
-	expect(existsSync(join(root, "private"))).toBe(false);
+test("an unrelated executable is never replaced on a fresh install", () => {
+	const { root, stage } = fixture();
+	mkdirSync(join(root, "bin"));
+	const path = join(root, "bin/superset");
+	writeFileSync(path, "personal", { mode: 0o755 });
+	expect(() => installBundle(root, stage("1.0.0"))).toThrow(/Refusing/);
+	expect(readFileSync(path, "utf8")).toBe("personal");
 });
 
-test("migration verifies the legacy release without adopting local files", () => {
-	const { root, staged } = fixture();
-	const legacy = join(root, "..", "legacy");
-	rmSync(join(root, "paradev-install.json"));
-	cpSync(root, legacy, { recursive: true, verbatimSymlinks: true });
-	writeFileSync(join(root, "lib/personal"), "local");
-	installBundle(root, staged, legacy);
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("new");
-	expect(readFileSync(join(root, "lib/personal"), "utf8")).toBe("local");
-	expect(
-		readFileSync(join(root, "paradev-install.json"), "utf8"),
-	).not.toContain("personal");
+test("repeated installs prune only unmodified, unused releases older than the rollback version", () => {
+	const { root, stage } = fixture();
+	const modified = installBundle(root, stage("1.0.0"));
+	writeFileSync(join(modified, "work"), "untracked");
+	const busy = installBundle(root, stage("1.0.1"));
+	mkdirSync(join(busy, `.in-use-${process.pid}-ABC123`));
+	const unused = installBundle(root, stage("1.0.2"));
+	const previous = installBundle(root, stage("1.0.3"));
+	const current = installBundle(root, stage("1.0.3"));
+	expect(current).not.toBe(previous);
+	expect(existsSync(previous)).toBe(true);
+	expect(existsSync(unused)).toBe(false);
+	expect(existsSync(join(busy, "bin/superset"))).toBe(true);
+	expect(readFileSync(join(modified, "work"), "utf8")).toBe("untracked");
+	expect(() => rollbackRelease(root, modified)).toThrow(/Modified/);
+	expect(() => rollbackRelease(root, join(root, "projects"))).toThrow(
+		/Invalid/,
+	);
+	expect(currentRelease(root)).toBe(current);
 });
 
-test("the installer preserves an existing file at the inventory path", () => {
-	const { root, staged } = fixture();
-	const path = join(root, "paradev-install.json");
-	writeFileSync(path, "private");
-	expect(() => installBundle(root, staged)).toThrow();
-	expect(readFileSync(path, "utf8")).toBe("private");
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("old");
-});
-
-test("missing staging files leave the installed bundle and backups alone", () => {
-	const { root, staged } = fixture();
-	rmSync(join(staged, "lib/node"));
-	expect(() => replaceBundle(root, staged)).toThrow();
-	expect(readFileSync(join(root, "bin/superset"), "utf8")).toBe("old");
-	expect(existsSync(`${root}.bak`)).toBe(false);
+test("a non-executable bundle cannot become current", () => {
+	const { root, stage } = fixture();
+	const first = installBundle(root, stage("1.0.0"));
+	const next = stage("1.1.0");
+	chmodSync(join(next, "bin/superset"), 0o644);
+	expect(() => installBundle(root, next)).toThrow();
+	expect(currentRelease(root)).toBe(first);
 });

@@ -88,6 +88,11 @@ copy with `apps/review-host/update.sh` from the release checkout. Verify the
 files match before triggering the update. The updated script accepts both
 archive names.
 
+Include `--daemon` when cutting the first versioned CLI release. Terminal
+daemons now retain their running release and resolve the active runtime on
+handoff. Publish only the new archive names so old updaters stop before
+replacing the install directory.
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on

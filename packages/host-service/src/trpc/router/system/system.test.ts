@@ -1,5 +1,11 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getHostId } from "@superset/shared/host-info";
@@ -15,13 +21,16 @@ afterEach(() => {
 function fixture(allowed: boolean | Error) {
 	const root = mkdtempSync(join(tmpdir(), "update-auth-"));
 	roots.push(root);
+	const release = join(root, ".paradev-cli/releases/1.26.0-ABC123");
+	mkdirSync(release, { recursive: true });
+	symlinkSync("releases/1.26.0-ABC123", join(root, ".paradev-cli/current"));
 	mkdirSync(join(root, "bin"));
 	writeFileSync(join(root, "bin/superset"), "");
 	writeFileSync(join(root, "bin/superset-host"), "");
 	let downloads = 0;
 	configureSelfUpdater({
 		installSource: "cli",
-		execPath: join(root, "lib/node"),
+		execPath: join(release, "lib/node"),
 		stateDir: join(root, "state"),
 		currentVersion: "1.26.0",
 		port: 0,

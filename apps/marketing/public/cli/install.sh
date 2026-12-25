@@ -78,9 +78,9 @@ extract_tarball() {
     tarball="$1"
     mkdir "$stage/new"
     tar -xzf "$tarball" -C "$stage/new"
-    mkdir -p "$INSTALL_DIR"
     if [ ! -f "$stage/new/lib/install.cjs" ]; then
         for path in "$INSTALL_DIR"/* "$INSTALL_DIR"/.[!.]* "$INSTALL_DIR"/..?*; do
+            [ "$path" != "$stage" ] || continue
             if [ -e "$path" ] || [ -L "$path" ]; then
                 error "Older releases need a fresh install directory. Set SUPERSET_HOME to an empty directory."
             fi
@@ -89,21 +89,7 @@ extract_tarball() {
         return
     fi
 
-    legacy=""
-    if [ ! -e "$INSTALL_DIR/paradev-install.json" ] && [ -e "$INSTALL_DIR/bin/superset" ]; then
-        if ! printf '%s\n' "$previous" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
-            error "To verify the previous installation, pass --from-version <installed version> to the installer or choose an empty SUPERSET_HOME."
-        fi
-        legacy="$stage/previous"
-        mkdir "$legacy"
-        info "Verifying installed files against CLI $previous"
-        curl -fsSL -o "$stage/previous.tar.gz" "https://github.com/${REPO}/releases/download/cli-v${previous}/superset-${target}.tar.gz"
-        tar -xzf "$stage/previous.tar.gz" -C "$legacy"
-        if [ ! -e "$legacy/bin/paradev" ] && [ -L "$INSTALL_DIR/bin/paradev" ]; then
-            ln -s superset "$legacy/bin/paradev"
-        fi
-    fi
-    "$stage/new/lib/node" "$stage/new/lib/install.cjs" "$INSTALL_DIR" "$stage/new" "$legacy"
+    "$stage/new/lib/node" "$stage/new/lib/install.cjs" "$INSTALL_DIR" "$stage/new"
 }
 
 detect_shell_profile() {
@@ -163,13 +149,8 @@ main() {
     target="$(detect_target)"
     info "Platform: $target"
 
-    previous=""
-    if [ "${1:-}" = "--from-version" ]; then
-        previous="${2:?missing previous version}"
-        shift 2
-    fi
-    mkdir -p "$(dirname "$INSTALL_DIR")"
-    stage="$(mktemp -d "${INSTALL_DIR%/}.install-XXXXXX")"
+    mkdir -p "$INSTALL_DIR"
+    stage="$(mktemp -d "$INSTALL_DIR/.paradev-stage-XXXXXX")"
     trap 'rm -rf "$stage"' EXIT
     tarball="$(download_tarball "$target")"
     extract_tarball "$tarball"

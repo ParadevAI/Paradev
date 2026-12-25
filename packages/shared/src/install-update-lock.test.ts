@@ -8,14 +8,14 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { acquireInstallUpdateLock } from "./install-update-lock";
 
 const dirs: string[] = [];
 function root() {
 	const dir = mkdtempSync(join(tmpdir(), "install-lock-"));
 	dirs.push(dir);
-	return join(dir, "superset");
+	return dir;
 }
 afterEach(() => {
 	for (const dir of dirs.splice(0))
@@ -28,15 +28,17 @@ test("serializes updates across all hosts sharing one install", () => {
 	release();
 	const next = acquireInstallUpdateLock(path);
 	next();
-	expect(existsSync(`${path}.update-lock`)).toBe(false);
+	expect(existsSync(join(path, ".paradev-cli.update-lock"))).toBe(false);
 });
 test("the CLI may borrow its parent host's lock without releasing it", () => {
 	const path = root();
 	const parentPid = 123;
-	writeFileSync(`${path}.update-lock`, String(parentPid));
+	writeFileSync(join(path, ".paradev-cli.update-lock"), String(parentPid));
 	const release = acquireInstallUpdateLock(path, { parentPid });
 	release();
-	expect(readFileSync(`${path}.update-lock`, "utf8")).toBe(String(parentPid));
+	expect(readFileSync(join(path, ".paradev-cli.update-lock"), "utf8")).toBe(
+		String(parentPid),
+	);
 	expect(() => acquireInstallUpdateLock(path)).toThrow("Install update locked");
 });
 test.each([
@@ -44,25 +46,24 @@ test.each([
 	"0",
 ])("a missing parent PID cannot borrow a lock containing %j", (contents) => {
 	const path = root();
-	writeFileSync(`${path}.update-lock`, contents);
+	writeFileSync(join(path, ".paradev-cli.update-lock"), contents);
 	expect(() => acquireInstallUpdateLock(path, { parentPid: 0 })).toThrow(
 		"Install update locked",
 	);
-	expect(existsSync(`${path}.update-lock`)).toBe(true);
+	expect(existsSync(join(path, ".paradev-cli.update-lock"))).toBe(true);
 });
 
-test("explains an unwritable install parent without creating a fallback lock", () => {
+test("explains an unwritable install directory without creating a fallback lock", () => {
 	if (process.getuid?.() === 0) return;
 	const path = root();
-	const parent = dirname(path);
-	chmodSync(parent, 0o500);
+	chmodSync(path, 0o500);
 	try {
 		expect(() => acquireInstallUpdateLock(path)).toThrow(
 			"needs write and search access",
 		);
-		expect(existsSync(`${path}.update-lock`)).toBe(false);
+		expect(existsSync(join(path, ".paradev-cli.update-lock"))).toBe(false);
 	} finally {
-		chmodSync(parent, 0o700);
+		chmodSync(path, 0o700);
 	}
 	acquireInstallUpdateLock(path)();
 });

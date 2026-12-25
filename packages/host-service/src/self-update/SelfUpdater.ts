@@ -1,9 +1,12 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { HostInstallSource } from "@superset/shared/host-version";
-import { replaceBundle } from "@superset/shared/install-bundle";
+import {
+	currentRelease,
+	installRootFromExecPath,
+	rollbackRelease,
+} from "@superset/shared/install-bundle";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import semver from "semver";
 
@@ -90,11 +93,6 @@ export class SelfUpdateError extends Error {
 	) {
 		super(message);
 	}
-}
-
-/** `<root>/lib/node` → `<root>`. */
-export function installRootFromExecPath(execPath: string): string {
-	return dirname(dirname(execPath));
 }
 
 export function updateMarkerPath(stateDir: string): string {
@@ -216,6 +214,7 @@ export class SelfUpdater {
 	private installRoot(): string | null {
 		if (this.deps.installSource !== "cli") return null;
 		const root = installRootFromExecPath(this.deps.execPath);
+		if (!root) return null;
 		const hasBins =
 			existsSync(join(root, "bin", "superset")) &&
 			existsSync(join(root, "bin", "superset-host"));
@@ -230,12 +229,13 @@ export class SelfUpdater {
 
 	private async run(root: string, input: StartUpdateInput): Promise<void> {
 		const from = this.deps.currentVersion;
-		const args = ["update", "--json", "--keep-backup"];
+		const previous = currentRelease(root);
+		const args = ["update", "--json"];
 		if (input.version) args.push("--version", input.version);
 		if (input.force) args.push("--force");
 		this.deps.log(`[self-update] running superset ${args.join(" ")}`);
 		const result = await this.deps.runCliUpdate(
-			join(root, "bin", "superset"),
+			join(previous, "bin", "superset"),
 			args,
 		);
 		if (!result.ok) {
@@ -255,14 +255,9 @@ export class SelfUpdater {
 			this.phase = "idle";
 			return;
 		}
-		const backup = parsed.updated ? parsed.backupRoot : undefined;
-		if (
-			parsed.updated &&
-			(!backup ||
-				!backup.startsWith(`${root}.bak-`) ||
-				!/^\w{6}$/.test(backup.slice(`${root}.bak-`.length)))
-		) {
-			this.fail("Missing or invalid CLI update backup");
+		const changed = previous !== currentRelease(root);
+		if (parsed.updated !== changed) {
+			this.fail("CLI update did not activate the expected release");
 			return;
 		}
 		const to = parsed.target;
@@ -300,7 +295,6 @@ export class SelfUpdater {
 			(health.pid === undefined || health.pid === successor.pid)
 		) {
 			this.writeManifestPid(successor.pid);
-			if (backup) await this.removeBackup(backup);
 			this.writeMarker({
 				outcome: "updated",
 				from,
@@ -320,19 +314,15 @@ export class SelfUpdater {
 		const error = health
 			? `The new build answered on ${health.version}, expected ${to}`
 			: `The new build did not answer within ${SUCCESSOR_HEALTH_TIMEOUT_MS / 1000}s`;
-		if (!backup || !existsSync(backup)) {
-			this.writeMarker({ outcome: "failed", from, to, at: Date.now(), error });
-			this.unlock();
-			this.deps.exit(1);
-			return;
-		}
-		const failed = replaceBundle(root, backup);
-		await this.removeBackup(failed);
-		await this.removeBackup(backup);
+		if (changed) rollbackRelease(root, previous);
+		const originalHost = join(
+			dirname(this.deps.execPath),
+			"../bin/superset-host",
+		);
 		let restored: SpawnedHost | null = null;
 		let restoredHealth: { version: string; pid?: number } | null = null;
 		try {
-			restored = this.deps.spawnHost(hostBin);
+			restored = this.deps.spawnHost(originalHost);
 			if (restored.pid > 0)
 				restoredHealth = await this.deps.pollHealth(
 					this.deps.port,
@@ -363,14 +353,6 @@ export class SelfUpdater {
 		);
 		this.unlock();
 		this.deps.exit(rollbackHealthy ? 0 : 1);
-	}
-
-	private async removeBackup(path: string): Promise<void> {
-		try {
-			await rm(path, { recursive: true, force: true });
-		} catch (error) {
-			this.deps.log(`[self-update] could not remove ${path}: ${String(error)}`);
-		}
 	}
 
 	private readMarker(): LastUpdateResult | null {
@@ -425,30 +407,20 @@ function tail(text: string, max = 400): string {
 }
 
 /** `superset update --json` prints the command's data object. */
-interface UpdateOutput {
-	updated?: boolean;
-	target?: string;
-	backupRoot?: string;
-}
-
 export function parseUpdateOutput(
 	stdout: string,
-): { updated: boolean; target: string; backupRoot?: string } | null {
+): { updated: boolean; target: string } | null {
 	const start = stdout.indexOf("{");
 	if (start === -1) return null;
 	try {
-		const value = JSON.parse(stdout.slice(start)) as UpdateOutput & {
-			data?: UpdateOutput;
+		const value = JSON.parse(stdout.slice(start)) as {
+			updated?: boolean;
+			target?: string;
+			data?: { updated?: boolean; target?: string };
 		};
 		const data = value.data ?? value;
 		if (typeof data.target !== "string") return null;
-		return {
-			updated: data.updated === true,
-			target: data.target,
-			...(typeof data.backupRoot === "string"
-				? { backupRoot: data.backupRoot }
-				: {}),
-		};
+		return { updated: data.updated === true, target: data.target };
 	} catch {
 		return null;
 	}
@@ -467,10 +439,6 @@ export function execCliUpdate(
 			{
 				maxBuffer: 4 * 1024 * 1024,
 				timeout: 10 * 60_000,
-				env: {
-					...process.env,
-					SUPERSET_INSTALL_ROOT: undefined,
-				},
 			},
 			(error, stdout, stderr) => {
 				resolve({

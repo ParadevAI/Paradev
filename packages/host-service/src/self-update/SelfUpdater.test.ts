@@ -11,8 +11,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	replaceBundle,
-	writeBundleInventory,
+	currentRelease,
+	installBundle,
+	writeReleaseManifest,
 } from "@superset/shared/install-bundle";
 import {
 	parseUpdateOutput,
@@ -44,17 +45,25 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	scratch.push(dir);
 	const root = join(dir, "superset");
 	const staged = join(dir, "staged");
-	for (const bundle of [root, staged]) {
+	mkdirSync(root);
+	const initial = join(dir, "initial");
+	for (const bundle of [initial, staged]) {
 		for (const name of ["bin", "lib", "share"])
 			mkdirSync(join(bundle, name), { recursive: true });
-		for (const file of ["bin/superset", "bin/superset-host", "lib/node"])
-			writeFileSync(join(bundle, file), "");
+		for (const file of [
+			"bin/superset",
+			"bin/superset-host",
+			"lib/node",
+			"lib/host-service.js",
+		])
+			writeFileSync(join(bundle, file), "", { mode: 0o755 });
 		writeFileSync(
 			join(bundle, "lib", "version"),
-			bundle === root ? "old" : "new",
+			bundle === initial ? "old" : "new",
 		);
-		writeBundleInventory(bundle);
+		writeReleaseManifest(bundle, bundle === initial ? "1.22.0" : "1.27.0");
 	}
+	const first = installBundle(root, initial);
 	mkdirSync(join(root, "projects"));
 	writeFileSync(join(root, "projects", "work"), "unsaved");
 	const stateDir = join(dir, "state");
@@ -78,7 +87,7 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	const deps: SelfUpdaterDeps = {
 		installSource: "cli",
 		currentVersion: "1.22.0",
-		execPath: join(root, "lib", "node"),
+		execPath: join(first, "lib", "node"),
 		port: 4879,
 		secret: "s",
 		stateDir,
@@ -95,14 +104,13 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 					stderr: "",
 				};
 			}
-			const backupRoot = replaceBundle(root, staged);
+			installBundle(root, staged);
 			return {
 				ok: true,
 				stdout: JSON.stringify({
 					current: "1.22.0",
 					target: "1.27.0",
 					updated: true,
-					backupRoot,
 				}),
 				stderr: "",
 			};
@@ -175,7 +183,7 @@ describe("SelfUpdater", () => {
 		expect(first.target).toBe("1.27.0");
 		await settle(h);
 		expect(h.calls).toEqual([
-			"cli update --json --keep-backup --version 1.27.0",
+			"cli update --json --version 1.27.0",
 			"stop",
 			"spawn",
 			"poll",
@@ -209,9 +217,7 @@ describe("SelfUpdater", () => {
 		const h = harness();
 		h.updater.start({ version: "1.27.0", force: true });
 		await settle(h);
-		expect(h.calls[0]).toBe(
-			"cli update --json --keep-backup --version 1.27.0 --force",
-		);
+		expect(h.calls[0]).toBe("cli update --json --version 1.27.0 --force");
 	});
 
 	test("a second start while one runs returns the running status", () => {
@@ -239,14 +245,13 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBeNull();
 	});
 
-	test("rejects a backup path outside the update before stopping the host", async () => {
+	test("refuses to restart if the CLI reports a switch without changing the release", async () => {
 		const h = harness({
 			runCliUpdate: async () => ({
 				ok: true,
 				stdout: JSON.stringify({
 					target: "1.27.0",
 					updated: true,
-					backupRoot: join(h.root, "projects"),
 				}),
 				stderr: "",
 			}),
@@ -263,26 +268,21 @@ describe("SelfUpdater", () => {
 	test("exits with a recovery marker if a local edit blocks rollback", async () => {
 		const h = harness({
 			pollHealth: async () => {
-				writeFileSync(join(h.root, "lib/version"), "local");
+				writeFileSync(join(h.deps.execPath, "..", "version"), "local");
 				return null;
 			},
 		});
 		h.updater.start({ version: "1.27.0" });
 		await settle(h);
 		expect(h.exitCode).toBe(1);
-		expect(existsSync(`${h.root}.update-lock`)).toBe(false);
-		expect(readFileSync(join(h.root, "lib/version"), "utf8")).toBe("local");
-		const marker = JSON.parse(
-			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
+		expect(existsSync(join(h.root, ".paradev-cli.update-lock"))).toBe(false);
+		expect(readFileSync(join(h.deps.execPath, "..", "version"), "utf8")).toBe(
+			"local",
 		);
-		expect(marker.outcome).toBe("failed");
-		expect(marker.error).toContain("modified file");
-		const backup = readdirSync(join(h.root, "..")).find((name) =>
-			name.startsWith("superset.bak-"),
-		);
-		expect(
-			readFileSync(join(h.root, "..", backup ?? "", "lib/version"), "utf8"),
-		).toBe("old");
+		expect(h.updater.status().lastResult).toMatchObject({
+			outcome: "failed",
+			error: expect.stringContaining("Modified"),
+		});
 	});
 
 	test("restarts a stale host when the CLI has already updated the on-disk build", async () => {
@@ -306,6 +306,26 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBe(0);
 	});
 
+	test("a stale host can restart its own release without reverting another host’s update", async () => {
+		let polls = 0;
+		const h = harness({
+			pollHealth: async () =>
+				++polls === 1 ? null : { version: "1.22.0", pid: 222 },
+			runCliUpdate: async () => ({
+				ok: true,
+				stdout: '{"updated":false,"target":"1.27.0"}',
+				stderr: "",
+			}),
+		});
+		const old = currentRelease(h.root);
+		const active = installBundle(h.root, join(h.root, "..", "staged"));
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.exitCode).toBe(0);
+		expect(h.spawned[1]).toBe(join(old, "bin/superset-host"));
+		expect(currentRelease(h.root)).toBe(active);
+	});
+
 	test("rolls back to the backup when the successor never answers", async () => {
 		let polls = 0;
 		const h = harness({
@@ -320,7 +340,9 @@ describe("SelfUpdater", () => {
 		await settle(h);
 		expect(h.killed).toBe(1);
 		expect(h.spawned).toHaveLength(2);
-		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+		expect(
+			readFileSync(join(currentRelease(h.root), "lib", "version"), "utf8"),
+		).toBe("old");
 		expect(
 			readdirSync(join(h.root, "..")).filter((name) =>
 				name.startsWith("superset.bak-"),
@@ -367,7 +389,9 @@ describe("SelfUpdater", () => {
 		h.updater.start({ version: "1.27.0" });
 		await settle(h);
 		expect(h.killed).toBe(1);
-		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+		expect(
+			readFileSync(join(currentRelease(h.root), "lib", "version"), "utf8"),
+		).toBe("old");
 		expect(h.updater.status().lastResult).toMatchObject({
 			outcome: "rolled-back",
 		});
@@ -408,10 +432,14 @@ describe("SelfUpdater", () => {
 		});
 		h.updater.start({ version: "1.27.0" });
 		await new Promise((resolve) => setTimeout(resolve, 20));
-		expect(readFileSync(join(h.root, "lib/version"), "utf8")).toBe("new");
+		expect(
+			readFileSync(join(currentRelease(h.root), "lib/version"), "utf8"),
+		).toBe("new");
 		release();
 		await settle(h);
-		expect(readFileSync(join(h.root, "lib/version"), "utf8")).toBe("old");
+		expect(
+			readFileSync(join(currentRelease(h.root), "lib/version"), "utf8"),
+		).toBe("old");
 		expect(h.exitCode).toBe(0);
 	});
 	test("does not accept a healthy response for a restored child that has already exited", async () => {
@@ -437,7 +465,7 @@ describe("SelfUpdater", () => {
 		});
 		h.updater.start({ version: "1.27.0" });
 		await settle(h);
-		expect(existsSync(`${h.root}.update-lock`)).toBe(false);
+		expect(existsSync(join(h.root, ".paradev-cli.update-lock"))).toBe(false);
 	});
 
 	test("a second host sharing the install cannot replace its backup during an update", () => {
@@ -477,7 +505,7 @@ describe("SelfUpdater", () => {
 		await settle(h);
 		expect(h.updater.status().phase).toBe("idle");
 		expect(h.spawned).toHaveLength(0);
-		expect(existsSync(`${h.root}.update-lock`)).toBe(false);
+		expect(existsSync(join(h.root, ".paradev-cli.update-lock"))).toBe(false);
 	});
 
 	test("status surfaces the marker left by the previous process", () => {
@@ -531,7 +559,7 @@ describe("automatic host updates", () => {
 		await h.updater.checkForUpdates();
 		await settle(h);
 		expect(h.calls[0]).toBe("cli update --check --json");
-		expect(h.calls[1]).toBe("cli update --json --keep-backup --version 1.27.0");
+		expect(h.calls[1]).toBe("cli update --json --version 1.27.0");
 		expect(h.exitCode).toBe(0);
 	});
 	test("skips a previously rolled-back release", async () => {

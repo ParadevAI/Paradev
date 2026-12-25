@@ -16,6 +16,7 @@
 // Logs go to stderr; nothing on stdout.
 
 import * as os from "node:os";
+import { pinRelease } from "@superset/shared/install-bundle";
 import packageJson from "../package.json" with { type: "json" };
 import { drainPendingKills } from "./Pty/index.ts";
 import type { HandoffMessage } from "./protocol/index.ts";
@@ -53,6 +54,7 @@ function parseArgs(argv: string[]): CliArgs {
 }
 
 async function main(): Promise<void> {
+	pinRelease(process.execPath, import.meta.filename);
 	// Mode signal goes through argv, NOT env. Bundlers (Bun, esbuild via
 	// electron-vite) statically inline `process.env.<KEY>` references at
 	// build time and constant-fold the comparison — bracket notation

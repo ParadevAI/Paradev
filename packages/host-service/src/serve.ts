@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
 import { getHostId } from "@superset/shared/host-info";
+import { pinRelease } from "@superset/shared/install-bundle";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
 import { createApp } from "./app";
@@ -48,6 +49,7 @@ import { startRouterAccountSync } from "./trpc/router/agent-router";
 import { connectRelay, type TunnelClient } from "./tunnel";
 
 async function main(): Promise<void> {
+	pinRelease(process.execPath);
 	installConsoleTimestamps();
 	recordBootStamp("host.process.start", processStartedAt());
 	initSentry({ organizationId: env.ORGANIZATION_ID });
