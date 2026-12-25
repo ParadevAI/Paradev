@@ -21,7 +21,7 @@ const PERMISSION: PluginPermissionRequest = {
 	scopes: ["issues:create"],
 	refused: false,
 	recovered: false,
-	retried: false,
+	resumed: false,
 };
 
 test("a card that watched the sign-in has something to continue", () => {
@@ -43,7 +43,7 @@ test("a missing permission that was met while the card was off screen can still 
 test("a card shown again after the agent called the tool again has nothing to continue", () => {
 	expect(
 		metAfterRequest({
-			request: { ...PERMISSION, retried: true },
+			request: { ...PERMISSION, resumed: true },
 			satisfied: true,
 			sawUnmet: false,
 		}),

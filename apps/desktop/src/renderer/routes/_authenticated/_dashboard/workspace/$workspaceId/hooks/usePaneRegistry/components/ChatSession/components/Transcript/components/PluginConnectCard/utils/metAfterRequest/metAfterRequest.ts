@@ -17,5 +17,5 @@ export function metAfterRequest({
 }): boolean {
 	if (!satisfied) return false;
 	if (sawUnmet) return true;
-	return request.reason === "missing_permission" && !request.retried;
+	return request.reason === "missing_permission" && !request.resumed;
 }

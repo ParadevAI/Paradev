@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import { CONTINUE_PROMPT } from "@superset/chat/core";
+import type { ToolCall, UserMessage } from "@superset/chat/protocol";
 import { missingPermissionMarker } from "@superset/shared/plugins/missing-permission";
 import { pluginPermissionFailures } from "./pluginPermissionFailures";
 
@@ -35,7 +36,9 @@ function failedCall(
 	};
 }
 
-const failuresOf = (...calls: [turnId: string, call: ToolCall][]) =>
+const failuresOf = (
+	...calls: [turnId: string, call: ToolCall | UserMessage][]
+) =>
 	pluginPermissionFailures(
 		new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }])),
 	);
@@ -56,7 +59,7 @@ describe("pluginPermissionFailures", () => {
 				scopes: ["migrations:read", "plans:write"],
 				refused: false,
 				recovered: false,
-				retried: false,
+				resumed: false,
 			},
 		]);
 	});
@@ -149,7 +152,7 @@ describe("pluginPermissionFailures", () => {
 		).toEqual([false]);
 	});
 
-	test("a failure is retried once a tool that failed was called again after it", () => {
+	test("a chat resumes once a tool that failed was called again after it", () => {
 		const CREATE = "mcp__autumn__createPlan";
 		const call = (
 			id: string,
@@ -162,19 +165,19 @@ describe("pluginPermissionFailures", () => {
 				completedAtMs,
 				...overrides,
 			});
-		const retried = (...calls: [string, ToolCall][]) =>
-			failuresOf(...calls).get("a")?.[0]?.retried;
+		const resumed = (...calls: [string, ToolCall][]) =>
+			failuresOf(...calls).get("a")?.[0]?.resumed;
 
-		expect(retried(["t1", call("a", 100)])).toBe(false);
-		expect(retried(["t1", call("a", 100)], ["t1", call("b", 150)])).toBe(false);
+		expect(resumed(["t1", call("a", 100)])).toBe(false);
+		expect(resumed(["t1", call("a", 100)], ["t1", call("b", 150)])).toBe(false);
 		expect(
-			retried(
+			resumed(
 				["t1", call("a", 100)],
 				["t2", call("b", 200, { toolName: "mcp__autumn__listPlans" })],
 			),
 		).toBe(false);
 		expect(
-			retried(
+			resumed(
 				["t1", call("a", 100)],
 				[
 					"t2",
@@ -186,7 +189,7 @@ describe("pluginPermissionFailures", () => {
 			),
 		).toBe(true);
 		expect(
-			retried(
+			resumed(
 				["t1", call("a", 100)],
 				[
 					"t2",
@@ -198,13 +201,13 @@ describe("pluginPermissionFailures", () => {
 			content: [{ type: "text" as const, text: "Timed out" }],
 		};
 		expect(
-			retried(
+			resumed(
 				["t1", call("a", 100)],
 				["t1", call("b", 300, { startedAtMs: 50, ...timedOut })],
 			),
 		).toBe(false);
 		expect(
-			retried(
+			resumed(
 				["t1", call("a", 100)],
 				[
 					"t2",
@@ -217,6 +220,53 @@ describe("pluginPermissionFailures", () => {
 				],
 			),
 		).toBe(true);
+	});
+
+	test("a retry before the last failure on the card does not resume it", () => {
+		const first = failedCall("a", FIRST_LOGIN, [], { completedAtMs: 100 });
+		const second = failedCall("b", FIRST_LOGIN, [], {
+			toolName: "mcp__autumn__deletePlan",
+			completedAtMs: 300,
+		});
+		const retry = (startedAtMs: number) =>
+			failuresOf(
+				["t1", first],
+				["t1", second],
+				[
+					"t1",
+					{
+						...first,
+						id: "retry",
+						startedAtMs,
+						completedAtMs: startedAtMs + 10,
+						content: [],
+						status: "completed",
+					},
+				],
+			).get("a")?.[0]?.resumed;
+		expect(retry(150)).toBe(false);
+		expect(retry(350)).toBe(true);
+	});
+
+	test("a sent Continue consumes the card even if the agent does not retry the tool", () => {
+		const message: UserMessage = {
+			kind: "user_message",
+			id: "continue",
+			startedAtMs: 200,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const resumed = (overrides: Partial<UserMessage>) =>
+			failuresOf(
+				["t1", failedCall("a", FIRST_LOGIN, [], { completedAtMs: 100 })],
+				["t2", { ...message, ...overrides }],
+			).get("a")?.[0]?.resumed;
+		expect(resumed({})).toBe(true);
+		expect(resumed({ startedAtMs: 50 })).toBe(false);
+		expect(resumed({ queued: true })).toBe(false);
+		expect(resumed({ discarded: true })).toBe(false);
+		expect(
+			resumed({ content: [{ type: "text", text: "What happened?" }] }),
+		).toBe(false);
 	});
 
 	test("reads the JSON text a Codex chat keeps of a result", () => {

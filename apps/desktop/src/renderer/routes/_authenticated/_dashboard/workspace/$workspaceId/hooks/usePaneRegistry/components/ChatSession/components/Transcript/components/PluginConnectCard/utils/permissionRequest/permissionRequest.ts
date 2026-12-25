@@ -20,7 +20,7 @@ export function permissionRequest({
 	permission: MissingPermission & {
 		refused: boolean;
 		recovered: boolean;
-		retried: boolean;
+		resumed: boolean;
 	};
 }): PluginPermissionRequest {
 	const {
@@ -29,7 +29,7 @@ export function permissionRequest({
 		grantedAt,
 		recovered,
 		refused,
-		retried,
+		resumed,
 		scopes,
 	} = permission;
 	const failed = connections.find(({ id }) => id === connectionId);
@@ -47,6 +47,6 @@ export function permissionRequest({
 		scopes,
 		refused,
 		recovered,
-		retried,
+		resumed,
 	};
 }

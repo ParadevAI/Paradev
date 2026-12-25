@@ -1,5 +1,5 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
+import { isContinuePrompt, type SessionSnapshot } from "@superset/chat/core";
+import type { ToolCall, UserMessage } from "@superset/chat/protocol";
 import {
 	type MissingPermission,
 	readMissingPermission,
@@ -13,8 +13,8 @@ export interface PluginPermissionFailure extends MissingPermission {
 	refused: boolean;
 	/** Every tool that failed worked later in the chat, so the agent has nothing left to continue. */
 	recovered: boolean;
-	/** The agent started a call to a tool that failed after the failure, so it already went on. */
-	retried: boolean;
+	/** The chat continued or a failed tool ran again after the last failure on this card. */
+	resumed: boolean;
 }
 
 type Items = SessionSnapshot["items"];
@@ -59,7 +59,19 @@ export function pluginPermissionFailures(
 	const lastFailed = new Map<PluginPermissionFailure, Map<string, number>>();
 	const lastWorked = new Map<string, number>();
 	const lastStarted = new Map<string, number>();
+	let lastContinue = 0;
 	for (const { item, turnId } of items.values()) {
+		if (item.kind === "user_message") {
+			const message = item as UserMessage;
+			if (
+				!message.queued &&
+				!message.discarded &&
+				isContinuePrompt(message.content)
+			) {
+				lastContinue = Math.max(lastContinue, message.startedAtMs);
+			}
+			continue;
+		}
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
 		const called = mcpToolOf(call);
@@ -101,7 +113,7 @@ export function pluginPermissionFailures(
 			server: tool.server,
 			refused: false,
 			recovered: false,
-			retried: false,
+			resumed: false,
 		};
 		byTurn.set(key, failure);
 		lastFailed.set(failure, new Map([[serverTool, endedAt]]));
@@ -120,9 +132,15 @@ export function pluginPermissionFailures(
 		failure.recovered = failed.every(
 			([serverTool, failedAt]) => (lastWorked.get(serverTool) ?? 0) > failedAt,
 		);
-		failure.retried = failed.some(
-			([serverTool, failedAt]) => (lastStarted.get(serverTool) ?? 0) > failedAt,
+		const lastFailure = failed.reduce(
+			(latest, [, at]) => Math.max(latest, at),
+			0,
 		);
+		failure.resumed =
+			lastContinue > lastFailure ||
+			failed.some(
+				([serverTool]) => (lastStarted.get(serverTool) ?? 0) > lastFailure,
+			);
 		failure.refused = failures.some(
 			(other) =>
 				other.connectionId === failure.connectionId &&

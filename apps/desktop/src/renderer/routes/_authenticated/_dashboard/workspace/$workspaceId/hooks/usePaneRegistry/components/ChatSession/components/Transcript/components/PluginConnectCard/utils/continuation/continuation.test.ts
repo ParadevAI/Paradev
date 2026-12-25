@@ -21,20 +21,25 @@ const PERMISSION: PluginPermissionRequest = {
 	scopes: ["issues:create"],
 	refused: false,
 	recovered: false,
-	retried: false,
+	resumed: false,
 };
 
 test("a new login on the same connection needs no restart: the agent's next call already uses it", () => {
-	expect(continuation(PERMISSION, [{ id: "work" }])).toBe("send");
+	expect(continuation(PERMISSION, [{ id: "work" }], true)).toBe("send");
 });
 
 test("a new connection or a new plugin changes the agent's tools, so the agent restarts", () => {
-	expect(continuation(PERMISSION, [{ id: "new" }])).toBe("restart");
-	expect(continuation(NOT_CONNECTED, [{ id: "work" }])).toBe("restart");
+	expect(continuation(PERMISSION, [{ id: "new" }], true)).toBe("restart");
+	expect(continuation(NOT_CONNECTED, [{ id: "work" }], true)).toBe("restart");
 });
 
 test("a failure whose tools worked again has nothing to continue", () => {
 	expect(
-		continuation({ ...PERMISSION, recovered: true }, [{ id: "work" }]),
+		continuation({ ...PERMISSION, recovered: true }, [{ id: "work" }], true),
 	).toBeNull();
+});
+
+test("an older permission card can send Continue but cannot restart a newer turn", () => {
+	expect(continuation(PERMISSION, [{ id: "work" }], false)).toBe("send");
+	expect(continuation(PERMISSION, [{ id: "new" }], false)).toBeNull();
 });

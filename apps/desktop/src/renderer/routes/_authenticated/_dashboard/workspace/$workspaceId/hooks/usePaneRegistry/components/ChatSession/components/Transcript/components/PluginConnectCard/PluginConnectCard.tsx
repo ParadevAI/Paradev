@@ -191,7 +191,7 @@ export function PluginConnectCard({
 		if (!open && !connected) setStartedHere(false);
 	};
 
-	const how = request ? continuation(request, connections) : null;
+	const how = request ? continuation(request, connections, latest) : null;
 	const goOn = how === "send" ? continueTask : how && restartAndContinue;
 	const onContinue = useCallback(() => {
 		if (!goOn) return;
