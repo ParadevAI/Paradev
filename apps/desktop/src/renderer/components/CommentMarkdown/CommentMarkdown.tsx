@@ -13,6 +13,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { SafeImage } from "renderer/components/MarkdownRenderer/components";
 import { CommentCodeBlock } from "./components/CommentCodeBlock";
+import "./comment-table.css";
 
 type ReactMarkdownComponents = ComponentProps<
 	typeof ReactMarkdown
@@ -86,6 +87,11 @@ const baseComponents = {
 		>
 			{children}
 		</a>
+	),
+	table: ({ node: _node, ...props }) => (
+		<div className="comment-md-table">
+			<table {...props} />
+		</div>
 	),
 	details: CopyableDetails,
 } satisfies ReactMarkdownComponents;

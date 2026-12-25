@@ -22,6 +22,16 @@ export type TurnGroup = {
 	entries: TimelineEntry[];
 };
 
+export function unansweredMessage(group?: TurnGroup): UserMessage | undefined {
+	let prompt: UserMessage | undefined;
+	for (const entry of group?.entries ?? []) {
+		if (entry.kind !== "item") return undefined;
+		if (entry.item.kind === "user_message") prompt = entry.item as UserMessage;
+		else if (entry.item.kind !== "notice") return undefined;
+	}
+	return prompt;
+}
+
 function byStartThenId(a: Item, b: Item): number {
 	if (a.startedAtMs !== b.startedAtMs) return a.startedAtMs - b.startedAtMs;
 	return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -225,12 +235,22 @@ export function derivePendingApprovals(
 ): ApprovalRequest[] {
 	const pending: ApprovalRequest[] = [];
 	for (const { item } of snapshot.items.values())
-		if (isPendingApproval(item)) pending.push(item as ApprovalRequest);
-	pending.sort(byStartThenId);
+		if (isPendingApproval(item)) pending.push(item);
+	pending.sort(
+		(a, b) =>
+			Number(isBlockingApproval(b)) - Number(isBlockingApproval(a)) ||
+			byStartThenId(a, b),
+	);
 	return pending;
 }
 
-export function isPendingApproval(item: Item): boolean {
+export function isBlockingApproval(approval: ApprovalRequest): boolean {
+	return approval.form?.nonBlocking !== true;
+}
+
+export function isPendingApproval(
+	item: Item,
+): item is ApprovalRequest & { status: "pending" } {
 	return (
 		item.kind === "approval_request" &&
 		(item as ApprovalRequest).status === "pending"

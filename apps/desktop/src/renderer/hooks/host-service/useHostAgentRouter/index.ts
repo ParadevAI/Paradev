@@ -5,6 +5,7 @@ export type {
 } from "./useHostAgentRouter";
 export {
 	HOST_ROUTER_ACCOUNTS_QUERY_KEY,
+	useHostAccountSnapshot,
 	useHostPdevUsage,
 	useHostRouterAccounts,
 	useHostRouterOrganizationMembers,

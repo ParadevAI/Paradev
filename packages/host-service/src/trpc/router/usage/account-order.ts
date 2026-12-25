@@ -99,11 +99,18 @@ export function moveAccountToFront(
  */
 export function mergeAccountOrder(
 	previous: readonly OrderEntry[],
-	next: readonly OrderEntry[],
+	next: readonly (OrderEntry & { localKey?: string })[],
 ): OrderEntry[] {
 	const named = new Set(next.map(({ agent, key }) => `${agent}\n${key}`));
 	return [
-		...next,
+		...next.flatMap(({ agent, key, localKey }) =>
+			localKey && key.startsWith(ROUTER_PREFIX)
+				? [
+						{ agent, key },
+						{ agent, key: localKey },
+					]
+				: [{ agent, key }],
+		),
 		...previous.filter(
 			({ agent, key }) =>
 				key.startsWith(ROUTER_PREFIX) && !named.has(`${agent}\n${key}`),
@@ -141,11 +148,16 @@ function limitsEveryModel(windowId: string): boolean {
 	return !windowId.includes(":") && windowId !== "seven_day_sonnet";
 }
 
-export function isLocalAccountUsable(account: UsageAccount): boolean {
-	if (SIGNED_OUT.has(account.status)) return false;
-	return !account.windows.some(
+export function hasAvailableQuota(
+	windows: readonly { id: string; usedPercent: number }[],
+): boolean {
+	return !windows.some(
 		(window) => limitsEveryModel(window.id) && window.usedPercent >= 100,
 	);
+}
+
+export function isLocalAccountUsable(account: UsageAccount): boolean {
+	return !SIGNED_OUT.has(account.status) && hasAvailableQuota(account.windows);
 }
 
 export type LaunchTarget =

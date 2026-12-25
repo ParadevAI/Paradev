@@ -3,7 +3,10 @@ import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRout
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reconnectedAccount } from "../../utils/reconnectedAccount";
 
-export function useReconnectRouterAccount(hostUrl: string | null) {
+export function useReconnectRouterAccount(
+	hostUrl: string | null,
+	removeAccount: (id: string) => Promise<void>,
+) {
 	const pending = useRef<{
 		account: RouterAccount;
 		knownIds: ReadonlySet<string>;
@@ -46,9 +49,9 @@ export function useReconnectRouterAccount(hostUrl: string | null) {
 				await client.setDefault.mutate({ id: fresh.id });
 				onDefaultMoved(fresh);
 			}
-			await client.remove.mutate({ id: target.account.id });
+			await removeAccount(target.account.id);
 		},
-		[hostUrl],
+		[hostUrl, removeAccount],
 	);
 
 	return { start, cancel, finish };

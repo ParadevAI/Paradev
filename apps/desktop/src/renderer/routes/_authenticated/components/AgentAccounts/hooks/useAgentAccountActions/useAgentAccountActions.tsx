@@ -48,7 +48,10 @@ export function useAgentAccountActions(
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
 	const [renameTarget, setRenameTarget] = useState<UsageAccount | null>(null);
-	const reconnect = useReconnectRouterAccount(hostUrl);
+	const reconnect = useReconnectRouterAccount(
+		hostUrl,
+		routerQuery.removeAccount,
+	);
 
 	const managedAgent = isManagedAgent(agent) ? agent : null;
 	const accounts = accountsFor(agent);
@@ -157,9 +160,10 @@ export function useAgentAccountActions(
 		onRouterAccountAdded();
 	};
 
-	const actionsFor = (account: AgentAccount): AccountRowActions => {
+	const actionsFor = (account: AgentAccount): AccountRowActions | undefined => {
 		const id = routerAccountId(account);
 		if (id) {
+			if (!routerQuery.isSuccess) return undefined;
 			const { login } = account;
 			return {
 				onReconnect: () => startReconnect(account),
@@ -205,11 +209,11 @@ export function useAgentAccountActions(
 					if (!removeTarget) return;
 					const id = routerAccountId(removeTarget);
 					if (id) {
-						void changeRouterAccount((client) =>
-							client.remove.mutate({ id }),
-						).then((removed) => {
-							if (removed) setRemoveTarget(null);
-						});
+						void changeRouterAccount(() => routerQuery.removeAccount(id)).then(
+							(removed) => {
+								if (removed) setRemoveTarget(null);
+							},
+						);
 						return;
 					}
 					if (removeTarget.selection === null || !managedAgent) return;
@@ -298,8 +302,6 @@ export function useAgentAccountActions(
 	);
 
 	return {
-		isPending: quotaQuery.isPending,
-		loadFailed: routerQuery.isError,
 		startAdd,
 		addDisabled: !hostUrl,
 		actionsFor,

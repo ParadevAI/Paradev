@@ -1,4 +1,5 @@
 import {
+	isBlockingApproval,
 	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
@@ -27,6 +28,8 @@ import {
 } from "../turnChangedFiles";
 import { turnPageLinks } from "../turnPageLinks";
 
+type InputState = "requested" | "waiting";
+
 export type TranscriptRow =
 	| {
 			kind: "working";
@@ -35,8 +38,7 @@ export type TranscriptRow =
 			startedAtMs: number;
 			completedAtMs: number | undefined;
 			running: boolean;
-			/** The turn is held on a question or approval only the user can answer. */
-			waiting: boolean;
+			inputState?: InputState;
 			stopped: boolean;
 			thinkingSinceMs?: number;
 	  }
@@ -51,6 +53,8 @@ export type TranscriptRow =
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
+			/** A tool call that no turn or message of the user came after, so its card can still continue the chat. */
+			latest?: boolean;
 	  }
 	| { kind: "outbox"; key: string; groupStart: boolean; entry: OutboxEntry }
 	| {
@@ -122,8 +126,14 @@ function stoppedByUser(turn: Turn): boolean {
 	return turn.status === "interrupted" && !turn.error?.kind;
 }
 
-function asksTheUser(entry: TurnGroup["entries"][number]): boolean {
-	return entry.kind === "item" && isPendingApproval(entry.item);
+function pendingInput(entries: TurnGroup["entries"]): InputState | undefined {
+	let state: InputState | undefined;
+	for (const entry of entries) {
+		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
+		if (isBlockingApproval(entry.item)) return "waiting";
+		state = "requested";
+	}
+	return state;
 }
 
 function inFlight(item: Item): boolean {
@@ -210,7 +220,7 @@ export function transcriptRows(
 			unwrapLoneCall();
 			run = null;
 		};
-		const pushItem = (item: Item) => {
+		const pushItem = (item: Item, latest = false) => {
 			endRun();
 			const clientId =
 				item.kind === "user_message"
@@ -236,6 +246,7 @@ export function transcriptRows(
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
+				...(latest ? { latest } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
 		};
@@ -266,6 +277,9 @@ export function transcriptRows(
 			runAt = rows.length;
 			push(run);
 		};
+		const lastMessageAt = group.entries.findLastIndex(
+			(entry) => entry.kind === "item" && entry.item.kind === "user_message",
+		);
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
@@ -317,7 +331,7 @@ export function transcriptRows(
 				}
 				addTools(chunk, chunk, index);
 				chunk = [];
-				pushItem(tool);
+				pushItem(tool, group === groups.at(-1) && index > lastMessageAt);
 			}
 			addTools(chunk, chunk, index);
 		}
@@ -340,9 +354,9 @@ export function transcriptRows(
 		}
 		if (turn) {
 			const running = turn.status === "running";
-			const waiting = running && group.entries.some(asksTheUser);
+			const inputState = running ? pendingInput(group.entries) : undefined;
 			const thinkingSinceMs =
-				running && !waiting ? thinkingSince(turn, group.entries) : undefined;
+				running && !inputState ? thinkingSince(turn, group.entries) : undefined;
 			push({
 				kind: "working",
 				key: `working:${group.turnId}`,
@@ -350,7 +364,7 @@ export function transcriptRows(
 				startedAtMs: turn.startedAtMs,
 				completedAtMs: turn.completedAtMs,
 				running,
-				waiting,
+				...(inputState ? { inputState } : {}),
 				stopped: stoppedByUser(turn),
 				...(thinkingSinceMs === undefined ? {} : { thinkingSinceMs }),
 			});

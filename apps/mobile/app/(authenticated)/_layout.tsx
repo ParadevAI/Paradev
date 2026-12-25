@@ -266,6 +266,15 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/queued"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5, 1.0]),

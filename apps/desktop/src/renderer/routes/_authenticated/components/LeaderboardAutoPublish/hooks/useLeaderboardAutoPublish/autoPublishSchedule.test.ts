@@ -1,7 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import {
+	CHECK_INTERVAL_MS,
 	hashPayload,
+	INITIAL_AUTO_PUBLISH_STATE,
 	isPublishDue,
+	nextPublishRetry,
 	PUBLISH_INTERVAL_MS,
 	publishWindowDays,
 } from "./autoPublishSchedule";
@@ -53,6 +56,40 @@ describe("isPublishDue", () => {
 			pendingBackfill: false,
 		};
 		expect(isPublishDue(state, NOW)).toBe(true);
+	});
+});
+
+describe("publish retries", () => {
+	it("skips focus and timer checks after a failed backfill and keeps the full window", () => {
+		const backfill = {
+			...INITIAL_AUTO_PUBLISH_STATE,
+			handle: "me",
+			pendingBackfill: true,
+		};
+		const state = { ...backfill, retry: nextPublishRetry(backfill, NOW) };
+		expect(isPublishDue(state, NOW)).toBe(false);
+		expect(isPublishDue(state, NOW + CHECK_INTERVAL_MS)).toBe(false);
+		expect(isPublishDue(state, NOW + 15 * 60_000)).toBe(true);
+		expect(publishWindowDays(state, state.retry.at)).toBe(90);
+	});
+
+	it("doubles the delay up to the normal publish interval", () => {
+		let retry = nextPublishRetry(INITIAL_AUTO_PUBLISH_STATE, NOW);
+		for (const minutes of [30, 60, 120, 120]) {
+			retry = nextPublishRetry(
+				{ ...INITIAL_AUTO_PUBLISH_STATE, retry },
+				retry.at,
+			);
+			expect(retry.delayMs).toBe(minutes * 60_000);
+		}
+	});
+
+	it("does not get stuck after a clock rollback", () => {
+		const state = {
+			...INITIAL_AUTO_PUBLISH_STATE,
+			retry: nextPublishRetry(INITIAL_AUTO_PUBLISH_STATE, NOW),
+		};
+		expect(isPublishDue(state, NOW - DAY)).toBe(true);
 	});
 });
 

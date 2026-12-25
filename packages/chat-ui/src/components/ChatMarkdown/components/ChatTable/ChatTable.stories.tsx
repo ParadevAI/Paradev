@@ -65,9 +65,16 @@ export const CopyAsCsvByKeyboard: Story = {
 		await userEvent.tab();
 		await userEvent.tab();
 		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{ArrowDown}");
+		const menu = within(document.body);
+		await waitFor(() =>
+			expect(
+				menu.getByRole("menuitem", { name: "Copy as Markdown" }),
+			).toHaveFocus(),
+		);
+		await userEvent.keyboard("{ArrowDown}{Enter}");
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Copied" })).toBeVisible(),
 		);
@@ -89,6 +96,12 @@ export const WideNarrow: Story = {
 			...within(pane).getAllByRole("button"),
 		]);
 		await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+		const lastHeader = within(pane).getByRole("columnheader", {
+			name: "Column 9",
+		});
+		scroller.scrollLeft = scroller.scrollWidth;
+		await expectInside(scroller, [lastHeader]);
+		scroller.scrollLeft = 0;
 		await expectNoPageScroll(canvasElement);
 	},
 };

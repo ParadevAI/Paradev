@@ -44,6 +44,7 @@ import { TranscriptRowItem } from "./components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
 import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
 import { useNearRows } from "./hooks/useNearRows";
+import { usePluginPermissionFailures } from "./hooks/usePluginPermissionFailures";
 import { useReplySelection } from "./hooks/useReplySelection";
 import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
@@ -51,6 +52,7 @@ import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
+import { PluginPermissionFailuresProvider } from "./providers/PluginPermissionFailuresProvider";
 import { TranscriptHarnessProvider } from "./providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
@@ -231,6 +233,7 @@ export function Transcript({
 	}, [approvals, snapshot.items]);
 
 	const { childrenByParent } = useNestedItems();
+	const permissionFailures = usePluginPermissionFailures(snapshot.items);
 	const { rows, inlineReplyKeys } = useMemo(
 		() =>
 			replyFooters(
@@ -242,7 +245,8 @@ export function Transcript({
 					commandsInApprovals,
 					(tool) =>
 						subagentLines(tool, childrenByParent.get(tool.id)) !== null ||
-						pluginConnectCall(tool) !== null,
+						pluginConnectCall(tool) !== null ||
+						permissionFailures.has(tool.id),
 				),
 			),
 		[
@@ -251,6 +255,7 @@ export function Transcript({
 			pendingApprovalTargets,
 			commandsInApprovals,
 			childrenByParent,
+			permissionFailures,
 		],
 	);
 
@@ -468,7 +473,9 @@ export function Transcript({
 						)}
 					>
 						<TranscriptHarnessProvider value={snapshot.session?.harness}>
-							{contentChildren}
+							<PluginPermissionFailuresProvider value={permissionFailures}>
+								{contentChildren}
+							</PluginPermissionFailuresProvider>
 						</TranscriptHarnessProvider>
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>

@@ -7,6 +7,7 @@ export type DrawerQueue = {
 	paused: boolean;
 	pausedByLimit?: boolean;
 	pausedByShutdown?: boolean;
+	pausedByRecovery?: boolean;
 	actionable: boolean;
 	remove: (itemId: string) => Promise<void>;
 	resume: () => Promise<void>;

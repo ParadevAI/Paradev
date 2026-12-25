@@ -131,6 +131,16 @@ export const HeadingLevels: Story = {
 
 export const Table: Story = {
 	args: { children: TEST_RESULTS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+		for (const cell of [
+			canvas.getByRole("columnheader", { name: "Tests" }),
+			canvas.getByRole("cell", { name: "214" }),
+		]) {
+			await expect(cell).toHaveStyle({ textAlign: "right" });
+		}
+	},
 };
 
 export const TableWithCopyActions: Story = {
@@ -141,7 +151,7 @@ export const TableWithCopyActions: Story = {
 			canvas.getByRole("button", { name: "Copy as Markdown" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toBeVisible();
 	},
 };
@@ -153,7 +163,14 @@ export const TableCopied: Story = {
 			undefined,
 		);
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Copy as CSV" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Choose copy format" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Copy as CSV",
+			}),
+		);
 		await expect(
 			await canvas.findByRole("button", { name: "Copied" }),
 		).toBeVisible();

@@ -1,3 +1,23 @@
+import type { TurnError } from "./envelope";
+
+function isAgentProcessExit(message: string): boolean {
+	return /^(?:Internal error: )?The (?:[\w.-]+ )*Agent process exited unexpectedly\b/i.test(
+		message,
+	);
+}
+
+export function sessionFailureKind(error: TurnError | undefined) {
+	if (error?.kind === "session_lost" || error?.kind === "crashed")
+		return error.kind;
+	if (
+		error &&
+		(!error.kind || error.kind === "unknown") &&
+		isAgentProcessExit(error.message)
+	)
+		return "session_lost";
+	return undefined;
+}
+
 const SESSION_NOT_RUNNING = /^chat session (.+) is not running$/;
 
 export function sessionNotRunningMessage(sessionId: string): string {

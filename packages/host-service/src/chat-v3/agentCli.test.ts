@@ -5,9 +5,16 @@ import { join } from "node:path";
 import { cliFloor } from "./acpCatalogue";
 import {
 	agentCliUnsupported,
+	chatAgentCommand,
 	clearAgentCliCache,
 	resolveAgentCli,
 } from "./agentCli";
+
+it("uses the SDK executable only for native Claude chat launches", () => {
+	expect(chatAgentCommand("claude-code", "wrapper", "sdk")).toBe("sdk");
+	expect(chatAgentCommand("claude-acp", "wrapper", "sdk")).toBe("wrapper");
+	expect(chatAgentCommand("codex", "wrapper", "sdk")).toBe("wrapper");
+});
 
 describe("agentCliUnsupported", () => {
 	it("names the version to install when nothing is found", () => {

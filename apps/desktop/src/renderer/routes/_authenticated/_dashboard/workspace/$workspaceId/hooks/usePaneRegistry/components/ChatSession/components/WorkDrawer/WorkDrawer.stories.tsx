@@ -277,6 +277,10 @@ export const PausedByInterrupt: Story = {
 	args: { queue: queueOf(PROMPTS, { paused: true }) },
 };
 
+export const PausedByRecovery: Story = {
+	args: { queue: queueOf(PROMPTS, { paused: true, pausedByRecovery: true }) },
+};
+
 export const PausedByShutdown: Story = {
 	args: {
 		queue: queueOf(PROMPTS, { paused: true, pausedByShutdown: true }),
