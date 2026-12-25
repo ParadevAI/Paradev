@@ -231,7 +231,7 @@ export function SignInForm({
 						variant="outline"
 						disabled={isLoading}
 						onClick={signInAsDev}
-						className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
+						className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 					>
 						{isLoadingDev ? (
 							<Trans>Signing in...</Trans>
@@ -246,7 +246,7 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGithub}
 					aria-busy={isLoadingGithub}
-					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGithub ? (
 						<SpinningIcon
@@ -269,7 +269,7 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGoogle}
 					aria-busy={isLoadingGoogle}
-					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGoogle ? (
 						<SpinningIcon

@@ -101,7 +101,7 @@ export default function SignUpPage() {
 					disabled={isLoading}
 					onClick={signUpWithGithub}
 					aria-busy={isLoadingGithub}
-					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGithub ? (
 						<SpinningIcon
@@ -123,7 +123,7 @@ export default function SignUpPage() {
 					disabled={isLoading}
 					onClick={signUpWithGoogle}
 					aria-busy={isLoadingGoogle}
-					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGoogle ? (
 						<SpinningIcon
