@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
+	chmodSync,
 	existsSync,
 	mkdtempSync,
 	readdirSync,
@@ -204,5 +205,47 @@ describe.skipIf(!canRunRealShell)(
 			await new Promise((resolve) => setTimeout(resolve, 200));
 			expect(openDescriptors()).toBe(before);
 		}, 15_000);
+	},
+);
+
+describe.skipIf(process.platform === "win32")(
+	"getStrictShellEnvironment with concurrent callers",
+	() => {
+		let dir: string;
+
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "clean-shell-env-"));
+			// A stand-in shell: a login shell also runs the machine's own
+			// profile, which can change the variables this test reads.
+			const shell = join(dir, "shell");
+			writeFileSync(
+				shell,
+				[
+					"#!/bin/sh",
+					`echo start >> "${dir}/starts"`,
+					'printf "__SUPERSET_SHELL_ENV__"',
+					`echo "PROBE_DIR=${dir}"`,
+					'printf "__SUPERSET_SHELL_ENV__"',
+					"",
+				].join("\n"),
+			);
+			chmodSync(shell, 0o755);
+			__setAccountShellForTesting(shell);
+			clearStrictShellEnvCache();
+		});
+
+		afterEach(() => {
+			__setAccountShellForTesting(undefined);
+			rmSync(dir, { recursive: true, force: true });
+			clearStrictShellEnvCache();
+		});
+
+		test("starts one login shell for callers that arrive together", async () => {
+			const envs = await Promise.all(
+				Array.from({ length: 8 }, () => getStrictShellEnvironment()),
+			);
+			for (const env of envs) expect(env.PROBE_DIR).toBe(dir);
+			expect(readFileSync(join(dir, "starts"), "utf8")).toBe("start\n");
+		});
 	},
 );
