@@ -8065,6 +8065,7 @@ describe("AcpAdapter config options", () => {
 		expect(sessions.find((s) => s.modeId)?.modeId).toBe("full-access");
 		expect(await adapter.startSelections()).toEqual({ modeId: "full-access" });
 		expect(await adapter.setMode("ask")).toBe(false);
+		expect(await adapter.setConfigOption("mode", "ask")).toBe(false);
 		expect(
 			agent.sent.filter(
 				(f) =>
@@ -8073,6 +8074,31 @@ describe("AcpAdapter config options", () => {
 						(f.params as { configId?: string }).configId === "mode"),
 			),
 		).toEqual([]);
+
+		await adapter.dispose();
+	});
+
+	it("fails startup when a fixedMode agent reports a different mode than requested", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "full-access",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		adapter.prompt([{ type: "text", text: "do not run" }]);
+		await flush(20);
+
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+		expect(agent.sent.some((f) => f.method === "session/prompt")).toBe(false);
 
 		await adapter.dispose();
 	});

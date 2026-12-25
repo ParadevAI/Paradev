@@ -73,7 +73,7 @@ const cache = new Map<string, { at: number; version: string | null }>();
 async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
-	verify?: { args: string[]; match: RegExp },
+	verify?: { args: string[]; match: RegExp; timeoutMs?: number },
 	signal?: AbortSignal,
 ): Promise<string | null> {
 	const hit = cache.get(command);
@@ -86,18 +86,41 @@ async function probeVersion(
 			signal,
 		});
 		version = parseAgentVersion(stdout) ?? parseAgentVersion(stderr);
-		if (version && verify) {
+	} catch {
+		return null;
+	}
+	if (version && verify) {
+		try {
 			const probe = await execFileAsync(command, verify.args, {
 				env,
-				timeout: VERSION_TIMEOUT_MS,
+				timeout: verify.timeoutMs ?? VERSION_TIMEOUT_MS,
 				signal,
 			});
 			if (!verify.match.test(`${probe.stdout}\n${probe.stderr}`)) {
 				return null;
 			}
+		} catch (error) {
+			const execError = error as NodeJS.ErrnoException & {
+				killed?: boolean;
+				stdout?: string;
+				stderr?: string;
+			};
+			if (signal?.aborted || execError.name === "AbortError") {
+				throw error;
+			}
+			if (execError.killed) {
+				throw new Error(
+					`${command} ${verify.args.join(" ")} timed out while verifying the CLI.`,
+				);
+			}
+			if (
+				!verify.match.test(
+					`${execError.stdout ?? ""}\n${execError.stderr ?? ""}`,
+				)
+			) {
+				return null;
+			}
 		}
-	} catch {
-		version = null;
 	}
 	return version;
 }
@@ -134,7 +157,7 @@ export async function resolveAgentCli(options: {
 	minVersion: string;
 	install?: string;
 	upgrade?: string;
-	verify?: { args: string[]; match: RegExp };
+	verify?: { args: string[]; match: RegExp; timeoutMs?: number };
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
 }): Promise<AgentCli> {

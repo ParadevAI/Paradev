@@ -618,6 +618,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private configOptions: SessionConfigOption[] = [];
 	private booleanConfigIds = new Set<string>();
 	private booleanStringConfigIds = new Set<string>();
+	private fixedModeConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
 	private turnReply = "";
 	private lastReply = "";
@@ -1046,7 +1047,12 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		const changed = previous.find((option) => option.id === configId);
 		const category = changed && selectionCategoryOf(changed);
-		if (this.options.fixedMode && category === "mode")
+		if (
+			this.options.fixedMode &&
+			(this.fixedModeConfigIds.has(configId) ||
+				category === "mode" ||
+				configId === "mode")
+		)
 			return Promise.resolve(false);
 		const field =
 			category === "model"
@@ -1570,6 +1576,17 @@ export class AcpAdapter implements HarnessAdapter {
 						}),
 			});
 			this.handleConfigOptions(response);
+			if (
+				this.options.fixedMode &&
+				startOptions.modeId &&
+				startOptions.modeId !== AGENT_DEFAULT_MODE &&
+				this.modeId &&
+				this.modeId !== startOptions.modeId
+			) {
+				throw new Error(
+					`Agent started in mode "${this.modeId}" instead of requested mode "${startOptions.modeId}".`,
+				);
+			}
 			this.applyStartSelections(
 				startOptions,
 				parsed.success ? parsed.data.modes : undefined,
@@ -2677,11 +2694,13 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!parsed.success) return;
 		this.booleanConfigIds = new Set();
 		this.booleanStringConfigIds = new Set();
+		this.fixedModeConfigIds = new Set();
 		let fixedModeValue: string | undefined;
 		const listed = parsed.data.configOptions.flatMap((option) => {
 			const id = option.configId ?? option.id;
 			if (!id || id === AGENT_PERSONA_CONFIG_ID) return [];
 			if (this.options.fixedMode && option.category === "mode") {
+				this.fixedModeConfigIds.add(id);
 				if (typeof option.currentValue === "string")
 					fixedModeValue = option.currentValue;
 				return [];

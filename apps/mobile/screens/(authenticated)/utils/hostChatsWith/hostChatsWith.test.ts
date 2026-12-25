@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { hostChatsWith } from "./hostChatsWith";
+import { canFallbackToTerminal, hostChatsWith } from "./hostChatsWith";
 
 const hostWithout =
 	(...missing: string[]) =>
-	async (presetId: string) => ({ supported: !missing.includes(presetId) });
+	async (agent: string) => ({ supported: !missing.includes(agent) });
 
 describe("hostChatsWith", () => {
 	it("returns false for a preset an older host cannot run as a chat", async () => {
@@ -19,5 +19,20 @@ describe("hostChatsWith", () => {
 	it("keeps the chat when the host times out", async () => {
 		const hung = () => new Promise<{ supported: boolean }>(() => {});
 		expect(await hostChatsWith("fx", hung, 10)).toBe(true);
+	});
+});
+
+describe("canFallbackToTerminal", () => {
+	it("allows unset or full-access modes to fall back to a terminal", () => {
+		expect(canFallbackToTerminal("fx", null)).toBe(true);
+		expect(canFallbackToTerminal("fx", undefined)).toBe(true);
+		expect(canFallbackToTerminal("fx", "full-access")).toBe(true);
+		expect(canFallbackToTerminal("claude", "bypassPermissions")).toBe(true);
+	});
+
+	it("rejects narrower modes that have no terminal equivalent", () => {
+		expect(canFallbackToTerminal("fx", "ask")).toBe(false);
+		expect(canFallbackToTerminal("fx", "auto")).toBe(false);
+		expect(canFallbackToTerminal("claude", "default")).toBe(false);
 	});
 });

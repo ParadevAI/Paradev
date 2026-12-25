@@ -22,6 +22,7 @@ import {
 } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
 import {
 	askHostChatSupport,
+	canFallbackToTerminal,
 	hostChatsWith,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
@@ -124,14 +125,22 @@ export function useCreateTerminalWorkspace() {
 			let startChatOnPhone: (() => void) | null = null;
 			try {
 				const client = getHostServiceClientByUrl(target.hostUrl);
-				const chatHarness =
+				const hostSupportsChat =
 					candidateChatHarness &&
 					(await hostChatsWith(
 						agentId,
 						askHostChatSupport(queryClient, target.hostUrl, client),
-					))
-						? candidateChatHarness
-						: undefined;
+					));
+				if (
+					candidateChatHarness &&
+					!hostSupportsChat &&
+					!canFallbackToTerminal(agentId, mode)
+				) {
+					throw new Error(
+						`${agentId} chat mode "${mode}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+					);
+				}
+				const chatHarness = hostSupportsChat ? candidateChatHarness : undefined;
 				const imported = await importAttachments(
 					client,
 					input.attachmentFileIds,

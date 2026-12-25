@@ -73,7 +73,7 @@ export function useLaunchSession({
 				(!client ||
 					!hostUrl ||
 					(await hostChatsWith(
-						preset.presetId,
+						preset.id,
 						askHostChatSupport(queryClient, hostUrl, client),
 					)))
 					? candidateHarness

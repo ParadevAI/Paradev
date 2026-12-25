@@ -118,4 +118,28 @@ describe("resolveAgentCli", () => {
 			}),
 		).rejects.toThrow("fx was not found");
 	});
+
+	it("reports a verify timeout as a verification failure instead of missing CLI", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "agent-cli-"));
+		dirs.push(dir);
+		const binary = join(dir, "fx");
+		writeFileSync(
+			binary,
+			'#!/bin/sh\nif [ "$1" = "--version" ]; then echo 0.0.21; exit 0; fi\n/bin/sleep 5\n',
+		);
+		chmodSync(binary, 0o755);
+
+		await expect(
+			resolveAgentCli({
+				binary: "fx",
+				minVersion: "0.0.21",
+				verify: {
+					args: ["acp", "--help"],
+					match: /ACP server/i,
+					timeoutMs: 100,
+				},
+				env: async () => ({ PATH: dir }),
+			}),
+		).rejects.toThrow("timed out while verifying the CLI");
+	});
 });
