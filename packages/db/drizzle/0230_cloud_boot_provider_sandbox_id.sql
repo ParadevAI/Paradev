@@ -1,0 +1,1 @@
+ALTER TABLE "cloud_workspace_boots" ADD COLUMN "provider_sandbox_id" text;

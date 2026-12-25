@@ -38,6 +38,8 @@ let boot: Record<string, unknown> | null;
 /** Open boots a select returns; the one `boot` when null. */
 let openBoots: Record<string, unknown>[] | null;
 let session: BoxSession | null;
+/** The box `session` ran on. */
+let sessionBox: string;
 let renewalAllowed: boolean;
 let remaining: number;
 /** Another box took the rest first. */
@@ -145,7 +147,9 @@ stub(db, {
 	},
 });
 stub(sandbox, {
-	findSandboxSession: async () => ({ session }),
+	findSandboxSession: async (box: string) => ({
+		session: box === sessionBox ? session : null,
+	}),
 	listSandboxSessions: async () => listed,
 	stopSandbox: async (id: string) => {
 		stopped.push(id);
@@ -317,6 +321,7 @@ beforeEach(() => {
 		hitSessionCap: false,
 		stopping: false,
 	};
+	sessionBox = "ws-box";
 	renewalAllowed = true;
 	remaining = 0;
 	restRefused = false;
@@ -351,6 +356,14 @@ beforeEach(() => {
 });
 
 describe("attachBootSession", () => {
+	test("a boot keeps the box its session runs on", async () => {
+		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
+		expect(writes[0]).toMatchObject({
+			vercelSessionId: "sess_1",
+			providerSandboxId: "ws-box",
+		});
+	});
+
 	test("a closed boot never takes a session", async () => {
 		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
 		expect(dialect.sqlToQuery(wheres[0] as SQL).sql).toContain(
@@ -604,6 +617,21 @@ describe("settleBoot", () => {
 		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([]);
 		expect(queuedSettles).toEqual(["boot_1"]);
 		session = { ...session, stopping: false, activeCpuMs: 90_000 };
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(writes.at(-1)).toMatchObject({
+			stoppedAt: new Date(NOW - MINUTE),
+			activeCpuMs: 90_000,
+		});
+	});
+
+	test("a boot whose workspace moved to a new box is closed from the box it ran on", async () => {
+		boot = { ...boot, providerSandboxId: "ws-replaced" };
+		sessionBox = "ws-replaced";
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			activeCpuMs: 90_000,
+		};
 		expect(await settleBoot("boot_1")).toBe("closed");
 		expect(writes.at(-1)).toMatchObject({
 			stoppedAt: new Date(NOW - MINUTE),
