@@ -54,6 +54,7 @@ import type {
 	DashboardSidebarWorkspace,
 } from "../../types";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
+import { createLaneDragScroll, scrollParentOf } from "./laneDragScroll";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
 import { crossGroupDropIndex } from "./projectDrop";
 import {
@@ -90,15 +91,28 @@ const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
 	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
 };
 
-export function laneRectAfterTravel(
-	laneRect: ClientRect,
-	travel: number,
-): ClientRect {
-	return {
-		...laneRect,
-		top: laneRect.top + travel,
-		bottom: laneRect.bottom + travel,
-	};
+interface LaneDropRectInput {
+	/** Where the dragged lane sits now, folded. */
+	laneRect: ClientRect;
+	ghostRect: ClientRect;
+	/** Pointer travel, less the scroll after the fold settled. */
+	travel: number;
+	hasScrolled: boolean;
+}
+
+/**
+ * The rect a dragged lane collides with. The fold at pickup moves the lane's
+ * slot away from its ghost, so the lane drops where the ghost is. A pickup
+ * without travel stays in place.
+ */
+export function laneDropRect({
+	laneRect,
+	ghostRect,
+	travel,
+	hasScrolled,
+}: LaneDropRectInput): ClientRect {
+	const isPickupOnly = !hasScrolled && Math.abs(travel) < laneRect.height / 2;
+	return isPickupOnly ? laneRect : ghostRect;
 }
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
@@ -885,15 +899,12 @@ export function useSidebarDnd({
 		});
 	}, []);
 
+	const [laneDragScroll] = useState(createLaneDragScroll);
 	const collisionDetection = useCallback<CollisionDetection>(
 		(args) => {
 			const type = typeOf(args.active.id);
 
 			if (type === "lane") {
-				// The lanes fold at pickup, which moves every header away from
-				// the pointer (more so when the scroller clamps). Measure from
-				// where the dragged lane now sits plus the distance dragged, so
-				// a drop without travel is always a drop in place.
 				const laneArgs = {
 					...args,
 					droppableContainers: args.droppableContainers.filter(
@@ -903,12 +914,21 @@ export function useSidebarDnd({
 				const laneRect = args.droppableRects.get(args.active.id);
 				const pickupRect = args.active.rect.current.initial;
 				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
+				if (!laneDragScroll.isStarted()) {
+					const laneNode = args.droppableContainers.find(
+						(container) => container.id === args.active.id,
+					)?.node.current;
+					laneDragScroll.start(laneNode ? scrollParentOf(laneNode) : null);
+				}
+				const scrolled = laneDragScroll.scrolledSinceFold();
 				return closestCenter({
 					...laneArgs,
-					collisionRect: laneRectAfterTravel(
+					collisionRect: laneDropRect({
 						laneRect,
-						args.collisionRect.top - pickupRect.top,
-					),
+						ghostRect: args.collisionRect,
+						travel: args.collisionRect.top - pickupRect.top - scrolled,
+						hasScrolled: scrolled !== 0,
+					}),
 				});
 			}
 
@@ -978,7 +998,7 @@ export function useSidebarDnd({
 
 			return closestCenter(args);
 		},
-		[typeOf, projectIds, workspacesById],
+		[typeOf, projectIds, workspacesById, laneDragScroll],
 	);
 
 	// ── Persistence ──────────────────────────────────────────────────
@@ -1142,6 +1162,7 @@ export function useSidebarDnd({
 			const block = dragBlockRef.current;
 			clonedRef.current = null;
 			activeIdRef.current = null;
+			laneDragScroll.stop();
 			setActiveId(null);
 			setOverId(null);
 			setDragBlockSync([]);
@@ -1364,6 +1385,7 @@ export function useSidebarDnd({
 			persistWorkspaceDrop,
 			commitDragItems,
 			setDragBlockSync,
+			laneDragScroll,
 		],
 	);
 
@@ -1395,10 +1417,11 @@ export function useSidebarDnd({
 		noteDragCancelled();
 		setDragBlockSync([]);
 		activeIdRef.current = null;
+		laneDragScroll.stop();
 		setActiveId(null);
 		setOverId(null);
 		clonedRef.current = null;
-	}, [commitDragItems, noteDragCancelled, setDragBlockSync]);
+	}, [commitDragItems, noteDragCancelled, setDragBlockSync, laneDragScroll]);
 
 	const contextValue = useMemo<DashboardSidebarDndValue>(
 		() => ({
