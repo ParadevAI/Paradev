@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
+	answerText,
 	type ChatSelections,
 	isBlockingApproval,
 	isToggleOption,
@@ -507,6 +508,17 @@ function formContent(
 	return content;
 }
 
+function replyPrompt(
+	form: NonNullable<ApprovalRequest["form"]>,
+	values: Extract<Decision, { type: "form" }>["values"],
+): string | null {
+	const replies = form.fields.flatMap(({ id, title }) => {
+		const answer = answerText(values[id]);
+		return answer ? [{ question: title || form.message, answer }] : [];
+	});
+	return replies.length ? JSON.stringify(replies) : null;
+}
+
 function formErrors(
 	values: Record<string, string | string[]>,
 	fields: readonly FormField[],
@@ -559,6 +571,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private currentTurn: Turn | null = null;
 	private historyTurnId: string | null = null;
 	private v2Turn: V2Turn | null = null;
+	private awaitingReplyTurn = false;
 	private readonly insertions = new Map<string, number>();
 	private insertionSeq = 0;
 	private lastIdleSeq = 0;
@@ -849,7 +862,6 @@ export class AcpAdapter implements HarnessAdapter {
 			this.modeAfterContextReset = FULL_ACCESS_MODE_ID;
 		}
 		this.client.respond(pending.requestId, outcome);
-		if (this.currentTurn?.status !== "running") this.sendCustomAnswer();
 		this.emitItem(
 			{
 				...pending.item,
@@ -859,6 +871,7 @@ export class AcpAdapter implements HarnessAdapter {
 			},
 			pending.turnId,
 		);
+		if (this.currentTurn?.status !== "running") this.sendCustomAnswer();
 		this.emitSession({ status: this.statusAfterApprovals() });
 	}
 
@@ -1696,6 +1709,10 @@ export class AcpAdapter implements HarnessAdapter {
 		const insertedAfterLastIdle = this.insertedAfterLastIdle(messageId);
 		if (this.v2Turn?.id === turnId || this.currentTurn?.id !== turnId) return;
 		if (this.currentTurn.status === "running" || !insertedAfterLastIdle) return;
+		this.startInsertedTurn();
+	}
+
+	private startInsertedTurn(): void {
 		const id = this.mintId();
 		this.resetTurnEvidence();
 		this.emitTurn({ id, status: "running", startedAtMs: this.now() });
@@ -1734,7 +1751,10 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 		if (stopReason === "refusal")
 			this.emitNotice("info", "The agent declined to continue.");
-		this.cancelPendingApprovals(turnId);
+		this.cancelPendingApprovals(
+			turnId,
+			stopReason === "end_turn" || stopReason === undefined,
+		);
 		this.emitSession({ status: this.statusAfterApprovals() });
 		this.sendCustomAnswer();
 	}
@@ -2148,6 +2168,10 @@ export class AcpAdapter implements HarnessAdapter {
 			this.options.clientApprovalModes
 		)
 			return;
+		if (parsed.data.state === "running" && this.awaitingReplyTurn) {
+			this.startInsertedTurn();
+			return;
+		}
 		if (parsed.data.state === "running" && this.cycleEnded) {
 			this.cycleEnded = false;
 			this.syncAwaitingBackground();
@@ -3190,6 +3214,18 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		if (pending.item.form) {
 			if (decision.type === "form") {
+				if (
+					!isBlockingApproval(pending.item) &&
+					this.currentTurn?.status !== "running"
+				) {
+					// ACP v1 has no state updates for an agent-started turn. Close the
+					// idle request and deliver the answer once through a tracked prompt.
+					if (this.negotiatedVersion < 2) {
+						this.customAnswer = replyPrompt(pending.item.form, decision.values);
+						return { action: "cancel" };
+					}
+					this.awaitingReplyTurn = true;
+				}
 				return {
 					action: "accept",
 					content: formContent(decision.values, pending.fieldTypes ?? {}),
@@ -3357,13 +3393,14 @@ export class AcpAdapter implements HarnessAdapter {
 		return this.options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS;
 	}
 
-	private cancelPendingApprovals(turnId: string): boolean {
+	private cancelPendingApprovals(turnId: string, keepAsync = false): boolean {
 		const liveRuns = new Set(
 			[...this.subagents.values()].map((run) => run.item.id),
 		);
 		return this.cancelApprovals(
 			(pending) =>
 				pending.turnId === turnId &&
+				(!keepAsync || isBlockingApproval(pending.item)) &&
 				!liveRuns.has(pending.item.parentItemId ?? ""),
 		);
 	}
@@ -3498,6 +3535,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitTurn(turn: Turn): void {
+		if (turn.status === "running") this.awaitingReplyTurn = false;
 		if (turn.status !== "running") this.steeringTarget = null;
 		else if (
 			this.currentTurn?.status !== "running" ||

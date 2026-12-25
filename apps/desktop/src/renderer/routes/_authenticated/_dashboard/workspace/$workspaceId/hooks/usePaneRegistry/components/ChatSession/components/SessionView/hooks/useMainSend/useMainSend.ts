@@ -1,6 +1,5 @@
 import {
-	composerAnswer,
-	isBlockingApproval,
+	composerApprovals,
 	type PromptSteer,
 	promptSteer,
 } from "@superset/chat/core";
@@ -48,30 +47,23 @@ export function useMainSend({
 		) => {
 			onUserPrompt?.();
 			if (holdPrompt) return holdPrompt(content);
-			const pending = loaded
-				? approvals.filter(
-						(approval) =>
-							!approval.parentItemId && isBlockingApproval(approval),
-					)
-				: [];
-			const [question] = pending;
-			const answer =
-				pending.length === 1 && question
-					? composerAnswer(question, content)
-					: null;
-			if (question && answer) {
-				return respondToApproval(question.id, answer).catch(() =>
+			const { answer, blocking } = composerApprovals(
+				loaded ? approvals : [],
+				content,
+			);
+			if (answer) {
+				return respondToApproval(answer.id, answer.decision).catch(() =>
 					onAnswerFailed(draft),
 				);
 			}
-			for (const approval of pending) {
+			for (const approval of blocking) {
 				void respondToApproval(approval.id, { type: "cancel" });
 			}
 			return sendPrompt(
 				content,
 				promptSteer({
 					runningTurnId,
-					hasPendingApproval: pending.length > 0,
+					hasPendingApproval: blocking.length > 0,
 					steer,
 					softDefault: softSteer,
 				}),

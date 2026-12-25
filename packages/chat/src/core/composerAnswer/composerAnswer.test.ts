@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { ApprovalRequest, FormField, UserContent } from "../../protocol";
-import { composerAnswer } from "./composerAnswer";
+import { composerAnswer, composerApprovals } from "./composerAnswer";
 
 const request = (fields: FormField[]): ApprovalRequest => ({
 	id: "approval-1",
@@ -69,5 +69,39 @@ describe("composerAnswer", () => {
 		expect(composerAnswer(request([other]), reply("   "))).toBe(null);
 		const permission = { ...request([]), form: undefined };
 		expect(composerAnswer(permission, reply("yes"))).toBe(null);
+	});
+});
+
+describe("composerApprovals", () => {
+	const asyncQuestion = {
+		...request([]),
+		id: "async",
+		form: {
+			message: "Name?",
+			fields: [{ id: "name", input: "text" as const }],
+			nonBlocking: true,
+		},
+	};
+
+	it("keeps a blocking form first even with an earlier async question", () => {
+		const blocking = request([choice]);
+		expect(
+			composerApprovals([asyncQuestion, blocking], reply("Option A")).answer,
+		).toEqual({
+			id: blocking.id,
+			decision: { type: "form", values: { answer: "opt-a" } },
+		});
+		expect(
+			composerApprovals([asyncQuestion, blocking], reply("other")),
+		).toEqual({ answer: null, blocking: [blocking] });
+	});
+
+	it("does not guess between two async questions or cancel either one", () => {
+		expect(
+			composerApprovals(
+				[asyncQuestion, { ...asyncQuestion, id: "second" }],
+				reply("Orchid"),
+			),
+		).toEqual({ answer: null, blocking: [] });
 	});
 });

@@ -5,6 +5,7 @@ import type {
 	UserContent,
 } from "../../protocol";
 import { isInvalidNumber, questionPages } from "../questionPages/questionPages";
+import { isBlockingApproval } from "../timeline/deriveTimeline";
 import { userMessageText } from "../transcript/transcript";
 
 const YES = /^(yes|y|true)$/i;
@@ -52,4 +53,22 @@ export function composerAnswer(
 		return answer(field.id, text);
 	}
 	return null;
+}
+
+export function composerApprovals(
+	approvals: readonly ApprovalRequest[],
+	content: UserContent[],
+) {
+	const main = approvals.filter((approval) => !approval.parentItemId);
+	const blocking = main.filter(isBlockingApproval);
+	const candidates = blocking.length ? blocking : main;
+	const [question] = candidates;
+	const decision =
+		candidates.length === 1 && question
+			? composerAnswer(question, content)
+			: null;
+	return {
+		answer: question && decision ? { id: question.id, decision } : null,
+		blocking,
+	};
 }

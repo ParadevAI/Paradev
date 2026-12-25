@@ -117,3 +117,37 @@ test("a new prompt queues normally while Codex has an async question open", () =
 		]),
 	).toBeUndefined();
 });
+
+test("a typed reply answers the only async text question without sending a second prompt", () => {
+	const respondToApproval = mock(async (_id: string, _answer: Decision) => {});
+	const sendPrompt = mock(() => {});
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [
+				{
+					...approval("q1"),
+					form: {
+						message: "Project name?",
+						fields: [{ id: "name", input: "text" }],
+						nonBlocking: true,
+					},
+				},
+			],
+			loaded: true,
+			holdPrompt: undefined,
+			onAnswerFailed: () => {},
+			respondToApproval,
+			runningTurnId: "t1",
+			sendPrompt,
+			softSteer: true,
+		}),
+	);
+	result.current([{ type: "text", text: "Orchid" }], {
+		steer: true,
+		draft: { segments: [], attachments: [] },
+	});
+	expect(respondToApproval.mock.calls).toEqual([
+		["q1", { type: "form", values: { name: "Orchid" } }],
+	]);
+	expect(sendPrompt).not.toHaveBeenCalled();
+});
