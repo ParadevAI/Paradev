@@ -96,8 +96,11 @@ interface HostServiceProcess {
 	owned: boolean;
 }
 
+class HostStartCancelled extends Error {}
+
 interface PendingStart {
-	generation: number;
+	config: SpawnConfig;
+	controller: AbortController;
 	promise: Promise<Connection>;
 }
 
@@ -327,7 +330,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * signalled.
 	 */
 	private killEscalations = new Map<number, ReturnType<typeof setTimeout>>();
-	private startGeneration = 0;
+	private reconciliationGeneration = 0;
+	private reconciledToken: string | null = null;
 	private configProvider: (() => Promise<SpawnConfig | null>) | null = null;
 	/**
 	 * Seam for the respawn delay. Production uses `setTimeout`; tests replace it so
@@ -371,12 +375,25 @@ export class HostServiceCoordinator extends EventEmitter {
 		return this.startWithPreferredPorts(organizationId, config);
 	}
 
+	private assertCurrentSession(
+		organizationId: string,
+		config: SpawnConfig,
+	): void {
+		if (this.reconciliationGeneration === 0) return;
+		if (
+			config.authToken !== this.reconciledToken ||
+			!this.desiredOrganizationIds.has(organizationId)
+		) {
+			throw new HostStartCancelled("Host service start cancelled");
+		}
+	}
+
 	private async startWithPreferredPorts(
 		organizationId: string,
 		config: SpawnConfig,
 		preferredPorts?: Iterable<number>,
 	): Promise<Connection> {
-		const generation = this.startGeneration;
+		this.assertCurrentSession(organizationId, config);
 		const existing = this.instances.get(organizationId);
 		if (existing?.status === "running") {
 			// An adopted entry points at a foreign instance's child we don't
@@ -394,35 +411,47 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 
 		const pending = this.pendingStarts.get(organizationId);
-		if (pending) {
-			if (pending.generation === generation) return pending.promise;
-			try {
-				await pending.promise;
-			} catch {
-				// A superseded start is expected to reject after teardown.
-			}
-			return this.startWithPreferredPorts(
-				organizationId,
-				config,
-				preferredPorts,
-			);
+		if (
+			pending &&
+			!pending.controller.signal.aborted &&
+			pending.config.authToken === config.authToken &&
+			pending.config.cloudApiUrl === config.cloudApiUrl
+		) {
+			return pending.promise;
 		}
 
-		const isStartAllowed = () => this.startGeneration === generation;
-
-		const startPromise = this.startOrAdopt(
-			organizationId,
-			config,
-			preferredPorts ?? this.getPreferredPorts(organizationId),
-			isStartAllowed,
-		).then((connection) => {
+		const controller = new AbortController();
+		const isStartAllowed = () => !controller.signal.aborted;
+		const start = async () => {
+			if (pending) {
+				pending.controller.abort();
+				try {
+					await pending.promise;
+				} catch {
+					// A superseded start is expected to reject after teardown.
+				}
+			}
+			const connection = await this.startOrAdopt(
+				organizationId,
+				config,
+				preferredPorts ?? this.getPreferredPorts(organizationId),
+				isStartAllowed,
+			);
 			if (!isStartAllowed()) {
-				this.stop(organizationId);
+				this.stopInstance(organizationId);
 				throw new Error("Host service start cancelled");
 			}
 			return connection;
+		};
+		const startPromise = start().catch((error: unknown) => {
+			if (controller.signal.aborted) {
+				throw new HostStartCancelled("Host service start cancelled", {
+					cause: error,
+				});
+			}
+			throw error;
 		});
-		const pendingStart = { generation, promise: startPromise };
+		const pendingStart = { config, controller, promise: startPromise };
 		this.pendingStarts.set(organizationId, pendingStart);
 
 		try {
@@ -482,11 +511,19 @@ export class HostServiceCoordinator extends EventEmitter {
 		organizationId: string,
 		options: { resumeChats?: boolean } = {},
 	): number | null {
+		this.pendingStarts.get(organizationId)?.controller.abort();
 		// Cancel first, and unconditionally: a respawn may be pending with no
 		// instance tracked (the crashed one was already deleted), and quitting or
 		// restarting must not let that timer resurrect a child.
 		this.clearRespawnState(organizationId);
 
+		return this.stopInstance(organizationId, options);
+	}
+
+	private stopInstance(
+		organizationId: string,
+		options: { resumeChats?: boolean } = {},
+	): number | null {
 		const instance = this.instances.get(organizationId);
 		if (!instance) return null;
 
@@ -546,8 +583,12 @@ export class HostServiceCoordinator extends EventEmitter {
 
 	/** Returns the pids of the children it sent SIGTERM to. */
 	stopAll(options: { resumeChats?: boolean } = {}): number[] {
-		this.startGeneration++;
+		this.reconciliationGeneration++;
+		this.reconciledToken = null;
 		this.desiredOrganizationIds.clear();
+		for (const pending of this.pendingStarts.values()) {
+			pending.controller.abort();
+		}
 		const signalledPids: number[] = [];
 		for (const [id] of this.instances) {
 			const pid = this.stop(id, options);
@@ -566,6 +607,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 	): Promise<Connection> {
 		assertSafeOrganizationId(organizationId);
+		this.assertCurrentSession(organizationId, config);
 		const preferredPorts = this.getPreferredPorts(organizationId);
 		this.stop(organizationId);
 		return this.startWithPreferredPorts(organizationId, config, preferredPorts);
@@ -585,6 +627,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 	): Promise<Connection> {
 		assertSafeOrganizationId(organizationId);
+		this.assertCurrentSession(organizationId, config);
 		// Capture the manifest pid *before* stop() — stop() removes the manifest
 		// for tracked instances and only sends SIGTERM, which a wedged process
 		// can ignore. We escalate to SIGKILL on whatever pid the manifest named.
@@ -668,8 +711,8 @@ export class HostServiceCoordinator extends EventEmitter {
 		organizationIds: Iterable<string>,
 		config: SpawnConfig,
 	): Promise<void> {
-		this.startGeneration++;
-		const reconciliationGeneration = this.startGeneration;
+		const generation = ++this.reconciliationGeneration;
+		this.reconciledToken = config.authToken;
 		this.desiredOrganizationIds = new Set(
 			[...organizationIds].filter(isSafeOrganizationId),
 		);
@@ -678,9 +721,9 @@ export class HostServiceCoordinator extends EventEmitter {
 		await Promise.all(
 			[...this.desiredOrganizationIds].map(async (organizationId) => {
 				try {
-					await this.start(organizationId, config);
+					await this.awaitDesiredStart(organizationId, config);
 				} catch (error) {
-					if (this.startGeneration !== reconciliationGeneration) return;
+					if (this.reconciliationGeneration !== generation) return;
 					if (!this.desiredOrganizationIds.has(organizationId)) return;
 					log.warn(
 						`[host-service-coordinator] start failed for org ${organizationId}:`,
@@ -697,6 +740,21 @@ export class HostServiceCoordinator extends EventEmitter {
 		// is in flight. Re-check after every start settles so the older call cannot
 		// leave a service running for an organization that is no longer desired.
 		this.stopUndesiredOrganizations();
+	}
+
+	private async awaitDesiredStart(organizationId: string, config: SpawnConfig) {
+		let start = this.start(organizationId, config);
+		for (;;) {
+			try {
+				await start;
+				return;
+			} catch (error) {
+				if (!(error instanceof HostStartCancelled)) throw error;
+				const replacement = this.pendingStarts.get(organizationId);
+				if (!replacement || replacement.controller.signal.aborted) return;
+				start = replacement.promise;
+			}
+		}
 	}
 
 	private stopUndesiredOrganizations(): void {
@@ -835,7 +893,7 @@ export class HostServiceCoordinator extends EventEmitter {
 					// attempt and taking the lock — re-check before spawning.
 					const raced = await this.tryAdopt(organizationId, isStartAllowed);
 					if (raced) return raced;
-					await this.reapWedgedManifestHolder(organizationId);
+					await this.reapWedgedManifestHolder(organizationId, isStartAllowed);
 					return await this.spawn(
 						organizationId,
 						config,
@@ -1048,7 +1106,13 @@ export class HostServiceCoordinator extends EventEmitter {
 			() => childExited || !isStartAllowed(),
 		);
 		if (!healthy || !isStartAllowed()) {
-			if (!childExited) child.kill("SIGTERM");
+			if (
+				!childExited &&
+				!this.killEscalations.has(childPid) &&
+				child.kill("SIGTERM")
+			) {
+				this.scheduleKillEscalation(organizationId, childPid);
+			}
 			if (this.instances.get(organizationId) === instance) {
 				this.instances.delete(organizationId);
 			}
@@ -1454,7 +1518,9 @@ export class HostServiceCoordinator extends EventEmitter {
 	 */
 	private async reapWedgedManifestHolder(
 		organizationId: string,
+		isStartAllowed: () => boolean,
 	): Promise<void> {
+		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		const manifest = this.deps.readManifest(organizationId);
 		if (!manifest || !this.deps.isProcessAlive(manifest.pid)) return;
 		// tryAdopt() returns null without probing when the endpoint is
@@ -1468,6 +1534,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (manifest.startedAt < bootedAt) return;
 
 		const identity = await this.inspectProcess(manifest.pid);
+		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		const processStartedAt =
 			identity == null ? null : Date.now() - identity.elapsedMs;
 		const looksLikeHolder =
