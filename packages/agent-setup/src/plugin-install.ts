@@ -17,7 +17,7 @@ import {
 	writeInstalledPlugins,
 } from "./installed-plugins";
 import { createManagedSkills } from "./managed-skills";
-import { pluginCachePath } from "./plugin-cache";
+import { pluginCachePath, writePluginTree } from "./plugin-cache";
 import { PluginError } from "./plugin-error";
 import { resolvePluginIcon } from "./plugin-icon";
 import {
@@ -317,9 +317,9 @@ function sourceDir(marketplace: string, entry: MarketplaceEntry): string {
 }
 
 /**
- * Writes the plugin's tree at `tag` into `target`, fetching the tag if the
- * shallow clone does not have it yet. Returns false when the marketplace has
- * no such release, so the caller can fall back to the working tree.
+ * Reads the plugin's tree at `tag`, fetching the tag if the shallow clone
+ * does not have it yet. Returns null when the marketplace has no such
+ * release, so the caller can fall back to the working tree.
  *
  * ls-tree plus show rather than `git archive`: it needs no tar reader, and
  * reading each blob as a Buffer keeps every file byte-identical.
@@ -328,8 +328,7 @@ async function extractTag(
 	location: string,
 	tag: string,
 	source: string,
-	target: string,
-): Promise<boolean> {
+): Promise<Map<string, Uint8Array> | null> {
 	const ref = `refs/tags/${tag}`;
 	const has = async () =>
 		await git("git", ["-C", location, "rev-parse", "-q", "--verify", ref]).then(
@@ -347,7 +346,7 @@ async function extractTag(
 			"origin",
 			`${ref}:${ref}`,
 		]).catch(() => undefined);
-		if (!(await has())) return false;
+		if (!(await has())) return null;
 	}
 
 	const prefix = source.replace(/^\.\//, "").replace(/\/$/, "");
@@ -363,18 +362,17 @@ async function extractTag(
 		prefix,
 	]);
 	const files = listed.stdout.split("\0").filter(Boolean);
-	if (!files.length) return false;
+	if (!files.length) return null;
 	if (!files.some((file) => path.relative(prefix, file) === "plugin.json")) {
 		throw new PluginError(
 			`Release ${tag} has no plugin.json at ${prefix}; the tag is not a usable release.`,
 		);
 	}
 
+	const tree = new Map<string, Uint8Array>();
 	for (const file of files) {
 		const relative = path.relative(prefix, file);
 		assertSafeRelative(relative, file);
-		const destination = path.join(target, relative);
-		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		const { stdout } = await git(
 			"git",
 			["-C", location, "show", `${tag}:${file}`],
@@ -383,9 +381,9 @@ async function extractTag(
 				maxBuffer: 64 * 1024 * 1024,
 			},
 		);
-		fs.writeFileSync(destination, stdout as unknown as Buffer);
+		tree.set(relative, stdout as unknown as Buffer);
 	}
-	return true;
+	return tree;
 }
 
 /** A tree entry must stay inside the plugin directory it was listed under. */
@@ -412,9 +410,13 @@ function assertNotSymlink(target: string): void {
 	}
 }
 
-function copyTree(from: string, to: string): void {
+function readTree(
+	from: string,
+	to: string,
+	files: Map<string, Uint8Array>,
+	executable: Set<string>,
+): void {
 	assertNotSymlink(from);
-	fs.mkdirSync(to, { recursive: true });
 	for (const item of fs.readdirSync(from, { withFileTypes: true })) {
 		const src = path.join(from, item.name);
 		const dest = path.join(to, item.name);
@@ -423,8 +425,11 @@ function copyTree(from: string, to: string): void {
 				`Refusing to copy "${src}": a plugin cannot ship a symlink.`,
 			);
 		}
-		if (item.isDirectory()) copyTree(src, dest);
-		else if (item.isFile()) fs.copyFileSync(src, dest);
+		if (item.isDirectory()) readTree(src, dest, files, executable);
+		else if (item.isFile()) {
+			files.set(dest, fs.readFileSync(src));
+			if (fs.statSync(src).mode & 0o111) executable.add(dest);
+		}
 	}
 }
 
@@ -578,8 +583,6 @@ export async function installPlugin(
 
 	assertNotSymlink(path.join(dir, "versions"));
 	const target = pluginCachePath(found.marketplace, name, version);
-	if (fs.existsSync(target)) fs.rmSync(target, { recursive: true });
-	fs.mkdirSync(path.dirname(target), { recursive: true });
 
 	// A release is the plugin's tree at its tag. A `path` marketplace is one
 	// machine's working tree with no releases in it, so it installs what is
@@ -587,32 +590,25 @@ export async function installPlugin(
 	const known = readKnownMarketplaces()[found.marketplace];
 	const tag = releaseTag(name, version);
 	const fromTag =
-		known?.source.kind === "github" &&
-		(await extractTag(
-			path.resolve(known.installLocation),
-			tag,
-			entry.source,
-			target,
-		));
+		known?.source.kind === "github"
+			? await extractTag(path.resolve(known.installLocation), tag, entry.source)
+			: null;
+	const files = fromTag ?? new Map<string, Uint8Array>();
+	const executable = new Set<string>();
 
 	if (!fromTag) {
-		fs.mkdirSync(target, { recursive: true });
-		const manifestSrc = path.join(dir, "plugin.json");
-		if (fs.existsSync(manifestSrc)) {
-			fs.copyFileSync(manifestSrc, path.join(target, "plugin.json"));
-		}
+		files.set("plugin.json", fs.readFileSync(manifestPath));
 		for (const item of ["skills"]) {
 			const src = path.join(dir, item);
-			if (fs.existsSync(src)) copyTree(src, path.join(target, item));
+			if (fs.existsSync(src)) readTree(src, item, files, executable);
 		}
 		const icon = pluginIconFile(manifestIcon(manifest));
 		const iconSource = icon && resolvePluginIcon(dir, icon.relative);
 		if (icon && iconSource) {
-			const destination = path.join(target, icon.relative);
-			fs.mkdirSync(path.dirname(destination), { recursive: true });
-			fs.copyFileSync(iconSource, destination);
+			files.set(icon.relative, fs.readFileSync(iconSource));
 		}
 	}
+	writePluginTree(found.marketplace, name, version, files, executable);
 
 	return await recordPlugin({
 		name,
