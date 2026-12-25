@@ -7,10 +7,10 @@ import type { PluginCardRequest } from "../../components/PluginConnectCardView";
 export function continuation(
 	request: PluginCardRequest,
 	connections: readonly { id: string }[],
+	latest: boolean,
 ): "send" | "restart" | null {
 	if (request.reason !== "missing_permission") return "restart";
 	if (request.recovered) return null;
-	return connections.some(({ id }) => id === request.connectionId)
-		? "send"
-		: "restart";
+	if (connections.some(({ id }) => id === request.connectionId)) return "send";
+	return latest ? "restart" : null;
 }

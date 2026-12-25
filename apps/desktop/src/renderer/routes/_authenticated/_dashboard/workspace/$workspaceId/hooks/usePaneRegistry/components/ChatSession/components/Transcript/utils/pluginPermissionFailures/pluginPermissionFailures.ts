@@ -1,5 +1,5 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
+import { isContinuePrompt, type SessionSnapshot } from "@superset/chat/core";
+import type { ToolCall, UserMessage } from "@superset/chat/protocol";
 import {
 	type MissingPermission,
 	readMissingPermission,
@@ -13,6 +13,8 @@ export interface PluginPermissionFailure extends MissingPermission {
 	refused: boolean;
 	/** Every tool that failed worked later in the chat, so the agent has nothing left to continue. */
 	recovered: boolean;
+	/** The chat continued or a failed tool ran again after the last failure on this card. */
+	resumed: boolean;
 }
 
 type Items = SessionSnapshot["items"];
@@ -46,9 +48,13 @@ function topLevelId(items: Items, call: ToolCall): string {
  * The missing permissions to show, by the top-level item to show them under: one for each login
  * in a turn, however many calls it failed.
  */
-export function pluginPermissionFailures(
-	items: Items,
-): ReadonlyMap<string, readonly PluginPermissionFailure[]> {
+export function pluginPermissionFailures({
+	items,
+	turns,
+}: Pick<SessionSnapshot, "items" | "turns">): ReadonlyMap<
+	string,
+	readonly PluginPermissionFailure[]
+> {
 	const byTurn = new Map<string, PluginPermissionFailure>();
 	const shown = new Map<string, PluginPermissionFailure[]>();
 	/** Failures with a call that named no permission, so it can be any of them. */
@@ -56,13 +62,41 @@ export function pluginPermissionFailures(
 	/** When a tool last failed for a login and last worked in the chat, both by the host's clock. */
 	const lastFailed = new Map<PluginPermissionFailure, Map<string, number>>();
 	const lastWorked = new Map<string, number>();
+	const lastStarted = new Map<string, number>();
+	const continues = new Map<string, number>();
+	const firstTool = new Map<string, number>();
 	for (const { item, turnId } of items.values()) {
+		if (item.kind === "user_message") {
+			const message = item as UserMessage;
+			if (
+				!message.queued &&
+				!message.discarded &&
+				isContinuePrompt(message.content)
+			) {
+				continues.set(
+					turnId,
+					Math.max(continues.get(turnId) ?? 0, message.startedAtMs),
+				);
+			}
+			continue;
+		}
 		if (item.kind !== "tool_call") continue;
 		const call = item as ToolCall;
-		const tool = call.status === "running" ? null : mcpToolOf(call);
+		firstTool.set(
+			turnId,
+			Math.min(firstTool.get(turnId) ?? Infinity, call.startedAtMs),
+		);
+		const called = mcpToolOf(call);
+		const tool = call.status === "running" ? null : called;
 		const missing = tool && missingPermissionOf(call);
 		const endedAt = call.completedAtMs ?? call.startedAtMs;
-		const serverTool = [tool?.server, tool?.tool].join("|");
+		const serverTool = [called?.server, called?.tool].join("|");
+		if (called) {
+			lastStarted.set(
+				serverTool,
+				Math.max(lastStarted.get(serverTool) ?? 0, call.startedAtMs),
+			);
+		}
 		if (tool && !missing && call.status === "completed") {
 			lastWorked.set(
 				serverTool,
@@ -91,12 +125,23 @@ export function pluginPermissionFailures(
 			server: tool.server,
 			refused: false,
 			recovered: false,
+			resumed: false,
 		};
 		byTurn.set(key, failure);
 		lastFailed.set(failure, new Map([[serverTool, endedAt]]));
 		if (missing.scopes.length === 0) unnamed.add(failure);
 		const id = topLevelId(items, call);
 		shown.set(id, [...(shown.get(id) ?? []), failure]);
+	}
+	let lastContinue = 0;
+	for (const [turnId, sentAt] of continues) {
+		// Queued prompts keep their enqueue time. A restart can move the turn start past its own tools.
+		const started = turns.get(turnId)?.startedAtMs ?? sentAt;
+		lastContinue = Math.max(
+			lastContinue,
+			sentAt,
+			Math.min(started, firstTool.get(turnId) ?? started),
+		);
 	}
 	// Last, because calls stay in the order they started, not the order they failed.
 	const failures = [...byTurn.values()];
@@ -105,9 +150,19 @@ export function pluginPermissionFailures(
 		unnamed.has(b) ||
 		a.scopes.some((scope) => b.scopes.includes(scope));
 	for (const failure of failures) {
-		failure.recovered = [...(lastFailed.get(failure) ?? [])].every(
+		const failed = [...(lastFailed.get(failure) ?? [])];
+		failure.recovered = failed.every(
 			([serverTool, failedAt]) => (lastWorked.get(serverTool) ?? 0) > failedAt,
 		);
+		const lastFailure = failed.reduce(
+			(latest, [, at]) => Math.max(latest, at),
+			0,
+		);
+		failure.resumed =
+			lastContinue > lastFailure ||
+			failed.some(
+				([serverTool]) => (lastStarted.get(serverTool) ?? 0) > lastFailure,
+			);
 		failure.refused = failures.some(
 			(other) =>
 				other.connectionId === failure.connectionId &&

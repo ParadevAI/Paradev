@@ -28,6 +28,7 @@ import { useAutoContinue } from "./hooks/useAutoContinue";
 import { catalogPlugin } from "./utils/catalogPlugin";
 import { continuation } from "./utils/continuation";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
+import { metAfterRequest } from "./utils/metAfterRequest";
 import { permissionRequest } from "./utils/permissionRequest";
 import { requestSatisfied } from "./utils/requestSatisfied";
 
@@ -144,7 +145,13 @@ export function PluginConnectCard({
 			setInitiallySatisfied(satisfied);
 		}
 	}, [loaded, request, satisfied, initiallySatisfied]);
-	const becameSatisfied = satisfied && initiallySatisfied === false;
+	const becameSatisfied =
+		request !== null &&
+		metAfterRequest({
+			request,
+			satisfied,
+			sawUnmet: initiallySatisfied === false,
+		});
 
 	let step: PluginConnectStep = "connect";
 	if (!installed) {
@@ -184,7 +191,7 @@ export function PluginConnectCard({
 		if (!open && !connected) setStartedHere(false);
 	};
 
-	const how = request ? continuation(request, connections) : null;
+	const how = request ? continuation(request, connections, latest) : null;
 	const goOn = how === "send" ? continueTask : how && restartAndContinue;
 	const onContinue = useCallback(() => {
 		if (!goOn) return;

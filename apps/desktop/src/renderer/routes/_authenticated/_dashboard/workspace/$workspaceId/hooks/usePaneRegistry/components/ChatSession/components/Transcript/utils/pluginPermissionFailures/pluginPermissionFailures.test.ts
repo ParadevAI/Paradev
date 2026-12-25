@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import { CONTINUE_PROMPT } from "@superset/chat/core";
+import type { ToolCall, UserMessage } from "@superset/chat/protocol";
 import { missingPermissionMarker } from "@superset/shared/plugins/missing-permission";
 import { pluginPermissionFailures } from "./pluginPermissionFailures";
 
@@ -35,10 +36,16 @@ function failedCall(
 	};
 }
 
-const failuresOf = (...calls: [turnId: string, call: ToolCall][]) =>
-	pluginPermissionFailures(
-		new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }])),
-	);
+const itemsOf = (...calls: [turnId: string, call: ToolCall | UserMessage][]) =>
+	new Map(calls.map(([turnId, item]) => [item.id, { item, turnId }]));
+
+const failuresOf = (
+	...calls: [turnId: string, call: ToolCall | UserMessage][]
+) =>
+	pluginPermissionFailures({
+		items: itemsOf(...calls),
+		turns: new Map(),
+	});
 
 describe("pluginPermissionFailures", () => {
 	test("shows one failure for a login in a turn, with every permission it lacked", () => {
@@ -56,6 +63,7 @@ describe("pluginPermissionFailures", () => {
 				scopes: ["migrations:read", "plans:write"],
 				refused: false,
 				recovered: false,
+				resumed: false,
 			},
 		]);
 	});
@@ -146,6 +154,163 @@ describe("pluginPermissionFailures", () => {
 		expect(
 			recovered(failure, failed("b", DELETE, 150), worked("c", CREATE, 200)),
 		).toEqual([false]);
+	});
+
+	test("a chat resumes once a tool that failed was called again after it", () => {
+		const CREATE = "mcp__autumn__createPlan";
+		const call = (
+			id: string,
+			completedAtMs: number,
+			overrides: Partial<ToolCall> = {},
+		) =>
+			failedCall(id, FIRST_LOGIN, ["plans:write"], {
+				toolName: CREATE,
+				startedAtMs: completedAtMs - 10,
+				completedAtMs,
+				...overrides,
+			});
+		const resumed = (...calls: [string, ToolCall][]) =>
+			failuresOf(...calls).get("a")?.[0]?.resumed;
+
+		expect(resumed(["t1", call("a", 100)])).toBe(false);
+		expect(resumed(["t1", call("a", 100)], ["t1", call("b", 150)])).toBe(false);
+		expect(
+			resumed(
+				["t1", call("a", 100)],
+				["t2", call("b", 200, { toolName: "mcp__autumn__listPlans" })],
+			),
+		).toBe(false);
+		expect(
+			resumed(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					failedCall("b", SECOND_LOGIN, ["plans:write"], {
+						startedAtMs: 190,
+						completedAtMs: 200,
+					}),
+				],
+			),
+		).toBe(true);
+		expect(
+			resumed(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					call("b", 200, { content: [{ type: "text", text: "Timed out" }] }),
+				],
+			),
+		).toBe(true);
+		const timedOut = {
+			content: [{ type: "text" as const, text: "Timed out" }],
+		};
+		expect(
+			resumed(
+				["t1", call("a", 100)],
+				["t1", call("b", 300, { startedAtMs: 50, ...timedOut })],
+			),
+		).toBe(false);
+		expect(
+			resumed(
+				["t1", call("a", 100)],
+				[
+					"t2",
+					call("b", 0, {
+						startedAtMs: 150,
+						completedAtMs: undefined,
+						status: "running",
+						content: [],
+					}),
+				],
+			),
+		).toBe(true);
+	});
+
+	test("a retry before the last failure on the card does not resume it", () => {
+		const first = failedCall("a", FIRST_LOGIN, [], { completedAtMs: 100 });
+		const second = failedCall("b", FIRST_LOGIN, [], {
+			toolName: "mcp__autumn__deletePlan",
+			completedAtMs: 300,
+		});
+		const retry = (startedAtMs: number) =>
+			failuresOf(
+				["t1", first],
+				["t1", second],
+				[
+					"t1",
+					{
+						...first,
+						id: "retry",
+						startedAtMs,
+						completedAtMs: startedAtMs + 10,
+						content: [],
+						status: "completed",
+					},
+				],
+			).get("a")?.[0]?.resumed;
+		expect(retry(150)).toBe(false);
+		expect(retry(350)).toBe(true);
+	});
+
+	test("a sent Continue consumes the card even if the agent does not retry the tool", () => {
+		const message: UserMessage = {
+			kind: "user_message",
+			id: "continue",
+			startedAtMs: 200,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const resumed = (overrides: Partial<UserMessage>) =>
+			failuresOf(
+				["t1", failedCall("a", FIRST_LOGIN, [], { completedAtMs: 100 })],
+				["t2", { ...message, ...overrides }],
+			).get("a")?.[0]?.resumed;
+		expect(resumed({})).toBe(true);
+		expect(resumed({ startedAtMs: 50 })).toBe(false);
+		expect(resumed({ queued: true })).toBe(false);
+		expect(resumed({ discarded: true })).toBe(false);
+		expect(
+			resumed({ content: [{ type: "text", text: "What happened?" }] }),
+		).toBe(false);
+	});
+
+	test("a Continue queued before the failure resumes it when the next turn starts", () => {
+		const failure = failedCall("a", FIRST_LOGIN, [], { completedAtMs: 200 });
+		const message: UserMessage = {
+			id: "continue",
+			kind: "user_message",
+			startedAtMs: 150,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const failures = pluginPermissionFailures({
+			items: itemsOf(["t1", failure], ["t2", message]),
+			turns: new Map([
+				["t2", { id: "t2", status: "running", startedAtMs: 250 }],
+			]),
+		});
+		expect(failures.get("a")?.[0]?.resumed).toBe(true);
+	});
+
+	test("carrying a failed turn across a restart does not redeliver its Continue", () => {
+		const failure = failedCall("a", FIRST_LOGIN, [], {
+			startedAtMs: 150,
+			completedAtMs: 200,
+		});
+		const message: UserMessage = {
+			id: "continue",
+			kind: "user_message",
+			startedAtMs: 100,
+			content: [{ type: "text", text: CONTINUE_PROMPT }],
+		};
+		const failures = pluginPermissionFailures({
+			items: itemsOf(["t1", message], ["t1", failure]),
+			turns: new Map([
+				[
+					"t1",
+					{ id: "t1", status: "failed", startedAtMs: 300, completedAtMs: 300 },
+				],
+			]),
+		});
+		expect(failures.get("a")?.[0]?.resumed).toBe(false);
 	});
 
 	test("reads the JSON text a Codex chat keeps of a result", () => {
