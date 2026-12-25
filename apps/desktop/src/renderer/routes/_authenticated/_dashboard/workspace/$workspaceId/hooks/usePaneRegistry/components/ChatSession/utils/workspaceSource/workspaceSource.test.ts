@@ -30,3 +30,9 @@ test("sandbox references distinguish literal filename delimiters from line ancho
 		expect(sandboxWorkspaceSource(`sandbox:/workspace/${name}`)).toBe(name);
 	}
 });
+
+test("file schemes keep their path and use the file opener's spelling", () => {
+	expect(sandboxWorkspaceSource("FILE:///workspace/My%20Demo.mp4")).toBe(
+		"file:///workspace/My%20Demo.mp4",
+	);
+});

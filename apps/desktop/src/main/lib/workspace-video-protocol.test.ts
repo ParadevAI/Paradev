@@ -58,3 +58,24 @@ test("a full request streams bounded chunks from the host", async () => {
 		[VIDEO_CHUNK_BYTES, 3],
 	]);
 });
+
+test("abandoning a range cancels its outstanding read", async () => {
+	const started = Promise.withResolvers<AbortSignal>();
+	const response = videoResponse(request("bytes=0-2"), {
+		...video,
+		read: async (_, length, signal) => {
+			started.resolve(signal);
+			await new Promise<void>((resolve) =>
+				signal.addEventListener("abort", () => resolve(), { once: true }),
+			);
+			return new Uint8Array(length);
+		},
+	});
+	if (!response.body) throw new Error("Missing video stream");
+	const reader = response.body.getReader();
+	const result = reader.read();
+	const signal = await started.promise;
+	await reader.cancel();
+	expect(signal.aborted).toBe(true);
+	expect((await result).done).toBe(true);
+});

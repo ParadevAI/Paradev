@@ -9,7 +9,8 @@ export function workspaceFileReference(source: string): string {
 const SANDBOX_ROOT = /^sandbox:(?:\/\/)?\/workspace\//i;
 
 export function sandboxWorkspaceSource(source: string): string | null {
-	if (!/^sandbox:/i.test(source)) return source;
+	if (!/^sandbox:/i.test(source))
+		return source.replace(/^file:\/\//i, "file://");
 	if (!SANDBOX_ROOT.test(source)) return null;
 	const relative = source.replace(SANDBOX_ROOT, "");
 	const location = splitFileLocation(relative);

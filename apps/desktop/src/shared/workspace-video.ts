@@ -5,4 +5,5 @@ export { CHAT_VIDEO_CHUNK_BYTES as VIDEO_CHUNK_BYTES } from "@superset/shared/me
 export type ReadVideoChunk = (
 	offset: number,
 	length: number,
+	id: number,
 ) => Promise<string>;

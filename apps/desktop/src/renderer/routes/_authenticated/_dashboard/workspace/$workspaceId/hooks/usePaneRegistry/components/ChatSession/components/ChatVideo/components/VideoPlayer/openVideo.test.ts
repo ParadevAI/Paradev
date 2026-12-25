@@ -24,10 +24,10 @@ function videoFixture() {
 test("reads the requested range bound to the selected revision", async () => {
 	const fixture = videoFixture();
 	const video = await fixture.prepare();
-	expect(await video.read(0, 3)).toBe("YWJj");
+	expect(await video.read(0, 3, 1)).toBe("YWJj");
 	expect(fixture.query).toHaveBeenLastCalledWith(
 		{ ...fixture.input, range: { offset: 0, length: 3, revision: "initial" } },
-		{ signal: fixture.abort.signal },
+		{ signal: expect.any(AbortSignal) },
 	);
 });
 
@@ -42,7 +42,7 @@ test("invalid ranges never reach the host", async () => {
 		[1.5, 3],
 		[0, NaN],
 	] as const)
-		await expect(video.read(offset, length)).rejects.toThrow(
+		await expect(video.read(offset, length, 1)).rejects.toThrow(
 			"Invalid video range",
 		);
 	expect(fixture.query).toHaveBeenCalledTimes(1);
@@ -56,7 +56,7 @@ test("a new revision discards the chunk", async () => {
 		revision: "changed",
 		content: "YWJj",
 	});
-	await expect(video.read(0, 3)).rejects.toThrow(
+	await expect(video.read(0, 3, 1)).rejects.toThrow(
 		"Video changed during playback",
 	);
 });
@@ -65,7 +65,7 @@ test("a short read with the same base64 string length fails", async () => {
 	const fixture = videoFixture();
 	const video = await fixture.prepare();
 	fixture.query.mockResolvedValueOnce({ ...meta, content: "YQ==" });
-	await expect(video.read(0, 3)).rejects.toThrow(
+	await expect(video.read(0, 3, 1)).rejects.toThrow(
 		"Video changed during playback",
 	);
 });
@@ -80,9 +80,18 @@ test("cancelling during metadata lookup prevents registration", async () => {
 test("closing playback prevents a new read and discards a pending chunk", async () => {
 	const fixture = videoFixture();
 	const video = await fixture.prepare();
-	const pending = video.read(0, 3);
+	const pending = video.read(0, 3, 1);
 	fixture.abort.abort();
 	await expect(pending).rejects.toThrow();
-	await expect(video.read(0, 3)).rejects.toThrow();
+	await expect(video.read(0, 3, 1)).rejects.toThrow();
 	expect(fixture.query).toHaveBeenCalledTimes(2);
+});
+
+test("seeking cancels only the abandoned range", async () => {
+	const video = await videoFixture().prepare();
+	const stale = video.read(0, 3, 1);
+	const current = video.read(3, 3, 2);
+	video.cancel(1);
+	await expect(stale).rejects.toThrow();
+	expect(await current).toBe("YWJj");
 });

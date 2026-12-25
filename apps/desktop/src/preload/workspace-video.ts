@@ -8,6 +8,7 @@ export function openWorkspaceVideo(
 	path: string,
 	size: number,
 	read: ReadVideoChunk,
+	cancel: (id: number) => void,
 ) {
 	const { port1, port2 } = new MessageChannel();
 	return new Promise<{ url: string; close: () => void }>((resolve, reject) => {
@@ -17,8 +18,11 @@ export function openWorkspaceVideo(
 				reject(new Error("Invalid video source"));
 				return;
 			}
-			port1.onmessage = async ({ data: { id, offset, length } }) => {
-				const content = await read(offset, length).catch(() => null);
+			port1.onmessage = async ({
+				data: { id, offset, length, cancel: cancelled },
+			}) => {
+				if (cancelled) return cancel(id);
+				const content = await read(offset, length, id).catch(() => null);
 				port1.postMessage({ id, content });
 			};
 			resolve({ url, close: () => port1.close() });

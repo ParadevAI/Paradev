@@ -10,7 +10,11 @@ import {
 type Video = {
 	size: number;
 	mime: string;
-	read: (offset: number, length: number) => Promise<Uint8Array>;
+	read: (
+		offset: number,
+		length: number,
+		signal: AbortSignal,
+	) => Promise<Uint8Array>;
 };
 
 export function videoResponse(
@@ -32,10 +36,15 @@ export function videoResponse(
 		});
 	}
 	let offset = start;
+	const abort = new AbortController();
+	const signal = AbortSignal.any([request.signal, abort.signal]);
 	const body = new ReadableStream({
+		cancel() {
+			abort.abort();
+		},
 		async pull(controller) {
 			const length = Math.min(VIDEO_CHUNK_BYTES, end - offset + 1);
-			const bytes = await read(offset, length);
+			const bytes = await read(offset, length, signal);
 			if (bytes.length !== length) throw new Error("Incomplete video range");
 			controller.enqueue(bytes);
 			offset += length;
@@ -67,12 +76,19 @@ function connectReader(
 		for (const finish of pending.values()) finish(null);
 	});
 	port.start();
-	return (offset, length) =>
+	return (offset, length, signal) =>
 		new Promise((resolve, reject) => {
+			signal.throwIfAborted();
 			const id = nextId++;
-			const timeout = setTimeout(() => pending.get(id)?.(null), 35_000);
+			function cancel() {
+				pending.get(id)?.(null);
+				port.postMessage({ id, cancel: true });
+			}
+			const timeout = setTimeout(cancel, 35_000);
+			signal.addEventListener("abort", cancel, { once: true });
 			pending.set(id, (content) => {
 				clearTimeout(timeout);
+				signal.removeEventListener("abort", cancel);
 				pending.delete(id);
 				if (typeof content === "string") {
 					resolve(Buffer.from(content, "base64"));
