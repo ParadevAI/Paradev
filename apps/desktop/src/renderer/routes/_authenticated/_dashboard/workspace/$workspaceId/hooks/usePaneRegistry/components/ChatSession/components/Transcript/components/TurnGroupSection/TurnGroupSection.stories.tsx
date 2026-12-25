@@ -45,7 +45,6 @@ const ROWS = {
 		startedAtMs: STARTED_MS,
 		completedAtMs: undefined,
 		running: true,
-		waiting: false,
 		stopped: false,
 	},
 	worked: {
@@ -55,7 +54,6 @@ const ROWS = {
 		startedAtMs: STARTED_MS,
 		completedAtMs: STORY_NOW_MS,
 		running: false,
-		waiting: false,
 		stopped: false,
 	},
 	toolCall: {

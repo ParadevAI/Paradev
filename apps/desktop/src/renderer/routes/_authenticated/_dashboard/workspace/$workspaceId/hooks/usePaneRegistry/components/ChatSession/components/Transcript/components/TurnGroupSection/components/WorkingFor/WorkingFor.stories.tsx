@@ -46,7 +46,20 @@ export const ThinkingBetweenSteps: Story = {
 	},
 };
 
-export const NeedsInput: Story = { args: { waiting: true } };
+export const WaitingForInput: Story = { args: { inputState: "waiting" } };
+
+export const InputRequested: Story = {
+	args: { inputState: "requested" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText("Input requested · Working for 8s"),
+		).toBeVisible();
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Input requested",
+		);
+	},
+};
 
 export const WaitingOnBackground: Story = { args: { background: true } };
 

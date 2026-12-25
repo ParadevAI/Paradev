@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AgentInstallFailureCard } from "./AgentInstallFailureCard";
 
 const meta = {
@@ -59,9 +59,11 @@ export const DownloadFailed: Story = {
 		await expect(args.onRetry).toHaveBeenCalledOnce();
 		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
 		const menu = within(await within(document.body).findByRole("menu"));
-		await expect(
-			menu.getByRole("menuitem", { name: "Install it yourself" }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				menu.getByRole("menuitem", { name: "Install it yourself" }),
+			).toBeVisible(),
+		);
 		await userEvent.click(menu.getByRole("menuitem", { name: "Check again" }));
 		await expect(
 			await canvas.findByText("Paradev still can't find Claude Code."),

@@ -2581,6 +2581,7 @@ describe("AcpAdapter", () => {
 		await flush();
 
 		const approval = itemsOf(events).find((i) => i.kind === "approval_request");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
 		expect(approval).toMatchObject({
 			targetItemId: "tc-ask",
 			form: {
@@ -2611,6 +2612,277 @@ describe("AcpAdapter", () => {
 			content: { question_0: "Redis" },
 		});
 
+		await adapter.dispose();
+	});
+
+	it("keeps working while a Codex async question is open and forwards the answer", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+
+		const requestId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+			requestedSchema: { properties: { database: { type: "string" } } },
+		});
+		agent.notify("sess-1", { sessionUpdate: "state_update", state: "running" });
+		await flush();
+
+		const question = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(question).toMatchObject({
+			status: "pending",
+			form: { nonBlocking: true },
+		});
+		expect(sessionsOf(events).map((s) => s.status)).not.toContain(
+			"awaiting_input",
+		);
+		expect(agent.responseTo(requestId)).toBeUndefined();
+
+		adapter.respondToApproval(question?.id ?? "", {
+			type: "form",
+			values: { database: "Redis" },
+		});
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: { database: "Redis" },
+		});
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		await adapter.dispose();
+	});
+
+	async function openQuestion(
+		protocolVersion: number,
+		properties: Record<string, unknown> = { database: { type: "string" } },
+	) {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = protocolVersion;
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		const requestId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+			requestedSchema: { properties },
+		});
+		await flush();
+		const latest = () =>
+			itemsOf(events)
+				.filter((item) => item.kind === "approval_request")
+				.at(-1);
+		const turns = () =>
+			events.flatMap((event) => (event.kind === "turn" ? [event.turn] : []));
+		const answer = () =>
+			adapter.respondToApproval(latest()?.id ?? "", {
+				type: "form",
+				values: { database: "Redis" },
+			});
+		return { agent, adapter, events, requestId, latest, turns, answer };
+	}
+
+	it("keeps a late v1 answer in one tracked prompt and ignores a repeated submission", async () => {
+		const { agent, adapter, events, requestId, latest, turns, answer } =
+			await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		const first = turns().at(-1);
+		answer();
+		answer();
+		await flush();
+		expect(latest()?.status).toBe("answered");
+		expect(agent.responseTo(requestId)?.result).toEqual({ action: "cancel" });
+		const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+		expect(prompts).toHaveLength(2);
+		expect(prompts.at(-1)?.params).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\nRedis",
+				},
+			],
+		});
+		expect(turns().at(-1)?.id).not.toBe(first?.id);
+		expect(turns().at(-1)?.status).toBe("running");
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(turns().at(-1)?.status).toBe("completed");
+		await adapter.dispose();
+	});
+
+	it("accepts an empty optional v1 answer after completion without sending a prompt", async () => {
+		const { agent, adapter, events, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", { type: "form", values: {} });
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: {},
+		});
+		expect(latest()?.status).toBe("answered");
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps an earlier question recoverable when a follow-up is stopped before dispatch", async () => {
+		const { agent, adapter, events, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "one more thing" }]);
+		adapter.cancelTurn();
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps commas inside individual choices in a late v1 reply", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			database: {
+				type: "array",
+				items: { enum: ["Redis, hosted", "Redis", "hosted", "SQLite"] },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { database: ["Redis, hosted", "SQLite"] },
+		});
+		await flush();
+		const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+		expect(prompts).toHaveLength(2);
+		expect(prompts.at(-1)?.params).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\n- Redis, hosted\n- SQLite",
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("keeps the original question on a late note-only answer", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			question_0: {
+				type: "string",
+				title: "Which database?",
+				enum: ["Redis", "SQLite"],
+			},
+			question_0_note: {
+				type: "string",
+				title: "Additional answer or note",
+				_meta: { codex: { role: "user_note", questionId: "question_0" } },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(latest()).toMatchObject({
+			form: {
+				fields: [
+					{ id: "question_0" },
+					{ id: "question_0_note", noteFor: "question_0" },
+				],
+			},
+		});
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { question_0_note: "Postgres" },
+		});
+		await flush();
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt").at(-1)?.params,
+		).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\nPostgres",
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("tracks the v2 turn the agent starts for an idle answer", async () => {
+		const { agent, adapter, requestId, turns, answer } = await openQuestion(2);
+		agent.releasePrompts("end_turn");
+		await flush();
+		const first = turns().at(-1);
+		answer();
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: { database: "Redis" },
+		});
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		agent.notify("sess-1", { sessionUpdate: "state_update", state: "running" });
+		await flush();
+		expect(turns().at(-1)?.id).not.toBe(first?.id);
+		expect(turns().at(-1)?.status).toBe("running");
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "end_turn",
+		});
+		await flush();
+		expect(turns().at(-1)?.status).toBe("completed");
+		await adapter.dispose();
+	});
+
+	for (const reason of ["cancelled", "failed", "disposed"]) {
+		it(`expires an async question when the run is ${reason}`, async () => {
+			const { agent, adapter, latest, answer } = await openQuestion(1);
+			if (reason === "cancelled") adapter.cancelTurn();
+			else if (reason === "failed") agent.failHeldPrompts(-32603, "failed");
+			else await adapter.dispose();
+			await flush();
+			expect(latest()?.status).toBe("stale");
+			answer();
+			await flush();
+			expect(
+				agent.sent.filter((f) => f.method === "session/prompt"),
+			).toHaveLength(1);
+			if (reason !== "disposed") await adapter.dispose();
+		});
+	}
+
+	it("a blocking request takes priority until cancelled while an async question stays open", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		const permissionId = agent.requestPermission("sess-1", "tc-1");
+		const questionId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		agent.cancelRequest(permissionId);
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		expect(agent.responseTo(questionId)).toBeUndefined();
 		await adapter.dispose();
 	});
 
@@ -4840,6 +5112,16 @@ describe("AcpAdapter on protocol v2", () => {
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
 
+		const id = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		agent.cancelRequest(id);
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
+
 		agent.notify("sess-1", {
 			sessionUpdate: "agent_message_chunk",
 			content: { type: "text", text: "The helper finished." },
@@ -6123,6 +6405,38 @@ describe("AcpAdapter on protocol v2", () => {
 			sessionsOf(events)
 				.filter((session) => session.status)
 				.at(-1)?.status;
+
+		it("answers a live subagent on its own request while the main session is idle", async () => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			agent.notify("sess-1", announce("child-1"));
+			const id = agent.requestElicitation({
+				sessionId: "child-1",
+				_meta: { codex: { delivery: "async" } },
+				message: "Which database?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			});
+			await flush();
+			const question = itemsOf(events).find(
+				(item) => item.kind === "approval_request",
+			);
+			adapter.respondToApproval(question?.id ?? "", {
+				type: "form",
+				values: { database: "Redis" },
+			});
+			await flush();
+			expect(agent.responseTo(id)?.result).toEqual({
+				action: "accept",
+				content: { database: "Redis" },
+			});
+			expect(
+				agent.sent.some((frame) => frame.method === "session/prompt"),
+			).toBe(false);
+			expect(statusOf(events)).toBe("idle");
+			await adapter.dispose();
+		});
 
 		it("answering a subagent's approval while the main session is idle leaves it idle", async () => {
 			const agent = new FakeAcpAgent();

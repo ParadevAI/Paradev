@@ -11258,6 +11258,9 @@ msgstr "입력 그룹"
 msgid "Input OTP"
 msgstr "OTP 입력"
 
+msgid "Input requested"
+msgstr "답변 요청됨"
+
 msgid "input, cache and output tokens"
 msgstr "입력, 캐시, 출력 토큰"
 

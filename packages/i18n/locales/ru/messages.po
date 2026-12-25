@@ -11258,6 +11258,9 @@ msgstr "Группа полей"
 msgid "Input OTP"
 msgstr "Поле OTP"
 
+msgid "Input requested"
+msgstr "Запрошен ответ"
+
 msgid "input, cache and output tokens"
 msgstr "токены ввода, кеша и вывода"
 

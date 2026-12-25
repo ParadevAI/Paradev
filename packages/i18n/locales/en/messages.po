@@ -11258,6 +11258,9 @@ msgstr "Input Group"
 msgid "Input OTP"
 msgstr "Input OTP"
 
+msgid "Input requested"
+msgstr "Input requested"
+
 msgid "input, cache and output tokens"
 msgstr "input, cache and output tokens"
 

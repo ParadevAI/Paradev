@@ -11252,6 +11252,9 @@ msgstr "Група полів введення"
 msgid "Input OTP"
 msgstr "Поле OTP"
 
+msgid "Input requested"
+msgstr "Запитано відповідь"
+
 msgid "input, cache and output tokens"
 msgstr "токени введення, кешу й виведення"
 

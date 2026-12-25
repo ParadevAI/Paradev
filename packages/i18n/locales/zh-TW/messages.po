@@ -11258,6 +11258,9 @@ msgstr "輸入框組"
 msgid "Input OTP"
 msgstr "驗證碼輸入框"
 
+msgid "Input requested"
+msgstr "已要求回覆"
+
 msgid "input, cache and output tokens"
 msgstr "輸入、快取和輸出token"
 

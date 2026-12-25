@@ -11258,6 +11258,9 @@ msgstr "Giriş grubu"
 msgid "Input OTP"
 msgstr "OTP girişi"
 
+msgid "Input requested"
+msgstr "Yanıt istendi"
+
 msgid "input, cache and output tokens"
 msgstr "girdi, önbellek ve çıktı token'ları"
 
