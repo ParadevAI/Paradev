@@ -160,7 +160,8 @@ export function formatRelativeTime(
 	const formatter = new Intl.RelativeTimeFormat(locale, options);
 	for (const [unit, ms] of RELATIVE_UNITS) {
 		if (Math.abs(diffMs) >= ms) {
-			return formatter.format(Math.round(diffMs / ms), unit);
+			// Rounding up would leave the unit: 59m 40s would read "60 minutes ago".
+			return formatter.format(Math.trunc(diffMs / ms), unit);
 		}
 	}
 	return new Intl.RelativeTimeFormat(locale, {

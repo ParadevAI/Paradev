@@ -88,6 +88,30 @@ describe("formatRelativeTime", () => {
 		);
 	});
 
+	test("counts only whole units that have passed", () => {
+		const second = 1000;
+		const minute = 60 * second;
+		const hour = 60 * minute;
+		const day = 24 * hour;
+		const ages = [
+			[59 * minute + 40 * second, "59 minutes ago", "59m ago"],
+			[23 * hour + 40 * minute, "23 hours ago", "23h ago"],
+			[47 * hour, "yesterday", "1d ago"],
+			[6 * day + 14 * hour, "6 days ago", "6d ago"],
+			[13 * day, "last week", "1w ago"],
+		] as const;
+		for (const [ms, long, compact] of ages) {
+			const date = new Date(NOW.getTime() - ms);
+			expect(formatRelativeTime(date, NOW)).toBe(long);
+			expect(formatCompactRelativeTime(date, NOW)).toBe(compact);
+		}
+	});
+
+	test("counts only whole units that are left", () => {
+		const inAlmostADay = new Date(NOW.getTime() + 23.9 * 60 * 60 * 1000);
+		expect(formatRelativeTime(inAlmostADay, NOW)).toBe("in 23 hours");
+	});
+
 	test("falls back to seconds below a minute", () => {
 		expect(formatRelativeTime(new Date("2026-08-28T11:59:59Z"), NOW)).toBe(
 			"1 second ago",
