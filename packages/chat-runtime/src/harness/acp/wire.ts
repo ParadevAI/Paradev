@@ -450,6 +450,15 @@ const acpEnumOptionSchema = z.looseObject({
 });
 
 export const acpElicitationPropertySchema = z.looseObject({
+	_meta: z
+		.object({
+			codex: z.object({
+				role: z.literal("user_note"),
+				questionId: z.string().min(1),
+			}),
+		})
+		.optional()
+		.catch(undefined),
 	type: z.string().optional(),
 	title: z.string().optional(),
 	description: z.string().optional(),

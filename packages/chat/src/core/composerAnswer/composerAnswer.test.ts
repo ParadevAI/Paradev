@@ -83,6 +83,25 @@ describe("composerApprovals", () => {
 		},
 	};
 
+	it("matches a choice with an optional note without treating unrelated messages as notes", () => {
+		const question = request([]);
+		const form = {
+			message: question.title,
+			fields: [
+				choice,
+				{ id: "answer_note", input: "text" as const, noteFor: "answer" },
+			],
+			nonBlocking: true,
+		};
+		expect(composerAnswer({ ...question, form }, reply("Option B"))).toEqual({
+			type: "form",
+			values: { answer: "opt-b" },
+		});
+		expect(
+			composerAnswer({ ...question, form }, reply("Also say hello")),
+		).toBeNull();
+	});
+
 	it("keeps a blocking form first even with an earlier async question", () => {
 		const blocking = request([choice]);
 		expect(

@@ -1,4 +1,6 @@
 import {
+	isBlockingApproval,
+	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
 	toolRunKey,
@@ -55,9 +57,7 @@ function lastRowIsLive(group: TurnGroup): boolean {
 	const item = entry.item;
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
 	if (item.kind === "reasoning") return item.completedAtMs === undefined;
-	if (item.kind === "approval_request")
-		return (item as { status: string }).status === "pending";
-	return false;
+	return isPendingApproval(item) && isBlockingApproval(item);
 }
 
 /**

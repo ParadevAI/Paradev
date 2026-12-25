@@ -32,8 +32,17 @@ export function composerAnswer(
 	if (!approval.form) return null;
 	const text = userMessageText({ content }).trim();
 	if (text === "" || content.some((part) => part.type !== "text")) return null;
-	const [page, ...rest] = questionPages(approval.form.fields);
-	if (!page || rest.length > 0) return null;
+	const { fields, nonBlocking } = approval.form;
+	const [page, ...rest] = questionPages(fields);
+	const [note] = rest;
+	const optionalNote =
+		nonBlocking &&
+		rest.length === 1 &&
+		note &&
+		!note.field.required &&
+		note.field.noteFor === page?.field.id &&
+		!note.other;
+	if (!page || (rest.length > 0 && !optionalNote)) return null;
 	const { field, other } = page;
 	const answer = (id: string, value: string | string[]): Decision => ({
 		type: "form",

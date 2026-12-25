@@ -331,12 +331,18 @@ describe("transcriptRows", () => {
 			id: "q1",
 			form: { message: "Which color?", fields: [], nonBlocking: true },
 		};
-		expect(held(approval)?.inputState).toBe("waiting");
-		expect(held(question)?.inputState).toBe("requested");
+		expect(held(approval)).toMatchObject({
+			running: true,
+			inputState: "waiting",
+		});
+		expect(held(question)).toMatchObject({
+			running: true,
+			inputState: "requested",
+		});
 		expect(held(question, approval)?.inputState).toBe("waiting");
-		expect(
-			held({ ...approval, status: "answered" })?.inputState,
-		).toBeUndefined();
+		const answered = held({ ...approval, status: "answered" });
+		expect(answered?.running).toBe(true);
+		expect(answered?.inputState).toBeUndefined();
 	});
 
 	test("a running turn with nothing in flight has been thinking since its last step ended", () => {

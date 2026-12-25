@@ -2654,7 +2654,10 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	async function openQuestion(protocolVersion: number) {
+	async function openQuestion(
+		protocolVersion: number,
+		properties: Record<string, unknown> = { database: { type: "string" } },
+	) {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = protocolVersion;
 		agent.holdPrompts = true;
@@ -2665,7 +2668,7 @@ describe("AcpAdapter", () => {
 		const requestId = agent.requestElicitation({
 			_meta: { codex: { delivery: "async" } },
 			message: "Which database?",
-			requestedSchema: { properties: { database: { type: "string" } } },
+			requestedSchema: { properties },
 		});
 		await flush();
 		const latest = () =>
@@ -2679,15 +2682,16 @@ describe("AcpAdapter", () => {
 				type: "form",
 				values: { database: "Redis" },
 			});
-		return { agent, adapter, requestId, latest, turns, answer };
+		return { agent, adapter, events, requestId, latest, turns, answer };
 	}
 
 	it("keeps a late v1 answer in one tracked prompt and ignores a repeated submission", async () => {
-		const { agent, adapter, requestId, latest, turns, answer } =
+		const { agent, adapter, events, requestId, latest, turns, answer } =
 			await openQuestion(1);
 		agent.releasePrompts("end_turn");
 		await flush();
 		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
 		expect(agent.responseTo(requestId)).toBeUndefined();
 		const first = turns().at(-1);
 		answer();
@@ -2712,6 +2716,49 @@ describe("AcpAdapter", () => {
 		agent.releasePrompts("end_turn");
 		await flush();
 		expect(turns().at(-1)?.status).toBe("completed");
+		await adapter.dispose();
+	});
+
+	it("keeps the original question on a late note-only answer", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			question_0: {
+				type: "string",
+				title: "Which database?",
+				enum: ["Redis", "SQLite"],
+			},
+			question_0_note: {
+				type: "string",
+				title: "Additional answer or note",
+				_meta: { codex: { role: "user_note", questionId: "question_0" } },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(latest()).toMatchObject({
+			form: {
+				fields: [
+					{ id: "question_0" },
+					{ id: "question_0_note", noteFor: "question_0" },
+				],
+			},
+		});
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { question_0_note: "Postgres" },
+		});
+		await flush();
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt").at(-1)?.params,
+		).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: JSON.stringify([
+						{ question: "Which database?", answer: "Postgres" },
+					]),
+				},
+			],
+		});
 		await adapter.dispose();
 	});
 

@@ -468,6 +468,7 @@ function formField(
 	const base = {
 		id,
 		...(property.title ? { title: property.title } : {}),
+		...(property._meta ? { noteFor: property._meta.codex.questionId } : {}),
 		...(property.description ? { description: property.description } : {}),
 		...(required ? { required } : {}),
 	};
@@ -512,9 +513,14 @@ function replyPrompt(
 	form: NonNullable<ApprovalRequest["form"]>,
 	values: Extract<Decision, { type: "form" }>["values"],
 ): string | null {
-	const replies = form.fields.flatMap(({ id, title }) => {
+	const replies = form.fields.flatMap(({ id, title, noteFor }) => {
 		const answer = answerText(values[id]);
-		return answer ? [{ question: title || form.message, answer }] : [];
+		if (!answer) return [];
+		const owner = noteFor && form.fields.find((field) => field.id === noteFor);
+		const question = owner
+			? owner.title || form.message
+			: title || form.message;
+		return [{ question, answer }];
 	});
 	return replies.length ? JSON.stringify(replies) : null;
 }
@@ -2179,7 +2185,11 @@ export class AcpAdapter implements HarnessAdapter {
 		const status = SESSION_STATUS_BY_ACP_STATE[parsed.data.state];
 		if (!status) return;
 		this.emitSession({
-			status: this.hasBlockingApproval() ? "awaiting_input" : status,
+			status:
+				this.hasBlockingApproval() ||
+				(status === "idle" && this.pendingApprovals.size > 0)
+					? "awaiting_input"
+					: status,
 		});
 	}
 
@@ -3108,7 +3118,10 @@ export class AcpAdapter implements HarnessAdapter {
 	private raiseApproval(pending: PendingApproval): void {
 		this.pendingApprovals.set(pending.item.id, pending);
 		this.emitItem(pending.item, pending.turnId);
-		if (isBlockingApproval(pending.item))
+		if (
+			isBlockingApproval(pending.item) ||
+			this.currentTurn?.status !== "running"
+		)
 			this.emitSession({ status: "awaiting_input" });
 	}
 
@@ -3436,9 +3449,9 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private statusAfterApprovals(): SessionState["status"] {
 		if (this.hasBlockingApproval()) return "awaiting_input";
-		return this.currentTurn?.status === "running" && !this.awaitingBackground
-			? "running"
-			: "idle";
+		if (this.currentTurn?.status === "running" && !this.awaitingBackground)
+			return "running";
+		return this.pendingApprovals.size > 0 ? "awaiting_input" : "idle";
 	}
 
 	private cancelApprovals(
