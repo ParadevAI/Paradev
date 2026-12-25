@@ -21,11 +21,13 @@ interface LaunchTarget {
 export function startAgentChat({
 	harness,
 	agentConfigId,
+	modeId,
 	launch: { launchModel, launchEffort },
 	...target
 }: LaunchTarget & {
 	harness: string;
 	agentConfigId: string | undefined;
+	modeId?: string;
 	launch: Pick<AgentLaunchPreferences, "launchModel" | "launchEffort">;
 }): string {
 	const launch: StoredLaunch = {
@@ -35,6 +37,7 @@ export function startAgentChat({
 		agentConfigId,
 		modelId: launchModel ?? undefined,
 		effortId: launchEffort ?? undefined,
+		...(modeId ? { modeId } : {}),
 		startedAt: Date.now(),
 	};
 	startStoredLaunch(launch, target);
@@ -61,6 +64,7 @@ export function startStoredLaunch(
 					agentConfigId: launch.agentConfigId,
 					modelId: launch.modelId,
 					effortId: launch.effortId,
+					...(launch.modeId ? { modeId: launch.modeId } : {}),
 					terminalId: launchId,
 					reuseLaunchChat: true,
 				})

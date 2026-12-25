@@ -1580,11 +1580,14 @@ export class AcpAdapter implements HarnessAdapter {
 				this.options.fixedMode &&
 				startOptions.modeId &&
 				startOptions.modeId !== AGENT_DEFAULT_MODE &&
-				this.modeId &&
-				this.modeId !== startOptions.modeId
+				(!resumed
+					? this.modeId !== startOptions.modeId
+					: Boolean(this.modeId && this.modeId !== startOptions.modeId))
 			) {
 				throw new Error(
-					`Agent started in mode "${this.modeId}" instead of requested mode "${startOptions.modeId}".`,
+					this.modeId
+						? `Agent started in mode "${this.modeId}" instead of requested mode "${startOptions.modeId}".`
+						: `Agent did not confirm requested mode "${startOptions.modeId}".`,
 				);
 			}
 			this.applyStartSelections(

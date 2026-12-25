@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import {
@@ -68,16 +69,56 @@ export function chatAgentCommand(
 	return harness === "claude-code" ? (claudeSdkBinary ?? command) : command;
 }
 
-const cache = new Map<string, { at: number; version: string | null }>();
+type ExecutableStamp = {
+	mtimeMs: number;
+	size: number;
+	ino: number;
+};
+
+type CachedProbe = ExecutableStamp & {
+	at: number;
+	version: string;
+};
+
+const cache = new Map<string, CachedProbe>();
+
+function executableStamp(command: string): ExecutableStamp | null {
+	try {
+		const info = statSync(command);
+		return { mtimeMs: info.mtimeMs, size: info.size, ino: info.ino };
+	} catch {
+		return null;
+	}
+}
+
+function cacheKey(
+	command: string,
+	verify?: { args: string[]; match: RegExp },
+): string {
+	return verify
+		? `${command}\0${verify.args.join("\0")}\0${verify.match.source}/${verify.match.flags}`
+		: command;
+}
 
 async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
 	verify?: { args: string[]; match: RegExp; timeoutMs?: number },
 	signal?: AbortSignal,
-): Promise<string | null> {
-	const hit = cache.get(command);
-	if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.version;
+): Promise<{ version: string | null; stamp: ExecutableStamp | null }> {
+	const key = cacheKey(command, verify);
+	const stamp = executableStamp(command);
+	const hit = cache.get(key);
+	if (
+		hit &&
+		stamp &&
+		Date.now() - hit.at < CACHE_TTL_MS &&
+		hit.mtimeMs === stamp.mtimeMs &&
+		hit.size === stamp.size &&
+		hit.ino === stamp.ino
+	) {
+		return { version: hit.version, stamp };
+	}
 	let version: string | null = null;
 	try {
 		const { stdout, stderr } = await execFileAsync(command, ["--version"], {
@@ -87,7 +128,7 @@ async function probeVersion(
 		});
 		version = parseAgentVersion(stdout) ?? parseAgentVersion(stderr);
 	} catch {
-		return null;
+		return { version: null, stamp };
 	}
 	if (version && verify) {
 		try {
@@ -97,7 +138,7 @@ async function probeVersion(
 				signal,
 			});
 			if (!verify.match.test(`${probe.stdout}\n${probe.stderr}`)) {
-				return null;
+				return { version: null, stamp };
 			}
 		} catch (error) {
 			const execError = error as NodeJS.ErrnoException & {
@@ -118,11 +159,11 @@ async function probeVersion(
 					`${execError.stdout ?? ""}\n${execError.stderr ?? ""}`,
 				)
 			) {
-				return null;
+				return { version: null, stamp };
 			}
 		}
 	}
-	return version;
+	return { version, stamp: executableStamp(command) ?? stamp };
 }
 
 export function clearAgentCliCache(): void {
@@ -165,7 +206,7 @@ export async function resolveAgentCli(options: {
 	const env = await options.env();
 	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
-	const found = await probeVersion(
+	const { version: found, stamp } = await probeVersion(
 		command,
 		env,
 		options.verify,
@@ -180,6 +221,12 @@ export async function resolveAgentCli(options: {
 	}
 	// Only a usable version is kept: the app can install or update the agent
 	// a moment later, and Try again must see it.
-	cache.set(command, { at: Date.now(), version: found });
+	if (stamp) {
+		cache.set(cacheKey(command, options.verify), {
+			at: Date.now(),
+			version: found,
+			...stamp,
+		});
+	}
 	return { command, env, version: found };
 }

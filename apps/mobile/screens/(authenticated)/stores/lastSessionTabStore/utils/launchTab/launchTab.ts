@@ -12,6 +12,7 @@ export interface StoredLaunch {
 	agentConfigId: string | undefined;
 	modelId: string | undefined;
 	effortId?: string;
+	modeId?: string;
 	startedAt: number;
 }
 

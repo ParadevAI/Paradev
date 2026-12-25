@@ -4,4 +4,5 @@ export {
 	canFallbackToTerminal,
 	hostChatSupportQueryKey,
 	hostChatsWith,
+	rememberedStartMode,
 } from "./hostChatsWith";

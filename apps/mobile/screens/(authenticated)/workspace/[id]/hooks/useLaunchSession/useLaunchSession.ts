@@ -7,16 +7,22 @@ import { useSession } from "@/lib/auth/client";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
+import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import {
 	useResolveAcpChatEnabled,
 	userSettingsKey,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
-import { currentAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import {
+	agentLaunchPresetId,
+	currentAgentLaunchPreferences,
+} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
 import {
 	askHostChatSupport,
+	canFallbackToTerminal,
 	hostChatsWith,
+	rememberedStartMode,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
@@ -66,8 +72,13 @@ export function useLaunchSession({
 			const candidateHarness = chat
 				? acpHarnessForPreset(preset?.presetId)
 				: undefined;
+			const launchPresetId = preset ? agentLaunchPresetId(preset) : undefined;
+			const modeId = rememberedStartMode(
+				launchPresetId,
+				useNewSessionPreferencesStore.getState().modeByAgent,
+			);
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
-			const chatHarness =
+			const hostSupportsChat =
 				candidateHarness &&
 				preset &&
 				(!client ||
@@ -75,9 +86,18 @@ export function useLaunchSession({
 					(await hostChatsWith(
 						preset.id,
 						askHostChatSupport(queryClient, hostUrl, client),
-					)))
-					? candidateHarness
-					: undefined;
+					)));
+			if (
+				candidateHarness &&
+				launchPresetId &&
+				!hostSupportsChat &&
+				!canFallbackToTerminal(launchPresetId, modeId)
+			) {
+				throw new Error(
+					`${launchPresetId} chat mode "${modeId}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+				);
+			}
+			const chatHarness = hostSupportsChat ? candidateHarness : undefined;
 			const launchFor = currentAgentLaunchPreferences;
 			let launched: LaunchedSession;
 			if (preset === null) {
@@ -91,6 +111,7 @@ export function useLaunchSession({
 					workspaceId,
 					harness: chatHarness,
 					agentConfigId: preset.id,
+					modeId,
 					launch: launchFor(preset),
 					boxUrl: () =>
 						cloudId

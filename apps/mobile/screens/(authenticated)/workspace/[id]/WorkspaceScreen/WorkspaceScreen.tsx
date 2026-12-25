@@ -121,7 +121,9 @@ import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/termi
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
 import {
 	askHostChatSupport,
+	canFallbackToTerminal,
 	hostChatsWith,
+	rememberedStartMode,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
@@ -1144,10 +1146,15 @@ export function WorkspaceScreen() {
 					(config) => config.presetId === presetForAnyHarness(harness),
 				);
 			const prefs = useNewSessionPreferencesStore.getState();
+			const modeId = rememberedStartMode(
+				preset ? agentLaunchPresetId(preset) : presetForAnyHarness(harness),
+				prefs.modeByAgent,
+			);
 			const launchId = startAgentChat({
 				workspaceId: id,
 				harness,
 				agentConfigId: preset?.id ?? agentConfigId,
+				modeId,
 				launch: preset
 					? resolveAgentLaunchPreferences({
 							presetId: agentLaunchPresetId(preset),
@@ -1456,25 +1463,38 @@ export function WorkspaceScreen() {
 						configs.find((config) => config.presetId === prefs.agentId) ??
 						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
 					const agent = preset?.presetId ?? prefs.agentId;
+					const launchPreset = preset ? agentLaunchPresetId(preset) : agent;
+					const modeId = rememberedStartMode(launchPreset, prefs.modeByAgent);
 					const client = getHostServiceClientByUrl(hostUrl);
-					const chat =
+					const chatRequested =
 						(await resolveAcpChatEnabled()) &&
-						acpHarnessForPreset(agent) !== undefined &&
+						acpHarnessForPreset(agent) !== undefined;
+					const chat =
+						chatRequested &&
 						hostStartsChats(hostVersion) &&
 						(await hostChatsWith(
-							agent,
+							preset?.id ?? agent,
 							askHostChatSupport(queryClient, hostUrl, client),
 						));
+					if (
+						chatRequested &&
+						!chat &&
+						!canFallbackToTerminal(launchPreset, modeId)
+					) {
+						throw new Error(
+							`${launchPreset} chat mode "${modeId}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+						);
+					}
 					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
 					);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
-						agent,
+						agent: preset?.id ?? agent,
 						prompt: text,
 						model: launchModel ?? undefined,
 						effort: launchEffort ?? undefined,
-						...(chat ? { surface: "chat" as const } : {}),
+						...(chat ? { surface: "chat" as const, mode: modeId } : {}),
 					});
 					if (result.chatSessionId)
 						openDesktopChatTab(client, id, result.chatSessionId);

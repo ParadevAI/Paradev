@@ -8103,6 +8103,24 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("fails startup when a fixedMode agent confirms no mode for an explicit request", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		adapter.prompt([{ type: "text", text: "do not run" }]);
+		await flush(20);
+
+		expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+		expect(agent.sent.some((f) => f.method === "session/prompt")).toBe(false);
+
+		await adapter.dispose();
+	});
+
 	const SPEED_TOGGLES = ["Fast mode", "Ultrafast mode"].map((name) => ({
 		id: name.toLowerCase().replace(" ", "-"),
 		name,

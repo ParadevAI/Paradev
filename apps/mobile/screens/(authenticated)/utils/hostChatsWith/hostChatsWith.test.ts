@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { canFallbackToTerminal, hostChatsWith } from "./hostChatsWith";
+import {
+	canFallbackToTerminal,
+	hostChatsWith,
+	rememberedStartMode,
+} from "./hostChatsWith";
 
 const hostWithout =
 	(...missing: string[]) =>
@@ -19,6 +23,21 @@ describe("hostChatsWith", () => {
 	it("keeps the chat when the host times out", async () => {
 		const hung = () => new Promise<{ supported: boolean }>(() => {});
 		expect(await hostChatsWith("fx", hung, 10)).toBe(true);
+	});
+});
+
+describe("rememberedStartMode", () => {
+	it("returns a saved mode supported by the preset", () => {
+		expect(rememberedStartMode("fx", { fx: "ask" })).toBe("ask");
+		expect(rememberedStartMode("fx", { fx: "full-access" })).toBe(
+			"full-access",
+		);
+	});
+
+	it("ignores missing or unknown saved modes", () => {
+		expect(rememberedStartMode("fx", {})).toBeUndefined();
+		expect(rememberedStartMode("fx", { fx: "plan" })).toBeUndefined();
+		expect(rememberedStartMode(undefined, { fx: "ask" })).toBeUndefined();
 	});
 });
 

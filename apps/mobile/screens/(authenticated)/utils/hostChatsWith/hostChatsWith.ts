@@ -38,6 +38,19 @@ export async function hostChatsWith(
 	}
 }
 
+/** Remembered start mode for a preset when it is still one of the preset's chat modes. */
+export function rememberedStartMode(
+	presetId: string | null | undefined,
+	modeByAgent: Record<string, string>,
+): string | undefined {
+	if (!presetId) return undefined;
+	const saved = modeByAgent[presetId];
+	if (!saved) return undefined;
+	return acpStartModes(presetId)?.modes.some(({ id }) => id === saved)
+		? saved
+		: undefined;
+}
+
 /**
  * Terminal presets have no permission modes and skip approvals, so only an unset
  * or full-access mode can fall back to a terminal without widening permissions.
