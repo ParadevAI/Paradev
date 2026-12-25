@@ -639,6 +639,14 @@ describe("settleBoot", () => {
 		});
 	});
 
+	test("the spend cap stops the box the boot runs on, not the workspace's new one", async () => {
+		boot = { ...boot, providerSandboxId: "ws-replaced" };
+		sessionBox = "ws-replaced";
+		renewalAllowed = false;
+		expect(await settleBoot("boot_1")).toBe("stopped");
+		expect(stopped).toEqual(["ws-replaced"]);
+	});
+
 	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
 		session = {
 			...(session as BoxSession),
