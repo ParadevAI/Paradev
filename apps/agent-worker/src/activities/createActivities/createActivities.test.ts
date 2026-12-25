@@ -25,7 +25,6 @@ const withBox: TurnCredentials = {
 	host: { url: "http://host", bearer: "box-secret", workspaceId: "w1" },
 	model: {
 		baseUrl: "http://router",
-		modelId: "",
 		headers: { "x-superset-sandbox-credential": "c" },
 	},
 };
