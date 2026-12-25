@@ -340,6 +340,34 @@ export const ContextTooLong: Story = {
 	decorators: [withActions({ startNewChat: async () => true })],
 };
 
+const recoverConversation = fn(async () => true);
+
+export const LostConversation: Story = {
+	args: { error: { kind: "session_lost", message: "Resource not found" } },
+	decorators: [
+		withActions({
+			continueAfterFailure: recoverConversation,
+			startNewChat: async () => true,
+		}),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const menu = await openMenu(canvasElement);
+		await expect(
+			menu.getByRole("menuitem", { name: "Start a new chat" }),
+		).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("menu")).toBeNull(),
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+		await expect(recoverConversation).toHaveBeenCalledTimes(1);
+		await expect(
+			canvas.getByRole("button", { name: "Continuing…" }),
+		).toBeDisabled();
+	},
+};
+
 export const NewChatFails: Story = {
 	args: { error: { kind: "session_lost", message: "Session not found." } },
 	decorators: [withActions({ startNewChat: async () => false })],

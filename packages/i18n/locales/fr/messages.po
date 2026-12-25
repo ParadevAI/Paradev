@@ -18565,6 +18565,9 @@ msgstr "Réessayez dans quelques secondes ; si le problème persiste, redémarre
 msgid "Retry in a few seconds."
 msgstr "Réessayez dans quelques secondes."
 
+msgid "Retry recovery"
+msgstr "Réessayer la récupération"
+
 msgid "Retrying at {until}"
 msgstr "Nouvelle tentative à {until}"
 

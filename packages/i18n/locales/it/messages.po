@@ -18565,6 +18565,9 @@ msgstr "Riprova tra qualche secondo; se persiste, riavvia Paradev."
 msgid "Retry in a few seconds."
 msgstr "Riprova tra qualche secondo."
 
+msgid "Retry recovery"
+msgstr "Riprova il recupero"
+
 msgid "Retrying at {until}"
 msgstr "Nuovo tentativo alle {until}"
 

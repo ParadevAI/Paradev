@@ -18565,6 +18565,9 @@ msgstr "Birkaç saniye sonra yeniden deneyin; sorun sürerse Paradev'i yeniden b
 msgid "Retry in a few seconds."
 msgstr "Birkaç saniye sonra yeniden deneyin."
 
+msgid "Retry recovery"
+msgstr "Kurtarmayı yeniden dene"
+
 msgid "Retrying at {until}"
 msgstr "{until} saatinde yeniden denenecek"
 

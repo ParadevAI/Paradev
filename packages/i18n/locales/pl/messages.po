@@ -18565,6 +18565,9 @@ msgstr "Ponów za kilka sekund; jeśli problem nie ustąpi, uruchom ponownie Par
 msgid "Retry in a few seconds."
 msgstr "Ponów za kilka sekund."
 
+msgid "Retry recovery"
+msgstr "Ponów odzyskiwanie"
+
 msgid "Retrying at {until}"
 msgstr "Ponowna próba o {until}"
 

@@ -18565,6 +18565,9 @@ msgstr "Thử lại sau vài giây; nếu vẫn lỗi, khởi động lại Para
 msgid "Retry in a few seconds."
 msgstr "Thử lại sau vài giây."
 
+msgid "Retry recovery"
+msgstr "Thử khôi phục lại"
+
 msgid "Retrying at {until}"
 msgstr "Thử lại lúc {until}"
 

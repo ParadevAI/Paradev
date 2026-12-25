@@ -32,7 +32,7 @@ test("a turn the agent did nothing with gives back its prompt as sent, attachmen
 	const groups = [
 		{ turnId: "t1", turn: null, entries: [user, notice] },
 	] as unknown as TurnGroup[];
-	expect(unrunPrompt(groups)).toBe('read this <attachment path="a.ts" />');
+	expect(unrunPrompt(groups)).toEqual(user.item.content);
 });
 
 test("a turn the agent already worked on gives nothing back", () => {

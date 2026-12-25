@@ -18565,6 +18565,9 @@ msgstr "请在几秒后重试；若问题持续，请重启Paradev。"
 msgid "Retry in a few seconds."
 msgstr "请在几秒后重试。"
 
+msgid "Retry recovery"
+msgstr "重试恢复"
+
 msgid "Retrying at {until}"
 msgstr "将于 {until} 重试"
 

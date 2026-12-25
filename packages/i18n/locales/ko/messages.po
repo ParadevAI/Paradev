@@ -18565,6 +18565,9 @@ msgstr "몇 초 후 다시 시도하고, 계속되면 Paradev를 재시작하세
 msgid "Retry in a few seconds."
 msgstr "몇 초 후 다시 시도하세요."
 
+msgid "Retry recovery"
+msgstr "복구 다시 시도"
+
 msgid "Retrying at {until}"
 msgstr "{until}에 다시 시도"
 

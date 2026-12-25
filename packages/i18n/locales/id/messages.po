@@ -18565,6 +18565,9 @@ msgstr "Coba lagi dalam beberapa detik; kalau terus terjadi, mulai ulang Paradev
 msgid "Retry in a few seconds."
 msgstr "Coba lagi dalam beberapa detik."
 
+msgid "Retry recovery"
+msgstr "Coba pulihkan lagi"
+
 msgid "Retrying at {until}"
 msgstr "Dicoba lagi pada {until}"
 

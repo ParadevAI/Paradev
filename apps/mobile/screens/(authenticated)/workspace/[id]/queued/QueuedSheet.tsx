@@ -14,6 +14,7 @@ export function QueuedSheet() {
 		queued,
 		queuePaused,
 		queuePausedByShutdown,
+		queuePausedByRecovery,
 		queuePausedByLimit,
 		queueControls,
 		steerQueued,
@@ -50,6 +51,7 @@ export function QueuedSheet() {
 					}}
 					paused={queuePaused}
 					pausedByShutdown={queuePausedByShutdown}
+					pausedByRecovery={queuePausedByRecovery}
 					pausedByLimit={queuePausedByLimit}
 					prompts={queued}
 				/>

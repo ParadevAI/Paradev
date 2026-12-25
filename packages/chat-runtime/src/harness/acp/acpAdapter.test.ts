@@ -3,6 +3,8 @@ import { spawn } from "node:child_process";
 import type { ChatSelections } from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
+import { createTestRuntime } from "../../testing/testRuntime";
+import { waitFor } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -6161,6 +6163,28 @@ describe("AcpAdapter on protocol v2", () => {
 			await adapter.dispose();
 		});
 
+		it("settles a child approval when the parent loses its session", async () => {
+			const agent = new FakeAcpAgent();
+			agent.holdPrompts = true;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "go" }]);
+			await flush();
+
+			agent.notify("sess-1", announce("child-1"));
+			agent.requestSubagentPermission("child-1", "bash-1", 9101);
+			await flush();
+			agent.failHeldPrompts(-32002, "Resource not found");
+			await flush();
+
+			expect(agent.responseTo(9101)).toBeUndefined();
+			expect(approvalOf(events, "approval:sub:child-1:bash-1")).toMatchObject({
+				status: "stale",
+			});
+			expect(statusOf(events)).toBe("dead");
+			await adapter.dispose();
+		});
+
 		it("keeps a running subagent's approval open when the parent turn ends", async () => {
 			const agent = new FakeAcpAgent();
 			agent.holdPrompts = true;
@@ -8777,6 +8801,100 @@ describe("AcpAdapter when the agent fails", () => {
 		expect(turn?.status).toBe("completed");
 
 		await adapter.dispose();
+	});
+
+	for (const failure of [
+		{
+			code: -32603,
+			message:
+				"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
+			kind: "session_lost",
+		},
+		{ code: -32002, message: "Resource not found", kind: "session_lost" },
+	] as const) {
+		it(`stops the session when the prompt reports ${failure.code} but the ACP process stays up`, async () => {
+			const agent = new FakeAcpAgent();
+			agent.promptFailure = {
+				updates: [],
+				error: { code: failure.code, message: failure.message },
+			};
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "hello" }]);
+			await flush();
+			expect(
+				events.flatMap((event) =>
+					event.kind === "turn" && event.turn.status === "failed"
+						? [event.turn.error]
+						: [],
+				),
+			).toEqual([{ kind: failure.kind, message: failure.message }]);
+			expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+			expect(
+				agent.sent.filter((frame) => frame.method === "session/prompt"),
+			).toHaveLength(1);
+			await adapter.dispose();
+		});
+	}
+
+	it("keeps requiring the saved conversation after a failed resume", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [],
+			error: { code: -32002, message: "Resource not found" },
+		};
+		agent.loadFails = true;
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					"claude-acp",
+					() =>
+						new AcpAdapter({
+							command: "fake",
+							createTransport: (_opts, handlers) => agent.transport(handlers),
+						}),
+				],
+			]),
+		});
+		const open = (replacesSessionId?: string) =>
+			runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "claude-acp",
+				cwd: "/work",
+				...(replacesSessionId
+					? {
+							resume: { harnessSessionId: "sess-1", replacesSessionId },
+						}
+					: {}),
+			}).sessionId;
+		try {
+			const original = open();
+			await waitFor(
+				() => runtime.live.require(original).state.status === "idle",
+			);
+			runtime.live
+				.require(original)
+				.prompt([{ type: "text", text: "hello" }], crypto.randomUUID());
+			await waitFor(
+				() => runtime.live.require(original).state.status === "dead",
+			);
+			await runtime.commands.closeSession({ sessionId: original });
+			for (let attempt = 0; attempt < 2; attempt++) {
+				const id = open(original);
+				expect(id).not.toBe(original);
+				await waitFor(
+					() => runtime.live.require(id).state.status !== "starting",
+				);
+				expect(
+					agent.sent.filter((frame) => frame.method === "session/new"),
+				).toHaveLength(1);
+				expect(runtime.live.require(id).state.status).toBe("dead");
+				await runtime.commands.closeSession({ sessionId: id });
+			}
+		} finally {
+			await runtime.dispose();
+		}
 	});
 
 	it("fails the running turn when the agent exits mid-turn", async () => {

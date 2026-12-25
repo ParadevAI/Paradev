@@ -18565,6 +18565,9 @@ msgstr "Zkuste to znovu za pár sekund; pokud potíže přetrvávají, restartuj
 msgid "Retry in a few seconds."
 msgstr "Zkuste to znovu za pár sekund."
 
+msgid "Retry recovery"
+msgstr "Zkusit obnovení znovu"
+
 msgid "Retrying at {until}"
 msgstr "Další pokus v {until}"
 

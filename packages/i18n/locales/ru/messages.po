@@ -18565,6 +18565,9 @@ msgstr "Повторите через несколько секунд; если 
 msgid "Retry in a few seconds."
 msgstr "Повторите через несколько секунд."
 
+msgid "Retry recovery"
+msgstr "Повторить восстановление"
+
 msgid "Retrying at {until}"
 msgstr "Повтор в {until}"
 

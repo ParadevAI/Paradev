@@ -34,6 +34,7 @@ import {
 	AGENT_DEFAULT_MODE,
 	isHiddenText,
 	isUsageLimitMessage,
+	sessionFailureKind,
 } from "@superset/chat/protocol";
 import { z } from "zod";
 import { attachedFilesBlock } from "../attachedFiles";
@@ -703,6 +704,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	prompt(content: UserContent[]): void {
+		if (this.dead || this.disposed) return;
 		if (this.signedOut) {
 			this.failSignedOutTurn(this.signedOut);
 			return;
@@ -1450,7 +1452,11 @@ export class AcpAdapter implements HarnessAdapter {
 						}
 						forkedFrom = providerChange;
 						resumed = true;
-					} else if (startOptions.fork || !sessionMissing(loadError)) {
+					} else if (
+						startOptions.fork ||
+						startOptions.resume?.requireHistory ||
+						!sessionMissing(loadError)
+					) {
 						// A session that was started but never prompted has no transcript,
 						// so the agent answers "not found". Any other failure keeps the
 						// conversation, and a new session would hide it from the agent.
@@ -1497,10 +1503,7 @@ export class AcpAdapter implements HarnessAdapter {
 			if (!this.sessionId) {
 				this.emitNotice("error", "acp agent returned no session id");
 				this.failEarlyTurn("acp agent returned no session id");
-				this.dead = true;
-				this.emitSession({ status: "dead" });
-				this.queue.close();
-				this.closeAfterFailure();
+				this.stopFailedSession();
 				return;
 			}
 
@@ -1555,10 +1558,7 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			this.emitNotice("error", this.withStderr(this.authAwareMessage(error)));
 			this.failEarlyTurn(error);
-			this.dead = true;
-			this.emitSession({ status: "dead" });
-			this.queue.close();
-			this.closeAfterFailure();
+			this.stopFailedSession();
 		}
 	}
 
@@ -1783,6 +1783,10 @@ export class AcpAdapter implements HarnessAdapter {
 			completedAtMs: this.now(),
 		});
 		this.emitNotice("error", error.message);
+		if (sessionFailureKind(error)) {
+			this.stopFailedSession();
+			return;
+		}
 		this.emitSession({ status: this.statusAfterApprovals() });
 	}
 
@@ -3288,8 +3292,7 @@ export class AcpAdapter implements HarnessAdapter {
 		return blocks;
 	}
 
-	private handleExit(code: number | null): void {
-		if (this.disposed || this.dead) return;
+	private settleAgentWork(): void {
 		this.dead = true;
 		this.stalePendingApprovals();
 		for (const sessionId of [...this.subagents.keys()]) {
@@ -3297,6 +3300,11 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		this.backgroundTasks.clear();
 		this.endCompactions();
+	}
+
+	private handleExit(code: number | null): void {
+		if (this.disposed || this.dead) return;
+		this.settleAgentWork();
 		const message = `acp agent exited (code ${code ?? "null"})`;
 		if (this.stderrTail) console.warn(`[acp] ${message}\n${this.stderrTail}`);
 		if (this.currentTurn?.status === "running") {
@@ -3314,7 +3322,10 @@ export class AcpAdapter implements HarnessAdapter {
 		this.queue.close();
 	}
 
-	private closeAfterFailure(): void {
+	private stopFailedSession(): void {
+		this.settleAgentWork();
+		this.emitSession({ status: "dead" });
+		this.queue.close();
 		this.client
 			?.close()
 			.catch((error) => console.warn("[acp] could not close the agent", error));

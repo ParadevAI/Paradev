@@ -22,6 +22,16 @@ export type TurnGroup = {
 	entries: TimelineEntry[];
 };
 
+export function unansweredMessage(group?: TurnGroup): UserMessage | undefined {
+	let prompt: UserMessage | undefined;
+	for (const entry of group?.entries ?? []) {
+		if (entry.kind !== "item") return undefined;
+		if (entry.item.kind === "user_message") prompt = entry.item as UserMessage;
+		else if (entry.item.kind !== "notice") return undefined;
+	}
+	return prompt;
+}
+
 function byStartThenId(a: Item, b: Item): number {
 	if (a.startedAtMs !== b.startedAtMs) return a.startedAtMs - b.startedAtMs;
 	return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
