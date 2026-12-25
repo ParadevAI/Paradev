@@ -468,6 +468,10 @@ export type AcpElicitationProperty = z.infer<
 >;
 
 export const acpCreateElicitationParamsSchema = z.looseObject({
+	_meta: z
+		.object({ codex: z.object({ delivery: z.literal("async") }) })
+		.optional()
+		.catch(undefined),
 	sessionId: z.string().min(1).optional(),
 	mode: z.string().optional(),
 	message: z.string(),

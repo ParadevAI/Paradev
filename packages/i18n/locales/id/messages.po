@@ -11291,6 +11291,9 @@ msgstr "Input Group"
 msgid "Input OTP"
 msgstr "Input OTP"
 
+msgid "Input requested"
+msgstr "Masukan diminta"
+
 msgid "input, cache and output tokens"
 msgstr "token input, cache, dan output"
 

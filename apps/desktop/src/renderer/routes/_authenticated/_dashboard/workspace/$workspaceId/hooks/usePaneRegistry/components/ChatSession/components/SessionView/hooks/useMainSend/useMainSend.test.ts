@@ -30,6 +30,10 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 		useMainSend({
 			approvals: [
 				approval("approval:main"),
+				{
+					...approval("question"),
+					form: { message: "Which color?", fields: [], nonBlocking: true },
+				},
 				approval("approval:sub", "subagent:c1"),
 			],
 			holdPrompt: undefined,
@@ -53,13 +57,17 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 	expect(sendPrompt).toHaveBeenCalledTimes(1);
 });
 
-function sentWith(softSteer: boolean, steer: boolean) {
+function sentWith(
+	softSteer: boolean,
+	steer: boolean,
+	approvals: ApprovalRequest[] = [],
+) {
 	const sendPrompt = mock(
 		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
 	);
 	const { result } = renderHook(() =>
 		useMainSend({
-			approvals: [],
+			approvals,
 			holdPrompt: undefined,
 			loaded: true,
 			onAnswerFailed: () => {},
@@ -81,4 +89,15 @@ test("a steer is soft when steering is the default, and hard when asked for by h
 	expect(sentWith(true, false)).toBeUndefined();
 	expect(sentWith(false, true)).toEqual({ expectedTurnId: "t1" });
 	expect(sentWith(false, false)).toBeUndefined();
+});
+
+test("a new prompt queues normally while Codex has an async question open", () => {
+	expect(
+		sentWith(false, false, [
+			{
+				...approval("q1"),
+				form: { message: "Which color?", fields: [], nonBlocking: true },
+			},
+		]),
+	).toBeUndefined();
 });

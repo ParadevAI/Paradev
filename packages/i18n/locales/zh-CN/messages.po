@@ -11291,6 +11291,9 @@ msgstr "输入框组"
 msgid "Input OTP"
 msgstr "验证码输入框"
 
+msgid "Input requested"
+msgstr "已请求回复"
+
 msgid "input, cache and output tokens"
 msgstr "输入、缓存和输出token"
 

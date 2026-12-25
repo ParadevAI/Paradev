@@ -11291,6 +11291,9 @@ msgstr "Input Group"
 msgid "Input OTP"
 msgstr "Input OTP"
 
+msgid "Input requested"
+msgstr "Đã yêu cầu phản hồi"
+
 msgid "input, cache and output tokens"
 msgstr "token đầu vào, cache và đầu ra"
 

@@ -329,7 +329,7 @@ describe("deriveChildrenByParent", () => {
 });
 
 describe("derivePendingApprovals", () => {
-	test("returns only pending approvals in order", () => {
+	test("returns pending approvals in order with blocking requests first", () => {
 		seq = 0;
 		const approval = (
 			id: string,
@@ -344,6 +344,13 @@ describe("derivePendingApprovals", () => {
 			startedAtMs,
 		});
 		const snapshot = reduceMany(emptySnapshot(), [
+			env(
+				{
+					...approval("q", "pending", 0),
+					form: { message: "Which color?", fields: [], nonBlocking: true },
+				},
+				"t1",
+			),
 			env(approval("a2", "pending", 2), "t1"),
 			env(approval("a1", "pending", 1), "t1"),
 			env(approval("a3", "answered", 3), "t1"),
@@ -351,6 +358,7 @@ describe("derivePendingApprovals", () => {
 		expect(derivePendingApprovals(snapshot).map((a) => a.id)).toEqual([
 			"a1",
 			"a2",
+			"q",
 		]);
 	});
 });

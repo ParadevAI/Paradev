@@ -2579,6 +2579,7 @@ describe("AcpAdapter", () => {
 		await flush();
 
 		const approval = itemsOf(events).find((i) => i.kind === "approval_request");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
 		expect(approval).toMatchObject({
 			targetItemId: "tc-ask",
 			form: {
@@ -2609,6 +2610,68 @@ describe("AcpAdapter", () => {
 			content: { question_0: "Redis" },
 		});
 
+		await adapter.dispose();
+	});
+
+	it("keeps working while a Codex async question is open and forwards the answer", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+
+		const requestId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+			requestedSchema: { properties: { database: { type: "string" } } },
+		});
+		agent.notify("sess-1", { sessionUpdate: "state_update", state: "running" });
+		await flush();
+
+		const question = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(question).toMatchObject({
+			status: "pending",
+			form: { nonBlocking: true },
+		});
+		expect(sessionsOf(events).map((s) => s.status)).not.toContain(
+			"awaiting_input",
+		);
+		expect(agent.responseTo(requestId)).toBeUndefined();
+
+		adapter.respondToApproval(question?.id ?? "", {
+			type: "form",
+			values: { database: "Redis" },
+		});
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: { database: "Redis" },
+		});
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		await adapter.dispose();
+	});
+
+	it("a blocking request takes priority until cancelled while an async question stays open", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		const permissionId = agent.requestPermission("sess-1", "tc-1");
+		const questionId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		agent.cancelRequest(permissionId);
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		expect(agent.responseTo(questionId)).toBeUndefined();
 		await adapter.dispose();
 	});
 

@@ -11291,6 +11291,9 @@ msgstr "Input Group"
 msgid "Input OTP"
 msgstr "Input OTP"
 
+msgid "Input requested"
+msgstr "回答をリクエスト中"
+
 msgid "input, cache and output tokens"
 msgstr "入力・キャッシュ・出力トークン"
 

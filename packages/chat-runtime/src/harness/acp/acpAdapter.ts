@@ -3,6 +3,7 @@ import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	type ChatSelections,
+	isBlockingApproval,
 	isToggleOption,
 	type SelectionCategory,
 	SPEED_CATEGORY,
@@ -2154,7 +2155,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const status = SESSION_STATUS_BY_ACP_STATE[parsed.data.state];
 		if (!status) return;
 		this.emitSession({
-			status: this.pendingApprovals.size > 0 ? "awaiting_input" : status,
+			status: this.hasBlockingApproval() ? "awaiting_input" : status,
 		});
 	}
 
@@ -3083,7 +3084,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private raiseApproval(pending: PendingApproval): void {
 		this.pendingApprovals.set(pending.item.id, pending);
 		this.emitItem(pending.item, pending.turnId);
-		this.emitSession({ status: "awaiting_input" });
+		if (isBlockingApproval(pending.item))
+			this.emitSession({ status: "awaiting_input" });
 	}
 
 	private sendCustomAnswer(): void {
@@ -3147,6 +3149,9 @@ export class AcpAdapter implements HarnessAdapter {
 			startedAtMs: this.nextStartMs(),
 			form: {
 				message: parsed.data.message,
+				...(parsed.data._meta?.codex.delivery === "async"
+					? { nonBlocking: true }
+					: {}),
 				fields: Object.entries(properties).map(([id, property]) =>
 					formField(id, property, required.has(id)),
 				),
@@ -3385,8 +3390,15 @@ export class AcpAdapter implements HarnessAdapter {
 			this.emitSession({ status: this.statusAfterApprovals() });
 	}
 
+	private hasBlockingApproval(): boolean {
+		for (const { item } of this.pendingApprovals.values()) {
+			if (isBlockingApproval(item)) return true;
+		}
+		return false;
+	}
+
 	private statusAfterApprovals(): SessionState["status"] {
-		if (this.pendingApprovals.size > 0) return "awaiting_input";
+		if (this.hasBlockingApproval()) return "awaiting_input";
 		return this.currentTurn?.status === "running" && !this.awaitingBackground
 			? "running"
 			: "idle";
@@ -3425,7 +3437,7 @@ export class AcpAdapter implements HarnessAdapter {
 				pending.turnId,
 			);
 		}
-		if (dropped && this.pendingApprovals.size === 0) {
+		if (dropped && !this.hasBlockingApproval()) {
 			this.emitSession({ status: this.statusAfterApprovals() });
 		}
 	}

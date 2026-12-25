@@ -11291,6 +11291,9 @@ msgstr "Skupina vstupů"
 msgid "Input OTP"
 msgstr "Vstup OTP"
 
+msgid "Input requested"
+msgstr "Vyžádána odpověď"
+
 msgid "input, cache and output tokens"
 msgstr "vstupní tokeny, tokeny cache a výstupní tokeny"
 

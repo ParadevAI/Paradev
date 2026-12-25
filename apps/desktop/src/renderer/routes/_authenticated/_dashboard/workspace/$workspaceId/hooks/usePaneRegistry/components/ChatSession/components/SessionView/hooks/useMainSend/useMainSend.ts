@@ -1,5 +1,6 @@
 import {
 	composerAnswer,
+	isBlockingApproval,
 	type PromptSteer,
 	promptSteer,
 } from "@superset/chat/core";
@@ -48,7 +49,10 @@ export function useMainSend({
 			onUserPrompt?.();
 			if (holdPrompt) return holdPrompt(content);
 			const pending = loaded
-				? approvals.filter((approval) => !approval.parentItemId)
+				? approvals.filter(
+						(approval) =>
+							!approval.parentItemId && isBlockingApproval(approval),
+					)
 				: [];
 			const [question] = pending;
 			const answer =

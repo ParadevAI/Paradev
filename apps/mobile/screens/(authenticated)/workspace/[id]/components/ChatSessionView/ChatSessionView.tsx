@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	composerAnswer,
+	isBlockingApproval,
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
@@ -477,7 +478,10 @@ export const ChatSessionView = forwardRef<
 					})),
 				];
 				const pending = loaded
-					? approvals.filter((approval) => !approval.parentItemId)
+					? approvals.filter(
+							(approval) =>
+								!approval.parentItemId && isBlockingApproval(approval),
+						)
 					: [];
 				const [question] = pending;
 				const answer =

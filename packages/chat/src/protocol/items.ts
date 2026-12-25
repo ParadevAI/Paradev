@@ -260,7 +260,11 @@ export const approvalRequestSchema = z.looseObject({
 		)
 		.optional(),
 	form: z
-		.looseObject({ message: z.string(), fields: z.array(formFieldSchema) })
+		.looseObject({
+			message: z.string(),
+			fields: z.array(formFieldSchema),
+			nonBlocking: z.boolean().optional(),
+		})
 		.optional(),
 	link: z.looseObject({ url: z.string() }).optional(),
 	status: z.enum(["pending", "answered", "stale"]),

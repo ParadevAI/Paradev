@@ -112,7 +112,7 @@ export function TurnGroupSection({
 					startedAtMs={row.startedAtMs}
 					stopped={row.stopped}
 					thinkingSinceMs={row.thinkingSinceMs}
-					waiting={row.waiting}
+					inputState={row.inputState}
 				/>
 			);
 		case "item": {

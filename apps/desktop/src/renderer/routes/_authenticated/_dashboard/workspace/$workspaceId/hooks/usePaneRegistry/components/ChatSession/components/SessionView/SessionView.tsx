@@ -3,6 +3,7 @@ import type { SessionClient } from "@superset/chat/client";
 import {
 	deriveQueuedPrompts,
 	runningTurnId as findRunningTurnId,
+	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
@@ -772,7 +773,7 @@ export function SessionView({
 			? setupNotice(workspaceEnvironment, authSession?.user?.id, {
 					targetEnvironmentId: setupEnvironment,
 					turnRunning: runningTurnId !== null,
-					waitsForUser: approvals.length > 0,
+					waitsForUser: approvals.some(isBlockingApproval),
 					hasMessages:
 						!loaded || timeline.length > 0 || transcriptOutbox.length > 0,
 				})

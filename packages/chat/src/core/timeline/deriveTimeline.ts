@@ -225,12 +225,22 @@ export function derivePendingApprovals(
 ): ApprovalRequest[] {
 	const pending: ApprovalRequest[] = [];
 	for (const { item } of snapshot.items.values())
-		if (isPendingApproval(item)) pending.push(item as ApprovalRequest);
-	pending.sort(byStartThenId);
+		if (isPendingApproval(item)) pending.push(item);
+	pending.sort(
+		(a, b) =>
+			Number(isBlockingApproval(b)) - Number(isBlockingApproval(a)) ||
+			byStartThenId(a, b),
+	);
 	return pending;
 }
 
-export function isPendingApproval(item: Item): boolean {
+export function isBlockingApproval(approval: ApprovalRequest): boolean {
+	return approval.form?.nonBlocking !== true;
+}
+
+export function isPendingApproval(
+	item: Item,
+): item is ApprovalRequest & { status: "pending" } {
 	return (
 		item.kind === "approval_request" &&
 		(item as ApprovalRequest).status === "pending"
