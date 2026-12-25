@@ -4266,8 +4266,8 @@ msgstr "作者: {author} · 投稿者: {submittedBy} · 追加日: {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "許可すると、このアプリケーションはその利用規約とプライバシーポリシーに従ってあなたのデータにアクセスできるようになります。"
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "続行をクリックすると、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意したことになります。"
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "続行すると、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意したことになります。"
 
 msgid "By day"
 msgstr "日別"
@@ -6932,6 +6932,9 @@ msgstr "メッセージを送信できませんでした。入力欄に戻しま
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "このコンピュータで {name} を設定できませんでした。"
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "ログインできませんでした。Safari または Chrome でもう一度お試しください。"
 
 msgid "Couldn't stage changes"
 msgstr "変更をステージできませんでした"

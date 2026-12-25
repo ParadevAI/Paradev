@@ -4266,8 +4266,8 @@ msgstr "作者{author} · 由{submittedBy}提交 · 收录于{addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "授权即表示你允许该应用按照其服务条款和隐私政策访问你的数据。"
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "点击继续即表示你同意我们的<0>服务条款</0>和<1>隐私政策</1>。"
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "继续即表示你同意我们的<0>服务条款</0>和<1>隐私政策</1>。"
 
 msgid "By day"
 msgstr "按天"
@@ -6932,6 +6932,9 @@ msgstr "无法发送你的消息。消息已放回输入框。"
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "无法在这台电脑上设置 {name}。"
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "登录失败。请在 Safari 或 Chrome 中重试。"
 
 msgid "Couldn't stage changes"
 msgstr "无法暂存更改"

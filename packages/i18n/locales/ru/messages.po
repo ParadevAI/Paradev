@@ -4266,8 +4266,8 @@ msgstr "автор {author} · прислал {submittedBy} · добавлен�
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Авторизуя, вы разрешаете этому приложению доступ к вашим данным согласно его условиям использования и политике конфиденциальности."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Нажимая «Продолжить», вы соглашаетесь с <0>Условиями использования</0> и <1>Политикой конфиденциальности</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Продолжая, вы соглашаетесь с <0>Условиями использования</0> и <1>Политикой конфиденциальности</1>."
 
 msgid "By day"
 msgstr "По дням"
@@ -6932,6 +6932,9 @@ msgstr "Не удалось отправить сообщение. Оно сно
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Не удалось настроить {name} на этом компьютере."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Не удалось войти. Повторите попытку в Safari или Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Не удалось проиндексировать изменения"

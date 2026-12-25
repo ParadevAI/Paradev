@@ -4266,8 +4266,8 @@ msgstr "by {author} · submitted by {submittedBy} · added {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
 
 msgid "By day"
 msgstr "By day"
@@ -6932,6 +6932,9 @@ msgstr "Couldn't send your message. It's back in the composer."
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Couldn't set up {name} on this computer."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Couldn’t sign in. Please try again in Safari or Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Couldn't stage changes"

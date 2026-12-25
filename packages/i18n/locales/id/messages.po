@@ -4266,8 +4266,8 @@ msgstr "oleh {author} · dikirim oleh {submittedBy} · ditambahkan {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Dengan memberi otorisasi, Anda mengizinkan aplikasi ini mengakses data Anda sesuai ketentuan layanan dan kebijakan privasinya."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Dengan mengklik lanjutkan, Anda menyetujui <0>Ketentuan Layanan</0> dan <1>Kebijakan Privasi</1> kami."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Dengan melanjutkan, Anda menyetujui <0>Ketentuan Layanan</0> dan <1>Kebijakan Privasi</1> kami."
 
 msgid "By day"
 msgstr "Per hari"
@@ -6932,6 +6932,9 @@ msgstr "Pesan Anda tidak dapat dikirim. Pesan sudah kembali di kolom penulisan."
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "Tidak dapat mengatur {name} di komputer ini."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Gagal masuk. Coba lagi di Safari atau Chrome."
 
 msgid "Couldn't stage changes"
 msgstr "Tidak bisa men-stage perubahan"

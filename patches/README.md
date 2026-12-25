@@ -550,6 +550,23 @@ diagnostic and changes no codegen: the package uses no Swift-6-only syntax.
 **Guard:** `apps/mobile/expo-observe-swift-version-patch.test.ts`. Check
 whether upstream relaxed the podspec before re-applying after an SDK bump.
 
+## expo-web-browser (`expo-web-browser@<version>.patch`)
+
+**Why:** `ASWebAuthenticationSession` calls its completion handler before its
+browser has closed. Upstream releases the session in that handler, and UIKit
+then releases it again when the close animation ends, which crashes the app
+([FB12132525](https://openradar.appspot.com/FB12132525)).
+[AppAuth](https://github.com/openid/AppAuth-iOS/pull/985) fixed the same crash.
+
+**What it changes** (`ios/WebAuthSession.swift`): `finish` no longer clears
+`authSession`. The module holds the finished session until the next sign-in
+replaces it. `dismissAuthSession` still releases it at once; the app does not
+call that on iOS.
+
+**Guard test:** `apps/mobile/expo-web-browser-session-patch.test.ts`.
+
+**Removing:** drop the patch when upstream keeps the session after `finish`.
+
 ## @better-auth/oauth-provider (`@better-auth%2Foauth-provider@<version>.patch`)
 
 **Why:** the token endpoint rotates the refresh token on every refresh. When a

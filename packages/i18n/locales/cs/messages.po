@@ -4266,8 +4266,8 @@ msgstr "autor: {author} · odeslal: {submittedBy} · přidáno {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Autorizací umožníte této aplikaci přístup k vašim datům podle jejích podmínek služby a zásad ochrany soukromí."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Kliknutím na Pokračovat souhlasíte s <0>podmínkami služby</0> a <1>zásadami ochrany soukromí</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Pokračováním souhlasíte s <0>podmínkami služby</0> a <1>zásadami ochrany soukromí</1>."
 
 msgid "By day"
 msgstr "Podle dnů"
@@ -6932,6 +6932,9 @@ msgstr "Zprávu se nepodařilo odeslat. Je zpět v poli pro psaní."
 
 msgid "Couldn't set up {name} on this computer."
 msgstr "{name} se na tomto počítači nepodařilo nastavit."
+
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Přihlášení se nezdařilo. Zkuste to znovu v Safari nebo Chromu."
 
 msgid "Couldn't stage changes"
 msgstr "Nepodařilo se připravit změny"
