@@ -71,9 +71,12 @@ export const agentsModels = defineOperation({
 			models: catalog.models.map((model) => ({
 				id: model.id,
 				label: model.label,
-				efforts: getAgentEfforts(presetId, model.id, model.efforts).map(
-					(effort) => effort.id,
-				),
+				efforts:
+					model.efforts?.length === 0
+						? []
+						: getAgentEfforts(presetId, model.id, model.efforts).map(
+								(effort) => effort.id,
+							),
 			})),
 		};
 	},

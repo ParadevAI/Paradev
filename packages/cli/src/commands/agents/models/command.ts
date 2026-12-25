@@ -31,6 +31,7 @@ export default command({
 			})),
 			["id", "label", "efforts"],
 			["MODEL", "LABEL", "EFFORTS"],
+			[Number.MAX_SAFE_INTEGER, 60, Number.MAX_SAFE_INTEGER],
 		);
 		if (output.availability === "reported") return rows;
 		return `${rows}\n\n${output.agent} did not report its models, so this is Paradev's bundled list and may not match what the agent accepts.`;

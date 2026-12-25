@@ -22,6 +22,7 @@ function setup(experimentalChat: boolean) {
 			models: [
 				{ id: "opus", label: "Opus" },
 				{ id: "haiku", label: "Haiku", efforts: [{ id: "low", label: "Low" }] },
+				{ id: "mini", label: "Mini", efforts: [] },
 			],
 		};
 	});
@@ -34,7 +35,7 @@ function setup(experimentalChat: boolean) {
 	return { ctx, modelsInput: () => modelsInput };
 }
 
-test("lists reported efforts, else the preset's bundled efforts", async () => {
+test("lists reported efforts, even none, else the preset's bundled efforts", async () => {
 	const { ctx } = setup(false);
 
 	const output = await agentsModels.run(
@@ -54,6 +55,7 @@ test("lists reported efforts, else the preset's bundled efforts", async () => {
 				efforts: ["low", "medium", "high", "xhigh", "max"],
 			},
 			{ id: "haiku", label: "Haiku", efforts: ["low"] },
+			{ id: "mini", label: "Mini", efforts: [] },
 		],
 	});
 });
@@ -95,8 +97,9 @@ test("reads efforts as the agent a custom chat instance launches", async () => {
 	expect(chat.models.map((model) => model.efforts)).toEqual([
 		["low", "medium", "high", "xhigh", "max"],
 		["low"],
+		[],
 	]);
-	expect(terminal.models.map((model) => model.efforts)).toEqual([[], []]);
+	expect(terminal.models.map((model) => model.efforts)).toEqual([[], [], []]);
 });
 
 test("rejects an agent the host has not configured", async () => {
