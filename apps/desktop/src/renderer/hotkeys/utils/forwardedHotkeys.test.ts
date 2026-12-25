@@ -111,6 +111,7 @@ describe("forwardedHotkeys", () => {
 		"FOCUS_PANE_RIGHT",
 		"FOCUS_PANE_UP",
 		"FOCUS_PANE_DOWN",
+		"TOGGLE_PIN_WORKSPACE",
 	] as const)("forwards %s when the user assigns it", (id) => {
 		useHotkeyOverridesStore.getState().setOverride(id, "alt+x");
 		expect(getForwardableChords()).toContain("alt+x");

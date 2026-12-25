@@ -16444,6 +16444,9 @@ msgstr "{name} 고정"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "페이지에 피드백을 남기면 에이전트가 변경합니다."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "사이드바에서 현재 워크스페이스를 고정하거나 고정 해제합니다"
+
 msgid "Pin selected workspaces"
 msgstr "선택한 워크스페이스 고정"
 
@@ -23118,6 +23121,9 @@ msgstr "기울임꼴 토글"
 
 msgid "Toggle left sidebar"
 msgstr "왼쪽 사이드바 토글"
+
+msgid "Toggle Pin Workspace"
+msgstr "워크스페이스 고정 전환"
 
 msgid "Toggle plan"
 msgstr "플랜 전환"

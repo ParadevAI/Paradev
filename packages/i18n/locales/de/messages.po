@@ -16444,6 +16444,9 @@ msgstr "{name} anheften"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Feedback an eine Seite heften und den Agenten die Änderung machen lassen."
 
+msgid "Pin or unpin the current workspace in the sidebar"
+msgstr "Aktuellen Arbeitsbereich in der Seitenleiste anheften oder lösen"
+
 msgid "Pin selected workspaces"
 msgstr "Ausgewählte Arbeitsbereiche anheften"
 
@@ -23118,6 +23121,9 @@ msgstr "Kursiv umschalten"
 
 msgid "Toggle left sidebar"
 msgstr "Linke Seitenleiste umschalten"
+
+msgid "Toggle Pin Workspace"
+msgstr "Arbeitsbereich anheften/lösen"
 
 msgid "Toggle plan"
 msgstr "Plan umschalten"

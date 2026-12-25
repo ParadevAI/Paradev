@@ -1,0 +1,1 @@
+export { useWorkspacePinHotkey } from "./useWorkspacePinHotkey";
