@@ -19,5 +19,5 @@ export function chatVideoSource(
 		!isPreviewableVideoFile(path)
 	)
 		return null;
-	return { workspaceId, root, source, path };
+	return { workspaceId, source, path };
 }

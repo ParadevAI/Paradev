@@ -9,7 +9,6 @@ const meta = {
 	component: ChatVideo,
 	args: {
 		workspaceId: "cloud",
-		root: "/workspace",
 		path: "plans/local/demo.mp4",
 		source: "plans/local/demo.mp4",
 		children: "▶ Watch the full demo",
@@ -63,7 +62,7 @@ export const MissingFile: Story = {
 	decorators: [
 		(Story) => (
 			<StoryWorkspaceTrpcProvider
-				answers={{ "filesystem.getMetadata": () => null }}
+				answers={{ "filesystem.readChatVideo": () => null }}
 			>
 				<Story />
 			</StoryWorkspaceTrpcProvider>

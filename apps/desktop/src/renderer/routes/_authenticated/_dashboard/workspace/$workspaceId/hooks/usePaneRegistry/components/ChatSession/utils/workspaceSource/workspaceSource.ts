@@ -13,7 +13,8 @@ export function sandboxWorkspaceSource(source: string): string | null {
 	if (!SANDBOX_ROOT.test(source)) return null;
 	const relative = source.replace(SANDBOX_ROOT, "");
 	const location = splitFileLocation(relative);
-	if (!chatWorkspacePath(location.path)) return null;
+	if (/[?#]/.test(location.path) || !chatWorkspacePath(location.path))
+		return null;
 	if (
 		relative.includes(":") &&
 		location.row !== undefined &&

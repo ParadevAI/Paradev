@@ -1,64 +1,88 @@
 import { expect, mock, test } from "bun:test";
+import { VIDEO_CHUNK_BYTES } from "shared/workspace-video";
 import { prepareVideo } from "./openVideo";
 
+const meta = { size: VIDEO_CHUNK_BYTES + 3, revision: "initial" };
 function videoFixture() {
-	const folder = { kind: "directory" };
-	const file = {
-		kind: "file",
-		absolutePath: "/workspace/out/demo.mp4",
-		size: 3,
-		revision: "initial",
-	};
-	const read = mock(async () => ({
-		kind: "bytes",
-		content: "YWJj",
-		byteLength: 3,
-		revision: "initial",
+	const abort = new AbortController();
+	const query = mock(async ({ range }: { range?: unknown }) => ({
+		...meta,
+		content: range ? "YWJj" : null,
 	}));
 	const client = {
-		filesystem: {
-			getMetadata: {
-				query: async ({ absolutePath }: { absolutePath: string }) =>
-					absolutePath === file.absolutePath ? file : folder,
-			},
-			readFile: { query: read },
-		},
+		filesystem: { readChatVideo: { query } },
 	} as unknown as Parameters<typeof prepareVideo>[0]["client"];
+	const input = { workspaceId: "cloud", path: "out/demo.mp4" };
 	return {
-		folder,
-		file,
-		read,
-		video: prepareVideo({
-			client,
-			workspaceId: "cloud",
-			root: "/workspace",
-			path: "out/demo.mp4",
-			signal: new AbortController().signal,
-		}),
+		query,
+		abort,
+		input,
+		prepare: () => prepareVideo({ ...input, client, signal: abort.signal }),
 	};
 }
 
-test("switching a video directory to a symlink stops the next read", async () => {
+test("reads the requested range bound to the selected revision", async () => {
 	const fixture = videoFixture();
-	const video = await fixture.video;
-	fixture.folder.kind = "symlink";
-	await expect(video.read(0, 3)).rejects.toThrow("Invalid workspace video");
-	expect(fixture.read).not.toHaveBeenCalled();
+	const video = await fixture.prepare();
+	expect(await video.read(0, 3)).toBe("YWJj");
+	expect(fixture.query).toHaveBeenLastCalledWith(
+		{ ...fixture.input, range: { offset: 0, length: 3, revision: "initial" } },
+		{ signal: fixture.abort.signal },
+	);
 });
 
-test("a same-size rewrite during a range read discards the chunk", async () => {
+test("invalid ranges never reach the host", async () => {
 	const fixture = videoFixture();
-	const video = await fixture.video;
-	fixture.read.mockImplementationOnce(async () => {
-		fixture.file.revision = "changed";
-		return {
-			kind: "bytes",
-			content: "ZGVm",
-			byteLength: 3,
-			revision: "initial",
-		};
+	const video = await fixture.prepare();
+	for (const [offset, length] of [
+		[-1, 1],
+		[0, 0],
+		[0, VIDEO_CHUNK_BYTES + 1],
+		[meta.size, 1],
+		[1.5, 3],
+		[0, NaN],
+	] as const)
+		await expect(video.read(offset, length)).rejects.toThrow(
+			"Invalid video range",
+		);
+	expect(fixture.query).toHaveBeenCalledTimes(1);
+});
+
+test("a new revision discards the chunk", async () => {
+	const fixture = videoFixture();
+	const video = await fixture.prepare();
+	fixture.query.mockResolvedValueOnce({
+		...meta,
+		revision: "changed",
+		content: "YWJj",
 	});
 	await expect(video.read(0, 3)).rejects.toThrow(
 		"Video changed during playback",
 	);
+});
+
+test("a short read with the same base64 string length fails", async () => {
+	const fixture = videoFixture();
+	const video = await fixture.prepare();
+	fixture.query.mockResolvedValueOnce({ ...meta, content: "YQ==" });
+	await expect(video.read(0, 3)).rejects.toThrow(
+		"Video changed during playback",
+	);
+});
+
+test("cancelling during metadata lookup prevents registration", async () => {
+	const fixture = videoFixture();
+	const video = fixture.prepare();
+	fixture.abort.abort();
+	await expect(video).rejects.toThrow();
+});
+
+test("closing playback prevents a new read and discards a pending chunk", async () => {
+	const fixture = videoFixture();
+	const video = await fixture.prepare();
+	const pending = video.read(0, 3);
+	fixture.abort.abort();
+	await expect(pending).rejects.toThrow();
+	await expect(video.read(0, 3)).rejects.toThrow();
+	expect(fixture.query).toHaveBeenCalledTimes(2);
 });

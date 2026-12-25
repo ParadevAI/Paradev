@@ -8,14 +8,12 @@ import { VideoPlayer } from "./components/VideoPlayer";
 
 export function ChatVideo({
 	workspaceId,
-	root,
 	path,
 	source,
 	link,
 	children,
 }: {
 	workspaceId: string;
-	root: string;
 	path: string;
 	source: string;
 	link?: ReactNode;
@@ -64,9 +62,7 @@ export function ChatVideo({
 					</button>
 				)}
 			</span>
-			{expanded && (
-				<VideoPlayer workspaceId={workspaceId} root={root} path={path} />
-			)}
+			{expanded && <VideoPlayer workspaceId={workspaceId} path={path} />}
 		</>
 	);
 }

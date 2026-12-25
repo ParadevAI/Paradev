@@ -5,11 +5,9 @@ import { openVideo } from "./openVideo";
 
 export function VideoPlayer({
 	workspaceId,
-	root,
 	path,
 }: {
 	workspaceId: string;
-	root: string;
 	path: string;
 }) {
 	const client = workspaceTrpc.useUtils().client;
@@ -19,7 +17,7 @@ export function VideoPlayer({
 		if (failed) return;
 		const abort = new AbortController();
 		let close: (() => void) | undefined;
-		openVideo({ client, workspaceId, root, path, signal: abort.signal }).then(
+		openVideo({ client, workspaceId, path, signal: abort.signal }).then(
 			(video) => {
 				if (abort.signal.aborted) {
 					video.close();
@@ -36,7 +34,7 @@ export function VideoPlayer({
 			abort.abort();
 			close?.();
 		};
-	}, [client, workspaceId, root, path, failed]);
+	}, [client, workspaceId, path, failed]);
 	if (failed)
 		return (
 			<span role="alert" className="mt-2 block text-sm text-muted-foreground">
