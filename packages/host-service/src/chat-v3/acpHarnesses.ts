@@ -35,7 +35,10 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
-			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
+			...(entry.startModeId && !entry.modeFlag
+				? { defaultModeId: entry.startModeId }
+				: {}),
+			...(entry.modeFlag ? { fixedMode: true } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
 			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
 			...(entry.failureReply ? { failureReply: entry.failureReply } : {}),
