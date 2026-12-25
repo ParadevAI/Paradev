@@ -2,7 +2,7 @@
 title: "Best GitHub Copilot Alternatives in 2026"
 description: "GitHub Copilot alternatives, such as Paradev, Cursor, and Claude Code, compared by which agents they run, editors, and pricing."
 date: 2026-10-20
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - github-copilot
@@ -19,9 +19,10 @@ keywords:
   - copilot competitors
   - copilot vs superset
   - copilot agent alternative
+  - github copilot cloud agent alternative
 ---
 
-GitHub Copilot puts completions, chat, and an agent mode in your editor, and its cloud coding agent turns issues into pull requests. Pro+ and Max also let you delegate tasks to Claude and Codex. If you want to run several agents from different vendors at once, each on its own branch and worktree, on your own subscriptions, Paradev is the workspace for that, and Copilot CLI is one of the agents it runs.
+GitHub Copilot puts completions, chat, and an agent mode in your editor, and its cloud agent turns issues into pull requests. Paid plans can also hand tasks to Claude and Codex agents, in public preview. If you want to run several agents from different vendors at once, each on its own branch and worktree, on your own subscriptions, Paradev (formerly Superset) is the workspace for that, and Copilot CLI is one of the agents it runs.
 
 **Our recommendation: choose Paradev if you want to run many agents in parallel, from any vendor, with review in one place.** The alternatives below cover other preferences, including AI editors and single-vendor agents.
 
@@ -41,9 +42,25 @@ GitHub Copilot puts completions, chat, and an agent mode in your editor, and its
 | **JetBrains Air** | Multi-agent work for JetBrains users | Air app, JetBrains IDEs, web | Basic free; Business $20 per seat/month |
 | **Cline** | Open-source agent in VS Code with your own keys | VS Code, CLI | Free; pay for inference |
 
+## What are the best alternatives to GitHub Copilot cloud agent if I want to choose the agent and run it on my own machine?
+
+Paradev is the closest match if you want to choose the agent, run it on your own machine, and still end with a pull request. It runs Claude Code, Codex, OpenCode, Copilot CLI, and other CLI agents on your computer, each task in its own Git worktree and branch, and you open the PR from the Changes pane. If you want one agent and no workspace around it, run that agent's CLI directly.
+
+| Option | Which agent | Where it runs | How you get a pull request |
+|---|---|---|---|
+| **GitHub Copilot cloud agent** | Copilot; Claude and Codex in public preview | A cloud environment, with a 59-minute limit per session on GitHub Actions | It opens one PR per task |
+| **Paradev** | Any CLI agent, including Copilot CLI | Your Mac, or Linux (experimental); also [your own server](https://docs.paradev.com/bring-your-own-cloud) or a [cloud workspace](/cloud) on a paid plan | You review the diff and open the PR in the app, or the agent opens it |
+| **Claude Code or Codex CLI** | That one agent | Your terminal | The agent runs `git` and `gh` for you |
+| **OpenCode** | OpenCode, with the model provider you pick | Your terminal or its desktop app | The agent runs `git` and `gh` for you |
+| **Cline** | Cline, with your own model keys | VS Code or its CLI | You commit and open the PR |
+
+Copilot cloud agent fits when you want to assign a GitHub issue and never touch a checkout. GitHub's docs say it works in the background in a cloud environment instead of your IDE, on one branch at a time ([GitHub docs](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github), read December 25, 2026). A local agent can use the services, credentials, and tools already on your machine, and has no session time limit of that kind, but your computer must stay awake while it works.
+
+To keep the issue-to-PR flow in Paradev, an [automation](https://docs.paradev.com/automations) can start an agent from a GitHub event on a device you choose. Automations need a paid plan. See [how to start coding agents from GitHub events](/compare/start-coding-agents-from-github-events).
+
 ## Why Look for a GitHub Copilot Alternative?
 
-Copilot's [plans](https://github.com/features/copilot/plans) are Free, Pro at $10/month, Pro+ at $39/month, and Max at $100/month. Delegation to Claude and Codex is in preview and needs Pro+ or Max. Common reasons to look elsewhere:
+Copilot's [plans](https://github.com/features/copilot/plans) are Free, Pro at $10/month, Pro+ at $39/month, and Max at $100/month. [Third-party agents](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents), Claude and Codex, are in public preview on all paid plans. Common reasons to look elsewhere:
 
 - **Parallel agents.** You want several autonomous tasks at once, each in its own worktree, not one agent in your editor.
 - **Your own subscriptions.** You already pay for Claude or ChatGPT and want to use those plans directly.
@@ -122,6 +139,10 @@ Copilot is a good assistant for the code you write yourself, and many teams keep
 ### What is the best GitHub Copilot alternative?
 
 For running several autonomous agents at once on your own subscriptions, Paradev is our recommendation. For an AI editor, Cursor is the most common switch.
+
+### Is there an alternative to Copilot cloud agent that runs on my own machine?
+
+Yes. Paradev runs Claude Code, Codex, Copilot CLI, and other agents on your own computer, one Git worktree per task, and lets you review the diff and open the pull request. You can also run a single agent's CLI, such as Claude Code or OpenCode, in your terminal.
 
 ### Can I keep using Copilot with Paradev?
 

@@ -2,7 +2,7 @@
 title: "Cloud Workspaces That Keep Coding Agents Running After You Close Your Laptop (2026)"
 description: "Cloud workspaces that keep Claude Code and Codex working with your laptop closed: Paradev, Claude Code cloud, and Codex Cloud compared."
 date: 2026-12-07
-lastUpdated: 2026-12-24
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -56,6 +56,19 @@ How the credential reaches the sandbox matters:
 - **Cloud workspaces ignore key variables.** A cloud workspace ignores `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `GH_TOKEN`, and `GITHUB_TOKEN` if you set them on the environment. Agents use your sign-in, and GitHub access comes from your connected GitHub account.
 
 The vendor clouds also use your subscription, each for its own agent. A Claude Code cloud session counts toward your Claude plan's usage limits, with no separate charge for the cloud VM. Codex Cloud usage counts toward your normal Codex usage limits, and standard cloud environments carry no separate VM charge at launch. If you use only one of the two agents, its vendor's cloud may be all you need. If you use both, you run two clouds with two environment setups, or one Paradev environment that both agents share.
+
+## What are the ways to run Claude Code in the cloud around the clock with my own Claude subscription?
+
+There are four ways to run Claude Code in the cloud on a Claude subscription instead of API billing: Anthropic's own cloud sessions, its cloud scheduled tasks, a Paradev cloud workspace, and a server you own. For a machine that never sleeps, use a server you own. For work that starts at set times, use scheduled tasks or a Paradev automation.
+
+| Way | Uses your Claude subscription | Runs around the clock |
+|---|---|---|
+| **Claude Code cloud session** | Yes, it counts toward your plan's limits | It runs while Claude works; the VM pauses after a few minutes without activity |
+| **Claude Code cloud scheduled tasks** (research preview) | Yes, runs count against your account's limits | Each run starts on a schedule, an API call, or a GitHub event |
+| **Paradev cloud workspace** | Yes, through your sign-in under **Settings → Agents** | It runs while an agent works, and stops after about an hour with no agent working and no viewer |
+| **Your own server with Paradev** | Yes, you sign in to `claude` on the server | Yes, for as long as the server is on. See [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) |
+
+Your plan's session and weekly limits still count in all four, so a subscription does not give you unlimited use. If `ANTHROPIC_API_KEY` is set on your own server, Claude Code uses that key and bills the API instead of your subscription ([Anthropic help center](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)). The sign-in must also be your own: Anthropic does not let a product resell or intermediate Claude usage for its users ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)). Anthropic's details were read on December 25, 2026.
 
 ## How do I start a Paradev cloud workspace?
 
