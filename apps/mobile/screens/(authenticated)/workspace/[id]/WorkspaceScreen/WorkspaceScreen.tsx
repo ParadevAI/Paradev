@@ -1478,7 +1478,7 @@ export function WorkspaceScreen() {
 						(await hostChatsWith(
 							preset?.id ?? agent,
 							askHostChatSupport(queryClient, hostUrl, client),
-							{ presetId: launchPreset },
+							{ presetId: launchPreset, hostVersion },
 						));
 					if (
 						chatRequested &&

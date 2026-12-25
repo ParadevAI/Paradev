@@ -126,12 +126,18 @@ export function useCreateTerminalWorkspace() {
 			let startChatOnPhone: (() => void) | null = null;
 			try {
 				const client = getHostServiceClientByUrl(target.hostUrl);
+				const hostVersion = candidateChatHarness
+					? await client.host.info
+							.query()
+							.then((info) => info.version)
+							.catch(() => null)
+					: null;
 				const hostSupportsChat =
 					candidateChatHarness &&
 					(await hostChatsWith(
 						agentId,
 						askHostChatSupport(queryClient, target.hostUrl, client),
-						{ presetId: agentId },
+						{ presetId: agentId, hostVersion },
 					));
 				if (
 					candidateChatHarness &&
@@ -154,14 +160,7 @@ export function useCreateTerminalWorkspace() {
 				);
 				const attachmentIds = imported.map((entry) => entry.attachmentId);
 				const prompt = message.text.trim();
-				const hostLaunchesChat =
-					!!chatHarness &&
-					hostStartsChats(
-						await client.host.info
-							.query()
-							.then((info) => info.version)
-							.catch(() => null),
-					);
+				const hostLaunchesChat = !!chatHarness && hostStartsChats(hostVersion);
 				const phoneLaunchesChat = !!chatHarness && !hostLaunchesChat;
 
 				const agents = phoneLaunchesChat

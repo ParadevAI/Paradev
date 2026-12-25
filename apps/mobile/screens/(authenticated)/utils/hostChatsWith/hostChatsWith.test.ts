@@ -32,6 +32,26 @@ describe("hostChatsWith", () => {
 		expect(await hostChatsWith("agy", missingCapabilitiesHost)).toBe(false);
 		expect(await hostChatsWith("claude", missingCapabilitiesHost)).toBe(true);
 		expect(await hostChatsWith("codex", missingCapabilitiesHost)).toBe(true);
+		expect(
+			await hostChatsWith("claude", missingCapabilitiesHost, {
+				hostVersion: "1.33.0",
+			}),
+		).toBe(false);
+		expect(
+			await hostChatsWith("claude", missingCapabilitiesHost, {
+				hostVersion: "1.34.0",
+			}),
+		).toBe(true);
+		expect(
+			await hostChatsWith("pdev", missingCapabilitiesHost, {
+				hostVersion: "1.38.0",
+			}),
+		).toBe(false);
+		expect(
+			await hostChatsWith("pdev", missingCapabilitiesHost, {
+				hostVersion: "1.39.0",
+			}),
+		).toBe(true);
 	});
 
 	it("keeps the chat when the host does not answer", async () => {

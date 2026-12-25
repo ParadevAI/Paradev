@@ -8,8 +8,47 @@ import { modeMenuOption } from "../modeMenuOptions";
 const STALE_MS = 60_000;
 const CAPABILITY_TIMEOUT_MS = 3_000;
 
-/** Presets whose chat harness was added alongside or after `sessions.capabilities`. */
-const REQUIRES_CAPABILITIES_ENDPOINT = new Set(["agy", "fx"]);
+/**
+ * Minimum host version that shipped each chat harness prior to `sessions.capabilities`.
+ * Harnesses absent from this map (such as `agy` and `fx`) arrived alongside or after
+ * `sessions.capabilities`, so a host lacking the procedure cannot run them.
+ */
+const MIN_HOST_VERSION_FOR_PRESET: Readonly<Record<string, string>> = {
+	claude: "1.34.0",
+	codex: "1.34.0",
+	opencode: "1.34.0",
+	pi: "1.34.0",
+	pdev: "1.39.0",
+};
+
+function parseVersion(value: string): number[] | null {
+	const parts = value.trim().split("-")[0]?.split(".") ?? [];
+	if (parts.length < 3) return null;
+	const numbers = parts.slice(0, 3).map(Number);
+	return numbers.some(Number.isNaN) ? null : numbers;
+}
+
+function versionAtLeast(version: string, floor: string): boolean | null {
+	const actual = parseVersion(version);
+	const min = parseVersion(floor);
+	if (!actual || !min) return null;
+	for (let index = 0; index < 3; index++) {
+		const a = actual[index] ?? 0;
+		const b = min[index] ?? 0;
+		if (a !== b) return a > b;
+	}
+	return true;
+}
+
+function preCapabilitiesHostSupports(
+	presetId: string,
+	hostVersion: string | null | undefined,
+): boolean {
+	const minVersion = MIN_HOST_VERSION_FOR_PRESET[presetId];
+	if (!minVersion) return false;
+	if (!hostVersion) return true;
+	return versionAtLeast(hostVersion, minVersion) ?? true;
+}
 
 export type AskHostChatSupport = (
 	agent: string,
@@ -31,7 +70,11 @@ type CapabilitiesClient = {
 export async function hostChatsWith(
 	agent: string,
 	askHost: AskHostChatSupport,
-	options?: { presetId?: string; timeoutMs?: number },
+	options?: {
+		presetId?: string;
+		hostVersion?: string | null;
+		timeoutMs?: number;
+	},
 ): Promise<boolean> {
 	const presetId = options?.presetId ?? agent;
 	const timeoutMs = options?.timeoutMs ?? CAPABILITY_TIMEOUT_MS;
@@ -45,7 +88,7 @@ export async function hostChatsWith(
 				.then(({ supported }) => supported)
 				.catch((error: unknown) =>
 					isMissingProcedureError(error)
-						? !REQUIRES_CAPABILITIES_ENDPOINT.has(presetId)
+						? preCapabilitiesHostSupports(presetId, options?.hostVersion)
 						: true,
 				),
 			timeout,
