@@ -32,7 +32,6 @@ export interface SpawnHostOptions {
 	api: ApiClient;
 	port?: number;
 	daemon: boolean;
-	autoUpdate?: boolean;
 }
 
 export interface HostExit {
@@ -163,10 +162,8 @@ export async function spawnHostService(
 			HOST_SERVICE_SECRET: secret,
 			HOST_DB_PATH: hostDbPath(options.organizationId),
 			HOST_MIGRATIONS_FOLDER: migrationsFolder,
-			// A standalone install can replace itself in place (system.update);
-			// the host-service reports this so clients offer the right action.
 			[HOST_INSTALL_SOURCE_ENV]: "cli",
-			SUPERSET_HOST_AUTO_UPDATE: String(options.autoUpdate ?? false),
+			SUPERSET_HOST_AUTO_UPDATE: "false",
 			// The desktop injects this into hosts it spawns
 			// (host-service-coordinator.ts); without it the host's PTYs get no
 			// SUPERSET_HOME_DIR and every managed agent hook self-disables on

@@ -12,8 +12,7 @@ step). One entry point: **`bun run release`**.
 - **CLI hotfixes lead by a patch.** Between desktop releases, a CLI-only fix bumps
   a plain patch above the current CLI (`1.14.1 → 1.14.2`), within desktop's minor
   line, until the next desktop release catches up.
-- **No prerelease suffixes.** A suffix sorts *below* the release (so `superset
-  update` won't deliver it) and fails the host-service min-version floor
+- **No prerelease suffixes.** A suffix sorts *below* the release and fails the host-service min-version floor
   (`semver.satisfies` excludes prereleases). Everything stays plain.
 - **pty-daemon** is on its own `0.x` track, bumped only with `--daemon`.
 - **API status floors.** The API sends old cloud workspace status names to clients
@@ -94,11 +93,6 @@ copy with `apps/review-host/update.sh` from the release checkout. Verify the
 files match before triggering the update. The updated script accepts both
 archive names.
 
-Include `--daemon` when cutting the first versioned CLI release. Terminal
-daemons now retain their running release and resolve the active runtime on
-handoff. Publish only the new archive names so old updaters stop before
-replacing the install directory.
-
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
@@ -134,8 +128,9 @@ git tag -d cli-v1.14.0-2                               # delete local tag
 # then re-run the release, or pass --republish (desktop) to recreate the same version
 ```
 
-Re-cutting an **older** `cli-v` tag is safe: `release-cli.yml` only moves the
-rolling `cli-v2-latest` pointer (and Homebrew) forward, never backward.
+Only re-cut a CLI tag from code that uses the new archive names. A historical
+workflow can restore the unsafe feed. The current workflow only moves the
+`cli-v2-latest` pointer and Homebrew forward.
 
 ## Agent / non-interactive
 

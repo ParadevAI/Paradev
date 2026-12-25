@@ -3,10 +3,6 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import {
-	currentRelease,
-	installRootFromExecPath,
-} from "@superset/shared/install-bundle";
 import { terminalColorsSchema } from "@superset/shared/terminal-colors";
 import type { Conn, HandlerCtx } from "../handlers/index.ts";
 import {
@@ -279,6 +275,9 @@ export class Server {
 		// Forward process.execArgv (--experimental-strip-types etc.) so the
 		// successor loads the same way we did. In tests and dev we run TS
 		// directly; in production (built bundle) execArgv is typically empty.
+		process.stderr.write(
+			`[pty-daemon prep-upgrade pid=${process.pid}] spawning successor: ${process.execPath} ${[...process.execArgv, scriptPath].join(" ")} (sessions=${liveSessions.length}, ptyFds=${liveSessions.map((s) => s.pty.getMasterFd()).join(",")})\n`,
+		);
 		// Don't pass our own pinned version through to the successor — it
 		// would report it as its running version, and the supervisor would
 		// loop forever auto-updating. Successor reads its bundle's
@@ -287,21 +286,11 @@ export class Server {
 		delete successorEnv.SUPERSET_PTY_DAEMON_VERSION;
 		let child: childProcess.ChildProcess;
 		try {
-			const root = installRootFromExecPath(fs.realpathSync(scriptPath));
-			const lib = root && path.join(currentRelease(root), "lib");
-			const executable = lib ? path.join(lib, "node") : process.execPath;
-			const successorScript = lib
-				? path.join(lib, "pty-daemon.js")
-				: scriptPath;
-			if (lib) successorEnv.NODE_PATH = path.join(lib, "node_modules");
-			process.stderr.write(
-				`[pty-daemon prep-upgrade pid=${process.pid}] spawning successor: ${executable} ${[...process.execArgv, successorScript].join(" ")} (sessions=${liveSessions.length}, ptyFds=${liveSessions.map((s) => s.pty.getMasterFd()).join(",")})\n`,
-			);
 			child = childProcess.spawn(
-				executable,
+				process.execPath,
 				[
 					...process.execArgv,
-					successorScript,
+					scriptPath,
 					"--handoff",
 					`--snapshot=${snapshotPath}`,
 					`--socket=${this.opts.socketPath}`,

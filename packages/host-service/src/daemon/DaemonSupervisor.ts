@@ -501,12 +501,6 @@ export class DaemonSupervisor {
 			successorVersion: runningVersion,
 		});
 
-		if (!probedVersion || successorInstance.updatePending) {
-			return {
-				ok: false,
-				reason: `Terminal daemon handoff reported ${runningVersion}, expected ${EXPECTED_DAEMON_VERSION} or newer`,
-			};
-		}
 		return { ok: true, successorPid: result.successorPid };
 	}
 

@@ -52,7 +52,7 @@ jobs:
 
           path = Path("release-notes.md")
           notes = (
-              "### Upgrading a standalone CLI from 2.0.24 or earlier\n\n"
+              "### Upgrading a standalone CLI\n\n"
               "Back up personal files in your install folder and stop running hosts. "
               "Use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install) "
               "with `--migrate-from <installed version>`, then restart your hosts. Older updaters can delete personal files in that folder. "

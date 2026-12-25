@@ -62,30 +62,10 @@ paradev status
 
 ### Keep it updated
 
-For an older standalone install, [migrate first](/cli/getting-started#standalone-install).
-The legacy updater can delete personal files.
-
-Automatic updates are off by default. To turn them on, start the host with
-`--auto-update`:
-
-```bash
-paradev start --daemon --auto-update
-```
-
-- `--auto-update` requires `--daemon`.
-- The first check runs one hour after start, then every hour. A newer release
-  installs, and the host restarts with its health check and rollback.
-  Terminals reconnect after the restart.
-- Updates never downgrade the host. A release that fails its health check is
-  skipped on later automatic checks; `paradev update` can still install it.
-- The flag applies to a new start only. To change it, stop the host and start
-  it again.
-
-If an update fails with a permission error on `.paradev-cli.update-lock`,
-check that the host user can write to the install directory. The error
-identifies the directory, the lock and the user. After an interrupted update,
-check that the process named in the lock has exited before removing the
-stale lock and retrying. The active link still points to a complete release.
+Automatic host updates are disabled. Existing startup scripts that pass
+`--auto-update` still start the host and print a warning. Remove the flag
+from old services. To upgrade, stop all hosts that share the installation,
+[reinstall the CLI](/cli/getting-started#standalone-install), then restart them.
 
 ### Run it under systemd
 

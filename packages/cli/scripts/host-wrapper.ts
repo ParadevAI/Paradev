@@ -12,9 +12,6 @@ while [ -L "$self" ]; do
 	esac
 done
 ROOT="$(cd -P "$(dirname "$self")/.." && pwd)"
-case "$ROOT" in
-	*/.paradev-cli/releases/*) export HOST_MIGRATIONS_FOLDER="\${HOST_MIGRATIONS_FOLDER:-$ROOT/share/migrations}" ;;
-esac
 export NODE_PATH="$ROOT/lib/node_modules"
 exec "$ROOT/lib/node" "$ROOT/lib/host-service.js" "$@"
 `;

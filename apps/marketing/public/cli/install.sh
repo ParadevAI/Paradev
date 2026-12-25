@@ -48,35 +48,28 @@ detect_target() {
     esac
 }
 
-download_bundle() {
-    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
-    curl -fsSL -o "$stage/archive.tar.gz" "$base/cli-v$version/paradev-$target.tar.gz"
-}
-
 install_release() {
     base="https://github.com/$REPO/releases/download"
     version="${TAG#cli-v}"
-    mkdir "$stage/new"
-    if [ "$TAG" != latest ] && ! download_bundle; then
-        # Older desktop builds ask for their own tag when provisioning a remote host.
-        [ "$show_steps" = no ] || error "Could not download versioned CLI $version"
-        warn "No versioned CLI for $TAG. Installing the latest versioned release."
-        version=latest
-    fi
     if [ "$version" = latest ]; then
-        version="$(curl -fsSL "$base/cli-v2-latest/version.txt")" || error "No versioned release available. Do not run the legacy update command."
-        download_bundle || error "Could not download versioned CLI $version"
+        version="$(curl -fsSL "$base/cli-v2-latest/version.txt")" || error "No safe release available. Do not run the old update command."
     fi
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
+    mkdir "$stage/new"
+    curl -fsSL -o "$stage/archive.tar.gz" "$base/cli-v$version/paradev-$target.tar.gz" || error "Cannot install CLI $version. For hosts add, update the desktop app or local CLI first."
     tar -xzf "$stage/archive.tar.gz" -C "$stage/new"
-    legacy=""
-    if [ -n "$migrate_from" ] && [ ! -L "$INSTALL_DIR/.paradev-cli/current" ]; then
-        printf '%s\n' "$migrate_from" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid legacy version"
-        legacy="$stage/legacy"
-        mkdir "$legacy"
-        curl -fsSL -o "$stage/legacy.tar.gz" "$base/cli-v$migrate_from/superset-$target.tar.gz" || error "Cannot verify legacy CLI $migrate_from"
-        tar -xzf "$stage/legacy.tar.gz" -C "$legacy"
+    [ "$("$stage/new/bin/superset" --version)" = "$version" ] || error "Unexpected release version"
+    previous=""
+    if [ -n "$migrate_from" ]; then
+        printf '%s\n' "$migrate_from" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid installed version"
+        previous="$stage/previous"
+        mkdir "$previous"
+        curl -fsL -o "$stage/previous.tar.gz" "$base/cli-v$migrate_from/superset-$target.tar.gz" ||
+            curl -fsSL -o "$stage/previous.tar.gz" "$base/cli-v$migrate_from/paradev-$target.tar.gz" ||
+            error "Cannot verify installed CLI $migrate_from"
+        tar -xzf "$stage/previous.tar.gz" -C "$previous"
     fi
-    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$version" --install "$legacy"
+    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$previous"
 }
 
 detect_shell_profile() {
@@ -159,9 +152,6 @@ main() {
             error "Expected executable file not found: $path"
         fi
     done
-    # Releases before the rename ship without the `paradev` link.
-    [ -e "$INSTALL_DIR/bin/paradev" ] || ln -s superset "$INSTALL_DIR/bin/paradev"
-
     update_path
 
     printf "\n${GREEN}${BOLD}Installed!${RESET}\n"

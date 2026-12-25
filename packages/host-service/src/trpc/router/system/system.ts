@@ -1,18 +1,11 @@
 import { getHostId } from "@superset/shared/host-info";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { getSelfUpdater, SelfUpdateError } from "../../../self-update";
+import { type SelfUpdateStatus, updateStatus } from "../../../self-update";
 import { protectedProcedure, router } from "../../index";
 
-/**
- * Process-level operations on this host-service. `update` swaps a
- * standalone install in place and restarts the process; callers poll
- * `updateStatus` until the connection drops, then `health.check` until the
- * new version answers. `updateStatus.lastResult` says what happened in
- * between, read from a marker the restarting process leaves behind.
- */
 export const systemRouter = router({
-	updateStatus: protectedProcedure.query(() => getSelfUpdater().status()),
+	updateStatus: protectedProcedure.query(() => updateStatus()),
 
 	update: protectedProcedure
 		.input(
@@ -24,7 +17,7 @@ export const systemRouter = router({
 				force: z.boolean().optional(),
 			}),
 		)
-		.mutation(async ({ ctx, input }) => {
+		.mutation(async ({ ctx }): Promise<SelfUpdateStatus> => {
 			if (!ctx.userId)
 				throw new TRPCError({
 					code: "FORBIDDEN",
@@ -43,17 +36,10 @@ export const systemRouter = router({
 					code: "FORBIDDEN",
 					message: "Only a host owner can update this host",
 				});
-			try {
-				return getSelfUpdater().start(input);
-			} catch (error) {
-				if (error instanceof SelfUpdateError) {
-					throw new TRPCError({
-						code: "PRECONDITION_FAILED",
-						message: error.message,
-						cause: error,
-					});
-				}
-				throw error;
-			}
+			throw new TRPCError({
+				code: "PRECONDITION_FAILED",
+				message:
+					"Host self-update is disabled. Reinstall the standalone CLI on the host or update it through its package manager.",
+			});
 		}),
 });

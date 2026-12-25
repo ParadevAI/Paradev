@@ -279,7 +279,7 @@ talk to when targeting this machine.
 	name="paradev start"
 	options={[
 		{ flag: "--daemon", description: "Run detached." },
-		{ flag: "--auto-update", description: "Check hourly for a newer release, install it, and restart the host. Requires --daemon. Off by default." },
+		{ flag: "--auto-update", description: "Deprecated. Automatic host updates are disabled." },
 		{ flag: "--port <n>", description: "Specific port. Default: a free loopback port." },
 		{ flag: "--org <id>", description: "Organization to register under. Default: the active organization." },
 	]}
@@ -414,60 +414,31 @@ The host server state. Three shapes depending on what's running.
 
 ### update
 
-Update the Paradev CLI and host server binary.
+Check the installed standalone CLI version. Use the
+[standalone installer](/cli/getting-started#standalone-install) to upgrade.
+Older versions can delete personal files when they install an update.
 
 <Command
-	name="paradev update"
+	name="paradev update --check"
 	options={[
-		{ flag: "--check", description: "Only check for updates; don't install." },
-		{ flag: "--force", description: "Re-install even if already on that version." },
-		{ flag: "--version <version>", description: "Install a specific versioned CLI bundle." },
+		{ flag: "--version <version>", description: "Compare with a specific version." },
 	]}
 >
-**Only use this command after the [one-time migration](/cli/getting-started#standalone-install)
-or a fresh versioned install.** The old updater can delete projects. If the new feed
-is unavailable, wait for the release.
-
-The versioned CLI downloads `paradev-<platform>.tar.gz` from GitHub Releases. The standalone
-CLI verifies the new bundle and switches `.paradev-cli/current` to it in a
-single operation. Both command names and the host use that release. Keep
-personal files outside the private `.paradev-cli` directory.
-
-The previous release stays available for rollback. A later update removes
-older releases only if their contents are unchanged and no host or terminal
-daemon is using them.
-
 ```bash
-paradev update                     # upgrade to the latest release
-paradev update --check             # show current → target without installing
-paradev update --version <version> # install a versioned bundle
+paradev update --check
+paradev update --check --version 2.0.24
 ```
 
 <CommandReturns>
-The current and target version, plus whether anything changed.
-
-<HumanOutput>
-```text
-Updated 0.1.4 → 0.1.5 (/Users/you/.local/share/superset)
-```
-</HumanOutput>
+The current and target versions and whether they match.
 
 <JsonOutput>
 ```ts
-// --check
 {
   current: string;
   target: string;
   upToDate: boolean;
   pinned: boolean;
-}
-
-// install
-{
-  current: string;
-  target: string;
-  updated: boolean;
-  installRoot?: string;
 }
 ```
 </JsonOutput>

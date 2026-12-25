@@ -196,18 +196,3 @@ describe("spawnHostService", () => {
 		expect(describeHostExit({ code: 3, signal: null })).toBe("exit code 3");
 	});
 });
-
-test("passes the auto-update opt-in to the host", async () => {
-	globalThis.fetch = mock(
-		async () => new Response("ok"),
-	) as unknown as typeof fetch;
-	await spawnHost({
-		organizationId: "00000000-0000-0000-0000-000000000001",
-		sessionToken: "session-token",
-		api: createApi(),
-		port: 54879,
-		daemon: true,
-		autoUpdate: true,
-	});
-	expect(spawnCalls[0]?.options.env?.SUPERSET_HOST_AUTO_UPDATE).toBe("true");
-});

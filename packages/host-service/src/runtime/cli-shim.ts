@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { getBinDir } from "@superset/agent-setup/paths";
-import { installRootFromExecPath } from "@superset/shared/install-bundle";
 
 /** The first line is the desktop app's own marker, so the app may replace this file. */
 const HEADER = `#!/bin/sh
@@ -18,10 +17,7 @@ export function installStandaloneCliShim(
 	execPath = process.execPath,
 	binDir = getBinDir(),
 ): void {
-	const installedBin = join(
-		installRootFromExecPath(execPath) ?? dirname(dirname(execPath)),
-		"bin",
-	);
+	const installedBin = join(dirname(dirname(execPath)), "bin");
 	const cli = join(installedBin, "superset");
 	if (!existsSync(cli) || !existsSync(join(installedBin, "superset-host")))
 		return;

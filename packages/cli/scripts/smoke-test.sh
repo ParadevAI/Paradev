@@ -38,7 +38,7 @@ ACP_ADAPTERS="$(cd "$(dirname "$0")/.." && bun -e '
 # Native addon require() probes. Run from /tmp so Node's module resolution
 # doesn't walk up into a host repo's node_modules and shadow the bundle.
 ( cd /tmp && NODE_PATH="$DIST/lib/node_modules" DIST="$DIST" ACP_ADAPTERS="$ACP_ADAPTERS" "$DIST/lib/node" -e '
-	for (const m of ["better-sqlite3", "node-pty", "@parcel/watcher", "fs-native-extensions"]) {
+	for (const m of ["better-sqlite3", "node-pty", "@parcel/watcher"]) {
 		require(m);
 		console.log("[smoke]", m, "OK");
 	}

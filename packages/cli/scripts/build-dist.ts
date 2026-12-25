@@ -1,7 +1,7 @@
 /**
  * Builds a standalone Superset CLI distribution tarball.
  *
- * Bundle layout inside each standalone release:
+ * Bundle layout (extracts into ~/superset/):
  *   bin/superset                 — Bun-compiled CLI binary; released installers and `update` check this path
  *   bin/paradev                  — Symlink to bin/superset; the name help and docs show
  *   bin/superset-host            — Shell wrapper to run the host-service
@@ -35,7 +35,6 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { writeReleaseManifest } from "@superset/shared/install-bundle";
 import { writeHostWrapper } from "./host-wrapper";
 import { linkBinAliases } from "./link-bin-aliases";
 import { RUNTIME_PACKAGES } from "./runtime-packages";
@@ -307,12 +306,6 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 	const destModules = join(libDir, "node_modules");
 	mkdirSync(destModules, { recursive: true });
 	const hostServiceDir = join(repoRoot, "packages", "host-service");
-	copyPackageWithDeps(
-		"fs-native-extensions",
-		join(repoRoot, "packages/shared"),
-		repoRoot,
-		destModules,
-	);
 	const packages = [...RUNTIME_PACKAGES, ...TARGET_NATIVE_PACKAGES[target]];
 	for (const pkg of packages) {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
@@ -505,6 +498,7 @@ async function main(): Promise<void> {
 
 	console.log("[build-dist] writing host wrapper");
 	writeHostWrapper(join(stagingRoot, "bin"));
+
 	await exec("bun", [
 		"build",
 		join(import.meta.dir, "install-bundle.ts"),
@@ -513,11 +507,8 @@ async function main(): Promise<void> {
 		join(stagingRoot, "lib", "install.mjs"),
 		"--format=esm",
 	]);
-	const version = installedVersion(cliDir);
-	if (!version) throw new Error("Missing CLI version");
-	writeReleaseManifest(stagingRoot, version);
 
-	// Legacy updaters replace the entire install root if they find a superset-*.tar.gz asset.
+	// Old updaters replace the whole install directory if a superset-* archive exists.
 	const tarball = join(cliDir, "dist", `paradev-${target}.tar.gz`);
 	console.log(`[build-dist] creating ${tarball}`);
 	// Tar from inside the staging dir so contents extract directly to the
