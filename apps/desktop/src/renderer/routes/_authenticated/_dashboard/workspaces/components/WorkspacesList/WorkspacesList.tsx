@@ -1,37 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@superset/ui/empty";
 import { cn } from "@superset/ui/utils";
 import { type Range, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
 	LuChevronDown,
 	LuChevronRight,
-	LuLayers,
 	LuMonitor,
-	LuSearchX,
 	LuTerminal,
 } from "react-icons/lu";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
-import { useCurrentViewFilters } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useCurrentViewFilters";
-import {
-	BUILT_IN_VIEW_ALL,
-	getViewFilters,
-	sameViewFilters,
-	useWorkspacesFilterStore,
-} from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { BOARD_COLUMN_LABELS } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import {
 	GROUP_KEY_CLOUD,
@@ -44,6 +26,8 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/pinnedHeaderRange";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { useProjectLocalMetaStore } from "renderer/stores/project-local-meta";
+import { useWorkspacesFilterStore } from "../../stores/workspacesFilterStore";
+import { WorkspacesEmptyState } from "../WorkspacesEmptyState";
 import { WorkspaceRow } from "./components/WorkspaceRow";
 
 interface WorkspacesListProps {
@@ -74,14 +58,6 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 	const currentWorkspaceId =
 		currentWorkspaceMatch !== false ? currentWorkspaceMatch.workspaceId : null;
 
-	const searchQuery = useWorkspacesFilterStore((state) => state.searchQuery);
-	const activeViewId = useWorkspacesFilterStore((state) => state.activeViewId);
-	const savedViews = useWorkspacesFilterStore((state) => state.savedViews);
-	const currentFilters = useCurrentViewFilters();
-	const applyView = useWorkspacesFilterStore((state) => state.applyView);
-	const setSearchQuery = useWorkspacesFilterStore(
-		(state) => state.setSearchQuery,
-	);
 	const groupBy = useWorkspacesFilterStore((state) => state.groupBy);
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 	// Status sections persist their collapse in the project-meta store under a
@@ -176,60 +152,7 @@ export function WorkspacesList({ workspaces, isReady }: WorkspacesListProps) {
 		rangeExtractor,
 	});
 
-	// Anything the user can undo from here: a search, or filters beyond
-	// what the plain "All" view pins.
-	const hasActiveFilters =
-		searchQuery.trim() !== "" ||
-		activeViewId !== BUILT_IN_VIEW_ALL ||
-		!sameViewFilters(
-			currentFilters,
-			getViewFilters(BUILT_IN_VIEW_ALL, savedViews),
-		);
-
-	if (sections.length === 0) {
-		// A host that hasn't answered yet must not read as empty (cache-first rule).
-		if (!isReady) return <div className="min-h-0 flex-1" />;
-		return (
-			<Empty className="flex-1 border-0">
-				<EmptyHeader>
-					<EmptyMedia
-						variant="icon"
-						className="size-14 [&_svg:not([class*='size-'])]:size-7"
-					>
-						{hasActiveFilters ? <LuSearchX /> : <LuLayers />}
-					</EmptyMedia>
-					<EmptyTitle>
-						{hasActiveFilters ? (
-							<Trans>No workspaces match your filters</Trans>
-						) : (
-							<Trans>No workspaces yet</Trans>
-						)}
-					</EmptyTitle>
-					<EmptyDescription>
-						{hasActiveFilters ? (
-							<Trans>Try a different search term or another place.</Trans>
-						) : (
-							<Trans>Workspaces you can open will show up here.</Trans>
-						)}
-					</EmptyDescription>
-				</EmptyHeader>
-				{hasActiveFilters ? (
-					<EmptyContent>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => {
-								setSearchQuery("");
-								applyView(BUILT_IN_VIEW_ALL);
-							}}
-						>
-							<Trans>Clear filters</Trans>
-						</Button>
-					</EmptyContent>
-				) : null}
-			</Empty>
-		);
-	}
+	if (sections.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
 	return (
 		// @container so rows can shed metadata as the pane narrows.

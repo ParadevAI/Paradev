@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
 	Empty,
@@ -8,20 +8,25 @@ import {
 	EmptyTitle,
 } from "@superset/ui/empty";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { LuArchive, LuSearchX } from "react-icons/lu";
 import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { useNow } from "renderer/hooks/useNow";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
-import { useWorkspacesFilterStore } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
+import { useWorkspacesFilterStore } from "../../stores/workspacesFilterStore";
 import { ArchivedRetentionSetting } from "./components/ArchivedRetentionSetting";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
+import { ArchiveFilters } from "./components/ArchiveFilters";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
 import { archivedDeletesAt } from "./utils/archivedDeletesAt";
+import { ALL_ARCHIVES, filterArchives } from "./utils/filterArchives";
 
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
+	searchQuery: string;
 	isReady: boolean;
+	cloudEnabled: boolean;
 	cloudArchivesFailed: boolean;
 	onRetryCloudArchives: () => void;
 }
@@ -31,21 +36,26 @@ const OVERSCAN = 8;
 
 export function ArchivedWorkspacesList({
 	archivedWorkspaces,
+	searchQuery,
 	isReady,
+	cloudEnabled,
 	cloudArchivesFailed,
 	onRetryCloudArchives,
 }: ArchivedWorkspacesListProps) {
-	const hasSearch = useWorkspacesFilterStore(
-		(state) => state.searchQuery.trim() !== "",
+	const setSearchQuery = useWorkspacesFilterStore(
+		(state) => state.setSearchQuery,
 	);
+	const [filters, setFilters] = useState(ALL_ARCHIVES);
+	const now = useNow(60_000).getTime();
+	const hasFilters =
+		filters.creator !== "all" ||
+		filters.period !== "all" ||
+		filters.host !== "all";
+	const isFiltered = searchQuery.trim() !== "" || hasFilters;
 	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
-
 	const rows = useMemo(
-		() =>
-			[...archivedWorkspaces].sort(
-				(a, b) => (b.archivedAt ?? 0) - (a.archivedAt ?? 0),
-			),
-		[archivedWorkspaces],
+		() => filterArchives(archivedWorkspaces, filters, searchQuery, now),
+		[archivedWorkspaces, filters, searchQuery, now],
 	);
 
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -58,14 +68,29 @@ export function ArchivedWorkspacesList({
 	});
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col">
-			<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6">
-				<ArchivedRetentionSetting />
-				<span className="flex-1" />
-				<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
+		<div className="@container flex min-h-0 flex-1 flex-col">
+			<div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 max-h-[40vh] overflow-y-auto @max-md:px-3 border-b border-border/60 px-6 py-1">
+				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
+					<ArchiveFilters
+						cloudEnabled={cloudEnabled}
+						showClear={rows.length > 0 || !isReady || cloudArchivesFailed}
+						workspaces={archivedWorkspaces}
+						value={filters}
+						onChange={setFilters}
+					/>
+					{(isReady && !cloudArchivesFailed) || rows.length > 0 ? (
+						<span className="border-l pl-3 text-xs tabular-nums text-muted-foreground">
+							<Plural value={rows.length} one="# result" other="# results" />
+						</span>
+					) : null}
+				</div>
+				<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+					<ArchivedRetentionSetting />
+					<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
+				</div>
 			</div>
 			{cloudArchivesFailed ? (
-				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
+				<div className="flex min-h-9 py-1 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
 					<Trans>Couldn't load archived cloud workspaces.</Trans>
 					<Button
 						type="button"
@@ -101,6 +126,7 @@ export function ArchivedWorkspacesList({
 								>
 									<ArchivedWorkspaceRow
 										workspace={workspace}
+										now={now}
 										deletesAt={archivedDeletesAt(workspace, {
 											hours,
 											overrides,
@@ -111,23 +137,25 @@ export function ArchivedWorkspacesList({
 						})}
 					</div>
 				</div>
-			) : isReady ? (
-				<Empty className="flex-1 border-0">
+			) : isReady && !cloudArchivesFailed ? (
+				<Empty className="min-h-0 flex-1 overflow-y-auto border-0">
 					<EmptyHeader>
 						<EmptyMedia
 							variant="icon"
 							className="size-14 [&_svg:not([class*='size-'])]:size-7"
 						>
-							{hasSearch ? <LuSearchX /> : <LuArchive />}
+							{isFiltered ? <LuSearchX /> : <LuArchive />}
 						</EmptyMedia>
 						<EmptyTitle>
-							{hasSearch ? (
+							{hasFilters ? (
+								<Trans>No workspaces match your filters</Trans>
+							) : isFiltered ? (
 								<Trans>No workspaces match your search</Trans>
 							) : (
 								<Trans>Nothing archived</Trans>
 							)}
 						</EmptyTitle>
-						{hasSearch ? null : (
+						{isFiltered ? null : (
 							<EmptyDescription>
 								<Trans>
 									Workspaces you archive stay here until they are deleted.
@@ -135,6 +163,18 @@ export function ArchivedWorkspacesList({
 							</EmptyDescription>
 						)}
 					</EmptyHeader>
+					{isFiltered && (
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => {
+								setFilters(ALL_ARCHIVES);
+								setSearchQuery("");
+							}}
+						>
+							<Trans>Clear filters</Trans>
+						</Button>
+					)}
 				</Empty>
 			) : (
 				<div className="min-h-0 flex-1" />

@@ -10,14 +10,22 @@ const meta = {
 		projectIconUrl: null,
 		place: "this-device",
 		placeLabel: "Avi's MacBook Pro",
-		timeLabel: "21h left",
+		owner: {
+			createdByName: "Avi Chen",
+			createdByImage: null,
+			isCreatedByCurrentUser: false,
+		},
+		branchLabel: "Branch: avi/sidebar-quota-rings",
+		timeLabel: "3h",
+		archivedAtLabel: "Archived 3 hours ago",
+		retentionLabel: "21h left",
 		restore: { onRestore: fn() },
 		onDeleteForever: fn(),
 		onRowClick: fn(),
 	},
 	decorators: [
 		(Story) => (
-			<div className="@container w-[720px]">
+			<div className="@container w-full max-w-[940px]">
 				<Story />
 			</div>
 		),
@@ -30,15 +38,18 @@ type Story = StoryObj<typeof meta>;
 export const Archived: Story = {};
 
 export const DeletedSoon: Story = {
-	args: { timeLabel: "40m left", isDeletedSoon: true },
+	args: { retentionLabel: "Retention expired", isDeletedSoon: true },
 };
 
 export const CloudArchive: Story = {
 	args: {
-		name: "cloud-onboarding-flow",
+		name: "PR #11495 review: Plugin reconnect card in chat",
+		branchLabel: "Branch: superset/cloud-pr-review-899af682",
+		retentionLabel: null,
 		place: "cloud",
 		placeLabel: "Cloud workspace",
-		timeLabel: "Archived 1 hour ago",
+		timeLabel: "1h",
+		archivedAtLabel: "Archived 1 hour ago",
 		onDeleteForever: undefined,
 	},
 };
@@ -46,13 +57,29 @@ export const CloudArchive: Story = {
 export const DeviceOffline: Story = {
 	args: {
 		place: "other-device",
+		retentionLabel: null,
 		placeLabel: "Mac Studio",
-		timeLabel: "Archived 3 hours ago",
+		timeLabel: "3h",
+		archivedAtLabel: "Archived 3 hours ago",
 		restore: {
 			blockedReason: "Mac Studio: device offline",
 			onRestore: fn(),
 		},
 		onRowClick: undefined,
+		onDeleteForever: fn(),
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Restore" }),
+		).toBeDisabled();
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole("button", { name: "Delete forever" }),
+		).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onDeleteForever).toHaveBeenCalledOnce();
+		await expect(args.restore?.onRestore).not.toHaveBeenCalled();
 	},
 };
 
@@ -85,4 +112,54 @@ export const DeleteForeverAppearsOnKeyboardFocus: Story = {
 
 export const BackAfterFailedRestore: Story = {
 	args: { isBackAfterFailedRestore: true },
+};
+
+export const MixedHosts: Story = {
+	render: (args) => (
+		<>
+			<ArchivedWorkspaceRowView {...args} />
+			<ArchivedWorkspaceRowView
+				{...args}
+				place="cloud"
+				placeLabel="Cloud workspace"
+				branchLabel="Branch: superset/cloud-pr-review-899af682"
+				onDeleteForever={undefined}
+				retentionLabel={null}
+			/>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const row of canvasElement.querySelectorAll("[data-archived-row]")) {
+			await expect(row.getBoundingClientRect().height).toBe(45);
+		}
+		for (const label of ["paradev", "3h", "Restore"]) {
+			const [device, cloud] = canvas.getAllByText(label);
+			await expect(device.getBoundingClientRect().width).toBeGreaterThan(0);
+			await expect(device.getBoundingClientRect().x).toBe(
+				cloud.getBoundingClientRect().x,
+			);
+		}
+	},
+};
+
+export const NarrowRemote: Story = {
+	render: (args) => (
+		<div className="@container w-80">
+			<ArchivedWorkspaceRowView
+				{...args}
+				place="other-device"
+				placeLabel="Workstation"
+				retentionLabel={null}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(args.name).getBoundingClientRect().width,
+		).toBeGreaterThan(0);
+		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+		await expect(args.restore?.onRestore).toHaveBeenCalledOnce();
+	},
 };

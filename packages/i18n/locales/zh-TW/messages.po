@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {此主機上#個結果} other {此主機上#個結果}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {#個結果} other {#個結果}}"
 
@@ -7626,9 +7627,6 @@ msgstr "刪除帳戶？"
 msgid "Delete agent"
 msgstr "刪除代理程式"
 
-msgid "Delete all…"
-msgstr "全部刪除…"
-
 msgid "Delete anyway"
 msgstr "仍然刪除"
 
@@ -11872,6 +11870,9 @@ msgstr "大型"
 msgid "Largest machine"
 msgstr "最大機器"
 
+msgid "Last 24 hours"
+msgstr "過去 24 小時"
+
 msgid "Last 3 months"
 msgstr "最近3個月"
 
@@ -11911,6 +11912,9 @@ msgstr "每月最後一天"
 
 msgid "Last day of each month at {time}"
 msgstr "每月最後一天{time}"
+
+msgid "Last hour"
+msgstr "過去 1 小時"
 
 msgid "Last run"
 msgstr "上次執行"
@@ -14797,6 +14801,9 @@ msgstr "離線，上次上線 {0}"
 
 msgid "OK"
 msgstr "確定"
+
+msgid "Older than 30 days"
+msgstr "超過 30 天"
 
 msgid "On"
 msgstr "開啟"
@@ -18555,6 +18562,9 @@ msgstr "正在繼續聊天會話"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
+
+msgid "Retention expired"
+msgstr "保留期限已過"
 
 msgid "Retry"
 msgstr "重試"

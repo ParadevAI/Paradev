@@ -219,7 +219,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 					onBlur={handleRowBlur}
 					title={rowTitle || undefined}
 					className={cn(
-						"group flex items-center gap-3 border-b border-border/40 px-6 py-3 text-sm outline-none transition-colors",
+						"group flex items-center gap-3 @max-md:gap-1.5 @max-md:px-3 border-b border-border/40 px-6 py-3 text-sm outline-none transition-colors",
 						"focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset",
 						"cursor-pointer",
 						isCurrentRoute || isOpening

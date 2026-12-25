@@ -1,0 +1,102 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { BoardCardBody } from "./BoardCardBody";
+
+const workspace: AccessibleV2Workspace = {
+	id: "workspace",
+	name: "Search projects",
+	branch: "lee/search-projects",
+	type: "worktree",
+	createdAt: new Date("2026-12-04T19:30:00Z"),
+	createdByUserId: "lee",
+	createdByName: "Lee Kim",
+	createdByImage: null,
+	isCreatedByCurrentUser: false,
+	projectId: "desktop",
+	projectName: "Desktop",
+	projectIconUrl: null,
+	hostId: "mac",
+	hostName: "Mac",
+	hostType: "local-device",
+	hostIsOnline: true,
+	isInSidebar: false,
+	agentStatus: "working",
+	lastAgentEventAt: null,
+	pr: null,
+	diffStats: null,
+	sandboxStatus: null,
+	seenMarks: { terminals: [], reportedAt: null },
+	archivedAt: null,
+	archiveReason: null,
+};
+
+const meta = {
+	component: BoardCardBody,
+	beforeEach: () => freezeTime(new Date("2026-12-04T20:00:00Z")),
+	args: { workspace, onOpen: fn() },
+	decorators: [
+		(Story) => (
+			<div className="w-[264px]">
+				<Story />
+			</div>
+		),
+	],
+} satisfies Meta<typeof BoardCardBody>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Working: Story = {
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByRole("button"));
+		await expect(args.onOpen).toHaveBeenCalledOnce();
+	},
+};
+
+export const CloudSession: Story = {
+	args: {
+		workspace: {
+			...workspace,
+			type: "session",
+			projectId: null,
+			projectName: null,
+			hostType: "cloud",
+			hostName: "Cloud",
+			sandboxStatus: "failed",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Session")).toBeVisible();
+		await expect(canvas.queryByText(workspace.branch)).toBeNull();
+	},
+};
+
+export const LongTitleAndLargeDiff: Story = {
+	args: {
+		workspace: {
+			...workspace,
+			name: `workspace/${"changes".repeat(14)}`,
+			agentStatus: "idle",
+			pr: {
+				prNumber: 11495,
+				title: "Project search",
+				url: "https://example.com/pull/11495",
+				state: "open",
+				checksStatus: "success",
+				checks: [],
+				reviewDecision: "approved",
+				mergedAt: null,
+			},
+			diffStats: { additions: 123456789, deletions: 123456, fileCount: 9 },
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const card = canvas.getByRole("button");
+		const title = canvas.getByText(args.workspace.name);
+		await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+		await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+	},
+};

@@ -1,18 +1,24 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import type { ComponentPropsWithRef, ReactNode } from "react";
-import { LuMonitor } from "react-icons/lu";
+import type { ComponentPropsWithRef } from "react";
+import { LuArchiveRestore, LuMonitor, LuTrash2 } from "react-icons/lu";
+import { MarqueeText } from "renderer/components/MarqueeText";
+import { WorkspaceOwnerAvatar } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceOwnerAvatar";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 
 interface ArchivedWorkspaceRowViewProps {
 	name: string;
+	owner: ComponentPropsWithRef<typeof WorkspaceOwnerAvatar>["workspace"];
+	branchLabel?: string;
+	archivedAtLabel: string;
+	retentionLabel?: string | null;
 	projectName: string | null;
 	projectIconUrl: string | null;
 	place: "this-device" | "other-device" | "cloud";
 	placeLabel: string;
-	timeLabel: ReactNode;
+	timeLabel: string;
 	isDeletedSoon?: boolean;
 	isBackAfterFailedRestore?: boolean;
 	/** Absent for a workspace that cannot be restored from here. */
@@ -41,6 +47,10 @@ function neighbourRow(
 
 export function ArchivedWorkspaceRowView({
 	name,
+	owner,
+	branchLabel,
+	archivedAtLabel,
+	retentionLabel,
 	projectName,
 	projectIconUrl,
 	place,
@@ -60,16 +70,21 @@ export function ArchivedWorkspaceRowView({
 	const { t } = useLingui();
 	const project = projectName ?? t({ message: "Session" });
 	const rowClass = cn(
-		"group flex min-h-11 items-center gap-3 border-b border-border/40 px-6 py-2 text-sm outline-none transition-colors duration-300",
+		"group flex items-center gap-3 @max-md:gap-1.5 @max-md:px-3 border-b border-border/40 px-6 py-2 text-sm outline-none transition-colors duration-300",
 		isBackAfterFailedRestore && "bg-amber-500/10",
 	);
 
 	const content = (
 		<>
+			<span aria-hidden className="size-4 shrink-0" />
 			<span className="flex min-w-0 flex-1 items-center gap-2">
-				<span className="min-w-0 truncate font-medium text-foreground">
+				<MarqueeText
+					title={branchLabel ? `${name}\n${branchLabel}` : name}
+					className="min-w-0 font-medium text-foreground"
+				>
 					{name}
-				</span>
+				</MarqueeText>
+				<WorkspaceOwnerAvatar workspace={owner} />
 				{place !== "this-device" ? (
 					<span
 						title={placeLabel}
@@ -84,7 +99,19 @@ export function ArchivedWorkspaceRowView({
 					</span>
 				) : null}
 			</span>
-
+			{retentionLabel ? (
+				<span
+					title={retentionLabel}
+					className={cn(
+						"max-w-36 shrink-0 truncate text-xs tabular-nums @max-lg:hidden",
+						isDeletedSoon
+							? "text-amber-600 dark:text-amber-400"
+							: "text-muted-foreground",
+					)}
+				>
+					{retentionLabel}
+				</span>
+			) : null}
 			<span
 				className="flex w-32 shrink-0 items-center gap-1.5 text-xs text-muted-foreground @max-3xl:hidden"
 				title={project}
@@ -100,46 +127,61 @@ export function ArchivedWorkspaceRowView({
 
 			<span
 				className={cn(
-					"w-36 shrink-0 truncate text-right text-xs tabular-nums @max-lg:hidden",
-					isDeletedSoon
-						? "text-amber-600 dark:text-amber-400"
-						: "text-muted-foreground",
+					"w-[3.25rem] shrink-0 truncate text-right text-xs tabular-nums text-muted-foreground",
+					isDeletedSoon && "@max-lg:text-amber-600 @max-lg:dark:text-amber-400",
 				)}
+				title={archivedAtLabel}
 			>
-				{timeLabel}
+				<span aria-hidden>{timeLabel}</span>
+				<span className="sr-only">{archivedAtLabel}</span>
 			</span>
 
-			<span className="flex shrink-0 items-center gap-1.5">
-				{onDeleteForever ? (
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						className="invisible h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive group-focus-within:visible group-hover:visible"
-						onClick={(event) => {
-							event.stopPropagation();
-							onDeleteForever();
-						}}
-						onKeyDown={(event) => event.stopPropagation()}
-					>
-						<Trans>Delete forever</Trans>
-					</Button>
-				) : null}
+			<span
+				className="flex shrink-0 items-center gap-1.5"
+				title={restore?.blockedReason}
+			>
+				<span className="size-7">
+					{onDeleteForever ? (
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							aria-label={t({ message: "Delete forever" })}
+							title={t({ message: "Delete forever" })}
+							className={cn(
+								"size-7 text-muted-foreground hover:text-destructive",
+								onRowClick
+									? "invisible group-focus-within:visible group-hover:visible"
+									: "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
+							)}
+							onClick={(event) => {
+								event.stopPropagation();
+								onDeleteForever();
+							}}
+							onKeyDown={(event) => event.stopPropagation()}
+						>
+							<LuTrash2 className="size-3.5" />
+						</Button>
+					) : null}
+				</span>
 				{restore ? (
 					<Button
 						type="button"
 						variant="outline"
 						size="sm"
-						className="h-7 shrink-0 px-2.5 text-xs"
+						className="h-7 shrink-0 px-2.5 text-xs @max-lg:size-7 @max-lg:p-0"
 						disabled={restore.blockedReason !== undefined}
-						title={restore.blockedReason}
+						title={restore.blockedReason ?? t({ message: "Restore" })}
 						onClick={(event) => {
 							event.stopPropagation();
 							restore.onRestore();
 						}}
 						onKeyDown={(event) => event.stopPropagation()}
 					>
-						<Trans>Restore</Trans>
+						<LuArchiveRestore aria-hidden className="size-3.5 @lg:hidden" />
+						<span className="@max-lg:sr-only">
+							<Trans>Restore</Trans>
+						</span>
 					</Button>
 				) : null}
 			</span>

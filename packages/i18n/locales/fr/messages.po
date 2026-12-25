@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# résultat sur cet hôte} other {# résultats sur cet hôte}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# résultat} other {# résultats}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Supprimer le compte ?"
 msgid "Delete agent"
 msgstr "Supprimer l'agent"
 
-msgid "Delete all…"
-msgstr "Tout supprimer…"
-
 msgid "Delete anyway"
 msgstr "Supprimer quand même"
 
@@ -11872,6 +11870,9 @@ msgstr "Grande"
 msgid "Largest machine"
 msgstr "Plus grande machine"
 
+msgid "Last 24 hours"
+msgstr "Dernières 24 heures"
+
 msgid "Last 3 months"
 msgstr "3 derniers mois"
 
@@ -11911,6 +11912,9 @@ msgstr "Dernier jour de chaque mois"
 
 msgid "Last day of each month at {time}"
 msgstr "Dernier jour de chaque mois à {time}"
+
+msgid "Last hour"
+msgstr "Dernière heure"
 
 msgid "Last run"
 msgstr "Dernière exécution"
@@ -14797,6 +14801,9 @@ msgstr "hors ligne, vu {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Il y a plus de 30 jours"
 
 msgid "On"
 msgstr "Activée"
@@ -18555,6 +18562,9 @@ msgstr "Reprise de la session de chat"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Reprise dans {resumeSeconds} s"
+
+msgid "Retention expired"
+msgstr "Délai de conservation expiré"
 
 msgid "Retry"
 msgstr "Réessayer"

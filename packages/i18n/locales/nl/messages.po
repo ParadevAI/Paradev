@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# resultaat op deze host} other {# resultaten op deze host}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# resultaat} other {# resultaten}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Account verwijderen?"
 msgid "Delete agent"
 msgstr "Agent verwijderen"
 
-msgid "Delete all…"
-msgstr "Alles verwijderen…"
-
 msgid "Delete anyway"
 msgstr "Toch verwijderen"
 
@@ -11872,6 +11870,9 @@ msgstr "Groot"
 msgid "Largest machine"
 msgstr "Grootste machine"
 
+msgid "Last 24 hours"
+msgstr "Afgelopen 24 uur"
+
 msgid "Last 3 months"
 msgstr "Laatste 3 maanden"
 
@@ -11911,6 +11912,9 @@ msgstr "Laatste dag van elke maand"
 
 msgid "Last day of each month at {time}"
 msgstr "Laatste dag van elke maand om {time}"
+
+msgid "Last hour"
+msgstr "Afgelopen uur"
 
 msgid "Last run"
 msgstr "Laatste run"
@@ -14797,6 +14801,9 @@ msgstr "offline, gezien {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Ouder dan 30 dagen"
 
 msgid "On"
 msgstr "Aan"
@@ -18555,6 +18562,9 @@ msgstr "Chatsessie hervatten"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Wordt hervat over {resumeSeconds} s"
+
+msgid "Retention expired"
+msgstr "Bewaartermijn verstreken"
 
 msgid "Retry"
 msgstr "Opnieuw"

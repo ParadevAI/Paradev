@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";
 import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { ArchivedWorkspacesList } from "./components/ArchivedWorkspacesList";
 import { WorkspacesBoard } from "./components/WorkspacesBoard";
@@ -18,6 +19,7 @@ import {
 	type V2WorkspacesGroupBy,
 	type V2WorkspacesOrderBy,
 	WHERE_FILTER_ANYWHERE,
+	WHERE_FILTER_CLOUD,
 	type WorkspacesViewMode,
 } from "./stores/workspacesFilterStore";
 import { deriveBoardColumn } from "./utils/deriveBoardColumn";
@@ -81,6 +83,7 @@ const NO_FILTERS: string[] = [];
 
 function WorkspacesPage() {
 	const search = Route.useSearch();
+	const openNewWorkspace = useOpenNewWorkspace();
 	const navigate = useNavigate({ from: Route.fullPath });
 
 	const searchQuery = useWorkspacesFilterStore((state) => state.searchQuery);
@@ -182,24 +185,29 @@ function WorkspacesPage() {
 		archivedCloudFailed,
 		retryArchivedCloud,
 	} = useAccessibleWorkspaces({
-		searchQuery: deferredSearchQuery,
+		searchQuery: isArchivedView ? "" : deferredSearchQuery,
 		whereFilter: isArchivedView ? WHERE_FILTER_ANYWHERE : whereFilter,
 		projectFilters: isArchivedView ? NO_FILTERS : projectFilters,
 		creatorFilters: isArchivedView ? NO_FILTERS : creatorFilters,
 		includeArchived: isArchivedView,
 	});
 
-	// No cloud in this org: the Cloud tab is hidden, so land on All but keep
-	// whatever filters the link carried (the host source already reads an
-	// unavailable cloud place as Anywhere).
-	const setActiveViewId = useWorkspacesFilterStore(
-		(state) => state.setActiveViewId,
-	);
 	useEffect(() => {
-		if (activeViewId === BUILT_IN_VIEW_CLOUD && isReady && !cloudEnabled) {
-			setActiveViewId(BUILT_IN_VIEW_ALL);
+		if (!isReady || cloudEnabled) return;
+		if (
+			activeViewId === BUILT_IN_VIEW_CLOUD ||
+			whereFilter === WHERE_FILTER_CLOUD
+		) {
+			useWorkspacesFilterStore.setState({
+				...(activeViewId === BUILT_IN_VIEW_CLOUD && {
+					activeViewId: BUILT_IN_VIEW_ALL,
+				}),
+				...(whereFilter === WHERE_FILTER_CLOUD && {
+					whereFilter: WHERE_FILTER_ANYWHERE,
+				}),
+			});
 		}
-	}, [activeViewId, isReady, cloudEnabled, setActiveViewId]);
+	}, [activeViewId, isReady, cloudEnabled, whereFilter]);
 
 	// Status buckets are derived per row, so they filter here rather than in
 	// the hook, which only knows about sources and identities.
@@ -229,6 +237,7 @@ function WorkspacesPage() {
 	return (
 		<div className="flex h-full w-full flex-1 flex-col overflow-hidden">
 			<WorkspacesHeader
+				onCreate={() => openNewWorkspace()}
 				hostOptions={hostOptions}
 				projectOptions={projectOptions}
 				creatorOptions={creatorOptions}
@@ -245,9 +254,11 @@ function WorkspacesPage() {
 				{shown.isArchivedView ? (
 					<ArchivedWorkspacesList
 						archivedWorkspaces={shown.workspaces}
+						searchQuery={deferredSearchQuery}
 						isReady={shown.isReady}
 						cloudArchivesFailed={archivedCloudFailed}
 						onRetryCloudArchives={retryArchivedCloud}
+						cloudEnabled={cloudEnabled}
 					/>
 				) : viewMode === "board" ? (
 					<WorkspacesBoard

@@ -35,6 +35,18 @@ export const viewTabId = (viewId: string) => `v2-workspaces-view-tab-${viewId}`;
 const VIEW_BUTTON_CLASS =
 	"flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-sm transition-colors";
 
+function revealSelectedTab(tab: HTMLButtonElement | null) {
+	if (!tab) return;
+	const reveal = () =>
+		tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+	reveal();
+	const list = tab.closest('[role="tablist"]');
+	if (!list) return;
+	const observer = new ResizeObserver(reveal);
+	observer.observe(list);
+	return () => observer.disconnect();
+}
+
 export function V2WorkspacesViewsBar({
 	cloudEnabled,
 }: V2WorkspacesViewsBarProps) {
@@ -51,7 +63,7 @@ export function V2WorkspacesViewsBar({
 
 	// Arrow keys move between tabs, as a tablist is expected to.
 	const handleTablistKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+		if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
 		const tabs = Array.from(
 			event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
 		);
@@ -59,7 +71,13 @@ export function V2WorkspacesViewsBar({
 		if (index === -1) return;
 		event.preventDefault();
 		const step = event.key === "ArrowRight" ? 1 : -1;
-		tabs[(index + step + tabs.length) % tabs.length]?.focus();
+		const next =
+			event.key === "Home"
+				? 0
+				: event.key === "End"
+					? tabs.length - 1
+					: (index + step + tabs.length) % tabs.length;
+		tabs[next]?.focus();
 	};
 
 	const builtInViews = [
@@ -84,6 +102,8 @@ export function V2WorkspacesViewsBar({
 				<button
 					type="button"
 					role="tab"
+					ref={isActive ? revealSelectedTab : undefined}
+					title={isSaved ? view.label : undefined}
 					id={viewTabId(view.id)}
 					aria-selected={isActive}
 					aria-controls={VIEWS_PANEL_ID}
@@ -111,13 +131,13 @@ export function V2WorkspacesViewsBar({
 	};
 
 	return (
-		<div className="flex h-11 items-center gap-1 border-t border-border/60 px-6 overflow-x-auto hide-scrollbar">
+		<div className="flex h-11 items-center gap-1 border-t border-border/60 px-6 @max-md:px-3">
 			{/* Only tabs live in the tablist; delete and "New view" sit beside it. */}
 			<div
 				role="tablist"
 				aria-label={t({ message: "Workspace views" })}
 				onKeyDown={handleTablistKeyDown}
-				className="flex items-center gap-1"
+				className="flex min-w-0 items-center gap-1 overflow-x-auto hide-scrollbar"
 			>
 				{builtInViews.map((view) => viewButton(view, false))}
 				{savedViews.length > 0 ? (
@@ -178,7 +198,7 @@ export function V2WorkspacesViewsBar({
 							title={
 								isAtViewCap
 									? t({ message: `Up to ${MAX_SAVED_VIEWS} saved views` })
-									: undefined
+									: t({ message: "New view" })
 							}
 							className={cn(
 								VIEW_BUTTON_CLASS,
@@ -186,7 +206,9 @@ export function V2WorkspacesViewsBar({
 							)}
 						>
 							<LuPlus className="size-3.5" />
-							<Trans>New view</Trans>
+							<span className="@max-2xl:sr-only">
+								<Trans>New view</Trans>
+							</span>
 						</button>
 					}
 				/>
