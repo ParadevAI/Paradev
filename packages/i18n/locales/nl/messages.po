@@ -15526,6 +15526,9 @@ msgstr "de taak in een werkruimte openen"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "De werkruimte openen in de app die is gekozen in het menu 'Openen in' (VS Code, Cursor, enz.)"
 
+msgid "Open the Workspaces page"
+msgstr "De pagina Werkruimtes openen"
+
 msgid "Open this link?"
 msgstr "Deze link openen?"
 
@@ -15534,6 +15537,9 @@ msgstr "Werkruimte van deze run openen"
 
 msgid "Open workspace"
 msgstr "Werkruimte openen"
+
+msgid "Open Workspaces"
+msgstr "Werkruimtes openen"
 
 msgid "Open your app."
 msgstr "Open je app."

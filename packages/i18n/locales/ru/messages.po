@@ -15526,6 +15526,9 @@ msgstr "открыть задачу в рабочей области"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Открыть рабочую область в приложении, выбранном в меню «Открыть в» (VS Code, Cursor и др.)"
 
+msgid "Open the Workspaces page"
+msgstr "Открыть страницу рабочих областей"
+
 msgid "Open this link?"
 msgstr "Открыть эту ссылку?"
 
@@ -15534,6 +15537,9 @@ msgstr "Открыть рабочую область этого запуска"
 
 msgid "Open workspace"
 msgstr "Открыть рабочую область"
+
+msgid "Open Workspaces"
+msgstr "Открыть рабочие области"
 
 msgid "Open your app."
 msgstr "Откройте приложение."

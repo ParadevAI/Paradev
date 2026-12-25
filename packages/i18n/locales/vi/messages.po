@@ -15526,6 +15526,9 @@ msgstr "mở tác vụ trong một workspace"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Mở workspace trong ứng dụng đã chọn ở menu \"Mở trong\" (VS Code, Cursor, v.v.)"
 
+msgid "Open the Workspaces page"
+msgstr "Mở trang Workspace"
+
 msgid "Open this link?"
 msgstr "Mở liên kết này?"
 
@@ -15534,6 +15537,9 @@ msgstr "Mở workspace của lần chạy này"
 
 msgid "Open workspace"
 msgstr "Mở workspace"
+
+msgid "Open Workspaces"
+msgstr "Mở Workspace"
 
 msgid "Open your app."
 msgstr "Mở ứng dụng của bạn."

@@ -15526,6 +15526,9 @@ msgstr "abrir la tarea en un espacio de trabajo"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Abrir el espacio de trabajo en la app elegida en el menú «Abrir en» (VS Code, Cursor, etc.)"
 
+msgid "Open the Workspaces page"
+msgstr "Abrir la página de espacios de trabajo"
+
 msgid "Open this link?"
 msgstr "¿Abrir este enlace?"
 
@@ -15534,6 +15537,9 @@ msgstr "Abrir el espacio de trabajo de esta ejecución"
 
 msgid "Open workspace"
 msgstr "Abrir el espacio de trabajo"
+
+msgid "Open Workspaces"
+msgstr "Abrir espacios de trabajo"
 
 msgid "Open your app."
 msgstr "Abre tu app."
