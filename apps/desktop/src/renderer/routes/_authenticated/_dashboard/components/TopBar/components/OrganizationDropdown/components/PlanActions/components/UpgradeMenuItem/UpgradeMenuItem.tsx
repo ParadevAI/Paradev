@@ -46,7 +46,7 @@ export function UpgradeMenuItem({
 			)}
 		</>
 	);
-	if (provider === "stripe") {
+	if (provider !== "autumn" || !catalog?.length) {
 		return (
 			<DropdownMenuItem
 				onSelect={() => openUrl.mutate(`${COMPANY.MARKETING_URL}/pricing`)}

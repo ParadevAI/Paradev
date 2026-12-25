@@ -12,10 +12,14 @@ interface PlanMenuItemProps {
 export function PlanMenuItem({ planLabel }: PlanMenuItemProps) {
 	const { t } = useLingui();
 	const { formatPercent } = useFormat();
-	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined, {
+	const usageQuery = cloudTrpc.billing.cloudUsage.useQuery(undefined, {
 		enabled: planLabel !== null,
-		staleTime: 60_000,
+		refetchOnMount: "always",
 	});
+	const usage =
+		usageQuery.isFetchedAfterMount && usageQuery.isSuccess
+			? usageQuery.data
+			: null;
 	const included = usage?.includedGbMinutes;
 	const percent =
 		usage && included != null && included > 0 && usage.usedGbMinutes >= 0
@@ -26,7 +30,7 @@ export function PlanMenuItem({ planLabel }: PlanMenuItemProps) {
 
 	return (
 		<DropdownMenuItem asChild>
-			<Link to="/settings/billing">
+			<Link to="/settings/billing" aria-busy={usageQuery.isFetching}>
 				<HiOutlineCreditCard />
 				<span className="truncate">
 					{planLabel ? <Trans>{planLabel} plan</Trans> : <Trans>Billing</Trans>}

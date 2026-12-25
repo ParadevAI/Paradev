@@ -9,7 +9,7 @@ export function PlanActions({ planLabel }: { planLabel: string | null }) {
 
 	return (
 		<>
-			<PlanMenuItem planLabel={planLabel} />
+			<PlanMenuItem key={planLabel} planLabel={planLabel} />
 			<UpgradeMenuItem
 				tier={activePlan ? (activePlan.planTier ?? plan) : null}
 				provider={activePlan?.billingProvider}

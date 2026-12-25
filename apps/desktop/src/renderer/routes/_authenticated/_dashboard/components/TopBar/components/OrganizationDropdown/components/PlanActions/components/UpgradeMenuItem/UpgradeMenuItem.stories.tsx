@@ -70,15 +70,25 @@ export const HighestTier: Story = {
 		);
 	},
 };
+const opensPricing: Story["play"] = async () => {
+	const item = await within(document.body).findByRole("menuitem", {
+		name: "Upgrade your plan",
+	});
+	await userEvent.click(item);
+	await waitFor(() =>
+		expect(openUrl).toHaveBeenCalledWith(`${COMPANY.MARKETING_URL}/pricing`),
+	);
+};
+
 export const Stripe: Story = {
 	args: { provider: "stripe", catalog: undefined },
-	play: async () => {
-		const item = await within(document.body).findByRole("menuitem", {
-			name: "Upgrade your plan",
-		});
-		await userEvent.click(item);
-		await waitFor(() =>
-			expect(openUrl).toHaveBeenCalledWith(`${COMPANY.MARKETING_URL}/pricing`),
-		);
-	},
+	play: opensPricing,
+};
+export const AwaitingProvider: Story = {
+	args: { tier: null, provider: undefined, catalog: undefined },
+	play: opensPricing,
+};
+export const EmptyCatalog: Story = {
+	args: { catalog: [] },
+	play: opensPricing,
 };
