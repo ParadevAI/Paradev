@@ -238,6 +238,7 @@ describe("HostServiceCoordinator stable secret", () => {
 
 interface ReconcileInternals {
 	buildEnv: () => Promise<Record<string, string>>;
+	killEscalations: Map<number, unknown>;
 	instances: Map<
 		string,
 		{
@@ -326,7 +327,7 @@ describe("HostServiceCoordinator.reconcile", () => {
 		}) as unknown as ReturnType<typeof childProcess.spawn>;
 		const spawn = spyOn(childProcess, "spawn").mockReturnValue(child);
 		const launch = coordinator.reconcile(["org-1"], spawnConfig);
-		return { launch, checking, ready, kill, spawn };
+		return { launch, checking, ready, kill, spawn, child };
 	}
 
 	test("restarting a host during its readiness check sends only one stop signal", async () => {
@@ -340,6 +341,45 @@ describe("HostServiceCoordinator.reconcile", () => {
 			expect(killedPids).toEqual([{ pid: 1234, signal: "SIGTERM" }]);
 			expect(kill).not.toHaveBeenCalled();
 			expect(coordinator.getProcessStatus("org-1")).toBe("running");
+		} finally {
+			spawn.mockRestore();
+		}
+	});
+
+	test("a superseded child remains subject to escalation until it exits", async () => {
+		const { launch, checking, ready, kill, spawn, child } = holdHostStartup();
+		try {
+			await checking.promise;
+			manifestStore.current = baseManifest(4321);
+			const replace = coordinator.reconcile(["org-1"], {
+				...spawnConfig,
+				authToken: "new-token",
+			});
+			ready.resolve(false);
+			await Promise.all([launch, replace]);
+			expect(kill).toHaveBeenCalledWith("SIGTERM");
+			expect(internals.killEscalations.has(1234)).toBe(true);
+			child.emit("exit", 0, null);
+			expect(internals.killEscalations.has(1234)).toBe(false);
+			expect(coordinator.getProcessStatus("org-1")).toBe("running");
+		} finally {
+			spawn.mockRestore();
+		}
+	});
+
+	test("startup cleanup retries a failed stop", async () => {
+		const { launch, checking, ready, kill, spawn, child } = holdHostStartup();
+		try {
+			await checking.promise;
+			killProcessError = Object.assign(new Error("signal failed"), {
+				code: "EPERM",
+			});
+			coordinator.stop("org-1");
+			ready.resolve(false);
+			await launch;
+
+			expect(kill).toHaveBeenCalledWith("SIGTERM");
+			child.emit("exit", 0, null);
 		} finally {
 			spawn.mockRestore();
 		}
