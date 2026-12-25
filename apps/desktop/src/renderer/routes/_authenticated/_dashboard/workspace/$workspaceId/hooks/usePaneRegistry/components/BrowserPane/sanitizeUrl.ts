@@ -1,4 +1,6 @@
 const SEARCH_URL = "https://www.google.com/search?q=";
+const LOCAL_ADDRESS =
+	/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/.*|[?#]\S*)?$/i;
 
 /**
  * The one place address-bar text and persisted pane URLs become a webview
@@ -18,7 +20,7 @@ function withScheme(value: string): string {
 	if (/^https?:\/\//i.test(value) || value.startsWith("about:")) {
 		return value;
 	}
-	if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(value)) {
+	if (LOCAL_ADDRESS.test(value)) {
 		return `http://${value}`;
 	}
 	if (/^[^\s/]+\.[^\s]+(\/.*)?$/.test(value)) {
