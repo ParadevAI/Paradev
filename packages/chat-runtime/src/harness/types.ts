@@ -61,6 +61,7 @@ export type DiscoveredModels = {
 };
 
 export interface HarnessAdapter {
+	readonly fixedMode?: boolean;
 	discoverModels?(cwd: string): Promise<DiscoveredModels>;
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;

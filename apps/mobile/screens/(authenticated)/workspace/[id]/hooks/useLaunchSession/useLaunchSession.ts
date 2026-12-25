@@ -7,7 +7,7 @@ import { useSession } from "@/lib/auth/client";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
-import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { waitForNewSessionPreferences } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import {
 	useResolveAcpChatEnabled,
@@ -15,7 +15,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
-	currentAgentLaunchPreferences,
+	resolveAgentLaunchPreferences,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
 import {
@@ -39,11 +39,13 @@ export interface LaunchedSession {
 export function useLaunchSession({
 	workspaceId,
 	hostUrl,
+	hostVersion,
 	hostMachineId,
 	cloudId,
 }: {
 	workspaceId: string | null;
 	hostUrl: string | null;
+	hostVersion?: string | null;
 	hostMachineId: string | null;
 	cloudId: string | null;
 }) {
@@ -74,10 +76,10 @@ export function useLaunchSession({
 				? acpHarnessForPreset(preset?.presetId)
 				: undefined;
 			const launchPresetId = preset ? agentLaunchPresetId(preset) : undefined;
-			const modeId = rememberedStartMode(
-				launchPresetId,
-				useNewSessionPreferencesStore.getState().modeByAgent,
-			);
+			const prefs = preset ? await waitForNewSessionPreferences() : null;
+			const modeId = prefs
+				? rememberedStartMode(launchPresetId, prefs.modeByAgent)
+				: undefined;
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
 			const hostSupportsChat =
 				candidateHarness &&
@@ -87,7 +89,7 @@ export function useLaunchSession({
 					(await hostChatsWith(
 						preset.id,
 						askHostChatSupport(queryClient, hostUrl, client),
-						{ presetId: launchPresetId },
+						{ presetId: launchPresetId, hostVersion },
 					)));
 			if (
 				candidateHarness &&
@@ -106,7 +108,12 @@ export function useLaunchSession({
 				);
 			}
 			const chatHarness = hostSupportsChat ? candidateHarness : undefined;
-			const launchFor = currentAgentLaunchPreferences;
+			const launchFor = (target: AgentConfigSummary) =>
+				resolveAgentLaunchPreferences({
+					presetId: agentLaunchPresetId(target),
+					modelByAgent: prefs?.modelByAgent ?? {},
+					effortByAgent: prefs?.effortByAgent ?? {},
+				});
 			let launched: LaunchedSession;
 			if (preset === null) {
 				if (!client) throw new Error(unreachable);

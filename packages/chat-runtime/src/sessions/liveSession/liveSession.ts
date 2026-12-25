@@ -718,6 +718,10 @@ export class LiveSession {
 		return this.options.adapter.setMode(modeId);
 	}
 
+	get fixedMode(): boolean {
+		return this.options.adapter.fixedMode === true;
+	}
+
 	/** Null when the agent cannot say which start selections it took. */
 	startSelections(): Promise<ChatSelections | null> {
 		return this.options.adapter.startSelections?.() ?? Promise.resolve(null);

@@ -595,10 +595,30 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		}
 		return resumed;
 	};
-	const handOff = (resumed: ResumedChat): CreateSessionResult | null => {
+	const assertFixedModeCompatible = (
+		sessionId: string,
+		requestedModeId: string | undefined,
+	): void => {
+		if (!requestedModeId || requestedModeId === AGENT_DEFAULT_MODE) return;
+		const live = options.live.get(sessionId);
+		if (!live?.fixedMode) return;
+		const runningModeId = live.state.modeId;
+		if (runningModeId !== requestedModeId) {
+			throw new Error(
+				runningModeId
+					? `Chat is already running in mode "${runningModeId}", which cannot be switched to "${requestedModeId}".`
+					: `Chat is already running with a fixed mode and cannot be switched to "${requestedModeId}".`,
+			);
+		}
+	};
+	const handOff = (
+		resumed: ResumedChat,
+		requestedModeId?: string,
+	): CreateSessionResult | null => {
 		const row = options.sessions.get(resumed.sessionId);
 		const live = options.live.get(resumed.sessionId);
 		if (!row || !live || live.state.status === "dead") return null;
+		assertFixedModeCompatible(resumed.sessionId, requestedModeId);
 		if (!resumed.pending) resumedByTerminal.delete(resumed.terminalId);
 		return { sessionId: resumed.sessionId, epoch: row.epoch };
 	};
@@ -725,8 +745,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								parsed.terminalId,
 							)
 						: null;
-				if (launched && running(launched.sessionId))
+				if (launched && running(launched.sessionId)) {
+					assertFixedModeCompatible(launched.sessionId, parsed.modeId);
 					return { sessionId: launched.sessionId, epoch: launched.epoch };
+				}
 				if (launched?.harnessSessionId)
 					return commands.continueSession({
 						sessionId: launched.sessionId,
@@ -741,7 +763,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					pending && runsConfig(pending.sessionId, parsed.agentConfigId)
 						? pending
 						: null;
-				const handedOff = resumed && handOff(resumed);
+				const handedOff = resumed && handOff(resumed, parsed.modeId);
 				if (handedOff) return handedOff;
 				const sharing = openOnAgentSession(parsed);
 				const alreadyRunning = sharing.find(
@@ -750,6 +772,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						runsConfig(row.sessionId, parsed.agentConfigId),
 				);
 				if (alreadyRunning) {
+					assertFixedModeCompatible(alreadyRunning.sessionId, parsed.modeId);
 					if (resumed) sendPending(resumed, alreadyRunning.sessionId);
 					retireStopped(sharing, alreadyRunning.sessionId);
 					return {

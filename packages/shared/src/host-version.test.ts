@@ -10,6 +10,7 @@ import {
 	hostRemembersChatSelections,
 	isHostUpdateTarget,
 	parseHostInstallSource,
+	preCapabilitiesHostSupportsChat,
 } from "./host-version";
 
 describe("deriveHostVersionState", () => {
@@ -116,5 +117,30 @@ describe("hostLaunchesChatWithEffort", () => {
 		).toBe(true);
 		expect(hostLaunchesChatWithEffort("2.0.8")).toBe(false);
 		expect(hostLaunchesChatWithEffort(null)).toBe(false);
+	});
+});
+
+describe("preCapabilitiesHostSupportsChat", () => {
+	test("rejects harnesses newer than sessions.capabilities regardless of host version", () => {
+		expect(preCapabilitiesHostSupportsChat("fx", undefined)).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("fx", "1.39.0")).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("fx", "0.0.0-dev")).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("agy", "1.39.0")).toBe(false);
+	});
+
+	test("gates pre-capabilities harnesses by the release that introduced them", () => {
+		expect(preCapabilitiesHostSupportsChat("claude", "1.33.0")).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("claude", "1.34.0")).toBe(true);
+		expect(preCapabilitiesHostSupportsChat("codex", "1.33.9")).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("codex", "1.34.0")).toBe(true);
+		expect(preCapabilitiesHostSupportsChat("pdev", "1.38.0")).toBe(false);
+		expect(preCapabilitiesHostSupportsChat("pdev", "1.39.0")).toBe(true);
+	});
+
+	test("treats missing, unparseable, or dev versions as unknown for pre-capabilities harnesses", () => {
+		expect(preCapabilitiesHostSupportsChat("claude", null)).toBe(true);
+		expect(preCapabilitiesHostSupportsChat("claude", undefined)).toBe(true);
+		expect(preCapabilitiesHostSupportsChat("claude", "0.0.0-dev")).toBe(true);
+		expect(preCapabilitiesHostSupportsChat("claude", "garbage")).toBe(true);
 	});
 });

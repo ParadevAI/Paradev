@@ -17,6 +17,7 @@ export type ScriptedEvent = AdapterEvent & { delayMs?: number };
 export type FakeHarnessScript = {
 	start?: ScriptedEvent[];
 	turns: ScriptedEvent[][];
+	fixedMode?: boolean;
 	steer?: boolean;
 	steerDelayMs?: number;
 	steerableSubagents?: string[];
@@ -76,6 +77,10 @@ export class FakeHarness implements HarnessAdapter {
 	private disposed = false;
 
 	constructor(private readonly script: FakeHarnessScript) {}
+
+	get fixedMode(): boolean {
+		return this.script.fixedMode === true;
+	}
 
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		const start = this.script.start ?? [];

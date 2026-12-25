@@ -22,6 +22,7 @@ import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
 import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import { useLaunchSession } from "../hooks/useLaunchSession";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
@@ -42,6 +43,7 @@ export function NewSessionSheet() {
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
+	const { hostVersion } = useHostCompatibility(hostUrl);
 
 	const presetsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? cloud?.id ?? null,
@@ -79,6 +81,7 @@ export function NewSessionSheet() {
 		{
 			workspaceId: id ?? null,
 			hostUrl,
+			hostVersion,
 			hostMachineId: host?.machineId ?? null,
 			cloudId: cloud?.id ?? null,
 		},

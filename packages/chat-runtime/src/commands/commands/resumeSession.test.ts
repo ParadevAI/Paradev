@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { SessionState, UserContent } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	type SessionState,
+	type UserContent,
+} from "@superset/chat/protocol";
 import { FakeHarness } from "../../harness/fake";
 import type { HarnessFactoryOptions, HarnessRegistry } from "../../sessions";
 import { agentMessage, turn } from "../../testing/fixtures";
@@ -667,6 +671,175 @@ describe("the agent config a chat launched with", () => {
 		});
 		expect(started.at(-1)?.agentConfigId).toBeUndefined();
 		expect(runtime.sessions.get(fallback.sessionId)?.agentConfigId).toBeNull();
+		await runtime.dispose();
+	});
+});
+
+describe("reusing a running fixed-mode chat", () => {
+	function fixedModeRuntime(defaultModeId = "full-access") {
+		const harnesses: HarnessRegistry = new Map([
+			[
+				FAKE_HARNESS,
+				(options) => {
+					const modeId = options.modeId ?? defaultModeId;
+					return new FakeHarness({
+						fixedMode: true,
+						start: [
+							{
+								kind: "session",
+								session: { status: "starting", modeId },
+							},
+							{
+								kind: "session",
+								delayMs: 5,
+								session: {
+									status: "idle",
+									harnessSessionId: "agent-1",
+									modeId,
+								},
+							},
+						],
+						turns: [[{ kind: "turn", turn: turn("t1") }], []],
+					});
+				},
+			],
+		]);
+		return createTestRuntime({ harnesses });
+	}
+
+	test("rejects a conflicting mode without retiring stopped chats or consuming handOff", async () => {
+		const runtime = fixedModeRuntime();
+		const resumed = runtime.commands.resumeSession({
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			harnessSessionId: "agent-1",
+			cwd: "/tmp/workspace",
+			terminalId: "terminal-1",
+			modeId: "full-access",
+			prompts: [text("recovery")],
+			pausedPrompts: [],
+		});
+		await waitFor(
+			() => runtime.live.get(resumed.sessionId)?.state.status === "idle",
+		);
+		const siblingId = randomUUID();
+		runtime.journal.open({
+			sessionId: siblingId,
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			harnessSessionId: "agent-1",
+		});
+
+		// Conflicting handOff request throws and keeps resumedByTerminal intact.
+		expect(() =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				terminalId: "terminal-1",
+				modeId: "ask",
+				resume: { harnessSessionId: "agent-1" },
+			}),
+		).toThrow(/already running in mode "full-access"/);
+		expect(runtime.sessions.get(siblingId)?.closedAt).toBeNull();
+
+		// Matching handOff still succeeds because the rejected call did not consume it.
+		const handedOff = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			terminalId: "terminal-1",
+			modeId: "full-access",
+			resume: { harnessSessionId: "agent-1" },
+		});
+		expect(handedOff.sessionId).toBe(resumed.sessionId);
+
+		// Conflicting alreadyRunning request also throws without retiring stopped chats.
+		expect(() =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				modeId: "ask",
+				resume: { harnessSessionId: "agent-1" },
+			}),
+		).toThrow(/already running in mode "full-access"/);
+		expect(runtime.sessions.get(siblingId)?.closedAt).toBeNull();
+
+		await runtime.dispose();
+	});
+
+	test("reuses a fixed-mode chat when modes match, default mode matches, or no mode is asked", async () => {
+		const runtime = fixedModeRuntime("full-access");
+		const started = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(
+			() => runtime.live.get(started.sessionId)?.state.status === "idle",
+		);
+
+		const same = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			modeId: "full-access",
+			resume: { harnessSessionId: "agent-1" },
+		});
+		expect(same.sessionId).toBe(started.sessionId);
+
+		const omitted = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			resume: { harnessSessionId: "agent-1" },
+		});
+		expect(omitted.sessionId).toBe(started.sessionId);
+
+		const agentDefault = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			modeId: AGENT_DEFAULT_MODE,
+			resume: { harnessSessionId: "agent-1" },
+		});
+		expect(agentDefault.sessionId).toBe(started.sessionId);
+
+		await runtime.dispose();
+	});
+
+	test("still reuses a non-fixed running chat when a different mode is requested", async () => {
+		const { runtime } = runtimeWithStartedAgents({
+			modeId: "bypassPermissions",
+		});
+		const first = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+
+		const reused = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			modeId: "default",
+			resume: { harnessSessionId: "agent-1" },
+		});
+		expect(reused.sessionId).toBe(first.sessionId);
+
 		await runtime.dispose();
 	});
 });

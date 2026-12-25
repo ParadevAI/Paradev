@@ -83,7 +83,7 @@ import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
 import {
 	DEFAULT_AGENT_ID,
-	useNewSessionPreferencesStore,
+	waitForNewSessionPreferences,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import {
 	getHostTerminalsQueryKey,
@@ -97,7 +97,6 @@ import {
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
-	currentAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
 	useAgentLaunchDescriptions,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
@@ -116,7 +115,6 @@ import {
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
-import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { usePendingWorkspaceCreatesStore } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
@@ -685,6 +683,7 @@ export function WorkspaceScreen() {
 	const { launch: launchSession } = useLaunchSession({
 		workspaceId: id ?? null,
 		hostUrl,
+		hostVersion,
 		hostMachineId: host?.machineId ?? null,
 		cloudId: cloud?.id ?? null,
 	});
@@ -1134,45 +1133,58 @@ export function WorkspaceScreen() {
 		},
 		[activeTerminalId, chatKey, host, queryClient, setScreenParams],
 	);
+	const startingFresh = useRef(false);
 	const startFresh = useCallback(
-		({
+		async ({
 			harness,
 			agentConfigId,
 		}: {
 			harness: string;
 			agentConfigId?: string;
 		}) => {
-			if (!id) return;
-			const configs = agentConfigs.data ?? [];
-			const preset =
-				configs.find((config) => config.id === agentConfigId) ??
-				configs.find(
-					(config) => config.presetId === presetForAnyHarness(harness),
+			if (!id || startingFresh.current) return;
+			startingFresh.current = true;
+			try {
+				const configs = agentConfigs.data ?? [];
+				const preset =
+					configs.find((config) => config.id === agentConfigId) ??
+					configs.find(
+						(config) => config.presetId === presetForAnyHarness(harness),
+					);
+				const prefs = await waitForNewSessionPreferences();
+				const modeId = rememberedStartMode(
+					preset ? agentLaunchPresetId(preset) : presetForAnyHarness(harness),
+					prefs.modeByAgent,
 				);
-			const prefs = useNewSessionPreferencesStore.getState();
-			const modeId = rememberedStartMode(
-				preset ? agentLaunchPresetId(preset) : presetForAnyHarness(harness),
-				prefs.modeByAgent,
-			);
-			const launchId = startAgentChat({
-				workspaceId: id,
-				harness,
-				agentConfigId: preset?.id ?? agentConfigId,
-				modeId,
-				launch: preset
-					? resolveAgentLaunchPreferences({
-							presetId: agentLaunchPresetId(preset),
-							modelByAgent: prefs.modelByAgent,
-							effortByAgent: prefs.effortByAgent,
-						})
-					: { launchModel: null, launchEffort: null },
-				boxUrl: () =>
-					cloud
-						? (sandboxHostUrlFor(cloud.id) ?? undefined)
-						: (hostUrl ?? undefined),
-				unreachable: t({ message: "Could not reach this workspace's machine" }),
-			});
-			setScreenParams({ tab: launchId, fresh: launchId });
+				const launchId = startAgentChat({
+					workspaceId: id,
+					harness,
+					agentConfigId: preset?.id ?? agentConfigId,
+					modeId,
+					launch: preset
+						? resolveAgentLaunchPreferences({
+								presetId: agentLaunchPresetId(preset),
+								modelByAgent: prefs.modelByAgent,
+								effortByAgent: prefs.effortByAgent,
+							})
+						: { launchModel: null, launchEffort: null },
+					boxUrl: () =>
+						cloud
+							? (sandboxHostUrlFor(cloud.id) ?? undefined)
+							: (hostUrl ?? undefined),
+					unreachable: t({
+						message: "Could not reach this workspace's machine",
+					}),
+				});
+				setScreenParams({ tab: launchId, fresh: launchId });
+			} catch (error) {
+				Alert.alert(
+					t({ message: "Could not start session" }),
+					errorCopy(error),
+				);
+			} finally {
+				startingFresh.current = false;
+			}
 		},
 		[id, agentConfigs.data, cloud, hostUrl, t, setScreenParams],
 	);
@@ -1461,7 +1473,7 @@ export function WorkspaceScreen() {
 					return;
 				}
 				const session = (async () => {
-					const prefs = useNewSessionPreferencesStore.getState();
+					const prefs = await waitForNewSessionPreferences();
 					const configs = agentConfigs.data ?? [];
 					const preset =
 						configs.find((config) => config.presetId === prefs.agentId) ??
@@ -1494,11 +1506,14 @@ export function WorkspaceScreen() {
 							}),
 						);
 					}
-					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
-						preset ?? { id: agent, presetId: agent },
-					);
+					const { launchModel, launchEffort } = resolveAgentLaunchPreferences({
+						presetId: launchPreset,
+						modelByAgent: prefs.modelByAgent,
+						effortByAgent: prefs.effortByAgent,
+					});
 					if (hostSupportsChat && harness && !hostStartsChats(hostVersion)) {
-						const created = await getChatTransport(hostUrl).createSession({
+						const transport = getChatTransport(hostUrl);
+						const created = await transport.createSession({
 							commandId: randomUUID(),
 							workspaceId: id,
 							harness,
@@ -1507,9 +1522,13 @@ export function WorkspaceScreen() {
 							effortId: launchEffort ?? undefined,
 							modeId,
 						});
-						usePendingChatLaunchStore
-							.getState()
-							.queue(created.sessionId, { content: [{ type: "text", text }] });
+						const promptCommandId = randomUUID();
+						await transport.prompt({
+							commandId: promptCommandId,
+							sessionId: created.sessionId,
+							clientId: `mobile-launch:${promptCommandId}`,
+							content: [{ type: "text", text }],
+						});
 						openDesktopChatTab(client, id, created.sessionId);
 						openSession(created.sessionId);
 						return created.sessionId;

@@ -100,11 +100,22 @@ function cacheKey(
 		: command;
 }
 
+export type ExecAgentFile = (
+	file: string,
+	args: readonly string[],
+	options: {
+		env: NodeJS.ProcessEnv;
+		timeout: number;
+		signal?: AbortSignal;
+	},
+) => Promise<{ stdout: string; stderr: string }>;
+
 async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
-	verify?: { args: string[]; match: RegExp; timeoutMs?: number },
+	verify?: { args: string[]; match: RegExp },
 	signal?: AbortSignal,
+	run: ExecAgentFile = execFileAsync,
 ): Promise<{ version: string | null; stamp: ExecutableStamp | null }> {
 	const key = cacheKey(command, verify);
 	const stamp = executableStamp(command);
@@ -121,7 +132,7 @@ async function probeVersion(
 	}
 	let version: string | null = null;
 	try {
-		const { stdout, stderr } = await execFileAsync(command, ["--version"], {
+		const { stdout, stderr } = await run(command, ["--version"], {
 			env,
 			timeout: VERSION_TIMEOUT_MS,
 			signal,
@@ -132,9 +143,9 @@ async function probeVersion(
 	}
 	if (version && verify) {
 		try {
-			const probe = await execFileAsync(command, verify.args, {
+			const probe = await run(command, verify.args, {
 				env,
-				timeout: verify.timeoutMs ?? VERSION_TIMEOUT_MS,
+				timeout: VERSION_TIMEOUT_MS,
 				signal,
 			});
 			if (!verify.match.test(`${probe.stdout}\n${probe.stderr}`)) {
@@ -198,9 +209,10 @@ export async function resolveAgentCli(options: {
 	minVersion: string;
 	install?: string;
 	upgrade?: string;
-	verify?: { args: string[]; match: RegExp; timeoutMs?: number };
+	verify?: { args: string[]; match: RegExp };
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
+	execFile?: ExecAgentFile;
 }): Promise<AgentCli> {
 	await awaitSandboxCheckout();
 	const env = await options.env();
@@ -211,6 +223,7 @@ export async function resolveAgentCli(options: {
 		env,
 		options.verify,
 		options.signal,
+		options.execFile,
 	);
 	if (
 		!found ||

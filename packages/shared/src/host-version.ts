@@ -146,3 +146,36 @@ export function hostRemembersChatSelections(
 		version !== null && semver.gte(version, CHAT_SELECTIONS_MIN_HOST_VERSION)
 	);
 }
+
+/**
+ * First host release that shipped each chat harness prior to `sessions.capabilities`
+ * (added in 1.39.0 / desktop-v1.40.0). Harnesses absent from this map (such as `agy`
+ * and `fx`) arrived alongside or after `sessions.capabilities`, so a host lacking the
+ * procedure cannot run them.
+ */
+export const PRE_CAPABILITIES_CHAT_MIN_HOST_VERSION: Readonly<
+	Record<string, string>
+> = {
+	claude: "1.34.0",
+	codex: "1.34.0",
+	opencode: "1.34.0",
+	pi: "1.34.0",
+	pdev: "1.39.0",
+};
+
+/**
+ * Whether a host that lacks `sessions.capabilities` can run `presetId` as a chat.
+ * Missing, unparseable, or `0.0.0-` dev versions count as unknown: supported for
+ * harnesses that predated the endpoint, unsupported for newer ones.
+ */
+export function preCapabilitiesHostSupportsChat(
+	presetId: string,
+	hostVersion: string | null | undefined,
+): boolean {
+	const minVersion = PRE_CAPABILITIES_CHAT_MIN_HOST_VERSION[presetId];
+	if (!minVersion) return false;
+	if (!hostVersion || hostVersion.startsWith("0.0.0-")) return true;
+	const parsed = semver.coerce(hostVersion);
+	if (!parsed) return true;
+	return semver.gte(parsed, minVersion);
+}

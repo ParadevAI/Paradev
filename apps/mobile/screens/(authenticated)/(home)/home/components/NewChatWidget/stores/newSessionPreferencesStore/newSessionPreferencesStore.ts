@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { waitForHydration } from "./utils/waitForHydration";
 
 export const DEFAULT_AGENT_ID = "claude";
 
@@ -104,3 +105,7 @@ export const useNewSessionPreferencesStore =
 			},
 		),
 	);
+
+export function waitForNewSessionPreferences(): Promise<NewSessionPreferencesStore> {
+	return waitForHydration(useNewSessionPreferencesStore);
+}
