@@ -308,7 +308,7 @@ describe("HostServiceCoordinator.reconcile", () => {
 		expect(startMock).toHaveBeenCalledWith("org-1", spawnConfig);
 	});
 
-	test("a membership refresh keeps the host restoring chats during startup", async () => {
+	function holdHostStartup() {
 		const checking = Promise.withResolvers<void>();
 		const ready = Promise.withResolvers<boolean>();
 		pollHealthCheckMock.mockImplementationOnce(() => {
@@ -325,8 +325,29 @@ describe("HostServiceCoordinator.reconcile", () => {
 			kill,
 		}) as unknown as ReturnType<typeof childProcess.spawn>;
 		const spawn = spyOn(childProcess, "spawn").mockReturnValue(child);
+		const launch = coordinator.reconcile(["org-1"], spawnConfig);
+		return { launch, checking, ready, kill, spawn };
+	}
+
+	test("restarting a host during its readiness check sends only one stop signal", async () => {
+		const { launch, checking, ready, kill, spawn } = holdHostStartup();
 		try {
-			const launch = coordinator.reconcile(["org-1"], spawnConfig);
+			await checking.promise;
+			const restart = coordinator.restart("org-1", spawnConfig);
+			ready.resolve(true);
+			await Promise.all([launch, restart]);
+
+			expect(killedPids).toEqual([{ pid: 1234, signal: "SIGTERM" }]);
+			expect(kill).not.toHaveBeenCalled();
+			expect(coordinator.getProcessStatus("org-1")).toBe("running");
+		} finally {
+			spawn.mockRestore();
+		}
+	});
+
+	test("a membership refresh keeps the host restoring chats during startup", async () => {
+		const { launch, checking, ready, kill, spawn } = holdHostStartup();
+		try {
 			await checking.promise;
 			const refresh = coordinator.reconcile(["org-1"], { ...spawnConfig });
 			ready.resolve(true);

@@ -1073,7 +1073,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			() => childExited || !isStartAllowed(),
 		);
 		if (!healthy || !isStartAllowed()) {
-			if (!childExited) child.kill("SIGTERM");
+			if (!childExited && instance.status !== "stopped") child.kill("SIGTERM");
 			if (this.instances.get(organizationId) === instance) {
 				this.instances.delete(organizationId);
 			}
