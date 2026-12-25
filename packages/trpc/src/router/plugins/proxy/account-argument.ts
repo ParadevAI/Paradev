@@ -1,4 +1,5 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import { withoutMissingPermissionMarkers } from "@superset/shared/plugins/missing-permission";
 
 export interface AccountRef {
 	connectionId: string;
@@ -14,7 +15,9 @@ export function accountLabel(account: AccountRef): string {
 		(part, index, all): part is string =>
 			Boolean(part) && all.indexOf(part) === index,
 	);
-	return parts.length > 0 ? parts.join(" · ") : account.connectionId;
+	return parts.length > 0
+		? withoutMissingPermissionMarkers(parts.join(" · "))
+		: account.connectionId;
 }
 
 function schemaProperties(tool: Tool): Record<string, object> {

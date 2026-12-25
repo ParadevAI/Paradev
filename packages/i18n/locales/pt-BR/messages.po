@@ -721,8 +721,11 @@ msgstr "{0}% de todos os tokens · {1} tokens"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% do custo total · {1} tokens · * a preços de tabela da API"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} não aceita mais o login salvo. Reconecte para que o agente possa continuar."
+msgid "{account} is missing {permissions}"
+msgstr "Falta {permissions} em {account}"
+
+msgid "{account} is missing a permission"
+msgstr "Falta uma permissão em {account}"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, one {# ativo} other {# ativos}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName} começa nesse horário"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, one {# Dev} other {# Devs}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} está conectado"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} está pronto"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} está desativado. Ative-o para que o agente possa usá-lo."
-
 msgid "{distance} ago"
 msgstr "há {distance}"
 
@@ -1287,9 +1281,6 @@ msgstr "Suas automações com falha na última execução: {myFailedCount}"
 msgid "{n} from {from}"
 msgstr "{n} do {from}"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} é antigo demais para o chat"
-
 msgid "{name} accounts"
 msgstr "Contas do {name}"
 
@@ -1328,9 +1319,6 @@ msgstr "{name} é integrado e não pode ser removido"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} é integrado e não pode ser substituído"
 
-msgid "{name} is installed"
-msgstr "{name} está instalado"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} não foi adicionado"
@@ -1352,9 +1340,6 @@ msgstr "{name} está acordando…"
 
 msgid "{name} is working"
 msgstr "{name} está trabalhando"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} ainda não está instalado"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -2254,9 +2239,6 @@ msgstr "Adicionar conta {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Adicionar {0} à área de trabalho"
-
-msgid "Add {displayName}"
-msgstr "Adicionar {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Adicionar {localizedName}?"
@@ -3736,6 +3718,9 @@ msgstr "Automatizar tarefas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatize a preparação das áreas de trabalho de {projectName}"
 
+msgid "Automatic installation requires macOS."
+msgstr "A instalação automática requer o macOS."
+
 msgid "Automation"
 msgstr "Automação"
 
@@ -4657,12 +4642,6 @@ msgstr "Interface de chat"
 
 msgid "Chat name"
 msgstr "Nome do chat"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "O chat precisa da versão {minVersion} ou mais recente. O Paradev pode atualizá-lo para você."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "O chat precisa da versão {minVersion} ou mais recente. Atualize o seu {name} e clique em Tentar novamente."
 
 msgid "Chat not found"
 msgstr "Chat não encontrado"
@@ -5697,12 +5676,6 @@ msgstr "Conflitos com {0}"
 msgid "Connect"
 msgstr "Conectar"
 
-msgid "Connect {account}"
-msgstr "Conectar {account}"
-
-msgid "Connect {displayName}"
-msgstr "Conectar {displayName}"
-
 msgid "Connect {name}"
 msgstr "Conectar {name}"
 
@@ -5792,6 +5765,9 @@ msgstr "Conecte-se para agir nos pull requests como você mesmo, e não como o w
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Conecte sua conta do {pluginLabel} e recarregue esta página."
+
+msgid "Connect your {service} account to continue"
+msgstr "Conecte sua conta do {service} para continuar"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Conectar sua assinatura do AWS Marketplace"
@@ -6010,9 +5986,6 @@ msgstr "Continuar com o GitHub"
 
 msgid "Continue with Google"
 msgstr "Continuar com o Google"
-
-msgid "Continued"
-msgstr "Retomado"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Continuar uma sessão de agente exige uma área de trabalho fixada"
@@ -8167,9 +8140,6 @@ msgstr "Desconectar o GitHub?"
 msgid "Disconnect Google?"
 msgstr "Desconectar o Google?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "Desconecte quando quiser em Plugins."
-
 msgid "Disconnect Linear?"
 msgstr "Desconectar o Linear?"
 
@@ -9826,9 +9796,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Concluir revisão"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Termine o login em {account} no navegador. Depois o agente continua sozinho."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Termine de entrar no {agentLabel} no navegador"
 
@@ -11168,9 +11135,6 @@ msgstr "Em poucos meses, <0>dezenas de milhares de pessoas de engenharia</0> pas
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Nas áreas de trabalho locais, seu código e as sessões de agentes ficam na sua máquina. Áreas de trabalho na nuvem rodam em um sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "No modo manual, o Paradev não faz login neste agente. Faça seu script entrar de novo e continue, ou desative o modo manual nas configurações de agentes."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Presencial em San Francisco, cinco dias por semana. Você trabalha diretamente com os fundadores."
 
@@ -11313,9 +11277,6 @@ msgstr "Inspecionando {0}"
 msgid "Install"
 msgstr "Instalar"
 
-msgid "Install {displayName}"
-msgstr "Instalar {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "Instalar {pluginLabel}?"
 
@@ -11327,9 +11288,6 @@ msgstr "Instalar e reiniciar"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Instale um plugin no app do Paradev e qualquer agente poderá usá-lo."
-
-msgid "Install and connect"
-msgstr "Instalar e conectar"
 
 msgid "Install Command Line Tools"
 msgstr "Instalar Command Line Tools"
@@ -11348,6 +11306,9 @@ msgstr "Instalar o GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "Instalar o GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "Instale para continuar"
 
 msgid "Install it yourself"
 msgstr "Instalar você mesmo"
@@ -11422,9 +11383,6 @@ msgstr "Instalado via"
 
 msgid "Installing"
 msgstr "Instalando"
-
-msgid "Installing {displayName}"
-msgstr "Instalando {displayName}"
 
 msgid "Installing..."
 msgstr "Instalando..."
@@ -12843,6 +12801,9 @@ msgstr "Contas de agentes gerenciadas no Orca. Entre de novo em cada agente"
 
 msgid "Manual"
 msgstr "Manual"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "O modo manual está ativado. Faça login com seu script e continue."
 
 msgid "Manual order"
 msgstr "Ordem manual"
@@ -14608,6 +14569,9 @@ msgstr "Não instalado · necessário para repositórios privados e pull request
 msgid "Not installed · runs your chats and tasks"
 msgstr "Não instalado · executa seus chats e tarefas"
 
+msgid "Not installed on this computer"
+msgstr "Não instalado neste computador"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "Não instalado. Adicione primeiro em Plugins."
 
@@ -15158,9 +15122,6 @@ msgstr "Abra um pull request para ver o status da revisão, as verificações e 
 
 msgid "Open actions menu"
 msgstr "Abrir o menu de ações"
-
-msgid "Open again"
-msgstr "Abrir de novo"
 
 msgid "Open agents in chat"
 msgstr "Abrir agentes no chat"
@@ -16585,6 +16546,9 @@ msgstr "O plugin {plugin} não está instalado"
 msgid "Plugin marketplace"
 msgstr "Marketplace de plugins"
 
+msgid "Plugin settings"
+msgstr "Configurações do plugin"
+
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -17530,6 +17494,9 @@ msgstr "Lendo atividade da área de trabalho"
 msgid "Reading your local usage…"
 msgstr "Lendo seu uso local…"
 
+msgid "Ready"
+msgstr "Pronto"
+
 msgid "Ready for review"
 msgstr "Pronta para revisão"
 
@@ -17624,12 +17591,6 @@ msgstr "Tamanho recomendado: 256×256."
 msgid "Reconnect"
 msgstr "Reconectar"
 
-msgid "Reconnect {account}"
-msgstr "Reconectar {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "Reconectar {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "Reconectar {name}"
 
@@ -17641,6 +17602,9 @@ msgstr "Reconectar o Linear"
 
 msgid "Reconnect required"
 msgstr "Precisa reconectar"
+
+msgid "Reconnected"
+msgstr "Reconectado"
 
 msgid "Reconnecting"
 msgstr "Reconectando"
@@ -17890,9 +17854,6 @@ msgstr "Remover ícone"
 
 msgid "Remove image"
 msgstr "Remover imagem"
-
-msgid "Remove it any time in Plugins."
-msgstr "Remova quando quiser em Plugins."
 
 msgid "Remove link"
 msgstr "Remover link"
@@ -20483,6 +20444,9 @@ msgstr "O login não foi concluído."
 msgid "Sign-in expired"
 msgstr "Login expirado"
 
+msgid "Sign-in expired for {account}"
+msgstr "O login de {account} expirou"
+
 msgid "Sign-in expired. Run"
 msgstr "Login expirado. Execute"
 
@@ -20492,8 +20456,8 @@ msgstr "Falha no login"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Falha ao entrar ({reason}). Tente novamente."
 
-msgid "Sign-in rejected"
-msgstr "Login recusado"
+msgid "Sign-in rejected for {account}"
+msgstr "O login de {account} foi recusado"
 
 msgid "Sign-up completion"
 msgstr "Taxa de cadastros concluídos"
@@ -21222,6 +21186,12 @@ msgstr "Ainda pergunta no modo Acesso total"
 
 msgid "Still can't reach the host."
 msgstr "O host continua inacessível."
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Ainda falta {permissions}. Isso não foi concedido, ou sua função no {service} não permite."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Ainda falta uma permissão. Ela não foi concedida, ou sua função no {service} não a permite."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ainda tentando. Se continuar falhando, arquive e crie outra."
@@ -21957,23 +21927,11 @@ msgstr "A aposta de 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "A conta que cada agente usa quando roda na nuvem."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "A conta atingiu o limite de uso ou de gastos, então esta solicitação foi interrompida. Aguarde o limite ser redefinido, peça ao seu provedor ou administrador para aumentá-lo ou mude para outra conta."
-
 msgid "the active organization"
 msgstr "a organização ativa"
 
 msgid "The address is unreachable"
 msgstr "O endereço está inacessível"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "O agente pode fazer isso com {displayName}. Instale-o e conecte sua conta {account}."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "O agente pode fazer isso com {displayName}. Instale-o para continuar."
-
-msgid "The agent can use {displayName} now."
-msgstr "O agente já pode usar {displayName}."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "O agente clica e digita no mesmo painel para testar a mudança. Você acompanha tudo."
@@ -21990,17 +21948,8 @@ msgstr "O agente está desconectado"
 msgid "The agent lost this conversation"
 msgstr "O agente perdeu esta conversa"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "O agente precisa da sua conta {account} para esta solicitação."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "O agente precisa da sua conta {account} para usar {displayName} nesta solicitação."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "O agente é dono da tarefa, do ticket ao diff. A pessoa revisa o resultado, não as teclas digitadas. A atenção sai de escrever código e vai para especificar o trabalho e julgá-lo. Uma pessoa toca vários agentes ao mesmo tempo em áreas de trabalho isoladas."
-
-msgid "The agent picked up where it stopped."
-msgstr "O agente continuou de onde parou."
 
 msgid "The agent picks up where the last run left off"
 msgstr "O agente continua de onde a última execução parou"
@@ -22643,9 +22592,6 @@ msgstr "Este chat é longo, então só a parte mais recente é exibida. Ele abre
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Este chat pode ter sido removido ou você pode não ter acesso."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Este chat precisa do {name}. O Paradev pode instalá-lo para você. Leva cerca de um minuto, e nada mais muda no seu Mac."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Este chat parou porque a conversa continuou em um terminal."
@@ -23419,9 +23365,6 @@ msgstr "Tente outro termo de busca ou outro lugar."
 msgid "Try again"
 msgstr "Tentar novamente"
 
-msgid "Try again to start this chat."
-msgstr "Tente novamente para iniciar este chat."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Tente de novo, ou feche isto e clique em Continuar no chat."
 
@@ -23458,11 +23401,11 @@ msgstr "Você pode ativá-lo novamente em Configurações → Geral."
 msgid "Turn off"
 msgstr "Desativar"
 
+msgid "Turn on"
+msgstr "Ativar"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Ative “Permitir acesso remoto a este dispositivo via relay”"
-
-msgid "Turn on {displayName}"
-msgstr "Ativar {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Ative o Design e clique na parte da página que você quer mudar."
@@ -23473,14 +23416,14 @@ msgstr "Transforme conversas do Slack em tarefas, execute agentes a partir da su
 msgid "turn the onboarding findings into a page"
 msgstr "transforme as descobertas do onboarding em uma página"
 
+msgid "Turned off"
+msgstr "Desativado"
+
 msgid "Turned off because its files changed"
 msgstr "Desativada porque os arquivos dela mudaram"
 
 msgid "Turning on"
 msgstr "Ativando"
-
-msgid "Turning on {displayName}"
-msgstr "Ativando {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24241,6 +24184,12 @@ msgstr "A versão {version} está disponível"
 msgid "Version {version} is the latest version."
 msgstr "A versão {version} é a mais recente."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "A versão {version} é antiga demais. O chat precisa da versão {minVersion} ou mais recente."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "A versão {version} é antiga demais. Atualize para a {minVersion} ou mais recente e tente novamente."
+
 msgid "Version Control"
 msgstr "Controle de versão"
 
@@ -24380,6 +24329,9 @@ msgstr "Volume"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Aguarde o limite ser redefinido ou troque de conta"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "Esperar o setup da área de trabalho antes de iniciar os agentes"
 
@@ -24400,11 +24352,11 @@ msgstr "Aguardando a CPU em {0}% do último minuto"
 msgid "waiting for {0} and {1}…"
 msgstr "aguardando {0} e {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Aguardando {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Aguardando {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Aguardando o login no {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Aguardando uma vaga livre…"
@@ -25335,9 +25287,6 @@ msgstr "Você foi convidado para entrar em {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Sua conexão com {account} expirou. Reconecte para que o agente possa continuar."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Você pode conectar sua conta depois em Configurações → Conexões"

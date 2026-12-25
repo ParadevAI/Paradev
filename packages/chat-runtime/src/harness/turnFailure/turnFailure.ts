@@ -18,7 +18,7 @@ const ACP_AUTH_REQUIRED = -32000;
 const ACP_RESOURCE_NOT_FOUND = -32002;
 
 const SESSION_LOST =
-	/unknown sessionid|session not found|no conversation found|no rollout found/i;
+	/unknown sessionid|session not found|no conversation found|no rollout found|the Claude Agent process exited unexpectedly\. Please start a new session\./i;
 
 /** Checked in order: the first that matches names the failure. */
 const TEXT_RULES: readonly [TurnFailureKind, RegExp][] = [

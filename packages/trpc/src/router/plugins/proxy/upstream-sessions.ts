@@ -5,6 +5,8 @@ const UPSTREAM_SESSION_IDLE_SECONDS = 60 * 60;
 export interface ResumableSession {
 	sessionId: string;
 	protocolVersion: string;
+	/** When the login that opened it was granted; absent on a session stored before this was kept. */
+	grantedAt?: number | null;
 }
 
 /**

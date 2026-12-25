@@ -721,8 +721,11 @@ msgstr "전체 토큰의 {0}% · 토큰 {1}개"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "전체 비용의 {0}% · 토큰 {1}개 · * API 정가 기준"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account}에서 저장된 로그인을 더 이상 허용하지 않습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
+msgid "{account} is missing {permissions}"
+msgstr "{account}에 {permissions} 권한이 없습니다"
+
+msgid "{account} is missing a permission"
+msgstr "{account}에 필요한 권한이 없습니다"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {#개 활성}}"
@@ -1107,15 +1110,6 @@ msgstr "{devName}이(가) 그때 시작합니다"
 msgid "{devs, plural, one {# Dev} other {# Devs}}"
 msgstr "{devs, plural, other {Dev #개}}"
 
-msgid "{displayName} is connected"
-msgstr "{displayName} 연결됨"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} 준비 완료"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName}이(가) 꺼져 있습니다. 에이전트가 사용할 수 있도록 켜세요."
-
 msgid "{distance} ago"
 msgstr "{distance} 전"
 
@@ -1287,9 +1281,6 @@ msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니�
 msgid "{n} from {from}"
 msgstr "{from}에서 {n}개"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
-
 msgid "{name} accounts"
 msgstr "{name} 계정"
 
@@ -1328,9 +1319,6 @@ msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name}은(는) 기본 제공이라 교체할 수 없습니다"
 
-msgid "{name} is installed"
-msgstr "{name}이(가) 설치되었습니다"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name}이(가) 추가되지 않았습니다"
@@ -1352,9 +1340,6 @@ msgstr "{name} 깨우는 중…"
 
 msgid "{name} is working"
 msgstr "{name} 작업 중"
-
-msgid "{name} isn't installed yet"
-msgstr "{name}이(가) 아직 설치되지 않았습니다"
 
 msgid "{name} plugin"
 msgstr "{name} 플러그인"
@@ -2254,9 +2239,6 @@ msgstr "{0} 계정 추가"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0}을(를) 워크스페이스에 추가"
-
-msgid "Add {displayName}"
-msgstr "{displayName} 추가"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
@@ -3736,6 +3718,9 @@ msgstr "작업 자동화"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}의 워크스페이스 설정 자동화"
 
+msgid "Automatic installation requires macOS."
+msgstr "자동 설치에는 macOS가 필요합니다."
+
 msgid "Automation"
 msgstr "자동화"
 
@@ -4657,12 +4642,6 @@ msgstr "채팅 인터페이스"
 
 msgid "Chat name"
 msgstr "채팅 이름"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "채팅에는 {minVersion} 이상이 필요합니다. Paradev가 대신 업데이트할 수 있습니다."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "채팅에는 {minVersion} 이상이 필요합니다. {name}을(를) 업데이트한 다음 다시 시도를 클릭하세요."
 
 msgid "Chat not found"
 msgstr "채팅을 찾을 수 없음"
@@ -5697,12 +5676,6 @@ msgstr "{0}과(와) 충돌"
 msgid "Connect"
 msgstr "연결"
 
-msgid "Connect {account}"
-msgstr "{account} 연결"
-
-msgid "Connect {displayName}"
-msgstr "{displayName} 연결"
-
 msgid "Connect {name}"
 msgstr "{name} 연결"
 
@@ -5792,6 +5765,9 @@ msgstr "연결하면 워크스페이스가 아닌 본인 계정으로 풀 리퀘
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "{pluginLabel} 계정을 연결한 다음 이 페이지를 새로 고치세요."
+
+msgid "Connect your {service} account to continue"
+msgstr "계속하려면 {service} 계정을 연결하세요"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace 구독 연결"
@@ -6010,9 +5986,6 @@ msgstr "GitHub로 계속하기"
 
 msgid "Continue with Google"
 msgstr "Google로 계속하기"
-
-msgid "Continued"
-msgstr "이어서 진행함"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "에이전트 세션을 계속하려면 고정된 워크스페이스가 필요합니다"
@@ -8167,9 +8140,6 @@ msgstr "GitHub 연결을 해제할까요?"
 msgid "Disconnect Google?"
 msgstr "Google 연결을 해제할까요?"
 
-msgid "Disconnect it any time in Plugins."
-msgstr "플러그인에서 언제든지 연결을 해제할 수 있습니다."
-
 msgid "Disconnect Linear?"
 msgstr "Linear 연결을 해제할까요?"
 
@@ -9826,9 +9796,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "브라우저에서 {account} 로그인을 완료하세요. 완료하면 에이전트가 알아서 이어서 진행합니다."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
 
@@ -11168,9 +11135,6 @@ msgstr "몇 달 만에 <0>수만 명의 엔지니어</0>가 Wix, DoorDash, Netfl
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "로컬 워크스페이스에서는 코드와 에이전트 세션이 당신의 기기에 남습니다. 클라우드 워크스페이스는 샌드박스에서 실행됩니다."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "수동 모드에서는 Paradev가 이 에이전트를 로그인시키지 않습니다. 스크립트로 다시 로그인시킨 뒤 계속하거나, 에이전트 설정에서 수동 모드를 끄세요."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "샌프란시스코 사무실에서 주 5일 근무합니다. 창업자와 직접 함께 일합니다."
 
@@ -11313,9 +11277,6 @@ msgstr "{0} 검사 중"
 msgid "Install"
 msgstr "설치"
 
-msgid "Install {displayName}"
-msgstr "{displayName} 설치"
-
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel}을(를) 설치할까요?"
 
@@ -11327,9 +11288,6 @@ msgstr "설치 후 재시작"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradev 앱에서 플러그인을 설치하면 모든 에이전트가 사용할 수 있습니다."
-
-msgid "Install and connect"
-msgstr "설치 및 연결"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools 설치"
@@ -11348,6 +11306,9 @@ msgstr "GitHub App 설치"
 
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI 설치"
+
+msgid "Install it to continue"
+msgstr "계속하려면 설치하세요"
 
 msgid "Install it yourself"
 msgstr "직접 설치"
@@ -11422,9 +11383,6 @@ msgstr "설치 경로"
 
 msgid "Installing"
 msgstr "설치 중"
-
-msgid "Installing {displayName}"
-msgstr "{displayName} 설치 중"
 
 msgid "Installing..."
 msgstr "설치 중..."
@@ -12843,6 +12801,9 @@ msgstr "Orca의 관리형 에이전트 계정. 각 에이전트에 다시 로그
 
 msgid "Manual"
 msgstr "수동"
+
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "수동 모드가 켜져 있습니다. 스크립트로 로그인시킨 뒤 계속하세요."
 
 msgid "Manual order"
 msgstr "수동 정렬"
@@ -14608,6 +14569,9 @@ msgstr "설치되지 않음 · 비공개 저장소와 풀 리퀘스트에 필요
 msgid "Not installed · runs your chats and tasks"
 msgstr "설치되지 않음 · 채팅과 작업을 실행합니다"
 
+msgid "Not installed on this computer"
+msgstr "이 컴퓨터에 설치되어 있지 않습니다"
+
 msgid "Not installed. Add it in Plugins first."
 msgstr "설치되지 않았습니다. 먼저 플러그인에서 추가하세요."
 
@@ -15158,9 +15122,6 @@ msgstr "리뷰 상태, 검사, 코멘트를 보려면 풀 리퀘스트를 여세
 
 msgid "Open actions menu"
 msgstr "작업 메뉴 열기"
-
-msgid "Open again"
-msgstr "다시 열기"
 
 msgid "Open agents in chat"
 msgstr "에이전트를 채팅에서 열기"
@@ -16585,6 +16546,9 @@ msgstr "플러그인 {plugin}이(가) 설치되지 않았습니다"
 msgid "Plugin marketplace"
 msgstr "플러그인 마켓플레이스"
 
+msgid "Plugin settings"
+msgstr "플러그인 설정"
+
 msgid "Plugins"
 msgstr "플러그인"
 
@@ -17530,6 +17494,9 @@ msgstr "워크스페이스 활동 읽는 중"
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
 
+msgid "Ready"
+msgstr "준비됨"
+
 msgid "Ready for review"
 msgstr "리뷰 준비됨"
 
@@ -17624,12 +17591,6 @@ msgstr "권장 크기 256×256."
 msgid "Reconnect"
 msgstr "다시 연결"
 
-msgid "Reconnect {account}"
-msgstr "{account} 다시 연결"
-
-msgid "Reconnect {displayName}"
-msgstr "{displayName} 다시 연결"
-
 msgid "Reconnect {name}"
 msgstr "{name} 다시 연결"
 
@@ -17641,6 +17602,9 @@ msgstr "Linear 다시 연결"
 
 msgid "Reconnect required"
 msgstr "다시 연결 필요"
+
+msgid "Reconnected"
+msgstr "다시 연결됨"
 
 msgid "Reconnecting"
 msgstr "다시 연결하는 중"
@@ -17890,9 +17854,6 @@ msgstr "아이콘 제거"
 
 msgid "Remove image"
 msgstr "이미지 제거"
-
-msgid "Remove it any time in Plugins."
-msgstr "플러그인에서 언제든지 제거할 수 있습니다."
 
 msgid "Remove link"
 msgstr "링크 제거"
@@ -20483,6 +20444,9 @@ msgstr "로그인이 완료되지 않았습니다."
 msgid "Sign-in expired"
 msgstr "로그인 만료됨"
 
+msgid "Sign-in expired for {account}"
+msgstr "{account} 로그인이 만료되었습니다"
+
 msgid "Sign-in expired. Run"
 msgstr "로그인이 만료되었습니다. 다음 명령을 실행하세요:"
 
@@ -20492,8 +20456,8 @@ msgstr "로그인 실패"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "로그인에 실패했습니다({reason}). 다시 시도해 주세요."
 
-msgid "Sign-in rejected"
-msgstr "로그인 거부됨"
+msgid "Sign-in rejected for {account}"
+msgstr "{account} 로그인이 거부되었습니다"
 
 msgid "Sign-up completion"
 msgstr "가입 완료율"
@@ -21222,6 +21186,12 @@ msgstr "전체 액세스 모드에서도 확인을 요청합니다"
 
 msgid "Still can't reach the host."
 msgstr "아직 호스트에 연결할 수 없습니다."
+
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "{permissions} 권한이 여전히 없습니다. 권한이 부여되지 않았거나 {service}에서의 역할이 허용하지 않습니다."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "권한이 여전히 부족합니다. 권한이 부여되지 않았거나 {service}에서의 역할이 허용하지 않습니다."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "계속 시도하는 중입니다. 계속 실패하면 보관하고 새로 만드세요."
@@ -21957,23 +21927,11 @@ msgstr "2026년의 베팅"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "각 에이전트가 클라우드에서 실행될 때 사용하는 계정입니다."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
-
 msgid "the active organization"
 msgstr "활성 조직"
 
 msgid "The address is unreachable"
 msgstr "이 주소에 연결할 수 없습니다"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 설치하고 {account} 계정을 연결하세요."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 계속하려면 설치하세요."
-
-msgid "The agent can use {displayName} now."
-msgstr "이제 에이전트가 {displayName}을(를) 사용할 수 있습니다."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "에이전트가 같은 패널에서 클릭하고 입력하며 변경 사항을 테스트합니다. 그 과정을 지켜보세요."
@@ -21990,17 +21948,8 @@ msgstr "에이전트가 로그아웃되었습니다"
 msgid "The agent lost this conversation"
 msgstr "에이전트가 이 대화를 잃어버렸습니다"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "이 요청에는 에이전트에 {account} 계정이 필요합니다."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "이 요청에 {displayName}을(를) 사용하려면 에이전트에 {account} 계정이 필요합니다."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "에이전트가 티켓부터 차이까지 작업을 맡습니다. 사람은 키 입력이 아니라 결과를 리뷰합니다. 관심은 코드를 쓰는 데서 일을 명세하고 판단하는 데로 옮겨 갑니다. 엔지니어 한 명이 격리된 워크스페이스에서 여러 에이전트를 동시에 돌립니다."
-
-msgid "The agent picked up where it stopped."
-msgstr "에이전트가 멈춘 곳에서 이어서 진행했습니다."
 
 msgid "The agent picks up where the last run left off"
 msgstr "에이전트가 마지막 실행이 끝난 곳에서 이어갑니다"
@@ -22643,9 +22592,6 @@ msgstr "이 채팅은 길어서 최신 부분만 표시합니다. 워크스페�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "이 채팅은 삭제되었거나 접근 권한이 없을 수 있습니다."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "이 채팅에는 {name}이(가) 필요합니다. Paradev가 대신 설치할 수 있습니다. 1분 정도 걸리며 Mac의 다른 부분은 바뀌지 않습니다."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "대화가 터미널에서 계속되어 이 채팅이 중지되었습니다."
@@ -23419,9 +23365,6 @@ msgstr "다른 검색어를 쓰거나 다른 위치를 선택해 보세요."
 msgid "Try again"
 msgstr "다시 시도"
 
-msgid "Try again to start this chat."
-msgstr "다시 시도해 이 채팅을 시작하세요."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "다시 시도하거나, 이 창을 닫고 채팅에서 계속을 누르세요."
 
@@ -23458,11 +23401,11 @@ msgstr "설정 → 일반에서 다시 켤 수 있습니다."
 msgid "Turn off"
 msgstr "끄기"
 
+msgid "Turn on"
+msgstr "켜기"
+
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
-
-msgid "Turn on {displayName}"
-msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
@@ -23473,14 +23416,14 @@ msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이�
 msgid "turn the onboarding findings into a page"
 msgstr "온보딩 조사 결과를 페이지로 만들어 줘"
 
+msgid "Turned off"
+msgstr "꺼짐"
+
 msgid "Turned off because its files changed"
 msgstr "파일이 변경되어 꺼졌습니다"
 
 msgid "Turning on"
 msgstr "켜는 중"
-
-msgid "Turning on {displayName}"
-msgstr "{displayName} 켜는 중"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -24241,6 +24184,12 @@ msgstr "버전 {version} 사용 가능"
 msgid "Version {version} is the latest version."
 msgstr "버전 {version}이 최신 버전입니다."
 
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "버전 {version}은(는) 너무 오래되었습니다. 채팅에는 {minVersion} 이상이 필요합니다."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "버전 {version}은(는) 너무 오래되었습니다. {minVersion} 이상으로 업데이트한 다음 다시 시도하세요."
+
 msgid "Version Control"
 msgstr "버전 관리"
 
@@ -24380,6 +24329,9 @@ msgstr "볼륨"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "한도가 재설정될 때까지 기다리거나 계정을 전환하세요"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"
 
@@ -24400,11 +24352,11 @@ msgstr "지난 1분 중 {0}% 동안 CPU 대기"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}와 {1}을(를) 기다리는 중…"
 
-msgid "Waiting for {account}"
-msgstr "{account} 대기 중"
-
 msgid "Waiting for {name}…"
 msgstr "{name} 기다리는 중…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "{service} 로그인을 기다리는 중…"
 
 msgid "Waiting for a free slot…"
 msgstr "빈 자리를 기다리는 중…"
@@ -25335,9 +25287,6 @@ msgstr "{organization}에 초대되었습니다"
 
 msgid "you@example.com"
 msgstr "you@example.com"
-
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "{account} 연결이 만료되었습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "계정은 나중에 설정 → 연결에서 연결할 수 있습니다"
