@@ -11,6 +11,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	agy: "agy-acp",
+	fx: "fx-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
@@ -49,6 +50,14 @@ const ACP_START_MODES: Record<
 			{ id: "plan", label: "Plan" },
 		],
 		defaultModeId: "auto",
+	},
+	"fx-acp": {
+		modes: [
+			{ id: "ask", label: "Ask for approval" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "full-access", label: "Full access", fullAccess: true },
+		],
+		defaultModeId: "full-access",
 	},
 	"pdev-acp": {
 		modes: [
