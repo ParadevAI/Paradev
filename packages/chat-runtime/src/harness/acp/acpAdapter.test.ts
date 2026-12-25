@@ -8808,11 +8808,11 @@ describe("AcpAdapter when the agent fails", () => {
 			code: -32603,
 			message:
 				"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
-			kind: "crashed",
+			kind: "session_lost",
 		},
 		{ code: -32002, message: "Resource not found", kind: "session_lost" },
 	] as const) {
-		it(`stops the session when the prompt reports ${failure.kind} but the ACP process stays up`, async () => {
+		it(`stops the session when the prompt reports ${failure.code} but the ACP process stays up`, async () => {
 			const agent = new FakeAcpAgent();
 			agent.promptFailure = {
 				updates: [],

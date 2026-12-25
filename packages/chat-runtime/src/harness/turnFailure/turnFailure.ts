@@ -1,7 +1,4 @@
-import {
-	isAgentProcessExit,
-	type TurnFailureKind,
-} from "@superset/chat/protocol";
+import type { TurnFailureKind } from "@superset/chat/protocol";
 
 export type TurnFailureSignal = {
 	message: string;
@@ -57,7 +54,7 @@ const TEXT_RULES: readonly [TurnFailureKind, RegExp][] = [
 export function classifyTurnFailure(
 	signal: TurnFailureSignal,
 ): TurnFailureKind {
-	if (signal.exited || isAgentProcessExit(signal.message)) return "crashed";
+	if (signal.exited) return "crashed";
 	if (signal.timedOut) return "timeout";
 	if (signal.code === ACP_AUTH_REQUIRED) return "auth";
 	if (signal.code === ACP_RESOURCE_NOT_FOUND) return "session_lost";

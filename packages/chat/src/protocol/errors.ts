@@ -1,6 +1,6 @@
 import type { TurnError } from "./envelope";
 
-export function isAgentProcessExit(message: string): boolean {
+function isAgentProcessExit(message: string): boolean {
 	return /^(?:Internal error: )?The (?:[\w.-]+ )*Agent process exited unexpectedly\b/i.test(
 		message,
 	);
@@ -14,7 +14,7 @@ export function sessionFailureKind(error: TurnError | undefined) {
 		(!error.kind || error.kind === "unknown") &&
 		isAgentProcessExit(error.message)
 	)
-		return "crashed";
+		return "session_lost";
 	return undefined;
 }
 
