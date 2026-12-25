@@ -62,6 +62,7 @@ function sentWith(
 	steer: boolean,
 	approvals: ApprovalRequest[] = [],
 ) {
+	const respondToApproval = mock(async () => {});
 	const sendPrompt = mock(
 		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
 	);
@@ -71,7 +72,7 @@ function sentWith(
 			holdPrompt: undefined,
 			loaded: true,
 			onAnswerFailed: () => {},
-			respondToApproval: async () => {},
+			respondToApproval,
 			runningTurnId: "t1",
 			sendPrompt,
 			softSteer,
@@ -81,6 +82,8 @@ function sentWith(
 		steer,
 		draft: { segments: [], attachments: [] },
 	});
+	expect(sendPrompt).toHaveBeenCalledTimes(1);
+	expect(respondToApproval).not.toHaveBeenCalled();
 	return sendPrompt.mock.calls[0]?.[1];
 }
 
@@ -96,7 +99,20 @@ test("a new prompt queues normally while Codex has an async question open", () =
 		sentWith(false, false, [
 			{
 				...approval("q1"),
-				form: { message: "Which color?", fields: [], nonBlocking: true },
+				form: {
+					message: "Which color?",
+					fields: [
+						{
+							id: "color",
+							input: "single",
+							options: [
+								{ value: "blue", label: "Blue" },
+								{ value: "red", label: "Red" },
+							],
+						},
+					],
+					nonBlocking: true,
+				},
 			},
 		]),
 	).toBeUndefined();
