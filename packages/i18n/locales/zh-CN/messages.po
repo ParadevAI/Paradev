@@ -24453,6 +24453,9 @@ msgstr "无法连接到{appName}以确认它是否在线。请检查网络连接
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "暂时无法连接到设备，请稍后重试。"
 
+msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
+msgstr "登录失败。请在常用的浏览器（如 Safari 或 Chrome）中打开此页面，然后重试。"
+
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "我们不预测2026或2027年实现完全自动驾驶。诚实地讲，未知数有三个：智能体审查能否扛住对抗性的复杂度；规格说明能否在大规模场景下取代读代码，成为信任的锚点；以及算力成本能否让夜班始终比它所增强的人力更便宜。F5写进评分表，是为了在它出现时能认出来，而不是一个承诺。"
 

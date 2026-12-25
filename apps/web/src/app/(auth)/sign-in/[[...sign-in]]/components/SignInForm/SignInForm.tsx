@@ -70,6 +70,12 @@ export function SignInForm({
 	const [isLoadingGithub, setIsLoadingGithub] = useState(false);
 	const [error, setError] = useState<string | null>(() => {
 		if (!callbackError) return null;
+		if (callbackError === "state_mismatch") {
+			return t({
+				message:
+					"We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again.",
+			});
+		}
 		if (callbackError === "account_not_linked") {
 			return t({
 				message:

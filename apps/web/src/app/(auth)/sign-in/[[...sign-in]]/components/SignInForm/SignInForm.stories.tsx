@@ -83,6 +83,17 @@ export const CallbackError: Story = {
 	},
 };
 
+export const StateMismatch: Story = {
+	args: { callbackErrorParam: "state_mismatch" },
+	play: async ({ canvasElement }) => {
+		const alert = within(canvasElement).getByRole("alert");
+		await expect(alert).toHaveTextContent(
+			/open this page in your usual browser/i,
+		);
+		await expect(alert).not.toHaveTextContent("state_mismatch");
+	},
+};
+
 export const AccountNotLinked: Story = {
 	args: { callbackErrorParam: "account_not_linked" },
 	play: async ({ canvasElement }) => {

@@ -24447,6 +24447,9 @@ msgstr "Не вдалося зв'язатися з {appName}, щоб перев�
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Не вдалося зв'язатися з пристроєм. Спробуйте ще раз за мить."
 
+msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
+msgstr "Не вдалося ввійти. Відкрийте цю сторінку у звичному браузері, наприклад Safari або Chrome, і спробуйте ще раз."
+
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Ми не прогнозуємо повної автономності у 2026 чи 2027 році. Чесні невідомі: чи витримає рев'ю агентами навмисно ускладнені випадки, чи зможуть специфікації замінити читання коду як основу довіри в масштабі і чи залишиться нічна зміна завдяки економіці обчислень дешевшою за людей, яких вона доповнює. F5 — це пункт критеріїв, щоб ми впізнали цей рівень, коли побачимо його, а не обіцянка."
 
