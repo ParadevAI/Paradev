@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
 import {
 	BOOT_PHASE_FAMILIES,
@@ -19,6 +19,7 @@ import {
 } from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
+import { AGENT_TOOLS } from "./agent-tools";
 
 const boot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-boot"),
@@ -505,9 +506,15 @@ link_agents`,
 
 	test("memguard ranks the box above sessions above everything else, and never pid 1", () => {
 		expect(memguard).toMatch(/host_pid.*\n\s*want=-900/);
-		expect(memguard).toMatch(
-			/claude.*codex.*pdev.*agy.*antigravity.*\n\s*want=-300/,
-		);
+		const sessionBranch = /elif \[\[(.*?)\]\]; then\n\s*want=-300/.exec(
+			memguard,
+		)?.[1];
+		expect(sessionBranch).toBeDefined();
+		for (const tool of AGENT_TOOLS) {
+			for (const comm of new Set([tool.name, basename(tool.bin)])) {
+				expect(sessionBranch).toContain(`"$comm" == ${comm}`);
+			}
+		}
 		expect(memguard).toMatch(
 			/Xvnc.*xfce4-session.*xfwm4.*websockify.*\n\s*want=-300/,
 		);
