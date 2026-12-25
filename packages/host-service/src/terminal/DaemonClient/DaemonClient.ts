@@ -548,7 +548,7 @@ export class DaemonClient {
 		this.connected = false;
 		this.socket = null;
 		this.rejectPendingReplays(
-			err ?? new DaemonUnavailableError("Disconnected during replay"),
+			new DaemonUnavailableError(err?.message ?? "Disconnected during replay"),
 		);
 		for (const cb of this.disconnectCbs) cb(err);
 	}

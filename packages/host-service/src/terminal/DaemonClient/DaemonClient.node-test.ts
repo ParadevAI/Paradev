@@ -405,6 +405,48 @@ test("adoption flow: client A opens, drops, client B finds + subscribes-with-rep
 	await b.dispose();
 });
 
+test("a socket error during replay rejects with DaemonUnavailableError", async () => {
+	const localPath = path.join(
+		os.tmpdir(),
+		`host-replay-socket-error-${process.pid}.sock`,
+	);
+	const fake = net.createServer((socket) => {
+		const decoder = new FrameDecoder();
+		socket.on("data", (chunk) => {
+			decoder.push(chunk);
+			for (const frame of decoder.drain()) {
+				if ((frame.message as { type: string }).type === "hello")
+					socket.write(
+						encodeFrame({
+							type: "hello-ack",
+							protocol: CURRENT_PROTOCOL_VERSION,
+							daemonVersion: "test",
+							supportsModeSnapshots: true,
+						}),
+					);
+			}
+		});
+	});
+	await new Promise<void>((resolve) => fake.listen(localPath, resolve));
+	const c = new DaemonClient({ socketPath: localPath });
+	try {
+		await c.connect();
+		c.subscribe("s", { replay: true }, { onOutput() {}, onExit() {} });
+		const pending = c.waitForReplay("s");
+		(c as unknown as { socket: net.Socket }).socket.destroy(
+			new Error("write EPIPE"),
+		);
+		await assert.rejects(pending, (err: unknown) => {
+			assert.ok(err instanceof DaemonUnavailableError);
+			assert.match(err.message, /write EPIPE/);
+			return true;
+		});
+	} finally {
+		await c.dispose();
+		await new Promise<void>((resolve) => fake.close(() => resolve()));
+	}
+});
+
 test("open rejects with DaemonUnavailableError when the daemon dies mid-request", async () => {
 	// Fake daemon: completes the handshake, then never answers `open` — the
 	// socket dying underneath the pending request must classify as
