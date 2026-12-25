@@ -180,7 +180,7 @@ agents and hosts without the new router return an error; these commands never st
 Old hosts produce an update instruction instead of falling back to `agents.run`.
 
 `--agent` takes a preset that has a chat harness: `claude`, `codex`, `opencode`, `pi`, `agy`
-(Antigravity) and `pdev`. It also takes the id of an agent config built from one of them, unless its command
+(Antigravity), `fx` and `pdev`. It also takes the id of an agent config built from one of them, unless its command
 resolves to a preset with no chat harness (a Pi config that runs `omp`). `ACP_HARNESS_BY_PRESET` in `packages/chat/src/core/harness/harness.ts`
 is the list, and the host's copy in `acpCatalogue.ts` must match it.
 

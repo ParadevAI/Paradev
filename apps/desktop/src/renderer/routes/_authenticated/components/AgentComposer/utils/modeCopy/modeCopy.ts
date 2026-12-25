@@ -43,6 +43,7 @@ const FULL_ACCESS: ModeCopy = {
 
 export const KNOWN_MODES: Readonly<Record<string, ModeCopy>> = {
 	default: ASK_FOR_APPROVAL,
+	ask: ASK_FOR_APPROVAL,
 	"read-only": ASK_FOR_APPROVAL,
 	acceptEdits: APPROVE_EDITS,
 	"accept-edits": APPROVE_EDITS,
