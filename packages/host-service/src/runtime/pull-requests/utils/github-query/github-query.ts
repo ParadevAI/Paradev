@@ -472,6 +472,34 @@ export async function fetchPullRequestReviewDecision(
 	return mapReviewDecision(response.data, prState);
 }
 
+const CHECKS_PER_PAGE = 100;
+// Bounds the requests one PR can cost: 1,000 check runs and 1,000 statuses.
+const MAX_CHECKS_PAGES = 10;
+
+async function fetchEveryPage(
+	fetchPage: (page: number) => Promise<unknown[]>,
+): Promise<unknown[]> {
+	const items: unknown[] = [];
+	for (let page = 1; page <= MAX_CHECKS_PAGES; page++) {
+		const pageItems = await fetchPage(page);
+		items.push(...pageItems);
+		if (pageItems.length < CHECKS_PER_PAGE) break;
+	}
+	return items;
+}
+
+function toCheckContextNodes(
+	checkRuns: unknown[],
+	statuses: unknown[],
+): GitHubCheckContextNode[] {
+	return [
+		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
+		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
+	].filter(
+		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
+	);
+}
+
 export async function fetchPullRequestChecksFromGh(
 	execGh: ExecGh,
 	repository: {
@@ -480,35 +508,29 @@ export async function fetchPullRequestChecksFromGh(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsRaw, statusesRaw] = await Promise.all([
+	// Not `gh api --paginate`: `ConditionalGh` cannot parse or cache its output.
+	const fetchPage = (endpoint: string, page: number) =>
 		execGh([
 			"api",
 			"--method",
 			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/check-runs`,
+			`repos/${repository.owner}/${repository.name}/commits/${headSha}/${endpoint}`,
 			"-f",
-			"per_page=100",
-		]),
-		execGh([
-			"api",
-			"--method",
-			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/statuses`,
+			`per_page=${CHECKS_PER_PAGE}`,
 			"-f",
-			"per_page=100",
-		]),
+			`page=${page}`,
+		]);
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const raw = await fetchPage("check-runs", page);
+			return isRecord(raw)
+				? asArray((raw as RestCheckRunsResponse).check_runs)
+				: [];
+		}),
+		fetchEveryPage(async (page) => asArray(await fetchPage("statuses", page))),
 	]);
-	const checkRuns = isRecord(checkRunsRaw)
-		? asArray((checkRunsRaw as RestCheckRunsResponse).check_runs)
-		: [];
-	const statuses = asArray(statusesRaw);
 
-	return [
-		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
-		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
-	);
+	return toCheckContextNodes(checkRuns, statuses);
 }
 
 export async function fetchPullRequestChecks(
@@ -519,31 +541,30 @@ export async function fetchPullRequestChecks(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsResponse, statusesResponse] = await Promise.all([
-		octokit.rest.checks.listForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+	const request = {
+		owner: repository.owner,
+		repo: repository.name,
+		ref: headSha,
+		per_page: CHECKS_PER_PAGE,
+	};
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.checks.listForRef({
+				...request,
+				page,
+			});
+			return response.data.check_runs;
 		}),
-		octokit.rest.repos.listCommitStatusesForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.repos.listCommitStatusesForRef({
+				...request,
+				page,
+			});
+			return response.data;
 		}),
 	]);
 
-	return [
-		...checkRunsResponse.data.check_runs.map((item) =>
-			toCheckRunNode(item as RestCheckRun),
-		),
-		...statusesResponse.data.map((item) =>
-			toStatusContextNode(item as RestCommitStatus),
-		),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
-	);
+	return toCheckContextNodes(checkRuns, statuses);
 }
 
 export interface BatchedPullRequest {

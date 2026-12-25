@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import type { Octokit } from "@octokit/rest";
 import {
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHeadFromGh,
+	fetchPullRequestChecks,
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecisionFromGh,
@@ -486,6 +488,8 @@ describe("GitHub pull request REST queries", () => {
 					"repos/superset-sh/superset/commits/abc123/check-runs",
 					"-f",
 					"per_page=100",
+					"-f",
+					"page=1",
 				],
 			},
 			{
@@ -496,9 +500,114 @@ describe("GitHub pull request REST queries", () => {
 					"repos/superset-sh/superset/commits/abc123/statuses",
 					"-f",
 					"per_page=100",
+					"-f",
+					"page=1",
 				],
 			},
 		]);
+	});
+
+	describe("when a head has more checks than one page holds", () => {
+		const repository = { owner: "superset-sh", name: "superset" };
+		const checkRuns = Array.from({ length: 120 }, (_, index) => ({
+			name: `check-${index + 1}`,
+			status: "completed",
+			conclusion: index === 110 ? "failure" : "success",
+		}));
+		const statuses = Array.from({ length: 101 }, (_, index) => ({
+			context: `status-${index + 1}`,
+			state: index === 100 ? "failure" : "success",
+		}));
+		const pageOf = <T>(items: T[], page: number) =>
+			items.slice((page - 1) * 100, page * 100);
+
+		function createPagedExecGh(failOnPage?: number) {
+			const requests: string[] = [];
+			const execGh = async (args: string[]) => {
+				const endpoint = args[3]?.split("/").pop();
+				const page = Number(
+					args.find((arg) => arg.startsWith("page="))?.slice(5) ?? 1,
+				);
+				requests.push(`${endpoint} ${page}`);
+				if (page === failOnPage) throw new Error("HTTP 502");
+				return endpoint === "check-runs"
+					? { check_runs: pageOf(checkRuns, page) }
+					: pageOf(statuses, page);
+			};
+			return { requests, execGh };
+		}
+
+		function expectEveryCheck(
+			checks: Awaited<ReturnType<typeof fetchPullRequestChecks>>,
+		) {
+			expect(checks).toHaveLength(221);
+			expect(checks).toContainEqual(
+				expect.objectContaining({ name: "check-111", conclusion: "FAILURE" }),
+			);
+			expect(checks).toContainEqual(
+				expect.objectContaining({ context: "status-101", state: "FAILURE" }),
+			);
+		}
+
+		test("reads every page through gh", async () => {
+			const { requests, execGh } = createPagedExecGh();
+
+			expectEveryCheck(
+				await fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			);
+			expect(requests.sort()).toEqual([
+				"check-runs 1",
+				"check-runs 2",
+				"statuses 1",
+				"statuses 2",
+			]);
+		});
+
+		test("reads every page through Octokit", async () => {
+			const octokit = {
+				rest: {
+					checks: {
+						listForRef: async ({ page = 1 }: { page?: number }) => ({
+							data: { check_runs: pageOf(checkRuns, page) },
+						}),
+					},
+					repos: {
+						listCommitStatusesForRef: async ({
+							page = 1,
+						}: {
+							page?: number;
+						}) => ({ data: pageOf(statuses, page) }),
+					},
+				},
+			} as unknown as Octokit;
+
+			expectEveryCheck(
+				await fetchPullRequestChecks(octokit, repository, "abc123"),
+			);
+		});
+
+		test("fails instead of returning part of the checks when a later page fails", async () => {
+			const { execGh } = createPagedExecGh(2);
+
+			await expect(
+				fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).rejects.toThrow("HTTP 502");
+		});
+
+		test("stops after 10 pages", async () => {
+			const requests: string[] = [];
+			const execGh = async (args: string[]) => {
+				const isCheckRuns = args[3]?.endsWith("/check-runs");
+				if (!isCheckRuns) return [];
+				requests.push(args.at(-1) ?? "");
+				return { check_runs: checkRuns.slice(0, 100) };
+			};
+
+			await fetchPullRequestChecksFromGh(execGh, repository, "abc123");
+
+			expect(requests).toHaveLength(10);
+			expect(requests.at(-1)).toBe("page=10");
+		});
 	});
 
 	test("detects a PR sitting in the merge queue via GraphQL", async () => {
