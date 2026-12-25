@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "Vypsáno"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Modely agenta vypsány"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Agenti vypsáni"
 
@@ -12347,6 +12351,10 @@ msgstr "Stav naslouchání není dostupný"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Výpis"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Vypisuji modely agenta"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

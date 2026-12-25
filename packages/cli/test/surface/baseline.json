@@ -161,6 +161,37 @@
 			],
 			"args": []
 		},
+		"agents models": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "agent",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "surface",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["terminal", "chat"]
+				}
+			],
+			"args": []
+		},
 		"agents read": {
 			"runnable": true,
 			"options": [

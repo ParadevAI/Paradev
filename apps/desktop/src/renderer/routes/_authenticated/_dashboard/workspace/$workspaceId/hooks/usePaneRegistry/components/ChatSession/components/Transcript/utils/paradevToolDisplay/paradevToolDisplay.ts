@@ -140,6 +140,10 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Listing agents", context: "Paradev tool" }),
 		settled: msg({ message: "Listed agents", context: "Paradev tool" }),
 	},
+	agents_models: {
+		running: msg({ message: "Listing agent models", context: "Paradev tool" }),
+		settled: msg({ message: "Listed agent models", context: "Paradev tool" }),
+	},
 	sessions_create: {
 		running: msg({ message: "Starting chat session", context: "Paradev tool" }),
 		settled: msg({ message: "Started chat session", context: "Paradev tool" }),

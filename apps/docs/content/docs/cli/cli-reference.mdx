@@ -1489,6 +1489,35 @@ paradev agents list --host host_…
 </Command>
 
 <Command
+	name="paradev agents models"
+	options={[
+		{ flag: "--agent <preset|uuid>", required: true, description: "Agent preset id (e.g. `claude`, `codex`) or HostAgentConfig instance UUID." },
+		{ flag: "--surface <terminal|chat>", description: "List models for a terminal or a chat launch. Defaults to your chat setting, like `agents create`." },
+		{ flag: "--host <id>", description: "Target host machineId." },
+		{ flag: "--local", description: "Target this machine. Mutually exclusive with --host; exactly one is required." },
+	]}
+	output={`{
+  agent: string;
+  surface: "terminal" | "chat";
+  availability: "reported" | "unknown";
+  defaultModel: string | null;
+  models: Array<{ id: string; label: string; efforts: string[] }>;
+}`}
+	humanColumns={["MODEL", "LABEL", "EFFORTS"]}
+>
+List the models an agent offers on a host, each with the effort levels it
+accepts. Use it to check `--model` and `--effort` values before `agents create`.
+`availability: "reported"` means the agent listed the models itself; `"unknown"`
+means a bundled list. Fails with the list of configured agents when `--agent`
+is not configured on the host.
+
+```bash
+paradev agents models --local --agent claude
+paradev agents models --local --agent codex --surface terminal --json
+```
+</Command>
+
+<Command
 	name="paradev agents create"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID to create the agent session in." },

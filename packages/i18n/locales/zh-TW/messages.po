@@ -12245,6 +12245,10 @@ msgid "Listed"
 msgstr "已列出"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "已列出代理程式模型"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "已列出代理程式"
 
@@ -12347,6 +12351,10 @@ msgstr "無法取得監聽狀態"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "列出中"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "正在列出代理程式模型"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"

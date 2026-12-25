@@ -12239,6 +12239,10 @@ msgid "Listed"
 msgstr "Переглянуто"
 
 msgctxt "Paradev tool"
+msgid "Listed agent models"
+msgstr "Отримано список моделей агента"
+
+msgctxt "Paradev tool"
 msgid "Listed agents"
 msgstr "Отримано список агентів"
 
@@ -12341,6 +12345,10 @@ msgstr "Статус прослуховування недоступний"
 msgctxt "shell intent"
 msgid "Listing"
 msgstr "Перегляд"
+
+msgctxt "Paradev tool"
+msgid "Listing agent models"
+msgstr "Отримання списку моделей агента"
 
 msgctxt "Paradev tool"
 msgid "Listing agents"
