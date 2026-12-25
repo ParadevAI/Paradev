@@ -90,7 +90,7 @@ The agent process has to live on a machine that stays awake. Closing the lid on 
 ```ini
 [Service]
 User=<user>
-ExecStart=/home/<user>/superset/bin/superset start
+ExecStart=/home/<user>/.paradev/runtime/bin/paradev start
 Restart=on-failure
 KillMode=process
 ```

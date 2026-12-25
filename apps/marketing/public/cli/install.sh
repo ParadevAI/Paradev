@@ -10,8 +10,6 @@
 set -eu
 
 REPO="paradevai/paradev"
-PREFIX="${SUPERSET_HOME:-$HOME/.paradev}"
-INSTALL_DIR="$PREFIX/runtime"
 TAG="${SUPERSET_VERSION:-latest}"
 
 BOLD='\033[1m'
@@ -49,15 +47,25 @@ detect_target() {
     esac
 }
 
+download_release() {
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
+    status="$(curl -fsSL -o "$stage/archive.tar.gz" -w '%{http_code}' "$base/cli-v$version/paradev-$target.tar.gz")"
+}
+
 install_release() {
     base="https://github.com/$REPO/releases/download"
     version="${TAG#cli-v}"
+    if [ "$version" != latest ] && ! download_release; then
+        # Desktop releases can ship without a matching CLI release.
+        [ "$show_steps" = no ] && [ "$status" = 404 ] || error "Cannot install CLI $version."
+        warn "No managed CLI $version for $target. Installing the latest managed release."
+        version=latest
+    fi
     if [ "$version" = latest ]; then
         version="$(curl -fsSL "$base/cli-v2-latest/version.txt")" || error "No safe release available. Do not run the old update command."
+        download_release || error "Cannot install CLI $version."
     fi
-    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
     mkdir "$stage/new"
-    curl -fsSL -o "$stage/archive.tar.gz" "$base/cli-v$version/paradev-$target.tar.gz" || error "Cannot install CLI $version. For hosts add, update the desktop app or local CLI first."
     tar -xzf "$stage/archive.tar.gz" -C "$stage/new"
     "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$version"
 }
@@ -119,9 +127,6 @@ main() {
     target="$(detect_target)"
     info "Platform: $target"
 
-    mkdir -p "$PREFIX"
-    stage="$(mktemp -d "$PREFIX/.paradev-stage-XXXXXX")"
-    trap 'rm -rf "$stage"' EXIT
     show_steps=yes
     while [ "$#" -gt 0 ]; do
         case "$1" in
@@ -130,6 +135,26 @@ main() {
         esac
         shift
     done
+    prefix="${SUPERSET_HOME:-$HOME/.paradev}"
+    legacy_bin=""
+    # Released SSH clients set this prefix and execute ~/superset/bin/superset.
+    if [ "$show_steps" = no ] && [ "$prefix" = "$HOME/superset" ]; then
+        legacy_bin="$prefix/bin"
+        prefix="$HOME/.paradev"
+        if [ -L "$HOME/superset" ] || [ -L "$legacy_bin" ]; then
+            error "Cannot install through a linked legacy directory. Update the local SSH client first."
+        fi
+        for bin in superset superset-host; do
+            path="$legacy_bin/$bin"
+            if [ -e "$path" ] || [ -L "$path" ]; then
+                [ "$(readlink "$path")" = "$prefix/runtime/bin/$bin" ] || error "Refusing to overwrite $path. Update the local SSH client first."
+            fi
+        done
+    fi
+    INSTALL_DIR="$prefix/runtime"
+    mkdir -p "$prefix"
+    stage="$(mktemp -d "$prefix/.paradev-stage-XXXXXX")"
+    trap 'rm -rf "$stage"' EXIT
     install_release
 
     # Verify binaries exist and are executable. Tarball already ships them
@@ -138,6 +163,10 @@ main() {
         path="$INSTALL_DIR/bin/$bin"
         if [ ! -f "$path" ] || [ ! -x "$path" ]; then
             error "Expected executable file not found: $path"
+        fi
+        if [ -n "$legacy_bin" ] && [ ! -L "$legacy_bin/$bin" ]; then
+            mkdir -p "$legacy_bin"
+            ln -s "$path" "$legacy_bin/$bin"
         fi
     done
     update_path

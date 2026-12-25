@@ -80,13 +80,17 @@ standalone CLI — no manual CLI step.
 
 ## Before the first release with Paradev archive names
 
-Coordinate the installer and documentation deploy with publication. The new
-installer needs the `cli-v2-latest/version.txt` manifest and fails closed until
-it exists. The release workflow retires `cli-latest` including all its old
-rolling archives. Never republish those archives or rerun a historical
-workflow that would recreate the old feed. An old binary can still install a historical
-archive with an explicit pin. Check both CLI names and an old binary against
-the published feed before announcing the release.
+1. Before merging the installer, cut a CLI hotfix from a dedicated branch
+   containing this change. Verify `cli-v2-latest/version.txt` and all four
+   `paradev-<target>.tar.gz` downloads. The current installer still needs
+   `cli-latest`. Never upload a new archive to that feed.
+2. Merge only after those checks pass. Once the marketing deploy finishes,
+   verify the public installer in a disposable home, including both CLI
+   names and SSH setup from a released client. Immediately retire the old
+   feed with `gh release delete cli-latest --yes --cleanup-tag`. Verify the
+   old rolling updater fails before swapping files. Never rerun a workflow
+   that recreates that feed. Explicit old-to-old pins remain unsafe.
+
 The App Store review host runs its own copy of `/opt/review-host/update.sh`.
 Before publishing the first `paradev-<target>.tar.gz` archives, refresh that
 copy with `apps/review-host/update.sh` from the release checkout. Verify the

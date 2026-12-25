@@ -83,6 +83,8 @@ export async function verifyBundle(staged: string, version: string) {
 	const { stdout } = await promisify(execFile)(
 		join(staged, "bin", "superset"),
 		["--version"],
+		// CLI startup can migrate the user's app home even for --version.
+		{ env: { PATH: process.env.PATH, HOME: staged } },
 	);
 	if (stdout.trim() !== version)
 		throw new Error(`Unexpected release version. Expected ${version}`);

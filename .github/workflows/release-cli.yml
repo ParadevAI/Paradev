@@ -122,13 +122,6 @@ jobs:
             echo "cli-v2-latest already serves $CURRENT (newer than $NEW); leaving the pointer and Homebrew untouched."
             exit 0
           fi
-          # Old binaries can erase the entire install prefix when any rolling archive is available.
-          if LEGACY=$(gh release view cli-latest --json tagName 2>&1); then
-            gh release delete cli-latest --yes --cleanup-tag
-          elif ! printf '%s' "$LEGACY" | grep -qi 'release not found'; then
-            echo "::error::Could not verify legacy CLI feed: $LEGACY"
-            exit 1
-          fi
           if [ "$HAS_FEED" = true ]; then
             gh release upload cli-v2-latest version.txt --clobber
           else

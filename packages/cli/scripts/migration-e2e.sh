@@ -64,6 +64,22 @@ if "$root/bin/superset" update --force --version 99.0.1 >pin.log 2>&1; then exit
 grep '404' pin.log
 sha256sum --check checksums
 
+(
+  export HOME=/test/ssh
+  export SUPERSET_HOME="$HOME/superset"
+  mkdir -p "$SUPERSET_HOME/projects" "$HOME/.superset"
+  echo work >"$SUPERSET_HOME/projects/local"
+  if SUPERSET_VERSION=cli-v2.0.6 sh install.sh >pin-error.log 2>&1; then exit 1; fi
+  test ! -e "$HOME/.paradev/runtime"
+  SUPERSET_VERSION=cli-v2.0.6 sh install.sh --no-next-steps
+  test ! -L "$HOME/.superset"
+  test "$SUPERSET_HOME/bin/superset" -ef "$HOME/.paradev/runtime/bin/superset"
+  test "$SUPERSET_HOME/bin/superset-host" -ef "$HOME/.paradev/runtime/bin/superset-host"
+  [[ $("$SUPERSET_HOME/bin/superset" --version) == "$version" ]]
+  test "$(cat "$SUPERSET_HOME/projects/local")" = work
+)
+if SUPERSET_HOME="$root" sh install.sh --no-next-steps >occupied.log 2>&1; then exit 1; fi
+grep 'Refusing to overwrite' occupied.log
 runtime="$HOME/.paradev/runtime"
 mkdir "$runtime"
 echo mine >"$runtime/project"
