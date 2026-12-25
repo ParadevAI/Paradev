@@ -157,6 +157,14 @@ export const PermissionReconnected: Story = {
 		phase: "connected",
 		canContinue: true,
 	},
+	play: async ({ args, canvasElement }) => {
+		const button = within(canvasElement).getByRole("button", {
+			name: i18n._(msg({ message: "Continue" })),
+		});
+		await expectReachableByTab(button, 3);
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onContinue).toHaveBeenCalledOnce();
+	},
 };
 
 export const NarrowPermissions: Story = {

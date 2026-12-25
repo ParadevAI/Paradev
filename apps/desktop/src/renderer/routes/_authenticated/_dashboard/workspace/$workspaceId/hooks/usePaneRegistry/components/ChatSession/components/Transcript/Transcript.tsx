@@ -233,7 +233,7 @@ export function Transcript({
 	}, [approvals, snapshot.items]);
 
 	const { childrenByParent } = useNestedItems();
-	const permissionFailures = usePluginPermissionFailures(snapshot.items);
+	const permissionFailures = usePluginPermissionFailures(snapshot);
 	const { rows, inlineReplyKeys } = useMemo(
 		() =>
 			replyFooters(
