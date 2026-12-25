@@ -123,7 +123,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v25");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -384,6 +384,46 @@ describe("getNotifyScriptContent", () => {
 			expect(host.requests.map(({ json }) => json.subagent)).toEqual([
 				expect.objectContaining({ id: "claude-child" }),
 				expect.objectContaining({ id: "codex-child" }),
+			]);
+		} finally {
+			host.stop();
+		}
+	});
+
+	it("drops Muse's end-of-turn reminder check, which lands after Stop", async () => {
+		const host = fakeHostService(false);
+		const muse = {
+			SUPERSET_AGENT_ID: "muse",
+			SUPERSET_HOOK_HARNESS: "muse",
+			SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+		};
+		const session = { session_id: "muse-session" };
+		try {
+			await runNotifyHookAsync(
+				{
+					hook_event_name: "PostToolUse",
+					tool_name: "read_file",
+					// Only the tool's own name counts, not text it handled.
+					tool_input: { path: "submit_reminder_decision" },
+					...session,
+				},
+				muse,
+			);
+			await runNotifyHookAsync({ hook_event_name: "Stop", ...session }, muse);
+			await runNotifyHookAsync(
+				{
+					hook_event_name: "PostToolUse",
+					tool_name: "submit_reminder_decision",
+					tool_input: { decision: "none", next_step: "", reason: "done" },
+					tool_response: "reminder decision recorded",
+					...session,
+				},
+				muse,
+			);
+
+			expect(host.requests.map(({ json }) => json.eventType)).toEqual([
+				"PostToolUse",
+				"Stop",
 			]);
 		} finally {
 			host.stop();
