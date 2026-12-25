@@ -12,6 +12,7 @@ export const AGENT_ICONS: Record<string, number> = {
 	"cursor-agent": require("@/assets/agents/cursor-agent.png"),
 	"cursor-composer": require("@/assets/agents/cursor-agent.png"),
 	droid: require("@/assets/agents/droid.png"),
+	fx: require("@/assets/agents/fx.png"),
 	gemini: require("@/assets/agents/gemini.png"),
 	grok: require("@/assets/agents/grok.png"),
 	kimi: require("@/assets/agents/kimi.png"),

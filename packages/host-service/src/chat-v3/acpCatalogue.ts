@@ -25,6 +25,8 @@ export type AcpHarness = {
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
+	/** Probe to distinguish the real agent CLI from an unrelated binary of the same name. */
+	verify?: { args: string[]; match: RegExp };
 	/** Agent env the user's own environment can still override. */
 	envDefaults?: Record<string, string>;
 	note: string;
@@ -105,12 +107,13 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		registryId: "fx",
 		binary: "fx",
 		args: ["acp"],
-		minVersion: "0.0.15",
+		minVersion: "0.0.21",
 		install: "curl -fsSL https://fx.sh/setup.sh | bash",
 		upgrade: "fx upgrade",
 		startModeId: "full-access",
 		protocolVersion: 1,
-		note: "0.0.21 verified: `fx acp` is its own ACP server on protocol v1 and returns modes (ask, auto, full-access) plus provider, model, effort (thought_level), mode and fast config options, with session/load resume and token usage. 0.0.15 also ships `fx acp`.",
+		verify: { args: ["acp", "--help"], match: /ACP server/i },
+		note: "0.0.21 verified: `fx acp` is its own ACP server on protocol v1 and returns modes (ask, auto, full-access) plus provider, model, effort (thought_level), mode and fast config options, with session/load resume and token usage. `verify` rejects the unrelated `fx` JSON viewer CLI.",
 	},
 	"pi-acp": {
 		registryId: "pi-acp",
