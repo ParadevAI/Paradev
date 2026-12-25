@@ -15526,6 +15526,9 @@ msgstr "Den Arbeitsbereich in der im Menü „Öffnen in“ gewählten App öffn
 msgid "Open this link?"
 msgstr "Diesen Link öffnen?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Öffne diese Seite in Safari oder Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Arbeitsbereich dieser Ausführung öffnen"
 
@@ -24452,9 +24455,6 @@ msgstr "Wir konnten {appName} nicht erreichen, um zu prüfen, ob er online ist. 
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Wir konnten das Gerät nicht erreichen. Bitte versuche es gleich noch einmal."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "Die Anmeldung ist fehlgeschlagen. Öffne diese Seite in deinem gewohnten Browser, etwa Safari oder Chrome, und versuche es erneut."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Wir prognostizieren für 2026 oder 2027 kein vollständig autonomes Fahren. Die ehrlichen Unbekannten: ob Agenten-Review gegen bösartige Komplexität standhält, ob Spezifikation das Lesen von Code als Vertrauensanker im großen Maßstab ersetzen kann und ob die Rechenökonomie die Nachtschicht billiger hält als die Menschen, die sie ergänzt. F5 ist ein Rubrikeintrag, damit wir es erkennen, wenn wir es sehen — kein Versprechen."

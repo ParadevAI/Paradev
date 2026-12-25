@@ -15526,6 +15526,9 @@ msgstr "Mở workspace trong ứng dụng đã chọn ở menu \"Mở trong\" (V
 msgid "Open this link?"
 msgstr "Mở liên kết này?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Mở trang này trong Safari hoặc Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Mở workspace của lần chạy này"
 
@@ -24452,9 +24455,6 @@ msgstr "Chúng tôi không thể kết nối tới {appName} để xem máy có 
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Không thể kết nối với thiết bị. Vui lòng thử lại sau giây lát."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "Không thể đăng nhập. Hãy mở trang này trong trình duyệt bạn thường dùng, chẳng hạn như Safari hoặc Chrome, rồi thử lại."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Chúng tôi không dự báo tự vận hành hoàn toàn vào năm 2026 hay 2027. Những ẩn số thành thật: liệu agent review có trụ được trước độ phức tạp đối kháng hay không, liệu đặc tả có thay được việc đọc code làm chỗ dựa niềm tin ở quy mô lớn hay không, và liệu kinh tế điện toán có giữ cho ca đêm rẻ hơn những con người mà nó hỗ trợ hay không. F5 là một mục trong thang chấm để ta nhận ra khi nó xảy ra, không phải một lời hứa."

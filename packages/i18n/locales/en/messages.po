@@ -15526,6 +15526,9 @@ msgstr "Open the workspace in the app picked in the Open In menu (VS Code, Curso
 msgid "Open this link?"
 msgstr "Open this link?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Open this page in Safari or Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Open this run's workspace"
 
@@ -24452,9 +24455,6 @@ msgstr "We couldn’t reach {appName} to see if it’s online. Check your connec
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "We couldn't reach the device. Please try again in a moment."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."

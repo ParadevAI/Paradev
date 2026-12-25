@@ -85,10 +85,11 @@ export const CallbackError: Story = {
 
 export const StateMismatch: Story = {
 	args: { callbackErrorParam: "state_mismatch" },
+	globals: { viewport: { value: "mobile1", isRotated: false } },
 	play: async ({ canvasElement }) => {
 		const alert = within(canvasElement).getByRole("alert");
 		await expect(alert).toHaveTextContent(
-			/open this page in your usual browser/i,
+			/open this page in Safari or Chrome/i,
 		);
 		await expect(alert).not.toHaveTextContent("state_mismatch");
 	},
@@ -116,6 +117,32 @@ export const LastUsedGitHub: Story = {
 		});
 		await waitFor(() =>
 			expect(within(github).getByText("Last used")).toBeVisible(),
+		);
+	},
+};
+
+export const NarrowLastUsed: Story = {
+	...LastUsedGitHub,
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	decorators: [
+		(Story) => (
+			<div className="w-[272px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const badge = await canvas.findByText("Last used");
+		const label = canvas.getByText("Sign in with GitHub");
+		const range = document.createRange();
+		const text = Array.from(label.childNodes).find(
+			(node) => node.nodeType === Node.TEXT_NODE,
+		);
+		if (!text) throw new Error("Missing button label");
+		range.selectNodeContents(text);
+		await expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(
+			badge.getBoundingClientRect().left,
 		);
 	},
 };

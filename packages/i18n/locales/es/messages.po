@@ -15526,6 +15526,9 @@ msgstr "Abrir el espacio de trabajo en la app elegida en el menú «Abrir en» (
 msgid "Open this link?"
 msgstr "¿Abrir este enlace?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Abre esta página en Safari o Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Abrir el espacio de trabajo de esta ejecución"
 
@@ -24452,9 +24455,6 @@ msgstr "No pudimos contactar con {appName} para ver si está en línea. Revisa t
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "No pudimos conectar con el dispositivo. Inténtalo de nuevo en un momento."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "No pudimos iniciar tu sesión. Abre esta página en tu navegador habitual, como Safari o Chrome, y vuelve a intentarlo."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "No pronosticamos autonomía total en 2026 ni en 2027. Las incógnitas honestas: si la revisión por agentes aguanta frente a una complejidad adversaria, si la especificación puede sustituir a la lectura de código como ancla de confianza a gran escala, y si la economía del cómputo mantiene el turno de noche más barato que las personas a las que asiste. F5 es una entrada de la rúbrica para reconocerlo cuando lo veamos, no una promesa."

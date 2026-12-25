@@ -15526,6 +15526,9 @@ msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cu
 msgid "Open this link?"
 msgstr "Buka tautan ini?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Buka halaman ini di Safari atau Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Buka workspace run ini"
 
@@ -24452,9 +24455,6 @@ msgstr "Kami tidak dapat menghubungi {appName} untuk melihat apakah perangkat in
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Perangkat tidak dapat dijangkau. Coba lagi sebentar lagi."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "Anda tidak dapat masuk. Buka halaman ini di browser yang biasa Anda gunakan, seperti Safari atau Chrome, lalu coba lagi."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Kami tidak memperkirakan full self-driving pada 2026 atau 2027. Yang jujur belum diketahui: apakah review oleh agen bertahan menghadapi kompleksitas yang bermusuhan, apakah spesifikasi bisa menggantikan pembacaan kode sebagai jangkar kepercayaan dalam skala besar, dan apakah ekonomi komputasi menjaga shift malam tetap lebih murah daripada manusia yang dibantunya. F5 adalah entri rubrik supaya kami mengenalinya saat melihatnya, bukan sebuah janji."

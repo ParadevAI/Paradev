@@ -15526,6 +15526,9 @@ msgstr "De werkruimte openen in de app die is gekozen in het menu 'Openen in' (V
 msgid "Open this link?"
 msgstr "Deze link openen?"
 
+msgid "Open this page in Safari or Chrome."
+msgstr "Open deze pagina in Safari of Chrome."
+
 msgid "Open this run's workspace"
 msgstr "Werkruimte van deze run openen"
 
@@ -24452,9 +24455,6 @@ msgstr "We konden {appName} niet bereiken om te zien of hij online is. Controlee
 
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "We konden het apparaat niet bereiken. Probeer het zo nog eens."
-
-msgid "We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again."
-msgstr "Inloggen is niet gelukt. Open deze pagina in je gebruikelijke browser, zoals Safari of Chrome, en probeer het opnieuw."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "We voorspellen geen volledige zelfsturing in 2026 of 2027. De eerlijke onbekenden: of agentreview standhoudt tegen vijandige complexiteit, of specificatie op schaal het lezen van code kan vervangen als vertrouwensanker, en of de rekeneconomie de nachtploeg goedkoper houdt dan de mensen die zij aanvult. F5 staat in de rubric zodat we het herkennen als we het zien, niet als belofte."

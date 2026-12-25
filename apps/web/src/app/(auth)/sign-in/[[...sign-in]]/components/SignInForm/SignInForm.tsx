@@ -72,8 +72,7 @@ export function SignInForm({
 		if (!callbackError) return null;
 		if (callbackError === "state_mismatch") {
 			return t({
-				message:
-					"We couldn’t sign you in. Open this page in your usual browser, like Safari or Chrome, and try again.",
+				message: "Open this page in Safari or Chrome.",
 			});
 		}
 		if (callbackError === "account_not_linked") {
@@ -177,13 +176,13 @@ export function SignInForm({
 	const isLoading = isLoadingGoogle || isLoadingGithub || isLoadingDev;
 
 	const lastUsedBadge = (
-		<span className="bg-muted text-muted-foreground absolute right-3 rounded-full px-2 py-0.5 text-xs">
+		<span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 text-xs">
 			<Trans>Last used</Trans>
 		</span>
 	);
 
 	return (
-		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+		<div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
 			<div className="flex flex-col space-y-2 text-center">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					{connectorName ? (
@@ -218,18 +217,21 @@ export function SignInForm({
 							<Trans>Sign in to continue to Paradev</Trans>
 						)}
 					</p>
-					<p role="alert" className="text-destructive [grid-area:1/1]">
+					<p
+						role="alert"
+						className="text-destructive text-balance [grid-area:1/1]"
+					>
 						{error}
 					</p>
 				</div>
 			</div>
-			<div className="grid gap-4">
+			<div className="grid gap-3 sm:gap-4">
 				{process.env.NODE_ENV === "development" && (
 					<Button
 						variant="outline"
 						disabled={isLoading}
 						onClick={signInAsDev}
-						className="relative w-full"
+						className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
 					>
 						{isLoadingDev ? (
 							<Trans>Signing in...</Trans>
@@ -244,16 +246,16 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGithub}
 					aria-busy={isLoadingGithub}
-					className="relative w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
 				>
 					{isLoadingGithub ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FaGithub className="mr-2 size-4" />
+						<FaGithub className="size-4" />
 					)}
 					{isLoadingGithub ? (
 						<Trans>Opening GitHub…</Trans>
@@ -267,16 +269,16 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGoogle}
 					aria-busy={isLoadingGoogle}
-					className="relative w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:min-h-9"
 				>
 					{isLoadingGoogle ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FcGoogle className="mr-2 size-4" />
+						<FcGoogle className="size-4" />
 					)}
 					{isLoadingGoogle ? (
 						<Trans>Opening Google…</Trans>
@@ -285,7 +287,7 @@ export function SignInForm({
 					)}
 					{lastUsedMethod === "google" && lastUsedBadge}
 				</Button>
-				<p className="text-muted-foreground px-8 text-center text-sm">
+				<p className="text-muted-foreground text-center text-sm text-balance sm:px-8">
 					<Trans>
 						By clicking continue, you agree to our{" "}
 						<a

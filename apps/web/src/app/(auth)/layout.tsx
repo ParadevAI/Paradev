@@ -24,8 +24,8 @@ export default async function AuthLayout({
 	}
 
 	return (
-		<div className="relative flex min-h-screen flex-col">
-			<header className="container mx-auto px-6 py-6">
+		<div className="relative flex min-h-svh flex-col justify-center gap-6 px-6 py-8 sm:min-h-screen sm:gap-0 sm:p-0">
+			<header className="container mx-auto flex justify-center sm:justify-start sm:p-6">
 				<a href={env.NEXT_PUBLIC_MARKETING_URL}>
 					<Image
 						src="/title.svg"
@@ -36,7 +36,7 @@ export default async function AuthLayout({
 					/>
 				</a>
 			</header>
-			<main className="flex flex-1 items-center justify-center">
+			<main className="flex items-center justify-center sm:flex-1">
 				{children}
 			</main>
 		</div>
