@@ -3,7 +3,7 @@ import type { Envelope, SessionStatus } from "@superset/chat/protocol";
 import type { LiveSession } from "@superset/chat-runtime";
 import { TerminalAgentStore } from "../terminal-agents";
 import type { HostServiceContext } from "../types";
-import { createChatAgentBridge } from "./chatAgentBridge";
+import { agentIdForHarness, createChatAgentBridge } from "./chatAgentBridge";
 
 const WORKSPACE = "workspace-1";
 const TERMINAL = "terminal-1";
@@ -337,5 +337,11 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-2");
 		expect(terminalAgentStore.listByWorkspace(WORKSPACE)).toEqual([]);
 		bridge.stopped("chat-1");
+	});
+
+	it("resolves preset agent ids even when the harness binary name differs", () => {
+		expect(agentIdForHarness("kiro-acp")).toBe("kiro");
+		expect(agentIdForHarness("claude-acp")).toBe("claude");
+		expect(agentIdForHarness("claude-code")).toBe("claude");
 	});
 });

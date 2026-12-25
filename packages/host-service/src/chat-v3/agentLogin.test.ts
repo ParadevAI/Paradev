@@ -10,5 +10,6 @@ test("signs in the profile the agent launched with", () => {
 		"CODEX_HOME='/h/it'\\''s' codex login",
 	);
 	expect(agentLoginCommand("agy", {})).toBe("agy acp --login");
+	expect(agentLoginCommand("kiro-cli", {})).toBe("kiro-cli acp --login");
 	expect(agentLoginCommand("gemini", {})).toBeUndefined();
 });

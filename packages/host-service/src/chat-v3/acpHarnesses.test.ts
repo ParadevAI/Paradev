@@ -17,6 +17,7 @@ describe("ACP_HARNESSES", () => {
 		expect(ids).toContain("pi-acp");
 		expect(ids).toContain("pdev-acp");
 		expect(ids).toContain("agy-acp");
+		expect(ids).toContain("kiro-acp");
 	});
 
 	it.each(
@@ -35,6 +36,16 @@ describe("ACP_HARNESSES", () => {
 			args: ["acp"],
 		});
 		expect(ACP_HARNESSES["pdev-acp"]?.adapter).toBeUndefined();
+	});
+
+	it("runs kiro as its own ACP server with no adapter", () => {
+		expect(acpHarnessForPreset("kiro")).toBe("kiro-acp");
+		expect(ACP_HARNESSES["kiro-acp"]).toMatchObject({
+			binary: "kiro-cli",
+			args: ["acp"],
+			protocolVersion: 1,
+		});
+		expect(ACP_HARNESSES["kiro-acp"]?.adapter).toBeUndefined();
 	});
 
 	it.each(entries)("%s names a binary and a usable floor", (_id, entry) => {
