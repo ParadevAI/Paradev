@@ -3,8 +3,8 @@ import { Button } from "@superset/ui/button";
 import { Link } from "@tanstack/react-router";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
+import { useSeatCap } from "renderer/routes/_authenticated/hooks/useSeatCap";
 import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
-import { useSeatCap } from "../../../../../hooks/useSeatCap";
 
 export function InviteMemberButton() {
 	const invite = useInviteMember();

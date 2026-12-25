@@ -8,16 +8,26 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
  * membership and pending invitation, and holds to a lower cap the organization
  * is switching to.
  */
-export function useSeatCap() {
+export function useSeatCap({ enabled = true } = {}) {
 	const { activePlan } = useCurrentPlan();
-	const { data: members } = cloudTrpc.organization.listMembers.useQuery({
-		includeDeactivated: true,
-	});
-	const { data: invitations } =
-		cloudTrpc.organization.listInvitations.useQuery(undefined);
+	const current = finiteSeatLimit(activePlan?.seatLimit);
+	const next = finiteSeatLimit(activePlan?.scheduledSeatLimit);
+	const scheduled = next !== null && (current === null || next < current);
+	const limit = scheduled ? next : current;
+	const countSeats = enabled && limit !== null;
+	const { data: members } = cloudTrpc.organization.listMembers.useQuery(
+		{
+			includeDeactivated: true,
+		},
+		{ enabled: countSeats },
+	);
+	const { data: invitations } = cloudTrpc.organization.listInvitations.useQuery(
+		undefined,
+		{ enabled: countSeats },
+	);
 	const [now, setNow] = useState(Date.now);
 
-	const expiries = (invitations ?? [])
+	const expiries = (countSeats ? (invitations ?? []) : [])
 		.map((invitation) => new Date(invitation.expiresAt).getTime())
 		.filter((expiresAt) => expiresAt > now);
 	const nextExpiry = expiries.length > 0 ? Math.min(...expiries) : null;
@@ -30,10 +40,6 @@ export function useSeatCap() {
 		return () => clearTimeout(timer);
 	}, [nextExpiry]);
 
-	const current = finiteSeatLimit(activePlan?.seatLimit);
-	const next = finiteSeatLimit(activePlan?.scheduledSeatLimit);
-	const scheduled = next !== null && (current === null || next < current);
-	const limit = scheduled ? next : current;
 	const used = members?.length ?? 0;
 	const loaded = members !== undefined && invitations !== undefined;
 
