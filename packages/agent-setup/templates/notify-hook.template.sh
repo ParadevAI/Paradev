@@ -64,10 +64,38 @@ fi
 # First match only: a key can recur in nested objects (Claude's SubagentStop
 # repeats agent_type inside background_tasks), and a multi-line value would
 # break the JSON payload built from it.
+# Parameter expansion, not a grep pipeline: this runs once per key alias and
+# every event, and a process costs about 56ms on Windows against about 1ms on
+# a Unix host. The scan skips a `"key"` that is not in key position, which is
+# what the regex it replaces did.
 json_field() {
+  local KEY REST NEXT CAND WS VALUE NEEDLE DQ
+  DQ='"'
   for KEY in "$@"; do
-    VALUE=$(echo "$INPUT" | grep -oE "\"$KEY\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | head -n 1 | grep -oE '"[^"]*"$' | tr -d '"')
-    [ -n "$VALUE" ] && { printf '%s' "$VALUE"; return; }
+    NEEDLE=$DQ$KEY$DQ
+    REST=$INPUT
+    while :; do
+      NEXT=${REST#*$NEEDLE}
+      [ "$NEXT" = "$REST" ] && break
+      REST=$NEXT
+      WS=${REST%%[![:space:]]*}
+      CAND=${REST#$WS}
+      case $CAND in
+        :*) ;;
+        *) continue ;;
+      esac
+      CAND=${CAND#:}
+      WS=${CAND%%[![:space:]]*}
+      CAND=${CAND#$WS}
+      case $CAND in
+        $DQ*) ;;
+        *) continue ;;
+      esac
+      CAND=${CAND#$DQ}
+      VALUE=${CAND%%$DQ*}
+      [ -n "$VALUE" ] && { printf '%s' "$VALUE"; return; }
+      break
+    done
   done
 }
 # A tool's own input or result can name an agent too: Claude's Agent tool
