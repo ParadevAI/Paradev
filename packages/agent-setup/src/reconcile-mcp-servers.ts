@@ -4,6 +4,7 @@ import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
+	codexServerHeader,
 	getClaudeMcpConfigPath,
 	getCodexMcpConfigPath,
 	getDesiredMcpServersByAgent,
@@ -12,6 +13,7 @@ import {
 	type SyncManagedMcpServersOptions,
 	syncManagedMcpServers,
 	toJsonMcpServerValue,
+	tomlTables,
 } from "./managed-mcp-servers";
 import { resolveAppHomeDir } from "./paths";
 
@@ -84,20 +86,30 @@ function codexStale(
 	} catch {
 		// Absent: every desired entry is missing.
 	}
-	const missing = Object.keys(desired).filter(
-		(name) => !text.includes(`[mcp_servers.${name}]`),
-	);
+	const serversIn = (content: string) =>
+		tomlTables(content).flatMap(({ header }) => {
+			const server = codexServerHeader(header);
+			return server ? [server] : [];
+		});
+	// The writer leaves a server alone when any header names it, sub-tables included.
+	const tables = new Set(serversIn(text).map((server) => server.name));
+	const missing = Object.keys(desired).filter((name) => !tables.has(name));
 	// Same as Claude's removals, read off the managed block rather than a
 	// ledger: what is fenced is what we wrote.
 	const start = text.indexOf(CODEX_MARKER_START);
 	const end = text.indexOf(CODEX_MARKER_END);
+	// The writer emits one table per server, so a fenced sub-table is legacy.
 	const managed =
 		start === -1 || end === -1
 			? []
-			: [
-					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
-				].map((match) => match[1] as string);
-	return [...missing, ...managed.filter((name) => !(name in desired))];
+			: serversIn(text.slice(start, end)).flatMap((header) =>
+					header.subTable
+						? `${header.name}.*`
+						: header.name in desired
+							? []
+							: header.name,
+				);
+	return [...missing, ...new Set(managed)];
 }
 
 /**
