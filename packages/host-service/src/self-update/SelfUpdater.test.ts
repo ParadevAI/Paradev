@@ -3,12 +3,17 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+	replaceBundle,
+	writeBundleInventory,
+} from "@superset/shared/install-bundle";
 import {
 	parseUpdateOutput,
 	SelfUpdateError,
@@ -38,11 +43,20 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	const dir = mkdtempSync(join(tmpdir(), "self-update-"));
 	scratch.push(dir);
 	const root = join(dir, "superset");
-	mkdirSync(join(root, "bin"), { recursive: true });
-	mkdirSync(join(root, "lib"), { recursive: true });
-	writeFileSync(join(root, "bin", "superset"), "");
-	writeFileSync(join(root, "bin", "superset-host"), "");
-	writeFileSync(join(root, "lib", "version"), "old");
+	const staged = join(dir, "staged");
+	for (const bundle of [root, staged]) {
+		for (const name of ["bin", "lib", "share"])
+			mkdirSync(join(bundle, name), { recursive: true });
+		for (const file of ["bin/superset", "bin/superset-host", "lib/node"])
+			writeFileSync(join(bundle, file), "");
+		writeFileSync(
+			join(bundle, "lib", "version"),
+			bundle === root ? "old" : "new",
+		);
+		writeBundleInventory(bundle);
+	}
+	mkdirSync(join(root, "projects"));
+	writeFileSync(join(root, "projects", "work"), "unsaved");
 	const stateDir = join(dir, "state");
 	mkdirSync(stateDir);
 	writeFileSync(
@@ -81,16 +95,14 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 					stderr: "",
 				};
 			}
-			// Simulate what `superset update --keep-backup` leaves behind.
-			mkdirSync(join(`${root}.bak`, "lib"), { recursive: true });
-			writeFileSync(join(`${root}.bak`, "lib", "version"), "old");
-			writeFileSync(join(root, "lib", "version"), "new");
+			const backupRoot = replaceBundle(root, staged);
 			return {
 				ok: true,
 				stdout: JSON.stringify({
 					current: "1.22.0",
 					target: "1.27.0",
 					updated: true,
+					backupRoot,
 				}),
 				stderr: "",
 			};
@@ -170,7 +182,14 @@ describe("SelfUpdater", () => {
 			"exit 0",
 		]);
 		expect(h.spawned[0]).toBe(join(h.root, "bin", "superset-host"));
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).filter((name) =>
+				name.startsWith("superset.bak-"),
+			),
+		).toEqual([]);
+		expect(readFileSync(join(h.root, "projects", "work"), "utf8")).toBe(
+			"unsaved",
+		);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
 		);
@@ -220,6 +239,52 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBeNull();
 	});
 
+	test("rejects a backup path outside the update before stopping the host", async () => {
+		const h = harness({
+			runCliUpdate: async () => ({
+				ok: true,
+				stdout: JSON.stringify({
+					target: "1.27.0",
+					updated: true,
+					backupRoot: join(h.root, "projects"),
+				}),
+				stderr: "",
+			}),
+		});
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.updater.status().phase).toBe("failed");
+		expect(h.calls).toEqual([]);
+		expect(readFileSync(join(h.root, "projects", "work"), "utf8")).toBe(
+			"unsaved",
+		);
+	});
+
+	test("exits with a recovery marker if a local edit blocks rollback", async () => {
+		const h = harness({
+			pollHealth: async () => {
+				writeFileSync(join(h.root, "lib/version"), "local");
+				return null;
+			},
+		});
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.exitCode).toBe(1);
+		expect(existsSync(`${h.root}.update-lock`)).toBe(false);
+		expect(readFileSync(join(h.root, "lib/version"), "utf8")).toBe("local");
+		const marker = JSON.parse(
+			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
+		);
+		expect(marker.outcome).toBe("failed");
+		expect(marker.error).toContain("modified file");
+		const backup = readdirSync(join(h.root, "..")).find((name) =>
+			name.startsWith("superset.bak-"),
+		);
+		expect(
+			readFileSync(join(h.root, "..", backup ?? "", "lib/version"), "utf8"),
+		).toBe("old");
+	});
+
 	test("restarts a stale host when the CLI has already updated the on-disk build", async () => {
 		const h = harness({
 			runCliUpdate: async () => ({
@@ -232,8 +297,11 @@ describe("SelfUpdater", () => {
 				stderr: "",
 			}),
 		});
+		mkdirSync(`${h.root}.bak`);
+		writeFileSync(`${h.root}.bak/work`, "preserve");
 		h.updater.start({ version: "1.27.0" });
 		await settle(h);
+		expect(readFileSync(`${h.root}.bak/work`, "utf8")).toBe("preserve");
 		expect(h.spawned).toHaveLength(1);
 		expect(h.exitCode).toBe(0);
 	});
@@ -246,13 +314,22 @@ describe("SelfUpdater", () => {
 				return polls === 1 ? null : { version: "1.22.0", pid: 222 };
 			},
 		});
+		mkdirSync(`${h.root}.failed`);
+		writeFileSync(`${h.root}.failed/work`, "preserve");
 		h.updater.start({ version: "1.27.0" });
 		await settle(h);
 		expect(h.killed).toBe(1);
 		expect(h.spawned).toHaveLength(2);
 		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
-		expect(existsSync(`${h.root}.failed`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).filter((name) =>
+				name.startsWith("superset.bak-"),
+			),
+		).toEqual([]);
+		expect(readFileSync(join(h.root, "projects", "work"), "utf8")).toBe(
+			"unsaved",
+		);
+		expect(readFileSync(`${h.root}.failed/work`, "utf8")).toBe("preserve");
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
 		);

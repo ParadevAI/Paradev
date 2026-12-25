@@ -53,7 +53,13 @@ jobs:
           from pathlib import Path
 
           path = Path("release-notes.md")
-          notes = path.read_text()
+          notes = (
+              "### Upgrading a standalone CLI from 2.0.24 or earlier\n\n"
+              "Back up personal files in your install folder and stop running hosts. "
+              "Use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install) "
+              "once, then restart your hosts. Older updaters can delete personal files in that folder. "
+              "They cannot download the new archives. Homebrew users can run `brew upgrade`.\n\n"
+          ) + path.read_text()
           limit = 120_000
           if len(notes.encode("utf-8")) > limit:
               suffix = "\n\nRelease notes truncated. See the repository commit history for all changes.\n"
@@ -66,7 +72,7 @@ jobs:
           # /releases/latest/download/latest-{mac,linux}.yml). Drop once desktop
           # migrates to a desktop-latest rolling pointer.
           gh release create "${{ github.ref_name }}" \
-            release-artifacts/*.tar.gz \
+            release-artifacts/paradev-*.tar.gz \
             --title "Paradev CLI ${{ github.ref_name }}" \
             --notes-file release-notes.md \
             --prerelease
@@ -114,7 +120,7 @@ jobs:
           echo "is_newest=true" >> "$GITHUB_OUTPUT"
           gh release delete cli-latest --yes --cleanup-tag || true
           gh release create cli-latest \
-            release-artifacts/*.tar.gz \
+            release-artifacts/paradev-*.tar.gz \
             release-artifacts/version.txt \
             --title "Latest Paradev CLI" \
             --notes "Rolling pointer to the latest published CLI release. See [${VERSION_TAG}](https://github.com/${{ github.repository }}/releases/tag/${VERSION_TAG}) for changelog." \

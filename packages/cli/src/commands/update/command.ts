@@ -13,10 +13,10 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
+import { replaceBundle } from "@superset/shared/install-bundle";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import { command } from "../../lib/command";
 import { env, isDesktopBundled } from "../../lib/env";
-import { atomicReplace, backupRootFor } from "./atomic-replace";
 
 // `cli-latest` is a rolling GH Release/tag updated by build-cli.yml on every
 // CLI release. Reading from a fixed download path (rather than the global
@@ -57,9 +57,9 @@ async function fetchLatestVersion(): Promise<string> {
 
 function tarballUrl(target: string, version?: string): string {
 	if (!version) {
-		return `${ROLLING_DOWNLOAD_BASE}/superset-${target}.tar.gz`;
+		return `${ROLLING_DOWNLOAD_BASE}/paradev-${target}.tar.gz`;
 	}
-	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/superset-${target}.tar.gz`;
+	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/paradev-${target}.tar.gz`;
 }
 
 const SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
@@ -117,10 +117,10 @@ export default command({
 		check: boolean().desc("Only check for updates; don't install"),
 		force: boolean().desc("Re-install even if already on that version"),
 		version: string().desc(
-			"Install a specific CLI version (e.g. 0.1.2) instead of the rolling latest",
+			"Install a specific CLI release with a file inventory",
 		),
 		keepBackup: boolean().desc(
-			"Leave the previous install at <root>.bak so a caller restarting the host service out of the new tree can roll back",
+			"Keep the previous bundle for rollback and return its path in backupRoot",
 		),
 	},
 	run: async ({ options }) => {
@@ -167,6 +167,13 @@ export default command({
 			};
 		}
 
+		// Legacy hosts unconditionally delete <root>.bak or roll back the entire root.
+		if (options.keepBackup && process.env.SUPERSET_INSTALL_ROOT) {
+			throw new CLIError(
+				"Restart the host with the installed Paradev CLI before updating.",
+			);
+		}
+
 		if (upToDate) {
 			return {
 				data: {
@@ -183,7 +190,7 @@ export default command({
 		// is an intra-filesystem move. tmpdir() is frequently a separate
 		// mount (tmpfs on Linux) — renaming across it fails with EXDEV.
 		const releaseLock = acquireInstallUpdateLock(installRoot, {
-			allowParent: true,
+			parentPid: process.ppid,
 		});
 		let tempDir: string | undefined;
 		try {
@@ -200,9 +207,9 @@ export default command({
 			const newHostBin = join(newRoot, "bin", "superset-host");
 			if (existsSync(newHostBin)) chmodSync(newHostBin, 0o755);
 
-			atomicReplace(installRoot, newRoot, {
-				keepBackup: options.keepBackup ?? false,
-			});
+			const backupRoot = replaceBundle(installRoot, newRoot);
+			if (!options.keepBackup)
+				rmSync(backupRoot, { recursive: true, force: true });
 
 			return {
 				data: {
@@ -210,9 +217,7 @@ export default command({
 					target: targetVersion,
 					updated: true,
 					installRoot,
-					...(options.keepBackup
-						? { backupRoot: backupRootFor(installRoot) }
-						: {}),
+					...(options.keepBackup ? { backupRoot } : {}),
 				},
 				message: pinnedVersion
 					? `Installed ${targetVersion} (${installRoot})`

@@ -32,18 +32,20 @@ test("serializes updates across all hosts sharing one install", () => {
 });
 test("the CLI may borrow its parent host's lock without releasing it", () => {
 	const path = root();
-	writeFileSync(`${path}.update-lock`, String(process.ppid));
-	const release = acquireInstallUpdateLock(path, { allowParent: true });
+	const parentPid = 123;
+	writeFileSync(`${path}.update-lock`, String(parentPid));
+	const release = acquireInstallUpdateLock(path, { parentPid });
 	release();
-	expect(readFileSync(`${path}.update-lock`, "utf8")).toBe(
-		String(process.ppid),
-	);
+	expect(readFileSync(`${path}.update-lock`, "utf8")).toBe(String(parentPid));
 	expect(() => acquireInstallUpdateLock(path)).toThrow("Install update locked");
 });
-test("an incomplete lock is never silently removed", () => {
+test.each([
+	"",
+	"0",
+])("a missing parent PID cannot borrow a lock containing %j", (contents) => {
 	const path = root();
-	writeFileSync(`${path}.update-lock`, "");
-	expect(() => acquireInstallUpdateLock(path, { allowParent: true })).toThrow(
+	writeFileSync(`${path}.update-lock`, contents);
+	expect(() => acquireInstallUpdateLock(path, { parentPid: 0 })).toThrow(
 		"Install update locked",
 	);
 	expect(existsSync(`${path}.update-lock`)).toBe(true);

@@ -7,7 +7,7 @@
 # Usage:
 #   packages/cli/scripts/build-dist-linux-docker.sh [linux-x64|linux-arm64]
 #
-# Outputs the tarball at packages/cli/dist/superset-<target>.tar.gz inside
+# Outputs the tarball at packages/cli/dist/paradev-<target>.tar.gz inside
 # the container's copy of the repo, runs the same require() smoke test the
 # CI workflow runs, then the headless-host E2E (headless-e2e.sh) against
 # the built distribution — provisioning, agent hooks, and login-shell env
@@ -68,5 +68,5 @@ docker run --rm --platform "$PLATFORM" \
     DIST="$(pwd)/dist/superset-${TARGET}"
     bash scripts/smoke-test.sh "$DIST" "$TARGET"
     SUPERSET_HEADLESS_E2E=1 bash scripts/headless-e2e.sh "$DIST"
-    echo "[docker-build] tarball: $(ls -la "$DIST.tar.gz")"
+    echo "[docker-build] tarball: $(ls -la "dist/paradev-${TARGET}.tar.gz")"
   '

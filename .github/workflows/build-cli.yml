@@ -111,5 +111,5 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: superset-${{ matrix.target }}
-          path: packages/cli/dist/superset-${{ matrix.target }}.tar.gz
+          path: packages/cli/dist/paradev-${{ matrix.target }}.tar.gz
           if-no-files-found: error

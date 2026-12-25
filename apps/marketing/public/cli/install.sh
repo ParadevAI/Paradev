@@ -50,39 +50,60 @@ detect_target() {
 
 download_tarball() {
     target="$1"
-    tarball="superset-${target}.tar.gz"
-
-    latest_url="https://github.com/${REPO}/releases/download/cli-latest/${tarball}"
+    tmp="$stage/archive.tar.gz"
     if [ "$TAG" = "latest" ]; then
-        url="$latest_url"
+        tag="cli-latest"
     else
-        url="https://github.com/${REPO}/releases/download/${TAG}/${tarball}"
+        tag="$TAG"
     fi
 
-    info "Downloading $url"
-    tmp="$(mktemp -t superset-install.XXXXXX)"
-    if ! curl -fsSL -o "$tmp" "$url"; then
-        # Some desktop versions have no CLI release, and `hosts add` asks for its own version.
-        if [ "$url" = "$latest_url" ]; then
-            rm -f "$tmp"
-            error "Failed to download $url"
-        fi
+    for release in "$tag" cli-latest; do
+        base="https://github.com/${REPO}/releases/download/${release}"
+        for prefix in paradev superset; do
+            url="$base/$prefix-${target}.tar.gz"
+            info "Downloading $url"
+            if curl -fsSL -o "$tmp" "$url"; then
+                echo "$tmp"
+                return
+            fi
+        done
+        [ "$release" != "cli-latest" ] || break
         warn "No CLI release ${TAG} for ${target}. Installing the latest release."
-        info "Downloading $latest_url"
-        if ! curl -fsSL -o "$tmp" "$latest_url"; then
-            rm -f "$tmp"
-            error "Failed to download $latest_url"
-        fi
-    fi
-    echo "$tmp"
+    done
+    rm -f "$tmp"
+    error "Failed to download the Paradev CLI for $target"
 }
 
 extract_tarball() {
     tarball="$1"
-    info "Extracting to $INSTALL_DIR"
+    mkdir "$stage/new"
+    tar -xzf "$tarball" -C "$stage/new"
     mkdir -p "$INSTALL_DIR"
-    tar -xzf "$tarball" -C "$INSTALL_DIR"
-    rm -f "$tarball"
+    if [ ! -f "$stage/new/lib/install.cjs" ]; then
+        for path in "$INSTALL_DIR"/* "$INSTALL_DIR"/.[!.]* "$INSTALL_DIR"/..?*; do
+            if [ -e "$path" ] || [ -L "$path" ]; then
+                error "Older releases need a fresh install directory. Set SUPERSET_HOME to an empty directory."
+            fi
+        done
+        tar -xkzf "$tarball" -C "$INSTALL_DIR"
+        return
+    fi
+
+    legacy=""
+    if [ ! -e "$INSTALL_DIR/paradev-install.json" ] && [ -e "$INSTALL_DIR/bin/superset" ]; then
+        if ! printf '%s\n' "$previous" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+            error "To verify the previous installation, pass --from-version <installed version> to the installer or choose an empty SUPERSET_HOME."
+        fi
+        legacy="$stage/previous"
+        mkdir "$legacy"
+        info "Verifying installed files against CLI $previous"
+        curl -fsSL -o "$stage/previous.tar.gz" "https://github.com/${REPO}/releases/download/cli-v${previous}/superset-${target}.tar.gz"
+        tar -xzf "$stage/previous.tar.gz" -C "$legacy"
+        if [ ! -e "$legacy/bin/paradev" ] && [ -L "$INSTALL_DIR/bin/paradev" ]; then
+            ln -s superset "$legacy/bin/paradev"
+        fi
+    fi
+    "$stage/new/lib/node" "$stage/new/lib/install.cjs" "$INSTALL_DIR" "$stage/new" "$legacy"
 }
 
 detect_shell_profile() {
@@ -142,6 +163,14 @@ main() {
     target="$(detect_target)"
     info "Platform: $target"
 
+    previous=""
+    if [ "${1:-}" = "--from-version" ]; then
+        previous="${2:?missing previous version}"
+        shift 2
+    fi
+    mkdir -p "$(dirname "$INSTALL_DIR")"
+    stage="$(mktemp -d "${INSTALL_DIR%/}.install-XXXXXX")"
+    trap 'rm -rf "$stage"' EXIT
     tarball="$(download_tarball "$target")"
     extract_tarball "$tarball"
 

@@ -12,7 +12,7 @@ import { dirname } from "node:path";
 /** One install can serve several organizations; all writers must share this lock. */
 export function acquireInstallUpdateLock(
 	installRoot: string,
-	options: { allowParent?: boolean } = {},
+	options: { parentPid?: number } = {},
 ): () => void {
 	const path = `${installRoot}.update-lock`;
 	let fd: number;
@@ -30,11 +30,12 @@ export function acquireInstallUpdateLock(
 		if (code !== "EEXIST") throw error;
 		let owner: number | null = null;
 		try {
-			owner = Number(readFileSync(path, "utf8"));
+			const pid = readFileSync(path, "utf8").trim();
+			if (/^[1-9]\d*$/.test(pid)) owner = Number(pid);
 		} catch {}
 		// The host owns the whole restart transaction; its CLI child only
 		// downloads and swaps. A separate CLI invocation must not touch its backup.
-		if (options.allowParent && owner === process.ppid) return () => {};
+		if (owner !== null && owner === options.parentPid) return () => {};
 		throw new Error(
 			`Install update locked at ${path} (pid ${owner ?? "unknown"}). If that process has exited, remove the lock and retry.`,
 		);

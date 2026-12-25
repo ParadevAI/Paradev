@@ -421,17 +421,22 @@ Update the Paradev CLI and host server binary.
 	options={[
 		{ flag: "--check", description: "Only check for updates; don't install." },
 		{ flag: "--force", description: "Re-install even if already on that version." },
-		{ flag: "--version <version>", description: "Install a specific version (e.g. `0.1.2`) instead of the rolling latest. Accepts upgrade or downgrade." },
+		{ flag: "--version <version>", description: "Install a specific release that includes a file inventory." },
 	]}
 >
-Downloads the matching `superset-<platform>.tar.gz` from GitHub Releases
-and replaces the install root. Only available in built binaries; it errors
-under `bun run dev`.
+Downloads `paradev-<platform>.tar.gz` from GitHub Releases. The standalone
+CLI verifies the installed files against the release inventory and replaces
+only files owned by Paradev. If an installed file has changed or a new path
+conflicts with a local file, the update stops.
+
+For standalone versions through 2.0.24, [run the installer once](/cli/getting-started#standalone-install)
+before using this command. Older updaters can delete other files in the
+install directory when installing an older release.
 
 ```bash
 paradev update                     # upgrade to the latest release
 paradev update --check             # show current → target without installing
-paradev update --version 0.1.2     # install a specific version (up or down)
+paradev update --version <version> # install a release with a file inventory
 ```
 
 <CommandReturns>

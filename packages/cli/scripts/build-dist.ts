@@ -35,6 +35,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { writeBundleInventory } from "@superset/shared/install-bundle";
 import { writeHostWrapper } from "./host-wrapper";
 import { linkBinAliases } from "./link-bin-aliases";
 import { RUNTIME_PACKAGES } from "./runtime-packages";
@@ -498,8 +499,18 @@ async function main(): Promise<void> {
 
 	console.log("[build-dist] writing host wrapper");
 	writeHostWrapper(join(stagingRoot, "bin"));
+	await exec("bun", [
+		"build",
+		join(import.meta.dir, "install-bundle.ts"),
+		"--target=node",
+		"--outfile",
+		join(stagingRoot, "lib", "install.cjs"),
+		"--format=cjs",
+	]);
+	writeBundleInventory(stagingRoot);
 
-	const tarball = join(cliDir, "dist", `superset-${target}.tar.gz`);
+	// Legacy updaters replace the entire install root if they find a superset-*.tar.gz asset.
+	const tarball = join(cliDir, "dist", `paradev-${target}.tar.gz`);
 	console.log(`[build-dist] creating ${tarball}`);
 	// Tar from inside the staging dir so contents extract directly to the
 	// install target (no top-level superset-<target>/ wrapper).

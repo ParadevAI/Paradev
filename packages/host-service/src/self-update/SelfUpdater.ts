@@ -1,14 +1,9 @@
 import { execFile, spawn } from "node:child_process";
-import {
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	renameSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { HostInstallSource } from "@superset/shared/host-version";
+import { replaceBundle } from "@superset/shared/install-bundle";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import semver from "semver";
 
@@ -156,7 +151,20 @@ export class SelfUpdater {
 		this.error = null;
 		void this.run(root, input)
 			.catch((error) => {
-				this.fail(error instanceof Error ? error.message : String(error));
+				const restarting = this.phase === "restarting";
+				const message = error instanceof Error ? error.message : String(error);
+				this.fail(message);
+				if (restarting && this.target) {
+					this.writeMarker({
+						outcome: "failed",
+						from: this.deps.currentVersion,
+						to: this.target,
+						at: Date.now(),
+						error: message,
+					});
+					this.unlock();
+					this.deps.exit(1);
+				}
 			})
 			.finally(() => this.unlock());
 		return this.status();
@@ -247,6 +255,16 @@ export class SelfUpdater {
 			this.phase = "idle";
 			return;
 		}
+		const backup = parsed.updated ? parsed.backupRoot : undefined;
+		if (
+			parsed.updated &&
+			(!backup ||
+				!backup.startsWith(`${root}.bak-`) ||
+				!/^\w{6}$/.test(backup.slice(`${root}.bak-`.length)))
+		) {
+			this.fail("Missing or invalid CLI update backup");
+			return;
+		}
 		const to = parsed.target;
 		this.target = to;
 		this.phase = "restarting";
@@ -282,7 +300,7 @@ export class SelfUpdater {
 			(health.pid === undefined || health.pid === successor.pid)
 		) {
 			this.writeManifestPid(successor.pid);
-			await rm(`${root}.bak`, { recursive: true, force: true });
+			if (backup) await this.removeBackup(backup);
 			this.writeMarker({
 				outcome: "updated",
 				from,
@@ -302,20 +320,15 @@ export class SelfUpdater {
 		const error = health
 			? `The new build answered on ${health.version}, expected ${to}`
 			: `The new build did not answer within ${SUCCESSOR_HEALTH_TIMEOUT_MS / 1000}s`;
-		const backup = `${root}.bak`;
-		if (!existsSync(backup)) {
+		if (!backup || !existsSync(backup)) {
 			this.writeMarker({ outcome: "failed", from, to, at: Date.now(), error });
 			this.unlock();
 			this.deps.exit(1);
 			return;
 		}
-		if (existsSync(backup)) {
-			const failed = `${root}.failed`;
-			await rm(failed, { recursive: true, force: true });
-			renameSync(root, failed);
-			renameSync(backup, root);
-			await rm(failed, { recursive: true, force: true });
-		}
+		const failed = replaceBundle(root, backup);
+		await this.removeBackup(failed);
+		await this.removeBackup(backup);
 		let restored: SpawnedHost | null = null;
 		let restoredHealth: { version: string; pid?: number } | null = null;
 		try {
@@ -350,6 +363,14 @@ export class SelfUpdater {
 		);
 		this.unlock();
 		this.deps.exit(rollbackHealthy ? 0 : 1);
+	}
+
+	private async removeBackup(path: string): Promise<void> {
+		try {
+			await rm(path, { recursive: true, force: true });
+		} catch (error) {
+			this.deps.log(`[self-update] could not remove ${path}: ${String(error)}`);
+		}
 	}
 
 	private readMarker(): LastUpdateResult | null {
@@ -404,20 +425,30 @@ function tail(text: string, max = 400): string {
 }
 
 /** `superset update --json` prints the command's data object. */
+interface UpdateOutput {
+	updated?: boolean;
+	target?: string;
+	backupRoot?: string;
+}
+
 export function parseUpdateOutput(
 	stdout: string,
-): { updated: boolean; target: string } | null {
+): { updated: boolean; target: string; backupRoot?: string } | null {
 	const start = stdout.indexOf("{");
 	if (start === -1) return null;
 	try {
-		const value = JSON.parse(stdout.slice(start)) as {
-			updated?: boolean;
-			target?: string;
-			data?: { updated?: boolean; target?: string };
+		const value = JSON.parse(stdout.slice(start)) as UpdateOutput & {
+			data?: UpdateOutput;
 		};
 		const data = value.data ?? value;
 		if (typeof data.target !== "string") return null;
-		return { updated: data.updated === true, target: data.target };
+		return {
+			updated: data.updated === true,
+			target: data.target,
+			...(typeof data.backupRoot === "string"
+				? { backupRoot: data.backupRoot }
+				: {}),
+		};
 	} catch {
 		return null;
 	}
@@ -438,7 +469,7 @@ export function execCliUpdate(
 				timeout: 10 * 60_000,
 				env: {
 					...process.env,
-					SUPERSET_INSTALL_ROOT: dirname(dirname(cliBin)),
+					SUPERSET_INSTALL_ROOT: undefined,
 				},
 			},
 			(error, stdout, stderr) => {

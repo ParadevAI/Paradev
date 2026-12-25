@@ -30,9 +30,30 @@ export PATH="$HOME/.paradev/bin:$PATH"
 
 ### Standalone install
 
+For standalone versions through 2.0.24, **do not run the old update command**.
+It can delete personal files in the install directory. Once the first release
+with a file inventory is available, back up your files, stop running hosts and
+migrate once. If you set `SUPERSET_HOME`, export the same path again first.
+
+```bash
+previous=$("${SUPERSET_HOME:-$HOME/superset}/bin/superset" --version)
+curl -fsSL https://paradev.com/cli/install.sh | sh -s -- --from-version "$previous"
+```
+
+The installer downloads the previous release to check which files belong to
+Paradev. Restart hosts after a successful install. Future updates use
+`paradev update`.
+
+For a fresh install, run
+
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 ```
+
+If verification fails or an update was interrupted, keep the original folder
+and its sibling backups. Install into a new, empty directory by exporting
+`SUPERSET_HOME` first, then point any host service at the new binaries.
+Check your personal files before removing anything from the old location.
 
 The script auto-detects your platform (macOS on Apple Silicon or Intel, Linux on
 x64 or arm64), installs Paradev under `~/superset` by default, and adds
