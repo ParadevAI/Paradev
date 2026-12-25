@@ -3228,13 +3228,16 @@ export class AcpAdapter implements HarnessAdapter {
 					!isBlockingApproval(pending.item) &&
 					this.currentTurn?.status !== "running"
 				) {
-					// ACP v1 has no state updates for an agent-started turn. Close the
-					// idle request and deliver the answer once through a tracked prompt.
-					if (this.negotiatedVersion < 2) {
-						this.customAnswer = replyPrompt(pending.item.form, decision.values);
-						return { action: "cancel" };
+					if (this.negotiatedVersion >= 2) {
+						this.awaitingReplyTurn = true;
+					} else {
+						// ACP v1 has no state updates for an agent-started turn.
+						const prompt = replyPrompt(pending.item.form, decision.values);
+						if (prompt) {
+							this.customAnswer = prompt;
+							return { action: "cancel" };
+						}
 					}
-					this.awaitingReplyTurn = true;
 				}
 				return {
 					action: "accept",

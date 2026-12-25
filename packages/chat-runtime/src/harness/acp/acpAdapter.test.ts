@@ -2717,6 +2717,23 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("accepts an empty optional v1 answer after completion without sending a prompt", async () => {
+		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", { type: "form", values: {} });
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: {},
+		});
+		expect(latest()?.status).toBe("answered");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
 	it("keeps the original question on a late note-only answer", async () => {
 		const { agent, adapter, latest } = await openQuestion(1, {
 			question_0: {
