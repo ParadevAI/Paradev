@@ -11,6 +11,7 @@ import { unfurlLink } from "../../utils/linkUnfurl";
 import { LOCAL_PATH_PREFIX } from "../../utils/remarkLocalPathLinks";
 import { parseSupersetAppLink } from "../../utils/supersetAppLink";
 import { ChatPreviewHoverCard } from "../ChatPreviewHoverCard";
+import { ChatVideo, chatVideoSource } from "../ChatVideo";
 import { FileLinkMenu } from "../FileLinkMenu";
 import { GithubWorkItemHoverCard } from "../GithubWorkItemHoverCard";
 import { LinkMenu } from "../LinkMenu";
@@ -34,7 +35,8 @@ function isWebLink(href: string): boolean {
 
 export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 	const { t } = useLingui();
-	const { openPage, openLink, workspaceId } = useChatPaneActions();
+	const actions = useChatPaneActions();
+	const { openPage, openLink, workspaceId } = actions;
 	const openAppLink = useOpenAppLink();
 	const isLocalPath = props.href?.startsWith(LOCAL_PATH_PREFIX) ?? false;
 	const href = isLocalPath
@@ -42,6 +44,14 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 		: props.href;
 
 	if (!href) return <MarkdownLink {...props} />;
+
+	const video = isLocalPath && chatVideoSource(href, actions);
+	if (video)
+		return (
+			<ChatVideo key={`${workspaceId}:${href}`} {...video}>
+				{props.children}
+			</ChatVideo>
+		);
 
 	const webUrl = env.NEXT_PUBLIC_WEB_URL;
 	const appLink = isLocalPath ? null : parseSupersetAppLink(href, webUrl);

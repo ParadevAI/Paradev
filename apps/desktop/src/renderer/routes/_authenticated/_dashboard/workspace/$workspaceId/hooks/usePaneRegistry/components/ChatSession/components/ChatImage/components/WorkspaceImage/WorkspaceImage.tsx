@@ -1,6 +1,9 @@
 import { Trans } from "@lingui/react/macro";
 import { workspaceTrpc } from "@superset/workspace-client";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+import { useIsInsideChatLink } from "../../../../providers/ChatLinkProvider";
+import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 
 export function WorkspaceImage({
 	workspaceId,
@@ -15,6 +18,8 @@ export function WorkspaceImage({
 	title: string | undefined;
 	mimeType: string;
 }) {
+	const { openLink } = useChatPaneActions();
+	const insideLink = useIsInsideChatLink();
 	const image = workspaceTrpc.filesystem.readChatImage.useQuery(
 		{ workspaceId, source },
 		{ retry: false, refetchOnWindowFocus: false },
@@ -23,8 +28,19 @@ export function WorkspaceImage({
 	if (image.isPending) return null;
 	if (!image.data || failed)
 		return (
-			<span className="text-muted-foreground">
+			<span className="inline-flex max-w-full flex-wrap items-center gap-x-2 text-muted-foreground">
 				{alt || <Trans>Could not load image</Trans>}
+				{openLink && !insideLink && (
+					<button
+						type="button"
+						title={source}
+						className="inline-flex items-center gap-1 text-link hover:underline"
+						onClick={(event) => openLink(source, event, "pane")}
+					>
+						<Trans>Open in tab</Trans>
+						<ArrowUpRight className="size-3.5" />
+					</button>
+				)}
 			</span>
 		);
 	return (

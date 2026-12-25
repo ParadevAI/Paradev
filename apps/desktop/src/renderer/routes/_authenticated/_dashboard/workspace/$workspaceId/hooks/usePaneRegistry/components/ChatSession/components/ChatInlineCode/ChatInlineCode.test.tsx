@@ -81,3 +81,19 @@ test("inline code inside a link leaves navigation to its destination", () => {
 	expect(code.getAttribute("role")).toBeNull();
 	expect(code.getAttribute("tabindex")).toBeNull();
 });
+
+test("sandbox code opens the workspace file and leaves invalid paths inert", () => {
+	const openLink = mock<OpenLink>(() => true);
+	const view = renderProse(
+		"`sandbox:/workspace/notes.md#L6` and `sandbox:/workspace/../private.md`",
+		openLink,
+	);
+	const chip = view.getByRole("link");
+	expect(chip.textContent).toBe("sandbox:/workspace/notes.md#L6");
+	fireEvent.click(chip);
+	fireEvent.keyDown(chip, { key: "Enter" });
+	expect(openLink.mock.calls.map(([href]) => href)).toEqual([
+		"notes.md#L6",
+		"notes.md#L6",
+	]);
+});
