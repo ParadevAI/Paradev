@@ -46,6 +46,7 @@ import {
 	recordUnfinishedChats,
 	restoreClosedChats,
 	resumeUnfinishedChats,
+	settleResumedChats,
 	writeClosedChats,
 } from "./resumeAfterUpdate";
 
@@ -176,6 +177,15 @@ export function createChatV3Mount(options: {
 	const closedChatsPath = join(dirname(options.dbPath), CLOSED_CHATS_FILE);
 
 	let recordTimer: ReturnType<typeof setTimeout> | null = null;
+	/** Chats resumed after an update whose agent has not started yet, by their new session. */
+	const resuming = new Map<string, ClosedChat>();
+	const offerFailedResumes = () => {
+		if (!built || resuming.size === 0) return;
+		for (const chat of settleResumedChats(built, resuming)) {
+			closedChats.add(chat);
+			options.agents?.closedMidTurn(chat);
+		}
+	};
 	/**
 	 * The chats the next launch offers to resume: the ones still waiting from
 	 * the last launch, and every live one with work left. Kept current as turns
@@ -186,6 +196,7 @@ export function createChatV3Mount(options: {
 		recordTimer = null;
 		const chats = new Map<string, ClosedChat>();
 		for (const chat of closedChats.pending()) chats.set(chat.sessionId, chat);
+		for (const chat of resuming.values()) chats.set(chat.sessionId, chat);
 		for (const chat of built ? closedChatsOf(built) : [])
 			chats.set(chat.sessionId, chat);
 		try {
@@ -207,6 +218,7 @@ export function createChatV3Mount(options: {
 		},
 		published: (envelope, session) => {
 			options.agents?.published(envelope, session);
+			offerFailedResumes();
 			if (!isDurableEnvelope(envelope)) return;
 			const { event } = envelope;
 			if (event.type !== "item" || event.item.kind === "user_message") {
@@ -266,11 +278,13 @@ export function createChatV3Mount(options: {
 					return !row?.agentConfigId || storedChatConfig(options.db, row).keeps;
 				},
 			});
-			if (update.resumed > 0) {
+			if (update.resumed.length > 0) {
 				console.log(
-					`[chat-v3] resumed ${update.resumed} chat(s) after the update`,
+					`[chat-v3] resumed ${update.resumed.length} chat(s) after the update`,
 				);
 			}
+			for (const chat of update.resumed) resuming.set(chat.sessionId, chat);
+			offerFailedResumes();
 			const waiting = [...restoreClosedChats(closedChatsPath), ...update.offer];
 			for (const chat of waiting) {
 				closedChats.add(chat);
@@ -287,7 +301,11 @@ export function createChatV3Mount(options: {
 		resumeClosedMidTurn: () => closedChats.resume(),
 		keepClosedMidTurnPaused: () => closedChats.keepPaused(),
 		recordUnfinished: () => {
-			if (!built || !recordUnfinishedChats(built, markerPath)) {
+			offerFailedResumes();
+			if (
+				!built ||
+				!recordUnfinishedChats(built, markerPath, [...resuming.values()])
+			) {
 				const recorded = recordClosed();
 				console.log(
 					`[chat-v3] shutdown: ${recorded} chat(s) to offer on the next launch`,
