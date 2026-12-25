@@ -61,8 +61,8 @@ export async function prepareVideo({
 	return { path, size, read, cancel: (id: number) => pending.get(id)?.abort() };
 }
 
-export async function openVideo(input: VideoInput) {
+export async function openVideo(input: VideoInput, onError: () => void) {
 	const { path, size, read, cancel } = await prepareVideo(input);
 	input.signal.throwIfAborted();
-	return window.App.openWorkspaceVideo(path, size, read, cancel);
+	return window.App.openWorkspaceVideo(path, size, read, cancel, onError);
 }

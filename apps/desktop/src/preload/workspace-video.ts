@@ -9,6 +9,7 @@ export function openWorkspaceVideo(
 	size: number,
 	read: ReadVideoChunk,
 	cancel: (id: number) => void,
+	onError: () => void,
 ) {
 	const { port1, port2 } = new MessageChannel();
 	return new Promise<{ url: string; close: () => void }>((resolve, reject) => {
@@ -19,8 +20,9 @@ export function openWorkspaceVideo(
 				return;
 			}
 			port1.onmessage = async ({
-				data: { id, offset, length, cancel: cancelled },
+				data: { id, offset, length, cancel: cancelled, failed },
 			}) => {
+				if (failed) return onError();
 				if (cancelled) return cancel(id);
 				const content = await read(offset, length, id).catch(() => null);
 				port1.postMessage({ id, content });

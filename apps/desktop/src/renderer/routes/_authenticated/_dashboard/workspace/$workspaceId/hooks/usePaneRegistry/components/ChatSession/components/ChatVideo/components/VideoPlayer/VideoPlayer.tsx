@@ -17,7 +17,10 @@ export function VideoPlayer({
 		if (failed) return;
 		const abort = new AbortController();
 		let close: (() => void) | undefined;
-		openVideo({ client, workspaceId, path, signal: abort.signal }).then(
+		function fail() {
+			if (!abort.signal.aborted) setFailed(true);
+		}
+		openVideo({ client, workspaceId, path, signal: abort.signal }, fail).then(
 			(video) => {
 				if (abort.signal.aborted) {
 					video.close();
@@ -26,9 +29,7 @@ export function VideoPlayer({
 				close = video.close;
 				setUrl(video.url);
 			},
-			() => {
-				if (!abort.signal.aborted) setFailed(true);
-			},
+			fail,
 		);
 		return () => {
 			abort.abort();

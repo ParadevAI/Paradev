@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import { VIDEO_CHUNK_BYTES } from "shared/workspace-video";
 import { videoResponse } from "./workspace-video-protocol";
 
@@ -10,6 +10,7 @@ function request(range?: string) {
 const video = {
 	size: 12,
 	mime: "video/mp4",
+	onError: () => {},
 	read: async (offset: number, length: number) =>
 		Uint8Array.from({ length }, (_, i) => offset + i),
 };
@@ -60,9 +61,11 @@ test("a full request streams bounded chunks from the host", async () => {
 });
 
 test("abandoning a range cancels its outstanding read", async () => {
+	const onError = mock(() => {});
 	const started = Promise.withResolvers<AbortSignal>();
 	const response = videoResponse(request("bytes=0-2"), {
 		...video,
+		onError,
 		read: async (_, length, signal) => {
 			started.resolve(signal);
 			await new Promise<void>((resolve) =>
@@ -78,4 +81,18 @@ test("abandoning a range cancels its outstanding read", async () => {
 	await reader.cancel();
 	expect(signal.aborted).toBe(true);
 	expect((await result).done).toBe(true);
+	expect(onError).not.toHaveBeenCalled();
+});
+
+test("a failed range notifies the player even if Chromium keeps buffering", async () => {
+	const onError = mock(() => {});
+	const response = videoResponse(request(), {
+		...video,
+		onError,
+		read: async () => {
+			throw new Error("Changed during playback");
+		},
+	});
+	await expect(response.bytes()).rejects.toThrow("Changed during playback");
+	expect(onError).toHaveBeenCalledTimes(1);
 });

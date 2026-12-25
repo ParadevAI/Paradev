@@ -10,6 +10,7 @@ import {
 type Video = {
 	size: number;
 	mime: string;
+	onError: () => void;
 	read: (
 		offset: number,
 		length: number,
@@ -19,7 +20,7 @@ type Video = {
 
 export function videoResponse(
 	request: Request,
-	{ size, mime, read }: Video,
+	{ size, mime, read, onError }: Video,
 ): Response {
 	const range = request.headers.get("Range");
 	const match = range?.match(/^bytes=(\d*)-(\d*)$/i);
@@ -44,11 +45,16 @@ export function videoResponse(
 		},
 		async pull(controller) {
 			const length = Math.min(VIDEO_CHUNK_BYTES, end - offset + 1);
-			const bytes = await read(offset, length, signal);
-			if (bytes.length !== length) throw new Error("Incomplete video range");
-			controller.enqueue(bytes);
-			offset += length;
-			if (offset > end) controller.close();
+			try {
+				const bytes = await read(offset, length, signal);
+				if (bytes.length !== length) throw new Error("Incomplete video range");
+				controller.enqueue(bytes);
+				offset += length;
+				if (offset > end) controller.close();
+			} catch (error) {
+				if (!signal.aborted) onError();
+				throw error;
+			}
 		},
 	});
 	return new Response(body, {
@@ -124,6 +130,7 @@ export function registerWorkspaceVideos(ipc: IpcMain, session: Session) {
 			size,
 			mime: getVideoMimeType(path) ?? "video/mp4",
 			read,
+			onError: () => port.postMessage({ failed: true }),
 		});
 		port.postMessage(url);
 	});
