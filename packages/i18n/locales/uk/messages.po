@@ -4854,6 +4854,9 @@ msgstr "Виберіть MCP-сервер"
 msgid "Choose app"
 msgstr "Вибрати застосунок"
 
+msgid "Choose copy format"
+msgstr "Вибрати формат копіювання"
+
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Виберіть, як відкривати «Зміни» з верхньої панелі"
 

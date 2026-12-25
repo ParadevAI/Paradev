@@ -16,6 +16,7 @@ import {
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
+import { cn } from "@superset/ui/utils";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { LuRotateCw } from "react-icons/lu";
 import {
@@ -117,7 +118,12 @@ export function AccountsTable({
 	)
 		? "10rem"
 		: "3.5rem";
-	const gridTemplate = `minmax(13rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
+	const priority = agent === undefined;
+	const firstUnlabeled = columns.find((column) => !column.label);
+	const windowCount = Math.max(columns.length, 1);
+	const gridTemplate = priority
+		? `minmax(9rem,1fr) repeat(${windowCount},clamp(2.75rem,12cqi,5.5rem)) clamp(2.5rem,10cqi,4.5rem) ${actionsWidth}`
+		: `minmax(13rem,1fr) repeat(${windowCount},5.5rem) 4.5rem ${actionsWidth}`;
 
 	useEffect(() => {
 		if (!focusedAccountKey || focusedOnce.current === focusedAccountKey) return;
@@ -136,8 +142,18 @@ export function AccountsTable({
 		});
 
 	return (
-		<div aria-busy={loading} className="overflow-x-auto rounded-lg border">
-			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
+		<div
+			aria-busy={loading}
+			className={
+				priority ? "@container/priority" : "overflow-x-auto rounded-lg border"
+			}
+		>
+			<div
+				className={cn(
+					"flex items-center justify-between gap-3 py-2",
+					priority ? "flex-wrap" : "border-b px-3",
+				)}
+			>
 				<span className="text-xs font-medium">
 					{loading ? (
 						<>
@@ -158,7 +174,7 @@ export function AccountsTable({
 						})
 					)}
 				</span>
-				<div className="ml-auto flex min-h-6 items-center gap-1">
+				<div className="ml-auto flex min-h-6 flex-wrap items-center justify-end gap-1">
 					{runningAgents && runningCount > 0 && (
 						<Button
 							variant="ghost"
@@ -179,99 +195,120 @@ export function AccountsTable({
 				</div>
 			</div>
 
-			{loading ? (
-				<AccountsSkeleton />
-			) : total === 0 && loadFailed ? null : total === 0 ? (
-				<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
-					{agent ? (
-						<Trans>
-							No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
-							usage appears here.
-						</Trans>
-					) : (
-						<Trans>
-							No accounts on this host. Add one and usage appears here.
-						</Trans>
-					)}
-				</div>
-			) : (
-				<>
-					<div
-						className="grid items-center gap-3 border-b px-3 py-1.5 text-[10px] text-muted-foreground"
-						style={{ gridTemplateColumns: gridTemplate }}
-					>
-						<span className="pl-[38px]">
-							<Trans>Account</Trans>
-						</span>
-						{columns.map((column) => {
-							const label = column.label;
-							return (
-								<span key={column.id} className="truncate">
-									{column.position === undefined ? (
-										<Trans>{label} used</Trans>
-									) : (
-										column.position === 0 && <Trans>Used</Trans>
-									)}
-								</span>
-							);
-						})}
-						{columns.length === 0 && <span />}
-						<span>
-							<Trans>Resets</Trans>
-						</span>
-						<span />
+			<div
+				className={priority ? "overflow-x-auto rounded-lg border" : undefined}
+			>
+				{loading ? (
+					<AccountsSkeleton />
+				) : total === 0 && loadFailed ? null : total === 0 ? (
+					<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
+						{agent ? (
+							<Trans>
+								No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
+								usage appears here.
+							</Trans>
+						) : (
+							<Trans>
+								No accounts on this host. Add one and usage appears here.
+							</Trans>
+						)}
 					</div>
-					<DndContext
-						sensors={sensors}
-						collisionDetection={closestCenter}
-						onDragEnd={onDragEnd}
-						accessibility={accessibility}
-					>
-						<SortableContext
-							disabled={reorderDisabled}
-							items={ordered.map((account) => account.accountKey)}
-							strategy={verticalListSortingStrategy}
+				) : (
+					<>
+						<div
+							className={cn(
+								"grid items-center gap-3 px-3 py-1.5 text-[10px] text-muted-foreground @max-[36rem]/priority:gap-1 @max-[36rem]/priority:px-1.5",
+								!priority && "border-b",
+							)}
+							style={{ gridTemplateColumns: gridTemplate }}
 						>
-							{rows.map(({ account, actions }) => {
-								const focused = account.accountKey === focusedAccountKey;
-								const Row = showHandles ? SortableAccountRow : AccountRow;
+							<span
+								className={
+									showHandles
+										? "pl-[54px] @max-[36rem]/priority:pl-[44px]"
+										: "pl-[38px] @max-[36rem]/priority:pl-6"
+								}
+							>
+								<Trans>Account</Trans>
+							</span>
+							{columns.map((column) => {
+								const label = column.label;
 								return (
-									<Row
-										key={account.accountKey}
-										account={account}
-										columns={columns}
-										gridTemplate={gridTemplate}
-										icon={getPresetIcon(account.agent, isDark)}
-										expanded={expanded.has(account.accountKey)}
-										onToggle={() => toggle(account.accountKey)}
-										hideEmails={hideEmails}
-										actions={actions}
-										focusRef={focused ? focusRef : undefined}
-										showLocalTag={showLocalTag}
-									/>
+									<span
+										key={column.id}
+										className="truncate"
+										title={label || undefined}
+									>
+										{label ? (
+											<Trans>{label} used</Trans>
+										) : (
+											column === firstUnlabeled && <Trans>Used</Trans>
+										)}
+									</span>
 								);
 							})}
-						</SortableContext>
-					</DndContext>
-					{unorderedAccounts.map((account) => (
-						<AccountRow
-							key={account.accountKey}
-							account={account}
-							columns={columns}
-							gridTemplate={gridTemplate}
-							icon={getPresetIcon(account.agent, isDark)}
-							expanded={expanded.has(account.accountKey)}
-							onToggle={() => toggle(account.accountKey)}
-							hideEmails={hideEmails}
-							focusRef={
-								account.accountKey === focusedAccountKey ? focusRef : undefined
-							}
-							showLocalTag={showLocalTag}
-							alignWithDragHandle={showHandles}
-						/>
-					))}
-				</>
-			)}
+							{columns.length === 0 && <span />}
+							<span>
+								<Trans>Resets</Trans>
+							</span>
+							<span />
+						</div>
+						<DndContext
+							sensors={sensors}
+							collisionDetection={closestCenter}
+							onDragEnd={onDragEnd}
+							accessibility={accessibility}
+						>
+							<SortableContext
+								disabled={reorderDisabled}
+								items={ordered.map((account) => account.accountKey)}
+								strategy={verticalListSortingStrategy}
+							>
+								{rows.map(({ account, actions }) => {
+									const focused = account.accountKey === focusedAccountKey;
+									const Row = showHandles ? SortableAccountRow : AccountRow;
+									return (
+										<Row
+											key={account.accountKey}
+											account={account}
+											columns={columns}
+											gridTemplate={gridTemplate}
+											icon={getPresetIcon(account.agent, isDark)}
+											expanded={expanded.has(account.accountKey)}
+											onToggle={() => toggle(account.accountKey)}
+											hideEmails={hideEmails}
+											actions={actions}
+											focusRef={focused ? focusRef : undefined}
+											showLocalTag={showLocalTag}
+											priority={priority}
+										/>
+									);
+								})}
+							</SortableContext>
+						</DndContext>
+						{unorderedAccounts.map((account) => (
+							<AccountRow
+								key={account.accountKey}
+								account={account}
+								columns={columns}
+								gridTemplate={gridTemplate}
+								icon={getPresetIcon(account.agent, isDark)}
+								expanded={expanded.has(account.accountKey)}
+								onToggle={() => toggle(account.accountKey)}
+								hideEmails={hideEmails}
+								focusRef={
+									account.accountKey === focusedAccountKey
+										? focusRef
+										: undefined
+								}
+								showLocalTag={showLocalTag}
+								priority={priority}
+								alignWithDragHandle={showHandles}
+							/>
+						))}
+					</>
+				)}
+			</div>
 		</div>
 	);
 }
