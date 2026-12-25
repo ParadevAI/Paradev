@@ -44,6 +44,13 @@ function run(desired: Record<string, PluginMcpServerConfig>): void {
 	});
 }
 
+function readExternal() {
+	return readExternallyConfiguredMcpServers({
+		homeDir: HOME_DIR,
+		supersetHomeDir: SUPERSET_HOME,
+	});
+}
+
 function readClaude(): Record<string, unknown> {
 	return JSON.parse(readFileSync(claudeJson, "utf-8"));
 }
@@ -360,6 +367,11 @@ describe("syncManagedMcpServers — Codex", () => {
 		expect(matches.length).toBe(1);
 		expect(content).toContain('command = "user-linear"');
 		expect(content).toContain("[mcp_servers.playwright]");
+
+		run({});
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			'[mcp_servers.linear]\ncommand = "user-linear"\n',
+		);
 	});
 
 	it("removes the block on empty desired set, preserving user config", () => {
@@ -394,6 +406,199 @@ describe("syncManagedMcpServers — Codex", () => {
 		run({});
 
 		expect(readFileSync(codexToml, "utf-8")).toBe(original);
+	});
+});
+
+describe("syncManagedMcpServers — Codex rewrites config.toml", () => {
+	const LINEAR_WITH_HEADERS: PluginMcpServerConfig = {
+		...LINEAR,
+		headers: { "X-A": "1" },
+	};
+	const END = "# <<< superset managed mcp servers <<<";
+	// What codex-cli 0.154.0 writes for `codex features enable multi_agent`.
+	const AFTER_FEATURES_ENABLE = `# >>> superset managed mcp servers >>>
+# Managed by Paradev — do not edit inside this block. Entries
+# converge on the plugins installed in the Paradev desktop app.
+[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"
+
+[features]
+multi_agent = true
+${END}
+`;
+	// What it writes for `codex mcp add mine -- echo hi`: the start marker and
+	// comments are gone, and inline tables became sub-tables.
+	const AFTER_MCP_ADD = `[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"
+
+[mcp_servers.linear.http_headers]
+X-A = "1"
+
+[mcp_servers.mine]
+command = "echo"
+args = ["hi"]
+${END}
+`;
+	const tables = () =>
+		(readFileSync(codexToml, "utf-8").match(/^\[[^\]]+\]/gm) ?? []).sort();
+
+	it("keeps a table Codex added inside the block", () => {
+		run({ linear: LINEAR });
+		writeFileSync(codexToml, AFTER_FEATURES_ENABLE);
+
+		run({ linear: LINEAR });
+		const synced = readFileSync(codexToml, "utf-8");
+		run({ linear: LINEAR });
+
+		expect(synced).toContain("multi_agent = true");
+		expect(synced.match(/Managed by Paradev/g)).toHaveLength(1);
+		expect(tables()).toEqual(["[features]", "[mcp_servers.linear]"]);
+		expect(readFileSync(codexToml, "utf-8")).toBe(synced);
+	});
+
+	it("keeps a table Codex added inside a block a released build wrote", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(codexToml, AFTER_FEATURES_ENABLE);
+
+		run({ linear: LINEAR });
+
+		expect(tables()).toEqual(["[features]", "[mcp_servers.linear]"]);
+	});
+
+	it("keeps a multi-line string that quotes one of its headers", () => {
+		const instructions = `developer_instructions = """
+Example:
+# <<< superset managed mcp servers <<<
+[mcp_servers.linear]
+url = "https://example.com/mcp"
+"""
+`;
+		run({ linear: LINEAR_WITH_HEADERS });
+		writeFileSync(codexToml, `${instructions}\n${AFTER_MCP_ADD}`);
+
+		run({});
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			`${instructions}\n[mcp_servers.mine]\ncommand = "echo"\nargs = ["hi"]\n`,
+		);
+	});
+
+	it("reads quotes in comments and one-line strings as plain text", () => {
+		run({ linear: LINEAR_WITH_HEADERS });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp" # """\ntitle = "x \\"\\"\\" y"\ncommand = """echo"""" # " '''\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+		);
+
+		run({});
+
+		expect(tables()).toEqual(["[features]", "[mcp_servers.mine]"]);
+	});
+
+	it("owns a fenced table whose header is quoted or spaced", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			readFileSync(codexToml, "utf-8").replace(
+				"[mcp_servers.linear]",
+				'[ "mcp_servers" . "linear" ]',
+			),
+		);
+
+		run({ linear: LINEAR });
+
+		expect(tables()).toEqual(["[mcp_servers.linear]"]);
+	});
+
+	it("does not read a header quoted in a multi-line string as a server", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			`developer_instructions = """\n[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"\n"""\n`,
+		);
+
+		run({ linear: LINEAR });
+
+		expect(readExternal()).toEqual([]);
+		expect(
+			readFileSync(codexToml, "utf-8").split(
+				"# >>> superset managed mcp servers >>>",
+			)[1],
+		).toContain("[mcp_servers.linear]");
+	});
+
+	it("does not take markers inside a user string as the block", () => {
+		const notes = `[settings]
+notes = """
+# >>> superset managed mcp servers >>>
+[mcp_servers.linear]
+# <<< superset managed mcp servers <<<
+"""
+`;
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(codexToml, notes);
+
+		run({ linear: LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8").startsWith(notes)).toBe(true);
+	});
+
+	it("removes a marker-shaped line inside a string of an owned table", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"\nnote = """\n# >>> superset managed mcp servers >>>\n"""\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+		);
+
+		run({});
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			'[mcp_servers.mine]\ncommand = "echo"\n',
+		);
+	});
+
+	it("leaves a same-named table the user wrote outside an intact block", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\ncommand = "user-linear"\n\n${readFileSync(codexToml, "utf-8")}`,
+		);
+
+		run({ linear: LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			'[mcp_servers.linear]\ncommand = "user-linear"\n',
+		);
+	});
+
+	it("reaps a server an older build added to an intact block", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			readFileSync(codexToml, "utf-8").replace(
+				END,
+				`[mcp_servers.notion]\nurl = "https://mcp.notion.com/mcp"\n${END}`,
+			),
+		);
+
+		run({ linear: LINEAR });
+
+		expect(tables()).toEqual(["[mcp_servers.linear]"]);
+	});
+
+	it("still owns its tables after Codex drops the start marker", () => {
+		run({ linear: LINEAR_WITH_HEADERS });
+		writeFileSync(codexToml, AFTER_MCP_ADD);
+
+		expect(readExternal().map((server) => server.name)).toEqual(["mine"]);
+		run({ linear: LINEAR_WITH_HEADERS });
+		expect(tables()).toEqual(["[mcp_servers.linear]", "[mcp_servers.mine]"]);
+
+		run({});
+		expect(tables()).toEqual(["[mcp_servers.mine]"]);
+		expect(readFileSync(codexToml, "utf-8")).not.toContain(
+			"superset managed mcp servers",
+		);
 	});
 });
 
@@ -493,13 +698,6 @@ describe("syncManagedMcpServers — per-agent external scoping", () => {
 });
 
 describe("readExternallyConfiguredMcpServers", () => {
-	function readExternal() {
-		return readExternallyConfiguredMcpServers({
-			homeDir: HOME_DIR,
-			supersetHomeDir: SUPERSET_HOME,
-		});
-	}
-
 	it("reports user-defined servers but never ledger-tracked ones", () => {
 		writeFileSync(
 			claudeJson,
