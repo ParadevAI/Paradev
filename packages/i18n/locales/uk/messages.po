@@ -4260,8 +4260,8 @@ msgstr "автор: {author} · надіслав: {submittedBy} · додано 
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Надаючи дозвіл, ви дозволяєте цьому застосунку отримувати доступ до ваших даних відповідно до його умов використання та політики конфіденційності."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Натискаючи «Продовжити», ви погоджуєтеся з нашими <0>Умовами використання</0> та <1>Політикою конфіденційності</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Продовжуючи, ви погоджуєтеся з нашими <0>Умовами використання</0> та <1>Політикою конфіденційності</1>."
 
 msgid "By day"
 msgstr "За днями"

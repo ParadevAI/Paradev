@@ -4266,8 +4266,8 @@ msgstr "作者{author} · 由{submittedBy}提交 · 收錄於{addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "授權即表示你允許該應用程式按照其服務條款和隱私政策存取你的資料。"
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "點選繼續即表示你同意我們的<0>服務條款</0>和<1>隱私政策</1>。"
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "繼續即表示你同意我們的<0>服務條款</0>和<1>隱私政策</1>。"
 
 msgid "By day"
 msgstr "按日"

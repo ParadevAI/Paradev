@@ -4266,8 +4266,8 @@ msgstr "door {author} · ingestuurd door {submittedBy} · toegevoegd {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Door te autoriseren geef je deze applicatie toegang tot je gegevens volgens haar servicevoorwaarden en privacybeleid."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Door op doorgaan te klikken ga je akkoord met onze <0>servicevoorwaarden</0> en het <1>privacybeleid</1>."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Door verder te gaan, ga je akkoord met onze <0>servicevoorwaarden</0> en het <1>privacybeleid</1>."
 
 msgid "By day"
 msgstr "Per dag"

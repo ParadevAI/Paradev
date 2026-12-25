@@ -4266,8 +4266,8 @@ msgstr "von {author} · eingereicht von {submittedBy} · hinzugefügt {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Mit der Autorisierung erlaubst du dieser Anwendung, gemäß ihren Nutzungsbedingungen und ihrer Datenschutzerklärung auf deine Daten zuzugreifen."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Mit dem Klick auf „Weiter“ stimmst du unseren <0>Nutzungsbedingungen</0> und der <1>Datenschutzerklärung</1> zu."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Wenn du fortfährst, stimmst du unseren <0>Nutzungsbedingungen</0> und der <1>Datenschutzerklärung</1> zu."
 
 msgid "By day"
 msgstr "Nach Tag"

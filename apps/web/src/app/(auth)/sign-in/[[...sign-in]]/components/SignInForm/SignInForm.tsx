@@ -287,30 +287,7 @@ export function SignInForm({
 					)}
 					{lastUsedMethod === "google" && lastUsedBadge}
 				</Button>
-				<p className="text-muted-foreground text-center text-sm text-balance sm:px-8">
-					<Trans>
-						By clicking continue, you agree to our{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/terms`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Terms of Service
-						</a>{" "}
-						and{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/privacy`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Privacy Policy
-						</a>
-						.
-					</Trans>
-				</p>
-				<p className="text-center text-sm">
+				<p className="mt-2 text-center text-sm sm:mt-0">
 					<Trans>
 						Don&apos;t have an account?{" "}
 						<Link
