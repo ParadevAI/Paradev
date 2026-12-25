@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { mapAgyCliQuotaWindows, mapAgyQuotaWindows } from "./agy-quota";
+import {
+	agyAccountEmail,
+	mapAgyCliQuotaWindows,
+	mapAgyQuotaWindows,
+} from "./agy-quota";
 
 describe("mapAgyQuotaWindows", () => {
 	it("maps the four stable session and weekly buckets", () => {
@@ -93,5 +97,14 @@ describe("mapAgyCliQuotaWindows", () => {
 				resetsAt: null,
 			},
 		]);
+	});
+});
+
+describe("agyAccountEmail", () => {
+	it("reads the email the Antigravity Keychain login stores", () => {
+		expect(agyAccountEmail({ id_token_email: "dev@example.com" })).toBe(
+			"dev@example.com",
+		);
+		expect(agyAccountEmail(null)).toBeNull();
 	});
 });
