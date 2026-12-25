@@ -1,8 +1,15 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { acpStartModes } from "@superset/chat/core";
 import type { QueryClient } from "@tanstack/react-query";
+import { isMissingProcedureError } from "@/lib/host-service/errors";
+import { modeMenuOption } from "../modeMenuOptions";
 
 const STALE_MS = 60_000;
 const CAPABILITY_TIMEOUT_MS = 3_000;
+
+/** Presets whose chat harness was added alongside or after `sessions.capabilities`. */
+const REQUIRES_CAPABILITIES_ENDPOINT = new Set(["agy", "fx"]);
 
 export type AskHostChatSupport = (
 	agent: string,
@@ -16,12 +23,18 @@ type CapabilitiesClient = {
 	};
 };
 
-/** A host that does not answer in time keeps the chat, which waits for it to come back. */
+/**
+ * A host that does not answer in time keeps the chat, which waits for it to come
+ * back. A host too old to have `sessions.capabilities` only supports harnesses
+ * that predated the endpoint.
+ */
 export async function hostChatsWith(
 	agent: string,
 	askHost: AskHostChatSupport,
-	timeoutMs = CAPABILITY_TIMEOUT_MS,
+	options?: { presetId?: string; timeoutMs?: number },
 ): Promise<boolean> {
+	const presetId = options?.presetId ?? agent;
+	const timeoutMs = options?.timeoutMs ?? CAPABILITY_TIMEOUT_MS;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<boolean>((resolve) => {
 		timer = setTimeout(() => resolve(true), timeoutMs);
@@ -30,7 +43,11 @@ export async function hostChatsWith(
 		return await Promise.race([
 			askHost(agent)
 				.then(({ supported }) => supported)
-				.catch(() => true),
+				.catch((error: unknown) =>
+					isMissingProcedureError(error)
+						? !REQUIRES_CAPABILITIES_ENDPOINT.has(presetId)
+						: true,
+				),
 			timeout,
 		]);
 	} finally {
@@ -62,6 +79,30 @@ export function canFallbackToTerminal(
 	if (!modeId) return true;
 	return Boolean(
 		acpStartModes(presetId)?.modes.find(({ id }) => id === modeId)?.fullAccess,
+	);
+}
+
+export function terminalFallbackUnavailableMessage({
+	agentLabel,
+	presetId,
+	modeId,
+	translate,
+}: {
+	agentLabel: string;
+	presetId: string;
+	modeId: string | null | undefined;
+	translate: (message: MessageDescriptor) => string;
+}): string {
+	const startMode = modeId
+		? acpStartModes(presetId)?.modes.find(({ id }) => id === modeId)
+		: undefined;
+	const modeLabel = startMode
+		? modeMenuOption(startMode, translate).label
+		: (modeId ?? "");
+	return translate(
+		msg({
+			message: `${agentLabel} (${modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access.`,
+		}),
 	);
 }
 

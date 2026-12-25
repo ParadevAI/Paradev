@@ -23,6 +23,7 @@ import {
 	canFallbackToTerminal,
 	hostChatsWith,
 	rememberedStartMode,
+	terminalFallbackUnavailableMessage,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
@@ -46,7 +47,7 @@ export function useLaunchSession({
 	hostMachineId: string | null;
 	cloudId: string | null;
 }) {
-	const { t } = useLingui();
+	const { i18n, t } = useLingui();
 	const queryClient = useQueryClient();
 	const userId = useSession().data?.user.id;
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
@@ -86,15 +87,22 @@ export function useLaunchSession({
 					(await hostChatsWith(
 						preset.id,
 						askHostChatSupport(queryClient, hostUrl, client),
+						{ presetId: launchPresetId },
 					)));
 			if (
 				candidateHarness &&
+				preset &&
 				launchPresetId &&
 				!hostSupportsChat &&
 				!canFallbackToTerminal(launchPresetId, modeId)
 			) {
 				throw new Error(
-					`${launchPresetId} chat mode "${modeId}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+					terminalFallbackUnavailableMessage({
+						agentLabel: preset.label,
+						presetId: launchPresetId,
+						modeId,
+						translate: (message) => i18n._(message),
+					}),
 				);
 			}
 			const chatHarness = hostSupportsChat ? candidateHarness : undefined;

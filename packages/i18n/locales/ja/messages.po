@@ -848,6 +848,9 @@ msgstr "{addedCount} 件追加済み"
 msgid "{agentId} is watching"
 msgstr "{agentId} が監視中"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel}（{modeLabel}）をチャットとして実行するには、より新しいホストが必要です。ホストを更新するか、フルアクセスを選択してください。"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} では、サブエージェントにメッセージを送れません。"
 

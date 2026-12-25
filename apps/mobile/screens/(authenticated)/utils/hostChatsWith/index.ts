@@ -5,4 +5,5 @@ export {
 	hostChatSupportQueryKey,
 	hostChatsWith,
 	rememberedStartMode,
+	terminalFallbackUnavailableMessage,
 } from "./hostChatsWith";

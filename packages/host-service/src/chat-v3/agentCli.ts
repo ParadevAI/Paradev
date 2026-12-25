@@ -163,7 +163,7 @@ async function probeVersion(
 			}
 		}
 	}
-	return { version, stamp: executableStamp(command) ?? stamp };
+	return { version, stamp };
 }
 
 export function clearAgentCliCache(): void {

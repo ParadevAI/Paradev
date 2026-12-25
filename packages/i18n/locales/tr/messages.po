@@ -848,6 +848,9 @@ msgstr "{addedCount} eklendi"
 msgid "{agentId} is watching"
 msgstr "{agentId} izliyor"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel} ({modeLabel}), sohbet olarak çalışmak için daha yeni bir ana makine gerektirir. Ana makineyi güncelleyin veya Tam erişim seçin."
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}, alt ajanlarına mesaj göndermenize izin vermiyor."
 

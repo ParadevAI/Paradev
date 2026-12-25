@@ -1,18 +1,37 @@
 import { describe, expect, it } from "bun:test";
+import { TRPCClientError } from "@trpc/client";
 import {
 	canFallbackToTerminal,
 	hostChatsWith,
 	rememberedStartMode,
+	terminalFallbackUnavailableMessage,
 } from "./hostChatsWith";
 
 const hostWithout =
 	(...missing: string[]) =>
 	async (agent: string) => ({ supported: !missing.includes(agent) });
 
+const missingCapabilitiesHost = () =>
+	Promise.reject(
+		new TRPCClientError('No procedure found on path "sessions.capabilities"'),
+	);
+
 describe("hostChatsWith", () => {
 	it("returns false for a preset an older host cannot run as a chat", async () => {
 		expect(await hostChatsWith("fx", hostWithout("fx"))).toBe(false);
 		expect(await hostChatsWith("claude", hostWithout("fx"))).toBe(true);
+	});
+
+	it("treats hosts without sessions.capabilities as unsupported for newer harnesses only", async () => {
+		expect(await hostChatsWith("fx", missingCapabilitiesHost)).toBe(false);
+		expect(
+			await hostChatsWith("cfg-uuid", missingCapabilitiesHost, {
+				presetId: "fx",
+			}),
+		).toBe(false);
+		expect(await hostChatsWith("agy", missingCapabilitiesHost)).toBe(false);
+		expect(await hostChatsWith("claude", missingCapabilitiesHost)).toBe(true);
+		expect(await hostChatsWith("codex", missingCapabilitiesHost)).toBe(true);
 	});
 
 	it("keeps the chat when the host does not answer", async () => {
@@ -22,7 +41,7 @@ describe("hostChatsWith", () => {
 
 	it("keeps the chat when the host times out", async () => {
 		const hung = () => new Promise<{ supported: boolean }>(() => {});
-		expect(await hostChatsWith("fx", hung, 10)).toBe(true);
+		expect(await hostChatsWith("fx", hung, { timeoutMs: 10 })).toBe(true);
 	});
 });
 
@@ -53,5 +72,18 @@ describe("canFallbackToTerminal", () => {
 		expect(canFallbackToTerminal("fx", "ask")).toBe(false);
 		expect(canFallbackToTerminal("fx", "auto")).toBe(false);
 		expect(canFallbackToTerminal("claude", "default")).toBe(false);
+	});
+});
+
+describe("terminalFallbackUnavailableMessage", () => {
+	it("uses the agent label and translated mode title", () => {
+		const message = terminalFallbackUnavailableMessage({
+			agentLabel: "fx",
+			presetId: "fx",
+			modeId: "ask",
+			translate: (descriptor) => descriptor.message ?? "",
+		});
+		expect(message).toContain("fx");
+		expect(message).toContain("Ask for approval");
 	});
 });

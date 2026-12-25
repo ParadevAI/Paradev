@@ -848,6 +848,9 @@ msgstr "{addedCount}개 추가됨"
 msgid "{agentId} is watching"
 msgstr "{agentId}이(가) 지켜보는 중"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel}({modeLabel})를 채팅으로 실행하려면 더 최신 호스트가 필요합니다. 호스트를 업데이트하거나 전체 액세스를 선택하세요."
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
 

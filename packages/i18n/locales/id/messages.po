@@ -848,6 +848,9 @@ msgstr "{addedCount} ditambahkan"
 msgid "{agentId} is watching"
 msgstr "{agentId} sedang memantau"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel} ({modeLabel}) memerlukan host yang lebih baru untuk berjalan sebagai chat. Perbarui host atau pilih Akses penuh."
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} tidak mengizinkan Anda mengirim pesan ke subagennya."
 

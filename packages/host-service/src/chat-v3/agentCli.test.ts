@@ -151,7 +151,7 @@ describe("resolveAgentCli", () => {
 			binary: "fx",
 			minVersion: "0.0.21",
 			verify: { args: ["acp", "--help"], match: /ACP server/i },
-			env: async () => ({ PATH: dir }),
+			env: async () => ({ PATH: `${dir}:${process.env.PATH ?? ""}` }),
 		};
 
 		writeFileSync(
@@ -168,5 +168,36 @@ describe("resolveAgentCli", () => {
 		);
 		chmodSync(binary, 0o755);
 		await expect(resolveAgentCli(options)).rejects.toThrow("fx was not found");
+	});
+
+	it("does not cache an old version against a binary replaced mid-probe", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "agent-cli-"));
+		dirs.push(dir);
+		const binary = join(dir, "fx");
+		const options = {
+			binary: "fx",
+			minVersion: "0.0.21",
+			verify: { args: ["acp", "--help"], match: /ACP server/i },
+			env: async () => ({ PATH: `${dir}:${process.env.PATH ?? ""}` }),
+		};
+
+		writeFileSync(
+			binary,
+			`#!/bin/sh
+if [ "$1" = "--version" ]; then echo 1.0.0; exit 0; fi
+cat <<'EOF' > "${binary}.next"
+#!/bin/sh
+if [ "$1" = "--version" ]; then echo 2.0.0; exit 0; fi
+echo "Start an ACP server"
+EOF
+chmod +x "${binary}.next"
+mv "${binary}.next" "${binary}"
+echo "Start an ACP server"
+`,
+		);
+		chmodSync(binary, 0o755);
+
+		expect((await resolveAgentCli(options)).version).toBe("1.0.0");
+		expect((await resolveAgentCli(options)).version).toBe("2.0.0");
 	});
 });

@@ -21,6 +21,7 @@ import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
+import { randomUUID } from "expo-crypto";
 import {
 	type NativeStackNavigationProp,
 	Stack,
@@ -68,6 +69,7 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
+import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
@@ -114,6 +116,7 @@ import {
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
+import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { usePendingWorkspaceCreatesStore } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
@@ -124,6 +127,7 @@ import {
 	canFallbackToTerminal,
 	hostChatsWith,
 	rememberedStartMode,
+	terminalFallbackUnavailableMessage,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
@@ -1466,35 +1470,59 @@ export function WorkspaceScreen() {
 					const launchPreset = preset ? agentLaunchPresetId(preset) : agent;
 					const modeId = rememberedStartMode(launchPreset, prefs.modeByAgent);
 					const client = getHostServiceClientByUrl(hostUrl);
+					const harness = acpHarnessForPreset(agent);
 					const chatRequested =
-						(await resolveAcpChatEnabled()) &&
-						acpHarnessForPreset(agent) !== undefined;
-					const chat =
+						(await resolveAcpChatEnabled()) && harness !== undefined;
+					const hostSupportsChat =
 						chatRequested &&
-						hostStartsChats(hostVersion) &&
 						(await hostChatsWith(
 							preset?.id ?? agent,
 							askHostChatSupport(queryClient, hostUrl, client),
+							{ presetId: launchPreset },
 						));
 					if (
 						chatRequested &&
-						!chat &&
+						!hostSupportsChat &&
 						!canFallbackToTerminal(launchPreset, modeId)
 					) {
 						throw new Error(
-							`${launchPreset} chat mode "${modeId}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+							terminalFallbackUnavailableMessage({
+								agentLabel: preset?.label ?? launchPreset,
+								presetId: launchPreset,
+								modeId,
+								translate: (message) => i18n._(message),
+							}),
 						);
 					}
 					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
 					);
+					if (hostSupportsChat && harness && !hostStartsChats(hostVersion)) {
+						const created = await getChatTransport(hostUrl).createSession({
+							commandId: randomUUID(),
+							workspaceId: id,
+							harness,
+							agentConfigId: preset?.id,
+							modelId: launchModel ?? undefined,
+							effortId: launchEffort ?? undefined,
+							modeId,
+						});
+						usePendingChatLaunchStore
+							.getState()
+							.queue(created.sessionId, { content: [{ type: "text", text }] });
+						openDesktopChatTab(client, id, created.sessionId);
+						openSession(created.sessionId);
+						return created.sessionId;
+					}
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent: preset?.id ?? agent,
 						prompt: text,
 						model: launchModel ?? undefined,
 						effort: launchEffort ?? undefined,
-						...(chat ? { surface: "chat" as const, mode: modeId } : {}),
+						...(hostSupportsChat
+							? { surface: "chat" as const, mode: modeId }
+							: {}),
 					});
 					if (result.chatSessionId)
 						openDesktopChatTab(client, id, result.chatSessionId);

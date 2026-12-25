@@ -848,6 +848,9 @@ msgstr "{addedCount} adicionados"
 msgid "{agentId} is watching"
 msgstr "{agentId} está acompanhando"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel} ({modeLabel}) precisa de um host mais recente para rodar como chat. Atualize o host ou escolha Acesso total."
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} não permite que você envie mensagens aos subagentes dele."
 

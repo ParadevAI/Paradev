@@ -24,6 +24,7 @@ import {
 	askHostChatSupport,
 	canFallbackToTerminal,
 	hostChatsWith,
+	terminalFallbackUnavailableMessage,
 } from "@/screens/(authenticated)/utils/hostChatsWith";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 
@@ -85,7 +86,7 @@ async function waitForWorkspaceRow(
  * Failures surface on that screen too (via the store's `error`), never here.
  */
 export function useCreateTerminalWorkspace() {
-	const { t } = useLingui();
+	const { i18n, t } = useLingui();
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const startPending = usePendingWorkspaceCreatesStore((state) => state.start);
@@ -130,6 +131,7 @@ export function useCreateTerminalWorkspace() {
 					(await hostChatsWith(
 						agentId,
 						askHostChatSupport(queryClient, target.hostUrl, client),
+						{ presetId: agentId },
 					));
 				if (
 					candidateChatHarness &&
@@ -137,7 +139,12 @@ export function useCreateTerminalWorkspace() {
 					!canFallbackToTerminal(agentId, mode)
 				) {
 					throw new Error(
-						`${agentId} chat mode "${mode}" has no terminal equivalent on this host. Update the host or choose Full access.`,
+						terminalFallbackUnavailableMessage({
+							agentLabel: input.agentLabel || agentId,
+							presetId: agentId,
+							modeId: mode,
+							translate: (message) => i18n._(message),
+						}),
 					);
 				}
 				const chatHarness = hostSupportsChat ? candidateChatHarness : undefined;

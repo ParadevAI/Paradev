@@ -848,6 +848,9 @@ msgstr "已新增 {addedCount} 個"
 msgid "{agentId} is watching"
 msgstr "{agentId} 正在關注"
 
+msgid "{agentLabel} ({modeLabel}) needs a newer host to run as a chat. Update the host or choose Full access."
+msgstr "{agentLabel}（{modeLabel}）需要較新的主機才能以聊天模式執行。請更新主機或選擇完整存取。"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} 不允許你傳送訊息給其子代理程式。"
 
