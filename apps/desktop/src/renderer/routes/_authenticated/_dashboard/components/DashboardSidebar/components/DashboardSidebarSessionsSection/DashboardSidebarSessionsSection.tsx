@@ -9,7 +9,7 @@ import {
 	useDashboardSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarWorkspace } from "../../types";
-import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarExpandedProjectContent } from "../DashboardSidebarProjectSection/components/DashboardSidebarExpandedProjectContent";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
@@ -105,7 +105,7 @@ export function DashboardSidebarSessionsSection({
 					</TooltipContent>
 				</Tooltip>
 			</DashboardSidebarSectionHeader>
-			<DashboardSidebarLaneBody isCollapsed={isSectionCollapsed}>
+			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
 				<DashboardSidebarExpandedProjectContent
 					containerId={SESSIONS_CONTAINER}
 					projectId={null}
@@ -117,7 +117,7 @@ export function DashboardSidebarSessionsSection({
 					onRenameSection={onRenameSection}
 					onToggleSectionCollapse={onToggleSectionCollapse}
 				/>
-			</DashboardSidebarLaneBody>
+			</DashboardSidebarCollapsible>
 			{collapsedDropZoneEligible && (
 				<SidebarDropZone
 					dropZoneId={dropZoneId(SESSIONS_CONTAINER)}
