@@ -43,10 +43,8 @@ export function SessionStatusDialog({
 	const host = useWorkspaceHostTarget(workspaceId);
 	const { workspaces } = useHostWorkspaces();
 	const row = workspaces.find((workspace) => workspace.id === workspaceId);
-	const { account, binding, now, pdevSession, state, status } = useAccountUsage(
-		workspaceId,
-		terminalId,
-	);
+	const { account, binding, now, pdevSession, runsOn, state, status } =
+		useAccountUsage(workspaceId, terminalId);
 	const workspace: WorkspaceKind | undefined =
 		host.status === "ready" && host.kind === "sandbox"
 			? "cloud"
@@ -71,6 +69,7 @@ export function SessionStatusDialog({
 						details.agentLabel ??
 						(binding ? AGENT_IDENTITY_LABELS[binding.agentId] : undefined)
 					}
+					account={runsOn}
 					model={model}
 					effort={effort}
 					speed={speed}
