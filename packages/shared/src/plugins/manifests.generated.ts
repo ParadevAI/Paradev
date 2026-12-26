@@ -1738,6 +1738,46 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"onecli": {
+		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+		"name": "onecli",
+		"version": "0.1.0",
+		"description": "Let agents call any API with no key in the workspace. OneCLI adds the key from your vault as the call leaves, under rules you set.",
+		"author": {
+			"name": "OneCLI",
+			"url": "https://onecli.sh"
+		},
+		"homepage": "https://onecli.sh/docs",
+		"license": "MIT",
+		"keywords": [
+			"onecli",
+			"credentials",
+			"api keys",
+			"vault",
+			"secrets",
+			"permissions",
+			"approvals"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "OneCLI",
+					"category": "Developer tools",
+					"icon": "onecli"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://onecli.sh/docs/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "keyless-calls",
+				"description": "Use this first whenever a task needs an API key, a bearer token, a password or a sign-in for an outside API or CLI (GitHub, Stripe, Gmail, AWS, any HTTP API), when a call answers 401, 403 or \"not authenticated\", when the user has no key to give, or when the user mentions OneCLI. OneCLI adds the user's key from their vault as the call leaves, under rules the user set, so you make the call with no key and never ask the user for one. Also use it when a call is blocked or held for approval."
+			}
+		]
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

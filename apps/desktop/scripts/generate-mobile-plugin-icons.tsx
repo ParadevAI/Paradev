@@ -26,6 +26,7 @@ import { Context7Icon } from "../src/renderer/components/PluginIcon/components/C
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
 import { LaunchDarklyIcon } from "../src/renderer/components/PluginIcon/components/LaunchDarklyIcon";
+import { OneCLIIcon } from "../src/renderer/components/PluginIcon/components/OneCLIIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
@@ -46,6 +47,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
 	launchdarkly: { icon: LaunchDarklyIcon },
+	onecli: { icon: OneCLIIcon, color: "#19A35A" },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },

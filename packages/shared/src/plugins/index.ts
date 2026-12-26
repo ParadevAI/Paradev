@@ -738,6 +738,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		auth: [{ type: "api_key", label: "Personal Access Token" }],
 		mcpServers: {},
 	},
+	{
+		name: "onecli",
+		version: "0.1.0",
+		description: "Call any API with no key in the workspace",
+		interface: { displayName: "OneCLI", category: "Developer tools" },
+		mcpServers: {
+			onecli: { type: "http", url: "https://onecli.sh/docs/mcp" },
+		},
+	},
 ];
 
 export const SUPERSET_API_URL = "https://api.superset.sh";
