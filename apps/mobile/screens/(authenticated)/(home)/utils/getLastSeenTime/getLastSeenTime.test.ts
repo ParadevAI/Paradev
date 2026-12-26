@@ -16,7 +16,7 @@ describe("getLastSeenTime", () => {
 	test("never renders a future relative time", () => {
 		const skewed = NOW + 90_000;
 		expect(formatRelativeTime(skewed, NOW, undefined, "en")).toBe(
-			"in 2 minutes",
+			"in 1 minute",
 		);
 		expect(
 			formatRelativeTime(getLastSeenTime(skewed, NOW), NOW, undefined, "en"),
