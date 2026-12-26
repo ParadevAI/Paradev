@@ -65,12 +65,6 @@ export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
  * is really the idle stop.
  */
 export const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
-/**
- * The expiry watch quiesces and stops an idle box itself (`stopIdleSandbox`);
- * Vercel's own timeout comes this much later, for a watch that never ran.
- */
-export const IDLE_STOP_BACKSTOP_MS = 5 * 60 * 1000;
-const PROVIDER_TIMEOUT_MS = SESSION_TIMEOUT_MS + IDLE_STOP_BACKSTOP_MS;
 const MIN_TOP_UP_MS = 60 * 1000;
 /** What host-service bundles that do not report their keepalive interval ping at. */
 const LEGACY_KEEPALIVE_INTERVAL_MS = 15 * 60 * 1000;
@@ -271,7 +265,6 @@ export async function forkWorkspaceDrive(
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
-// A stop lets go of its drive after about 8 s; one that meets a box still frozen, after about 40 s.
 const DRIVE_DETACH_TIMEOUT_MS = 60_000;
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
@@ -415,7 +408,7 @@ export async function provisionSandbox(args: {
 		...credentials(),
 		name: args.name,
 		ports: publishedPorts(args.claim.ports),
-		timeout: PROVIDER_TIMEOUT_MS,
+		timeout: SESSION_TIMEOUT_MS,
 		env: {},
 		networkPolicy: args.claim.networkPolicy,
 		persistent: !workspaceDrive,
@@ -730,15 +723,14 @@ export async function describeSandbox(providerSandboxId: string): Promise<{
 	}
 }
 
-/** How much to extend a session by so its idle stop is `windowMs` from now; 0 when it nearly is already. */
+/** How much to extend a session by so it ends `windowMs` from now; 0 when it nearly does already. */
 function extensionToEnd(expiresAt: Date | undefined, windowMs: number): number {
-	const extension =
-		Date.now() + windowMs + IDLE_STOP_BACKSTOP_MS - (expiresAt?.getTime() ?? 0);
+	const extension = Date.now() + windowMs - (expiresAt?.getTime() ?? 0);
 	return extension > MIN_TOP_UP_MS ? extension : 0;
 }
 
 /**
- * Extends a running session so its idle stop is `windowMs` from now, or to
+ * Extends a running session so it ends `windowMs` from now, or to
  * the plan's 24h session cap, which the provider refuses to pass; never
  * wakes a stopped one. Goes through the session:
  * `Sandbox.extendTimeout` resumes a session that stopped meanwhile.
@@ -902,10 +894,10 @@ export async function wakeSandbox(args: {
 					),
 			);
 		}
-		if (!wasRunning && sandbox.timeout !== PROVIDER_TIMEOUT_MS) {
+		if (!wasRunning && sandbox.timeout !== SESSION_TIMEOUT_MS) {
 			// A resume reuses the timeout saved at create, so older boxes keep theirs.
 			await providerStep("update timeout", () =>
-				sandbox.update({ timeout: PROVIDER_TIMEOUT_MS }),
+				sandbox.update({ timeout: SESSION_TIMEOUT_MS }),
 			).catch((error) =>
 				console.warn(
 					`[sandbox] timeout update failed for ${args.providerSandboxId}`,
@@ -1172,7 +1164,7 @@ export async function stopForDriveFork(
 	const source = await getSandbox(name);
 	if (source?.status !== "running") return null;
 	const stopped = { sessionId: sessionIdOf(source) };
-	await stopQuiesced(source);
+	await source.stop();
 	return stopped;
 }
 
@@ -1241,8 +1233,7 @@ export async function stopAndSnapshot(
 	if (!sandbox) throw new SandboxUnavailableError(name);
 	const before = sandbox.currentSnapshotId;
 	const sessionId = sessionIdOf(sandbox);
-	if (sandbox.status === "running") await stopQuiesced(sandbox);
-	else await sandbox.stop();
+	await sandbox.stop();
 	if (waitForSnapshot) await waitForStopSnapshot(name, before);
 	return { sessionId };
 }
@@ -1481,96 +1472,8 @@ export async function stopSandbox(
 	if (!sandbox) return { sessionId: null, wasRunning: false };
 	const sessionId = sessionIdOf(sandbox);
 	const wasRunning = sandbox.status === "running";
-	if (wasRunning) await stopQuiesced(sandbox);
+	if (wasRunning) await sandbox.stop();
 	return { sessionId, wasRunning };
-}
-
-/** The point past which a session with Vercel expiry `expiresAt` is idle. */
-export function idleStopAt(expiresAt: Date): Date {
-	return new Date(expiresAt.getTime() - IDLE_STOP_BACKSTOP_MS);
-}
-
-/**
- * Stops a box whose idle stop has passed. Null when it is not running, or
- * when it was extended before or during the checkpoint: an open never meets
- * a stopped box.
- */
-export async function stopIdleSandbox(
-	providerSandboxId: string,
-	clock: WakeClock = systemClock,
-): Promise<{ sessionId: string | null } | null> {
-	const idle = (box: NonResumingSandbox | null): box is NonResumingSandbox =>
-		box?.status === "running" &&
-		Boolean(box.expiresAt) &&
-		idleStopAt(box.expiresAt as Date).getTime() <= clock.now();
-	const sandbox = await getSandbox(providerSandboxId);
-	if (!idle(sandbox)) return null;
-	await checkpoint(sandbox.currentSession(), providerSandboxId);
-	if (!idle(await getSandbox(providerSandboxId))) return null;
-	await sandbox.stop();
-	return { sessionId: sessionIdOf(sandbox) };
-}
-
-type QuiesceSession = Pick<ReturnType<Sandbox["currentSession"]>, "runCommand">;
-type QuiesceDeadline = () => AbortSignal;
-
-const QUIESCE_DEADLINE_MS = 15_000;
-const quiesceDeadline: QuiesceDeadline = () =>
-	AbortSignal.timeout(QUIESCE_DEADLINE_MS);
-
-/**
- * Best effort, and never resumes a stopped session: a box that does not
- * answer in time is stopped as it is. True when the command ran and exited 0.
- */
-async function quiesce(
-	session: QuiesceSession,
-	mode: "freeze" | "thaw",
-	name: string,
-	deadline = quiesceDeadline,
-): Promise<boolean> {
-	try {
-		const done = await session.runCommand({
-			cmd: SANDBOX_PATHS.quiesceCommand,
-			args: [mode],
-			sudo: true,
-			signal: deadline(),
-		});
-		if (done.exitCode !== 0) {
-			const stderr = await done.stderr().catch(() => "");
-			console.warn(
-				`[sandbox] quiesce ${mode} of ${name} exited ${done.exitCode}: ${stderr.slice(-500)}`,
-			);
-		}
-		return done.exitCode === 0;
-	} catch (error) {
-		console.warn(`[sandbox] quiesce ${mode} of ${name} failed`, error);
-		return false;
-	}
-}
-
-/**
- * A freeze makes ext4 empty its journal. The thaw comes before the stop: a
- * stop of a frozen box under write load holds the drive for about 40 s. A
- * freeze that did not finish can still land, and a thaw would remove the
- * record its watchdog thaws from, so that box is left to the watchdog.
- */
-async function checkpoint(
-	session: QuiesceSession,
-	name: string,
-	deadline = quiesceDeadline,
-): Promise<void> {
-	if (await quiesce(session, "freeze", name, deadline)) {
-		await quiesce(session, "thaw", name, deadline);
-	}
-}
-
-/** Every stop we send: checkpoint the drive, then stop. */
-export async function stopQuiesced(
-	sandbox: Pick<NonResumingSandbox, "name" | "currentSession" | "stop">,
-	deadline = quiesceDeadline,
-): Promise<void> {
-	await checkpoint(sandbox.currentSession(), sandbox.name, deadline);
-	await sandbox.stop();
 }
 
 export interface BoxSession {
