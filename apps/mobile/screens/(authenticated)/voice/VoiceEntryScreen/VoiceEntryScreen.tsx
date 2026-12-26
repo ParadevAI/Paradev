@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useFeatureFlag } from "posthog-react-native";
+import { useFeatureFlagEnabled } from "posthog-react-native";
 import { useEffect } from "react";
 import { Alert } from "react-native";
 import { errorCopy } from "@/lib/errors";
@@ -17,7 +17,7 @@ export function VoiceEntryScreen() {
 	const router = useRouter();
 	const { start, sayText, setMuted } = useVoiceSession();
 	const { say } = useLocalSearchParams<{ say?: string }>();
-	const enabled = Boolean(useFeatureFlag(FEATURE_FLAGS.MOBILE_VOICE_MODE));
+	const enabled = useFeatureFlagEnabled(FEATURE_FLAGS.MOBILE_VOICE_MODE, false);
 
 	useEffect(() => {
 		if (enabled) {
