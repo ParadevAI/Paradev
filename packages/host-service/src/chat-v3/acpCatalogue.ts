@@ -21,7 +21,6 @@ export type AcpHarness = {
 	failureReply?: RegExp;
 	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
 	replanFromModeId?: string;
-	/** Names the start model in the request that opens a session (see `AcpAdapterOptions`). */
 	startModelMeta?: (modelId: string) => Record<string, unknown>;
 	clientApprovalModes?: boolean;
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */

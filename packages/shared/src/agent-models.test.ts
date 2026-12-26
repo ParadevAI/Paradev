@@ -677,20 +677,14 @@ describe("buildAgentModelEnv (vibe)", () => {
 	});
 });
 
-describe("Claude 5.6 and 5.5 models", () => {
+describe("Claude Opus 5.6 and Sonnet 5.6", () => {
 	it.each([
 		["claude", "claude-opus-5-6"],
-		["claude", "claude-opus-5-5"],
 		["claude", "claude-sonnet-5-6"],
-		["claude", "claude-sonnet-5-5"],
 		["opencode", "anthropic/claude-opus-5-6"],
-		["opencode", "anthropic/claude-opus-5-5"],
 		["opencode", "anthropic/claude-sonnet-5-6"],
-		["opencode", "anthropic/claude-sonnet-5-5"],
 		["omp", "anthropic/claude-opus-5-6"],
-		["omp", "anthropic/claude-opus-5-5"],
 		["omp", "anthropic/claude-sonnet-5-6"],
-		["omp", "anthropic/claude-sonnet-5-5"],
 	])("launches %s with its exact model id %s", (preset, model) => {
 		expect(
 			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
@@ -704,12 +698,10 @@ describe("Claude 5.6 and 5.5 models", () => {
 		);
 	});
 
-	it("offers both releases in the cloud chat catalog", () => {
+	it("offers the 5.6 models in the cloud chat catalog", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
 		expect(ids).toContain("anthropic/claude-opus-5-6");
-		expect(ids).toContain("anthropic/claude-opus-5-5");
 		expect(ids).toContain("anthropic/claude-sonnet-5-6");
-		expect(ids).toContain("anthropic/claude-sonnet-5-5");
 	});
 });
 

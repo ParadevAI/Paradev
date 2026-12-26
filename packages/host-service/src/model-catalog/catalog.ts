@@ -5,10 +5,7 @@ import { homedir } from "node:os";
 import { promisify } from "node:util";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { createAcpAdapter } from "@superset/chat-runtime";
-import type {
-	AgentModelCatalog,
-	CatalogModel,
-} from "@superset/shared/agent-models";
+import type { AgentModelCatalog } from "@superset/shared/agent-models";
 import {
 	type CliModelListingPresetId,
 	getAgentModelListing,
@@ -18,7 +15,7 @@ import {
 	uniqueModels,
 } from "@superset/shared/agent-models";
 import { eq } from "drizzle-orm";
-import { ACP_HARNESSES, acpHarnessForPreset } from "../chat-v3/acpCatalogue";
+import { acpHarnessForPreset } from "../chat-v3/acpCatalogue";
 import { acpHarnessFactory } from "../chat-v3/acpHarnesses";
 import { type AcpLaunch, resolveAcpLaunch } from "../chat-v3/acpLaunch";
 import { agentCliCommand } from "../chat-v3/agentCli";
@@ -122,20 +119,6 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 		models: getAgentModelSupport(presetId)?.models ?? [],
 		availability: "unknown",
 	};
-}
-
-/** A new chat can start on a pinned release that its agent does not report. */
-export function withPinnedReleases(
-	presetId: string,
-	reported: CatalogModel[],
-): CatalogModel[] {
-	const harness = acpHarnessForPreset(presetId);
-	if (!harness || !ACP_HARNESSES[harness]?.startModelMeta) return reported;
-	const labels = new Set(reported.map((model) => model.label));
-	const pinned = (getAgentModelSupport(presetId)?.models ?? []).filter(
-		(model) => model.group === PINNED_GROUP && !labels.has(model.label),
-	);
-	return [...reported, ...pinned];
 }
 
 export function fromConfigOptions(
@@ -293,13 +276,17 @@ export async function discoverAgentModels(
 		const catalog = await cache.get(ctx.key, async () => {
 			try {
 				const found = await discover(db, ctx, input.surface, signal);
+				const pinned =
+					input.surface === "chat"
+						? bundledCatalog(ctx.presetId).models.filter(
+								(model) =>
+									model.group === PINNED_GROUP &&
+									!found.models.some(({ label }) => label === model.label),
+							)
+						: [];
 				return {
 					...found,
-					models: uniqueModels(
-						input.surface === "chat"
-							? withPinnedReleases(ctx.presetId, found.models)
-							: found.models,
-					),
+					models: uniqueModels([...found.models, ...pinned]),
 					availability: "reported",
 				};
 			} catch (error) {

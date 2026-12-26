@@ -42,7 +42,7 @@ export function acpHarnessFactory(
 			...(entry.replanFromModeId
 				? { replanFromModeId: entry.replanFromModeId }
 				: {}),
-			...(entry.startModelMeta ? { startModelMeta: entry.startModelMeta } : {}),
+			startModelMeta: entry.startModelMeta,
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
