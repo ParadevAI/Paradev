@@ -1,10 +1,13 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import type { ReactNode } from "react";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
 reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, render } = await import("@testing-library/react");
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { workspaceTrpc } = await import("@superset/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
@@ -16,6 +19,14 @@ afterEach(cleanup);
 afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
+
+function withQueryClient({ children }: { children: ReactNode }) {
+	return (
+		<QueryClientProvider client={new QueryClient()}>
+			{children}
+		</QueryClientProvider>
+	);
+}
 
 describe("AttachmentRail", () => {
 	test("reserves a thumbnail box per image while the bytes load", () => {
@@ -52,6 +63,7 @@ describe("AttachmentRail", () => {
 					</ChatPaneActionsProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
+			{ wrapper: withQueryClient },
 		);
 		const boxes = view.container.querySelectorAll(".size-40");
 		expect(boxes).toHaveLength(2);
@@ -82,6 +94,7 @@ describe("AttachmentRail", () => {
 					</ChatPaneActionsProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
+			{ wrapper: withQueryClient },
 		);
 		expect(view.container.querySelectorAll(".size-40")).toHaveLength(1);
 	});

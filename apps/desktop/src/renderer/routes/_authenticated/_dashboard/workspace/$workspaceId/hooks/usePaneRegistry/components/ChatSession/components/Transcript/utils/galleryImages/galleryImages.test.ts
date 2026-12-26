@@ -136,6 +136,51 @@ describe("galleryImages", () => {
 		]);
 	});
 
+	test("lists the parts a message attaches after its tagged images, skipping what the preview cannot show", () => {
+		const part = (name: string, mimeType: string, sizeBytes: number) => ({
+			type: "attachment" as const,
+			fileId: `00000000-0000-4000-8000-${name.length.toString().padStart(12, "0")}`,
+			name,
+			mimeType,
+			sizeBytes,
+		});
+		const shot = part("shot.png", "image/png", 2048);
+		const scan = part("scan-600dpi.png", "image/png", 6 * 1024 * 1024);
+		const rows: TranscriptRow[] = [
+			{
+				kind: "item",
+				key: "client-u1",
+				groupStart: true,
+				item: {
+					id: "u1",
+					kind: "user_message",
+					clientId: "client-u1",
+					startedAtMs: 0,
+					content: [
+						shot,
+						part("export.csv", "text/csv", 10),
+						scan,
+						part("poster.png", "image/png", 80 * 1024 * 1024),
+						{
+							type: "text",
+							text: `<attachment path="${DIR}/one.png" type="image/png" />`,
+						},
+					],
+				},
+			},
+		];
+		const images = galleryImages(rows);
+		expect(images.map((image) => image.filename)).toEqual([
+			"one.png",
+			"shot.png",
+			"scan-600dpi.png",
+		]);
+		expect(
+			images.slice(1).map((image) => ("part" in image ? image.part : null)),
+		).toEqual([shot, scan]);
+		expect(new Set(images.map((image) => image.id)).size).toBe(3);
+	});
+
 	test("skips rows without images and attachments that are not images", () => {
 		const rows: TranscriptRow[] = [
 			{

@@ -11,6 +11,7 @@ const meta = {
 	args: {
 		src: `data:image/svg+xml;base64,${SCREENSHOT_BASE64}`,
 		filename: "checkout.png",
+		mimeType: "image/svg+xml",
 		onClick: fn(),
 		onError: fn(),
 	},

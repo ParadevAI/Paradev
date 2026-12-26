@@ -9,18 +9,21 @@ if (!alreadyRegistered) GlobalRegistrator.register();
 
 const { act, cleanup, render } = await import("@testing-library/react");
 const { useEffect } = await import("react");
+const { clearDraggedFiles, setDraggedFiles } = await import(
+	"../../utils/draggedFiles"
+);
 const { markDropHandled } = await import("../../utils/handledDrops");
 const { ComposerDropZone, useComposerDropZone } = await import(
 	"./ComposerDropZone"
 );
 
-function Sink({ onFiles }: { onFiles: (files: FileList) => void }) {
+function Sink({ onFiles }: { onFiles: (files: File[]) => void }) {
 	const zone = useComposerDropZone();
 	useEffect(() => zone?.register(onFiles), [zone, onFiles]);
 	return null;
 }
 
-function renderZone(onFiles: (files: FileList) => void) {
+function renderZone(onFiles: (files: File[]) => void) {
 	return render(
 		<ComposerDropZone label="Drop">
 			<div data-testid="transcript" />
@@ -29,18 +32,23 @@ function renderZone(onFiles: (files: FileList) => void) {
 	);
 }
 
-function fileDrop(): DragEvent {
-	const dataTransfer = new DataTransfer();
-	dataTransfer.items.add(new File(["hello"], "notes.txt"));
+function dropOf(dataTransfer: DataTransfer): DragEvent {
 	const drop = new DragEvent("drop", { bubbles: true, cancelable: true });
 	Object.defineProperty(drop, "dataTransfer", { value: dataTransfer });
 	return drop;
+}
+
+function fileDrop(): DragEvent {
+	const dataTransfer = new DataTransfer();
+	dataTransfer.items.add(new File(["hello"], "notes.txt"));
+	return dropOf(dataTransfer);
 }
 
 const preventEveryDrop = (event: Event) => event.preventDefault();
 
 afterEach(() => {
 	window.removeEventListener("drop", preventEveryDrop, true);
+	clearDraggedFiles();
 	cleanup();
 });
 afterAll(async () => {
@@ -59,6 +67,21 @@ describe("ComposerDropZone", () => {
 
 		expect(onFiles).toHaveBeenCalledTimes(1);
 		expect(onFiles.mock.calls[0]?.[0][0].name).toBe("notes.txt");
+	});
+
+	test("leaves a drag that holds its files in memory to the composer", () => {
+		const onFiles = mock();
+		const { getByTestId } = renderZone(onFiles);
+		const dataTransfer = new DataTransfer();
+		setDraggedFiles(dataTransfer, () => [new File(["png"], "shot.png")]);
+		const drop = dropOf(dataTransfer);
+
+		act(() => {
+			getByTestId("transcript").dispatchEvent(drop);
+		});
+
+		expect(drop.defaultPrevented).toBe(false);
+		expect(onFiles).not.toHaveBeenCalled();
 	});
 
 	test("skips a drop another handler already took", () => {

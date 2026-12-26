@@ -2,6 +2,7 @@ import { afterAll, afterEach, describe, expect, test } from "bun:test";
 import type { AppRouter } from "@superset/host-service/trpc";
 import { MAX_CHAT_IMAGE_BYTES } from "@superset/shared/attachment-limits";
 import type { TRPCLink } from "@trpc/client";
+import type { ReactNode } from "react";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -9,7 +10,9 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { TRPCClientError } = await import("@trpc/client");
 const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@superset/workspace-client");
@@ -27,6 +30,14 @@ afterEach(cleanup);
 afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
+
+function withQueryClient({ children }: { children: ReactNode }) {
+	return (
+		<QueryClientProvider client={new QueryClient()}>
+			{children}
+		</QueryClientProvider>
+	);
+}
 
 const THUMBNAIL_CAP = 5 * 1024 * 1024;
 const PATH = ".superset/attachments/big.png";
@@ -82,6 +93,7 @@ function renderImage(
 				</ChatPaneActionsProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
+		{ wrapper: withQueryClient },
 	);
 }
 
