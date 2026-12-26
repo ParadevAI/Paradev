@@ -687,6 +687,156 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("huggingface_mcp", () => {
+		const authenticated = (
+			id: string,
+			name: string,
+			credential: Record<string, unknown> = {
+				type: "oauth",
+				scopes: ["openid", "profile", "read-mcp"],
+			},
+		) => ({
+			status: "authenticated",
+			account: {
+				id,
+				type: "user",
+				name,
+				url: `https://huggingface.co/${name}`,
+				is_pro: false,
+			},
+			organizations: [],
+			credential,
+		});
+
+		const respondWhoami = (whoami: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				name?: string;
+				auth: string | null;
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method,
+					name: body.params?.name,
+					auth: new Headers(init.headers).get("Authorization"),
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								content: [
+									{ type: "text", text: "# Hugging Face authentication" },
+								],
+								structuredContent: whoami,
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{
+						status: 200,
+						headers: {
+							"Content-Type": "application/json",
+							"mcp-session-id": "sess-1",
+						},
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (token: string, type?: "api_key") =>
+			probeIdentity(
+				"huggingface_mcp",
+				connectorMethod(requireConnector("huggingface_mcp"), type),
+				token,
+			);
+
+		test("asks the MCP server's hf_whoami tool and reads its structured account", async () => {
+			const calls = respondWhoami(
+				authenticated("000000000000000000000001", "example-user"),
+			);
+
+			const identity = await probe("hf_oauth_test");
+
+			expect(calls[2]).toEqual({
+				url: "https://huggingface.co/mcp",
+				method: "tools/call",
+				name: "hf_whoami",
+				auth: "Bearer hf_oauth_test",
+			});
+			expect(identity.account).toEqual({
+				id: "000000000000000000000001",
+				label: "example-user",
+			});
+			expect(identity.user).toEqual({
+				id: "000000000000000000000001",
+				label: "example-user",
+			});
+		});
+
+		test("two accounts are two connections, and one account by both methods is one", async () => {
+			respondWhoami(authenticated("000000000000000000000001", "user-one"));
+			const first = await probe("hf_oauth_one");
+			respondWhoami(authenticated("000000000000000000000002", "user-two"));
+			const second = await probe("hf_oauth_two");
+			respondWhoami(
+				authenticated("000000000000000000000001", "user-one", {
+					type: "personal_access_token",
+					role: "read",
+				}),
+			);
+			const firstByToken = await probe("hf_token_one", "api_key");
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(firstByToken.account.id).toBe(first.account.id);
+		});
+
+		test("an access token is sent as a bearer token to the same tool", async () => {
+			const calls = respondWhoami(
+				authenticated("000000000000000000000003", "token-user", {
+					type: "personal_access_token",
+					role: "fine_grained",
+				}),
+			);
+
+			const identity = await probe("hf_test_token", "api_key");
+
+			expect(calls[2]).toMatchObject({
+				name: "hf_whoami",
+				auth: "Bearer hf_test_token",
+			});
+			expect(identity.account).toEqual({
+				id: "000000000000000000000003",
+				label: "token-user",
+			});
+		});
+
+		test("fails when the server could not verify the credential", async () => {
+			respondWhoami({
+				status: "authentication_unverified",
+				account: null,
+				organizations: [],
+				credential: null,
+				guidance: "Retry shortly.",
+			});
+
+			await expect(probe("hf_oauth_test")).rejects.toThrow(
+				"returned nothing at $.account.id",
+			);
+		});
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],
@@ -1953,6 +2103,32 @@ describe("authorizeUrl for a dynamic client", () => {
 				],
 				client_id_metadata_document_supported: true,
 			},
+			"https://huggingface.co/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://huggingface.co/mcp",
+				authorization_servers: ["https://huggingface.co"],
+				scopes_supported: [
+					"openid",
+					"profile",
+					"read-mcp",
+					"read-repos",
+					"contribute-repos",
+					"write-repos",
+					"jobs",
+				],
+			},
+			"https://huggingface.co/.well-known/oauth-authorization-server": {
+				issuer: "https://huggingface.co",
+				authorization_endpoint: "https://huggingface.co/oauth/authorize",
+				token_endpoint: "https://huggingface.co/oauth/token",
+				registration_endpoint: "https://huggingface.co/oauth/register",
+				code_challenge_methods_supported: ["S256"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+				],
+				grant_types_supported: ["authorization_code", "refresh_token"],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -1993,6 +2169,22 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("resource")).toBe("https://mcp.granola.ai/mcp");
 		expect(url.searchParams.get("scope")).toBe(
 			"mcp openid email profile offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("huggingface_mcp uses the metadata document and asks for every scope its tools need", async () => {
+		const url = await authorize("huggingface_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://huggingface.co/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/huggingface_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://huggingface.co/mcp");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid profile read-mcp read-repos contribute-repos write-repos jobs",
 		);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});

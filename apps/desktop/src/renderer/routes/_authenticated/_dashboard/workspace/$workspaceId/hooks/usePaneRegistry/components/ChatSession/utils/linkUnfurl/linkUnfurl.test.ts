@@ -37,6 +37,61 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],
 		[
+			"https://huggingface.co/acme/demo-model-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://hf.co/datasets/acme/demo-data",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://huggingface.co/acme/demo-model/resolve/main/config.json",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "config.json",
+			},
+		],
+		[
+			"https://huggingface.co/datasets/acme/demo-data/blob/main/data/train.parquet",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "train.parquet",
+			},
+		],
+		[
+			"https://huggingface.co/front/assets/logo.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "logo.svg",
+			},
+		],
+		[
+			"https://huggingface.co/avatars/0000000000000000.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "0000000000000000.svg",
+			},
+		],
+		[
+			"https://huggingface.co/datasets/front/demo.base",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://huggingface.co/spaces/acme/demo-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://acme-demo-space.hf.space/assets/logo.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "logo.svg",
+			},
+		],
+		[
+			"https://acme-demo-space.hf.space/",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

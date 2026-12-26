@@ -12,6 +12,7 @@ const PLUGIN_IMAGES: Record<string, number> = {
 	clickup: require("@/assets/plugins/clickup.png"),
 	grafana: require("@/assets/plugins/grafana.png"),
 	granola: require("@/assets/plugins/granola.png"),
+	huggingface: require("@/assets/plugins/huggingface.png"),
 	neon: require("@/assets/plugins/neon.png"),
 	superset: require("@/assets/agents/superset.png"),
 	ynab: require("@/assets/plugins/ynab.png"),

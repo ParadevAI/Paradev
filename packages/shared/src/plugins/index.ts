@@ -595,6 +595,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "huggingface",
+		version: "1.0.0",
+		description: "Find models, datasets and papers, and run Jobs",
+		interface: { displayName: "Hugging Face", category: "Developer tools" },
+		mcpServers: {
+			huggingface: { type: "http", url: "https://huggingface.co/mcp" },
+		},
+	},
+	{
 		name: "betterstack",
 		version: "1.0.0",
 		description: "Investigate incidents, logs, metrics and uptime",

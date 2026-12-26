@@ -1738,6 +1738,45 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"huggingface": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "huggingface",
+		"version": "1.0.0",
+		"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"huggingface",
+			"models",
+			"datasets",
+			"spaces",
+			"papers",
+			"machine-learning",
+			"jobs"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Hugging Face",
+					"category": "Developer tools",
+					"icon": "huggingface"
+				},
+				"connector": {
+					"slug": "huggingface_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://huggingface.co/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
