@@ -4,6 +4,7 @@ import { Badge } from "@superset/ui/badge";
 import { cn } from "@superset/ui/utils";
 import { ChevronRight } from "lucide-react";
 import type { RouterMember } from "renderer/hooks/host-service/useHostAgentRouter";
+import { MEMBER_GRID } from "../../constants";
 import { payerTotals } from "../../utils/payerTotals";
 import { MemberAccount } from "./components/MemberAccount";
 
@@ -32,7 +33,7 @@ export function MemberRow({
 				type="button"
 				onClick={onToggle}
 				aria-expanded={open}
-				className="grid w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_6rem_1rem] items-center gap-4 px-4 py-3 text-left text-sm hover:bg-muted/40"
+				className={cn(MEMBER_GRID, "py-3 text-left text-sm hover:bg-muted/40")}
 			>
 				<div className="min-w-0">
 					<div className="truncate font-medium">{name}</div>
@@ -68,6 +69,9 @@ export function MemberRow({
 						message: `${formatCompactNumber(payers.own)} on own accounts, ${formatCompactNumber(payers.company)} on company keys, ${formatCompactNumber(payers.paradev)} paid by Paradev`,
 					})}
 				>
+					<span className="sr-only">
+						<Trans>Requests</Trans>{" "}
+					</span>
 					{formatCompactNumber(member.usage.requests)}
 				</div>
 				<ChevronRight

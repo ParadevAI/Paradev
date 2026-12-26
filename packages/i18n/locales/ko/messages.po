@@ -3634,6 +3634,9 @@ msgstr "검사 통과 전에 시도"
 msgid "Attempted changes"
 msgstr "시도한 변경"
 
+msgid "Attention"
+msgstr "주의 필요"
+
 msgid "Attention queue"
 msgstr "확인 대기열"
 
@@ -18197,6 +18200,9 @@ msgstr "변경 요청함"
 
 msgid "Requested Changes"
 msgstr "변경 요청함"
+
+msgid "Requests"
+msgstr "요청 수"
 
 msgid "required"
 msgstr "필수"

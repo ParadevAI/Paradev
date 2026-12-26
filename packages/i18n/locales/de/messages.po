@@ -3634,6 +3634,9 @@ msgstr "Versuchen, bevor die Prüfungen bestanden sind"
 msgid "Attempted changes"
 msgstr "Versuchte Änderungen"
 
+msgid "Attention"
+msgstr "Hinweise"
+
 msgid "Attention queue"
 msgstr "Warteschlange für Aufmerksamkeit"
 
@@ -18197,6 +18200,9 @@ msgstr "hat Änderungen angefordert"
 
 msgid "Requested Changes"
 msgstr "Änderungen angefordert"
+
+msgid "Requests"
+msgstr "Anfragen"
 
 msgid "required"
 msgstr "erforderlich"

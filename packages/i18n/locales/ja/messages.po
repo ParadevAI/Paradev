@@ -3634,6 +3634,9 @@ msgstr "チェック通過前に実行"
 msgid "Attempted changes"
 msgstr "試みた変更"
 
+msgid "Attention"
+msgstr "要確認"
+
 msgid "Attention queue"
 msgstr "アテンションキュー"
 
@@ -18197,6 +18200,9 @@ msgstr "が変更をリクエストしました"
 
 msgid "Requested Changes"
 msgstr "変更をリクエスト"
+
+msgid "Requests"
+msgstr "リクエスト数"
 
 msgid "required"
 msgstr "必須"

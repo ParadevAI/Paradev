@@ -3634,6 +3634,9 @@ msgstr "Coba sebelum check lulus"
 msgid "Attempted changes"
 msgstr "Perubahan yang dicoba"
 
+msgid "Attention"
+msgstr "Perhatian"
+
 msgid "Attention queue"
 msgstr "Antrean perhatian"
 
@@ -18197,6 +18200,9 @@ msgstr "meminta perubahan"
 
 msgid "Requested Changes"
 msgstr "Meminta Perubahan"
+
+msgid "Requests"
+msgstr "Permintaan"
 
 msgid "required"
 msgstr "wajib"

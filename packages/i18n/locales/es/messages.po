@@ -3634,6 +3634,9 @@ msgstr "Intentar antes de las comprobaciones"
 msgid "Attempted changes"
 msgstr "Cambios intentados"
 
+msgid "Attention"
+msgstr "Atención"
+
 msgid "Attention queue"
 msgstr "Cola de atención"
 
@@ -18197,6 +18200,9 @@ msgstr "solicitó cambios"
 
 msgid "Requested Changes"
 msgstr "Cambios solicitados"
+
+msgid "Requests"
+msgstr "Solicitudes"
 
 msgid "required"
 msgstr "obligatorio"

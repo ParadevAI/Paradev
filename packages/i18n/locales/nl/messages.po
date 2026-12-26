@@ -3634,6 +3634,9 @@ msgstr "Proberen vóór de checks slagen"
 msgid "Attempted changes"
 msgstr "Geprobeerde wijzigingen"
 
+msgid "Attention"
+msgstr "Aandacht"
+
 msgid "Attention queue"
 msgstr "Aandachtswachtrij"
 
@@ -18197,6 +18200,9 @@ msgstr "heeft wijzigingen aangevraagd"
 
 msgid "Requested Changes"
 msgstr "Wijzigingen gevraagd"
+
+msgid "Requests"
+msgstr "Verzoeken"
 
 msgid "required"
 msgstr "verplicht"

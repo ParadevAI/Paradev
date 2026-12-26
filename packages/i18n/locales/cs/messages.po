@@ -3634,6 +3634,9 @@ msgstr "Zkusit ještě před dokončením kontrol"
 msgid "Attempted changes"
 msgstr "Pokus o změny"
 
+msgid "Attention"
+msgstr "Upozornění"
+
 msgid "Attention queue"
 msgstr "Fronta pozornosti"
 
@@ -18197,6 +18200,9 @@ msgstr "požádal(a) o změny"
 
 msgid "Requested Changes"
 msgstr "Vyžádal změny"
+
+msgid "Requests"
+msgstr "Požadavky"
 
 msgid "required"
 msgstr "povinné"

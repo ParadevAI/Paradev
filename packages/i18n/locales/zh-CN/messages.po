@@ -3634,6 +3634,9 @@ msgstr "在检查通过前就尝试"
 msgid "Attempted changes"
 msgstr "尝试的更改"
 
+msgid "Attention"
+msgstr "需关注"
+
 msgid "Attention queue"
 msgstr "待处理队列"
 
@@ -18197,6 +18200,9 @@ msgstr "请求了更改"
 
 msgid "Requested Changes"
 msgstr "已要求修改"
+
+msgid "Requests"
+msgstr "请求数"
 
 msgid "required"
 msgstr "必填"

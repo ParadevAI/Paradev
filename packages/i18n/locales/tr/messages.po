@@ -3634,6 +3634,9 @@ msgstr "Kontroller geçmeden dene"
 msgid "Attempted changes"
 msgstr "Denenen değişiklikler"
 
+msgid "Attention"
+msgstr "Uyarılar"
+
 msgid "Attention queue"
 msgstr "İlgi kuyruğu"
 
@@ -18197,6 +18200,9 @@ msgstr "değişiklik istedi"
 
 msgid "Requested Changes"
 msgstr "Değişiklik istedi"
+
+msgid "Requests"
+msgstr "İstekler"
 
 msgid "required"
 msgstr "gerekli"
