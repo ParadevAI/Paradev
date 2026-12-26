@@ -1,4 +1,4 @@
-import { afterAll, afterEach, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, expect, mock, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import type { TextFormatType } from "lexical";
 
@@ -256,4 +256,52 @@ test("⌘↩ on an empty composer asks to steer the queue, and plain Enter does 
 	await press({ metaKey: true });
 	expect(onEmptyModifierSubmit).toHaveBeenCalledTimes(1);
 	expect(onSubmit).not.toHaveBeenCalled();
+});
+
+async function closePanelFromOutside(options?: { focusEditor: boolean }) {
+	const { createRef } = await import("react");
+	const input = createRef<import("../../types").PromptInputHandle>();
+	const view = render(
+		<PromptInput commands={[]} mentionProviders={[]} ref={input} />,
+	);
+	await act(async () => {
+		input.current?.openPanel({
+			title: "Servers",
+			bare: true,
+			render: ({ close }) => (
+				<button
+					type="button"
+					data-testid="close"
+					onClick={() => close(options)}
+				/>
+			),
+		});
+	});
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	const editor = getNearestEditorFromDOMNode(editable);
+	if (!editor) throw new Error("composer has no Lexical editor");
+	const focus = spyOn(editor, "focus");
+	await act(async () => {
+		fireEvent.click(view.getByTestId("close"));
+	});
+	return {
+		panelOpen: view.queryByTestId("close") !== null,
+		editorFocused: focus.mock.calls.length > 0,
+	};
+}
+
+test("closing a panel returns focus to the editor", async () => {
+	expect(await closePanelFromOutside()).toEqual({
+		panelOpen: false,
+		editorFocused: true,
+	});
+});
+
+test("a panel that hands off to a dialog closes without taking focus", async () => {
+	expect(await closePanelFromOutside({ focusEditor: false })).toEqual({
+		panelOpen: false,
+		editorFocused: false,
+	});
 });
