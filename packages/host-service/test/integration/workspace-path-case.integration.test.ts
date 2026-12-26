@@ -21,6 +21,34 @@ import { createTestHost } from "../helpers/createTestHost";
 import { createFeatureWorktreeScenario } from "../helpers/scenarios";
 import { seedProject, seedWorkspace } from "../helpers/seed";
 
+test("finds a live owner through a different parent symlink before cleanup", async () => {
+	const host = await createTestHost();
+	const root = realpathSync.native(
+		mkdtempSync(join(tmpdir(), "worktree-owner-")),
+	);
+	try {
+		const { id: projectId } = seedProject(host, { repoPath: root });
+		const checkout = join(root, "trees", "topic");
+		mkdirSync(checkout, { recursive: true });
+		symlinkSync(join(root, "trees"), join(root, "shortcut"), "junction");
+		const alias = join(root, "shortcut", "topic");
+		seedWorkspace(host, {
+			id: "owner",
+			projectId,
+			worktreePath: alias,
+			branch: "topic",
+		});
+
+		expect(findLiveWorkspaceAtPath(host.db, checkout)?.id).toBe("owner");
+		expect(
+			findLiveWorkspaceAtPath(host.db, join(root, "other")),
+		).toBeUndefined();
+	} finally {
+		await host.dispose();
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
 test("repairs only case differences in saved worktree paths", async () => {
 	const host = await createTestHost();
 	const root = realpathSync.native(
