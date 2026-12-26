@@ -19175,6 +19175,9 @@ msgstr "Dosya bırakmayı destekleyen betik düzenleyici"
 msgid "Scroll Area"
 msgstr "Kaydırma alanı"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Daha fazla sekme görmek ve başlıkları kolayca okuyabilmek için yatay kaydırın."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Etkin terminali en alta kaydır"
 
@@ -24765,6 +24768,9 @@ msgstr "Claude Code, Codex ve pdev'i kimin kullandığı, kimin hesabıyla ve ki
 
 msgid "Whole Task"
 msgstr "Tüm görev"
+
+msgid "Wider workspace tabs"
+msgstr "Daha geniş çalışma alanı sekmeleri"
 
 msgid "Width"
 msgstr "Genişlik"

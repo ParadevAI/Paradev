@@ -19175,6 +19175,9 @@ msgstr "Edytor skryptów z obsługą upuszczania plików"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Przewijaj w poziomie, aby zobaczyć więcej kart i zachować czytelność tytułów."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Przewiń aktywny terminal na dół"
 
@@ -24765,6 +24768,9 @@ msgstr "Kto używa Claude Code, Codex i pdev, na czyim koncie i kto jest zabloko
 
 msgid "Whole Task"
 msgstr "Całe zadanie"
+
+msgid "Wider workspace tabs"
+msgstr "Szersze karty obszaru roboczego"
 
 msgid "Width"
 msgstr "Szerokość"

@@ -19175,6 +19175,9 @@ msgstr "支援檔案拖放的指令碼編輯器"
 msgid "Scroll Area"
 msgstr "滾動區域"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "水平捲動即可查看更多分頁，讓標題保持清晰易讀。"
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "將目前終端滾動到底部"
 
@@ -24765,6 +24768,9 @@ msgstr "誰在使用 Claude Code、Codex 和 pdev，使用誰的帳戶，以及�
 
 msgid "Whole Task"
 msgstr "整任務"
+
+msgid "Wider workspace tabs"
+msgstr "加寬工作區分頁"
 
 msgid "Width"
 msgstr "寬度"

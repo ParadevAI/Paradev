@@ -4,7 +4,7 @@ import {
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
 import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { SETTING_ITEM_ID } from "../../../utils/settings-search";
 import { AppearanceSettings } from "./AppearanceSettings";
 
@@ -69,6 +69,20 @@ export const Loading: Story = {
 
 export const SearchFiltered: Story = {
 	args: { visibleItems: [SETTING_ITEM_ID.APPEARANCE_MARKDOWN] },
+};
+
+export const WideTabs: Story = {
+	args: { visibleItems: [SETTING_ITEM_ID.APPEARANCE_WIDE_TABS] },
+	play: async ({ canvasElement }) => {
+		const toggle = within(canvasElement).getByRole("switch", {
+			name: "Wider workspace tabs",
+		});
+		await expect(toggle).not.toBeChecked();
+		await userEvent.click(toggle);
+		await waitFor(() => expect(toggle).toBeChecked());
+		await userEvent.click(toggle);
+		await waitFor(() => expect(toggle).not.toBeChecked());
+	},
 };
 
 export const Narrow: Story = {

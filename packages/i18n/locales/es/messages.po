@@ -19175,6 +19175,9 @@ msgstr "Editor de scripts que admite soltar archivos"
 msgid "Scroll Area"
 msgstr "Área de desplazamiento"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Desplázate horizontalmente para ver más pestañas y mantener los títulos legibles."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Desplazar la terminal activa hasta el final"
 
@@ -24765,6 +24768,9 @@ msgstr "Quién usa Claude Code, Codex y pdev, con qué cuenta y quién está blo
 
 msgid "Whole Task"
 msgstr "Tarea completa"
+
+msgid "Wider workspace tabs"
+msgstr "Pestañas más anchas en el espacio de trabajo"
 
 msgid "Width"
 msgstr "Anchura"

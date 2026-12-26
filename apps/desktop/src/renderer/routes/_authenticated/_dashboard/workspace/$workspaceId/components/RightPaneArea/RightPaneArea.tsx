@@ -55,6 +55,7 @@ interface RightPaneAreaProps {
 	isFullScreen: boolean;
 	onToggleFullScreen: () => void;
 	isFocused: boolean;
+	wideTabs: boolean;
 }
 
 export function RightPaneArea({
@@ -68,6 +69,7 @@ export function RightPaneArea({
 	isFullScreen,
 	onToggleFullScreen,
 	isFocused,
+	wideTabs,
 }: RightPaneAreaProps) {
 	const { t } = useLingui();
 	const { workspace } = useWorkspace();
@@ -110,6 +112,7 @@ export function RightPaneArea({
 				}
 				flush={isParadevShell}
 				isFocused={isFocused}
+				wideTabs={wideTabs}
 				keepAliveTabs={RIGHT_PANE_KEPT_TABS}
 				registry={registry}
 				paneActions={rightPaneActions}

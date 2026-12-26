@@ -32,6 +32,14 @@ describe("healUserPreferences", () => {
 		expect(healed.fileLinks).toEqual(DEFAULT_V2_USER_PREFERENCES.fileLinks);
 	});
 
+	it("keeps wide tabs opt-in for existing and new preferences", () => {
+		expect(healUserPreferences({}).wideTabs).toBe(false);
+		expect(userPreferencesSchema.parse({ id: "preferences" }).wideTabs).toBe(
+			false,
+		);
+		expect(healUserPreferences({ wideTabs: true }).wideTabs).toBe(true);
+	});
+
 	it("keeps the user's changes view mode and defaults rows written before it existed", () => {
 		expect(
 			healUserPreferences({ changesViewMode: "tree" }).changesViewMode,

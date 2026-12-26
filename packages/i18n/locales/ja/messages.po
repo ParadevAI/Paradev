@@ -19175,6 +19175,9 @@ msgstr "ファイルドロップ対応のスクリプトエディタ"
 msgid "Scroll Area"
 msgstr "Scroll Area"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "タブのタイトルを読みやすい幅に保ち、横にスクロールして他のタブを表示します。"
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "アクティブなターミナルを一番下までスクロールする"
 
@@ -24765,6 +24768,9 @@ msgstr "誰が Claude Code、Codex、pdev を誰のアカウントで使って�
 
 msgid "Whole Task"
 msgstr "タスク完遂"
+
+msgid "Wider workspace tabs"
+msgstr "ワークスペースのタブを広くする"
 
 msgid "Width"
 msgstr "幅"

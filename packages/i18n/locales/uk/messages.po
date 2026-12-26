@@ -19169,6 +19169,9 @@ msgstr "Редактор скриптів із підтримкою перетя
 msgid "Scroll Area"
 msgstr "Область прокручування"
 
+msgid "Scroll horizontally to see more tabs and keep titles readable."
+msgstr "Прокручуйте панель горизонтально, щоб бачити інші вкладки та легко читати їхні назви."
+
 msgid "Scroll the active terminal to the bottom"
 msgstr "Прокрутити активний термінал донизу"
 
@@ -24759,6 +24762,9 @@ msgstr "Хто використовує Claude Code, Codex і pdev, на чий�
 
 msgid "Whole Task"
 msgstr "Завдання повністю"
+
+msgid "Wider workspace tabs"
+msgstr "Ширші вкладки робочого простору"
 
 msgid "Width"
 msgstr "Ширина"

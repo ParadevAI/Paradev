@@ -13,6 +13,16 @@ function getIds(items: SettingsItem[]): string[] {
 	return items.map((item) => item.id);
 }
 
+it.each([
+	"tab width",
+	"chat tabs",
+	"scroll horizontally",
+])('"%s" finds wider tabs in Appearance', (searchQuery) => {
+	expect(
+		getVisibleItemsForSection({ section: "appearance", searchQuery }),
+	).toContain(SETTING_ITEM_ID.APPEARANCE_WIDE_TABS);
+});
+
 describe("settings search - font settings", () => {
 	it('searching "font" returns both APPEARANCE_EDITOR_FONT and APPEARANCE_TERMINAL_FONT', () => {
 		const results = searchSettings("font");

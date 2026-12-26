@@ -7,4 +7,5 @@ export {
 	TAB_MAX_WIDTH,
 	TAB_MIN_WIDTH,
 	tabsFitWithAddSlot,
+	WIDE_TAB_WIDTH,
 } from "./utils";
