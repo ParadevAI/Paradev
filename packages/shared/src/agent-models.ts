@@ -138,7 +138,7 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 ];
 
 const LATEST_GROUP = "Latest";
-const PINNED_GROUP = "Pinned releases";
+export const PINNED_GROUP = "Pinned releases";
 const CURSOR_ANTHROPIC_GROUP = "Anthropic";
 const CURSOR_OPENAI_GROUP = "OpenAI";
 const CURSOR_OTHER_GROUP = "Other";
