@@ -628,6 +628,7 @@ function startAdapter(
 		| "launch"
 		| "protocolVersion"
 		| "resolveAttachment"
+		| "startModelMeta"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -7800,6 +7801,27 @@ describe("AcpAdapter config options", () => {
 			configId: "model",
 			value: "sonnet",
 		});
+
+		await adapter.dispose();
+	});
+
+	it.each([
+		["session/new", undefined],
+		["session/load", "sess-1"],
+	])("names the start model in %s when the agent takes it there", async (method, resume) => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter } = startAdapter(
+			agent,
+			resume,
+			{ modelId: "claude-opus-5-5" },
+			{ startModelMeta: (model) => ({ agent: { model } }) },
+		);
+		await flush();
+
+		expect(
+			agent.sent.find((frame) => frame.method === method)?.params,
+		).toMatchObject({ _meta: { agent: { model: "claude-opus-5-5" } } });
 
 		await adapter.dispose();
 	});

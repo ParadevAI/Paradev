@@ -21,6 +21,8 @@ export type AcpHarness = {
 	failureReply?: RegExp;
 	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
 	replanFromModeId?: string;
+	/** Names the start model in the request that opens a session (see `AcpAdapterOptions`). */
+	startModelMeta?: (modelId: string) => Record<string, unknown>;
 	clientApprovalModes?: boolean;
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
@@ -58,6 +60,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g @anthropic-ai/claude-code@latest",
 		startModeId: "bypassPermissions",
 		replanFromModeId: "bypassPermissions",
+		startModelMeta: (model) => ({ claudeCode: { options: { model } } }),
 		forkAtMessage: true,
 		note: "2.1.226 verified against adapter 0.85.0: session/new returns the same modes and configOptions as 2.1.286. Adapter 0.107.0 verified with 2.1.226 and 2.1.311: a background subagent ends the turn at its reply, the follow-up arrives as a `turn` async task, and steering is advertised.",
 	},
