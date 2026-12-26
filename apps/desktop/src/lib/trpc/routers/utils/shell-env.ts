@@ -4,7 +4,7 @@ import {
 } from "node:child_process";
 import { promisify } from "node:util";
 import { withAppToolsOnPath } from "@superset/agent-setup/paths";
-import { shellEnv } from "shell-env";
+import { readShellEnv } from "./read-shell-env";
 
 const execFileAsync = promisify(execFile);
 
@@ -30,12 +30,19 @@ class ShellEnvTimeoutError extends Error {
 
 async function getShellEnvWithTimeout(): Promise<Record<string, string>> {
 	let timeoutId: ReturnType<typeof setTimeout> | undefined;
+	// Aborting kills a probe still running at the timeout, instead of leaving
+	// its shell behind.
+	const controller = new AbortController();
 	try {
 		return (await Promise.race([
-			shellEnv() as Promise<Record<string, string>>,
+			readShellEnv(process.env, { signal: controller.signal }) as Promise<
+				Record<string, string>
+			>,
 			new Promise<never>((_resolve, reject) => {
 				timeoutId = setTimeout(() => {
-					reject(new ShellEnvTimeoutError(SHELL_ENV_TIMEOUT_MS));
+					const error = new ShellEnvTimeoutError(SHELL_ENV_TIMEOUT_MS);
+					controller.abort(error);
+					reject(error);
 				}, SHELL_ENV_TIMEOUT_MS);
 			}),
 		])) as Record<string, string>;
@@ -51,7 +58,7 @@ interface GetShellEnvironmentOptions {
 }
 
 /**
- * Gets the full shell environment using sindresorhus/shell-env.
+ * Gets the full shell environment (see readShellEnv).
  * Spawns an interactive login shell (-ilc) to capture PATH from ALL configs:
  * - .zprofile/.profile (login): homebrew, system PATH
  * - .zshrc/.bashrc (interactive): nvm, volta, fnm, pnpm, etc.
