@@ -24,6 +24,10 @@
 			"types": "./src/legacy-home-move.ts",
 			"default": "./src/legacy-home-move.ts"
 		},
+		"./moved-next-caches": {
+			"types": "./src/moved-next-caches.ts",
+			"default": "./src/moved-next-caches.ts"
+		},
 		"./agent-binary": {
 			"types": "./src/agent-binary.ts",
 			"default": "./src/agent-binary.ts"

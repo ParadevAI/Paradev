@@ -1,9 +1,11 @@
 import {
 	readLegacyHomeMove,
+	readLegacyHomeMoveTime,
 	repairGitWorktrees,
 	rewriteLegacyHomePaths,
 	type SqliteRunner,
 } from "@superset/agent-setup/legacy-home-move";
+import { removeNextCachesFromBefore } from "@superset/agent-setup/moved-next-caches";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
@@ -24,7 +26,8 @@ type SyncDb = BaseSQLiteDatabase<"sync", unknown, Record<string, unknown>> & {
 
 /**
  * After the app home moved, rewrites host.db's absolute paths to it and
- * repairs git's worktree records in the background. Never throws: a failure
+ * repairs git's worktree records and removes stale Next dev caches in the
+ * background. Never throws: a failure
  * leaves the old paths, which still work through the `~/.superset` symlink.
  */
 export async function applyLegacyHomeMove(
@@ -44,7 +47,16 @@ export async function applyLegacyHomeMove(
 			.innerJoin(projects, eq(workspaces.projectId, projects.id))
 			.all()
 			.filter(({ worktreePath }) => worktreePath.startsWith(`${move.to}/`));
-		await repairGitWorktrees(moved, move.from);
+		const movedAt = readLegacyHomeMoveTime(appHomeDir);
+		await Promise.all([
+			repairGitWorktrees(moved, move.from),
+			movedAt &&
+				removeNextCachesFromBefore(
+					movedAt,
+					move.to,
+					moved.map(({ worktreePath }) => worktreePath),
+				),
+		]);
 	} catch (error) {
 		console.error("[host-service] Could not rewrite moved paths:", error);
 	}
