@@ -1436,10 +1436,14 @@ as you instead of as the GitHub App. `connections github status` shows the accou
 <Command
 	name="paradev connections agents set <agent>"
 	args={[
-		{ name: "agent", required: true, description: "`claude` or `codex`." },
+		{
+			name: "agent",
+			required: true,
+			description: "`claude`, `codex`, or `opencode`.",
+		},
 	]}
 	options={[
-		{ flag: "--kind <subscription|api_key>", description: "Required. `subscription`: the token from `claude setup-token`, or for Codex a ChatGPT sign-in. `api_key`: a provider or gateway key." },
+		{ flag: "--kind <subscription|api_key>", description: "Required. `subscription`: the token from `claude setup-token`, or for Codex a ChatGPT sign-in. `api_key`: a provider or gateway key. OpenCode takes `api_key` only." },
 		{ flag: "--gateway", description: "The key is a Vercel AI Gateway key." },
 		{ flag: "--base-url <url>", description: "A compatible endpoint the key is for." },
 	]}
@@ -1449,6 +1453,8 @@ Sign an agent in for your cloud workspaces. A token or key is read from stdin or
 waits until you approve it in the browser.
 `connections agents list` shows which agents are signed in, and `connections agents remove
 <agent>` signs one out. For Claude, run `claude setup-token` and paste the token it prints.
+For OpenCode Go, paste an API key from OpenCode Console with `--kind api_key`; cloud workspaces
+send it as `OPENCODE_API_KEY` and keep only a placeholder in the box.
 </Command>
 
 ---

@@ -22,6 +22,7 @@ import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAcc
 import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { AccountsToolbar } from "../AccountsToolbar";
 import { AgentInstallRow } from "./components/AgentInstallRow";
+import { OpenCodeGoAccount } from "./components/OpenCodeGoAccount";
 import { UsageRingsToggle } from "./components/UsageRingsToggle";
 
 export function AgentsSettingsPage({
@@ -148,6 +149,10 @@ export function AgentsSettingsPage({
 							});
 					}}
 				/>
+			</section>
+
+			<section className="space-y-4">
+				<OpenCodeGoAccount />
 			</section>
 
 			<section className="space-y-4">
