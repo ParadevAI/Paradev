@@ -894,3 +894,19 @@ of the installed client and checks that an earlier waiter resolves on the reconn
 version. If it is, delete the patch, this section and the test. If not, `bun patch
 @vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
 `bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.
+
+## @trpc/server (`@trpc%2Fserver@<version>.patch`)
+
+**Why:** DESKTOP-2D2. `createLineAccumulator`, which `httpBatchStreamLink` uses to read
+every batch response, appends each network chunk to the unfinished line and splits the whole
+line again. The cost is quadratic in the length of the line, and each split needs a new
+contiguous copy of it. Large host-service responses that overlap run the renderer out of heap
+address space, and it crashes.
+
+**What it changes** (`createLineAccumulator` in both `dist/resolveResponse-*` bundles): split
+only the new chunk. This is the upstream code from 11.36.11.
+
+**Guard test:** `apps/desktop/src/trpc-line-accumulator-patch.test.ts`.
+
+**Removing:** at 11.36.11 or later, delete the patch, this section and the `patchedDependencies`
+entry. Keep the guard test until the upgrade passes it.

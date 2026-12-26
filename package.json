@@ -136,6 +136,7 @@
 		"sonner@2.0.8": "patches/sonner@2.0.8.patch",
 		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
 		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
-		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch"
+		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch",
+		"@trpc/server@11.16.0": "patches/@trpc%2Fserver@11.16.0.patch"
 	}
 }
