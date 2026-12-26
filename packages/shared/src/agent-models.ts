@@ -84,6 +84,7 @@ export interface SupersetChatModel extends AgentModelOption {
  */
 export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	{ id: "anthropic/claude-opus-5-6", label: "Opus 5.6", provider: "Anthropic" },
+	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-7", label: "Opus 4.7", provider: "Anthropic" },
@@ -101,6 +102,11 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	{
 		id: "anthropic/claude-sonnet-5-6",
 		label: "Sonnet 5.6",
+		provider: "Anthropic",
+	},
+	{
+		id: "anthropic/claude-sonnet-5-5",
+		label: "Sonnet 5.5",
 		provider: "Anthropic",
 	},
 	{ id: "anthropic/claude-sonnet-5", label: "Sonnet 5", provider: "Anthropic" },
@@ -155,8 +161,10 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
 			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
 			{ id: "claude-opus-5-6", label: "Opus 5.6", group: PINNED_GROUP },
+			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
 			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5-6", label: "Sonnet 5.6", group: PINNED_GROUP },
+			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5", label: "Sonnet 5", group: PINNED_GROUP },
 			{ id: "claude-opus-4-8", label: "Opus 4.8", group: PINNED_GROUP },
 			{ id: "claude-opus-4-7", label: "Opus 4.7", group: PINNED_GROUP },
@@ -359,7 +367,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12),
 			// `claude-opus-5-6` and `claude-sonnet-5-6` likewise (2026-12-21).
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
+			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -394,7 +404,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "@slow", label: "Configured slow model" },
 			{ id: "@plan", label: "Configured plan model" },
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
+			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
