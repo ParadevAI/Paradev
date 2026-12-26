@@ -257,7 +257,10 @@ class NodePtyAdapter implements Pty {
 			() => !this.exited,
 			(sig) => {
 				try {
-					this.term.kill(sig);
+					// node-pty's Windows terminal throws on any signal — it only
+					// supports kill(). ConPTY has no signal delivery.
+					if (process.platform === "win32") this.term.kill();
+					else this.term.kill(sig);
 				} catch {
 					// PTY root may have already exited; detached targets still matter.
 				}
@@ -422,7 +425,9 @@ export function spawn({ meta }: SpawnOptions): Pty {
 	try {
 		adapter = new NodePtyAdapter(term, meta);
 		// Validate the private-fd dependency at spawn time, not handoff time.
-		adapter.getMasterFd();
+		// Windows has no master fd: ConPTY owns the pipes and fd-handoff is
+		// unix-only, so the assertion would reject every Windows session.
+		if (process.platform !== "win32") adapter.getMasterFd();
 		return adapter;
 	} catch (err) {
 		// node-pty has already forked and opened the master fd at this point.
@@ -437,7 +442,13 @@ export function spawn({ meta }: SpawnOptions): Pty {
 			adapter.dispose();
 		} else {
 			try {
-				term.kill("SIGKILL");
+				// A signal here throws asynchronously on Windows (node-pty defers
+				// the call until the terminal is ready), so it must never be sent.
+				if (process.platform === "win32") {
+					(term as unknown as { destroy(): void }).destroy();
+				} else {
+					term.kill("SIGKILL");
+				}
 			} catch {
 				// Continue with raw descriptor disposal.
 			}

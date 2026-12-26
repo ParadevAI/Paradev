@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "fumadocs-mdx && next build",
 		"predev": "bun run --filter=@superset/i18n build",
-		"dev": "dotenv -e ../../.env -- sh -c 'exec next dev --port ${DOCS_PORT:-3004}'",
+		"dev": "bun ../../scripts/dev-server.ts --port-default 3004 --port-var DOCS_PORT -- next dev --port @port@",
 		"start": "next start",
 		"test": "bun test",
 		"typecheck": "next typegen && fumadocs-mdx && tsc --noEmit",

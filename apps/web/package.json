@@ -8,7 +8,7 @@
 		"build": "next build",
 		"clean": "git clean -xdf .cache .next .turbo node_modules",
 		"predev": "bun run --filter=@superset/i18n build",
-		"dev": "dotenv -e ../../.env -- sh -c 'exec next dev --port ${WEB_PORT:-3000}'",
+		"dev": "bun ../../scripts/dev-server.ts --port-default 3000 --port-var WEB_PORT -- next dev --port @port@",
 		"start": "next start",
 		"typecheck": "tsc --noEmit"
 	},

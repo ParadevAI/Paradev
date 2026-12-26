@@ -48,6 +48,8 @@ export interface SignalProcessTreeAndGroupsOptions {
 	 * event loop for the duration of a ps spawn.
 	 */
 	table?: ProcessInfo[];
+	/** Platform to branch on; tests inject it so both branches run anywhere. */
+	platform?: NodeJS.Platform;
 	onSignalError?: (error: ProcessSignalError) => void;
 }
 
@@ -56,6 +58,9 @@ export function signalProcessTreeAndGroups(
 	signal: NodeJS.Signals,
 	options: SignalProcessTreeAndGroupsOptions = {},
 ): ProcessSignalTarget[] {
+	if ((options.platform ?? process.platform) === "win32") {
+		return killWindowsProcessTree(rootPid, signal, options.onSignalError);
+	}
 	const targets = collectProcessSignalTargets(rootPid, options);
 	signalProcessTargets(targets, signal, options.onSignalError);
 	return targets;
@@ -150,7 +155,12 @@ const PS_TABLE_ARGS = ["-axo", "pid=,ppid=,pgid=,tty=,stat="];
 // the read, not wedge the kill chain or the daemon shutdown drain.
 const PS_TIMEOUT_MS = 5_000;
 
-export function readProcessTable(): ProcessInfo[] {
+export function readProcessTable(
+	platform: NodeJS.Platform = process.platform,
+): ProcessInfo[] {
+	// Windows has no ps, and reports no pgid/tty columns to fill: an empty
+	// table is the honest answer (the kill path uses taskkill /T there).
+	if (platform === "win32") return [];
 	const result = spawnSync("ps", PS_TABLE_ARGS, {
 		encoding: "utf8",
 		timeout: PS_TIMEOUT_MS,
@@ -164,7 +174,11 @@ export function readProcessTable(): ProcessInfo[] {
  * (e.g. "no survivors, stop escalating") must treat null as unknown, never
  * as an empty table.
  */
-export function readProcessTableAsync(): Promise<ProcessInfo[] | null> {
+export function readProcessTableAsync(
+	platform: NodeJS.Platform = process.platform,
+): Promise<ProcessInfo[] | null> {
+	// Windows has no ps (see readProcessTable): [] is "no rows", not "unknown".
+	if (platform === "win32") return Promise.resolve([]);
 	return new Promise((resolve) => {
 		execFile(
 			"ps",
@@ -216,9 +230,12 @@ export function parseProcessTable(stdout: string): ProcessInfo[] {
  */
 export function getProcessGroupAndTty(
 	pid: number,
+	platform: NodeJS.Platform = process.platform,
 ): Promise<{ pgid: number | null; tty: string | null }> {
 	if (!isPositiveInteger(pid))
 		return Promise.resolve({ pgid: null, tty: null });
+	// No ps and no process groups on Windows; nothing to capture.
+	if (platform === "win32") return Promise.resolve({ pgid: null, tty: null });
 	return new Promise((resolve) => {
 		execFile(
 			"ps",
@@ -269,8 +286,11 @@ export function parseForegroundProcessState(stdout: string): boolean {
  */
 export function hasRunningForegroundProcess(
 	shellPid: number,
+	platform: NodeJS.Platform = process.platform,
 ): Promise<boolean> {
 	if (!isPositiveInteger(shellPid)) return Promise.resolve(false);
+	// Windows has no tpgid: there is no foreground process group to compare.
+	if (platform === "win32") return Promise.resolve(false);
 
 	return new Promise((resolve) => {
 		execFile(
@@ -331,4 +351,25 @@ function signalTarget(
 	} catch (error) {
 		onSignalError?.({ target, id, signal, error });
 	}
+}
+
+/**
+ * Windows has no signals, process groups, or ttys: `taskkill /T` walks the
+ * child tree itself and `/F` is its only real kill. A non-zero exit means the
+ * process is already gone, which is the normal case here, not an error.
+ */
+function killWindowsProcessTree(
+	rootPid: number,
+	signal: NodeJS.Signals,
+	onSignalError: SignalProcessTreeAndGroupsOptions["onSignalError"],
+): ProcessSignalTarget[] {
+	if (!isPositiveInteger(rootPid)) return [];
+	const result = spawnSync("taskkill", ["/PID", String(rootPid), "/T", "/F"], {
+		timeout: PS_TIMEOUT_MS,
+		windowsHide: true,
+	});
+	if (result.error) {
+		onSignalError?.({ target: "pid", id: rootPid, signal, error: result.error });
+	}
+	return [{ target: "pid", id: rootPid }];
 }

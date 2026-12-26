@@ -25,6 +25,7 @@ import {
 	type ServerMessage,
 	type SessionInfo,
 } from "@superset/pty-daemon/protocol";
+import { resolveDaemonSocketPath } from "@superset/pty-daemon/socket-path";
 import { probeTrustdHealthy } from "@superset/pty-daemon/trustd-probe";
 import semver from "semver";
 import { DaemonClient } from "../terminal/DaemonClient/index.ts";
@@ -189,7 +190,14 @@ export function ptyDaemonSocketPath(
 			? organizationId
 			: `${organizationId}:${path.resolve(home)}`;
 	const shortId = createHash("sha256").update(key).digest("hex").slice(0, 12);
-	return path.join(os.tmpdir(), `superset-ptyd-${shortId}.sock`);
+	// One source of truth for the transport: a named pipe on Windows, the
+	// hashed socket file (short enough for `sun_path`) everywhere else.
+	return resolveDaemonSocketPath(
+		os.tmpdir(),
+		key,
+		process.platform,
+		`superset-ptyd-${shortId}.sock`,
+	);
 }
 
 /**

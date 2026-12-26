@@ -10,13 +10,13 @@ import { userInfo } from "node:os";
 import { join } from "node:path";
 import { terminalHostSocketPath } from "./socket-path";
 
-test("preserves existing short socket paths", () => {
+test.skipIf(process.platform === "win32")("preserves existing short socket paths", () => {
 	expect(terminalHostSocketPath("/tmp/paradev")).toBe(
 		"/tmp/paradev/terminal-host.sock",
 	);
 });
 
-test("long worktree homes get isolated sockets within Darwin's limit", () => {
+test.skipIf(process.platform === "win32")("long worktree homes get isolated sockets within Darwin's limit", () => {
 	const home = `/Users/developer/worktrees/${"long-branch".repeat(12)}`;
 	const socket = terminalHostSocketPath(home);
 	expect(Buffer.byteLength(socket)).toBeLessThan(104);
@@ -24,14 +24,14 @@ test("long worktree homes get isolated sockets within Darwin's limit", () => {
 	expect(terminalHostSocketPath(`${home}/`)).toBe(socket);
 });
 
-test("bounds socket paths even when TMPDIR is too long", () => {
+test.skipIf(process.platform === "win32")("bounds socket paths even when TMPDIR is too long", () => {
 	expect(
 		Buffer.byteLength(
 			terminalHostSocketPath(`/${"h".repeat(120)}`, `/tmp/${"t".repeat(100)}`),
 		),
 	).toBeLessThan(104);
 });
-test("rejects a preexisting symlink or shared socket directory", () => {
+test.skipIf(process.platform === "win32")("rejects a preexisting symlink or shared socket directory", () => {
 	const root = mkdtempSync("/tmp/socket-security-");
 	const directory = join(root, `paradev-terminal-${userInfo().uid}`);
 	try {
@@ -48,4 +48,15 @@ test("rejects a preexisting symlink or shared socket directory", () => {
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
+});
+
+test("win32 uses a named pipe scoped to the home", () => {
+	const socket = terminalHostSocketPath("C:\\dev\\paradev", "C:\\tmp", "win32");
+	expect(socket.startsWith("\\\\.\\pipe\\paradev-terminal-")).toBe(true);
+	expect(terminalHostSocketPath("C:\\dev\\paradev\\", "C:\\tmp", "win32")).toBe(
+		socket,
+	);
+	expect(terminalHostSocketPath("C:\\dev\\other", "C:\\tmp", "win32")).not.toBe(
+		socket,
+	);
 });
