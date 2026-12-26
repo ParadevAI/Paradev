@@ -1,0 +1,38 @@
+diff --git a/dist/resolveResponse-B0CCg8nq.cjs b/dist/resolveResponse-B0CCg8nq.cjs
+index ba472ccedb7d8e14e6ecbef119749184bf145578..326008a7e1566690043200a16328cd47bb8f879f 100644
+--- a/dist/resolveResponse-B0CCg8nq.cjs
++++ b/dist/resolveResponse-B0CCg8nq.cjs
+@@ -1280,10 +1280,10 @@ function createLineAccumulator(from) {
+ 		}
+ 	}).pipeThrough(new TextDecoderStream()).pipeThrough(new TransformStream({ transform(chunk, controller) {
+ 		var _parts$pop;
+-		lineAggregate += chunk;
+-		const parts = lineAggregate.split("\n");
+-		lineAggregate = (_parts$pop = parts.pop()) !== null && _parts$pop !== void 0 ? _parts$pop : "";
+-		for (const part of parts) controller.enqueue(part);
++		const parts = chunk.split("\n");
++		const rest = (_parts$pop = parts.pop()) !== null && _parts$pop !== void 0 ? _parts$pop : "";
++		for (const [index, part] of parts.entries()) controller.enqueue(index === 0 ? lineAggregate + part : part);
++		lineAggregate = parts.length === 0 ? lineAggregate + rest : rest;
+ 	} }));
+ }
+ function createConsumerStream(from) {
+diff --git a/dist/resolveResponse-C5I6V_wc.mjs b/dist/resolveResponse-C5I6V_wc.mjs
+index 9415b13725d0e74e07dd7ff9583a5f741035b891..eaca0e3a05d27515a45d542cd65e880b1c7ef4c5 100644
+--- a/dist/resolveResponse-C5I6V_wc.mjs
++++ b/dist/resolveResponse-C5I6V_wc.mjs
+@@ -1280,10 +1280,10 @@ function createLineAccumulator(from) {
+ 		}
+ 	}).pipeThrough(new TextDecoderStream()).pipeThrough(new TransformStream({ transform(chunk, controller) {
+ 		var _parts$pop;
+-		lineAggregate += chunk;
+-		const parts = lineAggregate.split("\n");
+-		lineAggregate = (_parts$pop = parts.pop()) !== null && _parts$pop !== void 0 ? _parts$pop : "";
+-		for (const part of parts) controller.enqueue(part);
++		const parts = chunk.split("\n");
++		const rest = (_parts$pop = parts.pop()) !== null && _parts$pop !== void 0 ? _parts$pop : "";
++		for (const [index, part] of parts.entries()) controller.enqueue(index === 0 ? lineAggregate + part : part);
++		lineAggregate = parts.length === 0 ? lineAggregate + rest : rest;
+ 	} }));
+ }
+ function createConsumerStream(from) {
