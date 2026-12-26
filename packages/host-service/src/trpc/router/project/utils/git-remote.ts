@@ -1,8 +1,6 @@
-import {
-	type ParsedGitHubRemote,
-	parseGitHubRemote,
-} from "@superset/shared/github-remote";
+import type { ParsedGitHubRemote } from "@superset/shared/github-remote";
 import type { SimpleGit } from "simple-git";
+import { resolveGitHubRemote } from "../../../../runtime/git/resolve-github-remote";
 
 export type { ParsedGitHubRemote };
 
@@ -48,7 +46,7 @@ export async function getGitHubRemotes(
 	const parsed = new Map<string, ParsedGitHubRemote>();
 
 	for (const [name, url] of rawRemotes) {
-		const result = parseGitHubRemote(url);
+		const result = await resolveGitHubRemote(url);
 		if (result) {
 			parsed.set(name, result);
 		}

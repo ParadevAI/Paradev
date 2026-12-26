@@ -5,7 +5,6 @@ import { sessionSelections } from "@superset/chat/core";
 import type { DurableEvent } from "@superset/chat/protocol";
 import type { ChatRuntime } from "@superset/chat-runtime";
 import { MACHINE_SIZES } from "@superset/shared/billing";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { getHostId } from "@superset/shared/host-info";
 import { resolveCommand } from "@superset/shared/resolve-command";
 import { TRPCError } from "@trpc/server";
@@ -13,6 +12,7 @@ import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { projects, workspaces } from "../../../db/schema";
 import { createGitEnvResolver } from "../../../runtime/git";
+import { resolveGitHubRemote } from "../../../runtime/git/resolve-github-remote";
 import {
 	downloadBundle,
 	uploadBundle,
@@ -138,7 +138,9 @@ async function resolveSnapshotTarget(
 			rethrowEnvironmentalGitError(error);
 			throw error;
 		});
-	const repositories = (target?.pushUrls ?? []).map(parseGitHubRemote);
+	const repositories = await Promise.all(
+		(target?.pushUrls ?? []).map(resolveGitHubRemote),
+	);
 	const repository = repositories[0];
 	if (!target || !repository || repositories.some((repo) => !repo)) {
 		throw new TRPCError({

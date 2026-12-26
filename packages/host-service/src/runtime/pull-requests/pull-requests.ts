@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { Octokit } from "@octokit/rest";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { computeChecksStatus } from "@superset/shared/pull-request-checks";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { HostDb } from "../../db";
@@ -17,6 +16,7 @@ import { getLocalProject } from "../../projects/local-project-store";
 import type { ExecGh } from "../../trpc/router/workspace-creation/utils/exec-gh";
 import { isTombstoned, notTombstoned } from "../../workspaces/archive-state";
 import { type GitFactory, resolveDefaultBranchName } from "../git";
+import { resolveGitHubRemote } from "../git/resolve-github-remote";
 import { ConditionalGh } from "./utils/conditional-gh";
 import {
 	classifyGitHubHold,
@@ -1201,7 +1201,7 @@ export class PullRequestRuntimeManager {
 				return null;
 			}
 
-			const parsedRemote = parseGitHubRemote(remoteUrl);
+			const parsedRemote = await resolveGitHubRemote(remoteUrl);
 			if (!parsedRemote) return null;
 
 			this.db

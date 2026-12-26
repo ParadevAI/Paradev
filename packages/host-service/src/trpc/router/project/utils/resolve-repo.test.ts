@@ -96,6 +96,20 @@ describe("resolveLocalRepo", () => {
 		});
 	});
 
+	test("returns origin when it uses GitHub's SSH endpoint on port 443", async () => {
+		const repo = join(workRoot, "ssh-443-origin");
+		const git = await initRepoAt(repo);
+		await git.addRemote(
+			"origin",
+			"ssh://git@ssh.github.com:443/acme/example.git",
+		);
+
+		const resolved = await resolveLocalRepo(repo);
+
+		expect(resolved.remoteName).toBe("origin");
+		expect(resolved.parsed?.url).toBe("https://github.com/acme/example");
+	});
+
 	test("treats a non-GitHub origin (gitlab) as local-only", async () => {
 		const repo = join(workRoot, "gitlab-origin");
 		const git = await initRepoAt(repo);
