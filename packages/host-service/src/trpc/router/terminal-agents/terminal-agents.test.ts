@@ -19,7 +19,10 @@ import {
 	findResumeCandidateBinding,
 	findResumedSuccessorTerminalId,
 } from "../../../terminal-agents/persistence";
-import type { AgentRunResult } from "../agents/agents";
+import {
+	type AgentRunResult,
+	buildTerminalAgentLaunch,
+} from "../agents/agents";
 import {
 	findResumedSuccessor,
 	listAccountRestartCandidates,
@@ -357,6 +360,55 @@ describe("resumeTerminalAgentSession", () => {
 		expect(runCalls).toEqual([]);
 		// The session id must survive: a config edit could re-enable resume.
 		expect(findResumeCandidateBinding(db, "ws-1", "t1")).toBeDefined();
+	});
+});
+
+describe("resuming an agent with no row on this host", () => {
+	async function resumedCommand(custom?: {
+		command: string;
+		argsJson: string;
+	}): Promise<string | undefined> {
+		const db = createTestDb();
+		if (custom) {
+			db.insert(hostAgentConfigs)
+				.values({
+					id: "custom-1",
+					presetId: "custom",
+					label: "My agent",
+					promptTransport: "argv",
+					displayOrder: 0,
+					...custom,
+				})
+				.run();
+		}
+		seedLiveBinding(db, { agentId: "agy" });
+		let command: string | undefined;
+		const { deps } = createDeps(db, {
+			runAgent: async (input) => {
+				const launch = buildTerminalAgentLaunch(db, input);
+				command = launch.fullCommand;
+				return { kind: "terminal", sessionId: "t-new", label: launch.label };
+			},
+		});
+		deps.terminalAgentStore.markTerminalExited("t1");
+		await resumeTerminalAgentSession(deps, {
+			workspaceId: "ws-1",
+			terminalId: "t1",
+		});
+		return command;
+	}
+
+	it("uses the preset's resume command without its permission flags", async () => {
+		expect(await resumedCommand()).toBe("agy --conversation sess-t1");
+	});
+
+	it("keeps the args of a custom agent that runs the same binary", async () => {
+		expect(
+			await resumedCommand({
+				command: "/opt/bin/agy",
+				argsJson: '["--mode","plan"]',
+			}),
+		).toBe("/opt/bin/agy --mode plan --conversation sess-t1");
 	});
 });
 

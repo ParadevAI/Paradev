@@ -1,4 +1,5 @@
 import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
+import { getPresetById } from "@superset/shared/host-agent-presets";
 import { asc, eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { hostAgentConfigs } from "../db/schema";
@@ -93,6 +94,53 @@ export function resolveHostAgentConfig(
 	return null;
 }
 
+function commandExecutable(command: string): string {
+	const [commandToken = ""] = command.trim().split(/\s+/);
+	return (commandToken.split(/[\\/]/).pop() ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+}
+
+/**
+ * How to relaunch an ended session. A hook reports only the builtin agent, so
+ * a host with no row for it falls back to a custom agent that runs the same
+ * binary, then to the preset. The preset's flags are dropped: they can skip
+ * permission prompts, which the user never chose here.
+ */
+export function resolveRelaunchAgentConfig(
+	db: HostDb,
+	agent: string,
+): ResolvedHostAgentConfig | null {
+	const installed = resolveHostAgentConfig(db, agent);
+	if (installed) return installed;
+	const preset = getPresetById(agent);
+	if (!preset) return null;
+
+	const custom = db
+		.select()
+		.from(hostAgentConfigs)
+		.where(eq(hostAgentConfigs.presetId, "custom"))
+		.orderBy(asc(hostAgentConfigs.displayOrder))
+		.all()
+		.map(rowToConfig)
+		.find((config) => commandExecutable(config.command) === preset.command);
+	if (custom) {
+		return {
+			...custom,
+			presetId: preset.presetId,
+			resumeArgs:
+				custom.resumeArgs.length > 0 ? custom.resumeArgs : preset.resumeArgs,
+		};
+	}
+
+	const firstFlag = preset.args.findIndex((arg) => arg.startsWith("-"));
+	return {
+		...preset,
+		id: preset.presetId,
+		args: firstFlag === -1 ? preset.args : preset.args.slice(0, firstFlag),
+	};
+}
+
 /**
  * The account env an agent config launches under. The Usage tab's default
  * account supplies `CLAUDE_CONFIG_DIR` / `CODEX_HOME`, and per-agent env
@@ -114,10 +162,7 @@ export function chatLaunchPresetId(
 		config.command,
 	);
 	if (!config.presetId.startsWith("custom")) return launchPresetId;
-	const [commandToken = ""] = config.command.trim().split(/\s+/);
-	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
-		.toLowerCase()
-		.replace(/\.exe$/, "");
+	const executable = commandExecutable(config.command);
 	return executable === "claude" || executable === "codex"
 		? executable
 		: launchPresetId;
