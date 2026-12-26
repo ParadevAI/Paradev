@@ -2512,6 +2512,42 @@
 				}
 			]
 		},
+		"panes rename-tab": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "clear",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "tab",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "title",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "workspace",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				}
+			],
+			"args": []
+		},
 		"panes resize": {
 			"runnable": true,
 			"options": [
