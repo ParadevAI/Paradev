@@ -767,6 +767,16 @@ export class LiveSession {
 		);
 	}
 
+	mcpServersToSignIn(): Promise<string[]> {
+		return this.options.adapter.mcpServersToSignIn?.() ?? Promise.resolve([]);
+	}
+
+	signInMcpServer(server: string): Promise<string | null> {
+		return (
+			this.options.adapter.signInMcpServer?.(server) ?? Promise.resolve(null)
+		);
+	}
+
 	/** False when the agent died before it reported any other status. */
 	whenStarted(): Promise<boolean> {
 		return this.started;

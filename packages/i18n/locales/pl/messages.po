@@ -9805,6 +9805,9 @@ msgstr "Zakończ przegląd"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokończ logowanie do {agentLabel} w przeglądarce"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Dokończ logowanie do {server} w przeglądarce"
+
 msgid "Finished"
 msgstr "Zakończono"
 

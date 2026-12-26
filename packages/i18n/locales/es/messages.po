@@ -9805,6 +9805,9 @@ msgstr "Finalizar revisión"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Termina de iniciar sesión en {agentLabel} en tu navegador"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Termina de iniciar sesión en {server} en tu navegador"
+
 msgid "Finished"
 msgstr "Finalizado"
 

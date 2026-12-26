@@ -9799,6 +9799,9 @@ msgstr "Завершити рев'ю"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершіть вхід у {agentLabel} у браузері"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Завершіть вхід у {server} у браузері"
+
 msgid "Finished"
 msgstr "Завершено"
 

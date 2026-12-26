@@ -9805,6 +9805,9 @@ msgstr "Selesaikan review"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Selesaikan masuk ke {agentLabel} di browser Anda"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Selesaikan masuk ke {server} di browser Anda"
+
 msgid "Finished"
 msgstr "Selesai"
 

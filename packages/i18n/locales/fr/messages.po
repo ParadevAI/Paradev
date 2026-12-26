@@ -9805,6 +9805,9 @@ msgstr "Terminer la revue"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Terminez la connexion à {agentLabel} dans votre navigateur"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Terminez la connexion à {server} dans votre navigateur"
+
 msgid "Finished"
 msgstr "Terminé"
 

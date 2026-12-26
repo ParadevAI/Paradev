@@ -9805,6 +9805,9 @@ msgstr "Dokončit revizi"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokončete přihlášení do {agentLabel} v prohlížeči"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Dokončete přihlášení do {server} v prohlížeči"
+
 msgid "Finished"
 msgstr "Dokončeno"
 

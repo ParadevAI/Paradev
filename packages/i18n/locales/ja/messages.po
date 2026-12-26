@@ -9805,6 +9805,9 @@ msgstr "レビューを完了"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "ブラウザで {server} へのサインインを完了してください"
+
 msgid "Finished"
 msgstr "完了"
 

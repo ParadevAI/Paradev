@@ -24,11 +24,21 @@ let worktree: string;
 let db: ReturnType<typeof drizzle<typeof schema>>;
 let previousSupersetHomeDir: string | undefined;
 
-type ChatRow = { scopeId: string; agentConfigId: string | null };
+type ChatRow = {
+	scopeId: string;
+	agentConfigId: string | null;
+	live?: {
+		mcpServersToSignIn: () => Promise<string[]>;
+		signInMcpServer?: (server: string) => Promise<string | null>;
+	};
+};
 
 function createCaller(chats: Record<string, ChatRow> = {}) {
 	const runtime = {
-		chat: () => ({ sessions: { get: (id: string) => chats[id] ?? null } }),
+		chat: () => ({
+			sessions: { get: (id: string) => chats[id] ?? null },
+			live: { get: (id: string) => chats[id]?.live ?? null },
+		}),
 	};
 	const ctx = {
 		db,
@@ -216,6 +226,60 @@ describe("agentTooling.listMcpServers", () => {
 	it("keeps the default account for a bare preset, and reads a config named by id", async () => {
 		expect(await serverNames({ agent: "claude" })).not.toContain("work-only");
 		expect(await serverNames({ agent: CONFIG_ID })).toContain("work-only");
+	});
+
+	it("marks the servers the running chat has to sign in to", async () => {
+		const workOnly = async (mcpServersToSignIn: () => Promise<string[]>) => {
+			const { servers } = await createCaller({
+				"chat-1": {
+					scopeId: WORKSPACE_ID,
+					agentConfigId: CONFIG_ID,
+					live: { mcpServersToSignIn },
+				},
+			}).listMcpServers({
+				workspaceId: WORKSPACE_ID,
+				agent: "claude",
+				sessionId: "chat-1",
+			});
+			return servers.find((server) => server.name === "work-only");
+		};
+
+		expect(await workOnly(async () => ["work-only"])).toMatchObject({
+			state: "available",
+			needsSignIn: true,
+		});
+		const unanswered = await workOnly(() =>
+			Promise.reject(new Error("Method not found")),
+		);
+		expect(unanswered?.state).toBe("available");
+		expect(unanswered?.needsSignIn).toBeUndefined();
+	});
+
+	it("starts a sign-in only in a chat of the workspace", async () => {
+		const chat = (scopeId: string) => ({
+			scopeId,
+			agentConfigId: CONFIG_ID,
+			live: {
+				mcpServersToSignIn: async () => [],
+				signInMcpServer: async (server: string) =>
+					`https://auth.example/${server}`,
+			},
+		});
+		const caller = createCaller({
+			"chat-1": chat(WORKSPACE_ID),
+			"chat-2": chat("other-workspace"),
+		});
+		const signIn = (sessionId: string) =>
+			caller.signInMcpServer({
+				workspaceId: WORKSPACE_ID,
+				sessionId,
+				server: "work-only",
+			});
+
+		expect(await signIn("chat-1")).toEqual({
+			url: "https://auth.example/work-only",
+		});
+		await expect(signIn("chat-2")).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
 
 	it("ignores a chat from another workspace", async () => {

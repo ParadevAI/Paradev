@@ -115,6 +115,7 @@
 		"workerd"
 	],
 	"patchedDependencies": {
+		"@agentclientprotocol/claude-agent-acp@0.107.0": "patches/@agentclientprotocol%2Fclaude-agent-acp@0.107.0.patch",
 		"@better-auth/oauth-provider@1.6.22": "patches/@better-auth%2Foauth-provider@1.6.22.patch",
 		"metro@0.84.5": "patches/metro@0.84.5.patch",
 		"metro@0.84.6": "patches/metro@0.84.6.patch",

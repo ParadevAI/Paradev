@@ -52,6 +52,7 @@ import type {
 	ResolvedAttachment,
 } from "../types";
 import {
+	ACP_INTERNAL_ERROR_LABEL,
 	isAcpQuotaError,
 	isClaudeUsageError,
 	type RefusedWindow,
@@ -106,6 +107,8 @@ import {
 	acpCreateElicitationParamsSchema,
 	acpInitializeResponseSchema,
 	acpListSessionsResponseSchema,
+	acpMcpSignInResponseSchema,
+	acpMcpStatusResponseSchema,
 	acpNewSessionResponseSchema,
 	acpPromptResponseSchema,
 	acpRequestPermissionParamsSchema,
@@ -120,6 +123,8 @@ import {
 	acpToolCallUpdateSchema,
 	acpUsageUpdateSchema,
 	acpUsdCostSchema,
+	MCP_SIGN_IN_METHOD,
+	MCP_STATUS_METHOD,
 	SUBAGENT_BACKGROUND_METHOD,
 } from "./wire";
 
@@ -259,6 +264,7 @@ const EFFORT_LABELS: Readonly<Record<string, string>> = { xhigh: "xHigh" };
 // claude-agent-acp reports the default or settings model for the fresh context these plan approvals start, whatever it runs.
 const CONTEXT_RESET_OPTION = /^exit-plan-clear-/;
 const REQUEST_TIMEOUT_MS = 30_000;
+const MCP_STATUS_TIMEOUT_MS = 2_000;
 const STDERR_TAIL_CHARS = 4000;
 const ASK_MODE_ID = "default";
 const PLAN_MODE_ID = "plan";
@@ -1147,6 +1153,40 @@ export class AcpAdapter implements HarnessAdapter {
 			this.requestTimeoutMs(),
 		);
 		return (response as { stopped?: unknown } | null)?.stopped === true;
+	}
+
+	async mcpServersToSignIn(): Promise<string[]> {
+		if (!this.client || !this.sessionId) return [];
+		const response = await this.client.request(
+			MCP_STATUS_METHOD,
+			{ sessionId: this.sessionId },
+			MCP_STATUS_TIMEOUT_MS,
+		);
+		return acpMcpStatusResponseSchema
+			.parse(response)
+			.servers.filter((server) => server.status === "needs-auth")
+			.map((server) => server.name);
+	}
+
+	async signInMcpServer(server: string): Promise<string | null> {
+		if (!this.client || !this.sessionId) return null;
+		const response = await this.client
+			.request(
+				MCP_SIGN_IN_METHOD,
+				{ sessionId: this.sessionId, server },
+				this.requestTimeoutMs(),
+			)
+			.catch((error) => {
+				throw error instanceof AcpRpcError
+					? new Error(agentWords(error).replace(ACP_INTERNAL_ERROR_LABEL, ""))
+					: error;
+			});
+		const { url } = acpMcpSignInResponseSchema.parse(response);
+		if (url === null) return null;
+		const link = webUrl(url);
+		if (!link)
+			throw new Error(`${server} sent a sign-in link that is not a web page`);
+		return link;
 	}
 
 	async steerSubagent(

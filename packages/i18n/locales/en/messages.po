@@ -9805,6 +9805,9 @@ msgstr "Finish review"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Finish signing in to {agentLabel} in your browser"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Finish signing in to {server} in your browser"
+
 msgid "Finished"
 msgstr "Finished"
 

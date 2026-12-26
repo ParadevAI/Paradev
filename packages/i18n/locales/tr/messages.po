@@ -9805,6 +9805,9 @@ msgstr "İncelemeyi bitir"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "{agentLabel} oturum açma işlemini tarayıcınızda tamamlayın"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "{server} oturum açma işlemini tarayıcınızda tamamlayın"
+
 msgid "Finished"
 msgstr "Tamamlandı"
 

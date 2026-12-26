@@ -87,6 +87,14 @@ describe("APP_COMMANDS", () => {
 		expect(command("fast").run(context, "faster", COMPOSER)).toBe("bad-args");
 	});
 
+	test("leaves the MCP server actions to the agent", () => {
+		const takes = (args: string) => command("mcp").agentTakes?.(args);
+		expect(takes("reconnect linear")).toBe(true);
+		expect(takes("disable all")).toBe(true);
+		expect(takes("")).toBe(false);
+		expect(takes("reconnecting")).toBe(false);
+	});
+
 	test("explains an unavailable fast mode instead of passing /fast to the agent", () => {
 		const explainUnavailable = mock(() => {});
 		const context: AppCommandContext = { fast: { explainUnavailable } };

@@ -9805,6 +9805,9 @@ msgstr "完成审查"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "请在浏览器中完成 {agentLabel} 登录"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "请在浏览器中完成 {server} 登录"
+
 msgid "Finished"
 msgstr "已完成"
 

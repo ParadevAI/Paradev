@@ -9805,6 +9805,9 @@ msgstr "Review abschließen"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Schließe die Anmeldung bei {agentLabel} im Browser ab"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Schließe die Anmeldung bei {server} im Browser ab"
+
 msgid "Finished"
 msgstr "Abgeschlossen"
 

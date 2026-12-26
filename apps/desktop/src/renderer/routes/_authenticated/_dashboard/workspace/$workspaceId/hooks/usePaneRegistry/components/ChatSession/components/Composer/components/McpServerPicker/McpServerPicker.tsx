@@ -1,25 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ComposerChip } from "@superset/chat-ui/PromptInput";
-import type {
-	McpServerEntry,
-	McpServerScope,
-} from "@superset/shared/mcp-servers";
+import type { McpServerEntry } from "@superset/shared/mcp-servers";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
-import {
-	Command,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from "@superset/ui/command";
+import { Command, CommandInput, CommandList } from "@superset/ui/command";
 import { cn } from "@superset/ui/utils";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { RefreshCwIcon, SettingsIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-	getPresetIcon,
-	useIsDarkTheme,
-} from "renderer/assets/app-icons/preset-icons";
-import { PluginIcon } from "renderer/components/PluginIcon";
+import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import {
 	mcpServerChip,
@@ -27,18 +15,11 @@ import {
 } from "../../../../utils/mcpServerChips";
 import { mcpPickerPlugins } from "../../utils/mcpPickerPlugins";
 import { mcpServerIconUrl } from "../../utils/mcpServerIconUrl";
-import {
-	type McpPickerActionRow,
-	type McpPickerRow,
-	mcpPickerRows,
-} from "./utils/mcpPickerRows";
+import { McpServerRow } from "./components/McpServerRow";
+import { type McpPickerActionRow, mcpPickerRows } from "./utils/mcpPickerRows";
 
 const NO_SERVERS: McpServerEntry[] = [];
-
-const AGENT_LABELS: Record<string, string> = {
-	claude: "Claude Code",
-	codex: "Codex",
-};
+const SIGN_IN_REFRESH_MS = 3_000;
 
 type McpServerPickerProps = {
 	workspaceId: string;
@@ -75,6 +56,8 @@ export function McpServerPicker({
 	const input = { workspaceId, agent: presetId, sessionId };
 	const utils = workspaceTrpc.useUtils();
 	const list = workspaceTrpc.agentTooling.listMcpServers.useQuery(input, {
+		refetchOnMount: "always",
+		refetchInterval: SIGN_IN_REFRESH_MS,
 		staleTime: 30_000,
 	});
 	const [isRefreshing, setIsRefreshing] = useState(false);
@@ -103,44 +86,6 @@ export function McpServerPicker({
 		() => mcpPickerRows(servers, plugins, query),
 		[servers, plugins, query],
 	);
-	const scopeLabels: Record<McpServerScope, string> = {
-		user: t({ message: "user", context: "MCP server scope" }),
-		project: t({ message: "project", context: "MCP server scope" }),
-		local: t({ message: "local", context: "MCP server scope" }),
-	};
-
-	const agentLabel = (agent: string) => AGENT_LABELS[agent] ?? agent;
-
-	const subtitle = (row: McpPickerRow) => {
-		if (!row.server) {
-			const name = row.plugin?.displayName ?? row.name;
-			return t({ message: `${name} plugin` });
-		}
-		return `${agentLabel(row.server.agent)} · ${scopeLabels[row.server.scope]}`;
-	};
-
-	const status = (row: McpPickerRow) => {
-		if (row.kind === "available") return <Trans>Available</Trans>;
-		if (row.kind === "action") {
-			return (
-				<span className="rounded-md bg-secondary px-2 py-0.5 text-secondary-foreground">
-					{row.action === "install" ? (
-						<Trans>Install</Trans>
-					) : (
-						<Trans>Connect</Trans>
-					)}
-				</span>
-			);
-		}
-		if (row.reason === "disabled")
-			return <Trans>Disabled in agent config</Trans>;
-		if (row.reason === "next-session") return <Trans>In your next chat</Trans>;
-		if (row.reason === "untrusted") {
-			return <Trans>Project not trusted in Codex</Trans>;
-		}
-		const agent = agentLabel(row.server?.agent ?? "");
-		return t({ message: `Configured for ${agent}` });
-	};
 
 	return (
 		<Command
@@ -199,56 +144,27 @@ export function McpServerPicker({
 						)}
 					</p>
 				) : (
-					rows.map((row) => {
-						const icon = row.plugin
-							? null
-							: row.server && getPresetIcon(row.server.agent, isDark);
-						return (
-							<CommandItem
-								key={row.key}
-								value={row.key}
-								disabled={row.kind === "unavailable"}
-								onSelect={() => {
-									if (row.kind === "available") {
-										onPick(
-											mcpServerChip(
-												row.server.name,
-												mcpServerToken(row.server, servers),
-												mcpServerIconUrl(
-													row.server.agent,
-													row.plugin?.name,
-													isDark,
-												),
+					rows.map((row) => (
+						<McpServerRow
+							key={row.key}
+							row={row}
+							onSelect={() => {
+								if (row.kind === "available") {
+									onPick(
+										mcpServerChip(
+											row.server.name,
+											mcpServerToken(row.server, servers),
+											mcpServerIconUrl(
+												row.server.agent,
+												row.plugin?.name,
+												isDark,
 											),
-										);
-									} else if (row.kind === "action") onAction(row);
-								}}
-								className="h-11 cursor-pointer gap-2.5 rounded-[10px] px-2"
-							>
-								{row.plugin ? (
-									<PluginIcon
-										className="size-4 rounded"
-										pluginName={row.plugin.name}
-									/>
-								) : icon ? (
-									<img alt="" className="size-4 shrink-0" src={icon} />
-								) : (
-									<span className="size-4 shrink-0" />
-								)}
-								<span className="min-w-0 flex-1">
-									<span className="block truncate text-[13px] text-foreground">
-										{row.name}
-									</span>
-									<span className="block truncate text-[11px] text-muted-foreground">
-										{subtitle(row)}
-									</span>
-								</span>
-								<span className="max-w-[45%] shrink-0 truncate text-[11px] text-muted-foreground">
-									{status(row)}
-								</span>
-							</CommandItem>
-						);
-					})
+										),
+									);
+								} else if (row.kind === "action") onAction(row);
+							}}
+						/>
+					))
 				)}
 			</CommandList>
 			<button

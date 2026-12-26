@@ -9805,6 +9805,9 @@ msgstr "Hoàn tất review"
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
 
+msgid "Finish signing in to {server} in your browser"
+msgstr "Hoàn tất đăng nhập {server} trong trình duyệt"
+
 msgid "Finished"
 msgstr "Đã xong"
 

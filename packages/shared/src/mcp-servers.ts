@@ -21,4 +21,6 @@ export interface McpServerEntry {
 	url?: string;
 	configPath: string;
 	state: McpServerState;
+	/** The running chat reported that the server waits for the user to sign in. */
+	needsSignIn?: boolean;
 }
