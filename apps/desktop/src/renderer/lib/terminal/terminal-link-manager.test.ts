@@ -2,10 +2,20 @@ import { describe, expect, it, mock } from "bun:test";
 import type { ILinkProvider, Terminal as XTerm } from "@xterm/xterm";
 import { TerminalLinkManager } from "./terminal-link-manager";
 
-function createMockTerminal({ hasSelection = false } = {}) {
+function createMockTerminal({
+	hasSelection = false,
+	mouseTrackingMode = "none",
+} = {}) {
 	const registeredProviders: ILinkProvider[] = [];
 	const disposedProviders: ILinkProvider[] = [];
+	const element = document.createElement("div");
+	const screen = document.createElement("div");
+	screen.className = "xterm-screen";
+	element.appendChild(screen);
 	const terminal = {
+		element,
+		modes: { mouseTrackingMode },
+		focus: () => {},
 		options: {
 			linkHandler: null,
 		},
@@ -26,7 +36,7 @@ function createMockTerminal({ hasSelection = false } = {}) {
 		hasSelection: () => hasSelection,
 	} as unknown as XTerm;
 
-	return { terminal, registeredProviders, disposedProviders };
+	return { terminal, element, screen, registeredProviders, disposedProviders };
 }
 
 describe("TerminalLinkManager", () => {
@@ -91,6 +101,42 @@ describe("TerminalLinkManager", () => {
 			range,
 		);
 		expect(onUrlClick).toHaveBeenCalledWith(modified, "https://example.com");
+	});
+
+	it("opens a link once when the program in the terminal reads the mouse", () => {
+		const { terminal, element, screen } = createMockTerminal({
+			mouseTrackingMode: "any",
+		});
+		const reportedToProgram = mock();
+		element.addEventListener("mousedown", reportedToProgram);
+		const onUrlClick = mock();
+		new TerminalLinkManager(terminal).setHandlers({
+			stat: async () => null,
+			onUrlClick,
+		});
+		screen.classList.add("xterm-cursor-pointer");
+		const range = { start: { x: 1, y: 1 }, end: { x: 20, y: 1 } };
+		const release = new MouseEvent("mouseup");
+
+		screen.dispatchEvent(
+			new MouseEvent("mousedown", { bubbles: true, metaKey: true }),
+		);
+		expect(reportedToProgram).not.toHaveBeenCalled();
+		terminal.options.linkHandler?.activate(
+			release,
+			"https://example.com",
+			range,
+		);
+		expect(onUrlClick).toHaveBeenCalledTimes(1);
+
+		screen.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		expect(reportedToProgram).toHaveBeenCalledTimes(1);
+		terminal.options.linkHandler?.activate(
+			release,
+			"https://example.com",
+			range,
+		);
+		expect(onUrlClick).toHaveBeenCalledTimes(1);
 	});
 
 	it("clears only the OSC link handler it installed", () => {
