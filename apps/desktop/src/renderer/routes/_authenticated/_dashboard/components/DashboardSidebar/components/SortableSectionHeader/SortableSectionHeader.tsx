@@ -2,7 +2,9 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLingui } from "@lingui/react/macro";
 import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useCallback, useEffect, useState } from "react";
+import { HiMiniPlus } from "react-icons/hi2";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";
 import { parseSidebarFolderKey } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
@@ -30,6 +32,7 @@ interface SortableSectionHeaderProps {
 	onDelete: (sectionId: string) => void;
 	onRename: (sectionId: string, name: string) => void;
 	onToggleCollapse: (sectionId: string) => void;
+	onNewWorkspace: (sectionId: string) => void;
 }
 
 export function SortableSectionHeader({
@@ -39,6 +42,7 @@ export function SortableSectionHeader({
 	onDelete,
 	onRename,
 	onToggleCollapse,
+	onNewWorkspace,
 }: SortableSectionHeaderProps) {
 	const { t } = useLingui();
 	const { isChildDragDisabled } = useDashboardSidebarDnd();
@@ -50,12 +54,19 @@ export function SortableSectionHeader({
 
 	const { setTagFolderHidden } = useUserPreferences();
 	const folderKey = parseSidebarFolderKey(section.id);
+	const isSessionsFolder = folderKey?.projectId === SESSIONS_TAG_SCOPE;
 	// Hiding is a per-project preference; the Sessions lane has no such
 	// setting, so its folders offer no hide action.
 	const onHide =
-		folderKey && folderKey.projectId !== SESSIONS_TAG_SCOPE
+		folderKey && !isSessionsFolder
 			? () => setTagFolderHidden(folderKey.projectId, folderKey.tag, true)
 			: undefined;
+	const startNewWorkspace = folderKey
+		? () => onNewWorkspace(section.id)
+		: undefined;
+	const newWorkspaceLabel = isSessionsFolder
+		? t({ message: "New session" })
+		: t({ message: "New workspace" });
 	const {
 		attributes,
 		listeners,
@@ -109,6 +120,8 @@ export function SortableSectionHeader({
 		>
 			<DashboardSidebarSectionContextMenu
 				color={section.color}
+				onNewWorkspace={startNewWorkspace}
+				createsSession={isSessionsFolder}
 				onRename={startRename}
 				onSetColor={(color) => setSectionColor(section.id, color)}
 				onDelete={() => onDelete(section.id)}
@@ -139,13 +152,36 @@ export function SortableSectionHeader({
 					indentation={indentation}
 					onToggleCollapse={() => onToggleCollapse(section.id)}
 					actions={
-						<DashboardSidebarSectionActionsDropdown
-							color={section.color}
-							onRename={startRename}
-							onSetColor={(color) => setSectionColor(section.id, color)}
-							onDelete={() => onDelete(section.id)}
-							onHide={onHide}
-						/>
+						<>
+							{startNewWorkspace ? (
+								<Tooltip delayDuration={500}>
+									<TooltipTrigger asChild>
+										<button
+											type="button"
+											onPointerDown={(event) => event.stopPropagation()}
+											onClick={startNewWorkspace}
+											onContextMenu={(event) => event.stopPropagation()}
+											aria-label={newWorkspaceLabel}
+											className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/80 transition-colors hover:bg-fill-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										>
+											<HiMiniPlus className="size-4" />
+										</button>
+									</TooltipTrigger>
+									<TooltipContent side="bottom">
+										{newWorkspaceLabel}
+									</TooltipContent>
+								</Tooltip>
+							) : null}
+							<DashboardSidebarSectionActionsDropdown
+								color={section.color}
+								onNewWorkspace={startNewWorkspace}
+								createsSession={isSessionsFolder}
+								onRename={startRename}
+								onSetColor={(color) => setSectionColor(section.id, color)}
+								onDelete={() => onDelete(section.id)}
+								onHide={onHide}
+							/>
+						</>
 					}
 					{...attributes}
 					{...listeners}

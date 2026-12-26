@@ -117,6 +117,7 @@ import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
 } from "./utils/planEnvironmentSetup";
+import { resolveLaunchFolderId } from "./utils/resolveLaunchFolderId";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
 	type LaunchProjectPick,
@@ -136,6 +137,8 @@ interface NewWorkspaceScreenProps {
 	preSelectedSession?: boolean;
 	/** Open targeting this host instead of the remembered one. */
 	preSelectedHostId?: string | null;
+	/** Sidebar group the new workspace is filed in. */
+	preSelectedFolderId?: string | null;
 }
 
 /**
@@ -147,6 +150,7 @@ export function NewWorkspaceScreen({
 	preSelectedProjectId,
 	preSelectedSession = false,
 	preSelectedHostId = null,
+	preSelectedFolderId = null,
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
 	const isParadevShell = useParadevShell();
@@ -822,6 +826,14 @@ export function NewWorkspaceScreen({
 		hostId,
 		isSession,
 		hostLaunchesChatWithEffort(launchHostInfo.data?.version),
+		resolveLaunchFolderId({
+			folderId: preSelectedFolderId,
+			projectId,
+			isSession,
+			cloud: isCloudHost
+				? { repository: cloudRepository, projects: cloudProjects }
+				: null,
+		}),
 	);
 
 	const submitBlocker = useMemo<string | null>(() => {

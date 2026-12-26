@@ -89,3 +89,31 @@ test("a handoff with a repository lets the pick follow it to another host", () =
 		selectedProjectRepository: "thinkfiveable/hours",
 	});
 });
+
+test("a group handoff names the group, and a project handoff names none", () => {
+	openNewWorkspace(v2, "project-a", undefined, undefined, "project-a:billing");
+	expect(navigate).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			search: {
+				projectId: "project-a",
+				host: undefined,
+				folder: "project-a:billing",
+			},
+		}),
+	);
+	openNewWorkspace(v2, "project-a");
+	expect(navigate).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			search: { projectId: "project-a", host: undefined, folder: undefined },
+		}),
+	);
+});
+
+test("a Sessions group handoff keeps the session and names the group", () => {
+	openNewSession(v2, "sessions:billing");
+	expect(navigate).toHaveBeenCalledWith(
+		expect.objectContaining({
+			search: { session: true, folder: "sessions:billing" },
+		}),
+	);
+});
