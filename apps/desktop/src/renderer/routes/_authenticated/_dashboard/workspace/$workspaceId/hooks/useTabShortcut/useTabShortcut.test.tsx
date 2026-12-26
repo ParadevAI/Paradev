@@ -25,6 +25,9 @@ function pressT() {
 }
 
 test("New Terminal records the pane focused before the shortcut moves focus", () => {
+	using _clock = spyOn(Date, "now").mockReturnValue(
+		Date.parse("2026-12-30T00:00:00Z"),
+	);
 	using track = spyOn(analytics, "track").mockImplementation(() => {});
 	const { getByRole } = render(
 		<div data-pane-kind="chat-v3">
@@ -49,6 +52,9 @@ test("New Terminal records the pane focused before the shortcut moves focus", ()
 });
 
 test("only the remapped shortcut fires and its keys stay private", () => {
+	using _clock = spyOn(Date, "now").mockReturnValue(
+		Date.parse("2027-01-12T23:59:59Z"),
+	);
 	using track = spyOn(analytics, "track").mockImplementation(() => {});
 	useHotkeyOverridesStore
 		.getState()
@@ -69,4 +75,17 @@ test("only the remapped shortcut fires and its keys stay private", () => {
 			},
 		],
 	]);
+});
+
+test("shortcuts keep working without tracking before and after the study", () => {
+	using clock = spyOn(Date, "now");
+	using track = spyOn(analytics, "track").mockImplementation(() => {});
+	const open = mock(() => {});
+	renderHook(() => useTabShortcut("NEW_GROUP", open));
+	clock.mockReturnValue(Date.parse("2026-12-29T23:59:59Z"));
+	pressT();
+	clock.mockReturnValue(Date.parse("2027-01-13T00:00:00Z"));
+	pressT();
+	expect(open).toHaveBeenCalledTimes(2);
+	expect(track).not.toHaveBeenCalled();
 });

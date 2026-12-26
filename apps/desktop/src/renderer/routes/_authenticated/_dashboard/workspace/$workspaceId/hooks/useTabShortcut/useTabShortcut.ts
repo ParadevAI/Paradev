@@ -1,5 +1,9 @@
 import { useHotkey, useHotkeyOverridesStore } from "renderer/hotkeys";
 import { track } from "renderer/lib/analytics";
+import {
+	isTabShortcutStudyActive,
+	TAB_SHORTCUT_EVENT,
+} from "renderer/lib/analytics/tabShortcut";
 
 function focusedPane() {
 	const kind = document.activeElement
@@ -17,11 +21,13 @@ export function useTabShortcut(
 	openTab: () => void,
 ) {
 	useHotkey(id, () => {
-		track("workspace_tab_shortcut_used", {
-			action: id === "NEW_CHAT" ? "new_chat" : "new_terminal",
-			focused_pane: focusedPane(),
-			is_default: !(id in useHotkeyOverridesStore.getState().overrides),
-		});
+		if (isTabShortcutStudyActive(Date.now())) {
+			track(TAB_SHORTCUT_EVENT, {
+				action: id === "NEW_CHAT" ? "new_chat" : "new_terminal",
+				focused_pane: focusedPane(),
+				is_default: !(id in useHotkeyOverridesStore.getState().overrides),
+			});
+		}
 		openTab();
 	});
 }
