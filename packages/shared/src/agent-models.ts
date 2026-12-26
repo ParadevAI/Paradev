@@ -1,3 +1,5 @@
+import semver from "semver";
+
 export * from "./model-catalog";
 
 import type {
@@ -70,6 +72,12 @@ export interface AgentModelSupport {
 	 * `VIBE_ACTIVE_MODEL`). Mutually exclusive with `modelFlag` in practice.
 	 */
 	modelEnv?: string;
+	/**
+	 * Semver range of the agent versions that accept `modelFlag`. When set,
+	 * `buildAgentModelArgs` sends the flag only to a version in this range, and
+	 * sends nothing when the version is unknown.
+	 */
+	modelFlagVersions?: string;
 	models: AgentModelOption[];
 	/** The model a launch runs when the user has not picked one. One of `models`. */
 	defaultModel: string;
@@ -349,6 +357,11 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		presetId: "opencode",
 		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
+		// OpenCode 2 rejects --model on its root command (anomalyco/opencode#56218),
+		// so only OpenCode 1 gets it. Revert when upstream restores the flag: drop
+		// this range, or widen it to start at the first release that has it, and
+		// remove the version probe in host-service `detectLaunchAgentVersion`.
+		modelFlagVersions: "<2",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which
 			// no longer lists the old `openai/gpt-5`. anthropic ids follow the
@@ -795,7 +808,9 @@ export function getAgentModelSupport(
 
 export function getAgentLaunchModelSupport(
 	presetId: string,
-): Pick<AgentModelSupport, "modelFlag" | "modelEnv"> | undefined {
+):
+	| Pick<AgentModelSupport, "modelFlag" | "modelEnv" | "modelFlagVersions">
+	| undefined {
 	// Released clients send the harness as a model for saved Polygraph rows.
 	if (presetId === "polygraph") return { modelFlag: "--agent" };
 	return getAgentModelSupport(presetId);
@@ -919,18 +934,26 @@ export function getAgentModelListing(
  * Argv tokens that select `model` for the given preset, e.g.
  * `["--model", "sonnet"]`. The id is sent as written, after any replacement
  * line: the agent decides if it exists. Returns `[]` for presets without a
- * model flag and for an unset model. When the preset's effort is a sibling
- * model id (cursor-agent), `effort` swaps that id in.
+ * model flag, for an unset model, and for an `agentVersion` outside the
+ * preset's `modelFlagVersions` (an unknown version counts as outside). When
+ * the preset's effort is a sibling model id (cursor-agent), `effort` swaps
+ * that id in.
  */
 export function buildAgentModelArgs(
 	presetId: string,
 	model: string | undefined,
 	effort?: string,
 	reported?: readonly CatalogEffort[],
+	agentVersion?: string,
 ): string[] {
 	if (!model || !isWellFormedOptionId(model)) return [];
 	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelFlag) return [];
+	if (
+		support.modelFlagVersions &&
+		!(agentVersion && semver.satisfies(agentVersion, support.modelFlagVersions))
+	)
+		return [];
 	const { modelId } = resolveModel(presetId, model);
 	const variant = !effort
 		? undefined

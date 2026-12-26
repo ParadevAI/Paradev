@@ -7,6 +7,7 @@ import {
 	agentCliUnsupported,
 	chatAgentCommand,
 	clearAgentCliCache,
+	detectAgentVersion,
 	resolveAgentCli,
 } from "./agentCli";
 
@@ -96,5 +97,40 @@ describe("resolveAgentCli", () => {
 		await expect(resolve()).rejects.toThrow("1.0.0 is installed");
 		install("2.1.0");
 		expect((await resolve()).version).toBe("2.1.0");
+	});
+});
+
+describe("detectAgentVersion", () => {
+	const dirs: string[] = [];
+	afterEach(() => {
+		clearAgentCliCache();
+		for (const dir of dirs.splice(0))
+			rmSync(dir, { recursive: true, force: true });
+	});
+
+	const install = (output: string) => {
+		const dir = mkdtempSync(join(tmpdir(), "agent-cli-"));
+		dirs.push(dir);
+		const binary = join(dir, "paradev-test-agent");
+		writeFileSync(binary, `#!/bin/sh\necho ${output}\n`);
+		chmodSync(binary, 0o755);
+		return dir;
+	};
+
+	it("reads the version the binary prints", async () => {
+		const dir = install("v2.6.7");
+		expect(await detectAgentVersion("paradev-test-agent", { PATH: dir })).toBe(
+			"2.6.7",
+		);
+	});
+
+	it("returns null when the binary is missing or prints no version", async () => {
+		expect(
+			await detectAgentVersion("paradev-test-agent", { PATH: tmpdir() }),
+		).toBeNull();
+		const dir = install("hello");
+		expect(await detectAgentVersion("paradev-test-agent", { PATH: dir })).toBe(
+			null,
+		);
 	});
 });

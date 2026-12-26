@@ -1,3 +1,8 @@
+import {
+	getBinDir,
+	getToolsBinDir,
+	withPathDirs,
+} from "@superset/agent-setup/paths";
 import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
 import { attachedFilesBlock } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
@@ -29,6 +34,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { trackAgentLaunched } from "../../../agent-launch-analytics";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
+import { detectAgentVersion } from "../../../chat-v3/agentCli";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
 import {
@@ -38,6 +44,10 @@ import {
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
+import {
+	getTerminalBaseEnv,
+	waitForTerminalBaseEnv,
+} from "../../../terminal/env";
 import { isRemoteUser } from "../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
@@ -411,9 +421,38 @@ function terminalEffort(
 	return undefined;
 }
 
+/**
+ * The installed version of an agent whose model flag only some versions accept,
+ * read from the same CLI a terminal would launch. Undefined when the agent has
+ * no such range, no model was picked, or the version cannot be read.
+ *
+ * Only OpenCode has such a range, because OpenCode 2 rejects --model on its
+ * root command (anomalyco/opencode#56218). Remove this function and the
+ * `agentVersion` argument of `buildTerminalAgentLaunch` when upstream restores
+ * the flag and no other agent has a `modelFlagVersions` range.
+ */
+export async function detectLaunchAgentVersion(
+	db: HostDb,
+	input: Pick<AgentRunInput, "agent" | "model">,
+): Promise<string | undefined> {
+	if (!input.model) return undefined;
+	const config = resolveHostAgentConfig(db, input.agent);
+	if (!config) return undefined;
+	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
+	if (!getAgentLaunchModelSupport(presetId)?.modelFlagVersions)
+		return undefined;
+	await waitForTerminalBaseEnv();
+	const env = withPathDirs(
+		{ ...getTerminalBaseEnv(), ...agentLaunchEnv(db, config) },
+		{ first: [getBinDir()], last: [getToolsBinDir()] },
+	);
+	return (await detectAgentVersion(config.command, env)) ?? undefined;
+}
+
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
+	agentVersion?: string,
 ): { fullCommand: string; label: string; config: ResolvedHostAgentConfig } {
 	const config = resolveHostAgentConfig(db, input.agent);
 	if (!config) {
@@ -467,6 +506,7 @@ export function buildTerminalAgentLaunch(
 		input.model,
 		effort,
 		reported,
+		agentVersion,
 	);
 	const effortArgs = buildAgentEffortArgs(launchPresetId, effort, reported);
 	const modeArgs = buildAgentModeArgs(launchPresetId, input.mode);
@@ -547,6 +587,7 @@ async function runTerminalAgent(
 	const { fullCommand, label, config } = buildTerminalAgentLaunch(
 		ctx.db,
 		input,
+		await detectLaunchAgentVersion(ctx.db, input),
 	);
 
 	const result = await createTerminalSessionInternal({
