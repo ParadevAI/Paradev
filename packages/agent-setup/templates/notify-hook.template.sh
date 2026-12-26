@@ -134,6 +134,14 @@ fi
 # a false completion notification.
 [ -z "$EVENT_TYPE" ] && exit 0
 
+# Muse checks its own work in a background run after the turn's Stop. That run
+# ends with this internal tool, whose PostToolUse carries the main session id
+# and would put the finished terminal back to working for good.
+if [ "$AGENT_ID" = "muse" ] && [ "$EVENT_TYPE" = "PostToolUse" ] \
+  && [ "$(json_field tool_name)" = "submit_reminder_decision" ]; then
+  exit 0
+fi
+
 DEBUG_HOOKS_ENABLED="0"
 if [ -n "$SUPERSET_DEBUG_HOOKS" ]; then
   case "$SUPERSET_DEBUG_HOOKS" in
