@@ -17,6 +17,8 @@ export type AcpHarness = {
 	upgrade?: string;
 	/** The agent's own mode id that a new chat starts in when it asks for none. */
 	startModeId?: string;
+	/** CLI flag that sets the permission mode at launch instead of sending ACP mode RPCs. */
+	modeFlag?: string;
 	/** The mark in front of an error the agent writes as its reply (see `AcpAdapterOptions`). */
 	failureReply?: RegExp;
 	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
@@ -25,6 +27,8 @@ export type AcpHarness = {
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
+	/** Probe to distinguish the real agent CLI from an unrelated binary of the same name. */
+	verify?: { args: string[]; match: RegExp };
 	/** Agent env the user's own environment can still override. */
 	envDefaults?: Record<string, string>;
 	note: string;
@@ -101,6 +105,19 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g opencode-ai@latest",
 		note: "1.15.5 verified: initialize reports OpenCode 1.15.5 and session/new returns a session with model options.",
 	},
+	"fx-acp": {
+		registryId: "fx",
+		binary: "fx",
+		args: ["acp"],
+		minVersion: "0.0.21",
+		install: "curl -fsSL https://fx.sh/setup.sh | bash",
+		upgrade: "fx upgrade",
+		startModeId: "full-access",
+		modeFlag: "--permission-mode",
+		protocolVersion: 1,
+		verify: { args: ["acp", "--help"], match: /ACP server/i },
+		note: "0.0.21 verified: `fx acp` is its own ACP server on protocol v1 and returns modes (ask, auto, full-access) plus provider, model, effort (thought_level), mode and fast config options, with session/load resume and token usage. `verify` rejects the unrelated `fx` JSON viewer CLI.",
+	},
 	"pi-acp": {
 		registryId: "pi-acp",
 		binary: "pi",
@@ -143,6 +160,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	agy: "agy-acp",
+	fx: "fx-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",

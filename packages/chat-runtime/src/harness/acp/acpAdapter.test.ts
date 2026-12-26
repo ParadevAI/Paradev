@@ -621,6 +621,7 @@ function startAdapter(
 		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
+		| "fixedMode"
 		| "shellPollMs"
 		| "backgroundDetailIntervalMs"
 		| "startupTimeoutMs"
@@ -7940,6 +7941,52 @@ describe("AcpAdapter config options", () => {
 			{ sessionId: "sess-1", configId: "fast", type: "boolean", value: false },
 		]);
 
+		await adapter.dispose();
+	});
+
+	it("never sends mode RPCs or exposes a mode picker when fixedMode is set", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "ask",
+			availableModes: [
+				{ id: "ask", name: "Ask" },
+				{ id: "full-access", name: "Full access" },
+			],
+		};
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "mode",
+				name: "Mode",
+				category: "mode",
+				type: "select",
+				currentValue: "ask",
+				options: [{ value: "ask", name: "Ask" }],
+			},
+		];
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{ modeId: "ask" },
+			{ fixedMode: true },
+		);
+		await flush(20);
+		const sessions = sessionsOf(events);
+		expect(sessions.some((s) => s.availableModes !== undefined)).toBe(false);
+		expect(sessions.some((s) => s.modeId === "ask")).toBe(true);
+		expect(
+			sessions.at(-1)?.configOptions?.some((o) => o.category === "mode"),
+		).toBe(false);
+		expect(await adapter.setMode("full-access")).toBe(false);
+		expect(await adapter.setConfigOption("mode", "full-access")).toBe(false);
+		expect(
+			agent.sent.some(
+				(f) =>
+					f.method === "session/set_mode" ||
+					f.method === "session/set_config_option",
+			),
+		).toBe(false);
 		await adapter.dispose();
 	});
 

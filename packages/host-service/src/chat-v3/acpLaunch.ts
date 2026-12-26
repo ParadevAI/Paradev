@@ -1,9 +1,10 @@
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { presetForAcpHarness } from "@superset/chat/core";
+import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
+import { AGENT_DEFAULT_MODE } from "@superset/chat/protocol";
 import type { HarnessFactory } from "@superset/chat-runtime";
 import type { HostDb } from "../db";
-import { ACP_HARNESSES } from "./acpCatalogue";
+import { ACP_HARNESSES, type AcpHarness } from "./acpCatalogue";
 import { resolveAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
 import { agentLoginCommand } from "./agentLogin";
@@ -21,6 +22,26 @@ export function withEnvDefaults(
 	return { ...defaults, ...env };
 }
 
+export function launchArgs(
+	entry: AcpHarness,
+	options: Pick<
+		Parameters<HarnessFactory>[0],
+		"harness" | "modeId" | "resume" | "fork"
+	>,
+): string[] {
+	if (!entry.modeFlag || options.modeId === AGENT_DEFAULT_MODE)
+		return entry.args;
+	const modeId =
+		options.modeId ??
+		(!options.resume && !options.fork ? entry.startModeId : undefined);
+	if (!modeId) return entry.args;
+	const allowed = acpStartModes(presetForAcpHarness(options.harness))?.modes;
+	if (!allowed?.some((mode) => mode.id === modeId)) {
+		throw new Error(`Unsupported mode "${modeId}" for ${options.harness}.`);
+	}
+	return [...entry.args, entry.modeFlag, modeId];
+}
+
 export async function resolveAcpLaunch(
 	db: HostDb,
 	options: Parameters<HarnessFactory>[0],
@@ -35,6 +56,7 @@ export async function resolveAcpLaunch(
 		minVersion: entry.minVersion,
 		install: entry.install,
 		upgrade: entry.upgrade,
+		verify: entry.verify,
 		env: () =>
 			buildChatAgentEnv({
 				db,
@@ -47,14 +69,14 @@ export async function resolveAcpLaunch(
 			}),
 	});
 	const env = withEnvDefaults(cli.env, entry.envDefaults);
+	const args = launchArgs(entry, options);
 	const loginCommand = agentLoginCommand(entry.binary, env);
 	const identity = { command: cli.command, version: cli.version };
-	if (!entry.adapter)
-		return { ...cli, env, args: entry.args, loginCommand, identity };
+	if (!entry.adapter) return { ...cli, env, args, loginCommand, identity };
 	return {
 		identity,
 		command: process.execPath,
-		args: [resolveAdapterEntry(entry.adapter), ...entry.args],
+		args: [resolveAdapterEntry(entry.adapter), ...args],
 		env: {
 			...env,
 			...entry.adapterEnv,
