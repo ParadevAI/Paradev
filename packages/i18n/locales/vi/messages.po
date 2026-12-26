@@ -20245,6 +20245,9 @@ msgstr "Hiển thị trên thanh bên"
 msgid "Show open items"
 msgstr "Chỉ hiện mục đang mở"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Hiện hoặc ẩn bảng hoạt động của không gian làm việc bên cạnh chat và terminal"
+
 msgid "Show original"
 msgstr "Xem bản gốc"
 
@@ -23151,6 +23154,9 @@ msgstr "Đổi chủ đề"
 
 msgid "Toggle value visibility"
 msgstr "Ẩn/hiện giá trị"
+
+msgid "Toggle Workspace Activity"
+msgstr "Bật/tắt hoạt động của không gian làm việc"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Bật/tắt thanh bên workspace"

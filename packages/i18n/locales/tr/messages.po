@@ -20245,6 +20245,9 @@ msgstr "Kenar çubuğunda göster"
 msgid "Show open items"
 msgstr "Açık öğeleri göster"
 
+msgid "Show or hide the workspace activity panel beside chats and terminals"
+msgstr "Sohbetlerin ve terminallerin yanındaki çalışma alanı etkinliği panelini göster veya gizle"
+
 msgid "Show original"
 msgstr "Özgün metni göster"
 
@@ -23151,6 +23154,9 @@ msgstr "Temayı değiştir"
 
 msgid "Toggle value visibility"
 msgstr "Değer görünürlüğünü aç/kapat"
+
+msgid "Toggle Workspace Activity"
+msgstr "Çalışma alanı etkinliğini aç/kapat"
 
 msgid "Toggle Workspaces Sidebar"
 msgstr "Çalışma alanları kenar çubuğunu aç/kapat"
