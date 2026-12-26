@@ -276,7 +276,7 @@ export const HotkeyClosedPaneReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
-			"[tabindex='-1']",
+			"[data-pane-kind='file']",
 		);
 		if (closing) await userEvent.click(closing);
 		await waitFor(() =>
@@ -288,7 +288,7 @@ export const HotkeyClosedPaneReturnsFocus: Story = {
 		);
 		const remaining = canvas
 			.getByText(DEV_LINE)
-			.closest<HTMLElement>("[tabindex='-1']");
+			.closest<HTMLElement>("[data-pane-kind='terminal']");
 		await waitFor(() =>
 			expect(remaining?.contains(document.activeElement)).toBe(true),
 		);

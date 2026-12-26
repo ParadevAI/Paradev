@@ -27,6 +27,7 @@ import {
 import { cycleActiveTab } from "../../utils/cycleActiveTab";
 import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
+import { useTabShortcut } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 
 export function useWorkspaceHotkeys({
@@ -80,7 +81,7 @@ export function useWorkspaceHotkeys({
 		return true;
 	};
 
-	useHotkey("NEW_GROUP", async () => {
+	useTabShortcut("NEW_GROUP", async () => {
 		if (replaceFocusedNewTab("terminal")) return;
 		await addTerminalTab();
 	});
