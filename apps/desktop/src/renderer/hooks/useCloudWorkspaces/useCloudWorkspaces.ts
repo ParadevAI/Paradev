@@ -10,7 +10,17 @@ import {
 	withCreatingCloudWorkspaces,
 } from "./utils/withCreatingCloudWorkspaces";
 
-export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
+export type CloudWorkspaceRow = Omit<
+	RouterOutputs["cloudWorkspace"]["list"][number],
+	| "provider"
+	| "providerSandboxId"
+	| "bootAgentCredentialDigest"
+	| "usageStopAt"
+	| "sandboxExpiresAt"
+	| "sandboxSessionId"
+	| "workspaceDrive"
+	| "version"
+>;
 
 const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
 
