@@ -42,6 +42,7 @@ export interface ReconcileAgentTabsInput {
 	terminals?: readonly ListedTerminalSession[];
 	presetFor: (harness: string) => string | null | undefined;
 	hiding: AgentTabHiding;
+	dataAtRead?: ReadonlyMap<string, ChatPaneData>;
 	shownFromStoredChats?: ReadonlySet<string>;
 	openedEmpty: boolean;
 }
@@ -56,6 +57,12 @@ interface PaneRef {
 	area: number;
 	tabId: string;
 	paneId: string;
+}
+
+interface ChatTitleUpdate {
+	area: number;
+	paneId: string;
+	data: ChatPaneData;
 }
 
 interface NewTab {
@@ -73,16 +80,17 @@ export function reconcileAgentTabs(
 	input: ReconcileAgentTabsInput,
 ): ReconcileAgentTabsResult {
 	const areas = [input.main, ...input.linked];
-	const removals = panesToRemove(input, areas);
+	const { removals, titles } = paneChanges(input, areas);
 	const kept = areas.map((layout, area) =>
-		withoutPanes(
+		applyPaneChanges(
 			layout,
 			removals.filter((ref) => ref.area === area),
+			titles.filter((update) => update.area === area),
 		),
 	);
 	const [keptMain, ...keptLinked] = kept as [Layout, ...Layout[]];
 	const newTabs = tabsToAdd(input, kept);
-	if (removals.length === 0 && newTabs.length === 0) {
+	if (removals.length === 0 && titles.length === 0 && newTabs.length === 0) {
 		return { main: input.main, linked: [...input.linked], changed: false };
 	}
 	return {
@@ -92,10 +100,7 @@ export function reconcileAgentTabs(
 	};
 }
 
-function panesToRemove(
-	input: ReconcileAgentTabsInput,
-	areas: readonly Layout[],
-): PaneRef[] {
+function paneChanges(input: ReconcileAgentTabsInput, areas: readonly Layout[]) {
 	const chatById = new Map(
 		(input.chats ?? []).map((chat) => [chat.sessionId, chat]),
 	);
@@ -121,6 +126,7 @@ function panesToRemove(
 	const shownSessions = new Set<string>();
 	const shownChatTerminals = new Set<string>();
 	const removals: PaneRef[] = [];
+	const titles: ChatTitleUpdate[] = [];
 	for (const { area, tab, pane } of panes) {
 		if (pane.kind !== "chat-v3") continue;
 		const { terminalId, sessionId } = paneClaimKeys(pane);
@@ -138,6 +144,17 @@ function panesToRemove(
 		}
 		shownSessions.add(sessionId);
 		if (terminalId) shownChatTerminals.add(terminalId);
+		const title = chatById.get(sessionId)?.title?.trim();
+		const data = pane.data as ChatPaneData;
+		const unchanged =
+			!input.dataAtRead || input.dataAtRead.get(pane.id) === data;
+		if (unchanged && title && title !== data.chatTitle) {
+			titles.push({
+				area,
+				paneId: pane.id,
+				data: { ...data, chatTitle: title },
+			});
+		}
 	}
 	const shownTerminals = new Set<string>();
 	for (const { area, tab, pane } of panes) {
@@ -154,7 +171,7 @@ function panesToRemove(
 		}
 		shownTerminals.add(terminalId);
 	}
-	return removals;
+	return { removals, titles };
 }
 
 function panesOldestTabFirst(areas: readonly Layout[]) {
@@ -263,7 +280,7 @@ function tabsToAdd(
 							? { sessionId: current.harnessSessionId }
 							: {}),
 					},
-					...(current.title ? { chatTitle: current.title } : {}),
+					...(current.title?.trim() ? { chatTitle: current.title.trim() } : {}),
 				} satisfies ChatPaneData,
 			},
 		});
@@ -285,11 +302,18 @@ function tabsToAdd(
 	return newTabs.sort((a, b) => a.at - b.at);
 }
 
-function withoutPanes(layout: Layout, refs: readonly PaneRef[]): Layout {
-	if (refs.length === 0) return layout;
+function applyPaneChanges(
+	layout: Layout,
+	refs: readonly PaneRef[],
+	titles: readonly ChatTitleUpdate[],
+): Layout {
+	if (refs.length === 0 && titles.length === 0) return layout;
 	const store = createWorkspaceStore<PaneViewerData>({ initialState: layout });
 	for (const { tabId, paneId } of refs) {
 		store.getState().closePane({ tabId, paneId, intent: "remove" });
+	}
+	for (const { paneId, data } of titles) {
+		store.getState().setPaneData({ paneId, data });
 	}
 	return snapshot(store.getState());
 }

@@ -27,7 +27,7 @@ export type AgentSessionApi = {
 export type AgentSessionClientOptions = {
 	sessionId: string;
 	api: AgentSessionApi;
-	/** Shown as the chat's title; agent sessions have no title of their own. */
+	/** The agent label to show until the session has a title. */
 	title?: string;
 	fetch?: typeof fetch;
 	createWebSocket?: (url: string) => WebSocket;
@@ -147,7 +147,7 @@ export function createAgentSessionClient(
 					harnessSessionId: null,
 					epoch: head.cursor?.epoch ?? "",
 					status: head.session?.status ?? "idle",
-					title: options.title ?? null,
+					title: head.session?.title?.trim() || options.title || null,
 					queuedCount: 0,
 					updatedAt: head.updatedAt ?? now(),
 					closedAt: null,
