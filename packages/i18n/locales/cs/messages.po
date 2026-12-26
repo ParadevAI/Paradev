@@ -12213,6 +12213,12 @@ msgstr "{slug} propojeno s pracovním prostorem"
 msgid "Linking..."
 msgstr "Propojování..."
 
+msgid "Linux installation guide"
+msgstr "Průvodce instalací v Linuxu"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Průvodce instalací v Linuxu (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev nemohl přenést některé vaše projekty nebo pracovní prostor
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev nedokázal dokončit přihlášení. Zkuste to prosím znovu."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev nemohl zkontrolovat APT a zkusí to znovu za pět minut. Pokud jste balíček .deb nainstalovali ručně, můžete si stáhnout nejnovější verzi."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 
@@ -18758,6 +18767,9 @@ msgstr "Změněny řádky"
 
 msgid "Rows per page"
 msgstr "Řádků na stránku"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Pokud nepřidáte repozitář Paradev, musíte balíčky RPM aktualizovat ručně."
 
 msgid "Run"
 msgstr "Spustit"
@@ -24095,6 +24107,9 @@ msgstr "Používat přepis řeči a funkce push-to-talk."
 msgid "Use your ChatGPT plan."
 msgstr "Použijte svůj plán ChatGPT."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "K aktualizaci aplikace Paradev použijte správce balíčků svého systému."
+
 msgid "Used"
 msgstr "Využito"
 
@@ -25401,6 +25416,9 @@ msgstr "Vaše vlastní účty. Integrace vaší organizace umožňují Paradevu 
 
 msgid "your own install"
 msgstr "vaše vlastní instalace"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Správce balíčků pozastavil aktualizace aplikace Paradev. Až pozastavení skončí, znovu vyhledejte aktualizace."
 
 msgid "Your Paradev access"
 msgstr "Váš přístup k Paradev"

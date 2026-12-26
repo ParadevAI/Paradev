@@ -12207,6 +12207,12 @@ msgstr "{slug} прив'язано до робочого простору"
 msgid "Linking..."
 msgstr "Прив’язування..."
 
+msgid "Linux installation guide"
+msgstr "Посібник зі встановлення в Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Посібник зі встановлення в Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15960,6 +15966,9 @@ msgstr "Paradev не вдалося перенести деякі ваші пр�
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev не вдалося завершити вхід. Спробуйте ще раз."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Не вдалося отримати дані від APT. Наступна спроба через п’ять хвилин. Якщо ви встановили пакет .deb вручну, можете завантажити найновішу версію."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 
@@ -18752,6 +18761,9 @@ msgstr "Змінені рядки"
 
 msgid "Rows per page"
 msgstr "Рядків на сторінці"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Якщо не додати репозиторій Paradev, пакунки RPM доведеться оновлювати вручну."
 
 msgid "Run"
 msgstr "Запустити"
@@ -24089,6 +24101,9 @@ msgstr "Використовуйте голосове розшифрування
 msgid "Use your ChatGPT plan."
 msgstr "Використовуйте свій план ChatGPT."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Щоб оновити Paradev, скористайтеся системним менеджером пакунків."
+
 msgid "Used"
 msgstr "Використано"
 
@@ -25395,6 +25410,9 @@ msgstr "Ваші власні облікові записи. Інтеграці�
 
 msgid "your own install"
 msgstr "ваше власне встановлення"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Менеджер пакунків заблокував оновлення Paradev. Перевірте наявність оновлень ще раз після зняття блокування."
 
 msgid "Your Paradev access"
 msgstr "Ваш доступ до Paradev"

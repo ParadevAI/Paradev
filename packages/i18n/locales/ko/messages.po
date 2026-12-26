@@ -12213,6 +12213,12 @@ msgstr "{slug}을(를) 워크스페이스에 연결했습니다"
 msgid "Linking..."
 msgstr "연결 중..."
 
+msgid "Linux installation guide"
+msgstr "Linux 설치 가이드"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux 설치 가이드 (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev가 일부 v1 프로젝트 또는 워크스페이스를 옮기지
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev가 로그인을 완료하지 못했습니다. 다시 시도해 주세요."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev에서 APT를 확인하지 못했습니다. 5분 후에 다시 시도합니다. .deb 패키지를 직접 설치한 경우 최신 버전을 다운로드할 수 있습니다."
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "행 변경됨"
 
 msgid "Rows per page"
 msgstr "페이지당 행 수"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Paradev 저장소를 추가하지 않으면 RPM 패키지를 수동으로 업데이트해야 합니다."
 
 msgid "Run"
 msgstr "실행"
@@ -24095,6 +24107,9 @@ msgstr "음성 받아쓰기와 푸시 투 토크 기능을 사용합니다."
 msgid "Use your ChatGPT plan."
 msgstr "ChatGPT 요금제를 사용합니다."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "시스템 패키지 관리자를 사용하여 Paradev를 업데이트하세요."
+
 msgid "Used"
 msgstr "사용됨"
 
@@ -25401,6 +25416,9 @@ msgstr "본인의 계정입니다. 조직의 통합은 Paradev가 해당 도구�
 
 msgid "your own install"
 msgstr "직접 설치한 버전"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "패키지 관리자가 Paradev 업데이트를 보류했습니다. 보류가 해제되면 업데이트를 다시 확인하세요."
 
 msgid "Your Paradev access"
 msgstr "내 Paradev 액세스 권한"

@@ -12213,6 +12213,12 @@ msgstr "已将{slug}关联到工作区"
 msgid "Linking..."
 msgstr "正在关联..."
 
+msgid "Linux installation guide"
+msgstr "Linux 安装指南"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux 安装指南（APT、RPM、Arch、Omarchy、NixOS）"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev 无法迁移你的部分 v1 项目或工作区。打开导入器
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev无法完成登录。请重试。"
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev 无法查询 APT，将在五分钟后重试。如果你是手动安装的 .deb 软件包，可以下载最新版本。"
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "行有变更"
 
 msgid "Rows per page"
 msgstr "每页行数"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "如果未添加 Paradev 软件仓库，则需要手动更新 RPM 软件包。"
 
 msgid "Run"
 msgstr "运行"
@@ -24095,6 +24107,9 @@ msgstr "使用语音转写和按住说话功能。"
 msgid "Use your ChatGPT plan."
 msgstr "使用你的 ChatGPT 套餐。"
 
+msgid "Use your system package manager to update Paradev."
+msgstr "请使用系统软件包管理器更新 Paradev。"
+
 msgid "Used"
 msgstr "已使用"
 
@@ -25401,6 +25416,9 @@ msgstr "你自己的账户。组织的集成让 Paradev 访问其工具；连接
 
 msgid "your own install"
 msgstr "你自己安装的版本"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "软件包管理器已暂停更新 Paradev。解除限制后，请重新检查更新。"
 
 msgid "Your Paradev access"
 msgstr "你的 Paradev 访问权限"

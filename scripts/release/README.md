@@ -79,6 +79,10 @@ auto-updater reads. Publishing (either way) also triggers
 `release-cli-lockstep.yml`, which tags `cli-v<version>` and ships the matching
 standalone CLI — no manual CLI step.
 
+Linux repository updates need a separate manual promotion. Keep the successful
+desktop release run ID and follow the [Linux operator guide](../linux-repositories/README.md#verify-and-promote-a-release).
+The Linux workflow defaults to a dry run.
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on

@@ -7,6 +7,7 @@ export const Platform = {
 	MacIntel: "mac-intel",
 	Windows: "windows",
 	Linux: "linux",
+	LinuxArm64: "linux-arm64",
 	Mobile: "mobile",
 	Unknown: "unknown",
 } as const;
@@ -22,7 +23,7 @@ export const ArchSource = {
 	ClientHint: "client-hint",
 	/** Browser exposes no architecture signal (Safari, Firefox). */
 	Default: "default",
-	/** Not a Mac, so no architecture was resolved. */
+	/** Not a Mac. */
 	NotMac: "not-mac",
 } as const;
 
@@ -36,7 +37,7 @@ export interface PlatformInfo {
 interface UserAgentData {
 	getHighEntropyValues?: (
 		hints: string[],
-	) => Promise<{ architecture?: string }>;
+	) => Promise<{ architecture?: string; bitness?: string }>;
 }
 
 function userAgentData(): UserAgentData | undefined {
@@ -108,6 +109,27 @@ export function isIPad(userAgent: string, maxTouchPoints = 0): boolean {
 	);
 }
 
+async function detectLinuxPlatform(userAgent: string): Promise<Platform> {
+	// Chromium's reduced Linux user agent can report x86_64 on ARM.
+	try {
+		const hints = await userAgentData()?.getHighEntropyValues?.([
+			"architecture",
+			"bitness",
+		]);
+		if (
+			/^(arm64|aarch64)$/i.test(hints?.architecture ?? "") ||
+			(hints?.architecture === "arm" && hints.bitness === "64")
+		) {
+			return Platform.LinuxArm64;
+		}
+	} catch {
+		// Some browsers block high-entropy hints.
+	}
+	return /arm64|aarch64/i.test(userAgent)
+		? Platform.LinuxArm64
+		: Platform.Linux;
+}
+
 /**
  * Resolves the visitor's platform from the user agent plus, on a Mac, the best
  * available architecture signal. Exported so the arch rules can be tested
@@ -136,7 +158,10 @@ export async function detectPlatform(): Promise<PlatformInfo> {
 		return { platform: Platform.Windows, archSource: ArchSource.NotMac };
 	}
 	if (/linux|x11/i.test(userAgent)) {
-		return { platform: Platform.Linux, archSource: ArchSource.NotMac };
+		return {
+			platform: await detectLinuxPlatform(userAgent),
+			archSource: ArchSource.NotMac,
+		};
 	}
 	return { platform: Platform.Unknown, archSource: ArchSource.NotMac };
 }
@@ -145,6 +170,10 @@ export function isMacPlatform(platform: Platform): boolean {
 	return (
 		platform === Platform.MacAppleSilicon || platform === Platform.MacIntel
 	);
+}
+
+export function isLinuxPlatform(platform: Platform): boolean {
+	return platform === Platform.Linux || platform === Platform.LinuxArm64;
 }
 
 const DEFAULT_PLATFORM: PlatformInfo = {

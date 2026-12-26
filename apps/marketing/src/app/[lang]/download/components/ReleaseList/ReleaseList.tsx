@@ -2,7 +2,7 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatNumber } from "@superset/i18n/format";
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY, LINUX_INSTALL_GUIDE_URL } from "@superset/shared/constants";
 import { FaApple, FaLinux, FaWindows } from "react-icons/fa";
 import {
 	HiMiniArrowDownTray,
@@ -133,6 +133,25 @@ export function ReleaseList({ releases }: ReleaseListProps) {
 													</li>
 												))}
 											</ul>
+											{platform.assets.some(({ key }) =>
+												key.startsWith("linux-rpm-"),
+											) && (
+												<p className="mt-3 text-muted-foreground text-sm">
+													<Trans>
+														RPM packages require manual updates unless you add
+														the Paradev repository.
+													</Trans>{" "}
+													<a
+														href={LINUX_INSTALL_GUIDE_URL}
+														className="text-brand underline underline-offset-2 hover:text-brand-light"
+													>
+														<Trans>
+															Linux installation guide (APT, RPM, Arch, Omarchy,
+															NixOS)
+														</Trans>
+													</a>
+												</p>
+											)}
 										</div>
 									);
 								})}

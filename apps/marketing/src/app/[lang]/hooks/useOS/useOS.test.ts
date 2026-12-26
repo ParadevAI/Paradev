@@ -15,6 +15,7 @@ interface StubOptions {
 	maxTouchPoints?: number;
 	/** Omit to stub a browser with no userAgentData (Safari, Firefox). */
 	architecture?: string;
+	bitness?: string;
 	hasUserAgentData?: boolean;
 	rejects?: boolean;
 }
@@ -23,6 +24,7 @@ function stubNavigator({
 	userAgent = MAC_UA,
 	maxTouchPoints = 0,
 	architecture,
+	bitness,
 	hasUserAgentData = true,
 	rejects = false,
 }: StubOptions) {
@@ -31,7 +33,7 @@ function stubNavigator({
 		nav.userAgentData = {
 			getHighEntropyValues: async () => {
 				if (rejects) throw new Error("blocked by the browser");
-				return { architecture };
+				return { architecture, bitness };
 			},
 		};
 	}
@@ -124,6 +126,8 @@ describe("operating system detection", () => {
 			Platform.Windows,
 		],
 		["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36", Platform.Linux],
+		["Mozilla/5.0 (X11; Linux aarch64) Firefox/145.0", Platform.LinuxArm64],
+		["Mozilla/5.0 (Linux; Android 16; arm64)", Platform.Mobile],
 		[
 			"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
 			Platform.Mobile,
@@ -133,6 +137,15 @@ describe("operating system detection", () => {
 		const result = await resolve({ userAgent, hasUserAgentData: false });
 		expect(result.platform).toBe(expected);
 		expect(result.archSource).toBe(ArchSource.NotMac);
+	});
+
+	test("uses architecture and bitness hints when Chromium masks Linux ARM64", async () => {
+		const result = await resolve({
+			userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/152.0.0.0",
+			architecture: "arm",
+			bitness: "64",
+		});
+		expect(result.platform).toBe(Platform.LinuxArm64);
 	});
 
 	test("an iPad reporting Mac OS X is treated as mobile, not a Mac", async () => {

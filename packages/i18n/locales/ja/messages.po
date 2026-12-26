@@ -12213,6 +12213,12 @@ msgstr "{slug}をワークスペースにリンクしました"
 msgid "Linking..."
 msgstr "リンク中..."
 
+msgid "Linux installation guide"
+msgstr "Linux インストールガイド"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux インストールガイド（APT、RPM、Arch、Omarchy、NixOS）"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev は一部の v1 プロジェクトまたはワークスペース
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradevはサインインを完了できませんでした。もう一度お試しください。"
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev は APT への問い合わせに失敗しました。5 分後に再試行します。.deb パッケージを手動でインストールした場合は、最新版をダウンロードできます。"
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "行の変更"
 
 msgid "Rows per page"
 msgstr "1 ページの行数"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Paradev リポジトリを追加しない場合、RPM パッケージを手動で更新する必要があります。"
 
 msgid "Run"
 msgstr "実行"
@@ -24095,6 +24107,9 @@ msgstr "音声文字起こしとプッシュトゥトーク機能を使用しま
 msgid "Use your ChatGPT plan."
 msgstr "ChatGPTのプランを使用します。"
 
+msgid "Use your system package manager to update Paradev."
+msgstr "システムのパッケージマネージャーを使って Paradev を更新してください。"
+
 msgid "Used"
 msgstr "使用済み"
 
@@ -25401,6 +25416,9 @@ msgstr "あなた自身のアカウントです。組織の連携は Paradev が
 
 msgid "your own install"
 msgstr "自分でインストールしたもの"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "パッケージマネージャーで Paradev の更新が保留されています。保留が解除されたら、もう一度更新を確認してください。"
 
 msgid "Your Paradev access"
 msgstr "あなたの Paradev アクセス"

@@ -12213,6 +12213,12 @@ msgstr "{slug} çalışma alanına bağlandı"
 msgid "Linking..."
 msgstr "Bağlanıyor..."
 
+msgid "Linux installation guide"
+msgstr "Linux kurulum kılavuzu"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux kurulum kılavuzu (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev bazı v1 projelerinizi veya çalışma alanlarınızı aktaramad
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev oturum açmayı tamamlayamadı. Lütfen yeniden deneyin."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev, APT’yi sorgulayamadı. Beş dakika sonra yeniden deneyecek. .deb paketini elle yüklediyseniz en son sürümü indirebilirsiniz."
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "Satırlar değişti"
 
 msgid "Rows per page"
 msgstr "Sayfa başına satır"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Paradev deposunu eklemezseniz RPM paketlerini elle güncellemeniz gerekir."
 
 msgid "Run"
 msgstr "Çalıştır"
@@ -24095,6 +24107,9 @@ msgstr "Sesli yazıya dökme ve bas-konuş özelliklerini kullanın."
 msgid "Use your ChatGPT plan."
 msgstr "ChatGPT planınızı kullanın."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Paradev’i güncellemek için sisteminizin paket yöneticisini kullanın."
+
 msgid "Used"
 msgstr "Kullanılan"
 
@@ -25401,6 +25416,9 @@ msgstr "Kendi hesapların. Organizasyonunun entegrasyonları Paradev'in araçlar
 
 msgid "your own install"
 msgstr "kendi kurulumunuz"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Paket yöneticiniz Paradev güncellemelerini askıya aldı. Kısıtlama kaldırıldıktan sonra güncellemeleri tekrar kontrol edin."
 
 msgid "Your Paradev access"
 msgstr "Paradev erişiminiz"

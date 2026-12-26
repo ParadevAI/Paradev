@@ -3,12 +3,22 @@ import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
 import * as Sentry from "@sentry/electron/main";
 import { i18n } from "@superset/i18n";
-import { app, dialog, autoUpdater as nativeUpdater } from "electron";
+import { COMPANY, LINUX_INSTALL_GUIDE_URL } from "@superset/shared/constants";
+import { app, dialog, autoUpdater as nativeUpdater, shell } from "electron";
 import log from "electron-log/main";
-import { autoUpdater, type UpdateCheckResult } from "electron-updater";
+import {
+	AppImageUpdater,
+	autoUpdater as defaultUpdater,
+	type UpdateCheckResult,
+} from "electron-updater";
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
+import {
+	getDebInstallStatus,
+	isAptManaged,
+	linuxInstall,
+} from "main/lib/linux-install";
 import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
 import {
 	isEnvironmentUpdateError,
@@ -57,6 +67,8 @@ async function clearCachedUpdate(reason: string): Promise<void> {
 }
 
 const UPDATE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 4; // 4 hours
+const APT_RETRY_INTERVAL_MS = 5 * 60 * 1000;
+const UPDATE_CONFIRMATION_GRACE_MS = 10_000;
 const INSTALL_TIME_CHECK_TIMEOUT_MS = 2000;
 // The message electron-updater attaches to the `error` event of a failed check.
 const FEED_READ_ERROR_PREFIX = "Cannot check for updates";
@@ -74,6 +86,20 @@ function isPrereleaseBuild(): boolean {
 
 const IS_PRERELEASE = isPrereleaseBuild();
 const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+interface PendingAptCheck {
+	request?: () => void;
+	retry?: NodeJS.Timeout;
+}
+let pendingApt: PendingAptCheck | undefined =
+	linuxInstall?.updateSource === "deb" ? {} : undefined;
+let usesSystemUpdates =
+	linuxInstall?.updateSource === "system" ||
+	linuxInstall?.updateSource === "rpm";
+// electron-builder can leave the deb marker in the shared AppImage staging tree.
+const autoUpdater =
+	linuxInstall?.updateSource === "appimage"
+		? new AppImageUpdater()
+		: defaultUpdater;
 
 // Use explicit feed URLs to ensure we always fetch platform-specific manifests
 // (for example latest-mac.yml and latest-linux.yml) from the correct release.
@@ -246,6 +272,26 @@ async function installUnlessSuperseded(): Promise<void> {
 		isInstalling = false;
 		return;
 	}
+	if (linuxInstall?.updateSource === "deb") {
+		const status = await getDebInstallStatus(app.getVersion());
+		if (status !== "ready") {
+			isInstalling = false;
+			if (status === "unknown") {
+				log.warn(
+					"[auto-updater] Could not confirm deb ownership before install",
+				);
+				emitStatus(AUTO_UPDATE_STATUS.ERROR);
+				return;
+			}
+			if (status === "system") {
+				autoUpdater.autoInstallOnAppQuit = false;
+				usesSystemUpdates = true;
+			}
+			emitStatus(AUTO_UPDATE_STATUS.IDLE);
+			showSystemUpdateDialog(status);
+			return;
+		}
+	}
 	setSkipQuitConfirmation();
 	if (isSquirrelStaging) {
 		isInstallPendingOnSquirrel = true;
@@ -326,10 +372,74 @@ function showUpdateStagedDialog(): void {
 	});
 }
 
+function showLinuxUpdateLink(
+	message: string,
+	label: string,
+	url: string,
+): void {
+	void dialog
+		.showMessageBox({
+			type: "info",
+			title: i18n._(msg({ message: "Updates" })),
+			message,
+			buttons: [label, i18n._(msg({ message: "Close" }))],
+			defaultId: 1,
+			cancelId: 1,
+		})
+		.then(({ response }) => {
+			if (response === 0) return shell.openExternal(url);
+		})
+		.catch((error) =>
+			log.error("[auto-updater] Cannot open the Linux update link", error),
+		);
+}
+
+function showSystemUpdateDialog(reason: "held" | "system" = "system"): void {
+	let message: string;
+	if (reason === "held") {
+		message = i18n._(
+			msg({
+				message:
+					"Your package manager has put Paradev updates on hold. Check again after the hold is lifted.",
+			}),
+		);
+	} else if (linuxInstall?.updateSource === "rpm") {
+		message = i18n._(
+			msg({
+				message:
+					"RPM packages require manual updates unless you add the Paradev repository.",
+			}),
+		);
+	} else {
+		message = i18n._(
+			msg({
+				message: "Use your system package manager to update Paradev.",
+			}),
+		);
+	}
+	showLinuxUpdateLink(
+		message,
+		i18n._(msg({ message: "Linux installation guide" })),
+		LINUX_INSTALL_GUIDE_URL,
+	);
+}
+
+function handlePackageUpdateCheck(request: () => void): boolean {
+	if (pendingApt) {
+		pendingApt.request = request;
+		if (pendingApt.retry) probeApt(pendingApt);
+		return true;
+	}
+	if (!usesSystemUpdates) return false;
+	showSystemUpdateDialog();
+	return true;
+}
+
 export function checkForUpdates(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
+	if (handlePackageUpdateCheck(checkForUpdates)) return;
 	if (isUpdateCheckDisabledByEnvironment()) {
 		log.info(
 			"[auto-updater] Check skipped: DISABLE_UPDATE_CHECK is set in the environment",
@@ -364,6 +474,7 @@ export function checkForUpdates(): void {
 }
 
 export function checkForUpdatesInteractive(): void {
+	if (handlePackageUpdateCheck(checkForUpdatesInteractive)) return;
 	if (env.NODE_ENV === "development") {
 		dialog.showMessageBox({
 			type: "info",
@@ -471,20 +582,18 @@ export function checkForUpdatesInteractive(): void {
 			}
 			log.error("[auto-updater] Failed to check for updates:", error);
 			emitStatus(AUTO_UPDATE_STATUS.ERROR, undefined, error.message);
-			dialog.showMessageBox({
-				type: "error",
-				title: i18n._(
-					msg({
-						message: "Update Error",
-					}),
-				),
-				message: i18n._(
-					msg({
-						message: "Failed to check for updates. Please try again later.",
-					}),
-				),
-			});
+			showUpdateCheckError();
 		});
+}
+
+function showUpdateCheckError(): void {
+	void dialog.showMessageBox({
+		type: "error",
+		title: i18n._(msg({ message: "Update Error" })),
+		message: i18n._(
+			msg({ message: "Failed to check for updates. Please try again later." }),
+		),
+	});
 }
 
 const SIMULATED_VERSION = "99.0.0-test";
@@ -543,6 +652,61 @@ export function setupAutoUpdater(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
 		return;
 	}
+	if (pendingApt) {
+		probeApt(pendingApt);
+		return;
+	}
+	startAutoUpdater();
+}
+
+function probeApt(pending: PendingAptCheck): void {
+	clearTimeout(pending.retry);
+	pending.retry = undefined;
+	void isAptManaged(IS_PRERELEASE)
+		.then((managed) => {
+			const request = pending.request;
+			pending.request = undefined;
+			if (managed === undefined) {
+				log.warn("[auto-updater] APT check failed, will retry");
+				pending.retry = setTimeout(
+					() => probeApt(pending),
+					APT_RETRY_INTERVAL_MS,
+				).unref();
+				if (request) {
+					showLinuxUpdateLink(
+						i18n._(
+							msg({
+								message:
+									"Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version.",
+							}),
+						),
+						i18n._(msg({ message: "Download from GitHub" })),
+						`${COMPANY.GITHUB_URL}/releases/${IS_PRERELEASE ? "tag/desktop-canary" : "latest"}`,
+					);
+				}
+				return;
+			}
+			pendingApt = undefined;
+			usesSystemUpdates = managed;
+			startAutoUpdater(request);
+		})
+		.catch((error) =>
+			log.error("[auto-updater] Cannot start deb updater", error),
+		);
+}
+
+function startAutoUpdater(request?: () => void): void {
+	const justUpdated = reportInstalledVersion();
+	if (usesSystemUpdates) {
+		if (justUpdated) {
+			setTimeout(() => {
+				if (currentStatus === AUTO_UPDATE_STATUS.UPDATED)
+					emitStatus(AUTO_UPDATE_STATUS.IDLE);
+			}, UPDATE_CONFIRMATION_GRACE_MS).unref();
+		}
+		if (request) showSystemUpdateDialog();
+		return;
+	}
 
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
@@ -554,6 +718,23 @@ export function setupAutoUpdater(): void {
 
 	autoUpdater.autoDownload = true;
 	autoUpdater.autoInstallOnAppQuit = true;
+	if (linuxInstall?.updateSource === "deb") {
+		// A forced exit skips will-quit. Only allow the library's quit handler
+		// to install after rechecking the package on an orderly shutdown.
+		let approved = false;
+		app.once("will-quit", (event) => {
+			if (!stagedVersion || isInstalling || !autoUpdater.autoInstallOnAppQuit)
+				return;
+			event.preventDefault();
+			void getDebInstallStatus(app.getVersion()).then((status) => {
+				approved = status === "ready";
+				app.quit();
+			});
+		});
+		app.once("quit", () => {
+			autoUpdater.autoInstallOnAppQuit &&= approved;
+		});
+	}
 	autoUpdater.disableDifferentialDownload = true;
 
 	// Allow downgrade for prerelease builds so users can switch back to stable
@@ -681,8 +862,34 @@ export function setupAutoUpdater(): void {
 		});
 	}
 
-	// If the version changed since the last launch, an update was just
-	// installed — surface a transient confirmation before the first check.
+	const interval = setInterval(() => {
+		if (!usesSystemUpdates) checkForUpdates();
+	}, UPDATE_CHECK_INTERVAL_MS);
+	interval.unref();
+	if (request) {
+		request();
+		return;
+	}
+
+	// Delay the first check when just updated so the confirmation isn't
+	// immediately overwritten by CHECKING before the renderer sees it.
+	const firstCheckDelayMs = justUpdated ? UPDATE_CONFIRMATION_GRACE_MS : 0;
+	const startChecks = () => {
+		setTimeout(checkForUpdates, firstCheckDelayMs);
+	};
+	if (app.isReady()) {
+		startChecks();
+	} else {
+		app
+			.whenReady()
+			.then(startChecks)
+			.catch((error) => {
+				log.error("[auto-updater] Failed to start update checks:", error);
+			});
+	}
+}
+
+function reportInstalledVersion(): boolean {
 	const lastRunVersion = appState.data.lastRunVersion;
 	const currentAppVersion = app.getVersion();
 	const justUpdated = !!lastRunVersion && lastRunVersion !== currentAppVersion;
@@ -698,24 +905,5 @@ export function setupAutoUpdater(): void {
 			log.error("[auto-updater] Failed to persist lastRunVersion:", error);
 		});
 	}
-
-	const interval = setInterval(checkForUpdates, UPDATE_CHECK_INTERVAL_MS);
-	interval.unref();
-
-	// Delay the first check when just updated so the confirmation isn't
-	// immediately overwritten by CHECKING before the renderer sees it.
-	const firstCheckDelayMs = justUpdated ? 10_000 : 0;
-	const startChecks = () => {
-		setTimeout(checkForUpdates, firstCheckDelayMs);
-	};
-	if (app.isReady()) {
-		startChecks();
-	} else {
-		app
-			.whenReady()
-			.then(startChecks)
-			.catch((error) => {
-				log.error("[auto-updater] Failed to start update checks:", error);
-			});
-	}
+	return justUpdated;
 }

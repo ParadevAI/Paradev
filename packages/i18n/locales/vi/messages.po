@@ -12213,6 +12213,12 @@ msgstr "Đã liên kết {slug} với workspace"
 msgid "Linking..."
 msgstr "Đang liên kết..."
 
+msgid "Linux installation guide"
+msgstr "Hướng dẫn cài đặt trên Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Hướng dẫn cài đặt trên Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev không thể chuyển một số dự án hoặc workspace v1 c�
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev không hoàn tất được việc đăng nhập. Vui lòng thử lại."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev không thể kiểm tra APT và sẽ thử lại sau năm phút. Nếu đã cài đặt gói .deb theo cách thủ công, bạn có thể tải phiên bản mới nhất xuống."
+
 msgid "Paradev CPU"
 msgstr "CPU của Paradev"
 
@@ -18758,6 +18767,9 @@ msgstr "Hàng thay đổi"
 
 msgid "Rows per page"
 msgstr "Số hàng mỗi trang"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Nếu không thêm kho lưu trữ Paradev, bạn phải cập nhật các gói RPM theo cách thủ công."
 
 msgid "Run"
 msgstr "Chạy"
@@ -24095,6 +24107,9 @@ msgstr "Dùng tính năng chuyển giọng nói thành văn bản và nhấn đ�
 msgid "Use your ChatGPT plan."
 msgstr "Dùng gói ChatGPT của bạn."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Dùng trình quản lý gói của hệ thống để cập nhật Paradev."
+
 msgid "Used"
 msgstr "Đã dùng"
 
@@ -25401,6 +25416,9 @@ msgstr "Tài khoản của riêng bạn. Các tích hợp của tổ chức giú
 
 msgid "your own install"
 msgstr "bản cài đặt của bạn"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Trình quản lý gói đã tạm dừng cập nhật Paradev. Hãy kiểm tra lại khi gói được phép cập nhật."
 
 msgid "Your Paradev access"
 msgstr "Quyền truy cập Paradev của bạn"

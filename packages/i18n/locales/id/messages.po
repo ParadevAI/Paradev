@@ -12213,6 +12213,12 @@ msgstr "{slug} ditautkan ke workspace"
 msgid "Linking..."
 msgstr "Menghubungkan..."
 
+msgid "Linux installation guide"
+msgstr "Panduan instalasi Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Panduan instalasi Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev tidak dapat memindahkan beberapa proyek atau workspace v1 Anda. 
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev tidak bisa menyelesaikan proses masuk. Silakan coba lagi."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev tidak dapat memeriksa APT dan akan mencoba lagi dalam lima menit. Jika Anda menginstal paket .deb secara manual, Anda dapat mengunduh versi terbaru."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 
@@ -18758,6 +18767,9 @@ msgstr "Baris berubah"
 
 msgid "Rows per page"
 msgstr "Baris per halaman"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Jika Anda tidak menambahkan repositori Paradev, paket RPM harus diperbarui secara manual."
 
 msgid "Run"
 msgstr "Jalankan"
@@ -24095,6 +24107,9 @@ msgstr "Memakai transkripsi suara dan fitur push-to-talk."
 msgid "Use your ChatGPT plan."
 msgstr "Gunakan paket ChatGPT Anda."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Gunakan pengelola paket sistem Anda untuk memperbarui Paradev."
+
 msgid "Used"
 msgstr "Terpakai"
 
@@ -25401,6 +25416,9 @@ msgstr "Akun milik Anda sendiri. Integrasi organisasi memungkinkan Paradev menja
 
 msgid "your own install"
 msgstr "pemasangan Anda sendiri"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Pengelola paket Anda menangguhkan pembaruan Paradev. Periksa lagi setelah penangguhan dicabut."
 
 msgid "Your Paradev access"
 msgstr "Akses Paradev Anda"

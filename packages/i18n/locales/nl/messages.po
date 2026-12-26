@@ -12213,6 +12213,12 @@ msgstr "{slug} gekoppeld aan werkruimte"
 msgid "Linking..."
 msgstr "Koppelen..."
 
+msgid "Linux installation guide"
+msgstr "Installatiehandleiding voor Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Installatiehandleiding voor Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev kon sommige van je v1-projecten of -workspaces niet overzetten. 
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev kon het inloggen niet voltooien. Probeer het opnieuw."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev kon APT niet raadplegen en probeert het over vijf minuten opnieuw. Als je het .deb-pakket handmatig hebt geïnstalleerd, kun je de nieuwste versie downloaden."
+
 msgid "Paradev CPU"
 msgstr "CPU van Paradev"
 
@@ -18758,6 +18767,9 @@ msgstr "Rijen gewijzigd"
 
 msgid "Rows per page"
 msgstr "Rijen per pagina"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Als je de Paradev-repository niet toevoegt, moet je RPM-pakketten handmatig bijwerken."
 
 msgid "Run"
 msgstr "Uitvoeren"
@@ -24095,6 +24107,9 @@ msgstr "Spraaktranscriptie en push-to-talk gebruiken."
 msgid "Use your ChatGPT plan."
 msgstr "Gebruik je ChatGPT-abonnement."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Gebruik de pakketbeheerder van je systeem om Paradev bij te werken."
+
 msgid "Used"
 msgstr "Gebruikt"
 
@@ -25401,6 +25416,9 @@ msgstr "Je eigen accounts. De integraties van je organisatie geven Paradev toega
 
 msgid "your own install"
 msgstr "je eigen installatie"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Je pakketbeheerder heeft updates voor Paradev geblokkeerd. Controleer opnieuw op updates zodra de blokkering is opgeheven."
 
 msgid "Your Paradev access"
 msgstr "Jouw Paradev-toegang"

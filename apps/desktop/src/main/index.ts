@@ -81,6 +81,7 @@ import { loadWebviewBrowserExtension } from "./lib/extensions";
 import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
+import { linuxInstall } from "./lib/linux-install";
 import { localDb } from "./lib/local-db";
 import { menuEmitter } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
@@ -149,6 +150,8 @@ if (IS_DEV) {
 		);
 	}
 }
+
+if (linuxInstall?.desktopName) app.setDesktopName(linuxInstall.desktopName);
 
 // Dev mode: register with execPath + app script so macOS launches Electron with our entry point
 for (const scheme of REGISTERED_PROTOCOL_SCHEMES) {
@@ -367,7 +370,13 @@ app.on("before-quit", async (event) => {
 	const resumeChats = isInstallingUpdate();
 	// Stopping the pty-daemons waits for host-services to exit; without this
 	// Electron exits once the windows close and cuts that wait short.
-	holdingQuitForCleanup = forceFullCleanup;
+	// Confirmation cancelled the original quit. Resume it so the deb updater
+	// reaches will-quit and can recheck APT before installing.
+	holdingQuitForCleanup =
+		forceFullCleanup ||
+		(event.defaultPrevented &&
+			isUpdateInstalling &&
+			linuxInstall?.updateSource === "deb");
 	if (holdingQuitForCleanup) event.preventDefault();
 	// Local port-forward listeners hold no state worth draining; drop them so
 	// nothing keeps 127.0.0.1:<port> bound after the app is gone.

@@ -12213,6 +12213,12 @@ msgstr "Linked {slug} to workspace"
 msgid "Linking..."
 msgstr "Linking..."
 
+msgid "Linux installation guide"
+msgstr "Linux installation guide"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev could not bring over some of your v1 projects or workspaces. Ope
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev could not complete sign-in. Please try again."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+
 msgid "Paradev CPU"
 msgstr "Paradev CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "Rows changed"
 
 msgid "Rows per page"
 msgstr "Rows per page"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "RPM packages require manual updates unless you add the Paradev repository."
 
 msgid "Run"
 msgstr "Run"
@@ -24095,6 +24107,9 @@ msgstr "Use voice transcription and push-to-talk features."
 msgid "Use your ChatGPT plan."
 msgstr "Use your ChatGPT plan."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Use your system package manager to update Paradev."
+
 msgid "Used"
 msgstr "Used"
 
@@ -25401,6 +25416,9 @@ msgstr "Your own accounts. Your organization's integrations let Paradev reach it
 
 msgid "your own install"
 msgstr "your own install"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
 
 msgid "Your Paradev access"
 msgstr "Your Paradev access"

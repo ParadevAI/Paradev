@@ -12213,6 +12213,12 @@ msgstr "Powiązano {slug} z obszarem roboczym"
 msgid "Linking..."
 msgstr "Łączenie..."
 
+msgid "Linux installation guide"
+msgstr "Instrukcja instalacji w systemie Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Instrukcja instalacji w systemie Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev nie mógł przenieść niektórych Twoich projektów lub obszar�
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev nie mógł dokończyć logowania. Spróbuj ponownie."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev nie mógł sprawdzić APT i spróbuje ponownie za pięć minut. Jeśli pakiet .deb zainstalowano ręcznie, możesz pobrać najnowszą wersję."
+
 msgid "Paradev CPU"
 msgstr "CPU Paradev"
 
@@ -18758,6 +18767,9 @@ msgstr "Zmieniono wiersze"
 
 msgid "Rows per page"
 msgstr "Wierszy na stronę"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Jeśli nie dodasz repozytorium Paradev, pakiety RPM trzeba będzie aktualizować ręcznie."
 
 msgid "Run"
 msgstr "Uruchom"
@@ -24095,6 +24107,9 @@ msgstr "Transkrypcja głosu i funkcje push-to-talk."
 msgid "Use your ChatGPT plan."
 msgstr "Użyj swojego planu ChatGPT."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Aby zaktualizować Paradev, użyj systemowego menedżera pakietów."
+
 msgid "Used"
 msgstr "Wykorzystano"
 
@@ -25401,6 +25416,9 @@ msgstr "Twoje własne konta. Integracje twojej organizacji dają Paradevowi dost
 
 msgid "your own install"
 msgstr "Twoja własna instalacja"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Menedżer pakietów wstrzymał aktualizacje Paradev. Sprawdź ponownie po zdjęciu blokady."
 
 msgid "Your Paradev access"
 msgstr "Twój dostęp do Paradev"

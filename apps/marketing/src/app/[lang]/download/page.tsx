@@ -30,11 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DownloadPage() {
 	await initServerI18n();
 	const releases = await getDesktopReleases();
+	const linuxArm64Url = releases[0]?.linuxArm64Url;
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-8 sm:py-16">
-			<DownloadInterstitial />
-			<SurfaceCards />
+			<DownloadInterstitial linuxArm64Url={linuxArm64Url} />
+			<SurfaceCards linuxArm64Url={linuxArm64Url} />
 			<div className="mt-12 sm:mt-16">
 				<ReleaseList releases={releases} />
 			</div>

@@ -12213,6 +12213,12 @@ msgstr "{slug} mit Arbeitsbereich verknüpft"
 msgid "Linking..."
 msgstr "Wird verknüpft..."
 
+msgid "Linux installation guide"
+msgstr "Installationsanleitung für Linux"
+
+msgid "Linux installation guide (APT, RPM, Arch, Omarchy, NixOS)"
+msgstr "Installationsanleitung für Linux (APT, RPM, Arch, Omarchy, NixOS)"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -15966,6 +15972,9 @@ msgstr "Paradev konnte einige deiner v1-Projekte oder -Workspaces nicht überneh
 msgid "Paradev could not complete sign-in. Please try again."
 msgstr "Paradev konnte die Anmeldung nicht abschließen. Bitte versuche es erneut."
 
+msgid "Paradev couldn't check APT and will retry in five minutes. If you installed the .deb manually, you can download the latest version."
+msgstr "Paradev konnte APT nicht abfragen und versucht es in fünf Minuten erneut. Wenn du das .deb-Paket manuell installiert hast, kannst du die neueste Version herunterladen."
+
 msgid "Paradev CPU"
 msgstr "Paradev-CPU"
 
@@ -18758,6 +18767,9 @@ msgstr "Zeilen geändert"
 
 msgid "Rows per page"
 msgstr "Zeilen pro Seite"
+
+msgid "RPM packages require manual updates unless you add the Paradev repository."
+msgstr "Ohne das Paradev-Repository müssen RPM-Pakete manuell aktualisiert werden."
 
 msgid "Run"
 msgstr "Ausführen"
@@ -24095,6 +24107,9 @@ msgstr "Sprachtranskription und Push-to-Talk nutzen."
 msgid "Use your ChatGPT plan."
 msgstr "Nutze dein ChatGPT-Abo."
 
+msgid "Use your system package manager to update Paradev."
+msgstr "Verwende die Paketverwaltung deines Systems, um Paradev zu aktualisieren."
+
 msgid "Used"
 msgstr "Verbraucht"
 
@@ -25401,6 +25416,9 @@ msgstr "Deine eigenen Konten. Die Integrationen deiner Organisation lassen Parad
 
 msgid "your own install"
 msgstr "deine eigene Installation"
+
+msgid "Your package manager has put Paradev updates on hold. Check again after the hold is lifted."
+msgstr "Deine Paketverwaltung hat die Updates für Paradev gesperrt. Suche erneut nach Updates, sobald die Sperre aufgehoben ist."
 
 msgid "Your Paradev access"
 msgstr "Dein Paradev-Zugriff"
