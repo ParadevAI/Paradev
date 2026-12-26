@@ -1,7 +1,13 @@
+import { billingUsesAutumn } from "@superset/auth/autumn";
+import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
-import { integrationConnections, subscriptions } from "@superset/db/schema";
+import { subscriptions } from "@superset/db/schema";
+import {
+	accountConnection,
+	connectionBotToken,
+} from "@superset/trpc/connectors";
 import { Client as QStash } from "@upstash/qstash";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { env } from "@/env";
 import { posthog } from "@/lib/analytics";
 import { findSlackUserLink } from "../../lib/find-slack-user-link";
@@ -109,17 +115,7 @@ export async function processAgentMessage({
 		user: event.user,
 	});
 
-	const connection = await db.query.integrationConnections.findFirst({
-		where: and(
-			eq(integrationConnections.provider, "slack"),
-			eq(integrationConnections.externalOrgId, teamId),
-			isNull(integrationConnections.disconnectedAt),
-		),
-		orderBy: [
-			desc(integrationConnections.updatedAt),
-			desc(integrationConnections.id),
-		],
-	});
+	const connection = await accountConnection("slack", teamId);
 
 	if (!connection) {
 		console.error(
@@ -129,7 +125,8 @@ export async function processAgentMessage({
 		return;
 	}
 
-	const slack = createSlackClient(connection.accessToken);
+	const botToken = await connectionBotToken(connection);
+	const slack = createSlackClient(botToken);
 
 	const [slackUserLink, activeSubscription] = await Promise.all([
 		event.user
@@ -139,13 +136,17 @@ export async function processAgentMessage({
 					teamId,
 				})
 			: undefined,
-		db.query.subscriptions.findFirst({
-			where: and(
-				eq(subscriptions.referenceId, connection.organizationId),
-				eq(subscriptions.status, "active"),
-			),
-			columns: { id: true },
-		}),
+		billingUsesAutumn
+			? organizationPlanFromAutumn(connection.organizationId).then((plan) =>
+					plan === "free" ? undefined : { id: connection.organizationId },
+				)
+			: db.query.subscriptions.findFirst({
+					where: and(
+						eq(subscriptions.referenceId, connection.organizationId),
+						eq(subscriptions.status, "active"),
+					),
+					columns: { id: true },
+				}),
 	]);
 
 	if (!activeSubscription) {
@@ -161,13 +162,13 @@ export async function processAgentMessage({
 		await slack.chat.postMessage({
 			channel: event.channel,
 			thread_ts: event.thread_ts ?? event.ts,
-			text: "The Superset Slack integration requires a Pro plan.",
+			text: "The Paradev Slack integration requires a Pro plan.",
 			blocks: [
 				{
 					type: "section",
 					text: {
 						type: "mrkdwn",
-						text: "The Superset Slack integration requires a Pro plan.",
+						text: "The Paradev Slack integration requires a Pro plan.",
 					},
 				},
 				{
@@ -176,7 +177,7 @@ export async function processAgentMessage({
 						{
 							type: "button",
 							text: { type: "plain_text", text: "Upgrade to Pro", emoji: true },
-							url: "https://app.superset.sh/settings/billing",
+							url: `${env.NEXT_PUBLIC_WEB_URL}/settings/billing`,
 							style: "primary",
 						},
 					],
@@ -204,13 +205,13 @@ export async function processAgentMessage({
 		await slack.chat.postMessage({
 			channel: event.channel,
 			thread_ts: event.thread_ts ?? event.ts,
-			text: "To use Superset, you need to link your Slack account first.",
+			text: "To use Paradev, you need to link your Slack account first.",
 			blocks: [
 				{
 					type: "section",
 					text: {
 						type: "mrkdwn",
-						text: "To use Superset, you need to link your Slack account first.",
+						text: "To use Paradev, you need to link your Slack account first.",
 					},
 				},
 				{
@@ -266,9 +267,9 @@ export async function processAgentMessage({
 	// a placeholder message that carries progress and is removed once the final
 	// reply exists, so the thread ends with one notifying message.
 	const deadline = Date.now() + RUN_BUDGET_MS;
-	const run = createSlackClient(connection.accessToken, { deadline });
+	const run = createSlackClient(botToken, { deadline });
 	const replyDeadline = deadline + REPLY_BUDGET_MS;
-	const reply = createSlackClient(connection.accessToken, {
+	const reply = createSlackClient(botToken, {
 		deadline: replyDeadline,
 	});
 	let placeholderTs: string | undefined;
@@ -394,7 +395,7 @@ export async function processAgentMessage({
 		const imageAssets = await extractSlackImageAssets({
 			eventFiles: event.files,
 			slack: run,
-			slackToken: connection.accessToken,
+			slackToken: botToken,
 			deadline,
 		});
 
@@ -437,7 +438,7 @@ export async function processAgentMessage({
 			messageTs: event.ts,
 			organizationId: connection.organizationId,
 			userId: slackUserLink.userId,
-			slackToken: connection.accessToken,
+			slackToken: botToken,
 			model: slackUserLink.modelPreference ?? undefined,
 			images: imageAssets,
 			deadline,
@@ -515,7 +516,7 @@ export async function processAgentMessage({
 		);
 		if (toConnect.length > 0) {
 			const names = toConnect.map((plugin) => plugin.displayName).join(" and ");
-			const text = `${names} ${toConnect.length === 1 ? "isn't" : "aren't"} connected to your Superset account yet.`;
+			const text = `${names} ${toConnect.length === 1 ? "isn't" : "aren't"} connected to your Paradev account yet.`;
 			try {
 				await reply.chat.postMessage({
 					channel: event.channel,

@@ -32,6 +32,7 @@ function runLocally(cmd: string, signal: AbortSignal): Promise<number> {
 }
 
 export default command({
+	sandbox: false,
 	description: "Wake a host by running its configured wake command locally",
 	args: [positional("host").required().desc("Host name or id")],
 	options: {
@@ -53,7 +54,7 @@ export default command({
 		if (!host.wakeCommand) {
 			throw new CLIError(
 				`No wake command set for ${host.name}`,
-				`Set one: superset hosts set-wake ${host.name} "<command>"`,
+				`Set one: paradev hosts set-wake ${host.name} "<command>"`,
 			);
 		}
 

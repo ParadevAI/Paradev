@@ -13,6 +13,7 @@ import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	type GitTaskEnv,
 	gitDeleteBranchTask,
+	gitSaveUncommittedChangesTask,
 	gitWorktreeRemoveTask,
 	gitWorktreeStateTask,
 } from "../../../workers/tasks/git";
@@ -48,6 +49,7 @@ export const cleanupGitOps = {
 			worktreePath: string;
 			gitEnv: GitTaskEnv;
 			ignoreInitialCommit?: boolean;
+			failOnUnknownCommits?: boolean;
 		},
 		signal?: AbortSignal,
 	): Promise<{ hasChanges: boolean; hasUnpushedCommits: boolean }> {
@@ -57,10 +59,22 @@ export const cleanupGitOps = {
 		});
 	},
 
+	saveUncommittedChanges(input: {
+		worktreePath: string;
+		gitEnv: GitTaskEnv;
+		ref: string;
+		message: string;
+	}): Promise<{ commit: string } | null> {
+		return getHostWorkerPool().run(gitSaveUncommittedChangesTask, input, {
+			timeoutMs: 120_000,
+		});
+	},
+
 	removeWorktree(input: {
 		repoPath: string;
 		worktreePath: string;
 		gitEnv: GitTaskEnv;
+		force?: boolean;
 	}): Promise<{ stillRegistered: boolean; removeError?: string }> {
 		// Generous timeout: removal recursively deletes the worktree
 		// directory, which can take a while for large trees (node_modules

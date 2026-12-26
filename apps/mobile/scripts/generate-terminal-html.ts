@@ -78,11 +78,12 @@ const runtimeJs = /* js */ `
 	// disarm the same modes.
 	var FRESH_SHELL_INPUT_MODE_RESET = ${JSON.stringify(FRESH_SHELL_INPUT_MODE_RESET)};
 
+	var BASE_FONT_SIZE = 12;
 	var term = new Terminal({
 		allowTransparency: false,
 		cursorBlink: true,
 		fontFamily: "Menlo, monospace",
-		fontSize: 12,
+		fontSize: BASE_FONT_SIZE,
 		scrollback: 5000,
 		// The built-in scrollbar only reveals on hover; the overlay one below
 		// replaces it, and dropping it gives its 14px gutter back to the columns.
@@ -152,7 +153,7 @@ const runtimeJs = /* js */ `
 		});
 		var serializer = new SerializeAddon.SerializeAddon();
 		buffer.loadAddon(serializer);
-		return {
+		var session = {
 			id: id,
 			buffer: buffer,
 			serializer: serializer,
@@ -192,7 +193,46 @@ const runtimeJs = /* js */ `
 			pendingMirror: null,
 			snapshotTimer: null,
 			lastSnapshotAt: 0,
+			/** Bytes still due from the host's catch-up replay of this socket. */
+			replayBytesLeft: 0,
+			replaying: false,
 		};
+		buffer.parser.registerOscHandler(52, function (data) {
+			if (!session.replaying && session === active && isVisible) {
+				copyOsc52(data);
+			}
+			return true;
+		});
+		return session;
+	}
+
+	/**
+	 * OSC 52 from a TUI: "<selection>;<base64>". The host sets SSH_CONNECTION
+	 * for a phone's terminals, so TUIs copy this way instead of on the host.
+	 */
+	function copyOsc52(data) {
+		var separator = data.indexOf(";");
+		if (separator < 0) return;
+		var payload = data.slice(separator + 1);
+		if (!payload || payload === "?") return;
+		try {
+			var binary = atob(payload);
+			var bytes = new Uint8Array(binary.length);
+			for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+			var text = new TextDecoder().decode(bytes);
+			if (text) post({ type: "copy", text: text });
+		} catch (error) {}
+	}
+
+	/** Parse into "buffer" with OSC 52 copies switched off, as they already ran live. */
+	function writeReplayed(session, bytes, done) {
+		session.buffer.write("", function () {
+			session.replaying = true;
+		});
+		session.buffer.write(bytes, function () {
+			session.replaying = false;
+			done();
+		});
 	}
 
 	function setSessionState(session, next) {
@@ -298,6 +338,7 @@ const runtimeJs = /* js */ `
 		// Per socket: the bytes the host synthesizes ahead of an anchor are
 		// not part of the stream and must not move "seq".
 		session.counting = false;
+		session.replayBytesLeft = 0;
 		var attachedHere = false;
 
 		socket.onmessage = function (event) {
@@ -311,12 +352,25 @@ const runtimeJs = /* js */ `
 				// writes are still queued would be paired with a position
 				// ahead of its own content and the next catch-up would skip
 				// the difference.
-				session.buffer.write(bytes, function () {
+				var parsed = function () {
 					if (gen !== session.generation) return;
 					if (counted) session.seq += length;
 					mirror(session, bytes);
 					scheduleSnapshot(session);
-				});
+				};
+				if (session.replayBytesLeft > 0) {
+					var replayed = bytes.subarray(0, session.replayBytesLeft);
+					var live = bytes.subarray(replayed.byteLength);
+					session.replayBytesLeft -= replayed.byteLength;
+					if (live.byteLength === 0) {
+						writeReplayed(session, replayed, parsed);
+					} else {
+						writeReplayed(session, replayed, function () {});
+						session.buffer.write(live, parsed);
+					}
+				} else {
+					session.buffer.write(bytes, parsed);
+				}
 				return;
 			}
 			var message;
@@ -338,6 +392,10 @@ const runtimeJs = /* js */ `
 				session.epoch = message.epoch;
 				session.seq = message.seq;
 				session.counting = true;
+				session.replayBytesLeft = Math.max(
+					0,
+					(message.head == null ? message.seq : message.head) - message.seq,
+				);
 			} else if (message.type === "attached") {
 				session.attempts = 0;
 				session.everAttached = true;
@@ -628,6 +686,13 @@ const runtimeJs = /* js */ `
 	}
 
 	term.onData(sendInput);
+	// Mouse reports in the default encoding arrive here as one byte per char.
+	// Input reaches the PTY as UTF-8, so only 7-bit reports (cells below 95)
+	// survive the trip; a mangled report is worse than none.
+	var NON_ASCII = /[^\\x00-\\x7f]/;
+	term.onBinary(function (data) {
+		if (!NON_ASCII.test(data)) sendInput(data);
+	});
 	term.onResize(function () {
 		sessions.forEach(function (session) {
 			session.buffer.resize(term.cols, term.rows);
@@ -671,10 +736,14 @@ const runtimeJs = /* js */ `
 			switchSession(message.terminalId, message.restore);
 		} else if (message.type === "attach") {
 			beginSession(message.terminalId, message.restore);
+		} else if (message.type === "fontScale") {
+			term.options.fontSize = BASE_FONT_SIZE * message.scale;
+			fit.fit();
 		} else if (message.type === "copySelection") {
 			copySelection();
 		} else if (message.type === "scrollToBottom") {
-			term.scrollToBottom();
+			if (term.buffer.active.type === "normal") term.scrollToBottom();
+			else if (claudeJumpPillShowing()) sendInput(CLAUDE_SCROLL_TO_BOTTOM);
 		} else if (message.type === "visible") {
 			if (isVisible === message.visible) return;
 			isVisible = message.visible;
@@ -686,7 +755,7 @@ const runtimeJs = /* js */ `
 			allowTextareaFocus = true;
 			term.focus();
 			setTimeout(function () {
-				allowTextareaFocus = false;
+				allowTextareaFocus = keyboardInput;
 			}, 250);
 		}
 	}
@@ -702,7 +771,10 @@ const runtimeJs = /* js */ `
 	// keyboard must never come up from inside the page. WKWebView turns
 	// some taps into real clicks, and xterm focuses its hidden textarea on
 	// click — so focus is refused unless RN explicitly asked for it.
-	var allowTextareaFocus = false;
+	// A browser with a real keyboard sets terminalKeyboardInput: there a click
+	// focuses xterm and typing goes straight to the PTY.
+	var keyboardInput = window.terminalKeyboardInput === true;
+	var allowTextareaFocus = keyboardInput;
 	term.textarea.addEventListener("focus", function () {
 		if (!allowTextareaFocus) term.textarea.blur();
 	});
@@ -1111,17 +1183,44 @@ const runtimeJs = /* js */ `
 	var thumb = document.getElementById("scrollbar-thumb");
 	var scrollbarFrame = 0;
 	// RN draws the scroll-to-bottom button, so it needs this side's answer to
-	// the question the scrollbar already asks — the two appear together. The
-	// alternate buffer keeps no scrollback, so "hidden" is 0 there and neither
-	// shows: a TUI in full-screen mode owns its own scroll, and scrollToBottom
-	// would be a no-op.
+	// the question the scrollbar already asks — the two appear together.
 	var atBottom = true;
+
+	// The alternate buffer keeps no scrollback: a full-screen TUI owns its own
+	// scroll. Claude Code's fullscreen mode reports its position nowhere but
+	// the pill it centers above the prompt while scrolled up, and scrolls back
+	// down on its scroll:bottom binding, ctrl+End.
+	var CLAUDE_JUMP_PILL =
+		/(?:Jump to bottom|\\d+ new messages?)(?:(?: \\([^)]*\\))? ↓|: \\S+ to scroll)?/;
+	var CLAUDE_SCROLL_TO_BOTTOM = "\\x1b[1;5F";
+
+	function claudeJumpPillShowing() {
+		var buffer = term.buffer.active;
+		if (buffer.type !== "alternate") return false;
+		for (var y = 1; y <= term.rows; y++) {
+			var line = buffer.getLine(y - 1);
+			if (!line || !CLAUDE_JUMP_PILL.test(line.translateToString(true))) continue;
+			var logical = readLogicalLine(y);
+			var match = CLAUDE_JUMP_PILL.exec(logical.text);
+			if (!match) continue;
+			var first = logical.cells[match.index];
+			var last = logical.cells[match.index + match[0].length - 1];
+			if (first.y !== y || last.y !== y) continue;
+			var leftGap = first.x - 2;
+			var rightGap = term.cols - (last.x + 1);
+			if (Math.abs(leftGap - rightGap) <= 1) return true;
+		}
+		return false;
+	}
 
 	function updateScrollbar() {
 		scrollbarFrame = 0;
 		var buffer = term.buffer.active;
 		var hidden = buffer.length - term.rows;
-		var nowAtBottom = hidden <= 0 || buffer.viewportY >= hidden;
+		var nowAtBottom =
+			buffer.type === "alternate"
+				? !claudeJumpPillShowing()
+				: hidden <= 0 || buffer.viewportY >= hidden;
 		if (nowAtBottom !== atBottom) {
 			atBottom = nowAtBottom;
 			post({ type: "scroll", atBottom: atBottom });

@@ -1,0 +1,1 @@
+export { readChatImage } from "./readChatImage";

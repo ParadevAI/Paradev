@@ -6,7 +6,7 @@ import type { SelectAutomationEvent } from "@superset/db/schema";
  */
 const MAX_PAYLOAD_CHARS = 24_000;
 
-type TriggerEvent = Pick<
+export type TriggerEvent = Pick<
 	SelectAutomationEvent,
 	| "provider"
 	| "eventType"
@@ -27,35 +27,40 @@ type TriggerEvent = Pick<
  */
 export function promptWithTriggerContext(
 	prompt: string,
-	context: {
-		automationId: string;
-		triggerId: string | null;
-		scheduledFor: Date | null;
-	},
+	context: TriggerRunContext,
 	event: TriggerEvent | null,
+	/** Cuts the event payload further until the whole prompt fits. */
+	maxLength = Number.POSITIVE_INFINITY,
 ): string {
-	const payload = event ? boundedPayload(providerPayload(event)) : null;
-	const triggerContext = !event
-		? { schedule: { scheduledFor: context.scheduledFor?.toISOString() } }
-		: event.provider === "webhook"
-			? { webhookPayload: payload?.value }
-			: {
-					[event.provider]: withoutNulls({
-						eventType: event.eventType,
-						title: event.title,
-						url: event.url,
-						actor: event.actorLogin,
-						ref: event.ref,
-						repositoryId: event.repositoryId,
-						payload: payload?.value,
-					}),
-				};
+	let payloadChars = MAX_PAYLOAD_CHARS;
+	let result = buildPrompt(prompt, context, event, payloadChars);
+	while (result.length > maxLength && payloadChars > 0) {
+		payloadChars = Math.max(0, payloadChars - (result.length - maxLength) - 64);
+		result = buildPrompt(prompt, context, event, payloadChars);
+	}
+	return result;
+}
 
+interface TriggerRunContext {
+	automationId: string;
+	triggerId: string | null;
+	scheduledFor: Date | null;
+}
+
+function buildPrompt(
+	prompt: string,
+	context: TriggerRunContext,
+	event: TriggerEvent | null,
+	payloadChars: number,
+): string {
+	const normalized = event ? eventContext(event, payloadChars) : null;
 	const info = {
 		automationId: context.automationId,
 		triggerId: context.triggerId,
-		triggerContext,
-		...(payload?.truncated ? { payloadTruncated: true } : {}),
+		triggerContext: normalized?.context ?? {
+			schedule: { scheduledFor: context.scheduledFor?.toISOString() },
+		},
+		...(normalized?.truncated ? { payloadTruncated: true } : {}),
 	};
 
 	return [
@@ -66,6 +71,26 @@ export function promptWithTriggerContext(
 		"",
 		prompt,
 	].join("\n");
+}
+
+/** The event as a run's prompt shows it: its normalized fields, and its payload cut to `payloadChars`. */
+export function eventContext(event: TriggerEvent, payloadChars: number) {
+	const payload = boundedPayload(providerPayload(event), payloadChars);
+	const context =
+		event.provider === "webhook"
+			? { webhookPayload: payload.value }
+			: {
+					[event.provider]: withoutNulls({
+						eventType: event.eventType,
+						title: event.title,
+						url: event.url,
+						actor: event.actorLogin,
+						ref: event.ref,
+						repositoryId: event.repositoryId,
+						payload: payload.value,
+					}),
+				};
+	return { context, truncated: payload.truncated };
 }
 
 /** Null and undefined entries carry no information the agent can act on. */
@@ -114,16 +139,19 @@ function providerPayload(event: TriggerEvent): unknown {
 	});
 }
 
-function boundedPayload(payload: unknown): {
+function boundedPayload(
+	payload: unknown,
+	maxChars: number,
+): {
 	value: unknown;
 	truncated: boolean;
 } {
 	const serialized = JSON.stringify(payload);
-	if (serialized === undefined || serialized.length <= MAX_PAYLOAD_CHARS) {
+	if (serialized === undefined || serialized.length <= maxChars) {
 		return { value: payload, truncated: false };
 	}
 	return {
-		value: `${serialized.slice(0, MAX_PAYLOAD_CHARS)}…`,
+		value: `${serialized.slice(0, maxChars)}…`,
 		truncated: true,
 	};
 }

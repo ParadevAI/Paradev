@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { Server } from "@superset/pty-daemon";
 import { TRPCClientError } from "@trpc/client";
 import { eq } from "drizzle-orm";
-import { terminalSessions } from "../../src/db/schema";
+import { terminalAgentBindings, terminalSessions } from "../../src/db/schema";
 import {
 	disposeDaemonClient,
 	getDaemonClient,
@@ -35,11 +35,16 @@ import { seedTerminalSession } from "../helpers/seed";
 
 describe("terminal router integration", () => {
 	let scenario: BasicScenario;
+	let sessionHome: string;
 
 	beforeEach(async () => {
+		// Real daemon sessions start a login shell. Pin it to /bin/sh and give it
+		// an empty HOME, or it runs the developer's account shell and dotfiles.
+		sessionHome = mkdtempSync(join(tmpdir(), "host-service-terminal-home-"));
+		__setAccountShellForTesting(null);
 		initTerminalBaseEnv({
 			PATH: process.env.PATH ?? "/usr/bin:/bin",
-			HOME: process.env.HOME ?? tmpdir(),
+			HOME: sessionHome,
 			SHELL: "/bin/sh",
 		});
 		scenario = await createBasicScenario();
@@ -57,6 +62,7 @@ describe("terminal router integration", () => {
 		await scenario?.dispose();
 		delete process.env.SUPERSET_PTY_DAEMON_SOCKET;
 		delete process.env.SUPERSET_HOME_DIR;
+		rmSync(sessionHome, { recursive: true, force: true });
 	});
 
 	test("list returns empty when no sessions exist", async () => {
@@ -75,13 +81,19 @@ describe("terminal router integration", () => {
 		).rejects.toBeInstanceOf(TRPCClientError);
 	});
 
-	test("killSession throws NOT_FOUND for unknown terminal", async () => {
-		await expect(
-			scenario.host.trpc.terminal.killSession.mutate({
-				workspaceId: scenario.workspaceId,
-				terminalId: randomUUID(),
-			}),
-		).rejects.toBeInstanceOf(TRPCClientError);
+	test("killSession records idempotent cancellation for a pending terminal", async () => {
+		const terminalId = randomUUID();
+		const input = { workspaceId: scenario.workspaceId, terminalId };
+		const result = await scenario.host.trpc.terminal.killSession.mutate(input);
+		expect(result).toEqual({ terminalId, status: "disposed" });
+		expect(await scenario.host.trpc.terminal.killSession.mutate(input)).toEqual(
+			result,
+		);
+		const row = scenario.host.db.query.terminalSessions
+			.findFirst({ where: eq(terminalSessions.id, terminalId) })
+			.sync();
+		expect(row?.originWorkspaceId).toBe(scenario.workspaceId);
+		expect(row?.disposeRequestedAt).toBeNumber();
 	});
 
 	test("list requires authentication", async () => {
@@ -151,6 +163,46 @@ describe("terminal router integration", () => {
 					workspaceId: scenario.workspaceId,
 					terminalId,
 				})
+				.catch(() => {});
+			await disposeDaemonClient();
+			await server.close();
+			rmSync(tmp, { recursive: true, force: true });
+		}
+	});
+
+	test("createSession never hands the daemon the developer's shell or home", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "host-service-terminal-hermetic-"));
+		const socketPath = join(tmp, "pty-daemon.sock");
+		const terminalId = randomUUID();
+		const spawned: Array<{
+			meta: { shell: string; env?: Record<string, string> };
+		}> = [];
+		const server = new Server({
+			socketPath,
+			daemonVersion: "0.0.0-terminal-hermetic-test",
+			spawnPty: ({ meta }) => {
+				spawned.push({ meta });
+				return createFakePty(4300 + spawned.length, meta);
+			},
+		});
+
+		try {
+			await server.listen();
+			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
+			process.env.SUPERSET_HOME_DIR = tmp;
+
+			await scenario.host.trpc.terminal.createSession.mutate({
+				workspaceId: scenario.workspaceId,
+				terminalId,
+			});
+
+			expect(spawned).toHaveLength(1);
+			const [{ meta }] = spawned;
+			expect(meta.shell).toBe("/bin/sh");
+			expect(meta.env?.HOME).toBe(sessionHome);
+		} finally {
+			await scenario.host.trpc.terminal.killSession
+				.mutate({ workspaceId: scenario.workspaceId, terminalId })
 				.catch(() => {});
 			await disposeDaemonClient();
 			await server.close();
@@ -365,7 +417,28 @@ describe("terminal router integration", () => {
 				.run();
 			__resetSessionsForTesting();
 
-			// First reap pass runs immediately on start.
+			const lostId = randomUUID();
+			scenario.host.db
+				.insert(terminalSessions)
+				.values({
+					id: lostId,
+					originWorkspaceId: scenario.workspaceId,
+					status: "active",
+					createdAt: 1,
+				})
+				.run();
+			scenario.host.db
+				.insert(terminalAgentBindings)
+				.values({
+					terminalId: lostId,
+					workspaceId: scenario.workspaceId,
+					agentId: "claude",
+					agentSessionId: "recoverable",
+					startedAt: 1,
+					lastEventAt: 1,
+					lastEventType: "Stop",
+				})
+				.run();
 			stopReaper = startTerminalReaper(scenario.host.db);
 			await waitForAlive(
 				(alive) => !alive.has(stampedId),
@@ -373,6 +446,16 @@ describe("terminal router integration", () => {
 				"stamped session reaped",
 			);
 			expect((await aliveIds()).has(sparedId)).toBe(true);
+			expect(
+				scenario.host.db.query.terminalSessions
+					.findFirst({ where: eq(terminalSessions.id, lostId) })
+					.sync()?.status,
+			).toBe("active");
+			expect(
+				scenario.host.db.query.terminalAgentBindings
+					.findFirst({ where: eq(terminalAgentBindings.terminalId, lostId) })
+					.sync()?.endedAt,
+			).toBeNull();
 		} finally {
 			stopReaper?.();
 			await scenario.host.trpc.terminal.killSession

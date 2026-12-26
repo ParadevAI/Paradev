@@ -13,11 +13,11 @@ import {
  */
 export async function resolveBrowserTarget(
 	ctx: CliContext,
-	options: { workspace: string; host?: string | null },
+	options: { host?: string | null },
 ): Promise<{ client: HostServiceClient; hostId: string; ws: HostWsEndpoint }> {
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: paradev auth login");
 	}
 	const hostId = options.host ?? getHostId();
 	const target = await resolveHostTarget({

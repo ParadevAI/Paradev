@@ -9,23 +9,28 @@ import {
 } from "@superset/shared/plugins";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
+	envForHome,
+	resolveAmbientClaudeStatePath,
+	resolveAmbientCodexHome,
+} from "./ambient-config-dirs";
+import {
 	ensureManagedTomlBlock,
 	type ManagedTomlBlockSpec,
 	removeManagedTomlBlock,
 } from "./managed-toml-block";
-import { resolveSupersetHomeDir } from "./paths";
+import { resolveAppHomeDir } from "./paths";
 
 /**
  * Materializes the MCP servers of installed Superset plugins into agent
- * configs, and reaps them on uninstall. MVP targets: Claude Code
- * (`~/.claude.json`, the state file where `mcpServers` lives — see
- * provider-profiles.ts) and Codex (`~/.codex/config.toml`).
+ * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`,
+ * or `$CLAUDE_CONFIG_DIR/.claude.json`), Codex (`$CODEX_HOME/config.toml`,
+ * default `~/.codex`), and pdev (`~/.paradev/agent/mcp.json`).
  *
  * Ownership models differ per dialect because an MCP entry has no natural
  * fingerprint (unlike hooks, recognized by their notify-script path):
  *
  * - Claude's `mcpServers` is a name→object map inside a user-owned file, so a
- *   sidecar ledger (`~/.superset/plugins/mcp-ledger.json`) records which keys
+ *   sidecar ledger (`~/.paradev/plugins/mcp-ledger.json`) records which keys
  *   we wrote and a hash of each value. Reap removes only keys whose current
  *   value still matches what we wrote; a user-edited entry transfers to the
  *   user. A pre-existing key we never wrote is never touched.
@@ -41,8 +46,48 @@ import { resolveSupersetHomeDir } from "./paths";
 export interface SyncManagedMcpServersOptions {
 	/** Override for tests. */
 	homeDir?: string;
-	/** Override for tests; production resolves ~/.superset. */
+	/** Override for tests; production resolves ~/.paradev. */
 	supersetHomeDir?: string;
+	pdevAgentDir?: string;
+	env?: NodeJS.ProcessEnv;
+}
+
+export function getClaudeMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return resolveAmbientClaudeStatePath(
+		options.homeDir ?? os.homedir(),
+		envForHome(options),
+	);
+}
+
+export function getCodexMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return path.join(
+		resolveAmbientCodexHome(
+			options.homeDir ?? os.homedir(),
+			envForHome(options),
+		),
+		"config.toml",
+	);
+}
+
+export function getPdevMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	const homeDir = options.homeDir ?? os.homedir();
+	const override =
+		options.pdevAgentDir || envForHome(options).PDEV_CODING_AGENT_DIR;
+	const agentDir = override || path.join(homeDir, ".paradev", "agent");
+	const expanded =
+		agentDir === "~"
+			? homeDir
+			: agentDir.startsWith("~/") ||
+					(process.platform === "win32" && agentDir.startsWith("~\\"))
+				? path.join(homeDir, agentDir.slice(2))
+				: agentDir;
+	return path.resolve(expanded, "mcp.json");
 }
 
 interface McpLedger {
@@ -103,8 +148,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Claude's `.mcp.json` dialect: stdio entries carry an explicit type. */
-function toClaudeServerValue(
+/** Claude and pdev accept explicit stdio transport types. */
+export function toJsonMcpServerValue(
 	config: PluginMcpServerConfig,
 ): Record<string, unknown> {
 	if ("url" in config) {
@@ -112,6 +157,7 @@ function toClaudeServerValue(
 			type: config.type,
 			url: config.url,
 			...(config.headers ? { headers: config.headers } : {}),
+			...(config.headersHelper ? { headersHelper: config.headersHelper } : {}),
 		};
 	}
 	return {
@@ -123,16 +169,15 @@ function toClaudeServerValue(
 }
 
 /**
- * Merges desired entries into `~/.claude.json`'s `mcpServers` map under
- * ledger ownership. Serializes only on semantic change so a converged sync
- * never reformats Claude's own state file.
+ * Merges desired entries under ledger ownership without reformatting a
+ * converged config.
  */
-function syncClaudeMcpServers(
+function syncJsonMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	filePath: string,
+	agent: string,
 	ledger: McpLedger,
 ): void {
-	const filePath = path.join(homeDir, ".claude.json");
 	const tracked = ledger.files[filePath] ?? {};
 
 	let rawAtRead: string | null = null;
@@ -143,14 +188,14 @@ function syncClaudeMcpServers(
 			const parsed = JSON.parse(rawAtRead);
 			if (!isPlainObject(parsed)) {
 				console.warn(
-					`[agent-setup] Expected ${filePath} to contain a JSON object; skipping Claude MCP sync`,
+					`[agent-setup] Expected ${filePath} to contain a JSON object; skipping ${agent} MCP sync`,
 				);
 				return;
 			}
 			root = parsed;
 		} catch (error) {
 			console.warn(
-				`[agent-setup] Could not parse existing ${filePath}; skipping Claude MCP sync:`,
+				`[agent-setup] Could not parse existing ${filePath}; skipping ${agent} MCP sync:`,
 				error,
 			);
 			return;
@@ -169,7 +214,7 @@ function syncClaudeMcpServers(
 		: {};
 	if (hadContainer && !isPlainObject(root.mcpServers)) {
 		console.warn(
-			`[agent-setup] ${filePath} has a non-object mcpServers; skipping Claude MCP sync`,
+			`[agent-setup] ${filePath} has a non-object mcpServers; skipping ${agent} MCP sync`,
 		);
 		return;
 	}
@@ -189,7 +234,7 @@ function syncClaudeMcpServers(
 	}
 
 	for (const [name, config] of Object.entries(desired)) {
-		const value = toClaudeServerValue(config);
+		const value = toJsonMcpServerValue(config);
 		const valueHash = hashMcpServerValue(value);
 		const current = container[name];
 
@@ -235,26 +280,24 @@ function syncClaudeMcpServers(
 		}
 	}
 
+	if (mutated) {
+		if (Object.keys(container).length > 0 || hadContainer) {
+			root.mcpServers = container;
+		}
+		fs.mkdirSync(path.dirname(filePath), { recursive: true });
+		writeFileIfChanged(filePath, JSON.stringify(root, null, 2), 0o600);
+		console.log(`[agent-setup] Updated ${agent} mcpServers`);
+	}
+
 	if (Object.keys(nextTracked).length === 0) {
 		delete ledger.files[filePath];
 	} else {
 		ledger.files[filePath] = nextTracked;
 	}
-
-	if (!mutated) return;
-
-	if (Object.keys(container).length > 0) {
-		root.mcpServers = container;
-	} else if (hadContainer) {
-		root.mcpServers = container;
-	}
-
-	writeFileIfChanged(filePath, JSON.stringify(root, null, 2), 0o600);
-	console.log("[agent-setup] Updated Claude mcpServers");
 }
 
-const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
-const CODEX_MARKER_END = "# <<< superset managed mcp servers <<<";
+export const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
+export const CODEX_MARKER_END = "# <<< superset managed mcp servers <<<";
 
 function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -270,6 +313,11 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 				.map(([key, val]) => `${tomlString(key)} = ${tomlString(val)}`)
 				.join(", ");
 			lines.push(`http_headers = { ${pairs} }`);
+		}
+		// Codex's spelling of Claude's `headersHelper`. Same contract: a command
+		// printing a JSON object of headers, re-run when the server rejects.
+		if (config.headersHelper) {
+			lines.push(`http_headers_helper = ${tomlString(config.headersHelper)}`);
 		}
 	} else {
 		lines.push(`command = ${tomlString(config.command)}`);
@@ -290,12 +338,12 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 
 function codexMcpSpec(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	filePath: string,
 ): ManagedTomlBlockSpec {
 	return {
 		markerStart: CODEX_MARKER_START,
 		markerEnd: CODEX_MARKER_END,
-		getFilePath: () => path.join(homeDir, ".codex", "config.toml"),
+		getFilePath: () => filePath,
 		fileLabel: "Codex config.toml",
 		removeLabel: "Codex managed MCP servers",
 		fileMode: 0o644,
@@ -313,8 +361,8 @@ function codexMcpSpec(
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
-				"# Managed by Superset — do not edit inside this block. Entries",
-				"# converge on the plugins installed in the Superset desktop app.",
+				"# Managed by Paradev — do not edit inside this block. Entries",
+				"# converge on the plugins installed in the Paradev desktop app.",
 				...entries.map(([name, config]) => codexServerTable(name, config)),
 				CODEX_MARKER_END,
 			].join("\n");
@@ -324,7 +372,7 @@ function codexMcpSpec(
 
 /**
  * Server names the user configured in agent configs *outside* Superset:
- * `mcpServers` keys in ~/.claude.json the ledger doesn't track, plus
+ * `mcpServers` keys in Claude's `.claude.json` the ledger doesn't track, plus
  * `[mcp_servers.<name>]` tables in Codex's config.toml outside our managed
  * block. Read-only — lets the catalog mark such plugins "already set up"
  * instead of offering Install. Unreadable files contribute nothing.
@@ -333,13 +381,14 @@ export function readExternallyConfiguredMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): ExternalMcpServer[] {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveSupersetHomeDir();
+	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	const ledger = readLedger(supersetHomeDir);
-	const byName = new Map<string, ExternalMcpServer>();
+	const bySourceAndName = new Map<string, ExternalMcpServer>();
 
 	const record = (name: string, config: unknown, source: string) => {
-		if (byName.has(name) || !isPlainObject(config)) return;
-		byName.set(name, {
+		const key = JSON.stringify([source, name]);
+		if (bySourceAndName.has(key) || !isPlainObject(config)) return;
+		bySourceAndName.set(key, {
 			name,
 			...(typeof config.url === "string" ? { url: config.url } : {}),
 			...(typeof config.command === "string"
@@ -357,7 +406,7 @@ export function readExternallyConfiguredMcpServers(
 	// Claude: user scope (mcpServers keys the ledger doesn't track) plus every
 	// project scope — `claude mcp add` defaults to project scope, so most
 	// hand-added servers live under projects[*].mcpServers.
-	const claudePath = path.join(homeDir, ".claude.json");
+	const claudePath = getClaudeMcpConfigPath(options);
 	const tracked = ledger.files[claudePath] ?? {};
 	if (fs.existsSync(claudePath)) {
 		try {
@@ -387,6 +436,17 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
+	const pdevPath = getPdevMcpConfigPath(options);
+	try {
+		const root = JSON.parse(fs.readFileSync(pdevPath, "utf-8"));
+		if (isPlainObject(root) && isPlainObject(root.mcpServers)) {
+			const pdevTracked = ledger.files[pdevPath] ?? {};
+			for (const [name, config] of Object.entries(root.mcpServers)) {
+				if (!(name in pdevTracked)) record(name, config, "pdev");
+			}
+		}
+	} catch {}
+
 	// Cursor's global config; tolerate the JSONC comments Cursor allows.
 	const cursorPath = path.join(homeDir, ".cursor", "mcp.json");
 	if (fs.existsSync(cursorPath)) {
@@ -406,7 +466,7 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codexPath = path.join(homeDir, ".codex", "config.toml");
+	const codexPath = getCodexMcpConfigPath(options);
 	let codexContent: string | null = null;
 	try {
 		codexContent = fs.existsSync(codexPath)
@@ -437,7 +497,7 @@ export function readExternallyConfiguredMcpServers(
 		for (const table of tables) {
 			const header = table.match(/^mcp_servers\.([A-Za-z0-9_-]+)\]/);
 			const name = header?.[1];
-			if (name === undefined || byName.has(name)) continue;
+			if (name === undefined) continue;
 			const url = stringValue(table, "url");
 			const command = stringValue(table, "command");
 			const argsRaw = table.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
@@ -446,17 +506,42 @@ export function readExternallyConfiguredMcpServers(
 						(m) => m[1] ?? m[2] ?? "",
 					)
 				: undefined;
-			byName.set(name, {
-				name,
-				...(url ? { url } : {}),
-				...(command ? { command } : {}),
-				...(args ? { args } : {}),
-				source: "Codex",
-			});
+			record(name, { url, command, args }, "Codex");
 		}
 	}
 
-	return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+	return [...bySourceAndName.values()].sort(
+		(a, b) =>
+			a.name.localeCompare(b.name) ||
+			(a.source ?? "").localeCompare(b.source ?? ""),
+	);
+}
+
+export function getDesiredMcpServersByAgent(
+	desired: Record<string, PluginMcpServerConfig>,
+	options: SyncManagedMcpServersOptions = {},
+) {
+	const external = readExternallyConfiguredMcpServers(options);
+	const desiredForScope = (matches: (source: string) => boolean) => {
+		const scoped = external.filter(
+			(server) => server.source === undefined || matches(server.source),
+		);
+		return Object.fromEntries(
+			Object.entries(desired).filter(
+				([name, config]) => !isServerSatisfiedExternally(name, config, scoped),
+			),
+		);
+	};
+
+	return {
+		claude: desiredForScope((source) => source === "Claude Code"),
+		codex: desiredForScope((source) => source === "Codex"),
+		pdev: Object.fromEntries(
+			Object.entries(desiredForScope((source) => source === "pdev")).filter(
+				([, config]) => !("url" in config && config.type === "sse"),
+			),
+		),
+	};
 }
 
 /**
@@ -474,33 +559,45 @@ export function syncManagedMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): void {
-	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveSupersetHomeDir();
-	const external = readExternallyConfiguredMcpServers(options);
-
-	const desiredForScope = (sourcePrefix: string) => {
-		const scoped = external.filter(
-			(server) =>
-				server.source === undefined || server.source.startsWith(sourcePrefix),
-		);
-		return Object.fromEntries(
-			Object.entries(desired).filter(
-				([name, config]) => !isServerSatisfiedExternally(name, config, scoped),
-			),
-		);
+	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
+	const scoped = getDesiredMcpServersByAgent(desired, options);
+	const errors: unknown[] = [];
+	const attempt = (sync: () => void) => {
+		try {
+			sync();
+		} catch (error) {
+			errors.push(error);
+		}
 	};
 
-	const ledger = readLedger(supersetHomeDir);
-	syncClaudeMcpServers(desiredForScope("Claude Code"), homeDir, ledger);
-	writeLedger(supersetHomeDir, ledger);
+	for (const [name, config] of Object.entries(desired)) {
+		if ("url" in config && config.type === "sse") {
+			console.warn(`[agent-setup] pdev does not support SSE server ${name}`);
+		}
+	}
 
-	const codexDesired = desiredForScope("Codex");
-	const spec = codexMcpSpec(codexDesired, homeDir);
-	if (Object.keys(codexDesired).length === 0) {
-		// Only reap when our marker block is actually present: this runs at
-		// every desktop boot for every user, and removeManagedTomlBlock would
-		// otherwise whitespace-normalize a config we never wrote into.
-		try {
+	const ledger = readLedger(supersetHomeDir);
+	attempt(() =>
+		syncJsonMcpServers(
+			scoped.claude,
+			getClaudeMcpConfigPath(options),
+			"Claude",
+			ledger,
+		),
+	);
+	attempt(() =>
+		syncJsonMcpServers(
+			scoped.pdev,
+			getPdevMcpConfigPath(options),
+			"pdev",
+			ledger,
+		),
+	);
+	attempt(() => writeLedger(supersetHomeDir, ledger));
+	attempt(() => {
+		const spec = codexMcpSpec(scoped.codex, getCodexMcpConfigPath(options));
+		if (Object.keys(scoped.codex).length === 0) {
+			// Removing an absent block would reformat a user-owned config.
 			if (
 				fs.existsSync(spec.getFilePath()) &&
 				fs
@@ -509,10 +606,18 @@ export function syncManagedMcpServers(
 			) {
 				removeManagedTomlBlock(spec);
 			}
-		} catch {
-			// Unreadable: nothing of ours to reap.
+		} else {
+			ensureManagedTomlBlock(spec);
 		}
-	} else {
-		ensureManagedTomlBlock(spec);
+	});
+
+	if (errors.length > 0) {
+		const details = errors
+			.map((error) => (error instanceof Error ? error.message : String(error)))
+			.join("; ");
+		throw new AggregateError(
+			errors,
+			`Failed to sync agent MCP configs: ${details}`,
+		);
 	}
 }

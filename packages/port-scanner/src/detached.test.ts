@@ -36,6 +36,18 @@ const table = [
 const tree = new Set([100, 101]);
 
 describe("DetachedProcessResolver", () => {
+	it("returns candidate owners using environments from their ancestors", async () => {
+		const { resolver, reads } = harness(new Map([[500, TERMINAL]]));
+		const resolved = await resolver.resolve({
+			table,
+			excludePids: tree,
+			terminalIds: new Set([TERMINAL]),
+			candidatePids: [502, 101],
+		});
+		expect(reads).toEqual([[502, 501, 500]]);
+		expect([...resolved]).toEqual([[502, TERMINAL]]);
+	});
+
 	it("fails closed when an unreadable listener loses its last readable ancestor", async () => {
 		const { resolver, env } = harness(new Map([[500, TERMINAL]]));
 		const args = { excludePids: tree, terminalIds: new Set([TERMINAL]) };

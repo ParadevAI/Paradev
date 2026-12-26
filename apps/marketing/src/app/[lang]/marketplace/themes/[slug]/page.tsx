@@ -8,21 +8,22 @@ import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
-import {
-	getAllThemeSlugs,
-	getThemeListing,
-	themeListings,
-} from "@/lib/marketplace";
+import { getThemeListing, themeListings } from "@/lib/marketplace";
+import { themeMetaDescription } from "./utils/themeMetaDescription";
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
-	return getAllThemeSlugs().map((slug) => ({ slug }));
+	return themeListings.slice(0, 1).map((theme) => ({ slug: theme.slug }));
 }
 
 export async function generateMetadata({
@@ -37,21 +38,21 @@ export async function generateMetadata({
 	}
 
 	const kind = theme.type === "dark" ? "Dark" : "Light";
-	const title = `${theme.name}: ${kind} Theme for Superset`;
-	const description = `${theme.description} Download the ${theme.name} ${kind.toLowerCase()} theme for Superset, the local-first AI coding workspace.`;
-	const url = localeUrl(lang, `/marketplace/themes/${theme.slug}`);
+	const title = `${theme.name}: ${kind} Theme for Paradev`;
+	const description = themeMetaDescription(theme);
+	const url = localeUrl("en", `/marketplace/themes/${theme.slug}`);
 
 	return {
 		title,
 		description,
 		keywords: [
 			`${theme.name} theme`,
-			`${theme.name} superset theme`,
-			`superset ${theme.type} theme`,
+			`${theme.name} ${COMPANY.NAME} theme`,
+			`${COMPANY.NAME} ${theme.type} theme`,
 			...theme.tags,
 		],
 		alternates: localizedAlternates(lang, `/marketplace/themes/${theme.slug}`),
-		openGraph: { title, description, url, type: "website" },
+		openGraph: pageOpenGraph({ title, description, url, type: "website" }),
 		twitter: { card: "summary", title, description },
 	};
 }
@@ -204,14 +205,14 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 	const creativeWork = {
 		"@context": "https://schema.org",
 		"@type": "CreativeWork",
-		name: `${theme.name} Theme for Superset`,
+		name: `${theme.name} Theme for Paradev`,
 		description: theme.description,
 		url,
 		genre: `${kind} color theme`,
 		author: { "@type": "Person", name: theme.author },
 		keywords: theme.tags.join(", "),
 		isAccessibleForFree: true,
-		license: "https://github.com/superset-sh/superset",
+		license: "https://github.com/paradevai/paradev",
 	};
 
 	return (
@@ -357,7 +358,7 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 
 				<section className="mt-12">
 					<h2 className="text-lg font-semibold text-foreground">
-						<Trans>How to install {name} in Superset</Trans>
+						<Trans>How to install {name} in Paradev</Trans>
 					</h2>
 					<ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
 						<li>
@@ -365,7 +366,7 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 						</li>
 						<li>
 							<Trans>
-								In the Superset desktop app, open{" "}
+								In the Paradev desktop app, open{" "}
 								<span className="text-foreground">
 									Settings → Appearance → Theme
 								</span>

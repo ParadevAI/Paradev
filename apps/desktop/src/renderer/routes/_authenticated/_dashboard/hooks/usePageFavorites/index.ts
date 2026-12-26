@@ -1,0 +1,1 @@
+export { usePageFavorites } from "./usePageFavorites";

@@ -1,0 +1,1 @@
+export { WorkspaceImage } from "./WorkspaceImage";

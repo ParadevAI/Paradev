@@ -13,6 +13,7 @@ import {
 	getWorkspaceTags,
 	getWorkspaceTagsByWorkspaceId,
 	insertLocalWorkspace,
+	tombstoneLocalWorkspace,
 	updateLocalWorkspace,
 } from "./local-workspace-store";
 
@@ -67,6 +68,18 @@ function seedWorkspace(
 }
 
 describe("workspace tags store", () => {
+	it("updating an archived workspace writes the tags but does not broadcast", () => {
+		const db = createTestDb();
+		const { eventBus, messages } = createTestEventBus();
+		const id = "33333333-3333-4333-8333-333333333333";
+		seedWorkspace(db, eventBus, { id, tags: ["alpha"] });
+		tombstoneLocalWorkspace({ db, eventBus }, id, "deleted");
+		messages.length = 0;
+		updateLocalWorkspace({ db, eventBus }, id, { tags: ["beta"] });
+		expect(getWorkspaceTags(db, id, null)).toEqual(["beta"]);
+		expect(messages).toEqual([]);
+	});
+
 	it("insert writes normalized tags and broadcasts them", () => {
 		const db = createTestDb();
 		const { eventBus, messages } = createTestEventBus();

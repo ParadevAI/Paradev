@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { usePageCommentThreads } from "@superset/cloud-client";
 import { getInitials } from "@superset/shared/names";
 import {
@@ -7,23 +7,28 @@ import {
 	type FrameRect,
 	PENDING_ANCHOR_ID,
 } from "@superset/shared/page-comments-runtime";
+import { pagePresenceUrl } from "@superset/shared/page-presence";
 import * as Haptics from "expo-haptics";
-import {
-	Stack,
-	useFocusEffect,
-	useLocalSearchParams,
-	useRouter,
-} from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
+import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
-import { errorCopy } from "@/lib/errors";
+import { env } from "@/lib/env";
+import { errorCopy, isTransportError } from "@/lib/errors";
+import { getHostAuthToken } from "@/lib/host/client";
+import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
+import { pageUrlForSlug } from "@/lib/web-links";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
+import { usePageActions } from "../hooks/usePageActions";
 import { usePageQuery } from "../hooks/usePages";
 import { CommentPin } from "./components/CommentPin";
 import { PageFrame, type PageFrameHandle } from "./components/PageFrame";
-
+import { PagePresence } from "./components/PagePresence";
+import { usePageAccessQuery } from "./hooks/usePageSharing";
 import { usePageCommentStore } from "./stores/pageCommentStore";
 import { pinPointOf, stackPins } from "./utils/pinLayout";
 
@@ -64,6 +69,11 @@ export function PageDetailScreen({
 		slug: string;
 		scrollY?: string;
 	}>();
+	const headerHeight = useHeaderHeight();
+	const frameTop = contentScrollsUnderHeader ? headerHeight : 0;
+	const access = usePageAccessQuery(slug);
+	// Optimistic while loading: the server refuses a view-only reader's comment either way.
+	const canComment = access.data?.canComment ?? true;
 	const frameRef = useRef<PageFrameHandle>(null);
 	const scrollYRef = useRef(0);
 	const restoredScroll = useRef(false);
@@ -73,30 +83,49 @@ export function PageDetailScreen({
 	const [frameEpoch, setFrameEpoch] = useState(0);
 	const [commentMode, setCommentMode] = useState(false);
 	const [selection, setSelection] = useState<Selection | null>(null);
-	const openComposeRef = useRef<(anchor: CommentAnchor) => void>(() => {});
+	const startCommentRef = useRef<(anchor: CommentAnchor) => boolean>(
+		() => false,
+	);
 	const selectionRef = useRef(selection);
 	selectionRef.current = selection;
 	const [rects, setRects] = useState<Record<string, FrameRect>>({});
 
 	const page = usePageQuery(slug);
 	const pageId = page.data?.id;
+	const actions = usePageActions(page.data, { onDeleted: router.back });
 	const version = page.data?.version;
 	const viewUrl = page.data?.viewUrl;
 	const loaded = viewUrl !== undefined && loadedSrc === viewUrl;
 	const frameFailed = viewUrl !== undefined && failedSrc === viewUrl;
 	const offline = page.status === "pending" && page.fetchStatus === "paused";
+	const pageError =
+		page.data && isTransportError(page.error) ? null : page.error;
 
 	const { threads, refetch: refetchComments } = usePageCommentThreads({
 		pageId: pageId ?? "",
 		version: version ?? 0,
 	});
 	const setPick = usePageCommentStore((state) => state.setPick);
-	const setThreadId = usePageCommentStore((state) => state.setThreadId);
+	const clearPick = usePageCommentStore((state) => state.clear);
+	const setFocusThreadId = usePageCommentStore(
+		(state) => state.setFocusThreadId,
+	);
 
 	const unresolvedThreads = useMemo(
 		() => threads.filter((thread) => !thread.resolved),
 		[threads],
 	);
+
+	const presenceUrl = useCallback(async () => {
+		const token = await getHostAuthToken().catch(() => null);
+		return token && pageId
+			? pagePresenceUrl({
+					realtimeUrl: env.EXPO_PUBLIC_REALTIME_URL,
+					pageId,
+					token,
+				})
+			: null;
+	}, [pageId]);
 
 	const send = useCallback(
 		(message: Parameters<PageFrameHandle["send"]>[0]) =>
@@ -118,10 +147,9 @@ export function PageDetailScreen({
 		send({
 			type: "track",
 			anchors: [
-				...unresolvedThreads.map((thread) => ({
-					id: thread.id,
-					anchor: thread.anchor,
-				})),
+				...unresolvedThreads.flatMap((thread) =>
+					thread.anchor ? [{ id: thread.id, anchor: thread.anchor }] : [],
+				),
 				...(selection
 					? [{ id: PENDING_ANCHOR_ID, anchor: selection.anchor }]
 					: []),
@@ -136,9 +164,10 @@ export function PageDetailScreen({
 	useFocusEffect(
 		useCallback(() => {
 			setFrameEpoch((epoch) => epoch + 1);
-			if (!usePageCommentStore.getState().anchor) setSelection(null);
+			setSelection(null);
+			clearPick();
 			refetchComments();
-		}, [refetchComments]),
+		}, [clearPick, refetchComments]),
 	);
 
 	useEffect(() => {
@@ -159,14 +188,13 @@ export function PageDetailScreen({
 			}
 			setRects((previous) => (sameRects(previous, next) ? previous : next));
 		}
-		if (message.type === "pointer-down") setSelection(null);
 		if (message.type === "pick") {
 			if (!selectionRef.current) {
+				if (!startCommentRef.current(message.anchor)) return;
 				const next = { anchor: message.anchor, rect: message.rect };
 				selectionRef.current = next;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 				setSelection(next);
-				openComposeRef.current(message.anchor);
 			}
 		}
 	}, []);
@@ -175,7 +203,7 @@ export function PageDetailScreen({
 		const out: Array<{ id: string; point: { x: number; y: number } }> = [];
 		for (const thread of unresolvedThreads) {
 			const rect = rects[thread.id];
-			if (rect)
+			if (rect && thread.anchor)
 				out.push({ id: thread.id, point: pinPointOf(rect, thread.anchor) });
 		}
 		return out;
@@ -187,18 +215,30 @@ export function PageDetailScreen({
 		[pins],
 	);
 
-	const openCompose = useCallback(
+	startCommentRef.current = useCallback(
 		(anchor: CommentAnchor) => {
-			if (!pageId || !version) return;
+			if (!pageId || version === undefined) return false;
 			setPick({ pageId, version, anchor });
 			router.push({
-				pathname: "/(authenticated)/pages/[slug]/compose",
+				pathname: "/(authenticated)/pages/[slug]/comment",
 				params: { slug },
 			});
+			return true;
 		},
 		[pageId, router, setPick, slug, version],
 	);
-	openComposeRef.current = openCompose;
+
+	const openThread = useCallback(
+		(threadId: string) => {
+			void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+			setFocusThreadId(threadId);
+			router.push({
+				pathname: "/(authenticated)/pages/[slug]/comments",
+				params: { slug },
+			});
+		},
+		[router, setFocusThreadId, slug],
+	);
 
 	const retryFrame = useCallback(async () => {
 		setFailedSrc(null);
@@ -209,24 +249,20 @@ export function PageDetailScreen({
 
 	return (
 		<View className="bg-background flex-1">
-			<Stack.Screen
-				options={{ title: page.data?.title ?? t({ message: "Page" }) }}
-			/>
-
 			{presentation === "sheet" ? (
-				<Stack.Toolbar placement="left">
-					<Stack.Toolbar.Button
-						icon="xmark"
+				<HeaderToolbar placement="left">
+					<HeaderToolbar.Button
+						icon="close"
 						accessibilityLabel={t({ message: "Close" })}
 						onPress={() => router.back()}
 					/>
-				</Stack.Toolbar>
+				</HeaderToolbar>
 			) : null}
 
-			<Stack.Toolbar placement="right">
+			<HeaderToolbar placement="right">
 				{presentation === "sheet" ? (
-					<Stack.Toolbar.Button
-						icon="arrow.up.left.and.arrow.down.right"
+					<HeaderToolbar.Button
+						icon="expand"
 						accessibilityLabel={t({ message: "Open full screen" })}
 						onPress={() => {
 							void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -237,44 +273,71 @@ export function PageDetailScreen({
 						}}
 					/>
 				) : null}
-				<Stack.Toolbar.Button
-					icon={commentMode ? "viewfinder.circle.fill" : "viewfinder"}
-					accessibilityLabel={
-						commentMode
-							? t({ message: "Leave comment mode" })
-							: t({ message: "Comment on this page" })
-					}
-					onPress={() => {
-						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-						setSelection(null);
-						setCommentMode((enabled) => !enabled);
-					}}
-				/>
-				<Stack.Toolbar.Button
-					icon="bubble.left.and.bubble.right"
+				{canComment ? (
+					<HeaderToolbar.Button
+						icon={commentMode ? "commentModeOn" : "commentMode"}
+						accessibilityLabel={
+							commentMode
+								? t({ message: "Leave comment mode" })
+								: t({ message: "Comment on this page" })
+						}
+						onPress={() => {
+							void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+							setSelection(null);
+							setCommentMode((enabled) => !enabled);
+						}}
+					/>
+				) : null}
+				<HeaderToolbar.Button
+					icon="comments"
 					accessibilityLabel={t({ message: "Show all comments" })}
 					onPress={() => {
 						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+						setFocusThreadId(null);
 						router.push({
 							pathname: "/(authenticated)/pages/[slug]/comments",
 							params: { slug },
 						});
 					}}
 				/>
-				<Stack.Toolbar.Button
-					icon="square.and.arrow.up"
-					accessibilityLabel={t({ message: "Share this page" })}
-					onPress={() => {
-						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-						router.push({
-							pathname: "/(authenticated)/pages/[slug]/share",
-							params: { slug },
-						});
-					}}
-				/>
-			</Stack.Toolbar>
+				<HeaderToolbar.Menu
+					icon="more"
+					accessibilityLabel={t({ message: "Page actions" })}
+				>
+					<HeaderToolbar.MenuAction
+						icon="share"
+						onPress={() =>
+							router.push({
+								pathname: "/(authenticated)/pages/[slug]/share",
+								params: { slug },
+							})
+						}
+					>
+						{t({ message: "Share" })}
+					</HeaderToolbar.MenuAction>
+					{actions ? (
+						<HeaderToolbar.MenuAction icon="copy" onPress={actions.duplicate}>
+							{t({ message: "Duplicate" })}
+						</HeaderToolbar.MenuAction>
+					) : null}
+					{actions?.rename ? (
+						<HeaderToolbar.MenuAction icon="rename" onPress={actions.rename}>
+							{t({ message: "Rename" })}
+						</HeaderToolbar.MenuAction>
+					) : null}
+					{actions?.remove ? (
+						<HeaderToolbar.MenuAction
+							icon="delete"
+							destructive
+							onPress={actions.remove}
+						>
+							{t({ message: "Delete" })}
+						</HeaderToolbar.MenuAction>
+					) : null}
+				</HeaderToolbar.Menu>
+			</HeaderToolbar>
 
-			{page.error || offline ? (
+			{pageError || offline ? (
 				<View className="flex-1 items-center justify-center px-8">
 					<Text className="text-center font-medium">
 						{offline
@@ -284,8 +347,21 @@ export function PageDetailScreen({
 					<Text className="text-muted-foreground mt-1 text-center text-sm">
 						{offline
 							? t({ message: "It will open once the connection is back." })
-							: errorCopy(page.error)}
+							: errorCopy(pageError)}
 					</Text>
+					{pageError && !offline ? (
+						<Button
+							className="mt-6"
+							variant="secondary"
+							onPress={() => {
+								void WebBrowser.openBrowserAsync(pageUrlForSlug(slug));
+							}}
+						>
+							<Text>
+								<Trans>Open in browser</Trans>
+							</Text>
+						</Button>
+					) : null}
 				</View>
 			) : null}
 
@@ -297,6 +373,7 @@ export function PageDetailScreen({
 					<PageFrame
 						ref={frameRef}
 						src={viewUrl}
+						insetTop={frameTop}
 						onMessage={onFrameMessage}
 						onLoadEnd={() => {
 							setLoadedSrc(viewUrl);
@@ -306,7 +383,8 @@ export function PageDetailScreen({
 					/>
 
 					<View
-						className="absolute inset-0 overflow-hidden"
+						className="absolute inset-x-0 bottom-0 overflow-hidden"
+						style={{ top: frameTop }}
 						pointerEvents="box-none"
 					>
 						{unresolvedThreads.map((thread) => {
@@ -320,13 +398,7 @@ export function PageDetailScreen({
 									initials={getInitials(thread.comments[0]?.authorName) || "?"}
 									resolved={thread.resolved}
 									active={false}
-									onPress={() => {
-										setThreadId(thread.id);
-										router.push({
-											pathname: "/(authenticated)/pages/[slug]/thread",
-											params: { slug },
-										});
-									}}
+									onPress={() => openThread(thread.id)}
 								/>
 							);
 						})}
@@ -344,6 +416,14 @@ export function PageDetailScreen({
 							/>
 						) : null}
 					</View>
+
+					{pageId ? (
+						<PagePresence
+							key={pageId}
+							url={presenceUrl}
+							onPublished={() => void page.refetch()}
+						/>
+					) : null}
 
 					{commentMode && !selection ? (
 						<View
@@ -381,7 +461,7 @@ export function PageDetailScreen({
 				</View>
 			) : null}
 
-			{page.error || offline || frameFailed || loaded ? null : (
+			{pageError || offline || frameFailed || loaded ? null : (
 				<View className="absolute inset-0 items-center justify-center">
 					<Spinner className="size-5" />
 				</View>

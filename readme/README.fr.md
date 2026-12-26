@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude et OpenCode travaillant en parallèle dans des espaces de travail Superset avec des diffs en direct" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude et OpenCode travaillant en parallèle dans des espaces de travail Paradev avec des diffs en direct" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Exécutez plus de 100 agents de codage en parallèle
 
@@ -14,10 +14,10 @@
 
 *Ceci est une traduction du [README anglais](../README.md), qui reste la version de référence.*
 
-[![GitHub stars](https://img.shields.io/github/stars/superset-sh/superset?style=flat&logo=github)](https://github.com/superset-sh/superset/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/superset-sh/superset?style=flat&logo=github)](https://github.com/superset-sh/superset/releases)
-[![License](https://img.shields.io/badge/license-Elastic%20License%202.0-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@superset__sh-555?logo=x)](https://x.com/superset_sh)
+[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
+[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -27,7 +27,7 @@ Passez votre temps à livrer, pas à attendre.
 
 <br />
 
-[**Télécharger pour macOS**](https://github.com/superset-sh/superset/releases/latest) &nbsp;&bull;&nbsp; [Documentation](https://docs.superset.sh) &nbsp;&bull;&nbsp; [Changelog](https://github.com/superset-sh/superset/releases) &nbsp;&bull;&nbsp; [Discord](https://discord.gg/cZeD9WYcV7)
+[**Télécharger pour macOS**](https://github.com/paradevai/paradev/releases/latest) &nbsp;&bull;&nbsp; [Documentation](https://docs.paradev.com) &nbsp;&bull;&nbsp; [Changelog](https://github.com/paradevai/paradev/releases) &nbsp;&bull;&nbsp; [Discord](https://discord.gg/cZeD9WYcV7)
 
 <br />
 
@@ -36,7 +36,7 @@ Passez votre temps à livrer, pas à attendre.
 
 ## Codez 10x plus vite, sans coût de changement de contexte
 
-Superset exécute des agents de codage en ligne de commande en parallèle dans des worktrees git isolés, avec terminal, revue de code et ouverture dans l'éditeur intégrés.
+Paradev exécute des agents de codage en ligne de commande en parallèle dans des worktrees git isolés, dans un terminal ou sous forme de chat, avec terminal, revue de code et ouverture dans l'éditeur intégrés.
 
 - **Exécutez plusieurs agents simultanément** sans la surcharge du changement de contexte
 - **Isolez chaque tâche** dans son propre worktree git pour que les agents n'interfèrent pas entre eux
@@ -57,11 +57,11 @@ Attendez moins, livrez plus.
 
 Exécutez plus de 100 agents de codage à la fois, chacun dans son propre worktree git avec sa propre branche, son terminal et son environnement. Comparez les résultats et mergez le gagnant.
 
-[Docs →](https://docs.superset.sh/workspaces)
+[Docs →](https://docs.paradev.com/workspaces)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/workspaces"><img src="../apps/marketing/public/images/readme/agents-working.gif" alt="Claude diffusant une migration de facturation pendant que d'autres agents tournent dans des espaces de travail parallèles" width="100%" /></a>
+  <a href="https://docs.paradev.com/workspaces"><img src="../apps/marketing/public/images/readme/agents-working.gif" alt="Claude diffusant une migration de facturation pendant que d'autres agents tournent dans des espaces de travail parallèles" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -71,11 +71,11 @@ Exécutez plus de 100 agents de codage à la fois, chacun dans son propre worktr
 
 Suivez chaque agent depuis la barre latérale, avec indicateurs d'activité, carillons de fin de tâche et badges sur le dock quand l'un d'eux a besoin de votre attention.
 
-[Docs →](https://docs.superset.sh/agent-integration)
+[Docs →](https://docs.paradev.com/agent-integration)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/agent-integration"><img src="../apps/marketing/public/images/readme/agent-monitoring.gif" alt="Un agent terminant sa tâche et le statut de la barre latérale passant de « en cours » à « terminé »" width="100%" /></a>
+  <a href="https://docs.paradev.com/agent-integration"><img src="../apps/marketing/public/images/readme/agent-monitoring.gif" alt="Un agent terminant sa tâche et le statut de la barre latérale passant de « en cours » à « terminé »" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -85,11 +85,11 @@ Suivez chaque agent depuis la barre latérale, avec indicateurs d'activité, car
 
 Onglets, divisions illimitées, préréglages et sessions persistantes qui survivent aux redémarrages. Appuyez sur ⌘I pour un éditeur de prompt enrichi avec édition multiligne et mentions de fichiers via @.
 
-[Docs →](https://docs.superset.sh/terminal-integration)
+[Docs →](https://docs.paradev.com/terminal-integration)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/terminal-integration"><img src="../apps/marketing/public/images/readme/terminal.gif" alt="Saisie d'une relance avec une mention de fichier @ dans l'éditeur de prompt enrichi à côté d'un terminal divisé" width="100%" /></a>
+  <a href="https://docs.paradev.com/terminal-integration"><img src="../apps/marketing/public/images/readme/terminal.gif" alt="Saisie d'une relance avec une mention de fichier @ dans l'éditeur de prompt enrichi à côté d'un terminal divisé" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -99,11 +99,11 @@ Onglets, divisions illimitées, préréglages et sessions persistantes qui survi
 
 Inspectez, commentez et modifiez les changements des agents sans quitter l'app, puis faites commit et push quand c'est prêt.
 
-[Docs →](https://docs.superset.sh/diff-viewer)
+[Docs →](https://docs.paradev.com/diff-viewer)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/diff-viewer"><img src="../apps/marketing/public/images/readme/diff-viewer.png" alt="Revue des changements d'un agent dans la visionneuse de diff" width="100%" /></a>
+  <a href="https://docs.paradev.com/diff-viewer"><img src="../apps/marketing/public/images/readme/diff-viewer.png" alt="Revue des changements d'un agent dans la visionneuse de diff" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -113,11 +113,11 @@ Inspectez, commentez et modifiez les changements des agents sans quitter l'app, 
 
 Prévisualisez les serveurs de dev en cours d'exécution dans un panneau navigateur. Les ports sont détectés par espace de travail, chaque worktree a donc son propre aperçu.
 
-[Docs →](https://docs.superset.sh/browser)
+[Docs →](https://docs.paradev.com/browser)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/browser"><img src="../apps/marketing/public/images/readme/browser-ports.png" alt="Navigateur intégré prévisualisant un serveur de dev avec les ports détectés" width="100%" /></a>
+  <a href="https://docs.paradev.com/browser"><img src="../apps/marketing/public/images/readme/browser-ports.png" alt="Navigateur intégré prévisualisant un serveur de dev avec les ports détectés" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -127,11 +127,11 @@ Prévisualisez les serveurs de dev en cours d'exécution dans un panneau navigat
 
 Exécutez des sessions d'agent selon un planning : triez les issues pendant la nuit, rédigez le changelog hebdomadaire, gardez les dépendances à jour.
 
-[Docs →](https://docs.superset.sh/automations)
+[Docs →](https://docs.paradev.com/automations)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/automations"><img src="../apps/marketing/public/images/readme/automations.png" alt="Automatisations d'agents planifiées" width="100%" /></a>
+  <a href="https://docs.paradev.com/automations"><img src="../apps/marketing/public/images/readme/automations.png" alt="Automatisations d'agents planifiées" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -141,25 +141,25 @@ Exécutez des sessions d'agent selon un planning : triez les issues pendant la n
 
 Connectez une autre machine et accédez à ses espaces de travail depuis n'importe où : l'app de bureau, la CLI ou votre téléphone. Réveillez les hôtes hors ligne avec une commande personnalisée.
 
-[Docs →](https://docs.superset.sh/remote-access)
+[Docs →](https://docs.paradev.com/remote-access)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/remote-access"><img src="../apps/docs/public/images/remote-workspaces-hosts-members.png" alt="Hôtes et membres dans les paramètres de l'organisation" width="100%" /></a>
+  <a href="https://docs.paradev.com/remote-access"><img src="../apps/docs/public/images/remote-workspaces-hosts-members.png" alt="Hôtes et membres dans les paramètres de l'organisation" width="100%" /></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### CLI Superset
+### CLI Paradev
 
-Scriptez tout depuis n'importe quel shell : créez des espaces de travail, lancez des agents, lisez leurs terminaux et gérez les automatisations avec un seul binaire. Si un agent peut exécuter une commande, il peut piloter Superset.
+Scriptez tout depuis n'importe quel shell : créez des espaces de travail, lancez des agents, lisez leurs terminaux et gérez les automatisations avec un seul binaire. Si un agent peut exécuter une commande, il peut piloter Paradev.
 
-[Docs →](https://docs.superset.sh/cli/getting-started)
+[Docs →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Création d'un espace de travail et lancement d'un agent depuis la CLI Superset" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Création d'un espace de travail et lancement d'un agent depuis la CLI Paradev" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -169,31 +169,31 @@ Scriptez tout depuis n'importe quel shell : créez des espaces de travail, lance
 
 Accédez à n'importe quel espace de travail, action ou paramètre depuis une seule zone de recherche.
 
-[Docs →](https://docs.superset.sh/keyboard-shortcuts)
+[Docs →](https://docs.paradev.com/keyboard-shortcuts)
 
 </td>
 <td width="50%">
-  <a href="https://docs.superset.sh/keyboard-shortcuts"><img src="../apps/marketing/public/images/readme/command-palette.gif" alt="Saisie dans la palette de commandes et filtrage en direct des actions d'espace de travail" width="100%" /></a>
+  <a href="https://docs.paradev.com/keyboard-shortcuts"><img src="../apps/marketing/public/images/readme/command-palette.gif" alt="Saisie dans la palette de commandes et filtrage en direct des actions d'espace de travail" width="100%" /></a>
 </td>
 </tr>
 </table>
 
 **Également inclus :**
 
-- **[Compétences intégrées](https://docs.superset.sh/skills)** : les agents arrivent préchargés avec les compétences `superset:*` (orchestrer des agents parallèles, planifier des automatisations, envoyer des retours, diagnostiquer des problèmes), provisionnées automatiquement au lancement
-- **[Sélecteur de modèle et agents personnalisés](https://docs.superset.sh/agent-integration)** : choisissez un modèle et un niveau de raisonnement au lancement, et ajoutez n'importe quel agent de terminal avec sa propre icône
-- **[Scripts de configuration d'espace de travail](https://docs.superset.sh/setup-teardown-scripts)** : automatisez la configuration de l'environnement, l'installation des dépendances et les serveurs de dev par espace de travail
-- **[Préréglages de terminal](https://docs.superset.sh/terminal-presets)** : enregistrez des dispositions d'agents et de shells et ouvrez-les d'une seule touche
-- **[Slack et Linear](https://docs.superset.sh/use-with-linear)** : créez des espaces de travail depuis des messages Slack ou des issues Linear
-- **[Ouvrir dans votre IDE](https://docs.superset.sh/use-with-ide)** : passation en un clic vers Cursor, VS Code ou n'importe quel éditeur
-- **[Thèmes personnalisés](https://docs.superset.sh/custom-themes)** : créez, modifiez et importez des fichiers de thème
-- **[Raccourcis clavier](https://docs.superset.sh/keyboard-shortcuts)** : chaque action est remappable via **Paramètres → Raccourcis clavier** (⌘/)
-- **[Apportez vos propres fournisseurs](https://docs.superset.sh/providers)** : connectez OpenRouter, Bedrock, Vertex ou Vercel AI Gateway
-- **Et bien plus encore** : nous livrons tous les jours, cette liste est donc perpétuellement en retard. Le [changelog](https://superset.sh/changelog) est la vraie liste des fonctionnalités.
+- **[Compétences intégrées](https://docs.paradev.com/skills)** : les agents arrivent préchargés avec les compétences `superset:*` (orchestrer des agents parallèles, planifier des automatisations, envoyer des retours, diagnostiquer des problèmes), provisionnées automatiquement au lancement
+- **[Sélecteur de modèle et agents personnalisés](https://docs.paradev.com/agent-integration)** : choisissez un modèle et un niveau de raisonnement au lancement, et ajoutez n'importe quel agent de terminal avec sa propre icône
+- **[Scripts de configuration d'espace de travail](https://docs.paradev.com/setup-teardown-scripts)** : automatisez la configuration de l'environnement, l'installation des dépendances et les serveurs de dev par espace de travail
+- **[Préréglages de terminal](https://docs.paradev.com/terminal-presets)** : enregistrez des dispositions d'agents et de shells et ouvrez-les d'une seule touche
+- **[Slack et Linear](https://docs.paradev.com/use-with-linear)** : créez des espaces de travail depuis des messages Slack ou des issues Linear
+- **[Ouvrir dans votre IDE](https://docs.paradev.com/use-with-ide)** : passation en un clic vers Cursor, VS Code ou n'importe quel éditeur
+- **[Thèmes personnalisés](https://docs.paradev.com/custom-themes)** : créez, modifiez et importez des fichiers de thème
+- **[Raccourcis clavier](https://docs.paradev.com/keyboard-shortcuts)** : chaque action est remappable via **Paramètres → Raccourcis clavier** (⌘/)
+- **[Apportez vos propres fournisseurs](https://docs.paradev.com/providers)** : connectez OpenRouter, Bedrock, Vertex ou Vercel AI Gateway
+- **Et bien plus encore** : nous livrons tous les jours, cette liste est donc perpétuellement en retard. Le [changelog](https://paradev.com/changelog) est la vraie liste des fonctionnalités.
 
 ## Agents pris en charge
 
-Superset fonctionne avec n'importe quel agent de codage en ligne de commande, notamment :
+Paradev fonctionne avec n'importe quel agent de codage en ligne de commande, notamment :
 
 | Agent | Statut |
 |:------|:-------|
@@ -217,10 +217,9 @@ Superset fonctionne avec n'importe quel agent de codage en ligne de commande, no
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Entièrement pris en charge |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Entièrement pris en charge |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Entièrement pris en charge |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Entièrement pris en charge |
 | Tout autre agent CLI | Fonctionne sans configuration |
 
-S'il tourne dans un terminal, il tourne sur Superset
+S'il tourne dans un terminal, il tourne sur Paradev
 
 Les agents obtiennent plus qu'un terminal :
 
@@ -230,23 +229,205 @@ Les agents obtiennent plus qu'un terminal :
 - **Statut et notifications** : indicateurs d'activité, carillons de fin de tâche et badges sur le dock quand un agent a besoin de vous
 - **Chat intégré** : discutez avec les modèles dans un panneau de chat, avec approbation des outils en ligne et revue de plan
 
+<details>
+<summary><strong>FAQ</strong></summary>
+<br />
+
+<details>
+<summary>Paradev est-il une application de terminal ou une application de bureau ?</summary>
+<br />
+
+Paradev est une application de bureau, pas une application de terminal. Les agents y tournent sous forme de chat ou dans un terminal. À côté, vous disposez d'une visionneuse de diff, des pull requests, d'un navigateur intégré et d'un éditeur de fichiers. [Documentation FAQ](https://docs.paradev.com/faq)
+
+</details>
+
+<details>
+<summary>Dois-je utiliser un terminal, ou puis-je discuter avec l'agent de codage dans un chat ?</summary>
+<br />
+
+Non, Paradev peut afficher une session d'agent sous forme de chat plutôt que de terminal, et vous approuvez ou refusez les actions de l'agent d'un clic. Le chat fonctionne avec Claude Code, Codex, OpenCode et Pi ; Paradev lance la CLI que vous avez déjà installée, vous gardez donc votre connexion et vos réglages. Le bouton **CLI** / **Chat** bascule une session en cours sans perdre le contexte, et les autres agents tournent dans un terminal Paradev. [Documentation du chat](https://docs.paradev.com/chat)
+
+</details>
+
+<details>
+<summary>Quelle est la licence de Paradev, combien coûte-t-il et sur quelles plateformes fonctionne-t-il ?</summary>
+<br />
+
+Paradev est open source sous licence MIT. Le plan Free couvre les espaces de travail locaux avec l'application de bureau et la CLI. Les plans payants ajoutent des fonctionnalités comme les automatisations et les espaces de travail cloud. L'application de bureau fonctionne sur macOS, avec un AppImage Linux expérimental ; Windows n'est pas encore disponible. [Tarifs](https://paradev.com/pricing) · [Documentation FAQ](https://docs.paradev.com/faq)
+
+</details>
+
+<details>
+<summary>Paradev est-il la même chose que Superset ? A-t-il un lien avec Apache Superset ?</summary>
+<br />
+
+Paradev s'appelait auparavant Superset, c'est pourquoi la commande de la CLI est toujours `superset`. Il n'a aucun lien avec Apache Superset, l'outil de business intelligence. [Documentation d'installation](https://docs.paradev.com/install)
+
+</details>
+
+<details>
+<summary>Quels agents de codage Paradev prend-il en charge, et est-ce que je garde mes propres abonnements ?</summary>
+<br />
+
+Paradev prend en charge nativement Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp et d'autres, et vous pouvez ajouter n'importe quel autre agent CLI. Claude Code, Codex, OpenCode et Pi peuvent aussi tourner sous forme de chat. Les agents utilisent vos propres abonnements et clés API, et Paradev ne fait pas transiter les appels aux modèles par ses serveurs. [Documentation des agents pris en charge](https://docs.paradev.com/supported-agents)
+
+</details>
+
+<details>
+<summary>Comment empêcher plusieurs agents de codage de s'écraser mutuellement dans un même dépôt ?</summary>
+<br />
+
+Paradev donne à chaque agent son propre espace de travail : un worktree Git sur sa propre branche, avec son propre terminal. Les agents modifient des copies séparées des fichiers de travail, donc un agent n'écrase pas les changements d'un autre. Les worktrees n'isolent pas les processus dans un sandbox, et les branches peuvent toujours entrer en conflit au moment du merge. [Documentation des espaces de travail](https://docs.paradev.com/workspaces)
+
+</details>
+
+<details>
+<summary>J'ai trop de sessions Claude Code dans des terminaux. Comment m'y retrouver ?</summary>
+<br />
+
+Paradev affiche chaque session d'agent dans une seule barre latérale, regroupée par projet, avec un statut pour chacune, que la session tourne sous forme de chat ou dans un terminal. Claude Code signale quand il a terminé et quand il attend votre réponse, et la barre latérale met en évidence les espaces de travail qui ont besoin de vous. [Documentation du statut des agents](https://docs.paradev.com/agent-status)
+
+</details>
+
+<details>
+<summary>Puis-je lancer deux agents de codage sur la même tâche et comparer les résultats ?</summary>
+<br />
+
+Oui, dans Paradev vous donnez le même prompt à deux espaces de travail ou plus, chacun sur sa propre branche, avec le même agent ou des agents différents. Vous comparez ensuite les diffs et gardez le meilleur résultat. [Recette : mettre des agents en concurrence](https://docs.paradev.com/recipes/race-agents)
+
+</details>
+
+<details>
+<summary>Puis-je utiliser Claude Code et Codex ensemble, l'un écrivant le code et l'autre le relisant ?</summary>
+<br />
+
+Oui, Paradev exécute Claude Code et Codex côte à côte, chacun sous forme de chat ou dans un terminal. Pour obtenir une revue, sélectionnez des lignes dans l'onglet **Code** d'une pull request et envoyez-les à l'autre agent, ou utilisez **Continue with another agent** pour démarrer une session d'un autre agent avec le contexte récent. [Documentation des sessions d'agent](https://docs.paradev.com/agent-sessions)
+
+</details>
+
+<details>
+<summary>Comment relire le diff d'un agent de codage et lui envoyer des retours avant de merger ?</summary>
+<br />
+
+Paradev affiche les changements de chaque espace de travail dans une visionneuse de diff, où vous faites commit et push et ouvrez une pull request. Dans l'onglet **Code** de la pull request, sélectionnez des lignes et envoyez un commentaire à un agent en cours ou à une nouvelle session ; le publier sur GitHub est facultatif. Vous pouvez suivre les checks et merger depuis la même vue. [Documentation des pull requests](https://docs.paradev.com/pull-requests)
+
+</details>
+
+<details>
+<summary>Comment séparer le serveur de dev, les ports et l'aperçu de chaque branche ?</summary>
+<br />
+
+Paradev garde chaque branche dans son propre worktree et affiche les ports sur lesquels écoutent les processus de chaque espace de travail, regroupés par espace de travail. Sélectionnez un port pour ouvrir le serveur de dev de cette branche dans le navigateur intégré. Paradev n'attribue pas de plages de ports : définissez la configuration propre à chaque espace de travail dans un script de configuration, qui s'exécute dans chaque nouvel espace de travail avec des variables comme `SUPERSET_WORKSPACE_PATH`. [Documentation des ports](https://docs.paradev.com/ports)
+
+</details>
+
+<details>
+<summary>Puis-je cliquer sur un élément de mon application web en cours d'exécution et demander à un agent de codage de le modifier ?</summary>
+<br />
+
+Oui, Paradev a un mode Design dans son navigateur intégré : ouvrez votre serveur de dev, activez **Design** et cliquez sur l'élément. Vous décrivez ensuite le changement, et l'agent reçoit les détails de l'élément et une capture d'écran avec votre note. [Documentation du navigateur](https://docs.paradev.com/browser)
+
+</details>
+
+<details>
+<summary>Puis-je être notifié quand un agent de codage a besoin de moi ?</summary>
+<br />
+
+Oui, l'application de bureau Paradev vous notifie quand un agent termine ou s'arrête pour attendre votre réponse, et l'icône du dock macOS affiche un badge. Cela dépend de l'agent : Claude Code signale les deux états, et certains agents ne signalent que la fin de leur travail. Dans l'application mobile, un point sur l'espace de travail indique qu'un agent a besoin de votre autorisation ; les notifications push ne sont pas encore disponibles. [Documentation du statut des agents](https://docs.paradev.com/agent-status)
+
+</details>
+
+<details>
+<summary>Puis-je suivre mes agents de codage et leur répondre depuis mon iPhone ?</summary>
+<br />
+
+Oui, Paradev pour iPhone et iPad vous permet de démarrer des agents, de suivre leurs sessions en direct, de leur répondre et de relire leurs changements. Il faut iOS 26 ou iPadOS 26 ou version ultérieure et Paradev Pro, et il existe aussi une application Android sur Google Play. Pour les espaces de travail sur votre ordinateur, activez l'accès à distance et gardez l'ordinateur allumé et en ligne. [Documentation de l'application mobile](https://docs.paradev.com/mobile)
+
+</details>
+
+<details>
+<summary>Un agent de codage peut-il tourner selon un planning, pour une maintenance nocturne ou une vérification hebdomadaire des tests instables ?</summary>
+<br />
+
+Oui, les automatisations Paradev lancent un agent toutes les heures, tous les jours, toutes les semaines ou selon un planning personnalisé. Chaque exécution crée un espace de travail où vous relisez les changements et poursuivez le travail. Les automatisations nécessitent le plan Pro. [Documentation des automatisations](https://docs.paradev.com/automations)
+
+</details>
+
+<details>
+<summary>Puis-je lancer un agent de codage depuis Slack, Linear, Sentry ou une pull request GitHub ?</summary>
+<br />
+
+Oui, les automatisations Paradev lancent un agent à l'arrivée d'un événement de pull request GitHub, d'un message Slack, d'une issue Linear, d'une issue Sentry ou d'un webhook, et l'agent reçoit les détails de l'événement avec votre prompt. Vous pouvez aussi mentionner le bot Paradev dans Slack pour démarrer un espace de travail cloud et un agent. Les automatisations et l'intégration Slack nécessitent le plan Pro. [Documentation des automatisations](https://docs.paradev.com/automations)
+
+</details>
+
+<details>
+<summary>Puis-je lancer des agents de codage depuis la ligne de commande ou depuis un autre agent ?</summary>
+<br />
+
+Oui, la CLI Paradev crée des espaces de travail et y démarre des agents depuis un script shell ou depuis un autre agent. Les agents peuvent aussi utiliser le serveur MCP de Paradev pour travailler avec les espaces de travail et les terminaux. L'application de bureau inclut une compétence orchestrate qui permet à un agent de coordonner des workers dans des espaces de travail séparés. [Documentation de la CLI](https://docs.paradev.com/cli/getting-started)
+
+</details>
+
+<details>
+<summary>Puis-je exécuter des agents de codage sur une machine distante ou dans le cloud et relire les changements depuis mon portable ?</summary>
+<br />
+
+Oui, avec l'accès à distance de Paradev (plan Pro), vous ouvrez depuis votre portable des espaces de travail hébergés sur une autre machine, comme un Mac mini ou un serveur. Les espaces de travail cloud (plans payants) exécutent chaque espace de travail sur sa propre machine cloud, donc les agents continuent de travailler quand votre portable est fermé. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
+
+</details>
+
+<details>
+<summary>Puis-je revenir plus tard à une tâche et retrouver sa session d'agent et sa branche ?</summary>
+<br />
+
+Oui, un espace de travail Paradev reste sur le disque sous forme de worktree Git sur sa branche jusqu'à ce que vous le supprimiez. Les terminaux appartiennent à un processus en arrière-plan : ils continuent de tourner et gardent leur historique de défilement quand vous fermez ou mettez à jour l'application. Si un terminal s'arrête après un crash ou un redémarrage, Paradev peut reprendre la session d'agent pour les agents qui prennent en charge la reprise, comme Claude Code et Codex. [Documentation : garder les agents actifs](https://docs.paradev.com/keep-agents-running)
+
+</details>
+
+<details>
+<summary>Une petite équipe peut-elle partager une machine pour ses agents de codage ?</summary>
+<br />
+
+Oui, un hôte Paradev peut être une machine partagée, comme un Mac mini, à laquelle les membres de l'équipe accèdent via l'accès à distance (plan Pro). Quand l'hôte se connecte pour la première fois, seule la personne qui l'a démarré y a accès. Cette personne ajoute les membres de l'équipe dans **Settings → Hosts**. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
+
+</details>
+
+<details>
+<summary>En quoi Paradev diffère-t-il de Conductor, Orca et Cursor ?</summary>
+<br />
+
+Paradev, Conductor et Orca exécutent tous des agents de codage dans des worktrees Git parallèles, et Cursor est un éditeur IA construit autour de son propre agent. Paradev exécute n'importe quel agent CLI avec vos propres abonnements, et ouvre un espace de travail dans Cursor quand vous voulez y faire vos modifications. Orca est lui aussi open source et fonctionne sous Windows, que Paradev ne prend pas encore en charge. Conductor rejoint Meta et n'accepte plus de nouveaux utilisateurs, et Paradev propose un guide pour migrer les espaces de travail Conductor. [Migrer depuis Conductor](https://docs.paradev.com/migrate-from-conductor)
+
+</details>
+
+<details>
+<summary>Paradev remplace-t-il tmux ?</summary>
+<br />
+
+Oui, pour exécuter des agents de codage, Paradev peut remplacer tmux : ses sessions de terminal continuent de tourner quand vous fermez, quittez ou mettez à jour l'application. Chaque espace de travail a aussi son propre worktree et son statut dans la barre latérale. Vous pouvez toujours lancer tmux dans un terminal Paradev. [Documentation : garder les agents actifs](https://docs.paradev.com/keep-agents-running)
+
+</details>
+
+</details>
+
 ## Plus qu'une app de bureau
 
 Chaque surface parle aux mêmes espaces de travail : vous pouvez démarrer une tâche dans l'app et la suivre depuis n'importe où.
 
 | Surface | Ce que vous obtenez |
 |:--------|:-------------|
-| [**App de bureau**](https://github.com/superset-sh/superset/releases/latest) | L'IDE complet : terminaux, visionneuse de diff, navigateur intégré, automatisations |
-| [**CLI**](https://docs.superset.sh/cli/getting-started) | Un seul binaire `superset` pour gérer espaces de travail, agents, terminaux et hôtes depuis n'importe quel shell |
-| [**SDK TypeScript**](https://docs.superset.sh/sdk/getting-started) | Pilotez Superset par programmation avec [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) depuis Node, Bun ou Deno |
-| [**Serveur MCP**](https://docs.superset.sh/mcp) | Laissez Claude Code, Codex, Cursor et d'autres agents créer et gérer eux-mêmes des espaces de travail |
+| [**App de bureau**](https://github.com/paradevai/paradev/releases/latest) | L'IDE complet : terminaux, visionneuse de diff, navigateur intégré, automatisations |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Un seul binaire `superset` pour gérer espaces de travail, agents, terminaux et hôtes depuis n'importe quel shell |
+| [**SDK TypeScript**](https://docs.paradev.com/sdk/getting-started) | Pilotez Paradev par programmation avec [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) depuis Node, Bun ou Deno |
+| [**Serveur MCP**](https://docs.paradev.com/mcp) | Laissez Claude Code, Codex, Cursor et d'autres agents créer et gérer eux-mêmes des espaces de travail |
 
 La CLI est fournie avec l'app de bureau, ou installez-la seule :
 
 ```bash
-curl -fsSL https://superset.sh/cli/install.sh | sh
+curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install superset-sh/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Une app iOS arrive bientôt pour que vous puissiez suivre vos agents depuis votre téléphone.
@@ -255,54 +436,54 @@ Une app iOS arrive bientôt pour que vous puissiez suivre vos agents depuis votr
 
 Téléchargez l'app de bureau :
 
-- **macOS** : [Apple Silicon (.dmg)](https://github.com/superset-sh/superset/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/superset-sh/superset/releases/latest/download/Superset-x64.dmg)
-- **Linux** : [AppImage x64](https://github.com/superset-sh/superset/releases/latest/download/Superset-x86_64.AppImage) (expérimental ; macOS est la cible principale)
+- **macOS** : [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
+- **Linux** : [AppImage x64](https://github.com/paradevai/paradev/releases/latest/download/Paradev-x86_64.AppImage) (expérimental ; macOS est la cible principale)
 - **Windows** : pas encore disponible
-- [Tous les builds](https://github.com/superset-sh/superset/releases/latest)
+- [Tous les builds](https://github.com/paradevai/paradev/releases/latest)
 
-Tout ce dont vous avez besoin est [Git](https://git-scm.com/). [gh](https://cli.github.com/) est facultatif et débloque les workflows de PR ; Superset propose de l'installer pour vous.
+Tout ce dont vous avez besoin est [Git](https://git-scm.com/). [gh](https://cli.github.com/) est facultatif et débloque les workflows de PR ; Paradev propose de l'installer pour vous.
 
 ## Développement
 
-Envie de bidouiller Superset ou de contribuer une PR ? Clonez le dépôt, ajoutez-le à
-l'app Superset installée et créez un espace de travail pour votre changement :
+Envie de bidouiller Paradev ou de contribuer une PR ? Clonez le dépôt, ajoutez-le à
+l'app Paradev installée et créez un espace de travail pour votre changement :
 
 ```bash
-git clone https://github.com/superset-sh/superset.git
+git clone https://github.com/paradevai/paradev.git
 ```
 
 Puis lancez la configuration de développement depuis le terminal de cet espace de travail :
 
 ```bash
-./.superset/setup.local.sh
+./.paradev/setup.local.sh
 bun run dev
 ```
 
 Exécutez `setup.local.sh` une fois dans chaque nouveau worktree. Il configure l'identité
 d'app et les ports propres à l'espace de travail pour que l'app de bureau de développement
-puisse tourner à côté de l'app Superset installée et des autres worktrees de développement.
+puisse tourner à côté de l'app Paradev installée et des autres worktrees de développement.
 
 Aucun compte Neon ni identifiant tiers n'est nécessaire. `setup.local.sh` démarre
 une pile locale Postgres + Electric via Docker et amorce un compte de dev. Connectez-vous
 avec le bouton **« Sign in as dev »** (ou `admin@local.test` / `supersetdev`).
 
-Prérequis : [Bun](https://bun.sh/) v1.3.14+ (épinglé dans `.bun-version`), `docker`, `jq` et `caddy`, que `bun dev` exécute comme proxy HTTPS local (`brew install jq caddy && caddy trust`).
+Prérequis : [Bun](https://bun.sh/) v1.4.3+ (épinglé dans `.bun-version`), `docker`, `jq` et `caddy`, que `bun dev` exécute comme proxy HTTPS local (`brew install jq caddy && caddy trust`).
 
 Voir [**DEVELOPMENT.md**](../DEVELOPMENT.md) pour le guide complet : ce que fait le script de configuration, la configuration manuelle avec de vrais services, les commandes courantes, le dépannage et comment builder l'app de bureau. Le processus de contribution est décrit dans [**CONTRIBUTING.md**](../CONTRIBUTING.md).
 
 ## Configuration
 
-Configurez les scripts de setup, de teardown et de run des espaces de travail dans `.superset/config.json`. Voir la [documentation complète](https://docs.superset.sh/setup-teardown-scripts).
+Configurez les scripts de setup, de teardown et de run des espaces de travail dans `.paradev/config.json`. Voir la [documentation complète](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.superset/setup.sh"],
-  "teardown": ["./.superset/teardown.sh"],
-  "run": ["./.superset/run.sh"]
+  "setup": ["./.paradev/setup.sh"],
+  "teardown": ["./.paradev/teardown.sh"],
+  "run": ["./.paradev/run.sh"]
 }
 ```
 
-Les raccourcis clavier sont personnalisables via **Paramètres → Raccourcis clavier** (⌘/) ; voir la [liste complète des raccourcis](https://docs.superset.sh/keyboard-shortcuts).
+Les raccourcis clavier sont personnalisables via **Paramètres → Raccourcis clavier** (⌘/) ; voir la [liste complète des raccourcis](https://docs.paradev.com/keyboard-shortcuts).
 
 ## Pile technique
 
@@ -321,25 +502,24 @@ Les raccourcis clavier sont personnalisables via **Paramètres → Raccourcis cl
 
 ## Privé par défaut
 
-- **Source disponible** : le code source complet est sur GitHub sous licence Elastic License 2.0 (ELv2).
 - **Connexions explicites** : c'est vous qui choisissez quels agents, fournisseurs et intégrations connecter.
 
 ## Contribuer
 
-Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](../CONTRIBUTING.md) pour savoir comment vous installer et ouvrir une PR. Les bugs et demandes de fonctionnalités vont dans les [issues](https://github.com/superset-sh/superset/issues).
+Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](../CONTRIBUTING.md) pour savoir comment vous installer et ouvrir une PR. Les bugs et demandes de fonctionnalités vont dans les [issues](https://github.com/paradevai/paradev/issues).
 
-<a href="https://github.com/superset-sh/superset/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=superset-sh/superset" />
+<a href="https://github.com/paradevai/paradev/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
 </a>
 
 ## Communauté
 
-Rejoignez la communauté Superset pour obtenir de l'aide, partager vos retours et échanger avec d'autres utilisateurs :
+Rejoignez la communauté Paradev pour obtenir de l'aide, partager vos retours et échanger avec d'autres utilisateurs :
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)** : discutez avec l'équipe et la communauté
-- **[Twitter](https://x.com/superset_sh)** : suivez-nous pour les mises à jour et les annonces
-- **[GitHub Issues](https://github.com/superset-sh/superset/issues)** : signalez des bugs et demandez des fonctionnalités
-- **[GitHub Discussions](https://github.com/superset-sh/superset/discussions)** : posez des questions et partagez vos idées
+- **[Twitter](https://x.com/paradevai)** : suivez-nous pour les mises à jour et les annonces
+- **[GitHub Issues](https://github.com/paradevai/paradev/issues)** : signalez des bugs et demandez des fonctionnalités
+- **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)** : posez des questions et partagez vos idées
 
 ### Équipe
 
@@ -351,4 +531,4 @@ Rejoignez la communauté Superset pour obtenir de l'aide, partager vos retours e
 
 **L'app de bureau est gratuite pour toujours.** Exécuter des agents en parallèle sur votre propre machine ne nécessitera jamais de paiement. Tout ce que nous facturerons sera un service optionnel en plus.
 
-L'app entière est dans ce dépôt sous [Elastic License 2.0](../LICENSE.md) : utilisez-la, forkez-la, modifiez-la, hébergez-la vous-même pour votre équipe. La seule chose exclue est de reconditionner Superset lui-même en un service que vous vendez à d'autres.
+L'app entière est dans ce dépôt sous [licence MIT](../LICENSE.md) : utilisez-la, forkez-la, modifiez-la, hébergez-la vous-même et redistribuez-la.

@@ -38,11 +38,9 @@ interface ConfirmCloseTerminalsLabels {
 }
 
 /**
- * Shared "a process is still running" confirm for closing terminal(s) — used by
- * both single-pane close and tab close so the guard can't be bypassed by the
- * tab-close gesture. Returns true when the close should proceed. Suppressed,
- * backgrounded, and idle terminals resolve true without prompting; a probe that
- * throws is treated as not-running so it never blocks the close.
+ * Returns true when the close should proceed. Suppressed, backgrounded and idle
+ * terminals resolve true without a prompt. A probe that throws counts as
+ * not running, so it never blocks the close.
  */
 export async function confirmCloseTerminals(
 	terminalIds: string[],

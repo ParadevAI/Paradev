@@ -1,5 +1,4 @@
 import { createHmac, randomUUID } from "node:crypto";
-import type { SentryConfig } from "@superset/db/schema";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { env } from "../../../env";
@@ -136,6 +135,8 @@ export async function verifySentryInstall(
 	}
 }
 
+const REFRESH_TOKEN_TIMEOUT_MS = 10 * 1000;
+
 /**
  * Sentry's `jwt-bearer` grant: a one-minute HS256 assertion signed with the
  * app's client secret, which refreshes an installation's token without a
@@ -182,8 +183,10 @@ export async function getSentryAccessToken(
 			// The install uuid is the token endpoint's path segment; without it
 			// there is nothing to refresh against, so the current token is all
 			// there is.
-			const installationUuid = (connection.config as SentryConfig | null)
-				?.installationUuid;
+			const installationUuid =
+				connection.state?.provider === "sentry"
+					? connection.state.installationUuid
+					: undefined;
 			if (!installationUuid) return { keep: true };
 
 			const response = await fetch(authorizationsUrl(installationUuid), {
@@ -195,6 +198,7 @@ export async function getSentryAccessToken(
 				body: JSON.stringify({
 					grant_type: "urn:sentry:params:oauth:grant-type:jwt-bearer",
 				}),
+				signal: AbortSignal.timeout(REFRESH_TOKEN_TIMEOUT_MS),
 			});
 			if (!response.ok) {
 				throw new TokenRefreshError(

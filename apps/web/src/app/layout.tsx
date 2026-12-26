@@ -4,6 +4,7 @@ import { cn } from "@superset/ui/utils";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { initServerI18n } from "@/lib/i18n-server";
+import { inlineMessages } from "./utils/inlineMessages";
 
 import "./globals.css";
 
@@ -24,7 +25,7 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
 	const i18n = await initServerI18n();
 	return {
-		title: "Superset",
+		title: "Paradev",
 		description: i18n._(
 			msg({ message: "Run 10+ parallel coding agents on your machine" }),
 		),
@@ -64,7 +65,7 @@ export default async function RootLayout({
 					locale={
 						i18n.locale as import("@superset/i18n/locales").SupportedLocale
 					}
-					initialMessages={i18n.messages}
+					initialMessages={inlineMessages(i18n)}
 				>
 					{children}
 					<Toaster />

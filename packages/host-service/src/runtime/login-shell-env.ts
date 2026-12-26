@@ -13,6 +13,7 @@ const MERGE_DENYLIST = new Set([
 	"NODE_OPTIONS",
 	"ELECTRON_RUN_AS_NODE",
 	"SUPERSET_HOST_INSTALL_SOURCE",
+	"SUPERSET_HOST_AUTO_UPDATE",
 ]);
 
 /**
@@ -55,7 +56,8 @@ export async function applyLoginShellEnvToProcess(
 		if (missing.length === 0) return;
 		targetEnv.PATH = [...current, ...missing].join(path.delimiter);
 		console.log(
-			`[host-service] merged ${missing.length} login-shell PATH entries into process env`,
+			"[host-service] merged login-shell PATH entries into process env (count):",
+			missing.length,
 		);
 	} catch (error) {
 		console.warn(

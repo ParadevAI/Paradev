@@ -1,7 +1,18 @@
 import { db } from "@superset/db/client";
-import { integrationConnections } from "@superset/db/schema";
+import {
+	connections,
+	type IntegrationConfig,
+	type SelectConnection,
+} from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
+import {
+	decryptOptional,
+	decryptSecret,
+	encryptOptional,
+	encryptSecret,
+} from "../../lib/connectors";
+import { sendPluginDisconnected } from "../../lib/plugin-activation";
 
 /** Refresh a token this many ms before it actually expires. */
 export const REFRESH_BUFFER_MS = 5 * 60 * 1000;
@@ -14,7 +25,7 @@ export type RefreshableConnection = {
 	accessToken: string;
 	refreshToken: string | null;
 	tokenExpiresAt: Date | null;
-	config: unknown;
+	state: IntegrationConfig | null;
 };
 
 /** A token endpoint's non-ok answer, kept for `revokedWhen` to classify. */
@@ -47,40 +58,72 @@ type TokenExchange = (
  * `{revoked: reason}` when the grant is known gone. A thrown error goes
  * through `revokedWhen`: a reason marks the connection disconnected, null
  * rethrows (transient). Success clears any disconnected marker.
+ *
+ * Tokens are stored encrypted; `exchange` is handed and returns plaintext.
  */
 export async function withRefreshedToken(
 	connectionId: string,
-	opts: {
-		exchange: TokenExchange;
-		revokedWhen?: (error: unknown) => string | null;
-	},
+	opts: RefreshOptions,
+): Promise<RefreshedToken> {
+	const marked: MarkedConnection[] = [];
+	const refreshed = await refreshUnderLock(connectionId, opts, marked);
+	for (const { connection, reason } of marked)
+		sendPluginDisconnected(connection, { reason });
+	return refreshed;
+}
+
+interface RefreshOptions {
+	exchange: TokenExchange;
+	revokedWhen?: (error: unknown) => string | null;
+}
+
+interface MarkedConnection {
+	connection: SelectConnection;
+	reason: string;
+}
+
+function refreshUnderLock(
+	connectionId: string,
+	opts: RefreshOptions,
+	marked: MarkedConnection[],
 ): Promise<RefreshedToken> {
 	return withConnectionLock(connectionId, async (tx) => {
-		const [connection] = await tx
+		const [row] = await tx
 			.select({
-				accessToken: integrationConnections.accessToken,
-				refreshToken: integrationConnections.refreshToken,
-				tokenExpiresAt: integrationConnections.tokenExpiresAt,
-				disconnectedAt: integrationConnections.disconnectedAt,
-				config: integrationConnections.config,
+				accessToken: connections.accessToken,
+				refreshToken: connections.refreshToken,
+				tokenExpiresAt: connections.tokenExpiresAt,
+				disconnectedAt: connections.disconnectedAt,
+				state: connections.state,
 			})
-			.from(integrationConnections)
-			.where(eq(integrationConnections.id, connectionId))
+			.from(connections)
+			.where(eq(connections.id, connectionId))
 			.limit(1);
 
-		if (!connection || connection.disconnectedAt) return { disconnected: true };
+		if (!row || row.disconnectedAt) return { disconnected: true };
+
+		const accessToken = await decryptSecret(row.accessToken);
 		if (
-			connection.tokenExpiresAt &&
-			connection.tokenExpiresAt.getTime() > Date.now() + REFRESH_BUFFER_MS
+			row.tokenExpiresAt &&
+			row.tokenExpiresAt.getTime() > Date.now() + REFRESH_BUFFER_MS
 		) {
-			return { disconnected: false, accessToken: connection.accessToken };
+			return { disconnected: false, accessToken };
 		}
 
+		const connection: RefreshableConnection = {
+			accessToken,
+			refreshToken: await decryptOptional(row.refreshToken),
+			tokenExpiresAt: row.tokenExpiresAt,
+			state: row.state ?? null,
+		};
+
 		const disconnect = async (reason: string): Promise<RefreshedToken> => {
-			await tx
-				.update(integrationConnections)
+			const [connection] = await tx
+				.update(connections)
 				.set({ disconnectedAt: new Date(), disconnectReason: reason })
-				.where(eq(integrationConnections.id, connectionId));
+				.where(eq(connections.id, connectionId))
+				.returning();
+			if (connection) marked.push({ connection, reason });
 			return { disconnected: true };
 		};
 
@@ -92,21 +135,19 @@ export async function withRefreshedToken(
 			if (reason) return disconnect(reason);
 			throw error;
 		}
-		if ("keep" in result) {
-			return { disconnected: false, accessToken: connection.accessToken };
-		}
+		if ("keep" in result) return { disconnected: false, accessToken };
 		if ("revoked" in result) return disconnect(result.revoked);
 
 		await tx
-			.update(integrationConnections)
+			.update(connections)
 			.set({
-				accessToken: result.accessToken,
-				refreshToken: result.refreshToken,
+				accessToken: await encryptSecret(result.accessToken),
+				refreshToken: await encryptOptional(result.refreshToken),
 				tokenExpiresAt: result.tokenExpiresAt,
 				disconnectedAt: null,
 				disconnectReason: null,
 			})
-			.where(eq(integrationConnections.id, connectionId));
+			.where(eq(connections.id, connectionId));
 		return { disconnected: false, accessToken: result.accessToken };
 	});
 }
@@ -117,12 +158,26 @@ export async function markDisconnected(
 	reason: string,
 	opts: { clearTokens?: boolean } = {},
 ): Promise<void> {
+	const marking = {
+		disconnectedAt: new Date(),
+		disconnectReason: reason,
+		...(opts.clearTokens
+			? { accessToken: await encryptSecret(""), refreshToken: null }
+			: {}),
+	};
+	const [marked] = await db
+		.update(connections)
+		.set(marking)
+		.where(
+			and(eq(connections.id, connectionId), isNull(connections.disconnectedAt)),
+		)
+		.returning();
+	if (marked) {
+		sendPluginDisconnected(marked, { reason });
+		return;
+	}
 	await db
-		.update(integrationConnections)
-		.set({
-			disconnectedAt: new Date(),
-			disconnectReason: reason,
-			...(opts.clearTokens ? { accessToken: "", refreshToken: null } : {}),
-		})
-		.where(eq(integrationConnections.id, connectionId));
+		.update(connections)
+		.set(marking)
+		.where(eq(connections.id, connectionId));
 }

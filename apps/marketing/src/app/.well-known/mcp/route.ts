@@ -1,5 +1,5 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import { MCP_RESOURCE_METADATA_URL, MCP_SERVER_URL } from "@/lib/llms";
 
 export function GET() {
 	return Response.json(
@@ -8,20 +8,20 @@ export function GET() {
 				{
 					name: "superset",
 					description:
-						"Superset MCP server: orchestrate parallel coding agents, workspaces, automations, and tasks.",
+						"Paradev MCP server: orchestrate parallel coding agents, workspaces, automations, and tasks.",
 					url: MCP_SERVER_URL,
 					transport: "streamable-http",
 					serverCard: `${COMPANY.MARKETING_URL}/.well-known/mcp/server-card.json`,
 					authentication: {
 						type: "oauth2",
-						resourceMetadataUrl: `${API_URL}/.well-known/oauth-protected-resource`,
+						resourceMetadataUrl: MCP_RESOURCE_METADATA_URL,
 					},
 					documentation: `${COMPANY.DOCS_URL}/mcp-server`,
 				},
 				{
 					name: "superset-docs",
 					description:
-						"Superset documentation over MCP: search and read docs pages.",
+						"Paradev documentation over MCP: search and read docs pages.",
 					url: `${COMPANY.DOCS_URL}/mcp`,
 					transport: "streamable-http",
 					authentication: { type: "none" },

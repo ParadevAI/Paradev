@@ -25,6 +25,7 @@ import {
 	TERMINAL_DIMS_KEY_PREFIX,
 	touchTerminalStatePersistedAt,
 } from "./terminal-buffer-gc";
+import { installTerminalCopyHandler } from "./terminal-copy";
 import {
 	type ImagePasteOverride,
 	installImagePasteFallback,
@@ -32,6 +33,7 @@ import {
 import { installTerminalKeyEventHandler } from "./terminal-key-event-handler";
 import { getTerminalParkingContainer } from "./terminal-parking";
 import { persistSeqAnchor } from "./terminal-seq-anchor";
+import { installTerminalVersionReply } from "./terminal-version-reply";
 import { installInputModeReclaimer } from "./terminalInputModeReclaimer";
 
 const SERIALIZE_SCROLLBACK = 1000;
@@ -59,6 +61,7 @@ export interface TerminalRuntime {
 	_setLigaturesEnabled: ((enabled: boolean) => void) | null;
 	ligaturesEnabled: boolean;
 	_disposeImagePasteFallback: (() => void) | null;
+	_disposeCopyHandler: (() => void) | null;
 	/**
 	 * When set, image/file pastes call this with the clipboard files instead
 	 * of forwarding Ctrl+V — used for workspaces whose PTY runs on another
@@ -99,6 +102,7 @@ function createTerminal(
 		allowProposedApi: true,
 		scrollback: DEFAULT_TERMINAL_SCROLLBACK,
 		macOptionIsMeta: false,
+		macOptionClickForcesSelection: true,
 		cursorStyle: appearance.cursorStyle,
 		cursorInactiveStyle: "outline",
 		vtExtensions: { kittyKeyboard: true },
@@ -110,6 +114,7 @@ function createTerminal(
 	// live shell prompt by a TUI killed while attached (#4949). The parser
 	// handlers are owned by the terminal and cleaned up on terminal.dispose().
 	installInputModeReclaimer(terminal);
+	installTerminalVersionReply(terminal);
 	return { terminal, fitAddon, serializeAddon };
 }
 
@@ -321,6 +326,7 @@ export function createRuntime(
 
 	installTerminalKeyEventHandler(terminal);
 	installTerminalWheelEventHandler(terminal);
+	const disposeCopyHandler = installTerminalCopyHandler(terminal);
 
 	// Activate Unicode 11 widths (inside loadAddons) before restoring the buffer,
 	// else CJK/emoji/ZWJ widths get baked wrong into the replay. (#3572)
@@ -363,6 +369,7 @@ export function createRuntime(
 		_setLigaturesEnabled: addonsResult.setLigaturesEnabled,
 		ligaturesEnabled: appearance.ligatures,
 		_disposeImagePasteFallback: null,
+		_disposeCopyHandler: disposeCopyHandler,
 		imagePasteOverride: null,
 		initialContent,
 	};
@@ -393,7 +400,16 @@ export function attachToContainer(
 
 	runtime.container = container;
 	container.appendChild(runtime.wrapper);
-	measureAndResize(runtime, onResize);
+	const stillAttached = () =>
+		runtime.container === container &&
+		runtime.wrapper.parentElement === container;
+	// The rest of a pane switch is still writing the DOM; measuring now would
+	// lay the whole page out once per terminal.
+	requestAnimationFrame(() => {
+		if (!stillAttached()) return;
+		measureAndResize(runtime, onResize);
+		if (options.focus !== false) runtime.terminal.focus();
+	});
 	scheduleFontSettleRefit(
 		runtime.terminal,
 		() => hostIsVisible(runtime.container),
@@ -408,10 +424,6 @@ export function attachToContainer(
 	observer.observe(container);
 	runtime.resizeObserver = observer;
 	runtime._disposeResizeObserver = scheduler.dispose;
-
-	if (options.focus !== false) {
-		runtime.terminal.focus();
-	}
 }
 
 /** Returns whether the buffer snapshot was persisted, so callers can keep
@@ -492,6 +504,8 @@ export function disposeRuntime(
 	const persistedState = options.persistedState ?? "clear";
 	runtime._disposeImagePasteFallback?.();
 	runtime._disposeImagePasteFallback = null;
+	runtime._disposeCopyHandler?.();
+	runtime._disposeCopyHandler = null;
 	runtime._disposeAddons?.();
 	runtime._disposeAddons = null;
 	runtime._setLigaturesEnabled = null;

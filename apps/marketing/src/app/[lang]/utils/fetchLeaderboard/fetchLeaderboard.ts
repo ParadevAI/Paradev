@@ -11,6 +11,7 @@ type PublicLeaderboard = RouterOutputs["leaderboard"]["public"];
 export type Standings = PublicLeaderboard["standings"];
 export type StandingRow = Standings["rows"][number];
 export type LeaderboardStats = PublicLeaderboard["stats"];
+export type ModelTrends = PublicLeaderboard["modelTrends"];
 export type ParticipantProfile = PublicLeaderboard["participant"];
 
 export interface RangeQuery {
@@ -56,19 +57,39 @@ export async function fetchStats(
 	}
 }
 
+export async function fetchModelTrends(
+	signal?: AbortSignal,
+): Promise<ModelTrends | null> {
+	try {
+		return await leaderboardClient.leaderboard.public.modelTrends.query(
+			undefined,
+			{ signal },
+		);
+	} catch (error) {
+		// An API deploy without the procedure yet answers NOT_FOUND; the panel just stays hidden.
+		if (
+			!(error instanceof TRPCClientError && error.data?.code === "NOT_FOUND")
+		) {
+			console.error("[marketing/leaderboard] model trends error:", error);
+		}
+		return null;
+	}
+}
+
 /**
  * Only a real NOT_FOUND means the profile is missing. Transient failures throw
- * so ISR keeps serving the stale page instead of caching a 404 for a live one.
+ * so a caller never caches a 404 for a live profile.
  */
 export async function fetchParticipant(
 	handle: string,
 	options: RangeQuery = {},
+	signal?: AbortSignal,
 ): Promise<ParticipantProfile | null> {
 	try {
-		return await leaderboardClient.leaderboard.public.participant.query({
-			handle,
-			...options,
-		});
+		return await leaderboardClient.leaderboard.public.participant.query(
+			{ handle, ...options },
+			{ signal },
+		);
 	} catch (error) {
 		if (error instanceof TRPCClientError && error.data?.code === "NOT_FOUND") {
 			return null;
@@ -105,26 +126,25 @@ export async function fetchSearch(
 	query: string,
 	options: MetricQuery = {},
 	signal?: AbortSignal,
-): Promise<StandingRow[]> {
+): Promise<StandingRow[] | null> {
 	try {
 		return await leaderboardClient.leaderboard.public.search.query(
 			{ query, ...options },
 			{ signal },
 		);
 	} catch (error) {
-		if (signal?.aborted) return [];
+		if (signal?.aborted) return null;
 		console.error("[marketing/leaderboard] search error:", error);
-		return [];
+		return null;
 	}
 }
 
-export async function fetchPublicHandles(): Promise<
-	Array<{ handle: string; lastPublishedAt: Date | null }>
+export async function fetchPublicHandles(
+	signal?: AbortSignal,
+): Promise<
+	Array<{ handle: string; lastPublishedAt: Date | null; rank?: number }>
 > {
-	try {
-		return await leaderboardClient.leaderboard.public.handles.query();
-	} catch (error) {
-		console.error("[marketing/leaderboard] handles error:", error);
-		return [];
-	}
+	return leaderboardClient.leaderboard.public.handles.query(undefined, {
+		signal,
+	});
 }

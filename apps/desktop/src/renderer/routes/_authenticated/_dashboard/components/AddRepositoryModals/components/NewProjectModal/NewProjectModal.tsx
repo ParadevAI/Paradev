@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -12,17 +13,14 @@ import {
 import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
 import { toast } from "@superset/ui/sonner";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LuFolderOpen, LuLoaderCircle } from "react-icons/lu";
-import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
-import {
-	useCreateV1Project,
-	useFinalizeProjectSetup,
-} from "renderer/react-query/projects";
+import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { GitHubRepositoryPicker } from "./components/GitHubRepositoryPicker";
 
 interface NewProjectModalProps {
 	open: boolean;
@@ -48,11 +46,9 @@ export function NewProjectModal({
 	onError,
 }: NewProjectModalProps) {
 	const { t } = useLingui();
-	const isV2CloudEnabled = useIsV2CloudEnabled();
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
 	const finalizeSetup = useFinalizeProjectSetup();
-	const createV1Project = useCreateV1Project();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
 
@@ -60,11 +56,15 @@ export function NewProjectModal({
 	const [url, setUrl] = useState("");
 	const [name, setName] = useState("");
 	const [nameTouched, setNameTouched] = useState(false);
+	const [selectedRepository, setSelectedRepository] = useState<string | null>(
+		null,
+	);
 	const [working, setWorking] = useState(false);
+	const cloneAbortRef = useRef<AbortController | null>(null);
 
 	useEffect(() => {
 		if (parentDir || !homeDir) return;
-		setParentDir(`${homeDir}/.superset/projects`);
+		setParentDir(`${homeDir}/.paradev/projects`);
 	}, [homeDir, parentDir]);
 
 	useEffect(() => {
@@ -76,12 +76,15 @@ export function NewProjectModal({
 		setUrl("");
 		setName("");
 		setNameTouched(false);
+		setSelectedRepository(null);
 		setWorking(false);
 	};
 
 	const handleOpenChange = (next: boolean) => {
-		if (!next && working) return;
-		if (!next) reset();
+		if (!next) {
+			cloneAbortRef.current?.abort();
+			reset();
+		}
 		onOpenChange(next);
 	};
 
@@ -121,19 +124,10 @@ export function NewProjectModal({
 			return;
 		}
 
+		const abort = new AbortController();
+		cloneAbortRef.current = abort;
 		setWorking(true);
 		try {
-			if (!isV2CloudEnabled) {
-				const projectId = await createV1Project.cloneFromUrl({
-					url: trimmedUrl,
-					parentDir: trimmedParent,
-				});
-				if (!projectId) return;
-				onSuccess?.({ projectId });
-				reset();
-				onOpenChange(false);
-				return;
-			}
 			if (!activeHostUrl) {
 				showHostServiceUnavailableToast(hostService, {
 					action: "cloneRepository",
@@ -150,15 +144,19 @@ export function NewProjectModal({
 				return;
 			}
 			const client = getHostServiceClientByUrl(activeHostUrl);
-			const result = await client.project.create.mutate({
-				name: trimmedName,
-				mode: { kind: "clone", parentDir: trimmedParent, url: trimmedUrl },
-			});
+			const result = await client.project.create.mutate(
+				{
+					name: trimmedName,
+					mode: { kind: "clone", parentDir: trimmedParent, url: trimmedUrl },
+				},
+				{ signal: abort.signal },
+			);
 			finalizeSetup(activeHostUrl, result);
 			onSuccess?.({ projectId: result.projectId });
 			reset();
 			onOpenChange(false);
 		} catch (err) {
+			if (abort.signal.aborted) return;
 			const raw = rawErrorMessage(err);
 			// Drizzle / pg errors arrive as "Failed query: insert into ..."
 			// which is useless to a user. Hide that envelope in favor of a
@@ -198,6 +196,18 @@ export function NewProjectModal({
 				</DialogHeader>
 
 				<div className="flex flex-col gap-4">
+					<GitHubRepositoryPicker
+						disabled={working}
+						hostUrl={activeHostUrl}
+						onSelect={(repository) => {
+							setUrl(repository.cloneUrl);
+							setName(deriveProjectNameFromUrl(repository.cloneUrl));
+							setNameTouched(false);
+							setSelectedRepository(repository.fullName);
+						}}
+						selectedFullName={selectedRepository}
+					/>
+
 					<div className="flex flex-col gap-1.5">
 						<Label htmlFor="clone-url" className="text-xs">
 							<Trans>Repository URL or path</Trans>
@@ -205,7 +215,10 @@ export function NewProjectModal({
 						<Input
 							id="clone-url"
 							value={url}
-							onChange={(e) => setUrl(e.target.value)}
+							onChange={(e) => {
+								setUrl(e.target.value);
+								setSelectedRepository(null);
+							}}
 							placeholder={t({
 								message: "https://github.com/owner/repo.git or /path/to/repo",
 							})}
@@ -219,23 +232,21 @@ export function NewProjectModal({
 						/>
 					</div>
 
-					{isV2CloudEnabled && (
-						<div className="flex flex-col gap-1.5">
-							<Label htmlFor="project-name" className="text-xs">
-								<Trans>Project name</Trans>
-							</Label>
-							<Input
-								id="project-name"
-								value={name}
-								onChange={(e) => {
-									setName(e.target.value);
-									setNameTouched(true);
-								}}
-								placeholder="my-project"
-								disabled={working}
-							/>
-						</div>
-					)}
+					<div className="flex flex-col gap-1.5">
+						<Label htmlFor="project-name" className="text-xs">
+							<Trans>Project name</Trans>
+						</Label>
+						<Input
+							id="project-name"
+							value={name}
+							onChange={(e) => {
+								setName(e.target.value);
+								setNameTouched(true);
+							}}
+							placeholder="my-project"
+							disabled={working}
+						/>
+					</div>
 
 					<div className="flex flex-col gap-1.5">
 						<Label htmlFor="project-path" className="text-xs">
@@ -271,14 +282,16 @@ export function NewProjectModal({
 						type="button"
 						variant="ghost"
 						onClick={() => handleOpenChange(false)}
-						disabled={working}
 					>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button onClick={() => void createFromClone()} disabled={working}>
 						{working ? (
 							<>
-								<LuLoaderCircle className="size-4 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-4 animate-spin"
+								/>
 								<Trans>Cloning…</Trans>
 							</>
 						) : (

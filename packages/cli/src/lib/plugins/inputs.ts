@@ -2,12 +2,13 @@ import { CLIError } from "@superset/cli-framework";
 import type { RouterOutputs } from "@superset/trpc";
 
 export type AuthInputSpec =
-	RouterOutputs["plugins"]["list"][number]["authMethods"][number]["inputs"][number];
+	RouterOutputs["connectors"]["get"]["methods"][number]["inputs"][number];
 
 export function missingInputsError(
 	pluginName: string,
 	missing: AuthInputSpec[],
 	all: AuthInputSpec[],
+	command: "install" | "connect" = "connect",
 ): CLIError {
 	const describe = (input: AuthInputSpec) => {
 		const flags = [
@@ -33,7 +34,7 @@ export function missingInputsError(
 			...missing.map(describe),
 			"",
 			"Then run:",
-			`  superset plugins connect ${pluginName} --inputs '${JSON.stringify(example)}'`,
+			`  paradev plugins ${command} ${pluginName} --inputs '${JSON.stringify(example)}'`,
 			"",
 			"Values marked secret appear in shell history and process listings; prefer",
 			"--inputs - to read the JSON from stdin.",

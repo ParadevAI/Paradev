@@ -227,6 +227,7 @@ interface SyncedMessage {
 	type: "synced";
 	epoch: string;
 	seq: number;
+	head: number;
 	mode: "exact" | "tail" | "reanchor";
 }
 
@@ -239,6 +240,7 @@ class SeqRenderer {
 	term: Headless;
 	anchor: { epoch: string; seq: number } | null = null;
 	lastSynced: SyncedMessage | null = null;
+	lastSize: { cols: number; rows: number } | null = null;
 	/** Counted (post-synced) chunks at absolute positions, across all attaches. */
 	recorded: Array<{ start: number; bytes: Uint8Array }> = [];
 	countedThisAttach = 0;
@@ -315,7 +317,12 @@ class SeqRenderer {
 				}
 				const message = JSON.parse(String(data)) as
 					| SyncedMessage
+					| { type: "size"; cols: number; rows: number }
 					| { type: string };
+				if (message.type === "size" && "cols" in message) {
+					this.lastSize = { cols: message.cols, rows: message.rows };
+					return;
+				}
 				if (message.type === "ping") {
 					if (this.answerPings === true) {
 						ws.send(JSON.stringify({ type: "pong" }));
@@ -349,8 +356,12 @@ class SeqRenderer {
 		});
 	}
 
-	sendResize(cols: number, rows: number): void {
-		this.ws?.send(JSON.stringify({ type: "resize", cols, rows }));
+	sendResize(
+		cols: number,
+		rows: number,
+		options: { repaint?: boolean } = {},
+	): void {
+		this.ws?.send(JSON.stringify({ type: "resize", cols, rows, ...options }));
 	}
 
 	sendVisible(visible: boolean): void {
@@ -892,6 +903,47 @@ test(
 );
 
 test(
+	"an exact reattach repaints when the client says its screen is stale",
+	{ timeout: 60_000 },
+	async () => {
+		const terminalId = `seq-stale-${randomUUID().slice(0, 8)}`;
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: COLS,
+			rows: ROWS,
+			initialCommand: `exec bash '${path.join(TEST_HOME, "tui.sh")}'`,
+		});
+		if ("error" in session) assert.fail(session.error);
+
+		const renderer = new SeqRenderer();
+		try {
+			await renderer.connect(terminalId);
+			await renderer.waitVisible("TUI READY");
+			await quiesce(renderer);
+			await renderer.disconnect();
+
+			await renderer.connect(terminalId, { autoResize: false });
+			assert.equal((await renderer.waitSynced()).mode, "exact");
+			await renderer.drain();
+			assert.ok(
+				!visibleText(renderer.term).includes("FULL-REDRAW"),
+				"nothing may redraw before the client asks",
+			);
+			// Same size as the PTY, so no SIGWINCH comes on its own.
+			renderer.sendResize(COLS, ROWS, { repaint: true });
+			await renderer.waitVisible("FULL-REDRAW", 15_000);
+		} finally {
+			await renderer.disconnect().catch(() => {});
+			renderer.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
+	},
+);
+
+test(
 	"legacy clients (no ?seq=) keep the pre-seq contract",
 	{ timeout: 60_000 },
 	async () => {
@@ -1139,6 +1191,11 @@ test(
 				"20x45",
 				"the smallest visible client sets the size",
 			);
+			assert.deepEqual(
+				desktop.lastSize,
+				{ cols: 45, rows: 20 },
+				"the larger client is told the size it was narrowed to",
+			);
 
 			// Backgrounding is not detaching: the socket stays, the constraint
 			// goes. This is what stops a phone in a pocket holding every desktop
@@ -1151,6 +1208,11 @@ test(
 				await probeSize(),
 				"30x120",
 				"a hidden client must not constrain the size",
+			);
+			assert.deepEqual(
+				desktop.lastSize,
+				{ cols: 120, rows: 30 },
+				"the larger client is told when it gets its size back",
 			);
 
 			phone.sendVisible(true);
@@ -1494,6 +1556,75 @@ test(
 			phone.dispose();
 			await desktop.disconnect().catch(() => {});
 			desktop.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
+	},
+);
+
+test(
+	"synced.head marks exactly the replayed bytes, in every sync mode",
+	{ timeout: 60_000 },
+	async () => {
+		const terminalId = `seq-head-${randomUUID().slice(0, 8)}`;
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: COLS,
+			rows: ROWS,
+			initialCommand: `exec bash '${path.join(TEST_HOME, "tui.sh")}'`,
+		});
+		if ("error" in session) assert.fail(session.error);
+
+		const renderer = new SeqRenderer();
+		try {
+			await waitForTrackerText(terminalId, "TUI READY");
+			await renderer.connect(terminalId);
+			const tail = await renderer.waitSynced();
+			// A desktop from before `head` reads the other fields unchanged.
+			assert.deepEqual(Object.keys(tail).sort(), [
+				"epoch",
+				"head",
+				"mode",
+				"seq",
+				"type",
+			]);
+			assert.equal(tail.mode, "tail");
+			await quiesce(renderer);
+			assert.ok(tail.head > tail.seq, "tail: the ring is replayed");
+			assert.equal(renderer.countedThisAttach, tail.head - tail.seq);
+
+			await renderer.disconnect();
+			sendCommand(terminalId, "ticks 10");
+			await waitForTrackerText(terminalId, "INPUT 000010");
+			await renderer.connect(terminalId);
+			const exact = await renderer.waitSynced();
+			assert.equal(exact.mode, "exact");
+			await renderer.waitVisible("INPUT 000010");
+			await quiesce(renderer);
+			assert.ok(exact.head > exact.seq, "exact: the missed bytes are replayed");
+			assert.equal(
+				renderer.streamBytes(exact.seq, exact.head).byteLength,
+				exact.head - exact.seq,
+			);
+			assert.equal(renderer.countedThisAttach, exact.head - exact.seq);
+
+			await renderer.disconnect();
+			await renderer.connect(terminalId, {
+				seqOverride: "none",
+				autoResize: false,
+			});
+			const reanchor = await renderer.waitSynced();
+			assert.equal(reanchor.mode, "reanchor");
+			assert.equal(
+				reanchor.head,
+				reanchor.seq,
+				"reanchor: nothing is replayed",
+			);
+		} finally {
+			await renderer.disconnect().catch(() => {});
+			renderer.dispose();
 			await disposeSessionAndWait(terminalId, db).catch(() => {});
 		}
 	},

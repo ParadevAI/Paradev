@@ -1,4 +1,9 @@
+import { dirname, join } from "node:path";
 import { serve } from "@hono/node-server";
+import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
+import { getHostId } from "@superset/shared/host-info";
+import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
 import { createApp } from "./app";
 import { getSupervisor, startDaemonBootstrap } from "./daemon";
 import { env } from "./env";
@@ -6,20 +11,40 @@ import { installConsoleTimestamps } from "./log-timestamps";
 import {
 	ConfigFileSessionTokenSource,
 	JwtApiAuthProvider,
+	SandboxApiAuthProvider,
 } from "./providers/auth";
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
-import { provisionAgentIntegrations } from "./runtime/agent-provisioning";
-import { processStartedAt, recordBootStamp } from "./runtime/boot-stamps";
+import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
+import {
+	processStartedAt,
+	recordBootStamp,
+	startSandboxBoxLogForward,
+} from "./runtime/boot-stamps";
+import { boxLogsRunning } from "./runtime/box-logs";
+import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
+import {
+	buildLeaderboardPayload,
+	fileStateStore,
+	startLeaderboardPublisher,
+} from "./runtime/leaderboard-publisher";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
-import { startSandboxCredentialRefresh } from "./runtime/sandbox-credential-refresh";
+import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
+import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
+import {
+	agentTurnInProgress,
+	startSandboxKeepalive,
+} from "./runtime/sandbox-keepalive";
+import { startSandboxPullRequestReporter } from "./runtime/sandbox-pull-requests";
+import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
 import { installProcessSafetyNet, installUpgradeSocketGuard } from "./safety";
 import { configureSelfUpdater } from "./self-update";
 import { captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
+import { startRouterAccountSync } from "./trpc/router/agent-router";
 import { connectRelay, type TunnelClient } from "./tunnel";
 
 async function main(): Promise<void> {
@@ -32,8 +57,20 @@ async function main(): Promise<void> {
 	detachFromLaunchDirectory();
 
 	console.log(
-		`[host-service] starting (org=${env.ORGANIZATION_ID}, port=${env.PORT}, NODE_ENV=${process.env.NODE_ENV ?? "unset"})`,
+		"[host-service] starting (org, port, NODE_ENV):",
+		env.ORGANIZATION_ID,
+		env.PORT,
+		process.env.NODE_ENV ?? "unset",
 	);
+
+	const appHome = moveLegacyAppHome();
+	if (appHome.move === "moved" || appHome.move === "failed") {
+		console.log(
+			"[host-service] app home (dir, move):",
+			appHome.homeDir,
+			appHome.move,
+		);
+	}
 
 	// Resolve the shell-env snapshot in the background — it must not block the
 	// server from listening (the login-shell probe can burn the full 8s
@@ -58,7 +95,7 @@ async function main(): Promise<void> {
 	// Standalone entry only: the desktop provisions these itself for hosts it
 	// spawns (with its per-agent disable settings); this covers CLI/systemd
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
-	provisionAgentIntegrations();
+	startAgentIntegrationsProvisioning();
 
 	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({
@@ -75,7 +112,16 @@ async function main(): Promise<void> {
 			: undefined,
 		apiUrl: env.SUPERSET_API_URL,
 	});
+	const apiAuthProvider =
+		env.SUPERSET_HOST_RUN_MODE === "sandbox"
+			? new SandboxApiAuthProvider()
+			: authProvider;
+	startRouterAccountSync(
+		{ apiAuth: apiAuthProvider, organizationId: env.ORGANIZATION_ID },
+		{ holdLaunches: env.SUPERSET_HOST_RUN_MODE === "sandbox" },
+	);
 
+	let keepalive: ReturnType<typeof startSandboxKeepalive> | undefined;
 	const {
 		app,
 		injectWebSocket,
@@ -83,7 +129,12 @@ async function main(): Promise<void> {
 		db,
 		launchSandboxAgent,
 		resumeCrashedAgents,
+		readLinkedPullRequests,
+		onPullRequestLinked,
+		terminalAgentStore,
+		agentJobs,
 	} = createApp({
+		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
 			organizationId: env.ORGANIZATION_ID,
 			dbPath: env.HOST_DB_PATH,
@@ -96,7 +147,7 @@ async function main(): Promise<void> {
 			browserBridge: resolveBrowserBridgeFromEnv(env),
 		},
 		providers: {
-			auth: authProvider,
+			auth: apiAuthProvider,
 			hostAuth: new PskHostAuthProvider(env.HOST_SERVICE_SECRET),
 			credentials: new LocalGitCredentialProvider(),
 		},
@@ -113,7 +164,8 @@ async function main(): Promise<void> {
 			if (shuttingDown) return;
 			shuttingDown = true;
 			console.log(
-				`[host-service] dev-mode ${signal} — stopping pty-daemon for clean iteration`,
+				"[host-service] dev-mode signal, stopping pty-daemon for clean iteration:",
+				signal,
 			);
 			try {
 				await getSupervisor().stop(env.ORGANIZATION_ID);
@@ -142,10 +194,28 @@ async function main(): Promise<void> {
 		const address = info.address.includes(":")
 			? `[${info.address}]`
 			: info.address;
-		console.log(`[host-service] listening on http://${address}:${info.port}`);
+		console.log(
+			"[host-service] listening (address, port):",
+			address,
+			info.port,
+		);
 		recordBootStamp("host.listening");
 
 		startTerminalReaper(db);
+		startVitalsLog();
+		startLeaderboardPublisher({
+			participation: () => api.leaderboard.participating.query(),
+			state: fileStateStore(
+				join(dirname(env.HOST_DB_PATH), "leaderboard-publisher.json"),
+			),
+			buildPayload: (days) => buildLeaderboardPayload(db, days),
+			publish: (batch) =>
+				api.leaderboard.publish.mutate({
+					payloadVersion: PUBLISH_PAYLOAD_VERSION,
+					hostId: getHostId(),
+					...batch,
+				}),
+		});
 		// A cloud workspace created with an agent starts it now: the pty daemon
 		// and event bus are up, and a person opening the workspace sees the
 		// agent's terminal the way they would on their own machine.
@@ -155,10 +225,49 @@ async function main(): Promise<void> {
 		if (env.SUPERSET_HOST_RUN_MODE === "sandbox") void resumeCrashedAgents();
 		const sandboxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
 		if (env.SUPERSET_HOST_RUN_MODE === "sandbox" && sandboxWorkspaceId) {
-			startSandboxCredentialRefresh({
+			startSandboxAgentStatusReporter({
 				apiUrl: env.SUPERSET_API_URL,
 				workspaceId: sandboxWorkspaceId,
 				hostSecret: env.HOST_SERVICE_SECRET,
+				store: terminalAgentStore,
+			});
+			startSandboxBoxPressureReporter({
+				apiUrl: env.SUPERSET_API_URL,
+				workspaceId: sandboxWorkspaceId,
+				hostSecret: env.HOST_SERVICE_SECRET,
+				read: readSandboxBoxResources,
+			});
+			if (boxLogsRunning()) {
+				startSandboxBoxLogForward({
+					files: [
+						{ path: SANDBOX_PATHS.bootLog, source: "boot" },
+						{
+							path: join(SANDBOX_PATHS.logs, "memguard.log"),
+							source: "memguard",
+						},
+						{
+							path: join(SANDBOX_PATHS.logs, "desktop.log"),
+							source: "desktop",
+						},
+					],
+					offsetsPath: join(SANDBOX_PATHS.run, "box-log-offsets.json"),
+				});
+			}
+			keepalive = startSandboxKeepalive({
+				keepalive: (ping) => api.sandbox.keepalive.mutate(ping),
+				busy: {
+					agent_turn: agentTurnInProgress(() => terminalAgentStore.list()),
+					agent_job: () => agentJobs.hasRunning(),
+				},
+			});
+			startSandboxPullRequestReporter({
+				read: readLinkedPullRequests,
+				report: (pullRequests) =>
+					api.cloudWorkspace.reportPullRequests.mutate({
+						id: sandboxWorkspaceId,
+						pullRequests,
+					}),
+				onLinked: onPullRequestLinked,
 			});
 		}
 
@@ -180,7 +289,7 @@ async function main(): Promise<void> {
 	// Standalone only: this process owns its listener and relay socket, so it
 	// can hand the port to a successor build (system.update). The desktop
 	// entry never registers this and its host-service stays non-updatable.
-	configureSelfUpdater({
+	const selfUpdater = configureSelfUpdater({
 		stopServing: async () => {
 			// Cancel registration retries before replacing this process.
 			relayAbort.abort();
@@ -200,6 +309,13 @@ async function main(): Promise<void> {
 			]);
 		},
 	});
+	if (env.SUPERSET_HOST_AUTO_UPDATE && selfUpdater.status().updatable) {
+		const timer = setInterval(
+			() => void selfUpdater.checkForUpdates(),
+			60 * 60_000,
+		);
+		timer.unref();
+	}
 }
 
 void main().catch(async (error) => {

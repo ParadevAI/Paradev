@@ -3,8 +3,12 @@ import {
 	type UsersListResponse,
 	WebClient,
 } from "@slack/web-api";
-import { activeConnection } from "../connections";
-import type { TriggerOption, TriggerOptionSource } from "../trigger-options";
+import { connectionBotToken, userConnection } from "../../../lib/connectors";
+import type {
+	TriggerOption,
+	TriggerOptionContext,
+	TriggerOptionSource,
+} from "../trigger-options";
 
 /** A hard stop, not a page size: enough for any workspace this is pointed at. */
 const MAX_CHANNELS = 2000;
@@ -16,12 +20,16 @@ const MAX_PEOPLE = 1000;
  * (until the app is reinstalled with the scope) throws to the shared
  * procedure, which shows an empty list.
  */
-async function slackClient(organizationId: string): Promise<WebClient | null> {
-	const connection = await activeConnection(organizationId, "slack", {
-		accessToken: true,
+async function slackClient({
+	organizationId,
+	userId,
+	connectionId,
+}: TriggerOptionContext): Promise<WebClient | null> {
+	const connection = await userConnection(organizationId, "slack", userId, {
+		connectionId,
 	});
 	if (!connection) return null;
-	return new WebClient(connection.accessToken, {
+	return new WebClient(await connectionBotToken(connection), {
 		timeout: 5_000,
 		retryConfig: { retries: 0 },
 	});
@@ -35,8 +43,8 @@ function byLabel(options: TriggerOption[]): TriggerOption[] {
  * Public and private channels both — a private channel the bot has been
  * invited to is where "a message in #incidents" most often means something.
  */
-const channels: TriggerOptionSource = async ({ organizationId }) => {
-	const client = await slackClient(organizationId);
+const channels: TriggerOptionSource = async (context) => {
+	const client = await slackClient(context);
 	if (!client) return [];
 
 	const options: TriggerOption[] = [];
@@ -67,8 +75,8 @@ const channels: TriggerOptionSource = async ({ organizationId }) => {
  * The workspace's human members, keyed by Slack user id — what an event's
  * `user` carries and the matcher compares against.
  */
-const people: TriggerOptionSource = async ({ organizationId }) => {
-	const client = await slackClient(organizationId);
+const people: TriggerOptionSource = async (context) => {
+	const client = await slackClient(context);
 	if (!client) return [];
 
 	const options: TriggerOption[] = [];

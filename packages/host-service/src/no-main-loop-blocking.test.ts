@@ -38,10 +38,7 @@ const RULES: Rule[] = [
 	{
 		name: "sync recursive fs (rmSync/cpSync)",
 		pattern: /\b(rmSync|cpSync)\b/,
-		allowedCounts: {
-			// Bounded: single attachment files, not repo trees.
-			"trpc/router/attachments/storage.ts": 2,
-		},
+		allowedCounts: {},
 		advice:
 			"rmSync/cpSync walk the whole tree on the event loop — deleting a large worktree stalls every response for seconds. Prefer `await rm/cp` from node:fs/promises: same result, but the walk runs on libuv's thread pool while the loop keeps serving.",
 	},
@@ -55,7 +52,7 @@ const RULES: Rule[] = [
 			"trpc/router/git/utils/git-helpers.ts": 2,
 			"trpc/router/project/project.ts": 2,
 			"trpc/router/project/utils/resolve-repo.ts": 10,
-			"trpc/router/workspace-creation/shared/project-helpers.ts": 3,
+			"trpc/router/workspace-creation/shared/project-helpers.ts": 2,
 		},
 		advice:
 			"simple-git is async, but a client constructed here still pays the spawn syscall + stdout drain on the event loop — cost scales linearly with call volume (measured ~830ms/min at light churn). Async isn't enough for git; route it off-loop: add a task to workers/tasks/git.ts and expose it with an offLoop() resolver (src/trpc/off-loop.ts).",
@@ -70,7 +67,6 @@ const RULES: Rule[] = [
 			// on-loop with createGitEnvResolver, run the git work in the pool
 			// (see workspace-cleanup/git-ops.ts for the pattern).
 			"trpc/router/git/git.ts": 12,
-			"trpc/router/project/project.ts": 1,
 			"trpc/router/project/utils/create-local-workspace.ts": 1,
 			"trpc/router/workspace-creation/procedures/adopt.ts": 1,
 			"trpc/router/workspace-creation/procedures/list-project-worktrees.ts": 1,

@@ -22,7 +22,7 @@ import {
 import {
 	type SandboxRepository,
 	sandboxRepositoryPath,
-} from "@superset/shared/sandbox-contract";
+} from "@superset/shared/sandbox/contract";
 import { and, eq, inArray } from "drizzle-orm";
 import { env } from "../../env";
 import { installationOctokit } from "./clone-token";
@@ -31,9 +31,29 @@ export type RepositoryRow = typeof githubRepositories.$inferSelect;
 
 export interface WorkspaceRepository {
 	repository: RepositoryRow;
+	/** The branch the checkout works on, cut from `baseBranch`. */
 	branch: string;
+	/** The remote branch it is cut from, and what a pull request targets. */
+	baseBranch: string;
 	path: string;
-	hooks: boolean;
+}
+
+/**
+ * The branch a cloud workspace works on. Namespaced so it is obvious on the
+ * remote who opened it, and suffixed with the workspace id because two
+ * workspaces may carry the same name.
+ */
+export function workspaceBranchName(workspace: {
+	id: string;
+	name: string;
+}): string {
+	const slug = workspace.name
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "")
+		.slice(0, 40)
+		.replace(/-+$/g, "");
+	return `superset/${slug || "workspace"}-${workspace.id.slice(0, 8)}`;
 }
 
 /** Repositories by id, in the order given, all in one installation of `organizationId`. */
@@ -75,16 +95,17 @@ export function sortRepositories<T extends { fullName: string }>(
 }
 
 /**
- * The repository a workspace opens on: the environment's config location,
- * else the first by name. Multi-repository workspaces opening at the root,
- * with a repository picker in the sidebar, is a TODO recorded in the plan.
+ * The repository a workspace opens on and whose Paradev config runs:
+ * the environment's primary, or the first by name once that was removed from
+ * GitHub. Multi-repository workspaces opening at the root, with a repository picker
+ * in the sidebar, is a TODO recorded in the plan.
  */
 export function primaryRepository<T extends { id: string; fullName: string }>(
 	rows: readonly T[],
-	hooksRepositoryId: string | null | undefined,
+	primaryRepositoryId: string | null | undefined,
 ): T | undefined {
 	const sorted = sortRepositories(rows);
-	return sorted.find((row) => row.id === hooksRepositoryId) ?? sorted[0];
+	return sorted.find((row) => row.id === primaryRepositoryId) ?? sorted[0];
 }
 
 export class RepositoryError extends Error {
@@ -126,12 +147,14 @@ export async function recordWorkspaceRepositories(args: {
 	);
 }
 
-/** What a workspace checked out, the primary first, with the hooks repository marked. */
+/** What a workspace checked out, the primary first. */
 export async function workspaceRepositories(args: {
 	cloudWorkspaceId: string;
-	hooksRepositoryId: string | null;
-	/** The workspace's branch; the other repositories check out their default. */
+	primaryRepositoryId: string | null;
+	/** The base the primary is cut from; the others use their default branch. */
 	primaryBranch: string;
+	/** The branch every checkout works on. */
+	workingBranch: string;
 }): Promise<WorkspaceRepository[]> {
 	const rows = await db
 		.select({
@@ -150,13 +173,13 @@ export async function workspaceRepositories(args: {
 		throw new RepositoryError("This workspace has no repositories");
 	const primary = primaryRepository(
 		rows.map((row) => row.repository),
-		args.hooksRepositoryId,
+		args.primaryRepositoryId,
 	);
-	const hooksId = primary?.id;
+	const primaryId = primary?.id;
 	const ordered = [...rows].sort((a, b) =>
-		a.repository.id === hooksId
+		a.repository.id === primaryId
 			? -1
-			: b.repository.id === hooksId
+			: b.repository.id === primaryId
 				? 1
 				: a.repository.fullName.localeCompare(b.repository.fullName, "en", {
 						sensitivity: "base",
@@ -164,10 +187,12 @@ export async function workspaceRepositories(args: {
 	);
 	return ordered.map(({ link, repository }) => ({
 		repository,
-		branch:
-			repository.id === hooksId ? args.primaryBranch : repository.defaultBranch,
+		branch: args.workingBranch,
+		baseBranch:
+			repository.id === primaryId
+				? args.primaryBranch
+				: repository.defaultBranch,
 		path: link.path,
-		hooks: repository.id === hooksId,
 	}));
 }
 
@@ -182,8 +207,10 @@ export function toSandboxRepositories(
 	return repositories.map((entry) => ({
 		url: cloneUrl(entry.repository),
 		branch: entry.branch,
+		...(entry.baseBranch === entry.branch
+			? {}
+			: { baseBranch: entry.baseBranch }),
 		path: entry.path,
-		...(entry.hooks ? { hooks: true } : {}),
 	}));
 }
 
@@ -195,7 +222,7 @@ export function toSandboxRepositories(
  */
 export async function installationTokenFor(
 	repositories: readonly RepositoryRow[],
-): Promise<string | null> {
+): Promise<{ token: string; expiresAt: Date } | null> {
 	const first = repositories[0];
 	if (!first || !env.GH_APP_ID || !env.GH_APP_PRIVATE_KEY) return null;
 	const installation = await db.query.githubInstallations.findFirst({
@@ -204,12 +231,12 @@ export async function installationTokenFor(
 	if (!installation) return null;
 	try {
 		const octokit = await installationOctokit(installation.installationId);
-		const { token } = (await octokit.auth({
+		const { token, expiresAt } = (await octokit.auth({
 			type: "installation",
 			refresh: true,
 			repositoryNames: repositories.map((repository) => repository.name),
-		})) as { token: string };
-		return token;
+		})) as { token: string; expiresAt: string };
+		return { token, expiresAt: new Date(expiresAt) };
 	} catch (error) {
 		if (repositories.some((repository) => repository.isPrivate)) throw error;
 		console.warn(

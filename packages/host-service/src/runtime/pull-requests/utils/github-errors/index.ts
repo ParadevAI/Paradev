@@ -1,4 +1,5 @@
 export {
+	githubFailureReason,
 	isGithubAuthError,
 	isGithubMissingAuthError,
 	isGithubNotFoundError,

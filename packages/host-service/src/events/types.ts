@@ -56,10 +56,15 @@ interface TerminalLifecycleBase {
 }
 
 export type TerminalLifecycleMessage =
+	/** The terminal now appears in `terminal.list`, whoever started it. */
+	| (TerminalLifecycleBase & { eventType: "listed" })
 	| (TerminalLifecycleBase & {
 			eventType: "exit";
 			exitCode: number;
 			signal: number;
+	  })
+	| (TerminalLifecycleBase & {
+			eventType: "command-finished";
 	  })
 	/**
 	 * The agent session that was running in `terminalId` now lives in
@@ -109,6 +114,15 @@ export interface WorkspaceSnapshot {
 	 * writes (rename, tags, PR link).
 	 */
 	lastActivityAt: number | null;
+	/**
+	 * Null while the workspace is live in the sidebar. Set with reason
+	 * "user" by the reversible Archive (workspace.archive) and cleared
+	 * by Unarchive; both ride `updated`. Destroy's tombstone ("merged" |
+	 * "deleted") rides a `deleted` event with no snapshot, so a snapshot only
+	 * ever carries a tombstone when a failed delete restores the row.
+	 */
+	archivedAt: number | null;
+	archiveReason: "merged" | "deleted" | "user" | null;
 	/**
 	 * Every tag on the workspace, normalized and sorted, whoever applied it.
 	 * Consumers that know who they are read `tagAssignments` instead.
@@ -200,7 +214,13 @@ export interface WorkspaceCreateTerminalLaunch {
 }
 
 export type WorkspaceCreateAgentLaunch =
-	| { ok: true; kind: "terminal"; sessionId: string; label: string }
+	| {
+			ok: true;
+			kind: "terminal";
+			sessionId: string;
+			label: string;
+			chatSessionId?: string;
+	  }
 	| { ok: false; error: string };
 
 /**
@@ -239,6 +259,13 @@ export interface PageWatchChangedMessage {
 	occurredAt: number;
 }
 
+/** A chat session in the workspace was created, changed, stopped or removed; refetch `listSessions`. */
+export interface ChatSessionsChangedMessage {
+	type: "chat:sessions-changed";
+	workspaceId: string;
+	occurredAt: number;
+}
+
 export type ServerMessage =
 	| FsEventsMessage
 	| GitChangedMessage
@@ -248,10 +275,30 @@ export type ServerMessage =
 	| PortChangedMessage
 	| WorkspaceChangedMessage
 	| WorkspaceCreateSettledMessage
+	| WorkspaceNamingFailedMessage
 	| ProjectChangedMessage
 	| TagFoldersChangedMessage
 	| PageWatchChangedMessage
-	| EventBusErrorMessage;
+	| ChatSessionsChangedMessage
+	| EventBusErrorMessage
+	| EventBusPongMessage;
+
+/** Answer to a client `ping`; lets the client detect a dead relay path. */
+export interface EventBusPongMessage {
+	type: "pong";
+}
+
+/**
+ * Automatic naming gave up on a workspace after its last attempt; the
+ * prompt-derived title stays. Not sent when no agent was ever going to name
+ * it — a prompt-derived title is the whole plan there.
+ */
+export interface WorkspaceNamingFailedMessage {
+	type: "workspace:naming-failed";
+	workspaceId: string;
+	name: string;
+	occurredAt: number;
+}
 
 // ── Client → Server ────────────────────────────────────────────────
 
@@ -300,7 +347,13 @@ export interface FsUnwatchFileCommand {
 	absolutePath: string;
 }
 
+/** Liveness probe. Hosts older than this message ignore it. */
+export interface EventBusPingCommand {
+	type: "ping";
+}
+
 export type ClientMessage =
+	| EventBusPingCommand
 	| FsWatchCommand
 	| FsUnwatchCommand
 	| FsWatchFileCommand

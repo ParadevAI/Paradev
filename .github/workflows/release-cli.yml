@@ -16,13 +16,14 @@ jobs:
   build:
     uses: ./.github/workflows/build-cli.yml
     with:
-      targets: '[{"os":"ubuntu-latest","target":"linux-x64"},{"os":"macos-14","target":"darwin-arm64"},{"os":"macos-15-intel","target":"darwin-x64"},{"os":"ubuntu-24.04-arm","target":"linux-arm64"}]'
+      targets: '[{"os":"ubuntu-latest","target":"linux-x64"},{"os":"macos-15","target":"darwin-arm64"},{"os":"macos-15-intel","target":"darwin-x64"},{"os":"ubuntu-24.04-arm","target":"linux-arm64"}]'
     secrets: inherit
 
   release:
     name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: startsWith(github.ref, 'refs/tags/cli-v')
     permissions:
       contents: write
@@ -43,17 +44,31 @@ jobs:
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$VERSION_TAG" --jq .body > release-notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("release-notes.md")
+          notes = path.read_text()
+          limit = 120_000
+          if len(notes.encode("utf-8")) > limit:
+              suffix = "\n\nRelease notes truncated. See the repository commit history for all changes.\n"
+              notes = notes.encode("utf-8")[:limit - len(suffix.encode("utf-8"))].decode("utf-8", errors="ignore") + suffix
+          path.write_text(notes)
+          PY
           # --prerelease is a workaround: GitHub's /releases/latest endpoint
           # doesn't filter by tag prefix, so a published non-prerelease cli-v*
           # release would shadow desktop's auto-updater (which currently reads
-          # /releases/latest/download/latest-{mac,linux}.yml). Tracked in
-          # plans/release-channels-spec.md — drop once desktop migrates to a
-          # desktop-latest rolling pointer.
+          # /releases/latest/download/latest-{mac,linux}.yml). Drop once desktop
+          # migrates to a desktop-latest rolling pointer.
           gh release create "${{ github.ref_name }}" \
             release-artifacts/*.tar.gz \
-            --title "Superset CLI ${{ github.ref_name }}" \
-            --generate-notes \
+            --title "Paradev CLI ${{ github.ref_name }}" \
+            --notes-file release-notes.md \
             --prerelease
 
       - name: Publish version manifest
@@ -101,7 +116,7 @@ jobs:
           gh release create cli-latest \
             release-artifacts/*.tar.gz \
             release-artifacts/version.txt \
-            --title "Latest Superset CLI" \
+            --title "Latest Paradev CLI" \
             --notes "Rolling pointer to the latest published CLI release. See [${VERSION_TAG}](https://github.com/${{ github.repository }}/releases/tag/${VERSION_TAG}) for changelog." \
             --target "${{ github.sha }}" \
             --prerelease

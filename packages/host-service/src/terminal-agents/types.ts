@@ -1,3 +1,4 @@
+import type { BackgroundTask } from "@superset/chat/protocol";
 import type {
 	AgentDefinitionId,
 	AgentIdentityId,
@@ -45,6 +46,8 @@ export interface TerminalSubagent {
 	transcriptPath?: string;
 	/** Set once the child reported its stop; such entries leave `subagents`. */
 	endedAt?: number;
+	/** Set while the child is blocked on a permission prompt. */
+	awaitingPermissionSince?: number;
 }
 
 export interface TerminalAgentBinding {
@@ -62,4 +65,7 @@ export interface TerminalAgentBinding {
 	endReason?: TerminalAgentEndReason;
 	/** Live subagents under this agent, oldest first. Absent when none. */
 	subagents?: TerminalSubagent[];
+	chatSessionId?: string;
+	backgroundTasks?: BackgroundTask[];
+	queuedPrompts?: number;
 }

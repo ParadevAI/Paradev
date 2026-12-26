@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { formatCount, formatTokens, formatUsd } from "../../utils/formatUsage";
 import { MeterBar } from "../MeterBar";
 
-const PALETTE = [
+export const MODEL_PALETTE = [
 	"#d25611",
 	"#6b8ca3",
 	"#7a9e7e",
@@ -31,7 +31,10 @@ export function buildModelColors(
 		for (const entry of list) {
 			const key = modelKey(entry.provider, entry.model);
 			if (!colors.has(key)) {
-				colors.set(key, PALETTE[colors.size % PALETTE.length] as string);
+				colors.set(
+					key,
+					MODEL_PALETTE[colors.size % MODEL_PALETTE.length] as string,
+				);
 			}
 		}
 	}
@@ -67,7 +70,7 @@ export function ModelBars({
 			{rows.map((row, index) => {
 				const color =
 					colors?.get(modelKey(row.provider, row.model)) ??
-					(PALETTE[index % PALETTE.length] as string);
+					(MODEL_PALETTE[index % MODEL_PALETTE.length] as string);
 				return (
 					<div key={modelKey(row.provider, row.model)}>
 						<div className="flex items-baseline justify-between gap-4 mb-1.5">

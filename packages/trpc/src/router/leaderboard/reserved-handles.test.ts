@@ -20,7 +20,10 @@ function segmentsUnder(dir: string): string[] {
 		.filter((entry) => entry.isDirectory())
 		.map((entry) => entry.name)
 		.filter((name) => !name.startsWith("(") && !name.startsWith("["))
-		.filter((name) => !["components", "hooks", "utils"].includes(name));
+		.filter(
+			(name) =>
+				!["components", "hooks", "providers", "stores", "utils"].includes(name),
+		);
 }
 
 function routeSegments(): string[] {
@@ -35,6 +38,14 @@ describe("route collisions", () => {
 		const unreserved = routeSegments().filter(
 			(segment) => !RESERVED_HANDLES.has(segment),
 		);
+
+		expect(unreserved).toEqual([]);
+	});
+
+	test("every legal page slug is reserved", () => {
+		const unreserved = readdirSync(join(MARKETING_APP, "../../content/legal"))
+			.map((file) => file.replace(/\.mdx$/, ""))
+			.filter((slug) => !RESERVED_HANDLES.has(slug));
 
 		expect(unreserved).toEqual([]);
 	});

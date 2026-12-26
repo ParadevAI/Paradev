@@ -18,6 +18,8 @@ function comment(overrides: Partial<ServerComment> = {}): ServerComment {
 		authorUserId: "user-1",
 		authorName: "Sarah",
 		authorImage: null,
+		agentLabel: null,
+		attachments: [],
 		createdAt: new Date("2026-09-11T00:00:00Z"),
 		...overrides,
 	};

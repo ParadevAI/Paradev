@@ -2,28 +2,54 @@ import { mintUserJwt } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import type { AutomationRunErrorCode } from "@superset/db/enums";
 import {
-	automationEvents,
 	automationRuns,
-	automations,
 	githubRepositories,
 	type SelectAutomation,
 	v2Hosts,
 	v2Projects,
 	v2UsersHosts,
 } from "@superset/db/schema";
+import { CLOUD_AGENT_PROMPT_MAX_LENGTH } from "@superset/shared/cloud-agent-launch";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
 import {
-	deduplicateBranchName,
-	sanitizeBranchNameWithMaxLength,
-	slugifyForBranch,
-} from "@superset/shared/workspace-launch";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+	buildHostRoutingKey,
+	CLOUD_HOST_ID,
+	SUPERSET_LAUNCH_SOURCE_HEADER,
+} from "@superset/shared/host-routing";
+import { and, eq, like, sql } from "drizzle-orm";
+import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
-import { RelayDispatchError, relayMutation } from "./relay-client";
+import { acpChatEnabled } from "../../lib/user-settings";
+import { runInCloud } from "./cloudDispatch";
+import { dispatchToDev } from "./devTarget";
+import { type HostCaller, launchAgentSession } from "./hostSession";
+import {
+	type RelayClientOptions,
+	RelayDispatchError,
+	relayMutation,
+	relayQuery,
+} from "./relay-client";
+import {
+	type AgentRunResult,
+	classifyDispatchError,
+	describeError,
+	nonForkPullRequest,
+	pinCreatedWorkspace,
+	previousRunSession,
+	RunFailure,
+	type RunWorkspace,
+	replacePin,
+} from "./run";
+import { runBranchName } from "./runBranchName";
+import {
+	causeEvent,
+	type DispatchCause,
+	type RunCause,
+	runCause,
+	runDedupTarget,
+} from "./runCause";
+import { recordDispatchedRun } from "./sessionRecord";
 import { promptWithTriggerContext } from "./triggerContext";
-
-type AgentRunResult = { kind: "terminal"; sessionId: string; label: string };
 
 export type DispatchOutcome =
 	| { status: "dispatched"; runId: string }
@@ -38,6 +64,8 @@ export type DispatchOutcome =
 			runId: string | null;
 			error: string;
 			errorCode: AutomationRunErrorCode | null;
+			/** No agent was sent, so running the cause again cannot start a second one. */
+			retryable?: boolean;
 	  }
 	| { status: "conflict" };
 
@@ -56,25 +84,21 @@ export type DispatchableAutomation = Pick<
 	| "targetHostId"
 	| "v2ProjectId"
 	| "v2WorkspaceId"
+	| "cloudWorkspaceId"
+	| "environmentId"
 	| "tags"
 	| "continueAgentSession"
->;
+	| "reuseWorkspace"
+	| "machineSize"
+> &
+	Partial<Pick<SelectAutomation, "devAgentId" | "devGroupId">>;
 
-/**
- * What caused this run: a schedule with a due minute (and the schedule trigger
- * that was due, when the caller knows it), or a matched event.
- */
-export type DispatchCause =
-	| { scheduledFor: Date; triggerId?: string; trigger?: null }
-	| {
-			scheduledFor?: null;
-			triggerId?: null;
-			trigger: { triggerId: string; eventId: string };
-	  };
+export type { DispatchCause };
 
 export type DispatchOptions = {
 	automation: DispatchableAutomation;
 	relayUrl: string;
+	retry?: boolean;
 } & DispatchCause;
 
 /**
@@ -112,6 +136,7 @@ export async function dispatchAutomation(
 ): Promise<DispatchOutcome> {
 	const { automation, relayUrl } = opts;
 	const cause = runCause(opts);
+	const retry = opts.retry ?? false;
 
 	// An automation created from the detail page starts without instructions; a
 	// trigger can be armed before they're written, so refuse to run instead of
@@ -125,6 +150,7 @@ export async function dispatchAutomation(
 			"dispatch_failed",
 			error,
 			"no_instructions",
+			retry,
 		);
 		return {
 			status: "dispatch_failed",
@@ -132,6 +158,34 @@ export async function dispatchAutomation(
 			error,
 			errorCode: "no_instructions",
 		};
+	}
+
+	const { devAgentId, devGroupId } = automation;
+	if (devAgentId && devGroupId) {
+		return dispatchToDev({ ...automation, devAgentId, devGroupId }, cause);
+	}
+
+	if (automation.targetHostId === CLOUD_HOST_ID) {
+		return dispatchRun(
+			automation,
+			cause,
+			{ hostId: CLOUD_HOST_ID, retry },
+			async (run, placed) => {
+				const event = await causeEvent(cause);
+				return runInCloud({
+					automation,
+					runId: run.id,
+					prompt: runPrompt(
+						automation,
+						cause,
+						event,
+						CLOUD_AGENT_PROMPT_MAX_LENGTH,
+					),
+					event,
+					placed,
+				});
+			},
+		);
 	}
 
 	const candidates = await resolveCandidateHosts(automation);
@@ -144,6 +198,7 @@ export async function dispatchAutomation(
 			"skipped_offline",
 			error,
 			"host_offline",
+			retry,
 		);
 		return {
 			status: "skipped_offline",
@@ -163,6 +218,7 @@ export async function dispatchAutomation(
 			"skipped_offline",
 			error,
 			"host_offline",
+			retry,
 		);
 		return {
 			status: "skipped_offline",
@@ -172,23 +228,8 @@ export async function dispatchAutomation(
 		};
 	}
 
-	const [run] = await db
-		.insert(automationRuns)
-		.values({
-			automationId: automation.id,
-			organizationId: automation.organizationId,
-			title: automation.name,
-			...cause,
-			hostId: host.machineId,
-			status: "dispatching",
-		})
-		.onConflictDoNothing(runDedupTarget(cause))
-		.returning();
-
-	if (!run) return { status: "conflict" };
-
-	let workspaceId: string | null = null;
-	try {
+	const on = { hostId: host.machineId, retry };
+	return dispatchRun(automation, cause, on, async (run, placed) => {
 		const jwt = await mintUserJwt({
 			userId: automation.ownerUserId,
 			organizationIds: [automation.organizationId],
@@ -202,22 +243,7 @@ export async function dispatchAutomation(
 			host.machineId,
 		);
 
-		const event = cause.eventId
-			? ((await db.query.automationEvents.findFirst({
-					where: eq(automationEvents.id, cause.eventId),
-					columns: {
-						provider: true,
-						eventType: true,
-						title: true,
-						url: true,
-						actorLogin: true,
-						ref: true,
-						repositoryId: true,
-						payload: true,
-						receivedAt: true,
-					},
-				})) ?? null)
-			: null;
+		const event = await causeEvent(cause);
 		const pullRequest = event
 			? await pullRequestToCheckOut(event, automation.v2ProjectId)
 			: null;
@@ -232,51 +258,54 @@ export async function dispatchAutomation(
 				runId: run.id,
 				pullRequest,
 			});
+			placed({ v2WorkspaceId: created.workspaceId });
+			if (automation.reuseWorkspace) {
+				await pinCreatedWorkspace(automation.id, {
+					v2WorkspaceId: created.workspaceId,
+					targetHostId: host.machineId,
+				});
+			}
 			return created.workspaceId;
 		};
 
-		const prompt = promptWithTriggerContext(
-			automation.prompt,
-			{
-				automationId: automation.id,
-				triggerId: cause.triggerId,
-				scheduledFor: cause.scheduledFor,
-			},
-			event,
-		);
+		const prompt = runPrompt(automation, cause, event);
 
 		// Opt-in, and only for a pinned workspace: that is where a session from
 		// a previous run can still be alive.
-		const continueTerminalId =
+		const previous =
 			automation.continueAgentSession && automation.v2WorkspaceId
-				? await previousRunTerminal(automation.id, automation.v2WorkspaceId)
+				? await previousRunSession(automation.id, {
+						v2WorkspaceId: automation.v2WorkspaceId,
+					})
 				: undefined;
 
+		const chat = await acpChatEnabled(automation.ownerUserId);
+		const hostCaller = relayHostCaller({ relayUrl, hostId: routingKey, jwt });
+
 		const runAgent = (targetWorkspaceId: string) =>
-			runAgentOnHost({
-				relayUrl,
-				hostId: routingKey,
-				jwt,
+			launchAgentSession(hostCaller, {
 				workspaceId: targetWorkspaceId,
 				agent: automation.agent,
 				prompt,
+				chat,
+				openTab: true,
 				// Only the pinned workspace holds that session; the stale-pin
 				// recovery below branches a fresh one, which has none.
-				...(continueTerminalId && targetWorkspaceId === automation.v2WorkspaceId
-					? { continueTerminalId }
+				...(previous && targetWorkspaceId === automation.v2WorkspaceId
+					? { previous }
 					: {}),
 			});
 
-		workspaceId = automation.v2WorkspaceId ?? (await createFreshWorkspace());
+		const stalePin = automation.v2WorkspaceId;
+		if (stalePin) placed({ v2WorkspaceId: stalePin });
+		const workspaceId = stalePin ?? (await createFreshWorkspace());
 
-		let result: AgentRunResult;
 		try {
-			result = await runAgent(workspaceId);
+			return await runAgent(workspaceId);
 		} catch (err) {
 			// Fall back only when the host says the pinned workspace is gone:
 			// tRPC NOT_FOUND (404) naming the pinned id. Other NOT_FOUNDs
 			// (agent config, attachments) rethrow.
-			const stalePin = automation.v2WorkspaceId;
 			const pinGone =
 				stalePin !== null &&
 				stalePin === workspaceId &&
@@ -284,52 +313,98 @@ export async function dispatchAutomation(
 				err.status === 404 &&
 				err.message.includes(stalePin);
 			if (!pinGone) throw err;
-			// Clear the pin (CAS so a concurrent repin is never erased) and use
-			// a fresh workspace from here on.
-			await db
-				.update(automations)
-				// The session to continue lived in that workspace, so the flag
-				// goes with the pin — the same rule the API applies on update.
-				.set({ v2WorkspaceId: null, continueAgentSession: false })
-				.where(
-					and(
-						eq(automations.id, automation.id),
-						eq(automations.v2WorkspaceId, stalePin),
-					),
-				);
-			// Don't let the outer catch record the dead id if fresh-create throws.
-			workspaceId = null;
-			workspaceId = await createFreshWorkspace();
-			result = await runAgent(workspaceId);
+			await replacePin(automation.id, { v2WorkspaceId: stalePin }, null);
+			// Don't let a failed fresh create record the dead id.
+			placed(null);
+			return runAgent(await createFreshWorkspace());
 		}
+	});
+}
 
-		await db
-			.update(automationRuns)
-			.set({
-				status: "dispatched",
-				sessionKind: result.kind,
-				chatSessionId: null,
-				terminalSessionId: result.sessionId,
-				v2WorkspaceId: workspaceId,
-				dispatchedAt: new Date(),
-			})
-			.where(eq(automationRuns.id, run.id));
+/** Inserts the run and always settles it, so no run stays in `dispatching`. */
+async function dispatchRun(
+	automation: DispatchableAutomation,
+	cause: RunCause,
+	{ hostId, retry }: { hostId: string; retry: boolean },
+	start: (
+		run: { id: string },
+		placed: (workspace: RunWorkspace | null) => void,
+	) => Promise<AgentRunResult | null>,
+): Promise<DispatchOutcome> {
+	const [run] = retry
+		? await db
+				.update(automationRuns)
+				.set({ status: "dispatching", hostId, error: null, errorCode: null })
+				.where(retryableRunOf(automation, cause))
+				.returning()
+		: await db
+				.insert(automationRuns)
+				.values({
+					automationId: automation.id,
+					organizationId: automation.organizationId,
+					title: automation.name,
+					...cause,
+					hostId,
+					status: "dispatching",
+				})
+				.onConflictDoNothing(runDedupTarget(cause))
+				.returning();
+
+	if (!run) return { status: "conflict" };
+
+	let workspace = null as RunWorkspace | null;
+	try {
+		const session = await start(run, (placed) => {
+			workspace = placed;
+		});
+		await recordDispatchedRun({
+			runId: run.id,
+			organizationId: automation.organizationId,
+			ownerUserId: automation.ownerUserId,
+			workspace,
+			session,
+		});
 	} catch (err) {
-		const error = describeError(err, "dispatch");
+		const retryable = err instanceof RunFailure && err.retryable;
+		const error = describeError(
+			err,
+			retryable ? RETRYABLE_ERROR_CONTEXT : "dispatch",
+		);
 		const errorCode = classifyDispatchError(err);
 		await db
 			.update(automationRuns)
-			.set({
-				status: "dispatch_failed",
-				v2WorkspaceId: workspaceId,
-				error,
-				errorCode,
-			})
+			.set({ status: "dispatch_failed", ...workspace, error, errorCode })
 			.where(eq(automationRuns.id, run.id));
-		return { status: "dispatch_failed", runId: run.id, error, errorCode };
+		nudge(automation.organizationId, "automation_runs");
+		return {
+			status: "dispatch_failed",
+			runId: run.id,
+			error,
+			errorCode,
+			retryable,
+		};
 	}
 
+	nudge(automation.organizationId, "automation_runs");
 	return { status: "dispatched", runId: run.id };
+}
+
+function runPrompt(
+	automation: DispatchableAutomation,
+	cause: RunCause,
+	event: Awaited<ReturnType<typeof causeEvent>>,
+	maxLength?: number,
+): string {
+	return promptWithTriggerContext(
+		automation.prompt,
+		{
+			automationId: automation.id,
+			triggerId: cause.triggerId,
+			scheduledFor: cause.scheduledFor,
+		},
+		event,
+		maxLength,
+	);
 }
 
 async function resolveCandidateHosts(
@@ -400,45 +475,31 @@ async function pickOnlineHost(
 	);
 }
 
-/** The run row columns that identify the cause, in either shape. */
-type RunCause = {
-	scheduledFor: Date | null;
-	triggerId: string | null;
-	eventId: string | null;
-};
+// The stored error is the only record that a failure was retryable, so the prefix is matched.
+const RETRYABLE_ERROR_CONTEXT = "dispatch, no agent sent";
 
-function runCause(opts: DispatchCause): RunCause {
-	if (opts.trigger) {
-		return {
-			scheduledFor: null,
-			triggerId: opts.trigger.triggerId,
-			eventId: opts.trigger.eventId,
-		};
-	}
-	return {
-		scheduledFor: opts.scheduledFor,
-		triggerId: opts.triggerId ?? null,
-		eventId: null,
-	};
+/** This cause's run, while it is failed with cloud_not_ready before any agent was sent. */
+function retryableRunOf(automation: DispatchableAutomation, cause: RunCause) {
+	return and(
+		eq(automationRuns.automationId, automation.id),
+		runOfCause(cause),
+		eq(automationRuns.status, "dispatch_failed"),
+		eq(automationRuns.errorCode, "cloud_not_ready"),
+		like(automationRuns.error, `${RETRYABLE_ERROR_CONTEXT}:%`),
+	);
 }
 
-/**
- * The partial unique index a run of this shape can collide on:
- * automation_runs_schedule_dedup_idx for scheduled runs,
- * automation_runs_event_dedup_idx for event runs. Postgres only matches
- * ON CONFLICT against an index whose predicate the target clause repeats,
- * so the two shapes need different targets, not one that names both.
- */
-function runDedupTarget(cause: RunCause) {
-	return cause.eventId !== null
-		? {
-				target: [automationRuns.triggerId, automationRuns.eventId],
-				where: sql`${automationRuns.eventId} IS NOT NULL`,
-			}
-		: {
-				target: [automationRuns.automationId, automationRuns.scheduledFor],
-				where: sql`${automationRuns.scheduledFor} IS NOT NULL`,
-			};
+/** The run of this cause, by the columns of its dedup index. */
+function runOfCause(cause: RunCause) {
+	if (cause.eventId !== null && cause.triggerId !== null) {
+		return and(
+			eq(automationRuns.triggerId, cause.triggerId),
+			eq(automationRuns.eventId, cause.eventId),
+		);
+	}
+	return cause.scheduledFor
+		? eq(automationRuns.scheduledFor, cause.scheduledFor)
+		: sql`false`;
 }
 
 /** Records a run that never reached a host, so the failure is visible. */
@@ -449,33 +510,39 @@ async function recordUndispatched(
 	status: "skipped_offline" | "dispatch_failed",
 	error: string,
 	errorCode: AutomationRunErrorCode,
+	retry: boolean,
 ): Promise<{ id: string } | undefined> {
-	const [row] = await db
-		.insert(automationRuns)
-		.values({
-			automationId: automation.id,
-			organizationId: automation.organizationId,
-			title: automation.name,
-			...cause,
-			hostId,
-			status,
-			error,
-			errorCode,
-		})
-		.onConflictDoNothing(runDedupTarget(cause))
-		.returning({ id: automationRuns.id });
+	const [row] = retry
+		? await db
+				.update(automationRuns)
+				.set({ hostId, status, error, errorCode })
+				.where(retryableRunOf(automation, cause))
+				.returning({ id: automationRuns.id })
+		: await db
+				.insert(automationRuns)
+				.values({
+					automationId: automation.id,
+					organizationId: automation.organizationId,
+					title: automation.name,
+					...cause,
+					hostId,
+					status,
+					error,
+					errorCode,
+				})
+				.onConflictDoNothing(runDedupTarget(cause))
+				.returning({ id: automationRuns.id });
+	if (row) nudge(automation.organizationId, "automation_runs");
 	return row;
 }
 
 /**
  * The pull request a run should be checked out on, or null to branch fresh.
  *
- * Only for a GitHub event that names one, and only when the automation's
- * project really is that repository: a trigger watching one repo can dispatch
- * into a project pointed at another, and PR numbers are per-repository, so an
- * unchecked number would check out an unrelated pull request. Fork pull
- * requests are refused for the same reason `includeForks` is a literal false —
- * their head is attacker-controlled content the agent would then run in.
+ * Only when the automation's project really is the event's repository: a
+ * trigger watching one repo can dispatch into a project pointed at another,
+ * and PR numbers are per-repository, so an unchecked number would check out
+ * an unrelated pull request.
  *
  * `pr` has been on `workspaces.create` since 0.1.0, well under the host floor,
  * so there is no version to gate on.
@@ -484,22 +551,10 @@ async function pullRequestToCheckOut(
 	event: { provider: string; repositoryId: string | null; payload: unknown },
 	projectId: string | null,
 ): Promise<number | null> {
-	if (event.provider !== "github") return null;
 	// A session automation has no project, and so no repository to check out in.
 	if (projectId === null || event.repositoryId === null) return null;
-
-	const payload = event.payload as {
-		pull_request?: { number?: number; head?: { repo?: { fork?: boolean } } };
-	} | null;
-	// Only a PR-shaped payload carries the head repository, and its absence is
-	// not evidence of absence: an `issue_comment` on a fork PR is
-	// indistinguishable from one on a local PR, which is why the matcher's
-	// `isFork` is false for both. So require a positive "not a fork" rather
-	// than refusing only an explicit one — a comment event names a PR number
-	// it cannot prove is safe, and must not check one out.
-	if (payload?.pull_request?.head?.repo?.fork !== false) return null;
-	const number = payload.pull_request.number;
-	if (number === undefined) return null;
+	const pullRequest = nonForkPullRequest(event);
+	if (!pullRequest) return null;
 
 	const [project] = await db
 		.select({ repoCloneUrl: v2Projects.repoCloneUrl })
@@ -521,7 +576,7 @@ async function pullRequestToCheckOut(
 	// GitHub slugs are case-insensitive, on both sides of the comparison.
 	return repository.fullName.toLowerCase() ===
 		`${parsed.owner}/${parsed.name}`.toLowerCase()
-		? number
+		? pullRequest.number
 		: null;
 }
 
@@ -536,7 +591,7 @@ async function createWorkspaceOnHost(args: {
 	pullRequest: number | null;
 }): Promise<{ workspaceId: string }> {
 	// Session automation: no project, no branch. The host allocates a managed
-	// folder under ~/.superset/sessions and dedupes the name per run.
+	// folder under ~/.paradev/sessions and dedupes the name per run.
 	if (args.projectId === null) {
 		const result = await relayMutation<
 			{ name: string; tags?: string[] },
@@ -546,6 +601,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				timeoutMs: 90_000,
 			},
 			"workspaces.createSession",
@@ -559,16 +615,11 @@ async function createWorkspaceOnHost(args: {
 		return { workspaceId: result.workspace.id };
 	}
 
-	// Full-precision timestamp keeps branch names readable AND collision-free
-	// for anything coarser than 1 second.
-	// e.g. "2026-04-19-17-30-00"
-	const timestamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
-	const baseSlug = slugifyForBranch(args.automation.name, 30);
-	const candidateBranch = sanitizeBranchNameWithMaxLength(
-		baseSlug ? `${baseSlug}-${timestamp}` : `automation-${timestamp}`,
-		60,
+	const branchName = runBranchName(
+		args.automation.name,
+		args.runId,
+		new Date(),
 	);
-	const branchName = deduplicateBranchName(candidateBranch, []);
 	const workspaceName = args.automation.name.slice(0, 100);
 	// Captured: the null check above does not narrow a property read inside
 	// the closure below.
@@ -599,6 +650,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				// Workspace creation does git clone + worktree setup — bigger repos
 				// can comfortably take >25s. Give it real room.
 				timeoutMs: 90_000,
@@ -646,96 +698,16 @@ async function createWorkspaceOnHost(args: {
 	return { workspaceId: result.workspace.id };
 }
 
-async function runAgentOnHost(args: {
-	relayUrl: string;
-	hostId: string;
-	jwt: string;
-	workspaceId: string;
-	agent: string;
-	prompt: string;
-	/** See {@link previousRunTerminal}. */
-	continueTerminalId?: string;
-}): Promise<AgentRunResult> {
-	return relayMutation<
-		{
-			workspaceId: string;
-			agent: string;
-			prompt: string;
-			continueTerminalId?: string;
-		},
-		AgentRunResult
-	>(
-		{ relayUrl: args.relayUrl, hostId: args.hostId, jwt: args.jwt },
-		"agents.run",
-		{
-			workspaceId: args.workspaceId,
-			agent: args.agent,
-			prompt: args.prompt,
-			// A host that predates this strips the unknown key and launches,
-			// which is exactly what every host did before it existed.
-			...(args.continueTerminalId
-				? { continueTerminalId: args.continueTerminalId }
-				: {}),
-		},
-	);
-}
+const AUTOMATION_LAUNCH_HEADERS = {
+	[SUPERSET_LAUNCH_SOURCE_HEADER]: "automation",
+};
 
-/**
- * The terminal this automation's own last run left in its pinned workspace,
- * for the host to deliver into instead of launching beside it.
- *
- * Deliberately the automation's own previous run rather than any live agent in
- * the workspace: a person may be working in there too, and a scheduled prompt
- * must never land in a session they started. An unpinned automation branches a
- * fresh workspace per run and so has nothing to continue.
- *
- * The host decides in the end — this only nominates, and a stale nomination
- * costs a launch, which is the old behaviour.
- */
-async function previousRunTerminal(
-	automationId: string,
-	workspaceId: string,
-): Promise<string | undefined> {
-	const [previous] = await db
-		.select({ terminalSessionId: automationRuns.terminalSessionId })
-		.from(automationRuns)
-		.where(
-			and(
-				eq(automationRuns.automationId, automationId),
-				eq(automationRuns.v2WorkspaceId, workspaceId),
-				eq(automationRuns.status, "dispatched"),
-				eq(automationRuns.sessionKind, "terminal"),
-				isNotNull(automationRuns.terminalSessionId),
-			),
-		)
-		// createdAt rather than dispatchedAt: it matches automation_runs_history_idx.
-		.orderBy(desc(automationRuns.createdAt))
-		.limit(1);
-	return previous?.terminalSessionId ?? undefined;
-}
-
-/**
- * The host's failure, as something a client can branch on.
- *
- * Matched on the host's wording here rather than in each client: the desktop
- * used to grep these strings itself, which breaks the moment the message is
- * translated, and left three packages coupled through prose. This is still a
- * string match, but it is one, on the server, next to the transport that
- * produced it — swap it for a typed cause once the host floor carries one.
- */
-function classifyDispatchError(err: unknown): AutomationRunErrorCode | null {
-	if (!(err instanceof RelayDispatchError)) return null;
-	if (err.message.includes("No host agent config matching")) {
-		return "agent_not_found";
-	}
-	if (err.status === 404 && err.message.includes("not found on this host")) {
-		return "workspace_not_found";
-	}
-	return null;
-}
-
-function describeError(err: unknown, context: string): string {
-	if (err instanceof RelayDispatchError) return `${context}: ${err.message}`;
-	if (err instanceof Error) return `${context}: ${err.message}`;
-	return `${context}: unknown error`;
+function relayHostCaller(relay: RelayClientOptions): HostCaller {
+	const options = { ...relay, headers: AUTOMATION_LAUNCH_HEADERS };
+	return {
+		mutation: <TOutput>(procedure: string, input: object) =>
+			relayMutation<object, TOutput>(options, procedure, input),
+		query: <TOutput>(procedure: string, input: object) =>
+			relayQuery<object, TOutput>(options, procedure, input),
+	};
 }

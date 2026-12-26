@@ -69,7 +69,7 @@ describe("artifact guard hook", () => {
 				hookSpecificOutput: { permissionDecisionReason: string };
 			}
 		).hookSpecificOutput.permissionDecisionReason;
-		expect(reason).toContain("superset:page");
+		expect(reason).toContain("paradev:page");
 		expect(reason).toContain("call Artifact again");
 	});
 
@@ -127,7 +127,7 @@ describe("artifact guard hook", () => {
 		expect(stdout).toBe("");
 	});
 
-	it("stays silent outside a Superset terminal", () => {
+	it("stays silent outside a Paradev terminal", () => {
 		freshStateDir();
 		const { stdout } = runGuard(publishInput("session-a"), {
 			SUPERSET_TERMINAL_ID: "",

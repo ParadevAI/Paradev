@@ -1,18 +1,48 @@
+import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import {
+	openSandboxTarget,
+	sandboxHostUrl,
+} from "@superset/shared/sandbox/open";
+import {
+	createFailureStreak,
+	shownWakeError,
+	wakeRefetchInterval,
+} from "@superset/shared/sandbox/wake";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
-import { wakeSandboxAccess } from "@/lib/sandbox-access";
+import { type BillingRefusal, billingRefusal } from "@/lib/errors";
+import { neverLoaded } from "@/lib/query";
+import {
+	addressSandboxAccess,
+	holdSandboxHostUnlessKnown,
+	sandboxTicketHeld,
+	wakeSandboxAccess,
+} from "@/lib/sandbox-access";
+import { apiClient } from "@/lib/trpc/client";
+import { fellAsleep } from "./utils/fellAsleep";
+import { wakeRetry, wakeRetryDelayMs } from "./utils/wakeRetry";
 
 /**
- * Each mint wakes, which is also what extends the sandbox's session: it stops
- * after hours of not being asked, and the next wake brings it back. Same
- * cadence as the desktop's open workspace.
+ * A wake is also what extends the sandbox's session: it stops after hours of
+ * not being asked, and the next wake brings it back. Same cadence as the
+ * desktop's open workspace.
  */
 const KEEPALIVE_MS = 10 * 60 * 1000;
 const RETRY_MS = 30_000;
+const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
-const SANDBOX_ACCESS_QUERY_KEY = ["cloud", "sandbox-access"] as const;
+const SANDBOX_ADDRESS_QUERY_KEY = ["cloud", "sandbox-address"] as const;
+export const SANDBOX_WAKE_QUERY_KEY = ["cloud", "sandbox-wake"] as const;
+
+export const gateOriginQuery = {
+	queryKey: ["cloud", "cloudWorkspace", "gateOrigin"] as const,
+	queryFn: () => apiClient.cloudWorkspace.gateOrigin.query(),
+	staleTime: GATE_ORIGIN_STALE_MS,
+	networkMode: "always" as const,
+};
 
 export interface SandboxTarget {
 	/** The cloud workspace's id, which is also its host id. */
@@ -23,20 +53,27 @@ export interface SandboxTarget {
 
 export interface SandboxAccessValue {
 	target: SandboxTarget | null;
-	/** False until the workspace has been addressed once. */
-	isReady: boolean;
-	/** True while the last attempt to address it failed; attempts continue. */
+	/** True from the first failed address until one succeeds. */
 	isError: boolean;
+	/** True until the sandbox has been woken since this workspace opened, also while its wake fails. */
+	isWaking: boolean;
+	refusal: BillingRefusal | null;
+	/** The box has not been woken since this workspace opened and its wake failed for a reason other than usage. A failed keepalive of a woken box is not this. */
+	wakeFailed: boolean;
 	retry: () => void;
+	retrying: boolean;
 }
 
 /**
- * Keeps the open cloud workspace addressed and awake.
+ * Keeps the open cloud workspace addressed and awake, the way desktop's
+ * SandboxAccessProvider does: the workspace is used at its gate URL straight
+ * away, its requests held for a ticket, and waking runs beside the address
+ * rather than after it. The wake hands back a fresh ticket, since a resumed
+ * box can answer on a new domain.
  *
- * A sandbox has no host row and no stable URL — it is reachable only through
- * a ticket this brokers. Only the workspace on screen is addressed: every
- * mint wakes its sandbox, and waking the rest of a list would resume and bill
- * sandboxes nobody is looking at.
+ * Only `owner` wakes, and every open wakes again: the wake is not cached past
+ * its screen. Waking the rest of a list would resume and bill sandboxes
+ * nobody is looking at.
  *
  * iOS freezes JS timers in the background, so the interval alone would come
  * back to a stopped sandbox after a long sleep; returning to the foreground
@@ -44,56 +81,160 @@ export interface SandboxAccessValue {
  */
 export function useSandboxAccess(
 	cloud: CloudWorkspaceRow | null,
+	{ owner = false }: { owner?: boolean } = {},
 ): SandboxAccessValue {
 	const queryClient = useQueryClient();
 
-	// Only a `ready` row has a sandbox to address: `access` refuses anything
-	// else, and a provisioning workspace asking for a ticket every few seconds
-	// would be a retry loop against a guaranteed rejection.
-	const ready = cloud?.status === "ready" ? cloud : null;
+	// `access` refuses a row that is not `awake` or `asleep`; a box still being
+	// made is reached with the ticket its create answered.
+	const ready =
+		cloud && isLiveCloudWorkspaceStatus(cloud.status) ? cloud : null;
+	const readyId = ready?.id ?? null;
+	const addressKey = [...SANDBOX_ADDRESS_QUERY_KEY, readyId] as const;
 
-	const query = useQuery({
-		queryKey: [...SANDBOX_ACCESS_QUERY_KEY, ready?.id ?? null] as const,
+	const address = useQuery({
+		queryKey: addressKey,
 		enabled: ready !== null,
-		// Every sheet on the workspace mounts this; a mount is not a reason to wake.
-		staleTime: KEEPALIVE_MS,
+		// The wake below re-mints every few minutes and writes its grant here.
+		staleTime: Number.POSITIVE_INFINITY,
 		networkMode: "always" as const,
 		queryFn: async () => {
-			const access = await wakeSandboxAccess((ready as CloudWorkspaceRow).id);
+			const access = await addressSandboxAccess(readyId as string);
 			return { url: access.url };
 		},
+		refetchInterval: (current) => (current.state.data ? false : RETRY_MS),
+	});
+
+	const { data: gate } = useQuery({
+		...gateOriginQuery,
+		enabled: cloud !== null,
+	});
+	const openUrl = gate && cloud ? sandboxHostUrl(gate.origin, cloud.id) : null;
+	const [heldUrl, setHeldUrl] = useState<string | null>(null);
+	useLayoutEffect(() => {
+		if (!openUrl || !readyId) return;
+		holdSandboxHostUnlessKnown(readyId, openUrl, () =>
+			addressSandboxAccess(readyId),
+		);
+		setHeldUrl(openUrl);
+	}, [openUrl, readyId]);
+
+	const [failureStreak] = useState(createFailureStreak);
+	const wake = useQuery({
+		queryKey: [...SANDBOX_WAKE_QUERY_KEY, readyId] as const,
+		enabled: owner && ready !== null,
+		networkMode: "always" as const,
+		gcTime: 0,
+		queryFn: async () => {
+			const access = await wakeSandboxAccess(readyId as string);
+			queryClient.setQueryData(addressKey, { url: access.url });
+			return { url: access.url };
+		},
+		retry: wakeRetry,
+		retryDelay: wakeRetryDelayMs,
 		// No refetchIntervalInBackground: that flag is about browser window
 		// focus, which React Query never sees here — iOS freezes the timers
 		// wholesale, and the AppState listener below is the resume path.
 		refetchInterval: (current) =>
-			current.state.data ? KEEPALIVE_MS : RETRY_MS,
+			wakeRefetchInterval(
+				{
+					error: current.state.error,
+					consecutiveFailures: failureStreak(current.queryHash, current.state),
+				},
+				KEEPALIVE_MS,
+			),
 	});
 
 	useEffect(() => {
+		if (!owner) return;
 		const subscription = AppState.addEventListener("change", (state) => {
 			if (state !== "active") return;
 			void queryClient.invalidateQueries({
-				queryKey: SANDBOX_ACCESS_QUERY_KEY,
+				queryKey: SANDBOX_WAKE_QUERY_KEY,
 			});
 		});
 		return () => subscription.remove();
-	}, [queryClient]);
+	}, [owner, queryClient]);
 
-	const url = query.data?.url ?? null;
-	return useMemo<SandboxAccessValue>(
-		() => ({
+	const status = ready?.status ?? null;
+	const lastStatus = useRef(status);
+	useEffect(() => {
+		if (owner && fellAsleep(lastStatus.current, status))
+			void queryClient.resetQueries({
+				queryKey: [...SANDBOX_WAKE_QUERY_KEY, readyId],
+			});
+		lastStatus.current = status;
+	}, [owner, status, readyId, queryClient]);
+
+	const [kept, setKept] = useState<{ id: string | null; error: unknown }>({
+		id: null,
+		error: null,
+	});
+	const wakeError = shownWakeError(
+		kept.id === readyId ? kept.error : null,
+		wake.error,
+		wake.isFetching,
+	);
+	if (kept.id !== readyId || kept.error !== wakeError) {
+		setKept({ id: readyId, error: wakeError });
+	}
+
+	const addressedUrl = address.data?.url ?? null;
+	const ticketHeld =
+		openUrl !== null && (heldUrl === openUrl || sandboxTicketHeld(openUrl));
+	const refused = ready !== null && isCloudUsageRefusal(wakeError);
+	const addressFailed = neverLoaded(address);
+	return useMemo<SandboxAccessValue>(() => {
+		const open =
+			cloud && openUrl
+				? openSandboxTarget({
+						row: cloud,
+						url: openUrl,
+						organizationId: cloud.organizationId,
+						ticketHeld,
+					})
+				: null;
+		return {
 			target:
-				ready && url
+				ready && addressedUrl
 					? {
 							workspaceId: ready.id,
 							organizationId: ready.organizationId,
-							url,
+							url: addressedUrl,
 						}
-					: null,
-			isReady: ready === null || query.isFetched,
-			isError: query.isError,
-			retry: () => void query.refetch(),
-		}),
-		[ready, url, query.isFetched, query.isError, query.refetch],
-	);
+					: open && {
+							workspaceId: open.workspaceId,
+							organizationId: open.organizationId,
+							url: open.url,
+						},
+			isError: addressFailed,
+			isWaking: owner && ready !== null && wake.data === undefined && !refused,
+			refusal: refused ? billingRefusal(wakeError) : null,
+			wakeFailed:
+				ready !== null &&
+				wake.data === undefined &&
+				wakeError != null &&
+				!refused,
+			retry: () => {
+				void address.refetch();
+				if (owner) void wake.refetch({ cancelRefetch: false });
+			},
+			retrying: address.isFetching || wake.isFetching,
+		};
+	}, [
+		cloud,
+		ready,
+		openUrl,
+		ticketHeld,
+		addressedUrl,
+		addressFailed,
+		owner,
+		refused,
+		wakeError,
+		wake.data,
+		wake.isFetching,
+		wake.refetch,
+		address.refetch,
+		address.isFetching,
+	]);
 }

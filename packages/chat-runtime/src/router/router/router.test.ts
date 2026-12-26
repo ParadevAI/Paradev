@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { wrapHiddenText } from "@superset/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
 import { agentMessage, turn } from "../../testing/fixtures";
@@ -72,6 +73,56 @@ async function promptIdle(
 }
 
 describe("createChatRouter", () => {
+	test("reads and undoes a turn only in the worktree of the session's own workspace", async () => {
+		const { harnesses } = fakeHarnessRegistry(SCRIPT);
+		const asked: string[] = [];
+		const runtime = createTestRuntime({
+			harnesses,
+			checkpoints: {
+				capture: async () => null,
+				turnStarted: async () => {},
+				turnSettled: async () => {},
+				changes: async ({ cwd }) => {
+					asked.push(`changes ${cwd}`);
+					return null;
+				},
+				undo: async ({ cwd }) => {
+					asked.push(`undo ${cwd}`);
+					return { status: "undone", restored: [], skipped: [] };
+				},
+			},
+		});
+		const caller = createChatCallerFactory(
+			createChatRouter(runtime, {
+				resolveCwd: (workspaceId) => `/worktrees/${workspaceId}`,
+			}),
+		)({});
+		const { sessionId } = await caller.createSession(createSessionInput());
+		const turn = { sessionId, turnId: "t1" };
+		const undo = (workspaceId: string) =>
+			caller.undoTurnFiles({
+				...turn,
+				workspaceId,
+				commandId: randomUUID(),
+				paths: ["a.ts"],
+			});
+
+		expect(
+			await caller.getTurnChanges({ ...turn, workspaceId: "workspace-2" }),
+		).toBeNull();
+		expect(await undo("workspace-2")).toEqual({
+			status: "refused",
+			reason: "missing",
+		});
+		await caller.getTurnChanges({ ...turn, workspaceId: "workspace-1" });
+		await undo("workspace-1");
+		expect(asked).toEqual([
+			"changes /worktrees/workspace-1",
+			"undo /worktrees/workspace-1",
+		]);
+		await runtime.dispose();
+	});
+
 	test("create, prompt and getItems round trip through the router", async () => {
 		const { runtime, caller, resolvedWorkspaceIds } = newCaller();
 		const created = await caller.createSession(createSessionInput());
@@ -97,6 +148,35 @@ describe("createChatRouter", () => {
 			epoch: created.epoch,
 			seq: runtime.journal.cursor(created.sessionId).seq,
 		});
+		await runtime.dispose();
+	});
+
+	test("a plain resume of a chat whose agent stopped keeps its id", async () => {
+		const { harnesses } = fakeHarnessRegistry({
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
+			turns: [],
+		});
+		const runtime = createTestRuntime({ harnesses });
+		const caller = createChatCallerFactory(
+			createChatRouter(runtime, { resolveCwd: () => "/repo" }),
+		)({});
+		const { sessionId } = await caller.createSession(createSessionInput());
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.harnessSessionId === "agent-1",
+		);
+		await runtime.live.dispose(sessionId);
+		await caller.closeSession({ sessionId });
+
+		const resumed = await caller.createSession({
+			...createSessionInput(),
+			resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+		});
+		expect(resumed.sessionId).toBe(sessionId);
 		await runtime.dispose();
 	});
 
@@ -153,6 +233,16 @@ describe("createChatRouter", () => {
 				sessionId: "missing",
 				clientId: "client-1",
 				content: [{ type: "text", text: "hi" }],
+			}),
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+		await expect(
+			caller.rewindSession({
+				commandId: randomUUID(),
+				sessionId: "missing",
+				itemId: "item-1",
+				prompt: "edited",
+				workspaceId: "workspace-1",
 			}),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
 
@@ -217,6 +307,111 @@ describe("createChatRouter", () => {
 			await caller.listSessions({ workspaceId: "workspace-2" }),
 		).toHaveLength(1);
 		expect(await caller.listSessions({ limit: 1 })).toHaveLength(1);
+		await runtime.dispose();
+	});
+
+	test("steerSubagent routes to the live session", async () => {
+		const { harnesses, adapters } = fakeHarnessRegistry({
+			...SCRIPT,
+			steerableSubagents: ["subagent:child-1"],
+		});
+		const runtime = createTestRuntime({ harnesses });
+		const caller = createChatCallerFactory(
+			createChatRouter(runtime, {
+				resolveCwd: () => mkdtempSync(join(tmpdir(), "chat-router-cwd-")),
+			}),
+		)({});
+		const created = await caller.createSession(createSessionInput());
+		const content = [{ type: "text" as const, text: "check the tests too" }];
+
+		expect(
+			await caller.steerSubagent({
+				commandId: randomUUID(),
+				sessionId: created.sessionId,
+				taskId: "subagent:child-1",
+				content,
+			}),
+		).toEqual({ result: "steered" });
+		expect(
+			await caller.steerSubagent({
+				commandId: randomUUID(),
+				sessionId: created.sessionId,
+				taskId: "subagent:child-2",
+				content,
+			}),
+		).toEqual({ result: "finished" });
+		await caller.steerSubagent({
+			commandId: randomUUID(),
+			sessionId: created.sessionId,
+			taskId: "subagent:child-1",
+			content: [
+				{ type: "text", text: "use the server" },
+				{ type: "text", text: "MCP server: linear", hidden: true },
+			],
+		});
+		expect(adapters[0]?.steeredSubagents).toEqual([
+			{ taskId: "subagent:child-1", content },
+			{
+				taskId: "subagent:child-1",
+				content: [
+					{ type: "text", text: "use the server" },
+					{ type: "text", text: wrapHiddenText("MCP server: linear") },
+				],
+			},
+		]);
+		await expect(
+			caller.steerSubagent({
+				commandId: randomUUID(),
+				sessionId: created.sessionId,
+				taskId: "subagent:child-1",
+				content: [],
+			}),
+		).rejects.toMatchObject({ code: "BAD_REQUEST" });
+		await runtime.dispose();
+	});
+
+	test("backgroundSubagent routes to the live session", async () => {
+		const { harnesses, adapters } = fakeHarnessRegistry({
+			...SCRIPT,
+			backgroundableSubagents: ["subagent:child-1"],
+		});
+		const runtime = createTestRuntime({ harnesses });
+		const caller = createChatCallerFactory(
+			createChatRouter(runtime, {
+				resolveCwd: () => mkdtempSync(join(tmpdir(), "chat-router-cwd-")),
+			}),
+		)({});
+		const created = await caller.createSession(createSessionInput());
+
+		expect(
+			await caller.backgroundSubagent({
+				commandId: randomUUID(),
+				sessionId: created.sessionId,
+				taskId: "subagent:child-1",
+			}),
+		).toEqual({ result: "moved" });
+		expect(
+			await caller.backgroundSubagent({
+				commandId: randomUUID(),
+				sessionId: created.sessionId,
+				taskId: "subagent:child-2",
+			}),
+		).toEqual({ result: "refused" });
+		expect(adapters[0]?.backgroundedSubagents).toEqual(["subagent:child-1"]);
+		await runtime.dispose();
+	});
+
+	test("discoverSessions reports an unknown harness", async () => {
+		const { runtime, caller } = newCaller();
+		await expect(
+			caller.discoverSessions({
+				workspaceId: "workspace-1",
+				harness: "nope",
+			}),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "unknown harness nope",
+		});
 		await runtime.dispose();
 	});
 });

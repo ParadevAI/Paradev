@@ -1,0 +1,1 @@
+export { ZapierIcon } from "./ZapierIcon";

@@ -1,10 +1,5 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { afterEach, describe, expect, test } from "bun:test";
 
-// happy-dom over the preloaded plain-object document. Process-wide, so this
-// unregisters in afterAll to leave the other renderer suites their document.
-const alreadyRegistered = GlobalRegistrator.isRegistered;
-if (!alreadyRegistered) GlobalRegistrator.register();
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -16,10 +11,6 @@ const { githubProvider } = await import("./github");
 const { createGithubConfig } = await import("./grammar");
 
 afterEach(cleanup);
-afterAll(async () => {
-	if (!alreadyRegistered) await GlobalRegistrator.unregister();
-});
-
 /**
  * What a GitHub row looks like, and must keep looking like.
  *
@@ -197,7 +188,10 @@ describe("a GitHub row filtering by person", () => {
  */
 describe("a GitHub row whose integration is not connected", () => {
 	const disconnected = () =>
-		row(config("pull_request.opened"), { requiresConnection: true });
+		row(config("pull_request.opened"), {
+			requiresConnection: true,
+			onConnect: () => {},
+		});
 
 	// With no connection there is nothing to populate the pickers, so a
 	// sentence full of empty ones would only ask for choices nobody can make.
@@ -242,7 +236,7 @@ describe("a GitHub row a save was refused on", () => {
 			],
 		});
 
-	const MARK = "ring-amber-500/50";
+	const MARK = "bg-amber-500/15";
 
 	test("marks the chip the save is blocked on", async () => {
 		const { chip } = await refused();

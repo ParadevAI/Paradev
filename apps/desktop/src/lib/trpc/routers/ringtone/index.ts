@@ -11,6 +11,7 @@ import {
 } from "main/lib/custom-ringtones";
 import { playSoundFile } from "main/lib/play-sound";
 import { getSoundPath } from "main/lib/sound-paths";
+import { syncCustomSystemSound } from "main/lib/system-notification-sounds";
 import {
 	CUSTOM_RINGTONE_ID,
 	DEFAULT_RINGTONE_ID,
@@ -200,6 +201,12 @@ export const createRingtoneRouter = (getWindow: () => BrowserWindow | null) => {
 				const ringtone = await importCustomRingtoneFromPath(
 					result.filePaths[0],
 				);
+				await syncCustomSystemSound().catch((error) =>
+					console.error(
+						"[ringtone] Failed to install the system sound:",
+						error,
+					),
+				);
 				return { canceled: false as const, ringtone };
 			} catch (error) {
 				throw new TRPCError({
@@ -218,11 +225,3 @@ export const createRingtoneRouter = (getWindow: () => BrowserWindow | null) => {
  * Plays the notification sound based on the selected ringtone.
  * This is used by the notification system.
  */
-export function playNotificationRingtone(ringtoneId: string): void {
-	const soundPath = getRingtoneSoundPath(ringtoneId);
-	if (!soundPath) {
-		return;
-	}
-
-	playSoundFile(soundPath);
-}

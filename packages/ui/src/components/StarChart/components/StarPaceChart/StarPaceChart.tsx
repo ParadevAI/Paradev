@@ -2,6 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { formatStarCount } from "@superset/shared/github-stars";
+import { useId } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
 import {
 	type ChartConfig,
@@ -10,17 +11,16 @@ import {
 	ChartTooltipContent,
 } from "../../../ui/chart";
 import type { PeriodDelta } from "../../utils/starPace";
-import { formatUTCDate } from "../../utils/starPace";
+import { axisDateFormat, formatUTCDate } from "../../utils/starPace";
 
 interface StarPaceChartProps {
 	deltas: PeriodDelta[];
 	granularity: "day" | "week";
 }
 
-const GRADIENT_ID = "star-pace-partial-gradient";
-
 export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 	const { t, i18n } = useLingui();
+	const gradientId = useId();
 
 	const chartConfig = {
 		displayValue: {
@@ -30,6 +30,8 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 			color: "var(--chart-1)",
 		},
 	} satisfies ChartConfig;
+
+	const tickFormat = axisDateFormat(deltas, granularity);
 
 	const data = deltas.map((delta) => ({
 		...delta,
@@ -50,10 +52,13 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 			: 100;
 
 	return (
-		<ChartContainer config={chartConfig} className="h-[160px] w-full">
+		<ChartContainer
+			config={chartConfig}
+			className="h-[160px] w-full min-w-0 aspect-auto"
+		>
 			<BarChart data={data} margin={{ left: 0, right: 12, top: 4, bottom: 0 }}>
 				<defs>
-					<linearGradient id={GRADIENT_ID} x1="0" y1="1" x2="0" y2="0">
+					<linearGradient id={gradientId} x1="0" y1="1" x2="0" y2="0">
 						<stop
 							offset={`${confirmedPct}%`}
 							stopColor="var(--color-displayValue)"
@@ -76,13 +81,7 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 					fontSize={11}
 					minTickGap={64}
 					tickFormatter={(value: string) =>
-						formatUTCDate(
-							new Date(value).getTime(),
-							granularity === "day"
-								? { month: "short", day: "numeric" }
-								: { month: "short", year: "numeric" },
-							i18n.locale,
-						)
+						formatUTCDate(new Date(value).getTime(), tickFormat, i18n.locale)
 					}
 				/>
 				<YAxis
@@ -141,7 +140,7 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 							key={d.date}
 							fill={
 								d.isPartial
-									? `url(#${GRADIENT_ID})`
+									? `url(#${gradientId})`
 									: "var(--color-displayValue)"
 							}
 						/>

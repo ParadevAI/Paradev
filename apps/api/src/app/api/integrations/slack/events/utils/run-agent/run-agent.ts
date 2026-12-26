@@ -242,7 +242,7 @@ export async function formatErrorForSlack(
 	}
 	try {
 		const anthropic = new Anthropic({
-			apiKey: env.ANTHROPIC_API_KEY,
+			apiKey: env.SERVER_ANTHROPIC_API_KEY,
 			timeout: Math.min(ERROR_REWRITE_TIMEOUT_MS, remaining - 5_000),
 			maxRetries: 0,
 		});
@@ -408,6 +408,7 @@ const TOOL_PROGRESS_STATUS: Record<string, string> = {
 	tasks_get: "Fetching task details...",
 	workspaces_create: "Creating workspace...",
 	workspaces_list: "Fetching workspaces...",
+	workspaces_archive: "Archiving workspace...",
 	workspaces_delete: "Deleting workspace...",
 	projects_list: "Fetching projects...",
 	hosts_list: "Fetching hosts...",
@@ -593,7 +594,7 @@ async function handleGetChannelHistory({
 	return JSON.stringify({ messages });
 }
 
-const SYSTEM_PROMPT = `You are a helpful assistant in Slack for Superset, a platform for managing tasks and running coding agents in workspaces.
+const SYSTEM_PROMPT = `You are a helpful assistant in Slack for Paradev, a platform for managing tasks and running coding agents in workspaces.
 
 You can:
 - Create, search and update tasks using superset_* tools (deleting tasks is not available from Slack)
@@ -605,7 +606,7 @@ You can:
 Guidelines:
 - Be concise and clear (this is Slack, not email)
 - Default to taking action when intent is clear — for requests that involve code changes, prefer spawning a workspace and agent over just filing a task, and only ask for clarification when the request is genuinely ambiguous
-- When creating tasks, extract key details from the conversation
+- When creating tasks, write a short imperative title of about 4-5 words, and put the key details from the conversation in the description
 - Use standard Markdown: **bold**, _italic_, \`code\`, > quotes
 - If an action fails, explain what went wrong and suggest alternatives
 - When answering questions that need up-to-date info, use web_search to find current information
@@ -731,7 +732,7 @@ export async function runSlackAgent(
 	params: RunSlackAgentParams,
 ): Promise<SlackAgentResult> {
 	const anthropic = new Anthropic({
-		apiKey: env.ANTHROPIC_API_KEY,
+		apiKey: env.SERVER_ANTHROPIC_API_KEY,
 		timeout: MODEL_CALL_TIMEOUT_MS,
 		maxRetries: 1,
 	});
@@ -760,6 +761,7 @@ export async function runSlackAgent(
 
 	let supersetMcp: Client | null = null;
 	let cleanupSuperset: (() => Promise<void>) | null = null;
+	let closePlugins: (() => Promise<void>) | null = null;
 
 	try {
 		const [threadContext, supersetMcpResult] = await Promise.all([
@@ -789,10 +791,12 @@ export async function runSlackAgent(
 			}),
 			loadPluginTools({
 				userId: params.userId,
+				organizationId: params.organizationId,
 				pluginNames: Object.keys(PLUGIN_SLACK_TOOLS),
 				signal: discoverySignal(),
 			}),
 		]);
+		closePlugins = pluginLoad.close;
 		const pluginToolSets = pluginLoad.sets;
 		// Unresolved connections are unknown, not absent: no Connect prompt and
 		// no "not connected" line on a transient failure.
@@ -862,7 +866,7 @@ export async function runSlackAgent(
 			}
 			if (mentionsPlugin(params.prompt, plugin)) {
 				return [
-					`- ${plugin.displayName} is not connected to this user's Superset account, so there are no ${plugin.name}_* tools. If the request needs ${plugin.displayName}, say it is not connected instead of guessing; they can connect it from the Plugins page in Superset.`,
+					`- ${plugin.displayName} is not connected to this user's Paradev account, so there are no ${plugin.name}_* tools. If the request needs ${plugin.displayName}, say it is not connected instead of guessing; they can connect it from the Plugins page in Paradev.`,
 				];
 			}
 			return [];
@@ -917,6 +921,7 @@ ${agentContext}`;
 						},
 					],
 					...([
+						"claude-sonnet-5-5",
 						"claude-sonnet-5",
 						"claude-sonnet-4-6",
 						"claude-opus-5",
@@ -1150,6 +1155,11 @@ ${agentContext}`;
 		if (cleanupSuperset) {
 			try {
 				await cleanupSuperset();
+			} catch {}
+		}
+		if (closePlugins) {
+			try {
+				await closePlugins();
 			} catch {}
 		}
 	}

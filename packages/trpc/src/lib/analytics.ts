@@ -8,4 +8,22 @@ export const posthog = new PostHog(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	host: env.NEXT_PUBLIC_POSTHOG_HOST,
 	flushAt: 1,
 	flushInterval: 0,
+	featureFlagsRequestTimeoutMs: 10_000,
 });
+
+const forcedFlags =
+	env.NODE_ENV === "development"
+		? new Set(
+				env.DEV_FEATURE_FLAGS?.split(",")
+					.map((flag) => flag.trim())
+					.filter(Boolean),
+			)
+		: new Set<string>();
+if (forcedFlags.size > 0) {
+	const read = posthog.isFeatureEnabled.bind(posthog);
+	// `flag` is on for everyone; `flag@<distinctId>` only for that id (an organization's, for organization flags).
+	posthog.isFeatureEnabled = (flag, distinctId, ...rest) =>
+		forcedFlags.has(flag) || forcedFlags.has(`${flag}@${distinctId}`)
+			? Promise.resolve(true)
+			: read(flag, distinctId, ...rest);
+}

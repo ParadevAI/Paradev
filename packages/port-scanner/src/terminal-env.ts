@@ -1,5 +1,5 @@
 import os from "node:os";
-import { EXEC_TIMEOUT_MS, runTolerant } from "./exec.ts";
+import { EXEC_TIMEOUT_MS, psCommand, runTolerant } from "./exec.ts";
 import { pickEnvValue, readEnvValuesLinuxProcfs } from "./procfs.ts";
 
 /**
@@ -14,12 +14,6 @@ export const TERMINAL_ID_ENV_KEYS = [
 
 /** `ps -p` takes a comma list; keep each invocation's argv comfortably short. */
 const PS_PID_BATCH = 200;
-
-/**
- * Above this many pids, whole-table `ps -ax` reads avoid spawning a separate
- * command/environment pair for each batch on busy machines.
- */
-const PS_WHOLE_TABLE_THRESHOLD = PS_PID_BATCH;
 
 /**
  * Read the owning terminal id from each process's environment.
@@ -77,35 +71,16 @@ async function readTerminalIdsDarwin(
 		timeout: EXEC_TIMEOUT_MS,
 		signal,
 	};
-	if (pids.length > PS_WHOLE_TABLE_THRESHOLD) {
-		const wanted = new Set(pids);
-		const commands = await runTolerant(
-			"ps",
-			["-ww", "-axo", "pid=,command="],
-			options,
-		);
-		const output = await runTolerant(
-			"ps",
-			["-Eww", "-axo", "pid=,command="],
-			options,
-		);
-		const values = new Map<number, string | null>();
-		for (const [pid, value] of parsePsEnvOutput(output, commands)) {
-			if (wanted.has(pid)) values.set(pid, value);
-		}
-		return values;
-	}
-
 	const values = new Map<number, string | null>();
 	for (let i = 0; i < pids.length; i += PS_PID_BATCH) {
 		const batch = pids.slice(i, i + PS_PID_BATCH);
 		const commands = await runTolerant(
-			"ps",
+			psCommand(),
 			["-ww", "-o", "pid=,command=", "-p", batch.join(",")],
 			options,
 		);
 		const output = await runTolerant(
-			"ps",
+			psCommand(),
 			["-Eww", "-o", "pid=,command=", "-p", batch.join(",")],
 			options,
 		);

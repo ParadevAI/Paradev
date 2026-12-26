@@ -8,16 +8,22 @@ import type { HostDb } from "../../db/index.ts";
 import * as schema from "../../db/schema.ts";
 import { terminalAgentBindings, terminalSessions } from "../../db/schema.ts";
 import {
+	ARCHIVE_STOP_GRACE_MS,
+	planArchivedSuspends,
+} from "../../runtime/archived-workspace-stop/archived-workspace-stop.ts";
+import {
 	claimResumeCandidateBinding,
 	findResumeCandidateBinding,
 	markTerminalAgentBindingEnded,
 } from "../../terminal-agents/persistence.ts";
+import { markTerminalSessionSuspended } from "../terminal.ts";
 import {
-	markStaleActiveRows,
 	PORT_SCAN_WARMUP_DELAYS_MS,
+	planMissingTerminalSessions,
 	planPortScanSync,
-	planStaleActiveRows,
 	REAP_INTERVAL_MS,
+	reconcileMissingTerminalSessions,
+	STALE_ACTIVE_GRACE_MS,
 	shouldReapRow,
 } from "./reaper.ts";
 
@@ -222,7 +228,7 @@ describe("shouldReapRow", () => {
 	});
 });
 
-describe("planStaleActiveRows", () => {
+describe("planMissingTerminalSessions", () => {
 	const NOW = 1_000_000;
 	const OLD = NOW - 120_000;
 
@@ -237,7 +243,7 @@ describe("planStaleActiveRows", () => {
 	}
 
 	it("marks active rows the daemon no longer owns", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(["t-alive"]),
 			rowsById: rows([
 				[
@@ -252,11 +258,11 @@ describe("planStaleActiveRows", () => {
 			isLive: () => false,
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: ["t-dead"], disposed: [] });
+		expect(stale).toEqual({ recoverable: ["t-dead"], disposed: [] });
 	});
 
 	it("skips rows that are not active", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rows([
 				["t-1", { status: "exited", originWorkspaceId: "ws", createdAt: OLD }],
@@ -268,11 +274,11 @@ describe("planStaleActiveRows", () => {
 			isLive: () => false,
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: [], disposed: [] });
+		expect(stale).toEqual({ recoverable: [], disposed: [] });
 	});
 
 	it("respects the in-memory live guard against a racy daemon list", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rows([
 				[
@@ -283,11 +289,11 @@ describe("planStaleActiveRows", () => {
 			isLive: (id) => id === "t-attached",
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: [], disposed: [] });
+		expect(stale).toEqual({ recoverable: [], disposed: [] });
 	});
 
 	it("leaves freshly created rows alone during the spawn grace window", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rows([
 				[
@@ -302,11 +308,11 @@ describe("planStaleActiveRows", () => {
 			isLive: () => false,
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: ["t-old"], disposed: [] });
+		expect(stale).toEqual({ recoverable: ["t-old"], disposed: [] });
 	});
 
 	it("marks everything stale when the daemon answers with zero sessions", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rows([
 				["t-1", { status: "active", originWorkspaceId: "ws", createdAt: OLD }],
@@ -314,11 +320,11 @@ describe("planStaleActiveRows", () => {
 			isLive: () => false,
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: ["t-1"], disposed: [] });
+		expect(stale).toEqual({ recoverable: ["t-1"], disposed: [] });
 	});
 
 	it("preserves dispose intent: daemon-lost rows with a pending dispose become disposed", () => {
-		const stale = planStaleActiveRows({
+		const stale = planMissingTerminalSessions({
 			aliveIds: new Set(),
 			rowsById: rows([
 				[
@@ -338,11 +344,14 @@ describe("planStaleActiveRows", () => {
 			isLive: () => false,
 			now: NOW,
 		});
-		expect(stale).toEqual({ exited: ["t-crashed"], disposed: ["t-disposing"] });
+		expect(stale).toEqual({
+			recoverable: ["t-crashed"],
+			disposed: ["t-disposing"],
+		});
 	});
 });
 
-describe("markStaleActiveRows agent bindings", () => {
+describe("reconcileMissingTerminalSessions agent bindings", () => {
 	const OLD = Date.now() - 10 * 60_000;
 
 	function createTestDb(): HostDb {
@@ -449,13 +458,55 @@ describe("markStaleActiveRows agent bindings", () => {
 			.get();
 	}
 
+	it("requires confirmed absence before ending a binding", () => {
+		const db = createTestDb();
+		seed(db, { id: "t-unconfirmed" });
+		expect(
+			reconcileMissingTerminalSessions(db, [], snapshotRows(db), new Set()),
+		).toBe(0);
+		expect(bindingOf(db, "t-unconfirmed")?.endedAt).toBeNull();
+		expect(
+			reconcileMissingTerminalSessions(
+				db,
+				[],
+				snapshotRows(db),
+				new Set(["t-unconfirmed"]),
+			),
+		).toBe(1);
+		expect(statusOf(db, "t-unconfirmed")).toBe("active");
+	});
+
+	it("ignores a session recovered after the reaper snapshot", () => {
+		const db = createTestDb();
+		seed(db, { id: "t-recovered" });
+		const snapshot = snapshotRows(db);
+		db.update(terminalSessions)
+			.set({ createdAt: Date.now() })
+			.where(eq(terminalSessions.id, "t-recovered"))
+			.run();
+		expect(reconcileMissingTerminalSessions(db, [], snapshot)).toBe(0);
+		expect(bindingOf(db, "t-recovered")?.endedAt).toBeNull();
+	});
+
+	it("does not offer resume when disposal arrives after the snapshot", () => {
+		const db = createTestDb();
+		seed(db, { id: "t-disposing" });
+		const snapshot = snapshotRows(db);
+		requestDispose(db, "t-disposing");
+		expect(reconcileMissingTerminalSessions(db, [], snapshot)).toBe(0);
+		expect(bindingOf(db, "t-disposing")?.endReason).toBeNull();
+		expect(
+			findResumeCandidateBinding(db, "ws-1", "t-disposing"),
+		).toBeUndefined();
+	});
+
 	it("leaves a daemon-lost agent session resumable", () => {
 		const db = createTestDb();
 		seed(db, { id: "t-lost" });
 
-		markStaleActiveRows(db, [], new Map());
+		reconcileMissingTerminalSessions(db, [], new Map());
 
-		expect(statusOf(db, "t-lost")).toBe("exited");
+		expect(statusOf(db, "t-lost")).toBe("active");
 		expect(bindingOf(db, "t-lost")?.endReason).toBe("terminal-exited");
 		expect(
 			findResumeCandidateBinding(db, "ws-1", "t-lost")?.agentSessionId,
@@ -466,10 +517,25 @@ describe("markStaleActiveRows agent bindings", () => {
 		const db = createTestDb();
 		seed(db, { id: "t-killed", disposeRequestedAt: OLD });
 
-		markStaleActiveRows(db, [], new Map());
+		reconcileMissingTerminalSessions(db, [], new Map());
 
 		expect(statusOf(db, "t-killed")).toBe("disposed");
+		expect(bindingOf(db, "t-killed")?.endReason).toBe("disposed");
 		expect(findResumeCandidateBinding(db, "ws-1", "t-killed")).toBeUndefined();
+	});
+
+	it("preserves an internal restart candidate through pending-disposal reconciliation", () => {
+		const db = createTestDb();
+		seed(db, {
+			id: "restart",
+			disposeRequestedAt: OLD,
+			binding: { endedAt: OLD, endReason: "terminal-exited" },
+		});
+		reconcileMissingTerminalSessions(db, [], new Map());
+		expect(statusOf(db, "restart")).toBe("disposed");
+		expect(
+			findResumeCandidateBinding(db, "ws-1", "restart")?.agentSessionId,
+		).toBe("sess-1");
 	});
 
 	it("leaves bindings of rows it does not sweep untouched", () => {
@@ -481,30 +547,29 @@ describe("markStaleActiveRows agent bindings", () => {
 		// t-alive is still in the daemon's list and t-fresh is inside the
 		// spawn grace window; only t-stale is condemned. Its sweep is what
 		// proves the policy actually evaluated these rows.
-		expect(markStaleActiveRows(db, [{ id: "t-alive" }], snapshotRows(db))).toBe(
-			1,
-		);
+		expect(
+			reconcileMissingTerminalSessions(
+				db,
+				[{ id: "t-alive" }],
+				snapshotRows(db),
+			),
+		).toBe(1);
 
-		expect(statusOf(db, "t-stale")).toBe("exited");
+		expect(statusOf(db, "t-stale")).toBe("active");
 		expect(statusOf(db, "t-alive")).toBe("active");
 		expect(bindingOf(db, "t-alive")?.endedAt).toBeNull();
 		expect(statusOf(db, "t-fresh")).toBe("active");
 		expect(bindingOf(db, "t-fresh")?.endedAt).toBeNull();
 	});
 
-	it("rolls the row back when the binding write fails, and retries later", () => {
+	it("keeps the session recoverable when the binding write fails, and retries later", () => {
 		const db = createTestDb();
 		seed(db, { id: "t-lost" });
-		// A binding write that fails for any reason (locked db, constraint,
-		// corrupt row). Committing the status flip without the binding stamp
-		// is unrecoverable: the row leaves `active`, so no later sweep, attach
-		// or respawn ever ends the binding again. The sweep fails as a whole
-		// instead (the reap pass logs it) and nothing is committed.
 		db.run(
 			sql`CREATE TRIGGER fail_binding_write BEFORE UPDATE ON terminal_agent_bindings BEGIN SELECT RAISE(ABORT, 'binding write failed'); END`,
 		);
 
-		expect(() => markStaleActiveRows(db, [], new Map())).toThrow(
+		expect(() => reconcileMissingTerminalSessions(db, [], new Map())).toThrow(
 			/binding write failed/,
 		);
 
@@ -513,9 +578,9 @@ describe("markStaleActiveRows agent bindings", () => {
 		expect(bindingOf(db, "t-lost")?.endedAt).toBeNull();
 
 		db.run(sql`DROP TRIGGER fail_binding_write`);
-		expect(markStaleActiveRows(db, [], new Map())).toBe(1);
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(1);
 
-		expect(statusOf(db, "t-lost")).toBe("exited");
+		expect(statusOf(db, "t-lost")).toBe("active");
 		expect(
 			findResumeCandidateBinding(db, "ws-1", "t-lost")?.agentSessionId,
 		).toBe("sess-1");
@@ -525,7 +590,7 @@ describe("markStaleActiveRows agent bindings", () => {
 		const db = createTestDb();
 		seed(db, { id: "t-swept" });
 
-		expect(markStaleActiveRows(db, [], new Map())).toBe(1);
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(1);
 		expect(findResumeCandidateBinding(db, "ws-1", "t-swept")).toBeDefined();
 
 		// The user closes the pane a moment later. The dispose route stamps
@@ -555,9 +620,9 @@ describe("markStaleActiveRows agent bindings", () => {
 			binding: { endedAt: OLD, endReason: "disposed" },
 		});
 
-		expect(markStaleActiveRows(db, [], new Map())).toBe(1);
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(1);
 
-		expect(statusOf(db, "t-pane-closed")).toBe("exited");
+		expect(statusOf(db, "t-pane-closed")).toBe("active");
 		expect(bindingOf(db, "t-pane-closed")?.endReason).toBe("disposed");
 		expect(
 			findResumeCandidateBinding(db, "ws-1", "t-pane-closed"),
@@ -568,22 +633,19 @@ describe("markStaleActiveRows agent bindings", () => {
 		const db = createTestDb();
 		seed(db, { id: "t-no-agent", binding: null });
 
-		expect(markStaleActiveRows(db, [], new Map())).toBe(1);
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(1);
 
-		expect(statusOf(db, "t-no-agent")).toBe("exited");
+		expect(statusOf(db, "t-no-agent")).toBe("active");
 		expect(bindingOf(db, "t-no-agent")).toBeUndefined();
 	});
 
 	it("sweeps a stale row whose binding never captured a session id", () => {
-		// Such a binding can never be a resume candidate, but the row still has
-		// to leave `active` — that is what stops live-session reads from
-		// offering an agent whose pty is gone.
 		const db = createTestDb();
 		seed(db, { id: "t-idless", binding: { agentSessionId: null } });
 
-		expect(markStaleActiveRows(db, [], new Map())).toBe(1);
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(1);
 
-		expect(statusOf(db, "t-idless")).toBe("exited");
+		expect(statusOf(db, "t-idless")).toBe("active");
 		expect(bindingOf(db, "t-idless")?.endReason).toBe("terminal-exited");
 		expect(findResumeCandidateBinding(db, "ws-1", "t-idless")).toBeUndefined();
 	});
@@ -595,12 +657,157 @@ describe("markStaleActiveRows agent bindings", () => {
 			binding: { endedAt: OLD, endReason: "detached" },
 		});
 
-		markStaleActiveRows(db, [], new Map());
+		reconcileMissingTerminalSessions(db, [], new Map());
 
-		expect(statusOf(db, "t-detached")).toBe("exited");
+		expect(statusOf(db, "t-detached")).toBe("active");
 		expect(bindingOf(db, "t-detached")?.endReason).toBe("detached");
 		expect(
 			findResumeCandidateBinding(db, "ws-1", "t-detached"),
 		).toBeUndefined();
+	});
+});
+
+describe("suspended sessions survive the stale-active sweep", () => {
+	const ARCHIVED_AT = Date.now() - 10 * 60_000;
+	const CREATED_AT = ARCHIVED_AT - 60_000;
+
+	function createTestDb(): HostDb {
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+		return db as unknown as HostDb;
+	}
+
+	function seedArchivedWorkspaceWithAgentTerminal(db: HostDb) {
+		db.insert(schema.workspaces)
+			.values({
+				id: "ws-1",
+				projectId: null,
+				worktreePath: "/tmp/ws-1",
+				branch: "feature",
+				name: "feature",
+				type: "session",
+				archivedAt: ARCHIVED_AT,
+				archiveReason: "user",
+			})
+			.run();
+		db.insert(terminalSessions)
+			.values({
+				id: "term-1",
+				status: "active",
+				originWorkspaceId: "ws-1",
+				createdAt: CREATED_AT,
+			})
+			.run();
+		db.insert(terminalAgentBindings)
+			.values({
+				terminalId: "term-1",
+				workspaceId: "ws-1",
+				agentId: "claude",
+				agentSessionId: "sess-1",
+				startedAt: CREATED_AT,
+				lastEventAt: CREATED_AT,
+				lastEventType: "Stop",
+			})
+			.run();
+	}
+
+	function rowsById(db: HostDb) {
+		const rows = db
+			.select({
+				id: terminalSessions.id,
+				status: terminalSessions.status,
+				originWorkspaceId: terminalSessions.originWorkspaceId,
+				disposeRequestedAt: terminalSessions.disposeRequestedAt,
+				createdAt: terminalSessions.createdAt,
+			})
+			.from(terminalSessions)
+			.all();
+		return new Map(rows.map((row) => [row.id, row]));
+	}
+
+	function sessionRow(db: HostDb) {
+		return db
+			.select({
+				status: terminalSessions.status,
+				endedAt: terminalSessions.endedAt,
+				disposeRequestedAt: terminalSessions.disposeRequestedAt,
+			})
+			.from(terminalSessions)
+			.where(eq(terminalSessions.id, "term-1"))
+			.get();
+	}
+
+	it("marks the row suspended and ends (never deletes) the agent binding", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		const endedAt = Date.now();
+
+		expect(markTerminalSessionSuspended(db, "term-1", endedAt)).toBe(true);
+
+		expect(sessionRow(db)).toEqual({
+			status: "suspended",
+			endedAt,
+			disposeRequestedAt: null,
+		});
+		const binding = db
+			.select({
+				agentSessionId: terminalAgentBindings.agentSessionId,
+				endedAt: terminalAgentBindings.endedAt,
+				endReason: terminalAgentBindings.endReason,
+			})
+			.from(terminalAgentBindings)
+			.where(eq(terminalAgentBindings.terminalId, "term-1"))
+			.get();
+		expect(binding).toEqual({
+			agentSessionId: "sess-1",
+			endedAt,
+			endReason: "terminal-exited",
+		});
+	});
+
+	it("only flips active rows: a pty that exited on its own keeps `exited`", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		db.update(terminalSessions)
+			.set({ status: "exited", endedAt: Date.now() })
+			.where(eq(terminalSessions.id, "term-1"))
+			.run();
+
+		expect(markTerminalSessionSuspended(db, "term-1")).toBe(false);
+		expect(sessionRow(db)?.status).toBe("exited");
+	});
+
+	it("stays restorable after both grace windows and another full reaper pass", () => {
+		const db = createTestDb();
+		seedArchivedWorkspaceWithAgentTerminal(db);
+		markTerminalSessionSuspended(db, "term-1", Date.now());
+
+		// A later pass: the daemon lists nothing alive (the pty is gone), the
+		// clock is past the spawn grace AND the archive grace. The stale-active
+		// sweep — the trap that turns a lingering `active` row into an
+		// unrestorable `exited` one — must leave a suspended row untouched.
+		const later = Date.now() + STALE_ACTIVE_GRACE_MS + ARCHIVE_STOP_GRACE_MS;
+		const stale = planMissingTerminalSessions({
+			aliveIds: new Set(),
+			rowsById: rowsById(db),
+			isLive: noneLive,
+			now: later,
+		});
+		expect(stale).toEqual({ recoverable: [], disposed: [] });
+		expect(reconcileMissingTerminalSessions(db, [], new Map())).toBe(0);
+
+		const plan = planArchivedSuspends({
+			liveSessions: [],
+			rowById: rowsById(db),
+			archivedWorkspaces: new Map([["ws-1", ARCHIVED_AT]]),
+			now: later,
+		});
+		expect(plan.suspend).toEqual([]);
+
+		expect(sessionRow(db)?.status).toBe("suspended");
+		expect(
+			findResumeCandidateBinding(db, "ws-1", "term-1")?.agentSessionId,
+		).toBe("sess-1");
 	});
 });

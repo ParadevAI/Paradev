@@ -2,11 +2,11 @@ import {
 	sandboxGateUrl,
 	sandboxHostSecret,
 	signSandboxGateTicket,
-} from "@superset/shared/sandbox-gate";
+} from "@superset/shared/sandbox/gate";
 import { env } from "../../env";
 
 /**
- * A ticket outlives a sandbox session (four hours, extended while open):
+ * A ticket outlives a sandbox session (one hour, extended while in use):
  * the box is guarded by its own secret, so the ticket bounds how long a
  * person's open workspace stays addressable without asking again.
  */
@@ -21,7 +21,7 @@ export async function mintSandboxGateAccess(args: {
 	workspaceId: string;
 	userId: string;
 	port: number;
-	target: string;
+	target?: string;
 }): Promise<{ url: string; token: string; expiresAt: Date }> {
 	const expiresAt = new Date(Date.now() + TICKET_TTL_MS);
 	const token = await signSandboxGateTicket(env.SANDBOX_GATE_SECRET, {

@@ -1,86 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+	MARKETPLACE_FILE,
+	type Marketplace,
+	type MarketplaceEntry,
+} from "@superset/agent-setup";
 import { CLIError } from "@superset/cli-framework";
 
-export const MARKETPLACE_FILE = ".agent-marketplace.json";
+export {
+	assertSafeSegment,
+	MARKETPLACE_FILE,
+	type Marketplace,
+	type MarketplaceEntry,
+	releaseTag,
+} from "@superset/agent-setup";
+
 export const SUPERSET_EXTENSION = "superset";
-
-const SAFE_SEGMENT = /^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/;
-
-export function assertSafeSegment(value: string, label: string): string {
-	if (
-		typeof value !== "string" ||
-		!SAFE_SEGMENT.test(value) ||
-		value.includes("..")
-	) {
-		throw new CLIError(
-			`Refusing to use ${label} "${value}": it must be alphanumeric with dots, dashes, pluses, or underscores, and cannot contain "..".`,
-		);
-	}
-	return value;
-}
-
-export interface MarketplaceEntry {
-	name: string;
-	description?: string;
-	author?: { name: string; url?: string };
-	category?: string;
-	source: string;
-	version?: string;
-}
-
-export interface Marketplace {
-	name: string;
-	description?: string;
-	owner?: { name: string; url?: string };
-	plugins: MarketplaceEntry[];
-	featured?: string[];
-	renames?: Record<string, string>;
-}
-
-export interface AuthInput {
-	name: string;
-	label?: string;
-	placeholder?: string;
-	description?: string;
-	required?: boolean;
-	secret?: boolean;
-}
-
-export interface AuthIdentity {
-	url: string;
-	method?: "GET" | "POST";
-	headers?: Record<string, string>;
-	body?: unknown;
-	id: string;
-	label?: string;
-}
-
-export interface PluginAuthMethod {
-	type: "oauth2" | "api_key";
-	label?: string;
-	provider?: string;
-	inputs?: AuthInput[];
-	credential_input?: string;
-	authorization_url?: string;
-	token_url?: string;
-	scopes?: string[];
-	scope_separator?: string;
-	token_request_auth_method?: string;
-	token_expiration_buffer?: number;
-	requires_env?: string[];
-	identity?: AuthIdentity;
-	bind?: PluginBind;
-}
-
-export type PluginAuth = PluginAuthMethod[];
-
-export function suggestedEnvFor(name: string): string[] {
-	const slug = name.toUpperCase().replace(/[.-]/g, "_");
-	return [`PLUGIN_${slug}_CLIENT_ID`, `PLUGIN_${slug}_CLIENT_SECRET`];
-}
-
-export const CLIENT_ENV_PATTERN = /^PLUGIN_[A-Z0-9_]+_CLIENT_(ID|SECRET)$/;
 
 export interface PluginMcp {
 	type: "streamable-http";
@@ -93,9 +28,13 @@ export interface PluginBind {
 	env?: Record<string, string>;
 }
 
+export interface PluginConnectorRef {
+	slug: string;
+}
+
 export interface SupersetExtension {
 	interface?: { displayName: string; category?: string; icon?: string };
-	auth?: PluginAuth;
+	connector?: PluginConnectorRef;
 	bind?: PluginBind;
 	mcp?: PluginMcp;
 }
@@ -113,11 +52,14 @@ export function supersetExtension(
 	return manifest.extensions?.[SUPERSET_EXTENSION];
 }
 
+export function pluginConnector(manifest: PluginManifest): string | undefined {
+	return supersetExtension(manifest)?.connector?.slug;
+}
+
 export interface ResolvedPlugin {
 	entry: MarketplaceEntry;
 	dir: string;
 	manifest: PluginManifest;
-	hasServerSource: boolean;
 	hasSkills: boolean;
 	hasRemoteServer: boolean;
 }
@@ -203,7 +145,6 @@ export function resolvePlugin(
 		entry,
 		dir,
 		manifest,
-		hasServerSource: fs.existsSync(path.join(dir, "src", "index.ts")),
 		hasSkills: fs.existsSync(path.join(dir, "skills")),
 		hasRemoteServer: Boolean(supersetExtension(manifest)?.mcp),
 	};
@@ -227,11 +168,6 @@ export function resolvePlugins(
 	return ctx.marketplace.plugins
 		.filter((entry) => !wanted || wanted.has(entry.name))
 		.map((entry) => resolvePlugin(ctx, entry));
-}
-
-/** The git tag a published version lives at. */
-export function releaseTag(name: string, version: string): string {
-	return `${assertSafeSegment(name, "plugin name")}@${assertSafeSegment(version, "version")}`;
 }
 
 export function compareVersions(a: string, b: string): number {

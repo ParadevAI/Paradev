@@ -21,11 +21,12 @@ import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { SNIFF_BYTES, sniffContentType } from "../../lib/files";
 import { copyObject, deleteObjects, getObject, headObject } from "../../lib/r2";
-import { assertPageWritable } from "./access";
+import { assertPageEditable } from "./access";
 import { pageUrl } from "./page-url";
 import {
 	isEntryPathConflict,
 	isVersionConflict,
+	republishPatch,
 	titleFromFilename,
 } from "./publish-rules";
 import type { PublishPageInput } from "./schema";
@@ -533,7 +534,7 @@ async function resolveTargetPage({
 				i18nKey: "serverError.page.pageNotFound",
 			});
 		}
-		assertPageWritable(page, userId);
+		await assertPageEditable(page, userId);
 		return page;
 	}
 
@@ -551,7 +552,7 @@ async function resolveTargetPage({
 				),
 			)
 			.limit(1);
-		if (row?.page) assertPageWritable(row.page, userId);
+		if (row?.page) await assertPageEditable(row.page, userId);
 		return row?.page ?? null;
 	}
 
@@ -567,14 +568,9 @@ async function applyMetadata({
 	page: SelectPage;
 	input: PublishPageInput;
 }): Promise<SelectPage> {
-	const patch: Partial<SelectPage> = { updatedAt: new Date() };
-	if (input.title !== undefined) patch.title = input.title;
-	if (input.description !== undefined) patch.description = input.description;
-	if (input.visibility !== undefined) patch.visibility = input.visibility;
-
 	const [updated] = await tx
 		.update(pages)
-		.set(patch)
+		.set(republishPatch(input, new Date()))
 		.where(eq(pages.id, page.id))
 		.returning();
 	return updated ?? page;

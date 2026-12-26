@@ -7,15 +7,19 @@ import {
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { protectedProcedure, userError } from "../../trpc";
+import { personProcedure, userError } from "../../trpc";
 import { requireActiveOrgMembership } from "../utils/active-org";
-import { getAutomationForUser, recordPromptVersion } from "./helpers";
+import {
+	getAutomationForUser,
+	notDevAutomation,
+	recordPromptVersion,
+} from "./helpers";
 
 const DEFAULT_VERSION_LIMIT = 100;
 const MAX_VERSION_LIMIT = 200;
 
 export const automationVersionsRouter = {
-	list: protectedProcedure
+	list: personProcedure
 		.input(
 			z.object({
 				automationId: z.string().uuid(),
@@ -57,7 +61,7 @@ export const automationVersionsRouter = {
 			return rows;
 		}),
 
-	getContent: protectedProcedure
+	getContent: personProcedure
 		.input(z.object({ versionId: z.string().uuid() }))
 		.query(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -78,6 +82,7 @@ export const automationVersionsRouter = {
 						eq(automationPromptVersions.id, input.versionId),
 						eq(automations.organizationId, organizationId),
 						eq(automations.ownerUserId, ctx.session.user.id),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -93,7 +98,7 @@ export const automationVersionsRouter = {
 			return row;
 		}),
 
-	restore: protectedProcedure
+	restore: personProcedure
 		.input(z.object({ versionId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -114,6 +119,7 @@ export const automationVersionsRouter = {
 						eq(automationPromptVersions.id, input.versionId),
 						eq(automations.organizationId, organizationId),
 						eq(automations.ownerUserId, ctx.session.user.id),
+						notDevAutomation,
 					),
 				)
 				.limit(1);

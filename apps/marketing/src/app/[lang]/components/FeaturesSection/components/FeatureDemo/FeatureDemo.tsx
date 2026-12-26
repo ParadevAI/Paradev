@@ -3,22 +3,27 @@ import type { ReactNode } from "react";
 interface FeatureDemoProps {
 	children: ReactNode;
 	className?: string;
+	fitContent?: boolean;
 }
 
-export function FeatureDemo({ children, className = "" }: FeatureDemoProps) {
+export function FeatureDemo({
+	children,
+	className = "",
+	fitContent = false,
+}: FeatureDemoProps) {
 	return (
 		<div
-			className={`relative w-full min-h-[300px] lg:aspect-4/3 overflow-hidden max-sm:[mask-image:linear-gradient(to_right,black_82%,transparent)] ${className}`}
+			className={`relative w-full overflow-hidden ${fitContent ? "" : "min-h-[300px] lg:min-h-0"} ${className}`}
 		>
 			{/* Soft ember glow behind the demo window, same stage lighting as the hero */}
 			<div
 				className="pointer-events-none absolute inset-0"
 				style={{
 					background:
-						"radial-gradient(ellipse 55% 45% at 50% 40%, rgba(232,128,74,0.05), transparent 75%)",
+						"radial-gradient(ellipse 48% 38% at 50% 40%, rgba(232,128,74,0.02), transparent 72%)",
 				}}
 			/>
-			<div className="relative z-10 flex h-full w-full items-center justify-start p-4 sm:justify-center sm:p-6">
+			<div className="relative z-10 flex h-full w-full items-center justify-center p-4 sm:p-6">
 				{children}
 			</div>
 		</div>

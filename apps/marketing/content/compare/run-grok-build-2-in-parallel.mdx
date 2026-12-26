@@ -1,0 +1,172 @@
+---
+title: "How to Run Grok Build 2.0 in Parallel"
+description: "How to run several Grok Build 2.0 sessions at once with grok --worktree, check them in the dashboard, and do the same in Paradev workspaces."
+date: 2026-12-01
+lastUpdated: 2026-12-01
+type: "tutorial"
+competitors:
+  - cursor
+  - git-worktrees
+keywords:
+  - grok build 2.0
+  - run grok build in parallel
+  - cursor is now grok build
+  - grok build worktree
+  - grok --worktree
+  - grok build vs cursor
+  - grok build cloud agents
+  - cursor-agent grok build
+---
+
+To run Grok Build 2.0 in parallel, start one `grok` session per task with `grok --worktree`, so each task gets its own Git worktree. Use `grok dashboard` to see which sessions need you. For work that should leave your machine, send it to a cloud agent with `grok cloud send`. In Paradev, create one workspace per task with the Grok agent, and review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+
+## What shipped
+
+On [November 30, 2026, Cursor became Grok Build](https://grok.com/news/cursor-is-now-grok-build). The announcement puts the two coding products under one name:
+
+- **Cursor is now the Grok Build desktop app.** The announcement says the core app is unchanged.
+- **The Grok Build terminal agent is its companion.** [Grok Build 2.0](https://grok.com/product/build/changelog) (version 2.0.5, November 30) joins the `grok` terminal interface with Cursor's agent harness.
+- **A rewritten Agents Window** for many parallel agents is in open beta in the desktop app, with a wider rollout "in the coming weeks".
+
+| | Grok Build 2.0 |
+|---|---|
+| **Released** | November 30, 2026 (version 2.0.5) |
+| **Terminal command** | `grok` |
+| **Models** | Grok, plus Anthropic, Google, and OpenAI models "depending on your plan", in `/model` |
+| **New worktree session** | `grok -w` or `grok --worktree [NAME]`, with `--ref` for the base branch, tag, or commit |
+| **Headless run** | `grok -p "prompt"` |
+| **Cloud agents** | `&` on an empty prompt, or `grok cloud send` |
+| **Mobile** | `/remote` pairs a session with the mobile app |
+| **Old names** | `agent` automations keep working; `@Build` replaces `@Cursor` from December 7 |
+
+The commands come from the [Grok Build docs](https://docs.grok.com/build/overview) and the [CLI reference](https://docs.grok.com/build/cli/reference). The pages do not say which model a new session starts on, so check `/model` before a long task.
+
+### If you used Cursor's CLI or the earlier Grok CLI
+
+The [what's new page](https://docs.grok.com/build/whats-new) gives one command for each:
+
+```bash
+# Earlier Grok CLI
+grok update --channel unified
+
+# Cursor CLI
+cursor-agent update --channel grok
+
+# Go back to the Cursor CLI
+cursor-agent update --channel cursor
+```
+
+The announcement says command-line and API automations that call `agent` keep working as written. In Slack, GitHub, Linear, and Jira, use `@Build` in place of `@Cursor` from December 7. Teams on an organization plan need an admin to unify their plans first. To bring earlier work across, the docs list `/import-claude`, `/resume-claude`, and `/resume-cursor`.
+
+## Run several Grok Build sessions at once
+
+Grok Build 2.0 has four ways to do more than one thing. They solve different problems.
+
+**Separate worktree sessions run separate tasks.** Open one terminal per task and start each session in its own worktree:
+
+```bash
+grok --worktree billing-async
+grok --worktree parser-tests --ref main
+```
+
+Each session edits its own copy of the working files. Give each task a clear stop condition:
+
+```text
+Task A: Move the billing module from callbacks to async/await. Keep the
+public API the same. Run the billing tests after each file. Stop and
+report when all billing tests pass. Do not commit.
+
+Task B: Add regression tests for the date parser. Change only test files.
+Run the focused test command and report the result. Do not commit.
+```
+
+`grok dashboard` lists your sessions and shows which ones wait for input.
+
+**Subagents split one task.** A session can start subagents, nested up to five levels deep. Press `Enter` on a running subagent to open it and `Space` to message it.
+
+**Workflows script a larger job.** A workflow is a JavaScript module in `.grok/workflows/<name>.js`, or in `~/.grok/workflows/` for all projects. Start it with `/<name>`, and `/workflow runs` lists its phases. The product page says workflows can run hundreds of agents; plan for the usage that comes with that.
+
+**Cloud agents run away from your machine.** Type `&` on an empty prompt, or run `grok cloud send`. Per the [product page](https://grok.com/product/build), each cloud agent gets its own virtual machine, runs the code and the tests, and hands back a pull request.
+
+For scripts and CI, `grok -p "prompt"` runs one prompt and exits, and `--output-format streaming-json` streams the result. Set `XAI_API_KEY` where a browser sign-in is not possible. On a machine you reach over SSH, sign in with `grok login --device-auth`.
+
+### What worktrees do not separate
+
+Worktrees share repository history and run as your user. They do not give each task its own ports, database, or credentials, and parallel sessions draw on the same plan limits. Two sessions can still change the same external service, and their branches can still conflict when you merge. Rerun your checks on the combined branch.
+
+## Run Grok Build 2.0 in Paradev
+
+Paradev is a desktop app that runs Grok Build, Claude Code, Codex, and other CLI agents side by side. Each task runs in its own Git worktree and branch, with a terminal, a Changes pane, and a pull request pane next to it. Paradev does not proxy model calls: `grok` runs on your own plan or API key. Paradev is open source under the MIT License.
+
+Paradev makes the worktree, so start `grok` without `--worktree` there.
+
+From the app:
+
+1. Create a new workspace for each task.
+2. Pick the **Grok** agent, or type `grok` in the workspace terminal.
+3. Repeat for the next task. Each workspace keeps its own branch and terminal.
+4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
+
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name billing-async \
+  --branch ai/billing-async --tag grok-build \
+  --agent grok --prompt "Move the billing module from callbacks to async/await"
+
+paradev ws create --local --project PROJECT_ID --name parser-tests \
+  --branch ai/parser-tests --tag grok-build \
+  --agent grok --prompt "Add regression tests for the date parser"
+
+paradev ws list --local --tag grok-build
+```
+
+`paradev projects list` gives the `PROJECT_ID`. The Grok preset starts `grok --always-approve`, so the agent does not stop for permission prompts; read each diff before you merge. To set your own flags, replace `--agent` and `--prompt` with `--command`, which runs a shell command in the new workspace:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name parser-tests \
+  --branch ai/parser-tests --tag grok-build \
+  --command "grok"
+```
+
+Tagged workspaces collect in a sidebar folder with the tag's name.
+
+To compare Grok Build with another agent on your own code, create two workspaces with the same prompt, one with `--agent grok` and one with `--agent claude` or `--agent codex`, and compare the diffs. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
+
+## Frequently Asked Questions
+
+### Is Cursor now Grok Build?
+
+Yes. Since November 30, 2026, Cursor is the Grok Build desktop app and the `grok` terminal agent is its companion. The announcement says the core app is unchanged.
+
+### Does my `cursor-agent` setup still work?
+
+The announcement says automations that call `agent` keep working as written. To move the Cursor CLI to Grok Build, run `cursor-agent update --channel grok`. `cursor-agent update --channel cursor` goes back.
+
+### What changes on December 7?
+
+In Slack, GitHub, Linear, Jira, and other connected apps, you mention `@Build` in place of `@Cursor`.
+
+### How do I start Grok Build in a new worktree?
+
+Run `grok -w`, or `grok --worktree NAME`. Add `--ref` to choose the base branch, tag, or commit.
+
+### Can Grok Build use Claude or Gemini models?
+
+Yes, depending on your plan. `/model` lists third-party and open models next to Grok, and `-m` or `--model` sets one at start.
+
+### Which model does Grok Build use by default?
+
+The pages do not say. Run `/model` in a session to see and change it.
+
+### Do parallel Grok Build sessions share files?
+
+Not if each runs in its own Git worktree. They still share ports, databases, credentials, and your plan's usage limits, and their branches can conflict when merged.
+
+### Is Grok Build the same as Grok Bot?
+
+No. Grok Build is the coding agent and desktop app. Grok Bot is a separate product; see [Paradev vs Grok Bot](/compare/superset-vs-grok-bot).
+
+### Where can I read more?
+
+See [Paradev vs Cursor](/compare/superset-vs-cursor), [Claude Code vs Cursor CLI](/compare/claude-code-vs-cursor-cli), and [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents).

@@ -1,29 +1,16 @@
-import {
-	type AgentEffortOption,
-	type AgentModelOption,
-	getAgentEfforts,
-	getAgentModelSupport,
-	resolveAgentLaunchPresetId,
-} from "@superset/shared/agent-models";
+import { acpHarnessForPreset } from "@superset/chat/core";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { useAcpChatEnabled } from "../useAcpChatEnabled";
+import {
+	type AgentLaunchPreferences,
+	resolveAgentLaunchPreferences,
+} from "./utils/resolveAgentLaunchPreferences";
 
-export interface AgentLaunchPreferences {
-	/** Curated models the preset offers; undefined when it has no model flag. */
-	models: AgentModelOption[] | undefined;
-	/** Efforts the preset offers next to `model`; empty when it has none. */
-	efforts: AgentEffortOption[];
-	/** The remembered pick, or null for the agent's own default. */
-	model: AgentModelOption | null;
-	effort: AgentEffortOption | null;
-}
-
-const NO_PREFERENCES: AgentLaunchPreferences = {
-	models: undefined,
-	efforts: [],
-	model: null,
-	effort: null,
-};
+export type { AgentLaunchPreferences };
+export { resolveAgentLaunchPreferences };
 
 /**
  * The catalog key for an agent config: its preset, except that a config whose
@@ -32,35 +19,59 @@ const NO_PREFERENCES: AgentLaunchPreferences = {
  */
 export function agentLaunchPresetId(config: {
 	presetId: string;
-	command?: string;
+	launchPresetId?: string;
 }): string {
-	return config.command
-		? resolveAgentLaunchPresetId(config.presetId, config.command)
-		: config.presetId;
+	return config.launchPresetId ?? config.presetId;
 }
 
-/**
- * The remembered model and effort for a launch preset, checked against the
- * curated catalog. A pick that fell out of the catalog, or an effort the
- * picked model rejects, reads as the default: the host would refuse it, and
- * "Default" beats a launch that fails.
- */
-export function resolveAgentLaunchPreferences(
-	presetId: string | null,
-	modelByAgent: Record<string, string>,
-	effortByAgent: Record<string, string>,
+type LaunchSurface = "chat" | "terminal";
+
+interface LaunchConfig {
+	id: string;
+	presetId: string;
+	launchPresetId?: string;
+}
+
+function agentModelCatalogQuery(target: {
+	hostUrl: string | null | undefined;
+	agent: string;
+	projectId?: string;
+	surface: LaunchSurface;
+}) {
+	return {
+		queryKey: [
+			"agent-model-catalog",
+			target.hostUrl,
+			target.agent,
+			target.projectId || undefined,
+			target.surface,
+		],
+		queryFn: () =>
+			getHostServiceClientByUrl(target.hostUrl as string).agents.models.query({
+				agent: target.agent,
+				surface: target.surface,
+				projectId: target.projectId || undefined,
+			}),
+		staleTime: 60_000,
+		gcTime: 5 * 60_000,
+		retry: false,
+	};
+}
+
+/** The model and effort a launch of this agent sends now. */
+export function currentAgentLaunchPreferences(
+	config: LaunchConfig,
 ): AgentLaunchPreferences {
-	if (!presetId) return NO_PREFERENCES;
-	const models = getAgentModelSupport(presetId)?.models;
-	const model =
-		models?.find((option) => option.id === modelByAgent[presetId]) ?? null;
-	const efforts = getAgentEfforts(presetId, model?.id);
-	const effort =
-		efforts.find((option) => option.id === effortByAgent[presetId]) ?? null;
-	return { models, efforts, model, effort };
+	const { modelByAgent, effortByAgent } =
+		useNewSessionPreferencesStore.getState();
+	return resolveAgentLaunchPreferences({
+		presetId: agentLaunchPresetId(config),
+		modelByAgent,
+		effortByAgent,
+	});
 }
 
-/** "Opus · High" — what a launch adds to the agent's default; null for nothing. */
+/** "Opus · High": the model and effort a launch sends; null when it sends neither. */
 export function describeAgentLaunchPreferences({
 	model,
 	effort,
@@ -73,15 +84,73 @@ export function describeAgentLaunchPreferences({
 
 export function useAgentLaunchPreferences(
 	presetId: string | null,
+	target?: {
+		hostUrl?: string | null;
+		projectId?: string;
+		/** Ask the host only when a remembered pick needs its label. */
+		onlyForPick?: boolean;
+		agent?: string;
+		surface?: "chat" | "terminal";
+	},
 ): AgentLaunchPreferences {
+	const chatEnabled = useAcpChatEnabled();
+	const surface =
+		target?.surface ??
+		(chatEnabled && acpHarnessForPreset(presetId ?? undefined)
+			? "chat"
+			: "terminal");
 	const modelByAgent = useNewSessionPreferencesStore(
 		(state) => state.modelByAgent,
 	);
 	const effortByAgent = useNewSessionPreferencesStore(
 		(state) => state.effortByAgent,
 	);
+	const hasPick = Boolean(presetId && modelByAgent[presetId]);
+	const catalog = useQuery({
+		...agentModelCatalogQuery({
+			hostUrl: target?.hostUrl,
+			agent: target?.agent ?? presetId ?? "",
+			projectId: target?.projectId,
+			surface,
+		}),
+		enabled:
+			(!target?.onlyForPick || hasPick) && !!target?.hostUrl && !!presetId,
+	});
+	const reported = catalog.data;
 	return useMemo(
-		() => resolveAgentLaunchPreferences(presetId, modelByAgent, effortByAgent),
-		[presetId, modelByAgent, effortByAgent],
+		() =>
+			resolveAgentLaunchPreferences({
+				presetId,
+				modelByAgent,
+				effortByAgent,
+				catalog: reported,
+			}),
+		[presetId, modelByAgent, effortByAgent, reported],
 	);
+}
+
+/** Describes what each agent launches with, by config id. */
+export function useAgentLaunchDescriptions(
+	configs: readonly LaunchConfig[] | undefined,
+): Map<string, string> {
+	const modelByAgent = useNewSessionPreferencesStore(
+		(state) => state.modelByAgent,
+	);
+	const effortByAgent = useNewSessionPreferencesStore(
+		(state) => state.effortByAgent,
+	);
+	return useMemo(() => {
+		const descriptions = new Map<string, string>();
+		for (const config of configs ?? []) {
+			const description = describeAgentLaunchPreferences(
+				resolveAgentLaunchPreferences({
+					presetId: agentLaunchPresetId(config),
+					modelByAgent,
+					effortByAgent,
+				}),
+			);
+			if (description) descriptions.set(config.id, description);
+		}
+		return descriptions;
+	}, [configs, modelByAgent, effortByAgent]);
 }

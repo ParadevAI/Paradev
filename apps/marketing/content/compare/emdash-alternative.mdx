@@ -1,15 +1,15 @@
 ---
 title: "Best Emdash Alternatives in 2026"
-description: "The best alternatives to Emdash for running parallel AI coding agents in Git worktrees, including Superset, Orca, Conductor, Herdr, and Crystal."
+description: "The best Emdash alternatives for parallel coding agents: Paradev, Orca, and Nimbalyst compared by platform, mobile, hosting, and license."
 date: 2026-08-07
-lastUpdated: 2026-08-07
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - emdash
   - orca
   - conductor
+  - nimbalyst
   - herdr
-  - crystal
 keywords:
   - emdash alternative
   - emdash alternatives
@@ -19,7 +19,11 @@ keywords:
   - parallel ai coding agents
 ---
 
-Emdash is a well-built open-source agentic development environment (YC W26): a worktree per task, 30+ agent providers, a dozen issue-tracker integrations, diff review, an in-app browser, and cron automations, all free under Apache-2.0. Its limits are surfaces and teams: there is no CLI, SDK, or API, automation is cron-only inside the app, and there is no team or enterprise offering. Here are the best Emdash alternatives in 2026.
+Emdash is an Apache-2.0 desktop app that gives each task its own branch and worktree, supports 34 CLI agents, and pulls tasks from issue trackers. If you want to reach your agents from your phone, run them on hosts you own or in cloud workspaces, and review and preview their work in the same window, Paradev is built for that loop.
+
+**Our recommendation: choose Paradev if you want parallel agents with mobile access, remote hosts, and cloud workspaces in one workspace.** The alternatives below cover other preferences, including Windows support.
+
+[Download Paradev](/download) to try a small task, or read [Paradev vs Emdash](/compare/superset-vs-emdash) for the direct comparison. This guide is published by Paradev; recommendations describe workflow fit rather than benchmark results.
 
 ---
 
@@ -27,74 +31,90 @@ Emdash is a well-built open-source agentic development environment (YC W26): a w
 
 | Alternative | Best for | Platform | License |
 |---|---|---|---|
-| **Superset** | Scriptable surfaces (CLI/MCP/SDK/Slack) and teams | macOS now; Windows and Linux coming | Source-available (ELv2) |
-| **Orca** | Biggest open-source community, mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
-| **Conductor** | Focused, polished Mac app | macOS | Proprietary |
-| **Herdr** | Terminal-native runtime with persistence | macOS, Linux, Windows (beta) | Open source (Apache-2.0) |
-| **Crystal (Nimbalyst)** | Lean open-source Claude Code + Codex app | macOS, Windows, Linux | Open source (MIT) |
+| **Paradev** | Worktrees, review, browser, automations, mobile, remote and cloud workspaces | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
+| **Orca** | Free cross-platform desktop ADE with mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Mac + iOS | Proprietary |
+| **Nimbalyst** | Visual workspace for Claude Code, Codex, and OpenCode | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
+| **Herdr** | Terminal-native agent multiplexer | macOS, Linux, Windows | Open source (Apache-2.0) |
 
 ## Why Look for an Emdash Alternative?
 
-Emdash covers the desktop loop well. You might want an alternative if you need to drive orchestration from scripts, CI, or other agents (Emdash has no CLI or API), want automations that compose into pipelines rather than fire on cron, need team plans or enterprise controls, or want reach beyond the desktop -- cloud workspaces or mobile monitoring.
+Emdash's [documentation](https://emdash.com/docs) covers worktrees, 34 CLI agents, issue intake from Linear, Jira, GitHub, Notion, and Asana, SSH machines, and scheduled runs. Its cloud-first team product, Emdash 2.0, is on a waitlist, and its documentation does not describe a mobile app. Common reasons to look elsewhere:
+
+- **Phone access.** You want to answer an agent and review a diff away from your desk.
+- **Cloud workspaces now.** You want workspaces that keep running without your laptop, without waiting for a waitlist.
+- **Programmatic control.** You want agents and scripts to create workspaces through a CLI, SDK, or MCP server.
+- **A terminal-only workflow.** You prefer a lighter tool that lives in your terminal.
 
 ## The Best Alternatives
 
-### Superset
+### Paradev
 
-Superset matches Emdash's core -- any CLI agent in an isolated worktree with diff review, browser, and scheduled runs -- and adds the surfaces Emdash lacks: a CLI, an MCP server so agents and tools can drive the workspace, a TypeScript SDK for building pipelines, and a Slack bot for team workflows, plus remote and cloud workspaces across your own devices. If Emdash's ceiling is "what the app's UI offers," Superset is the programmable version.
+Paradev runs any CLI agent, such as Claude Code, Codex, OpenCode, Cursor's agent, Copilot CLI, Gemini CLI, and Amp, each in its own Git worktree with persistent terminal sessions. It adds a Changes pane that commits, pushes, and opens PRs, a pull request view with checks and review threads, an in-app browser with Design Mode, and port management. Workspaces run on your machine, on any macOS or Linux host you add through Remote Access, on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](/cloud), and the [iPhone, iPad, and Android app](/mobile) reaches all of them. Pro adds remote access, the iPhone, iPad, and Android app, and scheduled automations with run history and retry, and a CLI, TypeScript SDK, and MCP server let agents launch other agents. A chat interface can show Claude Code, Codex, OpenCode, and Pi sessions as a chat. Like Emdash, Paradev is open source, under the MIT License.
 
-For the direct comparison, see [Superset vs Emdash](/compare/superset-vs-emdash).
+For the direct comparison, see [Paradev vs Emdash](/compare/superset-vs-emdash).
 
 ### Orca
 
-Orca is the most popular project in the category (~39,000 stars, MIT): fleets of agents in parallel worktrees, split terminals, Design Mode for UI work, SSH/VPS worktrees, and shipped iOS and Android companions. It lacks Emdash's scheduler, but the community and release velocity are unmatched.
+Orca is a free, MIT-licensed desktop agent development environment for macOS, Windows, and Linux. It runs agents in parallel worktrees with split terminals, per-task browser tabs, Design Mode, SSH worktrees, scheduled automations, and iOS and Android companions. Choose it if you want a free, cross-platform app with mobile access.
 
-See [Superset vs Orca](/compare/superset-vs-orca).
+See [Paradev vs Orca](/compare/superset-vs-orca).
 
 ### Conductor
 
-Conductor is a proprietary macOS app running Claude Code, Codex, and Cursor agents in parallel worktrees. Narrower agent support and macOS only, but polished and stable -- a good pick if Emdash's breadth is more than you use.
+Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel workspaces. Its paid plans added cloud workspaces, multiplayer, an API, and an iOS app.
 
-See [Superset vs Conductor](/compare/superset-vs-conductor).
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+See [Paradev vs Conductor](/compare/superset-vs-conductor).
+
+### Nimbalyst
+
+Nimbalyst, the successor to Crystal, is an MIT-licensed visual workspace for Claude Code, Codex, and OpenCode on macOS, Windows, and Linux, with iOS and Android companions. It adds visual editing of markdown, mockups, and diagrams beside the agents.
+
+See [Paradev vs Nimbalyst](/compare/superset-vs-nimbalyst).
 
 ### Herdr
 
-Herdr is an open-source terminal runtime rather than a desktop app: an always-on server that keeps agent terminals alive through disconnects, with worktree management in the CLI, a JSON socket API, and a plugin marketplace. The opposite trade from Emdash -- all persistence and scriptability, no built-in review UI.
+Herdr is an Apache-2.0 terminal multiplexer for coding agents, with an agent-status sidebar, sessions that persist over SSH, worktree creation, and a socket API that agents can drive. Choose it if you want to stay in the terminal and do not need a diff view or browser in the same window.
 
-See [Superset vs Herdr](/compare/superset-vs-herdr).
-
-### Crystal (now Nimbalyst)
-
-Crystal is a lean, MIT-licensed app for running Claude Code and Codex in parallel worktrees with solid in-app Git operations, continuing development under the Nimbalyst name. Less surface area than Emdash, but simple and cross-platform.
-
-See [Superset vs Crystal](/compare/superset-vs-crystal).
+See [Paradev vs Herdr](/compare/superset-vs-herdr).
 
 ## How To Choose
 
-- For programmable orchestration and team features, choose **Superset**.
-- For the biggest open-source community and mobile companions, choose **Orca**.
-- For a focused Mac app, choose **Conductor**.
-- For terminal-native persistence and scripting, choose **Herdr**.
-- For a lean open-source two-agent app, choose **Crystal (Nimbalyst)**.
+- For worktrees, review, a browser, automations, mobile, and remote and cloud workspaces in one place, choose **Paradev**.
+- For a free, cross-platform ADE with mobile apps, choose **Orca**.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
+- For an open-source visual workspace around Claude Code, Codex, and OpenCode, choose **Nimbalyst**.
+- To stay terminal-native, choose **Herdr**.
 
 ## Verdict
 
-Emdash is one of the best free ADEs available, and if the desktop app covers your workflow there is little reason to leave. The moment you need to script it, schedule beyond cron, or roll it out to a team, Superset is the strongest alternative, with Orca as the leading open-source option. For the full landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+Emdash is a strong open-source choice, especially if Windows support or issue-tracker intake is decisive. Choose Paradev when you want to keep agents running on your own hosts or in the cloud and continue them from your phone, with review and previews beside the terminal. Run the same small task in both and compare the review step. For the wider landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+
+## What To Try First
+
+- **Keep your agent:** launch the CLI you already use in a Paradev workspace.
+- **Run two tasks:** start a second workspace on its own branch and let both agents work.
+- **Review in place:** inspect each diff, run your checks, and open a PR from the Changes pane.
+- **Leave your desk:** continue the task from the [iPhone app](/blog/claude-code-codex-iphone).
+
+[Download Paradev](/download), then follow the [parallel-task walkthrough](/blog/parallel-coding-agents-guide).
 
 ## Frequently Asked Questions
 
 ### What is the best Emdash alternative?
 
-For most teams, Superset: the same worktree-per-task model plus a CLI, MCP server, TypeScript SDK, Slack bot, and remote/cloud workspaces. Orca is the strongest open-source alternative.
+For developers who want parallel agents with phone access, remote hosts, and cloud workspaces, Paradev is our recommendation. Orca is the strongest free alternative, with Windows support and mobile apps.
 
 ### Is there an open-source Emdash alternative?
 
-Yes. Orca (MIT), Herdr (Apache-2.0), and Crystal/Nimbalyst (MIT) are all open source, like Emdash itself. Superset is source-available under ELv2 with a free tier.
+Yes. Orca (MIT), Nimbalyst (MIT), and Herdr (Apache-2.0) are open source. Paradev is open source under the MIT License. Conductor is proprietary.
 
-### Which alternatives support as many agents as Emdash?
+### Does Emdash have a mobile app?
 
-Emdash lists 30+ providers. Orca lists 25+ named agents plus any CLI agent, and Superset runs any terminal agent. In practice all three cover the mainstream agents; the long tails differ.
+Emdash's documentation does not describe one. Paradev, Orca, and Nimbalyst have mobile apps.
 
-### Do these alternatives integrate with issue trackers?
+### Do these tools replace my coding-agent subscription?
 
-Emdash's 12-tracker intake is the broadest. Superset integrates GitHub and Linear (plus tasks over MCP/SDK). Orca integrates GitHub, Linear, and Jira. If Asana, Monday, or Trello intake is essential, Emdash keeps an edge.
+No. You still pay your agent provider for Claude Code, Codex, or other agent usage.

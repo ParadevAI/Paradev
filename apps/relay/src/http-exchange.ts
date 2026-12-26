@@ -1,9 +1,10 @@
-import type {
-	HttpDialFrame,
-	HttpResponseHeader,
+import {
+	DIAL_TIMEOUT_MS,
+	type HttpDialFrame,
+	type HttpResponseHeader,
 } from "@superset/shared/tunnel-protocol";
 
-const EXCHANGE_TIMEOUT_MS = 30_000;
+const EXCHANGE_TIMEOUT_MS = DIAL_TIMEOUT_MS + 30_000;
 // Chunked below the Durable Object's per-message ceiling.
 const BODY_CHUNK_BYTES = 256 * 1024;
 
@@ -28,6 +29,8 @@ export type HttpExchangeResult =
 
 interface Exchange {
 	request: HttpExchangeRequest;
+	sentTo: string;
+	dialed?: true;
 	resolve: (result: HttpExchangeResult) => void;
 	header?: HttpResponseHeader;
 	chunks: Uint8Array<ArrayBuffer>[];
@@ -48,10 +51,12 @@ export class HttpExchanges {
 	begin(
 		ticket: string,
 		request: HttpExchangeRequest,
+		sentTo: string,
 	): Promise<HttpExchangeResult> {
 		return new Promise((resolve) => {
 			this.exchanges.set(ticket, {
 				request,
+				sentTo,
 				resolve,
 				chunks: [],
 				timer: setTimeout(() => {
@@ -70,6 +75,7 @@ export class HttpExchanges {
 	onDialConnect(ticket: string, dial: DialSocket): void {
 		const exchange = this.exchanges.get(ticket);
 		if (!exchange) return;
+		exchange.dialed = true;
 		dial.send(
 			JSON.stringify({
 				type: "http:request",
@@ -141,6 +147,13 @@ export class HttpExchanges {
 		clearTimeout(exchange.timer);
 		this.exchanges.delete(ticket);
 		exchange.resolve({ ok: false, reason: "dial-failed" });
+	}
+
+	/** The control socket that carried these dials is gone before the host dialed back. */
+	failUndialed(sentTo: string): void {
+		for (const [ticket, exchange] of this.exchanges) {
+			if (exchange.sentTo === sentTo && !exchange.dialed) this.fail(ticket);
+		}
 	}
 
 	abortAll(): void {

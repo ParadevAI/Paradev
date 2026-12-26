@@ -1,3 +1,5 @@
+import { launchBackfillDays } from "renderer/lib/leaderboard";
+
 export const PUBLISH_INTERVAL_MS = 2 * 60 * 60 * 1000;
 export const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -9,15 +11,31 @@ export interface AutoPublishState {
 	handle: string | null;
 	lastPublishedAt: number;
 	lastPayloadHash: string | null;
+	pendingBackfill: boolean;
+	retry?: { at: number; delayMs: number };
 }
 
 export const INITIAL_AUTO_PUBLISH_STATE: AutoPublishState = {
 	handle: null,
 	lastPublishedAt: 0,
 	lastPayloadHash: null,
+	pendingBackfill: false,
 };
 
+export function nextPublishRetry(state: AutoPublishState, now: number) {
+	const delayMs = state.retry
+		? Math.min(state.retry.delayMs * 2, PUBLISH_INTERVAL_MS)
+		: 15 * 60 * 1000;
+	return { at: now + delayMs, delayMs };
+}
+
 export function isPublishDue(state: AutoPublishState, now: number): boolean {
+	if (
+		state.retry &&
+		state.retry.at > now &&
+		state.retry.at - now <= state.retry.delayMs
+	)
+		return false;
 	if (state.lastPublishedAt > now) return true;
 	return now - state.lastPublishedAt >= PUBLISH_INTERVAL_MS;
 }
@@ -26,6 +44,7 @@ export function publishWindowDays(
 	state: AutoPublishState,
 	now: number,
 ): number {
+	if (state.pendingBackfill) return launchBackfillDays(new Date(now));
 	if (state.lastPublishedAt <= 0) return MAX_WINDOW_DAYS;
 	const elapsedDays = Math.ceil(
 		Math.max(0, now - state.lastPublishedAt) / DAY_MS,

@@ -8,7 +8,10 @@ import { collectCursorEntries } from "./cursor";
 import { collectDevinEntries } from "./devin";
 import { collectFxEntries } from "./fx";
 import { collectGrokEntries, grokHomes } from "./grok";
+import { collectHermesEntries } from "./hermes";
+import { hermesHomes } from "./hermes-homes";
 import { collectLogFiles, dedupeLogFiles } from "./logs";
+import { readMovedClaudeKeys } from "./moved-claude-usage";
 import { collectMuseEntries } from "./muse";
 import { collectOpencodeEntries } from "./opencode";
 import type { UsageLogEntry } from "./parse";
@@ -99,6 +102,11 @@ export async function collectUsageEntries(
 	// Appended one at a time — spreading into push() passes every entry as a
 	// call argument, which throws RangeError past V8's argument limit on
 	// machines with a large enough usage history.
+	for (const root of claudeRoots) {
+		for (const key of await readMovedClaudeKeys(root)) {
+			claudeEntriesByMessage.delete(key);
+		}
+	}
 	for (const entry of claudeEntriesByMessage.values()) {
 		entries.push(entry);
 	}
@@ -146,6 +154,12 @@ export async function collectUsageEntries(
 			run: (out: UsageLogEntry[]) =>
 				Promise.resolve(collectDevinEntries(cutoffMs, out, sessionLabels)),
 		},
+		...hermesHomes().map((hermesHome) => ({
+			run: (out: UsageLogEntry[]) =>
+				Promise.resolve(
+					collectHermesEntries(hermesHome, cutoffMs, out, sessionLabels),
+				),
+		})),
 		{
 			// Cursor is the one networked collector (no local token counts
 			// exist) — a signed-out CLI or an offline host contributes nothing.

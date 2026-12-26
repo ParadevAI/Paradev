@@ -1,28 +1,42 @@
 import type { AppRouter } from "@superset/trpc";
-import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
+import {
+	createTRPCProxyClient,
+	httpBatchLink,
+	httpLink,
+	splitLink,
+} from "@trpc/client";
 import * as Application from "expo-application";
 import superjson from "superjson";
-import { authClient, getJwt } from "../auth/client";
+import { getJwt } from "../auth/client";
+import { sessionFetch, sessionHeaders } from "../auth/sessionTransport";
 import { env } from "../env";
 import { transportRetryLink } from "../errors";
+import { timedFetch } from "./utils/timedFetch";
 
 const clientVersionHeader = `mobile/${Application.nativeApplicationVersion ?? "0.0.0"}`;
+
+const shared = {
+	url: `${env.EXPO_PUBLIC_API_URL}/api/trpc`,
+	fetch: __DEV__ ? timedFetch(sessionFetch) : sessionFetch,
+	headers() {
+		const jwt = getJwt();
+		return {
+			"x-superset-client": clientVersionHeader,
+			...sessionHeaders(),
+			...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
+		};
+	},
+	transformer: superjson,
+};
 
 export const apiClient = createTRPCProxyClient<AppRouter>({
 	links: [
 		transportRetryLink(),
-		httpBatchLink({
-			url: `${env.EXPO_PUBLIC_API_URL}/api/trpc`,
-			headers() {
-				const cookies = authClient.getCookie();
-				const jwt = getJwt();
-				return {
-					"x-superset-client": clientVersionHeader,
-					...(cookies ? { Cookie: cookies } : {}),
-					...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
-				};
-			},
-			transformer: superjson,
+		// A batch answers only when its slowest call does.
+		splitLink({
+			condition: (op) => op.context.skipBatch === true,
+			true: httpLink(shared),
+			false: httpBatchLink(shared),
 		}),
 	],
 });

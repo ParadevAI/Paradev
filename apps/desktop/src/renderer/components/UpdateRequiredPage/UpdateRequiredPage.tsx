@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { useState } from "react";
 import { HiArrowPath, HiExclamationTriangle } from "react-icons/hi2";
@@ -70,7 +71,7 @@ export function UpdateRequiredPage({
 						<p className="max-w-md text-muted-foreground">
 							{message || (
 								<Trans>
-									A new version of Superset is required to continue. Please
+									A new version of Paradev is required to continue. Please
 									update to the latest version.
 								</Trans>
 							)}
@@ -108,7 +109,10 @@ export function UpdateRequiredPage({
 								className="gap-2"
 							>
 								{installMutation.isPending && (
-									<HiArrowPath className="h-4 w-4 animate-spin" />
+									<SpinningIcon
+										icon={HiArrowPath}
+										className="h-4 w-4 animate-spin"
+									/>
 								)}
 								{installMutation.isPending ? (
 									<Trans>Installing...</Trans>
@@ -122,7 +126,8 @@ export function UpdateRequiredPage({
 								disabled={isLoading || checkMutation.isPending}
 								className="gap-2"
 							>
-								<HiArrowPath
+								<SpinningIcon
+									icon={HiArrowPath}
 									className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
 								/>
 								{isChecking ? (

@@ -1,5 +1,6 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PortalHost } from "@rn-primitives/portal";
+import { AlertPromptHost } from "@superset/alert-prompt";
+import { AttachmentsSheetHost } from "@superset/attachments-sheet";
 import { CloudClientProvider } from "@superset/cloud-client";
 import { resolveLocale } from "@superset/i18n";
 import { I18nProvider } from "@superset/i18n/react";
@@ -18,8 +19,11 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Uniwind } from "uniwind";
+import { ActionSheetHost } from "@/lib/action-sheet";
+import { AlertHost, installAlert } from "@/lib/alert";
 import { useSession } from "@/lib/auth/client";
 import { watchNetworkState } from "@/lib/errors";
+import { installInputModality } from "@/lib/input-modality";
 import { NAV_THEME } from "@/lib/theme";
 import { apiClient } from "@/lib/trpc/client";
 
@@ -28,28 +32,16 @@ Uniwind.setTheme("dark");
 import { PostHogUserIdentifier } from "./components/PostHogUserIdentifier";
 import { VersionGate } from "./components/VersionGate";
 import { PostHogProvider } from "./providers/PostHogProvider";
-
-// What Home's first paint waits on, kept so a returning launch opens on rows.
-// Full prefixes, not just queryKey[0]: ["cloud", "sandbox-access"] is a
-// credential and must not reach disk. Decoration and terminal lists are live.
-const PERSISTED_QUERY_PREFIXES = [
-	["cloud", "user", "myOrganizations"],
-	["cloud", "host", "roster"],
-	["cloud", "cloudWorkspace", "list"],
-	["host-service", "workspaces", "list"],
-	["host-service", "projects", "list"],
-] as const;
+import {
+	isPersistedQuery,
+	PERSISTED_QUERY_PREFIXES,
+} from "./utils/isPersistedQuery";
+import { queryCacheStorage } from "./utils/queryCacheStorage";
 
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Bump when a persisted query's response shape changes. */
-const PERSIST_BUSTER = "v1";
-
-function isPersistedQuery(queryKey: readonly unknown[]): boolean {
-	return PERSISTED_QUERY_PREFIXES.some((prefix) =>
-		prefix.every((segment, index) => queryKey[index] === segment),
-	);
-}
+const PERSIST_BUSTER = "v3";
 
 const queryClient = new QueryClient();
 
@@ -61,12 +53,12 @@ for (const prefix of PERSISTED_QUERY_PREFIXES) {
 }
 
 const persister = createAsyncStoragePersister({
-	storage: AsyncStorage,
+	storage: queryCacheStorage,
 	key: "superset-rq-cache",
 });
 
 // Device-language inference on first load; a persisted user setting takes
-// precedence once it exists (plans/20260826-i18n-strategy.md). The provider
+// precedence once it exists. The provider
 // waits for the catalog before mounting native navigation.
 const deviceLocale = resolveLocale(
 	getLocales().map((locale) => locale.languageTag),
@@ -75,6 +67,8 @@ const deviceLocale = resolveLocale(
 // Lets a failed request say "no internet connection" rather than the vaguer
 // "could not reach the server" — see lib/errors.
 watchNetworkState();
+installAlert();
+installInputModality();
 
 // React Query cannot see app focus on native, so without this no query ever
 // refetches on returning to the foreground — data went stale for the whole
@@ -127,12 +121,16 @@ export function RootLayout() {
 											<Stack.Screen name="account-pending-deletion" />
 										</Stack.Protected>
 										<Stack.Protected guard={!session}>
-											<Stack.Screen name="(auth)" />
+											<Stack.Screen name="(auth)/sign-in" />
 										</Stack.Protected>
 									</Stack>
 								</VersionGate>
 								<PostHogUserIdentifier />
 								<PortalHost />
+								<AlertPromptHost />
+								<AlertHost />
+								<AttachmentsSheetHost />
+								<ActionSheetHost />
 							</ThemeProvider>
 						</I18nProvider>
 					</PostHogProvider>

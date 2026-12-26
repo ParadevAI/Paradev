@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,16 +10,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useTheme } from "@/hooks/useTheme";
-import { useSession } from "@/lib/auth/client";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
-import { apiClient } from "@/lib/trpc/client";
-import { CLOUD_TARGET_ID } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
-import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
 
 function BranchRow({
 	name,
@@ -66,53 +63,27 @@ export function BranchPickerScreen() {
 		(state) => state.setBaseBranch,
 	);
 
-	const isCloud = params.machineId === CLOUD_TARGET_ID;
 	const { query: hostsQuery } = useOrgHosts();
-	const host =
-		!isCloud && params.machineId
-			? (hostsQuery.data?.find(
-					(entry) => entry.machineId === params.machineId,
-				) ?? null)
-			: null;
+	const host = params.machineId
+		? (hostsQuery.data?.find((entry) => entry.machineId === params.machineId) ??
+			null)
+		: null;
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
 	const projectId = params.projectId || null;
-	const { data: session } = useSession();
-	const organizationId = session?.session?.activeOrganizationId ?? null;
-	const cloudRepositoryId = useCloudCreateSelection().repository?.id ?? null;
 
 	const trimmedQuery = query.trim();
 	const { data, isLoading } = useQuery({
-		queryKey: [
-			isCloud ? "cloud-branches" : "host-service",
-			"branches",
-			hostUrl,
-			projectId,
-			cloudRepositoryId,
-			trimmedQuery,
-		],
-		enabled:
-			projectId !== null &&
-			(isCloud ? !!organizationId && !!cloudRepositoryId : !!hostUrl),
+		queryKey: ["host-service", "branches", hostUrl, projectId, trimmedQuery],
+		enabled: projectId !== null && !!hostUrl,
 		placeholderData: (previous) => previous,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<{
 			defaultBranch: string | null;
 			items: Array<{ name: string }>;
 		} | null> => {
-			if (!projectId) return null;
-			// A cloud target has no host holding a checkout; branches come from
-			// the GitHub remote through the API's App installation instead.
-			if (isCloud) {
-				if (!organizationId || !cloudRepositoryId) return null;
-				return apiClient.cloudWorkspace.listBranches.query({
-					organizationId,
-					repositoryId: cloudRepositoryId,
-					query: trimmedQuery || undefined,
-				});
-			}
-			if (!hostUrl) return null;
+			if (!projectId || !hostUrl) return null;
 			return getHostServiceClientByUrl(
 				hostUrl,
 			).workspaceCreation.searchBranches.query({
@@ -124,7 +95,7 @@ export function BranchPickerScreen() {
 		},
 	});
 
-	const resolvingHost = !isCloud && !host && hostsQuery.isPending;
+	const resolvingHost = !host && hostsQuery.isPending;
 	const defaultBranch = data?.defaultBranch ?? null;
 	const branches = useMemo(
 		() => (data?.items ?? []).filter((branch) => branch.name !== defaultBranch),
@@ -141,9 +112,13 @@ export function BranchPickerScreen() {
 
 	return (
 		<>
-			<Stack.Toolbar placement="left">
-				<Stack.Toolbar.Button icon="xmark" onPress={() => router.back()} />
-			</Stack.Toolbar>
+			<HeaderToolbar placement="left">
+				<HeaderToolbar.Button
+					icon="close"
+					accessibilityLabel={t({ message: "Close" })}
+					onPress={() => router.back()}
+				/>
+			</HeaderToolbar>
 			{/* The formSheet's content wrapper special-cases its direct subviews:
 			    it expects [header, ScrollView] and sizes the ScrollView to the
 			    remainder (react-native-screens RNSScreenContentWrapper). Any

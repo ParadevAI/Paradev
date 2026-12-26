@@ -7,19 +7,69 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
+import {
+	createParserIdleGate,
+	runWhenParserIdle,
+	wrapWrite,
+} from "./parser-idle-gate";
+import {
+	terminalMeasurementsChanged,
+	tryPersistRuntimeState,
+} from "./terminal-runtime";
+import { terminalRuntimeRegistry } from "./terminal-runtime-registry";
 
-mock.module("renderer/lib/trpc-client", () => ({
-	electronTrpcClient: {
-		keyboardLayout: {
-			changes: { subscribe: () => {} },
+test("new theme assignments reset query overrides while identical assignments preserve them", async () => {
+	const { getDefaultTerminalAppearance } = await import("./appearance");
+	const appearance = getDefaultTerminalAppearance();
+	const entries = (
+		terminalRuntimeRegistry as unknown as { entries: Map<string, unknown> }
+	).entries;
+	const terminalId = "color-reset-review";
+	const key = `${terminalId}\u0000${terminalId}`;
+	const sent: Array<{ type: string; resetOverrides?: boolean }> = [];
+	entries.set(key, {
+		terminalId,
+		instanceId: terminalId,
+		runtime: {
+			container: null,
+			wrapper: { style: { setProperty() {} } },
+			terminal: {
+				options: { ...appearance, theme: appearance.theme },
+				rows: 24,
+				refresh() {},
+			},
+			ligaturesEnabled: appearance.ligatures,
 		},
-	},
-}));
-
-const { terminalRuntimeRegistry } = await import("./terminal-runtime-registry");
-const { terminalMeasurementsChanged, tryPersistRuntimeState } = await import(
-	"./terminal-runtime"
-);
+		transport: {
+			connectionState: "open",
+			_socket: {
+				readyState: WebSocket.OPEN,
+				send(data: string) {
+					sent.push(JSON.parse(data));
+				},
+			},
+		},
+	});
+	try {
+		const selectionOnlyChange = {
+			...appearance,
+			theme: { ...appearance.theme, selectionBackground: "#123456" },
+		};
+		terminalRuntimeRegistry.updateAppearance(terminalId, selectionOnlyChange);
+		terminalRuntimeRegistry.updateAppearance(terminalId, selectionOnlyChange);
+		terminalRuntimeRegistry.updateAllAppearances({
+			...selectionOnlyChange,
+			theme: { ...selectionOnlyChange.theme },
+		});
+		expect(
+			sent
+				.filter((message) => message.type === "colors")
+				.map((message) => message.resetOverrides),
+		).toEqual([true, false, true]);
+	} finally {
+		entries.delete(key);
+	}
+});
 
 interface FakeStorageState {
 	values: Map<string, string>;
@@ -41,7 +91,10 @@ function createFakeStorage(): FakeStorageState {
 	return { values, storage };
 }
 
-const originalLocalStorage = globalThis.localStorage;
+const originalLocalStorage = Object.getOwnPropertyDescriptor(
+	globalThis,
+	"localStorage",
+);
 let fakeStorage: FakeStorageState;
 
 beforeEach(() => {
@@ -53,10 +106,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	Object.defineProperty(globalThis, "localStorage", {
-		configurable: true,
-		value: originalLocalStorage,
-	});
+	if (originalLocalStorage) {
+		Object.defineProperty(globalThis, "localStorage", originalLocalStorage);
+	} else {
+		Reflect.deleteProperty(globalThis, "localStorage");
+	}
 });
 
 describe("terminalRuntimeRegistry eviction cleanup", () => {
@@ -224,7 +278,6 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 			transport: {},
 			linkManager: null,
 			pendingLinkHandlers: null,
-			disposeBufferChangeListener: null,
 			lastUsedAt: 1,
 		}));
 		const registryInternals = terminalRuntimeRegistry as unknown as {
@@ -270,6 +323,165 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 		}
 	});
 
+	test("persistEndedSession saves the scrollback and anchor once the parser is idle", async () => {
+		const terminalId = "ended-on-screen";
+		const gate = createParserIdleGate();
+		let parsed: (() => void) | undefined;
+		const runtime = {
+			terminalId,
+			serializeAddon: { serialize: () => "output\r\n[terminal] exited" },
+			lastCols: 120,
+			lastRows: 32,
+			gate,
+			terminal: {
+				write: wrapWrite(gate, (_data, callback) => {
+					parsed = callback;
+				}),
+			},
+		};
+		const entry = {
+			terminalId,
+			instanceId: terminalId,
+			runtime,
+			transport: {
+				sessionEnded: true,
+				seqAnchor: { epoch: "e1", seq: 42 },
+				_seqCounting: true,
+				_bytesSinceAttach: false,
+			},
+		};
+		const registryInternals = terminalRuntimeRegistry as unknown as {
+			entries: Map<string, typeof entry>;
+			entryKeysByTerminalId: Map<string, Set<string>>;
+		};
+		const entryKey = `${terminalId}\u0000${terminalId}`;
+		registryInternals.entries.set(entryKey, entry);
+		registryInternals.entryKeysByTerminalId.set(
+			terminalId,
+			new Set([entryKey]),
+		);
+
+		try {
+			terminalRuntimeRegistry.persistEndedSession(terminalId);
+			expect(fakeStorage.values.has(`terminal-buffer:${terminalId}`)).toBe(
+				false,
+			);
+			parsed?.();
+			await Promise.resolve();
+			expect(fakeStorage.values.get(`terminal-buffer:${terminalId}`)).toBe(
+				"output\r\n[terminal] exited",
+			);
+			expect(
+				JSON.parse(
+					fakeStorage.values.get(`terminal-seq:${terminalId}`) ?? "null",
+				),
+			).toEqual({ epoch: "e1", seq: 42 });
+		} finally {
+			registryInternals.entries.delete(entryKey);
+			registryInternals.entryKeysByTerminalId.delete(terminalId);
+			fakeStorage.values.delete(`terminal-buffer:${terminalId}`);
+			fakeStorage.values.delete(`terminal-seq:${terminalId}`);
+		}
+	});
+
+	test("persistEndedSession leaves other queued idle work in place", async () => {
+		const terminalId = "ended-with-queued-resize";
+		const gate = createParserIdleGate();
+		const callbacks: (() => void)[] = [];
+		const write = wrapWrite(gate, (_data, callback) => {
+			if (callback) callbacks.push(callback);
+		});
+		const entry = {
+			terminalId,
+			instanceId: terminalId,
+			runtime: {
+				terminalId,
+				serializeAddon: { serialize: () => "kept output" },
+				lastCols: 120,
+				lastRows: 32,
+				gate,
+				terminal: { write },
+			},
+			transport: { sessionEnded: true },
+		};
+		const registryInternals = terminalRuntimeRegistry as unknown as {
+			entries: Map<string, typeof entry>;
+			entryKeysByTerminalId: Map<string, Set<string>>;
+		};
+		const entryKey = `${terminalId}\u0000${terminalId}`;
+		registryInternals.entries.set(entryKey, entry);
+		registryInternals.entryKeysByTerminalId.set(
+			terminalId,
+			new Set([entryKey]),
+		);
+		const resize = mock(() => {});
+
+		try {
+			write("still parsing");
+			runWhenParserIdle(gate, resize);
+			terminalRuntimeRegistry.persistEndedSession(terminalId);
+			callbacks[1]?.();
+			await Promise.resolve();
+			expect(fakeStorage.values.get(`terminal-buffer:${terminalId}`)).toBe(
+				"kept output",
+			);
+			callbacks[0]?.();
+			await Promise.resolve();
+			expect(resize).toHaveBeenCalledTimes(1);
+		} finally {
+			registryInternals.entries.delete(entryKey);
+			registryInternals.entryKeysByTerminalId.delete(terminalId);
+			fakeStorage.values.delete(`terminal-buffer:${terminalId}`);
+		}
+	});
+
+	test("persistEndedSession skips the save when the pane is disposed first", async () => {
+		const terminalId = "ended-then-closed";
+		const gate = createParserIdleGate();
+		let parsed: (() => void) | undefined;
+		const entry = {
+			terminalId,
+			instanceId: terminalId,
+			runtime: {
+				terminalId,
+				serializeAddon: { serialize: () => "late output" },
+				lastCols: 120,
+				lastRows: 32,
+				gate,
+				terminal: {
+					write: wrapWrite(gate, (_data, callback) => {
+						parsed = callback;
+					}),
+				},
+			},
+			transport: { sessionEnded: true },
+		};
+		const registryInternals = terminalRuntimeRegistry as unknown as {
+			entries: Map<string, typeof entry>;
+			entryKeysByTerminalId: Map<string, Set<string>>;
+		};
+		const entryKey = `${terminalId}\u0000${terminalId}`;
+		registryInternals.entries.set(entryKey, entry);
+		registryInternals.entryKeysByTerminalId.set(
+			terminalId,
+			new Set([entryKey]),
+		);
+
+		try {
+			terminalRuntimeRegistry.persistEndedSession(terminalId);
+			registryInternals.entries.delete(entryKey);
+			parsed?.();
+			await Promise.resolve();
+			expect(fakeStorage.values.has(`terminal-buffer:${terminalId}`)).toBe(
+				false,
+			);
+		} finally {
+			registryInternals.entries.delete(entryKey);
+			registryInternals.entryKeysByTerminalId.delete(terminalId);
+			fakeStorage.values.delete(`terminal-buffer:${terminalId}`);
+		}
+	});
+
 	test("release persists once before disposing a runtime", () => {
 		const terminalId = "release-success";
 		const entry = {
@@ -285,7 +497,6 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 			transport: {},
 			linkManager: null,
 			pendingLinkHandlers: null,
-			disposeBufferChangeListener: null,
 			lastUsedAt: 1,
 		};
 		const registryInternals = terminalRuntimeRegistry as unknown as {
@@ -331,7 +542,7 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 		}
 	});
 
-	test("release disposes with clear and never persists an ended session", () => {
+	test("release keeps an ended session's scrollback for the pane to show", () => {
 		const terminalId = "release-session-ended";
 		const serialize = mock(() => "dead session scrollback");
 		const entry = {
@@ -342,11 +553,11 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 				serializeAddon: { serialize },
 				lastCols: 120,
 				lastRows: 32,
+				gate: { pending: 0 },
 			},
 			transport: { sessionEnded: true },
 			linkManager: null,
 			pendingLinkHandlers: null,
-			disposeBufferChangeListener: null,
 			lastUsedAt: 1,
 		};
 		const registryInternals = terminalRuntimeRegistry as unknown as {
@@ -371,11 +582,10 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 		try {
 			terminalRuntimeRegistry.release(terminalId);
 
-			expect(serialize).not.toHaveBeenCalled();
-			expect(fakeStorage.values.has(`terminal-buffer:${terminalId}`)).toBe(
-				false,
+			expect(fakeStorage.values.get(`terminal-buffer:${terminalId}`)).toBe(
+				"dead session scrollback",
 			);
-			expect(disposeCalls).toEqual([{ persistedState: "clear" }]);
+			expect(disposeCalls).toEqual([{ persistedState: "preserve" }]);
 		} finally {
 			delete (terminalRuntimeRegistry as unknown as { disposeEntry?: unknown })
 				.disposeEntry;
@@ -397,51 +607,6 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 
 		expect(fakeStorage.values.has(`terminal-buffer:${terminalId}`)).toBe(false);
 		expect(fakeStorage.values.has(`terminal-dims:${terminalId}`)).toBe(false);
-	});
-
-	test("reschedules eviction when a parked terminal changes buffers", () => {
-		let emitBufferChange: () => void = () => {
-			throw new Error("buffer listener was not installed");
-		};
-		let listenerDisposed = false;
-		const runtime = {
-			container: {} as HTMLDivElement | null,
-			terminal: {
-				buffer: {
-					onBufferChange: (listener: () => void) => {
-						emitBufferChange = listener;
-						return { dispose: () => (listenerDisposed = true) };
-					},
-				},
-			},
-		};
-		const entry = {
-			runtime,
-			disposeBufferChangeListener: null as (() => void) | null,
-		};
-		const registryInternals = terminalRuntimeRegistry as unknown as {
-			observeBufferChanges: (observedEntry: typeof entry) => void;
-			pendingEviction: ReturnType<typeof setTimeout> | null;
-		};
-
-		if (registryInternals.pendingEviction !== null) {
-			clearTimeout(registryInternals.pendingEviction);
-			registryInternals.pendingEviction = null;
-		}
-		registryInternals.observeBufferChanges(entry);
-		emitBufferChange();
-		expect(registryInternals.pendingEviction).toBeNull();
-
-		runtime.container = null;
-		emitBufferChange();
-		expect(registryInternals.pendingEviction).not.toBeNull();
-
-		if (registryInternals.pendingEviction !== null) {
-			clearTimeout(registryInternals.pendingEviction);
-			registryInternals.pendingEviction = null;
-		}
-		entry.disposeBufferChangeListener?.();
-		expect(listenerDisposed).toBe(true);
 	});
 
 	test("defers eviction while flushed output is still being parsed", () => {
@@ -483,5 +648,131 @@ describe("terminalRuntimeRegistry eviction cleanup", () => {
 		} finally {
 			registryInternals.entries.delete(entryKey);
 		}
+	});
+});
+
+describe("endedCleanly", () => {
+	test("a failing exit is clean only when the shell ended by itself", () => {
+		const entry: { transport: { exitStatus: unknown } } = {
+			transport: { exitStatus: null },
+		};
+		const internals = terminalRuntimeRegistry as unknown as {
+			getEntry: () => typeof entry;
+		};
+		const getEntry = spyOn(internals, "getEntry").mockReturnValue(entry);
+		try {
+			const endedCleanly = (exitStatus: unknown) => {
+				entry.transport.exitStatus = exitStatus;
+				return terminalRuntimeRegistry.endedCleanly("t1", "pane");
+			};
+			expect(endedCleanly(null)).toBe(false);
+			expect(endedCleanly({ exitCode: 0, signal: 0 })).toBe(true);
+			expect(endedCleanly({ exitCode: 1, signal: 0 })).toBe(false);
+			expect(endedCleanly({ exitCode: 1, signal: 0, shellExited: true })).toBe(
+				true,
+			);
+			expect(endedCleanly({ exitCode: 0, signal: 9, shellExited: true })).toBe(
+				false,
+			);
+		} finally {
+			getEntry.mockRestore();
+		}
+	});
+});
+
+describe("terminal replacement history", () => {
+	test("distinguishes session death from transport termination and bounds restored history", () => {
+		const serialize = mock(() => "previous output");
+		const previous = {
+			transport: { sessionEnded: false, _terminated: true },
+			runtime: { serializeAddon: { serialize } },
+		};
+		const replacement: { initialBuffer?: string } = {};
+		const internals = terminalRuntimeRegistry as unknown as {
+			getEntry: () => typeof previous;
+			getOrCreateEntry: () => typeof replacement;
+		};
+		const getEntry = spyOn(internals, "getEntry").mockReturnValue(previous);
+		const getOrCreate = spyOn(internals, "getOrCreateEntry").mockReturnValue(
+			replacement,
+		);
+		try {
+			expect(terminalRuntimeRegistry.isSessionEnded("old", "pane")).toBe(false);
+			terminalRuntimeRegistry.prepareReplacement(
+				"old",
+				"pane",
+				"New shell",
+			)("new");
+			expect(getOrCreate).not.toHaveBeenCalled();
+			previous.transport.sessionEnded = true;
+			expect(terminalRuntimeRegistry.isSessionEnded("old", "pane")).toBe(true);
+			const apply = terminalRuntimeRegistry.prepareReplacement(
+				"old",
+				"pane",
+				"New shell",
+			);
+			expect(getOrCreate).not.toHaveBeenCalled();
+			getEntry.mockReturnValue(undefined as unknown as typeof previous);
+			apply("new");
+			expect(serialize).toHaveBeenCalledWith({
+				scrollback: 1000,
+				excludeAltBuffer: true,
+				excludeModes: true,
+			});
+			expect(getOrCreate).toHaveBeenCalledWith("new", "pane");
+			expect(replacement.initialBuffer).toBe(
+				"previous output\r\n\x1b[0mNew shell\r\n\x1b7",
+			);
+		} finally {
+			getEntry.mockRestore();
+			getOrCreate.mockRestore();
+		}
+	});
+});
+
+describe("terminalRuntimeRegistry copy selection", () => {
+	test("uses the same Ghostty whitespace policy", () => {
+		const entries = (
+			terminalRuntimeRegistry as unknown as { entries: Map<string, unknown> }
+		).entries;
+		const terminalId = "copy-policy-test";
+		const key = `${terminalId}\u0000${terminalId}`;
+		let selection = "foo   \r\nbar\u3000  ";
+		entries.set(key, {
+			terminalId,
+			instanceId: terminalId,
+			runtime: {
+				terminal: {
+					getSelection: () => selection,
+					getSelectionPosition: () => ({
+						start: { x: 0, y: 0 },
+						end: { x: 9, y: 1 },
+					}),
+					_core: { _selectionService: { _activeSelectionMode: 0 } },
+					buffer: {
+						active: {
+							getLine: () => ({
+								translateToString: () => "",
+								isWrapped: false,
+							}),
+						},
+					},
+				},
+			},
+		});
+		try {
+			expect(terminalRuntimeRegistry.getSelection(terminalId, terminalId)).toBe(
+				"foo\r\nbar\u3000",
+			);
+			selection = "   ";
+			expect(terminalRuntimeRegistry.getSelection(terminalId, terminalId)).toBe(
+				"",
+			);
+		} finally {
+			entries.delete(key);
+		}
+		expect(terminalRuntimeRegistry.getSelection(terminalId, terminalId)).toBe(
+			"",
+		);
 	});
 });

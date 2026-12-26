@@ -1,0 +1,164 @@
+---
+title: "How to Run Claude Opus 5.6 and Sonnet 5.6 in Parallel"
+description: "How to run Claude Opus 5.6 and Sonnet 5.6 in parallel: pick them in Claude Code, start one session per Git worktree, and do the same in Paradev."
+date: 2026-12-22
+lastUpdated: 2026-12-22
+type: "tutorial"
+competitors:
+  - claude-code
+  - git-worktrees
+keywords:
+  - claude opus 5.6
+  - claude sonnet 5.6
+  - opus 5.6 claude code
+  - run claude opus 5.6 in parallel
+  - claude-opus-5-6
+  - claude-sonnet-5-6
+  - opus 5.6 vs sonnet 5.6
+  - parallel claude code sessions
+---
+
+To run Claude Opus 5.6 or Sonnet 5.6 in parallel, start one Claude Code session per task, each in its own Git worktree and branch, and launch each with `claude --model claude-opus-5-6` or `claude --model claude-sonnet-5-6`. In Paradev, create one workspace per task, choose Claude Code as the agent and **Opus 5.6** or **Sonnet 5.6** in the model picker, or pass `--agent claude --model claude-opus-5-6` to `paradev ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+
+## What shipped
+
+On December 21, 2026, Anthropic released [Claude Opus 5.6 and Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6). Opus 5.6 is the stronger model for hard coding work. Anthropic says Sonnet 5.6 is "more dependable on high-volume work", and it is now the default model on the Free plan at claude.ai.
+
+| | Claude Opus 5.6 | Claude Sonnet 5.6 |
+|---|---|---|
+| **Released** | December 21, 2026 | December 21, 2026 |
+| **API model id** | `claude-opus-5-6` | `claude-sonnet-5-6` |
+| **API price** | $4 per million input tokens, $20 per million output tokens | $2 per million input tokens, $10 per million output tokens |
+| **Fast mode** | Up to 2.5x faster at $8 and $40, on Google Cloud first | Not listed |
+| **Context window** | 1M tokens | 1M tokens |
+| **Default effort in Claude Code** | Medium | Medium |
+
+Both are on all paid Claude plans, the Claude Platform, Amazon Web Services, Google Cloud, and Microsoft Foundry. API prices are the same as Opus 5.5 and Sonnet 5.5. Anthropic is also giving eligible paid plans up to 2x usage limits from December 21 to January 3.
+
+Anthropic reports 57.6% on FrontierCode 2.0 for Opus 5.6 against 47.3% for Opus 5.5, and 73.0% on Terminal-Bench 4.1 against 69.2%. Sonnet 5.6 reports 52.1% on FrontierCode 2.0. These figures come from Anthropic and are not independently checked.
+
+Thinking is always on for both models. A request that tries to turn it off returns an error.
+
+### What changed in Claude Code
+
+[Claude Code 2.1.354](https://github.com/anthropics/claude-code/releases/tag/v2.1.354) (December 21) adds both models and makes them the default Opus and Sonnet on most plans and providers. Points that matter when you run several sessions:
+
+- The `opus` and `sonnet` aliases now resolve to 5.6, and Opus 5.5 or Sonnet 5.5 picks saved to your account move to 5.6. To go back, use `/model claude-opus-5-5`.
+- Effort starts at Medium on the 5.6 models. An effort level or auto-compact window you saved for 5.5 does not carry over, so set it again with `/effort` or `/autocompact`.
+- On Enterprise plans, an admin must turn the 5.6 models on first. The default stays on Opus 5.5 for now.
+- Fast mode sessions stay on Opus 5.5 where Opus 5.6 cannot run fast.
+- The same release fixes worktree problems with background agents: a background subagent with its own worktree no longer edits your main checkout after a resume, and worktrees of finished agents are no longer left behind when several agents end at the same time.
+
+## Opus 5.6 or Sonnet 5.6 for each task
+
+Running sessions in parallel makes the model choice per task, not per day. A common split:
+
+- **Opus 5.6** for the task you would least like to redo: a refactor across packages, a hard bug, a migration. Anthropic's examples include long runs, such as a 12-hour build task.
+- **Sonnet 5.6** for bounded tasks you run many of: backlog bug fixes, test gaps, review passes. It costs half as much per token. Anthropic notes that Sonnet 5.6 uses more tools at default settings in Claude Code and costs about 10% more there than Sonnet 5.5.
+
+## Pick the model in Claude Code
+
+Update Claude Code to 2.1.354 or later, then choose the model when you start a session:
+
+```bash
+claude --version
+claude --model opus
+claude --model sonnet
+```
+
+Use the pinned ids `claude-opus-5-6` and `claude-sonnet-5-6` to stay on this release when the aliases move. Inside a running session, `/model` switches models and `/effort` changes effort (`low`, `medium`, `high`, `xhigh`, or `max`).
+
+## Run several sessions at once
+
+Give each task its own worktree and branch, so two sessions never edit the same working files. Claude Code can create the worktree itself:
+
+```bash
+claude --worktree billing-refactor --model claude-opus-5-6
+claude --worktree flaky-tests --model claude-sonnet-5-6
+claude --worktree lint-cleanup --model claude-sonnet-5-6
+```
+
+Each command creates a worktree under `.claude/worktrees/` on a new branch and starts the session in it (see the [worktree docs](https://code.claude.com/docs/en/worktrees)). Run them in separate terminals. You can also make the worktrees with plain Git:
+
+```bash
+git worktree add -b ai/billing-refactor ../repo-billing-refactor
+cd ../repo-billing-refactor && claude --model claude-opus-5-6
+```
+
+Give each session a clear stop condition, so it does not keep going and keep spending:
+
+```text
+Task A (Opus 5.6): Move the billing module from callbacks to async/await.
+Keep the public API the same. Run the billing tests after each file.
+Stop and report when all billing tests pass. Do not commit.
+
+Task B (Sonnet 5.6): Find the three flakiest tests in tests/api and fix
+the cause, not the timeout. Stop after three. Do not commit.
+```
+
+Check each session with `git branch --show-current` before it starts editing.
+
+### What worktrees do not separate
+
+Worktrees share repository history and run as your user. They do not give each task its own ports, database, credentials, or API quota. Two sessions can still change the same external service, and their branches can still conflict when you merge. Rerun your checks on the combined branch.
+
+## Run Opus 5.6 and Sonnet 5.6 in Paradev
+
+Paradev is a desktop app that runs Claude Code and other CLI agents side by side, in a chat interface or a terminal. Each task runs in its own Git worktree and branch, with a Changes pane and a pull request pane next to it. Paradev does not proxy model calls: Claude Code runs on your own Claude plan or API key. Paradev is open source under the MIT License.
+
+From the app:
+
+1. Create a new workspace for each task.
+2. In the composer, choose **Claude Code** as the agent and **Opus 5.6** or **Sonnet 5.6** in the model picker. Both are listed under **Pinned releases**; **Opus** and **Sonnet** under **Latest** follow the aliases instead.
+3. Write the task prompt and start it. Repeat for the next task.
+4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
+
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name billing-refactor \
+  --branch ai/billing-refactor --tag claude-5-6 \
+  --agent claude --model claude-opus-5-6 \
+  --prompt "Move the billing module from callbacks to async/await"
+
+paradev ws create --local --project PROJECT_ID --name flaky-tests \
+  --branch ai/flaky-tests --tag claude-5-6 \
+  --agent claude --model claude-sonnet-5-6 \
+  --prompt "Find the three flakiest tests in tests/api and fix the cause"
+
+paradev ws list --local --tag claude-5-6
+```
+
+`paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name. `--effort` sets reasoning effort for the launch; omit it to use the Claude Code default. If you leave out `--model`, Claude Code starts on its own default model. OpenCode and Oh My Pi workspaces can use the same models as `anthropic/claude-opus-5-6` and `anthropic/claude-sonnet-5-6`.
+
+To see whether a task needs Opus, create two workspaces with the same prompt, one with `--model claude-opus-5-6` and one with `--model claude-sonnet-5-6`, and compare the diffs. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
+
+## Frequently Asked Questions
+
+### Which Claude Code version do I need for Opus 5.6 and Sonnet 5.6?
+
+Claude Code 2.1.354, released December 21, 2026. Run `claude --version` to check, then `claude --model opus` or `/model`.
+
+### Do the opus and sonnet aliases point to 5.6?
+
+Yes, on most plans and providers. On Enterprise plans the models are off until an admin turns them on, and the default stays on Opus 5.5 for now. Some Amazon Bedrock regions also stay on older models. Use `claude-opus-5-6` or `claude-sonnet-5-6` to pin the version.
+
+### How much do Opus 5.6 and Sonnet 5.6 cost?
+
+On the API, Opus 5.6 is $4 per million input tokens and $20 per million output tokens, and Sonnet 5.6 is $2 and $10. Opus 5.6 fast mode is $8 and $40. On Claude plans they count toward your plan limits, and eligible paid plans get up to 2x usage until January 3.
+
+### How do I go back to Opus 5.5?
+
+Run `/model claude-opus-5-5` in Claude Code. In Paradev, type the same command in a workspace where Claude Code runs in a terminal. To change the default for every session, set `ANTHROPIC_DEFAULT_OPUS_MODEL`.
+
+### Do parallel sessions share files?
+
+Not if each runs in its own Git worktree. They still share ports, databases, credentials, and your plan's usage limits, and their branches can conflict when merged.
+
+### Can I mix Opus 5.6 with Codex or other agents?
+
+Yes. In Paradev, each workspace runs the agent and model you choose, so a Claude Code session on Opus 5.6 can run next to Codex on GPT-6.3 Astra, OpenCode, or the Antigravity CLI on the same repository.
+
+### Where can I read more about running Claude Code in parallel?
+
+See [How to run multiple Claude Code agents in parallel](/compare/multiple-claude-code-agents-parallel), [Claude Code worktrees](/compare/claude-code-worktrees), and [How to run Claude Fable 5.2 in parallel](/compare/run-claude-fable-5-2-in-parallel).

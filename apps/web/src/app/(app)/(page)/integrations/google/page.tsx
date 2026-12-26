@@ -11,8 +11,8 @@ import { AlertTriangle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { FaGoogle } from "react-icons/fa";
 import { initServerI18n } from "@/lib/i18n-server";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { requireOfferedIntegration } from "../utils/requireOfferedIntegration";
 import { ConnectionControls } from "./components/ConnectionControls";
 
@@ -41,14 +41,13 @@ export default async function GoogleIntegrationPage() {
 		),
 		missing_scopes: i18n._(
 			msg({
-				message:
-					"Both Calendar and Gmail access are required. Please allow both when asked.",
+				message: "Gmail access is required. Please allow it when asked.",
 			}),
 		),
 		no_refresh_token: i18n._(
 			msg({
 				message:
-					"Google did not grant lasting access. Remove Superset from your Google account's third-party access and try again.",
+					"Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again.",
 			}),
 		),
 		userinfo_failed: i18n._(
@@ -63,11 +62,16 @@ export default async function GoogleIntegrationPage() {
 		),
 	};
 
+	const loading = loadOrganizationPage((trpc, organizationId) => ({
+		connection: trpc.integration.google.getConnection.query({
+			organizationId,
+		}),
+	}));
+	loading.catch(() => {});
 	await requireOfferedIntegration("google");
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loading;
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -82,9 +86,8 @@ export default async function GoogleIntegrationPage() {
 		);
 	}
 
-	const connection = await trpc.integration.google.getConnection.query({
-		organizationId: organization.id,
-	});
+	const { organization, reads } = loaded;
+	const connection = await reads.connection;
 	const isConnected = !!connection && !connection.needsReconnect;
 	const needsReconnect = !!connection?.needsReconnect;
 
@@ -143,7 +146,7 @@ export default async function GoogleIntegrationPage() {
 						{i18n._(
 							msg({
 								message:
-									"Trigger automations from Google Calendar and Gmail: events created, updated, cancelled, starting soon or ended, and email arriving in the connected inbox.",
+									"Trigger automations from Gmail: email arriving in the connected inbox.",
 							}),
 						)}
 					</p>
@@ -163,7 +166,7 @@ export default async function GoogleIntegrationPage() {
 						{i18n._(
 							msg({
 								message:
-									"Connect a Google account. Its calendars and mailbox are read-only, and triggers run for the person who connected it.",
+									"Connect a Google account. Its mailbox is read-only, and triggers run for the person who connected it.",
 							}),
 						)}
 					</CardDescription>
@@ -174,14 +177,16 @@ export default async function GoogleIntegrationPage() {
 						isConnected={isConnected}
 						needsReconnect={needsReconnect}
 					/>
-					{connection?.email && (
+					{connection && connection.emails.length > 0 && (
 						<div className="mt-4 text-sm text-muted-foreground">
 							{i18n._(
 								msg({
 									message: "Connected as",
 								}),
 							)}{" "}
-							<span className="font-medium">{connection.email}</span>
+							<span className="font-medium">
+								{connection.emails.join(", ")}
+							</span>
 						</div>
 					)}
 				</CardContent>

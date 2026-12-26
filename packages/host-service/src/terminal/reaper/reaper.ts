@@ -1,9 +1,13 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { HostDb } from "../../db/index.ts";
-import { terminalSessions } from "../../db/schema.ts";
-import { portManager } from "../../ports/port-manager.ts";
+import { terminalAgentBindings, terminalSessions } from "../../db/schema.ts";
+import { chatPortTerminalIds, portManager } from "../../ports/port-manager.ts";
 import { markTerminalAgentBindingEnded } from "../../terminal-agents/persistence.ts";
 import { getDaemonClient } from "../daemon-client-singleton.ts";
+import {
+	MissingTerminalObservations,
+	terminalLifecycleState,
+} from "../lifecycle/lifecycle.ts";
 import { disposeSessionAndWait, isLiveTerminalSession } from "../terminal.ts";
 
 interface ReapResult {
@@ -27,7 +31,7 @@ export const PORT_SCAN_WARMUP_DELAYS_MS = [
 	2_000, 5_000, 10_000, 20_000, 45_000, 90_000,
 ];
 
-interface TerminalRow {
+export interface TerminalRow {
 	status: string;
 	originWorkspaceId: string | null;
 	disposeRequestedAt?: number | null;
@@ -41,16 +45,7 @@ interface TerminalRow {
  */
 export const STALE_ACTIVE_GRACE_MS = 60_000;
 
-/**
- * The inverse of the orphan reap: rows stuck `active` whose session the
- * daemon no longer owns (daemon crash, kill, reboot). Left alone they haunt
- * every "live sessions" read forever — e.g. the diff comment composer keeps
- * offering an agent whose pty is gone. Only called once `daemon.list()` has
- * answered, so the alive set is authoritative; the `isLive` guard keeps a
- * renderer-attached in-memory session from being marked on a racy list.
- * Pure so the policy is unit testable.
- */
-export function planStaleActiveRows({
+export function planMissingTerminalSessions({
 	aliveIds,
 	rowsById,
 	isLive,
@@ -62,8 +57,8 @@ export function planStaleActiveRows({
 	isLive: (terminalId: string) => boolean;
 	now: number;
 	graceMs?: number;
-}): { exited: string[]; disposed: string[] } {
-	const exited: string[] = [];
+}): { recoverable: string[]; disposed: string[] } {
+	const recoverable: string[] = [];
 	const disposed: string[] = [];
 	for (const [id, row] of rowsById) {
 		if (row.status !== "active") continue;
@@ -75,9 +70,9 @@ export function planStaleActiveRows({
 		// and one the user explicitly killed must not come back as a resume
 		// candidate.
 		if (row.disposeRequestedAt != null) disposed.push(id);
-		else exited.push(id);
+		else recoverable.push(id);
 	}
-	return { exited, disposed };
+	return { recoverable, disposed };
 }
 
 /**
@@ -87,11 +82,9 @@ export function planStaleActiveRows({
  * disposed), so retry it regardless of workspace liveness.
  */
 export function shouldReapRow(row: TerminalRow): boolean {
+	const lifecycle = terminalLifecycleState(row);
 	return (
-		row.status === "disposed" ||
-		row.status === "exited" ||
-		!row.originWorkspaceId ||
-		row.disposeRequestedAt != null
+		lifecycle === "disposed" || lifecycle === "exited" || !row.originWorkspaceId
 	);
 }
 
@@ -142,7 +135,7 @@ export function planPortScanSync({
 		if (isLive(session.id)) continue;
 		const row = rowById.get(session.id);
 		if (!row?.originWorkspaceId) continue;
-		if (row.status !== "active") continue;
+		if (terminalLifecycleState(row) !== "active") continue;
 		register.push({
 			terminalId: session.id,
 			workspaceId: row.originWorkspaceId,
@@ -174,64 +167,76 @@ function loadTerminalRowsById(db: HostDb): Map<string, TerminalRow> {
 	return new Map(rows.map((row) => [row.id, row]));
 }
 
-/**
- * Flip daemon-lost `active` rows to `exited` (or `disposed`, honoring a
- * pending dispose) so live-session reads stop offering ptys that no longer
- * exist, and stamp the exited rows' agent bindings "terminal-exited" — the
- * pty died under the agent, same as the pty exit callback — so their sessions
- * become resume candidates. One transaction: an `exited` row whose binding
- * kept its open stamp is unreachable afterwards (the sweep only revisits
- * `active` rows and an attach answers session-gone), so the session would
- * stay unresumable until the next boot's sweepDefunct. A `disposed` row's
- * binding was stamped by the dispose route and must not come back.
- */
-export function markStaleActiveRows(
+export function reconcileMissingTerminalSessions(
 	db: HostDb,
 	liveSessions: { id: string }[],
 	rowById: Map<string, TerminalRow>,
+	confirmedMissingIds?: ReadonlySet<string>,
 ): number {
 	const rowsById =
 		rowById.size > 0 || liveSessions.length > 0
 			? rowById
 			: loadTerminalRowsById(db);
-	const stale = planStaleActiveRows({
+	const stale = planMissingTerminalSessions({
 		aliveIds: new Set(liveSessions.map((session) => session.id)),
 		rowsById,
 		isLive: isLiveTerminalSession,
 		now: Date.now(),
 	});
-	if (stale.exited.length + stale.disposed.length === 0) return 0;
+	if (confirmedMissingIds)
+		stale.recoverable = stale.recoverable.filter((id) =>
+			confirmedMissingIds.has(id),
+		);
+	if (stale.recoverable.length + stale.disposed.length === 0) return 0;
 	const endedAt = Date.now();
 
-	const { exited, disposed } = db.transaction((tx) => {
-		const flip = (ids: string[], status: "exited" | "disposed") =>
-			ids.length === 0
+	const { recoverable, disposed } = db.transaction((tx) => {
+		let recoverable = 0;
+		for (const id of stale.recoverable) {
+			const current = tx.query.terminalSessions
+				.findFirst({ where: eq(terminalSessions.id, id) })
+				.sync();
+			if (
+				terminalLifecycleState(current) !== "active" ||
+				current?.createdAt !== rowsById.get(id)?.createdAt ||
+				isLiveTerminalSession(id)
+			)
+				continue;
+			markTerminalAgentBindingEnded(tx, id, "terminal-exited", endedAt);
+			recoverable += 1;
+		}
+		const disposed =
+			stale.disposed.length === 0
 				? []
 				: tx
 						.update(terminalSessions)
-						.set({ status, endedAt })
+						.set({ status: "disposed", endedAt })
 						.where(
 							and(
-								inArray(terminalSessions.id, ids),
+								inArray(terminalSessions.id, stale.disposed),
 								eq(terminalSessions.status, "active"),
+								isNotNull(terminalSessions.disposeRequestedAt),
 							),
 						)
 						.returning({ id: terminalSessions.id })
 						.all();
-		const exited = flip(stale.exited, "exited");
-		for (const { id } of exited) {
-			markTerminalAgentBindingEnded(tx, id, "terminal-exited", endedAt);
+		for (const { id } of disposed) {
+			const binding = tx.query.terminalAgentBindings
+				.findFirst({ where: eq(terminalAgentBindings.terminalId, id) })
+				.sync();
+			if (binding && binding.endedAt == null)
+				markTerminalAgentBindingEnded(tx, id, "disposed", endedAt);
 		}
-		return {
-			exited: exited.length,
-			disposed: flip(stale.disposed, "disposed").length,
-		};
+		return { recoverable, disposed: disposed.length };
 	});
 
-	const total = exited + disposed;
+	const total = recoverable + disposed;
 	if (total > 0) {
 		console.log(
-			`[host-service] terminal reaper: marked ${total} daemon-lost session(s) ended (${exited} exited, ${disposed} disposed)`,
+			"[host-service] terminal reaper reconciled daemon-lost sessions (total, recoverable, disposed):",
+			total,
+			recoverable,
+			disposed,
 		);
 	}
 	return total;
@@ -248,14 +253,17 @@ function applyPortScanSync(
 			liveSessions,
 			rowById,
 			registeredTerminalIds: portManager.getRegisteredTerminalIds(),
-			isLive: isLiveTerminalSession,
+			isLive: (terminalId) =>
+				isLiveTerminalSession(terminalId) ||
+				chatPortTerminalIds.has(terminalId),
 		});
 		for (const entry of plan.register) {
 			portManager.upsertSession(entry.terminalId, entry.workspaceId, entry.pid);
 		}
 		if (plan.register.length > 0) {
 			console.log(
-				`[host-service] port-scan sync: registered ${plan.register.length} unattached daemon session(s) for scanning`,
+				"[host-service] port-scan sync registered unattached daemon sessions for scanning (count):",
+				plan.register.length,
 			);
 		}
 		for (const terminalId of plan.unregister) {
@@ -269,10 +277,7 @@ function applyPortScanSync(
 async function runPortScanSync(db: HostDb) {
 	const daemon = await getDaemonClient();
 	const liveSessions = (await daemon.list()).filter((session) => session.alive);
-	const rowById =
-		liveSessions.length > 0
-			? loadTerminalRowsById(db)
-			: new Map<string, TerminalRow>();
+	const rowById = loadTerminalRowsById(db);
 	applyPortScanSync(liveSessions, rowById);
 	return { liveSessions, rowById };
 }
@@ -302,18 +307,40 @@ function syncPortScans(db: HostDb): ReturnType<typeof runPortScanSync> {
 async function reapOrphanedSessions(
 	db: HostDb,
 	rowlessPendingSecondPass: Set<string>,
+	missingObservations: MissingTerminalObservations,
+	observeMissing: boolean,
 ): Promise<ReapResult> {
 	// Sync the port scanner before the empty-list short-circuit below so an idle
 	// daemon still drops stale scans.
 	const { liveSessions, rowById } = await syncPortScans(db);
 
-	// The daemon answered (syncPortScans would have thrown otherwise), so its
-	// list is authoritative: reconcile rows stuck `active` for sessions it no
-	// longer owns. Best-effort — a failure here must not block the orphan reap.
-	try {
-		markStaleActiveRows(db, liveSessions, rowById);
-	} catch (err) {
-		console.warn("[host-service] stale-session sweep failed:", err);
+	if (observeMissing) {
+		const plan = planMissingTerminalSessions({
+			aliveIds: new Set(liveSessions.map((session) => session.id)),
+			rowsById: rowById,
+			isLive: isLiveTerminalSession,
+			now: Date.now(),
+		});
+		const candidates = new Map(
+			plan.recoverable.flatMap((id) => {
+				const row = rowById.get(id);
+				return row ? [[id, row] as const] : [];
+			}),
+		);
+		try {
+			reconcileMissingTerminalSessions(
+				db,
+				liveSessions,
+				rowById,
+				missingObservations.confirm(candidates),
+			);
+		} catch (err) {
+			missingObservations.reset();
+			console.warn(
+				"[host-service] missing-session reconciliation failed:",
+				err,
+			);
+		}
 	}
 
 	if (liveSessions.length === 0) {
@@ -365,26 +392,35 @@ async function reapOrphanedSessions(
 
 export function startTerminalReaper(db: HostDb): () => void {
 	const rowlessPendingSecondPass = new Set<string>();
+	const missingObservations = new MissingTerminalObservations();
 	let running = false;
-	const run = () => {
+	const run = (observeMissing = true) => {
 		if (running) return;
 		running = true;
-		void reapOrphanedSessions(db, rowlessPendingSecondPass)
+		void reapOrphanedSessions(
+			db,
+			rowlessPendingSecondPass,
+			missingObservations,
+			observeMissing,
+		)
 			.then((result) => {
 				if (result.reaped > 0 || result.failed > 0) {
 					console.log(
-						`[host-service] terminal reaper: ${result.reaped} reaped, ${result.failed} failed`,
+						"[host-service] terminal reaper (reaped, failed):",
+						result.reaped,
+						result.failed,
 					);
 				}
 			})
 			.catch((err) => {
+				missingObservations.reset();
 				console.warn("[host-service] terminal reaper failed:", err);
 			})
 			.finally(() => {
 				running = false;
 			});
 	};
-	run();
+	run(false);
 	const interval = setInterval(run, REAP_INTERVAL_MS);
 	interval.unref();
 

@@ -1,19 +1,23 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import {
+	MCP_AUTH_URL,
+	MCP_RESOURCE_METADATA_URL,
+	MCP_SERVER_URL,
+} from "@/lib/llms";
 
 const FALLBACK_CARD = {
 	name: "superset",
-	title: "Superset",
+	title: "Paradev",
 	icon: `${COMPANY.MARKETING_URL}/apple-touch-icon.png`,
 	description:
-		"Superset MCP server: create Git-worktree workspaces, launch coding-agent sessions, schedule automations, open terminals, and manage tasks on behalf of a Superset user.",
+		"Paradev MCP server: create Git-worktree workspaces, launch coding-agent sessions, set up automations, open terminals, and manage tasks on behalf of a Paradev user.",
 	version: "0.1.0",
 	serverUrl: MCP_SERVER_URL,
 	transport: "streamable-http",
 	documentationUrl: `${COMPANY.DOCS_URL}/mcp-server`,
 	authentication: {
 		type: "oauth2",
-		resourceMetadataUrl: `${API_URL}/.well-known/oauth-protected-resource`,
+		resourceMetadataUrl: MCP_RESOURCE_METADATA_URL,
 	},
 	tools: [] as unknown[],
 };
@@ -22,7 +26,7 @@ export async function GET() {
 	let card: unknown = FALLBACK_CARD;
 	try {
 		const response = await fetch(
-			`${API_URL}/.well-known/mcp/server-card.json`,
+			`${MCP_AUTH_URL}/.well-known/mcp/server-card.json`,
 			{ next: { revalidate: 3600 } },
 		);
 		if (response.ok) {

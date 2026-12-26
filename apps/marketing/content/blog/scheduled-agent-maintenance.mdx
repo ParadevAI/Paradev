@@ -1,0 +1,73 @@
+---
+title: "Schedule an agent maintenance check you can review"
+description: "Set up a weekly Paradev automation that checks your repo in the cloud or on your own host. Review the report and handle missed runs."
+author: kiet
+date: 2026-09-22
+lastUpdated: 2026-12-17
+category: Engineering
+relatedSlugs:
+  - parallel-coding-agents-guide
+  - claude-code-codex-iphone
+---
+
+Have an agent check your repository every week and leave a report you can review. Paradev Automations run the task in Paradev Cloud or on your own host and keep the work in a workspace you can reopen.
+
+Start with a check that reports findings without changing files.
+
+## Prepare the host and project
+
+[Paradev Automations](https://docs.paradev.com/automations) come with every paid plan. Choose a project with a test or lint command and an agent you can sign in to. Your model subscription or API usage is separate.
+
+- **Cloud** runs the check while your laptop is off. Set up the project's dependencies in a [cloud environment](https://docs.paradev.com/cloud-workspaces). Runs count toward your cloud usage limit.
+- **Your own host** can use local services and credentials. Keep it awake and online at the scheduled time. For a shared host, check [remote access](https://docs.paradev.com/remote-access).
+
+## Create a weekly maintenance check
+
+Open **Automations → New automation**. Select the project, device, and agent, then use a title such as “Weekly test and documentation check.” Choose a weekly time when you can review the result. The schedule uses the timezone selected at creation.
+
+Use this prompt and add the test or lint command from your project:
+
+```text
+Inspect this project's documented local setup and run its existing
+focused test or lint command. Do not install or upgrade dependencies,
+change files, commit, push, open issues, or contact external services.
+
+Report:
+- the starting commit;
+- the exact command and exit status;
+- any setup documentation that disagrees with package scripts;
+- at most three actionable findings, with paths and supporting output;
+- which checks could not run and why.
+
+If the environment is missing a dependency or credential, stop and
+report the missing prerequisite. Do not attempt to repair the host.
+This job may run more than once; do not create duplicate external work.
+```
+
+For expensive test suites, name a focused command and time budget rather than asking the agent to “check everything.” An empty findings list is a valid outcome.
+
+## Run it once before relying on the schedule
+
+Use **Run now**, then open **Run History**. Open the created workspace and inspect the terminal and report. Confirm the agent used the intended repository, command, and scope.
+
+A run marked **created** means Paradev created the workspace. It does **not** mean the agent's checks passed or its work was correct. Read the actual output before treating the maintenance job as successful.
+
+## Handle offline and duplicate runs
+
+If your own host is offline at the scheduled time, Paradev marks the run as **missed**. Bring the host back online and choose **Run now**. The schedule advances even if you skip that run.
+
+For a **failed** run, read the error in **Run History** and correct the cause before you retry. To retry, open **All runs → Needs retry**, select the runs, and click **Run again**. You can retry only runs that a schedule or **Run now** started, and only for automations you own.
+
+A retry can occasionally start the job twice. Write prompts that are safe to repeat, especially if a later version opens issues or pull requests.
+
+## Turn a finding into an isolated change
+
+Choose one validated finding and start a separate workspace for its fix. Ask the agent to make the smallest relevant change and run the focused check. Review the diff and combined test result before merging, using the [parallel-workflow review steps](/blog/parallel-coding-agents-guide).
+
+After a few runs, check whether the findings are worth the time and model usage. Narrow the prompt or pause the schedule if it keeps reporting noise.
+
+## Share the review responsibility
+
+Choose who will review each run. Teammates need host and project access to continue the work. The automation owner can edit the schedule, pause it, or run it manually.
+
+See the [Automations documentation](https://docs.paradev.com/automations) for CLI commands and schedule options.

@@ -8,7 +8,6 @@ export {
 	STAR_SUCCESS_ANIMATION_MS,
 	shouldCelebrateStarTransition,
 	shouldUnmuteOnUnstarredRead,
-	UNSTAR_CONFIRM_DELAY_MS,
 	useGithubStarAction,
 	useJustStarredWindow,
 	useTrackShownOnce,

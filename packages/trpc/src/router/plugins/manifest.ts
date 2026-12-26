@@ -1,53 +1,14 @@
+import { firstPartyManifest } from "@superset/shared/plugins";
+import {
+	type RequestInit as UndiciRequestInit,
+	fetch as undiciFetch,
+} from "undici";
+import { publicOnlyAgent } from "../../lib/organization-plugins/internal-host";
+
 export const SUPERSET_EXTENSION = "superset";
 
 /** The marketplace whose manifests we ship and review. */
 export const FIRST_PARTY_MARKETPLACE = "superset";
-
-export interface AuthInput {
-	name: string;
-	label?: string;
-	placeholder?: string;
-	description?: string;
-	required?: boolean;
-	secret?: boolean;
-}
-
-export interface AuthIdentity {
-	url: string;
-	method?: "GET" | "POST";
-	headers?: Record<string, string>;
-	body?: unknown;
-	id: string;
-	label?: string;
-}
-
-export interface PluginAuthMethod {
-	type: "oauth2" | "api_key";
-	label?: string;
-	provider?: string;
-	inputs?: AuthInput[];
-	credential_input?: string;
-	authorization_url?: string;
-	token_url?: string;
-	scopes?: string[];
-	scope_separator?: string;
-	token_request_auth_method?: string;
-	token_expiration_buffer?: number;
-	requires_env?: string[];
-	identity?: AuthIdentity;
-	bind?: PluginBind;
-}
-
-export type PluginAuth = PluginAuthMethod[];
-
-export function authMethod(
-	auth: PluginAuth | undefined,
-	type?: string,
-): PluginAuthMethod | undefined {
-	if (!auth?.length) return undefined;
-	if (!type) return auth.length === 1 ? auth[0] : undefined;
-	return auth.find((method) => method.type === type);
-}
 
 export interface PluginMcp {
 	type: "streamable-http";
@@ -60,18 +21,23 @@ export interface PluginBind {
 	env?: Record<string, string>;
 }
 
-export interface PluginServer {
-	path?: string;
-	integrity?: string;
-	ref?: string;
+export interface PluginConnectorRef {
+	readonly slug: string;
 }
 
 export interface SupersetExtension {
 	interface?: { displayName: string; category?: string; icon?: string };
-	auth?: PluginAuth;
+	connector?: PluginConnectorRef;
 	bind?: PluginBind;
 	mcp?: PluginMcp;
-	server?: PluginServer;
+}
+
+export function pluginConnector(manifest: PluginManifest): string | undefined {
+	return supersetExtension(manifest)?.connector?.slug;
+}
+
+export function pluginNeedsConnection(manifest: PluginManifest): boolean {
+	return pluginConnector(manifest) !== undefined;
 }
 
 export interface PluginManifest {
@@ -114,17 +80,10 @@ export function resolveTemplate(value: string, scope: TemplateScope): string {
 export function resolveUrlTemplate(
 	value: string,
 	scope: TemplateScope,
-	auth?: PluginAuthMethod,
+	secretInputs?: readonly string[],
 	what = "URL",
 ): string {
-	const secrets = new Set(
-		(auth?.inputs ?? [])
-			.filter((input) => input.secret)
-			.map((input) => input.name),
-	);
-	if (auth?.type === "api_key") {
-		secrets.add(auth.credential_input ?? DEFAULT_CREDENTIAL_INPUT);
-	}
+	const secrets = new Set(secretInputs ?? []);
 	return value.replace(TEMPLATE, (whole, root: string, key: string) => {
 		if (root === "config") {
 			throw new Error(
@@ -167,33 +126,57 @@ export function resolveTemplateDeep<T>(value: T, scope: TemplateScope): T {
 	return value;
 }
 
+const DOT_OUTSIDE_BRACKETS = /\.(?![^[]*\])/;
+const PATH_SEGMENT = /^([^[\]]*)((?:\[(?:\d+|\?\(@\.[^[\]()]+\))\])*)$/;
+const ARRAY_SELECTOR = /\[([^\]]+)\]/g;
+const TRUTHY_FIELD_FILTER = /^\?\(@\.(.+)\)$/;
+
+function hasTruthyField(item: unknown, field: string): boolean {
+	return (
+		typeof item === "object" &&
+		item !== null &&
+		Boolean((item as Record<string, unknown>)[field])
+	);
+}
+
 export function readPath(source: unknown, path: string): unknown {
-	const trimmed = path.startsWith("$.") ? path.slice(2) : path;
+	const trimmed = path.startsWith("$.")
+		? path.slice(2)
+		: path.startsWith("$[")
+			? path.slice(1)
+			: path;
 	let current: unknown = source;
 
-	for (const segment of trimmed.split(".")) {
+	for (const segment of trimmed.split(DOT_OUTSIDE_BRACKETS)) {
 		if (current === null || current === undefined) return undefined;
-		const match = segment.match(/^([^[\]]*)((?:\[\d+\])*)$/);
+		const match = segment.match(PATH_SEGMENT);
 		if (!match) return undefined;
 
-		const [, key, indexes] = match;
+		const [, key, selectors] = match;
 		if (key) {
 			if (typeof current !== "object") return undefined;
 			current = (current as Record<string, unknown>)[key];
 		}
-		for (const index of indexes?.match(/\d+/g) ?? []) {
-			if (!Array.isArray(current)) return undefined;
-			current = current[Number(index)];
+		for (const [, selector] of selectors?.matchAll(ARRAY_SELECTOR) ?? []) {
+			if (!Array.isArray(current) || selector === undefined) return undefined;
+			const filter = selector.match(TRUTHY_FIELD_FILTER);
+			current = filter
+				? current.find((item) => hasTruthyField(item, filter[1] ?? ""))
+				: current[Number(selector)];
 		}
 	}
 
 	return current;
 }
 
+const CREDENTIAL_FETCH_TIMEOUT_MS = 10_000;
+
 export async function credentialFetch(
 	url: string,
 	init: RequestInit,
 	what: string,
+	timeoutMs: number = CREDENTIAL_FETCH_TIMEOUT_MS,
+	{ publicOnly = false }: { publicOnly?: boolean } = {},
 ): Promise<Response> {
 	let parsed: URL;
 	try {
@@ -207,7 +190,18 @@ export async function credentialFetch(
 		);
 	}
 
-	const response = await fetch(url, { ...init, redirect: "manual" });
+	const deadline = AbortSignal.timeout(timeoutMs);
+	const request = {
+		...init,
+		redirect: "manual" as const,
+		signal: init.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+	};
+	const response = publicOnly
+		? ((await undiciFetch(url, {
+				...(request as UndiciRequestInit),
+				dispatcher: publicOnlyAgent,
+			})) as unknown as Response)
+		: await fetch(url, request);
 	if (response.status >= 300 && response.status < 400) {
 		throw new Error(
 			`${what} URL redirected to ${response.headers.get("location") ?? "an unnamed location"}; refusing to resend the credential.`,
@@ -227,4 +221,15 @@ export async function credentialFetch(
  */
 export function trustedManifest(marketplace: string): boolean {
 	return marketplace === FIRST_PARTY_MARKETPLACE;
+}
+
+export function installConnector(install: {
+	marketplace: string;
+	pluginName: string;
+	manifest: unknown;
+}): string | undefined {
+	const published = trustedManifest(install.marketplace)
+		? (firstPartyManifest(install.pluginName) as PluginManifest | null)
+		: null;
+	return pluginConnector(published ?? (install.manifest as PluginManifest));
 }

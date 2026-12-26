@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it, spyOn } from "bun:test";
 import {
 	type TerminalAgentBindingPersistence,
 	TerminalAgentStore,
@@ -160,6 +160,98 @@ describe("TerminalAgentStore", () => {
 			expect(store.get("t1")?.subagents).toBeUndefined();
 		});
 
+		it("reports a child's permission prompt as the terminal's state until the child moves on", () => {
+			attach();
+			store.recordEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "Stop",
+				occurredAt: NOW + 150,
+			});
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "PermissionRequest",
+				lastEventAt: NOW + 200,
+			});
+
+			store.recordEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "Stop",
+				occurredAt: NOW + 250,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("PermissionRequest");
+
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PostToolUse",
+				subagentId: "a1",
+				occurredAt: NOW + 300,
+			});
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "Stop",
+				lastEventAt: NOW + 250,
+			});
+		});
+
+		it("clears a child's permission prompt when the child stops", () => {
+			attach();
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "SubagentStop",
+				subagentId: "a1",
+				occurredAt: NOW + 300,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("Start");
+		});
+
+		it("drops a child's permission prompt when the terminal's status is cleared", () => {
+			attach();
+			store.clearWorkspaceStatuses(WORKSPACE);
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			const changes: string[] = [];
+			store.on("change", (workspaceId: string) => changes.push(workspaceId));
+
+			store.clearWorkspaceStatuses(WORKSPACE, "t1");
+
+			expect(store.get("t1")?.lastEventType).toBe("Stop");
+			expect(store.get("t1")?.subagents?.map((s) => s.id)).toEqual(["a1"]);
+			expect(changes).toEqual([WORKSPACE]);
+		});
+
+		it("keeps a child that waits on a permission prompt past the quiet limit", () => {
+			attach();
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW - 11 * 60_000,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("PermissionRequest");
+		});
+
 		it("caps the roster per terminal, dropping the oldest child", () => {
 			attach();
 			for (let i = 0; i < 70; i += 1) {
@@ -200,7 +292,7 @@ describe("TerminalAgentStore", () => {
 		});
 	});
 
-	it("creates a binding on first event and exposes it via get/list/findActive", () => {
+	it("creates a binding on first event and exposes it via get/list", () => {
 		store.recordEvent({
 			terminalId: "t1",
 			workspaceId: WORKSPACE,
@@ -219,7 +311,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.lastEventAt).toBe(100);
 
 		expect(store.listByWorkspace(WORKSPACE)).toHaveLength(1);
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("updates lastEventAt/lastEventType on intermediate events without resetting startedAt", () => {
@@ -413,33 +504,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.agentId).toBe("codex");
 		expect(binding?.agentSessionId).toBe("s2");
 		expect(binding?.startedAt).toBe(300);
-	});
-
-	it("findActive tie-breaks on latest lastEventAt", () => {
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 100,
-		});
-		store.recordEvent({
-			terminalId: "t2",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 200,
-		});
-
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t2");
-
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Start",
-			occurredAt: 300,
-		});
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("markTerminalExited removes the binding", () => {
@@ -822,4 +886,79 @@ describe("session account attribution", () => {
 		});
 		expect(store.get("account-terminal")?.account).toBeUndefined();
 	});
+
+	it("clearing a workspace's statuses resets a chat agent too", () => {
+		const store = new TerminalAgentStore();
+		store.recordChatEvent({
+			terminalId: "chat-terminal",
+			workspaceId: "ws-chat",
+			eventType: "PermissionRequest",
+			agentId: "claude",
+			chatSessionId: "chat-1",
+			occurredAt: 1,
+		});
+		store.clearWorkspaceStatuses("ws-chat");
+		expect(store.listByWorkspace("ws-chat")[0]?.lastEventType).toBe("Stop");
+	});
+
+	it("clearing statuses leaves a failed chat failed", () => {
+		const store = new TerminalAgentStore();
+		store.recordChatEvent({
+			terminalId: "chat-terminal",
+			workspaceId: "ws-failed",
+			eventType: "Failed",
+			agentId: "claude",
+			chatSessionId: "chat-1",
+			occurredAt: 1,
+		});
+		store.clearWorkspaceStatuses("ws-failed");
+		expect(store.listByWorkspace("ws-failed")[0]?.lastEventType).toBe("Failed");
+	});
+
+	it("keeps a chat's account through its later events", () => {
+		const store = new TerminalAgentStore();
+		const account = {
+			agent: "claude" as const,
+			selection: null,
+			credentialKind: "api_key" as const,
+			identity: "api-env" as const,
+		};
+		const chat = {
+			terminalId: "chat-terminal",
+			workspaceId: "ws-account",
+			agentId: "claude" as const,
+			chatSessionId: "chat-1",
+		};
+		store.recordChatEvent({
+			...chat,
+			eventType: "Attached",
+			account,
+			occurredAt: 1,
+		});
+		store.recordChatEvent({ ...chat, eventType: "Stop", occurredAt: 2 });
+		expect(store.listByWorkspace("ws-account")[0]?.account).toEqual(account);
+	});
+});
+
+it("logs an agent id a hook made up as custom", () => {
+	const log = spyOn(console, "log").mockImplementation(() => {});
+	const store = new TerminalAgentStore();
+	store.recordEvent({
+		terminalId: "t1",
+		workspaceId: WORKSPACE,
+		eventType: "Start",
+		agentId: "acme-secret-agent" as TerminalAgentBinding["agentId"],
+		occurredAt: Date.now(),
+	});
+	store.markTerminalExited("t1");
+	expect(log.mock.calls).toEqual([
+		[
+			"[terminal-agents] agent ended (agent, reason, ms, last event):",
+			"custom",
+			"terminal-exited",
+			expect.any(Number),
+			"Start",
+		],
+	]);
+	log.mockRestore();
 });

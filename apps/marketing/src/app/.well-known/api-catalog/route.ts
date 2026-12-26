@@ -1,5 +1,5 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import { API_URL, MCP_RESOURCE_METADATA_URL, MCP_SERVER_URL } from "@/lib/llms";
 
 export function GET() {
 	const baseUrl = COMPANY.MARKETING_URL;
@@ -12,14 +12,14 @@ export function GET() {
 					{
 						href: `${API_URL}/openapi.json`,
 						type: "application/vnd.oai.openapi+json",
-						title: "Superset API OpenAPI 3.1 specification",
+						title: "Paradev API OpenAPI 3.1 specification",
 					},
 				],
 				"service-doc": [
 					{
 						href: `${COMPANY.DOCS_URL}/mcp-server`,
 						type: "text/html",
-						title: "Superset MCP server documentation",
+						title: "Paradev MCP server documentation",
 					},
 					{
 						href: `${baseUrl}/auth.md`,
@@ -29,7 +29,7 @@ export function GET() {
 				],
 				"service-meta": [
 					{
-						href: `${API_URL}/.well-known/oauth-protected-resource`,
+						href: MCP_RESOURCE_METADATA_URL,
 						type: "application/json",
 						title: "OAuth protected resource metadata (RFC 9728)",
 					},
@@ -52,7 +52,7 @@ export function GET() {
 				item: [
 					{
 						href: MCP_SERVER_URL,
-						title: "Superset MCP server (Streamable HTTP)",
+						title: "Paradev MCP server (Streamable HTTP)",
 					},
 				],
 			},

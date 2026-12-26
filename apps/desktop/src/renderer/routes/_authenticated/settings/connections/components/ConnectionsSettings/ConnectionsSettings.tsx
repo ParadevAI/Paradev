@@ -16,8 +16,8 @@ export function ConnectionsSettings() {
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
 					<Trans>
-						Your own accounts. Your organization's integrations let Superset
-						reach its tools; connecting yours makes the work Superset does for
+						Your own accounts. Your organization's integrations let Paradev
+						reach its tools; connecting yours makes the work Paradev does for
 						you show up as you.
 					</Trans>
 				</p>
@@ -51,6 +51,7 @@ function GithubConnectionRow() {
 		onError: (error) => toast.error(errorMessage(error)),
 	});
 	const connection = status.data?.connection ?? null;
+	const loadFailed = status.isError && !status.data;
 
 	return (
 		<div className="flex items-center gap-4 px-4 py-4">
@@ -62,6 +63,10 @@ function GithubConnectionRow() {
 				<div className="mt-0.5 truncate text-xs text-muted-foreground">
 					{status.isPending ? (
 						<Skeleton className="h-3 w-40" />
+					) : loadFailed ? (
+						<span className="text-destructive">
+							<Trans>Could not load your GitHub connection</Trans>
+						</span>
 					) : connection ? (
 						<Trans>
 							@{connection.login} · cloud workspaces commit, push and open pull
@@ -92,6 +97,7 @@ function GithubConnectionRow() {
 					disabled={
 						connect.isPending ||
 						status.isPending ||
+						loadFailed ||
 						status.data?.available === false
 					}
 					onClick={() => connect.mutate()}

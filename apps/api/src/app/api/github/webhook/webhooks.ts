@@ -1,14 +1,24 @@
 import type { EmitterWebhookEvent } from "@octokit/webhooks";
 import { Webhooks } from "@octokit/webhooks";
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import {
+	cloudWorkspacePullRequests,
+	cloudWorkspaceRepositories,
+	cloudWorkspaces,
 	githubInstallations,
 	githubPullRequests,
 	githubRepositories,
 } from "@superset/db/schema";
+import { queueRulesReapply } from "@superset/trpc/lib/sandbox";
+import { nudge } from "@superset/trpc/realtime";
 import { and, eq } from "drizzle-orm";
 
 import { env } from "@/env";
+import { mergeCheckRun, type StoredCheck } from "./utils/mergeCheckRun";
+import {
+	upsertPullRequestQuery,
+	type WebhookPullRequest,
+} from "./utils/upsertPullRequestQuery";
 
 export const webhooks = new Webhooks({ secret: env.GH_WEBHOOK_SECRET });
 
@@ -50,12 +60,16 @@ webhooks.on(
 			"[github/webhook] Installation unsuspended:",
 			payload.installation.id,
 		);
-		await db
+		const installations = await db
 			.update(githubInstallations)
 			.set({ suspended: false, suspendedAt: null })
 			.where(
 				eq(githubInstallations.installationId, String(payload.installation.id)),
-			);
+			)
+			.returning({ organizationId: githubInstallations.organizationId });
+		for (const { organizationId } of installations) {
+			await queueRulesReapply({ organizationId });
+		}
 	},
 );
 
@@ -126,70 +140,50 @@ webhooks.on(
 	},
 );
 
-function upsertPullRequest(
+async function nudgeCloudWorkspacesShowing(
 	repo: { id: string; organizationId: string },
-	pr: {
-		number: number;
-		node_id: string;
-		head: { ref: string; sha: string };
-		base: { ref: string };
-		title: string;
-		html_url: string;
-		user: { login?: string; avatar_url?: string } | null;
-		state: string;
-		draft?: boolean;
-		additions?: number;
-		deletions?: number;
-		changed_files?: number;
-		merged_at: string | null;
-		closed_at: string | null;
-		updated_at: string;
-	},
+	pullRequest: { number: number; headBranch: string },
 ) {
-	const upstreamUpdatedAt = new Date(pr.updated_at);
-	return db
-		.insert(githubPullRequests)
-		.values({
-			repositoryId: repo.id,
-			organizationId: repo.organizationId,
-			prNumber: pr.number,
-			nodeId: pr.node_id,
-			headBranch: pr.head.ref,
-			headSha: pr.head.sha,
-			baseBranch: pr.base.ref,
-			title: pr.title,
-			url: pr.html_url,
-			authorLogin: pr.user?.login ?? "unknown",
-			authorAvatarUrl: pr.user?.avatar_url ?? null,
-			state: pr.state,
-			isDraft: pr.draft ?? false,
-			additions: pr.additions ?? 0,
-			deletions: pr.deletions ?? 0,
-			changedFiles: pr.changed_files ?? 0,
-			checksStatus: "none",
-			mergedAt: pr.merged_at ? new Date(pr.merged_at) : null,
-			closedAt: pr.closed_at ? new Date(pr.closed_at) : null,
-			updatedAt: upstreamUpdatedAt,
-		})
-		.onConflictDoUpdate({
-			target: [githubPullRequests.repositoryId, githubPullRequests.prNumber],
-			set: {
-				organizationId: repo.organizationId,
-				headBranch: pr.head.ref,
-				headSha: pr.head.sha,
-				baseBranch: pr.base.ref,
-				title: pr.title,
-				state: pr.state,
-				isDraft: pr.draft ?? false,
-				additions: pr.additions ?? 0,
-				deletions: pr.deletions ?? 0,
-				changedFiles: pr.changed_files ?? 0,
-				mergedAt: pr.merged_at ? new Date(pr.merged_at) : null,
-				closedAt: pr.closed_at ? new Date(pr.closed_at) : null,
-				lastSyncedAt: new Date(),
-				updatedAt: upstreamUpdatedAt,
-			},
-		});
+	const [linked, onBranch] = await Promise.all([
+		db
+			.select({ id: cloudWorkspacePullRequests.cloudWorkspaceId })
+			.from(cloudWorkspacePullRequests)
+			.where(
+				and(
+					eq(cloudWorkspacePullRequests.repositoryId, repo.id),
+					eq(cloudWorkspacePullRequests.prNumber, pullRequest.number),
+				),
+			)
+			.limit(1),
+		db
+			.select({ id: cloudWorkspaces.id })
+			.from(cloudWorkspaceRepositories)
+			.innerJoin(
+				cloudWorkspaces,
+				eq(cloudWorkspaceRepositories.cloudWorkspaceId, cloudWorkspaces.id),
+			)
+			.where(
+				and(
+					eq(cloudWorkspaceRepositories.repositoryId, repo.id),
+					eq(cloudWorkspaces.branch, pullRequest.headBranch),
+				),
+			)
+			.limit(1),
+	]);
+	if (linked.length > 0 || onBranch.length > 0) {
+		nudge(repo.organizationId, "pull_requests");
+	}
+}
+
+async function upsertPullRequest(
+	repo: { id: string; organizationId: string },
+	pr: WebhookPullRequest,
+) {
+	await upsertPullRequestQuery(db, repo, pr);
+	await nudgeCloudWorkspacesShowing(repo, {
+		number: pr.number,
+		headBranch: pr.head.ref,
+	});
 }
 
 webhooks.on(
@@ -288,37 +282,20 @@ webhooks.on(
 			`${repository.full_name}#${pr.number}`,
 		);
 
-		const result = await db
+		await upsertPullRequestQuery(db, repo, pr);
+		await db
 			.update(githubPullRequests)
-			.set({
-				reviewDecision,
-				lastSyncedAt: new Date(),
-				updatedAt: new Date(pr.updated_at),
-			})
+			.set({ reviewDecision, lastSyncedAt: new Date() })
 			.where(
 				and(
 					eq(githubPullRequests.repositoryId, repo.id),
 					eq(githubPullRequests.prNumber, pr.number),
 				),
-			)
-			.returning({ id: githubPullRequests.id });
-
-		if (result.length === 0) {
-			console.log(
-				`[github/webhook] PR not found for review, upserting:`,
-				`${repository.full_name}#${pr.number}`,
 			);
-			await upsertPullRequest(repo, pr);
-			await db
-				.update(githubPullRequests)
-				.set({ reviewDecision })
-				.where(
-					and(
-						eq(githubPullRequests.repositoryId, repo.id),
-						eq(githubPullRequests.prNumber, pr.number),
-					),
-				);
-		}
+		await nudgeCloudWorkspacesShowing(repo, {
+			number: pr.number,
+			headBranch: pr.head.ref,
+		});
 	},
 );
 
@@ -343,73 +320,49 @@ webhooks.on(
 		}
 
 		for (const pr of checkRun.pull_requests) {
-			const [currentPr] = await db
-				.select()
-				.from(githubPullRequests)
-				.where(
-					and(
-						eq(githubPullRequests.repositoryId, repo.id),
-						eq(githubPullRequests.prNumber, pr.number),
-					),
-				)
-				.limit(1);
-
-			if (!currentPr) continue;
-
-			const currentChecks =
-				(currentPr.checks as Array<{
-					name: string;
-					status: string;
-					conclusion: string | null;
-					detailsUrl?: string;
-				}>) ?? [];
-
-			const newCheck = {
-				name: checkRun.name,
-				status: checkRun.status,
-				conclusion: checkRun.conclusion,
-				detailsUrl: checkRun.details_url ?? undefined,
-			};
-
-			const checkIndex = currentChecks.findIndex(
-				(c) => c.name === checkRun.name,
-			);
-
-			if (checkIndex >= 0) {
-				currentChecks[checkIndex] = newCheck;
-			} else {
-				currentChecks.push(newCheck);
-			}
-
-			const hasFailure = currentChecks.some(
-				(c) =>
-					c.conclusion === "failure" ||
-					c.conclusion === "timed_out" ||
-					c.conclusion === "action_required",
-			);
-			const hasPending = currentChecks.some((c) => c.status !== "completed");
-
-			const checksStatus = hasFailure
-				? "failure"
-				: hasPending
-					? "pending"
-					: currentChecks.length > 0
-						? "success"
-						: "none";
-
 			console.log(
 				`[github/webhook] Check ${checkRun.status}/${checkRun.conclusion}:`,
 				`${repository.full_name}#${pr.number} - ${checkRun.name}`,
 			);
+			const updated = await dbWs.transaction(async (tx) => {
+				const [currentPr] = await tx
+					.select({
+						id: githubPullRequests.id,
+						prNumber: githubPullRequests.prNumber,
+						headBranch: githubPullRequests.headBranch,
+						checks: githubPullRequests.checks,
+					})
+					.from(githubPullRequests)
+					.where(
+						and(
+							eq(githubPullRequests.repositoryId, repo.id),
+							eq(githubPullRequests.prNumber, pr.number),
+						),
+					)
+					.limit(1)
+					.for("update");
 
-			await db
-				.update(githubPullRequests)
-				.set({
-					checks: currentChecks,
-					checksStatus,
-					lastSyncedAt: new Date(),
-				})
-				.where(eq(githubPullRequests.id, currentPr.id));
+				if (!currentPr) return null;
+
+				const { checks, checksStatus, changed } = mergeCheckRun(
+					(currentPr.checks as StoredCheck[] | null) ?? [],
+					checkRun,
+				);
+				if (!changed) return null;
+
+				await tx
+					.update(githubPullRequests)
+					.set({ checks, checksStatus, lastSyncedAt: new Date() })
+					.where(eq(githubPullRequests.id, currentPr.id));
+				return currentPr;
+			});
+
+			if (!updated) continue;
+
+			await nudgeCloudWorkspacesShowing(repo, {
+				number: updated.prNumber,
+				headBranch: updated.headBranch,
+			});
 		}
 	},
 );

@@ -1,16 +1,21 @@
-import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/terminal-session-handoff";
+import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
+import { terminalColorsSchema } from "@superset/shared/terminal-colors";
 import { normalizeTerminalTitle } from "@superset/shared/terminal-title-scanner";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getSupervisor, waitForDaemonReady } from "../../../daemon";
 import { terminalSessions, workspaces } from "../../../db/schema";
+import { PaneLayoutBridgeClient } from "../../../runtime/pane-layout-bridge/pane-layout-bridge-client";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import {
 	createTerminalSessionInternal,
 	disposeSessionAndWait,
 	disposeSessionsByWorkspaceId,
 	disposeSessionsByWorktreePath,
+	getPendingTerminalWorkspaceId,
 	listLiveTerminalSessions,
+	listSavedTerminalNames,
 	parseThemeType,
 	renameTerminalSession,
 	sessionHasRunningProcess,
@@ -19,8 +24,10 @@ import {
 	writeFramedInputToSession,
 	writeInputToSession,
 } from "../../../terminal/terminal";
+import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, router } from "../../index";
+import { closeTerminalPanes } from "./close-terminal-panes";
 import { toTerminalSessionError } from "./errors";
 
 export const createSessionInputSchema = z.object({
@@ -36,8 +43,10 @@ export const createSessionInputSchema = z.object({
 		.transform((value) => (value ? value : undefined)),
 	cwd: z.string().optional(),
 	themeType: z.string().optional(),
+	colors: terminalColorsSchema.optional(),
 	cols: z.number().int().positive().optional(),
 	rows: z.number().int().positive().optional(),
+	trackCommandCompletion: z.boolean().optional().default(false),
 });
 
 async function createTerminalSessionFromInput({
@@ -52,12 +61,15 @@ async function createTerminalSessionFromInput({
 		terminalId,
 		workspaceId: input.workspaceId,
 		themeType: parseThemeType(input.themeType),
+		colors: input.colors,
 		db: ctx.db,
 		eventBus: ctx.eventBus,
 		initialCommand: input.initialCommand,
 		cwd: input.cwd,
 		cols: input.cols,
 		rows: input.rows,
+		trackCommandCompletion: input.trackCommandCompletion,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {
@@ -141,6 +153,9 @@ export const terminalRouter = router({
 			sessions: await listLiveTerminalSessions(ctx.db, {
 				workspaceId: input?.workspaceId,
 			}),
+			savedNames: listSavedTerminalNames(ctx.db, {
+				workspaceId: input?.workspaceId,
+			}),
 		})),
 
 	hasRunningProcess: protectedProcedure
@@ -150,8 +165,11 @@ export const terminalRouter = router({
 				workspaceId: z.string(),
 			}),
 		)
-		.query(({ input }) => ({
-			running: sessionHasRunningProcess(input.terminalId, input.workspaceId),
+		.query(async ({ input }) => ({
+			running: await sessionHasRunningProcess(
+				input.terminalId,
+				input.workspaceId,
+			),
 		})),
 
 	writeInput: protectedProcedure
@@ -187,11 +205,18 @@ export const terminalRouter = router({
 				}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const result = await writeFramedInputToSession({
-				...input,
-				db: ctx.db,
-				eventBus: ctx.eventBus,
-			});
+			const message = { ...input, db: ctx.db, eventBus: ctx.eventBus };
+			const binding = ctx.terminalAgentStore.getChatOrTerminalAgent(
+				input.terminalId,
+			);
+			const result =
+				binding && binding.endedAt === undefined
+					? await sendToAgent({
+							...message,
+							terminalAgentStore: ctx.terminalAgentStore,
+							chatRuntime: () => ctx.runtime.chat?.(),
+						})
+					: await writeFramedInputToSession(message);
 			if ("error" in result) {
 				throw toTerminalSessionError(result);
 			}
@@ -298,6 +323,7 @@ export const terminalRouter = router({
 			z.object({
 				terminalId: z.string(),
 				workspaceId: z.string(),
+				closePanes: z.boolean().default(false),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -311,6 +337,29 @@ export const terminalRouter = router({
 					message: "Workspace not found",
 				});
 			}
+
+			const pendingWorkspaceId = getPendingTerminalWorkspaceId(
+				input.terminalId,
+			);
+			if (pendingWorkspaceId && pendingWorkspaceId !== input.workspaceId) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Terminal session does not belong to this workspace",
+				});
+			}
+
+			const now = Date.now();
+			ctx.db
+				.insert(terminalSessions)
+				.values({
+					id: input.terminalId,
+					originWorkspaceId: input.workspaceId,
+					status: "disposed",
+					createdAt: now,
+					disposeRequestedAt: now,
+				})
+				.onConflictDoNothing()
+				.run();
 
 			const session = ctx.db.query.terminalSessions
 				.findFirst({ where: eq(terminalSessions.id, input.terminalId) })
@@ -336,6 +385,19 @@ export const terminalRouter = router({
 			// killed session at the next pane mount.
 			ctx.terminalAgentStore.markTerminalDisposed(input.terminalId);
 			await disposeSessionAndWait(input.terminalId, ctx.db);
+			if (input.closePanes && ctx.browserBridge) {
+				const bridge = new PaneLayoutBridgeClient(ctx.browserBridge);
+				await closeTerminalPanes(
+					(request) => bridge.apply(request),
+					input.workspaceId,
+					input.terminalId,
+				).catch((error) => {
+					console.warn("[terminal] could not close the terminal's panes", {
+						terminalId: input.terminalId,
+						error,
+					});
+				});
+			}
 			return { terminalId: input.terminalId, status: "disposed" as const };
 		}),
 
