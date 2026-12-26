@@ -14,6 +14,7 @@ import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import {
 	extractPaneIds,
+	getTerminalRuntimeId,
 	type PaneLifecycleRow,
 } from "renderer/routes/_authenticated/components/utils/paneLifecycleRows";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
@@ -264,13 +265,6 @@ function ensureSidebarWorkspaceRecord(
 		paneLayout: createEmptyPaneLayout(),
 		rightSidebarOpen: false,
 	});
-}
-
-function getTerminalRuntimeId(pane: Pane<unknown>): string | null {
-	if (pane.kind !== "terminal") return null;
-	if (!pane.data || typeof pane.data !== "object") return null;
-	const data = pane.data as { terminalId?: unknown };
-	return typeof data.terminalId === "string" ? data.terminalId : null;
 }
 
 function getBrowserRuntimeId(pane: Pane<unknown>): string | null {
