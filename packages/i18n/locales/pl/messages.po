@@ -24988,8 +24988,14 @@ msgstr "Worktree są usuwane z dysku; obszary robocze na checkoucie projektu są
 msgid "Would you like to reassign it?"
 msgstr "Czy przypisać ponownie?"
 
+msgid "Wrap code blocks"
+msgstr "Zawijaj bloki kodu"
+
 msgid "Wrap lines"
 msgstr "Zawijaj wiersze"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Zawijaj długie wiersze w blokach kodu na czacie zamiast przewijać je w bok. Przycisk Zawijaj wiersze w bloku kodu także zmienia to ustawienie."
 
 msgid "Write a comment"
 msgstr "Napisz komentarz"

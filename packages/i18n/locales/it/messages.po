@@ -24988,8 +24988,14 @@ msgstr "I worktree vengono rimossi dal disco; i workspace sul checkout del proge
 msgid "Would you like to reassign it?"
 msgstr "Vuoi riassegnarla?"
 
+msgid "Wrap code blocks"
+msgstr "A capo automatico nei blocchi di codice"
+
 msgid "Wrap lines"
 msgstr "A capo automatico"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Manda a capo le righe lunghe nei blocchi di codice della chat invece di scorrere lateralmente. Anche il pulsante A capo automatico di un blocco di codice modifica questa impostazione."
 
 msgid "Write a comment"
 msgstr "Scrivi un commento"

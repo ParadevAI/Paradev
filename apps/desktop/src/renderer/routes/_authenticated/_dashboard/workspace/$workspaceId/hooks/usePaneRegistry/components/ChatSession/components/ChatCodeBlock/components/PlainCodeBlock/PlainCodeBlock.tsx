@@ -1,6 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
-import { useState } from "react";
+import {
+	useSetWrapCodeBlocks,
+	useWrapCodeBlocks,
+} from "renderer/stores/markdown-preferences";
 import { CopyButton } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
 import type { Fence } from "../../utils/fencedCode";
@@ -17,7 +20,8 @@ export function PlainCodeBlock({
 	text: string;
 }) {
 	const { t } = useLingui();
-	const [wrap, setWrap] = useState(false);
+	const wrap = useWrapCodeBlocks();
+	const setWrap = useSetWrapCodeBlocks();
 	return (
 		<div
 			className={cn("mb-2 overflow-hidden", CODE_CARD_CLASSNAME)}

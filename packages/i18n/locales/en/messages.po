@@ -24988,8 +24988,14 @@ msgstr "Worktrees are removed from disk; workspaces on the project's checkout on
 msgid "Would you like to reassign it?"
 msgstr "Would you like to reassign it?"
 
+msgid "Wrap code blocks"
+msgstr "Wrap code blocks"
+
 msgid "Wrap lines"
 msgstr "Wrap lines"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
 
 msgid "Write a comment"
 msgstr "Write a comment"

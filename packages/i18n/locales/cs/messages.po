@@ -24988,8 +24988,14 @@ msgstr "Worktree se odstraní z disku; pracovní prostory na checkoutu projektu 
 msgid "Would you like to reassign it?"
 msgstr "Chcete zkratku přiřadit znovu?"
 
+msgid "Wrap code blocks"
+msgstr "Zalamovat bloky kódu"
+
 msgid "Wrap lines"
 msgstr "Zalamovat řádky"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Dlouhé řádky v blocích kódu v chatu se zalomí místo posouvání do strany. Toto nastavení mění také tlačítko Zalamovat řádky u bloku kódu."
 
 msgid "Write a comment"
 msgstr "Napsat komentář"

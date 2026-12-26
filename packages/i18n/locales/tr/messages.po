@@ -24988,8 +24988,14 @@ msgstr "Worktree'ler diskten kaldırılır; projenin checkout'undaki çalışma 
 msgid "Would you like to reassign it?"
 msgstr "Yeniden atamak ister misiniz?"
 
+msgid "Wrap code blocks"
+msgstr "Kod bloklarında satırları kaydır"
+
 msgid "Wrap lines"
 msgstr "Satırları kaydır"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Sohbetteki kod bloklarında uzun satırlar, yatay kaydırma yerine bir alt satırda devam eder. Bir kod bloğundaki Satırları kaydır düğmesi de bu ayarı değiştirir."
 
 msgid "Write a comment"
 msgstr "Yorum yaz"

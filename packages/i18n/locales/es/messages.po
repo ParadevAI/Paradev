@@ -24988,8 +24988,14 @@ msgstr "Los worktrees se eliminan del disco; los espacios de trabajo en el check
 msgid "Would you like to reassign it?"
 msgstr "¿Quieres reasignarlo?"
 
+msgid "Wrap code blocks"
+msgstr "Ajustar bloques de código"
+
 msgid "Wrap lines"
 msgstr "Ajustar líneas"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Ajusta las líneas largas en los bloques de código del chat en lugar de desplazarse hacia los lados. El botón Ajustar líneas de un bloque de código también cambia este ajuste."
 
 msgid "Write a comment"
 msgstr "Escribir un comentario"

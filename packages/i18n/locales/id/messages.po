@@ -24988,8 +24988,14 @@ msgstr "Worktree dihapus dari disk; workspace di checkout proyek hanya ditutup. 
 msgid "Would you like to reassign it?"
 msgstr "Ingin menetapkannya ulang?"
 
+msgid "Wrap code blocks"
+msgstr "Bungkus blok kode"
+
 msgid "Wrap lines"
 msgstr "Bungkus baris"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Bungkus baris panjang di blok kode chat alih-alih menggulir ke samping. Tombol Bungkus baris pada blok kode juga mengubah pengaturan ini."
 
 msgid "Write a comment"
 msgstr "Tulis komentar"

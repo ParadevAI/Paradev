@@ -24988,8 +24988,14 @@ msgstr "Worktrees worden van de schijf verwijderd; werkruimtes op de checkout va
 msgid "Would you like to reassign it?"
 msgstr "Wil je hem opnieuw toewijzen?"
 
+msgid "Wrap code blocks"
+msgstr "Codeblokken afbreken"
+
 msgid "Wrap lines"
 msgstr "Regels afbreken"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "Lange regels in codeblokken in de chat afbreken in plaats van horizontaal te scrollen. De knop Regels afbreken op een codeblok wijzigt deze instelling ook."
 
 msgid "Write a comment"
 msgstr "Schrijf een reactie"

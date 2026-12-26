@@ -24988,8 +24988,14 @@ msgstr "worktree는 디스크에서 제거되며, 프로젝트 체크아웃에 �
 msgid "Would you like to reassign it?"
 msgstr "다시 지정할까요?"
 
+msgid "Wrap code blocks"
+msgstr "코드 블록 줄 바꿈"
+
 msgid "Wrap lines"
 msgstr "줄 바꿈"
+
+msgid "Wrap long lines in chat code blocks instead of scrolling sideways. The Wrap lines button on a code block also changes this setting."
+msgstr "채팅 코드 블록의 긴 줄을 가로로 스크롤하지 않고 줄 바꿈합니다. 코드 블록의 줄 바꿈 버튼으로도 이 설정이 바뀝니다."
 
 msgid "Write a comment"
 msgstr "댓글 작성"
