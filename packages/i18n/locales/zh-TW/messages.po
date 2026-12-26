@@ -11760,6 +11760,9 @@ msgstr "跳轉到檔案"
 msgid "Jump to user message {position}"
 msgstr "跳轉到使用者訊息{position}"
 
+msgid "Jump to your last message"
+msgstr "跳至你的上一則訊息"
+
 msgid "Just ask"
 msgstr "直接問就行"
 

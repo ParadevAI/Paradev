@@ -11760,6 +11760,9 @@ msgstr "Jump to file"
 msgid "Jump to user message {position}"
 msgstr "Jump to user message {position}"
 
+msgid "Jump to your last message"
+msgstr "Jump to your last message"
+
 msgid "Just ask"
 msgstr "Just ask"
 

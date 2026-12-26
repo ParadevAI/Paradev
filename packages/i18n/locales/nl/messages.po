@@ -11760,6 +11760,9 @@ msgstr "Naar bestand springen"
 msgid "Jump to user message {position}"
 msgstr "Naar gebruikersbericht {position}"
 
+msgid "Jump to your last message"
+msgstr "Naar je laatste bericht springen"
+
 msgid "Just ask"
 msgstr "Vraag het gewoon"
 

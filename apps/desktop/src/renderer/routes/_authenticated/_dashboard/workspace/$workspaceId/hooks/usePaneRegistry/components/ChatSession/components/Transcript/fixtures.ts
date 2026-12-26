@@ -696,6 +696,17 @@ export function longChat(turns = 130): ChatScript {
 	return chat;
 }
 
+/** One prompt with a reply of `messages` rows, so the prompt leaves the mounted window. */
+export function longReplyChat(messages = 60): ChatScript {
+	const chat = shortChat();
+	chat.turn();
+	chat.user("Audit the spacing of every settings card.");
+	for (let index = 1; index <= messages; index++) {
+		chat.agent(`Card ${index} keeps the 12 px gap.`);
+	}
+	return chat;
+}
+
 /** Long text, one unbroken path, and empty optional fields in every row kind. */
 export function stressChat(): ChatScript {
 	const chat = new ChatScript({ status: "idle", harness: "claude" });
