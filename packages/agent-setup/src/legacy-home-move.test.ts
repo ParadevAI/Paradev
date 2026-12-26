@@ -140,22 +140,20 @@ describe("moveLegacyAppHome", () => {
 		unrelated.kill();
 	});
 
-	it("links Claude account folders kept in hidden dirs under home", () => {
+	it("moves Claude account folders kept in hidden dirs under home", () => {
 		write(path.join(superset(), "local.db"), "data");
+		const projects = path.join(home, ".claude-work", "projects");
 		const oldName = claudeProjectDirName(
 			path.join(superset(), "worktrees", "app", "main"),
 		);
-		mkdirSync(path.join(home, ".claude-work", "projects", oldName), {
-			recursive: true,
-		});
+		mkdirSync(path.join(projects, oldName), { recursive: true });
 
 		expect(moveLegacyAppHome({}).move).toBe("moved");
 		const newName = claudeProjectDirName(
 			path.join(paradev(), "worktrees", "app", "main"),
 		);
-		expect(
-			readlinkSync(path.join(home, ".claude-work", "projects", newName)),
-		).toBe(oldName);
+		expect(lstatSync(path.join(projects, newName)).isDirectory()).toBe(true);
+		expect(readlinkSync(path.join(projects, oldName))).toBe(newName);
 	});
 
 	it("leaves a custom home alone", () => {
