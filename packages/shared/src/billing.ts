@@ -260,6 +260,8 @@ export interface PlanFamily {
 	overagePerGbHour: number | null;
 	pack: GbHourPack | null;
 	environments: number | null;
+	/** Absent in a catalog cached before seats granted environments. */
+	environmentsPerSeat?: number | null;
 	maxSeats: number | null;
 	/** Absent in a catalog cached before plans carried machine sizes. */
 	largestMachineSize?: MachineSize;
@@ -399,9 +401,9 @@ function catalogWorkspaceDriveGb(plan: AutumnCatalogPlan): number | null {
 	);
 }
 
-function environmentLimit(plan: AutumnCatalogPlan): number | null {
+function environmentLimit(plan: AutumnCatalogPlan | null): number | null {
 	return positiveNumber(
-		plan.items.find((item) => item.featureId === "environments")?.included,
+		plan?.items.find((item) => item.featureId === "environments")?.included,
 	);
 }
 
@@ -627,9 +629,14 @@ export function planCatalogFromAutumn(
 			family.gbMinutesPerSeat === null ? null : family.gbMinutesPerSeat / 60;
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
+		family.environmentsPerSeat ??= environmentLimit(
+			seatLicensePlan(plan, plans),
+		);
 		family.environments ??=
 			environmentLimit(plan) ??
-			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
+			(family.gbMinutesPerSeat === null || family.environmentsPerSeat !== null
+				? null
+				: DEFAULT_ENVIRONMENT_LIMIT);
 		family.largestMachineSize ??= largestMachineSize(plan);
 		family.workspaceDriveGb ??= catalogWorkspaceDriveGb(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);

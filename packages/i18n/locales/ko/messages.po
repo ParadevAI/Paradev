@@ -1053,6 +1053,9 @@ msgstr "GitHub 스타 {count}개"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}개의 호스트가 이 앱보다 오래된 호스트 서비스를 실행 중입니다"
 
+msgid "{count} per seat"
+msgstr "좌석당 {count}개"
+
 msgid "{count} selected"
 msgstr "{count}개 선택됨"
 

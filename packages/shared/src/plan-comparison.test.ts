@@ -110,6 +110,19 @@ describe("comparisonValue", () => {
 		]);
 	});
 
+	test("environments granted by seats say so", () => {
+		const catalog = [
+			{ ...family("team", 60, 1200, null), environmentsPerSeat: 10 },
+			family("ultra", 200, 4000, 10),
+		];
+		expect(rowValues("cloudEnvironments", catalog)).toEqual([
+			null,
+			"10 per seat",
+			"10",
+			expect.objectContaining({ message: "Custom" }),
+		]);
+	});
+
 	test("the members row reads each plan's cap, and falls back when a plan has none", () => {
 		const catalog = [
 			family("pro", 20, null, null, 5),

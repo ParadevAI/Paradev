@@ -57,6 +57,8 @@ const CUSTOM = msg({ message: "Custom" });
 
 const MEMBERS_UP_TO = msg({ message: "Up to {count}", context: "members" });
 
+const PER_SEAT = msg({ message: "{count} per seat" });
+
 const PACK_PRICE = msg({ message: "{price} per GB-hour" });
 
 const MACHINE_SPEC = msg({ message: "{vcpuCount} vCPU · {memory} GB" });
@@ -299,7 +301,14 @@ export function familyComparisonValues(
 					? i18n._(UNLIMITED)
 					: i18n._({ ...MEMBERS_UP_TO, values: { count: whole(memberCap) } }),
 		gbHours: gbHoursPerSeat ? whole(gbHoursPerSeat) : null,
-		environments: family.environments ? whole(family.environments) : null,
+		environments: family.environmentsPerSeat
+			? i18n._({
+					...PER_SEAT,
+					values: { count: whole(family.environmentsPerSeat) },
+				})
+			: family.environments
+				? whole(family.environments)
+				: null,
 		largestMachine: largest
 			? i18n._({
 					...MACHINE_SPEC,

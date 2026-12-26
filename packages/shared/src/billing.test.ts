@@ -323,6 +323,19 @@ describe("planCatalogFromAutumn", () => {
 		expect(lineup[0]?.environments).toBe(DEFAULT_ENVIRONMENT_LIMIT);
 	});
 
+	test("environments on the seat license are a per-seat grant, not the default limit", () => {
+		const seat = seatLicense("team_seat", 60, "month", 72000);
+		const [team] = planCatalogFromAutumn([
+			{
+				...seat,
+				items: [...seat.items, { featureId: "environments", included: 10 }],
+			},
+			parentPlan("team", "team_seat", { self_serve: true, family: "team" }),
+		]);
+		expect(team?.environmentsPerSeat).toBe(10);
+		expect(team?.environments).toBeNull();
+	});
+
 	test("a family takes its member cap from any of its plans", () => {
 		const [pro, ultra] = lineup;
 		expect(pro?.maxSeats).toBe(5);

@@ -1053,6 +1053,9 @@ msgstr "{count} gwiazdek GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hostów działa na starszej usłudze hosta niż ta aplikacja"
 
+msgid "{count} per seat"
+msgstr "{count} na miejsce"
+
 msgid "{count} selected"
 msgstr "Wybrano: {count}"
 

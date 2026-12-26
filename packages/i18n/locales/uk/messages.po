@@ -1047,6 +1047,9 @@ msgstr "Зірок на GitHub: {count}"
 msgid "{count} hosts run an older host service than this app"
 msgstr "Хостів зі старішою службою хоста, ніж у цього застосунку: {count}"
 
+msgid "{count} per seat"
+msgstr "{count} на місце"
+
 msgid "{count} selected"
 msgstr "Вибрано: {count}"
 

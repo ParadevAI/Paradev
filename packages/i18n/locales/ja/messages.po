@@ -1053,6 +1053,9 @@ msgstr "GitHubスター{count}件"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}台のホストがこのアプリより古いホストサービスを実行しています"
 
+msgid "{count} per seat"
+msgstr "1席あたり{count}"
+
 msgid "{count} selected"
 msgstr "{count}件を選択中"
 
