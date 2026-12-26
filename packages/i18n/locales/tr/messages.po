@@ -15467,29 +15467,56 @@ msgstr "Terminali aç"
 msgid "Open Terminal Script 1"
 msgstr "1. terminal betiğini aç"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "1. terminal betiğini bölünmüş bölmede aç"
+
 msgid "Open Terminal Script 2"
 msgstr "2. terminal betiğini aç"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "2. terminal betiğini bölünmüş bölmede aç"
 
 msgid "Open Terminal Script 3"
 msgstr "3. terminal betiğini aç"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "3. terminal betiğini bölünmüş bölmede aç"
+
 msgid "Open Terminal Script 4"
 msgstr "4. terminal betiğini aç"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "4. terminal betiğini bölünmüş bölmede aç"
 
 msgid "Open Terminal Script 5"
 msgstr "5. terminal betiğini aç"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "5. terminal betiğini bölünmüş bölmede aç"
+
 msgid "Open Terminal Script 6"
 msgstr "6. terminal betiğini aç"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "6. terminal betiğini bölünmüş bölmede aç"
 
 msgid "Open Terminal Script 7"
 msgstr "7. terminal betiğini aç"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "7. terminal betiğini bölünmüş bölmede aç"
+
 msgid "Open Terminal Script 8"
 msgstr "8. terminal betiğini aç"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "8. terminal betiğini bölünmüş bölmede aç"
+
 msgid "Open Terminal Script 9"
 msgstr "9. terminal betiğini aç"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "9. terminal betiğini bölünmüş bölmede aç"
 
 msgid "Open terminals and prompt agents"
 msgstr "Terminal açabilir ve ajanlara komut verebilir"
@@ -18839,6 +18866,9 @@ msgstr "Çalıştırma geçmişi"
 
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"
+
+msgid "Run in split pane"
+msgstr "Bölünmüş bölmede çalıştır"
 
 msgid "Run in Workspace"
 msgstr "Çalışma alanında çalıştır"

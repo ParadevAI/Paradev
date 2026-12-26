@@ -15467,29 +15467,56 @@ msgstr "Terminal openen"
 msgid "Open Terminal Script 1"
 msgstr "Terminalscript 1 openen"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Terminalscript 1 openen in gesplitst paneel"
+
 msgid "Open Terminal Script 2"
 msgstr "Terminalscript 2 openen"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Terminalscript 2 openen in gesplitst paneel"
 
 msgid "Open Terminal Script 3"
 msgstr "Terminalscript 3 openen"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Terminalscript 3 openen in gesplitst paneel"
+
 msgid "Open Terminal Script 4"
 msgstr "Terminalscript 4 openen"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Terminalscript 4 openen in gesplitst paneel"
 
 msgid "Open Terminal Script 5"
 msgstr "Terminalscript 5 openen"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Terminalscript 5 openen in gesplitst paneel"
+
 msgid "Open Terminal Script 6"
 msgstr "Terminalscript 6 openen"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Terminalscript 6 openen in gesplitst paneel"
 
 msgid "Open Terminal Script 7"
 msgstr "Terminalscript 7 openen"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Terminalscript 7 openen in gesplitst paneel"
+
 msgid "Open Terminal Script 8"
 msgstr "Terminalscript 8 openen"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Terminalscript 8 openen in gesplitst paneel"
+
 msgid "Open Terminal Script 9"
 msgstr "Terminalscript 9 openen"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Terminalscript 9 openen in gesplitst paneel"
 
 msgid "Open terminals and prompt agents"
 msgstr "Terminals openen en agents prompts geven"
@@ -18839,6 +18866,9 @@ msgstr "Uitvoeringsgeschiedenis"
 
 msgid "Run History"
 msgstr "Uitvoeringsgeschiedenis"
+
+msgid "Run in split pane"
+msgstr "Uitvoeren in gesplitst paneel"
 
 msgid "Run in Workspace"
 msgstr "Uitvoeren in werkruimte"

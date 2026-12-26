@@ -15467,29 +15467,56 @@ msgstr "Открыть терминал"
 msgid "Open Terminal Script 1"
 msgstr "Открыть скрипт терминала 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Открыть скрипт терминала 1 в разделённой панели"
+
 msgid "Open Terminal Script 2"
 msgstr "Открыть скрипт терминала 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Открыть скрипт терминала 2 в разделённой панели"
 
 msgid "Open Terminal Script 3"
 msgstr "Открыть скрипт терминала 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Открыть скрипт терминала 3 в разделённой панели"
+
 msgid "Open Terminal Script 4"
 msgstr "Открыть скрипт терминала 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Открыть скрипт терминала 4 в разделённой панели"
 
 msgid "Open Terminal Script 5"
 msgstr "Открыть скрипт терминала 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Открыть скрипт терминала 5 в разделённой панели"
+
 msgid "Open Terminal Script 6"
 msgstr "Открыть скрипт терминала 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Открыть скрипт терминала 6 в разделённой панели"
 
 msgid "Open Terminal Script 7"
 msgstr "Открыть скрипт терминала 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Открыть скрипт терминала 7 в разделённой панели"
+
 msgid "Open Terminal Script 8"
 msgstr "Открыть скрипт терминала 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Открыть скрипт терминала 8 в разделённой панели"
+
 msgid "Open Terminal Script 9"
 msgstr "Открыть скрипт терминала 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Открыть скрипт терминала 9 в разделённой панели"
 
 msgid "Open terminals and prompt agents"
 msgstr "Открывать терминалы и давать задания агентам"
@@ -18839,6 +18866,9 @@ msgstr "История запусков"
 
 msgid "Run History"
 msgstr "История запусков"
+
+msgid "Run in split pane"
+msgstr "Запустить в разделённой панели"
 
 msgid "Run in Workspace"
 msgstr "Запустить в рабочей области"

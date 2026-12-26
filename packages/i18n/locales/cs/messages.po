@@ -15467,29 +15467,56 @@ msgstr "Otevřít terminál"
 msgid "Open Terminal Script 1"
 msgstr "Otevřít terminálový skript 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Otevřít terminálový skript 1 v rozděleném panelu"
+
 msgid "Open Terminal Script 2"
 msgstr "Otevřít terminálový skript 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Otevřít terminálový skript 2 v rozděleném panelu"
 
 msgid "Open Terminal Script 3"
 msgstr "Otevřít terminálový skript 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Otevřít terminálový skript 3 v rozděleném panelu"
+
 msgid "Open Terminal Script 4"
 msgstr "Otevřít terminálový skript 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Otevřít terminálový skript 4 v rozděleném panelu"
 
 msgid "Open Terminal Script 5"
 msgstr "Otevřít terminálový skript 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Otevřít terminálový skript 5 v rozděleném panelu"
+
 msgid "Open Terminal Script 6"
 msgstr "Otevřít terminálový skript 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Otevřít terminálový skript 6 v rozděleném panelu"
 
 msgid "Open Terminal Script 7"
 msgstr "Otevřít terminálový skript 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Otevřít terminálový skript 7 v rozděleném panelu"
+
 msgid "Open Terminal Script 8"
 msgstr "Otevřít terminálový skript 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Otevřít terminálový skript 8 v rozděleném panelu"
+
 msgid "Open Terminal Script 9"
 msgstr "Otevřít terminálový skript 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Otevřít terminálový skript 9 v rozděleném panelu"
 
 msgid "Open terminals and prompt agents"
 msgstr "Otevírat terminály a zadávat prompty agentům"
@@ -18839,6 +18866,9 @@ msgstr "Historie běhů"
 
 msgid "Run History"
 msgstr "Historie běhů"
+
+msgid "Run in split pane"
+msgstr "Spustit v rozděleném panelu"
 
 msgid "Run in Workspace"
 msgstr "Spustit v pracovním prostoru"

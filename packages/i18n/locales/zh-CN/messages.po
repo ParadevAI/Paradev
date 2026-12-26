@@ -15467,29 +15467,56 @@ msgstr "打开终端"
 msgid "Open Terminal Script 1"
 msgstr "打开终端脚本1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本1"
+
 msgid "Open Terminal Script 2"
 msgstr "打开终端脚本2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本2"
 
 msgid "Open Terminal Script 3"
 msgstr "打开终端脚本3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本3"
+
 msgid "Open Terminal Script 4"
 msgstr "打开终端脚本4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本4"
 
 msgid "Open Terminal Script 5"
 msgstr "打开终端脚本5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本5"
+
 msgid "Open Terminal Script 6"
 msgstr "打开终端脚本6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本6"
 
 msgid "Open Terminal Script 7"
 msgstr "打开终端脚本7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本7"
+
 msgid "Open Terminal Script 8"
 msgstr "打开终端脚本8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本8"
+
 msgid "Open Terminal Script 9"
 msgstr "打开终端脚本9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "在分屏窗格中打开终端脚本9"
 
 msgid "Open terminals and prompt agents"
 msgstr "打开终端并向智能体发出指令"
@@ -18839,6 +18866,9 @@ msgstr "运行历史"
 
 msgid "Run History"
 msgstr "运行历史"
+
+msgid "Run in split pane"
+msgstr "在分屏窗格中运行"
 
 msgid "Run in Workspace"
 msgstr "在工作区中运行"

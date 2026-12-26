@@ -15461,29 +15461,56 @@ msgstr "Відкрити термінал"
 msgid "Open Terminal Script 1"
 msgstr "Відкрити скрипт термінала 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Відкрити скрипт термінала 1 на розділеній панелі"
+
 msgid "Open Terminal Script 2"
 msgstr "Відкрити скрипт термінала 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Відкрити скрипт термінала 2 на розділеній панелі"
 
 msgid "Open Terminal Script 3"
 msgstr "Відкрити скрипт термінала 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Відкрити скрипт термінала 3 на розділеній панелі"
+
 msgid "Open Terminal Script 4"
 msgstr "Відкрити скрипт термінала 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Відкрити скрипт термінала 4 на розділеній панелі"
 
 msgid "Open Terminal Script 5"
 msgstr "Відкрити скрипт термінала 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Відкрити скрипт термінала 5 на розділеній панелі"
+
 msgid "Open Terminal Script 6"
 msgstr "Відкрити скрипт термінала 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Відкрити скрипт термінала 6 на розділеній панелі"
 
 msgid "Open Terminal Script 7"
 msgstr "Відкрити скрипт термінала 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Відкрити скрипт термінала 7 на розділеній панелі"
+
 msgid "Open Terminal Script 8"
 msgstr "Відкрити скрипт термінала 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Відкрити скрипт термінала 8 на розділеній панелі"
+
 msgid "Open Terminal Script 9"
 msgstr "Відкрити скрипт термінала 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Відкрити скрипт термінала 9 на розділеній панелі"
 
 msgid "Open terminals and prompt agents"
 msgstr "Відкривати термінали й надсилати промпти агентам"
@@ -18833,6 +18860,9 @@ msgstr "Історія запусків"
 
 msgid "Run History"
 msgstr "Історія запусків"
+
+msgid "Run in split pane"
+msgstr "Запустити на розділеній панелі"
 
 msgid "Run in Workspace"
 msgstr "Запустити в робочому просторі"

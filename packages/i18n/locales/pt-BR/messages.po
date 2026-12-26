@@ -15467,29 +15467,56 @@ msgstr "Abrir terminal"
 msgid "Open Terminal Script 1"
 msgstr "Abrir o script de terminal 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Abrir o script de terminal 1 em painel dividido"
+
 msgid "Open Terminal Script 2"
 msgstr "Abrir o script de terminal 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Abrir o script de terminal 2 em painel dividido"
 
 msgid "Open Terminal Script 3"
 msgstr "Abrir o script de terminal 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Abrir o script de terminal 3 em painel dividido"
+
 msgid "Open Terminal Script 4"
 msgstr "Abrir o script de terminal 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Abrir o script de terminal 4 em painel dividido"
 
 msgid "Open Terminal Script 5"
 msgstr "Abrir o script de terminal 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Abrir o script de terminal 5 em painel dividido"
+
 msgid "Open Terminal Script 6"
 msgstr "Abrir o script de terminal 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Abrir o script de terminal 6 em painel dividido"
 
 msgid "Open Terminal Script 7"
 msgstr "Abrir o script de terminal 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Abrir o script de terminal 7 em painel dividido"
+
 msgid "Open Terminal Script 8"
 msgstr "Abrir o script de terminal 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Abrir o script de terminal 8 em painel dividido"
+
 msgid "Open Terminal Script 9"
 msgstr "Abrir o script de terminal 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Abrir o script de terminal 9 em painel dividido"
 
 msgid "Open terminals and prompt agents"
 msgstr "Abrir terminais e dar instruções aos agentes"
@@ -18839,6 +18866,9 @@ msgstr "Histórico de execuções"
 
 msgid "Run History"
 msgstr "Histórico de execuções"
+
+msgid "Run in split pane"
+msgstr "Executar em painel dividido"
 
 msgid "Run in Workspace"
 msgstr "Executar na área de trabalho"

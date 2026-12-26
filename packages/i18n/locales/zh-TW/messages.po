@@ -15467,29 +15467,56 @@ msgstr "開啟終端"
 msgid "Open Terminal Script 1"
 msgstr "開啟終端指令碼1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼1"
+
 msgid "Open Terminal Script 2"
 msgstr "開啟終端指令碼2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼2"
 
 msgid "Open Terminal Script 3"
 msgstr "開啟終端指令碼3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼3"
+
 msgid "Open Terminal Script 4"
 msgstr "開啟終端指令碼4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼4"
 
 msgid "Open Terminal Script 5"
 msgstr "開啟終端指令碼5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼5"
+
 msgid "Open Terminal Script 6"
 msgstr "開啟終端指令碼6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼6"
 
 msgid "Open Terminal Script 7"
 msgstr "開啟終端指令碼7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼7"
+
 msgid "Open Terminal Script 8"
 msgstr "開啟終端指令碼8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼8"
+
 msgid "Open Terminal Script 9"
 msgstr "開啟終端指令碼9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "在分屏窗格中開啟終端指令碼9"
 
 msgid "Open terminals and prompt agents"
 msgstr "開啟終端機並向代理程式下達指令"
@@ -18839,6 +18866,9 @@ msgstr "執行歷史"
 
 msgid "Run History"
 msgstr "執行歷史"
+
+msgid "Run in split pane"
+msgstr "在分屏窗格中執行"
 
 msgid "Run in Workspace"
 msgstr "在工作區中執行"

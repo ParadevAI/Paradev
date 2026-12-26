@@ -15467,29 +15467,56 @@ msgstr "Apri il terminale"
 msgid "Open Terminal Script 1"
 msgstr "Apri lo script del terminale 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Apri lo script del terminale 1 in un pannello diviso"
+
 msgid "Open Terminal Script 2"
 msgstr "Apri lo script del terminale 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Apri lo script del terminale 2 in un pannello diviso"
 
 msgid "Open Terminal Script 3"
 msgstr "Apri lo script del terminale 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Apri lo script del terminale 3 in un pannello diviso"
+
 msgid "Open Terminal Script 4"
 msgstr "Apri lo script del terminale 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Apri lo script del terminale 4 in un pannello diviso"
 
 msgid "Open Terminal Script 5"
 msgstr "Apri lo script del terminale 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Apri lo script del terminale 5 in un pannello diviso"
+
 msgid "Open Terminal Script 6"
 msgstr "Apri lo script del terminale 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Apri lo script del terminale 6 in un pannello diviso"
 
 msgid "Open Terminal Script 7"
 msgstr "Apri lo script del terminale 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Apri lo script del terminale 7 in un pannello diviso"
+
 msgid "Open Terminal Script 8"
 msgstr "Apri lo script del terminale 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Apri lo script del terminale 8 in un pannello diviso"
+
 msgid "Open Terminal Script 9"
 msgstr "Apri lo script del terminale 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Apri lo script del terminale 9 in un pannello diviso"
 
 msgid "Open terminals and prompt agents"
 msgstr "Aprire terminali e dare istruzioni agli agenti"
@@ -18839,6 +18866,9 @@ msgstr "Cronologia esecuzioni"
 
 msgid "Run History"
 msgstr "Cronologia esecuzioni"
+
+msgid "Run in split pane"
+msgstr "Esegui in un pannello diviso"
 
 msgid "Run in Workspace"
 msgstr "Esegui nel workspace"

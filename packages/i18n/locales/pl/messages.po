@@ -15467,29 +15467,56 @@ msgstr "Otwórz terminal"
 msgid "Open Terminal Script 1"
 msgstr "Otwórz skrypt terminala 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Otwórz skrypt terminala 1 w podzielonym panelu"
+
 msgid "Open Terminal Script 2"
 msgstr "Otwórz skrypt terminala 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Otwórz skrypt terminala 2 w podzielonym panelu"
 
 msgid "Open Terminal Script 3"
 msgstr "Otwórz skrypt terminala 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Otwórz skrypt terminala 3 w podzielonym panelu"
+
 msgid "Open Terminal Script 4"
 msgstr "Otwórz skrypt terminala 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Otwórz skrypt terminala 4 w podzielonym panelu"
 
 msgid "Open Terminal Script 5"
 msgstr "Otwórz skrypt terminala 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Otwórz skrypt terminala 5 w podzielonym panelu"
+
 msgid "Open Terminal Script 6"
 msgstr "Otwórz skrypt terminala 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Otwórz skrypt terminala 6 w podzielonym panelu"
 
 msgid "Open Terminal Script 7"
 msgstr "Otwórz skrypt terminala 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Otwórz skrypt terminala 7 w podzielonym panelu"
+
 msgid "Open Terminal Script 8"
 msgstr "Otwórz skrypt terminala 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Otwórz skrypt terminala 8 w podzielonym panelu"
+
 msgid "Open Terminal Script 9"
 msgstr "Otwórz skrypt terminala 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Otwórz skrypt terminala 9 w podzielonym panelu"
 
 msgid "Open terminals and prompt agents"
 msgstr "Otwieranie terminali i wydawanie poleceń agentom"
@@ -18839,6 +18866,9 @@ msgstr "Historia uruchomień"
 
 msgid "Run History"
 msgstr "Historia uruchomień"
+
+msgid "Run in split pane"
+msgstr "Uruchom w podzielonym panelu"
 
 msgid "Run in Workspace"
 msgstr "Uruchom w obszarze roboczym"
