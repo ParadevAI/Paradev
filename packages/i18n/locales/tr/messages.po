@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {Bu host'ta # sonuç} other {Bu host'ta # sonuç}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# sonuç} other {# sonuç}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Hesap silinsin mi?"
 msgid "Delete agent"
 msgstr "Ajanı sil"
 
-msgid "Delete all…"
-msgstr "Tümünü sil…"
-
 msgid "Delete anyway"
 msgstr "Yine de sil"
 
@@ -11872,6 +11870,9 @@ msgstr "Büyük"
 msgid "Largest machine"
 msgstr "En büyük makine"
 
+msgid "Last 24 hours"
+msgstr "Son 24 saat"
+
 msgid "Last 3 months"
 msgstr "Son 3 ay"
 
@@ -11911,6 +11912,9 @@ msgstr "Her ayın son günü"
 
 msgid "Last day of each month at {time}"
 msgstr "Her ayın son günü saat {time}"
+
+msgid "Last hour"
+msgstr "Son bir saat"
 
 msgid "Last run"
 msgstr "Son çalıştırma"
@@ -14797,6 +14801,9 @@ msgstr "çevrimdışı, son görülme {0}"
 
 msgid "OK"
 msgstr "Tamam"
+
+msgid "Older than 30 days"
+msgstr "30 günden eski"
 
 msgid "On"
 msgstr "Açık"
@@ -18555,6 +18562,9 @@ msgstr "Sohbet oturumu sürdürülüyor"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} sn içinde devam edilecek"
+
+msgid "Retention expired"
+msgstr "Saklama süresi doldu"
 
 msgid "Retry"
 msgstr "Yeniden dene"

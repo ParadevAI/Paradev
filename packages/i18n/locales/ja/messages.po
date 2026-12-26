@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {このホストで#件} other {このホストで#件}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {#件の結果} other {#件の結果}}"
 
@@ -7626,9 +7627,6 @@ msgstr "アカウントを削除しますか?"
 msgid "Delete agent"
 msgstr "エージェントを削除"
 
-msgid "Delete all…"
-msgstr "すべて削除…"
-
 msgid "Delete anyway"
 msgstr "それでも削除"
 
@@ -11872,6 +11870,9 @@ msgstr "大"
 msgid "Largest machine"
 msgstr "最大マシン"
 
+msgid "Last 24 hours"
+msgstr "過去24時間"
+
 msgid "Last 3 months"
 msgstr "直近3か月"
 
@@ -11911,6 +11912,9 @@ msgstr "毎月末日"
 
 msgid "Last day of each month at {time}"
 msgstr "毎月末日 {time}"
+
+msgid "Last hour"
+msgstr "過去1時間"
 
 msgid "Last run"
 msgstr "最終実行"
@@ -14797,6 +14801,9 @@ msgstr "オフライン、最終確認 {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "30日より前"
 
 msgid "On"
 msgstr "オン"
@@ -18555,6 +18562,9 @@ msgstr "チャットセッションを再開中"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds}秒後に再開します"
+
+msgid "Retention expired"
+msgstr "保存期間終了"
 
 msgid "Retry"
 msgstr "再試行"

@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {此主机上#个结果} other {此主机上#个结果}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {#个结果} other {#个结果}}"
 
@@ -7626,9 +7627,6 @@ msgstr "删除账户？"
 msgid "Delete agent"
 msgstr "删除智能体"
 
-msgid "Delete all…"
-msgstr "全部删除…"
-
 msgid "Delete anyway"
 msgstr "仍然删除"
 
@@ -11872,6 +11870,9 @@ msgstr "大型"
 msgid "Largest machine"
 msgstr "最大机器"
 
+msgid "Last 24 hours"
+msgstr "过去 24 小时"
+
 msgid "Last 3 months"
 msgstr "最近3个月"
 
@@ -11911,6 +11912,9 @@ msgstr "每月最后一天"
 
 msgid "Last day of each month at {time}"
 msgstr "每月最后一天{time}"
+
+msgid "Last hour"
+msgstr "过去 1 小时"
 
 msgid "Last run"
 msgstr "上次运行"
@@ -14797,6 +14801,9 @@ msgstr "离线，上次在线 {0}"
 
 msgid "OK"
 msgstr "确定"
+
+msgid "Older than 30 days"
+msgstr "超过 30 天"
 
 msgid "On"
 msgstr "开启"
@@ -18555,6 +18562,9 @@ msgstr "正在恢复聊天会话"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒后继续"
+
+msgid "Retention expired"
+msgstr "保留期已过"
 
 msgid "Retry"
 msgstr "重试"

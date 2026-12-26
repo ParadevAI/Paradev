@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { TRPCError } from "@trpc/server";
-import { writeAuth } from "./write-auth";
+import { translateDiskFull } from "./translate-disk-full";
 
 function errnoError(code: string): NodeJS.ErrnoException {
-	return Object.assign(new Error(`${code}: token file write failed`), {
+	return Object.assign(new Error(`${code}: write failed`), {
 		code,
 	});
 }
@@ -17,14 +17,14 @@ async function rejectionOf(run: () => Promise<unknown>): Promise<unknown> {
 	throw new Error("expected the write to reject");
 }
 
-describe("writeAuth", () => {
+describe("translateDiskFull", () => {
 	test("passes a successful write through", async () => {
-		expect(await writeAuth(async () => "saved")).toBe("saved");
+		expect(await translateDiskFull(async () => "saved")).toBe("saved");
 	});
 
 	test("a full disk is the user's environment, not a bug", async () => {
 		const error = await rejectionOf(() =>
-			writeAuth(() => Promise.reject(errnoError("ENOSPC"))),
+			translateDiskFull(() => Promise.reject(errnoError("ENOSPC"))),
 		);
 
 		expect(error).toBeInstanceOf(TRPCError);
@@ -35,7 +35,7 @@ describe("writeAuth", () => {
 		const locked = errnoError("ELOCKED");
 
 		expect(
-			await rejectionOf(() => writeAuth(() => Promise.reject(locked))),
+			await rejectionOf(() => translateDiskFull(() => Promise.reject(locked))),
 		).toBe(locked);
 	});
 
@@ -43,7 +43,9 @@ describe("writeAuth", () => {
 		const exhausted = new Error("Organization membership revision exhausted");
 
 		expect(
-			await rejectionOf(() => writeAuth(() => Promise.reject(exhausted))),
+			await rejectionOf(() =>
+				translateDiskFull(() => Promise.reject(exhausted)),
+			),
 		).toBe(exhausted);
 	});
 });

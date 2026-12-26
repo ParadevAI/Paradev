@@ -7,6 +7,7 @@ import {
 	deriveBoardColumn,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { compareWorkspacesBy } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
+import { WorkspacesEmptyState } from "../WorkspacesEmptyState";
 import { WorkspacesBoardColumn } from "./components/WorkspacesBoardColumn";
 import { getVisibleBoardColumns } from "./utils/getVisibleBoardColumns";
 
@@ -33,11 +34,7 @@ export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 		return map;
 	}, [workspaces, orderBy]);
 
-	const isEmpty = workspaces.length === 0;
-	if (isEmpty && !isReady) {
-		// Cache-first rule: only a settled source may claim emptiness.
-		return null;
-	}
+	if (workspaces.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
 	const visibleColumns = getVisibleBoardColumns(
 		(column) => byColumn.get(column)?.length ?? 0,

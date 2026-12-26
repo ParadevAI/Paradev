@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# kết quả trên host này} other {# kết quả trên host này}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# kết quả} other {# kết quả}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Xóa tài khoản?"
 msgid "Delete agent"
 msgstr "Xóa agent"
 
-msgid "Delete all…"
-msgstr "Xóa tất cả…"
-
 msgid "Delete anyway"
 msgstr "Vẫn xóa"
 
@@ -11872,6 +11870,9 @@ msgstr "Lớn"
 msgid "Largest machine"
 msgstr "Máy lớn nhất"
 
+msgid "Last 24 hours"
+msgstr "24 giờ qua"
+
 msgid "Last 3 months"
 msgstr "3 tháng qua"
 
@@ -11911,6 +11912,9 @@ msgstr "Ngày cuối mỗi tháng"
 
 msgid "Last day of each month at {time}"
 msgstr "Ngày cuối mỗi tháng lúc {time}"
+
+msgid "Last hour"
+msgstr "1 giờ qua"
 
 msgid "Last run"
 msgstr "Chạy lần cuối"
@@ -14797,6 +14801,9 @@ msgstr "ngoại tuyến, thấy lần cuối {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Hơn 30 ngày trước"
 
 msgid "On"
 msgstr "Bật"
@@ -18555,6 +18562,9 @@ msgstr "Đang tiếp tục phiên chat"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Tiếp tục sau {resumeSeconds} giây"
+
+msgid "Retention expired"
+msgstr "Đã hết thời hạn lưu giữ"
 
 msgid "Retry"
 msgstr "Thử lại"

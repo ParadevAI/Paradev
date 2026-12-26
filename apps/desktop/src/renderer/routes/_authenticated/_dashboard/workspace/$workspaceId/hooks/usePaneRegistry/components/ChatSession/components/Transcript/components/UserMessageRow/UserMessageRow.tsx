@@ -17,7 +17,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { ChevronRight, Pencil, Zap } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
 	attachmentDisplayName,
@@ -86,8 +86,7 @@ export function UserMessageRow({
 		text,
 		elements?.length ? elements : textElementsFromText(text, commands),
 	);
-	const textRef = useRef<HTMLDivElement>(null);
-	const oneLine = useFitsOneLine(textRef);
+	const [textRef, oneLine] = useFitsOneLine();
 	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
