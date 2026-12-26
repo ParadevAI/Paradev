@@ -44,11 +44,12 @@ export function RunningTasksChip({
 			}),
 		);
 	};
-	const openWork = ({ taskId }: AgentWork) => {
-		if (!onOpen) return;
-		setOpen(false);
-		onOpen(taskId);
-	};
+	const openWork =
+		onOpen &&
+		(({ taskId }: AgentWork) => {
+			setOpen(false);
+			onOpen(taskId);
+		});
 	return (
 		<Popover onOpenChange={setOpen} open={open}>
 			<PopoverTrigger asChild>
