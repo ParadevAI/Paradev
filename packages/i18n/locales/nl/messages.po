@@ -22453,6 +22453,9 @@ msgstr "De werkruimte werd niet gereed."
 msgid "The workspace is not ready yet. Try again."
 msgstr "De werkruimte is nog niet klaar. Probeer het opnieuw."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "De werkruimte wordt nog aangemaakt. Probeer het opnieuw wanneer hij klaar is."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "De werkruimte is mogelijk toch aangemaakt. Dit scherm opent hem zodra hij verschijnt."
 

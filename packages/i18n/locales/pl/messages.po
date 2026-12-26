@@ -22453,6 +22453,9 @@ msgstr "Obszar roboczy nie stał się gotowy."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Obszar roboczy nie jest jeszcze gotowy. Spróbuj ponownie."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Obszar roboczy jest nadal tworzony. Spróbuj ponownie, gdy będzie gotowy."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Obszar roboczy mógł mimo to zostać utworzony. Ten ekran otworzy go, gdy się pojawi."
 

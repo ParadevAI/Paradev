@@ -22453,6 +22453,9 @@ msgstr "워크스페이스가 준비되지 않았습니다."
 msgid "The workspace is not ready yet. Try again."
 msgstr "워크스페이스가 아직 준비되지 않았습니다. 다시 시도하세요."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "워크스페이스를 아직 만드는 중입니다. 준비되면 다시 시도하세요."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 이 화면에서 열립니다."
 
