@@ -28,6 +28,7 @@ import {
 	chatLaunchTarget,
 	continuationTarget,
 	continueAgent,
+	storedChatConfig,
 	validateAgentEffortSelection,
 	validateAgentForkSelection,
 	validateAgentLaunchOptions,
@@ -955,6 +956,37 @@ describe("validateAgentLaunchOptions", () => {
 			validateAgentLaunchOptions(db, { agent: "claude", mode: "auto" }),
 		).toThrow("Claude does not support a launch mode override");
 	});
+
+	it("accepts a chat permission mode for a custom agent running claude", () => {
+		const db = createTestDb();
+		const customId = "00000000-0000-0000-0000-0000000000c9";
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: customId,
+				presetId: "custom",
+				label: "Claude (settings)",
+				command: "claude --settings ~/.config/commandclaude/settings.json",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 0,
+			})
+			.run();
+		expect(() =>
+			validateAgentLaunchOptions(db, {
+				agent: customId,
+				mode: "plan",
+				surface: "chat",
+			}),
+		).not.toThrow();
+		expect(() =>
+			validateAgentLaunchOptions(db, {
+				agent: customId,
+				mode: "plan",
+			}),
+		).toThrow("Claude (settings) does not support a launch mode override");
+	});
 });
 
 describe("validateChatLaunchOptions", () => {
@@ -1330,6 +1362,14 @@ describe("continuationTarget", () => {
 			attachments: [],
 		});
 		expect(chat("00000000-0000-0000-0000-0000000000c3")).toBeNull();
+
+		// Args apply to terminal launches only, so they don't detach a stored chat from its account.
+		expect(
+			storedChatConfig(db, {
+				harness: "claude-acp",
+				agentConfigId: "00000000-0000-0000-0000-0000000000c1",
+			}).keeps,
+		).toBe(true);
 	});
 
 	// A hook-recorded binding carries only the binary's builtin id, while a

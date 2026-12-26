@@ -2,6 +2,7 @@ import {
 	type AgentModelCatalog,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
+	resolveChatLaunchPresetId,
 } from "@superset/shared/agent-models";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -14,6 +15,7 @@ type Agent = {
 	id: string;
 	presetId?: string;
 	launchPresetId?: string;
+	chatPresetId?: string;
 	command?: string;
 	/** Overrides the hook's surface for an agent that launches elsewhere. */
 	surface?: Surface;
@@ -26,16 +28,21 @@ type Catalog = AgentModelCatalog & {
 	load: () => void;
 };
 
-function bundledCatalog(agent: Agent): AgentModelCatalog {
+function bundledCatalog(agent: Agent, surface: Surface): AgentModelCatalog {
+	const presetId =
+		surface === "chat"
+			? (agent.chatPresetId ??
+				resolveChatLaunchPresetId(
+					agent.presetId ?? agent.id,
+					agent.command ?? agent.presetId ?? agent.id,
+				))
+			: (agent.launchPresetId ??
+				resolveAgentLaunchPresetId(
+					agent.presetId ?? agent.id,
+					agent.command ?? agent.presetId ?? agent.id,
+				));
 	return {
-		models:
-			getAgentModelSupport(
-				agent.launchPresetId ??
-					resolveAgentLaunchPresetId(
-						agent.presetId ?? agent.id,
-						agent.command ?? agent.presetId ?? agent.id,
-					),
-			)?.models ?? [],
+		models: getAgentModelSupport(presetId)?.models ?? [],
 		availability: "unknown",
 	};
 }
@@ -93,7 +100,7 @@ export function useAgentModelCatalog(
 			return [
 				agent.id,
 				{
-					...(query?.data ?? bundledCatalog(agent)),
+					...(query?.data ?? bundledCatalog(agent, agent.surface ?? surface)),
 					loading: query?.isFetching ?? false,
 					settled: query?.isFetched ?? false,
 					key: JSON.stringify(queryKey(agent)),

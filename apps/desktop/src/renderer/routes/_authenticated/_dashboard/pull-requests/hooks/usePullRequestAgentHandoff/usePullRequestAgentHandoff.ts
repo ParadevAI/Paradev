@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
+import { resolveChatLaunchPresetId } from "@superset/shared/agent-models";
 import { toast } from "@superset/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
@@ -73,7 +73,7 @@ export function usePullRequestAgentHandoff(
 				return { opened: "existing" as const };
 			}
 			const openAsChat = await resolveOpenAsChat(
-				resolveAgentLaunchPresetId(agent.presetId, agent.command),
+				resolveChatLaunchPresetId(agent.presetId, agent.command, agent.args),
 			);
 			const { completed } = submitWorkspaceCreate({
 				hostId: target.hostId,
