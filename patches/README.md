@@ -894,3 +894,16 @@ of the installed client and checks that an earlier waiter resolves on the reconn
 version. If it is, delete the patch, this section and the test. If not, `bun patch
 @vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
 `bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.
+
+## @shadcn/react (`@shadcn%2Freact@<version>.patch`)
+
+**Why:** #11515. `MessageScroller` with `autoScroll` resumes following whenever a scroll event lands within `scrollEdgeThreshold` (24px) of the end. A wheel step smaller than the threshold releases follow mode and then the same scroll event arms it again, so the next streamed line pulls the reader back to the bottom. Upstream `shadcn-ui/ui#12550` and `#12021` describe the same re-arming; 0.3.1 behaves the same as 0.2.1.
+
+**What it changes** (`dist/message-scroller/index.js`):
+
+- `commitScrollState` only returns to following-bottom from free-scrolling when the viewport moved down (`D`), not whenever it is merely within the threshold.
+- `userScrollIntent` receives the wheel, touch and key event. While following-bottom, a wheel event with `deltaY > 0` no longer releases follow mode, so scrolling down at the bottom keeps following the stream. In the other modes (free-scrolling, settling-jump, anchored-to-message) the wheel still releases as before. An upward wheel or key still releases following-bottom, and the reader can resume following by scrolling down into the end zone.
+
+**Guard test:** `packages/chat-ui/src/components/MessageScroller/shadcn-react-scroll-patch.test.ts`.
+
+**Regenerating after a version bump:** check whether upstream fixed the re-arming (the issue is fixed when a small upward wheel keeps the viewport in place while content is appended). If not, `bun patch @shadcn/react`, make the same edits in `dist/message-scroller/index.js`, `bun patch --commit 'node_modules/@shadcn/react'`, then `bun test packages/chat-ui/src/components/MessageScroller/shadcn-react-scroll-patch.test.ts`.
