@@ -20,7 +20,7 @@ export function createPostHogConfig(
 		defaults: "2025-11-30",
 		capture_pageview: false,
 		capture_pageleave: false,
-		capture_exceptions: telemetryEnabled,
+		capture_exceptions: false,
 		person_profiles: "always",
 		persistence: "localStorage",
 		debug: false,
