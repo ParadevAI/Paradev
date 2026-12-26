@@ -900,8 +900,8 @@ version. If it is, delete the patch, this section and the test. If not, `bun pat
 **Why:** DESKTOP-2D2. `createLineAccumulator`, which `httpBatchStreamLink` uses to read
 every batch response, appends each network chunk to the unfinished line and splits the whole
 line again. The cost is quadratic in the length of the line, and each split needs a new
-contiguous copy of it. Large host-service responses that overlap run the renderer out of heap
-address space, and it crashes.
+contiguous copy of it. Large responses, above all when they overlap, can run the renderer out
+of heap address space. The crash reports stop on this split.
 
 **What it changes** (`createLineAccumulator` in both `dist/resolveResponse-*` bundles): split
 only the new chunk. This is the upstream code from 11.36.11.
