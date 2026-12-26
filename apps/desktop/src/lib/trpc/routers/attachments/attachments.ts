@@ -15,6 +15,7 @@ import { ensureWorkspaceAttachmentsDir } from "@superset/shared/workspace-attach
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
+import { translateDiskFull } from "../utils/translate-disk-full";
 
 const MAX_NAME_ATTEMPTS = 50;
 
@@ -140,6 +141,8 @@ export const createAttachmentsRouter = () => {
 					items: z.array(itemSchema).min(1).max(MAX_ATTACHMENTS),
 				}),
 			)
-			.mutation(({ input }) => writeAttachmentsIntoWorktree(input)),
+			.mutation(({ input }) =>
+				translateDiskFull(() => writeAttachmentsIntoWorktree(input)),
+			),
 	});
 };

@@ -1,8 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
-// Token writes create a lock directory next to the token file, which is where
-// a full disk surfaces. That is the user's environment, not a bug.
-export async function writeAuth<Result>(
+// A full disk is the user's environment, not a bug.
+export async function translateDiskFull<Result>(
 	operation: () => Promise<Result>,
 ): Promise<Result> {
 	try {
