@@ -414,6 +414,16 @@ const DEFAULT_LINK_TIER_MAP: LinkTierMap = {
 	metaShift: "external",
 };
 
+const DEFAULT_FILE_LINKS: LinkTierMap = {
+	plain: "pane",
+	shift: null,
+	meta: "pane",
+	metaShift: "external",
+};
+
+// Before version 2, a null plain tier on fileLinks meant "open in pane".
+const FILE_LINKS_VERSION = 2;
+
 const DEFAULT_URL_LINKS: LinkTierMap = {
 	plain: null,
 	shift: "newTab",
@@ -514,7 +524,8 @@ const persistedSidebarProjectHostFilterSchema =
 
 export const userPreferencesSchema = z.object({
 	id: z.literal("preferences"),
-	fileLinks: linkTierMapSchema.default(DEFAULT_LINK_TIER_MAP),
+	fileLinks: linkTierMapSchema.default(DEFAULT_FILE_LINKS),
+	fileLinksVersion: z.number().default(FILE_LINKS_VERSION),
 	urlLinks: linkTierMapSchema.default(DEFAULT_URL_LINKS),
 	sidebarFileLinks: linkTierMapSchema.default(DEFAULT_SIDEBAR_FILE_LINKS),
 	folderLinks: folderTierMapSchema.default(DEFAULT_FOLDER_LINKS),
@@ -561,7 +572,8 @@ export const V2_USER_PREFERENCES_ID = "preferences" as const;
 
 export const DEFAULT_V2_USER_PREFERENCES: UserPreferencesRow = {
 	id: V2_USER_PREFERENCES_ID,
-	fileLinks: DEFAULT_LINK_TIER_MAP,
+	fileLinks: DEFAULT_FILE_LINKS,
+	fileLinksVersion: FILE_LINKS_VERSION,
 	urlLinks: DEFAULT_URL_LINKS,
 	sidebarFileLinks: DEFAULT_SIDEBAR_FILE_LINKS,
 	folderLinks: DEFAULT_FOLDER_LINKS,
@@ -660,10 +672,19 @@ export function healUserPreferences(raw: unknown): UserPreferencesRow {
 		r.urlLinks &&
 		isCompleteLinkTierMap(r.urlLinks) &&
 		isSameLinkTierMap(r.urlLinks, DEFAULT_LINK_TIER_MAP);
+	const fileLinks = {
+		...DEFAULT_V2_USER_PREFERENCES.fileLinks,
+		...r.fileLinks,
+	};
+	const isUnversionedPlainFileLink =
+		(r.fileLinksVersion ?? 1) < FILE_LINKS_VERSION && fileLinks.plain === null;
 	return {
 		...DEFAULT_V2_USER_PREFERENCES,
 		...r,
-		fileLinks: { ...DEFAULT_V2_USER_PREFERENCES.fileLinks, ...r.fileLinks },
+		fileLinks: isUnversionedPlainFileLink
+			? { ...fileLinks, plain: "pane" }
+			: fileLinks,
+		fileLinksVersion: FILE_LINKS_VERSION,
 		urlLinks: shouldMigrateLegacyUrlLinks
 			? DEFAULT_V2_USER_PREFERENCES.urlLinks
 			: { ...DEFAULT_V2_USER_PREFERENCES.urlLinks, ...r.urlLinks },

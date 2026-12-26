@@ -8,10 +8,7 @@ export { LinkHoverHint } from "./components/LinkHoverHint";
 export { ShadowClickHint } from "./components/ShadowClickHint";
 export { buildHint, unboundHint } from "./hint";
 export { modifierLabel } from "./modifierLabel";
-export {
-	FILE_LINK_PLAIN_DEFAULT,
-	FOLDER_LINK_PLAIN_DEFAULT,
-} from "./policies/agentOutputLinks";
+export { FOLDER_LINK_PLAIN_DEFAULT } from "./policies/agentOutputLinks";
 export {
 	buildChangesSidebarFileHint,
 	type ChangesSidebarFileIntent,
