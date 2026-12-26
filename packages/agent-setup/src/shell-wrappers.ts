@@ -219,8 +219,21 @@ rehash 2>/dev/null || true
 # superset of markers; daemons that only get restarted on protocol bumps
 # still match against their own scanner.
 # Protocol ref: https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
+# Reports the working directory to the host (OSC 7) so relative paths in output resolve against it.
+__superset_report_cwd() {
+  local LC_ALL=C _p="$PWD" _o="" _c _i
+  for (( _i=0; _i<\${#_p}; _i++ )); do
+    _c="\${_p:$_i:1}"
+    case "$_c" in
+      [a-zA-Z0-9/._~-]) _o+="$_c" ;;
+      *) _o+=$(printf '%%%02X' $(( $(printf '%d' "'$_c") & 255 ))) ;;
+    esac
+  done
+  printf "\\033]7;file://%s%s\\007" "\${HOST:-$HOSTNAME}" "$_o"
+}
 __superset_prompt_mark() {
   printf "\\033]777;superset-shell-ready\\007\\033]133;A\\007"
+  __superset_report_cwd
 }
 # Keep our hook LAST so it fires after direnv and other precmd hooks complete.
 precmd_functions=(\${precmd_functions[@]} __superset_prompt_mark)
@@ -274,8 +287,21 @@ hash -r 2>/dev/null || true
 export PS1=$'\\[\\e[1;38;2;52;211;153m\\]❯\\[\\e[0m\\] '
 # Shell readiness markers — see zsh wrapper for rationale on emitting both.
 # Protocol ref: https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
+# Reports the working directory to the host (OSC 7) so relative paths in output resolve against it.
+__superset_report_cwd() {
+  local LC_ALL=C _p="$PWD" _o="" _c _i
+  for (( _i=0; _i<\${#_p}; _i++ )); do
+    _c="\${_p:$_i:1}"
+    case "$_c" in
+      [a-zA-Z0-9/._~-]) _o+="$_c" ;;
+      *) _o+=$(printf '%%%02X' $(( $(printf '%d' "'$_c") & 255 ))) ;;
+    esac
+  done
+  printf "\\033]7;file://%s%s\\007" "\${HOST:-$HOSTNAME}" "$_o"
+}
 __superset_prompt_mark() {
   printf "\\033]777;superset-shell-ready\\007\\033]133;A\\007"
+  __superset_report_cwd
 }
 # Hook via PROMPT_COMMAND. Supports both scalar and array forms (Bash 5.1+).
 if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
@@ -343,6 +369,7 @@ export function getShellArgs(
 				`or set -gx PATH $PATH "$_superset_tools"`,
 				`function _superset_prompt_mark --on-event fish_prompt`,
 				`printf '\\033]777;superset-shell-ready\\007\\033]133;A\\007'`,
+				`printf '\\033]7;file://%s%s\\007' (hostname) (string escape --style=url -- $PWD)`,
 				`end`,
 			].join("; "),
 		];

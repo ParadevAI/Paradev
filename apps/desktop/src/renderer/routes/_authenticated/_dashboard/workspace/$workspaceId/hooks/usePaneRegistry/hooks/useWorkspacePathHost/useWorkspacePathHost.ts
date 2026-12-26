@@ -5,6 +5,7 @@ import { useRecentlyViewedFiles } from "renderer/routes/_authenticated/_dashboar
 export interface WorkspacePathHost {
 	stat: (
 		path: string,
+		terminalId?: string,
 	) => Promise<{ resolvedPath: string; isDirectory: boolean } | null>;
 	/** The file a shortened or misplaced path most plausibly means. */
 	resolveFile: (reference: string) => Promise<{ resolvedPath: string } | null>;
@@ -22,7 +23,8 @@ export function useWorkspacePathHost(workspaceId: string): WorkspacePathHost {
 	const { recentFiles } = useRecentlyViewedFiles(workspaceId);
 
 	const calls: WorkspacePathHost = {
-		stat: (path) => statPath.mutateAsync({ workspaceId, path }),
+		stat: (path, terminalId) =>
+			statPath.mutateAsync({ workspaceId, path, terminalId }),
 		resolveFile: (reference) =>
 			hostClient.filesystem.resolveFileReference.query({
 				workspaceId,
@@ -34,7 +36,7 @@ export function useWorkspacePathHost(workspaceId: string): WorkspacePathHost {
 	latest.current = calls;
 	return useMemo(
 		() => ({
-			stat: (path) => latest.current.stat(path),
+			stat: (path, terminalId) => latest.current.stat(path, terminalId),
 			resolveFile: (reference) => latest.current.resolveFile(reference),
 		}),
 		[],

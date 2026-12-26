@@ -324,3 +324,17 @@ describe("snapshot behind an alt screen", () => {
 		t.dispose();
 	});
 });
+
+describe("OSC 7 working directory", () => {
+	test("reports each local directory the shell announces", () => {
+		const seen: string[] = [];
+		const t = createModeTracker(80, 24, {
+			onCwdChange: (cwd) => seen.push(cwd),
+		});
+		t.feed(enc.encode("\x1b]7;file:///tmp/a%20b\x07"));
+		t.feed(enc.encode("\x1b]7;file://some-remote-box/home/me\x07"));
+		t.feed(enc.encode("\x1b]7;file:///tmp/c\x1b\\"));
+		expect(seen).toEqual(["/tmp/a b", "/tmp/c"]);
+		t.dispose();
+	});
+});
