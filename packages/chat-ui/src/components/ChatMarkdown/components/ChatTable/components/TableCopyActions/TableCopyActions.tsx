@@ -47,12 +47,12 @@ export function TableCopyActions({
 	};
 
 	return (
-		<div className="mt-1 flex w-fit items-stretch rounded-md border border-border text-muted-foreground text-xs">
+		<div className="mt-1 flex w-fit items-stretch text-muted-foreground/60 text-xs">
 			<button
 				aria-label={outcome === null ? markdownLabel : undefined}
 				aria-live="polite"
 				className={cn(
-					"flex items-center gap-1.5 rounded-s-md px-2 py-1 hover:bg-foreground/5 hover:text-foreground",
+					"flex items-center gap-1.5 rounded px-1.5 py-1 transition-colors hover:bg-secondary hover:text-foreground",
 					outcome === "copied" && "text-foreground",
 					outcome === "failed" && "text-destructive",
 				)}
@@ -74,10 +74,10 @@ export function TableCopyActions({
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					aria-label={menuLabel}
-					className="flex items-center rounded-e-md border-border border-s px-1.5 hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5"
+					className="flex items-center rounded px-0.5 transition-colors hover:bg-secondary hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground"
 					title={menuLabel}
 				>
-					<ChevronDown className="size-3.5" />
+					<ChevronDown className="size-3 opacity-60" />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
 					<DropdownMenuItem onSelect={() => copy("markdown")}>
