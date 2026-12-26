@@ -60,6 +60,10 @@
 			"types": "./src/posthog-privacy.ts",
 			"default": "./src/posthog-privacy.ts"
 		},
+		"./posthog-person": {
+			"types": "./src/posthog-person.ts",
+			"default": "./src/posthog-person.ts"
+		},
 		"./page-zoom": {
 			"types": "./src/page-zoom.ts",
 			"default": "./src/page-zoom.ts"

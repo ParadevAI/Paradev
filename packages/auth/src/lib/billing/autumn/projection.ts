@@ -9,6 +9,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { env } from "../../../env";
 import { stripeClient } from "../../../stripe";
+import { syncOrganizationPersonProperties } from "../../person-properties";
 import { planFromStripePrice } from "../legacy/plan-ids";
 import {
 	notifyPlanUpgraded,
@@ -173,6 +174,16 @@ async function recordFamily(
  * jobs and purge need them). Sends the started and cancelled notices.
  */
 export async function syncOrganizationSubscription(
+	organizationId: string,
+): Promise<void> {
+	try {
+		await projectOrganizationSubscription(organizationId);
+	} finally {
+		await syncOrganizationPersonProperties(organizationId);
+	}
+}
+
+async function projectOrganizationSubscription(
 	organizationId: string,
 ): Promise<void> {
 	await invalidateOrganizationBilling(organizationId);

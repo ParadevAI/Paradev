@@ -16,6 +16,7 @@ import {
 	getOrganizationBillingRecipients,
 } from "../../utils/billing";
 import { captureBillingEvent } from "../billing-analytics";
+import { syncOrganizationPersonProperties } from "../person-properties";
 import { resend } from "../resend";
 import { catalogAutumnPlans } from "./autumn/catalog";
 import { organizationForStripeCustomer } from "./autumn/customer";
@@ -380,5 +381,33 @@ export async function handleStripeBillingEvent(
 				error,
 			);
 		}
+	}
+}
+
+const PLAN_CHANGE_EVENTS = new Set([
+	"checkout.session.completed",
+	"customer.subscription.created",
+	"customer.subscription.updated",
+	"customer.subscription.deleted",
+]);
+
+/** Legacy Stripe billing only: on Autumn every plan change goes through syncOrganizationSubscription. */
+export async function syncPersonPropertiesForStripeEvent(
+	event: Stripe.Event,
+): Promise<void> {
+	if (billingUsesAutumn || !PLAN_CHANGE_EVENTS.has(event.type)) return;
+	const { customer } = event.data.object as {
+		customer?: string | { id: string } | null;
+	};
+	const customerId = typeof customer === "string" ? customer : customer?.id;
+	if (!customerId) return;
+	try {
+		const org = await db.query.organizations.findFirst({
+			where: eq(authSchema.organizations.stripeCustomerId, customerId),
+			columns: { id: true },
+		});
+		if (org) await syncOrganizationPersonProperties(org.id);
+	} catch (error) {
+		console.error("[stripe/person-properties] Failed to sync:", error);
 	}
 }
