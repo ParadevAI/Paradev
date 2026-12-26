@@ -2,7 +2,7 @@
 title: "Best IDE for Muse Code in 2026: Where to Run Meta's Coding Agent"
 description: "Where to run Meta's Muse Code in 2026: its terminal UI, headless mode for CI, Zed, and Paradev for parallel tasks in Git worktrees."
 date: 2026-10-13
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - muse-code
@@ -19,7 +19,7 @@ keywords:
 
 Muse Code is Meta's coding agent for the terminal and CI, built for the Muse Spark models. It came out of beta on August 31, 2026. It has no desktop app or editor extension of its own, so the best "IDE for Muse Code" depends on how you want to work with it: in a terminal, in CI, inside an editor, or several sessions at once on the same repository.
 
-This guide covers each option, including how to run several Muse Code tasks in parallel with Git worktrees. For several Muse Code tasks at once, Paradev runs Muse Code as a built-in agent and gives each task its own Git worktree.
+For several Muse Code tasks at once, use Paradev: it runs Muse Code as a built-in agent, gives each task its own Git worktree, and shows each diff for review. For CI and scripts, use `muse exec`. This guide covers each option.
 
 ---
 
@@ -39,9 +39,9 @@ This guide covers each option, including how to run several Muse Code tasks in p
 
 `muse` opens Muse Code's own terminal UI. It is the most complete way to use the agent: subagents run by default, up to 8 agents per tree counting the root agent, each one can get its own Muse-managed worktree, and workflows run teams of subagents in parallel or in stages. It supports MCP, hooks, and skills and plugins imported from Claude and Codex. For one task at a time, this is the place to start.
 
-### Headless `muse exec`
+### Headless `muse exec`: the choice for CI and scripts
 
-`muse exec` runs Muse Code without the UI, with JSONL output, documented exit codes, and flags for step limits and auto-approval. It is the choice for CI and scripts. `muse serve` and the TypeScript and Python SDKs let other programs drive sessions.
+`muse exec` runs Muse Code without the UI, with JSONL output, documented exit codes, and flags for step limits and auto-approval. `muse serve` and the TypeScript and Python SDKs let other programs drive sessions.
 
 ### Zed
 

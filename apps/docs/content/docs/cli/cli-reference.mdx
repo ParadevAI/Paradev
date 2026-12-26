@@ -2745,8 +2745,8 @@ Use [`automations logs`](#paradev-automations-logs-id) for run history.
 	output="Automation"
 >
 Create an automation. Pass `--rrule` for a schedule, or `--triggers` /
-`--triggers-file` for event triggers; one of them is required. Automations are a Pro feature: `create`, `run`, and
-`resume` need a Pro or Enterprise subscription on the active organization and
+`--triggers-file` for event triggers; one of them is required. Automations come with every paid plan: `create`, `run`, and
+`resume` need a Pro, Team, Ultra, or Enterprise plan on the active organization and
 fail with `Automations require the Pro plan.` otherwise. Provide `--prompt` or
 `--prompt-file`; if both are present, the inline `--prompt` value is used. A `--project` or `--workspace`
 must exist on the target host; the CLI verifies this before creating the

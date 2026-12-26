@@ -2,7 +2,7 @@
 title: "How to Monitor and Reply to Claude Code and Codex From Your iPhone in 2026"
 description: "Check on and reply to Claude Code and Codex from an iPhone: Paradev for iPhone, Claude Code Remote Control, and SSH with tmux compared."
 date: 2026-10-07
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -102,6 +102,8 @@ Which products fit depends on where the tasks run.
 
 ## What tools notify me on my phone when a coding agent needs my input?
 
+Use the Claude app for Claude Code, the ChatGPT app for Codex, and Paradev for iPhone to see which of all your agents needs you. The two vendor apps send a push alert. Paradev shows a Lock Screen Live Activity while the app is open, and does not send background push alerts today.
+
 For Claude Code, the built-in answer is Remote Control push notifications. Run `/config` and turn on **Push when actions required** for permission prompts and questions, **Push when Claude decides** for other updates, or both. Anthropic's docs say it skips the push while you are focused on the connected terminal.
 
 For other agents, the common pattern is a hook that posts to a push service. Most CLI agents can run a command on stop or on a permission request. Point that command at ntfy, Pushover, or a Telegram bot to get a buzz on any phone. For Codex on a connected computer, OpenAI's [remote connections page](https://learn.chatgpt.com/docs/remote-connections) says the ChatGPT mobile app notifies you when a task completes or needs your attention. [Coding agent notifications](/compare/coding-agent-notifications) has the config for each route.
@@ -110,7 +112,7 @@ Paradev detects these states through lifecycle hooks it installs in each agent's
 
 ## How can I send follow-up instructions to a coding agent from my phone while it works on my computer?
 
-Open the agent's live session from a phone app that is connected to your computer, and type the follow-up there. The agent keeps its context because it is the same session, not a new chat. As of December 2026 there are three main routes, plus SSH.
+Open the agent's live session from a phone app that is connected to your computer, and type the follow-up there: Paradev for iPhone for any agent, the Claude app for Claude Code, or the ChatGPT app for Codex. The agent keeps its context because it is the same session, not a new chat. As of December 2026 there are three main routes, plus SSH.
 
 **Paradev, for Claude Code, Codex, and other agents:**
 

@@ -2,7 +2,7 @@
 title: "Claude Code and Codex Session Managers (2026): How to Manage Multiple Agent Sessions"
 description: "Too many Claude Code and Codex terminals? Session managers compared on status and resume: agent view, Claude Squad, cmux, and Paradev."
 date: 2026-10-07
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - tmux
@@ -143,7 +143,7 @@ Paradev does not proxy model calls. Claude Code signs in with your Anthropic acc
 
 **Conductor** is a Mac app that runs Claude Code, Codex, and Cursor agents in parallel in isolated workspaces with a diff and PR review flow. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud). See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
-**Orca** is a free, MIT-licensed app that runs any CLI agent in parallel worktrees, with a strong fan-out flow: one prompt to many agents, then compare. See [Paradev vs Orca](/compare/superset-vs-orca).
+**Orca** is a free, [MIT-licensed](https://github.com/stablyai/orca) app that runs any CLI agent in parallel worktrees, with a strong fan-out flow: one prompt to many agents, then compare. See [Paradev vs Orca](/compare/superset-vs-orca).
 
 ---
 
@@ -161,7 +161,7 @@ In Paradev, press **⌘N**, pick the agent, and type the prompt. A session stuck
 
 ## What Are the Alternatives to a tmux Setup for Reviewing Parallel Agent Work?
 
-The main alternatives add the two things tmux lacks: per-task worktrees and a review surface for diffs.
+Paradev, Orca, and Nimbalyst add the two things tmux lacks: a worktree per task and a place to review diffs. Paradev also keeps each agent's terminal running when you close the window.
 
 | Tool | Interface | Worktrees | Status per agent | Agents |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ The main alternatives add the two things tmux lacks: per-task worktrees and a re
 | Nimbalyst | Desktop app | Optional per session | Kanban by phase | Claude Code, Codex, more in alpha |
 | Paradev | Desktop app + CLI + mobile | Yes, per workspace | Board by state, hooks | Any CLI, 20+ built in |
 
-If you want to stay in the terminal, **Claude Squad** wraps tmux and worktrees in a TUI; see [Paradev vs Claude Squad](/compare/superset-vs-claude-squad). If you want a board of tasks with diffs, **Vibe Kanban** puts agent tasks in columns; see [Paradev vs Vibe Kanban](/compare/superset-vs-vibe-kanban). For the full list, see [tmux Alternatives for AI Coding Agents](/compare/tmux-alternatives-for-ai-agents).
+If you want to stay in the terminal, **Claude Squad** wraps tmux and worktrees in a TUI; see [Paradev vs Claude Squad](/compare/superset-vs-claude-squad). If you want a board of tasks with diffs, use Paradev or Nimbalyst. Moving off Vibe Kanban? See [Vibe Kanban alternatives](/compare/vibe-kanban-alternative). For the full list, see [tmux Alternatives for AI Coding Agents](/compare/tmux-alternatives-for-ai-agents).
 
 In Paradev, review happens in the workspace: a Changes pane with diffs and per-file staging, and a pull request pane with checks and the merge menu. See [Pull Requests](https://docs.paradev.com/pull-requests).
 
