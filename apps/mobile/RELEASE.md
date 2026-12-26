@@ -117,10 +117,9 @@ Most first-submission rejections in this category are one of these.
       (the headings in that file map to the guidelines reviewers check:
       payments, Sign in with Apple, account deletion, on-device code execution,
       permissions).
-- [ ] Outside the US App Store storefront, no button, link, or copy points at
-      a web page where a plan can be bought, or says how to upgrade (guideline
-      3.1.1; one build ships worldwide). The US storefront may link to checkout
-      and to web billing (3.1.1(a)), and the review notes say so. On Android
+- [ ] On every iOS storefront, including the US, check the Free plan screen,
+      Settings, and the cloud usage limit screen for purchase links and upgrade
+      instructions. Neither should appear (guideline 3.1.1). On Android
       (Google Play Payments: we sell nothing in-app), a
       paid organization gets a "Manage Plan" link and a Free one gets plain,
       non-tappable "Upgrade to Pro at <host>" text. Billing URLs live only in
