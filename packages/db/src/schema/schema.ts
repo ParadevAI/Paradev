@@ -1325,6 +1325,8 @@ export const cloudWorkspaceBoots = pgTable(
 	{
 		id: text().primaryKey(),
 		vercelSessionId: text("vercel_session_id").unique(),
+		/** The box the session ran on; a wake can move the workspace to a new one. */
+		providerSandboxId: text("provider_sandbox_id"),
 		organizationId: uuid("organization_id").notNull(),
 		cloudWorkspaceId: uuid("cloud_workspace_id").references(
 			() => cloudWorkspaces.id,

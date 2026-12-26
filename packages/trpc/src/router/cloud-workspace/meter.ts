@@ -399,6 +399,7 @@ export async function attachBootSession(args: {
 		.update(cloudWorkspaceBoots)
 		.set({
 			vercelSessionId: session.id,
+			providerSandboxId: args.providerSandboxId,
 			startedAt: new Date(session.startedAt),
 			memoryMb: session.memoryMb,
 			vcpus: session.vcpus,
@@ -712,11 +713,10 @@ export async function settleBoot(
 				return "closed";
 			}
 		}
-		const found = workspace
-			? await findSandboxSession(
-					workspace.providerSandboxId,
-					boot.vercelSessionId,
-				)
+		const box =
+			workspace && (boot.providerSandboxId ?? workspace.providerSandboxId);
+		const found = box
+			? await findSandboxSession(box, boot.vercelSessionId)
 			: null;
 		if (!found?.session) {
 			Sentry.captureMessage(
@@ -800,7 +800,7 @@ export async function settleBoot(
 				settleLeaseUntil: null,
 			})
 			.where(eq(cloudWorkspaceBoots.id, bootId));
-		if (!workspace || !boot.cloudWorkspaceId) {
+		if (!box || !boot.cloudWorkspaceId) {
 			return renewal.allowed ? "renewed" : "stopped";
 		}
 		const scope = {
@@ -811,11 +811,11 @@ export async function settleBoot(
 		if (renewal.stopAt)
 			await scheduleUsageStop(scope, renewal.stopAt, renewal.requiredBalance);
 		if (renewal.allowed) return "renewed";
-		const stopped = await stopSandbox(workspace.providerSandboxId);
+		const stopped = await stopSandbox(box);
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
-			box: workspace.providerSandboxId,
+			box,
 		});
 		logControl(
 			"meter.cap_stopped",
@@ -1040,6 +1040,7 @@ async function adoptRunningBoxes(
 						organizationId: workspace.organizationId,
 						cloudWorkspaceId: workspace.id,
 						vercelSessionId: session.id,
+						providerSandboxId: workspace.providerSandboxId,
 						memoryMb: session.memoryMb,
 						vcpus: session.vcpus,
 						startedAt: new Date(session.startedAt),
