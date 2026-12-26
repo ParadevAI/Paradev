@@ -398,6 +398,39 @@ describe("ClaudeAdapter", () => {
 		expect(lastStatus(await untilStatus(harness.iterator))).toBe("idle");
 	});
 
+	test("a stream that fails while an approval waits closes the adapter stream", async () => {
+		const harness = createHarness();
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.emit(messageStart("msg_1"));
+		await nextTurn(harness.iterator);
+		void harness.options()?.canUseTool?.(
+			"Bash",
+			{ command: "touch x" },
+			{
+				signal: new AbortController().signal,
+				toolUseID: "tool-1",
+				requestId: "request-1",
+			},
+		);
+		expect(lastStatus(await untilStatus(harness.iterator))).toBe(
+			"awaiting_input",
+		);
+
+		harness.crash(new Error("claude exited"));
+		expect(lastStatus(await untilStatus(harness.iterator))).toBe("idle");
+
+		const closed = await Promise.race([
+			(async () => {
+				for (let index = 0; index < 20; index++) {
+					if ((await harness.iterator.next()).done) return true;
+				}
+				return false;
+			})(),
+			Bun.sleep(200).then(() => false),
+		]);
+		expect(closed).toBe(true);
+	});
+
 	test("an approval answered while no turn is open leaves the session idle", async () => {
 		const harness = createHarness();
 		await Promise.resolve();

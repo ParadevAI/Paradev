@@ -419,6 +419,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 		stream: AsyncIterable<unknown>,
 		translator: ClaudeTranslator,
 	): Promise<void> {
+		let waiting = false;
 		try {
 			for await (const message of stream) {
 				if (this.disposed) return;
@@ -426,19 +427,15 @@ export class ClaudeAdapter implements HarnessAdapter {
 				this.pushAll(translator.translate(message));
 			}
 		} catch (error) {
-			const waiting = this.approvals.size > 0;
+			waiting = this.approvals.size > 0;
 			const message = error instanceof Error ? error.message : String(error);
 			const canceled =
 				this.abortController.signal.aborted || translator.interruptRequested;
 			this.pushAll(
 				canceled ? translator.interrupt(message) : translator.fail(message),
 			);
-			if (waiting) {
-				this.events.push({ kind: "session", session: { status: "idle" } });
-				return;
-			}
 		}
-		if (this.staleApprovals()) {
+		if (this.staleApprovals() || waiting) {
 			this.events.push({ kind: "session", session: { status: "idle" } });
 		}
 		if (!this.disposed) this.events.close();
