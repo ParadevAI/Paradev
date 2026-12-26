@@ -3114,6 +3114,9 @@ msgstr "任意頻道"
 msgid "Any CLI agent"
 msgstr "任何 CLI 代理程式"
 
+msgid "Any comment"
+msgstr "任何留言"
+
 msgid "Any conclusion"
 msgstr "任意結論"
 
@@ -4255,6 +4258,9 @@ msgstr "購買此金額"
 
 msgid "Buying…"
 msgstr "購買中…"
+
+msgid "by"
+msgstr "留言者"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -5483,6 +5489,15 @@ msgstr "留言操作"
 msgid "Comment added"
 msgstr "添加了評論"
 
+msgid "Comment added in"
+msgstr "留言新增於"
+
+msgid "Comment edited"
+msgstr "留言已編輯"
+
+msgid "Comment edited in"
+msgstr "留言編輯於"
+
 msgid "Comment mentions user"
 msgstr "評論提及使用者"
 
@@ -5929,6 +5944,9 @@ msgstr "聯絡我們"
 
 msgid "Contact Us"
 msgstr "聯絡我們"
+
+msgid "Contains \"{pattern}\""
+msgstr "包含「{pattern}」"
 
 msgid "Contains this text..."
 msgstr "包含此文字..."
@@ -11121,6 +11139,9 @@ msgstr "改進代理程式說明"
 
 msgid "Improved diff viewer"
 msgstr "更好的差異檢視器"
+
+msgid "in"
+msgstr "位於"
 
 #. placeholder {0}: intent.path
 msgid "in {0}"
@@ -24790,6 +24811,9 @@ msgstr "帶箭頭"
 
 msgid "With icon"
 msgstr "帶圖示"
+
+msgid "with label"
+msgstr "具有標籤"
 
 msgid "With label"
 msgstr "帶標籤"

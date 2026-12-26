@@ -3114,6 +3114,9 @@ msgstr "Kênh bất kỳ"
 msgid "Any CLI agent"
 msgstr "Bất kỳ agent CLI nào"
 
+msgid "Any comment"
+msgstr "Bất kỳ bình luận nào"
+
 msgid "Any conclusion"
 msgstr "Kết quả bất kỳ"
 
@@ -4255,6 +4258,9 @@ msgstr "Mua số tiền này"
 
 msgid "Buying…"
 msgstr "Đang mua…"
+
+msgid "by"
+msgstr "bởi"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -5483,6 +5489,15 @@ msgstr "Thao tác bình luận"
 msgid "Comment added"
 msgstr "Có bình luận mới"
 
+msgid "Comment added in"
+msgstr "Bình luận được thêm trong"
+
+msgid "Comment edited"
+msgstr "Bình luận đã chỉnh sửa"
+
+msgid "Comment edited in"
+msgstr "Bình luận đã chỉnh sửa trong"
+
 msgid "Comment mentions user"
 msgstr "Bình luận nhắc đến người dùng"
 
@@ -5929,6 +5944,9 @@ msgstr "Liên hệ với chúng tôi"
 
 msgid "Contact Us"
 msgstr "Liên hệ"
+
+msgid "Contains \"{pattern}\""
+msgstr "Chứa \"{pattern}\""
 
 msgid "Contains this text..."
 msgstr "Chứa văn bản này..."
@@ -11121,6 +11139,9 @@ msgstr "Cải thiện hướng dẫn cho agent"
 
 msgid "Improved diff viewer"
 msgstr "Khung xem diff cải tiến"
+
+msgid "in"
+msgstr "trong"
 
 #. placeholder {0}: intent.path
 msgid "in {0}"
@@ -24790,6 +24811,9 @@ msgstr "Có mũi tên"
 
 msgid "With icon"
 msgstr "Có biểu tượng"
+
+msgid "with label"
+msgstr "có nhãn"
 
 msgid "With label"
 msgstr "Có nhãn"

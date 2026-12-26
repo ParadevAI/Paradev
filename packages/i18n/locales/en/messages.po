@@ -3114,6 +3114,9 @@ msgstr "Any channel"
 msgid "Any CLI agent"
 msgstr "Any CLI agent"
 
+msgid "Any comment"
+msgstr "Any comment"
+
 msgid "Any conclusion"
 msgstr "Any conclusion"
 
@@ -4255,6 +4258,9 @@ msgstr "Buy this amount"
 
 msgid "Buying…"
 msgstr "Buying…"
+
+msgid "by"
+msgstr "by"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -5483,6 +5489,15 @@ msgstr "Comment actions"
 msgid "Comment added"
 msgstr "Comment added"
 
+msgid "Comment added in"
+msgstr "Comment added in"
+
+msgid "Comment edited"
+msgstr "Comment edited"
+
+msgid "Comment edited in"
+msgstr "Comment edited in"
+
 msgid "Comment mentions user"
 msgstr "Comment mentions user"
 
@@ -5929,6 +5944,9 @@ msgstr "Contact us"
 
 msgid "Contact Us"
 msgstr "Contact Us"
+
+msgid "Contains \"{pattern}\""
+msgstr "Contains \"{pattern}\""
 
 msgid "Contains this text..."
 msgstr "Contains this text..."
@@ -11121,6 +11139,9 @@ msgstr "Improve the agent instructions"
 
 msgid "Improved diff viewer"
 msgstr "Improved diff viewer"
+
+msgid "in"
+msgstr "in"
 
 #. placeholder {0}: intent.path
 msgid "in {0}"
@@ -24790,6 +24811,9 @@ msgstr "With arrow"
 
 msgid "With icon"
 msgstr "With icon"
+
+msgid "with label"
+msgstr "with label"
 
 msgid "With label"
 msgstr "With label"

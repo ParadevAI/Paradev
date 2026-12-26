@@ -131,7 +131,7 @@ describe("a Slack message row that was just added", () => {
 /**
  * The message filter, once it has something in it:
  *
- *   ⌗ [Matching "deploy" ▾] from Anyone in [#general ▾] …
+ *   ⌗ [Contains "deploy" ▾] from Anyone in [#general ▾] …
  */
 describe("a Slack row filtering the message body", () => {
 	// The verb matters: a bare quoted string beside the sentence reads as the
@@ -140,7 +140,7 @@ describe("a Slack row filtering the message body", () => {
 		const { chip } = await row(
 			message({ messageFilter: { pattern: "deploy", isRegex: false } }),
 		);
-		expect(chip('Matching "deploy"')).toBeDefined();
+		expect(chip('Contains "deploy"')).toBeDefined();
 	});
 
 	test("says Any message when there is no filter", async () => {
@@ -286,7 +286,7 @@ describe("a Slack channel-created row", () => {
 		const { chip } = await row(
 			created({ messageFilter: { pattern: "incident-", isRegex: false } }),
 		);
-		expect(chip('Matching "incident-"')).toBeDefined();
+		expect(chip('Contains "incident-"')).toBeDefined();
 	});
 });
 
