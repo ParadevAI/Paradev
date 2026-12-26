@@ -113,4 +113,29 @@ describe("shell env cache", () => {
 			clearShellEnvCache();
 		}
 	});
+
+	test("concurrent callers share one shell", async () => {
+		const readShell = spyOn(shell, "shellEnv").mockImplementation(async () => ({
+			PATH: "/shared",
+		}));
+		clearShellEnvCache();
+
+		try {
+			const envs = await Promise.all([
+				getShellEnvironment(),
+				getShellEnvironment(),
+				getShellEnvironment(),
+			]);
+
+			expect(envs.map((env) => env.PATH)).toEqual([
+				"/shared",
+				"/shared",
+				"/shared",
+			]);
+			expect(readShell).toHaveBeenCalledTimes(1);
+		} finally {
+			readShell.mockRestore();
+			clearShellEnvCache();
+		}
+	});
 });

@@ -1072,7 +1072,7 @@ export const gitRouter = router({
 			// than under-reporting briefly until the next refetch.
 			let hasUncommitted = false;
 			try {
-				const status = await git.status();
+				const status = await git.status(["--untracked-files=normal"]);
 				hasUncommitted = status.files.length > 0;
 			} catch (error) {
 				console.warn(

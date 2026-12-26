@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import { UpdateRequiredPage } from "renderer/components/UpdateRequiredPage";
 import { env } from "renderer/env.renderer";
 import { useDesktopNotices } from "renderer/hooks/useDesktopNotices";
@@ -7,7 +7,12 @@ import { isCloudAnnouncement } from "renderer/hooks/useDesktopNotices/utils/clou
 import { useDesktopNoticePreviewStore } from "renderer/stores/desktop-notice-preview";
 import { BrandRenameDialog } from "./components/BrandRenameDialog";
 import { CloudAnnouncementDialog } from "./components/CloudAnnouncementDialog";
-import { NoticeDialog } from "./components/NoticeDialog";
+
+const NoticeDialog = lazy(() =>
+	import("./components/NoticeDialog").then((module) => ({
+		default: module.NoticeDialog,
+	})),
+);
 
 /**
  * Server-driven version notices.
@@ -48,7 +53,11 @@ export function DesktopNoticesGate({ children }: { children: ReactNode }) {
 		} else if (isCloudAnnouncement(current)) {
 			dialog = <CloudAnnouncementDialog onDismiss={onDismiss} />;
 		} else {
-			dialog = <NoticeDialog notice={current} onDismiss={dismiss} />;
+			dialog = (
+				<Suspense fallback={null}>
+					<NoticeDialog notice={current} onDismiss={dismiss} />
+				</Suspense>
+			);
 		}
 	}
 
