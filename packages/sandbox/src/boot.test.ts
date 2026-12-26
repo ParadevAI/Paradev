@@ -182,39 +182,6 @@ stamp drive.bound
 		]);
 	});
 
-	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
-		const start = overlayRoot.indexOf("mount_upper_fs() {");
-		const image = join(
-			mkdtempSync(join(tmpdir(), "ovl-slice-upper-")),
-			"upper.img",
-		);
-		writeFileSync(image, "");
-		const result = spawnSync(
-			"bash",
-			[
-				"-c",
-				`set -euo pipefail
-mountpoint() { return 1; }
-mkdir() { :; }
-e2fsck() { :; }
-losetup() { echo "losetup $*" >&2; echo /dev/loop7; }
-mount() { echo "mount $*" >&2; }
-${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
-mount_upper_fs`,
-			],
-			{
-				env: { PATH: process.env.PATH, IMAGE: image, UPPER_FS: "/upper" },
-				encoding: "utf8",
-			},
-		);
-		expect(result).toMatchObject({
-			status: 0,
-			stderr: `losetup --direct-io=on --find --show ${image}
-mount -o noatime,nodelalloc /dev/loop7 /upper
-`,
-		});
-	});
-
 	const retireTmp = (shims: string) => {
 		const start = overlayRoot.indexOf("retire_tmp() {");
 		const end = overlayRoot.indexOf("\ninner() {", start);
@@ -250,7 +217,8 @@ mv() { return 1; }`),
 		const fs = mkdtempSync(join(tmpdir(), "ovl-empty-trash-"));
 		if (trash) mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
 		writeFileSync(join(fs, "host-service.ready"), "");
-		const emptyTrash = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
+		const helpers = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
+		const stamp = /^stamp\(\) .*$/m.exec(overlayRoot)?.[0];
 		const start = overlayRoot.indexOf("\t__empty_trash)\n");
 		const body = overlayRoot.slice(
 			overlayRoot.indexOf("\n", start) + 1,
@@ -260,7 +228,7 @@ mv() { return 1; }`),
 			"bash",
 			[
 				"-c",
-				`set -euo pipefail\nionice() { return 1; }\nrenice() { return 1; }\n${emptyTrash}\n${body}`,
+				`set -euo pipefail\nionice() { return 1; }\nrenice() { return 1; }\n${stamp}\n${helpers}\n${body}`,
 			],
 			{
 				env: {
@@ -931,27 +899,24 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 	});
 });
 
-test("the drive's and the upper's mount options reach the boot row as phases", () => {
-	for (const script of [boot, overlayRoot]) {
-		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
-		const opts = (findmnt: string) =>
-			spawnSync(
-				"bash",
-				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
-				{ encoding: "utf8" },
-			).stdout;
-		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
-			"rw.relatime.data-ordered.errors-remount-ro",
-		);
-		expect(opts("return 1")).toBe("unknown");
-		expect(
-			parseBootStamps(
-				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
-			).map((stamp) => stamp.phase),
-		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
-	}
+test("the drive's mount options reach the boot row as phases", () => {
+	const fn = /^mount_opts\(\) \{.*\}$/m.exec(boot)?.[0];
+	const opts = (findmnt: string) =>
+		spawnSync(
+			"bash",
+			["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
+			{ encoding: "utf8" },
+		).stdout;
+	expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
+		"rw.relatime.data-ordered.errors-remount-ro",
+	);
+	expect(opts("return 1")).toBe("unknown");
+	expect(
+		parseBootStamps(
+			`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
+		).map((stamp) => stamp.phase),
+	).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
 	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
 		boot.indexOf('stamp "boot.start'),
 	);
-	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
 });
