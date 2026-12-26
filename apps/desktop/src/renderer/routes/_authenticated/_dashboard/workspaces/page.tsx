@@ -193,6 +193,7 @@ function WorkspacesPage() {
 	});
 
 	useEffect(() => {
+		// When the Cloud tab is hidden, keep the link's other filters on All.
 		if (!isReady || cloudEnabled) return;
 		if (
 			activeViewId === BUILT_IN_VIEW_CLOUD ||

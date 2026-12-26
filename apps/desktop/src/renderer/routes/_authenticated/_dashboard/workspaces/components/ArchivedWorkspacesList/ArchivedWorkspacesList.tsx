@@ -24,7 +24,11 @@ import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
 import { ArchiveFilters } from "./components/ArchiveFilters";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
 import { archivedDeletesAt } from "./utils/archivedDeletesAt";
-import { ALL_ARCHIVES, filterArchives } from "./utils/filterArchives";
+import {
+	ALL_ARCHIVES,
+	archiveResultsState,
+	filterArchives,
+} from "./utils/filterArchives";
 
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
@@ -59,6 +63,17 @@ export function ArchivedWorkspacesList({
 		[archivedWorkspaces, filters, searchQuery, now],
 	);
 
+	const { showEmpty, showCount, showCloudError } = archiveResultsState(
+		filters.host,
+		isReady,
+		cloudArchivesFailed,
+		rows.length,
+	);
+	function clearFilters() {
+		setFilters(ALL_ARCHIVES);
+		setSearchQuery("");
+	}
+
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const virtualizer = useVirtualizer({
 		count: rows.length,
@@ -74,12 +89,13 @@ export function ArchivedWorkspacesList({
 				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 					<ArchiveFilters
 						cloudEnabled={cloudEnabled}
-						showClear={rows.length > 0 || !isReady || cloudArchivesFailed}
+						showClear={!showEmpty}
+						onClear={clearFilters}
 						workspaces={archivedWorkspaces}
 						value={filters}
 						onChange={setFilters}
 					/>
-					{(isReady && !cloudArchivesFailed) || rows.length > 0 ? (
+					{showCount ? (
 						<span className="border-l pl-3 text-xs tabular-nums text-muted-foreground">
 							<Plural value={rows.length} one="# result" other="# results" />
 						</span>
@@ -90,7 +106,7 @@ export function ArchivedWorkspacesList({
 					<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
 				</div>
 			</div>
-			{cloudArchivesFailed ? (
+			{showCloudError ? (
 				<div className="flex min-h-9 py-1 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
 					<Trans>Couldn't load archived cloud workspaces.</Trans>
 					<Button
@@ -138,7 +154,7 @@ export function ArchivedWorkspacesList({
 						})}
 					</div>
 				</div>
-			) : isReady && !cloudArchivesFailed ? (
+			) : showEmpty ? (
 				<Empty className="min-h-0 flex-1 overflow-y-auto border-0">
 					<EmptyHeader>
 						<EmptyMedia
@@ -165,14 +181,7 @@ export function ArchivedWorkspacesList({
 						)}
 					</EmptyHeader>
 					{isFiltered && (
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() => {
-								setFilters(ALL_ARCHIVES);
-								setSearchQuery("");
-							}}
-						>
+						<Button size="sm" variant="outline" onClick={clearFilters}>
 							<Trans>Clear filters</Trans>
 						</Button>
 					)}

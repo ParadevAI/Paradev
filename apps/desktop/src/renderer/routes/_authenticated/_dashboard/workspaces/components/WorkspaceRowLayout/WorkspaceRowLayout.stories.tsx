@@ -46,6 +46,9 @@ export const ActiveAndArchived: Story = {
 		await expect(active.getBoundingClientRect().height).toBe(
 			archive.getBoundingClientRect().height,
 		);
+		for (const row of [active, archive]) {
+			await expect(row.title).toContain(workspace.branch);
+		}
 		const [first, second] = canvas.getAllByText(workspace.name);
 		await expect(first.getBoundingClientRect().x).toBe(
 			second.getBoundingClientRect().x,
@@ -92,5 +95,23 @@ export const LargeDiff: Story = {
 		await expect(canvas.getByTitle("13 changed files")).toHaveTextContent(
 			"−25",
 		);
+	},
+};
+
+export const Session: Story = {
+	args: {
+		workspace: {
+			...workspace,
+			type: "session",
+			branch: "main",
+			projectName: null,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByTitle(workspace.name)).toHaveTextContent(
+			workspace.name,
+		);
+		await expect(canvas.getByRole("button").title).not.toContain("main");
 	},
 };

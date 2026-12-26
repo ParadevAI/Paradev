@@ -1,4 +1,5 @@
 export const workspace = {
+	type: "worktree",
 	name: "sidebar-quota-rings",
 	branch: "avi/sidebar-quota-rings",
 	projectName: "paradev",

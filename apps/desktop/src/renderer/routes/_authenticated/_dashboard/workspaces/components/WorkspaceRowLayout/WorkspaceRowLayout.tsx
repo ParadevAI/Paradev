@@ -12,12 +12,14 @@ import { useFocusVisible } from "renderer/hooks/useFocusVisible";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 import type { AccessibleV2Workspace } from "../../hooks/useAccessibleWorkspaces";
+import { shouldShowWorkspaceBranch } from "../../utils/shouldShowWorkspaceBranch";
 import { WorkspaceOwnerAvatar } from "../WorkspaceOwnerAvatar";
 import { WorkspaceProjectIcon } from "../WorkspaceProjectIcon";
 import { WORKSPACE_ROW_HEIGHT } from "./constants";
 
 export type WorkspaceRowData = Pick<
 	AccessibleV2Workspace,
+	| "type"
 	| "name"
 	| "branch"
 	| "createdByName"
@@ -63,14 +65,16 @@ export function WorkspaceRowLayout({
 	...triggerProps
 }: WorkspaceRowLayoutProps) {
 	const { t } = useLingui();
+	// Drives the name’s hover-reveal for keyboard users: the row, not the name span, is tabbable.
 	const { isFocusVisible, onFocus, onBlur } = useFocusVisible();
 	const name = getWorkspaceDisplayName(workspace);
-	const branchLabel =
-		workspace.branch && workspace.branch.toLowerCase() !== name.toLowerCase()
-			? t({ message: `Branch: ${workspace.branch}` })
-			: null;
+	// The branch stays one hover away rather than taking a slot of its own.
+	const branchLabel = shouldShowWorkspaceBranch(workspace)
+		? t({ message: `Branch: ${workspace.branch}` })
+		: null;
 	const project = workspace.projectName ?? t({ message: "Session" });
 	const isCloud = workspace.hostType === "cloud";
+	// This device cannot be offline from its own point of view, whatever presence says.
 	const offline =
 		workspace.hostType === "remote-device" && !workspace.hostIsOnline;
 	const whereLabel = isCloud
@@ -79,6 +83,7 @@ export function WorkspaceRowLayout({
 			? t({ message: `${workspace.hostName}: device offline` })
 			: workspace.hostName;
 
+	// Rows contain action buttons, so the row itself cannot be a native button.
 	const activation = onActivate
 		? {
 				role: "button",

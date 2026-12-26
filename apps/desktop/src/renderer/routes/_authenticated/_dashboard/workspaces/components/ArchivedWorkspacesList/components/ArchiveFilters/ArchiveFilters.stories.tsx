@@ -20,6 +20,7 @@ const meta = {
 			},
 		],
 		value: ALL_ARCHIVES,
+		onClear: fn(),
 		onChange: fn(),
 	},
 	decorators: [
@@ -74,7 +75,7 @@ export const Filtered: Story = {
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Clear filters" }),
 		);
-		await expect(args.onChange).toHaveBeenCalledWith(ALL_ARCHIVES);
+		await expect(args.onClear).toHaveBeenCalledOnce();
 	},
 };
 

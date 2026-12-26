@@ -22,6 +22,7 @@ export function WorkspacesEmptyState() {
 	const activeViewId = useWorkspacesFilterStore((state) => state.activeViewId);
 	const reset = useWorkspacesFilterStore((state) => state.reset);
 	const currentFilters = useCurrentViewFilters();
+	// Offer reset for anything the user can undo beyond the plain All view.
 	const hasActiveFilters =
 		searchQuery.trim() !== "" ||
 		activeViewId !== BUILT_IN_VIEW_ALL ||

@@ -11,9 +11,11 @@ import { WorkspaceOwnerAvatar } from "renderer/routes/_authenticated/_dashboard/
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import { WorkspaceStateGlyph } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceStateGlyph";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
+import { shouldShowWorkspaceBranch } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/shouldShowWorkspaceBranch";
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
+import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 
 const PILL_CLASS =
 	"inline-flex h-5 shrink-0 items-center gap-1 rounded-md border border-border/60 bg-background/40 px-1.5 text-[11px] tabular-nums leading-none text-muted-foreground";
@@ -35,9 +37,8 @@ export function BoardCardBody({
 	const isLocalWorkspace = workspace.type === "local";
 	// Same rule as the list row: the branch line only earns its slot when it
 	// says something the title doesn't.
-	const showBranch =
-		workspace.type !== "session" &&
-		workspace.branch.toLowerCase() !== workspace.name.toLowerCase();
+	const showBranch = shouldShowWorkspaceBranch(workspace);
+	const name = getWorkspaceDisplayName(workspace);
 	const timeLabel = formatCompactRelativeTime(
 		workspaceActivityAt(workspace),
 		now,
@@ -103,14 +104,14 @@ export function BoardCardBody({
 			</div>
 
 			<p
-				title={workspace.name || workspace.branch}
+				title={name}
 				className={cn(
 					"line-clamp-2 min-w-0 wrap-anywhere text-[13px] font-medium leading-[18px]",
 					// Done states recede so live work owns the contrast.
 					isDone ? "text-muted-foreground" : "text-foreground",
 				)}
 			>
-				{workspace.name || workspace.branch}
+				{name}
 			</p>
 
 			{showBranch ? (

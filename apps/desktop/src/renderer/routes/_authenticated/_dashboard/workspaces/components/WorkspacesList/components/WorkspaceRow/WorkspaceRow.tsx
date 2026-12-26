@@ -161,6 +161,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 							<WorkspaceStateGlyph workspace={workspace} />
 						) : undefined
 					}
+					// Done and dead states recede so live work owns the contrast.
 					muted={
 						workspace.pr?.state === "merged" ||
 						workspace.sandboxStatus === "failed"

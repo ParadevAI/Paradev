@@ -41,3 +41,20 @@ export function filterArchives(
 		})
 		.sort((a, b) => (b.archivedAt ?? 0) - (a.archivedAt ?? 0));
 }
+
+export function archiveResultsState(
+	host: ArchiveFilters["host"],
+	isReady: boolean,
+	cloudArchivesFailed: boolean,
+	count: number,
+) {
+	const showCloudError =
+		cloudArchivesFailed && (host === "cloud" || host === "all");
+	// Cache-first rule: only a settled source may claim emptiness.
+	const complete = isReady && !showCloudError;
+	return {
+		showCloudError,
+		showCount: complete || count > 0,
+		showEmpty: complete && count === 0,
+	};
+}

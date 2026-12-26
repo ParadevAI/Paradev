@@ -12,14 +12,12 @@ import { LuChevronDown, LuClock, LuMonitor, LuUser } from "react-icons/lu";
 import { ToolbarMenuButton } from "renderer/routes/_authenticated/_dashboard/components/ToolbarMenuButton";
 import { FilterChip } from "renderer/routes/_authenticated/_dashboard/workspaces/components/FilterChip";
 import type { AccessibleV2Workspace } from "../../../../hooks/useAccessibleWorkspaces";
-import {
-	ALL_ARCHIVES,
-	type ArchiveFilters as Filters,
-} from "../../utils/filterArchives";
+import type { ArchiveFilters as Filters } from "../../utils/filterArchives";
 
 interface ArchiveFiltersProps {
 	cloudEnabled: boolean;
 	showClear?: boolean;
+	onClear: () => void;
 	workspaces: Pick<
 		AccessibleV2Workspace,
 		"createdByUserId" | "createdByName" | "isCreatedByCurrentUser"
@@ -31,6 +29,7 @@ interface ArchiveFiltersProps {
 export function ArchiveFilters({
 	cloudEnabled,
 	showClear = true,
+	onClear,
 	workspaces,
 	value,
 	onChange,
@@ -152,7 +151,7 @@ export function ArchiveFilters({
 					variant="ghost"
 					size="sm"
 					className="h-7 px-2 text-xs text-muted-foreground"
-					onClick={() => onChange(ALL_ARCHIVES)}
+					onClick={onClear}
 				>
 					<Trans>Clear filters</Trans>
 				</Button>

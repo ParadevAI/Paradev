@@ -100,3 +100,12 @@ export const LongTitleAndLargeDiff: Story = {
 		await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
 	},
 };
+
+export const Unnamed: Story = {
+	args: { workspace: { ...workspace, name: "" } },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(workspace.branch),
+		).toBeVisible();
+	},
+};

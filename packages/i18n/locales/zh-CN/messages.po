@@ -14803,7 +14803,7 @@ msgid "OK"
 msgstr "确定"
 
 msgid "Older than 30 days"
-msgstr "30 天前及更早"
+msgstr "超过 30 天"
 
 msgid "On"
 msgstr "开启"
