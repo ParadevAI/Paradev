@@ -331,6 +331,7 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	/** Selected for a new session that asks for no model or effort, when the agent lists it. */
 	defaultModelId?: string;
 	defaultEffortId?: string;
+	startModelMeta?: (modelId: string) => Record<string, unknown>;
 	/**
 	 * The mark an agent puts in front of an error it writes as its reply. A turn
 	 * that ends by itself with no usage, no tool call and a reply that starts
@@ -1421,6 +1422,9 @@ export class AcpAdapter implements HarnessAdapter {
 			const client = this.client;
 			const startupTimeoutMs =
 				this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS;
+			const _meta = startOptions.modelId
+				? this.options.startModelMeta?.(startOptions.modelId)
+				: undefined;
 
 			const resume = startOptions.fork
 				? await this.startFork(client, startOptions.fork, startupTimeoutMs)
@@ -1445,6 +1449,7 @@ export class AcpAdapter implements HarnessAdapter {
 							...(this.negotiatedVersion >= 2
 								? { replayFrom: { type: "start" } }
 								: {}),
+							_meta,
 						},
 						startupTimeoutMs,
 					);
@@ -1493,7 +1498,7 @@ export class AcpAdapter implements HarnessAdapter {
 						);
 						response = await client.request(
 							"session/new",
-							{ cwd: startOptions.cwd, mcpServers: [] },
+							{ cwd: startOptions.cwd, mcpServers: [], _meta },
 							startupTimeoutMs,
 						);
 					}
@@ -1512,7 +1517,7 @@ export class AcpAdapter implements HarnessAdapter {
 			} else {
 				response = await client.request(
 					"session/new",
-					{ cwd: startOptions.cwd, mcpServers: [] },
+					{ cwd: startOptions.cwd, mcpServers: [], _meta },
 					startupTimeoutMs,
 				);
 			}
