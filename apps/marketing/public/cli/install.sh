@@ -4,13 +4,12 @@
 # Usage:
 #   curl -fsSL https://paradev.com/cli/install.sh | sh
 #
-# Installs the Paradev CLI and host-service to ~/superset/.
-# Adds ~/superset/bin to PATH via your shell profile.
+# Installs the Paradev CLI and host-service to ~/.paradev/runtime/.
+# Adds ~/.paradev/runtime/bin to PATH via your shell profile.
 
 set -eu
 
 REPO="paradevai/paradev"
-INSTALL_DIR="${SUPERSET_HOME:-$HOME/superset}"
 TAG="${SUPERSET_VERSION:-latest}"
 
 BOLD='\033[1m'
@@ -48,41 +47,27 @@ detect_target() {
     esac
 }
 
-download_tarball() {
-    target="$1"
-    tarball="superset-${target}.tar.gz"
-
-    latest_url="https://github.com/${REPO}/releases/download/cli-latest/${tarball}"
-    if [ "$TAG" = "latest" ]; then
-        url="$latest_url"
-    else
-        url="https://github.com/${REPO}/releases/download/${TAG}/${tarball}"
-    fi
-
-    info "Downloading $url"
-    tmp="$(mktemp -t superset-install.XXXXXX)"
-    if ! curl -fsSL -o "$tmp" "$url"; then
-        # Some desktop versions have no CLI release, and `hosts add` asks for its own version.
-        if [ "$url" = "$latest_url" ]; then
-            rm -f "$tmp"
-            error "Failed to download $url"
-        fi
-        warn "No CLI release ${TAG} for ${target}. Installing the latest release."
-        info "Downloading $latest_url"
-        if ! curl -fsSL -o "$tmp" "$latest_url"; then
-            rm -f "$tmp"
-            error "Failed to download $latest_url"
-        fi
-    fi
-    echo "$tmp"
+download_release() {
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' || error "Invalid release version"
+    status="$(curl -fsSL -o "$stage/archive.tar.gz" -w '%{http_code}' "$base/cli-v$version/paradev-$target.tar.gz")"
 }
 
-extract_tarball() {
-    tarball="$1"
-    info "Extracting to $INSTALL_DIR"
-    mkdir -p "$INSTALL_DIR"
-    tar -xzf "$tarball" -C "$INSTALL_DIR"
-    rm -f "$tarball"
+install_release() {
+    base="https://github.com/$REPO/releases/download"
+    version="${TAG#cli-v}"
+    if [ "$version" != latest ] && ! download_release; then
+        # Desktop releases can ship without a matching CLI release.
+        [ "$show_steps" = no ] && [ "$status" = 404 ] || error "Cannot install CLI $version."
+        warn "No managed CLI $version for $target. Installing the latest managed release."
+        version=latest
+    fi
+    if [ "$version" = latest ]; then
+        version="$(curl -fsSL "$base/cli-v2-latest/version.txt")" || error "No safe release available. Do not run the old update command."
+        download_release || error "Cannot install CLI $version."
+    fi
+    mkdir "$stage/new"
+    tar -xzf "$stage/archive.tar.gz" -C "$stage/new"
+    "$stage/new/lib/node" "$stage/new/lib/install.mjs" "$INSTALL_DIR" "$stage/new" "$version"
 }
 
 detect_shell_profile() {
@@ -142,8 +127,35 @@ main() {
     target="$(detect_target)"
     info "Platform: $target"
 
-    tarball="$(download_tarball "$target")"
-    extract_tarball "$tarball"
+    show_steps=yes
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --no-next-steps) show_steps=no ;;
+            *) error "Unknown option $1" ;;
+        esac
+        shift
+    done
+    prefix="${SUPERSET_HOME:-$HOME/.paradev}"
+    legacy_bin=""
+    # Released SSH clients set this prefix and execute ~/superset/bin/superset.
+    if [ "$show_steps" = no ] && [ "$prefix" = "$HOME/superset" ]; then
+        legacy_bin="$prefix/bin"
+        prefix="$HOME/.paradev"
+        if [ -L "$HOME/superset" ] || [ -L "$legacy_bin" ]; then
+            error "Cannot install through a linked legacy directory. Update the local SSH client first."
+        fi
+        for bin in superset superset-host; do
+            path="$legacy_bin/$bin"
+            if [ -e "$path" ] || [ -L "$path" ]; then
+                [ "$(readlink "$path")" = "$prefix/runtime/bin/$bin" ] || error "Refusing to overwrite $path. Update the local SSH client first."
+            fi
+        done
+    fi
+    INSTALL_DIR="$prefix/runtime"
+    mkdir -p "$prefix"
+    stage="$(mktemp -d "$prefix/.paradev-stage-XXXXXX")"
+    trap 'rm -rf "$stage"' EXIT
+    install_release
 
     # Verify binaries exist and are executable. Tarball already ships them
     # with +x, so this is a sanity check, not a chmod fallback.
@@ -152,15 +164,16 @@ main() {
         if [ ! -f "$path" ] || [ ! -x "$path" ]; then
             error "Expected executable file not found: $path"
         fi
+        if [ -n "$legacy_bin" ] && [ ! -L "$legacy_bin/$bin" ]; then
+            mkdir -p "$legacy_bin"
+            ln -s "$path" "$legacy_bin/$bin"
+        fi
     done
-    # Releases before the rename ship without the `paradev` link.
-    [ -e "$INSTALL_DIR/bin/paradev" ] || ln -s superset "$INSTALL_DIR/bin/paradev"
-
     update_path
 
     printf "\n${GREEN}${BOLD}Installed!${RESET}\n"
     # `paradev hosts add` signs the machine in itself, so it skips this advice.
-    if [ "${1:-}" = "--no-next-steps" ]; then
+    if [ "$show_steps" = no ]; then
         return
     fi
     printf "Run ${BOLD}exec \$SHELL${RESET} (or open a new terminal) to load the updated PATH.\n"

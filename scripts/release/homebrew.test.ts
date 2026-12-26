@@ -27,7 +27,7 @@ describe.each(cases)("renderFormula($name)", ({ name, className, other }) => {
 	test("pairs each tarball url with its checksum", () => {
 		for (const [target, sha] of Object.entries(checksums)) {
 			expect(formula).toContain(
-				`url "https://github.com/paradevai/paradev/releases/download/cli-v#{version}/superset-${target}.tar.gz"\n      sha256 "${sha}"`,
+				`url "https://github.com/paradevai/paradev/releases/download/cli-v#{version}/paradev-${target}.tar.gz"\n      sha256 "${sha}"`,
 			);
 		}
 	});
@@ -73,4 +73,10 @@ test("writeTap writes both formulae from the same release", () => {
 	} finally {
 		rmSync(tap, { recursive: true, force: true });
 	}
+});
+
+test("a historical re-bump uses the original archive names", () => {
+	expect(renderFormula("paradev", "2.0.24", checksums, "superset")).toContain(
+		"/superset-linux-arm64.tar.gz",
+	);
 });

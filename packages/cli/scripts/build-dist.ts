@@ -1,7 +1,7 @@
 /**
  * Builds a standalone Superset CLI distribution tarball.
  *
- * Bundle layout (extracts into ~/superset/):
+ * Bundle layout (installs under ~/.paradev/runtime/):
  *   bin/superset                 — Bun-compiled CLI binary; released installers and `update` check this path
  *   bin/paradev                  — Symlink to bin/superset; the name help and docs show
  *   bin/superset-host            — Shell wrapper to run the host-service
@@ -499,7 +499,17 @@ async function main(): Promise<void> {
 	console.log("[build-dist] writing host wrapper");
 	writeHostWrapper(join(stagingRoot, "bin"));
 
-	const tarball = join(cliDir, "dist", `superset-${target}.tar.gz`);
+	await exec("bun", [
+		"build",
+		join(import.meta.dir, "install-bundle.ts"),
+		"--target=node",
+		"--outfile",
+		join(stagingRoot, "lib", "install.mjs"),
+		"--format=esm",
+	]);
+
+	// Old updaters replace the whole install directory if a superset-* archive exists.
+	const tarball = join(cliDir, "dist", `paradev-${target}.tar.gz`);
 	console.log(`[build-dist] creating ${tarball}`);
 	// Tar from inside the staging dir so contents extract directly to the
 	// install target (no top-level superset-<target>/ wrapper).

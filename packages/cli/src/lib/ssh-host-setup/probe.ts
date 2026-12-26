@@ -1,3 +1,6 @@
+export const LEGACY_CLI = "superset/bin/superset";
+export const STANDALONE_CLI = ".paradev/runtime/bin/superset";
+
 /**
  * Prints one `key=value` line per fact about the remote machine. Written for
  * POSIX sh with no backslashes: ssh hands the quoted script to the user's
@@ -13,7 +16,7 @@ echo "home=$HOME"
 echo "user=$(id -un)"
 echo "hostname=$(hostname)"
 bin=""
-for candidate in "$HOME/superset/bin/superset" "$(command -v superset 2>/dev/null)" /opt/homebrew/bin/superset /usr/local/bin/superset; do
+for candidate in "$HOME/${STANDALONE_CLI}" "$HOME/${LEGACY_CLI}" "$(command -v superset 2>/dev/null)" /opt/homebrew/bin/superset /usr/local/bin/superset; do
 	if [ -n "$candidate" ] && [ -x "$candidate" ]; then bin="$candidate"; break; fi
 done
 echo "bin=$bin"

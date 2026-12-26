@@ -45,7 +45,7 @@ the pane verbs already cover those.
 1. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["browser"]) | .commands[].path[1]' || paradev browser --help`
    and require `list`, `open`, `navigate`, `screenshot`, `eval`, `console`, and
    `cdp`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and
-   a machine without `jq`. If the verbs are absent, run `superset update`
+   a machine without `jq`. If the verbs are absent, use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install)
    and recheck. The app-bundled CLI (`~/.paradev/bin/superset`) updates only
    with the desktop app, so if it lacks `browser`, updating the app is the fix;
    check `type -a paradev superset` for another install before giving up.

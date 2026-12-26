@@ -53,8 +53,14 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
+          base="https://github.com/paradevai/paradev/releases/download/${TAG}"
+          prefix=paradev
+          if ! curl -fsSLI -o /dev/null "$base/paradev-darwin-arm64.tar.gz"; then
+            prefix=superset
+          fi
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
           for target in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
-            url="https://github.com/paradevai/paradev/releases/download/${TAG}/superset-${target}.tar.gz"
+            url="$base/$prefix-${target}.tar.gz"
             echo "Fetching SHA for $url"
             tmp=$(mktemp)
             if ! curl -fsSL -o "$tmp" "$url"; then
@@ -91,7 +97,7 @@ jobs:
           DARWIN_X64_SHA: ${{ steps.shas.outputs.darwin_x64_sha }}
           LINUX_X64_SHA: ${{ steps.shas.outputs.linux_x64_sha }}
           LINUX_ARM64_SHA: ${{ steps.shas.outputs.linux_arm64_sha }}
-        run: bun paradev/scripts/release/homebrew.ts homebrew-tap "$VERSION"
+        run: bun paradev/scripts/release/homebrew.ts homebrew-tap "$VERSION" "${{ steps.shas.outputs.prefix }}"
 
       - name: Commit and push
         env:

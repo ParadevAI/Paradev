@@ -3,12 +3,10 @@
 # End-to-end test of the host-service self-update (system.update) against a
 # built CLI distribution. Two scenarios, each on its own copy of the dist:
 #
-#   rollback  The successor cannot come up (a decoy holds the port and answers
-#             503), so the updater must restore the previous tree, leave a
-#             "rolled-back" marker and exit non-zero.
-#   success   The successor answers; the old process exits, the manifest pid
-#             points at the successor, the backup is gone, and the running
-#             build is the requested release (downloaded from GitHub).
+#   rollback  A decoy answers the health check with a different version.
+#             The original runtime and host must be restored.
+#   success   The manifest and link identify the new host. Both scenarios
+#             must preserve the project and preexisting backup.
 #
 # Neither scenario touches the production cloud or the relay: RELAY_URL is unset so the
 # host never registers, HOME is a scratch dir so agent provisioning never
@@ -16,7 +14,7 @@
 #
 # Usage: self-update-e2e.sh <dist-dir> <target-version>
 #   <dist-dir>        extracted distribution root (bin/, lib/, share/)
-#   <target-version>  a published cli-v<version> release, e.g. 1.27.0
+#   <target-version>  a cli-v<version> release with a managed runtime
 set -euo pipefail
 
 DIST="$(cd "${1:?usage: self-update-e2e.sh <dist-dir> <target-version>}" && pwd)"
@@ -77,6 +75,7 @@ boot_host() {
     PORT="$port" HOST_SERVICE_PORT="$port" HOST_SERVICE_SECRET="$SECRET" \
     HOST_DB_PATH="$state/host.db" \
     HOST_MIGRATIONS_FOLDER="$root/share/migrations" \
+    NODE_EXTRA_CA_CERTS="${NODE_EXTRA_CA_CERTS:-}" \
     SUPERSET_HOST_INSTALL_SOURCE=cli \
     SUPERSET_HOME_DIR="$TEST_HOME/.paradev" \
     "$root/bin/superset-host" >"$logfile" 2>&1 &
@@ -110,6 +109,7 @@ update_status() { curl -fsS -m 2 -H "Authorization: Bearer $SECRET" "http://127.
 await_download_done() {
   local port="$1"
   for _ in $(seq 1 600); do
+    kill -0 "$HSPID" 2>/dev/null || return 0
     local body
     if ! body="$(update_status "$port")"; then return 0; fi
     local phase; phase="$(printf '%s' "$body" | json_field result.data.json.phase)"
@@ -121,37 +121,56 @@ await_download_done() {
   fail "download never finished"
 }
 
-hash_tree() { (cd "$1" && find lib bin -type f | sort | xargs shasum | shasum | cut -c1-16); }
+install_fixture() {
+  local root="$1" prefix
+  prefix="$(dirname "$root")"
+  mkdir -p "$prefix/projects" "$root.bak" "$root.failed"
+  printf personal >"$prefix/projects/work"
+  printf backup >"$root.bak/work"
+  printf failed >"$root.failed/work"
+  cp -R "$DIST" "$prefix/staged"
+  "$DIST/lib/node" "$DIST/lib/install.mjs" "$root" "$prefix/staged" "$("$DIST/bin/superset" --version)"
+}
+
+check_fixture() {
+  [[ "$(cat "$(dirname "$1")/projects/work")" == personal ]] || fail "project lost"
+  [[ "$(cat "$1.bak/work")" == backup ]] || fail "backup lost"
+  [[ "$(cat "$1.failed/work")" == failed ]] || fail "failed directory lost"
+  if compgen -G "$1.backup-*" > /dev/null; then fail "runtime backup left behind"; fi
+}
 
 # ── Scenario 1: rollback ────────────────────────────────────────────────
 log "=== scenario: rollback ==="
-ROOT_A="$SCRATCH/a/superset"; mkdir -p "$SCRATCH/a"; cp -R "$DIST" "$ROOT_A"
+ROOT_A="$SCRATCH/a/runtime"
+install_fixture "$ROOT_A"
 STATE_A="$SCRATCH/a/state"; PORT_A="$(new_port)"
-ORIGINAL_HASH="$(hash_tree "$ROOT_A")"
+ORIGINAL_HASH="$(cat "$ROOT_A/.paradev-runtime")"
 boot_host "$ROOT_A" "$STATE_A" "$PORT_A" "$SCRATCH/a/host.log"
 await_healthy "$PORT_A" || { cat "$SCRATCH/a/host.log" >&2; fail "host A never healthy"; }
 log "host A healthy on $PORT_A (pid $HSPID), version $(health "$PORT_A" | json_field result.data.json.version), installSource $(health "$PORT_A" | json_field result.data.json.installSource)"
 
-# The decoy grabs the port the moment the old process releases it, so the
-# successor can start but never bind. Release before the 90-second timeout
-# so the restored build can bind; it must prove its own PID and version.
+# Answer once, then release the port for the restored host.
 "$DIST/lib/node" -e '
   const port = Number(process.argv[1]);
-  const http = require("http");
-  const tryListen = () => {
-    const s = http.createServer((_, res) => { res.statusCode = 503; res.end("decoy"); });
-    s.on("error", () => setTimeout(tryListen, 50));
-    s.listen(port, "127.0.0.1", () => setTimeout(() => s.close(() => process.exit(0)), 88_000));
-  };
-  tryListen();
-  setTimeout(() => process.exit(0), 400_000);
+  const http = require("node:http");
+  const s = http.createServer((req, res) => {
+    res.setHeader("Connection", "close");
+    if (req.url !== "/trpc/health.check") { res.writeHead(503); res.end(); return; }
+    res.end(JSON.stringify({result:{data:{json:{status:"ok",version:"wrong"}}}}));
+    s.close();
+  });
+  s.on("error", e => {
+    if (e.code !== "EADDRINUSE") throw e;
+    setTimeout(() => s.listen(port,"127.0.0.1"),50);
+  });
+  s.listen(port,"127.0.0.1");
 ' "$PORT_A" &
 DECOY=$!
 
 log "starting update (expect rollback)…"
 start_update "$PORT_A" | json_field result.data.json.phase | grep -q downloading || fail "update did not start"
 await_download_done "$PORT_A"
-log "old listener closed; waiting for the updater to give up on the successor (up to ~3 min)"
+log "waiting for rollback"
 for _ in $(seq 1 240); do
   kill -0 "$HSPID" 2>/dev/null || break
   sleep 1
@@ -160,9 +179,8 @@ kill -0 "$HSPID" 2>/dev/null && fail "updater process still alive after rollback
 kill "$DECOY" 2>/dev/null || true; DECOY=""
 grep -q "rolling back" "$SCRATCH/a/host.log" || { tail -30 "$SCRATCH/a/host.log" >&2; fail "no rollback logged"; }
 [[ "$(json_field outcome <"$STATE_A/host-update.json")" == "rolled-back" ]] || fail "marker is not rolled-back: $(cat "$STATE_A/host-update.json")"
-[[ -e "$ROOT_A.bak" ]] && fail "backup left behind after rollback"
-[[ -e "$ROOT_A.failed" ]] && fail "failed tree left behind after rollback"
-[[ "$(hash_tree "$ROOT_A")" == "$ORIGINAL_HASH" ]] || fail "install root was not restored to the original tree"
+check_fixture "$ROOT_A"
+[[ "$(cat "$ROOT_A/.paradev-runtime")" == "$ORIGINAL_HASH" ]] || fail "install root was not restored to the original tree"
 RESTORED_PID="$(json_field pid <"$STATE_A/manifest.json")"
 [[ "$(health "$PORT_A" | json_field result.data.json.pid)" == "$RESTORED_PID" ]] || fail "rollback health is not the restored process"
 log "rollback OK: tree restored, marker rolled-back, restored PID verified"
@@ -170,7 +188,8 @@ pkill -f "$ROOT_A" 2>/dev/null || true
 
 # ── Scenario 2: success ─────────────────────────────────────────────────
 log "=== scenario: success ==="
-ROOT_B="$SCRATCH/b/superset"; mkdir -p "$SCRATCH/b"; cp -R "$DIST" "$ROOT_B"
+ROOT_B="$SCRATCH/b/runtime"
+install_fixture "$ROOT_B"
 STATE_B="$SCRATCH/b/state"; PORT_B="$(new_port)"
 boot_host "$ROOT_B" "$STATE_B" "$PORT_B" "$SCRATCH/b/host.log"
 await_healthy "$PORT_B" || { cat "$SCRATCH/b/host.log" >&2; fail "host B never healthy"; }
@@ -193,7 +212,7 @@ MANIFEST_PID="$(json_field pid <"$STATE_B/manifest.json")"
 [[ "$MANIFEST_PID" != "$OLD_PID" ]] || fail "manifest still points at the old pid"
 kill -0 "$MANIFEST_PID" 2>/dev/null || fail "manifest pid $MANIFEST_PID is not alive"
 [[ "$(json_field authToken <"$STATE_B/manifest.json")" == "$SECRET" ]] || fail "manifest lost its token"
-[[ -e "$ROOT_B.bak" ]] && fail "backup left behind after a successful update"
+check_fixture "$ROOT_B"
 "$ROOT_B/bin/superset" --version | grep -q "$TARGET" || fail "bin/superset is not $TARGET"
 log "success OK: $(printf '%s' "$BEFORE" | json_field result.data.json.version) → $NEW_VERSION, manifest pid $MANIFEST_PID, backup removed"
 log "successor health: $AFTER"

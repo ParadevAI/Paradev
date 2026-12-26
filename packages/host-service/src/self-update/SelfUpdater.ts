@@ -1,15 +1,13 @@
 import { execFile, spawn } from "node:child_process";
-import {
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	renameSync,
-	writeFileSync,
-} from "node:fs";
-import { rm } from "node:fs/promises";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { HostInstallSource } from "@superset/shared/host-version";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
+import {
+	discardBackup,
+	isStandaloneRuntime,
+	restoreBackup,
+} from "@superset/shared/standalone-runtime";
 import semver from "semver";
 
 export type SelfUpdatePhase = "idle" | "downloading" | "restarting" | "failed";
@@ -211,7 +209,7 @@ export class SelfUpdater {
 		const hasBins =
 			existsSync(join(root, "bin", "superset")) &&
 			existsSync(join(root, "bin", "superset-host"));
-		return hasBins ? root : null;
+		return hasBins && isStandaloneRuntime(root) ? root : null;
 	}
 
 	private fail(message: string): void {
@@ -282,7 +280,13 @@ export class SelfUpdater {
 			(health.pid === undefined || health.pid === successor.pid)
 		) {
 			this.writeManifestPid(successor.pid);
-			await rm(`${root}.bak`, { recursive: true, force: true });
+			if (parsed.updated && parsed.backupRoot) {
+				try {
+					discardBackup(root, parsed.backupRoot);
+				} catch (error) {
+					this.deps.log(`[self-update] preserved backup: ${String(error)}`);
+				}
+			}
 			this.writeMarker({
 				outcome: "updated",
 				from,
@@ -302,19 +306,28 @@ export class SelfUpdater {
 		const error = health
 			? `The new build answered on ${health.version}, expected ${to}`
 			: `The new build did not answer within ${SUCCESSOR_HEALTH_TIMEOUT_MS / 1000}s`;
-		const backup = `${root}.bak`;
-		if (!existsSync(backup)) {
-			this.writeMarker({ outcome: "failed", from, to, at: Date.now(), error });
+		try {
+			if (!parsed.updated || !parsed.backupRoot)
+				throw new Error("No backup from this update");
+			const failed = restoreBackup(root, parsed.backupRoot);
+			try {
+				discardBackup(root, failed);
+			} catch (error) {
+				this.deps.log(
+					`[self-update] preserved failed runtime: ${String(error)}`,
+				);
+			}
+		} catch (cause) {
+			this.writeMarker({
+				outcome: "failed",
+				from,
+				to,
+				at: Date.now(),
+				error: `${error}. ${String(cause)}`,
+			});
 			this.unlock();
 			this.deps.exit(1);
 			return;
-		}
-		if (existsSync(backup)) {
-			const failed = `${root}.failed`;
-			await rm(failed, { recursive: true, force: true });
-			renameSync(root, failed);
-			renameSync(backup, root);
-			await rm(failed, { recursive: true, force: true });
 		}
 		let restored: SpawnedHost | null = null;
 		let restoredHealth: { version: string; pid?: number } | null = null;
@@ -406,18 +419,25 @@ function tail(text: string, max = 400): string {
 /** `superset update --json` prints the command's data object. */
 export function parseUpdateOutput(
 	stdout: string,
-): { updated: boolean; target: string } | null {
+): { updated: boolean; target: string; backupRoot?: string } | null {
 	const start = stdout.indexOf("{");
 	if (start === -1) return null;
 	try {
 		const value = JSON.parse(stdout.slice(start)) as {
 			updated?: boolean;
 			target?: string;
-			data?: { updated?: boolean; target?: string };
+			backupRoot?: string;
+			data?: { updated?: boolean; target?: string; backupRoot?: string };
 		};
 		const data = value.data ?? value;
 		if (typeof data.target !== "string") return null;
-		return { updated: data.updated === true, target: data.target };
+		return {
+			updated: data.updated === true,
+			target: data.target,
+			...(typeof data.backupRoot === "string"
+				? { backupRoot: data.backupRoot }
+				: {}),
+		};
 	} catch {
 		return null;
 	}
@@ -436,10 +456,6 @@ export function execCliUpdate(
 			{
 				maxBuffer: 4 * 1024 * 1024,
 				timeout: 10 * 60_000,
-				env: {
-					...process.env,
-					SUPERSET_INSTALL_ROOT: dirname(dirname(cliBin)),
-				},
 			},
 			(error, stdout, stderr) => {
 				resolve({

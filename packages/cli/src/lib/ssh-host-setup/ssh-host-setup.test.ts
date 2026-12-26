@@ -42,14 +42,14 @@ describe("machineIdProblem", () => {
 
 describe("service files", () => {
 	const input = {
-		binPath: "/home/me/superset/bin/superset",
+		binPath: "/home/me/.paradev/runtime/bin/superset",
 		organizationId: "org-1",
 	};
 
 	test("the systemd unit runs start in the foreground and keeps terminals on restart", () => {
 		const unit = systemdUnit(input);
 		expect(unit).toContain(
-			'ExecStart="/home/me/superset/bin/superset" start --org "org-1"',
+			'ExecStart="/home/me/.paradev/runtime/bin/superset" start --org "org-1"',
 		);
 		expect(unit).toContain("KillMode=process");
 		expect(unit).not.toContain("--daemon");

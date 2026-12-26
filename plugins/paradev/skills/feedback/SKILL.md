@@ -45,10 +45,10 @@ Don't include repository contents, terminal output, or logs unless the user expl
 
 Many reports describe bugs already fixed in a newer release. Desktop, CLI, and host service share one version number, so compare what's running against the latest release:
 
-- Latest: `superset update --check --json` (standalone CLI). If it says the CLI is bundled with the desktop app, the CLI version is the app version; get the latest from `gh release download cli-latest -R paradevai/paradev -p version.txt -O -` instead.
+- Latest: `superset update --check --json` (standalone CLI). If the check fails or the CLI is bundled with the desktop app, get the latest from `gh release download cli-v2-latest -R paradevai/paradev -p version.txt -O -` instead.
 - Running: the CLI version, and `hostServiceVersion` from `paradev status --json` if it differs.
 
-If anything is behind, say so before drafting and ask whether they want to update first (the desktop app updates itself from its menu; a standalone CLI with `superset update`). If they'd rather file now, note the versions in the report.
+If anything is behind, say so before drafting and ask whether they want to update first (the desktop app updates itself from its menu; a standalone CLI with the [installer](https://docs.paradev.com/cli/getting-started#standalone-install)). If they'd rather file now, note the versions in the report.
 
 ### Bugs about hosts, automations, terminals, or remote workspaces
 

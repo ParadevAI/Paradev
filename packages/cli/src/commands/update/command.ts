@@ -1,30 +1,20 @@
 import { spawn } from "node:child_process";
-import {
-	chmodSync,
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readdirSync,
-	rmSync,
-	statSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { dirname } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
+import {
+	installRuntime,
+	isStandaloneRuntime,
+	verifyBundle,
+} from "@superset/shared/standalone-runtime";
 import { command } from "../../lib/command";
 import { env, isDesktopBundled } from "../../lib/env";
-import { atomicReplace, backupRootFor } from "./atomic-replace";
 
-// `cli-latest` is a rolling GH Release/tag updated by build-cli.yml on every
-// CLI release. Reading from a fixed download path (rather than the global
-// `/releases/latest` endpoint, which doesn't filter by tag prefix) keeps the
-// CLI's update channel independent of desktop releases — which would otherwise
-// shadow CLI on `/releases/latest`.
-const ROLLING_DOWNLOAD_BASE =
-	"https://github.com/paradevai/paradev/releases/download/cli-latest";
+const DOWNLOAD_BASE = "https://github.com/paradevai/paradev/releases/download";
 
 function detectTarget(): string {
 	const arch = process.arch === "arm64" ? "arm64" : "x64";
@@ -40,7 +30,7 @@ function getCurrentVersion(): string {
 }
 
 async function fetchLatestVersion(): Promise<string> {
-	const response = await fetch(`${ROLLING_DOWNLOAD_BASE}/version.txt`, {
+	const response = await fetch(`${DOWNLOAD_BASE}/cli-v2-latest/version.txt`, {
 		redirect: "follow",
 	});
 	if (!response.ok) {
@@ -49,17 +39,10 @@ async function fetchLatestVersion(): Promise<string> {
 		);
 	}
 	const version = (await response.text()).trim();
-	if (!version) {
-		throw new CLIError("Empty version manifest at cli-latest");
+	if (!SEMVER_RE.test(version)) {
+		throw new CLIError("Invalid version manifest at cli-v2-latest");
 	}
 	return version;
-}
-
-function tarballUrl(target: string, version?: string): string {
-	if (!version) {
-		return `${ROLLING_DOWNLOAD_BASE}/superset-${target}.tar.gz`;
-	}
-	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/superset-${target}.tar.gz`;
 }
 
 const SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
@@ -92,23 +75,6 @@ async function downloadAndExtract(url: string, destDir: string): Promise<void> {
 	});
 }
 
-function findExtractedRoot(extractDir: string): string {
-	const entries = readdirSync(extractDir);
-	if (entries.length === 1) {
-		const sole = join(extractDir, entries[0] ?? "");
-		if (statSync(sole).isDirectory()) return sole;
-	}
-	return extractDir;
-}
-
-function resolveInstallRoot(): string {
-	if (process.env.SUPERSET_INSTALL_ROOT) {
-		return process.env.SUPERSET_INSTALL_ROOT;
-	}
-	const cliBin = process.execPath;
-	return dirname(dirname(cliBin));
-}
-
 export default command({
 	sandbox: false,
 	description: "Update the Paradev CLI and host service to the latest release",
@@ -120,7 +86,7 @@ export default command({
 			"Install a specific CLI version (e.g. 0.1.2) instead of the rolling latest",
 		),
 		keepBackup: boolean().desc(
-			"Leave the previous install at <root>.bak so a caller restarting the host service out of the new tree can roll back",
+			"Keep the previous runtime for rollback and report its path",
 		),
 	},
 	run: async ({ options }) => {
@@ -140,6 +106,12 @@ export default command({
 			);
 		}
 
+		const installRoot = dirname(dirname(process.execPath));
+		if (!options.check && !isStandaloneRuntime(installRoot))
+			throw new CLIError(
+				"This CLI is not a managed standalone installation.",
+				"Use brew upgrade for Homebrew, or install the standalone CLI at https://docs.paradev.com/cli/getting-started#standalone-install",
+			);
 		const pinnedVersion = options.version?.replace(/^cli-v/, "");
 		if (pinnedVersion && !SEMVER_RE.test(pinnedVersion)) {
 			throw new CLIError(
@@ -178,7 +150,6 @@ export default command({
 			};
 		}
 
-		const installRoot = resolveInstallRoot();
 		// Stage as a sibling of the install root so the final renameSync()
 		// is an intra-filesystem move. tmpdir() is frequently a separate
 		// mount (tmpfs on Linux) — renaming across it fails with EXDEV.
@@ -188,21 +159,17 @@ export default command({
 		let tempDir: string | undefined;
 		try {
 			tempDir = mkdtempSync(`${installRoot}.update-`);
-			await downloadAndExtract(tarballUrl(target, pinnedVersion), tempDir);
-			const newRoot = findExtractedRoot(tempDir);
-			const newBin = join(newRoot, "bin", "superset");
-			if (!existsSync(newBin)) {
-				throw new CLIError(
-					`Extracted archive missing bin/superset (expected at ${newBin})`,
-				);
-			}
-			chmodSync(newBin, 0o755);
-			const newHostBin = join(newRoot, "bin", "superset-host");
-			if (existsSync(newHostBin)) chmodSync(newHostBin, 0o755);
-
-			atomicReplace(installRoot, newRoot, {
-				keepBackup: options.keepBackup ?? false,
-			});
+			await downloadAndExtract(
+				`${DOWNLOAD_BASE}/cli-v${targetVersion}/paradev-${target}.tar.gz`,
+				tempDir,
+			);
+			await verifyBundle(tempDir, targetVersion);
+			const backupRoot = installRuntime(
+				installRoot,
+				tempDir,
+				options.keepBackup,
+			);
+			tempDir = undefined;
 
 			return {
 				data: {
@@ -210,9 +177,7 @@ export default command({
 					target: targetVersion,
 					updated: true,
 					installRoot,
-					...(options.keepBackup
-						? { backupRoot: backupRootFor(installRoot) }
-						: {}),
+					...(backupRoot ? { backupRoot } : {}),
 				},
 				message: pinnedVersion
 					? `Installed ${targetVersion} (${installRoot})`

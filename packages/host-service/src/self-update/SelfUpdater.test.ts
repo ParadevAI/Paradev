@@ -3,12 +3,14 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { installRuntime } from "@superset/shared/standalone-runtime";
 import {
 	parseUpdateOutput,
 	SelfUpdateError,
@@ -37,12 +39,17 @@ interface Harness {
 function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	const dir = mkdtempSync(join(tmpdir(), "self-update-"));
 	scratch.push(dir);
-	const root = join(dir, "superset");
-	mkdirSync(join(root, "bin"), { recursive: true });
-	mkdirSync(join(root, "lib"), { recursive: true });
-	writeFileSync(join(root, "bin", "superset"), "");
-	writeFileSync(join(root, "bin", "superset-host"), "");
-	writeFileSync(join(root, "lib", "version"), "old");
+	const root = join(dir, "runtime");
+	function stage(version: string) {
+		const staged = mkdtempSync(join(dir, "stage-"));
+		mkdirSync(join(staged, "bin"), { recursive: true });
+		mkdirSync(join(staged, "lib"), { recursive: true });
+		writeFileSync(join(staged, "bin", "superset"), "");
+		writeFileSync(join(staged, "bin", "superset-host"), "");
+		writeFileSync(join(staged, "lib", "version"), version);
+		return staged;
+	}
+	installRuntime(root, stage("old"));
 	const stateDir = join(dir, "state");
 	mkdirSync(stateDir);
 	writeFileSync(
@@ -81,16 +88,14 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 					stderr: "",
 				};
 			}
-			// Simulate what `superset update --keep-backup` leaves behind.
-			mkdirSync(join(`${root}.bak`, "lib"), { recursive: true });
-			writeFileSync(join(`${root}.bak`, "lib", "version"), "old");
-			writeFileSync(join(root, "lib", "version"), "new");
+			const backupRoot = installRuntime(root, stage("new"), true);
 			return {
 				ok: true,
 				stdout: JSON.stringify({
 					current: "1.22.0",
 					target: "1.27.0",
 					updated: true,
+					backupRoot,
 				}),
 				stderr: "",
 			};
@@ -170,7 +175,11 @@ describe("SelfUpdater", () => {
 			"exit 0",
 		]);
 		expect(h.spawned[0]).toBe(join(h.root, "bin", "superset-host"));
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).some((name) =>
+				name.startsWith("runtime.backup-"),
+			),
+		).toBe(false);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
 		);
@@ -251,7 +260,11 @@ describe("SelfUpdater", () => {
 		expect(h.killed).toBe(1);
 		expect(h.spawned).toHaveLength(2);
 		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).some((name) =>
+				name.startsWith("runtime.backup-"),
+			),
+		).toBe(false);
 		expect(existsSync(`${h.root}.failed`)).toBe(false);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
