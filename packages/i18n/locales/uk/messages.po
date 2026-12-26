@@ -251,6 +251,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# результат на цьому хості} few {# результати на цьому хості} many {# результатів на цьому хості} other {# результату на цьому хості}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}"
 
@@ -7620,9 +7621,6 @@ msgstr "Видалити обліковий запис?"
 msgid "Delete agent"
 msgstr "Видалити агента"
 
-msgid "Delete all…"
-msgstr "Видалити все…"
-
 msgid "Delete anyway"
 msgstr "Усе одно видалити"
 
@@ -11866,6 +11864,9 @@ msgstr "Велика"
 msgid "Largest machine"
 msgstr "Найбільша машина"
 
+msgid "Last 24 hours"
+msgstr "Останні 24 години"
+
 msgid "Last 3 months"
 msgstr "Останні 3 місяці"
 
@@ -11905,6 +11906,9 @@ msgstr "Останній день кожного місяця"
 
 msgid "Last day of each month at {time}"
 msgstr "Останній день кожного місяця о {time}"
+
+msgid "Last hour"
+msgstr "Остання година"
 
 msgid "Last run"
 msgstr "Останній запуск"
@@ -14791,6 +14795,9 @@ msgstr "не в мережі, був {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Понад 30 днів тому"
 
 msgid "On"
 msgstr "Увімкнено"
@@ -18549,6 +18556,9 @@ msgstr "Відновлення сеансу чату"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Відновлення через {resumeSeconds} с"
+
+msgid "Retention expired"
+msgstr "Термін зберігання минув"
 
 msgid "Retry"
 msgstr "Повторити"

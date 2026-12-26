@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# wynik na tym hoście} few {# wyniki na tym hoście} many {# wyników na tym hoście} other {# wyniku na tym hoście}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Usunąć konto?"
 msgid "Delete agent"
 msgstr "Usuń agenta"
 
-msgid "Delete all…"
-msgstr "Usuń wszystko…"
-
 msgid "Delete anyway"
 msgstr "Usuń mimo to"
 
@@ -11872,6 +11870,9 @@ msgstr "Duża"
 msgid "Largest machine"
 msgstr "Największa maszyna"
 
+msgid "Last 24 hours"
+msgstr "Ostatnie 24 godziny"
+
 msgid "Last 3 months"
 msgstr "Ostatnie 3 miesiące"
 
@@ -11911,6 +11912,9 @@ msgstr "Ostatni dzień każdego miesiąca"
 
 msgid "Last day of each month at {time}"
 msgstr "Ostatni dzień każdego miesiąca o {time}"
+
+msgid "Last hour"
+msgstr "Ostatnia godzina"
 
 msgid "Last run"
 msgstr "Ostatnie uruchomienie"
@@ -14797,6 +14801,9 @@ msgstr "offline, widziany {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Starsze niż 30 dni"
 
 msgid "On"
 msgstr "Wł."
@@ -18555,6 +18562,9 @@ msgstr "Wznawianie sesji czatu"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Wznowienie za {resumeSeconds} s"
+
+msgid "Retention expired"
+msgstr "Upłynął okres przechowywania"
 
 msgid "Retry"
 msgstr "Ponów"

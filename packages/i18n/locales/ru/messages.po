@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# результат на этом хосте} few {# результата на этом хосте} many {# результатов на этом хосте} other {# результата на этом хосте}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# результат} few {# результата} many {# результатов} other {# результата}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Удалить аккаунт?"
 msgid "Delete agent"
 msgstr "Удалить агента"
 
-msgid "Delete all…"
-msgstr "Удалить все…"
-
 msgid "Delete anyway"
 msgstr "Всё равно удалить"
 
@@ -11872,6 +11870,9 @@ msgstr "Большая"
 msgid "Largest machine"
 msgstr "Самая большая машина"
 
+msgid "Last 24 hours"
+msgstr "Последние 24 часа"
+
 msgid "Last 3 months"
 msgstr "Последние 3 месяца"
 
@@ -11911,6 +11912,9 @@ msgstr "В последний день каждого месяца"
 
 msgid "Last day of each month at {time}"
 msgstr "В последний день каждого месяца в {time}"
+
+msgid "Last hour"
+msgstr "Последний час"
 
 msgid "Last run"
 msgstr "Последний запуск"
@@ -14797,6 +14801,9 @@ msgstr "не в сети, был {0}"
 
 msgid "OK"
 msgstr "ОК"
+
+msgid "Older than 30 days"
+msgstr "Более 30 дней назад"
 
 msgid "On"
 msgstr "Вкл."
@@ -18555,6 +18562,9 @@ msgstr "Возобновление сессии чата"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Продолжение через {resumeSeconds} с"
+
+msgid "Retention expired"
+msgstr "Срок хранения истёк"
 
 msgid "Retry"
 msgstr "Повторить"

@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# výsledek na tomto hostu} few {# výsledky na tomto hostu} many {# výsledku na tomto hostu} other {# výsledků na tomto hostu}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# výsledek} few {# výsledky} many {# výsledku} other {# výsledků}}"
 
@@ -7626,9 +7627,6 @@ msgstr "Smazat účet?"
 msgid "Delete agent"
 msgstr "Smazat agenta"
 
-msgid "Delete all…"
-msgstr "Smazat vše…"
-
 msgid "Delete anyway"
 msgstr "Přesto smazat"
 
@@ -11872,6 +11870,9 @@ msgstr "Velký"
 msgid "Largest machine"
 msgstr "Největší stroj"
 
+msgid "Last 24 hours"
+msgstr "Posledních 24 hodin"
+
 msgid "Last 3 months"
 msgstr "Poslední 3 měsíce"
 
@@ -11911,6 +11912,9 @@ msgstr "Poslední den v měsíci"
 
 msgid "Last day of each month at {time}"
 msgstr "Poslední den v měsíci v {time}"
+
+msgid "Last hour"
+msgstr "Poslední hodina"
 
 msgid "Last run"
 msgstr "Poslední běh"
@@ -14797,6 +14801,9 @@ msgstr "offline, naposledy {0}"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Older than 30 days"
+msgstr "Starší než 30 dní"
 
 msgid "On"
 msgstr "Zapnuto"
@@ -18555,6 +18562,9 @@ msgstr "Navazuji na chatovací relaci"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Pokračování za {resumeSeconds} s"
+
+msgid "Retention expired"
+msgstr "Doba uchování vypršela"
 
 msgid "Retry"
 msgstr "Zkusit znovu"

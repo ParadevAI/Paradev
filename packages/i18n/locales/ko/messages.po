@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {이 호스트에서 결과 #개} other {이 호스트에서 결과 #개}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {결과 #개} other {결과 #개}}"
 
@@ -7626,9 +7627,6 @@ msgstr "계정을 삭제할까요?"
 msgid "Delete agent"
 msgstr "에이전트 삭제"
 
-msgid "Delete all…"
-msgstr "모두 삭제…"
-
 msgid "Delete anyway"
 msgstr "그래도 삭제"
 
@@ -11872,6 +11870,9 @@ msgstr "대형"
 msgid "Largest machine"
 msgstr "최대 머신"
 
+msgid "Last 24 hours"
+msgstr "지난 24시간"
+
 msgid "Last 3 months"
 msgstr "최근 3개월"
 
@@ -11911,6 +11912,9 @@ msgstr "매월 마지막 날"
 
 msgid "Last day of each month at {time}"
 msgstr "매월 마지막 날 {time}"
+
+msgid "Last hour"
+msgstr "지난 1시간"
 
 msgid "Last run"
 msgstr "마지막 실행"
@@ -14797,6 +14801,9 @@ msgstr "오프라인, 마지막 확인 {0}"
 
 msgid "OK"
 msgstr "확인"
+
+msgid "Older than 30 days"
+msgstr "30일 초과"
 
 msgid "On"
 msgstr "켬"
@@ -18555,6 +18562,9 @@ msgstr "채팅 세션 재개 중"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds}초 후 재개"
+
+msgid "Retention expired"
+msgstr "보관 기간 만료"
 
 msgid "Retry"
 msgstr "다시 시도"

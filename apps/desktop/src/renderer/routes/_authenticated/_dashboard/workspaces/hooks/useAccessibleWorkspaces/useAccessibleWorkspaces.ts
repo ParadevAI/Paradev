@@ -42,6 +42,7 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { type PaneStatus, pickHigherStatus } from "shared/tabs-types";
+import { workspaceMatchesSearch } from "../../utils/workspaceMatchesSearch";
 import { buildCloudAccessibleWorkspaces } from "./buildCloudAccessibleWorkspaces";
 import type {
 	AccessibleV2Workspace,
@@ -106,23 +107,6 @@ interface UseAccessibleV2WorkspacesOptions {
 	 * without one.
 	 */
 	liveState?: "full" | "status" | "cached";
-}
-
-function workspaceMatchesSearch(
-	workspace: AccessibleV2Workspace,
-	searchQuery: string,
-): boolean {
-	if (!searchQuery.trim()) return true;
-	const query = searchQuery.trim().toLowerCase();
-	return (
-		workspace.name.toLowerCase().includes(query) ||
-		(workspace.projectName ?? "Sessions").toLowerCase().includes(query) ||
-		workspace.branch.toLowerCase().includes(query) ||
-		workspace.hostName.toLowerCase().includes(query) ||
-		(workspace.createdByName ?? "").toLowerCase().includes(query) ||
-		(workspace.pr ? `#${workspace.pr.prNumber}`.includes(query) : false) ||
-		(workspace.pr?.title.toLowerCase().includes(query) ?? false)
-	);
 }
 
 function matchesProjectFilters(

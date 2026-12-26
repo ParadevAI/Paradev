@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { useFormat } from "@superset/i18n/react";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuTrash2 } from "react-icons/lu";
@@ -15,6 +16,7 @@ export function DeleteArchivedWorkspacesButton({
 	workspaces,
 	className,
 }: DeleteArchivedWorkspacesButtonProps) {
+	const { formatNumber } = useFormat();
 	const isDeleting = useBulkDeleteWorkspacesIntent(
 		(state) => state.phase === "running",
 	);
@@ -46,7 +48,7 @@ export function DeleteArchivedWorkspacesButton({
 			}
 		>
 			<LuTrash2 className="size-3" />
-			<Trans>Delete all…</Trans>
+			<Trans>Delete…</Trans> ({formatNumber(targets.length)})
 		</Button>
 	);
 }
