@@ -107,11 +107,7 @@ export function agentLaunchEnv(
 }
 
 export function chatLaunchPresetId(
-	config: Pick<ResolvedHostAgentConfig, "presetId" | "command" | "args">,
+	config: Pick<ResolvedHostAgentConfig, "presetId" | "command">,
 ): string {
-	return resolveChatLaunchPresetId(
-		config.presetId,
-		config.command,
-		config.args,
-	);
+	return resolveChatLaunchPresetId(config.presetId, config.command);
 }
