@@ -51,14 +51,19 @@ export function TokenStorage({
 					</label>
 				);
 			})}
-			{value === "local" && (
-				<p className="col-span-2 text-xs text-muted-foreground">
+			<p className="col-span-2 text-xs text-muted-foreground">
+				{value === "local" ? (
 					<Trans>
 						Local accounts work on this host only. Use Managed for cloud
 						workspaces.
 					</Trans>
-				</p>
-			)}
+				) : (
+					<Trans>
+						Model calls go through Paradev's router, which doesn't store your
+						prompts.
+					</Trans>
+				)}
+			</p>
 		</fieldset>
 	);
 }

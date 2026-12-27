@@ -13250,6 +13250,9 @@ msgstr "모델"
 msgid "Model"
 msgstr "모델"
 
+msgid "Model calls go through Paradev's router, which doesn't store your prompts."
+msgstr "모델 호출은 Paradev 라우터를 거치며, 라우터는 프롬프트를 저장하지 않습니다."
+
 msgid "Model context usage"
 msgstr "모델 컨텍스트 사용량"
 
