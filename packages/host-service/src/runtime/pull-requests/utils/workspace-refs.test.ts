@@ -33,6 +33,12 @@ test("accepts a direct SCP URL with no user in branch.remote", async () => {
 			name: "repo",
 			branch: "upstream",
 		});
+		await git.raw([
+			"config",
+			"url.git@github.com:fork/.insteadOf",
+			"github.com:org/",
+		]);
+		expect((await readWorkspaceRefs(git)).upstream?.owner).toBe("fork");
 	} finally {
 		await rm(dir, { recursive: true, force: true });
 	}

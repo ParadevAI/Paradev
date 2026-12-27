@@ -2,7 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createGitHubRemoteResolver } from "./resolve-github-remote";
+import {
+	createGitHubRemoteResolver,
+	resolveSnapshotDestinations,
+} from "./resolve-github-remote";
 import { createUserSimpleGit } from "./simple-git";
 
 const REPO = {
@@ -96,18 +99,49 @@ describe("resolveGitHubRemote", () => {
 		expect(lookups).toEqual(["git@work", "git@work:443"]);
 	});
 
-	test("recognizes GitHub hosts without asking ssh", async () => {
+	test("recognizes existing GitHub URL formats without asking ssh", async () => {
 		const { resolve, lookups } = setup();
 		for (const url of [
 			"git@github.com:acme/foo.git",
 			"https://github.com/acme/foo.git",
-			"ssh://git@ssh.github.com:443/acme/foo.git",
 		]) {
 			expect(await resolve(url), url).toEqual(REPO);
 		}
 		expect(lookups).toEqual([]);
 	});
 
+	test("pins a snapshot to the verified host and keeps its SSH identity", async () => {
+		let command: string | undefined;
+		const resolve = createGitHubRemoteResolver({
+			lookupHostName: async () => "ssh.github.com",
+			onSshDestination: (value) => {
+				command = value;
+			},
+		});
+		const git = createUserSimpleGit(undefined, {
+			env: { GIT_SSH_COMMAND: "ssh -i ~/.ssh/work" },
+		});
+		expect(await resolve("git@work:acme/foo.git", git)).toEqual(REPO);
+		expect(command).toBe("ssh -i ~/.ssh/work -o HostName=ssh.github.com");
+	});
+	test("checks the effective host even for the port 443 endpoint", async () => {
+		const { resolve } = setup({ "ssh.github.com": "gitlab.example.com" });
+		expect(
+			await resolve("ssh://git@ssh.github.com:443/acme/foo.git"),
+		).toBeNull();
+	});
+	test("decodes the repository in SSH URLs without accepting extra path segments", async () => {
+		const { resolve } = setup();
+		expect(await resolve("ssh://github-work/acme/f%6fo.git")).toEqual(REPO);
+		expect(await resolve("ssh://github-work/acme/f%2Foo.git")).toBeNull();
+	});
+	test("does not extend alias detection to additional snapshot destinations", async () => {
+		const result = await resolveSnapshotDestinations(createUserSimpleGit(), [
+			"git@github.com:acme/foo.git",
+			"ssh://git@ssh.github.com:443/acme/other.git",
+		]);
+		expect(result.repositories).toEqual([REPO, null]);
+	});
 	test("returns null for an ssh host that is not GitHub", async () => {
 		const { resolve } = setup({ work: "gitlab.example.com" });
 		expect(await resolve("git@work:acme/foo.git")).toBeNull();

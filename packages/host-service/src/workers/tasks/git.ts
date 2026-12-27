@@ -18,7 +18,7 @@ import {
 	readGitIdentity,
 } from "../../runtime/git/identity.ts";
 import { resolveRef, resolveUpstream } from "../../runtime/git/refs.ts";
-import { resolveGitHubRemote } from "../../runtime/git/resolve-github-remote.ts";
+import { resolveSnapshotDestinations } from "../../runtime/git/resolve-github-remote.ts";
 import { saveUncommittedChanges } from "../../runtime/git/save-uncommitted-changes.ts";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { isMissingPath } from "../../runtime/path-state/index.ts";
@@ -878,6 +878,7 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 		remote: string;
 		pushUrls: string[];
 		repositories?: (ParsedGitHubRemote | null)[];
+		sshCommand?: string;
 	} | null
 >({
 	type: "git/snapshotRemote",
@@ -894,10 +895,11 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 			.split("\n")
 			.map((url) => url.trim())
 			.filter(Boolean);
-		const repositories = await Promise.all(
-			pushUrls.map((url) => resolveGitHubRemote(url, git)),
-		);
-		return { remote, pushUrls, repositories };
+		return {
+			remote,
+			pushUrls,
+			...(await resolveSnapshotDestinations(git, pushUrls)),
+		};
 	},
 });
 
@@ -907,11 +909,17 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
  * user's index, working tree and branch do not change.
  */
 export const gitPushSnapshotTask = defineWorkerTask<
-	{ worktreePath: string; remote: string; branch: string; gitEnv: GitTaskEnv },
+	{
+		worktreePath: string;
+		remote: string;
+		branch: string;
+		gitEnv: GitTaskEnv;
+		aliasUrl?: string;
+	},
 	{ commit: string }
 >({
 	type: "git/pushSnapshot",
-	handler: async ({ worktreePath, remote, branch, gitEnv }) => {
+	handler: async ({ worktreePath, remote, branch, gitEnv, aliasUrl }) => {
 		const scratch = await mkdtemp(join(tmpdir(), "superset-snapshot-"));
 		try {
 			const identity = await createUserSimpleGit(worktreePath, { env: gitEnv })
@@ -943,6 +951,14 @@ export const gitPushSnapshotTask = defineWorkerTask<
 								SNAPSHOT_COMMIT_MESSAGE,
 							])
 						).trim();
+			if (
+				aliasUrl &&
+				(
+					await git.raw(["remote", "get-url", "--push", "--all", remote])
+				).trim() !== aliasUrl
+			) {
+				throw new Error("Snapshot push URL changed during the move");
+			}
 			await git.raw(["push", remote, `${commit}:refs/heads/${branch}`]);
 			return { commit };
 		} finally {

@@ -124,6 +124,17 @@ describe("gitPushSnapshotTask", () => {
 		expect((await remote.raw(["rev-parse", `${commit}^`])).trim()).toBe(head);
 	});
 
+	test("refuses to push if the checked alias URL changed during preparation", async () => {
+		await expect(
+			gitPushSnapshotTask.handler({
+				worktreePath: repoPath,
+				remote: "origin",
+				aliasUrl: "git@work:org/repo.git",
+				branch: "superset/moved",
+				gitEnv: {},
+			}),
+		).rejects.toThrow("Snapshot push URL changed");
+	});
 	test("pushes HEAD itself when nothing changed", async () => {
 		const head = (await simpleGit(repoPath).revparse(["HEAD"])).trim();
 		const { commit } = await gitPushSnapshotTask.handler({

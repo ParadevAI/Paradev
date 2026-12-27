@@ -66,7 +66,8 @@ async function resolveRemoteValueToUrl(
 	git: SimpleGit,
 	value: string,
 ): Promise<string | null> {
-	if (value.includes(":")) return value;
+	if (value.includes(":"))
+		return tryRaw(git, ["ls-remote", "--get-url", "--", value]);
 	try {
 		const url = await git.remote(["get-url", value]);
 		return typeof url === "string" ? url.trim() || null : null;

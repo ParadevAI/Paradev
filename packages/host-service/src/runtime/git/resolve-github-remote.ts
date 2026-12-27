@@ -28,16 +28,19 @@ const SSH_URL_REMOTE = new RegExp(
 /** It comes from a repo's git config, so it must never read as an ssh option. */
 const SAFE_DESTINATION = /^(?:[a-z0-9_][a-z0-9._-]*@)?[a-z0-9][a-z0-9._-]*$/i;
 
-async function usesDefaultSshConfig(git: SimpleGit): Promise<boolean> {
+async function defaultSshCommand(git: SimpleGit): Promise<string | null> {
 	const { GIT_SSH_COMMAND, GIT_SSH } = gitSshEnvironment(git);
 	try {
 		const command =
 			GIT_SSH_COMMAND ?? (await git.getConfig("core.sshCommand")).value;
-		if (command == null) return GIT_SSH == null || GIT_SSH === "ssh";
+		if (command == null)
+			return GIT_SSH == null || GIT_SSH === "ssh" ? "ssh" : null;
 		// Only accept literal identity paths. Never evaluate a configured shell command.
-		return /^ssh(?:[ \t]+-i[ \t]+[a-zA-Z0-9_./~+-]+)*$/.test(command.trim());
+		return /^ssh(?:[ \t]+-i[ \t]+[a-zA-Z0-9_./~+-]+)*$/.test(command.trim())
+			? command.trim()
+			: null;
 	} catch {
-		return false;
+		return null;
 	}
 }
 
@@ -68,9 +71,11 @@ async function lookupSshHostName(
 export function createGitHubRemoteResolver({
 	lookupHostName = lookupSshHostName,
 	now = Date.now,
+	onSshDestination,
 }: {
 	lookupHostName?: LookupHostName;
 	now?: () => number;
+	onSshDestination?: (command: string) => void;
 } = {}) {
 	type CacheEntry = { hostName: Promise<string | null>; expiresAt: number };
 	const cache = new Map<string, CacheEntry>();
@@ -106,20 +111,46 @@ export function createGitHubRemoteResolver({
 		if (parsed) return parsed;
 
 		const url = remoteUrl.trim();
+		const sshUrl = SSH_URL_REMOTE.exec(url);
 		const { destination, host, port, path } =
-			(SSH_URL_REMOTE.exec(url) ?? SCP_REMOTE.exec(url))?.groups ?? {};
+			(sshUrl ?? SCP_REMOTE.exec(url))?.groups ?? {};
 		if (!destination || !host || !path) return null;
 		if (!SAFE_DESTINATION.test(destination)) return null;
 
-		if (git && !(await usesDefaultSshConfig(git))) return null;
-		if (!GITHUB_SSH_HOSTS.has(host.toLowerCase())) {
-			const hostName = await hostNameOf(destination, port);
-			if (!hostName || !GITHUB_SSH_HOSTS.has(hostName.toLowerCase())) {
+		let repoPath = path;
+		if (sshUrl) {
+			try {
+				repoPath = decodeURIComponent(path);
+			} catch {
 				return null;
 			}
 		}
-		return parseGitHubRemote(`git@github.com:${path}`);
+		if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\/?$/.test(repoPath)) return null;
+		const command = git ? await defaultSshCommand(git) : "ssh";
+		if (!command) return null;
+		const hostName = (await hostNameOf(destination, port))?.toLowerCase();
+		if (!hostName || !GITHUB_SSH_HOSTS.has(hostName)) return null;
+		onSshDestination?.(`${command} -o HostName=${hostName}`);
+		return parseGitHubRemote(`git@github.com:${repoPath}`);
 	};
+}
+
+// Git pushes to every URL. Only extend the legacy URL policy for a single,
+// freshly resolved alias, and pin that host for the subsequent push.
+export async function resolveSnapshotDestinations(
+	git: SimpleGit,
+	pushUrls: string[],
+) {
+	if (pushUrls.length !== 1)
+		return { repositories: pushUrls.map(parseGitHubRemote) };
+	let sshCommand: string | undefined;
+	const resolve = createGitHubRemoteResolver({
+		onSshDestination: (command) => {
+			sshCommand = command;
+		},
+	});
+	const repository = await resolve(pushUrls[0] ?? "", git);
+	return { repositories: [repository], ...(sshCommand ? { sshCommand } : {}) };
 }
 
 export const resolveGitHubRemote: (
