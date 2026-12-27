@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import * as dbUtils from "@superset/db/utils";
+import { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
 
 const { db } = await import("@superset/db/client");
@@ -19,7 +20,9 @@ stub(dbUtils, {
 		) ?? null,
 });
 
-const { resolveCallback } = await import("./resolveCallback");
+const { resolveCallback, onConnectionDenied } = await import(
+	"./resolveCallback"
+);
 const { setStateCookie, STATE_COOKIES } = await import("./oauthFlow");
 const { createSignedState } = await import("@/lib/oauth-state");
 
@@ -218,4 +221,9 @@ describe("resolveCallback for a provider that returns no state", () => {
 			"invalid_state",
 		);
 	});
+});
+
+test("only revoked writes take the unauthorized callback exit", () => {
+	expect(onConnectionDenied(new TRPCError({ code: "FORBIDDEN" }))).toBeNull();
+	expect(() => onConnectionDenied(new Error("storage"))).toThrow("storage");
 });

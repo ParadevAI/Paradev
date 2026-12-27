@@ -10,6 +10,7 @@ import { db, dbWs } from "@superset/db/client";
 import { githubUserConnections } from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
 import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../env";
@@ -194,7 +195,15 @@ export async function completeGithubUserConnection(args: {
 	};
 	const columns = tokenColumns(userId, tokens);
 	await dbWs.transaction(async (tx) => {
-		await lockCredentialOwner(tx, userId, authorizedAt);
+		try {
+			await lockCredentialOwner(tx, userId, authorizedAt);
+		} catch (error) {
+			if (error instanceof TRPCError && error.code === "FORBIDDEN")
+				throw new GithubUserConnectionError(
+					"The GitHub sign-in link is invalid",
+				);
+			throw error;
+		}
 		await tx
 			.insert(githubUserConnections)
 			.values({ userId, ...identity, ...columns })

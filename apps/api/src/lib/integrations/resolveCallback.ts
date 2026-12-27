@@ -1,5 +1,6 @@
 import { acceptsCredential } from "@superset/auth/account-access";
 import { findOrgMembership } from "@superset/db/utils";
+import { TRPCError } from "@trpc/server";
 
 import { basePayloadSchema, verifySignedState } from "@/lib/oauth-state";
 import { exitOAuthFlow, readStateCookie, type StateCookie } from "./oauthFlow";
@@ -107,4 +108,9 @@ export async function resolveCallback<Name extends string>(
 		exit,
 		fail,
 	};
+}
+
+export function onConnectionDenied(error: unknown): null {
+	if (error instanceof TRPCError && error.code === "FORBIDDEN") return null;
+	throw error;
 }

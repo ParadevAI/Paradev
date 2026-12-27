@@ -9,7 +9,10 @@ import { z } from "zod";
 
 import { env } from "@/env";
 import { exitOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";
-import { resolveCallback } from "@/lib/integrations/resolveCallback";
+import {
+	onConnectionDenied,
+	resolveCallback,
+} from "@/lib/integrations/resolveCallback";
 import { upsertIdentity } from "@/lib/integrations/upsertIdentity";
 
 /**
@@ -114,7 +117,9 @@ export async function GET(request: Request) {
 				label: token.owner.user?.name ?? null,
 			},
 		},
-	});
+	}).catch(onConnectionDenied);
+	if (!result) return fail("unauthorized");
+
 	if (result.conflict) return fail("workspace_already_linked");
 
 	// The authorizing member's Notion user id, so `me` in a mention trigger
