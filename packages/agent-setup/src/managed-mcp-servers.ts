@@ -7,17 +7,13 @@ import {
 	isServerSatisfiedExternally,
 	type PluginMcpServerConfig,
 } from "@superset/shared/plugins";
+import { getStaticTOMLValue, parseTOML } from "toml-eslint-parser";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
 	envForHome,
 	resolveAmbientClaudeStatePath,
 	resolveAmbientCodexHome,
 } from "./ambient-config-dirs";
-import {
-	ensureManagedTomlBlock,
-	type ManagedTomlBlockSpec,
-	removeManagedTomlBlock,
-} from "./managed-toml-block";
 import { resolveAppHomeDir } from "./paths";
 
 /**
@@ -34,10 +30,9 @@ import { resolveAppHomeDir } from "./paths";
  *   we wrote and a hash of each value. Reap removes only keys whose current
  *   value still matches what we wrote; a user-edited entry transfers to the
  *   user. A pre-existing key we never wrote is never touched.
- * - Codex's TOML gets a marker-delimited block (managed-toml-block engine),
- *   which carries its own ownership. Servers the user already defines outside
- *   the block are skipped — a duplicate `[mcp_servers.<name>]` table would be
- *   invalid TOML and break Codex outright.
+ * - Codex can move or drop the markers when it rewrites config.toml.
+ *   Track the parsed server values so formatting changes do not transfer
+ *   ownership, but a replacement under the same name does.
  *
  * Like every writer here: an unparseable existing file is never clobbered,
  * and removal never creates files.
@@ -300,11 +295,12 @@ export const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
 export const CODEX_MARKER_END = "# <<< superset managed mcp servers <<<";
 
 function tomlString(value: string): string {
-	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+	return JSON.stringify(value);
 }
 
 function codexServerTable(name: string, config: PluginMcpServerConfig): string {
-	const lines = [`[mcp_servers.${name}]`];
+	const key = /^[A-Za-z0-9_-]+$/.test(name) ? name : tomlString(name);
+	const lines = [`[mcp_servers.${key}]`];
 	if ("url" in config) {
 		lines.push(`url = ${tomlString(config.url)}`);
 		if (config.headers && Object.keys(config.headers).length > 0) {
@@ -336,38 +332,185 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 	return lines.join("\n");
 }
 
-function codexMcpSpec(
-	desired: Record<string, PluginMcpServerConfig>,
-	filePath: string,
-): ManagedTomlBlockSpec {
+const CODEX_COMMENT = "# Managed by Paradev — do not edit inside this block.";
+const LEGACY_COMMENTS = new Set(
+	["Paradev", "Superset"].flatMap((brand) => [
+		`# Managed by ${brand} — do not edit inside this block. Entries`,
+		`# converge on the plugins installed in the ${brand} desktop app.`,
+	]),
+);
+
+function parseCodexConfig(text: string) {
+	const ast = parseTOML(text, { tomlVersion: "1.1" });
+	// The parser's static evaluator assigns dotted keys to ordinary JS objects.
+	if (
+		ast.tokens.some(
+			(token) =>
+				token.value === "__proto__" ||
+				("string" in token && token.string === "__proto__"),
+		)
+	) {
+		throw new Error("Unsupported Codex config key");
+	}
+	const servers = getStaticTOMLValue(ast).mcp_servers;
 	return {
-		markerStart: CODEX_MARKER_START,
-		markerEnd: CODEX_MARKER_END,
-		getFilePath: () => filePath,
-		fileLabel: "Codex config.toml",
-		removeLabel: "Codex managed MCP servers",
-		fileMode: 0o644,
-		isManagedTable: (tableLines) =>
-			/^\s*\[mcp_servers\./.test(tableLines[0] ?? ""),
-		buildBlock: (base) => {
-			// A user-defined [mcp_servers.<name>] outside our block wins: a
-			// duplicate TOML table would break Codex's config parse entirely.
-			const entries = Object.entries(desired).filter(([name]) => {
-				const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-				return !new RegExp(`^\\s*\\[mcp_servers\\.${escaped}[\\].]`, "m").test(
-					base,
-				);
-			});
-			if (entries.length === 0) return "";
-			return [
+		ast,
+		servers: new Map<string, unknown>(
+			Object.entries(isPlainObject(servers) ? servers : {}),
+		),
+	};
+}
+
+function inspectCodexConfig(
+	text: string,
+	tracked: Record<string, string> | undefined,
+) {
+	const { ast, servers } = parseCodexConfig(text);
+	const lines = text.split("\n");
+	const remove = new Set<number>();
+	let start = 0;
+	let end = 0;
+	let lastHeaderLine = 0;
+	let legacy = false;
+	for (const comment of ast.comments) {
+		const line = comment.loc.start.line;
+		const value = lines[line - 1].trim();
+		if (value === CODEX_MARKER_START) {
+			start = line;
+			lastHeaderLine = line;
+		} else if (value === CODEX_MARKER_END) {
+			end = line;
+		} else if (value === CODEX_COMMENT || LEGACY_COMMENTS.has(value)) {
+			if (line === lastHeaderLine + 1 && start) {
+				legacy = LEGACY_COMMENTS.has(value);
+				lastHeaderLine = line;
+			}
+		} else continue;
+		remove.add(line);
+	}
+
+	const owned = new Set<string>();
+	const fenced = start > 0 && end > start;
+	// Older writers emitted consecutive tables. Codex 0.179 can append
+	// the user's server after a blank line inside those markers.
+	let nextLegacyLine = fenced && (legacy || !tracked) ? lastHeaderLine + 1 : 0;
+	for (const node of ast.body[0].body) {
+		if (node.type !== "TOMLTable") continue;
+		const [root, name] = node.resolvedKey;
+		const line = node.loc.start.line;
+		if (root !== "mcp_servers" || typeof name !== "string") continue;
+		if (fenced && (line < start || line > end)) continue;
+		if (line === nextLegacyLine) {
+			owned.add(name);
+			nextLegacyLine = node.loc.end.line + 1;
+		} else if (
+			tracked?.[name] &&
+			tracked[name] === hashMcpServerValue(servers.get(name))
+		) {
+			owned.add(name);
+		}
+		if (!owned.has(name)) continue;
+		remove.add(line);
+		for (const entry of node.body) {
+			for (let i = entry.loc.start.line; i <= entry.loc.end.line; i++)
+				remove.add(i);
+		}
+		let after = node.loc.end.line + 1;
+		while (after <= lines.length && !lines[after - 1].trim())
+			remove.add(after++);
+	}
+	const base = lines.filter((_, i) => !remove.has(i + 1)).join("\n");
+	for (const name of owned) servers.delete(name);
+	return { base, owned, external: servers };
+}
+
+function codexConfig(
+	text: string,
+	tracked: Record<string, string> | undefined,
+) {
+	try {
+		return inspectCodexConfig(text, tracked);
+	} catch (error) {
+		// A user table followed by our duplicate is invalid as one document.
+		// Recover only if both sections parse independently.
+		const start = text.lastIndexOf(`\n${CODEX_MARKER_START}`) + 1;
+		if (!start) throw error;
+		const prefix = text.slice(0, start);
+		const { servers } = parseCodexConfig(prefix);
+		const block = inspectCodexConfig(text.slice(start), tracked);
+		if (![...block.owned].some((name) => servers.has(name))) throw error;
+		const base = prefix + block.base;
+		parseCodexConfig(base);
+		return {
+			base,
+			owned: block.owned,
+			external: new Map([...servers, ...block.external]),
+		};
+	}
+}
+
+function readCodexText(filePath: string) {
+	return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf-8") : "";
+}
+
+export function readCodexMcpServers(
+	options: SyncManagedMcpServersOptions,
+	ledger = readLedger(options.supersetHomeDir ?? resolveAppHomeDir()),
+) {
+	const filePath = getCodexMcpConfigPath(options);
+	try {
+		const existing = readCodexText(filePath);
+		return {
+			filePath,
+			existing,
+			...codexConfig(existing, ledger.files[filePath]),
+		};
+	} catch {
+		return null;
+	}
+}
+
+function syncCodexMcpServers(
+	desired: Record<string, PluginMcpServerConfig>,
+	options: SyncManagedMcpServersOptions,
+	ledger: McpLedger,
+) {
+	const config = readCodexMcpServers(options, ledger);
+	if (!config) {
+		console.warn(
+			`[agent-setup] Cannot read or parse ${getCodexMcpConfigPath(options)}; skipping Codex MCP sync`,
+		);
+		return;
+	}
+	const { filePath, existing, base, external } = config;
+	const entries = Object.entries(desired).filter(
+		([name]) => !external.has(name),
+	);
+	const block = entries.length
+		? [
 				CODEX_MARKER_START,
-				"# Managed by Paradev — do not edit inside this block. Entries",
-				"# converge on the plugins installed in the Paradev desktop app.",
+				CODEX_COMMENT,
 				...entries.map(([name, config]) => codexServerTable(name, config)),
 				CODEX_MARKER_END,
-			].join("\n");
-		},
-	};
+			].join("\n")
+		: "";
+	if (block || base !== existing) {
+		const merged = [base.trimEnd(), block].filter(Boolean).join("\n\n");
+		const { servers } = parseCodexConfig(merged);
+		const hashes = Object.fromEntries(
+			entries.map(([name]) => [name, hashMcpServerValue(servers.get(name))]),
+		);
+		if (readCodexText(filePath) !== existing) return;
+		if (merged) {
+			fs.mkdirSync(path.dirname(filePath), { recursive: true });
+			writeFileIfChanged(filePath, `${merged}\n`, 0o644);
+		} else fs.unlinkSync(filePath);
+		if (entries.length) {
+			ledger.files[filePath] = hashes;
+			return;
+		}
+	}
+	delete ledger.files[filePath];
 }
 
 /**
@@ -466,48 +609,9 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codexPath = getCodexMcpConfigPath(options);
-	let codexContent: string | null = null;
-	try {
-		codexContent = fs.existsSync(codexPath)
-			? fs.readFileSync(codexPath, "utf-8")
-			: null;
-	} catch {
-		// Unreadable file contributes nothing, per the contract above.
-	}
-	if (codexContent !== null) {
-		const content = codexContent;
-		const start = content.indexOf(CODEX_MARKER_START);
-		const end = content.indexOf(CODEX_MARKER_END);
-		const outsideBlock =
-			start !== -1 && end !== -1
-				? content.slice(0, start) + content.slice(end + CODEX_MARKER_END.length)
-				: content;
-		// Line-level parse of each [mcp_servers.<name>] table: enough for
-		// matching (url/command), no TOML parser needed.
-		const tables = outsideBlock.split(/^\s*\[/m);
-		// Values may be TOML basic ("...") or literal ('...') strings; both
-		// are read so a single-quoted url still matches for dedup.
-		const stringValue = (source: string, key: string) => {
-			const match = source.match(
-				new RegExp(`^\\s*${key}\\s*=\\s*(?:"([^"]+)"|'([^']+)')`, "m"),
-			);
-			return match?.[1] ?? match?.[2];
-		};
-		for (const table of tables) {
-			const header = table.match(/^mcp_servers\.([A-Za-z0-9_-]+)\]/);
-			const name = header?.[1];
-			if (name === undefined) continue;
-			const url = stringValue(table, "url");
-			const command = stringValue(table, "command");
-			const argsRaw = table.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
-			const args = argsRaw
-				? [...argsRaw.matchAll(/"([^"]*)"|'([^']*)'/g)].map(
-						(m) => m[1] ?? m[2] ?? "",
-					)
-				: undefined;
-			record(name, { url, command, args }, "Codex");
-		}
+	const codex = readCodexMcpServers(options, ledger);
+	if (codex) {
+		for (const [name, config] of codex.external) record(name, config, "Codex");
 	}
 
 	return [...bySourceAndName.values()].sort(
@@ -593,23 +697,8 @@ export function syncManagedMcpServers(
 			ledger,
 		),
 	);
+	attempt(() => syncCodexMcpServers(scoped.codex, options, ledger));
 	attempt(() => writeLedger(supersetHomeDir, ledger));
-	attempt(() => {
-		const spec = codexMcpSpec(scoped.codex, getCodexMcpConfigPath(options));
-		if (Object.keys(scoped.codex).length === 0) {
-			// Removing an absent block would reformat a user-owned config.
-			if (
-				fs.existsSync(spec.getFilePath()) &&
-				fs
-					.readFileSync(spec.getFilePath(), "utf-8")
-					.includes(CODEX_MARKER_START)
-			) {
-				removeManagedTomlBlock(spec);
-			}
-		} else {
-			ensureManagedTomlBlock(spec);
-		}
-	});
 
 	if (errors.length > 0) {
 		const details = errors
