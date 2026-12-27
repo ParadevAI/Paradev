@@ -637,7 +637,7 @@ function AutomationsPage() {
 		archivedAutomations.length === 0;
 	const tabEmpty =
 		!showAutomationLoading && !showAutomationError && tabVisible.length === 0;
-	const showMineEmptyState = tabEmpty && scope === "mine";
+	const showMineEmptyState = orgEmpty || (tabEmpty && scope === "mine");
 	const showTeamEmptyState = tabEmpty && scope === "team";
 	const showArchivedEmptyState = tabEmpty && scope === "archived";
 

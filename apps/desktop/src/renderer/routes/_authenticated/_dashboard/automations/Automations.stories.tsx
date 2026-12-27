@@ -137,6 +137,19 @@ export const ArchivedRetry: Story = {
 	},
 };
 
+export const EmptyAfterArchivedRetry: Story = {
+	args: ArchivedRetry.args,
+	parameters: { empty: true },
+	beforeEach: ArchivedRetry.beforeEach,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("tab", { name: "Archived" }));
+		const retry = canvas.queryByRole("button", { name: "Try again" });
+		if (retry) await userEvent.click(retry);
+		await canvas.findByRole("button", { name: "Create manually" });
+	},
+};
+
 export const Team: Story = {
 	args: { path: "/automations" },
 	play: async ({ canvasElement }) => {
