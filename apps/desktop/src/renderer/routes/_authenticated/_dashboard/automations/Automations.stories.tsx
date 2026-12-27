@@ -433,6 +433,10 @@ export const AgentChangedElsewhere: Story = {
 			await canvas.findByRole("button", { name: "Sonnet" }),
 		);
 		await userEvent.click(await within(document.body).findByText("Opus"));
+		await userEvent.click(canvas.getByRole("button", { name: "Claude" }));
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", { name: "Claude" }),
+		);
 		const update = apiTrpcClient.automation.update.mutate;
 		await update({ id: "sonnet", agent: "codex", model: "gpt-6.3-astra" });
 		await userEvent.click(
@@ -440,11 +444,17 @@ export const AgentChangedElsewhere: Story = {
 		);
 		await canvas.findByRole("switch", { name: "Resume automation" });
 		const calls = update.mock.calls.length;
-		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
-		);
-		await expect(canvas.getByRole("button", { name: "Opus" })).toBeVisible();
+		for (const attempt of [1, 2]) {
+			await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+			await waitFor(() =>
+				expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+			);
+			await expect(canvas.getByRole("button", { name: "Opus" })).toBeVisible();
+			await expect(
+				update,
+				`No write on attempt ${attempt}`,
+			).toHaveBeenCalledTimes(calls);
+		}
 		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
 		await userEvent.click(
 			await within(document.body).findByRole("menuitem", { name: "Discard" }),

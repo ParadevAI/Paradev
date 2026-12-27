@@ -109,8 +109,10 @@ function initialRows(): Automation[] {
 	];
 }
 let rows = initialRows();
+let nextTriggerId = 1;
 export function resetRows(empty = false) {
 	rows = empty ? [] : initialRows();
+	nextTriggerId = 1;
 }
 function get({ id }: { id: string }) {
 	const row = rows.find((row) => row.id === id);
@@ -123,9 +125,9 @@ const update = fn(async (patch: Partial<Automation> & { id: string }) => {
 		...current,
 		...patch,
 		triggers:
-			patch.triggers?.map((trigger, index) => ({
+			patch.triggers?.map((trigger) => ({
 				...trigger,
-				id: trigger.id ?? `saved-${index}`,
+				id: trigger.id ?? `saved-${nextTriggerId++}`,
 				kind: trigger.config.kind,
 			})) ?? current.triggers,
 	};

@@ -121,7 +121,6 @@ export function AutomationBody({
 					latest.cloudWorkspaceId !== selectionBase.cloudWorkspaceId ||
 					latest.environmentId !== selectionBase.environmentId
 				) {
-					setSelectionBase((base) => (base === selectionBase ? latest : base));
 					throw new Error(
 						t({
 							message:
@@ -276,7 +275,8 @@ export function AutomationBody({
 		readOnly,
 	);
 	const selectAgent = (agent: string, model?: string) => {
-		setSelectionBase(model === undefined ? null : automation);
+		if (model !== undefined) setSelectionBase(automation);
+		else if (agent !== draft.agent) setSelectionBase(null);
 		edit({
 			agent,
 			...(model !== undefined ? { model: model || null } : {}),
@@ -508,13 +508,13 @@ export function AutomationBody({
 									<div className="flex flex-wrap items-center justify-between gap-1 px-2.5 pb-2.5">
 										<AgentPicker
 											hostId={hostId}
-											disabled={readOnly}
+											disabled={readOnly || saving}
 											value={draft.agent}
 											onChange={selectAgent}
 										/>
 										<ModelPicker
 											key={selectedAgentId}
-											disabled={readOnly}
+											disabled={readOnly || saving}
 											configOptions={configOptions}
 											open={modelPickerOpen}
 											onOpenChange={setModelPickerOpen}
