@@ -6668,6 +6668,9 @@ msgstr "Couldn't change the trigger"
 msgid "Couldn't check"
 msgstr "Couldn't check"
 
+msgid "Couldn't check connected accounts."
+msgstr "Couldn't check connected accounts."
+
 msgid "Couldn't check the move"
 msgstr "Couldn't check the move"
 

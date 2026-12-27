@@ -187,17 +187,19 @@ export function AutomationBody({
 		[automation, awaitingIds],
 	);
 
-	const { accounts, isPending: connectionsPending } = useProviderConnections(
-		automation.organizationId,
-	);
+	const {
+		accounts,
+		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
+	} = useProviderConnections(automation.organizationId);
 	const knownConnectionIds = useMemo(
 		() =>
-			connectionsPending
+			connectionsPending || connectionsUnavailable
 				? undefined
 				: Object.values(accounts).flatMap((list) =>
 						(list ?? []).map((account) => account.id),
 					),
-		[accounts, connectionsPending],
+		[accounts, connectionsPending, connectionsUnavailable],
 	);
 
 	const {

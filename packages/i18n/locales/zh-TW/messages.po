@@ -6668,6 +6668,9 @@ msgstr "無法變更觸發器"
 msgid "Couldn't check"
 msgstr "無法檢查"
 
+msgid "Couldn't check connected accounts."
+msgstr "無法檢查已連線的帳號。"
+
 msgid "Couldn't check the move"
 msgstr "無法檢查移動狀態"
 

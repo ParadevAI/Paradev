@@ -6668,6 +6668,9 @@ msgstr "Tidak dapat mengubah pemicu"
 msgid "Couldn't check"
 msgstr "Tidak bisa diperiksa"
 
+msgid "Couldn't check connected accounts."
+msgstr "Tidak dapat memeriksa akun yang terhubung."
+
 msgid "Couldn't check the move"
 msgstr "Tidak dapat memeriksa pemindahan"
 

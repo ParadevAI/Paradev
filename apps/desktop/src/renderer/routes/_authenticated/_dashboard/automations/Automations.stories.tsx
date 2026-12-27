@@ -492,6 +492,63 @@ export const PromptPreviewRetry: Story = {
 	},
 };
 
+export const RetryConnections: Story = {
+	args: { failed: "integration.connectionStatus" },
+	beforeEach: () => {
+		const get = answers["automation.get"];
+		answers["automation.get"] = (input) => ({
+			...(get(input) as object),
+			triggers: [
+				{
+					id: "trigger",
+					connectionId: "work",
+					config: {
+						kind: "slack",
+						event: "message_in_channel",
+						messageFilter: null,
+						actor: { mode: "any" },
+						channels: { mode: "list", ids: ["general"] },
+						completionReaction: "white_check_mark",
+					},
+				},
+			],
+		});
+		return () => {
+			answers["automation.get"] = get;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		await expect(
+			canvas.queryByText(/no longer connected/),
+		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Unknown account")).not.toBeInTheDocument();
+		await expect(
+			canvas.getByRole("button", { name: "Add Trigger" }),
+		).toBeEnabled();
+		await expect(
+			canvas.queryByText("Requires connection"),
+		).not.toBeInTheDocument();
+		await userEvent.click(await canvas.findByText(/^Review the last 24 hours/));
+		await userEvent.keyboard("Draft");
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled(),
+		);
+		await expect(
+			answers["automation.getPrompt"]({ id: "digest" }),
+		).toMatchObject({ prompt: expect.stringContaining("Draft") });
+		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByText("Couldn't check connected accounts."),
+			).not.toBeInTheDocument(),
+		);
+		await canvas.findByText("Requires connection");
+	},
+};
+
 export const AddTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(

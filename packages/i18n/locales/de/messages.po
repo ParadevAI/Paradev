@@ -6668,6 +6668,9 @@ msgstr "Der Auslöser konnte nicht geändert werden"
 msgid "Couldn't check"
 msgstr "Konnte nicht geprüft werden"
 
+msgid "Couldn't check connected accounts."
+msgstr "Die verbundenen Konten konnten nicht überprüft werden."
+
 msgid "Couldn't check the move"
 msgstr "Das Verschieben konnte nicht geprüft werden"
 

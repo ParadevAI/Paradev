@@ -6668,6 +6668,9 @@ msgstr "トリガーを変更できませんでした"
 msgid "Couldn't check"
 msgstr "確認できませんでした"
 
+msgid "Couldn't check connected accounts."
+msgstr "接続済みのアカウントを確認できませんでした。"
+
 msgid "Couldn't check the move"
 msgstr "移動を確認できませんでした"
 

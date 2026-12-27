@@ -6668,6 +6668,9 @@ msgstr "Impossible de modifier le déclencheur"
 msgid "Couldn't check"
 msgstr "Vérification impossible"
 
+msgid "Couldn't check connected accounts."
+msgstr "Impossible de vérifier les comptes connectés."
+
 msgid "Couldn't check the move"
 msgstr "Impossible de vérifier le déplacement"
 

@@ -67,13 +67,16 @@ export function TriggersEditor({
 		needsReauth,
 		accounts,
 		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
+		retry: retryConnections,
 	} = useProviderConnections(organizationId);
+	const accountsUnknown = connectionsPending || connectionsUnavailable;
 	const [connecting, setConnecting] = useState<string | null>(null);
 	const utils = cloudTrpc.useUtils();
 	const queryClient = useQueryClient();
 
 	const missingConnection = (config: DraftTrigger["config"]) => {
-		if (connectionsPending) return false;
+		if (accountsUnknown) return false;
 		const required = connectorFor(providerFor(config));
 		return required !== null && !connected[required];
 	};
@@ -114,9 +117,11 @@ export function TriggersEditor({
 	const providers = useMemo(() => {
 		const kinds = enabledTriggerKinds(enabledKinds);
 		return TRIGGER_PROVIDERS.filter(
-			(provider) => provider.kind === "schedule" || kinds.has(provider.kind),
+			(provider) =>
+				(provider.kind === "schedule" || kinds.has(provider.kind)) &&
+				(!connectionsUnavailable || connectorFor(provider) === null),
 		);
-	}, [enabledKinds]);
+	}, [enabledKinds, connectionsUnavailable]);
 
 	const [query, setQuery] = useState("");
 	// Locked providers stay in the menu but can't be added, so aren't indexed.
@@ -208,6 +213,14 @@ export function TriggersEditor({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
+			{connectionsUnavailable && (
+				<output className="flex items-center gap-2 text-xs text-muted-foreground">
+					{translate(msg({ message: "Couldn't check connected accounts." }))}
+					<Button variant="outline" size="sm" onClick={retryConnections}>
+						{translate(msg({ message: "Try again" }))}
+					</Button>
+				</output>
+			)}
 			<div className="rounded-lg border border-border p-1">
 				{drafts.map((trigger, index) => (
 					<TriggerSentence
@@ -228,7 +241,9 @@ export function TriggersEditor({
 						}
 						requiresConnection={missingConnection(trigger.config)}
 						needsReauth={expiredConnection(trigger.config)}
-						accounts={connectorAccounts(trigger.config)}
+						accounts={
+							accountsUnknown ? undefined : connectorAccounts(trigger.config)
+						}
 						disabled={readOnly}
 					/>
 				))}

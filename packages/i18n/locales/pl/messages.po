@@ -6668,6 +6668,9 @@ msgstr "Nie udało się zmienić wyzwalacza"
 msgid "Couldn't check"
 msgstr "Nie udało się sprawdzić"
 
+msgid "Couldn't check connected accounts."
+msgstr "Nie udało się sprawdzić połączonych kont."
+
 msgid "Couldn't check the move"
 msgstr "Nie udało się sprawdzić przenoszenia"
 

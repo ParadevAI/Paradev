@@ -6668,6 +6668,9 @@ msgstr "Não foi possível alterar o gatilho"
 msgid "Couldn't check"
 msgstr "Não foi possível verificar"
 
+msgid "Couldn't check connected accounts."
+msgstr "Não foi possível verificar as contas conectadas."
+
 msgid "Couldn't check the move"
 msgstr "Não foi possível verificar a movimentação"
 
