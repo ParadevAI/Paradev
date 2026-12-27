@@ -410,9 +410,7 @@ export function buildWrapperScript(
 ): string {
 	// See BuildWrapperScriptOptions.agentId for why the export is first-wins.
 	const identity = options.agentId
-		? `if [ -z "$SUPERSET_AGENT_ID" ]; then
-export SUPERSET_AGENT_ID="${options.agentId}"
-_superset_start=""
+		? `_superset_start=""
 if [ -r "/proc/$$/stat" ]; then
   _superset_stat="$(<"/proc/$$/stat")"
   read -ra _superset_fields <<< "\${_superset_stat##*) }"
@@ -421,10 +419,19 @@ elif [[ "$OSTYPE" == darwin* ]]; then
   _superset_start="$(LC_ALL=C TZ=UTC0 /bin/ps -o lstart= -p $$ 2>/dev/null)"
   _superset_start="\${_superset_start//[[:space:]]/}"
 fi
-export SUPERSET_AGENT_LAUNCH_ID="$$-$(date +%s)-${options.runsAsChild ? "child" : "exec"}-$_superset_start"
+export SUPERSET_AGENT_PROCESS_ID="$$-$(/bin/date +%s)-${options.runsAsChild ? "child" : "exec"}-$_superset_start"
+if [ -z "$SUPERSET_AGENT_ID" ]; then
+export SUPERSET_AGENT_ID="${options.agentId}"
+export SUPERSET_AGENT_LAUNCH_ID="$SUPERSET_AGENT_PROCESS_ID"
 _superset_owns_launch="1"
 
-${buildLaunchReportBlock(options.reportExit)}fi
+${buildLaunchReportBlock(options.reportExit)}SUPERSET_AGENT_PROCESS_ID="$SUPERSET_AGENT_LAUNCH_ID"
+fi
+
+# A host can restart while the daemon keeps the PTY and an agent with a hidden environment alive.
+if [ -n "$_superset_start" ] && [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_TERMINAL_ID$SUPERSET_PANE_ID" ]; then
+  /bin/mkdir -p -m 700 "$SUPERSET_HOME_DIR/agent-processes/$SUPERSET_AGENT_PROCESS_ID" 2>/dev/null || true
+fi
 
 `
 		: "";

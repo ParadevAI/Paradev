@@ -153,7 +153,12 @@ export async function readLaunchIds(
 	signal: AbortSignal,
 	commands: Map<number, string>,
 ) {
-	return readProcessEnv(pids, ["SUPERSET_AGENT_LAUNCH_ID"], signal, commands);
+	return readProcessEnv(
+		pids,
+		["SUPERSET_AGENT_PROCESS_ID", "SUPERSET_AGENT_LAUNCH_ID"],
+		signal,
+		commands,
+	);
 }
 
 async function readProcFields(
@@ -181,6 +186,35 @@ async function readProcFields(
 	return values;
 }
 
+async function readPsField(
+	pids: number[],
+	field: "comm" | "lstart",
+	signal: AbortSignal,
+) {
+	const batches: string[] = [];
+	try {
+		for (let i = 0; i < pids.length; i += PS_PID_BATCH) {
+			const batch = pids.slice(i, i + PS_PID_BATCH);
+			batches.push(
+				await runTolerant(
+					psCommand(),
+					["-ww", "-o", `pid=,${field}=`, "-p", batch.join(",")],
+					{
+						...(field === "lstart" ? { env: { LC_ALL: "C", TZ: "UTC0" } } : {}),
+						signal,
+						timeout: EXEC_TIMEOUT_MS,
+						maxBuffer: 1024 * 1024,
+					},
+				),
+			);
+		}
+	} catch {
+		signal.throwIfAborted();
+		throw new Error("Process metadata inspection failed");
+	}
+	return batches.join("\n");
+}
+
 export async function readStartTokens(pids: number[], signal: AbortSignal) {
 	const tokens = new Map<number, string>();
 	if (process.platform === "linux") {
@@ -190,16 +224,7 @@ export async function readStartTokens(pids: number[], signal: AbortSignal) {
 			if (ticks) tokens.set(pid, ticks);
 		}
 	} else if (process.platform === "darwin" && pids.length) {
-		const output = await runTolerant(
-			psCommand(),
-			["-o", "pid=,lstart=", "-p", pids.join(",")],
-			{
-				env: { LC_ALL: "C", TZ: "UTC0" },
-				signal,
-				timeout: EXEC_TIMEOUT_MS,
-				maxBuffer: 1024 * 1024,
-			},
-		);
+		const output = await readPsField(pids, "lstart", signal);
 		for (const line of output.split("\n")) {
 			const match = line.match(/^\s*(\d+)\s+(.+)$/);
 			if (match?.[2]) tokens.set(Number(match[1]), match[2].replace(/\s/g, ""));
@@ -208,21 +233,26 @@ export async function readStartTokens(pids: number[], signal: AbortSignal) {
 	return tokens;
 }
 
+export interface LaunchCommand {
+	executable: string;
+	args: string | string[];
+}
+
 // macOS ps flattens argv, including spaces in executable paths. comm must
 // be the last column to get the full path even with -ww.
 export function parsePsArguments(
 	output: string,
 	commands: Map<number, string>,
 ) {
-	const args = new Map<number, string>();
+	const args = new Map<number, LaunchCommand>();
 	for (const line of output.split("\n")) {
 		const match = line.match(/^\s*(\d+)\s+(.+)$/);
 		if (!match?.[2]) continue;
 		const pid = Number(match[1]);
+		const executable = match[2];
 		const command = commands.get(pid);
-		const prefix = `${match[2]} `;
-		if (command?.startsWith(prefix))
-			args.set(pid, command.slice(prefix.length));
+		if (command === executable || command?.startsWith(`${executable} `))
+			args.set(pid, { executable, args: command.slice(executable.length + 1) });
 	}
 	return args;
 }
@@ -231,23 +261,19 @@ export async function readArguments(
 	pids: number[],
 	commands: Map<number, string>,
 	signal: AbortSignal,
-): Promise<Map<number, string[] | string>> {
-	const args = new Map<number, string[]>();
+) {
+	const args = new Map<number, LaunchCommand>();
 	if (process.platform === "linux") {
-		for (const [pid, command] of await readProcFields(pids, "cmdline", signal))
-			args.set(pid, command.replace(/\0$/, "").split("\0").slice(1));
-	} else if (process.platform === "darwin" && pids.length) {
-		try {
-			const output = await runTolerant(
-				psCommand(),
-				["-ww", "-o", "pid=,comm=", "-p", pids.join(",")],
-				{ signal, timeout: EXEC_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
-			);
-			return parsePsArguments(output, commands);
-		} catch {
-			signal.throwIfAborted();
-			throw new Error("Process argument inspection failed");
+		for (const [pid, command] of await readProcFields(
+			pids,
+			"cmdline",
+			signal,
+		)) {
+			const [executable, ...values] = command.replace(/\0$/, "").split("\0");
+			if (executable) args.set(pid, { executable, args: values });
 		}
+	} else if (process.platform === "darwin" && pids.length) {
+		return parsePsArguments(await readPsField(pids, "comm", signal), commands);
 	}
 	return args;
 }
