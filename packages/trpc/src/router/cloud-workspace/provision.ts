@@ -195,10 +195,13 @@ async function provision(
 	let row = found;
 
 	const providerSandboxId = row.providerSandboxId;
-	if (
-		input.providerSandboxId !== undefined &&
-		input.providerSandboxId !== providerSandboxId
-	) {
+	// Only creates carried a launch or naming prompt before jobs named their box.
+	const expectedBox =
+		input.providerSandboxId ??
+		(input.launch || input.namingPrompt !== undefined
+			? sandboxNameFor(row.id)
+			: undefined);
+	if (expectedBox !== undefined && expectedBox !== providerSandboxId) {
 		return "skipped";
 	}
 	const naming =

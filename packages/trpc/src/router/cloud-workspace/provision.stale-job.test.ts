@@ -20,6 +20,7 @@ import * as meter from "./meter";
 import {
 	type ProvisionCloudWorkspaceInput,
 	provisionCloudWorkspace,
+	sandboxNameFor,
 } from "./provision";
 import * as reap from "./reap";
 import * as sleep from "./sandbox-sleep";
@@ -290,4 +291,28 @@ test("an ordinary provisioning failure stops its box and fails pending moves", a
 	expect((await read()).status).toBe("failed");
 	expect(stopped).toEqual(["box-1"]);
 	expect(moves).toEqual(["failed"]);
+});
+
+test("an untagged original launch cannot run on a replacement box", async () => {
+	await restore();
+	expect(
+		await provisionCloudWorkspace({
+			...job,
+			launch: { agent: "claude", prompt: "original" },
+		}),
+	).toBe("skipped");
+	expect(boots).toBe(0);
+	expect(await provisionCloudWorkspace(job)).toBe("provisioned");
+});
+
+test("an untagged original launch still runs on the original box", async () => {
+	await pg.query("UPDATE cloud_workspaces SET provider_sandbox_id=$1", [
+		sandboxNameFor(id),
+	]);
+	expect(
+		await provisionCloudWorkspace({
+			...job,
+			launch: { agent: "claude", prompt: "original" },
+		}),
+	).toBe("provisioned");
 });
