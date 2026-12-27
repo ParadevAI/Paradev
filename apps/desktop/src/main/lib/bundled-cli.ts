@@ -9,7 +9,9 @@ import {
 } from "node:fs";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { msg } from "@lingui/core/macro";
 import { getBinDir } from "@superset/agent-setup/paths";
+import { i18n } from "@superset/i18n";
 import { app } from "electron";
 import { persistAppImageTool } from "./appimage-cli";
 
@@ -97,6 +99,27 @@ export function buildBundledPdevShim(
 	platform: NodeJS.Platform = process.platform,
 ): string {
 	return buildShim(bundledPdevPath, platform, []);
+}
+
+function buildAppImageShim(executable: string, runtime?: string) {
+	const unavailable = i18n._(
+		msg({
+			message: "This command is unavailable. Restart Paradev to restore it.",
+		}),
+	);
+	const missingRuntime = runtime
+		? ` || [ ! -d ${quoteShellLiteral(runtime)} ]`
+		: "";
+	// EX_UNAVAILABLE lets scheduled jobs distinguish a missing install from a CLI error.
+	return `#!/bin/sh
+${BUNDLED_CLI_SHIM_MARKER}
+binary=${quoteShellLiteral(executable)}
+if [ ! -f "$binary" ] || [ ! -x "$binary" ]${missingRuntime}; then
+  printf '%s — %s\\n' "\${0##*/}" ${quoteShellLiteral(unavailable)} >&2
+  exit 69
+fi
+exec "$binary" "$@"
+`;
 }
 
 function buildShim(
@@ -201,10 +224,11 @@ export async function installBundledCliShim(
 		path.join(binDir, shimName(command, platform)),
 	);
 	if (!shims.some(shouldReplaceShim)) return "skipped";
-	const executable = isAppImage(options)
-		? await persistAppImageTool(binDir, "superset", bundledCliPath)
-		: bundledCliPath;
-	const contents = buildBundledCliShim(executable, platform);
+	const contents = isAppImage(options)
+		? buildAppImageShim(
+				await persistAppImageTool(binDir, "superset", bundledCliPath),
+			)
+		: buildBundledCliShim(bundledCliPath, platform);
 	const [status] = await Promise.all(
 		shims.map((shimPath) => installShim({ shimPath, contents, platform })),
 	);
@@ -227,12 +251,26 @@ export async function installBundledPdevShim(
 		return "missing";
 	}
 	if (!shouldReplaceShim(shimPath)) return "skipped";
-	const executable = isAppImage(options)
-		? await persistAppImageTool(binDir, "pdev", bundledPdevPath)
-		: bundledPdevPath;
+	if (isAppImage(options)) {
+		const executable = await persistAppImageTool(
+			binDir,
+			"pdev",
+			bundledPdevPath,
+		);
+		const runtime = existsSync(
+			path.join(path.dirname(bundledPdevPath), "pdev-runtime"),
+		)
+			? path.join(path.dirname(executable), "pdev-runtime")
+			: undefined;
+		return installShim({
+			shimPath,
+			contents: buildAppImageShim(executable, runtime),
+			platform,
+		});
+	}
 	return installShim({
 		shimPath,
-		contents: buildBundledPdevShim(executable, platform),
+		contents: buildBundledPdevShim(bundledPdevPath, platform),
 		platform,
 	});
 }

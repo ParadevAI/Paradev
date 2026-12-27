@@ -22724,6 +22724,9 @@ msgstr "선택한 워크스페이스와 해당 터미널을 닫습니다. 프로
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "워크스페이스와 해당 터미널을 닫습니다. 프로젝트의 파일, 브랜치, 다른 워크스페이스는 그대로 유지됩니다."
 
+msgid "This command is unavailable. Restart Paradev to restore it."
+msgstr "이 명령을 사용할 수 없습니다. 명령을 복구하려면 Paradev를 다시 시작하세요."
+
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "이 설정에는 이 버전의 Paradev에서 표시할 수 없는 항목이 있어 여기서 편집할 수 없습니다. Paradev를 업데이트하거나 superset environments update로 변경하세요."
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
 	chmodSync,
 	cpSync,
@@ -108,6 +108,31 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		expect(run("paradev", "--version", "two words")).toBe(
 			"--version\ntwo words\n",
 		);
+		expect(run("pdev")).toBe("v1");
+	});
+
+	it("reports unavailable tools to scripts and repairs them on relaunch", async () => {
+		await installCli();
+		await installPdev();
+		rmSync(path.join(installedDir("superset"), "superset"));
+		rmSync(path.join(installedDir("pdev"), "pdev-runtime"), {
+			recursive: true,
+		});
+
+		for (const command of ["superset", "paradev", "pdev"]) {
+			const result = spawnSync(path.join(binDir, command), ["--version"], {
+				encoding: "utf8",
+			});
+			expect(result.status).toBe(69);
+			expect(result.stdout).toBe("");
+			expect(result.stderr).toContain(command);
+			expect(result.stderr).toContain("Restart Paradev");
+		}
+
+		await installCli();
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(run("superset", "auth", "token")).toBe("auth\ntoken\n");
 		expect(run("pdev")).toBe("v1");
 	});
 
