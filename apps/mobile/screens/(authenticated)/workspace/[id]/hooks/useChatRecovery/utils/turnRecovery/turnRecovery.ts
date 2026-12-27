@@ -1,4 +1,4 @@
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport, SessionClient } from "@superset/chat/client";
 import {
 	CONTINUE_PROMPT,
 	deriveTimeline,
@@ -7,6 +7,7 @@ import {
 	unansweredMessage,
 } from "@superset/chat/core";
 import {
+	isDurableEnvelope,
 	isUsageLimitMessage,
 	sessionFailureKind,
 	type Turn,
@@ -25,21 +26,32 @@ function failureKind(turn: Turn): TurnFailureKind | undefined {
 	return isUsageLimitMessage(message) ? "usage_limit" : "unknown";
 }
 
-export function latestFailure(snapshot: SessionSnapshot) {
-	const { session, turns } = snapshot;
+export function latestTurn({ turns }: SessionSnapshot) {
+	let latest: Turn | undefined;
+	for (const turn of turns.values()) {
+		if (!latest || turn.startedAtMs >= latest.startedAtMs) latest = turn;
+	}
+	return latest;
+}
+
+export function latestFailure(snapshot: SessionSnapshot, dismissed?: string) {
+	const { session } = snapshot;
 	if (
-		session?.status !== "idle" ||
+		!session ||
 		session.usageLimit ||
 		session.queuePaused ||
 		snapshot.pendingReset
 	)
 		return;
-	let latest: Turn | undefined;
-	for (const turn of turns.values()) {
-		if (!latest || turn.startedAtMs >= latest.startedAtMs) latest = turn;
-	}
-	if (!latest) return;
+	const latest = latestTurn(snapshot);
+	if (!latest || latest.id === dismissed) return;
 	const kind = failureKind(latest);
+	if (
+		session.status === "dead"
+			? kind !== "crashed" && kind !== "session_lost"
+			: session.status !== "idle"
+	)
+		return;
 	if (kind) return { kind, turn: latest };
 }
 
@@ -88,35 +100,75 @@ export function recoveryPrompt(
 		: [{ type: "text", text: CONTINUE_PROMPT }];
 }
 
+type RecoveryTransport = Pick<
+	ChatTransport,
+	"getSession" | "closeSession" | "createSession"
+>;
+type StartupClient = Pick<SessionClient, "subscribe">;
+
+async function waitForStartup(
+	client: StartupClient,
+	since: NonNullable<SessionSnapshot["cursor"]>,
+) {
+	let stream: ReturnType<StartupClient["subscribe"]> | undefined;
+	try {
+		return await new Promise<boolean>((resolve) => {
+			stream = client.subscribe({
+				since,
+				onEnvelope(frame) {
+					if (
+						isDurableEnvelope(frame) &&
+						frame.event.type === "session" &&
+						frame.event.session.status !== "starting"
+					)
+						resolve(true);
+				},
+				onReset: () => resolve(false),
+				onStatusChange(status) {
+					if (status === "closed") resolve(false);
+				},
+			});
+		});
+	} finally {
+		stream?.close();
+	}
+}
+
 export async function restartAgent({
 	transport,
+	clientFor,
 	sessionId,
 	workspaceId,
 	commandId,
 	snapshot,
 }: {
-	transport: Pick<
-		ChatTransport,
-		"getSession" | "closeSession" | "createSession"
-	>;
+	transport: RecoveryTransport;
+	clientFor: (id: string) => StartupClient;
 	sessionId: string;
 	workspaceId: string;
 	commandId: string;
 	snapshot: SessionSnapshot;
 }): Promise<string | null> {
-	const { live, session, cursor } = await transport.getSession({ sessionId });
-	if (
-		!live ||
-		session?.status !== "idle" ||
-		session.scopeId !== workspaceId ||
-		session.queuedCount ||
-		!cursor ||
-		cursor.epoch !== snapshot.cursor?.epoch ||
-		cursor.seq !== snapshot.cursor.seq
-	)
-		return null;
+	const unchanged = async () => {
+		const { live, session, cursor } = await transport.getSession({ sessionId });
+		if (
+			!live ||
+			!session ||
+			(session.status !== "idle" && session.status !== "dead") ||
+			session.status !== snapshot.session?.status ||
+			session.scopeId !== workspaceId ||
+			session.queuedCount ||
+			!cursor ||
+			cursor.epoch !== snapshot.cursor?.epoch ||
+			cursor.seq !== snapshot.cursor.seq
+		)
+			return null;
+		return session;
+	};
+	const session = await unchanged();
+	if (!session) return null;
 	const { harness, harnessSessionId, agentConfigId } = session;
-	await transport.closeSession({ sessionId });
+	if (harnessSessionId) await transport.closeSession({ sessionId });
 	const created = await transport.createSession({
 		commandId,
 		workspaceId,
@@ -127,5 +179,28 @@ export async function restartAgent({
 			? { resume: { harnessSessionId, replacesSessionId: sessionId } }
 			: {}),
 	});
-	return created.sessionId;
+	const next = { sessionId: created.sessionId };
+	let state = await transport.getSession(next);
+	if (state.live && state.session?.status === "starting" && state.cursor) {
+		if (!(await waitForStartup(clientFor(next.sessionId), state.cursor)))
+			return null;
+		state = await transport.getSession(next);
+	}
+	const replacement = state.session;
+	if (
+		!state.live ||
+		replacement?.status !== "idle" ||
+		replacement.epoch !== created.epoch ||
+		replacement.scopeId !== workspaceId ||
+		replacement.harness !== harness ||
+		replacement.agentConfigId !== agentConfigId ||
+		replacement.queuedCount ||
+		(harnessSessionId && replacement.harnessSessionId !== harnessSessionId)
+	)
+		return null;
+	if (!harnessSessionId) {
+		if (!(await unchanged())) return null;
+		await transport.closeSession({ sessionId });
+	}
+	return next.sessionId;
 }

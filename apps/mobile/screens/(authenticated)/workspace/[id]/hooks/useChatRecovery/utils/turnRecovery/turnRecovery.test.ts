@@ -8,6 +8,7 @@ import {
 import { TURN_FAILURE_KINDS, type Turn } from "@superset/chat/protocol";
 import {
 	latestFailure,
+	latestTurn,
 	loginCommand,
 	recoveryPrompt,
 	restartAgent,
@@ -173,27 +174,75 @@ test("a partial response or different turn never replays the original instructio
 	expect(recoveryPrompt(snapshot, "different")).toEqual(resume);
 });
 
-function restart(harnessSessionId: string | null, seq = 3) {
+function restart(
+	harnessSessionId: string | null,
+	seq = 3,
+	outcome:
+		| "idle"
+		| "dead"
+		| "other"
+		| "reject"
+		| "disconnect"
+		| "changed" = "idle",
+	original: "dead" | "idle" = "idle",
+) {
+	let started = false;
+	let reads = 0;
 	const calls: unknown[] = [];
 	const result = restartAgent({
 		sessionId: "old",
 		workspaceId: "workspace",
 		commandId: "command",
-		snapshot,
+		snapshot: {
+			...snapshot,
+			session: { harness: "codex-acp", status: original },
+		},
+		clientFor: (sessionId) => ({
+			subscribe({ onEnvelope, onStatusChange }) {
+				started = true;
+				if (outcome === "disconnect") onStatusChange?.("closed");
+				else
+					onEnvelope({
+						v: 1,
+						ts: 1,
+						sessionId,
+						cursor: { epoch: "new", seq: 2 },
+						event: {
+							type: "session",
+							session: {
+								harness: "codex-acp",
+								status: outcome === "dead" ? "dead" : "idle",
+							},
+						},
+					});
+				return { close: () => {}, cursor: () => null };
+			},
+		}),
 		transport: {
-			getSession: async () => ({
+			getSession: async ({ sessionId }) => ({
 				live: true,
-				cursor: { epoch: "e", seq },
+				cursor: {
+					epoch: sessionId === "old" ? "e" : "new",
+					seq: outcome === "changed" && reads++ > 0 ? seq + 1 : seq,
+				},
 				session: {
-					status: "idle",
+					status:
+						sessionId === "old"
+							? original
+							: !started
+								? "starting"
+								: outcome === "dead"
+									? "dead"
+									: "idle",
 					harness: "codex-acp",
-					harnessSessionId,
+					harnessSessionId:
+						started && outcome === "other" ? "different" : harnessSessionId,
 					agentConfigId: "profile",
 					queuedCount: 0,
 					scopeId: "workspace",
-					sessionId: "old",
+					sessionId,
 					launchTerminalId: null,
-					epoch: "e",
+					epoch: sessionId === "old" ? "e" : "new",
 					title: null,
 					updatedAt: 1,
 					closedAt: null,
@@ -205,6 +254,7 @@ function restart(harnessSessionId: string | null, seq = 3) {
 			},
 			createSession: async (input) => {
 				calls.push(input);
+				if (outcome === "reject") throw Error("creation failed");
 				return { sessionId: "next", epoch: "new" };
 			},
 		},
@@ -216,13 +266,13 @@ test("a sign-in failure before the native session opened starts the same configu
 	const { calls, result } = restart(null);
 	expect(await result).toBe("next");
 	expect(calls).toEqual([
-		"old",
 		{
 			commandId: "command",
 			workspaceId: "workspace",
 			harness: "codex-acp",
 			agentConfigId: "profile",
 		},
+		"old",
 	]);
 });
 
@@ -238,4 +288,56 @@ test("a chat that changed since the failure stays open", async () => {
 	const { calls, result } = restart("native", 4);
 	expect(await result).toBeNull();
 	expect(calls).toEqual([]);
+});
+
+test("a dead agent still offers restart for crashes and lost sessions", async () => {
+	for (const kind of ["crashed", "session_lost", "network"] as const) {
+		const state: SessionSnapshot = {
+			...snapshot,
+			session: { status: "dead", harness: "codex-acp" },
+			turns: new Map([
+				[failed.id, { ...failed, error: { kind, message: "failed" } }],
+			]),
+		};
+		expect(latestFailure(state)?.kind).toBe(
+			kind === "network" ? undefined : kind,
+		);
+	}
+	expect(await restart("native", 3, "idle", "dead").result).toBe("next");
+});
+
+test("a limit dismissal covers the same turn after the host clears the limit", () => {
+	const limited: SessionSnapshot = {
+		...snapshot,
+		session: {
+			harness: "codex-acp",
+			status: "idle",
+			usageLimit: { hitAtMs: 1 },
+		},
+		turns: new Map([
+			[
+				failed.id,
+				{ ...failed, error: { kind: "usage_limit", message: "limit" } },
+			],
+		]),
+	};
+	const cleared = { ...limited, session: snapshot.session };
+	expect(latestFailure(cleared, latestTurn(limited)?.id)).toBeUndefined();
+	expect(latestFailure(cleared, "older")?.kind).toBe("usage_limit");
+});
+
+test("startup failure, disconnection or a different conversation never gets a retry", async () => {
+	for (const outcome of ["dead", "disconnect", "other"] as const) {
+		expect(await restart("native", 3, outcome).result).toBeNull();
+	}
+});
+test("a failed first-prompt restart leaves the original accessible", async () => {
+	const { calls, result } = restart(null, 3, "reject");
+	await expect(result).rejects.toThrow("creation failed");
+	expect(calls).not.toContain("old");
+	for (const outcome of ["dead", "disconnect", "changed"] as const) {
+		const first = restart(null, 3, outcome);
+		expect(await first.result).toBeNull();
+		expect(first.calls).not.toContain("old");
+	}
 });

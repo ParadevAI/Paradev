@@ -11,12 +11,17 @@ import { TRPCClientError } from "@trpc/client";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
-import { getChatTransport } from "@/lib/chat";
+import {
+	type ChatHost,
+	createChatSessionClient,
+	getChatTransport,
+} from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import {
 	latestFailure,
+	latestTurn,
 	loginCommand,
 	recoveryPrompt,
 	restartAgent,
@@ -24,6 +29,7 @@ import {
 
 export function useChatRecovery({
 	chat,
+	host,
 	sessionId,
 	hostUrl,
 	workspaceId,
@@ -31,6 +37,7 @@ export function useChatRecovery({
 	blocked,
 }: {
 	chat: ChatSession;
+	host: ChatHost;
 	sessionId: string;
 	hostUrl: string;
 	workspaceId: string;
@@ -109,9 +116,9 @@ export function useChatRecovery({
 	const failure =
 		disabled || chat.history !== "loaded"
 			? undefined
-			: latestFailure(chat.snapshot);
+			: latestFailure(chat.snapshot, dismissed);
 	const latest = failure?.turn;
-	const kind = latest?.id === dismissed ? undefined : failure?.kind;
+	const kind = failure?.kind;
 	const restart =
 		kind === "auth" || kind === "crashed" || kind === "session_lost";
 	const canRestart =
@@ -128,6 +135,8 @@ export function useChatRecovery({
 			}
 			const next = await restartAgent({
 				transport: getChatTransport(hostUrl),
+				clientFor: (id) =>
+					createChatSessionClient({ sessionId: id, host, hostUrl }),
 				sessionId,
 				workspaceId,
 				commandId: randomUUID(),
@@ -186,7 +195,11 @@ export function useChatRecovery({
 				action === "resume"
 					? t({ message: "Could not resume" })
 					: t({ message: "Something went wrong. Please try again." }),
-				() => chat.respondToUsageLimit(action),
+				async () => {
+					const turn = latestTurn(chat.snapshot);
+					await chat.respondToUsageLimit(action);
+					if (action === "dismiss" && turn) setDismissed(turn.id);
+				},
 			),
 	};
 }

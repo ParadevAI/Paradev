@@ -1,5 +1,6 @@
 export {
 	latestFailure,
+	latestTurn,
 	loginCommand,
 	recoveryPrompt,
 	restartAgent,

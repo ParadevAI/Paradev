@@ -393,6 +393,7 @@ export const ChatSessionView = forwardRef<
 	const hitAtMs = session?.usageLimit?.hitAtMs;
 	const recovery = useChatRecovery({
 		chat,
+		host,
 		sessionId,
 		hostUrl,
 		workspaceId,
@@ -400,7 +401,7 @@ export const ChatSessionView = forwardRef<
 		blocked:
 			showPlaceholder ||
 			starting ||
-			session?.status === "dead" ||
+			(session?.status === "dead" && (!!notice || holdPendingPrompts)) ||
 			turnId !== null ||
 			pendingPrompts.length > 0,
 	});
@@ -618,37 +619,40 @@ export const ChatSessionView = forwardRef<
 				pointerEvents="box-none"
 			>
 				{notice ? <ChatNotice {...notice} /> : null}
-				{!showPlaceholder && !starting && session?.status !== "dead" && (
-					<ChatRecovery
-						key={sessionId}
-						chat={chat}
-						cloud={cloud}
-						onNewChat={onNewChat}
-						onChangeModel={
-							configOptions.some(
-								(option) =>
-									option.category === "model" && option.options.length > 1,
-							)
-								? () =>
-										router.push({
-											pathname: "/(authenticated)/workspace/[id]/chat-settings",
-											params: { id: workspaceId, session: sessionId },
-										})
-								: undefined
-						}
-						recovery={recovery}
-						onPickAccount={() =>
-							router.push({
-								pathname: "/(authenticated)/workspace/[id]/switch-account",
-								params: {
-									id: workspaceId,
-									session: sessionId,
-									hitAtMs: String(hitAtMs),
-								},
-							})
-						}
-					/>
-				)}
+				{!showPlaceholder &&
+					!starting &&
+					(session?.status !== "dead" || recovery.failure) && (
+						<ChatRecovery
+							key={sessionId}
+							chat={chat}
+							cloud={cloud}
+							onNewChat={onNewChat}
+							onChangeModel={
+								configOptions.some(
+									(option) =>
+										option.category === "model" && option.options.length > 1,
+								)
+									? () =>
+											router.push({
+												pathname:
+													"/(authenticated)/workspace/[id]/chat-settings",
+												params: { id: workspaceId, session: sessionId },
+											})
+									: undefined
+							}
+							recovery={recovery}
+							onPickAccount={() =>
+								router.push({
+									pathname: "/(authenticated)/workspace/[id]/switch-account",
+									params: {
+										id: workspaceId,
+										session: sessionId,
+										hitAtMs: String(hitAtMs),
+									},
+								})
+							}
+						/>
+					)}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"
