@@ -3,6 +3,8 @@ import { basename, dirname, join } from "node:path";
 import { app } from "electron";
 
 type Tool = "superset" | "pdev";
+const BUILD_NAME = /^build-[a-zA-Z0-9]{6}$/;
+const STAGING_GRACE_MS = 60 * 60 * 1000;
 
 async function bundleVersion(
 	tool: Tool,
@@ -28,19 +30,29 @@ async function hasRuntime(source: string, current: string) {
 	return bundled.every((file) => files.has(file));
 }
 
-async function pruneBuilds(root: string, keep: string | null) {
+async function canPrune(dir: string) {
+	const cutoff = Date.now() - STAGING_GRACE_MS;
+	const info = await fs.lstat(dir);
+	if (!info.isDirectory() || info.mtimeMs >= cutoff) return false;
+	// Until .version is written, another desktop can still be copying nested files.
+	if (await fs.lstat(join(dir, ".version")).catch(() => null)) return true;
+	for (const file of await fs.readdir(dir, { recursive: true })) {
+		if ((await fs.lstat(join(dir, file))).mtimeMs >= cutoff) return false;
+	}
+	return true;
+}
+
+async function pruneBuilds(root: string, tool: Tool) {
 	const current = await fs.readlink(join(root, "current"));
+	if (!BUILD_NAME.test(current)) return;
+	const keep =
+		tool === "pdev"
+			? await fs.readFile(join(root, current, ".previous"), "utf8")
+			: null;
 	for (const name of await fs.readdir(root)) {
-		if (
-			name === current ||
-			name === keep ||
-			!/^build-[a-zA-Z0-9]{6}$/.test(name)
-		)
-			continue;
+		if (name === current || name === keep || !BUILD_NAME.test(name)) continue;
 		const dir = join(root, name);
-		// A different desktop instance may still be staging its own build.
-		if (Date.now() - (await fs.lstat(dir)).mtimeMs < 60 * 60 * 1000) continue;
-		await fs.rm(dir, { recursive: true, force: true });
+		if (await canPrune(dir)) await fs.rm(dir, { recursive: true, force: true });
 	}
 }
 
@@ -57,17 +69,19 @@ export async function persistAppImageTool(
 	if (!input.isFile())
 		throw new Error(`Expected a bundled executable at ${source}`);
 	const version = await bundleVersion(tool, source, input.size, input.mtimeMs);
-	const previous = await fs.readlink(current).catch(() => null);
-	if (previous) {
-		const installed = await fs.lstat(executable).catch(() => null);
+	const target = await fs.readlink(current).catch(() => null);
+	const active = target && BUILD_NAME.test(target) ? join(root, target) : null;
+	const sameRelease =
+		active &&
+		(await fs.readFile(join(active, ".version"), "utf8").catch(() => null)) ===
+			version;
+	if (active && sameRelease) {
+		const installed = await fs.lstat(join(active, tool)).catch(() => null);
 		if (
 			installed?.isFile() &&
 			installed.size === input.size &&
 			(installed.mode & 0o100) !== 0 &&
-			(await fs
-				.readFile(join(current, ".version"), "utf8")
-				.catch(() => null)) === version &&
-			(tool !== "pdev" || (await hasRuntime(source, current)))
+			(tool !== "pdev" || (await hasRuntime(source, active)))
 		) {
 			return executable;
 		}
@@ -81,6 +95,15 @@ export async function persistAppImageTool(
 				recursive: true,
 				dereference: true,
 			});
+			// A repair must keep the older release a running agent may still use.
+			const previous =
+				active && sameRelease
+					? await fs.readFile(join(active, ".previous"), "utf8").catch(() => "")
+					: target;
+			await fs.writeFile(
+				join(next, ".previous"),
+				previous && BUILD_NAME.test(previous) ? previous : "",
+			);
 		} else {
 			await fs.copyFile(source, join(next, tool));
 		}
@@ -94,8 +117,7 @@ export async function persistAppImageTool(
 		throw error;
 	}
 
-	// A running pdev can still load native modules and prompts from the previous build.
-	await pruneBuilds(root, tool === "pdev" ? previous : null).catch((error) =>
+	await pruneBuilds(root, tool).catch((error) =>
 		console.warn("[bundled-cli] Failed to remove old builds:", error),
 	);
 	return executable;

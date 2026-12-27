@@ -52,11 +52,7 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 				mode: 0o755,
 			},
 		);
-		writeFileSync(path.join(mount, "pdev", "pdev-runtime", "version"), "v1");
-		writeFileSync(
-			path.join(mount, "pdev", ".bundled-from"),
-			"pdev-v1 sha256:first",
-		);
+		writePdevRelease("v1");
 	});
 
 	afterEach(() => {
@@ -78,6 +74,14 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 
 	function installedDir(tool: string) {
 		return path.join(binDir, ".appimage", tool, "current");
+	}
+
+	function writePdevRelease(version: string) {
+		writeFileSync(path.join(mount, "pdev", "pdev-runtime", "version"), version);
+		writeFileSync(
+			path.join(mount, "pdev", ".bundled-from"),
+			`pdev-${version} sha256:${version}`,
+		);
 	}
 
 	function installPdev() {
@@ -134,11 +138,7 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		await installPdev();
 		const previous = realpathSync(installedDir("pdev"));
 		utimesSync(previous, 1, 1);
-		writeFileSync(path.join(mount, "pdev", "pdev-runtime", "version"), "v2");
-		writeFileSync(
-			path.join(mount, "pdev", ".bundled-from"),
-			"pdev-v2 sha256:second",
-		);
+		writePdevRelease("v2");
 		await installPdev();
 		rmSync(mount, { recursive: true });
 		expect(run("pdev")).toBe("v2");
@@ -147,12 +147,61 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		).toBe("v1");
 	});
 
+	it("keeps the previous pdev release across repairs until the next update", async () => {
+		await installPdev();
+		const v1 = realpathSync(installedDir("pdev"));
+		utimesSync(v1, 1, 1);
+		writePdevRelease("v2");
+		await installPdev();
+
+		const damaged = realpathSync(installedDir("pdev"));
+		rmSync(path.join(damaged, "pdev"));
+		utimesSync(damaged, 1, 1);
+		await installPdev();
+		const repaired = realpathSync(installedDir("pdev"));
+		expect(run("pdev")).toBe("v2");
+		expect(execFileSync(path.join(v1, "pdev"), { encoding: "utf8" })).toBe(
+			"v1",
+		);
+		expect(existsSync(damaged)).toBe(false);
+
+		utimesSync(repaired, 1, 1);
+		writePdevRelease("v3");
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(run("pdev")).toBe("v3");
+		expect(
+			execFileSync(path.join(repaired, "pdev"), { encoding: "utf8" }),
+		).toBe("v2");
+		expect(existsSync(v1)).toBe(false);
+	});
+
 	it("reinstalls a pdev bundle with missing runtime files", async () => {
 		await installPdev();
 		rmSync(path.join(installedDir("pdev"), "pdev-runtime", "version"));
 		await installPdev();
 		rmSync(mount, { recursive: true });
 		expect(run("pdev")).toBe("v1");
+	});
+
+	it("leaves another installation alone while it writes a nested asset", async () => {
+		const staging = path.join(
+			path.dirname(installedDir("pdev")),
+			"build-abc123",
+		);
+		const runtime = path.join(staging, "pdev-runtime");
+		mkdirSync(runtime, { recursive: true });
+		const asset = path.join(runtime, "asset");
+		writeFileSync(asset, "copying");
+		utimesSync(staging, 1, 1);
+		utimesSync(runtime, 1, 1);
+		await installPdev();
+		expect(existsSync(asset)).toBe(true);
+
+		utimesSync(asset, 1, 1);
+		writePdevRelease("v2");
+		await installPdev();
+		expect(existsSync(staging)).toBe(false);
 	});
 
 	it("leaves a working pdev launcher in place on a source access error", async () => {
