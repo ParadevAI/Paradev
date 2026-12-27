@@ -400,27 +400,6 @@ export function NewWorkspaceScreen({
 		selectedProject?.githubOwner && selectedProject.githubRepoName
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
-	const {
-		pending: retryingCloud,
-		retry: retryCloudAccess,
-		cancel: cancelCloudRetry,
-	} = useCloudAccessRetry({
-		organizationId: isOpen ? activeOrganizationId : null,
-		check: async () => {
-			const [environments] = await Promise.all([
-				environmentsQuery.refetch(),
-				currentPlan.retry(),
-			]);
-			return environments.isSuccess;
-		},
-		onFailure: () =>
-			toast.error(
-				t({
-					message:
-						"Could not check your plan. Check your connection and try again.",
-				}),
-			),
-	});
 	const chooseCloud = useCallback(() => {
 		if (
 			!isCloudHost &&
@@ -439,6 +418,28 @@ export function NewWorkspaceScreen({
 		selectProject,
 		setLastHostId,
 	]);
+	const {
+		pending: retryingCloud,
+		retry: retryCloudAccess,
+		cancel: cancelCloudRetry,
+	} = useCloudAccessRetry({
+		organizationId: isOpen ? activeOrganizationId : null,
+		onAvailable: preSelectedHostId === CLOUD_HOST_ID ? undefined : chooseCloud,
+		check: async () => {
+			const [environments] = await Promise.all([
+				environmentsQuery.refetch(),
+				currentPlan.retry(),
+			]);
+			return environments.isSuccess;
+		},
+		onFailure: () =>
+			toast.error(
+				t({
+					message:
+						"Could not check your plan. Check your connection and try again.",
+				}),
+			),
+	});
 	const saveHost = useCallback(
 		(next: string | null) => {
 			cancelCloudRetry();
@@ -449,10 +450,7 @@ export function NewWorkspaceScreen({
 			}
 			if (
 				selectCloud(cloudAccess, {
-					onRetry: () =>
-						void retryCloudAccess(
-							preSelectedHostId === CLOUD_HOST_ID ? undefined : chooseCloud,
-						),
+					onRetry: retryCloudAccess,
 					onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
 				})
 			)
@@ -465,7 +463,6 @@ export function NewWorkspaceScreen({
 			cloudAccess,
 			chooseCloud,
 			retryCloudAccess,
-			preSelectedHostId,
 		],
 	);
 	const clearHostIntent = useCallback(() => {
@@ -1067,8 +1064,18 @@ export function NewWorkspaceScreen({
 			}
 			if (isCloudHost) {
 				if (cloudBlocked) {
-					if (cloudLocked) paywall(GATED_FEATURES.CLOUD_WORKSPACES);
-					else void retryCloudAccess();
+					if (cloudLocked) {
+						paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					} else {
+						toast.error(t({ message: "Could not load environments" }), {
+							description: t({
+								message:
+									"Cloud setup is not finished, so your prompt was not sent. It is still in the composer.",
+							}),
+						});
+						void environmentsQuery.refetch();
+						void currentPlan.retry();
+					}
 					return;
 				}
 				const next =
@@ -1120,7 +1127,8 @@ export function NewWorkspaceScreen({
 			cloudBlocked,
 			cloudLocked,
 			retryingCloud,
-			retryCloudAccess,
+			environmentsQuery.refetch,
+			currentPlan.retry,
 			onboarding.check,
 			onboarding.isWaiting,
 			heldSend,
@@ -1144,10 +1152,10 @@ export function NewWorkspaceScreen({
 	);
 
 	useEffect(() => {
-		if (!sendAfterOnboarding || isCloudTargetLoading) return;
+		if (!sendAfterOnboarding || isCloudTargetLoading || retryingCloud) return;
 		setSendAfterOnboarding(false);
 		handleSubmit({ fromOnboarding: true });
-	}, [sendAfterOnboarding, isCloudTargetLoading, handleSubmit]);
+	}, [sendAfterOnboarding, isCloudTargetLoading, retryingCloud, handleSubmit]);
 
 	useEffect(() => {
 		if (!heldSend) return;
@@ -1165,7 +1173,12 @@ export function NewWorkspaceScreen({
 			);
 			return;
 		}
-		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
+		if (
+			isCloudTargetLoading ||
+			retryingCloud ||
+			(!cloudBlocked && onboarding.isWaiting(selectedAgent))
+		)
+			return;
 		setHeldSend(null);
 		handleSubmit({ fromOnboarding: heldSend.fromOnboarding });
 	}, [
@@ -1174,6 +1187,8 @@ export function NewWorkspaceScreen({
 		t,
 		isCloudHost,
 		isCloudTargetLoading,
+		retryingCloud,
+		cloudBlocked,
 		onboarding.isWaiting,
 		selectedAgent,
 		handleSubmit,
