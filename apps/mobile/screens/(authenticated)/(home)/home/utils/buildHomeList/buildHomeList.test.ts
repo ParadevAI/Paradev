@@ -108,3 +108,14 @@ test("an unavailable relay is not an empty workspace list", () => {
 	machine.status = "unknown";
 	expect(build()).toMatchObject({ kind: "placeEmpty", label: "failed" });
 });
+
+test("a previous list failure no longer applies once the host is offline", () => {
+	const machine = host("m1", []);
+	if (!machine.state) throw new Error("Expected host state");
+	machine.state.failed = true;
+	const build = () => buildHomeList(input({ hosts: [machine] })).items[0];
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "failed" });
+	machine.isOnline = false;
+	machine.status = "offline";
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "empty" });
+});

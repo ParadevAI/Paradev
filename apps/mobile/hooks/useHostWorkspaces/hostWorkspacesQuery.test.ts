@@ -238,9 +238,30 @@ test("a pending host list cannot restore an optimistically deleted workspace", a
 	const response = client
 		.fetchQuery({ queryKey, queryFn: () => pending })
 		.catch(() => undefined);
-	removeCachedWorkspace(client, "m1", "w1");
+	removeCachedWorkspace(client, "m1", "org", "w1");
 	respond(rows);
 	await response;
 	expect(client.getQueryData(queryKey)).toEqual([]);
+	client.clear();
+});
+
+test("deleting a workspace leaves another organization's read on the same machine alone", async () => {
+	const client = new QueryClient();
+	const other = getHostWorkspacesQueryKey("m1", "other");
+	const read = client.fetchQuery({
+		queryKey: other,
+		queryFn: async () => rows,
+	});
+	removeCachedWorkspace(client, "m1", "org", "w1");
+	await expect(read).resolves.toEqual(rows);
+	client.clear();
+});
+
+test("deleting a host workspace drops its cached copies across organizations", () => {
+	const client = new QueryClient();
+	const other = getHostWorkspacesQueryKey("m1", "other");
+	client.setQueryData(other, rows);
+	removeCachedWorkspace(client, "m1", "org", "w1");
+	expect(client.getQueryData(other)).toEqual([]);
 	client.clear();
 });

@@ -209,7 +209,9 @@ export function buildHomeList(input: HomeListInput): HomeList {
 						}) === "loading",
 				);
 			const failed = hosts.some(
-				(host) => host.status === "unknown" || host.state?.failed,
+				(host) =>
+					host.status === "unknown" ||
+					(host.status === "online" && host.state?.failed),
 			);
 			return [
 				{

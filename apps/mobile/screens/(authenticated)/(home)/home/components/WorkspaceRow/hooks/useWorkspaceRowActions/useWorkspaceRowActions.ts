@@ -115,6 +115,7 @@ export function useWorkspaceRowActions(
 			name: workspace.name,
 			type: workspace.type,
 			hostId: workspace.hostId,
+			organizationId: workspace.organizationId,
 			hostUrl: cache.resolveHostUrl(workspace.hostId),
 		});
 	};
