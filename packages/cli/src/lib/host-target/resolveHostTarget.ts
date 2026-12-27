@@ -50,7 +50,7 @@ export interface ResolveHostTargetOptions {
 	userJwt: string;
 	/** Resolves the relay a remote host is on; unused for local targets. */
 	api: ApiClient;
-	/** Trades an API key for the JWT the relay takes. */
+	/** Trades an API key for a user JWT. */
 	fetchImpl?: typeof fetch;
 }
 
@@ -59,7 +59,6 @@ export async function resolveHostTarget(
 ): Promise<ResolvedHostTarget> {
 	const localHostId = getHostId();
 	const targetHostId = options.requestedHostId;
-	const userId = readJwtSubject(options.userJwt);
 
 	if (targetHostId === localHostId) {
 		const manifest = readManifest(options.organizationId);
@@ -75,6 +74,9 @@ export async function resolveHostTarget(
 				"Run: paradev start",
 			);
 		}
+		const userId = readJwtSubject(
+			await jwtForApiKey(options.userJwt, options.fetchImpl),
+		);
 		return {
 			kind: "local",
 			hostId: localHostId,

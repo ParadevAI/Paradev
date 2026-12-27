@@ -128,3 +128,32 @@ describe("terminal listed lifecycle event", () => {
 		await disposeSessionAndWait(terminalId, db);
 	});
 });
+
+test("an archived terminal needs an owner restore before anonymous reattach", async () => {
+	const id = randomUUID();
+	const dir = path.join(TEST_HOME, "archived");
+	fs.mkdirSync(dir);
+	db.insert(workspaces)
+		.values({
+			id,
+			worktreePath: dir,
+			branch: "main",
+			type: "session",
+			createdByUserId: "owner",
+			archivedAt: Date.now(),
+			archiveReason: "user",
+		})
+		.run();
+	const { eventBus, listedIds } = recordingEventBus();
+	const result = await createTerminalSessionInternal({
+		terminalId: randomUUID(),
+		workspaceId: id,
+		db,
+		eventBus,
+		restoredNotice: true,
+	});
+	assert.ok("error" in result);
+	assert.equal(result.kind, "WORKSPACE_ARCHIVED");
+	assert.match(result.error, /restore/i);
+	assert.deepEqual(listedIds(), []);
+});

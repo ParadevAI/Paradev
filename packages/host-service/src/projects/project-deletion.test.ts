@@ -138,6 +138,36 @@ describe("soft delete", () => {
 		expect(workspace("theirs")?.archiveReason).toBe("user");
 		expect(events).toEqual([]);
 	});
+	test("the original deleter can undo a pre-upgrade project deletion with multiple owners", () => {
+		const { ctx, db, addWorkspace, workspace, project } = setup();
+		const deletedAt = 123;
+		db.update(projects).set({ deletedAt, deletedByUserId: "alice" }).run();
+		for (const owner of ["alice", "bob", null])
+			addWorkspace(owner ?? "unknown", {
+				createdByUserId: owner,
+				archivedAt: deletedAt,
+				archiveReason: "deleted",
+			});
+		addWorkspace("personal", {
+			createdByUserId: "bob",
+			archivedAt: deletedAt,
+			archiveReason: "user",
+		});
+		addWorkspace("earlier", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "deleted",
+		});
+		expect(() =>
+			restoreProject({ ...ctx, userId: "stranger" }, PROJECT_ID),
+		).toThrow("Only the workspace owner");
+		expect(restoreProject(ctx, PROJECT_ID)?.restoredWorkspaceCount).toBe(3);
+		expect(project()?.deletedAt).toBeNull();
+		expect(workspace("bob")?.createdByUserId).toBe("bob");
+		expect(workspace("unknown")?.archivedAt).toBeNull();
+		expect(workspace("earlier")?.archivedAt).toBe(1);
+		expect(workspace("personal")?.archiveReason).toBe("user");
+	});
 	test("only the workspace owner can restore or purge a deleted project", async () => {
 		const { ctx, addWorkspace, project } = setup();
 		addWorkspace("mine");

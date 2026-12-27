@@ -154,6 +154,7 @@ function workspacesDeletedWith(
 			and(
 				eq(workspaces.projectId, project.id),
 				eq(workspaces.archivedAt, project.deletedAt),
+				eq(workspaces.archiveReason, "deleted"),
 			),
 		)
 		.all();
@@ -176,7 +177,10 @@ export function restoreProject(
 		id: project.id,
 		deletedAt: project.deletedAt,
 	}).filter((row) => row.type === "local" || !isMissingPath(row.worktreePath));
-	for (const row of restorable) assertWorkspaceOwner(row, ctx.userId);
+	// Older hosts let one person delete a project with several owners.
+	if (!ctx.userId || ctx.userId !== project.deletedByUserId) {
+		for (const row of restorable) assertWorkspaceOwner(row, ctx.userId);
+	}
 	ctx.db
 		.update(projects)
 		.set({ deletedAt: null, deletedByUserId: null, updatedAt: Date.now() })
