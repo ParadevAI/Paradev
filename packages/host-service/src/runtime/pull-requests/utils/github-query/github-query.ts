@@ -28,10 +28,6 @@ interface RestCheckRun {
 	completed_at?: string | null;
 }
 
-interface RestCheckRunsResponse {
-	check_runs?: RestCheckRun[];
-}
-
 interface RestCommitStatus {
 	context?: string | null;
 	state?: string | null;
@@ -528,11 +524,17 @@ export async function fetchPullRequestChecksFromGh(
 	const [checkRuns, statuses] = await Promise.all([
 		fetchEveryPage(async (page) => {
 			const raw = await fetchPage("check-runs", page);
-			return isRecord(raw)
-				? asArray((raw as RestCheckRunsResponse).check_runs)
-				: [];
+			if (!isRecord(raw) || !Array.isArray(raw.check_runs)) {
+				throw new Error(`Invalid GitHub check runs on page ${page}`);
+			}
+			return raw.check_runs;
 		}),
-		fetchEveryPage(async (page) => asArray(await fetchPage("statuses", page))),
+		fetchEveryPage(async (page) => {
+			const raw = await fetchPage("statuses", page);
+			if (!Array.isArray(raw))
+				throw new Error(`Invalid GitHub commit statuses on page ${page}`);
+			return raw;
+		}),
 	]);
 
 	return toCheckContextNodes(checkRuns, statuses);

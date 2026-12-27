@@ -1998,9 +1998,7 @@ export class PullRequestRuntimeManager {
 			const details = detailsByNumber.get(node.number);
 			const checks = details
 				? parseCheckContexts(details.checks)
-				: parseChecksJson(
-						existing?.headSha === node.headRefOid ? existing.checksJson : null,
-					);
+				: parseChecksJson(existing?.checksJson ?? null);
 			const reviewDecision = details
 				? mapReviewDecision(details.reviewDecision)
 				: coerceReviewDecision(existing?.reviewDecision ?? null);

@@ -595,6 +595,23 @@ describe("GitHub pull request REST queries", () => {
 			).rejects.toThrow("HTTP 502");
 		});
 
+		test.each([
+			"check-runs",
+			"statuses",
+		])("rejects a malformed second page of %s", async (endpoint) => {
+			const { execGh } = createPagedExecGh();
+			await expect(
+				fetchPullRequestChecksFromGh(
+					async (args) =>
+						args[3]?.endsWith(endpoint) && args.includes("page=2")
+							? {}
+							: execGh(args),
+					repository,
+					"abc123",
+				),
+			).rejects.toThrow("on page 2");
+		});
+
 		test("accepts exactly 1,000 check runs when the overflow page is empty", async () => {
 			const execGh = async (args: string[]) => {
 				if (args[3]?.endsWith("/statuses")) return [];
