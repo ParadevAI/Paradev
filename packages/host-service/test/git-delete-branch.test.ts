@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { createGitFixture } from "../../../test/helpers/git-fixture";
-import { gitDeleteBranchTask, gitWorktreeRemoveTask } from "./git.ts";
+import {
+	gitDeleteBranchTask,
+	gitWorktreeRemoveTask,
+} from "../src/workers/tasks/git";
+import { createGitFixture } from "./helpers/git-fixture";
 
 test("keeps a branch moved after its worktree was removed", async () => {
 	const repo = await createGitFixture();
