@@ -331,6 +331,13 @@ const SPEC = {
 						schema: { type: "string", format: "uri" },
 					},
 					{
+						name: "resource",
+						in: "query",
+						description:
+							"Target API or MCP resource for this grant. Use the resource URI from protected resource metadata.",
+						schema: { type: "string", format: "uri" },
+					},
+					{
 						name: "scope",
 						in: "query",
 						required: false,
@@ -749,6 +756,11 @@ const SPEC = {
 					redirect_uri: { type: "string", format: "uri" },
 					client_id: { type: "string" },
 					code_verifier: { type: "string" },
+					resource: {
+						type: "string",
+						format: "uri",
+						description: "Must be a resource approved at authorization.",
+					},
 					refresh_token: { type: "string" },
 				},
 				required: ["grant_type"],

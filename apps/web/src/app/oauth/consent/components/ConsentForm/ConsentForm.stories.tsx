@@ -15,6 +15,7 @@ const meta = {
 	component: ConsentForm,
 	args: {
 		clientId: "claude-code",
+		resources: [],
 		scopes: ["openid", "profile", "email", "offline_access"],
 		userName: "Maya Chen",
 		organizations: [NORTHWIND],
@@ -53,6 +54,21 @@ export const ParadevCli: Story = {
 			canvas.getByRole("heading", { name: "Authorize Paradev CLI" }),
 		).toBeVisible();
 		await expect(canvas.queryByText(/Superset/)).toBeNull();
+	},
+};
+
+export const MultipleResources: Story = {
+	args: {
+		resources: [
+			"https://api.paradev.com/mcp",
+			"https://admin.paradev.com/api/mcp",
+		],
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		for (const resource of args.resources) {
+			await expect(canvas.getByText(resource)).toBeVisible();
+		}
 	},
 };
 

@@ -73,7 +73,7 @@ export function setSandboxTicket(url: string, token: string): void {
 /** A gate URL gets its ticket or no bearer; only a relay URL gets the user's JWT. */
 export async function sandboxBearer(
 	hostUrl: string,
-	jwt: () => string | null,
+	jwt: () => Promise<string | null>,
 ): Promise<string | null> {
 	await tickets.held(hostUrl);
 	return tickets.usesJwt(hostUrl) ? jwt() : tickets.get(hostUrl);
@@ -85,7 +85,9 @@ export async function sandboxSocketToken(
 	hostUrl: string,
 ): Promise<string> {
 	if (!access.get(workspaceId)) {
-		const held = await sandboxBearer(hostUrl, () => null).catch(() => null);
+		const held = await sandboxBearer(hostUrl, async () => null).catch(
+			() => null,
+		);
 		if (held) return held;
 	}
 	return (await access.ensure(workspaceId)).token;

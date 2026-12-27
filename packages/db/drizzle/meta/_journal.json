@@ -1618,6 +1618,20 @@
       "when": 1798301373266,
       "tag": "0230_automation_model",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1798356931815,
+      "tag": "0231_bind_oauth_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1798356937068,
+      "tag": "0232_oauth_resource_registry",
+      "breakpoints": true
     }
   ]
 }

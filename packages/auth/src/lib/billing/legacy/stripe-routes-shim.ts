@@ -232,10 +232,7 @@ interface StripePluginShape {
 
 interface ExistingEndpoint {
 	path: string;
-	options: { method: "GET" | "POST"; use?: unknown[] } & Record<
-		string,
-		unknown
-	>;
+	options: Parameters<typeof createAuthEndpoint>[0];
 }
 
 const injectedMiddlewareCount =

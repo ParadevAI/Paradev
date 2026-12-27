@@ -11,7 +11,12 @@ import { getRedirectTarget } from "./utils/getRedirectTarget";
 import { loadConsent } from "./utils/loadConsent";
 
 interface ConsentPageProps {
-	searchParams: Promise<Record<string, string>>;
+	searchParams: Promise<{
+		client_id?: string;
+		redirect_uri?: string;
+		scope?: string;
+		resource?: string | string[];
+	}>;
 }
 
 export default async function ConsentPage({ searchParams }: ConsentPageProps) {
@@ -20,6 +25,7 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 	const [requestHeaders, params] = await Promise.all([headers(), searchParams]);
 	const client_id = params.client_id;
 	const scope = params.scope;
+	const resources = [params.resource ?? []].flat();
 	const getSession = () => auth.api.getSession({ headers: requestHeaders });
 
 	if (!client_id) {
@@ -109,6 +115,7 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 					clientId={client_id}
 					clientName={oauthApp?.name ?? undefined}
 					redirect={redirect ?? undefined}
+					resources={[...new Set(resources)]}
 					scopes={scopes}
 					userName={session.user.name}
 					organizations={userOrganizations.map((org) => ({

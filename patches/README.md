@@ -578,7 +578,7 @@ Both send the rotated token again within seconds, and the user is logged out
 everywhere (GH #8426). A check in a `before` hook cannot fix this: between the
 hook's read and the provider's read, another request can rotate the token.
 
-**What it changes** (`dist/index.mjs`, `handleRefreshTokenGrant`): when the
+**What it changes** (`dist/authorize-*.mjs`, `handleRefreshTokenGrant`): when the
 token was revoked less than 10 minutes ago, the request still fails with
 `invalid_grant` but the token family is kept, and the server logs a
 `[oauth-refresh-reuse-grace]` warning so a stolen-token reuse stays visible.
@@ -587,11 +587,21 @@ outcome only within 5 minutes (`REFRESH_TIMINGS.retryWindowMs` in
 `packages/shared/src/oauth-refresh.ts`), so keep that below this window. The
 guard test checks it.
 
+**Resource binding:** 1.7.32 checks requested resources only when the grant
+already lists one. Treat an omitted resource as an empty grant at code exchange
+and refresh. Store an empty array on new refresh tokens so only pre-upgrade
+rows use `legacyRefreshResources`. Released CLI clients always use the product
+API. Other old clients must authorize again to request a resource.
+
+**Startup:** importing auth also happens during builds and in tests without a
+database. Skip the eager resource seed in `init`. The provider calls the same
+idempotent seed on the first resource lookup.
+
 **Guard test:** `packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
 It runs the installed provider against an in-memory database.
 
 **Regenerating after a version bump:** `bun patch @better-auth/oauth-provider`,
-make the same change in `handleRefreshTokenGrant` (keep the
+carry forward the resource checks, lazy seed and grace period (keep the
 `superset-patch: refresh-reuse-grace` comment), `bun patch --commit
 'node_modules/@better-auth/oauth-provider'`, then
 `bun test packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.

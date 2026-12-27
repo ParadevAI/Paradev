@@ -1,7 +1,7 @@
 import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { stripe } from "@better-auth/stripe";
+import { stripe as stripePlugin } from "@better-auth/stripe";
 import { db } from "@superset/db/client";
 import { members, subscriptions, tasks } from "@superset/db/schema";
 import type { sessions } from "@superset/db/schema/auth";
@@ -21,7 +21,7 @@ import { COMPANY } from "@superset/shared/constants";
 import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
-import { acceptedAudiences, tokenIssuer } from "@superset/shared/verify-jwt";
+import { tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -61,6 +61,7 @@ import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
+import { oauthResources } from "./lib/oauth-resources";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
@@ -87,19 +88,23 @@ import { previewNextInvoice } from "./utils/invoice-preview";
 
 const qstash = new Client({ token: env.QSTASH_TOKEN });
 
+function organizationStripe(options: Parameters<typeof stripePlugin>[0]) {
+	const plugin = stripePlugin(options);
+	const { user: _user, ...schema } = plugin.schema;
+	return { ...plugin, schema };
+}
+
 const userOptions = {
 	additionalFields: {
 		onboardedAt: {
 			type: "date",
 			required: false,
 			input: false,
-			fieldName: "onboarded_at",
 		},
 		deletionRequestedAt: {
 			type: "date",
 			required: false,
 			input: false,
-			fieldName: "deletion_requested_at",
 		},
 	},
 } as const;
@@ -472,10 +477,7 @@ export const auth = betterAuth({
 			allowDynamicClientRegistration: true,
 			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
-			validAudiences: [
-				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
-				...(adminMcpUrl ? [adminMcpUrl] : []),
-			],
+			...oauthResources(env.NEXT_PUBLIC_API_URL, adminMcpUrl),
 			silenceWarnings: {
 				oauthAuthServerConfig: true,
 				openidConfig: true,
@@ -1185,7 +1187,7 @@ export const auth = betterAuth({
 			{ user: userOptions },
 		),
 		withAutumnBilling(
-			stripe({
+			organizationStripe({
 				stripeClient,
 				stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
 				createCustomerOnSignUp: false,
@@ -1312,6 +1314,22 @@ export const auth = betterAuth({
 			}),
 			{ enabled: billingUsesAutumn, deps: autumnBillingDeps },
 		),
+		{
+			id: "team-member-organization",
+			schema: {
+				teamMember: {
+					fields: {
+						// The BEFORE INSERT trigger fills this required column.
+						organizationId: {
+							type: "string",
+							required: false,
+							input: false,
+							returned: false,
+						},
+					},
+				},
+			},
+		},
 		acceptInvitationEndpoint,
 		autumnBillingRoutes,
 	],
