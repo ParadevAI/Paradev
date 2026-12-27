@@ -238,30 +238,39 @@ test("a pending host list cannot restore an optimistically deleted workspace", a
 	const response = client
 		.fetchQuery({ queryKey, queryFn: () => pending })
 		.catch(() => undefined);
-	removeCachedWorkspace(client, "m1", "org", "w1");
+	removeCachedWorkspace(client, "m1", "w1");
 	respond(rows);
 	await response;
 	expect(client.getQueryData(queryKey)).toEqual([]);
 	client.clear();
 });
 
-test("deleting a workspace leaves another organization's read on the same machine alone", async () => {
+test("deleting a workspace leaves unrelated list reads on the same machine alone", async () => {
 	const client = new QueryClient();
+	const unrelated = [{ ...rows[0], id: "w2" }] as HostWorkspaceRow[];
+	client.setQueryData(getHostWorkspacesQueryKey("m1", "org"), rows);
 	const other = getHostWorkspacesQueryKey("m1", "other");
 	const read = client.fetchQuery({
 		queryKey: other,
-		queryFn: async () => rows,
+		queryFn: async () => unrelated,
 	});
-	removeCachedWorkspace(client, "m1", "org", "w1");
-	await expect(read).resolves.toEqual(rows);
+	removeCachedWorkspace(client, "m1", "w1");
+	await expect(read).resolves.toEqual(unrelated);
 	client.clear();
 });
 
-test("deleting a host workspace drops its cached copies across organizations", () => {
+test("an older poll cannot restore a deleted workspace in another organization", async () => {
 	const client = new QueryClient();
+	const current = getHostWorkspacesQueryKey("m1", "org");
 	const other = getHostWorkspacesQueryKey("m1", "other");
+	client.setQueryData(current, rows);
 	client.setQueryData(other, rows);
-	removeCachedWorkspace(client, "m1", "org", "w1");
+	const poll = client
+		.fetchQuery({ queryKey: other, queryFn: async () => rows })
+		.catch(() => undefined);
+	removeCachedWorkspace(client, "m1", "w1");
+	await poll;
+	expect(client.getQueryData(current)).toEqual([]);
 	expect(client.getQueryData(other)).toEqual([]);
 	client.clear();
 });

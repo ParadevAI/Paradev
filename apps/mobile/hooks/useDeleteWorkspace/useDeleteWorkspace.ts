@@ -17,7 +17,6 @@ export interface DeleteWorkspaceTarget {
 	type: HostWorkspaceRow["type"];
 	/** Host owning the worktree. */
 	hostId: string | null;
-	organizationId: string;
 	/** Where that host answers — null when it is offline. */
 	hostUrl: string | null;
 }
@@ -126,12 +125,7 @@ export function useDeleteWorkspace() {
 							// Drop the row now. The host's archive lands within
 							// milliseconds and every later refetch agrees; a failure
 							// un-archives and the invalidate above brings it back.
-							removeCachedWorkspace(
-								queryClient,
-								hostId,
-								target.organizationId,
-								target.id,
-							);
+							removeCachedWorkspace(queryClient, hostId, target.id);
 							onConfirmed?.();
 							void destroy(false);
 						},

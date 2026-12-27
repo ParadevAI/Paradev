@@ -91,7 +91,6 @@ export function useWorkspaceHeaderActions(
 				name: workspace.name,
 				type: workspace.type,
 				hostId: host.machineId,
-				organizationId: host.organizationId,
 				hostUrl: hostServiceUrl(host.organizationId, host.machineId),
 			},
 			// Nothing on this screen outlives the workspace: every panel below

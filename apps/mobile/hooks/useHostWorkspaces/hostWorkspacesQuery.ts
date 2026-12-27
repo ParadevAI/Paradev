@@ -40,17 +40,19 @@ export function getHostWorkspacesQueryPrefix(machineId: string | null) {
 export function removeCachedWorkspace(
 	client: QueryClient,
 	hostId: string,
-	organizationId: string,
 	workspaceId: string,
 ) {
-	void client.cancelQueries({
-		queryKey: getHostWorkspacesQueryKey(hostId, organizationId),
-		exact: true,
+	const lists = client.getQueriesData<HostWorkspaceRow[]>({
+		queryKey: getHostWorkspacesQueryPrefix(hostId),
 	});
-	client.setQueriesData<HostWorkspaceRow[]>(
-		{ queryKey: getHostWorkspacesQueryPrefix(hostId) },
-		(rows) => rows?.filter((row) => row.id !== workspaceId),
-	);
+	for (const [queryKey, rows] of lists) {
+		if (!rows?.some((row) => row.id === workspaceId)) continue;
+		void client.cancelQueries({ queryKey, exact: true });
+		client.setQueryData(
+			queryKey,
+			rows.filter((row) => row.id !== workspaceId),
+		);
+	}
 }
 
 export interface HostWorkspacesState {
