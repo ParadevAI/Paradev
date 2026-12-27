@@ -345,6 +345,23 @@ describe("delete permanently", () => {
 		expect(existsSync(repoPath)).toBe(true);
 	});
 
+	test("a rejected worktree removal does not skip the next clean worktree", async () => {
+		const { ctx, addWorkspace, project, gitCalls } = setup();
+		const refused = addWorkspace("refused");
+		const clean = addWorkspace("clean");
+		const remove = cleanupGitOps.removeWorktree;
+		cleanupGitOps.removeWorktree = async (input) => {
+			if (input.worktreePath === refused) throw new Error("symbolic link");
+			return remove(input);
+		};
+		await softDeleteProject(ctx, PROJECT_ID);
+		expect(await purgeDeletedProject(ctx, PROJECT_ID)).toBe(true);
+		expect(project()).toBeUndefined();
+		expect(existsSync(refused)).toBe(true);
+		expect(existsSync(clean)).toBe(false);
+		expect(gitCalls).toEqual([["worktree", "remove", clean, "force=false"]]);
+	});
+
 	test("refuses a project that was never deleted", async () => {
 		const { ctx, addWorkspace, gitCalls, project } = setup();
 		addWorkspace("live");

@@ -301,8 +301,8 @@ export class HostWorkerPool {
 
 	/**
 	 * Inline execution with the same caller-visible timeout/abort semantics as
-	 * the worker path. The handler itself is not cancellable — like a worker
-	 * task, it may keep running after the caller's promise settles.
+	 * the worker path. Handlers that ignore the inline signal, like a worker
+	 * task, may keep running after the caller's promise settles.
 	 */
 	private async runInline<TInput, TResult>(
 		def: WorkerTaskDefinition<TInput, TResult>,
@@ -313,6 +313,7 @@ export class HostWorkerPool {
 
 		return new Promise<TResult>((resolve, reject) => {
 			let settled = false;
+			const controller = new AbortController();
 			// Same phase record as the worker path, minus the message hop.
 			let phase: string | undefined;
 			const settle = (fn: () => void) => {
@@ -339,6 +340,7 @@ export class HostWorkerPool {
 				timeoutMs,
 			);
 			const cleanup = () => {
+				controller.abort();
 				clearTimeout(timeoutHandle);
 				options?.signal?.removeEventListener("abort", onAbort);
 			};
@@ -348,9 +350,20 @@ export class HostWorkerPool {
 			// route through settle() too, or the timer and abort listener leak.
 			Promise.resolve()
 				.then(() =>
-					def.handler(input, (reported) => {
-						phase = reported;
-					}),
+					def.handler(
+						input,
+						(reported, progress) => {
+							if (
+								progress &&
+								!settled &&
+								options?.refreshTimeoutWhile?.aborted === false
+							) {
+								timeoutHandle.refresh();
+							}
+							phase = reported;
+						},
+						controller.signal,
+					),
 				)
 				.then((result) => settle(() => resolve(result)))
 				.catch((error) => settle(() => reject(error)));
