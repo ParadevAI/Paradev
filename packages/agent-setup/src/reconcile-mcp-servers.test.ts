@@ -80,6 +80,44 @@ describe("reconcileMcpServers", () => {
 		expect(reports.map((report) => report.agent)).toContain("pdev");
 	});
 
+	test("does nothing for a dotted server name once it is written", () => {
+		reconcileMcpServers({ "acme.tools": LINEAR }, opts());
+		const reports = reconcileMcpServers({ "acme.tools": LINEAR }, opts());
+		expect(reports.find((report) => report.agent === "codex")).toEqual({
+			agent: "codex",
+			stale: [],
+			wrote: false,
+		});
+	});
+
+	test("reaps a dotted server an older build wrote with a bare key", () => {
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(
+			file,
+			`# >>> superset managed mcp servers >>>\n[mcp_servers.acme]\nurl = "${LINEAR.url}"\n[mcp_servers.acme.tools]\nurl = "${LINEAR.url}"\n# <<< superset managed mcp servers <<<\n`,
+		);
+
+		const reports = reconcileMcpServers({ acme: LINEAR }, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual([
+			"acme.*",
+		]);
+		expect(codexServers()).toEqual(["acme"]);
+	});
+
+	test("counts a Codex server the user defines only by a sub-table", () => {
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		const user = '[mcp_servers."acme".env]\nTOKEN = "t"\n';
+		fs.writeFileSync(file, user);
+
+		const reports = reconcileMcpServers({ acme: LINEAR }, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual(
+			[],
+		);
+		expect(fs.readFileSync(file, "utf-8")).toBe(user);
+	});
+
 	test("does not report a matching pdev user alias as stale", () => {
 		const file = path.join(home, ".paradev", "agent", "mcp.json");
 		fs.mkdirSync(path.dirname(file), { recursive: true });
