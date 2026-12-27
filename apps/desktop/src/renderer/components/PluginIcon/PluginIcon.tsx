@@ -27,6 +27,7 @@ import {
 import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
+import beeperIconUrl from "renderer/assets/icons/beeper-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
@@ -71,6 +72,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	airtable: airtableIconUrl,
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
+	beeper: beeperIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
