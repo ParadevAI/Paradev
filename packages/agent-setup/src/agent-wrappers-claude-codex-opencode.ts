@@ -355,6 +355,7 @@ export function createCodexWrapper(): void {
 		buildCodexWrapperExecLine(notifyPath),
 		{
 			agentId: "codex",
+			runsAsChild: true,
 			beforeLaunch: buildDefaultAccountResolver(
 				"CODEX_HOME",
 				"default-codex-home",

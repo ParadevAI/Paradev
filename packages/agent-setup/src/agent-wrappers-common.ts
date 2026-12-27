@@ -350,6 +350,8 @@ export interface BuildWrapperScriptOptions {
 	 * died with its pty a resume candidate.
 	 */
 	reportExit?: boolean;
+	/** The wrapper waits for the agent instead of replacing itself. */
+	runsAsChild?: boolean;
 	/** Used only when PATH has no such binary, so the user's own install wins. */
 	fallbackBinary?: string;
 }
@@ -366,7 +368,7 @@ export interface BuildWrapperScriptOptions {
  * Harnesses with working native SessionStart hooks fire too; the host upsert
  * makes the duplicate harmless and lets them attach the real session id.
  */
-function buildLaunchReportBlock(): string {
+function buildLaunchReportBlock(reportExit = false): string {
 	return `_superset_skip_launch_report=""
 for _superset_arg in "$@"; do
   # Tokens past \`--\` are prompt text, never flags.
@@ -381,6 +383,7 @@ done
 if [ -z "$_superset_skip_launch_report" ] && [ -n "$SUPERSET_TERMINAL_ID" ] \\
   && [ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ]; then
   _superset_launch_pid=$$
+  ${reportExit ? `SUPERSET_AGENT_LAUNCH_ID="\${SUPERSET_AGENT_LAUNCH_ID/-exec-/-child-}"` : ""}
   (
     sleep 2
     kill -0 "$_superset_launch_pid" 2>/dev/null || exit 0
@@ -409,10 +412,19 @@ export function buildWrapperScript(
 	const identity = options.agentId
 		? `if [ -z "$SUPERSET_AGENT_ID" ]; then
 export SUPERSET_AGENT_ID="${options.agentId}"
-export SUPERSET_AGENT_LAUNCH_ID="$$-$(date +%s)"
+_superset_start=""
+if [ -r "/proc/$$/stat" ]; then
+  _superset_stat="$(<"/proc/$$/stat")"
+  read -ra _superset_fields <<< "\${_superset_stat##*) }"
+  _superset_start="\${_superset_fields[19]}"
+elif [[ "$OSTYPE" == darwin* ]]; then
+  _superset_start="$(LC_ALL=C TZ=UTC0 /bin/ps -o lstart= -p $$ 2>/dev/null)"
+  _superset_start="\${_superset_start//[[:space:]]/}"
+fi
+export SUPERSET_AGENT_LAUNCH_ID="$$-$(date +%s)-${options.runsAsChild ? "child" : "exec"}-$_superset_start"
 _superset_owns_launch="1"
 
-${buildLaunchReportBlock()}fi
+${buildLaunchReportBlock(options.reportExit)}fi
 
 `
 		: "";

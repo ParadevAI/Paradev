@@ -92,6 +92,18 @@ function readNotifyLog(scenario: Scenario): string {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("wrapper launch report", () => {
+	it("records the wrapper instance and whether the agent replaces it", async () => {
+		const binary = `printf '%s' "$SUPERSET_AGENT_LAUNCH_ID" > "$SUPERSET_HOME_DIR/launch"`;
+		const child = setupScenario(binary, true);
+		const exec = setupScenario(binary, true);
+		await runWrapper(child, ["chat"]);
+		await runWrapper(exec, ["--version"]);
+		const launch = (scenario: Scenario) =>
+			readFileSync(path.join(scenario.supersetHome, "launch"), "utf8");
+		expect(launch(child)).toMatch(/^\d+-\d+-child-[a-zA-Z0-9:]+$/);
+		expect(launch(exec)).toMatch(/^\d+-\d+-exec-[a-zA-Z0-9:]+$/);
+	});
+
 	it("emits SessionStart at launch and skips help/version/fast-exit/non-Paradev runs", async () => {
 		// The report is liveness-gated behind a real 2s delay, so run every
 		// scenario concurrently to keep the suite fast.

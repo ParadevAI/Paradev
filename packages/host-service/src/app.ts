@@ -287,6 +287,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		);
 	}
 	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
+	portManager.setAgentLaunchSource(
+		(terminalId) => terminalAgentStore.get(terminalId)?.launchId,
+	);
 
 	const pageWatch = new PageWatchManager({
 		api: {

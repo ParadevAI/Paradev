@@ -32,6 +32,7 @@ export async function runTolerant(
 		timeout: number;
 		signal?: AbortSignal;
 		allowPartialOutput?: boolean;
+		env?: NodeJS.ProcessEnv;
 	},
 ): Promise<string> {
 	try {

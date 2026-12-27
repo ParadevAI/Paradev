@@ -19,7 +19,7 @@ import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent
 import type { SessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
-import { harnessBinary } from "./acpCatalogue";
+import { ACP_HARNESSES, harnessBinary } from "./acpCatalogue";
 import { recordChatLaunch } from "./chatLaunchTarget";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
@@ -47,6 +47,7 @@ type BoundChat = {
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts: number;
 	pid?: number;
+	portRoot: "agent" | "adapter";
 	established?: true;
 	account?: SessionAccount;
 	/** How the last turn ended when it did not complete. */
@@ -209,6 +210,7 @@ export function createChatAgentBridge(
 				workspaceId: options.scopeId,
 				agentId,
 				queuedPrompts: 0,
+				portRoot: ACP_HARNESSES[options.harness]?.adapter ? "adapter" : "agent",
 				...(options.resume
 					? { agentSessionId: options.resume.harnessSessionId }
 					: {}),
@@ -237,7 +239,12 @@ export function createChatAgentBridge(
 			if (spawnedChat) spawnedChat.pid = pid;
 			const chat = current(sessionId);
 			if (!chat) return;
-			portManager.upsertSession(chat.terminalId, chat.workspaceId, pid);
+			portManager.upsertSession(
+				chat.terminalId,
+				chat.workspaceId,
+				pid,
+				chat.portRoot,
+			);
 		},
 
 		accountCaptured(sessionId, account) {
@@ -371,6 +378,7 @@ export function createChatAgentBridge(
 					previousChat.terminalId,
 					previousChat.workspaceId,
 					previousChat.pid ?? null,
+					previousChat.portRoot,
 				);
 				attach(previousChat);
 				ctx.terminalAgentStore.updateChat(previousChat.terminalId, {
