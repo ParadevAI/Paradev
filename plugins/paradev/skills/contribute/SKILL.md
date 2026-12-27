@@ -36,5 +36,5 @@ This skill is local-only: it needs `git`, `gh` and `bun` on this machine, and th
 
 `gh pr create` against `paradevai/paradev` `main` and fill in the PR template honestly (what you ran, what you clicked, what's covered by tests).
 
-When sharing the PR URL, follow the [CLA check](https://github.com/paradevai/paradev/blob/main/AGENTS.md#cla-check).
+Follow the [CLA check](https://github.com/paradevai/paradev/blob/main/AGENTS.md#cla-check) and always share the PR URL.
 Only post a signature with the contributor's explicit approval.

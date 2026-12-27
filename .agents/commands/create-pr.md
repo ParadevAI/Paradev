@@ -112,7 +112,7 @@ Do NOT proceed with the PR. Instead, present findings to the user:
 
 ## 8. Check the CLA
 
-Follow the [CLA check](../../AGENTS.md#cla-check) when sharing the PR link.
+Follow the [CLA check](../../AGENTS.md#cla-check) and always share the PR URL.
 Only post a signature with the contributor's explicit approval.
 
 # PR Titles
