@@ -147,6 +147,45 @@ export const PromptHistory: Story = {
 	},
 };
 
+export const PromptPreviewLoading: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		content.query = () => new Promise(() => {});
+		return () => {
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		await sheet.findByRole("status");
+		await expect(sheet.getByRole("button", { name: "Restore" })).toBeDisabled();
+	},
+};
+
+export const PromptPreviewRetry: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		content.query = fn(query).mockRejectedValueOnce(
+			new Error("Connection lost"),
+		);
+		return () => {
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		const retry = await sheet.findByRole("button", { name: "Try again" });
+		const restore = sheet.getByRole("button", { name: "Restore" });
+		await expect(restore).toBeDisabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(restore).toBeEnabled());
+	},
+};
+
 export const AddTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
