@@ -376,29 +376,20 @@ export const RefreshUnavailable: Story = {
 	},
 };
 
-async function addSchedule(
-	canvasElement: HTMLElement,
-	frequency: "Hourly" | "Weekly",
-) {
-	const canvas = within(canvasElement);
-	await userEvent.click(
-		await canvas.findByRole("button", { name: "Add Trigger" }),
-	);
-	await userEvent.type(
-		await within(document.body).findByPlaceholderText("Search triggers..."),
-		frequency,
-	);
-	await userEvent.click(
-		await within(document.body).findByRole("menuitem", {
-			name: new RegExp(frequency),
-		}),
-	);
-}
-
 export const SavedTriggerRefresh: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await addSchedule(canvasElement, "Hourly");
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Add Trigger" }),
+		);
+		const menu = within(document.body);
+		await fireEvent.change(
+			await menu.findByPlaceholderText("Search triggers..."),
+			{ target: { value: "Hourly" } },
+		);
+		await userEvent.click(
+			await menu.findByRole("menuitem", { name: /Hourly/ }),
+		);
 		const original = answers["automation.get"];
 		answers["automation.get"] = () => {
 			throw new Error("Offline");
@@ -421,13 +412,15 @@ export const SavedTriggerRefresh: Story = {
 		await expect(apiTrpcClient.automation.update.mutate).toHaveBeenCalledTimes(
 			calls,
 		);
-		await addSchedule(canvasElement, "Weekly");
+		const remove = canvas.getAllByRole("button", { name: "Remove trigger" });
+		await expect(remove).toHaveLength(2);
+		await userEvent.click(remove[0]);
 		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 		await waitFor(() =>
-			expect(
-				apiTrpcClient.automation.update.mutate.mock.calls.at(-1)?.[0]
-					.triggers?.[1]?.id,
-			).toBe("saved-1"),
+			expect(apiTrpcClient.automation.update.mutate).toHaveBeenLastCalledWith({
+				id: "digest",
+				triggers: [expect.objectContaining({ id: "saved-1" })],
+			}),
 		);
 	},
 };
