@@ -336,10 +336,6 @@ msgstr "{0, plural, one {No se pudo eliminar # espacio de trabajo} other {No se 
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Creando # espacio de trabajo...} other {Creando # espacios de trabajo...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {¿Eliminar # espacio de trabajo archivado ahora?} other {¿Eliminar # espacios de trabajo archivados ahora?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {¿Eliminar # automatización de forma permanente?} other {¿Eliminar # automatizaciones de forma permanente?}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, one {¿Fusionar # pull request?} other {¿Fusionar # pul
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatización movida a {group}} other {# automatizaciones movidas a {group}}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Solo se verán afectados tus espacios archivados en este dispositivo. La limpieza podría eliminar una carpeta en unos minutos. Se conservarán las ramas. Se perderán los archivos que Git ignora.} other {Solo se verán afectados tus espacios archivados en este dispositivo. La limpieza podría eliminar hasta # carpetas en unos minutos. Se conservarán las ramas. Se perderán los archivos que Git ignora.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {ejecutó # comando} other {ejecutó # comandos}}"
@@ -4529,6 +4528,9 @@ msgstr "Error de certificado"
 msgid "Chain of Thought"
 msgstr "Cadena de razonamiento"
 
+msgid "Change archive retention?"
+msgstr "¿Cambiar el período de conservación de los archivos?"
+
 msgid "Change avatar"
 msgstr "Cambiar el avatar"
 
@@ -7696,12 +7698,6 @@ msgstr "Eliminar de todos modos"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Eliminar de todos modos omitirá por completo el script de limpieza."
 
-msgid "Delete archived workspaces"
-msgstr "Eliminar espacios de trabajo archivados"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Eliminar los espacios de trabajo archivados en este dispositivo"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Eliminar el comando {0}"
@@ -7736,6 +7732,15 @@ msgstr "Eliminar imagen"
 
 msgid "Delete message"
 msgstr "Eliminar mensaje"
+
+msgid "Delete mine…"
+msgstr "Eliminar los míos…"
+
+msgid "Delete my archived workspaces"
+msgstr "Eliminar mis espacios de trabajo archivados"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Eliminar mis espacios de trabajo archivados en este dispositivo"
 
 msgid "Delete organization"
 msgstr "Eliminar la organización"
@@ -22651,9 +22656,6 @@ msgstr "Estas carpetas aún tienen tus archivos, pero no se pasaron solas al nue
 
 msgid "These ports are still in use"
 msgstr "Estos puertos siguen en uso"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Superan el nuevo límite, así que este dispositivo elimina sus carpetas en los próximos minutos. Las ramas se conservan y los cambios sin commit se guardan. Los archivos que git ignora se pierden."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Funcionan con las suscripciones y claves que ya tienes."

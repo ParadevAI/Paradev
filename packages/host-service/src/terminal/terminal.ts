@@ -16,6 +16,7 @@ import {
 import {
 	SUPERSET_RELAYED_HEADER,
 	SUPERSET_RELAYED_QUERY_PARAM,
+	SUPERSET_USER_ID_HEADER,
 } from "@superset/shared/host-routing";
 import {
 	boundTranscriptText,
@@ -3136,6 +3137,7 @@ interface CreateTerminalSessionOptions {
 	colors?: TerminalColors;
 	db: HostDb;
 	eventBus?: EventBus;
+	userId?: string;
 	initialCommand?: string;
 	trackCommandCompletion?: boolean;
 	cwd?: string;
@@ -3219,6 +3221,7 @@ async function createTerminalSessionUnlocked({
 	colors,
 	db,
 	eventBus,
+	userId,
 	initialCommand,
 	trackCommandCompletion = false,
 	cwd: cwdOverride,
@@ -3302,7 +3305,7 @@ async function createTerminalSessionUnlocked({
 				.sync();
 			if (current && isUserArchived(current)) {
 				unarchiveLocalWorkspace(
-					{ db, eventBus },
+					{ db, eventBus, userId },
 					workspaceId,
 					"terminal-create",
 				);
@@ -3791,6 +3794,7 @@ export function registerWorkspaceTerminalRoute({
 			themeType: parseThemeType(body.themeType),
 			db,
 			eventBus,
+			userId: c.req.header(SUPERSET_USER_ID_HEADER),
 			initialCommand: body.initialCommand,
 			cwd: body.cwd,
 			cols: body.cols,
@@ -3858,6 +3862,7 @@ export function registerWorkspaceTerminalRoute({
 		"/terminal/:terminalId",
 		upgradeWebSocket((c) => {
 			const terminalId = c.req.param("terminalId") ?? "";
+			const userId = c.req.header(SUPERSET_USER_ID_HEADER);
 			const requestedWorkspaceId = c.req.query("workspaceId") || null;
 			const seqRequest = parseSeqAttachParam(c.req.query("seq"));
 			// Optimistic pane creation: the renderer inserts the pane first and
@@ -3956,6 +3961,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
+							userId,
 							createdByRemoteUser,
 						});
 					}
@@ -3984,6 +3990,7 @@ export function registerWorkspaceTerminalRoute({
 						colors: requestedColors,
 						db,
 						eventBus,
+						userId,
 						adoptOnly: true,
 					});
 					if (!("error" in adopted)) return adopted;
@@ -4020,6 +4027,7 @@ export function registerWorkspaceTerminalRoute({
 					colors: requestedColors,
 					db,
 					eventBus,
+					userId,
 					restoredNotice: true,
 					createdByRemoteUser,
 				});

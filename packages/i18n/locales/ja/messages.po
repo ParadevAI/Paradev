@@ -336,10 +336,6 @@ msgstr "{0, plural, one {#件のワークスペースを削除できませんで
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {#件のワークスペースを作成中...} other {#件のワークスペースを作成中...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {アーカイブ済みのワークスペース#件を今すぐ削除しますか？} other {アーカイブ済みのワークスペース#件を今すぐ削除しますか？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {#件のオートメーションを完全に削除しますか？} other {#件のオートメーションを完全に削除しますか？}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, other {# 件のプルリクエストをマージしま�
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {#件のオートメーションを {group} へ移動しました} other {#件のオートメーションを {group} へ移動しました}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {このデバイス上の自分のアーカイブだけが対象です。数分以内に最大 # 個のフォルダーが削除される可能性があります。ブランチは保持されます。Git の無視対象ファイルは失われます。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {#件のコマンドを実行} other {#件のコマンドを実行}}"
@@ -4529,6 +4528,9 @@ msgstr "証明書エラー"
 msgid "Chain of Thought"
 msgstr "思考プロセス"
 
+msgid "Change archive retention?"
+msgstr "アーカイブの保存期間を変更しますか？"
+
 msgid "Change avatar"
 msgstr "アバターを変更"
 
@@ -7696,12 +7698,6 @@ msgstr "それでも削除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「それでも削除」はティアダウンスクリプトを完全にスキップします。"
 
-msgid "Delete archived workspaces"
-msgstr "アーカイブしたワークスペースを削除"
-
-msgid "Delete archived workspaces on this device"
-msgstr "このデバイスのアーカイブ済みワークスペースを削除"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "コマンド{0}を削除"
@@ -7736,6 +7732,15 @@ msgstr "画像を削除"
 
 msgid "Delete message"
 msgstr "メッセージを削除"
+
+msgid "Delete mine…"
+msgstr "自分のものを削除…"
+
+msgid "Delete my archived workspaces"
+msgstr "自分のアーカイブ済みワークスペースを削除"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "このデバイスで自分のアーカイブ済みワークスペースを削除"
 
 msgid "Delete organization"
 msgstr "組織を削除"
@@ -22651,9 +22656,6 @@ msgstr "これらのフォルダにはファイルが残っていますが、新
 
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "新しい期限を過ぎているため、このデバイスは数分以内にフォルダを削除します。ブランチは残り、未コミットの変更は保存されます。git が無視するファイルは失われます。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "お持ちのサブスクリプションとキーでそのまま動きます。"

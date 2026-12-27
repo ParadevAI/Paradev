@@ -52,11 +52,11 @@ export interface WorkspaceMenuActions {
 	onToggleUnread: () => void;
 	onClearStatus: () => void;
 	onRemovePullRequest: () => void;
-	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
+
 	onRemoveFromSidebar?: () => void;
 	onArchive?: () => void;
 	/** Opens the delete dialog. Not shown for a cloud workspace. */
-	onDelete: () => void;
+	onDelete?: () => void;
 }
 
 interface WorkspaceMenuItemsProps {
@@ -225,7 +225,7 @@ export function WorkspaceMenuItems({
 					{showDeleteShortcut && <Shortcut>{deleteHotkeyText}</Shortcut>}
 				</Item>
 			)}
-			{!state.isCloudWorkspace && (
+			{actions.onDelete && !state.isCloudWorkspace && (
 				<>
 					<Separator />
 					<Item onSelect={actions.onDelete} variant="destructive">

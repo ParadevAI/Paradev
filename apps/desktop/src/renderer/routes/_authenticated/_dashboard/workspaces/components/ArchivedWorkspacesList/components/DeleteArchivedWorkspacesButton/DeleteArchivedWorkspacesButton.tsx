@@ -24,7 +24,9 @@ export function DeleteArchivedWorkspacesButton({
 	);
 	const targets = workspaces.filter(
 		(workspace) =>
-			workspace.hostType !== "cloud" && workspace.archiveReason === "user",
+			workspace.isCreatedByCurrentUser &&
+			workspace.hostType !== "cloud" &&
+			workspace.archiveReason === "user",
 	);
 	if (targets.length === 0) return null;
 
@@ -50,7 +52,7 @@ export function DeleteArchivedWorkspacesButton({
 			}
 		>
 			<LuTrash2 className="size-3" />
-			<Trans>Delete…</Trans> ({formatNumber(targets.length)})
+			<Trans>Delete mine…</Trans> ({formatNumber(targets.length)})
 		</Button>
 	);
 }

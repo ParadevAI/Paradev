@@ -330,10 +330,6 @@ msgstr "{0, plural, one {Не вдалося видалити # робочий �
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Створення # робочого простору...} few {Створення # робочих просторів...} many {Створення # робочих просторів...} other {Створення # робочого простору...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Видалити # архівований робочий простір зараз?} few {Видалити # архівовані робочі простори зараз?} many {Видалити # архівованих робочих просторів зараз?} other {Видалити # архівованого робочого простору зараз?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
@@ -1011,6 +1007,9 @@ msgstr "{count, plural, one {Злити # пул-реквест?} few {Злит�
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# автоматизацію переміщено до {group}} few {# автоматизації переміщено до {group}} many {# автоматизацій переміщено до {group}} other {# автоматизації переміщено до {group}}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Це стосується лише ваших архівів на цьому пристрої. За кілька хвилин очищення може видалити одну папку. Гілки збережуться. Файли, які Git ігнорує, буде втрачено.} other {Це стосується лише ваших архівів на цьому пристрої. За кілька хвилин очищення може видалити до # папок. Гілки збережуться. Файли, які Git ігнорує, буде втрачено.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {виконано # команду} few {виконано # команди} many {виконано # команд} other {виконано # команди}}"
@@ -4523,6 +4522,9 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
+msgid "Change archive retention?"
+msgstr "Змінити термін зберігання архівів?"
+
 msgid "Change avatar"
 msgstr "Змінити аватар"
 
@@ -7690,12 +7692,6 @@ msgstr "Усе одно видалити"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Усе одно видалити» повністю пропустить скрипт очищення."
 
-msgid "Delete archived workspaces"
-msgstr "Видаляти архівовані робочі простори"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Видаляти архівовані робочі простори на цьому пристрої"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Видалити команду {0}"
@@ -7730,6 +7726,15 @@ msgstr "Видалити зображення"
 
 msgid "Delete message"
 msgstr "Видалити повідомлення"
+
+msgid "Delete mine…"
+msgstr "Видалити мої…"
+
+msgid "Delete my archived workspaces"
+msgstr "Видаляти мої архівні робочі простори"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Видаляти мої архівні робочі простори на цьому пристрої"
 
 msgid "Delete organization"
 msgstr "Видалити організацію"
@@ -22645,9 +22650,6 @@ msgstr "У цих папках досі є ваші файли, але вони 
 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Вони старші за новий ліміт, тому цей пристрій видалить їхні папки протягом кількох хвилин. Гілки зберігаються, незакомічені зміни теж. Файли, які git ігнорує, буде втрачено."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."

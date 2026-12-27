@@ -38,7 +38,7 @@ export function ArchivedWorkspaceRetentionSelect({
 		>
 			<SelectTrigger
 				className={cn("w-[180px]", triggerClassName)}
-				aria-label={t({ message: "Delete archived workspaces" })}
+				aria-label={t({ message: "Delete my archived workspaces" })}
 			>
 				<SelectValue
 					placeholder={

@@ -21,6 +21,7 @@ export interface CommandContext {
 		id: string;
 		name: string;
 		projectId?: string;
+		isMine?: boolean;
 		workspaceType?: "local" | "worktree" | "session";
 		hostId?: string;
 		preferredOpenInApp?: ExternalApp;

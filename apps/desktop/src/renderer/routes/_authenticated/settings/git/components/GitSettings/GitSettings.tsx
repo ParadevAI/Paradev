@@ -12,7 +12,7 @@ import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useAr
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
-import { ArchivedWorkspaceRetentionSelect } from "renderer/routes/_authenticated/components/ArchivedWorkspaceRetentionSelect";
+import { ArchivedRetentionSetting } from "renderer/routes/_authenticated/components/ArchivedRetentionSetting";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
@@ -298,23 +298,16 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 				) &&
 					retention.supported && (
 						<SettingsRow
-							label={t({ message: "Delete archived workspaces" })}
+							label={t({ message: "Delete my archived workspaces" })}
 							hint={t({
 								message:
 									"Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes.",
 							})}
 						>
-							<ArchivedWorkspaceRetentionSelect
-								value={retention.hours}
-								hasPreviousDefaults={!!retention.overrides?.length}
-								supportsHours={retention.supportsHours}
-								disabled={
-									!targetHostUrl ||
-									!isHostOnline ||
-									retention.isLoading ||
-									retention.isSaving
-								}
-								onChange={(hours) => retention.setHours(hours)}
+							<ArchivedRetentionSetting
+								key={JSON.stringify([targetHostUrl, retention.userId])}
+								retention={retention}
+								disabled={!isHostOnline}
 							/>
 						</SettingsRow>
 					)}

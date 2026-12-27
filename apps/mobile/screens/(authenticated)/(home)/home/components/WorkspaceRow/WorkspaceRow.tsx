@@ -11,6 +11,7 @@ import type {
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
 import { useTheme } from "@/hooks/useTheme";
+import { useSession } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
@@ -64,6 +65,8 @@ export function WorkspaceRow({
 	group?: { color: string | null; bar: GroupBarSpan | null };
 	disabled?: boolean;
 }) {
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
@@ -105,7 +108,7 @@ export function WorkspaceRow({
 				// Deleting a local workspace retires the record and leaves the
 				// checkout alone, so every row on a host is deletable.
 				canRename
-				canDelete
+				canDelete={!!viewerId && workspace.createdByUserId === viewerId}
 				isCloud={false}
 				isUnread={isUnread}
 				onToggleUnread={toggleUnread}

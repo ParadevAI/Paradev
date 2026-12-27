@@ -54,7 +54,7 @@ export function CloudWorkspaceListRow({
 	const { t } = useLingui();
 	const { workspace, repos, pullRequests, isInSidebar } = item;
 	const isArchived = isArchivedCloudWorkspaceStatus(workspace.status);
-	const canUnarchive = isArchived && onUnarchive !== undefined;
+	const canUnarchive = item.isMine && isArchived && onUnarchive !== undefined;
 	return (
 		<tr
 			onClick={onOpen}
@@ -104,7 +104,7 @@ export function CloudWorkspaceListRow({
 				</span>
 			</td>
 			<td className="w-0 pr-3 text-right">
-				{isArchived || item.isMine ? null : (
+				{isArchived ? null : (
 					<span className="inline-grid justify-items-end *:[grid-area:1/1]">
 						<Button
 							variant="outline"

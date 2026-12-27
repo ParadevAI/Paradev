@@ -336,10 +336,6 @@ msgstr "{0, plural, one {無法刪除#個工作區} other {無法刪除#個工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在建立#個工作區...} other {正在建立#個工作區...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {現在刪除 # 個已歸檔的工作區？} other {現在刪除 # 個已歸檔的工作區？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久刪除 # 個自動化？} other {永久刪除 # 個自動化？}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已將 # 個自動化移動到 {group}} other {已將 # 個自動化移動到 {group}}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {僅影響你在此裝置上的封存。清理程序可能會在幾分鐘內刪除最多 # 個資料夾。分支會保留，Git 忽略的檔案將遺失。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {執行了 # 個命令} other {執行了 # 個命令}}"
@@ -4529,6 +4528,9 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
+msgid "Change archive retention?"
+msgstr "變更封存保留時間？"
+
 msgid "Change avatar"
 msgstr "更換頭像"
 
@@ -7696,12 +7698,6 @@ msgstr "仍然刪除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然刪除」將完全跳過清理指令碼。"
 
-msgid "Delete archived workspaces"
-msgstr "刪除已封存的工作區"
-
-msgid "Delete archived workspaces on this device"
-msgstr "刪除此裝置上已歸檔的工作區"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "刪除命令{0}"
@@ -7736,6 +7732,15 @@ msgstr "刪除圖片"
 
 msgid "Delete message"
 msgstr "刪除訊息"
+
+msgid "Delete mine…"
+msgstr "刪除我的工作區…"
+
+msgid "Delete my archived workspaces"
+msgstr "刪除我的已封存工作區"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "刪除此裝置上我的已封存工作區"
 
 msgid "Delete organization"
 msgstr "刪除組織"
@@ -22651,9 +22656,6 @@ msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Pa
 
 msgid "These ports are still in use"
 msgstr "這些埠仍在使用中"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "它們已超過新的期限，此裝置會在幾分鐘內刪除其資料夾。分支會保留，未提交的更改會被儲存。被 git 忽略的檔案將遺失。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它們使用你已有的訂閱和金鑰執行。"

@@ -11,19 +11,34 @@ import {
 } from "@superset/ui/alert-dialog";
 import { toast } from "@superset/ui/sonner";
 import { useState } from "react";
-import {
-	type ArchivedWorkspaceRetentionHours,
+import type {
+	ArchivedWorkspaceRetentionHours,
 	useArchivedWorkspaceRetention,
 } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
-import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { ArchivedWorkspaceRetentionSelect } from "renderer/routes/_authenticated/components/ArchivedWorkspaceRetentionSelect";
-import { countExpiredArchives } from "../../utils/countExpiredArchives";
+import { countExpiredArchives } from "./utils/countExpiredArchives";
 
-export function ArchivedRetentionSetting() {
-	const localHostUrl = useHostUrl(null);
-	const retention = useArchivedWorkspaceRetention(localHostUrl);
+export function ArchivedRetentionSetting({
+	retention,
+	disabled,
+	triggerClassName,
+}: {
+	retention: Pick<
+		ReturnType<typeof useArchivedWorkspaceRetention>,
+		| "userId"
+		| "hours"
+		| "overrides"
+		| "supportsHours"
+		| "isLoading"
+		| "isSaving"
+		| "setHours"
+	> & {
+		listArchives: () => Promise<Parameters<typeof countExpiredArchives>[0]>;
+	};
+	disabled?: boolean;
+	triggerClassName?: string;
+}) {
 	const { t } = useLingui();
 	const [pending, setPending] = useState<{
 		hours: ArchivedWorkspaceRetentionHours;
@@ -31,19 +46,18 @@ export function ArchivedRetentionSetting() {
 	} | null>(null);
 	const [isCounting, setIsCounting] = useState(false);
 
-	if (!retention.supported) return null;
+	const count = pending?.expiredCount ?? 0;
 
 	// Counted from a fresh host answer: cached rows can be missing or stale,
 	// and a wrong zero would skip the confirmation.
 	const requestChange = async (hours: ArchivedWorkspaceRetentionHours) => {
-		if (!localHostUrl) return;
+		if (disabled || !retention.userId) return;
 		setIsCounting(true);
 		try {
-			const workspaces = await getHostServiceClientByUrl(
-				localHostUrl,
-			).workspace.list.query({ includeUserArchived: true });
+			const workspaces = await retention.listArchives();
 			const expiredCount = countExpiredArchives(workspaces, {
 				hours,
+				userId: retention.userId,
 				now: Date.now(),
 			});
 			if (expiredCount === 0) retention.setHours(hours);
@@ -63,20 +77,18 @@ export function ArchivedRetentionSetting() {
 
 	return (
 		<>
-			<span className="text-[11px] text-muted-foreground">
-				<Trans>Delete archived workspaces on this device</Trans>
-			</span>
 			<ArchivedWorkspaceRetentionSelect
 				value={retention.hours}
 				hasPreviousDefaults={!!retention.overrides?.length}
 				supportsHours={retention.supportsHours}
 				disabled={
-					!localHostUrl ||
+					disabled ||
+					!retention.userId ||
 					retention.isLoading ||
 					retention.isSaving ||
 					isCounting
 				}
-				triggerClassName="h-7! w-auto gap-1.5 px-2 text-xs"
+				triggerClassName={triggerClassName}
 				onChange={(hours) => void requestChange(hours)}
 			/>
 			<AlertDialog
@@ -88,18 +100,14 @@ export function ArchivedRetentionSetting() {
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							<Plural
-								value={pending?.expiredCount ?? 0}
-								one="Delete # archived workspace now?"
-								other="Delete # archived workspaces now?"
-							/>
+							<Trans>Change archive retention?</Trans>
 						</AlertDialogTitle>
 						<AlertDialogDescription>
-							<Trans>
-								They are older than the new limit, so this device deletes their
-								folders in the next few minutes. Branches are kept and
-								uncommitted changes are saved. Files that git ignores are lost.
-							</Trans>
+							<Plural
+								value={count}
+								one="Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost."
+								other="Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost."
+							/>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
@@ -107,11 +115,12 @@ export function ArchivedRetentionSetting() {
 							<Trans>Cancel</Trans>
 						</AlertDialogCancel>
 						<AlertDialogAction
+							disabled={disabled || retention.isSaving}
 							onClick={() => {
 								if (pending) retention.setHours(pending.hours);
 							}}
 						>
-							<Trans>Delete</Trans>
+							<Trans>Apply</Trans>
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

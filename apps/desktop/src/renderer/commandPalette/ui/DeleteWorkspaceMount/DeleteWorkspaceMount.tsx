@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
+import { authClient } from "renderer/lib/auth-client";
 import { DashboardSidebarDeleteDialog } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarDeleteDialog";
 import { useArchiveCloudWorkspace } from "renderer/routes/_authenticated/_dashboard/hooks/useArchiveCloudWorkspace";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
+import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 
 /**
@@ -18,6 +20,9 @@ import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-inten
  * dialog instance so no error/preview state leaks between targets.
  */
 export function DeleteWorkspaceMount() {
+	const { data: session } = authClient.useSession();
+	const userId = session?.user.id;
+	const { findWorkspace } = useHostWorkspaces();
 	const target = useDeleteWorkspaceIntent((s) => s.target);
 	const open = useDeleteWorkspaceIntent((s) => s.open);
 	const setOpen = useDeleteWorkspaceIntent((s) => s.setOpen);
@@ -26,20 +31,25 @@ export function DeleteWorkspaceMount() {
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const archiving = useArchivingCloudWorkspaceIds();
 	const archive = useArchiveCloudWorkspace();
+	const cloud = cloudWorkspaces.find((row) => row.id === target?.workspaceId);
+	const local = target && findWorkspace(target.workspaceId);
 	const cloudTarget =
-		target &&
-		(archiving.includes(target.workspaceId) ||
-			cloudWorkspaces.some((row) => row.id === target.workspaceId))
-			? target
-			: null;
+		target && (archiving.includes(target.workspaceId) || cloud) ? target : null;
 
 	useEffect(() => {
 		if (!cloudTarget) return;
 		close(cloudTarget.workspaceId);
-		archive(cloudTarget.workspaceId);
-	}, [cloudTarget, close, archive]);
+		if (userId && cloud?.createdBy?.userId === userId)
+			archive(cloudTarget.workspaceId);
+	}, [cloudTarget, close, archive, cloud, userId]);
 
-	if (!target || cloudTarget) return null;
+	if (
+		!target ||
+		cloudTarget ||
+		!userId ||
+		(local && local.createdByUserId !== userId)
+	)
+		return null;
 	// Callbacks bind the rendered target's id: a dialog whose destroy is
 	// still in flight after a new request replaced the target keeps its own
 	// id, so its settle can't touch the new target's dialog.

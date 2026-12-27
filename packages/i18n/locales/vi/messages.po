@@ -336,10 +336,6 @@ msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Đang tạo # workspace...} other {Đang tạo # workspace...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Xóa # workspace đã lưu trữ ngay bây giờ?} other {Xóa # workspace đã lưu trữ ngay bây giờ?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Xóa vĩnh viễn # tự động hóa?} other {Xóa vĩnh viễn # tự động hóa?}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Đã chuyển # tự động hóa vào {group}} other {Đã chuyển # tự động hóa vào {group}}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {Chỉ các mục lưu trữ của bạn trên thiết bị này bị ảnh hưởng. Quá trình dọn dẹp có thể xóa tối đa # thư mục trong vài phút tới. Các nhánh được giữ lại. Các tệp bị Git bỏ qua sẽ bị mất.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {đã chạy # lệnh} other {đã chạy # lệnh}}"
@@ -4529,6 +4528,9 @@ msgstr "Lỗi chứng chỉ"
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
 
+msgid "Change archive retention?"
+msgstr "Thay đổi thời hạn lưu trữ?"
+
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
 
@@ -7696,12 +7698,6 @@ msgstr "Vẫn xóa"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
 
-msgid "Delete archived workspaces"
-msgstr "Xóa không gian làm việc đã lưu trữ"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Xóa workspace đã lưu trữ trên thiết bị này"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Xóa lệnh {0}"
@@ -7736,6 +7732,15 @@ msgstr "Xóa hình ảnh"
 
 msgid "Delete message"
 msgstr "Xóa tin nhắn"
+
+msgid "Delete mine…"
+msgstr "Xóa của tôi…"
+
+msgid "Delete my archived workspaces"
+msgstr "Xóa không gian làm việc đã lưu trữ của tôi"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Xóa không gian làm việc đã lưu trữ của tôi trên thiết bị này"
 
 msgid "Delete organization"
 msgstr "Xóa tổ chức"
@@ -22651,9 +22656,6 @@ msgstr "Các thư mục này vẫn còn tệp của bạn, nhưng chưa tự chu
 
 msgid "These ports are still in use"
 msgstr "Các cổng này vẫn đang được dùng"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Chúng đã quá giới hạn mới nên thiết bị này sẽ xóa thư mục của chúng trong vài phút tới. Nhánh được giữ lại và thay đổi chưa commit được lưu. Các tệp bị git bỏ qua sẽ mất."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Chúng chạy bằng gói đăng ký và khóa bạn đã có."

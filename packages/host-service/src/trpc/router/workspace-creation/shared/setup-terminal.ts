@@ -87,6 +87,7 @@ export async function startSetupTerminalIfPresent(
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,
 		eventBus: args.ctx.eventBus,
+		userId: args.ctx.userId,
 		createdByRemoteUser: isRemoteUser(args.ctx.isLocalCaller),
 		initialCommand,
 		...(resolved.cwd && { cwd: resolved.cwd }),

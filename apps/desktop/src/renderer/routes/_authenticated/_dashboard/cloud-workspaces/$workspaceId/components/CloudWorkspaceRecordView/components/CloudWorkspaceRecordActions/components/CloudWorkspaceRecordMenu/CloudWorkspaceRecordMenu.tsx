@@ -12,8 +12,8 @@ import { LuArchive, LuArchiveRestore, LuBox, LuEllipsis } from "react-icons/lu";
 interface CloudWorkspaceRecordMenuProps {
 	isArchived: boolean;
 	onSaveAsEnvironment?: () => void;
-	onArchive: () => void;
-	onUnarchive: () => void;
+	onArchive?: () => void;
+	onUnarchive?: () => void;
 }
 
 export function CloudWorkspaceRecordMenu({
@@ -23,6 +23,8 @@ export function CloudWorkspaceRecordMenu({
 	onUnarchive,
 }: CloudWorkspaceRecordMenuProps) {
 	const { t } = useLingui();
+	const canManage = isArchived ? !!onUnarchive : !!onArchive;
+	if (!canManage && !onSaveAsEnvironment) return null;
 	return (
 		<DropdownMenu modal={false}>
 			<DropdownMenuTrigger asChild>
@@ -42,10 +44,10 @@ export function CloudWorkspaceRecordMenu({
 							<LuBox className="size-4" />
 							<Trans>Save as environment</Trans>
 						</DropdownMenuItem>
-						<DropdownMenuSeparator />
+						{canManage && <DropdownMenuSeparator />}
 					</>
 				)}
-				{isArchived ? (
+				{!canManage ? null : isArchived ? (
 					<DropdownMenuItem onSelect={onUnarchive}>
 						<LuArchiveRestore className="size-4" />
 						<Trans>Unarchive</Trans>

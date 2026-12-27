@@ -336,10 +336,6 @@ msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma ala
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalışma alanı oluşturuluyor...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Arşivlenmiş # çalışma alanı şimdi silinsin mi?} other {Arşivlenmiş # çalışma alanı şimdi silinsin mi?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull r
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomasyon {group} grubuna taşındı} other {# otomasyon {group} grubuna taşındı}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {Yalnızca bu cihazdaki arşivleriniz etkilenir. Temizleme işlemi birkaç dakika içinde en fazla # klasörü silebilir. Dallar korunur. Git’in yok saydığı dosyalar kaybolur.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# komut çalıştırıldı} other {# komut çalıştırıldı}}"
@@ -4529,6 +4528,9 @@ msgstr "Sertifika hatası"
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
 
+msgid "Change archive retention?"
+msgstr "Arşiv saklama süresi değiştirilsin mi?"
+
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
 
@@ -7696,12 +7698,6 @@ msgstr "Yine de sil"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 
-msgid "Delete archived workspaces"
-msgstr "Arşivlenen çalışma alanlarını sil"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarını sil"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7736,6 +7732,15 @@ msgstr "Görseli sil"
 
 msgid "Delete message"
 msgstr "Mesajı sil"
+
+msgid "Delete mine…"
+msgstr "Benimkileri sil…"
+
+msgid "Delete my archived workspaces"
+msgstr "Arşivlenmiş çalışma alanlarımı sil"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarımı sil"
 
 msgid "Delete organization"
 msgstr "Kuruluşu sil"
@@ -22651,9 +22656,6 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Yeni sınırdan eski oldukları için bu cihaz klasörlerini birkaç dakika içinde siler. Dallar korunur ve commit'lenmemiş değişiklikler kaydedilir. git'in yok saydığı dosyalar kaybolur."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."

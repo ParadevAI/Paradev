@@ -134,11 +134,6 @@ export function DashboardSidebarWorkspaceItem({
 		branch,
 		isPinned: workspace.isPinned,
 	});
-	// A cloud workspace you created is in the sidebar by definition; only an
-	// opted-in teammate's can be taken back out.
-	const removeFromSidebarIfAllowed =
-		isCloudWorkspace && isMine ? undefined : handleRemoveFromSidebar;
-
 	// Renders the submitted name until the store reports it, so the row never
 	// falls back to the pre-rename value for a frame.
 	const displayWorkspace = useMemo(
@@ -311,11 +306,13 @@ export function DashboardSidebarWorkspaceItem({
 							onCopyPath={handleCopyPath}
 							onCopyBranchName={handleCopyBranchName}
 							onCopyWorkspaceId={handleCopyWorkspaceId}
-							onRemoveFromSidebar={removeFromSidebarIfAllowed}
+							onRemoveFromSidebar={handleRemoveFromSidebar}
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
-							onArchive={() => requestArchive("sidebar-menu")}
-							onDelete={requestDelete}
+							onArchive={
+								isMine ? () => requestArchive("sidebar-menu") : undefined
+							}
+							onDelete={isMine ? requestDelete : undefined}
 							renderEnvironmentItems={renderEnvironmentItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
@@ -368,7 +365,9 @@ export function DashboardSidebarWorkspaceItem({
 				onWorkspaceChipsClick={handleWorkspaceChipsClick}
 				onDoubleClick={isPending ? undefined : startRename}
 				onRemoveFromSidebarClick={handleRemoveFromSidebar}
-				onCloseWorkspaceClick={() => requestArchive("sidebar")}
+				onCloseWorkspaceClick={
+					isMine ? () => requestArchive("sidebar") : handleRemoveFromSidebar
+				}
 				onRenameValueChange={setRenameValue}
 				onSubmitRename={submitRename}
 				onCancelRename={cancelRename}
@@ -405,11 +404,13 @@ export function DashboardSidebarWorkspaceItem({
 						onCopyPath={handleCopyPath}
 						onCopyBranchName={handleCopyBranchName}
 						onCopyWorkspaceId={handleCopyWorkspaceId}
-						onRemoveFromSidebar={removeFromSidebarIfAllowed}
+						onRemoveFromSidebar={handleRemoveFromSidebar}
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
-						onArchive={() => requestArchive("sidebar-menu")}
-						onDelete={requestDelete}
+						onArchive={
+							isMine ? () => requestArchive("sidebar-menu") : undefined
+						}
+						onDelete={isMine ? requestDelete : undefined}
 						renderEnvironmentItems={renderEnvironmentItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}

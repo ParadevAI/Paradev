@@ -336,10 +336,6 @@ msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa men
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Hapus # workspace yang diarsipkan sekarang?} other {Hapus # workspace yang diarsipkan sekarang?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomatisasi dipindahkan ke {group}} other {# otomatisasi dipindahkan ke {group}}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {Hanya arsip Anda di perangkat ini yang terpengaruh. Pembersihan dapat menghapus hingga # folder dalam beberapa menit. Branch tetap disimpan. File yang diabaikan Git akan hilang.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {menjalankan # perintah} other {menjalankan # perintah}}"
@@ -4529,6 +4528,9 @@ msgstr "Kesalahan Sertifikat"
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
 
+msgid "Change archive retention?"
+msgstr "Ubah masa penyimpanan arsip?"
+
 msgid "Change avatar"
 msgstr "Ganti avatar"
 
@@ -7696,12 +7698,6 @@ msgstr "Tetap hapus"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
 
-msgid "Delete archived workspaces"
-msgstr "Hapus ruang kerja yang diarsipkan"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Hapus workspace yang diarsipkan di perangkat ini"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Hapus perintah {0}"
@@ -7736,6 +7732,15 @@ msgstr "Hapus gambar"
 
 msgid "Delete message"
 msgstr "Hapus pesan"
+
+msgid "Delete mine…"
+msgstr "Hapus milik saya…"
+
+msgid "Delete my archived workspaces"
+msgstr "Hapus ruang kerja saya yang diarsipkan"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Hapus ruang kerja saya yang diarsipkan di perangkat ini"
 
 msgid "Delete organization"
 msgstr "Hapus organisasi"
@@ -22651,9 +22656,6 @@ msgstr "Folder ini masih berisi file Anda, tetapi tidak otomatis dipindahkan ke 
 
 msgid "These ports are still in use"
 msgstr "Port ini masih dipakai"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Workspace ini melewati batas baru, jadi perangkat ini menghapus foldernya dalam beberapa menit. Branch tetap ada dan perubahan yang belum di-commit disimpan. File yang diabaikan git akan hilang."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Agen berjalan dengan langganan dan kunci yang sudah Anda miliki."

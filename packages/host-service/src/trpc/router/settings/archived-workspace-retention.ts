@@ -1,34 +1,45 @@
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
-import { hostSettings } from "../../../db/schema";
+import { userArchiveRetention } from "../../../db/schema";
 import {
 	ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS,
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS,
 	legacyRetentionDays,
+	legacyRetentionFloor,
 	listArchiveDefaults,
 	listSkippedArchives,
 	readStoredRetention,
-	retentionHoursToStoredValue,
-	storedValueToRetentionHours,
 } from "../../../runtime/archived-workspace-cleanup";
 import { protectedProcedure, router } from "../../index";
-import { getHostWorktreeBaseDir } from "./worktree-location";
-
-const HOST_SETTINGS_ID = 1;
 
 const retentionDays = z.literal(ARCHIVED_WORKSPACE_RETENTION_OPTIONS);
 const retentionHours = z.literal(ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS);
 
-/** `hours` is new; a client that only reads `days` sees 0, 3 or 7. */
-function readRetention(db: HostDb) {
-	const stored = readStoredRetention(db);
-	const hours = storedValueToRetentionHours(stored);
+function requireUser(userId: string | undefined) {
+	if (!userId)
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "A user identity is required to manage archive retention",
+		});
+	return userId;
+}
+
+function readRetention(db: HostDb, userId: string) {
+	const stored = readStoredRetention(db, userId);
+	const hours =
+		ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS.find(
+			(value) => value === stored,
+		) ?? legacyRetentionFloor(db);
 	const overrides =
 		stored == null
-			? listArchiveDefaults(db).filter((row) => row.hours !== hours)
+			? listArchiveDefaults(db, userId)
+					.filter((row) => row.hours !== hours)
+					.map(({ id, archivedAt, hours }) => ({ id, archivedAt, hours }))
 			: [];
-	const skipped = listSkippedArchives(db);
+	const skipped = listSkippedArchives(db, userId);
 	return {
+		userId,
 		days: legacyRetentionDays(hours),
 		hours,
 		overrides,
@@ -37,30 +48,42 @@ function readRetention(db: HostDb) {
 }
 
 export const archivedWorkspaceRetentionRouter = router({
-	get: protectedProcedure.query(({ ctx }) => readRetention(ctx.db)),
+	get: protectedProcedure.query(({ ctx }) =>
+		readRetention(ctx.db, requireUser(ctx.userId)),
+	),
 
 	set: protectedProcedure
 		.input(
 			z.union([
 				z.object({ days: retentionDays, hours: z.never().optional() }),
-				z.object({ hours: retentionHours, days: z.never().optional() }),
+				z.object({
+					hours: retentionHours,
+					days: z.never().optional(),
+					expectedUserId: z.string().optional(),
+				}),
 			]),
 		)
 		.mutation(({ ctx, input }) => {
-			const stored = input.days ?? retentionHoursToStoredValue(input.hours);
-			// Creates the row with the v1 worktree location when there is none.
-			getHostWorktreeBaseDir(ctx);
+			const userId = requireUser(ctx.userId);
+			if (
+				input.hours !== undefined &&
+				input.expectedUserId !== undefined &&
+				input.expectedUserId !== userId
+			)
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message:
+						"The signed-in user changed. Review your retention setting again.",
+				});
+			const hours = input.hours ?? input.days * 24;
 			ctx.db
-				.insert(hostSettings)
-				.values({
-					id: HOST_SETTINGS_ID,
-					archivedWorkspaceRetentionDays: stored,
-				})
+				.insert(userArchiveRetention)
+				.values({ userId, hours })
 				.onConflictDoUpdate({
-					target: hostSettings.id,
-					set: { archivedWorkspaceRetentionDays: stored },
+					target: userArchiveRetention.userId,
+					set: { hours },
 				})
 				.run();
-			return readRetention(ctx.db);
+			return readRetention(ctx.db, userId);
 		}),
 });

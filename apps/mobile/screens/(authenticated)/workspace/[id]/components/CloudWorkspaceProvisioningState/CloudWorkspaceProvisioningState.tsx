@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
+import { useSession } from "@/lib/auth/client";
 import { useDelayElapsed } from "../../hooks/useDelayElapsed";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
@@ -72,6 +73,8 @@ export function CloudWorkspaceProvisioningState({
 function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 	const { t } = useLingui();
 	const { formatCompactRelativeTime } = useFormat();
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { unarchive } = useCloudWorkspaceActions();
 
 	return (
@@ -86,18 +89,23 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 						: t({ message: "Archived" })
 				}
 			/>
-			<Button
-				onPress={() =>
-					void unarchive(cloud.id).catch(() =>
-						Alert.alert(t({ message: "Unarchive failed" })),
-					)
-				}
-			>
-				<Icon as={ArchiveRestore} className="text-primary-foreground size-4" />
-				<Text>
-					<Trans>Unarchive</Trans>
-				</Text>
-			</Button>
+			{viewerId && viewerId === cloud.createdByUserId && (
+				<Button
+					onPress={() =>
+						void unarchive(cloud.id).catch(() =>
+							Alert.alert(t({ message: "Unarchive failed" })),
+						)
+					}
+				>
+					<Icon
+						as={ArchiveRestore}
+						className="text-primary-foreground size-4"
+					/>
+					<Text>
+						<Trans>Unarchive</Trans>
+					</Text>
+				</Button>
+			)}
 		</Frame>
 	);
 }
@@ -122,7 +130,10 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
 				<Trans>Nothing is running. Archive it and create a new one.</Trans>
 			</Text>
-			<ArchiveWorkspaceButton workspaceId={cloud.id} />
+			<ArchiveWorkspaceButton
+				workspaceId={cloud.id}
+				ownerId={cloud.createdByUserId}
+			/>
 		</Frame>
 	);
 }
@@ -166,7 +177,10 @@ function CloudWorkspaceUnreachableState({
 						<Trans>Try again</Trans>
 					</Text>
 				</Button>
-				<ArchiveWorkspaceButton workspaceId={cloud.id} />
+				<ArchiveWorkspaceButton
+					workspaceId={cloud.id}
+					ownerId={cloud.createdByUserId}
+				/>
 			</View>
 		</Frame>
 	);

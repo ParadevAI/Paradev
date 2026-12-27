@@ -1021,6 +1021,11 @@ export const cloudWorkspaceRouter = {
 				return { deleted: false };
 			}
 
+			if (row.createdByUserId !== ctx.principal.userId)
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Only the creator can archive a cloud workspace",
+				});
 			await archiveCloudWorkspace(
 				row,
 				{ kind: "user", userId: ctx.principal.userId },
@@ -1034,6 +1039,11 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			let row = await loadVisibleWorkspace(ctx, input.id);
+			if (row.createdByUserId !== ctx.principal.userId)
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Only the creator can restore a cloud workspace",
+				});
 			const resumable =
 				row.status === "archived" &&
 				row.provider === "vercel" &&

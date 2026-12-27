@@ -8,6 +8,7 @@ import {
 	useCloudWorkspaces,
 } from "renderer/hooks/useCloudWorkspaces";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
+import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useArchiveWorkspaceFlow } from "renderer/lib/workspaces/useArchiveWorkspaceFlow";
@@ -109,6 +110,8 @@ function WorkspaceLayout() {
 			? hostShapedCloudWorkspace(cloudWorkspace)
 			: null;
 	}, [hostWorkspace, isCloud, cloudWorkspace]);
+	const { data: session } = authClient.useSession();
+	const userId = session?.user.id;
 	const archivedCloudWorkspace = useArchivedCloudWorkspace(
 		workspaceId,
 		!workspace && !cloudWorkspace,
@@ -180,6 +183,7 @@ function WorkspaceLayout() {
 		return (
 			<StateScreenShell>
 				<CloudWorkspaceProvisioningState
+					canArchive={!!userId && cloudWorkspace.createdBy?.userId === userId}
 					workspaceId={cloudWorkspace.id}
 					name={cloudWorkspaceTitle(cloudWorkspace)}
 					status={cloudWorkspace.status}
@@ -194,11 +198,14 @@ function WorkspaceLayout() {
 				<WorkspaceArchivedState
 					name={archivedHostWorkspace.name || archivedHostWorkspace.branch}
 					archivedAt={new Date(archivedHostWorkspace.archivedAt)}
-					onUnarchive={() =>
-						void unarchiveWorkspace({
-							workspaceId: archivedHostWorkspace.id,
-							source: "deep-link",
-						})
+					onUnarchive={
+						userId && archivedHostWorkspace.createdByUserId === userId
+							? () =>
+									void unarchiveWorkspace({
+										workspaceId: archivedHostWorkspace.id,
+										source: "deep-link",
+									})
+							: undefined
 					}
 				/>
 			</StateScreenShell>
@@ -211,7 +218,11 @@ function WorkspaceLayout() {
 				<WorkspaceArchivedState
 					name={archivedCloudWorkspace.name}
 					archivedAt={archivedCloudWorkspace.deletedAt}
-					onUnarchive={() => unarchive(archivedCloudWorkspace.id)}
+					onUnarchive={
+						userId && archivedCloudWorkspace.createdBy?.userId === userId
+							? () => unarchive(archivedCloudWorkspace.id)
+							: undefined
+					}
 				/>
 			</StateScreenShell>
 		);

@@ -56,7 +56,10 @@ export function CloudWorkspaceFilesGoneState({
 			<Button disabled={create.isPending} onPress={startFresh}>
 				<Text>{t({ message: `Start a new workspace from ${branch}` })}</Text>
 			</Button>
-			<ArchiveWorkspaceButton workspaceId={cloud.id} />
+			<ArchiveWorkspaceButton
+				workspaceId={cloud.id}
+				ownerId={cloud.createdByUserId}
+			/>
 		</Frame>
 	);
 }

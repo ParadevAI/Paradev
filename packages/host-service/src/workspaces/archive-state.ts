@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { and, eq, isNotNull, isNull, ne, or } from "drizzle-orm";
 import { workspaces } from "../db/schema";
 
@@ -23,6 +24,18 @@ export type ArchiveReason = (typeof ARCHIVE_REASONS)[number];
 export type TombstoneReason = Exclude<ArchiveReason, "user">;
 export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS = 24;
 export const USER_ARCHIVE_REASON = "user" satisfies ArchiveReason;
+
+export function assertWorkspaceOwner(
+	row: { createdByUserId: string | null },
+	userId: string | undefined,
+) {
+	if (!userId || row.createdByUserId !== userId) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "Only the workspace owner can archive, restore, or delete it.",
+		});
+	}
+}
 
 export interface ArchiveState {
 	archivedAt: number | null;

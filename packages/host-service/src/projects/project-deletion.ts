@@ -14,7 +14,11 @@ import { disposeSessionsByWorkspaceId } from "../terminal/terminal";
 import { cleanupGitOps } from "../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../types";
-import { LIVE_ARCHIVE_STATE, notTombstoned } from "../workspaces/archive-state";
+import {
+	assertWorkspaceOwner,
+	LIVE_ARCHIVE_STATE,
+	notTombstoned,
+} from "../workspaces/archive-state";
 import {
 	restoreLocalWorkspaceTombstone,
 	tombstoneLocalWorkspace,
@@ -60,10 +64,11 @@ export async function softDeleteProject(
 	}
 	const deletedAt = Date.now();
 	const live = ctx.db
-		.select({ id: workspaces.id })
+		.select({ id: workspaces.id, createdByUserId: workspaces.createdByUserId })
 		.from(workspaces)
 		.where(and(eq(workspaces.projectId, projectId), notTombstoned))
 		.all();
+	for (const row of live) assertWorkspaceOwner(row, ctx.userId);
 	ctx.db.transaction((tx) => {
 		tx.update(projects)
 			.set({
@@ -171,6 +176,7 @@ export function restoreProject(
 		id: project.id,
 		deletedAt: project.deletedAt,
 	}).filter((row) => row.type === "local" || !isMissingPath(row.worktreePath));
+	for (const row of restorable) assertWorkspaceOwner(row, ctx.userId);
 	ctx.db
 		.update(projects)
 		.set({ deletedAt: null, deletedByUserId: null, updatedAt: Date.now() })
@@ -232,6 +238,11 @@ export async function purgeDeletedProject(
 ): Promise<boolean> {
 	const project = getProjectIncludingDeleted(ctx.db, projectId);
 	if (!project || project.deletedAt == null) return false;
+	for (const row of workspacesDeletedWith(ctx, {
+		id: project.id,
+		deletedAt: project.deletedAt,
+	}))
+		assertWorkspaceOwner(row, ctx.userId);
 	await purgeProject(ctx, project);
 	return true;
 }

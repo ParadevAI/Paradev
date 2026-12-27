@@ -65,6 +65,7 @@ function setup() {
 				worktreePath,
 				branch: id,
 				name: id,
+				createdByUserId: "alice",
 				...values,
 			})
 			.run();
@@ -121,6 +122,36 @@ function setup() {
 }
 
 describe("soft delete", () => {
+	test("rejects the whole project deletion before changing a teammate's archive", async () => {
+		const { ctx, addWorkspace, project, workspace, events } = setup();
+		addWorkspace("mine");
+		addWorkspace("theirs", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "user",
+		});
+		await expect(softDeleteProject(ctx, PROJECT_ID)).rejects.toMatchObject({
+			code: "FORBIDDEN",
+		});
+		expect(project()?.deletedAt).toBeNull();
+		expect(workspace("mine")?.archivedAt).toBeNull();
+		expect(workspace("theirs")?.archiveReason).toBe("user");
+		expect(events).toEqual([]);
+	});
+	test("only the workspace owner can restore or purge a deleted project", async () => {
+		const { ctx, addWorkspace, project } = setup();
+		addWorkspace("mine");
+		await softDeleteProject(ctx, PROJECT_ID);
+		const teammate = { ...ctx, userId: "bob" };
+		expect(() => restoreProject(teammate, PROJECT_ID)).toThrow(
+			"Only the workspace owner",
+		);
+		await expect(
+			purgeDeletedProject(teammate, PROJECT_ID),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(project()?.deletedAt).toBeNumber();
+	});
+
 	test("hides the project and its live workspaces, keeping their files", async () => {
 		const { ctx, addWorkspace, events, project, workspace } = setup();
 		const live = addWorkspace("live");

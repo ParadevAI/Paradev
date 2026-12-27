@@ -336,10 +336,6 @@ msgstr "{0, plural, one {# Arbeitsbereich konnte nicht gelöscht werden} other {
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# Arbeitsbereich wird erstellt...} other {# Arbeitsbereiche werden erstellt...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {# archivierten Arbeitsbereich jetzt löschen?} other {# archivierte Arbeitsbereiche jetzt löschen?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# Automatisierung endgültig löschen?} other {# Automatisierungen endgültig löschen?}}"
@@ -1017,6 +1013,9 @@ msgstr "{count, plural, one {# Pull Request zusammenführen?} other {# Pull Requ
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# Automatisierung nach {group} verschoben} other {# Automatisierungen nach {group} verschoben}}"
+
+msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Nur deine Archive auf diesem Gerät sind betroffen. Die Bereinigung kann in wenigen Minuten einen Ordner löschen. Branches bleiben erhalten. Von Git ignorierte Dateien gehen verloren.} other {Nur deine Archive auf diesem Gerät sind betroffen. Die Bereinigung kann in wenigen Minuten bis zu # Ordner löschen. Branches bleiben erhalten. Von Git ignorierte Dateien gehen verloren.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# Befehl ausgeführt} other {# Befehle ausgeführt}}"
@@ -4529,6 +4528,9 @@ msgstr "Zertifikatsfehler"
 msgid "Chain of Thought"
 msgstr "Gedankenkette"
 
+msgid "Change archive retention?"
+msgstr "Aufbewahrungsdauer ändern?"
+
 msgid "Change avatar"
 msgstr "Avatar ändern"
 
@@ -7696,12 +7698,6 @@ msgstr "Trotzdem löschen"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "\"Trotzdem löschen\" überspringt das Teardown-Skript vollständig."
 
-msgid "Delete archived workspaces"
-msgstr "Archivierte Arbeitsbereiche löschen"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Archivierte Arbeitsbereiche auf diesem Gerät löschen"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Befehl {0} löschen"
@@ -7736,6 +7732,15 @@ msgstr "Bild löschen"
 
 msgid "Delete message"
 msgstr "Nachricht löschen"
+
+msgid "Delete mine…"
+msgstr "Meine löschen…"
+
+msgid "Delete my archived workspaces"
+msgstr "Meine archivierten Arbeitsbereiche löschen"
+
+msgid "Delete my archived workspaces on this device"
+msgstr "Meine archivierten Arbeitsbereiche auf diesem Gerät löschen"
 
 msgid "Delete organization"
 msgstr "Organisation löschen"
@@ -22651,9 +22656,6 @@ msgstr "Diese Ordner enthalten noch deine Dateien, wurden aber nicht automatisch
 
 msgid "These ports are still in use"
 msgstr "Diese Ports sind noch in Benutzung"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Sie sind älter als das neue Limit, daher löscht dieses Gerät ihre Ordner in den nächsten Minuten. Branches bleiben erhalten und nicht committete Änderungen werden gesichert. Von git ignorierte Dateien gehen verloren."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Sie laufen mit den Abos und Schlüsseln, die du bereits hast."

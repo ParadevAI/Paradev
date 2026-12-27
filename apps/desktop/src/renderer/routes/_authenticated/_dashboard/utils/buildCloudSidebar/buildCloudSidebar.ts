@@ -17,8 +17,8 @@ export function isInCloudSidebar(
 	userId: string | null,
 ): boolean {
 	return (
-		(userId !== null && workspace.createdBy?.userId === userId) ||
-		entry?.inSidebar === true
+		entry?.inSidebar ??
+		(userId !== null && workspace.createdBy?.userId === userId)
 	);
 }
 

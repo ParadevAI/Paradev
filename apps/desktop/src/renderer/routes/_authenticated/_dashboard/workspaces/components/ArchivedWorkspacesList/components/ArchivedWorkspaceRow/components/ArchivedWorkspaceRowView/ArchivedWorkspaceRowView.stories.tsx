@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout/fixtures";
+import { workspace as teammate } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout/fixtures";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ArchivedWorkspaceRowView } from "./ArchivedWorkspaceRowView";
 
+const workspace = { ...teammate, isCreatedByCurrentUser: true };
 const meta = {
 	component: ArchivedWorkspaceRowView,
 	args: {
@@ -273,5 +274,24 @@ export const KeyboardRestore: Story = {
 		await expect(
 			canvas.getByRole("button", { name: /Next workspace/ }),
 		).toHaveFocus();
+	},
+};
+
+export const TeammateArchive: Story = {
+	args: {
+		workspace: teammate,
+		restore: undefined,
+		onDeleteForever: undefined,
+		onRowClick: undefined,
+		retentionLabel: null,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.queryByRole("button", { name: "Restore" }),
+		).not.toBeInTheDocument();
+		await expect(
+			canvas.queryByRole("button", { name: /Delete/ }),
+		).not.toBeInTheDocument();
 	},
 };

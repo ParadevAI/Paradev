@@ -28,7 +28,7 @@ import {
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, router } from "../../index";
 import { resolveWorktreePath } from "../git/utils/resolve-worktree";
-import { destroyWorkspace } from "../workspace-cleanup";
+import { destroyOwnedWorkspace } from "../workspace-cleanup";
 
 export const workspaceRouter = router({
 	get: protectedProcedure
@@ -278,7 +278,7 @@ export const workspaceRouter = router({
 			// force covers the git semantics (no dirty-worktree prompt), but
 			// teardown still runs — a failure lands in `warnings` since there
 			// is nobody to prompt for a force-retry (#6174).
-			return destroyWorkspace(ctx, {
+			return destroyOwnedWorkspace(ctx, {
 				workspaceId: input.id,
 				deleteBranch: input.deleteBranch,
 				force: true,

@@ -149,6 +149,11 @@ export const hostSettings = sqliteTable("host_settings", {
 	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
 });
 
+export const userArchiveRetention = sqliteTable("user_archive_retention", {
+	userId: text("user_id").primaryKey(),
+	hours: integer().notNull(),
+});
+
 export const pullRequests = sqliteTable(
 	"pull_requests",
 	{

@@ -24,6 +24,7 @@ import {
 	type RestoreWorktreeResult,
 } from "../../../workers/tasks/git";
 import {
+	assertWorkspaceOwner,
 	isUserArchived,
 	LIVE_ARCHIVE_STATE,
 	notTombstoned,
@@ -569,6 +570,7 @@ async function restoreArchivedWorkspace(
 		);
 		return toCloudShape(unarchived ?? row, ctx.organizationId);
 	}
+	assertWorkspaceOwner(row, ctx.userId);
 	const release = claimWorkspaceRestore(workspaceId);
 	if (!release) {
 		throw new TRPCError({

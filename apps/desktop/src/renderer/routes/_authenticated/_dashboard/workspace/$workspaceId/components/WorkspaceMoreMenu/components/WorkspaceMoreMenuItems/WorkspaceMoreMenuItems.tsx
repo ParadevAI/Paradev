@@ -47,12 +47,11 @@ export function WorkspaceMoreMenuItems({
 				onToggleUnread: actions.handleToggleUnread,
 				onClearStatus: actions.handleClearStatus,
 				onRemovePullRequest: actions.handleRemovePullRequest,
-				onRemoveFromSidebar:
-					state.isCloudWorkspace && isMine
-						? undefined
-						: actions.handleRemoveFromSidebar,
-				onArchive: () => actions.requestArchive("workspace-menu"),
-				onDelete: actions.requestDelete,
+				onRemoveFromSidebar: actions.handleRemoveFromSidebar,
+				onArchive: isMine
+					? () => actions.requestArchive("workspace-menu")
+					: undefined,
+				onDelete: isMine ? actions.requestDelete : undefined,
 			}}
 			move={
 				moveDirections.length > 0
