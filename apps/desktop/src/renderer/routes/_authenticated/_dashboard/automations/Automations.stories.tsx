@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alerter } from "@superset/ui/atoms/Alert";
+import { toast } from "@superset/ui/sonner";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
@@ -956,5 +957,39 @@ export const AgentChangedElsewhere: Story = {
 		);
 		await canvas.findByRole("button", { name: "Codex" });
 		await expect(update).toHaveBeenCalledTimes(calls);
+	},
+};
+
+export const ArchiveDetailFailed: Story = {
+	beforeEach: () => {
+		const archive = apiTrpcClient.automation.archive;
+		const original = archive.mutate;
+		archive.mutate = async () => {
+			throw new Error("Detail archive failed");
+		};
+		return () => {
+			archive.mutate = original;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const count = toast.getHistory().length;
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "More actions" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Archive automation",
+			}),
+		);
+		await waitFor(() =>
+			expect(toast.getHistory().length).toBeGreaterThan(count),
+		);
+		const failure = toast.getHistory().at(-1);
+		await expect(failure).toMatchObject({ type: "error" });
+		await expect(failure && "action" in failure && failure.action).toBeFalsy();
+		await expect(
+			canvas.getByRole("button", { name: "More actions" }),
+		).toBeVisible();
 	},
 };

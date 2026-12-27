@@ -46,7 +46,7 @@ export function useArchiveAutomations() {
 	const reportFailures = (
 		result: Awaited<ReturnType<typeof settleAll>>,
 		message: string,
-		retry: (failed: ArchiveTarget[]) => void,
+		retry?: (failed: ArchiveTarget[]) => void,
 	) => {
 		const failed = result.failed.length;
 		if (!failed) return;
@@ -62,7 +62,7 @@ export function useArchiveAutomations() {
 					}),
 			{
 				description: failed > 3 ? `${names}…` : names,
-				action: {
+				action: retry && {
 					label: t({ message: "Try again" }),
 					onClick: () => retry(result.failed),
 				},
@@ -139,11 +139,11 @@ export function useArchiveAutomations() {
 			settleAll(targets, (id) =>
 				apiTrpcClient.automation.archive.mutate({ id }),
 			),
-		onSuccess: (result) => {
+		onSuccess: (result, requested) => {
 			reportFailures(
 				result,
 				t({ message: "Failed to archive automation" }),
-				archiveMutation.mutate,
+				requested.length > 1 ? archiveMutation.mutate : undefined,
 			);
 			const targets = result.succeeded;
 			if (!targets.length) return;
