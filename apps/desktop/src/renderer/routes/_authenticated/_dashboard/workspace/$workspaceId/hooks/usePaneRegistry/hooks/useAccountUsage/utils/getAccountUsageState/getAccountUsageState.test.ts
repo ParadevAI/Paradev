@@ -40,10 +40,13 @@ const input = {
 		credentialKind: "subscription" as const,
 		email: "alice@example.com",
 	},
+	chat: true,
+	routingKnown: true,
 	accounts: [account],
 	logins: [account],
 	loading: false,
-	failed: false,
+	quotaFailed: false,
+	routerFailed: false,
 	now,
 };
 describe("pane quota selection", () => {
@@ -117,7 +120,7 @@ describe("pane quota selection", () => {
 		expect(getAccountUsageState({ ...input, now: now + 600001 }).state).toBe(
 			"stale",
 		);
-		expect(getAccountUsageState({ ...input, failed: true }).state).toBe(
+		expect(getAccountUsageState({ ...input, quotaFailed: true }).state).toBe(
 			"stale",
 		);
 	});
@@ -128,6 +131,48 @@ describe("pane quota selection", () => {
 		});
 		expect(result.state).toBe("api");
 		expect(result.account).toBeUndefined();
+	});
+	const routed: UsageAccount = {
+		...account,
+		accountKey: "router:managed",
+		email: "team@example.com",
+		selection: null,
+		windows: [{ ...account.windows[0], id: "seven_day", usedPercent: 81 }],
+	};
+	test("a chat on the router reads the router account, not the login captured before routing", () => {
+		const result = getAccountUsageState({ ...input, routed });
+		expect(result.account?.accountKey).toBe("router:managed");
+		expect(result.tightest?.usedPercent).toBe(81);
+		expect(result.state).toBe("ready");
+		expect(result.runsOn).toEqual({ managed: true, name: "team@example.com" });
+		expect(
+			getAccountUsageState({
+				...input,
+				identity: null,
+				routed: { ...routed, credentialKind: "api_key", windows: [] },
+			}).state,
+		).toBe("api");
+	});
+	test("a terminal that reported its login stays on it after a managed account becomes the default", () => {
+		const terminal = { ...input, chat: false, routed };
+		const onLogin = getAccountUsageState(terminal);
+		expect(onLogin.account?.accountKey).toBe("alice");
+		expect(onLogin.runsOn).toEqual({
+			managed: false,
+			name: "alice@example.com",
+		});
+		const routedLaunch = getAccountUsageState({ ...terminal, identity: null });
+		expect(routedLaunch.account?.accountKey).toBe("router:managed");
+		expect(routedLaunch.runsOn?.managed).toBe(true);
+	});
+	test("a chat names no account until the router accounts are read", () => {
+		const unread = getAccountUsageState({ ...input, routingKnown: false });
+		expect(unread.account?.accountKey).toBe("alice");
+		expect(unread.runsOn).toBeUndefined();
+		expect(
+			getAccountUsageState({ ...input, chat: false, routingKnown: false })
+				.runsOn?.managed,
+		).toBe(false);
 	});
 	test("unsupported agents and missing quota are not zero usage", () => {
 		expect(getAccountUsageState({ ...input, supported: false }).state).toBe(
