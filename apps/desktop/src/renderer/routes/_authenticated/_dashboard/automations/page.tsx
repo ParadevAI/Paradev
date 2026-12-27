@@ -1207,15 +1207,9 @@ function AutomationsPage() {
 								}),
 							)
 						}
-						onArchive={() => {
-							archiveAutomations(selectedRows);
-							clearSelection();
-						}}
+						onArchive={() => archiveAutomations(selectedRows)}
 						archived={archivedTab}
-						onRestore={() => {
-							restoreAutomations(selectedRows);
-							clearSelection();
-						}}
+						onRestore={() => restoreAutomations(selectedRows)}
 						onDelete={() =>
 							confirmDeleteAutomations(selectedRows, {
 								onDeleted: clearSelection,

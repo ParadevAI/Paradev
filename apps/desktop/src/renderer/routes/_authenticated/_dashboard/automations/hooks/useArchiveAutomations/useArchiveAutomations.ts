@@ -19,8 +19,17 @@ async function settleAll(
 	call: (id: string) => Promise<unknown>,
 ) {
 	const results = await Promise.allSettled(targets.map(({ id }) => call(id)));
-	const failed = results.find((result) => result.status === "rejected");
-	if (failed) throw failed.reason;
+	const succeeded: ArchiveTarget[] = [];
+	const failed: ArchiveTarget[] = [];
+	results.forEach((result, index) => {
+		if (result.status === "fulfilled") succeeded.push(targets[index]);
+		else failed.push(targets[index]);
+	});
+	return {
+		succeeded,
+		failed,
+		error: results.find((r) => r.status === "rejected")?.reason,
+	};
 }
 
 /** Archives automations with an Undo toast, restores them, and deletes archived ones for good. */
@@ -29,23 +38,69 @@ export function useArchiveAutomations() {
 	const utils = cloudTrpc.useUtils();
 
 	const refresh = (targets: ArchiveTarget[]) => {
-		void utils.automation.list.invalidate();
 		void utils.automation.orgRunStats.invalidate();
 		for (const { id } of targets) void utils.automation.get.invalidate({ id });
+		return utils.automation.list.invalidate();
+	};
+
+	const reportFailures = (
+		result: Awaited<ReturnType<typeof settleAll>>,
+		message: string,
+		retry: (failed: ArchiveTarget[]) => void,
+	) => {
+		const failed = result.failed.length;
+		if (!failed) return;
+		const names = result.failed
+			.slice(0, 3)
+			.map((target) => target.name)
+			.join(", ");
+		toast.error(
+			failed === 1
+				? errorMessage(result.error, message)
+				: t({
+						message: plural(failed, { one: "# failed", other: "# failed" }),
+					}),
+			{
+				description: failed > 3 ? `${names}…` : names,
+				action: {
+					label: t({ message: "Try again" }),
+					onClick: () => retry(result.failed),
+				},
+			},
+		);
+	};
+
+	const resume = (targets: ArchiveTarget[]) =>
+		settleAll(targets, (id) =>
+			apiTrpcClient.automation.setEnabled.mutate({ id, enabled: true }),
+		);
+	const retryResume = async (targets: ArchiveTarget[]) => {
+		const result = await resume(targets);
+		await refresh(targets);
+		reportFailures(result, t({ message: "Could not resume" }), retryResume);
 	};
 
 	const restoreMutation = useMutation({
 		mutationFn: async (targets: ArchiveTarget[]) => {
-			await settleAll(targets, (id) =>
+			const restored = await settleAll(targets, (id) =>
 				apiTrpcClient.automation.unarchive.mutate({ id }),
 			);
-			await settleAll(
-				targets.filter((target) => target.enabled),
-				(id) =>
-					apiTrpcClient.automation.setEnabled.mutate({ id, enabled: true }),
+			const resumed = await resume(
+				restored.succeeded.filter((target) => target.enabled),
 			);
+			return { restored, resumed };
 		},
-		onSuccess: (_, targets) => {
+		onSuccess: ({ restored, resumed }) => {
+			reportFailures(
+				restored,
+				t({ message: "Failed to restore automation" }),
+				restoreMutation.mutate,
+			);
+			reportFailures(resumed, t({ message: "Could not resume" }), retryResume);
+			const targets = restored.succeeded.filter(
+				(target) => !resumed.failed.includes(target),
+			);
+			if (!targets.length) return;
 			const [only] = targets;
 			const paused = targets.some((target) => !target.enabled);
 			if (targets.length === 1 && only) {
@@ -84,7 +139,14 @@ export function useArchiveAutomations() {
 			settleAll(targets, (id) =>
 				apiTrpcClient.automation.archive.mutate({ id }),
 			),
-		onSuccess: (_, targets) => {
+		onSuccess: (result) => {
+			reportFailures(
+				result,
+				t({ message: "Failed to archive automation" }),
+				archiveMutation.mutate,
+			);
+			const targets = result.succeeded;
+			if (!targets.length) return;
 			const [only] = targets;
 			toast(
 				targets.length === 1 && only
@@ -111,10 +173,12 @@ export function useArchiveAutomations() {
 	});
 
 	const deleteMutation = useMutation({
-		mutationFn: (targets: ArchiveTarget[]) =>
-			settleAll(targets, (id) =>
+		mutationFn: async (targets: ArchiveTarget[]) => {
+			const result = await settleAll(targets, (id) =>
 				apiTrpcClient.automation.deleteArchived.mutate({ id }),
-			),
+			);
+			if (result.failed.length) throw result.error;
+		},
 		onSuccess: (_, targets) => {
 			const [only] = targets;
 			toast.success(
@@ -178,7 +242,6 @@ export function useArchiveAutomations() {
 	return {
 		archive: archiveMutation.mutate,
 		confirmDelete,
-		archiveAsync: archiveMutation.mutateAsync,
 		restore: restoreMutation.mutate,
 		isPending:
 			archiveMutation.isPending ||

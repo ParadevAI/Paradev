@@ -371,6 +371,82 @@ export const EmptyAfterArchivedRetry: Story = {
 	},
 };
 
+export const PartialArchive: Story = {
+	args: { path: "/automations" },
+	beforeEach: () => {
+		const archive = apiTrpcClient.automation.archive;
+		const mutate = archive.mutate;
+		archive.mutate = async (input) => {
+			if (input.id === "sonnet") {
+				archive.mutate = mutate;
+				throw new Error("Archive failed");
+			}
+			return mutate(input);
+		};
+		return () => {
+			archive.mutate = mutate;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await fireEvent.click(await canvas.findByText("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await fireEvent.click(await canvas.findByText("Triage production issues"), {
+			ctrlKey: true,
+		});
+		await canvas.findByText("2 selected");
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await canvas.findByText("1 selected");
+		await expect(
+			canvas.getByRole("checkbox", { name: "Select Triage production issues" }),
+		).toBeChecked();
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByText("Triage production issues"),
+			).not.toBeInTheDocument(),
+		);
+	},
+};
+
+export const PartialRestore: Story = {
+	args: { path: "/automations" },
+	beforeEach: async () => {
+		await apiTrpcClient.automation.archive.mutate({ id: "digest" });
+		const restore = apiTrpcClient.automation.unarchive;
+		const mutate = restore.mutate;
+		restore.mutate = async (input) => {
+			if (input.id === "digest") {
+				restore.mutate = mutate;
+				throw new Error("Restore failed");
+			}
+			return mutate(input);
+		};
+		return () => {
+			restore.mutate = mutate;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("tab", { name: "Archived" }));
+		await fireEvent.click(await canvas.findByText("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await fireEvent.click(await canvas.findByText("Weekly changelog"), {
+			ctrlKey: true,
+		});
+		await canvas.findByText("2 selected");
+		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+		await canvas.findByText("1 selected");
+		await expect(
+			canvas.getByRole("checkbox", { name: "Select Daily release digest" }),
+		).toBeChecked();
+		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+		await canvas.findByText("No archived automations");
+	},
+};
+
 export const Team: Story = {
 	args: { path: "/automations" },
 	play: async ({ canvasElement }) => {
