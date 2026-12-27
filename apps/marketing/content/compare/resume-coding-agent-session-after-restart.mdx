@@ -130,7 +130,7 @@ What the docs say about the edges:
 
 - **Only unexpected deaths qualify.** Sessions you close or kill on purpose, and agents that exited cleanly, stay down.
 - **A failed resume is visible.** The pill turns into "Failed to resume" with a **Retry** button.
-- **The agent needs an ID-based resume command.** That is the **Resume Args** field under **Settings → Agents**. The [supported agents table](https://docs.paradev.com/supported-agents) marks "Resumes after restart" as Yes for Claude, Codex, OpenCode, Grok, Cursor Agent, Copilot, Gemini, Amp, and others, and No for a few.
+- **The agent needs an ID-based resume command.** That is the **Resume args** field under **Settings → Terminal → Agent settings**. The [supported agents table](https://docs.paradev.com/supported-agents) marks "Resumes after restart" as Yes for Claude, Codex, OpenCode, Grok, Cursor Agent, Copilot, Gemini, Amp, and others, and No for a few.
 - **A restart is different from a quit.** Closing the window, quitting with **⌘Q**, or installing an update does not stop agents at all. Their terminals belong to a background daemon and reattach with their scrollback. **Quit Paradev Completely** in the menu bar ends every terminal session. A restart or logout of the computer ends them too, and that is the case resume covers.
 
 You can also resume by hand. Click the copy icon in an agent terminal's header and choose **Copy agent session ID**, then:

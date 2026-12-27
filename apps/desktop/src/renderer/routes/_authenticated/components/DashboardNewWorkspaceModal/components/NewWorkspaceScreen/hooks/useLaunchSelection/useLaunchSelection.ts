@@ -1,21 +1,12 @@
-import { acpHarnessForPreset } from "@superset/chat/core";
-import {
-	getAgentModelSupport,
-	resolveLaunchSelection,
-} from "@superset/shared/agent-models";
-import { useEffect, useMemo, useRef } from "react";
+import { resolveLaunchSelection } from "@superset/shared/agent-models";
+import { useMemo } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
-import {
-	useAcpChatEnabled,
-	useAcpChatSettled,
-} from "renderer/hooks/useAcpChatEnabled";
-import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { usePresetChoice } from "renderer/hooks/usePresetChoice";
+import { useLaunchModelCatalogs } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/hooks/useLaunchModelCatalogs";
 import {
 	EFFORT_STORAGE_KEY,
 	MODEL_STORAGE_KEY,
 } from "../../../DashboardNewWorkspaceForm/PromptGroup/types";
-import { chatPresetIdOf, launchPresetIdOf } from "../../utils/launchPresetIdOf";
 
 /**
  * The model and effort a launch sends, always concrete. An agent with a chat
@@ -28,40 +19,22 @@ export function useLaunchSelection({
 	selectedPresetId,
 	hostUrl,
 	projectId,
+	customAgentsChat,
 }: {
 	agents: readonly AgentSelectAgent[];
 	selectedAgent: string;
 	selectedPresetId: string | null;
 	hostUrl: string | null;
 	projectId?: string;
+	customAgentsChat?: boolean;
 }) {
-	const acpChatEnabled = useAcpChatEnabled();
-	const acpChatSettled = useAcpChatSettled();
-	const modelAgents = useMemo(
-		() =>
-			agents.flatMap((agent) => {
-				const presetId = launchPresetIdOf(agent);
-				const chatPresetId = chatPresetIdOf(agent);
-				const chat =
-					acpChatEnabled && Boolean(acpHarnessForPreset(chatPresetId));
-				if (!chat && !getAgentModelSupport(presetId)) return [];
-				return [
-					{
-						...agent,
-						surface: chat ? ("chat" as const) : ("terminal" as const),
-					},
-				];
-			}),
-		[agents, acpChatEnabled],
-	);
-	const catalogs = useAgentModelCatalog(
-		acpChatSettled ? hostUrl : null,
-		modelAgents,
-		acpChatEnabled ? "chat" : "terminal",
-		undefined,
+	const { catalog, choices } = useLaunchModelCatalogs({
+		agents,
+		selectedAgent,
+		hostUrl,
 		projectId,
-	);
-	const catalog = catalogs[selectedAgent];
+		customAgentsChat,
+	});
 	const [savedModel, setModel] = usePresetChoice(
 		MODEL_STORAGE_KEY,
 		selectedPresetId,
@@ -70,12 +43,6 @@ export function useLaunchSelection({
 		EFFORT_STORAGE_KEY,
 		selectedPresetId,
 	);
-
-	const load = useRef(catalog?.load);
-	load.current = catalog?.load;
-	useEffect(() => {
-		if (catalog?.key) load.current?.();
-	}, [catalog?.key]);
 
 	const selection = useMemo(
 		() =>
@@ -87,7 +54,7 @@ export function useLaunchSelection({
 		[selectedPresetId, savedModel, savedEffort, catalog],
 	);
 	return {
-		catalogs,
+		choices,
 		selection,
 		setModel,
 		setEffort,

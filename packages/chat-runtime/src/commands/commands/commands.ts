@@ -19,6 +19,8 @@ import {
 	selectionCategoryOf,
 	selectionKey,
 	sessionSelections,
+	type TurnGroup,
+	unansweredMessage,
 	userStopOf,
 } from "@superset/chat/core";
 import type {
@@ -65,6 +67,7 @@ import {
 	respondToUsageLimitInputSchema,
 	resumeQueueInputSchema,
 	rewindSessionInputSchema,
+	sessionFailureKind,
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
 	setModeInputSchema,
@@ -115,6 +118,13 @@ export const createSessionCommandSchema = createSessionInputSchema
 				harnessSessionId: z.string().min(1),
 				quiet: z.boolean().optional(),
 				replacesSessionId: z.string().min(1).optional(),
+			})
+			.optional(),
+		fork: z
+			.object({
+				harnessSessionId: z.string().min(1),
+				cut: z.object({ upToMessageId: z.string().min(1) }).optional(),
+				quiet: z.boolean().optional(),
 			})
 			.optional(),
 	});
@@ -191,6 +201,16 @@ export function sessionsTitled<Row extends { title: string | null }>(
 		: rows;
 }
 
+function savedQueue(snapshot: SessionSnapshot): CarriedSession["queued"] {
+	return deriveQueuedPrompts(snapshot)
+		.sort((a, b) => a.startedAtMs - b.startedAtMs)
+		.filter((item) => !isContinuePrompt(item.content))
+		.flatMap((item) => {
+			const stored = snapshot.items.get(item.id);
+			return stored ? [{ item, turnId: stored.turnId }] : [];
+		});
+}
+
 function carriedFrom(
 	snapshot: SessionSnapshot,
 	harness: string,
@@ -209,21 +229,22 @@ function carriedFrom(
 		)
 			hiddenStopKeys.add(replayKey(item.id));
 	}
-	const queued = deriveQueuedPrompts(snapshot)
-		.sort((a, b) => a.startedAtMs - b.startedAtMs)
-		.map((message) => message.content)
-		.filter((content) => !isContinuePrompt(content));
+	const last = deriveTimeline(snapshot).at(-1);
+	const turn = failedLastTurn(last);
 	return {
-		turn: failedLastTurn(snapshot),
+		turn,
+		unanswered: sessionFailureKind(turn?.error)
+			? unansweredMessage(last)
+			: undefined,
 		canceledToolIds,
 		hiddenStopKeys,
-		queued,
+		queued: savedQueue(snapshot),
 	};
 }
 
 /** A turn that ended without the user asking stays visible in the session that replaces it. */
-function failedLastTurn(snapshot: SessionSnapshot): Turn | null {
-	const last = deriveTimeline(snapshot).at(-1)?.turn;
+function failedLastTurn(group?: TurnGroup): Turn | null {
+	const last = group?.turn;
 	if (last?.status === "failed") return last;
 	return last?.status === "interrupted" && last.error?.kind === "host_stopped"
 		? last
@@ -320,7 +341,7 @@ export type ChatCommands = {
 	closeSession(input: CloseSessionInput): Promise<void>;
 	closeScope(scopeId: string): Promise<void>;
 	canRelaunchSession(sessionId: string): boolean;
-	relaunchSession(sessionId: string): Promise<boolean>;
+	relaunchSession(sessionId: string, accountKey?: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
 	): Promise<CreateSessionResult | null>;
@@ -487,12 +508,22 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
 	};
-	const heldForRelaunch = new Map<string, UserContent[][]>();
+	const heldForRelaunch = new Map<
+		string,
+		{ prompts: UserContent[][]; shutdown: Promise<void>; accountKey?: string }
+	>();
 	const promptHeldForRelaunch = (sessionId: string): void => {
-		const prompts = heldForRelaunch.get(sessionId);
-		if (!prompts) return;
-		options.live.require(sessionId).promptOnceStarted(prompts, [], () => {
+		const held = heldForRelaunch.get(sessionId);
+		if (!held) return;
+		if (!held.prompts.length) {
 			heldForRelaunch.delete(sessionId);
+			return;
+		}
+		const successor = options.live.require(sessionId);
+		successor.deferPromptsUntil(held.shutdown);
+		successor.promptOnceStarted(held.prompts, [], () => {
+			if (heldForRelaunch.get(sessionId) === held)
+				heldForRelaunch.delete(sessionId);
 		});
 	};
 	const openOnAgentSession = (
@@ -527,6 +558,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		} finally {
 			if (wasLive) options.journal.announce(sessionId);
 		}
+	};
+
+	const discardFailedStart = async (sessionId: string): Promise<void> => {
+		await closeChat(sessionId).catch(() => undefined);
+		options.journal.discard(sessionId);
 	};
 
 	const retireStopped = (
@@ -759,7 +795,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(parsed.harness) ?? {};
 				const selections: ChatSelections = {
-					...(parsed.resume ? {} : remembered),
+					...(parsed.resume || parsed.fork ? {} : remembered),
 					...(parsed.interactive && !continued && rememberedModeId
 						? { modeId: rememberedModeId }
 						: {}),
@@ -770,6 +806,20 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					selections.modeId = parsed.fallbackModeId;
 				}
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
+				const source =
+					replay?.ok &&
+					replacedRow?.harness === parsed.harness &&
+					(replacedRow.agentConfigId ?? null) === agentConfigId
+						? carriedFrom(replay.snapshot, parsed.harness)
+						: null;
+				const sameConversation =
+					replacedRow?.harnessSessionId === harnessSessionId;
+				const carried =
+					sameConversation ||
+					(!replacedRow?.harnessSessionId &&
+						!sessionFailureKind(source?.turn?.error))
+						? source
+						: null;
 				const terminalId =
 					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
 				const sessionId =
@@ -792,7 +842,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						...(agentConfigId ? { agentConfigId } : {}),
 						cwd: parsed.cwd,
 						...selections,
-						resume: parsed.resume,
+						resume:
+							parsed.resume && sessionFailureKind(carried?.turn?.error)
+								? { ...parsed.resume, requireHistory: true }
+								: parsed.resume,
+						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
@@ -812,10 +866,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						}
 					});
 				}
-				if (replay?.ok) {
-					options.live
-						.require(sessionId)
-						.carryFrom(carriedFrom(replay.snapshot, parsed.harness));
+				if (carried && replaced) {
+					options.live.require(sessionId).carryFrom(carried, replaced);
 				}
 				if (resumed) sendPending(resumed, sessionId);
 				retireStopped(launched ? [...sharing, launched] : sharing, sessionId);
@@ -877,6 +929,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const selections = replay.ok
 				? sessionSelections(replay.snapshot.session)
 				: {};
+			const recovering =
+				replay.ok &&
+				Array.from(replay.snapshot.turns.values()).some((turn) =>
+					sessionFailureKind(turn.error),
+				);
 			const opened = options.journal.open({
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
@@ -899,13 +956,29 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
 				harness: session.harness,
+				relaunchAccountKey: heldForRelaunch.get(input.sessionId)?.accountKey,
 				...(input.agentConfigId ? { agentConfigId: input.agentConfigId } : {}),
 				cwd: input.cwd,
 				...selections,
 				// The history is already in the journal: replaying it again would show it twice.
-				resume: { harnessSessionId: input.harnessSessionId, quiet: true },
+				resume: {
+					harnessSessionId: input.harnessSessionId,
+					quiet: true,
+					...(recovering ? { requireHistory: true } : {}),
+				},
 				terminalId: input.terminalId,
 			});
+			if (
+				replay.ok &&
+				recovering &&
+				session.harnessSessionId === input.harnessSessionId &&
+				runsConfig(input.sessionId, input.agentConfigId) &&
+				!heldForRelaunch.has(input.sessionId)
+			) {
+				const queue = savedQueue(replay.snapshot);
+				if (queue.length)
+					options.live.require(input.sessionId).restoreQueue(queue);
+			}
 			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
 		},
@@ -1050,29 +1123,36 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		},
 
 		/**
-		 * Branching is two steps: the agent copies its own session, and a new
-		 * chat is opened onto the copy. Null when the harness cannot fork — the
-		 * caller shows the conversation it already has rather than a dead one.
+		 * The new chat's own agent copies the source's session and opens the
+		 * copy. Null when the harness cannot fork — the caller shows the
+		 * conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
-			const live = options.live.require(parsed.sessionId);
-			const forked = await live.fork();
-			if (!forked) return null;
-			const source = options.sessions.get(parsed.sessionId);
-			if (!source) return null;
-			const harness = parsed.harness ?? source.harness;
-			return this.createSession({
-				commandId: parsed.commandId,
-				scopeId: source.scopeId,
-				cwd: parsed.cwd,
-				harness,
-				...(harness === source.harness ? sessionSelections(live.state) : {}),
-				...(harness === source.harness && source.agentConfigId
-					? { agentConfigId: source.agentConfigId }
-					: {}),
-				resume: { harnessSessionId: forked },
-				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+			return options.dedupe.run(`forkSession:${parsed.commandId}`, async () => {
+				const live = options.live.require(parsed.sessionId);
+				const source = options.sessions.get(parsed.sessionId);
+				if (!source) return null;
+				if (parsed.harness && parsed.harness !== source.harness) return null;
+				const forkFrom = await live.forkSource();
+				if (!forkFrom) return null;
+				const created = this.createSession({
+					commandId: randomUUID(),
+					scopeId: source.scopeId,
+					cwd: parsed.cwd,
+					harness: source.harness,
+					...sessionSelections(live.state),
+					...(source.agentConfigId
+						? { agentConfigId: source.agentConfigId }
+						: {}),
+					fork: { harnessSessionId: forkFrom },
+					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
+				});
+				if (await options.live.get(created.sessionId)?.whenStarted()) {
+					return created;
+				}
+				await discardFailedStart(created.sessionId);
+				throw new Error("Could not branch this conversation");
 			});
 		},
 
@@ -1107,33 +1187,41 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					const cutAt = before.midTurn
 						? null
 						: lastAgentMessageId(before.events);
-					const forked =
-						cutAt && sourceLive
-							? await sourceLive
-									.fork({ upToMessageId: cutAt })
-									.catch((error: unknown) => {
-										console.warn(
-											"[chat-runtime] could not fork the agent at the rewind point",
-											error,
-										);
-										return null;
-									})
-							: null;
-					const created = this.createSession({
-						commandId: parsed.commandId,
-						scopeId: source.scopeId,
-						cwd: parsed.cwd,
-						harness: source.harness,
-						...(source.agentConfigId
-							? { agentConfigId: source.agentConfigId }
-							: {}),
-						...sessionSelections(sourceLive?.state ?? replay.snapshot.session),
-						...explicitSelections(parsed),
-						terminalId: sourceLive?.terminalId,
-						...(forked
-							? { resume: { harnessSessionId: forked, quiet: true } }
-							: {}),
-					});
+					const cut = cutAt ? { upToMessageId: cutAt } : null;
+					const forkFrom =
+						cut && sourceLive ? await sourceLive.forkSource(cut) : null;
+					const open = (commandId: string, forked: boolean) =>
+						this.createSession({
+							commandId,
+							scopeId: source.scopeId,
+							cwd: parsed.cwd,
+							harness: source.harness,
+							...(source.agentConfigId
+								? { agentConfigId: source.agentConfigId }
+								: {}),
+							...sessionSelections(
+								sourceLive?.state ?? replay.snapshot.session,
+							),
+							...explicitSelections(parsed),
+							terminalId: sourceLive?.terminalId,
+							...(cut && forkFrom && forked
+								? { fork: { harnessSessionId: forkFrom, cut, quiet: true } }
+								: {}),
+						});
+					let forked = forkFrom !== null;
+					let created = open(randomUUID(), forked);
+					const attempt = forked ? options.live.get(created.sessionId) : null;
+					if (attempt && !(await attempt.whenStarted())) {
+						if (options.live.get(created.sessionId) !== attempt) {
+							throw new Error(sessionNotRunningMessage(created.sessionId));
+						}
+						console.warn(
+							"[chat-runtime] could not fork the agent at the rewind point",
+						);
+						await discardFailedStart(created.sessionId);
+						forked = false;
+						created = open(randomUUID(), false);
+					}
 					try {
 						const live = options.live.require(created.sessionId);
 						live.seed(before.events);
@@ -1173,28 +1261,38 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		canRelaunchSession: (sessionId) => relaunchable(sessionId) !== null,
 
-		async relaunchSession(sessionId) {
+		async relaunchSession(sessionId, accountKey) {
 			const found = relaunchable(sessionId);
 			if (!found) return false;
 			const { live, cwd, harnessSessionId, limited } = found;
 			const queued = live.unfinished()?.pausedPrompts ?? [];
-			await options.live.dispose(sessionId);
+			const shutdown = options.live.dispose(sessionId);
+			if (limited && (queued.length > 0 || accountKey))
+				heldForRelaunch.set(sessionId, {
+					prompts: queued,
+					shutdown,
+					accountKey,
+				});
+			await shutdown;
 			if (options.sessions.get(sessionId)?.closedAt) {
 				options.journal.announce(sessionId);
 				return false;
 			}
-			if (limited && queued.length > 0) heldForRelaunch.set(sessionId, queued);
-			commands.continueSession({
-				sessionId,
-				cwd,
-				harnessSessionId,
-				agentConfigId: live.agentConfigId,
-				terminalId: live.terminalId,
-			});
+			if (!running(sessionId)) {
+				commands.continueSession({
+					sessionId,
+					cwd,
+					harnessSessionId,
+					agentConfigId: live.agentConfigId,
+					terminalId: live.terminalId,
+				});
+			}
 			if (limited && queued.length === 0) {
-				options.live
-					.require(sessionId)
-					.promptOnceStarted([[{ type: "text", text: CONTINUE_PROMPT }]]);
+				const successor = options.live.require(sessionId);
+				if (!successor.busy && !successor.promptsSent && !successor.queuedCount)
+					successor.promptOnceStarted([
+						[{ type: "text", text: CONTINUE_PROMPT }],
+					]);
 			}
 			return true;
 		},

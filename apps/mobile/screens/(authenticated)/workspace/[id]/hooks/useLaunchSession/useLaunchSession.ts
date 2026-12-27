@@ -3,13 +3,14 @@ import { acpHarnessForPreset } from "@superset/chat/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
+import { useSession } from "@/lib/auth/client";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import {
-	USER_SETTINGS_QUERY_KEY,
 	useResolveAcpChatEnabled,
+	userSettingsKey,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { currentAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
@@ -37,6 +38,7 @@ export function useLaunchSession({
 }) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
+	const userId = useSession().data?.user.id;
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const busy = useRef(false);
 	const [launchingKey, setLaunchingKey] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function useLaunchSession({
 		try {
 			const chat = await acpChatAtLaunch(
 				queryClient.getQueryData<{ experimentalChat: boolean }>(
-					USER_SETTINGS_QUERY_KEY,
+					userSettingsKey(userId),
 				),
 				resolveAcpChatEnabled,
 			);

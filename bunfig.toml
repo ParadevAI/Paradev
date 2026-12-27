@@ -25,7 +25,10 @@ minimumReleaseAge = 259200
 # Mobile pane tracks each release as it ships. Exact pins.
 # @pierre/highlights: @pierre/diffs 1.6.2 pins 0.3.0 (2026-10-26). Exact pin;
 # remove after 2026-10-30.
+# @superset_sh/harness: pdev's library, which we build and publish ourselves.
+# Exact pin.
 minimumReleaseAgeExcludes = [
+  "@superset_sh/harness",
   "@agentclientprotocol/claude-agent-acp",
   "@agentclientprotocol/codex-acp",
   "@agentclientprotocol/sdk",

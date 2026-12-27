@@ -64,7 +64,6 @@ const ACP_START_MODES: Record<
 export const HIDDEN_MODE_IDS: ReadonlySet<string> = new Set([
 	"plan",
 	"acceptEdits",
-	"accept-edits",
 	"workspace-write",
 ]);
 

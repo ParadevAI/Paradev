@@ -169,6 +169,15 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Organization" }))}
 				/>
 				<Stack.Screen
+					name="settings/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.6, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="settings/hosts"
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
@@ -254,6 +263,15 @@ export default function AuthenticatedLayout() {
 						title: t({
 							message: "New session",
 						}),
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
 					})}
 				/>
 				<Stack.Screen

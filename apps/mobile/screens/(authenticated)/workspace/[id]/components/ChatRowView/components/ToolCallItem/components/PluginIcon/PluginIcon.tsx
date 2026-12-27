@@ -10,6 +10,7 @@ const PLUGIN_IMAGES: Record<string, number> = {
 	circleback: require("@/assets/plugins/circleback.png"),
 	gitlab: require("@/assets/plugins/gitlab.png"),
 	clickup: require("@/assets/plugins/clickup.png"),
+	grafana: require("@/assets/plugins/grafana.png"),
 	granola: require("@/assets/plugins/granola.png"),
 	neon: require("@/assets/plugins/neon.png"),
 	superset: require("@/assets/agents/superset.png"),

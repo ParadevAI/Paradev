@@ -199,6 +199,12 @@ export async function getProcessEnvWithShellPath(
 	return env;
 }
 
+export async function getToolEnv(
+	baseEnv: NodeJS.ProcessEnv = process.env,
+): Promise<Record<string, string>> {
+	return withAppToolsOnPath(await getProcessEnvWithShellPath(baseEnv));
+}
+
 /**
  * Execute a command, retrying once with shell environment if it fails with ENOENT.
  * On macOS, GUI apps launched from Finder/Dock get minimal PATH that excludes

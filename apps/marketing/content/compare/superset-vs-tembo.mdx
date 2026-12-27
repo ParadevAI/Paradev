@@ -23,7 +23,7 @@ This comparison is published by Paradev. Tembo details were checked against [tem
 
 | Requirement | Paradev | Tembo |
 |---|---|---|
-| Interface | Desktop app, CLI, iPhone and iPad app | Web app (installable as a PWA), desktop app, CLI, API, and SDK |
+| Interface | Desktop app, CLI, iPhone, iPad, and Android app | Web app (installable as a PWA), desktop app, CLI, API, and SDK |
 | Where agents run | Your machine, remote hosts you add, your own Linux server (Bring Your Own Cloud), or cloud workspaces | A dedicated Linux VM per session in Tembo's cloud; self-hosted in your AWS, GCP, or Azure account |
 | Isolation | Git worktree and branch per workspace | One VM per session, destroyed when the session ends |
 | Agents | Any CLI agent: presets for Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, Copilot CLI, Grok, Kimi Code, Mistral Vibe, Amp, Pi, and custom commands | Claude Code, Codex, Cursor, OpenCode, Pi, Amp, Grok Build, Antigravity, and Tembo's own fx |
@@ -109,7 +109,7 @@ Tembo usage covers VM compute ($0.0403 per vCPU-hour plus $0.0130 per GiB-hour) 
 - Want to run the agent CLIs you already use, on your own machine, in a real terminal.
 - Want to choose where agents run: your laptop, a host you add, your own Linux server, or cloud workspaces.
 - Review through diffs, commits, and pull requests next to the agent, with a browser and Design Mode.
-- Want a native iPhone and iPad app, or open source code under the MIT License.
+- Want a native iPhone, iPad, and Android app, or open source code under the MIT License.
 
 **Verdict:** Tembo is a cloud agent platform. Your team sends tasks from its tools and gets pull requests back from managed VMs. Paradev is a workspace for the agents you already run. It keeps them in your terminal and on machines you choose, with review in the same app. Teams that want hands-off cloud runs started from Slack and issue trackers should try Tembo. Developers who want to watch, steer, and review each agent should try Paradev.
 

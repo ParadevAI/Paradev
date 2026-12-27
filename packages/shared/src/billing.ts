@@ -263,6 +263,8 @@ export interface PlanFamily {
 	maxSeats: number | null;
 	/** Absent in a catalog cached before plans carried machine sizes. */
 	largestMachineSize?: MachineSize;
+	/** Absent in a catalog cached before plans carried drive sizes. */
+	workspaceDriveGb?: number | null;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -388,6 +390,13 @@ function largestMachineSize(plan: AutumnCatalogPlan): MachineSize | undefined {
 		plan.items.some((item) => item.featureId === featureId) ? [size] : [],
 	);
 	return offeredMachineSizes(gated).at(-1);
+}
+
+function catalogWorkspaceDriveGb(plan: AutumnCatalogPlan): number | null {
+	return workspaceDriveGb(
+		plan.items.find((item) => item.featureId === WORKSPACE_DRIVE_GB_FEATURE_ID)
+			?.included,
+	);
 }
 
 function environmentLimit(plan: AutumnCatalogPlan): number | null {
@@ -622,6 +631,7 @@ export function planCatalogFromAutumn(
 			environmentLimit(plan) ??
 			(family.gbMinutesPerSeat === null ? null : DEFAULT_ENVIRONMENT_LIMIT);
 		family.largestMachineSize ??= largestMachineSize(plan);
+		family.workspaceDriveGb ??= catalogWorkspaceDriveGb(plan);
 		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
@@ -762,6 +772,23 @@ export const MACHINE_SIZE_FEATURE_IDS = {
 	xlarge: "machine_size_xlarge",
 	"2xlarge": "machine_size_2xlarge",
 } as const;
+/** The Autumn feature whose granted amount is a new workspace drive's size in GiB. */
+export const WORKSPACE_DRIVE_GB_FEATURE_ID = "workspace_drive_gb";
+/** What Vercel gives a drive created with no size; every drive from before the cap has it. */
+export const VERCEL_DEFAULT_DRIVE_GB = 1024;
+const VERCEL_MAX_DRIVE_GB = 16 * 1024;
+export const GIB = 1024 ** 3;
+
+/** A size Vercel accepts, else null so the drive gets Vercel's default. */
+export function workspaceDriveGb(granted: unknown): number | null {
+	return typeof granted === "number" &&
+		Number.isInteger(granted) &&
+		granted >= 1 &&
+		granted <= VERCEL_MAX_DRIVE_GB
+		? granted
+		: null;
+}
+
 /** Every organization can run these; the rest need an Autumn feature each. */
 export const OPEN_MACHINE_SIZES: readonly MachineSize[] = [
 	"small",

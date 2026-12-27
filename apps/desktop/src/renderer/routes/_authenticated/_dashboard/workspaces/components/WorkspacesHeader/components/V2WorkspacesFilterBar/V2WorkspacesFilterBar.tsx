@@ -16,7 +16,6 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import type { ReactNode } from "react";
 import {
 	LuCircleDot,
 	LuFolder,
@@ -26,11 +25,11 @@ import {
 	LuMonitor,
 	LuTerminal,
 	LuUsers,
-	LuX,
 } from "react-icons/lu";
 import { ToolbarMenuButton } from "renderer/routes/_authenticated/_dashboard/components/ToolbarMenuButton";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
+import { FilterChip } from "renderer/routes/_authenticated/_dashboard/workspaces/components/FilterChip";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import type {
 	WorkspaceCreatorOption,
@@ -52,8 +51,8 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import {
 	BOARD_COLUMN_LABELS,
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { SaveViewPopover } from "../SaveViewPopover";
@@ -112,10 +111,6 @@ export function V2WorkspacesFilterBar({
 	const setStatusFilters = useWorkspacesFilterStore(
 		(state) => state.setStatusFilters,
 	);
-	const showArchived = useWorkspacesFilterStore((state) => state.showArchived);
-	const setShowArchived = useWorkspacesFilterStore(
-		(state) => state.setShowArchived,
-	);
 	const activeViewId = useWorkspacesFilterStore((state) => state.activeViewId);
 	const savedViews = useWorkspacesFilterStore((state) => state.savedViews);
 	const currentFilters = useCurrentViewFilters();
@@ -170,7 +165,7 @@ export function V2WorkspacesFilterBar({
 	const viewCapTitle = t({ message: `Up to ${MAX_SAVED_VIEWS} saved views` });
 
 	return (
-		<div className="flex min-h-10 flex-wrap items-center gap-1.5 px-6 py-1">
+		<div className="flex min-h-10 flex-wrap items-center gap-1.5 px-6 py-1 @max-md:px-3 max-h-[35vh] overflow-y-auto">
 			{whereFilter !== WHERE_FILTER_ANYWHERE ? (
 				<FilterChip
 					label={t({ message: `Host is ${whereLabel}` })}
@@ -179,7 +174,7 @@ export function V2WorkspacesFilterBar({
 			) : null}
 			{projectFilters.map((projectId) => (
 				<FilterChip
-					key={projectId}
+					key={`project-${projectId}`}
 					label={t({ message: `Project is ${projectNameFor(projectId)}` })}
 					onRemove={() =>
 						setProjectFilters(toggleIn(projectFilters, projectId))
@@ -188,7 +183,7 @@ export function V2WorkspacesFilterBar({
 			))}
 			{creatorFilters.map((userId) => (
 				<FilterChip
-					key={userId}
+					key={`creator-${userId}`}
 					label={t({ message: `Creator is ${creatorNameFor(userId)}` })}
 					onRemove={() => setCreatorFilters(toggleIn(creatorFilters, userId))}
 				/>
@@ -204,12 +199,6 @@ export function V2WorkspacesFilterBar({
 					}
 				/>
 			))}
-			{showArchived ? (
-				<FilterChip
-					label={t({ message: "Archived shown" })}
-					onRemove={() => setShowArchived(false)}
-				/>
-			) : null}
 
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
@@ -230,7 +219,7 @@ export function V2WorkspacesFilterBar({
 								<Trans>Host</Trans>
 							</span>
 						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent className="min-w-[14rem]">
+						<DropdownMenuSubContent className="min-w-[14rem] max-w-sm max-h-[60vh] overflow-y-auto">
 							<DropdownMenuRadioGroup
 								value={whereFilter}
 								onValueChange={setWhereFilter}
@@ -290,7 +279,7 @@ export function V2WorkspacesFilterBar({
 								<Trans>Project</Trans>
 							</span>
 						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent className="max-h-[60vh] min-w-[12rem] overflow-y-auto">
+						<DropdownMenuSubContent className="max-h-[60vh] min-w-[12rem] max-w-sm overflow-y-auto">
 							{projectOptions.map((project) => (
 								<DropdownMenuCheckboxItem
 									indicator="end"
@@ -340,7 +329,7 @@ export function V2WorkspacesFilterBar({
 								<Trans>Creator</Trans>
 							</span>
 						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent className="max-h-[60vh] min-w-[12rem] overflow-y-auto">
+						<DropdownMenuSubContent className="max-h-[60vh] min-w-[12rem] max-w-sm overflow-y-auto">
 							{creatorOptions.map((creator) => (
 								<DropdownMenuCheckboxItem
 									indicator="end"
@@ -382,7 +371,7 @@ export function V2WorkspacesFilterBar({
 							</span>
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent className="min-w-[12rem]">
-							{BOARD_COLUMN_ORDER.map((column: BoardColumnKey) => (
+							{LIVE_BOARD_COLUMNS.map((column: BoardColumnKey) => (
 								<DropdownMenuCheckboxItem
 									indicator="end"
 									key={column}
@@ -418,7 +407,7 @@ export function V2WorkspacesFilterBar({
 				</Button>
 			) : null}
 
-			<span className="ml-auto flex items-center gap-1">
+			<span className="ml-auto flex flex-wrap justify-end items-center gap-1">
 				{isDirty ? (
 					<>
 						{isActiveViewBuiltIn ? (
@@ -456,29 +445,5 @@ export function V2WorkspacesFilterBar({
 				<WindowControlsInset />
 			</span>
 		</div>
-	);
-}
-
-interface FilterChipProps {
-	label: ReactNode;
-	onRemove: () => void;
-}
-
-function FilterChip({ label, onRemove }: FilterChipProps) {
-	const { t } = useLingui();
-	return (
-		<span className="flex h-8 shrink-0 items-stretch overflow-hidden rounded-md border border-border text-sm">
-			<span className="flex max-w-[18rem] items-center truncate px-2 text-foreground">
-				{label}
-			</span>
-			<button
-				type="button"
-				onClick={onRemove}
-				aria-label={t({ message: "Remove filter" })}
-				className="flex items-center px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-			>
-				<LuX className="size-3.5" />
-			</button>
-		</span>
 	);
 }

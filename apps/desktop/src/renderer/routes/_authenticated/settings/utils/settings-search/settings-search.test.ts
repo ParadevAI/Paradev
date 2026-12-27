@@ -169,6 +169,30 @@ describe("settings search - GitHub CLI", () => {
 	});
 });
 
+describe("settings search - archived workspace retention", () => {
+	it.each([
+		"archive",
+		"archived workspaces",
+		"retention",
+		"hour",
+		"1 hour",
+		"1 day",
+		"After 1 hour",
+		"After 1 day",
+		"3 days",
+		"7 days",
+		"auto delete",
+		"days",
+	])('"%s" finds the archive row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION);
+	});
+});
+
 describe("settings search - coding agent install", () => {
 	it.each([
 		"claude",

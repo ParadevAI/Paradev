@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	DropdownMenu,
-	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	DropdownMenuLabel,
 	DropdownMenuRadioGroup,
@@ -21,7 +20,7 @@ import {
 const MENU_LABEL_CLASS =
 	"text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70";
 
-/** Layout, grouping, ordering, and whether archived rows show at all. */
+/** Layout, grouping and ordering. */
 export function V2WorkspacesDisplayMenu() {
 	const { t } = useLingui();
 	const viewMode = useWorkspacesFilterStore((state) => state.viewMode);
@@ -30,10 +29,6 @@ export function V2WorkspacesDisplayMenu() {
 	const setGroupBy = useWorkspacesFilterStore((state) => state.setGroupBy);
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 	const setOrderBy = useWorkspacesFilterStore((state) => state.setOrderBy);
-	const showArchived = useWorkspacesFilterStore((state) => state.showArchived);
-	const setShowArchived = useWorkspacesFilterStore(
-		(state) => state.setShowArchived,
-	);
 
 	const groupings: Array<{ value: V2WorkspacesGroupBy; label: string }> = [
 		{ value: "status", label: t({ message: "Status" }) },
@@ -112,14 +107,6 @@ export function V2WorkspacesDisplayMenu() {
 						</DropdownMenuRadioItem>
 					))}
 				</DropdownMenuRadioGroup>
-				<DropdownMenuSeparator />
-				<DropdownMenuCheckboxItem
-					checked={showArchived}
-					onSelect={(event) => event.preventDefault()}
-					onCheckedChange={(checked) => setShowArchived(checked === true)}
-				>
-					<Trans>Show archived</Trans>
-				</DropdownMenuCheckboxItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

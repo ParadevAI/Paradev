@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { cn } from "@/lib/utils";
+import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { GROUP_COLORS } from "./constants";
 import type { FolderHeaderMenuComponent } from "./FolderHeaderMenu.types";
 
@@ -33,7 +35,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				accessibilityLabel={t({ message: "Group actions" })}
-				className="-mr-1.5 size-6 items-center justify-center"
+				className={cn(LIST_GRID.markButton, "items-center justify-center")}
 				hitSlop={8}
 			>
 				<Icon as={Ellipsis} className="text-muted-foreground size-4" />

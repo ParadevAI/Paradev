@@ -10,7 +10,6 @@ let calls: string[] = [];
 let production = true;
 let driveAttached = false;
 let named: string[] = [];
-let movedAt: number | undefined;
 /** Goldens environment_builds keeps, by whether their environment is archived. */
 let kept: Array<{ name: string; environmentArchived: boolean }> = [];
 let templates: Array<{
@@ -68,7 +67,6 @@ stub(sandbox, {
 		calls.push(`delete:${name}`);
 		return true;
 	},
-	sandboxMovedAt: async () => movedAt,
 	waitForDriveDetached: async (name: string) => {
 		calls.push(`detached:${name}`);
 		return !driveAttached;
@@ -81,7 +79,6 @@ stub(sandbox, {
 
 beforeEach(() => {
 	calls = [];
-	movedAt = undefined;
 	named = [];
 	kept = [];
 	templates = [];
@@ -122,14 +119,6 @@ describe("teardownBox", () => {
 			driveAttached = false;
 		}
 		expect(calls).toEqual(["delete:ws-old", "detached:drive-ws-old"]);
-	});
-
-	test("keeps a box a move tagged after the listing, until the rollback window ends", async () => {
-		movedAt = Date.now() - 1000;
-		expect(await teardownBox("ws-saved")).toBe(false);
-		movedAt = Date.now() - 15 * 24 * 60 * 60 * 1000;
-		expect(await teardownBox("ws-saved")).toBe(true);
-		expect(calls).toEqual(["delete:ws-saved"]);
 	});
 
 	test("keeps a box a row names", async () => {

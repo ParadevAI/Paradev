@@ -42,6 +42,8 @@ Keep a table in your context: task, dependencies, workspace, host, `kind` and `s
 
 Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
+Group related workspaces in the sidebar with a shared `--tag <name>` (MCP `tags`).
+
 ## Worker prompt
 
 Give each worker: task ID and objective, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending:

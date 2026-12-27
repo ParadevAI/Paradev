@@ -131,6 +131,7 @@ export interface DestroyWorkspaceInput {
 	teardownMode: "blocking" | "best-effort" | "skip";
 	/** Delete only if the row is still the user archive stamped at this time. */
 	expectedArchivedAt?: number;
+	retentionUnchanged?: () => boolean;
 	/**
 	 * Save a worktree's uncommitted changes to `archivedChangesRef` before
 	 * removing it. Keep a session that has unsaved work.
@@ -363,7 +364,8 @@ async function runDestroy(
 		if (
 			!current ||
 			!isUserArchived(current) ||
-			current.archivedAt !== input.expectedArchivedAt
+			current.archivedAt !== input.expectedArchivedAt ||
+			input.retentionUnchanged?.() === false
 		) {
 			throw new TRPCError({
 				code: "CONFLICT",

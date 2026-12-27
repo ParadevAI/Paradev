@@ -18,6 +18,7 @@ const STATIC_PAGE_SLUGS = new Set([
 	"enterprise",
 	"mcp-install",
 	"pricing",
+	"reviews",
 	"team",
 ]);
 const HOME_MARKDOWN = "/index.md";

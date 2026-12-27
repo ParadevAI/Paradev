@@ -1,7 +1,17 @@
 ---
 title: Linear Integration
-description: Open Linear issues as Paradev workspaces with a custom script. A wrapper script creates a workspace on the issue branch, starts an agent, and opens it.
+description: Start a coding agent from one or more Linear issues in Paradev, link the pull request to the issue, or launch a workspace directly from Linear.
 ---
+
+## How do I start an agent on a Linear issue and link the pull request?
+
+1. Connect Linear in Paradev under **Integrations**. In Linear, [connect GitHub](https://linear.app/docs/github) for the repository where you plan to open the pull request.
+2. In Paradev, open [Tasks](/tasks), choose **Linear**, and select one or more issues. Click **Run in Workspace**.
+3. Pick a project on your host or an environment for a cloud workspace. Choose an agent such as Claude Code or Codex. Paradev starts a separate workspace for each issue and sends its ID, title, and description to the agent.
+4. Review the diff in **Changes**. Commit and push the branch, then open a pull request. Include the issue ID in the title, for example `ENG-142 Fix export timeout`, so Linear can link the PR even if you renamed the branch.
+5. Open the issue in Linear to check that the pull request appears. Your team's GitHub integration settings in Linear control status changes when the PR opens or merges.
+
+## Start from inside Linear
 
 Linear's [custom coding tool](https://linear.app/docs/open-issues-with-custom-scripts)
 feature can hand an issue off to a local command. With a small wrapper script,

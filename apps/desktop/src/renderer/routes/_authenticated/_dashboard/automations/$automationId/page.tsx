@@ -225,47 +225,50 @@ function AutomationDetailPage() {
 	return (
 		<div className="flex h-full w-full flex-1 overflow-hidden">
 			<div className="flex flex-1 flex-col overflow-hidden">
-				<AutomationDetailHeader
-					name={automation.name}
-					group={automation.group}
-					groups={groups}
-					onMoveToGroup={(group) =>
-						setGroup({ ids: [automation.id], name: automation.name, group })
-					}
-					onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
-					onArchive={() =>
-						void archiveAsync([automation]).then(
-							() => navigate({ to: "/automations" }),
-							() => {},
-						)
-					}
-					onRestore={() => restore([automation])}
-					onDelete={() =>
-						confirmDelete([automation], {
-							onDeleted: () => navigate({ to: "/automations" }),
-						})
-					}
-					onRunNow={() =>
-						gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-							runNowMutation.mutate(),
-						)
-					}
-					onOpenHistory={() => setHistoryOpen(true)}
-					archiveDisabled={archivePending}
-					runNowDisabled={runNowMutation.isPending}
-					readOnly={readOnly}
-					archived={archived}
-					canArchive={!readOnly || isOrgOwner}
-				/>
-
 				<AutomationBody
 					key={automation.id}
+					renderHeader={(actions) => (
+						<AutomationDetailHeader
+							actions={actions}
+							name={automation.name}
+							group={automation.group}
+							groups={groups}
+							onMoveToGroup={(group) =>
+								setGroup({ ids: [automation.id], name: automation.name, group })
+							}
+							onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
+							onArchive={() =>
+								void archiveAsync([automation]).then(
+									() => navigate({ to: "/automations" }),
+									() => {},
+								)
+							}
+							onRestore={() => restore([automation])}
+							onDelete={() =>
+								confirmDelete([automation], {
+									onDeleted: () => navigate({ to: "/automations" }),
+								})
+							}
+							onRunNow={() =>
+								gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
+									runNowMutation.mutate(),
+								)
+							}
+							onOpenHistory={() => setHistoryOpen(true)}
+							archiveDisabled={archivePending}
+							runNowDisabled={runNowMutation.isPending}
+							readOnly={readOnly}
+							archived={archived}
+							canArchive={!readOnly || isOrgOwner}
+						/>
+					)}
 					automation={automation}
 					recentRuns={recentRuns}
 					hasMoreRuns={runsQuery.hasNextPage ?? false}
 					isLoadingMoreRuns={runsQuery.isFetchingNextPage}
 					onLoadMoreRuns={() => void runsQuery.fetchNextPage()}
 					ownerName={ownerName}
+					ownerImage={owner?.image}
 					onToggleEnabled={(enabled) => {
 						if (!enabled) {
 							setEnabledMutation.mutate(false);

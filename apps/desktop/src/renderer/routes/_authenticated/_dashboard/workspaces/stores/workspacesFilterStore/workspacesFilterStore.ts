@@ -1,6 +1,6 @@
 import {
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -46,8 +46,6 @@ export interface V2WorkspacesViewFilters {
 	creatorFilters: string[];
 	/** Status buckets (board columns); empty = every bucket. */
 	statusFilters: BoardColumnKey[];
-	/** Archived tombstones render in their own last sections (both views). */
-	showArchived: boolean;
 }
 
 export interface V2WorkspacesSavedView {
@@ -60,13 +58,13 @@ export const BUILT_IN_VIEW_ALL = "all";
 export const BUILT_IN_VIEW_NEEDS_ME = "needs-me";
 export const BUILT_IN_VIEW_WORKING = "working";
 export const BUILT_IN_VIEW_CLOUD = "cloud";
+export const BUILT_IN_VIEW_ARCHIVED = "archived";
 
 export const EMPTY_VIEW_FILTERS: V2WorkspacesViewFilters = {
 	whereFilter: WHERE_FILTER_ANYWHERE,
 	projectFilters: [],
 	creatorFilters: [],
 	statusFilters: [],
-	showArchived: false,
 };
 
 /** Fixed presets; saved views are the user's own on top of these. */
@@ -84,6 +82,7 @@ export const BUILT_IN_VIEW_FILTERS: Record<string, V2WorkspacesViewFilters> = {
 		...EMPTY_VIEW_FILTERS,
 		whereFilter: WHERE_FILTER_CLOUD,
 	},
+	[BUILT_IN_VIEW_ARCHIVED]: EMPTY_VIEW_FILTERS,
 };
 
 /** Bounds the persisted blob: views are small, but the list must not grow forever. */
@@ -131,9 +130,8 @@ export function sanitizeViewFilters(
 		creatorFilters: stringList(filters?.creatorFilters),
 		statusFilters: stringList(filters?.statusFilters).filter(
 			(value): value is BoardColumnKey =>
-				(BOARD_COLUMN_ORDER as string[]).includes(value),
+				(LIVE_BOARD_COLUMNS as string[]).includes(value),
 		),
-		showArchived: filters?.showArchived === true,
 	};
 }
 
@@ -169,7 +167,6 @@ export function sameViewFilters(
 ): boolean {
 	return (
 		a.whereFilter === b.whereFilter &&
-		a.showArchived === b.showArchived &&
 		sameList(a.projectFilters, b.projectFilters) &&
 		sameList(a.creatorFilters, b.creatorFilters) &&
 		sameList(a.statusFilters, b.statusFilters)
@@ -184,7 +181,6 @@ function copyFilters(
 		projectFilters: [...filters.projectFilters],
 		creatorFilters: [...filters.creatorFilters],
 		statusFilters: [...filters.statusFilters],
-		showArchived: filters.showArchived,
 	};
 }
 
@@ -201,7 +197,6 @@ interface WorkspacesFilterState extends V2WorkspacesViewFilters {
 	setProjectFilters: (projectFilters: string[]) => void;
 	setCreatorFilters: (creatorFilters: string[]) => void;
 	setStatusFilters: (statusFilters: BoardColumnKey[]) => void;
-	setShowArchived: (showArchived: boolean) => void;
 	setViewMode: (viewMode: WorkspacesViewMode) => void;
 	setGroupBy: (groupBy: V2WorkspacesGroupBy) => void;
 	setOrderBy: (orderBy: V2WorkspacesOrderBy) => void;
@@ -218,7 +213,7 @@ interface WorkspacesFilterState extends V2WorkspacesViewFilters {
 	 * false, saving nothing, once MAX_SAVED_VIEWS is reached. */
 	saveAsNewView: (name: string) => boolean;
 	deleteView: (viewId: string) => void;
-	/** Clears filters (incl. archived) and lands on All — layout persists. */
+	/** Clears filters and lands on All — layout persists. */
 	reset: () => void;
 }
 
@@ -237,7 +232,6 @@ export const useWorkspacesFilterStore = create<WorkspacesFilterState>()(
 			setProjectFilters: (projectFilters) => set({ projectFilters }),
 			setCreatorFilters: (creatorFilters) => set({ creatorFilters }),
 			setStatusFilters: (statusFilters) => set({ statusFilters }),
-			setShowArchived: (showArchived) => set({ showArchived }),
 			setViewMode: (viewMode) => set({ viewMode }),
 			setGroupBy: (groupBy) => set({ groupBy }),
 			setOrderBy: (orderBy) => set({ orderBy }),

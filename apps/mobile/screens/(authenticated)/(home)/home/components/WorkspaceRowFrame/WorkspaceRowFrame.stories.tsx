@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
+import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { UserAvatar } from "@/screens/(authenticated)/settings/components/UserAvatar";
 import { PULL_REQUEST_STATUS } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
 import { CloudStateGlyph } from "../CloudWorkspaceRow/components/CloudStateGlyph";
+import { FolderSectionHeader } from "../FolderSectionHeader";
 import { ProjectSectionHeader } from "../ProjectSectionHeader";
 import { WorkspaceStatus } from "../WorkspaceStatus";
 import { WorkspaceRowFrame } from "./WorkspaceRowFrame";
@@ -148,19 +150,43 @@ export const List: Story = {
 	),
 };
 
-/** Rows as Home lists them, under their project header. */
+const BLUE = "#3b82f6";
+
+const openPullRequest = {
+	icon: PULL_REQUEST_STATUS.open.icon,
+	ink: PULL_REQUEST_STATUS.open.ink,
+	label: "Pull request #4182",
+	onPress: action("open pull request"),
+};
+
+const sessionMark = (
+	<View className="bg-secondary size-6 items-center justify-center rounded-full">
+		<AgentMark agentId="claude" size={12} color="#a1a1aa" />
+	</View>
+);
+
+const twoSessionMarks = (
+	<View className="flex-row items-center">
+		{sessionMark}
+		<View className="-ml-2">{sessionMark}</View>
+	</View>
+);
+
+/** Rows as Home lists them: every trailing mark, under a project and in a group. */
 export const UnderAProject: Story = {
 	render: (args) => (
 		<View>
 			<ProjectSectionHeader
 				name="paradev"
-				count={4}
+				count={8}
 				collapsed={false}
 				onToggle={action("toggle")}
+				onNewWorkspace={action("new workspace")}
 			/>
 			<WorkspaceRowFrame
 				{...args}
 				name="Fix login redirect loop"
+				trailing={twoSessionMarks}
 				status={<WorkspaceStatus attention="permission" creating={false} />}
 			/>
 			<WorkspaceRowFrame
@@ -172,18 +198,43 @@ export const UnderAProject: Story = {
 			<WorkspaceRowFrame
 				{...args}
 				name="Bump Expo to SDK 56"
-				pullRequest={{
-					icon: PULL_REQUEST_STATUS.open.icon,
-					ink: PULL_REQUEST_STATUS.open.ink,
-					label: "Pull request #4182",
-					onPress: action("open pull request"),
-				}}
+				trailing={sessionMark}
+				pullRequest={openPullRequest}
 				status={<WorkspaceStatus attention="review" creating={false} />}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Cap drive size by plan"
+				trailing={sessionMark}
+				status={<WorkspaceStatus attention="review" creating={false} />}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Migrate billing to Autumn"
+				status={<WorkspaceStatus attention="failed" creating={false} />}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Neon"
+				badge={<CloudStateGlyph state="waking" />}
+				status={<WorkspaceStatus attention={null} creating />}
 			/>
 			<WorkspaceRowFrame
 				{...args}
 				name="Add retry to webhook delivery"
 				badge={<CloudStateGlyph state="asleep" />}
+				pullRequest={openPullRequest}
+				status={
+					<WorkspaceStatus
+						attention={null}
+						creating={false}
+						lastActiveAt={Date.now() - 59 * 60_000}
+					/>
+				}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Open core strategy"
 				status={
 					<WorkspaceStatus
 						attention={null}
@@ -191,6 +242,35 @@ export const UnderAProject: Story = {
 						lastActiveAt={Date.now() - 26 * 60 * 60_000}
 					/>
 				}
+			/>
+			<FolderSectionHeader
+				name="mobile-parity"
+				color={BLUE}
+				count={2}
+				collapsed={false}
+				onToggle={action("toggle")}
+				bar={{ color: BLUE, joinTop: false, joinBottom: true }}
+				menu={{
+					onRename: action("rename"),
+					onSetColor: action("set color"),
+					onDelete: action("delete"),
+				}}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Create and reopen like desktop"
+				grouped
+				bar={{ color: BLUE, joinTop: true, joinBottom: true }}
+				pullRequest={openPullRequest}
+				status={<WorkspaceStatus attention="review" creating={false} />}
+			/>
+			<WorkspaceRowFrame
+				{...args}
+				name="Cloud checks: investigate and fix"
+				grouped
+				bar={{ color: BLUE, joinTop: true, joinBottom: false }}
+				trailing={sessionMark}
+				status={<WorkspaceStatus attention="working" creating={false} />}
 			/>
 		</View>
 	),

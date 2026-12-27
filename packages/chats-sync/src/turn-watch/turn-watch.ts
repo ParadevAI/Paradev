@@ -1,5 +1,6 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { WatchTicket } from "../api-types/api-types.ts";
+import type { TurnStream } from "../live-turn/live-turn.ts";
 
 /** The browser's or React Native's WebSocket: both take subprotocols and dispatch open, message and close events. */
 interface Socket {
@@ -136,17 +137,38 @@ interface WatchedTurn {
 	groupId: string;
 }
 
+export interface FollowedTurn {
+	stop(): void;
+	/** Loads what the turn did before its first block shown (see `TurnStream.older`). */
+	loadOlder(): void;
+}
+
+/**
+ * Follows a turn that no box serves (a function turn) from somewhere else, its session log. It gives up quietly when
+ * that isn't there either.
+ */
+export type FollowTurn = (
+	turn: { turnId: string; devId: string; groupId: string },
+	onStream: (stream: TurnStream) => void,
+) => FollowedTurn;
+
 /**
  * Which turns to stream, for both apps: every running turn of the chat on screen, nested `dev ask` turns included.
  * `update` starts the turns that came on screen and stops the ones that left or ended; a turn the box won't serve
- * (no permission, dropped twice) isn't tried again, and shows without its stream.
+ * (no permission, dropped twice, a function turn) isn't asked of the box again: it goes to `fallback` each time it
+ * comes on screen when there is one, else shows without its stream.
  */
 export function createTurnWatches(opts: {
 	ticket: (devId: string, groupId: string) => Promise<WatchTicket>;
 	onUpdate: (turnId: string, update: SessionUpdate) => void;
+	fallback?: FollowTurn;
+	onStream?: (turnId: string, stream: TurnStream) => void;
 	WebSocket?: SocketConstructor;
 }) {
-	const watches = new Map<string, () => void>();
+	const watches = new Map<
+		string,
+		Pick<FollowedTurn, "stop"> & Partial<FollowedTurn>
+	>();
 	const givenUp = new Set<string>();
 	return {
 		update(active: WatchedTurn[], viewedChatId: string | null) {
@@ -157,27 +179,44 @@ export function createTurnWatches(opts: {
 						: [],
 				),
 			);
-			for (const [turnId, stop] of watches) {
+			for (const [turnId, watch] of watches) {
 				if (wanted.has(turnId)) continue;
-				stop();
+				watch.stop();
 				watches.delete(turnId);
 			}
 			for (const [turnId, turn] of wanted) {
-				if (watches.has(turnId) || givenUp.has(turnId)) continue;
+				if (watches.has(turnId)) continue;
+				const follow = () => {
+					if (!opts.fallback) return;
+					watches.set(
+						turnId,
+						opts.fallback({ ...turn, turnId }, (stream) =>
+							opts.onStream?.(turnId, stream),
+						),
+					);
+				};
+				if (givenUp.has(turnId)) {
+					follow();
+					continue;
+				}
 				const stop = watchSession({
 					ticket: () => opts.ticket(turn.devId, turn.groupId),
 					onUpdate: (update) => opts.onUpdate(turnId, update),
 					onLost: () => {
 						givenUp.add(turnId);
 						watches.delete(turnId);
+						follow();
 					},
 					WebSocket: opts.WebSocket,
 				});
-				watches.set(turnId, stop);
+				watches.set(turnId, { stop });
 			}
 		},
+		loadOlder(turnId: string) {
+			watches.get(turnId)?.loadOlder?.();
+		},
 		stop() {
-			for (const stop of watches.values()) stop();
+			for (const watch of watches.values()) watch.stop();
 			watches.clear();
 		},
 	};

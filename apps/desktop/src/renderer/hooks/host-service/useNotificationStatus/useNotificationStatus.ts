@@ -2,23 +2,19 @@ import { useMemo } from "react";
 import { useQueryCacheData } from "renderer/hooks/useQueryCacheData";
 import {
 	getNotificationSourceKey,
-	getNotificationSourcesForPane,
-	type NotificationPaneLike,
 	type NotificationSourceInput,
 	useNotificationStore,
 } from "renderer/stores/notifications";
 import {
 	type ActivePaneStatus,
 	getHighestPriorityStatus,
+	type PaneStatus,
 } from "shared/tabs-types";
 import {
 	TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX,
 	type TerminalAgentBinding,
 } from "../useTerminalAgentBindings";
-import {
-	deriveTerminalAgentStatus,
-	useTerminalAgentStatuses,
-} from "../useTerminalAgentStatuses";
+import { deriveTerminalAgentStatus } from "../useTerminalAgentStatuses";
 
 const TERMINAL_PREFIX = "terminal:";
 
@@ -39,25 +35,14 @@ function terminalIdsFromSources(
  * statuses are derived from host agent bindings (the single source of
  * truth); chat sources have no status yet and contribute nothing.
  */
-export function useSourcesNotificationStatus(
-	workspaceId: string,
+export function getSourcesNotificationStatus(
+	statuses: ReadonlyMap<string, PaneStatus>,
 	sources: Iterable<NotificationSourceInput>,
 ): ActivePaneStatus | null {
-	const statuses = useTerminalAgentStatuses(workspaceId);
 	return getHighestPriorityStatus(
 		terminalIdsFromSources(sources).map((terminalId) =>
 			statuses.get(terminalId),
 		),
-	);
-}
-
-export function usePaneNotificationStatus(
-	workspaceId: string,
-	pane: NotificationPaneLike | null | undefined,
-): ActivePaneStatus | null {
-	return useSourcesNotificationStatus(
-		workspaceId,
-		getNotificationSourcesForPane(pane),
 	);
 }
 

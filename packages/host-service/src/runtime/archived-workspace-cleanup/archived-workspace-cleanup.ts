@@ -1,11 +1,19 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../../db";
-import { hostSettings, projects, workspaces } from "../../db/schema";
+import {
+	hostSettings,
+	projects,
+	workspaceArchiveDefaults,
+	workspaces,
+} from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../../types";
-import { userArchived } from "../../workspaces/archive-state";
+import {
+	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
+	userArchived,
+} from "../../workspaces/archive-state";
 import { ARCHIVE_STOP_GRACE_MS } from "../archived-workspace-stop/archived-workspace-stop";
 import {
 	archivedChangesMessage,
@@ -13,24 +21,98 @@ import {
 } from "../git/save-uncommitted-changes";
 import { isMissingPath } from "../path-state";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = HOUR_MS;
+export const ARCHIVED_WORKSPACE_CLEANUP_TICK_MS = 5 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_RETENTION_OPTIONS = [0, 3, 7] as const;
 export type ArchivedWorkspaceRetentionDays =
 	(typeof ARCHIVED_WORKSPACE_RETENTION_OPTIONS)[number];
-export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS: ArchivedWorkspaceRetentionDays = 3;
+export const ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS = [
+	0, 1, 24, 72, 168,
+] as const;
+export type ArchivedWorkspaceRetentionHours =
+	(typeof ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS)[number];
+const PREVIOUS_DEFAULT_HOURS = 72;
 
-export function getArchivedWorkspaceRetentionDays(
-	db: HostDb,
-): ArchivedWorkspaceRetentionDays {
-	const stored = db
+// The settings column holds days, and 1 hour is no whole day. Hosts that only
+// know 0, 3 and 7 read -1 and 1 as unknown and keep the 3 day default.
+const ONE_HOUR_STORED_VALUE = -1;
+
+export function retentionHoursToStoredValue(
+	hours: ArchivedWorkspaceRetentionHours,
+): number {
+	return hours === 1 ? ONE_HOUR_STORED_VALUE : hours / 24;
+}
+
+export function storedValueToRetentionHours(
+	stored: number | null | undefined,
+): ArchivedWorkspaceRetentionHours {
+	if (stored === ONE_HOUR_STORED_VALUE) return 1;
+	if (stored === null || stored === undefined) {
+		return DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
+	}
+	return (
+		ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS.find(
+			(hours) => hours === stored * 24,
+		) ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS
+	);
+}
+
+export function readStoredRetention(db: HostDb) {
+	return db
 		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
 		.from(hostSettings)
 		.where(eq(hostSettings.id, 1))
 		.get()?.days;
+}
+
+export function getArchivedWorkspaceRetentionHours(db: HostDb) {
+	return storedValueToRetentionHours(readStoredRetention(db));
+}
+
+export function listArchiveDefaults(db: HostDb) {
+	return db
+		.select({
+			id: workspaces.id,
+			archivedAt: workspaces.archivedAt,
+			hours: workspaceArchiveDefaults.retentionHours,
+		})
+		.from(workspaces)
+		.leftJoin(projects, eq(projects.id, workspaces.projectId))
+		.leftJoin(
+			workspaceArchiveDefaults,
+			and(
+				eq(workspaceArchiveDefaults.workspaceId, workspaces.id),
+				eq(workspaceArchiveDefaults.archivedAt, workspaces.archivedAt),
+			),
+		)
+		.where(and(userArchived, isNull(projects.deletedAt)))
+		.all()
+		.map((row) => ({ ...row, hours: row.hours ?? PREVIOUS_DEFAULT_HOURS }));
+}
+
+// An older desktop must never promise more time to restore than the host allows.
+export function legacyRetentionDays(
+	hours: ArchivedWorkspaceRetentionHours,
+): ArchivedWorkspaceRetentionDays {
+	if (hours === 168) return 7;
+	if (hours === 72) return 3;
+	return 0;
+}
+
+/** A retention of an hour or less is checked every tick, longer ones hourly. */
+export function isArchivedWorkspaceCleanupDue({
+	now,
+	lastRunAt,
+	retentionHours,
+}: {
+	now: number;
+	lastRunAt: number;
+	retentionHours: number;
+}): boolean {
 	return (
-		ARCHIVED_WORKSPACE_RETENTION_OPTIONS.find((days) => days === stored) ??
-		DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS
+		retentionHours <= 1 ||
+		now - lastRunAt >= ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS
 	);
 }
 
@@ -40,15 +122,18 @@ interface ArchivedRow {
 }
 
 export function selectExpiredArchivedWorkspaces(
-	rows: { id: string; archivedAt: number | null }[],
+	rows: { id: string; archivedAt: number | null; hours?: number }[],
 	now: number,
-	retentionDays: number = DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
+	retentionHours: number | null = null,
 ): ArchivedRow[] {
-	const cutoff = now - Math.max(retentionDays * DAY_MS, ARCHIVE_STOP_GRACE_MS);
-	return rows.filter(
-		(row): row is ArchivedRow =>
-			row.archivedAt !== null && row.archivedAt <= cutoff,
-	);
+	return rows.filter((row): row is ArchivedRow => {
+		const hours =
+			retentionHours ?? row.hours ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
+		return (
+			row.archivedAt !== null &&
+			row.archivedAt <= now - Math.max(hours * HOUR_MS, ARCHIVE_STOP_GRACE_MS)
+		);
+	});
 }
 
 /**
@@ -113,18 +198,14 @@ export async function runArchivedWorkspaceCleanup(
 	if (runningHosts.has(ctx)) return 0;
 	runningHosts.add(ctx);
 	try {
-		// A soft-deleted project keeps its workspaces until the project purge.
-		const rows = ctx.db
-			.select({ id: workspaces.id, archivedAt: workspaces.archivedAt })
-			.from(workspaces)
-			.leftJoin(projects, eq(projects.id, workspaces.projectId))
-			.where(and(userArchived, isNull(projects.deletedAt)))
-			.all();
+		const stored = readStoredRetention(ctx.db);
+		const configured =
+			stored == null ? null : storedValueToRetentionHours(stored);
 		let deleted = 0;
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
-			rows,
+			listArchiveDefaults(ctx.db),
 			now,
-			getArchivedWorkspaceRetentionDays(ctx.db),
+			configured,
 		)) {
 			if (!(await prepare(ctx, id))) continue;
 			try {
@@ -134,6 +215,7 @@ export async function runArchivedWorkspaceCleanup(
 					force: false,
 					teardownMode: "best-effort",
 					expectedArchivedAt: archivedAt,
+					retentionUnchanged: () => readStoredRetention(ctx.db) === stored,
 					keepUnsavedWork: true,
 				});
 				deleted++;

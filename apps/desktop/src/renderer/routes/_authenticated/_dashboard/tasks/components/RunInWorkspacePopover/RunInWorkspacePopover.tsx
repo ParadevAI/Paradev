@@ -25,7 +25,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
 import {
-	agentChatPreset,
+	agentLaunchPreset,
 	useResolveOpenAsChat,
 } from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
@@ -329,7 +329,7 @@ export function RunInWorkspacePopover({
 		);
 		const openAsChat =
 			agentChoice !== undefined &&
-			(await resolveOpenAsChat(agentChatPreset(agentChoice)));
+			(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
 
 		const handles = tasks.map((task) =>
 			submit({

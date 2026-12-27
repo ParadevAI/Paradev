@@ -300,17 +300,18 @@ export async function POST(request: Request) {
 			// Prefer fresh fields: the portal attaches feedback after the queued webhook snapshot
 			const queued = payload.cancellationDetails ?? null;
 			const fresh = enriched.cancellationDetails;
-			blocks = formatSubscriptionCancelled({
-				...enriched,
-				cancellationDetails:
-					fresh || queued
-						? {
-								comment: fresh?.comment ?? queued?.comment,
-								feedback: fresh?.feedback ?? queued?.feedback,
-								reason: fresh?.reason ?? queued?.reason,
-							}
-						: null,
-			});
+			const cancellationDetails =
+				fresh || queued
+					? {
+							comment: fresh?.comment ?? queued?.comment,
+							feedback: fresh?.feedback ?? queued?.feedback,
+							reason: fresh?.reason ?? queued?.reason,
+						}
+					: null;
+			blocks = formatSubscriptionCancelled(
+				{ ...enriched, cancellationDetails },
+				await subscriberProfile(enriched),
+			);
 			break;
 		}
 		case "seat_added":

@@ -204,11 +204,11 @@ async function send(
 
 /**
  * OTLP/HTTP JSON logs from cloud boxes, which run customer code and so hold
- * no vendor credential, and from the API. Each batch goes to Axiom, then to
- * Sazabi; the sender hears Axiom's answer, so it retries on that alone.
+ * no vendor credential, and from the API. Each batch goes to Axiom, and the
+ * sender hears Axiom's answer.
  */
 export default {
-	async fetch(request, env, ctx): Promise<Response> {
+	async fetch(request, env): Promise<Response> {
 		assertEnv(env);
 		if (new URL(request.url).pathname !== "/v1/logs") {
 			return new Response(null, { status: 404 });
@@ -258,15 +258,6 @@ export default {
 			return new Response(null, { status: status === 429 ? 429 : 502 });
 		}
 
-		// Only after Axiom took the batch, so a sender's retry does not copy it twice.
-		ctx.waitUntil(
-			send(logsUrl(env.SAZABI_OTLP_URL), body).catch((error: unknown) => {
-				console.warn({
-					message: "[log-intake] sazabi copy failed",
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}),
-		);
 		return Response.json({});
 	},
 } satisfies ExportedHandler<LogIntakeEnv>;

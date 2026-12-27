@@ -154,3 +154,65 @@ export const StressWide: Story = {
 	decorators: [paneOf(WIDE_PANE)],
 	args: { text: STRESS },
 };
+
+export const WorkspaceScreenshots: Story = {
+	args: {
+		text: '**Before**\n\n[![Before](plans/local/before.png "Original screenshot")](https://example.com/preview)\n\n**After**\n\n![After](./plans/local/after.png)',
+	},
+	decorators: [
+		(Story) => (
+			<ChatPaneActionsProvider workspaceId="workspace">
+				<StoryTrpc
+					workspace={{
+						"filesystem.readChatImage": () =>
+							"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+					}}
+				>
+					<Story />
+				</StoryTrpc>
+			</ChatPaneActionsProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const alt of ["Before", "After"]) {
+			const image = await canvas.findByAltText(alt);
+			if (alt === "Before") {
+				await expect(image).toHaveAttribute("title", "Original screenshot");
+				await expect(image.closest("a")).toHaveAttribute(
+					"href",
+					"https://example.com/preview",
+				);
+			}
+			await waitFor(() =>
+				expect((image as HTMLImageElement).naturalWidth).toBeGreaterThan(0),
+			);
+		}
+	},
+};
+
+export const OlderHost: Story = {
+	args: { text: "![Dashboard preview](plans/local/dashboard.png)" },
+	decorators: [
+		(Story) => (
+			<ChatPaneActionsProvider workspaceId="workspace">
+				<StoryTrpc
+					workspace={{
+						"filesystem.readChatImage": () => {
+							throw new Error(
+								"No procedure found on path filesystem.readChatImage",
+							);
+						},
+					}}
+				>
+					<Story />
+				</StoryTrpc>
+			</ChatPaneActionsProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Dashboard preview")).toBeVisible();
+		await expect(canvas.queryByRole("img")).toBeNull();
+	},
+};

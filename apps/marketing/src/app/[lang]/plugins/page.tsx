@@ -76,7 +76,7 @@ export default async function PluginsPage() {
 						</p>
 						<ProductHeroActions
 							source="plugins"
-							docsPath="/mcp-server"
+							docsPath="/plugins/overview"
 							signInUrl={`${env.NEXT_PUBLIC_WEB_URL}/sign-in`}
 						/>
 						<AgentStrip />

@@ -143,6 +143,7 @@ export const ChatRowView = memo(
 				return (
 					<UserMessageBubble
 						content={(item as UserMessage).content}
+						sessionId={sessionId}
 						harness={harness}
 						hostUrl={hostUrl}
 					/>

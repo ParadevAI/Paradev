@@ -1,4 +1,5 @@
 export interface ApiAuthProvider {
+	getSessionScope?(): Promise<string | null>;
 	getHeaders(): Promise<Record<string, string>>;
 	/**
 	 * Drop any cached credentials so the next `getHeaders()` call re-derives

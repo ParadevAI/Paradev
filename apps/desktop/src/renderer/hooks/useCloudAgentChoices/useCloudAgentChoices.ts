@@ -1,7 +1,4 @@
-import {
-	resolveAgentLaunchPresetId,
-	resolveChatLaunchPresetId,
-} from "@superset/shared/agent-models";
+import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 import { useMemo } from "react";
@@ -16,7 +13,6 @@ const CLOUD_AGENT_CHOICES: AgentSelectAgent[] = HOST_AGENT_PRESETS.filter(
 	iconId: preset.presetId,
 	presetId: preset.presetId,
 	launchPresetId: resolveAgentLaunchPresetId(preset.presetId, preset.command),
-	chatPresetId: resolveChatLaunchPresetId(preset.presetId, preset.command),
 }));
 
 /**

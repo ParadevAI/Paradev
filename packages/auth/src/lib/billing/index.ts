@@ -23,6 +23,7 @@ export {
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
 	organizationPlanFromAutumn,
+	organizationWorkspaceDriveGbFromAutumn,
 } from "./autumn/plan-state";
 export {
 	syncFromStripeEvent,

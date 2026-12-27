@@ -1,5 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { COMPANY } from "@superset/shared/constants";
+import { TESTIMONIALS as MOBILE_TESTIMONIALS } from "@/app/[lang]/mobile/components/MobileTestimonials/constants";
+import { REVIEWS } from "@/app/[lang]/reviews/constants";
 import { getBlogPosts } from "@/lib/blog";
 import { getComparisonPage } from "@/lib/compare";
 
@@ -77,7 +79,7 @@ test("pricing Markdown compares the cloud rows from the catalog", async () => {
 	expect(body).toContain("### Cloud workspaces\n");
 	expect(body).toContain("| | Free | Pro | Team | Ultra | Enterprise |");
 	expect(body).toContain(
-		"| Cloud GB-hours per seat each month | No | No | 1,200 | 4,000 | Custom |\n| Cloud environments | No | No | 5 | 10 | Custom |\n| Largest machine | No | 8 vCPU · 16 GB | 16 vCPU · 32 GB | 32 vCPU · 64 GB | Custom |\n| Extra GB-hours, bought as needed | No | No | $0.06 per GB-hour | $0.06 per GB-hour | Custom |",
+		"| Cloud GB-hours per seat each month | No | No | 1,200 | 4,000 | Custom |\n| Cloud environments | No | No | 5 | 10 | Custom |\n| Largest machine | No | 8 vCPU · 16 GB | 16 vCPU · 32 GB | 32 vCPU · 64 GB | Custom |\n| Disk per workspace | No | No | 1 TB | 1 TB | Custom |\n| Extra GB-hours, bought as needed | No | No | $0.06 per GB-hour | $0.06 per GB-hour | Custom |",
 	);
 });
 
@@ -121,4 +123,22 @@ test("a translated article names its own URL and a missing one is a 404", async 
 		params: Promise.resolve({ lang: "en", path: ["compare", "no-such-page"] }),
 	});
 	expect(missing.status).toBe(404);
+});
+
+test("the reviews page lists every quote with its source", async () => {
+	const response = await GET(
+		new Request("https://superset.sh/fr/md/page/reviews"),
+		{ params: Promise.resolve({ lang: "fr", path: ["page", "reviews"] }) },
+	);
+	const body = await response.text();
+	expect(response.status).toBe(200);
+	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/fr/reviews\n`);
+	for (const review of REVIEWS) {
+		expect(body).toContain(
+			review.directMessage ? `\n${review.author}, ` : review.url,
+		);
+	}
+	for (const testimonial of MOBILE_TESTIMONIALS) {
+		expect(body).toContain(`\n${testimonial.name}, `);
+	}
 });

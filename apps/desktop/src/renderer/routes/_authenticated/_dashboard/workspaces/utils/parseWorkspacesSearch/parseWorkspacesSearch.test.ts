@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	BUILT_IN_VIEW_ALL,
+	BUILT_IN_VIEW_ARCHIVED,
 	BUILT_IN_VIEW_CLOUD,
 	EMPTY_VIEW_FILTERS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
@@ -89,5 +90,24 @@ describe("hydrateFiltersFromSearch", () => {
 		const result = hydrateFiltersFromSearch({ projects: "p2" }, saved);
 		expect(result.activeViewId).toBeUndefined();
 		expect(result.projectFilters).toEqual(["p2"]);
+	});
+
+	test("a link from the old Show archived switch opens the Archived view", () => {
+		const result = hydrateFiltersFromSearch({ archived: true }, saved);
+		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
+	});
+
+	test("the Archived view takes no filters from the link", () => {
+		const result = hydrateFiltersFromSearch(
+			{ archived: true, projects: "p1", status: "working" },
+			saved,
+		);
+		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
+		expect(result.projectFilters).toEqual([]);
+		expect(result.statusFilters).toEqual([]);
+	});
+
+	test("a status that only archived rows had is dropped", () => {
+		expect(parseStatusList("working,archived,deleted")).toEqual(["working"]);
 	});
 });

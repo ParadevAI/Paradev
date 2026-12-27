@@ -5,7 +5,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import {
-	agentChatPreset,
 	agentLaunchPreset,
 	useResolveOpenAsChat,
 } from "renderer/hooks/useResolveOpenAsChat";
@@ -60,7 +59,7 @@ export function useCreateAgentSession() {
 		try {
 			const openAsChat =
 				options.preferChat === true &&
-				(await resolveOpenAsChat(agentChatPreset(choice)));
+				(await resolveOpenAsChat(agentLaunchPreset(choice)));
 			const { workspaceId, completed } = submit({
 				hostId: machineId,
 				snapshot: {

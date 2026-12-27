@@ -15,8 +15,8 @@ import { useOpenLink } from "@/hooks/useOpenLink";
 import { getHostAuthToken, getRelayUrl } from "@/lib/host/client";
 import { ensureSandboxAccess, isSandboxHost } from "@/lib/sandbox-access";
 import {
+	createWarmTerminalWriter,
 	readWarmTerminal,
-	rememberWarmTerminal,
 } from "@/lib/terminal/warmTerminalCache";
 import type {
 	PageMessage,
@@ -144,6 +144,7 @@ export function useTerminalBridge(
 	const fontScaleRef = useRef(fontScale);
 	fontScaleRef.current = fontScale;
 
+	const [rememberWarmTerminal] = useState(createWarmTerminalWriter);
 	const handleMessage = useCallback(
 		(data: string) => {
 			let message: PageMessage;
@@ -216,7 +217,7 @@ export function useTerminalBridge(
 				onScrollChangeRef.current?.(message.atBottom);
 			}
 		},
-		[buildDialUrl, postToPage, terminalId],
+		[buildDialUrl, postToPage, terminalId, rememberWarmTerminal],
 	);
 
 	useEffect(() => {

@@ -5,6 +5,7 @@ import {
 	automationTriggers,
 	connections,
 } from "@superset/db/schema";
+import { automationActorId } from "@superset/db/utils";
 import {
 	accountToPinTo,
 	triggerKindsForConnector,
@@ -63,7 +64,7 @@ export async function pinTriggersToExistingAccount(params: {
 		.where(
 			and(
 				eq(automations.organizationId, params.organizationId),
-				eq(automations.ownerUserId, params.userId),
+				eq(automationActorId, params.userId),
 			),
 		);
 

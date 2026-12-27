@@ -2,7 +2,7 @@
 title: "Best IDE for AI Coding Agents in 2026"
 description: "The best IDEs for AI coding agents in 2026: Cursor, VS Code, Zed, JetBrains, and Devin Desktop, and when an ADE such as Paradev fits better."
 date: 2026-08-24
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - cursor
@@ -17,9 +17,12 @@ keywords:
   - ide for coding agents
   - best ai code editor
   - ai agent ide
+  - best open source ide for ai coding agents
 ---
 
 The best IDE for AI coding agents in 2026 is **Cursor** for an AI-first editing experience, **VS Code** for the broadest ecosystem, **Zed** for running external agents inside a fast editor, and **JetBrains** for deep language tooling. **Devin Desktop** is the strongest hybrid if you want a full editor and an agent command center in one product.
+
+For an open-source pick, use **Zed** as the editor, or **Paradev** (formerly Superset, MIT) if you want an app that runs many coding agents beside your editor.
 
 One catch: an IDE centers on a person editing code. If your real job is dispatching Claude Code, Codex, or another CLI agent across isolated tasks, you may need an agent development environment (ADE) alongside it.
 
@@ -36,6 +39,19 @@ This guide is published by Paradev. Facts about each IDE were checked against it
 | **Zed** | Hosting external agents in a fast editor | Zed Agent, ACP agents, terminal agents | Optional worktree per thread | Smaller extension ecosystem than VS Code |
 | **JetBrains + AI Assistant** | Language-aware navigation and refactoring | Junie, Claude Agent, Codex, Copilot, ACP | Strong review, less worktree-centered | Heavier IDE and product-specific licensing |
 | **Devin Desktop** | Full IDE plus local and cloud agent management | Devin and ACP agents | Local and cloud agent workflows | New product direction after the Windsurf rename |
+
+## What is the best open-source IDE for AI coding agents?
+
+Zed is the best open-source editor for AI coding agents, and Paradev is an open-source (MIT) workspace that runs many agents in parallel next to the editor you already use. Pick by the job: Zed when you type the code and an agent helps, Paradev when agents such as Claude Code and Codex do most of the typing and you review the diffs.
+
+| Open-source option | What it is | License | Agents it runs | Platforms |
+|---|---|---|---|---|
+| **Zed** | Code editor | [GPL-3.0-or-later, Apache-2.0 parts](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) | Zed Agent, ACP agents such as Claude and Codex, terminal agents | macOS, Windows, Linux |
+| **Paradev** | Workspace for parallel agents, with a diff and file editor | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | Claude Code, Codex, OpenCode, and other CLI agents, each task in its own Git worktree | macOS, experimental Linux; iPhone, iPad, Android |
+| **Cline** | Agent inside VS Code | [Apache-2.0](https://github.com/cline/cline/blob/main/LICENSE) | Cline, with your own model keys | Where VS Code runs |
+| **Code - OSS** | The source VS Code is built from | [MIT](https://github.com/microsoft/vscode/blob/main/LICENSE.txt) | Depends on the extensions you add | macOS, Windows, Linux |
+
+VS Code itself is a Microsoft distribution of Code - OSS under a [Microsoft product license](https://github.com/microsoft/vscode#readme), so the app you download is not the MIT build. Cursor and Devin Desktop are proprietary. Licenses were read in each repository on December 25, 2026. For more open-source apps that run Claude Code, see [the best open-source app for Claude Code](/compare/best-open-source-app-for-claude-code).
 
 ## What Makes an IDE Good for Agents?
 
@@ -141,6 +157,10 @@ For the broader category map, see [Best Agentic IDE in 2026](/compare/best-agent
 ### What is the best IDE for AI coding agents?
 
 Cursor is the best AI-first editor. VS Code is best for ecosystem breadth, Zed for external agents, and JetBrains for deep language tooling. For many parallel CLI agents, pair one of them with an ADE such as Paradev.
+
+### Is there an open-source IDE for AI coding agents?
+
+Yes. Zed is an open-source editor (GPL-3.0-or-later) that runs its own agent and external agents such as Claude and Codex. Paradev is an open-source (MIT) workspace that runs many CLI agents in parallel, each in its own Git worktree, and opens any task in your editor.
 
 ### Is Cursor better than VS Code for AI coding?
 

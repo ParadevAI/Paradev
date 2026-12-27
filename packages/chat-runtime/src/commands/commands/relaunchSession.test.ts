@@ -139,7 +139,138 @@ describe("relaunching a chat's agent", () => {
 		await runtime.dispose();
 	});
 
-	test("a queued prompt waits for the next agent when the new one does not start", async () => {
+	test.each([
+		true,
+		false,
+	])("a concurrent continuation adopts work after shutdown, queued=%s", async (queued) => {
+		const { runtime, sessionId, launches } = startChat([REFUSED], [COMPLETED]);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		if (queued) live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		expect(await relaunch).toBe(true);
+		await idle(runtime, sessionId);
+		expect(launches).toHaveLength(2);
+		expect(launches[1]?.agent.prompted).toEqual([
+			text(queued ? "second" : CONTINUE_PROMPT),
+		]);
+		await runtime.dispose();
+	});
+
+	test("a new prompt cannot overtake paused work during a concurrent reopen", async () => {
+		const { runtime, sessionId, launches } = startChat(
+			[REFUSED],
+			[COMPLETED, COMPLETED],
+		);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		const third = runtime.live
+			.require(sessionId)
+			.prompt(text("third"), randomUUID());
+		expect(launches[1]?.agent.prompted).toEqual([]);
+		expect(third.queued).toBe(true);
+		await relaunch;
+		await waitFor(() => launches[1]?.agent.prompted.length === 2);
+		expect(launches[1]?.agent.prompted).toEqual([
+			text("second"),
+			text("third"),
+		]);
+		await runtime.dispose();
+	});
+
+	test("Send now waits for the old agent to finish shutdown", async () => {
+		const { runtime, sessionId, launches } = startChat(
+			[REFUSED],
+			[COMPLETED, COMPLETED],
+		);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		const successor = runtime.live.require(sessionId);
+		const third = successor.prompt(text("third"), randomUUID());
+		successor.steerQueued(third.itemId);
+		expect(launches[1]?.agent.prompted).toEqual([]);
+		await relaunch;
+		await waitFor(() => launches[1]?.agent.prompted.length === 2);
+		expect(launches[1]?.agent.prompted).toEqual([
+			text("third"),
+			text("second"),
+		]);
+		await runtime.dispose();
+	});
+
+	test("a synchronous delivery failure after shutdown ends the replacement", async () => {
+		const { runtime, sessionId, launches } = startChat(
+			[REFUSED],
+			[COMPLETED],
+			[COMPLETED],
+		);
+		await idle(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		live.prompt(text("second"), randomUUID());
+		await limited(runtime, sessionId);
+		const prior = launches[0]?.agent;
+		if (!prior) throw new Error("No first agent");
+		const dispose = prior.dispose.bind(prior);
+		const { promise, resolve } = Promise.withResolvers<void>();
+		prior.dispose = async () => {
+			await promise;
+			await dispose();
+		};
+		const relaunch = runtime.commands.relaunchSession(sessionId);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		const next = launches[1]?.agent;
+		if (!next) throw new Error("No replacement");
+		next.prompt = () => {
+			throw new Error("prompt rejected");
+		};
+		await runtime.live.require(sessionId).whenStarted();
+		resolve();
+		await relaunch;
+		await waitFor(() => state(runtime, sessionId)?.status === "dead");
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "agent-1",
+		});
+		await waitFor(() => launches[2]?.agent.prompted.length === 1);
+		expect(launches[2]?.agent.prompted).toEqual([text("second")]);
+		await runtime.dispose();
+	});
+
+	test.each([
+		undefined,
+		"router:studio",
+	])("a queued prompt retains its launch choice after startup fails, account=%s", async (accountKey) => {
 		const { runtime, sessionId, launches } = startChat(
 			[REFUSED],
 			DIES_AT_START,
@@ -151,7 +282,10 @@ describe("relaunching a chat's agent", () => {
 		live.prompt(text("second"), randomUUID());
 		await limited(runtime, sessionId);
 
-		expect(await runtime.commands.relaunchSession(sessionId)).toBe(true);
+		expect(await runtime.commands.relaunchSession(sessionId, accountKey)).toBe(
+			true,
+		);
+		expect(await runtime.live.require(sessionId).whenStarted()).toBe(false);
 		await waitFor(() => state(runtime, sessionId)?.status === "dead");
 		runtime.commands.continueSession({
 			sessionId,
@@ -161,6 +295,8 @@ describe("relaunching a chat's agent", () => {
 		await waitFor(() => launches[2]?.agent.prompted.length === 1);
 
 		expect(launches[2]?.agent.prompted).toEqual([text("second")]);
+		expect(launches[1]?.options.relaunchAccountKey).toBe(accountKey);
+		expect(launches[2]?.options.relaunchAccountKey).toBe(accountKey);
 		await runtime.dispose();
 	});
 

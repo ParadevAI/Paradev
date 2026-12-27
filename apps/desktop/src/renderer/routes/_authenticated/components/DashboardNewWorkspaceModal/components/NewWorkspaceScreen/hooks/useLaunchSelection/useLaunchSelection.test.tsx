@@ -14,11 +14,7 @@ import {
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { V2_AGENT_CONFIGS_QUERY_KEY } from "renderer/hooks/useAgentConfigs";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import {
-	chatPresetIdOf,
-	effectiveLaunchPresetIdOf,
-	launchPresetIdOf,
-} from "../../utils/launchPresetIdOf";
+import { launchPresetIdOf } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/hooks/useLaunchModelCatalogs";
 import { useLaunchSelection } from "./useLaunchSelection";
 
 (
@@ -47,8 +43,8 @@ function makeAgentConfig(
 const CUSTOM_CLAUDE = makeAgentConfig({
 	id: "00000000-0000-0000-0000-0000000000c1",
 	presetId: "custom",
-	label: "Claude (settings)",
-	command: "claude --settings ~/.config/commandclaude/settings.json",
+	label: "Claude (work)",
+	command: "claude",
 	order: 0,
 });
 
@@ -64,7 +60,7 @@ const CUSTOM_CODEX_WIN = makeAgentConfig({
 	id: "00000000-0000-0000-0000-0000000000c3",
 	presetId: "custom",
 	label: "Codex (win)",
-	command: "C:\\Tools\\CODEX.EXE --profile work",
+	command: "C:\\Tools\\CODEX.EXE",
 	order: 2,
 });
 
@@ -74,6 +70,15 @@ const CUSTOM_AIDER = makeAgentConfig({
 	label: "Aider",
 	command: "aider",
 	order: 3,
+});
+
+const CUSTOM_CLAUDE_WITH_ARGS = makeAgentConfig({
+	id: "00000000-0000-0000-0000-0000000000c5",
+	presetId: "custom",
+	label: "Claude (settings)",
+	command: "claude",
+	args: ["--settings", "/tmp/settings.json"],
+	order: 4,
 });
 
 function createWrapper({
@@ -153,6 +158,7 @@ describe("useLaunchSelection", () => {
 				CUSTOM_CODEX,
 				CUSTOM_CODEX_WIN,
 				CUSTOM_AIDER,
+				CUSTOM_CLAUDE_WITH_ARGS,
 			],
 			cachedCatalogs: {
 				[CUSTOM_CLAUDE.id]: {
@@ -166,16 +172,17 @@ describe("useLaunchSelection", () => {
 		const { result } = renderHook(
 			() => {
 				const { agents } = useAgentChoices(HOST_URL);
-				const acpChatEnabled = useAcpChatEnabled();
+				const customAgentsChat = useAcpChatEnabled();
 				const settled = useAcpChatSettled();
 				const selected = agents.find((agent) => agent.id === CUSTOM_CLAUDE.id);
 				const selection = useLaunchSelection({
 					agents,
 					selectedAgent: CUSTOM_CLAUDE.id,
 					selectedPresetId: selected
-						? effectiveLaunchPresetIdOf(selected, acpChatEnabled)
+						? launchPresetIdOf(selected, customAgentsChat)
 						: null,
 					hostUrl: HOST_URL,
+					customAgentsChat,
 				});
 				return { settled, selected, ...selection };
 			},
@@ -191,13 +198,15 @@ describe("useLaunchSelection", () => {
 		expect(
 			acpStartModes(
 				result.current.selected
-					? chatPresetIdOf(result.current.selected)
+					? launchPresetIdOf(result.current.selected, true)
 					: null,
 			),
 		).toBeDefined();
-		expect(result.current.catalogs[CUSTOM_CLAUDE.id]).toBeDefined();
+		const keyOf = (id: string) =>
+			result.current.choices.find((choice) => choice.presetId === id)
+				?.catalogKey;
 		expect(
-			JSON.parse(result.current.catalogs[CUSTOM_CLAUDE.id]?.key ?? "[]"),
+			JSON.parse(keyOf(CUSTOM_CLAUDE.id) ?? "[]"),
 		).toEqual([
 			"agent-model-catalog",
 			HOST_URL,
@@ -207,9 +216,10 @@ describe("useLaunchSelection", () => {
 			null,
 			null,
 		]);
-		expect(result.current.catalogs[CUSTOM_CODEX.id]).toBeDefined();
-		expect(result.current.catalogs[CUSTOM_CODEX_WIN.id]).toBeDefined();
-		expect(result.current.catalogs[CUSTOM_AIDER.id]).toBeUndefined();
+		expect(keyOf(CUSTOM_CODEX.id)).toBeDefined();
+		expect(keyOf(CUSTOM_CODEX_WIN.id)).toBeDefined();
+		expect(keyOf(CUSTOM_AIDER.id)).toBeUndefined();
+		expect(keyOf(CUSTOM_CLAUDE_WITH_ARGS.id)).toBeUndefined();
 		expect(result.current.selection.models?.map((m) => m.id)).toEqual([
 			"claude-opus-4-6",
 			"claude-sonnet-4-6",
@@ -226,16 +236,17 @@ describe("useLaunchSelection", () => {
 		const { result } = renderHook(
 			() => {
 				const { agents } = useAgentChoices(HOST_URL);
-				const acpChatEnabled = useAcpChatEnabled();
+				const customAgentsChat = useAcpChatEnabled();
 				const settled = useAcpChatSettled();
 				const selected = agents.find((agent) => agent.id === CUSTOM_CLAUDE.id);
 				const selection = useLaunchSelection({
 					agents,
 					selectedAgent: CUSTOM_CLAUDE.id,
 					selectedPresetId: selected
-						? effectiveLaunchPresetIdOf(selected, acpChatEnabled)
+						? launchPresetIdOf(selected, customAgentsChat)
 						: null,
 					hostUrl: HOST_URL,
+					customAgentsChat,
 				});
 				return { settled, selected, ...selection };
 			},
@@ -251,7 +262,49 @@ describe("useLaunchSelection", () => {
 				? launchPresetIdOf(result.current.selected)
 				: null,
 		).toBe("custom");
-		expect(result.current.catalogs[CUSTOM_CLAUDE.id]).toBeUndefined();
+		expect(result.current.choices[0]?.models).toEqual([]);
+		expect(result.current.selection.models).toBeUndefined();
+		expect(result.current.launchModel).toBeNull();
+	});
+
+	test("keeps custom claude agents on the terminal path when the host takes no chat mode for them", async () => {
+		const { wrapper } = createWrapper({
+			experimentalChat: true,
+			agentConfigs: [CUSTOM_CLAUDE],
+		});
+
+		const { result } = renderHook(
+			() => {
+				const { agents } = useAgentChoices(HOST_URL);
+				const acpChatEnabled = useAcpChatEnabled();
+				const customAgentsChat = false;
+				const settled = useAcpChatSettled();
+				const selected = agents.find((agent) => agent.id === CUSTOM_CLAUDE.id);
+				const selection = useLaunchSelection({
+					agents,
+					selectedAgent: CUSTOM_CLAUDE.id,
+					selectedPresetId: selected
+						? launchPresetIdOf(selected, customAgentsChat)
+						: null,
+					hostUrl: HOST_URL,
+					customAgentsChat,
+				});
+				return { acpChatEnabled, settled, selected, ...selection };
+			},
+			{ wrapper },
+		);
+
+		await waitFor(() => {
+			expect(result.current.settled).toBe(true);
+		});
+
+		expect(result.current.acpChatEnabled).toBe(true);
+		expect(
+			result.current.selected
+				? launchPresetIdOf(result.current.selected)
+				: null,
+		).toBe("custom");
+		expect(result.current.choices[0]?.models).toEqual([]);
 		expect(result.current.selection.models).toBeUndefined();
 		expect(result.current.launchModel).toBeNull();
 	});

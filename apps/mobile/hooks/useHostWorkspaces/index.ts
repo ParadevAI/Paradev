@@ -1,5 +1,6 @@
 export {
 	ownWorkspaceRefetchInterval,
+	removeCachedWorkspace,
 	shareEqualRows,
 } from "./hostWorkspacesQuery";
 export {

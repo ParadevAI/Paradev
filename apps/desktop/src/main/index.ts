@@ -42,6 +42,7 @@ import {
 	DEFAULT_CONFIRM_ON_QUIT,
 	REGISTERED_PROTOCOL_SCHEMES,
 } from "shared/constants";
+import { WORKSPACE_VIDEO_SCHEME } from "shared/workspace-video";
 import { sweepDevAppProfiles } from "./dev-app-profile-sweep";
 import { registerTelemetryIpc } from "./lib/analytics";
 import { getAppDisplayName } from "./lib/app-display-name";
@@ -93,6 +94,7 @@ import { runQuitCleanup } from "./lib/quit-sequence";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
 import { initSentry } from "./lib/sentry";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
+import { syncCustomSystemSound } from "./lib/system-notification-sounds";
 import { stopMigratedV1SessionsOnBoot } from "./lib/terminal";
 import { readMigratedV1WorkspaceIds } from "./lib/terminal/stop-v1-sessions/migrated-v1-workspaces";
 import {
@@ -101,6 +103,7 @@ import {
 } from "./lib/terminal-host/client";
 import { disposeTray, initTray } from "./lib/tray";
 import { getFocusedOrLastWindow } from "./lib/window-registry/window-registry";
+import { registerWorkspaceVideos } from "./lib/workspace-video-protocol";
 import { sweepNetworkLogs } from "./network-logger-sweep";
 import {
 	createPlatformWindow,
@@ -455,6 +458,10 @@ app.commandLine.appendSwitch(
 
 protocol.registerSchemesAsPrivileged([
 	{
+		scheme: WORKSPACE_VIDEO_SCHEME,
+		privileges: { standard: true, secure: true, stream: true },
+	},
+	{
 		scheme: "superset-icon",
 		privileges: {
 			standard: true,
@@ -607,6 +614,7 @@ if (!gotTheLock) {
 			console.error("[main] Failed to start browser bridge:", error);
 		}
 		const appSession = session.fromPartition(APP_PARTITION);
+		registerWorkspaceVideos(ipcMain, appSession);
 		const paneCookiesMarkerPath = path.join(
 			app.getPath("userData"),
 			"pane-cookies-copied",
@@ -679,6 +687,9 @@ if (!gotTheLock) {
 		);
 		void adoptDesktopInstalls().catch((error) =>
 			console.error("[main] Failed to move the desktop's plugin list:", error),
+		);
+		void syncCustomSystemSound().catch((error) =>
+			console.error("[main] Failed to install the custom ringtone:", error),
 		);
 		try {
 			installBundledCliShim();

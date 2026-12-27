@@ -4,7 +4,6 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
-	getAgentModelSupport,
 	getAgentModeSupport,
 	modelTraitsOf,
 	pickModelVariant,
@@ -12,7 +11,10 @@ import {
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
+import {
+	hostLaunchesChatWithEffort,
+	hostTakesCustomAgentChatMode,
+} from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
 import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
@@ -39,6 +41,7 @@ import { usePresetChoice } from "renderer/hooks/usePresetChoice";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { track } from "renderer/lib/analytics";
+import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
@@ -47,15 +50,22 @@ import {
 	type AgentSwitcher,
 	ModelPicker,
 } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";
+import { launchPresetIdOf } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/hooks/useLaunchModelCatalogs";
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import {
+	CloudOnboardingModal,
+	type CloudOnboardingScreen,
+} from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
+import { useCloudOnboardingGate } from "renderer/routes/_authenticated/hooks/useCloudOnboardingGate";
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
 import {
 	ENVIRONMENT_SETUP_PROMPT,
 	environmentSetupAgentPrompt,
@@ -87,13 +97,11 @@ import {
 	MODE_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
-import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
 import { CloudSetupHint } from "./components/CloudSetupHint";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
-import { useCloudOnboardingGate } from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -107,11 +115,6 @@ import {
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 } from "./utils/launchConfigOptions";
-import {
-	chatPresetIdOf,
-	effectiveLaunchPresetIdOf,
-	launchPresetIdOf,
-} from "./utils/launchPresetIdOf";
 import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
@@ -165,6 +168,8 @@ export function NewWorkspaceScreen({
 	const { activeHostUrl, machineId } = hostService;
 	const relayUrl = useRelayUrl();
 	const activeOrganizationId = useActiveOrganizationId();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user?.id ?? null;
 
 	const setLastProjectId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectId,
@@ -175,8 +180,27 @@ export function NewWorkspaceScreen({
 	const setLastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastHostId,
 	);
+	const firstTask = useCloudOnboardingStore((s) => s.firstTask);
+	const clearFirstTask = useCloudOnboardingStore((s) => s.clearFirstTask);
+	const ownFirstTask =
+		firstTask?.userId === userId &&
+		firstTask.organizationId === activeOrganizationId
+			? firstTask
+			: null;
+	const firstTaskFromOnboarding = ownFirstTask !== null;
+	const dropFirstTask = useCallback(() => {
+		if (ownFirstTask) clearFirstTask(ownFirstTask);
+	}, [ownFirstTask, clearFirstTask]);
+	const handleSelectHostId = useCallback(
+		(next: string | null) => {
+			if (next !== CLOUD_HOST_ID) dropFirstTask();
+			setLastHostId(next);
+		},
+		[setLastHostId, dropFirstTask],
+	);
 	const hostId = resolveLaunchHost({
-		intentHostId: preSelectedHostId,
+		intentHostId:
+			preSelectedHostId ?? (firstTaskFromOnboarding ? CLOUD_HOST_ID : null),
 		savedHostId: lastHostId,
 		machineId,
 	});
@@ -190,7 +214,7 @@ export function NewWorkspaceScreen({
 	useConsumeHostIntent({
 		isOpen,
 		intentHostId: preSelectedHostId,
-		saveHost: setLastHostId,
+		saveHost: handleSelectHostId,
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
@@ -395,10 +419,15 @@ export function NewWorkspaceScreen({
 	const onboarding = useCloudOnboardingGate({
 		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
-		hasEnvironment: environmentsQuery.isSuccess
-			? environmentsQuery.data.length > 0
-			: undefined,
 	});
+	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
+	const handleOnboardingStepShown = useCallback(
+		(step: CloudOnboardingScreen) => {
+			if (step === "github") setOnboardingShowedGitHub(true);
+			onboarding.stepShown(step);
+		},
+		[onboarding.stepShown],
+	);
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const [heldSend, setHeldSend] = useState<{
 		fromOnboarding: boolean;
@@ -408,6 +437,7 @@ export function NewWorkspaceScreen({
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
 	const [dialogSendsDraft, setDialogSendsDraft] = useState(false);
+	const [dialogFromOnboarding, setDialogFromOnboarding] = useState(false);
 	const [pendingSetup, setPendingSetup] =
 		useState<PendingEnvironmentSetup | null>(null);
 	const needsEnvironment =
@@ -494,10 +524,6 @@ export function NewWorkspaceScreen({
 		),
 	);
 
-	const handleSelectHostId = useCallback(
-		(next: string | null) => setLastHostId(next),
-		[setLastHostId],
-	);
 	const handleSelectProject = useCallback(
 		(selectedProjectId: string | null) => {
 			const target = isCloudHost ? "cloud" : "device";
@@ -608,43 +634,32 @@ export function NewWorkspaceScreen({
 	const selectedAgent =
 		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
-	const selectedAgentConfig = useMemo(
-		() =>
-			agentConfigs.find((candidate) => candidate.id === selectedAgent) ?? null,
-		[agentConfigs, selectedAgent],
-	);
 	const acpChatEnabled = useAcpChatEnabled();
-	const selectedLaunchPresetId = selectedAgentConfig
-		? launchPresetIdOf(selectedAgentConfig)
-		: null;
-	const selectedChatPresetId = selectedAgentConfig
-		? chatPresetIdOf(selectedAgentConfig)
-		: null;
-	const selectedPresetId = selectedAgentConfig
-		? effectiveLaunchPresetIdOf(selectedAgentConfig, acpChatEnabled)
-		: null;
-	const {
-		catalogs,
-		selection,
-		setModel,
-		setEffort,
-		launchModel,
-		launchEffort,
-	} = useLaunchSelection({
-		agents: agentConfigs,
-		selectedAgent,
-		selectedPresetId,
-		hostUrl: launchHostUrl,
-		projectId: isCloudHost ? undefined : (projectId ?? undefined),
-	});
-	const modeSupport = selectedLaunchPresetId
-		? getAgentModeSupport(selectedLaunchPresetId)
+	// A chat starts with full access unless a mode is picked, so a custom agent
+	// opens in one only where its modes can be offered.
+	const customAgentsChat =
+		acpChatEnabled && hostTakesCustomAgentChatMode(launchHostInfo.data?.version);
+	const selectedPresetId = useMemo(() => {
+		const agent = agentConfigs.find(
+			(candidate) => candidate.id === selectedAgent,
+		);
+		return agent ? launchPresetIdOf(agent, customAgentsChat) : null;
+	}, [agentConfigs, selectedAgent, customAgentsChat]);
+	const { choices, selection, setModel, setEffort, launchModel, launchEffort } =
+		useLaunchSelection({
+			agents: agentConfigs,
+			selectedAgent,
+			selectedPresetId,
+			hostUrl: launchHostUrl,
+			projectId: isCloudHost ? undefined : (projectId ?? undefined),
+			customAgentsChat,
+		});
+	const modeSupport = selectedPresetId
+		? getAgentModeSupport(selectedPresetId)
 		: undefined;
-	const chatModesSupported = selectedLaunchPresetId === selectedChatPresetId;
-	const startModes =
-		acpChatEnabled && chatModesSupported
-			? acpStartModes(selectedChatPresetId)
-			: undefined;
+	const startModes = acpChatEnabled
+		? acpStartModes(selectedPresetId)
+		: undefined;
 	const pickerModes = useMemo(
 		() =>
 			startModes?.modes ??
@@ -724,20 +739,7 @@ export function NewWorkspaceScreen({
 		if (selectedAgent === "none") return undefined;
 		return {
 			currentPresetId: selectedAgent,
-			agents: agentConfigs.map((agent) => ({
-				presetId: agent.id,
-				iconId: agent.iconId ?? agent.presetId,
-				label: agent.label,
-				loading: catalogs[agent.id]?.loading,
-				onLoad: catalogs[agent.id]?.load,
-				catalogKey: catalogs[agent.id]?.key,
-				models: (
-					catalogs[agent.id]?.models ??
-					getAgentModelSupport(effectiveLaunchPresetIdOf(agent, acpChatEnabled))
-						?.models ??
-					[]
-				).map((entry) => ({ ...entry })),
-			})),
+			agents: choices,
 			onSwitch: (agentId, model) => {
 				pendingSwitchModel.current = {
 					agent: agentId,
@@ -747,14 +749,7 @@ export function NewWorkspaceScreen({
 				if (isCloudHost) setPickedUnderCloud(true);
 			},
 		};
-	}, [
-		selectedAgent,
-		setSelectedAgent,
-		agentConfigs,
-		catalogs,
-		isCloudHost,
-		acpChatEnabled,
-	]);
+	}, [selectedAgent, setSelectedAgent, choices, isCloudHost]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -806,7 +801,7 @@ export function NewWorkspaceScreen({
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
 		selectedAgent,
-		selectedChatPresetId,
+		selectedPresetId,
 		launchModel,
 		launchEffort,
 		modeForLaunch,
@@ -891,7 +886,7 @@ export function NewWorkspaceScreen({
 		async ({
 			cloudPrompt,
 			ignoreDraft,
-			fromOnboarding = false,
+			fromOnboarding = firstTaskFromOnboarding && isCloudHost,
 		}: {
 			cloudPrompt: (typed: string, environmentUrl: string) => string;
 			ignoreDraft: boolean;
@@ -900,6 +895,7 @@ export function NewWorkspaceScreen({
 			if (!setupPlan || setupInFlightRef.current) return;
 			if (setupPlan.kind === "dialog") {
 				setDialogSendsDraft(!ignoreDraft);
+				setDialogFromOnboarding(fromOnboarding);
 				setIsCreatingEnvironment(true);
 				return;
 			}
@@ -936,7 +932,10 @@ export function NewWorkspaceScreen({
 					ignoreDraft,
 					fromOnboarding,
 				});
-				if (started) setPendingSetup(null);
+				if (started) {
+					setPendingSetup(null);
+					if (fromOnboarding) dropFirstTask();
+				}
 			} catch (error) {
 				toast.error(
 					errorMessage(error, t({ message: "Could not create environment" })),
@@ -968,12 +967,15 @@ export function NewWorkspaceScreen({
 			closeModal,
 			navigate,
 			t,
+			firstTaskFromOnboarding,
+			isCloudHost,
+			dropFirstTask,
 		],
 	);
 
 	const isStarting = isCreating || isCreatingProjectEnvironment;
 	const handleSubmit = useCallback(
-		({ fromOnboarding = false } = {}) => {
+		({ fromOnboarding = firstTaskFromOnboarding && isCloudHost } = {}) => {
 			if (isStarting) return;
 			if (needsSetup) {
 				handleGoToSetup();
@@ -1023,7 +1025,9 @@ export function NewWorkspaceScreen({
 				});
 				return;
 			}
-			void createWorkspace({ fromOnboarding });
+			void createWorkspace({ fromOnboarding }).then((started) => {
+				if (started && fromOnboarding) dropFirstTask();
+			});
 		},
 		[
 			activeHostUrl,
@@ -1046,6 +1050,8 @@ export function NewWorkspaceScreen({
 			selectedAgent,
 			submitBlocker,
 			t,
+			firstTaskFromOnboarding,
+			dropFirstTask,
 		],
 	);
 
@@ -1103,23 +1109,8 @@ export function NewWorkspaceScreen({
 					onboarding.finish();
 					setSendAfterOnboarding(true);
 				}}
-				onRunOnThisComputer={(step) => {
-					onboarding.cancel(step);
-					handleSelectHostId(machineId);
-					toast(
-						t({
-							message:
-								"Switched to this computer. Press send to run your prompt here.",
-						}),
-					);
-				}}
-				onUseAgent={(agentId) => {
-					setSelectedAgent(agentId);
-					setPickedUnderCloud(true);
-					onboarding.finish();
-					setSendAfterOnboarding(true);
-				}}
 				onStepDone={onboarding.stepDone}
+				onStepShown={handleOnboardingStepShown}
 				organizationId={activeOrganizationId}
 				steps={onboarding.steps}
 			/>
@@ -1231,7 +1222,10 @@ export function NewWorkspaceScreen({
 					other={cloudSelection.other}
 					projectName={isSession ? undefined : selectedProject?.name}
 					onSelectEnvironment={handleSelectEnvironment}
-					onCreateEnvironment={() => setIsCreatingEnvironment(true)}
+					onCreateEnvironment={() => {
+						setDialogFromOnboarding(firstTaskFromOnboarding);
+						setIsCreatingEnvironment(true);
+					}}
 					onManageEnvironments={() => {
 						closeModal();
 						void navigate({ to: "/settings/environments" });
@@ -1250,10 +1244,21 @@ export function NewWorkspaceScreen({
 				<CreateEnvironmentFlow
 					onOpenChange={(open) => {
 						setIsCreatingEnvironment(open);
-						if (!open) setDialogSendsDraft(false);
+						if (!open) {
+							setDialogSendsDraft(false);
+							setDialogFromOnboarding(false);
+						}
 					}}
 					agent={selectedAgent !== "none" ? selectedAgent : undefined}
-					onStarted={dialogSendsDraft ? closeAndResetDraft : closeModal}
+					onStarted={() => {
+						if (dialogFromOnboarding) dropFirstTask();
+						(dialogSendsDraft ? closeAndResetDraft : closeModal)();
+					}}
+					fromOnboarding={dialogFromOnboarding}
+					githubStepPassed={
+						dialogFromOnboarding &&
+						(onboardingShowedGitHub || ownFirstTask?.showedGitHub === true)
+					}
 					setupPrompt={
 						dialogSendsDraft && !isPromptEmpty
 							? (environmentUrl) =>

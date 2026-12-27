@@ -26,6 +26,14 @@ const TABLE: [TurnFailureSignal, TurnFailureKind][] = [
 		},
 		"auth",
 	],
+	[
+		{
+			message:
+				"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
+			code: -32603,
+		},
+		"session_lost",
+	],
 	[{ message: "Session not found", code: -32002 }, "session_lost"],
 	[{ message: "No conversation found with session ID abc" }, "session_lost"],
 	[

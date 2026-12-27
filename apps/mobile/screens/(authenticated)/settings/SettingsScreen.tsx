@@ -31,7 +31,7 @@ import { ListRow } from "@/screens/(authenticated)/components/ListRow";
 import { ListRowValue } from "@/screens/(authenticated)/components/ListRowValue";
 import { OrganizationAvatar } from "@/screens/(authenticated)/components/OrganizationAvatar";
 import {
-	USER_SETTINGS_QUERY_KEY,
+	updateCachedUserSettings,
 	useAcpChatEnabled,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
@@ -66,12 +66,13 @@ export function SettingsScreen() {
 	const { signOut, isSigningOut } = useSignOut();
 	const { deleteAccount, isDeleting } = useDeleteAccount();
 	const github = useGithubConnection();
+	const userId = session?.user.id;
 	const savedAcpChatEnabled = useAcpChatEnabled();
 	const updateChatSetting = useMutation({
 		mutationFn: (enabled: boolean) =>
 			apiClient.userSettings.update.mutate({ experimentalChat: enabled }),
 		onSuccess: (settings, enabled) => {
-			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings);
+			if (!updateCachedUserSettings(queryClient, userId, settings)) return;
 			posthog.capture("chat_mode_toggled", {
 				enabled,
 				surface: "settings",
@@ -89,7 +90,7 @@ export function SettingsScreen() {
 		mutationFn: (chatSendMode: ChatSendMode) =>
 			apiClient.userSettings.update.mutate({ chatSendMode }),
 		onSuccess: (settings) =>
-			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings),
+			updateCachedUserSettings(queryClient, userId, settings),
 		onError: () =>
 			Alert.alert(t({ message: "Couldn't update the follow-up setting" })),
 	});

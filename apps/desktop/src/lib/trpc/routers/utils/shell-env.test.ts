@@ -6,6 +6,7 @@ import {
 	getProcessEnvWithShellEnv,
 	getProcessEnvWithShellPath,
 	getShellEnvironment,
+	getToolEnv,
 } from "./shell-env";
 
 describe("shell env merging", () => {
@@ -68,6 +69,26 @@ describe("getProcessEnvWithShellPath preserves user git env vars", () => {
 		expect(env.GIT_EDITOR).toBe("vim");
 		expect(env.PAGER).toBe("less");
 		expect(env.GIT_PAGER).toBe("less");
+	});
+});
+
+describe("getToolEnv", () => {
+	test("finds tools on the login-shell PATH when the app starts with the Dock's PATH", async () => {
+		const readShell = spyOn(shell, "shellEnv").mockResolvedValue({
+			PATH: "/Users/me/.nix-profile/bin:/usr/bin:/bin",
+		});
+		clearShellEnvCache();
+
+		try {
+			const entries = (
+				await getToolEnv({ PATH: "/usr/bin:/bin:/usr/sbin:/sbin" })
+			).PATH?.split(":");
+			expect(entries).toContain("/Users/me/.nix-profile/bin");
+			expect(entries?.at(-1)).toEndWith("/tools/bin");
+		} finally {
+			readShell.mockRestore();
+			clearShellEnvCache();
+		}
 	});
 });
 

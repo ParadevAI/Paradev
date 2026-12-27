@@ -1,5 +1,6 @@
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
+import { navigationQueryOptions } from "@/hooks/navigationQueryOptions";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
 import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useSameMap } from "@/hooks/useSameMap";
@@ -64,6 +65,7 @@ export function hostProjectsQueryOptions(
 	return {
 		queryKey: ["host-service", "projects", "list", host.machineId, hostUrl],
 		enabled: host.isOnline && polling,
+		...navigationQueryOptions,
 		refetchInterval: PROJECTS_REFETCH_INTERVAL_MS,
 		networkMode: "always" as const,
 		retry: 1,

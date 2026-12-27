@@ -1,8 +1,8 @@
 ---
 title: "How to Track Claude Code and Codex Usage and Limits in One Place (2026)"
-description: "See Claude Code and Codex limits and token use in one place: what /usage and /status show, the Paradev Usage page, and ccusage."
+description: "See Claude Code and Codex limits and token use in one place: what /usage and /status show, Paradev, and ccusage."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-24
 type: "tutorial"
 competitors:
   - claude-code
@@ -18,7 +18,7 @@ keywords:
   - coding agent token usage dashboard
 ---
 
-To track Claude Code and Codex limits in one place, use a tool that reads both subscriptions' quota windows and both agents' local session logs. [Paradev](https://paradev.com) has a **Usage** page that shows the official subscription quota for every Claude Code and Codex login on your machine, one meter per window with the time until reset, refreshed every 5 minutes. Below the meters it charts token use and estimated cost for 13 agents by day, model, and workspace. The other routes are the built-in `/usage` (Claude Code) and `/status` (Codex) commands, the ccusage CLI, the Claude Code Usage extension for VS Code, and desktop trackers such as lpm and PonyMux.
+To track Claude Code and Codex limits in one place, use a tool that reads both subscriptions' quota windows and both agents' local session logs. [Paradev](https://paradev.com) shows the official subscription quota for every Claude Code and Codex login on your machine in **Settings → Agents**, one meter per window with the time until reset, refreshed every 5 minutes. Its **Usage** page charts token use and estimated cost for 13 agents by day, model, and workspace. The other routes are the built-in `/usage` (Claude Code) and `/status` (Codex) commands, the ccusage CLI, the Claude Code Usage extension for VS Code, and desktop trackers such as lpm and PonyMux.
 
 Paradev publishes this guide. Details about other tools come from their own docs and READMEs as of December 2026.
 
@@ -34,7 +34,7 @@ Decide which of two numbers you need, then pick a tool that reads it for both ag
 | Option | Claude Code quota | Codex quota | Token and cost history | Form |
 | --- | --- | --- | --- | --- |
 | `/usage` and `/status` | Yes, in a Claude Code session | Yes, in a Codex session | `/usage` has the session and a 24-hour or 7-day breakdown | Built into each CLI |
-| Paradev Usage page | Yes, per account | Yes, per account | 13 agents; 7, 30, or 90 days | Desktop app |
+| Paradev | Yes, per account | Yes, per account | 13 agents; 7, 30, or 90 days | Desktop app |
 | ccusage | No plan quota; `ccusage blocks` estimates 5-hour usage from local data | Not stated in its README | 20 sources, including Claude Code and Codex | CLI |
 | Claude Code Usage | Yes, 5-hour and weekly | Last local observation | Claude Code, Codex, Antigravity (Beta) | VS Code extension |
 | lpm | Yes, after you press Enable (Pro and Max) | Yes | Claude Code and Codex, by project, model, and session | Desktop app |
@@ -52,11 +52,11 @@ Two terminals and two commands answer the question for one account each. The too
 
 ## How do I see both in Paradev?
 
-Click the gauge icon in the sidebar to open the [Usage](https://docs.paradev.com/usage) page, and keep the pill toggle on **Token usage**. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions.
+Open **Settings → Agents** for the quota meters. For token costs, click the gauge icon in the sidebar to open the [Usage](https://docs.paradev.com/usage) page, and keep the pill toggle on **Token usage**. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions.
 
-**Quota meters.** The top of the page has a card for every Claude Code and Codex login on this host, and for Grok, Antigravity, and OpenCode logins. Each card shows the account's email, its plan, and one meter per quota window, such as **Session (5h)** and **Weekly** for Claude, with the fill percentage and time until reset. The meters refresh every 5 minutes, and a refresh button forces it. Paradev reads quota from the providers' usage endpoints with the agent credentials already stored on your machine.
+**Quota meters.** **Settings → Agents** has a row for every Claude Code and Codex login on this host, and for Grok, Antigravity, and OpenCode logins. Each row shows the account's email, its plan, and its quota meters, such as the 5-hour session and weekly windows for Claude, with the percentage used and the time until the next reset. The meters refresh every 5 minutes, and a refresh button forces it. Paradev reads quota from the providers' usage endpoints with the agent credentials already stored on your machine.
 
-**Token costs.** Below the meters, a chart estimates spend from the agents' local session logs, priced at API list rates. It covers Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Oh My Pi, Antigravity, fx, and Hermes.
+**Token costs.** On the Usage page, a chart estimates spend from the agents' local session logs, priced at API list rates. It covers Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Oh My Pi, Antigravity, fx, and Hermes.
 
 - Toggle **Cost** or **Tokens**, and pick a **7d**, **30d**, or **90d** range.
 - Click an agent to show or hide it. Click a day for that day's breakdown.
@@ -65,9 +65,9 @@ Click the gauge icon in the sidebar to open the [Usage](https://docs.paradev.com
 
 Subscription use is not billed per token, so the page shows **Cost to you: $0**. The estimate is what the same work would cost at API rates, plus how much caching saved.
 
-**Limits the docs state.** The page tracks this machine: its signed-in accounts, their session logs, and local processes. Remote hosts are not aggregated. Some plans, such as org-managed and education plans, do not expose limits. Only some agents have a quota meter; the [Supported Agents](https://docs.paradev.com/supported-agents) table lists which.
+**Limits the docs state.** Paradev tracks this machine: its signed-in accounts, their session logs, and local processes. Remote hosts are not aggregated. Some plans, such as org-managed and education plans, do not expose limits. Only some agents have a quota meter; the [Supported Agents](https://docs.paradev.com/supported-agents) table lists which.
 
-If you have two Claude Code or two Codex subscriptions, each gets its own card, and one is marked as the default for new agent launches. See [how to switch between Claude Code accounts](/compare/switch-between-claude-code-accounts).
+If you have two Claude Code or two Codex subscriptions, each gets its own row, and the order of the rows sets which one new agent launches use. See [how to switch between Claude Code accounts](/compare/switch-between-claude-code-accounts).
 
 ## Which open-source and third-party trackers cover both agents?
 
@@ -101,7 +101,7 @@ Enter `/status` in an active Codex CLI session, or open the usage dashboard at `
 
 ### Can one tool show Claude Code and Codex limits together?
 
-Yes. Paradev's Usage page shows a quota card for every Claude Code and Codex login on the machine. lpm, PonyMux, and the Claude Code Usage extension for VS Code also show both.
+Yes. Paradev shows the quota of every Claude Code and Codex login on the machine in **Settings → Agents**. lpm, PonyMux, and the Claude Code Usage extension for VS Code also show both.
 
 ### Why does a tracker show a dollar cost when I pay a flat subscription?
 
@@ -117,4 +117,4 @@ No. Paradev never proxies model calls. It reads quota from the providers' usage 
 
 ### Can I track two Claude accounts at once?
 
-Yes. In Paradev, **Add account** on the Usage page signs in a second Claude Code or Codex account, and each account gets its own quota card.
+Yes. In Paradev, **Add account** in **Settings → Agents** signs in a second Claude Code or Codex account, and each account gets its own quota meters.

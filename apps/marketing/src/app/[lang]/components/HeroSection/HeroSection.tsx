@@ -2,10 +2,10 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FaApple, FaGithub, FaGooglePlay } from "react-icons/fa";
 import { EdgeGlare } from "@/app/[lang]/components/EdgeGlare";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../DownloadButton";
 import { WaitlistModal } from "../WaitlistModal";
@@ -33,7 +33,7 @@ export function HeroSection() {
 			<div className="relative flex flex-col items-center pt-24 sm:pt-32 lg:pt-40 pb-16 sm:pb-24 overflow-hidden">
 				<div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
 					<div className="flex flex-col items-center text-center">
-						<Link
+						<LocaleLink
 							href={
 								i18n.locale === "en"
 									? "/blog/superset-is-now-paradev"
@@ -53,7 +53,7 @@ export function HeroSection() {
 								→
 							</span>
 							<EdgeGlare className="-inset-px rounded-[inherit]" />
-						</Link>
+						</LocaleLink>
 						<div className="space-y-4 sm:space-y-6">
 							<h1 className="text-[min(2.25rem,8.6vw)] sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tight leading-[1.1] [word-spacing:0.15em] whitespace-pre-line text-foreground relative max-w-6xl mx-auto">
 								<RiseHeadline
@@ -85,7 +85,7 @@ export function HeroSection() {
 								source="hero"
 								onJoinWaitlist={() => setIsWaitlistOpen(true)}
 							/>
-							<Link
+							<LocaleLink
 								href={
 									deviceStore === "app_store"
 										? COMPANY.APP_STORE_URL
@@ -113,7 +113,7 @@ export function HeroSection() {
 								) : (
 									<FaApple aria-hidden="true" className="size-5" />
 								)}
-							</Link>
+							</LocaleLink>
 							<button
 								type="button"
 								className="flex size-11 shrink-0 items-center justify-center border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:size-12"

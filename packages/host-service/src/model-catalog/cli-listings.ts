@@ -197,20 +197,29 @@ export function parseCursorModels(output: string): CatalogModel[] {
 
 /** agy lists one id per effort level; a launch takes the family id plus `--effort`. */
 export function parseAgyModels(output: string): CatalogModel[] {
-	const bundled = getAgentModelSupport("agy")?.models ?? [];
-	const entries = lines(output).flatMap((line): Listed[] => {
-		const [id, label] = line.split("\t").map((part) => part.trim());
-		if (!id || !label) return [];
+	return effortModelFamilies(
+		"agy",
+		lines(output).flatMap((line) => {
+			const [modelId, name] = line.split("\t").map((part) => part.trim());
+			return modelId && name ? [{ modelId, name }] : [];
+		}),
+	);
+}
+
+export function effortModelFamilies(
+	presetId: string,
+	models: { modelId: string; name: string }[],
+): CatalogModel[] {
+	const bundled = getAgentModelSupport(presetId)?.models ?? [];
+	const entries = models.map(({ modelId: id, name: label }): Listed => {
 		const parts = /^(.+)-([a-z]+)$/.exec(id);
 		const level = levelOf(parts?.[2]);
-		return [
-			{
-				id,
-				family: level ? (parts?.[1] ?? id) : id,
-				label: level ? label.replace(/\s+\([^)]*\)$/, "") : label,
-				level,
-			},
-		];
+		return {
+			id,
+			family: level ? (parts?.[1] ?? id) : id,
+			label: level ? label.replace(/\s+\([^)]*\)$/, "") : label,
+			level,
+		};
 	});
 	return uniqueModels(
 		families(entries).map((members) => {
@@ -220,7 +229,7 @@ export function parseAgyModels(output: string): CatalogModel[] {
 				label:
 					bundled.find((entry) => entry.id === first.family)?.label ??
 					first.label,
-				...effortsOf("agy", members, false),
+				...effortsOf(presetId, members, false),
 			};
 		}),
 	);

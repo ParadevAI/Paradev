@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	composerAnswer,
+	composerApprovals,
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
@@ -46,6 +46,7 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
 	useListTimingLog,
 	useRowsDrawnLog,
@@ -65,6 +66,7 @@ import {
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { ChatRecovery } from "./components/ChatRecovery";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -249,7 +251,10 @@ export const ChatSessionView = forwardRef<
 	const session = chat.snapshot.session;
 	const starting = session?.status === "starting";
 	const queuePaused = session?.queuePaused === true;
+	const queuePausedByLimit =
+		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
+	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
@@ -383,7 +388,21 @@ export const ChatSessionView = forwardRef<
 		[chat, failAlert, t],
 	);
 
+	const hitAtMs = session?.usageLimit?.hitAtMs;
+	const recovery = useChatRecovery({
+		chat,
+		sessionId,
+		hostUrl,
+		blocked:
+			showPlaceholder ||
+			starting ||
+			session?.status === "dead" ||
+			turnId !== null ||
+			pendingPrompts.length > 0,
+	});
+	const { available, providerLabel, disabled, busy } = recovery;
 	const actions = {
+		switchAccount: recovery.switchAccount,
 		selectMode,
 		selectConfigOption,
 		stop,
@@ -395,13 +414,25 @@ export const ChatSessionView = forwardRef<
 	actionsRef.current = actions;
 	useEffect(() => {
 		useActiveChatStore.getState().publish(sessionId, {
+			accountPicker:
+				hitAtMs !== undefined && providerLabel && available?.choices.length
+					? {
+							hitAtMs,
+							providerLabel,
+							accounts: available,
+							disabled: disabled || busy,
+							onSwitch: (key) => actionsRef.current.switchAccount(hitAtMs, key),
+						}
+					: undefined,
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
 			configOptions,
 			running: turnId !== null,
 			queued,
 			queuePaused,
+			queuePausedByLimit,
 			queuePausedByShutdown,
+			queuePausedByRecovery,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
 			selectConfigOption: (configId, value) =>
@@ -412,6 +443,11 @@ export const ChatSessionView = forwardRef<
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [
+		hitAtMs,
+		providerLabel,
+		available,
+		disabled,
+		busy,
 		sessionId,
 		modes,
 		pendingModeId,
@@ -420,7 +456,9 @@ export const ChatSessionView = forwardRef<
 		turnId,
 		queued,
 		queuePaused,
+		queuePausedByLimit,
 		queuePausedByShutdown,
+		queuePausedByRecovery,
 		queueControls,
 	]);
 	useEffect(
@@ -441,19 +479,15 @@ export const ChatSessionView = forwardRef<
 						type: "attachment" as const,
 					})),
 				];
-				const pending = loaded
-					? approvals.filter((approval) => !approval.parentItemId)
-					: [];
-				const [question] = pending;
-				const answer =
-					pending.length === 1 && question
-						? composerAnswer(question, content)
-						: null;
-				if (question && answer) {
-					await chat.respondToApproval(question.id, answer);
+				const { answer, blocking } = composerApprovals(
+					loaded ? approvals : [],
+					content,
+				);
+				if (answer) {
+					await chat.respondToApproval(answer.id, answer.decision);
 					return;
 				}
-				for (const approval of pending) {
+				for (const approval of blocking) {
 					void chat
 						.respondToApproval(approval.id, { type: "cancel" })
 						.catch(() => {});
@@ -462,7 +496,7 @@ export const ChatSessionView = forwardRef<
 					content,
 					promptSteer({
 						runningTurnId: turnId,
-						hasPendingApproval: pending.length > 0,
+						hasPendingApproval: blocking.length > 0,
 						steer: steerByDefault,
 						softDefault: true,
 					}),
@@ -572,6 +606,23 @@ export const ChatSessionView = forwardRef<
 				pointerEvents="box-none"
 			>
 				{notice ? <ChatNotice {...notice} /> : null}
+				{!showPlaceholder && !starting && session?.status !== "dead" && (
+					<ChatRecovery
+						key={sessionId}
+						chat={chat}
+						recovery={recovery}
+						onPickAccount={() =>
+							router.push({
+								pathname: "/(authenticated)/workspace/[id]/switch-account",
+								params: {
+									id: workspaceId,
+									session: sessionId,
+									hitAtMs: String(hitAtMs),
+								},
+							})
+						}
+					/>
+				)}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"

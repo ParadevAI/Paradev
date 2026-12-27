@@ -83,10 +83,15 @@ export const AGENT_PRESET_FEATURE_FLAGS: ReadonlyMap<string, string> = new Map([
 	["pdev", FEATURE_FLAGS.PDEV_AGENT],
 ]);
 
+export function isRetiredAgentPreset(presetId: string): boolean {
+	return presetId === "polygraph";
+}
+
 export function isAgentPresetEnabled(
 	presetId: string,
 	activeFeatureFlags: readonly string[],
 ): boolean {
+	if (isRetiredAgentPreset(presetId)) return false;
 	const flag = AGENT_PRESET_FEATURE_FLAGS.get(presetId);
 	return flag === undefined || activeFeatureFlags.includes(flag);
 }

@@ -7,6 +7,7 @@ import * as workflow from "workflow";
 import { FatalError } from "workflow";
 import { stub } from "../../../../test/stub";
 import * as resolveEnvironmentModule from "../../../router/environment/resolve-environment";
+import * as plan from "../../billing/plan";
 import * as featureFlags from "../../feature-flags";
 import { TIMED_OUT_EXIT_CODE } from "../build-command";
 import * as credentials from "../credentials";
@@ -151,11 +152,20 @@ stub(Sandbox, {
 	},
 });
 
+const GIB = 1024 ** 3;
+stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * GIB });
+
 let currentTpl: string | null = null;
 const drives: string[] = [];
 stub(Drive, {
-	getOrCreate: async ({ name }: { name: string }) => {
-		drives.push(`empty:${name}`);
+	getOrCreate: async ({
+		name,
+		maxSize,
+	}: {
+		name: string;
+		maxSize?: number;
+	}) => {
+		drives.push(`empty:${name}${maxSize ? ` of ${maxSize / GIB} GiB` : ""}`);
 		return {};
 	},
 	get: async ({ name }: { name: string }) => {
@@ -586,14 +596,14 @@ describe("environmentBuildWorkflow", () => {
 			});
 		});
 
-		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty", async () => {
+		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty at the plan's drive size", async () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([`fork:${currentTpl}->${TEMPLATE}`]);
 			drives.length = 0;
 			boxes.clear();
 			build = makeBuild({ kind: "fresh" });
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(drives).toEqual([`empty:${TEMPLATE}`]);
+			expect(drives).toEqual([`empty:${TEMPLATE} of 50 GiB`]);
 		});
 
 		test("a failed build keeps the session of every box it made, the fork it threw away too; a lost record fails nothing", async () => {
