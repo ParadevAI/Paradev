@@ -327,6 +327,8 @@ function AutomationsPage() {
 		[recentProjects],
 	);
 
+	const countsReady =
+		!automationsPending && (!automationsFailed || automations.length > 0);
 	const mineCount = useMemo(
 		() =>
 			currentUserId
@@ -353,10 +355,13 @@ function AutomationsPage() {
 	// Org-wide on purpose: the cards describe the org's automation health and
 	// link into the org-wide All runs views, so the Mine/Team tabs only
 	// filter the table.
-	const { data: orgRunStats } = cloudTrpc.automation.orgRunStats.useQuery(
-		undefined,
-		{ staleTime: 30_000 },
-	);
+	const {
+		data: orgRunStats,
+		isPending: statsPending,
+		refetch: retryStats,
+	} = cloudTrpc.automation.orgRunStats.useQuery(undefined, {
+		staleTime: 30_000,
+	});
 
 	const [sortField, setSortField] = useState<AutomationSortField | null>(null);
 	const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
@@ -730,19 +735,30 @@ function AutomationsPage() {
 					    only a truly empty org drops them. */}
 					{!orgEmpty && (
 						<div className="mt-5">
-							{showAutomationLoading ? (
+							{automationsPending || statsPending ? (
 								<div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
 									{["a", "b", "c", "d", "e"].map((key) => (
 										<Skeleton key={key} className="h-[70px] w-full" />
 									))}
 								</div>
+							) : !countsReady ? null : !orgRunStats ? (
+								<div className="flex h-[70px] items-center justify-center gap-2 rounded-lg border text-sm text-muted-foreground">
+									<Trans>Couldn't load runs</Trans>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => void retryStats()}
+									>
+										<Trans>Try again</Trans>
+									</Button>
+								</div>
 							) : (
 								<AutomationStatCards
 									totalAutomations={automations.length}
-									succeeded7d={orgRunStats?.succeeded ?? 0}
-									failed7d={orgRunStats?.failed ?? 0}
-									missed7d={orgRunStats?.missed ?? 0}
-									buckets={orgRunStats?.buckets ?? []}
+									succeeded7d={orgRunStats.succeeded}
+									failed7d={orgRunStats.failed}
+									missed7d={orgRunStats.missed}
+									buckets={orgRunStats.buckets}
 									onShowFailed={() =>
 										navigate({
 											to: "/automations/runs",
@@ -778,7 +794,7 @@ function AutomationsPage() {
 											<Trans>Mine</Trans>
 										</span>
 										<span className="ml-1 tabular-nums text-xs text-muted-foreground">
-											{mineCount}
+											{countsReady && currentUserId ? mineCount : "—"}
 										</span>
 									</TabsTrigger>
 									<TabsTrigger
@@ -789,7 +805,7 @@ function AutomationsPage() {
 											<Trans>Team</Trans>
 										</span>
 										<span className="ml-1 tabular-nums text-xs text-muted-foreground">
-											{teamCount}
+											{countsReady && currentUserId ? teamCount : "—"}
 										</span>
 									</TabsTrigger>
 									{(archivedAutomations.length > 0 ||
