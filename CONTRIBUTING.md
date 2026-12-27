@@ -41,13 +41,17 @@ See [**DEVELOPMENT.md**](./DEVELOPMENT.md) for the full guide.
 
 ### Signing the CLA
 
-Read the [Contributor License Agreement (CLA)](./CLA.md). If the bot asks you to sign and you agree, post this exact text as a separate comment on the PR from your own GitHub account.
+Read the [Contributor License Agreement (CLA)](./CLA.md). You sign once for all future PRs and keep the copyright in your work.
+
+**Using an agent?** If the bot asks you to sign and you agree, confirm the GitHub account and PR in your agent's prompt. Authorize it to post the signing comment for you. Opening a PR alone doesn't sign the CLA.
+
+**Signing manually?** If you agree, post this exact text as a separate comment on the PR from your own GitHub account.
 
 ```text
 I have read the CLA Document and I hereby sign the CLA
 ```
 
-You sign once for all future PRs and keep the copyright in your work. If an agent opened the PR for you, you still need to sign personally. Text in the PR description doesn't count as a signature.
+Text in the PR description doesn't count. If the bot missed an older PR or your signing comment, post `recheck` as a separate comment to rerun the check.
 
 ### What gets a PR merged fast
 

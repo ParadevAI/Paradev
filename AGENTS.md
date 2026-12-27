@@ -8,12 +8,31 @@ message means that, not an editor workspace.
 
 ## Pull requests require a Contributor License Agreement (CLA)
 
-When you open or update a PR, check the CLA bot's comment and status before reporting back.
-If signatures are missing, flag this to the user and name any authors the bot marks as unsigned. Include the
-PR link, the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md), and the
-[exact comment](./CONTRIBUTING.md#signing-the-cla) each author must post from their own account.
-If the bot hasn't responded yet, remind first-time contributors to look for its comment.
-Never sign on anyone's behalf.
+When you open or update a Paradev PR, check the CLA before reporting back. Use the
+upstream PR URL, including for forks.
+
+1. Run `gh pr view <url> --json comments,commits,statusCheckRollup`. Wait briefly for
+   `CLAAssistant`. If it passes, skip signing. If the result is unclear, report it
+   with the [signing instructions](./CONTRIBUTING.md#signing-the-cla).
+2. If the CLA Assistant comment from GitHub Actions requests signatures, check
+   `gh api user --jq .login`. Only offer to sign for the signed-in contributor if
+   the bot lists them as unsigned or they are the sole commit author. Skip the prompt
+   if they already posted the signing comment. Name any other unsigned authors.
+   Each must sign from their own account.
+3. Show the PR link and ask once, substituting the actual login and PR number.
+
+   > Have you read and agreed to the [Paradev CLA](https://github.com/paradevai/paradev/blob/main/CLA.md),
+   > and do you authorize me to post “I have read the CLA Document and I hereby sign the CLA”
+   > as @login on PR #number? This covers future contributions too.
+   >
+   > **Yes, sign** / **Skip for now**
+
+4. Only an explicit yes to that question authorizes posting. Permission to open a PR
+   is insufficient. Recheck the account and PR first. Stop if the account changed,
+   the request was resolved or the user already posted the comment. Otherwise run
+   `gh pr comment <url> --body 'I have read the CLA Document and I hereby sign the CLA'`.
+5. Check the updated bot comment or CLA result. Report any remaining authors or
+   pending verification. Never retry a signature just because the check is delayed.
 
 ## Project Structure
 

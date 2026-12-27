@@ -27,6 +27,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-document: https://github.com/paradevai/paradev/blob/main/CLA.md
+          custom-notsigned-prcomment: >-
+            **CLA signature needed before merge.** Please read the
+            [Contributor License Agreement](https://github.com/paradevai/paradev/blob/main/CLA.md).
+            If you agree, post the exact text below as a new comment from your GitHub account
+            or explicitly authorize your agent to post it for you. You only sign once.
           path-to-signatures: signatures/v1/cla.json
           branch: cla-signatures
           allowlist: AviPeltz,Kitenite,saddlepaddle,harshithmullapudi,superset-home,*[bot]

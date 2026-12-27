@@ -36,8 +36,9 @@ This skill is local-only: it needs `git`, `gh` and `bun` on this machine, and th
 
 `gh pr create` against `paradevai/paradev` `main` and fill in the PR template honestly (what you ran, what you clicked, what's covered by tests).
 
-Check the CLA bot's comment and status with `gh pr view <url> --json comments,statusCheckRollup`.
-When sharing the PR URL, flag missing signatures, name any authors the bot marks as unsigned and include the
+Follow the [CLA steps in AGENTS.md](https://github.com/paradevai/paradev/blob/main/AGENTS.md#pull-requests-require-a-contributor-license-agreement-cla)
+when sharing the PR URL. If the signed-in contributor needs to sign, ask once for
+their agreement to the CLA and permission to post the exact signing comment from
+their account. Only post after explicit confirmation. Verify the result and report
+any other unsigned authors. If the check is unavailable, share the
 [signing instructions](https://github.com/paradevai/paradev/blob/main/CONTRIBUTING.md#signing-the-cla).
-If the bot hasn't responded yet, remind first-time contributors to look for its comment.
-Never sign the CLA on anyone's behalf.
