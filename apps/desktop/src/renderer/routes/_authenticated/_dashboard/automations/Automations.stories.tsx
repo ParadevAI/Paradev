@@ -1,40 +1,33 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/react-router";
-import { useState } from "react";
+import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Route as detail } from "./$automationId/page";
 import { Route as list } from "./page";
 import { Route as history } from "./runs/page";
 import { answers, apiTrpcClient, now, resetRows } from "./storybook/fixtures";
 
+function createRouteTree() {
+	const root = createRootRoute();
+	const mount = (path: string) => ({ path, getParentRoute: () => root });
+	const routes = [
+		list.update({ ...list.options, ...mount("automations") }),
+		detail.update({
+			...detail.options,
+			...mount("automations/$automationId"),
+		}),
+		history.update({ ...history.options, ...mount("automations/runs") }),
+	];
+	return root.addChildren(routes);
+}
+
 function Automations({ path }: { path: string }) {
-	const [router] = useState(() => {
-		const root = createRootRoute();
-		const mount = (path: string) => ({ path, getParentRoute: () => root });
-		const routes = [
-			list.update({ ...list.options, ...mount("automations") }),
-			detail.update({
-				...detail.options,
-				...mount("automations/$automationId"),
-			}),
-			history.update({ ...history.options, ...mount("automations/runs") }),
-		];
-		return createRouter({
-			routeTree: root.addChildren(routes),
-			history: createMemoryHistory({ initialEntries: [path] }),
-		});
-	});
 	return (
 		<StoryCloudTrpcProvider answers={answers}>
 			<div className="flex h-[calc(100vh-3rem)] min-h-0 flex-col bg-background">
-				<RouterProvider router={router} />
+				<StoryRouter initialPath={path} createRouteTree={createRouteTree} />
 			</div>
 		</StoryCloudTrpcProvider>
 	);
