@@ -164,6 +164,7 @@ function Probe(props: {
 	scheduler?: FrameScheduler;
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
+	hostReady?: boolean;
 }) {
 	renders += 1;
 	latest = useChatSession({
@@ -174,6 +175,7 @@ function Probe(props: {
 		scheduler: props.scheduler,
 		pageSize: props.pageSize,
 		wait: props.wait,
+		hostReady: props.hostReady,
 	});
 	return null;
 }
@@ -254,14 +256,82 @@ describe("useChatSession", () => {
 		act(() => manual.flush());
 		await domWaitFor(() => expect(manual.pendingCount()).toBeGreaterThan(0));
 		expect(session().status).toBe("loading");
-		expect(session().unreachable).toBe(true);
+		expect(session().connection).toBe("closed");
 
 		up = true;
 		await domWaitFor(() => {
 			act(() => manual.flush());
 			expect(session().status).toBe("ready");
 		});
-		expect(session().unreachable).toBe(false);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("keeps dialling while the host is not ready, and retries at once when it turns ready", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		await domWaitFor(() => expect(manual.delays).toContain(250));
+
+		up = true;
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+	test("a ready flip leaves a first load in flight alone", async () => {
+		const stack = await startStack();
+		const host = heldUntilReleased(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} hostReady={false} />);
+		await domWaitFor(() => expect(host.requested).toContain("getSession"));
+		const requested = host.requested.length;
+
+		view.rerender(<Probe client={client} hostReady />);
+		await act(async () => {});
+		expect(host.requested.length).toBe(requested);
+		host.release();
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+	test("a load that fails after a ready flip retries at once", async () => {
+		const stack = await startStack();
+		let refuse = (_error: Error) => {};
+		let calls = 0;
+		const transport = new Proxy(stack.transport, {
+			get: (target, key) =>
+				key === "getSession"
+					? (input: { sessionId: string }) =>
+							++calls === 1
+								? new Promise((_, reject) => {
+										refuse = reject;
+									})
+								: target.getSession(input)
+					: Reflect.get(target, key),
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport, wait: manual.wait });
+		const view = render(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		await domWaitFor(() => expect(calls).toBe(1));
+
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		act(() => refuse(new Error("gone")));
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(manual.delays).not.toContain(250);
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();
@@ -1006,6 +1076,152 @@ describe("useChatSession", () => {
 
 	test("keeps the cached transcript when the journal cannot be read", async () => {
 		expect(await cacheAndFailLoad("journal_missing")).toBeGreaterThan(0);
+	});
+
+	test("shows the cached transcript and loads the history again while the host cannot read it", async () => {
+		const stack = await startStack();
+		const first = stack.makeClient();
+		const firstView = render(<Probe client={first} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		await domWaitFor(() =>
+			expect(session().snapshot.session?.status).toBe("idle"),
+		);
+		const cachedItems = session().snapshot.items.size;
+		expect(cachedItems).toBeGreaterThan(0);
+		firstView.unmount();
+		first.close();
+
+		let readable = false;
+		const flaky: ChatTransport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) => {
+				if ((prop === "getOutline" || prop === "getItems") && !readable) {
+					return async () => ({ ok: false, reset: "journal_missing" });
+				}
+				return Reflect.get(target, prop, receiver);
+			},
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport: flaky, wait: manual.wait });
+		const view = render(<Probe client={client} wait={manual.wait} />);
+
+		await domWaitFor(() => expect(session().history).toBe("retrying"));
+		expect(session().status).toBe("ready");
+		expect(session().snapshot.items.size).toBe(cachedItems);
+
+		readable = true;
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().history).toBe("loaded");
+		});
+		expect(session().snapshot.items.size).toBe(cachedItems);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("stops asking for an unreadable history once the chat closes", async () => {
+		const stack = await startStack();
+		const unreadable: ChatTransport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) =>
+				prop === "getOutline" || prop === "getItems"
+					? async () => ({ ok: false, reset: "journal_missing" })
+					: Reflect.get(target, prop, receiver),
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: unreadable,
+			wait: manual.wait,
+		});
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(session().history).toBe("retrying"));
+		expect(session().snapshot.session?.harness).toBe(FAKE_HARNESS);
+
+		view.unmount();
+		client.close();
+		act(() => manual.flush());
+		expect(manual.pendingCount()).toBe(0);
+		await stack.runtime.dispose();
+	});
+
+	test("loads the history again when a resync after a stream reset fails", async () => {
+		const stack = await startStack();
+		let readable = true;
+		const flaky: ChatTransport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) => {
+				if ((prop === "getOutline" || prop === "getItems") && !readable) {
+					return async () => ({ ok: false, reset: "journal_missing" });
+				}
+				return Reflect.get(target, prop, receiver);
+			},
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport: flaky, wait: manual.wait });
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().history).toBe("loaded");
+
+		readable = false;
+		act(() => {
+			stack.runtime.subscriptions.publish({
+				v: 1,
+				sessionId: stack.sessionId,
+				ts: Date.now(),
+				reset: { reason: "journal_missing" },
+			});
+		});
+		await domWaitFor(() => expect(session().history).toBe("retrying"));
+
+		readable = true;
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().history).toBe("loaded");
+		});
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("gives up on an unreadable history after a while and loads it when asked again", async () => {
+		const stack = await startStack();
+		let readable = false;
+		let reads = 0;
+		const flaky: ChatTransport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) => {
+				if (prop !== "getOutline" && prop !== "getItems") {
+					return Reflect.get(target, prop, receiver);
+				}
+				return async (input: never) => {
+					reads += 1;
+					if (!readable) return { ok: false, reset: "journal_missing" };
+					return prop === "getOutline"
+						? target.getOutline(input)
+						: target.getItems(input);
+				};
+			},
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport: flaky, wait: manual.wait });
+		const view = render(<Probe client={client} wait={manual.wait} />);
+
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().history).toBe("failed");
+		});
+		const readsWhenFailed = reads;
+		for (let i = 0; i < 5; i += 1) act(() => manual.flush());
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(reads).toBe(readsWhenFailed);
+
+		readable = true;
+		act(() => session().retryHistory());
+		await domWaitFor(() => expect(session().history).toBe("loaded"));
+		expect(reads).toBeGreaterThan(readsWhenFailed);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
 	});
 });
 

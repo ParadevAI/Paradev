@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
@@ -8,7 +10,12 @@ import {
 	getMdxComponents,
 	mdxComponents,
 } from "@/app/[lang]/blog/components/mdx-components";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	hasLocalizedContent,
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
 	BreadcrumbJsonLd,
@@ -18,13 +25,17 @@ import {
 } from "@/components/JsonLd";
 import { extractCompareToc, getComparisonPages } from "@/lib/compare";
 import { getPricedComparisonPage } from "@/lib/compare-prices";
+import { getRelatedComparisonPages } from "@/lib/compare-related";
 import {
+	compareSearchDescription,
+	compareSearchTitle,
 	extractComparisonFaqItems,
 	extractRoundupItems,
 	getComparisonPageTypeLabel,
 	splitComparisonFaq,
 } from "@/lib/compare-utils";
 import { slugify } from "@/lib/content-utils";
+import { LEGACY_PAGE_REDIRECTS } from "@/lib/legacy-redirects";
 import { CompareLayout } from "./components/CompareLayout";
 
 const mdxOptions = { mdxOptions: { remarkPlugins: [remarkGfm] } };
@@ -37,17 +48,18 @@ export default async function ComparePageRoute({ params }: PageProps) {
 	const lang = await initServerI18n();
 
 	const { slug } = await params;
-	const contentLocale = slug === "superset-vs-conductor" ? lang : "en";
+	const contentLocale = hasLocalizedContent(`/compare/${slug}`, lang)
+		? lang
+		: "en";
 	const page = await getPricedComparisonPage(slug, contentLocale);
 
 	if (!page) {
 		notFound();
 	}
 
-	const url =
-		slug === "superset-vs-conductor"
-			? localeUrl(lang, `/compare/${slug}`)
-			: `${COMPANY.MARKETING_URL}/compare/${slug}`;
+	const url = localeUrl(contentLocale, `/compare/${slug}`);
+	const components =
+		contentLocale === "en" ? mdxComponents : getMdxComponents(lang);
 	const { body, faq } = splitComparisonFaq(page.content);
 	const faqItems = extractComparisonFaqItems(page.content);
 	const roundupItems =
@@ -57,6 +69,26 @@ export default async function ComparePageRoute({ params }: PageProps) {
 					url: `${url}#${slugify(item, contentLocale)}`,
 				}))
 			: [];
+
+	const related = getRelatedComparisonPages(page, getComparisonPages(), {
+		redirectedPaths: new Set(Object.keys(LEGACY_PAGE_REDIRECTS)),
+	}).map((relatedPage) => ({
+		slug: relatedPage.slug,
+		href:
+			lang !== "en" && hasLocalizedContent(relatedPage.url, lang)
+				? `/${lang}${relatedPage.url}`
+				: relatedPage.url,
+		title: relatedPage.title,
+		type: relatedPage.type,
+	}));
+
+	const introPath = "/compare/what-is-paradev";
+	const introHref =
+		slug === "what-is-paradev"
+			? null
+			: lang !== "en" && hasLocalizedContent(introPath, lang)
+				? `/${lang}${introPath}`
+				: introPath;
 
 	return (
 		<main>
@@ -88,29 +120,19 @@ export default async function ComparePageRoute({ params }: PageProps) {
 			<CompareLayout
 				page={page}
 				toc={extractCompareToc(page.content, contentLocale)}
+				related={related}
+				introHref={introHref}
 				faq={
 					faq && (
 						<MDXRemote
 							source={faq}
-							components={
-								slug === "superset-vs-conductor"
-									? getMdxComponents(lang)
-									: mdxComponents
-							}
+							components={components}
 							options={mdxOptions}
 						/>
 					)
 				}
 			>
-				<MDXRemote
-					source={body}
-					components={
-						slug === "superset-vs-conductor"
-							? getMdxComponents(lang)
-							: mdxComponents
-					}
-					options={mdxOptions}
-				/>
+				<MDXRemote source={body} components={components} options={mdxOptions} />
 			</CompareLayout>
 		</main>
 	);
@@ -127,7 +149,9 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
 	const lang = await initServerI18n();
 	const { slug } = await params;
-	const contentLocale = slug === "superset-vs-conductor" ? lang : "en";
+	const contentLocale = hasLocalizedContent(`/compare/${slug}`, lang)
+		? lang
+		: "en";
 	const page = await getPricedComparisonPage(slug, contentLocale);
 
 	if (!page) {
@@ -135,13 +159,29 @@ export async function generateMetadata({
 	}
 
 	const url = localeUrl(lang, `/compare/${slug}`);
+	const productName = BRAND.NAME;
+	const formerName = BRAND.FORMER_NAME;
+	const translatedIntroName =
+		contentLocale === "en"
+			? undefined
+			: getI18nInstance(lang)._(
+					msg({ message: `${productName} (formerly ${formerName})` }),
+				);
 
 	return {
-		title: page.title,
-		description: page.description,
+		title: {
+			absolute: compareSearchTitle(
+				page.title,
+				translatedIntroName ? [translatedIntroName] : undefined,
+			),
+		},
+		description: compareSearchDescription(
+			page.description,
+			translatedIntroName,
+		),
 		...(page.keywords.length > 0 && { keywords: page.keywords }),
 		alternates: localizedAlternates(lang, `/compare/${slug}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: page.title,
 			description: page.description,
 			type: "article",
@@ -150,7 +190,7 @@ export async function generateMetadata({
 			publishedTime: page.date,
 			modifiedTime: page.lastUpdated ?? page.date,
 			...(page.image && { images: [page.image] }),
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: page.title,

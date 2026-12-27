@@ -1,0 +1,1 @@
+export { detailText } from "./detailText";

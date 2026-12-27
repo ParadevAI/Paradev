@@ -12,8 +12,12 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { eq } from "drizzle-orm";
 import { workspaces } from "../../src/db/schema";
+import { runArchivedWorkspaceCleanup } from "../../src/runtime/archived-workspace-cleanup";
 import { defaultSessionsRoot } from "../../src/trpc/router/workspace-creation/shared/session-paths";
+import type { HostServiceContext } from "../../src/types";
 import { createTestHost, type TestHost } from "../helpers/createTestHost";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Session workspaces: project-less rows whose worktreePath is a standalone
@@ -227,6 +231,41 @@ describe("workspaces.createSession + delete integration", () => {
 			workspaceId: result.workspace.id,
 		});
 		expect(withWork?.hasUnpushedCommits).toBe(true);
+	});
+
+	test("archive auto-cleanup keeps sessions whose commits are on no remote", async () => {
+		await createSession({ name: "empty" });
+		const withWork = await createSession({ name: "with work" });
+		const workPath =
+			host?.db
+				.select()
+				.from(workspaces)
+				.where(eq(workspaces.id, withWork.workspace.id))
+				.get()?.worktreePath ?? "";
+		writeFileSync(join(workPath, "work.txt"), "real work");
+		execSync(
+			'git add . && git -c user.name="Test Runner" -c user.email="test@superset.sh" commit --amend --no-edit',
+			{ cwd: workPath },
+		);
+		host?.db
+			.update(workspaces)
+			.set({ archivedAt: Date.now() - 20 * DAY_MS, archiveReason: "user" })
+			.run();
+
+		const destroyed: string[] = [];
+		await runArchivedWorkspaceCleanup(
+			{
+				db: host?.db,
+				credentials: { getCredentials: async () => ({ env: {} }) },
+			} as unknown as HostServiceContext,
+			{
+				destroy: async (_ctx, input) => {
+					destroyed.push(input.workspaceId);
+					return undefined as never;
+				},
+			},
+		);
+		expect(destroyed).toEqual([]);
 	});
 
 	test("corrupt worktreePath outside the sessions root is never rm'd", async () => {

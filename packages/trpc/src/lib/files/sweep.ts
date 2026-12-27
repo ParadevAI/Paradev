@@ -4,8 +4,6 @@ import { fileOriginalKey } from "@superset/shared/usercontent";
 import { and, eq, inArray, isNull, lt } from "drizzle-orm";
 import { deleteObjects } from "../r2";
 
-export const FILE_SWEEP_JOB_PATH = "/api/files/jobs/sweep";
-
 const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const ORPHAN_GRACE_MS = 60 * 60 * 1000;
 const SWEEP_BATCH = 500;

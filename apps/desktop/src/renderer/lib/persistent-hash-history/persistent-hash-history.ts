@@ -9,12 +9,17 @@ const MAX_ENTRIES = 100;
 
 type LocationState = HistoryLocation["state"];
 
+// Entries saved without this marker come from builds where `/workspace` was
+// the v1 route and v2 lived under `/v2-workspace`.
+const ROUTE_SCHEME = 2;
+
 interface PersistedState {
 	entries: string[];
 	index: number;
+	routes?: number;
 }
 
-export interface HistoryEntry {
+interface HistoryEntry {
 	path: string;
 	timestamp: number;
 }
@@ -34,7 +39,11 @@ function loadPersistedState(): PersistedState {
 					Math.max(parsed.index, 0),
 					parsed.entries.length - 1,
 				);
-				return { entries: parsed.entries, index };
+				const entries =
+					parsed.routes === ROUTE_SCHEME
+						? parsed.entries
+						: parsed.entries.map(restoreLegacyEntry);
+				return { entries, index };
 			}
 		}
 	} catch {}
@@ -53,7 +62,11 @@ function persistState(entries: string[], index: number) {
 				: index;
 		localStorage.setItem(
 			STORAGE_KEY,
-			JSON.stringify({ entries: capped, index: cappedIndex }),
+			JSON.stringify({
+				entries: capped,
+				index: cappedIndex,
+				routes: ROUTE_SCHEME,
+			}),
 		);
 	} catch {}
 }
@@ -103,8 +116,15 @@ function parseHref(href: string, state: LocationState): HistoryLocation {
 	};
 }
 
-export interface PersistentHashHistory extends RouterHistory {
+interface PersistentHashHistory extends RouterHistory {
 	getEntries: () => HistoryEntry[];
+}
+
+const RETIRED_V1_ROUTE = /^\/(?:project|workspaces?)(?:\/|$|\?)/;
+
+function restoreLegacyEntry(entry: string): string {
+	if (RETIRED_V1_ROUTE.test(entry)) return "/";
+	return entry.replace(/^\/v2-workspace(s)?(?=\/|$|\?)/, "/workspace$1");
 }
 
 export function createPersistentHashHistory(): PersistentHashHistory {
@@ -172,7 +192,36 @@ export function createPersistentHashHistory(): PersistentHashHistory {
 		},
 	});
 
+	// TanStack checks push and replace. Browser history checks the other
+	// directions on popstate, which this in-memory stack never receives.
+	const { back, forward, go } = history;
+	const move = async (
+		offset: number,
+		action: "BACK" | "FORWARD" | "GO",
+		ignoreBlocker: boolean | undefined,
+		commit: () => void,
+	) => {
+		const target = Math.min(Math.max(index + offset, 0), entries.length - 1);
+		if (target !== index && !ignoreBlocker && blockers.length) {
+			const currentLocation = history.location;
+			const nextLocation = parseHref(entries[target], states[target]);
+			for (const { blockerFn } of blockers) {
+				if (await blockerFn({ currentLocation, nextLocation, action })) return;
+			}
+			if (history.location !== currentLocation) return;
+		}
+		commit();
+	};
+
 	return Object.assign(history, {
+		back: (options?: Parameters<typeof back>[0]) =>
+			void move(-1, "BACK", options?.ignoreBlocker, () => back(options)),
+		forward: (options?: Parameters<typeof forward>[0]) =>
+			void move(1, "FORWARD", options?.ignoreBlocker, () => forward(options)),
+		go: (offset: number, options?: Parameters<typeof go>[1]) =>
+			void move(offset, "GO", options?.ignoreBlocker, () =>
+				go(offset, options),
+			),
 		getEntries: (): HistoryEntry[] =>
 			entries.map((path, i) => ({
 				path,

@@ -2,7 +2,11 @@ import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
 import type {
 	ChatPaneData,
 	PaneViewerData,
-} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
+import {
+	agentPaneClaims,
+	isClaimed,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/agentPaneClaims";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { writeWorkspacePaneLayout } from "../writeWorkspacePaneLayout";
 
@@ -29,7 +33,7 @@ export function seedMovedChat({
 	agentId: string;
 	title: string | null;
 }): void {
-	if (!collections.v2WorkspaceLocalState.get(workspaceId)) {
+	if (!collections.workspaceLocalState.get(workspaceId)) {
 		writeWorkspacePaneLayout(
 			collections,
 			{ id: workspaceId, projectId },
@@ -37,15 +41,20 @@ export function seedMovedChat({
 			[],
 		);
 	}
-	const existing = collections.v2WorkspaceLocalState.get(workspaceId)
-		?.paneLayout as WorkspaceState<PaneViewerData> | undefined;
-	const alreadyOpen = existing?.tabs.some((tab) =>
-		Object.values(tab.panes).some(
-			(pane) =>
-				(pane.data as Partial<ChatPaneData>).sessionId === chatSessionId,
-		),
-	);
-	if (alreadyOpen) return;
+	const row = collections.workspaceLocalState.get(workspaceId);
+	const existing = row?.paneLayout as
+		| WorkspaceState<PaneViewerData>
+		| undefined;
+	const right = row?.rightPaneLayout as
+		| WorkspaceState<PaneViewerData>
+		| undefined;
+	if (
+		isClaimed(agentPaneClaims([existing, right]), {
+			sessionIds: [chatSessionId],
+		})
+	) {
+		return;
+	}
 	const store = createWorkspaceStore<PaneViewerData>({
 		initialState: existing,
 	});
@@ -64,7 +73,7 @@ export function seedMovedChat({
 		],
 	});
 	const { version, tabs, activeTabId } = store.getState();
-	collections.v2WorkspaceLocalState.update(workspaceId, (draft) => {
+	collections.workspaceLocalState.update(workspaceId, (draft) => {
 		draft.paneLayout = { version, tabs, activeTabId };
 	});
 }

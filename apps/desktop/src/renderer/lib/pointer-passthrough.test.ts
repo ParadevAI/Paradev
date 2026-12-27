@@ -9,10 +9,11 @@ const {
 	NATIVE_DRAG_SOURCE,
 	POINTER_PASSTHROUGH_ATTRIBUTE,
 	pointerPassthrough,
+	popoverSource,
 } = await import("./pointer-passthrough");
 
 describe("pointerPassthrough", () => {
-	test("stays active until the last source releases, notifying on each edge", () => {
+	test("stays active until the last source releases, notifying on each change", () => {
 		const seen: boolean[] = [];
 		const unsubscribe = pointerPassthrough.subscribe((active) =>
 			seen.push(active),
@@ -28,7 +29,7 @@ describe("pointerPassthrough", () => {
 			pointerPassthrough.set("a", false);
 			expect(pointerPassthrough.active).toBe(false);
 
-			expect(seen).toEqual([true, false]);
+			expect(seen).toEqual([true, true, true, false]);
 			expect(toggleAttribute.mock.calls).toEqual([
 				[POINTER_PASSTHROUGH_ATTRIBUTE, true],
 				[POINTER_PASSTHROUGH_ATTRIBUTE, false],
@@ -37,6 +38,24 @@ describe("pointerPassthrough", () => {
 			unsubscribe();
 			pointerPassthrough.set("a", false);
 			pointerPassthrough.set("b", false);
+		}
+	});
+
+	test("a drag that starts while a menu is open notifies, so a page yields to it", () => {
+		const menu = popoverSource("menu");
+		pointerPassthrough.set(menu, true);
+		const seen: boolean[] = [];
+		const unsubscribe = pointerPassthrough.subscribe(() =>
+			seen.push(pointerPassthrough.dragActive),
+		);
+		try {
+			pointerPassthrough.set(NATIVE_DRAG_SOURCE, true);
+			pointerPassthrough.set(NATIVE_DRAG_SOURCE, false);
+			expect(seen).toEqual([true, false]);
+		} finally {
+			unsubscribe();
+			pointerPassthrough.set(menu, false);
+			pointerPassthrough.set(NATIVE_DRAG_SOURCE, false);
 		}
 	});
 

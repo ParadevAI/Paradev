@@ -1,10 +1,12 @@
 "use client";
 
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
+import { FlagGate } from "./components/FlagGate";
 import { NAV_ITEMS } from "./constants";
 
 function isNavItemActive(pathname: string, href: string) {
@@ -13,6 +15,7 @@ function isNavItemActive(pathname: string, href: string) {
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 	const pathname = usePathname();
+	const { i18n } = useLingui();
 
 	return (
 		<nav className="flex flex-col gap-px px-2">
@@ -20,7 +23,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 				const isActive = isNavItemActive(pathname, item.href);
 				const Icon = item.icon;
 				const NavLink = item.reloadDocument ? "a" : Link;
-				return (
+				const link = (
 					<NavLink
 						key={item.href}
 						href={item.href}
@@ -41,6 +44,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 							{i18n._(item.label)}
 						</span>
 					</NavLink>
+				);
+				return item.flag ? (
+					<Suspense key={item.href} fallback={null}>
+						<FlagGate flag={item.flag}>{link}</FlagGate>
+					</Suspense>
+				) : (
+					link
 				);
 			})}
 		</nav>

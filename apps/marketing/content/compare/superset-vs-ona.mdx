@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Ona (2026): Agent Workspace vs Enterprise Background Agents"
-description: "Compare Paradev and Ona (formerly Gitpod) for running coding agents: where agents run, VPC and Bring Your Own Cloud, agents and models, review, enterprise controls, and the status of Ona after it joined OpenAI."
+description: "Paradev vs Ona (formerly Gitpod): where agents run, VPC and BYOC, review, enterprise controls, and the status of Ona after it joined OpenAI."
 date: 2026-11-05
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -30,8 +30,8 @@ This comparison is published by Paradev. Ona details were checked against [ona.c
 | **What it is** | Desktop workspace that runs any CLI agent in its own Git worktree and terminal | Enterprise platform for background agents in cloud development environments |
 | **Where agents run** | Your Mac; any macOS or Linux host through Remote Access; your own Linux server (Bring Your Own Cloud); cloud workspaces | Ona environments on a runner in your AWS or GCP account (Enterprise); Ona Cloud shut down on October 31, 2026 |
 | **Agents** | Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, Copilot CLI, Grok, Kimi Code, Mistral Vibe, Amp, Pi, and custom commands | Codex Agent (the open-source Codex harness) is the default; Ona says you can also run Claude Code, Codex CLI, and OpenCode in its environments |
-| **Models** | Your own subscriptions and keys; Paradev never proxies model calls | OpenAI models through Ona Intelligence or an approved OpenAI-compatible provider, such as AWS Bedrock; Ona's Anthropic harness is deprecated |
-| **How tasks start** | Desktop app, CLI, iPhone and iPad app, automations on schedules and events, Linear and GitHub Issues tasks, Slack bot | Ona app, Ona Desktop, and automations on schedules, pull request events, and webhooks |
+| **Models** | Your own subscriptions and keys; your provider bills you directly | OpenAI models through Ona Intelligence or an approved OpenAI-compatible provider, such as AWS Bedrock; Ona's Anthropic harness is deprecated |
+| **How tasks start** | Desktop app, CLI, iPhone, iPad, and Android app, automations on schedules and events, Linear and GitHub Issues tasks, Slack bot | Ona app, Ona Desktop, and automations on schedules, pull request events, and webhooks |
 | **Environment setup** | Workspace setup scripts on your host; environments and snapshots for cloud workspaces | Dev Containers plus `.ona/config.yaml` |
 | **Review** | Changes pane, Pull Requests view with CI checks and line comments, in-app browser | Pull requests out; AI code review; open the environment in VS Code, Cursor, Windsurf, JetBrains, Zed, or the browser |
 | **Enterprise controls** | SAML SSO, SCIM, audit logs, SOC 2 Type II | SSO, OIDC, SCIM, audit logs, organization policies, command deny list, kernel-level Veto; SOC 2 and GDPR |
@@ -54,7 +54,7 @@ Paradev is a desktop workspace for AI coding agents. It runs any CLI agent in it
 
 ### A platform's agent vs the agents you already use
 
-Ona gives you one platform agent, Codex Agent, plus the option to run other CLIs inside its environments. Its model access is now OpenAI-first. Paradev does not ship its own agent. It runs the CLI you already installed and signed in to, with the same settings and MCP servers. Run Claude Code on one task and Codex on the next. Paradev never proxies model calls, so model choice stays with you and your provider.
+Ona gives you one platform agent, Codex Agent, plus the option to run other CLIs inside its environments. Its model access is now OpenAI-first. Paradev does not ship its own agent. It runs the CLI you already installed and signed in to, with the same settings and MCP servers. Run Claude Code on one task and Codex on the next. Model choice stays with you and your provider.
 
 ### Your VPC vs your own server
 
@@ -78,7 +78,7 @@ Ona is now part of OpenAI. Ona Cloud is gone, new signups are closed, and Ona po
 
 Ona does not publish prices. Its pricing page is a "Contact sales" form, and new customer signups are closed. When Ona Cloud shut down, Ona said it would refund October payments and unused credits.
 
-Paradev has a free tier, Pro at {{price:pro}} per user per month ({{price:pro:yearly}} billed yearly), Team at {{price:team}} ({{price:team:yearly}} billed yearly), Ultra at {{price:ultra}}, and a custom Enterprise plan. Pro adds Remote Access, automations, the iPhone and iPad app, and the GitHub, Linear, and Slack integrations. Bring Your Own Cloud needs a paid plan. Team and Ultra add cloud workspaces. Model costs stay on your own agent subscriptions. See [Paradev pricing](/pricing).
+Paradev has a free tier, Pro at {{price:pro}} per user per month ({{price:pro:yearly}} billed yearly), Team at {{price:team}} ({{price:team:yearly}} billed yearly), Ultra at {{price:ultra}}, and a custom Enterprise plan. Pro adds Remote Access, cloud workspaces, automations, the iPhone, iPad, and Android app, and the GitHub, Linear, and Slack integrations. Bring Your Own Cloud needs a paid plan. Model costs stay on your own agent subscriptions. See [Paradev pricing](/pricing).
 
 ## Which Should You Choose?
 

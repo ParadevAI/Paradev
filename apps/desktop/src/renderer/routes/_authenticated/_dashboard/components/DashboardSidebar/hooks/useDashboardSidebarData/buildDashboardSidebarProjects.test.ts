@@ -31,6 +31,7 @@ function makeProject(
 		createdAt: DATE,
 		updatedAt: DATE,
 		isCollapsed: false,
+		groupId: null,
 		...overrides,
 	};
 }
@@ -88,6 +89,27 @@ function build(params: {
 }
 
 describe("buildDashboardSidebarProjects", () => {
+	it("keeps a remote host's appearance when it goes offline", () => {
+		const hostAppearance = {
+			hostName: "Studio",
+			icon: "laptop",
+			color: "#22c55e",
+		} as const;
+		const [project] = build({
+			visibleSidebarWorkspaces: [
+				makeWorkspace({
+					hostId: "remote",
+					hostIsOnline: false,
+					hostAppearance,
+				}),
+			],
+		});
+		expect(project.children[0]).toMatchObject({
+			type: "workspace",
+			workspace: { hostAppearance, hostIsOnline: false },
+		});
+	});
+
 	it("places a workspace inside the section it belongs to", () => {
 		const [project] = build({
 			sidebarSections: [makeSection({ id: "section-1", tabOrder: 1 })],

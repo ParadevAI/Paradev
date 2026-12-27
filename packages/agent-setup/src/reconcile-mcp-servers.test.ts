@@ -146,3 +146,18 @@ describe("syncManagedMcpServers", () => {
 		expect(claudeServers()).toEqual(["linear"]);
 	});
 });
+
+test("reconcile reads the config dirs the sync writes to", () => {
+	const codexHome = path.join(home, "work", "codex");
+	const claudeDir = path.join(home, "work", "claude");
+	const options = {
+		homeDir: home,
+		supersetHomeDir: supersetHome,
+		env: { CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: claudeDir },
+	};
+	syncManagedMcpServers({ linear: LINEAR }, options);
+	const reports = reconcileMcpServers({ linear: LINEAR }, options);
+	expect(reports.filter((report) => report.stale.length > 0)).toEqual([]);
+	expect(fs.existsSync(path.join(home, ".codex", "config.toml"))).toBe(false);
+	expect(fs.existsSync(path.join(home, ".claude.json"))).toBe(false);
+});

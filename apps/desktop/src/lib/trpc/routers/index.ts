@@ -1,18 +1,17 @@
 import type { BrowserWindow } from "electron";
 import { router } from "..";
 import { createAnalyticsRouter } from "./analytics";
+import { createAppRunRouter } from "./app-run";
 import { createAttachmentsRouter } from "./attachments";
 import { createAuthRouter } from "./auth";
 import { createAutoUpdateRouter } from "./auto-update";
 import { createBrowserRouter } from "./browser/browser";
 import { createBrowserHistoryRouter } from "./browser-history";
-import { createChangesRouter } from "./changes";
-import { createConfigRouter } from "./config";
+import { createCodingAgentsRouter } from "./coding-agents";
 import { createDeviceRouter } from "./device";
 import { createDictationRouter } from "./dictation";
 import { createDownloadsRouter } from "./downloads";
 import { createExternalRouter } from "./external";
-import { createFilesystemRouter } from "./filesystem";
 import { createGithubStarRouter } from "./github-star";
 import { createHostServiceCoordinatorRouter } from "./host-service-coordinator";
 import { createKeyboardLayoutRouter } from "./keyboardLayout";
@@ -23,8 +22,7 @@ import { createPaneLayoutRouter } from "./pane-layout/pane-layout";
 import { createPermissionsRouter } from "./permissions";
 import { createPluginsRouter } from "./plugins";
 import { createPortForwardsRouter } from "./port-forwards";
-import { createPortsRouter } from "./ports";
-import { createProjectsRouter } from "./projects";
+import { createPostOnboardingSetupRouter } from "./post-onboarding-setup";
 import { createResourceMetricsRouter } from "./resource-metrics";
 import { createRingtoneRouter } from "./ringtone";
 import { createScreenshotsRouter } from "./screenshots";
@@ -34,11 +32,11 @@ import { createTerminalRouter } from "./terminal";
 import { createUiStateRouter } from "./ui-state";
 import { createViewerGithubRouter } from "./viewer-github";
 import { createWindowRouter } from "./window";
-import { createWorkspacesRouter } from "./workspaces";
 
 export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 	return router({
 		analytics: createAnalyticsRouter(),
+		appRun: createAppRunRouter(),
 		attachments: createAttachmentsRouter(),
 		browser: createBrowserRouter(),
 		browserHistory: createBrowserHistoryRouter(),
@@ -47,25 +45,21 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		auth: createAuthRouter(),
 		autoUpdate: createAutoUpdateRouter(),
 		window: createWindowRouter(),
-		projects: createProjectsRouter(getWindow),
-		workspaces: createWorkspacesRouter(),
 		viewerGithub: createViewerGithubRouter(),
 		terminal: createTerminalRouter(),
-		changes: createChangesRouter(),
-		filesystem: createFilesystemRouter(),
+		codingAgents: createCodingAgentsRouter(),
 		notifications: createNotificationsRouter(getWindow),
 		paneLayout: createPaneLayoutRouter(),
 		permissions: createPermissionsRouter(),
 		plugins: createPluginsRouter(),
-		ports: createPortsRouter(),
 		portForwards: createPortForwardsRouter(),
+		postOnboardingSetup: createPostOnboardingSetupRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
 		menu: createMenuRouter(),
 		external: createExternalRouter(),
 		githubStar: createGithubStarRouter(),
 		settings: createSettingsRouter(),
 		system: createSystemRouter(),
-		config: createConfigRouter(),
 		device: createDeviceRouter(),
 		dictation: createDictationRouter(),
 		uiState: createUiStateRouter(),

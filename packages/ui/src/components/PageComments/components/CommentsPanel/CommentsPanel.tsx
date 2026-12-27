@@ -6,6 +6,7 @@ import type { ComposedImage } from "@superset/shared/page-comments";
 import { differenceInCalendarDays } from "date-fns";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useNow } from "../../../../hooks/use-now";
 import { cn } from "../../../../lib/utils";
 import { Button } from "../../../ui/button";
 import { useComments } from "../../providers/CommentProvider";
@@ -39,7 +40,9 @@ export function CommentsPanel({
 		deleteThread,
 		panelOpen,
 		setPanelOpen,
+		now: fixedNow,
 	} = useComments();
+	const now = useNow(60_000, fixedNow, !panelOpen);
 	const [showResolved, setShowResolved] = useState(false);
 	const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -58,7 +61,7 @@ export function CommentsPanel({
 		[...list].sort((a, b) => newestActivity(b) - newestActivity(a));
 
 	const dayLabel = (day: number) => {
-		const age = differenceInCalendarDays(Date.now(), day);
+		const age = differenceInCalendarDays(now, day);
 		if (age <= 0) return t({ message: "Today" });
 		if (age === 1) return t({ message: "Yesterday" });
 		if (age < 7) return formatDate(day, { weekday: "long" });

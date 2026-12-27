@@ -51,7 +51,7 @@ const hostServiceSentryPlugin = process.env.SENTRY_AUTH_TOKEN
 		})
 	: null;
 
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "paradev.com";
 
 export default defineConfig({
 	main: {
@@ -69,7 +69,7 @@ export default defineConfig({
 			),
 			"process.env.NEXT_PUBLIC_STREAMS_URL": defineEnv(
 				process.env.NEXT_PUBLIC_STREAMS_URL,
-				`https://streams.${rootDomain}`,
+				"https://streams.superset.sh",
 			),
 			"process.env.NEXT_PUBLIC_WEB_URL": defineEnv(
 				process.env.NEXT_PUBLIC_WEB_URL,
@@ -129,8 +129,6 @@ export default defineConfig({
 					"terminal-host": resolve("src/main/terminal-host/index.ts"),
 					// PTY subprocess - spawned by terminal-host for each terminal
 					"pty-subprocess": resolve("src/main/terminal-host/pty-subprocess.ts"),
-					// Worker-thread entrypoint for heavy git/status computations
-					"git-task-worker": resolve("src/main/git-task-worker.ts"),
 					// Workspace service - local HTTP/tRPC server per org
 					"host-service": resolve("src/main/host-service/index.ts"),
 					// pty-daemon - long-lived per-org Unix-socket server that owns PTYs.

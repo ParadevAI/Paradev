@@ -1,19 +1,15 @@
 import { positional } from "@superset/cli-framework";
+import { automationsResume } from "@superset/tools/operations/automations/resume";
 import { command } from "../../../lib/command";
-import { formatAutomationDate } from "../format";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Resume a paused automation",
 	args: [positional("id").required().desc("Automation id")],
-	run: async ({ ctx, args }) => {
-		const id = args.id as string;
-		const result = await ctx.api.automation.setEnabled.mutate({
-			id,
-			enabled: true,
-		});
-		return {
-			data: result,
-			message: `Resumed automation ${id}. Next run: ${formatAutomationDate(result.nextRunAt, result.timezone)}`,
-		};
-	},
+	run: ({ ctx, args }) =>
+		runOperation(
+			automationsResume,
+			{ id: args.id as string },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

@@ -72,4 +72,58 @@ describe("GitHub attachments", () => {
 			await signedGithubAttachmentUrl(ATTACHMENT, "tok", { fetch }),
 		).toBeNull();
 	});
+
+	test("a redirect to a host that is not GitHub's image storage is refused", async () => {
+		const { fetch } = respond(302, "https://example.com/x.png");
+		expect(
+			await signedGithubAttachmentUrl(ATTACHMENT, "tok", { fetch }),
+		).toBeNull();
+	});
+
+	test("when github.com refuses the token, asks the API to sign in the repository", async () => {
+		const rendered =
+			"https://private-user-images.githubusercontent.com/1/2-eba1526e.png?jwt=a&amp;v=1";
+		const requests: { url: string; init?: RequestInit }[] = [];
+		const fetch = (async (url: string, init?: RequestInit) => {
+			requests.push({ url, init });
+			return url === ATTACHMENT
+				? new Response(null, { status: 404 })
+				: new Response(
+						`<p><a href="${rendered}"><img alt="" src="${rendered}"></a></p>`,
+					);
+		}) as unknown as typeof globalThis.fetch;
+
+		expect(
+			await signedGithubAttachmentUrl(ATTACHMENT, "tok", {
+				fetch,
+				repoFullName: "acme/widgets",
+			}),
+		).toBe(
+			"https://private-user-images.githubusercontent.com/1/2-eba1526e.png?jwt=a&v=1",
+		);
+		expect(requests[1]?.url).toBe("https://api.github.com/markdown");
+		expect(JSON.parse(String(requests[1]?.init?.body))).toEqual({
+			text: `![](${ATTACHMENT})`,
+			mode: "gfm",
+			context: "acme/widgets",
+		});
+	});
+
+	test.each([
+		["unsigned", ATTACHMENT],
+		["from another host", "https://example.com/x.png"],
+	])("an attachment the API renders %s is null", async (_, rendered) => {
+		const fetch = (async (url: string) =>
+			url === ATTACHMENT
+				? new Response(null, { status: 404 })
+				: new Response(
+						`<p><img alt="" src="${rendered}"></p>`,
+					)) as unknown as typeof globalThis.fetch;
+		expect(
+			await signedGithubAttachmentUrl(ATTACHMENT, "tok", {
+				fetch,
+				repoFullName: "acme/widgets",
+			}),
+		).toBeNull();
+	});
 });

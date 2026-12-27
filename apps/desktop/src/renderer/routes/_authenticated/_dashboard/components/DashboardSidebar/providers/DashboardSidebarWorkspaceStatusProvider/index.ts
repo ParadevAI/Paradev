@@ -1,8 +1,8 @@
 export {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
-	type SidebarWorkspaceStatusEntry,
 	useMarkSidebarWorkspaceTerminalsSeen,
 	useSidebarWorkspaceStatus,
 	useSidebarWorkspaceStatuses,
+	useSidebarWorkspacesReadActions,
 } from "./DashboardSidebarWorkspaceStatusProvider";

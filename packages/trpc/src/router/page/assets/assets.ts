@@ -4,14 +4,12 @@ import { fileOriginalKey } from "@superset/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, count, eq, sql } from "drizzle-orm";
 import { presignedPutUrl } from "../../../lib/r2";
-import { actorProcedure, personProcedure, userError } from "../../../trpc";
-import { requireActiveOrgMembership } from "../../utils/active-org";
+import { actorProcedure, userError } from "../../../trpc";
 import { assertPageEditable } from "../access";
 import { pageCaller, pageReader } from "../page-caller";
 import { validateAssetPaths } from "../publish-rules";
 import {
 	MAX_PAGE_ASSETS,
-	removePageAssetSchema,
 	type UploadPageFileInput,
 	uploadPageFileSchema,
 } from "./schema";
@@ -72,21 +70,6 @@ export const pageAssetRouter = {
 				fileId: recorded.fileId,
 			});
 			return recorded;
-		}),
-
-	remove: personProcedure
-		.input(removePageAssetSchema)
-		.mutation(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
-			const page = await loadWritablePage({
-				pageId: input.pageId,
-				organizationId,
-				userId: ctx.session.user.id,
-			});
-			await db
-				.delete(attachments)
-				.where(stagedAt({ pageId: page.id, path: input.path }));
-			return { path: input.path };
 		}),
 } satisfies TRPCRouterRecord;
 

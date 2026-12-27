@@ -2,7 +2,11 @@ import { BRAND } from "@superset/shared/brand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryArticle } from "@/app/[lang]/components/CategoryArticle";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getCategoryPage } from "@/lib/category";
 
@@ -35,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: page.description,
 		...(page.keywords.length > 0 && { keywords: page.keywords }),
 		alternates: localizedAlternates(lang, `/${SLUG}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: page.title,
 			description: page.description,
 			type: "article",
@@ -43,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			siteName: BRAND.NAME,
 			publishedTime: page.date,
 			modifiedTime: page.lastUpdated ?? page.date,
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: page.title,

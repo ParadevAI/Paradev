@@ -1,5 +1,5 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import { MCP_RESOURCE_METADATA_URL, MCP_SERVER_URL } from "@/lib/llms";
 
 export function GET() {
 	return Response.json(
@@ -14,7 +14,7 @@ export function GET() {
 					serverCard: `${COMPANY.MARKETING_URL}/.well-known/mcp/server-card.json`,
 					authentication: {
 						type: "oauth2",
-						resourceMetadataUrl: `${API_URL}/.well-known/oauth-protected-resource`,
+						resourceMetadataUrl: MCP_RESOURCE_METADATA_URL,
 					},
 					documentation: `${COMPANY.DOCS_URL}/mcp-server`,
 				},

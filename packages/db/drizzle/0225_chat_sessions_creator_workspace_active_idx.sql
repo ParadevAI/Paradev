@@ -1,0 +1,1 @@
+CREATE INDEX "chat_sessions_creator_workspace_active_idx" ON "chat_sessions" USING btree ("created_by","v2_workspace_id","last_active_at" DESC NULLS LAST);

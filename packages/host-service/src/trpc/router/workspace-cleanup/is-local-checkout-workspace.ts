@@ -1,9 +1,9 @@
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
 import { eq } from "drizzle-orm";
 import { type projects, workspaces } from "../../../db/schema";
 import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import type { HostServiceContext } from "../../../types";
+
+import { normalizeWorktreePath } from "../workspace-creation/shared/worktree-list";
 
 type WorkspaceRow = typeof workspaces.$inferSelect;
 type ProjectRow = typeof projects.$inferSelect;
@@ -48,19 +48,12 @@ export async function isLocalCheckoutWorkspace(
 	const samePath =
 		local !== undefined &&
 		project !== undefined &&
-		normalizePath(local.worktreePath) === normalizePath(project.repoPath);
+		normalizeWorktreePath(local.worktreePath) ===
+			normalizeWorktreePath(project.repoPath);
 
 	return {
 		local,
 		project,
 		sharesProjectCheckout: samePath || local?.type === "local",
 	};
-}
-
-function normalizePath(p: string): string {
-	try {
-		return realpathSync(p);
-	} catch {
-		return resolve(p);
-	}
 }

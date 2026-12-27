@@ -3,9 +3,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence, m } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	type NavLink,
 	PRODUCT_SECTIONS,
@@ -99,14 +99,14 @@ function MobileSection({
 						{link.label}
 					</a>
 				) : (
-					<Link
+					<LocaleLink
 						key={link.href}
 						href={link.href}
 						onClick={onNavigate}
 						className="px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 					>
 						{link.label}
-					</Link>
+					</LocaleLink>
 				),
 			)}
 		</div>

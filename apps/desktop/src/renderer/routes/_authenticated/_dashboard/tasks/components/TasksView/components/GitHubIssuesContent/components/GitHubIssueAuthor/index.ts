@@ -1,0 +1,1 @@
+export { GitHubIssueAuthor } from "./GitHubIssueAuthor";

@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Orchestration for Software Development"
-description: "What agent orchestration means for coding: the primitives (isolation, sessions, review, scheduling, programmatic control), the patterns, and when you actually need it."
+description: "What agent orchestration means for coding: isolation, sessions, review, scheduling, and control, common patterns, what Paradev runs, and when you need it."
 date: 2026-08-17
 lastUpdated: 2026-11-10
 keywords:
@@ -66,13 +66,13 @@ Recurring prompts on a schedule: nightly dependency bumps, morning triage of new
 
 Persistence keeps an agent alive when the app closes. It does nothing when the machine sleeps, loses its network, or goes into a bag. Orchestration at any real size needs somewhere else to run: a second machine you own, a server in your own cloud account, or a hosted sandbox per workspace.
 
-Paradev covers the three: Remote Access for a macOS or Linux machine you add, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) for a Linux server in your own account, and [cloud workspaces](/cloud) on the Team and Ultra plans, where each workspace gets its own cloud machine and keeps working with your laptop closed. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
+Paradev covers the three: Remote Access for a macOS or Linux machine you add, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) for a Linux server in your own account, and [cloud workspaces](/cloud) on every paid plan, where each workspace gets its own cloud machine and keeps working with your laptop closed. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them.
 
 ### Programmatic control
 
 An API for the whole loop, so scripts and other agents can create workspaces, launch agents with a prompt, read terminals, and collect results. The emerging standard here is [MCP](https://docs.paradev.com/mcp-server) (Model Context Protocol): expose orchestration as tools, and any MCP-capable agent can drive it. This is how agent-managing-agents setups work in practice, and Paradev ships an MCP server, a [CLI](https://docs.paradev.com/cli/getting-started), and a [TypeScript SDK](https://docs.paradev.com/sdk/getting-started) for exactly this.
 
-![The superset CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
+![The paradev CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
 
 ## What Paradev orchestrates
 
@@ -81,9 +81,9 @@ Paradev (paradev.com) is an open-source workspace for CLI coding agents. It is u
 | Fact | Where to verify it |
 |---|---|
 | Open source under the MIT License | [Repository license](https://github.com/paradevai/paradev/blob/main/LICENSE.md) |
-| macOS desktop; experimental Linux AppImage; Windows unavailable | [Downloads](/download) |
+| macOS desktop; Linux AppImage; Windows unavailable | [Downloads](/download) |
 | Free tier plus paid seats; agent-provider usage is separate | [Current plans](/pricing) |
-| Automations require Pro or Enterprise and an available target host | [Automation requirements](https://docs.paradev.com/automations) |
+| Automations require a paid plan and an available target host | [Automation requirements](https://docs.paradev.com/automations) |
 | Worktrees separate working files, not process permissions, ports, or databases | [Git worktree reference](https://git-scm.com/docs/git-worktree) |
 
 For a first scheduled task, use the [maintenance-check walkthrough](/blog/scheduled-agent-maintenance). It includes a bounded prompt and explains how to inspect the result. An automation run marked **created** means its workspace was created; inspect the agent output to know whether the checks passed.
@@ -148,7 +148,7 @@ Yes. Expose orchestration as MCP tools and any MCP-capable agent can create work
 
 ### How do scheduled agent runs work?
 
-You define a prompt, an agent, a target host, and a schedule. Paradev Automations require Pro or Enterprise. If the host is offline when dispatch occurs, the run fails and the schedule advances; retry after the host is available. A created workspace is not evidence that the agent succeeded. Read its output before accepting the result.
+You define a prompt, an agent, a target host, and a schedule. Paradev Automations require a paid plan. If the host is offline when dispatch occurs, the run fails and the schedule advances; retry after the host is available. A created workspace is not evidence that the agent succeeded. Read its output before accepting the result.
 
 ### What should I look for in an agent orchestration tool?
 

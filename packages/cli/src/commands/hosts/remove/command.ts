@@ -9,7 +9,7 @@ import {
 	revokeKeysNamed,
 } from "../../../lib/ssh-host-setup/host-key";
 import { log } from "../../../lib/ssh-host-setup/log";
-import { PROBE_SCRIPT, parseProbe } from "../../../lib/ssh-host-setup/probe";
+import { parseProbe, probeScript } from "../../../lib/ssh-host-setup/probe";
 import { uninstallServiceScript } from "../../../lib/ssh-host-setup/service";
 import { SshSession } from "../../../lib/ssh-host-setup/ssh-session";
 
@@ -35,10 +35,10 @@ export default command({
 			ctx.config.organizationId,
 			options.org,
 		);
-		p.intro(`superset hosts remove ${target}`);
+		p.intro(`paradev hosts remove ${target}`);
 		const ssh = await SshSession.open(target);
 		try {
-			const probe = await ssh.run(PROBE_SCRIPT);
+			const probe = await ssh.run(probeScript());
 			if (probe.exitCode !== 0) {
 				throw new CLIError(
 					`Could not inspect ${target}`,
@@ -53,7 +53,7 @@ export default command({
 			if (hostId === getHostId()) {
 				throw new CLIError(
 					`${target} is this machine`,
-					"Stop the host here with: superset stop",
+					"Stop the host here with: paradev stop",
 				);
 			}
 
@@ -107,7 +107,7 @@ export default command({
 				].join("; "),
 			);
 			log.outro(
-				"The CLI stays installed in ~/superset. The host stays listed, offline, until you delete it in Settings → Hosts.",
+				"The CLI stays installed. The host stays listed, offline, until you delete it in Settings → Hosts.",
 			);
 			return {
 				data: { hostId, removedServices: removed, revokedKeys: revoked },

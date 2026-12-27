@@ -17,34 +17,38 @@ export function DownloadRing({ percent, className }: DownloadRingProps) {
 	const shownPercent = isIndeterminate ? INDETERMINATE_PERCENT : percent;
 
 	return (
-		<svg
-			viewBox="0 0 17 17"
+		<span
 			className={cn(
-				"shrink-0 -rotate-90",
+				"block shrink-0",
 				isIndeterminate && "animate-spin",
 				className ?? "size-4",
 			)}
-			aria-hidden="true"
 		>
-			<circle
-				cx="8.5"
-				cy="8.5"
-				r={RADIUS}
-				fill="none"
-				strokeWidth="2"
-				className="stroke-foreground/15"
-			/>
-			<circle
-				cx="8.5"
-				cy="8.5"
-				r={RADIUS}
-				fill="none"
-				strokeWidth="2"
-				strokeLinecap="round"
-				strokeDasharray={CIRCUMFERENCE}
-				strokeDashoffset={CIRCUMFERENCE * (1 - shownPercent / 100)}
-				className="stroke-foreground/80 transition-[stroke-dashoffset] duration-300"
-			/>
-		</svg>
+			<svg
+				viewBox="0 0 17 17"
+				className="size-full -rotate-90"
+				aria-hidden="true"
+			>
+				<circle
+					cx="8.5"
+					cy="8.5"
+					r={RADIUS}
+					fill="none"
+					strokeWidth="2"
+					className="stroke-foreground/15"
+				/>
+				<circle
+					cx="8.5"
+					cy="8.5"
+					r={RADIUS}
+					fill="none"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeDasharray={CIRCUMFERENCE}
+					strokeDashoffset={CIRCUMFERENCE * (1 - shownPercent / 100)}
+					className="stroke-foreground/80 transition-[stroke-dashoffset] duration-300"
+				/>
+			</svg>
+		</span>
 	);
 }

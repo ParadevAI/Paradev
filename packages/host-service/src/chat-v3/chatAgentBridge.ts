@@ -17,8 +17,10 @@ import type { AgentLifecycleEventType } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import type { SessionAccount } from "../trpc/router/usage/session-account/session-account";
+import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
-import { ACP_HARNESSES } from "./acpCatalogue";
+import { ACP_HARNESSES, harnessBinary } from "./acpCatalogue";
+import { recordChatLaunch } from "./chatLaunchTarget";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<
@@ -41,9 +43,11 @@ type BoundChat = {
 	agentSessionId?: string;
 	lastEventType?: AgentLifecycleEventType;
 	lastReply?: string;
+	title?: string;
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts: number;
 	pid?: number;
+	portRoot: "agent" | "adapter";
 	established?: true;
 	account?: SessionAccount;
 	/** How the last turn ended when it did not complete. */
@@ -71,6 +75,13 @@ function sameTasks(
 }
 
 export type ChatAgentBridge = LiveSessionObserver & {
+	launching(
+		sessionId: string,
+		agent: "codex" | "claude",
+		env: NodeJS.ProcessEnv,
+		command: string,
+		accountKey?: string,
+	): Promise<void>;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
@@ -80,9 +91,7 @@ export type ChatAgentBridge = LiveSessionObserver & {
 export function agentIdForHarness(
 	harness: string,
 ): AgentIdentityId | undefined {
-	const binary =
-		ACP_HARNESSES[harness]?.binary ??
-		(harness === "claude-code" ? "claude" : harness);
+	const binary = harnessBinary(harness);
 	return (AGENT_IDENTITY_IDS as readonly string[]).includes(binary)
 		? (binary as AgentIdentityId)
 		: undefined;
@@ -201,6 +210,7 @@ export function createChatAgentBridge(
 				workspaceId: options.scopeId,
 				agentId,
 				queuedPrompts: 0,
+				portRoot: ACP_HARNESSES[options.harness]?.adapter ? "adapter" : "agent",
 				...(options.resume
 					? { agentSessionId: options.resume.harnessSessionId }
 					: {}),
@@ -212,12 +222,29 @@ export function createChatAgentBridge(
 			attach(chat);
 		},
 
+		async launching(sessionId, agent, env, command, accountKey) {
+			const session = ctx.runtime.chat?.().live.get(sessionId);
+			if (session)
+				await recordChatLaunch(
+					session,
+					agent,
+					env,
+					command,
+					ctx.organizationId,
+					accountKey,
+				);
+		},
 		spawned(sessionId, pid) {
 			const spawnedChat = chats.get(sessionId);
 			if (spawnedChat) spawnedChat.pid = pid;
 			const chat = current(sessionId);
 			if (!chat) return;
-			portManager.upsertSession(chat.terminalId, chat.workspaceId, pid);
+			portManager.upsertSession(
+				chat.terminalId,
+				chat.workspaceId,
+				pid,
+				chat.portRoot,
+			);
 		},
 
 		accountCaptured(sessionId, account) {
@@ -264,7 +291,7 @@ export function createChatAgentBridge(
 			if (event.type === "turn") {
 				const { status, error } = event.turn;
 				chat.endedTurn =
-					status === "failed" && error?.kind !== "usage_limit"
+					status === "failed"
 						? "failed"
 						: status === "interrupted" && error?.kind !== "host_stopped"
 							? "stopped"
@@ -272,7 +299,6 @@ export function createChatAgentBridge(
 				return;
 			}
 			if (event.type === "item") {
-				ctx.terminalAgentStore.noteActivity(chat.workspaceId);
 				const { kind, text, parentItemId } = event.item;
 				if (
 					kind === "agent_message" &&
@@ -298,6 +324,18 @@ export function createChatAgentBridge(
 				});
 				if (listChanged) bindingsChanged(chat.workspaceId);
 				else bindingsChangedSoon(chat.workspaceId);
+			}
+			const title = event.session.title;
+			if (title && title !== chat.title) {
+				chat.title = title;
+				nameWorkspaceFromChatTitle(
+					ctx,
+					chat.workspaceId,
+					envelope.sessionId,
+					title,
+				).catch((error) => {
+					console.warn("[workspace-title] chat title naming failed", error);
+				});
 			}
 			const harnessSessionId = event.session.harnessSessionId;
 			if (harnessSessionId && harnessSessionId !== chat.agentSessionId) {
@@ -340,6 +378,7 @@ export function createChatAgentBridge(
 					previousChat.terminalId,
 					previousChat.workspaceId,
 					previousChat.pid ?? null,
+					previousChat.portRoot,
 				);
 				attach(previousChat);
 				ctx.terminalAgentStore.updateChat(previousChat.terminalId, {

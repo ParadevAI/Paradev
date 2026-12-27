@@ -3,7 +3,11 @@ import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import {
@@ -78,14 +82,14 @@ export async function generateMetadata({
 		title: entry.title,
 		description,
 		alternates: localizedAlternates(lang, `/changelog/${slug}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: entry.title,
 			description,
 			type: "article",
 			url,
 			siteName: BRAND.NAME,
 			publishedTime: entry.date,
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: entry.title,

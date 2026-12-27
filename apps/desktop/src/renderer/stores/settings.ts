@@ -1,7 +1,19 @@
+import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export type ChangesOpenTarget = "pane" | "tab";
+
+export interface RailUsagePreferences {
+	customized?: boolean;
+	hiddenProviders: (UsageAccount["agent"] | "pdev")[];
+	selectedAccounts: Partial<Record<UsageAccount["agent"], string[]>>;
+}
+
+export const DEFAULT_RAIL_USAGE: RailUsagePreferences = {
+	hiddenProviders: [],
+	selectedAccounts: {},
+};
 
 interface Settings {
 	diffStyle: "split" | "unified";
@@ -12,6 +24,8 @@ interface Settings {
 	changesOpenTarget: ChangesOpenTarget;
 	dictationEnabled: boolean;
 	showParadevAnywhereButton: boolean;
+	showRailUsage: boolean;
+	railUsage: RailUsagePreferences;
 }
 
 interface SettingsStore extends Settings {
@@ -27,8 +41,14 @@ export const useSettings = create<SettingsStore>()(
 			changesOpenTarget: "pane",
 			dictationEnabled: true,
 			showParadevAnywhereButton: true,
+			showRailUsage: true,
+			railUsage: DEFAULT_RAIL_USAGE,
 			update: (key, value) => set({ [key]: value }),
 		}),
-		{ name: "settings" },
+		{
+			name: "settings",
+			version: 1,
+			migrate: (persisted) => persisted as SettingsStore,
+		},
 	),
 );

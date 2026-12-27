@@ -1,0 +1,1 @@
+ALTER TABLE "chats"."tasks" ADD COLUMN "arming_at" timestamp with time zone;

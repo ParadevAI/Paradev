@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import {
 	ResizableHandle,
 	ResizablePanel,
@@ -30,6 +31,7 @@ import type {
 } from "../../../../types";
 import { Pane } from "./components/Pane";
 import {
+	FLAT_HANDLE_CLASS,
 	PANE_MIN_SIZE_CLASS_NAME,
 	RESIZE_HANDLE_BASE_Z_INDEX,
 	RESIZE_HANDLE_CLICK_MAX_MOVEMENT_PX,
@@ -145,7 +147,7 @@ function SplitView<TData>({
 				// As cards, the gap between two panes is the sash; flush, a hairline is.
 				className={
 					!isCards
-						? undefined
+						? FLAT_HANDLE_CLASS
 						: flush
 							? "w-px shrink-0 bg-border data-[panel-group-direction=vertical]:h-px data-[resize-handle-state=drag]:bg-foreground/40 data-[resize-handle-state=hover]:bg-foreground/30"
 							: "w-1.5 rounded-full bg-transparent data-[panel-group-direction=vertical]:h-1.5 data-[resize-handle-state=drag]:bg-fill-selected data-[resize-handle-state=hover]:bg-fill-hover"
@@ -320,7 +322,7 @@ export function Tab<TData>({
 	if (!tab.layout) {
 		return (
 			<div className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-				No panes open
+				<Trans>No panes open</Trans>
 			</div>
 		);
 	}

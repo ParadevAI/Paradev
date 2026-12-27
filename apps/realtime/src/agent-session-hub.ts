@@ -5,6 +5,8 @@ import {
 	type AppendInput,
 	type EventsBefore,
 	type EventsSince,
+	type InboxMessage,
+	type MessageInput,
 	type SessionHead,
 	type SqlCursor,
 	type TranscriptRow,
@@ -32,8 +34,11 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 		);
 	}
 
-	async append(input: AppendInput): Promise<{ duplicate: boolean }> {
+	async append(
+		input: AppendInput,
+	): Promise<{ duplicate: boolean; deleted?: true }> {
 		const result = this.sessionLog().append(input);
+		if (result.deleted) return { duplicate: false, deleted: true };
 		const envelopes = result.envelopes.map((envelope) =>
 			JSON.stringify(envelope),
 		);
@@ -45,6 +50,21 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 			}
 		}
 		return { duplicate: result.duplicate };
+	}
+
+	async appendMessage(
+		input: MessageInput,
+	): Promise<{ duplicate: boolean; deleted?: true }> {
+		return this.sessionLog().appendMessage(input);
+	}
+
+	async inbox(): Promise<InboxMessage[] | "deleted"> {
+		const log = this.sessionLog();
+		return log.isDeleted() ? "deleted" : log.inbox();
+	}
+
+	async markRead(messageIds: string[]): Promise<void> {
+		this.sessionLog().markRead(messageIds);
 	}
 
 	async eventsSince(since: string | null, limit: number): Promise<EventsSince> {
@@ -69,8 +89,36 @@ export class AgentSessionHub extends Server<RealtimeEnv> {
 	async transcript(query: {
 		afterSeq?: number;
 		stepKey?: string;
-	}): Promise<TranscriptRow[]> {
-		return this.sessionLog().transcript(query);
+		turnId?: string;
+	}): Promise<TranscriptRow[] | "deleted"> {
+		const log = this.sessionLog();
+		return log.isDeleted() ? "deleted" : log.transcript(query);
+	}
+
+	/** The session has ended: an alarm deletes its log once it expires. */
+	async archive(): Promise<void> {
+		this.sessionLog().archive();
+		await this.expire();
+	}
+
+	async onAlarm(): Promise<void> {
+		await this.expire();
+	}
+
+	private async expire(): Promise<void> {
+		const expiresAt = this.sessionLog().expiresAt();
+		if (expiresAt === null) return;
+		if (expiresAt > Date.now()) await this.ctx.storage.setAlarm(expiresAt);
+		else await this.deleteLog();
+	}
+
+	/** Drops the whole log, for a deleted Dev or chat or an expired session; readers get a reset, and later appends are refused. */
+	async deleteLog(): Promise<void> {
+		for (const connection of this.getConnections<Subscriber>())
+			this.sendReset(connection, "deleted");
+		await this.ctx.storage.deleteAll();
+		this.log = null;
+		this.sessionLog().markDeleted();
 	}
 
 	async onConnect(

@@ -46,6 +46,10 @@ export const env = createEnv({
 		POSTHOG_API_KEY: z.string(),
 		POSTHOG_API_HOST: z.string().url().default("https://us.posthog.com"),
 		POSTHOG_PROJECT_ID: z.string(),
+		// Development only: comma-separated PostHog flags read as on, `flag@<distinctId>` for one id.
+		DEV_FEATURE_FLAGS: z.string().optional(),
+		// Development, local Docker runtime only: the context size in tokens at which a function turn's session rolls over.
+		DEV_ROLLOVER_TOKENS: z.coerce.number().int().positive().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
 		NEXT_PUBLIC_POSTHOG_HOST: z
 			.string()
@@ -69,6 +73,8 @@ export const env = createEnv({
 		VERCEL_SANDBOX_TOKEN: z.string().min(1),
 		VERCEL_SANDBOX_TEAM_ID: z.string().min(1),
 		VERCEL_SANDBOX_PROJECT_ID: z.string().min(1),
+		// Set by Vercel on every deployment; unset in local dev.
+		VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
 		// Shared with the gate Worker: signs the tickets clients present
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),
@@ -78,6 +84,14 @@ export const env = createEnv({
 			.string()
 			.url()
 			.or(z.string().regex(/^https?:\/\/\*\./)),
+		// Devs run in a deployment once all three are set: the box image in the
+		// sandbox project's registry, and the key pair boxes and the API trust.
+		CHATS_BOX_IMAGE: z.string().min(1).optional(),
+		CHATS_BOX_PRIVATE_KEY: z.string().min(1).optional(),
+		CHATS_BOX_PUBLIC_KEY: z.string().min(1).optional(),
+		// Where a sandbox calls this API; unset keeps NEXT_PUBLIC_API_URL. A
+		// local API sets a public tunnel here, since a box cannot reach localhost.
+		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
@@ -97,7 +111,7 @@ export const env = createEnv({
 		// Anthropic key: a plain OPENAI_API_KEY never reaches a cloud box.
 		SERVER_OPENAI_API_KEY: z.string().min(1).optional(),
 		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		REALTIME_URL: z.string().url(),
 		REALTIME_NUDGE_SECRET: z.string().min(1),
 		LINEAR_CLIENT_ID: z.string().min(1),
 		LINEAR_CLIENT_SECRET: z.string().min(1),
@@ -114,11 +128,6 @@ export const env = createEnv({
 		// every other environment keeps booting.
 		MICROSOFT_CLIENT_ID: z.string().min(1).optional(),
 		MICROSOFT_CLIENT_SECRET: z.string().min(1).optional(),
-		// Optional, falls back to NEXT_PUBLIC_API_URL: the origin an
-		// authorization server fetches a plugin's client id metadata document
-		// from. Only needs setting where NEXT_PUBLIC_API_URL is unreachable from
-		// the public internet, which in practice means local dev behind a tunnel.
-		PLUGIN_CLIENT_METADATA_BASE_URL: z.string().url().optional(),
 	},
 	clientPrefix: "PUBLIC_",
 	client: {},

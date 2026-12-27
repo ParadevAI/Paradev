@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import os from "node:os";
 import { pickEnvValue } from "./procfs.ts";
 import {
+	parsePsArguments,
 	parsePsEnvOutput,
 	readTerminalIdsFromEnv,
 	TERMINAL_ID_ENV_KEYS,
@@ -33,6 +34,22 @@ describe("pickEnvValue", () => {
 			),
 		).toBeNull();
 	});
+});
+
+it("strips only the observed executable path from macOS arguments", () => {
+	const commands = new Map([
+		[11, "node /Users/A B/pkg/shim.js app-server"],
+		[12, "/Users/A B/pkg/native app-server"],
+		[13, "/different/path app-server"],
+	]);
+	const args = parsePsArguments(
+		" 11 node\n 12 /Users/A B/pkg/native\n 13 /old/path",
+		commands,
+	);
+	expect([...args]).toEqual([
+		[11, "/Users/A B/pkg/shim.js app-server"],
+		[12, "app-server"],
+	]);
 });
 
 describe("parsePsEnvOutput", () => {
@@ -116,21 +133,16 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 	const supported = os.platform() === "darwin" || os.platform() === "linux";
 
 	it.skipIf(os.platform() !== "darwin")(
-		"propagates a failed ps snapshot instead of returning null owners",
+		"propagates cancellation instead of returning null owners",
 		async () => {
-			const previousPath = process.env.PATH;
-			try {
-				process.env.PATH = "/nonexistent-superset-test-bin";
-				await expect(readTerminalIdsFromEnv([process.pid])).rejects.toThrow();
-			} finally {
-				if (previousPath === undefined) delete process.env.PATH;
-				else process.env.PATH = previousPath;
-			}
+			await expect(
+				readTerminalIdsFromEnv([process.pid], AbortSignal.abort()),
+			).rejects.toThrow();
 		},
 	);
 
 	it.skipIf(!supported)(
-		"ignores an argument-only ID in both targeted and whole-table reads",
+		"ignores an argument-only ID across targeted batches",
 		async () => {
 			const fake = await spawnIdle({
 				env: { SUPERSET_TERMINAL_ID: "", SUPERSET_PANE_ID: "" },

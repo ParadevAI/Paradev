@@ -5,19 +5,16 @@ import {
 	setInterval,
 	setTimeout,
 } from "node:timers";
+import { findAgentPids } from "./agent-processes.ts";
 import { DetachedProcessResolver } from "./detached.ts";
 import {
 	buildProcessTrees,
 	getListeningPortsForPids,
+	getSystemListeningPorts,
 	type PortInfo,
 	type ProcessTableEntry,
 	readProcessTable,
 } from "./scanner.ts";
-import {
-	readAgentLaunchIdsFromEnv,
-	readProcessStartTimes,
-	readTerminalIdsFromEnv,
-} from "./terminal-env.ts";
 import type { DetectedPort } from "./types.ts";
 
 /** How often to poll for port changes (in ms) */
@@ -38,18 +35,6 @@ const HINT_SCAN_DELAY_MS = 500;
 
 /** Ports to ignore (common privileged/system ports that are usually not dev servers) */
 const IGNORED_PORTS = new Set([22, 80, 443]);
-
-/**
- * A wrapper reads the launch id's time after its process starts, and a slow
- * wrapper reads it late, so the start time may be this much earlier.
- */
-const AGENT_START_EARLY_S = 30;
-
-/**
- * A reused pid starts after the launch, so this side stays strict. It only
- * allows for a small clock adjustment.
- */
-const AGENT_START_LATE_S = 5;
 
 const PORT_HINT_PATTERNS = [
 	/listening\s+on\s+(?:port\s+)?(\d+)/i,
@@ -124,6 +109,7 @@ function dedupePortInfosByPort(portInfos: PortInfo[]): PortInfo[] {
 }
 
 interface SessionEntry {
+	chat?: "agent" | "adapter";
 	workspaceId: string;
 	/** PTY process ID — null when the terminal isn't yet spawned (or has exited). */
 	pid: number | null;
@@ -134,6 +120,7 @@ interface SessionEntry {
 }
 
 interface ScanState {
+	table: ProcessTableEntry[];
 	terminalPortMap: Map<
 		string,
 		{ workspaceId: string; pids: number[]; session: SessionEntry }
@@ -141,7 +128,6 @@ interface ScanState {
 	pidOwnerMap: Map<number, { terminalId: string; workspaceId: string }>;
 	allPids: Set<number>;
 	emptyTreeTerminals: Map<string, SessionEntry>;
-	table: ProcessTableEntry[];
 }
 
 /**
@@ -171,11 +157,18 @@ export class PortManager extends EventEmitter {
 	/** Aborts any in-flight scan children (lsof/netstat) on teardown. */
 	private scanAbort: AbortController | null = null;
 	private readonly killFn: KillFn;
+	private getLaunchId?: (terminalId: string) => string | undefined;
 	private readonly detachedResolver = new DetachedProcessResolver();
 
 	constructor(options: PortManagerOptions) {
 		super();
 		this.killFn = options.killFn;
+	}
+
+	setAgentLaunchSource(
+		getLaunchId: (terminalId: string) => string | undefined,
+	) {
+		this.getLaunchId = getLaunchId;
 	}
 
 	/**
@@ -187,11 +180,13 @@ export class PortManager extends EventEmitter {
 		terminalId: string,
 		workspaceId: string,
 		pid: number | null,
+		chat?: "agent" | "adapter",
 	): void {
 		const existing = this.sessions.get(terminalId);
 		if (
 			existing &&
 			existing.pid === pid &&
+			existing.chat === chat &&
 			existing.workspaceId === workspaceId
 		) {
 			// Re-upserts (e.g. the reaper's periodic sync of unattached daemon
@@ -202,6 +197,7 @@ export class PortManager extends EventEmitter {
 			this.sessions.set(terminalId, {
 				workspaceId,
 				pid,
+				chat,
 				lastActivityAt: Date.now(),
 				lastScannedAt: 0,
 			});
@@ -331,7 +327,7 @@ export class PortManager extends EventEmitter {
 	private async collectSessionPids(
 		scanState: ScanState,
 		force: boolean,
-	): Promise<void> {
+	): Promise<PortInfo[] | null> {
 		const now = Date.now();
 		const dueSessions: {
 			terminalId: string;
@@ -343,8 +339,11 @@ export class PortManager extends EventEmitter {
 			if (!force && !this.isSessionDue(entry, now)) continue;
 			dueSessions.push({ terminalId, pid: entry.pid, session: entry });
 		}
-		if (dueSessions.length === 0) return;
+		if (dueSessions.length === 0) return null;
 
+		const systemPorts = await getSystemListeningPorts(
+			this.ensureScanAbort().signal,
+		);
 		const table = await readProcessTable();
 		scanState.table = table;
 		const trees = buildProcessTrees(
@@ -372,7 +371,11 @@ export class PortManager extends EventEmitter {
 			this.addTerminalPids({ terminalId, workspaceId, pids, scanState });
 		}
 
-		await this.collectDetachedPids(scanState, table);
+		const listenerPids = systemPorts
+			? [...new Set(systemPorts.map(({ pid }) => pid))]
+			: undefined;
+		await this.collectDetachedPids(scanState, table, listenerPids);
+		return systemPorts;
 	}
 
 	/**
@@ -384,12 +387,14 @@ export class PortManager extends EventEmitter {
 	private async collectDetachedPids(
 		scanState: ScanState,
 		table: Awaited<ReturnType<typeof readProcessTable>>,
+		candidatePids?: number[],
 	): Promise<void> {
 		if (scanState.terminalPortMap.size === 0) return;
 		const detached = await this.detachedResolver.resolve({
 			table,
 			excludePids: scanState.allPids,
 			terminalIds: new Set(scanState.terminalPortMap.keys()),
+			candidatePids,
 			signal: this.ensureScanAbort().signal,
 		});
 		for (const [pid, terminalId] of detached) {
@@ -424,111 +429,56 @@ export class PortManager extends EventEmitter {
 		}
 	}
 
-	/**
-	 * The given pids that are an agent or one of its ancestors: their own tree
-	 * holds an agent process. A server the agent started is not one.
-	 *
-	 * A launch id is "<launch pid>-<epoch seconds>". A wrapper that execs the
-	 * agent makes the launch pid the agent. The Codex wrapper stays alive and
-	 * runs the agent as its child, so there the agent is the child of the
-	 * launch pid that carries the id.
-	 */
-	private async findAgentPids(
+	private async protectedListeners(
 		table: ProcessTableEntry[],
-		pids: number[],
+		listeners: Map<number, string>,
 		signal: AbortSignal,
-	): Promise<Set<number>> {
-		const agentPids = new Set<number>();
-		if (pids.length === 0) return agentPids;
-		const trees = buildProcessTrees(table, pids);
-		const launchIds = await readAgentLaunchIdsFromEnv(
-			[...new Set([...trees.values()].flat())],
-			signal,
-		);
-		const launches = new Map<number, [launchPid: number, launchedAt: number]>();
-		for (const [member, launchId] of launchIds) {
-			const [launchPid, launchedAt] = (launchId ?? "").split("-").map(Number);
-			if (launchPid)
-				launches.set(member, [launchPid, launchedAt ?? Number.NaN]);
+		closing = false,
+	) {
+		const launches = new Map<number, string>();
+		const chats = new Map<number, "agent" | "adapter">();
+		for (const terminalId of new Set(listeners.values())) {
+			const session = this.sessions.get(terminalId);
+			if (!session?.pid) continue;
+			if (session.chat) chats.set(session.pid, session.chat);
+			else {
+				const launchId = this.getLaunchId?.(terminalId);
+				if (launchId) launches.set(session.pid, launchId);
+			}
 		}
-		const startTimes = await readProcessStartTimes(
-			[...new Set([...launches.values()].map(([launchPid]) => launchPid))],
-			signal,
-		);
-		const parents = new Map(table.map(({ pid, ppid }) => [pid, ppid]));
-		const wrapperPids = await this.findLiveWrapperPids(
-			[...launches]
-				.filter(([member, [launchPid]]) => parents.get(member) === launchPid)
-				.map(([, [launchPid]]) => launchPid),
-			signal,
-		);
-		for (const [pid, tree] of trees) {
-			const holdsAgent = tree.some((member) => {
-				const [launchPid, launchedAt] = launches.get(member) ?? [];
-				if (launchPid === undefined) return false;
-				// A reused pid started long after the launch. An unreadable time
-				// is NaN, which compares false and keeps the pid-only match.
-				const startedAt = startTimes.get(launchPid) ?? Number.NaN;
-				const late = startedAt - Number(launchedAt);
-				if (late > AGENT_START_LATE_S || late < -AGENT_START_EARLY_S)
-					return false;
-				return (
-					tree.includes(launchPid) ||
-					(parents.get(member) === launchPid && wrapperPids.has(launchPid))
-				);
-			});
-			if (holdsAgent) agentPids.add(pid);
-		}
-		return agentPids;
+		const pids = [...listeners.keys()];
+		const inspect = closing
+			? [...buildProcessTrees(table, pids).values()].flat()
+			: pids;
+		return findAgentPids(table, inspect, launches, chats, signal);
 	}
 
-	/**
-	 * The given launch pids that are a wrapper still running, not an agent. A
-	 * process's readable environment is the one it started with: an agent that
-	 * the wrapper exec'd has the launch id there, and a live wrapper does not.
-	 * The terminal id shows that the environment could be read at all.
-	 */
-	private async findLiveWrapperPids(
-		launchPids: number[],
-		signal: AbortSignal,
-	): Promise<Set<number>> {
-		const wrapperPids = new Set<number>();
-		if (launchPids.length === 0) return wrapperPids;
-		const pids = [...new Set(launchPids)];
-		const launchIds = await readAgentLaunchIdsFromEnv(pids, signal);
-		const terminalIds = await readTerminalIdsFromEnv(pids, signal);
-		for (const launchPid of pids) {
-			if (
-				terminalIds.get(launchPid) != null &&
-				!launchIds.get(launchPid)?.startsWith(`${launchPid}-`)
-			)
-				wrapperPids.add(launchPid);
-		}
-		return wrapperPids;
-	}
-
-	private async buildPortsByTerminal({
-		allPids,
-		pidOwnerMap,
-		table,
-	}: {
-		allPids: Set<number>;
-		pidOwnerMap: ScanState["pidOwnerMap"];
-		table: ProcessTableEntry[];
-	}): Promise<Map<string, PortInfo[]>> {
+	private async buildPortsByTerminal(
+		{ allPids, pidOwnerMap, table }: ScanState,
+		systemPorts: PortInfo[] | null,
+	): Promise<Map<string, PortInfo[]>> {
 		const portsByTerminal = new Map<string, PortInfo[]>();
 		const allPidList = Array.from(allPids);
 		if (allPidList.length === 0) return portsByTerminal;
 
-		const signal = this.ensureScanAbort().signal;
-		const portInfos = await getListeningPortsForPids(allPidList, signal);
-		const agentPids = await this.findAgentPids(
+		const portInfos =
+			systemPorts ??
+			(await getListeningPortsForPids(
+				allPidList,
+				this.ensureScanAbort().signal,
+			));
+		const listeners = new Map<number, string>();
+		for (const { pid } of portInfos) {
+			const owner = pidOwnerMap.get(pid);
+			if (owner) listeners.set(pid, owner.terminalId);
+		}
+		const protectedPids = await this.protectedListeners(
 			table,
-			portInfos.map((info) => info.pid),
-			signal,
+			listeners,
+			this.ensureScanAbort().signal,
 		);
 		for (const info of portInfos) {
-			if (agentPids.has(info.pid)) continue;
+			if (protectedPids.has(info.pid)) continue;
 			const owner = pidOwnerMap.get(info.pid);
 			if (!owner) continue;
 			const existing = portsByTerminal.get(owner.terminalId);
@@ -588,13 +538,12 @@ export class PortManager extends EventEmitter {
 
 		try {
 			const scanState = this.createScanState();
-			await this.collectSessionPids(scanState, force);
+			const systemPorts = await this.collectSessionPids(scanState, force);
 
-			const portsByTerminal = await this.buildPortsByTerminal({
-				allPids: scanState.allPids,
-				pidOwnerMap: scanState.pidOwnerMap,
-				table: scanState.table,
-			});
+			const portsByTerminal = await this.buildPortsByTerminal(
+				scanState,
+				systemPorts,
+			);
 
 			this.updatePortsFromScan({
 				terminalPortMap: scanState.terminalPortMap,
@@ -797,17 +746,19 @@ export class PortManager extends EventEmitter {
 					table,
 					excludePids: new Set([...trees.values()].flat()),
 					terminalIds: new Set([terminalId]),
+					candidatePids: [detectedPort.pid],
 					signal,
 				});
 				if (owners.get(detectedPort.pid) !== terminalId)
 					return { success: false };
 			}
-			const agentPids = await this.findAgentPids(
+			const protectedPids = await this.protectedListeners(
 				table,
-				[detectedPort.pid],
+				new Map([[detectedPort.pid, terminalId]]),
 				signal,
+				true,
 			);
-			if (agentPids.has(detectedPort.pid)) return { success: false };
+			if (protectedPids.has(detectedPort.pid)) return { success: false };
 			const listeners = await getListeningPortsForPids(
 				[detectedPort.pid],
 				signal,

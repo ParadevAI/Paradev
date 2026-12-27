@@ -1,9 +1,10 @@
+import { readFile } from "node:fs/promises";
 import os from "node:os";
-import { EXEC_TIMEOUT_MS, runTolerant } from "./exec.ts";
+import { EXEC_TIMEOUT_MS, psCommand, runTolerant } from "./exec.ts";
 import {
+	createLimiter,
 	pickEnvValue,
 	readEnvValuesLinuxProcfs,
-	readStartTimesLinuxProcfs,
 } from "./procfs.ts";
 
 /**
@@ -16,16 +17,8 @@ export const TERMINAL_ID_ENV_KEYS = [
 	"SUPERSET_PANE_ID",
 ] as const;
 
-const AGENT_LAUNCH_ID_ENV_KEYS = ["SUPERSET_AGENT_LAUNCH_ID"] as const;
-
 /** `ps -p` takes a comma list; keep each invocation's argv comfortably short. */
 const PS_PID_BATCH = 200;
-
-/**
- * Above this many pids, whole-table `ps -ax` reads avoid spawning a separate
- * command/environment pair for each batch on busy machines.
- */
-const PS_WHOLE_TABLE_THRESHOLD = PS_PID_BATCH;
 
 /**
  * Read the owning terminal id from each process's environment.
@@ -46,6 +39,15 @@ export async function readTerminalIdsFromEnv(
 	pids: number[],
 	signal?: AbortSignal,
 ): Promise<Map<number, string | null>> {
+	return readProcessEnv(pids, TERMINAL_ID_ENV_KEYS, signal);
+}
+
+async function readProcessEnv(
+	pids: number[],
+	keys: readonly string[],
+	signal?: AbortSignal,
+	commands?: Map<number, string>,
+): Promise<Map<number, string | null>> {
 	const values = new Map<number, string | null>();
 	if (pids.length === 0) return values;
 
@@ -56,9 +58,9 @@ export async function readTerminalIdsFromEnv(
 	try {
 		read =
 			platform === "linux"
-				? await readEnvValuesLinuxProcfs(pids, TERMINAL_ID_ENV_KEYS, signal)
+				? await readEnvValuesLinuxProcfs(pids, keys, signal)
 				: platform === "darwin"
-					? await readTerminalIdsDarwin(pids, signal)
+					? await readEnvDarwin(pids, keys, signal, commands)
 					: new Map<number, string | null>();
 	} catch {
 		// execFile errors can carry stdout containing complete environments.
@@ -71,78 +73,11 @@ export async function readTerminalIdsFromEnv(
 	return values;
 }
 
-/**
- * Read the agent launch id from each process's environment. Agent wrappers
- * export it as "<agent pid>-<start time>" before they exec the agent, so the
- * agent and every process it starts carry the agent's pid.
- */
-export async function readAgentLaunchIdsFromEnv(
+async function readEnvDarwin(
 	pids: number[],
+	keys: readonly string[],
 	signal?: AbortSignal,
-): Promise<Map<number, string | null>> {
-	const platform = os.platform();
-	try {
-		if (platform === "linux")
-			return await readEnvValuesLinuxProcfs(
-				pids,
-				AGENT_LAUNCH_ID_ENV_KEYS,
-				signal,
-			);
-		if (platform === "darwin")
-			return await readTerminalIdsDarwin(
-				pids,
-				signal,
-				AGENT_LAUNCH_ID_ENV_KEYS,
-			);
-	} catch {
-		// Same rule as readTerminalIdsFromEnv: the error can carry environments.
-		signal?.throwIfAborted();
-		throw new Error("Process environment inspection failed");
-	}
-	return new Map<number, string | null>();
-}
-
-/**
- * Read each process's start time in epoch seconds, the clock that `date +%s`
- * gives the agent launch id. A pid whose start time can't be read is null or
- * absent, and a failed read gives an empty map.
- */
-export async function readProcessStartTimes(
-	pids: number[],
-	signal?: AbortSignal,
-): Promise<Map<number, number | null>> {
-	const values = new Map<number, number | null>();
-	if (pids.length === 0) return values;
-	const platform = os.platform();
-	try {
-		if (platform === "linux")
-			return await readStartTimesLinuxProcfs(pids, signal);
-		if (platform === "darwin") {
-			const output = await runTolerant(
-				"ps",
-				["-o", "pid=,lstart=", "-p", pids.join(",")],
-				{ maxBuffer: 1024 * 1024, timeout: EXEC_TIMEOUT_MS, signal },
-			);
-			for (const line of output.split("\n")) {
-				const match = line.match(/^\s*(\d+)\s+(.+)$/);
-				if (!match?.[1] || !match[2]) continue;
-				const startTime = Date.parse(match[2]) / 1000;
-				values.set(
-					Number(match[1]),
-					Number.isFinite(startTime) ? startTime : null,
-				);
-			}
-		}
-	} catch {
-		signal?.throwIfAborted();
-	}
-	return values;
-}
-
-async function readTerminalIdsDarwin(
-	pids: number[],
-	signal?: AbortSignal,
-	keys: readonly string[] = TERMINAL_ID_ENV_KEYS,
+	observedCommands?: Map<number, string>,
 ): Promise<Map<number, string | null>> {
 	// -E: append the environment to the command column
 	// -ww: unlimited width so nothing is truncated
@@ -152,39 +87,25 @@ async function readTerminalIdsDarwin(
 		timeout: EXEC_TIMEOUT_MS,
 		signal,
 	};
-	if (pids.length > PS_WHOLE_TABLE_THRESHOLD) {
-		const wanted = new Set(pids);
-		const commands = await runTolerant(
-			"ps",
-			["-ww", "-axo", "pid=,command="],
-			options,
-		);
-		const output = await runTolerant(
-			"ps",
-			["-Eww", "-axo", "pid=,command="],
-			options,
-		);
-		const values = new Map<number, string | null>();
-		for (const [pid, value] of parsePsEnvOutput(output, commands, keys)) {
-			if (wanted.has(pid)) values.set(pid, value);
-		}
-		return values;
-	}
-
 	const values = new Map<number, string | null>();
 	for (let i = 0; i < pids.length; i += PS_PID_BATCH) {
 		const batch = pids.slice(i, i + PS_PID_BATCH);
 		const commands = await runTolerant(
-			"ps",
+			psCommand(),
 			["-ww", "-o", "pid=,command=", "-p", batch.join(",")],
 			options,
 		);
 		const output = await runTolerant(
-			"ps",
+			psCommand(),
 			["-Eww", "-o", "pid=,command=", "-p", batch.join(",")],
 			options,
 		);
-		for (const [pid, value] of parsePsEnvOutput(output, commands, keys)) {
+		for (const [pid, value] of parsePsEnvOutput(
+			output,
+			commands,
+			keys,
+			observedCommands,
+		)) {
 			values.set(pid, value);
 		}
 	}
@@ -201,11 +122,13 @@ export function parsePsEnvOutput(
 	output: string,
 	commandOutput: string,
 	keys: readonly string[] = TERMINAL_ID_ENV_KEYS,
+	commands = new Map<number, string>(),
 ): Map<number, string | null> {
-	const commands = new Map<number, string>();
 	for (const line of commandOutput.split("\n")) {
 		const match = line.match(/^\s*(\d+)\s+(.*)$/);
-		if (match?.[1] && match[2]) commands.set(Number(match[1]), match[2]);
+		if (match?.[1] && match[2]) {
+			commands.set(Number(match[1]), match[2]);
+		}
 	}
 	const values = new Map<number, string | null>();
 	for (const line of output.split("\n")) {
@@ -223,4 +146,108 @@ export function parsePsEnvOutput(
 		values.set(pid, pickEnvValue(environment.split(/\s+/), keys));
 	}
 	return values;
+}
+
+export async function readLaunchIds(
+	pids: number[],
+	signal: AbortSignal,
+	commands: Map<number, string>,
+) {
+	return readProcessEnv(pids, ["SUPERSET_AGENT_LAUNCH_ID"], signal, commands);
+}
+
+async function readProcFields(
+	pids: number[],
+	field: "stat" | "cmdline",
+	signal: AbortSignal,
+) {
+	const values = new Map<number, string>();
+	const limit = createLimiter(64);
+	await Promise.all(
+		pids.map((pid) =>
+			limit(async () => {
+				try {
+					const content = await readFile(`/proc/${pid}/${field}`, {
+						encoding: "utf8",
+						signal,
+					});
+					values.set(pid, content);
+				} catch {
+					signal.throwIfAborted();
+				}
+			}),
+		),
+	);
+	return values;
+}
+
+export async function readStartTokens(pids: number[], signal: AbortSignal) {
+	const tokens = new Map<number, string>();
+	if (process.platform === "linux") {
+		for (const [pid, stat] of await readProcFields(pids, "stat", signal)) {
+			// Field 22 is boot-relative. Field 2 can contain spaces and parentheses.
+			const ticks = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+			if (ticks) tokens.set(pid, ticks);
+		}
+	} else if (process.platform === "darwin" && pids.length) {
+		const output = await runTolerant(
+			psCommand(),
+			["-o", "pid=,lstart=", "-p", pids.join(",")],
+			{
+				env: { LC_ALL: "C", TZ: "UTC0" },
+				signal,
+				timeout: EXEC_TIMEOUT_MS,
+				maxBuffer: 1024 * 1024,
+			},
+		);
+		for (const line of output.split("\n")) {
+			const match = line.match(/^\s*(\d+)\s+(.+)$/);
+			if (match?.[2]) tokens.set(Number(match[1]), match[2].replace(/\s/g, ""));
+		}
+	}
+	return tokens;
+}
+
+// macOS ps flattens argv, including spaces in executable paths. comm must
+// be the last column to get the full path even with -ww.
+export function parsePsArguments(
+	output: string,
+	commands: Map<number, string>,
+) {
+	const args = new Map<number, string>();
+	for (const line of output.split("\n")) {
+		const match = line.match(/^\s*(\d+)\s+(.+)$/);
+		if (!match?.[2]) continue;
+		const pid = Number(match[1]);
+		const command = commands.get(pid);
+		const prefix = `${match[2]} `;
+		if (command?.startsWith(prefix))
+			args.set(pid, command.slice(prefix.length));
+	}
+	return args;
+}
+
+export async function readArguments(
+	pids: number[],
+	commands: Map<number, string>,
+	signal: AbortSignal,
+): Promise<Map<number, string[] | string>> {
+	const args = new Map<number, string[]>();
+	if (process.platform === "linux") {
+		for (const [pid, command] of await readProcFields(pids, "cmdline", signal))
+			args.set(pid, command.replace(/\0$/, "").split("\0").slice(1));
+	} else if (process.platform === "darwin" && pids.length) {
+		try {
+			const output = await runTolerant(
+				psCommand(),
+				["-ww", "-o", "pid=,comm=", "-p", pids.join(",")],
+				{ signal, timeout: EXEC_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
+			);
+			return parsePsArguments(output, commands);
+		} catch {
+			signal.throwIfAborted();
+			throw new Error("Process argument inspection failed");
+		}
+	}
+	return args;
 }

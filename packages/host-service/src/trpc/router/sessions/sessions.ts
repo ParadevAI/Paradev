@@ -3,14 +3,20 @@ import { cursorSchema } from "@superset/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
-import { chatLaunchTarget, storedChatConfig } from "../agents/agents";
+import {
+	chatLaunchTarget,
+	reactivateWorkspace,
+	storedChatConfig,
+} from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
 import {
+	conversationChat,
 	createChatSessionInWorkspace,
 	createChatSessionSchema,
 	requireChatRuntime,
 	requireChatSession,
 	requireSessionWorkspace,
+	restartStoppedChat,
 } from "./session-service";
 import { sessionsClientId } from "./utils/sessionsClientId";
 
@@ -41,13 +47,18 @@ export const sessionsRouter = router({
 				surface: "chat",
 			});
 			return {
+				supportsPinnedModel: true,
 				supported:
 					!!target && !!ctx.runtime.chat?.()?.live.supports(target.harness),
 			};
 		}),
 	create: protectedProcedure
 		.input(createChatSessionSchema)
-		.mutation(({ ctx, input }) => createChatSessionInWorkspace(ctx, input)),
+		.mutation(async ({ ctx, input }) => {
+			const created = await createChatSessionInWorkspace(ctx, input);
+			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
+			return created;
+		}),
 	list: protectedProcedure
 		.input(
 			z.object({
@@ -96,6 +107,7 @@ export const sessionsRouter = router({
 			sessionInput.extend({
 				prompt: z.string().min(1),
 				commandId: z.string().uuid().optional(),
+				mode: z.enum(["queue", "steer"]).optional(),
 			}),
 		)
 		.mutation(({ ctx, input }) => {
@@ -111,12 +123,18 @@ export const sessionsRouter = router({
 						"This chat session is stopped. Resume it before sending a prompt.",
 				});
 			const commandId = input.commandId ?? crypto.randomUUID();
-			return chat.commands.prompt({
+			const turn =
+				input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
+			const steered = turn?.status === "running";
+			const result = chat.commands.prompt({
 				commandId,
 				sessionId: input.sessionId,
 				clientId: sessionsClientId(commandId),
 				content: [{ type: "text", text: input.prompt }],
+				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
 			});
+			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
+			return { ...result, steered };
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
 		const { chat } = requireChatSession(
@@ -131,24 +149,34 @@ export const sessionsRouter = router({
 	}),
 	resume: protectedProcedure
 		.input(sessionInput.extend({ commandId: z.string().uuid().optional() }))
+		.use(async ({ ctx, input, next }) => {
+			const result = await next();
+			if (result.ok)
+				reactivateWorkspace(
+					ctx,
+					requireSessionWorkspace(ctx, input.workspaceId),
+				);
+			return result;
+		})
 		.mutation(async ({ ctx, input }) => {
-			const { chat, session, live } = requireChatSession(
+			const { chat, session: named } = requireChatSession(
 				ctx,
 				input.workspaceId,
 				input.sessionId,
 			);
-			const presetId = presetForAcpHarness(session.harness);
+			const presetId = presetForAcpHarness(named.harness);
 			if (!presetId)
 				throw new TRPCError({
 					code: "BAD_REQUEST",
 					message: "This provider does not support ACP chat.",
 				});
-			if (live && chat.live.get(session.sessionId)?.state.status !== "dead")
+			const session = conversationChat(chat, named);
+			const running = chat.live.get(session.sessionId);
+			if (running && running.state.status !== "dead")
 				return {
 					kind: "chat" as const,
 					sessionId: session.sessionId,
-					terminalId:
-						chat.live.get(session.sessionId)?.terminalId ?? session.sessionId,
+					terminalId: running.terminalId ?? session.sessionId,
 					label: presetId,
 				};
 			if (!session.harnessSessionId)
@@ -160,6 +188,12 @@ export const sessionsRouter = router({
 			// A config deleted or moved to another CLI since then falls back to
 			// the default account, and the reply says so.
 			const { stored, keeps: keepsConfig } = storedChatConfig(ctx.db, session);
+			const restarted =
+				!session.agentConfigId || keepsConfig
+					? await restartStoppedChat(ctx, session)
+					: null;
+			if (restarted)
+				return { kind: "chat" as const, ...restarted, label: presetId };
 			const created = await createChatSessionInWorkspace(
 				ctx,
 				{

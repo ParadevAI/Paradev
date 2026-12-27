@@ -43,6 +43,7 @@ export function createViewerGithubRouter(
 	signAttachment: (
 		url: string,
 		token: string,
+		options: { repoFullName?: string },
 	) => Promise<string | null> = signedGithubAttachmentUrl,
 ) {
 	// Each miss spawns `git credential fill` and `gh auth token`, and PR panes
@@ -119,13 +120,22 @@ export function createViewerGithubRouter(
 			),
 
 		getAttachmentUrl: publicProcedure
-			.input(z.object({ url: z.string().refine(isGithubAttachmentUrl) }))
+			.input(
+				z.object({
+					url: z.string().refine(isGithubAttachmentUrl),
+					repoFullName: pullRequestInput.shape.repoFullName.optional(),
+				}),
+			)
 			.query(async ({ input }) => {
 				if (!(await isAvailable())) return { url: null };
 				const token = await credentials.getToken("github.com");
 				if (!token) return { url: null };
 				try {
-					return { url: await signAttachment(input.url, token) };
+					return {
+						url: await signAttachment(input.url, token, {
+							repoFullName: input.repoFullName,
+						}),
+					};
 				} catch (error) {
 					console.warn(
 						"[viewerGithub.getAttachmentUrl]",

@@ -21,8 +21,8 @@ export function MarkdownStyleSection() {
 	const searchQuery = useSettingsSearchQuery();
 
 	return (
-		<div className="flex items-center justify-between gap-6 p-4">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
+			<div className="min-w-0 flex-1 basis-64">
 				<div className="text-sm font-medium">
 					<HighlightText
 						text={t({

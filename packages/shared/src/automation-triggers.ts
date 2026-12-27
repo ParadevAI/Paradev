@@ -221,6 +221,9 @@ export const slackTriggerConfigSchema = z.object({
 	// message_in_channel only: the reaction to add to the triggering message
 	// when the run completes; null for none.
 	completionReaction: slackEmojiName.nullable().default("white_check_mark"),
+	// message_in_channel only: also fire on replies inside a thread. Off by
+	// default, so a discussion under a post does not start a run per reply.
+	includeThreadReplies: z.boolean().default(false),
 });
 
 export const linearTriggerEventValues = [

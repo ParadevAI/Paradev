@@ -142,11 +142,7 @@ export function MessageComposerBody({
 }: MessageComposerBodyProps) {
 	const { t } = useLingui();
 	const [editor] = useLexicalComposerContext();
-	const [isEmpty, setIsEmpty] = useState(() =>
-		editor
-			.getEditorState()
-			.read(() => $getRoot().getTextContent().trim().length === 0),
-	);
+	const [isEmpty, setIsEmpty] = useState(true);
 	const [mentionQuery, setMentionQuery] = useState<string | null>(null);
 	const [menuSlot, setMenuSlot] = useState<HTMLDivElement | null>(null);
 	const [browseOpen, setBrowseOpen] = useState(false);
@@ -183,7 +179,7 @@ export function MessageComposerBody({
 		mentionProviders,
 		mentionQuery,
 	);
-	const sections = useMentionSources(
+	const { sections, failedProviders } = useMentionSources(
 		activeProviders,
 		mentionQuery != null || browseOpen,
 		mentionQuery ?? "",
@@ -309,6 +305,9 @@ export function MessageComposerBody({
 			setIsEmpty(text.trim().length === 0);
 			setBrowseOpen(false);
 		});
+		setIsEmpty(
+			editor.read(() => $getRoot().getTextContent().trim().length === 0),
+		);
 		const unregisterEnter = editor.registerCommand<KeyboardEvent | null>(
 			KEY_ENTER_COMMAND,
 			(event) => {
@@ -451,7 +450,7 @@ export function MessageComposerBody({
 		// biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop target; keyboard users attach with the paperclip
 		<div
 			ref={rootRef}
-			className="relative flex flex-col rounded-2xl bg-card ring-1 ring-border transition-shadow focus-within:ring-ring/40"
+			className="relative flex flex-col rounded-2xl bg-card ring-1 ring-border"
 			onDragOver={(event) => {
 				if (allowAttachments && event.dataTransfer.types.includes("Files")) {
 					event.preventDefault();
@@ -508,7 +507,11 @@ export function MessageComposerBody({
 			<div className="relative px-4 pt-3.5 pb-1">
 				<RichTextPlugin
 					contentEditable={
-						<ContentEditable className="prompt-input-editor" spellCheck />
+						<ContentEditable
+							className="prompt-input-editor ph-no-capture"
+							aria-label={placeholder}
+							spellCheck
+						/>
 					}
 					placeholder={
 						<span className="pointer-events-none absolute top-3.5 left-4 text-sm leading-[1.625] text-muted-foreground/70">
@@ -538,7 +541,9 @@ export function MessageComposerBody({
 						anchorElementRef.current && menuSlot
 							? createPortal(
 									<MentionMenu
+										activeDescendantOwner={editor.getRootElement()}
 										sections={sections}
+										failedProviders={failedProviders}
 										selectedIndex={selectedIndex}
 										onHighlight={setHighlightedIndex}
 										onSelect={(entry) => {

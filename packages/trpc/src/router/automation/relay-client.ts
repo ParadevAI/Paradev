@@ -13,6 +13,7 @@ export interface RelayClientOptions {
 	hostId: string;
 	jwt: string;
 	timeoutMs?: number;
+	headers?: Record<string, string>;
 }
 
 export class RelayDispatchError extends Error {
@@ -23,6 +24,17 @@ export class RelayDispatchError extends Error {
 	) {
 		super(message);
 		this.name = "RelayDispatchError";
+	}
+}
+
+/**
+ * The host did not answer before the deadline. Not a {@link RelayDispatchError}:
+ * the host may still finish the work, so the outcome is unknown.
+ */
+export class HostTimeoutError extends Error {
+	constructor(procedure: string, timeoutMs: number, options?: ErrorOptions) {
+		super(`${procedure}: no response within ${timeoutMs / 1000}s`, options);
+		this.name = "HostTimeoutError";
 	}
 }
 
@@ -57,7 +69,7 @@ export function relayMutation<TInput, TOutput>(
 	return hostServiceMutation(
 		{
 			baseUrl: `${options.relayUrl}/hosts/${options.hostId}`,
-			headers: { authorization: `Bearer ${options.jwt}` },
+			headers: { ...options.headers, authorization: `Bearer ${options.jwt}` },
 			timeoutMs: options.timeoutMs,
 		},
 		procedure,
@@ -74,7 +86,7 @@ export function relayQuery<TInput, TOutput>(
 	return hostServiceQuery(
 		{
 			baseUrl: `${options.relayUrl}/hosts/${options.hostId}`,
-			headers: { authorization: `Bearer ${options.jwt}` },
+			headers: { ...options.headers, authorization: `Bearer ${options.jwt}` },
 			timeoutMs: options.timeoutMs,
 		},
 		procedure,
@@ -133,11 +145,13 @@ async function hostServiceRequest<TOutput>(
 	procedure: string,
 	request: { method: "GET" | "POST"; url: string; body?: string },
 ): Promise<TOutput> {
+	const timeoutMs = options.timeoutMs ?? 25_000;
 	const controller = new AbortController();
-	const timer = setTimeout(
-		() => controller.abort(),
-		options.timeoutMs ?? 25_000,
-	);
+	let timedOut = false;
+	const timer = setTimeout(() => {
+		timedOut = true;
+		controller.abort();
+	}, timeoutMs);
 
 	let response: Response;
 	try {
@@ -150,6 +164,9 @@ async function hostServiceRequest<TOutput>(
 			body: request.body,
 			signal: controller.signal,
 		});
+	} catch (err) {
+		if (!timedOut) throw err;
+		throw new HostTimeoutError(procedure, timeoutMs, { cause: err });
 	} finally {
 		clearTimeout(timer);
 	}

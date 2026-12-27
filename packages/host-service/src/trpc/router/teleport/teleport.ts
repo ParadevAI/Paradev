@@ -7,6 +7,7 @@ import type { ChatRuntime } from "@superset/chat-runtime";
 import { MACHINE_SIZES } from "@superset/shared/billing";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { getHostId } from "@superset/shared/host-info";
+import { resolveCommand } from "@superset/shared/resolve-command";
 import { TRPCError } from "@trpc/server";
 import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -137,7 +138,9 @@ async function resolveSnapshotTarget(
 			rethrowEnvironmentalGitError(error);
 			throw error;
 		});
-	const repositories = (target?.pushUrls ?? []).map(parseGitHubRemote);
+	// A previously built host worker can still return only push URLs in development.
+	const repositories =
+		target?.repositories ?? target?.pushUrls.map(parseGitHubRemote) ?? [];
 	const repository = repositories[0];
 	if (!target || !repository || repositories.some((repo) => !repo)) {
 		throw new TRPCError({
@@ -145,7 +148,14 @@ async function resolveSnapshotTarget(
 			message: "Moving a workspace needs a GitHub repository",
 		});
 	}
-	return { worktreePath, gitEnv, target, repository };
+	return {
+		worktreePath,
+		gitEnv: target.sshCommand
+			? { ...gitEnv, GIT_SSH_COMMAND: target.sshCommand }
+			: gitEnv,
+		target,
+		repository,
+	};
 }
 
 /** The bundle's manifest with the chat's mode and model, which its history does not carry. */
@@ -300,7 +310,13 @@ export const teleportRouter = router({
 				await pool
 					.run(
 						gitPushSnapshotTask,
-						{ worktreePath, remote: target.remote, branch, gitEnv },
+						{
+							worktreePath,
+							remote: target.remote,
+							branch,
+							gitEnv,
+							aliasUrl: target.sshCommand ? target.pushUrls[0] : undefined,
+						},
 						{ timeoutMs: 150_000 },
 					)
 					.catch((error: unknown) => {
@@ -634,7 +650,9 @@ export const teleportRouter = router({
 				.where(isNull(projects.deletedAt))
 				.all();
 			for (const { id } of rows) {
-				const repo = await resolveGithubRepo(ctx, id).catch(() => null);
+				const repo = await resolveGithubRepo(ctx, id, {
+					originOnly: true,
+				}).catch(() => null);
 				if (repo && `${repo.owner}/${repo.name}`.toLowerCase() === wanted) {
 					return { projectId: id };
 				}
@@ -650,8 +668,9 @@ export const teleportRouter = router({
 				requireLocalProject(ctx, input.projectId),
 			);
 			const gitEnv = await createGitEnvResolver(ctx.credentials)(repoPath);
+			const env = { ...process.env, ...gitEnv };
 			await execFileAsync(
-				"git",
+				resolveCommand("git", { env }),
 				[
 					"-C",
 					repoPath,
@@ -659,7 +678,7 @@ export const teleportRouter = router({
 					"origin",
 					`+refs/heads/${input.branch}:refs/remotes/origin/${input.branch}`,
 				],
-				{ env: { ...process.env, ...gitEnv } },
+				{ env },
 			).catch((error: unknown) => {
 				rethrowEnvironmentalGitError(error);
 				throw error;

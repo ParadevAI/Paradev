@@ -124,10 +124,10 @@ const LAST_RUN_SORT_CYCLE: {
 const UNGROUPED_KEY = "\u0000ungrouped";
 
 // Seeds the "Create with AI" agent session. The skill is provisioned as
-// superset:automate; mentioning it by name loads it (it isn't in the chat
+// paradev:automate; mentioning it by name loads it (it isn't in the chat
 // slash-command allowlist).
 const AUTOMATION_AGENT_PROMPT =
-	"Help me create a Paradev automation. Use the superset:automate skill if it's available, otherwise the `superset` CLI (start with `superset automations --help`). Ask me what the automation should do and what should fire it — a schedule, or an event like a Slack message, GitHub pull request, or Linear issue. Confirm that, the target project, and the agent, then create the automation and trigger a first run so we can review the result together.";
+	"Help me create a Paradev automation. Use the paradev:automate skill if it's available, otherwise the `paradev` CLI (start with `paradev automations --help`). Ask me what the automation should do and what should fire it — a schedule, or an event like a Slack message, GitHub pull request, or Linear issue. Confirm that, the target project, and the agent, then create the automation and trigger a first run so we can review the result together.";
 
 function AutomationsPage() {
 	const { t } = useLingui();
@@ -150,13 +150,6 @@ function AutomationsPage() {
 		new Set(),
 	);
 	const { setGroup } = useSetAutomationGroup();
-	const {
-		archive: archiveAutomations,
-		restore: restoreAutomations,
-		confirmDelete: confirmDeleteAutomations,
-		isPending: archivePending,
-	} = useArchiveAutomations();
-
 	const toggleGroupCollapsed = (key: string) =>
 		setCollapsedGroups((prev) => {
 			const next = new Set(prev);
@@ -302,10 +295,11 @@ function AutomationsPage() {
 	} = cloudTrpc.automation.list.useQuery(undefined, {
 		refetchInterval: 60_000,
 	});
-	const { data: archivedAutomations = [] } = cloudTrpc.automation.list.useQuery(
+	const archivedQuery = cloudTrpc.automation.list.useQuery(
 		{ archived: true },
 		{ refetchInterval: 60_000, staleTime: 30_000 },
 	);
+	const { data: archivedAutomations = [] } = archivedQuery;
 
 	const { data: memberRows = [] } = cloudTrpc.organization.listMembers.useQuery(
 		undefined,
@@ -326,6 +320,8 @@ function AutomationsPage() {
 		[recentProjects],
 	);
 
+	const countsReady =
+		!automationsPending && (!automationsFailed || automations.length > 0);
 	const mineCount = useMemo(
 		() =>
 			currentUserId
@@ -352,10 +348,13 @@ function AutomationsPage() {
 	// Org-wide on purpose: the cards describe the org's automation health and
 	// link into the org-wide All runs views, so the Mine/Team tabs only
 	// filter the table.
-	const { data: orgRunStats } = cloudTrpc.automation.orgRunStats.useQuery(
-		undefined,
-		{ staleTime: 30_000 },
-	);
+	const {
+		data: orgRunStats,
+		isPending: statsPending,
+		refetch: retryStats,
+	} = cloudTrpc.automation.orgRunStats.useQuery(undefined, {
+		staleTime: 30_000,
+	});
 
 	const [sortField, setSortField] = useState<AutomationSortField | null>(null);
 	const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
@@ -481,6 +480,12 @@ function AutomationsPage() {
 		setMany: setSelectedMany,
 		clear: clearSelection,
 	} = useRowSelection(shownOrder);
+	const {
+		archive: archiveAutomations,
+		restore: restoreAutomations,
+		confirmDelete: confirmDeleteAutomations,
+		isPending: archivePending,
+	} = useArchiveAutomations((ids) => setSelectedMany(ids, false));
 	const selectedRows = useMemo(
 		() => tabVisible.filter((a) => selected.has(a.id)),
 		[tabVisible, selected],
@@ -618,19 +623,25 @@ function AutomationsPage() {
 	const lastRunWidth = "w-[14%]";
 	const statusWidth = showOwnerColumn ? "w-[12%]" : "w-[13%]";
 	const columnCount = showOwnerColumn ? 6 : 5;
-	const showAutomationLoading = automationsPending && tabVisible.length === 0;
+	const showAutomationLoading = archivedTab
+		? archivedQuery.isPending
+		: automationsPending;
 	// A failed read has no rows either, but it is not an empty org — it must not
 	// strip the page chrome or claim the org has no automations.
-	const showAutomationError = automationsFailed && automations.length === 0;
+	const showAutomationError = archivedTab
+		? archivedQuery.isError && archivedAutomations.length === 0
+		: automationsFailed && automations.length === 0;
+	const listError = archivedTab ? archivedQuery.error : automationsError;
 	// True first run: nothing in the org — stats/tabs/search are noise.
 	const orgEmpty =
 		!automationsPending &&
-		!showAutomationError &&
+		!automationsFailed &&
+		archivedQuery.isSuccess &&
 		automations.length === 0 &&
 		archivedAutomations.length === 0;
 	const tabEmpty =
-		!automationsPending && !showAutomationError && tabVisible.length === 0;
-	const showMineEmptyState = tabEmpty && scope === "mine";
+		!showAutomationLoading && !showAutomationError && tabVisible.length === 0;
+	const showMineEmptyState = orgEmpty || (tabEmpty && scope === "mine");
 	const showTeamEmptyState = tabEmpty && scope === "team";
 	const showArchivedEmptyState = tabEmpty && scope === "archived";
 
@@ -723,19 +734,30 @@ function AutomationsPage() {
 					    only a truly empty org drops them. */}
 					{!orgEmpty && (
 						<div className="mt-5">
-							{showAutomationLoading ? (
+							{automationsPending || statsPending ? (
 								<div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
 									{["a", "b", "c", "d", "e"].map((key) => (
 										<Skeleton key={key} className="h-[70px] w-full" />
 									))}
 								</div>
+							) : !countsReady ? null : !orgRunStats ? (
+								<div className="flex h-[70px] items-center justify-center gap-2 rounded-lg border text-sm text-muted-foreground">
+									<Trans>Couldn't load runs</Trans>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => void retryStats()}
+									>
+										<Trans>Try again</Trans>
+									</Button>
+								</div>
 							) : (
 								<AutomationStatCards
 									totalAutomations={automations.length}
-									succeeded7d={orgRunStats?.succeeded ?? 0}
-									failed7d={orgRunStats?.failed ?? 0}
-									missed7d={orgRunStats?.missed ?? 0}
-									buckets={orgRunStats?.buckets ?? []}
+									succeeded7d={orgRunStats.succeeded}
+									failed7d={orgRunStats.failed}
+									missed7d={orgRunStats.missed}
+									buckets={orgRunStats.buckets}
 									onShowFailed={() =>
 										navigate({
 											to: "/automations/runs",
@@ -771,7 +793,7 @@ function AutomationsPage() {
 											<Trans>Mine</Trans>
 										</span>
 										<span className="ml-1 tabular-nums text-xs text-muted-foreground">
-											{mineCount}
+											{countsReady && currentUserId ? mineCount : "—"}
 										</span>
 									</TabsTrigger>
 									<TabsTrigger
@@ -782,10 +804,12 @@ function AutomationsPage() {
 											<Trans>Team</Trans>
 										</span>
 										<span className="ml-1 tabular-nums text-xs text-muted-foreground">
-											{teamCount}
+											{countsReady && currentUserId ? teamCount : "—"}
 										</span>
 									</TabsTrigger>
-									{(archivedAutomations.length > 0 || scope === "archived") && (
+									{(archivedAutomations.length > 0 ||
+										archivedQuery.isError ||
+										archivedTab) && (
 										<>
 											<div className="mx-1 h-4 w-px bg-border" />
 											<TabsTrigger
@@ -856,8 +880,8 @@ function AutomationsPage() {
 										<Trans>Couldn't load automations</Trans>
 									</EmptyTitle>
 									<EmptyDescription className="select-text cursor-text">
-										{automationsError instanceof Error ? (
-											automationsError.message
+										{listError instanceof Error ? (
+											listError.message
 										) : (
 											<Trans>The request failed.</Trans>
 										)}
@@ -867,7 +891,9 @@ function AutomationsPage() {
 									variant="outline"
 									size="sm"
 									onClick={() => {
-										void refetchAutomations();
+										void (archivedTab
+											? archivedQuery.refetch()
+											: refetchAutomations());
 									}}
 								>
 									<LuRotateCw className="size-4" />
@@ -1180,15 +1206,9 @@ function AutomationsPage() {
 								}),
 							)
 						}
-						onArchive={() => {
-							archiveAutomations(selectedRows);
-							clearSelection();
-						}}
+						onArchive={() => archiveAutomations(selectedRows)}
 						archived={archivedTab}
-						onRestore={() => {
-							restoreAutomations(selectedRows);
-							clearSelection();
-						}}
+						onRestore={() => restoreAutomations(selectedRows)}
 						onDelete={() =>
 							confirmDeleteAutomations(selectedRows, {
 								onDeleted: clearSelection,

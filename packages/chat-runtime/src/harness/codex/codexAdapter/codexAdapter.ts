@@ -322,9 +322,10 @@ export class CodexAdapter implements HarnessAdapter {
 				.safeParse(response);
 			if (parsed.success && parsed.data.turn) this.emitTurn(parsed.data.turn);
 		} catch (error) {
-			this.emitNotice("error", (error as Error).message);
+			const turnId = this.mintId();
+			this.emitNotice("error", (error as Error).message, turnId);
 			this.emitTurnState({
-				id: this.mintId(),
+				id: turnId,
 				status: "failed",
 				error: { message: (error as Error).message },
 				startedAtMs: this.now(),
@@ -727,6 +728,7 @@ export class CodexAdapter implements HarnessAdapter {
 	private emitNotice(
 		noticeKind: "info" | "error" | "compaction" | "config_change",
 		text?: string,
+		turnId = this.currentTurn?.id ?? this.mintId(),
 	): void {
 		this.emitItem(
 			{
@@ -737,7 +739,7 @@ export class CodexAdapter implements HarnessAdapter {
 				completedAtMs: this.now(),
 				...(text ? { text } : {}),
 			},
-			this.currentTurn?.id ?? "",
+			turnId,
 		);
 	}
 

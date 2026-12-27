@@ -89,7 +89,7 @@ export function serveNativeMessaging(
 		"running-status-changed",
 		({ versionId, runningStatus }) => {
 			if (runningStatus === "stopped") {
-				ports.closeOwners((key) => key === `worker:${versionId}`);
+				ports.closeStoppedOwners((key) => key === `worker:${versionId}`);
 				return;
 			}
 			const worker = session.serviceWorkers.getWorkerFromVersionID(versionId);
@@ -108,7 +108,9 @@ export function serveNativeMessaging(
 				keepAlive: () => {
 					try {
 						const task = worker.startTask();
-						return () => task.end();
+						return () => {
+							if (!worker.isDestroyed()) task.end();
+						};
 					} catch (error) {
 						console.warn(
 							`[native-messaging] Cannot keep worker ${versionId} alive:`,

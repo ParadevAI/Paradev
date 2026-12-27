@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import { useNavigate } from "@tanstack/react-router";
@@ -14,7 +15,6 @@ import { LoadMoreSentinel } from "renderer/routes/_authenticated/_dashboard/comp
 import { serializeProjectFilters } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter/project-filter-utils";
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { useWorkItemsList } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkItemsList";
-import { GitHubAuthorAvatar } from "renderer/routes/_authenticated/_dashboard/tasks/components/GitHubAuthorAvatar";
 import {
 	linkedContextSeed,
 	linkedIssueChip,
@@ -23,6 +23,7 @@ import {
 	type LinkedIssue,
 	useNewWorkspaceDraftStore,
 } from "renderer/stores/new-workspace-draft";
+import { GitHubIssueAuthor } from "./components/GitHubIssueAuthor";
 
 export interface SelectedIssue {
 	issueNumber: number;
@@ -253,7 +254,8 @@ export function GitHubIssuesContent({
 					disabled={isFetching}
 					onClick={() => refetch()}
 				>
-					<LuRefreshCw
+					<SpinningIcon
+						icon={LuRefreshCw}
 						className={
 							isFetching
 								? "size-3.5 animate-spin motion-reduce:animate-none"
@@ -292,7 +294,10 @@ export function GitHubIssuesContent({
 					</div>
 				) : isInitialLoad ? (
 					<div className="flex h-full items-center justify-center gap-2 p-8 text-muted-foreground">
-						<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+						<SpinningIcon
+							icon={LuRefreshCw}
+							className="size-4 animate-spin motion-reduce:animate-none"
+						/>
 						<span className="text-sm">
 							<Trans>Loading issues…</Trans>
 						</span>
@@ -381,15 +386,7 @@ export function GitHubIssuesContent({
 										{issue.title}
 									</span>
 									{issue.authorLogin && (
-										<span
-											className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
-											title={issue.authorLogin}
-										>
-											<GitHubAuthorAvatar login={issue.authorLogin} />
-											<span className="hidden @md:inline">
-												{issue.authorLogin}
-											</span>
-										</span>
+										<GitHubIssueAuthor login={issue.authorLogin} />
 									)}
 									<div className="flex items-center gap-1">
 										<Button

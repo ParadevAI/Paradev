@@ -8,15 +8,20 @@ import {
 	test,
 } from "bun:test";
 import type { createRelaySocket } from "@superset/workspace-client/relay-socket";
+import { Terminal as HeadlessTerminal } from "@xterm/headless";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import {
 	background,
 	connect,
 	createTransport as createRealTransport,
 	disconnect,
+	INBOUND_SILENCE_LIMIT_MS,
+	INPUT_SILENCE_LIMIT_MS,
 	park,
 	reconnect,
 	sendColors,
+	sendResize,
+	setVisible,
 } from "./terminal-ws-transport";
 
 // The transport builds on createRelaySocket (partysocket) — reconnection,
@@ -68,10 +73,13 @@ class FakeRelaySocket {
 		this.dispatch("close", { code: 1000, reason: "" });
 	}
 
+	// Like partysocket: an open socket is closed with a synchronous 1000 close.
 	reconnect() {
 		this.reconnectCount += 1;
 		this.retryCount = 0;
+		const wasOpen = this.readyState === 1;
 		this.readyState = 0;
+		if (wasOpen) this.dispatch("close", { code: 1000, reason: "" });
 	}
 
 	// ---- test drivers ----
@@ -450,6 +458,57 @@ describe("terminal-ws-transport", () => {
 			{ type: "input", data: "a" },
 			{ type: "input", data: "b" },
 		]);
+	});
+
+	test("asks for a repaint on the first resize after the screen went stale", () => {
+		const transport = createTransport();
+		const terminal = createMockTerminal();
+		transport._repaintRequest = "needed";
+
+		connect(transport, terminal, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances[0];
+		if (!socket) throw new Error("expected relay socket instance");
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		sendResize(transport, 101, 27);
+
+		expect(
+			socket.sent.map((payload) => JSON.parse(payload) as unknown),
+		).toEqual([
+			{ type: "visible", visible: true },
+			{ type: "resize", cols: 101, rows: 27, repaint: true },
+			{ type: "resize", cols: 101, rows: 27 },
+		]);
+	});
+
+	test("asks for the repaint again when the connection ended before the host answered", () => {
+		const transport = createTransport();
+		const terminal = createMockTerminal();
+		transport._repaintRequest = "needed";
+
+		connect(transport, terminal, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances[0];
+		if (!socket) throw new Error("expected relay socket instance");
+		const attach = () => {
+			socket.open();
+			socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		};
+
+		attach();
+		socket.drop();
+		attach();
+		socket.message(JSON.stringify({ type: "size", cols: 101, rows: 27 }));
+		socket.drop();
+		attach();
+
+		expect(
+			socket.sent
+				.map(
+					(payload) => JSON.parse(payload) as { type: string; repaint?: true },
+				)
+				.filter((message) => message.type === "resize")
+				.map((message) => message.repaint === true),
+		).toEqual([true, true, false]);
 	});
 
 	test("never gives up: keeps one socket and never self-closes on repeated failures", () => {
@@ -1017,6 +1076,147 @@ describe("input typed while attaching", () => {
 	});
 });
 
+describe("relay stream that goes silent while OPEN", () => {
+	function connectWithClock() {
+		let clock = 1_000;
+		const transport = createRealTransport({ createSocket, now: () => clock });
+		const terminal = createMockTerminal();
+		connect(transport, terminal, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances.at(-1);
+		if (!socket) throw new Error("expected relay socket instance");
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(
+			JSON.stringify({ type: "synced", epoch: "e1", seq: 0, mode: "exact" }),
+		);
+		return {
+			transport,
+			terminal,
+			socket,
+			advance(ms: number) {
+				clock += ms;
+				jest.advanceTimersByTime(ms);
+			},
+		};
+	}
+
+	const inputs = (socket: FakeRelaySocket) =>
+		socket.sent
+			.map((payload) => JSON.parse(payload))
+			.filter((message) => message.type === "input")
+			.map((message) => message.data);
+
+	test("redials and resumes at the last byte once the host's pings stop", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		socket.message(new TextEncoder().encode("hello").buffer);
+
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(1);
+		expect(transport.connectionState).toBe("connecting");
+		const buildUrl = socket.options.buildUrl as () => string;
+		expect(new URL(buildUrl()).searchParams.get("seq")).toBe("e1:5");
+		disconnect(transport);
+	});
+
+	test("a reconnect that goes silent before the host's first ping still redials", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		socket.drop(1006);
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(1);
+		disconnect(transport);
+	});
+
+	test("redials a host that stopped pinging once, not in a loop", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+		expect(socket.reconnectCount).toBe(1);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		advance(INBOUND_SILENCE_LIMIT_MS * 4);
+
+		expect(socket.reconnectCount).toBe(1);
+		expect(transport.connectionState).toBe("open");
+		disconnect(transport);
+	});
+
+	test("keeps checking a replacement connection the host pings", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(2);
+		disconnect(transport);
+	});
+
+	test("stays connected while the host keeps pinging", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		for (let i = 0; i < 8; i++) {
+			socket.message(JSON.stringify({ type: "ping" }));
+			advance(15_000);
+		}
+		expect(socket.reconnectCount).toBe(0);
+		expect(transport.connectionState).toBe("open");
+		disconnect(transport);
+	});
+
+	test("never holds a host that does not ping to the silence limit", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		advance(INBOUND_SILENCE_LIMIT_MS * 4);
+		expect(socket.reconnectCount).toBe(0);
+		disconnect(transport);
+	});
+
+	test("does not redial a hidden pane, which the host does not ping", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		setVisible(transport, false);
+		advance(INBOUND_SILENCE_LIMIT_MS * 2);
+		expect(socket.reconnectCount).toBe(0);
+
+		setVisible(transport, true);
+		advance(INPUT_SILENCE_LIMIT_MS - 5_000);
+		expect(socket.reconnectCount).toBe(0);
+		disconnect(transport);
+	});
+
+	test("a keystroke into a silent socket redials and is sent after re-attach", () => {
+		jest.useFakeTimers();
+		const { transport, terminal, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INPUT_SILENCE_LIMIT_MS + 1_000);
+
+		terminal.emitData("y");
+		expect(socket.reconnectCount).toBe(1);
+		expect(inputs(socket)).toEqual([]);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		expect(inputs(socket)).toEqual(["y"]);
+		disconnect(transport);
+	});
+});
+
 describe("background", () => {
 	const RELAY_URL = "wss://relay.test/hosts/org-1:machine-1/terminal/t1";
 
@@ -1084,5 +1284,93 @@ describe("background", () => {
 		expect(socket.closed).toBe(true);
 		expect(socket.reconnectCount).toBe(0);
 		expect(transport.connectionState).toBe("disconnected");
+	});
+});
+
+describe("replayed output", () => {
+	test("queries in bytes before the synced head are not answered; live ones are", async () => {
+		const transport = createTransport();
+		const terminal = new HeadlessTerminal({ allowProposedApi: true });
+		connect(transport, terminal as unknown as XTerm, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances.at(-1);
+		if (!socket) throw new Error("expected relay socket instance");
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		const replayed = "$ \x1b[c\x1b[6n";
+		socket.message(
+			JSON.stringify({
+				type: "synced",
+				epoch: "e1",
+				seq: 0,
+				head: replayed.length,
+				mode: "tail",
+			}),
+		);
+		const frame = new TextEncoder().encode(`${replayed}\x1b[c`);
+		socket.message(frame.buffer);
+		transport._writeCoalescer?.flushSync();
+		await new Promise<void>((resolve) => terminal.write("", resolve));
+
+		const inputs = socket.sent
+			.map((raw) => JSON.parse(raw) as { type: string; data?: string })
+			.filter((message) => message.type === "input");
+		expect(inputs).toEqual([{ type: "input", data: "\x1b[?1;2c" }]);
+		expect(transport.seqAnchor).toEqual({ epoch: "e1", seq: frame.length });
+		disconnect(transport);
+		terminal.dispose();
+	});
+});
+
+describe("replayed output across frames and hosts", () => {
+	function attach(head?: number) {
+		const transport = createTransport();
+		const terminal = new HeadlessTerminal({ allowProposedApi: true });
+		connect(transport, terminal as unknown as XTerm, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances.at(-1);
+		if (!socket) throw new Error("expected relay socket instance");
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(
+			JSON.stringify({
+				type: "synced",
+				epoch: "e1",
+				seq: 0,
+				...(head === undefined ? {} : { head }),
+				mode: "tail",
+			}),
+		);
+		const frame = (text: string) =>
+			socket.message(new TextEncoder().encode(text).buffer);
+		const inputs = async () => {
+			transport._writeCoalescer?.flushSync();
+			await new Promise<void>((resolve) => terminal.write("", resolve));
+			return socket.sent
+				.map((raw) => JSON.parse(raw) as { type: string; data?: string })
+				.filter((message) => message.type === "input")
+				.map((message) => message.data);
+		};
+		const close = () => {
+			disconnect(transport);
+			terminal.dispose();
+		};
+		return { transport, frame, inputs, close };
+	}
+
+	test("a replay split across frames is not answered, the live tail is", async () => {
+		const first = "$ \x1b[c\x1b[";
+		const second = "6n";
+		const { frame, inputs, close } = attach(first.length + second.length);
+		frame(first);
+		frame(`${second}\x1b[c`);
+		expect(await inputs()).toEqual(["\x1b[?1;2c"]);
+		close();
+	});
+
+	test("an old host without head: every byte is live and answered", async () => {
+		const { transport, frame, inputs, close } = attach();
+		frame("$ \x1b[c");
+		expect(transport._replayBytesLeft).toBe(0);
+		expect(await inputs()).toEqual(["\x1b[?1;2c"]);
+		close();
 	});
 });

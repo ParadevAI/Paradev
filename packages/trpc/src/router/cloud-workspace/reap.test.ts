@@ -13,8 +13,9 @@ type Row = {
 	deletedAt: Date | null;
 	provider: string;
 	providerSandboxId: string;
+	updatedAt?: Date;
 };
-type Stage = "stop" | "delete";
+type Stage = "stop";
 
 let row: Row | undefined;
 let sandboxCalls: string[] = [];
@@ -29,9 +30,14 @@ let reapedFiles: string[] = [];
 
 stub(db.query.cloudWorkspaces, { findFirst: () => Promise.resolve(row) });
 let recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
+let endedBoots: unknown[] = [];
 stub(sandboxSleep, {
 	recordSandboxAsleep: (id: string, stopped: { sessionId: string | null }) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
+		return Promise.resolve();
+	},
+	recordBootEnd: (scope: { cloudWorkspaceId: string }, ended: unknown) => {
+		endedBoots.push([scope.cloudWorkspaceId, ended]);
 		return Promise.resolve();
 	},
 });
@@ -102,9 +108,12 @@ const input = {
 	cloudWorkspaceId: "00000000-0000-0000-0000-000000000001",
 	archivedAt: archivedAt.toISOString(),
 };
-const SEVEN_DAYS = 7 * 24 * 60 * 60;
 
-const BOX = { providerSandboxId: "ws-box", sandboxSessionId: "session_1" };
+const BOX = {
+	organizationId: "org_1",
+	providerSandboxId: "ws-box",
+	sandboxSessionId: "session_1",
+};
 
 describe("queueReap", () => {
 	beforeEach(() => {
@@ -114,14 +123,9 @@ describe("queueReap", () => {
 		recordedAsleep = [];
 	});
 
-	test("queues the delete after seven days and the stop after a minute", async () => {
+	test("queues only the stop, after a minute: the cleanup job deletes the box", async () => {
 		await queueReap(input, BOX);
 		expect(queued).toEqual([
-			{
-				path: "/api/cloud-workspaces/reap",
-				body: { ...input, stage: "delete" },
-				delaySeconds: SEVEN_DAYS,
-			},
 			{
 				path: "/api/cloud-workspaces/reap",
 				body: { ...input, stage: "stop" },
@@ -138,15 +142,19 @@ describe("queueReap", () => {
 		expect(recordedAsleep).toEqual([
 			[input.cloudWorkspaceId, { sessionId: "session_1" }],
 		]);
-		expect(queued.map((job) => (job.body as { stage: Stage }).stage)).toEqual([
-			"delete",
-		]);
+		expect(queued).toEqual([]);
 	});
 
-	test("a delete that could not be queued throws so the caller deletes the box", async () => {
-		failingStage = "delete";
-		await expect(queueReap(input, BOX)).rejects.toThrow("qstash down");
-		expect(queued).toEqual([]);
+	test("a stop that could not be queued ends the stopped session's boot as archived", async () => {
+		failingStage = "stop";
+		endedBoots = [];
+		await queueReap(input, BOX);
+		expect(endedBoots).toEqual([
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
+		]);
 	});
 });
 
@@ -168,6 +176,17 @@ describe("reapArchivedCloudWorkspace", () => {
 		onArchiveHook = () => {};
 		reapedFiles = [];
 		recordedAsleep = [];
+		endedBoots = [];
+	});
+
+	test("the stop stage ends the stopped session's boot as archived", async () => {
+		await reapArchivedCloudWorkspace({ ...input, stage: "stop" });
+		expect(endedBoots).toEqual([
+			[
+				input.cloudWorkspaceId,
+				{ sessionId: "session_1", reason: "archived", box: "ws-box" },
+			],
+		]);
 	});
 
 	test("the stop stage runs the archive hook, stops the box and queues its final settle", async () => {
@@ -219,28 +238,7 @@ describe("reapArchivedCloudWorkspace", () => {
 		expect(meterCalls).toEqual([]);
 	});
 
-	test("the delete stage settles the box's usage before deleting it", async () => {
-		expect(
-			await reapArchivedCloudWorkspace({ ...input, stage: "delete" }),
-		).toBe("reaped");
-		expect(meterCalls).toEqual(["settle"]);
-		expect(sandboxCalls).toEqual(["delete:ws-box"]);
-	});
-
-	test("the delete stage removes the files sent to the workspace", async () => {
-		await reapArchivedCloudWorkspace({ ...input, stage: "delete" });
-		expect(reapedFiles).toEqual([`file-of-${input.cloudWorkspaceId}`]);
-	});
-
-	test("a delete still deletes when the final settle fails: at most one lock window goes unbilled", async () => {
-		meterFailure = new Error("autumn down");
-		expect(
-			await reapArchivedCloudWorkspace({ ...input, stage: "delete" }),
-		).toBe("reaped");
-		expect(sandboxCalls).toEqual(["delete:ws-box"]);
-	});
-
-	for (const stage of ["stop", "delete"] as const) {
+	for (const stage of ["stop"] as const) {
 		test(`the ${stage} stage leaves an unarchived workspace alone`, async () => {
 			row = { ...(row as Row), status: "awake", deletedAt: null };
 			expect(await reapArchivedCloudWorkspace({ ...input, stage })).toBe(
@@ -264,9 +262,9 @@ describe("reapArchivedCloudWorkspace", () => {
 
 	test("a missing row or a retired provider is skipped", async () => {
 		row = undefined;
-		expect(
-			await reapArchivedCloudWorkspace({ ...input, stage: "delete" }),
-		).toBe("skipped");
+		expect(await reapArchivedCloudWorkspace({ ...input, stage: "stop" })).toBe(
+			"skipped",
+		);
 		row = {
 			id: input.cloudWorkspaceId,
 			status: "archived",
@@ -274,9 +272,9 @@ describe("reapArchivedCloudWorkspace", () => {
 			provider: "e2b",
 			providerSandboxId: "old-box",
 		};
-		expect(
-			await reapArchivedCloudWorkspace({ ...input, stage: "delete" }),
-		).toBe("skipped");
+		expect(await reapArchivedCloudWorkspace({ ...input, stage: "stop" })).toBe(
+			"skipped",
+		);
 		expect(sandboxCalls).toEqual([]);
 	});
 });

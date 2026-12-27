@@ -438,6 +438,28 @@ finger does not press on release. A second reset from `arm` throws
 `ios/RNSScreenStackAnimator.mm`. Verify in the simulator: open a workspace, go
 back, swipe in from Home's right edge, let go past half way and short of it.
 
+### Menu images load before the menu is built
+
+**Why:** the workspace Sessions menu shows each agent's logo, a bundled PNG.
+`RNSBarButtonItem` builds a `UIAction` with no image and sets `image` when the
+loader calls back. `UIMenu` copies its children, so in a release build, where
+the load is async, the image goes to an action the menu no longer holds and
+every logo is missing. Debug builds load packager assets synchronously, so the
+bug shows only in release.
+
+**What it changes** (`ios/helpers/image/RNSImageLoadingHelper.mm`): a
+`file://` source (a bundled asset in a release build) also loads synchronously
+through `+[RCTConvert UIImage:]`, like a packager asset in debug. Each image
+read this way is kept in an `NSCache` keyed by URL, scale and template mode:
+every header update rebuilds every menu and its images, and in debug each read
+is a synchronous request to Metro on the main thread.
+
+**Guard test:** `apps/mobile/react-native-screens-menu-image-patch.test.ts`.
+
+**Regenerating:** re-apply the hunk. Verify in a release build: open a
+workspace with a Claude chat and open the Sessions menu. The row shows the
+Claude logo.
+
 ## @pierre/trees (`@pierre%2Ftrees@<version>.patch`)
 
 **Why:** DESKTOP-19G, DESKTOP-KR, DESKTOP-P5, DESKTOP-P4 (and DESKTOP-11E's
@@ -528,30 +550,22 @@ diagnostic and changes no codegen: the package uses no Swift-6-only syntax.
 **Guard:** `apps/mobile/expo-observe-swift-version-patch.test.ts`. Check
 whether upstream relaxed the podspec before re-applying after an SDK bump.
 
-## react-native-enriched-markdown (`react-native-enriched-markdown@<version>.patch`)
+## expo-web-browser (`expo-web-browser@<version>.patch`)
 
-**Why:** an agent message with a code block inside a numbered list item drew
-the item's number ("3.") on every line of the code, laid the code box over the
-item's own text, and drew more empty "3." lines after it. `ListItemRenderer`
-styles the item in ranges and only skips a range that *starts* in a code
-block. A range that starts in the item's text and runs on into the code block
-gets the list paragraph style and marker attributes for the whole block. Then
-`ListMarkerDrawer` draws a marker at the start of every paragraph that has
-them, and each code line is a paragraph.
+**Why:** `ASWebAuthenticationSession` calls its completion handler before its
+browser has closed. Upstream releases the session in that handler, and UIKit
+then releases it again when the close animation ends, which crashes the app
+([FB12132525](https://openradar.appspot.com/FB12132525)).
+[AppAuth](https://github.com/openid/AppAuth-iOS/pull/985) fixed the same crash.
 
-**What it changes:** `ios/renderer/ListItemRenderer.m` enumerates code blocks
-inside each range and styles only the parts outside them. It also marks every
-paragraph after the item's first one with `ListContinuationAttribute`.
-`ios/utils/ListMarkerDrawer.m` draws no marker on a paragraph with that mark.
+**What it changes** (`ios/WebAuthSession.swift`): `finish` no longer clears
+`authSession`. The module holds the finished session until the next sign-in
+replaces it. `dismissAuthSession` still releases it at once; the app does not
+call that on iOS.
 
-**Guard test:** `apps/mobile/react-native-enriched-markdown-list-patch.test.ts`.
+**Guard test:** `apps/mobile/expo-web-browser-session-patch.test.ts`.
 
-**Regenerating after a version bump:** apply the same two changes to the new
-version's files, write the diff to
-`patches/react-native-enriched-markdown@<version>.patch` (paths relative to the
-package root), update the key in `patchedDependencies`, run `bun install`, then
-`bun test apps/mobile/react-native-enriched-markdown-list-patch.test.ts`. It is
-a native change: rebuild the app to see it.
+**Removing:** drop the patch when upstream keeps the session after `finish`.
 
 ## @better-auth/oauth-provider (`@better-auth%2Foauth-provider@<version>.patch`)
 
@@ -564,7 +578,7 @@ Both send the rotated token again within seconds, and the user is logged out
 everywhere (GH #8426). A check in a `before` hook cannot fix this: between the
 hook's read and the provider's read, another request can rotate the token.
 
-**What it changes** (`dist/index.mjs`, `handleRefreshTokenGrant`): when the
+**What it changes** (`dist/authorize-*.mjs`, `handleRefreshTokenGrant`): when the
 token was revoked less than 10 minutes ago, the request still fails with
 `invalid_grant` but the token family is kept, and the server logs a
 `[oauth-refresh-reuse-grace]` warning so a stolen-token reuse stays visible.
@@ -573,11 +587,24 @@ outcome only within 5 minutes (`REFRESH_TIMINGS.retryWindowMs` in
 `packages/shared/src/oauth-refresh.ts`), so keep that below this window. The
 guard test checks it.
 
+**Resource binding:** 1.7.32 checks requested resources only when the grant
+already lists one. If authorization omits the resource, the grant is empty.
+Exchange and refresh default to the stored resources. The provider signs
+`paradev_resource_binding` so the web page shows resources only for requests
+from a provider with this check. Reuse of a rotated token still goes through
+the grace policy regardless of the target. Store an empty array so only pre-upgrade
+rows use `legacyRefreshResources`. Released CLI clients always use the product
+API. Other old clients must authorize again to request a resource.
+
+**Startup:** importing auth also happens during builds and in tests without a
+database. Skip the eager resource seed in `init`. The provider calls the same
+idempotent seed on the first resource lookup.
+
 **Guard test:** `packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
 It runs the installed provider against an in-memory database.
 
 **Regenerating after a version bump:** `bun patch @better-auth/oauth-provider`,
-make the same change in `handleRefreshTokenGrant` (keep the
+carry forward the resource checks, lazy seed and grace period (keep the
 `superset-patch: refresh-reuse-grace` comment), `bun patch --commit
 'node_modules/@better-auth/oauth-provider'`, then
 `bun test packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
@@ -802,7 +829,7 @@ listener. Then `CI=1 bun patch --commit
 it adds, run `bun install`, and run the guard test. A new handler or event in
 a ruled namespace fails that test until it has a rule.
 
-## @vercel/sandbox (`@vercel%2Fsandbox@<version>.patch`)
+## @vercel/sandbox and @vercel/drives (`@vercel%2Fsandbox@<version>.patch`, `@vercel%2Fdrives@<version>.patch`)
 
 **Why:** from 4.0.0 the SDK imports `Dispatcher1Wrapper` and `fetch` from
 `undici` 8. Bun replaces the bare `undici` specifier with its own built-in
@@ -813,8 +840,12 @@ reaches `packages/trpc/src/lib/sandbox/vercel.ts` fails, and so do
 `bun run release` and the other `packages/sandbox` scripts. Node is not
 affected.
 
-**What it changes** (`dist/api-client/base-client.js` and `.cjs`): the import
-specifier `undici` becomes `undici/index.js`. Bun does not replace a path
+From 5.0.0 the SDK re-exports drives from `@vercel/drives`, which has the same
+import, so both packages are patched.
+
+**What it changes** (`dist/api-client/base-client.js` and `.cjs` in the SDK,
+`dist/api-client/base-client.js` in drives): the import specifier `undici`
+becomes `undici/index.js`. Bun does not replace a path
 import, so it loads the undici 8 the SDK depends on. Under Node both
 specifiers resolve to the same file.
 
@@ -823,5 +854,72 @@ specifiers resolve to the same file.
 **Regenerating after a version bump:** first check if the patch is still
 needed: `bun -e 'import("@vercel/sandbox")'` without it. If the import
 succeeds, delete the patch, this section and the guard test. If not,
-`bun patch @vercel/sandbox`, change the two specifiers,
-`bun patch --commit 'node_modules/@vercel/sandbox'`, then run the guard test.
+`bun patch @vercel/sandbox` (and `@vercel/drives`), change the specifiers,
+`bun patch --commit 'node_modules/@vercel/<name>'`, delete the copies `bun patch`
+leaves at `node_modules/@vercel/<name>`, run `bun install`, then run the guard test.
+
+## sonner (`sonner@<version>.patch`)
+
+**Why:** #9938. Sonner treats a `loading` toast as not dismissable: it hides the
+close button and ignores swipe for that type, even with `closeButton` set on the
+`Toaster`. A loading toast stays until code replaces it, so a slow merge queue
+left "Adding to queue…" toasts on screen with no way to close them. Any loading
+toast must be dismissable by the user.
+
+**What it changes** (`dist/index.js` and `dist/index.mjs`): two lines in
+`Toast`. `disabled` is no longer `true` for loading toasts (it gated swipe and
+the close click), and the close button renders for every type. Loading toasts
+still do not auto-close.
+
+**Guard test:** `apps/desktop/src/sonner-dismissable-loading-patch.test.ts`.
+
+**Regenerating after a version bump** (~2 min):
+
+```bash
+bun patch sonner@<new-version>
+# in node_modules/sonner/dist/index.{js,mjs}: set `const disabled = false;`
+# and drop `&& toastType !== 'loading'` from the close button condition
+bun patch --commit 'node_modules/sonner'
+bun test apps/desktop/src/sonner-dismissable-loading-patch.test.ts
+```
+
+**Removing:** delete the patch, the `patchedDependencies` entry and the guard
+test once sonner lets loading toasts be dismissed.
+
+## @vitest/browser (`@vitest%2Fbrowser@<version>.patch`)
+
+**Why:** the story tests (`bun run test:stories`) open one WebSocket per story file. On a small CI
+runner the first attempt sometimes drops before it opens. Vitest reconnects, but the code that
+waits for the connection still holds the promise of the first attempt, so the file never starts
+and the run fails after 60 s with `Cannot connect to the server in 60 seconds`. Every test
+passes; a different file is hit each time. It failed 2 of 8 Stories runs with 220 story files and
+did not reproduce on a laptop. Upstream:
+[vitest-dev/vitest#10166](https://github.com/vitest-dev/vitest/issues/10166), open, no released
+fix.
+
+**What it changes** (`dist/client.js`, `registerWS`): one pending promise is kept across
+reconnect attempts, so a waiter resolves when any attempt opens.
+
+**Guard test:** `apps/storybook/vitestBrowserReconnectPatch.test.ts`. It drops the first socket
+of the installed client and checks that an earlier waiter resolves on the reconnect.
+
+**Regenerating after a version bump:** check whether the upstream issue is fixed in the new
+version. If it is, delete the patch, this section and the test. If not, `bun patch
+@vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
+`bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.
+
+## @trpc/server (`@trpc%2Fserver@<version>.patch`)
+
+**Why:** DESKTOP-2D2. `createLineAccumulator`, which `httpBatchStreamLink` uses to read
+every batch response, appends each network chunk to the unfinished line and splits the whole
+line again. The cost is quadratic in the length of the line, and each split needs a new
+contiguous copy of it. Large responses, above all when they overlap, can run the renderer out
+of heap address space. The crash reports stop on this split.
+
+**What it changes** (`createLineAccumulator` in both `dist/resolveResponse-*` bundles): split
+only the new chunk. This is the upstream code from 11.36.11.
+
+**Guard test:** `apps/desktop/src/trpc-line-accumulator-patch.test.ts`.
+
+**Removing:** at 11.36.11 or later, delete the patch, this section and the `patchedDependencies`
+entry. Keep the guard test until the upgrade passes it.

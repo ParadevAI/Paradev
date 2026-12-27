@@ -5,21 +5,35 @@ import listCommand from "./command";
 
 const HOST_WORKSPACE_ID = "b502bf30-8693-4815-be65-795035e0ce5f";
 const CLOUD_WORKSPACE_ID = "6f1c2a52-9f4e-4d55-9a0c-2a5f3c1b7d10";
+const ARCHIVED_ID = "0d6a1f6e-5d0b-4b8e-9f3a-6c1e2b7a9d41";
+const DELETED_ID = "7e2c4b1a-3f5d-4a6e-8b9c-1d2e3f4a5b6c";
 
 withLocalHostService("org-1", {
-	"workspace.list": () => [
-		{
+	"workspace.list": (input) => {
+		const live = {
 			id: HOST_WORKSPACE_ID,
 			name: "ludicrous-candytuft",
 			branch: "setup",
 			projectId: "proj-1",
 			projectName: "Paradev",
 			tags: [],
-		},
-	],
+			archiveReason: null,
+		};
+		if (
+			!(input as { includeUserArchived?: boolean } | undefined)
+				?.includeUserArchived
+		) {
+			return [live];
+		}
+		return [
+			live,
+			{ ...live, id: ARCHIVED_ID, archiveReason: "user" },
+			{ ...live, id: DELETED_ID, archiveReason: "deleted" },
+		];
+	},
 });
 
-function invoke(options: { local?: boolean }) {
+function invoke(options: { local?: boolean; archived?: boolean }) {
 	return listCommand.run({
 		ctx: {
 			api: {
@@ -62,5 +76,10 @@ describe("workspaces list", () => {
 			status: "awake",
 			...workspaceLinks(CLOUD_WORKSPACE_ID),
 		});
+	});
+
+	test("--archived lists only the host's user-archived workspaces", async () => {
+		const rows = await invoke({ local: true, archived: true });
+		expect(rows.map((row) => row.id)).toEqual([ARCHIVED_ID]);
 	});
 });

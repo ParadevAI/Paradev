@@ -4,10 +4,7 @@ const main: StorybookConfig = {
 	stories: [
 		"../components/**/*.stories.?(ts|tsx)",
 		"../screens/**/*.stories.?(ts|tsx)",
-	],
-	deviceAddons: [
-		"@storybook/addon-ondevice-controls",
-		"@storybook/addon-ondevice-actions",
+		"../modules/**/*.stories.?(ts|tsx)",
 	],
 };
 

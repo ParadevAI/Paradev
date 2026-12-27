@@ -9,8 +9,8 @@ import {
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { SiSentry } from "react-icons/si";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { requireOfferedIntegration } from "../utils/requireOfferedIntegration";
 import { ConnectionControls } from "./components/ConnectionControls";
 
@@ -43,11 +43,16 @@ const CALLBACK_MESSAGES = {
 };
 
 export default async function SentryIntegrationPage() {
+	const loading = loadOrganizationPage((trpc, organizationId) => ({
+		connection: trpc.integration.sentry.getConnection.query({
+			organizationId,
+		}),
+	}));
+	loading.catch(() => {});
 	await requireOfferedIntegration("sentry");
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loading;
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -57,9 +62,8 @@ export default async function SentryIntegrationPage() {
 		);
 	}
 
-	const connection = await trpc.integration.sentry.getConnection.query({
-		organizationId: organization.id,
-	});
+	const { organization, reads } = loaded;
+	const connection = await reads.connection;
 	const isConnected = !!connection;
 
 	return (

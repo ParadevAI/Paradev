@@ -10,12 +10,13 @@
 const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
+	agy: "agy-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
 };
 
-export type AcpStartMode = { id: string; label: string };
+export type AcpStartMode = { id: string; label: string; fullAccess?: true };
 
 const ACP_START_MODES: Record<
 	string,
@@ -27,7 +28,7 @@ const ACP_START_MODES: Record<
 			{ id: "acceptEdits", label: "Approve edits" },
 			{ id: "auto", label: "Approve for me" },
 			{ id: "plan", label: "Plan" },
-			{ id: "bypassPermissions", label: "Full access" },
+			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
 		],
 		defaultModeId: "bypassPermissions",
 	},
@@ -36,19 +37,35 @@ const ACP_START_MODES: Record<
 			{ id: "read-only", label: "Read-only" },
 			{ id: "workspace-write", label: "Workspace access" },
 			{ id: "agent", label: "Auto review" },
-			{ id: "agent-full-access", label: "Full access" },
+			{ id: "agent-full-access", label: "Full access", fullAccess: true },
 		],
 		defaultModeId: "agent-full-access",
+	},
+	"agy-acp": {
+		modes: [
+			{ id: "default", label: "Ask for approval" },
+			{ id: "accept-edits", label: "Approve edits" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "plan", label: "Plan" },
+		],
+		defaultModeId: "auto",
 	},
 	"pdev-acp": {
 		modes: [
 			{ id: "default", label: "Ask for approval" },
 			{ id: "auto", label: "Approve for me" },
-			{ id: "bypassPermissions", label: "Full access" },
+			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
 		],
 		defaultModeId: "bypassPermissions",
 	},
 };
+
+/** Modes an agent reports that no picker offers. A chat can still be in one. */
+export const HIDDEN_MODE_IDS: ReadonlySet<string> = new Set([
+	"plan",
+	"acceptEdits",
+	"workspace-write",
+]);
 
 export function acpStartModes(
 	presetId: string | null | undefined,

@@ -1,0 +1,1 @@
+export { PaymentMethodLabel } from "./PaymentMethodLabel";

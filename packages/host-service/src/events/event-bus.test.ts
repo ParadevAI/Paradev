@@ -3,12 +3,19 @@ import type { DetectedPort } from "@superset/port-scanner";
 import type { HostDb } from "../db";
 import { portManager } from "../ports/port-manager";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem";
+import { destroysInFlight } from "../workspaces/destroys-in-flight";
 import { EventBus } from "./event-bus";
 import type { GitWatcher } from "./git-watcher";
 
-function createEventBus(): EventBus {
+function createEventBus(
+	now?: () => number,
+	db = {} as HostDb,
+	workspaceRecovery?: Promise<void>,
+): EventBus {
 	return new EventBus({
-		db: {} as unknown as HostDb,
+		now,
+		workspaceRecovery,
+		db,
 		filesystem: {
 			resolveWorkspaceRoot: () => "/tmp/missing-workspace",
 		} as unknown as WorkspaceFilesystemManager,
@@ -17,6 +24,77 @@ function createEventBus(): EventBus {
 		} as unknown as GitWatcher,
 	});
 }
+
+it("confirms only committed tombstones to a reconnecting client", async () => {
+	const recovery = Promise.withResolvers<void>();
+	const workspaceId = "reconnecting";
+	let row: { archivedAt: number; archiveReason: string } | undefined;
+	const bus = createEventBus(
+		undefined,
+		{
+			query: { workspaces: { findFirst: () => ({ sync: () => row }) } },
+		} as unknown as HostDb,
+		recovery.promise,
+	);
+	const messages: unknown[] = [];
+	const socket = {
+		readyState: 1,
+		send: (s: string) => messages.push(JSON.parse(s)),
+		close() {},
+	};
+	bus.handleOpen(socket);
+	const check = () =>
+		bus.handleMessage(
+			socket,
+			JSON.stringify({ type: "workspace:check-deletion", workspaceId }),
+		);
+	row = { archivedAt: 1, archiveReason: "deleted" };
+	check();
+	await Promise.resolve();
+	expect(messages).toEqual([]);
+	row = undefined;
+	recovery.resolve();
+	await recovery.promise;
+	row = { archivedAt: 1, archiveReason: "user" };
+	check();
+	await Promise.resolve();
+	row = { archivedAt: 2, archiveReason: "merged" };
+	destroysInFlight.add(workspaceId);
+	try {
+		check();
+		await Promise.resolve();
+	} finally {
+		destroysInFlight.delete(workspaceId);
+	}
+	expect(messages).toEqual([]);
+	check();
+	await Promise.resolve();
+	expect(messages).toEqual([
+		{ type: "workspace:deletion-committed", workspaceId },
+	]);
+});
+
+it("can confirm a hard deletion without treating every missing row as deleted", async () => {
+	const bus = createEventBus(undefined, {
+		query: { workspaces: { findFirst: () => ({ sync: () => undefined }) } },
+	} as unknown as HostDb);
+	bus.rememberHardDeletion("removed");
+	const received: string[] = [];
+	const socket = {
+		readyState: 1,
+		send: (s: string) => received.push(JSON.parse(s).workspaceId),
+		close() {},
+	};
+	bus.handleOpen(socket);
+	for (const workspaceId of ["unknown", "removed"]) {
+		bus.handleMessage(
+			socket,
+			JSON.stringify({ type: "workspace:check-deletion", workspaceId }),
+		);
+	}
+	await Promise.resolve();
+	expect(received).toEqual(["removed"]);
+});
 
 describe("EventBus agent binding events", () => {
 	it("broadcasts invalidation-only binding changes to every client", () => {
@@ -42,6 +120,142 @@ describe("EventBus agent binding events", () => {
 			workspaceId: "workspace-1",
 			occurredAt: 1_700_000_000_000,
 		});
+	});
+});
+
+describe("EventBus liveness", () => {
+	it("answers a client ping with a pong on the same socket only", () => {
+		const eventBus = createEventBus();
+		const pinger: string[] = [];
+		const other: string[] = [];
+		const socket = {
+			readyState: 1,
+			send: (data: string) => pinger.push(data),
+			close() {},
+		};
+		eventBus.handleOpen(socket);
+		eventBus.handleOpen({
+			readyState: 1,
+			send: (data: string) => other.push(data),
+			close() {},
+		});
+
+		eventBus.handleMessage(socket, JSON.stringify({ type: "ping" }));
+
+		expect(pinger.map((data) => JSON.parse(data))).toEqual([{ type: "pong" }]);
+		expect(other).toEqual([]);
+	});
+});
+
+describe("EventBus workspace:create-settled replay", () => {
+	const settled = {
+		workspaceId: "workspace-1",
+		ok: true,
+		canonicalWorkspaceId: "workspace-1",
+		projectId: "project-1",
+		terminals: [],
+		agents: [],
+		alreadyExists: false,
+		occurredAt: 1_700_000_000_000,
+	};
+
+	const kept = {
+		...settled,
+		workspaceId: "workspace-2",
+		canonicalWorkspaceId: "workspace-2",
+	};
+
+	function connect(eventBus: EventBus): unknown[] {
+		const received: unknown[] = [];
+		eventBus.handleOpen({
+			readyState: 1,
+			send(data: string) {
+				received.push(JSON.parse(data));
+			},
+			close() {},
+		});
+		return received;
+	}
+
+	it("replays a successful settle to a client that connects after it, until it expires", () => {
+		let now = 0;
+		const eventBus = createEventBus(() => now);
+		const connected = connect(eventBus);
+		eventBus.broadcastWorkspaceCreateSettled(settled);
+		expect(connected).toHaveLength(1);
+
+		now = 9 * 60_000;
+		expect(connect(eventBus)).toEqual([
+			{ type: "workspace:create-settled", ...settled },
+		]);
+
+		now = 10 * 60_000;
+		expect(connect(eventBus)).toEqual([]);
+	});
+
+	it("does not replay a failed settle, which a retry of the same id would take as its own", () => {
+		const eventBus = createEventBus(() => 0);
+		eventBus.broadcastWorkspaceCreateSettled({
+			...settled,
+			ok: false,
+			error: "boom",
+		});
+		eventBus.broadcastWorkspaceCreateSettled(kept);
+
+		expect(connect(eventBus)).toEqual([
+			{ type: "workspace:create-settled", ...kept },
+		]);
+	});
+
+	it("drops a settle once its workspace is deleted", () => {
+		const eventBus = createEventBus(() => 0);
+		eventBus.broadcastWorkspaceCreateSettled({
+			...settled,
+			canonicalWorkspaceId: "workspace-canonical",
+		});
+		eventBus.broadcastWorkspaceChanged({
+			workspaceId: "workspace-canonical",
+			eventType: "deleted",
+			workspace: null,
+			occurredAt: 0,
+		});
+		eventBus.broadcastWorkspaceCreateSettled(kept);
+
+		expect(connect(eventBus)).toEqual([
+			{ type: "workspace:create-settled", ...kept },
+		]);
+	});
+
+	it("drops a client whose replay send fails", () => {
+		const eventBus = createEventBus(() => 0);
+		eventBus.broadcastWorkspaceCreateSettled(settled);
+		let sends = 0;
+		eventBus.handleOpen({
+			readyState: 1,
+			send() {
+				sends++;
+				throw new Error("socket gone");
+			},
+			close() {},
+		});
+
+		eventBus.broadcastWorkspaceCreateSettled(kept);
+
+		expect(sends).toBe(1);
+	});
+
+	it("keeps only the newest 50 settles", () => {
+		const eventBus = createEventBus(() => 0);
+		for (let i = 0; i < 51; i++) {
+			eventBus.broadcastWorkspaceCreateSettled({
+				...settled,
+				workspaceId: `workspace-${i}`,
+			});
+		}
+
+		const replayed = connect(eventBus) as Array<{ workspaceId: string }>;
+		expect(replayed).toHaveLength(50);
+		expect(replayed[0]?.workspaceId).toBe("workspace-1");
 	});
 });
 

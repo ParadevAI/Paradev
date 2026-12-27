@@ -32,6 +32,7 @@ import {
 	Send,
 	Share,
 	SlidersHorizontal,
+	SquareTerminal,
 	Trash2,
 	Wrench,
 	X,
@@ -67,7 +68,9 @@ export const TOOLBAR_ICONS: Record<ToolbarIconName, LucideIcon> = {
 };
 
 export const MENU_ICONS: Record<MenuIconName, LucideIcon> = {
+	add: Plus,
 	archive: Archive,
+	close: X,
 	collection: Files,
 	copy: Copy,
 	delete: Trash2,
@@ -78,7 +81,9 @@ export const MENU_ICONS: Record<MenuIconName, LucideIcon> = {
 	pin: Pin,
 	private: Lock,
 	rename: Pencil,
+	sessions: Layers,
 	share: Share,
 	team: Globe,
+	terminal: SquareTerminal,
 	unpin: PinOff,
 };

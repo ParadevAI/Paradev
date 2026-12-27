@@ -26,7 +26,7 @@ export function createDocsMcpServer(): McpServer {
 	const server = new McpServer(
 		{ name: DOCS_MCP_NAME, version: DOCS_MCP_VERSION },
 		{
-			instructions: `Read-only access to the Paradev documentation (${new URL(DOCS_BASE_URL).host}). Paradev runs parallel AI coding agents in isolated Git worktrees. Call docs_search to find pages by keyword, then docs_read to fetch a page as markdown; every page is also exposed as a resource whose URI is its canonical URL. No authentication required; nothing here mutates state. To act on a Paradev account (workspaces, agents, tasks), use the product MCP server at ${CANONICAL_URLS.API}/mcp instead.`,
+			instructions: `Read-only access to the Paradev documentation (${new URL(DOCS_BASE_URL).host}). Paradev runs parallel AI coding agents in isolated Git worktrees. Call docs_search to find pages by keyword, then docs_read to fetch a page as markdown; every page is also exposed as a resource whose URI is its canonical URL. No authentication required; nothing here mutates state. To act on a Paradev account (workspaces, agents, tasks), use the product MCP server at ${CANONICAL_URLS.MCP} instead.`,
 		},
 	);
 

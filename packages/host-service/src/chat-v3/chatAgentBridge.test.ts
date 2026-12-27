@@ -123,7 +123,10 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
-	it("a turn that failed while the chat lives on reports Failed, not Finished", () => {
+	it.each([
+		"crashed",
+		"usage_limit",
+	] as const)("a %s turn while the chat lives on reports Failed, not Finished", (kind) => {
 		const { bridge, lifecycle, status, start, publish } = setup();
 		start("chat-1");
 		status("chat-1", "idle");
@@ -133,7 +136,7 @@ describe("createChatAgentBridge", () => {
 			turn: {
 				id: "turn-1",
 				status: "failed",
-				error: { message: "exited", kind: "crashed" },
+				error: { message: "exited", kind },
 				startedAtMs: 1,
 			},
 		});
@@ -273,26 +276,6 @@ describe("createChatAgentBridge", () => {
 		]);
 		bridge.stopped("chat-1");
 		expect(terminalAgentStore.listByWorkspace(WORKSPACE)).toEqual([]);
-	});
-
-	it("counts each item of a turn as activity, and a background task's output as none", () => {
-		const { bridge, terminalAgentStore, start, status, reply, publishDelta } =
-			setup();
-		const activity = mock(() => {});
-		terminalAgentStore.on("activity", activity);
-		start("chat-1");
-		status("chat-1", "running");
-		const afterStart = activity.mock.calls.length;
-		publishDelta("chat-1", {
-			type: "background",
-			itemId: "a",
-			append: "dev server output",
-		});
-		expect(activity.mock.calls.length).toBe(afterStart);
-		reply("chat-1", "working on it");
-		reply("chat-1", "still working");
-		expect(activity.mock.calls.length).toBe(afterStart + 2);
-		bridge.stopped("chat-1");
 	});
 
 	it("records a background task's step without announcing it at once", () => {

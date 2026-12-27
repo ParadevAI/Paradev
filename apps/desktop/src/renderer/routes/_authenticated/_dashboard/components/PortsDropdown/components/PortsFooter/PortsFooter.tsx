@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { LuLoaderCircle, LuX } from "react-icons/lu";
 import { useDashboardSidebarPortKill } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortKill";
@@ -50,7 +51,8 @@ export function PortsFooter({ groups, totalPortCount }: PortsFooterProps) {
 				className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-60"
 			>
 				{isPending ? (
-					<LuLoaderCircle
+					<SpinningIcon
+						icon={LuLoaderCircle}
 						className="size-3 animate-spin"
 						strokeWidth={STROKE_WIDTH}
 					/>

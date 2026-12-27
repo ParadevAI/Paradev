@@ -18,6 +18,16 @@ function trpcError(
 }
 
 describe("formatError", () => {
+	it("prints the hint any error carries", () => {
+		const error = Object.assign(new Error("No workspace"), {
+			hint: "Pass --workspace",
+		});
+		expect(formatError(error, "superset")).toEqual({
+			message: "No workspace",
+			hint: "Pass --workspace",
+		});
+	});
+
 	it("keeps the server message for NOT_FOUND", () => {
 		const result = formatError(
 			trpcError(

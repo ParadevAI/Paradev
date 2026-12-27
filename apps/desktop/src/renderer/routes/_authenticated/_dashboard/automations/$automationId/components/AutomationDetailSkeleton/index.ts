@@ -1,0 +1,1 @@
+export { AutomationDetailSkeleton } from "./AutomationDetailSkeleton";

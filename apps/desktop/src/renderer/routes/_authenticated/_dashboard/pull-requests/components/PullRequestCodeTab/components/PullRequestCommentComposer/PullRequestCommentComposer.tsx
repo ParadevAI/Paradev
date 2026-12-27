@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
 import {
 	AgentSessionPicker,
 	type AgentTarget,
@@ -31,7 +32,7 @@ interface PullRequestCommentComposerProps {
 	}) => void | Promise<void>;
 }
 
-// A twin of the v2-workspace DiffPane's AgentCommentComposer: same popover
+// A twin of the workspace DiffPane's AgentCommentComposer: same popover
 // chrome, agent-target picker, esc-to-dismiss, ⌘/Ctrl+Enter to submit — the
 // PR Code tab has no fixed workspaceId to source sessions from (a PR may not
 // have an open workspace at all yet), so `linkedWorkspaceId` is nullable and
@@ -54,7 +55,7 @@ export function PullRequestCommentComposer({
 			),
 		[bindings],
 	);
-	const { data: configs = [] } = useV2AgentConfigs(hostUrl);
+	const { data: configs = [] } = useAgentConfigs(hostUrl);
 	const { value, resolved, onValueChange } = useAgentSessionTarget({
 		sessions,
 		configs,
@@ -157,7 +158,12 @@ export function PullRequestCommentComposer({
 						disabled={!canSubmit}
 						className="h-7 gap-1.5 px-2.5 text-[11px] font-medium disabled:opacity-40"
 					>
-						{submitting && <LuLoaderCircle className="size-3 animate-spin" />}
+						{submitting && (
+							<SpinningIcon
+								icon={LuLoaderCircle}
+								className="size-3 animate-spin"
+							/>
+						)}
 						<span>
 							{submitting ? <Trans>Sending…</Trans> : <Trans>Comment</Trans>}
 						</span>

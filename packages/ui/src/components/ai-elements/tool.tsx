@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useState } from "react";
+import { SpinningIcon } from "../../atoms/SpinningIcon";
 import { cn } from "../../lib/utils";
 import {
 	Collapsible,
@@ -63,8 +64,12 @@ const getStatusIcon = (status: ToolDisplayState) => {
 	const icons: Record<ToolDisplayState, ReactNode> = {
 		"awaiting-input": <CircleIcon className="size-3" />,
 		"input-streaming": <CircleIcon className="size-3" />,
-		"input-complete": <ClockIcon className="size-3 animate-pulse" />,
-		"input-available": <ClockIcon className="size-3 animate-pulse" />,
+		"input-complete": (
+			<SpinningIcon icon={ClockIcon} className="size-3 animate-pulse" />
+		),
+		"input-available": (
+			<SpinningIcon icon={ClockIcon} className="size-3 animate-pulse" />
+		),
 		"approval-requested": <ClockIcon className="size-3 text-yellow-600" />,
 		"approval-responded": <CheckCircleIcon className="size-3 text-blue-600" />,
 		"output-available": <CheckIcon className="size-3 text-green-600" />,
@@ -186,12 +191,10 @@ export const ToolOutput = ({
 		return null;
 	}
 
-	const heading = errorText ? "Error" : (label ?? "Output");
-
 	return (
 		<div className={cn("space-y-1", className)} {...props}>
 			<h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-				{heading}
+				{errorText ? <Trans>Error</Trans> : (label ?? <Trans>Output</Trans>)}
 			</h4>
 			<pre
 				className={cn(

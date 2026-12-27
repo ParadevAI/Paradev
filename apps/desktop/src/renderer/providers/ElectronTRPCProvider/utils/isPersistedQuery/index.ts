@@ -1,0 +1,1 @@
+export { isPersistedQuery } from "./isPersistedQuery";

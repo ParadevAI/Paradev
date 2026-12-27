@@ -3,12 +3,24 @@ import type { StoreApi } from "zustand/vanilla";
 import type { CreatePaneInput, WorkspaceStore } from "../core/store";
 import type { Pane, Tab } from "../types";
 
-export interface PaneActionConfig<TData> {
+type PaneActionValue<TData, T> = T | ((context: RendererContext<TData>) => T);
+
+/** The button's accessible name: a string tooltip, or else a required label. */
+type PaneActionName<TData> =
+	| {
+			tooltip: PaneActionValue<TData, string>;
+			label?: PaneActionValue<TData, string>;
+	  }
+	| {
+			tooltip?: PaneActionValue<TData, ReactNode>;
+			label: PaneActionValue<TData, string>;
+	  };
+
+export type PaneActionConfig<TData> = {
 	key: string;
-	icon: ReactNode | ((context: RendererContext<TData>) => ReactNode);
-	tooltip?: ReactNode | ((context: RendererContext<TData>) => ReactNode);
+	icon: PaneActionValue<TData, ReactNode>;
 	onClick: (context: RendererContext<TData>) => void;
-}
+} & PaneActionName<TData>;
 
 export interface ContextMenuActionConfig<TData> {
 	key: string;
@@ -147,6 +159,8 @@ export interface WorkspaceProps<TData> {
 	isPreviewTab?: (tab: Tab<TData>) => boolean;
 	/** Defaults to true. When false, tabs can't be renamed. */
 	renameTabs?: boolean;
+	/** Runs after the user renames a tab. `tab` is the tab as it was before. */
+	onTabRenamed?: (tab: Tab<TData>, title: string | undefined) => void;
 	/** Runs when a tab is clicked, after it is selected. */
 	onTabClick?: (tab: Tab<TData>) => void;
 	renderEmptyState?: () => ReactNode;
@@ -160,6 +174,8 @@ export interface WorkspaceProps<TData> {
 	renderBelowTabBar?: () => ReactNode;
 	/** Classes for the tab bar row, merged over its defaults. */
 	tabBarClassName?: string;
+	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
+	tabBarDragGutter?: boolean;
 	/**
 	 * Places the tab bar: gets the bar and returns what to render in its place,
 	 * such as a portal into a window title bar. Unset, the bar sits above the tabs.

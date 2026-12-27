@@ -1,3 +1,8 @@
+import { shell } from "electron";
+import {
+	getNotificationAuthorization,
+	openNotificationSettings,
+} from "main/lib/notification-permission";
 import { publicProcedure, router } from "..";
 import {
 	getPermissionStatus,
@@ -33,7 +38,14 @@ export const createPermissionsRouter = () => {
 		requestLocalNetwork: publicProcedure.mutation(async () => {
 			await requestLocalNetwork();
 		}),
+
+		/** macOS only; `unknown` elsewhere. */
+		getNotificationAuthorization: publicProcedure.query(() => {
+			return getNotificationAuthorization();
+		}),
+
+		openNotificationSettings: publicProcedure.mutation(async () => {
+			await openNotificationSettings((url) => shell.openExternal(url));
+		}),
 	});
 };
-
-export type PermissionsRouter = ReturnType<typeof createPermissionsRouter>;

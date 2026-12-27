@@ -151,6 +151,35 @@ describe("createChatRouter", () => {
 		await runtime.dispose();
 	});
 
+	test("a plain resume of a chat whose agent stopped keeps its id", async () => {
+		const { harnesses } = fakeHarnessRegistry({
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
+			turns: [],
+		});
+		const runtime = createTestRuntime({ harnesses });
+		const caller = createChatCallerFactory(
+			createChatRouter(runtime, { resolveCwd: () => "/repo" }),
+		)({});
+		const { sessionId } = await caller.createSession(createSessionInput());
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.harnessSessionId === "agent-1",
+		);
+		await runtime.live.dispose(sessionId);
+		await caller.closeSession({ sessionId });
+
+		const resumed = await caller.createSession({
+			...createSessionInput(),
+			resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+		});
+		expect(resumed.sessionId).toBe(sessionId);
+		await runtime.dispose();
+	});
+
 	test("invalid input is rejected by the zod schemas", async () => {
 		const { runtime, caller } = newCaller();
 		const created = await caller.createSession(createSessionInput());

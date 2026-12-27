@@ -83,6 +83,52 @@ afterEach(() => {
 });
 
 describe("createPersistentHashHistory", () => {
+	it("drops v1 routes saved by builds before the route rename", () => {
+		storage.set(
+			"router-history",
+			JSON.stringify({
+				entries: ["/v2-workspace/abc", "/project/p1", "/workspace/v1-id"],
+				index: 2,
+			}),
+		);
+		const history = createPersistentHashHistory();
+		expect(history.location.pathname).toBe("/");
+		history.back();
+		expect(history.location.pathname).toBe("/");
+		history.back();
+		expect(history.location.pathname).toBe("/workspace/abc");
+	});
+
+	it("rewrites entries saved under the old v2-workspace routes", () => {
+		storage.set(
+			"router-history",
+			JSON.stringify({
+				entries: ["/", "/v2-workspace/abc", "/v2-workspaces"],
+				index: 2,
+			}),
+		);
+		const history = createPersistentHashHistory();
+		expect(history.location.pathname).toBe("/workspaces");
+		history.back();
+		expect(history.location.pathname).toBe("/workspace/abc");
+	});
+
+	it("keeps entries saved by this build", () => {
+		storage.set(
+			"router-history",
+			JSON.stringify({
+				entries: ["/", "/workspace/abc", "/workspaces"],
+				index: 1,
+				routes: 2,
+			}),
+		);
+		const history = createPersistentHashHistory();
+		expect(history.location.pathname).toBe("/workspace/abc");
+		history.push("/tasks");
+		const stored = JSON.parse(storage.get("router-history") ?? "{}");
+		expect(stored.routes).toBe(2);
+	});
+
 	describe("push", () => {
 		it("advances index and adds entries", () => {
 			const history = createPersistentHashHistory();
@@ -231,6 +277,7 @@ describe("createPersistentHashHistory", () => {
 				JSON.stringify({
 					entries: ["/", "/tasks", "/workspace/xyz"],
 					index: 1,
+					routes: 2,
 				}),
 			);
 
@@ -337,6 +384,7 @@ describe("createPersistentHashHistory", () => {
 				JSON.stringify({
 					entries: ["/", "/tasks", "/workspace/abc"],
 					index: 2,
+					routes: 2,
 				}),
 			);
 
@@ -379,4 +427,25 @@ describe("createPersistentHashHistory", () => {
 			expect(mockReplaceState).toHaveBeenCalledWith(null, "", "#/");
 		});
 	});
+});
+
+it("consults the current navigation blocker for history traversal", async () => {
+	const history = createPersistentHashHistory();
+	history.push("/automations/digest");
+	history.push("/tasks");
+	history.back();
+	const blocked = mock(() => true);
+	const unblock = history.block({
+		blockerFn: blocked,
+		enableBeforeUnload: true,
+	});
+	history.back();
+	history.forward();
+	history.go(-1);
+	await Promise.resolve();
+	expect(blocked).toHaveBeenCalledTimes(3);
+	expect(history.location.pathname).toBe("/automations/digest");
+	unblock();
+	history.forward();
+	expect(history.location.pathname).toBe("/tasks");
 });

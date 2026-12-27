@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import { DEFAULT_LOCALE } from "@superset/i18n/locales";
 import { I18nProvider } from "@superset/i18n/react";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata } from "next";
@@ -92,7 +93,9 @@ export default async function Layout({ children }: LayoutProps<"/">) {
 					locale={
 						i18n.locale as import("@superset/i18n/locales").SupportedLocale
 					}
-					initialMessages={i18n.messages}
+					initialMessages={
+						i18n.locale === DEFAULT_LOCALE ? undefined : i18n.messages
+					}
 				>
 					<RootProvider>
 						<NavbarProvider>

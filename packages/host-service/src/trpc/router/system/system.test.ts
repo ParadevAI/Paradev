@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getHostId } from "@superset/shared/host-info";
+import { installRuntime } from "@superset/shared/standalone-runtime";
 import { configureSelfUpdater } from "../../../self-update";
 import type { HostServiceContext } from "../../../types";
 import { systemRouter } from "./system";
@@ -13,16 +14,19 @@ afterEach(() => {
 		rmSync(root, { recursive: true, force: true });
 });
 function fixture(allowed: boolean | Error) {
-	const root = mkdtempSync(join(tmpdir(), "update-auth-"));
-	roots.push(root);
-	mkdirSync(join(root, "bin"));
-	writeFileSync(join(root, "bin/superset"), "");
-	writeFileSync(join(root, "bin/superset-host"), "");
+	const dir = mkdtempSync(join(tmpdir(), "update-auth-"));
+	roots.push(dir);
+	const root = join(dir, "runtime");
+	const stage = join(dir, "stage");
+	mkdirSync(join(stage, "bin"), { recursive: true });
+	writeFileSync(join(stage, "bin/superset"), "");
+	writeFileSync(join(stage, "bin/superset-host"), "");
+	installRuntime(root, stage);
 	let downloads = 0;
 	configureSelfUpdater({
 		installSource: "cli",
 		execPath: join(root, "lib/node"),
-		stateDir: join(root, "state"),
+		stateDir: join(dir, "state"),
 		currentVersion: "1.26.0",
 		port: 0,
 		secret: "test",

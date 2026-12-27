@@ -9,7 +9,7 @@ import { StoreBadges } from "@/app/[lang]/components/StoreBadges";
 import { StoryPhoto } from "@/app/[lang]/components/StoryPhoto";
 import { getAbout } from "@/lib/about";
 import { slugify } from "@/lib/blog-utils";
-import { localizeMdxHref } from "@/lib/localized-mdx";
+import { localizeHref } from "@/lib/localize-href";
 import { getPublicImageSize } from "@/lib/public-image-size";
 import { BlogCodeBlock } from "./BlogCodeBlock";
 import { Testimonial } from "./Testimonial";
@@ -189,7 +189,7 @@ export function getMdxComponents(locale: SupportedLocale = "en") {
 			href,
 			...props
 		}: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-			<a {...props} href={localizeMdxHref(locale, href)}>
+			<a {...props} href={localizeHref(locale, href)}>
 				{children}
 			</a>
 		),
@@ -204,7 +204,7 @@ export function getMdxComponents(locale: SupportedLocale = "en") {
 			</h3>
 		),
 		CTAButton: ({ href, children }: { href: string; children: ReactNode }) => (
-			<BaseCta href={localizeMdxHref(locale, href) ?? href}>{children}</BaseCta>
+			<BaseCta href={localizeHref(locale, href)}>{children}</BaseCta>
 		),
 	};
 }

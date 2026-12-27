@@ -7,6 +7,7 @@ import { listPtyDaemonManifests } from "@superset/host-service/daemon-manifest";
 import { rotateLogIfOversized } from "@superset/shared/rotating-log";
 import { app, webContents } from "electron";
 import { SUPERSET_HOME_DIR } from "../app-environment";
+import { isPaneViewContents } from "../browser/pane-views";
 import { readManifest } from "../host-service-manifest";
 import {
 	captureProcessSnapshot,
@@ -138,7 +139,9 @@ function webContentsKindByPid(): Map<number, string> {
 	const kinds = new Map<number, string>();
 	for (const contents of webContents.getAllWebContents()) {
 		const pid = contents.getOSProcessId();
-		const type = contents.getType();
+		const type = isPaneViewContents(contents)
+			? "browserView"
+			: contents.getType();
 		if (kinds.get(pid) === "window") continue;
 		kinds.set(pid, RENDERER_KIND_BY_WEB_CONTENTS_TYPE[type] ?? type);
 	}

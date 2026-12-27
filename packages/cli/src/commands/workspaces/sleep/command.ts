@@ -1,5 +1,8 @@
-import { CLIError, positional } from "@superset/cli-framework";
+import { positional } from "@superset/cli-framework";
+import { workspacesSleep } from "@superset/tools/operations/workspaces/sleep";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { cloudWorkspaceId } from "../cloudWorkspaceId";
 
 export default command({
 	description:
@@ -9,22 +12,10 @@ export default command({
 			"Cloud workspace ID (default: the cloud workspace this runs in)",
 		),
 	],
-	run: async ({ ctx, args }) => {
-		const id =
-			(args.id as string | undefined) ??
-			process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-		if (!id) {
-			throw new CLIError(
-				"No cloud workspace",
-				"Pass an id, or run this inside a cloud workspace",
-			);
-		}
-		const { stopped } = await ctx.api.cloudWorkspace.sleep.mutate({ id });
-		return {
-			data: { id, stopped },
-			message: stopped
-				? `Cloud workspace ${id} is asleep`
-				: `Cloud workspace ${id} was already asleep`,
-		};
-	},
+	run: async ({ ctx, args }) =>
+		runOperation(
+			workspacesSleep,
+			{ id: cloudWorkspaceId(args.id as string | undefined) },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

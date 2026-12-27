@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { isHostIconName } from "@superset/shared/host-appearance";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
@@ -180,12 +181,13 @@ export function useDashboardSidebarData() {
 		useLiveQuery(
 			(q) =>
 				q
-					.from({ sidebarProjects: collections.v2SidebarProjects })
+					.from({ sidebarProjects: collections.sidebarProjects })
 					.select(({ sidebarProjects }) => ({
 						projectId: sidebarProjects.projectId,
 						isCollapsed: sidebarProjects.isCollapsed,
 						isHidden: sidebarProjects.isHidden,
 						tabOrder: sidebarProjects.tabOrder,
+						groupId: sidebarProjects.groupId,
 					})),
 			[collections],
 		);
@@ -233,6 +235,7 @@ export function useDashboardSidebarData() {
 						createdAt: new Date(project.createdAt),
 						updatedAt: new Date(project.updatedAt),
 						isCollapsed: row.isCollapsed,
+						groupId: row.groupId ?? null,
 					},
 				];
 			}),
@@ -275,7 +278,7 @@ export function useDashboardSidebarData() {
 	const { data: storedSidebarSections = [] } = useLiveQuery(
 		(q) =>
 			q
-				.from({ sidebarSections: collections.v2SidebarSections })
+				.from({ sidebarSections: collections.sidebarSections })
 				// Same tie-breaking rationale as the projects query above.
 				.orderBy(({ sidebarSections }) => sidebarSections.tabOrder, "asc")
 				.orderBy(({ sidebarSections }) => sidebarSections.sectionId, "asc")
@@ -314,7 +317,7 @@ export function useDashboardSidebarData() {
 		useLiveQuery(
 			(q) =>
 				q
-					.from({ sidebarWorkspaces: collections.v2WorkspaceLocalState })
+					.from({ sidebarWorkspaces: collections.workspaceLocalState })
 					// Same tie-breaking rationale as the projects query above.
 					.orderBy(
 						({ sidebarWorkspaces }) => sidebarWorkspaces.sidebarState.tabOrder,
@@ -500,7 +503,7 @@ export function useDashboardSidebarData() {
 				continue;
 			}
 			if (placed.projectId !== row.projectId) {
-				collections.v2WorkspaceLocalState.update(row.id, (draft) => {
+				collections.workspaceLocalState.update(row.id, (draft) => {
 					draft.sidebarState.projectId = row.projectId;
 				});
 			}
@@ -532,6 +535,7 @@ export function useDashboardSidebarData() {
 					createdAt: repoProject.createdAt,
 					updatedAt: repoProject.updatedAt,
 					isCollapsed: row?.isCollapsed ?? false,
+					groupId: row?.groupId ?? null,
 				},
 			];
 		});
@@ -581,13 +585,19 @@ export function useDashboardSidebarData() {
 	);
 	const rawSidebarWorkspacesWithHostStatus = useMemo(
 		() =>
-			rawSidebarWorkspaces.map((workspace) => ({
-				...workspace,
-				hostIsOnline: sidebarHostIsOnline(
-					hostsByMachineId.get(workspace.hostId),
-				),
-				pendingTransaction: pendingInsertsById[workspace.id] ?? null,
-			})),
+			rawSidebarWorkspaces.map((workspace) => {
+				const host = hostsByMachineId.get(workspace.hostId);
+				const icon = isHostIconName(host?.icon) ? host.icon : null;
+				return {
+					...workspace,
+					hostIsOnline: sidebarHostIsOnline(host),
+					hostAppearance:
+						host && (icon || host.color)
+							? { hostName: host.name, icon, color: host.color }
+							: undefined,
+					pendingTransaction: pendingInsertsById[workspace.id] ?? null,
+				};
+			}),
 		[hostsByMachineId, rawSidebarWorkspaces, pendingInsertsById],
 	);
 

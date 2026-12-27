@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import {
 	DropdownMenu,
@@ -12,13 +11,12 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiCheck,
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -27,6 +25,7 @@ import {
 import { OnlineDot } from "renderer/routes/_authenticated/components/OnlineDot";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { PickerChevron } from "../PickerChevron";
+import { CloudDeviceOption } from "./components/CloudDeviceOption";
 import { useWorkspaceHostOptions } from "./hooks/useWorkspaceHostOptions";
 
 interface DevicePickerProps {
@@ -72,8 +71,7 @@ export function DevicePicker({
 }: DevicePickerProps) {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const isParadevShell = useParadevShell();
+	const isNewPage = useNewWorkspacePage();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
 	const isLocal = hostId === null || hostId === machineId;
@@ -115,7 +113,7 @@ export function DevicePicker({
 					{getSelectedIcon(
 						hostId,
 						machineId,
-						isParadevShell ? "size-3.5 shrink-0" : "size-4 shrink-0",
+						isNewPage ? "size-3.5 shrink-0" : "size-4 shrink-0",
 					)}
 					<span className="truncate">{selectedLabel}</span>
 					{selectedOnline !== null && <OnlineDot online={selectedOnline} />}
@@ -134,14 +132,12 @@ export function DevicePicker({
 					{localOnline !== null && <OnlineDot online={localOnline} />}
 					{isLocal && <HiCheck className="size-4" />}
 				</DropdownMenuItem>
-				{offersCloud && (cloudEnabled || isCloud) && (
-					<DropdownMenuItem onSelect={() => onSelectHostId(CLOUD_HOST_ID)}>
-						<CloudGlyph className="size-4" />
-						<span className="flex-1">
-							<Trans>Cloud</Trans>
-						</span>
-						{isCloud && <HiCheck className="size-4" />}
-					</DropdownMenuItem>
+				{offersCloud && (
+					<CloudDeviceOption
+						locked={false}
+						onSelect={() => onSelectHostId(CLOUD_HOST_ID)}
+						selected={isCloud}
+					/>
 				)}
 				{otherHosts.length > 0 && (
 					<>

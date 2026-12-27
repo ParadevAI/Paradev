@@ -105,7 +105,7 @@ export function RankNeighbors({ me, rows }: RankNeighborsProps) {
 						row.isMe ? "font-medium" : "text-muted-foreground",
 					)}
 				>
-					<span className="w-10 shrink-0 tabular-nums">
+					<span className="min-w-10 shrink-0 tabular-nums">
 						#{formatNumber(row.rank)}
 					</span>
 					<span

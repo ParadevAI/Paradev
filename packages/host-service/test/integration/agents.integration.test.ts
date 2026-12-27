@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { archiveLocalWorkspace } from "../../src/workspaces/local-workspace-store";
+import { tombstoneLocalWorkspace } from "../../src/workspaces/local-workspace-store";
 import { type BasicScenario, createBasicScenario } from "../helpers/scenarios";
 
 describe("agents router integration", () => {
@@ -21,7 +21,7 @@ describe("agents router integration", () => {
 	// as a worktree-path error dispatch cannot match, so pinned automations
 	// failed every run once their workspace was archived.
 	test("run rejects an archived workspace with a NOT_FOUND naming the id", async () => {
-		archiveLocalWorkspace(
+		tombstoneLocalWorkspace(
 			{
 				db: scenario.host.db,
 				eventBus: { broadcastWorkspaceChanged: () => {} } as never,

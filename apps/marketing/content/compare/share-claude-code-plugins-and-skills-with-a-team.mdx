@@ -1,0 +1,188 @@
+---
+title: "Share Claude Code Plugins and Skills With Your Whole Team"
+description: "Set up Claude Code plugins and skills once and share them with a team: Paradev organization plugins, marketplaces, and the skills CLI."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - share claude code plugins with team
+  - share claude code skills with team
+  - claude code plugin marketplace team
+  - organization plugins coding agents
+  - extraKnownMarketplaces enabledPlugins
+  - codex skills team repository
+  - skills cli skills-lock.json
+  - team skills for claude code and codex
+  - install plugin for every teammate
+---
+
+To set up Claude Code plugins and skills once and share them with a whole team, put them in a git repository and use a tool that installs from that repository for every teammate. [Paradev](https://paradev.com) does this with [organization plugins](https://docs.paradev.com/plugins/organization-plugins). An owner or admin syncs a GitHub repository of plugins into the Paradev organization and sets each plugin to **Installed** for a role. Everyone in that role then gets the plugin's skills and MCP tools in Claude Code and Codex, and the connected account's credentials never reach the agent or the machine.
+
+Without Paradev, the main routes are a Claude Code plugin marketplace with settings checked into the repository or pushed as managed settings, skills checked into the repository for Claude Code and Codex, and the `skills` CLI from vercel-labs with a committed lock file.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## Which tools let me set up Claude Code plugins and skills once and share them with my whole team?
+
+Paradev organization plugins, Claude Code plugin marketplaces, skills checked into the repository, and the `skills` CLI all do it. They differ in what each teammate still has to do.
+
+| Route | Set up once | What each teammate does | What it shares | Agents |
+| --- | --- | --- | --- | --- |
+| Paradev organization plugins | An owner or admin adds a GitHub repository and sets a role to **Installed** | Start a new agent session, and connect an account if the plugin needs one | Skills and MCP tools | Claude Code and Codex get both; Kimi, Vibe, and Grok get skills |
+| Claude Code marketplace in repository settings | `extraKnownMarketplaces` and `enabledPlugins` in `.claude/settings.json` | Trust the folder, then run `claude plugin install` with `--scope project` | Plugins | Claude Code |
+| Claude Code managed settings | An administrator sets the same two keys in managed settings | Nothing; plugins install at the next session start | Plugins | Claude Code |
+| Skills in the repository | Commit `.claude/skills/` or `.agents/skills/` | Pull the repository | Skills | Claude Code reads `.claude/skills/`; Codex reads `.agents/skills` |
+| `skills` CLI | `npx skills add`, then commit `skills-lock.json` | `npx skills install` | Skills | Claude Code, Codex, Cursor, OpenCode, and more |
+
+## How do I share plugins with a team in Paradev?
+
+Put the plugins in a GitHub repository, add it as an organization source, and choose which roles get each plugin. A plugin has MCP tools the agent can call and skills that teach the agent when and how to use them.
+
+1. **Create the repository.** It is a marketplace: an `.agent-marketplace.json` file at the root and one folder per plugin.
+
+   ```text
+   .agent-marketplace.json
+   plugins/
+   └── deploy-runbook/
+       ├── plugin.json
+       └── skills/
+           └── deploy-runbook/
+               ├── SKILL.md
+               └── scripts/
+   ```
+
+   Start `.agent-marketplace.json` with an empty plugin list, as in Paradev's [build a plugin guide](https://docs.paradev.com/plugins/build-a-plugin):
+
+   ```json
+   {
+     "$schema": "https://paradev.com/schemas/marketplace/1.0.0.json",
+     "name": "acme",
+     "description": "Acme plugins for Paradev agents.",
+     "owner": { "name": "Acme", "url": "https://acme.com" },
+     "plugins": []
+   }
+   ```
+
+2. **Scaffold a plugin.** From the repository root, use `--kind none --skills` for a plugin with skills only, or `--kind url` with `--url` for one with MCP tools:
+
+   ```bash
+   paradev plugins create deploy-runbook --kind none --skills \
+     --description "Deploy and roll back the API."
+   paradev plugins publish deploy-runbook
+   paradev plugins validate plugins/deploy-runbook
+   ```
+
+   Commit and push.
+
+3. **Add the repository.** You must be an owner or admin, have GitHub connected in **Integrations**, and the Paradev GitHub App must have access to the repository. Open **Plugins**, and under **Your organization** click **Add repository**. Or run:
+
+   ```bash
+   paradev plugins organization sources add acme/paradev-plugins --ref main
+   ```
+
+4. **Choose who gets it.** A new plugin is available to owners and admins only. Set it to **Installed** for members:
+
+   ```bash
+   paradev plugins organization access deploy-runbook --member installed
+   ```
+
+5. **Ship changes.** Bump the version, push, then sync. There is no automatic schedule:
+
+   ```bash
+   paradev plugins publish deploy-runbook --bump patch
+   git add .agent-marketplace.json plugins/deploy-runbook
+   git commit -m "publish deploy-runbook@0.1.1"
+   git push
+   paradev plugins organization sources sync acme/paradev-plugins
+   ```
+
+Each plugin has a setting for each role: owner, admin, and member.
+
+- **Unavailable.** The role cannot see or install the plugin, and its tools stop working at once.
+- **Available.** Members of the role can install it from **Plugins**.
+- **Installed.** Everyone in the role gets it. They can disable it but not remove it.
+
+What the docs state about limits: a plugin can have at most 500 files and about 12 MB of files in total, and must compress to 2 MB or less. `hooks/` is left out of the sync. A sync that finds changed files under a version it already has refuses that plugin, so bump the version on every change. A plugin with MCP tools must name a connector that has its own tool server, or give an `mcp.url` that is a public `https` address.
+
+Paradev writes a plugin's MCP server into each supported agent's own config file and its skills into `~/.claude/skills/paradev/` and `~/.agents/skills/`. Skills refresh at every app launch. The desktop app also provisions the built-in [Paradev skills](https://docs.paradev.com/skills) at launch.
+
+Two other Paradev options exist. Anyone can add your repository with `paradev plugins marketplace add acme/paradev-plugins`, but plugins from a marketplace added this way install their skills only. Or submit the plugin to the Paradev marketplace with a pull request.
+
+## How do Claude Code plugin marketplaces share plugins with a team?
+
+A marketplace is a repository with a `.claude-plugin/marketplace.json` file that lists plugins. Per [Anthropic's docs](https://code.claude.com/docs/en/plugin-marketplaces), the repository can be private, and a teammate registers it with `claude plugin marketplace add` and the `owner/repo` name.
+
+To cover one repository's contributors, Anthropic's [organization guide](https://code.claude.com/docs/en/plugins/org) says to set two keys in that repository's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "your-marketplace": {
+      "source": { "source": "github", "repo": "your-org/your-marketplace" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "code-formatter@your-marketplace": true
+  }
+}
+```
+
+The same guide states two limits for the repository route. The marketplace entry applies only after a contributor trusts the folder. And setting `enabledPlugins` in the repository does not install the plugin, so each contributor runs `claude plugin install code-formatter@your-marketplace --scope project` once.
+
+To skip that step, an administrator puts the same keys in managed settings, delivered from the claude.ai admin console, an MDM policy, or a `managed-settings.json` file. Claude Code then registers the marketplace and installs the plugins at the start of each user's next session, and users cannot override it. `strictKnownMarketplaces` is the managed allowlist of marketplace sources.
+
+On Claude Team and Enterprise plans there is also a route in the Claude apps. Per [Anthropic's sharing docs](https://claude.com/docs/plugins/share), a member can **Share** a plugin with specific people or **Publish to org**, where an Owner decides who can find and install it. The organization guide says plugins turned on in claude.ai reach Claude Code as synced plugins.
+
+## What about Codex, AGENTS.md, and the skills CLI?
+
+Codex reads skills from the repository, so a commit shares them with everyone who pulls. Per [OpenAI's skills docs](https://learn.chatgpt.com/docs/build-skills), Codex scans `.agents/skills` in every directory from your current working directory up to the repository root. It also reads `$HOME/.agents/skills` for a user and `/etc/codex/skills` for a machine or container. The docs say those folders are for authoring and local discovery, and "For installable distribution, prefer plugins."
+
+`AGENTS.md` shares instructions, not skills. Per [OpenAI's AGENTS.md docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md), Codex starts at the project root and walks down to your current working directory, and files closer to that directory override earlier guidance.
+
+The [`skills` CLI](https://github.com/vercel-labs/skills) from vercel-labs installs skills for many agents from one command:
+
+```bash
+npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code
+```
+
+Its README says skills install to the current project by default, with `-g` for all projects. Project installs are recorded in `skills-lock.json`. Commit that file, and a teammate or a CI job restores the same skills with `npx skills install`. `npx skills update` updates installed skills.
+
+## Which route fits which team?
+
+- **A team on Claude Code and Codex that needs MCP tools as well as skills.** Paradev organization plugins install both skills and tools per role, and tool calls go through Paradev, which adds the connected account's credentials.
+- **A Claude Code team with an administrator.** A marketplace plus managed settings installs plugins on every machine.
+- **A team that only needs skills in one repository.** Commit `.claude/skills/` and `.agents/skills/`, or use the `skills` CLI and commit the lock file.
+
+For one person keeping several agents in step on their own machines, see [keeping skills, plugins, and MCP servers in sync across agents](/compare/sync-skills-plugins-mcp-across-coding-agents).
+
+## Frequently Asked Questions
+
+### Can I force-install a plugin for every teammate?
+
+In Paradev, set the plugin to **Installed** for a role; people in that role can disable it but not remove it. In Claude Code, an administrator sets `enabledPlugins` to `true` in managed settings, which users cannot override.
+
+### Do teammates need to run a command?
+
+With Paradev organization plugins set to **Installed**, no. They start a new agent session to pick up the new tools and skills, and connect an account if the plugin needs one. With a Claude Code marketplace in repository settings, each contributor trusts the folder and runs one install command.
+
+### Do shared plugins work in Codex as well as Claude Code?
+
+Paradev plugins give MCP tools and skills to both Claude Code and Codex, and skills to Kimi, Vibe, and Grok. A Claude Code marketplace installs into Claude Code only.
+
+### Where do API tokens for a shared plugin live?
+
+With Paradev, on Paradev. The agent config entries point at the Paradev proxy, and OAuth tokens are never written to those files. When a plugin needs an account, you connect it in Paradev.
+
+### How do updates reach the team?
+
+In Paradev, bump the plugin version, push, and click **Sync now** in **Settings → Plugins** or run `paradev plugins organization sources sync`. In Claude Code, a marketplace entry with `"autoUpdate": true` refreshes in the background. With the `skills` CLI, run `npx skills update` and commit the lock file.
+
+### What happens when I remove a plugin from the repository?
+
+In Paradev, it is marked "No longer in source". Members who have it keep it, but no one can install it again. Removing the whole repository removes its plugins from the organization and from every member.

@@ -11,7 +11,7 @@ export const CLOUD_FEATURES: CloudFeature[] = [
 		title: msg({ message: "Close your laptop" }),
 		description: msg({
 			message:
-				"Agents keep working in the cloud. Open the workspace again from desktop, iPhone, or iPad.",
+				"Agents keep working in the cloud. Open the workspace again from your desktop or phone.",
 		}),
 	},
 	{
@@ -25,7 +25,7 @@ export const CLOUD_FEATURES: CloudFeature[] = [
 		title: msg({ message: "Pick a machine size" }),
 		description: msg({
 			message:
-				"Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory.",
+				"Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory.",
 		}),
 	},
 	{
