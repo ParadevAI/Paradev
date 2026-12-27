@@ -65,13 +65,11 @@ export const cleanupTeardownOps = { runTeardown };
 
 const restoresInFlight = new Set<string>();
 
-// Above the worst case of one delete's own step timeouts (teardown 60s,
-// saving changes 120s, worktree removal 120s, preflight 15s), so only a hung
-// delete reaches it.
+// The queue bounds the entire turn even when Git keeps making progress.
 /** Patched in place by tests, like `cleanupGitOps`. */
 export const cleanupQueueLimits = {
 	slotTimeoutMs: 7 * 60_000,
-	// Worktree removal stops itself at 120s; this covers it plus the folder fallback.
+	// Allow an in-flight removal and its folder fallback to settle after cancellation.
 	reclaimGraceMs: 3 * 60_000,
 };
 
@@ -756,12 +754,15 @@ async function runDestroyPhases(
 				let removeError: string | undefined;
 				try {
 					({ stillRegistered, removeError, branchHead } =
-						await cleanupGitOps.removeWorktree({
-							expectedBranch: input.deleteBranch ? local.branch : undefined,
-							repoPath: project.repoPath,
-							worktreePath: local.worktreePath,
-							gitEnv: repoGitEnv,
-						}));
+						await cleanupGitOps.removeWorktree(
+							{
+								expectedBranch: input.deleteBranch ? local.branch : undefined,
+								repoPath: project.repoPath,
+								worktreePath: local.worktreePath,
+								gitEnv: repoGitEnv,
+							},
+							signal,
+						));
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
 					throw new TRPCError({

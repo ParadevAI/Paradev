@@ -3,9 +3,10 @@
 // host-service event loop. Credential env is resolved in-process (it needs
 // the credential provider) and crosses as plain data.
 
+import { lstatSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { ParsedGitHubRemote } from "@superset/shared/github-remote";
 import {
 	detectExternalWorktrees,
@@ -59,6 +60,7 @@ import {
 	resolveWorktreePathCase,
 } from "../../trpc/router/workspace-creation/shared/worktree-paths.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
+import { monitorWorktreeRemoval } from "./worktree-removal-progress.ts";
 
 // How many `git show` pairs run at once for a bulk diff request. Each pair
 // is its own SimpleGit instance so slots genuinely run concurrently
@@ -414,16 +416,23 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 	handler: async (
 		{ repoPath, worktreePath, gitEnv, force = true, expectedBranch },
 		reportPhase,
+		inlineSignal,
 	) => {
 		// Labelled from the first statement so every moment of the handler
 		// falls under some phase — an unlabelled timeout would be
 		// indistinguishable from one reported by a build without this.
 		reportPhase?.("resolve-path");
-		const git = createUserSimpleGit(repoPath, { env: gitEnv });
-		// Remove against git's canonical path so a symlinked stored path
-		// (macOS `/var` → `/private/var`) still matches its registration.
-		// `realpathSync.native` is a blocking syscall, hence its own phase.
-		const target = normalizeWorktreePath(worktreePath);
+		const git = createUserSimpleGit(repoPath, {
+			env: gitEnv,
+			abort: inlineSignal,
+		});
+		// Canonicalize parent aliases (macOS /var), but never hand Git the
+		// destination of a symlink substituted for the worktree itself.
+		const storedPath = resolve(worktreePath);
+		if (lstatSync(storedPath, { throwIfNoEntry: false })?.isSymbolicLink()) {
+			throw new Error("Refusing to remove a worktree through a symbolic link");
+		}
+		const target = normalizeWorktreePath(storedPath);
 		let branchHead: string | undefined;
 		if (expectedBranch) {
 			reportPhase?.("verify-branch");
@@ -444,6 +453,11 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		// (which would clobber other stale worktrees' metadata) is needed.
 		reportPhase?.("worktree-remove");
 		let removeError: string | undefined;
+		const stopMonitoring = force
+			? monitorWorktreeRemoval(target, () =>
+					reportPhase?.("worktree-remove", true),
+				)
+			: undefined;
 		await git
 			.raw(
 				force
@@ -456,7 +470,8 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 					target,
 					error: removeError,
 				});
-			});
+			})
+			.finally(stopMonitoring);
 		// A `worktree list` failure throws out of the task: the post-remove
 		// state is unknown and the caller must not treat it as removed.
 		reportPhase?.("worktree-list");
