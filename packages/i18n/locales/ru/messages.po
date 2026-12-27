@@ -22034,9 +22034,6 @@ msgstr "активная организация"
 msgid "The address is unreachable"
 msgstr "Адрес недоступен"
 
-msgid "The agent changed elsewhere. Review your selection before saving again."
-msgstr "Агент был изменён в другом месте. Проверьте свой выбор перед повторным сохранением."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент кликает и вводит текст в той же панели, чтобы проверить изменение. Вы видите это сами."
 
@@ -22078,6 +22075,9 @@ msgstr "Приложение версии {appVersion}, но подключен�
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Автоматизация и её история запусков будут удалены. Это действие нельзя отменить."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Автоматизация была изменена в другом месте. Проверьте свой выбор перед повторным сохранением."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Владелец автоматизации больше не может использовать облачные рабочие области в этой организации. Попросите его проверить доступ или запустите автоматизацию на устройстве."

@@ -22034,9 +22034,6 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
-msgid "The agent changed elsewhere. Review your selection before saving again."
-msgstr "別の場所でエージェントが変更されました。もう一度保存する前に選択内容を確認してください。"
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
 
@@ -22078,6 +22075,9 @@ msgstr "アプリは{appVersion}ですが、別のもの（古いCLIや別のPar
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "オートメーションとその実行履歴が削除されます。この操作は元に戻せません。"
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "別の場所で自動化が変更されました。もう一度保存する前に選択内容を確認してください。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "このオートメーションの所有者は、この組織でクラウドワークスペースを使用できなくなりました。所有者にアクセス権の確認を依頼するか、デバイス上でオートメーションを実行してください。"

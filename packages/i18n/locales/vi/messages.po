@@ -22034,9 +22034,6 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
-msgid "The agent changed elsewhere. Review your selection before saving again."
-msgstr "Tác nhân đã được thay đổi ở nơi khác. Hãy kiểm tra lựa chọn trước khi lưu lại."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
 
@@ -22078,6 +22075,9 @@ msgstr "Ứng dụng đang ở {appVersion} nhưng kết nối với dịch vụ
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Tự động hóa và lịch sử chạy của nó sẽ bị xóa. Không thể hoàn tác thao tác này."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Tác vụ tự động đã được thay đổi ở nơi khác. Hãy kiểm tra lựa chọn trước khi lưu lại."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Chủ sở hữu của tự động hóa không còn dùng được workspace cloud trong tổ chức này. Hãy nhờ họ kiểm tra quyền truy cập, hoặc chạy tự động hóa trên một thiết bị."

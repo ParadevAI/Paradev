@@ -118,7 +118,17 @@ function get({ id }: { id: string }) {
 	return row;
 }
 const update = fn(async (patch: Partial<Automation> & { id: string }) => {
-	const next = { ...get(patch), ...patch };
+	const current = get(patch);
+	const next = {
+		...current,
+		...patch,
+		triggers:
+			patch.triggers?.map((trigger, index) => ({
+				...trigger,
+				id: trigger.id ?? `saved-${index}`,
+				kind: trigger.config.kind,
+			})) ?? current.triggers,
+	};
 	rows = rows.map((row) => (row.id === patch.id ? next : row));
 	return next;
 });

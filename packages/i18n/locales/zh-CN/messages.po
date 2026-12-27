@@ -22034,9 +22034,6 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
-msgid "The agent changed elsewhere. Review your selection before saving again."
-msgstr "智能体已在其他位置更改。请在再次保存前检查你的选择。"
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"
 
@@ -22078,6 +22075,9 @@ msgstr "应用版本为 {appVersion}，但连接的是由其他程序（可能�
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "此自动化及其运行历史将被删除。此操作无法撤销。"
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "自动化已在其他位置更改。请在再次保存前检查你的选择。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"

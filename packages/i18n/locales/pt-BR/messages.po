@@ -22034,9 +22034,6 @@ msgstr "a organização ativa"
 msgid "The address is unreachable"
 msgstr "O endereço está inacessível"
 
-msgid "The agent changed elsewhere. Review your selection before saving again."
-msgstr "O agente foi alterado em outro lugar. Confira sua seleção antes de salvar novamente."
-
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "O agente clica e digita no mesmo painel para testar a mudança. Você acompanha tudo."
 
@@ -22078,6 +22075,9 @@ msgstr "O app está na {appVersion}, mas conectado a um serviço de host iniciad
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "A automação e o histórico de execuções são removidos. Isso não pode ser desfeito."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "A automação foi alterada em outro lugar. Confira sua seleção antes de salvar novamente."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "O proprietário da automação não pode mais usar áreas de trabalho na nuvem nesta organização. Peça para ele verificar o acesso ou execute a automação em um dispositivo."

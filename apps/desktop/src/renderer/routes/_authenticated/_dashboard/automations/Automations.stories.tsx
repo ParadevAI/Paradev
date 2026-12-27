@@ -376,19 +376,29 @@ export const RefreshUnavailable: Story = {
 	},
 };
 
+async function addSchedule(
+	canvasElement: HTMLElement,
+	frequency: "Hourly" | "Weekly",
+) {
+	const canvas = within(canvasElement);
+	await userEvent.click(
+		await canvas.findByRole("button", { name: "Add Trigger" }),
+	);
+	await userEvent.type(
+		await within(document.body).findByPlaceholderText("Search triggers..."),
+		frequency,
+	);
+	await userEvent.click(
+		await within(document.body).findByRole("menuitem", {
+			name: new RegExp(frequency),
+		}),
+	);
+}
+
 export const SavedTriggerRefresh: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(
-			await canvas.findByRole("button", { name: "Add Trigger" }),
-		);
-		await userEvent.type(
-			await within(document.body).findByPlaceholderText("Search triggers..."),
-			"Hourly",
-		);
-		await userEvent.click(
-			await within(document.body).findByRole("menuitem", { name: /Hourly/ }),
-		);
+		await addSchedule(canvasElement, "Hourly");
 		const original = answers["automation.get"];
 		answers["automation.get"] = () => {
 			throw new Error("Offline");
@@ -411,6 +421,14 @@ export const SavedTriggerRefresh: Story = {
 		await expect(apiTrpcClient.automation.update.mutate).toHaveBeenCalledTimes(
 			calls,
 		);
+		await addSchedule(canvasElement, "Weekly");
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(
+				apiTrpcClient.automation.update.mutate.mock.calls.at(-1)?.[0]
+					.triggers?.[1]?.id,
+			).toBe("saved-1"),
+		);
 	},
 };
 
@@ -424,6 +442,10 @@ export const AgentChangedElsewhere: Story = {
 		await userEvent.click(await within(document.body).findByText("Opus"));
 		const update = apiTrpcClient.automation.update.mutate;
 		await update({ id: "sonnet", agent: "codex", model: "gpt-6.3-astra" });
+		await userEvent.click(
+			canvas.getByRole("switch", { name: "Pause automation" }),
+		);
+		await canvas.findByRole("switch", { name: "Resume automation" });
 		const calls = update.mock.calls.length;
 		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 		await waitFor(() =>

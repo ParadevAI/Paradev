@@ -88,13 +88,10 @@ export function AutomationBody({
 	const queryClient = useQueryClient();
 	const utils = cloudTrpc.useUtils();
 
-	const [awaitingIds, setAwaitingIds] = useState<{
-		previous: typeof automation.triggers;
-		submitted: DraftTrigger[];
-	} | null>(null);
-	if (awaitingIds && awaitingIds.previous !== automation.triggers) {
-		setAwaitingIds(null);
-	}
+	const [awaitingIds, setAwaitingIds] = useState<DraftTrigger[] | null>(null);
+	const [selectionBase, setSelectionBase] = useState<
+		RouterOutputs["automation"]["get"] | null
+	>(null);
 
 	const refreshDetails = async (submitted?: DraftTrigger[]) => {
 		try {
@@ -104,24 +101,31 @@ export function AutomationBody({
 			setAwaitingIds(null);
 		} catch {
 			// The write committed. Replaying new triggers without their assigned IDs replaces them.
-			if (submitted)
-				setAwaitingIds({ previous: automation.triggers, submitted });
+			if (submitted) setAwaitingIds(submitted);
 		}
 	};
 
 	const updateMutation = useMutation({
 		mutationFn: async (patch: Partial<AutomationDraft>) => {
 			const id = automation.id;
-			if (patch.model !== undefined) {
+			if (patch.model !== undefined && selectionBase) {
 				const latest = await utils.automation.get.fetch(
 					{ id },
 					{ staleTime: 0 },
 				);
-				if (latest.agent !== automation.agent && latest.agent !== patch.agent) {
+				if (
+					latest.agent !== selectionBase.agent ||
+					latest.targetHostId !== selectionBase.targetHostId ||
+					latest.v2ProjectId !== selectionBase.v2ProjectId ||
+					latest.v2WorkspaceId !== selectionBase.v2WorkspaceId ||
+					latest.cloudWorkspaceId !== selectionBase.cloudWorkspaceId ||
+					latest.environmentId !== selectionBase.environmentId
+				) {
+					setSelectionBase((base) => (base === selectionBase ? latest : base));
 					throw new Error(
 						t({
 							message:
-								"The agent changed elsewhere. Review your selection before saving again.",
+								"The automation changed elsewhere. Review your selection before saving again.",
 						}),
 					);
 				}
@@ -179,7 +183,7 @@ export function AutomationBody({
 			continueAgentSession: automation.continueAgentSession,
 			reuseWorkspace: automation.reuseWorkspace,
 			triggers:
-				awaitingIds?.submitted ??
+				awaitingIds ??
 				automation.triggers.map((trigger) => ({
 					id: trigger.id,
 					connectionId: trigger.connectionId,
@@ -272,6 +276,7 @@ export function AutomationBody({
 		readOnly,
 	);
 	const selectAgent = (agent: string, model?: string) => {
+		setSelectionBase(model === undefined ? null : automation);
 		edit({
 			agent,
 			...(model !== undefined ? { model: model || null } : {}),
@@ -513,11 +518,13 @@ export function AutomationBody({
 											configOptions={configOptions}
 											open={modelPickerOpen}
 											onOpenChange={setModelPickerOpen}
-											onSelect={(_, model) =>
-												model
-													? selectAgent(draft.agent, model)
-													: edit({ model: null })
-											}
+											onSelect={(_, model) => {
+												if (model) selectAgent(draft.agent, model);
+												else {
+													setSelectionBase(automation);
+													edit({ model: null });
+												}
+											}}
 											agentSwitcher={{
 												currentPresetId: selectedAgentId,
 												agents: modelAgents,
