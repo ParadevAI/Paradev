@@ -96,7 +96,7 @@ Object.assign(cleanupGitOps, {
 		return state ?? { hasChanges: false, hasUnpushedCommits: false };
 	},
 	removeWorktree: async (input) => ({
-		branchBeforeRemoval: gitOpsSpec.workspace?.branch,
+		branchHead: input.expectedBranch ? "test-head" : undefined,
 		...((await gitOpsSpec.removeWorktree?.(input)) ?? {
 			stillRegistered: false,
 		}),

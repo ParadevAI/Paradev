@@ -45,12 +45,10 @@ import { getGitStatusSnapshot } from "../../trpc/router/git/utils/git-status.ts"
 import type { GitStatusPartial } from "../../trpc/router/git/utils/git-status-partial/index.ts";
 import { getGitStatusPartial } from "../../trpc/router/git/utils/git-status-partial/index.ts";
 import { addBranchWorktree } from "../../trpc/router/workspace-creation/shared/add-branch-worktree.ts";
-import {
-	getWorktreeBranchAtPath,
-	listWorktreeBranches,
-} from "../../trpc/router/workspace-creation/shared/branch-search.ts";
+import { listWorktreeBranches } from "../../trpc/router/workspace-creation/shared/branch-search.ts";
 import { enablePushAutoSetupRemote } from "../../trpc/router/workspace-creation/shared/git-config.ts";
 import {
+	listGitWorktrees,
 	normalizeWorktreePath,
 	parseWorktreeList,
 } from "../../trpc/router/workspace-creation/shared/worktree-list.ts";
@@ -398,12 +396,12 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		gitEnv: GitTaskEnv;
 		/** false lets git refuse a worktree with uncommitted changes. */
 		force?: boolean;
-		readBranch?: boolean;
+		expectedBranch?: string;
 	},
 	{
 		stillRegistered: boolean;
 		removeError?: string;
-		branchBeforeRemoval?: string | null;
+		branchHead?: string;
 	}
 >({
 	type: "git/removeWorktree",
@@ -412,7 +410,7 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 	// for unrelated reasons, so each announces itself before starting and the
 	// pool names the last one in the timeout error.
 	handler: async (
-		{ repoPath, worktreePath, gitEnv, force = true, readBranch },
+		{ repoPath, worktreePath, gitEnv, force = true, expectedBranch },
 		reportPhase,
 	) => {
 		// Labelled from the first statement so every moment of the handler
@@ -424,6 +422,16 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		// (macOS `/var` → `/private/var`) still matches its registration.
 		// `realpathSync.native` is a blocking syscall, hence its own phase.
 		const target = normalizeWorktreePath(worktreePath);
+		let branchHead: string | undefined;
+		if (expectedBranch) {
+			reportPhase?.("verify-branch");
+			const registered = (await listGitWorktrees(git)).find(
+				(w) => normalizeWorktreePath(w.path) === target,
+			);
+			if (registered?.branch === expectedBranch && registered.head) {
+				branchHead = registered.head;
+			}
+		}
 		// The registry read below decides "registered or not" (the command's
 		// exit text is locale- and version-dependent), but registration is
 		// not the whole story: git can unregister the worktree and still fail
@@ -432,9 +440,6 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		// caller re-check the disk. `--force --force` also unregisters a
 		// worktree whose directory is already gone, so no separate prune
 		// (which would clobber other stale worktrees' metadata) is needed.
-		const branchBeforeRemoval = readBranch
-			? await getWorktreeBranchAtPath(git, target)
-			: undefined;
 		reportPhase?.("worktree-remove");
 		let removeError: string | undefined;
 		await git
@@ -459,25 +464,39 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 				(w) => normalizeWorktreePath(w.path) === target,
 			),
 			removeError,
-			branchBeforeRemoval,
+			branchHead,
 		};
 	},
 });
 
 export const gitDeleteBranchTask = defineWorkerTask<
-	{ repoPath: string; branch: string; gitEnv: GitTaskEnv },
+	{
+		repoPath: string;
+		branch: string;
+		expectedHead: string;
+		gitEnv: GitTaskEnv;
+	},
 	{ deleted: boolean }
 >({
 	type: "git/deleteLocalBranch",
-	handler: async ({ repoPath, branch, gitEnv }) => {
+	handler: async ({ repoPath, branch, expectedHead, gitEnv }) => {
 		const git = createUserSimpleGit(repoPath, { env: gitEnv });
 		// `branch --list` exits 0 whether or not the branch exists (empty
 		// output when absent), so an absent ref — renamed, pruned, or never
 		// materialized — already satisfies the goal, while a thrown failure
 		// propagates instead of being misread as "already deleted".
-		const listed = await git.raw(["branch", "--list", branch]);
+		const listed = await git.raw([
+			"branch",
+			"--list",
+			"--format=%(objectname)",
+			"--",
+			branch,
+		]);
 		if (listed.trim().length === 0) return { deleted: false };
-		await git.raw(["branch", "-D", branch]);
+		if (listed.trim() !== expectedHead) {
+			throw new Error("The branch moved during workspace deletion");
+		}
+		await git.raw(["branch", "-D", "--", branch]);
 		return { deleted: true };
 	},
 });

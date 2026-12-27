@@ -628,7 +628,7 @@ async function runDestroyPhases(
 	//     whole worktree directory, which would otherwise stall the loop.
 	let worktreeRemoved = false;
 	let branchDeleted = false;
-	let branchBeforeRemoval: string | null | undefined;
+	let branchHead: string | undefined;
 	let repoGitEnv: GitTaskEnv | null = null;
 	// Past here files start to go. A cancel waits for this part instead of
 	// interrupting it: a half-removed worktree can be neither restored nor
@@ -763,9 +763,9 @@ async function runDestroyPhases(
 				let stillRegistered = true;
 				let removeError: string | undefined;
 				try {
-					({ stillRegistered, removeError, branchBeforeRemoval } =
+					({ stillRegistered, removeError, branchHead } =
 						await cleanupGitOps.removeWorktree({
-							readBranch: input.deleteBranch,
+							expectedBranch: input.deleteBranch ? local.branch : undefined,
 							repoPath: project.repoPath,
 							worktreePath: local.worktreePath,
 							gitEnv: repoGitEnv,
@@ -843,12 +843,13 @@ async function runDestroyPhases(
 		// being mistaken for "already gone".
 		if (repoGitEnv && project && local?.branch && input.deleteBranch) {
 			try {
-				if (branchBeforeRemoval !== local.branch) {
+				if (!branchHead) {
 					throw new Error(
 						"Git could not confirm this branch belonged to the worktree",
 					);
 				}
 				await cleanupGitOps.deleteLocalBranch({
+					expectedHead: branchHead,
 					repoPath: project.repoPath,
 					branch: local.branch,
 					gitEnv: repoGitEnv,
