@@ -8101,6 +8101,9 @@ msgstr "Diff opent zodra de werkruimte gewekt is"
 msgid "Digital Product Designer"
 msgstr "Ontwerper van digitale producten"
 
+msgid "Direct message"
+msgstr "Privébericht"
+
 msgid "Direct mode"
 msgstr "Directe modus"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y Combinator-batch"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Jaarlijks"

@@ -134,7 +134,9 @@ test("the reviews page lists every quote with its source", async () => {
 	expect(response.status).toBe(200);
 	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/fr/reviews\n`);
 	for (const review of REVIEWS) {
-		expect(body).toContain(review.url);
+		expect(body).toContain(
+			review.directMessage ? `\n${review.author}, ` : review.url,
+		);
 	}
 	for (const testimonial of MOBILE_TESTIMONIALS) {
 		expect(body).toContain(`\n${testimonial.name}, `);

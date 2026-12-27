@@ -8101,6 +8101,9 @@ msgstr "Diff sẽ mở khi workspace thức dậy"
 msgid "Digital Product Designer"
 msgstr "Nhà thiết kế sản phẩm số"
 
+msgid "Direct message"
+msgstr "Tin nhắn trực tiếp"
+
 msgid "Direct mode"
 msgstr "Chế độ trực tiếp"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Khóa Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Hằng năm"

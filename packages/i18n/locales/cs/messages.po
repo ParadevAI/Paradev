@@ -8101,6 +8101,9 @@ msgstr "Diff se otevře, až se pracovní prostor probudí"
 msgid "Digital Product Designer"
 msgstr "Designér digitálních produktů"
 
+msgid "Direct message"
+msgstr "Soukromá zpráva"
+
 msgid "Direct mode"
 msgstr "Přímý režim"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Ročník Y Combinatoru"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Ročně"

@@ -4,6 +4,11 @@ import {
 	type Testimonial,
 } from "@/app/[lang]/components/WallOfLoveSection/constants";
 
+interface DirectMessage
+	extends Pick<Testimonial, "id" | "author" | "content" | "role"> {
+	directMessage: true;
+}
+
 const MORE_TESTIMONIALS: Testimonial[] = [
 	{
 		id: "ro10072000",
@@ -60,7 +65,51 @@ const MORE_TESTIMONIALS: Testimonial[] = [
 	},
 ];
 
-export const REVIEWS = [...TESTIMONIALS, ...MORE_TESTIMONIALS];
+const DIRECT_MESSAGES: DirectMessage[] = [
+	{
+		id: "dm-ludo-granger",
+		content:
+			"… I left Paradev for Conductor for a week because the answers were not fast enough. … So I migrated back to Paradev today, and it’s just insane how much you have shipped in a week. My experience is so back! …",
+		author: "Ludo Granger",
+		role: msg({ message: "YC F25" }),
+		directMessage: true,
+	},
+	{
+		id: "dm-kyle-jung",
+		content:
+			"Dude been using Superset extensively, completely ditched conductor and the codex app. So great",
+		author: "Kyle Jung",
+		directMessage: true,
+	},
+	{
+		id: "dm-tom-redman",
+		content: "… we use superset extensively at my startup. Love it. …",
+		author: "Tom Redman",
+		directMessage: true,
+	},
+	{
+		id: "dm-jimmy-hatzell",
+		content:
+			"hey im loving the product. i just moved my worktrees to a remote machine and it honestly works insanely well. …",
+		author: "Jimmy Hatzell",
+		directMessage: true,
+	},
+	{
+		id: "dm-koller",
+		content:
+			"… how awesome and cool superset is, is really the only way my team and I can work in our mono repo …",
+		author: "Koller",
+		directMessage: true,
+	},
+];
+
+export type Review = DirectMessage | (Testimonial & { directMessage?: false });
+
+export const REVIEWS: Review[] = [
+	...TESTIMONIALS,
+	...MORE_TESTIMONIALS,
+	...DIRECT_MESSAGES,
+];
 
 export const REVIEW_SECTIONS = [
 	{
@@ -68,6 +117,8 @@ export const REVIEW_SECTIONS = [
 		title: msg({ message: "Switching to Paradev from another tool" }),
 		reviewIds: [
 			"pulkit_gupta2",
+			"dm-ludo-granger",
+			"dm-kyle-jung",
 			"ro10072000",
 			"aidailyprimer",
 			"luk_designer",
@@ -82,6 +133,8 @@ export const REVIEW_SECTIONS = [
 		title: msg({ message: "Using Paradev every day" }),
 		reviewIds: [
 			"juristr",
+			"dm-tom-redman",
+			"dm-koller",
 			"arnaud_breton",
 			"LeosReal",
 			"jalcowastaken",
@@ -96,6 +149,7 @@ export const REVIEW_SECTIONS = [
 		title: msg({ message: "Running coding agents in parallel" }),
 		reviewIds: [
 			"AIC_Hugo",
+			"dm-jimmy-hatzell",
 			"jokull",
 			"charlielamb",
 			"therealdajayi",

@@ -8101,6 +8101,9 @@ msgstr "ワークスペースが起動すると差分が開きます"
 msgid "Digital Product Designer"
 msgstr "デジタルプロダクトデザイナー"
 
+msgid "Direct message"
+msgstr "ダイレクトメッセージ"
+
 msgid "Direct mode"
 msgstr "ダイレクトモード"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y Combinator のバッチ"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "年払い"

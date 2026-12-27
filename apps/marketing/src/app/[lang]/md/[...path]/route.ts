@@ -304,6 +304,16 @@ function reviewsPage(i18n: I18n): MarkdownPage {
 				...section.reviewIds.flatMap((id) => {
 					const review = reviews.get(id);
 					if (!review) return [];
+					if (review.directMessage) {
+						return entry({
+							author: review.author,
+							role: [
+								...(review.role ? [i18n._(review.role)] : []),
+								i18n._(msg({ message: "Direct message" })),
+							].join(" | "),
+							quote: review.content,
+						});
+					}
 					return entry({
 						author: review.author,
 						role: review.role ? i18n._(review.role) : review.handle,

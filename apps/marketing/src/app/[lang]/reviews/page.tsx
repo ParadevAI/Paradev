@@ -61,6 +61,17 @@ export default async function ReviewsPage() {
 						{section.reviewIds.map((id) => {
 							const review = REVIEWS_BY_ID.get(id);
 							if (!review) return null;
+							if (review.directMessage) {
+								return (
+									<ReviewCard
+										key={id}
+										author={review.author}
+										role={review.role && i18n._(review.role)}
+										quote={review.content}
+										directMessage
+									/>
+								);
+							}
 							return (
 								<ReviewCard
 									key={id}

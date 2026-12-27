@@ -12,10 +12,10 @@ function getInitials(name: string) {
 		.slice(0, 2);
 }
 
-export function ReviewAvatar({ src, name }: { src: string; name: string }) {
+export function ReviewAvatar({ src, name }: { src?: string; name: string }) {
 	const [failed, setFailed] = useState(false);
 
-	if (failed) {
+	if (failed || !src) {
 		return (
 			<div
 				aria-hidden

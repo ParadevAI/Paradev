@@ -8101,6 +8101,9 @@ msgstr "工作區喚醒後將開啟差異"
 msgid "Digital Product Designer"
 msgstr "數位產品設計師"
 
+msgid "Direct message"
+msgstr "私訊"
+
 msgid "Direct mode"
 msgstr "直接模式"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y Combinator 梯次"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "按年"

@@ -8101,6 +8101,9 @@ msgstr "Diff terbuka saat workspace bangun"
 msgid "Digital Product Designer"
 msgstr "Desainer Produk Digital"
 
+msgid "Direct message"
+msgstr "Pesan langsung"
+
 msgid "Direct mode"
 msgstr "Mode langsung"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Angkatan Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Tahunan"
