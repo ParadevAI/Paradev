@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createAgentSessionClient } from "./agentSessionClient";
 
-function setup() {
+function setup(title?: string) {
 	const requests: string[] = [];
 	const prompts: unknown[] = [];
 	let grants = 0;
@@ -27,6 +27,7 @@ function setup() {
 					cursor: { epoch: "e1", seq: 9 },
 					session: {
 						status: "running",
+						title,
 						harness: "agent-harness",
 						queueControls: false,
 					},
@@ -43,6 +44,11 @@ function setup() {
 }
 
 describe("agent session client", () => {
+	test("uses the session's own name before the agent label", async () => {
+		const { client } = setup("Fix the build");
+		expect((await client.getSession()).session?.title).toBe("Fix the build");
+	});
+
 	test("loads the session head and pages history backwards with one ticket", async () => {
 		const { client, requests, grants } = setup();
 		const session = await client.getSession();

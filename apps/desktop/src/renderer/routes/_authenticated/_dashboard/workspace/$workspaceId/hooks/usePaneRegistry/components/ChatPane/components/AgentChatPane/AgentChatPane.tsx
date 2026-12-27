@@ -13,6 +13,7 @@ import type {
 export function AgentChatPane({
 	agentSessionId,
 	agentName,
+	onSessionInfo,
 	workspaceId,
 	isActive,
 	pendingPrompts,
@@ -25,6 +26,7 @@ export function AgentChatPane({
 }: {
 	agentSessionId: string;
 	agentName?: string;
+	onSessionInfo: (info: { title: string }) => void;
 	workspaceId: string;
 	isActive: boolean;
 	pendingPrompts: UserContent[][];
@@ -63,6 +65,9 @@ export function AgentChatPane({
 			pendingPrompts={pendingPrompts}
 			onPendingPromptsSent={onPendingPromptsSent}
 			agentLabel={agentName}
+			onSessionState={(state) => {
+				if (state?.title) onSessionInfo({ title: state.title });
+			}}
 			openFile={onOpenFile}
 			openPage={onOpenPage}
 			openLink={onOpenLink}

@@ -241,6 +241,45 @@ function heldUntilReleased(transport: ChatTransport): {
 }
 
 describe("useChatSession", () => {
+	test("uses the head title when the last page has no session event", async () => {
+		const stack = await startStack();
+		const client = stack.makeClient({ transport: olderHost(stack.transport) });
+		await client.prompt({
+			clientId: "client-1",
+			content: [{ type: "text", text: "hello" }],
+		});
+		await waitFor(
+			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
+		);
+		const head = await client.getSession();
+		if (!head.session || !head.cursor) throw new Error("Expected a session");
+		const row = { ...head.session, title: "Fix task dates" };
+		const cursor = head.cursor;
+		const paged: SessionClient = {
+			...client,
+			getSession: async () => ({ ...head, session: row }),
+			getItems: async () => ({
+				ok: true,
+				nextBefore: cursor,
+				envelopes: [
+					{
+						v: 1,
+						sessionId: stack.sessionId,
+						cursor,
+						ts: 1,
+						event: { type: "turn", turn: turn("t1") },
+					},
+				],
+			}),
+		};
+		const view = render(<Probe client={paged} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot.session?.title).toBe("Fix task dates");
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("keeps retrying while the host is unreachable and loads once it answers", async () => {
 		const stack = await startStack();
 		let up = false;

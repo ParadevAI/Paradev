@@ -3,13 +3,18 @@ import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/wor
 
 export function sessionInfoPaneData(
 	current: ChatPaneData,
-	{ harnessSessionId, title, modelId, effortId, modeId }: SessionInfo,
+	{
+		harnessSessionId,
+		title: sessionTitle,
+		modelId,
+		effortId,
+		modeId,
+	}: SessionInfo,
 ): ChatPaneData | null {
+	const title = sessionTitle?.trim();
 	const rebound = harnessSessionId !== undefined && current.agent;
 	const changed = {
-		...(title !== undefined && title !== current.chatTitle
-			? { chatTitle: title }
-			: {}),
+		...(title && title !== current.chatTitle ? { chatTitle: title } : {}),
 		...(modelId !== undefined && modelId !== current.chatModelId
 			? { chatModelId: modelId }
 			: {}),

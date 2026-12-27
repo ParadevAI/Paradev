@@ -21,6 +21,7 @@ import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
 import { hasComposerDraft } from "../ChatSession/components/Composer/hooks/useComposerDraft";
 import type { OpenDiff } from "../ChatSession/providers/ChatPaneActionsProvider";
 import { AcpChatPane } from "./components/AcpChatPane";
+import type { SessionInfo } from "./components/AcpChatPane/utils/sessionInfoFromState";
 import { AgentChatPane } from "./components/AgentChatPane";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
 import { useOpenChatPage } from "./hooks/useOpenChatPage";
@@ -71,6 +72,15 @@ export function ChatPane({
 	);
 	const agentId = data.agent?.id;
 	const store = ctx.store;
+	const onSessionInfo = useCallback(
+		(info: SessionInfo) => {
+			const next = sessionInfoPaneData(latest.current, info);
+			if (!next) return;
+			latest.current = next;
+			store.getState().setPaneData({ paneId, data: next });
+		},
+		[store, paneId],
+	);
 	const onNewChat = useCallback(
 		(label: string | undefined) => {
 			if (!agentId) return;
@@ -124,6 +134,7 @@ export function ChatPane({
 				<AgentChatPane
 					agentSessionId={data.agentSession.id}
 					agentName={data.agentSession.agentName}
+					onSessionInfo={onSessionInfo}
 					workspaceId={workspaceId}
 					isActive={ctx.isActive}
 					pendingPrompts={pendingPrompts}
@@ -198,12 +209,7 @@ export function ChatPane({
 				modelId={data.chatModelId}
 				effortId={data.chatEffortId}
 				modeId={data.chatModeId}
-				onSessionInfo={(info) => {
-					const next = sessionInfoPaneData(latest.current, info);
-					if (!next) return;
-					latest.current = next;
-					ctx.actions.updateData(next);
-				}}
+				onSessionInfo={onSessionInfo}
 				onSwitchAgent={({ presetId, label, model, modeId, handoffPrompt }) => {
 					if (ctx.pane.titleOverride) {
 						ctx.store.getState().setPaneTitleOverride({

@@ -1,5 +1,12 @@
-import type { Delta, DurableEvent, Turn } from "@superset/chat/protocol";
+import type {
+	Delta,
+	DurableEvent,
+	SessionState,
+	Turn,
+} from "@superset/chat/protocol";
 import { SessionStream } from "@superset/chat-runtime/acp-stream";
+
+const MAX_TITLE_LENGTH = 4096;
 
 export type AcpUpdate = { sessionUpdate: string } & Record<string, unknown>;
 
@@ -10,6 +17,7 @@ export interface MappedOutput {
 
 export interface AcpEventMapperOptions {
 	harness: string;
+	initialSession?: SessionState | null;
 	now?: () => number;
 	mintId?: () => string;
 }
@@ -25,9 +33,15 @@ export class AcpEventMapper {
 	private readonly stream: SessionStream;
 	private pending: MappedOutput = { events: [], deltas: [] };
 	private clientId: string | undefined;
+	private session: SessionState;
 	private lastStartMs = 0;
 
-	constructor(private readonly options: AcpEventMapperOptions) {
+	constructor(options: AcpEventMapperOptions) {
+		this.session = options.initialSession ?? {
+			status: "idle",
+			harness: options.harness,
+			queueControls: false,
+		};
 		this.now = options.now ?? Date.now;
 		const mintId = options.mintId ?? (() => crypto.randomUUID());
 		this.stream = new SessionStream({
@@ -65,17 +79,23 @@ export class AcpEventMapper {
 		return {
 			events: [
 				{ type: "turn", turn },
-				{
-					type: "session",
-					session: this.sessionState("running"),
-				},
+				this.updateSession({ status: "running" }),
 			],
 			deltas: [],
 		};
 	}
 
 	apply(update: AcpUpdate, turnId: string): MappedOutput {
-		if (update.sessionUpdate !== "state_update") {
+		if (update.sessionUpdate === "session_info_update") {
+			const title = typeof update.title === "string" && update.title.trim();
+			if (
+				title &&
+				title.length <= MAX_TITLE_LENGTH &&
+				title !== this.session.title
+			) {
+				this.pending.events.push(this.updateSession({ title }));
+			}
+		} else if (update.sessionUpdate !== "state_update") {
 			this.clientId =
 				typeof update.clientId === "string" ? update.clientId : undefined;
 			this.stream.handleUpdate(update.sessionUpdate, update, turnId);
@@ -89,17 +109,14 @@ export class AcpEventMapper {
 		const out = this.take();
 		out.events.push(
 			{ type: "turn", turn },
-			{
-				type: "session",
-				session: this.sessionState("idle"),
-			},
+			this.updateSession({ status: "idle" }),
 		);
 		return out;
 	}
 
-	/** The host's prompt queue does not exist here: a message sent mid-turn joins the turn. */
-	private sessionState(status: "running" | "idle") {
-		return { status, harness: this.options.harness, queueControls: false };
+	private updateSession(change: Partial<SessionState>): DurableEvent {
+		this.session = { ...this.session, ...change };
+		return { type: "session", session: this.session };
 	}
 
 	private take(): MappedOutput {

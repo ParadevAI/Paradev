@@ -29,7 +29,6 @@ export function focusAgentSession({
 		panes: [
 			{
 				kind: "chat-v3",
-				titleOverride: session.agentName,
 				data: {
 					terminalId: crypto.randomUUID(),
 					sessionId: null,

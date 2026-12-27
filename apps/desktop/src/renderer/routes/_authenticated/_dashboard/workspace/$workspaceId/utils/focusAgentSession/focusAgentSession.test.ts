@@ -12,7 +12,10 @@ describe("focusAgentSession", () => {
 		expect(focusAgentSession({ store, session })).toBe("focused");
 		const tabs = store.getState().tabs;
 		expect(tabs).toHaveLength(1);
-		const data = Object.values(tabs[0]?.panes ?? {})[0]?.data as ChatPaneData;
+		const pane = Object.values(tabs[0]?.panes ?? {})[0];
+		expect(pane?.titleOverride).toBeUndefined();
+		const data = pane?.data as ChatPaneData;
+		expect(data.chatTitle).toBe(session.agentName);
 		expect(data.agentSession).toEqual(session);
 	});
 });
