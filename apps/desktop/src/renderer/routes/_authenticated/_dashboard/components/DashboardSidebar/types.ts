@@ -1,3 +1,4 @@
+import type { HostIconName } from "@superset/shared/host-appearance";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
 export type DashboardSidebarWorkspaceHostType =
@@ -43,6 +44,11 @@ export interface DashboardSidebarWorkspace {
 	hostType: DashboardSidebarWorkspaceHostType;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: {
+		hostName: string;
+		icon: HostIconName | null;
+		color: string | null;
+	};
 	accentColor: string | null;
 	name: string;
 	branch: string;
