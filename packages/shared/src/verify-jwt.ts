@@ -99,6 +99,24 @@ function unverifiedOrigin(token: string): {
 	return { kid, iss };
 }
 
+export async function workerAccessAllowed(
+	authUrl: string,
+	scheme: "Bearer" | "Sandbox",
+	token: string,
+) {
+	try {
+		const access = await fetch(new URL("/api/auth/validate-bearer", authUrl), {
+			method: "POST",
+			headers: { Authorization: `${scheme} ${token}` },
+			redirect: "manual",
+			signal: AbortSignal.timeout(5000),
+		});
+		return access.status === 204;
+	} catch {
+		return false;
+	}
+}
+
 /** The claims a Worker acts on, from a user JWT addressed to the API itself. */
 export async function verifyJWT(
 	token: string,
@@ -107,6 +125,7 @@ export async function verifyJWT(
 	const payload = await verifyUserBearer(token, authUrl, [authUrl]);
 	const organizationIds = payload?.organizationIds as string[] | undefined;
 	if (!payload || !organizationIds) return null;
+	if (!(await workerAccessAllowed(authUrl, "Bearer", token))) return null;
 	const teamIds = Array.isArray(payload.teamIds)
 		? payload.teamIds.filter((id): id is string => typeof id === "string")
 		: [];

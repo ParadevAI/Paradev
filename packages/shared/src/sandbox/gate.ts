@@ -27,6 +27,7 @@ export interface SandboxGateTicketClaims {
 	target?: string;
 	/** Stamped on every forwarded request; the box trusts the gate for it. */
 	userId: string;
+	issuedAtMs?: number;
 	/** Expiry, in seconds since the epoch. */
 	exp: number;
 }
@@ -39,6 +40,7 @@ export function signSandboxGateTicket(
 		port: claims.port,
 		target: claims.target,
 		userId: claims.userId,
+		issuedAtMs: claims.issuedAtMs,
 	})
 		.setProtectedHeader({ alg: "HS256" })
 		.setSubject(claims.workspaceId)
@@ -71,6 +73,9 @@ export async function verifySandboxGateTicket(
 			port: payload.port,
 			...(typeof payload.target === "string" && { target: payload.target }),
 			userId: payload.userId,
+			...(typeof payload.issuedAtMs === "number" && {
+				issuedAtMs: payload.issuedAtMs,
+			}),
 			exp: payload.exp,
 		};
 	} catch (error) {
