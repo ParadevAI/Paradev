@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
 import {
 	chmodSync,
+	cpSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
@@ -84,10 +85,10 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		);
 	}
 
-	function installPdev() {
+	function installPdev(source = bundledPdevPath) {
 		return installBundledPdevShim({
 			binDir,
-			bundledPdevPath,
+			bundledPdevPath: source,
 			platform: "linux",
 			isAppImage: true,
 		});
@@ -145,6 +146,22 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		expect(
 			execFileSync(path.join(previous, "pdev"), { encoding: "utf8" }),
 		).toBe("v1");
+	});
+
+	it("retains both releases when two desktop profiles update pdev together", async () => {
+		await installPdev();
+		writePdevRelease("v2");
+		const second = path.join(home, "other-release");
+		cpSync(path.dirname(bundledPdevPath), second, { recursive: true });
+		writePdevRelease("v3");
+
+		await Promise.all([installPdev(), installPdev(path.join(second, "pdev"))]);
+		const current = installedDir("pdev");
+		const previous = readFileSync(path.join(current, ".previous"), "utf8");
+		const retained = path.join(path.dirname(current), previous, "pdev");
+		expect(
+			[run("pdev"), execFileSync(retained, { encoding: "utf8" })].sort(),
+		).toEqual(["v2", "v3"]);
 	});
 
 	it("keeps the previous pdev release across repairs until the next update", async () => {
