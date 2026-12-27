@@ -33,7 +33,7 @@ async function settleAll(
 }
 
 /** Archives automations with an Undo toast, restores them, and deletes archived ones for good. */
-export function useArchiveAutomations() {
+export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
 
@@ -91,6 +91,7 @@ export function useArchiveAutomations() {
 			return { restored, resumed };
 		},
 		onSuccess: ({ restored, resumed }) => {
+			onMoved?.(restored.succeeded.map(({ id }) => id));
 			reportFailures(
 				restored,
 				t({ message: "Failed to restore automation" }),
@@ -140,6 +141,7 @@ export function useArchiveAutomations() {
 				apiTrpcClient.automation.archive.mutate({ id }),
 			),
 		onSuccess: (result, requested) => {
+			onMoved?.(result.succeeded.map(({ id }) => id));
 			reportFailures(
 				result,
 				t({ message: "Failed to archive automation" }),

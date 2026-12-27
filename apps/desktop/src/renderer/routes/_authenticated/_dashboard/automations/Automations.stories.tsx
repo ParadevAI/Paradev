@@ -372,20 +372,63 @@ export const EmptyAfterArchivedRetry: Story = {
 	},
 };
 
+export const ArchiveDetailFailed: Story = {
+	beforeEach: () => {
+		const archive = apiTrpcClient.automation.archive;
+		const original = archive.mutate;
+		archive.mutate = async () => {
+			throw new Error("Detail archive failed");
+		};
+		return () => {
+			archive.mutate = original;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const count = toast.getHistory().length;
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "More actions" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Archive automation",
+			}),
+		);
+		await waitFor(() =>
+			expect(toast.getHistory().length).toBeGreaterThan(count),
+		);
+		const failure = toast.getHistory().at(-1);
+		await expect(failure).toMatchObject({ type: "error" });
+		await expect(failure && "action" in failure && failure.action).toBeFalsy();
+		await expect(
+			canvas.getByRole("button", { name: "More actions" }),
+		).toBeVisible();
+	},
+};
+
 export const PartialArchive: Story = {
 	args: { path: "/automations" },
 	beforeEach: () => {
+		const list = answers["automation.list"];
 		const archive = apiTrpcClient.automation.archive;
 		const mutate = archive.mutate;
 		archive.mutate = async (input) => {
 			if (input.id === "sonnet") {
 				archive.mutate = mutate;
+				answers["automation.list"] = (input) => {
+					if (!input) {
+						answers["automation.list"] = list;
+						throw new Error("Refresh failed");
+					}
+					return list(input);
+				};
 				throw new Error("Archive failed");
 			}
 			return mutate(input);
 		};
 		return () => {
 			archive.mutate = mutate;
+			answers["automation.list"] = list;
 		};
 	},
 	play: async ({ canvasElement }) => {
@@ -957,39 +1000,5 @@ export const AgentChangedElsewhere: Story = {
 		);
 		await canvas.findByRole("button", { name: "Codex" });
 		await expect(update).toHaveBeenCalledTimes(calls);
-	},
-};
-
-export const ArchiveDetailFailed: Story = {
-	beforeEach: () => {
-		const archive = apiTrpcClient.automation.archive;
-		const original = archive.mutate;
-		archive.mutate = async () => {
-			throw new Error("Detail archive failed");
-		};
-		return () => {
-			archive.mutate = original;
-		};
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const count = toast.getHistory().length;
-		await userEvent.click(
-			await canvas.findByRole("button", { name: "More actions" }),
-		);
-		await userEvent.click(
-			await within(document.body).findByRole("menuitem", {
-				name: "Archive automation",
-			}),
-		);
-		await waitFor(() =>
-			expect(toast.getHistory().length).toBeGreaterThan(count),
-		);
-		const failure = toast.getHistory().at(-1);
-		await expect(failure).toMatchObject({ type: "error" });
-		await expect(failure && "action" in failure && failure.action).toBeFalsy();
-		await expect(
-			canvas.getByRole("button", { name: "More actions" }),
-		).toBeVisible();
 	},
 };

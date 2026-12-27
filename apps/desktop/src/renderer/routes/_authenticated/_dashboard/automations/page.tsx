@@ -150,13 +150,6 @@ function AutomationsPage() {
 		new Set(),
 	);
 	const { setGroup } = useSetAutomationGroup();
-	const {
-		archive: archiveAutomations,
-		restore: restoreAutomations,
-		confirmDelete: confirmDeleteAutomations,
-		isPending: archivePending,
-	} = useArchiveAutomations();
-
 	const toggleGroupCollapsed = (key: string) =>
 		setCollapsedGroups((prev) => {
 			const next = new Set(prev);
@@ -487,6 +480,12 @@ function AutomationsPage() {
 		setMany: setSelectedMany,
 		clear: clearSelection,
 	} = useRowSelection(shownOrder);
+	const {
+		archive: archiveAutomations,
+		restore: restoreAutomations,
+		confirmDelete: confirmDeleteAutomations,
+		isPending: archivePending,
+	} = useArchiveAutomations((ids) => setSelectedMany(ids, false));
 	const selectedRows = useMemo(
 		() => tabVisible.filter((a) => selected.has(a.id)),
 		[tabVisible, selected],
