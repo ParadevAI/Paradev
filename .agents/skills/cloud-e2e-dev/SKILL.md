@@ -1,6 +1,6 @@
 ---
 name: cloud-e2e-dev
-description: Create a real cloud workspace from this branch's dev API, gate and desktop running in a cloud box, and watch the desktop reach it. Use when a change to cloud workspace create, wake or access must be checked against a real box instead of seeded rows.
+description: Check Local Admin sign-in and cloud access, then run the dev desktop against a real development sandbox. Use to verify workspace creation, wake, sharing or environment restrictions, or diagnose a failed cloud test setup.
 ---
 
 # Cloud workspace end to end from a cloud box
@@ -16,8 +16,68 @@ the tunnel and restarts the API. Ctrl-C, SIGTERM or closing the terminal stops
 the tunnel and the gate, removes `SANDBOX_API_URL` from `.env`, and restarts the
 API again.
 
-The box runs the released host-service bundle, not this branch's. This checks
-API, gate and desktop changes. A host-service change needs a published bundle.
+The box runs the released host-service bundle. This checks API, gate and
+desktop changes. A host-service change needs a published bundle.
+
+## Check the dev account first
+
+Use the repository root. Start the dev API with this worktree’s `.env`.
+Check that `NEXT_PUBLIC_API_URL` points to its localhost port and that
+`AUTUMN_SECRET_KEY` is a sandbox key (`am_sk_test_`). Never print secrets.
+Run this before signing out of the desktop or preparing a sandbox image.
+
+```bash
+bun scripts/cloud-e2e-dev.ts --check-access
+```
+
+This checks that both database URLs match the worktree’s unprotected,
+non-default Neon branch by name and `NEON_BRANCH_ID`. It signs in as Local
+Admin, verifies the API session exists on that branch and calls
+`environment.list` for the active organization. A successful empty list
+is sufficient. It creates a dev session but no GitHub fixtures, environment,
+box, tunnel or billing records. The full run repeats this check even if
+`e2e-dev-env` already exists.
+
+- **Sign-in returns 401.** On this worktree's isolated branch, seed the dev
+  account if missing. An existing user can have no sign-in method after a
+  database copy. The repair only adds the standard dev login to an active
+  Local Admin user with no linked accounts. It never resets passwords.
+  Keep personal accounts out of the test.
+
+  ```bash
+  bun scripts/cloud-e2e-dev.ts --check-database &&
+    (set -a && . ./.env && set +a && bun run db:seed-dev)
+  bun scripts/cloud-e2e-dev.ts --check-access
+  ```
+
+  If sign-in still returns 401, use the repair only on this worktree’s
+  disposable branch. The dev password is shared. Keep the API local.
+
+  ```bash
+  NODE_ENV=development bun scripts/cloud-e2e-dev.ts --repair-dev-login
+  bun scripts/cloud-e2e-dev.ts --check-access
+  ```
+
+  If sign-in still fails, stop and report the status.
+
+- **No active organization or a 403 from `environment.list`.** Confirm
+  Local Admin belongs to the intended dev organization and select it in
+  the desktop. Use the organization ID from the check. The local Pro row
+  from `db:seed-dev` does not grant cloud access. The API checks the
+  Autumn customer's `cloud_access` flag. Use `customers.get` with the
+  sandbox key and the organization ID as `customer_id`. A 404 means the
+  sandbox customer is missing. A customer without the flag lacks access.
+  If the flag is present, check the API's configuration and billing cache
+  before considering any plan change.
+- **Missing sandbox access.** Prefer an already enabled dev organization.
+  If one needs provisioning, follow [Autumn](../autumn/SKILL.md) with the
+  test key only. Get approval before creating a missing sandbox customer.
+  Preview any plan change, show the amount due today and the date and
+  amount of the first charge (or that there is none), and get approval
+  before applying it. Verify the flag with `customers.get`, then rerun
+  `--check-access`. If access remains unavailable, report the blocker.
+  Never change production billing, edit the billing cache or bypass the
+  cloud guard.
 
 ## Before the first run
 
@@ -112,21 +172,20 @@ reason on the first failed check:
 
 | Check | Stops |
 |:--|:--|
-| `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are not on Neon's default branch | the dev API writing to the production database |
+| `DATABASE_URL` and `DATABASE_URL_UNPOOLED` match this worktree’s unprotected Neon branch | the dev API writing to the production database |
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
 | Vercel resolves `VERCEL_SANDBOX_PROJECT_ID` (an id or a name) to a project that is not production's `sandboxes` | the dev API creating, stopping or deleting boxes in production |
 | Vercel returns that project for `VERCEL_SANDBOX_TOKEN` and `VERCEL_SANDBOX_TEAM_ID` | a session that fails only at the first create, on a token that is not real (a value pasted from the wrong clipboard is not one of the template fakes) |
 | the dev project has the seeded environment's agent-tools drive | a session whose every create fails with `Drive not found` |
 | through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
 
-After the checks, and before the gate starts, the script gives the dev account
-an environment to create from. It signs in to the local API as the dev account
-and, in that session's active organization, records the GitHub installation
+Before the gate starts, the script uses the verified session to record
+the GitHub installation
 `e2e-dev-installation` and the public repository `octocat/Hello-World`, then
 creates the environment `e2e-dev-env` through `environment.create`. A public
 repository clones without an installation token, so no person's GitHub is
-needed. A second run changes nothing. The desktop must show the organization the
-script names; switch to it in the organization menu if it does not.
+needed. Verify the desktop’s active organization matches the script’s
+organization with the CDP skill before creating a workspace.
 
 Quick tunnels are rate limited (`429` from `trycloudflare.com`). Wait a few
 minutes; do not loop the script.
@@ -139,7 +198,22 @@ Drive the dev desktop as `.agents/skills/cdp-verification/SKILL.md` says.
 2. Record the time of three milestones, measured from the send: the message is
    on screen, the box is ready (row `awake`), the agent is working. The test box
    has no model key, so the agent's turn can fail after it starts.
-3. Archive every `e2e-dev-*` workspace before you stop the script.
+3. For sharing tests, replace the example with a fresh `@local.test` address.
+   Reusing an address resets that dev member’s password.
+
+   ```bash
+   bun scripts/cloud-e2e-dev.ts --check-database &&
+     (set -a && . ./.env && set +a && bun run db:seed-dev viewer-123@local.test)
+   ```
+
+   Confirm both sessions have distinct user IDs in the same organization. If Local Admin
+   belongs to several organizations, the seed may select a different one.
+   Verify membership before testing. Share the test workspace with the
+   viewer and check the same action as each user.
+   For environment restrictions, set the policy on a dedicated test
+   environment and verify the running box has picked it up.
+4. Archive the `e2e-dev-*` workspaces created by this run before stopping
+   the script. Leave other sessions' workspaces alone.
 
 Expected in a dev box, not failures:
 
