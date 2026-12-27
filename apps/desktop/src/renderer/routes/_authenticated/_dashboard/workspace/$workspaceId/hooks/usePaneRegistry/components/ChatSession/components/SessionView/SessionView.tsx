@@ -105,6 +105,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
+import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -978,21 +979,15 @@ export function SessionView({
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
 					draftKey={subagent.draftKey}
-					dictationSendTarget={JSON.stringify([
-						subagent.draftKey,
-						sessionState?.modeId,
-						sessionState?.configOptions?.map(({ id, currentValue }) => [
-							id,
-							currentValue,
-						]),
+					dictationSendTarget={dictationSendTarget({
+						draftKey: subagent.draftKey,
+						session: sessionState,
 						loaded,
-						!!holdPrompt,
-						subagent.target
-							? null
-							: sendApprovals
-									.filter((request) => !request.parentItemId)
-									.map(({ id }) => id),
-					])}
+						held: !!holdPrompt,
+						steer: softSteer,
+						runningTurnId: subagent.target ? null : runningTurnId,
+						approvals: subagent.target ? NO_APPROVALS : sendApprovals,
+					})}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}

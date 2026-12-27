@@ -797,6 +797,7 @@ export function NewWorkspaceScreen({
 		cloudChecksPending || heldSend
 			? undefined
 			: JSON.stringify([
+					activeOrganizationId,
 					hostId,
 					projectId,
 					isSession,
