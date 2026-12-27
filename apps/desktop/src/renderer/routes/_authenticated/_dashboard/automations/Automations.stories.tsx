@@ -939,3 +939,16 @@ export const AgentChangedElsewhere: Story = {
 		await expect(update).toHaveBeenCalledTimes(calls);
 	},
 };
+
+export const RetryReadOnlyConnections: Story = {
+	args: { path: "/automations/team", failed: "integration.connectionStatus" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		const retry = canvas.getByRole("button", { name: "Try again" });
+		await expect(retry).toBeEnabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(retry).not.toBeInTheDocument());
+		await expect(canvas.getByRole("button", { name: "Sonnet" })).toBeDisabled();
+	},
+};

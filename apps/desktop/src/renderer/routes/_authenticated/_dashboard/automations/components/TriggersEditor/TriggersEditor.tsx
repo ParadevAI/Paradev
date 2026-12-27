@@ -68,7 +68,6 @@ export function TriggersEditor({
 		accounts,
 		isPending: connectionsPending,
 		isUnavailable: connectionsUnavailable,
-		retry: retryConnections,
 	} = useProviderConnections(organizationId);
 	const accountsUnknown = connectionsPending || connectionsUnavailable;
 	const [connecting, setConnecting] = useState<string | null>(null);
@@ -213,14 +212,7 @@ export function TriggersEditor({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
-			{connectionsUnavailable && (
-				<output className="flex items-center gap-2 text-xs text-muted-foreground">
-					{translate(msg({ message: "Couldn't check connected accounts." }))}
-					<Button variant="outline" size="sm" onClick={retryConnections}>
-						{translate(msg({ message: "Try again" }))}
-					</Button>
-				</output>
-			)}
+
 			<div className="rounded-lg border border-border p-1">
 				{drafts.map((trigger, index) => (
 					<TriggerSentence

@@ -191,6 +191,7 @@ export function AutomationBody({
 		accounts,
 		isPending: connectionsPending,
 		isUnavailable: connectionsUnavailable,
+		retry: retryConnections,
 	} = useProviderConnections(automation.organizationId);
 	const knownConnectionIds = useMemo(
 		() =>
@@ -440,6 +441,14 @@ export function AutomationBody({
 					)}
 
 					<div className="mt-7 flex flex-col">
+						{tab === "settings" && connectionsUnavailable && (
+							<output className="flex items-center gap-2 text-xs text-muted-foreground">
+								<Trans>Couldn't check connected accounts.</Trans>
+								<Button variant="outline" size="sm" onClick={retryConnections}>
+									<Trans>Try again</Trans>
+								</Button>
+							</output>
+						)}
 						{tab === "settings" ? (
 							<fieldset disabled={readOnly} className="contents">
 								{awaitingIds && (
