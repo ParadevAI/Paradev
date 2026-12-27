@@ -44,7 +44,7 @@ Prefer independent tasks and short dependency chains. Parallel editors get separ
 
 Within each project, keep related workspaces together in a sidebar folder. Reuse the tag for that effort if one exists, or choose one short, descriptive tag for the whole run. Pass it on every new worker workspace, including follow-ups, with `--tag auth-migration` (MCP `tags: ["auth-migration"]`). Omit tags for project-less sessions.
 
-If creation returns `alreadyExists: true`, check the workspace’s tags with `ws list --json` or `workspaces_list`. The CLI joins tags with commas, which can also occur inside a tag. If you cannot verify the exact set, leave it unchanged. To add a missing shared tag, include every existing tag as well. Both `ws update <id> --tag <existing> --tag <shared-tag>` and `workspaces_update` replace the whole set. Use the same `--local`, `--host <id>` or MCP `hostId` for both calls.
+If creation returns `alreadyExists: true`, the host may have kept the workspace’s original tags. Check with `ws list --json` or `workspaces_list` on the same host. Leave existing tags alone unless the user asks to change them. Tag updates replace the whole set.
 
 ## Worker prompt
 
