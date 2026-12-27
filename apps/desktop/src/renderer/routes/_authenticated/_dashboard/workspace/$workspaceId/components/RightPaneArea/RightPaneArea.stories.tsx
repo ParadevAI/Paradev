@@ -87,7 +87,9 @@ export const CommitChanges: Story = {
 				"Add keyboard shortcuts to the command menu",
 			),
 		);
+		await canvas.findByText("f13e417");
 		await waitFor(() => {
+			expect(canvas.queryAllByText("search.ts")).toHaveLength(0);
 			const sources = Array.from(
 				canvasElement.querySelectorAll("diffs-container"),
 				(el) => el.shadowRoot?.querySelector("pre")?.textContent,
