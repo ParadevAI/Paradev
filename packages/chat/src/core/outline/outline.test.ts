@@ -90,3 +90,33 @@ describe("outline", () => {
 		).toBe(live);
 	});
 });
+
+test("a legacy named tool keeps its identity when an outlined body arrives", () => {
+	const item: ToolCall = {
+		...toolCall,
+		toolName: "mcp__tracker__issues__read",
+		content: [],
+		rawOutput: { content: [{ type: "text", text: "Issue 12" }] },
+	};
+	const stored = { item, turnId: "t1" };
+	const outlined = snapshotFromOutline(
+		outlineSnapshot({
+			...snapshot,
+			items: new Map([[item.id, stored]]),
+		}),
+	);
+	const expected = {
+		toolKind: "other",
+		mcpServer: { name: "tracker", tool: "issues__read" },
+	};
+	expect(outlined.items.get(item.id)?.item).toMatchObject({
+		...expected,
+		content: [],
+	});
+	expect(
+		withItemBodies(outlined, [stored]).items.get(item.id)?.item,
+	).toMatchObject({
+		...expected,
+		content: [{ type: "text", text: "Issue 12" }],
+	});
+});

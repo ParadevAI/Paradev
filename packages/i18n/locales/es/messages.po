@@ -1054,6 +1054,9 @@ msgstr "{count} estrellas en GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hosts ejecutan un servicio de host más antiguo que esta app"
 
+msgid "{count} per seat"
+msgstr "{count} por puesto"
+
 msgid "{count} selected"
 msgstr "{count} seleccionadas"
 
@@ -3509,6 +3512,9 @@ msgstr "Pregunta a la IA sobre estas líneas…"
 
 msgid "Ask the AI…"
 msgstr "Pregunta a la IA…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Pide al propietario del espacio de trabajo que gestione esta conexión."
 
 msgid "Ask to make changes"
 msgstr "Pide que se hagan cambios"
@@ -13250,6 +13256,9 @@ msgstr "modelo"
 msgid "Model"
 msgstr "Modelo"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Las llamadas al modelo pasan por el router de Paradev."
+
 msgid "Model context usage"
 msgstr "Uso del contexto del modelo"
 
@@ -17708,6 +17717,9 @@ msgstr "Volver a conectar {name}"
 
 msgid "Reconnect Google"
 msgstr "Volver a conectar Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Volver a conectar en ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Volver a conectar Linear"
@@ -22545,6 +22557,9 @@ msgstr "No se pudo crear la plantilla para nuevos espacios de trabajo; se mantuv
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "El título aparece en todos los sitios donde se lista esta página y en la vista previa de su enlace."
 
+msgid "The tool reported an unlinked account."
+msgstr "La herramienta indicó que hay una cuenta sin vincular."
+
 msgid "The turn failed"
 msgstr "El turno falló"
 
@@ -22796,6 +22811,9 @@ msgstr "Este directorio no existe. El script de terminal usará la raíz del esp
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Este correo ya está registrado con otro método de inicio de sesión y el proveedor no lo confirmó como verificado. Inicia sesión con el método que usaste antes."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Este entorno bloquea el plugin. Revisa la configuración del entorno."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "Ver en GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "VER EN GITHUB"
 
+msgid "View on X"
+msgstr "Ver en X"
+
 msgid "View open roles"
 msgstr "Ver vacantes"
 
@@ -24581,6 +24602,9 @@ msgstr "Mira cómo una revisión de diseño pasa de un comentario a una nueva ve
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Mira el vídeo de Paradev Automations en YouTube"
 
+msgid "Watch video"
+msgstr "Ver video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Orientación y despliegue de contenido"
 
@@ -24613,6 +24637,9 @@ msgstr "Cerramos una ronda semilla de {amount} para ayudarte a ejecutar un ejér
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Enviamos el enlace de descarga a {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Hablamos con los equipos de Adam, Browser Use, Courier, Trainloop y Wordware cuando Paradev todavía se llamaba Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Nos pondremos en contacto en breve."
@@ -24788,6 +24815,9 @@ msgstr "Para qué sirve y cómo trabajar. Lo sigue en todos los chats."
 
 msgid "What it keeps"
 msgstr "Lo que guarda"
+
+msgid "What our customers say"
+msgstr "Lo que dicen nuestros clientes"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Qué dice la gente de Paradev, que se llamaba Superset hasta octubre de 2026."
@@ -25466,6 +25496,9 @@ msgstr "Tu cuenta no es miembro de la organización de este enlace."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Tus cuentas están en Configuración → Agentes"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Tu administrador desactivó esta aplicación. Pídele que la active."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Tu agente puede abrir cualquier página y recorrerla con los comandos superset browser. Usa el panel que estás mirando, así que ves cada paso."

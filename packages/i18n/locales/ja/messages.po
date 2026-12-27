@@ -1054,6 +1054,9 @@ msgstr "GitHubスター{count}件"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}台のホストがこのアプリより古いホストサービスを実行しています"
 
+msgid "{count} per seat"
+msgstr "1席あたり{count}"
+
 msgid "{count} selected"
 msgstr "{count}件を選択中"
 
@@ -3509,6 +3512,9 @@ msgstr "これらの行についてAIに質問…"
 
 msgid "Ask the AI…"
 msgstr "AIに質問…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "この接続の管理をワークスペースの所有者に依頼してください。"
 
 msgid "Ask to make changes"
 msgstr "変更を依頼"
@@ -13250,6 +13256,9 @@ msgstr "モデル"
 msgid "Model"
 msgstr "モデル"
 
+msgid "Model calls go through Paradev's router."
+msgstr "モデルの呼び出しは Paradev のルーターを経由します。"
+
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
 
@@ -17708,6 +17717,9 @@ msgstr "{name} を再接続"
 
 msgid "Reconnect Google"
 msgstr "Googleを再接続"
+
+msgid "Reconnect in ChatGPT"
+msgstr "ChatGPT で再接続"
 
 msgid "Reconnect Linear"
 msgstr "Linearを再接続"
@@ -22545,6 +22557,9 @@ msgstr "新しいワークスペース用のテンプレートを作成できま
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "タイトルはこのページが一覧表示される場所すべてと、リンクのプレビューに表示されます。"
 
+msgid "The tool reported an unlinked account."
+msgstr "ツールから、連携されていないアカウントが報告されました。"
+
 msgid "The turn failed"
 msgstr "ターンが失敗しました"
 
@@ -22796,6 +22811,9 @@ msgstr "このディレクトリは存在しません。ターミナルスクリ
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "このメールアドレスは別のサインイン方法で既に登録されており、プロバイダーが確認済みとして認証しませんでした。以前使用した方法でサインインしてください。"
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "この環境ではこのプラグインがブロックされています。環境設定を確認してください。"
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "GitHubで表示"
 msgid "VIEW ON GITHUB"
 msgstr "GITHUBで見る"
 
+msgid "View on X"
+msgstr "Xで見る"
+
 msgid "View open roles"
 msgstr "募集中の職種を見る"
 
@@ -24581,6 +24602,9 @@ msgstr "デザインレビューがコメントから新しいバージョンに
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "YouTubeでParadev オートメーションの動画を見る"
 
+msgid "Watch video"
+msgstr "動画を見る"
+
 msgid "Wayfinding and disclosure"
 msgstr "案内と情報の開示"
 
@@ -24613,6 +24637,9 @@ msgstr "コーディングエージェント軍団を動かせるよう、シー
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "{submittedEmail}にダウンロードリンクを送信しました。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Paradev がまだ Superset という名前だった頃に、Adam、Browser Use、Courier、Trainloop、Wordware の各チームにお話を伺いました。"
 
 msgid "We'll be in touch shortly."
 msgstr "折り返しご連絡します。"
@@ -24788,6 +24815,9 @@ msgstr "役割と作業の進め方。すべてのチャットでこれに従い
 
 msgid "What it keeps"
 msgstr "覚えていること"
+
+msgid "What our customers say"
+msgstr "お客様の声"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "2026年10月までSupersetという名前だったParadevについての声を紹介します。"
@@ -25466,6 +25496,9 @@ msgstr "あなたのアカウントは、このリンクの組織のメンバー
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理者がこのアプリを無効にしました。管理者に有効化を依頼してください。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

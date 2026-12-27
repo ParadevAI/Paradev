@@ -70,21 +70,24 @@ export const cleanupGitOps = {
 		});
 	},
 
-	removeWorktree(input: {
-		repoPath: string;
-		worktreePath: string;
-		gitEnv: GitTaskEnv;
-		force?: boolean;
-		expectedBranch?: string;
-	}): Promise<{
+	removeWorktree(
+		input: {
+			repoPath: string;
+			worktreePath: string;
+			gitEnv: GitTaskEnv;
+			force?: boolean;
+			expectedBranch?: string;
+		},
+		refreshTimeoutWhile?: AbortSignal,
+	): Promise<{
 		stillRegistered: boolean;
 		removeError?: string;
 		branchHead?: string;
 	}> {
-		// Generous timeout: removal recursively deletes the worktree
-		// directory, which can take a while for large trees (node_modules
-		// etc.).
+		// Only a live cleanup turn can refresh the stall budget. Project purge
+		// has no queue deadline and keeps its fixed timeout.
 		return getHostWorkerPool().run(gitWorktreeRemoveTask, input, {
+			refreshTimeoutWhile,
 			timeoutMs: 120_000,
 		});
 	},

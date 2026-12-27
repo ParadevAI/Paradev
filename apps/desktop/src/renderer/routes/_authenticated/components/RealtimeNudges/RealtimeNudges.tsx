@@ -72,6 +72,9 @@ export function RealtimeNudges() {
 							options,
 						);
 						break;
+					case "environments":
+						void utils.environment.list.invalidate({ organizationId }, options);
+						break;
 					case "plugins":
 						void utils.plugins.list.invalidate(undefined, options);
 						void utils.plugins.organization.invalidate(undefined, options);

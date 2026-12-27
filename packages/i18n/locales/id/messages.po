@@ -1054,6 +1054,9 @@ msgstr "{count} star GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} host menjalankan layanan host yang lebih lama dari aplikasi ini"
 
+msgid "{count} per seat"
+msgstr "{count} per kursi"
+
 msgid "{count} selected"
 msgstr "{count} dipilih"
 
@@ -3509,6 +3512,9 @@ msgstr "Tanya AI tentang baris-baris ini…"
 
 msgid "Ask the AI…"
 msgstr "Tanya AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Minta pemilik ruang kerja untuk mengelola koneksi ini."
 
 msgid "Ask to make changes"
 msgstr "Minta perubahan"
@@ -13250,6 +13256,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Panggilan model melewati router Paradev."
+
 msgid "Model context usage"
 msgstr "Penggunaan konteks model"
 
@@ -17708,6 +17717,9 @@ msgstr "Hubungkan ulang {name}"
 
 msgid "Reconnect Google"
 msgstr "Hubungkan ulang Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Hubungkan kembali di ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Hubungkan ulang Linear"
@@ -22545,6 +22557,9 @@ msgstr "Templat untuk ruang kerja baru tidak dapat dibuat; build saat ini dipert
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Judul muncul di semua tempat halaman ini terdaftar dan di pratinjau tautannya."
 
+msgid "The tool reported an unlinked account."
+msgstr "Alat melaporkan adanya akun yang belum ditautkan."
+
 msgid "The turn failed"
 msgstr "Giliran gagal"
 
@@ -22796,6 +22811,9 @@ msgstr "Direktori ini tidak ada. Skrip terminal akan memakai root workspace."
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Email ini sudah terdaftar dengan metode masuk lain, dan penyedia tidak mengonfirmasinya sebagai terverifikasi. Masuk dengan metode yang Anda gunakan sebelumnya."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Lingkungan ini memblokir plugin ini. Periksa pengaturan lingkungan."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "Lihat di GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "LIHAT DI GITHUB"
 
+msgid "View on X"
+msgstr "Lihat di X"
+
 msgid "View open roles"
 msgstr "Lihat lowongan"
 
@@ -24581,6 +24602,9 @@ msgstr "Lihat bagaimana tinjauan desain berubah dari komentar menjadi versi baru
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Tonton video Otomatisasi Paradev di YouTube"
 
+msgid "Watch video"
+msgstr "Tonton video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Penunjuk arah dan pengungkapan"
 
@@ -24613,6 +24637,9 @@ msgstr "Kami meraih pendanaan seed sebesar {amount} untuk membantu Anda menjalan
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Kami mengirim tautan unduhan ke {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Kami berbincang dengan tim Adam, Browser Use, Courier, Trainloop, dan Wordware saat Paradev masih bernama Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Kami akan segera menghubungi Anda."
@@ -24788,6 +24815,9 @@ msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
 msgid "What it keeps"
 msgstr "Yang diingatnya"
+
+msgid "What our customers say"
+msgstr "Apa kata pelanggan kami"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Kata orang tentang Paradev, yang bernama Superset hingga Oktober 2026."
@@ -25466,6 +25496,9 @@ msgstr "Akun Anda bukan anggota organisasi untuk tautan ini."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Akun Anda ada di Pengaturan → Agen"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Admin Anda menonaktifkan aplikasi ini. Minta admin untuk mengaktifkannya."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."

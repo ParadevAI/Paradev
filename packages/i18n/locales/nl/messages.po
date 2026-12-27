@@ -1054,6 +1054,9 @@ msgstr "{count} GitHub-sterren"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hosts draaien een oudere hostservice dan deze app"
 
+msgid "{count} per seat"
+msgstr "{count} per gebruiker"
+
 msgid "{count} selected"
 msgstr "{count} geselecteerd"
 
@@ -3509,6 +3512,9 @@ msgstr "Vraag de AI iets over deze regels…"
 
 msgid "Ask the AI…"
 msgstr "Vraag het de AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Vraag de eigenaar van de werkruimte om deze verbinding te beheren."
 
 msgid "Ask to make changes"
 msgstr "Vraag om wijzigingen"
@@ -13250,6 +13256,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Modelaanroepen lopen via de router van Paradev."
+
 msgid "Model context usage"
 msgstr "Contextgebruik van model"
 
@@ -17708,6 +17717,9 @@ msgstr "{name} opnieuw verbinden"
 
 msgid "Reconnect Google"
 msgstr "Google opnieuw verbinden"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Opnieuw verbinden in ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Linear opnieuw verbinden"
@@ -22545,6 +22557,9 @@ msgstr "Het sjabloon voor nieuwe werkruimtes kon niet worden gemaakt; de huidige
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "De titel verschijnt overal waar deze pagina wordt vermeld en in het linkvoorbeeld."
 
+msgid "The tool reported an unlinked account."
+msgstr "De tool meldde een niet-gekoppeld account."
+
 msgid "The turn failed"
 msgstr "De beurt is mislukt"
 
@@ -22796,6 +22811,9 @@ msgstr "Deze map bestaat niet. Het terminalscript valt terug op de root van de w
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Dit e-mailadres is al geregistreerd met een andere inlogmethode en de provider heeft het niet als geverifieerd bevestigd. Log in met de methode die je eerder gebruikte."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Deze omgeving blokkeert deze plug-in. Controleer de omgevingsinstellingen."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "Bekijken op GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "BEKIJK OP GITHUB"
 
+msgid "View on X"
+msgstr "Bekijk op X"
+
 msgid "View open roles"
 msgstr "Bekijk openstaande vacatures"
 
@@ -24581,6 +24602,9 @@ msgstr "Bekijk hoe een designreview van opmerking naar nieuwe versie gaat."
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Bekijk de Paradev Automations-video op YouTube"
 
+msgid "Watch video"
+msgstr "Video bekijken"
+
 msgid "Wayfinding and disclosure"
 msgstr "Wegwijs worden en informatie ontvouwen"
 
@@ -24613,6 +24637,9 @@ msgstr "We hebben een seedronde van {amount} opgehaald om je te helpen een leger
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "We hebben de downloadlink naar {submittedEmail} gestuurd."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "We spraken met teams van Adam, Browser Use, Courier, Trainloop en Wordware toen Paradev nog Superset heette."
 
 msgid "We'll be in touch shortly."
 msgstr "We nemen snel contact op."
@@ -24788,6 +24815,9 @@ msgstr "Waarvoor het dient en hoe het moet werken. Het volgt dit in elke chat."
 
 msgid "What it keeps"
 msgstr "Wat die onthoudt"
+
+msgid "What our customers say"
+msgstr "Wat onze klanten zeggen"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Wat mensen zeggen over Paradev, dat tot oktober 2026 Superset heette."
@@ -25466,6 +25496,9 @@ msgstr "Je account is geen lid van de organisatie van deze link."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Je accounts staan in Instellingen → Agents"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Je beheerder heeft deze app uitgeschakeld. Vraag je beheerder om de app weer in te schakelen."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."

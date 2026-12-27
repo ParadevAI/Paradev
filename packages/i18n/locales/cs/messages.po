@@ -1054,6 +1054,9 @@ msgstr "{count} hvězd na GitHubu"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hostitelů používá starší službu hostitele než tato aplikace"
 
+msgid "{count} per seat"
+msgstr "{count} na místo"
+
 msgid "{count} selected"
 msgstr "Vybráno: {count}"
 
@@ -3509,6 +3512,9 @@ msgstr "Zeptejte se AI na tyto řádky…"
 
 msgid "Ask the AI…"
 msgstr "Zeptejte se AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Požádejte vlastníka pracovního prostoru o správu tohoto připojení."
 
 msgid "Ask to make changes"
 msgstr "Napište, co změnit"
@@ -13250,6 +13256,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Volání modelů procházejí routerem Paradev."
+
 msgid "Model context usage"
 msgstr "Využití kontextu modelu"
 
@@ -17708,6 +17717,9 @@ msgstr "Znovu připojit {name}"
 
 msgid "Reconnect Google"
 msgstr "Připojit Google znovu"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Znovu připojit v ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Připojit Linear znovu"
@@ -22545,6 +22557,9 @@ msgstr "Šablonu pro nové pracovní prostory se nepodařilo vytvořit; aktuáln
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Název se zobrazuje všude, kde je tato stránka uvedena, a v náhledu odkazu."
 
+msgid "The tool reported an unlinked account."
+msgstr "Nástroj oznámil, že účet není propojený."
+
 msgid "The turn failed"
 msgstr "Tah selhal"
 
@@ -22796,6 +22811,9 @@ msgstr "Tento adresář neexistuje. Terminálový skript se vrátí ke kořeni p
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Tento e-mail je již zaregistrován jiným způsobem přihlášení a poskytovatel jej nepotvrdil jako ověřený. Přihlaste se způsobem, který jste použili dříve."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Toto prostředí blokuje tento plugin. Zkontrolujte nastavení prostředí."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "Zobrazit na GitHubu"
 msgid "VIEW ON GITHUB"
 msgstr "ZOBRAZIT NA GITHUBU"
 
+msgid "View on X"
+msgstr "Zobrazit na X"
+
 msgid "View open roles"
 msgstr "Zobrazit otevřené pozice"
 
@@ -24581,6 +24602,9 @@ msgstr "Podívejte se, jak se design review dostane od komentáře k nové verzi
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Podívejte se na video o Automatizacích Paradev na YouTube"
 
+msgid "Watch video"
+msgstr "Přehrát video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Orientace a postupné odkrývání"
 
@@ -24613,6 +24637,9 @@ msgstr "Získali jsme {amount} v seed kole, abychom vám pomohli řídit armádu
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Odkaz ke stažení jsme poslali na {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "S týmy ze společností Adam, Browser Use, Courier, Trainloop a Wordware jsme mluvili, když se Paradev ještě jmenoval Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Brzy se vám ozveme."
@@ -24788,6 +24815,9 @@ msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
 
 msgid "What it keeps"
 msgstr "Co si pamatuje"
+
+msgid "What our customers say"
+msgstr "Co říkají naši zákazníci"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Co lidé říkají o Paradevu, který se do října 2026 jmenoval Superset."
@@ -25466,6 +25496,9 @@ msgstr "Váš účet není členem organizace, pro kterou je tento odkaz."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Vaše účty jsou v Nastavení → Agenti"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Správce tuto aplikaci zakázal. Požádejte ho o její povolení."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."

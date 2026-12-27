@@ -1054,6 +1054,9 @@ msgstr "{count} GitHub stars"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hosts run an older host service than this app"
 
+msgid "{count} per seat"
+msgstr "{count} per seat"
+
 msgid "{count} selected"
 msgstr "{count} selected"
 
@@ -3509,6 +3512,9 @@ msgstr "Ask the AI about these lines…"
 
 msgid "Ask the AI…"
 msgstr "Ask the AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Ask the workspace owner to manage this connection."
 
 msgid "Ask to make changes"
 msgstr "Ask to make changes"
@@ -13250,6 +13256,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Model calls go through Paradev's router."
+
 msgid "Model context usage"
 msgstr "Model context usage"
 
@@ -17708,6 +17717,9 @@ msgstr "Reconnect {name}"
 
 msgid "Reconnect Google"
 msgstr "Reconnect Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Reconnect in ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Reconnect Linear"
@@ -22545,6 +22557,9 @@ msgstr "The template for new workspaces could not be made; the current build was
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "The title shows everywhere this page is listed and in its link preview."
 
+msgid "The tool reported an unlinked account."
+msgstr "The tool reported an unlinked account."
+
 msgid "The turn failed"
 msgstr "The turn failed"
 
@@ -22796,6 +22811,9 @@ msgstr "This directory does not exist. The terminal script will fall back to the
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "This environment blocks this plugin. Check the environment settings."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "View on GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "VIEW ON GITHUB"
 
+msgid "View on X"
+msgstr "View on X"
+
 msgid "View open roles"
 msgstr "View open roles"
 
@@ -24581,6 +24602,9 @@ msgstr "Watch a design review go from comment to new version."
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Watch the Paradev Automations video on YouTube"
 
+msgid "Watch video"
+msgstr "Watch video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Wayfinding and disclosure"
 
@@ -24613,6 +24637,9 @@ msgstr "We raised an {amount} seed round to help you run an army of coding agent
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "We sent the download link to {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "We'll be in touch shortly."
@@ -24788,6 +24815,9 @@ msgstr "What it is for and how to work. It follows these in every chat."
 
 msgid "What it keeps"
 msgstr "What it keeps"
+
+msgid "What our customers say"
+msgstr "What our customers say"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "What people say about Paradev, which was called Superset until October 2026."
@@ -25466,6 +25496,9 @@ msgstr "Your account is not a member of the organization this link is for."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Your accounts are in Settings → Agents"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Your admin disabled this app. Ask them to enable it."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."

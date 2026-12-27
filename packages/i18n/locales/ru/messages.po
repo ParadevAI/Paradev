@@ -1054,6 +1054,9 @@ msgstr "{count} звёзд на GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} хостов работают на более старой версии службы хоста, чем это приложение"
 
+msgid "{count} per seat"
+msgstr "{count} на место"
+
 msgid "{count} selected"
 msgstr "Выбрано: {count}"
 
@@ -3509,6 +3512,9 @@ msgstr "Спросите AI об этих строках…"
 
 msgid "Ask the AI…"
 msgstr "Спросите AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Попросите владельца рабочего пространства управлять этим подключением."
 
 msgid "Ask to make changes"
 msgstr "Попросите внести изменения"
@@ -13250,6 +13256,9 @@ msgstr "модель"
 msgid "Model"
 msgstr "Модель"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Вызовы моделей идут через маршрутизатор Paradev."
+
 msgid "Model context usage"
 msgstr "Использование контекста модели"
 
@@ -17708,6 +17717,9 @@ msgstr "Переподключить {name}"
 
 msgid "Reconnect Google"
 msgstr "Переподключить Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Подключить заново в ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Переподключить Linear"
@@ -22545,6 +22557,9 @@ msgstr "Не удалось создать шаблон для новых раб
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Заголовок отображается везде, где указана эта страница, и в превью ссылки."
 
+msgid "The tool reported an unlinked account."
+msgstr "Инструмент сообщил о непривязанной учётной записи."
+
 msgid "The turn failed"
 msgstr "Ход завершился ошибкой"
 
@@ -22796,6 +22811,9 @@ msgstr "Такой папки не существует. Скрипт терми
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Этот адрес электронной почты уже зарегистрирован с другим способом входа, и провайдер не подтвердил его как проверенный. Войдите тем способом, которым пользовались раньше."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Эта среда блокирует плагин. Проверьте настройки среды."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "Посмотреть на GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "СМОТРЕТЬ НА GITHUB"
 
+msgid "View on X"
+msgstr "Смотреть в X"
+
 msgid "View open roles"
 msgstr "Смотреть вакансии"
 
@@ -24581,6 +24602,9 @@ msgstr "Посмотрите, как дизайн-ревью проходит п
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Посмотрите видео про Paradev Автоматизации на YouTube"
 
+msgid "Watch video"
+msgstr "Смотреть видео"
+
 msgid "Wayfinding and disclosure"
 msgstr "Навигация и раскрытие"
 
@@ -24613,6 +24637,9 @@ msgstr "Мы привлекли {amount} в посевном раунде, чт�
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Мы отправили ссылку на скачивание на {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Мы поговорили с командами Adam, Browser Use, Courier, Trainloop и Wordware, когда Paradev ещё назывался Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Скоро свяжемся."
@@ -24788,6 +24815,9 @@ msgstr "Для чего он нужен и как работать. Он сле�
 
 msgid "What it keeps"
 msgstr "Что он помнит"
+
+msgid "What our customers say"
+msgstr "Что говорят наши клиенты"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Что говорят о Paradev, который до октября 2026 года назывался Superset."
@@ -25466,6 +25496,9 @@ msgstr "Ваша учётная запись не входит в организ
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваши аккаунты находятся в разделе Настройки → Агенты"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Администратор отключил это приложение. Попросите его включить приложение."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Агент может открыть любую страницу и пройтись по ней с помощью команд superset browser. Он использует панель, на которую вы смотрите, поэтому вы видите каждый шаг."

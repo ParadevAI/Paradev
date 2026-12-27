@@ -1054,6 +1054,9 @@ msgstr "{count}個GitHub星標"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} 台主機執行的主機服務比此應用程式舊"
 
+msgid "{count} per seat"
+msgstr "每席位 {count} 個"
+
 msgid "{count} selected"
 msgstr "已選取 {count} 個"
 
@@ -3509,6 +3512,9 @@ msgstr "就這幾行向AI提問…"
 
 msgid "Ask the AI…"
 msgstr "問問AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "請洽工作區擁有者管理此連線。"
 
 msgid "Ask to make changes"
 msgstr "請求進行修改"
@@ -13250,6 +13256,9 @@ msgstr "模型"
 msgid "Model"
 msgstr "模型"
 
+msgid "Model calls go through Paradev's router."
+msgstr "模型呼叫會經過 Paradev 的路由器。"
+
 msgid "Model context usage"
 msgstr "模型上下文用量"
 
@@ -17708,6 +17717,9 @@ msgstr "重新連線 {name}"
 
 msgid "Reconnect Google"
 msgstr "重新連線Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "在 ChatGPT 中重新連線"
 
 msgid "Reconnect Linear"
 msgstr "重新連線Linear"
@@ -22545,6 +22557,9 @@ msgstr "無法建立供新工作區使用的範本；已保留目前的建置"
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "標題會顯示在此頁面列出的所有位置以及連結預覽中。"
 
+msgid "The tool reported an unlinked account."
+msgstr "工具回報有一個未連結的帳號。"
+
 msgid "The turn failed"
 msgstr "本輪失敗"
 
@@ -22796,6 +22811,9 @@ msgstr "此目錄不存在。終端指令碼將回退到工作區根目錄。"
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此電子郵件已透過其他登入方式註冊，且提供者未將其確認為已驗證。請使用你先前使用的方式登入。"
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "此環境封鎖了此外掛程式。請檢查環境設定。"
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -24417,6 +24435,9 @@ msgstr "在GitHub上檢視"
 msgid "VIEW ON GITHUB"
 msgstr "在GitHub上檢視"
 
+msgid "View on X"
+msgstr "在 X 上查看"
+
 msgid "View open roles"
 msgstr "檢視空缺職位"
 
@@ -24581,6 +24602,9 @@ msgstr "看一次設計審查如何從留言變成新版本。"
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "在 YouTube 上觀看 Paradev 自動化影片"
 
+msgid "Watch video"
+msgstr "觀看影片"
+
 msgid "Wayfinding and disclosure"
 msgstr "導航定位與內容展開"
 
@@ -24613,6 +24637,9 @@ msgstr "我們完成了 {amount} 種子輪募資，幫你調動一支程式代�
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "下載連結已傳送至{submittedEmail}。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "我們訪問 Adam、Browser Use、Courier、Trainloop 和 Wordware 的團隊時，Paradev 還叫做 Superset。"
 
 msgid "We'll be in touch shortly."
 msgstr "我們會盡快與你聯絡。"
@@ -24788,6 +24815,9 @@ msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 
 msgid "What it keeps"
 msgstr "它記住的內容"
+
+msgid "What our customers say"
+msgstr "客戶怎麼說"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "大家對 Paradev 的評價。Paradev 在 2026 年 10 月之前名為 Superset。"
@@ -25466,6 +25496,9 @@ msgstr "你的帳號不是此連結所屬組織的成員。"
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的帳戶在「設定 → 代理程式」中"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理員已停用此應用程式。請聯絡管理員啟用。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"

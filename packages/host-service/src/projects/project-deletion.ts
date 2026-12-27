@@ -255,20 +255,24 @@ async function purgeProject(
 		try {
 			const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, project.repoPath);
 			for (const row of worktrees) {
-				const { stillRegistered, removeError } =
-					await cleanupGitOps.removeWorktree({
+				let removeError: unknown;
+				try {
+					const result = await cleanupGitOps.removeWorktree({
 						repoPath: project.repoPath,
 						worktreePath: row.worktreePath,
 						gitEnv,
 						force: false,
 					});
-				if (stillRegistered) {
-					console.warn("[project-deletion] left worktree on disk", {
-						projectId: project.id,
-						worktreePath: row.worktreePath,
-						removeError,
-					});
+					if (!result.stillRegistered) continue;
+					removeError = result.removeError;
+				} catch (err) {
+					removeError = err;
 				}
+				console.warn("[project-deletion] left worktree on disk", {
+					projectId: project.id,
+					worktreePath: row.worktreePath,
+					removeError,
+				});
 			}
 		} catch (err) {
 			console.warn("[project-deletion] left worktrees on disk", {

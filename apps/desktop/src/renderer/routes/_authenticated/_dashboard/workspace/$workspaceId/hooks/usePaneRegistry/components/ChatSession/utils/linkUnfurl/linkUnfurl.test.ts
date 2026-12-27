@@ -25,6 +25,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "google-sheets" } },
 		],
 		[
+			"https://developers.beeper.com/desktop-api/mcp/",
+			{ icon: { kind: "plugin", name: "beeper" } },
+		],
+		[
 			"https://acme.slack.com/archives/C1/p2",
 			{ icon: { kind: "plugin", name: "slack" } },
 		],

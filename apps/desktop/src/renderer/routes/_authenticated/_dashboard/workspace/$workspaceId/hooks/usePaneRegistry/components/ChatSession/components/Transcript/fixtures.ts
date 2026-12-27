@@ -339,6 +339,52 @@ export function emptyChat(): ChatScript {
 	return new ChatScript();
 }
 
+export function automationChat(): ChatScript {
+	const chat = new ChatScript({ status: "idle", harness: "codex-acp" });
+	chat.turn();
+	chat.user(
+		"Update the incident report and remind me to review the rollout on Monday.",
+	);
+	chat.tool({
+		title: "Edit incident-report.html",
+		toolKind: "edit",
+		toolName: "Edit",
+		content: [
+			{
+				type: "diff",
+				path: "incident-report.html",
+				oldText: "<p>Rollout in progress</p>",
+				newText: "<p>Rollout complete</p>",
+			},
+		],
+	});
+	chat.agent(
+		'Updated the incident report. I scheduled a review for **Monday at 9 AM**.\n\n\uE200genui\uE202{"display_automation":{"automation_id":"Automation_0123456789abcdef0123456789abcdef"}}\uE201',
+	);
+	return chat;
+}
+
+export function resumedAutomationChat(): ChatScript {
+	const chat = new ChatScript({ status: "running", harness: "codex-acp" });
+	chat.turn("running");
+	chat.user("Send me the release notes every Friday.");
+	chat.agent(
+		'Scheduled a weekly summary for Fridays.\n\n\uE200genui\uE202{"display_automation":',
+		{
+			completedAtMs: undefined,
+		},
+	);
+	return chat;
+}
+
+export function automationListChat(): ChatScript {
+	const chat = new ChatScript({ status: "idle", harness: "codex-acp" });
+	chat.turn();
+	chat.user("Where can I see all my scheduled tasks?");
+	chat.agent('\uE200genui\uE202{"list_automations":{}}\uE201');
+	return chat;
+}
+
 export function shortChat(): ChatScript {
 	const chat = new ChatScript();
 	chat.turn();

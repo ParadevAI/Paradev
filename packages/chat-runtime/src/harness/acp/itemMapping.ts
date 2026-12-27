@@ -1,3 +1,9 @@
+import {
+	codexMcpCall,
+	codexMcpServer,
+	mcpServerFromName,
+	normalizeMcpCall,
+} from "@superset/chat/core";
 import type {
 	ItemAttachment,
 	Plan,
@@ -9,6 +15,7 @@ import type {
 	AcpCompactionStatus,
 	AcpContentBlock,
 	AcpToolCallContent,
+	AcpToolCallUpdate,
 } from "./wire";
 
 const TOOL_KIND_BY_ACP: Record<string, ToolKind> = {
@@ -133,22 +140,53 @@ export function mapToolBody(
 	return { content: mapped, attachments };
 }
 
-export function mcpServerOf(
-	meta: unknown,
-	prior: ToolCall["mcpServer"],
-	name?: string | null,
-): ToolCall["mcpServer"] {
-	const claudeCode = (
-		meta as {
-			claudeCode?: { toolName?: string; mcpServer?: { source?: string } };
-		}
-	)?.claudeCode;
-	const match = (claudeCode?.toolName ?? name)?.match(/^mcp__(.+?)__(.+)$/);
-	if (!match) return prior;
-	const source = claudeCode?.mcpServer?.source ?? prior?.source;
+function namedMcpServer(update: AcpToolCallUpdate): ToolCall["mcpServer"] {
+	const claude = update._meta?.claudeCode;
+	const air = update._meta?.jetbrains?.air?.mcp;
+	const server =
+		mcpServerFromName(claude?.toolName) ??
+		mcpServerFromName(update.name) ??
+		(air && { name: air.server, tool: air.tool });
+	if (!server) return;
+	const source = claude?.mcpServer?.source;
+	return source ? { ...server, source } : server;
+}
+
+export type AcpToolState = {
+	call: ToolCall;
+	codexMcp?: { output: unknown };
+};
+
+export function resolveAcpTool(
+	update: AcpToolCallUpdate,
+	item: ToolCall,
+	previous: AcpToolState | undefined,
+): AcpToolState {
+	const prior = previous?.call;
+	const named = namedMcpServer(update);
+	// Claude also sets the MCP flag. Its raw input is the tool's arguments,
+	// while Codex wraps the arguments with the server and tool identifiers.
+	if (
+		!named &&
+		!update._meta?.claudeCode &&
+		(previous?.codexMcp ||
+			(!prior?.mcpServer && update._meta?.is_mcp_tool_call === true))
+	) {
+		const server = prior?.mcpServer ?? codexMcpServer(item.rawInput);
+		const codexMcp = { output: item.rawOutput };
+		const call = server
+			? codexMcpCall(item, server)
+			: { ...item, toolKind: "other" as const };
+		return { call, codexMcp };
+	}
+	const server = named ?? prior?.mcpServer;
+	if (!server) return { call: item };
+	const source = server.source ?? prior?.mcpServer?.source;
 	return {
-		name: match[1] as string,
-		tool: match[2] as string,
-		...(source ? { source } : {}),
+		call: normalizeMcpCall({
+			...item,
+			mcpServer: source ? { ...server, source } : server,
+			toolName: prior?.mcpServer && !named ? prior.toolName : item.toolName,
+		}),
 	};
 }
