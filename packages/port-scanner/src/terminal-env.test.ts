@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import os from "node:os";
 import { pickEnvValue } from "./procfs.ts";
 import {
+	parsePsArguments,
 	parsePsEnvOutput,
 	readTerminalIdsFromEnv,
 	TERMINAL_ID_ENV_KEYS,
@@ -33,6 +34,22 @@ describe("pickEnvValue", () => {
 			),
 		).toBeNull();
 	});
+});
+
+it("strips only the observed executable path from macOS arguments", () => {
+	const commands = new Map([
+		[11, "node /Users/A B/pkg/shim.js app-server"],
+		[12, "/Users/A B/pkg/native app-server"],
+		[13, "/different/path app-server"],
+	]);
+	const args = parsePsArguments(
+		" 11 node\n 12 /Users/A B/pkg/native\n 13 /old/path",
+		commands,
+	);
+	expect([...args]).toEqual([
+		[11, { executable: "node", args: "/Users/A B/pkg/shim.js app-server" }],
+		[12, { executable: "/Users/A B/pkg/native", args: "app-server" }],
+	]);
 });
 
 describe("parsePsEnvOutput", () => {

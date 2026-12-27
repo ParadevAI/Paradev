@@ -92,6 +92,18 @@ function readNotifyLog(scenario: Scenario): string {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("wrapper launch report", () => {
+	it("records the wrapper instance and whether the agent replaces it", async () => {
+		const binary = `printf '%s' "$SUPERSET_AGENT_LAUNCH_ID" > "$SUPERSET_HOME_DIR/launch"`;
+		const child = setupScenario(binary, true);
+		const exec = setupScenario(binary, true);
+		await runWrapper(child, ["chat"]);
+		await runWrapper(exec, ["--version"]);
+		const launch = (scenario: Scenario) =>
+			readFileSync(path.join(scenario.supersetHome, "launch"), "utf8");
+		expect(launch(child)).toMatch(/^\d+-\d+-child-[a-zA-Z0-9:]+$/);
+		expect(launch(exec)).toMatch(/^\d+-\d+-exec-[a-zA-Z0-9:]+$/);
+	});
+
 	it("emits SessionStart at launch and skips help/version/fast-exit/non-Paradev runs", async () => {
 		// The report is liveness-gated behind a real 2s delay, so run every
 		// scenario concurrently to keep the suite fast.
@@ -133,9 +145,26 @@ describe("wrapper launch report", () => {
 		// still Claude, so the inner wrapper must neither relabel the process
 		// tree nor report a second launch.
 		const nested = setupScenario(
-			`printf '%s' "$SUPERSET_AGENT_ID" > "$SUPERSET_HOME_DIR/identity"; sleep ${(REPORT_DELAY_MS + 1200) / 1000}`,
+			`printf '%s' "$SUPERSET_AGENT_ID" > "$SUPERSET_HOME_DIR/identity"
+printf '%s' "$SUPERSET_AGENT_LAUNCH_ID" > "$SUPERSET_HOME_DIR/launch"
+printf '%s' "$SUPERSET_AGENT_PROCESS_ID" > "$SUPERSET_HOME_DIR/process"
+sleep ${(REPORT_DELAY_MS + 1200) / 1000}`,
 		);
-		await runWrapper(nested, ["chat"], { SUPERSET_AGENT_ID: "claude" });
+		await runWrapper(nested, ["chat"], {
+			SUPERSET_AGENT_ID: "claude",
+			SUPERSET_AGENT_LAUNCH_ID: "42-123",
+		});
+		expect(readFileSync(path.join(nested.supersetHome, "launch"), "utf8")).toBe(
+			"42-123",
+		);
+		const processId = readFileSync(
+			path.join(nested.supersetHome, "process"),
+			"utf8",
+		);
+		expect(processId).toMatch(/^\d+-\d+-exec-.+$/);
+		expect(
+			existsSync(path.join(nested.supersetHome, "agent-processes", processId)),
+		).toBe(true);
 
 		expect(
 			readFileSync(path.join(nested.supersetHome, "identity"), "utf-8"),

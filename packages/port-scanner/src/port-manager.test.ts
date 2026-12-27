@@ -7,6 +7,16 @@ import {
 	it,
 	mock,
 } from "bun:test";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { LaunchCommand } from "./terminal-env";
 import type { DetectedPort } from "./types";
 
 // mock.module leaks across test files in the same bun process — hold the real
@@ -82,6 +92,13 @@ let envError: Error | null = null;
 let processTable: { pid: number; ppid: number }[] = [];
 /** pid → terminal id the mocked environment reader reports. */
 let terminalIdEnv = new Map<number, string | null>();
+let launchIds = new Map<number, string>();
+let args = new Map<number, LaunchCommand>();
+let tokens = new Map<number, string>();
+let onLaunchRead: (() => void) | undefined;
+let inspected: number[] = [];
+let useProcessTableTrees = false;
+let agentEnvError = false;
 
 mock.module("./scanner", () => ({
 	getSystemListeningPorts: async () => {
@@ -97,6 +114,8 @@ mock.module("./scanner", () => ({
 		_table: { pid: number; ppid: number }[],
 		rootPids: number[],
 	) => {
+		if (useProcessTableTrees)
+			return realScanner.buildProcessTrees(_table, rootPids);
 		spy.lastTreeRootPids = rootPids;
 		return new Map(rootPids.map((pid) => [pid, [pid, pid + 1]]));
 	},
@@ -127,6 +146,14 @@ mock.module("./scanner", () => ({
 }));
 
 mock.module("./terminal-env", () => ({
+	readArguments: async () => args,
+	readStartTokens: async () => tokens,
+	readLaunchIds: async (pids: number[]) => {
+		if (agentEnvError) throw new Error("inspection failed");
+		inspected = pids;
+		onLaunchRead?.();
+		return new Map(pids.map((pid) => [pid, launchIds.get(pid) ?? null]));
+	},
 	readTerminalIdsFromEnv: async (pids: number[]) => {
 		spy.envReads++;
 		spy.lastEnvReadPids = pids;
@@ -173,6 +200,13 @@ function resetSpy(): void {
 	spy.getListeningPortsForPids = 0;
 	processTable = [];
 	terminalIdEnv = new Map();
+	launchIds = new Map();
+	args = new Map();
+	tokens = new Map();
+	onLaunchRead = undefined;
+	inspected = [];
+	useProcessTableTrees = false;
+	agentEnvError = false;
 	spy.inFlight = 0;
 	spy.maxInFlight = 0;
 	spy.lastSignal = undefined;
@@ -1073,5 +1107,275 @@ describe("PortManager — detached servers (agent background processes)", () => 
 		});
 		expect(result.success).toBe(true);
 		expect(killed).toEqual([5001]);
+	});
+});
+
+describe("PortManager — agent listeners", () => {
+	let home: string | undefined;
+	const killed: number[] = [];
+	afterEach(() => {
+		if (home) rmSync(home, { force: true, recursive: true });
+		home = undefined;
+	});
+	const close = (port: number) =>
+		manager.killPort({ terminalId: "p1", workspaceId: "ws1", port });
+	const listed = () =>
+		manager
+			.getAllPorts()
+			.map(({ port }) => port)
+			.sort();
+	beforeEach(() => {
+		useProcessTableTrees = true;
+		processTable = [1000, 1001, 1002, 1003, 1004].map((pid) => ({
+			pid,
+			ppid: pid - 1,
+		}));
+		listeningPorts = processTable.map(({ pid }) => ({
+			port: pid + 2000,
+			pid,
+			address: "127.0.0.1",
+			processName: "node",
+		}));
+		killed.length = 0;
+		manager = new PortManager({
+			getAppHomeDir: () => home,
+			killFn: async ({ pid }) => {
+				killed.push(pid);
+				return { success: true };
+			},
+		});
+		manager.upsertSession("p1", "ws1", 1000);
+	});
+
+	it("keeps a server below an exec'd agent closable and rejects stale closes of the agent and its ancestors", async () => {
+		await manager.forceScan();
+		for (const pid of [1002, 1003, 1004]) launchIds.set(pid, "1002-1700000000");
+		expect((await close(3002)).success).toBe(false);
+		expect((await close(3001)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).toEqual([3003, 3004]);
+		expect((await close(3003)).success).toBe(true);
+		expect(killed).toEqual([1003]);
+	});
+
+	it("recovers unreadable launches from matching process instances after re-adoption", async () => {
+		home = mkdtempSync(join(tmpdir(), "port-manager-"));
+		const base = join(home, "agent-processes");
+		for (const marker of [
+			"1001-1700000000-child-450",
+			"2001-1700000000-exec-451",
+			"other",
+			"1003-1700000000-exec-100",
+		])
+			mkdirSync(join(base, marker), { recursive: true });
+		writeFileSync(join(base, "2002-1700000000-exec-452"), "unrelated");
+		tokens.set(1001, "450");
+		tokens.set(1003, "999");
+		systemListeningPorts = listeningPorts;
+		manager.unregisterSession("p1");
+		manager.upsertSession("p1", "ws1", 1000);
+		await manager.forceScan();
+		expect(listed()).toEqual([3003, 3004]);
+		expect((await close(3002)).success).toBe(false);
+		expect((await close(3003)).success).toBe(true);
+		expect(killed).toEqual([1003]);
+		expect(existsSync(join(base, "2001-1700000000-exec-451"))).toBe(false);
+		for (const entry of [
+			"1001-1700000000-child-450",
+			"other",
+			"2002-1700000000-exec-452",
+		])
+			expect(existsSync(join(base, entry))).toBe(true);
+	});
+
+	it("refuses stale closes before and after hiding the wrapper's only socket", async () => {
+		listeningPorts = listeningPorts.filter((p) => p.pid === 1001);
+		await manager.forceScan();
+		expect(listed()).toEqual([3001]);
+		launchIds.set(1002, "1001-1700000000-child-");
+		expect((await close(3001)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).toEqual([]);
+		expect((await close(3001)).success).toBe(false);
+		expect(killed).toEqual([]);
+		listeningPorts = [];
+		await manager.forceScan();
+		expect((await close(3001)).success).toBe(true);
+	});
+
+	it.each([
+		"child",
+		"exec",
+	])("protects a nested %s launch separately from the outer lifecycle", async (mode) => {
+		const agent = mode === "child" ? 1003 : 1002;
+		for (const pid of [1001, 1002, 1003, 1004])
+			launchIds.set(pid, "1001-123-exec-");
+		await manager.forceScan();
+		launchIds.set(agent, `1002-456-${mode}-`);
+		launchIds.set(agent + 1, `1002-456-${mode}-`);
+		expect((await close(agent + 2000)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).not.toContain(agent + 2000);
+		expect((await close(agent + 2001)).success).toBe(true);
+		expect(killed).toEqual([agent + 1]);
+	});
+
+	it("protects the wrapper child before the host receives a hook", async () => {
+		launchIds.set(1002, "1001-1700000000-child-");
+		launchIds.set(1003, "1001-1700000000-child-");
+		await manager.forceScan();
+		expect(listed()).toEqual([3003, 3004]);
+	});
+
+	it("leaves the direct children of a native chat agent closable", async () => {
+		manager.upsertSession("p1", "ws1", 1000, "agent");
+		await manager.forceScan();
+		expect(listed()).toEqual([3001, 3002, 3003, 3004]);
+		expect((await close(3001)).success).toBe(true);
+	});
+
+	it("protects the CLI under an ACP adapter without hiding its servers", async () => {
+		manager.upsertSession("p1", "ws1", 1000, "adapter");
+		await manager.forceScan();
+		expect(listed()).toEqual([3002, 3003, 3004]);
+		expect((await close(3002)).success).toBe(true);
+	});
+
+	it("follows an adapter through a wrapper and a package shim only as far as the native agent", async () => {
+		manager.upsertSession("p1", "ws1", 1000, "adapter");
+		await manager.forceScan();
+		for (const pid of [1002, 1003, 1004])
+			launchIds.set(pid, "1001-1700000000-child-");
+		args.set(1002, {
+			executable: "/bin/fixture",
+			args: ["/pkg/shim.js", "--mode", "interactive"],
+		});
+		args.set(1003, {
+			executable: "/bin/fixture",
+			args: ["--mode", "interactive"],
+		});
+		args.set(1004, { executable: "/bin/fixture", args: ["run", "server"] });
+		expect((await close(3003)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).toEqual([3004]);
+		expect((await close(3004)).success).toBe(true);
+		expect(killed).toEqual([1004]);
+	});
+
+	it("ignores launch evidence outside the process's ancestry", async () => {
+		processTable.push({ pid: 2000, ppid: 1 });
+		manager.upsertSession("p2", "ws1", 2000);
+		listeningPorts.push({
+			pid: 2000,
+			port: 4000,
+			address: "127.0.0.1",
+			processName: "node",
+		});
+		launchIds.set(2000, "1001-1700000000-exec-");
+		await manager.forceScan();
+		expect(listed()).toContain(3001);
+	});
+
+	it.each([
+		"linux",
+		"darwin",
+	])("follows a zero-argument package delegate but leaves an ordinary server closable on %s", async (platform) => {
+		manager.upsertSession("p1", "ws1", 1000, "agent");
+		processTable.push({ pid: 1005, ppid: 1000 });
+		listeningPorts.push({
+			pid: 1005,
+			port: 3005,
+			address: "127.0.0.1",
+			processName: "node",
+		});
+		await manager.forceScan();
+		const script = "/Users/A B/pkg/shim.js",
+			native = "/Users/A B/pkg/native",
+			server = "/work/server";
+		if (platform === "darwin") {
+			args = realTerminalEnv.parsePsArguments(
+				`1000 node\n1001 ${native}\n1005 ${server}`,
+				new Map([
+					[1000, `node ${script}`],
+					[1001, native],
+					[1005, server],
+				]),
+			);
+		} else {
+			args.set(1000, { executable: "node", args: [script] });
+			args.set(1001, { executable: native, args: [] });
+			args.set(1005, { executable: server, args: [] });
+		}
+		expect((await close(3001)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).toEqual([3002, 3003, 3004, 3005]);
+		expect((await close(3005)).success).toBe(true);
+		expect(killed).toEqual([1005]);
+	});
+
+	it("preserves the last scan and refuses to signal on failed inspection", async () => {
+		await manager.forceScan();
+		agentEnvError = true;
+		await expect(manager.forceScan()).rejects.toThrow("inspection failed");
+		expect(listed()).toContain(3002);
+		expect((await close(3002)).success).toBe(false);
+		expect(killed).toEqual([]);
+	});
+
+	it.each([
+		"agent",
+		"adapter",
+	] as const)("recognizes a package handoff in an unwrapped %s chat", async (kind) => {
+		manager.upsertSession("p1", "ws1", 1000, kind);
+		const shim = kind === "adapter" ? 1001 : 1000;
+		await manager.forceScan();
+		args = realTerminalEnv.parsePsArguments(
+			`${shim} node\n${shim + 1} /Users/A B/pkg/native\n${shim + 2} /Users/A B/pkg/native`,
+			new Map([
+				[shim, "node /Users/A B/pkg/shim.js app-server"],
+				[shim + 1, "/Users/A B/pkg/native app-server"],
+				[shim + 2, "/Users/A B/pkg/native serve"],
+			]),
+		);
+		expect((await close(shim + 2001)).success).toBe(false);
+		await manager.forceScan();
+		expect(listed()).not.toContain(shim + 2001);
+		expect((await close(shim + 2002)).success).toBe(true);
+		expect(killed).toEqual([shim + 2]);
+	});
+
+	it("bounds passive probes but checks the entire subtree of a stale close", async () => {
+		listeningPorts = listeningPorts.filter((p) => p.pid === 1001);
+		for (let i = 0; i < 240; i++)
+			processTable.push({ pid: 2000 + i, ppid: 1001 });
+		await manager.forceScan();
+		expect(inspected.length).toBeLessThanOrEqual(18);
+		expect(inspected).not.toContain(1004);
+		launchIds.set(1004, "1004-1700000000");
+		expect((await close(3001)).success).toBe(false);
+		expect(inspected.indexOf(1004)).toBeGreaterThan(200);
+		expect(killed).toEqual([]);
+	});
+
+	it("refuses a replacement PID with the same listener tuple during close", async () => {
+		await manager.forceScan();
+		tokens.set(1002, "450");
+		onLaunchRead = () => tokens.set(1002, "451");
+		expect((await close(3002)).success).toBe(false);
+		expect(killed).toEqual([]);
+	});
+
+	it("keeps a slow launch protected across clock changes, then ignores a reused pid", async () => {
+		for (const epoch of [1700000000, 1700000100, 1699999900]) {
+			launchIds.set(1002, `1002-${epoch}-exec-450`);
+			tokens.set(1002, "450");
+			await manager.forceScan();
+			expect(listed()).toEqual([3003, 3004]);
+		}
+		tokens.set(1002, "451");
+		await manager.forceScan();
+		expect(listed()).toContain(3002);
+		expect((await close(3002)).success).toBe(true);
+		expect(killed).toEqual([1002]);
 	});
 });
