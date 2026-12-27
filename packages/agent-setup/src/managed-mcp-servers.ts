@@ -7,7 +7,12 @@ import {
 	isServerSatisfiedExternally,
 	type PluginMcpServerConfig,
 } from "@superset/shared/plugins";
-import { getStaticTOMLValue, parseTOML } from "toml-eslint-parser";
+import {
+	type AST,
+	getStaticTOMLValue,
+	parseTOML,
+	traverseNodes,
+} from "toml-eslint-parser";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
 	envForHome,
@@ -172,7 +177,7 @@ function syncJsonMcpServers(
 	filePath: string,
 	agent: string,
 	ledger: McpLedger,
-): void {
+) {
 	const tracked = ledger.files[filePath] ?? {};
 
 	let rawAtRead: string | null = null;
@@ -289,6 +294,7 @@ function syncJsonMcpServers(
 	} else {
 		ledger.files[filePath] = nextTracked;
 	}
+	return mutated;
 }
 
 export const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
@@ -298,9 +304,12 @@ function tomlString(value: string): string {
 	return JSON.stringify(value);
 }
 
+function tomlKey(key: string) {
+	return /^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key);
+}
+
 function codexServerTable(name: string, config: PluginMcpServerConfig): string {
-	const key = /^[A-Za-z0-9_-]+$/.test(name) ? name : tomlString(name);
-	const lines = [`[mcp_servers.${key}]`];
+	const lines = [`[mcp_servers.${tomlKey(name)}]`];
 	if ("url" in config) {
 		lines.push(`url = ${tomlString(config.url)}`);
 		if (config.headers && Object.keys(config.headers).length > 0) {
@@ -324,7 +333,7 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 		}
 		if (config.env && Object.keys(config.env).length > 0) {
 			const pairs = Object.entries(config.env)
-				.map(([key, val]) => `${key} = ${tomlString(val)}`)
+				.map(([key, val]) => `${tomlKey(key)} = ${tomlString(val)}`)
 				.join(", ");
 			lines.push(`env = { ${pairs} }`);
 		}
@@ -340,18 +349,38 @@ const LEGACY_COMMENTS = new Set(
 	]),
 );
 
+// This copy commits with the TOML even if the ledger write fails.
+const CODEX_HASHES = `${CODEX_COMMENT} sha256:`;
+
+function readCodexHashes(value: string) {
+	try {
+		const saved: unknown = JSON.parse(value);
+		if (!isPlainObject(saved) || JSON.stringify(saved) !== value) return;
+		const hashes = new Map<string, string>();
+		for (const [name, hash] of Object.entries(saved)) {
+			if (typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)) return;
+			hashes.set(name, hash);
+		}
+		return hashes;
+	} catch {
+		return;
+	}
+}
+
 function parseCodexConfig(text: string) {
 	const ast = parseTOML(text, { tomlVersion: "1.1" });
 	// The parser's static evaluator assigns dotted keys to ordinary JS objects.
-	if (
-		ast.tokens.some(
-			(token) =>
-				token.value === "__proto__" ||
-				("string" in token && token.string === "__proto__"),
-		)
-	) {
-		throw new Error("Unsupported Codex config key");
-	}
+	traverseNodes(ast, {
+		enterNode(node) {
+			if (
+				node.type === "TOMLKey" &&
+				getStaticTOMLValue(node).includes("__proto__")
+			) {
+				throw new Error("Unsupported Codex config key");
+			}
+		},
+		leaveNode() {},
+	});
 	const servers = getStaticTOMLValue(ast).mcp_servers;
 	return {
 		ast,
@@ -368,59 +397,89 @@ function inspectCodexConfig(
 	const { ast, servers } = parseCodexConfig(text);
 	const lines = text.split("\n");
 	const remove = new Set<number>();
+	const fences: {
+		start: number;
+		end: number;
+		nextLegacy: number;
+		hashes?: Map<string, string>;
+	}[] = [];
 	let start = 0;
-	let end = 0;
-	let lastHeaderLine = 0;
-	let legacy = false;
+	let orphanHeader = 0;
+	let hashes: Map<string, string> | undefined;
 	for (const comment of ast.comments) {
 		const line = comment.loc.start.line;
 		const value = lines[line - 1]?.trim();
 		if (!value) continue;
 		if (value === CODEX_MARKER_START) {
 			start = line;
-			lastHeaderLine = line;
+			orphanHeader = 0;
+			hashes = undefined;
 		} else if (value === CODEX_MARKER_END) {
-			end = line;
-		} else if (value === CODEX_COMMENT || LEGACY_COMMENTS.has(value)) {
-			if (line === lastHeaderLine + 1 && start) {
-				legacy = LEGACY_COMMENTS.has(value);
-				lastHeaderLine = line;
+			if (start) {
+				// Older writers used consecutive tables. Codex separates an
+				// appended user server with a blank line.
+				let first = start + 1;
+				while (first < line && remove.has(first)) first++;
+				const legacy = LEGACY_COMMENTS.has(lines[start]?.trim() ?? "");
+				while (legacy && lines[first - 1]?.trim() === "") remove.add(first++);
+				fences.push({
+					start,
+					end: line,
+					nextLegacy: legacy ? first : 0,
+					hashes,
+				});
+			} else if (orphanHeader) {
+				remove.add(orphanHeader);
 			}
-		} else continue;
+			start = 0;
+		} else if (value.startsWith(CODEX_HASHES)) {
+			const saved = readCodexHashes(value.slice(CODEX_HASHES.length));
+			if (!saved) continue;
+			if (start && line === start + 1) hashes = saved;
+			else {
+				if (!start) orphanHeader = line;
+				continue;
+			}
+		} else if (value !== CODEX_COMMENT && !LEGACY_COMMENTS.has(value)) continue;
 		remove.add(line);
 	}
 
-	const owned = new Set<string>();
-	const fenced = start > 0 && end > start;
-	// Older writers emitted consecutive tables. Codex 0.179 can append
-	// the user's server after a blank line inside those markers.
-	let nextLegacyLine = fenced && (legacy || !tracked) ? lastHeaderLine + 1 : 0;
-	for (const node of ast.body[0].body) {
-		if (node.type !== "TOMLTable") continue;
-		const [root, name] = node.resolvedKey;
+	const owned = new Map<string, string>();
+	function removeOwnedServer(
+		node: AST.TOMLTable | AST.TOMLKeyValue,
+		name: string,
+	) {
 		const line = node.loc.start.line;
-		if (root !== "mcp_servers" || typeof name !== "string") continue;
-		if (fenced && (line < start || line > end)) continue;
-		if (line === nextLegacyLine) {
-			owned.add(name);
-			nextLegacyLine = node.loc.end.line + 1;
-		} else if (
-			tracked?.[name] &&
-			tracked[name] === hashMcpServerValue(servers.get(name))
-		) {
-			owned.add(name);
-		}
-		if (!owned.has(name)) continue;
-		remove.add(line);
-		for (const entry of node.body) {
+		const fence = fences.find((f) => f.start < line && line < f.end);
+		if (fences.length && !fence) return;
+		const hash = hashMcpServerValue(servers.get(name));
+		const legacy = fence?.nextLegacy === line && node.type === "TOMLTable";
+		if (legacy) fence.nextLegacy = node.loc.end.line + 1;
+		const recorded = fence?.hashes?.get(name) ?? tracked?.[name];
+		if (recorded !== hash && !(legacy && !recorded) && !owned.has(name)) return;
+		owned.set(name, hash);
+		if (node.type === "TOMLTable") remove.add(line);
+		for (const entry of node.type === "TOMLTable" ? node.body : [node]) {
 			for (let i = entry.loc.start.line; i <= entry.loc.end.line; i++)
 				remove.add(i);
 		}
 		let after = node.loc.end.line + 1;
 		while (lines[after - 1]?.trim() === "") remove.add(after++);
 	}
+
+	for (const node of ast.body[0].body) {
+		const [root, name] = getStaticTOMLValue(node.key);
+		if (root !== "mcp_servers") continue;
+		if (name !== undefined) removeOwnedServer(node, name);
+		else if (node.type === "TOMLTable") {
+			for (const entry of node.body) {
+				const [key] = getStaticTOMLValue(entry.key);
+				if (key !== undefined) removeOwnedServer(entry, key);
+			}
+		}
+	}
 	const base = lines.filter((_, i) => !remove.has(i + 1)).join("\n");
-	for (const name of owned) servers.delete(name);
+	for (const name of owned.keys()) servers.delete(name);
 	return { base, owned, external: servers };
 }
 
@@ -438,7 +497,7 @@ function codexConfig(
 		const prefix = text.slice(0, start);
 		const { servers } = parseCodexConfig(prefix);
 		const block = inspectCodexConfig(text.slice(start), tracked);
-		if (![...block.owned].some((name) => servers.has(name))) throw error;
+		if (![...block.owned.keys()].some((name) => servers.has(name))) throw error;
 		const base = prefix + block.base;
 		parseCodexConfig(base);
 		return {
@@ -453,9 +512,9 @@ function readCodexText(filePath: string) {
 	return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf-8") : "";
 }
 
-export function readCodexMcpServers(
+function readCodexMcpServers(
 	options: SyncManagedMcpServersOptions,
-	ledger = readLedger(options.supersetHomeDir ?? resolveAppHomeDir()),
+	ledger: McpLedger,
 ) {
 	const filePath = getCodexMcpConfigPath(options);
 	try {
@@ -470,47 +529,71 @@ export function readCodexMcpServers(
 	}
 }
 
-function syncCodexMcpServers(
+function buildCodexBlock(
 	desired: Record<string, PluginMcpServerConfig>,
-	options: SyncManagedMcpServersOptions,
-	ledger: McpLedger,
+	config: NonNullable<ReturnType<typeof readCodexMcpServers>>,
 ) {
-	const config = readCodexMcpServers(options, ledger);
-	if (!config) {
-		console.warn(
-			`[agent-setup] Cannot read or parse ${getCodexMcpConfigPath(options)}; skipping Codex MCP sync`,
-		);
-		return;
-	}
-	const { filePath, existing, base, external } = config;
 	const entries = Object.entries(desired).filter(
-		([name]) => !external.has(name),
+		([name]) => !config.external.has(name),
 	);
-	const block = entries.length
+	const tables = entries
+		.map(([name, value]) => codexServerTable(name, value))
+		.join("\n");
+	const { servers } = parseCodexConfig(tables);
+	const hashes = Object.fromEntries(
+		entries.map(([name]) => [name, hashMcpServerValue(servers.get(name))]),
+	);
+	const names = new Set([...Object.keys(hashes), ...config.owned.keys()]);
+	const stale = [...names].filter(
+		(name) => config.owned.get(name) !== hashes[name],
+	);
+	const block = tables
 		? [
 				CODEX_MARKER_START,
-				CODEX_COMMENT,
-				...entries.map(([name, config]) => codexServerTable(name, config)),
+				CODEX_HASHES + JSON.stringify(hashes),
+				tables,
 				CODEX_MARKER_END,
 			].join("\n")
 		: "";
+	return { stale, hashes, block, config };
+}
+
+function planCodexMcpServers(
+	desired: Record<string, PluginMcpServerConfig>,
+	config: ReturnType<typeof readCodexMcpServers>,
+) {
+	try {
+		if (!config) throw new Error("Cannot read or parse Codex config.toml");
+		return buildCodexBlock(desired, config);
+	} catch (error) {
+		return { error, stale: Object.keys(desired) };
+	}
+}
+
+function syncCodexMcpServers(
+	plan: ReturnType<typeof planCodexMcpServers>,
+	ledger: McpLedger,
+) {
+	if ("error" in plan) throw plan.error;
+	const { filePath, existing, base } = plan.config;
+	const { block, hashes } = plan;
+	let wrote = false;
 	if (block || base !== existing) {
 		const merged = [base.trimEnd(), block].filter(Boolean).join("\n\n");
-		const { servers } = parseCodexConfig(merged);
-		const hashes = Object.fromEntries(
-			entries.map(([name]) => [name, hashMcpServerValue(servers.get(name))]),
-		);
-		if (readCodexText(filePath) !== existing) return;
-		if (merged) {
+		parseCodexConfig(merged);
+		if (readCodexText(filePath) !== existing)
+			throw new Error("Codex config.toml changed during sync");
+		if (merged || fs.lstatSync(filePath).isSymbolicLink()) {
 			fs.mkdirSync(path.dirname(filePath), { recursive: true });
-			writeFileIfChanged(filePath, `${merged}\n`, 0o644);
-		} else fs.unlinkSync(filePath);
-		if (entries.length) {
-			ledger.files[filePath] = hashes;
-			return;
+			wrote = writeFileIfChanged(filePath, merged ? `${merged}\n` : "", 0o644);
+		} else {
+			fs.unlinkSync(filePath);
+			wrote = true;
 		}
 	}
-	delete ledger.files[filePath];
+	if (block) ledger.files[filePath] = hashes;
+	else delete ledger.files[filePath];
+	return wrote;
 }
 
 /**
@@ -523,9 +606,16 @@ function syncCodexMcpServers(
 export function readExternallyConfiguredMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): ExternalMcpServer[] {
+	const ledger = readLedger(options.supersetHomeDir ?? resolveAppHomeDir());
+	return readExternal(options, ledger, readCodexMcpServers(options, ledger));
+}
+
+function readExternal(
+	options: SyncManagedMcpServersOptions,
+	ledger: McpLedger,
+	codex: ReturnType<typeof readCodexMcpServers>,
+): ExternalMcpServer[] {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
-	const ledger = readLedger(supersetHomeDir);
 	const bySourceAndName = new Map<string, ExternalMcpServer>();
 
 	const record = (name: string, config: unknown, source: string) => {
@@ -609,7 +699,6 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codex = readCodexMcpServers(options, ledger);
 	if (codex) {
 		for (const [name, config] of codex.external) record(name, config, "Codex");
 	}
@@ -621,11 +710,13 @@ export function readExternallyConfiguredMcpServers(
 	);
 }
 
-export function getDesiredMcpServersByAgent(
+export function prepareMcpSync(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ) {
-	const external = readExternallyConfiguredMcpServers(options);
+	const ledger = readLedger(options.supersetHomeDir ?? resolveAppHomeDir());
+	const codex = readCodexMcpServers(options, ledger);
+	const external = readExternal(options, ledger, codex);
 	const desiredForScope = (matches: (source: string) => boolean) => {
 		const scoped = external.filter(
 			(server) => server.source === undefined || matches(server.source),
@@ -637,7 +728,7 @@ export function getDesiredMcpServersByAgent(
 		);
 	};
 
-	return {
+	const scoped = {
 		claude: desiredForScope((source) => source === "Claude Code"),
 		codex: desiredForScope((source) => source === "Codex"),
 		pdev: Object.fromEntries(
@@ -646,6 +737,49 @@ export function getDesiredMcpServersByAgent(
 			),
 		),
 	};
+	return {
+		ledger,
+		scoped,
+		options,
+		codexPlan: planCodexMcpServers(scoped.codex, codex),
+	};
+}
+
+export function applyMcpSync(plan: ReturnType<typeof prepareMcpSync>) {
+	const { ledger, scoped, options, codexPlan } = plan;
+	const errors: unknown[] = [];
+	function attempt(sync: () => unknown) {
+		try {
+			return { wrote: sync() === true };
+		} catch (error) {
+			errors.push(error);
+			const message = error instanceof Error ? error.message : String(error);
+			console.warn("[agent-setup] MCP sync incomplete", message);
+			return { wrote: false, error: message };
+		}
+	}
+
+	const claude = attempt(() =>
+		syncJsonMcpServers(
+			scoped.claude,
+			getClaudeMcpConfigPath(options),
+			"Claude",
+			ledger,
+		),
+	);
+	const pdev = attempt(() =>
+		syncJsonMcpServers(
+			scoped.pdev,
+			getPdevMcpConfigPath(options),
+			"pdev",
+			ledger,
+		),
+	);
+	const codex = attempt(() => syncCodexMcpServers(codexPlan, ledger));
+	attempt(() =>
+		writeLedger(options.supersetHomeDir ?? resolveAppHomeDir(), ledger),
+	);
+	return { claude, pdev, codex, errors };
 }
 
 /**
@@ -663,43 +797,13 @@ export function syncManagedMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): void {
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
-	const scoped = getDesiredMcpServersByAgent(desired, options);
-	const errors: unknown[] = [];
-	const attempt = (sync: () => void) => {
-		try {
-			sync();
-		} catch (error) {
-			errors.push(error);
-		}
-	};
-
 	for (const [name, config] of Object.entries(desired)) {
 		if ("url" in config && config.type === "sse") {
 			console.warn(`[agent-setup] pdev does not support SSE server ${name}`);
 		}
 	}
 
-	const ledger = readLedger(supersetHomeDir);
-	attempt(() =>
-		syncJsonMcpServers(
-			scoped.claude,
-			getClaudeMcpConfigPath(options),
-			"Claude",
-			ledger,
-		),
-	);
-	attempt(() =>
-		syncJsonMcpServers(
-			scoped.pdev,
-			getPdevMcpConfigPath(options),
-			"pdev",
-			ledger,
-		),
-	);
-	attempt(() => syncCodexMcpServers(scoped.codex, options, ledger));
-	attempt(() => writeLedger(supersetHomeDir, ledger));
-
+	const { errors } = applyMcpSync(prepareMcpSync(desired, options));
 	if (errors.length > 0) {
 		const details = errors
 			.map((error) => (error instanceof Error ? error.message : String(error)))
