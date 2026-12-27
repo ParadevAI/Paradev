@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alerter } from "@superset/ui/atoms/Alert";
+import { Toaster, toast } from "@superset/ui/sonner";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
@@ -392,6 +393,169 @@ export const EmptyAfterArchivedRetry: Story = {
 		const retry = canvas.queryByRole("button", { name: "Try again" });
 		if (retry) await userEvent.click(retry);
 		await canvas.findByRole("button", { name: "Create manually" });
+	},
+};
+
+export const ArchiveDetailFailed: Story = {
+	beforeEach: () => {
+		const archive = apiTrpcClient.automation.archive;
+		const original = archive.mutate;
+		archive.mutate = async () => {
+			throw new Error("Detail archive failed");
+		};
+		return () => {
+			archive.mutate = original;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const count = toast.getHistory().length;
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "More actions" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Archive automation",
+			}),
+		);
+		await waitFor(() =>
+			expect(toast.getHistory().length).toBeGreaterThan(count),
+		);
+		const failure = toast.getHistory().at(-1);
+		await expect(failure).toMatchObject({ type: "error" });
+		await expect(failure && "action" in failure && failure.action).toBeFalsy();
+		await expect(
+			canvas.getByRole("button", { name: "More actions" }),
+		).toBeVisible();
+	},
+};
+
+export const RestoreWithoutResume: Story = {
+	args: { path: "/automations" },
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Toaster />
+			</>
+		),
+	],
+	beforeEach: () => {
+		toast.dismiss();
+		const enable = apiTrpcClient.automation.setEnabled;
+		const original = enable.mutate;
+		enable.mutate = fn<typeof original>().mockRejectedValue(
+			new Error("Resume failed"),
+		);
+		return () => {
+			enable.mutate = original;
+			toast.dismiss();
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await fireEvent.click(await canvas.findByTitle("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByTitle("Daily release digest"),
+			).not.toBeInTheDocument(),
+		);
+		const body = within(document.body);
+		await userEvent.click(await body.findByRole("button", { name: "Undo" }));
+		await canvas.findByTitle("Daily release digest");
+		await body.findByText("Resume failed");
+		await body.findByText('Restored "Daily release digest". It is paused.');
+		await expect(
+			body.queryByRole("button", { name: "Try again" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const PartialArchive: Story = {
+	args: { path: "/automations" },
+	beforeEach: () => {
+		const list = answers["automation.list"];
+		const archive = apiTrpcClient.automation.archive;
+		const mutate = archive.mutate;
+		archive.mutate = async (input) => {
+			if (input.id === "sonnet") {
+				archive.mutate = mutate;
+				answers["automation.list"] = (input) => {
+					if (!input) {
+						answers["automation.list"] = list;
+						throw new Error("Refresh failed");
+					}
+					return list(input);
+				};
+				throw new Error("Archive failed");
+			}
+			return mutate(input);
+		};
+		return () => {
+			archive.mutate = mutate;
+			answers["automation.list"] = list;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await fireEvent.click(await canvas.findByText("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await fireEvent.click(await canvas.findByText("Triage production issues"), {
+			ctrlKey: true,
+		});
+		await canvas.findByText("2 selected");
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await canvas.findByText("1 selected");
+		await expect(
+			canvas.getByRole("checkbox", { name: "Select Triage production issues" }),
+		).toBeChecked();
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByText("Triage production issues"),
+			).not.toBeInTheDocument(),
+		);
+	},
+};
+
+export const PartialRestore: Story = {
+	args: { path: "/automations" },
+	beforeEach: async () => {
+		await apiTrpcClient.automation.archive.mutate({ id: "digest" });
+		const restore = apiTrpcClient.automation.unarchive;
+		const mutate = restore.mutate;
+		restore.mutate = async (input) => {
+			if (input.id === "digest") {
+				restore.mutate = mutate;
+				throw new Error("Restore failed");
+			}
+			return mutate(input);
+		};
+		return () => {
+			restore.mutate = mutate;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("tab", { name: "Archived" }));
+		await fireEvent.click(await canvas.findByText("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await fireEvent.click(await canvas.findByText("Weekly changelog"), {
+			ctrlKey: true,
+		});
+		await canvas.findByText("2 selected");
+		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+		await canvas.findByText("1 selected");
+		await expect(
+			canvas.getByRole("checkbox", { name: "Select Daily release digest" }),
+		).toBeChecked();
+		await userEvent.click(canvas.getByRole("button", { name: "Restore" }));
+		await canvas.findByText("No archived automations");
 	},
 };
 

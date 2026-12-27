@@ -175,7 +175,8 @@ export const apiTrpcClient = {
 			}),
 		},
 		archive: {
-			mutate: ({ id }: { id: string }) => update({ id, archivedAt: now }),
+			mutate: ({ id }: { id: string }) =>
+				update({ id, archivedAt: now, enabled: false }),
 		},
 		unarchive: {
 			mutate: ({ id }: { id: string }) => update({ id, archivedAt: null }),

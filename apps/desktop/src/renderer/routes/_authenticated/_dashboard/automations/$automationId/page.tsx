@@ -171,7 +171,7 @@ function AutomationDetailPage() {
 	});
 
 	const {
-		archiveAsync,
+		archive,
 		restore,
 		confirmDelete,
 		isPending: archivePending,
@@ -259,10 +259,11 @@ function AutomationDetailPage() {
 							}
 							onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
 							onArchive={() =>
-								void archiveAsync([automation]).then(
-									() => navigate({ to: "/automations" }),
-									() => {},
-								)
+								archive([automation], {
+									onSuccess: ({ succeeded }) => {
+										if (succeeded.length) void navigate({ to: "/automations" });
+									},
+								})
 							}
 							onRestore={() => restore([automation])}
 							onDelete={() =>
