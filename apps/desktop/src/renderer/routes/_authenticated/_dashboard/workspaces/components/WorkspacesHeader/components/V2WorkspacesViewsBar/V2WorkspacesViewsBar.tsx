@@ -22,7 +22,7 @@ import {
 	MAX_SAVED_VIEWS,
 	useWorkspacesFilterStore,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
-import { SaveViewPopover } from "../SaveViewPopover";
+import { SaveViewPopover } from "../../../SaveViewPopover";
 
 interface V2WorkspacesViewsBarProps {
 	/** Offers the "Cloud" view; off when the org has no cloud workspaces. */

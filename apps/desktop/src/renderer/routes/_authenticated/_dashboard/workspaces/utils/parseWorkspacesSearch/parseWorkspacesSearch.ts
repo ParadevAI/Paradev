@@ -74,13 +74,17 @@ export function hydrateFiltersFromSearch(
 		search.creators !== undefined ||
 		search.status !== undefined;
 	// Links from builds that had a "Show archived" switch carry `archived`.
-	const tab =
-		search.tab ?? (search.archived ? BUILT_IN_VIEW_ARCHIVED : undefined);
+	if (search.tab === undefined && search.archived) {
+		return {
+			activeViewId: BUILT_IN_VIEW_ARCHIVED,
+			...getViewFilters(BUILT_IN_VIEW_ARCHIVED, savedViews),
+		};
+	}
+	const tab = search.tab;
 	if (tab === undefined && !hasFilterParam) return {};
 	const activeViewId = resolveViewId(tab, savedViews);
 	const base =
 		tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
-	if (activeViewId === BUILT_IN_VIEW_ARCHIVED) return { activeViewId, ...base };
 	return {
 		...(tab !== undefined && { activeViewId }),
 		...base,
@@ -91,8 +95,9 @@ export function hydrateFiltersFromSearch(
 		...(search.creators !== undefined && {
 			creatorFilters: parseList(search.creators),
 		}),
-		...(search.status !== undefined && {
-			statusFilters: parseStatusList(search.status),
-		}),
+		...(activeViewId !== BUILT_IN_VIEW_ARCHIVED &&
+			search.status !== undefined && {
+				statusFilters: parseStatusList(search.status),
+			}),
 	};
 }
