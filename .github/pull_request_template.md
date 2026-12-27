@@ -4,6 +4,11 @@ PR titles become the squash-merge commit subject, so use conventional commit for
   fix(web): guard against missing PR in workspace header
 -->
 
+> [!IMPORTANT]
+> **First PR?** After opening it, check the CLA bot's comment. If it asks you to
+> [sign the CLA](https://github.com/paradevai/paradev/blob/main/CONTRIBUTING.md#signing-the-cla),
+> post the requested comment yourself before we can merge. You only sign once.
+
 ## What & why
 
 <!-- What changed and the problem it solves. Link the issue if there is one (e.g. "fixes #123"). -->
@@ -21,4 +26,3 @@ via CDP" in CONTRIBUTING.md for how to capture them from the dev app.
 - [ ] PR title follows conventional commits (`type(scope): subject`)
 - [ ] `bun run lint` and `bun run typecheck` pass (CI fails on lint warnings too)
 - [ ] "Allow edits from maintainers" is checked on fork PRs
-- [ ] I have signed the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md) (the bot asks on your first PR)

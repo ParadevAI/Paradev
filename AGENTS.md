@@ -6,6 +6,15 @@ You're working inside a Paradev workspace, an isolated checkout of this repo —
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 
+## Pull requests require a Contributor License Agreement (CLA)
+
+When you open or update a PR, check the CLA bot's comment and status before reporting back.
+If signatures are missing, flag this to the user and name any authors the bot marks as unsigned. Include the
+PR link, the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md), and the
+[exact comment](./CONTRIBUTING.md#signing-the-cla) each author must post from their own account.
+If the bot hasn't responded yet, remind first-time contributors to look for its comment.
+Never sign on anyone's behalf.
+
 ## Project Structure
 
 All projects in this repo should be structured like this:

@@ -110,6 +110,12 @@ Do NOT proceed with the PR. Instead, present findings to the user:
   Assigning needs write access to the repository. If it fails, the PR is still created: say so
   and continue. Do not run `gh pr create` again.
 
+## 8. Check the CLA before sharing the PR link
+
+Check the CLA bot's comment and status with `gh pr view <url> --json comments,statusCheckRollup`.
+Follow the CLA instructions in `AGENTS.md` even when using a custom PR body. Report any
+missing signatures alongside the PR link. Never post the signing comment for the user.
+
 # PR Titles
 
 Prefer titles that front-load impact. Use type/scope only if the team finds it helpful.

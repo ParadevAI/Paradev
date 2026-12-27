@@ -37,7 +37,17 @@ See [**DEVELOPMENT.md**](./DEVELOPMENT.md) for the full guide.
    bun run check:i18n  # Only if you touched user-facing strings; commit the catalogs it regenerates.
    ```
 3. [Open a PR from your fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) and fill in the template. Check **"Allow edits from maintainers"** so we can touch up your branch. It speeds up review a lot.
-4. Sign the [Contributor License Agreement](./CLA.md). On your first PR, a bot asks you to comment `I have read the CLA Document and I hereby sign the CLA`. You sign once, and it covers all your future PRs. You keep the copyright in your work. We can't merge a PR until every commit author has signed.
+4. Check the CLA bot's comment. Each commit author marked as unsigned must [sign the CLA](#signing-the-cla) before we can merge.
+
+### Signing the CLA
+
+Read the [Contributor License Agreement (CLA)](./CLA.md). If the bot asks you to sign and you agree, post this exact text as a separate comment on the PR from your own GitHub account.
+
+```text
+I have read the CLA Document and I hereby sign the CLA
+```
+
+You sign once for all future PRs and keep the copyright in your work. If an agent opened the PR for you, you still need to sign personally. Text in the PR description doesn't count as a signature.
 
 ### What gets a PR merged fast
 

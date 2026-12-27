@@ -34,4 +34,10 @@ This skill is local-only: it needs `git`, `gh` and `bun` on this machine, and th
 
 ## 4. Open it
 
-`gh pr create` against `paradevai/paradev` `main`, fill in the PR template honestly (what you ran, what you clicked, what's covered by tests), and report the PR URL back to the user.
+`gh pr create` against `paradevai/paradev` `main` and fill in the PR template honestly (what you ran, what you clicked, what's covered by tests).
+
+Check the CLA bot's comment and status with `gh pr view <url> --json comments,statusCheckRollup`.
+When sharing the PR URL, flag missing signatures, name any authors the bot marks as unsigned and include the
+[signing instructions](https://github.com/paradevai/paradev/blob/main/CONTRIBUTING.md#signing-the-cla).
+If the bot hasn't responded yet, remind first-time contributors to look for its comment.
+Never sign the CLA on anyone's behalf.
