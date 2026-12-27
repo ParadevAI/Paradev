@@ -639,6 +639,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		return latest?.text ?? null;
 	};
 
+	const stagedRecoveries = new Set<string>();
 	const listSessions = (
 		input: ListSessionsCommandInput,
 	): ChatSessionListEntry[] => {
@@ -646,7 +647,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const rows = parsed.scopeId
 			? options.sessions.listByScope(parsed.scopeId)
 			: options.sessions.list();
-		return sessionsTitled(rows, parsed.query)
+		const visible = stagedRecoveries.size
+			? rows.filter((row) => !stagedRecoveries.has(row.sessionId))
+			: rows;
+		return sessionsTitled(visible, parsed.query)
 			.slice(0, parsed.limit)
 			.map((row) => {
 				const live = options.live.get(row.sessionId);
@@ -1045,59 +1049,67 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								running(row.sessionId),
 						);
 				if (shared()) return null;
-				const created = commands.createSession({
-					commandId: randomUUID(),
-					scopeId: workspaceId,
-					cwd,
-					harness,
-					agentConfigId: agentConfigId ?? null,
-					// A chat without a launch terminal occupies a desktop pane keyed by its own id.
-					terminalId: terminalId ?? row?.launchTerminalId ?? sessionId,
-					...sessionSelections(source.state),
-					...(nativeId
-						? {
-								resume: {
-									harnessSessionId: nativeId,
-									replacesSessionId: sessionId,
-									stageReplacement: true,
-								},
-							}
-						: {}),
-				});
-				const next = options.live.require(created.sessionId);
-				let accepted = false;
+				const replacementId = mintSessionId();
+				stagedRecoveries.add(replacementId);
 				try {
-					if (
-						!(await next.whenStarted()) ||
-						options.live.get(created.sessionId) !== next ||
-						next.state.status !== "idle" ||
-						next.busy ||
-						next.queuedCount ||
-						next.promptsSent ||
-						next.state.backgroundTasks?.length ||
-						next.state.usageLimit ||
-						next.agentConfigId !== agentConfigId
-					)
-						return null;
-					if (
-						!current() ||
-						(nativeId && next.state.harnessSessionId !== nativeId)
-					)
-						return null;
-					next.prompt(content, commandId);
-					accepted = true;
-					await closeChat(sessionId).catch(() => undefined);
-					return created.sessionId;
+					const created = commands.createSession({
+						sessionId: replacementId,
+						commandId: randomUUID(),
+						scopeId: workspaceId,
+						cwd,
+						harness,
+						agentConfigId: agentConfigId ?? null,
+						// A chat without a launch terminal occupies a desktop pane keyed by its own id.
+						terminalId: terminalId ?? row?.launchTerminalId ?? sessionId,
+						...sessionSelections(source.state),
+						...(nativeId
+							? {
+									resume: {
+										harnessSessionId: nativeId,
+										replacesSessionId: sessionId,
+										stageReplacement: true,
+									},
+								}
+							: {}),
+					});
+					if (created.sessionId !== replacementId) return null;
+					const next = options.live.require(replacementId);
+					try {
+						if (
+							!(await next.whenStarted()) ||
+							options.live.get(replacementId) !== next ||
+							next.state.status !== "idle" ||
+							next.busy ||
+							next.queuedCount ||
+							next.promptsSent ||
+							next.state.backgroundTasks?.length ||
+							next.state.usageLimit ||
+							next.agentConfigId !== agentConfigId
+						)
+							return null;
+						if (
+							!current() ||
+							(nativeId && next.state.harnessSessionId !== nativeId)
+						)
+							return null;
+						next.prompt(content, commandId);
+						stagedRecoveries.delete(replacementId);
+						await closeChat(sessionId).catch(() => undefined);
+						return replacementId;
+					} finally {
+						if (
+							stagedRecoveries.has(replacementId) &&
+							options.live.get(replacementId) === next &&
+							!next.busy &&
+							!next.queuedCount &&
+							!next.promptsSent &&
+							!next.state.backgroundTasks?.length
+						)
+							await discardFailedStart(replacementId);
+					}
 				} finally {
-					if (
-						!accepted &&
-						options.live.get(created.sessionId) === next &&
-						!next.busy &&
-						!next.queuedCount &&
-						!next.promptsSent &&
-						!next.state.backgroundTasks?.length
-					)
-						await discardFailedStart(created.sessionId);
+					if (stagedRecoveries.delete(replacementId))
+						options.journal.announce(replacementId);
 				}
 			});
 		},

@@ -120,10 +120,15 @@ test.each([
 			...input,
 			cwd: "/tmp/workspace",
 		});
-		const staged = runtime.commands
-			.listSessions({ scopeId: input.workspaceId })
+		const staged = runtime.sessions
+			.listByScope(input.workspaceId)
 			.find((row) => row.sessionId !== input.sessionId);
 		expect(staged?.launchTerminalId).toBe(input.sessionId);
+		const listedIds = () =>
+			runtime.commands
+				.listSessions({ scopeId: input.workspaceId })
+				.map((row) => row.sessionId);
+		expect(listedIds()).toEqual([input.sessionId]);
 		source.prompt([{ type: "text", text: "new" }], "second");
 		expect(await recovery).toBeNull();
 		expect(runtime.live.get(input.sessionId)).toBe(source);
@@ -133,9 +138,8 @@ test.each([
 				.filter((row) => row.live),
 		).toHaveLength(1);
 		expect(agents[1]?.prompted).toEqual([]);
-		expect(
-			runtime.commands.listSessions({ scopeId: input.workspaceId }),
-		).toHaveLength(1);
+		expect(listedIds()).toEqual([input.sessionId]);
+		expect(runtime.sessions.listByScope(input.workspaceId)).toHaveLength(1);
 	} finally {
 		await runtime.dispose();
 	}
