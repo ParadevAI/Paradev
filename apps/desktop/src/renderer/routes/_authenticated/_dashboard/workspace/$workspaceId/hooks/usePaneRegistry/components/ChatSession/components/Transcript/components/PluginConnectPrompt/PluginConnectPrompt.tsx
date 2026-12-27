@@ -31,10 +31,13 @@ export function PluginConnectPrompt(
 		call.request?.marketplace ?? installed?.marketplace,
 	);
 	if (access === "self" && !blocked) return <PluginConnectCard {...props} />;
+	const manifest = getPluginByName(plugin);
+	if (!call.request && !call.permission && !installed && !manifest)
+		return props.fallback;
 	if (access === "pending" || call.permission?.recovered) return null;
 	const displayName =
 		installed?.displayName ??
-		getPluginByName(plugin)?.interface.displayName ??
+		manifest?.interface.displayName ??
 		call.request?.connectorLabel ??
 		plugin;
 	return (
