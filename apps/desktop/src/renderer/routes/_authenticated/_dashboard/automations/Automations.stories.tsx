@@ -319,6 +319,30 @@ export const Team: Story = {
 	},
 };
 
+export const PromptHistoryListRetry: Story = {
+	args: { path: "/automations/digest?history=true" },
+	beforeEach: () => {
+		const list = apiTrpcClient.automation.versions.list;
+		const query = list.query;
+		let failed = false;
+		list.query = async (input) => {
+			if (failed) return query(input);
+			failed = true;
+			throw new Error("Connection lost");
+		};
+		return () => {
+			list.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		const retry = await sheet.findByRole("button", { name: "Try again" });
+		await expect(sheet.queryByText("No versions yet.")).not.toBeInTheDocument();
+		await userEvent.click(retry);
+		await sheet.findByRole("button", { name: /Sam Rivera/, pressed: true });
+	},
+};
+
 export const PinnedWorkspace: Story = {
 	args: { path: "/automations/docs" },
 	play: async ({ canvasElement }) => {
