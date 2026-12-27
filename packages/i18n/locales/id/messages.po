@@ -2109,8 +2109,8 @@ msgstr "Sekitar tiga minggu dari panggilan pertama hingga penawaran, diakhiri de
 msgid "About you"
 msgstr "Tentang Anda"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Tentu. Paradev tidak mem-proxy panggilan API apa pun. Anda memakai kunci API Anda sendiri langsung dengan penyedia AI mana pun yang Anda pilih. Artinya Anda punya kendali penuh atas biaya dan penggunaan."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Tentu. Anda memakai langganan atau kunci API sendiri di penyedia AI pilihan Anda, dan mereka menagih Anda secara langsung. Dengan begitu, Anda memegang kendali penuh atas biaya dan pemakaian."
 
 msgid "Accent"
 msgstr "Aksen"
@@ -2711,6 +2711,9 @@ msgstr "Agen yang berjalan saat Anda pergi"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agen memakai akun ini saat memanggil tool Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Agen memakai langganan dan kunci Anda sendiri, dan penyedia menagih Anda secara langsung. Panggilan dari akun “Lokal” langsung menuju penyedia Anda. Di komputer Anda sendiri, panggilan dari akun Claude Code, Codex, atau Antigravity “Terkelola” melewati router {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Agregat penggunaan agen dari seluruh developer di papan peringkat Paradev: token, biaya, penggunaan cache, dan model yang paling sering dipilih."
@@ -6670,6 +6673,9 @@ msgstr "Tidak dapat mengubah pemicu"
 
 msgid "Couldn't check"
 msgstr "Tidak bisa diperiksa"
+
+msgid "Couldn't check connected accounts."
+msgstr "Tidak dapat memeriksa akun yang terhubung."
 
 msgid "Couldn't check the move"
 msgstr "Tidak dapat memeriksa pemindahan"
@@ -14555,9 +14561,6 @@ msgstr "Belum ada workspace"
 msgid "No workspaces."
 msgstr "Tidak ada workspace."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Tidak. {companyName} tidak pernah menjadi proxy untuk panggilan model. Agen menggunakan langganan dan kunci Anda sendiri."
-
 msgid "No. Runs on machines you own"
 msgstr "Tidak. Berjalan di mesin milik Anda"
 
@@ -14922,8 +14925,8 @@ msgstr "Di halaman ini"
 msgid "On window change"
 msgstr "Saat jendela berubah"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Di mesin Anda. Repo, worktree, output terminal, dan sesi agen tetap lokal secara bawaan; sinkronisasi cloud hanya mencakup metadata akun dan organisasi. Paradev tidak mem-proxy panggilan API apa pun."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Di komputer Anda. Repositori, worktree, output terminal, dan sesi agen tetap lokal secara default; sinkronisasi cloud hanya mencakup metadata akun dan organisasi. Panggilan model menuju penyedia AI Anda, dan melewati router Paradev jika Anda memakai akun agen “Terkelola”."
 
 msgid "On-screen Keyboard"
 msgstr "Keyboard di Layar"
@@ -19105,6 +19108,9 @@ msgstr "Simpan Semua"
 msgid "Save and continue"
 msgstr "Simpan dan lanjutkan"
 
+msgid "Save and run"
+msgstr "Simpan dan jalankan"
+
 msgid "Save and send"
 msgstr "Simpan dan kirim"
 
@@ -19152,6 +19158,9 @@ msgstr "Simpan tampilan"
 
 msgid "Save without setup"
 msgstr "Simpan tanpa penyiapan"
+
+msgid "Save your changes before running this automation?"
+msgstr "Simpan perubahan sebelum menjalankan otomatisasi ini?"
 
 msgid "Saved"
 msgstr "Tersimpan"
@@ -24187,8 +24196,8 @@ msgstr "Gunakan Paradev di ponsel"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Gunakan Paradev di ponsel dengan Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Panggilan model langsung ke penyedia Anda."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Penyedia menagih Anda secara langsung."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Gunakan agen terbaik. Tanpa pernah terkunci."

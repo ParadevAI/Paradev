@@ -260,7 +260,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		return withLaunchSource(source, next);
 	});
 
-	const eventBus = new EventBus({ db, filesystem, gitWatcher });
+	const recovery = Promise.withResolvers<void>();
+	const eventBus = new EventBus({
+		db,
+		filesystem,
+		gitWatcher,
+		workspaceRecovery: recovery.promise,
+	});
 	eventBus.start();
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
@@ -489,7 +495,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	let disposed = false;
 
 	void (async () => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
+		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+			recovery.resolve();
+			return;
+		}
 		await runProjectBackfill({
 			db,
 			eventBus,
@@ -501,6 +510,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
 		});
+		recovery.resolve();
 		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
 			console.warn("[host-service] worktree path repair failed:", err);
 		});

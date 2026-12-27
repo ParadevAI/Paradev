@@ -2109,8 +2109,8 @@ msgstr "Около трёх недель от первого звонка до �
 msgid "About you"
 msgstr "О вас"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Конечно. Paradev не проксирует вызовы API. Вы используете свои собственные ключи API напрямую с любыми AI-провайдерами. Это значит полный контроль над расходами и потреблением."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Конечно. Вы используете собственные подписки или API-ключи у любых ИИ-провайдеров, и они выставляют счёт напрямую вам. Так вы полностью контролируете расходы и использование."
 
 msgid "Accent"
 msgstr "Акцент"
@@ -2711,6 +2711,9 @@ msgstr "Агенты, которые работают, пока вас нет"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Агенты используют этот аккаунт, когда вызывают инструменты Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Агенты используют ваши собственные подписки и ключи, а провайдер выставляет счёт напрямую вам. Вызовы от аккаунта с типом «Локальная» идут прямо к провайдеру. На вашем компьютере вызовы от аккаунта Claude Code, Codex или Antigravity с типом «Управляемый» проходят через маршрутизатор {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Совокупное использование агентов всеми разработчиками в лидерборде Paradev: токены, стоимость, использование кеша и модели, которые выбирают чаще всего."
@@ -6670,6 +6673,9 @@ msgstr "Не удалось изменить триггер"
 
 msgid "Couldn't check"
 msgstr "Не удалось проверить"
+
+msgid "Couldn't check connected accounts."
+msgstr "Не удалось проверить подключённые аккаунты."
 
 msgid "Couldn't check the move"
 msgstr "Не удалось проверить перенос"
@@ -14555,9 +14561,6 @@ msgstr "Рабочих областей пока нет"
 msgid "No workspaces."
 msgstr "Нет рабочих областей."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Нет. {companyName} никогда не проксирует вызовы моделей. Агенты используют ваши подписки и ключи."
-
 msgid "No. Runs on machines you own"
 msgstr "Нет. Работает на ваших собственных машинах"
 
@@ -14922,8 +14925,8 @@ msgstr "На этой странице"
 msgid "On window change"
 msgstr "При смене окна"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "На вашей машине. Репозитории, worktree, вывод терминала и сессии агентов по умолчанию остаются локальными; облачная синхронизация покрывает только метаданные аккаунта и организации. Paradev не проксирует вызовы API."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "На вашем компьютере. Репозитории, рабочие деревья, вывод терминала и сессии агентов по умолчанию остаются локальными; облачная синхронизация охватывает только метаданные аккаунта и организации. Вызовы моделей идут к вашему ИИ-провайдеру и проходят через маршрутизатор Paradev, если вы используете аккаунт агента с типом «Управляемый»."
 
 msgid "On-screen Keyboard"
 msgstr "Экранная клавиатура"
@@ -19105,6 +19108,9 @@ msgstr "Сохранить всё"
 msgid "Save and continue"
 msgstr "Сохранить и продолжить"
 
+msgid "Save and run"
+msgstr "Сохранить и запустить"
+
 msgid "Save and send"
 msgstr "Сохранить и отправить"
 
@@ -19152,6 +19158,9 @@ msgstr "Сохранить вид"
 
 msgid "Save without setup"
 msgstr "Сохранить без настройки"
+
+msgid "Save your changes before running this automation?"
+msgstr "Сохранить изменения перед запуском этой автоматизации?"
 
 msgid "Saved"
 msgstr "Сохранено"
@@ -24187,8 +24196,8 @@ msgstr "Используйте Paradev на телефоне"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Используйте Paradev на телефоне с Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Используйте тарифы агентов и API-ключи, которые у вас уже есть. Запросы к моделям идут напрямую к вашему провайдеру."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Используйте тарифы агентов и API-ключи, которые у вас уже есть. Провайдер выставляет счёт напрямую вам."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Используйте лучшего агента. Без привязки к одному."

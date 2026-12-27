@@ -61,6 +61,14 @@ function Automations({
 }
 const meta = {
 	component: Automations,
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Alerter />
+			</>
+		),
+	],
 	args: { path: "/automations/digest" },
 	beforeEach: ({ parameters }) => {
 		resetRows(parameters.empty);
@@ -508,6 +516,93 @@ export const PromptPreviewRetry: Story = {
 	},
 };
 
+export const RetryReadOnlyConnections: Story = {
+	args: { path: "/automations/team", failed: "integration.connectionStatus" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		const retry = canvas.getByRole("button", { name: "Try again" });
+		await expect(retry).toBeEnabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(retry).not.toBeInTheDocument());
+		await expect(canvas.getByRole("button", { name: "Sonnet" })).toBeDisabled();
+	},
+};
+
+export const RetryConnections: Story = {
+	beforeEach: () => {
+		const status = answers["integration.connectionStatus"];
+		answers["integration.connectionStatus"] = () => {
+			throw new Error("Connection lost");
+		};
+		const get = answers["automation.get"];
+		answers["automation.get"] = (input) => ({
+			...(get(input) as object),
+			triggers: [
+				{ id: "hook", connectionId: null, config: { kind: "webhook" } },
+				{
+					id: "trigger",
+					connectionId: "work",
+					config: {
+						kind: "slack",
+						event: "message_in_channel",
+						messageFilter: null,
+						actor: { mode: "any" },
+						channels: { mode: "list", ids: ["general"] },
+						completionReaction: "white_check_mark",
+					},
+				},
+			],
+		});
+		return () => {
+			answers["integration.connectionStatus"] = status;
+			answers["automation.get"] = get;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		await expect(
+			canvas.queryByText(/no longer connected/),
+		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Unknown account")).not.toBeInTheDocument();
+		await expect(
+			canvas.getByRole("button", { name: "Add Trigger" }),
+		).toBeEnabled();
+		await expect(
+			canvas.queryByText("Requires connection"),
+		).not.toBeInTheDocument();
+		await userEvent.click(await canvas.findByText(/^Review the last 24 hours/));
+		await userEvent.keyboard("Draft");
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled(),
+		);
+		await expect(
+			answers["automation.getPrompt"]({ id: "digest" }),
+		).toMatchObject({ prompt: expect.stringContaining("Draft") });
+		const update = apiTrpcClient.automation.update.mutate;
+		const calls = update.mock.calls.length;
+		await userEvent.click(
+			canvas.getAllByRole("button", { name: "Remove trigger" })[0],
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+		);
+		await expect(update).toHaveBeenCalledTimes(calls);
+		answers["integration.connectionStatus"] = () => ({});
+		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByText("Couldn't check connected accounts."),
+			).not.toBeInTheDocument(),
+		);
+		await canvas.findByText("Requires connection");
+	},
+};
+
 export const AddTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
@@ -548,14 +643,6 @@ const triage = { path: "/automations/sonnet" };
 
 export const RestorePrompt: Story = {
 	args: { path: "/automations/digest?history=true" },
-	decorators: [
-		(Story) => (
-			<>
-				<Story />
-				<Alerter />
-			</>
-		),
-	],
 	beforeEach: () => {
 		const versions = apiTrpcClient.automation.versions;
 		const getContent = versions.getContent.query;
@@ -605,16 +692,21 @@ export const AgentSelection: Story = {
 	},
 };
 
+async function editPrompt(canvasElement: HTMLElement) {
+	const canvas = within(canvasElement);
+	await canvas.findByRole("button", { name: "More actions" });
+	const prompt = await canvas.findByText(/^Review the last 24 hours/);
+	await userEvent.click(prompt);
+	await userEvent.keyboard("Draft");
+	await waitFor(() =>
+		expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+	);
+	return canvas;
+}
+
 export const UnsavedPrompt: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await canvas.findByRole("button", { name: "More actions" });
-		const prompt = await canvas.findByText(/^Review the last 24 hours/);
-		await userEvent.click(prompt);
-		await userEvent.keyboard("Draft");
-		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
-		);
+		const canvas = await editPrompt(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
 		const body = within(document.body);
 		await userEvent.click(
@@ -896,5 +988,111 @@ export const AgentChangedElsewhere: Story = {
 		);
 		await canvas.findByRole("button", { name: "Codex" });
 		await expect(update).toHaveBeenCalledTimes(calls);
+	},
+};
+
+export const CancelAndDiscardDraft: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = await editPrompt(canvasElement);
+		const body = within(document.body);
+		const back = canvas.getByRole("link", { name: "Automations" });
+		await userEvent.click(back);
+		await userEvent.click(await body.findByRole("button", { name: "Cancel" }));
+		await waitFor(() =>
+			expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		await expect(canvas.getByText(/Draft/)).toBeVisible();
+		await userEvent.click(back);
+		await userEvent.click(await body.findByRole("button", { name: "Discard" }));
+		await canvas.findByRole("button", { name: "New automation" });
+		await waitFor(() =>
+			expect(
+				within(document.body).queryByRole("dialog"),
+			).not.toBeInTheDocument(),
+		);
+		await userEvent.click(await canvas.findByText("Daily release digest"));
+		await canvas.findByText(/^Review the last 24 hours/);
+		await expect(canvas.queryByText(/Draft/)).not.toBeInTheDocument();
+	},
+};
+
+export const UnchangedTitle: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByText("Daily release digest", { selector: "p" }),
+		);
+		await userEvent.click(canvas.getByText("Instructions"));
+		await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+		await userEvent.click(canvas.getByRole("link", { name: "Automations" }));
+		await canvas.findByRole("button", { name: "New automation" });
+	},
+};
+
+export const SaveBeforeLeaving: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = await editPrompt(canvasElement);
+		await userEvent.click(canvas.getByRole("link", { name: "Automations" }));
+		const dialog = within(await within(document.body).findByRole("dialog"));
+		await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+		await canvas.findByRole("button", { name: "New automation" });
+		await waitFor(() =>
+			expect(
+				within(document.body).queryByRole("dialog"),
+			).not.toBeInTheDocument(),
+		);
+		await userEvent.click(await canvas.findByText("Daily release digest"));
+		await canvas.findByText(/Draft/);
+	},
+};
+
+export const SaveAndRun: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = await editPrompt(canvasElement);
+		const run = apiTrpcClient.automation.runNow.mutate;
+		run.mockClear();
+		await userEvent.click(canvas.getByRole("button", { name: "Run now" }));
+		const dialog = within(await within(document.body).findByRole("dialog"));
+		await expect(run).not.toHaveBeenCalled();
+		await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+		await waitFor(() =>
+			expect(
+				within(document.body).queryByRole("dialog"),
+			).not.toBeInTheDocument(),
+		);
+		await expect(run).not.toHaveBeenCalled();
+		await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
+		await userEvent.click(canvas.getByRole("button", { name: "Run now" }));
+		await userEvent.click(
+			await within(document.body).findByRole("button", {
+				name: "Save and run",
+			}),
+		);
+		await waitFor(() => expect(run).toHaveBeenCalledWith({ id: "digest" }));
+		await expect(
+			answers["automation.getPrompt"]({ id: "digest" }),
+		).toMatchObject({ prompt: expect.stringContaining("Draft") });
+	},
+};
+
+export const SaveBeforeRunFailed: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = await editPrompt(canvasElement);
+		const run = apiTrpcClient.automation.runNow.mutate;
+		run.mockClear();
+		apiTrpcClient.automation.update.mutate.mockRejectedValueOnce(
+			new Error("Save failed"),
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Run now" }));
+		const body = within(document.body);
+		await userEvent.click(
+			await body.findByRole("button", { name: "Save and run" }),
+		);
+		await waitFor(() =>
+			expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		await expect(run).not.toHaveBeenCalled();
+		await expect(canvas.getByText(/Draft/)).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
 	},
 };

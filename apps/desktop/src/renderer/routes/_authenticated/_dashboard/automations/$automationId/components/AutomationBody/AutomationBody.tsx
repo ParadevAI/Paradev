@@ -100,9 +100,33 @@ export function AutomationBody({
 		}
 	};
 
+	const {
+		accounts,
+		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
+		retry: retryConnections,
+	} = useProviderConnections(automation.organizationId);
+	const knownConnectionIds = useMemo(
+		() =>
+			connectionsPending || connectionsUnavailable
+				? undefined
+				: Object.values(accounts).flatMap((list) =>
+						(list ?? []).map((account) => account.id),
+					),
+		[accounts, connectionsPending, connectionsUnavailable],
+	);
+
 	const updateMutation = useMutation({
 		mutationFn: async (patch: Partial<AutomationDraft>) => {
 			const id = automation.id;
+			if (
+				patch.triggers &&
+				!knownConnectionIds &&
+				(automation.triggers.some((trigger) => trigger.connectionId) ||
+					patch.triggers.some((trigger) => trigger.connectionId))
+			) {
+				throw new Error(t({ message: "Couldn't check connected accounts." }));
+			}
 			if (patch.model !== undefined && selectionBase) {
 				const latest = await utils.automation.get.fetch(
 					{ id },
@@ -185,19 +209,6 @@ export function AutomationBody({
 				})),
 		}),
 		[automation, awaitingIds],
-	);
-
-	const { accounts, isPending: connectionsPending } = useProviderConnections(
-		automation.organizationId,
-	);
-	const knownConnectionIds = useMemo(
-		() =>
-			connectionsPending
-				? undefined
-				: Object.values(accounts).flatMap((list) =>
-						(list ?? []).map((account) => account.id),
-					),
-		[accounts, connectionsPending],
 	);
 
 	const {
@@ -301,7 +312,8 @@ export function AutomationBody({
 							editable={!readOnly}
 							onBlur={(next) => {
 								if (readOnly) return;
-								edit({ name: next.trim() || automation.name });
+								const name = next.trim() || automation.name;
+								if (name !== draft.name) edit({ name });
 							}}
 							placeholder={t({
 								message: "Automation title",
@@ -438,6 +450,14 @@ export function AutomationBody({
 					)}
 
 					<div className="mt-7 flex flex-col">
+						{tab === "settings" && connectionsUnavailable && (
+							<output className="flex items-center gap-2 text-xs text-muted-foreground">
+								<Trans>Couldn't check connected accounts.</Trans>
+								<Button variant="outline" size="sm" onClick={retryConnections}>
+									<Trans>Try again</Trans>
+								</Button>
+							</output>
+						)}
 						{tab === "settings" ? (
 							<fieldset disabled={readOnly} className="contents">
 								{awaitingIds && (

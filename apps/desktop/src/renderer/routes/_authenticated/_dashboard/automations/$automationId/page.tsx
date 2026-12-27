@@ -270,11 +270,7 @@ function AutomationDetailPage() {
 									onDeleted: () => navigate({ to: "/automations" }),
 								})
 							}
-							onRunNow={() =>
-								gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-									runNowMutation.mutate(),
-								)
-							}
+							onRunNow={() => runNowMutation.mutate()}
 							onOpenHistory={() => setHistoryOpen(true)}
 							archiveDisabled={archivePending}
 							runNowDisabled={runNowMutation.isPending}

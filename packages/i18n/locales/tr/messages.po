@@ -2109,8 +2109,8 @@ msgstr "İlk görüşmeden teklife yaklaşık üç hafta sürer ve ücretli bir 
 msgid "About you"
 msgstr "Hakkınızda"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Kesinlikle. Paradev hiçbir API çağrısını vekil olarak iletmez. Seçtiğiniz AI sağlayıcılarıyla doğrudan kendi API anahtarlarınızı kullanırsınız. Böylece maliyet ve kullanım üzerinde tam denetime sahip olursunuz."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Elbette. Seçtiğiniz yapay zekâ sağlayıcılarında kendi aboneliklerinizi veya API anahtarlarınızı kullanırsınız ve onlar sizi doğrudan faturalandırır. Böylece maliyetler ve kullanım tamamen sizin kontrolünüzdedir."
 
 msgid "Accent"
 msgstr "Vurgu"
@@ -2711,6 +2711,9 @@ msgstr "Siz yokken çalışan ajanlar"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Ajanlar Linear araçlarını çağırırken bu hesabı kullanır."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Ajanlar kendi aboneliklerinizi ve anahtarlarınızı kullanır; sağlayıcınız sizi doğrudan faturalandırır. “Yerel” bir hesabın çağrıları doğrudan sağlayıcınıza gider. Kendi makinenizde, “Yönetilen” bir Claude Code, Codex veya Antigravity hesabının çağrıları {companyName} yönlendiricisinden geçer."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev liderlik tablosundaki tüm geliştiricilerin toplam ajan kullanımı: token, maliyet, önbellek kullanımı ve en sık tercih edilen modeller."
@@ -6670,6 +6673,9 @@ msgstr "Tetikleyici değiştirilemedi"
 
 msgid "Couldn't check"
 msgstr "Kontrol edilemedi"
+
+msgid "Couldn't check connected accounts."
+msgstr "Bağlı hesaplar kontrol edilemedi."
 
 msgid "Couldn't check the move"
 msgstr "Taşıma kontrol edilemedi"
@@ -14555,9 +14561,6 @@ msgstr "Henüz çalışma alanı yok"
 msgid "No workspaces."
 msgstr "Çalışma alanı yok."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Hayır. {companyName}, model çağrıları için asla proxy görevi görmez. Ajanlar kendi aboneliklerinizi ve anahtarlarınızı kullanır."
-
 msgid "No. Runs on machines you own"
 msgstr "Hayır. Kendi makinelerinizde çalışır"
 
@@ -14922,8 +14925,8 @@ msgstr "Bu sayfada"
 msgid "On window change"
 msgstr "Pencere değiştiğinde"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Sizin makinenizde. Depolar, worktree'ler, terminal çıktısı ve ajan oturumları varsayılan olarak yerelde kalır; bulut eşitlemesi yalnızca hesap ve kuruluş meta verilerini kapsar. Paradev hiçbir API çağrısını vekil olarak iletmez."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Makinenizde. Depolar, worktree’ler, terminal çıktısı ve ajan oturumları varsayılan olarak yerelde kalır; bulut eşitlemesi yalnızca hesap ve kuruluş meta verilerini kapsar. Model çağrıları yapay zekâ sağlayıcınıza gider ve “Yönetilen” bir ajan hesabı kullanıyorsanız Paradev yönlendiricisinden geçer."
 
 msgid "On-screen Keyboard"
 msgstr "Ekran Klavyesi"
@@ -19105,6 +19108,9 @@ msgstr "Tümünü kaydet"
 msgid "Save and continue"
 msgstr "Kaydet ve devam et"
 
+msgid "Save and run"
+msgstr "Kaydet ve çalıştır"
+
 msgid "Save and send"
 msgstr "Kaydet ve gönder"
 
@@ -19152,6 +19158,9 @@ msgstr "Görünümü kaydet"
 
 msgid "Save without setup"
 msgstr "Kurulum olmadan kaydet"
+
+msgid "Save your changes before running this automation?"
+msgstr "Bu otomasyonu çalıştırmadan önce değişiklikler kaydedilsin mi?"
 
 msgid "Saved"
 msgstr "Kaydedildi"
@@ -24187,8 +24196,8 @@ msgstr "Paradev’i mobilde kullanın"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Pro ile Paradev’i telefonunuzda kullanın."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Elinizdeki ajan planlarını ve API anahtarlarını kullanın. Model çağrıları doğrudan sağlayıcınıza gider."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Elinizdeki ajan planlarını ve API anahtarlarını kullanın. Sağlayıcınız sizi doğrudan faturalandırır."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "En iyi ajanı kullanın. Hiçbirine bağımlı kalmayın."
