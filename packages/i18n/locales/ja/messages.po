@@ -3495,6 +3495,9 @@ msgstr "承認を求める"
 msgid "Ask for this to be removed"
 msgstr "削除を依頼"
 
+msgid "Ask the agent to link the missing account."
+msgstr "未連携のアカウントを連携するようエージェントに依頼してください。"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "エージェントに依頼、@でファイルを指定、/コマンドを実行"
 
@@ -17687,6 +17690,9 @@ msgstr "{name} を再接続"
 
 msgid "Reconnect Google"
 msgstr "Googleを再接続"
+
+msgid "Reconnect in ChatGPT"
+msgstr "ChatGPT で再接続"
 
 msgid "Reconnect Linear"
 msgstr "Linearを再接続"

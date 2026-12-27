@@ -3495,6 +3495,9 @@ msgstr "Um Freigabe bitten"
 msgid "Ask for this to be removed"
 msgstr "Entfernung anfragen"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Bitte den Agenten, das fehlende Konto zu verknüpfen."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Frag den Agenten, @erwähne Dateien, nutze /Befehle"
 
@@ -17687,6 +17690,9 @@ msgstr "{name} neu verbinden"
 
 msgid "Reconnect Google"
 msgstr "Google neu verbinden"
+
+msgid "Reconnect in ChatGPT"
+msgstr "In ChatGPT erneut verbinden"
 
 msgid "Reconnect Linear"
 msgstr "Linear neu verbinden"

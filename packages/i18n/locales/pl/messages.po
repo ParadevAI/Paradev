@@ -3495,6 +3495,9 @@ msgstr "Proś o zatwierdzenie"
 msgid "Ask for this to be removed"
 msgstr "Poproś o usunięcie"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Poproś agenta o połączenie brakującego konta."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zapytaj agenta, @wspomnij pliki, użyj /poleceń"
 
@@ -17687,6 +17690,9 @@ msgstr "Połącz ponownie {name}"
 
 msgid "Reconnect Google"
 msgstr "Połącz Google ponownie"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Połącz ponownie w ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Połącz Linear ponownie"

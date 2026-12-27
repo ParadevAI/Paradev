@@ -7,11 +7,12 @@ import type {
 	ToolContent,
 } from "@superset/chat/protocol";
 import {
+	type AcpToolState,
 	compactionText,
 	mapToolBody,
-	mcpServerOf,
 	messageText,
 	planEntryItems,
+	resolveAcpTool,
 	toolCallSettled,
 	toolKind,
 	toolStatus,
@@ -88,7 +89,7 @@ export class SessionStream {
 			from?: "parent";
 		}
 	>();
-	private readonly toolCalls = new Map<string, ToolCall>();
+	private readonly toolCalls = new Map<string, AcpToolState>();
 	private readonly planItems = new Map<string, number>();
 	private readonly compactions = new Map<
 		string,
@@ -102,11 +103,11 @@ export class SessionStream {
 	}
 
 	toolCall(toolCallId: string): ToolCall | undefined {
-		return this.toolCalls.get(this.toolItemId(toolCallId));
+		return this.toolCalls.get(this.toolItemId(toolCallId))?.call;
 	}
 
-	allToolCalls(): IterableIterator<ToolCall> {
-		return this.toolCalls.values();
+	*allToolCalls(): IterableIterator<ToolCall> {
+		for (const state of this.toolCalls.values()) yield state.call;
 	}
 
 	openKind(): TextKind | null {
@@ -435,7 +436,8 @@ export class SessionStream {
 		this.flush();
 		const update = parsed.data;
 		const id = this.toolItemId(update.toolCallId);
-		const prior = this.toolCalls.get(id);
+		const previous = this.toolCalls.get(id);
+		const prior = previous?.call;
 		const body =
 			update.content === undefined
 				? null
@@ -452,10 +454,9 @@ export class SessionStream {
 				: withoutImageData(update.rawInput);
 		const rawOutput =
 			update.rawOutput === undefined
-				? prior?.rawOutput
+				? (previous?.codexMcp?.output ?? prior?.rawOutput)
 				: withoutImageData(update.rawOutput);
 		const claudeCode = update._meta?.claudeCode;
-		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer, update.name);
 		const item: ToolCall = {
 			id,
 			kind: "tool_call",
@@ -486,11 +487,11 @@ export class SessionStream {
 					: {}),
 			...(rawInput !== undefined ? { rawInput } : {}),
 			...(rawOutput !== undefined ? { rawOutput } : {}),
-			...(mcpServer ? { mcpServer } : {}),
 		};
-		this.toolCalls.set(id, item);
-		this.emit(item, turnId);
-		return item;
+		const state = resolveAcpTool(update, item, previous);
+		this.toolCalls.set(id, state);
+		this.emit(state.call, turnId);
+		return state.call;
 	}
 
 	private handleToolCallContentChunk(raw: unknown, turnId: string): void {
@@ -499,7 +500,8 @@ export class SessionStream {
 		this.flush();
 		const { toolCallId, content } = parsed.data;
 		const id = this.toolItemId(toolCallId);
-		const prior = this.toolCalls.get(id);
+		const previous = this.toolCalls.get(id);
+		const prior = previous?.call;
 		const body = this.toolBody([content], toolCallId);
 		const attachments = [...(prior?.attachments ?? []), ...body.attachments];
 		const item: ToolCall = {
@@ -523,7 +525,7 @@ export class SessionStream {
 			...(prior?.rawOutput !== undefined ? { rawOutput: prior.rawOutput } : {}),
 			...(prior?.mcpServer ? { mcpServer: prior.mcpServer } : {}),
 		};
-		this.toolCalls.set(id, item);
+		this.toolCalls.set(id, { ...previous, call: item });
 		this.emit(item, turnId);
 	}
 

@@ -5,6 +5,7 @@ import {
 import type { Cursor } from "../../protocol/cursor";
 import type { SessionState, Turn } from "../../protocol/envelope";
 import type { Item, ToolCall, ToolContent } from "../../protocol/items";
+import { normalizeStoredItem } from "../mcpTool/mcpTool";
 import {
 	emptySnapshot,
 	type SessionSnapshot,
@@ -66,7 +67,12 @@ export function snapshotFromOutline(outline: SessionOutline): SessionSnapshot {
 		...emptySnapshot(),
 		session: outline.session,
 		turns: new Map(outline.turns.map((turn) => [turn.id, turn])),
-		items: new Map(outline.items.map((stored) => [stored.item.id, stored])),
+		items: new Map(
+			outline.items.map((stored) => [
+				stored.item.id,
+				normalizeStoredItem(stored, outline.session?.harness),
+			]),
+		),
 		cursor: outline.cursor,
 	};
 }
@@ -80,7 +86,10 @@ export function withItemBodies(
 		const current = snapshot.items.get(body.item.id);
 		if (!current || !hasOmittedBody(current.item)) continue;
 		items ??= new Map(snapshot.items);
-		items.set(body.item.id, body);
+		items.set(
+			body.item.id,
+			normalizeStoredItem(body, snapshot.session?.harness),
+		);
 	}
 	return items ? { ...snapshot, items } : snapshot;
 }

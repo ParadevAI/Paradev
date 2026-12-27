@@ -3489,6 +3489,9 @@ msgstr "Запитувати схвалення"
 msgid "Ask for this to be removed"
 msgstr "Попросити видалити це"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Попросіть агента прив’язати відсутній обліковий запис."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Запитайте агента, @згадайте файли, запускайте /команди"
 
@@ -17681,6 +17684,9 @@ msgstr "Повторно підключити {name}"
 
 msgid "Reconnect Google"
 msgstr "Повторно підключити Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Повторно підключити в ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Повторно підключити Linear"

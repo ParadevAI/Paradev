@@ -1,10 +1,13 @@
-import { isContinuePrompt, type SessionSnapshot } from "@superset/chat/core";
+import {
+	isContinuePrompt,
+	mcpServerOf,
+	type SessionSnapshot,
+} from "@superset/chat/core";
 import type { ToolCall, UserMessage } from "@superset/chat/protocol";
 import {
 	type MissingPermission,
 	readMissingPermission,
 } from "@superset/shared/plugins/missing-permission";
-import { mcpToolOf } from "../mcpToolOf";
 
 export interface PluginPermissionFailure extends MissingPermission {
 	/** The MCP server the agent called: the plugin comes from here, never from the result's text. */
@@ -86,11 +89,11 @@ export function pluginPermissionFailures({
 			turnId,
 			Math.min(firstTool.get(turnId) ?? Infinity, call.startedAtMs),
 		);
-		const called = mcpToolOf(call);
+		const called = mcpServerOf(call);
 		const tool = call.status === "running" ? null : called;
 		const missing = tool && missingPermissionOf(call);
 		const endedAt = call.completedAtMs ?? call.startedAtMs;
-		const serverTool = [called?.server, called?.tool].join("|");
+		const serverTool = [called?.name, called?.tool].join("|");
 		if (called) {
 			lastStarted.set(
 				serverTool,
@@ -107,7 +110,7 @@ export function pluginPermissionFailures({
 
 		const key = [
 			turnId,
-			tool.server,
+			tool.name,
 			missing.connectionId,
 			missing.grantedAt,
 		].join("|");
@@ -122,7 +125,7 @@ export function pluginPermissionFailures({
 		}
 		const failure = {
 			...missing,
-			server: tool.server,
+			server: tool.name,
 			refused: false,
 			recovered: false,
 			resumed: false,

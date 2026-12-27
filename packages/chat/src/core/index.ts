@@ -8,6 +8,14 @@ export * from "./harness/harness";
 export * from "./markdown/chatImagePath";
 export * from "./markdown/fenceState";
 export * from "./markdown/splitBlocks";
+export {
+	codexMcpCall,
+	codexMcpServer,
+	isCodexMcpTitle,
+	mcpServerFromName,
+	mcpServerOf,
+	normalizeMcpCall,
+} from "./mcpTool/mcpTool";
 export * from "./outbox/outbox";
 export * from "./outline";
 export * from "./pastedText/pastedText";

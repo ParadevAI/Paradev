@@ -3495,6 +3495,9 @@ msgstr "Onay iste"
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Ajandan eksik hesabı bağlamasını isteyin."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
 
@@ -17687,6 +17690,9 @@ msgstr "{name} hesabını yeniden bağla"
 
 msgid "Reconnect Google"
 msgstr "Google'a yeniden bağlan"
+
+msgid "Reconnect in ChatGPT"
+msgstr "ChatGPT’de yeniden bağlan"
 
 msgid "Reconnect Linear"
 msgstr "Linear'a yeniden bağlan"

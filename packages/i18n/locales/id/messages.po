@@ -3495,6 +3495,9 @@ msgstr "Minta persetujuan"
 msgid "Ask for this to be removed"
 msgstr "Minta ini dihapus"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Minta agen menautkan akun yang belum terhubung."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Tanya agen, @sebut berkas, jalankan /perintah"
 
@@ -17687,6 +17690,9 @@ msgstr "Hubungkan ulang {name}"
 
 msgid "Reconnect Google"
 msgstr "Hubungkan ulang Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Hubungkan kembali di ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Hubungkan ulang Linear"

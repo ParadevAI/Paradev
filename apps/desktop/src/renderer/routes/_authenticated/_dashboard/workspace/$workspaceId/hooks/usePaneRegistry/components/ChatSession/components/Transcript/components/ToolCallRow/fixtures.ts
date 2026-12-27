@@ -1,4 +1,9 @@
-import type { SessionSnapshot } from "@superset/chat/core";
+import {
+	emptySnapshot,
+	reduceMany,
+	type SessionSnapshot,
+	storedEnvelopes,
+} from "@superset/chat/core";
 import type { Item, ToolCall, ToolContent } from "@superset/chat/protocol";
 
 export const STORY_NOW_MS = Date.UTC(2026, 11, 4, 20, 0, 0);
@@ -242,6 +247,18 @@ export const TOOLS = {
 		mcpServer: { name: "linear", tool: "create_issue" },
 		content: [{ type: "text", text: "Created issue ENG-1042." }],
 	}),
+	codexAppFailed: toolCall({
+		id: "tool-codex-app-failed",
+		title: "codex_apps: stripe.list_available_accounts_or_orgs",
+		toolKind: "other",
+		toolName: "codex_apps/stripe.list_available_accounts_or_orgs",
+		mcpServer: {
+			name: "codex_apps",
+			tool: "stripe.list_available_accounts_or_orgs",
+		},
+		status: "failed",
+		content: [{ type: "text", text: "Could not load Stripe accounts." }],
+	}),
 	pluginPdevHyphenated: toolCall({
 		id: "tool-plugin-pdev-hyphenated",
 		title: "mcp__google_calendar__list_events",
@@ -269,6 +286,65 @@ export const TOOLS = {
 		],
 	}),
 } satisfies Record<string, ToolCall>;
+
+export const reconnectApp: ToolCall = {
+	...TOOLS.codexAppFailed,
+	rawOutput: {
+		_meta: {
+			_codex_apps: {
+				connector_auth_failure: {
+					is_auth_failure: true,
+					auth_reason: "reauthentication_required",
+					connector_id: "asdk_app_00000000000000000000000000000000",
+					install_url:
+						"https://chatgpt.com/plugins/plugin_asdk_app_00000000000000000000000000000000",
+				},
+			},
+		},
+	},
+};
+
+export const unlinkedAccount = toolCall({
+	id: "unlinked",
+	title: "superhuman: get_thread",
+	toolName: "superhuman/get_thread",
+	toolKind: "other",
+	mcpServer: { name: "superhuman", tool: "get_thread" },
+	status: "failed",
+	content: [{ type: "text", text: '{"error":"account_not_linked"}' }],
+});
+
+export function replayPluginCall(
+	server: string,
+	tool: string,
+	title: string,
+	result: unknown,
+) {
+	const item = toolCall({
+		title,
+		toolKind: "execute",
+		toolName: "execute",
+		status: "failed",
+		id: title,
+		rawInput: { server, tool, arguments: {} },
+		rawOutput: { result, error: null },
+		content: [],
+	});
+	const snapshot = reduceMany(
+		emptySnapshot(),
+		storedEnvelopes("chat", "epoch", [
+			{
+				seq: 1,
+				event: {
+					type: "session",
+					session: { harness: "codex-acp", status: "idle" },
+				},
+			},
+			{ seq: 2, event: { type: "item", turnId: "turn", item } },
+		]),
+	);
+	return snapshot.items.get(item.id)?.item as ToolCall;
+}
 
 export const subagentCall = (overrides: Partial<ToolCall> = {}): ToolCall =>
 	toolCall({

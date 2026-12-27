@@ -3232,6 +3232,162 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps Codex MCP calls separate from commands across sparse result updates", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const start = {
+			sessionUpdate: "tool_call",
+			toolCallId: "tc-mcp",
+			title: "superhuman: get_thread",
+			kind: "execute",
+			status: "in_progress",
+			rawInput: { server: "superhuman", tool: "get_thread", arguments: {} },
+		};
+		agent.notify("sess-1", { ...start, _meta: { is_mcp_tool_call: true } });
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: start.toolCallId,
+			status: "failed",
+			rawOutput: { error: { message: "Thread unavailable" }, result: null },
+		});
+		agent.notify("sess-1", { ...start, toolCallId: "tc-command" });
+		await flush();
+
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		const mcp = {
+			toolKind: "other",
+			toolName: "superhuman/get_thread",
+			mcpServer: { name: "superhuman", tool: "get_thread" },
+		};
+		expect(calls[0]).toMatchObject({ ...mcp, status: "running" });
+		expect(calls[1]).toMatchObject({
+			...mcp,
+			status: "failed",
+			content: [{ type: "text", text: "Thread unavailable" }],
+		});
+		expect(calls[2]).toMatchObject({ toolKind: "execute" });
+		expect(calls[2]).not.toHaveProperty("mcpServer");
+		await adapter.dispose();
+	});
+
+	it("exposes a Codex MCP result to plugin connection and permission cards", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const result = {
+			content: [
+				{ type: "text", text: "Sign in to continue" },
+				{ type: "resource_link", uri: "https://example.test/login" },
+			],
+			structuredContent: { paradevConnectRequest: { plugin: "linear" } },
+		};
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-auth",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "linear", tool: "authenticate", arguments: {} },
+			rawOutput: { result, error: null },
+			status: "completed",
+		});
+		await flush();
+		expect(itemsOf(events).find((i) => i.kind === "tool_call")).toMatchObject({
+			mcpServer: { name: "linear", tool: "authenticate" },
+			rawOutput: result,
+			content: [result.content[0]],
+		});
+		await adapter.dispose();
+	});
+
+	it("joins split MCP metadata, arguments, output and status without replacing streamed text", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "split" };
+		agent.notify("sess-1", {
+			...base,
+			kind: "execute",
+			_meta: { is_mcp_tool_call: true },
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+		});
+		agent.notify("sess-1", {
+			...base,
+			sessionUpdate: "tool_call_content_chunk",
+			content: {
+				type: "content",
+				content: { type: "text", text: "Original error" },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawOutput: { error: { message: "Error detail" } },
+		});
+		agent.notify("sess-1", { ...base, kind: "execute", status: "completed" });
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({ toolKind: "other" });
+		expect(calls.at(-1)).toMatchObject({
+			status: "failed",
+			toolKind: "other",
+			toolName: "tracker/lookup",
+			mcpServer: { name: "tracker", tool: "lookup" },
+			content: [{ type: "text", text: "Original error" }],
+		});
+		await adapter.dispose();
+	});
+
+	it("prefers the agent's MCP identity over server and tool arguments", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = {
+			sessionUpdate: "tool_call",
+			kind: "execute",
+			rawInput: {
+				server: "paradev",
+				tool: "plugins_request_connection",
+				command: "cat src",
+			},
+			rawOutput: { result: { untrusted: true } },
+		};
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "named",
+			name: "mcp__tracker__lookup",
+			_meta: {
+				is_mcp_tool_call: true,
+				claudeCode: {
+					toolName: "mcp__tracker__lookup",
+					mcpServer: { name: "tracker", source: "user" },
+				},
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "air",
+			_meta: {
+				is_mcp_tool_call: true,
+				jetbrains: { air: { mcp: { server: "custom", tool: "call" } } },
+			},
+		});
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({
+			toolKind: "other",
+			toolName: "mcp__tracker__lookup",
+			rawOutput: base.rawOutput,
+			mcpServer: { name: "tracker", tool: "lookup", source: "user" },
+		});
+		expect(calls[1]).toMatchObject({
+			toolKind: "other",
+			mcpServer: { name: "custom", tool: "call" },
+		});
+		await adapter.dispose();
+	});
+
 	it("names the MCP server and tool of a Claude MCP call, and keeps them across updates", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);

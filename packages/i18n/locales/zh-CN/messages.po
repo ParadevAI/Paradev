@@ -3495,6 +3495,9 @@ msgstr "请求批准"
 msgid "Ask for this to be removed"
 msgstr "请求移除"
 
+msgid "Ask the agent to link the missing account."
+msgstr "请让智能体关联缺少的账号。"
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向智能体提问，用 @ 提及文件，运行 /命令"
 
@@ -17687,6 +17690,9 @@ msgstr "重新连接 {name}"
 
 msgid "Reconnect Google"
 msgstr "重新连接Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "在 ChatGPT 中重新连接"
 
 msgid "Reconnect Linear"
 msgstr "重新连接Linear"

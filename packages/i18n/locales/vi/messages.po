@@ -3495,6 +3495,9 @@ msgstr "Yêu cầu phê duyệt"
 msgid "Ask for this to be removed"
 msgstr "Yêu cầu xóa phần này"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Yêu cầu tác nhân liên kết tài khoản còn thiếu."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Hỏi tác nhân, @nhắc đến tệp, chạy /lệnh"
 
@@ -17687,6 +17690,9 @@ msgstr "Kết nối lại {name}"
 
 msgid "Reconnect Google"
 msgstr "Kết nối lại Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Kết nối lại trong ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Kết nối lại Linear"

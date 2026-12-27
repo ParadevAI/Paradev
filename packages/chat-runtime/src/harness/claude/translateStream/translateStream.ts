@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { normalizeMcpCall } from "@superset/chat/core";
 import type {
 	AgentMessage,
 	Notice,
@@ -512,9 +513,10 @@ export class ClaudeTranslator {
 		item: AgentMessage | Reasoning | ToolCall | Notice,
 		parentItemId?: string,
 	): AdapterEvent {
+		const mapped = item.kind === "tool_call" ? normalizeMcpCall(item) : item;
 		return {
 			kind: "item",
-			item: parentItemId ? { ...item, parentItemId } : item,
+			item: parentItemId ? { ...mapped, parentItemId } : mapped,
 			turnId: this.turnId ?? "unattributed",
 		};
 	}

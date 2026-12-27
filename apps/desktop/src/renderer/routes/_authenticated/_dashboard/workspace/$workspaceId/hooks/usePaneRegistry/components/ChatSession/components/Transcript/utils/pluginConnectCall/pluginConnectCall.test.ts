@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ToolCall } from "@superset/chat/protocol";
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import { pluginConnectCall } from "./pluginConnectCall";
+import { pluginConnectCall, pluginRecovery } from "./pluginConnectCall";
 
 const CONNECT_URL =
 	"https://api.paradev.test/api/connectors/neon_mcp/connect?method=oauth2";
@@ -29,6 +29,94 @@ function claudeAuthenticateCall(overrides: Partial<ToolCall> = {}): ToolCall {
 		...overrides,
 	};
 }
+
+describe("pluginRecovery", () => {
+	const call = claudeAuthenticateCall({
+		toolName: "mcp__mail__search",
+		content: [],
+		rawOutput: undefined,
+	});
+	const connector = "asdk_app_0123456789abcdef0123456789abcdef";
+	const url = `https://chatgpt.com/plugins/plugin_${connector}`;
+	const auth = {
+		is_auth_failure: true,
+		auth_reason: "reauthentication_required",
+		connector_id: connector,
+		install_url: url,
+	};
+	const app = (changes: Record<string, unknown> = {}): ToolCall => ({
+		...call,
+		toolName: "codex_apps/mail.search",
+		mcpServer: { name: "codex_apps", tool: "mail.search" },
+		rawOutput: {
+			_meta: {
+				_codex_apps: {
+					connector_auth_failure: { ...auth, ...changes },
+				},
+			},
+		},
+	});
+
+	test("only links a matching ChatGPT connector with an explicit reauthentication request", () => {
+		expect(pluginRecovery(app())).toEqual({ kind: "chatgpt", url });
+		for (const changes of [
+			{ install_url: "https://example.com" },
+			{ install_url: `${url}?next=elsewhere` },
+			{ connector_id: connector.replace("0", "a") },
+			{
+				connector_id: "../",
+				install_url: "https://chatgpt.com/plugins/plugin_../",
+			},
+			{ auth_reason: "disabled_by_admin" },
+			{ is_auth_failure: false },
+		])
+			expect(pluginRecovery(app(changes))).toBeNull();
+		expect(pluginRecovery({ ...call, rawOutput: app().rawOutput })).toBeNull();
+	});
+
+	test("recognizes an unlinked account in structured content or one JSON block", () => {
+		const failure = { error: "account_not_linked" };
+		const rawOutput = { structuredContent: failure };
+		const content = [{ type: "text" as const, text: JSON.stringify(failure) }];
+		expect(pluginRecovery({ ...call, rawOutput })).toEqual({
+			kind: "account_not_linked",
+		});
+		expect(pluginRecovery({ ...call, content })).toEqual({
+			kind: "account_not_linked",
+		});
+		expect(
+			pluginRecovery({ ...call, content: [...content, ...content] }),
+		).toBeNull();
+		expect(pluginRecovery({ ...call, content, toolName: "Bash" })).toBeNull();
+		expect(
+			pluginRecovery({ ...call, content, status: "completed" }),
+		).toBeNull();
+	});
+
+	test("uses the installed plugin only for a proxy auth error", () => {
+		const result = (source: string) => ({
+			_meta: { "sh.superset/error": { source, code: "needs_auth" } },
+		});
+		const failure = { ...call, rawOutput: result("auth") };
+		expect(pluginRecovery(failure, "mail")).toEqual({
+			kind: "settings",
+			plugin: "mail",
+		});
+		expect(pluginRecovery(failure)).toBeNull();
+		expect(
+			pluginRecovery({ ...call, rawOutput: result("vendor") }, "mail"),
+		).toBeNull();
+		expect(
+			pluginRecovery({ ...app(), rawOutput: result("auth") }, "mail"),
+		).toBeNull();
+		expect(
+			pluginRecovery(
+				claudeAuthenticateCall({ rawOutput: result("auth") }),
+				"neon",
+			),
+		).toBeNull();
+	});
+});
 
 describe("pluginConnectCall", () => {
 	test("finds the plugin from a Claude Code tool name", () => {
@@ -126,4 +214,14 @@ describe("pluginConnectCall", () => {
 			pluginConnectCall(claudeAuthenticateCall({ toolName: "Bash" })),
 		).toBeNull();
 	});
+});
+
+test("a Codex app namespace cannot request a Paradev plugin connection", () => {
+	expect(
+		pluginConnectCall(
+			claudeAuthenticateCall({
+				mcpServer: { name: "codex_apps", tool: "neon.authenticate" },
+			}),
+		),
+	).toBeNull();
 });

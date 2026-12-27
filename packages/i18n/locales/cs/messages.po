@@ -3495,6 +3495,9 @@ msgstr "Žádat o schválení"
 msgid "Ask for this to be removed"
 msgstr "Požádat o odstranění"
 
+msgid "Ask the agent to link the missing account."
+msgstr "Požádejte agenta o propojení chybějícího účtu."
+
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zeptejte se agenta, @zmiňte soubory, spusťte /příkazy"
 
@@ -17687,6 +17690,9 @@ msgstr "Znovu připojit {name}"
 
 msgid "Reconnect Google"
 msgstr "Připojit Google znovu"
+
+msgid "Reconnect in ChatGPT"
+msgstr "Znovu připojit v ChatGPT"
 
 msgid "Reconnect Linear"
 msgstr "Připojit Linear znovu"
