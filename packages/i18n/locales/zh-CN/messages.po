@@ -24423,6 +24423,9 @@ msgstr "在GitHub上查看"
 msgid "VIEW ON GITHUB"
 msgstr "在GitHub上查看"
 
+msgid "View on X"
+msgstr "在 X 上查看"
+
 msgid "View open roles"
 msgstr "查看空缺职位"
 
@@ -24587,6 +24590,9 @@ msgstr "看一次设计评审如何从评论变成新版本。"
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "在 YouTube 上观看 Paradev 自动化视频"
 
+msgid "Watch video"
+msgstr "观看视频"
+
 msgid "Wayfinding and disclosure"
 msgstr "导航定位与内容展开"
 
@@ -24619,6 +24625,9 @@ msgstr "我们完成了 {amount} 种子轮融资，帮你调动一支编程智�
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "下载链接已发送至{submittedEmail}。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "我们采访 Adam、Browser Use、Courier、Trainloop 和 Wordware 的团队时，Paradev 还叫 Superset。"
 
 msgid "We'll be in touch shortly."
 msgstr "我们会尽快与你联系。"
@@ -24794,6 +24803,9 @@ msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 
 msgid "What it keeps"
 msgstr "它记住的内容"
+
+msgid "What our customers say"
+msgstr "客户怎么说"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "大家对 Paradev 的评价。Paradev 在 2026 年 10 月之前名为 Superset。"

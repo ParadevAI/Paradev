@@ -24423,6 +24423,9 @@ msgstr "GitHubで表示"
 msgid "VIEW ON GITHUB"
 msgstr "GITHUBで見る"
 
+msgid "View on X"
+msgstr "Xで見る"
+
 msgid "View open roles"
 msgstr "募集中の職種を見る"
 
@@ -24587,6 +24590,9 @@ msgstr "デザインレビューがコメントから新しいバージョンに
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "YouTubeでParadev オートメーションの動画を見る"
 
+msgid "Watch video"
+msgstr "動画を見る"
+
 msgid "Wayfinding and disclosure"
 msgstr "案内と情報の開示"
 
@@ -24619,6 +24625,9 @@ msgstr "コーディングエージェント軍団を動かせるよう、シー
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "{submittedEmail}にダウンロードリンクを送信しました。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Paradev がまだ Superset という名前だった頃に、Adam、Browser Use、Courier、Trainloop、Wordware の各チームにお話を伺いました。"
 
 msgid "We'll be in touch shortly."
 msgstr "折り返しご連絡します。"
@@ -24794,6 +24803,9 @@ msgstr "役割と作業の進め方。すべてのチャットでこれに従い
 
 msgid "What it keeps"
 msgstr "覚えていること"
+
+msgid "What our customers say"
+msgstr "お客様の声"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "2026年10月までSupersetという名前だったParadevについての声を紹介します。"
