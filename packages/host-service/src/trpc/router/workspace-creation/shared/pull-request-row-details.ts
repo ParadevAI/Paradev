@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkRollupCursor } from "../../../../runtime/pull-requests/utils/check-rollup-cursor";
 import type {
 	ChecksStatus,
 	PullRequestCheck,
@@ -56,9 +57,6 @@ const rowDetailsGraphqlDataSchema = z.object({
 		.nullable(),
 });
 
-// 100 checks a page, so 2,000 per PR before giving up on a runaway cursor.
-const MAX_CHECK_PAGES = 20;
-
 type GraphqlDetails = Pick<
 	PullRequestRowDetails,
 	"additions" | "deletions" | "headRefName"
@@ -81,12 +79,7 @@ export async function fetchPullRequestRowDetails(
 	);
 	const seenCursors = new Map<number, Set<string>>();
 
-	for (let pageCount = 1; cursors.size > 0; pageCount++) {
-		if (pageCount > MAX_CHECK_PAGES) {
-			throw new Error(
-				`Check rollup ran past ${MAX_CHECK_PAGES} pages for PRs ${[...cursors.keys()].join(", ")}`,
-			);
-		}
+	while (cursors.size > 0) {
 		const cursorDefinitions = [...cursors]
 			.flatMap(([number, cursor]) =>
 				cursor ? [`$cursor${number}: String!`] : [],
@@ -160,20 +153,12 @@ export async function fetchPullRequestRowDetails(
 			});
 			const pageInfo = pullRequest.statusCheckRollup?.contexts.pageInfo;
 			if (pageInfo?.hasNextPage) {
-				if (!pageInfo.endCursor) {
-					throw new Error(
-						`Missing check-rollup cursor for PR #${pullRequest.number}`,
-					);
-				}
 				const seen = seenCursors.get(pullRequest.number) ?? new Set<string>();
-				if (seen.has(pageInfo.endCursor)) {
-					throw new Error(
-						`Check-rollup cursor repeated for PR #${pullRequest.number}`,
-					);
-				}
-				seen.add(pageInfo.endCursor);
 				seenCursors.set(pullRequest.number, seen);
-				nextCursors.set(pullRequest.number, pageInfo.endCursor);
+				nextCursors.set(
+					pullRequest.number,
+					checkRollupCursor(seen, pullRequest.number, pageInfo.endCursor),
+				);
 			}
 		}
 		cursors = nextCursors;

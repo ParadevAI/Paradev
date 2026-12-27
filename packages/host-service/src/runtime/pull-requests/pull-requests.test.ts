@@ -716,14 +716,17 @@ describe("PullRequestRuntimeManager unlink", () => {
 });
 
 describe("PullRequestRuntimeManager refresh", () => {
-	test("preserves last-known review and checks when detail refresh fails", async () => {
+	test.each([
+		"old-sha",
+		"abc123",
+	])("reuses checks only on the same head after a failed refresh (previous %s)", async (previousSha) => {
 		const db = createRealDb();
 		seedProject(db);
 		seedPullRequest(db, {
 			id: "pr-existing",
 			prNumber: 42,
 			headBranch: "fix/sidebar",
-			headSha: "old-sha",
+			headSha: previousSha,
 			title: "Fix sidebar",
 			reviewDecision: "approved",
 			checksStatus: "success",
@@ -775,6 +778,11 @@ describe("PullRequestRuntimeManager refresh", () => {
 		expect(pr?.title).toBe("Fix sidebar updated");
 		expect(pr?.headSha).toBe("abc123");
 		expect(pr?.reviewDecision).toBe("approved");
+		if (previousSha !== "abc123") {
+			expect(pr?.checksStatus).toBe("none");
+			expect(pr?.checksJson).toBe("[]");
+			return;
+		}
 		expect(pr?.checksStatus).toBe("success");
 		expect(JSON.parse(pr?.checksJson ?? "[]")).toEqual([
 			{

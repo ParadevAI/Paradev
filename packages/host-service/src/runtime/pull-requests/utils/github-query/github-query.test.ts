@@ -1,15 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import type { Octokit } from "@octokit/rest";
 import {
+	fetchBatchedPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHeadFromGh,
 	fetchPullRequestChecks,
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecisionFromGh,
-	fetchPullRequestsByHeadsFromGh,
 	parseBatchedPullRequests,
 	parseMergedAt,
+	queryGitHubFromGh,
 } from "./github-query";
 
 interface GhCall {
@@ -594,7 +595,19 @@ describe("GitHub pull request REST queries", () => {
 			).rejects.toThrow("HTTP 502");
 		});
 
-		test("stops after 10 pages", async () => {
+		test("accepts exactly 1,000 check runs when the overflow page is empty", async () => {
+			const execGh = async (args: string[]) => {
+				if (args[3]?.endsWith("/statuses")) return [];
+				return {
+					check_runs: args.includes("page=11") ? [] : checkRuns.slice(0, 100),
+				};
+			};
+			expect(
+				await fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).toHaveLength(1000);
+		});
+
+		test("rejects a partial result when the REST limit is exceeded", async () => {
 			const requests: string[] = [];
 			const execGh = async (args: string[]) => {
 				const isCheckRuns = args[3]?.endsWith("/check-runs");
@@ -603,10 +616,12 @@ describe("GitHub pull request REST queries", () => {
 				return { check_runs: checkRuns.slice(0, 100) };
 			};
 
-			await fetchPullRequestChecksFromGh(execGh, repository, "abc123");
+			await expect(
+				fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).rejects.toThrow("REST pagination limit");
 
-			expect(requests).toHaveLength(10);
-			expect(requests.at(-1)).toBe("page=10");
+			expect(requests).toHaveLength(11);
+			expect(requests.at(-1)).toBe("page=11");
 		});
 	});
 
@@ -753,12 +768,11 @@ describe("batched GraphQL pull request lookup", () => {
 			{ owner: "base", repo: "repo", branch: "no-pr" },
 		];
 
-		const data = await fetchPullRequestsByHeadsFromGh(
-			execGh,
+		const [found, missing] = await fetchBatchedPullRequests(
+			(query, variables) => queryGitHubFromGh(execGh, query, variables),
 			{ owner: "base", name: "repo" },
 			heads,
 		);
-		const [found, missing] = parseBatchedPullRequests(data, heads);
 		if (!found || found instanceof Error) throw new Error("no PR for feature");
 
 		expect(calls).toHaveLength(1);
@@ -849,6 +863,82 @@ describe("batched GraphQL pull request lookup", () => {
 
 		expect(found).toBeInstanceOf(Error);
 		expect(deletedFork).toBeNull();
+	});
+
+	test("continues only truncated heads from their commit and cursor", async () => {
+		const commit = (name: string, endCursor: string | null) => ({
+			statusCheckRollup: {
+				contexts: {
+					pageInfo: { hasNextPage: endCursor !== null, endCursor },
+					nodes: [
+						{
+							__typename: "CheckRun",
+							name,
+							status: "COMPLETED",
+							conclusion: endCursor ? "SUCCESS" : "FAILURE",
+						},
+					],
+				},
+			},
+		});
+		const { calls, execGh } = createExecGh([
+			{
+				data: {
+					repository: {
+						h0: {
+							nodes: [
+								batchedNode({
+									commits: { nodes: [{ commit: commit("build", "page-one") }] },
+								}),
+							],
+						},
+						h1: { nodes: [batchedNode({ number: 2, headRefName: "other" })] },
+					},
+				},
+			},
+			{ data: { repository: { h0: commit("lint", "page-two") } } },
+			{ data: { repository: { h0: commit("test", null) } } },
+		]);
+		const [found] = await fetchBatchedPullRequests(
+			(query, variables) => queryGitHubFromGh(execGh, query, variables),
+			{ owner: "base", name: "repo" },
+			[...feature, { owner: "base", repo: "repo", branch: "other" }],
+		);
+		expect(calls).toHaveLength(3);
+		expect(calls[1]?.args).toContain("sha0=sha-1");
+		expect(calls[1]?.args).toContain("cursor0=page-one");
+		expect(calls[1]?.args.join(" ")).not.toContain("cursor1");
+		expect(calls[2]?.args).toContain("cursor0=page-two");
+		expect(found).toMatchObject({
+			checksTruncated: false,
+			checks: [
+				{ name: "build" },
+				{ name: "lint" },
+				{ name: "test", conclusion: "FAILURE" },
+			],
+		});
+	});
+
+	test("a failed continuation leaves only unfinished heads for REST", async () => {
+		const contexts = {
+			pageInfo: { hasNextPage: true, endCursor: "next" },
+			nodes: [],
+		};
+		const commit = { statusCheckRollup: { contexts } };
+		const repository = {
+			h0: { nodes: [batchedNode({ commits: { nodes: [{ commit }] } })] },
+			h1: { nodes: [batchedNode({ number: 2, headRefName: "other" })] },
+		};
+		const [first, second] = await fetchBatchedPullRequests(
+			async (_, variables) => {
+				if (variables.cursor0) throw new Error("HTTP 502");
+				return { repository };
+			},
+			{ owner: "base", name: "repo" },
+			[...feature, { owner: "base", repo: "repo", branch: "other" }],
+		);
+		expect(first).toMatchObject({ checksTruncated: true });
+		expect(second).toMatchObject({ checksTruncated: false });
 	});
 
 	test("flags checks cut off at one page", () => {

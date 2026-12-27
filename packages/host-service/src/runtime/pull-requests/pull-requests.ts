@@ -32,6 +32,7 @@ import {
 import {
 	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
 	type BatchedPullRequest,
+	fetchBatchedPullRequests,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
@@ -44,10 +45,8 @@ import {
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
-	fetchPullRequestsByHeads,
-	fetchPullRequestsByHeadsFromGh,
-	parseBatchedPullRequests,
 	parseMergedAt,
+	queryGitHubFromGh,
 } from "./utils/github-query";
 import type {
 	GitHubCheckContextNode,
@@ -1598,27 +1597,29 @@ export class PullRequestRuntimeManager {
 				start + BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
 			);
 			const chunkHeads = chunk.map((entry) => entry.head);
-			this.fetchFromGitHub(
-				"batched PR lookup",
-				{ owner: repo.owner, name: repo.name, heads: chunkHeads.length },
-				() => fetchPullRequestsByHeadsFromGh(this.execGh, repo, chunkHeads),
-				async () =>
-					fetchPullRequestsByHeads(await this.github(), repo, chunkHeads),
-				{ probe: options.bypassCache === true },
-			)
-				.then((data) => parseBatchedPullRequests(data, chunkHeads))
-				.then(
-					(found) => {
-						chunk.forEach((entry, index) => {
-							const result = found[index] ?? null;
-							if (result instanceof Error) entry.reject(result);
-							else entry.resolve(result);
-						});
-					},
-					(error: unknown) => {
-						for (const entry of chunk) entry.reject(error);
-					},
-				);
+			fetchBatchedPullRequests(
+				(query, variables) =>
+					this.fetchFromGitHub(
+						"batched PR lookup",
+						{ owner: repo.owner, name: repo.name, heads: chunkHeads.length },
+						() => queryGitHubFromGh(this.execGh, query, variables),
+						async () => (await this.github()).graphql(query, variables),
+						{ probe: options.bypassCache === true },
+					),
+				repo,
+				chunkHeads,
+			).then(
+				(found) => {
+					chunk.forEach((entry, index) => {
+						const result = found[index] ?? null;
+						if (result instanceof Error) entry.reject(result);
+						else entry.resolve(result);
+					});
+				},
+				(error: unknown) => {
+					for (const entry of chunk) entry.reject(error);
+				},
+			);
 		}
 		return results;
 	}
@@ -1997,7 +1998,9 @@ export class PullRequestRuntimeManager {
 			const details = detailsByNumber.get(node.number);
 			const checks = details
 				? parseCheckContexts(details.checks)
-				: parseChecksJson(existing?.checksJson ?? null);
+				: parseChecksJson(
+						existing?.headSha === node.headRefOid ? existing.checksJson : null,
+					);
 			const reviewDecision = details
 				? mapReviewDecision(details.reviewDecision)
 				: coerceReviewDecision(existing?.reviewDecision ?? null);
