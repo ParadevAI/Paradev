@@ -27,6 +27,7 @@ export async function mintSandboxGateAccess(args: {
 	const token = await signSandboxGateTicket(env.SANDBOX_GATE_SECRET, {
 		workspaceId: args.workspaceId,
 		userId: args.userId,
+		issuedAtMs: Date.now(),
 		port: args.port,
 		target: args.target,
 		exp: Math.floor(expiresAt.getTime() / 1000),

@@ -9,6 +9,7 @@
  * client they signed into.
  */
 import { timingSafeEqual } from "node:crypto";
+import { acceptsCredential } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, members } from "@superset/db/schema";
 import { sandboxApiCredential } from "@superset/shared/sandbox/gate";
@@ -163,7 +164,11 @@ export async function resolveSandboxCaller(
 			isNull(cloudWorkspaces.deletedAt),
 		),
 	});
-	if (!row?.createdByUserId) return null;
+	if (
+		!row?.createdByUserId ||
+		!(await acceptsCredential(row.createdByUserId, row.createdAt))
+	)
+		return null;
 	const membership = await db.query.members.findFirst({
 		where: and(
 			eq(members.userId, row.createdByUserId),

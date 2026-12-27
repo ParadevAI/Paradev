@@ -37,6 +37,14 @@ import {
 } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
 import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import {
+	acceptsUserToken,
+	accountSessionOptions,
+	accountTokenClaims,
+	guardCredentials,
+	sessionCreationGuard,
+	userInfoGuard,
+} from "./account-access";
 import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
@@ -189,7 +197,7 @@ export const auth = betterAuth({
 		errorURL: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 	},
 	disabledPaths: ["/organization/accept-invitation"],
-	database: authDatabase.database,
+	database: guardCredentials(authDatabase.database),
 	trustedOrigins: async (request) => [
 		...withOwnDomainTwins([
 			env.NEXT_PUBLIC_WEB_URL,
@@ -212,11 +220,7 @@ export const auth = betterAuth({
 	session: {
 		expiresIn: 60 * 60 * 24 * 30,
 		updateAge: 60 * 60 * 24,
-		storeSessionInDatabase: true,
-		cookieCache: {
-			enabled: true,
-			maxAge: 60 * 5,
-		},
+		...accountSessionOptions,
 	},
 	user: userOptions,
 	hooks: {
@@ -258,8 +262,29 @@ export const auth = betterAuth({
 		// endpoint called is not visible here. `returned` is the organization
 		// the route settled on, or null when the active organization is cleared.
 		after: createAuthMiddleware(async (ctx) => {
-			if (ctx.path !== "/organization/set-active") return;
 			const returned = ctx.context.returned;
+			if (ctx.path === "/oauth2/introspect") {
+				const token = returned as {
+					active?: boolean;
+					sub?: string;
+					azp?: string;
+					accessVersion?: unknown;
+				} | null;
+				if (
+					token?.active &&
+					token.azp &&
+					token.sub &&
+					token.sub !== token.azp &&
+					!(await acceptsUserToken({
+						sub: token.sub,
+						accessVersion: token.accessVersion,
+					}))
+				) {
+					return ctx.json({ active: false });
+				}
+				return;
+			}
+			if (ctx.path !== "/organization/set-active") return;
 			if (returned instanceof APIError) return;
 
 			const organizationId =
@@ -319,6 +344,7 @@ export const auth = betterAuth({
 		},
 	},
 	databaseHooks: {
+		session: { create: { before: sessionCreationGuard() } },
 		user: {
 			create: {
 				after: async (user) => {
@@ -439,7 +465,7 @@ export const auth = betterAuth({
 						user: { id: string; name?: string | null; image?: string | null };
 						session: Record<string, unknown>;
 					}) => {
-						const [userMemberships, userTeams] = await Promise.all([
+						const [userMemberships, userTeams, access] = await Promise.all([
 							db.query.members.findMany({
 								where: eq(members.userId, user.id),
 								columns: { organizationId: true },
@@ -448,6 +474,7 @@ export const auth = betterAuth({
 								.select({ teamId: authSchema.teamMembers.teamId })
 								.from(authSchema.teamMembers)
 								.where(eq(authSchema.teamMembers.userId, user.id)),
+							accountTokenClaims(user.id),
 						]);
 						const organizationIds = [
 							...new Set(userMemberships.map((m) => m.organizationId)),
@@ -458,6 +485,7 @@ export const auth = betterAuth({
 						// is a name they chose for someone else.
 						return {
 							sub: user.id,
+							...access,
 							organizationIds,
 							teamIds,
 							name: user.name ?? null,
@@ -489,6 +517,7 @@ export const auth = betterAuth({
 					return activeOrganizationId ?? undefined;
 				},
 			},
+			customUserInfoClaims: userInfoGuard(),
 			customAccessTokenClaims: async ({ user, referenceId, metadata }) => {
 				const clientName =
 					metadata && typeof metadata === "object" && "client_name" in metadata
@@ -508,6 +537,7 @@ export const auth = betterAuth({
 					...new Set(memberRows.map((m) => m.organizationId)),
 				];
 				return {
+					...(user ? await accountTokenClaims(user.id) : {}),
 					organizationId: referenceId ?? undefined,
 					organizationIds,
 					client_name: typeof clientName === "string" ? clientName : undefined,
@@ -1361,6 +1391,7 @@ export async function mintUserJwt(args: {
 		body: {
 			payload: {
 				sub: args.userId,
+				...(await accountTokenClaims(args.userId)),
 				organizationIds: args.organizationIds,
 				scope: args.scope,
 				runId: args.runId,

@@ -9,9 +9,20 @@ import {
 
 const { publicKey, privateKey } = await generateKeyPair("RS256");
 const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" };
+let allowed = "";
 const server = Bun.serve({
 	port: 0,
-	fetch: () => Response.json({ keys: [jwk] }),
+	fetch: (req) => {
+		if (new URL(req.url).pathname === "/api/auth/jwks")
+			return Response.json({ keys: [jwk] });
+		if (
+			new URL(req.url).pathname === "/api/auth/validate-bearer" &&
+			req.method === "POST" &&
+			req.headers.get("authorization") === `Bearer ${allowed}`
+		)
+			return new Response(null, { status: 204 });
+		return new Response(null, { status: 401 });
+	},
 });
 afterAll(() => server.stop(true));
 const authUrl = server.url.origin;
@@ -80,11 +91,17 @@ describe("verifyUserBearer", () => {
 describe("verifyJWT", () => {
 	test("reads the claims a Worker acts on", async () => {
 		const token = await sign({ sub: "user-1", organizationIds: ["org-1"] });
+		allowed = token;
 		expect(await verifyJWT(token, authUrl)).toMatchObject({
 			sub: "user-1",
 			organizationIds: ["org-1"],
 			teamIds: [],
 		});
+	});
+
+	test("refuses a signed Worker token when the API revokes access", async () => {
+		const token = await sign({ sub: "revoked", organizationIds: ["org-1"] });
+		expect(await verifyJWT(token, authUrl)).toBeNull();
 	});
 
 	test("refuses a token that names no organizations", async () => {
