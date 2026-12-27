@@ -31,7 +31,6 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "Anthropic and Y Combinator, co-founder of Monzo",
 		avatar: "https://unavatar.io/twitter/t_blom",
 		url: "https://x.com/t_blom/status/2059375239411429476",
-		investor: true,
 	},
 	{
 		id: "abhiaiyer",
