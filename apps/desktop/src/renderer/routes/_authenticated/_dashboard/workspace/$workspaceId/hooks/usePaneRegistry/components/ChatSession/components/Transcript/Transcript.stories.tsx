@@ -8,10 +8,13 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { freezeNow } from "./components/ToolCallRow/fixtures";
 import { TranscriptStage } from "./fixtureProviders";
 import {
+	automationChat,
+	automationListChat,
 	emptyChat,
 	everyKindChat,
 	longChat,
 	outboxEntry,
+	resumedAutomationChat,
 	shortChat,
 	streamingChat,
 	stressChat,
@@ -55,6 +58,40 @@ async function expectCleanLayout(canvasElement: HTMLElement, lastText: RegExp) {
 
 export const Empty: Story = {
 	args: { snapshot: emptyChat().snapshot() },
+};
+
+export const ScheduledReview: Story = {
+	args: { snapshot: automationChat().snapshot(), width: 480 },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		await within(viewport).findByText("Monday at 9 AM");
+		expect(viewport).toHaveTextContent("incident-report.html");
+		expect(viewport).not.toHaveTextContent(/genui|automation_id|\uE200/);
+	},
+};
+
+const RESUMED_CHAT = resumedAutomationChat();
+
+export const ResumedAutomation: Story = {
+	args: { snapshot: RESUMED_CHAT.snapshot() },
+	beforeEach: () => freezeNow(RESUMED_CHAT.later(5)),
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		await within(viewport).findByText(/weekly summary/);
+		expect(viewport).not.toHaveTextContent(/genui|display_automation/);
+	},
+};
+
+export const ScheduledTasks: Story = {
+	args: { snapshot: automationListChat().snapshot() },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const link = await within(viewport).findByRole("link", {
+			name: /chatgpt\.com\/tasks/,
+		});
+		expect(link).toHaveAttribute("href", "https://chatgpt.com/tasks");
+		expect(viewport).not.toHaveTextContent(/genui|list_automations/);
+	},
 };
 
 export const Short: Story = {

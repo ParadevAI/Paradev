@@ -237,6 +237,26 @@ describe("background steps", () => {
 	});
 });
 
+test("an interrupted turn restores unfinished widget text even after a live delta", () => {
+	const turn = { id: "t1", startedAtMs: 1 };
+	const text = 'Scheduled.\n\uE200genui\uE202{"display_automation"';
+	const snapshot = reduceMany(emptySnapshot(), [
+		durable({
+			type: "session",
+			session: { status: "running", harness: "codex" },
+		}),
+		durable({ type: "turn", turn: { ...turn, status: "running" } }),
+		itemEvent(agentMessage("m", text)),
+		textDelta("m", ":"),
+	]);
+	expect(displayText(snapshot, "m")).toBe("Scheduled.\n");
+	const stopped = reduce(
+		snapshot,
+		durable({ type: "turn", turn: { ...turn, status: "interrupted" } }),
+	);
+	expect(displayText(stopped, "m")).toBe(`${text}:`);
+});
+
 describe("Codex browser completion", () => {
 	const marker = '::browser-complete{title="Opened the pilot in Stremio"}';
 	const session = (harness: string) =>
