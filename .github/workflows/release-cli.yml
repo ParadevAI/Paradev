@@ -123,14 +123,20 @@ jobs:
           fi
           if [ "$HAS_FEED" = true ]; then
             gh release upload cli-v2-latest version.txt --clobber
-            echo "bump_homebrew=true" >> "$GITHUB_OUTPUT"
           else
             gh release create cli-v2-latest version.txt \
               --title "Latest Paradev CLI" \
               --notes "Version manifest for standalone Paradev installs. Download bundles from the corresponding cli-v<version> release." \
               --target "${{ github.sha }}" \
               --prerelease
-            echo "::notice::First managed release. Dispatch bump-homebrew.yml after the public installer switches."
+          fi
+          if LEGACY=$(gh release view cli-latest --json tagName 2>&1); then
+            echo "::notice::Dispatch bump-homebrew.yml after the public installer switches and cli-latest is retired."
+          elif printf '%s' "$LEGACY" | grep -qi 'release not found'; then
+            echo "bump_homebrew=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not verify cli-latest retirement: $LEGACY"
+            exit 1
           fi
 
   bump-homebrew:

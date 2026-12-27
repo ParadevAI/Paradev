@@ -1,8 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { hostKeyName } from "./host-key";
 import { machineIdProblem } from "./machine-id";
 import { checkPlatform } from "./platform";
-import { parseProbe } from "./probe";
+import { parseProbe, probeScript } from "./probe";
 import { launchdPlist, systemdUnit } from "./service";
 import { sshFailureHint } from "./ssh-failure-hint";
 
@@ -116,4 +120,33 @@ describe("sshFailureHint", () => {
 			"Check it in a terminal first: ssh box",
 		);
 	});
+});
+
+test("hosts add can reuse a matching PATH host behind a stale managed and a legacy CLI", () => {
+	const home = mkdtempSync(join(tmpdir(), "probe-"));
+	try {
+		for (const [path, version] of [
+			[".paradev/runtime/bin", "1.0.0"],
+			["superset/bin", "2.0.0"],
+			["brew/bin", "2.0.0"],
+		] as const) {
+			const dir = join(home, path);
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(join(dir, "superset"), `#!/bin/sh\necho ${version}\n`, {
+				mode: 0o755,
+			});
+			writeFileSync(join(dir, "superset-host"), "", { mode: 0o755 });
+		}
+		const output = execFileSync("sh", ["-c", probeScript("2.0.0")], {
+			encoding: "utf8",
+			env: { HOME: home, PATH: `${home}/brew/bin:/usr/bin:/bin` },
+		});
+		expect(parseProbe(output)).toMatchObject({
+			bin: join(home, "brew/bin/superset"),
+			version: "2.0.0",
+			hostRuntime: true,
+		});
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
 });

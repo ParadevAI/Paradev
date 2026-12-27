@@ -152,12 +152,16 @@ export function restoreBackup(root: string, backup: string) {
 	return swap(root, backup);
 }
 
-// The host still holds the install lock if its CLI exits before reporting the swap.
+// Only recover the exact directory that the host observed before the swap.
 export function captureRuntimeForRecovery(root: string) {
 	const before = lstatSync(root, { bigint: true });
 	function isOriginal(path: string) {
 		const stat = lstatSync(path, { bigint: true, throwIfNoEntry: false });
-		return stat?.dev === before.dev && stat.ino === before.ino;
+		return (
+			stat?.dev === before.dev &&
+			stat.ino === before.ino &&
+			stat.birthtimeNs === before.birthtimeNs
+		);
 	}
 	return () => {
 		if (isOriginal(root)) return;

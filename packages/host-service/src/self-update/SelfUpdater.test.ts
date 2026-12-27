@@ -264,6 +264,28 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBe(0);
 	});
 
+	test("a stale host recovers its own retained runtime when a manual update fails health", async () => {
+		let polls = 0;
+		const h = harness({
+			pollHealth: async () =>
+				++polls === 1 ? null : { version: "1.22.0", pid: 222 },
+		});
+		await h.deps.runCliUpdate("", ["update", "--keep-backup"]);
+		h.deps.runCliUpdate = async () => ({
+			ok: true,
+			stdout: JSON.stringify({
+				current: "1.27.0",
+				target: "1.27.0",
+				updated: false,
+			}),
+			stderr: "",
+		});
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.updater.status().lastResult?.outcome).toBe("rolled-back");
+		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+	});
+
 	test("rolls back to the backup when the successor never answers", async () => {
 		let polls = 0;
 		const h = harness({
