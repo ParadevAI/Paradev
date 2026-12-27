@@ -88,8 +88,11 @@ function canonicalAccountHome(target: string): string {
 	}
 }
 
-function defaultAccountPointerPath(agent: SwitchableAccountAgent): string {
-	return join(resolveAppHomeDir(), "state", POINTER_NAMES[agent]);
+function defaultAccountPointerPath(
+	agent: SwitchableAccountAgent,
+	appHomeDir = resolveAppHomeDir(),
+): string {
+	return join(appHomeDir, "state", POINTER_NAMES[agent]);
 }
 
 function temporaryPointerPath(pointerPath: string): string {
@@ -157,12 +160,18 @@ function migrateDefaultAccountPointer(
 	}
 }
 
-function readDefaultAccountPointer(agent: SwitchableAccountAgent): {
+export function readDefaultAccountPointer(
+	agent: SwitchableAccountAgent,
+	appHomeDir?: string,
+): {
 	exists: boolean;
 	selection: string | null;
 } {
 	try {
-		const value = readFileSync(defaultAccountPointerPath(agent), "utf8");
+		const value = readFileSync(
+			defaultAccountPointerPath(agent, appHomeDir),
+			"utf8",
+		);
 		return { exists: true, selection: value || null };
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
