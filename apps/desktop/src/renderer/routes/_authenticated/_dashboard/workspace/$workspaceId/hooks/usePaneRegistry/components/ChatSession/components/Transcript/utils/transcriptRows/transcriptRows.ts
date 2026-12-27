@@ -1,4 +1,5 @@
 import {
+	isBlockingApproval,
 	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
@@ -27,6 +28,8 @@ import {
 } from "../turnChangedFiles";
 import { turnPageLinks } from "../turnPageLinks";
 
+type InputState = "requested" | "waiting";
+
 export type TranscriptRow =
 	| {
 			kind: "working";
@@ -35,9 +38,9 @@ export type TranscriptRow =
 			startedAtMs: number;
 			completedAtMs: number | undefined;
 			running: boolean;
-			/** The turn is held on a question or approval only the user can answer. */
-			waiting: boolean;
+			inputState?: InputState;
 			stopped: boolean;
+			thinkingSinceMs?: number;
 	  }
 	| {
 			kind: "item";
@@ -50,6 +53,8 @@ export type TranscriptRow =
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
+			/** A tool call that no turn or message of the user came after, so its card can still continue the chat. */
+			latest?: boolean;
 	  }
 	| { kind: "outbox"; key: string; groupStart: boolean; entry: OutboxEntry }
 	| {
@@ -121,8 +126,42 @@ function stoppedByUser(turn: Turn): boolean {
 	return turn.status === "interrupted" && !turn.error?.kind;
 }
 
-function asksTheUser(entry: TurnGroup["entries"][number]): boolean {
-	return entry.kind === "item" && isPendingApproval(entry.item);
+function pendingInput(entries: TurnGroup["entries"]): InputState | undefined {
+	let state: InputState | undefined;
+	for (const entry of entries) {
+		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
+		if (isBlockingApproval(entry.item)) return "waiting";
+		state = "requested";
+	}
+	return state;
+}
+
+function inFlight(item: Item): boolean {
+	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
+	return (
+		(item.kind === "agent_message" || item.kind === "reasoning") &&
+		item.completedAtMs === undefined
+	);
+}
+
+/**
+ * A thought with no text never reaches the host, so an agent can think for
+ * minutes and send nothing. A running turn with nothing in flight is the only sign.
+ */
+function thinkingSince(
+	turn: Turn,
+	entries: TurnGroup["entries"],
+): number | undefined {
+	let sinceMs = turn.startedAtMs;
+	for (const entry of entries) {
+		const items = entry.kind === "tool_run" ? entry.items : [entry.item];
+		for (const item of items) {
+			if (inFlight(item)) return undefined;
+			if (item.kind === "user_message") continue;
+			sinceMs = Math.max(sinceMs, item.completedAtMs ?? item.startedAtMs);
+		}
+	}
+	return sinceMs;
 }
 
 function withNoticeDetail(
@@ -181,7 +220,7 @@ export function transcriptRows(
 			unwrapLoneCall();
 			run = null;
 		};
-		const pushItem = (item: Item) => {
+		const pushItem = (item: Item, latest = false) => {
 			endRun();
 			const clientId =
 				item.kind === "user_message"
@@ -207,6 +246,7 @@ export function transcriptRows(
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
+				...(latest ? { latest } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
 		};
@@ -237,6 +277,9 @@ export function transcriptRows(
 			runAt = rows.length;
 			push(run);
 		};
+		const lastMessageAt = group.entries.findLastIndex(
+			(entry) => entry.kind === "item" && entry.item.kind === "user_message",
+		);
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
@@ -288,7 +331,7 @@ export function transcriptRows(
 				}
 				addTools(chunk, chunk, index);
 				chunk = [];
-				pushItem(tool);
+				pushItem(tool, group === groups.at(-1) && index > lastMessageAt);
 			}
 			addTools(chunk, chunk, index);
 		}
@@ -310,15 +353,20 @@ export function transcriptRows(
 			else rows.splice(lastReplyAt + 1, 0, card);
 		}
 		if (turn) {
+			const running = turn.status === "running";
+			const inputState = running ? pendingInput(group.entries) : undefined;
+			const thinkingSinceMs =
+				running && !inputState ? thinkingSince(turn, group.entries) : undefined;
 			push({
 				kind: "working",
 				key: `working:${group.turnId}`,
 				groupStart,
 				startedAtMs: turn.startedAtMs,
 				completedAtMs: turn.completedAtMs,
-				running: turn.status === "running",
-				waiting: turn.status === "running" && group.entries.some(asksTheUser),
+				running,
+				...(inputState ? { inputState } : {}),
 				stopped: stoppedByUser(turn),
+				...(thinkingSinceMs === undefined ? {} : { thinkingSinceMs }),
 			});
 		}
 		const stopShown =

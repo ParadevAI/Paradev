@@ -1,12 +1,16 @@
 import { Trans } from "@lingui/react/macro";
 import RFB from "@novnc/novnc";
 import { Button } from "@superset/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { HiOutlineCursorArrowRays } from "react-icons/hi2";
+import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
+import { onHostReconnect } from "renderer/routes/_authenticated/_dashboard/utils/onHostReconnect";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useTerminalTheme } from "renderer/stores/theme";
+import { desktopRetryDelayMs } from "./utils/desktopRetryDelayMs";
 
-type Status = "connecting" | "connected" | "unavailable" | "error";
+export type Status = "connecting" | "connected" | "unavailable" | "error";
 
 interface DesktopPaneProps {
 	/** The gate address of the sandbox's host-service, which serves the display. */
@@ -31,12 +35,39 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const rfbRef = useRef<RFB | null>(null);
 	const [status, setStatus] = useState<Status>("connecting");
+	const [failed, setFailed] = useState<Status | null>(null);
 	const [detail, setDetail] = useState<string | null>(null);
 	const [controlling, setControlling] = useState(false);
+	const [attempt, setAttempt] = useState(0);
+	const retries = useRef(0);
+	const { workspace, hostUrl } = useWorkspace();
 	// The display is letterboxed inside the pane; the terminal's background is
 	// the surface every other pane in the workspace already sits on.
 	const background = useTerminalTheme()?.background ?? "#151110";
+	const shown = failed ?? status;
 
+	const retryNow = useEffectEvent(() => {
+		if (status !== "error" && status !== "unavailable") return;
+		retries.current = 0;
+		setAttempt((count) => count + 1);
+	});
+	useEffect(() => {
+		const targets = [{ workspaceId: workspace.id, hostUrl }];
+		return onHostReconnect(targets, getHostEventBus, retryNow);
+	}, [hostUrl, workspace.id]);
+	useEffect(() => {
+		const open =
+			getHostEventBus(hostUrl).getConnectionStatus().state === "open";
+		const delay = desktopRetryDelayMs(status, open, retries.current);
+		if (delay === null) return;
+		const timer = setTimeout(() => {
+			retries.current += 1;
+			setAttempt((count) => count + 1);
+		}, delay);
+		return () => clearTimeout(timer);
+	}, [hostUrl, status]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` connects again
 	useEffect(() => {
 		const container = containerRef.current;
 		if (!container || !desktopUrl) return;
@@ -64,12 +95,17 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 		(rfb as unknown as { background: string }).background = background;
 		rfbRef.current = rfb;
 
-		const onConnect = () => setStatus("connected");
+		const onConnect = () => {
+			retries.current = 0;
+			setFailed(null);
+			setStatus("connected");
+		};
 		const onDisconnect = (event: CustomEvent<{ clean: boolean }>) => {
-			// A clean close means websockify answered and the VNC server behind it
-			// was not there: the ordinary case on a box whose desktop is still
-			// coming up or never did.
-			setStatus(event.detail.clean ? "unavailable" : "error");
+			// noVNC reports a close before its handshake ends as unclean, so a missing
+			// VNC server is `error`; a clean close is a session that ended once connected.
+			const next = event.detail.clean ? "unavailable" : "error";
+			setStatus(next);
+			setFailed(next);
 		};
 		rfb.addEventListener("connect", onConnect);
 		rfb.addEventListener("disconnect", onDisconnect);
@@ -82,7 +118,7 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 				rfb?.disconnect();
 			} catch {}
 		};
-	}, [desktopUrl, background]);
+	}, [desktopUrl, background, attempt]);
 
 	const setControl = (next: boolean) => {
 		const rfb = rfbRef.current;
@@ -119,13 +155,13 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 			{status !== "connected" && (
 				<div className="absolute inset-0 flex items-center justify-center bg-background/95">
 					<div className="max-w-sm px-6 text-center text-sm text-muted-foreground">
-						{status === "connecting" && (
+						{shown === "connecting" && (
 							<Trans>Connecting to the desktop…</Trans>
 						)}
-						{status === "unavailable" && (
+						{shown === "unavailable" && (
 							<Trans>No desktop session is running in this sandbox.</Trans>
 						)}
-						{status === "error" && <Trans>Could not reach the desktop.</Trans>}
+						{shown === "error" && <Trans>Could not reach the desktop.</Trans>}
 						{detail && <div className="mt-2 text-xs opacity-70">{detail}</div>}
 					</div>
 				</div>

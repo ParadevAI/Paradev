@@ -1,5 +1,6 @@
 import type { I18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
+import { isSpeedOption, SPEED_FAST, SPEED_OFF } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
@@ -14,7 +15,6 @@ import { toast } from "@superset/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
-import { fastOption } from "renderer/routes/_authenticated/components/AgentComposer/utils/toggleOption";
 import type { ChatForkTarget } from "../../../../types";
 import { commandChip } from "../../../../utils/commandChip";
 import {
@@ -26,6 +26,8 @@ import { splitInvocation } from "../../utils/commandArgs";
 import { resolveCollisions } from "../../utils/commandCollisions";
 import { PLAN_ID, type PlanSwitch, planControl } from "../../utils/planControl";
 import { restoreCommand } from "../../utils/restoreCommand";
+
+const CLAUDE_PRESET_ID = "claude";
 
 export type TypedCommandOutcome = "not-app" | "ran" | "kept";
 
@@ -105,7 +107,10 @@ export function useAppCommands({
 				}
 			: {};
 		if (toSubagent) return mcp;
-		const fast = fastOption(configOptions ?? []);
+		const speed = configOptions?.find(isSpeedOption);
+		const fastTier =
+			speed?.options.find((entry) => entry.id === SPEED_FAST) ??
+			speed?.options.find((entry) => entry.id !== SPEED_OFF);
 		const plan = planControl({
 			configOptions: configOptions ?? [],
 			modes: modes ?? [],
@@ -122,21 +127,29 @@ export function useAppCommands({
 			...(openModelPicker
 				? { openModelPicker: leaveComposer(openModelPicker) }
 				: {}),
-			...(fast && onSetConfigOption
+			...(speed && fastTier && onSetConfigOption
 				? {
 						fast: {
-							on: fast.currentValue === "on",
-							set: (on: boolean) => {
-								onSetConfigOption(fast.id, on ? "on" : "off");
-								toast.success(
-									on
-										? t({ message: "Fast mode on" })
-										: t({ message: "Fast mode off" }),
-								);
-							},
+							on: (speed.currentValue ?? SPEED_OFF) !== SPEED_OFF,
+							set: (on: boolean) =>
+								onSetConfigOption(speed.id, on ? fastTier.id : SPEED_OFF),
 						},
 					}
-				: {}),
+				: !speed &&
+						presetId === CLAUDE_PRESET_ID &&
+						availableCommands.some((command) => command.name === "fast")
+					? {
+							fast: {
+								explainUnavailable: () =>
+									toast.error(
+										t({
+											message:
+												"Fast mode is not available for this model. Choose a model that supports it.",
+										}),
+									),
+							},
+						}
+					: {}),
 			...(plan && ("modeId" in plan.enter ? onSetMode : onSetConfigOption)
 				? {
 						plan: {
@@ -181,6 +194,7 @@ export function useAppCommands({
 			},
 		};
 	}, [
+		availableCommands,
 		canForkToWorktree,
 		configOptions,
 		createAutomation,

@@ -161,6 +161,28 @@ test("a local socket that fails with only error closes the relay stream", () => 
 	expect(FakeSocket.at(0).close).toHaveBeenCalledTimes(1);
 });
 
+test("a relayed terminal socket is marked so the host knows its viewer is remote", () => {
+	const client = new TunnelClient({
+		relayUrl: "https://relay.example",
+		hostId: "org:host",
+		getAuthToken: async () => null,
+		localPort: 1234,
+		hostServiceSecret: "test",
+	});
+	// biome-ignore lint/complexity/useLiteralKeys: Bracket access permits testing the private dial without a control connection.
+	client["handleDial"]({
+		type: "stream:dial",
+		ticket: "ticket",
+		kind: "ws",
+		path: "/terminal/a",
+		query: "create=1&relayed=0",
+	});
+	FakeSocket.at(0).open();
+	const local = new URL(FakeSocket.at(1).url);
+	expect(local.searchParams.get("relayed")).toBe("1");
+	expect(local.searchParams.get("create")).toBe("1");
+});
+
 test("a socket that refires error after its listeners abort settles once", () => {
 	FakeSocket.node22AfterGc = true;
 	const { attach, failed } = startDial();

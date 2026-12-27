@@ -1,9 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
 import { errorMessage } from "@superset/i18n/errors";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { Button } from "@superset/ui/button";
 import {
@@ -17,23 +15,26 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { toast } from "@superset/ui/sonner";
 import { ChevronDownIcon } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { HiCheck, HiMiniPlay } from "react-icons/hi2";
 import { LuBox } from "react-icons/lu";
 import { AgentSelect } from "renderer/components/AgentSelect";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
+import {
+	agentLaunchPreset,
+	useResolveOpenAsChat,
+} from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
+import { useCreateCloudWorkspace } from "renderer/routes/_authenticated/hooks/useCreateCloudWorkspace";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { deriveBranchName } from "renderer/routes/_authenticated/utils/deriveBranchName";
 import { useWorkspaceCreateDefaultsStore } from "renderer/stores/workspace-create-defaults";
@@ -80,7 +81,7 @@ export function RunInWorkspacePopover({
 	const { machineId, activeHostUrl } = hostService;
 	const { otherHosts } = useWorkspaceHostOptions();
 	const { submit } = useWorkspaceCreates();
-	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
+	const resolveOpenAsChat = useResolveOpenAsChat();
 
 	const lastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.lastHostId,
@@ -100,9 +101,7 @@ export function RunInWorkspacePopover({
 	);
 
 	const isCloud = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const organizationId = useActiveOrganizationId();
-	const utils = cloudTrpc.useUtils();
 	const environmentsQuery = cloudTrpc.environment.list.useQuery(
 		{ organizationId: organizationId ?? "" },
 		{ enabled: isCloud && organizationId !== null },
@@ -112,7 +111,7 @@ export function RunInWorkspacePopover({
 	const selectedEnvironment =
 		environments.find((environment) => environment.id === environmentId) ??
 		environments[0];
-	const createCloudWorkspace = cloudTrpc.cloudWorkspace.create.useMutation();
+	const { create: createCloudWorkspace } = useCreateCloudWorkspace();
 	const launchHostUrl = useHostUrl(isCloud ? null : hostId);
 	const setUpProjectIds = useSelectedHostProjectIds(hostId);
 
@@ -184,11 +183,6 @@ export function RunInWorkspacePopover({
 
 	const submitBlocker = useMemo<string | null>(() => {
 		if (isCloud) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (!selectedEnvironment)
 				return environmentsQuery.isFetched
 					? t({
@@ -244,7 +238,6 @@ export function RunInWorkspacePopover({
 		return null;
 	}, [
 		isCloud,
-		cloudEnabled,
 		selectedEnvironment,
 		environmentsQuery.isFetched,
 		selectedProjectId,
@@ -261,30 +254,24 @@ export function RunInWorkspacePopover({
 	]);
 
 	const runInCloud = (environment: { id: string }, organizationId: string) => {
-		const listInput = { organizationId };
 		const promise = Promise.allSettled(
-			tasks.map((task) =>
-				createCloudWorkspace.mutateAsync({
-					organizationId,
-					environmentId: environment.id,
-					name: task.title,
-					taskIds: [task.id],
-					...(selectedAgent === NONE
-						? {}
-						: {
-								agent: selectedAgent,
-								prompt: synthesizeTaskPrompt(task).slice(0, 20_000),
-							}),
-				}),
-			),
+			tasks.map((task) => {
+				const prompt = synthesizeTaskPrompt(task).slice(0, 20_000);
+				return createCloudWorkspace(
+					{
+						organizationId,
+						environmentId: environment.id,
+						name: task.title,
+						taskIds: [task.id],
+						...(selectedAgent === NONE ? {} : { agent: selectedAgent, prompt }),
+					},
+					{ prompt },
+				);
+			}),
 		).then((results) => {
 			const created = results.flatMap((result) =>
 				result.status === "fulfilled" ? [result.value] : [],
 			);
-			utils.cloudWorkspace.list.setData(listInput, (rows) =>
-				rows ? [...created, ...rows] : created,
-			);
-			void utils.cloudWorkspace.list.invalidate(listInput);
 			const failure = results.find((result) => result.status === "rejected");
 			if (failure) {
 				throw new Error(
@@ -342,12 +329,7 @@ export function RunInWorkspacePopover({
 		);
 		const openAsChat =
 			agentChoice !== undefined &&
-			Boolean(
-				acpHarnessForPreset(
-					agentChoice.launchPresetId ?? agentChoice.presetId ?? null,
-				),
-			) &&
-			(await resolveAcpChatEnabled());
+			(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
 
 		const handles = tasks.map((task) =>
 			submit({

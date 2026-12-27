@@ -2,7 +2,7 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Browse Paradev plugins, shared themes, and future agent configs.",
+					"Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace"),
@@ -70,7 +70,7 @@ export default async function MarketplacePage() {
 
 				<div className="border border-border">
 					{marketplaceLinks.map((link, index) => (
-						<Link
+						<LocaleLink
 							key={link.href}
 							href={link.href}
 							className={`block px-4 py-4 transition-colors hover:bg-accent/10 ${
@@ -83,7 +83,7 @@ export default async function MarketplacePage() {
 							<div className="mt-1 text-sm text-muted-foreground">
 								{t(link.description)}
 							</div>
-						</Link>
+						</LocaleLink>
 					))}
 				</div>
 			</div>

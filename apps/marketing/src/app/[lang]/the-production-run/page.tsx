@@ -1,10 +1,11 @@
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
+import { pageOpenGraph } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { ProductionLineMark } from "./components/ProductionLineMark";
 import { RunningLine } from "./components/RunningLine";
@@ -25,7 +26,7 @@ import {
 } from "./constants";
 
 const DESCRIPTION =
-	"Our prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
+	"Paradev's prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
 
 export const metadata: Metadata = {
 	title: "The Production Run",
@@ -33,12 +34,12 @@ export const metadata: Metadata = {
 	alternates: {
 		canonical: "/the-production-run",
 	},
-	openGraph: {
+	openGraph: pageOpenGraph({
 		title: "The Production Run | Paradev",
 		description: DESCRIPTION,
 		url: "/the-production-run",
 		images: ["/og-image.png"],
-	},
+	}),
 	twitter: {
 		card: "summary_large_image",
 		title: "The Production Run | Paradev",
@@ -139,12 +140,12 @@ export default async function ProductionRunPage({
 								<p className={BODY}>
 									Predictions that cannot be checked are marketing. This one has
 									a date, a metric, and a{" "}
-									<Link
+									<LocaleLink
 										href="/leaderboard"
 										className="text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
 									>
 										public scoreboard
-									</Link>
+									</LocaleLink>
 									. If we are wrong it will say so in front of everybody.
 								</p>
 							</div>
@@ -476,7 +477,7 @@ export default async function ProductionRunPage({
 						>
 							Download Paradev
 						</DownloadLink>
-						<Link
+						<LocaleLink
 							href="/leaderboard"
 							className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
@@ -484,7 +485,7 @@ export default async function ProductionRunPage({
 							<span className="transition-transform group-hover:translate-x-0.5">
 								→
 							</span>
-						</Link>
+						</LocaleLink>
 					</div>
 				</div>
 			</section>

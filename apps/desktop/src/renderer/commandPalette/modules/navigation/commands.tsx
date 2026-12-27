@@ -1,6 +1,16 @@
 import { msg } from "@lingui/core/macro";
 import { CANONICAL_URLS } from "@superset/shared/constants";
-import { BookOpenIcon, HistoryIcon, Layers, SettingsIcon } from "lucide-react";
+import {
+	ArchiveIcon,
+	BookOpenIcon,
+	HistoryIcon,
+	SettingsIcon,
+} from "lucide-react";
+import { TbStack2 } from "react-icons/tb";
+import {
+	BUILT_IN_VIEW_ARCHIVED,
+	useWorkspacesFilterStore,
+} from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { type SwitcherOpenedVia, useFrameStackStore } from "../../core/frames";
 import type { Command, CommandProvider } from "../../core/types";
 import { RecentlyViewedFrame } from "../../ui/RecentlyViewed/RecentlyViewedFrame";
@@ -52,10 +62,28 @@ export const navigationProvider: CommandProvider = {
 					message: "Workspaces",
 				}),
 				section: "navigation",
-				icon: Layers,
+				icon: TbStack2,
 				hotkeyId: "OPEN_WORKSPACE_LIST",
 				keywords: ["workspace", "project", "repo", "repository", "switch"],
 				run: () => openWorkspaceList({ via: "command" }),
+			},
+			{
+				id: "nav.archivedWorkspaces",
+				title: msg({ message: "Go to Archived" }),
+				section: "navigation",
+				icon: ArchiveIcon,
+				keywords: [
+					"archive",
+					"archived",
+					"restore",
+					"unarchive",
+					"deleted",
+					"trash",
+				],
+				run: (ctx) => {
+					useWorkspacesFilterStore.getState().applyView(BUILT_IN_VIEW_ARCHIVED);
+					ctx.navigate("/workspaces");
+				},
 			},
 			{
 				id: "nav.docs",

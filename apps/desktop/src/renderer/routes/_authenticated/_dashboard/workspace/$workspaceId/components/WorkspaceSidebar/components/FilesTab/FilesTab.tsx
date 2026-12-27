@@ -11,6 +11,7 @@ import {
 	useFileTree as usePierreFileTree,
 } from "@pierre/trees/react";
 import type { AppRouter } from "@superset/host-service";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
@@ -337,7 +338,7 @@ export function FilesTab({
 			<div className="flex h-full w-full items-center justify-center gap-2 text-sm text-muted-foreground">
 				{workspaceQuery.isLoading ? (
 					<>
-						<Loader2 className="size-3.5 animate-spin" />
+						<SpinningIcon icon={Loader2} className="size-3.5 animate-spin" />
 						<span>
 							<Trans>Loading files...</Trans>
 						</span>
@@ -368,7 +369,7 @@ export function FilesTab({
 			<ShadowClickHint hint={filePolicy.hint} findRow={findFileRow}>
 				<PierreFileTree
 					model={model}
-					className="flex-1 min-h-0"
+					className="ph-no-capture flex-1 min-h-0"
 					style={TREE_STYLE}
 					header={
 						<div

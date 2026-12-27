@@ -25,6 +25,7 @@ import {
 import { releaseNotesQuery } from "renderer/components/SidebarCardSlot";
 import { previewStarNagOnboardingToast } from "renderer/components/StarNagToast";
 import { env } from "renderer/env.renderer";
+import { CLOUD_ANNOUNCEMENT_ID } from "renderer/hooks/useDesktopNotices/utils/cloudAnnouncementNotice";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { electronQueryClient } from "renderer/providers/ElectronTRPCProvider";
 import { useDesktopNoticePreviewStore } from "renderer/stores/desktop-notice-preview";
@@ -39,6 +40,13 @@ import { checkResourcesCommand, openUsageCommand } from "../resources/commands";
 
 /** Dev-only fake notices for previewing each surface via the command palette. */
 const PREVIEW_NOTICES = {
+	cloud: {
+		id: CLOUD_ANNOUNCEMENT_ID,
+		severity: "info",
+		trigger: "immediate",
+		body: "### Introducing Paradev Cloud",
+		dismissible: true,
+	},
 	info: {
 		id: "preview.info",
 		severity: "info",
@@ -297,6 +305,14 @@ export const actionsProvider: CommandProvider = {
 					icon: OctagonAlertIcon,
 					keywords: PREVIEW_KEYWORDS,
 					run: () => setPreview(PREVIEW_NOTICES.blocking),
+				},
+				{
+					id: "dev.previewNoticeCloud",
+					title: msg({ message: "Preview notice: Paradev Cloud" }),
+					section: "dev",
+					icon: MegaphoneIcon,
+					keywords: PREVIEW_KEYWORDS,
+					run: () => setPreview(PREVIEW_NOTICES.cloud),
 				},
 				{
 					id: "dev.previewNoticePostUpdate",

@@ -1,0 +1,1 @@
+export { getAncestorPath } from "./getAncestorPath";

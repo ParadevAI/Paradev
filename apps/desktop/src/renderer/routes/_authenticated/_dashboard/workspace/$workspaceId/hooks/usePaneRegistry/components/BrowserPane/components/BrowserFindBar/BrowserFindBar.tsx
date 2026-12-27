@@ -8,7 +8,7 @@ interface BrowserFindBarProps {
 	onClose: () => void;
 }
 
-/** Chrome-style find-in-page bar, floating over the page like the real thing. */
+/** Sits above the page, not over it: host UI drawn over a page freezes it. */
 export function BrowserFindBar({ paneId, onClose }: BrowserFindBarProps) {
 	const { t } = useLingui();
 	const [query, setQuery] = useState("");
@@ -71,7 +71,7 @@ export function BrowserFindBar({ paneId, onClose }: BrowserFindBarProps) {
 	};
 
 	return (
-		<div className="pointer-events-auto absolute right-3 top-3 z-30 flex items-center gap-1 rounded-md border border-border bg-popover px-2 py-1 text-xs shadow-md">
+		<div className="flex shrink-0 items-center justify-end gap-1 border-b border-border bg-background px-2 py-1 text-xs">
 			<input
 				ref={inputRef}
 				value={query}

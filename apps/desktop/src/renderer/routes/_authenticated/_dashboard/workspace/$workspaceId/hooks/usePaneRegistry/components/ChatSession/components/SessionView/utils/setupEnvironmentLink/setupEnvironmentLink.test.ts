@@ -1,11 +1,17 @@
 import { describe, expect, it } from "bun:test";
+import { environmentSetupAgentPrompt } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { setupEnvironmentId } from "./setupEnvironmentLink";
 
 const WEB = "https://app.superset.sh";
 
 describe("setupEnvironmentId", () => {
 	it("finds the environment a setup prompt links", () => {
-		const prompt = `Use the superset:environment skill to set up the cloud environment ${WEB}/environments/e1`;
+		const prompt = `Use the paradev:environment skill to set up the cloud environment ${WEB}/environments/e1`;
+		expect(setupEnvironmentId(prompt, WEB)).toBe("e1");
+	});
+
+	it("finds the environment in the prompt that Get started sends", () => {
+		const prompt = environmentSetupAgentPrompt(`${WEB}/environments/e1`);
 		expect(setupEnvironmentId(prompt, WEB)).toBe("e1");
 	});
 

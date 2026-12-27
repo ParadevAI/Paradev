@@ -3,22 +3,23 @@
  * the Claude Code OAuth token already on this machine, sent to the
  * undocumented `api.anthropic.com/api/oauth/usage` endpoint.
  *
- * Hard rule: tokens are read-only. If one is expired we report
- * `token_stale` (refresh token still good — the CLI refreshes on its next
- * run) or `token_expired` instead of refreshing — a second client
- * refreshing the token can trip Anthropic's token-reuse protection and sign
- * the CLI out.
+ * Hard rule: this process never refreshes a token. A second client
+ * refreshing it can trip Anthropic's token-reuse protection and sign the CLI
+ * out.
  */
 
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { refreshClaudeLogin } from "./claude-login-refresh";
+import { localClaudeToken } from "./local-claude-token";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
 	readKeychainSecrets,
 } from "./profiles";
+import { readClaudeQuotaIdentity } from "./read-claude-quota-identity";
 import type {
 	UsageAccount,
 	UsageAccountStatus,
@@ -33,6 +34,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 
 export interface ClaudeOauthCredential {
 	accessToken: string;
+	setupTokenLabel?: string;
 	expiresAt: number | null;
 	refreshTokenExpiresAt: number | null;
 	subscriptionType: string | null;
@@ -119,6 +121,9 @@ async function readKeychainCredential(): Promise<ClaudeOauthCredential | null> {
 export const STALE_TOKEN_DETAIL = "Refreshes when Claude Code next runs.";
 export const EXPIRED_TOKEN_DETAIL =
 	"Sign-in expired — run /login in Claude Code.";
+export const EXPIRED_SETUP_TOKEN_DETAIL =
+	"Token expired. Reconnect to replace it.";
+export const SETUP_TOKEN_USAGE_DETAIL = "Setup tokens do not report usage.";
 
 /**
  * Claude Code access tokens live about eight hours and the CLI renews them
@@ -188,6 +193,18 @@ export async function readDefaultLoginEmail(): Promise<string | null> {
 export async function readProfileCredential(
 	profile: Awaited<ReturnType<typeof discoverClaudeProfiles>>[number],
 ): Promise<ClaudeOauthCredential | null> {
+	const token = await localClaudeToken(profile.configDir);
+	if (token)
+		return {
+			accessToken: token,
+			accountKey: profile.configDir,
+			selection: profile.configDir,
+			sourceLabel: profile.sourceLabel,
+			setupTokenLabel: profile.setupTokenLabel,
+			expiresAt: null,
+			refreshTokenExpiresAt: null,
+			subscriptionType: null,
+		};
 	const fromFile = await readCredentialFile(
 		profile.credentialsPath,
 		profile.sourceLabel,
@@ -210,9 +227,16 @@ export async function readProfileCredential(
 	return freshest ? { ...freshest, email: profile.email } : null;
 }
 
-export async function readClaudeLoginFingerprint(
+export interface ClaudeLoginState {
+	/** Changes on every re-login; null unless the access token is live. */
+	fingerprint: string | null;
+	/** A lapsed access token still counts: the CLI renews it on its next run. */
+	signedIn: boolean;
+}
+
+export async function readClaudeLoginState(
 	configDir: string | null,
-): Promise<string | null> {
+): Promise<ClaudeLoginState> {
 	const credential =
 		configDir === null
 			? pickFreshest(
@@ -239,9 +263,21 @@ export async function readClaudeLoginFingerprint(
 					credentialsPath: join(configDir, ".credentials.json"),
 					keychainServices: keychainServicesForConfigDir(configDir),
 				});
-	return credential && classifyLapsedToken(credential) === "live"
-		? createHash("sha256").update(credential.accessToken).digest("hex")
-		: null;
+	if (!credential) return { fingerprint: null, signedIn: false };
+	const lapsed = classifyLapsedToken(credential);
+	return {
+		fingerprint:
+			lapsed === "live"
+				? createHash("sha256").update(credential.accessToken).digest("hex")
+				: null,
+		signedIn: lapsed !== "token_expired",
+	};
+}
+
+export async function readClaudeLoginFingerprint(
+	configDir: string | null,
+): Promise<string | null> {
+	return (await readClaudeLoginState(configDir)).fingerprint;
 }
 
 /**
@@ -330,7 +366,11 @@ async function discoverClaudeCredentials(): Promise<{
 	const signedOutProfiles = profiles.filter(
 		(_profile, index) => profiled[index] === null,
 	);
-	return { credentials: [...byToken.values()], signedOutProfiles, apiProfiles };
+	return {
+		credentials: [...byToken.values()],
+		signedOutProfiles,
+		apiProfiles,
+	};
 }
 
 interface ClaudeUsageWindow {
@@ -441,6 +481,7 @@ export interface ClaudeSubscriptionQuota {
  */
 export async function fetchClaudeSubscriptionQuota(
 	accessToken: string,
+	setupToken = false,
 ): Promise<ClaudeSubscriptionQuota> {
 	try {
 		const [usageResponse, apiEmail] = await Promise.all([
@@ -454,11 +495,16 @@ export async function fetchClaudeSubscriptionQuota(
 			fetchClaudeProfileEmail(accessToken),
 		]);
 
-		if (usageResponse.status === 401 || usageResponse.status === 403) {
+		if (
+			usageResponse.status === 401 ||
+			(!setupToken && usageResponse.status === 403)
+		) {
 			return {
 				email: apiEmail,
 				status: "token_expired",
-				statusDetail: EXPIRED_TOKEN_DETAIL,
+				statusDetail: setupToken
+					? EXPIRED_SETUP_TOKEN_DETAIL
+					: EXPIRED_TOKEN_DETAIL,
 				windows: [],
 				extraUsage: null,
 			};
@@ -467,7 +513,10 @@ export async function fetchClaudeSubscriptionQuota(
 			return {
 				email: apiEmail,
 				status: "unavailable",
-				statusDetail: `Usage endpoint returned ${usageResponse.status}.`,
+				statusDetail:
+					setupToken && usageResponse.status === 403
+						? SETUP_TOKEN_USAGE_DETAIL
+						: `Usage endpoint returned ${usageResponse.status}.`,
 				windows: [],
 				extraUsage: null,
 			};
@@ -521,6 +570,10 @@ async function fetchClaudeAccount(
 		agent: "claude" as const,
 		credentialKind: "subscription" as const,
 		accountKey: credential.accountKey,
+		...(credential.setupTokenLabel
+			? { label: credential.setupTokenLabel, localSetupToken: true }
+			: {}),
+		quotaIdentity: await readClaudeQuotaIdentity(credential.selection),
 		sourceLabel: credential.sourceLabel,
 		plan: credential.subscriptionType,
 		creditsBalance: null,
@@ -543,13 +596,25 @@ async function fetchClaudeAccount(
 		};
 	}
 
-	const quota = await fetchClaudeSubscriptionQuota(credential.accessToken);
+	const quota = await fetchClaudeSubscriptionQuota(
+		credential.accessToken,
+		!!credential.setupTokenLabel,
+	);
 	return { ...base, ...quota, email: quota.email ?? credential.email ?? null };
 }
 
 export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
-	const { credentials, signedOutProfiles, apiProfiles } =
-		await discoverClaudeCredentials();
+	let discovered = await discoverClaudeCredentials();
+	const stale = discovered.credentials.filter(
+		(credential) => classifyLapsedToken(credential) === "token_stale",
+	);
+	if (stale.length > 0) {
+		const refreshed = await Promise.all(
+			stale.map((credential) => refreshClaudeLogin(credential.selection)),
+		);
+		if (refreshed.some(Boolean)) discovered = await discoverClaudeCredentials();
+	}
+	const { credentials, signedOutProfiles, apiProfiles } = discovered;
 	const accounts = await Promise.all(credentials.map(fetchClaudeAccount));
 	for (const profile of apiProfiles) {
 		accounts.push({

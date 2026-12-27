@@ -1,10 +1,9 @@
 import type { MessageDescriptor } from "@lingui/core";
-import { useLingui } from "@lingui/react/macro";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
 import type { ReactNode } from "react";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useHostReachability } from "../../../../../hooks/useHostReachability";
 import { useWorkspace } from "../../../../../providers/WorkspaceProvider";
+import { PaneLoader } from "../PaneLoader";
 
 /** Hosts that answered since the app started, so a pane remounted during a later drop keeps its contents. */
 const answeredHosts = new Set<string>();
@@ -21,7 +20,6 @@ export function WaitsForWorkspace({
 	message: MessageDescriptor;
 	children: ReactNode;
 }) {
-	const { i18n } = useLingui();
 	const { workspace, hostUrl } = useWorkspace();
 	const { targets } = useSandboxAccess();
 	const isCloud = targets.some(
@@ -32,10 +30,5 @@ export function WaitsForWorkspace({
 	if (!isCloud || answeredHosts.has(hostUrl) || !isReconnecting) {
 		return children;
 	}
-	return (
-		<div className="flex h-full w-full items-center justify-center gap-2 p-4 text-muted-foreground text-sm">
-			<WaveSpinner className="text-amber-500" />
-			{i18n._(message)}
-		</div>
-	);
+	return <PaneLoader message={message} />;
 }

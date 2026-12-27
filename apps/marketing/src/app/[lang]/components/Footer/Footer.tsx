@@ -18,17 +18,21 @@ import {
 import { m } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, Languages } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { FaApple } from "react-icons/fa";
+import { FaApple, FaGooglePlay } from "react-icons/fa";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { track } from "@/lib/analytics";
 import { Soc2Badge } from "../Soc2Badge";
 import { SocialLinks } from "../SocialLinks";
+import { CookieSettingsButton } from "./components/CookieSettingsButton";
 import { FooterBackdrop } from "./components/FooterBackdrop";
 
 const CTASection = dynamic(() =>
 	import("./components/CTASection").then((mod) => mod.CTASection),
+);
+const BlackFridayCTA = dynamic(() =>
+	import("./components/BlackFridayCTA").then((mod) => mod.BlackFridayCTA),
 );
 
 function SupersetLogo() {
@@ -118,6 +122,10 @@ const COMPANY_LINKS: FooterLink[] = [
 		label: <Trans>Careers</Trans>,
 	},
 	{
+		href: "/reviews",
+		label: <Trans context="customer reviews of Paradev">Reviews</Trans>,
+	},
+	{
 		href: "/press",
 		label: <Trans>Press</Trans>,
 	},
@@ -186,11 +194,21 @@ const LEGAL_LINKS: FooterLink[] = [
 		label: <Trans>Privacy</Trans>,
 	},
 	{
+		href: "/dpa",
+		label: <Trans>DPA</Trans>,
+	},
+	{
 		href: `${COMPANY.GITHUB_URL}/blob/main/LICENSE.md`,
 		label: <Trans>MIT License</Trans>,
 		external: true,
 	},
 ];
+
+const AD_LANDING_PATHS = new Set([
+	"/land/claude-squad-alternative",
+	"/land/conductor-alternative",
+	"/land/vibe-kanban-alternative",
+]);
 
 export function Footer({
 	locale,
@@ -200,14 +218,28 @@ export function Footer({
 	year: number;
 }) {
 	const pathname = usePathname();
-	if (pathname === "/download") return null;
+	const [, firstSegment = "", ...restSegments] = pathname.split("/");
+	const barePath = isSupportedLocale(firstSegment)
+		? `/${restSegments.join("/")}`
+		: pathname;
+	if (barePath === "/download") return null;
+	// Ad landing pages end with their own CTA, so the footer skips its own.
+	const isAdLanding = AD_LANDING_PATHS.has(barePath);
 
 	return (
-		<footer className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-t border-border bg-background">
+		<footer
+			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
+		>
 			<FooterBackdrop />
-			<div className="flex flex-1 items-center">
-				<CTASection />
-			</div>
+			{!isAdLanding && (
+				<div className="flex flex-1 items-center">
+					{barePath === "/land/black-friday" ? (
+						<BlackFridayCTA />
+					) : (
+						<CTASection />
+					)}
+				</div>
+			)}
 			<m.div
 				initial={{ opacity: 0 }}
 				whileInView={{ opacity: 1 }}
@@ -217,12 +249,12 @@ export function Footer({
 			>
 				<div className="grid grid-cols-2 gap-x-10 gap-y-12 md:grid-cols-[auto_auto_auto] md:justify-between md:gap-x-16 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] xl:gap-x-20">
 					<div className="col-span-2 flex flex-col gap-6 md:col-span-3 md:flex-row md:items-center md:gap-10 lg:col-span-1 lg:flex-col lg:items-start lg:gap-6">
-						<Link
+						<LocaleLink
 							href="/"
 							className="inline-block w-max text-foreground transition-colors hover:text-foreground/80"
 						>
 							<SupersetLogo />
-						</Link>
+						</LocaleLink>
 						<div className="-ml-1 flex items-center gap-2 sm:-ml-2">
 							<SocialLinks />
 							<a
@@ -239,6 +271,21 @@ export function Footer({
 								}
 							>
 								<FaApple aria-hidden="true" className="size-5" />
+							</a>
+							<a
+								href={COMPANY.PLAY_STORE_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Google Play"
+								className="text-muted-foreground hover:text-foreground transition-colors p-1 sm:p-2"
+								onClick={() =>
+									track("mobile_store_clicked", {
+										store: "google_play",
+										source: "footer",
+									})
+								}
+							>
+								<FaGooglePlay aria-hidden="true" className="size-4" />
 							</a>
 						</div>
 						<a
@@ -276,6 +323,9 @@ export function Footer({
 								<FooterLinkItem link={link} />
 							</li>
 						))}
+						<li>
+							<CookieSettingsButton />
+						</li>
 					</ul>
 				</div>
 			</m.div>
@@ -338,9 +388,9 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 		);
 	}
 	return (
-		<Link href={link.href} className={className}>
+		<LocaleLink href={link.href} className={className}>
 			{link.label}
-		</Link>
+		</LocaleLink>
 	);
 }
 

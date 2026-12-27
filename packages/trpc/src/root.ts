@@ -12,6 +12,7 @@ import { analyticsRouter } from "./router/analytics";
 import { apiKeyRouter } from "./router/api-key";
 import { attachmentRouter } from "./router/attachment";
 import { automationRouter } from "./router/automation";
+import { awsMarketplaceRouter } from "./router/aws-marketplace";
 import { billingRouter } from "./router/billing";
 import {
 	channelMessageRouter,
@@ -23,6 +24,8 @@ import {
 import { chatRouter } from "./router/chat";
 import { chatHistoryRouter } from "./router/chat-history";
 import { chatMoveRouter } from "./router/chat-move";
+import { chatsRouter } from "./router/chats";
+import { cloudRouter } from "./router/cloud";
 import { cloudWorkspaceRouter } from "./router/cloud-workspace";
 import { connectorsRouter } from "./router/connectors";
 import { environmentRouter } from "./router/environment";
@@ -31,6 +34,7 @@ import { hostManagementRouter, hostRouter } from "./router/host";
 import { integrationRouter } from "./router/integration";
 import { leaderboardRouter } from "./router/leaderboard";
 import { mentionRouter } from "./router/mention";
+import { onboardingRouter } from "./router/onboarding";
 import { organizationRouter } from "./router/organization";
 import { pageRouter } from "./router/page";
 import { pageCommentRouter } from "./router/page-comment";
@@ -62,16 +66,20 @@ export const appRouter = createTRPCRouter({
 	analytics: analyticsRouter,
 	attachment: attachmentRouter,
 	automation: automationRouter,
+	awsMarketplace: awsMarketplaceRouter,
 	billing: billingRouter,
 	chat: chatRouter,
 	chatHistory: chatHistoryRouter,
 	chatMove: chatMoveRouter,
+	chats: chatsRouter,
+	cloud: cloudRouter,
 	cloudWorkspace: cloudWorkspaceRouter,
 	environment: environmentRouter,
 	host: { ...hostRouter, ...hostManagementRouter },
 	connectors: connectorsRouter,
 	integration: integrationRouter,
 	leaderboard: leaderboardRouter,
+	onboarding: onboardingRouter,
 	organization: organizationRouter,
 	page: pageRouter,
 	pageComment: pageCommentRouter,
@@ -99,12 +107,6 @@ export const appRouter = createTRPCRouter({
 	// TODO(2026-10-11): drop; desktops and phones before 1.29 call these names.
 	v2Host: {
 		list: hostManagementRouter.roster,
-		listMembers: hostManagementRouter.listMembers,
-		rename: hostManagementRouter.rename,
-		delete: hostManagementRouter.delete,
-		addMember: hostManagementRouter.addMember,
-		removeMember: hostManagementRouter.removeMember,
-		setMemberRole: hostManagementRouter.setMemberRole,
 	},
 	project: projectRouter,
 	workspace: workspaceRouter,

@@ -1,4 +1,4 @@
-import { ROOT_DOMAIN } from "./app-identity";
+import { ANDROID_APP, ROOT_DOMAIN } from "./app-identity";
 import type { TriggerConfigInput } from "./automation-triggers";
 import { BRAND } from "./brand";
 import { OWN_ROOT_DOMAINS } from "./own-domains";
@@ -17,13 +17,33 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
+/** Released CLIs send this id, and logins saved without a client id belong to it. */
+export const LEGACY_CLI_OAUTH_CLIENT_ID = "superset-cli";
+export const CLI_OAUTH_CLIENT_ID = "paradev-cli";
+export const CLI_OAUTH_CLIENT_IDS: readonly string[] = [
+	LEGACY_CLI_OAUTH_CLIENT_ID,
+	CLI_OAUTH_CLIENT_ID,
+];
+
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
+export const TELEMETRY_HEADER = "x-superset-telemetry";
+export const AGENT_CLIENT_HEADER = "x-superset-agent";
+
+export const AGENT_ROUTER_URL = "https://router.superset.sh";
 
 // Deep link protocol schemes (used for desktop OAuth callbacks)
 export const PROTOCOL_SCHEMES = {
 	DEV: "superset-dev",
 	PROD: "superset",
 } as const;
+
+/** Desktop builds before 2.0.12 ignore links on this scheme. */
+export const LINK_PROTOCOL_SCHEME = "paradev";
+
+export const ACCEPTED_PROTOCOL_SCHEMES = [
+	PROTOCOL_SCHEMES.PROD,
+	LINK_PROTOCOL_SCHEME,
+] as const;
 
 // Company
 // Root domain flips the whole brand at cutover. Default keeps superset.sh so
@@ -79,6 +99,8 @@ export const COMPANY = {
 	DISCORD_URL: SOCIAL.DISCORD.url,
 	APP_STORE_ID,
 	APP_STORE_URL: `https://apps.apple.com/app/id${APP_STORE_ID}`,
+	PLAY_STORE_URL: `https://play.google.com/store/apps/details?id=${ANDROID_APP.PACKAGE}`,
+	MOBILE_INSTALL_URL: `${MARKETING_URL}/get-app`,
 	STATUS_URL: `https://status.${ROOT_DOMAIN}`,
 	TRUST_URL: `https://trust.${ROOT_DOMAIN}`,
 	JOIN_US_URL: `${MARKETING_URL}/careers`,
@@ -110,9 +132,9 @@ export const OPEN_ROLES = [
 export const THEME_STORAGE_KEY = "superset-theme";
 
 // Download URLs
-export const DOWNLOAD_URL_MAC_ARM64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-arm64.dmg`;
-export const DOWNLOAD_URL_MAC_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-x64.dmg`;
-export const DOWNLOAD_URL_LINUX_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-x86_64.AppImage`;
+export const DOWNLOAD_URL_MAC_ARM64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-arm64.dmg`;
+export const DOWNLOAD_URL_MAC_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-x64.dmg`;
+export const DOWNLOAD_URL_LINUX_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-x86_64.AppImage`;
 
 // Auth token configuration
 export const TOKEN_CONFIG = {
@@ -152,6 +174,12 @@ export const FEATURE_FLAGS = {
 	/** In-app channels in the desktop sidebar. */
 	CHANNELS: "channels",
 	/**
+	 * Experiment on the desktop New Workspace page. The `control` variant shows
+	 * the earlier page: heading in the middle, prompt box at the bottom. Any
+	 * other answer, unloaded and offline included, shows the redesigned page.
+	 */
+	NEW_WORKSPACE_PAGE: "new-workspace-page",
+	/**
 	 * Kill switch for stacked pull requests on the desktop: the stack read and
 	 * chip, stack merge, merge queue actions, and switching a workspace between
 	 * layers. On for everyone. Unloaded or offline means on, and so does a
@@ -188,25 +216,19 @@ export const FEATURE_FLAGS = {
 	 * Replaces the v2 workspace's right sidebar with a second pane area that
 	 * holds Files, Changes, Review, Browser and Chat panes.
 	 */
-	/**
-	 * Who may use cloud sandboxes: shows the option in the create picker, and
-	 * gates the cloud procedures server-side (`assertCloudAccess`). The release
-	 * conditions are the allowlist, so access changes without a deploy.
-	 */
-	CLOUD_WORKSPACES: "cloud-workspaces",
-	/**
-	 * Mounts the bundle's agent-tools drive on an organization's boxes, so the
-	 * agent CLIs come from it instead of the image. Evaluated per organization
-	 * on every create and wake. Unloaded or offline means no drive.
-	 */
-	SANDBOX_AGENT_TOOLS_DRIVE: "sandbox-agent-tools-drive",
+	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */
+	CLOUD_USAGE: "cloud-usage",
 	/**
 	 * Moving a workspace and its chats to the cloud or to another computer:
 	 * shows the Move items, and gates
-	 * `workspaceMove.begin` server-side. Moving to the cloud also needs
-	 * `cloud-workspaces`.
+	 * `workspaceMove.begin` server-side.
 	 */
 	WORKSPACE_MOVES: "workspace-moves",
+	/**
+	 * A cloud box pushes its chats to the cloud as they happen. On when either
+	 * this or `workspace-moves` is on, since a move needs the synced chats.
+	 */
+	CHAT_HISTORY_SYNC: "chat-history-sync",
 	/**
 	 * Lets the Slack agent answer replies in a thread it has already replied
 	 * in without an @-mention. Evaluated per Slack team; off, unloaded or
@@ -308,7 +330,7 @@ export const CLOUD_WORKSPACE_BOOTED_ATTRIBUTE = "cloud_workspace.booted";
 // Terminals set no TERM_PROGRAM, like xterm. Agents take kitty-only paths
 // under "kitty" that xterm.js cannot serve, and under "vscode" Claude Code
 // amplifies the full-fidelity wheel stream ~2x. Without it, agents identify
-// the terminal from its XTVERSION reply ("Superset (xterm.js)", see the
+// the terminal from its XTVERSION reply ("Paradev (xterm.js)", see the
 // desktop terminal-version-reply) and the CSI-u probe.
 export const TERMINAL_IDENTITY_ENV_KEYS = [
 	"TERM_PROGRAM",

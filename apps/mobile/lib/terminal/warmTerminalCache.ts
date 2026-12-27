@@ -55,7 +55,17 @@ function dropExpired(now: number): void {
 	}
 }
 
-export function rememberWarmTerminal(
+let generation = 0;
+
+export function createWarmTerminalWriter() {
+	const mountedGeneration = generation;
+	return (terminalId: string, snapshot: WarmTerminalSnapshot) => {
+		if (mountedGeneration !== generation) return;
+		rememberWarmTerminal(terminalId, snapshot);
+	};
+}
+
+function rememberWarmTerminal(
 	terminalId: string,
 	snapshot: WarmTerminalSnapshot,
 ): void {
@@ -89,5 +99,6 @@ export function readWarmTerminal(
 
 /** Sign-out: these buffers belong to the account that just left. */
 export function clearWarmTerminals(): void {
+	generation++;
 	entries.clear();
 }

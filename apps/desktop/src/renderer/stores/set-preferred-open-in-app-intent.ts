@@ -4,21 +4,17 @@ import { create } from "zustand";
 interface SetPreferredOpenInAppTarget {
 	projectId: string;
 	app: ExternalApp;
-	tick: number;
 }
 
 interface SetPreferredOpenInAppIntentState {
 	target: SetPreferredOpenInAppTarget | null;
-	request: (target: Omit<SetPreferredOpenInAppTarget, "tick">) => void;
+	request: (target: SetPreferredOpenInAppTarget) => void;
 	clear: () => void;
 }
 
 export const useSetPreferredOpenInAppIntent =
-	create<SetPreferredOpenInAppIntentState>((set, get) => ({
+	create<SetPreferredOpenInAppIntentState>((set) => ({
 		target: null,
-		request: (target) => {
-			const prevTick = get().target?.tick ?? 0;
-			set({ target: { ...target, tick: prevTick + 1 } });
-		},
+		request: (target) => set({ target }),
 		clear: () => set({ target: null }),
 	}));

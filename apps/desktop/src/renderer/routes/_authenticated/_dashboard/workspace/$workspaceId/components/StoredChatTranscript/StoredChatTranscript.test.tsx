@@ -115,15 +115,24 @@ test("a cloud workspace's stored chat renders while its box wakes, with no works
 						value={{
 							targets: [],
 							isReady: true,
-							agentCredentialsChangedWorkspaceId: null,
+							agentsToRestart: null,
 							usageRefusal: null,
 							wakeOpenWorkspace: async () => {},
 						}}
 					>
 						<StoredChatTranscript
 							chatId="s1"
+							onLoadOlder={async () => false}
 							pending={[]}
-							snapshot={snapshot}
+							stored={{
+								chatSessionId: "s1",
+								epoch: "e1",
+								envelopes: [],
+								snapshot,
+								nextBeforeSeq: null,
+								hasOlder: false,
+								truncated: false,
+							}}
 						/>
 					</SandboxAccessContext.Provider>
 				</HostWorkspacesContext.Provider>

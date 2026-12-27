@@ -83,17 +83,26 @@ export const AGENT_PRESET_FEATURE_FLAGS: ReadonlyMap<string, string> = new Map([
 	["pdev", FEATURE_FLAGS.PDEV_AGENT],
 ]);
 
+export function isRetiredAgentPreset(presetId: string): boolean {
+	return presetId === "polygraph";
+}
+
 export function isAgentPresetEnabled(
 	presetId: string,
 	activeFeatureFlags: readonly string[],
 ): boolean {
+	if (isRetiredAgentPreset(presetId)) return false;
 	const flag = AGENT_PRESET_FEATURE_FLAGS.get(presetId);
 	return flag === undefined || activeFeatureFlags.includes(flag);
 }
 
+const CATALOG_ONLY_PRESET_IDS: ReadonlySet<string> = new Set(["gemini"]);
+
 export function getDefaultSeedPresets(): HostAgentPreset[] {
 	return HOST_AGENT_PRESETS.filter(
-		(preset) => !AGENT_PRESET_FEATURE_FLAGS.has(preset.presetId),
+		(preset) =>
+			!AGENT_PRESET_FEATURE_FLAGS.has(preset.presetId) &&
+			!CATALOG_ONLY_PRESET_IDS.has(preset.presetId),
 	).map(clonePreset);
 }
 

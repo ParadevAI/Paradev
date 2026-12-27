@@ -2,10 +2,13 @@ import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { env } from "renderer/env.renderer";
+import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
 import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getOfferedSections } from "../../utils/settings-search";
 import type { SettingsSectionVisibility } from "../../utils/settingsSections";
+
+const allowedSections = getOfferedSections();
 
 export function useSettingsSectionVisibility(): SettingsSectionVisibility {
 	const pluginsFlag = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
@@ -13,14 +16,15 @@ export function useSettingsSectionVisibility(): SettingsSectionVisibility {
 	const isAdmin = useIsOrganizationAdmin() === true;
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === "darwin";
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const allowedSections = useMemo(
-		() => getOfferedSections(cloudWorkspacesEnabled),
-		[cloudWorkspacesEnabled],
-	);
+	const cloudUsageEnabled = useCloudUsageEnabled();
 	return useMemo(
-		() => ({ isMac, isAdmin, pluginsEnabled, allowedSections }),
-		[isMac, isAdmin, pluginsEnabled, allowedSections],
+		() => ({
+			isMac,
+			isAdmin,
+			pluginsEnabled,
+			cloudUsageEnabled,
+			allowedSections,
+		}),
+		[isMac, isAdmin, pluginsEnabled, cloudUsageEnabled],
 	);
 }

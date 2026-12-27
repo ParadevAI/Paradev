@@ -30,6 +30,7 @@ const observeRow = () => {};
 type WindowProps = {
 	rows: TranscriptRow[];
 	pinned?: (string | null)[];
+	awayFromEnd?: boolean;
 	find?: Parameters<typeof useTranscriptWindow>[0]["find"];
 };
 
@@ -39,13 +40,14 @@ function renderWindow(
 	viewport: HTMLElement | null = null,
 ) {
 	return renderHook(
-		({ rows, pinned, find }: WindowProps) =>
+		({ rows, pinned, awayFromEnd, find }: WindowProps) =>
 			useTranscriptWindow({
 				rows,
 				viewport,
 				sessionId,
 				pinnedRowKeys: pinned ?? [],
 				observeRow,
+				awayFromEnd,
 				find,
 			}),
 		{ initialProps: initial },
@@ -171,18 +173,21 @@ test("resets to the tail only after the deferred find pin clears", () => {
 	const { result, rerender } = renderWindow({
 		rows: rows(100),
 		pinned: ["row-0"],
-		find: { isOpen: true, mountsAll: true, awayFromEnd: false },
+		awayFromEnd: false,
+		find: { isOpen: true, mountsAll: true },
 	});
 	rerender({
 		rows: rows(100),
 		pinned: ["row-0"],
-		find: { isOpen: false, mountsAll: true, awayFromEnd: false },
+		awayFromEnd: false,
+		find: { isOpen: false, mountsAll: true },
 	});
 	expect(result.current.startIndex).toBe(0);
 
 	rerender({
 		rows: rows(100),
-		find: { isOpen: false, mountsAll: false, awayFromEnd: false },
+		awayFromEnd: false,
+		find: { isOpen: false, mountsAll: false },
 	});
 	expect(result.current.startIndex).toBe(60);
 });
@@ -191,11 +196,13 @@ test("keeps revealed history when find closes away from the end", () => {
 	const { result, rerender } = renderWindow({
 		rows: rows(100),
 		pinned: ["row-0"],
-		find: { isOpen: true, mountsAll: true, awayFromEnd: true },
+		awayFromEnd: true,
+		find: { isOpen: true, mountsAll: true },
 	});
 	rerender({
 		rows: rows(100),
-		find: { isOpen: false, mountsAll: false, awayFromEnd: true },
+		awayFromEnd: true,
+		find: { isOpen: false, mountsAll: false },
 	});
 	expect(result.current.startIndex).toBe(0);
 });
@@ -296,4 +303,24 @@ test("registers rows through one function that survives an element swap", () => 
 
 	rerender({ rows: rows(3) });
 	expect(result.current.registerRow).toBe(registerRow);
+});
+
+test("unmounts the history read on the way up once the reader is back at the end", () => {
+	const { result, rerender } = renderWindow({ rows: rows(100) });
+	rerender({ rows: rows(100), pinned: ["row-0"], awayFromEnd: true });
+	rerender({ rows: rows(100), awayFromEnd: true });
+	expect(result.current.startIndex).toBe(0);
+
+	rerender({ rows: rows(100), awayFromEnd: false });
+	expect(result.current.startIndex).toBe(60);
+});
+
+test("keeps a pinned row mounted when the reader is back at the end", () => {
+	const { result, rerender } = renderWindow({
+		rows: rows(100),
+		pinned: ["row-10"],
+		awayFromEnd: true,
+	});
+	rerender({ rows: rows(100), pinned: ["row-10"], awayFromEnd: false });
+	expect(result.current.startIndex).toBe(10);
 });

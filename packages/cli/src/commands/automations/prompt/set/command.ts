@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { positional, string } from "@superset/cli-framework";
+import { automationsSetPrompt } from "@superset/tools/operations/automations/set-prompt";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 async function readStdin(): Promise<string> {
 	const chunks: Buffer[] = [];
@@ -31,13 +36,14 @@ export default command({
 			throw new Error("Refusing to write an empty prompt.");
 		}
 
-		const result = await ctx.api.automation.setPrompt.mutate({
-			id,
-			prompt: next,
-		});
+		const { data: result, message } = await runOperation(
+			automationsSetPrompt,
+			{ id, prompt: next },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 		return {
 			data: { id: result.id, name: result.name, length: next.length },
-			message: `Updated prompt for "${result.name}" (${next.length} chars).`,
+			message,
 		};
 	},
 });

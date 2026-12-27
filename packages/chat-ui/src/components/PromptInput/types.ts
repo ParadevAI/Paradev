@@ -120,6 +120,7 @@ export type ComposerDraftSegment =
 export type ComposerDraft = {
 	segments: ComposerDraftSegment[];
 	attachments: PromptInputAttachment[];
+	quotes?: string[];
 	usedDictation?: boolean;
 };
 
@@ -127,6 +128,7 @@ export type PromptInputSubmitPayload = {
 	text: string;
 	files: File[];
 	mentions: ComposerChip[];
+	quotes: string[];
 	steer: boolean;
 	draft: ComposerDraft;
 };
@@ -157,6 +159,8 @@ export type PromptInputHandle = {
 	addFiles(files: File[]): void;
 	restoreDraft(draft: ComposerDraft): void;
 	insertChip(chip: ComposerChip): void;
+	/** Adds a quote card and focuses the prompt; a quote already there is kept once. */
+	addQuote(text: string): void;
 	openFileDialog(): void;
 	openPanel(panel: ComposerPanelContent): void;
 	focus(): void;
@@ -167,9 +171,11 @@ export type PromptInputHandle = {
 /**
  * `stacked` puts the toolbar on a row under the text; `inline` is a single
  * pill with the attach button and send controls beside the text, and the
- * toolbar slots are not rendered.
+ * toolbar slots are not rendered; `field` is a form field styled like
+ * `Input`, with no send button and no toolbar slots: Enter adds a line and
+ * ⌘↩ submits.
  */
-export type PromptInputLayout = "stacked" | "inline";
+export type PromptInputLayout = "stacked" | "inline" | "field";
 
 export type PromptInputProps = {
 	ref?: Ref<PromptInputHandle>;
@@ -177,7 +183,7 @@ export type PromptInputProps = {
 	layout?: PromptInputLayout;
 	mentionProviders: ComposerMentionProvider[];
 	commands: PromptInputCommand[];
-	// "background": a turn runs but offers no Stop; Enter queues, ⌘↩ steers.
+	// "background": a turn runs but offers no Stop.
 	status?: "ready" | "streaming" | "background";
 	// Enables the mic button; the app owns speech-to-text.
 	dictation?: PromptInputDictation;
@@ -191,9 +197,15 @@ export type PromptInputProps = {
 	) => false | void | Promise<void>;
 	onStop?: () => void;
 	stopOnEscape?: boolean;
+	/** Enter steers the running turn and ⌘↩ queues. Off, the two swap. */
+	steerByDefault?: boolean;
+	/** ⌘↩ with nothing typed. */
+	onEmptyModifierSubmit?: () => void;
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;
+	/** Attached files still uploading: each shows a spinner, and send waits until they finish. */
+	uploading?: ReadonlySet<File>;
 	autoFocus?: boolean;
 	/** The clicked pill, and every pending attachment in order. */
 	onAttachmentClick?: (

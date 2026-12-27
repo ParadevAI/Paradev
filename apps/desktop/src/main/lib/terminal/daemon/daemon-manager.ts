@@ -328,6 +328,7 @@ export class DaemonTerminalManager extends EventEmitter {
 			rows = 24,
 			command,
 			skipColdRestore,
+			persistHistory = true,
 			themeType,
 		} = params;
 
@@ -464,6 +465,7 @@ export class DaemonTerminalManager extends EventEmitter {
 				pid: response.pid,
 				cols: effectiveCols,
 				rows: effectiveRows,
+				persistHistory,
 			});
 
 			this.deps.portManager.upsertSession(paneId, workspaceId, response.pid);
@@ -475,7 +477,9 @@ export class DaemonTerminalManager extends EventEmitter {
 					? truncateUtf8ToLastBytes(snapshotAnsi, MAX_SCROLLBACK_BYTES)
 					: snapshotAnsi;
 
-			if (effectiveCols >= 1 && effectiveRows >= 1) {
+			if (!persistHistory) {
+				await this.historyManager.cleanupHistory(paneId, workspaceId);
+			} else if (effectiveCols >= 1 && effectiveRows >= 1) {
 				this.historyManager
 					.initHistoryWriter({
 						paneId,

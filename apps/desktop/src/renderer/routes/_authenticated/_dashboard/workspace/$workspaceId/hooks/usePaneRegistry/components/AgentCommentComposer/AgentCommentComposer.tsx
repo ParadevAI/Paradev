@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef } from "react";
@@ -135,6 +136,7 @@ export function AgentCommentComposer({
 				<textarea
 					ref={textareaRef}
 					value={comment}
+					readOnly={submitting}
 					onChange={(e) => onCommentChange(e.target.value)}
 					placeholder={resolvedPlaceholder}
 					rows={3}
@@ -176,7 +178,10 @@ export function AgentCommentComposer({
 						)}
 					>
 						{submitting ? (
-							<LuLoaderCircle className="size-3 animate-spin" />
+							<SpinningIcon
+								icon={LuLoaderCircle}
+								className="size-3 animate-spin"
+							/>
 						) : null}
 						<span>
 							{submitting

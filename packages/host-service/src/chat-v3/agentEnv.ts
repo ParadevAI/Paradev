@@ -1,27 +1,33 @@
-import { delimiter } from "node:path";
-import { getBinDir } from "@superset/agent-setup";
+import {
+	getBinDir,
+	getToolsBinDir,
+	withPathDirs,
+} from "@superset/agent-setup/paths";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces } from "../db/schema";
 import { getProjectIncludingDeleted } from "../projects/local-project-store";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready";
 import { waitForSandboxManagedEnv } from "../runtime/sandbox-managed-env";
 import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
 	agentLaunchEnv,
+	chatLaunchPresetId,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
-import { chatLaunchPresetId } from "../trpc/router/agents/agents";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account";
 
 function workspacePaths(
 	db: HostDb,
 	workspaceId: string,
+	projectId?: string,
 ): { workspacePath: string; rootPath: string } {
 	const workspace = db.query.workspaces
 		.findFirst({ where: eq(workspaces.id, workspaceId) })
 		.sync();
-	const project = workspace?.projectId
-		? getProjectIncludingDeleted(db, workspace.projectId)
+	const resolvedProjectId = workspace?.projectId ?? projectId;
+	const project = resolvedProjectId
+		? getProjectIncludingDeleted(db, resolvedProjectId)
 		: undefined;
 	return {
 		workspacePath: workspace?.worktreePath ?? "",
@@ -29,16 +35,9 @@ function workspacePaths(
 	};
 }
 
-function withSupersetBinFirst(
-	env: Record<string, string>,
-): Record<string, string> {
-	const binDir = getBinDir();
-	const key =
-		Object.keys(env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
-	const entries = (env[key] ?? "")
-		.split(delimiter)
-		.filter((entry) => entry && entry !== binDir);
-	return { ...env, [key]: [binDir, ...entries].join(delimiter) };
+/** Paradev's wrappers first; tools the app installed last, so the user's own win. */
+function withAppPathDirs(env: Record<string, string>): Record<string, string> {
+	return withPathDirs(env, { first: [getBinDir()], last: [getToolsBinDir()] });
 }
 
 function withoutAmbientKeys(
@@ -91,19 +90,28 @@ export async function buildChatAgentEnv(options: {
 	db: HostDb;
 	cwd: string;
 	workspaceId: string;
+	projectId?: string;
 	terminalId?: string;
 	agentConfigId?: string;
 	/** The CLI the chat runs (`claude`, `codex`, …); a config applies only to its own. */
 	presetId?: string;
 }): Promise<Record<string, string>> {
-	await Promise.all([waitForTerminalBaseEnv(), waitForSandboxManagedEnv()]);
-	const paths = workspacePaths(options.db, options.workspaceId);
+	await Promise.all([
+		waitForTerminalBaseEnv(),
+		waitForSandboxManagedEnv(),
+		waitForAgentIntegrations(),
+	]);
+	const paths = workspacePaths(
+		options.db,
+		options.workspaceId,
+		options.projectId,
+	);
 	const overlay = configEnv(
 		options.db,
 		options.agentConfigId,
 		options.presetId,
 	);
-	return withSupersetBinFirst({
+	return withAppPathDirs({
 		...withoutReplacedKeys(
 			withoutAmbientKeys({
 				...buildHostLaunchEnv({

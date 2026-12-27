@@ -20,6 +20,7 @@ export type Slot =
 	| "emoji"
 	| "actor"
 	| "messageFilter"
+	| "threadReplies"
 	| "completionReaction";
 
 type SentencePart = { text: string } | { slot: Slot };
@@ -34,6 +35,7 @@ export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 		{ text: "in" },
 		{ slot: "channels" },
 		{ slot: "account" },
+		{ slot: "threadReplies" },
 		{ text: "; react with" },
 		{ slot: "completionReaction" },
 		{ text: "upon completion" },
@@ -55,6 +57,11 @@ export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 		{ slot: "account" },
 	],
 };
+
+export const THREAD_REPLY_OPTIONS = [
+	{ value: "top", label: msg({ message: "top-level only" }) },
+	{ value: "replies", label: msg({ message: "including thread replies" }) },
+] as const;
 
 export const SLACK_MENU: TriggerMenuEntry<SlackConfig>[] = [
 	leaf(
@@ -106,5 +113,6 @@ function createSlackConfig(event: SlackTriggerEvent): SlackConfig {
 		// no single message to react to.
 		completionReaction:
 			event === "message_in_channel" ? "white_check_mark" : null,
+		includeThreadReplies: false,
 	};
 }

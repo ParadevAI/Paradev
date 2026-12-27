@@ -14,6 +14,7 @@ import { HiCheck } from "react-icons/hi2";
 import { LuCpu, LuSettings } from "react-icons/lu";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { PickerTrigger } from "renderer/components/PickerTrigger";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 import { useAutomationAgentChoices } from "../../hooks/useAutomationAgentChoices";
 import {
 	matchAgentChoice,
@@ -42,6 +43,7 @@ export function AgentPicker({
 }: AgentPickerProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
+	const clearSettingsSearch = useSetSettingsSearchQuery();
 	const { agents } = useAutomationAgentChoices(hostId);
 	const isDark = useIsDarkTheme();
 	const hostMatch = matchAgentChoice(agents, value);
@@ -103,7 +105,13 @@ export function AgentPicker({
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem
-							onSelect={() => navigate({ to: "/settings/agents" })}
+							onSelect={() => {
+								clearSettingsSearch("");
+								void navigate({
+									to: "/settings/terminal",
+									search: { configureAgents: true },
+								});
+							}}
 						>
 							<LuSettings className="size-4 shrink-0" />
 							<span className="flex-1">

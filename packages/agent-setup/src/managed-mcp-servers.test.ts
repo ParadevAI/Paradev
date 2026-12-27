@@ -578,3 +578,97 @@ describe("readExternallyConfiguredMcpServers", () => {
 		expect(readExternal()).toEqual([]);
 	});
 });
+
+describe("syncManagedMcpServers — CODEX_HOME / CLAUDE_CONFIG_DIR", () => {
+	const codexHome = path.join(HOME_DIR, "work", "codex");
+	const claudeDir = path.join(HOME_DIR, "work", "claude");
+
+	function syncWithEnv(env: NodeJS.ProcessEnv): void {
+		syncManagedMcpServers(
+			{ linear: LINEAR },
+			{ homeDir: HOME_DIR, supersetHomeDir: SUPERSET_HOME, env },
+		);
+	}
+
+	function placement() {
+		const has = (file: string) =>
+			existsSync(file) && readFileSync(file, "utf-8").includes("linear");
+		return {
+			codexHome: has(path.join(codexHome, "config.toml")),
+			claudeConfigDir: has(path.join(claudeDir, ".claude.json")),
+			homeCodex: existsSync(codexToml),
+			homeClaudeJson: existsSync(claudeJson),
+		};
+	}
+
+	beforeEach(() => {
+		mkdirSync(codexHome, { recursive: true });
+		mkdirSync(claudeDir, { recursive: true });
+		writeFileSync(path.join(codexHome, "config.toml"), 'model = "gpt-5"\n');
+		writeFileSync(path.join(claudeDir, ".claude.json"), "{}\n");
+	});
+
+	it("writes to the config dirs the user exported", () => {
+		syncWithEnv({ CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: claudeDir });
+		expect(placement()).toEqual({
+			codexHome: true,
+			claudeConfigDir: true,
+			homeCodex: false,
+			homeClaudeJson: false,
+		});
+	});
+
+	it("falls back to the preserved ambient dirs under an injected account", () => {
+		const selected = path.join(HOME_DIR, "selected");
+		syncWithEnv({
+			CODEX_HOME: selected,
+			SUPERSET_DEFAULT_CODEX_HOME: selected,
+			SUPERSET_AMBIENT_CODEX_HOME: codexHome,
+			CLAUDE_CONFIG_DIR: selected,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selected,
+			SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: claudeDir,
+		});
+		expect(placement()).toEqual({
+			codexHome: true,
+			claudeConfigDir: true,
+			homeCodex: false,
+			homeClaudeJson: false,
+		});
+		expect(existsSync(selected)).toBe(false);
+	});
+
+	it("sees servers the user added by hand in the exported config dirs", () => {
+		writeFileSync(
+			path.join(codexHome, "config.toml"),
+			'[mcp_servers.sentry]\nurl = "https://mcp.sentry.dev/mcp"\n',
+		);
+		writeFileSync(
+			path.join(claudeDir, ".claude.json"),
+			JSON.stringify({ mcpServers: { notion: { command: "notion-mcp" } } }),
+		);
+		const external = readExternallyConfiguredMcpServers({
+			homeDir: HOME_DIR,
+			supersetHomeDir: SUPERSET_HOME,
+			env: { CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: claudeDir },
+		});
+		expect(external.map(({ name, source }) => [name, source])).toEqual([
+			["notion", "Claude Code"],
+			["sentry", "Codex"],
+		]);
+	});
+
+	it("ignores config dirs that Paradev injected for a selected account", () => {
+		syncWithEnv({
+			CODEX_HOME: codexHome,
+			SUPERSET_DEFAULT_CODEX_HOME: codexHome,
+			CLAUDE_CONFIG_DIR: claudeDir,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: claudeDir,
+		});
+		expect(placement()).toEqual({
+			codexHome: false,
+			claudeConfigDir: false,
+			homeCodex: true,
+			homeClaudeJson: true,
+		});
+	});
+});

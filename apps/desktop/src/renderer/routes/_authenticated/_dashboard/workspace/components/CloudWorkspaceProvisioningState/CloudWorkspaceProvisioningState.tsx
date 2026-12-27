@@ -7,9 +7,9 @@ import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/uti
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import {
 	CLOUD_START_STUCK_AFTER_SECONDS,
-	formatElapsed,
-	useElapsedSeconds,
+	useElapsedAtLeast,
 } from "../../hooks/useElapsedSeconds";
+import { ElapsedTime } from "../ElapsedTime";
 
 interface CloudWorkspaceProvisioningStateProps {
 	workspaceId: string;
@@ -29,7 +29,7 @@ export function CloudWorkspaceProvisioningState({
 }: CloudWorkspaceProvisioningStateProps) {
 	const { t } = useLingui();
 	const [since] = useState(() => provisioningSince(workspaceId));
-	const elapsed = useElapsedSeconds(since);
+	const stuck = useElapsedAtLeast(since, CLOUD_START_STUCK_AFTER_SECONDS);
 
 	if (status === "failed") {
 		return <CloudWorkspaceFailedState workspaceId={workspaceId} name={name} />;
@@ -59,11 +59,9 @@ export function CloudWorkspaceProvisioningState({
 					</p>
 				</div>
 
-				<span className="font-mono text-[11px] tabular-nums text-muted-foreground/80">
-					{formatElapsed(elapsed)}
-				</span>
+				<ElapsedTime since={since} />
 
-				{elapsed >= CLOUD_START_STUCK_AFTER_SECONDS && (
+				{stuck && (
 					<div className="flex w-full flex-col gap-2 border-t border-border/60 pt-4 animate-in fade-in slide-in-from-bottom-1 duration-500">
 						<p className="select-text cursor-text text-[12px] leading-relaxed text-muted-foreground">
 							<Trans>

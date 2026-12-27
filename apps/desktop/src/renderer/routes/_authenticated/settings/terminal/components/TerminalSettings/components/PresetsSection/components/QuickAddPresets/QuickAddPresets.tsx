@@ -8,7 +8,6 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { useNavigate } from "@tanstack/react-router";
 import { HiMiniCommandLine } from "react-icons/hi2";
 import { LuCheck, LuChevronDown, LuPlus, LuSettings } from "react-icons/lu";
 import { getPresetIcon } from "renderer/assets/app-icons/preset-icons";
@@ -22,6 +21,7 @@ export interface QuickAddAgentPill {
 }
 
 interface QuickAddPresetsProps {
+	onManage: () => void;
 	pills: QuickAddAgentPill[];
 	isDark: boolean;
 	isAddDisabled?: boolean;
@@ -31,6 +31,7 @@ interface QuickAddPresetsProps {
 }
 
 export function QuickAddPresets({
+	onManage,
 	pills,
 	isDark,
 	isAddDisabled,
@@ -38,8 +39,6 @@ export function QuickAddPresets({
 	isPillAdded,
 	onAddPill,
 }: QuickAddPresetsProps) {
-	const navigate = useNavigate();
-
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -96,7 +95,7 @@ export function QuickAddPresets({
 					);
 				})}
 				{pills.length > 0 && <DropdownMenuSeparator />}
-				<DropdownMenuItem onSelect={() => navigate({ to: "/settings/agents" })}>
+				<DropdownMenuItem onSelect={onManage}>
 					<LuSettings className="size-4 shrink-0 text-muted-foreground" />
 					<span className="flex-1">
 						<Trans>Add agents…</Trans>

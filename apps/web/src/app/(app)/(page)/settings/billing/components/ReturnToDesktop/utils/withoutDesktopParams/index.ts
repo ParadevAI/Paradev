@@ -1,0 +1,1 @@
+export { withoutDesktopParams } from "./withoutDesktopParams";

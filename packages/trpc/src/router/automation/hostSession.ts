@@ -1,3 +1,4 @@
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { isMissingProcedure, RelayDispatchError } from "./relay-client";
 import {
 	type AgentRunResult,
@@ -26,11 +27,15 @@ type SessionsCreateOutput = {
 	label: string;
 };
 
-type SessionsCapabilitiesOutput = { supported: boolean };
+type SessionsCapabilitiesOutput = {
+	supported: boolean;
+	supportsPinnedModel?: boolean;
+};
 
 export type LaunchAgentSessionArgs = {
 	workspaceId: string;
 	agent: string;
+	model?: string | null;
 	prompt: string;
 	/** The caller's gate: may this run open as a chat at all. */
 	chat: boolean;
@@ -78,17 +83,27 @@ async function startAgentSession(
 	host: HostCaller,
 	args: LaunchAgentSessionArgs,
 ): Promise<AgentRunResult> {
-	const continueTerminalId = args.previous?.terminalSessionId ?? undefined;
+	const previous =
+		(args.previous?.model ?? null) === (args.model ?? null)
+			? args.previous
+			: undefined;
+	const launch = {
+		workspaceId: args.workspaceId,
+		agent: args.agent,
+		prompt: args.prompt,
+	};
+	const model = args.model ? { model: args.model } : {};
+	// A terminal cannot report a model change made inside the running process.
+	const continueTerminalId = args.model
+		? undefined
+		: previous?.terminalSessionId;
 	const agentsRun = (surface: "chat" | undefined) =>
 		host
 			.mutation<AgentsRunOutput>("agents.run", {
-				workspaceId: args.workspaceId,
-				agent: args.agent,
-				prompt: args.prompt,
-				// A host that predates this strips the unknown key and launches,
-				// which is exactly what every host did before it existed.
+				...launch,
+				...model,
 				...(continueTerminalId &&
-				(surface === "chat" || !args.previous?.chatSessionId)
+				(surface === "chat" || !previous?.chatSessionId)
 					? { continueTerminalId }
 					: {}),
 				...(surface ? { surface } : {}),
@@ -109,7 +124,10 @@ async function startAgentSession(
 	}
 	if (!capabilities.supported) return agentsRun(undefined);
 
-	const continueSessionId = args.previous?.chatSessionId ?? undefined;
+	const continueSessionId =
+		!args.model || capabilities.supportsPinnedModel
+			? previous?.chatSessionId
+			: undefined;
 	// A run recorded before chats had their own kind names only a terminal;
 	// `agents.run` is what can still reach the session behind it.
 	if (!continueSessionId && continueTerminalId) return agentsRun("chat");
@@ -118,9 +136,10 @@ async function startAgentSession(
 		const created = await host.mutation<SessionsCreateOutput>(
 			"sessions.create",
 			{
-				workspaceId: args.workspaceId,
-				agent: args.agent,
-				prompt: args.prompt,
+				...launch,
+				...(continueSessionId && args.model
+					? { pinnedModel: args.model }
+					: model),
 				...(continueSessionId ? { continueSessionId } : {}),
 			},
 		);
@@ -134,17 +153,4 @@ async function startAgentSession(
 		if (!isMissingProcedure(err, "sessions.create")) throw err;
 		return agentsRun("chat");
 	}
-}
-
-/** `agents.run` reports a chat it opened as a terminal carrying the chat's id. */
-export function fromAgentsRun(output: AgentsRunOutput): AgentRunResult {
-	if (output.chatSessionId) {
-		return {
-			kind: "chat",
-			sessionId: output.chatSessionId,
-			terminalId: output.sessionId,
-			label: output.label,
-		};
-	}
-	return { kind: "terminal", sessionId: output.sessionId, label: output.label };
 }

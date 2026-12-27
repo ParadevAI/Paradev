@@ -41,14 +41,18 @@ describe("gitPushSnapshotTask", () => {
 			"set-url",
 			"--push",
 			"origin",
-			join(root, "push.git"),
+			"git@github.com:org/push.git",
 		]);
 		expect(
 			await gitSnapshotRemoteTask.handler({
 				worktreePath: repoPath,
 				gitEnv: {},
 			}),
-		).toEqual({ remote: "origin", pushUrls: [join(root, "push.git")] });
+		).toEqual({
+			remote: "origin",
+			pushUrls: ["git@github.com:org/push.git"],
+			repositories: [expect.objectContaining({ name: "push" })],
+		});
 	});
 
 	test("uses the first remote when there is no origin, with every push URL", async () => {
@@ -60,7 +64,7 @@ describe("gitPushSnapshotTask", () => {
 			"--add",
 			"--push",
 			"upstream",
-			"a.git",
+			"https://github.com/org/a.git",
 		]);
 		await git.raw([
 			"remote",
@@ -75,7 +79,11 @@ describe("gitPushSnapshotTask", () => {
 				worktreePath: repoPath,
 				gitEnv: {},
 			}),
-		).toEqual({ remote: "upstream", pushUrls: ["a.git", "b.git"] });
+		).toEqual({
+			remote: "upstream",
+			pushUrls: ["https://github.com/org/a.git", "b.git"],
+			repositories: [expect.objectContaining({ name: "a" }), null],
+		});
 	});
 
 	test("finds no remote in a repository without one", async () => {
@@ -116,6 +124,17 @@ describe("gitPushSnapshotTask", () => {
 		expect((await remote.raw(["rev-parse", `${commit}^`])).trim()).toBe(head);
 	});
 
+	test("refuses to push if the checked alias URL changed during preparation", async () => {
+		await expect(
+			gitPushSnapshotTask.handler({
+				worktreePath: repoPath,
+				remote: "origin",
+				aliasUrl: "git@work:org/repo.git",
+				branch: "superset/moved",
+				gitEnv: {},
+			}),
+		).rejects.toThrow("Snapshot push URL changed");
+	});
 	test("pushes HEAD itself when nothing changed", async () => {
 		const head = (await simpleGit(repoPath).revparse(["HEAD"])).trim();
 		const { commit } = await gitPushSnapshotTask.handler({
@@ -151,6 +170,6 @@ describe("gitPushSnapshotTask", () => {
 		expect(await remote.show([`${commit}:tracked.txt`])).toBe("edited\n");
 		expect(
 			(await remote.raw(["log", "-1", "--format=%an <%ae>", commit])).trim(),
-		).toBe("Superset <teleport@superset.sh>");
+		).toBe("Paradev <teleport@superset.sh>");
 	});
 });

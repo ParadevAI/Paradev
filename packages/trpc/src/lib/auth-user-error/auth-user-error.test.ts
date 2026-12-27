@@ -119,6 +119,27 @@ describe("withAuthUserErrors", () => {
 		});
 	});
 
+	test("a refusal that names its catalog key keeps the key and values", async () => {
+		const error = await rejection(
+			Promise.reject(
+				new APIError("FORBIDDEN", {
+					message:
+						"Your plan allows up to 5 members. Upgrade to Team to add more.",
+					code: "SEAT_LIMIT_REACHED",
+					data: {
+						i18nKey: "serverError.organization.seatLimitReached",
+						i18nParams: { limit: 5 },
+					},
+				}),
+			),
+		);
+		expect(error.code).toBe("FORBIDDEN");
+		expect(error.cause).toMatchObject({
+			i18nKey: "serverError.organization.seatLimitReached",
+			i18nParams: { limit: 5 },
+		});
+	});
+
 	test("server failures pass through unchanged", async () => {
 		const plain = new Error("database is down");
 		await expect(withAuthUserErrors(Promise.reject(plain))).rejects.toBe(plain);

@@ -88,18 +88,14 @@ export interface PagePaneData {
 	title?: string;
 }
 
-export const PENDING_CLOUD_CHAT_PANE_KIND = "pending-cloud-chat";
+/** Persisted in saved layouts; the value predates terminal launches. */
+export const PENDING_CLOUD_LAUNCH_PANE_KIND = "pending-cloud-chat";
 
-export interface PendingCloudChatPaneData {
-	draftId: string;
+export interface PendingCloudLaunchPaneData {
 	agentId: string;
 	/** The id the box launches the agent under; the pane opens whatever starts with it. */
 	terminalId?: string;
-	/** What the user typed; shown until the box's transcript has it. */
 	launchPrompt?: string;
-	queuedPrompts?: UserContent[][];
-	chatModelId?: string;
-	chatModeId?: string;
 }
 
 export interface ChatPaneData {
@@ -120,6 +116,8 @@ export interface ChatPaneData {
 	}>;
 	queuedPrompts?: UserContent[][];
 	launchPrompt?: string;
+	/** The chat a cloud create launched; the pane holds while it is `sessionId`. */
+	launchSessionId?: string;
 	chatModelId?: string;
 	chatEffortId?: string;
 	chatModeId?: string;
@@ -201,7 +199,7 @@ export type PaneViewerData =
 	| FilePaneData
 	| TerminalPaneData
 	| ChatPaneData
-	| PendingCloudChatPaneData
+	| PendingCloudLaunchPaneData
 	| BrowserPaneData
 	| DevtoolsPaneData
 	| DiffPaneData

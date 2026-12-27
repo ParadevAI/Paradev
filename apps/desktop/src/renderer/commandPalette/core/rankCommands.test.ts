@@ -16,11 +16,11 @@ function command(
 	return { id, title: { id: `test.${id}`, message: title }, section, keywords };
 }
 
-const DELETE_WORKSPACE = command(
-	"workspace.delete:ws-1",
-	"Delete workspace",
+const ARCHIVE_WORKSPACE = command(
+	"workspace.archive:ws-1",
+	"Archive workspace",
 	"workspace",
-	["archive", "remove", "close"],
+	["delete", "remove", "close"],
 );
 
 // Mirrors the titles and keywords the real providers emit, in the order the
@@ -59,7 +59,7 @@ const SECTIONS: CommandSection[] = [
 				"workspace",
 				["hide"],
 			),
-			DELETE_WORKSPACE,
+			ARCHIVE_WORKSPACE,
 		],
 	},
 	{
@@ -172,10 +172,10 @@ function flatIds(sections: CommandSection[]): string[] {
 }
 
 describe("rankSections", () => {
-	test("'them' surfaces Toggle theme, not the delete-workspace command", () => {
+	test("'them' surfaces Toggle theme, not the archive-workspace command", () => {
 		const ranked = rankSections(SECTIONS, "them");
 		expect(flatIds(ranked)[0]).toBe("actions.toggleTheme");
-		expect(flatIds(ranked)).not.toContain(DELETE_WORKSPACE.id);
+		expect(flatIds(ranked)).not.toContain(ARCHIVE_WORKSPACE.id);
 	});
 
 	test("'po' matches nothing instead of every command with a p and an o", () => {
@@ -225,8 +225,8 @@ describe("rankCommands", () => {
 	test("keywords match as whole-word prefixes", () => {
 		expect(rank("dark")).toEqual(["actions.toggleTheme"]);
 		expect(rank("hide")).toEqual(["workspace.removeFromSidebar:ws-1"]);
-		expect(rank("archive")).toEqual([DELETE_WORKSPACE.id]);
-		expect(rank("delete")).toEqual([DELETE_WORKSPACE.id]);
+		expect(rank("archive")).toEqual([ARCHIVE_WORKSPACE.id]);
+		expect(rank("delete")).toEqual([ARCHIVE_WORKSPACE.id]);
 		expect(rank("vscode")).toEqual(["openIn.menu"]);
 		expect(rank("docs")).toEqual(["nav.docs"]);
 	});
@@ -241,14 +241,14 @@ describe("rankCommands", () => {
 		expect(rank("space")).toEqual([
 			"workspace.new",
 			"workspace.quickCreate",
-			DELETE_WORKSPACE.id,
+			ARCHIVE_WORKSPACE.id,
 			"nav.workspaces",
 		]);
 		expect(rank("work")).toEqual([
 			"nav.workspaces",
 			"workspace.new",
 			"workspace.quickCreate",
-			DELETE_WORKSPACE.id,
+			ARCHIVE_WORKSPACE.id,
 		]);
 	});
 
@@ -287,6 +287,6 @@ describe("scoreCommand", () => {
 	test("character subsequences never match", () => {
 		expect(scoreCommand(toggleTheme, "tt")).toBe(0);
 		expect(scoreCommand(toggleTheme, "tgl")).toBe(0);
-		expect(scoreCommand(DELETE_WORKSPACE, "them")).toBe(0);
+		expect(scoreCommand(ARCHIVE_WORKSPACE, "them")).toBe(0);
 	});
 });

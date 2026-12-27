@@ -3,8 +3,6 @@
 Four things about `.github/workflows/` that surprised us during the 17 September 2026 outage and
 its follow-through. Migration safety itself is in `.agents/skills/db-migrations/SKILL.md`; adding
 a variable to the deploys is in `docs/environment-variables.md`.
-The agents web deploy (`deploy-agents`, the mobile web export behind apps/web's `/agents`) and its
-one-time Vercel and secret setup are in `docs/agents-web.md`.
 
 ## A piped `run:` step hides failures
 
@@ -42,6 +40,18 @@ page. That is cosmetic.
 Dispatching a workflow within a second of `gh workflow enable` produced a run stuck "queued" with
 zero jobs. It could not be cancelled, force-cancelled or deleted. Wait about 20 seconds after
 enabling before you dispatch.
+
+## Preview database lifetime
+
+The Neon database expires 14 days after its last successful creation or renewal.
+Existing previews adopt this policy on their next deployment. A push before
+expiration renews the database. Visiting the preview does not extend its
+lifetime. Closing the PR still triggers immediate cleanup.
+
+After Neon deletes the branch, the next push creates a fresh database.
+It cannot restore changes made only in the expired preview. The API deploys
+in parallel with migrations. Wait for both **Deploy Database (Neon)** and
+**Deploy API** to pass before testing the preview.
 
 ## Previews with shared browser cookies
 

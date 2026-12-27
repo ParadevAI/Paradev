@@ -26,6 +26,7 @@ import {
 } from "./deviceToolbarStore";
 import { findBarStore, useFindBarOpen } from "./findBarStore";
 import { useBrowserState } from "./hooks/useBrowserState";
+import { useFitScale } from "./hooks/useFitScale";
 import { usePersistentWebview } from "./hooks/usePersistentWebview";
 
 function getSingleBrowserPane(
@@ -156,10 +157,21 @@ export function BrowserPane({
 		? { width: deviceForToolbar.height, height: deviceForToolbar.width }
 		: { width: deviceForToolbar.width, height: deviceForToolbar.height };
 
+	const deviceFrameRef = useRef<HTMLDivElement>(null);
+	const deviceScale = useFitScale(
+		deviceFrameRef,
+		deviceToolbarSize.width,
+		deviceToolbarSize.height,
+		deviceToolbar.isOpen,
+	);
+	useEffect(() => {
+		deviceToolbarStore.setScale(paneId, deviceScale);
+	}, [paneId, deviceScale]);
+
 	// Anchor the composer under the clicked element. The composer renders in
-	// the pane's overlay layer, which mirrors the placeholder's box, so the
-	// capture's viewport rect (guest CSS pixels) is already in its coordinate
-	// space. Computed in a layout effect (refs are unset during the first
+	// the pane's overlay layer, which mirrors the placeholder's box. The
+	// capture's viewport rect is in guest CSS pixels, so it is scaled by the
+	// device fit scale. Computed in a layout effect (refs are unset during the first
 	// render of a remount) and re-clamped when the page area resizes so the
 	// card stays inside it.
 	const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({
@@ -179,14 +191,14 @@ export function BrowserPane({
 			const areaHeight = placeholder.clientHeight;
 			const width = Math.min(420, areaWidth - 16);
 			const estimatedHeight = 170;
-			const left = Math.min(
-				Math.max(confirmingRect.x, 8),
-				Math.max(8, areaWidth - width - 8),
-			);
-			const below = confirmingRect.y + confirmingRect.height + 4;
+			const x = confirmingRect.x * deviceScale;
+			const y = confirmingRect.y * deviceScale;
+			const height = confirmingRect.height * deviceScale;
+			const left = Math.min(Math.max(x, 8), Math.max(8, areaWidth - width - 8));
+			const below = y + height + 4;
 			const top =
 				below + estimatedHeight > areaHeight
-					? Math.max(8, confirmingRect.y - estimatedHeight - 4)
+					? Math.max(8, y - estimatedHeight - 4)
 					: below;
 			setPopoverStyle({ top, left, width });
 		};
@@ -194,7 +206,7 @@ export function BrowserPane({
 		const observer = new ResizeObserver(compute);
 		observer.observe(placeholder);
 		return () => observer.disconnect();
-	}, [confirmingRect, placeholderRef]);
+	}, [confirmingRect, placeholderRef, deviceScale]);
 
 	// Offer importing from another browser — as a banner above the page, not
 	// just on the empty new-tab state — but only when one is actually
@@ -288,10 +300,19 @@ export function BrowserPane({
 					onClose={() => deviceToolbarStore.close(paneId)}
 				/>
 			)}
+			{isFindBarOpen && (
+				<BrowserFindBar
+					paneId={paneId}
+					onClose={() => findBarStore.close(paneId)}
+				/>
+			)}
+			{/* A native view cannot be clipped, so a device larger than the pane
+			    is drawn smaller, not scrolled. */}
 			<div
+				ref={deviceFrameRef}
 				className={
 					deviceToolbar.isOpen
-						? "flex min-h-0 w-full flex-1 items-center justify-center overflow-auto bg-muted/20"
+						? "flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-muted/20"
 						: "min-h-0 w-full flex-1"
 				}
 			>
@@ -300,8 +321,8 @@ export function BrowserPane({
 					style={
 						deviceToolbar.isOpen
 							? {
-									width: deviceToolbarSize.width,
-									height: deviceToolbarSize.height,
+									width: deviceToolbarSize.width * deviceScale,
+									height: deviceToolbarSize.height * deviceScale,
 								}
 							: undefined
 					}
@@ -316,12 +337,6 @@ export function BrowserPane({
 			{overlayContainer &&
 				createPortal(
 					<>
-						{isFindBarOpen && (
-							<BrowserFindBar
-								paneId={paneId}
-								onClose={() => findBarStore.close(paneId)}
-							/>
-						)}
 						{designMode.phase === "confirming" &&
 							designMode.payload &&
 							workspaceId && (
@@ -352,24 +367,26 @@ export function BrowserPane({
 						{state.error && !state.isLoading && (
 							<BrowserErrorOverlay error={state.error} onRetry={reload} />
 						)}
-						{isBlankPage && !state.isLoading && !state.error && (
+						{!state.hasCommittedPage && !state.error && (
 							<div
 								data-pointer-passthrough-target
 								className="pointer-events-auto absolute inset-0 z-10 flex items-center justify-center bg-background"
 							>
-								<div className="flex w-full max-w-sm flex-col items-center gap-5 px-6">
-									<div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50">
-										<GlobeIcon className="size-7 text-muted-foreground" />
+								{isBlankPage && !state.isLoading && (
+									<div className="flex w-full max-w-sm flex-col items-center gap-5 px-6">
+										<div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50">
+											<GlobeIcon className="size-7 text-muted-foreground" />
+										</div>
+										<div className="text-center">
+											<p className="text-base font-medium text-foreground">
+												<Trans>Start browsing</Trans>
+											</p>
+											<p className="mt-1.5 text-sm text-muted-foreground">
+												<Trans>Enter a URL into the search bar above.</Trans>
+											</p>
+										</div>
 									</div>
-									<div className="text-center">
-										<p className="text-base font-medium text-foreground">
-											<Trans>Start browsing</Trans>
-										</p>
-										<p className="mt-1.5 text-sm text-muted-foreground">
-											<Trans>Enter a URL into the search bar above.</Trans>
-										</p>
-									</div>
-								</div>
+								)}
 							</div>
 						)}
 					</>,

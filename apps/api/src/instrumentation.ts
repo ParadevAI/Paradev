@@ -1,4 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
+import type { Instrumentation } from "next";
+import { logRouteError } from "@/lib/server-error-log";
 
 export async function register() {
 	if (process.env.NEXT_RUNTIME === "nodejs") {
@@ -10,4 +12,15 @@ export async function register() {
 	}
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: Instrumentation.onRequestError = (
+	error,
+	request,
+	context,
+) => {
+	Sentry.captureRequestError(error, request, context);
+	logRouteError({
+		routePath: context.routePath,
+		error,
+		headers: request.headers,
+	});
+};

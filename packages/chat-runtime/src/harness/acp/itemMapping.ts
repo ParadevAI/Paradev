@@ -5,7 +5,11 @@ import type {
 	ToolContent,
 	ToolKind,
 } from "@superset/chat/protocol";
-import type { AcpContentBlock, AcpToolCallContent } from "./wire";
+import type {
+	AcpCompactionStatus,
+	AcpContentBlock,
+	AcpToolCallContent,
+} from "./wire";
 
 const TOOL_KIND_BY_ACP: Record<string, ToolKind> = {
 	read: "read",
@@ -41,6 +45,22 @@ export function toolCallSettled(status: string | null | undefined): boolean {
 	return (
 		status === "completed" || status === "failed" || status === "cancelled"
 	);
+}
+
+const COMPACTION_TEXT: Record<AcpCompactionStatus, string> = {
+	in_progress: "Compacting conversation history",
+	completed: "Conversation history was compacted",
+	cancelled: "Conversation history compaction was canceled",
+	failed: "Could not compact conversation history",
+};
+
+export function compactionText(
+	status: AcpCompactionStatus,
+	error: string | undefined,
+): string {
+	return status === "failed" && error
+		? `${COMPACTION_TEXT.failed}: ${error}`
+		: COMPACTION_TEXT[status];
 }
 
 function planEntryStatus(status: string): Plan["entries"][number]["status"] {
@@ -116,13 +136,14 @@ export function mapToolBody(
 export function mcpServerOf(
 	meta: unknown,
 	prior: ToolCall["mcpServer"],
+	name?: string | null,
 ): ToolCall["mcpServer"] {
 	const claudeCode = (
 		meta as {
 			claudeCode?: { toolName?: string; mcpServer?: { source?: string } };
 		}
 	)?.claudeCode;
-	const match = claudeCode?.toolName?.match(/^mcp__(.+?)__(.+)$/);
+	const match = (claudeCode?.toolName ?? name)?.match(/^mcp__(.+?)__(.+)$/);
 	if (!match) return prior;
 	const source = claudeCode?.mcpServer?.source ?? prior?.source;
 	return {

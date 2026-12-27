@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { resolveAmbientCodexHome } from "./provider-profiles";
+import { resolveAmbientCodexHome } from "./ambient-config-dirs";
 
 describe("resolveAmbientCodexHome", () => {
 	const HOME = "/home/tester";

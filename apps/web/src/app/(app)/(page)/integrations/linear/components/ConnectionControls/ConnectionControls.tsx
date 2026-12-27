@@ -23,12 +23,14 @@ interface ConnectionControlsProps {
 	organizationId: string;
 	isConnected: boolean;
 	needsReconnect?: boolean;
+	hasConflict?: boolean;
 }
 
 export function ConnectionControls({
 	organizationId,
 	isConnected,
 	needsReconnect = false,
+	hasConflict = false,
 }: ConnectionControlsProps) {
 	const trpc = useTRPC();
 	const router = useRouter();
@@ -61,15 +63,24 @@ export function ConnectionControls({
 				<div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
 					<AlertTriangle className="mt-0.5 size-4 shrink-0" />
 					<div>
-						<Trans>
-							Linear authorization expired. Reconnect to resume syncing.
-						</Trans>
+						{hasConflict ? (
+							<Trans>
+								More than one Linear account is connected. Disconnect Linear,
+								then connect the account you want.
+							</Trans>
+						) : (
+							<Trans>
+								Linear authorization expired. Reconnect to resume syncing.
+							</Trans>
+						)}
 					</div>
 				</div>
 				<div className="flex gap-2">
-					<Button variant="destructive" onClick={handleConnect}>
-						<Trans>Reconnect Linear</Trans>
-					</Button>
+					{!hasConflict && (
+						<Button variant="destructive" onClick={handleConnect}>
+							<Trans>Reconnect Linear</Trans>
+						</Button>
+					)}
 					<AlertDialog>
 						<AlertDialogTrigger asChild>
 							<Button variant="outline" disabled={disconnectMutation.isPending}>

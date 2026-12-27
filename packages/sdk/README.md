@@ -1,6 +1,6 @@
 # Paradev TypeScript SDK
 
-Typed wrapper around the Paradev API for cloud workspaces: sandboxes Paradev runs for your organization, and the terminals and agents inside them. Follows the [`superset` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
+Typed wrapper around the Paradev API for cloud workspaces: sandboxes Paradev runs for your organization, and the terminals and agents inside them. Follows the [`paradev` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
 
 Full docs: **<https://docs.paradev.com/sdk/getting-started>**
 
@@ -14,11 +14,11 @@ npm install @superset_sh/sdk
 ## Quickstart
 
 ```ts
-import Superset from '@superset_sh/sdk';
+import Paradev from '@superset_sh/sdk';
 
-const client = new Superset({
-  apiKey: process.env.SUPERSET_API_KEY,             // sk_live_…
-  organizationId: process.env.SUPERSET_ORGANIZATION_ID, // required for most resources
+const client = new Paradev({
+  apiKey: process.env.PARADEV_API_KEY,             // sk_live_…
+  organizationId: process.env.PARADEV_ORGANIZATION_ID, // required for most resources
 });
 
 // Start a cloud workspace from an environment, with an agent on first boot
@@ -51,14 +51,16 @@ await client.tasks.update({ id: task.id, statusId: '<uuid>' });
 await client.workspaces.delete(workspace.id);
 ```
 
-Both `apiKey` and `organizationId` are picked up automatically from `SUPERSET_API_KEY` / `SUPERSET_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
+Both `apiKey` and `organizationId` are picked up automatically from `PARADEV_API_KEY` / `PARADEV_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
 
-Find your `organizationId` via `superset organization list` in the CLI, or in the URL of any org dashboard.
+`Superset` and `SupersetError` are deprecated aliases of `Paradev` and `ParadevError`, so existing code keeps working. The variables the SDK reads (`PARADEV_API_KEY`, `PARADEV_ORGANIZATION_ID`, `PARADEV_BASE_URL`, `PARADEV_LOG`, `PARADEV_CUSTOM_HEADERS`, `PARADEV_TELEMETRY`) fall back to their `SUPERSET_*` names when they are not set.
+
+Find your `organizationId` via `paradev organization list` in the CLI, or in the URL of any org dashboard.
 
 ## Configuration
 
 ```ts
-const client = new Superset({
+const client = new Paradev({
   apiKey: 'sk_live_…',
   organizationId: '…',
   baseURL: 'https://api.superset.sh',     // override for staging / self-hosted

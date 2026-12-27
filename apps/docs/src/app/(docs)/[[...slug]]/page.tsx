@@ -1,8 +1,11 @@
+import { BRAND } from "@superset/shared/brand";
+import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sections } from "@/app/(docs)/components/Sidebar/components/SidebarContent";
 import { getPageImage, source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
+import { buildBreadcrumbs, DocsJsonLd } from "./components/DocsJsonLd";
 import {
 	DocsBody,
 	DocsDescription,
@@ -21,6 +24,13 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
 		s.items.some((item) => item.href === page.url),
 	);
 	const markdownUrl = page.url === "/" ? "/index.mdx" : `${page.url}.mdx`;
+	const breadcrumbs = buildBreadcrumbs({
+		baseUrl: COMPANY.DOCS_URL,
+		homeName: `${BRAND.NAME} Docs`,
+		pageUrl: page.url,
+		titleOf: (url) =>
+			source.getPage(url.split("/").filter(Boolean))?.data.title,
+	});
 
 	return (
 		<DocsPage
@@ -35,6 +45,14 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
 				path: `apps/docs/content/docs/${page.path}`,
 			}}
 		>
+			<DocsJsonLd
+				title={page.data.seoTitle ?? page.data.title}
+				description={page.data.description}
+				url={`${COMPANY.DOCS_URL}${page.url}`}
+				image={`${COMPANY.DOCS_URL}${getPageImage(page).url}`}
+				dateModified={page.data.lastModified}
+				breadcrumbs={breadcrumbs}
+			/>
 			{section ? (
 				<p className="-mb-4 text-xs font-semibold uppercase tracking-wider text-brand-dark dark:text-brand-light">
 					{section.title}
@@ -83,6 +101,9 @@ export async function generateMetadata(
 		description: page.data.description,
 		alternates: {
 			canonical: page.url,
+			types: {
+				"text/markdown": page.url === "/" ? "/index.md" : `${page.url}.md`,
+			},
 		},
 		openGraph: {
 			title: page.data.title,

@@ -32,7 +32,7 @@ describe("withNewTabSplits", () => {
 		expect(menu[2]).toBe(keep);
 
 		const [button] = withNewTabSplitButton([
-			{ key: "split", icon: null, onClick: terminalSplit },
+			{ key: "split", label: "Split pane", icon: null, onClick: terminalSplit },
 		]);
 		const stacked = contextWithSplit("horizontal");
 		button?.onClick(stacked.ctx);

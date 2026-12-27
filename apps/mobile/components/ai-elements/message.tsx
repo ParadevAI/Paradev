@@ -22,7 +22,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { THEME } from "@/lib/theme";
+import { LINK_COLOR, THEME } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { MessageMarkdown } from "./message-markdown";
 
@@ -427,7 +427,7 @@ export const MESSAGE_MARKDOWN_STYLE: MarkdownStyle = {
 		borderColor: THEME.dark.border,
 	},
 	link: {
-		color: THEME.dark.primary,
+		color: LINK_COLOR,
 		underline: true,
 	},
 	strong: {
@@ -466,18 +466,21 @@ export const MESSAGE_MARKDOWN_STYLE: MarkdownStyle = {
 export type MessageResponseProps = {
 	children: string;
 	markdownStyle?: MarkdownStyle;
+	streaming?: boolean;
 };
 
 export const MessageResponse = memo(
-	({ children, markdownStyle }: MessageResponseProps) => (
+	({ children, markdownStyle, streaming }: MessageResponseProps) => (
 		<MessageMarkdown
 			markdown={children}
 			markdownStyle={markdownStyle ?? MESSAGE_MARKDOWN_STYLE}
+			streaming={streaming}
 		/>
 	),
 	(prevProps, nextProps) =>
 		prevProps.children === nextProps.children &&
-		prevProps.markdownStyle === nextProps.markdownStyle,
+		prevProps.markdownStyle === nextProps.markdownStyle &&
+		prevProps.streaming === nextProps.streaming,
 );
 
 MessageResponse.displayName = "MessageResponse";

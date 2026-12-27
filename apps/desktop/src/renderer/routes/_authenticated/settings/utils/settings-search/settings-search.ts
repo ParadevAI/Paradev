@@ -3,6 +3,11 @@ import {
 	type IntegrationProvider,
 } from "@superset/shared/integrations";
 import type { SettingsSection } from "renderer/stores/settings-state";
+import {
+	isSettingsSectionVisible,
+	SETTINGS_SECTION_GROUPS,
+	type SettingsSectionVisibility,
+} from "../settingsSections";
 
 export const SETTING_ITEM_ID = {
 	MOBILE_APP: "mobile-app",
@@ -42,18 +47,22 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
+	BEHAVIOR_CHAT_SEND_MODE: "behavior-chat-send-mode",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
-	USAGE_IN_SIDEBAR: "usage-in-sidebar",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
+	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
+	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
+	GIT_ARCHIVED_WORKSPACE_RETENTION: "git-archived-workspace-retention",
 
+	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
 	AGENTS_TASK_PROMPTS: "agents-task-prompts",
@@ -80,11 +89,13 @@ export const SETTING_ITEM_ID = {
 		"experimental-wait-for-setup-before-agent",
 	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
 	EXPERIMENTAL_NEW_LAYOUT: "experimental-new-layout",
-	EXPERIMENTAL_NEW_WORKSPACE_PAGE: "experimental-new-workspace-page",
 
 	BILLING_OVERVIEW: "billing-overview",
 	BILLING_PLANS: "billing-plans",
 	BILLING_USAGE: "billing-usage",
+
+	CLOUD_USAGE: "cloud-usage",
+	AGENT_USAGE: "agent-usage",
 
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
@@ -103,6 +114,7 @@ export const SETTING_ITEM_ID = {
 	PERMISSIONS_MICROPHONE: "permissions-microphone",
 	PERMISSIONS_APPLE_EVENTS: "permissions-apple-events",
 	PERMISSIONS_LOCAL_NETWORK: "permissions-local-network",
+	PERMISSIONS_NOTIFICATIONS: "permissions-notifications",
 
 	SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY:
 		"security-expose-host-service-via-relay",
@@ -111,11 +123,13 @@ export const SETTING_ITEM_ID = {
 	HOST_ALLOW_CLOUD_WORKSPACES: "host-allow-cloud-workspaces",
 	ENVIRONMENTS_LIST: "environments-list",
 	AGENT_ACCOUNTS: "agent-accounts",
+	USAGE_RAIL_RINGS: "usage-rail-rings",
 	CONNECTIONS: "connections",
 	ENVIRONMENTS_SECRETS: "environments-secrets",
 	HOST_INVITE_MEMBER: "host-invite-member",
 	HOST_MEMBER_ROLE: "host-member-role",
 	HOST_WORKTREE_LOCATION: "host-worktree-location",
+	HOST_APPEARANCE: "host-appearance",
 	HOST_SERVICE_VERSION: "host-service-version",
 	HOST_DELETE: "host-delete",
 } as const;
@@ -206,8 +220,18 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.MOBILE_APP,
 		section: "mobile",
 		title: "Mobile",
-		description: "Use Paradev on your iPhone",
-		keywords: ["phone", "mobile", "qr", "scan", "ios", "app store"],
+		description: "Use Paradev on your phone",
+		keywords: [
+			"phone",
+			"mobile",
+			"qr",
+			"scan",
+			"ios",
+			"iphone",
+			"app store",
+			"android",
+			"google play",
+		],
 	},
 	{
 		id: SETTING_ITEM_ID.ACCOUNT_PROFILE,
@@ -576,20 +600,16 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.USAGE_TOKENS,
 		section: "usage",
 		title: "Token usage",
-		description: "Track per-account token usage, quotas, and model spend",
+		description: "Track token usage and model spend",
 		keywords: [
 			"usage",
 			"tokens",
 			"token",
 			"cost",
 			"spend",
-			"quota",
-			"limit",
-			"plan",
 			"model",
 			"models",
 			"claude",
-			"account",
 			"history",
 		],
 	},
@@ -645,6 +665,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"warning",
 			"prompt",
 			"unsaved",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		section: "git",
+		title: "GitHub CLI",
+		description: "Install and sign in to the GitHub CLI",
+		keywords: [
+			"github",
+			"gh",
+			"github cli",
+			"sign in",
+			"connect",
+			"private repo",
+			"pull request",
 		],
 	},
 	{
@@ -725,6 +760,26 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CHAT_SEND_MODE,
+		section: "behavior",
+		title: "Follow-up messages",
+		description:
+			"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends. Cmd+Enter or Ctrl+Enter does the opposite.",
+		keywords: [
+			"chat",
+			"steer",
+			"queue",
+			"message",
+			"send",
+			"enter",
+			"interrupt",
+			"follow up",
+			"running",
+			"turn",
+			"agent",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.BEHAVIOR_CHANGES_OPEN_TARGET,
 		section: "behavior",
 		title: "Changes open target",
@@ -799,23 +854,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.USAGE_IN_SIDEBAR,
-		section: "usage",
-		title: "Show usage tab on sidebar",
-		description: "Show a Usage button in the home sidebar, under Pull requests",
-		keywords: [
-			"sidebar",
-			"rail",
-			"button",
-			"shortcut",
-			"nav",
-			"home",
-			"gauge",
-			"pull requests",
-			"usage",
-		],
-	},
-	{
 		id: SETTING_ITEM_ID.GIT_WORKTREE_LOCATION,
 		section: "git",
 		title: "Worktree location",
@@ -830,6 +868,51 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"base",
 			"default",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
+		section: "git",
+		title: "Delete archived workspaces",
+		description: "How long an archived workspace is kept before it is deleted",
+		keywords: [
+			"archive",
+			"archived",
+			"archiving",
+			"delete",
+			"retention",
+			"cleanup",
+			"teardown",
+			"restore",
+			"workspace",
+			"worktree",
+			"disk space",
+			"days",
+			"hours",
+			"after 1 hour",
+			"after 1 day",
+			"after 3 days",
+			"after 7 days",
+			"immediately",
+			"auto delete",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
+		section: "behavior",
+		title: "Share usage data",
+		description: "Help improve Paradev by sending usage data and crash reports",
+		keywords: [
+			"telemetry",
+			"analytics",
+			"usage data",
+			"privacy",
+			"tracking",
+			"do not track",
+			"crash reports",
+			"error reports",
+			"session recording",
+			"opt out",
 		],
 	},
 	{
@@ -882,8 +965,26 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.AGENTS_ENABLED,
+		id: SETTING_ITEM_ID.AGENTS_INSTALL,
 		section: "agents",
+		title: "Install Claude Code and Codex",
+		description: "Install, update, and sign in to Claude Code and Codex",
+		keywords: [
+			"claude",
+			"claude code",
+			"codex",
+			"chatgpt",
+			"install",
+			"update",
+			"sign in",
+			"login",
+			"version",
+			"agent",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENTS_ENABLED,
+		section: "terminal",
 		title: "Enabled agents",
 		description: "Control which agents appear in workspace launchers",
 		keywords: [
@@ -903,13 +1004,17 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_COMMANDS,
-		section: "agents",
+		section: "terminal",
 		title: "Agent commands",
 		description: "Configure no-prompt and prompt launch commands",
 		keywords: [
 			"agents",
 			"commands",
 			"prompt command",
+			"hooks",
+			"resume",
+			"fork",
+			"prompt transport",
 			"terminal",
 			"claude",
 			"codex",
@@ -942,7 +1047,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENTS_TASK_PROMPTS,
-		section: "agents",
+		section: "terminal",
 		title: "Task prompt templates",
 		description: "Configure task prompt templates for agent launches",
 		keywords: [
@@ -1372,25 +1477,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.EXPERIMENTAL_NEW_WORKSPACE_PAGE,
-		section: "experimental",
-		title: "New workspace page",
-		description:
-			"Use the redesigned New Workspace page: the prompt box in the middle, with project and branch pickers above it",
-		keywords: [
-			"experimental",
-			"new workspace",
-			"home",
-			"composer",
-			"prompt",
-			"redesign",
-			"layout",
-			"pickers",
-			"toggle",
-			"switch",
-		],
-	},
-	{
 		id: SETTING_ITEM_ID.EXPERIMENTAL_RESTART_ONBOARDING,
 		section: "experimental",
 		title: "Restart onboarding",
@@ -1454,6 +1540,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"quota",
 			"seats",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.CLOUD_USAGE,
+		section: "cloudUsage",
+		title: "Cloud usage",
+		description: "Cloud usage by day, person and workspace",
+		keywords: ["cloud", "usage", "gb-hours", "workspaces", "boots", "billing"],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_USAGE,
+		section: "agentUsage",
+		title: "Agent usage",
+		description:
+			"Who uses Claude Code and Codex, on whose account, and who is blocked",
+		keywords: ["claude", "codex", "router", "accounts", "members", "quota"],
 	},
 	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,
@@ -1689,6 +1790,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.PERMISSIONS_NOTIFICATIONS,
+		section: "permissions",
+		title: "Notifications",
+		description:
+			"macOS shows notifications and plays their sound, so Do Not Disturb can silence it",
+		keywords: [
+			"permissions",
+			"notifications",
+			"do not disturb",
+			"focus",
+			"sound",
+			"macos",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY,
 		section: "security",
 		title: "Allow remote access to this device via relay",
@@ -1735,18 +1851,45 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
-		section: "agentAccounts",
-		title: "Agents",
-		description: "Sign-ins cloud agents run with",
+		section: "agents",
+		title: "Agent accounts",
+		description:
+			"Accounts agents sign in with, on this machine and in cloud, with their quotas",
 		keywords: [
 			"claude",
 			"codex",
+			"grok",
+			"antigravity",
+			"opencode",
+			"quota",
+			"limit",
+			"plan",
 			"subscription",
 			"api key",
 			"oauth",
 			"sign in",
 			"token",
 			"account",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
+		section: "agents",
+		title: "Show quota rings on sidebar",
+		description:
+			"Show how much quota each model provider has used, at the bottom of the sidebar",
+		keywords: [
+			"sidebar",
+			"rail",
+			"quota",
+			"rate limit",
+			"usage",
+			"rings",
+			"customize",
+			"claude",
+			"codex",
+			"hide",
+			"show",
 		],
 	},
 	{
@@ -1779,6 +1922,9 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"fork",
 			"base",
 			"template",
+			"config",
+			"config.toml",
+			"build",
 		],
 	},
 	{
@@ -1813,6 +1959,23 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"share",
 			"machine",
 			"device",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.HOST_APPEARANCE,
+		section: "hosts",
+		title: "Host appearance",
+		description: "Icon and color this host shows in the sidebar",
+		keywords: [
+			"host",
+			"hosts",
+			"icon",
+			"color",
+			"colour",
+			"appearance",
+			"sidebar",
+			"initials",
+			"glyph",
 		],
 	},
 	{
@@ -1950,31 +2113,24 @@ export function getVisibleItemsForSection(params: {
 	return matched.map((item) => item.id);
 }
 
-/** Sections offered only with the cloud workspaces flag. */
-const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
-	"environments",
-	"agentAccounts",
-	"connections",
-]);
+const NAV_ITEMS = new Map(
+	SETTINGS_SECTION_GROUPS.flatMap((group) => group.items).map((item) => [
+		item.section,
+		item,
+	]),
+);
 
-function isItemOffered(
-	item: { section: SettingsSection },
-	cloudWorkspaces: boolean,
-): boolean {
-	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
-}
-
-/** Like `getMatchCountBySection`, but excludes items that are not offered. */
+/** Like `getMatchCountBySection`, but only for sections the settings nav shows. */
 export function getVisibleMatchCountBySection(
 	query: string,
-	cloudWorkspaces: boolean,
-	pluginsVisible = false,
+	visibility: SettingsSectionVisibility,
 ): Partial<Record<SettingsSection, number>> {
-	const matches = searchSettings(query).filter(
-		(item) =>
-			isItemOffered(item, cloudWorkspaces) &&
-			(item.section !== "plugins" || pluginsVisible),
-	);
+	const matches = searchSettings(query).filter((item) => {
+		const navItem = NAV_ITEMS.get(item.section);
+		return navItem
+			? isSettingsSectionVisible(navItem, visibility)
+			: visibility.allowedSections.has(item.section);
+	});
 	const counts: Partial<Record<SettingsSection, number>> = {};
 	for (const item of matches) {
 		counts[item.section] = (counts[item.section] || 0) + 1;
@@ -1983,12 +2139,6 @@ export function getVisibleMatchCountBySection(
 }
 
 /** Sections that contain at least one offered item. */
-export function getOfferedSections(
-	cloudWorkspaces: boolean,
-): Set<SettingsSection> {
-	const sections = new Set<SettingsSection>();
-	for (const item of SETTINGS_ITEMS) {
-		if (isItemOffered(item, cloudWorkspaces)) sections.add(item.section);
-	}
-	return sections;
+export function getOfferedSections(): Set<SettingsSection> {
+	return new Set(SETTINGS_ITEMS.map((item) => item.section));
 }

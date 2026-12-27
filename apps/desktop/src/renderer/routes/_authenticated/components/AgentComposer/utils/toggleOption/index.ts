@@ -1,1 +1,1 @@
-export { fastOption, isToggleOption } from "./toggleOption";
+export { thinkingOption } from "./toggleOption";

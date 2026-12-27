@@ -113,14 +113,14 @@ export const ToolRunRow = memo(function ToolRunRow({
 				</span>
 				{live ? (
 					<Shimmer
-						className="min-w-0 truncate first-letter:uppercase"
+						className="min-w-0 truncate"
 						duration={SUMMARY_SWEEP_SECONDS}
 						variant="text"
 					>
 						{summary}
 					</Shimmer>
 				) : (
-					<span className="min-w-0 flex-1 truncate text-foreground/50 transition-colors duration-200 first-letter:uppercase group-hover/phase:text-foreground/80">
+					<span className="min-w-0 flex-1 truncate text-foreground/50 transition-colors duration-200 group-hover/phase:text-foreground/80">
 						{summary}
 					</span>
 				)}

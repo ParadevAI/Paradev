@@ -8,7 +8,6 @@ import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { authClient } from "renderer/lib/auth-client";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import {
 	getHostServiceClientByUrl,
@@ -243,8 +242,6 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 	const trackWorkspaceTransaction = useWorkspaceTransactionsStore(
 		(state) => state.track,
 	);
-	const { data: waitForSetupBeforeAgent } =
-		electronTrpc.settings.getWaitForSetupBeforeAgent.useQuery();
 
 	const submit = useCallback(
 		(args: SubmitArgs): SubmitHandle => {
@@ -336,6 +333,8 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 				updatedAt: now,
 				worktreePath: "",
 				worktreeExists: true,
+				archivedAt: null,
+				archiveReason: null,
 			});
 
 			// The wait-for-setup gate is a desktop setting the host can't read;
@@ -375,13 +374,11 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 						throw error;
 					}
 				}
-				let waitForSetup = waitForSetupBeforeAgent;
-				if (waitForSetup === undefined && snapshot.agents?.length) {
-					waitForSetup =
-						await electronTrpcClient.settings.getWaitForSetupBeforeAgent
+				const waitForSetup = snapshot.agents?.length
+					? await electronTrpcClient.settings.getWaitForSetupBeforeAgent
 							.query()
-							.catch(() => false);
-				}
+							.catch(() => false)
+					: false;
 				const payload: WorkspacesCreateInput =
 					snapshot.agents?.length && waitForSetup
 						? { ...snapshot, waitForSetupBeforeAgents: true }
@@ -476,7 +473,6 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 			relayUrl,
 			hostService,
 			trackWorkspaceTransaction,
-			waitForSetupBeforeAgent,
 		],
 	);
 

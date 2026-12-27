@@ -1,0 +1,224 @@
+---
+title: "Parallele Coding-Agents in einem Repository isolieren (2026): Worktrees, Ports und Sitzungen fortsetzen"
+description: "So überschreiben sich parallele Coding-Agents nicht mehr gegenseitig: Worktrees, Klone oder Container, Ports und Sitzungen in Paradev fortsetzen."
+date: 2026-10-07
+lastUpdated: 2026-12-25
+type: "tutorial"
+competitors:
+  - git-worktrees
+  - claude-code
+  - claude-squad
+  - vs-code
+keywords:
+  - mehrere Coding-Agents isolieren
+  - mehrere Coding-Agents im selben Repository
+  - ein Git-Worktree pro Coding-Agent
+  - Coding-Agents überschreiben Dateien
+  - git worktree add für Coding-Agents
+  - Coding-Agents überschreiben sich gegenseitig
+  - Tools für Git-Worktree Setup und Aufräumen
+  - worktrunk
+  - Claude Code Worktree
+  - parallele Coding-Agents Ports
+  - Dev-Server Port-Konflikte Worktrees
+  - Coding-Agent Sitzung fortsetzen
+  - parallele Coding-Agents
+  - Claude Code Worktree in Superset
+---
+
+Um die Arbeit mehrerer Coding-Agents im selben Repository zu isolieren, gibst du jedem Agenten einen eigenen Git-Worktree auf einem eigenen Branch: ein Agent, ein Verzeichnis, ein Branch, eine Aufgabe. Agenten, die sich ein Arbeitsverzeichnis teilen, verlieren Änderungen: Sie schreiben dieselben Dateien auf die Platte, und der letzte Schreibvorgang gewinnt. Führt ein Agent `git checkout` aus, wechselt außerdem für alle der Branch. Ein Worktree trennt nur Dateien. Auch Agenten in getrennten Worktrees kommen sich bei Dev-Server-Ports und gemeinsam genutzten lokalen Datenbanken in die Quere, und zwei Branches, die beide ein Lockfile ändern, haben beim Merge trotzdem einen Konflikt.
+
+[Paradev](https://paradev.com) richtet das standardmäßig ein: Jeder neue Workspace ist ein Git-Worktree auf einem eigenen Branch, mit eigenen Terminals, erkannten Ports, Browser-Vorschau und Agentensitzung. Das gilt für jeden CLI-Agenten, und alles liegt an einem Ort, den du anheften und wieder öffnen kannst.
+
+Die eigenen Worktree-Funktionen der Agenten funktionieren auch in einem Paradev-Workspace, denn er ist ein normaler Git-Checkout, und Paradev führt die echte Agenten-CLI aus. Das Flag `--worktree` von Claude Code funktioniert in einem Paradev-Workspace, und Codex hat eigene Worktrees in der ChatGPT-Desktop-App. Nimm einen Paradev-Workspace pro Aufgabe, wenn du jede Aufgabe einzeln verfolgen, reviewen und fortsetzen willst. Nimm die Worktrees von Claude Code, wenn eine Sitzung einen kurzlebigen Nebenbranch braucht.
+
+Als Faustregel gilt: ein Git-Worktree für die meiste lokale Arbeit, ein vollständiger Klon, wenn sich Tools um das `.git`-Verzeichnis streiten, und ein Container oder eine Cloud-Sandbox, wenn du auch Prozesse, Datenbanken oder Zugangsdaten abschotten musst. Worktrees trennen nur Dateien. Du brauchst also weiterhin einen Port-Plan für Dev-Server und einen Weg, später zu jeder Aufgabe zurückzukehren. Auch Worktrunk und Claude Squad mit tmux automatisieren Teile davon.
+
+Auf dieser Seite geht es um die Wahl der Isolation, um Ports und um das Fortsetzen von Aufgaben. Die Grundlagen zu Worktrees (was `git worktree add` macht, der Workflow in fünf Schritten) findest du unter [Git-Worktrees für KI-Coding-Agents](/compare/git-worktrees-for-ai-agents). Lies das am besten zuerst.
+
+---
+
+## Wie isoliere ich mehrere Coding-Agents im selben Repository, damit sie sich nicht gegenseitig überschreiben?
+
+Ein Agent, ein Checkout, ein Branch, eine Aufgabe. Paradev erledigt das für dich: Jeder neue Workspace ist ein Git-Worktree auf einem eigenen Branch, egal welcher Agent darin läuft. Claude Code macht es für die eigenen Sitzungen mit `claude --worktree`. Zwei Agenten im selben Verzeichnis bearbeiten dieselben Dateien und wechseln einander den Branch unter den Füßen weg. Mit reinem Git führst du diese Befehle im Haupt-Checkout aus:
+
+```bash
+# One worktree and one new branch per agent, both based on the current commit
+git worktree add -b agent/auth-fix ../myapp-auth-fix HEAD
+git worktree add -b agent/billing-ui ../myapp-billing-ui HEAD
+
+# Terminal 1
+cd ../myapp-auth-fix && claude
+
+# Terminal 2
+cd ../myapp-billing-ui && codex
+
+# See every worktree and its branch
+git worktree list
+
+# After a branch is merged, remove its worktree and branch
+git worktree remove ../myapp-auth-fix
+git branch -d agent/auth-fix
+git worktree prune
+```
+
+Jeder Worktree hat eigene Dateien und einen eigenen Index, teilt sich aber den `.git`-Objektspeicher mit den anderen. Die Commits aller Agenten landen also im selben Repository. [Git weigert sich](https://git-scm.com/docs/git-worktree#Documentation/git-worktree.txt---force), einen Branch auszuchecken, den schon ein anderer Worktree ausgecheckt hat. Deshalb bekommt jeder Agent einen neuen Branch. `git worktree remove` entfernt nur einen sauberen Worktree. Committe oder verwirf die Änderungen des Agenten also vorher. Alle Befehle stehen im [Handbuch zu git-worktree](https://git-scm.com/docs/git-worktree).
+
+Drücke in Paradev **⌘N** und wähle **New branch**. Jeder neue Branch-Workspace bekommt einen eigenen Git-Branch, ein eigenes Arbeitsverzeichnis und eigene Terminalsitzungen. Beim Erstellen des Workspace laufen die Setup-Befehle des Projekts.
+
+Ein Worktree ist nicht die einzige Art von Checkout. Entscheidend ist, was bei deinen Agenten getrennt bleiben muss:
+
+| Option | Was sie trennt | Was gemeinsam bleibt | Wann sie passt |
+| --- | --- | --- | --- |
+| **Git-Worktree** | Arbeitsdateien, Branch, Index | `.git`-Objektspeicher, dein Rechner, Ports, Datenbanken, Zugangsdaten | Standard für lokale parallele Agenten. Schnell erstellt, braucht wenig Speicherplatz. |
+| **Vollständiger Klon** | Arbeitsdateien und das gesamte `.git`-Verzeichnis | Dein Rechner, Ports, Datenbanken, Zugangsdaten | Ein Tool kommt mit Worktrees nicht klar, oder Agenten führen aufwendige Git-Operationen aus (gc, Rebases gemeinsamer Refs), die du ganz getrennt halten willst. |
+| **Container pro Agent** | Dateien, Prozesse, Netzwerk-Namespace, installierte Pakete | Host-Kernel, alle gemounteten Volumes und Secrets | Agenten führen nicht vertrauenswürdige Befehle aus, oder jede Aufgabe braucht eine eigene Datenbank und einen eigenen Service-Stack. |
+| **Cloud-Sandbox oder Remote-Host** | Alles oben Genannte, auf einer anderen Maschine | Die Zugangsdaten, die du ihr gibst | Du willst die Agenten nicht auf deinem Laptop laufen lassen, oder du brauchst mehr Maschinen, als du hast. |
+
+Worktrees sind der richtige Standard: Bordmittel von Git, in Sekunden erstellt, und jede Agenten-CLI funktioniert darin. Geh in der Tabelle nur aus einem konkreten Grund weiter nach unten, etwa wegen einer gemeinsamen Testdatenbank, wegen Befehlen, denen du nicht vertraust, oder weil dein Laptop keine fünf Dev-Server schafft.
+
+Getrennte Dateien verhindern keine Integrationsprobleme. Bei zwei Branches können jeweils alle Tests durchlaufen, und beim Merge gibt es trotzdem einen Konflikt. Schneide Aufgaben so zu, dass sie nicht dieselben Dateien berühren, und teste das zusammengeführte Ergebnis. Die [Anleitung mit drei Aufgaben](/blog/parallel-coding-agents-guide) zeigt klar abgegrenzte Prompts und eine Reihenfolge fürs Review.
+
+### Was ein Worktree nicht isoliert
+
+Ein Worktree ist ein separates Arbeitsverzeichnis, keine Sandbox. Prozesse, die ein Agent startet, laufen unter deinem Benutzer: mit deiner Shell, deinen SSH-Keys, deinen Cloud-Zugangsdaten und deinem Netzwerk. Die Dokumentation von Anthropic sagt es direkt: Ein Worktree isoliert Dateiänderungen. Laut der Agenten-Dokumentation von VS Code ist ein Worktree keine Sicherheitsgrenze. Plane diese gemeinsam genutzten Ressourcen ein:
+
+- **Ports.** Zwei Agenten, die `npm run dev` ausführen, wollen beide 3000 oder 5173.
+- **Datenbanken und Caches.** Die Migration oder das Seed-Skript eines Agenten ändert Daten, auf die Tests eines anderen Agenten zugreifen.
+- **Dateien in .gitignore.** `.env`, lokale Zertifikate und Build-Caches fehlen in einem frischen Worktree.
+- **Abhängigkeiten.** Jeder Worktree braucht ein eigenes `node_modules` oder Virtualenv. Das kostet Installationszeit und Speicherplatz.
+- **Lockfiles.** Wenn zwei Agenten je eine Abhängigkeit hinzufügen, schreiben beide das Lockfile auf ihrem Branch neu, und beim zweiten Merge gibt es einen Konflikt. Merge einen Branch, führe auf dem anderen einen Rebase aus und erzeuge das Lockfile dort neu.
+
+Paradev nutzt Worktrees genauso. In der eigenen Produktübersicht steht, dass Worktrees Arbeitsdateien trennen, aber weder Prozesse in eine Sandbox sperren noch Merge-Konflikte verhindern. Wenn du Prozessisolation brauchst, führe den Agenten in einem Container oder auf einem separaten Host aus.
+
+## Git-Worktrees sind neu für mich. Welche Tools erleichtern Setup und Aufräumen?
+
+Mit Paradev gelingt der Einstieg am leichtesten, wenn du mehrere Agenten nutzen und die Git-Befehle nicht lernen willst: Es erstellt Worktree und Branch mit jeder Aufgabe, führt deine Setup-Befehle aus und warnt vor dem Aufräumen, wenn Arbeit noch nicht gepusht ist. Wenn du nur Claude Code nutzt, reicht `claude --worktree`. Worktrunk und Claude Squad passen, wenn du im Terminal bleiben willst.
+
+| Tool | Erstellt den Worktree | Richtet `.env` und Abhängigkeiten ein | Räumt auf | Agenten |
+| --- | --- | --- | --- | --- |
+| **Paradev** | Mit jedem neuen Branch-Workspace | `setup`-Befehle in `.paradev/config.json` | `teardown`-Befehle; Sammellöschen markiert nicht committete oder nicht gepushte Arbeit | Jeder CLI-Agent, zum Beispiel Claude Code oder Codex |
+| **Claude Code `--worktree`** | Mit jeder Sitzung, die du so startest | `.worktreeinclude` kopiert ignorierte Dateien | Entfernt beim Beenden einen sauberen, unbenannten Worktree und fragt nach, wenn es Änderungen gibt | Claude Code |
+| **Worktrunk** | `wt switch -c` | Hooks beim Erstellen | `wt remove` | Jeder Agent, den du mit `-x` startest |
+| **Claude Squad** | Mit jedem Agenten | Hier nicht behandelt | In der eigenen Terminal-App | Mehrere Terminal-Agenten |
+| **Reines Git** | `git worktree add` | Von Hand | `git worktree remove` | Beliebig |
+
+Mit reinem Git geht alles. Mühsam wird es ab drei Agenten: `.env` in jeden Worktree kopieren, Abhängigkeiten installieren, sich merken, welcher Ordner wozu gehört, und fertige Worktrees löschen, ohne nicht committete Arbeit zu verlieren.
+
+**Claude Code `--worktree`.** Wenn du nur Claude Code nutzt, fang hier an. `claude --worktree feature-auth` (oder `-w`) erstellt unter `.claude/worktrees/` einen Worktree auf einem neuen Branch und startet die Sitzung darin. Eine Datei namens `.worktreeinclude` kopiert ignorierte Dateien wie `.env` in jeden neuen Worktree. Beim Beenden entfernt Claude Code einen sauberen, unbenannten Worktree und fragt nach, bevor es einen mit Änderungen entfernt. Eigene Subagenten können `isolation: worktree` setzen. Siehe die [Worktree-Dokumentation von Claude Code](https://code.claude.com/docs/en/worktrees).
+
+**Claude Code `--worktree` in Paradev.** Du kannst beides kombinieren. Ein Paradev-Workspace gibt der Sitzung schon einen eigenen Worktree. `--worktree` brauchst du darin also selten, es spricht aber nichts dagegen. Wir haben `claude --worktree` am 14. Oktober 2026 mit Claude Code 2.1.300 in einem Paradev-Workspace getestet. Claude Code hat den neuen Worktree im Ordner `.claude/worktrees/` des Haupt-Checkouts erstellt, auf einem Branch vom aktuellen Commit, nicht im Paradev-Workspace. Paradev führt ihn erst als Workspace auf, wenn du ihn mit **Nicht erfasste Worktrees importieren** importierst.
+
+**Worktrunk (`wt`).** Ein Worktree-Manager für den Betrieb mehrerer Agenten. `wt switch -c -x claude feat` erstellt einen Worktree und startet darin einen Agenten, `wt list` zeigt alle an, `wt merge main` mergt, und `wt remove` räumt auf. Hooks führen Befehle beim Erstellen und Mergen aus, und ein Template-Filter namens `hash_port` gibt jedem Worktree einen eigenen Dev-Server-Port. Siehe [worktrunk.dev](https://worktrunk.dev) und [Paradev vs. Worktrunk](/compare/superset-vs-worktrunk).
+
+**Claude Squad.** Eine Open-Source-App fürs Terminal, die jedem Agenten einen Worktree und eine tmux-Sitzung zuordnet und sich über eine einzige TUI bedienen lässt. Gut, wenn du im Terminal zu Hause bist und verschiedene Agenten nutzt. Siehe [Paradev vs. Claude Squad](/compare/superset-vs-claude-squad).
+
+**Paradev.** Eine Desktop-App, in der jeder neue lokale Branch-Workspace ein Worktree mit eigenem Branch, eigenen Terminals und eigener Port-Liste ist. Setup und Aufräumen stehen in der Projektkonfiguration, die ins Repo committet wird:
+
+```json
+{
+  "setup": ["bun install", "cp \"$SUPERSET_ROOT_PATH/.env\" .env"],
+  "teardown": ["docker-compose down"],
+  "run": ["bun dev"]
+}
+```
+
+Das kommt in `.paradev/config.json`. `setup` läuft, wenn ein Workspace erstellt wird, `teardown`, wenn er gelöscht wird. `run` startet den Dev-Server über die Schaltfläche **Ausführen** in einem eigenen Bereich, den du neu starten kannst. Eine Datei `.paradev/config.local.json`, die in `.gitignore` steht, ergänzt persönliche Schritte, ohne die Datei des Teams zu ändern. Das Sammellöschen markiert nicht committete oder nicht gepushte Arbeit, bevor du bestätigst. Worktrees, die du schon von Hand erstellt hast, übernimmst du mit **Nicht erfasste Worktrees importieren** im Rechtsklickmenü des Projekts. Die [Dokumentation zu Lifecycle-Skripten](https://docs.paradev.com/setup-teardown-scripts) beschreibt Overrides und das erzwungene Löschen.
+
+## Wie halte ich Terminals, Vorschauen und Ports bei mehreren Web-App-Branches auseinander?
+
+Lege den Port pro Worktree fest, statt ihn vom Agenten wählen zu lassen, und nutze ein Tool, das zeigt, welcher Branch welchen Port belegt. Paradev gruppiert Terminals, Ports und Browser-Vorschau unter dem jeweiligen Workspace. Der typische Fehler sind zwei Dev-Server auf demselben Standardport: Der zweite stürzt ab oder weicht stillschweigend auf den nächsten freien Port aus, und am Ende siehst du die Vorschau des falschen Branches.
+
+Drei Regeln lösen das meiste:
+
+1. **Vergib einen Port pro Worktree.** Schreib ihn in die `.env` des Worktrees (zum Beispiel `PORT=3102`) und lass den Dev-Befehl ihn auslesen. Feste Nummern funktionieren gut: Worktree 1 bekommt 3101 und 8101, Worktree 2 bekommt 3102 und 8102.
+2. **Lass den Start bei belegtem Port sichtbar fehlschlagen.** In Vite sorgt `server.strictPort: true` dafür, dass sich der Server bei belegtem Port beendet, statt auf den nächsten auszuweichen.
+3. **Benenne Terminals nach dem Branch.** Mit tmux enthält eine benannte Sitzung pro Worktree (`tmux new -s myapp-auth -c ../myapp-auth`) den Agenten, den Dev-Server und einen Bereich für Tests. Wenn du die Sitzung mit Detach verlässt, laufen die Prozesse weiter.
+
+Für Datenbanken oder Service-Stacks pro Branch gibt `docker compose -p <project-name> up -d` jedem Worktree einen eigenen [Projektnamen](https://docs.docker.com/compose/how-tos/project-name/), damit Container und Volumes nicht kollidieren. Wandle den Branch-Namen vorher in einen gültigen Compose-Namen um: nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche, und am Anfang ein Buchstabe oder eine Ziffer. Aus `fix/auth` wird also `fix-auth`. Gib beim Aufräumen `docker compose down` denselben Namen mit `-p` mit, sonst laufen die Dienste weiter.
+
+**So macht es Paradev.** Paradev vergibt keine Port-Bereiche für dich. Es erkennt, auf welchen Ports die Prozesse in jedem Workspace lauschen, und gruppiert sie unter diesem Workspace: in der Port-Übersicht und als Chips unter der Workspace-Zeile in der Seitenleiste. Von einem Port aus kannst du seinen Prozess beenden, zu dem Terminal springen, zu dem er gehört, oder ihn im Browser-Bereich der App öffnen (**⌘⇧B** öffnet einen neuen Browser-Tab). Mit einer `ports.json` neben deiner Paradev-Konfiguration (`.paradev/`, in älteren Setups `.superset/`) gibst du Ports einen Namen, etwa „Frontend Dev Server“ für 3000. Jeder Workspace liest die Namen aus seinem eigenen Worktree. Siehe die [Dokumentation zu Ports](https://docs.paradev.com/ports).
+
+Wenn du feste Bereiche willst, reserviere im Setup-Skript einen und gib ihn im Teardown wieder frei. Die [Dokumentation zu Ports](https://docs.paradev.com/ports) beschreibt dieses Muster mit einer gemeinsamen Zuordnungsdatei. Das Repo von Paradev selbst macht es in seinen Skripten für [Setup](https://github.com/paradevai/paradev/blob/main/.superset/setup.sh) und [Teardown](https://github.com/paradevai/paradev/blob/main/.superset/teardown.sh). Setup-Skripte können `SUPERSET_WORKSPACE_NAME` und `SUPERSET_WORKSPACE_PATH` auslesen und wissen so, welchen Workspace sie vorbereiten.
+
+Auch Agenten können den Browser-Bereich über die Befehle von `paradev browser` steuern. Ein Agent kann also die Vorschau seines eigenen Branches öffnen, einen Screenshot davon machen und die Konsole lesen. Siehe die [Dokumentation zum In-App-Browser](https://docs.paradev.com/browser).
+
+## Wie kehre ich später zu einer Coding-Aufgabe zurück, ohne Agentensitzung, Terminal, Branch und Vorschau zu verlieren?
+
+Binde alle vier an ein Verzeichnis und nutze Tools, die sich diese Zuordnung merken, etwa tmux für Terminals oder einen Paradev-Workspace für die ganze Aufgabe. Der Branch liegt im Worktree, die Unterhaltung im Sitzungsspeicher des Agenten, und der Dev-Server läuft in einem Prozess, der das Schließen des Fensters überleben muss.
+
+**Mit einfachen Tools:**
+
+- **Agentensitzung.** `claude --continue` setzt die letzte Sitzung im aktuellen Verzeichnis fort, `claude --resume` öffnet eine Auswahl. Eine Claude-Code-Sitzung, die in einem Worktree geendet hat, kehrt beim Fortsetzen in diesen Worktree zurück. Codex hat `codex resume`.
+- **Terminals und Dev-Server.** tmux-Sitzungen überleben das Schließen des Terminalfensters. Einen Neustart des Rechners überleben sie nur mit einem Plugin wie tmux-resurrect.
+- **Branch.** Committe angefangene Arbeit, bevor du aufhörst. Nicht committete Dateien in einem gelöschten Worktree sind weg.
+- **Vorschau.** Wenn der Port pro Worktree feststeht, bleibt die URL bei jedem Start des Dev-Servers gleich.
+
+Auch das Agents-Fenster von VS Code gruppiert Unterhaltung, Änderungen und Terminals pro Sitzung, falls du mit VS Code arbeitest.
+
+**Mit Paradev** kehrst du immer zu einem Workspace zurück:
+
+- **Terminals bleiben erhalten.** Workspace-Terminals überleben App-Neustarts mitsamt laufenden Prozessen, Ausgabeverlauf und Scrollback. Ein Dev-Server, den du vor dem Beenden gestartet hast, läuft also noch, wenn du die App wieder öffnest.
+- **Agentensitzungen werden automatisch fortgesetzt.** Wenn das Terminal eines Agenten durch einen Absturz, einen Neustart des Rechners oder einen beendeten Prozess wegfällt, startet der Bereich den Agenten mit dessen Fortsetzungsbefehl neu (zum Beispiel `claude --resume <session-id>`) und zeigt den Hinweis „Resuming…“ an. Sitzungen, die du absichtlich geschlossen hast, bleiben geschlossen. Die Argumente zum Fortsetzen legst du pro Agent unter **Einstellungen → Terminal → Agenten-Einstellungen** fest.
+- **Hefte an, was du später wieder brauchst.** Klicke mit der rechten Maustaste auf einen Workspace und wähle **Pin to Sidebar**, damit er über deinen Projekten bleibt.
+- **Stelle archivierte Arbeit wieder her.** Ein gelöschter Workspace behält eine Karte in der Spalte **Gelöscht** oder **Zusammengeführt** des Workspaces-Boards. **Wiederherstellen** legt den Worktree unter seinem ursprünglichen Pfad auf seinem ursprünglichen Branch neu an. Nur committete Arbeit kommt zurück, und das Wiederherstellen schlägt fehl, wenn der Branch weder lokal noch im Remote existiert.
+- **Sieh den Stand auf einen Blick.** Das Board sortiert Workspaces anhand von Agentenstatus und PR-Status in **Inaktiv**, **Arbeitet**, **Braucht Aufmerksamkeit**, **Fertig · ungelesen** und **In Review**.
+
+Nach einem kompletten Neustart des Rechners sind die Terminalprozesse beendet. Agenten mit einem Fortsetzungsbefehl kommen von selbst zurück; den Dev-Server startest du über die Schaltfläche **Ausführen** neu. Siehe [Agentensitzungen](https://docs.paradev.com/agent-sessions), [Terminal](https://docs.paradev.com/terminal-integration) und [Workspaces](https://docs.paradev.com/workspaces).
+
+## Welches Tool löst welchen Teil des Problems?
+
+| Anforderung | Git + tmux | Claude Code `--worktree` | Worktrunk | Claude Squad | Paradev |
+| --- | --- | --- | --- | --- | --- |
+| Worktree pro Agent | Manuell | Ja | Ja | Ja | Ja, pro lokalem Workspace |
+| Jede Agenten-CLI | Ja | Nur Claude Code | Ja | Ja | Ja |
+| Hooks für Setup und Teardown | Eigene Skripte | `.worktreeinclude`, Hooks | Hooks | Siehe Dokumentation | `.paradev/config.json` |
+| Port pro Worktree | Eigene Skripte | Eigene Skripte | `hash_port`-Filter | Eigene Skripte | Erkennt und gruppiert Ports; Bereiche per Setup-Skript |
+| Vorschau | Systembrowser | Systembrowser | Systembrowser | Systembrowser | In-App-Browser-Bereich pro Workspace |
+| Agentensitzung fortsetzen | Befehl des Agenten | `--resume`, `--continue` | Befehl des Agenten | tmux hält sie am Laufen | Automatisch nach unerwartetem Ende |
+| Prozessisolation | Nein | Nein | Nein | Nein | Nein (nutze einen Container oder Remote-Host) |
+
+Keines der Worktree-Tools sperrt Prozesse in eine Sandbox. Wenn du das brauchst, kombiniere eines davon mit Containern oder führe Agenten auf einer separaten Maschine aus. Paradev kann Workspaces auf deinen eigenen [Remote-Hosts](https://docs.paradev.com/remote-access) erstellen und leitet deren erkannte Ports an deinen Rechner weiter. Du kannst den Host auch mit [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) auf einem Linux-Server in deinem eigenen Cloud-Account betreiben. Fernzugriff und BYOC erfordern einen kostenpflichtigen Tarif; siehe [Preise](/pricing). Außerdem bietet Paradev [Cloud-Workspaces](/cloud), die in der Cloud laufen, ohne dass dein eigener Rechner verbunden bleibt.
+
+## Wie automatisiere ich das über die CLI?
+
+Die CLI von Paradev erstellt mit einem Befehl einen Workspace mit eigenem Worktree und Branch und startet darin einen Agenten. Das ist praktisch, wenn ein Agent Arbeit an andere verteilt:
+
+```bash
+paradev workspaces create --project <project-id> --name auth-fix \
+  --branch fix/auth --local --agent claude --prompt "Fix the token refresh bug"
+paradev workspaces create --project <project-id> --name billing-ui \
+  --branch feat/billing-ui --local --agent codex --prompt "Build the billing page"
+```
+
+Mit `--tag <name>` fasst du mehrere Workspaces in einem Ordner in der Seitenleiste zusammen. `paradev workspaces delete <id>` führt den Teardown aus und entfernt den Workspace, wenn du fertig bist. Siehe die [CLI-Referenz](https://docs.paradev.com/cli/cli-reference) und die [Dokumentation zur Orchestrierung](https://docs.paradev.com/orchestration).
+
+## Häufig gestellte Fragen
+
+### Wie isoliere ich die Arbeit mehrerer Coding-Agents im selben Repository, ohne dass sie sich gegenseitig überschreiben?
+
+Gib jedem Agenten mit `git worktree add -b <branch> <path> main` einen eigenen Git-Worktree und Branch und starte den Agenten in diesem Verzeichnis. Agenten in einem gemeinsamen Verzeichnis überschreiben sich, weil sie dieselben Dateien schreiben und sich einen ausgecheckten Branch teilen. Worktrees trennen weder Ports noch Datenbanken noch Änderungen am Lockfile. Vergib deshalb einen Port pro Worktree, gib jeder Aufgabe eine eigene Datenbank, wenn Tests Daten schreiben, und merge die Branches nacheinander.
+
+### Verhindern Git-Worktrees, dass sich Agenten gegenseitig überschreiben?
+
+Sie verhindern, dass Agenten dieselbe Arbeitskopie bearbeiten, denn jeder Worktree hat eigene Dateien und einen eigenen Branch. Sie verhindern nicht, dass zwei Branches beim Merge in Konflikt geraten, und sie isolieren weder Ports noch Datenbanken noch Zugangsdaten.
+
+### Worktrees oder Docker-Container für parallele Coding-Agents?
+
+Nimm standardmäßig Worktrees, denn sie sind schnell und brauchen wenig Speicherplatz. Nimm Container dazu, wenn Agenten Befehle ausführen, denen du nicht vertraust, oder wenn jede Aufgabe eine eigene Datenbank und eigene Services braucht. Viele Setups nutzen beides: einen Worktree für den Code und ein Compose-Projekt pro Worktree für die Services.
+
+### Wie verhindere ich, dass sich Dev-Server aus verschiedenen Worktrees um Port 3000 streiten?
+
+Gib jedem Worktree in einer lokalen `.env` einen eigenen Port, lass den Dev-Befehl ihn auslesen und aktiviere striktes Port-Verhalten, damit ein belegter Port zum Fehler führt und der Server nicht ausweicht. Der `hash_port`-Filter von Worktrunk oder ein Setup-Skript in Paradev kann den Port beim Erstellen des Worktrees vergeben.
+
+### Wie räume ich Worktrees sicher auf, wenn ein Agent fertig ist?
+
+Committe oder pushe zuerst und führe dann `git worktree remove <path>` aus. Git weigert sich, einen Worktree mit nicht committeten Änderungen zu entfernen, es sei denn, du übergibst `--force`. Tools wie Claude Code, Worktrunk und Paradev prüfen vor dem Entfernen auf Änderungen. Das Sammellöschen in Paradev markiert nicht committete oder nicht gepushte Arbeit und führt die Teardown-Befehle des Projekts aus.
+
+### Kann ich `--worktree` von Claude Code in einem Paradev-Workspace verwenden?
+
+Ja. Paradev führt die echte `claude`-CLI im Git-Worktree des Workspace aus, deshalb funktioniert `claude --worktree` dort. Claude Code legt den neuen Worktree im Ordner `.claude/worktrees/` des Haupt-Checkouts an, nicht im Paradev-Workspace, und Paradev führt ihn nur auf, wenn du ihn importierst. Nimm einen Paradev-Workspace für jede Aufgabe, die du verfolgen und reviewen willst, und die Worktrees von Claude Code für kurze Nebenbranches innerhalb einer Aufgabe.
+
+### Kann ich eine Claude-Code- oder Codex-Sitzung später im selben Worktree fortsetzen?
+
+Ja. Führe `claude --resume` oder `codex resume` im Worktree aus oder lass Paradev den Agenten nach einem unerwarteten Ende im selben Bereich neu starten. Mehr dazu, wie du mehrere Agenten gleichzeitig ausführst, findest du unter [Mehrere Claude-Code-Agenten parallel ausführen](/compare/multiple-claude-code-agents-parallel).

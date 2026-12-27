@@ -31,7 +31,7 @@ export const PORT_SCAN_WARMUP_DELAYS_MS = [
 	2_000, 5_000, 10_000, 20_000, 45_000, 90_000,
 ];
 
-interface TerminalRow {
+export interface TerminalRow {
 	status: string;
 	originWorkspaceId: string | null;
 	disposeRequestedAt?: number | null;
@@ -82,7 +82,10 @@ export function planMissingTerminalSessions({
  * disposed), so retry it regardless of workspace liveness.
  */
 export function shouldReapRow(row: TerminalRow): boolean {
-	return terminalLifecycleState(row) !== "active" || !row.originWorkspaceId;
+	const lifecycle = terminalLifecycleState(row);
+	return (
+		lifecycle === "disposed" || lifecycle === "exited" || !row.originWorkspaceId
+	);
 }
 
 export interface PortScanSyncPlan {
@@ -230,7 +233,10 @@ export function reconcileMissingTerminalSessions(
 	const total = recoverable + disposed;
 	if (total > 0) {
 		console.log(
-			`[host-service] terminal reaper: reconciled ${total} daemon-lost session(s) (${recoverable} recoverable, ${disposed} disposed)`,
+			"[host-service] terminal reaper reconciled daemon-lost sessions (total, recoverable, disposed):",
+			total,
+			recoverable,
+			disposed,
 		);
 	}
 	return total;
@@ -256,7 +262,8 @@ function applyPortScanSync(
 		}
 		if (plan.register.length > 0) {
 			console.log(
-				`[host-service] port-scan sync: registered ${plan.register.length} unattached daemon session(s) for scanning`,
+				"[host-service] port-scan sync registered unattached daemon sessions for scanning (count):",
+				plan.register.length,
 			);
 		}
 		for (const terminalId of plan.unregister) {
@@ -399,7 +406,9 @@ export function startTerminalReaper(db: HostDb): () => void {
 			.then((result) => {
 				if (result.reaped > 0 || result.failed > 0) {
 					console.log(
-						`[host-service] terminal reaper: ${result.reaped} reaped, ${result.failed} failed`,
+						"[host-service] terminal reaper (reaped, failed):",
+						result.reaped,
+						result.failed,
 					);
 				}
 			})

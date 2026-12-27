@@ -1,4 +1,5 @@
 import type { ComponentType, ReactElement, ReactNode } from "react";
+import type { ImageSourcePropType } from "react-native";
 import type { MenuIconName } from "../../menuIcon.types";
 import type { ToolbarIconName } from "../../toolbarIcon.types";
 
@@ -21,6 +22,7 @@ export interface HeaderButtonProps {
 export interface HeaderMenuProps {
 	icon?: ToolbarIconName;
 	accessibilityLabel?: string;
+	badge?: string;
 	separateBackground?: boolean;
 	children?: ReactNode;
 }
@@ -39,6 +41,9 @@ export interface HeaderMenuSectionProps {
 
 export interface HeaderMenuActionProps {
 	icon?: MenuIconName;
+	/** Drawn in place of `icon`. */
+	image?: ImageSourcePropType;
+	subtitle?: string;
 	isOn?: boolean;
 	destructive?: boolean;
 	onPress: () => void;

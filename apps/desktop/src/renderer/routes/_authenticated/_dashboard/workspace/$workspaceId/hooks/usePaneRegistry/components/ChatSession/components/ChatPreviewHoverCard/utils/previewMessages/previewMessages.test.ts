@@ -67,3 +67,31 @@ test("keeps the last few messages, without hidden context, as excerpts", () => {
 test("an empty chat has nothing to preview", () => {
 	expect(previewMessages([])).toEqual([]);
 });
+
+test("shows a quoted or pasted prompt without its tags", () => {
+	const quoted =
+		'<quoted_reply lines="1">\nthe cache policy\n</quoted_reply>\n\n';
+	const messages = previewMessages(
+		[
+			user("u1", `${quoted}why?`),
+			user("u2", quoted),
+			user("u3", '<pasted_text lines="1">\nan old paste\n</pasted_text>'),
+		].map(itemEnvelope),
+	);
+	expect(messages.map((message) => message.text)).toEqual([
+		"why?",
+		"the cache policy",
+		"an old paste",
+	]);
+});
+
+test("a page without the session event uses the linked chat's harness", () => {
+	const text = '::browser-complete{title="Checked a page"}\nDone.';
+	const page = [itemEnvelope(agent("a", text))];
+	expect(
+		previewMessages(page, { harness: "codex-acp", status: "idle" })[0]?.text,
+	).toBe("Done.");
+	expect(
+		previewMessages(page, { harness: "claude-acp", status: "idle" })[0]?.text,
+	).toBe(text.replace("\n", " "));
+});

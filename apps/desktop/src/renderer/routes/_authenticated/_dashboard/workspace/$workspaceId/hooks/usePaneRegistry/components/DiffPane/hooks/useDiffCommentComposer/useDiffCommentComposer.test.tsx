@@ -140,3 +140,49 @@ test("blocks a second submit from the same draft while a send is pending and all
 		dispose();
 	}
 });
+
+test("a late success cannot clear or unlock a new draft on the same lines", async () => {
+	const first = Promise.withResolvers<{ terminalId: string }>();
+	const second = Promise.withResolvers<null>();
+	const launch = mock(
+		(): Promise<{ terminalId: string } | null> => second.promise,
+	);
+	launch.mockImplementationOnce(() => first.promise);
+	const { result, select, dispose } = renderComposer(launch);
+	const range = { start: 3, end: 3 };
+	const submit = () =>
+		result.current.submit({
+			comment: result.current.comment,
+			target: { kind: "new", configId: "test-agent", placement: "new-tab" },
+		});
+	try {
+		select(range);
+		act(() => result.current.setComment("First draft"));
+		let sending: Promise<void> | undefined;
+		act(() => {
+			sending = submit();
+		});
+		act(() => result.current.clear());
+		select(range);
+		expect(result.current.comment).toBe("");
+		expect(result.current.submitting).toBe(false);
+		act(() => result.current.setComment("Second draft"));
+		let resending: Promise<void> | undefined;
+		act(() => {
+			resending = submit();
+		});
+		await act(async () => {
+			first.resolve({ terminalId: "first-terminal" });
+			await sending;
+		});
+		expect(result.current.comment).toBe("Second draft");
+		expect(result.current.submitting).toBe(true);
+		await act(async () => {
+			second.resolve(null);
+			await resending;
+		});
+		expect(result.current.submitting).toBe(false);
+	} finally {
+		dispose();
+	}
+});

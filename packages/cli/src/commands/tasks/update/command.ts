@@ -1,15 +1,12 @@
 import { CLIError, number, positional, string } from "@superset/cli-framework";
+import type { LinearIssue } from "@superset/tools/operations/tasks/tracker";
+import { tasksUpdate } from "@superset/tools/operations/tasks/update";
+import type { RouterOutputs } from "@superset/trpc";
 import { isValid, parseISO } from "date-fns";
 import { command } from "../../../lib/command";
-import {
-	linearIssueRow,
-	linearStateId,
-	linearTeam,
-	linearUserId,
-	linearWorkspace,
-	rejectUnsupported,
-} from "../linear";
-import { requireOrganizationId, resolveTask, trackerOption } from "../tracker";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { linearIssueRow } from "../linear";
+import { resolveCliTracker, splitLabels, trackerOption } from "../tracker";
 
 export default command({
 	description: "Update a task",
@@ -32,8 +29,6 @@ export default command({
 	},
 	run: async ({ ctx, args, options }) => {
 		const idOrSlug = args.idOrSlug as string;
-		const resolved = await resolveTask(ctx, idOrSlug, options.tracker);
-
 		let dueDate: Date | undefined;
 		if (options.dueDate !== undefined) {
 			const parsed = parseISO(options.dueDate);
@@ -45,66 +40,40 @@ export default command({
 			dueDate = parsed;
 		}
 
-		if (resolved.tracker === "linear") {
-			rejectUnsupported({ prUrl: options.prUrl, labels: options.labels });
-			const organizationId = requireOrganizationId(ctx);
-			const needsWorkspace = options.statusId || options.assignee;
-			const [current, workspace] = await Promise.all([
-				ctx.api.integration.linear.issue.query({
-					organizationId,
-					issueId: resolved.issueId,
-				}),
-				needsWorkspace ? linearWorkspace(ctx, organizationId) : null,
-			]);
-			const issue = await ctx.api.integration.linear.updateIssue.mutate({
-				organizationId,
-				issueId: current.id,
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const tracker = await resolveCliTracker(tools, options.tracker);
+		const linear = tracker === "linear";
+		const { data } = await runOperation(
+			tasksUpdate,
+			{
+				id: idOrSlug,
+				tracker,
 				title: options.title ?? undefined,
 				description: options.description ?? undefined,
 				priority: options.priority ?? undefined,
-				assigneeId:
-					workspace && options.assignee
-						? linearUserId(workspace, options.assignee)
-						: undefined,
-				stateId:
-					workspace && options.statusId
-						? linearStateId(
-								linearTeam(workspace, current.team.key),
-								options.statusId,
-							)
-						: undefined,
+				assigneeId: options.assignee || undefined,
+				statusId: options.statusId || undefined,
+				prUrl: options.prUrl ?? undefined,
 				estimate: options.estimate ?? undefined,
-				dueDate: options.dueDate ? options.dueDate.slice(0, 10) : undefined,
-			});
-			const row = linearIssueRow(issue);
+				dueDate: linear
+					? options.dueDate?.slice(0, 10) || undefined
+					: dueDate?.toISOString(),
+				labels: splitLabels(options.labels),
+			},
+			tools,
+		);
+
+		if (linear) {
+			const row = linearIssueRow(data as LinearIssue);
 			return { data: row, message: `Updated Linear issue ${row.slug}` };
 		}
-
-		const { task } = resolved;
-		const labels =
-			options.labels !== undefined
-				? options.labels
-						.split(",")
-						.map((label) => label.trim())
-						.filter(Boolean)
-				: undefined;
-
-		const result = await ctx.api.task.update.mutate({
-			id: task.id,
-			title: options.title ?? undefined,
-			description: options.description ?? undefined,
-			priority: options.priority ?? undefined,
-			assigneeId: options.assignee ?? undefined,
-			statusId: options.statusId ?? undefined,
-			prUrl: options.prUrl ?? undefined,
-			estimate: options.estimate ?? undefined,
-			dueDate,
-			labels,
-		});
-
+		const { task } = data as RouterOutputs["task"]["update"];
 		return {
-			data: result.task,
-			message: `Updated task ${task.slug}`,
+			data: task,
+			message: `Updated task ${task?.slug ?? idOrSlug}`,
 		};
 	},
 });

@@ -22,6 +22,47 @@ const KINDS = [
 	{ kind: "cloud", isLocalWorkspace: false, isCloudWorkspace: true },
 ];
 
+function openMenu({
+	isLocalWorkspace,
+	isCloudWorkspace,
+	onDelete = noop,
+}: {
+	isLocalWorkspace: boolean;
+	isCloudWorkspace: boolean;
+	onDelete?: () => void;
+}) {
+	render(
+		<QueryClientProvider client={new QueryClient()}>
+			<DashboardSidebarHoverProvider>
+				<DashboardSidebarWorkspaceContextMenu
+					workspaceId={WORKSPACE_ID}
+					projectId="project-1"
+					isLocalWorkspace={isLocalWorkspace}
+					isCloudWorkspace={isCloudWorkspace}
+					isPinned={false}
+					isUnread={false}
+					hasStatus={false}
+					hasPullRequest={false}
+					onTogglePin={noop}
+					onCreateSection={noop}
+					onMoveToSection={noop}
+					onCopyPath={noop}
+					onCopyBranchName={noop}
+					onCopyWorkspaceId={noop}
+					onToggleUnread={noop}
+					onClearStatus={noop}
+					onRemovePullRequest={noop}
+					onArchive={noop}
+					onDelete={onDelete}
+				>
+					<span>workspace row</span>
+				</DashboardSidebarWorkspaceContextMenu>
+			</DashboardSidebarHoverProvider>
+		</QueryClientProvider>,
+	);
+	fireEvent.contextMenu(screen.getByText("workspace row"));
+}
+
 for (const { kind, isLocalWorkspace, isCloudWorkspace } of KINDS) {
 	test(`Copy link on a ${kind} workspace copies its web share link`, async () => {
 		const writes: string[] = [];
@@ -31,34 +72,7 @@ for (const { kind, isLocalWorkspace, isCloudWorkspace } of KINDS) {
 			value: { writeText: async (text: string) => void writes.push(text) },
 		});
 		try {
-			render(
-				<QueryClientProvider client={new QueryClient()}>
-					<DashboardSidebarHoverProvider>
-						<DashboardSidebarWorkspaceContextMenu
-							workspaceId={WORKSPACE_ID}
-							projectId="project-1"
-							isLocalWorkspace={isLocalWorkspace}
-							isCloudWorkspace={isCloudWorkspace}
-							isPinned={false}
-							isUnread={false}
-							hasStatus={false}
-							hasPullRequest={false}
-							onTogglePin={noop}
-							onCreateSection={noop}
-							onMoveToSection={noop}
-							onCopyPath={noop}
-							onCopyBranchName={noop}
-							onCopyWorkspaceId={noop}
-							onToggleUnread={noop}
-							onClearStatus={noop}
-							onRemovePullRequest={noop}
-						>
-							<span>workspace row</span>
-						</DashboardSidebarWorkspaceContextMenu>
-					</DashboardSidebarHoverProvider>
-				</QueryClientProvider>,
-			);
-			fireEvent.contextMenu(screen.getByText("workspace row"));
+			openMenu({ isLocalWorkspace, isCloudWorkspace });
 			fireEvent.keyDown(await screen.findByText("Copy"), { key: "ArrowRight" });
 			fireEvent.click(await screen.findByText("Copy link"));
 			await waitFor(() =>
@@ -71,4 +85,23 @@ for (const { kind, isLocalWorkspace, isCloudWorkspace } of KINDS) {
 			else Reflect.deleteProperty(navigator, "clipboard");
 		}
 	});
+
+	test(`Delete… is ${isCloudWorkspace ? "hidden" : "shown"} on a ${kind} workspace`, async () => {
+		openMenu({ isLocalWorkspace, isCloudWorkspace });
+		await screen.findByText("Archive");
+		expect(screen.queryByText("Delete…") !== null).toBe(!isCloudWorkspace);
+	});
 }
+
+test("Selecting Delete… on a local workspace calls onDelete", async () => {
+	let deleteRequests = 0;
+	openMenu({
+		isLocalWorkspace: true,
+		isCloudWorkspace: false,
+		onDelete: () => {
+			deleteRequests += 1;
+		},
+	});
+	fireEvent.click(await screen.findByText("Delete…"));
+	await waitFor(() => expect(deleteRequests).toBe(1));
+});

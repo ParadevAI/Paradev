@@ -91,6 +91,7 @@ export function ProjectListRow({
 									},
 								]}
 								size={18}
+								decorative
 							/>
 							<span className="max-w-32 truncate">{project.lead.name}</span>
 						</button>

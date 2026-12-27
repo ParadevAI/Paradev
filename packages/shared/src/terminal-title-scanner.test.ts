@@ -53,6 +53,36 @@ describe("terminal title scanner", () => {
 		).toEqual(["Agent"]);
 	});
 
+	it("does not read UTF-8 continuation bytes as C1 controls", () => {
+		const state = createTerminalTitleScanState();
+
+		expect(
+			scanForTerminalTitle(state, enc.encode("\u276f \x1b]2;after prompt\x07"))
+				.updates,
+		).toEqual(["after prompt"]);
+		expect(
+			scanForTerminalTitle(state, enc.encode("\x1b]2;\u4f5c\u4e1a\x07"))
+				.updates,
+		).toEqual(["\u4f5c\u4e1a"]);
+
+		const prompt = enc.encode("\u276f");
+		scanForTerminalTitle(state, prompt.subarray(0, 1));
+		scanForTerminalTitle(state, prompt.subarray(1));
+		expect(
+			scanForTerminalTitle(state, enc.encode("\x1b]2;split prompt\x07"))
+				.updates,
+		).toEqual(["split prompt"]);
+	});
+
+	it("keeps a C1 introducer that follows a C1 terminator across chunks", () => {
+		const state = createTerminalTitleScanState();
+
+		expect(
+			scanForTerminalTitle(state, bin("\x1b]2;One\x9c\x9d2;Tw")).updates,
+		).toEqual(["One"]);
+		expect(scanForTerminalTitle(state, bin("o\x9c")).updates).toEqual(["Two"]);
+	});
+
 	it("handles fragmented OSC sequences", () => {
 		const state = createTerminalTitleScanState();
 
@@ -185,6 +215,18 @@ describe("normalizeTerminalTitle", () => {
 		expect(normalizeTerminalTitle("⠂ Claude Code")).toBe("Claude Code");
 		expect(normalizeTerminalTitle("⠐ Claude Code")).toBe("Claude Code");
 		expect(normalizeTerminalTitle("⠇⠋⠙⠸ Loading")).toBe("Loading");
+	});
+
+	it("gives the same title for Claude Code's idle and working frames", () => {
+		const state = createTerminalTitleScanState();
+		expect(
+			scanForTerminalTitle(
+				state,
+				enc.encode(
+					"\x1b]0;\u2810 Fix login bug\x07\x1b]0;\u2733 Fix login bug\x07",
+				),
+			).updates,
+		).toEqual(["Fix login bug", "Fix login bug"]);
 	});
 
 	it("returns null when only Braille glyphs remain", () => {

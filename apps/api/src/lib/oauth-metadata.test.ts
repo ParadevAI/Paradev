@@ -1,42 +1,35 @@
 import { expect, test } from "bun:test";
 import {
-	buildProtectedResourceMetadata,
 	mcpProtectedResourceMetadataUrl,
+	mcpResourceOrigin,
 } from "./oauth-metadata";
 
-test.each([
-	"https://api.superset.sh",
-	"https://api.paradev.com",
-])("MCP on %s advertises the canonical token audience", (origin) => {
-	const request = new Request(`${origin}/mcp`);
-	const metadata = buildProtectedResourceMetadata(request, "/mcp", {
-		resourceUrl: "https://api.superset.sh/mcp",
-		authorizationServerUrl: `${origin}/api/auth`,
+const apiUrl = "https://api.superset.sh";
+
+function forwardedRequest(host: string): Request {
+	return new Request("https://internal.test/mcp", {
+		headers: { "x-forwarded-host": host, "x-forwarded-proto": "https" },
 	});
-	expect(metadata.resource).toBe("https://api.superset.sh/mcp");
-	expect(metadata.authorization_servers).toEqual([`${origin}/api/auth`]);
-	expect(mcpProtectedResourceMetadataUrl(request)).toBe(
-		`${origin}/.well-known/oauth-protected-resource/mcp`,
+}
+
+test("the canonical host keeps its own MCP resource", () => {
+	expect(mcpResourceOrigin(new Request(`${apiUrl}/mcp`), apiUrl)).toBe(apiUrl);
+});
+
+test("the twin host gets its own MCP resource", () => {
+	expect(mcpResourceOrigin(forwardedRequest("api.paradev.com"), apiUrl)).toBe(
+		"https://api.paradev.com",
 	);
 });
 
-test.each([
-	"/",
-	"/mcp",
-	"/mcp/plugins/marketplace/plugin",
-])("discovery for %s keeps the canonical resource even behind a forwarded host", (path) => {
-	const request = new Request(`https://internal.test${path}`, {
-		headers: {
-			"x-forwarded-host": "api.paradev.com",
-			"x-forwarded-proto": "https",
-		},
-	});
-	expect(
-		buildProtectedResourceMetadata(request, path, {
-			resourceUrl: "https://api.superset.sh/mcp",
-		}).resource,
-	).toBe("https://api.superset.sh/mcp");
-	expect(mcpProtectedResourceMetadataUrl(request)).toBe(
-		"https://api.paradev.com/.well-known/oauth-protected-resource/mcp",
+test("an unlisted forwarded host gets the canonical MCP resource", () => {
+	expect(mcpResourceOrigin(forwardedRequest("evil.example"), apiUrl)).toBe(
+		apiUrl,
 	);
+});
+
+test("the 401 points at discovery on the request host", () => {
+	expect(
+		mcpProtectedResourceMetadataUrl(forwardedRequest("api.paradev.com")),
+	).toBe("https://api.paradev.com/.well-known/oauth-protected-resource/mcp");
 });

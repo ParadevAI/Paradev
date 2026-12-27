@@ -9,16 +9,17 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	AGENT_TOOLS,
 	type AgentToolsManifest,
-	agentToolsDrivesToPrune,
+	agentToolsGaps,
 	agentToolsManifest,
 	type DriveHost,
 	describeAgentToolsPublish,
 	parseAgentToolsManifest,
 	parseBuilderResults,
-	pruneAgentToolsDrives,
 	publishAgentToolsDrive,
 	publishAgentToolsDrives,
+	type RegionPublish,
 	renderBuilderScript,
 } from "./agent-tools";
 import { type Assets, loadAssets, sha256 } from "./manifest";
@@ -37,6 +38,7 @@ const agentAssets: Assets = {
 	chrome: row(sha("d"), ".deb"),
 	opencode: { sha256: sha("e"), suffix: ".tar.gz", mode: "0644" },
 	pi: { sha256: sha("f"), suffix: ".tar.gz", mode: "0644" },
+	agy: { sha256: sha("9"), suffix: ".tar.gz", mode: "0644" },
 };
 
 describe("agent-tools manifest", () => {
@@ -48,11 +50,12 @@ describe("agent-tools manifest", () => {
 			{ name: "pdev", sha: sha("c"), bin: "pdev/pdev" },
 			{ name: "opencode", sha: sha("e"), bin: "opencode" },
 			{ name: "pi", sha: sha("f"), bin: "pi/pi" },
+			{ name: "agy", sha: sha("9"), bin: "antigravity" },
 		]);
 		expect(parseAgentToolsManifest(JSON.stringify(manifest))).toEqual(manifest);
 	});
 
-	test("the committed bundle has a row for every agent, and opencode and pi only on the drive", () => {
+	test("the committed bundle has a row for every agent, each only on the drive", () => {
 		const assets = loadAssets(
 			join(import.meta.dir, "..", "bundle", "assets.json"),
 		);
@@ -62,10 +65,11 @@ describe("agent-tools manifest", () => {
 			"pdev",
 			"opencode",
 			"pi",
+			"agy",
 		]);
-		for (const name of ["opencode", "pi"]) {
+		for (const { name } of AGENT_TOOLS) {
 			expect(assets[name]?.dest).toBeUndefined();
-			expect(assets[name]?.source).toStartWith("https://github.com/");
+			expect(assets[name]?.source).toStartWith("https://");
 		}
 	});
 
@@ -164,7 +168,7 @@ describe("publishAgentToolsDrive", () => {
 		expect(result.outcome).toBe("published");
 		expect(result.forkedFrom).toBeUndefined();
 		expect(result.agents.map((agent) => agent.outcome)).toEqual(
-			Array(5).fill("written"),
+			Array(AGENT_TOOLS.length).fill("written"),
 		);
 		expect(calls).toEqual([`create ${drive}`, `write ${drive}`]);
 		expect(agentLine(scripts[drive], "claude")).toEndWith("'' '' '--version'");
@@ -284,12 +288,20 @@ describe("publishAgentToolsDrive", () => {
 		expect(agentLine(scripts[drive], "chrome")).toEndWith(
 			"'--headless' '--version'",
 		);
-		const lines = describeAgentToolsPublish([{ region: "sfo1", result }]);
+		expect(result.available.map(({ name }) => name)).toEqual([
+			"claude",
+			"codex",
+			"pdev",
+		]);
+		const lines = describeAgentToolsPublish([{ region: "sfo1", result }], {
+			...agentAssets,
+			pdev: { ...(agentAssets.pdev as Assets[string]), version: "0.2.6" },
+		});
 		expect(lines[0]).toBe(
 			`agent-tools: ${drive} published: claude written, codex reused, pdev kept-previous, chrome dropped`,
 		);
 		expect(lines.slice(1)).toEqual([
-			expect.stringMatching(/^::warning::.*pdev kept 999999999999/),
+			`::warning::agent-tools: sfo1: pdev 0.2.6 failed; ${drive} keeps 999999999999 from the earlier drive`,
 			expect.stringMatching(/^::warning::.*chrome left out/),
 		]);
 	});
@@ -341,36 +353,38 @@ test("builder results ignore lines that are not results", () => {
 	).toEqual([{ name: "claude", outcome: "reused", sha: sha("a") }]);
 });
 
-describe("pruning", () => {
-	test("deletes only agent-tools drives no environment references", () => {
-		expect(
-			agentToolsDrivesToPrune(
-				[
-					"agent-tools-sfo1-0123456789ab",
-					"agent-tools-sfo1-aaaaaaaaaaaa",
-					"agent-tools-iad1-0123456789ab",
-					"agent-tools-sfo1",
-					"agent-tools-builder-sfo1-xyz",
-				],
-				new Set(["agent-tools-sfo1-0123456789ab"]),
-			),
-		).toEqual([
-			"agent-tools-sfo1-aaaaaaaaaaaa",
-			"agent-tools-iad1-0123456789ab",
+describe("agentToolsGaps", () => {
+	const published = (
+		region: "sfo1" | "iad1" | "fra1",
+		names: string[],
+	): RegionPublish => ({
+		region,
+		result: {
+			drive: `agent-tools-${region}-0123456789ab`,
+			outcome: "exists",
+			agents: [],
+			available: names.map((name) => ({ name, sha: sha("a") })),
+		},
+	});
+
+	test("names each needed region whose drive is missing or lacks a required agent", () => {
+		const results: RegionPublish[] = [
+			published("sfo1", ["claude", "codex", "pdev", "pi"]),
+			published("iad1", ["claude", "pi"]),
+			{ region: "fra1", error: new Error("builder exited 1") },
+		];
+		expect(agentToolsGaps(results, new Set(["sfo1", "iad1", "fra1"]))).toEqual([
+			"iad1: agent-tools-iad1-0123456789ab has no codex, pdev",
+			"fra1: no drive",
 		]);
 	});
 
-	test("keeps a drive a sandbox holds for the next release", async () => {
-		const { host } = fakeHost({
-			"agent-tools-sfo1-aaaaaaaaaaaa": {},
-			"agent-tools-sfo1-bbbbbbbbbbbb": { attachedTo: "box" },
-		});
-		expect(
-			await pruneAgentToolsDrives({ host, referenced: new Set() }),
-		).toEqual({
-			deleted: ["agent-tools-sfo1-aaaaaaaaaaaa"],
-			kept: ["agent-tools-sfo1-bbbbbbbbbbbb"],
-		});
+	test("ignores regions no box needs, and an optional agent left out", () => {
+		const results: RegionPublish[] = [
+			published("sfo1", ["claude", "codex", "pdev"]),
+			{ region: "fra1", error: new Error("builder exited 1") },
+		];
+		expect(agentToolsGaps(results, new Set(["sfo1"]))).toEqual([]);
 	});
 });
 

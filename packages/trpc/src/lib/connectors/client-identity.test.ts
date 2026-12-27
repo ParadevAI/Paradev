@@ -189,7 +189,9 @@ describe("an issued grant", () => {
 	test("one from before client ids were recorded uses the oldest client", async () => {
 		rows = [client(), client({ clientId: "scoped-client", scopes: SCOPES })];
 
-		expect((await resolve({ issuedTo: null })).clientId).toBe("old-client");
+		expect((await resolve({ unrecordedGrant: true })).clientId).toBe(
+			"old-client",
+		);
 		expect(registrations).toHaveLength(0);
 	});
 
@@ -198,15 +200,56 @@ describe("an issued grant", () => {
 			client({ clientSecretExpiresAt: new Date(0) }),
 			client({ clientId: "scoped-client", scopes: SCOPES }),
 		];
-		await expect(resolve({ issuedTo: null })).rejects.toBeInstanceOf(
+		await expect(resolve({ unrecordedGrant: true })).rejects.toBeInstanceOf(
 			ForgottenClientError,
 		);
 
 		rows = [client({ clientId: "scoped-client", scopes: SCOPES })];
-		await expect(resolve({ issuedTo: null })).rejects.toBeInstanceOf(
+		await expect(resolve({ unrecordedGrant: true })).rejects.toBeInstanceOf(
 			ForgottenClientError,
 		);
 		expect(registrations).toHaveLength(0);
+	});
+
+	test("issued to the metadata document on the other own domain keeps it", async () => {
+		const realBrowser = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.paradev.com";
+		const issuedTo =
+			"https://api.superset.sh/api/connectors/autumn_mcp/client-metadata";
+		try {
+			expect((await resolve({ issuedTo })).clientId).toBe(issuedTo);
+			expect(registrations).toHaveLength(0);
+		} finally {
+			if (realBrowser === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = realBrowser;
+		}
+	});
+
+	test("a code whose flow carried no client is redeemed as this domain's metadata document", async () => {
+		const realBrowser = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.paradev.com";
+		const documents = {
+			...server,
+			metadata: {
+				...server.metadata,
+				client_id_metadata_document_supported: true,
+			},
+		};
+		try {
+			const identity = await resolveClientIdentity(
+				"autumn_mcp",
+				documents as never,
+				method,
+				REDIRECT,
+				{ issuedTo: null },
+			);
+			expect(identity.clientId).toBe(
+				"https://api.paradev.com/api/connectors/autumn_mcp/client-metadata",
+			);
+		} finally {
+			if (realBrowser === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = realBrowser;
+		}
 	});
 
 	test("whose client is gone is not handed another one", async () => {

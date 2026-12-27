@@ -36,7 +36,7 @@ export const users = authSchema.table(
 		// BCP 47 tag of the user's preferred UI language; null = auto-detect.
 		// Written by clients (desktop write-through, later web/mobile); read by
 		// web SSR and async surfaces like email, which cannot see a device
-		// setting. plans/20260826-i18n-strategy.md §4.
+		// setting.
 		locale: text("locale"),
 		deletionRequestedAt: timestamp("deletion_requested_at"),
 		// Set when the account is deleted. The row is kept and its PII scrubbed
@@ -99,7 +99,13 @@ export const accounts = authSchema.table(
 			.$onUpdate(() => new Date())
 			.notNull(),
 	},
-	(table) => [index("accounts_user_id_idx").on(table.userId)],
+	(table) => [
+		index("accounts_user_id_idx").on(table.userId),
+		index("accounts_provider_id_account_id_idx").on(
+			table.providerId,
+			table.accountId,
+		),
+	],
 );
 
 export const verifications = authSchema.table(
@@ -169,6 +175,7 @@ export const teams = authSchema.table(
 	"teams",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
+		memberCount: integer("member_count").default(0).notNull(),
 		name: text("name").notNull(),
 		slug: text("slug").notNull(),
 		organizationId: uuid("organization_id")
@@ -192,6 +199,7 @@ export const teamMembers = authSchema.table(
 	"team_members",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
+		membershipKey: text("membership_key").unique(),
 		teamId: uuid("team_id")
 			.notNull()
 			.references(() => teams.id, { onDelete: "cascade" }),
@@ -248,6 +256,16 @@ export type InsertInvitation = typeof invitations.$inferInsert;
 
 export const oauthClients = authSchema.table("oauth_clients", {
 	id: uuid("id").primaryKey().defaultRandom(),
+	clientDiscoveryId: text("client_discovery_id"),
+	clientCredentialsScopes: text("client_credentials_scopes").array(),
+	backchannelLogoutUri: text("backchannel_logout_uri"),
+	backchannelLogoutSessionRequired: boolean(
+		"backchannel_logout_session_required",
+	),
+	applicationType: text("application_type"),
+	jwks: text("jwks"),
+	jwksUri: text("jwks_uri"),
+	dpopBoundAccessTokens: boolean("dpop_bound_access_tokens"),
 	clientId: text("client_id").notNull().unique(),
 	clientSecret: text("client_secret"),
 	disabled: boolean("disabled").default(false),
@@ -279,8 +297,65 @@ export const oauthClients = authSchema.table("oauth_clients", {
 	metadata: jsonb("metadata"),
 });
 
+export const oauthResources = authSchema.table("oauth_resources", {
+	id: uuid("id").primaryKey().defaultRandom(),
+	identifier: text("identifier").notNull().unique(),
+	name: text("name").notNull(),
+	accessTokenTtl: integer("access_token_ttl"),
+	refreshTokenTtl: integer("refresh_token_ttl"),
+	signingAlgorithm: text("signing_algorithm"),
+	signingKeyId: text("signing_key_id"),
+	allowedScopes: text("allowed_scopes").array(),
+	customClaims: jsonb("custom_claims"),
+	dpopBoundAccessTokensRequired: boolean(
+		"dpop_bound_access_tokens_required",
+	).default(false),
+	disabled: boolean("disabled").default(false),
+	createdAt: timestamp("created_at"),
+	updatedAt: timestamp("updated_at"),
+	policyVersion: integer("policy_version").default(1),
+	metadata: jsonb("metadata"),
+});
+
+export const oauthClientResources = authSchema.table(
+	"oauth_client_resources",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		clientId: text("client_id")
+			.notNull()
+			.references(() => oauthClients.clientId, { onDelete: "cascade" }),
+		resourceId: text("resource_id")
+			.notNull()
+			.references(() => oauthResources.identifier, { onDelete: "cascade" }),
+		metadata: jsonb("metadata"),
+		createdAt: timestamp("created_at"),
+	},
+	(table) => [
+		uniqueIndex("oauth_client_resources_pair_unique").on(
+			table.clientId,
+			table.resourceId,
+		),
+		index("oauth_client_resources_resource_idx").on(table.resourceId),
+	],
+);
+
+export const oauthClientAssertions = authSchema.table(
+	"oauth_client_assertions",
+	{
+		id: text("id").primaryKey(),
+		expiresAt: timestamp("expires_at").notNull(),
+	},
+);
+
 export const oauthRefreshTokens = authSchema.table("oauth_refresh_tokens", {
 	id: uuid("id").primaryKey().defaultRandom(),
+	rotatedAt: timestamp("rotated_at"),
+	rotationReplayResponse: text("rotation_replay_response"),
+	rotationReplayExpiresAt: timestamp("rotation_replay_expires_at"),
+	authorizationCodeId: text("authorization_code_id"),
+	confirmation: jsonb("confirmation"),
+	resources: text("resources").array(),
+	requestedUserInfoClaims: text("requested_user_info_claims").array(),
 	token: text("token").notNull().unique(),
 	clientId: text("client_id")
 		.notNull()
@@ -301,6 +376,11 @@ export const oauthRefreshTokens = authSchema.table("oauth_refresh_tokens", {
 
 export const oauthAccessTokens = authSchema.table("oauth_access_tokens", {
 	id: uuid("id").primaryKey().defaultRandom(),
+	revoked: timestamp("revoked"),
+	authorizationCodeId: text("authorization_code_id"),
+	confirmation: jsonb("confirmation"),
+	resources: text("resources").array(),
+	requestedUserInfoClaims: text("requested_user_info_claims").array(),
 	token: text("token").unique(),
 	clientId: text("client_id")
 		.notNull()
@@ -320,6 +400,8 @@ export const oauthAccessTokens = authSchema.table("oauth_access_tokens", {
 
 export const oauthConsents = authSchema.table("oauth_consents", {
 	id: uuid("id").primaryKey().defaultRandom(),
+	resources: text("resources").array(),
+	requestedUserInfoClaims: text("requested_user_info_claims").array(),
 	clientId: text("client_id")
 		.notNull()
 		.references(() => oauthClients.clientId, { onDelete: "cascade" }),
@@ -404,6 +486,8 @@ export const deviceCodes = authSchema.table("device_codes", {
 
 export const jwkss = authSchema.table("jwkss", {
 	id: uuid("id").primaryKey().defaultRandom(),
+	alg: text("alg"),
+	crv: text("crv"),
 	publicKey: text("public_key").notNull(),
 	privateKey: text("private_key").notNull(),
 	createdAt: timestamp("created_at").defaultNow().notNull(),

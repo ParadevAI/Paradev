@@ -70,7 +70,7 @@ export default function AccountPendingDeletionPage() {
 			{reactivate.error && (
 				<p className="text-sm text-destructive">{reactivate.error.message}</p>
 			)}
-			<div className="flex gap-2">
+			<div className="flex flex-wrap justify-center gap-2">
 				<Button
 					size="sm"
 					disabled={reactivate.isPending}

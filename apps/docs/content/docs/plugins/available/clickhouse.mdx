@@ -1,0 +1,25 @@
+---
+title: ClickHouse
+seoTitle: ClickHouse Plugin
+description: "Explore ClickHouse Cloud from your coding agent: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs."
+---
+
+Explore ClickHouse Cloud: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs.
+
+## MCP Server
+
+Tools come from ClickHouse's own MCP server at `https://mcp.clickhouse.cloud/mcp`. Paradev proxies each call and adds your credentials. ClickHouse decides which tools the server offers. See [ClickHouse's remote MCP docs](https://clickhouse.com/docs/products/cloud/features/ai-ml/remote-mcp) for the current list. All of the tools are read-only.
+
+Before an agent can query a service, turn on MCP for that service in the ClickHouse Cloud console: open the service, click **Connect**, select **MCP**, and turn it on. To do this, you must have the `control-plane:service:manage-mcp` permission.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to ClickHouse Cloud in your browser. The agent can reach only the organizations and services that your user can reach. Paradev registers itself with ClickHouse when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+## Accounts
+
+A ClickHouse connection is your ClickHouse user. It stays the same if you are a member of more than one organization, if ClickHouse changes the order of your organizations, and when you reconnect. The connection shows the name of the first organization that your user can see, but the agent can reach every organization and service that your user can reach.

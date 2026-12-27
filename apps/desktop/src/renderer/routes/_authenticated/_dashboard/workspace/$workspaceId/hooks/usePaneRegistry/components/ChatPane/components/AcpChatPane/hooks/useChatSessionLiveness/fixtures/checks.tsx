@@ -26,6 +26,7 @@ type Session = Awaited<ReturnType<ChatTransport["getSession"]>>;
 const live: Session = { live: true, session: null, cursor: null };
 const stopped: Session = { live: false, session: null, cursor: null };
 let hostUrl = "https://sandbox-a";
+let launching = false;
 
 function makeHost() {
 	let status: HostConnectionStatus = { state: "open", since: 0, probe: null };
@@ -94,6 +95,8 @@ function Probe() {
 		hostUrl,
 		sessionId: "chat",
 		transport,
+		launching,
+		launchRecheckMs: 10,
 	});
 	hostChecksFailing = useChatSessionChecksFailing(hostUrl).failing;
 	renderedChecks.push(current.checking);
@@ -133,6 +136,7 @@ afterEach(() => {
 	renderedChecks.length = 0;
 	hostChecksFailing = false;
 	hostUrl = "https://sandbox-a";
+	launching = false;
 });
 afterAll(async () => {
 	if (!registered) await GlobalRegistrator.unregister();
@@ -318,4 +322,27 @@ test("a failed liveness check does not expose the cached live process", async ()
 	);
 	expect(current.checking).toBe(true);
 	expect(current.stored).toBeUndefined();
+});
+
+test("a launching pane asks again until the box has made the chat", async () => {
+	jest.useFakeTimers();
+	try {
+		launching = true;
+		const host = makeHost();
+		hosts.set(hostUrl, host);
+		host.read = async () => stopped;
+		await act(async () => {
+			render(tree(client()));
+		});
+		await act(async () => jest.advanceTimersByTime(0));
+		expect(current.stored?.session).toBeNull();
+		const made = { ...live, session: { sessionId: "chat" } } as Session;
+		host.read = async () => made;
+		await act(async () => jest.advanceTimersByTime(10));
+		await act(async () => jest.advanceTimersByTime(0));
+		expect(current.stored?.session).not.toBeNull();
+	} finally {
+		cleanup();
+		jest.useRealTimers();
+	}
 });

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -127,7 +128,7 @@ export function SetupProjectModal({
 					message: `Cloned to ${result.repoPath}`,
 				}),
 			);
-			ensureProjectInSidebar(projectId);
+			ensureProjectInSidebar(projectId, { expand: true });
 			onChanged?.();
 			reset();
 			onOpenChange(false);
@@ -173,7 +174,7 @@ export function SetupProjectModal({
 					message: `Project set up at ${result.repoPath}`,
 				}),
 			);
-			ensureProjectInSidebar(projectId);
+			ensureProjectInSidebar(projectId, { expand: true });
 			onChanged?.();
 			reset();
 			onOpenChange(false);
@@ -372,7 +373,10 @@ export function SetupProjectModal({
 						>
 							{working ? (
 								<>
-									<LuLoaderCircle className="size-4 animate-spin" />
+									<SpinningIcon
+										icon={LuLoaderCircle}
+										className="size-4 animate-spin"
+									/>
 									{submitLabel}…
 								</>
 							) : (

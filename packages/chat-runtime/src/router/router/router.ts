@@ -3,6 +3,7 @@ import {
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
 	createSessionInputSchema,
+	cursorSchema,
 	discoverSessionsInputSchema,
 	forkSessionInputSchema,
 	getItemBodiesInputSchema,
@@ -11,6 +12,7 @@ import {
 	getSessionInputSchema,
 	getTurnChangesInputSchema,
 	listSessionsInputSchema,
+	notRunningSessionId,
 	promptInputSchema,
 	queuedPromptInputSchema,
 	respondToApprovalInputSchema,
@@ -39,7 +41,6 @@ export type ChatRouterOptions = {
 };
 
 const UNKNOWN_HARNESS = /^unknown harness /;
-const NOT_RUNNING = /^chat session (.+) is not running$/;
 const NOT_QUEUED = /^prompt .+ is not queued$/;
 
 function mapCommandError(runtime: ChatRuntime, error: unknown): unknown {
@@ -59,7 +60,7 @@ function mapCommandError(runtime: ChatRuntime, error: unknown): unknown {
 			cause: error,
 		});
 	}
-	const sessionId = NOT_RUNNING.exec(error.message)?.[1];
+	const sessionId = notRunningSessionId(error.message);
 	if (sessionId) {
 		return new TRPCError({
 			code: runtime.sessions.get(sessionId) ? "CONFLICT" : "NOT_FOUND",
@@ -111,6 +112,18 @@ export function createChatRouter(
 						interactive: true,
 					}),
 				);
+			}),
+
+		recoverTurn: t.procedure
+			.input(
+				promptInputSchema
+					.pick({ sessionId: true, commandId: true, content: true })
+					.extend({ workspaceId: z.string().min(1), cursor: cursorSchema }),
+			)
+			.mutation(async ({ input }) => {
+				const cwd = await sessionCwd(input.sessionId, input.workspaceId);
+				if (!cwd) return null;
+				return guarded(() => runtime.commands.recoverTurn({ ...input, cwd }));
 			}),
 
 		prompt: t.procedure

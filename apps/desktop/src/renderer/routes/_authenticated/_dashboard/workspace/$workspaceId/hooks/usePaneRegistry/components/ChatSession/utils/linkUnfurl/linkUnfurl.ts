@@ -1,5 +1,5 @@
+import { stripLocation } from "renderer/lib/pathText";
 import { parseGithubWorkItemUrl } from "../githubWorkItem";
-import { stripLocation } from "../pathText";
 import { parseSupersetAppLink } from "../supersetAppLink";
 
 export type LinkUnfurl = {
@@ -39,6 +39,22 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)firecrawl\.dev$/, "firecrawl"],
 	[/(^|\.)wisprflow\.ai$/, "wispr"],
 	[/(^|\.)ahrefs\.com$/, "ahrefs"],
+	[/(^|\.)planetscale\.com$/, "planetscale"],
+	[/(^|\.)clickhouse\.(cloud|com)$/, "clickhouse"],
+	[/(^|\.)traceroot\.ai$/, "traceroot"],
+	[/(^|\.)axiom\.co$/, "axiom"],
+	[/(^|\.)betterstack\.com$/, "betterstack"],
+	[/(^|\.)gitlab\.com$/, "gitlab"],
+	[/(^|\.)apify\.com$/, "apify"],
+	[/(^|\.)cloudflare\.com$/, "cloudflare"],
+	[/(^|\.)context7\.com$/, "context7"],
+	[/(^|\.)prisma\.io$/, "prisma"],
+	[/(^|\.)airtable\.com$/, "airtable"],
+	[/(^|\.)zapier\.com$/, "zapier"],
+	[/(^|\.)clickup\.com$/, "clickup"],
+	[/(^|\.)tavily\.com$/, "tavily"],
+	[/(^|\.)grafana\.(com|net)$/, "grafana"],
+	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

@@ -19,6 +19,7 @@ export function WorkspaceOwnerAvatar({ workspace }: WorkspaceOwnerAvatarProps) {
 			<Avatar
 				fullName={workspace.createdByName}
 				image={workspace.createdByImage}
+				alt={workspace.createdByName}
 				className="size-4 text-[8px]"
 			/>
 		</span>

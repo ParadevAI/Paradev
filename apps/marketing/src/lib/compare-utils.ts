@@ -29,8 +29,8 @@ export interface ComparisonFaqItem {
 	answer: string;
 }
 
-export function formatCompareDate(date: string): string {
-	return formatContentDate(date, "short");
+export function formatCompareDate(date: string, locale?: string): string {
+	return formatContentDate(date, "short", locale);
 }
 
 export const COMPARISON_PAGE_TYPE_LABELS: Record<

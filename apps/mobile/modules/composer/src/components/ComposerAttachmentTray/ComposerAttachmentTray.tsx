@@ -1,10 +1,10 @@
-import { useLingui } from "@lingui/react/macro";
 import { Image } from "expo-image";
 import { CircleAlert, X } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { ComposerAttachment } from "../../Composer.types";
 import { COMPOSER_COLORS, COMPOSER_METRICS } from "../../constants";
 import { FileCardContent } from "./components/FileCardContent";
+import { removeLabel } from "./utils/removeLabel";
 
 interface ComposerAttachmentTrayProps {
 	attachments: ComposerAttachment[];
@@ -17,7 +17,6 @@ export function ComposerAttachmentTray({
 	onPress,
 	onRemove,
 }: ComposerAttachmentTrayProps) {
-	const { t } = useLingui();
 	return (
 		<ScrollView
 			horizontal
@@ -26,9 +25,15 @@ export function ComposerAttachmentTray({
 			contentContainerStyle={styles.content}
 		>
 			{attachments.map((attachment) => {
-				const { name } = attachment;
 				const uploading =
 					attachment.progress !== undefined && !attachment.failed;
+				const badge = attachment.failed ? (
+					<CircleAlert color={COMPOSER_COLORS.destructive} size={22} />
+				) : uploading ? (
+					<Text style={styles.progress}>
+						{Math.round((attachment.progress ?? 0) * 100)}%
+					</Text>
+				) : null;
 				return (
 					<View key={attachment.id} style={styles.item}>
 						<Pressable
@@ -41,30 +46,30 @@ export function ComposerAttachmentTray({
 							]}
 						>
 							{attachment.kind === "image" ? (
-								<Image
-									source={{ uri: attachment.uri }}
-									contentFit="cover"
-									style={[StyleSheet.absoluteFill, uploading && styles.dimmed]}
-								/>
+								<>
+									<Image
+										source={{ uri: attachment.uri }}
+										contentFit="cover"
+										style={[
+											StyleSheet.absoluteFill,
+											uploading && styles.dimmed,
+										]}
+									/>
+									{badge ? (
+										<View style={styles.badgeCenter}>{badge}</View>
+									) : null}
+								</>
 							) : (
-								<FileCardContent uri={attachment.uri} name={attachment.name} />
+								<FileCardContent
+									uri={attachment.uri}
+									name={attachment.name}
+									badge={badge}
+								/>
 							)}
-							{uploading ? (
-								<View style={styles.badgeCenter}>
-									<Text style={styles.progress}>
-										{Math.round((attachment.progress ?? 0) * 100)}%
-									</Text>
-								</View>
-							) : null}
-							{attachment.failed ? (
-								<View style={styles.badgeCenter}>
-									<CircleAlert color={COMPOSER_COLORS.destructive} size={22} />
-								</View>
-							) : null}
 						</Pressable>
 						<Pressable
 							accessibilityRole="button"
-							accessibilityLabel={t`Remove ${name}`}
+							accessibilityLabel={removeLabel(attachment)}
 							hitSlop={8}
 							onPress={() => onRemove(attachment.id)}
 							style={styles.remove}

@@ -25,6 +25,11 @@ import type {
 	PagesListPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
+import {
+	claimAgentPane,
+	emptyAgentPaneClaims,
+	isClaimed,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/agentPaneClaims";
 import { NEW_DIFF_PANE } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/openChangesPaneInStore";
 
 type LayoutState = WorkspaceState<PaneViewerData>;
@@ -199,18 +204,47 @@ function newTabPane(op: NewTabOp): Omit<CreatePaneInput<PaneViewerData>, "id"> {
 	);
 }
 
-function findChatPane(areas: PaneAreas, sessionId: string): Located | null {
+function findShownPane(areas: PaneAreas, op: NewTabOp): Located | null {
+	const keys = op.chat
+		? { sessionIds: [op.chat.sessionId], terminalIds: [op.chat.terminalId] }
+		: { terminalIds: [op.terminalId] };
 	for (const area of ["main", "sidebar"] as const) {
 		for (const tab of areas[area].tabs) {
-			const pane = Object.values(tab.panes).find(
-				(candidate) =>
-					candidate.kind === "chat-v3" &&
-					(candidate.data as ChatPaneData).sessionId === sessionId,
-			);
+			const pane = Object.values(tab.panes).find((candidate) => {
+				const claims = emptyAgentPaneClaims();
+				claimAgentPane(claims, candidate);
+				return isClaimed(claims, keys);
+			});
 			if (pane) return { area, tab, pane };
 		}
 	}
 	return null;
+}
+
+function showRequestedSession(
+	areas: PaneAreas,
+	open: Located,
+	op: NewTabOp,
+	inArea: (
+		area: PaneArea,
+		run: (store: WorkspaceStore<PaneViewerData>) => void,
+	) => PaneAreas,
+): PaneAreas {
+	const { pane } = open;
+	if (!op.chat || pane.kind !== "chat-v3") return areas;
+	const data = pane.data as ChatPaneData;
+	const { sessionId } = op.chat;
+	if (data.sessionId === sessionId) return areas;
+	return inArea(open.area, (store) =>
+		store.setPaneData({
+			paneId: pane.id,
+			data: {
+				...data,
+				sessionId,
+				...(data.agent ? { agent: { id: data.agent.id } } : {}),
+			},
+		}),
+	);
 }
 
 interface SidebarPane {
@@ -486,13 +520,20 @@ export function applyPaneLayoutOp(
 
 		case "newTab": {
 			const pane = newTabPane(op);
-			const open = op.chat ? findChatPane(areas, op.chat.sessionId) : null;
+			const open = findShownPane(areas, op);
 			if (open) {
+				const shown = showRequestedSession(areas, open, op, inArea);
 				const next = op.focus
-					? inArea(open.area, (store) =>
-							store.setActivePane({ tabId: open.tab.id, paneId: open.pane.id }),
-						)
-					: areas;
+					? {
+							...shown,
+							[open.area]: runInStore(shown[open.area], (store) =>
+								store.setActivePane({
+									tabId: open.tab.id,
+									paneId: open.pane.id,
+								}),
+							),
+						}
+					: shown;
 				return done(
 					next,
 					open.pane.id,

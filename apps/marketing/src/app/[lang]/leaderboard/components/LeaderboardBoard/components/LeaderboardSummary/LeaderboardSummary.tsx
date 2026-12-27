@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatNumber } from "@superset/i18n/format";
 import { StatStrip } from "@/app/[lang]/components/StatStrip";
+import { cacheReadShare } from "@/app/[lang]/utils/cacheReadShare";
 import type { LeaderboardStats } from "@/app/[lang]/utils/fetchLeaderboard";
 import { formatTokens, formatUsd } from "@/app/[lang]/utils/formatUsage";
 
@@ -30,13 +31,11 @@ export function LeaderboardSummary({
 		{
 			label: t({ message: "Cache read" }),
 			value: formatNumber(
-				Number(totals.tokens) > 0
-					? Number(stats.tokenSplit.cachedInput) / Number(totals.tokens)
-					: 0,
+				cacheReadShare(stats.tokenSplit),
 				{ style: "percent", maximumFractionDigits: 0 },
 				i18n.locale,
 			),
-			hint: t({ message: "of all tokens" }),
+			hint: t({ message: "of input tokens" }),
 		},
 	];
 	return <StatStrip stats={items} loading={loading} />;

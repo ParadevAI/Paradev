@@ -97,15 +97,15 @@ export function useDiffCommentComposer({
 	const { t } = useLingui();
 	const [composer, setComposer] = useState<ComposerState | null>(null);
 	const [comment, setComment] = useState("");
-	const pendingComposers = useRef(new Set<ComposerState>());
-	const [pending, setPending] = useState<ReadonlySet<ComposerState>>(
-		() => new Set(),
-	);
+	const [submitting, setSubmitting] = useState(false);
+	const pendingComposer = useRef<ComposerState | null>(null);
 	const composerRef = useRef<ComposerState | null>(null);
 	const { send: sendToTerminalAgent } = useSendToTerminalAgent();
 
 	const replaceComposer = useCallback((next: ComposerState | null) => {
 		composerRef.current = next;
+		pendingComposer.current = null;
+		setSubmitting(false);
 		setComposer(next);
 		setComment("");
 	}, []);
@@ -175,7 +175,12 @@ export function useDiffCommentComposer({
 	const submit = useCallback(
 		async (input: DiffCommentSubmitInput) => {
 			const submitted = composer;
-			if (!submitted || pendingComposers.current.has(submitted)) return;
+			if (
+				!submitted ||
+				submitted !== composerRef.current ||
+				pendingComposer.current === submitted
+			)
+				return;
 			const file = getFile(submitted.itemId);
 			if (!file) return;
 
@@ -189,8 +194,8 @@ export function useDiffCommentComposer({
 				},
 			});
 
-			pendingComposers.current.add(submitted);
-			setPending(new Set(pendingComposers.current));
+			pendingComposer.current = submitted;
+			setSubmitting(true);
 			try {
 				if (input.target.kind === "new") {
 					if (!onCreateNewAgentSession) {
@@ -225,8 +230,10 @@ export function useDiffCommentComposer({
 					// can retry or edit.
 				}
 			} finally {
-				pendingComposers.current.delete(submitted);
-				setPending(new Set(pendingComposers.current));
+				if (pendingComposer.current === submitted) {
+					pendingComposer.current = null;
+					setSubmitting(false);
+				}
 			}
 		},
 		[
@@ -243,7 +250,7 @@ export function useDiffCommentComposer({
 	return {
 		composerAnnotationsByItemId,
 		comment,
-		submitting: composer !== null && pending.has(composer),
+		submitting,
 		setComment,
 		onLineSelectionEnd,
 		onGutterUtilityClick,

@@ -1,3 +1,4 @@
+import { withOrganizationMembersLock } from "@superset/auth/organization-members-lock";
 import { auth } from "@superset/auth/server";
 import { syncCustomerName } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -259,39 +260,6 @@ export const organizationRouter = {
 				columns: { id: true, name: true, slug: true, taskTracker: true },
 			});
 			return org ?? null;
-		}),
-
-	getInvitation: personProcedure
-		.input(z.uuid())
-		.query(async ({ ctx, input }) => {
-			const invitation = await getInvitationById(input);
-			const isInvitee =
-				ctx.session.user.email.toLowerCase() === invitation.email.toLowerCase();
-
-			if (!isInvitee) {
-				await verifyOrgAdmin(ctx.session.user.id, invitation.organizationId);
-			}
-
-			return {
-				id: invitation.id,
-				email: invitation.email,
-				role: invitation.role,
-				status: invitation.status,
-				expiresAt: invitation.expiresAt,
-				isExpired: isInvitationExpired(invitation.expiresAt),
-				organization: {
-					id: invitation.organization.id,
-					name: invitation.organization.name,
-					slug: invitation.organization.slug,
-					logo: invitation.organization.logo,
-				},
-				inviter: {
-					id: invitation.inviter.id,
-					name: invitation.inviter.name,
-					email: invitation.inviter.email,
-					image: invitation.inviter.image,
-				},
-			};
 		}),
 
 	getInvitationPreview: publicProcedure
@@ -561,14 +529,16 @@ export const organizationRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgAdmin(ctx.session.user.id, input.organizationId);
 			return withAuthUserErrors(
-				ctx.auth.api.addMember({
-					body: {
-						organizationId: input.organizationId,
-						userId: input.userId,
-						role: "member",
-					},
-					headers: ctx.headers,
-				}),
+				withOrganizationMembersLock(input.organizationId, () =>
+					ctx.auth.api.addMember({
+						body: {
+							organizationId: input.organizationId,
+							userId: input.userId,
+							role: "member",
+						},
+						headers: ctx.headers,
+					}),
+				),
 			);
 		}),
 

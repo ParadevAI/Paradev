@@ -1,6 +1,6 @@
 import { formatDate } from "@superset/i18n/format";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import type { About } from "@/lib/about";
 
 interface TimelineProps {
@@ -31,7 +31,7 @@ export function Timeline({ entries, locale }: TimelineProps) {
 							{month}
 						</time>
 						{entry.href ? (
-							<Link
+							<LocaleLink
 								href={entry.href}
 								{...(entry.href.startsWith("http") && {
 									target: "_blank",
@@ -41,7 +41,7 @@ export function Timeline({ entries, locale }: TimelineProps) {
 							>
 								{entry.title}
 								<ArrowUpRight className="size-4 mt-1 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-							</Link>
+							</LocaleLink>
 						) : (
 							<span className="text-foreground">{entry.title}</span>
 						)}

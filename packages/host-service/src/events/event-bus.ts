@@ -5,11 +5,15 @@ import {
 	type FsWatchEvent,
 	watchSingleFile,
 } from "@superset/workspace-fs/host";
+import { eq } from "drizzle-orm";
 import type { Hono } from "hono";
 import type { HostDb } from "../db/index.ts";
+import { workspaces } from "../db/schema.ts";
 import { portManager } from "../ports/port-manager.ts";
 import { getLabelsForWorkspace } from "../ports/static-ports.ts";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem/index.ts";
+import { isTombstoned } from "../workspaces/archive-state.ts";
+import { destroysInFlight } from "../workspaces/destroys-in-flight.ts";
 import type { GitWatcher } from "./git-watcher.ts";
 import type {
 	ClientMessage,
@@ -48,6 +52,16 @@ const MAX_FILE_WATCHES_PER_CLIENT = 256;
  */
 export const MAX_GIT_WATCHES_PER_CLIENT = 2000;
 
+type WorkspaceCreateSettledMessage = Extract<
+	ServerMessage,
+	{ type: "workspace:create-settled" }
+>;
+
+/** Matches the desktop's `CREATE_SETTLE_TIMEOUT_MS`, the longest a client waits. */
+const CREATE_SETTLED_REPLAY_TTL_MS = 10 * 60_000;
+const CREATE_SETTLED_REPLAY_MAX_ENTRIES = 50;
+const MAX_RECENT_HARD_DELETIONS = 1000;
+
 type WorkspaceChangedListener = (
 	message: Omit<Extract<ServerMessage, { type: "workspace:changed" }>, "type">,
 ) => void;
@@ -68,6 +82,9 @@ function parseClientMessage(data: unknown): ClientMessage | null {
 	try {
 		const raw = typeof data === "string" ? data : String(data);
 		const parsed = JSON.parse(raw);
+		if (parsed && typeof parsed === "object" && parsed.type === "ping") {
+			return { type: "ping" };
+		}
 		if (
 			parsed &&
 			typeof parsed === "object" &&
@@ -75,6 +92,7 @@ function parseClientMessage(data: unknown): ClientMessage | null {
 			typeof parsed.workspaceId === "string"
 		) {
 			if (
+				parsed.type === "workspace:check-deletion" ||
 				parsed.type === "fs:watch" ||
 				parsed.type === "fs:unwatch" ||
 				parsed.type === "git:watch" ||
@@ -100,6 +118,8 @@ export interface EventBusOptions {
 	db: HostDb;
 	filesystem: WorkspaceFilesystemManager;
 	gitWatcher: GitWatcher;
+	workspaceRecovery?: Promise<void>;
+	now?: () => number;
 }
 
 /**
@@ -117,14 +137,25 @@ export class EventBus {
 		new Set<WorkspaceChangedListener>();
 	private readonly terminalLifecycleListeners =
 		new Set<TerminalLifecycleListener>();
+	private readonly db: HostDb;
+	private readonly workspaceRecovery?: Promise<void>;
+	private readonly recentHardDeletions = new Set<string>();
 	private readonly gitWatcher: GitWatcher;
 	private readonly filesystem: WorkspaceFilesystemManager;
 	private removeGitListener: (() => void) | null = null;
 	private removePortListeners: (() => void) | null = null;
+	private readonly now: () => number;
+	private readonly recentCreateSettled = new Map<
+		string,
+		{ message: WorkspaceCreateSettledMessage; expiresAt: number }
+	>();
 
 	constructor(options: EventBusOptions) {
+		this.db = options.db;
+		this.workspaceRecovery = options.workspaceRecovery;
 		this.filesystem = options.filesystem;
 		this.gitWatcher = options.gitWatcher;
+		this.now = options.now ?? Date.now;
 	}
 
 	start(): void {
@@ -169,6 +200,17 @@ export class EventBus {
 			fileWatches: new Map(),
 			gitSubscriptions: new Set(),
 		});
+		this.pruneCreateSettled();
+		try {
+			for (const { message } of this.recentCreateSettled.values()) {
+				sendMessage(socket, message);
+			}
+		} catch (error) {
+			console.error("[event-bus] create-settled replay failed — dropping", {
+				error,
+			});
+			this.handleClose(socket);
+		}
 	}
 
 	handleMessage(socket: WsSocket, data: unknown): void {
@@ -178,7 +220,13 @@ export class EventBus {
 		const message = parseClientMessage(data);
 		if (!message) return;
 
-		if (message.type === "fs:watch") {
+		if (message.type === "ping") {
+			sendMessage(socket, { type: "pong" });
+		} else if (message.type === "workspace:check-deletion") {
+			void this.checkDeletion(socket, message.workspaceId).catch((error) => {
+				console.warn("[event-bus] workspace deletion check failed", { error });
+			});
+		} else if (message.type === "fs:watch") {
 			this.startFsWatch(socket, state, message.workspaceId);
 		} else if (message.type === "fs:unwatch") {
 			this.stopFsWatch(state, message.workspaceId);
@@ -195,6 +243,27 @@ export class EventBus {
 			this.startGitWatch(socket, state, message.workspaceId);
 		} else if (message.type === "git:unwatch") {
 			this.stopGitWatch(state, message.workspaceId);
+		}
+	}
+
+	private async checkDeletion(
+		socket: WsSocket,
+		workspaceId: string,
+	): Promise<void> {
+		// A crash can leave a reversible tombstone until startup retries the delete.
+		await this.workspaceRecovery;
+		if (!this.clients.has(socket) || destroysInFlight.has(workspaceId)) return;
+		const row = this.db.query.workspaces
+			.findFirst({
+				where: eq(workspaces.id, workspaceId),
+				columns: { archivedAt: true, archiveReason: true },
+			})
+			.sync();
+		if (row ? isTombstoned(row) : this.recentHardDeletions.has(workspaceId)) {
+			sendMessage(socket, {
+				type: "workspace:deletion-committed",
+				workspaceId,
+			});
 		}
 	}
 
@@ -319,7 +388,36 @@ export class EventBus {
 				});
 			}
 		}
+		if (message.eventType !== "deleted")
+			this.recentHardDeletions.delete(message.workspaceId);
+		if (message.eventType === "deleted") {
+			for (const [workspaceId, { message: settled }] of this
+				.recentCreateSettled) {
+				if (
+					workspaceId === message.workspaceId ||
+					settled.canonicalWorkspaceId === message.workspaceId
+				) {
+					this.recentCreateSettled.delete(workspaceId);
+				}
+			}
+		}
 		this.broadcast({ type: "workspace:changed", ...message });
+	}
+
+	/** Unlike workspace:changed "deleted", this cannot roll back on teardown failure. */
+	broadcastWorkspaceDeletionCommitted(workspaceId: string): void {
+		this.broadcast({ type: "workspace:deletion-committed", workspaceId });
+	}
+
+	rememberHardDeletion(workspaceId: string): void {
+		// Adoption and project purge can remove the row entirely. Keep bounded
+		// evidence for a client reconnecting after a hard delete.
+		this.recentHardDeletions.delete(workspaceId);
+		this.recentHardDeletions.add(workspaceId);
+		if (this.recentHardDeletions.size > MAX_RECENT_HARD_DELETIONS) {
+			const oldest = this.recentHardDeletions.values().next().value;
+			if (oldest !== undefined) this.recentHardDeletions.delete(oldest);
+		}
 	}
 
 	/**
@@ -344,7 +442,33 @@ export class EventBus {
 			"type"
 		>,
 	): void {
-		this.broadcast({ type: "workspace:create-settled", ...message });
+		const settled: WorkspaceCreateSettledMessage = {
+			type: "workspace:create-settled",
+			...message,
+		};
+		// Retry reuses the id and subscribes before its request reaches us, so
+		// a replayed failure could fail the retry with the old error.
+		if (message.ok) {
+			this.recentCreateSettled.delete(message.workspaceId);
+			this.recentCreateSettled.set(message.workspaceId, {
+				message: settled,
+				expiresAt: this.now() + CREATE_SETTLED_REPLAY_TTL_MS,
+			});
+			this.pruneCreateSettled();
+		}
+		this.broadcast(settled);
+	}
+
+	private pruneCreateSettled(): void {
+		const now = this.now();
+		for (const [workspaceId, entry] of this.recentCreateSettled) {
+			if (entry.expiresAt <= now) this.recentCreateSettled.delete(workspaceId);
+		}
+		while (this.recentCreateSettled.size > CREATE_SETTLED_REPLAY_MAX_ENTRIES) {
+			const oldest = this.recentCreateSettled.keys().next().value;
+			if (oldest === undefined) break;
+			this.recentCreateSettled.delete(oldest);
+		}
 	}
 
 	broadcastWorkspaceNamingFailed(

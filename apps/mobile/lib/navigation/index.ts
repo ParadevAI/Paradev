@@ -1,6 +1,7 @@
 export { HeaderToolbar } from "./components/HeaderToolbar";
 export { ParentScreens } from "./components/ParentScreens";
 export { SheetHeaderSlot } from "./components/SheetHeaderSlot";
+export { VisibleScreens } from "./components/VisibleScreens";
 export { contentScrollsUnderHeader } from "./contentScrollsUnderHeader";
 export type { ContentScrollsUnderHeader } from "./contentScrollsUnderHeader.types";
 export { glassHeaderOptions } from "./glassHeaderOptions";

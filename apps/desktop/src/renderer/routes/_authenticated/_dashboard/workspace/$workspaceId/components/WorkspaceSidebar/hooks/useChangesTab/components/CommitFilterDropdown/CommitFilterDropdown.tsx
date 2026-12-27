@@ -261,6 +261,7 @@ export function CommitFilterDropdown({
 							onChange={setRenameValue}
 							onSubmit={submitRename}
 							onCancel={() => setRenameOpen(false)}
+							aria-label={i18n._(msg({ message: "Rename branch" }))}
 							className="w-full rounded border border-border/60 bg-transparent px-2 py-1 font-mono text-xs outline-none focus-visible:border-ring"
 						/>
 					</div>
@@ -272,7 +273,7 @@ export function CommitFilterDropdown({
 				onOpenChange={setRangeModalOpen}
 				commits={commits}
 				onSelect={(fromHash, toHash) =>
-					onFilterChange({ kind: "range", fromHash, toHash })
+					onFilterChange({ kind: "range", fromHash, toHash, includeFrom: true })
 				}
 			/>
 		</>

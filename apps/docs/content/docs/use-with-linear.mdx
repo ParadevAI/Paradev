@@ -1,7 +1,17 @@
 ---
 title: Linear Integration
-description: Open Linear issues as Paradev workspaces with a custom script
+description: Start a coding agent from one or more Linear issues in Paradev, link the pull request to the issue, or launch a workspace directly from Linear.
 ---
+
+## How do I start an agent on a Linear issue and link the pull request?
+
+1. Connect Linear in Paradev under **Integrations**. In Linear, [connect GitHub](https://linear.app/docs/github) for the repository where you plan to open the pull request.
+2. In Paradev, open [Tasks](/tasks), choose **Linear**, and select one or more issues. Click **Run in Workspace**.
+3. Pick a project on your host or an environment for a cloud workspace. Choose an agent such as Claude Code or Codex. Paradev starts a separate workspace for each issue and sends its ID, title, and description to the agent.
+4. Review the diff in **Changes**. Commit and push the branch, then open a pull request. Include the issue ID in the title, for example `ENG-142 Fix export timeout`, so Linear can link the PR even if you renamed the branch.
+5. Open the issue in Linear to check that the pull request appears. Your team's GitHub integration settings in Linear control status changes when the PR opens or merges.
+
+## Start from inside Linear
 
 Linear's [custom coding tool](https://linear.app/docs/open-issues-with-custom-scripts)
 feature can hand an issue off to a local command. With a small wrapper script,
@@ -17,20 +27,20 @@ passes issue context through `LINEAR_*` environment variables
 (`LINEAR_ISSUE_IDENTIFIER`, `LINEAR_ISSUE_BRANCH_NAME`, `LINEAR_PROMPT`, and
 others). The wrapper script makes two CLI calls:
 
-1. `superset workspaces create`: creates a local workspace on the issue's
+1. `paradev workspaces create`: creates a local workspace on the issue's
    branch and launches an agent with the issue as its prompt.
-2. `superset workspaces open`: opens that workspace in the desktop app via its
+2. `paradev workspaces open`: opens that workspace in the desktop app via its
    deep link.
 
 ## Prerequisites
 
 - The [Paradev CLI](/cli/getting-started) installed and signed in
-  (`superset auth login`).
+  (`paradev auth login`).
 - The Paradev desktop app installed (the script opens workspaces in it).
 - A project that's set up locally. Find its ID with:
 
 ```bash
-superset projects list
+paradev projects list
 ```
 
 Copy the `id` of the project to open issues against.
@@ -49,10 +59,10 @@ NAME="${LINEAR_ISSUE_IDENTIFIER:-linear-task}"
 BRANCH="${LINEAR_ISSUE_BRANCH_NAME:-$NAME}"
 PROMPT="${LINEAR_PROMPT:-Work on Linear issue ${NAME}.}"
 
-superset start --daemon >/dev/null 2>&1 || true
+paradev start --daemon >/dev/null 2>&1 || true
 
 result="$(
-  superset workspaces create \
+  paradev workspaces create \
     --local \
     --project "$PROJECT" \
     --name "$NAME" \
@@ -65,7 +75,7 @@ result="$(
 
 id="$(printf '%s' "$result" | jq -r '.workspace.id')"
 
-superset workspaces open "$id"
+paradev workspaces open "$id"
 ```
 
 Make it executable:
@@ -75,9 +85,9 @@ chmod +x ~/.linear/open-in-superset.sh
 ```
 
 <Callout type="info">
-The script depends on `superset` being on your `PATH` and `jq` being installed.
-If `superset` isn't on your `PATH`, use its full path (the desktop app installs
-a shim at `~/.paradev/bin/superset`).
+The script depends on `paradev` being on your `PATH` and `jq` being installed.
+If `paradev` isn't on your `PATH`, use its full path (the desktop app installs
+a shim at `~/.paradev/bin/paradev`).
 </Callout>
 
 The branch named by the issue won't exist yet. `workspaces create` forks it

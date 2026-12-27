@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Kilo Code (2026): Workspace for Any CLI Agent vs One Agent Everywhere, Cloud Agents Included"
-description: "Compare Paradev and Kilo Code for coding agents: Kilo Cloud Agents in hosted containers vs Paradev workspaces on your machine, your hosts, your own Linux server, or cloud workspaces. Agents, review, triggers, and pricing."
+description: "Paradev vs Kilo Code: one agent in your editor, CLI, and Kilo's cloud containers vs a workspace for the agent CLIs you already use."
 date: 2026-11-05
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -26,12 +26,12 @@ This comparison is published by Paradev. Kilo Code details were checked against 
 |---|---|---|
 | What it is | A workspace that runs any CLI coding agent, one Git worktree per task | One coding agent in VS Code, JetBrains, CLI, Kilo Desktop (beta), Cloud Agents, Slack, and mobile |
 | Agents | Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, GitHub Copilot CLI, Grok, Kimi Code, Mistral Vibe, Amp, Pi, and custom commands | Kilo's own agent, with Code, Plan, Ask, and Debug modes and custom agents |
-| Models | Whatever your agent uses, on your own subscriptions or keys; Paradev never proxies model calls | 500+ models through the Kilo Gateway at provider rates, your own keys, or local models |
+| Models | Whatever your agent uses, on your own subscriptions or keys; your provider bills you directly | 500+ models through the Kilo Gateway at provider rates, your own keys, or local models |
 | Where agents run | Your Mac; hosts you add with Remote Access; your own x64 or arm64 Linux server (Bring Your Own Cloud); [cloud workspaces](/cloud) | Your editor or terminal; Kilo Cloud Agents in a Linux container that Kilo hosts |
 | Cloud isolation | One worktree and branch per workspace on the host | One container per user; each worktree has its own checkout and branch |
 | Triggers | Automations on a schedule or on GitHub, Slack, Linear, and other events, with run history | Cloud Agent triggers (beta): webhook or cron, minimum 10-minute interval; Slack @Kilo |
 | Review | Changes pane with diff, commit, push, and open PR; Pull Requests view with CI checks and line comments | Changes view with a saved snapshot of file status; optional auto-commit and push; Code Reviews on pull requests |
-| Phone | iPhone and iPad app (iOS or iPadOS 26+, paid plan) | Mobile apps that view and control sessions |
+| Phone | iPhone, iPad, and Android app (paid plan; iOS or iPadOS 26+ on iPhone and iPad) | Mobile apps that view and control sessions |
 | Pricing | Free; Pro {{price:pro}}/user/month; Team {{price:team}}; Ultra {{price:ultra}}; Enterprise custom | Free; Teams $15/user/month; Enterprise custom; model usage and cloud compute billed from Kilo credits |
 | License | Open source, MIT | Open source, MIT |
 
@@ -88,10 +88,10 @@ Both tools are free to start, and both are open source under MIT.
 | Free | $0: desktop app, local workspaces, CLI | $0: VS Code, JetBrains, and CLI extensions; usage billed separately |
 | Paid | Pro {{price:pro}}/user/month, or {{price:pro:yearly}} billed yearly; Team {{price:team}}; Ultra {{price:ultra}} | Teams $15/user/month with shared BYOK, usage analytics, and shared custom agents |
 | Large teams | Enterprise: custom, with SAML SSO, SCIM, audit logs, SOC 2 Type II | Enterprise: custom, with SSO, OIDC, SCIM, audit logs, and SLAs |
-| Models | Your own agent subscriptions or keys; Paradev never proxies model calls | Kilo Gateway at provider rates, or Kilo Pass from $19/month with bonus credits; BYOK or local models at $0; 5% credit purchase fee |
-| Cloud compute | Cloud workspaces included with Team and Ultra; BYOC uses your own server | Cloud Agent $0.60/hour (Docker or Small) or $1.20/hour (Standard), per second; Code Review $0.33/hour |
+| Models | Your own agent subscriptions or keys; your provider bills you directly | Kilo Gateway at provider rates, or Kilo Pass from $19/month with bonus credits; BYOK or local models at $0; 5% credit purchase fee |
+| Cloud compute | Cloud workspaces included with every paid plan; BYOC uses your own server | Cloud Agent $0.60/hour (Docker or Small) or $1.20/hour (Standard), per second; Code Review $0.33/hour |
 
-Paradev paid plans add Remote Access, Bring Your Own Cloud, and the iPhone and iPad app. Team and Ultra add cloud workspaces. Kilo bills compute and model inference from the same credit balance, and a container needs at least $5 in the balance to start. BYOK users still pay for Kilo compute. Check [Paradev pricing](/pricing) and [Kilo pricing](https://kilo.ai/pricing) for current terms.
+Paradev paid plans add Remote Access, Bring Your Own Cloud, cloud workspaces, and the iPhone, iPad, and Android app. Kilo bills compute and model inference from the same credit balance, and a container needs at least $5 in the balance to start. BYOK users still pay for Kilo compute. Check [Paradev pricing](/pricing) and [Kilo pricing](https://kilo.ai/pricing) for current terms.
 
 ## Which Should You Choose?
 
@@ -125,7 +125,7 @@ In a remote Linux container that Kilo hosts. Each user gets an isolated containe
 
 ### Can Paradev run agents in the cloud?
 
-Yes. [Cloud workspaces](/cloud) are included with Team and Ultra. You can also run the Paradev host on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or add any macOS or Linux machine as a host with Remote Access.
+Yes. [Cloud workspaces](/cloud) are included with every paid plan. You can also run the Paradev host on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or add any macOS or Linux machine as a host with Remote Access.
 
 ### Can I use Kilo with Paradev?
 
@@ -133,4 +133,4 @@ Yes. Paradev runs any CLI agent as a custom command, so you can start the `kilo`
 
 ### Does either tool mark up model usage?
 
-Kilo says its Gateway bills at provider rates with no markup, with a 5% fee on credit purchases. Paradev never proxies model calls; your agents use your own subscriptions or keys.
+Kilo says its Gateway bills at provider rates with no markup, with a 5% fee on credit purchases. Your agents use your own subscriptions or keys.

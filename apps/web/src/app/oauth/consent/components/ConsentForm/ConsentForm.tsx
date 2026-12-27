@@ -1,10 +1,9 @@
 "use client";
 
-import type { MessageDescriptor } from "@lingui/core";
+import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { i18n } from "@superset/i18n";
 import { Button } from "@superset/ui/button";
 import {
 	Select,
@@ -13,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import {
 	LuBuilding2,
@@ -35,6 +35,7 @@ interface ConsentFormProps {
 	clientId: string;
 	clientName?: string;
 	redirect?: RedirectTarget;
+	resources: string[];
 	scopes: string[];
 	userName: string;
 	organizations: Organization[];
@@ -71,16 +72,22 @@ const SCOPE_DESCRIPTIONS: Record<
 	},
 };
 
+const FIRST_PARTY_CLIENT_NAMES: Record<string, string> = {
+	"superset-cli": "Paradev CLI",
+	"superset-desktop": "Paradev Desktop",
+};
+
 export function ConsentForm({
 	clientId,
 	clientName,
 	redirect,
+	resources,
 	scopes,
 	userName,
 	organizations,
 	defaultOrganizationId,
 }: ConsentFormProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [selectedOrgId, setSelectedOrgId] = useState<string>(
@@ -123,17 +130,13 @@ export function ConsentForm({
 				}
 			}
 
-			const { data, error: consentError } = await authClient.oauth2.consent({
+			const { error: consentError } = await authClient.oauth2.consent({
 				accept,
 				scope: accept ? scopes.join(" ") : undefined,
 			});
 
 			if (consentError) {
 				throw new Error(consentError.message ?? "Failed to process consent");
-			}
-
-			if (data?.url) {
-				window.location.href = data.url;
 			}
 		} catch (err) {
 			console.error("[oauth/consent] Error:", err);
@@ -146,7 +149,10 @@ export function ConsentForm({
 		}
 	};
 
-	const displayName = clientName ?? getClientDisplayName(clientId);
+	const displayName =
+		FIRST_PARTY_CLIENT_NAMES[clientId] ??
+		clientName ??
+		getClientDisplayName(clientId, i18n);
 
 	return (
 		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
@@ -154,12 +160,22 @@ export function ConsentForm({
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Authorize {displayName}</Trans>
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					<Trans>
-						<span className="font-medium text-foreground">{displayName}</span>{" "}
-						is requesting access to your Paradev account
-					</Trans>
-				</p>
+				<div className="grid text-sm">
+					<p
+						className={cn(
+							"text-muted-foreground [grid-area:1/1]",
+							error && "invisible",
+						)}
+					>
+						<Trans>
+							<span className="font-medium text-foreground">{displayName}</span>{" "}
+							is requesting access to your Paradev account
+						</Trans>
+					</p>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
+						{error}
+					</p>
+				</div>
 			</div>
 
 			<div className="bg-muted/50 rounded-lg border p-4">
@@ -175,7 +191,7 @@ export function ConsentForm({
 						) : (
 							<Trans>
 								Sends you back to{" "}
-								<span className="break-all font-mono font-medium text-foreground">
+								<span className="inline-block max-w-full break-words font-mono font-medium text-foreground">
 									{redirect.host}
 								</span>
 							</Trans>
@@ -234,6 +250,21 @@ export function ConsentForm({
 					</p>
 				) : null}
 
+				{resources.length > 0 && (
+					<div className="mb-4">
+						<p className="mb-1 text-sm font-medium">
+							<Trans>Resources</Trans>
+						</p>
+						<ul className="space-y-1 text-sm">
+							{resources.map((resource) => (
+								<li key={resource} className="break-all font-mono" dir="ltr">
+									{resource}
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+
 				<p className="mb-2 text-sm font-medium">
 					<Trans>This application will be able to:</Trans>
 				</p>
@@ -259,8 +290,6 @@ export function ConsentForm({
 					</li>
 				</ul>
 			</div>
-
-			{error && <p className="text-destructive text-center text-sm">{error}</p>}
 
 			<div className="flex gap-3">
 				<Button
@@ -290,10 +319,9 @@ export function ConsentForm({
 	);
 }
 
-function getClientDisplayName(clientId: string): string {
+function getClientDisplayName(clientId: string, i18n: I18n): string {
 	const knownClients: Record<string, string> = {
 		"claude-code": "Claude Code",
-		"superset-desktop": "Paradev Desktop",
 	};
 	if (knownClients[clientId]) {
 		return knownClients[clientId];

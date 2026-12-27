@@ -1,6 +1,6 @@
 [test]
 # Isolates SUPERSET_HOME_DIR so a test can never write the developer's real
-# ~/.superset. See scripts/test-preload.ts for what went wrong without it.
+# ~/.paradev. See scripts/test-preload.ts for what went wrong without it.
 preload = ["./scripts/test-preload.ts"]
 
 [install]
@@ -25,7 +25,10 @@ minimumReleaseAge = 259200
 # Mobile pane tracks each release as it ships. Exact pins.
 # @pierre/highlights: @pierre/diffs 1.6.2 pins 0.3.0 (2026-10-26). Exact pin;
 # remove after 2026-10-30.
+# @superset_sh/harness: pdev's library, which we build and publish ourselves.
+# Exact pin.
 minimumReleaseAgeExcludes = [
+  "@superset_sh/harness",
   "@agentclientprotocol/claude-agent-acp",
   "@agentclientprotocol/codex-acp",
   "@agentclientprotocol/sdk",

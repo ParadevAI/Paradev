@@ -1,10 +1,11 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
+	getClaudeMcpConfigPath,
+	getCodexMcpConfigPath,
 	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
@@ -75,14 +76,11 @@ function jsonMcpServersStale(
 
 function codexStale(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	filePath: string,
 ): string[] {
 	let text = "";
 	try {
-		text = fs.readFileSync(
-			path.join(homeDir, ".codex", "config.toml"),
-			"utf-8",
-		);
+		text = fs.readFileSync(filePath, "utf-8");
 	} catch {
 		// Absent: every desired entry is missing.
 	}
@@ -116,17 +114,16 @@ export function reconcileMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): McpReconcileReport[] {
-	const homeDir = options.homeDir ?? os.homedir();
 	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	const scoped = getDesiredMcpServersByAgent(desired, options);
 
 	const stale: Record<(typeof AGENTS)[number], string[]> = {
 		claude: jsonMcpServersStale(
 			scoped.claude,
-			path.join(homeDir, ".claude.json"),
+			getClaudeMcpConfigPath(options),
 			supersetHomeDir,
 		),
-		codex: codexStale(scoped.codex, homeDir),
+		codex: codexStale(scoped.codex, getCodexMcpConfigPath(options)),
 		pdev: jsonMcpServersStale(
 			scoped.pdev,
 			getPdevMcpConfigPath(options),

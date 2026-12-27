@@ -1,1 +1,4 @@
-export { configOptionLabels, currentLabel } from "./configOptionLabels";
+export {
+	configOptionLabels,
+	currentLabel,
+} from "./configOptionLabels";

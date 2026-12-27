@@ -3,6 +3,7 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
 	SUPERSET_LAUNCH_SOURCE_HEADER,
 	SUPERSET_RELAYED_HEADER,
@@ -38,7 +39,17 @@ import {
 import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
 import { AgentJobRunner } from "./runtime/agent-jobs";
+import {
+	ARCHIVED_WORKSPACE_CLEANUP_TICK_MS,
+	getArchivedWorkspaceRetentionHours,
+	isArchivedWorkspaceCleanupDue,
+	runArchivedWorkspaceCleanup,
+} from "./runtime/archived-workspace-cleanup";
 import { runArchivedWorkspaceReconcile } from "./runtime/archived-workspace-reconcile";
+import {
+	resolveArchiveTeardown,
+	startArchivedWorkspaceStop,
+} from "./runtime/archived-workspace-stop";
 import { registerBrowserCdpRoute } from "./runtime/browser-bridge/browser-cdp-route";
 import { WorkspaceFilesystemManager } from "./runtime/filesystem";
 import type { GitCredentialProvider } from "./runtime/git";
@@ -46,6 +57,7 @@ import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import { repairWorktreePathCase } from "./runtime/repair-worktree-path-case";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
 	launchSandboxAgentOnce,
@@ -77,6 +89,7 @@ import {
 	resumeSessionDepsFor,
 } from "./trpc/router/terminal-agents/terminal-agents";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
+import { startSetupTerminalIfPresent } from "./trpc/router/workspace-creation/shared/setup-terminal";
 import {
 	execGh as defaultExecGh,
 	type ExecGh,
@@ -112,6 +125,8 @@ export interface CreateAppOptions {
 		hostAuth: HostAuthProvider;
 		credentials: GitCredentialProvider;
 	};
+	/** The CLI or an automation called; the desktop sends no launch source. */
+	onClientRequest?: () => void;
 	/**
 	 * Test-harness override hooks. Production never sets these — `createApp`
 	 * builds each subsystem itself when omitted. `db` is overridden so tests
@@ -144,6 +159,7 @@ export interface CreateAppResult {
 	>;
 	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
+	agentJobs: AgentJobRunner;
 	dispose: () => Promise<void>;
 }
 
@@ -232,17 +248,25 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				"trpc-accept",
 				"x-superset-client-machine-id",
 				SUPERSET_USER_ID_HEADER,
+				TELEMETRY_HEADER,
 			],
 		}),
 	);
-	app.use("*", (c, next) =>
-		withLaunchSource(
-			parseLaunchSource(c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER)),
-			next,
-		),
-	);
+	app.use("*", (c, next) => {
+		const source = parseLaunchSource(
+			c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER),
+		);
+		if (source) options.onClientRequest?.();
+		return withLaunchSource(source, next);
+	});
 
-	const eventBus = new EventBus({ db, filesystem, gitWatcher });
+	const recovery = Promise.withResolvers<void>();
+	const eventBus = new EventBus({
+		db,
+		filesystem,
+		gitWatcher,
+		workspaceRecovery: recovery.promise,
+	});
 	eventBus.start();
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
@@ -322,7 +346,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const agentJobs = new AgentJobRunner({
 		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
-		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
 	});
 
 	const chatSync = createChatSync({
@@ -344,7 +367,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
-	// Chat v3 runtime (plans/chat-v3-pane-mount.md). Registered unconditionally:
+	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
 	// nobody chats with. Exposure is a client concern — the renderer gates the
@@ -428,8 +451,54 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		startLocalMobileDeviceCleanup(db);
 	}
 
+	const cleanupContext = {
+		git,
+		credentials: providers.credentials,
+		github,
+		execGh,
+		api,
+		db,
+		runtime,
+		eventBus,
+		terminalAgentStore,
+		organizationId: config.organizationId,
+		isAuthenticated: true,
+	};
+	let lastArchiveCleanupAt = Date.now();
+	const runArchiveCleanup = async (scheduled = false) => {
+		try {
+			const now = Date.now();
+			if (
+				scheduled &&
+				!isArchivedWorkspaceCleanupDue({
+					now,
+					lastRunAt: lastArchiveCleanupAt,
+					retentionHours: getArchivedWorkspaceRetentionHours(db),
+				})
+			)
+				return;
+			lastArchiveCleanupAt = now;
+			await runArchivedWorkspaceCleanup(cleanupContext, { now });
+		} catch (err) {
+			console.warn("[host-service] archived-workspace cleanup failed:", err);
+		}
+	};
+	const archiveCleanupTimer =
+		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+			? null
+			: setInterval(
+					() => void runArchiveCleanup(true),
+					ARCHIVED_WORKSPACE_CLEANUP_TICK_MS,
+				);
+	archiveCleanupTimer?.unref?.();
+	let stopArchivedWorkspaceStop: (() => void) | null = null;
+	let disposed = false;
+
 	void (async () => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
+		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+			recovery.resolve();
+			return;
+		}
 		await runProjectBackfill({
 			db,
 			eventBus,
@@ -438,28 +507,39 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		});
 		// Finish any delete the previous process crashed out of (archived row
 		// whose worktree still exists).
-		await runArchivedWorkspaceReconcile({
-			git,
-			credentials: providers.credentials,
-			github,
-			execGh,
-			api,
-			db,
-			runtime,
-			eventBus,
-			terminalAgentStore,
-			organizationId: config.organizationId,
-			isAuthenticated: true,
-		}).catch((err) => {
+		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
+		});
+		recovery.resolve();
+		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
+			console.warn("[host-service] worktree path repair failed:", err);
 		});
 		await runProjectPurge();
 		await runAttachmentSweep();
 		// Re-share the default account's Claude/Codex config into the selected
-		// provider profiles. Last: it touches no host state the sweeps above
+		// provider profiles. After the sweeps: it touches no host state they
 		// repair, and a slow filesystem must not delay them.
 		await provisionSelectedAccounts(db).catch((err) => {
 			console.warn("[host-service] account provisioning failed:", err);
+		});
+		await runArchiveCleanup();
+		if (disposed) return;
+		stopArchivedWorkspaceStop = startArchivedWorkspaceStop({
+			db,
+			eventBus,
+			closeChats: runtime.closeChats,
+			resolveTeardown: (workspaceId) =>
+				resolveArchiveTeardown(cleanupContext, workspaceId),
+			runSetup: async (workspaceId) => {
+				const { warning } = await startSetupTerminalIfPresent({
+					ctx: cleanupContext,
+					workspaceId,
+				});
+				if (warning) {
+					console.warn("[host-service] setup after unarchive:", warning);
+				}
+			},
+			onStopped: () => void runArchiveCleanup(),
 		});
 	})();
 
@@ -588,6 +668,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					clientMachineId:
 						c.req.header("x-superset-client-machine-id") ?? undefined,
 					userId: c.req.header(SUPERSET_USER_ID_HEADER)?.trim() || undefined,
+					telemetryOff: c.req.header(TELEMETRY_HEADER) === "off",
 					browserBridge: config.browserBridge,
 					apiAuth: providers.auth,
 					isLocalCaller: c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
@@ -602,6 +683,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		agentJobs.stopAll();
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
+		if (archiveCleanupTimer) clearInterval(archiveCleanupTimer);
+		disposed = true;
+		stopArchivedWorkspaceStop?.();
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must
 		// not skip the others, otherwise a flaky `.stop()` could leak the
@@ -728,6 +812,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
+		agentJobs,
 		dispose,
 	};
 }

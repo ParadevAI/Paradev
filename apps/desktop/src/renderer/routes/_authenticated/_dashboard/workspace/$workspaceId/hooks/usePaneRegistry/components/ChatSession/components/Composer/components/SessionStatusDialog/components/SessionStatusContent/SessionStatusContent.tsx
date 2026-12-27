@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SPEED_OFF, SPEED_ULTRAFAST } from "@superset/chat/core";
 import type { SessionUsage } from "@superset/chat/protocol";
 import { formatPercent } from "@superset/i18n/format";
 import type { ReactNode } from "react";
@@ -12,7 +13,8 @@ export type SessionStatusContentProps = {
 	agent?: string;
 	model?: string;
 	effort?: string;
-	fast?: boolean;
+	/** The tier of the chat's speed option. */
+	speed?: string;
 	mode?: string;
 	workspace?: WorkspaceKind;
 	branch?: string;
@@ -33,7 +35,7 @@ export function SessionStatusContent({
 	agent,
 	model,
 	effort,
-	fast,
+	speed,
 	mode,
 	workspace,
 	branch,
@@ -54,12 +56,14 @@ export function SessionStatusContent({
 		[t({ message: "Model" }), model],
 		[t({ message: "Effort" }), effort],
 		[
-			t({ message: "Fast" }),
-			fast === undefined
+			speed === SPEED_ULTRAFAST
+				? t({ message: "Ultrafast" })
+				: t({ message: "Fast" }),
+			speed === undefined
 				? undefined
-				: fast
-					? t({ message: "On" })
-					: t({ message: "Off" }),
+				: speed === SPEED_OFF
+					? t({ message: "Off" })
+					: t({ message: "On" }),
 		],
 		[t({ message: "Mode" }), mode],
 		[t({ message: "Workspace" }), workspaceLabel],
@@ -136,10 +140,10 @@ export function SessionStatusContent({
 							return (
 								<li
 									key={quota.id}
-									className="flex items-baseline justify-between gap-3 text-sm"
+									className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm"
 								>
 									<span className="min-w-0 truncate">{quota.label}</span>
-									<span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+									<span className="ml-auto min-w-0 text-muted-foreground text-xs tabular-nums">
 										<Trans>{used} used</Trans>
 										{resetsAt && resetsAt.getTime() > limits.now.getTime()
 											? ` · ${formatResetLabel(resetsAt, limits.now)}`

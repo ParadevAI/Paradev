@@ -23,6 +23,7 @@ export function useDefaultPaneActions({
 					) : (
 						<TbLayoutColumns className="size-3.5" />
 					),
+				label: t({ message: "Split pane" }),
 				tooltip: (
 					<HotkeyLabel
 						label={t({
@@ -45,6 +46,7 @@ export function useDefaultPaneActions({
 			},
 			{
 				key: "close",
+				label: t({ message: "Close pane" }),
 				icon: <HiMiniXMark className="size-3.5" />,
 				onClick: (ctx) => ctx.actions.close(),
 			},

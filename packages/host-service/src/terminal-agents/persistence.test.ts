@@ -78,10 +78,6 @@ describe("SqliteTerminalAgentBindingPersistence live reads", () => {
 		const persistence = new SqliteTerminalAgentBindingPersistence(db);
 		const live = persistence.listLiveByWorkspace("ws-1");
 		expect(live.map((binding) => binding.terminalId)).toEqual(["t-live"]);
-
-		expect(persistence.findLiveActive("ws-1", "claude")?.terminalId).toBe(
-			"t-live",
-		);
 	});
 
 	it("routes store reads through the live join, never returning dead terminals", () => {
@@ -103,35 +99,11 @@ describe("SqliteTerminalAgentBindingPersistence live reads", () => {
 			new SqliteTerminalAgentBindingPersistence(db),
 		);
 		// Hydration loads exited sessions into memory (get() still serves the
-		// fresh-launch wait path), but list/find must hide them.
+		// fresh-launch wait path), but list must hide them.
 		expect(store.get("t-dead")).toBeDefined();
 		expect(
 			store.listByWorkspace("ws-1").map((binding) => binding.terminalId),
 		).toEqual(["t-live"]);
-		// Even though t-dead has the newer lastEventAt, findActive must not
-		// route prompts into a dead terminal.
-		expect(store.findActive("ws-1", "claude")?.terminalId).toBe("t-live");
-	});
-
-	it("findLiveActive prefers the most recently active binding", () => {
-		const db = createTestDb();
-		seedSession(db, {
-			id: "t-old",
-			status: "active",
-			workspaceId: "ws-1",
-			lastEventAt: 10,
-		});
-		seedSession(db, {
-			id: "t-new",
-			status: "active",
-			workspaceId: "ws-1",
-			lastEventAt: 20,
-		});
-
-		const persistence = new SqliteTerminalAgentBindingPersistence(db);
-		expect(persistence.findLiveActive("ws-1", "claude")?.terminalId).toBe(
-			"t-new",
-		);
 	});
 
 	it("sweepDefunct drops rowless/workspace-less bindings and marks dead-terminal ones ended", () => {
@@ -447,6 +419,23 @@ describe("binding end marking and resume candidates", () => {
 		expect(
 			persistence.listLiveByWorkspace("ws-1").map((b) => b.agentSessionId),
 		).toEqual(["sess-new"]);
+	});
+
+	it("Clear Status keeps the resume candidate of a binding ended outside the store", () => {
+		const db = createTestDb();
+		seedWithSessionId(db, "t-dead");
+		seedWithSessionId(db, "t-live");
+		const persistence = new SqliteTerminalAgentBindingPersistence(db);
+		const store = new TerminalAgentStore(persistence);
+		markTerminalAgentBindingEnded(db, "t-dead", "terminal-exited", 42);
+
+		store.clearWorkspaceStatuses("ws-1");
+
+		expect(findResumeCandidateBinding(db, "ws-1", "t-dead")?.endedAt).toBe(42);
+		expect(store.get("t-dead")).toBeUndefined();
+		expect(
+			persistence.listLiveByWorkspace("ws-1").map((b) => b.lastEventType),
+		).toEqual(["Stop"]);
 	});
 });
 

@@ -16,6 +16,7 @@ import { LexicalTypeaheadMenuPlugin } from "@lexical/react/LexicalTypeaheadMenuP
 import { $getNearestNodeOfType, IS_APPLE } from "@lexical/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isLargePaste, normalizePastedText } from "@superset/chat/core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
 import { cn } from "@superset/ui/utils";
 import {
@@ -161,6 +162,17 @@ const FOOTER_BUTTONS: Record<
 		"flex size-7 shrink-0 items-center justify-center rounded-full transition-colors",
 		"bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
 	),
+	field: footerButtonClasses(
+		"flex size-[26px] shrink-0 items-center justify-center rounded-md transition-colors",
+		"text-muted-foreground hover:bg-accent hover:text-foreground",
+	),
+};
+
+const ROOT_CLASS: Record<PromptInputLayout, string> = {
+	stacked: "rounded-2xl bg-card ring-1 ring-border",
+	inline: "rounded-[22px] bg-card ring-1 ring-border",
+	field:
+		"rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring dark:bg-input/30",
 };
 
 const INLINE_CONTEXT_BUTTON_CLASS =
@@ -196,6 +208,8 @@ export type ComposerBodyProps = Required<
 		| "onSubmit"
 		| "onStop"
 		| "stopOnEscape"
+		| "steerByDefault"
+		| "onEmptyModifierSubmit"
 		| "onAttachmentClick"
 		| "chipForPaste"
 		| "localFiles"
@@ -203,6 +217,7 @@ export type ComposerBodyProps = Required<
 		| "allowEmptySubmit"
 		| "disabled"
 		| "pending"
+		| "uploading"
 		| "autoFocus"
 		| "history"
 	>;
@@ -259,6 +274,8 @@ export function ComposerBody({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	steerByDefault = false,
+	onEmptyModifierSubmit,
 	onAttachmentClick,
 	chipForPaste,
 	localFiles,
@@ -266,6 +283,7 @@ export function ComposerBody({
 	allowEmptySubmit,
 	disabled,
 	pending,
+	uploading,
 	autoFocus,
 	history,
 }: ComposerBodyProps) {
@@ -280,6 +298,22 @@ export function ComposerBody({
 	const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
 	const attachmentsRef = useRef(attachments);
 	attachmentsRef.current = attachments;
+	const awaitingUploads = attachments.some((attachment) =>
+		uploading?.has(attachment.file),
+	);
+	const [quotes, setQuotes] = useState<string[]>([]);
+	const quotesRef = useRef(quotes);
+	quotesRef.current = quotes;
+	const addQuotes = useCallback((incoming: readonly string[] | undefined) => {
+		if (!incoming?.length) return;
+		setQuotes((previous) => [
+			...previous,
+			...incoming.filter(
+				(quote, index) =>
+					!previous.includes(quote) && incoming.indexOf(quote) === index,
+			),
+		]);
+	}, []);
 	const usedDictationRef = useRef(false);
 	const addAttachments = useCallback(
 		(incoming: readonly Omit<PromptInputAttachment, "previewUrl">[]) => {
@@ -304,6 +338,7 @@ export function ComposerBody({
 			restoreDraft(restored: ComposerDraft) {
 				editor.update(() => $appendDraftSegments(restored.segments));
 				addAttachments(restored.attachments);
+				addQuotes(restored.quotes);
 				if (restored.usedDictation) usedDictationRef.current = true;
 				editor.focus();
 			},
@@ -312,7 +347,8 @@ export function ComposerBody({
 					editor
 						.getEditorState()
 						.read(() => $getRoot().getTextContent().trim() === "") &&
-					attachmentsRef.current.length === 0
+					attachmentsRef.current.length === 0 &&
+					quotesRef.current.length === 0
 				);
 			},
 			addFiles(files: File[]) {
@@ -321,6 +357,10 @@ export function ComposerBody({
 			},
 			insertChip(chip: ComposerChip) {
 				insertChip(editor, chip);
+			},
+			addQuote(text: string) {
+				addQuotes([text]);
+				focusAtEnd();
 			},
 			openFileDialog() {
 				fileInputRef.current?.click();
@@ -340,7 +380,7 @@ export function ComposerBody({
 				editor.blur();
 			},
 		}),
-		[addAttachments, editor, focusAtEnd],
+		[addAttachments, addQuotes, editor, focusAtEnd],
 	);
 	const [isEmpty, setIsEmpty] = useState(true);
 	const [dragging, setDragging] = useState(false);
@@ -367,23 +407,31 @@ export function ComposerBody({
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
+		layout,
 	});
 	stateRef.current = {
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
+		layout,
 	};
 	const historyNavigationRef = useRef<{
 		recallOlder: () => void;
@@ -402,8 +450,9 @@ export function ComposerBody({
 			});
 		}
 		addAttachments(draft.attachments);
+		addQuotes(draft.quotes);
 		if (draft.usedDictation) usedDictationRef.current = true;
-	}, [addAttachments, draft, editor]);
+	}, [addAttachments, addQuotes, draft, editor]);
 
 	useEffect(
 		() =>
@@ -411,6 +460,9 @@ export function ComposerBody({
 				onDraftChangeRef.current?.({
 					segments: draftOf(editorState),
 					attachments: attachmentsRef.current,
+					...(quotesRef.current.length > 0
+						? { quotes: quotesRef.current }
+						: {}),
 					...(usedDictationRef.current ? { usedDictation: true } : {}),
 				});
 			}),
@@ -420,9 +472,10 @@ export function ComposerBody({
 		onDraftChangeRef.current?.({
 			segments: draftOf(editor.getEditorState()),
 			attachments,
+			...(quotes.length > 0 ? { quotes } : {}),
 			...(usedDictationRef.current ? { usedDictation: true } : {}),
 		});
-	}, [attachments, editor]);
+	}, [attachments, quotes, editor]);
 
 	const addFiles = (files: FileList | File[]) => {
 		const incoming = Array.from(files);
@@ -483,7 +536,7 @@ export function ComposerBody({
 		mentionProviders ?? [],
 		mentionQuery,
 	);
-	const sections = useMentionSources(
+	const { sections, failedProviders } = useMentionSources(
 		activeProviders,
 		mentionQuery != null || browseOpen,
 		mentionQuery ?? "",
@@ -638,8 +691,14 @@ export function ComposerBody({
 		if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
 	};
 
-	const submit = ({ steer = false }: { steer?: boolean } = {}) => {
-		if (stateRef.current.disabled || stateRef.current.pending) return;
+	const submit = ({ modifier = false }: { modifier?: boolean } = {}) => {
+		const steer = modifier !== stateRef.current.steerByDefault;
+		if (
+			stateRef.current.disabled ||
+			stateRef.current.pending ||
+			stateRef.current.awaitingUploads
+		)
+			return;
 		const editorState = editor.getEditorState();
 		const { mentions, text } = editorState.read(() => ({
 			mentions: $collectChips(),
@@ -648,7 +707,14 @@ export function ComposerBody({
 		const segments = draftOf(editorState);
 		const sent = stateRef.current.attachments;
 		const files = sent.map((attachment) => attachment.file);
-		if (!text && files.length === 0 && !stateRef.current.allowEmptySubmit) {
+		const quoted = quotesRef.current;
+		if (
+			!text &&
+			files.length === 0 &&
+			quoted.length === 0 &&
+			!stateRef.current.allowEmptySubmit
+		) {
+			if (modifier) stateRef.current.onEmptyModifierSubmit?.();
 			return;
 		}
 		if (
@@ -656,10 +722,12 @@ export function ComposerBody({
 				text,
 				files,
 				mentions,
+				quotes: quoted,
 				steer,
 				draft: {
 					segments,
 					attachments: sent,
+					...(quoted.length > 0 ? { quotes: quoted } : {}),
 					...(usedDictationRef.current ? { usedDictation: true } : {}),
 				},
 			}) === false
@@ -672,6 +740,7 @@ export function ComposerBody({
 			for (const attachment of previous) releaseAttachment(attachment);
 			return [];
 		});
+		setQuotes([]);
 		setPanel(null);
 	};
 	const submitRef = useRef(submit);
@@ -721,9 +790,10 @@ export function ComposerBody({
 					editor.dispatchCommand(INSERT_PARAGRAPH_COMMAND, undefined);
 					return true;
 				}
-				const steer = Boolean(event?.metaKey || event?.ctrlKey);
+				const modifier = Boolean(event?.metaKey || event?.ctrlKey);
+				if (stateRef.current.layout === "field" && !modifier) return false;
 				event?.preventDefault();
-				submitRef.current({ steer });
+				submitRef.current({ modifier });
 				return true;
 			},
 			COMMAND_PRIORITY_LOW,
@@ -1061,7 +1131,9 @@ export function ComposerBody({
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, []);
 
-	const canSend = allowEmptySubmit || !isEmpty || attachments.length > 0;
+	const hasCards = attachments.length > 0 || quotes.length > 0;
+	const canSend = allowEmptySubmit || !isEmpty || hasCards;
+	const sendBlocked = !canSend || disabled || pending || awaitingUploads;
 
 	useEffect(() => {
 		if (autoFocus) focusAtEnd();
@@ -1076,13 +1148,16 @@ export function ComposerBody({
 		submenu !== null;
 	const buttons = FOOTER_BUTTONS[layout];
 	const inline = layout === "inline";
+	const field = layout === "field";
 	const dictating = dictationSession.status !== "idle";
 	const editorBlock = (
 		<div
 			className={cn(
 				inline
 					? "relative min-w-24 flex-1 py-[3px]"
-					: "relative px-4 pt-3.5 pb-1",
+					: field
+						? "relative px-3 pt-2"
+						: "relative px-4 pt-3.5 pb-1 @max-[240px]/composer:[--prompt-input-max-height:20vh]",
 				inline && dictating && "hidden",
 			)}
 		>
@@ -1090,9 +1165,11 @@ export function ComposerBody({
 				contentEditable={
 					<ContentEditable
 						className={cn(
-							"prompt-input-editor",
+							"prompt-input-editor ph-no-capture",
 							inline && "prompt-input-editor-inline",
+							field && "prompt-input-editor-field",
 						)}
+						aria-label={t`Prompt`}
 						spellCheck={false}
 					/>
 				}
@@ -1102,7 +1179,9 @@ export function ComposerBody({
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
 								? "top-[3px] left-0 text-muted-foreground"
-								: "top-3.5 left-4 text-muted-foreground/70",
+								: field
+									? "top-2 right-3 left-3 line-clamp-2 text-muted-foreground"
+									: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",
 						)}
 					>
 						{placeholder}
@@ -1145,7 +1224,9 @@ export function ComposerBody({
 					return shown && menuSlot
 						? createPortal(
 								<MentionMenu
+									activeDescendantOwner={editor.getRootElement()}
 									sections={typeaheadSections}
+									failedProviders={failedProviders}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}
 									onSelect={(entry) => {
@@ -1221,6 +1302,7 @@ export function ComposerBody({
 					return shown
 						? createPortal(
 								<CommandMenu
+									activeDescendantOwner={editor.getRootElement()}
 									commands={rankedCommands}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}
@@ -1250,6 +1332,18 @@ export function ComposerBody({
 			}}
 		/>
 	);
+	const inactiveSend = field ? null : (
+		<button
+			type="button"
+			aria-label={t({
+				message: "Send message",
+			})}
+			disabled
+			className={buttons.inactiveSend}
+		>
+			<ArrowUpIcon className="size-4" />
+		</button>
+	);
 	const dictationControls =
 		dictationSession.status === "error" ? (
 			<>
@@ -1276,16 +1370,7 @@ export function ComposerBody({
 				>
 					<XIcon className="size-3.5" />
 				</button>
-				<button
-					type="button"
-					aria-label={t({
-						message: "Send message",
-					})}
-					disabled
-					className={buttons.inactiveSend}
-				>
-					<ArrowUpIcon className="size-4" />
-				</button>
+				{inactiveSend}
 			</>
 		) : dictating ? (
 			<>
@@ -1312,16 +1397,7 @@ export function ComposerBody({
 				>
 					<SquareIcon className="size-3 fill-current" />
 				</button>
-				<button
-					type="button"
-					aria-label={t({
-						message: "Send message",
-					})}
-					disabled
-					className={buttons.inactiveSend}
-				>
-					<ArrowUpIcon className="size-4" />
-				</button>
+				{inactiveSend}
 			</>
 		) : null;
 	const sendControls = (
@@ -1342,7 +1418,7 @@ export function ComposerBody({
 					<MicIcon className="size-4" />
 				</button>
 			)}
-			{status === "streaming" && !canSend ? (
+			{field ? null : status === "streaming" && !canSend ? (
 				<button
 					type="button"
 					aria-label={t({
@@ -1361,19 +1437,23 @@ export function ComposerBody({
 					aria-label={
 						status === "ready"
 							? t({ message: "Send message" })
-							: t({ message: "Queue message" })
+							: steerByDefault
+								? t({ message: "Steer message" })
+								: t({ message: "Queue message" })
 					}
 					title={
 						(status === "streaming" && onStop) || status === "background"
-							? t({ message: "Queue; ⌘↩ to steer the running turn" })
+							? steerByDefault
+								? t({ message: "Steer the running turn; ⌘↩ to queue" })
+								: t({ message: "Queue; ⌘↩ to steer the running turn" })
 							: undefined
 					}
-					disabled={!canSend || disabled || pending}
+					disabled={sendBlocked}
 					onClick={() => submit()}
 					className={
-						!canSend || disabled || pending
+						sendBlocked
 							? buttons.inactiveSend
-							: inline && isEmpty && attachments.length === 0
+							: inline && isEmpty && !hasCards
 								? buttons.filled
 								: cn(
 										buttons.base,
@@ -1382,7 +1462,10 @@ export function ComposerBody({
 					}
 				>
 					{pending ? (
-						<LoaderCircleIcon className="size-4 animate-spin" />
+						<SpinningIcon
+							icon={LoaderCircleIcon}
+							className="size-4 animate-spin"
+						/>
 					) : (
 						<ArrowUpIcon className="size-4" />
 					)}
@@ -1406,11 +1489,32 @@ export function ComposerBody({
 				<div className="flex shrink-0 items-center gap-1.5">{sendControls}</div>
 			)}
 		</div>
+	) : field ? (
+		<>
+			{editorBlock}
+			<div
+				className="flex items-center gap-1 px-1.5 pb-1.5"
+				data-composer-footer
+			>
+				<ContextButton
+					className="rounded-md"
+					onClick={toggleBrowseMenu}
+					disabled={dictating}
+				/>
+				{fileInput}
+				{dictationControls ?? (
+					<>
+						<div className="flex-1" />
+						{sendControls}
+					</>
+				)}
+			</div>
+		</>
 	) : (
 		<>
 			{editorBlock}
 			<div
-				className="flex min-h-12 items-center gap-2 px-3 pb-2.5"
+				className="flex min-h-12 flex-wrap items-center gap-2 px-3 pb-2.5 @[240px]/composer:flex-nowrap [&>*]:max-w-full"
 				data-composer-footer
 			>
 				<ContextButton onClick={toggleBrowseMenu} disabled={dictating} />
@@ -1432,8 +1536,8 @@ export function ComposerBody({
 			<div
 				ref={rootRef}
 				className={cn(
-					"relative flex flex-col bg-card ring-1 ring-border transition-shadow focus-within:ring-ring/40",
-					inline ? "rounded-[22px]" : "rounded-2xl",
+					"@container/composer relative flex min-w-0 flex-col transition-shadow",
+					ROOT_CLASS[layout],
 				)}
 				onDragOver={(event) => {
 					if (dropZone == null && event.dataTransfer.types.includes("Files")) {
@@ -1460,7 +1564,7 @@ export function ComposerBody({
 			>
 				<div
 					ref={setMenuSlot}
-					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto"
+					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto [&>*]:transition-[opacity,translate] [&>*]:duration-150 [&>*]:ease-out [&>*]:starting:translate-y-1 [&>*]:starting:opacity-0 motion-reduce:[&>*]:transition-none"
 				>
 					{browseOpen && (
 						<MentionMenu
@@ -1513,7 +1617,7 @@ export function ComposerBody({
 					aria-hidden={!dragging}
 					className={cn(
 						"pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/10 transition-opacity duration-150 motion-reduce:transition-none",
-						inline ? "rounded-[22px]" : "rounded-2xl",
+						inline ? "rounded-[22px]" : field ? "rounded-md" : "rounded-2xl",
 						dragging ? "opacity-100" : "opacity-0",
 					)}
 				>
@@ -1526,8 +1630,19 @@ export function ComposerBody({
 						<Trans>Drop to attach</Trans>
 					</span>
 				</div>
+				<output className="sr-only">
+					{awaitingUploads ? t({ message: "Uploading…" }) : ""}
+				</output>
 				<AttachmentPills
 					attachments={attachments}
+					uploading={uploading}
+					quotes={quotes}
+					onRemoveQuote={(quote) => {
+						setQuotes((previous) =>
+							previous.filter((entry) => entry !== quote),
+						);
+						editor.focus();
+					}}
 					onAttachmentClick={onAttachmentClick}
 					onReveal={
 						localFiles
@@ -1545,15 +1660,16 @@ export function ComposerBody({
 							}),
 						)
 					}
-					onRemove={(id) =>
+					onRemove={(id) => {
 						setAttachments((previous) =>
 							previous.filter((entry) => {
 								if (entry.id !== id) return true;
 								releaseAttachment(entry);
 								return false;
 							}),
-						)
-					}
+						);
+						editor.focus();
+					}}
 				/>
 				{composerBody}
 			</div>

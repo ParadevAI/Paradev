@@ -13,22 +13,21 @@ import {
 	linkedContextChip,
 	linkedContextData,
 } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import {
-	CHAT_MARKDOWN_COMPONENTS,
-	CHAT_REMARK_PLUGINS,
-} from "../../../../../../constants";
+import { CHAT_MARKDOWN } from "../../../../../../constants";
 import { commandChip } from "../../../../../../utils/commandChip";
 import { fileMentionChip } from "../../../../../../utils/fileMentions";
 import { linkChip } from "../../../../../../utils/linkChip";
 import type { MessageSegment } from "../../../../../../utils/messageElements";
+import { parseSupersetAppLink } from "../../../../../../utils/supersetAppLink";
 import { ChatLink } from "../../../../../ChatLink";
 import { MessageChip } from "./components/MessageChip";
+import { WorkspaceMessageChip } from "./components/WorkspaceMessageChip";
 import { remarkLineBreaks } from "./utils/remarkLineBreaks";
 import { remarkTypedMarkers } from "./utils/remarkTypedMarkers";
 
 const CHIP_HREF = "#superset-message-chip-";
 const REMARK_PLUGINS = [
-	...CHAT_REMARK_PLUGINS,
+	...CHAT_MARKDOWN.remarkPlugins,
 	remarkTypedMarkers,
 	remarkLineBreaks,
 ];
@@ -88,7 +87,7 @@ export function UserMessageText({
 		.join("");
 	const components = useMemo(
 		() => ({
-			...CHAT_MARKDOWN_COMPONENTS,
+			...CHAT_MARKDOWN.components,
 			a: function UserMessageLink(props: RendererProps & ComponentProps<"a">) {
 				const { href, children } = props;
 				if (href?.startsWith(CHIP_HREF)) {
@@ -111,6 +110,18 @@ export function UserMessageText({
 						isDark,
 						chatLabel,
 					});
+					const appLink = parseSupersetAppLink(href, env.NEXT_PUBLIC_WEB_URL);
+					if (chip && appLink?.kind === "workspace") {
+						return (
+							<span data-source-text={href}>
+								<WorkspaceMessageChip
+									chip={chip}
+									link={href}
+									workspaceId={appLink.workspaceId}
+								/>
+							</span>
+						);
+					}
 					if (chip) {
 						return (
 							<span data-source-text={chip.label === href ? undefined : href}>
@@ -128,6 +139,7 @@ export function UserMessageText({
 		<ChatMarkdown
 			className={chatMarkdownFirstBlock}
 			complete
+			allowedTags={CHAT_MARKDOWN.allowedTags}
 			components={components}
 			remarkPlugins={REMARK_PLUGINS}
 		>
