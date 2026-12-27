@@ -1,6 +1,6 @@
 import { familyForPlan } from "@superset/shared/billing";
 
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
 import { track } from "renderer/lib/analytics";
@@ -60,15 +60,15 @@ export function useCloudTeamOffer({
 		: null;
 	const source =
 		usedEnvironments === undefined ? "new_workspace" : "environments";
-	const visible =
-		!!benefit && (showPlanPill || benefit.kind !== "new_workspace");
-	useEffect(() => {
-		if (visible)
-			track("cloud_team_offer_shown", { source, benefit: benefit.kind });
-	}, [source, visible, benefit?.kind]);
-	if (!visible) return null;
+	const kind = benefit?.kind;
+	const onShown = useCallback(() => {
+		if (kind) track("cloud_team_offer_shown", { source, benefit: kind });
+	}, [source, kind]);
+	if (!benefit || (!showPlanPill && benefit.kind === "new_workspace"))
+		return null;
 	return {
 		benefit,
+		onShown,
 		onDismiss() {
 			if (organizationId)
 				useDismissedPeriods.setState({ [organizationId]: period });

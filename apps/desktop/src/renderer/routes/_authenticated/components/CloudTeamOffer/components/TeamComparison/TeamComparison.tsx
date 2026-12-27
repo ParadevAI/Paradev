@@ -2,6 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { Link } from "@tanstack/react-router";
+import { inView } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { LuArrowRight, LuX } from "react-icons/lu";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import type { TeamBenefit } from "../../utils/teamBenefit";
@@ -9,15 +11,23 @@ import type { TeamBenefit } from "../../utils/teamBenefit";
 interface TeamComparisonProps {
 	benefit: TeamBenefit;
 	onCompare: () => void;
+	onShown?: () => void;
 	onDismiss?: () => void;
 }
 
 export function TeamComparison({
 	benefit,
 	onCompare,
+	onShown,
 	onDismiss,
 }: TeamComparisonProps) {
 	const { formatNumber, formatPercent } = useFormat();
+	const linkRef = useRef<HTMLAnchorElement>(null);
+	useEffect(() => {
+		if (!linkRef.current || !onShown) return;
+		return inView(linkRef.current, () => onShown());
+	}, [onShown]);
+
 	if (benefit.kind === "usage") {
 		const percent = formatPercent(Math.max(0, 1 - benefit.fraction), {
 			maximumSignificantDigits: 2,
@@ -37,6 +47,7 @@ export function TeamComparison({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<Link
+								ref={linkRef}
 								to="/settings/billing/plans"
 								search={{ highlight: "team" }}
 								onClick={onCompare}
@@ -70,6 +81,7 @@ export function TeamComparison({
 	if (benefit.kind === "new_workspace") {
 		return (
 			<Link
+				ref={linkRef}
 				to="/settings/billing/plans"
 				search={{ highlight: "team" }}
 				onClick={onCompare}
@@ -97,6 +109,7 @@ export function TeamComparison({
 				</span>
 			</div>
 			<Link
+				ref={linkRef}
 				to="/settings/billing/plans"
 				search={{ highlight: "team" }}
 				onClick={onCompare}

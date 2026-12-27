@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
-import { expect, fn, screen, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { TeamComparison } from "./TeamComparison";
 
 const meta = {
@@ -78,5 +78,23 @@ export const PerSeatLimit: Story = {
 		await expect(
 			within(canvasElement).getByText(/10 environments per seat/),
 		).toBeVisible();
+	},
+};
+
+export const InitiallyHidden: Story = {
+	args: { onShown: fn() },
+	decorators: [
+		(Story) => (
+			<details>
+				<summary>Cloud usage</summary>
+				<Story />
+			</details>
+		),
+	],
+	play: async ({ canvasElement, args }) => {
+		const toggle = within(canvasElement).getByText("Cloud usage");
+		await expect(args.onShown).not.toHaveBeenCalled();
+		await userEvent.click(toggle);
+		await waitFor(() => expect(args.onShown).toHaveBeenCalledOnce());
 	},
 };
