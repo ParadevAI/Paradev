@@ -72,10 +72,14 @@ paradev browser open --workspace <id> --url http://localhost:3000 --json
 ```
 
 For background work, use `paradev browser open --target new-tab` and drive the
-returned `paneId`. The workspace can stay in the background. Evaluating code,
-navigating, and taking screenshots do not require `panes focus`. If a capture
-fails, check the pane with `browser list` and `browser eval` and report the
-failure if it persists. Keep the user's workspace selected.
+returned `paneId` without calling `panes focus`. Keep the user's workspace
+selected.
+
+On older macOS desktop builds, a hidden page can load and respond to
+`browser eval` but produce an empty screenshot. If capture fails, check
+`[innerWidth, innerHeight]` with `browser eval` in that pane. If both are zero,
+report the limitation and suggest updating the desktop app. Only with the
+user's permission, bring the existing tab into view and retry the capture.
 
 Use `browser open --show` only when the user wants to switch to the browser's
 workspace. With `--show`, prefer `--target new-tab` to preserve the current
