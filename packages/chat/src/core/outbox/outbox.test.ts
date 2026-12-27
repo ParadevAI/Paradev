@@ -102,43 +102,56 @@ test("a client id already in the outbox is not reused", () => {
 	expect(second.clientId).not.toBe("c1");
 });
 
-test("overlapping flushes serialize sends in FIFO order", async () => {
-	const releases = new Map<string, () => void>();
-	const started: string[] = [];
+function heldOutbox(inflightWaitMs?: number) {
+	const sent: string[] = [];
+	const settle: Record<string, () => void> = {};
 	const outbox = new Outbox({
-		send: async (entry) => {
-			started.push(entry.clientId);
-			await new Promise<void>((resolve) => {
-				releases.set(entry.clientId, resolve);
+		inflightWaitMs,
+		send: (entry) => {
+			sent.push(entry.clientId);
+			return new Promise<void>((resolve) => {
+				settle[entry.clientId] = resolve;
 			});
-			outbox.confirm(entry.clientId);
 		},
 	});
+	const send = (clientId: string) => {
+		outbox.enqueue([{ type: "text", text: clientId }], undefined, clientId);
+		return outbox.flush();
+	};
+	return { outbox, sent, settle, send };
+}
 
-	const first = outbox.enqueue(
-		[{ type: "text", text: "first" }],
-		undefined,
-		"p1",
-	);
-	const flush1 = outbox.flush();
-	expect(started).toEqual([first.clientId]);
+test("prompts sent while an earlier one is in flight go out once each, in order", async () => {
+	const { sent, settle, send } = heldOutbox();
+	const flushes = [send("a"), send("b"), send("c")];
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a"]);
+	settle.a?.();
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b"]);
+	settle.b?.();
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b", "c"]);
+	settle.c?.();
+	await Promise.all(flushes);
+	expect(sent).toEqual(["a", "b", "c"]);
+});
 
-	const second = outbox.enqueue(
-		[{ type: "text", text: "second" }],
-		undefined,
-		"p2",
-	);
-	const flush2 = outbox.flush();
+test("a confirmed prompt whose request never settles does not hold the next one", async () => {
+	const { outbox, sent, send } = heldOutbox();
+	void send("a");
+	void send("b");
+	outbox.confirm("a");
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b"]);
+});
 
-	// p2 must not be dispatched while p1 is still in flight
-	expect(started).toEqual([first.clientId]);
-
-	releases.get(first.clientId)?.();
-	await Promise.resolve();
-	await Promise.resolve();
-	expect(started).toEqual([first.clientId, second.clientId]);
-
-	releases.get(second.clientId)?.();
-	await Promise.all([flush1, flush2]);
-	expect(outbox.snapshot()).toEqual([]);
+test("a prompt that is neither confirmed nor settled holds the next one only for the wait limit", async () => {
+	const { sent, send } = heldOutbox(5);
+	void send("a");
+	void send("b");
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a"]);
+	await Bun.sleep(20);
+	expect(sent).toEqual(["a", "b"]);
 });

@@ -42,23 +42,29 @@ export type OutboxOptions = {
 	canSend?: () => boolean;
 	mintId?: () => string;
 	maxAttempts?: number;
+	/** How long a flush waits for a prompt that another flush is sending. */
+	inflightWaitMs?: number;
 };
 
 export class Outbox {
 	private entries = new Map<string, OutboxEntry>();
 	private listeners = new Set<() => void>();
-	private flushing: Promise<void> | null = null;
-	private flushAgain = false;
+	private inflight = new Map<
+		string,
+		{ released: Promise<void>; release: () => void }
+	>();
 	private readonly send: OutboxOptions["send"];
 	private readonly canSend: () => boolean;
 	private readonly mintId: () => string;
 	private readonly maxAttempts: number;
+	private readonly inflightWaitMs: number;
 
 	constructor(options: OutboxOptions) {
 		this.send = options.send;
 		this.canSend = options.canSend ?? (() => true);
 		this.mintId = options.mintId ?? (() => crypto.randomUUID());
 		this.maxAttempts = options.maxAttempts ?? 5;
+		this.inflightWaitMs = options.inflightWaitMs ?? 5_000;
 	}
 
 	/** `clientId` keeps a prompt's row key from before it was sent, so its bubble stays in place. */
@@ -82,56 +88,40 @@ export class Outbox {
 		return entry;
 	}
 
-	flush(): Promise<void> {
-		if (this.flushing) {
-			this.flushAgain = true;
-			return this.flushing;
-		}
-		let finished = false;
-		const run = (async () => {
-			try {
-				do {
-					this.flushAgain = false;
-					for (const clientId of [...this.entries.keys()]) {
-						if (!this.canSend()) break;
-						const entry = this.entries.get(clientId);
-						if (!entry || entry.state === "inflight") continue;
-						if (entry.attempts >= this.maxAttempts) continue;
-						this.update(entry.clientId, {
-							state: "inflight",
-							attempts: entry.attempts + 1,
-						});
-						try {
-							await this.send(this.entries.get(entry.clientId) ?? entry);
-							const current = this.entries.get(entry.clientId);
-							if (current && current.state === "inflight") {
-								this.update(entry.clientId, {
-									state: "queued",
-									lastError: null,
-								});
-							}
-						} catch (error) {
-							this.update(entry.clientId, {
-								state: "failed",
-								lastError:
-									error instanceof Error ? error.message : String(error),
-							});
-						}
-					}
-				} while (this.flushAgain && this.canSend());
-			} finally {
-				finished = true;
-				this.flushing = null;
+	async flush(): Promise<void> {
+		for (const clientId of [...this.entries.keys()]) {
+			if (!this.canSend()) break;
+			const entry = this.entries.get(clientId);
+			if (!entry) continue;
+			if (entry.state === "inflight") {
+				await this.waitForInflight(clientId);
+				continue;
 			}
-		})();
-		if (!finished) this.flushing = run;
-		return run;
+			if (entry.attempts >= this.maxAttempts) continue;
+			this.update(entry.clientId, {
+				state: "inflight",
+				attempts: entry.attempts + 1,
+			});
+			const release = this.hold(clientId);
+			try {
+				await this.send(this.entries.get(entry.clientId) ?? entry);
+				const current = this.entries.get(entry.clientId);
+				if (current && current.state === "inflight") {
+					this.update(entry.clientId, { state: "queued", lastError: null });
+				}
+			} catch (error) {
+				this.update(entry.clientId, {
+					state: "failed",
+					lastError: error instanceof Error ? error.message : String(error),
+				});
+			} finally {
+				release();
+			}
+		}
 	}
 
 	confirm(clientId: string): boolean {
-		const removed = this.entries.delete(clientId);
-		if (removed) this.notify();
-		return removed;
+		return this.remove(clientId);
 	}
 
 	retry(clientId: string): void {
@@ -142,9 +132,40 @@ export class Outbox {
 	}
 
 	discard(clientId: string): boolean {
+		return this.remove(clientId);
+	}
+
+	private remove(clientId: string): boolean {
 		const removed = this.entries.delete(clientId);
+		this.inflight.get(clientId)?.release();
 		if (removed) this.notify();
 		return removed;
+	}
+
+	private hold(clientId: string): () => void {
+		let resolve = () => {};
+		const released = new Promise<void>((done) => {
+			resolve = done;
+		});
+		const release = () => {
+			resolve();
+			if (this.inflight.get(clientId)?.release === release)
+				this.inflight.delete(clientId);
+		};
+		this.inflight.set(clientId, { released, release });
+		return release;
+	}
+
+	private waitForInflight(clientId: string): Promise<void> {
+		const held = this.inflight.get(clientId);
+		if (!held) return Promise.resolve();
+		return new Promise((resolve) => {
+			const timer = setTimeout(resolve, this.inflightWaitMs);
+			void held.released.then(() => {
+				clearTimeout(timer);
+				resolve();
+			});
+		});
 	}
 
 	snapshot(): OutboxEntry[] {
