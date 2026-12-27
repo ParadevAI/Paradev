@@ -186,6 +186,22 @@ export const RunHistoryFailed: Story = {
 	},
 };
 
+export const RetryPayload: Story = {
+	args: { path: "/automations/runs", failed: "automation.runPayload" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", {
+				name: "Show the triggering payload",
+			}),
+		);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findByText(/release.created/);
+	},
+};
+
 export const RunHistory: Story = {
 	args: { path: "/automations/runs" },
 	play: async ({ canvasElement }) => {
