@@ -32,9 +32,14 @@ on:
         required: false
         type: string
         default: production
+      linux_only:
+        description: "Build Linux packages without macOS artifacts"
+        type: boolean
+        default: false
 
 jobs:
   build-macos:
+    if: ${{ !inputs.linux_only }}
     name: Build - macOS (${{ matrix.arch }})
     runs-on: macos-latest
     timeout-minutes: 90
@@ -260,14 +265,26 @@ jobs:
           if-no-files-found: error
 
   build-linux:
-    name: Build - Linux (x64)
-    runs-on: ubuntu-latest
+    name: Build - Linux (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+            suffix: ""
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            suffix: "-arm64"
+    runs-on: ${{ matrix.runner }}
     # Native modules link against the build system's glibc and libstdc++, so
     # build on the oldest distro in apps/desktop/scripts/linux-libc-floor.ts.
     container:
       image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
     timeout-minutes: 60
-    environment: ${{ inputs.environment }}
+    environment:
+      name: ${{ inputs.environment }}
+      deployment: false
     # GCC 11 and 12 cannot parse Electron's V8 headers. Clang keeps jammy's
     # libstdc++, where a newer GCC would add GLIBCXX symbols past the floor.
     env:
@@ -303,9 +320,9 @@ jobs:
         with:
           path: |
             ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ github.sha }}
+          key: ${{ runner.os }}-${{ matrix.arch }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-
+            ${{ runner.os }}-${{ matrix.arch }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-
 
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
@@ -352,11 +369,11 @@ jobs:
           NEXT_PUBLIC_STREAMS_URL: ${{ secrets.NEXT_PUBLIC_STREAMS_URL }}
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ !inputs.linux_only && secrets.SENTRY_AUTH_TOKEN || '' }}
           RELAY_URL: ${{ secrets.RELAY_URL }}
           REALTIME_URL: ${{ secrets.REALTIME_URL }}
           SUPERSET_WORKSPACE_NAME: superset
-          TARGET_ARCH: x64
+          TARGET_ARCH: ${{ matrix.arch }}
           PDEV_BUNDLE_REQUIRED: "1"
         run: bun run compile:app
 
@@ -368,7 +385,7 @@ jobs:
 
       - name: Check packaged binaries against the glibc floor
         working-directory: apps/desktop
-        run: bun run scripts/check-linux-glibc.ts release/linux-unpacked
+        run: bun run scripts/check-linux-glibc.ts release/linux${{ matrix.suffix }}-unpacked
 
       - name: Verify Linux AppImage + update manifest exist
         working-directory: apps/desktop
@@ -378,7 +395,7 @@ jobs:
             echo "::error::No AppImage artifact generated in apps/desktop/release"
             exit 1
           }
-          test -n "$(ls -1 release/*-linux.yml 2>/dev/null)" || {
+          test -n "$(ls -1 release/*-linux${{ matrix.suffix }}.yml 2>/dev/null)" || {
             echo "::error::No Linux auto-update manifest generated in apps/desktop/release"
             exit 1
           }
@@ -403,10 +420,31 @@ jobs:
         working-directory: apps/desktop
         run: bash scripts/check-deb-file-modes.sh release/*.deb
 
+      - name: Package RPM and Arch Linux
+        working-directory: apps/desktop
+        run: bash scripts/linux-packages/build.sh ${{ matrix.arch }}
+
+      - name: Upload RPM artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-rpm
+          path: apps/desktop/release/*.rpm
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: error
+
+      # Both release jobs attach desktop-* artifacts. Arch packages require a signed repository.
+      - name: Keep Arch packages for the repository publisher
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-${{ matrix.arch }}-pacman
+          path: apps/desktop/release/*.pkg.tar.zst
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: error
+
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ inputs.artifact_prefix }}-linux-appimage
+          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-appimage
           path: apps/desktop/release/*.AppImage
           retention-days: ${{ inputs.artifact_retention_days }}
           if-no-files-found: error
@@ -414,7 +452,7 @@ jobs:
       - name: Upload deb artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ inputs.artifact_prefix }}-linux-deb
+          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-deb
           path: apps/desktop/release/*.deb
           retention-days: ${{ inputs.artifact_retention_days }}
           if-no-files-found: error
@@ -422,7 +460,7 @@ jobs:
       - name: Upload Linux auto-update manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ inputs.artifact_prefix }}-linux-update-manifest
-          path: apps/desktop/release/*-linux.yml
+          name: ${{ inputs.artifact_prefix }}-linux-${{ matrix.arch }}-update-manifest
+          path: apps/desktop/release/*-linux${{ matrix.suffix }}.yml
           retention-days: ${{ inputs.artifact_retention_days }}
           if-no-files-found: error

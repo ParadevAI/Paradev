@@ -7,33 +7,44 @@
  * @see https://www.electron.build/configuration/configuration
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import type { Configuration } from "electron-builder";
 import baseConfig, {
 	displayName as baseDisplayName,
 	legacyAppName,
+	linuxDesktop,
 	toInstallerFileName,
 } from "./electron-builder";
 import pkg from "./package.json";
-import { builderProductName } from "./scripts/builder-product-name";
+import {
+	builderProductName,
+	targetPlatforms,
+} from "./scripts/builder-product-name";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
 import { normalizeLinuxFileModes } from "./scripts/normalize-linux-file-modes";
 
 const productName = `${pkg.productName} Canary`;
 const legacyProductName = `${legacyAppName} Canary`;
 const displayName = `${baseDisplayName} Canary`;
-const canaryMacIconPath = join(pkg.resources, "build/icons/icon-canary.icns");
-const canaryLinuxIconPath = join(pkg.resources, "build/icons/icon-canary.png");
+const canaryIconPath = join(pkg.resources, "build/icons/icon-canary.icns");
 const canaryWinIconPath = join(pkg.resources, "build/icons/icon-canary.ico");
+const linuxExecutable = "superset-canary";
 
 const config: Configuration = {
 	...baseConfig,
 	appId: "com.superset.desktop.canary",
 	productName: builderProductName({ productName, legacyProductName }),
+	...(targetPlatforms(process.argv, process.platform).has("linux") && {
+		extraMetadata: { desktopName: `${linuxExecutable}.desktop` },
+	}),
 	afterPack: async (context) => {
 		await localizeMacDisplayName(displayName, legacyProductName)(context);
 		await normalizeLinuxFileModes(context);
+		if (context.electronPlatformName === "linux") {
+			// Older deb updaters relaunch /opt/Superset Canary/superset after upgrading.
+			symlinkSync(linuxExecutable, join(context.appOutDir, "superset"));
+		}
 	},
 
 	publish: {
@@ -51,7 +62,7 @@ const config: Configuration = {
 
 	mac: {
 		...baseConfig.mac,
-		...(existsSync(canaryMacIconPath) ? { icon: canaryMacIconPath } : {}),
+		...(existsSync(canaryIconPath) ? { icon: canaryIconPath } : {}),
 		artifactName: `Paradev-Canary-\${version}-\${arch}.\${ext}`,
 		extendInfo: {
 			...baseConfig.mac?.extendInfo,
@@ -64,6 +75,11 @@ const config: Configuration = {
 	deb: {
 		...baseConfig.deb,
 		packageName: "paradev-canary",
+		desktop: linuxDesktop(
+			displayName,
+			linuxExecutable,
+			"/usr/bin/paradev-canary-desktop",
+		),
 		fpm: [
 			"--provides",
 			"superset-canary",
@@ -76,12 +92,11 @@ const config: Configuration = {
 
 	linux: {
 		...baseConfig.linux,
-		...(existsSync(canaryLinuxIconPath) ? { icon: canaryLinuxIconPath } : {}),
+		executableName: linuxExecutable,
+		// electron-builder expands ICNS into hicolor sizes. A single 1024px PNG skips them.
+		...(existsSync(canaryIconPath) ? { icon: canaryIconPath } : {}),
 		synopsis: `${pkg.description} (Canary)`,
-		desktop: {
-			...baseConfig.linux?.desktop,
-			entry: { ...baseConfig.linux?.desktop?.entry, Name: displayName },
-		},
+		desktop: linuxDesktop(displayName, linuxExecutable),
 		artifactName: `paradev-canary-\${version}-\${arch}.\${ext}`,
 	},
 

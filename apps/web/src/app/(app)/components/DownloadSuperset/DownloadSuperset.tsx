@@ -1,9 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import {
-	COMPANY,
-	DOWNLOAD_URL_LINUX_X64,
-	DOWNLOAD_URL_MAC_ARM64,
-} from "@superset/shared/constants";
+import { COMPANY, DOWNLOAD_URL_MAC_ARM64 } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import { Download, Globe } from "lucide-react";
 import { headers } from "next/headers";
@@ -39,7 +35,13 @@ export async function DownloadSuperset() {
 
 				<div className="flex flex-wrap justify-center gap-3">
 					<Button size="lg" className="gap-2" asChild>
-						<a href={isLinux ? DOWNLOAD_URL_LINUX_X64 : DOWNLOAD_URL_MAC_ARM64}>
+						<a
+							href={
+								isLinux
+									? `${COMPANY.MARKETING_URL}/download`
+									: DOWNLOAD_URL_MAC_ARM64
+							}
+						>
 							{isLinux
 								? i18n._(msg({ message: "Download for Linux" }))
 								: i18n._(msg({ message: "Download for Mac" }))}

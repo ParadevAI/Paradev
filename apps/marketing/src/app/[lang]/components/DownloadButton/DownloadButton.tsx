@@ -10,7 +10,12 @@ import {
 } from "react-icons/hi2";
 import { useLocalizeHref } from "@/app/[lang]/hooks/useLocalizeHref";
 import { type DownloadSource, track } from "@/lib/analytics";
-import { isMacPlatform, Platform, usePlatform } from "../../hooks/useOS";
+import {
+	isLinuxPlatform,
+	isMacPlatform,
+	Platform,
+	usePlatform,
+} from "../../hooks/useOS";
 
 interface DownloadButtonProps {
 	size?: "sm" | "md";
@@ -84,7 +89,7 @@ export function DownloadButton({
 		);
 	}
 
-	if (platform === Platform.Linux) {
+	if (isLinuxPlatform(platform)) {
 		return (
 			<button
 				type="button"

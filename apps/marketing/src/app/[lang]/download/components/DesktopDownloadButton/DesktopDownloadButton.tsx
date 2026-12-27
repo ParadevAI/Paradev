@@ -11,14 +11,17 @@ const BUTTON_PLATFORM_LABEL: Partial<Record<Platform, string>> = {
 	[Platform.MacAppleSilicon]: "macOS",
 	[Platform.MacIntel]: "macOS",
 	[Platform.Linux]: "Linux",
+	[Platform.LinuxArm64]: "Linux",
 };
 
 interface DesktopDownloadButtonProps {
 	className?: string;
+	linuxArm64Url?: string;
 }
 
 export function DesktopDownloadButton({
 	className = "",
+	linuxArm64Url,
 }: DesktopDownloadButtonProps) {
 	const { platform } = usePlatform();
 	// Bound to a name so the Lingui macro emits a stable `{platformName}`
@@ -29,7 +32,7 @@ export function DesktopDownloadButton({
 	// Windows has no published build yet, and a phone can't run the app. Both
 	// point at the platform table below rather than handing over a binary that
 	// won't run.
-	if (!hasDesktopBuild(platform)) {
+	if (!hasDesktopBuild(platform, linuxArm64Url)) {
 		return (
 			<a
 				href="#all-downloads"
@@ -43,7 +46,7 @@ export function DesktopDownloadButton({
 
 	return (
 		<a
-			href={desktopUrlFor(platform)}
+			href={desktopUrlFor(platform, linuxArm64Url)}
 			onClick={() => {
 				track("download_manual_clicked", { platform });
 				track("download_started", { platform, trigger: "manual" });

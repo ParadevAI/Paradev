@@ -135,6 +135,7 @@ export const THEME_STORAGE_KEY = "superset-theme";
 export const DOWNLOAD_URL_MAC_ARM64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-arm64.dmg`;
 export const DOWNLOAD_URL_MAC_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-x64.dmg`;
 export const DOWNLOAD_URL_LINUX_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Paradev-x86_64.AppImage`;
+export const LINUX_INSTALL_GUIDE_URL = `${COMPANY.GITHUB_URL}/blob/main/scripts/linux-repositories/README.md#installation-after-publication`;
 
 // Auth token configuration
 export const TOKEN_CONFIG = {

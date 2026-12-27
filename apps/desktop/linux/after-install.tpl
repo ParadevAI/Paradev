@@ -1,13 +1,24 @@
 #!/bin/bash
 
+command_path='/usr/bin/${executable}'
+command_target='/opt/${sanitizedProductName}/${executable}'
+if [ "$DPKG_MAINTSCRIPT_PACKAGE" = paradev-canary ] &&
+    [ "$(readlink /usr/bin/superset)" = '/opt/${sanitizedProductName}/superset' ]; then
+    rm -f /usr/bin/superset
+fi
 if type update-alternatives >/dev/null 2>&1; then
-    # Remove previous link if it doesn't use update-alternatives
-    if [ -L '/usr/bin/${executable}' -a -e '/usr/bin/${executable}' -a "`readlink '/usr/bin/${executable}'`" != '/etc/alternatives/${executable}' ]; then
-        rm -f '/usr/bin/${executable}'
+    if [ "$DPKG_MAINTSCRIPT_PACKAGE" = paradev-canary ] &&
+        { [ ! -L /usr/bin/superset ] || [ "$(readlink /usr/bin/superset)" = /etc/alternatives/superset ]; }; then
+        update-alternatives --remove superset '/opt/${sanitizedProductName}/superset'
     fi
-    update-alternatives --install '/usr/bin/${executable}' '${executable}' '/opt/${sanitizedProductName}/${executable}' 100 || ln -sf '/opt/${sanitizedProductName}/${executable}' '/usr/bin/${executable}'
+    if { [ ! -e "$command_path" ] && [ ! -L "$command_path" ]; } ||
+        [ "$(readlink "$command_path")" = '/etc/alternatives/${executable}' ]; then
+        update-alternatives --install "$command_path" '${executable}' "$command_target" 100
+    fi
 else
-    ln -sf '/opt/${sanitizedProductName}/${executable}' '/usr/bin/${executable}'
+    if [ ! -e "$command_path" ] && [ ! -L "$command_path" ]; then
+        ln -sT "$command_target" "$command_path"
+    fi
 fi
 
 # Check if user namespaces are supported by the kernel and working with a quick test:
@@ -57,5 +68,12 @@ if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ] && apparmor_status --enabled > /dev/null 2
 fi
 
 if [ -n "$DPKG_MAINTSCRIPT_PACKAGE" ]; then
-    ln -sf '/opt/${sanitizedProductName}/${executable}' "/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+    launcher="/usr/bin/$DPKG_MAINTSCRIPT_PACKAGE-desktop"
+    target='/opt/${sanitizedProductName}/${executable}'
+    previous=$(readlink "$launcher" || true)
+    if [ "$DPKG_MAINTSCRIPT_PACKAGE" = paradev-canary ] && [ "$previous" = '/opt/${sanitizedProductName}/superset' ]; then
+        ln -sfT "$target" "$launcher"
+    elif [ "$previous" != "$target" ]; then
+        ln -sT "$target" "$launcher"
+    fi
 fi
