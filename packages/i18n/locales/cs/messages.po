@@ -20516,6 +20516,9 @@ msgstr "Přihlásit se ke GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Přihlaste se k agentovi v terminálu a pak pokračujte."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Přihlaste se k agentovi v terminálu."
+
 msgid "Sign in to view this page"
 msgstr "Přihlaste se, abyste zobrazili tuto stránku"
 
@@ -22582,6 +22585,9 @@ msgstr "Pracovní prostor se nepodařilo vytvořit."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v desktopové aplikaci v části Nastavení → Agenti."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Tvůrce pracovního prostoru se musí přihlásit v desktopové aplikaci v části Nastavení → Agenti. Pak pokračujte zde."
@@ -25359,6 +25365,9 @@ msgstr "Sdílet můžete jen s lidmi a týmy v této organizaci"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Můžete ho obnovit v Nastavení → Projekty po dobu 30 dnů. Složka repozitáře se nikdy nemaže."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Až se dokončí úlohy na pozadí a fronta zpráv bude prázdná, můžete pokračovat."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Než s námi začnete mluvit, můžete vidět, jak pracujeme."

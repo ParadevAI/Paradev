@@ -20516,6 +20516,9 @@ msgstr "Sign in to GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Sign in to the agent in a terminal, then continue."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Sign in to the agent in a terminal."
+
 msgid "Sign in to view this page"
 msgstr "Sign in to view this page"
 
@@ -22582,6 +22585,9 @@ msgstr "The workspace could not be created."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "The workspace creator needs to sign in under Settings → Agents on desktop."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
@@ -25359,6 +25365,9 @@ msgstr "You can only share with people and teams in this organization"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "You can resume when background tasks finish and the message queue is empty."
 
 msgid "You can see how we work before you talk to us."
 msgstr "You can see how we work before you talk to us."

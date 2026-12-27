@@ -20516,6 +20516,9 @@ msgstr "GitHub CLI에 로그인"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "터미널에서 에이전트에 로그인하세요."
+
 msgid "Sign in to view this page"
 msgstr "이 페이지를 보려면 로그인하세요"
 
@@ -22582,6 +22585,9 @@ msgstr "워크스페이스를 만들 수 없습니다."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "워크스페이스를 만든 사람이 데스크톱 앱의 설정 → 에이전트에서 로그인해야 합니다."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "워크스페이스를 만든 사람이 데스크톱 앱의 설정 → 에이전트에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
@@ -25359,6 +25365,9 @@ msgstr "이 조직의 사람과 팀하고만 공유할 수 있습니다"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "30일 동안 설정 → 프로젝트에서 복원할 수 있습니다. 저장소 폴더는 절대 삭제되지 않습니다."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "백그라운드 작업이 끝나고 메시지 대기열이 비면 다시 시작할 수 있습니다."
 
 msgid "You can see how we work before you talk to us."
 msgstr "대화하기 전에 우리가 일하는 방식을 직접 볼 수 있습니다."

@@ -52,7 +52,8 @@ export interface ReconcileAgentTabsResult {
 	changed: boolean;
 }
 
-interface PaneRef {
+interface PaneChange {
+	data?: ChatPaneData;
 	area: number;
 	tabId: string;
 	paneId: string;
@@ -73,16 +74,17 @@ export function reconcileAgentTabs(
 	input: ReconcileAgentTabsInput,
 ): ReconcileAgentTabsResult {
 	const areas = [input.main, ...input.linked];
-	const removals = panesToRemove(input, areas);
+	const conversations = chatConversations(input.chats ?? []);
+	const changes = paneChanges(input, areas, conversations);
 	const kept = areas.map((layout, area) =>
-		withoutPanes(
+		applyPaneChanges(
 			layout,
-			removals.filter((ref) => ref.area === area),
+			changes.filter((ref) => ref.area === area),
 		),
 	);
 	const [keptMain, ...keptLinked] = kept as [Layout, ...Layout[]];
-	const newTabs = tabsToAdd(input, kept);
-	if (removals.length === 0 && newTabs.length === 0) {
+	const newTabs = tabsToAdd(input, kept, conversations);
+	if (changes.length === 0 && newTabs.length === 0) {
 		return { main: input.main, linked: [...input.linked], changed: false };
 	}
 	return {
@@ -92,14 +94,14 @@ export function reconcileAgentTabs(
 	};
 }
 
-function panesToRemove(
+function paneChanges(
 	input: ReconcileAgentTabsInput,
 	areas: readonly Layout[],
-): PaneRef[] {
+	conversations: readonly ChatConversation[],
+): PaneChange[] {
 	const chatById = new Map(
 		(input.chats ?? []).map((chat) => [chat.sessionId, chat]),
 	);
-	const conversations = chatConversations(input.chats ?? []);
 	const conversationOf = new Map(
 		conversations.flatMap((conversation) =>
 			conversation.sessionIds.map((sessionId) => [sessionId, conversation]),
@@ -120,23 +122,33 @@ function panesToRemove(
 	);
 	const shownSessions = new Set<string>();
 	const shownChatTerminals = new Set<string>();
-	const removals: PaneRef[] = [];
+	const changes: PaneChange[] = [];
 	for (const { area, tab, pane } of panes) {
 		if (pane.kind !== "chat-v3") continue;
 		const { terminalId, sessionId } = paneClaimKeys(pane);
 		if (!sessionId) continue;
+		const next = resumedChat(
+			input,
+			pane.data as ChatPaneData,
+			chatById.get(sessionId),
+			conversationOf.get(sessionId),
+		);
+		const shownId = next?.sessionId ?? sessionId;
 		if (
-			shownSessions.has(sessionId) ||
+			shownSessions.has(shownId) ||
 			(terminalId && shownChatTerminals.has(terminalId)) ||
 			(input.chats &&
+				!next &&
 				!(terminalId && openOnTerminal.has(terminalId)) &&
 				(closedByUserElsewhere(input, chatById, conversationOf, sessionId) ||
 					storedChatTheBoxClosed(input, chatById, sessionId)))
 		) {
-			removals.push({ area, tabId: tab.id, paneId: pane.id });
+			changes.push({ area, tabId: tab.id, paneId: pane.id });
 			continue;
 		}
-		shownSessions.add(sessionId);
+		if (next)
+			changes.push({ area, tabId: tab.id, paneId: pane.id, data: next });
+		shownSessions.add(shownId);
 		if (terminalId) shownChatTerminals.add(terminalId);
 	}
 	const shownTerminals = new Set<string>();
@@ -149,12 +161,45 @@ function panesToRemove(
 			shownChatTerminals.has(terminalId) ||
 			chatWantedOn.has(terminalId)
 		) {
-			removals.push({ area, tabId: tab.id, paneId: pane.id });
+			changes.push({ area, tabId: tab.id, paneId: pane.id });
 			continue;
 		}
 		shownTerminals.add(terminalId);
 	}
-	return removals;
+	return changes;
+}
+
+function chatAgent(id: string, chat: ListedChatSession) {
+	return {
+		id,
+		...(chat.harnessSessionId ? { sessionId: chat.harnessSessionId } : {}),
+	};
+}
+
+function resumedChat(
+	input: ReconcileAgentTabsInput,
+	data: ChatPaneData,
+	source: ListedChatSession | undefined,
+	conversation: ChatConversation | undefined,
+): ChatPaneData | undefined {
+	if (
+		!source?.closedAt ||
+		source.live ||
+		source.closedByUser ||
+		data.agentSession ||
+		data.awaitingMove ||
+		!conversation ||
+		!wantsChatPane(input, conversation) ||
+		conversation.current.harness !== source.harness
+	)
+		return;
+	const { current } = conversation;
+	const { launchPrompt: _prompt, launchSessionId: _launch, ...rest } = data;
+	return {
+		...rest,
+		sessionId: current.sessionId,
+		...(data.agent ? { agent: chatAgent(data.agent.id, current) } : {}),
+	};
 }
 
 function panesOldestTabFirst(areas: readonly Layout[]) {
@@ -231,12 +276,11 @@ function wantsChatPane(
 function tabsToAdd(
 	input: ReconcileAgentTabsInput,
 	areas: readonly Layout[],
+	conversations: ChatConversation[],
 ): NewTab[] {
 	const claims = agentPaneClaims(areas);
 	const newTabs: NewTab[] = [];
-	const conversations = chatConversations(input.chats ?? []).sort(
-		(a, b) => a.updatedAt - b.updatedAt,
-	);
+	conversations.sort((a, b) => a.updatedAt - b.updatedAt);
 	for (const conversation of conversations) {
 		const { current } = conversation;
 		if (!conversation.open) continue;
@@ -257,12 +301,7 @@ function tabsToAdd(
 				data: {
 					terminalId: conversation.key,
 					sessionId: current.sessionId,
-					agent: {
-						id: presetId,
-						...(current.harnessSessionId
-							? { sessionId: current.harnessSessionId }
-							: {}),
-					},
+					agent: chatAgent(presetId, current),
 					...(current.title ? { chatTitle: current.title } : {}),
 				} satisfies ChatPaneData,
 			},
@@ -285,11 +324,12 @@ function tabsToAdd(
 	return newTabs.sort((a, b) => a.at - b.at);
 }
 
-function withoutPanes(layout: Layout, refs: readonly PaneRef[]): Layout {
+function applyPaneChanges(layout: Layout, refs: readonly PaneChange[]): Layout {
 	if (refs.length === 0) return layout;
 	const store = createWorkspaceStore<PaneViewerData>({ initialState: layout });
-	for (const { tabId, paneId } of refs) {
-		store.getState().closePane({ tabId, paneId, intent: "remove" });
+	for (const { tabId, paneId, data } of refs) {
+		if (data) store.getState().setPaneData({ paneId, data });
+		else store.getState().closePane({ tabId, paneId, intent: "remove" });
 	}
 	return snapshot(store.getState());
 }

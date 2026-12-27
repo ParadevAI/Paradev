@@ -743,7 +743,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						agentConfigId: launched.agentConfigId ?? undefined,
 						terminalId: parsed.terminalId,
 					});
-				const pending = resumedFor(parsed);
+				const staged = parsed.resume?.stageReplacement;
+				const pending = staged ? null : resumedFor(parsed);
 				// Recovery prompts stay with the account they were queued under.
 				const resumed =
 					pending && runsConfig(pending.sessionId, parsed.agentConfigId)
@@ -751,7 +752,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						: null;
 				const handedOff = resumed && handOff(resumed);
 				if (handedOff) return handedOff;
-				const staged = parsed.resume?.stageReplacement;
 				const sharing = openOnAgentSession(parsed).filter(
 					(row) =>
 						!staged || row.sessionId !== parsed.resume?.replacesSessionId,
@@ -1030,7 +1030,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				)
 					return null;
 				const { harness, agentConfigId, terminalId } = source;
-				const nativeId = options.sessions.get(sessionId)?.harnessSessionId;
+				const row = options.sessions.get(sessionId);
+				const nativeId = row?.harnessSessionId;
 				const shared = () =>
 					nativeId &&
 					options.sessions
@@ -1050,7 +1051,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					cwd,
 					harness,
 					agentConfigId: agentConfigId ?? null,
-					terminalId: nativeId ? undefined : terminalId,
+					// A chat without a launch terminal occupies a desktop pane keyed by its own id.
+					terminalId: terminalId ?? row?.launchTerminalId ?? sessionId,
 					...sessionSelections(source.state),
 					...(nativeId
 						? {
@@ -1095,7 +1097,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						!next.promptsSent &&
 						!next.state.backgroundTasks?.length
 					)
-						await closeChat(created.sessionId);
+						await discardFailedStart(created.sessionId);
 				}
 			});
 		},

@@ -376,7 +376,8 @@ export function transcriptRows(
 				group.entries.some((entry) => entry.kind === "user_stop"));
 		if (
 			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
+			!stopShown &&
+			!(turn.error?.kind === "auth" && group !== groups.at(-1))
 		) {
 			push({
 				kind: "turn_status",

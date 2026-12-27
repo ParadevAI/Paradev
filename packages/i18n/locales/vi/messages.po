@@ -20516,6 +20516,9 @@ msgstr "Đăng nhập GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Hãy đăng nhập vào agent trong terminal."
+
 msgid "Sign in to view this page"
 msgstr "Đăng nhập để xem trang này"
 
@@ -22582,6 +22585,9 @@ msgstr "Không thể tạo workspace."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent trên ứng dụng máy tính."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent trên ứng dụng máy tính. Sau đó tiếp tục tại đây."
@@ -25359,6 +25365,9 @@ msgstr "Bạn chỉ có thể chia sẻ với người và nhóm trong tổ ch�
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Bạn có thể khôi phục trong Cài đặt → Dự án trong 30 ngày. Thư mục repository không bao giờ bị xóa."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Bạn có thể tiếp tục khi các tác vụ nền hoàn tất và hàng đợi tin nhắn trống."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Bạn có thể xem cách chúng tôi làm việc trước khi trò chuyện với chúng tôi."

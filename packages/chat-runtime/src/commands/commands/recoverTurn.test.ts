@@ -101,17 +101,29 @@ test("one recovery delivers text and attachments before retiring the source", as
 		expect(await caller.recoverTurn(input)).toBe(next);
 		expect(agents[1]?.prompted).toEqual([content]);
 		expect(runtime.live.get(input.sessionId)).toBeNull();
+		expect(
+			runtime.commands
+				.listSessions({ scopeId: input.workspaceId })
+				.find((row) => row.sessionId === next)?.launchTerminalId,
+		).toBe(input.sessionId);
 	} finally {
 		await runtime.dispose();
 	}
 });
-test("work arriving on another client during startup keeps its agent", async () => {
-	const { runtime, source, input, agents } = await failedChat();
+test.each([
+	false,
+	true,
+])("work arriving on another client during startup keeps its agent (saved: %s)", async (saved) => {
+	const { runtime, source, input, agents } = await failedChat({ saved });
 	try {
 		const recovery = runtime.commands.recoverTurn({
 			...input,
 			cwd: "/tmp/workspace",
 		});
+		const staged = runtime.commands
+			.listSessions({ scopeId: input.workspaceId })
+			.find((row) => row.sessionId !== input.sessionId);
+		expect(staged?.launchTerminalId).toBe(input.sessionId);
 		source.prompt([{ type: "text", text: "new" }], "second");
 		expect(await recovery).toBeNull();
 		expect(runtime.live.get(input.sessionId)).toBe(source);
@@ -121,6 +133,9 @@ test("work arriving on another client during startup keeps its agent", async () 
 				.filter((row) => row.live),
 		).toHaveLength(1);
 		expect(agents[1]?.prompted).toEqual([]);
+		expect(
+			runtime.commands.listSessions({ scopeId: input.workspaceId }),
+		).toHaveLength(1);
 	} finally {
 		await runtime.dispose();
 	}
@@ -131,6 +146,11 @@ test("a failed fresh start cleans up the replacement only", async () => {
 	});
 	try {
 		expect(await caller.recoverTurn(input)).toBeNull();
+		expect(
+			runtime.commands
+				.listSessions({ scopeId: input.workspaceId })
+				.map((row) => row.sessionId),
+		).toEqual([input.sessionId]);
 		expect(runtime.live.get(input.sessionId)).toBe(source);
 		expect(
 			runtime.commands

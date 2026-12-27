@@ -20516,6 +20516,9 @@ msgstr "GitHub CLI にサインイン"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "ターミナルでエージェントにサインインしてから続行してください。"
 
+msgid "Sign in to the agent in a terminal."
+msgstr "ターミナルでエージェントにサインインしてください。"
+
 msgid "Sign in to view this page"
 msgstr "サインインしてこのページを表示"
 
@@ -22582,6 +22585,9 @@ msgstr "ワークスペースを作成できませんでした。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "ワークスペースに接続できませんでした。起動していることを確認してから、もう一度お試しください。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "ワークスペースの作成者がデスクトップアプリの「設定 → エージェント」でサインインする必要があります。"
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "ワークスペースの作成者がデスクトップアプリの「設定 → エージェント」でサインインする必要があります。その後、ここで続行してください。"
@@ -25359,6 +25365,9 @@ msgstr "共有できるのはこの組織内のユーザーとチームのみで
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "30 日間は「設定 → プロジェクト」から復元できます。リポジトリのフォルダーが削除されることはありません。"
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "バックグラウンドタスクが完了し、メッセージキューが空になると再開できます。"
 
 msgid "You can see how we work before you talk to us."
 msgstr "話をする前に、私たちの働き方を見ることができます。"

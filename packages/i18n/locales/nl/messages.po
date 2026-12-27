@@ -20516,6 +20516,9 @@ msgstr "Aanmelden bij GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Log in een terminal in bij de agent en ga dan verder."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Meld je via een terminal aan bij de agent."
+
 msgid "Sign in to view this page"
 msgstr "Log in om deze pagina te bekijken"
 
@@ -22582,6 +22585,9 @@ msgstr "De werkruimte kon niet worden gemaakt."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "De werkruimte kon niet worden bereikt. Controleer of hij draait en probeer het opnieuw."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "De maker van de werkruimte moet zich in de desktopapp aanmelden via Instellingen → Agents."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "De maker van de werkruimte moet zich in de desktopapp aanmelden via Instellingen → Agents. Ga daarna hier verder."
@@ -25359,6 +25365,9 @@ msgstr "Je kunt alleen delen met personen en teams in deze organisatie"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Je kunt het 30 dagen lang herstellen via Instellingen → Projecten. De repositorymap wordt nooit verwijderd."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Je kunt verdergaan zodra de achtergrondtaken zijn voltooid en de wachtrij voor berichten leeg is."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Je kunt zien hoe we werken voordat je met ons praat."

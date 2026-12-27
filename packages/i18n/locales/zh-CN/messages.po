@@ -20516,6 +20516,9 @@ msgstr "登录 GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "在终端中登录智能体，然后继续。"
 
+msgid "Sign in to the agent in a terminal."
+msgstr "在终端中登录智能体。"
+
 msgid "Sign in to view this page"
 msgstr "登录以查看此页面"
 
@@ -22582,6 +22585,9 @@ msgstr "无法创建工作区。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "无法连接到工作区。请检查它是否正在运行，然后重试。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。"
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。然后请回到这里继续。"
@@ -25359,6 +25365,9 @@ msgstr "你只能与此组织中的人员和团队分享"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "你可以在 30 天内从“设置 → 项目”恢复它。仓库文件夹永远不会被删除。"
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "后台任务完成且消息队列为空后，即可恢复对话。"
 
 msgid "You can see how we work before you talk to us."
 msgstr "在与我们交流之前，你就能看到我们是如何工作的。"
