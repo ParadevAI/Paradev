@@ -2360,14 +2360,15 @@ function projectRefresher(manager: PullRequestRuntimeManager) {
 test("a slow checks page cannot overwrite a more recent workspace refresh", async () => {
 	const db = createRealDb();
 	seedProject(db);
-	seedWorkspace(db, {
-		id: "ws",
-		branch: "feature",
-		headSha: "new",
-		upstreamOwner: REPO.owner,
-		upstreamRepo: REPO.name,
-		upstreamBranch: "feature",
-	});
+	for (const id of ["ws", "other"])
+		seedWorkspace(db, {
+			id,
+			branch: "feature",
+			headSha: "new",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: "feature",
+		});
 	const started = Promise.withResolvers<void>();
 	const resume = Promise.withResolvers<void>();
 	let first = true;
@@ -2423,7 +2424,49 @@ test("a slow checks page cannot overwrite a more recent workspace refresh", asyn
 	await manager.refreshPullRequestsByWorkspaces(["ws"]);
 	resume.resolve();
 	await sweep;
-	expect(getPrByNumber(db, 42)?.headSha).toBe("new");
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("new");
+	expect(getWorkspace(db, "other")?.pullRequestId).toBe(pr?.id);
+});
+
+test("a case-drifted match uses the same PR snapshot as its exact match", async () => {
+	const db = createRealDb();
+	seedProject(db);
+	for (const branch of ["feature", "Feature"])
+		seedWorkspace(db, {
+			id: branch,
+			branch,
+			headSha: "exact",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: branch,
+		});
+	const manager = createManager(db, {
+		git: defaultBranchGit("main"),
+		execGh: async (args) => {
+			if (args.includes("state=open"))
+				return [
+					makePrNode({ number: 42, headRef: "feature", headSha: "other" }),
+				];
+			const pr = {
+				number: 42,
+				title: "Feature",
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				state: "OPEN",
+				headRefName: "feature",
+				headRefOid: "exact",
+				headRepositoryOwner: { login: REPO.owner },
+				headRepository: { name: REPO.name },
+			};
+			return {
+				data: { repository: { h0: { nodes: [pr] }, h1: { nodes: [] } } },
+			};
+		},
+	});
+	await projectRefresher(manager)(PROJECT_ID);
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("exact");
+	expect(getWorkspace(db, "Feature")?.pullRequestId).toBe(pr?.id);
 });
 
 test("revalidates unchanged PRs after the polling cache expires without falling back", async () => {

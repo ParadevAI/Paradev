@@ -1878,7 +1878,16 @@ export class PullRequestRuntimeManager {
 		await Promise.all(
 			Array.from(wantedRefs.entries()).map(async ([key, head]) => {
 				try {
-					const found = await batched.get(key);
+					let found = await batched.get(key);
+					// A scoped refresh may have finished while the sweep was paging.
+					// Share its result with the other workspaces on this head.
+					const replacement = this.batchedPullRequestCache.get(
+						pullRequestHeadCacheKey(repo, head),
+					);
+					if (replacement && replacement.promise !== batched.get(key)) {
+						batched.set(key, replacement.promise);
+						found = await replacement.promise;
+					}
 					if (found) {
 						latestByKey.set(key, found.node);
 						if (!found.checksTruncated) {
@@ -1931,6 +1940,7 @@ export class PullRequestRuntimeManager {
 		// a workspace whose local branch casing drifted from the PR's
 		// headRefName gets nothing from the per-head lookups above. Sweep the
 		// repo's open PRs once and fill the gaps case-insensitively.
+		const sharedMatches = new Map<string, string>();
 		const unmatchedKeys = Array.from(wantedRefs.keys()).filter(
 			(key) => !latestByKey.has(key) && !failedKeys.has(key),
 		);
@@ -1940,6 +1950,9 @@ export class PullRequestRuntimeManager {
 				// The one place drift is tolerated: index open PRs by a lowercased
 				// key. latestByKey stays keyed by the exact workspace key, so link
 				// assignment downstream is unchanged.
+				const keyByNumber = new Map(
+					Array.from(latestByKey, ([key, node]) => [node.number, key] as const),
+				);
 				const openByLowerKey = new Map<string, GitHubPullRequestNode>();
 				for (const node of openNodes) {
 					const nodeKey = upstreamKey(
@@ -1954,7 +1967,15 @@ export class PullRequestRuntimeManager {
 				}
 				for (const key of unmatchedKeys) {
 					const node = openByLowerKey.get(key.toLowerCase());
-					if (node) latestByKey.set(key, node);
+					if (!node) continue;
+					// The open-PR list can be cached at a different SHA. Share the
+					// exact match instead of writing the same PR a second time.
+					const existingKey = keyByNumber.get(node.number);
+					if (existingKey) sharedMatches.set(key, existingKey);
+					else {
+						latestByKey.set(key, node);
+						keyByNumber.set(node.number, key);
+					}
 				}
 			} catch (error) {
 				// Treat the whole sweep as failed lookups so existing links are
@@ -2037,6 +2058,11 @@ export class PullRequestRuntimeManager {
 			matched.set(key, { id: rowId, isOpen: node.state === "OPEN" });
 		}
 
+		for (const [key, source] of sharedMatches) {
+			const match = matched.get(source);
+			if (match) matched.set(key, match);
+			else failedKeys.add(key);
+		}
 		return { matched, failedKeys };
 	}
 }
