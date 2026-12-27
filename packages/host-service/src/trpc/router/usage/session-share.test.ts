@@ -124,6 +124,24 @@ describe("sameFilesystem", () => {
 });
 
 describe("shareClaudeSessionState", () => {
+	it("clears a broken project link restored by a pending profile merge", () => {
+		const { profile, main } = makeDirs();
+		const pending = join(profile, "projects.superset-merge");
+		mkdirSync(pending);
+		const current = "-u--paradev-worktrees-example";
+		symlinkSync("-u--superset-worktrees-example", join(pending, current));
+
+		shareClaudeSessionState(profile, main, {
+			from: "/u/.superset",
+			to: "/u/.paradev",
+		});
+
+		const path = join(profile, "projects", current);
+		expect(lstatOrNull(path)).toBeNull();
+		mkdirSync(path);
+		expect(lstatSync(join(main, "projects", current)).isDirectory()).toBe(true);
+	});
+
 	it("links a fresh profile's session entries into main", () => {
 		const { profile, main } = makeDirs();
 		shareClaudeSessionState(profile, main);

@@ -41,6 +41,8 @@ import {
 } from "node:fs";
 import { homedir, platform } from "node:os";
 import { join, resolve } from "node:path";
+import { moveClaudeProjectsAfterHomeMove } from "@superset/agent-setup/claude-project-links";
+import type { LegacyHomeMoveRecord } from "@superset/agent-setup/legacy-home-move";
 
 /**
  * What one provider keeps that is safe to share. `dirs` are session-scoped
@@ -389,8 +391,18 @@ function shareSessionState(
 export function shareClaudeSessionState(
 	configDir: string,
 	mainHome: string,
+	move?: LegacyHomeMoveRecord | null,
 ): void {
 	shareSessionState(configDir, mainHome, CLAUDE_SHARE);
+	if (move) {
+		// A pending profile merge can bring back a broken link after boot repair.
+		moveClaudeProjectsAfterHomeMove({
+			legacyHomeDir: move.from,
+			homeDir: move.to,
+			claudeConfigDirs: [mainHome],
+			repairOnly: true,
+		});
+	}
 }
 
 /**
