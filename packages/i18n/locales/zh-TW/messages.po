@@ -13250,6 +13250,9 @@ msgstr "模型"
 msgid "Model"
 msgstr "模型"
 
+msgid "Model calls go through Paradev's router."
+msgstr "模型呼叫會經過 Paradev 的路由器。"
+
 msgid "Model context usage"
 msgstr "模型上下文用量"
 

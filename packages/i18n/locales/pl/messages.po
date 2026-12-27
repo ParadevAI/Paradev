@@ -13250,6 +13250,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Wywołania modeli przechodzą przez router Paradev."
+
 msgid "Model context usage"
 msgstr "Zużycie kontekstu modelu"
 

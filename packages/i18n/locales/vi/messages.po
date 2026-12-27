@@ -13250,6 +13250,9 @@ msgstr "mô hình"
 msgid "Model"
 msgstr "Mô hình"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Các lệnh gọi mô hình đi qua bộ định tuyến của Paradev."
+
 msgid "Model context usage"
 msgstr "Mức dùng ngữ cảnh của mô hình"
 
