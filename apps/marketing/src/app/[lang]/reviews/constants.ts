@@ -164,6 +164,13 @@ const DIRECT_MESSAGES: DirectMessage[] = [
 		author: "QuietRocket",
 		directMessage: true,
 	},
+	{
+		id: "dm-elizabeth-yin",
+		content:
+			"… finally downloaded Superset this weekend (in an attempt to spin up a ton of agents to maximize my Fable use before it goes away in a couple of days 😂) Great product!",
+		author: "Elizabeth Yin",
+		directMessage: true,
+	},
 ];
 
 export type Review = DirectMessage | (Testimonial & { directMessage?: false });
@@ -222,6 +229,7 @@ export const REVIEW_SECTIONS = [
 			"AIC_Hugo",
 			"dm-jimmy-hatzell",
 			"dm-quietrocket",
+			"dm-elizabeth-yin",
 			"jokull",
 			"charlielamb",
 			"therealdajayi",
