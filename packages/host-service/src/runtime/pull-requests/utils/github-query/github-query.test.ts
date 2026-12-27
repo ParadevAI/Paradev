@@ -587,6 +587,22 @@ describe("GitHub pull request REST queries", () => {
 			);
 		});
 
+		test("rejects malformed Octokit status pages", async () => {
+			const octokit = {
+				rest: {
+					checks: { listForRef: async () => ({ data: { check_runs: [] } }) },
+					repos: {
+						listCommitStatusesForRef: async ({ page }: { page: number }) => ({
+							data: page === 1 ? pageOf(statuses, 1) : "unavailable",
+						}),
+					},
+				},
+			} as unknown as Octokit;
+			await expect(
+				fetchPullRequestChecks(octokit, repository, "abc123"),
+			).rejects.toThrow("on page 2");
+		});
+
 		test("fails instead of returning part of the checks when a later page fails", async () => {
 			const { execGh } = createPagedExecGh(2);
 

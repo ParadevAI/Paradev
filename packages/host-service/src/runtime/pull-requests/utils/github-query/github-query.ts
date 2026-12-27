@@ -474,16 +474,22 @@ const CHECKS_PER_PAGE = 100;
 const MAX_CHECKS_PAGES = 10;
 
 async function fetchEveryPage(
-	fetchPage: (page: number) => Promise<unknown[]>,
+	fetchPage: (page: number) => Promise<unknown>,
 ): Promise<unknown[]> {
+	const readPage = async (page: number) => {
+		const result = await fetchPage(page);
+		if (!Array.isArray(result))
+			throw new Error(`Invalid GitHub checks on page ${page}`);
+		return result;
+	};
 	const items: unknown[] = [];
 	for (let page = 1; page <= MAX_CHECKS_PAGES; page++) {
-		const pageItems = await fetchPage(page);
+		const pageItems = await readPage(page);
 		items.push(...pageItems);
 		if (pageItems.length < CHECKS_PER_PAGE) return items;
 	}
 	// A full final page may be exactly the limit. Probe for overflow before reporting success.
-	if ((await fetchPage(MAX_CHECKS_PAGES + 1)).length) {
+	if ((await readPage(MAX_CHECKS_PAGES + 1)).length) {
 		throw new Error("GitHub checks exceeded the REST pagination limit");
 	}
 	return items;
@@ -524,17 +530,9 @@ export async function fetchPullRequestChecksFromGh(
 	const [checkRuns, statuses] = await Promise.all([
 		fetchEveryPage(async (page) => {
 			const raw = await fetchPage("check-runs", page);
-			if (!isRecord(raw) || !Array.isArray(raw.check_runs)) {
-				throw new Error(`Invalid GitHub check runs on page ${page}`);
-			}
-			return raw.check_runs;
+			return isRecord(raw) ? raw.check_runs : null;
 		}),
-		fetchEveryPage(async (page) => {
-			const raw = await fetchPage("statuses", page);
-			if (!Array.isArray(raw))
-				throw new Error(`Invalid GitHub commit statuses on page ${page}`);
-			return raw;
-		}),
+		fetchEveryPage((page) => fetchPage("statuses", page)),
 	]);
 
 	return toCheckContextNodes(checkRuns, statuses);

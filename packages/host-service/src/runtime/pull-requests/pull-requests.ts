@@ -1993,6 +1993,15 @@ export class PullRequestRuntimeManager {
 		);
 
 		for (const [key, node] of latestByKey) {
+			const head = wantedRefs.get(key);
+			const latest =
+				head &&
+				this.batchedPullRequestCache.get(pullRequestHeadCacheKey(repo, head));
+			// A scoped refresh can supersede a sweep while it waits for check pages.
+			if (latest && latest.promise !== batched.get(key)) {
+				failedKeys.add(key);
+				continue;
+			}
 			const existing = this.findPullRequestRow(repo, node.number);
 			// A failed fetch keeps the last-known state rather than blanking it.
 			const details = detailsByNumber.get(node.number);
