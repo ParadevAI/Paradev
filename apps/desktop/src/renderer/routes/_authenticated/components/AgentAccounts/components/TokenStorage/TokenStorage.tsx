@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { COMPANY } from "@superset/shared/constants";
 import { Cloud, HardDrive } from "lucide-react";
 import { useId } from "react";
 
@@ -58,10 +59,17 @@ export function TokenStorage({
 						workspaces.
 					</Trans>
 				) : (
-					<Trans>
-						Model calls go through Paradev's router, which doesn't store your
-						prompts.
-					</Trans>
+					<>
+						<Trans>Model calls go through Paradev's router.</Trans>{" "}
+						<a
+							href={`${COMPANY.DOCS_URL}/faq#model-calls`}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="text-primary hover:underline"
+						>
+							<Trans>Learn more</Trans>
+						</a>
+					</>
 				)}
 			</p>
 		</fieldset>

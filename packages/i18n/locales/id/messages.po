@@ -13250,8 +13250,8 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
-msgid "Model calls go through Paradev's router, which doesn't store your prompts."
-msgstr "Panggilan model melewati router Paradev, yang tidak menyimpan prompt Anda."
+msgid "Model calls go through Paradev's router."
+msgstr "Panggilan model melewati router Paradev."
 
 msgid "Model context usage"
 msgstr "Penggunaan konteks model"

@@ -13250,8 +13250,8 @@ msgstr "モデル"
 msgid "Model"
 msgstr "モデル"
 
-msgid "Model calls go through Paradev's router, which doesn't store your prompts."
-msgstr "モデルの呼び出しは Paradev のルーターを経由します。ルーターはプロンプトを保存しません。"
+msgid "Model calls go through Paradev's router."
+msgstr "モデルの呼び出しは Paradev のルーターを経由します。"
 
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
