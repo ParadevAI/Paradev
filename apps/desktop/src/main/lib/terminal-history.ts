@@ -14,6 +14,7 @@
  * - meta.json has endedAt → clean shutdown → no restore needed
  */
 
+import { once } from "node:events";
 import { createWriteStream, promises as fs, type WriteStream } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
@@ -279,7 +280,7 @@ export class HistoryWriter {
 	}
 
 	private flushPendingWrites(): void {
-		if (this.closed || this.streamErrored || !this.stream) {
+		if (this.streamErrored || !this.stream) {
 			return;
 		}
 		if (this.isBackpressured) {
@@ -336,31 +337,17 @@ export class HistoryWriter {
 		}
 		this.closed = true;
 
-		// Best-effort: flush any pending backlog before closing.
 		while (
-			!this.streamErrored &&
 			this.stream &&
+			this.isBackpressured &&
 			this.pendingWrites.length > 0
 		) {
-			this.flushPendingWrites();
-			if (this.isBackpressured) {
-				const stream = this.stream;
-				if (!stream) break;
-
-				const drained = await Promise.race([
-					new Promise<boolean>((resolve) =>
-						stream.once("drain", () => resolve(true)),
-					),
-					new Promise<boolean>((resolve) =>
-						setTimeout(() => resolve(false), DRAIN_TIMEOUT_MS),
-					),
-				]);
-
-				if (!drained) {
-					break;
-				}
-
-				this.isBackpressured = false;
+			try {
+				await once(this.stream, "drain", {
+					signal: AbortSignal.timeout(DRAIN_TIMEOUT_MS),
+				});
+			} catch {
+				break;
 			}
 		}
 		this.pendingWrites = [];

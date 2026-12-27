@@ -193,7 +193,7 @@ const createManager = ({
 			writeToHistory: noop,
 			closeHistoryWriter: noop,
 			cleanupHistory,
-			getHistoryWriter: () => undefined,
+			isRecording: () => false,
 			resetAll: resolved,
 			cleanup: resolved,
 			forceCloseAll: resolved,
