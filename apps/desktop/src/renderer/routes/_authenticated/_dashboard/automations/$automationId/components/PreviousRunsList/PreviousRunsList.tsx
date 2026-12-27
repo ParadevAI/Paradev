@@ -21,6 +21,7 @@ interface PreviousRunsListProps {
 	onRetry: () => void;
 	hasMore: boolean;
 	isLoadingMore: boolean;
+	loadMoreFailed: boolean;
 	onLoadMore: () => void;
 }
 
@@ -46,6 +47,7 @@ export function PreviousRunsList({
 	onRetry,
 	hasMore,
 	isLoadingMore,
+	loadMoreFailed,
 	onLoadMore,
 }: PreviousRunsListProps) {
 	const navigate = useNavigate();
@@ -143,6 +145,11 @@ export function PreviousRunsList({
 					);
 				})}
 			</ul>
+			{loadMoreFailed && (
+				<p className="text-sm text-muted-foreground">
+					<Trans>Couldn't load runs</Trans>
+				</p>
+			)}
 			{hasMore && (
 				<Button
 					type="button"
@@ -152,7 +159,13 @@ export function PreviousRunsList({
 					disabled={isLoadingMore}
 					onClick={onLoadMore}
 				>
-					<Trans>Load more</Trans>
+					{isLoadingMore ? (
+						<Trans>Loading…</Trans>
+					) : loadMoreFailed ? (
+						<Trans>Try again</Trans>
+					) : (
+						<Trans>Load more</Trans>
+					)}
 				</Button>
 			)}
 		</div>

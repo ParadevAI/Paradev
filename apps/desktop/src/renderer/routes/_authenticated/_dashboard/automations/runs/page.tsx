@@ -90,6 +90,7 @@ function AutomationRunsPage() {
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		isFetchNextPageError,
 	} = cloudTrpc.automation.listOrgRuns.useInfiniteQuery(
 		{ limit: PAGE_SIZE, scope, status },
 		{
@@ -392,7 +393,12 @@ function AutomationRunsPage() {
 						)}
 
 						{hasNextPage && (
-							<div className="mt-4 flex justify-center">
+							<div className="mt-4 flex items-center justify-center gap-2">
+								{isFetchNextPageError && (
+									<p className="text-sm text-muted-foreground">
+										<Trans>Couldn't load runs</Trans>
+									</p>
+								)}
 								<Button
 									type="button"
 									variant="outline"
@@ -404,6 +410,8 @@ function AutomationRunsPage() {
 								>
 									{isFetchingNextPage ? (
 										<Trans>Loading…</Trans>
+									) : isFetchNextPageError ? (
+										<Trans>Try again</Trans>
 									) : (
 										<Trans>Load more</Trans>
 									)}
