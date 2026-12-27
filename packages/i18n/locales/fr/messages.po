@@ -19087,6 +19087,9 @@ msgstr "Tout enregistrer"
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
 
+msgid "Save and run"
+msgstr "Enregistrer et exécuter"
+
 msgid "Save and send"
 msgstr "Enregistrer et envoyer"
 
@@ -19134,6 +19137,9 @@ msgstr "Enregistrer la vue"
 
 msgid "Save without setup"
 msgstr "Enregistrer sans mise en place"
+
+msgid "Save your changes before running this automation?"
+msgstr "Enregistrer les modifications avant d’exécuter cette automatisation ?"
 
 msgid "Saved"
 msgstr "Enregistré"

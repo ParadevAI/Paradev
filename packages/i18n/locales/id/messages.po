@@ -19087,6 +19087,9 @@ msgstr "Simpan Semua"
 msgid "Save and continue"
 msgstr "Simpan dan lanjutkan"
 
+msgid "Save and run"
+msgstr "Simpan dan jalankan"
+
 msgid "Save and send"
 msgstr "Simpan dan kirim"
 
@@ -19134,6 +19137,9 @@ msgstr "Simpan tampilan"
 
 msgid "Save without setup"
 msgstr "Simpan tanpa penyiapan"
+
+msgid "Save your changes before running this automation?"
+msgstr "Simpan perubahan sebelum menjalankan otomatisasi ini?"
 
 msgid "Saved"
 msgstr "Tersimpan"

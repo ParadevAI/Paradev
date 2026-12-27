@@ -66,16 +66,18 @@ export function useAutomationDraft(
 
 	const save = async () => {
 		setSubmitted(true);
-		if (problems.length > 0 || saving || !edits) return;
+		if (problems.length > 0 || saving || !edits) return false;
 		setPending(draft);
 		setEdits(null);
 		try {
 			await commit(edits);
 			setSubmitted(false);
+			return true;
 		} catch {
 			// The page holds the only copy of these edits; the mutation already
 			// reported why it failed.
 			setEdits((current) => ({ ...edits, ...current }));
+			return false;
 		} finally {
 			setPending(null);
 		}

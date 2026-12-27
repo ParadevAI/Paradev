@@ -19087,6 +19087,9 @@ msgstr "Salva tutto"
 msgid "Save and continue"
 msgstr "Salva e continua"
 
+msgid "Save and run"
+msgstr "Salva ed esegui"
+
 msgid "Save and send"
 msgstr "Salva e invia"
 
@@ -19134,6 +19137,9 @@ msgstr "Salva vista"
 
 msgid "Save without setup"
 msgstr "Salva senza preparare"
+
+msgid "Save your changes before running this automation?"
+msgstr "Salvare le modifiche prima di eseguire questa automazione?"
 
 msgid "Saved"
 msgstr "Salvato"

@@ -19087,6 +19087,9 @@ msgstr "Zapisz wszystko"
 msgid "Save and continue"
 msgstr "Zapisz i kontynuuj"
 
+msgid "Save and run"
+msgstr "Zapisz i uruchom"
+
 msgid "Save and send"
 msgstr "Zapisz i wyślij"
 
@@ -19134,6 +19137,9 @@ msgstr "Zapisz widok"
 
 msgid "Save without setup"
 msgstr "Zapisz bez przygotowania"
+
+msgid "Save your changes before running this automation?"
+msgstr "Zapisać zmiany przed uruchomieniem tej automatyzacji?"
 
 msgid "Saved"
 msgstr "Zapisano"

@@ -19087,6 +19087,9 @@ msgstr "Lưu tất cả"
 msgid "Save and continue"
 msgstr "Lưu và tiếp tục"
 
+msgid "Save and run"
+msgstr "Lưu và chạy"
+
 msgid "Save and send"
 msgstr "Lưu và gửi"
 
@@ -19134,6 +19137,9 @@ msgstr "Lưu chế độ xem"
 
 msgid "Save without setup"
 msgstr "Lưu mà không thiết lập"
+
+msgid "Save your changes before running this automation?"
+msgstr "Lưu thay đổi trước khi chạy quy trình tự động hóa này?"
 
 msgid "Saved"
 msgstr "Đã lưu"

@@ -19081,6 +19081,9 @@ msgstr "Зберегти все"
 msgid "Save and continue"
 msgstr "Зберегти й продовжити"
 
+msgid "Save and run"
+msgstr "Зберегти й запустити"
+
 msgid "Save and send"
 msgstr "Зберегти й надіслати"
 
@@ -19128,6 +19131,9 @@ msgstr "Зберегти подання"
 
 msgid "Save without setup"
 msgstr "Зберегти без налаштування"
+
+msgid "Save your changes before running this automation?"
+msgstr "Зберегти зміни перед запуском цієї автоматизації?"
 
 msgid "Saved"
 msgstr "Збережено"

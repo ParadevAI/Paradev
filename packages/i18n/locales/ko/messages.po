@@ -19087,6 +19087,9 @@ msgstr "모두 저장"
 msgid "Save and continue"
 msgstr "저장하고 계속"
 
+msgid "Save and run"
+msgstr "저장 후 실행"
+
 msgid "Save and send"
 msgstr "저장 후 보내기"
 
@@ -19134,6 +19137,9 @@ msgstr "뷰 저장"
 
 msgid "Save without setup"
 msgstr "셋업 없이 저장"
+
+msgid "Save your changes before running this automation?"
+msgstr "이 자동화를 실행하기 전에 변경 사항을 저장하시겠습니까?"
 
 msgid "Saved"
 msgstr "저장됨"
