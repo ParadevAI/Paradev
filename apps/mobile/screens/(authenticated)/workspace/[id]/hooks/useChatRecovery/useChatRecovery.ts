@@ -18,7 +18,7 @@ import {
 } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
-import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
+
 import {
 	latestFailure,
 	latestTurn,
@@ -73,6 +73,9 @@ export function useChatRecovery({
 		gcTime: 0,
 	});
 	const pending = useRef(false);
+	const recoveryAttempt = useRef<{ key: string; commandId: string } | null>(
+		null,
+	);
 	const [busy, setBusy] = useState(false);
 	const run = async (title: string, task: () => Promise<void>) => {
 		if (disabled || pending.current) return;
@@ -133,22 +136,31 @@ export function useChatRecovery({
 				setDismissed(latest.id);
 				return;
 			}
+			const key = JSON.stringify([
+				hostUrl,
+				sessionId,
+				latest.id,
+				chat.snapshot.cursor,
+			]);
+			if (recoveryAttempt.current?.key !== key)
+				recoveryAttempt.current = { key, commandId: randomUUID() };
 			const next = await restartAgent({
 				transport: getChatTransport(hostUrl),
 				clientFor: (id) =>
 					createChatSessionClient({ sessionId: id, host, hostUrl }),
 				sessionId,
 				workspaceId,
-				commandId: randomUUID(),
+				commandId: recoveryAttempt.current.commandId,
+				onRejected: () => {
+					recoveryAttempt.current = null;
+				},
+				content: recoveryPrompt(chat.snapshot, latest.id),
 				snapshot: chat.snapshot,
 			});
 			if (!next) {
 				Alert.alert(t({ message: "Could not resume the chat" }));
 				return;
 			}
-			usePendingPromptsStore
-				.getState()
-				.queue(next, recoveryPrompt(chat.snapshot, latest.id));
 			onOpenSession(next);
 		});
 	};

@@ -1,0 +1,157 @@
+import { expect, test } from "bun:test";
+import { randomUUID } from "node:crypto";
+import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
+import {
+	createChatCallerFactory,
+	createChatRouter,
+} from "../../router/router/router";
+import { turn } from "../../testing/fixtures";
+import { createTestRuntime } from "../../testing/testRuntime";
+import { FAKE_HARNESS, waitFor } from "../../testing/testUtils";
+
+const content = [
+	{ type: "text" as const, text: "hello" },
+	{
+		type: "attachment" as const,
+		attachmentId: "a",
+		name: "test",
+		mimeType: "text/plain",
+	},
+];
+async function failedChat({
+	saved = false,
+	failStart = false,
+	wrongId = false,
+} = {}) {
+	const agents: FakeHarness[] = [];
+	const failure: FakeHarnessScript["turns"][number] = [
+		{ kind: "turn", turn: turn("failed") },
+		{
+			kind: "turn",
+			turn: turn("failed", {
+				status: "failed",
+				error: { kind: saved ? "crashed" : "auth", message: "failed" },
+			}),
+		},
+		{ kind: "session", session: { status: saved ? "dead" : "idle" } },
+	];
+	const runtime = createTestRuntime({
+		harnesses: new Map([
+			[
+				FAKE_HARNESS,
+				() => {
+					const first = !agents.length;
+					const agent = new FakeHarness({
+						start: [
+							{
+								kind: "session",
+								session: {
+									status: !first && failStart ? "dead" : "idle",
+									harnessSessionId: saved
+										? first || !wrongId
+											? "native"
+											: "different"
+										: undefined,
+								},
+							},
+						],
+						turns: first
+							? [failure, [{ kind: "turn", turn: turn("other") }]]
+							: [[{ kind: "turn", turn: turn("retry") }]],
+					});
+					agents.push(agent);
+					return agent;
+				},
+			],
+		]),
+	});
+	const caller = createChatCallerFactory(
+		createChatRouter(runtime, { resolveCwd: () => "/tmp/workspace" }),
+	)({});
+	const workspaceId = "workspace";
+	const { sessionId } = await caller.createSession({
+		workspaceId,
+		commandId: randomUUID(),
+		harness: FAKE_HARNESS,
+	});
+	const source = runtime.live.require(sessionId);
+	await source.whenStarted();
+	source.prompt(content, "first");
+	await waitFor(
+		() =>
+			source.turn?.status === "failed" &&
+			source.state.status === (saved ? "dead" : "idle"),
+	);
+	const input = {
+		workspaceId,
+		sessionId,
+		content,
+		cursor: runtime.journal.cursor(sessionId),
+		commandId: randomUUID(),
+	};
+	return { caller, runtime, source, input, agents };
+}
+
+test("one recovery delivers text and attachments before retiring the source", async () => {
+	const { caller, runtime, input, agents } = await failedChat();
+	try {
+		const next = await caller.recoverTurn(input);
+		expect(next).toBeTruthy();
+		expect(await caller.recoverTurn(input)).toBe(next);
+		expect(agents[1]?.prompted).toEqual([content]);
+		expect(runtime.live.get(input.sessionId)).toBeNull();
+	} finally {
+		await runtime.dispose();
+	}
+});
+test("work arriving on another client during startup keeps its agent", async () => {
+	const { runtime, source, input, agents } = await failedChat();
+	try {
+		const recovery = runtime.commands.recoverTurn({
+			...input,
+			cwd: "/tmp/workspace",
+		});
+		source.prompt([{ type: "text", text: "new" }], "second");
+		expect(await recovery).toBeNull();
+		expect(runtime.live.get(input.sessionId)).toBe(source);
+		expect(
+			runtime.commands
+				.listSessions({ scopeId: input.workspaceId })
+				.filter((row) => row.live),
+		).toHaveLength(1);
+		expect(agents[1]?.prompted).toEqual([]);
+	} finally {
+		await runtime.dispose();
+	}
+});
+test("a failed fresh start cleans up the replacement only", async () => {
+	const { caller, runtime, source, input } = await failedChat({
+		failStart: true,
+	});
+	try {
+		expect(await caller.recoverTurn(input)).toBeNull();
+		expect(runtime.live.get(input.sessionId)).toBe(source);
+		expect(
+			runtime.commands
+				.listSessions({ scopeId: input.workspaceId })
+				.filter((row) => row.live),
+		).toHaveLength(1);
+	} finally {
+		await runtime.dispose();
+	}
+});
+test("a saved conversation receives the retry only on the same native id", async () => {
+	for (const wrongId of [true, false]) {
+		const { caller, runtime, input, agents } = await failedChat({
+			saved: true,
+			wrongId,
+		});
+		try {
+			const next = await caller.recoverTurn(input);
+			expect(Boolean(next)).toBe(!wrongId);
+			expect(agents[1]?.prompted).toEqual(wrongId ? [] : [content]);
+		} finally {
+			await runtime.dispose();
+		}
+	}
+});

@@ -192,6 +192,7 @@ function restart(
 	const calls: unknown[] = [];
 	const result = restartAgent({
 		startupTimeoutMs: 0,
+		content,
 		sessionId: "old",
 		workspaceId: "workspace",
 		commandId: "command",
@@ -256,8 +257,12 @@ function restart(
 					closedByUser: false,
 				},
 			}),
-			closeSession: async ({ sessionId }) => {
-				calls.push(sessionId);
+			recoverTurn: async () => {
+				throw Error("No procedure found on path recoverTurn");
+			},
+			prompt: async (input) => {
+				calls.push(input);
+				return { itemId: "sent", queued: false, steered: false };
 			},
 			createSession: async (input) => {
 				calls.push(input);
@@ -279,14 +284,14 @@ test("a sign-in failure before the native session opened starts the same configu
 			harness: "codex-acp",
 			agentConfigId: "profile",
 		},
-		"old",
+		{ commandId: "command", sessionId: "next", clientId: "command", content },
 	]);
 });
 
 test("an existing conversation resumes after login", async () => {
 	const { calls, result } = restart("native");
 	await result;
-	expect(calls[1]).toMatchObject({
+	expect(calls[0]).toMatchObject({
 		resume: { harnessSessionId: "native", replacesSessionId: "old" },
 	});
 });
@@ -341,11 +346,13 @@ test("startup failure, disconnection or a different conversation never gets a re
 test("a failed first-prompt restart leaves the original accessible", async () => {
 	const { calls, result } = restart(null, 3, "reject");
 	await expect(result).rejects.toThrow("creation failed");
-	expect(calls).not.toContain("old");
+	expect(calls).not.toContainEqual(
+		expect.objectContaining({ clientId: "command" }),
+	);
 	for (const outcome of ["dead", "disconnect", "changed"] as const) {
 		const first = restart(null, 3, outcome);
 		expect(await first.result).toBeNull();
-		expect(first.calls).not.toContain("old");
+		expect(first.calls).toHaveLength(1);
 	}
 });
 
@@ -353,5 +360,7 @@ test("a replacement closed during startup cannot leave the retry locked", async 
 	const { calls, result } = restart(null, 3, "silent");
 	expect(await result).toBeNull();
 	expect(calls).toContain("unsubscribed");
-	expect(calls).not.toContain("old");
+	expect(calls).not.toContainEqual(
+		expect.objectContaining({ clientId: "command" }),
+	);
 });

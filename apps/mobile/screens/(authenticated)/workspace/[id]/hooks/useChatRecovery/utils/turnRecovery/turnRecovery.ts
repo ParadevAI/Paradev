@@ -14,6 +14,7 @@ import {
 	type TurnFailureKind,
 	type UserContent,
 } from "@superset/chat/protocol";
+import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 
 function failureKind(turn: Turn): TurnFailureKind | undefined {
 	if (turn.status !== "failed" && turn.status !== "interrupted") return;
@@ -102,7 +103,7 @@ export function recoveryPrompt(
 
 type RecoveryTransport = Pick<
 	ChatTransport,
-	"getSession" | "closeSession" | "createSession"
+	"getSession" | "recoverTurn" | "createSession" | "prompt"
 >;
 type StartupClient = Pick<SessionClient, "subscribe">;
 
@@ -142,19 +143,37 @@ export async function restartAgent({
 	transport,
 	clientFor,
 	startupTimeoutMs = 120_000,
+	onRejected,
 	sessionId,
 	workspaceId,
 	commandId,
+	content,
 	snapshot,
 }: {
 	transport: RecoveryTransport;
 	clientFor: (id: string) => StartupClient;
 	startupTimeoutMs?: number;
+	onRejected?: () => void;
 	sessionId: string;
 	workspaceId: string;
 	commandId: string;
+	content: UserContent[];
 	snapshot: SessionSnapshot;
 }): Promise<string | null> {
+	if (!snapshot.cursor) return null;
+	try {
+		const recovered = await transport.recoverTurn({
+			commandId,
+			content,
+			sessionId,
+			workspaceId,
+			cursor: snapshot.cursor,
+		});
+		if (!recovered) onRejected?.();
+		return recovered;
+	} catch (error) {
+		if (!isMissingProcedureError(error)) throw error;
+	}
 	const unchanged = async () => {
 		const { live, session, cursor } = await transport.getSession({ sessionId });
 		if (
@@ -174,7 +193,7 @@ export async function restartAgent({
 	const session = await unchanged();
 	if (!session) return null;
 	const { harness, harnessSessionId, agentConfigId } = session;
-	if (harnessSessionId) await transport.closeSession({ sessionId });
+
 	const created = await transport.createSession({
 		commandId,
 		workspaceId,
@@ -199,6 +218,7 @@ export async function restartAgent({
 		state = await transport.getSession(next);
 	}
 	const replacement = state.session;
+	if (!state.live || replacement?.status === "dead") onRejected?.();
 	if (
 		!state.live ||
 		replacement?.status !== "idle" ||
@@ -210,9 +230,16 @@ export async function restartAgent({
 		(harnessSessionId && replacement.harnessSessionId !== harnessSessionId)
 	)
 		return null;
-	if (!harnessSessionId) {
-		if (!(await unchanged())) return null;
-		await transport.closeSession({ sessionId });
-	}
+	if (
+		(!harnessSessionId || next.sessionId === sessionId) &&
+		!(await unchanged())
+	)
+		return null;
+	await transport.prompt({
+		commandId,
+		sessionId: next.sessionId,
+		clientId: commandId,
+		content,
+	});
 	return next.sessionId;
 }

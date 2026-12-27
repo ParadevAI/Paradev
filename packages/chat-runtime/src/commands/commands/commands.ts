@@ -325,6 +325,13 @@ export type ChatCommands = {
 	createSession(input: CreateSessionCommandInput): CreateSessionResult;
 	resumeSession(input: ResumeSessionInput): CreateSessionResult;
 	continueSession(input: ContinueSessionInput): CreateSessionResult;
+	recoverTurn(
+		input: Pick<PromptInput, "sessionId" | "commandId" | "content"> & {
+			workspaceId: string;
+			cwd: string;
+			cursor: Cursor;
+		},
+	): Promise<string | null>;
 	prompt(input: PromptInput): PromptResult;
 	removeQueuedPrompt(input: QueuedPromptInput): void;
 	steerQueuedPrompt(input: QueuedPromptInput): void;
@@ -981,6 +988,118 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			}
 			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
+		},
+
+		recoverTurn(input) {
+			const { sessionId, commandId, cursor, workspaceId, cwd, content } = input;
+			return options.dedupe.run(`recoverTurn:${commandId}`, async () => {
+				const source = options.live.get(sessionId);
+				const current = () => {
+					const row = options.sessions.get(sessionId);
+					if (
+						!source ||
+						options.live.get(sessionId) !== source ||
+						row?.scopeId !== workspaceId ||
+						row.closedAt ||
+						row.epoch !== cursor.epoch ||
+						options.journal.cursor(sessionId).seq !== cursor.seq
+					)
+						return false;
+					const state = source.state;
+					return (
+						(state.status === "idle" || state.status === "dead") &&
+						!source.busy &&
+						!source.queuedCount &&
+						!state.backgroundTasks?.length &&
+						!state.usageLimit &&
+						!state.queuePaused
+					);
+				};
+				if (!source || !current()) return null;
+				const replay = replaySession(sessionId);
+				if (
+					!replay.ok ||
+					!failedLastTurn(deriveTimeline(replay.snapshot).at(-1))
+				)
+					return null;
+				const { harness, agentConfigId, terminalId } = source;
+				const nativeId = options.sessions.get(sessionId)?.harnessSessionId;
+				const shared = () =>
+					nativeId &&
+					options.sessions
+						.listByScope(workspaceId)
+						.some(
+							(row) =>
+								row.sessionId !== sessionId &&
+								!row.closedAt &&
+								row.harness === harness &&
+								row.harnessSessionId === nativeId &&
+								running(row.sessionId),
+						);
+				if (shared()) return null;
+				if (nativeId && source.state.status !== "dead") {
+					await options.live.dispose(sessionId);
+					const row = options.sessions.get(sessionId);
+					if (
+						!row ||
+						row.closedAt ||
+						row.epoch !== cursor.epoch ||
+						options.live.get(sessionId) ||
+						shared()
+					)
+						return null;
+				}
+				const created = commands.createSession({
+					commandId: randomUUID(),
+					scopeId: workspaceId,
+					cwd,
+					harness,
+					agentConfigId: agentConfigId ?? null,
+					terminalId: nativeId ? undefined : terminalId,
+					...sessionSelections(source.state),
+					...(nativeId
+						? {
+								resume: {
+									harnessSessionId: nativeId,
+									replacesSessionId: sessionId,
+								},
+							}
+						: {}),
+				});
+				const next = options.live.require(created.sessionId);
+				let accepted = false;
+				try {
+					if (
+						!(await next.whenStarted()) ||
+						options.live.get(created.sessionId) !== next ||
+						next.state.status !== "idle" ||
+						next.busy ||
+						next.queuedCount ||
+						next.promptsSent ||
+						next.state.backgroundTasks?.length ||
+						next.state.usageLimit ||
+						next.agentConfigId !== agentConfigId
+					)
+						return null;
+					if (nativeId ? next.state.harnessSessionId !== nativeId : !current())
+						return null;
+					next.prompt(content, commandId);
+					accepted = true;
+					if (!nativeId) await closeChat(sessionId).catch(() => undefined);
+					return created.sessionId;
+				} finally {
+					if (
+						!accepted &&
+						!nativeId &&
+						options.live.get(created.sessionId) === next &&
+						!next.busy &&
+						!next.queuedCount &&
+						!next.promptsSent &&
+						!next.state.backgroundTasks?.length
+					)
+						await closeChat(created.sessionId);
+				}
+			});
 		},
 
 		prompt(input) {
