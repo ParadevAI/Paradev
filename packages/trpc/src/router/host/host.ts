@@ -235,7 +235,19 @@ export const hostRouter = {
 				await emitFirstHostEvent(ctx.principal.userId);
 			}
 			nudge(input.organizationId, "hosts");
-			return host;
+			return {
+				organizationId: host.organizationId,
+				machineId: host.machineId,
+				name: host.name,
+				wakeCommand: host.wakeCommand,
+				version: host.version,
+				platform: host.platform,
+				installSource: host.installSource,
+				allowCloudWorkspaces: host.allowCloudWorkspaces,
+				createdByUserId: host.createdByUserId,
+				createdAt: host.createdAt,
+				updatedAt: host.updatedAt,
+			};
 		}),
 
 	// The host uses its own owner credential to check the relay-authenticated
