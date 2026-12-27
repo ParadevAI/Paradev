@@ -631,6 +631,15 @@ if (!gotTheLock) {
 		downloadManager.start();
 		allowRendererToReachDeviceHub(APP_PARTITION);
 
+		await Promise.all([
+			installBundledCliShim().catch((error) =>
+				console.error("[main] Failed to install bundled CLI shim:", error),
+			),
+			installBundledPdevShim().catch((error) =>
+				console.error("[main] Failed to install bundled pdev shim:", error),
+			),
+		]);
+
 		const hostServiceCoordinator = getHostServiceCoordinator();
 		hostServiceCoordinator.setConfigProvider(async () => {
 			const { token } = await loadToken();
@@ -691,16 +700,6 @@ if (!gotTheLock) {
 		void syncCustomSystemSound().catch((error) =>
 			console.error("[main] Failed to install the custom ringtone:", error),
 		);
-		try {
-			installBundledCliShim();
-		} catch (error) {
-			console.error("[main] Failed to install bundled CLI shim:", error);
-		}
-		try {
-			installBundledPdevShim();
-		} catch (error) {
-			console.error("[main] Failed to install bundled pdev shim:", error);
-		}
 
 		if (IS_DEV) {
 			hostServiceCoordinator.enableDevReload(async () => {

@@ -2,15 +2,16 @@ import {
 	closeSync,
 	existsSync,
 	lstatSync,
-	mkdirSync,
 	openSync,
 	readSync,
+	statSync,
 	unlinkSync,
-	writeFileSync,
 } from "node:fs";
+import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getBinDir } from "@superset/agent-setup/paths";
 import { app } from "electron";
+import { persistAppImageTool } from "./appimage-cli";
 
 export const BUNDLED_CLI_SHIM_MARKER = "# Superset bundled CLI shim v1";
 const SHIM_HEADER_BYTES = 2048;
@@ -19,16 +20,25 @@ const BUNDLED_CLI_COMMANDS = ["superset", "paradev"] as const;
 
 type BundledCliInstallStatus = "installed" | "missing" | "skipped";
 
-interface InstallBundledCliShimOptions {
+interface InstallShimOptions {
 	binDir?: string;
-	bundledCliPath?: string | null;
 	platform?: NodeJS.Platform;
+	isAppImage?: boolean;
 }
 
-interface InstallBundledPdevShimOptions {
-	binDir?: string;
+interface InstallBundledCliShimOptions extends InstallShimOptions {
+	bundledCliPath?: string | null;
+}
+
+interface InstallBundledPdevShimOptions extends InstallShimOptions {
 	bundledPdevPath?: string | null;
-	platform?: NodeJS.Platform;
+}
+
+function isAppImage(options: InstallShimOptions): boolean {
+	return (
+		(options.platform ?? process.platform) === "linux" &&
+		(options.isAppImage ?? (app.isPackaged && !!process.env.APPIMAGE))
+	);
 }
 
 type ShimEnv = Array<[string, string]>;
@@ -147,20 +157,21 @@ function getBundledPdevCandidates(): string[] {
 	return candidates.filter((candidate): candidate is string => !!candidate);
 }
 
+function hasBundledPdev(candidate: string): boolean {
+	// A disconnected mount must raise an error here or we would remove a working shim.
+	return statSync(candidate, { throwIfNoEntry: false }) !== undefined;
+}
+
 export function resolveBundledPdevPath(
 	platform: NodeJS.Platform = process.platform,
 ): string | null {
 	if (platform === "win32") return null;
-	return (
-		getBundledPdevCandidates().find((candidate) => existsSync(candidate)) ??
-		null
-	);
+	return getBundledPdevCandidates().find(hasBundledPdev) ?? null;
 }
 
 function shouldReplaceShim(shimPath: string): boolean {
-	if (!existsSync(shimPath)) return true;
-
-	const stat = lstatSync(shimPath);
+	const stat = lstatSync(shimPath, { throwIfNoEntry: false });
+	if (!stat) return true;
 	if (!stat.isFile()) return false;
 
 	const fd = openSync(shimPath, "r");
@@ -175,9 +186,9 @@ function shouldReplaceShim(shimPath: string): boolean {
 	}
 }
 
-export function installBundledCliShim(
+export async function installBundledCliShim(
 	options: InstallBundledCliShimOptions = {},
-): BundledCliInstallStatus {
+): Promise<BundledCliInstallStatus> {
 	const platform = options.platform ?? process.platform;
 	const bundledCliPath =
 		options.bundledCliPath ?? resolveBundledCliPath(platform);
@@ -186,61 +197,70 @@ export function installBundledCliShim(
 		return "missing";
 	}
 	const binDir = options.binDir ?? getBinDir();
-	const contents = buildBundledCliShim(bundledCliPath, platform);
-	const [status] = BUNDLED_CLI_COMMANDS.map((command) =>
-		installShim({
-			shimPath: path.join(binDir, shimName(command, platform)),
-			contents,
-			platform,
-		}),
+	const shims = BUNDLED_CLI_COMMANDS.map((command) =>
+		path.join(binDir, shimName(command, platform)),
+	);
+	if (!shims.some(shouldReplaceShim)) return "skipped";
+	const executable = isAppImage(options)
+		? await persistAppImageTool(binDir, "superset", bundledCliPath)
+		: bundledCliPath;
+	const contents = buildBundledCliShim(executable, platform);
+	const [status] = await Promise.all(
+		shims.map((shimPath) => installShim({ shimPath, contents, platform })),
 	);
 	return status ?? "missing";
 }
 
-export function installBundledPdevShim(
+export async function installBundledPdevShim(
 	options: InstallBundledPdevShimOptions = {},
-): BundledCliInstallStatus {
+): Promise<BundledCliInstallStatus> {
 	const platform = options.platform ?? process.platform;
-	const shimPath = path.join(
-		options.binDir ?? getBinDir(),
-		shimName("pdev", platform),
-	);
+	const binDir = options.binDir ?? getBinDir();
+	const shimPath = path.join(binDir, shimName("pdev", platform));
 	const bundledPdevPath =
 		options.bundledPdevPath ?? resolveBundledPdevPath(platform);
-	if (!bundledPdevPath || !existsSync(bundledPdevPath)) {
+	if (!bundledPdevPath || !hasBundledPdev(bundledPdevPath)) {
 		console.debug("[bundled-cli] No bundled pdev binary found");
 		if (existsSync(shimPath) && shouldReplaceShim(shimPath)) {
 			unlinkSync(shimPath);
 		}
 		return "missing";
 	}
+	if (!shouldReplaceShim(shimPath)) return "skipped";
+	const executable = isAppImage(options)
+		? await persistAppImageTool(binDir, "pdev", bundledPdevPath)
+		: bundledPdevPath;
 	return installShim({
 		shimPath,
-		contents: buildBundledPdevShim(bundledPdevPath, platform),
+		contents: buildBundledPdevShim(executable, platform),
 		platform,
 	});
 }
 
-function installShim(options: {
+async function installShim(options: {
 	shimPath: string;
 	contents: string;
 	platform: NodeJS.Platform;
-}): BundledCliInstallStatus {
+}): Promise<BundledCliInstallStatus> {
 	const { shimPath, contents, platform } = options;
-	if (!shouldReplaceShim(shimPath)) {
-		console.warn(
-			`[bundled-cli] Skipping ${shimPath}; an unmanaged file already exists`,
-		);
-		return "skipped";
+	const binDir = path.dirname(shimPath);
+	await mkdir(binDir, { recursive: true });
+	const staging = await mkdtemp(path.join(binDir, ".shim-"));
+	try {
+		const staged = path.join(staging, path.basename(shimPath));
+		await writeFile(staged, contents, {
+			mode: platform === "win32" ? 0o644 : 0o755,
+		});
+		if (!shouldReplaceShim(shimPath)) {
+			console.warn(
+				`[bundled-cli] Skipping ${shimPath}; an unmanaged file already exists`,
+			);
+			return "skipped";
+		}
+		await rename(staged, shimPath);
+	} finally {
+		await rm(staging, { recursive: true, force: true });
 	}
-
-	mkdirSync(path.dirname(shimPath), { recursive: true });
-	if (existsSync(shimPath)) {
-		unlinkSync(shimPath);
-	}
-	writeFileSync(shimPath, contents, {
-		mode: platform === "win32" ? 0o644 : 0o755,
-	});
 
 	console.log(`[bundled-cli] Installed shim at ${shimPath}`);
 	return "installed";

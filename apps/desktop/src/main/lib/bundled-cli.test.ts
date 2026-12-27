@@ -1,12 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
 import {
 	chmodSync,
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	realpathSync,
+	renameSync,
 	rmSync,
 	statSync,
+	symlinkSync,
+	utimesSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +27,175 @@ import {
 	installBundledPdevShim,
 	resolveBundledPdevPath,
 } from "./bundled-cli";
+
+describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
+	let home: string;
+	let binDir: string;
+	let mount: string;
+	let bundledCliPath: string;
+	let bundledPdevPath: string;
+
+	beforeEach(() => {
+		home = mkdtempSync(path.join(tmpdir(), "paradev's appimage-"));
+		binDir = path.join(home, "bin");
+		mount = path.join(home, ".mount_Parade123");
+		bundledCliPath = path.join(mount, "superset");
+		bundledPdevPath = path.join(mount, "pdev", "pdev");
+		mkdirSync(path.join(mount, "pdev", "pdev-runtime"), { recursive: true });
+		writeFileSync(bundledCliPath, '#!/bin/sh\nprintf "%s\\n" "$@"\n', {
+			mode: 0o755,
+		});
+		writeFileSync(
+			bundledPdevPath,
+			'#!/bin/sh\ncat "$(dirname "$0")/pdev-runtime/version"\n',
+			{
+				mode: 0o755,
+			},
+		);
+		writeFileSync(path.join(mount, "pdev", "pdev-runtime", "version"), "v1");
+		writeFileSync(
+			path.join(mount, "pdev", ".bundled-from"),
+			"pdev-v1 sha256:first",
+		);
+	});
+
+	afterEach(() => {
+		rmSync(home, { recursive: true, force: true });
+	});
+
+	function installCli(source = bundledCliPath) {
+		return installBundledCliShim({
+			binDir,
+			bundledCliPath: source,
+			platform: "linux",
+			isAppImage: true,
+		});
+	}
+
+	function run(command: string, ...args: string[]) {
+		return execFileSync(path.join(binDir, command), args, { encoding: "utf8" });
+	}
+
+	function installedDir(tool: string) {
+		return path.join(binDir, ".appimage", tool, "current");
+	}
+
+	function installPdev() {
+		return installBundledPdevShim({
+			binDir,
+			bundledPdevPath,
+			platform: "linux",
+			isAppImage: true,
+		});
+	}
+
+	it("runs provider auth, the paradev alias and pdev's runtime after unmount", async () => {
+		mkdirSync(binDir);
+		writeFileSync(
+			path.join(binDir, "superset"),
+			buildBundledCliShim(bundledCliPath, "linux"),
+		);
+		await installCli();
+		await installPdev();
+		rmSync(mount, { recursive: true });
+
+		expect(run("superset", "auth", "token")).toBe("auth\ntoken\n");
+		expect(run("paradev", "--version", "two words")).toBe(
+			"--version\ntwo words\n",
+		);
+		expect(run("pdev")).toBe("v1");
+	});
+
+	it("reuses the same CLI across remounts and refreshes it on update", async () => {
+		await installCli();
+		const installed = path.join(installedDir("superset"), "superset");
+		const first = realpathSync(installed);
+		const nextMount = path.join(home, ".mount_Parade456");
+		renameSync(mount, nextMount);
+		const source = path.join(nextMount, "superset");
+		await installCli(source);
+		expect(realpathSync(installed)).toBe(first);
+
+		writeFileSync(source, "#!/bin/sh\necho updated\n");
+		await installCli(source);
+		rmSync(nextMount, { recursive: true });
+		expect(run("superset")).toBe("updated\n");
+		expect(run("paradev")).toBe("updated\n");
+	});
+
+	it("keeps the current CLI when the next package has an invalid executable", async () => {
+		await installCli();
+		await expect(installCli(mount)).rejects.toThrow();
+		rmSync(mount, { recursive: true });
+		expect(run("superset", "auth", "token")).toBe("auth\ntoken\n");
+	});
+
+	it("switches the entire pdev release and keeps the previous runtime for running agents", async () => {
+		await installPdev();
+		const previous = realpathSync(installedDir("pdev"));
+		utimesSync(previous, 1, 1);
+		writeFileSync(path.join(mount, "pdev", "pdev-runtime", "version"), "v2");
+		writeFileSync(
+			path.join(mount, "pdev", ".bundled-from"),
+			"pdev-v2 sha256:second",
+		);
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(run("pdev")).toBe("v2");
+		expect(
+			execFileSync(path.join(previous, "pdev"), { encoding: "utf8" }),
+		).toBe("v1");
+	});
+
+	it("reinstalls a pdev bundle with missing runtime files", async () => {
+		await installPdev();
+		rmSync(path.join(installedDir("pdev"), "pdev-runtime", "version"));
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(run("pdev")).toBe("v1");
+	});
+
+	it("leaves a working pdev launcher in place on a source access error", async () => {
+		await installPdev();
+		rmSync(bundledPdevPath);
+		symlinkSync("pdev", bundledPdevPath);
+		await expect(installPdev()).rejects.toThrow();
+		expect(run("pdev")).toBe("v1");
+	});
+
+	it("keeps the last complete runtime if a pdev asset cannot be copied", async () => {
+		await installPdev();
+		symlinkSync("missing", path.join(mount, "pdev", "broken-asset"));
+		await expect(installPdev()).rejects.toThrow();
+		rmSync(mount, { recursive: true });
+		expect(run("pdev")).toBe("v1");
+	});
+
+	it("uses the original binary directly on a regular Linux install", async () => {
+		await installBundledCliShim({
+			binDir,
+			bundledCliPath,
+			platform: "linux",
+			isAppImage: false,
+		});
+		expect(readFileSync(path.join(binDir, "superset"), "utf8")).toBe(
+			buildBundledCliShim(bundledCliPath, "linux"),
+		);
+		expect(existsSync(path.join(binDir, ".appimage"))).toBe(false);
+	});
+
+	it("leaves custom launchers and dangling symlinks untouched", async () => {
+		mkdirSync(binDir);
+		writeFileSync(path.join(binDir, "paradev"), "custom");
+		symlinkSync("missing", path.join(binDir, "superset"));
+		expect(await installCli()).toBe("skipped");
+		expect(lstatSync(path.join(binDir, "superset")).isSymbolicLink()).toBe(
+			true,
+		);
+		expect(readFileSync(path.join(binDir, "paradev"), "utf8")).toBe("custom");
+		expect(existsSync(path.join(binDir, ".appimage"))).toBe(false);
+	});
+});
 
 describe("bundled CLI", () => {
 	let tempDir: string;
@@ -57,8 +232,8 @@ describe("bundled CLI", () => {
 		);
 	});
 
-	it("installs an executable managed shim into the terminal bin directory", () => {
-		const status = installBundledCliShim({
+	it("installs an executable managed shim into the terminal bin directory", async () => {
+		const status = await installBundledCliShim({
 			binDir,
 			bundledCliPath,
 			platform: "darwin",
@@ -74,14 +249,14 @@ describe("bundled CLI", () => {
 		);
 	});
 
-	it("updates an existing managed shim", () => {
+	it("updates an existing managed shim", async () => {
 		const shimPath = path.join(binDir, "superset");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, `${BUNDLED_CLI_SHIM_MARKER}\nold\n`, {
 			mode: 0o755,
 		});
 
-		const status = installBundledCliShim({
+		const status = await installBundledCliShim({
 			binDir,
 			bundledCliPath,
 			platform: "darwin",
@@ -91,13 +266,13 @@ describe("bundled CLI", () => {
 		expect(readFileSync(shimPath, "utf-8")).toContain(bundledCliPath);
 	});
 
-	it("does not overwrite an unmanaged superset executable", () => {
+	it("does not overwrite an unmanaged superset executable", async () => {
 		const shimPath = path.join(binDir, "superset");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, "#!/bin/sh\necho custom\n", { mode: 0o755 });
 		chmodSync(shimPath, 0o755);
 
-		const status = installBundledCliShim({
+		const status = await installBundledCliShim({
 			binDir,
 			bundledCliPath,
 			platform: "darwin",
@@ -107,8 +282,8 @@ describe("bundled CLI", () => {
 		expect(readFileSync(shimPath, "utf-8")).toBe("#!/bin/sh\necho custom\n");
 	});
 
-	it("returns missing when the bundled binary is unavailable", () => {
-		const status = installBundledCliShim({
+	it("returns missing when the bundled binary is unavailable", async () => {
+		const status = await installBundledCliShim({
 			binDir,
 			bundledCliPath: path.join(tempDir, "missing", "superset"),
 			platform: "darwin",
@@ -143,8 +318,8 @@ describe("bundled pdev", () => {
 		expect(shim).not.toContain("export ");
 	});
 
-	it("installs a managed pdev shim next to the superset shim", () => {
-		const status = installBundledPdevShim({
+	it("installs a managed pdev shim next to the superset shim", async () => {
+		const status = await installBundledPdevShim({
 			binDir,
 			bundledPdevPath,
 			platform: "darwin",
@@ -158,12 +333,12 @@ describe("bundled pdev", () => {
 		expect(statSync(shimPath).mode & 0o111).not.toBe(0);
 	});
 
-	it("does not overwrite a pdev the user installed", () => {
+	it("does not overwrite a pdev the user installed", async () => {
 		const shimPath = path.join(binDir, "pdev");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, "#!/bin/sh\necho mine\n", { mode: 0o755 });
 
-		const status = installBundledPdevShim({
+		const status = await installBundledPdevShim({
 			binDir,
 			bundledPdevPath,
 			platform: "darwin",
@@ -173,8 +348,8 @@ describe("bundled pdev", () => {
 		expect(readFileSync(shimPath, "utf-8")).toBe("#!/bin/sh\necho mine\n");
 	});
 
-	it("installs nothing when pdev is not bundled", () => {
-		const status = installBundledPdevShim({
+	it("installs nothing when pdev is not bundled", async () => {
+		const status = await installBundledPdevShim({
 			binDir,
 			bundledPdevPath: path.join(tempDir, "missing", "pdev"),
 			platform: "darwin",
@@ -184,11 +359,15 @@ describe("bundled pdev", () => {
 		expect(existsSync(path.join(binDir, "pdev"))).toBe(false);
 	});
 
-	it("removes its own shim once pdev is no longer bundled", () => {
+	it("removes its own shim once pdev is no longer bundled", async () => {
 		const shimPath = path.join(binDir, "pdev");
-		installBundledPdevShim({ binDir, bundledPdevPath, platform: "darwin" });
+		await installBundledPdevShim({
+			binDir,
+			bundledPdevPath,
+			platform: "darwin",
+		});
 
-		const status = installBundledPdevShim({
+		const status = await installBundledPdevShim({
 			binDir,
 			bundledPdevPath: path.join(tempDir, "missing", "pdev"),
 			platform: "darwin",
@@ -198,12 +377,12 @@ describe("bundled pdev", () => {
 		expect(existsSync(shimPath)).toBe(false);
 	});
 
-	it("keeps a user's pdev when pdev is not bundled", () => {
+	it("keeps a user's pdev when pdev is not bundled", async () => {
 		const shimPath = path.join(binDir, "pdev");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, "#!/bin/sh\necho mine\n", { mode: 0o755 });
 
-		installBundledPdevShim({
+		await installBundledPdevShim({
 			binDir,
 			bundledPdevPath: path.join(tempDir, "missing", "pdev"),
 			platform: "darwin",
