@@ -390,21 +390,19 @@ describe("a provision whose host answered", () => {
 describe("a provision whose row was deleted while the box was made", () => {
 	const deleted: string[] = [];
 	const stopped: string[] = [];
-	let reads = 0;
+	let rowDeleted = false;
 	stub(db.query.cloudWorkspaces, {
-		findFirst: async () => {
-			reads += 1;
-			return reads <= 2
-				? {
+		findFirst: async () =>
+			rowDeleted
+				? undefined
+				: {
 						id: "ws_1",
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
-						workspaceDrive: reads === 2 ? "drive-ws-box" : null,
-						version: 1,
-					}
-				: undefined;
-		},
+						workspaceDrive: "drive-ws-box",
+						version: 2,
+					},
 	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
@@ -412,10 +410,13 @@ describe("a provision whose row was deleted while the box was made", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		provisionSandbox: async () => ({
-			providerSandboxId: "ws-box",
-			sandboxUrl: "https://box.test",
-		}),
+		provisionSandbox: async () => {
+			rowDeleted = true;
+			return {
+				providerSandboxId: "ws-box",
+				sandboxUrl: "https://box.test",
+			};
+		},
 		settleSandbox: async () => ({ stamps: [], answeredAt: 0 }),
 		deleteSandbox: async (id: string) => {
 			deleted.push(id);
