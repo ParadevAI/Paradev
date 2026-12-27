@@ -47,8 +47,8 @@ it("strips only the observed executable path from macOS arguments", () => {
 		commands,
 	);
 	expect([...args]).toEqual([
-		[11, "/Users/A B/pkg/shim.js app-server"],
-		[12, "app-server"],
+		[11, { executable: "node", args: "/Users/A B/pkg/shim.js app-server" }],
+		[12, { executable: "/Users/A B/pkg/native", args: "app-server" }],
 	]);
 });
 
