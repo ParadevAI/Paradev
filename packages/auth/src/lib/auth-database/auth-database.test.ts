@@ -11,28 +11,34 @@ import { drizzle, type RemoteCallback } from "drizzle-orm/pg-proxy";
 import { createAuthDatabase } from "./auth-database";
 
 function setup(query: RemoteCallback, runtime: "standard" | "sso") {
-	const db = drizzle(query, { schema, casing: "snake_case" });
-	const pool = {
-		async transaction(): Promise<never> {
-			throw new Error("pool unavailable");
-		},
+	const http = drizzle(query, { schema, casing: "snake_case" });
+	const pool = drizzle(query, { schema, casing: "snake_case" });
+	pool.transaction = async () => {
+		throw new Error("pool unavailable");
 	};
 	return {
 		baseURL: "http://localhost:3000",
 		secret: "auth-database-test-secret-0123456789",
-		...createAuthDatabase(db, pool, runtime),
+		...createAuthDatabase(http, pool, runtime),
 	};
 }
 
-test("a pool failure stops the transaction before any writes", async () => {
-	const { adapter } = await betterAuth(
-		setup(async () => ({ rows: [] }), "standard"),
-	).$context;
+test("a pool failure stops SSO before any writes", async () => {
+	const { adapter } = await betterAuth(setup(async () => ({ rows: [] }), "sso"))
+		.$context;
 	await expect(
 		adapter.transaction(async () => {
 			throw new Error("ran outside the pool");
 		}),
 	).rejects.toThrow("pool unavailable");
+});
+
+test("standard auth keeps autocommit when the pool is unavailable", async () => {
+	const { adapter } = await betterAuth(
+		setup(async () => ({ rows: [[1]] }), "standard"),
+	).$context;
+	const count = await adapter.transaction((tx) => tx.count({ model: "user" }));
+	expect(count).toBe(1);
 });
 
 test("repeat reservations send the same UUID to the verification primary key", async () => {
