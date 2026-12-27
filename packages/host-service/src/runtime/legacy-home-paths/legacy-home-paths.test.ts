@@ -126,10 +126,15 @@ describe("applyLegacyHomeMove", () => {
 		const oldName = claudeProjectDirName("/u/.superset/worktrees/app/main");
 		const newName = claudeProjectDirName("/u/.paradev/worktrees/app/main");
 		mkdirSync(join(projects, oldName), { recursive: true });
+		mkdirSync(join(projects, `${oldName}-unlinked`));
 		symlinkSync(oldName, join(projects, newName));
 
 		await applyLegacyHomeMove(db, appHome);
+		await applyLegacyHomeMove(db, appHome);
 
+		expect(lstatSync(join(projects, `${oldName}-unlinked`)).isDirectory()).toBe(
+			true,
+		);
 		expect(lstatSync(join(projects, newName)).isDirectory()).toBe(true);
 		expect(readlinkSync(join(projects, oldName))).toBe(newName);
 	});

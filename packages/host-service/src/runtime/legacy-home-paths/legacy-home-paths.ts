@@ -39,6 +39,7 @@ export async function applyLegacyHomeMove(
 		moveClaudeProjectsAfterHomeMove({
 			legacyHomeDir: move.from,
 			homeDir: move.to,
+			repairOnly: true,
 		});
 		rewriteLegacyHomePaths(db.$client, PATH_COLUMNS, move);
 		const moved = db

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import fs, {
+	appendFileSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
+	readFileSync,
 	readlinkSync,
 	rmSync,
 	symlinkSync,
@@ -38,11 +40,12 @@ function addProject(worktreePath: string): string {
 	return name;
 }
 
-function move(): number {
+function move(repairOnly = false): number {
 	return moveClaudeProjectsAfterHomeMove({
 		legacyHomeDir,
 		homeDir,
 		claudeConfigDirs: [root],
+		repairOnly,
 	});
 }
 
@@ -70,6 +73,23 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		expect(move()).toBe(0);
 	});
 
+	it("moves and repairs projects stored through a symlinked projects folder", () => {
+		const storage = path.join(root, "external");
+		fs.renameSync(projectsDir, storage);
+		symlinkSync(storage, projectsDir, "dir");
+		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
+		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
+		expect(move()).toBe(1);
+		expect(readlinkSync(path.join(storage, oldName))).toBe(newName);
+		const missing = claudeProjectDirName(`${homeDir}/worktrees/app/missing`);
+		symlinkSync(
+			claudeProjectDirName(`${legacyHomeDir}/worktrees/app/missing`),
+			path.join(storage, missing),
+		);
+		expect(move(true)).toBe(1);
+		expect(readdirSync(storage).sort()).toEqual([oldName, newName].sort());
+	});
+
 	it("leaves a project that already exists under the new name", () => {
 		addProject(`${legacyHomeDir}/worktrees/app/main`);
 		const current = addProject(`${homeDir}/worktrees/app/main`);
@@ -92,7 +112,7 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		expect(readlinkSync(path.join(projectsDir, oldName))).toBe(newName);
 	});
 
-	it("leaves a project as it was when its old name cannot be linked", () => {
+	it("retries a failed reverse link on boot without rolling back current writes", () => {
 		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
 		writeFileSync(path.join(projectsDir, oldName, "session.jsonl"), "{}");
 		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
@@ -110,11 +130,55 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 			spy.mockRestore();
 		}
 
-		expect(readlinkSync(path.join(projectsDir, newName))).toBe(oldName);
-		expect(lstatSync(path.join(projectsDir, oldName)).isDirectory()).toBe(true);
-		expect(existsSync(path.join(projectsDir, oldName, "session.jsonl"))).toBe(
-			true,
+		const current = path.join(projectsDir, newName, "session.jsonl");
+		appendFileSync(current, "\nnew");
+		expect(move(true)).toBe(1);
+		expect(readlinkSync(path.join(projectsDir, oldName))).toBe(newName);
+		expect(
+			readFileSync(path.join(projectsDir, oldName, "session.jsonl"), "utf8"),
+		).toBe("{}\nnew");
+		expect(readdirSync(projectsDir)).toHaveLength(2);
+	});
+
+	it("leaves both directories when an old session recreated its folder", () => {
+		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
+		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
+		const oldPath = path.join(projectsDir, oldName);
+		writeFileSync(path.join(oldPath, "session.jsonl"), "history");
+		const spy = spyOn(fs, "symlinkSync").mockImplementation(() => {
+			mkdirSync(oldPath);
+			writeFileSync(path.join(oldPath, "session.jsonl"), "other");
+			throw new Error("EEXIST");
+		});
+		try {
+			expect(move()).toBe(0);
+		} finally {
+			spy.mockRestore();
+		}
+		expect(move(true)).toBe(0);
+		expect(readFileSync(path.join(oldPath, "session.jsonl"), "utf8")).toBe(
+			"other",
 		);
+		expect(
+			readFileSync(path.join(projectsDir, newName, "session.jsonl"), "utf8"),
+		).toBe("history");
+		expect(readdirSync(projectsDir).sort()).toEqual([oldName, newName].sort());
+	});
+
+	it("does not infer a move from a current directory alone", () => {
+		addProject(`${homeDir}/worktrees/app/main`);
+		expect(move(true)).toBe(0);
+		expect(readdirSync(projectsDir)).toHaveLength(1);
+	});
+
+	it("leaves a dangling link chain through a foreign legacy link", () => {
+		const oldName = claudeProjectDirName(`${legacyHomeDir}/worktrees/app/main`);
+		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
+		symlinkSync("foreign", path.join(projectsDir, oldName));
+		symlinkSync(oldName, path.join(projectsDir, newName));
+		expect(move(true)).toBe(0);
+		expect(readlinkSync(path.join(projectsDir, newName))).toBe(oldName);
+		expect(readlinkSync(path.join(projectsDir, oldName))).toBe("foreign");
 	});
 
 	it("leaves a link under the new name that it did not make", () => {
