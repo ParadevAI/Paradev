@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
 import { TeamComparison } from "./TeamComparison";
 
@@ -12,7 +13,9 @@ const meta = {
 	decorators: [
 		(Story) => (
 			<div className="mx-auto flex max-w-[592px] justify-center pt-20">
-				<Story />
+				<StoryRouter>
+					<Story />
+				</StoryRouter>
 			</div>
 		),
 	],
@@ -25,7 +28,11 @@ export const NearAllowance: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText(/15% of Pro/)).toBeVisible();
-		const link = canvas.getByRole("button", { name: /Compare Team/ });
+		const link = canvas.getByRole("link", { name: /Compare Team/ });
+		await expect(link).toHaveAttribute(
+			"href",
+			"/settings/billing/plans?highlight=team",
+		);
 		await userEvent.hover(link);
 		await expect(await screen.findByRole("tooltip")).toHaveTextContent(
 			"1,200 GB-hours",
@@ -51,7 +58,7 @@ export const PlanPill: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Pro plan")).toBeVisible();
-		await userEvent.click(canvas.getByRole("button", { name: /Compare Team/ }));
+		await userEvent.click(canvas.getByRole("link", { name: /Compare Team/ }));
 		await expect(args.onCompare).toHaveBeenCalledOnce();
 	},
 };

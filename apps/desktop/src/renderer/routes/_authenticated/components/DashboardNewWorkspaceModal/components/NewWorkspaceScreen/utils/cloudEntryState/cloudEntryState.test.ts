@@ -1,5 +1,5 @@
-import { expect, test } from "bun:test";
-import { cloudEntryState } from "./cloudEntryState";
+import { expect, mock, test } from "bun:test";
+import { cloudEntryState, selectCloud } from "./cloudEntryState";
 
 test("only a confirmed Free plan without Cloud shows the upgrade", () => {
 	expect(
@@ -51,4 +51,15 @@ test("a stale denial on a failed refresh never prompts for an upgrade", () => {
 	expect(
 		cloudEntryState({ plan: "free", available: false, failed: true }),
 	).toBe("error");
+});
+
+test("only a confirmed denial offers Pro and a failed check can be retried", () => {
+	const callbacks = { onRetry: mock(), onUpgrade: mock() };
+	expect(selectCloud("error", callbacks)).toBe(false);
+	expect(callbacks.onRetry).toHaveBeenCalledTimes(1);
+	expect(callbacks.onUpgrade).not.toHaveBeenCalled();
+	expect(selectCloud("locked", callbacks)).toBe(false);
+	expect(callbacks.onUpgrade).toHaveBeenCalledTimes(1);
+	expect(selectCloud("available", callbacks)).toBe(true);
+	expect(selectCloud("checking", callbacks)).toBe(false);
 });

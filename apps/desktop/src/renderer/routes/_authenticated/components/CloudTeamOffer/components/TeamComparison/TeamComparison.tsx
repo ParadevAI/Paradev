@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Link } from "@tanstack/react-router";
 import { LuArrowRight, LuX } from "react-icons/lu";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import type { TeamBenefit } from "../../utils/teamBenefit";
@@ -35,13 +36,14 @@ export function TeamComparison({
 					</span>
 					<Tooltip>
 						<TooltipTrigger asChild>
-							<button
-								type="button"
+							<Link
+								to="/settings/billing/plans"
+								search={{ highlight: "team" }}
 								onClick={onCompare}
 								className="min-h-7 rounded-sm text-foreground/90 underline decoration-current/50 underline-offset-2 hover:text-foreground"
 							>
 								<Trans>Compare Team</Trans>
-							</button>
+							</Link>
 						</TooltipTrigger>
 						<TooltipContent>
 							<Trans>
@@ -67,8 +69,9 @@ export function TeamComparison({
 	}
 	if (benefit.kind === "new_workspace") {
 		return (
-			<button
-				type="button"
+			<Link
+				to="/settings/billing/plans"
+				search={{ highlight: "team" }}
 				onClick={onCompare}
 				className="mx-auto flex min-h-7 items-center gap-1.5 rounded-lg bg-muted/60 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 			>
@@ -77,7 +80,7 @@ export function TeamComparison({
 				<span className="text-foreground/90 underline decoration-current/60 underline-offset-2">
 					<Trans>Compare Team</Trans>
 				</span>
-			</button>
+			</Link>
 		);
 	}
 	const count = formatNumber(benefit.count);
@@ -93,14 +96,15 @@ export function TeamComparison({
 					)}
 				</span>
 			</div>
-			<button
-				type="button"
+			<Link
+				to="/settings/billing/plans"
+				search={{ highlight: "team" }}
 				onClick={onCompare}
 				className="inline-flex shrink-0 items-center gap-1 rounded-md px-1 py-1 font-medium text-foreground hover:bg-accent"
 			>
 				<Trans>Compare plans</Trans>
 				<LuArrowRight className="size-3.5" aria-hidden="true" />
-			</button>
+			</Link>
 		</div>
 	);
 }

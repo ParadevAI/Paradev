@@ -1,5 +1,7 @@
 import { afterEach, expect, mock, test } from "bun:test";
 
+import { shouldWaitForCloud } from "../../utils/cloudEntryState";
+
 const { cleanup, renderHook } = await import("@testing-library/react");
 const { useConsumeHostIntent } = await import("./useConsumeHostIntent");
 
@@ -63,4 +65,27 @@ test("choosing a device cancels a pending Cloud link before access resolves", ()
 	rerender({ waiting: false });
 	expect(saveHost.mock.calls).toEqual([["mac"]]);
 	expect(intentHostId).toBeNull();
+});
+
+test("the Cloud link survives an error until the retry succeeds", () => {
+	const saveHost = mock();
+	const clearIntent = mock();
+	const { result, rerender } = renderHook(
+		({ access }: { access: "error" | "available" }) =>
+			useConsumeHostIntent({
+				isOpen: true,
+				intentHostId: "cloud",
+				waiting: shouldWaitForCloud(access),
+				saveHost,
+				clearIntent,
+			}),
+		{ initialProps: { access: "error" as "error" | "available" } },
+	);
+	expect(saveHost).not.toHaveBeenCalled();
+	expect(clearIntent).not.toHaveBeenCalled();
+	result.current("cloud");
+	expect(clearIntent).not.toHaveBeenCalled();
+	rerender({ access: "available" });
+	expect(saveHost).toHaveBeenCalledWith("cloud");
+	expect(clearIntent).toHaveBeenCalledTimes(1);
 });

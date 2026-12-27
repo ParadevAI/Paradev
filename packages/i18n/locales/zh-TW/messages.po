@@ -1452,7 +1452,7 @@ msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {# 人}}"
 
 msgid "{percent} of Pro’s Cloud allowance left"
-msgstr "Pro 方案的 Cloud 額度剩餘 {percent}"
+msgstr "Pro 方案的雲端額度剩餘 {percent}"
 
 msgid "{percent} used"
 msgstr "已使用 {percent}"
@@ -16974,7 +16974,7 @@ msgid "Pro plan"
 msgstr "Pro 方案"
 
 msgid "Pro’s Cloud allowance is used up."
-msgstr "Pro 方案的 Cloud 額度已用完。"
+msgstr "Pro 方案的雲端額度已用完。"
 
 msgid "Process"
 msgstr "處理程序"

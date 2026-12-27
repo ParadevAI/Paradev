@@ -112,7 +112,11 @@ import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import { useWorkspaceSubmitShortcut } from "./hooks/useWorkspaceSubmitShortcut";
-import { cloudEntryState } from "./utils/cloudEntryState";
+import {
+	cloudEntryState,
+	selectCloud,
+	shouldWaitForCloud,
+} from "./utils/cloudEntryState";
 import {
 	isLaunchTraitOption,
 	LAUNCH_EFFORT_OPTION_ID,
@@ -195,16 +199,6 @@ export function NewWorkspaceScreen({
 	const dropFirstTask = useCallback(() => {
 		if (ownFirstTask) clearFirstTask(ownFirstTask);
 	}, [ownFirstTask, clearFirstTask]);
-	const availability = cloudTrpc.cloudWorkspace.available.useQuery(undefined, {
-		enabled: isOpen && !!activeOrganizationId,
-	});
-	const currentPlan = useCurrentPlan();
-	const cloudAccess = cloudEntryState({
-		plan: currentPlan.isReady ? currentPlan.plan : undefined,
-		available: availability.data?.available,
-		failed: availability.isError || currentPlan.loadFailed,
-	});
-	const cloudLocked = cloudAccess === "locked";
 	const hostId = resolveLaunchHost({
 		intentHostId:
 			preSelectedHostId ?? (firstTaskFromOnboarding ? CLOUD_HOST_ID : null),
@@ -391,41 +385,40 @@ export function NewWorkspaceScreen({
 	// ── Cloud environment ────────────────────────────────────────────
 	const environmentsQuery = cloudTrpc.environment.list.useQuery(
 		{ organizationId: activeOrganizationId ?? "" },
-		{ enabled: isCloudHost && !!activeOrganizationId },
+		{ enabled: isOpen && !!activeOrganizationId, retry: false },
 	);
+	const currentPlan = useCurrentPlan();
+	const denied = environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const cloudAccess = cloudEntryState({
+		plan: currentPlan.isReady ? currentPlan.plan : undefined,
+		available: denied ? false : environmentsQuery.isSuccess ? true : undefined,
+		failed: (environmentsQuery.isError && !denied) || currentPlan.loadFailed,
+	});
+	const cloudLocked = cloudAccess === "locked";
 	const projectRepositoryFullName =
 		selectedProject?.githubOwner && selectedProject.githubRepoName
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
 	const retryCloudAccess = useCallback(() => {
-		void availability.refetch();
 		void currentPlan.retry();
-		if (isCloudHost) void environmentsQuery.refetch();
+		void environmentsQuery.refetch();
 		toast.error(
 			t({
 				message:
 					"Could not check your plan. Check your connection and try again.",
 			}),
 		);
-	}, [
-		availability.refetch,
-		currentPlan.retry,
-		environmentsQuery.refetch,
-		isCloudHost,
-		t,
-	]);
+	}, [currentPlan.retry, environmentsQuery.refetch, t]);
 	const saveHost = useCallback(
 		(next: string | null) => {
 			if (next === CLOUD_HOST_ID) {
-				if (cloudAccess === "checking") return;
-				if (cloudAccess === "error") {
-					retryCloudAccess();
+				if (
+					!selectCloud(cloudAccess, {
+						onRetry: retryCloudAccess,
+						onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
+					})
+				)
 					return;
-				}
-				if (cloudAccess === "locked") {
-					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
-					return;
-				}
 				if (
 					!isCloudHost &&
 					!draft.selectedProjectId &&
@@ -460,7 +453,8 @@ export function NewWorkspaceScreen({
 	}, [navigate]);
 	const handleSelectHostId = useConsumeHostIntent({
 		isOpen,
-		waiting: preSelectedHostId === CLOUD_HOST_ID && cloudAccess === "checking",
+		waiting:
+			preSelectedHostId === CLOUD_HOST_ID && shouldWaitForCloud(cloudAccess),
 		intentHostId: preSelectedHostId,
 		saveHost,
 		clearIntent: clearHostIntent,
@@ -483,12 +477,9 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
-	const cloudNotOnPlan =
-		cloudLocked ||
-		cloudAccess === "error" ||
-		environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const cloudBlocked = denied || cloudAccess === "error";
 	const onboarding = useCloudOnboardingGate({
-		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
+		enabled: isCloudHost && !cloudBlocked && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
 	});
 	const [onboardingShowedGitHub, setOnboardingShowedGitHub] = useState(false);
@@ -505,10 +496,7 @@ export function NewWorkspaceScreen({
 		prompt: string;
 	} | null>(null);
 	const isCloudTargetLoading =
-		cloudAccess === "checking" ||
-		environmentsQuery.isLoading ||
-		github.isLoading ||
-		!areProjectsReady;
+		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
 	const [dialogSendsDraft, setDialogSendsDraft] = useState(false);
 	const [dialogFromOnboarding, setDialogFromOnboarding] = useState(false);
@@ -600,6 +588,7 @@ export function NewWorkspaceScreen({
 
 	const handleSelectProject = useCallback(
 		(selectedProjectId: string | null) => {
+			setHeldSend(null);
 			const target = isCloudHost ? "cloud" : "device";
 			if (selectedProjectId === null) {
 				setLastProjectChoice(target, { kind: "none" });
@@ -633,8 +622,10 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const handleSelectEnvironment = useCallback(
-		(environmentId: string) =>
-			setCloudChoice(cloudChoiceKey, { environmentId }),
+		(environmentId: string) => {
+			setHeldSend(null);
+			setCloudChoice(cloudChoiceKey, { environmentId });
+		},
 		[setCloudChoice, cloudChoiceKey],
 	);
 	const cloudSettings = useMemo(
@@ -1051,7 +1042,7 @@ export function NewWorkspaceScreen({
 				return;
 			}
 			if (isCloudHost) {
-				if (cloudNotOnPlan) {
+				if (cloudBlocked) {
 					if (cloudLocked) paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 					else retryCloudAccess();
 					return;
@@ -1102,7 +1093,7 @@ export function NewWorkspaceScreen({
 		[
 			activeHostUrl,
 			isCloudHost,
-			cloudNotOnPlan,
+			cloudBlocked,
 			cloudLocked,
 			retryCloudAccess,
 			onboarding.check,

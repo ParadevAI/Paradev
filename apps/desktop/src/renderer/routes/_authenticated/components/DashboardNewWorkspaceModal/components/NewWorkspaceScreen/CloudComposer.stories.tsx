@@ -22,6 +22,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { CloudDeviceOption } from "../DashboardNewWorkspaceForm/components/DevicePicker/components/CloudDeviceOption";
 import { CloudShortcutPill } from "./components/CloudShortcutPill";
 import { SupersetIcon } from "./components/SupersetIcon";
+import { cloudEntryState, selectCloud } from "./utils/cloudEntryState";
 
 function CloudComposer({
 	draft,
@@ -32,8 +33,13 @@ function CloudComposer({
 	narrow?: boolean;
 	plan: "Free" | "Pro" | "Checking";
 }) {
-	const locked = plan === "Free";
-	const checking = plan === "Checking";
+	const access = cloudEntryState({
+		plan: plan === "Checking" ? undefined : plan === "Pro" ? "pro" : "free",
+		available: plan === "Checking" ? undefined : plan === "Pro",
+		failed: false,
+	});
+	const locked = access === "locked";
+	const checking = access === "checking";
 	const [upgrade, setUpgrade] = useState(false);
 	const [prompt, setPrompt] = useState(draft);
 	const [cloud, setCloud] = useState(false);
@@ -42,10 +48,11 @@ function CloudComposer({
 	const [dismissed, setDismissed] = useState(false);
 	const [ready, setReady] = useState(false);
 	const choose = (remote: boolean) => {
-		if (remote && locked) {
-			setUpgrade(true);
+		if (
+			remote &&
+			!selectCloud(access, { onUpgrade: () => setUpgrade(true), onRetry: fn() })
+		)
 			return;
-		}
 		setCloud(remote);
 		setReview(false);
 		setSubmitted(false);

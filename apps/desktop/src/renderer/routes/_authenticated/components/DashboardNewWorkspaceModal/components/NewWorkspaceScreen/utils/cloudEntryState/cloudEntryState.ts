@@ -14,3 +14,18 @@ export function cloudEntryState({
 	if (plan === "free" && available === false) return "locked";
 	return available === false && plan !== undefined ? "error" : "checking";
 }
+
+type CloudEntryState = ReturnType<typeof cloudEntryState>;
+
+export function shouldWaitForCloud(access: CloudEntryState) {
+	return access === "checking" || access === "error";
+}
+
+export function selectCloud(
+	access: CloudEntryState,
+	{ onRetry, onUpgrade }: { onRetry: () => void; onUpgrade: () => void },
+) {
+	if (access === "locked") onUpgrade();
+	if (access === "error") onRetry();
+	return access === "available";
+}

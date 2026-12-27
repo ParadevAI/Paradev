@@ -22,7 +22,7 @@ export function useConsumeHostIntent({
 
 	return useCallback(
 		(next: string | null) => {
-			if (intentHostId) clearIntent();
+			if (intentHostId && next !== intentHostId) clearIntent();
 			saveHost(next);
 		},
 		[intentHostId, saveHost, clearIntent],

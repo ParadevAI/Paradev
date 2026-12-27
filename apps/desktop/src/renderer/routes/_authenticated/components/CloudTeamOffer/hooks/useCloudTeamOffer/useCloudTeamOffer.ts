@@ -1,5 +1,5 @@
 import { familyForPlan } from "@superset/shared/billing";
-import { useNavigate } from "@tanstack/react-router";
+
 import { useEffect } from "react";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
@@ -22,13 +22,16 @@ export function useCloudTeamOffer({
 	usedEnvironments?: number;
 	onCompare?: () => void;
 } = {}) {
-	const navigate = useNavigate();
 	const { activePlan } = useCurrentPlan();
 	const role = useOrganizationRole();
 	const { data: catalog } = usePlanCatalog();
 	const eligible = enabled && canCompareTeam(role, activePlan);
+	const members = cloudTrpc.organization.listMembers.useQuery(
+		{ includeDeactivated: false },
+		{ enabled: eligible },
+	);
 	const usage = cloudTrpc.billing.cloudUsage.useQuery(undefined, {
-		enabled: eligible,
+		enabled: eligible && usedEnvironments === undefined,
 	});
 	const current =
 		eligible && activePlan && catalog
@@ -50,9 +53,9 @@ export function useCloudTeamOffer({
 	const benefit = team
 		? teamBenefit({
 				team,
+				targetSeats: members.isError ? undefined : members.data?.length,
 				usedEnvironments,
-				usage:
-					dismissed && usedEnvironments === undefined ? undefined : usage.data,
+				usage: dismissed ? undefined : usage.data,
 			})
 		: null;
 	const source =
@@ -60,8 +63,9 @@ export function useCloudTeamOffer({
 	const visible =
 		!!benefit && (showPlanPill || benefit.kind !== "new_workspace");
 	useEffect(() => {
-		if (visible) track("cloud_team_offer_shown", { source });
-	}, [source, visible]);
+		if (visible)
+			track("cloud_team_offer_shown", { source, benefit: benefit.kind });
+	}, [source, visible, benefit?.kind]);
 	if (!visible) return null;
 	return {
 		benefit,
@@ -72,10 +76,6 @@ export function useCloudTeamOffer({
 		onCompare() {
 			track("cloud_team_offer_clicked", { source, benefit: benefit.kind });
 			onCompare?.();
-			void navigate({
-				to: "/settings/billing/plans",
-				search: { highlight: "team" },
-			});
 		},
 	};
 }

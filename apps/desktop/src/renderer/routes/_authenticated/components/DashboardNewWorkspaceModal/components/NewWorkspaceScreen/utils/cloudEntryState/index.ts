@@ -1,1 +1,5 @@
-export { cloudEntryState } from "./cloudEntryState";
+export {
+	cloudEntryState,
+	selectCloud,
+	shouldWaitForCloud,
+} from "./cloudEntryState";

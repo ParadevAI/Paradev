@@ -27,11 +27,11 @@ export type TeamBenefit =
 interface CloudUsage {
 	includedGbMinutes: number | null;
 	usedGbMinutes: number;
-	seats: number | null;
 }
 
 export function teamBenefit({
 	team,
+	targetSeats,
 	usedEnvironments,
 	usage,
 }: {
@@ -39,13 +39,14 @@ export function teamBenefit({
 		PlanFamily,
 		"environments" | "environmentsPerSeat" | "advertisedGbHoursPerSeat"
 	>;
+	targetSeats?: number;
 	usedEnvironments?: number;
 	usage?: CloudUsage | null;
 }): TeamBenefit | null {
 	if (usedEnvironments !== undefined) {
 		if (team.environmentsPerSeat) {
 			const count = team.environmentsPerSeat;
-			return count * (usage?.seats ?? 1) > usedEnvironments
+			return targetSeats && count * targetSeats > usedEnvironments
 				? { kind: "environments", count, perSeat: true }
 				: null;
 		}
@@ -56,11 +57,12 @@ export function teamBenefit({
 	const discover = { kind: "new_workspace" } as const;
 	const gbHours = team.advertisedGbHoursPerSeat;
 	const included = usage?.includedGbMinutes;
-	if (!usage || !included || included <= 0 || !gbHours) return discover;
+	if (!targetSeats || !usage || !included || included <= 0 || !gbHours)
+		return discover;
 	const fraction = usage.usedGbMinutes / included;
 	if (
 		fraction < CLOUD_USAGE_THRESHOLD ||
-		gbHours * 60 * (usage.seats ?? 1) <= included
+		gbHours * 60 * targetSeats <= included
 	)
 		return discover;
 	return { kind: "usage", fraction, gbHours };
