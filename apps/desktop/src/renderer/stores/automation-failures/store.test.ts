@@ -3,6 +3,7 @@ import {
 	activeFailures,
 	type Failure,
 	isUnseen,
+	mergeWatermarks,
 	useAutomationFailuresStore,
 } from "./store";
 
@@ -48,6 +49,34 @@ describe("automation failures store", () => {
 		const archived = { ...failure(200), automationId: "archived" };
 		const active = failure(100);
 		expect(activeFailures([archived, active], [{ id: "a" }])).toEqual([active]);
+	});
+
+	it("keeps the alert and records shown runs while membership is unavailable", () => {
+		const latest = activeFailures([failure(200)], undefined);
+		expect(latest).toEqual([failure(200)]);
+		useAutomationFailuresStore
+			.getState()
+			.markFailuresSeen(latest, [failure(200)]);
+		expect(isUnseen(useAutomationFailuresStore.getState(), failure(200))).toBe(
+			false,
+		);
+	});
+
+	it("persists a partial acknowledgement when the other automation is archived", () => {
+		const older = { ...failure(100), automationId: "b" };
+		const store = useAutomationFailuresStore.getState();
+		store.markFailuresSeen([failure(200), older], [failure(200)]);
+		store.markFailuresSeen([failure(200)], []);
+		expect(useAutomationFailuresStore.getState().lastSeenFailureAt).toBe(200);
+	});
+
+	it("keeps each category's latest acknowledged timestamp across window writes", () => {
+		expect(
+			mergeWatermarks(
+				{ lastSeenFailureAt: 10, lastSeenMissedAt: 200 },
+				{ lastSeenFailureAt: 100, lastSeenMissedAt: 10 },
+			),
+		).toEqual({ lastSeenFailureAt: 100, lastSeenMissedAt: 200 });
 	});
 
 	it("keeps missed runs unread when only failed runs are shown", () => {

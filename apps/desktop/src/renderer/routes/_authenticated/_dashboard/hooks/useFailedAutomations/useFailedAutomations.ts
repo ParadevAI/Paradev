@@ -1,5 +1,5 @@
 import type { SelectAutomationRun } from "@superset/db/schema";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
@@ -90,12 +90,21 @@ export function useFailedAutomations(): FailedAutomations {
 		staleTime: LATEST_RUNS_STALE_MS,
 	});
 	const myFailures = useMemo(
-		() => activeFailures(ownedFailures, active ?? []),
+		() => activeFailures(ownedFailures, active),
 		[ownedFailures, active],
 	);
 	const myFailedCount = useAutomationFailuresStore(
 		(state) => myFailures.filter((run) => isUnseen(state, run)).length,
 	);
+
+	useEffect(() => {
+		if (
+			active &&
+			myFailures.length &&
+			useAutomationFailuresStore.getState().seenOnPage.size
+		)
+			markFailuresSeen(myFailures, []);
+	}, [active, myFailures, markFailuresSeen]);
 
 	const markMyFailuresSeen = useCallback(
 		(runs: Run[]) => {
