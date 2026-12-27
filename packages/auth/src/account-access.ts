@@ -1,7 +1,9 @@
 import { db } from "@superset/db/client";
 import { accountBanEvents } from "@superset/db/schema/auth";
-import type { DBAdapterInstance } from "better-auth";
-import { APIError } from "better-auth/api";
+import { ACCOUNT_SUSPENDED } from "@superset/shared/constants";
+import type { DBAdapterInstance, GenericEndpointContext } from "better-auth";
+import { APIError, getOAuthState } from "better-auth/api";
+import { symmetricDecodeJWT, symmetricEncodeJWT } from "better-auth/crypto";
 import { desc, eq } from "drizzle-orm";
 
 export async function latestBanEvent(userId: string) {
@@ -67,9 +69,49 @@ export const accountSessionOptions = {
 	cookieCache: { enabled: false },
 };
 
-export function sessionCreationGuard(lookup: Lookup = latestBanEvent) {
-	return async ({ userId }: { userId: string }) => {
-		if ((await lookup(userId))?.banned) throw new APIError("FORBIDDEN");
+const noticeSalt = "paradev-account-suspension-notice";
+
+export async function readSuspensionNotice(notice: string, secret: string) {
+	const payload = await symmetricDecodeJWT<{ callbackURL: string }>(
+		notice,
+		secret,
+		noticeSalt,
+	);
+	return typeof payload?.callbackURL === "string" ? payload.callbackURL : null;
+}
+
+export function sessionCreationGuard(
+	webUrl: string,
+	lookup: Lookup = latestBanEvent,
+) {
+	return async (
+		{ userId }: { userId: string },
+		ctx: GenericEndpointContext | null,
+	) => {
+		if (!(await lookup(userId))?.banned) return;
+		if (ctx?.path.startsWith("/callback/")) {
+			const state = await getOAuthState();
+			if (state) {
+				// A callback's public error parameter can be supplied by the browser.
+				// Only a verified sign-in may produce a suspension notice.
+				const notice = await symmetricEncodeJWT(
+					{ callbackURL: state.callbackURL },
+					ctx.context.secret,
+					noticeSalt,
+					300,
+				);
+				const url = new URL("/auth/suspended", webUrl);
+				url.searchParams.set("notice", notice);
+				throw ctx.redirect(url.href);
+			}
+		}
+		if (ctx?.path === "/sign-in/email" || ctx?.path === "/sign-in/social") {
+			throw APIError.from("FORBIDDEN", {
+				code: ACCOUNT_SUSPENDED,
+				message: "Your account has been suspended.",
+			});
+		}
+		throw new APIError("FORBIDDEN");
 	};
 }
 

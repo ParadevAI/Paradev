@@ -25375,6 +25375,9 @@ msgstr "Вы можете просматривать эту страницу, н
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Нельзя добавить проект, пока не установлен Git. Следующие экраны предложат установить его снова."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "С этой учётной записью нельзя войти в Paradev. Если вы считаете, что это ошибка, обратитесь в службу поддержки."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "Вы не можете покинуть организацию, так как вы её единственный владелец"
 
@@ -25484,6 +25487,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Аккаунт можно подключить позже в Настройки → Подключения"
+
+msgid "Your account has been suspended"
+msgstr "Ваша учётная запись приостановлена"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Аккаунт деактивирован и скоро будет безвозвратно удалён. Активируйте его снова, чтобы восстановить всё в точности как было."

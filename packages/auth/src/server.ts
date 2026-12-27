@@ -344,7 +344,9 @@ export const auth = betterAuth({
 		},
 	},
 	databaseHooks: {
-		session: { create: { before: sessionCreationGuard() } },
+		session: {
+			create: { before: sessionCreationGuard(env.NEXT_PUBLIC_WEB_URL) },
+		},
 		user: {
 			create: {
 				after: async (user) => {
