@@ -1,4 +1,4 @@
-import { presetForAcpHarness, sessionSelections } from "@superset/chat/core";
+import { presetForAcpHarness } from "@superset/chat/core";
 import type { ChatRuntime } from "@superset/chat-runtime";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
@@ -210,7 +210,7 @@ export async function createChatSessionInWorkspace(
 				!live.busy &&
 				!live.state.usageLimit &&
 				!live.queuedCount &&
-				sessionSelections(live.state).modelId === input.pinnedModel))
+				live.hasConfirmedModel(input.pinnedModel)))
 	) {
 		if (input.prompt.trim())
 			chat.commands.prompt({

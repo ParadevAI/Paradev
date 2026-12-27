@@ -172,6 +172,66 @@ describe("sessions router", () => {
 		expect(runtime.live.get(first.sessionId)?.queuedCount).toBe(0);
 	});
 
+	test("does not reuse a model the agent has yet to confirm", async () => {
+		reportedModel = "sonnet";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		const harness = harnesses[0];
+		if (!harness) throw new Error("Expected a live chat");
+		Object.assign(harness, { hasConfirmedModel: () => false });
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
+	});
+
+	test.each([
+		false,
+		true,
+	])("leaves a busy pinned chat alone (queued: %s)", async (queued) => {
+		reportedModel = "sonnet";
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		const sessionId = first.sessionId;
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		await caller.send({ workspaceId: WORKSPACE, sessionId, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(sessionId)?.turn?.status === "running",
+		);
+		if (queued)
+			await caller.send({
+				workspaceId: WORKSPACE,
+				sessionId,
+				prompt: "Later",
+				mode: "queue",
+			});
+		const next = await caller.create({
+			...input,
+			continueSessionId: sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(sessionId);
+		expect(runtime.live.get(sessionId)?.queuedCount).toBe(queued ? 1 : 0);
+	});
+
 	test("starts a new chat if the running conversation has a different model", async () => {
 		reportedModel = "other-model";
 		const input = { workspaceId: WORKSPACE, agent: "claude" };
