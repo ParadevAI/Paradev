@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
@@ -61,7 +63,9 @@ export const OpenFileNarrow: Story = {
 		});
 		await userEvent.click(file);
 		await expect(
-			await canvas.findByRole("button", { name: "Show file tree" }),
+			await canvas.findByRole("button", {
+				name: i18n._(msg({ message: "Show file tree" })),
+			}),
 		).toBeVisible();
 		await canvas.findByText(/"atlas"/);
 	},
@@ -69,6 +73,32 @@ export const OpenFileNarrow: Story = {
 export const Changes: Story = {
 	args: { panes: [NEW_DIFF_PANE] },
 	parameters: { paneWidth: 940 },
+};
+export const CommitChanges: Story = {
+	args: Changes.args,
+	parameters: Changes.parameters,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByText(i18n._(msg({ message: "Commits" }))),
+		);
+		await userEvent.click(
+			await within(document.body).findByText(
+				"Add keyboard shortcuts to the command menu",
+			),
+		);
+		await waitFor(() => {
+			const sources = Array.from(
+				canvasElement.querySelectorAll("diffs-container"),
+				(el) => el.shadowRoot?.querySelector("pre")?.textContent,
+			);
+			expect(
+				sources.some((source) =>
+					source?.includes('placeholder="Search commands"'),
+				),
+			).toBe(true);
+		});
+	},
 };
 export const Review: Story = {
 	args: { panes: [{ kind: "review", data: { kind: "review" } }] },
@@ -79,6 +109,13 @@ export const Pages: Story = {
 	args: { panes: [{ kind: "pages-list", data: { kind: "pages-list" } }] },
 };
 export const TerminalSessionEnded: Story = {
+	play: async ({ canvasElement }) => {
+		const shell = await within(canvasElement).findByRole("button", {
+			name: i18n._(msg({ message: "New shell" })),
+		});
+		await userEvent.click(shell);
+		await waitFor(() => expect(shell).toBeEnabled());
+	},
 	args: { panes: [{ kind: "terminal", data: { terminalId: "build" } }] },
 };
 export const BrowserConnectionRefused: Story = {
@@ -119,8 +156,12 @@ export const MultipleTabs: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(await canvas.findByText("New Tab"));
-		await expect(await canvas.findByText("Tools")).toBeVisible();
+		await userEvent.click(
+			await canvas.findByText(i18n._(msg({ message: "New Tab" }))),
+		);
+		await expect(
+			await canvas.findByText(i18n._(msg({ message: "Tools" }))),
+		).toBeVisible();
 	},
 };
 export const PullRequestChanges: Story = {
@@ -129,9 +170,11 @@ export const PullRequestChanges: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			await canvas.findByRole("button", { name: /^Changes/ }),
+			await canvas.findByRole("button", {
+				name: (name) => name.startsWith(i18n._(msg({ message: "Changes" }))),
+			}),
 		);
-		await canvas.findByText("search.ts");
+		await canvas.findByText("CommandMenu.tsx");
 	},
 };
 export const FilesChanged: Story = {
@@ -147,7 +190,7 @@ export const Comment: Story = {
 					authorLogin: "mira",
 					body: "Can we return focus to the trigger when **Escape** closes the menu?",
 					path: "src/components/CommandMenu.tsx",
-					line: 42,
+					line: 2,
 				},
 			},
 		],
@@ -157,9 +200,15 @@ export const OpenPages: Story = {
 	args: NewTab.args,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(await canvas.findByRole("button", { name: "Pages" }));
+		await userEvent.click(
+			await canvas.findByRole("button", {
+				name: i18n._(msg({ message: "Pages" })),
+			}),
+		);
 		await expect(
-			await canvas.findByPlaceholderText("Search pages"),
+			await canvas.findByPlaceholderText(
+				i18n._(msg({ message: "Search pages" })),
+			),
 		).toBeVisible();
 	},
 };
@@ -170,6 +219,9 @@ export const PagePreview: Story = {
 		await userEvent.click(
 			await canvas.findByRole("button", { name: /Keyboard shortcuts/ }),
 		);
-		await canvas.findByRole("heading", { name: "Keyboard shortcuts" });
+		await canvas.findByRole("button", {
+			name: i18n._("Close {title}", { title: "Keyboard shortcuts" }),
+		});
+		await canvas.findByRole("cell", { name: "Open the command menu" });
 	},
 };

@@ -84,6 +84,26 @@ const files: Record<string, string> = {
 	"src/search.ts":
 		"export function matches(name: string, query: string) {\n  return name.toLowerCase().includes(query.toLowerCase());\n}\n",
 };
+const committed = [
+	{
+		path: "src/components/CommandMenu.tsx",
+		status: "modified",
+		additions: 1,
+		deletions: 1,
+	},
+];
+export const prPatch = {
+	patch: `diff --git a/src/components/CommandMenu.tsx b/src/components/CommandMenu.tsx
+index 721bbe2..6d640de 100644
+--- a/src/components/CommandMenu.tsx
++++ b/src/components/CommandMenu.tsx
+@@ -1,3 +1,3 @@
+ export function CommandMenu() {
+-  return <input />;
++  return <input placeholder="Search commands" />;
+ }
+`,
+};
 export const paneAnswers = {
 	"project.get": () => ({
 		id: projectId,
@@ -119,10 +139,13 @@ export const paneAnswers = {
 			{ path: "src/search.ts", status: "modified", additions: 1, deletions: 1 },
 		],
 		staged: [],
-		againstBase: [],
+		againstBase: committed,
 	}),
-	"git.getDiffPatch": () => ({
-		patch: `diff --git a/src/search.ts b/src/search.ts
+	"git.getCommitFiles": () => ({ files: committed }),
+	"git.getDiffPatch": (input: unknown) => {
+		if ((input as { category: string }).category !== "unstaged") return prPatch;
+		return {
+			patch: `diff --git a/src/search.ts b/src/search.ts
 index 79ad771..e548b21 100644
 --- a/src/search.ts
 +++ b/src/search.ts
@@ -132,7 +155,8 @@ index 79ad771..e548b21 100644
 +  return name.toLowerCase().includes(query.toLowerCase());
  }
 `,
-	}),
+		};
+	},
 };
 
 export const prRef = {

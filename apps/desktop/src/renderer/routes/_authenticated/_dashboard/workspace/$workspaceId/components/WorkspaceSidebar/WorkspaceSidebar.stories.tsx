@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryQueryClientProvider } from "renderer/lib/storybook/StoryQueryClientProvider";
 import { offlineHost } from "renderer/lib/storybook/storyOfflineHost";
@@ -76,13 +78,26 @@ export const Compact: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			await canvas.findByRole("button", { name: "Changes (7)" }),
+			await canvas.findByRole("button", {
+				name: `${i18n._(msg({ message: "Changes" }))} (7)`,
+			}),
 		);
-		await canvas.findByRole("button", { name: "Search changed files" });
+		await canvas.findByRole("button", {
+			name: i18n._(msg({ message: "Search changed files" })),
+		});
 		await userEvent.click(
-			await canvas.findByRole("button", { name: "Review (1)" }),
+			await canvas.findByRole("button", {
+				name: `${i18n._(msg({ message: "Review" }))} (1)`,
+			}),
 		);
-		await expect(await canvas.findByText("1/3 checks passing")).toBeVisible();
+		await expect(
+			await canvas.findByText(
+				i18n._("{passingChecks}/{0} checks passing", {
+					passingChecks: 1,
+					0: 3,
+				}),
+			),
+		).toBeVisible();
 	},
 };
 export const ChangesTree: Story = {
@@ -90,9 +105,13 @@ export const ChangesTree: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			await canvas.findByRole("button", { name: "Tree view" }),
+			await canvas.findByRole("button", {
+				name: i18n._(msg({ message: "Tree view" })),
+			}),
 		);
-		await canvas.findByRole("button", { name: "Folder view" });
+		await canvas.findByRole("button", {
+			name: i18n._(msg({ message: "Folder view" })),
+		});
 	},
 };
 export const NoSearchResults: Story = {
@@ -100,11 +119,15 @@ export const NoSearchResults: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			await canvas.findByRole("button", { name: "Search changed files" }),
+			await canvas.findByRole("button", {
+				name: i18n._(msg({ message: "Search changed files" })),
+			}),
 		);
 		await userEvent.keyboard("settings");
 		await expect(
-			await canvas.findByText("No files match your search"),
+			await canvas.findByText(
+				i18n._(msg({ message: "No files match your search" })),
+			),
 		).toBeVisible();
 	},
 };

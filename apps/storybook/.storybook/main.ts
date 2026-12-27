@@ -86,6 +86,39 @@ const config: StorybookConfig = {
 		// Storybook adds its own React plugin; ours replaces it rather than stacking on it.
 		viteConfig.plugins = [
 			webStandIns(),
+			{
+				name: "desktop-workspace-stand-ins",
+				enforce: "pre",
+				resolveId(source, importer) {
+					if (source === "renderer/lib/host-event-bus") {
+						return path.resolve(
+							import.meta.dirname,
+							"../../desktop/src/renderer/lib/storybook/offlineEventBus.ts",
+						);
+					}
+					if (
+						source ===
+							"renderer/routes/_authenticated/_dashboard/hooks/usePageHeaderData" &&
+						importer?.endsWith("/PagePaneTitle/PagePaneTitle.tsx")
+					) {
+						return path.resolve(
+							path.dirname(importer),
+							"../../../../components/RightPaneArea/storybook/usePageHeaderData.ts",
+						);
+					}
+					if (
+						source ===
+							"renderer/routes/_authenticated/_dashboard/components/PageViewer" &&
+						importer?.endsWith("/PagePane/PagePane.tsx")
+					) {
+						return path.resolve(
+							path.dirname(importer),
+							"../../../../components/RightPaneArea/storybook/PageViewer/PageViewer.tsx",
+						);
+					}
+					return null;
+				},
+			},
 			automationStandIns(),
 			...withoutReactPlugin(viteConfig.plugins ?? []),
 			tailwindcss(),

@@ -6,7 +6,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Monitor, TerminalSquare } from "lucide-react";
 import { useState } from "react";
-import { CommentBody } from "renderer/components/CommentBody";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { pullRequestDetailQueryOptions } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestDetail";
 import {
@@ -25,33 +24,11 @@ import { placeInTabs } from "../../../../hooks/useWorkspacePaneLayout/utils/plac
 import { RightPaneLinkTargetProvider } from "../../../../providers/RightPaneLinkTargetProvider";
 import { TabStatuses } from "../../../../providers/WorkspaceTabStatusProvider/WorkspaceTabStatusProvider";
 import { FileDocumentStoreProvider } from "../../../../state/fileDocumentStore";
-import type {
-	PagePaneData,
-	PagesListPaneData,
-	PaneViewerData,
-} from "../../../../types";
+import type { PaneViewerData } from "../../../../types";
 import { getPaneKey } from "../../../../utils/getPaneKey";
 import { WorkspaceToolbar } from "../../../WorkspaceToolbar";
-import { detail, pages, paneAnswers, prRef, workspace } from "../../fixtures";
+import { detail, prPatch, prRef, workspace } from "../../fixtures";
 import { RightPaneArea } from "../../RightPaneArea";
-
-function pageContent(data: PagePaneData, onBack?: () => void) {
-	const page = pages.find((item) => item.id === data.pageId);
-	return (
-		<div className="h-full overflow-y-auto p-6">
-			{onBack && (
-				<button
-					type="button"
-					onClick={onBack}
-					className="mb-4 text-xs text-muted-foreground hover:text-foreground"
-				>
-					← Pages
-				</button>
-			)}
-			<CommentBody body={`# ${data.title}\n\n${page?.body}`} />
-		</div>
-	);
-}
 
 export function StoryRightPane({
 	panes,
@@ -67,10 +44,7 @@ export function StoryRightPane({
 			organizationId,
 		};
 		queryClient.setQueryData(pullRequestStackQueryKey(target), null);
-		queryClient.setQueryData(
-			pullRequestDiffQueryKey(target),
-			paneAnswers["git.getDiffPatch"](),
-		);
+		queryClient.setQueryData(pullRequestDiffQueryKey(target), prPatch);
 		queryClient.setQueryData(
 			pullRequestDetailQueryOptions(target).queryKey,
 			detail,
@@ -96,23 +70,8 @@ export function StoryRightPane({
 	});
 	const offlineRegistry: PaneRegistry<PaneViewerData> = {
 		...registry,
-		page: {
-			getIcon: registry.page?.getIcon,
-			getTitle: registry.page?.getTitle,
-			renderPane: (ctx) => pageContent(ctx.pane.data as PagePaneData),
-		},
-		"pages-list": {
-			getIcon: registry["pages-list"]?.getIcon,
-			getTitle: registry["pages-list"]?.getTitle,
-			renderPane: (ctx) => {
-				const { page } = ctx.pane.data as PagesListPaneData;
-				return page
-					? pageContent(page, () =>
-							ctx.actions.updateData({ kind: "pages-list" }),
-						)
-					: registry["pages-list"]?.renderPane(ctx);
-			},
-		},
+		page: { ...registry.page, renderHeaderExtras: undefined },
+		"pages-list": { ...registry["pages-list"], renderHeaderExtras: undefined },
 		desktop: {
 			getIcon: () => <Monitor className="size-3.5" />,
 			getTitle: () => "Desktop",
@@ -158,7 +117,7 @@ export function StoryRightPane({
 					<TerminalSessionEndedFooter
 						terminalId="build"
 						terminalInstanceId={ctx.pane.id}
-						onNewShell={fn()}
+						onNewShell={fn(async () => {})}
 						onClose={ctx.actions.close}
 					/>
 				</div>

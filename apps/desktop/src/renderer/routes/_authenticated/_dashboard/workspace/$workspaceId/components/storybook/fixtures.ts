@@ -146,7 +146,7 @@ export const threads: PullRequestThreads = {
 			isResolved: false,
 			isOutdated: false,
 			path: "src/components/CommandMenu.tsx",
-			line: 42,
+			line: 2,
 			diffSide: "RIGHT",
 			comments: [
 				{
