@@ -187,7 +187,9 @@ export const PreviousRunsLoading: Story = {
 	args: { pending: "automation.listOrgRuns" },
 	play: async ({ canvasElement }) => {
 		const canvas = await openPreviousRuns(canvasElement);
-		await canvas.findByRole("status");
+		await expect(await canvas.findByRole("status")).toHaveTextContent(
+			"Loading…",
+		);
 	},
 };
 
@@ -196,6 +198,9 @@ export const PreviousRunsFailed: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = await openPreviousRuns(canvasElement);
 		await canvas.findByRole("button", { name: "Try again" });
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Couldn't load runs",
+		);
 	},
 };
 

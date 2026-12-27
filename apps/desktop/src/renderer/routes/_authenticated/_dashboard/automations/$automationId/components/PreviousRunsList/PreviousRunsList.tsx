@@ -52,38 +52,38 @@ export function PreviousRunsList({
 	const now = useNow();
 
 	if (runs.length === 0) {
-		if (status === "pending") {
-			return (
-				<div>
-					<output className="sr-only">
+		return (
+			<div className="flex items-center gap-2 text-sm text-muted-foreground">
+				<output
+					className={cn(
+						status === "pending" && "sr-only",
+						status === "success" && "italic",
+					)}
+				>
+					{status === "pending" ? (
 						<Trans>Loading…</Trans>
-					</output>
+					) : status === "error" ? (
+						<Trans>Couldn't load runs</Trans>
+					) : (
+						<Trans>No runs yet</Trans>
+					)}
+				</output>
+				{status === "pending" && (
 					<Skeleton
 						aria-hidden="true"
-						className="space-y-2 bg-transparent motion-reduce:animate-none"
+						className="w-full space-y-2 bg-transparent motion-reduce:animate-none"
 					>
 						<div className="h-7 rounded-md bg-accent" />
 						<div className="h-7 rounded-md bg-accent" />
 						<div className="h-7 rounded-md bg-accent" />
 					</Skeleton>
-				</div>
-			);
-		}
-		if (status === "error") {
-			return (
-				<div className="flex items-center gap-2 text-sm text-muted-foreground">
-					<Trans>Couldn't load runs</Trans>
+				)}
+				{status === "error" && (
 					<Button variant="outline" size="sm" onClick={onRetry}>
 						<Trans>Try again</Trans>
 					</Button>
-				</div>
-			);
-		}
-
-		return (
-			<p className="text-sm italic text-muted-foreground">
-				<Trans>No runs yet</Trans>
-			</p>
+				)}
+			</div>
 		);
 	}
 
