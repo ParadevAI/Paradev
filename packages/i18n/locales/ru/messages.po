@@ -3510,6 +3510,9 @@ msgstr "Спросите AI об этих строках…"
 msgid "Ask the AI…"
 msgstr "Спросите AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Попросите владельца рабочего пространства управлять этим подключением."
+
 msgid "Ask to make changes"
 msgstr "Попросите внести изменения"
 
@@ -22770,6 +22773,9 @@ msgstr "Такой папки не существует. Скрипт терми
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Этот адрес электронной почты уже зарегистрирован с другим способом входа, и провайдер не подтвердил его как проверенный. Войдите тем способом, которым пользовались раньше."
 
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Эта среда блокирует плагин. Проверьте настройки среды."
+
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
 msgstr "В этой среде можно запустить не более 3 ручных сборок в час. Повторите попытку через {0} мин."
@@ -25439,6 +25445,9 @@ msgstr "Ваша учётная запись не входит в организ
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваши аккаунты находятся в разделе Настройки → Агенты"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Администратор отключил это приложение. Попросите его включить приложение."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Агент может открыть любую страницу и пройтись по ней с помощью команд superset browser. Он использует панель, на которую вы смотрите, поэтому вы видите каждый шаг."

@@ -3510,6 +3510,9 @@ msgstr "これらの行についてAIに質問…"
 msgid "Ask the AI…"
 msgstr "AIに質問…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "この接続の管理をワークスペースの所有者に依頼してください。"
+
 msgid "Ask to make changes"
 msgstr "変更を依頼"
 
@@ -22770,6 +22773,9 @@ msgstr "このディレクトリは存在しません。ターミナルスクリ
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "このメールアドレスは別のサインイン方法で既に登録されており、プロバイダーが確認済みとして認証しませんでした。以前使用した方法でサインインしてください。"
 
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "この環境ではこのプラグインがブロックされています。環境設定を確認してください。"
+
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
 msgstr "この環境で開始できる手動ビルドは1時間に3回までです。{0}分後にもう一度お試しください。"
@@ -25439,6 +25445,9 @@ msgstr "あなたのアカウントは、このリンクの組織のメンバー
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理者がこのアプリを無効にしました。管理者に有効化を依頼してください。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

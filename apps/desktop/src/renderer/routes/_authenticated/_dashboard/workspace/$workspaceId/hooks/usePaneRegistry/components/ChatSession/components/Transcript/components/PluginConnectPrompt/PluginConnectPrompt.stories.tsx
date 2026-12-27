@@ -1,0 +1,60 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
+import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
+import {
+	DISABLED,
+	EXPIRED_ACCOUNTS,
+} from "../PluginConnectCard/components/PluginConnectCardView/fixtures";
+import {
+	expectLaidOut,
+	NARROW_PANE,
+	paneDecorator,
+} from "../ToolCallRow/storyChecks";
+import { PluginConnectPrompt } from "./PluginConnectPrompt";
+
+const meta = {
+	component: PluginConnectPrompt,
+	decorators: [
+		paneDecorator,
+		(Story, { parameters }) => (
+			<TranscriptPluginsProvider
+				value={[]}
+				access={parameters.access ?? "owner"}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	parameters: { paneWidth: NARROW_PANE },
+	args: {
+		call: { server: "gmail", request: EXPIRED_ACCOUNTS },
+		fallback: null,
+		latest: true,
+	},
+} satisfies Meta<typeof PluginConnectPrompt>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const OwnerOnly: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/Ask the workspace owner/)).toBeVisible();
+		await expect(canvas.queryByRole("button")).toBeNull();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.queryByText(/maya@/)).toBeNull();
+		await expectLaidOut(canvasElement);
+	},
+};
+export const OwnerOnlyActivation: Story = {
+	args: { call: { server: DISABLED.plugin, request: DISABLED } },
+	play: OwnerOnly.play,
+};
+export const ResolvingOwner: Story = {
+	parameters: { access: "pending" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button")).toBeNull();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.queryByRole("region")).toBeNull();
+	},
+};

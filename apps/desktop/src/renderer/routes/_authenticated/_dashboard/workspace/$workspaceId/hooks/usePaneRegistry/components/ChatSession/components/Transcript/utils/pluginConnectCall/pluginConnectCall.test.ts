@@ -58,7 +58,11 @@ describe("pluginRecovery", () => {
 	});
 
 	test("only links a matching ChatGPT connector with an explicit reauthentication request", () => {
-		expect(pluginRecovery(app())).toEqual({ kind: "chatgpt", url });
+		expect(pluginRecovery(app())).toEqual({
+			kind: "chatgpt",
+			url,
+			connectorId: connector,
+		});
 		for (const changes of [
 			{ install_url: "https://example.com" },
 			{ install_url: `${url}?next=elsewhere` },
@@ -67,11 +71,54 @@ describe("pluginRecovery", () => {
 				connector_id: "../",
 				install_url: "https://chatgpt.com/plugins/plugin_../",
 			},
-			{ auth_reason: "disabled_by_admin" },
+			{ auth_reason: "unknown" },
 			{ is_auth_failure: false },
 		])
 			expect(pluginRecovery(app(changes))).toBeNull();
 		expect(pluginRecovery({ ...call, rawOutput: app().rawOutput })).toBeNull();
+	});
+
+	test("an admin block cannot offer OAuth even with a valid install URL", () => {
+		const blocked = { auth_reason: "disabled_by_admin" };
+		expect(pluginRecovery(app(blocked))).toEqual({
+			kind: "admin_disabled",
+			connectorId: connector,
+		});
+		expect(pluginRecovery(app({ ...blocked, install_url: undefined }))).toEqual(
+			{ kind: "admin_disabled", connectorId: connector },
+		);
+		expect(
+			pluginRecovery(app({ ...blocked, is_auth_failure: false })),
+		).toBeNull();
+		expect(pluginRecovery(app({ ...blocked, connector_id: "" }))).toBeNull();
+	});
+
+	test("a sandbox policy denial takes precedence over authenticate and only matches the structured code", () => {
+		const rawOutput = { error: { code: "PLUGIN_NOT_ALLOWED" } };
+		const denied = claudeAuthenticateCall({ rawOutput });
+		expect(pluginConnectCall(denied)).toBeNull();
+		expect(pluginRecovery(denied)).toEqual({ kind: "environment_blocked" });
+		expect(
+			pluginRecovery({ ...call, rawOutput: { structuredContent: rawOutput } }),
+		).toEqual({ kind: "environment_blocked" });
+		expect(
+			pluginRecovery({
+				...call,
+				content: [{ type: "text", text: JSON.stringify(rawOutput) }],
+			}),
+		).toEqual({ kind: "environment_blocked" });
+		expect(
+			pluginRecovery({
+				...call,
+				content: [{ type: "text", text: "PLUGIN_NOT_ALLOWED" }],
+			}),
+		).toBeNull();
+		expect(
+			pluginRecovery({
+				...call,
+				rawOutput: { error: { code: "PLUGIN_UNAVAILABLE" } },
+			}),
+		).toBeNull();
 	});
 
 	test("recognizes an unlinked account in structured content or one JSON block", () => {

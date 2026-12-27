@@ -13,10 +13,13 @@ export interface WorkspaceEnvironment {
 export function useWorkspaceEnvironment(
 	workspaceId: string,
 ): WorkspaceEnvironment | null {
+	return useWorkspaceEnvironmentDetails(workspaceId).environment;
+}
+
+export function useWorkspaceEnvironmentDetails(workspaceId: string) {
 	const { workspaces, organizationId } = useCloudWorkspaces();
-	const environmentId =
-		workspaces?.find((workspace) => workspace.id === workspaceId)
-			?.environmentId ?? null;
+	const workspace = workspaces?.find((row) => row.id === workspaceId);
+	const environmentId = workspace?.environmentId;
 	const environments = cloudTrpc.environment.list.useQuery(
 		{ organizationId: organizationId ?? "" },
 		{ enabled: !!environmentId && !!organizationId },
@@ -24,13 +27,16 @@ export function useWorkspaceEnvironment(
 	const environment = environments.data?.find(
 		(row) => row.id === environmentId,
 	);
-	return environment
-		? {
-				id: environment.id,
-				name: environment.name,
-				sourceKind: environment.sourceKind,
-				scope: environment.scope,
-				createdByUserId: environment.createdByUserId,
-			}
-		: null;
+	return {
+		workspace,
+		environment: environment
+			? {
+					id: environment.id,
+					name: environment.name,
+					sourceKind: environment.sourceKind,
+					scope: environment.scope,
+					createdByUserId: environment.createdByUserId,
+				}
+			: null,
+	};
 }

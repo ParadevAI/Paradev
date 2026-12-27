@@ -3,7 +3,13 @@ import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TranscriptHarnessProvider } from "../../providers/TranscriptHarnessProvider";
 import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
-import { freezeNow, reconnectApp, TOOLS, unlinkedAccount } from "./fixtures";
+import {
+	adminDisabled,
+	freezeNow,
+	reconnectApp,
+	TOOLS,
+	unlinkedAccount,
+} from "./fixtures";
 import {
 	expectEllipsisWhereCut,
 	expectLaidOut,
@@ -135,6 +141,62 @@ export const ReconnectApp: Story = {
 		await openRow(canvasElement, TOOLS.codexAppFailed.title);
 		await expect(link).toBeVisible();
 		await expectLaidOut(canvasElement);
+	},
+};
+
+export const AdminDisabled: Story = {
+	parameters: { paneWidth: NARROW_PANE },
+	args: { item: adminDisabled },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/Your admin disabled this app/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await openRow(canvasElement, adminDisabled.title);
+		await expect(
+			canvas.getByText("Could not load Stripe accounts."),
+		).toBeVisible();
+		await expectLaidOut(canvasElement);
+	},
+};
+
+export const EnvironmentBlocked: Story = {
+	decorators: [withLinear],
+	args: {
+		item: {
+			...TOOLS.plugin,
+			status: "failed",
+			content: [
+				{
+					type: "text",
+					text: JSON.stringify({ error: { code: "PLUGIN_NOT_ALLOWED" } }),
+				},
+			],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/This environment blocks this plugin/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+	},
+};
+
+export const SharedWorkspaceReconnect: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider value={[]} access="owner">
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: { item: reconnectApp },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/Ask the workspace owner/)).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
 	},
 };
 

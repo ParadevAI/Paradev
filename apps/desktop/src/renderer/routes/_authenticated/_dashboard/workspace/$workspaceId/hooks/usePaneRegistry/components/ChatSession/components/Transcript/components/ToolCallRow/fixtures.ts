@@ -287,22 +287,28 @@ export const TOOLS = {
 	}),
 } satisfies Record<string, ToolCall>;
 
-export const reconnectApp: ToolCall = {
-	...TOOLS.codexAppFailed,
-	rawOutput: {
-		_meta: {
-			_codex_apps: {
-				connector_auth_failure: {
-					is_auth_failure: true,
-					auth_reason: "reauthentication_required",
-					connector_id: "asdk_app_00000000000000000000000000000000",
-					install_url:
-						"https://chatgpt.com/plugins/plugin_asdk_app_00000000000000000000000000000000",
+export function appAuthFailure(
+	reason: "disabled_by_admin" | "reauthentication_required",
+): ToolCall {
+	return {
+		...TOOLS.codexAppFailed,
+		rawOutput: {
+			_meta: {
+				_codex_apps: {
+					connector_auth_failure: {
+						is_auth_failure: true,
+						auth_reason: reason,
+						connector_id: "asdk_app_00000000000000000000000000000000",
+						install_url:
+							"https://chatgpt.com/plugins/plugin_asdk_app_00000000000000000000000000000000",
+					},
 				},
 			},
 		},
-	},
-};
+	};
+}
+export const reconnectApp = appAuthFailure("reauthentication_required");
+export const adminDisabled = appAuthFailure("disabled_by_admin");
 
 export const unlinkedAccount = toolCall({
 	id: "unlinked",

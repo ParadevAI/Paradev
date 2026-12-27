@@ -3510,6 +3510,9 @@ msgstr "Vraag de AI iets over deze regels…"
 msgid "Ask the AI…"
 msgstr "Vraag het de AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Vraag de eigenaar van de werkruimte om deze verbinding te beheren."
+
 msgid "Ask to make changes"
 msgstr "Vraag om wijzigingen"
 
@@ -22770,6 +22773,9 @@ msgstr "Deze map bestaat niet. Het terminalscript valt terug op de root van de w
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Dit e-mailadres is al geregistreerd met een andere inlogmethode en de provider heeft het niet als geverifieerd bevestigd. Log in met de methode die je eerder gebruikte."
 
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Deze omgeving blokkeert deze plug-in. Controleer de omgevingsinstellingen."
+
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
 msgstr "Deze omgeving kan 3 handmatige builds per uur starten. Probeer het over {0} minuten opnieuw."
@@ -25439,6 +25445,9 @@ msgstr "Je account is geen lid van de organisatie van deze link."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Je accounts staan in Instellingen → Agents"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Je beheerder heeft deze app uitgeschakeld. Vraag je beheerder om de app weer in te schakelen."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."

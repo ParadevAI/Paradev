@@ -26,12 +26,15 @@ function jsonText(item: ToolCall): unknown {
 }
 
 type PluginRecovery =
-	| { kind: "chatgpt"; url: string }
+	| { kind: "admin_disabled"; connectorId: string }
+	| { kind: "environment_blocked" }
+	| { kind: "chatgpt"; url: string; connectorId: string }
 	| { kind: "account_not_linked" }
 	| { kind: "settings"; plugin: string };
 
 interface PluginResult {
 	structuredContent?: unknown;
+	error?: unknown;
 	_meta?: {
 		_codex_apps?: {
 			connector_auth_failure?: {
@@ -45,13 +48,31 @@ interface PluginResult {
 	};
 }
 
+function environmentBlocked(item: ToolCall) {
+	if (item.status !== "failed") return false;
+	const result = item.rawOutput as PluginResult | undefined;
+	const body =
+		result?.structuredContent ?? (result?.error ? result : jsonText(item));
+	if (!body || typeof body !== "object" || !("error" in body)) return false;
+	const error = body.error;
+	return (
+		error !== null &&
+		typeof error === "object" &&
+		"code" in error &&
+		error.code === "PLUGIN_NOT_ALLOWED"
+	);
+}
+
 export function pluginRecovery(
 	item: ToolCall,
 	pluginName?: string,
 ): PluginRecovery | null {
 	if (item.status !== "failed") return null;
 	const server = mcpServerOf(item);
-	if (!server || server.tool === "authenticate") return null;
+	if (!server) return null;
+	if (server.name !== "codex_apps" && environmentBlocked(item))
+		return { kind: "environment_blocked" };
+	if (server.tool === "authenticate") return null;
 	const result = item.rawOutput as PluginResult | undefined;
 	const meta = result?._meta;
 	if (server.name === "codex_apps") {
@@ -59,13 +80,17 @@ export function pluginRecovery(
 		const id = auth?.connector_id;
 		if (
 			auth?.is_auth_failure !== true ||
-			auth.auth_reason !== "reauthentication_required" ||
 			typeof id !== "string" ||
 			!/^asdk_app_[0-9a-f]{32}$/.test(id)
 		)
 			return null;
+		if (auth.auth_reason === "disabled_by_admin")
+			return { kind: "admin_disabled", connectorId: id };
+		if (auth.auth_reason !== "reauthentication_required") return null;
 		const url = `https://chatgpt.com/plugins/plugin_${id}`;
-		return auth.install_url === url ? { kind: "chatgpt", url } : null;
+		return auth.install_url === url
+			? { kind: "chatgpt", url, connectorId: id }
+			: null;
 	}
 	const tag = meta?.["sh.superset/error"];
 	if (
@@ -101,7 +126,7 @@ export function pluginConnectCall(item: ToolCall): PluginConnectCall | null {
 			readPluginConnectRequest(jsonText(item));
 		return request ? { server: request.plugin, request } : null;
 	}
-	if (tool?.tool !== "authenticate") return null;
+	if (tool?.tool !== "authenticate" || environmentBlocked(item)) return null;
 	return {
 		server: tool.name,
 		request:

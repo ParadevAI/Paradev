@@ -3510,6 +3510,9 @@ msgstr "Chiedi all'AI di queste righe…"
 msgid "Ask the AI…"
 msgstr "Chiedi all'AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Chiedi al proprietario dell’area di lavoro di gestire questa connessione."
+
 msgid "Ask to make changes"
 msgstr "Chiedi delle modifiche"
 
@@ -22770,6 +22773,9 @@ msgstr "Questa directory non esiste. Lo script del terminale userà la radice de
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Questa email è già registrata con un altro metodo di accesso e il provider non l'ha confermata come verificata. Accedi con il metodo usato in precedenza."
 
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Questo ambiente blocca il plugin. Controlla le impostazioni dell’ambiente."
+
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
 msgstr "Questo ambiente può avviare 3 build manuali all'ora. Riprova tra {0} minuti."
@@ -25439,6 +25445,9 @@ msgstr "Il tuo account non è membro dell’organizzazione di questo link."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "I tuoi account sono in Impostazioni → Agenti"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "L’amministratore ha disattivato questa app. Chiedi di riattivarla."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Il tuo agente può aprire qualsiasi pagina e percorrerla con i comandi superset browser. Usa il riquadro che stai guardando, quindi vedi ogni passaggio."

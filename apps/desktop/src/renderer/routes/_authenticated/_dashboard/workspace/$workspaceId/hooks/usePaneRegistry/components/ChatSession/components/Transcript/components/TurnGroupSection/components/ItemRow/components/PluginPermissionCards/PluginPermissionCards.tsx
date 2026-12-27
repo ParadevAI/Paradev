@@ -1,5 +1,5 @@
 import { usePluginPermissionFailuresOf } from "../../../../../../providers/PluginPermissionFailuresProvider";
-import { PluginConnectCard } from "../../../../../PluginConnectCard";
+import { PluginConnectPrompt } from "../../../../../PluginConnectPrompt";
 import { RailStep } from "../../../RailStep";
 
 export function PluginPermissionCards({
@@ -14,7 +14,7 @@ export function PluginPermissionCards({
 		<RailStep
 			key={`${failure.server}|${failure.connectionId}|${failure.grantedAt}`}
 		>
-			<PluginConnectCard
+			<PluginConnectPrompt
 				call={{ server: failure.server, request: null, permission: failure }}
 				fallback={null}
 				latest={latest}

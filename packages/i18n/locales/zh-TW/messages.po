@@ -3510,6 +3510,9 @@ msgstr "就這幾行向AI提問…"
 msgid "Ask the AI…"
 msgstr "問問AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "請洽工作區擁有者管理此連線。"
+
 msgid "Ask to make changes"
 msgstr "請求進行修改"
 
@@ -22770,6 +22773,9 @@ msgstr "此目錄不存在。終端指令碼將回退到工作區根目錄。"
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此電子郵件已透過其他登入方式註冊，且提供者未將其確認為已驗證。請使用你先前使用的方式登入。"
 
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "此環境封鎖了此外掛程式。請檢查環境設定。"
+
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
 msgstr "此環境每小時最多可手動啟動 3 次建置。請在 {0} 分鐘後再試一次。"
@@ -25439,6 +25445,9 @@ msgstr "你的帳號不是此連結所屬組織的成員。"
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的帳戶在「設定 → 代理程式」中"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理員已停用此應用程式。請聯絡管理員啟用。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"

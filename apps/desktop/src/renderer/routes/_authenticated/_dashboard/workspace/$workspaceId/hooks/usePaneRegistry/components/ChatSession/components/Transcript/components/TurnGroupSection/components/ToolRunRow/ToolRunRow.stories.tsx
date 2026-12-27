@@ -4,6 +4,7 @@ import { expectReachableByTab } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { TranscriptPluginsProvider } from "../../../../providers/TranscriptPluginsProvider";
 import {
+	adminDisabled,
 	freezeNow,
 	LONG_SENTENCE,
 	LONG_WORD,
@@ -142,6 +143,27 @@ export const MixedPluginsExpanded: Story = {
 			canvas.getByText("Could not load Stripe accounts."),
 		).toBeVisible();
 		await expect(canvas.getAllByRole("region")).toHaveLength(2);
+	},
+};
+
+export const BlockedAfterReconnect: Story = {
+	decorators: [withPlugins],
+	parameters: { paneWidth: NARROW_PANE },
+	args: run([
+		...mixed,
+		{ ...adminDisabled, id: "denied" },
+		{ ...adminDisabled, id: "repeated" },
+		{ ...reconnectApp, id: "stale" },
+	]),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByRole("region")).toHaveLength(2);
+		await expect(
+			canvas.getByText(/Your admin disabled this app/),
+		).toBeVisible();
+		await expect(canvas.getByText(/Ask the agent to link/)).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expectLaidOut(canvasElement);
 	},
 };
 
