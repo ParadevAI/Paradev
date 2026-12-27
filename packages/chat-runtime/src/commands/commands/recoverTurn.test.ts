@@ -20,6 +20,7 @@ const content = [
 ];
 async function failedChat({
 	saved = false,
+	crashed = false,
 	failStart = false,
 	wrongId = false,
 } = {}) {
@@ -30,10 +31,10 @@ async function failedChat({
 			kind: "turn",
 			turn: turn("failed", {
 				status: "failed",
-				error: { kind: saved ? "crashed" : "auth", message: "failed" },
+				error: { kind: crashed ? "crashed" : "auth", message: "failed" },
 			}),
 		},
-		{ kind: "session", session: { status: saved ? "dead" : "idle" } },
+		{ kind: "session", session: { status: crashed ? "dead" : "idle" } },
 	];
 	const runtime = createTestRuntime({
 		harnesses: new Map([
@@ -80,7 +81,7 @@ async function failedChat({
 	await waitFor(
 		() =>
 			source.turn?.status === "failed" &&
-			source.state.status === (saved ? "dead" : "idle"),
+			source.state.status === (crashed ? "dead" : "idle"),
 	);
 	const input = {
 		workspaceId,
@@ -144,12 +145,37 @@ test("a saved conversation receives the retry only on the same native id", async
 	for (const wrongId of [true, false]) {
 		const { caller, runtime, input, agents } = await failedChat({
 			saved: true,
+			crashed: true,
 			wrongId,
 		});
 		try {
 			const next = await caller.recoverTurn(input);
 			expect(Boolean(next)).toBe(!wrongId);
 			expect(agents[1]?.prompted).toEqual(wrongId ? [] : [content]);
+		} finally {
+			await runtime.dispose();
+		}
+	}
+});
+
+test("failed startup or a changed native id keeps the signed-out conversation open", async () => {
+	for (const wrongId of [true, false]) {
+		const { caller, runtime, input, source, agents } = await failedChat({
+			saved: true,
+			crashed: false,
+			wrongId,
+			failStart: !wrongId,
+		});
+		try {
+			expect(await caller.recoverTurn(input)).toBeNull();
+			expect(runtime.live.get(input.sessionId)).toBe(source);
+			expect(runtime.sessions.get(input.sessionId)?.closedAt).toBeNull();
+			expect(
+				runtime.commands
+					.listSessions({ scopeId: input.workspaceId })
+					.filter((row) => row.live),
+			).toHaveLength(1);
+			expect(agents[1]?.prompted).toEqual([]);
 		} finally {
 			await runtime.dispose();
 		}

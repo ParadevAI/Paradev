@@ -117,6 +117,7 @@ export const createSessionCommandSchema = createSessionInputSchema
 			.object({
 				harnessSessionId: z.string().min(1),
 				quiet: z.boolean().optional(),
+				stageReplacement: z.boolean().optional(),
 				replacesSessionId: z.string().min(1).optional(),
 			})
 			.optional(),
@@ -750,7 +751,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						: null;
 				const handedOff = resumed && handOff(resumed);
 				if (handedOff) return handedOff;
-				const sharing = openOnAgentSession(parsed);
+				const staged = parsed.resume?.stageReplacement;
+				const sharing = openOnAgentSession(parsed).filter(
+					(row) =>
+						!staged || row.sessionId !== parsed.resume?.replacesSessionId,
+				);
 				const alreadyRunning = sharing.find(
 					(row) =>
 						running(row.sessionId) &&
@@ -784,6 +789,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					harnessSessionId &&
 					continued &&
 					!resumed &&
+					!staged &&
 					stoppedAsItWas(parsed, replacedRow, continued)
 				) {
 					const kept = commands.continueSession({
@@ -850,7 +856,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume:
-							parsed.resume && sessionFailureKind(carried?.turn?.error)
+							parsed.resume &&
+							(staged || sessionFailureKind(carried?.turn?.error))
 								? { ...parsed.resume, requireHistory: true }
 								: parsed.resume,
 						fork: parsed.fork,
@@ -1037,18 +1044,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								running(row.sessionId),
 						);
 				if (shared()) return null;
-				if (nativeId && source.state.status !== "dead") {
-					await options.live.dispose(sessionId);
-					const row = options.sessions.get(sessionId);
-					if (
-						!row ||
-						row.closedAt ||
-						row.epoch !== cursor.epoch ||
-						options.live.get(sessionId) ||
-						shared()
-					)
-						return null;
-				}
 				const created = commands.createSession({
 					commandId: randomUUID(),
 					scopeId: workspaceId,
@@ -1062,6 +1057,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								resume: {
 									harnessSessionId: nativeId,
 									replacesSessionId: sessionId,
+									stageReplacement: true,
 								},
 							}
 						: {}),
@@ -1081,16 +1077,18 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						next.agentConfigId !== agentConfigId
 					)
 						return null;
-					if (nativeId ? next.state.harnessSessionId !== nativeId : !current())
+					if (
+						!current() ||
+						(nativeId && next.state.harnessSessionId !== nativeId)
+					)
 						return null;
 					next.prompt(content, commandId);
 					accepted = true;
-					if (!nativeId) await closeChat(sessionId).catch(() => undefined);
+					await closeChat(sessionId).catch(() => undefined);
 					return created.sessionId;
 				} finally {
 					if (
 						!accepted &&
-						!nativeId &&
 						options.live.get(created.sessionId) === next &&
 						!next.busy &&
 						!next.queuedCount &&
