@@ -31,7 +31,9 @@ import {
 import {
 	checkDevAccess,
 	devApiOrigin,
+	existingLoginNotice,
 	isWorkspaceBranch,
+	workspaceBranchName,
 } from "./cloud-e2e-dev/access";
 
 const ROOT = join(import.meta.dir, "..");
@@ -118,9 +120,7 @@ async function refuseProductionDatabase() {
 			);
 		branchId = endpoint.branch_id;
 		const { branch } = await neon(`/branches/${endpoint.branch_id}`);
-		const workspaceName = env.SUPERSET_SANDBOX_WORKSPACE_ID
-			? `cloud-${env.SUPERSET_SANDBOX_WORKSPACE_ID}`
-			: basename(ROOT);
+		const workspaceName = workspaceBranchName(env, basename(ROOT));
 		if (!isWorkspaceBranch(branch, env.NEON_BRANCH_ID, workspaceName))
 			fail(
 				`${key} must point at this worktree's unprotected, non-default Neon branch (${workspaceName})`,
@@ -191,26 +191,25 @@ async function repairDevLogin() {
 		fail("--repair-dev-login requires NODE_ENV=development");
 	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
 	try {
-		const inserted = await sql.begin(async (tx) => {
+		const notice = await sql.begin(async (tx) => {
 			const [user] = await tx`
 				select id from auth.users where email = ${DEV_EMAIL}
 				and deleted_at is null and deletion_requested_at is null for update`;
 			if (!user) throw new Error("Missing or inactive Local Admin");
-			const [account] =
-				await tx`select 1 from auth.accounts where user_id=${user.id} limit 1`;
-			if (account) return false;
+			const existing = existingLoginNotice(
+				await tx`
+				select provider_id, password is not null as has_password
+				from auth.accounts where user_id=${user.id}`,
+			);
+			if (existing) return existing;
 
 			const { auth } = await import("../packages/auth/src/server");
 			const password = await (await auth.$context).password.hash(DEV_PASSWORD);
 			await tx`insert into auth.accounts (user_id, provider_id, account_id, password, updated_at)
 				values (${user.id}, 'credential', ${user.id}, ${password}, now())`;
-			return true;
+			return "Restored the Local Admin login. Run --check-access.";
 		});
-		step(
-			inserted
-				? "Restored the Local Admin login. Run --check-access."
-				: "Local Admin already has a login. Nothing changed.",
-		);
+		step(notice);
 	} finally {
 		await sql.close();
 	}

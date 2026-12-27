@@ -1,6 +1,11 @@
 import { expect, test } from "bun:test";
 import { DEV_EMAIL } from "../../packages/shared/src/dev-credentials";
-import { checkDevAccess, isWorkspaceBranch } from "./access";
+import {
+	checkDevAccess,
+	existingLoginNotice,
+	isWorkspaceBranch,
+	workspaceBranchName,
+} from "./access";
 
 const origin = "http://localhost:3100";
 const user = { id: "dev", email: DEV_EMAIL };
@@ -157,4 +162,27 @@ test("the session must exist on this branch even if both API servers have the sa
 		),
 	).rejects.toThrow("verified branch");
 	expect(calls).toBe(2);
+});
+
+test("the branch name follows setup even when a worktree moves", () => {
+	const local = { SUPERSET_WORKSPACE_NAME: "configured" };
+	expect(workspaceBranchName(local, "renamed")).toBe("configured");
+	expect(workspaceBranchName({}, "folder")).toBe("folder");
+	expect(
+		workspaceBranchName(
+			{ ...local, SUPERSET_SANDBOX_WORKSPACE_ID: "box-id" },
+			"folder",
+		),
+	).toBe("cloud-box-id");
+});
+
+test("only a user with no account links can receive a new login", () => {
+	const linked = { provider_id: "oauth", has_password: false };
+	const credential = { provider_id: "credential", has_password: true };
+	expect(existingLoginNotice([])).toBeNull();
+	expect(existingLoginNotice([linked])).toContain("without a password login");
+	expect(
+		existingLoginNotice([{ ...credential, has_password: false }]),
+	).toContain("without a password login");
+	expect(existingLoginNotice([linked, credential])).toContain("does not reset");
 });

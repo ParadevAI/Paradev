@@ -3,6 +3,24 @@ import {
 	DEV_PASSWORD,
 } from "../../packages/shared/src/dev-credentials";
 
+export function workspaceBranchName(
+	env: Record<string, string | undefined>,
+	directory: string,
+) {
+	return env.SUPERSET_SANDBOX_WORKSPACE_ID
+		? `cloud-${env.SUPERSET_SANDBOX_WORKSPACE_ID}`
+		: env.SUPERSET_WORKSPACE_NAME || directory;
+}
+
+export function existingLoginNotice(
+	accounts: readonly { provider_id: string; has_password: boolean }[],
+) {
+	if (!accounts.length) return null;
+	return accounts.some((a) => a.provider_id === "credential" && a.has_password)
+		? "Local Admin has a password credential. Repair does not reset passwords."
+		: "Local Admin has a linked account without a password login. Repair skipped. Check the linked sign-in method.";
+}
+
 export function isWorkspaceBranch(
 	branch: { id: string; name: string; default: boolean; protected: boolean },
 	id: string | undefined,
