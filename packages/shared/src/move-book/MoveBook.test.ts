@@ -469,6 +469,25 @@ describe("MoveBook", () => {
 		});
 	});
 
+	it("includes claimed chats only when the destination requests in-flight moves", () => {
+		const { ok } = newBook();
+		const [copying, pending] = ok({
+			op: "attach",
+			workspaceMoveId: begin(ok).id,
+			toWorkspaceId: "cloud",
+			branch: "move/1",
+			chats: [chat("a"), chat("b")],
+		}).moves;
+		if (!copying || !pending) throw new Error("Missing test moves");
+		ok({ op: "claim", id: copying.id });
+		const lookup = { op: "pendingInto", toWorkspaceId: "cloud" } as const;
+		expect(ok(lookup).ids).toEqual([pending.id]);
+		expect(ok({ ...lookup, includeInFlight: true }).ids).toEqual([
+			copying.id,
+			pending.id,
+		]);
+	});
+
 	it("ends the moves into a destination that will never answer", () => {
 		const { ok } = newBook();
 		const empty = begin(ok);
@@ -480,6 +499,10 @@ describe("MoveBook", () => {
 			chats: [],
 		});
 		expect(ok({ op: "pendingInto", toWorkspaceId: "cloud" }).ids).toEqual([]);
+		expect(
+			ok({ op: "pendingInto", toWorkspaceId: "cloud", includeInFlight: true })
+				.emptyWorkspaceMoveIds,
+		).toEqual([empty.id]);
 		ok({ op: "failInto", toWorkspaceId: "cloud", error: "gone" });
 		expect(ok({ op: "workspaceMove", id: empty.id }).move).toMatchObject({
 			status: "failed",

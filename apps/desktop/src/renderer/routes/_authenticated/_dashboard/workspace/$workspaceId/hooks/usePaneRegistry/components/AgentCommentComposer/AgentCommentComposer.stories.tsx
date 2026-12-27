@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { offlineHost } from "renderer/lib/storybook/storyOfflineHost";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { offlineHost } from "../ChatSession/components/Transcript/components/TurnGroupSection/components/TurnChangesCard/storyOfflineHost";
 import { AgentCommentComposer } from "./AgentCommentComposer";
 
 const meta = {

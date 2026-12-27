@@ -24450,6 +24450,9 @@ msgstr "GitHub'da görüntüle"
 msgid "VIEW ON GITHUB"
 msgstr "GITHUB'DA GÖRÜNTÜLE"
 
+msgid "View on X"
+msgstr "X’te görüntüle"
+
 msgid "View open roles"
 msgstr "Açık pozisyonlara bak"
 
@@ -24614,6 +24617,9 @@ msgstr "Bir tasarım incelemesinin yorumdan yeni sürüme nasıl geçtiğini izl
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "YouTube'da Paradev Otomasyonlar videosunu izleyin"
 
+msgid "Watch video"
+msgstr "Videoyu izle"
+
 msgid "Wayfinding and disclosure"
 msgstr "Yönlendirme ve açma-kapama"
 
@@ -24646,6 +24652,9 @@ msgstr "Bir kodlama ajanı ordusu yönetmenize yardımcı olmak için {amount} t
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "İndirme bağlantısını {submittedEmail} adresine gönderdik."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Paradev’in adı henüz Superset iken Adam, Browser Use, Courier, Trainloop ve Wordware ekipleriyle konuştuk."
 
 msgid "We'll be in touch shortly."
 msgstr "Kısa süre içinde sizinle iletişime geçeceğiz."
@@ -24821,6 +24830,9 @@ msgstr "Ne için olduğu ve nasıl çalışacağı. Her sohbette bunlara uyar."
 
 msgid "What it keeps"
 msgstr "Hatırladıkları"
+
+msgid "What our customers say"
+msgstr "Müşterilerimiz ne diyor?"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Ekim 2026’ya kadar adı Superset olan Paradev hakkında söylenenler."

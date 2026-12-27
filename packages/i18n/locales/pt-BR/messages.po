@@ -24450,6 +24450,9 @@ msgstr "Ver no GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "VER NO GITHUB"
 
+msgid "View on X"
+msgstr "Ver no X"
+
 msgid "View open roles"
 msgstr "Ver vagas abertas"
 
@@ -24614,6 +24617,9 @@ msgstr "Veja uma revisão de design ir de um comentário a uma nova versão."
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Assista ao vídeo do Paradev Automations no YouTube"
 
+msgid "Watch video"
+msgstr "Assistir ao vídeo"
+
 msgid "Wayfinding and disclosure"
 msgstr "Orientação e revelação de conteúdo"
 
@@ -24646,6 +24652,9 @@ msgstr "Levantamos uma rodada seed de {amount} para ajudar você a comandar um e
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Enviamos o link de download para {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Conversamos com as equipes da Adam, da Browser Use, da Courier, da Trainloop e da Wordware quando o Paradev ainda se chamava Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Entramos em contato em breve."
@@ -24821,6 +24830,9 @@ msgstr "Para que serve e como trabalhar. Ele segue isto em todos os chats."
 
 msgid "What it keeps"
 msgstr "O que ele guarda"
+
+msgid "What our customers say"
+msgstr "O que nossos clientes dizem"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "O que as pessoas dizem sobre o Paradev, que se chamava Superset até outubro de 2026."

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import * as dbUtils from "@superset/db/utils";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -25,6 +26,9 @@ const forkSizes: Array<number | undefined> = [];
 let forkError: Error | null = null;
 const imageEnvironment = { region: "sfo1", sourceKind: "image" };
 let environment = imageEnvironment;
+stub(dbUtils, {
+	withConnectionLock: (_key: string, run: () => Promise<unknown>) => run(),
+});
 stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
@@ -32,16 +36,22 @@ stub(featureFlags, { organizationFlagEnabled: async () => false });
 stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * 1024 ** 3 });
 let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
-	findFirst: async () => ({
+	findFirst: async ({
+		columns,
+	}: {
+		columns?: { workspaceDrive?: boolean };
+	}) => ({
 		id: "ws_1",
 		organizationId: "org_1",
-		status: "provisioning",
+		status: columns && !columns.workspaceDrive ? "failed" : "provisioning",
 		providerSandboxId: "ws-box",
 		version: 1,
-		...(workspaceDrive ? { workspaceDrive } : {}),
+		workspaceDrive:
+			workspaceDrive ?? (columns?.workspaceDrive ? "drive-ws-box" : null),
 	}),
 });
 stub(sandbox, {
+	waitForDriveDetached: async () => true,
 	buildSandboxClaim: async (args: {
 		row: { workspaceDrive?: string | null };
 	}) => {
@@ -86,13 +96,15 @@ function rowUpdate(
 ) {
 	return {
 		update: () => ({
-			set: (values: unknown) => {
+			set: (values: Record<string, unknown>) => {
 				sets.push(values);
 				return {
 					where: (where: SQL) => ({
 						returning: async () => {
 							wheres.push(new PgDialect().sqlToQuery(where).params);
-							return moved ? [{ id: "ws_1" }] : [];
+							return moved || "workspaceDrive" in values
+								? [{ id: "ws_1" }]
+								: [];
 						},
 					}),
 				};
@@ -261,13 +273,7 @@ describe("a provision whose row another write already moved", () => {
 	test("fails the row only while it still names the provision's box, so a wake that moved it keeps its live box", async () => {
 		claimError = new Error("create failed");
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(wheres.at(-1)).toEqual([
-			"ws_1",
-			"provisioning",
-			"awake",
-			"asleep",
-			"ws-box",
-		]);
+		expect(wheres.at(-1)).toEqual(["ws_1", "provisioning", "ws-box"]);
 	});
 
 	test("writes no workspace.failed and opens no Sentry issue", async () => {
@@ -388,12 +394,13 @@ describe("a provision whose row was deleted while the box was made", () => {
 	stub(db.query.cloudWorkspaces, {
 		findFirst: async () => {
 			reads += 1;
-			return reads === 1
+			return reads <= 2
 				? {
 						id: "ws_1",
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
+						workspaceDrive: reads === 2 ? "drive-ws-box" : null,
 						version: 1,
 					}
 				: undefined;
