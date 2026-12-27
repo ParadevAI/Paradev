@@ -4,7 +4,7 @@ import {
 	summarizeTriggerProblems,
 } from "@superset/shared/automation-triggers";
 import type { MachineSize } from "@superset/shared/billing";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 export interface AutomationDraft {
 	name: string;
@@ -35,6 +35,7 @@ export function useAutomationDraft(
 	commit: (patch: Partial<AutomationDraft>) => undefined | Promise<unknown>,
 	knownConnectionIds?: readonly string[],
 ) {
+	const editRevision = useRef(0);
 	const [edits, setEdits] = useState<Partial<AutomationDraft> | null>(null);
 	const [pending, setPending] = useState<AutomationDraft | null>(null);
 	const [submitted, setSubmitted] = useState(false);
@@ -54,6 +55,7 @@ export function useAutomationDraft(
 	const visible = submitted ? problems : standingProblems;
 
 	const edit = (patch: Partial<AutomationDraft>) => {
+		editRevision.current += 1;
 		setEdits((current) => ({
 			...current,
 			...(patch.agent !== undefined &&
@@ -66,16 +68,19 @@ export function useAutomationDraft(
 
 	const save = async () => {
 		setSubmitted(true);
-		if (problems.length > 0 || saving || !edits) return;
+		if (problems.length > 0 || saving || !edits) return false;
+		const revision = editRevision.current;
 		setPending(draft);
 		setEdits(null);
 		try {
 			await commit(edits);
 			setSubmitted(false);
+			return editRevision.current === revision;
 		} catch {
 			// The page holds the only copy of these edits; the mutation already
 			// reported why it failed.
 			setEdits((current) => ({ ...edits, ...current }));
+			return false;
 		} finally {
 			setPending(null);
 		}

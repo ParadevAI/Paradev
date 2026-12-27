@@ -19087,6 +19087,9 @@ msgstr "すべて保存"
 msgid "Save and continue"
 msgstr "保存して続行"
 
+msgid "Save and run"
+msgstr "保存して実行"
+
 msgid "Save and send"
 msgstr "保存して送信"
 
@@ -19134,6 +19137,9 @@ msgstr "ビューを保存"
 
 msgid "Save without setup"
 msgstr "セットアップせずに保存"
+
+msgid "Save your changes before running this automation?"
+msgstr "この自動化を実行する前に変更を保存しますか？"
 
 msgid "Saved"
 msgstr "保存済み"

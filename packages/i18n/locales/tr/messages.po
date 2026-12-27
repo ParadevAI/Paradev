@@ -19087,6 +19087,9 @@ msgstr "Tümünü kaydet"
 msgid "Save and continue"
 msgstr "Kaydet ve devam et"
 
+msgid "Save and run"
+msgstr "Kaydet ve çalıştır"
+
 msgid "Save and send"
 msgstr "Kaydet ve gönder"
 
@@ -19134,6 +19137,9 @@ msgstr "Görünümü kaydet"
 
 msgid "Save without setup"
 msgstr "Kurulum olmadan kaydet"
+
+msgid "Save your changes before running this automation?"
+msgstr "Bu otomasyonu çalıştırmadan önce değişiklikler kaydedilsin mi?"
 
 msgid "Saved"
 msgstr "Kaydedildi"

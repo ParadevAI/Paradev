@@ -19087,6 +19087,9 @@ msgstr "全部儲存"
 msgid "Save and continue"
 msgstr "儲存並繼續"
 
+msgid "Save and run"
+msgstr "儲存並執行"
+
 msgid "Save and send"
 msgstr "儲存並傳送"
 
@@ -19134,6 +19137,9 @@ msgstr "儲存檢視"
 
 msgid "Save without setup"
 msgstr "儲存但不設定"
+
+msgid "Save your changes before running this automation?"
+msgstr "要在執行此自動化之前儲存變更嗎？"
 
 msgid "Saved"
 msgstr "已儲存"

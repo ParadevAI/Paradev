@@ -19087,6 +19087,9 @@ msgstr "Alle speichern"
 msgid "Save and continue"
 msgstr "Speichern und fortfahren"
 
+msgid "Save and run"
+msgstr "Speichern und ausführen"
+
 msgid "Save and send"
 msgstr "Speichern und senden"
 
@@ -19134,6 +19137,9 @@ msgstr "Ansicht speichern"
 
 msgid "Save without setup"
 msgstr "Ohne Einrichtung speichern"
+
+msgid "Save your changes before running this automation?"
+msgstr "Änderungen vor dem Ausführen dieser Automatisierung speichern?"
 
 msgid "Saved"
 msgstr "Gespeichert"
