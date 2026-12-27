@@ -1,10 +1,15 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
-import type { ChatSelections } from "@superset/chat/core";
+import {
+	type ChatSelections,
+	deriveTimeline,
+	emptySnapshot,
+	reduceMany,
+} from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
 import { createTestRuntime } from "../../testing/testRuntime";
-import { waitFor } from "../../testing/testUtils";
+import { journalEnvelopes, waitFor } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -45,6 +50,7 @@ class FakeAcpAgent {
 	sessionCapabilities: Record<string, unknown> | null = { fork: {} };
 	/** Replay history with v2's whole-message variants instead of chunks. */
 	wholeMessageReplay = false;
+	holdResume = false;
 	replayUpdates: Record<string, unknown>[] | null = null;
 	foreignUpdateDuringLoad: Record<string, unknown> | null = null;
 	newSessionModels?: { availableModels: { modelId: string; name: string }[] };
@@ -354,6 +360,7 @@ class FakeAcpAgent {
 
 		const resumes =
 			frame.method === "session/load" || frame.method === "session/resume";
+		if (resumes && this.holdResume) return;
 		queueMicrotask(() => {
 			if (frame.method === "initialize") {
 				this.respond(frame.id as number, {
@@ -1808,6 +1815,186 @@ describe("AcpAdapter", () => {
 		expect(itemTurnIds.length).toBeGreaterThan(0);
 		expect(itemTurnIds.every((id) => id.length > 0)).toBe(true);
 
+		await adapter.dispose();
+	});
+
+	it("fails the turn when its prompt cannot be built", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: () => {
+					throw new Error("disk gone");
+				},
+			},
+		);
+		await flush(16);
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a",
+				name: "shot.png",
+				mimeType: "image/png",
+			},
+		]);
+		await flush(16);
+
+		const turns = events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(turns.pop()).toMatchObject({
+			status: "failed",
+			error: { message: "disk gone" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("reports a prompt cancelled while a quiet resume is still loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(16);
+
+		expect(
+			events.flatMap((event) =>
+				event.kind === "turn" ? [event.turn.status] : [],
+			),
+		).toEqual(["running", "interrupted"]);
+
+		await adapter.dispose();
+	});
+
+	it("keeps a replayed reply in its own turn when a queued prompt is cancelled", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(16);
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "old question" },
+		});
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "old answer" },
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "later question" },
+		});
+		await flush(16);
+
+		const [question, answer] = events.flatMap((event) =>
+			event.kind === "item" ? [event] : [],
+		);
+		expect(
+			events.some(
+				(event) => event.kind === "turn" && event.turn.status === "interrupted",
+			),
+		).toBe(true);
+		expect(answer?.item.kind).toBe("agent_message");
+		expect(answer?.turnId).toBe(question?.turnId);
+
+		await adapter.dispose();
+	});
+
+	it("drops a prompt stopped during a quiet fork", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(60);
+		expect(agent.sent.map((f) => f.method)).toContain("session/fork");
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running", "interrupted"]);
+		await adapter.dispose();
+	});
+
+	it("orders a prompt stopped before resume after the replayed history", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const runtime = createTestRuntime({
+			harnesses: new Map([["acp", () => adapter]]),
+		});
+		try {
+			const { sessionId } = runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "acp",
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1" },
+			});
+			const live = runtime.live.require(sessionId);
+			live.prompt([{ type: "text", text: "stop me" }], crypto.randomUUID());
+			live.cancelTurn();
+			expect(await live.whenStarted()).toBe(true);
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveTimeline(snapshot).map((group) => group.turn?.status),
+			).toEqual(["completed", "completed", "interrupted"]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	it("drops a queued prompt on Stop before resume and accepts the next one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		adapter.cancelTurn();
+		await flush(60);
+		expect(
+			events.filter(
+				(e) =>
+					e.kind === "turn" && !e.revision && e.turn.status === "interrupted",
+			),
+		).toHaveLength(1);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush(40);
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
 		await adapter.dispose();
 	});
 
