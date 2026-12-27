@@ -464,6 +464,7 @@ describe("workspace.create + workspace.delete integration", () => {
 
 		const result = await scenario.host.trpc.workspace.delete.mutate({
 			id: scenario.workspaceId,
+			deleteBranch: true,
 		});
 		expect(result.success).toBe(true);
 		expect(result.worktreeRemoved).toBe(false);
@@ -489,6 +490,10 @@ describe("workspace.create + workspace.delete integration", () => {
 		});
 		expect(result.success).toBe(true);
 		expect(result.worktreeRemoved).toBe(true);
+		expect(result.branchDeleted).toBe(false);
+		expect((await scenario.repo.git.branchLocal()).all).toContain(
+			scenario.branch,
+		);
 		expect(result.warnings).toEqual([]);
 
 		expect(existsSync(scenario.worktreePath)).toBe(false);
@@ -553,6 +558,63 @@ describe("workspace.create + workspace.delete integration", () => {
 			.get();
 		expect(archivedAfter?.archivedAt).not.toBeNull();
 		expect(archivedAfter?.archiveReason).toBe("deleted");
+	});
+
+	test("delete() with deleteBranch also removes the local branch", async () => {
+		const scenario = await createFeatureWorktreeScenario({
+			hostOptions: { apiOverrides: cloudFlows.workspaceDeleteOk() },
+		});
+		dispose = scenario.dispose;
+
+		const result = await scenario.host.trpc.workspace.delete.mutate({
+			id: scenario.featureWorkspaceId,
+			deleteBranch: true,
+		});
+		expect(result.success).toBe(true);
+		expect(result.branchDeleted).toBe(true);
+		expect(result.warnings).toEqual([]);
+
+		const branches = await scenario.repo.git.branchLocal();
+		expect(branches.all).not.toContain(scenario.branch);
+	});
+
+	test("a repeated delete cannot remove a reused branch", async () => {
+		const scenario = await createFeatureWorktreeScenario();
+		dispose = scenario.dispose;
+		const remove = () =>
+			scenario.host.trpc.workspace.delete.mutate({
+				id: scenario.featureWorkspaceId,
+				deleteBranch: true,
+			});
+		await remove();
+		await scenario.repo.git.raw(["branch", scenario.branch]);
+		await expect(remove()).rejects.toMatchObject({
+			data: { code: "CONFLICT" },
+		});
+		expect((await scenario.repo.git.branchLocal()).all).toContain(
+			scenario.branch,
+		);
+	});
+
+	test("delete() leaves the former branch of a detached worktree alone", async () => {
+		const scenario = await createFeatureWorktreeScenario();
+		dispose = scenario.dispose;
+		await scenario.repo.git.raw([
+			"-C",
+			scenario.worktreePath,
+			"checkout",
+			"--detach",
+		]);
+		const result = await scenario.host.trpc.workspace.delete.mutate({
+			id: scenario.featureWorkspaceId,
+			deleteBranch: true,
+		});
+		expect(result.worktreeRemoved).toBe(true);
+		expect(result.branchDeleted).toBe(false);
+		expect(result.warnings.join(" ")).toContain(scenario.branch);
+		expect((await scenario.repo.git.branchLocal()).all).toContain(
+			scenario.branch,
+		);
 	});
 
 	test("delete() requires authentication", async () => {

@@ -75,7 +75,12 @@ export const cleanupGitOps = {
 		worktreePath: string;
 		gitEnv: GitTaskEnv;
 		force?: boolean;
-	}): Promise<{ stillRegistered: boolean; removeError?: string }> {
+		expectedBranch?: string;
+	}): Promise<{
+		stillRegistered: boolean;
+		removeError?: string;
+		branchHead?: string;
+	}> {
 		// Generous timeout: removal recursively deletes the worktree
 		// directory, which can take a while for large trees (node_modules
 		// etc.).
@@ -87,6 +92,7 @@ export const cleanupGitOps = {
 	deleteLocalBranch(input: {
 		repoPath: string;
 		branch: string;
+		expectedHead: string;
 		gitEnv: GitTaskEnv;
 	}): Promise<{ deleted: boolean }> {
 		return getHostWorkerPool().run(gitDeleteBranchTask, input);
