@@ -69,7 +69,7 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 			}
 			for (const { from, to } of renames) {
 				if (
-					entry.isDirectory() &&
+					(entry.isDirectory() || entry.isSymbolicLink()) &&
 					(!args.repairOnly || hasPendingMoves) &&
 					name.startsWith(`${from}-`)
 				) {
@@ -111,6 +111,16 @@ function moveProject(
 		current?.isSymbolicLink() && fs.readlinkSync(newPath) === oldName;
 	if (!old && linked) {
 		fs.unlinkSync(newPath);
+		return true;
+	}
+
+	if (
+		!repairOnly &&
+		!current &&
+		old?.isSymbolicLink() &&
+		fs.statSync(oldPath, { throwIfNoEntry: false })?.isDirectory()
+	) {
+		fs.symlinkSync(fs.readlinkSync(oldPath), newPath, "dir");
 		return true;
 	}
 

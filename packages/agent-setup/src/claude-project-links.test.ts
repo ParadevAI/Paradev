@@ -90,6 +90,28 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		expect(readdirSync(storage).sort()).toEqual([oldName, newName].sort());
 	});
 
+	it("keeps an external project accessible without moving its contents", () => {
+		const target = path.join(root, "history");
+		mkdirSync(target);
+		writeFileSync(path.join(target, "session.jsonl"), "history");
+		const oldPath = path.join(
+			projectsDir,
+			claudeProjectDirName(`${legacyHomeDir}/sessions/external`),
+		);
+		const current = path.join(
+			projectsDir,
+			claudeProjectDirName(`${homeDir}/sessions/external`),
+		);
+		symlinkSync("../history", oldPath, "dir");
+
+		expect(move()).toBe(1);
+		expect(readlinkSync(oldPath)).toBe("../history");
+		expect(readFileSync(path.join(current, "session.jsonl"), "utf8")).toBe(
+			"history",
+		);
+		expect(move(true)).toBe(0);
+	});
+
 	it("leaves a project that already exists under the new name", () => {
 		addProject(`${legacyHomeDir}/worktrees/app/main`);
 		const current = addProject(`${homeDir}/worktrees/app/main`);
