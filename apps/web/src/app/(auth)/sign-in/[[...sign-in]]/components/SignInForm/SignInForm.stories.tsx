@@ -196,3 +196,25 @@ export const SignInFailed: Story = {
 		).toBe(top);
 	},
 };
+
+export const DevOAuthContinuation: Story = {
+	beforeEach: () => {
+		mocked(authClient.signIn.email).mockResolvedValueOnce({
+			data: { redirect: true, url: "#consent" },
+			error: null,
+		} as never);
+		return () => window.localStorage.removeItem("superset-last-auth-method");
+	},
+	play: async ({ canvasElement }) => {
+		const initialUrl = window.location.href;
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: /Sign in as Local Admin/,
+			}),
+		);
+		await expect(authClient.signIn.email).toHaveBeenCalledWith(
+			expect.objectContaining({ callbackURL: "https://app.paradev.example" }),
+		);
+		await expect(window.location.href).toBe(initialUrl);
+	},
+};

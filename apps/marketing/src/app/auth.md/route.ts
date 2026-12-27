@@ -64,7 +64,7 @@ The response contains your \`client_id\`. Public clients (no secret) with PKCE a
 Send the user to the authorization endpoint to claim the registration. This is the human-approval step:
 
 \`\`\`
-GET ${MCP_AUTH_URL}/api/auth/oauth2/authorize?client_id=...&response_type=code&redirect_uri=...&scope=openid+profile+email+offline_access&code_challenge=...&code_challenge_method=S256
+GET ${MCP_AUTH_URL}/api/auth/oauth2/authorize?client_id=...&response_type=code&redirect_uri=...&scope=openid+profile+email+offline_access&code_challenge=...&code_challenge_method=S256&resource=${encodeURIComponent(MCP_SERVER_URL)}
 \`\`\`
 
 After consent, exchange the returned code at the token endpoint:
@@ -73,7 +73,7 @@ After consent, exchange the returned code at the token endpoint:
 POST ${MCP_AUTH_URL}/api/auth/oauth2/token
 Content-Type: application/x-www-form-urlencoded
 
-grant_type=authorization_code&code=...&redirect_uri=...&client_id=...&code_verifier=...
+grant_type=authorization_code&code=...&redirect_uri=...&client_id=...&code_verifier=...&resource=${encodeURIComponent(MCP_SERVER_URL)}
 \`\`\`
 
 The response is a standard OAuth envelope: \`access_token\`, \`token_type\`, \`expires_in\`, and (with \`offline_access\`) a \`refresh_token\`.
