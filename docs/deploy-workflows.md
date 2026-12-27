@@ -41,6 +41,14 @@ Dispatching a workflow within a second of `gh workflow enable` produced a run st
 zero jobs. It could not be cancelled, force-cancelled or deleted. Wait about 20 seconds after
 enabling before you dispatch.
 
+## Preview database lifetime
+
+Each preview deployment sets the Neon database to expire in seven days.
+Pushing a commit before expiration renews the same database. After expiration,
+the next push creates a fresh database and deploys the preview again. Opening
+the preview does not extend its lifetime. Closing the PR still triggers
+immediate cleanup.
+
 ## Previews with shared browser cookies
 
 Add the `domain-preview` PR label before pushing an update to deploy these
