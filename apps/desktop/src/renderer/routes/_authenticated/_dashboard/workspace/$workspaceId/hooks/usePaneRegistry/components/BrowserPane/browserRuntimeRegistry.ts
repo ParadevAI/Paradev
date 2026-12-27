@@ -187,6 +187,7 @@ type BrowserIpcClient = Pick<
 
 export class BrowserRuntimeRegistryImpl {
 	private entries = new Map<string, RegistryEntry>();
+	private workspaceListeners = new Set<() => void>();
 	private listenersByPaneId = new Map<string, Set<() => void>>();
 	private foundInPageListenersByPaneId = new Map<
 		string,
@@ -863,6 +864,7 @@ export class BrowserRuntimeRegistryImpl {
 		entry.onPersist = onPersist;
 		entry.lastUsedAt = this.stamp();
 		this.entries.set(paneId, entry);
+		this.notifyWorkspaceListeners();
 		root.appendChild(entry.snapshot);
 		root.appendChild(entry.overlay);
 		this.scheduleHiddenEviction();
@@ -888,6 +890,7 @@ export class BrowserRuntimeRegistryImpl {
 		// pane scoping addresses it under the new workspace, not the old one.
 		if (entry.workspaceId !== workspaceId) {
 			entry.workspaceId = workspaceId;
+			this.notifyWorkspaceListeners();
 			if (entry.webContentsId != null) {
 				this.ipc.browser.register
 					.mutate({
@@ -999,6 +1002,27 @@ export class BrowserRuntimeRegistryImpl {
 		}
 	}
 
+	onWorkspaceChange(listener: () => void): () => void {
+		this.workspaceListeners.add(listener);
+		return () => this.workspaceListeners.delete(listener);
+	}
+
+	private notifyWorkspaceListeners(): void {
+		for (const listener of this.workspaceListeners) listener();
+	}
+
+	workspaceIds(): Set<string> {
+		return new Set(
+			Array.from(this.entries.values(), (entry) => entry.workspaceId),
+		);
+	}
+
+	destroyWorkspace(workspaceId: string): void {
+		for (const [paneId, entry] of this.entries) {
+			if (entry.workspaceId === workspaceId) this.destroy(paneId);
+		}
+	}
+
 	getWorkspaceId(paneId: string): string | null {
 		return this.entries.get(paneId)?.workspaceId ?? null;
 	}
@@ -1017,6 +1041,7 @@ export class BrowserRuntimeRegistryImpl {
 		entry.snapshot.remove();
 		entry.overlay.remove();
 		this.entries.delete(paneId);
+		this.notifyWorkspaceListeners();
 		if (this.focusedPaneId === paneId) this.focusedPaneId = null;
 		this.listenersByPaneId.delete(paneId);
 		this.foundInPageListenersByPaneId.delete(paneId);
