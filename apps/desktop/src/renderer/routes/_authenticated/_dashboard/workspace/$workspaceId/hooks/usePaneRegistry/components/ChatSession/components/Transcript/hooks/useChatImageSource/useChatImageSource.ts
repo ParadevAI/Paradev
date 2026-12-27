@@ -79,7 +79,10 @@ export function useChatImageSource(
 		if (!blob) return;
 		const url = URL.createObjectURL(blob);
 		setShown({ blob, url });
-		return () => URL.revokeObjectURL(url);
+		return () => {
+			URL.revokeObjectURL(url);
+			setShown(undefined);
+		};
 	}, [blob]);
 
 	if (!workspaceId || !image) return { status: "error" };
