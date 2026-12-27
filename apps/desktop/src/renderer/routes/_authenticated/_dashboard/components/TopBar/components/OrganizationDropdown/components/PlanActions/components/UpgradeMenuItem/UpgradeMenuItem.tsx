@@ -36,6 +36,11 @@ export function UpgradeMenuItem({
 		);
 	}
 
+	const showTeam =
+		tier === "pro" &&
+		current >= 0 &&
+		catalog?.[current + 1]?.family === "team" &&
+		provider === "autumn";
 	const content = (
 		<>
 			<HiOutlineArrowUpCircle />
@@ -57,7 +62,12 @@ export function UpgradeMenuItem({
 	}
 	return (
 		<DropdownMenuItem asChild>
-			<Link to="/settings/billing/plans">{content}</Link>
+			<Link
+				to="/settings/billing/plans"
+				search={showTeam ? { highlight: "team" } : undefined}
+			>
+				{content}
+			</Link>
 		</DropdownMenuItem>
 	);
 }

@@ -78,6 +78,7 @@ interface WorkspaceCreateDefaultsState {
 	cloudChoices: Record<string, CloudCreateChoice>;
 	/** User closed the sample-prompt suggestions on the create surface. */
 	samplePromptsDismissed: boolean;
+	cloudShortcutDismissed: boolean;
 
 	setLastProjectId: (projectId: string | null) => void;
 	setLastProjectChoice: (
@@ -97,6 +98,7 @@ interface WorkspaceCreateDefaultsState {
 		patch: Partial<Omit<CloudCreateChoice, "usedAt">>,
 	) => void;
 	setSamplePromptsDismissed: (dismissed: boolean) => void;
+	setCloudShortcutDismissed: (dismissed: boolean) => void;
 }
 
 export const useWorkspaceCreateDefaultsStore =
@@ -111,6 +113,7 @@ export const useWorkspaceCreateDefaultsStore =
 					checkout: "worktree",
 					cloudChoices: {},
 					samplePromptsDismissed: false,
+					cloudShortcutDismissed: false,
 
 					setLastProjectId: (projectId) => set({ lastProjectId: projectId }),
 
@@ -157,6 +160,8 @@ export const useWorkspaceCreateDefaultsStore =
 
 					setSamplePromptsDismissed: (dismissed) =>
 						set({ samplePromptsDismissed: dismissed }),
+					setCloudShortcutDismissed: (dismissed) =>
+						set({ cloudShortcutDismissed: dismissed }),
 				}),
 				{
 					name: "v2-workspace-create-defaults",

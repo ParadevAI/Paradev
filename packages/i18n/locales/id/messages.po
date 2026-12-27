@@ -1451,6 +1451,9 @@ msgstr "{pending} dari {total} check berjalan"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {# orang}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Sisa kuota Cloud paket Pro {percent}"
+
 msgid "{percent} used"
 msgstr "{percent} terpakai"
 
@@ -5295,6 +5298,9 @@ msgstr "Sandbox cloud"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Pengaturan cloud belum selesai, jadi prompt Anda tidak dikirim. Prompt masih ada di kolom penulisan."
 
+msgid "Cloud shortcut hidden"
+msgstr "Pintasan Cloud disembunyikan"
+
 msgid "Cloud usage"
 msgstr "Penggunaan cloud"
 
@@ -5625,6 +5631,9 @@ msgstr "Bandingkan Paradev dengan Cursor, Claude Code, Codex, Windsurf, Devin, G
 
 msgid "Compare plans"
 msgstr "Bandingkan paket"
+
+msgid "Compare Team"
+msgstr "Bandingkan Team"
 
 msgid "Compared against the default style"
 msgstr "Dibandingkan dengan gaya bawaan"
@@ -10744,6 +10753,9 @@ msgstr "Sembunyikan yang terselesaikan ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Sembunyikan komentar yang terselesaikan"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Sembunyikan pintasan Jalankan di Cloud"
 
 msgid "Hide terminal"
 msgstr "Sembunyikan terminal"
@@ -16958,6 +16970,12 @@ msgstr "Pro dan Enterprise. Pemicu Microsoft Teams memerlukan Enterprise. Jika A
 msgid "Pro Features"
 msgstr "Fitur Pro"
 
+msgid "Pro plan"
+msgstr "Paket Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Kuota Cloud paket Pro sudah habis."
+
 msgid "Process"
 msgstr "Proses"
 
@@ -18948,6 +18966,9 @@ msgstr "Riwayat eksekusi"
 
 msgid "Run History"
 msgstr "Riwayat eksekusi"
+
+msgid "Run in Cloud"
+msgstr "Jalankan di cloud"
 
 msgid "Run in Workspace"
 msgstr "Jalankan di Workspace"
@@ -21877,6 +21898,9 @@ msgstr "Kolaborasi tim"
 msgid "Team Collaboration"
 msgstr "Kolaborasi Tim"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team mencakup {gbHours} GB-jam per pengguna setiap bulan."
+
 msgid "Team members"
 msgstr "Anggota tim"
 
@@ -21885,6 +21909,12 @@ msgstr "Tim tidak ditemukan di organisasi ini"
 
 msgid "Team settings"
 msgstr "Pengaturan tim"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team mendukung hingga {count} lingkungan per pengguna."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team mendukung hingga {count} lingkungan."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Rekan tim menyematkan masukan tepat di bagian halaman yang mereka maksud."

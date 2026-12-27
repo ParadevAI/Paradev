@@ -1451,6 +1451,9 @@ msgstr "{pending} z {total} kontroli w toku"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Pozostało {percent} limitu Cloud w planie Pro"
+
 msgid "{percent} used"
 msgstr "Wykorzystano {percent}"
 
@@ -5295,6 +5298,9 @@ msgstr "Piaskownice w chmurze"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Konfiguracja chmury nie jest ukończona, więc prompt nie został wysłany. Nadal jest w polu wpisywania."
 
+msgid "Cloud shortcut hidden"
+msgstr "Ukryto skrót do chmury"
+
 msgid "Cloud usage"
 msgstr "Użycie chmury"
 
@@ -5625,6 +5631,9 @@ msgstr "Porównaj Paradev z Cursor, Claude Code, Codex, Windsurf, Devin, GitHub 
 
 msgid "Compare plans"
 msgstr "Porównaj plany"
+
+msgid "Compare Team"
+msgstr "Porównaj plan Team"
 
 msgid "Compared against the default style"
 msgstr "Porównane ze stylem domyślnym"
@@ -10744,6 +10753,9 @@ msgstr "Ukryj rozwiązane ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Ukryj rozwiązane komentarze"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Ukryj skrót Uruchom w chmurze"
 
 msgid "Hide terminal"
 msgstr "Ukryj terminal"
@@ -16958,6 +16970,12 @@ msgstr "Pro i Enterprise. Wyzwalacze Microsoft Teams wymagają Enterprise. Po pr
 msgid "Pro Features"
 msgstr "Funkcje Pro"
 
+msgid "Pro plan"
+msgstr "Plan Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Limit Cloud w planie Pro został wyczerpany."
+
 msgid "Process"
 msgstr "Proces"
 
@@ -18948,6 +18966,9 @@ msgstr "Historia uruchomień"
 
 msgid "Run History"
 msgstr "Historia uruchomień"
+
+msgid "Run in Cloud"
+msgstr "Uruchom w chmurze"
 
 msgid "Run in Workspace"
 msgstr "Uruchom w obszarze roboczym"
@@ -21877,6 +21898,9 @@ msgstr "Współpraca zespołowa"
 msgid "Team Collaboration"
 msgstr "Współpraca zespołowa"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Plan Team obejmuje {gbHours} GB-godz. miesięcznie na stanowisko."
+
 msgid "Team members"
 msgstr "Członkowie zespołu"
 
@@ -21885,6 +21909,12 @@ msgstr "Nie znaleziono zespołu w tej organizacji"
 
 msgid "Team settings"
 msgstr "Ustawienia zespołu"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Plan Team obsługuje do {count} środowisk na stanowisko."
+
+msgid "Team supports up to {count} environments."
+msgstr "Maksymalna liczba środowisk w planie Team to {count}."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Członkowie zespołu przypinają uwagi dokładnie tam, gdzie chodzi im na stronie."

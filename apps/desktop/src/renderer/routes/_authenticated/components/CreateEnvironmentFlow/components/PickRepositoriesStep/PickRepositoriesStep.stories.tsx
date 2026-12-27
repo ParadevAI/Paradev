@@ -1,6 +1,7 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Dialog, DialogContent } from "@superset/ui/dialog";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import { TeamComparison } from "renderer/routes/_authenticated/components/CloudTeamOffer/components/TeamComparison";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PickRepositoriesStep } from "./PickRepositoriesStep";
 
@@ -144,5 +145,31 @@ export const PlanExcludesEnvironments: Story = {
 		await expectVisible("Not included in your plan");
 		await userEvent.click(dialog().getByRole("button", { name: "Upgrade" }));
 		await expect(args.onUpgrade).toHaveBeenCalled();
+	},
+};
+
+export const ProEnvironmentLimit: Story = {
+	args: { reachedLimit: 2 },
+	render: (args) => (
+		<PickRepositoriesStep
+			{...args}
+			limitOffer={
+				<TeamComparison
+					benefit={{ kind: "environments", count: 5 }}
+					onCompare={args.onUpgrade}
+				/>
+			}
+		/>
+	),
+	play: async ({ args }) => {
+		await expectVisible("Team supports up to 5 environments.");
+		await expect(
+			dialog().getByRole("button", { name: "Manage environments" }),
+		).toBeVisible();
+		await userEvent.click(
+			dialog().getByRole("button", { name: "Compare plans" }),
+		);
+		await expect(args.onUpgrade).toHaveBeenCalledOnce();
+		await expect(args.onSave).not.toHaveBeenCalled();
 	},
 };

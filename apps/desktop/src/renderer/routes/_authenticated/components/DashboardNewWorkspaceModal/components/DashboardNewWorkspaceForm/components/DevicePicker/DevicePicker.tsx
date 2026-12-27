@@ -16,6 +16,7 @@ import {
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
+import { LuLaptop } from "react-icons/lu";
 import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
@@ -45,20 +46,7 @@ interface DevicePickerProps {
 	disabled?: boolean;
 	/** False on surfaces that can only launch on a host. */
 	offersCloud?: boolean;
-}
-
-function getSelectedIcon(
-	hostId: string | null,
-	machineId: string | null,
-	className: string,
-) {
-	if (hostId === CLOUD_HOST_ID) {
-		return <CloudGlyph className={className} />;
-	}
-	if (hostId === null || hostId === machineId) {
-		return <HiOutlineComputerDesktop className={className} />;
-	}
-	return <HiOutlineServer className={className} />;
+	workspaceCloudAccess?: "checking" | "locked" | "available" | "error";
 }
 
 export function DevicePicker({
@@ -68,6 +56,7 @@ export function DevicePicker({
 	showLocalOnlineState = false,
 	disabled,
 	offersCloud = true,
+	workspaceCloudAccess,
 }: DevicePickerProps) {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
@@ -75,31 +64,47 @@ export function DevicePicker({
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
 	const isLocal = hostId === null || hostId === machineId;
-	const selectedLabel =
-		hostId === CLOUD_HOST_ID
-			? t({
-					message: "Cloud",
-				})
-			: isLocal
-				? (currentDeviceName ??
-					t({
-						message: "Local Device",
-					}))
-				: (otherHosts.find((host) => host.id === hostId)?.name ??
-					t({
-						message: "Unknown Host",
-					}));
+	const workspace = workspaceCloudAccess !== undefined;
+	const LocalIcon = workspace ? LuLaptop : HiOutlineComputerDesktop;
+	const localLabel = workspace
+		? navigator.platform.toLowerCase().includes("mac")
+			? t({ message: "This Mac" })
+			: t({ message: "This device" })
+		: t({ message: "Local Device" });
+	const localTrigger = workspace
+		? localLabel
+		: (currentDeviceName ?? localLabel);
+	const isCloud = hostId === CLOUD_HOST_ID;
+	const SelectedIcon = isCloud
+		? CloudGlyph
+		: isLocal
+			? LocalIcon
+			: HiOutlineServer;
+	const selectedLabel = isCloud
+		? t({ message: "Cloud" })
+		: isLocal
+			? localTrigger
+			: (otherHosts.find((host) => host.id === hostId)?.name ??
+				t({ message: "Unknown Host" }));
 	// For direct (local) use the app itself is the host, so it's tautologically
 	// online and gets no indicator. Relay-dispatched contexts opt into showing
 	// the local device's relay connectivity instead.
 	const localOnline = showLocalOnlineState ? localHostIsOnline : null;
-	const isCloud = hostId === CLOUD_HOST_ID;
 	const selectedOnline = isLocal
 		? localOnline
 		: isCloud
 			? null
 			: (otherHosts.find((host) => host.id === hostId)?.isOnline ?? false);
 
+	const cloudOption = offersCloud && (
+		<CloudDeviceOption
+			workspace={workspace}
+			locked={workspaceCloudAccess === "locked"}
+			disabled={workspaceCloudAccess === "checking"}
+			onSelect={() => onSelectHostId(CLOUD_HOST_ID)}
+			selected={isCloud}
+		/>
+	);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild disabled={disabled}>
@@ -108,13 +113,11 @@ export function DevicePicker({
 					aria-label={t({
 						message: `Device: ${selectedLabel}`,
 					})}
-					title={selectedLabel}
+					title={isLocal ? (currentDeviceName ?? selectedLabel) : selectedLabel}
 				>
-					{getSelectedIcon(
-						hostId,
-						machineId,
-						isNewPage ? "size-3.5 shrink-0" : "size-4 shrink-0",
-					)}
+					<SelectedIcon
+						className={isNewPage ? "size-3.5 shrink-0" : "size-4 shrink-0"}
+					/>
 					<span className="truncate">{selectedLabel}</span>
 					{selectedOnline !== null && <OnlineDot online={selectedOnline} />}
 					<PickerChevron />
@@ -122,23 +125,16 @@ export function DevicePicker({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				align="start"
-				className={cn("w-72", FORM_PICKER_MENU_CLASS)}
+				className={cn(workspace ? "w-52" : "w-72", FORM_PICKER_MENU_CLASS)}
 			>
+				{workspace && cloudOption}
 				<DropdownMenuItem onSelect={() => onSelectHostId(machineId)}>
-					<HiOutlineComputerDesktop className="size-4" />
-					<span className="flex-1">
-						<Trans>Local Device</Trans>
-					</span>
+					<LocalIcon className="size-4" />
+					<span className="flex-1">{localLabel}</span>
 					{localOnline !== null && <OnlineDot online={localOnline} />}
 					{isLocal && <HiCheck className="size-4" />}
 				</DropdownMenuItem>
-				{offersCloud && (
-					<CloudDeviceOption
-						locked={false}
-						onSelect={() => onSelectHostId(CLOUD_HOST_ID)}
-						selected={isCloud}
-					/>
-				)}
+				{!workspace && cloudOption}
 				{otherHosts.length > 0 && (
 					<>
 						<DropdownMenuSeparator />

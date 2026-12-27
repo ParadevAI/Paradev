@@ -1451,6 +1451,9 @@ msgstr "{pending} of {total} checks running"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# person} other {# people}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "{percent} of Pro’s Cloud allowance left"
+
 msgid "{percent} used"
 msgstr "{percent} used"
 
@@ -5295,6 +5298,9 @@ msgstr "Cloud sandboxes"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 
+msgid "Cloud shortcut hidden"
+msgstr "Cloud shortcut hidden"
+
 msgid "Cloud usage"
 msgstr "Cloud usage"
 
@@ -5625,6 +5631,9 @@ msgstr "Compare Paradev with Cursor, Claude Code, Codex, Windsurf, Devin, GitHub
 
 msgid "Compare plans"
 msgstr "Compare plans"
+
+msgid "Compare Team"
+msgstr "Compare Team"
 
 msgid "Compared against the default style"
 msgstr "Compared against the default style"
@@ -10744,6 +10753,9 @@ msgstr "Hide resolved ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Hide resolved comments"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Hide Run in Cloud shortcut"
 
 msgid "Hide terminal"
 msgstr "Hide terminal"
@@ -16958,6 +16970,12 @@ msgstr "Pro and Enterprise. Microsoft Teams triggers need Enterprise. If you dow
 msgid "Pro Features"
 msgstr "Pro Features"
 
+msgid "Pro plan"
+msgstr "Pro plan"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Pro’s Cloud allowance is used up."
+
 msgid "Process"
 msgstr "Process"
 
@@ -18948,6 +18966,9 @@ msgstr "Run history"
 
 msgid "Run History"
 msgstr "Run History"
+
+msgid "Run in Cloud"
+msgstr "Run in Cloud"
 
 msgid "Run in Workspace"
 msgstr "Run in Workspace"
@@ -21877,6 +21898,9 @@ msgstr "Team collaboration"
 msgid "Team Collaboration"
 msgstr "Team Collaboration"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team includes {gbHours} GB-hours per seat each month."
+
 msgid "Team members"
 msgstr "Team members"
 
@@ -21885,6 +21909,12 @@ msgstr "Team not found in this organization"
 
 msgid "Team settings"
 msgstr "Team settings"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team supports up to {count} environments per seat."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team supports up to {count} environments."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Teammates pin feedback to the exact part of the page they mean."

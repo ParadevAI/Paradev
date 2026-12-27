@@ -1451,6 +1451,9 @@ msgstr "{pending} из {total} проверок выполняется"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# человек} few {# человека} many {# человек} other {# человека}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Осталось {percent} лимита Cloud на тарифе Pro"
+
 msgid "{percent} used"
 msgstr "Использовано {percent}"
 
@@ -5295,6 +5298,9 @@ msgstr "Облачные песочницы"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Настройка облака не завершена, поэтому промпт не отправлен. Он остался в поле ввода."
 
+msgid "Cloud shortcut hidden"
+msgstr "Кнопка запуска в облаке скрыта"
+
 msgid "Cloud usage"
 msgstr "Использование облака"
 
@@ -5625,6 +5631,9 @@ msgstr "Сравните Paradev с Cursor, Claude Code, Codex, Windsurf, Devin,
 
 msgid "Compare plans"
 msgstr "Сравнить тарифы"
+
+msgid "Compare Team"
+msgstr "Сравнить с Team"
 
 msgid "Compared against the default style"
 msgstr "Сравнили со стилем по умолчанию"
@@ -10744,6 +10753,9 @@ msgstr "Скрыть закрытые ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Скрыть решённые комментарии"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Скрыть кнопку «Запустить в облаке»"
 
 msgid "Hide terminal"
 msgstr "Скрыть терминал"
@@ -16958,6 +16970,12 @@ msgstr "Pro и Enterprise. Для триггеров Microsoft Teams нужен 
 msgid "Pro Features"
 msgstr "Возможности Pro"
 
+msgid "Pro plan"
+msgstr "Тариф Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Лимит Cloud на тарифе Pro исчерпан."
+
 msgid "Process"
 msgstr "Процесс"
 
@@ -18948,6 +18966,9 @@ msgstr "История запусков"
 
 msgid "Run History"
 msgstr "История запусков"
+
+msgid "Run in Cloud"
+msgstr "Запустить в облаке"
 
 msgid "Run in Workspace"
 msgstr "Запустить в рабочей области"
@@ -21877,6 +21898,9 @@ msgstr "Совместная работа команды"
 msgid "Team Collaboration"
 msgstr "Совместная работа"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "В Team на каждое место выделяется {gbHours} ГБ·ч в месяц."
+
 msgid "Team members"
 msgstr "Участники команды"
 
@@ -21885,6 +21909,12 @@ msgstr "Команда не найдена в этой организации"
 
 msgid "Team settings"
 msgstr "Настройки команды"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "В Team на каждое место доступно до {count} окружений."
+
+msgid "Team supports up to {count} environments."
+msgstr "Максимальное число окружений в Team — {count}."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Коллеги прикрепляют отзыв точно к той части страницы, о которой говорят."

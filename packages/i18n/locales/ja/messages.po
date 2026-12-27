@@ -1451,6 +1451,9 @@ msgstr "{total}件中{pending}件のチェックが実行中"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {# 人}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Pro プランの Cloud 利用枠は残り {percent} です"
+
 msgid "{percent} used"
 msgstr "{percent} 使用済み"
 
@@ -5295,6 +5298,9 @@ msgstr "クラウドサンドボックス"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "クラウドの設定が完了していないため、プロンプトは送信されませんでした。プロンプトは入力欄に残っています。"
 
+msgid "Cloud shortcut hidden"
+msgstr "クラウドのショートカットを非表示にしました"
+
 msgid "Cloud usage"
 msgstr "クラウド使用量"
 
@@ -5625,6 +5631,9 @@ msgstr "ParadevをCursor、Claude Code、Codex、Windsurf、Devin、GitHub Copil
 
 msgid "Compare plans"
 msgstr "プランを比較"
+
+msgid "Compare Team"
+msgstr "Team と比較"
 
 msgid "Compared against the default style"
 msgstr "デフォルトスタイルと比較"
@@ -10744,6 +10753,9 @@ msgstr "解決済みを非表示 ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "解決済みのコメントを非表示"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "「クラウドで実行」のショートカットを非表示にする"
 
 msgid "Hide terminal"
 msgstr "ターミナルを隠す"
@@ -16958,6 +16970,12 @@ msgstr "ProとEnterpriseです。Microsoft TeamsトリガーにはEnterpriseが�
 msgid "Pro Features"
 msgstr "Pro機能"
 
+msgid "Pro plan"
+msgstr "Pro プラン"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Pro プランの Cloud 利用枠を使い切りました。"
+
 msgid "Process"
 msgstr "プロセス"
 
@@ -18948,6 +18966,9 @@ msgstr "実行履歴"
 
 msgid "Run History"
 msgstr "実行履歴"
+
+msgid "Run in Cloud"
+msgstr "クラウドで実行"
 
 msgid "Run in Workspace"
 msgstr "ワークスペースで実行"
@@ -21877,6 +21898,9 @@ msgstr "チームでのコラボレーション"
 msgid "Team Collaboration"
 msgstr "チームコラボレーション"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team では 1 シートあたり毎月 {gbHours} GB 時間を利用できます。"
+
 msgid "Team members"
 msgstr "チームメンバー"
 
@@ -21885,6 +21909,12 @@ msgstr "この組織にチームが見つかりません"
 
 msgid "Team settings"
 msgstr "チーム設定"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team では 1 シートあたり最大 {count} 個の環境を作成できます。"
+
+msgid "Team supports up to {count} environments."
+msgstr "Team では最大 {count} 個の環境を作成できます。"
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "チームメイトは、指したい箇所に直接フィードバックをピン留めします。"

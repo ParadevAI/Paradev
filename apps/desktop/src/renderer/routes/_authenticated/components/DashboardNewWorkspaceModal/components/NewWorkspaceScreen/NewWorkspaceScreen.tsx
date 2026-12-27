@@ -13,7 +13,6 @@ import { startableCloudEnvironments } from "@superset/shared/cloud-environments"
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
-import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
@@ -32,6 +31,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
+import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { usePresetChoice } from "renderer/hooks/usePresetChoice";
@@ -55,6 +55,10 @@ import {
 	CloudOnboardingModal,
 	type CloudOnboardingScreen,
 } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
+import {
+	TeamComparison,
+	useCloudTeamOffer,
+} from "renderer/routes/_authenticated/components/CloudTeamOffer";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
@@ -95,6 +99,7 @@ import {
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
 import { CloudSetupHint } from "./components/CloudSetupHint";
+import { CloudShortcutPill } from "./components/CloudShortcutPill";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
@@ -106,6 +111,8 @@ import { useLaunchSelection } from "./hooks/useLaunchSelection";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
+import { useWorkspaceSubmitShortcut } from "./hooks/useWorkspaceSubmitShortcut";
+import { cloudEntryState } from "./utils/cloudEntryState";
 import {
 	isLaunchTraitOption,
 	LAUNCH_EFFORT_OPTION_ID,
@@ -188,31 +195,21 @@ export function NewWorkspaceScreen({
 	const dropFirstTask = useCallback(() => {
 		if (ownFirstTask) clearFirstTask(ownFirstTask);
 	}, [ownFirstTask, clearFirstTask]);
-	const handleSelectHostId = useCallback(
-		(next: string | null) => {
-			if (next !== CLOUD_HOST_ID) dropFirstTask();
-			setLastHostId(next);
-		},
-		[setLastHostId, dropFirstTask],
-	);
+	const availability = cloudTrpc.cloudWorkspace.available.useQuery(undefined, {
+		enabled: isOpen && !!activeOrganizationId,
+	});
+	const currentPlan = useCurrentPlan();
+	const cloudAccess = cloudEntryState({
+		plan: currentPlan.isReady ? currentPlan.plan : undefined,
+		available: availability.data?.available,
+		failed: availability.isError || currentPlan.loadFailed,
+	});
+	const cloudLocked = cloudAccess === "locked";
 	const hostId = resolveLaunchHost({
 		intentHostId:
 			preSelectedHostId ?? (firstTaskFromOnboarding ? CLOUD_HOST_ID : null),
 		savedHostId: lastHostId,
 		machineId,
-	});
-	const clearHostIntent = useCallback(() => {
-		void navigate({
-			to: "/new-workspace",
-			search: (prev) => ({ ...prev, host: undefined }),
-			replace: true,
-		});
-	}, [navigate]);
-	useConsumeHostIntent({
-		isOpen,
-		intentHostId: preSelectedHostId,
-		saveHost: handleSelectHostId,
-		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
 	const setLastProjectChoice = useWorkspaceCreateDefaultsStore(
@@ -226,6 +223,12 @@ export function NewWorkspaceScreen({
 	);
 	const setCloudChoice = useWorkspaceCreateDefaultsStore(
 		(state) => state.setCloudChoice,
+	);
+	const cloudShortcutDismissed = useWorkspaceCreateDefaultsStore(
+		(state) => state.cloudShortcutDismissed,
+	);
+	const setCloudShortcutDismissed = useWorkspaceCreateDefaultsStore(
+		(state) => state.setCloudShortcutDismissed,
 	);
 	const samplePromptsDismissed = useWorkspaceCreateDefaultsStore(
 		(state) => state.samplePromptsDismissed,
@@ -394,6 +397,74 @@ export function NewWorkspaceScreen({
 		selectedProject?.githubOwner && selectedProject.githubRepoName
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
+	const retryCloudAccess = useCallback(() => {
+		void availability.refetch();
+		void currentPlan.retry();
+		if (isCloudHost) void environmentsQuery.refetch();
+		toast.error(
+			t({
+				message:
+					"Could not check your plan. Check your connection and try again.",
+			}),
+		);
+	}, [
+		availability.refetch,
+		currentPlan.retry,
+		environmentsQuery.refetch,
+		isCloudHost,
+		t,
+	]);
+	const saveHost = useCallback(
+		(next: string | null) => {
+			if (next === CLOUD_HOST_ID) {
+				if (cloudAccess === "checking") return;
+				if (cloudAccess === "error") {
+					retryCloudAccess();
+					return;
+				}
+				if (cloudAccess === "locked") {
+					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					return;
+				}
+				if (
+					!isCloudHost &&
+					!draft.selectedProjectId &&
+					projectId &&
+					projectRepositoryFullName
+				) {
+					selectProject(projectId, projectRepositoryFullName);
+				}
+			} else {
+				dropFirstTask();
+			}
+			setLastHostId(next);
+		},
+		[
+			setLastHostId,
+			isCloudHost,
+			draft.selectedProjectId,
+			projectId,
+			projectRepositoryFullName,
+			selectProject,
+			dropFirstTask,
+			cloudAccess,
+			retryCloudAccess,
+		],
+	);
+	const clearHostIntent = useCallback(() => {
+		void navigate({
+			to: "/new-workspace",
+			search: (prev) => ({ ...prev, host: undefined }),
+			replace: true,
+		});
+	}, [navigate]);
+	const handleSelectHostId = useConsumeHostIntent({
+		isOpen,
+		waiting: preSelectedHostId === CLOUD_HOST_ID && cloudAccess === "checking",
+		intentHostId: preSelectedHostId,
+		saveHost,
+		clearIntent: clearHostIntent,
+	});
 	const cloudProjectId = isSession ? null : projectId;
 	const cloudChoiceKey = cloudProjectId ?? NO_PROJECT_KEY;
 	const cloudSelection = useMemo(
@@ -412,7 +483,10 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
-	const cloudNotOnPlan = environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const cloudNotOnPlan =
+		cloudLocked ||
+		cloudAccess === "error" ||
+		environmentsQuery.error?.data?.code === "FORBIDDEN";
 	const onboarding = useCloudOnboardingGate({
 		enabled: isCloudHost && !cloudNotOnPlan && !!activeOrganizationId,
 		organizationId: activeOrganizationId,
@@ -431,7 +505,10 @@ export function NewWorkspaceScreen({
 		prompt: string;
 	} | null>(null);
 	const isCloudTargetLoading =
-		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
+		cloudAccess === "checking" ||
+		environmentsQuery.isLoading ||
+		github.isLoading ||
+		!areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
 	const [dialogSendsDraft, setDialogSendsDraft] = useState(false);
 	const [dialogFromOnboarding, setDialogFromOnboarding] = useState(false);
@@ -975,7 +1052,8 @@ export function NewWorkspaceScreen({
 			}
 			if (isCloudHost) {
 				if (cloudNotOnPlan) {
-					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					if (cloudLocked) paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					else retryCloudAccess();
 					return;
 				}
 				const next =
@@ -1025,6 +1103,8 @@ export function NewWorkspaceScreen({
 			activeHostUrl,
 			isCloudHost,
 			cloudNotOnPlan,
+			cloudLocked,
+			retryCloudAccess,
 			onboarding.check,
 			onboarding.isWaiting,
 			heldSend,
@@ -1108,17 +1188,57 @@ export function NewWorkspaceScreen({
 			/>
 		) : null;
 
-	useEffect(() => {
-		if (!isOpen || onboarding.steps) return;
-		const handler = (e: KeyboardEvent) => {
-			if (e.repeat || e.defaultPrevented) return;
-			if (!isEnterSubmit(e, { requireMod: true })) return;
-			e.preventDefault();
-			handleSubmit();
-		};
-		window.addEventListener("keydown", handler);
-		return () => window.removeEventListener("keydown", handler);
-	}, [isOpen, onboarding.steps, handleSubmit]);
+	useWorkspaceSubmitShortcut(isOpen && !onboarding.steps, handleSubmit);
+
+	const showSamplePrompts =
+		isPromptEmpty && !samplePromptsDismissed && !samplePromptsPending;
+	const samplePromptsList = (
+		<SamplePrompts
+			prompts={samplePrompts}
+			onSelect={applyPrompt}
+			onDismiss={handleDismissSamplePrompts}
+			canDismiss={hasRealWorkspace}
+			tier={samplePromptTier}
+		/>
+	);
+	const setUpEnvironmentButton = setupPlan && (
+		<SetUpEnvironmentButton
+			onClick={() =>
+				void runEnvironmentSetup({
+					cloudPrompt: (_typed, environmentUrl) =>
+						withEnvironmentSetupSkill(ENVIRONMENT_SETUP_PROMPT, environmentUrl),
+					ignoreDraft: true,
+				})
+			}
+			pending={isStarting}
+		/>
+	);
+	const cloudSetupSteps = isCloudHost
+		? onboarding.missingSteps(selectedAgent)
+		: [];
+	const cloudSetupHint = cloudSetupSteps.length > 0 && (
+		<CloudSetupHint
+			agentLabel={onboarding.agentLabel(selectedAgent)}
+			steps={cloudSetupSteps}
+		/>
+	);
+	const devicePicker = (
+		<DevicePicker
+			hostId={hostId}
+			onSelectHostId={handleSelectHostId}
+			workspaceCloudAccess={cloudAccess}
+			disabled={isStarting}
+		/>
+	);
+	const teamOffer = useCloudTeamOffer({
+		enabled:
+			isOpen &&
+			cloudAccess === "available" &&
+			!needsSetup &&
+			!cloudSetupHint &&
+			!setupPlan,
+		showPlanPill: isCloudHost,
+	});
 
 	const headerActions = (
 		<>
@@ -1163,38 +1283,29 @@ export function NewWorkspaceScreen({
 			</PromptHistoryCommand>
 		</>
 	);
-	const samplePromptsList = (
-		<SamplePrompts
-			prompts={samplePrompts}
-			onSelect={applyPrompt}
-			onDismiss={handleDismissSamplePrompts}
-			canDismiss={hasRealWorkspace}
-			tier={samplePromptTier}
-		/>
-	);
-	const setUpEnvironmentButton = setupPlan && (
-		<SetUpEnvironmentButton
-			onClick={() =>
-				void runEnvironmentSetup({
-					cloudPrompt: (_typed, environmentUrl) =>
-						withEnvironmentSetupSkill(ENVIRONMENT_SETUP_PROMPT, environmentUrl),
-					ignoreDraft: true,
-				})
-			}
-			pending={isStarting}
-		/>
-	);
-	const cloudSetupSteps = isCloudHost
-		? onboarding.missingSteps(selectedAgent)
-		: [];
-	const cloudSetupHint = cloudSetupSteps.length > 0 && (
-		<CloudSetupHint
-			agentLabel={onboarding.agentLabel(selectedAgent)}
-			steps={cloudSetupSteps}
-		/>
-	);
-	const devicePicker = (
-		<DevicePicker hostId={hostId} onSelectHostId={handleSelectHostId} />
+	const workspaceAction = teamOffer ? (
+		<TeamComparison {...teamOffer} />
+	) : isCloudHost ? (
+		<GitHubStarPill surface="new_workspace" reserveSpace />
+	) : (
+		!cloudShortcutDismissed &&
+		!needsSetup &&
+		(cloudAccess === "available" || cloudAccess === "locked") && (
+			<CloudShortcutPill
+				locked={cloudLocked}
+				disabled={isStarting}
+				onSelect={() => handleSelectHostId(CLOUD_HOST_ID)}
+				onDismiss={() => {
+					setCloudShortcutDismissed(true);
+					toast(t({ message: "Cloud shortcut hidden" }), {
+						action: {
+							label: t({ message: "Undo" }),
+							onClick: () => setCloudShortcutDismissed(false),
+						},
+					});
+				}}
+			/>
+		)
 	);
 	const contextPickers = (
 		<>
@@ -1209,6 +1320,7 @@ export function NewWorkspaceScreen({
 			/>
 			{isCloudHost && (
 				<EnvironmentPickerPill
+					triggerClassName={isNewPage ? "max-w-[188px]" : undefined}
 					selectedEnvironment={resolvedEnvironment}
 					linked={cloudSelection.linked}
 					other={cloudSelection.other}
@@ -1330,11 +1442,57 @@ export function NewWorkspaceScreen({
 		</Button>
 	);
 
+	const composer = (
+		<AgentComposer
+			layout={isNewPage ? "inline" : "stacked"}
+			allowEmptySubmit
+			autoFocus
+			draft={{
+				segments: draft.promptDraft,
+				attachments: draft.promptAttachments,
+			}}
+			disabled={needsSetup}
+			key={
+				isNewPage
+					? `${resetKey}-${promptSeed}`
+					: `${resetKey}-${promptSeed}-${placeholderRoll}`
+			}
+			onDraftChange={({ segments, attachments }) =>
+				updateDraft({
+					promptDraft: segments,
+					promptAttachments: attachments,
+				})
+			}
+			onSubmit={() => {
+				handleSubmit();
+				return false;
+			}}
+			mentionProviders={mentionProviders}
+			pending={isStarting}
+			placeholder={
+				isNewPage ? t({ message: "Do anything in Paradev" }) : promptPlaceholder
+			}
+			toolbar={isNewPage ? undefined : modePicker}
+			toolbarEnd={
+				!isNewPage &&
+				agentSwitcher && (
+					<ModelPicker
+						agentSwitcher={agentSwitcher}
+						configOptions={launchOptions}
+						onOpenChange={setModelPickerOpen}
+						onSelect={selectLaunchOption}
+						open={modelPickerOpen}
+					/>
+				)
+			}
+		/>
+	);
+
 	if (isNewPage) {
 		return (
 			<ComposerDropZone
 				data-theme-surface="new-workspace"
-				className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background"
+				className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background [container-type:size]"
 			>
 				{onboardingModal}
 				{isParadevShell ? (
@@ -1349,72 +1507,19 @@ export function NewWorkspaceScreen({
 						}
 					/>
 				)}
-				<div className="flex flex-1 flex-col items-center justify-center px-6 py-10">
+				<div className="absolute inset-x-0 top-[max(3.5rem,20%)] flex flex-col items-center px-6 pb-10">
 					<h1 className="sr-only">
 						<Trans>What should we build next?</Trans>
 					</h1>
-					<GitHubStarPill
-						surface="new_workspace"
-						className="mb-6"
-						reserveSpace
-					/>
-					<div className="relative flex w-full max-w-[592px] flex-col gap-2.5">
-						{/* Out of flow, below the block: the composer is centred on
-						the screen and must not move when the suggestions go. */}
-						<div className="absolute inset-x-0 top-full mt-3 flex flex-col items-start gap-2">
-							{cloudSetupHint}
-							{setUpEnvironmentButton}
-							<AnimatePresence initial={false}>
-								{isPromptEmpty &&
-									!samplePromptsPending &&
-									!samplePromptsDismissed && (
-										<motion.div
-											key="sample-prompts"
-											initial={{ opacity: 0, y: 12 }}
-											animate={{ opacity: 1, y: 0 }}
-											exit={{ opacity: 0, transition: { duration: 0 } }}
-											transition={{
-												type: "tween",
-												duration: 0.15,
-												ease: "easeOut",
-											}}
-											className="w-full"
-										>
-											{samplePromptsList}
-										</motion.div>
-									)}
-							</AnimatePresence>
-						</div>
-						<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-								{contextPickers}
-							</div>
+					<div className="flex min-h-[clamp(4rem,calc(16cqh_-_2.375rem),8rem)] w-full max-w-[592px] items-start justify-center">
+						{workspaceAction}
+					</div>
+					<div className="flex w-full max-w-[592px] flex-col gap-2.5">
+						<div className="flex min-w-0 flex-wrap items-center gap-1.5 px-1">
+							{contextPickers}
 							{devicePicker}
 						</div>
-						<AgentComposer
-							layout="inline"
-							allowEmptySubmit
-							autoFocus
-							draft={{
-								segments: draft.promptDraft,
-								attachments: draft.promptAttachments,
-							}}
-							disabled={needsSetup}
-							key={`${resetKey}-${promptSeed}`}
-							onDraftChange={({ segments, attachments }) =>
-								updateDraft({
-									promptDraft: segments,
-									promptAttachments: attachments,
-								})
-							}
-							onSubmit={() => {
-								handleSubmit();
-								return false;
-							}}
-							mentionProviders={mentionProviders}
-							pending={isStarting}
-							placeholder={t({ message: "Do anything in Paradev" })}
-						/>
+						{composer}
 						<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
 							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
 								{modePicker}
@@ -1431,6 +1536,28 @@ export function NewWorkspaceScreen({
 									/>
 								)}
 							</div>
+						</div>
+						<div className="mt-0.5 flex flex-col items-start gap-2">
+							{cloudSetupHint}
+							{setUpEnvironmentButton}
+							<AnimatePresence initial={false}>
+								{showSamplePrompts && (
+									<motion.div
+										key="sample-prompts"
+										initial={{ opacity: 0, y: 12 }}
+										animate={{ opacity: 1, y: 0 }}
+										exit={{ opacity: 0, transition: { duration: 0 } }}
+										transition={{
+											type: "tween",
+											duration: 0.15,
+											ease: "easeOut",
+										}}
+										className="w-full"
+									>
+										{samplePromptsList}
+									</motion.div>
+								)}
+							</AnimatePresence>
 						</div>
 					</div>
 				</div>
@@ -1449,83 +1576,45 @@ export function NewWorkspaceScreen({
 				className="sticky top-0 z-10 w-full bg-background"
 				end={<div className="flex items-center gap-0.5">{headerActions}</div>}
 			/>
-			<div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-8 [@media(max-height:640px)]:hidden">
+			<div className="pointer-events-none absolute inset-x-0 top-[20%] flex flex-col items-center gap-8 [@media(max-height:640px)]:hidden">
+				<div className="pointer-events-auto flex min-h-7 w-full max-w-[592px] items-center justify-center">
+					{workspaceAction}
+				</div>
 				<SupersetIcon className="h-10 w-auto text-muted-foreground/70" />
 				<h1 className="text-center text-3xl font-medium text-foreground/90">
 					<Trans>What should we build next?</Trans>
 				</h1>
-				<GitHubStarPill
-					surface="new_workspace"
-					className="pointer-events-auto"
-					reserveSpace
-				/>
 			</div>
 			<div className="flex w-full flex-1 flex-col items-center justify-end px-6 pb-8">
 				{/* On short windows the editor stops before the centred heading. */}
 				<div className="relative flex w-full max-w-[592px] flex-col [--prompt-input-max-height:max(4.5rem,calc(50vh-16rem))]">
 					<AnimatePresence initial={false}>
-						{isPromptEmpty &&
-							!samplePromptsPending &&
-							!samplePromptsDismissed && (
-								<motion.div
-									key="sample-prompts"
-									initial={{ opacity: 0, y: 12 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, transition: { duration: 0 } }}
-									transition={{
-										type: "tween",
-										duration: 0.15,
-										ease: "easeOut",
-									}}
-									// In flow, not absolute: the heading above is the flex-1
-									// spacer, so it absorbs this block's height and the composer
-									// stays put. Positioning it out of flow let tall suggestion
-									// sets overlap the heading instead.
-									className="mb-1"
-								>
-									{samplePromptsList}
-								</motion.div>
-							)}
+						{showSamplePrompts && (
+							<motion.div
+								key="sample-prompts"
+								initial={{ opacity: 0, y: 12 }}
+								animate={{ opacity: 1, y: 0 }}
+								exit={{ opacity: 0, transition: { duration: 0 } }}
+								transition={{
+									type: "tween",
+									duration: 0.15,
+									ease: "easeOut",
+								}}
+								// In flow, not absolute: the heading above is the flex-1
+								// spacer, so it absorbs this block's height and the composer
+								// stays put. Positioning it out of flow let tall suggestion
+								// sets overlap the heading instead.
+								className="mb-1"
+							>
+								{samplePromptsList}
+							</motion.div>
+						)}
 					</AnimatePresence>
 					{cloudSetupHint && <div className="mb-2 flex">{cloudSetupHint}</div>}
 					{setUpEnvironmentButton && (
 						<div className="mb-2 flex">{setUpEnvironmentButton}</div>
 					)}
-					<AgentComposer
-						allowEmptySubmit
-						autoFocus
-						draft={{
-							segments: draft.promptDraft,
-							attachments: draft.promptAttachments,
-						}}
-						disabled={needsSetup}
-						key={`${resetKey}-${promptSeed}-${placeholderRoll}`}
-						onDraftChange={({ segments, attachments }) =>
-							updateDraft({
-								promptDraft: segments,
-								promptAttachments: attachments,
-							})
-						}
-						onSubmit={() => {
-							handleSubmit();
-							return false;
-						}}
-						mentionProviders={mentionProviders}
-						pending={isStarting}
-						placeholder={promptPlaceholder}
-						toolbar={modePicker}
-						toolbarEnd={
-							agentSwitcher && (
-								<ModelPicker
-									agentSwitcher={agentSwitcher}
-									configOptions={launchOptions}
-									onOpenChange={setModelPickerOpen}
-									onSelect={selectLaunchOption}
-									open={modelPickerOpen}
-								/>
-							)
-						}
-					/>
+					{composer}
 					<div className="mt-2 flex items-center justify-between gap-2">
 						<div className="flex min-w-0 flex-1 items-center gap-2">
 							{devicePicker}

@@ -45,6 +45,7 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"chatHistory",
 	"chatMove",
 	"cloud",
+	"cloudWorkspace",
 	"environment",
 	"githubUser",
 	"host",

@@ -11,6 +11,7 @@ import {
 	type PlanCardAction,
 	PlanComparison,
 } from "@superset/ui/plan-comparison";
+import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
@@ -26,6 +27,9 @@ import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
 
 export function PlansOverview() {
+	const { highlight } = useSearch({
+		from: "/_authenticated/settings/billing/plans/",
+	});
 	const { data: session } = authClient.useSession();
 	const {
 		upgrade,
@@ -148,6 +152,7 @@ export function PlansOverview() {
 							</div>
 						)}
 						<PlanComparison
+							highlightedFamily={highlight}
 							catalog={catalog}
 							loadFailed={catalogQuery.isError}
 							onRetry={() => catalogQuery.refetch()}

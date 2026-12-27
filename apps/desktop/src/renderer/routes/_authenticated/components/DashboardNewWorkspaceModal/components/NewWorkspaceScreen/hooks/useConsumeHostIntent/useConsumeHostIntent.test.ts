@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 test("a host in the URL is saved and removed, so a later navigation without one keeps it", () => {
 	let saved: string | null = "mac";
-	const saveHost = mock((hostId: string) => {
+	const saveHost = mock((hostId: string | null) => {
 		saved = hostId;
 	});
 	const clearIntent = mock();
@@ -40,4 +40,27 @@ test("nothing happens while the screen is closed", () => {
 		}),
 	);
 	expect(saveHost).not.toHaveBeenCalled();
+});
+
+test("choosing a device cancels a pending Cloud link before access resolves", () => {
+	const saveHost = mock();
+	let intentHostId: string | null = "cloud";
+	const { result, rerender } = renderHook(
+		({ waiting }) =>
+			useConsumeHostIntent({
+				isOpen: true,
+				waiting,
+				intentHostId,
+				saveHost,
+				clearIntent: () => {
+					intentHostId = null;
+				},
+			}),
+		{ initialProps: { waiting: true } },
+	);
+	expect(saveHost).not.toHaveBeenCalled();
+	result.current("mac");
+	rerender({ waiting: false });
+	expect(saveHost.mock.calls).toEqual([["mac"]]);
+	expect(intentHostId).toBeNull();
 });

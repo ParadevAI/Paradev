@@ -1451,6 +1451,9 @@ msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# kişi} other {# kişi}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Pro Cloud kotasının {percent} kadarı kaldı"
+
 msgid "{percent} used"
 msgstr "{percent} kullanıldı"
 
@@ -5295,6 +5298,9 @@ msgstr "Bulut sandbox'ları"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
 
+msgid "Cloud shortcut hidden"
+msgstr "Bulut kısayolu gizlendi"
+
 msgid "Cloud usage"
 msgstr "Bulut kullanımı"
 
@@ -5625,6 +5631,9 @@ msgstr "Paradev'i Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot ve
 
 msgid "Compare plans"
 msgstr "Planları karşılaştır"
+
+msgid "Compare Team"
+msgstr "Team ile karşılaştır"
 
 msgid "Compared against the default style"
 msgstr "Varsayılan stille karşılaştırıldı"
@@ -10744,6 +10753,9 @@ msgstr "Çözülenleri gizle ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Çözülen yorumları gizle"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Bulutta çalıştır kısayolunu gizle"
 
 msgid "Hide terminal"
 msgstr "Terminali gizle"
@@ -16958,6 +16970,12 @@ msgstr "Pro ve Enterprise. Microsoft Teams tetikleyicileri Enterprise gerektirir
 msgid "Pro Features"
 msgstr "Pro özellikler"
 
+msgid "Pro plan"
+msgstr "Pro planı"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Pro Cloud kotası tükendi."
+
 msgid "Process"
 msgstr "Süreç"
 
@@ -18948,6 +18966,9 @@ msgstr "Çalıştırma geçmişi"
 
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"
+
+msgid "Run in Cloud"
+msgstr "Bulutta çalıştır"
 
 msgid "Run in Workspace"
 msgstr "Çalışma alanında çalıştır"
@@ -21877,6 +21898,9 @@ msgstr "Takım iş birliği"
 msgid "Team Collaboration"
 msgstr "Takım iş birliği"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team planına kullanıcı başına ayda {gbHours} GB-saat dahildir."
+
 msgid "Team members"
 msgstr "Takım üyeleri"
 
@@ -21885,6 +21909,12 @@ msgstr "Bu kuruluşta takım bulunamadı"
 
 msgid "Team settings"
 msgstr "Takım ayarları"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team, kullanıcı başına en fazla {count} ortamı destekler."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team en fazla {count} ortamı destekler."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Ekip arkadaşları geri bildirimi sayfada kastettikleri yere iğneler."
