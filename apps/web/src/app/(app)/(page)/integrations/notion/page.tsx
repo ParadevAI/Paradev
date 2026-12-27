@@ -11,8 +11,8 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { SiNotion } from "react-icons/si";
 import { initServerI18n } from "@/lib/i18n-server";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { requireOfferedIntegration } from "../utils/requireOfferedIntegration";
 import { ConnectionControls } from "./components/ConnectionControls";
 
@@ -51,11 +51,16 @@ export default async function NotionIntegrationPage() {
 		),
 	};
 
+	const loading = loadOrganizationPage((trpc, organizationId) => ({
+		connection: trpc.integration.notion.getConnection.query({
+			organizationId,
+		}),
+	}));
+	loading.catch(() => {});
 	await requireOfferedIntegration("notion");
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loading;
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -70,9 +75,8 @@ export default async function NotionIntegrationPage() {
 		);
 	}
 
-	const connection = await trpc.integration.notion.getConnection.query({
-		organizationId: organization.id,
-	});
+	const { organization, reads } = loaded;
+	const connection = await reads.connection;
 	const isConnected = !!connection;
 
 	return (

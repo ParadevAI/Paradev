@@ -7,6 +7,7 @@ import { seatLicenseFor } from "./catalog";
 import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import { SEATS_FEATURE_ID } from "./features";
+import { invalidateOrganizationBilling } from "./plan-state";
 import { licenseSeatAction, seatRenewal, withRetry } from "./seat-policy";
 
 /** The seat quantity and interval to send when buying a plan. */
@@ -159,6 +160,7 @@ export async function setAutumnSeats(
 				syncFeatureSeats(organizationId, planId, members, customer),
 			);
 		}
+		await invalidateOrganizationBilling(organizationId);
 	} catch (error) {
 		await alertBilling(`Seats for ${label} were not set in Autumn`, error);
 	}

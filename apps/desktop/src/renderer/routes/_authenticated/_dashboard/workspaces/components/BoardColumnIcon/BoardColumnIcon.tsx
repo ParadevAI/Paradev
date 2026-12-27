@@ -41,6 +41,8 @@ function BoardColumnGlyph({ column }: { column: BoardColumnKey }) {
 			return <GoGitPullRequest className="size-3 text-sky-500" />;
 		case "merged":
 			return <LuCircleCheck className="size-3 text-violet-500" />;
+		case "archived":
+			return <LuArchive className="size-3 text-muted-foreground" />;
 		case "deleted":
 			return <LuArchive className="size-3 text-muted-foreground/70" />;
 		default:

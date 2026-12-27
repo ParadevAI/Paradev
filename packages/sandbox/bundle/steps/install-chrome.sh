@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
-# Installs the pinned Chrome from the deb sync-assets staged. Re-runs only
-# when the chrome row's sha moves; a box pinned to an older bundle than its image moves it back.
+# Unpacks the pinned Chrome from the deb sync-assets staged, without dpkg, so
+# a release never writes /var/lib/dpkg. Its libraries are in the image's
+# desktop.Aptfile. Re-runs only when the chrome row's sha moves.
 set -euo pipefail
 . /etc/superset/contract.sh
 deb="$(ls "${SUPERSET_MEDIA_DIR}"/google-chrome-*.deb | head -1)"
 [ -f "$deb" ] || { echo "no Chrome deb under ${SUPERSET_MEDIA_DIR}" >&2; exit 1; }
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq --no-install-recommends --allow-downgrades "$deb"
-rm -rf /var/lib/apt/lists/*
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+dpkg-deb -x "$deb" "$tmp"
+rm -rf /opt/google/chrome
+install -d /opt/google
+mv "$tmp/opt/google/chrome" /opt/google/chrome
+ln -sfn /opt/google/chrome/google-chrome /usr/bin/google-chrome-stable
+ln -sfn /opt/google/chrome/google-chrome /usr/bin/google-chrome
+cp "$tmp"/usr/share/applications/*.desktop /usr/share/applications/
+for size in 16 24 32 48 64 128 256; do
+	install -D -m 0644 "/opt/google/chrome/product_logo_${size}.png" "/usr/share/icons/hicolor/${size}x${size}/apps/google-chrome.png"
+done
+gtk-update-icon-cache -qf /usr/share/icons/hicolor
 google-chrome-stable --version

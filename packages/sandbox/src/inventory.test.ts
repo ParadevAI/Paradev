@@ -10,7 +10,7 @@ const snapshot = (id: string, gb: number, status = "created") => ({
 	lastUsedAt: 1_700_000_000_000,
 });
 
-test("summarizeInventory joins names and splits goldens from workspaces", () => {
+test("summarizeInventory joins names and groups snapshots by the kind tag", () => {
 	const inventory = summarizeInventory(
 		[
 			snapshot("snap_env", 8),
@@ -21,34 +21,58 @@ test("summarizeInventory joins names and splits goldens from workspaces", () => 
 			snapshot("snap_gone", 100, "deleted"),
 		],
 		[
-			{ name: "env-internal", currentSnapshotId: "snap_env" },
-			{ name: "ws-a", currentSnapshotId: "snap_a" },
-			{ name: "ws-b", currentSnapshotId: "snap_b" },
-			{ name: "ws-c", currentSnapshotId: "snap_c" },
+			{
+				name: "envb-1",
+				currentSnapshotId: "snap_env",
+				tags: { kind: "environment" },
+			},
+			{
+				name: "ws-a",
+				currentSnapshotId: "snap_a",
+				tags: { kind: "workspace" },
+			},
+			{
+				name: "ws-b",
+				currentSnapshotId: "snap_b",
+				tags: { kind: "workspace" },
+			},
+			{
+				name: "ws-c",
+				currentSnapshotId: "snap_c",
+				tags: { kind: "workspace" },
+			},
 			{ name: "ws-new" },
 		],
 	);
-	expect(inventory.goldens).toEqual({
-		count: 1,
-		medianBytes: 8 * GB,
-		p90Bytes: 8 * GB,
-		maxBytes: 8 * GB,
-	});
-	expect(inventory.workspaces).toEqual({
-		count: 4,
-		medianBytes: 2 * GB,
-		p90Bytes: 4 * GB,
-		maxBytes: 4 * GB,
+	expect(inventory.byKind).toEqual({
+		environment: {
+			count: 1,
+			medianBytes: 8 * GB,
+			p90Bytes: 8 * GB,
+			maxBytes: 8 * GB,
+		},
+		untagged: {
+			count: 1,
+			medianBytes: 4 * GB,
+			p90Bytes: 4 * GB,
+			maxBytes: 4 * GB,
+		},
+		workspace: {
+			count: 3,
+			medianBytes: 2 * GB,
+			p90Bytes: 3 * GB,
+			maxBytes: 3 * GB,
+		},
 	});
 	expect(inventory.totalBytes).toBe(18 * GB);
 	expect(inventory.largest.map((row) => row.name)).toEqual([
-		"env-internal",
+		"envb-1",
 		null,
 		"ws-c",
 		"ws-b",
 		"ws-a",
 	]);
-	expect(inventory.rows[0]?.kind).toBe("golden");
+	expect(inventory.rows[0]?.kind).toBe("environment");
 });
 
 test("missingCredentials flags absent and placeholder values", () => {

@@ -127,6 +127,7 @@ export function DateRangePicker({
 				<PopoverContent
 					className="w-auto p-3"
 					align="end"
+					aria-label={t({ message: "Date range" })}
 					onFocusOutside={(event) => event.preventDefault()}
 					onCloseAutoFocus={(event) => {
 						event.preventDefault();

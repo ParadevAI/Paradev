@@ -1,0 +1,108 @@
+{
+	"name": "@superset/dev-runtime",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"description": "The core of a Dev's turn, shared by the box runner and the API.",
+	"exports": {
+		"./agentFiles": {
+			"types": "./src/agentFiles/index.ts",
+			"default": "./src/agentFiles/index.ts"
+		},
+		"./apps": {
+			"types": "./src/apps/index.ts",
+			"default": "./src/apps/index.ts"
+		},
+		"./background": {
+			"types": "./src/background/index.ts",
+			"default": "./src/background/index.ts"
+		},
+		"./backgroundTools": {
+			"types": "./src/backgroundTools/index.ts",
+			"default": "./src/backgroundTools/index.ts"
+		},
+		"./boxClient": {
+			"types": "./src/boxClient/index.ts",
+			"default": "./src/boxClient/index.ts"
+		},
+		"./chatTools": {
+			"types": "./src/chatTools/index.ts",
+			"default": "./src/chatTools/index.ts"
+		},
+		"./definition": {
+			"types": "./src/definition/index.ts",
+			"default": "./src/definition/index.ts"
+		},
+		"./localBox": {
+			"types": "./src/localBox/index.ts",
+			"default": "./src/localBox/index.ts"
+		},
+		"./model": {
+			"types": "./src/model/index.ts",
+			"default": "./src/model/index.ts"
+		},
+		"./model/step": {
+			"types": "./src/model/stepModel/index.ts",
+			"default": "./src/model/stepModel/index.ts"
+		},
+		"./model/usage": {
+			"types": "./src/model/usage/index.ts",
+			"default": "./src/model/usage/index.ts"
+		},
+		"./prompt": {
+			"types": "./src/prompt/index.ts",
+			"default": "./src/prompt/index.ts"
+		},
+		"./prompt/step": {
+			"types": "./src/prompt/stepPrompt/index.ts",
+			"default": "./src/prompt/stepPrompt/index.ts"
+		},
+		"./rollover": {
+			"types": "./src/rollover/index.ts",
+			"default": "./src/rollover/index.ts"
+		},
+		"./runTurnStep": {
+			"types": "./src/runTurnStep/index.ts",
+			"default": "./src/runTurnStep/index.ts"
+		},
+		"./sessionLog": {
+			"types": "./src/sessionLog/index.ts",
+			"default": "./src/sessionLog/index.ts"
+		},
+		"./skills": {
+			"types": "./src/skills/index.ts",
+			"default": "./src/skills/index.ts"
+		},
+		"./subagentTools": {
+			"types": "./src/subagentTools/index.ts",
+			"default": "./src/subagentTools/index.ts"
+		},
+		"./subagents": {
+			"types": "./src/subagents/index.ts",
+			"default": "./src/subagents/index.ts"
+		},
+		"./triggers": {
+			"types": "./src/triggers/index.ts",
+			"default": "./src/triggers/index.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@agentclientprotocol/sdk": "1.8.0",
+		"@earendil-works/pi-ai": "1.8.0",
+		"@earendil-works/pi-coding-agent": "1.8.0",
+		"@earendil-works/pi-mcp": "1.8.0",
+		"@superset/chats-core": "workspace:*",
+		"@superset/shared": "workspace:*",
+		"@superset_sh/harness": "0.3.0",
+		"typebox": "1.3.27"
+	},
+	"devDependencies": {
+		"@superset/typescript": "workspace:*",
+		"bun-types": "1.4.3",
+		"typescript": "7.0.2"
+	}
+}

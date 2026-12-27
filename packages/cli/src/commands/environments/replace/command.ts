@@ -1,13 +1,11 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, positional, string } from "@superset/cli-framework";
+import { resolveEnvironment } from "@superset/tools/operations/environments/lib/resolve-environment";
+import { environmentsReplace } from "@superset/tools/operations/environments/replace";
 import { command } from "../../../lib/command";
-import {
-	confirmByName,
-	promoteWorkspace,
-	resolveEnvironment,
-} from "../../../lib/environments";
+import { confirmByName } from "../../../lib/environments";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description:
 		"Replace an environment's snapshot with a ready cloud workspace, keeping its name and variables; restarts the workspace",
 	args: [positional("environment").required().desc("Environment ID")],
@@ -19,32 +17,30 @@ export default command({
 		yes: boolean().desc("Replace without asking; required without a terminal"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const { id } = await resolveEnvironment(
-			ctx.api,
-			organizationId,
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const environment = await resolveEnvironment(
+			tools.api,
+			tools.organizationId,
 			args.environment as string,
 		);
-		const environment = await ctx.api.environment.get.query({ id });
 		await confirmByName({
 			name: environment.name,
 			consequence: `Replacing ${environment.name} deletes the snapshot its new workspaces fork from and cannot be undone`,
 			yes: options.yes,
 			rerun: `paradev environments replace ${environment.id} --workspace ${options.workspace}`,
 		});
-		const saved = await promoteWorkspace({
-			api: ctx.api,
-			organizationId,
-			workspaceId: options.workspace,
-			into: { environment },
-			scope: options.scope,
-		});
-		return {
-			data: saved,
-			message: `Replaced ${saved.name} (${saved.id}); new workspaces on it fork from ${saved.sourceRef}`,
-		};
+		return runOperation(
+			environmentsReplace,
+			{
+				environmentId: environment.id,
+				workspaceId: options.workspace,
+				scope: options.scope ?? undefined,
+				confirm: true,
+			},
+			tools,
+		);
 	},
 });

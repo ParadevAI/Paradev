@@ -12,8 +12,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
 import { initServerI18n } from "@/lib/i18n-server";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { ConnectionControls } from "./components/ConnectionControls";
 import { RepositoryList } from "./components/RepositoryList";
 
@@ -84,10 +84,14 @@ export default async function GitHubIntegrationPage() {
 		),
 	};
 
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loadOrganizationPage((trpc, organizationId) => ({
+		syncAllowed: trpc.integration.syncAllowed.query({ organizationId }),
+		installations: trpc.integration.github.listInstallations.query({
+			organizationId,
+		}),
+	}));
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -102,17 +106,12 @@ export default async function GitHubIntegrationPage() {
 		);
 	}
 
-	if (
-		!(await trpc.integration.syncAllowed.query({
-			organizationId: organization.id,
-		}))
-	) {
+	const { organization, reads } = loaded;
+	if (!(await reads.syncAllowed)) {
 		redirect("/integrations?pro=github");
 	}
 
-	const installations = await trpc.integration.github.listInstallations.query({
-		organizationId: organization.id,
-	});
+	const installations = await reads.installations;
 	const hasInstallations = installations.length > 0;
 	const isConnected = installations.some(
 		(installation) => !installation.suspended,

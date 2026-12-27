@@ -26,7 +26,10 @@ interface DashboardSidebarDndProviderProps {
 	sessionChildren: DashboardSidebarProjectChild[];
 	isSidebarCollapsed: boolean;
 	workspaceShortcutLabels: Map<string, string>;
-	onReorderProjects: (projectIds: string[]) => void;
+	onReorderProjects: (
+		projectIds: string[],
+		moved: { projectId: string; groupId: string | null },
+	) => void;
 	/**
 	 * True while `projects` is a filtered view rather than the manual order —
 	 * see useSidebarDnd's `projectDragDisabled` option.

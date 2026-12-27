@@ -1,15 +1,10 @@
 import { CLIError, string } from "@superset/cli-framework";
+import {
+	automationsTriggerOptions,
+	TRIGGER_OPTION_GROUPS,
+} from "@superset/tools/operations/automations/trigger-options";
 import { command } from "../../../lib/command";
-
-const GROUPS = [
-	"github",
-	"linear",
-	"sentry",
-	"microsoftTeams",
-	"google",
-	"notion",
-	"slack",
-] as const;
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -17,33 +12,22 @@ export default command({
 	options: {
 		group: string()
 			.required()
-			.desc(`Provider option group: ${GROUPS.join(", ")}`),
+			.desc(`Provider option group: ${TRIGGER_OPTION_GROUPS.join(", ")}`),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		if (!(GROUPS as readonly string[]).includes(options.group)) {
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const group = TRIGGER_OPTION_GROUPS.find(
+			(candidate) => candidate === options.group,
+		);
+		if (!group) {
 			throw new CLIError(
 				`Unknown option group "${options.group}"`,
-				`Pick one of: ${GROUPS.join(", ")}`,
+				`Pick one of: ${TRIGGER_OPTION_GROUPS.join(", ")}`,
 			);
 		}
-
-		const options_ = await ctx.api.integration.triggerOptions.query({
-			organizationId,
-			group: options.group,
-		});
-
-		const summary = Object.entries(options_)
-			.map(([key, values]) => `${key}: ${values.length}`)
-			.join(", ");
-		return {
-			data: options_,
-			message: summary
-				? `${options.group} — ${summary}`
-				: `${options.group} is not connected, or offers no lists`,
-		};
+		return runOperation(automationsTriggerOptions, { group }, tools);
 	},
 });

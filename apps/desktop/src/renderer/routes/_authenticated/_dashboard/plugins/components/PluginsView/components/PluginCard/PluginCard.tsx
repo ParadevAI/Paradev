@@ -6,6 +6,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import { Spinner } from "@superset/ui/spinner";
 import {
 	LuArrowUp,
 	LuCheck,
@@ -23,6 +24,7 @@ interface PluginCardProps {
 	isInstalled: boolean;
 	isConnected: boolean;
 	isBusy: boolean;
+	isPending?: boolean;
 	onOpen: (plugin: CatalogPlugin) => void;
 	onInstall: (plugin: CatalogPlugin) => void;
 	onUninstall: (plugin: CatalogPlugin) => void;
@@ -35,6 +37,7 @@ export function PluginCard({
 	isInstalled,
 	isConnected,
 	isBusy,
+	isPending = false,
 	onOpen,
 	onInstall,
 	onUninstall,
@@ -42,6 +45,7 @@ export function PluginCard({
 	onUpdate,
 }: PluginCardProps) {
 	const { t } = useLingui();
+	const disabled = isBusy || isPending;
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: the card nests a real button (the ··· menu); a native <button> cannot contain it
 		<div
@@ -83,7 +87,7 @@ export function PluginCard({
 						<Button
 							variant="outline"
 							size="xs"
-							disabled={isBusy}
+							disabled={disabled}
 							className="h-4 shrink-0 gap-0.5 rounded px-1 text-[9px] font-medium tracking-wide uppercase"
 							onClick={(event) => {
 								event.stopPropagation();
@@ -109,9 +113,17 @@ export function PluginCard({
 							aria-label={t({
 								message: `${plugin.interface.displayName} options`,
 							})}
+							aria-busy={isPending}
 							onClick={(event) => event.stopPropagation()}
 						>
-							<LuEllipsis className="size-4" />
+							{isPending ? (
+								<Spinner
+									aria-hidden
+									className="size-3.5 motion-reduce:animate-none"
+								/>
+							) : (
+								<LuEllipsis className="size-4" />
+							)}
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
@@ -120,7 +132,7 @@ export function PluginCard({
 					>
 						{plugin.updateAvailable && (
 							<DropdownMenuItem
-								disabled={isBusy}
+								disabled={disabled}
 								onSelect={() => onUpdate(plugin)}
 							>
 								<LuArrowUp className="size-4" />
@@ -129,7 +141,7 @@ export function PluginCard({
 						)}
 						{plugin.managed ? (
 							<DropdownMenuItem
-								disabled={isBusy}
+								disabled={disabled}
 								onSelect={() => onDisable(plugin)}
 							>
 								<LuCircleOff className="size-4" />
@@ -138,7 +150,7 @@ export function PluginCard({
 						) : (
 							<DropdownMenuItem
 								variant="destructive"
-								disabled={isBusy}
+								disabled={disabled}
 								onSelect={() => onUninstall(plugin)}
 							>
 								<LuTrash2 className="size-4" />
@@ -152,13 +164,23 @@ export function PluginCard({
 					variant="outline"
 					size="sm"
 					className="shrink-0"
-					disabled={isBusy}
+					disabled={disabled}
 					onClick={(event) => {
 						event.stopPropagation();
 						onInstall(plugin);
 					}}
 				>
-					<Trans>Install</Trans>
+					{isPending ? (
+						<>
+							<Spinner
+								aria-hidden
+								className="size-3.5 motion-reduce:animate-none"
+							/>
+							<Trans>Installing...</Trans>
+						</>
+					) : (
+						<Trans>Install</Trans>
+					)}
 				</Button>
 			)}
 		</div>

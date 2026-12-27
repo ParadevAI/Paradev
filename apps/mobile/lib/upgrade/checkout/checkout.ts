@@ -43,8 +43,7 @@ export async function proCheckoutUrl(organizationId: string): Promise<string> {
 			cancelUrl: billingSettingsUrl(organizationId),
 		},
 	});
-	if (error || !data?.paymentUrl) {
-		throw new Error(`attach failed: ${error?.status ?? "no payment URL"}`);
-	}
+	if (error) throw error;
+	if (!data?.paymentUrl) throw new Error("attach failed: no payment URL");
 	return data.paymentUrl;
 }

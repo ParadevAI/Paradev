@@ -8,7 +8,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
-import { DeletePageDialog } from "@superset/ui/page-comments";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import {
@@ -24,7 +23,7 @@ import {
 	PinOff,
 	Trash2,
 } from "lucide-react";
-import { type MouseEvent, useId, useRef, useState } from "react";
+import { type MouseEvent, memo, useId, useRef } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { PageThumbnail } from "renderer/routes/_authenticated/_dashboard/components/PageThumbnail";
 import { CommentCount } from "./components/CommentCount";
@@ -58,25 +57,24 @@ interface PageCardProps {
 	onOpen: (page: PageCardItem, event: MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
 	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
-	onDelete: (pageId: string) => Promise<void>;
+	onRequestDelete: (page: PageCardItem) => void;
 	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 
-export function PageCard({
+export const PageCard = memo(function PageCard({
 	page,
 	isPinned,
 	currentUserId,
 	onOpen,
 	onTogglePin,
 	onSetArchived,
-	onDelete,
+	onRequestDelete,
 	onDuplicate,
 }: PageCardProps) {
 	const now = useNow(60_000);
 	const { formatRelativeTime } = useFormat();
 
 	const { t } = useLingui();
-	const [deleteOpen, setDeleteOpen] = useState(false);
 	const isOwner =
 		currentUserId !== undefined && currentUserId === page.createdByUserId;
 	const ownerName = isOwner ? null : page.ownerName;
@@ -220,6 +218,7 @@ export function PageCard({
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
+						data-page-menu={page.id}
 						type="button"
 						variant="ghost"
 						size="icon-sm"
@@ -264,7 +263,7 @@ export function PageCard({
 					{isOwner ? (
 						<DropdownMenuItem
 							variant="destructive"
-							onSelect={() => setDeleteOpen(true)}
+							onSelect={() => onRequestDelete(page)}
 						>
 							<Trash2 className="size-4" />
 							<Trans>Delete</Trans>
@@ -272,14 +271,6 @@ export function PageCard({
 					) : null}
 				</DropdownMenuContent>
 			</DropdownMenu>
-
-			<DeletePageDialog
-				open={deleteOpen}
-				onOpenChange={setDeleteOpen}
-				title={page.title}
-				versionCount={page.latestVersion ?? 1}
-				onConfirm={() => onDelete(page.id)}
-			/>
 		</div>
 	);
-}
+});

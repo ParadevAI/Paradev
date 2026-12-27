@@ -387,13 +387,24 @@ function signedUpText(profile: SubscriberProfile): string {
 	return `${date} · subscribed ${days} ${days === 1 ? "day" : "days"} later`;
 }
 
+function firstSourceField(source: string): string {
+	const maxFieldLength = 2000;
+	let text = "*First source:*\n";
+	for (const character of source) {
+		const escaped = escapeSlackMrkdwn(character);
+		if (text.length + escaped.length > maxFieldLength - 1) return `${text}…`;
+		text += escaped;
+	}
+	return text;
+}
+
 /**
  * Row 1: Organization | Email
  * Row 2: Plan         | Total
  * Row 3: First source | Signed up
  * Row 4: Price        | Discount
  */
-function subscriptionStartedFields(
+function subscriberFields(
 	enriched: EnrichedSubscription,
 	profile: SubscriberProfile,
 ): unknown {
@@ -408,10 +419,7 @@ function subscriptionStartedFields(
 				text: `*Plan:*\n${enriched.planName} · ${enriched.interval} · ${seats}`,
 			},
 			{ type: "mrkdwn", text: totalField(enriched) },
-			{
-				type: "mrkdwn",
-				text: `*First source:*\n${escapeSlackMrkdwn(profile.firstSource)}`,
-			},
+			{ type: "mrkdwn", text: firstSourceField(profile.firstSource) },
 			{ type: "mrkdwn", text: `*Signed up:*\n${signedUpText(profile)}` },
 			{ type: "mrkdwn", text: priceField(enriched) },
 			{ type: "mrkdwn", text: discountField(enriched) },
@@ -434,7 +442,7 @@ export function formatSubscriptionStarted(
 				emoji: true,
 			},
 		},
-		subscriptionStartedFields(enriched, profile),
+		subscriberFields(enriched, profile),
 		stripeDashboardButtons(
 			enriched.stripeCustomerId,
 			enriched.stripeSubscriptionId,
@@ -444,6 +452,7 @@ export function formatSubscriptionStarted(
 
 export function formatSubscriptionCancelled(
 	enriched: EnrichedSubscription,
+	profile: SubscriberProfile,
 ): unknown[] {
 	const endsAtStr = enriched.accessEndsAt
 		? enriched.accessEndsAt.toLocaleDateString("en-US", {
@@ -457,7 +466,7 @@ export function formatSubscriptionCancelled(
 			type: "header",
 			text: { type: "plain_text", text: "Subscription Cancelled", emoji: true },
 		},
-		standardFields(enriched),
+		subscriberFields(enriched, profile),
 		{
 			type: "section",
 			text: { type: "mrkdwn", text: `*Access ends:*\n${endsAtStr}` },
@@ -589,91 +598,131 @@ export interface PreviousPlan {
 	seatCount: number;
 }
 
-type PlanChangeDirection = "upgrade" | "downgrade" | "same";
-
-function monthlyCents(
-	pricePerSeatCents: number,
-	seatCount: number,
-	interval: "monthly" | "yearly",
-): number {
-	const total = pricePerSeatCents * seatCount;
-	return interval === "yearly" ? total / 12 : total;
+/** One plan family of the lineup. The lineup lists the lowest tier first. */
+export interface PlanLineupEntry {
+	family: string;
+	name: string;
 }
 
-export function planChangeDirection(
-	enriched: EnrichedSubscription,
-	previous: PreviousPlan,
-): PlanChangeDirection {
-	const before = monthlyCents(
-		previous.pricePerSeatCents,
-		previous.seatCount,
-		previous.interval,
-	);
-	const after = monthlyCents(
-		enriched.pricePerSeatCents,
-		enriched.seatCount,
-		enriched.interval,
-	);
-	if (after > before) return "upgrade";
-	if (after < before) return "downgrade";
-	return "same";
+export type PlanChangeKind =
+	| "upgrade"
+	| "downgrade"
+	| "interval"
+	| "seats"
+	| "other";
+
+function lineupRank(
+	lineup: PlanLineupEntry[],
+	planName: string | null,
+): number | null {
+	if (!planName) return null;
+	const name = planName.toLowerCase();
+	let best: number | null = null;
+	let bestLength = 0;
+	for (const [rank, entry] of lineup.entries()) {
+		for (const candidate of [entry.family, entry.name]) {
+			const key = candidate.toLowerCase();
+			const matches = name === key || name.startsWith(`${key} `);
+			if (matches && key.length > bestLength) {
+				best = rank;
+				bestLength = key.length;
+			}
+		}
+	}
+	return best;
 }
 
-const planChangeHeaders = {
-	upgrade: "Plan Upgraded :arrow_up:",
-	downgrade: "Plan Downgraded :arrow_down:",
-	same: "Plan Changed",
-} satisfies Record<PlanChangeDirection, string>;
+function previousPlanName(
+	previous: PreviousPlan,
+	lineup: PlanLineupEntry[],
+): string {
+	const rank = lineupRank(lineup, previous.planName);
+	return (
+		(rank === null ? null : lineup[rank]?.name) ??
+		previous.planName ??
+		"Unknown"
+	);
+}
 
-function previousPlanBlock(
+export function classifyPlanChange(
 	enriched: EnrichedSubscription,
 	previous: PreviousPlan,
-): unknown {
-	const previousName = previous.planName ?? "Unknown";
+	lineup: PlanLineupEntry[],
+): PlanChangeKind {
+	const before = lineupRank(lineup, previous.planName);
+	const after = lineupRank(lineup, enriched.planName);
+	if (before === null || after === null) {
+		const sameName =
+			previous.planName?.toLowerCase() === enriched.planName.toLowerCase();
+		if (!sameName) return "other";
+	} else if (after !== before) {
+		return after > before ? "upgrade" : "downgrade";
+	}
+	if (previous.interval !== enriched.interval) return "interval";
+	const samePrice = previous.pricePerSeatCents === enriched.pricePerSeatCents;
+	if (samePrice && previous.seatCount !== enriched.seatCount) return "seats";
+	return "other";
+}
+
+function planChangeHeader(
+	kind: PlanChangeKind,
+	enriched: EnrichedSubscription,
+	previous: PreviousPlan | null,
+): string {
+	if (kind === "upgrade") return "Plan Upgraded :arrow_up:";
+	if (kind === "downgrade") return "Plan Downgraded :arrow_down:";
+	if (kind === "interval" && previous) {
+		return `Billing Interval Changed: ${previous.interval} -> ${enriched.interval}`;
+	}
+	if (kind === "seats") return "Seats Changed";
+	return "Plan Changed";
+}
+
+function changedFieldsBlock(
+	enriched: EnrichedSubscription,
+	previous: PreviousPlan,
+	lineup: PlanLineupEntry[],
+): unknown[] {
+	const previousName = previousPlanName(previous, lineup);
 	const previousPrice = `${formatPrice(previous.pricePerSeatCents)}/seat/${intervalLabel(previous.interval)}`;
 	const currentPrice = `${formatPrice(enriched.pricePerSeatCents)}/seat/${intervalLabel(enriched.interval)}`;
-	return {
-		type: "section",
-		fields: [
-			{
-				type: "mrkdwn",
-				text: `*Plan:*\n${previousName} -> ${enriched.planName}`,
-			},
-			{
-				type: "mrkdwn",
-				text: `*Price:*\n${previousPrice} -> ${currentPrice}`,
-			},
-			{
-				type: "mrkdwn",
-				text: `*Interval:*\n${previous.interval} -> ${enriched.interval}`,
-			},
-			{
-				type: "mrkdwn",
-				text: `*Seats:*\n${previous.seatCount} -> ${enriched.seatCount}`,
-			},
-		],
-	};
+	const rows: [label: string, before: string, after: string][] = [
+		["Plan", previousName, enriched.planName],
+		["Price", previousPrice, currentPrice],
+		["Interval", previous.interval, enriched.interval],
+		["Seats", String(previous.seatCount), String(enriched.seatCount)],
+	];
+	const fields = rows
+		.filter(([, before, after]) => before !== after)
+		.map(([label, before, after]) => ({
+			type: "mrkdwn",
+			text: `*${label}:*\n${before} -> ${after}`,
+		}));
+	return fields.length > 0 ? [{ type: "section", fields }] : [];
 }
 
 export function formatPlanChanged(
 	enriched: EnrichedSubscription,
 	previous: PreviousPlan | null,
 	previousInterval?: string,
+	lineup: PlanLineupEntry[] = [],
 ): unknown[] {
-	const direction = previous ? planChangeDirection(enriched, previous) : "same";
+	const kind = previous
+		? classifyPlanChange(enriched, previous, lineup)
+		: "other";
 	return [
 		{
 			type: "header",
 			text: {
 				type: "plain_text",
-				text: planChangeHeaders[direction],
+				text: planChangeHeader(kind, enriched, previous),
 				emoji: true,
 			},
 		},
 		standardFields(enriched),
 		...(previous
-			? [previousPlanBlock(enriched, previous)]
-			: previousInterval
+			? changedFieldsBlock(enriched, previous, lineup)
+			: previousInterval && previousInterval !== enriched.interval
 				? [
 						{
 							type: "section",

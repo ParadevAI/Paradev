@@ -21,19 +21,19 @@ function call(server: string, tool: string, patch: Partial<ToolCall> = {}) {
 	} satisfies ToolCall;
 }
 
-const MCP_TOOLS_DIR = `${import.meta.dir.slice(
+const OPERATIONS_DIR = `${import.meta.dir.slice(
 	0,
 	import.meta.dir.lastIndexOf("/apps/desktop/"),
-)}/packages/mcp/src/tools`;
+)}/packages/tools/src/operations`;
 
 async function registeredToolNames(): Promise<string[]> {
 	const names: string[] = [];
-	const files = new Bun.Glob("**/*.ts").scan(MCP_TOOLS_DIR);
+	const files = new Bun.Glob("**/*.ts").scan(OPERATIONS_DIR);
 	for await (const file of files) {
 		if (file.endsWith(".test.ts")) continue;
-		const source = await Bun.file(`${MCP_TOOLS_DIR}/${file}`).text();
+		const source = await Bun.file(`${OPERATIONS_DIR}/${file}`).text();
 		for (const match of source.matchAll(
-			/defineTool\(server, \{\s*name: "([a-z_]+)"/g,
+			/defineOperation\(\{\s*name: "([a-z_]+)"/g,
 		)) {
 			names.push(match[1] as string);
 		}
@@ -43,7 +43,7 @@ async function registeredToolNames(): Promise<string[]> {
 
 test("every registered Paradev tool has a label", async () => {
 	const names = await registeredToolNames();
-	expect(names.length).toBeGreaterThanOrEqual(45);
+	expect(names.length).toBeGreaterThanOrEqual(90);
 	const missing = names.filter(
 		(name) => !Object.hasOwn(PARADEV_TOOL_LABELS, name),
 	);

@@ -4,7 +4,13 @@ import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import { track } from "renderer/lib/analytics";
 import { useAttachmentRoute } from "../../../../../../hooks/useAttachmentRoute";
@@ -16,10 +22,13 @@ import {
 	AttachmentSourceError,
 	assertWithinLimits,
 	fitsInline,
+	partCap,
 	sendAttachments,
+	uploadAttachmentPart,
 } from "../../../../../../utils/sendAttachmentsToWorkspace";
 import { primeAttachmentSource } from "../../../../utils/attachmentSource";
 import { formatAttachmentTag } from "../../../../utils/attachmentTags";
+import { AttachmentUploads } from "./utils/attachmentUploads";
 
 export type UploadAttachmentsResult =
 	| { ok: true; tags: string[]; parts: AttachmentPart[] }
@@ -30,6 +39,7 @@ export type UploadAttachmentsResult =
  * machine's host is this build. A file on this machine too big for a part is
  * copied into the worktree and goes as a path tag, so it never needs a cap.
  * A remote host or box below the floor gets path tags for everything.
+ * A part starts uploading when its file is attached, not when it is sent.
  */
 export function useUploadAttachments(workspaceId: string) {
 	const { t } = useLingui();
@@ -44,7 +54,46 @@ export function useUploadAttachments(workspaceId: string) {
 	const host = workspaceTrpc.useUtils().client;
 	const queryClient = useQueryClient();
 
-	return useCallback(
+	const [uploads] = useState(() => new AttachmentUploads());
+	useEffect(() => () => uploads.abortAll(), [uploads]);
+	const uploading = useSyncExternalStore(uploads.subscribe, uploads.uploading);
+
+	const asParts = useCallback(
+		(files: readonly File[]): File[] =>
+			route && readsParts
+				? route === "same-machine"
+					? files.filter(fitsInline)
+					: [...files]
+				: [],
+		[route, readsParts],
+	);
+
+	const attached = useRef<readonly File[]>([]);
+	const startUploads = useCallback(() => {
+		if (!route) {
+			uploads.sync(attached.current);
+			return;
+		}
+		const deps = createAttachmentDeps({ host, route, worktreePath });
+		uploads.sync(
+			asParts(attached.current).filter((file) => file.size <= partCap(route)),
+			{
+				route,
+				start: (file, index, signal) =>
+					uploadAttachmentPart({ deps, route, file, index, signal }),
+			},
+		);
+	}, [asParts, host, route, uploads, worktreePath]);
+	useEffect(startUploads, [startUploads]);
+	const trackAttached = useCallback(
+		(files: readonly File[]) => {
+			attached.current = files;
+			startUploads();
+		},
+		[startUploads],
+	);
+
+	const send = useCallback(
 		async (files: File[]): Promise<UploadAttachmentsResult> => {
 			if (files.length === 0) return { ok: true, tags: [], parts: [] };
 			const describe = (error: unknown): string => {
@@ -68,22 +117,18 @@ export function useUploadAttachments(workspaceId: string) {
 				}
 				return errorMessage(error, t({ message: "Unknown error" }));
 			};
-			const asParts =
-				route && readsParts
-					? route === "same-machine"
-						? files.filter(fitsInline)
-						: files
-					: [];
-			const asPaths = files.filter((file) => !asParts.includes(file));
+			const parted = asParts(files);
+			const asPaths = files.filter((file) => !parted.includes(file));
 			try {
 				assertWithinLimits(files, Number.POSITIVE_INFINITY);
 				const parts =
-					route && asParts.length > 0
+					route && parted.length > 0
 						? await sendAttachments({
 								deps: createAttachmentDeps({ host, route, worktreePath }),
 								route,
 								workspaceId,
-								files: asParts,
+								files: parted,
+								uploaded: (file) => uploads.claim(file, route),
 								onSent: (part, file) =>
 									void primeAttachmentSource(queryClient, part, file),
 							})
@@ -131,14 +176,17 @@ export function useUploadAttachments(workspaceId: string) {
 			}
 		},
 		[
+			asParts,
 			host,
 			queryClient,
-			readsParts,
 			route,
 			sendPaths,
 			t,
+			uploads,
 			workspaceId,
 			worktreePath,
 		],
 	);
+
+	return { send, trackAttached, uploading };
 }

@@ -139,7 +139,7 @@ export type PendingUsageEvent = {
 	sentAt: string;
 };
 
-/** One phase of a boot: API spans first, then the box's stamps. `at` is epoch ms on the source's own clock. */
+/** One phase of a boot: API spans first, then the box's stamps, then `host.ready` from the API when the box did not stamp it. `at` is epoch ms on the source's own clock. */
 export type CloudWorkspaceBootPhase = {
 	name: string;
 	source: "api" | "box";

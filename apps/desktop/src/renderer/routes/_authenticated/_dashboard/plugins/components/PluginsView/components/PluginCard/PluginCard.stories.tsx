@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CatalogPlugin } from "renderer/hooks/usePluginCatalog";
-import { fn } from "storybook/test";
+import { stopsAnimationUnderReducedMotion } from "renderer/lib/storybook/stopsAnimationUnderReducedMotion";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { PluginCard } from "./PluginCard";
 
 function plugin(overrides: Partial<CatalogPlugin>): CatalogPlugin {
@@ -92,4 +93,38 @@ export const NotInstalledList: Story = {
 			))}
 		</div>
 	),
+};
+
+export const Installing: Story = {
+	args: { isBusy: true, isPending: true },
+	play: async ({ canvasElement }) => {
+		const button = within(canvasElement).getByRole("button", {
+			name: "Installing...",
+		});
+		await expect(button).toBeDisabled();
+		await expect(
+			stopsAnimationUnderReducedMotion(
+				within(button).getByRole("status", { hidden: true }),
+			),
+		).toBe(true);
+	},
+};
+
+export const InstalledPendingElsewhere: Story = {
+	args: {
+		plugin: plugin({ installed: true }),
+		isInstalled: true,
+		isConnected: true,
+		isPending: true,
+	},
+	play: async ({ canvasElement }) => {
+		const options = within(canvasElement).getByRole("button", {
+			name: "Deploy Tools options",
+		});
+		await expect(options).toHaveAttribute("aria-busy", "true");
+		await userEvent.click(options);
+		await expect(
+			await within(document.body).findByRole("menuitem", { name: "Remove" }),
+		).toHaveAttribute("aria-disabled", "true");
+	},
 };

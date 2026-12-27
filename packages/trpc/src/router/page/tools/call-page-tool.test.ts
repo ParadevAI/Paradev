@@ -11,6 +11,7 @@ import {
 	callPageTool,
 	pageToolAccess,
 	pinForGrant,
+	saveGrant,
 } from "./call-page-tool";
 
 const INPUT = {
@@ -24,6 +25,7 @@ const INPUT = {
 
 const FIRST_PARTY = {
 	plugin: "gmail",
+	marketplace: "superset",
 	version: "1.0.0",
 	kind: "first-party",
 	build: {},
@@ -34,6 +36,7 @@ const FIRST_PARTY = {
 
 const REMOTE: PluginTarget = {
 	plugin: "neon",
+	marketplace: "superset",
 	version: "1.0.0",
 	kind: "remote",
 	url: "https://mcp.neon.tech/mcp",
@@ -171,9 +174,12 @@ describe("callPageTool", () => {
 
 	const NEEDS_AUTH: PluginTarget = {
 		plugin: "neon",
+		marketplace: "superset",
 		version: "1.0.0",
 		kind: "needs-auth",
 		connector: "neon_mcp",
+		connectorLabel: "Neon",
+		cause: "not_connected",
 		connectUrl: "https://app.superset.sh/connect/neon_mcp",
 	};
 
@@ -222,6 +228,7 @@ describe("callPageTool", () => {
 					? NEEDS_AUTH
 					: {
 							plugin: "neon",
+							marketplace: "superset",
 							version: "1.0.0",
 							kind: "multi",
 							connector: "neon_mcp",
@@ -335,9 +342,12 @@ describe("callPageTool", () => {
 		const d = deps({
 			resolveTarget: async () => ({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		});
@@ -352,6 +362,7 @@ describe("callPageTool", () => {
 		const d = deps({
 			resolveTarget: async () => ({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "multi",
 				connector: "neon_mcp",
@@ -489,6 +500,7 @@ describe("pinForGrant", () => {
 		expect(
 			pinForGrant({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "multi",
 				connector: "neon_mcp",
@@ -500,9 +512,12 @@ describe("pinForGrant", () => {
 		expect(
 			pinForGrant({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		).toBeNull();
@@ -543,5 +558,31 @@ describe("pageToolAccess", () => {
 
 	test("an org page is readable by a member", () => {
 		expect(pageToolAccess(page(), "viewer-1")).toBe("ok");
+	});
+});
+
+describe("saveGrant", () => {
+	test("saves nothing and asks for approval again when the connection changed", async () => {
+		let saved = false;
+		const result = await saveGrant(
+			async () => false,
+			async () => {
+				saved = true;
+			},
+		);
+		expect(result).toEqual({ ok: false, status: "needs_grant" });
+		expect(saved).toBe(false);
+	});
+
+	test("saves the grant when the connection still holds", async () => {
+		let saved = false;
+		const result = await saveGrant(
+			async () => true,
+			async () => {
+				saved = true;
+			},
+		);
+		expect(result).toEqual({ ok: true });
+		expect(saved).toBe(true);
 	});
 });

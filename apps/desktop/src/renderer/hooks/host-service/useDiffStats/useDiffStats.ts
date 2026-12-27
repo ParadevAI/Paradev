@@ -32,12 +32,12 @@ export function useDiffStats(
 	const { data: status } = useQuery({
 		queryKey,
 		enabled: enabled && Boolean(workspaceId) && Boolean(hostUrl),
-		queryFn: () => {
+		queryFn: ({ signal }) => {
 			if (!hostUrl) return null;
-			return getHostServiceClientByUrl(hostUrl).git.getStatus.query({
-				workspaceId,
-				priority: "background",
-			});
+			return getHostServiceClientByUrl(hostUrl).git.getStatus.query(
+				{ workspaceId, priority: "background" },
+				{ signal },
+			);
 		},
 		refetchOnWindowFocus: false,
 		// Not live: nothing tells this read the counts changed, so it reads

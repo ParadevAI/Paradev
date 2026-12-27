@@ -1,22 +1,21 @@
 import { db } from "@superset/db/client";
 import {
+	chatsAgents,
+	chatsSessions,
 	cloudWorkspaces,
 	environmentBuilds,
 	environments,
 	files,
 } from "@superset/db/schema";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
-import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
 import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
 import { transitionCloudWorkspace } from "../../router/cloud-workspace/transition";
 import { deleteObjects } from "../r2";
 import { deleteSandbox } from "../sandbox";
 import { isProductionDeployment } from "../sandbox/environment-build/deployment";
-import {
-	buildBoxName,
-	freshBuildBoxName,
-} from "../sandbox/environment-build/environment-build";
+import { buildBoxNames } from "../sandbox/environment-build/environment-build";
 
 const CONCURRENCY = 10;
 const FILE_BATCH = 500;
@@ -34,6 +33,11 @@ export interface TeardownEnvironment {
 	boxes: string[];
 }
 
+export interface TeardownDev {
+	id: string;
+	sessions: string[];
+}
+
 export interface TeardownDeps {
 	settle: (organizationId: string) => Promise<void>;
 	workspaces: (organizationId: string) => Promise<TeardownWorkspace[]>;
@@ -41,27 +45,27 @@ export interface TeardownDeps {
 	deleteWorkspaceRow: (id: string) => Promise<void>;
 	environments: (organizationId: string) => Promise<TeardownEnvironment[]>;
 	deleteEnvironmentRow: (id: string) => Promise<void>;
+	devs: (organizationId: string) => Promise<TeardownDev[]>;
+	destroyDev: (dev: TeardownDev) => Promise<void>;
+	deleteDevRow: (id: string) => Promise<void>;
 	fileBatch: (organizationId: string, limit: number) => Promise<string[]>;
 	deleteFileRows: (ids: string[]) => Promise<void>;
-	deleteSandbox: (name: string) => Promise<void>;
+	deleteSandbox: (name: string) => Promise<unknown>;
 	deleteObjects: (keys: string[]) => Promise<void>;
 	providerCallsAllowed: () => boolean;
 	now: () => number;
 }
 
-/** An environment's fork golden, kept build goldens and running build boxes; an image source is shared and never listed. */
+/** An image source is shared, so it is never listed. */
 export function environmentBoxes(
 	environment: { sourceKind: string; sourceRef: string },
-	builds: Array<{ id: string; status: string; goldenRef: string | null }>,
+	builds: Array<{ id: string; goldenRef: string | null }>,
 ): string[] {
 	const names = new Set<string>();
 	if (environment.sourceKind === "fork") names.add(environment.sourceRef);
 	for (const build of builds) {
 		if (build.goldenRef) names.add(build.goldenRef);
-		if (build.status === "running") {
-			names.add(buildBoxName(build.id));
-			names.add(freshBuildBoxName(build.id));
-		}
+		for (const name of buildBoxNames(build.id)) names.add(name);
 	}
 	return [...names];
 }
@@ -102,7 +106,6 @@ const defaultDeps: TeardownDeps = {
 			.select({
 				id: environmentBuilds.id,
 				environmentId: environmentBuilds.environmentId,
-				status: environmentBuilds.status,
 				goldenRef: environmentBuilds.goldenRef,
 			})
 			.from(environmentBuilds)
@@ -132,6 +135,35 @@ const defaultDeps: TeardownDeps = {
 	// Its builds and secrets cascade with it.
 	deleteEnvironmentRow: async (id) => {
 		await db.delete(environments).where(eq(environments.id, id));
+	},
+	devs: async (organizationId) => {
+		const rows = await db
+			.select({ id: chatsAgents.id, sessionId: chatsSessions.id })
+			.from(chatsAgents)
+			.leftJoin(chatsSessions, eq(chatsSessions.agentId, chatsAgents.id))
+			.where(eq(chatsAgents.organizationId, organizationId));
+		const devs = new Map<string, string[]>();
+		for (const { id, sessionId } of rows) {
+			const sessions = devs.get(id) ?? [];
+			if (sessionId) sessions.push(sessionId);
+			devs.set(id, sessions);
+		}
+		return [...devs].map(([id, sessions]) => ({ id, sessions }));
+	},
+	destroyDev: async ({ id, sessions }) => {
+		const { chatsTurnRuntime } = await import(
+			"../../router/chats/turns/runtime"
+		);
+		const runtime = chatsTurnRuntime();
+		if (!runtime) return;
+		await runtime.boxes.destroy(id);
+		for (const sessionId of sessions) {
+			await runtime.functionTurns?.deleteSessionLog(sessionId);
+		}
+	},
+	// Its sessions, turns and automations cascade with it.
+	deleteDevRow: async (id) => {
+		await db.delete(chatsAgents).where(eq(chatsAgents.id, id));
 	},
 	fileBatch: async (organizationId, limit) =>
 		(
@@ -187,8 +219,9 @@ function throwFailures(organizationId: string, failures: unknown[]): void {
 /**
  * Deletes everything an organization keeps outside the database: its
  * workspace boxes with their snapshots, its environments' goldens and build
- * boxes, and its file objects. Usage is settled first, since a deleted box
- * can no longer be metered. Each row goes after its provider data, so a
+ * boxes, its Devs' boxes with their folders and session logs, and its file
+ * objects. Usage is settled first, since a deleted box can no longer be
+ * metered. Each row goes after its provider data, so a
  * re-run picks up what is left; a box or object already gone counts as
  * done. Returns `incomplete` when `deadline` passed first, and throws when
  * a delete failed. Only `done` lets the organization row go.
@@ -249,6 +282,17 @@ export async function teardownOrganizationCloud(
 		throwFailures(organizationId, environmentRows.failures);
 		if (environmentRows.skipped) return "incomplete";
 
+		const devs = await forEachBounded(
+			await deps.devs(organizationId),
+			expired,
+			async (dev) => {
+				if (provider) await deps.destroyDev(dev);
+				await deps.deleteDevRow(dev.id);
+			},
+		);
+		throwFailures(organizationId, devs.failures);
+		if (devs.skipped) return "incomplete";
+
 		while (!expired()) {
 			const ids = await deps.fileBatch(organizationId, FILE_BATCH);
 			if (ids.length === 0) return "done";
@@ -261,11 +305,12 @@ export async function teardownOrganizationCloud(
 	for (;;) {
 		const outcome = await pass();
 		if (outcome !== "done") return outcome;
-		// A workspace or environment made while the pass ran gets its own pass.
-		const [workspaces, environmentRows] = await Promise.all([
+		// A workspace, environment or Dev made while the pass ran gets its own pass.
+		const left = await Promise.all([
 			deps.workspaces(organizationId),
 			deps.environments(organizationId),
+			deps.devs(organizationId),
 		]);
-		if (workspaces.length === 0 && environmentRows.length === 0) return "done";
+		if (left.every((rows) => rows.length === 0)) return "done";
 	}
 }

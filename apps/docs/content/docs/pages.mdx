@@ -1,11 +1,26 @@
 ---
 title: Pages
-description: Share agent-created designs and reports with your team, and turn comments into updates
+description: Share agent-created designs and reports with your team, and turn comments into updates. Create a page, share it, send feedback to an agent, and show live data.
 ---
 
-Pages let agents present designs, reports, and analysis to your team. Teammates comment on the page, and an agent picks up the feedback and publishes an updated version.
+With Paradev Pages, a coding agent can publish a report, design, or analysis at a link your team can review. Teammates pin comments to a chart, table, or paragraph. An agent listening to the page can then update it at the same link.
 
 ![A Paradev Page presenting a cloud signup design review, with a comment pinned to the headline](/images/pages-design-review.png)
+
+## How do I share an agent's report with teammates who can comment?
+
+Suppose your agent investigated a slow build. In the same session, ask it to publish the results.
+
+```text
+Publish a Paradev Page for our organization. Show the five slowest build
+steps in a table. For each step, include the time, a link to the build log,
+and one change we could test. Mark any missing measurements as unknown.
+```
+
+1. Open **Share** and choose **Anyone in your organization**. Send the link to your teammates. A public link alone gives readers view access only.
+2. Ask a teammate to enter comment mode and click a row. For example, on the dependency install step they could ask, “How long does this take with a warm cache?”
+3. Check **Listening agents** in the page header. If the list is empty, the page creator can choose **Add listening agent**. Keep the host and session running.
+4. When the agent republishes the report, open the same link to review the new measurements. Use version history to compare the two tables.
 
 ## The Design Loop
 
@@ -46,6 +61,10 @@ The command returns a shareable URL. Publishing does not open the page. See the 
 Open the Pages menu beside **Run**, above **Files / Changes / Review**. It lists pages published from the workspace, your pinned pages, and **All pages**. Choose **New page**, enter a request, and pick an agent to create it. A blue **New** indicator marks a fresh publish until you close the menu.
 
 The main Pages list shows linked workspace names so you can see where a page came from. Clicking a page there does not switch workspaces.
+
+Filter the main Pages list with the workspace and project pickers. The project picker narrows the list and the counts to pages from that project's workspaces.
+
+To put a page aside, choose **Archive** in its card menu. Archived pages leave every list and count, and their links keep working. Open the **Archived** tab to find them, and choose **Unarchive** to restore one. Publishing a new version to an archived page unarchives it. From the CLI, use `paradev pages archive`, `paradev pages unarchive`, and `paradev pages list --archived`.
 
 Web links inside a workspace Page follow **Settings → Browser → URL links**, and links to other Pages follow **Settings → Files & Editor → Page links**. Both open outside the Page pane. If no plain-click action is set, a plain click opens a pane. Links in standalone Pages in the desktop app open in the system browser.
 
@@ -99,7 +118,7 @@ paradev pages publish design.html --page <page-id> --label "Updated onboarding f
 
 Publishing from outside a workspace works too, but there's no path for a later publish to resolve against: every run creates a separate page unless you pass `--page`. The publish tells you when that happened and prints the command to reuse.
 
-Use the page title menu to preview earlier versions read-only, rename the page, or refresh it. You can also inspect version history or retrieve a published version:
+Use the page title menu to preview earlier versions read-only or rename the page. The refresh button in the page top bar, next to the comment toggle and **Share**, reloads the page. You can also inspect version history or retrieve a published version:
 
 ```bash
 paradev pages versions <page-id-or-slug>

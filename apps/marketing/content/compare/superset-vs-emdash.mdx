@@ -2,7 +2,7 @@
 title: "Paradev vs Emdash: parallel tasks, remote hosts, and automation"
 description: "Compare Paradev and Emdash for parallel coding agents, scheduled tasks, remote development, desktop platforms, and licensing."
 date: 2026-08-07
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - emdash
@@ -15,23 +15,33 @@ keywords:
   - worktree agent workspace
 ---
 
-Paradev and Emdash both organize coding agents into worktrees, provide diff review, and schedule recurring tasks. Emdash supports macOS, Windows, and Linux under an Apache-2.0 license. Paradev offers an iPhone, iPad, and Android app for continuing work on a connected host or a cloud workspace.
+Paradev and Emdash both run each coding agent in its own Git worktree, show a diff to review, and schedule recurring runs. Both are open source and both are Y Combinator companies. Emdash Classic, the open-source desktop app, is Apache-2.0 and runs on macOS, Windows, and Linux; Emdash's new development is Emdash 2.0, a team and cloud product in early access. Paradev is MIT, runs on macOS with an experimental Linux build, and has iPhone, iPad, and Android apps for agents on a connected host or a cloud workspace.
+
+Paradev publishes this comparison. Emdash facts come from [emdash.com](https://emdash.com), its [docs](https://emdash.com/docs), and its [repository](https://github.com/generalaction/emdash) as of December 8, 2026.
+
+## Which should I try first?
+
+**Solo developer:** on a Mac, try Paradev first. The Free plan covers one user with local workspaces, and the paid plans add the phone apps so you can answer an agent away from your desk. On Windows, try Emdash Classic first, because it ships a Windows build.
+
+**Team:** try Paradev first if the team needs shared hosts, automations started by GitHub, Slack, Linear, or Sentry events, cloud workspaces, and mobile apps now, all of which are in Paradev's paid plans today. Emdash's team product, with shared environments and SSO, is in early access, so join its waitlist and compare once you can run it. A team with Windows machines can run Emdash Classic in the meantime.
 
 ## At a Glance
 
 | Requirement | Paradev | Emdash |
 |---|---|---|
 | Parallel tasks | Workspaces with separate branches and worktrees | Tasks with separate branches and worktrees |
-| Desktop | macOS; experimental Linux; Windows unavailable | macOS, Windows, Linux |
-| Scheduling | Pro automations on a selected host, with run history and retry | Scheduled tasks with run history |
-| Remote work | Hosts set up over SSH with `superset hosts add` or Settings, with membership controls; your own Linux server through Bring Your Own Cloud; cloud workspaces | SSH projects and provisioned workspaces |
-| Source license | MIT | Apache-2.0 |
+| Desktop | macOS; experimental Linux | Emdash Classic: macOS, Windows, Linux |
+| Scheduling | Automations on a schedule or from GitHub, Slack, Linear, Sentry, Notion, or webhook events, on Pro | Cron-scheduled automations with run history and Run now |
+| Remote work | Hosts set up over SSH with `paradev hosts add` or Settings, with membership controls; your own Linux server through Bring Your Own Cloud; cloud workspaces | Remote projects on your own machines over SSH; Emdash cloud in early access |
+| Phone | iPhone, iPad, and Android apps on paid plans | Emdash 2.0 describes handing off tasks from your phone (early access) |
+| Source license | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) (Emdash Classic) |
+| YC batch | Spring 2026 | Winter 2026 |
 
-Emdash's [documentation](https://emdash.com/docs) covers agent providers, issue intake, previews, and review. Its [automation reference](https://emdash.com/docs/automations) describes scheduled and manual runs. It also offers [cloud workspaces](https://emdash.com/cloud) and an [enterprise plan](https://emdash.com/enterprise).
+Emdash's [documentation](https://emdash.com/docs) covers Emdash Classic: 34 CLI agents, issue intake from Linear, Jira, GitHub, and others, an in-app browser, diff review, CI checks, and remote development over SSH. Its [automation reference](https://emdash.com/docs/automations) describes cron schedules, run history, and Run now, and remote schedules run without the desktop app connected. The [Emdash site](https://emdash.com) says Classic "still gets fixes, but new development has moved to Emdash 2.0," which runs agents on your own infrastructure or Emdash cloud, with shared environments, skills, and secrets for teams. Emdash 2.0 is in early access with no public pricing.
 
 ## Paradev requirements
 
-Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. A chat interface can show Claude Code, Codex, OpenCode, and Pi sessions as a chat. Workspaces run on your machine, on hosts you add, on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](/cloud). Desktop supports macOS and an experimental Linux AppImage. Windows is not yet available. Paradev is open source under the MIT License.
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. A chat interface can show Claude Code, Codex, OpenCode, and Pi sessions as a chat. Workspaces run on your machine, on hosts you add, on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](/cloud). Desktop supports macOS and an experimental Linux AppImage. Paradev is open source under the MIT License.
 
 To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro and either a host that stays online or a cloud workspace. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
@@ -45,20 +55,20 @@ Run one of your usual tasks in each app with the same agent and model. Open the 
 
 Choose Paradev if you want to continue Claude Code or Codex sessions from your phone and review changes before returning to your desk. Try the [mobile walkthrough](/blog/claude-code-codex-iphone), then the [maintenance automation](/blog/scheduled-agent-maintenance).
 
-Choose Emdash if its supported desktop platforms, Apache-2.0 license, or documented issue integrations are decisive. Test the particular provider and tracker you need instead of selecting by the largest advertised integration count.
+Choose Emdash Classic if you need a Windows build, prefer the Apache-2.0 license, or depend on one of its issue integrations. Test the provider and tracker you need instead of selecting by the largest advertised integration count. For a team, Emdash 2.0 is the product to watch once it leaves early access.
 
-Both products offer ways to inspect agent output. Use the same task and acceptance checks to decide which makes that review easier for your team. Emdash describes its core desktop app as free; cloud and enterprise are separate offerings whose current terms should be checked. Paradev's paid feature requirements are listed on [pricing](/pricing). Agent-provider usage is separate.
+Both products offer ways to inspect agent output. Use the same task and acceptance checks to decide which makes that review easier for your team. Emdash Classic is open source; Emdash 2.0 lists no prices during early access. Paradev's paid feature requirements are listed on [pricing](/pricing). Agent-provider usage is separate.
 
 ## Frequently Asked Questions
 
 ### Can Emdash schedule recurring work?
 
-Yes. Emdash documents scheduled tasks with run history and manual runs. Paradev also supports automations.
+Yes. Emdash Classic documents cron-scheduled automations with run history and manual runs. Paradev automations run on a schedule or when an event arrives from GitHub, Slack, Linear, Sentry, Notion, or a webhook.
 
 ### Does Emdash support remote development?
 
-Yes. Its documentation covers SSH and provisioned remote workspaces, and it has a cloud offering.
+Yes. Emdash Classic connects to your own machines over SSH and runs projects and tasks there. Emdash cloud is part of Emdash 2.0, in early access.
 
 ### Is Paradev open source under the same license?
 
-No. Both are open source, under different licenses: Paradev uses the MIT License and Emdash uses Apache-2.0. Apache-2.0 adds an explicit patent grant; MIT does not.
+No. Both are open source, under different licenses: Paradev uses the MIT License and Emdash uses Apache-2.0. Apache-2.0 adds an explicit patent grant; MIT does not. For other open-source options, see [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code), and for other YC companies in this space, see [YC companies building coding agent tools](/compare/yc-companies-building-coding-agent-tools).

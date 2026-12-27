@@ -38,7 +38,7 @@ export function createDb(dbPath: string, migrationsFolder: string) {
 
 	const db = drizzle(sqlite, { schema });
 
-	console.error(
+	console.log(
 		"[host-service:db] Initialized (db, migrations):",
 		dbPath,
 		migrationsFolder,

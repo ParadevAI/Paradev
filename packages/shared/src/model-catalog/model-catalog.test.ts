@@ -1,9 +1,12 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
 	type CatalogModel,
+	collapsedModelId,
+	collapseModelVariants,
 	filterModelCatalog,
-	findModelLevel,
-	runtimeDefaultOption,
+	modelTraitsOf,
+	modelTraitToggles,
+	pickModelVariant,
 	uniqueModels,
 } from "./index";
 
@@ -73,41 +76,107 @@ test("coding pickers exclude known non-text models but keep an existing selectio
 	).toEqual([]);
 });
 
-test("the runtime default names the model it resolves to", () => {
-	const models = [
-		{ id: "default", label: "Default (recommended)", description: "Opus" },
-		{ id: "sonnet", label: "Sonnet" },
-	];
-	expect(runtimeDefaultOption(models, "default")).toEqual({
-		id: "default",
+describe("model variants", () => {
+	const variant = (fast: boolean, thinking: boolean) => ({
+		base: "opus",
 		label: "Opus",
+		fast,
+		thinking,
 	});
-	expect(runtimeDefaultOption(models, "sonnet")).toEqual({
-		id: "sonnet",
-		label: "Sonnet",
-	});
-	expect(
-		runtimeDefaultOption([{ id: "default", label: "Default" }], "default"),
-	).toBeUndefined();
-	expect(runtimeDefaultOption(models, undefined)).toBeUndefined();
-});
-
-test("a per-level id resolves to its family and level", () => {
-	const models: CatalogModel[] = [
+	const variants = [
 		{ id: "auto", label: "Auto" },
+		{ id: "opus-fast", label: "Opus Fast", variant: variant(true, false) },
+		{ id: "opus", label: "Opus", variant: variant(false, false) },
 		{
-			id: "gpt-5.5-medium",
-			label: "GPT-5.5",
-			efforts: [
-				{ id: "medium", label: "Medium", model: "gpt-5.5-medium" },
-				{ id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
-			],
+			id: "opus-thinking",
+			label: "Opus Thinking",
+			variant: variant(false, true),
 		},
 	];
-	expect(findModelLevel(models, "gpt-5.5-extra-high")).toEqual({
-		model: models[1] as CatalogModel,
-		effort: { id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
+
+	test("collapse to one entry per base, the plain sibling first", () => {
+		expect(collapseModelVariants(variants).map((model) => model.id)).toEqual([
+			"auto",
+			"opus",
+		]);
+		expect(collapsedModelId(variants, "opus-thinking")).toBe("opus");
+		expect(collapsedModelId(variants, "auto")).toBe("auto");
 	});
-	expect(findModelLevel(models, "gpt-5.5-medium")).toBeUndefined();
-	expect(findModelLevel(models, "auto")).toBeUndefined();
+
+	test("offer only the traits the siblings differ in", () => {
+		expect(modelTraitToggles(variants, "opus-fast")).toEqual({
+			fast: true,
+			thinking: false,
+		});
+		expect(modelTraitToggles(variants, "auto")).toEqual({});
+	});
+
+	test("a toggle takes the sibling with that trait and never turns on another", () => {
+		expect(pickModelVariant(variants, "opus", { fast: true })).toBe(
+			"opus-fast",
+		);
+		expect(pickModelVariant(variants, "opus-fast", { thinking: true })).toBe(
+			"opus-thinking",
+		);
+		const onlyTraits = variants.filter((model) => model.id !== "opus");
+		expect(pickModelVariant(onlyTraits, "opus-fast", { fast: false })).toBe(
+			"opus-fast",
+		);
+		expect(pickModelVariant(variants, "auto", { fast: true })).toBe("auto");
+	});
+
+	test("another model keeps the traits it has, whatever was picked before", () => {
+		const plain = { base: "sonnet", label: "Sonnet", fast: false };
+		const models = [
+			...variants,
+			{ id: "sonnet", label: "Sonnet", variant: { ...plain, thinking: false } },
+			{
+				id: "sonnet-thinking",
+				label: "Sonnet Thinking",
+				variant: { ...plain, thinking: true },
+			},
+		];
+		expect(
+			pickModelVariant(models, "sonnet", {}, { fast: true, thinking: true }),
+		).toBe("sonnet-thinking");
+		const onlyTraits = models.filter((model) => model.id !== "opus");
+		const row = collapsedModelId(onlyTraits, "opus-thinking");
+		expect(
+			pickModelVariant(onlyTraits, row, {}, modelTraitsOf(models, "sonnet")),
+		).toBe(pickModelVariant(onlyTraits, row, {}));
+	});
+
+	test("an always-thinking model collapses to its sibling without Fast", () => {
+		const thinking = {
+			base: "sonnet",
+			label: "Sonnet Thinking",
+			thinking: true,
+		};
+		const models = [
+			{ id: "sonnet-tf", label: "", variant: { ...thinking, fast: true } },
+			{ id: "sonnet-t", label: "", variant: { ...thinking, fast: false } },
+		];
+		expect(collapsedModelId(models, "sonnet-tf")).toBe("sonnet-t");
+	});
+
+	test("a toggle that cannot reach a listed model is not offered", () => {
+		const plain = { base: "gpt", label: "GPT" };
+		const models = [
+			{
+				id: "gpt",
+				label: "",
+				variant: { ...plain, fast: false, thinking: false },
+			},
+			{
+				id: "gpt-tf",
+				label: "",
+				variant: { ...plain, fast: true, thinking: true },
+			},
+		];
+		expect(modelTraitToggles(models, "gpt")).toEqual({});
+		expect(modelTraitToggles(models, "gpt-tf")).toEqual({
+			fast: true,
+			thinking: true,
+		});
+	});
 });

@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
+import { wrapperBinDirCasePattern } from "./agent-binary";
 import { SUPERSET_MANAGED_BINARIES } from "./agent-setup-targets";
 import { ARTIFACT_GUARD_SCRIPT_NAME } from "./artifact-guard-hook";
 import { NOTIFY_SCRIPT_NAME } from "./notify-hook";
@@ -143,7 +145,7 @@ function buildRealBinaryResolver(): string {
     [ -z "$dir" ] && continue
     dir="\${dir%/}"
     case "$dir" in
-      "${getBinDir()}"|"$HOME"/.paradev/bin|"$HOME"/.paradev-*/bin|"$HOME"/.superset/bin|"$HOME"/.superset-*/bin) continue ;;
+      ${wrapperBinDirCasePattern()}) continue ;;
     esac
     candidate="$dir/$name"
     [ -x "$candidate" ] && [ ! -d "$candidate" ] || continue
@@ -204,7 +206,7 @@ export function buildDefaultAccountResolver(
   fi`
 		: `unset ${envVar}
   unset SUPERSET_DEFAULT_${envVar}`;
-	return `if [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
+	return `if [ -z "$SUPERSET_CHAT_ACCOUNT" ] && [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
   && { [ -z "\${${envVar}}" ] || [ "\${${envVar}}" = "\${SUPERSET_DEFAULT_${envVar}}" ]; } \\
   && [ -f ${pointer} ]; then
   superset_default_account="$(cat ${pointer} 2>/dev/null)"
@@ -215,6 +217,89 @@ export function buildDefaultAccountResolver(
     ${restoreSystemDefault}
   fi
 fi
+
+`;
+}
+
+const OWN_CLAUDE_SETUP =
+	'"(apiKeyHelper|ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)|CLAUDE_CODE_USE_[A-Z]+)"[[:space:]]*:';
+
+/**
+ * Claude's settings files win over the environment, so a gateway set there
+ * would receive the Paradev token.
+ */
+function buildOwnClaudeSetupCheck(): string {
+	return `_superset_own_claude_setup() {
+  [ -n "$CLAUDE_CODE_USE_BEDROCK$CLAUDE_CODE_USE_VERTEX$CLAUDE_CODE_USE_FOUNDRY" ] && return 0
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --settings|--settings=*) return 0 ;;
+    esac
+  done
+  grep -qsE '${OWN_CLAUDE_SETUP}' \\
+    "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \\
+    "$PWD/.claude/settings.json" "$PWD/.claude/settings.local.json" \\
+    "/Library/Application Support/ClaudeCode/managed-settings.json" \\
+    /etc/claude-code/managed-settings.json
+}
+`;
+}
+
+// A box sends the placeholder; its firewall adds the credential.
+export function buildClaudeRouterBlock(
+	supersetBin: string,
+	placeholder: string,
+): string {
+	const bin = quoteSingleShell(supersetBin);
+	const settings = quoteSingleShell(
+		JSON.stringify({ apiKeyHelper: `${bin} auth token` }),
+	);
+	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
+if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; then
+  unset ANTHROPIC_BASE_URL
+fi
+unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
+if [ -n "$SUPERSET_LOCAL_CLAUDE_TOKEN_SET" ]; then
+  unset CLAUDE_CODE_OAUTH_TOKEN SUPERSET_LOCAL_CLAUDE_TOKEN_SET
+fi
+superset_router_url=""
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
+  && [ -z "$ANTHROPIC_BASE_URL" ] && [ "$SUPERSET_CHAT_ACCOUNT" != local ] && { [ -n "$SUPERSET_CHAT_ACCOUNT" ] || [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ]; } \\
+  && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
+  superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"
+fi
+if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
+  if [ -n "$SUPERSET_CHAT_ACCOUNT" ]; then
+    [[ "$SUPERSET_CHAT_ACCOUNT" =~ ^router:[a-zA-Z0-9_-]+$ ]] || exit 1
+    export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}x-pdev-account: \${SUPERSET_CHAT_ACCOUNT#router:}"
+  fi
+  export ANTHROPIC_BASE_URL="$superset_router_url/claude"
+  export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
+  unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
+  superset_org_header="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
+  case "$ANTHROPIC_CUSTOM_HEADERS" in
+    *"$superset_org_header"*) ;;
+    *) export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}$superset_org_header" ;;
+  esac
+  if [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ]; then
+    export ANTHROPIC_AUTH_TOKEN="${placeholder}"
+  else
+    unset ANTHROPIC_AUTH_TOKEN
+    export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
+    _superset_claude_args=(--settings ${settings})
+  fi
+elif [[ "$SUPERSET_CHAT_ACCOUNT" == router:* ]]; then
+  exit 1
+elif [ -z "$SUPERSET_SANDBOX_WORKSPACE_ID$ANTHROPIC_BASE_URL" ] && [[ "$CLAUDE_CONFIG_DIR" == "$HOME"/.claude-paradev-* ]] && [ -f "$CLAUDE_CONFIG_DIR/.paradev-setup-token" ] && ! _superset_own_claude_setup "$@"; then
+  unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+  export CLAUDE_CODE_OAUTH_TOKEN="$(<"$CLAUDE_CONFIG_DIR/.paradev-setup-token")"
+  export SUPERSET_LOCAL_CLAUDE_TOKEN_SET=1
+fi
+unset SUPERSET_CHAT_ACCOUNT
 
 `;
 }
@@ -265,6 +350,8 @@ export interface BuildWrapperScriptOptions {
 	 * died with its pty a resume candidate.
 	 */
 	reportExit?: boolean;
+	/** Used only when PATH has no such binary, so the user's own install wins. */
+	fallbackBinary?: string;
 }
 
 /**
@@ -304,6 +391,15 @@ fi
 `;
 }
 
+function buildFallbackBinaryBlock(fallbackBinary: string | undefined): string {
+	if (!fallbackBinary) return "";
+	const quoted = quoteSingleShell(fallbackBinary);
+	return `if [ -z "$REAL_BIN" ] && [ -x ${quoted} ] && [ ! -d ${quoted} ]; then
+  REAL_BIN=${quoted}
+fi
+`;
+}
+
 export function buildWrapperScript(
 	binaryName: string,
 	execLine: string,
@@ -327,10 +423,30 @@ ${WRAPPER_MARKER}
 
 ${buildLoopGuard(binaryName)}${buildRealBinaryResolver()}
 REAL_BIN="$(find_real_binary "${binaryName}")"
-if [ -z "$REAL_BIN" ]; then
+${buildFallbackBinaryBlock(options.fallbackBinary)}if [ -z "$REAL_BIN" ]; then
   echo "${getMissingBinaryMessage(binaryName)}" >&2
   exit 127
 fi
+
+# Omarchy selects an account, then searches PATH again for the same command.
+case "$REAL_BIN" in
+  */omarchy/agent-accounts/bin/*)
+    _superset_rest="$PATH:"
+    _superset_path=""
+    _superset_sep=""
+    while [ -n "$_superset_rest" ]; do
+      _superset_dir="\${_superset_rest%%:*}"
+      _superset_rest="\${_superset_rest#*:}"
+      case "\${_superset_dir%/}" in
+        ${wrapperBinDirCasePattern()}) continue ;;
+      esac
+      [ "\${_superset_dir:-.}/${binaryName}" -ef "$0" ] && continue
+      _superset_path+="$_superset_sep$_superset_dir"
+      _superset_sep=":"
+    done
+    export PATH="$_superset_path"
+    ;;
+esac
 
 ${options.beforeLaunch ?? ""}${identity}${exitReport}${execLine}
 `;

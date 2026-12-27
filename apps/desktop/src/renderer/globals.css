@@ -276,6 +276,10 @@
 	/* Dark mode scrollbar styling */
 	* {
 		scrollbar-width: thin;
+	}
+
+	/* On `*`, Chromium starts empty scrollbar-color transitions on `transition-all` elements. */
+	:root {
 		scrollbar-color: rgb(63 63 70 / 0.5) transparent;
 	}
 
@@ -351,29 +355,6 @@
 		background-color: var(--highlight-active);
 	}
 
-	/* UpdatesPill: marquee progress bar while installing */
-	@keyframes ascii-bar {
-		0% {
-			content: "[##····]";
-		}
-		16.667% {
-			content: "[·##···]";
-		}
-		33.333% {
-			content: "[··##··]";
-		}
-		50% {
-			content: "[···##·]";
-		}
-		66.667% {
-			content: "[····##]";
-		}
-		83.333%,
-		100% {
-			content: "[#····#]";
-		}
-	}
-
 	/* UpdatesPill: checkmark draw-in on download-confirmed */
 	@keyframes check-draw {
 		from {
@@ -438,6 +419,32 @@
 	/* Ensure Tiptap chat input paragraphs have no default margin */
 	.tiptap-chat-input p {
 		margin: 0;
+	}
+}
+
+/* The frames wrap at spaces because Biome strips the "\A" newline escape. */
+@utility ascii-bar {
+	position: relative;
+	display: inline-block;
+	clip-path: inset(0);
+
+	&::after {
+		content: "[##····]";
+		visibility: hidden;
+	}
+
+	&::before {
+		content: "[##····] [·##···] [··##··] [···##·] [····##] [#····#]";
+		position: absolute;
+		inset: 0 0 auto;
+		width: min-content;
+		animation: ascii-bar 480ms steps(6, end) infinite;
+	}
+}
+
+@keyframes ascii-bar {
+	to {
+		transform: translateY(-100%);
 	}
 }
 

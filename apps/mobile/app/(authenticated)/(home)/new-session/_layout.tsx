@@ -1,11 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
 import { Stack } from "expo-router";
+import { VisibleScreens } from "@/lib/navigation";
 
 export default function NewSessionLayout() {
 	const { t } = useLingui();
 
 	return (
 		<Stack
+			layout={({ state, descriptors, children }) => (
+				<VisibleScreens state={state} descriptors={descriptors}>
+					{children}
+				</VisibleScreens>
+			)}
 			screenOptions={{
 				headerBackButtonDisplayMode: "minimal",
 				headerShadowVisible: false,
@@ -30,6 +36,18 @@ export default function NewSessionLayout() {
 				}}
 			/>
 			<Stack.Screen name="model-group" />
+			<Stack.Screen
+				name="permissions"
+				options={{
+					title: t({ message: "Permissions" }),
+				}}
+			/>
+			<Stack.Screen
+				name="place"
+				options={{
+					title: t({ message: "Run on" }),
+				}}
+			/>
 			<Stack.Screen
 				name="project"
 				options={{

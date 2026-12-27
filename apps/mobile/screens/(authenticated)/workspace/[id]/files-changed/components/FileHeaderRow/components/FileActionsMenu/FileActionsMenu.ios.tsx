@@ -4,9 +4,12 @@ import {
 	Image as SwiftUIImage,
 	Menu as SwiftUIMenu,
 } from "@expo/ui/swift-ui";
+import { frame } from "@expo/ui/swift-ui/modifiers";
 import { useLingui } from "@lingui/react/macro";
 import { useTheme } from "@/hooks/useTheme";
 import type { FileActionsMenuComponent } from "./FileActionsMenu.types";
+
+const SIZE = 32;
 
 export const FileActionsMenu: FileActionsMenuComponent = ({
 	onCopyPath,
@@ -17,13 +20,14 @@ export const FileActionsMenu: FileActionsMenuComponent = ({
 	const { t } = useLingui();
 	const theme = useTheme();
 	return (
-		<Host style={{ width: 32, height: 32 }}>
+		<Host style={{ width: SIZE, height: SIZE }}>
 			<SwiftUIMenu
 				label={
 					<SwiftUIImage
 						systemName="ellipsis"
 						color={theme.mutedForeground}
 						size={16}
+						modifiers={[frame({ width: SIZE, height: SIZE })]}
 					/>
 				}
 			>

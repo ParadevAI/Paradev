@@ -41,9 +41,31 @@ export type HostShapedWorkspace = Omit<
 export interface HostWorkspaceRow extends HostShapedWorkspace {
 	worktreePath: string;
 	worktreeExists: boolean;
-	/** Non-null = archived tombstone (only served on `includeArchived`). */
+	/**
+	 * Null = live in the sidebar. Set two ways, told apart by the reason:
+	 * destroy's tombstone ("merged" | "deleted", only served on
+	 * `includeArchived`) and the user's reversible Archive ("user": still a
+	 * live row with worktree, branch, and terminals intact, back with
+	 * Unarchive). Optional because an older host omits them.
+	 */
 	archivedAt?: number | null;
-	archiveReason?: "merged" | "deleted" | null;
+	archiveReason?: WorkspaceArchiveReason | null;
+}
+
+export type WorkspaceArchiveReason = "merged" | "deleted" | "user";
+
+/** Destroyed, or being destroyed: a tombstone kept for the board's history. */
+export function isTombstonedWorkspace(
+	row: Pick<HostWorkspaceRow, "archivedAt" | "archiveReason">,
+): boolean {
+	return row.archivedAt != null && row.archiveReason !== "user";
+}
+
+/** Put away by the user; reversible, worktree and terminals intact. */
+export function isUserArchivedWorkspace(
+	row: Pick<HostWorkspaceRow, "archivedAt" | "archiveReason">,
+): boolean {
+	return row.archivedAt != null && row.archiveReason === "user";
 }
 
 /** Merged item returned by useHostWorkspaces. */
@@ -53,9 +75,9 @@ export interface HostWorkspaceItem extends HostShapedWorkspace {
 	lastActivityAt: number | null;
 	/** False when the host didn't answer. */
 	hostReachable: boolean;
-	/** Non-null = archived tombstone (only present on `includeArchived`). */
-	archivedAt?: number | null;
-	archiveReason?: "merged" | "deleted" | null;
+	/** See HostWorkspaceRow; normalized to null for an older host. */
+	archivedAt: number | null;
+	archiveReason: WorkspaceArchiveReason | null;
 }
 
 interface HostWorkspacesQueryTarget {
@@ -282,6 +304,16 @@ export function applyWorkspaceChangedEvent(
 		// Same runtime-optionality as tags: an older host's events omit it, so
 		// keep the row's last known stamp rather than wiping it.
 		lastActivityAt: snapshot.lastActivityAt ?? existing?.lastActivityAt ?? null,
+		// Absent (older host) keeps the cached value; null is a real value —
+		// an unarchive broadcasts `archivedAt: null` and must clear it.
+		archivedAt:
+			snapshot.archivedAt !== undefined
+				? snapshot.archivedAt
+				: (existing?.archivedAt ?? null),
+		archiveReason:
+			snapshot.archiveReason !== undefined
+				? snapshot.archiveReason
+				: (existing?.archiveReason ?? null),
 		worktreePath: snapshot.worktreePath,
 		// A host broadcasting created/updated just acted on the worktree;
 		// keep a known value over assuming.
@@ -305,8 +337,45 @@ export function toHostWorkspaceItem(
 	return {
 		...row,
 		lastActivityAt: row.lastActivityAt ?? null,
+		archivedAt: row.archivedAt ?? null,
+		archiveReason: row.archiveReason ?? null,
 		hostReachable,
 	};
+}
+
+/**
+ * The inverse of toHostWorkspaceItem: a merged item back in the cached row
+ * shape `upsertWorkspace` wants. The merge-time `hostReachable` decoration
+ * is dropped; the two row-only fields default the way an optimistic create
+ * does, since only a not-yet-served optimistic item can lack them.
+ */
+export function toHostWorkspaceRow(item: HostWorkspaceItem): HostWorkspaceRow {
+	const { hostReachable: _hostReachable, ...row } = item;
+	return {
+		...row,
+		worktreePath: row.worktreePath ?? "",
+		worktreeExists: row.worktreeExists ?? true,
+	};
+}
+
+/**
+ * Split merged items into the live sidebar set and the user-archived set.
+ * Both are live host rows (the host never serves tombstones here); only
+ * the "user" archive reason tells them apart. Every existing `.workspaces`
+ * consumer — sidebar, palette, hotkeys, navigation — hides archived rows
+ * through this one seam.
+ */
+export function splitArchivedWorkspaces(items: HostWorkspaceItem[]): {
+	workspaces: HostWorkspaceItem[];
+	archivedWorkspaces: HostWorkspaceItem[];
+} {
+	const workspaces: HostWorkspaceItem[] = [];
+	const archivedWorkspaces: HostWorkspaceItem[] = [];
+	for (const item of items) {
+		if (isUserArchivedWorkspace(item)) archivedWorkspaces.push(item);
+		else workspaces.push(item);
+	}
+	return { workspaces, archivedWorkspaces };
 }
 
 /**

@@ -1,0 +1,1 @@
+export { readTerminalScreen } from "./readTerminalScreen";

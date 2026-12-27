@@ -2112,59 +2112,68 @@ describe("PullRequestRuntimeManager workspace PR history", () => {
 	}
 
 	test("history accumulates across branch moves; unlink hides the pointer, never the history", async () => {
-		const db = createRealDb();
-		seedProject(db);
-		seedWorkspace(db, {
-			id: "ws",
-			branch: "branch-a",
-			headSha: "sha-branch-a",
-			upstreamOwner: REPO.owner,
-			upstreamRepo: REPO.name,
-			upstreamBranch: "branch-a",
-		});
-		const prsByBranch = new Map([["branch-a", 101]]);
-		const manager = createManager(db, { execGh: historyExecGh(prsByBranch) });
+		const LINKED_A = Date.parse("2026-05-08T12:00:00Z");
+		setSystemTime(new Date(LINKED_A));
+		try {
+			const db = createRealDb();
+			seedProject(db);
+			seedWorkspace(db, {
+				id: "ws",
+				branch: "branch-a",
+				headSha: "sha-branch-a",
+				upstreamOwner: REPO.owner,
+				upstreamRepo: REPO.name,
+				upstreamBranch: "branch-a",
+			});
+			const prsByBranch = new Map([["branch-a", 101]]);
+			const manager = createManager(db, { execGh: historyExecGh(prsByBranch) });
 
-		await withSilencedWarnings(() =>
-			manager.refreshPullRequestsByWorkspaces(["ws"]),
-		);
-		const first = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
-		expect(first[0]?.pullRequests.map((pr) => pr.number)).toEqual([101]);
-		expect(first[0]?.pullRequests[0]?.isCurrent).toBe(true);
+			await withSilencedWarnings(() =>
+				manager.refreshPullRequestsByWorkspaces(["ws"]),
+			);
+			const first = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
+			expect(first[0]?.pullRequests.map((pr) => pr.number)).toEqual([101]);
+			expect(first[0]?.pullRequests[0]?.isCurrent).toBe(true);
 
-		// The workspace moves on: new branch, new PR. The pointer follows;
-		// the history keeps both.
-		db.update(workspaces)
-			.set({
-				branch: "branch-b",
-				headSha: "sha-branch-b",
-				upstreamBranch: "branch-b",
-			})
-			.where(eq(workspaces.id, "ws"))
-			.run();
-		prsByBranch.set("branch-b", 102);
-		await withSilencedWarnings(() =>
-			manager.refreshPullRequestsByWorkspaces(["ws"]),
-		);
+			// The workspace moves on: new branch, new PR. The pointer follows;
+			// the history keeps both.
+			db.update(workspaces)
+				.set({
+					branch: "branch-b",
+					headSha: "sha-branch-b",
+					upstreamBranch: "branch-b",
+				})
+				.where(eq(workspaces.id, "ws"))
+				.run();
+			prsByBranch.set("branch-b", 102);
+			setSystemTime(new Date(LINKED_A + 1_000));
+			await withSilencedWarnings(() =>
+				manager.refreshPullRequestsByWorkspaces(["ws"]),
+			);
 
-		const both = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
-		expect(both[0]?.pullRequests.map((pr) => pr.number)).toEqual([102, 101]);
-		expect(both[0]?.pullRequests.map((pr) => pr.isCurrent)).toEqual([
-			true,
-			false,
-		]);
-		const current = await manager.getPullRequestsByWorkspaces(["ws"]);
-		expect(current[0]?.pullRequest?.number).toBe(102);
+			const both = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
+			expect(both[0]?.pullRequests.map((pr) => pr.number)).toEqual([102, 101]);
+			expect(both[0]?.pullRequests.map((pr) => pr.isCurrent)).toEqual([
+				true,
+				false,
+			]);
+			const current = await manager.getPullRequestsByWorkspaces(["ws"]);
+			expect(current[0]?.pullRequest?.number).toBe(102);
 
-		// Remove PR Link: the sidebar loses the pointer; history keeps 102.
-		manager.unlinkWorkspacePullRequest("ws");
-		const afterUnlink = await manager.getPullRequestsByWorkspaces(["ws"]);
-		expect(afterUnlink[0]?.pullRequest).toBeNull();
-		const history = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
-		expect(history[0]?.pullRequests.map((pr) => pr.number)).toEqual([102, 101]);
-		expect(history[0]?.pullRequests.every((pr) => pr.isCurrent === false)).toBe(
-			true,
-		);
+			// Remove PR Link: the sidebar loses the pointer; history keeps 102.
+			manager.unlinkWorkspacePullRequest("ws");
+			const afterUnlink = await manager.getPullRequestsByWorkspaces(["ws"]);
+			expect(afterUnlink[0]?.pullRequest).toBeNull();
+			const history = await manager.getPullRequestHistoryByWorkspaces(["ws"]);
+			expect(history[0]?.pullRequests.map((pr) => pr.number)).toEqual([
+				102, 101,
+			]);
+			expect(
+				history[0]?.pullRequests.every((pr) => pr.isCurrent === false),
+			).toBe(true);
+		} finally {
+			setSystemTime();
+		}
 	});
 
 	test("a past PR closed after the workspace moved on shows as closed", async () => {
@@ -2348,6 +2357,118 @@ function projectRefresher(manager: PullRequestRuntimeManager) {
 	return accessible.refreshProject.bind(accessible);
 }
 
+test("a slow checks page cannot overwrite a more recent workspace refresh", async () => {
+	const db = createRealDb();
+	seedProject(db);
+	for (const id of ["ws", "other"])
+		seedWorkspace(db, {
+			id,
+			branch: "feature",
+			headSha: "new",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: "feature",
+		});
+	const started = Promise.withResolvers<void>();
+	const resume = Promise.withResolvers<void>();
+	let first = true;
+	const manager = createManager(db, {
+		git: defaultBranchGit("main"),
+		execGh: async (args) => {
+			if (args.includes("cursor0=more")) {
+				started.resolve();
+				await resume.promise;
+				return {
+					data: {
+						repository: {
+							h0: {
+								statusCheckRollup: {
+									contexts: { pageInfo: { hasNextPage: false }, nodes: [] },
+								},
+							},
+						},
+					},
+				};
+			}
+			const old = first;
+			first = false;
+			const pr = {
+				number: 42,
+				title: "Feature",
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				state: "OPEN",
+				headRefName: "feature",
+				headRefOid: old ? "old" : "new",
+				headRepositoryOwner: { login: REPO.owner },
+				headRepository: { name: REPO.name },
+				commits: {
+					nodes: [
+						{
+							commit: {
+								statusCheckRollup: {
+									contexts: {
+										pageInfo: { hasNextPage: old, endCursor: "more" },
+										nodes: [],
+									},
+								},
+							},
+						},
+					],
+				},
+			};
+			return { data: { repository: { h0: { nodes: [pr] } } } };
+		},
+	});
+	const sweep = projectRefresher(manager)(PROJECT_ID);
+	await started.promise;
+	await manager.refreshPullRequestsByWorkspaces(["ws"]);
+	resume.resolve();
+	await sweep;
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("new");
+	expect(getWorkspace(db, "other")?.pullRequestId).toBe(pr?.id);
+});
+
+test("a case-drifted match uses the same PR snapshot as its exact match", async () => {
+	const db = createRealDb();
+	seedProject(db);
+	for (const branch of ["feature", "Feature"])
+		seedWorkspace(db, {
+			id: branch,
+			branch,
+			headSha: "exact",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: branch,
+		});
+	const manager = createManager(db, {
+		git: defaultBranchGit("main"),
+		execGh: async (args) => {
+			if (args.includes("state=open"))
+				return [
+					makePrNode({ number: 42, headRef: "feature", headSha: "other" }),
+				];
+			const pr = {
+				number: 42,
+				title: "Feature",
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				state: "OPEN",
+				headRefName: "feature",
+				headRefOid: "exact",
+				headRepositoryOwner: { login: REPO.owner },
+				headRepository: { name: REPO.name },
+			};
+			return {
+				data: { repository: { h0: { nodes: [pr] }, h1: { nodes: [] } } },
+			};
+		},
+	});
+	await projectRefresher(manager)(PROJECT_ID);
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("exact");
+	expect(getWorkspace(db, "Feature")?.pullRequestId).toBe(pr?.id);
+});
+
 test("revalidates unchanged PRs after the polling cache expires without falling back", async () => {
 	const db = createRealDb();
 	seedProject(db);
@@ -2411,8 +2532,10 @@ test("revalidates unchanged PRs after the polling cache expires without falling 
 	}
 });
 
-// gh answers for one open PR: the head lookup / open sweep return the node,
-// and the four detail calls return empty but well-formed payloads.
+// gh answers for one open PR over REST: the head lookup / open sweep return
+// the node, and the four detail calls return empty but well-formed payloads.
+// The batched GraphQL lookup gets an answer it cannot use, so these tests
+// cover the per-head fallback.
 function ghAnsweringPr(
 	node: ReturnType<typeof makePrNode>,
 	counts: Record<string, number>,
@@ -2421,7 +2544,9 @@ function ghAnsweringPr(
 		const path = args.find((arg) => arg.startsWith("repos/")) ?? "";
 		const kind =
 			args[1] === "graphql"
-				? "merge-queue"
+				? args.some((arg) => arg.includes("BatchedPullRequest"))
+					? "batched"
+					: "merge-queue"
 				: path.endsWith("/reviews")
 					? "reviews"
 					: path.endsWith("/check-runs")
@@ -2431,6 +2556,8 @@ function ghAnsweringPr(
 							: "head-lookup";
 		counts[kind] = (counts[kind] ?? 0) + 1;
 		switch (kind) {
+			case "batched":
+				return { data: {} };
 			case "head-lookup":
 				return [node];
 			case "reviews":
@@ -2470,6 +2597,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		await refreshProject(PROJECT_ID);
 		expect(getWorkspace(db, "ws")?.pullRequestId).toBeTruthy();
 		expect(counts).toEqual({
+			batched: 1,
 			"head-lookup": 1,
 			reviews: 1,
 			"check-runs": 1,
@@ -2480,6 +2608,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		// A second timer sweep inside the TTL costs nothing.
 		await refreshProject(PROJECT_ID);
 		expect(counts).toEqual({
+			batched: 1,
 			"head-lookup": 1,
 			reviews: 1,
 			"check-runs": 1,
@@ -2490,6 +2619,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		// The user's explicit refresh bypasses the cache and pays once more.
 		await manager.refreshPullRequestsByWorkspaces(["ws"]);
 		expect(counts).toEqual({
+			batched: 2,
 			"head-lookup": 2,
 			reviews: 2,
 			"check-runs": 2,

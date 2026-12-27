@@ -21,12 +21,13 @@ export type WorkspaceHostTarget =
 			hostId: string;
 			url: string;
 			/** The desktop stream's gate address; the pane connects here, not to host-service. */
-			desktopUrl: string;
+			desktopUrl: string | null;
+			provisioning: boolean;
 	  };
 
 /**
  * Resolves a workspace ID to its owning host-service target: a cloud
- * workspace's sandbox gate address once its sandbox is awake, this machine's
+ * workspace's sandbox gate address once it has a ticket, this machine's
  * host-service, or another host through the relay.
  */
 export function useWorkspaceHostTarget(
@@ -34,10 +35,12 @@ export function useWorkspaceHostTarget(
 ): WorkspaceHostTarget {
 	const { machineId, activeHostUrl } = useLocalHostService();
 	const relayUrl = useRelayUrl();
-	const { workspaces, isReady } = useHostWorkspaces();
+	const { findWorkspace, isReady } = useHostWorkspaces();
 	const { targets: sandboxes, isReady: sandboxesReady } = useSandboxAccess();
 
-	const match = workspaces.find((w) => w.id === workspaceId) ?? null;
+	// Archived rows still have a host: unarchive, delete, and the archived
+	// workspace screen resolve their target through here.
+	const match = workspaceId ? (findWorkspace(workspaceId) ?? null) : null;
 	const sandbox =
 		sandboxes.find((target) => target.workspaceId === workspaceId) ?? null;
 
@@ -50,6 +53,7 @@ export function useWorkspaceHostTarget(
 				hostId: workspaceId,
 				url: sandbox.url,
 				desktopUrl: sandbox.desktopUrl,
+				provisioning: sandbox.provisioning === true,
 			};
 		}
 		if (!match) {

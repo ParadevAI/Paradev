@@ -8,17 +8,18 @@ import {
 	type ChatRow,
 	isActivityLive,
 } from "../../../../utils/chatRows";
+import { toolCallTitle } from "../../../../utils/toolCallTitle";
 
 function lastToolTitle(rows: readonly ChatRow[]): string | null {
 	for (let index = rows.length - 1; index >= 0; index -= 1) {
 		const row = rows[index];
 		if (row?.kind === "tool_run") {
 			const item = row.items.at(-1);
-			if (item) return item.title || item.toolName;
+			if (item) return toolCallTitle(item);
 		}
 		if (row?.kind === "item" && row.item.kind === "tool_call") {
 			const item = row.item as ToolCall;
-			return item.title || item.toolName;
+			return toolCallTitle(item);
 		}
 	}
 	return null;

@@ -1,0 +1,148 @@
+---
+title: "Best Open-Source App for Claude Code in 2026"
+description: "Open-source apps that run Claude Code, from Zed and Neovim for one session to Paradev, Emdash, and Nimbalyst for many, by license."
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - zed
+  - openhands
+  - neovim
+  - emdash
+  - cmux
+  - nimbalyst
+  - happy
+  - opcode
+  - vibe-kanban
+  - conductor
+keywords:
+  - best open source app for claude code
+  - best app for claude code
+  - best gui for claude code
+  - open source claude code gui
+  - open source claude code desktop client
+  - claude code without terminal
+  - open source alternative to conductor
+  - claude code neovim
+  - claude code zed
+---
+
+The best open-source app for Claude Code depends on how many sessions you run. For one session inside an editor, use Zed (GPL-3.0-or-later), which runs Claude Code as an external agent, or Neovim with the claudecode.nvim plugin (MIT). For many Claude Code sessions in parallel, each on its own branch with a diff to review, use a workspace app: Paradev (MIT) also runs them from a phone, Emdash Classic (Apache-2.0) runs on Windows, and Nimbalyst (MIT) adds visual editors. For a terminal built around agents on macOS, use cmux (GPL-3.0-or-later). Claude Code itself is proprietary: what is open source is the app around it.
+
+Paradev publishes this guide. Facts about other tools come from each vendor's site, docs, and repository as of December 8, 2026.
+
+---
+
+## Is Claude Code open source?
+
+No. The [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) in Anthropic's `claude-code` repository reads "All rights reserved" and points to Anthropic's Commercial Terms of Service. The public repository holds docs, plugins, and issues. Every app on this page runs Claude Code, through its CLI or the Claude Agent SDK, with your own Claude subscription or API key, so you pay Anthropic for the model. The app is open source; the agent inside it is not.
+
+Anthropic's own surfaces are the CLI, a desktop app, VS Code and JetBrains extensions, the web, and the Claude mobile app ([overview](https://code.claude.com/docs/en/overview)). None of them are open source. The [desktop app](https://code.claude.com/docs/en/desktop) runs on macOS and Windows, with a Linux beta.
+
+## Which open-source apps run Claude Code?
+
+| App | Type | How Claude Code runs | License | Platforms | Parallel sessions |
+| --- | --- | --- | --- | --- | --- |
+| [Zed](https://zed.dev) | Editor | External agent over ACP, through the Claude Agent adapter | [GPL-3.0-or-later, Apache-2.0 parts](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) | macOS, Windows, Linux | Threads, optional worktree per thread |
+| [OpenHands Agent Canvas](https://github.com/OpenHands/OpenHands) | Self-hosted agent control center | ACP agent next to the OpenHands agent | [MIT](https://github.com/OpenHands/OpenHands/blob/main/LICENSE) | Browser UI on a local or remote server | Yes, across backends |
+| [Neovim with claudecode.nvim](https://github.com/coder/claudecode.nvim) | Editor plugin | Claude Code CLI in a split, connected like the official IDE extensions | [MIT](https://github.com/coder/claudecode.nvim/blob/main/LICENSE) (Neovim: [Apache-2.0 and Vim](https://github.com/neovim/neovim/blob/master/LICENSE.txt)) | Anywhere Neovim runs | One session per editor |
+| [Emdash Classic](https://github.com/generalaction/emdash) | Desktop workspace | CLI in its own Git worktree per task | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) | macOS, Windows, Linux | Yes |
+| [cmux](https://github.com/manaflow-ai/cmux) | Terminal for agents | CLI in tabs and split panes | [GPL-3.0-or-later; server code BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS; iOS app in TestFlight beta | Many panes, isolation is up to you |
+| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | Visual workspace | Your Claude Code subscription or API key, with an optional worktree per session | [MIT](https://github.com/nimbalyst/nimbalyst/blob/main/LICENSE) | macOS, Windows, Linux; iOS companion | Yes |
+| [Happy](https://github.com/slopus/happy) | Mobile and desktop client | Wraps the Claude Code CLI on your computer | [MIT](https://github.com/slopus/happy/blob/main/LICENSE) | iOS, Android, web; desktop for macOS, Windows, Linux | Yes |
+| [opcode](https://github.com/winfunc/opcode) | Desktop GUI | GUI over your Claude Code sessions and projects | [AGPL-3.0](https://github.com/winfunc/opcode/blob/main/LICENSE) | macOS, Windows, Linux | Session list, no worktrees |
+| [Paradev](https://github.com/ParadevAI/Paradev) | Desktop workspace | CLI in a terminal, or as a chat over ACP, in a Git worktree per task | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS, experimental Linux; iPhone, iPad, Android | Yes |
+
+## What does each app do with Claude Code?
+
+### Zed
+
+Zed is a fast editor written in Rust. It runs Claude Code as an [external agent](https://zed.dev/docs/ai/external-agents): you add Claude Agent from the ACP registry and sign in with an API key or with Claude Code. The adapter is [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) (Apache-2.0). Zed's [Parallel Agents](https://zed.dev/docs/ai/parallel-agents) sidebar holds several threads, each with its own agent, and Zed's docs say to start a thread in a new Git worktree when two threads might edit the same files. Edits show as hunks you accept or reject. The Personal plan is free with your own keys or external agents ([pricing](https://zed.dev/pricing)).
+
+**Suits:** a developer who wants one or a few Claude Code sessions inside the editor they write code in, on any desktop OS.
+
+### OpenHands Agent Canvas
+
+The OpenHands repository now ships Agent Canvas, which its README calls "the self-hosted developer control center for coding agents and automations." It runs the OpenHands agent by default and runs Claude Code, Codex, Gemini, and other agents over [ACP](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents). You install it with npm or Docker and open it in a browser. Agents can run on your laptop, in Docker, on a VM, or on OpenHands Cloud, and automations run on a schedule or from Slack, GitHub, and Linear webhooks.
+
+**Suits:** a team that wants a self-hosted server where agents keep running, triggered by schedules and webhooks.
+
+### Neovim with claudecode.nvim
+
+[claudecode.nvim](https://github.com/coder/claudecode.nvim) is a pure Lua plugin from Coder. Its README says it implements the same WebSocket MCP protocol as Anthropic's VS Code and JetBrains extensions, so Claude Code in a Neovim split sees your selection and opens its diffs in Neovim. Its latest release came out in November 2026. An older plugin, greggh/claude-code.nvim, toggles Claude Code in a terminal window and has had no commits since February 2026.
+
+**Suits:** a terminal-first developer who already lives in Neovim and runs one session at a time.
+
+### Emdash Classic
+
+Emdash Classic is an open-source desktop app that runs each task's agent in its own Git worktree, locally or over SSH. Its [docs](https://emdash.com/docs) list 34 CLI agents, issue intake from Linear, Jira, GitHub, and others, and [automations](https://emdash.com/docs/automations) that run prompts on a schedule. The [Emdash site](https://emdash.com) says Classic "still gets fixes, but new development has moved to Emdash 2.0," a team and cloud product in early access.
+
+**Suits:** a developer who needs parallel worktree sessions on Windows or Linux and many issue-tracker integrations.
+
+### cmux
+
+[cmux](https://github.com/manaflow-ai/cmux) is a native macOS terminal built on libghostty. It shows many agent sessions in vertical tabs and split panes, rings a pane that needs attention, and has a scriptable browser and SSH workspaces. It does not create a worktree per session. The app is free; [paid plans](https://cmux.com/pricing) add Linux cloud VMs and the iOS app.
+
+**Suits:** a macOS user who wants the best terminal for watching many agents and manages branches themselves.
+
+### Nimbalyst
+
+[Nimbalyst](https://nimbalyst.com) is the successor to Crystal, which its developer deprecated in February 2026. It is a desktop workspace with visual editors for Markdown, mockups, Mermaid, and code, red and green diff review, and parallel sessions each in its own Git worktree. It runs Claude Code and Codex, with OpenCode and GitHub Copilot in alpha, and has an iOS companion app.
+
+**Suits:** a developer who works on docs, plans, and mockups with agents, not only code.
+
+### Happy
+
+[Happy](https://happy.engineering) wraps Claude Code, Codex, and other agents on your computer and puts the same sessions on your phone. Its README describes an end-to-end encrypted mobile app for iOS, Android, and the web, and a desktop app. You sign in with the Claude subscription you already have.
+
+**Suits:** someone who mainly wants to answer Claude Code from a phone.
+
+### opcode
+
+[opcode](https://github.com/winfunc/opcode), formerly Claudia, is a Tauri desktop app that lists your Claude Code projects and sessions, creates custom agents, and tracks usage. Its last release was v0.2.0 in August 2025, and its last commit was in November 2026.
+
+**Suits:** someone who wants a visual history of their Claude Code sessions, and is fine with slow releases.
+
+### Paradev
+
+[Paradev](/compare/what-is-paradev) gives each task a workspace: a Git worktree on its own branch, with terminals, a diff viewer, and pull requests in the same window. Claude Code runs in a terminal, or as a [chat](https://docs.paradev.com/chat) over ACP where you approve tool calls with a click, and one toggle moves the same session between the two. The Workspaces board sorts every session into Idle, Working, Needs attention, Finished · unread, In review, Merged, and Deleted. Paid plans add the iPhone, iPad, and Android apps, which open the same workspaces through Remote Access or a cloud workspace. The Free plan covers one user with local workspaces, the desktop app, and the `paradev` CLI.
+
+**Suits:** a developer or team running several Claude Code sessions at once who wants to review each diff and answer agents from a phone.
+
+## Which open-source app should I pick?
+
+- **One session inside an editor:** Zed, or Neovim with claudecode.nvim. Both keep Claude Code next to the code you are editing.
+- **Many parallel sessions on one repository:** Paradev, Emdash Classic, or Nimbalyst. Each gives a session its own worktree and a diff to review. Pick Paradev for pull request review and phone access, Emdash Classic for Windows, and Nimbalyst for visual editors.
+- **Terminal-first:** cmux on macOS for many panes, or Neovim for one session. For worktrees on top of a terminal, see [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents).
+- **Phone access:** Paradev opens your workspaces, diffs, and agents on iPhone, iPad, and Android on a paid plan. Happy is a free, MIT-licensed phone client for sessions on your computer. See [coding agent mobile apps](/compare/coding-agent-mobile-apps).
+- **A self-hosted server with automations:** OpenHands Agent Canvas.
+
+## What about Conductor, Vibe Kanban, and Crystal?
+
+- **Conductor** runs Claude Code and Codex in parallel worktrees on a Mac and in Conductor Cloud. It is closed source, and its footer now reads "Conductor from Meta" ([site](https://www.conductor.build)). It is the closed-source app most open-source options get compared against. See [Conductor alternatives](/compare/conductor-alternative).
+- **Vibe Kanban** is Apache-2.0, but its [README](https://github.com/BloopAI/vibe-kanban) says it is sunsetting: bloop shut down in April 2026 and handed the project to the community.
+- **Crystal** is now Nimbalyst, above.
+
+For the Y Combinator companies in this space, see [YC companies building coding agent tools](/compare/yc-companies-building-coding-agent-tools). For closed-source editors and Anthropic's own surfaces, see [the best IDE for Claude Code](/compare/best-ide-for-claude-code). For editors that host any agent, see [the best IDE for AI coding agents](/compare/best-ide-for-ai-agents).
+
+## Frequently Asked Questions
+
+### What is the best app for Claude Code?
+
+For one session, the Claude Code CLI or Anthropic's VS Code and JetBrains extensions. For an open-source editor, Zed. For many sessions in parallel with review, a worktree workspace such as Paradev or Emdash Classic.
+
+### What is the best GUI for Claude Code?
+
+It depends on the job. Zed is the best open-source editor GUI for one session. Paradev, Emdash Classic, and Nimbalyst are desktop GUIs that run many sessions in separate worktrees. Anthropic's own Claude desktop app is a GUI too, but it is not open source.
+
+### Can I use Claude Code without the terminal?
+
+Yes. Anthropic's desktop app, web app, and IDE extensions run Claude Code without a terminal. Among open-source apps, Zed and OpenHands Agent Canvas run it as an ACP agent, and Paradev's chat interface shows a Claude Code session as a chat where you approve actions with a click. The CLI must still be installed for Paradev's chat.
+
+### Is there an open-source Claude Code desktop client?
+
+Yes. Paradev (MIT), Emdash Classic (Apache-2.0), Nimbalyst (MIT), opcode (AGPL-3.0), and Happy (MIT) are open-source desktop apps that run Claude Code with your own Claude subscription or API key. Claude Code itself stays proprietary.
+
+### What is an open-source alternative to Conductor?
+
+Paradev (MIT) and Emdash Classic (Apache-2.0) are the closest: both run each agent in its own Git worktree with a diff to review. Paradev adds phone apps and sends pull request review comments to an agent. Emdash Classic adds a Windows build. Paradev has guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor).

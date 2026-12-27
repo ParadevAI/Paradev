@@ -50,8 +50,9 @@ export function useZoomHotkeys() {
 	};
 
 	const zoom = (direction: ZoomDirection) => {
-		const target = resolveZoomTarget(document.activeElement, (el) =>
-			browserRuntimeRegistry.getPaneIdForWebview(el),
+		const target = resolveZoomTarget(
+			document.activeElement,
+			browserRuntimeRegistry.getFocusedPaneId(),
 		);
 		switch (target.kind) {
 			case "terminal":

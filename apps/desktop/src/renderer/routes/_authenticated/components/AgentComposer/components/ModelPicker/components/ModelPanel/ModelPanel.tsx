@@ -1,10 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
-	DEFAULT_ALIAS_MODEL_ID,
+	collapsedModelId,
+	collapseModelVariants,
 	filterModelCatalog,
 	type ModelMetadata,
 } from "@superset/shared/agent-models";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
 import { cn } from "@superset/ui/utils";
@@ -21,16 +23,18 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { MENU_ROW_CLASS } from "../../../../constants";
-import { useFavoriteModels } from "../../hooks/useFavoriteModels";
+import {
+	type FavoriteModel,
+	useFavoriteModels,
+} from "../../hooks/useFavoriteModels";
 import type { AgentSwitcher } from "../../types";
 
 type Row = {
 	presetId: string;
-	id: string | null;
+	id: string;
 	label: string;
 	description?: string;
 	agentLabel?: string;
-	hint?: string;
 	metadata?: ModelMetadata;
 };
 
@@ -79,12 +83,21 @@ export function ModelPanel({
 		return () => cancelAnimationFrame(frame);
 	}, [searchRef]);
 
-	const rowKey = (row: Row) => `${row.presetId}:${row.id ?? ""}`;
-	const isFavorite = (row: Row) =>
-		favorites.some(
-			(favorite) =>
-				favorite.presetId === row.presetId && favorite.id === row.id,
+	const rowKey = (row: Row) => `${row.presetId}:${row.id}`;
+	const favoriteRowId = (favorite: FavoriteModel) =>
+		collapsedModelId(
+			agentSwitcher?.agents.find(
+				(agent) => agent.presetId === favorite.presetId,
+			)?.models ?? [],
+			favorite.id,
 		);
+	const favoritesOf = (row: Row) =>
+		favorites.filter(
+			(favorite) =>
+				favorite.presetId === row.presetId &&
+				favoriteRowId(favorite) === row.id,
+		);
+	const isFavorite = (row: Row) => favoritesOf(row).length > 0;
 	const rowsFor = (presetId: string): Row[] => {
 		const agent = agentSwitcher?.agents.find(
 			(entry) => entry.presetId === presetId,
@@ -93,25 +106,14 @@ export function ModelPanel({
 			return model.options.map((option) => ({
 				...agent?.models.find((entry) => entry.id === option.id),
 				...option,
-				...(option.id === DEFAULT_ALIAS_MODEL_ID
-					? { label: t({ message: "Default" }), hint: option.description }
-					: {}),
-				...(option.id === agentSwitcher?.defaultOptionId
-					? { hint: agent?.defaultModelLabel }
-					: {}),
 				presetId,
 			}));
 		}
-		const models = presetId === currentPresetId ? [] : (agent?.models ?? []);
-		return [
-			{
-				presetId,
-				id: null,
-				label: t({ message: "Default" }),
-				hint: agent?.defaultModelLabel,
-			},
-			...models.map((entry) => ({ ...entry, presetId })),
-		];
+		if (presetId === currentPresetId) return [];
+		return collapseModelVariants(agent?.models ?? []).map((entry) => ({
+			...entry,
+			presetId,
+		}));
 	};
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const tabAgent = agentSwitcher?.agents.find(
@@ -134,27 +136,32 @@ export function ModelPanel({
 		else if (catalogKey) loadRef.current?.();
 	}, [tab, catalogKey]);
 	const rows: Row[] = onFavoritesTab
-		? favorites.flatMap((favorite) => {
+		? favorites.flatMap((favorite, index) => {
 				const agent = agentSwitcher?.agents.find(
 					(entry) => entry.presetId === favorite.presetId,
 				);
+				const rowId = favoriteRowId(favorite);
 				const available = rowsFor(favorite.presetId).find(
-					(row) => row.id === favorite.id,
+					(row) => row.id === rowId,
 				);
-				return agent && available
+				const shownEarlier = favorites
+					.slice(0, index)
+					.some(
+						(earlier) =>
+							earlier.presetId === favorite.presetId &&
+							favoriteRowId(earlier) === rowId,
+					);
+				return agent && available && !shownEarlier
 					? [{ ...available, agentLabel: agent.label }]
 					: [];
 			})
 		: rowsFor(tab);
 	const pickRow = (row: Row) => {
 		if (row.presetId === currentPresetId) {
-			if (row.id) onPick(row.id);
+			onPick(row.id);
 			return;
 		}
-		agentSwitcher?.onSwitch(
-			row.presetId,
-			row.id ? { id: row.id, label: row.label } : null,
-		);
+		agentSwitcher?.onSwitch(row.presetId, { id: row.id, label: row.label });
 	};
 
 	const providers = [
@@ -171,7 +178,7 @@ export function ModelPanel({
 					[
 						{
 							...row,
-							id: row.id ?? "default",
+							id: row.id,
 							label: `${row.label} ${row.agentLabel ?? ""}`,
 						},
 					],
@@ -266,8 +273,7 @@ export function ModelPanel({
 	const renderRow = (row: Row, index: number) => {
 		const favorited = isFavorite(row);
 		const selected =
-			row.presetId === currentPresetId &&
-			row.id === (model?.currentValue ?? null);
+			row.presetId === currentPresetId && row.id === model?.currentValue;
 		return (
 			<DropdownMenuItem
 				aria-current={selected ? "true" : undefined}
@@ -278,9 +284,6 @@ export function ModelPanel({
 			>
 				<span className="flex min-w-0 flex-1 items-baseline gap-1.5">
 					<span className="truncate">{row.label}</span>
-					{row.hint ? (
-						<span className="truncate text-muted-foreground">{row.hint}</span>
-					) : null}
 				</span>
 				{row.agentLabel ? (
 					<span className="max-w-24 shrink-0 truncate text-[11px] text-muted-foreground">
@@ -306,16 +309,16 @@ export function ModelPanel({
 					className={cn(
 						"grid size-5 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground/50 hover:text-foreground",
 						favorited && "text-amber-400 hover:text-amber-300",
+						!row.id && "invisible",
 					)}
 					onClick={(event) => {
 						event.preventDefault();
 						event.stopPropagation();
-						if (row.id) {
-							toggle({
-								presetId: row.presetId,
-								id: row.id,
-								label: row.label,
-							});
+						const stored = favoritesOf(row);
+						for (const favorite of stored.length > 0
+							? stored
+							: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
+							toggle(favorite);
 						}
 						searchRef.current?.focus();
 					}}
@@ -473,7 +476,7 @@ export function ModelPanel({
 			</div>
 			{tabAgent?.loading && !runtimeModels ? (
 				<div className="flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground/70">
-					<LuLoaderCircle className="size-3 animate-spin" />
+					<SpinningIcon icon={LuLoaderCircle} className="size-3 animate-spin" />
 					{t({ message: "Loading..." })}
 				</div>
 			) : null}

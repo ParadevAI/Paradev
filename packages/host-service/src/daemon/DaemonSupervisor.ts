@@ -352,7 +352,10 @@ export class DaemonSupervisor {
 		return this.startUpdate(organizationId).promise;
 	}
 
-	private startUpdate(organizationId: string): {
+	private startUpdate(
+		organizationId: string,
+		automatic = false,
+	): {
 		promise: Promise<
 			{ ok: true; successorPid: number } | { ok: false; reason: string }
 		>;
@@ -365,7 +368,7 @@ export class DaemonSupervisor {
 		// promise.
 		const inFlight = this.updateInFlight.get(organizationId);
 		if (inFlight) return { promise: inFlight, started: false };
-		const promise = this.runUpdate(organizationId).finally(() => {
+		const promise = this.runUpdate(organizationId, automatic).finally(() => {
 			this.updateInFlight.delete(organizationId);
 		});
 		this.updateInFlight.set(organizationId, promise);
@@ -374,6 +377,7 @@ export class DaemonSupervisor {
 
 	private async runUpdate(
 		organizationId: string,
+		automatic: boolean,
 	): Promise<
 		{ ok: true; successorPid: number } | { ok: false; reason: string }
 	> {
@@ -501,6 +505,12 @@ export class DaemonSupervisor {
 			successorVersion: runningVersion,
 		});
 
+		if (successorInstance.updatePending) {
+			const reason = `Terminal daemon still runs ${runningVersion} after handoff. Expected ${EXPECTED_DAEMON_VERSION} or newer.`;
+			if (automatic)
+				this.recordAutoUpdateFailure(organizationId, successorInstance, reason);
+			return { ok: false, reason };
+		}
 		return { ok: true, successorPid: result.successorPid };
 	}
 
@@ -795,7 +805,7 @@ export class DaemonSupervisor {
 		organizationId: string,
 		instance: DaemonInstance,
 	): Promise<void> {
-		const update = this.startUpdate(organizationId);
+		const update = this.startUpdate(organizationId, true);
 		try {
 			const result = await update.promise;
 			if (result.ok) {

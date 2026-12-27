@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
+import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -11,6 +12,7 @@ import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
+import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { useIsOrganizationOwner } from "renderer/routes/_authenticated/hooks/useIsOrganizationOwner";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { HostOfflineRunDialog } from "../components/HostOfflineRunDialog";
@@ -21,6 +23,8 @@ import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
 import { AutomationBody } from "./components/AutomationBody";
 import { AutomationBreadcrumbBar } from "./components/AutomationBreadcrumbBar";
 import { AutomationDetailHeader } from "./components/AutomationDetailHeader";
+import { AutomationDetailSkeleton } from "./components/AutomationDetailSkeleton";
+import { PreviousRunsList } from "./components/PreviousRunsList";
 import { VersionHistorySheet } from "./components/VersionHistorySheet";
 import { WrongOrganizationNotice } from "./components/WrongOrganizationNotice";
 
@@ -35,7 +39,7 @@ export const Route = createFileRoute(
 	validateSearch: (
 		search: Record<string, unknown>,
 	): AutomationDetailSearch => ({
-		history: search.history === true,
+		history: isTrueSearchParam(search.history),
 	}),
 });
 
@@ -167,17 +171,19 @@ function AutomationDetailPage() {
 	});
 
 	const {
-		archiveAsync,
+		archive,
 		restore,
 		confirmDelete,
 		isPending: archivePending,
 	} = useArchiveAutomations();
 
 	if (!automation) {
-		if (automationQuery.isPending || promptQuery.isPending) return null;
 		// A deleted automation is a NOT_FOUND from the server; anything else is a
 		// failed read and must not be reported as a missing automation.
-		const loadError = automationQuery.error ?? promptQuery.error;
+		const loadError =
+			(!automationQuery.data && automationQuery.error) ||
+			(!promptQuery.data && promptQuery.error) ||
+			null;
 		// A member looking at the wrong active organization, not a missing row —
 		// the server resolves that case to FORBIDDEN and names the organization.
 		const elsewhere =
@@ -194,7 +200,9 @@ function AutomationDetailPage() {
 		return (
 			<div className="flex h-full w-full flex-col overflow-hidden">
 				<AutomationBreadcrumbBar />
-				{elsewhere ? (
+				{!loadError && (automationQuery.isPending || promptQuery.isPending) ? (
+					<AutomationDetailSkeleton />
+				) : elsewhere ? (
 					<WrongOrganizationNotice
 						description={errorMessage(loadError)}
 						onSwitch={
@@ -204,7 +212,21 @@ function AutomationDetailPage() {
 				) : (
 					<div className="flex flex-1 items-center justify-center text-sm text-muted-foreground select-text cursor-text">
 						{loadError && !isMissing ? (
-							<Trans>Couldn't load automation: {loadError.message}</Trans>
+							<div className="flex flex-col items-center gap-3 px-6 text-center">
+								<Trans>Couldn't load automation: {loadError.message}</Trans>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => {
+										if (!automationQuery.data && automationQuery.isError)
+											void automationQuery.refetch();
+										if (!promptQuery.data && promptQuery.isError)
+											void promptQuery.refetch();
+									}}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
 						) : (
 							<Trans>Automation not found.</Trans>
 						)}
@@ -224,47 +246,54 @@ function AutomationDetailPage() {
 	return (
 		<div className="flex h-full w-full flex-1 overflow-hidden">
 			<div className="flex flex-1 flex-col overflow-hidden">
-				<AutomationDetailHeader
-					name={automation.name}
-					group={automation.group}
-					groups={groups}
-					onMoveToGroup={(group) =>
-						setGroup({ ids: [automation.id], name: automation.name, group })
-					}
-					onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
-					onArchive={() =>
-						void archiveAsync([automation]).then(
-							() => navigate({ to: "/automations" }),
-							() => {},
-						)
-					}
-					onRestore={() => restore([automation])}
-					onDelete={() =>
-						confirmDelete([automation], {
-							onDeleted: () => navigate({ to: "/automations" }),
-						})
-					}
-					onRunNow={() =>
-						gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-							runNowMutation.mutate(),
-						)
-					}
-					onOpenHistory={() => setHistoryOpen(true)}
-					archiveDisabled={archivePending}
-					runNowDisabled={runNowMutation.isPending}
-					readOnly={readOnly}
-					archived={archived}
-					canArchive={!readOnly || isOrgOwner}
-				/>
-
 				<AutomationBody
 					key={automation.id}
+					renderHeader={(actions) => (
+						<AutomationDetailHeader
+							actions={actions}
+							name={automation.name}
+							group={automation.group}
+							groups={groups}
+							onMoveToGroup={(group) =>
+								setGroup({ ids: [automation.id], name: automation.name, group })
+							}
+							onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
+							onArchive={() =>
+								archive([automation], {
+									onSuccess: ({ succeeded }) => {
+										if (succeeded.length) void navigate({ to: "/automations" });
+									},
+								})
+							}
+							onRestore={() => restore([automation])}
+							onDelete={() =>
+								confirmDelete([automation], {
+									onDeleted: () => navigate({ to: "/automations" }),
+								})
+							}
+							onRunNow={() => runNowMutation.mutate()}
+							onOpenHistory={() => setHistoryOpen(true)}
+							archiveDisabled={archivePending}
+							runNowDisabled={runNowMutation.isPending}
+							readOnly={readOnly}
+							archived={archived}
+							canArchive={!readOnly || isOrgOwner}
+						/>
+					)}
 					automation={automation}
-					recentRuns={recentRuns}
-					hasMoreRuns={runsQuery.hasNextPage ?? false}
-					isLoadingMoreRuns={runsQuery.isFetchingNextPage}
-					onLoadMoreRuns={() => void runsQuery.fetchNextPage()}
+					previousRuns={
+						<PreviousRunsList
+							runs={recentRuns}
+							status={runsQuery.status}
+							onRetry={() => void runsQuery.refetch()}
+							hasMore={runsQuery.hasNextPage}
+							isLoadingMore={runsQuery.isFetchingNextPage}
+							loadMoreFailed={runsQuery.isFetchNextPageError}
+							onLoadMore={() => void runsQuery.fetchNextPage()}
+						/>
+					}
 					ownerName={ownerName}
+					ownerImage={owner?.image}
 					onToggleEnabled={(enabled) => {
 						if (!enabled) {
 							setEnabledMutation.mutate(false);
@@ -288,6 +317,18 @@ function AutomationDetailPage() {
 							: undefined
 					}
 					restoreDisabled={archivePending}
+					renderHistory={(hasUnsavedPrompt) => (
+						<VersionHistorySheet
+							hasUnsavedPrompt={hasUnsavedPrompt}
+							automationId={automation.id}
+							automationName={automation.name}
+							currentPrompt={automation.prompt}
+							// Versions are owner-gated server-side too; the header action is
+							// hidden, but the ?history=true search param could still open it.
+							open={!readOnly && !archived && historyOpen}
+							onOpenChange={setHistoryOpen}
+						/>
+					)}
 				/>
 			</div>
 
@@ -295,17 +336,6 @@ function AutomationDetailPage() {
 				hostId={automation.targetHostId}
 				open={hostOfflineOpen}
 				onOpenChange={setHostOfflineOpen}
-			/>
-
-			<VersionHistorySheet
-				key={automation.id}
-				automationId={automation.id}
-				automationName={automation.name}
-				currentPrompt={automation.prompt}
-				// Versions are owner-gated server-side too; the header action is
-				// hidden, but the ?history=true search param could still open it.
-				open={!readOnly && !archived && historyOpen}
-				onOpenChange={setHistoryOpen}
 			/>
 		</div>
 	);

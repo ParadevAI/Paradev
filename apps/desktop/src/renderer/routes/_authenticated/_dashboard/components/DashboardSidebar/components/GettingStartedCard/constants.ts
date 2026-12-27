@@ -20,4 +20,16 @@ export const GETTING_STARTED_STEPS = [
 		feature: GATED_FEATURES.AUTOMATIONS,
 		to: "/automations",
 	},
+	{
+		progressIndex: 3,
+		label: msg({ message: "Connect your GitHub account" }),
+		feature: GATED_FEATURES.CLOUD_WORKSPACES,
+		to: "/settings/connections",
+	},
+	{
+		progressIndex: 4,
+		label: msg({ message: "Set up cloud" }),
+		feature: GATED_FEATURES.CLOUD_WORKSPACES,
+		opensCloudOnboarding: true,
+	},
 ] as const;

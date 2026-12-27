@@ -13,12 +13,19 @@ stub(db.query.members, {
 		CREATOR_ORGS.map((organizationId) => ({ organizationId })),
 	findFirst: async () => membership,
 });
-stub(posthog, { capture: () => {}, isFeatureEnabled: async () => false });
+const flagsOn = new Set<string>();
+stub(posthog, {
+	capture: () => {},
+	isFeatureEnabled: async (flag: string, distinctId: string) =>
+		flagsOn.has(`${flag}@${distinctId}`),
+});
 
 const {
 	createCallerFactory,
 	createTRPCContext,
 	createTRPCRouter,
+	DEBUG_VIEW_FLAG,
+	debugProcedure,
 	personProcedure,
 } = await import("./trpc");
 const { isMember } = await import("./lib/cloud-guards");
@@ -54,6 +61,9 @@ const router = createTRPCRouter({
 		organization: createTRPCRouter({
 			sources: createTRPCRouter({ add: reached }),
 		}),
+	}),
+	debug: createTRPCRouter({
+		organization: debugProcedure.query(({ ctx }) => ctx.activeOrganizationId),
 	}),
 	user: createTRPCRouter({
 		myOrganization: personProcedure.query(
@@ -116,8 +126,10 @@ describe("what a cloud workspace may call", () => {
 	test.each([
 		["delete", () => box.cloudWorkspace.delete()],
 		["rename", () => box.cloudWorkspace.rename()],
+		["restart", () => box.cloudWorkspace.restart()],
 		["setDescription", () => box.cloudWorkspace.setDescription()],
 		["sleep", () => box.cloudWorkspace.sleep()],
+		["unarchive", () => box.cloudWorkspace.unarchive()],
 	])("a box reaches cloudWorkspace.%s", async (_name, call) => {
 		expect(await outcome(call)).toBe("reached");
 	});
@@ -136,9 +148,7 @@ describe("what a cloud workspace may call", () => {
 	});
 
 	test.each([
-		["cloudWorkspace.unarchive", () => box.cloudWorkspace.unarchive()],
 		["cloudWorkspace.setVisibility", () => box.cloudWorkspace.setVisibility()],
-		["cloudWorkspace.restart", () => box.cloudWorkspace.restart()],
 		["connectors.disconnect", () => box.connectors.disconnect()],
 	])("a box is refused %s", async (_name, call) => {
 		expect(await outcome(call)).toBe("FORBIDDEN");
@@ -221,6 +231,52 @@ describe("a bearer's token", () => {
 	});
 });
 
+describe("a debug procedure", () => {
+	const person = callerFor({ sandboxCaller: null });
+
+	test("is refused while the debug flag is off for the organization", async () => {
+		expect(await outcome(() => person.debug.organization())).toBe("FORBIDDEN");
+	});
+
+	test("is reached when the flag is on for the organization the caller acts in", async () => {
+		flagsOn.add(`${DEBUG_VIEW_FLAG}@box-org`);
+		try {
+			expect(await person.debug.organization()).toBe("box-org");
+			expect(
+				await outcome(() =>
+					callerFor({
+						sandboxCaller: null,
+						organization: "other-org",
+					}).debug.organization(),
+				),
+			).toBe("FORBIDDEN");
+		} finally {
+			flagsOn.clear();
+		}
+	});
+
+	test("follows the rule AGENTS.md writes down, with the flag it names", async () => {
+		const guide = await Bun.file(
+			new URL("../AGENTS.md", import.meta.url),
+		).text();
+		const rule = guide.slice(guide.indexOf("## Debug procedures"));
+		expect(rule).toContain("no compatibility promise");
+		expect(rule).toContain("No product screen may depend on it");
+		expect(rule).toContain(`\`${DEBUG_VIEW_FLAG}\``);
+	});
+
+	test("is refused to a cloud workspace even with the flag on", async () => {
+		flagsOn.add(`${DEBUG_VIEW_FLAG}@box-org`);
+		try {
+			expect(await outcome(() => callerFor().debug.organization())).toBe(
+				"FORBIDDEN",
+			);
+		} finally {
+			flagsOn.clear();
+		}
+	});
+});
+
 describe("a caller outside the organization it asks for", () => {
 	test("is told which account it is signed in as and how to fix it", async () => {
 		membership = undefined;
@@ -235,7 +291,7 @@ describe("a caller outside the organization it asks for", () => {
 			expect(error.code).toBe("FORBIDDEN");
 			expect(error.message).toContain("foreign-org");
 			expect(error.message).toContain("creator@example.com");
-			expect(error.message).toContain("superset auth login");
+			expect(error.message).toContain("paradev auth login");
 		} finally {
 			membership = { id: "membership" };
 		}

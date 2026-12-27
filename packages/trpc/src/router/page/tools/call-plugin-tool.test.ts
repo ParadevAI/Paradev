@@ -5,6 +5,7 @@ import { callPluginTool } from "./call-plugin-tool";
 
 const TARGET: PluginTarget = {
 	plugin: "neon",
+	marketplace: "superset",
 	version: "1.0.0",
 	kind: "remote",
 	url: "https://mcp.neon.tech/mcp",

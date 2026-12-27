@@ -14,16 +14,18 @@ export function MermaidDiagram({
 	className?: string;
 }) {
 	return (
-		<button
-			aria-label={label}
-			className={cn(
-				"block w-full cursor-zoom-in text-left [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:w-auto [&_svg]:max-w-full",
-				className,
-			)}
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: the renderer escapes labels and the markup passed through sanitizeSvg
-			dangerouslySetInnerHTML={{ __html: svg }}
-			onClick={onExpand}
-			type="button"
-		/>
+		<figure className={cn("relative", className)}>
+			<div
+				className="[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:w-auto [&_svg]:max-w-full"
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: the renderer escapes labels and the markup passed through sanitizeSvg
+				dangerouslySetInnerHTML={{ __html: svg }}
+			/>
+			<button
+				aria-label={label}
+				className="absolute inset-0 cursor-zoom-in rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+				onClick={onExpand}
+				type="button"
+			/>
+		</figure>
 	);
 }

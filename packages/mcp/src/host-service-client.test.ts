@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { createHostClient } from "@superset/tools";
 import {
 	canWakeAndRetry,
 	HostServiceUnreachableError,
+	hostServiceCall,
 } from "./host-service-client";
 
 describe("canWakeAndRetry", () => {
@@ -23,5 +25,50 @@ describe("canWakeAndRetry", () => {
 
 	test("an error host-service answered is never retried", () => {
 		expect(canWakeAndRetry("query", new Error("host said no"))).toBe(false);
+	});
+});
+
+describe("hostServiceCall", () => {
+	test("keeps the tRPC code of an error the host answered with", async () => {
+		const server = Bun.serve({
+			port: 0,
+			hostname: "127.0.0.1",
+			fetch: () =>
+				Response.json(
+					{
+						error: {
+							json: {
+								message: "Terminal session is not active",
+								code: -32004,
+								data: { code: "NOT_FOUND", httpStatus: 404 },
+							},
+						},
+					},
+					{ status: 404 },
+				),
+		});
+		try {
+			const host = createHostClient((path, type, input) =>
+				hostServiceCall(
+					{
+						relayUrl: `http://127.0.0.1:${server.port}`,
+						organizationId: "org-1",
+						hostId: "host-1",
+						jwt: "jwt",
+					},
+					path,
+					type,
+					input,
+				),
+			);
+			const error = await host.terminal.snapshot
+				.query({ workspaceId: "w", terminalId: "t" })
+				.catch((caught: unknown) => caught);
+			expect((error as { data?: { code?: string } }).data?.code).toBe(
+				"NOT_FOUND",
+			);
+		} finally {
+			server.stop(true);
+		}
 	});
 });

@@ -3,6 +3,7 @@ import {
 	type ChatSelections,
 	CONTINUE_PROMPT,
 	sessionSelections,
+	userMessageText,
 	userStopOf,
 	withoutWaitingContinues,
 } from "@superset/chat/core";
@@ -13,6 +14,7 @@ import {
 	type Item,
 	isUsageLimitMessage,
 	type SessionState,
+	sessionFailureKind,
 	sessionStateSchema,
 	type Turn,
 	type TurnError,
@@ -26,6 +28,7 @@ import type { SessionCheckpoints } from "../../checkpoints";
 import type {
 	AdapterEvent,
 	DiscoverNativeSessionsInput,
+	ForkCut,
 	HarnessAdapter,
 	HarnessStartOptions,
 } from "../../harness";
@@ -63,6 +66,8 @@ export type PromptResult = {
 
 export type QueueState = {
 	paused: boolean;
+	/** A usage limit holds the session. */
+	limited: boolean;
 	prompts: {
 		itemId: string;
 		clientId: string | undefined;
@@ -74,12 +79,13 @@ export type QueueState = {
 };
 
 export type CarriedSession = {
+	unanswered?: UserMessage | undefined;
 	turn: Turn | null;
 	canceledToolIds: ReadonlySet<string>;
 	/** `replayKey`s of the stop notes the replaced session hid. */
 	hiddenStopKeys: ReadonlySet<string>;
 	/** Prompts still waiting in its queue, oldest first. */
-	queued: UserContent[][];
+	queued: { item: UserMessage; turnId: string }[];
 };
 
 /**
@@ -113,6 +119,15 @@ type PendingPrompt = {
 	before?: string | null;
 };
 
+function matchesReplay(replayed: UserMessage, original: UserMessage) {
+	if (
+		replayed.content.every((part) => part.type === "text") &&
+		original.content.every((part) => part.type === "text")
+	)
+		return userMessageText(replayed, "") === userMessageText(original, "");
+	return JSON.stringify(replayed.content) === JSON.stringify(original.content);
+}
+
 function withoutQueued(item: UserMessage): UserMessage {
 	const next = { ...item };
 	delete next.queued;
@@ -139,15 +154,25 @@ export class LiveSession {
 	private steerTarget: string | null = null;
 	private queuePaused = false;
 	private limitedTurnId: string | null = null;
+	private scheduleRevision = 0;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
 	private currentTurn: Turn | null = null;
 	private pump: Promise<void> | null = null;
 	private stopped = false;
+	private waitingForShutdown = false;
 	private heldUntilStarted: UserContent[][] = [];
 	private heldPaused: UserContent[][] = [];
+	private recoveringQueue = false;
+	private restoredQueue: CarriedSession["queued"] = [];
+	private queueSource: {
+		sessionId: string;
+		queued: CarriedSession["queued"];
+	} | null = null;
 	private onHeldReleased: (() => void) | null = null;
 	private carriedFailure: Turn | null = null;
+	private unanswered: UserMessage | undefined;
+	private replayedPromptId: string | undefined;
 	private carriedCanceledToolIds: ReadonlySet<string> = new Set();
 	private hiddenStopKeys: ReadonlySet<string> = new Set();
 	/** Queued prompts taken from the replaced session, not yet claimed by a resume. */
@@ -163,6 +188,7 @@ export class LiveSession {
 	/** Turns a user prompt started, and those of them that have shown anything yet. */
 	private readonly promptedTurns = new Set<string>();
 	private readonly turnsWithOutput = new Set<string>();
+	private readonly seenTurns = new Set<string>();
 	/** False when the agent died before it reported any other status. */
 	private readonly started: Promise<boolean>;
 	private settleStarted: (started: boolean) => void = () => {};
@@ -188,6 +214,13 @@ export class LiveSession {
 
 	get cwd(): string | undefined {
 		return this.options.cwd;
+	}
+
+	hasConfirmedModel(modelId: string): boolean {
+		return (
+			sessionSelections(this.sessionState).modelId === modelId &&
+			(this.options.adapter.hasConfirmedModel?.(modelId) ?? true)
+		);
 	}
 
 	get busy(): boolean {
@@ -238,14 +271,14 @@ export class LiveSession {
 			this.currentTurn?.status === "running" ||
 			(this.sessionState.backgroundTasks?.length ?? 0) > 0;
 		const inFlight = this.inFlight();
+		const waiting = [...this.pendingSteers, ...this.queue];
 		const prompts = [
 			...(inFlight ? [inFlight] : []),
-			...this.pendingSteers,
-			...(this.queuePaused ? [] : this.queue),
+			...(this.queuePaused ? [] : waiting),
 		]
 			.map((pending) => pending.content)
 			.concat(this.heldUntilStarted);
-		const pausedPrompts = (this.queuePaused ? this.queue : [])
+		const pausedPrompts = (this.queuePaused ? waiting : [])
 			.map((pending) => pending.content)
 			.concat(this.heldPaused);
 		if (!interrupted && prompts.length === 0 && pausedPrompts.length === 0) {
@@ -260,6 +293,21 @@ export class LiveSession {
 			...sessionSelections(this.sessionState),
 			...withoutWaitingContinues({ interrupted, prompts, pausedPrompts }),
 		};
+	}
+
+	// Previous agents settle unfinished journal entries at the end of shutdown.
+	deferPromptsUntil(shutdown: Promise<void>): void {
+		this.waitingForShutdown = true;
+		const release = () => {
+			this.waitingForShutdown = false;
+			if (this.stopped) return;
+			try {
+				this.releaseHeldPrompts();
+			} catch (error) {
+				this.fail(error);
+			}
+		};
+		void shutdown.then(release, release);
 	}
 
 	promptOnceStarted(
@@ -304,14 +352,25 @@ export class LiveSession {
 	 * this one replaces. Its replay reports commands Paradev stopped as failed,
 	 * and replays the stop notes a shutdown made the agent write.
 	 */
-	carryFrom(replaced: CarriedSession): void {
+	carryFrom(replaced: CarriedSession, sourceId: string): void {
 		this.carriedCanceledToolIds = replaced.canceledToolIds;
 		this.hiddenStopKeys = replaced.hiddenStopKeys;
+		this.unanswered = replaced.unanswered;
 		if (replaced.turn) this.carryFailedTurn(replaced.turn);
 		if (replaced.queued.length === 0) return;
-		this.carriedQueue = [...replaced.queued];
+		this.recoveringQueue = !!sessionFailureKind(replaced.turn?.error);
+		if (this.recoveringQueue)
+			this.queueSource = { sessionId: sourceId, queued: replaced.queued };
+		this.carriedQueue = replaced.queued.map(({ item }) => item.content);
 		this.carriedPrompts += replaced.queued.length;
-		this.heldPaused.push(...replaced.queued);
+		this.heldPaused.push(...this.carriedQueue);
+		this.releaseHeldPrompts();
+	}
+
+	restoreQueue(queued: CarriedSession["queued"]): void {
+		this.restoredQueue = queued;
+		this.recoveringQueue = true;
+		this.carriedPrompts += queued.length;
 		this.releaseHeldPrompts();
 	}
 
@@ -336,9 +395,13 @@ export class LiveSession {
 	prompt(
 		content: UserContent[],
 		clientId: string,
-		options: { steerTurnId?: string; snapshotWorktree?: boolean } = {},
+		options: {
+			steerTurnId?: string;
+			softSteer?: boolean;
+			snapshotWorktree?: boolean;
+		} = {},
 	): PromptResult {
-		const { steerTurnId, snapshotWorktree } = options;
+		const { steerTurnId, softSteer, snapshotWorktree } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -392,11 +455,13 @@ export class LiveSession {
 				this.emitSession({
 					queuePaused: true,
 					queuePausedByLimit: true,
+					queuePausedByRecovery: false,
 					queuePausedByShutdown: false,
 				});
 			}
 			if (
 				steerTurnId &&
+				!softSteer &&
 				this.currentTurn?.id === steerTurnId &&
 				this.currentTurn.status === "running"
 			) {
@@ -458,6 +523,10 @@ export class LiveSession {
 
 	private steerFirst(steered: PendingPrompt): void {
 		this.queue.unshift(steered);
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0) {
+			this.steerTarget = steered.item.id;
+			return;
+		}
 		if (this.queuePaused) {
 			this.queuePaused = false;
 			this.emitSession({ queuePaused: false });
@@ -476,6 +545,7 @@ export class LiveSession {
 	get queueState(): QueueState {
 		return {
 			paused: this.queuePaused,
+			limited: this.sessionState.usageLimit !== undefined,
 			prompts: this.queue.map(({ item, typed }) => ({
 				itemId: item.id,
 				clientId: item.clientId,
@@ -497,13 +567,14 @@ export class LiveSession {
 		}
 	}
 
-	/**
-	 * Resuming after a limit continues the work the refusal cut short: the
-	 * next queued prompt if there is one, else a plain "Continue".
-	 */
+	get usageLimitRevision() {
+		return this.scheduleRevision;
+	}
+
 	respondToUsageLimit(action: UsageLimitAction): void {
 		const limit = this.sessionState.usageLimit;
 		if (this.stopped || !limit) return;
+		this.scheduleRevision++;
 		switch (action) {
 			case "resume":
 				this.resumeAfterLimit();
@@ -532,6 +603,11 @@ export class LiveSession {
 		}
 	}
 
+	/**
+	 * Continues the work the refusal cut short: the next queued prompt if
+	 * there is one, else a plain "Continue". Every way out of a limit that
+	 * keeps the session uses it.
+	 */
 	private resumeAfterLimit(): void {
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		this.resumeQueue();
@@ -576,6 +652,7 @@ export class LiveSession {
 
 	/** A refused turn stops the queue until someone chooses to go on. */
 	private limitReached(limit: UsageLimit): void {
+		this.scheduleRevision++;
 		this.limitedTurnId = this.currentTurn?.id ?? null;
 		const pausing = this.queue.length > 0 && !this.queuePaused;
 		if (pausing) this.queuePaused = true;
@@ -583,7 +660,11 @@ export class LiveSession {
 			queuePaused: this.queuePaused,
 			usageLimit: limit,
 			...(pausing
-				? { queuePausedByLimit: true, queuePausedByShutdown: false }
+				? {
+						queuePausedByLimit: true,
+						queuePausedByRecovery: false,
+						queuePausedByShutdown: false,
+					}
 				: {}),
 		});
 	}
@@ -609,6 +690,7 @@ export class LiveSession {
 				this.emitSession({
 					queuePaused: true,
 					queuePausedByLimit: false,
+					queuePausedByRecovery: false,
 					queuePausedByShutdown: false,
 				});
 				return;
@@ -626,6 +708,7 @@ export class LiveSession {
 			this.emitSession({
 				queuePaused: true,
 				queuePausedByLimit: false,
+				queuePausedByRecovery: false,
 				queuePausedByShutdown: false,
 			});
 		}
@@ -652,7 +735,21 @@ export class LiveSession {
 		if (!this.options.adapter.setConfigOption) {
 			throw new Error("this agent has no settings to change");
 		}
-		return this.options.adapter.setConfigOption(configId, value);
+		const limited = this.sessionState.usageLimit !== undefined;
+		const picksOtherModel = this.sessionState.configOptions?.some(
+			(option) =>
+				option.id === configId &&
+				option.category === "model" &&
+				option.currentValue !== value,
+		);
+		const taken = this.options.adapter.setConfigOption(configId, value);
+		if (!limited || !picksOtherModel) return taken;
+		return taken.then((accepted) => {
+			if (accepted && !this.stopped && this.sessionState.usageLimit) {
+				this.resumeAfterLimit();
+			}
+			return accepted;
+		});
 	}
 
 	stopBackgroundTask(taskId: string): Promise<boolean> {
@@ -678,10 +775,17 @@ export class LiveSession {
 		);
 	}
 
-	/** An agent has no session to copy until it has started. */
-	async fork(cut?: { upToMessageId: string }): Promise<string | null> {
-		if (!this.options.adapter.fork || !(await this.started)) return null;
-		return this.options.adapter.fork(cut);
+	/** False when the agent died before it reported any other status. */
+	whenStarted(): Promise<boolean> {
+		return this.started;
+	}
+
+	/** Null when this agent cannot branch the session. */
+	async forkSource(cut?: ForkCut): Promise<string | null> {
+		if (!(await this.started)) return null;
+		const harnessSessionId = this.sessionState.harnessSessionId;
+		if (!harnessSessionId || !this.options.adapter.canFork?.(cut)) return null;
+		return harnessSessionId;
 	}
 
 	/** `error` says why the agent went away, when the user did not stop it. */
@@ -690,7 +794,7 @@ export class LiveSession {
 		this.stopped = true;
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
-		this.discardPending();
+		this.clearPending({ keepQueued: false });
 		await this.options.adapter.dispose();
 		await this.pump;
 		this.settleStranded();
@@ -723,6 +827,13 @@ export class LiveSession {
 				) {
 					this.turnAnchors.set(event.turnId, event.item.id);
 				}
+				if (this.unanswered && event.item.kind !== "notice") {
+					this.replayedPromptId =
+						event.item.kind === "user_message" &&
+						matchesReplay(event.item as UserMessage, this.unanswered)
+							? event.item.id
+							: undefined;
+				}
 				this.noteReplayedStop(event.item, event.turnId);
 				this.appendDurable({
 					type: "item",
@@ -732,6 +843,10 @@ export class LiveSession {
 				return;
 			case "turn": {
 				const previous = this.currentTurn;
+				// ACP history can arrive as a new, already completed turn, so only a failure counts.
+				const failedToStart =
+					event.turn.status === "failed" && !this.seenTurns.has(event.turn.id);
+				this.seenTurns.add(event.turn.id);
 				this.currentTurn = this.withLimitKind(
 					this.afterCarriedFailure(event.turn),
 				);
@@ -755,6 +870,7 @@ export class LiveSession {
 						this.options.adapter.cancelTurn();
 					}
 				} else {
+					if (failedToStart) this.attributeAwaitingPrompt(event.turn.id);
 					if (event.turn.status === "interrupted") {
 						this.settleStranded({
 							turnId: event.turn.id,
@@ -767,7 +883,16 @@ export class LiveSession {
 					}
 					this.noteSilentTurn(event.turn);
 					this.settleCheckpoint(event.turn.id);
-					this.deliverNextQueued();
+					if (!sessionFailureKind(event.turn.error)) {
+						this.deliverNextQueued();
+						if (
+							failedToStart &&
+							this.sessionState.status === "running" &&
+							!this.isBusy()
+						) {
+							this.emitSession({ status: "idle" });
+						}
+					}
 				}
 				return;
 			}
@@ -775,7 +900,9 @@ export class LiveSession {
 				if (event.session.status === "dead") {
 					this.stopped = true;
 					this.clearResumeTimer();
-					this.discardPending();
+					this.clearPending({
+						keepQueued: !!sessionFailureKind(this.currentTurn?.error),
+					});
 				}
 				if (event.session.status && event.session.status !== "starting") {
 					this.settleStarted(event.session.status !== "dead");
@@ -843,6 +970,19 @@ export class LiveSession {
 			type: "turn",
 			turn: { ...turn, startedAtMs: at, completedAtMs: at },
 		});
+		if (this.unanswered) {
+			this.appendDurable({
+				type: "item",
+				turnId: turn.id,
+				item: {
+					...this.unanswered,
+					id: this.replayedPromptId ?? this.unanswered.id,
+					startedAtMs: at,
+				},
+			});
+			this.unanswered = undefined;
+			this.replayedPromptId = undefined;
+		}
 		this.appendDurable({
 			type: "item",
 			item: {
@@ -873,28 +1013,59 @@ export class LiveSession {
 	}
 
 	private releaseHeldPrompts(): void {
+		if (this.waitingForShutdown) return;
 		const status = this.sessionState.status;
 		if (status === "starting") return;
 		const held = this.heldUntilStarted.splice(0);
 		const paused = this.heldPaused.splice(0);
+		const recoveringQueue = this.recoveringQueue;
+		this.recoveringQueue = false;
 		const onReleased = this.onHeldReleased;
 		this.onHeldReleased = null;
 		if (status === "dead") return;
-		onReleased?.();
 		const ready = held.map((content) => this.queuedPrompt(content));
+		if (
+			ready.length &&
+			this.steerTarget &&
+			this.queue[0]?.item.id === this.steerTarget
+		) {
+			this.steerTarget = null;
+			const selected = this.queue.shift();
+			if (selected) ready.unshift(selected);
+		}
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		const first = idle && this.queuePaused ? ready.shift() : undefined;
 		this.queue.unshift(...ready);
 		if (first) this.deliver(first);
 		else if (idle) this.deliverNextQueued();
-		if (paused.length === 0) return;
+		onReleased?.();
 		this.queue.push(...paused.map((content) => this.queuedPrompt(content)));
+		if (this.queueSource) {
+			const { sessionId, queued } = this.queueSource;
+			this.queueSource = null;
+			for (const { item, turnId } of queued) {
+				this.options.journal.append(sessionId, {
+					type: "item",
+					turnId,
+					item: { ...withoutQueued(item), discarded: true },
+				});
+			}
+		}
+		if (paused.length === 0 && this.restoredQueue.length === 0) return;
+		for (const { item, turnId } of this.restoredQueue.splice(0))
+			this.queue.push({
+				item,
+				turnId,
+				content: item.content,
+				seq: ++this.sent,
+			});
 		if (!this.queuePaused) {
 			this.queuePaused = true;
 			this.emitSession({
 				queuePaused: true,
 				queuePausedByLimit: false,
-				queuePausedByShutdown: true,
+				queuePausedByShutdown: !recoveringQueue,
+				queuePausedByRecovery: recoveringQueue,
 			});
 		}
 	}
@@ -1040,6 +1211,8 @@ export class LiveSession {
 	}
 
 	private steerableTurn(expectedTurnId?: string): Turn | null {
+		if (this.waitingForShutdown || this.heldUntilStarted.length > 0)
+			return null;
 		const turn = this.currentTurn;
 		if (turn?.status !== "running" || this.inFlight()) return null;
 		if (expectedTurnId && expectedTurnId !== turn.id) return null;
@@ -1061,7 +1234,8 @@ export class LiveSession {
 			if (this.stopped) return;
 			const mayDispatch =
 				this.currentTurn?.id === turn.id &&
-				(selected || (this.queue.length === 0 && !this.queuePaused));
+				!this.queuePaused &&
+				(selected || this.queue.length === 0);
 			const taken =
 				mayDispatch &&
 				(await Promise.resolve(this.options.adapter.steer?.(prompt.content))
@@ -1070,19 +1244,25 @@ export class LiveSession {
 			const index = this.pendingSteers.indexOf(prompt);
 			if (index === -1) return;
 			this.pendingSteers.splice(index, 1);
-			if (!taken) this.fallBack(prompt, selected);
+			if (!taken) this.fallBack(prompt, selected ? turn.id : undefined);
 			if (this.currentTurn?.status !== "running" && !this.inFlight()) {
 				this.deliverNextQueued();
 			}
 		});
 	}
 
-	private fallBack(prompt: PendingPrompt, selected: boolean): void {
+	private fallBack(prompt: PendingPrompt, selectedTurnId?: string): void {
 		const item: UserMessage = { ...prompt.item, queued: true };
 		const pending = { ...prompt, item };
 		this.appendDurable({ type: "item", item, turnId: prompt.turnId });
-		if (selected) {
-			this.steerFirst(pending);
+		if (selectedTurnId !== undefined) {
+			if (
+				this.queuePaused ||
+				this.currentTurn?.id !== selectedTurnId ||
+				this.inFlight()
+			)
+				this.queue.unshift(pending);
+			else this.steerFirst(pending);
 			return;
 		}
 		const later = this.queue.findIndex(
@@ -1100,7 +1280,7 @@ export class LiveSession {
 		const turn = this.currentTurn;
 		const message = error instanceof Error ? error.message : String(error);
 		this.failRunningTurn(message, failedAtMs);
-		this.discardPending();
+		this.clearPending({ keepQueued: false });
 		this.settleStranded();
 		this.appendDurable({
 			type: "item",
@@ -1160,7 +1340,7 @@ export class LiveSession {
 		});
 	}
 
-	private discardPending(): void {
+	private clearPending({ keepQueued }: { keepQueued: boolean }): void {
 		const inFlight = this.inFlight();
 		const pending = [
 			...(inFlight?.item.queued ? [inFlight] : []),
@@ -1172,7 +1352,7 @@ export class LiveSession {
 		this.awaitingTurn = null;
 		this.capturing = null;
 		this.steerTarget = null;
-		for (const prompt of pending) this.discard(prompt);
+		if (!keepQueued) for (const prompt of pending) this.discard(prompt);
 	}
 
 	private requireQueuedIndex(itemId: string): number {
@@ -1182,7 +1362,9 @@ export class LiveSession {
 	}
 
 	private deliverNextQueued(): void {
-		if (this.queuePaused || this.inFlight()) return;
+		if (this.waitingForShutdown) return;
+		if (this.queuePaused || this.inFlight() || this.pendingSteers.length > 0)
+			return;
 		const next = this.queue.shift();
 		if (!next) return;
 		this.deliver(next);
@@ -1196,6 +1378,7 @@ export class LiveSession {
 
 	private emitSession(partial: Partial<SessionState>): void {
 		const merged: SessionState = { ...this.sessionState, ...partial };
+		if (merged.status === "dead") merged.queueControls = false;
 		const status =
 			this.hasPendingWork() && merged.status !== "awaiting_input"
 				? "running"

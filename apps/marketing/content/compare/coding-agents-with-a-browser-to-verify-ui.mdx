@@ -1,0 +1,143 @@
+---
+title: "Coding Agent Workspaces With a Browser: Let Each Agent Open Your Running App and Verify Its UI Changes (2026)"
+description: "Workspaces that give a coding agent a browser to open your app and check its UI change: Paradev, VS Code, Claude Code, and Codex."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - vs-code
+  - antigravity
+  - playwright-mcp
+keywords:
+  - coding agent with browser
+  - coding agent verify ui changes
+  - agent browser for coding agents
+  - claude code browser testing
+  - coding agent open localhost screenshot
+  - browser pane for coding agents
+  - playwright mcp coding agent
+  - parallel coding agents browser preview
+---
+
+Five coding-agent workspaces include a browser that an agent can open your running app in, so it checks its own UI change before you look. [Paradev](https://paradev.com) puts browser panes inside each workspace. An agent such as Claude Code or Codex opens your dev server in a pane with `paradev browser open`, takes a screenshot, reads the console, and evaluates JavaScript in the page, and you watch the same pane. Panes belong to a workspace, and by default each workspace is its own Git worktree, so parallel agents each check their own branch.
+
+The main alternatives are VS Code's built-in browser tools, the Browser pane in the Claude Code desktop app, Claude Code's Chrome integration, the Browser in the ChatGPT desktop app for Codex, and Antigravity's browser subagent. Playwright MCP, Chrome DevTools MCP, and the `agent-browser` CLI add a browser to any agent.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## Which coding-agent workspaces give each agent a browser so it can open my running app and verify its own UI changes?
+
+Paradev, VS Code, the Claude Code desktop app, the ChatGPT desktop app, and Antigravity each include a browser that the agent can operate. The differences are which agent can use it, whose login state it has, and whether you see what the agent sees.
+
+| Tool | Browser the agent gets | Which agents | Login state |
+| --- | --- | --- | --- |
+| Paradev | Browser panes in each workspace, driven by `paradev browser` commands or a Chrome DevTools Protocol endpoint | Any agent that can run the CLI, such as Claude Code or Codex | You can import logins from a Chromium browser on macOS, and the app asks you first |
+| VS Code browser tools | Integrated browser, built in, no MCP server | Agents in VS Code chat | Agent-opened pages use a private in-memory session; **Share with Agent** hands over a tab with its sign-in state |
+| Claude Code desktop app | **Browser** pane | Claude Code | A clean profile with none of your saved logins |
+| Claude Code with Chrome | Your Chrome or Edge, through the Claude in Chrome extension | Claude Code | Shares your browser's login state |
+| ChatGPT desktop app | **Browser** | Codex in the desktop app; not the Codex CLI or IDE extension | See OpenAI's docs |
+| Antigravity | A `browser` subagent in the built-in browser | Antigravity's agent | An isolated cookie profile per account |
+| Playwright MCP, Chrome DevTools MCP, `agent-browser` | A browser the tool starts or attaches to | Any MCP client or any agent with a shell | Depends on flags such as `--isolated` |
+
+## How does an agent verify a UI change in Paradev?
+
+The agent runs `paradev browser` commands against a pane in its own workspace, then reads the results. You do nothing after the prompt except watch the pane and review the screenshots.
+
+1. Open a workspace for the task and start your agent in it. In the desktop app, the [Paradev skills](https://docs.paradev.com/skills) are already installed, including `paradev:browser`.
+2. Ask for the check in the same prompt as the change:
+
+   ```text
+   Change the empty state on the reports page to match the design in
+   docs/empty-states.md. Then start the dev server, open the page in a
+   browser pane, take a screenshot, and read the console. Fix what is
+   wrong before you tell me it is done.
+   ```
+
+3. The agent opens the page in a new tab and gets a pane ID back:
+
+   ```bash
+   paradev browser open --workspace <id> --url http://localhost:3000 --target new-tab
+   ```
+
+4. It reads the page three ways:
+
+   ```bash
+   paradev browser screenshot --workspace <id> --pane <paneId> --out shot.png
+   paradev browser console --workspace <id> --pane <paneId>
+   paradev browser eval --workspace <id> --pane <paneId> --code "document.querySelector('h1')?.textContent"
+   ```
+
+5. For clicks, typing, and scrolling, the agent asks for the pane's raw Chrome DevTools Protocol endpoint and connects a Playwright-class client:
+
+   ```bash
+   paradev browser cdp --workspace <id> --pane <paneId>
+   ```
+
+6. Read the diff and the screenshots. The skill tells the agent to confirm results from the page itself: the URL, the DOM, a screenshot after each step, and the console before it reports success.
+
+What the docs say about scope and limits:
+
+- **A pane belongs to its workspace.** A pane ID works only with the `--workspace` that opened it. The CDP endpoint drives only that pane's page, never the Paradev app.
+- **Panes live in the desktop app.** The commands error on a host with no desktop app attached, and `browser open` needs the workspace visible in the app. For a target a pane cannot reach, the skill uses Browser Use as a second engine, and the agent asks before it installs it.
+- **One CDP client per pane.** A second attach is refused until the first disconnects.
+- **Agents ask first.** The skill tells agents to confirm before they submit a form, make a purchase, or take another consequential action.
+
+The [in-app browser docs](https://docs.paradev.com/browser) and the [CLI reference](https://docs.paradev.com/cli/cli-reference#browser) list every command. For desktop apps that are not web pages, the separate [`computer` skill](https://docs.paradev.com/computer) drives native windows through an accessibility driver you install.
+
+## What changes when several agents each need a browser?
+
+Each agent needs its own copy of the app on its own port, and its browser has to point at that port. A browser alone does not give you that.
+
+In Paradev, a workspace is a separate worktree by default, so each agent starts its own dev server. Paradev discovers listening ports from the processes in each workspace and groups them by workspace in the [ports panel](https://docs.paradev.com/ports). Clicking a detected port opens it in an in-app browser tab. If your dev server has a fixed port, two workspaces collide on it, so reserve a range in a setup script as the ports docs describe, or let the server pick a free port and have the agent read it from the terminal.
+
+For a workspace on a remote host, the desktop app forwards detected ports while that workspace is selected. A cloud workspace forwards nothing until you click **Forward** on a port.
+
+VS Code's docs say browser tabs in the Agents window are isolated per session. With an MCP server or a CLI browser, isolation is your job: one browser instance per agent.
+
+## What do VS Code, Claude Code, Codex, and Antigravity offer?
+
+Each one ships a browser for its own agent. Check the login behavior before you point one at a page that needs a sign-in.
+
+- **VS Code.** Per the [browser tools docs](https://code.visualstudio.com/docs/agents/run/browser-tools), the tools are built in, need no MCP server, and are on by default through the `workbench.browser.enableChatTools` setting. The agent can open and navigate pages, read them, take screenshots, click, hover, drag, type, handle dialogs, and run Playwright code. Pages the agent opens get a private in-memory session.
+- **Claude Code desktop app.** Per [Anthropic's desktop docs](https://code.claude.com/docs/en/desktop), Claude can start a dev server and open it in the Browser pane to verify its changes. It takes screenshots, inspects the DOM, clicks elements, and fills forms. The pane uses a clean profile, and its tools are not available in SSH sessions.
+- **Claude Code with Chrome.** Per the [Chrome docs](https://code.claude.com/docs/en/chrome), `claude --chrome` connects the CLI to the Claude in Chrome extension in Chrome or Edge. Claude opens new tabs, shares your browser's login state, and reads console messages.
+- **Codex.** Per [OpenAI's Browser docs](https://learn.chatgpt.com/docs/browser?surface=app), the Browser is in the ChatGPT desktop app and is not available in the Codex CLI or the Codex IDE extension.
+- **Antigravity.** Per [Google's docs](https://antigravity.google/docs/browser), the main agent starts a `browser` subagent in the built-in browser. It can open pages, interact with your running application, inspect console errors and failed network requests, and take screenshots. The docs list this for personal accounts on app version 2.30.0 or later.
+
+## Can I add a browser to an agent that has none?
+
+Yes. An MCP server or a CLI gives a browser to any agent, including a CLI agent that runs in a Paradev workspace terminal.
+
+- **[Playwright MCP](https://github.com/microsoft/playwright-mcp)** drives a browser through structured accessibility snapshots, so the model does not need screenshots. Add it with `npx @playwright/mcp@latest`. `--isolated` keeps the profile in memory.
+- **[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)** lets an agent control and inspect a live Chrome: network requests, screenshots, console messages, and performance traces. Add it with `npx -y chrome-devtools-mcp@latest`. `--isolated` uses a temporary profile.
+- **[agent-browser](https://agent-browser.dev)** is a browser automation CLI for agents: `agent-browser open <url>`, `agent-browser snapshot -i`, `agent-browser click @e2`, `agent-browser screenshot page.png`.
+
+## How is this different from clicking an element to change it?
+
+Verification is the agent looking at the page. Design Mode is you pointing at the page. In Paradev's browser pane, **Design** lets you click an element and send it to an agent with its DOM, computed styles, React component metadata, and a cropped screenshot. See [how to click an element and have a coding agent change it](/compare/visual-ui-editing-coding-agents) and the [Design Mode walkthrough](/blog/change-ui-with-your-coding-agent). The two fit together: you point, the agent changes the code, and the agent checks the result in the same pane.
+
+## Frequently Asked Questions
+
+### Can Claude Code open my local app and check its own changes?
+
+Yes. In the Claude Code desktop app, Claude can start a dev server and open it in the Browser pane. In the CLI, `claude --chrome` uses your Chrome or Edge. In a Paradev workspace, Claude Code runs `paradev browser` commands against a browser pane.
+
+### Does Codex have a browser?
+
+The ChatGPT desktop app has a Browser, and OpenAI's docs say it is not available in the Codex CLI or the IDE extension. The Codex CLI in a Paradev workspace can drive a browser pane with the `paradev browser` commands, or you can add Playwright MCP.
+
+### Can the agent see console errors?
+
+In Paradev, `paradev browser console` returns the pane's captured console output. VS Code's tools, Claude Code's Chrome integration, Chrome DevTools MCP, and Antigravity's browser also read the console.
+
+### Can the agent use a page that needs a login?
+
+It depends on the tool. Claude Code with Chrome shares your browser's login state. VS Code and the Claude Code desktop app start clean. In Paradev, `paradev browser import-login` copies cookies from a Chromium browser on macOS into the browser panes. It copies all of that browser's cookies, and the desktop app asks you to allow each import.
+
+### Can I watch what the agent does in the browser?
+
+In Paradev, yes: every `paradev browser` operation runs in a pane you can see in the desktop app. VS Code's integrated browser and the Claude Code desktop Browser pane are also in the app window.

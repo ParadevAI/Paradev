@@ -1,7 +1,7 @@
 ---
 title: Getting Started
 seoTitle: "Paradev CLI (formerly Superset CLI): Getting Started"
-description: Install the Paradev CLI, sign in, and run your first commands.
+description: Install the Paradev CLI, sign in, and run your first commands. Dispatch agent tasks from a script, trigger an automation, and pick an output mode.
 ---
 
 The Paradev CLI (`paradev`) is a single static binary that uses the same
@@ -30,18 +30,62 @@ export PATH="$HOME/.paradev/bin:$PATH"
 
 ### Standalone install
 
+**If your CLI runs from `~/superset/bin`, avoid its update command and
+disable automatic host updates.** Older updaters can delete personal files
+in that directory, even when you pin a version. Back up your projects
+outside the installation and stop the old hosts.
+
+Once the [new release feed](https://github.com/paradevai/paradev/releases/tag/cli-v2-latest)
+is available, use the same command for a fresh install or a one-time move
+to the managed runtime.
+
 ```bash
-curl -fsSL https://paradev.com/cli/install.sh | sh
+curl -fsSL https://paradev.com/cli/install.sh | SUPERSET_HOME="$HOME/.paradev" SUPERSET_VERSION=latest sh
 ```
 
-The script auto-detects your platform (macOS on Apple Silicon or Intel, Linux on
-x64 or arm64), installs Paradev under `~/superset` by default, and adds
-`~/superset/bin` to your shell `PATH`.
+The installer creates `~/.paradev/runtime` and adds `~/.paradev/runtime/bin`
+to your shell profile. It leaves the old installation and projects in place.
+Open a new shell and check both commands.
+
+```bash
+command -v paradev
+command -v superset
+```
+
+For standalone use, both should point inside `~/.paradev/runtime/bin`.
+Paradev desktop terminals can select the desktop shims in `~/.paradev/bin`.
+Use the full path to select the standalone CLI in those terminals.
+Update any service or script that still references `~/superset/bin` before
+restarting hosts. For an SSH host, rerun `paradev hosts add` from an updated
+client to refresh its service.
+
+Use `paradev update` for subsequent standalone upgrades. Keep projects
+outside `runtime`. The installer and updater stop if they find an unmanaged
+or modified runtime. Preserve that directory and choose another empty
+prefix with `SUPERSET_HOME` if you need a separate install.
+
+If installation stops unexpectedly, set `prefix="${SUPERSET_HOME:-$HOME/.paradev}"`
+or set `prefix` to the custom path you selected during installation.
+Check the PID in `"$prefix/runtime.update-lock"`. Only remove that lock after confirming
+the owner has exited and no installer or updater is running. If
+`runtime/` is missing, keep any `runtime.backup-*` directories and rerun the
+installer with `SUPERSET_HOME="$prefix"` in the command above.
+If `runtime/` exists, verify the version with `"$prefix/runtime/bin/paradev" --version`. Keep backups until
+you have checked the installation and any personal files.
 
 ### Homebrew
 
 ```bash
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
+```
+
+If you installed the CLI earlier with `brew install paradevai/tap/superset`,
+`brew upgrade` keeps it up to date and nothing needs to change. Both formulae
+install the same `paradev` and `superset` commands, so to switch to the new
+name, uninstall the old one first:
+
+```bash
+brew uninstall superset && brew install paradevai/tap/paradev
 ```
 
 ## Sign in
@@ -265,4 +309,4 @@ listing; the desktop app is the cross-host view.
 
 `SUPERSET_HOME_DIR` relocates the whole tree, matching the desktop app.
 
-See the [CLI reference](/cli/cli-reference) for every command, flag, and output shape.
+See the [CLI reference](/cli/cli-reference) for every command, flag, and output shape, and [Environment variables](/cli/env-vars) for the variables the CLI reads. To call the same API from TypeScript, see the [SDK reference](/sdk/reference).

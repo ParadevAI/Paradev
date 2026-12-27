@@ -1,9 +1,15 @@
+import { shellQuote } from "../shell-quote";
+
+export const LEGACY_CLI = "superset/bin/superset";
+export const STANDALONE_CLI = ".paradev/runtime/bin/superset";
+
 /**
  * Prints one `key=value` line per fact about the remote machine. Written for
  * POSIX sh with no backslashes: ssh hands the quoted script to the user's
  * login shell first, and fish reads backslashes in single quotes.
  */
-export const PROBE_SCRIPT = `
+export function probeScript(wanted = "") {
+	return `
 echo "system=$(uname -s)"
 echo "machine=$(uname -m)"
 echo "ldd=$(ldd --version 2>&1 | head -n 1)"
@@ -12,15 +18,25 @@ echo "ioreg=$(ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null | grep IOPlatform
 echo "home=$HOME"
 echo "user=$(id -un)"
 echo "hostname=$(hostname)"
+wanted=${shellQuote(wanted)}
 bin=""
-for candidate in "$HOME/superset/bin/superset" "$(command -v superset 2>/dev/null)" /opt/homebrew/bin/superset /usr/local/bin/superset; do
-	if [ -n "$candidate" ] && [ -x "$candidate" ]; then bin="$candidate"; break; fi
+version=""
+for candidate in "$HOME/${STANDALONE_CLI}" "$HOME/${LEGACY_CLI}" "$(command -v superset 2>/dev/null)" /opt/homebrew/bin/superset /usr/local/bin/superset; do
+	[ -f "$candidate" ] && [ -x "$candidate" ] || continue
+	if [ -n "$wanted" ] && [ "$candidate" = "$HOME/${LEGACY_CLI}" ]; then continue; fi
+	found=$("$candidate" --version 2>/dev/null | head -n 1)
+	if [ -z "$bin" ]; then bin="$candidate"; version="$found"; fi
+	if [ -z "$wanted" ]; then break; fi
+	[ -x "$(dirname "$candidate")/superset-host" ] || continue
+	if [ "$wanted" = "0.0.0-dev" ] || [ "$found" = "$wanted" ]; then
+		bin="$candidate"
+		version="$found"
+		break
+	fi
 done
 echo "bin=$bin"
-if [ -n "$bin" ]; then
-	echo "version=$("$bin" --version 2>/dev/null | head -n 1)"
-	if [ -x "$(dirname "$bin")/superset-host" ]; then echo "hostRuntime=yes"; fi
-fi
+echo "version=$version"
+if [ -n "$bin" ] && [ -x "$(dirname "$bin")/superset-host" ]; then echo "hostRuntime=yes"; fi
 if command -v curl >/dev/null 2>&1; then echo "curl=yes"; fi
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then echo "systemd=yes"; fi
 if command -v loginctl >/dev/null 2>&1; then echo "linger=$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)"; fi
@@ -28,6 +44,7 @@ if command -v gh >/dev/null 2>&1; then
 	if gh auth status >/dev/null 2>&1; then echo "gh=signed-in"; else echo "gh=signed-out"; fi
 fi
 `;
+}
 
 export interface RemoteFacts {
 	system: string;

@@ -44,6 +44,7 @@ import { TranscriptRowItem } from "./components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
 import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
 import { useNearRows } from "./hooks/useNearRows";
+import { usePluginPermissionFailures } from "./hooks/usePluginPermissionFailures";
 import { useReplySelection } from "./hooks/useReplySelection";
 import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
@@ -51,9 +52,12 @@ import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
+import { PluginPermissionFailuresProvider } from "./providers/PluginPermissionFailuresProvider";
+import { TranscriptHarnessProvider } from "./providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
 import { galleryImages } from "./utils/galleryImages";
+import { pluginConnectCall } from "./utils/pluginConnectCall";
 import { replyFooters } from "./utils/replyFooters";
 import { subagentLines } from "./utils/subagentLines";
 import {
@@ -90,8 +94,6 @@ export type TranscriptProps = {
 	onRespond: (approvalId: string, decision: Decision) => void;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
-	onRetryPrompt: (clientId: string) => void;
-	onDiscardPrompt: (clientId: string) => void;
 	/** The pane has focus, so ⌘F opens the find bar here. */
 	isActive?: boolean;
 	/** The reader closed the find bar; focus belongs back in the composer. */
@@ -140,12 +142,10 @@ export function Transcript({
 	hasOlder,
 	isActive = false,
 	onCloseFind,
-	onDiscardPrompt,
 	onFork,
 	onLoadOlder,
 	onRequestItemBodies,
 	onRespond,
-	onRetryPrompt,
 	onMessageRevealed,
 	onQuote,
 	outbox,
@@ -156,10 +156,6 @@ export function Transcript({
 }: TranscriptProps) {
 	const { t } = useLingui();
 	const plugins = useTranscriptPlugins();
-	const installedPluginNames = useMemo(
-		() => new Set(plugins.map((plugin) => plugin.name)),
-		[plugins],
-	);
 	const [viewportRef, scrollbarGutter, viewport] =
 		useScrollbarGutter<HTMLDivElement>();
 	const replySelection = useReplySelection({
@@ -237,6 +233,7 @@ export function Transcript({
 	}, [approvals, snapshot.items]);
 
 	const { childrenByParent } = useNestedItems();
+	const permissionFailures = usePluginPermissionFailures(snapshot);
 	const { rows, inlineReplyKeys } = useMemo(
 		() =>
 			replyFooters(
@@ -246,7 +243,10 @@ export function Transcript({
 					pendingApprovalTargets,
 					findPageLinks,
 					commandsInApprovals,
-					(tool) => subagentLines(tool, childrenByParent.get(tool.id)) !== null,
+					(tool) =>
+						subagentLines(tool, childrenByParent.get(tool.id)) !== null ||
+						pluginConnectCall(tool) !== null ||
+						permissionFailures.has(tool.id),
 				),
 			),
 		[
@@ -255,6 +255,7 @@ export function Transcript({
 			pendingApprovalTargets,
 			commandsInApprovals,
 			childrenByParent,
+			permissionFailures,
 		],
 	);
 
@@ -305,7 +306,7 @@ export function Transcript({
 	const find = useTranscriptFind({
 		rows,
 		onRequestItemBodies,
-		installedPluginNames,
+		installedPlugins: plugins,
 		snapshot,
 		viewport,
 		isActive,
@@ -343,11 +344,8 @@ export function Transcript({
 			carriedRowKey,
 		],
 		observeRow,
-		find: {
-			isOpen: find.isOpen,
-			mountsAll: findMountsAll,
-			awayFromEnd: scrollable.end,
-		},
+		awayFromEnd: scrollable.end,
+		find: { isOpen: find.isOpen, mountsAll: findMountsAll },
 	});
 	const { holdRevealUntilScrollEnds } = transcriptWindow;
 
@@ -389,10 +387,8 @@ export function Transcript({
 					key={row.key}
 					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
-					onDiscardPrompt={onDiscardPrompt}
 					onFork={onFork}
 					onRespond={onRespond}
-					onRetryPrompt={onRetryPrompt}
 					onToggleEntry={onToggleEntry}
 					rendered={
 						recent ||
@@ -476,16 +472,20 @@ export function Transcript({
 							"flex select-text flex-col pt-4 pb-8",
 						)}
 					>
-						{contentChildren}
+						<TranscriptHarnessProvider value={snapshot.session?.harness}>
+							<PluginPermissionFailuresProvider value={permissionFailures}>
+								{contentChildren}
+							</PluginPermissionFailuresProvider>
+						</TranscriptHarnessProvider>
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
 					<ScrollToBottomButton />
 				</div>
-				{replySelection.selection && onQuote && (
+				{replySelection.selection && onQuote && viewport && (
 					<ReplySelectionToolbar
 						anchor={replySelection.selection.anchor}
-						bounds={replySelection.selection.bounds}
+						boundary={viewport}
 						onAddToChat={() => replySelection.commit(onQuote)}
 						onCopied={replySelection.dismiss}
 						ref={replySelection.toolbarRef}

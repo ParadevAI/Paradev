@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/hooks/useRefreshHostsPresence";
+import { useMinuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
 import { getLastSeenTime } from "@/screens/(authenticated)/(home)/utils/getLastSeenTime";
 import { HintRow } from "./components/HintRow";
 import { HostPresenceUnknownView } from "./components/HostPresenceUnknownView";
@@ -28,6 +29,7 @@ export function HostOfflineView({
 	const { hosts } = useOrgHosts();
 	const refreshPresence = useRefreshHostsPresence();
 	const [checking, setChecking] = useState(false);
+	const now = useMinuteClock(typeof lastSeenAt === "number");
 
 	if (lastSeenAt === null) {
 		return <HostSetupPendingView hostName={hostName} />;
@@ -36,7 +38,6 @@ export function HostOfflineView({
 		return <HostPresenceUnknownView hostName={hostName} />;
 	}
 
-	const now = Date.now();
 	const lastSeen = formatRelativeTime(getLastSeenTime(lastSeenAt, now), now);
 
 	return (

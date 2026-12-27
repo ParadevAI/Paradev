@@ -12,7 +12,10 @@ import {
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
-import { fetchStats } from "@/app/[lang]/utils/fetchLeaderboard";
+import {
+	fetchModelTrends,
+	fetchStats,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import { formatDayRange } from "@/app/[lang]/utils/formatUsage";
 import { initServerI18n } from "@/app/i18n-server";
 import { StatsBody } from "./components/StatsBody";
@@ -29,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for.",
+				"Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often.",
 		}),
 	);
 	return {
@@ -57,7 +60,10 @@ export default async function StatsPage() {
 	await connection();
 	const locale = await initServerI18n();
 
-	const stats = await fetchStats({ period: "all" });
+	const [stats, trends] = await Promise.all([
+		fetchStats({ period: "all" }),
+		fetchModelTrends(),
+	]);
 	const range = stats?.range ? formatDayRange(stats.range, locale) : null;
 
 	return (
@@ -75,7 +81,7 @@ export default async function StatsPage() {
 			/>
 
 			<div className="mt-6">
-				{stats ? <StatsBody stats={stats} /> : <Unavailable />}
+				{stats ? <StatsBody stats={stats} trends={trends} /> : <Unavailable />}
 			</div>
 		</LeaderboardLayout>
 	);

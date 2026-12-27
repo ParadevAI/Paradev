@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuRefreshCw } from "react-icons/lu";
@@ -34,7 +35,10 @@ export function CloudWorkspaceDescription({
 					disabled={isGenerating}
 					className="mt-3 -ml-2 text-muted-foreground"
 				>
-					<LuRefreshCw className={cn(isGenerating && "animate-spin")} />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className={cn("size-3.5", isGenerating && "animate-spin")}
+					/>
 					{isGenerating ? (
 						<Trans>Generating…</Trans>
 					) : description ? (

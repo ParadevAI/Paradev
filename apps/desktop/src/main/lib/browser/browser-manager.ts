@@ -23,10 +23,6 @@ import { buildDesignModeScript } from "./design-mode-script";
 import { watchGuestMouseDown } from "./focus-forward";
 import { buildGuestContextMenu } from "./guest-context-menu";
 import { markBrowserPanePopup, shouldOpenAsPopup } from "./popup-window";
-import {
-	createViewportZoomForward,
-	VIEWPORT_ZOOM_WORLD_ID,
-} from "./viewport-zoom-forward";
 
 interface ConsoleEntry {
 	level: "log" | "warn" | "error" | "info" | "debug";
@@ -215,6 +211,15 @@ export function resolveGuestUrl(input: string): string {
 	return sanitizeUrl(trimmed);
 }
 
+/** For a URL restored from saved state, where there is no caller to tell. */
+export function guestUrlOrBlank(input: string): string {
+	try {
+		return resolveGuestUrl(input);
+	} catch {
+		return "about:blank";
+	}
+}
+
 /** Thrown when a pane already has a live CDP session (a single one is allowed). */
 export class CdpBusyError extends Error {}
 
@@ -253,8 +258,8 @@ class BrowserManager extends EventEmitter {
 	private navigationListeners = new Map<string, () => void>();
 	private popupListeners = new Map<string, () => void>();
 	private focusListeners = new Map<string, () => void>();
-	private viewportZoomListeners = new Map<string, () => void>();
 	private formEditListeners = new Map<string, () => void>();
+	private deviceEmulationListeners = new Map<string, () => void>();
 	private cdpDetachers = new Map<string, () => void>();
 	private requestedPanes = new Set<string>();
 	// Ref-count of in-flight agent work per pane (a live CDP session, a
@@ -283,7 +288,6 @@ class BrowserManager extends EventEmitter {
 				this.navigationListeners,
 				this.popupListeners,
 				this.focusListeners,
-				this.viewportZoomListeners,
 				this.formEditListeners,
 			]) {
 				const cleanup = map.get(paneId);
@@ -311,7 +315,6 @@ class BrowserManager extends EventEmitter {
 			this.setupBeforeInput(paneId, wc);
 			this.setupNavigationGuard(paneId, wc);
 			this.setupFocusForward(paneId, wc);
-			this.setupViewportZoom(paneId, wc);
 			this.setupFormEditTracking(paneId, wc);
 		}
 		this.emit("pane-registered", {
@@ -329,8 +332,8 @@ class BrowserManager extends EventEmitter {
 			this.navigationListeners,
 			this.popupListeners,
 			this.focusListeners,
-			this.viewportZoomListeners,
 			this.formEditListeners,
+			this.deviceEmulationListeners,
 		]) {
 			const cleanup = map.get(paneId);
 			if (cleanup) {
@@ -542,6 +545,13 @@ class BrowserManager extends EventEmitter {
 		// Hold the wake for the whole session so input dispatch and screenshots
 		// keep working while the pane's workspace is not the visible view.
 		const releaseWake = this.acquireAgentWake(paneId);
+		// The user's keyboard focus stays where it is while an agent works, so
+		// the page must not see itself as blurred.
+		wc.debugger
+			.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true })
+			.catch(() => {
+				// pane may be mid-teardown
+			});
 
 		// A browser-level CDP client (browser-use, Playwright) expects one `page`
 		// target to attach to, but the guest debugger answers `Target.*` with the
@@ -1067,9 +1077,11 @@ class BrowserManager extends EventEmitter {
 	 */
 	setDeviceEmulation(
 		paneId: string,
-		params: { width: number; height: number } | null,
+		params: { width: number; height: number; scale?: number } | null,
 	): void {
 		const wc = this.getWebContents(paneId);
+		this.deviceEmulationListeners.get(paneId)?.();
+		this.deviceEmulationListeners.delete(paneId);
 		// Electron's emulation calls dereference the renderer's view, which a
 		// crashed guest no longer has.
 		if (!wc || wc.isCrashed()) return;
@@ -1077,13 +1089,22 @@ class BrowserManager extends EventEmitter {
 			wc.disableDeviceEmulation();
 			return;
 		}
-		wc.enableDeviceEmulation({
-			screenPosition: "mobile",
-			screenSize: { width: params.width, height: params.height },
-			viewPosition: { x: 0, y: 0 },
-			deviceScaleFactor: 0,
-			viewSize: { width: params.width, height: params.height },
-			scale: 1,
+		const apply = () => {
+			if (wc.isDestroyed() || wc.isCrashed()) return;
+			wc.enableDeviceEmulation({
+				screenPosition: "mobile",
+				screenSize: { width: params.width, height: params.height },
+				viewPosition: { x: 0, y: 0 },
+				deviceScaleFactor: 0,
+				viewSize: { width: params.width, height: params.height },
+				scale: params.scale ?? 1,
+			});
+		};
+		apply();
+		// A new document starts without the emulation.
+		wc.on("did-navigate", apply);
+		this.deviceEmulationListeners.set(paneId, () => {
+			if (!wc.isDestroyed()) wc.off("did-navigate", apply);
 		});
 	}
 
@@ -1324,24 +1345,6 @@ class BrowserManager extends EventEmitter {
 				// webContents may be destroyed
 			}
 		});
-	}
-
-	private setupViewportZoom(paneId: string, wc: Electron.WebContents): void {
-		const forward = createViewportZoomForward({
-			runScript: (code) =>
-				wc.executeJavaScriptInIsolatedWorld(VIEWPORT_ZOOM_WORLD_ID, [{ code }]),
-			onViewport: (viewport) => this.emit(`viewport-zoom:${paneId}`, viewport),
-		});
-		wc.on("dom-ready", forward.rearm);
-		this.viewportZoomListeners.set(paneId, () => {
-			forward.cancel();
-			try {
-				wc.off("dom-ready", forward.rearm);
-			} catch {
-				// webContents may be destroyed
-			}
-		});
-		forward.rearm();
 	}
 
 	private setupFormEditTracking(

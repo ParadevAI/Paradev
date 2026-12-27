@@ -20,6 +20,7 @@ function family(
 		overagePerGbHour: null,
 		pack: null,
 		environments: null,
+		maxSeats: null,
 	} satisfies PlanFamily;
 }
 

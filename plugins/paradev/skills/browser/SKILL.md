@@ -1,6 +1,6 @@
 ---
 name: browser
-description: Open, navigate, screenshot, read, click, and type in web pages from an agent. Use when the user asks to open a URL, preview or verify a running web app, check a page's console, fill a form, click through a web flow, or automate anything in a browser, including "open localhost:3000", "screenshot the page", "what does the console say", "click the submit button", "I'm logged in on Chrome". Drives the in-app browser pane of a Paradev (formerly Superset) workspace by default and Browser Use for browsers the panes cannot reach.
+description: Drive web pages in Paradev (formerly Superset) panes or use Browser Use for external browsers such as signed-in Chrome. Use when opening URLs, testing web apps, taking screenshots, or checking the console.
 argument-hint: URL or what to do in the browser
 allowed-tools: Bash(superset:*) Bash(paradev:*) Bash(curl:*)
 ---
@@ -12,8 +12,8 @@ If `paradev` is not found, run the same command as `superset`, or update the CLI
 The Paradev MCP tools do not drive browser panes. The `paradev browser` and `panes` steps and Browser Use are local-only: they need the paradev CLI on this machine. A plain HTTP read through your fetch tool, as "Choose a surface" says, needs neither.
 
 Drive web pages through the browser panes inside a Paradev workspace with the
-`paradev browser` commands. Every operation runs in the pane the user can see,
-against the pane's real, logged-in session. A raw Chrome DevTools Protocol (CDP)
+`paradev browser` commands. Each pane uses the user's real, logged-in
+session, even when its workspace is in the background. A raw Chrome DevTools Protocol (CDP)
 endpoint covers anything the high-level verbs don't.
 
 ## Choose a surface
@@ -45,7 +45,7 @@ the pane verbs already cover those.
 1. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["browser"]) | .commands[].path[1]' || paradev browser --help`
    and require `list`, `open`, `navigate`, `screenshot`, `eval`, `console`, and
    `cdp`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and
-   a machine without `jq`. If the verbs are absent, run `superset update`
+   a machine without `jq`. If the verbs are absent, use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install)
    and recheck. The app-bundled CLI (`~/.paradev/bin/superset`) updates only
    with the desktop app, so if it lacks `browser`, updating the app is the fix;
    check `type -a paradev superset` for another install before giving up.
@@ -71,11 +71,19 @@ paradev browser open --workspace <id> --url https://example.com --target new-tab
 paradev browser open --workspace <id> --url http://localhost:3000 --json
 ```
 
-`--target new-tab` opens a fresh tab and focuses it; the default `current-tab`
-can replace the active browser pane, which may be the page the user is on, so
-use `new-tab` unless the task is about that page. Opening needs the workspace visible in the
-desktop app (the renderer creates the pane), so if it times out, ask the user to
-open the workspace.
+For background work, use `paradev browser open --target new-tab` and drive the
+returned `paneId` without calling `panes focus`. Keep the user's workspace
+selected.
+
+On older macOS desktop builds, a hidden page can load and respond to
+`browser eval` but produce an empty screenshot. If capture fails, check
+`[innerWidth, innerHeight]` with `browser eval` in that pane. If both are zero,
+report the limitation and suggest updating the desktop app. Only with the
+user's permission, bring the existing tab into view and retry the capture.
+
+Use `browser open --show` only when the user wants to switch to the browser's
+workspace. With `--show`, prefer `--target new-tab` to preserve the current
+page.
 
 To show the user a page in the right sidebar beside their work, and when
 `paradev panes --help` succeeds (older CLIs lack `panes`), run
@@ -146,73 +154,12 @@ cookies that live in browser memory, so have the user quit the source browser
 first to flush its logins. `imported: 0, keyUnavailable: true` means the
 Keychain prompt was denied; ask them to allow it and retry.
 
-## Full interaction over raw CDP
+## Pane interactions
 
-For clicking, typing, scrolling, waiting on selectors, or any Playwright-class
-flow, get the pane's CDP WebSocket endpoint. This pattern is for panes only;
-for the user's own browser, follow `references/browser-use.md`:
-
-```bash
-paradev browser cdp --workspace <id> --pane <paneId> --json
-```
-
-The printed `url` speaks CDP directly (`Page`, `Runtime`, `DOM`, `Input`,
-`Network`, …). It embeds an auth token, so treat it as a secret and keep it out
-of shared logs. Minimal pattern (Node 22+ / Bun):
-
-```js
-const ws = new WebSocket(cdpUrl);
-let id = 0;
-const send = (method, params) =>
-  new Promise((resolve) => {
-    const myId = ++id;
-    const h = (e) => {
-      const m = JSON.parse(e.data);
-      if (m.id !== myId) return;
-      ws.removeEventListener("message", h);
-      resolve(m.result);
-    };
-    ws.addEventListener("message", h);
-    ws.send(JSON.stringify({ id: myId, method, params }));
-  });
-
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-await send("Page.enable");
-await send("Runtime.enable");
-await send("DOM.enable");
-
-// Focus a text field by resolving its center, then dispatching a real click.
-const sel = "#email";
-const { result } = await send("Runtime.evaluate", {
-  expression: `(()=>{const el=document.querySelector(${JSON.stringify(sel)});if(!el)return null;const b=el.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};})()`,
-  returnByValue: true,
-});
-if (!result.value) throw new Error(`not found: ${sel}`);
-const { x, y } = result.value;
-await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
-await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
-
-// Confirm the field is focused before typing, then type into it.
-const focused = await send("Runtime.evaluate", {
-  expression: `document.activeElement === document.querySelector(${JSON.stringify(sel)})`,
-  returnByValue: true,
-});
-if (focused.result.value) await send("Input.insertText", { text: "ada@example.com" });
-```
-
-Gotchas that keep CDP flows reliable:
-
-- One CDP session per pane. A second concurrent attach is rejected with close
-  code 1013 until the first disconnects; close the socket when done, then retry.
-- After a click that should focus a field, verify `document.activeElement`
-  before `Input.insertText`, and poll a selector or state check after each
-  action rather than sleeping a fixed time; the guest repaints slowly when the
-  window is backgrounded.
-- To submit with Enter, the `keyDown` must carry the character:
-  `{type: "keyDown", key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13}`
-  then the matching `keyUp`. Without `text: "\r"` no char is generated and
-  forms silently don't submit.
-- `Page.navigate` obeys the same scheme allowlist as the CLI.
+For clicks, typing, scrolling, or selector waits in a Paradev pane, follow
+`references/pane-cdp.md`. Keep the CDP URL secret. Only one session can attach
+per pane. Verify focus before typing and close the socket when done.
+For the user's own browser, follow `references/browser-use.md`.
 
 ## Verify
 

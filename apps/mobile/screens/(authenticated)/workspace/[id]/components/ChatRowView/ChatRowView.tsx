@@ -16,11 +16,11 @@ import {
 } from "@/components/ai-elements/reasoning";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import type { ChatRow } from "../../utils/chatRows";
+import { SystemLine } from "../SystemLine";
 import { ActivityRow } from "./components/ActivityRow";
 import { AgentMessage } from "./components/AgentMessage";
 import { ApprovalCard } from "./components/ApprovalCard";
 import { PlanCard } from "./components/PlanCard";
-import { SystemLine } from "./components/SystemLine";
 import { ToolCallItem } from "./components/ToolCallItem";
 import { ToolRunItem } from "./components/ToolRunItem";
 import { UserMessageBubble } from "./components/UserMessageBubble";
@@ -35,10 +35,12 @@ interface ChatRowViewProps {
 	text: string;
 	harness: string | undefined;
 	hostUrl?: string;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	/** Absent in read-only views, which draw approvals without their buttons. */
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
-	onLongPressMessage: (itemId: string) => void;
+	/** Absent in read-only views, which offer no branching. */
+	onLongPressMessage?: (itemId: string) => void;
 	onOpenActivity: (key: string) => void;
 }
 
@@ -102,13 +104,21 @@ export const ChatRowView = memo(
 				);
 			case "turn_status":
 				return (
-					<SystemLine tone={row.status === "failed" ? "error" : "muted"}>
+					<SystemLine
+						tone={
+							row.status === "failed" || row.status === "model_unavailable"
+								? "error"
+								: "muted"
+						}
+					>
 						{row.status === "paused" ? (
 							<Trans>Paused when Paradev closed</Trans>
 						) : row.status === "interrupted" ? (
 							<Trans>Stopped</Trans>
 						) : row.status === "limited" ? (
 							<Trans>Stopped by the usage limit</Trans>
+						) : row.status === "model_unavailable" ? (
+							<Trans>This model isn't available</Trans>
 						) : (
 							(row.message ?? <Trans>The turn failed</Trans>)
 						)}
@@ -133,6 +143,7 @@ export const ChatRowView = memo(
 				return (
 					<UserMessageBubble
 						content={(item as UserMessage).content}
+						sessionId={sessionId}
 						harness={harness}
 						hostUrl={hostUrl}
 					/>
@@ -140,8 +151,11 @@ export const ChatRowView = memo(
 			case "agent_message":
 				return (
 					<AgentMessage
-						onBranch={() => onLongPressMessage(item.id)}
+						onBranch={
+							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
+						}
 						showActions={isLastReply && item.completedAtMs !== undefined}
+						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
 				);

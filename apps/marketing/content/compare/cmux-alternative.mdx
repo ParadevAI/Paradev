@@ -1,8 +1,8 @@
 ---
 title: "Best cmux Alternatives in 2026"
-description: "The best alternatives to cmux, the Ghostty-based terminal for AI coding agents, including Paradev, Herdr, Orca, Claude Squad, and Warp, compared by worktrees, review, platform, and license."
+description: "The best cmux alternatives for coding agents: Paradev, Herdr, Orca, Claude Squad, and Warp compared on worktrees, review, and license."
 date: 2026-10-20
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - cmux
@@ -19,7 +19,9 @@ keywords:
   - ghostty for ai agents
 ---
 
-cmux is a Ghostty-based macOS terminal for coding agents. It shows every session in vertical tabs, puts a ring around a pane when an agent needs you, and adds an in-app browser, SSH workspaces, session restore, and a CLI and socket API. Paid plans add cmux Cloud VMs (early access) and an iOS beta. It is a primitive by design: it does not create worktrees or review diffs for you. If you want each agent on its own branch and worktree, with the diff, PR, and checks beside the terminal, Paradev is built for that loop.
+The best cmux alternatives are Paradev for a worktree per agent with review around the terminal, Herdr for an agent multiplexer on macOS, Linux, and Windows, Orca for a free open-source desktop app, Claude Squad for worktrees over tmux, and Warp for an agentic terminal. Which one fits depends on what you miss in cmux: worktrees, review, another platform, or built-in agents.
+
+cmux is a Ghostty-based macOS terminal for coding agents. It shows every session in vertical tabs, puts a ring around a pane when an agent needs you, and adds an in-app browser, SSH workspaces, session restore, and a CLI and socket API. Paid plans add cmux Cloud VMs, from $15 a month on Plus ([pricing](https://cmux.com/pricing)), and an iOS app that its README still calls a TestFlight beta. It is a primitive by design: it does not create worktrees or review diffs for you. If you want each agent on its own branch and worktree, with the diff, PR, and checks beside the terminal, Paradev is built for that loop.
 
 **Our recommendation: choose Paradev if you want a worktree per agent and review around your agent terminals.** The alternatives below cover other preferences, including other terminal-native tools.
 
@@ -34,8 +36,8 @@ cmux is a Ghostty-based macOS terminal for coding agents. It shows every session
 | **Paradev** | Worktrees, review, browser, automations, remote and cloud workspaces | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
 | **Herdr** | Terminal multiplexer for agents with persistent sessions | macOS, Linux, Windows | Open source (Apache-2.0) |
 | **Orca** | Free cross-platform desktop ADE with mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
-| **Claude Squad** | Parallel agents in worktrees over tmux | macOS, Linux | Open source (AGPL) |
-| **Warp** | Agentic terminal with its own agents and a cloud orchestrator | macOS, Windows, Linux | Open source (AGPL) |
+| **Claude Squad** | Parallel agents in worktrees over tmux | macOS, Linux, Windows (needs tmux) | Open source (AGPL) |
+| **Warp** | Agentic terminal with its own agent and cloud agents | macOS, Windows, Linux | Open source (AGPL) |
 
 ## Why Look for a cmux Alternative?
 
@@ -44,10 +46,10 @@ cmux does the terminal part very well. Common reasons to look elsewhere:
 - **Separate worktrees.** Two agents in the same repository share one working directory unless you set up worktrees yourself.
 - **Built-in review.** You want to read the diff, comment on lines, and open a PR without leaving the app.
 - **Platform.** cmux runs on macOS only.
-- **Away from your machine.** The cmux iOS app is a TestFlight beta, and cmux Cloud VMs are in early access on paid plans; you want a released mobile app, or your own server as a host.
+- **Away from your machine.** The cmux iOS app is a TestFlight beta on paid plans, and cmux Cloud VMs are a paid add-on; you want a released mobile app, or your own server as a host.
 - **Scheduling.** You want agents to run on a schedule.
 
-## The Best Alternatives
+## The Best cmux Alternatives
 
 ### Paradev
 
@@ -63,7 +65,7 @@ See [Paradev vs Herdr](/compare/superset-vs-herdr).
 
 ### Orca
 
-Orca is a free, MIT-licensed desktop agent development environment for macOS, Windows, and Linux. It runs agents in parallel worktrees with split terminals, per-task browser tabs, Design Mode, SSH worktrees, scheduled automations, and beta mobile apps. Choose it if you want worktrees and review in an open-source app.
+Orca is a free, MIT-licensed desktop agent development environment for macOS, Windows, and Linux. It runs agents in parallel worktrees with split terminals, per-task browser tabs, Design Mode, SSH worktrees, scheduled automations, and iOS and Android apps. Choose it if you want worktrees and review in an open-source app.
 
 See [Paradev vs Orca](/compare/superset-vs-orca).
 
@@ -75,7 +77,7 @@ See [Paradev vs Claude Squad](/compare/superset-vs-claude-squad).
 
 ### Warp
 
-Warp is an AGPL, GPU-accelerated terminal that runs its own Warp Agents beside CLI agents like Claude Code and Codex, with a code editor, diff review, and the Oz cloud orchestrator for background agents. Choose it if you want a polished cross-platform terminal with built-in agents.
+Warp is an AGPL, GPU-accelerated terminal that runs the Warp Agent beside CLI agents like Claude Code and Codex, with a code editor, diff review, and [cloud agents](https://docs.warp.dev/) for background work. Choose it if you want a polished cross-platform terminal with built-in agents.
 
 See [Paradev vs Warp](/compare/superset-vs-warp).
 
@@ -96,7 +98,7 @@ cmux is an excellent native terminal for agents, and some developers keep it bes
 - **Keep your agent:** launch the CLI you already use in a Paradev workspace.
 - **Run two tasks:** start a second workspace on its own branch and confirm each agent has its own worktree.
 - **Review in place:** inspect each diff, run your checks, and open a PR from the Changes pane.
-- **Script it:** create a workspace and launch an agent from the `superset` CLI.
+- **Script it:** create a workspace and launch an agent from the `paradev` CLI.
 
 [Download Paradev](/download), then follow the [parallel-task walkthrough](/blog/parallel-coding-agents-guide).
 
@@ -114,7 +116,7 @@ No. cmux is a terminal and does not create worktrees. Paradev, Orca, Herdr, and 
 
 ### Is there a cmux alternative for Linux or Windows?
 
-Herdr, Orca, and Warp run on Linux and Windows. Claude Squad runs on Linux. Paradev has experimental Linux support.
+Herdr, Orca, and Warp run on Linux and Windows. Claude Squad runs on Linux, and its Windows builds need tmux. Paradev has experimental Linux support.
 
 ### Is there an open-source cmux alternative?
 

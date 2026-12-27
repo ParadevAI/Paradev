@@ -2,16 +2,20 @@ import { describe, expect, test } from "bun:test";
 import {
 	type AutumnCatalogPlan,
 	catalogPlansFrom,
+	DEFAULT_ENVIRONMENT_LIMIT,
 	defaultMachineSize,
 	familyForPlan,
+	finiteSeatLimit,
 	fromAutumnRest,
 	gbHourPackPricePerGbHour,
 	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
 	maxYearlyDiscount,
+	memberCapOf,
 	offeredMachineSizes,
 	offersYearlyDiscount,
 	planAllowsAutomations,
@@ -23,6 +27,7 @@ import {
 	resolveCurrentPlan,
 	seatPriceOf,
 	seatPricePerMonth,
+	subscriptionIsYearly,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -218,6 +223,7 @@ const lineup = planCatalogFromAutumn([
 		self_serve: true,
 		family: "ultra",
 		display_order: 3,
+		max_seats: 2147483647,
 	}),
 	parentPlan("ultra_annual", "ultra_seat_annual", {
 		self_serve: true,
@@ -228,6 +234,7 @@ const lineup = planCatalogFromAutumn([
 		self_serve: true,
 		family: "pro",
 		display_order: 1,
+		max_seats: 5,
 	}),
 	parentPlan("pro_v2", "pro_seat", {
 		self_serve: true,
@@ -245,6 +252,50 @@ const lineup = planCatalogFromAutumn([
 ]);
 
 describe("planCatalogFromAutumn", () => {
+	test("reads the largest machine size from the plan's size features", () => {
+		const [pro, team] = planCatalogFromAutumn([
+			seatLicense("pro_seat", 20, "month", 19200),
+			seatLicense("team_seat", 60, "month", 72000),
+			parentPlan("pro_v2", "pro_seat", {
+				self_serve: true,
+				family: "pro",
+				display_order: 1,
+			}),
+			{
+				...parentPlan("team", "team_seat", {
+					self_serve: true,
+					family: "team",
+					display_order: 2,
+				}),
+				items: [{ featureId: "machine_size_xlarge" }],
+			},
+		]);
+		expect(pro?.largestMachineSize).toBe("large");
+		expect(team?.largestMachineSize).toBe("xlarge");
+	});
+
+	test("a family's disk is the amount its drive feature includes, and is null without one", () => {
+		const [pro, team] = planCatalogFromAutumn([
+			seatLicense("pro_seat", 20, "month", 19200),
+			seatLicense("team_seat", 60, "month", 72000),
+			{
+				...parentPlan("pro_v2", "pro_seat", {
+					self_serve: true,
+					family: "pro",
+					display_order: 1,
+				}),
+				items: [{ featureId: "workspace_drive_gb", included: 50 }],
+			},
+			parentPlan("team", "team_seat", {
+				self_serve: true,
+				family: "team",
+				display_order: 2,
+			}),
+		]);
+		expect(pro?.workspaceDriveGb).toBe(50);
+		expect(team?.workspaceDriveGb).toBeNull();
+	});
+
 	test("prices each family from its seat license and orders by display_order", () => {
 		expect(lineup.map((family) => family.family)).toEqual(["pro", "ultra"]);
 		const [pro] = lineup;
@@ -260,12 +311,41 @@ describe("planCatalogFromAutumn", () => {
 		expect(pro?.pack).toEqual({ gbMinutes: 1000, price: 1 });
 	});
 
-	test("Pro keeps its GB-minute grant but does not advertise cloud", () => {
+	test("every family advertises its cloud hours", () => {
 		const [pro, ultra] = lineup;
 		if (!pro || !ultra) throw new Error("lineup");
 		expect(pro.gbMinutesPerSeat).toBe(19200);
-		expect(pro.advertisedGbHoursPerSeat).toBeNull();
+		expect(pro.advertisedGbHoursPerSeat).toBe(320);
 		expect(ultra.advertisedGbHoursPerSeat).toBe(4000);
+	});
+
+	test("a cloud family without an environments item shows the default limit", () => {
+		expect(lineup[0]?.environments).toBe(DEFAULT_ENVIRONMENT_LIMIT);
+	});
+
+	test("a family takes its member cap from any of its plans", () => {
+		const [pro, ultra] = lineup;
+		expect(pro?.maxSeats).toBe(5);
+		expect(ultra?.maxSeats).toBe(2147483647);
+		expect(finiteSeatLimit(pro?.maxSeats)).toBe(5);
+		expect(finiteSeatLimit(ultra?.maxSeats)).toBeNull();
+		expect(finiteSeatLimit(null)).toBeNull();
+	});
+
+	test("a customer's max_seats raises the plan's cap but never lowers or adds one", () => {
+		const pro = { max_seats: 5 };
+		const team = { max_seats: 2147483647 };
+		expect(memberCapOf(pro, null)).toBe(5);
+		expect(memberCapOf(pro, { max_seats: 25 })).toBe(25);
+		expect(memberCapOf(pro, { max_seats: 3 })).toBe(5);
+		expect(memberCapOf(team, { max_seats: 25 })).toBeNull();
+		expect(memberCapOf({}, { max_seats: 25 })).toBeNull();
+	});
+
+	test("a cap is a whole number of members; anything else declares none", () => {
+		expect(memberCapOf({ max_seats: 5.5 }, null)).toBe(5);
+		expect(memberCapOf({ max_seats: "5" }, null)).toBeNull();
+		expect(memberCapOf({ max_seats: 0 }, null)).toBeNull();
 	});
 
 	test("a GB-hour purchase rounds up to whole pack units, never past the maximum", () => {
@@ -282,6 +362,19 @@ describe("planCatalogFromAutumn", () => {
 		expect(gbHourPurchase(perGbHour, 50_000)).toEqual({
 			gbMinutes: 1_800_000,
 			price: 1800,
+		});
+	});
+
+	test("dollars buy whole pack units, never more than the amount, inside the purchase range", () => {
+		const perGbHour = { gbMinutes: 60, price: 0.06 };
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.gbMinutes).toBe(833 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.price).toBeCloseTo(49.98);
+		expect(gbHourPurchaseForUsd(perGbHour, 30)?.gbMinutes).toBe(500 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 5)).toBeNull();
+		expect(gbHourPurchaseForUsd(perGbHour, 2000)).toBeNull();
+		expect(gbHourPurchaseForUsd({ gbMinutes: 6000, price: 6 }, 11)).toEqual({
+			gbMinutes: 6000,
+			price: 6,
 		});
 	});
 
@@ -325,6 +418,7 @@ describe("planCatalogFromAutumn", () => {
 		});
 		expect(familyForPlan(lineup, "pro_v2_annual")).toMatchObject({
 			interval: "year",
+			plan: { id: "pro_v2_annual" },
 		});
 		expect(familyForPlan(lineup, "enterprise")).toBeNull();
 	});
@@ -386,9 +480,9 @@ describe("machine sizes", () => {
 		]);
 	});
 
-	test("the default is medium when offered, else the smallest offered size", () => {
-		expect(defaultMachineSize(["small", "medium", "large"])).toBe("medium");
-		expect(defaultMachineSize(["large", "xlarge"])).toBe("large");
+	test("the default is large when offered, else the smallest offered size", () => {
+		expect(defaultMachineSize(["small", "medium", "large"])).toBe("large");
+		expect(defaultMachineSize(["small", "medium"])).toBe("small");
 	});
 
 	test("memory scales with vCPUs", () => {
@@ -562,5 +656,29 @@ describe("gbHourRatesOf", () => {
 				undefined,
 			).boughtPerGbHour,
 		).toBeCloseTo(0.04);
+	});
+});
+
+describe("subscriptionIsYearly", () => {
+	test("reads the billing interval first", () => {
+		expect(subscriptionIsYearly({ billingInterval: "year" })).toBe(true);
+		expect(subscriptionIsYearly({ billingInterval: "month" })).toBe(false);
+	});
+
+	test("falls back to the period length for rows without an interval", () => {
+		const start = new Date("2026-01-01T00:00:00Z");
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2027-01-01T00:00:00Z"),
+			}),
+		).toBe(true);
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2026-02-01T00:00:00Z"),
+			}),
+		).toBe(false);
+		expect(subscriptionIsYearly({})).toBeNull();
 	});
 });

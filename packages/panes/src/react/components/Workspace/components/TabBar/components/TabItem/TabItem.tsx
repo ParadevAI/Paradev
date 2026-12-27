@@ -16,7 +16,7 @@ import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { PencilIcon, XIcon } from "lucide-react";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import { memo, type ReactNode, useCallback, useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import type { Tab } from "../../../../../../../types";
 import { usePaneAppearance } from "../../../../../../hooks/usePaneAppearance";
@@ -35,18 +35,18 @@ interface TabItemProps<TData> {
 	registry: PaneRegistry<TData>;
 	index: number;
 	isActive: boolean;
-	onSelect: () => void;
-	onClose: () => void;
-	onCloseOthers: () => void;
+	onSelect: (tabId: string) => void;
+	onClose: (tabId: string) => void;
+	onCloseOthers: (tabId: string) => void;
 	onCloseAll: () => void;
-	onRename?: (title: string | undefined) => void;
-	onClick?: () => void;
+	onRename?: (tabId: string, title: string | undefined) => void;
+	onClick?: (tab: Tab<TData>) => void;
 	isPreview?: boolean;
-	icon?: ReactNode;
-	accessory?: ReactNode;
+	renderIcon?: (tab: Tab<TData>) => ReactNode;
+	renderAccessory?: (tab: Tab<TData>) => ReactNode;
 }
 
-export function TabItem<TData>({
+function TabItemContent<TData>({
 	tab,
 	tabs,
 	store,
@@ -60,9 +60,11 @@ export function TabItem<TData>({
 	onRename,
 	onClick,
 	isPreview = false,
-	icon,
-	accessory,
+	renderIcon,
+	renderAccessory,
 }: TabItemProps<TData>) {
+	const icon = renderIcon?.(tab);
+	const accessory = renderAccessory?.(tab);
 	const { t } = useLingui();
 	const isCards = usePaneAppearance() === "cards";
 	const isAreaFocused = usePaneAreaFocused();
@@ -83,9 +85,9 @@ export function TabItem<TData>({
 	const saveEdit = () => {
 		const nextTitle = editValue.trim();
 		if (nextTitle.length === 0) {
-			onRename?.(undefined);
+			onRename?.(tab.id, undefined);
 		} else if (nextTitle !== title) {
-			onRename?.(nextTitle);
+			onRename?.(tab.id, nextTitle);
 		}
 		stopEditing();
 	};
@@ -108,13 +110,13 @@ export function TabItem<TData>({
 		() => ({
 			accept: PANE_DRAG_TYPE,
 			hover: () => {
-				if (!isActive) onSelect();
+				if (!isActive) onSelect(tab.id);
 			},
 			collect: (monitor) => ({
 				isOver: monitor.isOver(),
 			}),
 		}),
-		[isActive, onSelect],
+		[isActive, onSelect, tab.id],
 	);
 
 	const setRef = useCallback(
@@ -150,14 +152,14 @@ export function TabItem<TData>({
 					// drag, so starting a drag (reorder, or merging a tab into a pane) no
 					// longer switches the active tab mid-gesture.
 					onClick={() => {
-						onSelect();
-						onClick?.();
+						onSelect(tab.id);
+						onClick?.(tab);
 					}}
 				>
 					{isEditing ? (
 						<div className="flex h-full w-full shrink-0 items-center px-2">
 							<TabRenameInput
-								className="w-full min-w-0 rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
+								className="w-full min-w-0 rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground outline-none focus:border-ring"
 								maxLength={64}
 								onCancel={stopEditing}
 								onChange={setEditValue}
@@ -181,7 +183,7 @@ export function TabItem<TData>({
 										onAuxClick={(event) => {
 											if (event.button === 1) {
 												event.preventDefault();
-												onClose();
+												onClose(tab.id);
 											}
 										}}
 										onDoubleClick={onRename ? startEditing : undefined}
@@ -209,14 +211,14 @@ export function TabItem<TData>({
 								)}
 								{isCards ? (
 									<button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											HEADER_TAB_CLOSE_CLASS,
 											"pointer-events-none cursor-pointer opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
 										)}
 										onClick={(event) => {
 											event.stopPropagation();
-											onClose();
+											onClose(tab.id);
 										}}
 										onMouseDown={(event) => {
 											event.preventDefault();
@@ -228,14 +230,14 @@ export function TabItem<TData>({
 									</button>
 								) : (
 									<Button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											"pointer-events-none size-5 cursor-pointer text-current opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
 											isActive ? "hover:bg-muted" : "hover:bg-foreground/10",
 										)}
 										onClick={(event) => {
 											event.stopPropagation();
-											onClose();
+											onClose(tab.id);
 										}}
 										onMouseDown={(event) => {
 											event.preventDefault();
@@ -263,11 +265,11 @@ export function TabItem<TData>({
 						<ContextMenuSeparator />
 					</>
 				)}
-				<ContextMenuItem onSelect={onClose}>
+				<ContextMenuItem onSelect={() => onClose(tab.id)}>
 					<XIcon className="mr-2 size-4" />
 					<Trans>Close</Trans>
 				</ContextMenuItem>
-				<ContextMenuItem onSelect={onCloseOthers}>
+				<ContextMenuItem onSelect={() => onCloseOthers(tab.id)}>
 					<Trans>Close Others</Trans>
 				</ContextMenuItem>
 				<ContextMenuItem onSelect={onCloseAll}>
@@ -277,3 +279,5 @@ export function TabItem<TData>({
 		</ContextMenu>
 	);
 }
+
+export const TabItem = memo(TabItemContent) as typeof TabItemContent;

@@ -19,7 +19,7 @@ export const END_BADGES: Record<
 		label: msg({ message: "Stopped", context: "cloud workspace boot" }),
 		tone: "idle",
 	},
-	usage_limit: { label: msg({ message: "Usage limit" }), tone: "warn" },
+	usage_limit: { label: msg({ message: "Out of credits" }), tone: "warn" },
 	archived: {
 		label: msg({ message: "Archived", context: "cloud workspace status" }),
 		tone: "idle",
@@ -28,4 +28,8 @@ export const END_BADGES: Record<
 	failed: { label: msg({ message: "Could not start" }), tone: "bad" },
 	released: { label: msg({ message: "Released before use" }), tone: "idle" },
 	crashed: { label: msg({ message: "Crashed" }), tone: "bad" },
+	session_limit: {
+		label: msg({ message: "Session limit", context: "cloud workspace boot" }),
+		tone: "idle",
+	},
 };

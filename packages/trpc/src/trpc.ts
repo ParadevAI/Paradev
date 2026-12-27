@@ -8,6 +8,7 @@ import {
 	members,
 } from "@superset/db/schema";
 import {
+	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
 	STAFF_EMAIL_DOMAINS,
 	TELEMETRY_HEADER,
@@ -24,6 +25,7 @@ import {
 	verifyTurnToken,
 } from "./lib/agent-turn/turn-token";
 import { posthog } from "./lib/analytics";
+import { organizationFlagEnabled } from "./lib/feature-flags";
 import {
 	type SandboxCaller,
 	sandboxMayCall,
@@ -43,6 +45,8 @@ export interface ApiClientInfo {
 	product: "desktop" | "mobile" | "cli" | "sdk";
 	version: string;
 	telemetryOff?: boolean;
+	/** The client says an agent drives it. A hint for analytics, never for access. */
+	agent?: boolean;
 }
 
 export const CLIENT_VERSION_HEADER = "x-superset-client";
@@ -63,6 +67,7 @@ export function parseClientHeader(headers: Headers): ApiClientInfo | null {
 		product: product as ApiClientInfo["product"],
 		version,
 		telemetryOff: headers.get(TELEMETRY_HEADER) === "off",
+		agent: headers.get(AGENT_CLIENT_HEADER) === "1",
 	};
 }
 
@@ -387,7 +392,7 @@ function notAMemberOfOrganization(
 	const account = signedInAs ? ` (signed in as ${signedInAs})` : "";
 	return new TRPCError({
 		code: "FORBIDDEN",
-		message: `Not a member of organization ${organizationId}, which was asked for in the x-superset-organization-id header${account}. Run \`superset auth login\` with an account in that organization, or unset PARADEV_API_KEY and SUPERSET_API_KEY if they name another account.`,
+		message: `Not a member of organization ${organizationId}, which was asked for in the x-superset-organization-id header${account}. Run \`paradev auth login\` (\`superset auth login\` on an install older than 2.0) with an account in that organization, or unset PARADEV_API_KEY and SUPERSET_API_KEY if they name another account.`,
 	});
 }
 
@@ -417,6 +422,23 @@ export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
 	}
 
 	return next({ ctx });
+});
+
+export const DEBUG_VIEW_FLAG = "devs-debug-view";
+
+/** A debug view: off unless DEBUG_VIEW_FLAG is on for the organization the person acts in. See AGENTS.md. */
+export const debugProcedure = personProcedure.use(async ({ ctx, next }) => {
+	const organizationId = ctx.activeOrganizationId;
+	if (
+		!organizationId ||
+		!(await organizationFlagEnabled(posthog, DEBUG_VIEW_FLAG, organizationId))
+	) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "The debug view is off for this organization.",
+		});
+	}
+	return next({ ctx: { ...ctx, activeOrganizationId: organizationId } });
 });
 
 export const AGENT_WORKER_SECRET_HEADER = "x-agent-worker-secret";

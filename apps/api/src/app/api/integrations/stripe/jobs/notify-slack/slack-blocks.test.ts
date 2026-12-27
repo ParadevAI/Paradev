@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
+	classifyPlanChange,
 	type EnrichedSubscription,
 	firstSourceFromPersonProperties,
 	formatPlanChanged,
 	formatSubscriptionCancelled,
 	formatSubscriptionStarted,
 	type PreviousPlan,
-	planChangeDirection,
 	planLabel,
 } from "./slack-blocks";
 
@@ -31,19 +31,46 @@ function createEnrichedSubscription(
 }
 
 describe("formatSubscriptionCancelled", () => {
-	test("includes Stripe cancellation details in Slack blocks", () => {
+	const profile = {
+		signedUpAt: new Date("2026-04-01T00:00:00.000Z"),
+		subscribedAt: new Date("2026-04-03T00:00:00.000Z"),
+		firstSource: "Google search",
+	};
+
+	test("shows the same subscriber details as a new subscription", () => {
+		const enriched = createEnrichedSubscription();
+		const blocks = formatSubscriptionCancelled(enriched, profile);
+
+		expect(blocks[1]).toEqual(formatSubscriptionStarted(enriched, profile)[1]);
+	});
+
+	test("keeps the escaped source within Slack's field limit", () => {
+		const blocks = formatSubscriptionCancelled(createEnrichedSubscription(), {
+			...profile,
+			firstSource: "&".repeat(500),
+		}) as Array<{ fields?: Array<{ text: string }> }>;
+
+		const source = blocks[1]?.fields?.[4]?.text;
+		expect(source).toMatch(/^\*First source:\*\n(&amp;)+…$/);
+		expect(source?.length).toBeLessThanOrEqual(2000);
+	});
+
+	test("includes Stripe cancellation details and the access end date", () => {
 		const blocks = formatSubscriptionCancelled(
 			createEnrichedSubscription({
+				accessEndsAt: new Date(2026, 4, 31),
 				cancellationDetails: {
 					comment: "Missing an admin approval workflow.",
 					feedback: "missing_features",
 					reason: "cancellation_requested",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
 
+		expect(serializedBlocks).toContain("*Access ends:*\\nMay 31, 2026");
 		expect(serializedBlocks).toContain(
 			"*Cancellation reason:*\\nMissing features",
 		);
@@ -59,6 +86,7 @@ describe("formatSubscriptionCancelled", () => {
 	test("renders N/A when the customer email is missing", () => {
 		const blocks = formatSubscriptionCancelled(
 			createEnrichedSubscription({ customerEmail: null }),
+			profile,
 		);
 
 		expect(JSON.stringify(blocks)).toContain("*Email:*\\nN/A");
@@ -73,6 +101,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "account_closed",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
@@ -92,6 +121,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "<!subteam^S123>",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
@@ -112,6 +142,7 @@ describe("formatSubscriptionCancelled", () => {
 					reason: "cancellation_requested",
 				},
 			}),
+			profile,
 		);
 
 		const serializedBlocks = JSON.stringify(blocks);
@@ -135,32 +166,125 @@ describe("planLabel", () => {
 });
 
 describe("formatPlanChanged", () => {
-	const previous: PreviousPlan = {
+	const lineup = [
+		{ family: "pro", name: "Pro" },
+		{ family: "team", name: "Team" },
+	];
+	const proMonthly: PreviousPlan = {
 		planName: "Pro",
 		pricePerSeatCents: 2000,
 		interval: "monthly",
-		seatCount: 3,
+		seatCount: 1,
+	};
+	const proYearly: PreviousPlan = {
+		planName: "Pro",
+		pricePerSeatCents: 18000,
+		interval: "yearly",
+		seatCount: 1,
 	};
 
-	test("labels a move to a more expensive plan as an upgrade", () => {
-		const blocks = formatPlanChanged(
-			createEnrichedSubscription({ planName: "Team", pricePerSeatCents: 6000 }),
-			previous,
-		);
-		const serialized = JSON.stringify(blocks);
+	function headerOf(blocks: unknown[]): string | undefined {
+		return (blocks as Array<{ text?: { text: string } }>)[0]?.text?.text;
+	}
 
-		expect(serialized).toContain("Plan Upgraded");
-		expect(serialized).toContain("Pro -> Team");
-		expect(serialized).toContain("$20.00/seat/mo -> $60.00/seat/mo");
+	function changedFields(blocks: unknown[]): string[] {
+		const sections = blocks as Array<{
+			fields?: Array<{ text: string }>;
+		}>;
+		return sections[2]?.fields?.map((field) => field.text) ?? [];
+	}
+
+	test("calls a yearly to monthly move on the same tier an interval change", () => {
+		const blocks = formatPlanChanged(
+			createEnrichedSubscription({ seatCount: 1 }),
+			{
+				planName: "Pro seat (annual)",
+				pricePerSeatCents: 19200,
+				interval: "yearly",
+				seatCount: 1,
+			},
+			"yearly",
+			lineup,
+		);
+
+		expect(headerOf(blocks)).toBe(
+			"Billing Interval Changed: yearly -> monthly",
+		);
+		expect(changedFields(blocks)).toEqual([
+			"*Price:*\n$192.00/seat/yr -> $20.00/seat/mo",
+			"*Interval:*\nyearly -> monthly",
+		]);
 	});
 
-	test("compares yearly and monthly prices per month", () => {
-		const enriched = createEnrichedSubscription({
-			pricePerSeatCents: 18000,
-			interval: "yearly",
-		});
+	test.each([
+		[
+			"a yearly plan",
+			proYearly,
+			{ pricePerSeatCents: 18000, interval: "yearly" },
+		],
+		["a monthly plan", proMonthly, {}],
+	] as const)("reports a seat-only change on %s as a seat change", (_name, previous, current) => {
+		const blocks = formatPlanChanged(
+			createEnrichedSubscription({ ...current, seatCount: 2 }),
+			previous,
+			previous.interval,
+			lineup,
+		);
 
-		expect(planChangeDirection(enriched, previous)).toBe("downgrade");
+		expect(headerOf(blocks)).toBe("Seats Changed");
+		expect(changedFields(blocks)).toEqual(["*Seats:*\n1 -> 2"]);
+	});
+
+	test("calls a move to a higher tier an upgrade and lists only what changed", () => {
+		const blocks = formatPlanChanged(
+			createEnrichedSubscription({
+				planName: "Team",
+				pricePerSeatCents: 6000,
+				seatCount: 1,
+			}),
+			proMonthly,
+			"monthly",
+			lineup,
+		);
+
+		expect(headerOf(blocks)).toBe("Plan Upgraded :arrow_up:");
+		expect(changedFields(blocks)).toEqual([
+			"*Plan:*\nPro -> Team",
+			"*Price:*\n$20.00/seat/mo -> $60.00/seat/mo",
+		]);
+	});
+
+	test("calls a move to a lower tier a downgrade even with more seats", () => {
+		const blocks = formatPlanChanged(
+			createEnrichedSubscription({ seatCount: 5 }),
+			{ ...proMonthly, planName: "Team seat", pricePerSeatCents: 6000 },
+			"monthly",
+			lineup,
+		);
+
+		expect(headerOf(blocks)).toBe("Plan Downgraded :arrow_down:");
+		expect(changedFields(blocks)).toContain("*Seats:*\n1 -> 5");
+	});
+
+	test("stays neutral when a plan is not in the lineup", () => {
+		const blocks = formatPlanChanged(
+			createEnrichedSubscription({ planName: "Enterprise", seatCount: 1 }),
+			proMonthly,
+			"monthly",
+			lineup,
+		);
+
+		expect(headerOf(blocks)).toBe("Plan Changed");
+	});
+
+	test("stays neutral for a price change on the same tier and interval", () => {
+		expect(
+			classifyPlanChange(
+				createEnrichedSubscription({ pricePerSeatCents: 2500, seatCount: 1 }),
+				proMonthly,
+				lineup,
+			),
+		).toBe("other");
 	});
 
 	test("keeps the generic header without a previous price", () => {
@@ -171,7 +295,7 @@ describe("formatPlanChanged", () => {
 		);
 		const serialized = JSON.stringify(blocks);
 
-		expect(serialized).toContain("Plan Changed");
+		expect(headerOf(blocks)).toBe("Plan Changed");
 		expect(serialized).toContain("yearly -> monthly");
 	});
 });

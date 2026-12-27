@@ -2,13 +2,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ContributionGraph } from "@/app/[lang]/components/ContributionGraph";
 import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
 import { LeaderboardPanel } from "@/app/[lang]/components/LeaderboardPanel";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	buildModelColors,
 	ModelBars,
@@ -21,18 +21,19 @@ import { TokenSplitBar } from "@/app/[lang]/components/TokenSplitBar";
 import { localeUrl, pageOpenGraph } from "@/app/[lang]/metadata";
 import {
 	dayCount,
-	formatCount,
 	formatDayRange,
 	formatTokens,
 	formatUsd,
 } from "@/app/[lang]/utils/formatUsage";
 import { initServerI18n } from "@/app/i18n-server";
+import { profileRobots } from "@/lib/profile-indexing";
 import { AchievementShelf } from "./components/AchievementShelf";
 import { ModelMix } from "./components/ModelMix";
 import { ProfileIdentity } from "./components/ProfileIdentity";
 import { ProfileUnavailable } from "./components/ProfileUnavailable";
 import { ViewToggle } from "./components/ViewToggle";
 import { loadProfile } from "./utils/loadProfile";
+import { profileMetaDescription } from "./utils/profileMetaDescription";
 
 export const instant = false;
 
@@ -57,20 +58,14 @@ export async function generateMetadata({
 	const { profile } = lookup;
 	const who = profile.name ?? `@${profile.handle}`;
 	const title = `${who} · #${profile.rank} on the ${BRAND.NAME} leaderboard`;
-	const description = `${formatTokens(profile.allTime.tokens, lang)} tokens and ${formatUsd(
-		profile.allTime.usd,
-		lang,
-	)} of API-equivalent agent usage across ${formatCount(
-		profile.models.length,
-		lang,
-	)} models.`;
+	const description = profileMetaDescription(profile, lang);
 	const url = localeUrl("en", `/${profile.handle}`);
 
 	return {
 		title,
 		description,
 		alternates: { canonical: url },
-
+		robots: profileRobots(profile.rank),
 		openGraph: pageOpenGraph({
 			title,
 			description,
@@ -136,12 +131,12 @@ export default async function UserProfilePage({ params }: PageProps) {
 						footer={
 							<>
 								<TierObjectives tier={tier} axes={profile.axes} />
-								<Link
+								<LocaleLink
 									href="/the-production-run"
 									className="inline-flex min-h-11 items-center px-5 pb-2 text-xs text-muted-foreground transition-colors hover:text-brand"
 								>
 									<Trans>How tiers work →</Trans>
-								</Link>
+								</LocaleLink>
 							</>
 						}
 					/>

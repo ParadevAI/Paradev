@@ -6,6 +6,7 @@ import { GranteeAvatar } from "../../../GranteeAvatar";
 import { SelectionTick } from "./components/SelectionTick";
 
 interface InviteSuggestionProps {
+	id: string;
 	item: SuggestionItem;
 	active: boolean;
 	organizationName: string;
@@ -19,6 +20,7 @@ const rowClass =
 	"flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm";
 
 export function InviteSuggestion({
+	id,
 	item,
 	active,
 	organizationName,
@@ -78,6 +80,7 @@ export function InviteSuggestion({
 		case "member":
 			return (
 				<button
+					id={id}
 					type="button"
 					role="option"
 					aria-selected={item.selected}
@@ -129,6 +132,7 @@ export function InviteSuggestion({
 			const invite = item.kind === "invite" ? item : null;
 			return (
 				<button
+					id={id}
 					type="button"
 					role="option"
 					aria-selected={invite?.selected ?? false}

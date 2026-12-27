@@ -4,7 +4,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ApiClient } from "../../../lib/api-client";
 import { workspaceLinks } from "../../../lib/open-url";
-import { createCloudWorkspace } from "./createCloudWorkspace";
+import type { CliToolContext } from "../../../lib/tool-context";
+import {
+	type CloudCreateOptions,
+	createCloudWorkspace,
+} from "./createCloudWorkspace";
+
+function create(
+	api: ApiClient,
+	options: CloudCreateOptions,
+	fetchImpl?: typeof fetch,
+) {
+	const tools = { organizationId: "org", api } as unknown as CliToolContext;
+	return createCloudWorkspace({ api, tools, options, fetchImpl });
+}
 
 test.each([
 	"local",
@@ -21,9 +34,9 @@ test.each([
 			},
 		},
 	) as ApiClient;
-	await expect(
-		createCloudWorkspace({ api, organizationId: "org", options: { checkout } }),
-	).rejects.toThrow("--checkout does not apply to a cloud workspace");
+	await expect(create(api, { checkout })).rejects.toThrow(
+		"--checkout does not apply to a cloud workspace",
+	);
 	expect(contacted).toBe(false);
 });
 
@@ -38,6 +51,7 @@ function recordingApi() {
 			},
 		},
 		cloudWorkspace: {
+			available: { query: async () => ({ available: true }) },
 			create: {
 				mutate: async (input: Record<string, unknown>) => {
 					calls.createInput = input;
@@ -51,41 +65,25 @@ function recordingApi() {
 
 test("sends the chosen machine size to the cloud", async () => {
 	const { api, calls } = recordingApi();
-	await createCloudWorkspace({
-		api,
-		organizationId: "org",
-		options: { machineSize: "small" },
-	});
+	await create(api, { machineSize: "small" });
 	expect(calls.createInput).toMatchObject({ machineSize: "small" });
 });
 
 test("sends --base-branch as the branch the cloud workspace starts from", async () => {
 	const { api, calls } = recordingApi();
-	await createCloudWorkspace({
-		api,
-		organizationId: "org",
-		options: { baseBranch: "main" },
-	});
+	await create(api, { baseBranch: "main" });
 	expect(calls.createInput).toMatchObject({ branch: "main" });
 });
 
 test("sends --tag to the cloud", async () => {
 	const { api, calls } = recordingApi();
-	await createCloudWorkspace({
-		api,
-		organizationId: "org",
-		options: { tag: ["fleet", "migration"] },
-	});
+	await create(api, { tag: ["fleet", "migration"] });
 	expect(calls.createInput).toMatchObject({ tags: ["fleet", "migration"] });
 });
 
 test("returns the cloud workspace's desktop and web links", async () => {
 	const { api } = recordingApi();
-	const result = await createCloudWorkspace({
-		api,
-		organizationId: "org",
-		options: {},
-	});
+	const result = await create(api, {});
 	expect(result.data).toMatchObject({ id: "ws-1", ...workspaceLinks("ws-1") });
 });
 
@@ -107,12 +105,11 @@ test("uploads --attachment files and hands their ids to the agent", async () => 
 	} as unknown as ApiClient;
 	const fetchImpl = (async () =>
 		new Response(null, { status: 200 })) as unknown as typeof fetch;
-	await createCloudWorkspace({
-		api: withUploads,
-		organizationId: "org",
-		options: { agent: "claude", prompt: "Read the brief", attachment: [path] },
+	await create(
+		withUploads,
+		{ agent: "claude", prompt: "Read the brief", attachment: [path] },
 		fetchImpl,
-	});
+	);
 	rmSync(dir, { recursive: true, force: true });
 	expect(calls.createInput).toMatchObject({
 		agent: "claude",
@@ -122,12 +119,21 @@ test("uploads --attachment files and hands their ids to the agent", async () => 
 
 test("rejects --attachment without --agent before contacting cloud", async () => {
 	const { api, calls } = recordingApi();
+	await expect(create(api, { attachment: ["brief.md"] })).rejects.toThrow(
+		"--attachment requires --agent",
+	);
+	expect(calls.createInput).toBeUndefined();
+});
+
+test("refuses an unknown --environment id before uploading attachments", async () => {
+	const { api, calls } = recordingApi();
 	await expect(
-		createCloudWorkspace({
-			api,
-			organizationId: "org",
-			options: { attachment: ["brief.md"] },
+		create(api, {
+			environment: "env-9",
+			agent: "claude",
+			prompt: "Read the brief",
+			attachment: ["brief.md"],
 		}),
-	).rejects.toThrow("--attachment requires --agent");
+	).rejects.toThrow("No environment env-9 in this organization");
 	expect(calls.createInput).toBeUndefined();
 });

@@ -73,6 +73,39 @@
 	},
 	"overrides": [
 		{
+			"includes": [
+				"packages/chats-core/**",
+				"packages/chats-sync/**",
+				"packages/chats-runner/**",
+				"packages/dev-runtime/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noNonNullAssertion": "off"
+					},
+					"complexity": {
+						"noCommaOperator": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/chats-runner/**/*.test.ts",
+				"packages/chats-runner/**/*.integration.ts",
+				"packages/dev-runtime/**/*.test.ts"
+			],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noAssignInExpressions": "off",
+						"noTemplateCurlyInString": "off"
+					}
+				}
+			}
+		},
+		{
 			"includes": ["packages/cli-framework/**", "packages/cli/**"],
 			"linter": {
 				"rules": {

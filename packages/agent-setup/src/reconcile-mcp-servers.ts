@@ -3,11 +3,10 @@ import path from "node:path";
 import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
 	getClaudeMcpConfigPath,
-	getCodexMcpConfigPath,
 	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
-	readOwnedCodexServers,
+	readCodexMcpServers,
 	type SyncManagedMcpServersOptions,
 	syncManagedMcpServers,
 	toJsonMcpServerValue,
@@ -77,18 +76,13 @@ function codexStale(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions,
 ): string[] {
-	let text = "";
-	try {
-		text = fs.readFileSync(getCodexMcpConfigPath(options), "utf-8");
-	} catch {
-		// Absent: every desired entry is missing.
-	}
-	const hasTable = (name: string) => text.includes(`[mcp_servers.${name}]`);
-	const missing = Object.keys(desired).filter((name) => !hasTable(name));
-	// Same as Claude's removals: a table we wrote that is no longer desired.
-	const removed = [...readOwnedCodexServers(text, options)].filter(
-		(name) => !(name in desired) && hasTable(name),
+	const codex = readCodexMcpServers(options);
+	if (!codex) return [];
+	const { owned, external } = codex;
+	const missing = Object.keys(desired).filter(
+		(name) => !owned.has(name) && !external.has(name),
 	);
+	const removed = [...owned].filter((name) => !Object.hasOwn(desired, name));
 	return [...missing, ...removed];
 }
 

@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -116,7 +117,8 @@ export function PortsGroup({ group, onNavigate }: PortsGroupProps) {
 							className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover/wsheader:opacity-100 disabled:pointer-events-none disabled:opacity-60"
 						>
 							{isPending ? (
-								<LuLoaderCircle
+								<SpinningIcon
+									icon={LuLoaderCircle}
 									className="size-3 animate-spin"
 									strokeWidth={STROKE_WIDTH}
 								/>

@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type { StoredCloudWorkspaceStatus } from "@superset/db/schema";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { and, eq, inArray } from "drizzle-orm";
@@ -14,12 +14,12 @@ import { nudge } from "../../lib/realtime";
 
 type Move = {
 	id: string;
-	from: readonly CloudWorkspaceStatus[];
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
 };
 
 async function moveCloudWorkspace(
-	args: Move & { to: CloudWorkspaceStatus },
+	args: Move & { to: StoredCloudWorkspaceStatus; box?: string },
 ): Promise<boolean> {
 	const moved = await db
 		.update(cloudWorkspaces)
@@ -28,6 +28,7 @@ async function moveCloudWorkspace(
 			and(
 				eq(cloudWorkspaces.id, args.id),
 				inArray(cloudWorkspaces.status, [...args.from]),
+				args.box ? eq(cloudWorkspaces.providerSandboxId, args.box) : undefined,
 			),
 		)
 		.returning({ id: cloudWorkspaces.id });
@@ -44,7 +45,10 @@ async function moveCloudWorkspace(
  * `failCloudWorkspace` moves a row to `failed`.
  */
 export function transitionCloudWorkspace(
-	args: Move & { to: Exclude<CloudWorkspaceStatus, "failed"> },
+	args: Move & {
+		to: Exclude<StoredCloudWorkspaceStatus, "failed">;
+		box?: string;
+	},
 ): Promise<boolean> {
 	return moveCloudWorkspace(
 		args.to === "archived"
@@ -56,8 +60,9 @@ export function transitionCloudWorkspace(
 /** An Autumn refusal is an expected state: it is logged as a warning and opens no Sentry issue. */
 export async function failCloudWorkspace(args: {
 	scope: ControlScope;
-	from: readonly CloudWorkspaceStatus[];
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
+	box?: string;
 	reason: CloudWorkspaceFailureReason;
 	error: unknown;
 }): Promise<void> {
@@ -66,6 +71,7 @@ export async function failCloudWorkspace(args: {
 		id: scope.cloudWorkspaceId,
 		from: args.from,
 		to: "failed",
+		box: args.box,
 		set: { ...args.set, failureReason: args.reason, failedAt: new Date() },
 	});
 	nudge(scope.organizationId, "cloud_workspaces");

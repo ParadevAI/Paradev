@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents.",
+				"We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process.",
 		}),
 	);
 	return {

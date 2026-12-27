@@ -157,12 +157,15 @@ export function FileChangePreview({
 				</div>
 				<div className="flex min-w-0 items-center gap-1.5 px-2.5 py-2 text-xs">
 					<FileIcon className="size-4 shrink-0" fileName={change.name} />
-					<span className="shrink-0 font-medium font-mono text-foreground">
+					<TruncateStart
+						className="font-medium font-mono text-foreground"
+						title={change.path}
+					>
 						{change.name}
-					</span>
+					</TruncateStart>
 					{directory && (
 						<TruncateStart
-							className="font-mono text-muted-foreground/60"
+							className="max-w-max grow basis-0 font-mono text-muted-foreground/60"
 							title={change.path}
 						>
 							{directory}

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 
 const linkClassName =
 	"group flex flex-col gap-2 border border-border p-5 hover:bg-muted/50 hover:border-foreground/20 transition-colors";
@@ -13,7 +13,7 @@ const arrowClassName =
 export function ProofLinks() {
 	return (
 		<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-			<Link href="/changelog" className={linkClassName}>
+			<LocaleLink href="/changelog" className={linkClassName}>
 				<span className={titleClassName}>
 					<Trans>Changelog</Trans>
 					<ArrowUpRight className={arrowClassName} />
@@ -21,8 +21,8 @@ export function ProofLinks() {
 				<span className="text-sm text-muted-foreground">
 					<Trans>What we ship, every week.</Trans>
 				</span>
-			</Link>
-			<Link href="/blog" className={linkClassName}>
+			</LocaleLink>
+			<LocaleLink href="/blog" className={linkClassName}>
 				<span className={titleClassName}>
 					<Trans>Blog</Trans>
 					<ArrowUpRight className={arrowClassName} />
@@ -30,7 +30,7 @@ export function ProofLinks() {
 				<span className="text-sm text-muted-foreground">
 					<Trans>How we build it, in long form.</Trans>
 				</span>
-			</Link>
+			</LocaleLink>
 			<a
 				href={COMPANY.GITHUB_URL}
 				target="_blank"

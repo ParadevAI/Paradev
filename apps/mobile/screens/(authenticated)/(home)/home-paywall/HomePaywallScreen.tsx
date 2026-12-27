@@ -4,7 +4,7 @@ import { BRAND } from "@superset/shared/brand";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { AppState, View } from "react-native";
+import { AppState, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
@@ -57,7 +57,10 @@ export function HomePaywallScreen() {
 					router.push("/(authenticated)/settings");
 				}}
 			/>
-			<View className="flex-1 items-center justify-center gap-6 bg-background p-6">
+			<ScrollView
+				className="flex-1 bg-background"
+				contentContainerClassName="grow items-center justify-center gap-6 p-6"
+			>
 				<View
 					className="size-16 items-center justify-center rounded-full"
 					style={{ backgroundColor: theme.muted }}
@@ -88,16 +91,28 @@ export function HomePaywallScreen() {
 				{canUpgrade ? (
 					<Button
 						size="lg"
-						className="w-4/5 max-w-sm"
+						className="h-auto min-h-11 w-4/5 max-w-sm py-2 sm:h-auto"
 						disabled={isUpgrading}
 						onPress={upgrade}
 					>
-						<Text>
+						<Text className="text-center">
 							<Trans>Upgrade</Trans>
 						</Text>
 					</Button>
 				) : null}
-			</View>
+				<Button
+					variant="secondary"
+					size="lg"
+					className="h-auto min-h-11 w-4/5 max-w-sm py-2 sm:h-auto"
+					onPress={() =>
+						router.push("/(authenticated)/settings/switch-account")
+					}
+				>
+					<Text className="text-center">
+						<Trans>Switch account</Trans>
+					</Text>
+				</Button>
+			</ScrollView>
 		</>
 	);
 }

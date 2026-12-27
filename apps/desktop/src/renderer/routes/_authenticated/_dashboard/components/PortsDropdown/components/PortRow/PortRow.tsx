@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { LuCopy, LuExternalLink, LuLoaderCircle, LuX } from "react-icons/lu";
@@ -138,7 +139,8 @@ export function PortRow({ port, onNavigate }: PortRowProps) {
 					className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 				>
 					{isPending ? (
-						<LuLoaderCircle
+						<SpinningIcon
+							icon={LuLoaderCircle}
 							className="size-3 animate-spin"
 							strokeWidth={STROKE_WIDTH}
 						/>

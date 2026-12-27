@@ -22,6 +22,8 @@ const IDLE_STATE: DeviceToolbarState = Object.freeze({
  */
 class DeviceToolbarStoreImpl {
 	private states = new Map<string, DeviceToolbarState>();
+	/** The scale at which each pane draws its device so that it fits the pane. */
+	private scales = new Map<string, number>();
 	private listeners = new Map<string, Set<() => void>>();
 
 	getState(paneId: string): DeviceToolbarState {
@@ -61,12 +63,20 @@ class DeviceToolbarStoreImpl {
 		const device =
 			DEVICE_PRESETS.find((d) => d.id === state.deviceId) ??
 			DEFAULT_DEVICE_PRESET;
+		const scale = this.scales.get(paneId) ?? 1;
 		const params = state.isRotated
-			? { width: device.height, height: device.width }
-			: { width: device.width, height: device.height };
+			? { width: device.height, height: device.width, scale }
+			: { width: device.width, height: device.height, scale };
 		electronTrpcClient.browser.setDeviceEmulation
 			.mutate({ paneId, params })
 			.catch(() => {});
+	}
+
+	setScale(paneId: string, scale: number): void {
+		if ((this.scales.get(paneId) ?? 1) === scale) return;
+		this.scales.set(paneId, scale);
+		const state = this.getState(paneId);
+		if (state.isOpen) this.syncEmulation(paneId, state);
 	}
 
 	toggle(paneId: string): void {
@@ -94,6 +104,7 @@ class DeviceToolbarStoreImpl {
 	reset(paneId: string): void {
 		const wasOpen = this.getState(paneId).isOpen;
 		this.states.delete(paneId);
+		this.scales.delete(paneId);
 		this.listeners.delete(paneId);
 		if (wasOpen) {
 			electronTrpcClient.browser.setDeviceEmulation

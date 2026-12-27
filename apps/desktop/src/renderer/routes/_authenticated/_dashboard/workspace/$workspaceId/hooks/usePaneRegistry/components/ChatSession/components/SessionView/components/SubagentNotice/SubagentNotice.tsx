@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Kbd } from "@superset/ui/kbd";
+import { cn } from "@superset/ui/utils";
 import { ArrowLeft, Bot, Square } from "lucide-react";
 import type { KeyboardEvent, Ref } from "react";
 import { formatHotkeyDisplay, PLATFORM } from "renderer/hotkeys";
@@ -71,8 +72,12 @@ export function SubagentNotice({
 			</div>
 			<div className="ml-auto flex min-w-0 max-w-full items-center gap-0.5">
 				{onStop && (
-					<button className={PILL_TRIGGER_CLASS} onClick={onStop} type="button">
-						<Square className="size-3.5" />
+					<button
+						className={cn(PILL_TRIGGER_CLASS, "shrink-0")}
+						onClick={onStop}
+						type="button"
+					>
+						<Square className="size-3.5 shrink-0" />
 						<Trans>Stop</Trans>
 					</button>
 				)}

@@ -12,7 +12,9 @@
 		"./src",
 		"electron.vite.config.ts",
 		"electron-builder.ts",
-		"index.d.ts"
+		"index.d.ts",
+		"scripts/cdp-flow.ts",
+		"scripts/cdp-flow.test.ts"
 	],
 	"exclude": [
 		"node_modules",

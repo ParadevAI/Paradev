@@ -14,9 +14,9 @@ import { getJwt } from "../auth/client";
 import { transportRetryLink } from "../errors";
 import { getHostAuthToken } from "../host/client";
 import {
-	ensureSandboxAccess,
 	isSandboxHost,
-	sandboxToken,
+	sandboxBearer,
+	sandboxSocketToken,
 } from "../sandbox-access";
 
 // Hermes has no crypto.randomUUID, and the chat outbox mints prompt ids with it.
@@ -40,8 +40,8 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 			transportRetryLink(),
 			httpLink({
 				url: `${hostUrl}/chat-v3/trpc`,
-				headers: () => {
-					const bearer = sandboxToken(hostUrl) ?? getJwt();
+				headers: async (): Promise<Record<string, string>> => {
+					const bearer = await sandboxBearer(hostUrl, getJwt);
 					return bearer ? { Authorization: `Bearer ${bearer}` } : {};
 				},
 			}),
@@ -52,9 +52,13 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 	return transport;
 }
 
-async function signedStreamUrl(host: ChatHost, url: string): Promise<string> {
+async function signedStreamUrl(
+	host: ChatHost,
+	hostUrl: string,
+	url: string,
+): Promise<string> {
 	const token = isSandboxHost(host.machineId)
-		? (await ensureSandboxAccess(host.machineId)).token
+		? await sandboxSocketToken(host.machineId, hostUrl)
 		: await getHostAuthToken();
 	const separator = url.includes("?") ? "&" : "?";
 	return `${url.replace(/^http/, "ws")}${separator}token=${encodeURIComponent(token)}`;
@@ -65,7 +69,11 @@ async function signedStreamUrl(host: ChatHost, url: string): Promise<string> {
  * is minted asynchronously and must be fresh on every redial. This socket
  * stands in until the signed URL exists, then forwards to the real one.
  */
-function createDeferredSocket(host: ChatHost, url: string): StreamSocket {
+function createDeferredSocket(
+	host: ChatHost,
+	hostUrl: string,
+	url: string,
+): StreamSocket {
 	let inner: WebSocket | null = null;
 	let closed = false;
 	const socket: StreamSocket = {
@@ -81,7 +89,7 @@ function createDeferredSocket(host: ChatHost, url: string): StreamSocket {
 	const emit = (handler: StreamSocket["onopen"], event?: { data: unknown }) =>
 		(handler as ((event?: { data: unknown }) => void) | null)?.(event);
 
-	signedStreamUrl(host, url).then(
+	signedStreamUrl(host, hostUrl, url).then(
 		(signed) => {
 			if (closed) return;
 			const ws = new WebSocket(signed);
@@ -107,7 +115,8 @@ export function createChatSessionClient(options: {
 		sessionId: options.sessionId,
 		transport: getChatTransport(options.hostUrl),
 		streamBaseUrl: `${options.hostUrl}/chat-v3`,
-		createSocket: (url) => createDeferredSocket(options.host, url),
+		createSocket: (url) =>
+			createDeferredSocket(options.host, options.hostUrl, url),
 		mintId: randomUUID,
 	});
 }

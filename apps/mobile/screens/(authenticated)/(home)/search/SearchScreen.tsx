@@ -12,7 +12,6 @@ import {
 	itemFromCloudRow,
 	useCloudWorkspaceItems,
 } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -37,6 +36,7 @@ import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/worksp
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { SearchBar, type SearchBarHandle } from "./components/SearchBar";
 import { SearchResultRow } from "./components/SearchResultRow";
+import { filterWorkspaces, orderWorkspaces } from "./utils/workspaceSearch";
 
 /**
  * The native search bar lives in this sheet, not on the home screen: on a
@@ -70,7 +70,7 @@ export function SearchScreen() {
 	const multiScope = scope === "multi";
 	const cloudInMulti = multiScope && cloudSelected;
 	const { workspaces } = useHostsWorkspaces(scopeHosts);
-	const { items: cloudItems } = useCloudWorkspaceItems();
+	const { rows: activeCloud, items: cloudItems } = useCloudWorkspaceItems();
 	const cloudFilters = useCloudFilters();
 	const searchArchived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud } = useArchivedCloudWorkspaces({
@@ -105,7 +105,6 @@ export function SearchScreen() {
 		useHostsTerminals(terminalHosts);
 	const noProjectName = t({ message: "No project" });
 	const rowAttention = useRowAttention(attentionByWorkspace);
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const cloudRowsById = useMemo(
 		() =>
 			new Map([...activeCloud, ...archivedCloud].map((row) => [row.id, row])),
@@ -122,52 +121,7 @@ export function SearchScreen() {
 		[projectsByHost],
 	);
 
-	const matchesQuery = useCallback(
-		(workspace: HostWorkspaceItem) => {
-			const needle = query.trim().toLowerCase();
-			if (!needle) return true;
-			const sessions = terminalsByWorkspace.get(workspace.id) ?? [];
-			return (
-				workspace.name.toLowerCase().includes(needle) ||
-				workspace.branch.toLowerCase().includes(needle) ||
-				(
-					(workspace.projectId
-						? projectNamesById.get(workspace.projectId)
-						: undefined) ?? ""
-				)
-					.toLowerCase()
-					.includes(needle) ||
-				sessions.some((row) => row.title.toLowerCase().includes(needle))
-			);
-		},
-		[query, projectNamesById, terminalsByWorkspace],
-	);
-
-	const activityTs = useCallback(
-		(workspace: HostWorkspaceItem) =>
-			workspaceSortTime(
-				workspace,
-				sort,
-				(terminalsByWorkspace.get(workspace.id) ?? []).map((row) => row.ts),
-			),
-		[sort, terminalsByWorkspace],
-	);
-
-	const byPinThenActivity = useCallback(
-		(a: HostWorkspaceItem, b: HostWorkspaceItem) => {
-			const aPin = pinnedAt[a.id];
-			const bPin = pinnedAt[b.id];
-			if (aPin !== undefined || bPin !== undefined) {
-				if (aPin === undefined) return 1;
-				if (bPin === undefined) return -1;
-				return aPin - bPin;
-			}
-			return activityTs(b) - activityTs(a);
-		},
-		[pinnedAt, activityTs],
-	);
-
-	const results = useMemo(() => {
+	const sorted = useMemo(() => {
 		const pool = cloudScope
 			? (searchArchived
 					? archivedCloud.map(itemFromCloudRow)
@@ -185,7 +139,13 @@ export function SearchScreen() {
 							)
 						: []),
 				];
-		return pool.filter(matchesQuery).sort(byPinThenActivity);
+		return orderWorkspaces(pool, pinnedAt, (workspace) =>
+			workspaceSortTime(
+				workspace,
+				sort,
+				terminalsByWorkspace.get(workspace.id)?.map((row) => row.ts),
+			),
+		);
 	}, [
 		cloudScope,
 		cloudItems,
@@ -194,9 +154,16 @@ export function SearchScreen() {
 		cloudFilters.matchesCreator,
 		workspaces,
 		cloudInMulti,
-		matchesQuery,
-		byPinThenActivity,
+		pinnedAt,
+		sort,
+		terminalsByWorkspace,
 	]);
+
+	const results = useMemo(
+		() =>
+			filterWorkspaces(sorted, query, projectNamesById, terminalsByWorkspace),
+		[sorted, query, projectNamesById, terminalsByWorkspace],
+	);
 
 	const searching = query.trim().length > 0;
 
@@ -286,7 +253,7 @@ export function SearchScreen() {
 						</Text>
 					) : undefined
 				}
-				renderItem={({ item: workspace, index }) => {
+				renderItem={({ item: workspace }) => {
 					const host = hostsById.get(workspace.hostId);
 					const cloudRow = cloudRowsById.get(workspace.id);
 					return (
@@ -306,7 +273,6 @@ export function SearchScreen() {
 									: rowAttention.host(workspace)
 							}
 							creating={cloudRow?.status === "provisioning"}
-							separator={index < results.length - 1}
 							unreachable={isUnreachable(workspace)}
 							onOpen={() => open(workspace)}
 						/>

@@ -1,10 +1,10 @@
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
 import { readPublicEnv } from "@superset/shared/public-env";
-import { TRPCClientError } from "@trpc/client";
+import { workspacesGet } from "@superset/tools/operations/workspaces/get";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Show details for a single workspace by id",
@@ -31,19 +31,17 @@ export default command({
 			);
 		}
 
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
 		);
-		const detail = hostId
-			? await hostDetail(ctx, organizationId, id, hostId)
-			: await cloudDetail(ctx, id);
+		const { data } = await runOperation(workspacesGet, { hostId, id }, tools);
+		const detail = { ...data, ...workspaceLinks(data.id) };
 
 		if (options.field) {
 			if (!Object.hasOwn(detail, options.field)) {
@@ -70,79 +68,3 @@ export default command({
 		return { data: detail, message };
 	},
 });
-
-type Ctx = Parameters<Parameters<typeof command>[0]["run"]>[0]["ctx"];
-
-/** A cloud workspace's details are the API's record; reading them never wakes its sandbox. */
-async function cloudDetail(ctx: Ctx, id: string) {
-	const row = await ctx.api.cloudWorkspace.get.query({ id }).catch((error) => {
-		if (
-			error instanceof TRPCClientError &&
-			(error.data?.code === "NOT_FOUND" || error.data?.code === "BAD_REQUEST")
-		) {
-			throw new CLIError(
-				`No cloud workspace ${id} in this organization`,
-				"Pass --local for a workspace on this machine, or --host <id> for another host",
-			);
-		}
-		throw error;
-	});
-	const joined = (values: string[]) => values.join(", ") || null;
-	return {
-		id: row.id,
-		name: row.name,
-		branch: row.branch,
-		status: row.status,
-		visibility: row.visibility,
-		agentStatus: row.agentStatus,
-		description: row.description,
-		environmentId: row.environment?.id ?? null,
-		createdByUserId: row.createdBy?.userId ?? null,
-		createdAt: row.createdAt,
-		archivedAt: row.deletedAt,
-		repositories: joined(row.repositories.map((repo) => repo.fullName)),
-		tasks: joined(row.tasks.map((task) => task.slug)),
-		labels: joined(row.labels.map((label) => label.name)),
-		...workspaceLinks(row.id),
-	};
-}
-
-/** The row carries its host-served project name; the host id is enriched with its cloud name for display only. */
-async function hostDetail(
-	ctx: Ctx,
-	organizationId: string,
-	id: string,
-	hostId: string,
-) {
-	const [{ workspace }, hosts] = await Promise.all([
-		resolveWorkspaceTarget(
-			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: hostId,
-			},
-			id,
-		),
-		ctx.api.host.list
-			.query({ organizationId })
-			.catch(() => [] as Array<{ id: string; name: string }>),
-	]);
-	return {
-		id: workspace.id,
-		name: workspace.name,
-		branch: workspace.branch,
-		type: workspace.type,
-		projectId: workspace.projectId,
-		projectName: workspace.projectName ?? workspace.projectId,
-		hostId: workspace.hostId,
-		hostName:
-			hosts.find((host) => host.id === workspace.hostId)?.name ??
-			workspace.hostId,
-		taskId: workspace.taskId,
-		worktreePath: workspace.worktreePath,
-		worktreeExists: workspace.worktreeExists,
-		createdAt: workspace.createdAt,
-		...workspaceLinks(workspace.id),
-	};
-}

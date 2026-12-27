@@ -36,6 +36,7 @@ function invoke(attach: string[]) {
 					},
 				},
 			},
+			config: { organizationId: "org-1" },
 		} as never,
 		args: {} as never,
 		options: {

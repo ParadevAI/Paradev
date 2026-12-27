@@ -1,1 +1,1 @@
-export { assertMovesEnabled, isMovesEnabled } from "./assertMovesEnabled";
+export { assertMovesEnabled, isPersonInFlag } from "./assertMovesEnabled";

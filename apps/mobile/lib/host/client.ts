@@ -1,4 +1,4 @@
-import { authClient, getJwt, setJwt } from "@/lib/auth/client";
+import { getFreshJwt } from "@/lib/auth/client";
 import { env } from "@/lib/env";
 import { apiClient } from "@/lib/trpc/client";
 
@@ -35,34 +35,16 @@ export async function getHostAuthToken(options?: {
 	forceRefresh?: boolean;
 	signal?: AbortSignal;
 }): Promise<string> {
-	if (!options?.forceRefresh) {
-		const cached = getJwt();
-		if (cached && !expiresSoon(cached)) return cached;
-	}
-	const result = await authClient.token({
-		fetchOptions: { signal: options?.signal },
+	const token = getFreshJwt({ forceRefresh: options?.forceRefresh });
+	const signal = options?.signal;
+	if (!signal) return token;
+	// The mint is shared between callers, so an abort ends this caller's wait only.
+	return new Promise<string>((resolve, reject) => {
+		const onAbort = () => reject(signal.reason ?? new Error("Aborted"));
+		token
+			.then(resolve, reject)
+			.finally(() => signal.removeEventListener("abort", onAbort));
+		if (signal.aborted) onAbort();
+		else signal.addEventListener("abort", onAbort);
 	});
-	const token = result.data?.token;
-	if (!token) {
-		throw new Error("Not signed in: no JWT available for host access");
-	}
-	setJwt(token);
-	return token;
-}
-
-/**
- * True when the JWT's exp claim is within a minute of now. Unreadable tokens
- * count as fresh — the 401-retry (HTTP) / reconnect (WS) paths still recover.
- */
-function expiresSoon(token: string): boolean {
-	try {
-		const payload = token.split(".")[1] ?? "";
-		const decoded = JSON.parse(
-			atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
-		) as { exp?: number };
-		if (typeof decoded.exp !== "number") return false;
-		return decoded.exp * 1000 - Date.now() < 60_000;
-	} catch {
-		return false;
-	}
 }

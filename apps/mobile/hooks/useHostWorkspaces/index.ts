@@ -1,4 +1,9 @@
 export {
+	ownWorkspaceRefetchInterval,
+	removeCachedWorkspace,
+	shareEqualRows,
+} from "./hostWorkspacesQuery";
+export {
 	getHostWorkspacesQueryKey,
 	getHostWorkspacesQueryPrefix,
 	type HostWorkspaceItem,

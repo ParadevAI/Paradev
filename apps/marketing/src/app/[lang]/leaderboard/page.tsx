@@ -3,10 +3,10 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { LeaderboardHeader } from "@/app/[lang]/components/LeaderboardHeader";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	localeUrl,
 	localizedAlternates,
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in.",
+				"How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in.",
 		}),
 	);
 	return {
@@ -80,19 +80,19 @@ export default async function LeaderboardPage() {
 						actions={<LeaderboardJoin />}
 						navigation={
 							<div className="flex flex-wrap items-center gap-x-6">
-								<Link
+								<LocaleLink
 									href="/stats"
 									className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
 								>
 									<Trans>See all stats →</Trans>
-								</Link>
+								</LocaleLink>
 
-								<Link
+								<LocaleLink
 									href="/the-production-run"
 									className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
 								>
 									<Trans>How tiers work →</Trans>
-								</Link>
+								</LocaleLink>
 							</div>
 						}
 					/>

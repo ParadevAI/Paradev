@@ -83,10 +83,10 @@ export function GranteeRow({
 			</div>
 			{canManage ? (
 				<DropdownMenu>
-					<DropdownMenuTrigger
-						className="flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-1 text-muted-foreground text-xs outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground"
-						aria-label={t({ message: `Access for ${name}` })}
-					>
+					<DropdownMenuTrigger className="flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-1 text-muted-foreground text-xs outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground">
+						<span className="sr-only">
+							{t({ message: `Access for ${name}` })}{" "}
+						</span>
 						{label}
 						<ChevronDown className="size-3" />
 					</DropdownMenuTrigger>

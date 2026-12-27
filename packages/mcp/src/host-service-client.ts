@@ -16,6 +16,15 @@ export class HostServiceUnreachableError extends Error {
 	}
 }
 
+/** The host answered with an error; `data.code` is its tRPC code when it sent one. */
+export class HostServiceError extends Error {
+	readonly data: { code?: string };
+	constructor(message: string, code: string | undefined) {
+		super(message);
+		this.data = { code };
+	}
+}
+
 export function canWakeAndRetry(
 	method: "query" | "mutation",
 	error: unknown,
@@ -84,8 +93,9 @@ export async function hostServiceCall<TOutput>(
 	const rawBody = await response.text();
 	if (!response.ok) {
 		const message = `${label} returned ${response.status} for ${procedure}: ${rawBody.slice(0, 200)}`;
-		throw isTrpcErrorBody(rawBody)
-			? new Error(message)
+		const code = trpcErrorBodyCode(rawBody);
+		throw code !== null
+			? new HostServiceError(message, code)
 			: new HostServiceUnreachableError(message, response.status);
 	}
 
@@ -108,11 +118,18 @@ export async function hostServiceCall<TOutput>(
 	) as TOutput;
 }
 
-function isTrpcErrorBody(body: string): boolean {
+/** The tRPC code of a host's error body, `undefined` if it has none, or `null` if it is not one. */
+function trpcErrorBodyCode(body: string): string | undefined | null {
+	let parsed: unknown;
 	try {
-		const parsed: unknown = JSON.parse(body);
-		return typeof parsed === "object" && parsed !== null && "error" in parsed;
+		parsed = JSON.parse(body);
 	} catch {
-		return false;
+		return null;
 	}
+	if (typeof parsed !== "object" || parsed === null || !("error" in parsed)) {
+		return null;
+	}
+	const error = (parsed as { error?: { json?: unknown } }).error;
+	const shape = (error?.json ?? error) as { data?: { code?: unknown } } | null;
+	return typeof shape?.data?.code === "string" ? shape.data.code : undefined;
 }

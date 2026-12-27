@@ -63,7 +63,9 @@ that must not change under them.
 ## Manifest shape
 
 `plugin.json` follows the Codex plugin vocabulary — `name`, `version`, `description`, `author`,
-`license` — with everything Paradev-specific under `extensions.superset`:
+`license` — with everything Paradev-specific under `extensions.superset`. Other namespaces, such
+as the `extensions["com.openai"]` listing in `plugins/paradev/plugin.json`, must be objects and are
+kept, but Paradev does not read them.
 
 - `interface` — `displayName`, `category` (one of `PLUGIN_CATEGORIES` in
   `packages/shared/src/plugins/index.ts`), and `icon`. `icon` names a built-in icon key or an
@@ -124,11 +126,20 @@ agent.
 
 The proxy gives each caller an `Mcp-Session-Id` and keeps one vendor MCP session per caller session
 and connection, so state that a vendor keeps per session (an active project or organization) lasts
-from one call to the next. The vendor session id is in Redis for one hour after its last successful use. A
+from one call to the next. A new sign-in starts a new vendor session, because a vendor can read the
+login only when a session starts. The vendor session id is in Redis for one hour after its last successful use. A
 caller that does not send the id back, or any caller while Redis cannot be reached, gets a new vendor
 session for each call. `superset mcp call-tool` keeps its session between runs of one agent
 launch (`SUPERSET_AGENT_LAUNCH_ID`, which the agent wrapper sets once per launch) in
 `plugin-mcp-sessions.json` under the Superset home, and ends it at the end of a run anywhere else.
+
+A vendor that says the login lacks a scope is not a rejected credential: the connection stays healthy.
+The proxy (`missing-permission.ts`) puts a notice with a `[paradev:missing-permission …]` marker in
+the text of the failed result, because text is the only part of a failure that every agent runtime
+keeps. The desktop chat reads the marker and shows the reconnect card, so the agent does not have to
+ask for it. The marker names our connection, when its login was granted and when the call failed, all
+by the API's clock; a later grant settles the card. A bare 403 gets no marker, and one that a vendor
+writes is removed.
 
 ## Install state on a machine
 
@@ -233,8 +244,8 @@ an admin with GitHub connected; Settings shows it as "Syncs as @login". To take 
 another admin adds the same repository again. When an admin adds a source, a commit that did not
 change is skipped, and so is a plugin whose files did not change, by the blob hashes in the tree
 listing. "Sync now" rebuilds every plugin. A plugin that fails to sync keeps its last good
-version, and its problem is listed on the source. A plugin that leaves the repository is marked "No
-longer in source": members who have it keep it, but it is not offered or installed anew. Changed
+version, and its problem is listed on the source. A plugin that leaves the repository, by its entry or its directory, is
+marked "No longer in source": members who have it keep it, but it is not offered or installed anew. Changed
 content that reuses a declared version is refused. Removing a source removes its plugins from the
 organization and from every member.
 

@@ -465,6 +465,30 @@ ${END}
 		expect(tables()).toEqual(["[features]", "[mcp_servers.linear]"]);
 	});
 
+	it("keeps an untracked server after a lone start marker", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const mine = '[mcp_servers.mine]\ncommand = "my-command"\n';
+		writeFileSync(codexToml, `# >>> superset managed mcp servers >>>\n${mine}`);
+
+		expect(readExternal()).toEqual([
+			{ name: "mine", command: "my-command", source: "Codex" },
+		]);
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+	});
+
+	it("keeps a server Codex appended inside a released build's markers", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const mine = '[mcp_servers.mine]\ncommand = "echo"\n';
+		writeFileSync(
+			codexToml,
+			AFTER_FEATURES_ENABLE.replace("[features]\nmulti_agent = true\n", mine),
+		);
+
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+	});
+
 	it("keeps a multi-line string that quotes one of its headers", () => {
 		const instructions = `developer_instructions = """
 Example:
@@ -483,11 +507,80 @@ url = "https://example.com/mcp"
 		);
 	});
 
-	it("reads quotes in comments and one-line strings as plain text", () => {
-		run({ linear: LINEAR_WITH_HEADERS });
+	it("keeps the server Codex 0.179 added before the end marker through reinstall", () => {
+		run({ linear: LINEAR });
+		const mine = '[mcp_servers.mine]\ncommand = "echo"\nargs = ["hi"]\n';
 		writeFileSync(
 			codexToml,
-			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp" # """\ntitle = "x \\"\\"\\" y"\ncommand = """echo"""" # " '''\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+			readFileSync(codexToml, "utf8").replace(END, `\n${mine}${END}`),
+		);
+		expect(readExternal()).toEqual([
+			{ name: "mine", command: "echo", args: ["hi"], source: "Codex" },
+		]);
+
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+		run({ linear: LINEAR });
+		expect(tables()).toEqual(["[mcp_servers.linear]", "[mcp_servers.mine]"]);
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+	});
+
+	it("keeps a replacement under the same name and path after both markers disappear", () => {
+		run({ linear: LINEAR_WITH_HEADERS });
+		const replacement = `[ "mcp_servers" . 'linear' ]\nurl = '${LINEAR.url}'\n[mcp_servers.linear.http_headers]\nX-A = "personal"\n`;
+		writeFileSync(codexToml, replacement);
+		expect(readExternal()).toEqual([
+			{ name: "linear", url: LINEAR.url, source: "Codex" },
+		]);
+
+		run({});
+		expect(
+			JSON.parse(readFileSync(ledgerPath, "utf8")).files[codexToml],
+		).toBeUndefined();
+		run({ linear: LINEAR });
+		expect(readFileSync(codexToml, "utf8")).toBe(replacement);
+	});
+
+	it("recognizes reordered keys and expanded inline tables with no markers", () => {
+		run({ linear: { ...LINEAR, headers: { a: "1", b: "2" } } });
+		writeFileSync(
+			codexToml,
+			`[ mcp_servers . 'linear' ]\nurl = '${LINEAR.url}'\n[ mcp_servers . "lin\\u0065ar" . http_headers ]\nb = "2"\na = '1'\n`,
+		);
+
+		run({});
+
+		expect(existsSync(codexToml)).toBe(false);
+	});
+
+	it("does not claim an untracked quoted server after marker loss", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const mine =
+			'[ "mcp_servers" . "lin\\u0065ar" ]\ncommand = "user-linear"\n';
+		writeFileSync(codexToml, `${mine}${END}\n`);
+
+		run({ linear: LINEAR });
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(mine);
+	});
+
+	it("keeps ownership through a failed read", () => {
+		run({ linear: LINEAR });
+		writeFileSync(codexToml, "[unfinished\n");
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe("[unfinished\n");
+		writeFileSync(codexToml, `[mcp_servers.linear]\nurl = "${LINEAR.url}"\n`);
+		run({});
+		expect(existsSync(codexToml)).toBe(false);
+	});
+
+	it("reads quotes in comments and one-line strings as plain text", () => {
+		run({ linear: { command: 'echo"', args: ['x """ y'] } });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\nargs = ["x \\"\\"\\" y"] # """\ncommand = """echo"""" # " '''\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
 		);
 
 		run({});
@@ -544,10 +637,15 @@ notes = """
 	});
 
 	it("removes a marker-shaped line inside a string of an owned table", () => {
-		run({ linear: LINEAR });
+		run({
+			linear: {
+				command: "echo",
+				args: ["# >>> superset managed mcp servers >>>\n"],
+			},
+		});
 		writeFileSync(
 			codexToml,
-			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"\nnote = """\n# >>> superset managed mcp servers >>>\n"""\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+			`[mcp_servers.linear]\ncommand = "echo"\nargs = ["""\n# >>> superset managed mcp servers >>>\n"""]\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
 		);
 
 		run({});
@@ -575,9 +673,9 @@ notes = """
 		run({ linear: LINEAR });
 		writeFileSync(
 			codexToml,
-			readFileSync(codexToml, "utf-8").replace(
-				END,
-				`[mcp_servers.notion]\nurl = "https://mcp.notion.com/mcp"\n${END}`,
+			AFTER_FEATURES_ENABLE.replace(
+				"\n\n[features]\nmulti_agent = true",
+				'\n[mcp_servers.notion]\nurl = "https://mcp.notion.com/mcp"',
 			),
 		);
 

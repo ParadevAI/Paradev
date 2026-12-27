@@ -1,14 +1,10 @@
 import type { ChatTransport } from "@superset/chat/client";
-import {
-	type Query,
-	type QueryClient,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { type Query, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 
 const LIVENESS_KEY = "acp-chat-session";
+const LAUNCH_RECHECK_MS = 1_000;
 
 function livenessKey(
 	sessionId: string | null,
@@ -46,28 +42,18 @@ export function useChatSessionChecksFailing(hostUrl: string): {
 	return { failing, retry };
 }
 
-export function markChatSessionLive(
-	queryClient: QueryClient,
-	hostUrl: string,
-	sessionId: string,
-): void {
-	const connection = getHostEventBus(hostUrl).getConnectionStatus();
-	if (connection.state !== "open") return;
-	queryClient.setQueryData(livenessKey(sessionId, hostUrl, connection), {
-		live: true,
-		session: null,
-		cursor: null,
-	});
-}
-
 export function useChatSessionLiveness({
 	hostUrl,
 	sessionId,
 	transport,
+	launching = false,
+	launchRecheckMs = LAUNCH_RECHECK_MS,
 }: {
 	hostUrl: string;
 	sessionId: string | null;
 	transport: Pick<ChatTransport, "getSession">;
+	launching?: boolean;
+	launchRecheckMs?: number;
 }) {
 	const bus = useMemo(() => getHostEventBus(hostUrl), [hostUrl]);
 	useEffect(() => bus.retain(), [bus]);
@@ -83,8 +69,12 @@ export function useChatSessionLiveness({
 			sessionId ? transport.getSession({ sessionId }) : Promise.resolve(null),
 		staleTime: 5_000,
 		refetchOnMount: "always",
-		refetchInterval: (query) =>
-			query.state.status === "error" ? 2_000 : false,
+		refetchInterval: (query) => {
+			if (query.state.status === "error") return 2_000;
+			return launching && query.state.data?.session === null
+				? launchRecheckMs
+				: false;
+		},
 		refetchIntervalInBackground: true,
 	});
 

@@ -1,0 +1,26 @@
+---
+title: GitLab
+seoTitle: GitLab Plugin
+description: "Work with GitLab.com projects from your coding agent: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines."
+---
+
+Work with GitLab.com projects: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines.
+
+## MCP Server
+
+Tools come from GitLab's own MCP server at `https://gitlab.com/api/v4/mcp`. Paradev proxies each call and adds your credentials. GitLab decides which tools the server offers. See [GitLab's MCP tools docs](https://docs.gitlab.com/user/model_context_protocol/mcp_server_tools/) for the current list.
+
+Each tool checks your GitLab role in the project or group it reads or changes. The agent can do only what your GitLab account can do.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to GitLab.com in your browser. Paradev registers itself with GitLab when you connect, so there is no app to set up first. The token has only the `mcp` scope, so it works with the MCP server and not with the rest of the GitLab API. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. You can revoke the connection in GitLab under **User settings → Applications**, where it shows as `[Unverified Dynamic Application] Paradev`.
+
+## Limits
+
+- The plugin connects to GitLab.com only. GitLab Self-Managed and GitLab Dedicated instances are not supported.
+- GitLab.com lets you connect only if at least one top-level group you belong to allows access to the MCP server. If connecting fails with `MCP server not enabled for any of your groups`, ask an Owner of one of your top-level groups to select **Allow connection to GitLab** in **Settings → General → Permissions and group features**, then try again after a few minutes. GitLab keeps the old result for up to one hour. See [GitLab's group settings docs](https://docs.gitlab.com/user/group/access_and_permissions/#allow-access-to-the-mcp-server).

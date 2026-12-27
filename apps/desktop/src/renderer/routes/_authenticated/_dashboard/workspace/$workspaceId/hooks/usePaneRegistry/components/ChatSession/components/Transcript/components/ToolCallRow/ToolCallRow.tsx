@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall } from "@superset/chat/protocol";
 import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -11,11 +12,13 @@ import { ChevronRight, CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
+import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
 import {
 	paradevToolChips,
 	paradevToolLabel,
 } from "../../utils/paradevToolDisplay";
+import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
 import { ToolContentList } from "../ToolContentList";
@@ -39,9 +42,10 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 	const [open, setOpen] = useState(false);
 	const running = item.status === "running";
 	const installedPlugins = useTranscriptPlugins();
+	const harness = useTranscriptHarness();
 	const mcpServer = item.mcpServer;
 	const plugin = mcpServer
-		? installedPlugins.find((candidate) => candidate.name === mcpServer.name)
+		? pluginForMcpServer(installedPlugins, mcpServer.name, harness)
 		: undefined;
 	const { change, command, intent, label } = toolTitle(
 		item,
@@ -83,7 +87,7 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 					</ShimmerLabel>
 				)}
 				<ShimmerLabel
-					className={cn("min-w-0 truncate font-normal", face)}
+					className={cn("min-w-0 shrink truncate font-normal", face)}
 					duration={TITLE_SWEEP_SECONDS}
 				>
 					{label}
@@ -110,7 +114,8 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 				/>
 				<div className="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-1.5">
 					{running ? (
-						<CircleDashed
+						<SpinningIcon
+							icon={CircleDashed}
 							className="size-3.5 shrink-0 animate-spin-slow text-foreground/40 motion-reduce:animate-none"
 							strokeWidth={1.75}
 						/>

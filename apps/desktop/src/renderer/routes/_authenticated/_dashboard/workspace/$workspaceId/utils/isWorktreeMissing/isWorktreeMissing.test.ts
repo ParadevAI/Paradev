@@ -19,5 +19,8 @@ test("a stale cached answer from before this mount does not show the error scree
 			false,
 		),
 	).toBe(false);
+});
+
+test("a cloud workspace never shows it: its box checks out the repository after it answers", () => {
 	expect(isWorktreeMissing(missing, true)).toBe(false);
 });

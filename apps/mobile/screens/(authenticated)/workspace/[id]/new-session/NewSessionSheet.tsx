@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset, presetForAnyHarness } from "@superset/chat/core";
+import { presetForAnyHarness } from "@superset/chat/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -17,26 +17,18 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
-import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
-import {
-	agentLaunchPresetId,
-	describeAgentLaunchPreferences,
-	resolveAgentLaunchPreferences,
-} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
-import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
-import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
-import { useHostCompatibility } from "../hooks/useHostCompatibility";
+import { useLaunchSession } from "../hooks/useLaunchSession";
+import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
-import { openDesktopChatTab } from "./utils/openDesktopChatTab";
 
 /**
- * Bottom sheet for the tab strip's + — the host's agent presets plus a plain
- * shell, each row launching a new session and landing on its tab. An agent
+ * Bottom sheet for + when no agents are cached, and for "Resume a chat" — the
+ * host's agent presets, a plain shell and the chats to resume. An agent
  * launches with the model and effort the home composer remembered for it,
  * shown under its name so the row says what it starts.
  */
@@ -46,15 +38,13 @@ export function NewSessionSheet() {
 	const router = useRouter();
 	const theme = useTheme();
 	const queryClient = useQueryClient();
-	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
-	const { workspace, host, isResolving } = useWorkspaceHost(id ?? null);
+	const { workspace, host, cloud, isResolving } = useWorkspaceHost(id ?? null);
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
-	const { hostVersion } = useHostCompatibility(hostUrl);
 
 	const presetsQuery = useHostAgentConfigs({
-		machineId: host?.machineId ?? null,
+		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
 	const presets = presetsQuery.data ?? [];
@@ -83,28 +73,23 @@ export function NewSessionSheet() {
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
-	const queueChatLaunch = usePendingChatLaunchStore((state) => state.queue);
-	const modelByAgent = useNewSessionPreferencesStore(
-		(state) => state.modelByAgent,
-	);
-	const effortByAgent = useNewSessionPreferencesStore(
-		(state) => state.effortByAgent,
-	);
-	const launchFor = (preset: (typeof presets)[number]) =>
-		resolveAgentLaunchPreferences(
-			agentLaunchPresetId(preset),
-			modelByAgent,
-			effortByAgent,
-		);
+	const launchDescriptions = useAgentLaunchDescriptions(presetsQuery.data);
 
-	// The launching row shows a spinner; every row locks until the launch
-	// resolves so a double-tap can't start two sessions.
-	const [launchingKey, setLaunchingKey] = useState<string | null>(null);
+	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
+		{
+			workspaceId: id ?? null,
+			hostUrl,
+			hostMachineId: host?.machineId ?? null,
+			cloudId: cloud?.id ?? null,
+		},
+	);
+	const [heldKey, setHeldKey] = useState<string | null>(null);
+	const launchingKey = startingKey ?? heldKey;
 
 	let notice: string | null = null;
 	let isLoading = false;
 	let canRetry = false;
-	if (!host) {
+	if (!host && presets.length === 0) {
 		if (isResolving) isLoading = true;
 		else
 			notice = t({
@@ -126,84 +111,20 @@ export function NewSessionSheet() {
 	}
 
 	const launch = async (preset: (typeof presets)[number] | null) => {
-		if (!workspace || !hostUrl || launchingKey !== null) return;
-		setLaunchingKey(preset?.presetId ?? "shell");
-		const chatHarness = (await resolveAcpChatEnabled())
-			? acpHarnessForPreset(preset?.presetId)
-			: undefined;
-		try {
-			const client = getHostServiceClientByUrl(hostUrl);
-			let terminalId: string;
-			if (preset === null) {
-				const created = await client.terminal.createSession.mutate({
-					workspaceId: workspace.id,
-				});
-				terminalId = created.terminalId;
-			} else if (chatHarness && hostStartsChats(hostVersion)) {
-				const { model } = launchFor(preset);
-				const result = await client.agents.run.mutate({
-					workspaceId: workspace.id,
-					agent: preset.presetId,
-					prompt: "",
-					model: model?.id,
-					surface: "chat",
-				});
-				if (result.chatSessionId) {
-					openDesktopChatTab(client, workspace.id, result.chatSessionId);
-				}
-				terminalId = result.chatSessionId ?? result.sessionId;
-			} else if (chatHarness) {
-				const { model, effort } = launchFor(preset);
-				const created = await getChatTransport(hostUrl).createSession({
-					commandId: randomUUID(),
-					workspaceId: workspace.id,
-					harness: chatHarness,
-					modelId: model?.id,
-				});
-				queueChatLaunch(created.sessionId, {
-					content: [],
-					modelLabel: model?.label ?? null,
-					effortLabel: effort?.label ?? null,
-				});
-				openDesktopChatTab(client, workspace.id, created.sessionId);
-				terminalId = created.sessionId;
-			} else {
-				const { model, effort } = launchFor(preset);
-				const result = await client.agents.run.mutate({
-					workspaceId: workspace.id,
-					agent: preset.presetId,
-					prompt: "",
-					model: model?.id,
-					effort: effort?.id,
-				});
-				if (result.kind !== "terminal") {
-					throw new Error(`${result.label} did not start a terminal session`);
-				}
-				terminalId = result.sessionId;
-			}
-			if (host) {
-				void queryClient.invalidateQueries({
-					queryKey: getHostTerminalsQueryKey(host.machineId),
-				});
-			}
-			router.dismissTo(
-				`/(authenticated)/workspace/${workspace.id}?tab=${terminalId}`,
-			);
-		} catch (error) {
-			setLaunchingKey(null);
-			Alert.alert(
-				t({
-					message: "Could not start session",
-				}),
-				errorCopy(error),
-			);
-		}
+		if (launchingKey !== null) return;
+		const launched = await launchSession(preset);
+		if (!launched) return;
+		const { terminalId, fresh } = launched;
+		setHeldKey(preset?.presetId ?? "shell");
+		router.dismissTo(
+			`/(authenticated)/workspace/${id}?tab=${terminalId}${fresh ? `&fresh=${terminalId}` : ""}`,
+		);
 	};
 
 	const resume = async (chat: (typeof endedChats)[number]) => {
 		if (!workspace || !hostUrl || !chat.harnessSessionId) return;
 		if (launchingKey !== null) return;
-		setLaunchingKey(chat.sessionId);
+		setHeldKey(chat.sessionId);
 		try {
 			const sessionId = await resumeChat({
 				transport: getChatTransport(hostUrl),
@@ -225,7 +146,7 @@ export function NewSessionSheet() {
 				`/(authenticated)/workspace/${workspace.id}?tab=${sessionId}`,
 			);
 		} catch (error) {
-			setLaunchingKey(null);
+			setHeldKey(null);
 			Alert.alert(
 				t({ message: "Could not resume the chat" }),
 				errorCopy(error),
@@ -278,9 +199,7 @@ export function NewSessionSheet() {
 						/>
 					}
 					label={preset.label}
-					subtitle={
-						describeAgentLaunchPreferences(launchFor(preset)) ?? undefined
-					}
+					subtitle={launchDescriptions.get(preset.id)}
 					trailing={launchingKey === preset.presetId ? spinner : undefined}
 					onPress={() => void launch(preset)}
 				/>

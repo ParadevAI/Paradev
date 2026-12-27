@@ -1,5 +1,9 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import {
+	type HostCreateResult,
+	workspacesCreate,
+} from "@superset/tools/operations/workspaces/create";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import {
@@ -7,6 +11,7 @@ import {
 	resolveHostTarget,
 } from "../../../lib/host-target";
 import { workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 import { createCloudWorkspace } from "./createCloudWorkspace";
 import { currentWorkspaceProjectId } from "./currentWorkspaceProjectId";
@@ -75,22 +80,18 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
+		const organizationId = tools.organizationId;
 		const defaultHostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
 			organizationId,
 		);
 		if (!defaultHostId) {
-			return await createCloudWorkspace({
-				api: ctx.api,
-				organizationId,
-				options,
-			});
+			return await createCloudWorkspace({ api: ctx.api, tools, options });
 		}
 		if (options.environment) {
 			throw new CLIError(
@@ -221,71 +222,56 @@ export default command({
 			);
 		}
 
-		target ??= await resolveTarget();
-
 		if (!isSession && !options.name) {
 			throw new CLIError("--name is required when --project is set");
 		}
 
 		const attachmentIds = options.attachment
 			? await uploadAttachments({
-					target,
+					target: target ?? (await resolveTarget()),
 					api: ctx.api,
 					paths: options.attachment,
 				})
 			: [];
 
-		const agents =
-			options.agent && options.prompt
-				? [
-						{
-							agent: options.agent,
-							prompt: options.prompt,
-							model: options.model,
-							effort: options.effort,
-							...(attachmentIds.length > 0 ? { attachmentIds } : {}),
-						},
-					]
-				: undefined;
-
-		if (isSession) {
-			const result = await target.client.workspaces.createSession.mutate({
-				name: options.name,
-				agents,
+		const { data } = await runOperation(
+			workspacesCreate,
+			{
+				hostId: defaultHostId,
+				projectId,
+				session: isSession || undefined,
+				name: options.name ?? undefined,
+				...(checkout === "local" ? { checkout } : {}),
+				branch: options.branch ?? undefined,
+				pr: options.pr ?? undefined,
+				taskId: options.task ?? undefined,
+				baseBranch: options.baseBranch ?? undefined,
+				skipBranchPrefix: options.skipBranchPrefix ?? undefined,
+				tags: options.tag?.length ? options.tag : undefined,
+				agents:
+					options.agent && options.prompt
+						? [
+								{
+									agent: options.agent,
+									prompt: options.prompt,
+									model: options.model ?? undefined,
+									effort: options.effort ?? undefined,
+									...(attachmentIds.length > 0 ? { attachmentIds } : {}),
+								},
+							]
+						: undefined,
 				command: options.command ?? undefined,
-			});
-			const links = workspaceLinks(result.workspace.id);
-			return {
-				data: { ...result, ...links },
-				message: `Created session "${result.workspace.name}" on host ${target.hostId}\n${links.webUrl}`,
-			};
-		}
+			},
+			tools,
+		);
 
-		if (!options.name) {
-			throw new CLIError("--name is required when --project is set");
-		}
-		const create =
-			checkout === "local"
-				? target.client.workspaces.createLocal
-				: target.client.workspaces.create;
-		const result = await create.mutate({
-			projectId,
-			name: options.name,
-			...(checkout === "local" ? { checkout } : {}),
-			branch: options.branch,
-			pr: options.pr,
-			taskId: options.task,
-			baseBranch: options.baseBranch,
-			skipBranchPrefix: options.skipBranchPrefix ?? undefined,
-			agents,
-			command: options.command ?? undefined,
-			...(options.tag?.length ? { tags: options.tag } : {}),
-		});
-
+		const result = data as HostCreateResult;
 		const links = workspaceLinks(result.workspace.id);
-		const summary = result.alreadyExists
-			? `Reused existing workspace "${result.workspace.name}" on host ${target.hostId}`
-			: `Created workspace "${result.workspace.name}" on host ${target.hostId}`;
+		const kind = isSession ? "session" : "workspace";
+		const summary =
+			"alreadyExists" in result && result.alreadyExists
+				? `Reused existing workspace "${result.workspace.name}" on host ${defaultHostId}`
+				: `Created ${kind} "${result.workspace.name}" on host ${defaultHostId}`;
 		return {
 			data: { ...result, ...links },
 			message: `${summary}\n${links.webUrl}`,

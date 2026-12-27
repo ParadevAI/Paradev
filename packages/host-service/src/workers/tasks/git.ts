@@ -3,10 +3,10 @@
 // host-service event loop. Credential env is resolved in-process (it needs
 // the credential provider) and crosses as plain data.
 
-import { mkdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import type { ParsedGitHubRemote } from "@superset/shared/github-remote";
 import {
 	detectExternalWorktrees,
 	EXTERNAL_WORKTREE_SOURCES,
@@ -18,6 +18,8 @@ import {
 	readGitIdentity,
 } from "../../runtime/git/identity.ts";
 import { resolveRef, resolveUpstream } from "../../runtime/git/refs.ts";
+import { resolveSnapshotDestinations } from "../../runtime/git/resolve-github-remote.ts";
+import { saveUncommittedChanges } from "../../runtime/git/save-uncommitted-changes.ts";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { isMissingPath } from "../../runtime/path-state/index.ts";
 import {
@@ -48,9 +50,14 @@ import { addBranchWorktree } from "../../trpc/router/workspace-creation/shared/a
 import { listWorktreeBranches } from "../../trpc/router/workspace-creation/shared/branch-search.ts";
 import { enablePushAutoSetupRemote } from "../../trpc/router/workspace-creation/shared/git-config.ts";
 import {
+	listGitWorktrees,
 	normalizeWorktreePath,
 	parseWorktreeList,
 } from "../../trpc/router/workspace-creation/shared/worktree-list.ts";
+import {
+	prepareWorktreePath,
+	resolveWorktreePathCase,
+} from "../../trpc/router/workspace-creation/shared/worktree-paths.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
 
 // How many `git show` pairs run at once for a bulk diff request. Each pair
@@ -344,11 +351,17 @@ export const gitWorktreeStateTask = defineWorkerTask<
 		// commit and the initial scaffold commit would read as "unpushed"
 		// forever. This treats exactly one commit as the empty baseline.
 		ignoreInitialCommit?: boolean;
+		failOnUnknownCommits?: boolean;
 	},
 	{ hasChanges: boolean; hasUnpushedCommits: boolean }
 >({
 	type: "git/worktreeState",
-	handler: async ({ worktreePath, gitEnv, ignoreInitialCommit }) => {
+	handler: async ({
+		worktreePath,
+		gitEnv,
+		ignoreInitialCommit,
+		failOnUnknownCommits,
+	}) => {
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
 		const status = await git.status();
 		let hasUnpushedCommits = false;
@@ -363,11 +376,19 @@ export const gitWorktreeStateTask = defineWorkerTask<
 			const count = Number.parseInt(result.trim(), 10);
 			hasUnpushedCommits =
 				Number.isFinite(count) && count > (ignoreInitialCommit ? 1 : 0);
-		} catch {
-			// Leave false — `rev-list` failure isn't a signal we can act on.
+		} catch (err) {
+			if (failOnUnknownCommits) throw err;
 		}
 		return { hasChanges: !status.isClean(), hasUnpushedCommits };
 	},
+});
+
+export const gitSaveUncommittedChangesTask = defineWorkerTask<
+	{ worktreePath: string; gitEnv: GitTaskEnv; ref: string; message: string },
+	{ commit: string } | null
+>({
+	type: "git/saveUncommittedChanges",
+	handler: (input) => saveUncommittedChanges(input),
 });
 
 export const gitWorktreeRemoveTask = defineWorkerTask<
@@ -377,8 +398,13 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		gitEnv: GitTaskEnv;
 		/** false lets git refuse a worktree with uncommitted changes. */
 		force?: boolean;
+		expectedBranch?: string;
 	},
-	{ stillRegistered: boolean; removeError?: string }
+	{
+		stillRegistered: boolean;
+		removeError?: string;
+		branchHead?: string;
+	}
 >({
 	type: "git/removeWorktree",
 	// This task outlives its caller's budget in the field (HOST-SERVICE-17,
@@ -386,7 +412,7 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 	// for unrelated reasons, so each announces itself before starting and the
 	// pool names the last one in the timeout error.
 	handler: async (
-		{ repoPath, worktreePath, gitEnv, force = true },
+		{ repoPath, worktreePath, gitEnv, force = true, expectedBranch },
 		reportPhase,
 	) => {
 		// Labelled from the first statement so every moment of the handler
@@ -398,6 +424,16 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		// (macOS `/var` → `/private/var`) still matches its registration.
 		// `realpathSync.native` is a blocking syscall, hence its own phase.
 		const target = normalizeWorktreePath(worktreePath);
+		let branchHead: string | undefined;
+		if (expectedBranch) {
+			reportPhase?.("verify-branch");
+			const registered = (await listGitWorktrees(git)).find(
+				(w) => normalizeWorktreePath(w.path) === target,
+			);
+			if (registered?.branch === expectedBranch && registered.head) {
+				branchHead = registered.head;
+			}
+		}
 		// The registry read below decides "registered or not" (the command's
 		// exit text is locale- and version-dependent), but registration is
 		// not the whole story: git can unregister the worktree and still fail
@@ -430,24 +466,39 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 				(w) => normalizeWorktreePath(w.path) === target,
 			),
 			removeError,
+			branchHead,
 		};
 	},
 });
 
 export const gitDeleteBranchTask = defineWorkerTask<
-	{ repoPath: string; branch: string; gitEnv: GitTaskEnv },
+	{
+		repoPath: string;
+		branch: string;
+		expectedHead: string;
+		gitEnv: GitTaskEnv;
+	},
 	{ deleted: boolean }
 >({
 	type: "git/deleteLocalBranch",
-	handler: async ({ repoPath, branch, gitEnv }) => {
+	handler: async ({ repoPath, branch, expectedHead, gitEnv }) => {
 		const git = createUserSimpleGit(repoPath, { env: gitEnv });
 		// `branch --list` exits 0 whether or not the branch exists (empty
 		// output when absent), so an absent ref — renamed, pruned, or never
 		// materialized — already satisfies the goal, while a thrown failure
 		// propagates instead of being misread as "already deleted".
-		const listed = await git.raw(["branch", "--list", branch]);
+		const listed = await git.raw([
+			"branch",
+			"--list",
+			"--format=%(objectname)",
+			"--",
+			branch,
+		]);
 		if (listed.trim().length === 0) return { deleted: false };
-		await git.raw(["branch", "-D", branch]);
+		if (listed.trim() !== expectedHead) {
+			throw new Error("The branch moved during workspace deletion");
+		}
+		await git.raw(["branch", "-D", "--", branch]);
 		return { deleted: true };
 	},
 });
@@ -713,8 +764,7 @@ export const gitPrHeadBaseTask = defineWorkerTask<
 });
 
 export type RestoreWorktreeResult =
-	| { kind: "restored" }
-	| { kind: "already-registered" }
+	| { kind: "restored" | "already-registered"; worktreePath: string }
 	| { kind: "registered-elsewhere"; path: string }
 	| { kind: "path-occupied" }
 	| { kind: "branch-missing" }
@@ -784,7 +834,10 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 		if (registeredPath) {
 			return normalizeWorktreePath(registeredPath) ===
 				normalizeWorktreePath(worktreePath)
-				? { kind: "already-registered" }
+				? {
+						kind: "already-registered",
+						worktreePath: await resolveWorktreePathCase(worktreePath),
+					}
 				: { kind: "registered-elsewhere", path: registeredPath };
 		}
 		if (!isMissingPath(worktreePath)) return { kind: "path-occupied" };
@@ -803,7 +856,7 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 		if (ref?.kind !== "local" && ref?.kind !== "remote-tracking") {
 			return { kind: "branch-missing" };
 		}
-		mkdirSync(dirname(worktreePath), { recursive: true });
+		worktreePath = await prepareWorktreePath(worktreePath);
 		await addBranchWorktree({
 			git,
 			plan: {
@@ -815,7 +868,7 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 			sparsePaths,
 		});
 		await enablePushAutoSetupRemote(git, worktreePath, "[git/restoreWorktree]");
-		return { kind: "restored" };
+		return { kind: "restored", worktreePath };
 	},
 });
 
@@ -849,10 +902,15 @@ const SNAPSHOT_IDENTITY = {
 	GIT_COMMITTER_EMAIL: "teleport@superset.sh",
 };
 
-/** The remote a snapshot goes to (`origin`, else the first), and every URL `git push` uses for it. */
+/** The remote a snapshot goes to (`origin`, else the first), and the GitHub identity of each push URL. */
 export const gitSnapshotRemoteTask = defineWorkerTask<
 	{ worktreePath: string; gitEnv: GitTaskEnv },
-	{ remote: string; pushUrls: string[] } | null
+	{
+		remote: string;
+		pushUrls: string[];
+		repositories?: (ParsedGitHubRemote | null)[];
+		sshCommand?: string;
+	} | null
 >({
 	type: "git/snapshotRemote",
 	handler: async ({ worktreePath, gitEnv }) => {
@@ -868,7 +926,11 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 			.split("\n")
 			.map((url) => url.trim())
 			.filter(Boolean);
-		return { remote, pushUrls };
+		return {
+			remote,
+			pushUrls,
+			...(await resolveSnapshotDestinations(git, pushUrls)),
+		};
 	},
 });
 
@@ -878,11 +940,17 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
  * user's index, working tree and branch do not change.
  */
 export const gitPushSnapshotTask = defineWorkerTask<
-	{ worktreePath: string; remote: string; branch: string; gitEnv: GitTaskEnv },
+	{
+		worktreePath: string;
+		remote: string;
+		branch: string;
+		gitEnv: GitTaskEnv;
+		aliasUrl?: string;
+	},
 	{ commit: string }
 >({
 	type: "git/pushSnapshot",
-	handler: async ({ worktreePath, remote, branch, gitEnv }) => {
+	handler: async ({ worktreePath, remote, branch, gitEnv, aliasUrl }) => {
 		const scratch = await mkdtemp(join(tmpdir(), "superset-snapshot-"));
 		try {
 			const identity = await createUserSimpleGit(worktreePath, { env: gitEnv })
@@ -914,6 +982,14 @@ export const gitPushSnapshotTask = defineWorkerTask<
 								SNAPSHOT_COMMIT_MESSAGE,
 							])
 						).trim();
+			if (
+				aliasUrl &&
+				(
+					await git.raw(["remote", "get-url", "--push", "--all", remote])
+				).trim() !== aliasUrl
+			) {
+				throw new Error("Snapshot push URL changed during the move");
+			}
 			await git.raw(["push", remote, `${commit}:refs/heads/${branch}`]);
 			return { commit };
 		} finally {
@@ -935,6 +1011,7 @@ export const gitTasks = [
 	gitAuthorNameTask,
 	gitWorktreeStateTask,
 	gitWorktreeRemoveTask,
+	gitSaveUncommittedChangesTask,
 	gitDeleteBranchTask,
 	gitAutomaticBranchRenamableTask,
 	gitRenameBranchTask,

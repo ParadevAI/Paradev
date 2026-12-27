@@ -21,6 +21,7 @@ interface DeletePageDialogProps {
 	title: string;
 	versionCount: number;
 	onConfirm: () => Promise<void>;
+	onCloseAutoFocus?: (event: Event) => void;
 }
 
 export function DeletePageDialog({
@@ -29,6 +30,7 @@ export function DeletePageDialog({
 	title,
 	versionCount,
 	onConfirm,
+	onCloseAutoFocus,
 }: DeletePageDialogProps) {
 	const { t } = useLingui();
 	const [busy, setBusy] = useState(false);
@@ -54,7 +56,12 @@ export function DeletePageDialog({
 
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent>
+			<AlertDialogContent
+				onCloseAutoFocus={onCloseAutoFocus}
+				onEscapeKeyDown={(event) => {
+					if (busy) event.preventDefault();
+				}}
+			>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						<Trans>Delete “{title}”?</Trans>

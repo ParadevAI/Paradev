@@ -1,5 +1,7 @@
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
+import { isAgentMode } from "@superset/cli-framework";
 import {
+	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
@@ -81,6 +83,7 @@ export function createApiClient(opts: {
 					}
 					headers["x-superset-client"] = `cli/${env.VERSION}`;
 					if (!isTelemetryEnabled()) headers[TELEMETRY_HEADER] = "off";
+					if (isAgentMode()) headers[AGENT_CLIENT_HEADER] = "1";
 					return headers;
 				},
 			}),

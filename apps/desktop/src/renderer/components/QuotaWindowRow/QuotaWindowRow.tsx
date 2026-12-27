@@ -38,9 +38,7 @@ export function QuotaWindowRow({
 					style={{ width: `${Math.max(percent, 1)}%` }}
 				/>
 			</div>
-			<span className="text-right text-[11px] tabular-nums">
-				{window.usedPercent}%
-			</span>
+			<span className="text-right text-[11px] tabular-nums">{percent}%</span>
 			<span
 				className="text-right text-[11px] text-muted-foreground tabular-nums"
 				title={

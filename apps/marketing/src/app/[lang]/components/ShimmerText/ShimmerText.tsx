@@ -16,7 +16,7 @@ export function ShimmerText({ children, className = "" }: ShimmerTextProps) {
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_50%,transparent)] motion-safe:animate-shimmer-window motion-reduce:hidden"
 			>
-				<span className="block whitespace-nowrap text-neutral-100/90 motion-safe:animate-shimmer-text">
+				<span className="block truncate text-neutral-100/90 motion-safe:animate-shimmer-text">
 					{children}
 				</span>
 			</span>

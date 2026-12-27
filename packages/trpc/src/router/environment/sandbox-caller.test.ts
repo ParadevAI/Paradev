@@ -69,6 +69,9 @@ describe("environment procedures called from a cloud workspace", () => {
 		await expect(
 			box.environment.builds({ environmentId: OTHER_ENVIRONMENT_ID }),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
+		await expect(
+			box.environment.update({ id: OTHER_ENVIRONMENT_ID, name: "renamed" }),
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
 		expect(started).toEqual([]);
 	});
 });

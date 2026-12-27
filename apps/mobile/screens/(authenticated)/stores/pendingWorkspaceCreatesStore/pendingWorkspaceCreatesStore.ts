@@ -23,9 +23,11 @@ export interface PendingWorkspaceCreateInput {
 	branchLabel: string | null;
 	agentId: string;
 	agentLabel: string;
-	/** Null launches the agent's own default. */
+	/** Null names no model: the host decides. */
 	model: string | null;
 	effort: string | null;
+	/** The permission mode a chat starts in. */
+	mode?: string | null;
 	message: PromptInputMessage;
 	/**
 	 * The message's attachments, already in cloud storage. Resolved before the

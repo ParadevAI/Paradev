@@ -7,14 +7,14 @@ const BASE_LENGTH = 100;
 const LAYOUT = {
 	horizontal: {
 		frame:
-			"overflow-x-auto scrollbar-hide shadow-[inset_0_-1px_0_rgb(255_255_255/0.1)]",
+			"overflow-x-auto scrollbar-hide shadow-[inset_0_-1px_0_rgb(255_255_255/0.03)]",
 		row: "w-max min-w-full items-center gap-1 px-4 sm:px-0",
 		light: "bottom-0 left-0 h-[3px] origin-left",
 		glow: "bg-gradient-to-r",
 		line: "inset-x-0 bottom-0 h-px bg-gradient-to-r",
 	},
 	vertical: {
-		frame: "shadow-[inset_1px_0_0_rgb(255_255_255/0.1)]",
+		frame: "shadow-[inset_1px_0_0_rgb(255_255_255/0.03)]",
 		row: "flex-col gap-1",
 		light: "top-0 left-0 w-[3px] origin-top",
 		glow: "bg-gradient-to-b",

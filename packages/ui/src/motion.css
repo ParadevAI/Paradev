@@ -1,22 +1,16 @@
 @theme inline {
-	--animate-shimmer-window: shimmer-window var(--shimmer-duration, 2s) linear
-		infinite;
-	--animate-shimmer-text: shimmer-text var(--shimmer-duration, 2s) linear
-		infinite;
+	--animate-shimmer-window: shimmer-window var(--shimmer-duration, 2s)
+		steps(var(--shimmer-steps, 120)) infinite;
+	--animate-shimmer-text: shimmer-text var(--shimmer-duration, 2s)
+		steps(var(--shimmer-steps, 120)) infinite;
 	--animate-spin-slow: spin-slow 3.6s linear infinite;
 	--animate-block-fade: block-fade 320ms ease-out both;
 	--animate-thinking-pulse: thinking-pulse 1.8s ease-in-out infinite;
-	--animate-wave-cell: wave-cell 1.2s steps(3, end) infinite both;
+	--animate-wave-frames: wave-frames 1.2s steps(24, end) infinite;
 
-	@keyframes wave-cell {
-		0%,
-		58.333%,
-		100% {
-			opacity: 0;
-		}
-		12.5%,
-		45.833% {
-			opacity: 1;
+	@keyframes wave-frames {
+		to {
+			transform: translateX(-100%);
 		}
 	}
 
@@ -87,5 +81,30 @@
 @keyframes braille-spin {
 	to {
 		transform: translateY(-100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(
+			[data-slot="popover-content"],
+			[data-slot="hover-card-content"],
+			[data-slot="tooltip-content"],
+			[data-slot="select-content"],
+			[data-slot="dialog-content"],
+			[data-slot="alert-dialog-content"],
+			[data-slot="sheet-content"],
+			[data-slot="dropdown-menu-content"],
+			[data-slot="dropdown-menu-sub-content"],
+			[data-slot="context-menu-content"],
+			[data-slot="context-menu-sub-content"],
+			[data-slot="menubar-content"],
+			[data-slot="menubar-sub-content"]
+		) {
+		--tw-enter-scale: 1;
+		--tw-exit-scale: 1;
+		--tw-enter-translate-x: 0;
+		--tw-enter-translate-y: 0;
+		--tw-exit-translate-x: 0;
+		--tw-exit-translate-y: 0;
 	}
 }

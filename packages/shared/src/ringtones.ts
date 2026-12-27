@@ -100,7 +100,7 @@ export const RINGTONES: RingtoneData[] = [
 		filename: "codecompleteedm.mp3",
 		emoji: "🎧",
 		color: "from-violet-500 to-fuchsia-500",
-		duration: 56,
+		duration: 29,
 	},
 	{
 		id: "comeback",

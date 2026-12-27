@@ -25,12 +25,11 @@ import {
 	useTitleBarSideSlot,
 } from "renderer/routes/_authenticated/_dashboard/providers/TitleBarSlotsProvider";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
-import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import type { StoreApi } from "zustand/vanilla";
 import { useNewTabLists } from "../../hooks/useNewTabLists";
 import { renderBrowserTabIcon } from "../../hooks/usePaneRegistry/components/BrowserPane";
 import type { PaneViewerData } from "../../types";
-import { NotificationStatusIndicator } from "../NotificationStatusIndicator";
+import { renderTabStatus } from "../NotificationStatusIndicator";
 import { NEW_TAB_PANE } from "../RightPaneNewTab";
 import { PullRequestCountsPrefetch } from "./components/PullRequestCountsPrefetch";
 import {
@@ -125,11 +124,7 @@ export function RightPaneArea({
 						store.getState().setPanePinned({ paneId: pane.id, pinned: true });
 					}
 				}}
-				renderTabAccessory={(tab) => (
-					<NotificationStatusIndicator
-						sources={getNotificationSourcesForTab(tab)}
-					/>
-				)}
+				renderTabAccessory={renderTabStatus}
 				renderTabBarLeading={isFullScreen ? () => <WindowChrome /> : undefined}
 				onAddTab={() => store.getState().addTab({ panes: [NEW_TAB_PANE] })}
 				renderTabBarTrailing={() => (

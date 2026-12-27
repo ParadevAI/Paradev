@@ -18,9 +18,7 @@ export async function GET(
 	{ params }: RouteContext,
 ): Promise<Response> {
 	const { path } = await params;
-	const authServerMetadata = await auth.api.getOAuthServerConfig({
-		headers: request.headers,
-	});
+	const authServerMetadata = await auth.api.getOAuthServerConfig();
 	const resourcePath = `/${path.join("/")}`;
 
 	return Response.json(

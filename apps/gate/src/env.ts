@@ -8,6 +8,8 @@ const envSchema = z.object({
 	 * Unset for a local `wrangler dev`, which answers on one hostname for every workspace.
 	 */
 	SANDBOX_GATE_DOMAIN: z.string().min(1).optional(),
+	/** Asked for a workspace's current address when a ticket has none or its target stopped answering. */
+	NEXT_PUBLIC_API_URL: z.string().url(),
 });
 
 export type SandboxGateEnv = z.infer<typeof envSchema>;

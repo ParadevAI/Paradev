@@ -32,6 +32,6 @@ Sentry.init({
 			? null
 			: event,
 	sendDefaultPii: true,
-	enableLogs: true,
+	enableLogs: false,
 	debug: false,
 });

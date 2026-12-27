@@ -61,7 +61,7 @@ export function HostHeader({
 			<div className="flex items-center gap-2">
 				<span
 					className={cn(
-						"size-2 rounded-full",
+						"size-2 shrink-0 rounded-full",
 						isOnline ? "bg-emerald-500" : "bg-muted-foreground/40",
 					)}
 				/>
@@ -99,21 +99,23 @@ export function HostHeader({
 					<button
 						type="button"
 						onClick={() => setIsEditing(true)}
-						className="flex items-center gap-2 text-left hover:text-foreground"
+						className="flex min-w-0 items-center gap-2 text-left hover:text-foreground"
 						title={t({
 							message: "Rename host",
 						})}
 					>
-						<h2 className="text-xl font-semibold">{name}</h2>
-						<LuPencil className="size-4 text-muted-foreground" />
+						<h2 className="text-xl font-semibold wrap-anywhere">{name}</h2>
+						<LuPencil className="size-4 shrink-0 text-muted-foreground" />
 					</button>
 				) : (
-					<h2 className="text-xl font-semibold">{name}</h2>
+					<h2 className="min-w-0 text-xl font-semibold wrap-anywhere">
+						{name}
+					</h2>
 				)}
 			</div>
 			<p className="text-sm text-muted-foreground mt-1">
 				{isOnline ? <Trans>Online</Trans> : <Trans>Offline</Trans>} ·{" "}
-				<span className="font-mono">{machineId}</span>
+				<span className="font-mono wrap-anywhere">{machineId}</span>
 			</p>
 		</div>
 	);

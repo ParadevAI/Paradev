@@ -4,6 +4,7 @@ import {
 	ParentScreens,
 	screenLayout,
 	sheetScreenOptions,
+	VisibleScreens,
 } from "@/lib/navigation";
 
 const NO_PARENTS: string[] = [];
@@ -14,15 +15,17 @@ export default function HomeLayout() {
 	return (
 		<Stack
 			screenLayout={screenLayout}
-			layout={({ state, navigation, children }) => (
-				<ParentScreens
-					state={state}
-					navigation={navigation}
-					parents={NO_PARENTS}
-					root="index"
-				>
-					{children}
-				</ParentScreens>
+			layout={({ state, descriptors, navigation, children }) => (
+				<VisibleScreens state={state} descriptors={descriptors}>
+					<ParentScreens
+						state={state}
+						navigation={navigation}
+						parents={NO_PARENTS}
+						root="index"
+					>
+						{children}
+					</ParentScreens>
+				</VisibleScreens>
 			)}
 			screenOptions={{
 				headerBackButtonDisplayMode: "minimal",

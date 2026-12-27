@@ -8,6 +8,10 @@ const HELP: Record<AutomationRunErrorCode, MessageDescriptor> = {
 		message:
 			"The device was offline when this run started. It may have been asleep or shut down.",
 	}),
+	host_timeout: msg({
+		message:
+			"The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again.",
+	}),
 	agent_not_found: msg({
 		message:
 			"The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings.",

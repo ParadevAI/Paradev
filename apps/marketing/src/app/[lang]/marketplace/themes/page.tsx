@@ -5,7 +5,7 @@ import { Button } from "@superset/ui/button";
 import { ThemePreviewCard } from "@superset/ui/theme-preview-card";
 import { ArrowUpRight, Download } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { themeListings } from "@/lib/marketplace";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro.",
+					"Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace/themes"),
@@ -69,7 +69,7 @@ export default async function MarketplaceThemesPage() {
 										size="icon-sm"
 										className="rounded-none"
 									>
-										<Link
+										<LocaleLink
 											href={`/marketplace/themes/${theme.slug}`}
 											aria-label={t({
 												message: `View ${name}`,
@@ -79,7 +79,7 @@ export default async function MarketplaceThemesPage() {
 											})}
 										>
 											<ArrowUpRight className="size-4" aria-hidden="true" />
-										</Link>
+										</LocaleLink>
 									</Button>
 									<Button
 										asChild

@@ -45,6 +45,7 @@ interface PageTitleMenuProps {
 	onRename: () => void;
 	onPreviewVersion: (version: number) => void;
 	compact?: boolean;
+	now?: Date;
 }
 
 export function PageTitleMenu({
@@ -60,8 +61,9 @@ export function PageTitleMenu({
 	onRename,
 	onPreviewVersion,
 	compact = false,
+	now: fixedNow,
 }: PageTitleMenuProps) {
-	const now = useNow(60_000);
+	const now = useNow(60_000, fixedNow);
 	const { t } = useLingui();
 	useFramePointerDown(useCallback(() => onOpenChange(false), [onOpenChange]));
 
@@ -181,7 +183,7 @@ export function PageTitleMenu({
 										<span className="truncate text-muted-foreground text-xs">
 											<Trans>Version {entry.version}</Trans>
 											{" · "}
-											{relativeTime(entry.createdAt)}
+											{relativeTime(entry.createdAt, now)}
 											{entry.version === served ? (
 												<>
 													{" · "}
