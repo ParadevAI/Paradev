@@ -3,6 +3,14 @@
 The release toolchain is `scripts/release/*.ts` (TypeScript, run by Bun — no build
 step). One entry point: **`bun run release`**.
 
+## Choose a desktop version
+
+Use the [release skill](../../.agents/skills/release/SKILL.md) (`$release` in
+Codex or `/release` in Claude Code) to review changes since the last published
+desktop release. It recommends a patch, minor or major bump, checks for CLI
+hotfixes and daemon changes, and shows the draft command for approval.
+The interactive menu leaves the choice to you.
+
 ## Model
 
 - **desktop == host-service == cli** at each desktop release — one unified plain
@@ -34,7 +42,7 @@ step). One entry point: **`bun run release`**.
 | `bun run release mobile review --whats-new "…"` | Sends the uploaded iOS build to App Review. |
 
 `version` for a desktop release is `MAJOR.MINOR.PATCH` (or omit for the
-patch/minor/major menu). See `bun run release desktop --help`.
+patch/minor/major menu). See `bun run release --help`.
 
 ## Cut from a release branch (not `main`)
 
@@ -143,8 +151,8 @@ workflow can restore the unsafe feed. The current workflow only moves the
 
 ## Agent / non-interactive
 
-Every action is reachable via flags; prompts only fire on a TTY. Pass a version
-explicitly and add `--republish` to skip the tag-exists prompt. Flows also export
+Prompts only fire on a TTY. Pass a version explicitly. Use `--republish` only
+when authorized to delete and recreate an existing release and tag. Flows also export
 `runDesktop(args)` / `runCli(args)` for programmatic use.
 
 ## Prerequisites

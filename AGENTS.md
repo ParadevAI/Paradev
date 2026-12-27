@@ -107,8 +107,9 @@ explicit user confirmation, and never apply migrations against a shared or produ
 
 ## Releases
 
-Desktop, host-service, and cli share one version; cut releases on a dedicated branch. Runbook:
-`scripts/release/README.md`. A *canary* is a separate thing: `bash scripts/release-canary.sh
+Use the [release skill](.agents/skills/release/SKILL.md) to recommend a version from the
+changes that will ship. Cut desktop, host-service, and CLI together on a dedicated branch
+using the [release runbook](scripts/release/README.md). A *canary* is a separate thing: `bash scripts/release-canary.sh
 [commit]` builds the rolling internal `desktop-canary` prerelease, not a versioned release.
 
 ## Plugins
