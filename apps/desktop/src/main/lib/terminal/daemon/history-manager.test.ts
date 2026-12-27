@@ -1,5 +1,8 @@
-import { expect, test } from "bun:test";
-import { HistoryReader } from "../../terminal-history";
+import { expect, spyOn, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { HistoryReader, HistoryWriter } from "../../terminal-history";
 import { HistoryManager } from "./history-manager";
 
 function setup() {
@@ -21,46 +24,96 @@ function setup() {
 	return { manager, reader, session, write };
 }
 
-test("exit during a clear saves only post-clear output, including buffered writes", async () => {
-	const { manager, reader, session, write } = setup();
-	await manager.initHistoryWriter({ ...session, initialScrollback: "old" });
-	write("before\x1b[3Jafter");
-	write("-during");
-	manager.closeHistoryWriter(session.paneId, 0);
-	write("-late");
-	await manager.cleanup();
-	expect(await reader.readScrollback()).toBe("after-during");
-	expect((await reader.readMetadata())?.endedAt).toBeString();
-});
+function historyTest(
+	name: string,
+	run: (context: ReturnType<typeof setup>) => Promise<void>,
+) {
+	test(name, async () => {
+		const home = await mkdtemp(join(tmpdir(), "history-manager-"));
+		const previous = process.env.SUPERSET_HOME_DIR;
+		process.env.SUPERSET_HOME_DIR = home;
+		try {
+			const context = setup();
+			try {
+				await run(context);
+			} finally {
+				await context.manager.cleanup();
+			}
+		} finally {
+			if (previous === undefined) delete process.env.SUPERSET_HOME_DIR;
+			else process.env.SUPERSET_HOME_DIR = previous;
+			await rm(home, { recursive: true, force: true });
+		}
+	});
+}
 
-test("a reset supersedes a pending clear without restoring opted-out sessions", async () => {
-	const { manager, reader, session, write } = setup();
-	await manager.initHistoryWriter(session);
-	write("\x1b[3Jstale");
-	const other = {
-		...session,
-		paneId: crypto.randomUUID(),
-		persistHistory: false,
-	};
-	const reset = manager.resetAll(
-		new Map([
-			[session.paneId, session],
-			[other.paneId, other],
-		]),
-	);
-	write("fresh");
-	await reset;
-	expect(manager.isRecording(other.paneId)).toBe(false);
-	expect(await reader.readMetadata()).toMatchObject({ endedAt: undefined });
-	await manager.cleanup();
-	expect(await reader.readScrollback()).toBe("fresh");
-});
+historyTest(
+	"a reset supersedes a pending clear without restoring opted-out sessions",
+	async ({ manager, reader, session, write }) => {
+		await manager.initHistoryWriter(session);
+		write("\x1b[3Jstale");
+		const other = {
+			...session,
+			paneId: crypto.randomUUID(),
+			persistHistory: false,
+		};
+		const reset = manager.resetAll(
+			new Map([
+				[session.paneId, session],
+				[other.paneId, other],
+			]),
+		);
+		write("fresh");
+		await reset;
+		expect(manager.isRecording(other.paneId)).toBe(false);
+		expect(await reader.readMetadata()).toMatchObject({ endedAt: undefined });
+		await manager.cleanup();
+		expect(await reader.readScrollback()).toBe("fresh");
+	},
+);
 
-test("deleting a pane during initialization leaves no history", async () => {
-	const { manager, reader, session } = setup();
-	const opening = manager.initHistoryWriter(session);
-	await manager.cleanupHistory(session.paneId, session.workspaceId);
-	await opening;
-	expect(await reader.exists()).toBe(false);
-	expect(manager.isRecording(session.paneId)).toBe(false);
-});
+historyTest(
+	"deleting a pane during initialization leaves no history",
+	async ({ manager, reader, session }) => {
+		const opening = manager.initHistoryWriter(session);
+		await manager.cleanupHistory(session.paneId, session.workspaceId);
+		await opening;
+		expect(await reader.exists()).toBe(false);
+		expect(manager.isRecording(session.paneId)).toBe(false);
+	},
+);
+
+historyTest(
+	"successive clears open only the last replacement even on immediate exit",
+	async ({ manager, reader, session, write }) => {
+		await manager.initHistoryWriter(session);
+		const init = spyOn(HistoryWriter.prototype, "init");
+		try {
+			write("\x1b[3Jfirst");
+			write("discard");
+			write("before\x1b[3Jlast");
+			write("-tail");
+			manager.closeHistoryWriter(session.paneId, 0);
+			write("-late");
+			await manager.cleanup();
+			expect(init).toHaveBeenCalledTimes(1);
+			expect(await reader.readScrollback()).toBe("last-tail");
+			expect((await reader.readMetadata())?.endedAt).toBeString();
+		} finally {
+			init.mockRestore();
+		}
+	},
+);
+
+historyTest(
+	"pending history drops writes over the byte cap and accepts a smaller tail",
+	async ({ manager, reader, session, write }) => {
+		const opening = manager.initHistoryWriter(session);
+		write("first");
+		write("é".repeat(128 * 1024));
+		write("-last");
+		await opening;
+		await manager.cleanup();
+		expect(await reader.readScrollback()).toBe("first-last");
+	},
+);

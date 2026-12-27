@@ -5,13 +5,16 @@ import {
 import {
 	HistoryReader,
 	HistoryWriter,
+	MAX_PENDING_WRITE_BYTES,
 	truncateUtf8ToLastBytes,
 } from "../../terminal-history";
 import { MAX_HISTORY_SCROLLBACK_BYTES } from "./constants";
 import type { SessionInfo } from "./types";
 
 interface Recording {
+	open?: () => Promise<HistoryWriter>;
 	writer?: HistoryWriter;
+	pendingBytes: number;
 	pending: string[];
 }
 
@@ -52,8 +55,6 @@ export class HistoryManager {
 		rows: number;
 		initialScrollback?: string;
 	}): Promise<void> {
-		this.closeHistoryWriter(paneId);
-
 		let safeScrollback = initialScrollback;
 		if (initialScrollback !== undefined) {
 			if (typeof initialScrollback !== "string") {
@@ -78,18 +79,37 @@ export class HistoryManager {
 			}
 		}
 
-		const recording: Recording = { pending: [] };
+		const open = async () => {
+			const writer = new HistoryWriter(workspaceId, paneId, cwd, cols, rows);
+			await writer.init(safeScrollback);
+			return writer;
+		};
+		const current = this.recordings.get(paneId);
+		if (current) {
+			current.pending.length = 0;
+			current.pendingBytes = 0;
+			if (current.open) {
+				current.open = open;
+				return this.diskQueues.get(paneId);
+			}
+			this.closeHistoryWriter(paneId);
+		}
+
+		const recording: Recording = { open, pending: [], pendingBytes: 0 };
 		this.recordings.set(paneId, recording);
 		await this.queueDiskStep(paneId, async () => {
+			if (!recording.open) return;
+			const start = recording.open;
+			recording.open = undefined;
 			try {
-				const writer = new HistoryWriter(workspaceId, paneId, cwd, cols, rows);
-				await writer.init(safeScrollback);
+				const writer = await start();
 				recording.writer = writer;
 				for (const data of recording.pending) writer.write(data);
 				recording.pending.length = 0;
 			} catch (error) {
-				if (this.recordings.get(paneId) === recording)
+				if (this.recordings.get(paneId) === recording) {
 					this.recordings.delete(paneId);
+				}
 				throw error;
 			}
 		});
@@ -124,8 +144,16 @@ export class HistoryManager {
 			return;
 		}
 
-		if (recording.writer) recording.writer.write(data);
-		else recording.pending.push(data);
+		if (recording.writer) {
+			recording.writer.write(data);
+			return;
+		}
+		const bytes = Buffer.byteLength(data);
+		if (!bytes || recording.pendingBytes + bytes > MAX_PENDING_WRITE_BYTES) {
+			return;
+		}
+		recording.pendingBytes += bytes;
+		recording.pending.push(data);
 	}
 
 	closeHistoryWriter(paneId: string, exitCode?: number): void {
@@ -149,7 +177,11 @@ export class HistoryManager {
 	}
 
 	async resetAll(sessions: Map<string, SessionInfo>): Promise<void> {
-		this.closeAllSync();
+		for (const paneId of this.recordings.keys()) {
+			const session = sessions.get(paneId);
+			if (!session?.isAlive || !session.persistHistory)
+				this.closeHistoryWriter(paneId);
+		}
 		const initPromises = [...this.diskQueues.values()];
 		for (const [paneId, session] of sessions.entries()) {
 			if (!session.isAlive || !session.persistHistory) continue;
