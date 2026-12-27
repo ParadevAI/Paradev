@@ -90,7 +90,7 @@ describe("launchAgentSession", () => {
 		const { host, calls } = fakeHost({
 			"sessions.capabilities": {
 				supported: true,
-				supportsModelOnNewSession: true,
+				supportsPinnedModel: true,
 			},
 			"sessions.create": chatCreated,
 		});
@@ -107,7 +107,7 @@ describe("launchAgentSession", () => {
 		expect(calls[1]?.input).toEqual({
 			...base,
 			continueSessionId: "prev-chat",
-			modelOnNewSession: "opus",
+			pinnedModel: "opus",
 		});
 	});
 
@@ -144,11 +144,11 @@ describe("launchAgentSession", () => {
 		expect(calls.at(-1)?.input).toEqual({ ...base, model: "opus" });
 	});
 
-	test("continues a matching terminal with the selected fallback model on supported hosts", async () => {
+	test("starts a new pinned terminal because a live terminal cannot report model changes", async () => {
 		const { host, calls } = fakeHost({
 			"sessions.capabilities": {
 				supported: false,
-				supportsModelOnNewSession: true,
+				supportsPinnedModel: true,
 			},
 			"agents.run": terminalRun,
 		});
@@ -164,8 +164,7 @@ describe("launchAgentSession", () => {
 		});
 		expect(calls.at(-1)?.input).toEqual({
 			...base,
-			continueTerminalId: "term",
-			modelOnNewSession: "opus",
+			model: "opus",
 		});
 	});
 

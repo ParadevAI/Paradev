@@ -130,10 +130,10 @@ describe("sessions router", () => {
 		const input = {
 			workspaceId: WORKSPACE,
 			agent: "claude",
-			modelOnNewSession: "claude-sonnet-4-6",
+			pinnedModel: "claude-sonnet-4-6",
 			prompt: "",
 		};
-		reportedModel = input.modelOnNewSession;
+		reportedModel = input.pinnedModel;
 		const created = await caller.create({
 			...input,
 			continueSessionId: "missing",
@@ -141,7 +141,7 @@ describe("sessions router", () => {
 		await waitFor(
 			() => runtime.live.get(created.sessionId)?.state.status === "idle",
 		);
-		expect(starts[0]?.modelId).toBe(input.modelOnNewSession);
+		expect(starts[0]?.modelId).toBe(input.pinnedModel);
 		const continued = await caller.create({
 			...input,
 			prompt: "Continue",
@@ -161,13 +161,13 @@ describe("sessions router", () => {
 			...input,
 			continueSessionId: first.sessionId,
 			prompt: "Continue",
-			modelOnNewSession: "sonnet",
+			pinnedModel: "sonnet",
 		});
 		expect(next.sessionId).not.toBe(first.sessionId);
 		expect(starts.at(-1)?.modelId).toBe("sonnet");
 	});
 
-	test("restarts a stopped conversation with the pinned model", async () => {
+	test("leaves a stopped chat and its queue alone when a pinned model is requested", async () => {
 		reportedModel = "other-model";
 		const input = { workspaceId: WORKSPACE, agent: "claude" };
 		const first = await caller.create(input);
@@ -179,9 +179,10 @@ describe("sessions router", () => {
 			...input,
 			continueSessionId: first.sessionId,
 			prompt: "Continue",
-			modelOnNewSession: "sonnet",
+			pinnedModel: "sonnet",
 		});
-		expect(next.sessionId).toBe(first.sessionId);
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(runtime.live.get(first.sessionId)).toBeNull();
 		expect(starts.at(-1)?.modelId).toBe("sonnet");
 	});
 
@@ -294,7 +295,7 @@ describe("sessions router", () => {
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,
-			supportsModelOnNewSession: true,
+			supportsPinnedModel: true,
 		});
 		await expect(
 			caller.create({ workspaceId: WORKSPACE, agent: "unsupported" }),

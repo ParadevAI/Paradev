@@ -1,9 +1,4 @@
-import {
-	acpStartModes,
-	presetForAcpHarness,
-	sessionSelections,
-} from "@superset/chat/core";
-import type { SessionState } from "@superset/chat/protocol";
+import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
 import { attachedFilesBlock } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
@@ -165,7 +160,6 @@ export interface AgentRunInput {
 	prompt: string;
 	attachmentIds?: string[];
 	model?: string;
-	modelOnNewSession?: string;
 	effort?: string;
 	mode?: string;
 	/** Session id of a previous run of this agent to restore (e.g. a killed
@@ -625,7 +619,7 @@ export function continuationTarget(
 export function chatContinuationTarget(
 	db: HostDb,
 	store: Pick<TerminalAgentStore, "getChat">,
-	live: { get(sessionId: string): { state: SessionState } | null },
+	live: { get(sessionId: string): { state: { status: string } } | null },
 	input: AgentRunInput,
 ): { terminalId: string; chatSessionId: string; label: string } | null {
 	const config = continuationConfig(db, input);
@@ -639,11 +633,6 @@ export function chatContinuationTarget(
 	}
 	const session = live.get(chatSessionId);
 	if (!session || session.state.status === "dead") return null;
-	if (
-		input.modelOnNewSession &&
-		sessionSelections(session.state).modelId !== input.modelOnNewSession
-	)
-		return null;
 	if (!bindingRunsConfig(db, binding, config)) return null;
 
 	return { terminalId, chatSessionId, label: config.label };
@@ -822,12 +811,12 @@ export async function continueAgent(
 	const terminalId = input.continueTerminalId;
 	if (!terminalId) return null;
 	// `runtime.chat()` opens chat.db on first use, so only a chat asks for it.
-	const isChat = ctx.terminalAgentStore.hasChat(terminalId);
-	const chat = isChat ? ctx.runtime.chat?.() : undefined;
+	const chat = ctx.terminalAgentStore.hasChat(terminalId)
+		? ctx.runtime.chat?.()
+		: undefined;
 	const chatTarget = chat
 		? chatContinuationTarget(ctx.db, ctx.terminalAgentStore, chat.live, input)
 		: null;
-	if (isChat && input.modelOnNewSession && !chatTarget) return null;
 	const target =
 		chatTarget ?? continuationTarget(ctx.db, ctx.terminalAgentStore, input);
 	if (!target) return null;
@@ -878,11 +867,7 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
-	const launchInput =
-		input.modelOnNewSession && !input.model
-			? { ...input, model: input.modelOnNewSession }
-			: input;
-	await primeLaunchCatalog(ctx.db, launchInput);
+	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) {
@@ -890,12 +875,12 @@ export async function runAgentInWorkspace(
 		return continued;
 	}
 
-	validateChatLaunchOptions(launchInput);
+	validateChatLaunchOptions(input);
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	const chat = launchChatAgent(
 		ctx,
-		launchInput,
+		input,
 		workspace.worktreePath,
 		launch.terminalId,
 	);
@@ -903,7 +888,7 @@ export async function runAgentInWorkspace(
 		reactivateWorkspace(ctx, workspace);
 		return chat;
 	}
-	return runTerminalAgent(ctx, launchInput, launch.terminalId);
+	return runTerminalAgent(ctx, input, launch.terminalId);
 }
 
 /** New agent work brings a user-archived workspace back, so it never runs hidden. */
@@ -954,7 +939,6 @@ export const agentsRouter = router({
 				prompt: z.string().default(""),
 				attachmentIds: z.array(z.string().uuid()).optional(),
 				model: z.string().min(1).optional(),
-				modelOnNewSession: z.string().min(1).optional(),
 				effort: z.string().min(1).optional(),
 				mode: z.string().min(1).optional(),
 				resumeSessionId: z.string().min(1).optional(),

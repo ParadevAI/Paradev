@@ -299,7 +299,6 @@ export type ResumeSessionInput = Omit<
 
 /** A chat whose journal is already here (imported from another host) brought back to life. */
 export type ContinueSessionInput = {
-	modelId?: string;
 	sessionId: string;
 	cwd: string;
 	harnessSessionId: string;
@@ -961,7 +960,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				...(input.agentConfigId ? { agentConfigId: input.agentConfigId } : {}),
 				cwd: input.cwd,
 				...selections,
-				...(input.modelId ? { modelId: input.modelId } : {}),
 				// The history is already in the journal: replaying it again would show it twice.
 				resume: {
 					harnessSessionId: input.harnessSessionId,

@@ -757,6 +757,9 @@ export const automationRouter = {
 						}).nextRunAt
 					: existing.nextRunAt;
 
+			const guardAgent =
+				input.agent === undefined &&
+				(input.model != null || target.targetHostId === CLOUD_HOST_ID);
 			const updated = await dbWs.transaction(async (tx) => {
 				const [row] = await tx
 					.update(automations)
@@ -781,16 +784,13 @@ export const automationRouter = {
 					.where(
 						and(
 							eq(automations.id, input.id),
-							input.model && input.agent === undefined
-								? eq(automations.agent, existing.agent)
-								: undefined,
+							guardAgent ? eq(automations.agent, existing.agent) : undefined,
 						),
 					)
 					.returning();
 
 				if (!row) {
-					if (input.model && input.agent === undefined)
-						throw new TRPCError({ code: "CONFLICT" });
+					if (guardAgent) throw new TRPCError({ code: "CONFLICT" });
 					throw userError({
 						code: "NOT_FOUND",
 						message: "Automation not found",
