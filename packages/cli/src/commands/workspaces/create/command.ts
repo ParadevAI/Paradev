@@ -18,7 +18,7 @@ import { currentWorkspaceProjectId } from "./currentWorkspaceProjectId";
 
 export default command({
 	description:
-		"Create a workspace: in the cloud by default if your account has cloud workspaces, else on this machine; --local or --host picks a host",
+		"Create a workspace in the cloud if available, otherwise on this machine. Use --local or --host to pick a host. Use the same --tag for related workspaces to group them in a sidebar folder",
 	options: {
 		host: string().desc("Create on this host (machineId), or `cloud`"),
 		local: boolean().desc("Create on this machine"),
@@ -76,7 +76,7 @@ export default command({
 		tag: string()
 			.variadic()
 			.desc(
-				"Workspace tag. Repeatable. Each tag files the workspace into a sidebar folder of the same name",
+				"Sidebar folder name (e.g. --tag auth-migration). Reuse it for follow-ups. Repeatable. Incompatible with --session",
 			),
 	},
 	run: async ({ ctx, options }) => {
