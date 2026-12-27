@@ -79,12 +79,13 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 		} catch {
 			continue;
 		}
-		const hasPendingMoves = entries.some(
-			(entry) => entry.isDirectory() && entry.name.startsWith(PENDING_MOVE),
-		);
 		const pairs = new Map<string, string>();
 		for (const entry of entries) {
-			const { name } = entry;
+			const pendingName =
+				entry.isDirectory() && entry.name.startsWith(PENDING_MOVE)
+					? entry.name.slice(PENDING_MOVE.length).match(/^\d+-\d+-(.+)$/)?.[1]
+					: undefined;
+			const name = pendingName ?? entry.name;
 			if (
 				name.length > PROJECT_DIR_MAX_LENGTH ||
 				!/^[a-zA-Z0-9-]+$/.test(name)
@@ -94,14 +95,11 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 			for (const { from, to } of renames) {
 				if (
 					(entry.isDirectory() || entry.isSymbolicLink()) &&
-					(!args.repairOnly || hasPendingMoves) &&
+					(!args.repairOnly || pendingName) &&
 					name.startsWith(`${from}-`)
 				) {
 					pairs.set(name, to + name.slice(from.length));
-				} else if (
-					(entry.isSymbolicLink() || hasPendingMoves) &&
-					name.startsWith(`${to}-`)
-				) {
+				} else if (entry.isSymbolicLink() && name.startsWith(`${to}-`)) {
 					pairs.set(from + name.slice(to.length), name);
 				}
 			}
@@ -182,8 +180,16 @@ function moveProject(
 			if (fs.lstatSync(newPath, { throwIfNoEntry: false })) return false;
 			fs.renameSync(oldPath, newPath);
 		} catch {
-			if (linked) fs.symlinkSync(oldName, newPath, "dir");
-			return false;
+			// A mounted project can be read even when its directory cannot move.
+			const remaining = fs.lstatSync(oldPath, {
+				bigint: true,
+				throwIfNoEntry: false,
+			});
+			if (remaining?.dev !== source.dev || remaining.ino !== source.ino)
+				return false;
+			fs.symlinkSync(oldName, newPath, "dir");
+			fs.rmdirSync(marker);
+			return !linked;
 		}
 	}
 	fs.symlinkSync(newName, oldPath, "dir");

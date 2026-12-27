@@ -134,6 +134,33 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		expect(readlinkSync(path.join(projectsDir, oldName))).toBe(newName);
 	});
 
+	it("keeps a readable project accessible when the directory cannot be renamed", () => {
+		const name = addProject(`${legacyHomeDir}/worktrees/mounted`);
+		const old = path.join(projectsDir, name);
+		const current = path.join(
+			projectsDir,
+			claudeProjectDirName(`${homeDir}/worktrees/mounted`),
+		);
+		writeFileSync(path.join(old, "session.jsonl"), "history");
+		const rename = fs.renameSync;
+		const spy = spyOn(fs, "renameSync").mockImplementation((from, to) => {
+			if (from === old)
+				throw Object.assign(new Error("mount point"), { code: "EBUSY" });
+			rename(from, to);
+		});
+		try {
+			move();
+			expect(readFileSync(path.join(current, "session.jsonl"), "utf8")).toBe(
+				"history",
+			);
+			move(true);
+			expect(readlinkSync(current)).toBe(name);
+			expect(readdirSync(projectsDir)).toHaveLength(2);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
 	it("retries a failed reverse link on boot without rolling back current writes", () => {
 		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
 		writeFileSync(path.join(projectsDir, oldName, "session.jsonl"), "{}");
