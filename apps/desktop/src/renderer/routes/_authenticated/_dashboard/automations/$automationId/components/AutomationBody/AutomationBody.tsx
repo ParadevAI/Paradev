@@ -92,15 +92,31 @@ export function AutomationBody({
 	const updateMutation = useMutation({
 		mutationFn: (patch: AutomationUpdatePatch) =>
 			apiTrpcClient.automation.update.mutate({ id: automation.id, ...patch }),
-		onSuccess: () =>
-			Promise.all([
-				utils.automation.get.invalidate({ id: automation.id }),
-				utils.automation.getPrompt.invalidate({ id: automation.id }),
+		onSuccess: async ({ prompt, ...settings }, patch) => {
+			const key = { id: automation.id };
+			utils.automation.get.setData(
+				key,
+				(current) =>
+					current && {
+						...current,
+						...settings,
+						scheduleText: settings.scheduleText ?? current.scheduleText,
+						triggers: current.triggers,
+					},
+			);
+			utils.automation.getPrompt.setData(key, { ...key, prompt });
+			await Promise.all([
+				// Only the detail query returns IDs for newly saved triggers.
+				utils.automation.get.invalidate(key, undefined, {
+					throwOnError: patch.triggers !== undefined,
+				}),
+				utils.automation.getPrompt.invalidate(key),
 				utils.automation.list.invalidate(),
 				queryClient.invalidateQueries({
 					queryKey: ["automation-versions", automation.id],
 				}),
-			]),
+			]);
+		},
 		onError: (error) =>
 			toast.error(
 				errorMessage(
@@ -168,8 +184,11 @@ export function AutomationBody({
 			// the stale pin would drop it.
 			await updateMutation.mutateAsync({
 				...next,
-				...(v2WorkspaceId !== saved.v2WorkspaceId ? { v2WorkspaceId } : {}),
-				...(cloudWorkspaceId !== saved.cloudWorkspaceId
+				...(v2WorkspaceId !== undefined && v2WorkspaceId !== saved.v2WorkspaceId
+					? { v2WorkspaceId }
+					: {}),
+				...(cloudWorkspaceId !== undefined &&
+				cloudWorkspaceId !== saved.cloudWorkspaceId
 					? { cloudWorkspaceId }
 					: {}),
 			});

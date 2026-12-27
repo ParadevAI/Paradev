@@ -32,7 +32,7 @@ interface AutomationDraft {
  */
 export function useAutomationDraft(
 	saved: AutomationDraft,
-	commit: (draft: AutomationDraft) => undefined | Promise<unknown>,
+	commit: (patch: Partial<AutomationDraft>) => undefined | Promise<unknown>,
 	knownConnectionIds?: readonly string[],
 ) {
 	const [edits, setEdits] = useState<Partial<AutomationDraft> | null>(null);
@@ -66,11 +66,11 @@ export function useAutomationDraft(
 
 	const save = async () => {
 		setSubmitted(true);
-		if (problems.length > 0 || saving) return;
+		if (problems.length > 0 || saving || !edits) return;
 		setPending(draft);
 		setEdits(null);
 		try {
-			await commit(draft);
+			await commit(edits);
 			setSubmitted(false);
 		} catch {
 			// The page holds the only copy of these edits; the mutation already

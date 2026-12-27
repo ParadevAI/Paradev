@@ -337,3 +337,38 @@ export const PinnedModelContinuation: Story = {
 		);
 	},
 };
+
+export const RefreshUnavailable: Story = {
+	args: triage,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Sonnet" }),
+		);
+		await userEvent.click(await within(document.body).findByText("Opus"));
+		const save = canvas.getByRole("button", { name: "Save" });
+		const original = answers["automation.get"];
+		answers["automation.get"] = () => {
+			throw new Error("Offline");
+		};
+		try {
+			await userEvent.click(save);
+			await waitFor(() =>
+				expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled(),
+			);
+			await expect(canvas.getByRole("button", { name: "Opus" })).toBeVisible();
+			await userEvent.click(canvas.getByRole("button", { name: /paradev/i }));
+			await userEvent.click(
+				await within(document.body).findByRole("option", { name: /Docs site/ }),
+			);
+			await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+			await waitFor(() =>
+				expect(apiTrpcClient.automation.update.mutate).toHaveBeenLastCalledWith(
+					{ id: "sonnet", v2ProjectId: "docs-site" },
+				),
+			);
+		} finally {
+			answers["automation.get"] = original;
+		}
+	},
+};

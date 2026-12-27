@@ -63,7 +63,7 @@ export const automationsUpdate = defineOperation({
 			.boolean()
 			.optional()
 			.describe(
-				"Resume (true) or pause (false) the automation before the other changes apply.",
+				"Resume (true) or pause (false) after the other changes are saved. To pause before editing, pause in a separate call first.",
 			),
 		rrule: z.string().min(1).max(500).optional(),
 		dtstart: z

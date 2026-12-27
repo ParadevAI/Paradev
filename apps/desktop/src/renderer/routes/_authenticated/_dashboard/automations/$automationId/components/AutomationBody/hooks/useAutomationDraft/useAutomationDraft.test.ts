@@ -278,3 +278,11 @@ test("a later edit stays dirty when the submitted save finishes", async () => {
 	expect(result.current.dirty).toBe(true);
 	expect(result.current.draft.model).toBe("opus");
 });
+
+test("a tag edit does not resubmit cached launch settings or triggers", async () => {
+	const onChange = mock(() => Promise.resolve());
+	const { result } = setup([schedule("existing")], onChange);
+	act(() => result.current.edit({ tags: ["review"] }));
+	await act(() => result.current.save());
+	expect(onChange).toHaveBeenCalledWith({ tags: ["review"] });
+});
