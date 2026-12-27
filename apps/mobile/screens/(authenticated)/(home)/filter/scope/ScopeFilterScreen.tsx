@@ -28,8 +28,7 @@ import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDo
 export function ScopeFilterScreen() {
 	const { t } = useLingui();
 	const { hosts } = useOrgHosts();
-	const { selection, cloudEnabled, allOffered, everything } =
-		useScopeSelection();
+	const { selection, allOffered, everything } = useScopeSelection();
 	const setSelection = useWorkspacesFilterStore((store) => store.setSelection);
 
 	const { presence } = useHostsPresence(hosts);
@@ -60,27 +59,22 @@ export function ScopeFilterScreen() {
 				<SheetRow
 					label={t({ message: "All hosts" })}
 					checked={everything}
-					onPress={() =>
-						apply(everythingSelection(sortedHosts, cloudEnabled), "all")
-					}
-					isLast={!cloudEnabled && sortedHosts.length === 0}
+					onPress={() => apply(everythingSelection(sortedHosts), "all")}
 				/>
 			) : null}
-			{cloudEnabled ? (
-				<SheetRow
-					icon={
-						<Icon
-							as={CloudIcon}
-							className="text-muted-foreground size-4"
-							strokeWidth={2}
-						/>
-					}
-					label={t({ message: "Cloud" })}
-					checked={selection.cloud}
-					onPress={() => apply(toggleCloud(selection), "cloud")}
-					isLast={sortedHosts.length === 0}
-				/>
-			) : null}
+			<SheetRow
+				icon={
+					<Icon
+						as={CloudIcon}
+						className="text-muted-foreground size-4"
+						strokeWidth={2}
+					/>
+				}
+				label={t({ message: "Cloud" })}
+				checked={selection.cloud}
+				onPress={() => apply(toggleCloud(selection), "cloud")}
+				isLast={sortedHosts.length === 0}
+			/>
 			{sortedHosts.map((host, index) => {
 				const ticked = selection.hosts.includes(host.machineId);
 				const tickable = canTickHost(selection, host.machineId);

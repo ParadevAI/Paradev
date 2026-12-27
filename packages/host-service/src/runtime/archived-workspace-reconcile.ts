@@ -1,17 +1,23 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { projects, workspaces } from "../db/schema";
 import { destroyWorkspace } from "../trpc/router/workspace-cleanup";
 import type { HostServiceContext } from "../types";
+import { notTombstoned, tombstoned } from "../workspaces/archive-state";
+import { findLiveWorkspaceAtPath } from "../workspaces/local-workspace-store";
 
 /**
- * Finish crash-interrupted deletes. The destroy pipeline archives the row
- * first (mark-first commit point), so a crash mid-teardown leaves an
- * archived row whose worktree still exists on disk. The delete resumes with
+ * Finish crash-interrupted deletes. The destroy pipeline tombstones the row
+ * first (mark-first commit point), so a crash mid-teardown leaves a
+ * tombstoned row whose worktree still exists on disk. The delete resumes with
  * best-effort teardown, but never with force: uncommitted files block it and
  * un-archive the row. A folder that may not be that worktree any more (made
  * after the delete, on another branch, or unreadable) is left alone.
+ *
+ * Only tombstones (reason "merged" | "deleted") qualify. A row the user
+ * archived shares the columns but keeps its worktree on purpose; it is a
+ * live owner of its path here, never a stranded delete.
  */
 export async function runArchivedWorkspaceReconcile(
 	ctx: HostServiceContext,
@@ -27,7 +33,7 @@ export async function runArchivedWorkspaceReconcile(
 		})
 		.from(workspaces)
 		.leftJoin(projects, eq(projects.id, workspaces.projectId))
-		.where(and(isNotNull(workspaces.archivedAt), isNull(projects.deletedAt)))
+		.where(and(tombstoned, isNull(projects.deletedAt)))
 		.all();
 	if (archived.length === 0) return;
 
@@ -35,7 +41,7 @@ export async function runArchivedWorkspaceReconcile(
 		ctx.db
 			.select({ worktreePath: workspaces.worktreePath })
 			.from(workspaces)
-			.where(isNull(workspaces.archivedAt))
+			.where(notTombstoned)
 			.all()
 			.map((row) => row.worktreePath),
 	);
@@ -53,17 +59,7 @@ export async function runArchivedWorkspaceReconcile(
 		}
 		// Re-check ownership at destroy time: a workspace re-created on the
 		// same branch can claim this path between the snapshot above and now.
-		const liveOwner = ctx.db
-			.select({ id: workspaces.id })
-			.from(workspaces)
-			.where(
-				and(
-					isNull(workspaces.archivedAt),
-					eq(workspaces.worktreePath, row.worktreePath),
-				),
-			)
-			.get();
-		if (liveOwner) continue;
+		if (findLiveWorkspaceAtPath(ctx.db, row.worktreePath)) continue;
 		try {
 			await destroyWorkspace(ctx, {
 				workspaceId: row.id,

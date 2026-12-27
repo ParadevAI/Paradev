@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ACTIVE_ORG_ID_KEY } from "renderer/hooks/useSignOut";
 import { authClient } from "renderer/lib/auth-client";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { postHogIdentity } from "renderer/lib/posthog-identity";
 
@@ -9,6 +10,10 @@ export function PostHogUserIdentifier() {
 	const user = session?.user;
 	const activeOrganizationId = session?.session?.activeOrganizationId;
 	const { mutate: setUserId } = electronTrpc.analytics.setUserId.useMutation();
+	const { data: settings } = cloudTrpc.userSettings.get.useQuery(undefined, {
+		enabled: !!user,
+	});
+	const experimentalChat = settings?.experimentalChat;
 
 	useEffect(() => {
 		if (!user) return;
@@ -30,6 +35,11 @@ export function PostHogUserIdentifier() {
 		);
 		setUserId({ userId: user.id });
 	}, [user, setUserId]);
+
+	useEffect(() => {
+		if (!user || experimentalChat === undefined) return;
+		postHogIdentity.setPeople({ experimental_chat: experimentalChat });
+	}, [user, experimentalChat]);
 
 	useEffect(() => {
 		if (session === undefined) return;

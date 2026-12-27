@@ -8,7 +8,7 @@ export type FailureAction =
 	| "change_model"
 	| "sign_in"
 	| "agent_settings"
-	| "usage_settings"
+	| "switch_account"
 	| "new_chat";
 
 export const FAILURE_TITLES: Record<TurnFailureKind, MessageDescriptor> = {
@@ -39,8 +39,8 @@ export const FAILURE_ACTIONS: Record<
 	model_unavailable: ["change_model", "continue"],
 	context_too_long: ["new_chat", "continue"],
 	refused: ["continue", "change_model"],
-	usage_limit: ["usage_settings", "change_model", "continue"],
-	session_lost: ["new_chat"],
+	usage_limit: ["switch_account", "change_model", "continue"],
+	session_lost: ["continue", "new_chat"],
 	host_stopped: ["continue"],
 	unknown: ["continue", "change_model"],
 };
@@ -56,23 +56,12 @@ export const MANUAL_SIGN_IN_ACTIONS: readonly FailureAction[] = [
 export const TONES = {
 	failure: {
 		Icon: CircleAlert,
-		card: "border-destructive/25 bg-destructive/[0.04]",
 		icon: "text-destructive",
 		collapsedIcon: "text-destructive/70",
-		title: "text-destructive",
-		primary:
-			"border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/50",
-		dismiss:
-			"text-destructive/60 hover:bg-destructive/10 hover:text-destructive",
 	},
 	limit: {
 		Icon: Gauge,
-		card: "border-warning/30 bg-warning/[0.04]",
 		icon: "text-warning",
 		collapsedIcon: "text-warning/80",
-		title: "text-foreground",
-		primary:
-			"border-warning/40 text-warning hover:bg-warning/10 hover:text-warning",
-		dismiss: "text-muted-foreground hover:bg-accent hover:text-foreground",
 	},
 };

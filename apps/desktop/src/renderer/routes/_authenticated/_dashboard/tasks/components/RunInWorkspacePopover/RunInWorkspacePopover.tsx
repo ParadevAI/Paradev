@@ -2,7 +2,6 @@ import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { Button } from "@superset/ui/button";
 import {
@@ -16,7 +15,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { toast } from "@superset/ui/sonner";
 import { ChevronDownIcon } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { HiCheck, HiMiniPlay } from "react-icons/hi2";
 import { LuBox } from "react-icons/lu";
@@ -103,7 +101,6 @@ export function RunInWorkspacePopover({
 	);
 
 	const isCloud = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const organizationId = useActiveOrganizationId();
 	const environmentsQuery = cloudTrpc.environment.list.useQuery(
 		{ organizationId: organizationId ?? "" },
@@ -186,11 +183,6 @@ export function RunInWorkspacePopover({
 
 	const submitBlocker = useMemo<string | null>(() => {
 		if (isCloud) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (!selectedEnvironment)
 				return environmentsQuery.isFetched
 					? t({
@@ -246,7 +238,6 @@ export function RunInWorkspacePopover({
 		return null;
 	}, [
 		isCloud,
-		cloudEnabled,
 		selectedEnvironment,
 		environmentsQuery.isFetched,
 		selectedProjectId,

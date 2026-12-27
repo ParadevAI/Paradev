@@ -67,7 +67,6 @@ import {
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
-import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
 import { PdevUsage } from "./components/PdevUsage";
 import { FILE_SEARCH_LIMIT } from "./constants";
@@ -147,8 +146,6 @@ export type ComposerProps = {
 	awaitingBackground?: boolean;
 	terminalId?: string;
 	agentLabel?: string;
-	/** A usage limit holds the chat; its notice sits above the composer. */
-	usageLimited?: boolean;
 };
 
 const HIDDEN_AGENT_COMMANDS = new Set(["rewind"]);
@@ -223,7 +220,6 @@ export const Composer = memo(function Composer({
 	promptPending = false,
 	awaitingBackground = false,
 	terminalId,
-	usageLimited = false,
 	workspaceId,
 	sessionId,
 }: ComposerProps) {
@@ -720,13 +716,6 @@ export const Composer = memo(function Composer({
 				useChatComposerStore.getState().markActive(composerId)
 			}
 		>
-			{!usageLimited && terminalId && (
-				<AccountLimitNotice
-					className={CHAT_COLUMN_CLASSNAME}
-					terminalId={terminalId}
-					workspaceId={workspaceId}
-				/>
-			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
 					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}

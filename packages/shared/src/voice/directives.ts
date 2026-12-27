@@ -5,7 +5,6 @@
 export type VoiceNavigateTarget =
 	| { screen: "home" }
 	| { screen: "workspace"; workspaceId: string; terminalId?: string }
-	| { screen: "sessions"; workspaceId: string }
 	| { screen: "pull_requests"; workspaceId: string }
 	| { screen: "page"; slug: string };
 

@@ -2,15 +2,16 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "@superset/ui/dialog";
 import { Input } from "@superset/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+} from "@superset/ui/sheet";
+import { TRPCClientError } from "@trpc/client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	LuArrowLeft,
@@ -20,6 +21,7 @@ import {
 	LuTerminal,
 } from "react-icons/lu";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
+import { quoteShellToken } from "renderer/lib/argv";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import {
@@ -31,8 +33,11 @@ import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
 import { findCompletedLogin } from "../../utils/findCompletedLogin";
+import { newProfileDir } from "../../utils/newProfileDir";
 import { switchSignInCommand } from "../../utils/switchSignInCommand";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
+import type { AddAccountMethod } from "../AddAccountSheet";
+import { type StorageChoice, TokenStorage } from "../TokenStorage";
 
 /** The login being re-signed by "Switch sign-in": a profile dir, or the
  * system default when selection is null. */
@@ -41,6 +46,9 @@ export interface SwitchSignInTarget {
 	selection: string | null;
 	/** Display name for the dialog copy ("~/.claude-2", an email, …). */
 	label: string;
+	managed: boolean;
+	reconnecting: boolean;
+	localSetupToken?: boolean;
 }
 
 interface AddAccountDialogProps {
@@ -49,12 +57,14 @@ interface AddAccountDialogProps {
 	hostUrl: string | null;
 	agent: ManagedAgent;
 	/** Called once when the new sign-in is detected, to refresh quota. */
-	onAccountAdded: () => void;
-	/** When set, the dialog re-signs this existing login instead of adding a
-	 * Claude subscription. */
+	onAccountAdded: (storage?: StorageChoice, newDefaultLabel?: string) => void;
+
 	switchTarget?: SwitchSignInTarget | null;
-	defaultName?: string;
-	cloudEnabled: boolean;
+	/** The choices made in the provider sheet, for a new account. */
+	addMethod?: AddAccountMethod | null;
+	/** Returns to the provider sheet that `addMethod` came from. */
+	onBack?: () => void;
+	firstAccount: boolean;
 }
 
 export function AddAccountDialog({
@@ -64,16 +74,25 @@ export function AddAccountDialog({
 	agent,
 	onAccountAdded,
 	switchTarget = null,
-	defaultName = "work",
-	cloudEnabled,
+	addMethod = null,
+	onBack,
+	firstAccount,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
+	const [storage, setStorage] = useState<StorageChoice>("local");
+	const [replaceLogin, setReplaceLogin] = useState(false);
+	const tokenFlow =
+		agent === "claude" &&
+		(switchTarget ?? addMethod)?.credentialKind !== "api_key" &&
+		!replaceLogin;
+	const [newProfile, setNewProfile] = useState<SwitchSignInTarget | null>(null);
+	const loginTarget = tokenFlow ? null : (switchTarget ?? newProfile);
 	const terminalAppearance = useTerminalAppearance();
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
 	const nameId = useId();
-	const [name, setName] = useState(defaultName);
+	const [name, setName] = useState("");
 	const [copied, setCopied] = useState(false);
 	const [foundLabel, setFoundLabel] = useState<string | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
@@ -81,12 +100,62 @@ export function AddAccountDialog({
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const loginsQuery = useHostUsageLogins(
 		hostUrl,
-		open && !foundLabel && !!switchTarget,
+		open && !foundLabel && !tokenFlow,
 	);
+	const logins = loginsQuery.data;
 
 	useEffect(() => {
-		if (open) setName(defaultName);
-	}, [open, defaultName]);
+		if (!open) {
+			setNewProfile(null);
+			return;
+		}
+		if (tokenFlow || switchTarget || newProfile || !logins) return;
+		const selection = newProfileDir(agent, logins);
+		setNewProfile({
+			credentialKind: addMethod?.credentialKind ?? "subscription",
+			selection,
+			label: selection.replace(logins.homeDir, "~"),
+			managed: false,
+			reconnecting: false,
+		});
+	}, [open, tokenFlow, switchTarget, newProfile, logins, agent, addMethod]);
+
+	const firstAtOpen = useRef(false);
+	useEffect(() => {
+		if (!open) firstAtOpen.current = false;
+		else if (firstAccount) firstAtOpen.current = true;
+	}, [open, firstAccount]);
+	useEffect(() => {
+		if (open) {
+			setName(switchTarget?.label ?? addMethod?.name ?? "work");
+			setStorage(
+				switchTarget
+					? switchTarget.managed
+						? "managed"
+						: "local"
+					: (addMethod?.storage ?? "managed"),
+			);
+			setReplaceLogin(false);
+		}
+	}, [open, switchTarget, addMethod]);
+
+	const fromSheet = !!addMethod && !switchTarget;
+	const replacedProfile =
+		switchTarget?.localSetupToken && storage === "local"
+			? switchTarget.selection
+			: null;
+	const autoStarted = useRef(false);
+	const canStart = tokenFlow || (!!loginTarget && !!logins);
+	useEffect(() => {
+		if (!open) {
+			autoStarted.current = false;
+			return;
+		}
+		if (autoStarted.current || switchTarget || !addMethod || !canStart) return;
+		autoStarted.current = true;
+		setTerminalRunning(true);
+		setTerminalAttempt(1);
+	}, [open, switchTarget, addMethod, canStart]);
 
 	// The first poll result after opening is the baseline; anything beyond it
 	// is the sign-in we are waiting for.
@@ -102,8 +171,7 @@ export function AddAccountDialog({
 			setSaveError(null);
 			return;
 		}
-		if (!switchTarget) return;
-		const logins = loginsQuery.data;
+		if (!loginTarget) return;
 		if (!logins) return;
 		if (!baselineRef.current) {
 			baselineRef.current = logins;
@@ -111,34 +179,39 @@ export function AddAccountDialog({
 		}
 		if (foundLabel || (terminalAttempt > 0 && !commandSucceeded)) return;
 
-		const provisionProfile = (selection: string) => {
-			// Shares the default account's skills, plugins, MCP servers, and
-			// settings into the profile dir — a bare login there would boot
-			// the CLI on an empty install (and, for Claude, into the first-boot
-			// wizard).
+		const finishProfile = async (selection: string) => {
 			if (!hostUrl) return;
-			void getHostServiceClientByUrl(hostUrl)
-				.usage.prepareAccount.mutate({ agent, selection })
-				.catch(() => {});
+			const usage = getHostServiceClientByUrl(hostUrl).usage;
+			if (firstAtOpen.current && !switchTarget) {
+				await usage.quota.query({ forceRefresh: true });
+				await usage.setDefaultAccount.mutate({ agent, selection });
+			} else {
+				await usage.prepareAccount.mutate({ agent, selection });
+			}
 		};
 
 		const fresh = findCompletedLogin({
 			agent,
-			credentialKind: switchTarget.credentialKind,
-			selection: switchTarget.selection,
+			credentialKind: loginTarget.credentialKind,
+			selection: loginTarget.selection,
 			baseline: baselineRef.current,
 			current: logins,
 			commandSucceeded,
 		});
 		if (fresh) {
 			setFoundLabel(fresh.label);
-			onAccountAdded();
-			if (fresh.selection) provisionProfile(fresh.selection);
+			const added = () => onAccountAdded(switchTarget ? undefined : "local");
+			if (fresh.selection)
+				void finishProfile(fresh.selection)
+					.catch(() => {})
+					.then(added);
+			else added();
 		}
 	}, [
 		open,
-		loginsQuery.data,
+		logins,
 		agent,
+		loginTarget,
 		switchTarget,
 		foundLabel,
 		onAccountAdded,
@@ -153,14 +226,36 @@ export function AddAccountDialog({
 		setSaveError(null);
 		const label = name.trim() || QUOTA_AGENT_LABELS[agent];
 		try {
-			await getHostServiceClientByUrl(
-				hostUrl,
-			).agentRouter.addClaudeToken.mutate({ token, label });
-			onAccountAdded();
+			const client = getHostServiceClientByUrl(hostUrl);
+			if (storage === "local") {
+				await client.usage.addLocalClaudeToken.mutate({
+					token,
+					label,
+					makeDefault: firstAccount || (!!switchTarget && !replacedProfile),
+					...(replacedProfile ? { replace: replacedProfile } : {}),
+				});
+			} else {
+				const { account } = await client.agentRouter.addClaudeToken.mutate({
+					token,
+					label,
+				});
+				if (switchTarget && !switchTarget.reconnecting)
+					await client.agentRouter.setDefault.mutate({ id: account.id });
+			}
+			const movedDefault =
+				!!switchTarget &&
+				(storage === "local" ? !replacedProfile : !switchTarget.reconnecting);
+			onAccountAdded(storage, movedDefault ? label : undefined);
 			setFoundLabel(label);
 		} catch (error) {
 			setCommandSucceeded(false);
-			setSaveError(errorMessage(error));
+			setSaveError(
+				storage === "local" &&
+					error instanceof TRPCClientError &&
+					error.data?.code === "NOT_FOUND"
+					? t({ message: "This host needs an update" })
+					: errorMessage(error),
+			);
 		} finally {
 			setSaving(false);
 		}
@@ -178,8 +273,8 @@ export function AddAccountDialog({
 		setSaveError(t({ message: "No token found. Try again." }));
 	};
 
-	const command = switchTarget
-		? switchSignInCommand({ ...switchTarget, agent })
+	const command = loginTarget
+		? `${newProfile && loginTarget.selection ? `mkdir -p ${quoteShellToken(loginTarget.selection)} && ` : ""}${switchSignInCommand({ ...loginTarget, agent })}`
 		: SETUP_TOKEN_COMMAND;
 
 	const copyCommand = () => {
@@ -201,7 +296,7 @@ export function AddAccountDialog({
 
 	const loginStatus = (
 		<output className="min-w-0 text-xs text-muted-foreground">
-			{(terminalRunning || (commandSucceeded && switchTarget)) && (
+			{(terminalRunning || (commandSucceeded && loginTarget)) && (
 				<span className="flex items-center gap-2">
 					<SpinningIcon
 						icon={LuLoaderCircle}
@@ -260,46 +355,77 @@ export function AddAccountDialog({
 	);
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-				{terminalAttempt > 0 && !switchTarget && !foundLabel && (
-					<Button
-						variant="ghost"
-						size="sm"
-						className="-ml-2 -mt-1 w-fit text-muted-foreground"
-						onClick={() => {
-							baselineRef.current = loginsQuery.data ?? null;
-							setTerminalAttempt(0);
-							setTerminalRunning(false);
-							setCommandSucceeded(false);
-						}}
-					>
-						<LuArrowLeft className="size-3.5" />
-						<Trans>Back</Trans>
-					</Button>
-				)}
-				<DialogHeader>
-					<DialogTitle>
+		<Sheet
+			open={open}
+			onOpenChange={(next) => {
+				if (!saving) onOpenChange(next);
+			}}
+		>
+			<SheetContent className="w-full overflow-y-auto p-5 sm:max-w-xl">
+				{terminalAttempt > 0 &&
+					(tokenFlow || fromSheet) &&
+					!saving &&
+					!foundLabel && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="-ml-2 -mt-1 w-fit text-muted-foreground"
+							onClick={() => {
+								if (fromSheet && onBack) {
+									onOpenChange(false);
+									onBack();
+									return;
+								}
+								baselineRef.current = loginsQuery.data ?? null;
+								setTerminalAttempt(0);
+								setSaveError(null);
+								setTerminalRunning(false);
+								setCommandSucceeded(false);
+							}}
+						>
+							<LuArrowLeft className="size-3.5" />
+							<Trans>Back</Trans>
+						</Button>
+					)}
+				<SheetHeader className="p-0 pr-6">
+					<SheetTitle>
 						{switchTarget ? (
 							<Trans>Switch sign-in</Trans>
 						) : (
 							<Trans>Add {QUOTA_AGENT_LABELS[agent]} account</Trans>
 						)}
-					</DialogTitle>
-					<DialogDescription
+					</SheetTitle>
+					<SheetDescription
 						className={terminalAttempt > 0 ? "sr-only" : undefined}
 					>
-						{switchDescription ??
-							(cloudEnabled ? (
-								<Trans>Works on this machine and in cloud workspaces.</Trans>
+						{tokenFlow ? (
+							replacedProfile ? (
+								<Trans>
+									Replaces the token of this account. Running agents keep the
+									old token until relaunched.
+								</Trans>
+							) : switchTarget &&
+								!(switchTarget.reconnecting && storage === "managed") ? (
+								<Trans>
+									The new account becomes the default. Your previous sign-in
+									stays available.
+								</Trans>
 							) : (
 								<Trans>Opens your browser. Uses your Claude plan.</Trans>
-							))}
-					</DialogDescription>
-				</DialogHeader>
+							)
+						) : (
+							(switchDescription ?? (
+								<Trans>
+									Signs in a new profile on this host. Your other logins are
+									unaffected.
+								</Trans>
+							))
+						)}
+					</SheetDescription>
+				</SheetHeader>
 
 				{foundLabel ? (
-					<div className="flex min-w-0 flex-col gap-3">
+					<div className="flex min-w-0 flex-1 flex-col gap-3">
 						<div className="rounded-md border bg-card/40 p-3 text-sm">
 							<span className="font-medium">{foundLabel}</span>{" "}
 							{switchTarget ? (
@@ -308,16 +434,25 @@ export function AddAccountDialog({
 								<Trans>is signed in.</Trans>
 							)}
 						</div>
-						<div className="flex justify-end gap-2">
-							<Button variant="ghost" onClick={() => onOpenChange(false)}>
+						<div className="mt-auto flex justify-end gap-2 border-t pt-4">
+							<Button
+								variant="ghost"
+								disabled={saving}
+								onClick={() => onOpenChange(false)}
+							>
 								<Trans>Done</Trans>
 							</Button>
 						</div>
 					</div>
 				) : (
-					<div className="flex min-w-0 flex-col gap-3">
-						{!switchTarget && terminalAttempt === 0 && (
-							<div className="py-2">
+					<div className="flex min-w-0 flex-1 flex-col gap-3">
+						{tokenFlow && terminalAttempt === 0 && !fromSheet && (
+							<div className="space-y-5 py-2">
+								{(switchTarget || !addMethod) && (
+									<TokenStorage value={storage} onChange={setStorage} />
+								)}
+								{commandDetails}
+
 								<div className="flex items-center gap-2">
 									<label
 										htmlFor={nameId}
@@ -327,6 +462,7 @@ export function AddAccountDialog({
 									</label>
 									<Input
 										id={nameId}
+										maxLength={100}
 										value={name}
 										onChange={(event) => setName(event.target.value)}
 										className="h-9 min-w-0 flex-1 text-sm"
@@ -336,16 +472,29 @@ export function AddAccountDialog({
 							</div>
 						)}
 
+						{tokenFlow &&
+							switchTarget &&
+							!switchTarget.managed &&
+							!switchTarget.localSetupToken &&
+							terminalAttempt === 0 && (
+								<Button
+									variant="link"
+									className="w-fit p-0 text-xs"
+									onClick={() => setReplaceLogin(true)}
+								>
+									<Trans>Replace the CLI login instead</Trans>
+								</Button>
+							)}
 						{open && terminalAttempt > 0 && (
 							<div className="min-w-0 overflow-hidden rounded-lg border">
 								<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/30 px-3 py-2.5">
 									<div className="flex min-w-0 items-center gap-2 text-xs">
 										<LuTerminal className="size-3.5 shrink-0 text-muted-foreground" />
 										<span className="truncate font-medium">
-											{switchTarget?.label ?? name}
+											{tokenFlow ? name : loginTarget?.label}
 										</span>
 										<span className="shrink-0 text-muted-foreground">
-											{switchTarget?.credentialKind === "api_key" ? (
+											{loginTarget?.credentialKind === "api_key" ? (
 												<Trans>API key</Trans>
 											) : (
 												<Trans>Subscription</Trans>
@@ -362,7 +511,7 @@ export function AddAccountDialog({
 										key={terminalAttempt}
 										command={command}
 										onExit={(exitCode, screen) => {
-											if (!switchTarget) {
+											if (tokenFlow) {
 												handleSetupTokenExit(exitCode, screen);
 												return;
 											}
@@ -375,7 +524,7 @@ export function AddAccountDialog({
 							</div>
 						)}
 						{terminalAttempt === 0 && loginsQuery.isError && loginStatus}
-						<div className="flex items-center justify-end gap-3 pt-1">
+						<div className="mt-auto flex items-center justify-end gap-3 border-t pt-4">
 							<div className="flex shrink-0 items-center gap-2">
 								{terminalAttempt > 0 && (
 									<Popover>
@@ -405,33 +554,38 @@ export function AddAccountDialog({
 								<Button
 									variant="ghost"
 									size="sm"
+									disabled={saving}
 									onClick={() => onOpenChange(false)}
 								>
 									<Trans>Cancel</Trans>
 								</Button>
-								{!terminalRunning && !saving && (
-									<Button
-										size="sm"
-										disabled={!hostUrl || (!!switchTarget && !loginsQuery.data)}
-										onClick={() => {
-											setSaveError(null);
-											setCommandSucceeded(false);
-											setTerminalRunning(true);
-											setTerminalAttempt((attempt) => attempt + 1);
-										}}
-									>
-										{terminalAttempt > 0 ? (
-											<Trans>Try again</Trans>
-										) : (
-											<Trans>Sign in</Trans>
-										)}
-									</Button>
-								)}
+								{!terminalRunning &&
+									!saving &&
+									!(fromSheet && terminalAttempt === 0) && (
+										<Button
+											size="sm"
+											disabled={
+												!hostUrl || (!tokenFlow && (!loginTarget || !logins))
+											}
+											onClick={() => {
+												setSaveError(null);
+												setCommandSucceeded(false);
+												setTerminalRunning(true);
+												setTerminalAttempt((attempt) => attempt + 1);
+											}}
+										>
+											{terminalAttempt > 0 ? (
+												<Trans>Try again</Trans>
+											) : (
+												<Trans>Sign in</Trans>
+											)}
+										</Button>
+									)}
 							</div>
 						</div>
 					</div>
 				)}
-			</DialogContent>
-		</Dialog>
+			</SheetContent>
+		</Sheet>
 	);
 }

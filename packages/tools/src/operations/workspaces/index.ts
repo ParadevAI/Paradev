@@ -1,5 +1,6 @@
 import type { AnyOperation } from "../../operation";
 import { workspacesActivity } from "./activity";
+import { workspacesArchive } from "./archive";
 import { workspacesCreate } from "./create";
 import { workspacesDelete } from "./delete";
 import { workspacesDescriptionSet } from "./description-set";
@@ -20,6 +21,7 @@ export const WORKSPACES_OPERATIONS: AnyOperation[] = [
 	workspacesGet,
 	workspacesCreate,
 	workspacesUpdate,
+	workspacesArchive,
 	workspacesDelete,
 	workspacesUnarchive,
 	workspacesSleep,

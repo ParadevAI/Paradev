@@ -217,7 +217,6 @@ Paradev funziona con qualsiasi agente di coding basato su CLI, tra cui:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Supporto completo |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Supporto completo |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Supporto completo |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Supporto completo |
 | Qualsiasi altro agente CLI | Funziona senza configurazione |
 
 Se gira in un terminale, gira su Paradev
@@ -374,7 +373,7 @@ Sì, la CLI di Paradev crea workspace e vi avvia agenti da uno script di shell o
 <summary>Posso eseguire agenti di coding su una macchina remota o nel cloud e rivedere le modifiche dal mio portatile?</summary>
 <br />
 
-Sì, con l'accesso remoto di Paradev (piano Pro) apri dal tuo portatile workspace ospitati su un'altra macchina, come un Mac mini o un server. I workspace cloud (piani Team e Ultra) eseguono ogni workspace sulla propria macchina cloud, così gli agenti continuano a lavorare anche quando il portatile è chiuso. [Documentazione sull'accesso remoto](https://docs.paradev.com/remote-access)
+Sì, con l'accesso remoto di Paradev (piano Pro) apri dal tuo portatile workspace ospitati su un'altra macchina, come un Mac mini o un server. I workspace cloud (piani a pagamento) eseguono ogni workspace sulla propria macchina cloud, così gli agenti continuano a lavorare anche quando il portatile è chiuso. [Documentazione sull'accesso remoto](https://docs.paradev.com/remote-access)
 
 </details>
 

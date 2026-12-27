@@ -217,7 +217,6 @@ Paradev werkt met elke CLI-gebaseerde coding agent, waaronder:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Volledig ondersteund |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Volledig ondersteund |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Volledig ondersteund |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Volledig ondersteund |
 | Elke andere CLI-agent | Werkt zonder configuratie |
 
 Als het in een terminal draait, draait het op Paradev
@@ -374,7 +373,7 @@ Ja, de Paradev-CLI maakt werkruimtes aan en start daarin agents vanuit een shell
 <summary>Kan ik coding agents op een externe machine of in de cloud draaien en de wijzigingen vanaf mijn laptop reviewen?</summary>
 <br />
 
-Ja, met externe toegang van Paradev (Pro-abonnement) open je vanaf je laptop werkruimtes die op een andere machine draaien, zoals een Mac mini of een server. Cloudwerkruimtes (Team- en Ultra-abonnement) draaien elke werkruimte op een eigen cloudmachine, zodat agents doorwerken wanneer je laptop dicht is. [Docs over externe toegang](https://docs.paradev.com/remote-access)
+Ja, met externe toegang van Paradev (Pro-abonnement) open je vanaf je laptop werkruimtes die op een andere machine draaien, zoals een Mac mini of een server. Cloudwerkruimtes (betaalde abonnementen) draaien elke werkruimte op een eigen cloudmachine, zodat agents doorwerken wanneer je laptop dicht is. [Docs over externe toegang](https://docs.paradev.com/remote-access)
 
 </details>
 

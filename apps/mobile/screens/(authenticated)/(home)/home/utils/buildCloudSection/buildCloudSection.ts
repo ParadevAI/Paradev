@@ -3,10 +3,11 @@ import type { TerminalAttention } from "../../hooks/useHostTerminals/attention";
 import type { WorkspaceSort } from "../../stores/workspacesFilterStore/workspacesFilterStore";
 import type { HomeListItem } from "../../types";
 import { NO_PROJECT_SECTION_ID } from "../buildHostSection";
-import { CLOUD_PLACE_ID } from "../buildPlacesList";
 import { groupByTagFolder } from "../groupByTagFolder";
 import { orderProjectChildren } from "../orderProjectChildren";
 import { strongestAttention } from "../strongestAttention";
+
+export const CLOUD_PLACE_ID = "cloud";
 
 export interface CloudRepo {
 	id: string;
@@ -26,6 +27,8 @@ export interface CloudSectionOptions {
 	isCollapsed: (placeId: string, key: string) => boolean;
 	noProjectName: string;
 	lifted?: ReadonlySet<string>;
+	/** Ignores project collapse, for a list that merges places and folds them itself. */
+	expandProjects?: boolean;
 }
 
 export function repoShortName(fullName: string): string {
@@ -75,6 +78,7 @@ export function buildCloudSection(
 		isCollapsed,
 		noProjectName,
 		lifted,
+		expandProjects = false,
 	}: CloudSectionOptions,
 ): HomeListItem[] | null {
 	const time = (row: CloudWorkspaceRow) =>
@@ -91,7 +95,12 @@ export function buildCloudSection(
 
 	const sections = new Map<
 		string,
-		{ name: string; iconUrl: string | null; rows: CloudWorkspaceRow[] }
+		{
+			name: string;
+			iconUrl: string | null;
+			repo: string | null;
+			rows: CloudWorkspaceRow[];
+		}
 	>();
 	for (const row of sorted) {
 		const repo = repos.byWorkspace.get(row.id);
@@ -102,6 +111,7 @@ export function buildCloudSection(
 			sections.set(id, {
 				name: repo ? repoShortName(repo.fullName) : noProjectName,
 				iconUrl: repo ? cloudRepoIconUrl(repo.fullName) : null,
+				repo: repo ? repo.fullName.toLowerCase() : null,
 				rows: [row],
 			});
 		}
@@ -115,13 +125,14 @@ export function buildCloudSection(
 
 	const items: HomeListItem[] = [];
 	for (const [id, section] of ordered) {
-		const collapsed = isCollapsed(CLOUD_PLACE_ID, id);
+		const collapsed = !expandProjects && isCollapsed(CLOUD_PLACE_ID, id);
 		items.push({
 			kind: "projectHeader",
 			machineId: CLOUD_PLACE_ID,
 			projectId: id,
 			name: section.name,
 			iconUrl: section.iconUrl,
+			repo: section.repo,
 			count: section.rows.length,
 			collapsed,
 			attention: collapsed

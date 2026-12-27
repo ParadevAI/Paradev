@@ -23,7 +23,7 @@ export function CloudDeviceOption({
 			</span>
 			{locked && (
 				<span className="rounded-sm border border-border px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-					<Trans>Team</Trans>
+					<Trans>Pro</Trans>
 				</span>
 			)}
 			{selected && <HiCheck className="size-4" />}

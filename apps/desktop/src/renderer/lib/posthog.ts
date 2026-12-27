@@ -7,6 +7,7 @@ import {
 import posthogFull from "posthog-js/dist/module.full.no-external";
 import type { PostHog } from "posthog-js/react";
 import { env } from "../env.renderer";
+import { minimizeTabShortcut } from "./analytics/tabShortcut";
 import { isTelemetryEnabled } from "./telemetry";
 
 // Cast to standard PostHog type for compatibility with posthog-js/react
@@ -35,6 +36,7 @@ export function createPostHogConfig(
 			maskRecordingEvents,
 			stripLinkTargets,
 			scrubExceptionPaths,
+			minimizeTabShortcut,
 		],
 		...(telemetryEnabled ? {} : { advanced_disable_flags: true }),
 	};

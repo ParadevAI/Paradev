@@ -1,4 +1,7 @@
-import { deriveWorkspaceTitleFromPrompt } from "@superset/shared/workspace-launch";
+import {
+	deriveWorkspaceBranchFromPrompt,
+	deriveWorkspaceTitleFromPrompt,
+} from "@superset/shared/workspace-launch";
 import { getProjectIncludingDeleted } from "../../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../../runtime/git/git";
 import type { HostServiceContext } from "../../../../types";
@@ -7,16 +10,21 @@ import {
 	gitAutomaticBranchRenamableTask,
 	gitRenameBranchTask,
 } from "../../../../workers/tasks/git";
+import { isTombstoned } from "../../../../workspaces/archive-state";
 import {
 	getLocalWorkspace,
 	updateLocalWorkspace,
 } from "../../../../workspaces/local-workspace-store";
 import {
 	getWorkspaceNamingState,
+	setWorkspaceNamingState,
 	type WorkspaceNamingState,
 } from "../../../../workspaces/workspace-naming-state";
 import {
+	cancelAndWaitWorkspaceTitleCommit,
+	cancelWorkspaceTitleJob,
 	commitWorkspaceTitleJob,
+	deferWorkspaceTitleJob,
 	hasWorkspaceTitleJob,
 	queueWorkspaceTitleJob,
 } from "../../../../workspaces/workspace-title-jobs";
@@ -34,6 +42,10 @@ import { findGitHubReferences, resolveNamingLinks } from "./naming-links";
 import { deduplicateBranchName } from "./sanitize-branch";
 
 const MAX_NAMING_ATTEMPTS = 3;
+
+export const namingTimings = {
+	chatTitleWaitMs: 15_000,
+};
 const GIT_TASK_TIMEOUT_MS = 10_000;
 
 export interface NamingDecision {
@@ -99,7 +111,7 @@ async function projectGithubRepo(
 function pendingNaming(ctx: HostServiceContext, workspaceId: string) {
 	const row = getLocalWorkspace(ctx.db, workspaceId);
 	const naming = getWorkspaceNamingState(ctx.db, workspaceId);
-	return row && row.archivedAt == null && naming ? { row, naming } : null;
+	return row && !isTombstoned(row) && naming ? { row, naming } : null;
 }
 
 /**
@@ -146,7 +158,7 @@ export const namingGitOps = {
 export function scheduleWorkspaceNaming(
 	ctx: HostServiceContext,
 	workspaceId: string,
-	{ agentReply }: { agentReply?: string } = {},
+	{ agentReply, chatTitle }: { agentReply?: string; chatTitle?: string } = {},
 ): void {
 	queueWorkspaceTitleJob(ctx.db, workspaceId, async (isCurrent, signal) => {
 		const pending = pendingNaming(ctx, workspaceId);
@@ -162,24 +174,27 @@ export function scheduleWorkspaceNaming(
 		const project = row.projectId
 			? getProjectIncludingDeleted(ctx.db, row.projectId)
 			: undefined;
-		const links = agent
-			? await resolveNamingLinks(
-					ctx,
-					findGitHubReferences(
-						prompt,
-						await projectGithubRepo(ctx, project?.id),
-					),
-				)
-			: undefined;
+		const links =
+			agent && !chatTitle
+				? await resolveNamingLinks(
+						ctx,
+						findGitHubReferences(
+							prompt,
+							await projectGithubRepo(ctx, project?.id),
+						),
+					)
+				: undefined;
 		if (!isCurrent()) return;
-		const names = await generateWorkspaceNamesFromPrompt(
-			prompt,
-			agent ? { db: ctx.db, agent } : undefined,
-			project?.namingInstructions,
-			signal,
-			false,
-			{ agentReply, links },
-		);
+		const names = chatTitle
+			? { title: chatTitle, branchName: branchNameFromTitle(chatTitle) }
+			: await generateWorkspaceNamesFromPrompt(
+					prompt,
+					agent ? { db: ctx.db, agent } : undefined,
+					project?.namingInstructions,
+					signal,
+					false,
+					{ agentReply, links },
+				);
 		if (!isCurrent()) return;
 		const current = pendingNaming(ctx, workspaceId);
 		if (!current) return;
@@ -195,7 +210,7 @@ export function scheduleWorkspaceNaming(
 						.canRenameAutomaticBranch(ctx, current.row.worktreePath, oldBranch)
 						.catch((error) => {
 							console.warn("[workspace-title] branch probe failed", error);
-							return null;
+							return chatTitle ? false : null;
 						})
 				: false;
 		if (!isCurrent() || !pendingNaming(ctx, workspaceId)) return;
@@ -207,10 +222,10 @@ export function scheduleWorkspaceNaming(
 			attempt,
 			prompt,
 			hasAgent: !!agent,
-			hasAgentReply: !!agentReply,
+			hasAgentReply: !!agentReply || !!chatTitle,
 		});
 		const state: WorkspaceNamingState | null = decision.pending
-			? { prompt, attempts: attempt, branch: oldBranch, agent: agent ?? null }
+			? { ...current.naming, attempts: attempt, agent: agent ?? null }
 			: null;
 		if (decision.gaveUp && agent) {
 			ctx.eventBus.broadcastWorkspaceNamingFailed({
@@ -282,11 +297,118 @@ async function renameAutomaticBranch(
 	});
 }
 
+const TITLE_BRANCH_MAX = 30;
+
+/** A branch slug of the title's leading whole words. */
+export function branchNameFromTitle(title: string): string {
+	const words = deriveWorkspaceBranchFromPrompt(title, 200).split("-");
+	let slug = "";
+	for (const word of words) {
+		const next = slug ? `${slug}-${word}` : word;
+		if (next.length > TITLE_BRANCH_MAX) break;
+		slug = next;
+	}
+	return slug || words[0]?.slice(0, TITLE_BRANCH_MAX) || "";
+}
+
+const PLACEHOLDER_TITLE =
+	/^(untitled|(new|child) (session|thread|chat|conversation))(\s*[-\u2013:]\s*.*)?$/i;
+const ECHO_MIN_LENGTH = 60;
+
+function normalizeTitleText(text: string): string {
+	return text.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/**
+ * An agent with no title of its own reports the raw first prompt, whole or
+ * cut short, or a placeholder such as "New session - 2026-01-01T00:00:00Z".
+ * A short title that happens to open the prompt is still a title.
+ */
+export function isUsableChatTitle(title: string, prompt: string): boolean {
+	const text = normalizeTitleText(title);
+	const cut = text.replace(/(\u2026|\.\.\.)$/, "").trim();
+	const whole = normalizeTitleText(prompt);
+	if (cut === "" || PLACEHOLDER_TITLE.test(text)) return false;
+	if (!whole.startsWith(cut)) return true;
+	return cut !== whole && cut === text && cut.length < ECHO_MIN_LENGTH;
+}
+
+/**
+ * Names a chat-launched workspace from the title its agent gave the session.
+ * It replaces a headless attempt still running, and does nothing once the
+ * workspace is named or the user renamed it.
+ */
+export async function nameWorkspaceFromChatTitle(
+	ctx: HostServiceContext,
+	workspaceId: string,
+	chatSessionId: string,
+	rawTitle: string,
+): Promise<void> {
+	const naming = pendingNaming(ctx, workspaceId)?.naming;
+	if (!naming?.chat) return;
+	if (naming.chatSessionId && naming.chatSessionId !== chatSessionId) return;
+	const chatTitle = trimTitle(rawTitle);
+	if (!chatTitle) return;
+	if (!isUsableChatTitle(rawTitle, naming.prompt)) return;
+	if (!isUsableChatTitle(chatTitle, naming.prompt)) return;
+	await cancelAndWaitWorkspaceTitleCommit(ctx.db, workspaceId);
+	scheduleWorkspaceNaming(ctx, workspaceId, { chatTitle });
+}
+
+/**
+ * Starts naming for a new workspace. A chat's agent titles its own session
+ * a few seconds in, so a chat launch waits for that title; the headless call
+ * runs when none came in time, or when the first turn ends before it.
+ */
+export function startWorkspaceNaming(
+	ctx: HostServiceContext,
+	workspaceId: string,
+	state: WorkspaceNamingState,
+): void {
+	setWorkspaceNamingState(ctx.db, workspaceId, state);
+	if (!state.chat) {
+		scheduleWorkspaceNaming(ctx, workspaceId);
+		return;
+	}
+	deferWorkspaceTitleJob(
+		ctx.db,
+		workspaceId,
+		namingTimings.chatTitleWaitMs,
+		() => {
+			const naming = pendingNaming(ctx, workspaceId)?.naming;
+			if (naming?.attempts === 0 && !hasWorkspaceTitleJob(ctx.db, workspaceId))
+				scheduleWorkspaceNaming(ctx, workspaceId);
+		},
+	);
+}
+
+/**
+ * The first launch returned. Its chat is the only one whose title names the
+ * workspace; with no chat (a terminal, or a failed launch) no title will come.
+ */
+export function firstLaunchSettled(
+	ctx: HostServiceContext,
+	workspaceId: string,
+	chatSessionId: string | undefined,
+): void {
+	const naming = pendingNaming(ctx, workspaceId)?.naming;
+	if (!naming?.chat) return;
+	if (chatSessionId) {
+		naming.chatSessionId = chatSessionId;
+		return;
+	}
+	if (naming.attempts > 0) return;
+	naming.chat = false;
+	cancelWorkspaceTitleJob(ctx.db, workspaceId);
+	scheduleWorkspaceNaming(ctx, workspaceId);
+}
+
 /**
  * Agent-event follow-ups to the attempt creation queued: a Start runs a
  * first attempt that never ran (the queue was full), and each Stop retries
  * a failed or vague attempt with the agent's reply. A Stop during a running
  * attempt queues behind it, so a quick first turn's reply still counts.
+ * A chat launch's Start runs nothing: it is still waiting for the title.
  */
 export function continueWorkspaceNaming(
 	ctx: HostServiceContext,
@@ -295,11 +417,9 @@ export function continueWorkspaceNaming(
 ): void {
 	const pending = pendingNaming(ctx, workspaceId);
 	if (!pending) return;
+	const { chat, attempts } = pending.naming;
 	if (event.eventType === "Start") {
-		if (
-			pending.naming.attempts > 0 ||
-			hasWorkspaceTitleJob(ctx.db, workspaceId)
-		)
+		if (chat || attempts > 0 || hasWorkspaceTitleJob(ctx.db, workspaceId))
 			return;
 	} else if (event.eventType !== "Stop") return;
 	scheduleWorkspaceNaming(ctx, workspaceId, { agentReply: event.agentReply });

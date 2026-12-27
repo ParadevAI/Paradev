@@ -408,6 +408,7 @@ const TOOL_PROGRESS_STATUS: Record<string, string> = {
 	tasks_get: "Fetching task details...",
 	workspaces_create: "Creating workspace...",
 	workspaces_list: "Fetching workspaces...",
+	workspaces_archive: "Archiving workspace...",
 	workspaces_delete: "Deleting workspace...",
 	projects_list: "Fetching projects...",
 	hosts_list: "Fetching hosts...",

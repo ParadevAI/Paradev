@@ -184,6 +184,10 @@
 			"types": "./src/brand.ts",
 			"default": "./src/brand.ts"
 		},
+		"./concurrency-limit": {
+			"types": "./src/concurrency-limit.ts",
+			"default": "./src/concurrency-limit.ts"
+		},
 		"./constants": {
 			"types": "./src/constants.ts",
 			"default": "./src/constants.ts"
@@ -560,6 +564,14 @@
 			"types": "./src/verify-jwt.ts",
 			"default": "./src/verify-jwt.ts"
 		},
+		"./session-jwt": {
+			"types": "./src/session-jwt/index.ts",
+			"default": "./src/session-jwt/index.ts"
+		},
+		"./standalone-runtime": {
+			"types": "./src/standalone-runtime.ts",
+			"default": "./src/standalone-runtime.ts"
+		},
 		"./install-update-lock": {
 			"types": "./src/install-update-lock.ts",
 			"default": "./src/install-update-lock.ts"
@@ -616,6 +628,10 @@
 			"types": "./src/plugins/connect-request.ts",
 			"default": "./src/plugins/connect-request.ts"
 		},
+		"./plugins/missing-permission": {
+			"types": "./src/plugins/missing-permission.ts",
+			"default": "./src/plugins/missing-permission.ts"
+		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",
 			"default": "./src/plugins/bundle.ts"
@@ -671,7 +687,7 @@
 		"friendly-words": "1.3.1",
 		"jose": "6.2.13",
 		"rrule": "2.8.1",
-		"semver": "7.7.4",
+		"semver": "7.8.6",
 		"shell-quote": "1.11.0",
 		"smol-toml": "1.9.1",
 		"zod": "4.6.6"

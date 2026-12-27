@@ -6,7 +6,7 @@ import {
 	formatNumber,
 } from "@superset/i18n/format";
 import {
-	DEFAULT_MACHINE_SIZE,
+	ADVERTISED_MACHINE_SIZE,
 	finiteSeatLimit,
 	gbHourPackPricePerGbHour,
 	machineSpec,
@@ -72,7 +72,7 @@ export function planPriceValues(
 		);
 	const number = (value: number, digits: number) =>
 		formatNumber(value, { maximumFractionDigits: digits }, locale);
-	const standardBox = machineSpec(DEFAULT_MACHINE_SIZE);
+	const standardBox = machineSpec(ADVERTISED_MACHINE_SIZE);
 	const firstPack = catalog.find((family) => family.pack)?.pack;
 	const families = catalog.map((family, index): FamilyPriceSet => {
 		const hasYearlyDiscount = offersYearlyDiscount(family);
@@ -140,7 +140,7 @@ export function planPriceValues(
 }
 
 export function featureValues(set: FamilyPriceSet | undefined) {
-	const standardBox = machineSpec(DEFAULT_MACHINE_SIZE);
+	const standardBox = machineSpec(ADVERTISED_MACHINE_SIZE);
 	return {
 		gbHours: set?.gbHours ?? "",
 		hours: set?.hours ?? "",
@@ -160,7 +160,7 @@ export function featureShown(
 }
 
 export function faqValues(values: PlanPriceValues) {
-	const standardBox = machineSpec(DEFAULT_MACHINE_SIZE);
+	const standardBox = machineSpec(ADVERTISED_MACHINE_SIZE);
 	return {
 		vcpus: standardBox.vcpus,
 		memoryGb: standardBox.memoryGb,

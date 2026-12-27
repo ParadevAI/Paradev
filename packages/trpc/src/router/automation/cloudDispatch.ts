@@ -20,7 +20,6 @@ import {
 	boxVcpus,
 	environmentRepositoryRows,
 	primaryRepository,
-	SandboxUnavailableError,
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -32,10 +31,7 @@ import {
 import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
-import {
-	markSandboxUnavailable,
-	wakeCloudWorkspace,
-} from "../cloud-workspace/wake";
+import { wakeCloudWorkspace } from "../cloud-workspace/wake";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
 import {
@@ -110,6 +106,7 @@ export async function runInCloud(
 			{
 				workspaceId: launch.row.id,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat: chat && supportsCloudAgentChat(automation.agent),
 				previous: launch.previous,
@@ -123,7 +120,12 @@ export async function runInCloud(
 		environmentId: launch.environmentId,
 		name: automation.name.slice(0, 200),
 		branch: launch.branch,
-		launch: { agent: automation.agent, prompt, automationRunId: runId },
+		launch: {
+			agent: automation.agent,
+			model: automation.model ?? undefined,
+			prompt,
+			automationRunId: runId,
+		},
 		chat,
 		tags: automation.tags,
 		machineSize: automation.machineSize
@@ -287,9 +289,6 @@ async function assertOwnerMayUseCloud(
 		{ principal: { userId: automation.ownerUserId }, session: null },
 		automation.organizationId,
 	);
-	if (enabled === undefined) {
-		throw new RunFailure("could not check the owner's cloud access", null);
-	}
 	if (!enabled) {
 		throw new RunFailure(
 			"the automation's owner can no longer use cloud workspaces",
@@ -327,16 +326,10 @@ export async function reachablePin(
 	if (row.status === "asleep") {
 		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
-	try {
-		const { hostTarget } = await wakeCloudWorkspace(row, {
-			caller: "automation.dispatch",
-		});
-		return { row, hostTarget };
-	} catch (error) {
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		return null;
-	}
+	const { hostTarget } = await wakeCloudWorkspace(row, {
+		caller: "automation.dispatch",
+	});
+	return { row, hostTarget };
 }
 
 /** The event's pull request branch, only when the event is about the environment's primary repository. */

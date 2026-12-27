@@ -28,6 +28,8 @@ export type TriggerOptionContext = {
 	organizationId: string;
 	/** Who is asking — matters for per-user connections (Google). */
 	userId: string;
+	/** The account whose lists are read, when the person has several. */
+	connectionId?: string;
 };
 
 export type TriggerOptionSource = (

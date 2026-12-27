@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { cloudWorkspaceStatusFor } from "./client-status";
+import {
+	cloudWorkspaceStatusFor,
+	storedCloudWorkspaceStatuses,
+} from "./client-status";
 
 const desktop = (version: string) => ({ product: "desktop" as const, version });
 
@@ -29,4 +32,13 @@ describe("cloudWorkspaceStatusFor", () => {
 			),
 		).toBe("asleep");
 	});
+});
+
+test("a status filter by an old name matches the stored statuses it stands for", () => {
+	expect(storedCloudWorkspaceStatuses(["ready", "deleted", "failed"])).toEqual([
+		"awake",
+		"asleep",
+		"archived",
+		"failed",
+	]);
 });

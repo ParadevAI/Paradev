@@ -111,6 +111,21 @@ describe("gate", () => {
 		expect(asked).toEqual(["https://old.test"]);
 	});
 
+	test("an error is never kept by the browser cache, so an asleep box's 410 cannot outlive the box", async () => {
+		const cacheControl = (response: Response) =>
+			response.headers.get("cache-control");
+		serve({ "https://old.test": 502, [API]: 410 });
+		expect(cacheControl(await call("GET", "https://old.test"))).toBe(
+			"no-store",
+		);
+		serve({ "https://old.test": 410 });
+		expect(cacheControl(await call("GET", "https://old.test", 3000))).toBe(
+			"no-store",
+		);
+		serve({ "https://box.test": 200 });
+		expect(cacheControl(await call("GET", "https://box.test"))).toBeNull();
+	});
+
 	test("a POST is never replayed", async () => {
 		const asked = serve({ "https://old.test": 410 });
 		expect((await call("POST", "https://old.test")).status).toBe(410);

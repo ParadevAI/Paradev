@@ -36,22 +36,38 @@ export function isSelectionCategory(
 	return category !== undefined && Object.hasOwn(SELECTION_KEYS, category);
 }
 
-/** Claude lists fast mode as `fast` with no category, Codex as `fast-mode`. */
-const FAST_OPTION_IDS = new Set(["fast", "fast-mode"]);
+export const SPEED_OPTION_ID = "speed";
+export const SPEED_CATEGORY = "speed";
+export const SPEED_OFF = "off";
+/** Fast was a toggle before there were tiers, so a saved `on` means Fast. */
+export const SPEED_FAST = "on";
+export const SPEED_ULTRAFAST = "ultrafast";
 
-export function isFastOption(option: SessionConfigOption): boolean {
+export function isToggleOption(option: SessionConfigOption): boolean {
 	return (
-		FAST_OPTION_IDS.has(option.id) &&
 		option.options.length === 2 &&
 		option.options.some((entry) => entry.id === "on") &&
 		option.options.some((entry) => entry.id === "off")
 	);
 }
 
+/** Claude lists fast mode as `fast` with no category, older Codex as `fast-mode`. */
+const FAST_TOGGLE_IDS = new Set(["fast", "fast-mode"]);
+
+/** The one option that sets how fast the agent answers: a Fast toggle, or the tiers the ACP adapter merged. */
+export function isSpeedOption(option: SessionConfigOption): boolean {
+	if (FAST_TOGGLE_IDS.has(option.id)) return isToggleOption(option);
+	return (
+		option.id === SPEED_OPTION_ID &&
+		option.category === SPEED_CATEGORY &&
+		option.options.some((entry) => entry.id === SPEED_OFF)
+	);
+}
+
 export function selectionCategoryOf(
 	option: SessionConfigOption,
 ): SelectionCategory | undefined {
-	if (isFastOption(option)) return "fast";
+	if (isSpeedOption(option)) return "fast";
 	return option.category !== "fast" && isSelectionCategory(option.category)
 		? option.category
 		: undefined;

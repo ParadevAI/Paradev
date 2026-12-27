@@ -7,6 +7,7 @@ import {
 import { type CloudUsage, cloudUsageFromBalances } from "./cloud-usage";
 import type { getAutumnCustomer } from "./customer";
 import {
+	cloudAccessFromFlags,
 	gatedMachineSizesFromFlags,
 	paidPlanIdFromFlags,
 	tierFromFlags,
@@ -17,6 +18,7 @@ import {
 } from "./environment-limit";
 import { SEATS_FEATURE_ID } from "./features";
 import { seatRenewal } from "./seat-policy";
+import { workspaceDriveGbFromBalances } from "./workspace-drive";
 
 export type PaymentState =
 	| { kind: "ok" }
@@ -44,8 +46,11 @@ export interface OrganizationBilling {
 	paymentState: PaymentState;
 	cloudUsage: CloudUsage | null;
 	planTier: string;
+	cloudAccess: boolean;
 	gatedMachineSizes: MachineSize[];
 	environmentLimit: EnvironmentLimit;
+	/** Null when the plan grants no drive size; absent in a state cached before drive sizes. */
+	workspaceDriveGb?: number | null;
 	/** Members the current plan allows; null for no cap. */
 	seatLimit: number | null;
 	/** Members the plan the organization is switching to allows; null for none or no cap. */
@@ -167,7 +172,9 @@ export function billingFromCustomer(
 			seatCount(customer, paidPlanId),
 		),
 		planTier: planTierOf(paid?.plan?.metadata, tier),
+		cloudAccess: cloudAccessFromFlags(customer.flags),
 		gatedMachineSizes: gatedMachineSizesFromFlags(customer.flags),
+		workspaceDriveGb: workspaceDriveGbFromBalances(customer.balances),
 		environmentLimit:
 			environmentLimitFromBalances(customer.balances) ??
 			(tier === "free" ? 0 : null),

@@ -1,156 +1,204 @@
 import { useLingui } from "@lingui/react/macro";
-import { useQueries } from "@tanstack/react-query";
+import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useCloudEnvironments } from "@/hooks/useCloudEnvironments";
 import {
 	hostProjectsQueryOptions,
 	toHostProjectItem,
 } from "@/hooks/useHostProjects";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
+import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { hostServiceUrl } from "@/lib/host-service/client";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
-import { useWorkspacesFilterStore } from "../../../../stores/workspacesFilterStore";
-import { useNewSessionPreferencesStore } from "../../stores/newSessionPreferencesStore";
+import {
+	NO_PROJECT_KEY,
+	useNewSessionPreferencesStore,
+} from "../../stores/newSessionPreferencesStore";
+import { cloudProjects } from "./utils/cloudProjects";
+import { pickDefaultPlace } from "./utils/pickDefaultPlace";
 import { pickDefaultTarget } from "./utils/pickDefaultTarget";
-
-export interface NewChatTarget {
-	key: string;
-	/** A machine's project, or a project a cloud sandbox can be created for. */
-	kind: "host" | "cloud";
-	projectId: string | null;
-	projectName: string;
-	projectIconUrl: string | null;
-	/** `CLOUD_TARGET_ID` for cloud targets — a sentinel, not a machine. */
-	machineId: string;
-	hostName: string;
-	/** Empty for cloud targets: there is nothing to address until create. */
-	hostUrl: string;
-}
 
 /** Sentinel host id for "create this in a cloud sandbox" (desktop's CLOUD_HOST_ID). */
 export const CLOUD_TARGET_ID = "cloud";
 
-export function targetKeyFor(projectId: string | null, machineId: string) {
-	return `${projectId ?? "none"}:${machineId}`;
+const NO_HOST = { organizationId: "", machineId: "", isOnline: false };
+
+export interface NewChatPlace {
+	/** A machine id, or `CLOUD_TARGET_ID`. */
+	id: string;
+	kind: "host" | "cloud";
+	name: string;
+	isOnline: boolean;
+	/** Empty for Cloud: there is nothing to address until create. */
+	hostUrl: string;
+}
+
+export interface NewChatTarget {
+	key: string;
+	kind: "host" | "cloud";
+	/** A machine's project id, or on Cloud the repository's full name. */
+	projectId: string | null;
+	projectName: string;
+	projectIconUrl: string | null;
+	machineId: string;
+	hostName: string;
+	hostUrl: string;
 }
 
 /**
- * Where a new chat workspace can be created under the current Home scope:
- * each online machine's projects (its `project.list`), plus Cloud where the
- * scope includes it. The default pick: last used target, else the most
- * recently updated workspace's target.
+ * Where a new session runs and on what: the place the user picked, and that
+ * place's projects. Only the picked place is asked for its projects.
+ * A sheet passes the composer's place as `shownPlaceId`: it has no
+ * workspaces to work out the same default from.
  */
-export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
+export function useNewChatTargets(
+	workspaces: HostWorkspaceItem[] = [],
+	shownPlaceId: string | null = null,
+): {
+	places: NewChatPlace[];
+	place: NewChatPlace | null;
 	targets: NewChatTarget[];
-	defaultTarget: NewChatTarget | null;
-	/** A host in scope has not listed its projects yet. */
+	selectedTarget: NewChatTarget | null;
+	/** The place or its projects have not answered yet. */
 	isResolving: boolean;
 } {
 	const { t } = useLingui();
-	const { hosts: scopeHosts, cloud: offersCloud } = useScopeSelection();
-	const persistedTargetKey = useNewSessionPreferencesStore(
-		(state) => state.targetKey,
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
+	const presencePending = presenceStatus === "pending";
+	const scope = useScopeSelection();
+	const savedPlaceId = useNewSessionPreferencesStore((state) => state.placeId);
+	const placeId = shownPlaceId ?? savedPlaceId;
+	const projectByPlace = useNewSessionPreferencesStore(
+		(state) => state.projectByPlace,
 	);
-	const preferencesHydrated = useNewSessionPreferencesStore(
-		(state) => state.hasHydrated,
-	);
-	const filtersHydrated = useWorkspacesFilterStore(
-		(state) => state.hasHydrated,
-	);
+	const hydrated = useNewSessionPreferencesStore((state) => state.hasHydrated);
 
-	// An offline machine offers nothing rather than quietly falling back to
-	// another place — the scope pick is the user's alone.
-	const scopedHosts = useMemo(
-		() =>
-			scopeHosts
-				.filter((host) => host.isOnline)
+	const places = useMemo<NewChatPlace[]>(
+		() => [
+			{
+				id: CLOUD_TARGET_ID,
+				kind: "cloud",
+				name: t({ message: "Cloud" }),
+				isOnline: true,
+				hostUrl: "",
+			},
+			...[...hosts]
+				.sort((a, b) => a.name.localeCompare(b.name))
 				.map((host) => ({
-					host,
-					machineId: host.machineId,
+					id: host.machineId,
+					kind: "host" as const,
 					name: host.name,
+					isOnline: host.isOnline,
 					hostUrl: hostServiceUrl(host.organizationId, host.machineId),
 				})),
-		[scopeHosts],
+		],
+		[hosts, t],
 	);
 
+	const recent = useMemo(
+		() =>
+			workspaces.map((workspace) => ({
+				placeId: "cloud" in workspace ? CLOUD_TARGET_ID : workspace.hostId,
+				projectId: workspace.projectId,
+				updatedAt: workspace.updatedAt,
+			})),
+		[workspaces],
+	);
+
+	const placesKnown = hydrated && !hostsQuery.isPending;
+	const place = useMemo(() => {
+		if (!placesKnown) return null;
+		const picked = places.find((candidate) => candidate.id === placeId);
+		if (picked) return picked;
+		if (presencePending) return null;
+		return pickDefaultPlace({
+			places,
+			inScope: new Set([
+				...scope.selection.hosts,
+				...(scope.cloud ? [CLOUD_TARGET_ID] : []),
+			]),
+			workspaces: recent,
+		});
+	}, [
+		placesKnown,
+		presencePending,
+		places,
+		placeId,
+		scope.selection.hosts,
+		scope.cloud,
+		recent,
+	]);
+
+	const host =
+		place?.kind === "host"
+			? (hosts.find((candidate) => candidate.machineId === place.id) ?? null)
+			: null;
 	const polling = useIsScreenVisible();
-	const projectListQueries = useQueries({
-		queries: scopedHosts.map(({ host }) =>
-			hostProjectsQueryOptions(host, polling),
-		),
-	});
+	const projectsQuery = useQuery(
+		hostProjectsQueryOptions(host ?? NO_HOST, polling),
+	);
+	const environmentsQuery = useCloudEnvironments();
 
 	const targets = useMemo<NewChatTarget[]>(() => {
-		const result: NewChatTarget[] = [];
-		scopedHosts.forEach((host, index) => {
-			const rows = projectListQueries[index]?.data;
-			if (!rows) return;
-			result.push({
-				key: targetKeyFor(null, host.machineId),
-				kind: "host",
-				projectId: null,
-				projectName: t({ message: "No project" }),
-				projectIconUrl: null,
-				machineId: host.machineId,
-				hostName: host.name,
-				hostUrl: host.hostUrl,
-			});
-			for (const row of rows) {
-				const project = toHostProjectItem(row);
-				result.push({
-					key: targetKeyFor(project.id, host.machineId),
-					kind: "host",
-					projectId: project.id,
-					projectName: project.name,
-					projectIconUrl: project.iconUrl,
-					machineId: host.machineId,
-					hostName: host.name,
-					hostUrl: host.hostUrl,
-				});
-			}
+		if (!place) return [];
+		const target = (
+			projectId: string | null,
+			projectName: string,
+			projectIconUrl: string | null,
+		): NewChatTarget => ({
+			key: `${projectId ?? NO_PROJECT_KEY}:${place.id}`,
+			kind: place.kind,
+			projectId,
+			projectName,
+			projectIconUrl,
+			machineId: place.id,
+			hostName: place.name,
+			hostUrl: place.hostUrl,
 		});
-		// One target: every cloud workspace clones the same repository, so there
-		// is nothing to choose between.
-		if (offersCloud) {
-			result.push({
-				key: targetKeyFor(CLOUD_TARGET_ID, CLOUD_TARGET_ID),
-				kind: "cloud",
-				projectId: CLOUD_TARGET_ID,
-				projectName: "Cloud",
-				projectIconUrl: null,
-				machineId: CLOUD_TARGET_ID,
-				hostName: "Cloud",
-				hostUrl: "",
-			});
+		const noProject = target(null, t({ message: "No project" }), null);
+		if (place.kind === "cloud") {
+			return [
+				noProject,
+				...cloudProjects(
+					startableCloudEnvironments(environmentsQuery.data ?? []),
+				).map((project) => target(project.id, project.name, project.iconUrl)),
+			];
 		}
-		return result.sort(
-			(a, b) =>
-				Number(a.kind === "cloud") - Number(b.kind === "cloud") ||
-				a.hostName.localeCompare(b.hostName) ||
-				Number(b.projectId === null) - Number(a.projectId === null) ||
-				a.projectName.localeCompare(b.projectName),
+		if (!place.isOnline || !projectsQuery.data) return [];
+		return [
+			noProject,
+			...projectsQuery.data
+				.map(toHostProjectItem)
+				.sort((a, b) => a.name.localeCompare(b.name))
+				.map((project) => target(project.id, project.name, project.iconUrl)),
+		];
+	}, [place, environmentsQuery.data, projectsQuery.data, t]);
+
+	const selectedTarget = useMemo(() => {
+		if (!place) return null;
+		const picked = projectByPlace[place.id];
+		return (
+			targets.find(
+				(target) => (target.projectId ?? NO_PROJECT_KEY) === picked,
+			) ?? pickDefaultTarget({ targets, workspaces: recent })
 		);
-	}, [offersCloud, scopedHosts, projectListQueries, t]);
+	}, [place, projectByPlace, targets, recent]);
 
-	const listsPending = projectListQueries.some((query) => query.isPending);
-	const defaultTarget = useMemo(
-		() =>
-			pickDefaultTarget({
-				targets,
-				persistedTargetKey,
-				workspaces,
-				hydrated: preferencesHydrated && filtersHydrated,
-				listsPending,
-			}),
-		[
-			targets,
-			persistedTargetKey,
-			workspaces,
-			preferencesHydrated,
-			filtersHydrated,
-			listsPending,
-		],
-	);
+	const listPending =
+		place?.kind === "cloud"
+			? environmentsQuery.isPending
+			: host?.isOnline === true && projectsQuery.isPending;
 
-	return { targets, defaultTarget, isResolving: listsPending };
+	return {
+		places,
+		place,
+		targets,
+		selectedTarget,
+		isResolving:
+			!placesKnown ||
+			listPending ||
+			(presencePending && (place === null || !place.isOnline)),
+	};
 }

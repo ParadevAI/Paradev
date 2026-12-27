@@ -2,6 +2,7 @@ import type { ChatTransport } from "../sessionClient";
 
 type Mutation =
 	| "createSession"
+	| "recoverTurn"
 	| "prompt"
 	| "removeQueuedPrompt"
 	| "steerQueuedPrompt"
@@ -41,6 +42,7 @@ export type ChatTrpcClient = {
 export function chatTransportFromTrpc(client: ChatTrpcClient): ChatTransport {
 	return {
 		createSession: (input) => client.createSession.mutate(input),
+		recoverTurn: (input) => client.recoverTurn.mutate(input),
 		prompt: (input) => client.prompt.mutate(input),
 		removeQueuedPrompt: (input) => client.removeQueuedPrompt.mutate(input),
 		steerQueuedPrompt: (input) => client.steerQueuedPrompt.mutate(input),

@@ -15,10 +15,13 @@ export function nextLoadClock(
 	return { key, at: clock.key === null ? clock.at : now };
 }
 
-export function useLoadClock(key: string | null): number {
+export function useLoadClock(
+	key: string | null,
+	startedAt: number | null = null,
+): number {
 	const [clock, setClock] = useState<LoadClock>(() => ({
 		key,
-		at: Date.now(),
+		at: startedAt ?? Date.now(),
 	}));
 	const next = nextLoadClock(clock, key, Date.now());
 	if (next !== clock) setClock(next);

@@ -72,7 +72,6 @@ function boxLogSecrets(env: NodeJS.ProcessEnv, credential: string) {
 		env.HOST_SERVICE_SECRET ?? "",
 		credential,
 		env.HOST_SERVICE_SENTRY_DSN ?? "",
-		env.HOST_SERVICE_SAZABI_OTLP_URL ?? "",
 	];
 }
 

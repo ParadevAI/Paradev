@@ -14,6 +14,7 @@ import {
 } from "@/lib/host-service/client";
 import { isSandboxHost } from "@/lib/sandbox-access";
 import { workspaceShareUrl } from "@/lib/web-links";
+import { useArchiveAndLeave } from "../useArchiveAndLeave";
 
 export function useWorkspaceHeaderActions(
 	workspace: HostWorkspaceRow | null,
@@ -25,6 +26,7 @@ export function useWorkspaceHeaderActions(
 	const queryClient = useQueryClient();
 	const cloud = useCloudWorkspaceActions();
 	const remove = useDeleteWorkspace();
+	const archiveAndLeave = useArchiveAndLeave();
 	// A sandbox is its own host, keyed by the workspace's id; its name and its
 	// lifetime belong to the cloud row, not to anything the sandbox serves.
 	const isCloud =
@@ -72,10 +74,7 @@ export function useWorkspaceHeaderActions(
 	const deleteWorkspace = () => {
 		if (!target) return;
 		if (isCloud) {
-			// The screen stays: it turns into the archived state, with Unarchive.
-			void cloud
-				.archive(target.id)
-				.catch(() => Alert.alert(t({ message: "Archive failed" })));
+			archiveAndLeave(target.id);
 			return;
 		}
 		if (!host || !workspace) {

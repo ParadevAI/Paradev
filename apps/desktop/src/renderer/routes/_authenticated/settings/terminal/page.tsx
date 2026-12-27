@@ -6,6 +6,7 @@ import { TerminalSettings } from "./components/TerminalSettings";
 
 export type TerminalSettingsSearch = {
 	editPresetId?: string;
+	configureAgents?: boolean;
 	createProjectId?: string;
 };
 
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/_authenticated/settings/terminal/")({
 	validateSearch: (
 		search: Record<string, unknown>,
 	): TerminalSettingsSearch => ({
+		configureAgents: search.configureAgents === true || undefined,
 		editPresetId:
 			typeof search.editPresetId === "string" ? search.editPresetId : undefined,
 		createProjectId:

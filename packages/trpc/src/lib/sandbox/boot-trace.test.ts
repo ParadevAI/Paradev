@@ -20,7 +20,7 @@ describe("bootStampsFrom", () => {
 				data: {
 					json: {
 						status: "ok",
-						sandboxBoot: { stamps, bundle: "abc", ready: {} },
+						sandboxBoot: { stamps },
 					},
 				},
 			},

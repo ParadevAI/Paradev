@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { SessionConfigOption } from "@superset/chat/protocol";
+import { getAgentEfforts } from "@superset/shared/agent-models";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { EffortSliderCard } from "./EffortSliderCard";
 
@@ -30,7 +31,7 @@ function toggle(id: string, label: string, on: boolean): SessionConfigOption {
 
 const meta = {
 	component: EffortSliderCard,
-	args: { effort, fast: undefined, onSelect: fn() },
+	args: { effort, speed: undefined, onSelect: fn() },
 	decorators: [
 		(Story) => (
 			<div className="w-[296px] rounded-lg border bg-popover p-1">
@@ -45,8 +46,28 @@ type Story = StoryObj<typeof meta>;
 
 export const EffortOnly: Story = {};
 
+export const AstraPersistent: Story = {
+	args: {
+		effort: {
+			...effort,
+			currentValue: "ultra",
+			options: getAgentEfforts("codex", "gpt-6.3-astra").map(
+				({ id, label }) => ({
+					id,
+					label,
+				}),
+			),
+		},
+	},
+	play: async ({ args, canvasElement }) => {
+		within(canvasElement).getByRole("slider").focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(args.onSelect).toHaveBeenCalledWith("effort", "persistent");
+	},
+};
+
 export const Fast: Story = {
-	args: { fast: toggle("fast", "Fast mode", false) },
+	args: { speed: toggle("fast", "Fast mode", false) },
 	play: async ({ args, canvasElement }) => {
 		const button = within(canvasElement).getByRole("button", { name: "Fast" });
 		await expect(button).toHaveAttribute("aria-pressed", "false");
@@ -55,9 +76,33 @@ export const Fast: Story = {
 	},
 };
 
+export const Ultrafast: Story = {
+	args: {
+		speed: {
+			id: "speed",
+			label: "Speed",
+			category: "speed",
+			currentValue: "ultrafast",
+			options: [
+				{ id: "off", label: "Off" },
+				{ id: "on", label: "Fast mode" },
+				{ id: "ultrafast", label: "Ultrafast mode" },
+			],
+		},
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Ultrafast" }),
+		).toHaveAttribute("aria-pressed", "true");
+		await userEvent.click(canvas.getByRole("button", { name: "Fast" }));
+		await expect(args.onSelect).toHaveBeenCalledWith("speed", "on");
+	},
+};
+
 export const FastOnWithThinking: Story = {
 	args: {
-		fast: toggle("fast", "Fast", true),
+		speed: toggle("fast", "Fast", true),
 		thinking: toggle("thinking", "Thinking", false),
 	},
 	play: async ({ args, canvasElement }) => {
@@ -80,7 +125,7 @@ export const LongEffortLabel: Story = {
 				label: `${option.label} reasoning with an extended thinking budget`,
 			})),
 		},
-		fast: toggle("fast", "Fast", false),
+		speed: toggle("fast", "Fast", false),
 		thinking: toggle("thinking", "Thinking", true),
 	},
 	play: async ({ canvasElement }) => {

@@ -217,7 +217,6 @@ Paradev działa z każdym agentem kodującym opartym na CLI, w tym:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Pełne wsparcie |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Pełne wsparcie |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Pełne wsparcie |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Pełne wsparcie |
 | Dowolny inny agent CLI | Działa bez konfiguracji |
 
 Jeśli działa w terminalu, działa w Paradev
@@ -374,7 +373,7 @@ Tak, CLI Paradev tworzy obszary robocze i uruchamia w nich agentów ze skryptu p
 <summary>Czy mogę uruchamiać agentów kodujących na zdalnej maszynie lub w chmurze i przeglądać zmiany z laptopa?</summary>
 <br />
 
-Tak, dzięki dostępowi zdalnemu Paradev (plan Pro) otwierasz z laptopa obszary robocze hostowane na innej maszynie, takiej jak Mac mini lub serwer. Obszary robocze w chmurze (plany Team i Ultra) uruchamiają każdy obszar roboczy na osobnej maszynie w chmurze, więc agenci pracują dalej, gdy laptop jest zamknięty. [Dokumentacja dostępu zdalnego](https://docs.paradev.com/remote-access)
+Tak, dzięki dostępowi zdalnemu Paradev (plan Pro) otwierasz z laptopa obszary robocze hostowane na innej maszynie, takiej jak Mac mini lub serwer. Obszary robocze w chmurze (plany płatne) uruchamiają każdy obszar roboczy na osobnej maszynie w chmurze, więc agenci pracują dalej, gdy laptop jest zamknięty. [Dokumentacja dostępu zdalnego](https://docs.paradev.com/remote-access)
 
 </details>
 

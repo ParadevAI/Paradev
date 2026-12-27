@@ -56,6 +56,8 @@ const SHELL_BOOTSTRAP_KEYS = [
 	"DISPLAY",
 	"XAUTHORITY",
 	"WAYLAND_DISPLAY",
+	// WAYLAND_DISPLAY is a socket name resolved against XDG_RUNTIME_DIR.
+	"XDG_RUNTIME_DIR",
 ];
 
 const COMMON_MACOS_PATHS = [

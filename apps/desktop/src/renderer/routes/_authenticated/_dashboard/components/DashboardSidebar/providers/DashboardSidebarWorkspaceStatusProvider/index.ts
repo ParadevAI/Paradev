@@ -4,4 +4,5 @@ export {
 	useMarkSidebarWorkspaceTerminalsSeen,
 	useSidebarWorkspaceStatus,
 	useSidebarWorkspaceStatuses,
+	useSidebarWorkspacesReadActions,
 } from "./DashboardSidebarWorkspaceStatusProvider";

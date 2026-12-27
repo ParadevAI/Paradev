@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useHostPdevUsage } from "renderer/hooks/host-service/useHostAgentRouter";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useTerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useNow } from "renderer/hooks/useNow";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { getAccountUsageState } from "./utils/getAccountUsageState";
 import { getPdevUsageState } from "./utils/getPdevUsageState";
@@ -21,7 +21,9 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		isPdev ? hostUrl : null,
 		binding?.agentSessionId ?? null,
 	);
-	const quota = useHostUsageQuota(binding && supported ? hostUrl : null);
+	const { accounts, quotaQuery: quota } = useAgentAccounts(
+		binding && supported ? hostUrl : null,
+	);
 	const identity = useQuery({
 		queryKey: [
 			"session-usage-account",
@@ -48,7 +50,8 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 	const login = getAccountUsageState({
 		supported,
 		identity: identity.isError ? null : identity.data,
-		accounts: quota.data ?? [],
+		accounts,
+		logins: quota.data ?? [],
 		loading: supported && (identity.isPending || quota.isPending),
 		failed: quota.isError,
 		now: now.getTime(),

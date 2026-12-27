@@ -2,7 +2,7 @@
 title: "ノートパソコンを閉じてもコーディングエージェントが動き続けるクラウドワークスペース（2026年）"
 description: "ノートパソコンを閉じてもコーディングエージェントが動き続けるクラウドワークスペースはどれか、Claude CodeとCodexのサブスクリプションを使えるのはどれか。Paradevのクラウドワークスペース、Claude Codeのクラウドセッション、Codex Cloud、Cursor Cloud Agentsを比較。"
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -35,7 +35,7 @@ Paradevのクラウドワークスペース、Claude Codeのクラウドセッ�
 | **エージェント** | Claude CodeやCodexなど、サインインしたエージェント | Claude Code | Codex | Cursorのエージェント（Cursorが選んだモデル群で動作） |
 | **自分のサブスクリプションの利用** | **設定 → エージェント**で設定した自分のエージェントのサインイン | Claudeプランの使用量上限 | 通常のCodexの使用量上限 | 選択したモデルの料金で請求 |
 | **実行環境** | ワークスペースごとのクラウドサンドボックス | デフォルトではAnthropicが管理するVM | OpenAIが管理するコンピューター | クラウド上の分離されたVM |
-| **プラン** | ParadevのTeamまたはUltra | Pro、Max、Ultra、Team、一部のEnterpriseシート | 対象のPlus、Pro、Business、Enterprise、Healthcare、Educationアカウント | Premium以上、Teams、Enterprise、または従来の有料プラン |
+| **プラン** | Paradevのすべての有料プラン | Pro、Max、Ultra、Team、一部のEnterpriseシート | 対象のPlus、Pro、Business、Enterprise、Healthcare、Educationアカウント | Premium以上、Teams、Enterprise、または従来の有料プラン |
 | **アクセス元** | デスクトップ、iPhone、iPad、Android | ブラウザ、Claudeのモバイルアプリとデスクトップアプリ、ターミナル | Web、デスクトップアプリ、モバイル、Codex CLI、Slack | Web、デスクトップ、iOSアプリ、Slack、GitHub、Linear、API |
 
 出典：Paradevの[クラウドワークスペースのドキュメント](https://docs.paradev.com/cloud-workspaces)、Anthropicの[Claude Codeのクラウドのドキュメント](https://code.claude.com/docs/en/claude-code-on-the-web)、OpenAIの[Codex Cloudのドキュメント](https://learn.chatgpt.com/docs/cloud)と[プランに関する記事](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)、Cursorの[Cloud Agentsのドキュメント](https://docs.grok.com/build/agents-window/cloud-agent)。
@@ -57,9 +57,22 @@ Paradevなら使えます。**設定 → エージェント**でエージェン�
 
 ベンダーのクラウドも、それぞれ自社のエージェントについては自分のサブスクリプションを使います。Claude Codeのクラウドセッションは、Claudeプランの使用量上限に計上され、クラウドのVMに別料金はかかりません。Codex Cloudの利用は通常のCodexの使用量上限に計上され、標準のクラウド環境にはリリース時点でVMの別料金はかかりません。2つのエージェントのうち1つしか使わないなら、そのベンダーのクラウドで十分かもしれません。両方を使う場合は、2つのクラウドで2つの環境設定を運用するか、両方のエージェントで共有する1つのParadevの環境を使うことになります。
 
+## 自分のClaudeサブスクリプションを使って、Claude Codeをクラウドで24時間動かす方法は？
+
+API課金ではなくClaudeのサブスクリプションでClaude Codeをクラウドで動かす方法は4つあります。Anthropic自身のクラウドセッション、そのクラウドのスケジュールタスク、Paradevのクラウドワークスペース、そして自分で所有するサーバーです。スリープしないマシンが必要なら、自分のサーバーを使います。決まった時刻に始まる作業なら、スケジュールタスクかParadevのオートメーションを使います。
+
+| 方法 | Claudeのサブスクリプションを使うか | 24時間動くか |
+|---|---|---|
+| **Claude Codeのクラウドセッション** | はい。プランの使用量上限に計上される | Claudeが作業している間は動く。操作がないまま数分たつとVMは一時停止する |
+| **Claude Codeのクラウドスケジュールタスク**（リサーチプレビュー） | はい。実行はアカウントの上限に計上される | スケジュール、API呼び出し、GitHubイベントのいずれかで毎回の実行が始まる |
+| **Paradevのクラウドワークスペース** | はい。**設定 → エージェント**のサインインを使う | エージェントが作業している間は動き、作業中のエージェントも閲覧者もいない状態が約1時間続くと停止する |
+| **自分のサーバーとParadev** | はい。サーバー上で`claude`にサインインする | はい。サーバーの電源が入っている限り動く。[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)を参照 |
+
+4つのどれでも、プランのセッション上限と週間上限は適用されます。サブスクリプションで無制限に使えるわけではありません。自分のサーバーに`ANTHROPIC_API_KEY`が設定されていると、Claude Codeはそのキーを使い、サブスクリプションではなくAPIに課金されます（[Anthropicヘルプセンター](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)）。サインインも自分自身のものである必要があります。Anthropicは、製品がユーザーに代わってClaudeの利用を再販したり仲介したりすることを認めていません（[法務とコンプライアンス](https://code.claude.com/docs/en/legal-and-compliance)）。Anthropicに関する情報は2026年12月25日に確認しました。
+
 ## Paradevのクラウドワークスペースを始めるには？
 
-まず3つのものが必要です。TeamまたはUltraプラン、**連携**でのGitHubの接続（Paradev GitHub Appに各リポジトリへのアクセス権を付与）、そして**設定 → エージェント**でのエージェントへのサインインです。
+まず3つのものが必要です。有料プラン、**連携**でのGitHubの接続（Paradev GitHub Appに各リポジトリへのアクセス権を付与）、そして**設定 → エージェント**でのエージェントへのサインインです。
 
 1. **環境を作成する。** **設定 → 環境**を開き、**新しい環境**をクリックします。環境には1〜20のGitHubリポジトリ、設定する変数、リージョンが含まれます。一度設定すれば、そこから必要なだけワークスペースを始められます。
 2. **ワークスペースを始める。** **⌘N**を押し、デバイスピッカーで**クラウド**を選び、プロジェクト、ベースブランチ、環境、マシンサイズを選びます。Paradevはベースブランチから新しい作業ブランチを作成します。
@@ -72,7 +85,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-マシンサイズは小（2 vCPU、4 GB）、中（4 vCPU、8 GB、デフォルト）、大（8 vCPU、16 GB）で、いずれも64 GBのディスクが付きます。さらに大きい2つのサイズもリクエストに応じて利用できます。ドキュメントには目安が示されています。プロジェクトが8 GBのノートパソコンで快適に動くなら、中を使ってください。
+マシンサイズは小（2 vCPU、4 GB）、中（4 vCPU、8 GB）、大（8 vCPU、16 GB、デフォルト）です。TeamとUltraではX-Large（16 vCPU、32 GB）、Ultraではさらに2X-Large（32 vCPU、64 GB）も使えます。ディスク容量はマシンサイズではなくプランで決まり、Proは50 GB、Teamは250 GB、Ultraは1 TBです。環境から作成したワークスペースは、プランを変更した後もその環境のディスク容量を引き継ぎます。ドキュメントには目安が示されています。プロジェクトが8 GBのノートパソコンで快適に動くなら、中を使ってください。
 
 以降のワークスペースでセットアップを省くには、1つのワークスペースを完全にセットアップしてから、サイドバーでそれを右クリックし、**環境として保存**を選びます。その環境から作る新しいワークスペースは、そのスナップショットから始まります。
 
@@ -94,7 +107,7 @@ Paradevのクラウドワークスペースは、誰も表示しておらず、�
 - **Codex Cloud。** コンピューターがスリープしている間もタスクは作業を続けられます。タスクは、接続したGitHubまたはGitLabアカウントで利用できる任意のリポジトリを使えます。FreeプランとGoプランには含まれません。
 - **Cursor Cloud Agents。** ローカルマシンがオンラインである必要はなく、チームメイトはSlack、Linear、GitHubから同じエージェントを操作できます。FreeプランとPlusプランには含まれません。
 
-Paradev側のトレードオフは明快です。クラウドワークスペースにはTeamまたはUltraプランが必要で、クローンはGitHub経由で行います。その代わり、1つの環境で複数のエージェントを扱え、ワークスペースはノートパソコンや自分のホスト上のワークスペースと同じアプリにまとまります。
+Paradev側のトレードオフは明快です。クラウドワークスペースには有料プランが必要で、クローンはGitHub経由で行います。その代わり、1つの環境で複数のエージェントを扱え、ワークスペースはノートパソコンや自分のホスト上のワークスペースと同じアプリにまとまります。
 
 ## どれを選ぶべきですか？
 
@@ -122,7 +135,7 @@ Paradev側のトレードオフは明快です。クラウドワークスペー�
 
 ### クラウドワークスペースが含まれるParadevのプランは？
 
-TeamとUltraです。使用量は組織のクラウド使用量の上限に計上され、GB時間で計測されます。[料金](/pricing)をご覧ください。
+すべての有料プラン（Pro、Team、Ultra）です。使用量は組織のクラウド使用量の上限に計上され、GB時間で計測されます。[料金](/pricing)をご覧ください。
 
 ### スマートフォンからクラウドのエージェントを確認できますか？
 

@@ -1,0 +1,21 @@
+---
+title: Prisma
+seoTitle: Prisma Plugin
+description: Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage from your coding agent.
+---
+
+Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage in a Prisma workspace.
+
+## MCP Server
+
+Tools come from Prisma's own MCP server at `https://mcp.prisma.io/mcp`. Paradev proxies each call and adds your credentials. Prisma decides which tools the server offers. See [Prisma's MCP tools reference](https://www.prisma.io/docs/ai/mcp-tools) for the current list.
+
+Some tools change or delete databases and deployments. Check the target workspace and resources before you approve these calls.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Prisma in your browser and select one workspace. Paradev registers itself with Prisma when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

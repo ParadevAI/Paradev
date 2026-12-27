@@ -44,7 +44,6 @@ export function useWorkspaceMove(
 	const name = workspace.name;
 	const queryClient = useQueryClient();
 	const movesEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.WORKSPACE_MOVES));
-	const cloudEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.CLOUD_WORKSPACES));
 	const { hosts } = useOrgHosts();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { data: environments } = useCloudEnvironments();
@@ -66,7 +65,7 @@ export function useWorkspaceMove(
 		() => startableCloudEnvironments(environments ?? []),
 		[environments],
 	);
-	const canMoveToCloud = enabled && cloudEnabled && startable.length > 0;
+	const canMoveToCloud = enabled && startable.length > 0;
 	const sourceName =
 		hosts.find((host) => host.machineId === workspace.hostId)?.name ??
 		t({ message: "that device" });

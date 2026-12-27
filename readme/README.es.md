@@ -217,7 +217,6 @@ Paradev funciona con cualquier agente de código basado en CLI, incluidos:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Totalmente compatible |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Totalmente compatible |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Totalmente compatible |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Totalmente compatible |
 | Cualquier otro agente CLI | Funciona sin configuración |
 
 Si funciona en un terminal, funciona en Paradev
@@ -374,7 +373,7 @@ Sí, la CLI de Paradev crea espacios de trabajo e inicia agentes en ellos desde 
 <summary>¿Puedo ejecutar agentes de código en una máquina remota o en la nube y revisar los cambios desde mi portátil?</summary>
 <br />
 
-Sí, con el acceso remoto de Paradev (plan Pro) abres desde tu portátil espacios de trabajo alojados en otra máquina, como un Mac mini o un servidor. Los espacios de trabajo en la nube (planes Team y Ultra) ejecutan cada espacio de trabajo en su propia máquina en la nube, así que los agentes siguen trabajando cuando cierras el portátil. [Documentación del acceso remoto](https://docs.paradev.com/remote-access)
+Sí, con el acceso remoto de Paradev (plan Pro) abres desde tu portátil espacios de trabajo alojados en otra máquina, como un Mac mini o un servidor. Los espacios de trabajo en la nube (planes de pago) ejecutan cada espacio de trabajo en su propia máquina en la nube, así que los agentes siguen trabajando cuando cierras el portátil. [Documentación del acceso remoto](https://docs.paradev.com/remote-access)
 
 </details>
 

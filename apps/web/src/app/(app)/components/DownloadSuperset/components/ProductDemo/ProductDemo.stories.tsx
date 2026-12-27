@@ -32,6 +32,21 @@ export const Default: Story = {
 	},
 };
 
+const MAX_FRAMES = 120;
+
+/** Checks once per frame, so a slow runner gets as many animation frames as a fast one. */
+async function expectWithinFrames(check: () => Promise<unknown>) {
+	for (let frame = 0; ; frame++) {
+		try {
+			await check();
+			return;
+		} catch (error) {
+			if (frame >= MAX_FRAMES) throw error;
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		}
+	}
+}
+
 export const SwitchTwiceQuickly: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -40,8 +55,7 @@ export const SwitchTwiceQuickly: Story = {
 			canvas.getByRole("button", { name: "Create Parallel Branches" }),
 		);
 		fireEvent.click(canvas.getByRole("button", { name: "See Changes" }));
-		await waitFor(() => expect(canvases()).toBe(3));
-		await waitFor(() => expect(canvases()).toBe(1));
+		await expectWithinFrames(async () => expect(canvases()).toBe(1));
 		await waitFor(() => expect(playing()).toEqual(["/hero/changes.mp4"]));
 	},
 };

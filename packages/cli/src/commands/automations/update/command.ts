@@ -28,6 +28,10 @@ export default command({
 		),
 		timezone: string().desc("New IANA timezone"),
 		dtstart: string().desc("New ISO 8601 start anchor"),
+		clearModel: boolean().desc("Use the agent default model"),
+		model: string().desc(
+			"Model id for the selected agent. With --continue-session, only a live chat using this model can continue.",
+		),
 		agent: string().desc(
 			"New host agent instance id or presetId (e.g. claude, codex, superset).",
 		),
@@ -46,7 +50,7 @@ export default command({
 		machineSize: string()
 			.enum(...MACHINE_SIZES)
 			.desc(
-				"Machine size of each run's new cloud workspace: `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where your plan includes them. Only for a cloud automation",
+				"Machine size of each run's new cloud workspace: `small`, `medium` or `large` (the default); `xlarge` and `2xlarge` where your plan includes them. Only for a cloud automation",
 			),
 		continueSession: boolean().desc(
 			"Continue the agent session the previous run left (--continue-session) or start a new one each run (--no-continue-session). With no pinned workspace, the next run's workspace is kept for the runs after it",
@@ -81,6 +85,10 @@ export default command({
 				"Cannot combine --tag and --clear-tags",
 				"Pass one or the other",
 			);
+		}
+
+		if (options.model !== undefined && options.clearModel) {
+			throw new CLIError("Cannot combine --model and --clear-model");
 		}
 
 		if (options.group && options.clearGroup) {
@@ -182,6 +190,7 @@ export default command({
 				timezone: options.timezone ?? undefined,
 				dtstart: toIsoDateTime(options.dtstart),
 				agent: options.agent ?? undefined,
+				model: options.clearModel ? null : (options.model ?? undefined),
 				enabled: options.enabled ?? undefined,
 				...(triggers ? { triggers } : {}),
 				...(targetHostId !== undefined ? { targetHostId } : {}),

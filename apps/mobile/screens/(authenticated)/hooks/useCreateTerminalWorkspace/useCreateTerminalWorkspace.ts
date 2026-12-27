@@ -1,10 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
-import {
-	getAgentEfforts,
-	getAgentModelSupport,
-} from "@superset/shared/agent-models";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
@@ -99,7 +95,8 @@ export function useCreateTerminalWorkspace() {
 			onOpened,
 			...input
 		}: CreateTerminalWorkspaceArgs) => {
-			const { target, baseBranch, agentId, model, effort, message } = input;
+			const { target, baseBranch, agentId, model, effort, mode, message } =
+				input;
 			const chatHarness = (await resolveAcpChatEnabled())
 				? acpHarnessForPreset(agentId)
 				: undefined;
@@ -148,9 +145,10 @@ export function useCreateTerminalWorkspace() {
 								attachmentIds:
 									attachmentIds.length > 0 ? attachmentIds : undefined,
 								model: model ?? undefined,
+								effort: effort ?? undefined,
 								...(hostLaunchesChat
-									? { surface: "chat" as const }
-									: { effort: effort ?? undefined }),
+									? { surface: "chat" as const, mode: mode ?? undefined }
+									: {}),
 							},
 						];
 				const naming =
@@ -182,6 +180,8 @@ export function useCreateTerminalWorkspace() {
 								workspaceId,
 								harness: chatHarness,
 								modelId: model ?? undefined,
+								effortId: effort ?? undefined,
+								modeId: mode ?? undefined,
 							});
 							const content: UserContent[] = [
 								...(prompt ? [{ type: "text" as const, text: prompt }] : []),
@@ -192,17 +192,7 @@ export function useCreateTerminalWorkspace() {
 									mimeType: entry.mediaType,
 								})),
 							];
-							queueChatLaunch(created.sessionId, {
-								content,
-								modelLabel:
-									getAgentModelSupport(agentId)?.models.find(
-										(option) => option.id === model,
-									)?.label ?? null,
-								effortLabel:
-									getAgentEfforts(agentId, model ?? undefined).find(
-										(option) => option.id === effort,
-									)?.label ?? null,
-							});
+							queueChatLaunch(created.sessionId, { content });
 							refetchCreated();
 						} catch (error) {
 							if (error instanceof WorkspaceRowTimeoutError) {

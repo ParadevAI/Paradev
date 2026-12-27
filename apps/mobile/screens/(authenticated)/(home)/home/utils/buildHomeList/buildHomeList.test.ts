@@ -41,7 +41,6 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	hosts: [],
 	cloudRows: [],
 	cloudRepos: { status: "pending" },
-	cloudHasRows: false,
 	cloudInPlaces: false,
 	archived: false,
 	sort: "active",
@@ -52,13 +51,9 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	cloudAttention: () => null,
 	labels: {
 		noProject: "No project",
-		cloud: "Cloud",
 		pinned: "Pinned",
-		hostFailed: "failed",
-		hostEmpty: "empty",
-		nothingSaved: "nothing saved",
-		cloudNoMatch: "no match",
-		cloudEmpty: "cloud empty",
+		empty: "empty",
+		failed: "failed",
 	},
 	...overrides,
 });
@@ -77,6 +72,24 @@ describe("buildHomeList", () => {
 		expect(workspaceIds(list.items)).toEqual(["b", "a"]);
 	});
 
+	test("lists every host's workspaces with no host headers", () => {
+		const list = buildHomeList(
+			input({ hosts: [host("m1", ["a"]), host("m2", ["b"])] }),
+		);
+		expect(list.items.some((item) => item.kind === "placeLabel")).toBe(false);
+		expect(
+			list.items.filter((item) => item.kind === "projectHeader"),
+		).toHaveLength(1);
+		expect(workspaceIds(list.items).sort()).toEqual(["a", "b"]);
+	});
+
+	test("says the list is empty once every host has answered", () => {
+		const list = buildHomeList(input({ hosts: [host("m1", [])] }));
+		expect(list.items).toEqual([
+			{ kind: "placeEmpty", placeId: "all", label: "empty" },
+		]);
+	});
+
 	test("shows the placeholder for one offline host with nothing cached", () => {
 		const offline = { ...host("m1", [], false), state: undefined };
 		const list = buildHomeList(input({ scope: "host", hosts: [offline] }));
@@ -85,4 +98,24 @@ describe("buildHomeList", () => {
 			{ kind: "hostOffline", hostName: "m1", lastSeenAt: undefined },
 		]);
 	});
+});
+
+test("an unavailable relay is not an empty workspace list", () => {
+	const machine = host("m1", [], false);
+	machine.status = "pending";
+	const build = () => buildHomeList(input({ hosts: [machine] })).items[0];
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: null });
+	machine.status = "unknown";
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "failed" });
+});
+
+test("a previous list failure no longer applies once the host is offline", () => {
+	const machine = host("m1", []);
+	if (!machine.state) throw new Error("Expected host state");
+	machine.state.failed = true;
+	const build = () => buildHomeList(input({ hosts: [machine] })).items[0];
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "failed" });
+	machine.isOnline = false;
+	machine.status = "offline";
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "empty" });
 });

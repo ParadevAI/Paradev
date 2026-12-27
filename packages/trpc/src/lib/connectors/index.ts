@@ -585,6 +585,41 @@ function shapeOf(value: unknown): unknown {
 	return typeof value;
 }
 
+const ACCESS_TOKEN_CLAIMS = "access_token_claims";
+
+function decodeJwtPart(
+	part: string | undefined,
+): Record<string, unknown> | null {
+	if (!part) return null;
+	try {
+		const value: unknown = JSON.parse(
+			Buffer.from(part, "base64url").toString("utf8"),
+		);
+		return value && typeof value === "object" && !Array.isArray(value)
+			? (value as Record<string, unknown>)
+			: null;
+	} catch {
+		return null;
+	}
+}
+
+/** Unverified on purpose: the token came straight from the token endpoint, and its claims only name the account. */
+function accessTokenClaims(
+	accessToken: string,
+): Record<string, unknown> | null {
+	const parts = accessToken.split(".");
+	if (parts.length !== 3 || !decodeJwtPart(parts[0])) return null;
+	return decodeJwtPart(parts[1]);
+}
+
+function readsAccessTokenClaims(path: string): boolean {
+	return (
+		path === `$.${ACCESS_TOKEN_CLAIMS}` ||
+		path.startsWith(`$.${ACCESS_TOKEN_CLAIMS}.`) ||
+		path.startsWith(`$.${ACCESS_TOKEN_CLAIMS}[`)
+	);
+}
+
 export async function probeIdentity(
 	slug: string,
 	method: ConnectorMethod,
@@ -637,15 +672,20 @@ export async function probeIdentity(
 		payload = tokenPayload;
 	}
 
+	const claims = accessTokenClaims(accessToken);
+	const sourceOf = (path: string): unknown =>
+		claims && readsAccessTokenClaims(path)
+			? { [ACCESS_TOKEN_CLAIMS]: claims }
+			: payload;
 	const read = (path: string): string | null => {
-		const value = readPath(payload, path);
+		const value = readPath(sourceOf(path), path);
 		return value === undefined || value === null ? null : String(value);
 	};
 
 	const accountId = read(probe.account.id);
 	if (!accountId)
 		throw new Error(
-			`Connector "${slug}" identity probe returned nothing at ${probe.account.id}. The result has the shape ${JSON.stringify(shapeOf(payload)).slice(0, 800)}`,
+			`Connector "${slug}" identity probe returned nothing at ${probe.account.id}. The result has the shape ${JSON.stringify(shapeOf(sourceOf(probe.account.id))).slice(0, 800)}`,
 		);
 
 	const userId = probe.user ? read(probe.user.id) : null;

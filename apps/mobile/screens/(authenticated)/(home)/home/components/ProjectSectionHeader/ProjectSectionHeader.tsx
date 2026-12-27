@@ -10,6 +10,7 @@ import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
+import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
 import type { TerminalAttention } from "../../hooks/useHostTerminals/attention";
 import { AttentionMark } from "../AttentionMark";
@@ -92,11 +93,11 @@ export function ProjectSectionHeader({
 					ph-label="project-header-new-workspace"
 					variant="ghost"
 					size="icon"
-					className="size-6"
+					className={LIST_GRID.markButton}
 					hitSlop={8}
 					onPress={onNewWorkspace}
 				>
-					<Icon as={Plus} className="text-muted-foreground size-5" />
+					<Icon as={Plus} className="text-muted-foreground size-4" />
 				</Button>
 			) : null}
 		</View>

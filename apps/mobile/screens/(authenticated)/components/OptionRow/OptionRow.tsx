@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, View } from "react-native";
+import { Pressable } from "react-native";
 import Animated, {
 	FadeOut,
 	LayoutAnimationConfig,
@@ -11,13 +11,11 @@ import { useTheme } from "@/hooks/useTheme";
 /** One pick in an option list, drawn like the new-session agent rows. */
 export function OptionRow({
 	label,
-	detail,
 	isSelected,
 	onPress,
 	phLabel,
 }: {
 	label: string;
-	detail?: string;
 	isSelected: boolean;
 	onPress: () => void;
 	phLabel: string;
@@ -31,23 +29,12 @@ export function OptionRow({
 			className="flex-row items-center gap-2.5 py-2.5 active:opacity-60"
 			ph-label={phLabel}
 		>
-			<View className="flex-1 flex-row items-baseline gap-2">
-				<Text
-					className="shrink text-sm font-medium"
-					style={{ color: theme.foreground }}
-				>
-					{label}
-				</Text>
-				{detail ? (
-					<Text
-						className="flex-1 text-sm"
-						numberOfLines={1}
-						style={{ color: theme.mutedForeground }}
-					>
-						{detail}
-					</Text>
-				) : null}
-			</View>
+			<Text
+				className="flex-1 text-sm font-medium"
+				style={{ color: theme.foreground }}
+			>
+				{label}
+			</Text>
 			<LayoutAnimationConfig skipEntering>
 				{isSelected ? (
 					<Animated.View

@@ -1,0 +1,37 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "gitlab",
+	"version": "1.0.0",
+	"description": "Work with GitLab.com projects: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": [
+		"gitlab",
+		"merge-requests",
+		"issues",
+		"ci",
+		"pipelines",
+		"code-review"
+	],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "GitLab",
+				"category": "Developer tools",
+				"icon": "gitlab"
+			},
+			"connector": {
+				"slug": "gitlab_mcp"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://gitlab.com/api/v4/mcp"
+			}
+		}
+	}
+}

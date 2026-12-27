@@ -6,6 +6,7 @@ import { HiCheckCircle, HiXCircle } from "react-icons/hi2";
 import {
 	BUILD_ERROR_LABELS,
 	BUILD_STATUS_LABELS,
+	buildErrorHint,
 	type EnvironmentBuild,
 } from "renderer/routes/_authenticated/components/EnvironmentView/components/EnvironmentHistory/utils/environmentBuildMeta";
 
@@ -37,6 +38,7 @@ export function EnvironmentBuildStatus({
 	);
 	if (status !== "failed" || !error) return label;
 	const fixed = BUILD_ERROR_LABELS[error];
+	const hint = fixed ? null : buildErrorHint(error);
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
@@ -54,6 +56,7 @@ export function EnvironmentBuildStatus({
 				)}
 			>
 				{fixed ? i18n._(fixed) : error}
+				{hint && <p className="mt-2 font-sans text-xs">{i18n._(hint)}</p>}
 			</TooltipContent>
 		</Tooltip>
 	);

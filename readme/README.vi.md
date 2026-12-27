@@ -217,7 +217,6 @@ Paradev hoạt động với bất kỳ coding agent dạng CLI nào, bao gồm:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Hỗ trợ đầy đủ |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Hỗ trợ đầy đủ |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Hỗ trợ đầy đủ |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Hỗ trợ đầy đủ |
 | Bất kỳ CLI agent nào khác | Hoạt động không cần cấu hình |
 
 Nếu nó chạy được trong terminal, nó chạy được trên Paradev
@@ -374,7 +373,7 @@ Có. Paradev CLI tạo workspace và khởi chạy agent trong đó từ một s
 <summary>Tôi có thể chạy coding agent trên máy từ xa hoặc trên đám mây và review thay đổi từ laptop không?</summary>
 <br />
 
-Có. Với truy cập từ xa của Paradev (gói Pro), bạn mở từ laptop các workspace được host trên một máy khác, như Mac mini hoặc một server. Workspace trên đám mây (gói Team và Ultra) chạy mỗi workspace trên một máy đám mây riêng, nên agent vẫn tiếp tục làm việc khi laptop của bạn gập lại. [Tài liệu truy cập từ xa](https://docs.paradev.com/remote-access)
+Có. Với truy cập từ xa của Paradev (gói Pro), bạn mở từ laptop các workspace được host trên một máy khác, như Mac mini hoặc một server. Workspace trên đám mây (gói trả phí) chạy mỗi workspace trên một máy đám mây riêng, nên agent vẫn tiếp tục làm việc khi laptop của bạn gập lại. [Tài liệu truy cập từ xa](https://docs.paradev.com/remote-access)
 
 </details>
 

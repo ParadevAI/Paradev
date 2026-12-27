@@ -8,9 +8,8 @@ const account = (over: Partial<UsageAccount>) =>
 	({ status: "ok", isDefault: false, ...over }) as UsageAccount;
 
 describe("rowButton", () => {
-	test("offers Make default on a usable account that is not the default", () => {
-		expect(rowButton(account({}), actions)).toBe("make-default");
-		expect(rowButton(account({ isDefault: true }), actions)).toBeNull();
+	test("offers nothing on a signed-in account", () => {
+		expect(rowButton(account({}), actions)).toBeNull();
 	});
 
 	test("offers Reconnect on a signed-out account, even the default", () => {

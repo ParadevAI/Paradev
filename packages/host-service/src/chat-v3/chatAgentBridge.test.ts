@@ -123,7 +123,10 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
-	it("a turn that failed while the chat lives on reports Failed, not Finished", () => {
+	it.each([
+		"crashed",
+		"usage_limit",
+	] as const)("a %s turn while the chat lives on reports Failed, not Finished", (kind) => {
 		const { bridge, lifecycle, status, start, publish } = setup();
 		start("chat-1");
 		status("chat-1", "idle");
@@ -133,7 +136,7 @@ describe("createChatAgentBridge", () => {
 			turn: {
 				id: "turn-1",
 				status: "failed",
-				error: { message: "exited", kind: "crashed" },
+				error: { message: "exited", kind },
 				startedAtMs: 1,
 			},
 		});

@@ -27,7 +27,7 @@ describe("health.check", () => {
 		}
 	});
 
-	it("serialises the current boot's stamps and the runtime in sandbox mode", async () => {
+	it("serialises the current boot's stamps in sandbox mode", async () => {
 		const log = join(dir, "boot.log");
 		writeFileSync(
 			log,
@@ -53,9 +53,6 @@ describe("health.check", () => {
 				{ phase: "host.exec", at: 1789000009200 },
 				{ phase: "host.listening", at: 1789000010400 },
 			],
-			runtime: { node: process.version, hostService: result.version },
-			bundle: null,
-			ready: { "host-service": false, display: false, checkout: false },
 		});
 	});
 

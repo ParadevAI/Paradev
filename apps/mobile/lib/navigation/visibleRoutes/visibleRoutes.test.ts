@@ -28,9 +28,9 @@ describe("visibleRouteKeys", () => {
 			visible([
 				["home", {}],
 				["workspace", {}],
-				["sessions", HALF_SHEET],
+				["pull-requests", HALF_SHEET],
 			]),
-		).toEqual(["sessions", "workspace"]);
+		).toEqual(["pull-requests", "workspace"]);
 	});
 
 	test("a pushed screen or a full-height sheet hides what is under it", () => {

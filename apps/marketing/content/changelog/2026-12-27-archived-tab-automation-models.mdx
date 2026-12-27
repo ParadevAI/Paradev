@@ -1,0 +1,68 @@
+---
+title: Archived Tab & Models for Automations
+description: "Find and restore archived workspaces in their own tab, pick a model for each automation, and reconnect a plugin without leaving the chat."
+date: 2026-12-27
+image: /changelog/2026-12-27-archived-tab.png
+---
+
+## Archived Workspaces Have Their Own Tab <PRBadge url="https://github.com/superset-sh/superset/pull/11454" />
+
+Open **Workspaces → Archived** to see every [workspace you archived](https://docs.paradev.com/workspaces#archived-workspaces), how long is left before each local one is deleted, and a **Restore** button on every row. You can also run **Go to Archived** from the command palette.
+
+- Use **Filter** to narrow the list by host, project, creator or date range. **Delete…** then removes only the local workspaces that match. <PRBadge url="https://github.com/superset-sh/superset/pull/11522" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11560" />
+- Local workspaces are now deleted **1 day** after you archive them, down from 3 days. If you already chose a time, it stays. Change it above the list or in **Settings → Git & Worktrees**, which now also offers **After 1 hour**. <PRBadge url="https://github.com/superset-sh/superset/pull/11378" />
+
+## Pick a Model for Each Automation <PRBadge url="https://github.com/superset-sh/superset/pull/11551" />
+
+Run a daily triage on a fast model and a weekly review on a stronger one. Open an [automation](https://docs.paradev.com/automations), then choose the agent and model below its instructions. Automations you already have keep using their agent's default model until you pick one.
+
+![The model picker open in an automation, with Opus 5.6 in the list](/changelog/2026-12-27-automation-model.png)
+
+From the CLI, pass `--model`, or go back to the default with `--clear-model`: <PRBadge url="https://github.com/superset-sh/superset/pull/11549" />
+
+```bash
+paradev automations update AUTOMATION_ID --model claude-opus-5-6
+```
+
+## Reconnect a Plugin in Chat <PRBadge url="https://github.com/superset-sh/superset/pull/11495" />
+
+When a [plugin](https://docs.paradev.com/plugins/overview) call fails because your account lacks a permission, the chat now tells you what is missing. Click **Reconnect** and sign in, and the agent picks up where it stopped. If you were in another tab when the sign-in finished, click **Continue**. <PRBadge url="https://github.com/superset-sh/superset/pull/11516" />
+
+![A chat where Gmail is missing a permission, with a Reconnect button](/changelog/2026-12-27-plugin-reconnect.png)
+
+## Claude Opus 5.6 and Sonnet 5.6 <PRBadge url="https://github.com/superset-sh/superset/pull/11445" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11448" />
+
+Choose either one in the [model picker](https://docs.paradev.com/agent-integration#models-and-reasoning-effort) for Claude Code, OpenCode and Oh My Pi. Opus 5.6 is the new default for OpenCode and Oh My Pi. Opus 5.5 and Sonnet 5.5 are still in the list. <PRBadge url="https://github.com/superset-sh/superset/pull/11544" />
+
+## Improvements
+
+- **Shorter command approvals** - A long command now shows its start and end, with the warning and buttons right below. If it could delete the wrong folder, you see that part first. Click **Full command** to read the rest, or copy it. <PRBadge url="https://github.com/superset-sh/superset/pull/11503" />
+
+  ![An approval that shows the risky rm command, a warning, and the Deny and Run once buttons](/changelog/2026-12-27-command-approval.png)
+
+- **HTML preview** - `.html` files open as a rendered page, unsaved edits included. Switch to **Code** to edit. <PRBadge url="https://github.com/superset-sh/superset/pull/11493" />
+- **Images and videos in chat** - Screenshots and videos your agent saves in the workspace show in its reply. Click **Play** to watch a video in the chat. <PRBadge url="https://github.com/superset-sh/superset/pull/11413" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11509" />
+- **Codex speed** - **Fast** and **Ultrafast** are back in the model picker for Codex chats, when your model offers them. Contributed by [@itsNintu](https://github.com/itsNintu). <PRBadge url="https://github.com/superset-sh/superset/pull/11469" />
+- **Mobile: usage limits** - When a chat hits a limit, switch to another account, retry, or schedule it to resume at the reset time. <PRBadge url="https://github.com/superset-sh/superset/pull/11505" />
+- **Mobile: switch organizations** - On a Free organization, tap **Switch account** on the upgrade screen to open another organization or sign in with a different account. <PRBadge url="https://github.com/superset-sh/superset/pull/11396" />
+- **Your plan in the organization menu** - See your current plan and cloud usage above **Settings**, and compare the next plan up. <PRBadge url="https://github.com/superset-sh/superset/pull/11507" />
+- **Cloud disk size** - A new [cloud workspace](https://docs.paradev.com/cloud-workspaces) now gets 50 GB of disk on Pro, 250 GB on Team and 1 TB on Ultra. An environment you already have keeps its size, so create a new one to use your plan's size. <PRBadge url="https://github.com/superset-sh/superset/pull/11316" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11387" />
+- **LaunchDarkly** - Install **[Plugins → LaunchDarkly](https://docs.paradev.com/plugins/available/launchdarkly)** so your agents can manage feature flags and search logs and errors. <PRBadge url="https://github.com/superset-sh/superset/pull/11422" />
+- **CLI lists** - Sort Linear issues with `paradev tasks list --sort-by` and cap long lists with `paradev workspaces list --limit`. <PRBadge url="https://github.com/superset-sh/superset/pull/11407" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11406" />
+
+---
+
+**Bug fixes**
+
+- Do Not Disturb on macOS and Linux now silences the notification sound too. <PRBadge url="https://github.com/superset-sh/superset/pull/11129" />
+- **Continue** restarts a chat whose agent quit and keeps your queued messages. <PRBadge url="https://github.com/superset-sh/superset/pull/11506" />
+- Open chats come back after an update, even if your organizations refresh while the app starts. <PRBadge url="https://github.com/superset-sh/superset/pull/11514" />
+- The working timer keeps running when Codex asks a question while it works. <PRBadge url="https://github.com/superset-sh/superset/pull/11508" />
+- Codex uses your managed accounts when its config file names the default OpenAI provider. <PRBadge url="https://github.com/superset-sh/superset/pull/11432" />
+- **Settings → Agents** keeps your accounts and their order when the account service is down. <PRBadge url="https://github.com/superset-sh/superset/pull/11502" />
+- Codex status lines and memory notes no longer show up inside replies. <PRBadge url="https://github.com/superset-sh/superset/pull/11415" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11416" />
+- Tables in diff comments use the full width. <PRBadge url="https://github.com/superset-sh/superset/pull/11511" />
+- Updating the standalone CLI no longer removes projects stored in its install folder. Run the [installer](https://docs.paradev.com/cli/getting-started) once to move to the new layout. <PRBadge url="https://github.com/superset-sh/superset/pull/11513" />
+- `paradev auth login` no longer hangs in scripts, and `superset-host` starts from a Homebrew install. <PRBadge url="https://github.com/superset-sh/superset/pull/11409" /> <PRBadge url="https://github.com/superset-sh/superset/pull/11405" />
+- The iOS app no longer crashes after the sign-in browser closes. <PRBadge url="https://github.com/superset-sh/superset/pull/11518" />
+- Antigravity, OpenCode and Pi sessions are the last to stop when a cloud workspace runs low on memory. Contributed by [@azs06](https://github.com/azs06). <PRBadge url="https://github.com/superset-sh/superset/pull/11526" />

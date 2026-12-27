@@ -12,7 +12,6 @@ import {
 	selectionScope,
 	type WorkspaceScope,
 } from "@/screens/(authenticated)/(home)/utils/scopeSelection";
-import { useCloudScopeEnabled } from "../useCloudScopeEnabled";
 
 export interface ScopeSelectionValue {
 	selection: ScopeSelection;
@@ -23,7 +22,6 @@ export interface ScopeSelectionValue {
 	/** The one machine when it is the only place ticked. */
 	selectedHost: OrgHost | null;
 	orgHosts: OrgHost[];
-	cloudEnabled: boolean;
 	allOffered: boolean;
 	everything: boolean;
 	label: SelectionLabel;
@@ -31,7 +29,6 @@ export interface ScopeSelectionValue {
 
 export function useScopeSelection(): ScopeSelectionValue {
 	const saved = useWorkspacesFilterStore((store) => store.selection);
-	const cloudEnabled = useCloudScopeEnabled();
 	const { hosts, query } = useOrgHosts();
 	const hostsAnswered = query.isSuccess;
 
@@ -40,7 +37,6 @@ export function useScopeSelection(): ScopeSelectionValue {
 		const selection = resolveSelection({
 			saved,
 			hosts: orgHosts,
-			cloudEnabled,
 			hostsAnswered,
 		});
 		const ticked = selectedHosts(orgHosts, selection);
@@ -52,10 +48,9 @@ export function useScopeSelection(): ScopeSelectionValue {
 			cloud: selection.cloud,
 			selectedHost: scope === "host" ? (ticked[0] ?? null) : null,
 			orgHosts,
-			cloudEnabled,
-			allOffered: isAllHostsOffered(orgHosts.length, cloudEnabled),
-			everything: isEverything(selection, orgHosts, cloudEnabled),
-			label: selectionLabel(selection, orgHosts, cloudEnabled),
+			allOffered: isAllHostsOffered(orgHosts.length),
+			everything: isEverything(selection, orgHosts),
+			label: selectionLabel(selection, orgHosts),
 		};
-	}, [saved, hosts, cloudEnabled, hostsAnswered]);
+	}, [saved, hosts, hostsAnswered]);
 }

@@ -1,30 +1,100 @@
-import { loadStoredChat, type SessionSnapshot } from "@superset/chat/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type FetchStoredPage,
+	loadStoredFirstPage,
+	type SessionSnapshot,
+	STORED_FIRST_PAGE,
+	type StoredEventsPage,
+} from "@superset/chat/core";
+import {
+	type QueryClient,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
-import { useContext, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
+import { historyReadTiming } from "@/lib/trpc/utils/timedFetch";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
 import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
-import { newestStoredChat, storedChatTarget } from "./utils/storedChatTarget";
+import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
+import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
+import { storedChatTarget } from "./utils/storedChatTarget";
 
-const PAGE_SIZE = 1000;
 const STALE_MS = 60_000;
 
-function storedSnapshotQuery(storedId: string | null) {
+type NewestPage = StoredEventsPage & { chatSessionId: string };
+
+if (__DEV__) historyReadTiming.log = (label) => logChatTiming(label, null);
+
+function timedDecode<T extends { events: readonly unknown[] } | null>(
+	name: string,
+	read: Promise<T>,
+): Promise<T> {
+	if (!__DEV__) return read;
+	return read.then((page) => {
+		logChatTiming(`${name} decoded events=${page?.events.length ?? 0}`, null);
+		return page;
+	});
+}
+
+export function newestPageQuery(workspaceId: string | null) {
 	return {
-		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
+		queryKey: ["cloud", "chatHistory", "newestPage", workspaceId],
 		queryFn: () => {
-			const id = storedId as string;
-			return loadStoredChat(id, (beforeSeq) =>
-				apiClient.chatHistory.events.query(
-					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
+			if (__DEV__) logChatTiming("request newestOfWorkspace sent", null);
+			return timedDecode(
+				"chatHistory.newestOfWorkspace",
+				apiClient.chatHistory.newestOfWorkspace.query(
+					{ workspaceId: workspaceId as string, limit: STORED_FIRST_PAGE },
 					{ context: { skipBatch: true } },
 				),
-			)
+			);
+		},
+		staleTime: STALE_MS,
+		retry: false,
+	};
+}
+
+function storedPages(
+	chatSessionId: string,
+	newest: NewestPage | null = null,
+): FetchStoredPage {
+	return (beforeSeq, limit) => {
+		if (beforeSeq === undefined && newest) return Promise.resolve(newest);
+		if (__DEV__)
+			logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+		return timedDecode(
+			"chatHistory.events",
+			apiClient.chatHistory.events.query(
+				{ chatSessionId, latest: true, beforeSeq, limit },
+				{ context: { skipBatch: true } },
+			),
+		);
+	};
+}
+
+function storedSnapshotKey(storedId: string | null) {
+	return ["cloud", "chatHistory", "snapshot", storedId] as const;
+}
+
+function storedSnapshotQuery(
+	storedId: string | null,
+	newestPage: () => Promise<NewestPage | null>,
+	queryClient: QueryClient,
+) {
+	return {
+		queryKey: storedSnapshotKey(storedId),
+		queryFn: async () => {
+			const id = storedId as string;
+			const newest = newestPageFor(await newestPage(), id);
+			return loadStoredFirstPage(id, storedPages(id, newest))
+				.then((fresh) =>
+					withCachedOlder(queryClient, storedSnapshotKey(storedId), fresh),
+				)
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(
@@ -53,8 +123,11 @@ export interface StoredChat {
 	/** The session is a chat, whether or not the database has a copy of it. */
 	isChat: boolean;
 	snapshot: SessionSnapshot | null;
-	/** More history than was loaded: only the newest part shows. */
+	/** More history than the cap: only the newest part shows. */
 	truncated: boolean;
+	hasOlder: boolean;
+	/** Puts the page before the shown one in front; false when there was nothing to load. */
+	loadOlder: () => Promise<boolean>;
 	loading: boolean;
 	failed: boolean;
 	retrying: boolean;
@@ -71,10 +144,13 @@ export function useStoredChatSnapshot({
 	workspaceId,
 	sessionId,
 	kind,
+	openedAt: openedAtProp,
 }: {
 	workspaceId: string | null;
 	sessionId: string | null;
 	kind: SessionTabKind | null;
+	/** When the open started, if before this mount: reads made since then count as this open's. */
+	openedAt?: number;
 }): StoredChat {
 	const asked = workspaceId !== null && kind !== "terminal";
 	const knownChat = kind === "chat" && sessionId !== null;
@@ -84,18 +160,8 @@ export function useStoredChatSnapshot({
 	});
 	const queryClient = useQueryClient();
 	useQuery({
-		queryKey: ["cloud", "chatHistory", "newest", workspaceId],
-		queryFn: async () => {
-			const listed = await queryClient.fetchQuery(
-				storedChatsQuery(workspaceId),
-			);
-			const newest = newestStoredChat(listed);
-			if (newest) void queryClient.prefetchQuery(storedSnapshotQuery(newest));
-			return newest;
-		},
+		...newestPageQuery(workspaceId),
 		enabled: asked && sessionId === null,
-		staleTime: STALE_MS,
-		retry: false,
 	});
 	const { storedId, isChat } = storedChatTarget({
 		sessionId,
@@ -104,13 +170,26 @@ export function useStoredChatSnapshot({
 		listedChats: chats.data,
 	});
 	const [mountedAt] = useState(Date.now);
-	const openedAt = useContext(LoadClockContext) ?? mountedAt;
+	const openedAt = useContext(LoadClockContext) ?? openedAtProp ?? mountedAt;
+	const newestPage = () => {
+		const query = newestPageQuery(workspaceId);
+		return reusesNewestPage(queryClient.getQueryState(query.queryKey), openedAt)
+			? queryClient.fetchQuery(query).catch(() => null)
+			: Promise.resolve(null);
+	};
 	const snapshot = useQuery({
-		...storedSnapshotQuery(storedId),
+		...storedSnapshotQuery(storedId, newestPage, queryClient),
 		enabled: storedId !== null,
 		refetchOnMount: (query) =>
 			refetchStoredOnMount(query.state.dataUpdatedAt, openedAt),
 	});
+	const loadOlder = useCallback(
+		() =>
+			loadOlderIntoCache(queryClient, storedSnapshotKey(storedId), (id) =>
+				storedPages(id),
+			),
+		[queryClient, storedId],
+	);
 	const failing = !asked
 		? null
 		: !knownChat && neverLoaded(chats)
@@ -124,6 +203,8 @@ export function useStoredChatSnapshot({
 		isChat,
 		snapshot: stored?.snapshot ?? null,
 		truncated: stored?.truncated === true,
+		hasOlder: stored?.hasOlder === true,
+		loadOlder,
 		loading: chats.isLoading || (storedId !== null && snapshot.isLoading),
 		failed: failing !== null,
 		retrying: failing?.isFetching ?? false,

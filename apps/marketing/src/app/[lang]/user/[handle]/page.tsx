@@ -2,13 +2,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ContributionGraph } from "@/app/[lang]/components/ContributionGraph";
 import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
 import { LeaderboardPanel } from "@/app/[lang]/components/LeaderboardPanel";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	buildModelColors,
 	ModelBars,
@@ -131,12 +131,12 @@ export default async function UserProfilePage({ params }: PageProps) {
 						footer={
 							<>
 								<TierObjectives tier={tier} axes={profile.axes} />
-								<Link
+								<LocaleLink
 									href="/the-production-run"
 									className="inline-flex min-h-11 items-center px-5 pb-2 text-xs text-muted-foreground transition-colors hover:text-brand"
 								>
 									<Trans>How tiers work →</Trans>
-								</Link>
+								</LocaleLink>
 							</>
 						}
 					/>

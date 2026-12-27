@@ -8,7 +8,7 @@ import {
 	ContextMenuTrigger,
 } from "@superset/ui/context-menu";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useCallback } from "react";
 import {
 	LuArchive,
@@ -25,16 +25,14 @@ import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
+import { useUnarchiveWorkspace } from "renderer/lib/workspaces/useUnarchiveWorkspace";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
-import {
-	navigateToWorkspace,
-	navigateToWorkspaceAndThen,
-} from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
+import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useRestoreCloudWorkspaceIntent } from "renderer/stores/restore-cloud-workspace-intent";
@@ -48,10 +46,12 @@ export interface WorkspaceActions {
 	removeFromSidebar: () => void;
 	/** False for your own cloud workspace, which is in the sidebar by definition. */
 	canRemoveFromSidebar: boolean;
-	/** Archives a cloud workspace, deletes a host one, through the global dialog. */
+	archive: () => void;
+	/** Deletes for good, through the global dialog. Only a workspace the user archived. */
 	openDeleteDialog: () => void;
+	canDelete: boolean;
 	restore: () => void;
-	/** An archived row that can come back: every cloud row, a host row that isn't a session. */
+	/** An archived row that can come back. */
 	canRestore: boolean;
 	/** The restore waits on the row's device coming online. */
 	isRestoreBlocked: boolean;
@@ -76,7 +76,6 @@ export function WorkspaceContextMenu({
 	children,
 }: WorkspaceContextMenuProps) {
 	const { t } = useLingui();
-	const navigate = useNavigate();
 	const router = useRouter();
 	const { gateFeature } = usePaywall();
 	const { ensureWorkspaceInSidebar, hideWorkspaceInSidebar } =
@@ -91,8 +90,11 @@ export function WorkspaceContextMenu({
 	const canReachHost =
 		hostUrl !== null &&
 		(workspace.hostType === "local-device" || workspace.hostIsOnline);
-	const canRestore = isArchived && (isCloud || workspace.type !== "session");
+	const isUserArchived = !isCloud && workspace.archiveReason === "user";
+	const canRestore = isArchived && (isCloud || isUserArchived);
+	const canDelete = isUserArchived;
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
+	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
 
 	// Opening the row is looking at it: the finished-unread mark clears the
@@ -225,7 +227,7 @@ export function WorkspaceContextMenu({
 
 	// A cloud restore goes through the one globally-mounted
 	// RestoreCloudWorkspaceMount, which owns the mutation for every row.
-	const restore = useCallback(async () => {
+	const restore = useCallback(() => {
 		if (!canRestore || isRestoreBlocked) return;
 		if (isCloud) {
 			useRestoreCloudWorkspaceIntent.getState().request({
@@ -234,45 +236,29 @@ export function WorkspaceContextMenu({
 			});
 			return;
 		}
-		if (!hostUrl) return;
-		const toastId = toast.loading(
-			t({ message: `Restoring "${workspaceName}"…` }),
-		);
-		try {
-			await getHostServiceClientByUrl(hostUrl).workspaces.restore.mutate({
-				workspaceId: workspace.id,
-			});
-			toast.success(t({ message: `Restored "${workspaceName}"` }), {
-				id: toastId,
-				action: {
-					label: t({ message: "Open" }),
-					onClick: () => navigateToWorkspace(workspace.id, navigate),
-				},
-			});
-		} catch (error) {
-			toast.error(
-				errorMessage(
-					error,
-					t({ message: `Couldn't restore "${workspaceName}"` }),
-				),
-				{ id: toastId },
-			);
-		}
+		void unarchiveWorkspace({
+			workspaceId: workspace.id,
+			source: "workspaces-page",
+		});
 	}, [
 		canRestore,
-		hostUrl,
 		isCloud,
 		isRestoreBlocked,
-		navigate,
-		t,
+		unarchiveWorkspace,
 		workspace.id,
 		workspaceName,
 	]);
 
+	const archive = useCallback(() => {
+		useArchiveWorkspaceIntent.getState().request({
+			workspaceIds: [workspace.id],
+			source: "workspaces-page",
+		});
+	}, [workspace.id]);
+
 	// Globally-mounted dialog (DeleteWorkspaceMount): archive-first
 	// tombstoning drops this row the moment the destroy starts, which
-	// would unmount a row-local dialog mid-flight. A cloud id goes straight
-	// to archive there.
+	// would unmount a row-local dialog mid-flight.
 	const openDeleteDialog = useCallback(() => {
 		useDeleteWorkspaceIntent.getState().request({
 			workspaceId: workspace.id,
@@ -288,7 +274,9 @@ export function WorkspaceContextMenu({
 					addToSidebar,
 					removeFromSidebar,
 					canRemoveFromSidebar,
+					archive,
 					openDeleteDialog,
+					canDelete,
 					restore,
 					canRestore,
 					isRestoreBlocked,
@@ -346,24 +334,24 @@ export function WorkspaceContextMenu({
 							</ContextMenuItem>
 						)}
 						<ContextMenuSeparator />
+						<ContextMenuItem onSelect={archive}>
+							<LuArchive className="size-4" />
+							<Trans>Archive</Trans>
+						</ContextMenuItem>
+					</>
+				)}
+				{isArchived && canDelete ? (
+					<>
+						<ContextMenuSeparator />
 						<ContextMenuItem
 							onSelect={openDeleteDialog}
 							className="text-destructive focus:text-destructive"
 						>
-							{isCloud ? (
-								<>
-									<LuArchive className="size-4 text-destructive" />
-									<Trans>Archive</Trans>
-								</>
-							) : (
-								<>
-									<LuTrash2 className="size-4 text-destructive" />
-									<Trans>Delete</Trans>
-								</>
-							)}
+							<LuTrash2 className="size-4 text-destructive" />
+							<Trans>Delete…</Trans>
 						</ContextMenuItem>
 					</>
-				)}
+				) : null}
 			</ContextMenuContent>
 		</ContextMenu>
 	);

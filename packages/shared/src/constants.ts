@@ -17,6 +17,14 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
+/** Released CLIs send this id, and logins saved without a client id belong to it. */
+export const LEGACY_CLI_OAUTH_CLIENT_ID = "superset-cli";
+export const CLI_OAUTH_CLIENT_ID = "paradev-cli";
+export const CLI_OAUTH_CLIENT_IDS: readonly string[] = [
+	LEGACY_CLI_OAUTH_CLIENT_ID,
+	CLI_OAUTH_CLIENT_ID,
+];
+
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
 export const TELEMETRY_HEADER = "x-superset-telemetry";
 export const AGENT_CLIENT_HEADER = "x-superset-agent";
@@ -166,6 +174,12 @@ export const FEATURE_FLAGS = {
 	/** In-app channels in the desktop sidebar. */
 	CHANNELS: "channels",
 	/**
+	 * Experiment on the desktop New Workspace page. The `control` variant shows
+	 * the earlier page: heading in the middle, prompt box at the bottom. Any
+	 * other answer, unloaded and offline included, shows the redesigned page.
+	 */
+	NEW_WORKSPACE_PAGE: "new-workspace-page",
+	/**
 	 * Kill switch for stacked pull requests on the desktop: the stack read and
 	 * chip, stack merge, merge queue actions, and switching a workspace between
 	 * layers. On for everyone. Unloaded or offline means on, and so does a
@@ -202,19 +216,12 @@ export const FEATURE_FLAGS = {
 	 * Replaces the v2 workspace's right sidebar with a second pane area that
 	 * holds Files, Changes, Review, Browser and Chat panes.
 	 */
-	/**
-	 * Who may use cloud sandboxes: shows the option in the create picker, and
-	 * gates the cloud procedures server-side (`assertCloudAccess`). The release
-	 * conditions are the allowlist, so access changes without a deploy.
-	 */
-	CLOUD_WORKSPACES: "cloud-workspaces",
 	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */
 	CLOUD_USAGE: "cloud-usage",
 	/**
 	 * Moving a workspace and its chats to the cloud or to another computer:
 	 * shows the Move items, and gates
-	 * `workspaceMove.begin` server-side. Moving to the cloud also needs
-	 * `cloud-workspaces`.
+	 * `workspaceMove.begin` server-side.
 	 */
 	WORKSPACE_MOVES: "workspace-moves",
 	/**

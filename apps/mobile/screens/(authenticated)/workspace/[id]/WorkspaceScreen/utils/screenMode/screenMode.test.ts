@@ -6,7 +6,6 @@ const none = {
 	launching: false,
 	freshChat: false,
 	blankChat: false,
-	held: false,
 };
 
 test("a fresh chat wins over the blank chat", () => {
@@ -35,14 +34,6 @@ test("a failed create wins over a fresh chat", () => {
 	expect(screenMode({ ...none, failedCreate: true, freshChat: true })).toBe(
 		"failed-create",
 	);
-});
-
-test("held sends make the mode held", () => {
-	expect(screenMode({ ...none, held: true })).toBe("held");
-});
-
-test("a message sent while held is queued", () => {
-	expect(queuesMessage("held")).toBe(true);
 });
 
 test("a live chat has no launch view", () => {

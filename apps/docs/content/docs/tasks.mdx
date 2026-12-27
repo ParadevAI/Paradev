@@ -33,9 +33,8 @@ Opening a task shows its full detail: an editable title, description, activity, 
 
 Launch an agent from a task and the task's content becomes the agent's prompt:
 
-- **Run in workspace** on a task (or a multi-selection of tasks) picks a project and an agent, then creates a workspace per task with the agent already working
-- The **Auto-run command** toggle controls whether each agent starts immediately or stages the command for review
-- The **Task Prompt Template** (per agent, under **Settings → Agents**) controls how a task is turned into the agent's prompt
+- **Run in workspace** on a task (or a multi-selection of tasks) picks a project, or an environment for a cloud workspace, and an agent, then creates a workspace per task with the agent already working
+- The prompt is the task's ID and title, then its description. A cloud run cuts the prompt to its first 20,000 characters, so put the important instructions early in a long description
 - On the GitHub issues source, **Add to workspace** does the same for a single issue
 
 After creating a PR, review and merge it from [Pull Requests](/pull-requests).
