@@ -8101,6 +8101,9 @@ msgstr "Fark, çalışma alanı uyandığında açılır"
 msgid "Digital Product Designer"
 msgstr "Dijital Ürün Tasarımcısı"
 
+msgid "Direct message"
+msgstr "Doğrudan mesaj"
+
 msgid "Direct mode"
 msgstr "Doğrudan mod"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y Combinator dönemi"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Yıllık"

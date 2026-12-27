@@ -8101,6 +8101,9 @@ msgstr "Różnice otworzą się, gdy obszar roboczy się wybudzi"
 msgid "Digital Product Designer"
 msgstr "Projektant produktów cyfrowych"
 
+msgid "Direct message"
+msgstr "Wiadomość prywatna"
+
 msgid "Direct mode"
 msgstr "Tryb bezpośredni"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Edycja Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Rocznie"

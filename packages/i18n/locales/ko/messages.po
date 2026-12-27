@@ -8101,6 +8101,9 @@ msgstr "워크스페이스가 깨어나면 차이를 엽니다"
 msgid "Digital Product Designer"
 msgstr "디지털 제품 디자이너"
 
+msgid "Direct message"
+msgstr "다이렉트 메시지"
+
 msgid "Direct mode"
 msgstr "다이렉트 모드"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y Combinator 배치"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "연간"

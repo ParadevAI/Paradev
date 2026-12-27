@@ -8095,6 +8095,9 @@ msgstr "Diff відкриється, коли робочий простір пр
 msgid "Digital Product Designer"
 msgstr "Дизайнер цифрових продуктів"
 
+msgid "Direct message"
+msgstr "Особисте повідомлення"
+
 msgid "Direct mode"
 msgstr "Прямий режим"
 
@@ -25157,6 +25160,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Набір Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Щорічно"

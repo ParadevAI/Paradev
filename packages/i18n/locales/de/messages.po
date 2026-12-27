@@ -8101,6 +8101,9 @@ msgstr "Diff wird geöffnet, sobald der Arbeitsbereich aufgewacht ist"
 msgid "Digital Product Designer"
 msgstr "Designer für digitale Produkte"
 
+msgid "Direct message"
+msgstr "Direktnachricht"
+
 msgid "Direct mode"
 msgstr "Direktmodus"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Y-Combinator-Batch"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Jährlich"

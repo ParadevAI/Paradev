@@ -8101,6 +8101,9 @@ msgstr "Le diff s’ouvre au réveil de l’espace de travail"
 msgid "Digital Product Designer"
 msgstr "Designer de produits numériques"
 
+msgid "Direct message"
+msgstr "Message privé"
+
 msgid "Direct mode"
 msgstr "Mode direct"
 
@@ -25163,6 +25166,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Promotion Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Annuel"
