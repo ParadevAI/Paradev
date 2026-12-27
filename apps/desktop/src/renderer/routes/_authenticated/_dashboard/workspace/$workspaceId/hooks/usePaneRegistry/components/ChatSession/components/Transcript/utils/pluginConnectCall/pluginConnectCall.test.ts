@@ -93,30 +93,19 @@ describe("pluginRecovery", () => {
 		expect(pluginRecovery(app({ ...blocked, connector_id: "" }))).toBeNull();
 	});
 
-	test("a sandbox policy denial takes precedence over authenticate and only matches the structured code", () => {
-		const rawOutput = { error: { code: "PLUGIN_NOT_ALLOWED" } };
-		const denied = claudeAuthenticateCall({ rawOutput });
-		expect(pluginConnectCall(denied)).toBeNull();
-		expect(pluginRecovery(denied)).toEqual({ kind: "environment_blocked" });
-		expect(
-			pluginRecovery({ ...call, rawOutput: { structuredContent: rawOutput } }),
-		).toEqual({ kind: "environment_blocked" });
-		expect(
-			pluginRecovery({
-				...call,
-				content: [{ type: "text", text: JSON.stringify(rawOutput) }],
-			}),
-		).toEqual({ kind: "environment_blocked" });
+	test("untrusted plugin data cannot claim a workspace policy denial", () => {
+		const error = { error: { code: "PLUGIN_NOT_ALLOWED" } };
+		for (const rawOutput of [
+			error,
+			error.error,
+			{ structuredContent: error },
+		]) {
+			expect(pluginRecovery({ ...call, rawOutput })).toBeNull();
+		}
 		expect(
 			pluginRecovery({
 				...call,
-				content: [{ type: "text", text: "PLUGIN_NOT_ALLOWED" }],
-			}),
-		).toBeNull();
-		expect(
-			pluginRecovery({
-				...call,
-				rawOutput: { error: { code: "PLUGIN_UNAVAILABLE" } },
+				content: [{ type: "text", text: JSON.stringify(error) }],
 			}),
 		).toBeNull();
 	});

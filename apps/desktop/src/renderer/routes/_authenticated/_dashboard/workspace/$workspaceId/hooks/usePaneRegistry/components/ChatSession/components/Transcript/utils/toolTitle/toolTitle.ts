@@ -56,6 +56,8 @@ export function toolTitle(
 	harness?: string,
 ): ToolTitle {
 	const change = fileChangeOf(item);
+	const server = mcpServerOf(item);
+	const plugin = server ? pluginForTool(plugins, server, harness) : undefined;
 	const running = item.status === "running";
 	if (change) {
 		const verb = running
@@ -69,11 +71,15 @@ export function toolTitle(
 				: change.kind === "deleted"
 					? msg({ message: "Deleted", context: "file change" })
 					: msg({ message: "Edited", context: "file change" });
-		return { label: t(verb), change, intent: null, command: false };
+		return {
+			label: t(verb),
+			pluginName: plugin?.name,
+			change,
+			intent: null,
+			command: false,
+		};
 	}
-	const server = mcpServerOf(item);
 	if (server) {
-		const plugin = pluginForTool(plugins, server, harness);
 		const action = paradevToolLabel(item);
 		const generated =
 			!item.title ||

@@ -1,6 +1,10 @@
 export {
 	TranscriptPluginsProvider,
 	usePluginAccess,
+	usePluginAllowlist,
 	useTranscriptPlugins,
 } from "./TranscriptPluginsProvider";
-export { workspacePluginAccess } from "./workspacePluginAccess";
+export {
+	environmentBlocks,
+	workspacePluginAccess,
+} from "./workspacePluginAccess";

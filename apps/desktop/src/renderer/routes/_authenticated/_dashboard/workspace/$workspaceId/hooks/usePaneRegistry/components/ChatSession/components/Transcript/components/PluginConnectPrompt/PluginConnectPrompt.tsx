@@ -1,7 +1,9 @@
 import { getPluginByName } from "@superset/shared/plugins";
 import type { ComponentProps } from "react";
 import {
+	environmentBlocks,
 	usePluginAccess,
+	usePluginAllowlist,
 	useTranscriptPlugins,
 } from "../../providers/TranscriptPluginsProvider";
 import { PluginAccessNotice } from "../PluginAccessNotice";
@@ -12,10 +14,16 @@ export function PluginConnectPrompt(
 ) {
 	const access = usePluginAccess();
 	const plugins = useTranscriptPlugins();
-	if (access === "self") return <PluginConnectCard {...props} />;
+	const allowlist = usePluginAllowlist();
 	const { call } = props;
-	if (access === "pending" || call.permission?.recovered) return null;
 	const plugin = call.request?.plugin ?? call.server;
+	const blocked = environmentBlocks(
+		allowlist,
+		plugin,
+		call.request?.marketplace,
+	);
+	if (access === "self" && !blocked) return <PluginConnectCard {...props} />;
+	if (access === "pending" || call.permission?.recovered) return null;
 	const displayName =
 		plugins.find((entry) => entry.name === plugin)?.displayName ??
 		getPluginByName(plugin)?.interface.displayName ??
@@ -25,7 +33,7 @@ export function PluginConnectPrompt(
 		<PluginAccessNotice
 			plugin={plugin}
 			displayName={displayName}
-			reason="owner"
+			reason={blocked ? "environment_blocked" : "owner"}
 		/>
 	);
 }

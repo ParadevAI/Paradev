@@ -8,7 +8,9 @@ import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import {
+	environmentBlocks,
 	usePluginAccess,
+	usePluginAllowlist,
 	useTranscriptPlugins,
 } from "../../providers/TranscriptPluginsProvider";
 import { pluginRecovery } from "../../utils/pluginConnectCall";
@@ -19,6 +21,7 @@ import { PluginActionCard } from "../PluginActionCard";
 export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 	const access = usePluginAccess();
 	const plugins = useTranscriptPlugins();
+	const allowlist = usePluginAllowlist();
 	const harness = useTranscriptHarness();
 	const cards = new Map<string, ReactNode>();
 	const blocked = new Set<string>();
@@ -27,7 +30,13 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 		const server = mcpServerOf(item);
 		if (!server) continue;
 		const plugin = pluginForTool(plugins, server, harness)?.name;
-		const recovery = pluginRecovery(item, plugin);
+		const denied =
+			plugin &&
+			server.name !== "codex_apps" &&
+			environmentBlocks(allowlist, plugin);
+		const recovery = denied
+			? { kind: "environment_blocked" as const }
+			: pluginRecovery(item, plugin);
 		if (!recovery) continue;
 		const name =
 			plugin ?? (server.name === "codex_apps" ? "ChatGPT" : server.name);
@@ -35,37 +44,30 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			plugins.find((entry) => entry.name === name)?.displayName ??
 			getPluginByName(name)?.interface.displayName ??
 			name;
-		const key = "connectorId" in recovery ? recovery.connectorId : name;
-		if (blocked.has(key)) continue;
-		if (
+		const isPolicy =
 			recovery.kind === "admin_disabled" ||
-			recovery.kind === "environment_blocked"
-		) {
-			blocked.add(key);
+			recovery.kind === "environment_blocked";
+		const key =
+			"connectorId" in recovery
+				? `app:${recovery.connectorId}`
+				: access === "owner" || isPolicy
+					? `plugin:${name}`
+					: `${recovery.kind}:${name}`;
+		if (blocked.has(key)) continue;
+		if (isPolicy || access === "owner") {
+			if (isPolicy) blocked.add(key);
 			cards.set(
 				key,
 				<PluginAccessNotice
 					key={key}
 					plugin={name}
 					displayName={displayName}
-					reason={recovery.kind}
+					reason={isPolicy ? recovery.kind : "owner"}
 				/>,
 			);
 			continue;
 		}
 		if (access === "pending" || cards.has(key)) continue;
-		if (access === "owner") {
-			cards.set(
-				key,
-				<PluginAccessNotice
-					key={key}
-					plugin={name}
-					displayName={displayName}
-					reason="owner"
-				/>,
-			);
-			continue;
-		}
 		cards.set(
 			key,
 			<PluginActionCard

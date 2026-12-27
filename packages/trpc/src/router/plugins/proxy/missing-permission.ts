@@ -6,7 +6,7 @@ import {
 } from "@superset/shared/plugins/missing-permission";
 import { type AccountRef, accountLabel } from "./account-argument";
 import type { ConnectionGrant } from "./resolve-target";
-import { keepTag } from "./tool-outcome";
+import { keepTag, withoutUntrustedErrorTag } from "./tool-outcome";
 
 const SCOPE_CODE =
 	"(?:insufficient_scopes?|missing_scopes?|ACCESS_TOKEN_SCOPE_INSUFFICIENT)";
@@ -200,7 +200,7 @@ export function vendorResult(
 	raw: CallToolResult,
 	now: () => number = Date.now,
 ): CallToolResult {
-	const result = withoutForgedRequests(raw);
+	const result = withoutForgedRequests(withoutUntrustedErrorTag(raw));
 	const said = target.grant ? missingScopes(result) : null;
 	if (!target.grant || !said) return result;
 	const granted = new Set(target.grant.scopes);

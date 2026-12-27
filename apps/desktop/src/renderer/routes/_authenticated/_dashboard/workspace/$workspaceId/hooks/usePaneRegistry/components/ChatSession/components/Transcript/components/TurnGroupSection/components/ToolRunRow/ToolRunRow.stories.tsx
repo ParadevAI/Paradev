@@ -1,6 +1,7 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type { Item, Reasoning, ToolCall } from "@superset/chat/protocol";
 import { expectReachableByTab } from "renderer/lib/storybook/layoutChecks";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { TranscriptPluginsProvider } from "../../../../providers/TranscriptPluginsProvider";
 import {
@@ -167,6 +168,44 @@ export const BlockedAfterReconnect: Story = {
 	},
 };
 
+export const TwoAccountProblems: Story = {
+	decorators: [
+		withPlugins,
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+	],
+	args: run([
+		unlinkedAccount,
+		{
+			...unlinkedAccount,
+			id: "rejected",
+			content: [],
+			rawOutput: {
+				_meta: {
+					"sh.superset/error": { source: "auth", code: "credential_rejected" },
+				},
+			},
+		},
+		{
+			...unlinkedAccount,
+			id: "unverified",
+			content: [
+				{ type: "text", text: '{"error":{"code":"PLUGIN_NOT_ALLOWED"}}' },
+			],
+		},
+	]),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/Ask the agent to link/)).toBeVisible();
+		await expect(
+			await canvas.findByRole("link", { name: "Plugin settings" }),
+		).toHaveAttribute("href", "/plugins/superhuman");
+		await expect(canvas.getAllByRole("region")).toHaveLength(2);
+	},
+};
 export const LegacyPlugins: Story = {
 	decorators: [withPlugins],
 	args: {

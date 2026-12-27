@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { workspacePluginAccess } from "./workspacePluginAccess";
+import {
+	environmentBlocks,
+	workspacePluginAccess,
+} from "./workspacePluginAccess";
 
 const sandbox = {
 	status: "ready",
@@ -22,4 +25,12 @@ test("withholds personal actions until workspace and identity resolve", () => {
 	).toBe("pending");
 	expect(workspacePluginAccess(sandbox, undefined, "viewer")).toBe("pending");
 	expect(workspacePluginAccess(sandbox, "creator", undefined)).toBe("pending");
+});
+
+test("a workspace restriction requires a known allowlist and respects marketplace identity", () => {
+	expect(environmentBlocks(null, "mail")).toBe(false);
+	expect(environmentBlocks([], "mail")).toBe(true);
+	expect(environmentBlocks(["mail@work"], "mail")).toBe(false);
+	expect(environmentBlocks(["mail@work"], "mail", "personal")).toBe(true);
+	expect(environmentBlocks(["mailing@work"], "mail")).toBe(true);
 });

@@ -89,7 +89,10 @@ export class SessionStream {
 			from?: "parent";
 		}
 	>();
-	private readonly toolCalls = new Map<string, AcpToolState>();
+	private readonly toolCalls = new Map<
+		string,
+		AcpToolState & { agentContent: ToolContent[] }
+	>();
 	private readonly planItems = new Map<string, number>();
 	private readonly compactions = new Map<
 		string,
@@ -442,7 +445,7 @@ export class SessionStream {
 			update.content === undefined
 				? null
 				: this.toolBody(update.content ?? [], update.toolCallId);
-		const content = body ? body.content : (prior?.content ?? []);
+		const content = body ? body.content : (previous?.agentContent ?? []);
 		const attachments = body ? body.attachments : (prior?.attachments ?? []);
 		const locations =
 			update.locations === undefined
@@ -489,7 +492,7 @@ export class SessionStream {
 			...(rawOutput !== undefined ? { rawOutput } : {}),
 		};
 		const state = resolveAcpTool(update, item, previous);
-		this.toolCalls.set(id, state);
+		this.toolCalls.set(id, { ...state, agentContent: content });
 		this.emit(state.call, turnId);
 		return state.call;
 	}
@@ -514,7 +517,7 @@ export class SessionStream {
 			toolKind: prior?.toolKind ?? "other",
 			toolName: prior?.toolName ?? "tool",
 			status: prior?.status ?? "running",
-			content: [...(prior?.content ?? []), ...body.content],
+			content: [...(previous?.agentContent ?? []), ...body.content],
 			...(attachments.length > 0 ? { attachments } : {}),
 			...(prior?.locations?.length ? { locations: prior.locations } : {}),
 			startedAtMs: prior?.startedAtMs ?? this.options.nextStartMs(),
@@ -525,7 +528,11 @@ export class SessionStream {
 			...(prior?.rawOutput !== undefined ? { rawOutput: prior.rawOutput } : {}),
 			...(prior?.mcpServer ? { mcpServer: prior.mcpServer } : {}),
 		};
-		this.toolCalls.set(id, { ...previous, call: item });
+		this.toolCalls.set(id, {
+			...previous,
+			call: item,
+			agentContent: item.content,
+		});
 		this.emit(item, turnId);
 	}
 

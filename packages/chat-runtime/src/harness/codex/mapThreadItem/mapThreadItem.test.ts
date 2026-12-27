@@ -22,7 +22,10 @@ test("Codex exposes readable MCP failures without losing structured output", () 
 	).toMatchObject({
 		mcpServer: { name: "calendar", tool: "list_events" },
 		status: "failed",
-		content: result.content,
+		content: [
+			...result.content,
+			{ type: "text", text: expect.stringContaining("login") },
+		],
 		rawOutput: result,
 	});
 });

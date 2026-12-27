@@ -29,6 +29,8 @@ export function useWorkspaceEnvironmentDetails(workspaceId: string) {
 	);
 	return {
 		workspace,
+		config: environment?.config,
+		loading: !!environmentId && environments.isPending,
 		environment: environment
 			? {
 					id: environment.id,

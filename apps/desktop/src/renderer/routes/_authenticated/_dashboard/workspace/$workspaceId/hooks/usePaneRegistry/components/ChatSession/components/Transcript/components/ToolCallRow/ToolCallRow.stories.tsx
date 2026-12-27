@@ -162,7 +162,16 @@ export const AdminDisabled: Story = {
 };
 
 export const EnvironmentBlocked: Story = {
-	decorators: [withLinear],
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				environmentConfig={"[mcp]\nenabled = false"}
+				value={[{ name: "linear", displayName: "Linear", description: "" }]}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
 	args: {
 		item: {
 			...TOOLS.plugin,

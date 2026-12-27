@@ -388,8 +388,12 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
-	const { environment: workspaceEnvironment, workspace } =
-		useWorkspaceEnvironmentDetails(workspaceId);
+	const {
+		environment: workspaceEnvironment,
+		workspace,
+		config: environmentConfig,
+		loading: environmentLoading,
+	} = useWorkspaceEnvironmentDetails(workspaceId);
 	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
@@ -858,7 +862,11 @@ export function SessionView({
 				>
 					<div className="@container relative flex min-h-0 flex-1">
 						<SessionModeProvider value={sessionState?.modeId}>
-							<TranscriptPluginsProvider value={plugins} access={pluginAccess}>
+							<TranscriptPluginsProvider
+								value={plugins}
+								access={environmentLoading ? "pending" : pluginAccess}
+								environmentConfig={environmentConfig}
+							>
 								<NestedItemsProvider value={nestedItems}>
 									{focusedSubagentId ? (
 										<SubagentView

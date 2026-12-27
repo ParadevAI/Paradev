@@ -24,6 +24,16 @@ test("search and display share the translated file change label", () => {
 	);
 });
 
+test("a single-file MCP edit keeps both the file label and plugin identity", () => {
+	const title = toolTitle(
+		{ ...tool, mcpServer: { name: "linear", tool: "edit" } },
+		undefined,
+		[{ name: "linear" }],
+	);
+	expect(title.pluginName).toBe("linear");
+	expect(title.change?.name).toBe("login.ts");
+});
+
 test("a running terminal uses its displayed label", () => {
 	expect(
 		toolTitleText({

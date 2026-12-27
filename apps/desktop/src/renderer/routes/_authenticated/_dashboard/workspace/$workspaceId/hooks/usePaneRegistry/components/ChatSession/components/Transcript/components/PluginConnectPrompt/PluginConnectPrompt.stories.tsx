@@ -20,6 +20,7 @@ const meta = {
 			<TranscriptPluginsProvider
 				value={[]}
 				access={parameters.access ?? "owner"}
+				environmentConfig={parameters.environmentConfig}
 			>
 				<Story />
 			</TranscriptPluginsProvider>
@@ -56,5 +57,20 @@ export const ResolvingOwner: Story = {
 		await expect(canvas.queryByRole("button")).toBeNull();
 		await expect(canvas.queryByRole("link")).toBeNull();
 		await expect(canvas.queryByRole("region")).toBeNull();
+	},
+};
+
+export const EnvironmentDenial: Story = {
+	parameters: {
+		access: "self",
+		environmentConfig: '[mcp]\nallow = ["linear@superset"]',
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/This environment blocks this plugin/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("button")).toBeNull();
+		await expect(canvas.queryByRole("link")).toBeNull();
 	},
 };

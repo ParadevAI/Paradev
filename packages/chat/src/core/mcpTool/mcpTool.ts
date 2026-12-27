@@ -33,26 +33,32 @@ export function codexMcpServer(input: unknown): McpServer | undefined {
 	return { name: server, tool };
 }
 
-function resultText(output: unknown): ToolContent[] {
+function resultContent(output: unknown): ToolContent[] {
 	if (!record(output)) return [];
+	const parts: ToolContent[] = [];
+	const other: unknown[] = [];
 	if (Array.isArray(output.content)) {
-		const parts: ToolContent[] = [];
 		for (const block of output.content) {
 			if (
 				record(block) &&
 				block.type === "text" &&
-				typeof block.text === "string" &&
-				block.text
+				typeof block.text === "string"
 			) {
-				parts.push({ type: "text", text: block.text });
-			}
+				if (block.text) parts.push({ type: "text", text: block.text });
+			} else other.push(block);
 		}
-		if (parts.length) return parts;
 	}
-	if (typeof output.message === "string" && output.message) {
-		return [{ type: "text", text: output.message }];
+	if (!parts.length && typeof output.message === "string" && output.message) {
+		parts.push({ type: "text", text: output.message });
 	}
-	return [];
+	if (other.length || output.structuredContent != null) {
+		const details = {
+			...(other.length ? { content: other } : {}),
+			structuredContent: output.structuredContent,
+		};
+		parts.push({ type: "text", text: JSON.stringify(details, null, 2) });
+	}
+	return parts;
 }
 
 export function normalizeMcpCall(call: ToolCall): ToolCall {
@@ -67,7 +73,7 @@ export function normalizeMcpCall(call: ToolCall): ToolCall {
 			: call.status;
 	const body =
 		!call.bodyOmitted && !call.content.length && call.rawOutput
-			? resultText(call.rawOutput)
+			? resultContent(call.rawOutput)
 			: undefined;
 	const content = body?.length ? body : call.content;
 	if (

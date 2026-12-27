@@ -3294,8 +3294,48 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(itemsOf(events).find((i) => i.kind === "tool_call")).toMatchObject({
 			mcpServer: { name: "linear", tool: "authenticate" },
 			rawOutput: result,
-			content: [result.content[0]],
+			content: [
+				result.content[0],
+				{
+					type: "text",
+					text: JSON.stringify(
+						{
+							content: [result.content[1]],
+							structuredContent: result.structuredContent,
+						},
+						null,
+						2,
+					),
+				},
+			],
 		});
+		await adapter.dispose();
+	});
+
+	it("refreshes the inferred body when a sparse MCP failure replaces progress", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "progress" };
+		agent.notify("sess-1", {
+			...base,
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: {
+				result: { content: [{ type: "text", text: "Looking up" }] },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			status: "failed",
+			rawOutput: { error: { message: "Lookup failed" } },
+		});
+		await flush();
+		expect(
+			itemsOf(events)
+				.filter((i) => i.kind === "tool_call")
+				.at(-1),
+		).toMatchObject({ content: [{ type: "text", text: "Lookup failed" }] });
 		await adapter.dispose();
 	});
 
