@@ -372,9 +372,10 @@ describe("a provision whose host answered", () => {
 		]);
 	});
 
-	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
+	test("a failed drive fork fails the row before any reservation or box creation", async () => {
 		template = "tpl-1";
 		forkError = new Error("no template to fork drive-ws-box from");
+		authorized.length = 0;
 		created.length = 0;
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"failed",
@@ -383,7 +384,8 @@ describe("a provision whose host answered", () => {
 		environment = imageEnvironment;
 		template = null;
 		expect(created).toEqual([]);
-		expect(released).toEqual(["boot_1 provision_failed"]);
+		expect(authorized).toEqual([]);
+		expect(released).toEqual([]);
 	});
 });
 

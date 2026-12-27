@@ -260,7 +260,6 @@ async function provisionBox(
 ): Promise<ProvisionCloudWorkspaceOutcome> {
 	let bootId: string | null = null;
 	let creationStarted = false;
-	let fork: Promise<[PromiseSettledResult<void>]> | undefined;
 	let preparedClaim: Awaited<ReturnType<typeof buildSandboxClaim>>;
 	const providerSandboxId = found.providerSandboxId;
 	let row = found;
@@ -311,20 +310,20 @@ async function provisionBox(
 			return "skipped";
 		}
 		row = drive.row;
-		// Observe a rejected fork immediately while claim and authorization run alongside it.
-		fork = Promise.allSettled([drive.forked]);
-		preparedClaim = await Sentry.startSpan(
-			{ name: "claim", op: "sandbox" },
-			() =>
+		const [fork, prepared] = await Promise.allSettled([
+			drive.forked,
+			Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
-		);
+			),
+		]);
+		if (fork.status === "rejected") throw fork.reason;
+		if (prepared.status === "rejected") throw prepared.reason;
+		preparedClaim = prepared.value;
 	} catch (error) {
-		if (fork) await fork;
 		return withProvisionLock(row.id, () => fail(error));
 	}
 	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 		preparedClaim;
-	const driveReady = fork;
 	const created = await withProvisionLock(row.id, async () => {
 		try {
 			// A duplicate can be refused because the creator already holds the remaining balance.
@@ -342,8 +341,6 @@ async function provisionBox(
 					}),
 			));
 			if (bootId) span.setAttribute("boot.id", bootId);
-			const [drive] = await driveReady;
-			if (drive.status === "rejected") throw drive.reason;
 			if (!(await stillProvisioning(row))) {
 				if (bootId)
 					await releaseBoot(bootId, "provision_abandoned", {
@@ -407,7 +404,6 @@ async function provisionBox(
 			}
 			return { sandbox, answer };
 		} catch (error) {
-			await driveReady;
 			return fail(error);
 		}
 	});

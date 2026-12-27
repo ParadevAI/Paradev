@@ -372,6 +372,25 @@ test("an undo during authorization releases the hold before any create", async (
 	expect((await read()).providerSandboxId).toBe(queued[0]?.providerSandboxId);
 });
 
+test("a ready redelivery can provision before a slow drive fork fails", async () => {
+	let activeDuringFork: number | undefined;
+	let duplicate: string | undefined;
+	duringFork = async () => {
+		duringFork = async () => {};
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		activeDuringFork = activeLock;
+		duplicate = await provisionCloudWorkspace(job);
+		throw new Error("transient fork failure");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect(activeDuringFork).toBe(0);
+	expect(duplicate).toBe("provisioned");
+	expect(boots).toBe(1);
+	expect((await read()).status).toBe("awake");
+	expect(stopped).toEqual([]);
+	expect(released).toEqual([]);
+});
+
 test("a failed claim drains the fork before acquiring the creator lock", async () => {
 	let lockWhileForking: number | undefined;
 	duringFork = async () => {
