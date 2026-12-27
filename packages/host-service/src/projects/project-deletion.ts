@@ -88,7 +88,10 @@ export async function softDeleteProject(
 				)
 				.run();
 	});
-	for (const row of live) tombstoneLocalWorkspace(ctx, row.id, "deleted");
+	for (const row of live) {
+		tombstoneLocalWorkspace(ctx, row.id, "deleted");
+		ctx.eventBus.broadcastWorkspaceDeletionCommitted(row.id);
+	}
 	emitProjectChanged(ctx.eventBus, "deleted", projectId);
 	await Promise.all(live.map((row) => stopWorkspace(ctx, row.id)));
 	return { repoPath: project.repoPath, deletedAt };

@@ -225,7 +225,10 @@ describe("runArchivedWorkspaceCleanup", () => {
 		const row = archiveLocalWorkspace(
 			{
 				db: scenario.host.db,
-				eventBus: { broadcastWorkspaceChanged: () => {} } as never,
+				eventBus: {
+					broadcastWorkspaceChanged: () => {},
+					broadcastWorkspaceDeletionCommitted: () => {},
+				} as never,
 			},
 			scenario.workspaceId,
 			"sidebar",

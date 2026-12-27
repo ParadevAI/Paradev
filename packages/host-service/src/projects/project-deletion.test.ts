@@ -89,6 +89,8 @@ function setup() {
 			broadcastProjectChanged: (e: { projectId: string; eventType: string }) =>
 				events.push({ kind: "project", id: e.projectId, type: e.eventType }),
 			broadcastTagFoldersChanged: () => {},
+			broadcastWorkspaceDeletionCommitted: (id: string) =>
+				events.push({ kind: "workspace", id, type: "committed" }),
 			broadcastWorkspaceChanged: (e: {
 				workspaceId: string;
 				eventType: string;
@@ -129,6 +131,9 @@ describe("soft delete", () => {
 		expect(workspace("live")?.archivedAt).toBe(project()?.deletedAt as number);
 		expect(workspace("earlier")?.archivedAt).toBe(1);
 		expect(existsSync(live)).toBe(true);
+		expect(events.filter((event) => event.type === "committed")).toEqual([
+			{ kind: "workspace", id: "live", type: "committed" },
+		]);
 		expect(events).toContainEqual({
 			kind: "workspace",
 			id: "live",
