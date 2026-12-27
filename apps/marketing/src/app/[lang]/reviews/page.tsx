@@ -65,7 +65,7 @@ export default async function ReviewsPage() {
 								<ReviewCard
 									key={id}
 									author={review.author}
-									role={review.role ?? review.handle}
+									role={review.role ? i18n._(review.role) : review.handle}
 									quote={review.content}
 									avatar={review.avatar}
 									href={review.url}

@@ -3097,6 +3097,9 @@ msgstr "回答：{0}"
 msgid "Answered"
 msgstr "已回答"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "就职于 Anthropic 和 Y Combinator，Monzo 联合创始人"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic拒绝了此API密钥。"
 
@@ -4184,6 +4187,9 @@ msgstr "公开构建"
 msgid "Build your own"
 msgstr "自己动手构建"
 
+msgid "Building open source software for GTM teams"
+msgstr "为 GTM 团队开发开源软件"
+
 msgid "Building the last piece of software"
 msgstr "打造最后一款软件"
 
@@ -4492,6 +4498,12 @@ msgstr "分类"
 
 msgid "Caution"
 msgstr "当心"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "Adam（YC W25）CEO，曾任职于 Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "cfo.ai CEO，曾任职于 Sandbox VR 和 Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "证书颁发机构无效"
@@ -4815,6 +4827,9 @@ msgstr "检查已跳过"
 
 msgid "Checks unavailable"
 msgstr "检查不可用"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "0G Labs 首席增长官，Avalanche Foundation 前 CEO"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "选择 {pluginLabel} 账户"
@@ -5371,8 +5386,26 @@ msgstr "云工作区使用每个代理自己的账号运行它。添加你使用
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Browser Use 联合创始人兼 CEO"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Browser Use 联合创始人兼 CTO"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Mastra 联合创始人兼 CTO"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "联合创始人兼 CTO，TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Sorce（YC F25）联合创始人"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Tolmo（YC P26）联合创始人，曾任职于 Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Trip to Japan 联合创始人"
 
 msgid "Code"
 msgstr "代码"
@@ -5382,6 +5415,9 @@ msgstr "代码块"
 
 msgid "Code Block"
 msgstr "代码块"
+
+msgid "Codex at OpenAI"
+msgstr "OpenAI Codex 团队"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "额度"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位于packages/ui之外的跨功能组件——新建组件之前先来这里看看"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "Tsenta（YC S26）CTO"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+点击"
 
@@ -7978,6 +8017,9 @@ msgstr "开发者：{author}"
 msgid "Developer"
 msgstr "开发者"
 
+msgid "Developer tooling at Nx"
+msgstr "Nx 开发者工具"
+
 msgid "Developer tools"
 msgstr "开发者工具"
 
@@ -8061,6 +8103,9 @@ msgstr "数字产品设计师"
 
 msgid "Direct mode"
 msgstr "直接模式"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Nx 工程总监，typescript-eslint 创建者"
 
 msgid "Directory"
 msgstr "目录"
@@ -8737,6 +8782,9 @@ msgstr "已结束"
 msgid "Ending the call"
 msgstr "正在结束通话"
 
+msgid "Engineer at Mastra"
+msgstr "Mastra 工程师"
+
 msgid "Ensure no regression"
 msgstr "确保没有回归"
 
@@ -8958,6 +9006,9 @@ msgstr "报道 {productName} 所需的一切：公司简介、最新动态、标
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "你发布过的所有内容都会被删除，而不是隐藏。你之后可以重新加入，届时会根据此机器上仍保留的记录重新生成。"
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "知乎前工程负责人"
 
 msgid "Executable"
 msgstr "可执行文件"
@@ -10077,11 +10128,20 @@ msgstr "找到12处tooltip调用"
 msgid "Founder & CEO, WowMakers"
 msgstr "创始人兼 CEO，WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Expand AI 创始人，Stellate 联合创始人"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "State Method 创始人，AI 工程师"
+
 msgid "Founders"
 msgstr "创始人"
 
 msgid "Founding Engineer"
 msgstr "创始工程师"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Autumn（YC S25）创始工程师"
 
 msgid "Free"
 msgstr "免费版"
@@ -15595,6 +15655,9 @@ msgstr "正在打开终端"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "将打开浏览器。使用你的 Claude 套餐。"
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Pioneer Fund 运营合伙人"
+
 msgid "Operator"
 msgstr "操作员"
 
@@ -16822,6 +16885,9 @@ msgstr "主键"
 
 msgid "Primitives"
 msgstr "基础组件"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Cloudflare 首席工程师"
 
 msgid "Print"
 msgstr "打印"
@@ -19788,6 +19854,9 @@ msgstr "将返回到 <0>{0}</0>"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "将返回到<0>此电脑上的应用</0>"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "高级产品设计师兼设计工程师"
 
 msgid "Sensitive"
 msgstr "敏感"
@@ -23423,6 +23492,9 @@ msgstr "立即试用"
 
 msgid "Try saying"
 msgstr "试着说"
+
+msgid "TS Lead at Webflow"
+msgstr "Webflow TS 负责人"
 
 msgid "Tufte"
 msgstr "Tufte"

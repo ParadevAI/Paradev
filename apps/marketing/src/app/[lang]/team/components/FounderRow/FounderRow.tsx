@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
 	RiGithubFill,
 	RiLinkedinBoxFill,
 	RiTwitterXFill,
 } from "react-icons/ri";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import type { Person } from "@/lib/people";
 import { TeamBio } from "../TeamBio";
 
@@ -22,7 +22,7 @@ export function FounderRow({ person }: FounderRowProps) {
 
 	return (
 		<article className="grid grid-cols-1 sm:grid-cols-[160px_1fr] md:grid-cols-[200px_1fr] gap-6 md:gap-10 py-10 border-t border-border">
-			<Link href={`/team/${person.id}`} className="block w-40 sm:w-full">
+			<LocaleLink href={`/team/${person.id}`} className="block w-40 sm:w-full">
 				<div className="relative aspect-square rounded-lg overflow-hidden bg-muted grayscale hover:grayscale-0 transition-all duration-300">
 					{person.avatar ? (
 						<Image
@@ -38,14 +38,14 @@ export function FounderRow({ person }: FounderRowProps) {
 						</div>
 					)}
 				</div>
-			</Link>
+			</LocaleLink>
 
 			<div className="max-w-2xl">
-				<Link href={`/team/${person.id}`}>
+				<LocaleLink href={`/team/${person.id}`}>
 					<h3 className="text-2xl font-normal text-foreground hover:text-foreground/80 transition-colors">
 						{person.name}
 					</h3>
-				</Link>
+				</LocaleLink>
 				<p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground mt-2">
 					{person.role}
 				</p>

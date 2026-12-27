@@ -6,6 +6,7 @@ import { BRAND } from "@superset/shared/brand";
 import type { MouseEvent, ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { TrackedLink } from "@/app/[lang]/components/TrackedLink";
+import { useLocalizeHref } from "@/app/[lang]/hooks/useLocalizeHref";
 import { usePlatform } from "@/app/[lang]/hooks/useOS";
 import { track } from "@/lib/analytics";
 import type { TocItem } from "@/lib/blog-utils";
@@ -45,15 +46,19 @@ export function CompareLayout({
 }: CompareLayoutProps) {
 	const sections = toc.filter((item) => item.level === 2);
 	const { platform } = usePlatform();
-	const formattedDate = formatCompareDate(page.lastUpdated ?? page.date);
 	const { i18n } = useLingui();
+	const formattedDate = formatCompareDate(
+		page.lastUpdated ?? page.date,
+		i18n.locale,
+	);
+	const localizeHref = useLocalizeHref();
 	const pageTypeLabel = i18n._(COMPARISON_PAGE_TYPE_LABELS[page.type]);
 
 	const trackInlineDownloadClick = (event: MouseEvent<HTMLDivElement>) => {
 		const link = (event.target as HTMLElement).closest("a");
 		if (
 			link?.origin === window.location.origin &&
-			link.pathname === "/download"
+			link.pathname === localizeHref("/download")
 		) {
 			track("download_clicked", {
 				platform,

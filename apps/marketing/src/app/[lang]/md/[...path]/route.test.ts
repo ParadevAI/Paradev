@@ -1,5 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { COMPANY } from "@superset/shared/constants";
+import { TESTIMONIALS as MOBILE_TESTIMONIALS } from "@/app/[lang]/mobile/components/MobileTestimonials/constants";
+import { REVIEWS } from "@/app/[lang]/reviews/constants";
 import { getBlogPosts } from "@/lib/blog";
 import { getComparisonPage } from "@/lib/compare";
 
@@ -121,4 +123,20 @@ test("a translated article names its own URL and a missing one is a 404", async 
 		params: Promise.resolve({ lang: "en", path: ["compare", "no-such-page"] }),
 	});
 	expect(missing.status).toBe(404);
+});
+
+test("the reviews page lists every quote with its source", async () => {
+	const response = await GET(
+		new Request("https://superset.sh/fr/md/page/reviews"),
+		{ params: Promise.resolve({ lang: "fr", path: ["page", "reviews"] }) },
+	);
+	const body = await response.text();
+	expect(response.status).toBe(200);
+	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/fr/reviews\n`);
+	for (const review of REVIEWS) {
+		expect(body).toContain(review.url);
+	}
+	for (const testimonial of MOBILE_TESTIMONIALS) {
+		expect(body).toContain(`\n${testimonial.name}, `);
+	}
 });
