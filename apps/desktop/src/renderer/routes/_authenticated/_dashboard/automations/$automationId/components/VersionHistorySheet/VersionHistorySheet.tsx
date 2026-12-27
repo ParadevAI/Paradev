@@ -47,7 +47,12 @@ export function VersionHistorySheet({
 		[automationId],
 	);
 
-	const { data: versions = [], isLoading } = useQuery({
+	const {
+		data: versions = [],
+		isLoading,
+		isError,
+		refetch,
+	} = useQuery({
 		queryKey: versionsQueryKey,
 		queryFn: () =>
 			apiTrpcClient.automation.versions.list.query({ automationId }),
@@ -180,7 +185,23 @@ export function VersionHistorySheet({
 								<Trans>Loading...</Trans>
 							</div>
 						)}
-						{!isLoading && versions.length === 0 && (
+						{isError && versions.length === 0 && (
+							<div className="space-y-2 p-4 text-sm text-muted-foreground">
+								<p>
+									<Trans>
+										Couldn't load it. Check your connection and try again.
+									</Trans>
+								</p>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => void refetch()}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
+						)}
+						{!isLoading && !isError && versions.length === 0 && (
 							<div className="p-4 text-sm text-muted-foreground">
 								<Trans>No versions yet.</Trans>
 							</div>
