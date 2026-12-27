@@ -23,9 +23,13 @@ export function shouldWaitForCloud(access: CloudEntryState) {
 
 export function selectCloud(
 	access: CloudEntryState,
-	{ onRetry, onUpgrade }: { onRetry: () => void; onUpgrade: () => void },
+	{
+		fromLink = false,
+		onRetry,
+		onUpgrade,
+	}: { fromLink?: boolean; onRetry: () => void; onUpgrade: () => void },
 ) {
 	if (access === "locked") onUpgrade();
 	if (access === "error") onRetry();
-	return access === "available";
+	return access === "available" || (fromLink && access === "locked");
 }

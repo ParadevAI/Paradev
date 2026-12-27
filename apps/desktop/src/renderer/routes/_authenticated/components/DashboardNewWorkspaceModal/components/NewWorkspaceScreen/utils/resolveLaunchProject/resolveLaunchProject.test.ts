@@ -158,3 +158,17 @@ test("leaves the choice open rather than guessing among several", () => {
 		isPending: false,
 	});
 });
+
+test("without a draft pick each host uses its own remembered project", () => {
+	const pick = { kind: "none" } as const;
+	expect(
+		resolve(pick, [deviceHours, deviceSite], {
+			lastChoice: { kind: "project", projectId: deviceHours.id },
+		}).projectId,
+	).toBe(deviceHours.id);
+	expect(
+		resolve(pick, [deviceHours, cloudApi], {
+			lastChoice: { kind: "project", projectId: cloudApi.id },
+		}).projectId,
+	).toBe(cloudApi.id);
+});

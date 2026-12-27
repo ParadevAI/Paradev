@@ -108,6 +108,7 @@ import { useCloudAccessRetry } from "./hooks/useCloudAccessRetry";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
+import { useHeldCloudSend } from "./hooks/useHeldCloudSend";
 import { useLaunchSelection } from "./hooks/useLaunchSelection";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
@@ -401,23 +402,8 @@ export function NewWorkspaceScreen({
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
 	const chooseCloud = useCallback(() => {
-		if (
-			!isCloudHost &&
-			!draft.selectedProjectId &&
-			projectId &&
-			projectRepositoryFullName
-		) {
-			selectProject(projectId, projectRepositoryFullName);
-		}
 		setLastHostId(CLOUD_HOST_ID);
-	}, [
-		isCloudHost,
-		draft.selectedProjectId,
-		projectId,
-		projectRepositoryFullName,
-		selectProject,
-		setLastHostId,
-	]);
+	}, [setLastHostId]);
 	const {
 		pending: retryingCloud,
 		retry: retryCloudAccess,
@@ -450,6 +436,7 @@ export function NewWorkspaceScreen({
 			}
 			if (
 				selectCloud(cloudAccess, {
+					fromLink: preSelectedHostId === CLOUD_HOST_ID,
 					onRetry: retryCloudAccess,
 					onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
 				})
@@ -461,6 +448,7 @@ export function NewWorkspaceScreen({
 			dropFirstTask,
 			setLastHostId,
 			cloudAccess,
+			preSelectedHostId,
 			chooseCloud,
 			retryCloudAccess,
 		],
@@ -511,11 +499,9 @@ export function NewWorkspaceScreen({
 		},
 		[onboarding.stepShown],
 	);
-	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
-	const [heldSend, setHeldSend] = useState<{
-		fromOnboarding: boolean;
-		prompt: string;
-	} | null>(null);
+	const { heldSend, setHeldSend } = useHeldCloudSend(
+		isOpen && isCloudHost ? activeOrganizationId : null,
+	);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -636,6 +622,7 @@ export function NewWorkspaceScreen({
 			isCloudHost,
 			selectableProjects,
 			setLastProjectChoice,
+			setHeldSend,
 			selectSession,
 			projects,
 			setLastProjectId,
@@ -647,7 +634,7 @@ export function NewWorkspaceScreen({
 			setHeldSend(null);
 			setCloudChoice(cloudChoiceKey, { environmentId });
 		},
-		[setCloudChoice, cloudChoiceKey],
+		[setCloudChoice, cloudChoiceKey, setHeldSend],
 	);
 	const cloudSettings = useMemo(
 		() =>
@@ -1132,6 +1119,7 @@ export function NewWorkspaceScreen({
 			onboarding.check,
 			onboarding.isWaiting,
 			heldSend,
+			setHeldSend,
 			draft.promptDraft,
 			isCloudTargetLoading,
 			createWorkspace,
@@ -1152,17 +1140,7 @@ export function NewWorkspaceScreen({
 	);
 
 	useEffect(() => {
-		if (!sendAfterOnboarding || isCloudTargetLoading || retryingCloud) return;
-		setSendAfterOnboarding(false);
-		handleSubmit({ fromOnboarding: true });
-	}, [sendAfterOnboarding, isCloudTargetLoading, retryingCloud, handleSubmit]);
-
-	useEffect(() => {
 		if (!heldSend) return;
-		if (!isCloudHost) {
-			setHeldSend(null);
-			return;
-		}
 		if (draftText(draft.promptDraft) !== heldSend.prompt) {
 			setHeldSend(null);
 			toast(
@@ -1183,9 +1161,9 @@ export function NewWorkspaceScreen({
 		handleSubmit({ fromOnboarding: heldSend.fromOnboarding });
 	}, [
 		heldSend,
+		setHeldSend,
 		draft.promptDraft,
 		t,
-		isCloudHost,
 		isCloudTargetLoading,
 		retryingCloud,
 		cloudBlocked,
@@ -1210,7 +1188,10 @@ export function NewWorkspaceScreen({
 				}}
 				onFinished={() => {
 					onboarding.finish();
-					setSendAfterOnboarding(true);
+					setHeldSend({
+						fromOnboarding: true,
+						prompt: draftText(draft.promptDraft),
+					});
 				}}
 				onStepDone={onboarding.stepDone}
 				onStepShown={handleOnboardingStepShown}

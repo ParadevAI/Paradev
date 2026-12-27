@@ -63,3 +63,10 @@ test("only a confirmed denial offers Pro and a failed check can be retried", () 
 	expect(selectCloud("available", callbacks)).toBe(true);
 	expect(selectCloud("checking", callbacks)).toBe(false);
 });
+
+test("a denied Cloud link retains the URL destination when the paywall opens", () => {
+	const callbacks = { onRetry: mock(), onUpgrade: mock(), fromLink: true };
+	expect(selectCloud("locked", callbacks)).toBe(true);
+	expect(callbacks.onUpgrade).toHaveBeenCalledTimes(1);
+	expect(callbacks.onRetry).not.toHaveBeenCalled();
+});
