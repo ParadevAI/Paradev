@@ -2004,6 +2004,7 @@ export const automations = pgTable(
 		prompt: text().notNull(),
 
 		agent: text("agent").notNull(),
+		model: text(),
 
 		targetHostId: text("target_host_id"),
 
@@ -2239,6 +2240,7 @@ export const automationRuns = pgTable(
 			.references(() => organizations.id, { onDelete: "cascade" }),
 
 		title: text().notNull(),
+		model: text(),
 
 		triggerId: uuid("trigger_id").references(() => automationTriggers.id, {
 			onDelete: "set null",
