@@ -761,11 +761,14 @@ export function ComposerBody({
 		);
 	}, []);
 
+	// A change and a change back must still leave the transcript for review.
+	const sendContext = useMemo(
+		() => ({ attachments, quotes, dictationSendTarget }),
+		[attachments, quotes, dictationSendTarget],
+	);
 	const recordingSendRef = useRef<{
 		revision: number;
-		attachments: PromptInputAttachment[];
-		quotes: string[];
-		target: string;
+		context: typeof sendContext;
 	} | null>(null);
 	const insertTranscript = (text: string) => {
 		usedDictationRef.current = true;
@@ -788,9 +791,7 @@ export function ComposerBody({
 			if (unchanged)
 				recordingSendRef.current = {
 					revision: draftRevision.current,
-					attachments,
-					quotes,
-					target: dictationSendTarget,
+					context: sendContext,
 				};
 		});
 	};
@@ -808,21 +809,11 @@ export function ComposerBody({
 		if (
 			request &&
 			request.revision === draftRevision.current &&
-			request.attachments === attachments &&
-			request.quotes === quotes &&
-			request.target === dictationSendTarget
+			request.context === sendContext
 		)
 			submitRef.current();
 		if (layout === "inline" && isFocusUnclaimed()) editor.focus();
-	}, [
-		isDictationIdle,
-		layout,
-		editor,
-		isFocusUnclaimed,
-		attachments,
-		quotes,
-		dictationSendTarget,
-	]);
+	}, [isDictationIdle, layout, editor, isFocusUnclaimed, sendContext]);
 
 	useEffect(() => {
 		const unregisterText = editor.registerTextContentListener((text) =>

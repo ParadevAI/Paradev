@@ -885,6 +885,58 @@ export const EditDuringTranscription: Story = {
 	},
 };
 
+export const RestoreTargetDuringTranscription: Story = {
+	...recordingStory,
+	args: { ...recordingStory.args, onSubmit: fn() },
+	render: function LaunchComposer(args) {
+		const [target, setTarget] = useState("build");
+		const finish = useRef<(text: string) => void>(() => {});
+		return (
+			<>
+				<PromptInput
+					{...args}
+					dictationSendTarget={target}
+					dictation={{
+						transcribe: () =>
+							new Promise<string>((resolve) => {
+								finish.current = resolve;
+							}),
+					}}
+				/>
+				<button
+					type="button"
+					onClick={() => setTarget(target === "build" ? "test" : "build")}
+				>
+					{target}
+				</button>
+				<button
+					type="button"
+					onClick={() => finish.current("Check the build.")}
+				>
+					Finish transcription
+				</button>
+			</>
+		);
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const click = async (name: string) =>
+			userEvent.click(await canvas.findByRole("button", { name }));
+		await click("Dictate");
+		await canvas.findByRole("button", { name: "Stop dictation" });
+		await click("Send message");
+		await click("build");
+		await click("test");
+		await canvas.findByRole("button", { name: "build" });
+		await click("Finish transcription");
+		await canvas.findByRole("button", { name: "Dictate" });
+		await expect(args.onSubmit).not.toHaveBeenCalled();
+		await expect(canvas.getByRole("textbox")).toHaveTextContent(
+			"Check the build.",
+		);
+	},
+};
+
 export const DictationError: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,

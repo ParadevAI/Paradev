@@ -548,8 +548,9 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const softSteer = useChatSendMode() === "steer";
+	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
 	const onSend = useMainSend({
-		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
+		approvals: sendApprovals,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -977,6 +978,21 @@ export function SessionView({
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
 					draftKey={subagent.draftKey}
+					dictationSendTarget={JSON.stringify([
+						subagent.draftKey,
+						sessionState?.modeId,
+						sessionState?.configOptions?.map(({ id, currentValue }) => [
+							id,
+							currentValue,
+						]),
+						loaded,
+						!!holdPrompt,
+						subagent.target
+							? null
+							: sendApprovals
+									.filter((request) => !request.parentItemId)
+									.map(({ id }) => id),
+					])}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}
