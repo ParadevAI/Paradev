@@ -16021,6 +16021,9 @@ msgstr "Paradev hooky"
 msgid "Paradev in-app browser"
 msgstr "Prohlížeč Paradev v aplikaci"
 
+msgid "Paradev investor"
+msgstr "Investor Paradevu"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev je desktopová aplikace. Zadejte e-mail a pošleme vám odkaz ke stažení, který otevřete na svém Macu."
 
@@ -16104,6 +16107,9 @@ msgstr "Poznámky k vydání Paradevu týden po týdnu: nové funkce, opravy a v
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev si tento název vyhrazuje, takže ho workspacy nedostanou. Smažte ho a přidejte hodnotu pod jiným názvem."
+
+msgid "Paradev reviews"
+msgstr "Recenze Paradevu"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev běží lokálně na počítačích vašich vývojářů. Neukládáme váš kód ani konverzace s AI a Paradev prošel auditem SOC 2 Type II u nezávislého auditora. Vyžádejte si zprávu a projděte si dokumentaci k bezpečnosti na {trustHost}."
@@ -18696,6 +18702,10 @@ msgstr "Recenzenti"
 msgid "Reviews"
 msgstr "Revize"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Recenze"
+
 msgid "Reviews: {label}"
 msgstr "Revize: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "Spouštím automatizaci"
 
 msgid "Running bun test…"
 msgstr "Spouštím bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "Paralelní spouštění kódovacích agentů"
 
 msgid "Running now"
 msgstr "Spouštím"
@@ -21543,6 +21556,9 @@ msgstr "Přepnout pracovní prostor"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Přejde na {nextPlanName} dne {0}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "Přechod na Paradev z jiného nástroje"
+
 msgid "Switching…"
 msgstr "Přepínání…"
 
@@ -22340,6 +22356,9 @@ msgstr "Fond se každý měsíc obnoví."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "Primární repozitář musí být jedním z repozitářů prostředí"
+
+msgid "The product and the team"
+msgstr "Produkt a tým"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "Checkout projektu tak, jak je: soubory a větev jsou sdílené"
@@ -24154,6 +24173,12 @@ msgstr "Použije váš tarif ChatGPT. Schválíte krátký kód."
 msgid "Uses your plan's limits."
 msgstr "Využívá limity vašeho tarifu."
 
+msgid "Using Paradev every day"
+msgstr "Paradev každý den"
+
+msgid "Using the mobile app"
+msgstr "Používání mobilní aplikace"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId neodpovídá projektu pracovního prostoru"
 
@@ -24457,6 +24482,9 @@ msgstr "Stavíme veřejně, takže uvidíte, jak pracujeme, ještě než s námi
 msgid "We check it with the provider before we save it."
 msgstr "Před uložením ho ověříme u poskytovatele."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Tyto citace jsme vybrali my. Příspěvky z X odkazují na originál a „…“ označuje vynechaný text. Investoři Paradevu jsou označeni."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Předplatné AWS Marketplace se nepodařilo potvrdit"
 
@@ -24602,6 +24630,9 @@ msgstr "Co o Paradev říkají tvůrci"
 msgid "What comes with you"
 msgstr "Co jde s vámi"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Co vývojáři říkají o Paradevu (dříve Superset): přechod z jiných nástrojů, každodenní práce, paralelní spouštění kódovacích agentů a mobilní aplikace."
+
 msgid "What did you see on the page?"
 msgstr "Co jste na stránce viděli?"
 
@@ -24649,6 +24680,9 @@ msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
 
 msgid "What it keeps"
 msgstr "Co si pamatuje"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Co lidé říkají o Paradevu, který se do října 2026 jmenoval Superset."
 
 msgid "What platforms does Paradev run on?"
 msgstr "Na jakých platformách Paradev běží?"

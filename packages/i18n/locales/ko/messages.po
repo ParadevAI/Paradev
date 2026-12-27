@@ -16021,6 +16021,9 @@ msgstr "Paradev 훅"
 msgid "Paradev in-app browser"
 msgstr "Paradev 앱 내 브라우저"
 
+msgid "Paradev investor"
+msgstr "Paradev 투자자"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev는 데스크톱 앱입니다. 이메일을 입력하시면 Mac에서 열 수 있는 다운로드 링크를 보내 드립니다."
 
@@ -16104,6 +16107,9 @@ msgstr "주 단위로 정리한 Paradev 릴리스 노트입니다. 데스크톱 
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev가 예약한 이름이라 워크스페이스에 전달되지 않습니다. 삭제한 뒤 다른 이름으로 값을 추가하세요."
+
+msgid "Paradev reviews"
+msgstr "Paradev 사용자 후기"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev는 개발자의 로컬 머신에서 실행됩니다. 코드나 AI 대화를 저장하지 않으며, 독립 감사인과 함께 SOC 2 Type II 감사를 완료했습니다. {trustHost}에서 보고서를 요청하고 보안 문서를 확인하세요."
@@ -18696,6 +18702,10 @@ msgstr "리뷰어"
 msgid "Reviews"
 msgstr "리뷰"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "사용자 후기"
+
 msgid "Reviews: {label}"
 msgstr "리뷰: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "자동화 실행 중"
 
 msgid "Running bun test…"
 msgstr "bun test 실행 중…"
+
+msgid "Running coding agents in parallel"
+msgstr "코딩 에이전트 병렬 실행"
 
 msgid "Running now"
 msgstr "지금 실행 중"
@@ -21543,6 +21556,9 @@ msgstr "워크스페이스 전환"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다"
 
+msgid "Switching to Paradev from another tool"
+msgstr "다른 도구에서 Paradev로 전환"
+
 msgid "Switching…"
 msgstr "전환 중…"
 
@@ -22340,6 +22356,9 @@ msgstr "풀은 매달 초기화됩니다."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "기본 저장소는 환경의 저장소 중 하나여야 합니다"
+
+msgid "The product and the team"
+msgstr "제품과 팀"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "프로젝트의 체크아웃을 그대로 사용: 파일과 브랜치가 공유됩니다"
@@ -24154,6 +24173,12 @@ msgstr "ChatGPT 요금제를 사용합니다. 짧은 코드를 승인하면 됩�
 msgid "Uses your plan's limits."
 msgstr "요금제 한도를 사용합니다."
 
+msgid "Using Paradev every day"
+msgstr "매일 쓰는 Paradev"
+
+msgid "Using the mobile app"
+msgstr "모바일 앱 사용"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId가 워크스페이스의 프로젝트와 일치하지 않습니다"
 
@@ -24457,6 +24482,9 @@ msgstr "우리는 공개적으로 만듭니다. 대화하기 전에 우리가 �
 msgid "We check it with the provider before we save it."
 msgstr "저장하기 전에 제공업체에서 확인합니다."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "인용문은 Paradev가 골랐습니다. X 게시물은 원문으로 연결되며, “…”는 생략한 부분을 나타냅니다. Paradev 투자자는 따로 표시했습니다."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace 구독을 확인할 수 없습니다"
 
@@ -24602,6 +24630,9 @@ msgstr "빌더들이 말하는 Paradev"
 msgid "What comes with you"
 msgstr "가져올 수 있는 것"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "개발자들이 말하는 Paradev(구 Superset): 다른 도구에서의 전환, 일상적인 사용, 코딩 에이전트 병렬 실행, 모바일 앱에 대한 후기입니다."
+
 msgid "What did you see on the page?"
 msgstr "페이지에서 무엇을 보셨나요?"
 
@@ -24649,6 +24680,9 @@ msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 �
 
 msgid "What it keeps"
 msgstr "기억하는 것"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "2026년 10월까지 Superset이라는 이름이었던 Paradev에 대한 사용자들의 이야기입니다."
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev는 어떤 플랫폼에서 실행되나요?"

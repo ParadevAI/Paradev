@@ -15956,7 +15956,7 @@ msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
-msgstr "Với Paradev Cloud, các tác nhân lập trình vẫn làm việc sau khi bạn gập laptop."
+msgstr "Với Paradev Cloud, các agent lập trình vẫn làm việc sau khi bạn gập laptop."
 
 msgid "Paradev cloud workspaces"
 msgstr "Không gian làm việc đám mây của Paradev"
@@ -16020,6 +16020,9 @@ msgstr "Hook của Paradev"
 
 msgid "Paradev in-app browser"
 msgstr "Trình duyệt trong ứng dụng Paradev"
+
+msgid "Paradev investor"
+msgstr "Nhà đầu tư của Paradev"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev là ứng dụng máy tính. Nhập email và chúng tôi sẽ gửi liên kết tải để bạn mở trên máy Mac."
@@ -16104,6 +16107,9 @@ msgstr "Ghi chú phát hành Paradev theo từng tuần: tính năng mới, bả
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev dành riêng tên này nên các workspace không nhận được nó. Hãy xóa và thêm giá trị với tên khác."
+
+msgid "Paradev reviews"
+msgstr "Đánh giá về Paradev"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev chạy cục bộ trên máy của lập trình viên. Chúng tôi không lưu code hay hội thoại AI của bạn, và Paradev đã hoàn tất kiểm toán SOC 2 Type II với một đơn vị kiểm toán độc lập. Hãy yêu cầu báo cáo và xem tài liệu bảo mật tại {trustHost}."
@@ -18696,6 +18702,10 @@ msgstr "Người review"
 msgid "Reviews"
 msgstr "Review"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Đánh giá"
+
 msgid "Reviews: {label}"
 msgstr "Review: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "Đang chạy tự động hóa"
 
 msgid "Running bun test…"
 msgstr "Đang chạy bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "Chạy song song các agent lập trình"
 
 msgid "Running now"
 msgstr "Đang chạy ngay"
@@ -21543,6 +21556,9 @@ msgstr "Chuyển workspace"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Chuyển sang {nextPlanName} vào {0}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "Chuyển sang Paradev từ công cụ khác"
+
 msgid "Switching…"
 msgstr "Đang chuyển đổi…"
 
@@ -22340,6 +22356,9 @@ msgstr "Nhóm dung lượng được đặt lại mỗi tháng."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "Kho lưu trữ chính phải là một trong các kho lưu trữ của môi trường"
+
+msgid "The product and the team"
+msgstr "Sản phẩm và đội ngũ"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "Checkout của dự án như hiện có: tệp và nhánh được dùng chung"
@@ -24154,6 +24173,12 @@ msgstr "Dùng gói ChatGPT của bạn. Bạn chỉ cần phê duyệt một mã
 msgid "Uses your plan's limits."
 msgstr "Sử dụng giới hạn của gói của bạn."
 
+msgid "Using Paradev every day"
+msgstr "Dùng Paradev mỗi ngày"
+
+msgid "Using the mobile app"
+msgstr "Dùng ứng dụng di động"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId không khớp với dự án của workspace"
 
@@ -24457,6 +24482,9 @@ msgstr "Chúng tôi xây dựng công khai, để bạn thấy cách chúng tôi
 msgid "We check it with the provider before we save it."
 msgstr "Chúng tôi kiểm tra với nhà cung cấp trước khi lưu."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Chúng tôi đã chọn các trích dẫn này. Bài đăng trên X có liên kết đến bản gốc, và “…” đánh dấu phần chúng tôi đã lược bỏ. Nhà đầu tư của Paradev được ghi rõ."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Không thể xác nhận gói đăng ký AWS Marketplace của bạn"
 
@@ -24602,6 +24630,9 @@ msgstr "Các nhà phát triển nói gì về Paradev"
 msgid "What comes with you"
 msgstr "Những gì mang theo được"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Lập trình viên nói gì về Paradev (trước đây là Superset): chuyển từ công cụ khác, sử dụng hằng ngày, chạy song song các agent lập trình và ứng dụng di động."
+
 msgid "What did you see on the page?"
 msgstr "Bạn đã thấy gì trên trang này?"
 
@@ -24649,6 +24680,9 @@ msgstr "Nó dùng để làm gì và cách làm việc. Nó tuân theo điều n
 
 msgid "What it keeps"
 msgstr "Những gì nó ghi nhớ"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Mọi người nói gì về Paradev, sản phẩm có tên Superset cho đến tháng 10 năm 2026."
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev chạy trên những nền tảng nào?"

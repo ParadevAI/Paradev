@@ -16021,6 +16021,9 @@ msgstr "Hook Paradev"
 msgid "Paradev in-app browser"
 msgstr "Browser dalam aplikasi Paradev"
 
+msgid "Paradev investor"
+msgstr "Investor Paradev"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev adalah aplikasi desktop. Masukkan email Anda dan kami akan mengirim tautan unduhan untuk dibuka di Mac Anda."
 
@@ -16104,6 +16107,9 @@ msgstr "Catatan rilis Paradev, minggu demi minggu: fitur baru, perbaikan, dan pe
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev mencadangkan nama ini, jadi workspace tidak menerimanya. Hapus lalu tambahkan nilainya dengan nama lain."
+
+msgid "Paradev reviews"
+msgstr "Ulasan Paradev"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev berjalan lokal di mesin developer Anda. Kami tidak menyimpan kode atau percakapan AI Anda, dan Paradev telah menyelesaikan audit SOC 2 Type II dengan auditor independen. Minta laporannya dan tinjau dokumentasi keamanan kami di {trustHost}."
@@ -18696,6 +18702,10 @@ msgstr "Reviewer"
 msgid "Reviews"
 msgstr "Review"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Ulasan"
+
 msgid "Reviews: {label}"
 msgstr "Review: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "Sedang menjalankan otomatisasi"
 
 msgid "Running bun test…"
 msgstr "Menjalankan bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "Menjalankan agen coding secara paralel"
 
 msgid "Running now"
 msgstr "Berjalan sekarang"
@@ -21543,6 +21556,9 @@ msgstr "Ganti workspace"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Beralih ke {nextPlanName} pada {0}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "Beralih ke Paradev dari alat lain"
+
 msgid "Switching…"
 msgstr "Beralih…"
 
@@ -22340,6 +22356,9 @@ msgstr "Kumpulan direset setiap bulan."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "Repositori utama harus salah satu repositori lingkungan"
+
+msgid "The product and the team"
+msgstr "Produk dan tim"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "Checkout proyek apa adanya: file dan branch dibagikan"
@@ -24154,6 +24173,12 @@ msgstr "Menggunakan paket ChatGPT Anda. Anda menyetujui kode singkat."
 msgid "Uses your plan's limits."
 msgstr "Menggunakan batas paket Anda."
 
+msgid "Using Paradev every day"
+msgstr "Memakai Paradev setiap hari"
+
+msgid "Using the mobile app"
+msgstr "Memakai aplikasi seluler"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId tidak cocok dengan proyek workspace"
 
@@ -24457,6 +24482,9 @@ msgstr "Kami membangun secara terbuka, jadi Anda bisa melihat cara kami bekerja 
 msgid "We check it with the provider before we save it."
 msgstr "Kami memeriksanya ke penyedia sebelum menyimpannya."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Kami memilih kutipan ini. Posting dari X tertaut ke aslinya, dan “…” menandai teks yang kami hilangkan. Investor Paradev diberi label."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Kami tidak dapat mengonfirmasi langganan AWS Marketplace Anda"
 
@@ -24602,6 +24630,9 @@ msgstr "Apa kata builder tentang Paradev"
 msgid "What comes with you"
 msgstr "Yang ikut pindah"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Kata developer tentang Paradev (sebelumnya Superset): beralih dari alat lain, pemakaian harian, menjalankan agen coding secara paralel, dan aplikasi seluler."
+
 msgid "What did you see on the page?"
 msgstr "Apa yang Anda lihat di halaman ini?"
 
@@ -24649,6 +24680,9 @@ msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
 msgid "What it keeps"
 msgstr "Yang diingatnya"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Kata orang tentang Paradev, yang bernama Superset hingga Oktober 2026."
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev berjalan di platform apa saja?"

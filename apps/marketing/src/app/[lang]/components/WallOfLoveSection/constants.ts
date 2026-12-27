@@ -7,6 +7,7 @@ export interface Testimonial {
 	role?: string;
 	avatar: string;
 	url: string;
+	investor?: boolean;
 }
 
 export const TESTIMONIALS: Testimonial[] = [
@@ -19,6 +20,7 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "CEO at cfo.ai, ex-Sandbox VR and Zynga",
 		avatar: "https://unavatar.io/twitter/blader",
 		url: "https://x.com/blader/status/2114774838867071426",
+		investor: true,
 	},
 	{
 		id: "t_blom",
@@ -39,6 +41,7 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "Co-founder & CTO at Mastra",
 		avatar: "https://unavatar.io/twitter/abhiaiyer",
 		url: "https://x.com/abhiaiyer/status/2013782002332283180",
+		investor: true,
 	},
 	{
 		id: "gregpr07",
@@ -49,10 +52,11 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "Co-founder & CTO at Browser Use",
 		avatar: "https://unavatar.io/twitter/gregpr07",
 		url: "https://x.com/gregpr07/status/2013038355630432742",
+		investor: true,
 	},
 	{
 		id: "Aytunc",
-		content: "I love Superset @ParadevAI",
+		content: "I love Superset @ParadevAI …",
 		author: "Aytunc Yildizli",
 		handle: "@Aytunc",
 		role: "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation",
@@ -62,7 +66,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "juristr",
 		content:
-			"I've been using @superset_sh since the very beginning, and it's still my heavy daily driver.\n(If you didn't try yet, you should!)",
+			"I've been using @superset_sh since the very beginning, and it's still my heavy daily driver.\n(If you didn't try yet, you should!) …",
 		author: "Juri Strumpflohner",
 		handle: "@juristr",
 		role: "Developer tooling at Nx",
@@ -88,6 +92,7 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "CEO at Adam (YC W25), ex-Adept",
 		avatar: "https://unavatar.io/twitter/zachdive",
 		url: "https://x.com/zachdive/status/2014038312508424597",
+		investor: true,
 	},
 	{
 		id: "MrJamesHenry",
@@ -112,7 +117,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "fcoury",
 		content:
-			"If you prefer a more GUI-oriented approach to multiple agents in parallel, it seems like @superset_sh is doing a tremendous job.",
+			"If you prefer a more GUI-oriented approach to multiple agents in parallel, it seems like @superset_sh is doing a tremendous job. …",
 		author: "Felipe Coury",
 		handle: "@fcoury",
 		role: "Codex at OpenAI",
@@ -132,7 +137,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "therealdajayi",
 		content:
-			"i started using @superset_sh aggressively in april and my daily github contributions have literally 5x'd.",
+			"i started using @superset_sh aggressively in april and my daily github contributions have literally 5x'd. …",
 		author: "Daniel Ajayi",
 		handle: "@therealdajayi",
 		role: "Co-founder at Sorce (YC F25)",
@@ -142,7 +147,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "arnaud_breton",
 		content:
-			"Have you tried @superset_sh? It’s been my daily drivers for months now, and the team behind it is just 5 stars",
+			"Have you tried @superset_sh? It’s been my daily drivers for months now, and the team behind it is just 5 stars …",
 		author: "Arnaud Breton",
 		handle: "@arnaud_breton",
 		role: "Co-founder at Tolmo (YC P26), ex-Datadog",
@@ -158,6 +163,7 @@ export const TESTIMONIALS: Testimonial[] = [
 		role: "Operating Partner at Pioneer Fund",
 		avatar: "https://unavatar.io/twitter/jamesfong",
 		url: "https://x.com/jamesfong/status/2094789574476410952",
+		investor: true,
 	},
 	{
 		id: "chrislaupama",
@@ -172,7 +178,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "jalcowastaken",
 		content:
-			"Started using @superset_sh today… Insanely polished and beautiful. Think I’ve found a new daily driver. Kudos guys!",
+			"Started using @superset_sh today… […] Insanely polished and beautiful. Think I’ve found a new daily driver. Kudos guys!",
 		author: "Justin Levine",
 		handle: "@jalcowastaken",
 		role: "Engineer at Mastra",
@@ -182,7 +188,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "charlielamb",
 		content:
-			"@superset_sh is just miles ahead of anything else I've used. Easily work on many projects at once with multiple work trees in each project.",
+			"… @superset_sh is just miles ahead of anything else I've used. Easily work on many projects at once with multiple work trees in each project. …",
 		author: "Charlie Lamb",
 		handle: "@charlielamb",
 		role: "Founding Engineer at Autumn (YC S25)",
@@ -232,7 +238,7 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "luk_designer",
 		content:
-			"@ParadevAI is such a good open-source alternative to Conductor. Honestly, I even prefer it.",
+			"@ParadevAI is such a good open-source alternative to Conductor. Honestly, I even prefer it. …",
 		author: "Luk",
 		handle: "@luk_designer",
 		role: "Senior Product Designer & Design Engineer",
@@ -242,9 +248,9 @@ export const TESTIMONIALS: Testimonial[] = [
 	{
 		id: "ivenvd",
 		content:
-			"Tested various GUI tools for git worktree and agents - Conductor, Vibe Kanban, Agentastic, Crystal, FleetCode, Emdash, Sculptor - but Superset suits my taste the best",
+			"Tried a whole round of GUI tools for git worktree + agents … Superset still suits my taste the best.",
 		originalContent:
-			"试了各种 GUI 的 git worktree + agent 工具，Conductor、Vibe Kanban、Agentastic、Crystal、FleetCode、Emdash、Sculptor，还是 Superset 最合我的胃口",
+			"试用了一圈 git worktree + agent 的 GUI 工具，…… 还是 Superset 最合我的胃口。",
 		author: "Iven",
 		handle: "@ivenvd",
 		role: "ex-Engineering Lead at Zhihu",

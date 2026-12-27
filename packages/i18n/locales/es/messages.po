@@ -16021,6 +16021,9 @@ msgstr "Hooks de Paradev"
 msgid "Paradev in-app browser"
 msgstr "Navegador integrado de Paradev"
 
+msgid "Paradev investor"
+msgstr "Inversor de Paradev"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev es una app de escritorio. Introduce tu correo y te enviaremos un enlace de descarga para abrirlo en tu Mac."
 
@@ -16104,6 +16107,9 @@ msgstr "Notas de versión de Paradev semana a semana: novedades, correcciones y 
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev reserva este nombre, así que los espacios de trabajo no lo reciben. Elimínalo y añade el valor con otro nombre."
+
+msgid "Paradev reviews"
+msgstr "Opiniones sobre Paradev"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev se ejecuta localmente en los equipos de tus desarrolladores. No almacenamos tu código ni tus conversaciones con la IA, y Paradev ha superado una auditoría SOC 2 Type II con un auditor independiente. Solicita el informe y consulta nuestra documentación de seguridad en {trustHost}."
@@ -18696,6 +18702,10 @@ msgstr "Revisores"
 msgid "Reviews"
 msgstr "Revisiones"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Opiniones"
+
 msgid "Reviews: {label}"
 msgstr "Revisiones: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "Ejecutando automatización"
 
 msgid "Running bun test…"
 msgstr "Ejecutando bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "Ejecutar agentes de código en paralelo"
 
 msgid "Running now"
 msgstr "Ejecutando ahora"
@@ -21543,6 +21556,9 @@ msgstr "Cambiar de espacio de trabajo"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Cambia a {nextPlanName} el {0}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "Pasar a Paradev desde otra herramienta"
+
 msgid "Switching…"
 msgstr "Cambiando…"
 
@@ -22340,6 +22356,9 @@ msgstr "El fondo se reinicia cada mes."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "El repositorio principal debe ser uno de los repositorios del entorno"
+
+msgid "The product and the team"
+msgstr "El producto y el equipo"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "El checkout del proyecto tal cual: los archivos y la rama se comparten"
@@ -24154,6 +24173,12 @@ msgstr "Usa tu plan de ChatGPT. Apruebas un código corto."
 msgid "Uses your plan's limits."
 msgstr "Usa los límites de tu plan."
 
+msgid "Using Paradev every day"
+msgstr "Usar Paradev a diario"
+
+msgid "Using the mobile app"
+msgstr "Usar la app móvil"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId no coincide con el proyecto del espacio de trabajo"
 
@@ -24457,6 +24482,9 @@ msgstr "Construimos en público, para que veas cómo trabajamos antes de hablar 
 msgid "We check it with the provider before we save it."
 msgstr "La comprobamos con el proveedor antes de guardarla."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Hemos elegido estas citas. Las publicaciones de X enlazan al original y «…» indica el texto que hemos omitido. Los inversores de Paradev están identificados."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "No pudimos confirmar tu suscripción de AWS Marketplace"
 
@@ -24602,6 +24630,9 @@ msgstr "Lo que dicen los creadores sobre Paradev"
 msgid "What comes with you"
 msgstr "Lo que viene contigo"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Qué dicen los desarrolladores de Paradev (antes Superset): el cambio desde otras herramientas, el uso diario, los agentes de código en paralelo y la app móvil."
+
 msgid "What did you see on the page?"
 msgstr "¿Qué viste en la página?"
 
@@ -24649,6 +24680,9 @@ msgstr "Para qué sirve y cómo trabajar. Lo sigue en todos los chats."
 
 msgid "What it keeps"
 msgstr "Lo que guarda"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Qué dice la gente de Paradev, que se llamaba Superset hasta octubre de 2026."
 
 msgid "What platforms does Paradev run on?"
 msgstr "¿En qué plataformas funciona Paradev?"

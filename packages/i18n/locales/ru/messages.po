@@ -16021,6 +16021,9 @@ msgstr "Хуки Paradev"
 msgid "Paradev in-app browser"
 msgstr "Встроенный браузер Paradev"
 
+msgid "Paradev investor"
+msgstr "Инвестор Paradev"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev — десктопное приложение. Введите email, и мы пришлём ссылку на скачивание, чтобы открыть её на Mac."
 
@@ -16104,6 +16107,9 @@ msgstr "Заметки о релизах Paradev неделя за неделе�
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev резервирует это имя, поэтому рабочие пространства его не получают. Удалите его и добавьте значение под другим именем."
+
+msgid "Paradev reviews"
+msgstr "Отзывы о Paradev"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev работает локально на машинах ваших разработчиков. Мы не храним ваш код и диалоги с AI, а Paradev прошёл аудит SOC 2 Type II у независимого аудитора. Запросите отчёт и посмотрите документацию по безопасности на {trustHost}."
@@ -18696,6 +18702,10 @@ msgstr "Ревьюеры"
 msgid "Reviews"
 msgstr "Ревью"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Отзывы"
+
 msgid "Reviews: {label}"
 msgstr "Ревью: {label}"
 
@@ -18938,6 +18948,9 @@ msgstr "Запуск автоматизации"
 
 msgid "Running bun test…"
 msgstr "Выполняется bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "Параллельный запуск кодинг-агентов"
 
 msgid "Running now"
 msgstr "Запускается"
@@ -21543,6 +21556,9 @@ msgstr "Сменить рабочую область"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Переход на {nextPlanName} {0}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "Переход на Paradev с другого инструмента"
+
 msgid "Switching…"
 msgstr "Переключение…"
 
@@ -22340,6 +22356,9 @@ msgstr "Пул обновляется каждый месяц."
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "Основной репозиторий должен быть одним из репозиториев окружения"
+
+msgid "The product and the team"
+msgstr "Продукт и команда"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "Checkout проекта как есть: файлы и ветка общие"
@@ -24154,6 +24173,12 @@ msgstr "Используется ваш тариф ChatGPT. Вы подтвер�
 msgid "Uses your plan's limits."
 msgstr "Использует лимиты вашего тарифа."
 
+msgid "Using Paradev every day"
+msgstr "Paradev каждый день"
+
+msgid "Using the mobile app"
+msgstr "Мобильное приложение в работе"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId не совпадает с проектом рабочей области"
 
@@ -24457,6 +24482,9 @@ msgstr "Мы строим открыто, чтобы вы видели, как �
 msgid "We check it with the provider before we save it."
 msgstr "Мы проверим его у провайдера перед сохранением."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Мы сами выбрали эти цитаты. Посты из X ведут на оригинал, а «…» обозначает пропущенный текст. Инвесторы Paradev отмечены."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Не удалось подтвердить подписку AWS Marketplace"
 
@@ -24602,6 +24630,9 @@ msgstr "Что разработчики говорят о Paradev"
 msgid "What comes with you"
 msgstr "Что переносится"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Что разработчики говорят о Paradev (ранее Superset): переход с других инструментов, ежедневная работа, параллельный запуск кодинг-агентов и мобильное приложение."
+
 msgid "What did you see on the page?"
 msgstr "Что вы увидели на странице?"
 
@@ -24649,6 +24680,9 @@ msgstr "Для чего он нужен и как работать. Он сле�
 
 msgid "What it keeps"
 msgstr "Что он помнит"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Что говорят о Paradev, который до октября 2026 года назывался Superset."
 
 msgid "What platforms does Paradev run on?"
 msgstr "На каких платформах работает Paradev?"
