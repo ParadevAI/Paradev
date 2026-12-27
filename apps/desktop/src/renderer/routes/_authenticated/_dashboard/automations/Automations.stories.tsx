@@ -230,6 +230,55 @@ export const PreviousRuns: Story = {
 	},
 };
 
+function failSecondPage() {
+	const list = answers["automation.listOrgRuns"];
+	let failed = false;
+	answers["automation.listOrgRuns"] = (input) => {
+		const page = list(input) as { runs: { id: string }[] };
+		if (!(input as { cursor?: string }).cursor)
+			return { runs: page.runs.slice(0, 1), nextCursor: "older" };
+		if (!failed) {
+			failed = true;
+			throw new Error("Connection lost");
+		}
+		return { runs: page.runs.slice(1), nextCursor: null };
+	};
+	return () => {
+		answers["automation.listOrgRuns"] = list;
+	};
+}
+
+export const RunHistoryPageFailed: Story = {
+	args: RunHistory.args,
+	beforeEach: failSecondPage,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Load more" }),
+		);
+		await canvas.findByRole("button", { name: "Try again" });
+		await expect(canvas.getByText("Daily release digest")).toBeVisible();
+	},
+};
+
+export const PreviousRunsPageRetry: Story = {
+	beforeEach: failSecondPage,
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Load more" }),
+		);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await waitFor(() =>
+			expect(
+				canvas.getAllByRole("button", { name: /Daily release digest/ }),
+			).toHaveLength(3),
+		);
+	},
+};
+
 export const Shared: Story = {
 	args: { path: "/automations/team" },
 	play: async ({ canvasElement }) => {

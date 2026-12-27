@@ -273,6 +273,7 @@ function AutomationDetailPage() {
 							onRetry={() => void runsQuery.refetch()}
 							hasMore={runsQuery.hasNextPage}
 							isLoadingMore={runsQuery.isFetchingNextPage}
+							loadMoreFailed={runsQuery.isFetchNextPageError}
 							onLoadMore={() => void runsQuery.fetchNextPage()}
 						/>
 					}
