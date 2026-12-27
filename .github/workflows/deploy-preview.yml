@@ -50,7 +50,7 @@ jobs:
       - name: Set preview database expiration
         id: expiration
         run: |
-          expires_at=$(date -u -d '+7 days' +%Y-%m-%dT%H:%M:%SZ)
+          expires_at=$(date -u -d '+14 days' +%Y-%m-%dT%H:%M:%SZ)
           echo "expires_at=$expires_at" >> "$GITHUB_OUTPUT"
 
       - name: Create Neon branch

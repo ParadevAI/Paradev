@@ -43,7 +43,7 @@ enabling before you dispatch.
 
 ## Preview database lifetime
 
-Each preview deployment sets the Neon database to expire in seven days.
+Each preview deployment sets the Neon database to expire in 14 days.
 Pushing a commit before expiration renews the same database. After expiration,
 the next push creates a fresh database and deploys the preview again. Opening
 the preview does not extend its lifetime. Closing the PR still triggers
