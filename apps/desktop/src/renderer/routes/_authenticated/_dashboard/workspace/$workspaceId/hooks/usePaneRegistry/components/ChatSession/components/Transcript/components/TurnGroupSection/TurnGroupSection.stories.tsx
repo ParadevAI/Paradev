@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { deriveChildrenByParent } from "@superset/chat/core";
 import type { AgentMessage, Item } from "@superset/chat/protocol";
+import { offlineHost } from "renderer/lib/storybook/storyOfflineHost";
 import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../../../providers/TurnFailureActionsProvider";
@@ -23,7 +24,6 @@ import {
 	WIDE_PANE,
 } from "../ToolCallRow/storyChecks";
 import { withNestedItems } from "../ToolCallRow/storyProviders";
-import { offlineHost } from "./components/TurnChangesCard/storyOfflineHost";
 import { TurnGroupSection } from "./TurnGroupSection";
 
 const reply: AgentMessage = {
