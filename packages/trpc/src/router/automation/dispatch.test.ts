@@ -81,6 +81,7 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 		});
 		expect(inserts).toBe(0);
 		expect(reclaimed.set).toEqual({
+			model: "sonnet",
 			hostId: CLOUD_HOST_ID,
 			status: "dispatch_failed",
 			error: "automation has no instructions",

@@ -136,6 +136,7 @@ export async function restartStoppedChat(
 	ctx: SessionContext,
 	session: StoredChatSession,
 	terminalId: string = crypto.randomUUID(),
+	modelId?: string,
 ): Promise<{ sessionId: string; terminalId: string } | null> {
 	const chat = requireChatRuntime(ctx);
 	const { sessionId, harnessSessionId } = session;
@@ -149,6 +150,7 @@ export async function restartStoppedChat(
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	chat.commands.continueSession({
 		sessionId,
+		modelId,
 		cwd: workspace.worktreePath,
 		harnessSessionId,
 		...(session.agentConfigId ? { agentConfigId: session.agentConfigId } : {}),
@@ -261,7 +263,7 @@ async function continueChat(
 			(session.agentConfigId ?? null) === (target.agentConfigId ?? null);
 		return session.closedAt || !sameConfig
 			? null
-			: restartStoppedChat(ctx, session, terminalId);
+			: restartStoppedChat(ctx, session, terminalId, input.modelOnNewSession);
 	}
 	const running = chatContinuationTarget(
 		ctx.db,

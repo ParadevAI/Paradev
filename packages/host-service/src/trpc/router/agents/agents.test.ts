@@ -1264,7 +1264,9 @@ describe("continuationTarget", () => {
 			chatSessionId: "chat-1",
 			occurredAt: Date.now(),
 		});
-		const live = (status: string) => ({ get: () => ({ state: { status } }) });
+		const live = (status: "idle" | "dead") => ({
+			get: () => ({ state: { status, harness: "claude-acp" } }),
+		});
 
 		expect(chatContinuationTarget(db, store, live("idle"), run)).toEqual({
 			terminalId,

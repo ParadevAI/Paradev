@@ -19,6 +19,24 @@ const PROMPT_VERSION_BUCKET_SECONDS = 600;
 /** An automation that targets a Dev lives with its Dev: no automations procedure returns or changes one. */
 export const notDevAutomation = isNull(automations.devAgentId);
 
+export function automationAgentUpdate(input: {
+	agent?: string;
+	model?: string | null;
+}) {
+	if (input.agent === undefined)
+		return input.model === undefined ? {} : { model: input.model };
+	// Compare against the row at write time so a concurrent agent change cannot leave its model behind.
+	return {
+		agent: input.agent,
+		model:
+			input.model !== undefined
+				? input.model
+				: sql<
+						string | null
+					>`case when ${automations.agent} = ${input.agent} then ${automations.model} else null end`,
+	};
+}
+
 export function computePromptHash(prompt: string): string {
 	return createHash("sha256").update(prompt).digest("hex");
 }

@@ -524,7 +524,7 @@ async function recordUndispatched(
 	const [row] = retry
 		? await db
 				.update(automationRuns)
-				.set({ hostId, status, error, errorCode })
+				.set({ hostId, status, error, errorCode, model: automation.model })
 				.where(retryableRunOf(automation, cause))
 				.returning({ id: automationRuns.id })
 		: await db
@@ -533,6 +533,7 @@ async function recordUndispatched(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status,

@@ -98,7 +98,8 @@ async function startAgentSession(
 				{ agent: args.agent },
 			);
 		} catch (err) {
-			if (!isMissingProcedure(err, "sessions.capabilities")) throw err;
+			if (args.chat && !isMissingProcedure(err, "sessions.capabilities"))
+				throw err;
 		}
 	}
 	// Older hosts can restart a missing session only on the agent default.

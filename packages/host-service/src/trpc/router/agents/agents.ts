@@ -1,4 +1,9 @@
-import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
+import {
+	acpStartModes,
+	presetForAcpHarness,
+	sessionSelections,
+} from "@superset/chat/core";
+import type { SessionState } from "@superset/chat/protocol";
 import { attachedFilesBlock } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
@@ -620,7 +625,7 @@ export function continuationTarget(
 export function chatContinuationTarget(
 	db: HostDb,
 	store: Pick<TerminalAgentStore, "getChat">,
-	live: { get(sessionId: string): { state: { status: string } } | null },
+	live: { get(sessionId: string): { state: SessionState } | null },
 	input: AgentRunInput,
 ): { terminalId: string; chatSessionId: string; label: string } | null {
 	const config = continuationConfig(db, input);
@@ -634,6 +639,11 @@ export function chatContinuationTarget(
 	}
 	const session = live.get(chatSessionId);
 	if (!session || session.state.status === "dead") return null;
+	if (
+		input.modelOnNewSession &&
+		sessionSelections(session.state).modelId !== input.modelOnNewSession
+	)
+		return null;
 	if (!bindingRunsConfig(db, binding, config)) return null;
 
 	return { terminalId, chatSessionId, label: config.label };
@@ -812,12 +822,12 @@ export async function continueAgent(
 	const terminalId = input.continueTerminalId;
 	if (!terminalId) return null;
 	// `runtime.chat()` opens chat.db on first use, so only a chat asks for it.
-	const chat = ctx.terminalAgentStore.hasChat(terminalId)
-		? ctx.runtime.chat?.()
-		: undefined;
+	const isChat = ctx.terminalAgentStore.hasChat(terminalId);
+	const chat = isChat ? ctx.runtime.chat?.() : undefined;
 	const chatTarget = chat
 		? chatContinuationTarget(ctx.db, ctx.terminalAgentStore, chat.live, input)
 		: null;
+	if (isChat && input.modelOnNewSession && !chatTarget) return null;
 	const target =
 		chatTarget ?? continuationTarget(ctx.db, ctx.terminalAgentStore, input);
 	if (!target) return null;

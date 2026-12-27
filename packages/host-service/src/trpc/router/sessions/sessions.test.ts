@@ -28,11 +28,13 @@ let launches: HarnessFactoryOptions[];
 let harnesses: FakeHarness[];
 let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
+let reportedModel: string | undefined;
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
 
 beforeEach(() => {
 	startDead = false;
+	reportedModel = undefined;
 	launches = [];
 	harnesses = [];
 	script = { turns: [[], []] };
@@ -91,6 +93,7 @@ beforeEach(() => {
 								kind: "session",
 								session: {
 									status: startDead ? "dead" : "idle",
+									modelId: reportedModel,
 									harnessSessionId:
 										options.resume?.harnessSessionId ??
 										`native-${options.sessionId}`,
@@ -130,6 +133,7 @@ describe("sessions router", () => {
 			modelOnNewSession: "claude-sonnet-4-6",
 			prompt: "",
 		};
+		reportedModel = input.modelOnNewSession;
 		const created = await caller.create({
 			...input,
 			continueSessionId: "missing",
@@ -144,6 +148,41 @@ describe("sessions router", () => {
 			continueSessionId: created.sessionId,
 		});
 		expect(continued.sessionId).toBe(created.sessionId);
+	});
+
+	test("starts a new chat if the running conversation has a different model", async () => {
+		reportedModel = "other-model";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			modelOnNewSession: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
+	});
+
+	test("restarts a stopped conversation with the pinned model", async () => {
+		reportedModel = "other-model";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		await runtime.live.dispose(first.sessionId);
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			modelOnNewSession: "sonnet",
+		});
+		expect(next.sessionId).toBe(first.sessionId);
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
 	});
 
 	test("continues the same conversation for a second config of the provider", async () => {

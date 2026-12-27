@@ -169,6 +169,24 @@ describe("launchAgentSession", () => {
 		});
 	});
 
+	test("starts a pinned terminal even if the capability probe fails", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": new Error("unavailable"),
+			"agents.run": terminalRun,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: false,
+			previous: {
+				model: "opus",
+				chatSessionId: null,
+				terminalSessionId: "term",
+			},
+		});
+		expect(calls.at(-1)?.input).toEqual({ ...base, model: "opus" });
+	});
+
 	test("opens a chat through sessions.create when the host can chat", async () => {
 		const { host, calls } = fakeHost({
 			"sessions.capabilities": { supported: true },

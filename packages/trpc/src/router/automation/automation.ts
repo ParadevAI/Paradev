@@ -70,6 +70,7 @@ import {
 import { dispatchAutomation } from "./dispatch";
 import {
 	assertNotArchived,
+	automationAgentUpdate,
 	automationBaseColumns,
 	automationNotFound,
 	getAutomationForUser,
@@ -761,13 +762,7 @@ export const automationRouter = {
 					.update(automations)
 					.set({
 						name: input.name ?? existing.name,
-						agent: input.agent ?? existing.agent,
-						model:
-							input.model === undefined &&
-							input.agent !== undefined &&
-							input.agent !== existing.agent
-								? null
-								: input.model,
+						...automationAgentUpdate(input),
 						...target,
 						...(input.machineSize !== undefined
 							? { machineSize: input.machineSize }
@@ -783,10 +778,19 @@ export const automationRouter = {
 							: {}),
 						prompt: input.prompt ?? existing.prompt,
 					})
-					.where(eq(automations.id, input.id))
+					.where(
+						and(
+							eq(automations.id, input.id),
+							input.model && input.agent === undefined
+								? eq(automations.agent, existing.agent)
+								: undefined,
+						),
+					)
 					.returning();
 
 				if (!row) {
+					if (input.model && input.agent === undefined)
+						throw new TRPCError({ code: "CONFLICT" });
 					throw userError({
 						code: "NOT_FOUND",
 						message: "Automation not found",
