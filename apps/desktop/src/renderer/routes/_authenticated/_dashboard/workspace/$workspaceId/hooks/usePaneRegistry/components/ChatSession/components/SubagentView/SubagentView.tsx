@@ -17,12 +17,6 @@ import { useNestedItems } from "../Transcript/providers/NestedItemsProvider";
 
 const RESUME_FOLLOW_PX = 24;
 
-const QUEUED_PENDING = {
-	failed: false,
-	onRetry: () => {},
-	onDiscard: () => {},
-};
-
 export function SubagentView({
 	itemId,
 	queued = [],
@@ -90,7 +84,7 @@ export function SubagentView({
 										content: entry.content,
 									}}
 									key={entry.id}
-									pending={QUEUED_PENDING}
+									pending
 									sender={t({ message: "Queued" })}
 								/>
 							))}

@@ -30,7 +30,7 @@ defaults:
     shell: bash
 
 env:
-  VERCEL_CLI_VERSION: 50.31.0
+  VERCEL_CLI_VERSION: 65.4.0
 
 jobs:
   deploy-staging:
@@ -278,6 +278,9 @@ jobs:
           REALTIME_NUDGE_SECRET: ${{ secrets.REALTIME_NUDGE_SECRET }}
           VERCEL_SANDBOX_TOKEN: ${{ secrets.VERCEL_SANDBOX_TOKEN }}
           VERCEL_SANDBOX_TEAM_ID: ${{ secrets.VERCEL_SANDBOX_TEAM_ID }}
+          CHATS_BOX_IMAGE: ${{ secrets.CHATS_BOX_IMAGE }}
+          CHATS_BOX_PRIVATE_KEY: ${{ secrets.CHATS_BOX_PRIVATE_KEY }}
+          CHATS_BOX_PUBLIC_KEY: ${{ secrets.CHATS_BOX_PUBLIC_KEY }}
           VERCEL_SANDBOX_PROJECT_ID: ${{ secrets.VERCEL_SANDBOX_PROJECT_ID }}
           AUTUMN_SECRET_KEY: ${{ secrets.AUTUMN_SECRET_KEY }}
           AUTUMN_WEBHOOK_SECRET: ${{ secrets.AUTUMN_WEBHOOK_SECRET }}
@@ -294,8 +297,10 @@ jobs:
           vercel pull --yes --environment=production --token=$VERCEL_TOKEN
           jq -e --arg project "$VERCEL_PROJECT_ID" --arg org "$VERCEL_ORG_ID" \
             '.projectId == $project and .orgId == $org' .vercel/project.json > /dev/null
+          jq 'del(.schedules)' apps/api/vercel.json > "$RUNNER_TEMP/vercel.json"
+          mv "$RUNNER_TEMP/vercel.json" apps/api/vercel.json
           vercel build --prod --token=$VERCEL_TOKEN
-          jq -e '(.crons // []) | length == 0' .vercel/output/config.json > /dev/null
+          jq -e '((.crons // []) | length == 0) and ((.schedules // {}) | length == 0)' .vercel/output/config.json > /dev/null
           vercel deploy --prod --skip-domain --prebuilt --archive=tgz --token=$VERCEL_TOKEN \
             --env DATABASE_URL=$DATABASE_URL \
             --env DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED \
@@ -390,6 +395,9 @@ jobs:
             --env REALTIME_NUDGE_SECRET=$REALTIME_NUDGE_SECRET \
             --env VERCEL_SANDBOX_TOKEN=$VERCEL_SANDBOX_TOKEN \
             --env VERCEL_SANDBOX_TEAM_ID=$VERCEL_SANDBOX_TEAM_ID \
+            --env CHATS_BOX_IMAGE="$CHATS_BOX_IMAGE" \
+            --env CHATS_BOX_PRIVATE_KEY="$CHATS_BOX_PRIVATE_KEY" \
+            --env CHATS_BOX_PUBLIC_KEY="$CHATS_BOX_PUBLIC_KEY" \
             --env VERCEL_SANDBOX_PROJECT_ID=$VERCEL_SANDBOX_PROJECT_ID \
             --env AUTUMN_SECRET_KEY=$AUTUMN_SECRET_KEY \
             --env AUTUMN_WEBHOOK_SECRET=$AUTUMN_WEBHOOK_SECRET \

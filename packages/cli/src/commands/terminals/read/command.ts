@@ -1,9 +1,11 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { boolean, number, string } from "@superset/cli-framework";
+import { terminalsRead } from "@superset/tools/operations/terminals/read";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	description: "Read a terminal's current screen back as text",
+	description:
+		"Read a terminal's current screen back as text; for a chat agent, its recent messages",
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc(
@@ -11,34 +13,21 @@ export default command({
 		),
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to read"),
-		maxLines: number().int().desc("Cap returned rows from the bottom"),
+		maxLines: number().int().min(1).desc("Cap returned rows from the bottom"),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const { target } = await resolveWorkspaceTarget(
-			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: options.host ?? undefined,
-				local: options.local ?? undefined,
-			},
-			options.workspace,
-		);
-
-		const result = await target.client.terminal.snapshot.query({
-			terminalId: options.terminal,
-			workspaceId: options.workspace,
-			maxLines: options.maxLines ?? undefined,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		return {
-			data: result,
-			message: result.text,
-		};
+		return runOperation(
+			terminalsRead,
+			{
+				workspaceId: options.workspace,
+				terminalId: options.terminal,
+				maxLines: options.maxLines ?? undefined,
+			},
+			tools,
+		);
 	},
 });

@@ -64,23 +64,33 @@ interface FsWriteOutcome {
 }
 
 export interface SendAttachmentsDeps {
-	createUpload(input: {
-		name: string;
-		contentType: string;
-		sizeBytes: number;
-	}): Promise<{ fileId: string; upload: AttachmentUploadTarget }>;
-	putObject(target: AttachmentUploadTarget, file: File): Promise<Response>;
+	createUpload(
+		input: {
+			name: string;
+			contentType: string;
+			sizeBytes: number;
+		},
+		signal?: AbortSignal,
+	): Promise<{ fileId: string; upload: AttachmentUploadTarget }>;
+	putObject(
+		target: AttachmentUploadTarget,
+		file: File,
+		signal?: AbortSignal,
+	): Promise<Response>;
 	/** A box can fetch only the files attached to it. */
 	attachFiles(input: { id: string; fileIds: string[] }): Promise<unknown>;
 	materialize(input: {
 		workspaceId: string;
 		fileIds: string[];
 	}): Promise<{ paths: string[] }>;
-	hostUpload(input: {
-		data: { kind: "base64"; data: string };
-		mediaType: string;
-		originalFilename: string;
-	}): Promise<{ attachmentId: string; mediaType: string; sizeBytes: number }>;
+	hostUpload(
+		input: {
+			data: { kind: "base64"; data: string };
+			mediaType: string;
+			originalFilename: string;
+		},
+		signal?: AbortSignal,
+	): Promise<{ attachmentId: string; mediaType: string; sizeBytes: number }>;
 	worktreePath(workspaceId: string): Promise<string>;
 	createDirectory(input: {
 		workspaceId: string;
@@ -134,6 +144,10 @@ export function fitsInline(file: File): boolean {
 	return file.size <= MAX_INLINE_ATTACHMENT_BYTES;
 }
 
+export function partCap(route: AttachmentRoute): number {
+	return route === "cloud" ? MAX_ATTACHMENT_BYTES : MAX_INLINE_ATTACHMENT_BYTES;
+}
+
 /**
  * A host takes the bytes in one request body, so its cap is the transport's.
  * `sized` is the files whose size counts; the same-machine route copies a
@@ -176,25 +190,31 @@ export function assertWithinLimits(
 	}
 }
 
+async function putInStorage(
+	deps: SendAttachmentsDeps,
+	file: File,
+	index: number,
+	signal?: AbortSignal,
+): Promise<string> {
+	const name = nameOf(file, index);
+	const { fileId, upload } = await deps.createUpload(
+		{ name, contentType: typeOf(file), sizeBytes: file.size },
+		signal,
+	);
+	const response = await deps.putObject(upload, file, signal);
+	if (!response.ok) {
+		throw new Error(`Upload failed for ${name} (${response.status})`);
+	}
+	return fileId;
+}
+
 async function uploadToStorage(
 	deps: SendAttachmentsDeps,
 	workspaceId: string,
 	files: File[],
 ): Promise<string[]> {
 	const fileIds = await Promise.all(
-		files.map(async (file, index) => {
-			const name = nameOf(file, index);
-			const { fileId, upload } = await deps.createUpload({
-				name,
-				contentType: typeOf(file),
-				sizeBytes: file.size,
-			});
-			const response = await deps.putObject(upload, file);
-			if (!response.ok) {
-				throw new Error(`Upload failed for ${name} (${response.status})`);
-			}
-			return fileId;
-		}),
+		files.map((file, index) => putInStorage(deps, file, index)),
 	);
 	await deps.attachFiles({ id: workspaceId, fileIds });
 	return fileIds;
@@ -306,55 +326,75 @@ async function writeIntoRemoteWorktree(
 }
 
 /**
+ * One file's part, with its bytes where `route` keeps them. A cloud part is
+ * not anchored to the box yet, so storage reclaims it unless a send anchors it.
+ */
+export async function uploadAttachmentPart(options: {
+	deps: SendAttachmentsDeps;
+	route: AttachmentRoute;
+	file: File;
+	index: number;
+	signal?: AbortSignal;
+}): Promise<AttachmentPart> {
+	const { deps, route, file, index, signal } = options;
+	const name = nameOf(file, index);
+	if (route === "cloud") {
+		return {
+			type: "attachment",
+			fileId: await putInStorage(deps, file, index, signal),
+			name,
+			mimeType: typeOf(file),
+			sizeBytes: file.size,
+		};
+	}
+	const record = await deps.hostUpload(
+		{
+			data: { kind: "base64", data: await fileToBase64(file) },
+			mediaType: typeOf(file),
+			originalFilename: name,
+		},
+		signal,
+	);
+	return {
+		type: "attachment",
+		attachmentId: record.attachmentId,
+		name,
+		mimeType: record.mediaType,
+		sizeBytes: record.sizeBytes,
+	};
+}
+
+/**
  * The parts a chat message carries for `files`, one identity each, chosen by
  * where the workspace lives: a cloud part is a `fileId` in storage, which
  * renders without the box; a host part is an `attachmentId` in that host's
- * store, and its bytes never leave the host.
+ * store, and its bytes never leave the host. `uploaded` gives the upload a
+ * file started when it was attached, so the send does not wait for it again.
  */
 export async function sendAttachments(options: {
 	deps: SendAttachmentsDeps;
 	route: AttachmentRoute;
 	workspaceId: string;
 	files: File[];
+	uploaded?: (file: File) => Promise<AttachmentPart> | undefined;
 	onSent?: (part: AttachmentPart, file: File) => void;
 }): Promise<AttachmentPart[]> {
 	const { deps, route, workspaceId, files } = options;
 	if (files.length === 0) return [];
-	assertWithinLimits(
-		files,
-		route === "cloud" ? MAX_ATTACHMENT_BYTES : MAX_INLINE_ATTACHMENT_BYTES,
-	);
+	assertWithinLimits(files, partCap(route));
 
-	const parts: AttachmentPart[] =
-		route === "cloud"
-			? (await uploadToStorage(deps, workspaceId, files)).map(
-					(fileId, index) => {
-						const file = files[index] as File;
-						return {
-							type: "attachment",
-							fileId,
-							name: nameOf(file, index),
-							mimeType: typeOf(file),
-							sizeBytes: file.size,
-						};
-					},
-				)
-			: await Promise.all(
-					files.map(async (file, index) => {
-						const record = await deps.hostUpload({
-							data: { kind: "base64", data: await fileToBase64(file) },
-							mediaType: typeOf(file),
-							originalFilename: nameOf(file, index),
-						});
-						return {
-							type: "attachment" as const,
-							attachmentId: record.attachmentId,
-							name: nameOf(file, index),
-							mimeType: record.mediaType,
-							sizeBytes: record.sizeBytes,
-						};
-					}),
-				);
+	const parts = await Promise.all(
+		files.map((file, index) => {
+			const upload = () => uploadAttachmentPart({ deps, route, file, index });
+			return options.uploaded?.(file)?.catch(upload) ?? upload();
+		}),
+	);
+	if (route === "cloud") {
+		await deps.attachFiles({
+			id: workspaceId,
+			fileIds: parts.flatMap((part) => (part.fileId ? [part.fileId] : [])),
+		});
+	}
 	for (const [index, part] of parts.entries()) {
 		options.onSent?.(part, files[index] as File);
 	}

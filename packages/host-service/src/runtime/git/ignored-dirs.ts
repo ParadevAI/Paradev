@@ -11,6 +11,25 @@ const MAX_IGNORED_DIRS = 200;
 const TIMEOUT_MS = 3_000;
 const MAX_BUFFER_BYTES = 10 * 1024 * 1024;
 
+/** Why git failed, without the command line: it holds the workspace's paths. */
+export function failureReason(error: unknown, timeoutMs: number): string {
+	const fields = (error ?? {}) as {
+		code?: unknown;
+		signal?: unknown;
+		killed?: unknown;
+		stderr?: unknown;
+	};
+	if (fields.killed === true) return `timed out after ${timeoutMs}ms`;
+	if (typeof fields.signal === "string") return `killed by ${fields.signal}`;
+	const stderr = String(fields.stderr ?? "")
+		.trim()
+		.split("\n")[0];
+	if (typeof fields.code === "number") {
+		return stderr ? `exit ${fields.code}: ${stderr}` : `exit ${fields.code}`;
+	}
+	return typeof fields.code === "string" ? fields.code : "unknown error";
+}
+
 /**
  * Worktree-relative directories that git ignores entirely, straight from
  * `git ls-files --others --ignored --exclude-standard --directory`. Asking
@@ -25,38 +44,36 @@ const MAX_BUFFER_BYTES = 10 * 1024 * 1024;
  *
  * `under` limits the listing to those root-relative dirs, matched literally.
  *
- * Returns [] for non-git roots, timeouts, and every other failure — callers
- * degrade to the static ignore list, never block on this.
+ * Rejects for a non-git root, a timeout, and every other failure: an empty
+ * answer would tell the watcher that nothing is ignored any more.
  */
 export async function listGitIgnoredDirs(
 	rootPath: string,
 	under?: readonly string[],
 ): Promise<string[]> {
-	try {
-		const { stdout } = await execFileAsync(
-			resolveCommand("git"),
-			[
-				"--literal-pathspecs",
-				"-C",
-				rootPath,
-				"ls-files",
-				"--others",
-				"--ignored",
-				"--exclude-standard",
-				"--directory",
-				"-z",
-				...(under ? ["--", ...under] : []),
-			],
-			{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
-		);
-		const dirs: string[] = [];
-		for (const entry of stdout.split("\0")) {
-			if (!entry.endsWith("/")) continue;
-			dirs.push(entry.slice(0, -1));
-			if (dirs.length >= MAX_IGNORED_DIRS) break;
-		}
-		return dirs;
-	} catch {
-		return [];
+	const { stdout } = await execFileAsync(
+		resolveCommand("git"),
+		[
+			"--literal-pathspecs",
+			"-C",
+			rootPath,
+			"ls-files",
+			"--others",
+			"--ignored",
+			"--exclude-standard",
+			"--directory",
+			"-z",
+			...(under ? ["--", ...under] : []),
+		],
+		{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
+	).catch((error: unknown) => {
+		throw new Error(`git ls-files failed: ${failureReason(error, TIMEOUT_MS)}`);
+	});
+	const dirs: string[] = [];
+	for (const entry of stdout.split("\0")) {
+		if (!entry.endsWith("/")) continue;
+		dirs.push(entry.slice(0, -1));
+		if (dirs.length >= MAX_IGNORED_DIRS) break;
 	}
+	return dirs;
 }

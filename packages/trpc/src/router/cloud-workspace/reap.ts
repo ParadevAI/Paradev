@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { logControl } from "../../lib/control-log";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import {
-	deleteSandbox,
 	describeSandbox,
 	rerunBoxStartHook,
 	runBoxArchiveHook,
@@ -12,19 +11,19 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { publishCloudWorkspaceJob } from "./jobs";
-import { queueSettleWorkspace, settleWorkspaceNow } from "./meter";
-import { recordBootEnd, recordBoxStopped } from "./sandbox-sleep";
+import { queueSettleWorkspace } from "./meter";
+import { recordBoxStopped } from "./sandbox-sleep";
 
 /** How long an archived workspace keeps its box running, so an undo finds it live. */
 export const ARCHIVE_STOP_DELAY_SECONDS = 60;
-/** How long an archived workspace keeps its stopped box for an unarchive to resume. */
+/** How long an archived workspace keeps its stopped box and drive for an unarchive. */
 export const ARCHIVE_GRACE_SECONDS = 7 * 24 * 60 * 60;
 
 export interface ReapArchivedCloudWorkspaceInput {
 	cloudWorkspaceId: string;
 	/** The archive this reap belongs to; a later archive queues its own. */
 	archivedAt: string;
-	stage: "stop" | "delete";
+	stage: "stop";
 }
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
@@ -83,26 +82,10 @@ async function runArchiveHook(
 
 export async function reapArchivedCloudWorkspace(
 	input: ReapArchivedCloudWorkspaceInput,
-): Promise<"stopped" | "reaped" | "skipped"> {
+): Promise<"stopped" | "skipped"> {
 	const row = await findRow(input.cloudWorkspaceId);
 	if (!isStillArchived(row, input)) {
 		return "skipped";
-	}
-	if (input.stage === "delete") {
-		await recordBootEnd(
-			{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
-			{ sessionId: null, reason: "archived" },
-		);
-		await settleWorkspaceNow(row.id).catch((error) =>
-			console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
-		);
-		await deleteSandbox(row.providerSandboxId);
-		await reapWorkspaceFiles(row.id);
-		logControl("archive.deleted", {
-			cloudWorkspaceId: row.id,
-			organizationId: row.organizationId,
-		});
-		return "reaped";
 	}
 	if (!(await runArchiveHook(row, input))) return "skipped";
 	const stopped = await stopSandbox(row.providerSandboxId);
@@ -111,6 +94,7 @@ export async function reapArchivedCloudWorkspace(
 		{
 			sessionId: stopped.sessionId ?? row.sandboxSessionId,
 			reason: "archived",
+			box: row.providerSandboxId,
 		},
 	);
 	await queueSettleWorkspace(row.id);
@@ -148,23 +132,9 @@ function queueReapStage(
 	});
 }
 
-/** Queues the delete stage again, due when the archive's grace period ends. */
-export function requeueReapDelete(
-	input: Omit<ReapArchivedCloudWorkspaceInput, "stage">,
-	now = Date.now(),
-): Promise<void> {
-	const graceEndsAt =
-		new Date(input.archivedAt).getTime() + ARCHIVE_GRACE_SECONDS * 1000;
-	return queueReapStage(
-		{ ...input, stage: "delete" },
-		Math.max(0, Math.ceil((graceEndsAt - now) / 1000)),
-	);
-}
-
 /**
- * Stops the box after a short delay, and deletes it once the grace period is over.
- * Throws only when the delete could not be queued; a stop that could not be
- * queued happens now instead.
+ * Stops the box after a short delay; a stop that could not be queued happens
+ * now instead. The cleanup job deletes the box once the grace period is over.
  */
 export async function queueReap(
 	input: Omit<ReapArchivedCloudWorkspaceInput, "stage">,
@@ -174,7 +144,6 @@ export async function queueReap(
 		sandboxSessionId: string | null;
 	},
 ): Promise<void> {
-	await queueReapStage({ ...input, stage: "delete" }, ARCHIVE_GRACE_SECONDS);
 	await queueReapStage(
 		{ ...input, stage: "stop" },
 		ARCHIVE_STOP_DELAY_SECONDS,
@@ -192,6 +161,7 @@ export async function queueReap(
 			{
 				sessionId: stopped.sessionId ?? box.sandboxSessionId,
 				reason: "archived",
+				box: box.providerSandboxId,
 			},
 		);
 	});

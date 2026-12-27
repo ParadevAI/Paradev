@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
@@ -147,7 +148,8 @@ export function PullRequestsTopBar({
 								})}
 								className="flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground disabled:hover:text-muted-foreground"
 							>
-								<LuRefreshCw
+								<SpinningIcon
+									icon={LuRefreshCw}
 									className={cn(
 										"size-3.5",
 										isRefreshing && "animate-spin motion-reduce:animate-none",

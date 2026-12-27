@@ -7,14 +7,13 @@ import { provisionCloudWorkspace } from "@superset/trpc/cloud-workspace-provisio
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
-// Provisioning is a second or two warm, but the first sandboxes after an image
-// rebuild pull the image and take tens of seconds.
-export const maxDuration = 60;
+export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 const payloadSchema = z
 	.object({
 		cloudWorkspaceId: z.string().uuid(),
+		providerSandboxId: z.string().optional(),
 		/** Absent when the user typed a name, which the row already holds. */
 		namingPrompt: z.string().max(CLOUD_AGENT_PROMPT_MAX_LENGTH).optional(),
 		launch: cloudAgentLaunchSchema.optional(),
@@ -22,9 +21,8 @@ const payloadSchema = z
 	.strict();
 
 /**
- * Provisions the sandbox for a `cloud_workspaces` row that `cloudWorkspace.create`
- * already wrote. The row's status is the only thing the client waits on, so
- * this job is what turns the provisioning screen into a workspace.
+ * The backstop for a provision that `cloudWorkspace.create` ran in its own
+ * request: a row still `provisioning` when this arrives lost that run.
  */
 export async function POST(request: Request): Promise<Response> {
 	const body = await request.text();

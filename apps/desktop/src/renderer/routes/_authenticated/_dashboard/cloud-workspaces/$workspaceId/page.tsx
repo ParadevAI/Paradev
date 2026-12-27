@@ -1,7 +1,4 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
-import { Redirect } from "renderer/components/Redirect";
 import { CloudWorkspaceRecordScreen } from "./components/CloudWorkspaceRecordScreen";
 
 export const Route = createFileRoute(
@@ -12,8 +9,5 @@ export const Route = createFileRoute(
 
 function CloudWorkspaceRecordPage() {
 	const { workspaceId } = Route.useParams();
-	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	if (isEnabled === undefined) return null;
-	if (!isEnabled) return <Redirect to="/workspaces" />;
 	return <CloudWorkspaceRecordScreen workspaceId={workspaceId} />;
 }

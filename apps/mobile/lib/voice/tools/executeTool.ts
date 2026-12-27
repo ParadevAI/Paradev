@@ -262,7 +262,7 @@ const handlers: Handlers = {
 				workspace: workspace.name,
 				sessions: sessions.map((row) => describeSession(row, ctx.now())),
 			},
-			ui: { navigate: { screen: "sessions", workspaceId: workspace.id } },
+			ui: { navigate: { screen: "workspace", workspaceId: workspace.id } },
 		};
 	},
 

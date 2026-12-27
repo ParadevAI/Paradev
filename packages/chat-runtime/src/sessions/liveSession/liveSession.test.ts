@@ -58,6 +58,7 @@ function sendPrompt(
 	options: {
 		snapshotWorktree?: boolean;
 		steer?: { expectedTurnId: string };
+		softSteer?: { expectedTurnId: string };
 	} = {},
 ) {
 	return runtime.commands.prompt({
@@ -776,6 +777,218 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	const lostConversation: FakeHarnessScript = {
+		start: [
+			{
+				kind: "session",
+				session: { status: "idle", harnessSessionId: "agent-1" },
+			},
+		],
+		turns: [
+			[
+				{ kind: "turn", turn: turn("t1") },
+				{
+					kind: "turn",
+					turn: turn("t1", {
+						status: "failed",
+						error: { kind: "session_lost", message: "Resource not found" },
+					}),
+				},
+				{ kind: "session", session: { status: "dead" } },
+			],
+		],
+	};
+
+	test("a replay that combines text parts has only one copy of the unanswered request", async () => {
+		const script = { ...lostConversation };
+		const { runtime, sessionId } = startSessionWithAdapters(script);
+		try {
+			const content = [
+				{ type: "text" as const, text: "fix " },
+				{ type: "text" as const, text: "the test" },
+			];
+			runtime.commands.prompt({
+				commandId: randomUUID(),
+				sessionId,
+				clientId: "client",
+				content,
+			});
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			script.start = [
+				{
+					kind: "item",
+					turnId: "history",
+					item: {
+						kind: "user_message",
+						id: "replayed",
+						startedAtMs: 1,
+						content: [{ type: "text", text: "fix the test" }],
+					},
+				},
+				...(lostConversation.start ?? []),
+			];
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(next.sessionId).state.status === "idle",
+			);
+			const messages = [
+				...snapshotOf(runtime, next.sessionId).items.values(),
+			].filter(({ item }) => item.kind === "user_message");
+			expect(messages).toMatchObject([
+				{ turnId: "t1", item: { id: "replayed", content } },
+			]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a failed recovery leaves the queue with its source", async () => {
+		const script = { ...lostConversation };
+		const { runtime, sessionId } = startSessionWithAdapters(script);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			script.start = [{ kind: "session", session: { status: "dead" } }];
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(next.sessionId).state.status === "dead",
+			);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				1,
+			);
+			expect(
+				deriveQueuedPrompts(snapshotOf(runtime, next.sessionId)),
+			).toHaveLength(0);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a same-session resume restores the paused queue with its original item IDs", async () => {
+		const { runtime, sessionId } = startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			const next = sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			runtime.commands.continueSession({
+				sessionId,
+				cwd: "/tmp/workspace",
+				harnessSessionId: "agent-1",
+			});
+			const reopened = runtime.live.require(sessionId);
+			await waitFor(() => reopened.state.status === "idle");
+			expect(reopened.queuedCount).toBe(1);
+			expect(reopened.state.queuePausedByRecovery).toBe(true);
+			reopened.removeQueued(next.itemId);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				0,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test.each([
+		{ harnessSessionId: "different" },
+		{ harnessSessionId: "agent-1", agentConfigId: "other" },
+	])("a different conversation or account cannot inherit a lost chat's request or queue (%o)", async ({
+		harnessSessionId,
+		agentConfigId,
+	}) => {
+		const { runtime, sessionId } = startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			const other = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				agentConfigId,
+				resume: { harnessSessionId, replacesSessionId: sessionId },
+			});
+			await waitFor(
+				() => runtime.live.require(other.sessionId).state.status === "idle",
+			);
+			expect(
+				userMessages(journalEnvelopes(runtime, other.sessionId)),
+			).toHaveLength(0);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				1,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a lost conversation leaves unsent prompts queued for the replacement", async () => {
+		const { runtime, sessionId, adapters } =
+			startSessionWithAdapters(lostConversation);
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "second");
+			sendPrompt(runtime, sessionId, "third");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			await runtime.commands.closeSession({ sessionId });
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveQueuedPrompts(snapshot).map((message) => message.content),
+			).toEqual([
+				[{ type: "text", text: "second" }],
+				[{ type: "text", text: "third" }],
+			]);
+			expect(adapters[0]?.prompted).toHaveLength(1);
+			expect(snapshot.session?.queueControls).toBe(false);
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			const replacement = runtime.live.require(next.sessionId);
+			await waitFor(() => replacement.state.status !== "starting");
+			expect(replacement.state).toMatchObject({
+				queuePaused: true,
+				queuePausedByRecovery: true,
+				queuePausedByShutdown: false,
+			});
+			expect(replacement.queuedCount).toBe(2);
+			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
+				0,
+			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("a prompt sent while the agent is working is queued, not steered", async () => {
 		const { runtime, sessionId } = startSession({
 			...GATED_THEN_QUICK,
@@ -1023,6 +1236,96 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("a queued successor waits for the selected steer to return", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			steer: false,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		sendPrompt(runtime, sessionId, "second");
+		const third = sendPrompt(runtime, sessionId, "third");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("Missing adapter");
+		adapter.steer = async () => {
+			answerApproval(runtime, sessionId);
+			await waitFor(
+				() =>
+					snapshotOf(runtime, sessionId).turns.get("t1")?.status ===
+					"completed",
+			);
+			return false;
+		};
+		runtime.commands.steerQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: third.itemId,
+		});
+		await waitFor(() => adapter.prompted.length === 3);
+		expect(adapter.prompted.slice(1)).toEqual([
+			[{ type: "text", text: "third" }],
+			[{ type: "text", text: "second" }],
+		]);
+		await runtime.dispose();
+	});
+
+	test("Stop keeps a selected queued prompt paused if the adapter gives it back", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
+			steer: false,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const second = sendPrompt(runtime, sessionId, "second");
+		const queued = sendPrompt(runtime, sessionId, "third");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("Missing adapter");
+		let snapshot: ReturnType<typeof runtime.live.unfinished> = [];
+		adapter.steer = async () => {
+			runtime.commands.cancelTurn({
+				commandId: randomUUID(),
+				sessionId,
+				turnId: "t1",
+				pauseQueue: true,
+			});
+			snapshot = runtime.live.unfinished();
+			return false;
+		};
+
+		runtime.commands.steerQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId: queued.itemId,
+		});
+		await waitFor(
+			() =>
+				runtime.sessions.get(sessionId)?.queuedCount === 2 ||
+				adapter.prompted.length > 1,
+		);
+		expect(adapter.prompted).toHaveLength(1);
+		expect(snapshot[0]).toMatchObject({
+			prompts: [],
+			pausedPrompts: [
+				[{ type: "text", text: "third" }],
+				[{ type: "text", text: "second" }],
+			],
+		});
+		expect(runtime.commands.getQueue({ sessionId })).toMatchObject({
+			paused: true,
+			prompts: [{ itemId: queued.itemId }, { itemId: second.itemId }],
+		});
+		runtime.commands.resumeQueue({ commandId: randomUUID(), sessionId });
+		await waitFor(() => adapter.prompted.length === 3);
+		expect(adapter.prompted[1]).toEqual([{ type: "text", text: "third" }]);
+		await runtime.dispose();
+	});
+
 	test("a steer still waiting when the turn is stopped is not sent, and stays paused", async () => {
 		const { runtime, sessionId, adapters } = startSessionWithAdapters({
 			...HELD_THEN_QUICK,
@@ -1193,6 +1496,28 @@ describe("LiveSession", () => {
 		expect(snapshot.turns.get("t1")?.status).toBe("interrupted");
 		expect(snapshot.items.get(third.itemId)?.turnId).toBe("t2");
 		expect(snapshot.items.get(second.itemId)?.turnId).toBe("t3");
+		await runtime.dispose();
+	});
+
+	test("a soft steer the agent cannot take is queued and leaves the turn running", async () => {
+		const { runtime, sessionId } = startSession(HELD_THEN_QUICK);
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+
+		const second = sendPrompt(runtime, sessionId, "second", {
+			softSteer: { expectedTurnId: "t1" },
+		});
+
+		expect(second.queued).toBe(true);
+		answerApproval(runtime, sessionId);
+		await waitFor(
+			() =>
+				snapshotOf(runtime, sessionId).items.get(second.itemId)?.turnId ===
+				"t2",
+		);
+		expect(snapshotOf(runtime, sessionId).turns.get("t1")?.status).toBe(
+			"completed",
+		);
 		await runtime.dispose();
 	});
 
@@ -1473,6 +1798,115 @@ describe("LiveSession", () => {
 				itemId: "missing",
 			}),
 		).toThrow("prompt missing is not queued");
+		await runtime.dispose();
+	});
+
+	test("clears awaitingTurn when a turn fails without first emitting running", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: turn("t1", {
+							status: "failed",
+							error: { message: "turn/start failed" },
+							completedAtMs: 2,
+						}),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+				[
+					{ kind: "turn", turn: turn("t2") },
+					{ kind: "item", item: agentMessage("a2", "recovered"), turnId: "t2" },
+					{
+						kind: "turn",
+						turn: turn("t2", { status: "completed", completedAtMs: 4 }),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+
+		const first = sendPrompt(runtime, sessionId, "first");
+		expect(first.queued).toBe(false);
+
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.status === "idle",
+			500,
+		);
+
+		const second = sendPrompt(runtime, sessionId, "second");
+		expect(second.queued).toBe(false);
+
+		await waitFor(
+			() =>
+				journalEnvelopes(runtime, sessionId).some(
+					(envelope) =>
+						envelope.event.type === "item" && envelope.event.item.id === "a2",
+				),
+			500,
+		);
+
+		const prompts = userMessages(journalEnvelopes(runtime, sessionId));
+		expect(
+			prompts.some((p) => p.item.id === first.itemId && p.turnId === "t1"),
+		).toBe(true);
+		expect(
+			prompts.some((p) => p.item.id === second.itemId && p.turnId === "t2"),
+		).toBe(true);
+		await runtime.dispose();
+	});
+
+	test.each([
+		["a late failure of an earlier turn", turn("t1", { status: "failed" })],
+		["a completed history turn", turn("h1", { status: "completed" })],
+	])("%s does not take the waiting prompt", async (_name, stray) => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				...SINGLE_TURN.turns,
+				[
+					{ kind: "turn", turn: stray },
+					{ kind: "turn", turn: turn("t2") },
+					{ kind: "item", item: agentMessage("a2", "done"), turnId: "t2" },
+					{
+						kind: "turn",
+						turn: turn("t2", { status: "completed", completedAtMs: 4 }),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const second = sendPrompt(runtime, sessionId, "second");
+		await waitFor(() => {
+			const current = runtime.live.require(sessionId).turn;
+			return current?.id === "t2" && current.status === "completed";
+		});
+
+		const turnIds = userMessages(journalEnvelopes(runtime, sessionId))
+			.filter((prompt) => prompt.item.id === second.itemId)
+			.map((prompt) => prompt.turnId);
+		expect(turnIds).toHaveLength(2);
+		expect(turnIds).not.toContain(stray.id);
+		expect(turnIds[1]).toBe("t2");
+		await runtime.dispose();
+	});
+
+	test("a queued prompt whose turn fails to start leaves the session idle", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				...SINGLE_TURN.turns,
+				[{ kind: "turn", turn: turn("t2", { status: "failed" }) }],
+			],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		expect(sendPrompt(runtime, sessionId, "second").queued).toBe(true);
+		await waitFor(() => runtime.live.require(sessionId).turn?.id === "t2");
+
+		const live = runtime.live.require(sessionId);
+		expect(live.busy).toBe(false);
+		expect(live.state.status).toBe("idle");
 		await runtime.dispose();
 	});
 });

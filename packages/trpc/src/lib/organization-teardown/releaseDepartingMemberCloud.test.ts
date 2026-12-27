@@ -4,7 +4,6 @@ import { getTableName, type SQL, type Table } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as cloudWorkspaceArchive from "../../router/cloud-workspace/archive";
-import * as reap from "../../router/cloud-workspace/reap";
 import * as environmentArchive from "../../router/environment/archive";
 import * as deployment from "../sandbox/environment-build/deployment";
 import { releaseDepartingMemberCloud } from "./releaseDepartingMemberCloud";
@@ -48,14 +47,6 @@ stub(cloudWorkspaceArchive, {
 		return true;
 	},
 });
-stub(reap, {
-	requeueReapDelete: async (input: {
-		cloudWorkspaceId: string;
-		archivedAt: string;
-	}) => {
-		calls.push(`reap.delete ${input.cloudWorkspaceId} ${input.archivedAt}`);
-	},
-});
 stub(environmentArchive, {
 	archiveEnvironment: async (id: string) => {
 		calls.push(`environment ${id}`);
@@ -71,12 +62,11 @@ describe("releaseDepartingMemberCloud", () => {
 		production = true;
 	});
 
-	test("archives the person's live workspaces, queues the delete again for those already archived, and archives their personal environments", async () => {
+	test("archives the person's live workspaces and their personal environments; one already archived is left to the cleanup job", async () => {
 		await releaseDepartingMemberCloud("org-1", "user-1");
 
 		expect(calls).toEqual([
 			"archive ws-live system account_purge",
-			`reap.delete ws-archived ${ARCHIVED_AT.toISOString()}`,
 			"environment env-1",
 		]);
 		expect(queries).toEqual([

@@ -76,6 +76,7 @@ export interface UsageQuotaWindow {
 }
 
 export interface UsageAccount {
+	localSetupToken?: boolean;
 	agent: QuotaCapableAgent;
 	credentialKind: UsageAccountCredentialKind;
 	/** Stable key for the credential source (config path or keychain item),
@@ -84,6 +85,7 @@ export interface UsageAccount {
 	quotaIdentity?: string | null;
 	/** Where the credential was found, for display ("~/.claude", "keychain"). */
 	sourceLabel: string;
+	label?: string | null;
 	email: string | null;
 	plan: string | null;
 	status: UsageAccountStatus;

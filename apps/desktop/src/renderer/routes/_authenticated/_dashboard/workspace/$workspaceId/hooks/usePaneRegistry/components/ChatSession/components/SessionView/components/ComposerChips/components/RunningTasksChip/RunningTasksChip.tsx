@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatAge, formatNumber } from "@superset/i18n/format";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
 import { Bot, SquareTerminal } from "lucide-react";
@@ -52,7 +53,8 @@ export function RunningTasksChip({
 		<Popover onOpenChange={setOpen} open={open}>
 			<PopoverTrigger asChild>
 				<button className={COMPOSER_CHIP_CLASSNAME} title={label} type="button">
-					<Icon
+					<SpinningIcon
+						icon={Icon}
 						className={cn(
 							"size-3 shrink-0 animate-pulse",
 							kind === "subagent" ? "text-sky-500" : "text-amber-500",

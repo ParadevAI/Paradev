@@ -1,4 +1,5 @@
 import { CLIError, string } from "@superset/cli-framework";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { command } from "../../lib/command";
 import {
 	buildSnapshot,
@@ -7,6 +8,10 @@ import {
 } from "../../lib/host-snapshot";
 import type { HostServiceClient } from "../../lib/host-target";
 import { resolveHostClient } from "../../lib/resolve-host-client";
+
+// Each read is one loopback connection to the desktop app, and macOS can reset
+// connections when more than 128 wait to be accepted.
+const MAX_PARALLEL_LAYOUT_READS = 64;
 
 export default command({
 	description:
@@ -35,11 +40,15 @@ export default command({
 				"List them with `paradev workspaces list`, or pass --host",
 			);
 		}
+		const limit = createConcurrencyLimit(MAX_PARALLEL_LAYOUT_READS);
 		const layouts = new Map(
 			await Promise.all(
 				workspaces.map(
 					async (workspace) =>
-						[workspace.id, await readLayout(client, workspace.id)] as const,
+						[
+							workspace.id,
+							await limit(() => readLayout(client, workspace.id)),
+						] as const,
 				),
 			),
 		);

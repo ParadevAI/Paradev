@@ -6,8 +6,8 @@ import { Button } from "@superset/ui/button";
 import { ThemePreviewCard } from "@superset/ui/theme-preview-card";
 import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	localeUrl,
 	localizedAlternates,
@@ -16,6 +16,7 @@ import {
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getThemeListing, themeListings } from "@/lib/marketplace";
+import { themeMetaDescription } from "./utils/themeMetaDescription";
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
@@ -38,8 +39,8 @@ export async function generateMetadata({
 
 	const kind = theme.type === "dark" ? "Dark" : "Light";
 	const title = `${theme.name}: ${kind} Theme for Paradev`;
-	const description = `${theme.description} Download the ${theme.name} ${kind.toLowerCase()} theme for Paradev, the local-first AI coding workspace.`;
-	const url = localeUrl(lang, `/marketplace/themes/${theme.slug}`);
+	const description = themeMetaDescription(theme);
+	const url = localeUrl("en", `/marketplace/themes/${theme.slug}`);
 
 	return {
 		title,
@@ -229,13 +230,13 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 			<JsonLdScript schema={creativeWork} />
 
 			<div className="mx-auto max-w-4xl px-6 py-10">
-				<Link
+				<LocaleLink
 					href="/marketplace/themes"
 					className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
 				>
 					<ArrowLeft className="size-4" aria-hidden="true" />
 					<Trans>All themes</Trans>
-				</Link>
+				</LocaleLink>
 
 				<div className="flex flex-col gap-8 md:flex-row md:items-start">
 					<div className="w-full max-w-sm shrink-0">
@@ -403,13 +404,13 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 						</h2>
 						<div className="mt-4 flex flex-wrap gap-2">
 							{related.map((t) => (
-								<Link
+								<LocaleLink
 									key={t.slug}
 									href={`/marketplace/themes/${t.slug}`}
 									className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
 								>
 									{t.name}
-								</Link>
+								</LocaleLink>
 							))}
 						</div>
 					</section>

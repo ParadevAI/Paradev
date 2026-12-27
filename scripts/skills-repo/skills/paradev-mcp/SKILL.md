@@ -8,27 +8,27 @@ description: Connect to the Paradev MCP server to create Git-worktree workspaces
 [Paradev](https://paradev.com) runs parallel AI coding agents in isolated Git worktrees on a user's registered machines. Its MCP server (Streamable HTTP, JSON-RPC 2.0) exposes the full orchestration surface as tools.
 
 ```
-https://api.superset.sh/api/v2/agent/mcp   (alias: https://api.superset.sh/mcp)
+https://api.paradev.com/mcp
 ```
 
 ## Setup
 
 ```bash
 # Claude Code
-claude mcp add superset --transport http https://api.superset.sh/api/v2/agent/mcp
+claude mcp add superset --transport http https://api.paradev.com/mcp
 
 # OpenAI Codex
-codex mcp add superset --url https://api.superset.sh/api/v2/agent/mcp
+codex mcp add superset --url https://api.paradev.com/mcp
 
 # Gemini CLI
-gemini mcp add --transport http superset https://api.superset.sh/api/v2/agent/mcp
+gemini mcp add --transport http superset https://api.paradev.com/mcp
 ```
 
 Any MCP client that speaks Streamable HTTP works — point it at the URL above.
 
 ## Authentication
 
-Unauthenticated requests return `401` with `WWW-Authenticate: Bearer resource_metadata="https://api.superset.sh/.well-known/oauth-protected-resource"`. Two options:
+Unauthenticated requests return `401` with `WWW-Authenticate: Bearer resource_metadata="https://api.paradev.com/.well-known/oauth-protected-resource/mcp"`. Two options:
 
 1. **OAuth 2.1 (recommended)** — authorization code + PKCE with RFC 7591 dynamic client registration; the user approves access in a browser. Most MCP clients handle this automatically on first connect.
 2. **API key** — the user creates one in the Paradev app and the agent sends it as a Bearer token.
@@ -37,7 +37,7 @@ Full walkthrough: <https://paradev.com/auth.md>
 
 ## Tools
 
-27 tools across seven families (call `tools/list` for the live catalog with input schemas, or fetch <https://api.superset.sh/.well-known/mcp/server-card.json>):
+27 tools across seven families (call `tools/list` for the live catalog with input schemas, or fetch <https://api.paradev.com/.well-known/mcp/server-card.json>):
 
 - **hosts / projects** — `hosts_list`, `projects_list`: enumerate the user's registered machines and checked-out repos. IDs are host-scoped, so start here.
 - **workspaces** — create (branch- or PR-scoped Git worktrees), list, rename, delete.

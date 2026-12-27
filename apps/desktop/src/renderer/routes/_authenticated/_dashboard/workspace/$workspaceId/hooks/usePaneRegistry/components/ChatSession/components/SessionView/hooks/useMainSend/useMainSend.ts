@@ -1,4 +1,8 @@
-import { composerAnswer } from "@superset/chat/core";
+import {
+	composerApprovals,
+	type PromptSteer,
+	promptSteer,
+} from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -16,6 +20,7 @@ export function useMainSend({
 	respondToApproval,
 	runningTurnId,
 	sendPrompt,
+	softSteer,
 }: {
 	approvals: readonly ApprovalRequest[];
 	holdPrompt: ((content: UserContent[]) => void) | undefined;
@@ -29,9 +34,11 @@ export function useMainSend({
 	runningTurnId: string | null;
 	sendPrompt: (
 		content: UserContent[],
-		options: { expectedTurnId: string } | undefined,
+		options: PromptSteer | undefined,
 		draft: ComposerDraft,
 	) => unknown;
+	/** A steer the user did not ask for by hand never cancels the turn. */
+	softSteer: boolean;
 }) {
 	return useCallback(
 		(
@@ -40,28 +47,26 @@ export function useMainSend({
 		) => {
 			onUserPrompt?.();
 			if (holdPrompt) return holdPrompt(content);
-			const pending = loaded
-				? approvals.filter((approval) => !approval.parentItemId)
-				: [];
-			const [question] = pending;
-			const answer =
-				pending.length === 1 && question
-					? composerAnswer(question, content)
-					: null;
-			if (question && answer) {
-				return respondToApproval(question.id, answer).catch(() =>
+			const { answer, blocking } = composerApprovals(
+				loaded ? approvals : [],
+				content,
+			);
+			if (answer) {
+				return respondToApproval(answer.id, answer.decision).catch(() =>
 					onAnswerFailed(draft),
 				);
 			}
-			for (const approval of pending) {
+			for (const approval of blocking) {
 				void respondToApproval(approval.id, { type: "cancel" });
 			}
-			const steerTurn = steer || pending.length > 0;
 			return sendPrompt(
 				content,
-				steerTurn && runningTurnId
-					? { expectedTurnId: runningTurnId }
-					: undefined,
+				promptSteer({
+					runningTurnId,
+					hasPendingApproval: blocking.length > 0,
+					steer,
+					softDefault: softSteer,
+				}),
 				draft,
 			);
 		},
@@ -74,6 +79,7 @@ export function useMainSend({
 			respondToApproval,
 			sendPrompt,
 			runningTurnId,
+			softSteer,
 		],
 	);
 }

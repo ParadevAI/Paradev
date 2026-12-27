@@ -24,6 +24,7 @@ interface PageHeaderProps extends PageHeaderActions {
 	/** The empty space between the title and the actions, e.g. a window-drag region. */
 	fillerClassName?: string;
 	refreshing?: boolean;
+	now?: Date;
 }
 
 export function PageHeader({
@@ -35,6 +36,7 @@ export function PageHeader({
 	className,
 	fillerClassName,
 	refreshing,
+	now,
 	onSetVisibility,
 	onSetSharedVersion,
 	onDelete,
@@ -82,6 +84,7 @@ export function PageHeader({
 						onDuplicate={onDuplicate}
 						onRename={() => setRenameOpen(true)}
 						onPreviewVersion={onPreviewVersion}
+						now={now}
 					/>
 					{!isOwner && page.owner ? (
 						<span className="ml-2 min-w-0 truncate text-muted-foreground text-xs">
@@ -104,6 +107,7 @@ export function PageHeader({
 						onSetSharedVersion={onSetSharedVersion}
 						currentUserId={currentUserId}
 						sharing={sharing}
+						now={now}
 					/>
 				</div>
 

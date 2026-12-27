@@ -99,7 +99,7 @@ export async function resolveAuth(
 function refreshFailureToCLIError(error: unknown): CLIError {
 	if (error instanceof RefreshInProgressError) {
 		return new CLIError(
-			"Another superset command is renewing the login",
+			"Another paradev command is renewing the login",
 			"Retry in a few seconds",
 		);
 	}

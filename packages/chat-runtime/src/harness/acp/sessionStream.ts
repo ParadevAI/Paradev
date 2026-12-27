@@ -1,3 +1,4 @@
+import { withoutTaskNotifications } from "@superset/chat/core";
 import type {
 	Item,
 	ItemAttachment,
@@ -30,7 +31,6 @@ import {
 	acpToolCallUpdateSchema,
 } from "./wire";
 import { withoutImageData } from "./withoutImageData";
-import { withoutTaskNotifications } from "./withoutTaskNotifications";
 
 export function messageIdOf(raw: unknown): string | null {
 	const messageId = (raw as { messageId?: unknown }).messageId;
@@ -38,6 +38,10 @@ export function messageIdOf(raw: unknown): string | null {
 }
 
 export type TextKind = "agent_message" | "reasoning" | "user_message";
+
+function resumeKey(kind: TextKind, messageId: string): string {
+	return `${kind}:${messageId}`;
+}
 
 type OpenText = {
 	itemId: string;
@@ -241,7 +245,7 @@ export class SessionStream {
 		this.open = null;
 		this.emitText(open, "flushed");
 		if (open.messageId)
-			this.messages.set(open.messageId, {
+			this.messages.set(resumeKey(open.kind, open.messageId), {
 				text: open.text,
 				shown: open.shown,
 				attachments: open.attachments,
@@ -311,7 +315,9 @@ export class SessionStream {
 		)
 			return open;
 		this.flush();
-		const flushed = messageId ? this.messages.get(messageId) : undefined;
+		const flushed = messageId
+			? this.messages.get(resumeKey(kind, messageId))
+			: undefined;
 		const next: OpenText = {
 			itemId: `${this.options.idPrefix}${kind}${this.turnScope(turnId)}:${messageId ?? this.options.mintId()}`,
 			kind,
@@ -449,7 +455,7 @@ export class SessionStream {
 				? prior?.rawOutput
 				: withoutImageData(update.rawOutput);
 		const claudeCode = update._meta?.claudeCode;
-		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer);
+		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer, update.name);
 		const item: ToolCall = {
 			id,
 			kind: "tool_call",

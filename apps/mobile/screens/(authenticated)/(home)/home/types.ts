@@ -56,6 +56,10 @@ export type HomeListItem =
 			offline: boolean;
 			/** A Cloud repository: no "+", the composer has one Cloud target. */
 			cloud?: boolean;
+			/** Lowercased GitHub owner/name, to merge a project's sections across places. */
+			repo?: string | null;
+			/** Where "+" creates, for a header that merges several places. */
+			target?: { machineId: string; projectId: string | null } | null;
 			afterLabel?: boolean;
 	  }
 	| ({
@@ -78,10 +82,8 @@ export type HomeListItem =
 			/** Set for a row inside a group: its colour and piece of the group's bar. */
 			group?: { color: string | null; bar: GroupBarSpan | null };
 			offline?: boolean;
-			/** Replaces the branch line, e.g. "project · host" under Needs me. */
-			detail?: string;
-			separator?: boolean;
-			stateInLabel?: boolean;
+			/** No project header above it, as in Pinned. */
+			outsideProject?: boolean;
 	  }
 	| {
 			kind: "hostOffline";
@@ -97,8 +99,7 @@ export type HomeListItem =
 	| {
 			kind: "cloudRow";
 			row: CloudWorkspaceRow;
-			detail?: string;
+			/** No repo header above it, as in Pinned. */
+			outsideProject?: boolean;
 			grouped?: boolean;
-			separator?: boolean;
-			stateInLabel?: boolean;
 	  };

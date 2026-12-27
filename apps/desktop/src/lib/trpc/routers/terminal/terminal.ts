@@ -91,6 +91,7 @@ export const createTerminalRouter = () => {
 					cwd: z.string().optional(),
 					command: z.string().trim().min(1).optional(),
 					skipColdRestore: z.boolean().optional(),
+					persistHistory: z.boolean().optional(),
 					allowKilled: z.boolean().optional(),
 					themeType: z.enum(["dark", "light"]).optional(),
 				}),
@@ -109,6 +110,7 @@ export const createTerminalRouter = () => {
 					cwd: cwdOverride,
 					command,
 					skipColdRestore,
+					persistHistory,
 					allowKilled,
 					themeType,
 				} = input;
@@ -143,6 +145,7 @@ export const createTerminalRouter = () => {
 						rows,
 						command,
 						skipColdRestore: skipColdRestore || !!command,
+						persistHistory,
 						allowKilled,
 						themeType: resolvedThemeType,
 					});

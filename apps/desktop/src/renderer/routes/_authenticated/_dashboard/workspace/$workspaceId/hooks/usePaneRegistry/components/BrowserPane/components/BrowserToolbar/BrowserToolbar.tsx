@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { usePaneFocus } from "@superset/panes";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	useCallback,
 	useEffect,
@@ -204,7 +205,7 @@ export function BrowserToolbar({
 					className="hidden rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground @min-[300px]/browser-toolbar:block"
 				>
 					{isLoading ? (
-						<TbLoader2 className="size-3.5 animate-spin" />
+						<SpinningIcon icon={TbLoader2} className="size-3.5 animate-spin" />
 					) : (
 						<TbRefresh className="size-3.5" />
 					)}

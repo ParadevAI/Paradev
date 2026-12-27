@@ -7,7 +7,7 @@ import {
 } from "renderer/screens/main/components/WorkspaceView/utils/code-theme";
 import { useResolvedTheme } from "renderer/stores/theme";
 import { diffStats } from "../../../../utils/diffStats";
-import { DetailScroll } from "../DetailScroll";
+import { DetailScroll } from "../../../DetailScroll";
 import { DiffCardHeader } from "./components/DiffCardHeader";
 
 type DiffToolContent = Extract<ToolContent, { type: "diff" }>;

@@ -6,6 +6,25 @@ You're working inside a Paradev workspace, an isolated checkout of this repo —
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 
+## CLA check
+
+After opening or updating a PR, run `gh pr view <upstream-url> --json comments,commits,statusCheckRollup`.
+Wait briefly for `CLAAssistant`. Skip signing if it passes. If the result or signer
+is unclear, share the [signing instructions](./CONTRIBUTING.md#signing-the-cla) instead.
+
+Check `gh api user --jq .login`. If the CLA bot from GitHub Actions requests that account's
+signature by name or as sole commit author, ask once. Skip anyone who already posted
+the signing comment. Link the PR and fill in the login and number.
+
+> Have you read and agreed to the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md)
+> for this and future PRs? May I post “I have read the CLA Document and I hereby sign the CLA”
+> as @login on PR #number? **Yes, sign** / **Skip for now**
+
+Only after an explicit yes to both questions, recheck the account and PR. If the same
+account still needs to sign and hasn't posted the comment, run once
+`gh pr comment <upstream-url> --body 'I have read the CLA Document and I hereby sign the CLA'`.
+Verify the bot's response. Report pending checks and other unsigned authors.
+
 ## Project Structure
 
 All projects in this repo should be structured like this:
@@ -178,7 +197,9 @@ so it translates separately. Numbers, currencies, and dates go through
 locale. After adding or changing strings, run `bun run check:i18n` (CI enforces it): it
 regenerates the catalogs and lists every untranslated message per locale. Write those
 translations yourself into each `locales/<locale>/messages.po` and commit the catalogs with
-the change — nothing on CI fills translations for you. Conventions: `packages/i18n/README.md`;
+the change — nothing on CI fills translations for you. If the English wording can still change,
+write the translations when it is settled, and before you push: each edit to an English string
+needs a new translation in every locale. Conventions: `packages/i18n/README.md`;
 terms that never translate: `packages/i18n/glossary.md`.
 Directories listed in `packages/i18n/test/enforced-dirs.ts` must not contain hardcoded
 JSX text — add a directory there once it is fully converted. `errorMessage()` output is potentially
@@ -208,6 +229,22 @@ Three traps worth knowing before you touch catalogs:
   Tests see neither, which is why `apps/desktop/test-setup.ts` shims the macros and `i18n._`.
   Mock that module with a Proxy, never a spread — `i18n` is a class instance and a spread
   drops `load`/`activate`.
+
+## Animations
+
+A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no stylesheet with keyframes that nothing imports, no indicator built from many separately animated elements, no looping animation on an `<svg>` or icon element (Chromium cannot composite its transform; wrap it, e.g. `SpinningIcon`), no `setInterval` under 1000 ms that sets React state.
+`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src`, `packages/chat-ui/src` and `apps/web/src` in the desktop `bun test` (CI job "Test").
+To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `looping-svg`, `fast-state-timer`. Do not weaken the guard to get green.
+
+## Storybook
+
+One Storybook, `apps/storybook`, shows the stories of `packages/ui`, `packages/chat-ui`,
+`packages/panes` and the desktop renderer. A story file lives next to its component.
+`bun run storybook` opens it on port 6006. `bun run test:stories` renders every story in Chromium
+and runs its `play` function; CI job "Stories" runs the same command. When you add or change a
+component in a shared package, or a desktop component with three or more visual states, add or
+update its story and run its story test. Read `docs/storybook.md` before you write a story: story
+rules, titles, themes, the desktop providers, and what to do when a story cannot render.
 
 ## Plans and design notes
 
@@ -243,6 +280,19 @@ earns its place by catching a regression quickly.
 - **Node-only suites** (real PTYs, `node:test`) are `*.node-test.ts` files run by a turbo task, so
   they run beside the bun suites and not after them.
 
+## Working habits
+
+- Keep helper scripts, flows, screenshots and downloaded data in `plans/local/`. A cloud
+  workspace keeps `/workspace` when it restarts, but not `/tmp`.
+- To check the desktop UI, write the steps in a flow file
+  (`.agents/skills/cdp-verification/SKILL.md`) and run the same file again after a later change.
+  Do not send one command for each click.
+- When the user has told you to push to an open PR, push each fix when the checks that you run
+  before a push pass. Do manual checks after the push: a fix that is only local is not in the PR
+  when it merges.
+- Do not repeat a check that passed unless the code it covers changed or the user asks.
+- When the user asks a question while you work, answer it in a message before you continue.
+
 ## Further reading
 
 - `.agents/skills/`: CDP UI verification, mobile simulator verification, DB migrations, tRPC
@@ -250,6 +300,7 @@ earns its place by catching a regression quickly.
   description.
 - `.agents/skills/autumn/SKILL.md`: read first for anything billing.
 - `docs/agent-tooling.md`: where commands, skills, and per-agent-CLI config live.
+- `docs/storybook.md`: read before writing or fixing a story, or upgrading Storybook.
 - `docs/plugins.md`: authoring, publishing, and installing marketplace plugins — the manifest
   contract, the credential proxy, and which files are generated.
 - `docs/environment-variables.md`: read before adding an environment variable. Five places,

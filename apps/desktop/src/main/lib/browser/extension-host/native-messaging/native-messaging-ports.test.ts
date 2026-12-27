@@ -171,6 +171,21 @@ test("an extension without the permission, or not allowed by the host, starts no
 	expect(other.alive()).toBe(0);
 });
 
+test("a stopped worker's hosts stop without ending its keep-alive", async () => {
+	const native = ports();
+	const { owner, next, alive } = fakeOwner();
+	await native.connect(owner, 1, "com.example.host");
+	native.post(owner, 1, "{}");
+	const [, event] = await next();
+	if (event.type !== "message") throw new Error("expected a message");
+	const { pid } = JSON.parse(event.json);
+
+	native.closeStoppedOwners((key) => key === "worker:1");
+	expect(native.openCount()).toBe(0);
+	expect(alive()).toBe(1);
+	expect(await waitUntilStopped(pid)).toBe(true);
+});
+
 test("unloading the extension stops its hosts without touching another context's", async () => {
 	const native = ports();
 	const first = fakeOwner(ONEPASSWORD, "worker:1");

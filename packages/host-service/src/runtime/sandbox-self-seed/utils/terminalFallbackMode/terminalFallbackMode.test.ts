@@ -14,4 +14,8 @@ describe("terminalFallbackMode", () => {
 		);
 		expect(() => terminalFallbackMode("claude", "plan")).toThrow();
 	});
+
+	it("refuses a default mode that is not full access", () => {
+		expect(() => terminalFallbackMode("agy", "auto")).toThrow();
+	});
 });

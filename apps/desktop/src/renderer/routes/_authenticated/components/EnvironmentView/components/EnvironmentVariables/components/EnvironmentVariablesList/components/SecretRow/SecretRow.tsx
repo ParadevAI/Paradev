@@ -200,6 +200,7 @@ export function SecretRow({
 						size="xs"
 						fullName={secret.createdBy.name}
 						image={secret.createdBy.image}
+						alt={secret.createdBy.name}
 					/>
 				)}
 			</div>

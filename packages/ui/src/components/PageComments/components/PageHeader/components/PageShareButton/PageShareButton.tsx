@@ -23,6 +23,7 @@ interface PageShareButtonProps {
 	sharing: PageHeaderActions["sharing"];
 	compact?: boolean;
 	labelClassName?: string;
+	now?: Date;
 }
 
 export function PageShareButton({
@@ -37,6 +38,7 @@ export function PageShareButton({
 	sharing,
 	compact = false,
 	labelClassName,
+	now,
 }: PageShareButtonProps) {
 	const { t } = useLingui();
 	const { visibility, setVisibility } = usePendingVisibility(
@@ -60,6 +62,7 @@ export function PageShareButton({
 			onSetSharedVersion={onSetSharedVersion}
 			currentUserId={currentUserId}
 			sharing={sharing}
+			now={now}
 		>
 			<Button
 				variant="ghost"

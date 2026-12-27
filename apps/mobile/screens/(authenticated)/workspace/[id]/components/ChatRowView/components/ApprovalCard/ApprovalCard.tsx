@@ -1,27 +1,16 @@
 import { Trans } from "@lingui/react/macro";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { ShieldQuestion } from "lucide-react-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { AskerLabel } from "./components/AskerLabel";
 import { QuestionForm } from "./components/QuestionForm";
+import { detailText } from "./utils/detailText";
 
 const DETAIL_CHARS = 600;
-
-function detailText(approval: ApprovalRequest): string {
-	return (approval.detail ?? [])
-		.map((content) =>
-			content.type === "terminal"
-				? `$ ${content.command}`
-				: content.type === "diff"
-					? `${content.path}\n${content.newText}`
-					: content.text,
-		)
-		.join("\n");
-}
 
 function choices(
 	approval: ApprovalRequest,
@@ -57,10 +46,18 @@ export function ApprovalCard({
 	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
+
+	const detail = useMemo(
+		() =>
+			approval.status === "pending" && !approval.form
+				? detailText(approval.detail, expanded ? undefined : DETAIL_CHARS + 1)
+				: "",
+		[approval.status, approval.form, approval.detail, expanded],
+	);
 
 	if (approval.status !== "pending") {
 		return (
@@ -88,11 +85,11 @@ export function ApprovalCard({
 		);
 	}
 
-	const detail = detailText(approval);
 	const long = detail.length > DETAIL_CHARS;
 	const link = approval.link?.url;
 	const openable = link ? /^https?:\/\//i.test(link) : false;
 	const respond = (decision: Decision) => {
+		if (!onRespond) return;
 		setSending(true);
 		const opened =
 			link && decision.type === "accept"
@@ -132,41 +129,43 @@ export function ApprovalCard({
 					) : null}
 				</View>
 			) : null}
-			<View className="flex-row flex-wrap justify-end gap-2">
-				{choices(approval).map((choice) => (
-					<Pressable
-						accessibilityRole="button"
-						className={cn(
-							"rounded-md px-3 py-1.5 active:opacity-70",
-							choice.deny ? "bg-white/10" : "bg-white",
-							sending && "opacity-50",
-						)}
-						disabled={sending || (Boolean(link) && !choice.deny && !openable)}
-						key={choice.key}
-						onPress={() => respond(choice.decision)}
-					>
-						<Text
+			{onRespond ? (
+				<View className="flex-row flex-wrap justify-end gap-2">
+					{choices(approval).map((choice) => (
+						<Pressable
+							accessibilityRole="button"
 							className={cn(
-								"text-[13px] font-medium",
-								choice.deny ? "text-foreground" : "text-black",
+								"rounded-md px-3 py-1.5 active:opacity-70",
+								choice.deny ? "bg-white/10" : "bg-white",
+								sending && "opacity-50",
 							)}
+							disabled={sending || (Boolean(link) && !choice.deny && !openable)}
+							key={choice.key}
+							onPress={() => respond(choice.decision)}
 						>
-							{choice.label ??
-								(link ? (
-									choice.deny ? (
-										<Trans>Decline</Trans>
+							<Text
+								className={cn(
+									"text-[13px] font-medium",
+									choice.deny ? "text-foreground" : "text-black",
+								)}
+							>
+								{choice.label ??
+									(link ? (
+										choice.deny ? (
+											<Trans>Decline</Trans>
+										) : (
+											<Trans>Open link</Trans>
+										)
+									) : choice.deny ? (
+										<Trans>Deny</Trans>
 									) : (
-										<Trans>Open link</Trans>
-									)
-								) : choice.deny ? (
-									<Trans>Deny</Trans>
-								) : (
-									<Trans>Allow</Trans>
-								))}
-						</Text>
-					</Pressable>
-				))}
-			</View>
+										<Trans>Allow</Trans>
+									))}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+			) : null}
 		</View>
 	);
 }

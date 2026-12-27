@@ -32,6 +32,7 @@ const ROUTES = [
 	"people",
 	"plugins",
 	"pricing",
+	"reviews",
 	"roadmap",
 	"skills",
 	"starchart",
@@ -44,6 +45,7 @@ const ROUTES = [
 ] as const;
 
 const LEGAL = [
+	"dpa",
 	"legal",
 	"privacy",
 	"security",

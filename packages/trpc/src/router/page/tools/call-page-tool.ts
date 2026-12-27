@@ -73,6 +73,24 @@ export function pinForGrant(target: PluginTarget): string | null {
 	return singleAccount(target)?.connectionId ?? null;
 }
 
+export type GrantToolResult =
+	| { ok: true }
+	| {
+			ok: false;
+			status: Extract<PageToolServerReply["status"], "needs_grant">;
+	  };
+
+// The page runner calls the tool again after a grant, so an unsaved grant
+// replies `needs_grant` there and the viewer is asked again.
+export async function saveGrant(
+	stillHolds: () => Promise<boolean>,
+	save: () => Promise<void>,
+): Promise<GrantToolResult> {
+	if (!(await stillHolds())) return { ok: false, status: "needs_grant" };
+	await save();
+	return { ok: true };
+}
+
 function errorText(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }

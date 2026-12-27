@@ -8,11 +8,13 @@ const Dithering = lazy(() =>
 
 interface DitheredBackgroundProps {
 	colors: readonly [string, string, string, string];
+	speed: number;
 	className?: string;
 }
 
 export function DitheredBackground({
 	colors,
+	speed,
 	className = "",
 }: DitheredBackgroundProps) {
 	return (
@@ -23,7 +25,7 @@ export function DitheredBackground({
 					colorFront={colors[0]}
 					shape="warp"
 					type="4x4"
-					speed={0.15}
+					speed={speed}
 					className="size-full"
 					minPixelRatio={1}
 				/>

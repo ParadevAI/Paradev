@@ -1,4 +1,10 @@
-import { createRemoteJWKSet, type JWTPayload, jwtVerify } from "jose";
+import {
+	createRemoteJWKSet,
+	decodeJwt,
+	decodeProtectedHeader,
+	type JWTPayload,
+	jwtVerify,
+} from "jose";
 import { withOwnDomainTwins } from "./own-domains";
 
 /** The claims the Workers act on. `scope` is set only on tokens the API mints for itself. */
@@ -38,11 +44,15 @@ export const acceptedAudiences = (apiUrl: string): string[] =>
 const acceptedIssuers = (apiUrl: string): string[] =>
 	withOwnDomainTwins([apiUrl]);
 
+/** A browser host signs as itself only if every verifier accepts it as an issuer. */
+export const tokenIssuer = (apiUrl: string, browserApiUrl: string): string =>
+	acceptedIssuers(apiUrl).includes(browserApiUrl) ? browserApiUrl : apiUrl;
+
 /**
  * Verify a user JWT the API at `authUrl` or its twin issued, addressed to one
  * of `audience`. Keys always come from `authUrl`. An
- * expired token is silent; any other failure is logged without the decoded
- * payload (it carries plaintext emails).
+ * expired token is silent; any other failure is logged with only the token's
+ * key id and issuer (the payload carries plaintext emails).
  */
 export async function verifyUserBearer(
 	token: string,
@@ -61,11 +71,32 @@ export async function verifyUserBearer(
 				? (error as { code?: string }).code
 				: undefined;
 		if (code !== "ERR_JWT_EXPIRED") {
-			const message = error instanceof Error ? error.message : String(error);
-			console.warn(`[jwt] verification failed: ${message}`);
+			console.warn({
+				event: "jwt.verification_failed",
+				reason: error instanceof Error ? error.message : String(error),
+				code: code ?? null,
+				...unverifiedOrigin(token),
+			});
 		}
 		return null;
 	}
+}
+
+function unverifiedOrigin(token: string): {
+	kid: string | null;
+	iss: string | null;
+} {
+	let kid: string | null = null;
+	let iss: string | null = null;
+	try {
+		const header = decodeProtectedHeader(token);
+		if (typeof header.kid === "string") kid = header.kid;
+	} catch {}
+	try {
+		const payload = decodeJwt(token);
+		if (typeof payload.iss === "string") iss = payload.iss;
+	} catch {}
+	return { kid, iss };
 }
 
 /** The claims a Worker acts on, from a user JWT addressed to the API itself. */

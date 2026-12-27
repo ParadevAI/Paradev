@@ -1,6 +1,8 @@
 import { CLIError, number, positional } from "@superset/cli-framework";
+import { pagesPull } from "@superset/tools/operations/pages/pull";
 import type { ApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { pageLinkVersion, pageRefFromArg } from "../pageRef";
 
 const DOWNLOAD_TIMEOUT_MS = 30_000;
@@ -72,10 +74,13 @@ export default command({
 		const version =
 			ctx.authSource === "signed_out"
 				? await servedToAnyone(ctx.api, page, requested)
-				: await ctx.api.page.pull.query({
-						...pageRefFromArg(page),
-						...(requested ? { version: requested } : {}),
-					});
+				: (
+						await runOperation(
+							pagesPull,
+							{ ...pageRefFromArg(page), version: requested },
+							createCliToolContext(ctx, { host: undefined, local: undefined }),
+						)
+					).data;
 
 		let body: ArrayBuffer;
 		try {

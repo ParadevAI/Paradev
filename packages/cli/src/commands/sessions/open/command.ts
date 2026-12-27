@@ -1,10 +1,9 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
+import { callSessions } from "@superset/tools/operations/sessions/host-sessions";
 import { command } from "../../../lib/command";
 import { desktopWorkspaceLink, openUrl } from "../../../lib/open-url";
-import {
-	resolveSessionWorkspace,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext } from "../../../lib/tool-context";
 
 export default command({
 	description: "Open a chat session in the Paradev desktop app",
@@ -16,12 +15,20 @@ export default command({
 		),
 	},
 	run: async ({ ctx, options }) => {
-		const { workspace, sessions } = await resolveSessionWorkspace(ctx, options);
-
-		const found = await sessions.get.query({
-			workspaceId: options.workspace,
-			sessionId: options.session,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
+		const { workspace, target } = await tools.workspaceTarget(
+			options.workspace,
+		);
+
+		const found = await callSessions(() =>
+			target.client.sessions.get.query({
+				workspaceId: options.workspace,
+				sessionId: options.session,
+			}),
+		);
 
 		if (!found.session) {
 			throw new CLIError(

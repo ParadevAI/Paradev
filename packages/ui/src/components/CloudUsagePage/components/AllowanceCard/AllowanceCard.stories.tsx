@@ -3,8 +3,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PageLink } from "../../../PageLink";
 import {
 	cardArgs,
+	largeOverageCardArgs,
 	lastThirtyDaysCardArgs,
 	StoryLink,
+	smallOverageCardArgs,
+	stoppedOverageCardArgs,
 	tinyUsageCardArgs,
 	withSettingsShell,
 } from "../../fixtures";
@@ -38,6 +41,8 @@ export const NoRate: Story = {
 	args: { ...cardArgs("northwind"), ratePerGbHour: null },
 };
 export const Prepaid: Story = { args: cardArgs("prepaid") };
+/** Unlimited GB-minutes: the period's usage on one row, with no total and no bar. */
+export const Unlimited: Story = { args: cardArgs("unlimited") };
 export const LimitReached: Story = { args: cardArgs("limitReached") };
 export const ToppedUp: Story = { args: cardArgs("toppedUp") };
 export const FreeCredit: Story = { args: cardArgs("freeCredit") };
@@ -52,3 +57,9 @@ export const PacksBought: Story = { args: cardArgs("reattached") };
 export const RaisedByHand: Story = { args: cardArgs("raisedByHand") };
 /** Overage off, but billing put usage on the priced row: nothing shown over. */
 export const OverageOffBilled: Story = { args: cardArgs("overageOffBilled") };
+/** Just past the allowance: $18 over. */
+export const OverageSmall: Story = { args: smallOverageCardArgs };
+/** Overage several times the allowance: $1,800 over $540. */
+export const OverageLarge: Story = { args: largeOverageCardArgs };
+/** Overage stopped where billing stopped it: $1,620. */
+export const OverageStopped: Story = { args: stoppedOverageCardArgs };

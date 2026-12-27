@@ -1,9 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Check, GitBranch, Loader2, RotateCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useElapsedAtLeast } from "../../hooks/useElapsedSeconds";
+import { ElapsedTime } from "../ElapsedTime";
 
 interface WorkspaceCreatingStateProps {
 	name?: string;
@@ -22,15 +24,7 @@ export function WorkspaceCreatingState({
 }: WorkspaceCreatingStateProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const [now, setNow] = useState(() => Date.now());
-	useEffect(() => {
-		const id = window.setInterval(() => setNow(Date.now()), 250);
-		return () => window.clearInterval(id);
-	}, []);
-	const elapsed = startedAt
-		? Math.max(0, Math.floor((now - startedAt) / 1000))
-		: 0;
-	const stuck = elapsed >= 30;
+	const stuck = useElapsedAtLeast(startedAt || undefined, 30);
 	const steps = [
 		{
 			label: t({ message: "Preparing" }),
@@ -43,7 +37,8 @@ export function WorkspaceCreatingState({
 	return (
 		<div className="flex h-full w-full items-center justify-center p-6">
 			<div className="flex w-full max-w-sm flex-col items-start gap-5">
-				<Loader2
+				<SpinningIcon
+					icon={Loader2}
 					className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
 					strokeWidth={1.5}
 					aria-hidden="true"
@@ -95,7 +90,8 @@ export function WorkspaceCreatingState({
 							{step.done ? (
 								<Check className="size-3.5" aria-hidden="true" />
 							) : step.active ? (
-								<Loader2
+								<SpinningIcon
+									icon={Loader2}
 									className="size-3.5 animate-spin motion-reduce:animate-none"
 									aria-hidden="true"
 								/>
@@ -106,13 +102,15 @@ export function WorkspaceCreatingState({
 						</li>
 					))}
 				</ul>
-				<span className="font-mono text-[11px] tabular-nums text-muted-foreground/80">
-					{formatNumber(Math.floor(elapsed / 60), { useGrouping: false })}:
-					{formatNumber(elapsed % 60, {
-						minimumIntegerDigits: 2,
-						useGrouping: false,
-					})}
-				</span>
+				<ElapsedTime
+					since={startedAt || undefined}
+					format={(elapsed) =>
+						`${formatNumber(Math.floor(elapsed / 60), { useGrouping: false })}:${formatNumber(
+							elapsed % 60,
+							{ minimumIntegerDigits: 2, useGrouping: false },
+						)}`
+					}
+				/>
 
 				{stuck && (
 					<div className="flex w-full flex-col gap-2 border-t border-border/60 pt-4 animate-in fade-in slide-in-from-bottom-1 duration-500">

@@ -59,7 +59,7 @@ export function ProjectPropertyChips({
 				<ProjectPropertyChip isSet={lead !== null}>
 					{lead ? (
 						<>
-							<AvatarStack people={[lead]} size={16} />
+							<AvatarStack people={[lead]} size={16} decorative />
 							<span className="max-w-32 truncate">{lead.name}</span>
 						</>
 					) : (

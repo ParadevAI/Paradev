@@ -7,7 +7,8 @@ import { z } from "zod";
  * A run comes from a schedule or from an event, never both. Scheduled runs
  * carry the minute they were due, which is also their dedupe key, plus the
  * trigger that was due when the evaluator knows it; event runs carry the
- * trigger and the event instead, and have no scheduled time.
+ * trigger and the event instead, and have no scheduled time. `retry` marks the
+ * one later attempt at a run whose cloud workspace was not ready.
  */
 export const runPayloadSchema = z.union([
 	// Strict, so a payload carrying both causes is rejected rather than
@@ -17,6 +18,7 @@ export const runPayloadSchema = z.union([
 			automationId: z.string().uuid(),
 			scheduledFor: z.string().datetime(),
 			triggerId: z.string().uuid().optional(),
+			retry: z.literal(true).optional(),
 		})
 		.strict(),
 	z
@@ -24,6 +26,7 @@ export const runPayloadSchema = z.union([
 			automationId: z.string().uuid(),
 			triggerId: z.string().uuid(),
 			eventId: z.string().uuid(),
+			retry: z.literal(true).optional(),
 		})
 		.strict(),
 ]);

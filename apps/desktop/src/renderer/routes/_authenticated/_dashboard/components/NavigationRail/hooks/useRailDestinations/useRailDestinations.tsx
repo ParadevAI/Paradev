@@ -6,6 +6,7 @@ import { PiChatsCircle, PiClockClockwise } from "react-icons/pi";
 import { TbGitPullRequest, TbNote, TbStack2 } from "react-icons/tb";
 import { VscExtensions } from "react-icons/vsc";
 import { env } from "renderer/env.renderer";
+import { useUnreadChatCount } from "renderer/routes/_authenticated/_dashboard/chats/hooks/useUnreadChatCount";
 import type { useDashboardNavigation } from "renderer/routes/_authenticated/_dashboard/hooks/useDashboardNavigation";
 import { useFailedAutomations } from "renderer/routes/_authenticated/_dashboard/hooks/useFailedAutomations";
 import { SolarCheckCircleIcon } from "../../components/SolarCheckCircleIcon";
@@ -20,6 +21,7 @@ export interface RailDestination {
 	id: RailDestinationId;
 	label: string;
 	alertLabel?: string;
+	alertClassName?: string;
 	icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 	isIconFilled?: boolean;
 	isActive: boolean;
@@ -42,6 +44,7 @@ export function useRailDestinations(
 		(useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS) ?? false) ||
 		env.NODE_ENV === "development";
 	const { myFailedCount } = useFailedAutomations();
+	const unreadChats = useUnreadChatCount();
 
 	const destinations: (Omit<RailDestination, "isPinned"> & {
 		isAvailable?: boolean;
@@ -56,6 +59,11 @@ export function useRailDestinations(
 		{
 			id: "chat",
 			label: t({ message: "Chat" }),
+			alertLabel:
+				unreadChats > 0
+					? t({ message: `Chat (${unreadChats} unread)` })
+					: undefined,
+			alertClassName: "bg-highlight",
 			icon: PiChatsCircle,
 			isIconFilled: true,
 			isActive: navigation.isChannelsOpen,

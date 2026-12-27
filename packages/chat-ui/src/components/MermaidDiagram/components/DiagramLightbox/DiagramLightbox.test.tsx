@@ -36,7 +36,7 @@ test("zooms with the buttons and closes on Escape", () => {
 	const before = scaleOf(view);
 	fireEvent.click(view.getByRole("button", { name: "Zoom in" }));
 	expect(scaleOf(view)).toBeCloseTo(before * 1.25);
-	fireEvent.click(view.getByRole("button", { name: "Reset zoom" }));
+	fireEvent.click(view.getByRole("button", { name: /^Reset zoom/ }));
 	expect(scaleOf(view)).toBeCloseTo(before);
 
 	fireEvent.keyDown(window, { key: "Escape" });

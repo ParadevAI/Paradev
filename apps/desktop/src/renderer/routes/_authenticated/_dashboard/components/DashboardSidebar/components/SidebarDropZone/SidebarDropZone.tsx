@@ -20,7 +20,7 @@ export function SidebarDropZone({ dropZoneId, label }: SidebarDropZoneProps) {
 			ref={setNodeRef}
 			className={cn(
 				"mx-2 flex h-8 items-center justify-center rounded-md border border-dashed border-border text-[11px] text-muted-foreground",
-				isOver && "border-ring bg-fill-hover",
+				isOver && "bg-fill-hover",
 			)}
 		>
 			{label}

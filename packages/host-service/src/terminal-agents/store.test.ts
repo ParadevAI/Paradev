@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, spyOn } from "bun:test";
-import * as Sentry from "@sentry/node";
 import {
 	type TerminalAgentBindingPersistence,
 	TerminalAgentStore,
@@ -13,32 +12,6 @@ describe("TerminalAgentStore", () => {
 
 	beforeEach(() => {
 		store = new TerminalAgentStore();
-	});
-
-	it("reports every hook event as activity, a subagent's included, even when the status does not change", () => {
-		let activity = 0;
-		store.on("activity", () => {
-			activity += 1;
-		});
-		for (const occurredAt of [1, 2, 3]) {
-			store.recordEvent({
-				terminalId: "t1",
-				workspaceId: WORKSPACE,
-				eventType: "Start",
-				agentId: "claude",
-				occurredAt,
-			});
-		}
-		expect(activity).toBe(3);
-
-		store.recordSubagentEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "SubagentStart",
-			subagentId: "a1",
-			occurredAt: 4,
-		});
-		expect(activity).toBe(4);
 	});
 
 	describe("subagent roster", () => {
@@ -319,7 +292,7 @@ describe("TerminalAgentStore", () => {
 		});
 	});
 
-	it("creates a binding on first event and exposes it via get/list/findActive", () => {
+	it("creates a binding on first event and exposes it via get/list", () => {
 		store.recordEvent({
 			terminalId: "t1",
 			workspaceId: WORKSPACE,
@@ -338,7 +311,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.lastEventAt).toBe(100);
 
 		expect(store.listByWorkspace(WORKSPACE)).toHaveLength(1);
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("updates lastEventAt/lastEventType on intermediate events without resetting startedAt", () => {
@@ -532,33 +504,6 @@ describe("TerminalAgentStore", () => {
 		expect(binding?.agentId).toBe("codex");
 		expect(binding?.agentSessionId).toBe("s2");
 		expect(binding?.startedAt).toBe(300);
-	});
-
-	it("findActive tie-breaks on latest lastEventAt", () => {
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 100,
-		});
-		store.recordEvent({
-			terminalId: "t2",
-			workspaceId: WORKSPACE,
-			eventType: "Attached",
-			agentId: "claude",
-			occurredAt: 200,
-		});
-
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t2");
-
-		store.recordEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "Start",
-			occurredAt: 300,
-		});
-		expect(store.findActive(WORKSPACE, "claude")?.terminalId).toBe("t1");
 	});
 
 	it("markTerminalExited removes the binding", () => {
@@ -996,7 +941,7 @@ describe("session account attribution", () => {
 });
 
 it("logs an agent id a hook made up as custom", () => {
-	const info = spyOn(Sentry.logger, "info").mockImplementation(() => {});
+	const log = spyOn(console, "log").mockImplementation(() => {});
 	const store = new TerminalAgentStore();
 	store.recordEvent({
 		terminalId: "t1",
@@ -1006,14 +951,14 @@ it("logs an agent id a hook made up as custom", () => {
 		occurredAt: Date.now(),
 	});
 	store.markTerminalExited("t1");
-	expect(info.mock.calls).toEqual([
+	expect(log.mock.calls).toEqual([
 		[
-			"agent.ended",
-			expect.objectContaining({
-				"agent.id": "custom",
-				"agent.end_reason": "terminal-exited",
-			}),
+			"[terminal-agents] agent ended (agent, reason, ms, last event):",
+			"custom",
+			"terminal-exited",
+			expect.any(Number),
+			"Start",
 		],
 	]);
-	info.mockRestore();
+	log.mockRestore();
 });

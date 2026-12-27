@@ -8,7 +8,7 @@ import type { UsageAgent } from "../types";
  * Longest-prefix match on the lowercased model id; unknown models fall back
  * to the agent's cheapest rate and mark the result approximate.
  */
-export const PRICING_TABLE_UPDATED = "2026-11-17";
+export const PRICING_TABLE_UPDATED = "2026-12-21";
 
 export interface ModelRate {
 	inputPerM: number;
@@ -36,6 +36,7 @@ const CLAUDE_RATES: Record<string, ModelRate> = {
 	"claude-mythos-5-1": { inputPerM: 10, outputPerM: 50, cacheReadPerM: 0.25 },
 	"claude-fable-5": { inputPerM: 10, outputPerM: 50 },
 	"claude-mythos": { inputPerM: 10, outputPerM: 50 },
+	"claude-opus-5-6": { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2 },
 	"claude-opus-5-5": { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2 },
 	"claude-opus-5": { inputPerM: 5, outputPerM: 25 },
 	"claude-opus-4-8": { inputPerM: 5, outputPerM: 25 },
@@ -47,12 +48,21 @@ const CLAUDE_RATES: Record<string, ModelRate> = {
 	// Sonnet 5's launch price is permanent: the $3/$15 increase scheduled for
 	// 2026-09-01 was cancelled.
 	"claude-sonnet-5": { inputPerM: 2, outputPerM: 10 },
+	"claude-sonnet-5-6": { inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1 },
+	"claude-sonnet-5-5": { inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1 },
 	"claude-sonnet-4": { inputPerM: 3, outputPerM: 15 },
 	"claude-haiku-4-5": { inputPerM: 1, outputPerM: 5 },
 	"claude-3-5-haiku": { inputPerM: 0.8, outputPerM: 4 },
 };
 
 const CODEX_RATES: Record<string, ModelRate> = {
+	"gpt-6.3-astra": {
+		inputPerM: 8,
+		outputPerM: 40,
+		cacheReadPerM: 0.4,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 16, outputPerM: 60, cacheReadPerM: 0.8 },
+	},
 	"gpt-6.2-astra": {
 		inputPerM: 8,
 		outputPerM: 40,

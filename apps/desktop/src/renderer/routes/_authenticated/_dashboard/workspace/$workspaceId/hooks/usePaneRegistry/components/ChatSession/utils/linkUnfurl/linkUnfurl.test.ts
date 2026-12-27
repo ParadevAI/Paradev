@@ -29,6 +29,14 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "slack" } },
 		],
 		[
+			"https://dash.cloudflare.com/abc123/workers/overview",
+			{ icon: { kind: "plugin", name: "cloudflare" } },
+		],
+		[
+			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
+			{ icon: { kind: "plugin", name: "launchdarkly" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },

@@ -30,11 +30,6 @@ export function directiveHref(
 				}`,
 				base: true,
 			};
-		case "sessions":
-			return {
-				href: `/(authenticated)/workspace/${target.workspaceId}/sessions`,
-				base: false,
-			};
 		case "pull_requests":
 			return {
 				href: `/(authenticated)/workspace/${target.workspaceId}/pull-requests`,

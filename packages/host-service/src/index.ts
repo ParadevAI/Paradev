@@ -30,4 +30,5 @@ export type {
 	TeardownFailureCause,
 } from "./trpc/error-types";
 export type { AppRouter } from "./trpc/router";
+export { startRouterAccountSync } from "./trpc/router/agent-router";
 export type { ApiClient, HostServiceContext } from "./types";

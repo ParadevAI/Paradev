@@ -46,6 +46,7 @@ const AUTH_KEYS: { [K in keyof NonNullable<SupersetConfig["auth"]>]-?: true } =
 		accessToken: true,
 		refreshToken: true,
 		expiresAt: true,
+		clientId: true,
 		refreshStartedAt: true,
 	};
 
@@ -61,6 +62,9 @@ function checkAuth(value: unknown, now: number): FieldCheck {
 	const hasRefresh = isNonEmptyString(value.refreshToken);
 	if (value.refreshToken !== undefined && !hasRefresh) {
 		issues.push(error("`auth.refreshToken` must be a non-empty string"));
+	}
+	if (value.clientId !== undefined && !isNonEmptyString(value.clientId)) {
+		issues.push(error("`auth.clientId` must be a non-empty string"));
 	}
 	if (
 		value.refreshStartedAt !== undefined &&

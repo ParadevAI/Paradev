@@ -1,7 +1,10 @@
-import { CLIError, string, table } from "@superset/cli-framework";
-import { reservedKeyReason } from "@superset/shared/environment-secrets";
+import { string, table } from "@superset/cli-framework";
+import { environmentsSecretsList } from "@superset/tools/operations/environments/secrets/list";
 import { command } from "../../../../lib/command";
-import { resolveEnvironment } from "../../../../lib/environments";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description: "List an environment's variables; values are never shown",
@@ -22,29 +25,10 @@ export default command({
 			["NAME", "VISIBILITY", "UPDATED", "NOTE"],
 			[48, 10, 24, 26],
 		),
-	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const environment = await resolveEnvironment(
-			ctx.api,
-			organizationId,
-			options.environment,
-		);
-		const rows = await ctx.api.environment.secrets.list.query({
-			environmentId: environment.id,
-		});
-		return {
-			data: {
-				environment: { id: environment.id, name: environment.name },
-				secrets: rows.map((row) => ({
-					key: row.key,
-					visibility: row.sensitive ? "secret" : "visible",
-					updatedAt: row.updatedAt.toISOString(),
-					ignoredReason: reservedKeyReason(row.key),
-				})),
-			},
-		};
-	},
+	run: async ({ ctx, options }) =>
+		runOperation(
+			environmentsSecretsList,
+			{ environmentId: options.environment ?? undefined },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

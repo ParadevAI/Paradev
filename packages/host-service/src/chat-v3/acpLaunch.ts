@@ -33,6 +33,7 @@ export async function resolveAcpLaunch(
 		binary: entry.binary,
 		signal,
 		minVersion: entry.minVersion,
+		install: entry.install,
 		upgrade: entry.upgrade,
 		env: () =>
 			buildChatAgentEnv({

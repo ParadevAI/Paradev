@@ -24,7 +24,9 @@ import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTermin
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { refreshQuery } from "renderer/lib/refreshQuery";
 import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
+import { onHostReconnect } from "renderer/routes/_authenticated/_dashboard/utils/onHostReconnect";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import type { ActivePaneStatus, PaneStatus } from "shared/tabs-types";
@@ -139,6 +141,14 @@ export interface SidebarStatusWorkspaceRef {
 interface WorkspaceStatusTarget {
 	workspaceId: string;
 	hostUrl: string | null;
+}
+
+const BINDING_QUERY_PROPS: "data"[] = ["data"];
+
+function combineBindingRows(
+	results: { data?: TerminalAgentBinding[] }[],
+): (TerminalAgentBinding[] | undefined)[] {
+	return results.map((result) => result.data);
 }
 
 function mapsShallowEqual<Value>(
@@ -263,8 +273,9 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				query.state.data?.some((binding) => binding.subagents?.length)
 					? 60_000
 					: false,
+			notifyOnChangeProps: BINDING_QUERY_PROPS,
 		})),
-		combine: (results) => results.map((result) => result.data),
+		combine: combineBindingRows,
 	});
 
 	// One lifecycle subscription pass for the whole sidebar (the per-row
@@ -304,6 +315,14 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
 			);
 		}
+		cleanups.push(
+			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
+				refreshQuery(
+					queryClient,
+					getTerminalAgentBindingsQueryKey(workspaceId),
+				),
+			),
+		);
 
 		return () => {
 			for (const cleanup of cleanups) cleanup();
@@ -468,4 +487,49 @@ export function useMarkSidebarWorkspaceTerminalsSeen(
 			markWorkspaceSeen(workspaceId, entry.reportedAt);
 		}
 	}, [store, workspaceId, markTerminalSeen, markWorkspaceSeen]);
+}
+
+/** Read actions for many workspaces. They read the store at call time, so the caller does not subscribe to each status. */
+export function useSidebarWorkspacesReadActions() {
+	const store = useSidebarWorkspaceStatusStore();
+	const setManualUnread = useNotificationStore(
+		(state) => state.setManualUnread,
+	);
+	const clearManualUnread = useNotificationStore(
+		(state) => state.clearManualUnread,
+	);
+	const markTerminalSeen = useNotificationStore(
+		(state) => state.markTerminalSeen,
+	);
+	const markWorkspaceSeen = useNotificationStore(
+		(state) => state.markWorkspaceSeen,
+	);
+	return useMemo(
+		() => ({
+			hasUnread: (workspaceIds: readonly string[]) =>
+				workspaceIds.some((workspaceId) => store.get(workspaceId).isUnread),
+			markRead: (workspaceIds: readonly string[]) => {
+				for (const workspaceId of workspaceIds) {
+					clearManualUnread(workspaceId);
+					const entry = store.get(workspaceId);
+					for (const binding of entry.bindings.values()) {
+						markTerminalSeen(binding.terminalId, binding.lastEventAt);
+					}
+					if (entry.reportedAt !== null) {
+						markWorkspaceSeen(workspaceId, entry.reportedAt);
+					}
+				}
+			},
+			markUnread: (workspaceIds: readonly string[]) => {
+				for (const workspaceId of workspaceIds) setManualUnread(workspaceId);
+			},
+		}),
+		[
+			store,
+			setManualUnread,
+			clearManualUnread,
+			markTerminalSeen,
+			markWorkspaceSeen,
+		],
+	);
 }

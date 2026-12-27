@@ -21,28 +21,24 @@ describe("pickPinned", () => {
 });
 
 describe("pinnedRows", () => {
-	test("names a host row's project and host, a Cloud row's repository and Cloud", () => {
+	test("marks rows as outside a project and keeps a host row's offline flag", () => {
 		const entries: PinnedEntry[] = [
 			{
 				id: "h",
 				kind: "host",
 				workspace: { id: "h" } as never,
-				projectName: "web",
-				hostName: "Studio",
 				offline: true,
 			},
-			{ id: "c", kind: "cloud", row: { id: "c" } as never, repoName: "api" },
-			{ id: "n", kind: "cloud", row: { id: "n" } as never, repoName: null },
+			{ id: "c", kind: "cloud", row: { id: "c" } as never },
 		];
-		expect(pinnedRows(entries, "Cloud")).toEqual([
+		expect(pinnedRows(entries)).toEqual([
 			{
 				kind: "workspace",
 				workspace: { id: "h" } as never,
-				detail: "web · Studio",
 				offline: true,
+				outsideProject: true,
 			},
-			{ kind: "cloudRow", row: { id: "c" } as never, detail: "api · Cloud" },
-			{ kind: "cloudRow", row: { id: "n" } as never, detail: "Cloud" },
+			{ kind: "cloudRow", row: { id: "c" } as never, outsideProject: true },
 		]);
 	});
 

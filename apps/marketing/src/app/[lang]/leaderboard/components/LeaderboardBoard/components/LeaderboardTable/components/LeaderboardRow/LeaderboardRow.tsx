@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { TierGateHover } from "@/app/[lang]/components/TierGateHover";
 import type {
 	LeaderboardMetric,
@@ -41,7 +41,7 @@ export function LeaderboardRow({
 				{row.rank}
 			</td>
 			<td className="px-2 sm:px-4 py-3">
-				<Link
+				<LocaleLink
 					href={`/${row.handle}`}
 					className="flex items-center gap-2 sm:gap-3 min-w-0 group/row"
 				>
@@ -72,7 +72,7 @@ export function LeaderboardRow({
 							</div>
 						)}
 					</div>
-				</Link>
+				</LocaleLink>
 			</td>
 			<td className="px-2 sm:px-4 py-3 hidden md:table-cell">
 				<TierGateHover

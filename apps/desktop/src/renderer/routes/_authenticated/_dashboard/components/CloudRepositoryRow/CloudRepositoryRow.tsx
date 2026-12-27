@@ -14,17 +14,17 @@ export function CloudRepositoryRow({
 		<button
 			type="button"
 			onClick={onOpen}
-			className="flex h-7 w-fit max-w-full items-center gap-2 rounded-sm px-2 text-left text-xs hover:bg-fill-hover"
+			className="flex min-h-7 w-fit max-w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs hover:bg-fill-hover"
 		>
 			<ProjectThumbnail
 				projectName={fullName}
 				iconUrl={resolveProjectIconUrl({
 					icon: null,
-					repoOwner: fullName.split("/")[0] || null,
+					repoOwner: fullName.includes("/") ? fullName.split("/")[0] : null,
 				})}
 				className="-mx-px size-4 rounded-[4px] text-[9px]"
 			/>
-			<span className="min-w-0 truncate">{fullName}</span>
+			<span className="min-w-0 [overflow-wrap:anywhere]">{fullName}</span>
 		</button>
 	);
 }

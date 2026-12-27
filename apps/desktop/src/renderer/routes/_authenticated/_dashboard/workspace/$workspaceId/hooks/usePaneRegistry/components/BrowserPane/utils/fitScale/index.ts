@@ -1,0 +1,1 @@
+export { fitScale } from "./fitScale";

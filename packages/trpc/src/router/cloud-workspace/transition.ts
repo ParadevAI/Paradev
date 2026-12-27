@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type { StoredCloudWorkspaceStatus } from "@superset/db/schema";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { and, eq, inArray } from "drizzle-orm";
@@ -14,13 +14,12 @@ import { nudge } from "../../lib/realtime";
 
 type Move = {
 	id: string;
-	from: readonly CloudWorkspaceStatus[];
-	providerSandboxId?: string;
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
 };
 
 async function moveCloudWorkspace(
-	args: Move & { to: CloudWorkspaceStatus },
+	args: Move & { to: StoredCloudWorkspaceStatus; box?: string },
 ): Promise<boolean> {
 	const moved = await db
 		.update(cloudWorkspaces)
@@ -29,9 +28,7 @@ async function moveCloudWorkspace(
 			and(
 				eq(cloudWorkspaces.id, args.id),
 				inArray(cloudWorkspaces.status, [...args.from]),
-				args.providerSandboxId === undefined
-					? undefined
-					: eq(cloudWorkspaces.providerSandboxId, args.providerSandboxId),
+				args.box ? eq(cloudWorkspaces.providerSandboxId, args.box) : undefined,
 			),
 		)
 		.returning({ id: cloudWorkspaces.id });
@@ -43,15 +40,15 @@ async function moveCloudWorkspace(
  * The provisioning job and a delete race on the same row: a delete that
  * lands while the box is being made must win, or the job would flip a
  * `archived` row back to `awake` and strand a billed sandbox nothing lists.
- * A job passes the box it was started for as `providerSandboxId`: an
- * unarchive that gave the row a new box has made that job stale.
- * Returns false when the row was no longer in any of `from`, or no longer
- * names `providerSandboxId`. A row that is
+ * Returns false if the status or the supplied box changed. A row that is
  * live again drops its failure; an archived one keeps why it failed. Only
  * `failCloudWorkspace` moves a row to `failed`.
  */
 export function transitionCloudWorkspace(
-	args: Move & { to: Exclude<CloudWorkspaceStatus, "failed"> },
+	args: Move & {
+		to: Exclude<StoredCloudWorkspaceStatus, "failed">;
+		box?: string;
+	},
 ): Promise<boolean> {
 	return moveCloudWorkspace(
 		args.to === "archived"
@@ -63,9 +60,9 @@ export function transitionCloudWorkspace(
 /** An Autumn refusal is an expected state: it is logged as a warning and opens no Sentry issue. */
 export async function failCloudWorkspace(args: {
 	scope: ControlScope;
-	from: readonly CloudWorkspaceStatus[];
-	providerSandboxId?: string;
+	from: readonly StoredCloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
+	box?: string;
 	reason: CloudWorkspaceFailureReason;
 	error: unknown;
 }): Promise<boolean> {
@@ -73,8 +70,8 @@ export async function failCloudWorkspace(args: {
 	const changed = await moveCloudWorkspace({
 		id: scope.cloudWorkspaceId,
 		from: args.from,
-		providerSandboxId: args.providerSandboxId,
 		to: "failed",
+		box: args.box,
 		set: { ...args.set, failureReason: args.reason, failedAt: new Date() },
 	});
 	nudge(scope.organizationId, "cloud_workspaces");

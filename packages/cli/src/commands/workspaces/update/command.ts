@@ -1,13 +1,9 @@
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import { workspacesUpdate } from "@superset/tools/operations/workspaces/update";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
-import {
-	type CloudWorkspaceResize,
-	describeResize,
-	updateCloudWorkspace,
-} from "./updateCloudWorkspace";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -52,10 +48,6 @@ export default command({
 	},
 	run: async ({ ctx, args, options }) => {
 		const id = args.id as string;
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
 
 		if (options.taskId !== undefined && options.clearTask) {
 			throw new CLIError(
@@ -83,74 +75,29 @@ export default command({
 				? options.tag
 				: undefined;
 
-		const cloudOnly = {
-			"--machine-size": options.machineSize,
-			"--visibility": options.visibility,
-			"--add-label": options.addLabel?.length ? options.addLabel : undefined,
-			"--remove-label": options.removeLabel?.length
-				? options.removeLabel
-				: undefined,
-		};
-		if (
-			options.name === undefined &&
-			taskId === undefined &&
-			tags === undefined &&
-			Object.values(cloudOnly).every((value) => value === undefined)
-		) {
-			throw new CLIError(
-				"No fields to update",
-				"Pass --name, --task-id, --clear-task, --tag, --clear-tags, --machine-size, --visibility, --add-label, or --remove-label",
-			);
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
 		);
-		if (!hostId) {
-			const data = await updateCloudWorkspace(ctx.api, id, {
+		return runOperation(
+			workspacesUpdate,
+			{
+				hostId,
+				id,
 				name: options.name ?? undefined,
+				taskId,
 				tags,
-				task: taskId,
 				visibility: options.visibility ?? undefined,
 				addLabels: options.addLabel ?? undefined,
 				removeLabels: options.removeLabel ?? undefined,
 				machineSize: options.machineSize ?? undefined,
-			});
-			const resize = data.resize as CloudWorkspaceResize | undefined;
-			return {
-				data,
-				message: resize
-					? describeResize(id, resize)
-					: `Updated cloud workspace ${id}`,
-			};
-		}
-		for (const [flag, value] of Object.entries(cloudOnly)) {
-			if (value !== undefined) {
-				throw new CLIError(
-					`${flag} applies to cloud workspaces only`,
-					"Drop --local and --host to target a cloud workspace",
-				);
-			}
-		}
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-		const updated = await target.client.workspace.update.mutate({
-			id,
-			...(options.name !== undefined ? { name: options.name } : {}),
-			...(taskId !== undefined ? { taskId } : {}),
-			...(tags !== undefined ? { tags } : {}),
-		});
-
-		return {
-			data: updated,
-			message: `Updated workspace ${id}`,
-		};
+			},
+			tools,
+		);
 	},
 });

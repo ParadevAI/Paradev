@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { computeInsertIndex, scrollLeftToRevealTab } from "./utils";
+import {
+	computeInsertIndex,
+	scrollLeftToRevealTab,
+	tabsFitWithAddSlot,
+} from "./utils";
 
 const TAB = 100;
 
@@ -47,5 +51,16 @@ describe("computeInsertIndex", () => {
 		expect(computeInsertIndex(50 + 130, track, 4, 100)).toBe(1);
 		expect(computeInsertIndex(50 + 170, track, 4, 100)).toBe(2);
 		expect(computeInsertIndex(50 + 900, track, 4, 100)).toBe(4);
+	});
+});
+
+describe("tabsFitWithAddSlot", () => {
+	test("needs room for the narrowest tabs and the add button", () => {
+		expect(
+			tabsFitWithAddSlot({ tabCount: 2, tabWidth: 72, trackWidth: 184 }),
+		).toBe(true);
+		expect(
+			tabsFitWithAddSlot({ tabCount: 2, tabWidth: 72, trackWidth: 183 }),
+		).toBe(false);
 	});
 });

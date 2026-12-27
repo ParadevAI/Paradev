@@ -23,7 +23,8 @@ type ActivePlan = RouterOutputs["billing"]["activePlan"];
 export function useCurrentPlan() {
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
-	const { data } = cloudTrpc.billing.activePlan.useQuery(undefined);
+	const query = cloudTrpc.billing.activePlan.useQuery(undefined);
+	const { data } = query;
 
 	const activePlan = isPlanFor(data, organizationId) ? data : undefined;
 	const isReady = activePlan !== undefined;
@@ -51,7 +52,14 @@ export function useCurrentPlan() {
 		return planTierFromSubscription(fetched);
 	}
 
-	return { plan, isReady, activePlan, resolvePlanWhenKnown };
+	return {
+		plan,
+		isReady,
+		loadFailed: query.isError && !isReady,
+		retry: () => query.refetch(),
+		activePlan,
+		resolvePlanWhenKnown,
+	};
 }
 
 function isPlanFor(

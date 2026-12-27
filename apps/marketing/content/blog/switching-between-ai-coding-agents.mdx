@@ -1,6 +1,6 @@
 ---
 title: "Switching Between AI Coding Agents Without Losing Context"
-description: "Keep useful context when a coding agent gets stuck. Learn when to resume, fork a session, or hand a summary to another agent."
+description: "When a coding agent gets stuck, keep its context: when to resume, fork a session, or hand a summary to another agent, and how Paradev does the handoff."
 author: kiet
 date: 2026-08-30
 category: Engineering
@@ -102,9 +102,9 @@ The fix is to read the raw pty output rather than the rendered screen, which mea
 
 ## How we handle it
 
-We ship this in [Paradev](https://superset.sh) because we kept hitting it ourselves. Any agent terminal has two actions behind the fork icon: **Continue with another agent**, which starts a different harness seeded with the source session's recent output, and **Fork session**, which asks the agent for a native clone of its own session and leaves the original running.
+We ship this in [Paradev](https://superset.sh) because we kept hitting it ourselves. Any agent terminal has [two actions behind the fork icon](https://docs.paradev.com/agent-sessions): **Continue with another agent**, which starts a different harness seeded with the source session's recent output, and **Fork session**, which asks the agent for a native clone of its own session and leaves the original running.
 
-Both work from the CLI:
+Both work from [the CLI](https://docs.paradev.com/cli/getting-started):
 
 ```bash
 superset agents create --workspace W --agent codex  --from-terminal T

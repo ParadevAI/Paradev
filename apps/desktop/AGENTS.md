@@ -21,7 +21,7 @@ Guardrail: localStorage is for small singleton UI state. Anything entity-scoped 
 
 ## Verifying renderer changes via CDP
 
-Read `.agents/skills/cdp-verification/SKILL.md`: attaching to the right renderer, repairing auth, and what counts as end-to-end evidence.
+Read `.agents/skills/cdp-verification/SKILL.md`: running the steps as one flow with `scripts/cdp-flow.ts`, attaching to the right renderer, repairing auth, and what counts as end-to-end evidence.
 
 ## Renderer failure architecture
 

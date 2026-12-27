@@ -12,15 +12,13 @@ export function GitHubAuthorAvatar({
 }: GitHubAuthorAvatarProps) {
 	return (
 		<Avatar
+			aria-hidden
 			className={cn(
 				"size-4 shrink-0 rounded-full ring-1 ring-border/50",
 				className,
 			)}
 		>
-			<AvatarImage
-				src={`https://github.com/${login}.png?size=64`}
-				alt={login}
-			/>
+			<AvatarImage src={`https://github.com/${login}.png?size=64`} alt="" />
 			<AvatarFallback className="text-[8px]">
 				{login.slice(0, 1).toUpperCase()}
 			</AvatarFallback>

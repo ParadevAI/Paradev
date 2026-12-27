@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Calendar } from "./calendar";
 
 const meta = {
-	title: "Calendar",
+	title: "UI/Calendar",
 	component: Calendar,
 	args: {
 		mode: "range",

@@ -1,7 +1,7 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, string } from "@superset/cli-framework";
+import { agentsExplain } from "@superset/tools/operations/agents/explain";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
-import { explainAgent } from "./explain-agent";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -19,69 +19,14 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const { target } = await resolveWorkspaceTarget(
-			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: options.host ?? undefined,
-				local: options.local ?? undefined,
-			},
-			options.workspace,
-		);
-		const client = target.client;
-		const ref = {
-			workspaceId: options.workspace,
-			terminalId: options.terminal,
-		};
-
-		const [live, { sessions }, processRunning] = await Promise.all([
-			client.terminalAgents.listByWorkspace.query({
-				workspaceId: options.workspace,
-			}),
-			client.terminal.list.query({ workspaceId: options.workspace }),
-			client.terminal.hasRunningProcess
-				.query(ref)
-				.then((result) => result.running)
-				.catch(() => null),
-		]);
-		// The live row carries subagents and queued prompts; the saved row from
-		// `terminalAgents.get` is only needed for a session that has ended.
-		const binding =
-			live.find((row) => row.terminalId === options.terminal) ??
-			(await client.terminalAgents.get.query(ref).catch((error: unknown) => {
-				if (
-					error instanceof Error &&
-					/No procedure found on path "?terminalAgents\.get/.test(error.message)
-				) {
-					return null;
-				}
-				throw error;
-			}));
-		const explanation = explainAgent({
-			binding,
-			terminalAlive: sessions.some(
-				(session) => session.terminalId === options.terminal,
-			),
-			processRunning,
-			now: Date.now(),
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-		return {
-			data: {
-				terminalId: options.terminal,
-				...explanation,
-				lastEventType: binding?.lastEventType ?? null,
-				lastEventAt: binding?.lastEventAt ?? null,
-			},
-			message: [
-				explanation.headline,
-				`Why: ${explanation.because}.`,
-				...explanation.details,
-			].join("\n"),
-		};
+		return runOperation(
+			agentsExplain,
+			{ workspaceId: options.workspace, terminalId: options.terminal },
+			tools,
+		);
 	},
 });

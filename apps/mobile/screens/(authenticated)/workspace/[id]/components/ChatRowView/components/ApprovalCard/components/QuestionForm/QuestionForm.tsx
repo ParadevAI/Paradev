@@ -14,11 +14,16 @@ import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
+import Animated, {
+	FadeIn,
+	LayoutAnimationConfig,
+} from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { AskerLabel } from "../AskerLabel";
 import { QuestionPage } from "./components/QuestionPage";
+import { usePickAdvance } from "./hooks/usePickAdvance";
 
 export function QuestionForm({
 	sessionId,
@@ -31,7 +36,7 @@ export function QuestionForm({
 	approval: ApprovalRequest;
 	form: NonNullable<ApprovalRequest["form"]>;
 	asker?: string | undefined;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
 	const { t } = useLingui();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
@@ -45,7 +50,11 @@ export function QuestionForm({
 	const last = index >= pages.length - 1;
 	const several = pages.length > 1;
 
+	const { advanceTo, cancel: cancelAdvance } = usePickAdvance(setPageIndex);
+
 	const respond = (decision: Decision) => {
+		if (!onRespond) return;
+		cancelAdvance();
 		setSending(true);
 		void onRespond(approval.id, decision).finally(() => setSending(false));
 	};
@@ -67,7 +76,11 @@ export function QuestionForm({
 		);
 		respond({ type: "form", values: filled });
 	};
-	const next = () => (last ? submit() : setPageIndex(index + 1));
+	const goTo = (target: number) => {
+		cancelAdvance();
+		setPageIndex(target);
+	};
+	const next = () => (last ? submit() : goTo(index + 1));
 
 	const choicesFor = (field: FormField) =>
 		field.input === "boolean"
@@ -96,7 +109,8 @@ export function QuestionForm({
 		}
 		const unpick = values[field.id] === value;
 		setValues((current) => ({ ...current, [field.id]: unpick ? "" : value }));
-		if (!unpick && !last) setPageIndex(index + 1);
+		if (unpick) cancelAdvance();
+		else if (!last) advanceTo(index + 1);
 	};
 
 	return (
@@ -112,7 +126,7 @@ export function QuestionForm({
 							className="flex-1 py-1"
 							hitSlop={6}
 							key={entry.field.id}
-							onPress={() => setPageIndex(entryIndex)}
+							onPress={() => goTo(entryIndex)}
 						>
 							<View
 								className={cn(
@@ -153,68 +167,76 @@ export function QuestionForm({
 					</Text>
 				) : null}
 			</View>
-			{page ? (
-				<QuestionPage
-					choices={choicesFor(page.field)}
-					disabled={sending}
-					key={page.field.id}
-					onEnter={next}
-					onPick={pick}
-					onType={(fieldId, text) =>
-						setValues((current) => ({ ...current, [fieldId]: text }))
-					}
-					page={page}
-					question={page.field.description ?? form.message}
-					values={values}
-				/>
-			) : (
-				<Text className="text-foreground text-[15px] font-medium leading-snug">
-					{form.message}
-				</Text>
-			)}
-			<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
-				<Pressable
-					accessibilityRole="button"
-					className={cn(
-						"rounded-md px-3 py-1.5 active:opacity-70",
-						sending && "opacity-50",
-					)}
-					disabled={sending}
-					onPress={() => respond({ type: "decline" })}
-				>
-					<Text className="text-muted-foreground text-[13px] font-medium">
-						<Trans>Skip</Trans>
+			<LayoutAnimationConfig skipEntering>
+				{page ? (
+					<Animated.View
+						entering={several ? FadeIn.duration(160) : undefined}
+						key={page.field.id}
+					>
+						<QuestionPage
+							choices={choicesFor(page.field)}
+							disabled={sending || !onRespond}
+							onEnter={next}
+							onPick={pick}
+							onType={(fieldId, text) =>
+								setValues((current) => ({ ...current, [fieldId]: text }))
+							}
+							page={page}
+							question={page.field.description ?? form.message}
+							values={values}
+						/>
+					</Animated.View>
+				) : (
+					<Text className="text-foreground text-[15px] font-medium leading-snug">
+						{form.message}
 					</Text>
-				</Pressable>
-				<View className="ml-auto flex-row items-center gap-2">
-					{index > 0 ? (
-						<Pressable
-							accessibilityRole="button"
-							className="rounded-md bg-white/10 px-3 py-1.5 active:opacity-70"
-							disabled={sending}
-							onPress={() => setPageIndex(index - 1)}
-						>
-							<Text className="text-foreground text-[13px] font-medium">
-								<Trans>Back</Trans>
-							</Text>
-						</Pressable>
-					) : null}
+				)}
+			</LayoutAnimationConfig>
+			{onRespond ? (
+				<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
 					<Pressable
 						accessibilityRole="button"
-						accessibilityState={{ disabled: sending || (last && blocked) }}
 						className={cn(
-							"rounded-md bg-white px-3 py-1.5 active:opacity-70",
-							(sending || (last && blocked)) && "opacity-50",
+							"rounded-md px-3 py-1.5 active:opacity-70",
+							sending && "opacity-50",
 						)}
-						disabled={sending || (last && blocked)}
-						onPress={next}
+						disabled={sending}
+						onPress={() => respond({ type: "decline" })}
 					>
-						<Text className="text-[13px] font-medium text-black">
-							{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
+						<Text className="text-muted-foreground text-[13px] font-medium">
+							<Trans>Skip</Trans>
 						</Text>
 					</Pressable>
+					<View className="ml-auto flex-row items-center gap-2">
+						{index > 0 ? (
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-md bg-white/10 px-3 py-1.5 active:opacity-70"
+								disabled={sending}
+								onPress={() => goTo(index - 1)}
+							>
+								<Text className="text-foreground text-[13px] font-medium">
+									<Trans>Back</Trans>
+								</Text>
+							</Pressable>
+						) : null}
+						<Pressable
+							accessibilityRole="button"
+							accessibilityState={{ disabled: sending || (last && blocked) }}
+							className={cn(
+								"rounded-md bg-white px-3 py-1.5 active:opacity-70",
+								(sending || (last && blocked)) && "opacity-50",
+							)}
+							disabled={sending || (last && blocked)}
+							onPress={next}
+						>
+							<Text className="text-[13px] font-medium text-black">
+								{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
+							</Text>
+						</Pressable>
+					</View>
 				</View>
-			</View>
+			) : null}
 		</View>
 	);
 }

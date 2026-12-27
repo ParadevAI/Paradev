@@ -11,7 +11,7 @@ interface CloudTaskIconProps {
 export function CloudTaskIcon({ task }: CloudTaskIconProps) {
 	if (!task.status) {
 		return (
-			<span className="size-3.5 shrink-0 rounded-full border border-muted-foreground/40" />
+			<span className="inline-block size-3.5 shrink-0 rounded-full border border-muted-foreground/40" />
 		);
 	}
 	return (

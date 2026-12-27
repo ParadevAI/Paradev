@@ -1,7 +1,12 @@
-import { organizationBilling, seatItem } from "@superset/auth/billing";
+import {
+	catalogAutumnPlans,
+	organizationBilling,
+	seatItem,
+} from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { subscriptions } from "@superset/db/schema";
 import * as authSchema from "@superset/db/schema/auth";
+import { planCatalogFromAutumn } from "@superset/shared/billing";
 import { getPostHogPersonProperties } from "@superset/trpc/posthog-persons";
 import { and, asc, eq } from "drizzle-orm";
 import Stripe from "stripe";
@@ -21,6 +26,7 @@ import {
 	formatSubscriptionCancelled,
 	formatSubscriptionStarted,
 	getDiscountInfo,
+	type PlanLineupEntry,
 	type PreviousPlan,
 	planLabel,
 	type SubscriberProfile,
@@ -237,6 +243,15 @@ async function previousPlanFromPrice(
 	}
 }
 
+async function planLineup(): Promise<PlanLineupEntry[]> {
+	try {
+		return planCatalogFromAutumn(await catalogAutumnPlans());
+	} catch (error) {
+		console.error("[stripe/notify-slack] Failed to read plan lineup:", error);
+		return [];
+	}
+}
+
 // --- Route handler ---
 
 export async function POST(request: Request) {
@@ -285,17 +300,18 @@ export async function POST(request: Request) {
 			// Prefer fresh fields: the portal attaches feedback after the queued webhook snapshot
 			const queued = payload.cancellationDetails ?? null;
 			const fresh = enriched.cancellationDetails;
-			blocks = formatSubscriptionCancelled({
-				...enriched,
-				cancellationDetails:
-					fresh || queued
-						? {
-								comment: fresh?.comment ?? queued?.comment,
-								feedback: fresh?.feedback ?? queued?.feedback,
-								reason: fresh?.reason ?? queued?.reason,
-							}
-						: null,
-			});
+			const cancellationDetails =
+				fresh || queued
+					? {
+							comment: fresh?.comment ?? queued?.comment,
+							feedback: fresh?.feedback ?? queued?.feedback,
+							reason: fresh?.reason ?? queued?.reason,
+						}
+					: null;
+			blocks = formatSubscriptionCancelled(
+				{ ...enriched, cancellationDetails },
+				await subscriberProfile(enriched),
+			);
 			break;
 		}
 		case "seat_added":
@@ -332,7 +348,12 @@ export async function POST(request: Request) {
 						payload.previousSeats ?? enriched.seatCount,
 					)
 				: null;
-			blocks = formatPlanChanged(enriched, previous, payload.previousInterval);
+			blocks = formatPlanChanged(
+				enriched,
+				previous,
+				payload.previousInterval,
+				previous ? await planLineup() : [],
+			);
 			break;
 		}
 	}

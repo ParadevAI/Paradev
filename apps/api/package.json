@@ -13,7 +13,7 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "0.78.0",
-		"@better-auth/oauth-provider": "1.6.22",
+		"@better-auth/oauth-provider": "1.7.32",
 		"@linear/sdk": "68.1.1",
 		"@modelcontextprotocol/sdk": "1.32.0",
 		"@notionhq/client": "5.25.2",
@@ -26,6 +26,7 @@
 		"@superset/auth": "workspace:*",
 		"@superset/db": "workspace:*",
 		"@superset/email": "workspace:*",
+		"@superset/i18n": "workspace:*",
 		"@superset/mcp": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@superset/trpc": "workspace:*",
@@ -34,7 +35,8 @@
 		"@upstash/qstash": "2.10.1",
 		"@upstash/ratelimit": "2.0.8",
 		"@upstash/redis": "1.37.0",
-		"better-auth": "1.6.22",
+		"@vercel/queue": "0.10.0",
+		"better-auth": "1.7.32",
 		"date-fns": "4.1.0",
 		"drizzle-orm": "0.45.2",
 		"import-in-the-middle": "2.0.1",
@@ -52,6 +54,7 @@
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
+		"@electric-sql/pglite": "0.5.16",
 		"@lingui/swc-plugin": "6.7.1",
 		"@microsoft/microsoft-graph-types": "2.43.1",
 		"@superset/typescript": "workspace:*",

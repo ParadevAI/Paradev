@@ -7,19 +7,30 @@ import {
 } from "@superset/local-db";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 import { Button } from "@superset/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@superset/ui/dialog";
+import { cn } from "@superset/ui/utils";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
-import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
-import { getAgentCommandText } from "renderer/lib/agent-launch-command";
+import {
+	useAgentConfigs,
+	v2AgentConfigsQueryOptions,
+} from "renderer/hooks/useAgentConfigs";
+import {
+	getAgentCommandText,
+	isRetiredAgentLink,
+} from "renderer/lib/agent-launch-command";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import type { PresetColumnKey } from "renderer/routes/_authenticated/settings/presets/types";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import { AgentsSettings } from "./components/AgentsSettings";
 import { PresetEditorDialog } from "./components/PresetEditorDialog";
 
 import { PresetsTable } from "./components/PresetsTable";
@@ -29,6 +40,7 @@ import {
 } from "./components/QuickAddPresets";
 import type { AutoApplyField } from "./constants";
 import type { PresetProjectOption } from "./preset-project-options";
+import { reorderVisiblePresets } from "./utils/reorderVisiblePresets";
 
 const DESCRIPTION_BY_PRESET_ID = new Map<string, string>(
 	HOST_AGENT_PRESETS.map((preset) => [preset.presetId, preset.description]),
@@ -62,12 +74,18 @@ export function PresetsSection({
 	const isDark = useIsDarkTheme();
 	const collections = useCollections();
 
-	// Read host agent configs from the host service — this is the same
-	// data source the /settings/agents page reads and writes, so edits
-	// there propagate here. The query is invalidated by those mutations.
+	const { configureAgents } = useSearch({
+		from: "/_authenticated/settings/terminal/",
+	});
+	const navigate = useNavigate();
+	const [agentEditor, setAgentEditor] = useState<{ id?: string } | null>(null);
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 
+	const { data: allAgents } = useQuery({
+		...v2AgentConfigsQueryOptions(activeHostUrl),
+		enabled: !!activeHostUrl,
+	});
 	const { data: presetRows = [] } = useLiveQuery(
 		(query) =>
 			query
@@ -92,9 +110,19 @@ export function PresetsSection({
 		() => presetRows as unknown as TerminalPreset[],
 		[presetRows],
 	);
+	const visibleIds = useMemo(
+		() =>
+			new Set(
+				presetRows
+					.filter((row) => !isRetiredAgentLink(row, allAgents))
+					.map((row) => row.id),
+			),
+		[presetRows, allAgents],
+	);
 
 	const [localPresets, setLocalPresets] =
 		useState<TerminalPreset[]>(serverPresets);
+	const visiblePresets = localPresets.filter((row) => visibleIds.has(row.id));
 	const [editingPresetId, setEditingPresetId] = useState<string | null>(
 		editingPresetIdFromRoute ?? null,
 	);
@@ -317,25 +345,6 @@ export function PresetsSection({
 		[updatePreset],
 	);
 
-	const reorderPresets = useCallback(
-		(presetId: string, targetIndex: number) => {
-			const orderedIds = presetRows.map((preset) => preset.id);
-			const currentIndex = orderedIds.indexOf(presetId);
-			if (currentIndex === -1) return;
-			if (targetIndex < 0 || targetIndex >= orderedIds.length) return;
-
-			const [moved] = orderedIds.splice(currentIndex, 1);
-			orderedIds.splice(targetIndex, 0, moved);
-
-			for (const [index, id] of orderedIds.entries()) {
-				collections.terminalPresets.update(id, (draft) => {
-					draft.tabOrder = index;
-				});
-			}
-		},
-		[collections.terminalPresets, presetRows],
-	);
-
 	const handleCellChange = useCallback(
 		(rowIndex: number, column: PresetColumnKey, value: string) => {
 			setLocalPresets((prev) =>
@@ -505,21 +514,30 @@ export function PresetsSection({
 
 	const handleLocalReorder = useCallback(
 		(fromIndex: number, toIndex: number) => {
-			setLocalPresets((prev) => {
-				const newPresets = [...prev];
-				const [removed] = newPresets.splice(fromIndex, 1);
-				newPresets.splice(toIndex, 0, removed);
-				return newPresets;
-			});
+			setLocalPresets((prev) =>
+				reorderVisiblePresets(prev, visibleIds, fromIndex, toIndex),
+			);
 		},
-		[],
+		[visibleIds],
 	);
 
 	const handlePersistReorder = useCallback(
 		(presetId: string, targetIndex: number) => {
-			reorderPresets(presetId, targetIndex);
+			const fromIndex = [...visibleIds].indexOf(presetId);
+			const ordered = reorderVisiblePresets(
+				presetRows,
+				visibleIds,
+				fromIndex,
+				targetIndex,
+			);
+			for (const [index, row] of ordered.entries()) {
+				if (row.tabOrder === index) continue;
+				collections.terminalPresets.update(row.id, (draft) => {
+					draft.tabOrder = index;
+				});
+			}
 		},
-		[reorderPresets],
+		[collections.terminalPresets, presetRows, visibleIds],
 	);
 
 	const handleCloseEditor = useCallback(() => {
@@ -629,8 +647,8 @@ export function PresetsSection({
 	return (
 		<div>
 			<div className="rounded-lg border border-border overflow-hidden divide-y divide-border">
-				<div className="flex items-start justify-between gap-3 p-4">
-					<div className="min-w-0">
+				<div className="flex flex-wrap items-start justify-between gap-3 p-4">
+					<div className="min-w-0 flex-1 basis-60">
 						<h3 className="text-sm font-medium">
 							<HighlightText
 								text={t({
@@ -648,8 +666,16 @@ export function PresetsSection({
 						</p>
 					</div>
 					<div className="flex shrink-0 items-center gap-2">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => setAgentEditor({})}
+						>
+							<Trans>Agent settings</Trans>
+						</Button>
 						{showQuickAdd && (
 							<QuickAddPresets
+								onManage={() => setAgentEditor({})}
 								pills={quickAddPills}
 								isDark={isDark}
 								keepOpenOnAdd
@@ -668,7 +694,7 @@ export function PresetsSection({
 
 				{showPresets && (
 					<PresetsTable
-						presets={localPresets}
+						presets={visiblePresets}
 						isLoading={false}
 						projectOptionsById={projectOptionsById}
 						agents={agents}
@@ -682,11 +708,49 @@ export function PresetsSection({
 				)}
 			</div>
 
+			<Dialog
+				open={!!agentEditor || !!configureAgents}
+				onOpenChange={(open) => {
+					if (!open) {
+						setAgentEditor(null);
+						if (configureAgents)
+							void navigate({
+								to: "/settings/terminal",
+								replace: true,
+								search: {},
+							});
+					}
+				}}
+			>
+				<DialogContent
+					className={cn(
+						"h-[85vh] grid-rows-[minmax(0,1fr)] overflow-hidden p-0",
+						agentEditor?.id ? "sm:max-w-3xl" : "sm:max-w-5xl",
+					)}
+				>
+					<DialogTitle className="sr-only">
+						<Trans>Agent settings</Trans>
+					</DialogTitle>
+					{(agentEditor || configureAgents) && (
+						<AgentsSettings
+							onAgentChanged={syncLinkedPresetSnapshots}
+							initialAgentId={agentEditor?.id}
+							singleAgent={!!agentEditor?.id}
+							onAgentDeleted={() => {
+								if (agentEditor?.id) setAgentEditor(null);
+							}}
+						/>
+					)}
+				</DialogContent>
+			</Dialog>
 			<PresetEditorDialog
+				onEditAgent={(id) => {
+					handleCloseEditor();
+					setAgentEditor({ id });
+				}}
 				preset={editingPreset}
 				projects={projectOptions}
 				agents={agents}
-				onLinkedAgentSaved={syncLinkedPresetSnapshots}
 				open={!!editingPreset}
 				onOpenChange={(open) => !open && handleCloseEditor()}
 				onDeletePreset={handleDeleteEditingPreset}

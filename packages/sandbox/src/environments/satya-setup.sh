@@ -65,6 +65,14 @@ sudo -E apt-get update -qq
 apt_install stripe
 log "stripe $(stripe --version 2>/dev/null) installed"
 
+# cloudflared: scripts/cloud-e2e-dev.ts opens its tunnel with it.
+CLOUDFLARED_VERSION=2026.11.0
+CLOUDFLARED_SHA256=51f7c68b57ed7269164075d7e789efce5b59355982f06392deeb037d982a51fd
+curl -fsSL -o "$CACHE_DIR/cloudflared" "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64" &&
+  echo "$CLOUDFLARED_SHA256  $CACHE_DIR/cloudflared" | sha256sum -c --quiet &&
+  sudo install -m 755 "$CACHE_DIR/cloudflared" /usr/local/bin/cloudflared &&
+  log "$(cloudflared --version 2>/dev/null) installed" || { log "cloudflared install failed"; exit 1; }
+
 # The dev stack and the workspace's database are the repository's own
 # .paradev/setup.cloud.sh and .paradev/dev-stack.cloud.sh, run by the start
 # hook. This environment only adds what is not in the repository: the shell
@@ -96,6 +104,14 @@ if [ -d "$CONFIG_DIR/zsh/themes" ]; then
   mkdir -p "$ZSH_CUSTOM/themes"
   cp "$CONFIG_DIR"/zsh/themes/*.zsh-theme "$ZSH_CUSTOM/themes/" 2>/dev/null &&
     log "themes installed from config repo"
+fi
+
+# config.zsh sources oh-my-zsh itself. A second source from the installer's
+# .zshrc rewrites the completion dump on every shell start (about 0.6 s).
+if grep -qs "oh-my-zsh.sh" "$CONFIG_DIR/zsh/config.zsh" &&
+  grep -qs '^source \$ZSH/oh-my-zsh\.sh$' "$HOME/.zshrc"; then
+  sed -i '/^source \$ZSH\/oh-my-zsh\.sh$/d' "$HOME/.zshrc"
+  log "installer's oh-my-zsh source removed from .zshrc"
 fi
 
 if ! grep -qs "code/config/zsh/config.zsh" "$HOME/.zshrc" 2>/dev/null; then

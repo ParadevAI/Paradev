@@ -20,7 +20,7 @@ export function Providers({
 }: {
 	children: React.ReactNode;
 	locale: SupportedLocale;
-	initialMessages: Messages;
+	initialMessages?: Messages;
 }) {
 	return (
 		<PostHogProvider client={posthog}>

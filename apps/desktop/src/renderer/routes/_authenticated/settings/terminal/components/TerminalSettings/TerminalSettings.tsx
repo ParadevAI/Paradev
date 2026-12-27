@@ -51,10 +51,13 @@ export function TerminalSettings({
 		SETTING_ITEM_ID.TERMINAL_PRESETS,
 		visibleItems,
 	);
-	const showQuickAdd = isItemVisible(
-		SETTING_ITEM_ID.TERMINAL_QUICK_ADD,
-		visibleItems,
-	);
+	const showQuickAdd =
+		[
+			SETTING_ITEM_ID.AGENTS_COMMANDS,
+			SETTING_ITEM_ID.AGENTS_ENABLED,
+			SETTING_ITEM_ID.AGENTS_TASK_PROMPTS,
+		].some((id) => isItemVisible(id, visibleItems)) ||
+		isItemVisible(SETTING_ITEM_ID.TERMINAL_QUICK_ADD, visibleItems);
 	const showSessions = isItemVisible(
 		SETTING_ITEM_ID.TERMINAL_SESSIONS,
 		visibleItems,

@@ -1,6 +1,6 @@
 ---
 title: Bring Your Own Cloud
-description: Run Paradev on a server in your own cloud and open it from the desktop or phone app
+description: Run Paradev on a Linux server in your own cloud and open it from the desktop or phone app. Install the CLI, start the host, add repos, and review security.
 pro: true
 ---
 
@@ -32,10 +32,10 @@ On the server:
 curl -fsSL https://paradev.com/cli/install.sh | sh
 ```
 
-This installs Paradev under `~/superset` and adds `~/superset/bin` to `PATH` for new shells. For the current session, run:
+This installs Paradev under `~/.paradev/runtime` and adds `~/.paradev/runtime/bin` to `PATH` for new shells. For the current session, run:
 
 ```bash
-export PATH="$HOME/superset/bin:$PATH"
+export PATH="$HOME/.paradev/runtime/bin:$PATH"
 ```
 
 See [Getting Started](/cli/getting-started#standalone-install).
@@ -101,4 +101,4 @@ If the project already exists on another machine, attach this server to it with 
 
 - Use a server for Paradev only. Anyone you grant access to can reach everything the host can, including its agent sign-ins.
 - Keep only the repos and credentials you mean to share on it.
-- Agents still use your own subscriptions and keys. Paradev does not proxy model calls.
+- Agents still use your own subscriptions and keys. Your provider bills you directly for model use.

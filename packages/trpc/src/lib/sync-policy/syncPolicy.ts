@@ -6,6 +6,7 @@ import { organizations } from "@superset/db/schema/auth";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	PAID_PLAN_TIERS,
+	type PlanTier,
 } from "@superset/shared/billing";
 import {
 	and,
@@ -32,9 +33,11 @@ const LAPSE_GRACE = sql`now() - interval '7 days'`;
  * tokens refreshed, backfills run, GitHub App installation unsuspended.
  *
  * Today that is "on a paying plan, or was until less than a week ago". This
- * is the one place to add a rule such as recent activity; every consumer takes
- * the predicate from here, so the suspend cron and the accept paths cannot
- * disagree about who is iced.
+ * is the one place to add a rule such as recent activity.
+ *
+ * This reads only the `subscriptions` table, so it misses a plan that exists
+ * only in Autumn. It is a lower bound: a caller that drops work or readmits an
+ * organization decides with `syncingOrganizationIds` or `organizationSyncsNow`.
  */
 export function organizationSyncs(organizationId: SQLWrapper): SQL {
 	return exists(
@@ -60,30 +63,53 @@ export function organizationSyncs(organizationId: SQLWrapper): SQL {
 	);
 }
 
+export type PlanReader = (organizationId: string) => Promise<PlanTier | null>;
+
+const AUTUMN_READ_CONCURRENCY = 10;
+
+/**
+ * The organizations among `organizationIds` whose integrations sync. Autumn is
+ * read only for the ones the `subscriptions` table does not already admit:
+ * a plan with no Stripe subscription behind it has no row there.
+ */
 export async function syncingOrganizationIds(
 	organizationIds: string[],
+	readPlan: PlanReader | null = billingUsesAutumn
+		? organizationPlanFromAutumn
+		: null,
 ): Promise<Set<string>> {
-	if (organizationIds.length === 0) return new Set();
+	const ids = [...new Set(organizationIds)];
+	if (ids.length === 0) return new Set();
 	const rows = await db
 		.select({ id: organizations.id })
 		.from(organizations)
 		.where(
-			and(
-				inArray(organizations.id, organizationIds),
-				organizationSyncs(organizations.id),
+			and(inArray(organizations.id, ids), organizationSyncs(organizations.id)),
+		);
+	const syncing = new Set(rows.map((row) => row.id));
+	if (!readPlan) return syncing;
+
+	const unpaid = ids.filter((id) => !syncing.has(id));
+	for (let i = 0; i < unpaid.length; i += AUTUMN_READ_CONCURRENCY) {
+		const batch = unpaid.slice(i, i + AUTUMN_READ_CONCURRENCY);
+		const tiers = await Promise.all(
+			batch.map((id) =>
+				readPlan(id).catch((error) => {
+					console.error(`[sync-policy] plan read failed for ${id}:`, error);
+					return null;
+				}),
 			),
 		);
-	return new Set(rows.map((row) => row.id));
+		for (const [index, id] of batch.entries()) {
+			const tier = tiers[index];
+			if (tier && tier !== "free") syncing.add(id);
+		}
+	}
+	return syncing;
 }
 
 export async function organizationSyncsNow(
 	organizationId: string,
 ): Promise<boolean> {
-	if (
-		billingUsesAutumn &&
-		(await organizationPlanFromAutumn(organizationId)) !== "free"
-	) {
-		return true;
-	}
 	return (await syncingOrganizationIds([organizationId])).has(organizationId);
 }

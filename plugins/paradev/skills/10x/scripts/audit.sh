@@ -8,7 +8,7 @@ if command -v paradev >/dev/null 2>&1; then
 elif command -v superset >/dev/null 2>&1; then
   CLI=superset
 else
-  echo "paradev CLI not found on PATH; install with: curl -fsSL https://paradev.com/cli/install.sh | sh" >&2
+  echo "paradev CLI not found on PATH; install it from https://docs.paradev.com/cli/getting-started" >&2
   exit 1
 fi
 if ! command -v jq >/dev/null 2>&1; then

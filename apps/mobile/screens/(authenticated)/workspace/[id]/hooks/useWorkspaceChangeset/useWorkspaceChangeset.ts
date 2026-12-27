@@ -36,8 +36,7 @@ export function getWorkspaceChangesetQueryKey(workspaceId: string | null) {
 
 /**
  * The workspace's working-tree changeset: one row per path (last write wins
- * across against-base → staged → unstaged, matching useVisibleDiffStats so
- * totals agree with the home diff chip), tagged with the source category
+ * across against-base → staged → unstaged), tagged with the source category
  * that `git.getDiff` expects.
  */
 export function useWorkspaceChangeset(

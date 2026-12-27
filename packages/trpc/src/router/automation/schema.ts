@@ -1,4 +1,5 @@
 import { automationSessionKindValues } from "@superset/db/schema";
+import { isWellFormedOptionId } from "@superset/shared/agent-models";
 import { automationGroupInputSchema } from "@superset/shared/automation-group";
 import { draftTriggerSchema } from "@superset/shared/automation-triggers";
 import { MACHINE_SIZES } from "@superset/shared/billing";
@@ -15,6 +16,10 @@ import { z } from "zod";
  */
 const triggers = z.array(draftTriggerSchema).max(25).optional();
 
+const modelSchema = z
+	.string()
+	.refine(isWellFormedOptionId, "Invalid model id")
+	.nullish();
 const agentSchema = z.string().min(1).max(200);
 
 function isValidIanaTimezone(timezone: string): boolean {
@@ -44,6 +49,7 @@ export const createAutomationSchema = z
 		// detail page fills in. Dispatch refuses to run an instruction-less one.
 		prompt: z.string().max(100_000),
 		agent: agentSchema,
+		model: modelSchema,
 		targetHostId: z.string().min(1).nullish(),
 		// Null/omitted with no workspace pin = session automation: each run
 		// creates a project-less session workspace (same convention as
@@ -63,7 +69,7 @@ export const createAutomationSchema = z
 		continueAgentSession: z.boolean().optional(),
 		// With no pinned workspace, the first run's workspace becomes the pin.
 		reuseWorkspace: z.boolean().optional(),
-		// Size of the cloud box each run starts; null = medium.
+		// Size of the cloud box each run starts; null = the default.
 		machineSize: z.enum(MACHINE_SIZES).nullish(),
 		// Optional because an automation may be entirely event-driven. Required
 		// only when no trigger set is supplied, which is the older client shape.
@@ -86,6 +92,7 @@ export const updateAutomationSchema = z.object({
 	name: z.string().min(1).max(200).optional(),
 	prompt: z.string().max(100_000).optional(),
 	agent: agentSchema.optional(),
+	model: modelSchema,
 	targetHostId: z.string().min(1).nullish(),
 	// Explicit null switches the automation to session mode; undefined keeps
 	// the existing project.
@@ -99,7 +106,7 @@ export const updateAutomationSchema = z.object({
 	group: automationGroupInputSchema.optional(),
 	continueAgentSession: z.boolean().optional(),
 	reuseWorkspace: z.boolean().optional(),
-	// Undefined keeps the existing size; null resets it to medium.
+	// Undefined keeps the existing size; null resets it to the default.
 	machineSize: z.enum(MACHINE_SIZES).nullish(),
 	rrule: rruleBody.optional(),
 	dtstart: z.coerce.date().optional(),
@@ -134,17 +141,11 @@ export const listOrgRunsSchema = z.object({
 	cursor: z
 		.object({ createdAt: z.string().min(1), id: z.string().uuid() })
 		.optional(),
-	status: z.enum(["all", "failed", "missed"]).default("all"),
+	status: z.enum(["all", "failed", "missed", "unsuccessful"]).default("all"),
 	scope: z.enum(["all", "mine"]).default("all"),
 });
 
 export const runPayloadSchema = z.object({ runId: z.string().uuid() });
-
-export const parseRruleSchema = z.object({
-	rrule: rruleBody,
-	timezone: iana,
-	dtstart: z.coerce.date().optional(),
-});
 
 export const sessionKindSchema = z.enum(automationSessionKindValues);
 

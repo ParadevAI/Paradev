@@ -1,9 +1,14 @@
 import { appRouter } from "@superset/trpc";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+import { logTrpcError } from "@/lib/server-error-log";
 import { createContext } from "@/trpc/context";
 
 const LEADERBOARD_CACHE_SECONDS = 300;
 const STATS_CACHE_SECONDS = 3600;
+const STATS_PATHS = new Set([
+	"leaderboard.public.stats",
+	"leaderboard.public.modelTrends",
+]);
 
 export const maxDuration = 300;
 
@@ -22,7 +27,7 @@ const handler = (req: Request) =>
 			if (!paths.every((path) => path.startsWith("leaderboard.public."))) {
 				return {};
 			}
-			const maxAge = paths.every((path) => path === "leaderboard.public.stats")
+			const maxAge = paths.every((path) => STATS_PATHS.has(path))
 				? STATS_CACHE_SECONDS
 				: LEADERBOARD_CACHE_SECONDS;
 			return {
@@ -32,20 +37,7 @@ const handler = (req: Request) =>
 				},
 			};
 		},
-		onError: ({ path, error }) => {
-			// Suppress NOT_FOUND for the known-dead device.heartbeat path (removed in
-			// #4490, old desktop clients gated behind UpdateRequiredPage still call
-			// it) and for public profile lookups, where an unknown handle is normal
-			// crawler traffic. All other NOT_FOUND errors should remain visible.
-			if (
-				error.code === "NOT_FOUND" &&
-				(path === "device.heartbeat" ||
-					path === "leaderboard.public.participant")
-			) {
-				return;
-			}
-			console.error(`❌ tRPC error on ${path ?? "<no-path>"}:`, error);
-		},
+		onError: ({ path, error, req }) => logTrpcError({ path, error, req }),
 	});
 
 export { handler as GET, handler as POST };

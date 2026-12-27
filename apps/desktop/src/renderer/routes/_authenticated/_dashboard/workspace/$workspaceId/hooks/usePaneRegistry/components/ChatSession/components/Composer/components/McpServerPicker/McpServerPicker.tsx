@@ -4,6 +4,7 @@ import type {
 	McpServerEntry,
 	McpServerScope,
 } from "@superset/shared/mcp-servers";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Command,
 	CommandInput,
@@ -168,7 +169,8 @@ export function McpServerPicker({
 					disabled={isRefreshing}
 					className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default"
 				>
-					<RefreshCwIcon
+					<SpinningIcon
+						icon={RefreshCwIcon}
 						className={cn(
 							"size-3.5",
 							isRefreshing && "animate-spin motion-reduce:animate-none",

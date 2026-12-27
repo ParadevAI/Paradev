@@ -7,6 +7,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import { Spinner } from "@superset/ui/spinner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -48,7 +49,9 @@ export function PluginDetail({
 }) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { install, uninstall, update, disable, isBusy } = usePluginMutations();
+	const { install, uninstall, update, disable, isBusy, pendingPluginNames } =
+		usePluginMutations();
+	const isPending = pendingPluginNames.includes(plugin.name);
 	const openNewWorkspace = useOpenNewWorkspace();
 
 	const [isConnectOpen, setIsConnectOpen] = useState(openConnect);
@@ -161,9 +164,25 @@ export function PluginDetail({
 							)}
 
 							{!plugin.installed && (
-								<Button size="sm" disabled={isBusy} onClick={installOrConnect}>
-									<LuPlus className="size-4" />
-									<Trans>Install plugin</Trans>
+								<Button
+									size="sm"
+									disabled={isBusy || isPending}
+									onClick={installOrConnect}
+								>
+									{isPending ? (
+										<>
+											<Spinner
+												aria-hidden
+												className="size-4 motion-reduce:animate-none"
+											/>
+											<Trans>Installing...</Trans>
+										</>
+									) : (
+										<>
+											<LuPlus className="size-4" />
+											<Trans>Install plugin</Trans>
+										</>
+									)}
 								</Button>
 							)}
 							{plugin.installed && (

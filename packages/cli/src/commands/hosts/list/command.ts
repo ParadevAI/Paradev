@@ -1,7 +1,9 @@
 import { string, table } from "@superset/cli-framework";
 import { getHostId } from "@superset/shared/host-info";
+import { hostsList } from "@superset/tools/operations/hosts/list";
 import { command } from "../../../lib/command";
 import { resolveOrganizationFromContext } from "../../../lib/resolve-org";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "List hosts accessible to you in an organization",
@@ -21,7 +23,14 @@ export default command({
 			options.org,
 		);
 
-		const rows = await ctx.api.host.list.query({ organizationId });
+		const { data: rows } = await runOperation(
+			hostsList,
+			{},
+			createCliToolContext(
+				{ ...ctx, config: { ...ctx.config, organizationId } },
+				{ host: undefined, local: undefined },
+			),
+		);
 		const localHostId = getHostId();
 		return rows.map((row) => ({
 			id: row.id,

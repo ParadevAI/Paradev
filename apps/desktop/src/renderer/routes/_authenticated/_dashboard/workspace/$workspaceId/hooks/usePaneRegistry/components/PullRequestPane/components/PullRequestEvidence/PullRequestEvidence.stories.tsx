@@ -1,6 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { PullRequestEvidence } from "./PullRequestEvidence";
+
+const toPages = (titles: string[]) =>
+	titles.map((title, index) => ({
+		id: `page-${index}`,
+		slug: `page-${index}`,
+		title,
+		thumbnailUrl:
+			index % 2 === 0
+				? "/fixtures/thumb-notes.jpg"
+				: "/fixtures/thumb-trace.jpg",
+	}));
 
 const meta = {
 	component: PullRequestEvidence,
@@ -12,15 +23,7 @@ const meta = {
 		),
 	],
 	args: {
-		pages: ["Test Results", "Screenshots", "CDP Video"].map((title, index) => ({
-			id: `page-${index}`,
-			slug: `page-${index}`,
-			title,
-			thumbnailUrl:
-				index % 2 === 0
-					? "/fixtures/thumb-notes.jpg"
-					: "/fixtures/thumb-trace.jpg",
-		})),
+		pages: toPages(["Test Results", "Screenshots", "CDP Video"]),
 		totalCount: 3,
 		moreCount: 0,
 		onShowMore: fn(),
@@ -43,6 +46,16 @@ export const NarrowRail: Story = {
 			</div>
 		),
 	],
+	args: {
+		pages: toPages(["Test Results", "Screenshots", "CDP Video", "Perf Trace"]),
+		totalCount: 4,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const first = canvas.getByText("Test Results").getBoundingClientRect();
+		const fourth = canvas.getByText("Perf Trace").getBoundingClientRect();
+		await expect(fourth.top).toBeGreaterThan(first.bottom);
+	},
 };
 export const Loading: Story = {
 	args: { pages: [], totalCount: undefined, isPending: true },

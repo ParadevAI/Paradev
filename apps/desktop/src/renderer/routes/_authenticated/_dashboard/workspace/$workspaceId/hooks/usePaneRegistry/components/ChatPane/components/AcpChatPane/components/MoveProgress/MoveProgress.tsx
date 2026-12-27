@@ -1,5 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
@@ -269,7 +270,7 @@ export function MoveProgress({
 						{index < current ? (
 							<Check className="size-3.5" />
 						) : index === current ? (
-							<Loader2 className="size-3.5 animate-spin" />
+							<SpinningIcon icon={Loader2} className="size-3.5 animate-spin" />
 						) : (
 							<Circle className="size-3.5" />
 						)}

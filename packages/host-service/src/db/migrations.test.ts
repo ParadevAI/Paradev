@@ -135,8 +135,29 @@ describe("host.db migrations", () => {
 		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
 
 		expect(tables(sqlite)).toContain("workspaces");
+		expect(tables(sqlite)).toContain("workspace_archive_defaults");
 		expect(tables(sqlite)).toContain("workspace_tags");
 		expect(tables(sqlite)).toContain("tag_folder_settings");
+	});
+
+	test("the archive defaults migration leaves existing archives unmarked", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0040_archive_teardown_and_retention",
+			}),
+		});
+		sqlite.run(
+			"INSERT INTO workspaces (id, worktree_path, branch, created_at, archived_at, archive_reason) VALUES ('w', '/repo/w', 'w', 1, 2, 'user')",
+		);
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+		expect(sqlite.query("SELECT archived_at FROM workspaces").all()).toEqual([
+			{ archived_at: 2 },
+		]);
+		expect(
+			sqlite.query("SELECT * FROM workspace_archive_defaults").all(),
+		).toEqual([]);
 	});
 
 	test("an Antigravity row on its earlier launch args moves to the current ones", () => {

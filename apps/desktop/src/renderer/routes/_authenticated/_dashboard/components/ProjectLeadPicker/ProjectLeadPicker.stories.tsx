@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProjectLeadPicker } from "./ProjectLeadPicker";
 
 const meta = {
@@ -32,12 +32,41 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithLead: Story = {};
+const openMenu: Story["play"] = async ({ canvasElement }) => {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "Pick a lead" }),
+	);
+	await waitFor(() =>
+		expect(within(document.body).getByRole("menu")).toBeVisible(),
+	);
+};
+
+const expectChecked = async (name: RegExp, iconCount: number) => {
+	const item = within(document.body).getByRole("menuitem", { name });
+	await expect(item.querySelectorAll("svg")).toHaveLength(iconCount);
+};
+
+export const WithLead: Story = {
+	play: async (context) => {
+		await openMenu(context);
+		await expectChecked(/Satya Patel/, 1);
+	},
+};
 
 export const NoLead: Story = {
 	args: { value: null },
+	play: async (context) => {
+		await openMenu(context);
+		await expectChecked(/No lead/, 2);
+	},
 };
 
 export const WithInvite: Story = {
 	args: { onInvite: fn() },
+	play: async (context) => {
+		await openMenu(context);
+		await expect(
+			within(document.body).getByRole("menuitem", { name: "Invite member" }),
+		).toBeVisible();
+	},
 };

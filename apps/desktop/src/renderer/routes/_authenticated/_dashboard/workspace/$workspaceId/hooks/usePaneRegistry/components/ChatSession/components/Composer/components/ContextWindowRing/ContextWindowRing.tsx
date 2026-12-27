@@ -4,7 +4,7 @@ import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	type ContextWindowLevel,
 	contextWindow,
@@ -20,12 +20,15 @@ export type ContextWindowRingProps = {
 	usage: SessionUsage;
 	onCompact?: () => void;
 	compactDisabled?: boolean;
+	/** Shown in the popover, under the context numbers. */
+	children?: ReactNode;
 };
 
 export function ContextWindowRing({
 	usage,
 	onCompact,
 	compactDisabled = false,
+	children,
 }: ContextWindowRingProps) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
@@ -106,6 +109,7 @@ export function ContextWindowRing({
 						<Trans>Session cost: {cost}</Trans>
 					</p>
 				)}
+				{children}
 				{onCompact && (
 					<div className="mt-3 border-t pt-3">
 						<Button

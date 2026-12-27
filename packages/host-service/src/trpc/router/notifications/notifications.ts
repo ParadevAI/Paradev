@@ -98,6 +98,24 @@ export const notificationsRouter = router({
 			return { success: true, ignored: true as const };
 		}
 
+		const agent = normalizeAgentIdentity(input.agent);
+		const prior = ctx.terminalAgentStore.get(input.terminalId);
+		const account =
+			verifyAttributionToken(input.terminalId, input.attributionToken) &&
+			eventType === "Attached" &&
+			input.accountProfile !== undefined &&
+			(!prior?.account ||
+				prior.agentId !== agent?.agentId ||
+				(input.launchId && input.launchId !== prior.launchId) ||
+				(agent?.sessionId &&
+					prior.agentSessionId &&
+					agent.sessionId !== prior.agentSessionId))
+				? await captureSessionAccount(
+						agent?.agentId,
+						input.accountProfile,
+						input.apiKey ?? false,
+					).catch(() => undefined)
+				: undefined;
 		const terminalSession = ctx.db.query.terminalSessions
 			.findFirst({
 				where: eq(terminalSessions.id, input.terminalId),
@@ -153,32 +171,14 @@ export const notificationsRouter = router({
 			return { success: true, ignored: true as const };
 		}
 
-		const agent = normalizeAgentIdentity(input.agent);
 		const preview = trimOrUndefined(input.preview);
 
-		const prior = ctx.terminalAgentStore.get(input.terminalId);
 		const repeatsOpenPrompt =
 			input.eventType === "Notification" &&
 			prior?.lastEventType === "PermissionRequest";
 		if (repeatsOpenPrompt) {
 			return { success: true, ignored: true as const };
 		}
-		const account =
-			verifyAttributionToken(input.terminalId, input.attributionToken) &&
-			eventType === "Attached" &&
-			input.accountProfile !== undefined &&
-			(!prior?.account ||
-				prior.agentId !== agent?.agentId ||
-				(input.launchId && input.launchId !== prior.launchId) ||
-				(agent?.sessionId &&
-					prior.agentSessionId &&
-					agent.sessionId !== prior.agentSessionId))
-				? await captureSessionAccount(
-						agent?.agentId,
-						input.accountProfile,
-						input.apiKey ?? false,
-					).catch(() => undefined)
-				: undefined;
 		ctx.terminalAgentStore.recordEvent({
 			account,
 			launchId: trimOrUndefined(input.launchId),

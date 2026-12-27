@@ -1,3 +1,4 @@
+import type { ChatRuntime } from "@superset/chat-runtime";
 import {
 	type AgentDefinitionId,
 	BUILTIN_AGENT_IDS,
@@ -8,13 +9,9 @@ import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
 import { reconcileMissingTerminalSessions } from "../../../terminal/reaper/reaper";
-import {
-	createTerminalSessionInternal,
-	disposeSessionAndWait,
-} from "../../../terminal/terminal";
+import { disposeSessionAndWait } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
-	TerminalAgentId,
 	TerminalAgentStore,
 } from "../../../terminal-agents";
 import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
@@ -23,6 +20,7 @@ import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { readHarnessTranscriptOffLoop } from "../../../terminal-agents/harness-sessions/read-off-loop";
 import {
 	claimResumeCandidateBinding,
+	countEndedWithoutAgentSession,
 	findResumeCandidateBinding,
 	findResumedSuccessorTerminalId,
 	getTerminalAgentBinding,
@@ -34,14 +32,6 @@ import {
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, router } from "../../index";
 import { type AgentRunResult, runAgentInWorkspace } from "../agents/agents";
-import { toTerminalSessionError } from "../terminal/errors";
-
-type GetOrCreateResult = {
-	binding: TerminalAgentBinding;
-	created: boolean;
-};
-
-const inflight = new Map<string, Promise<GetOrCreateResult>>();
 
 /**
  * `resumed: false` means there was nothing to do — no candidate, resume not
@@ -82,6 +72,7 @@ const MAX_BOOT_RESUMES = 8;
  * was reopened; one that died with the box was ended by the sweep moments ago.
  */
 const RESUMABLE_WINDOW_MS = 5 * 60_000;
+const LOGGED_LOOKBACK_MS = 24 * 60 * 60_000;
 
 /**
  * Whether the harness behind `binding` still holds its conversation, read
@@ -231,6 +222,60 @@ export function listAccountRestartCandidates(
 	return out;
 }
 
+type ChatRelauncher = Pick<
+	ChatRuntime["commands"],
+	"canRelaunchSession" | "relaunchSession"
+>;
+
+export function listAccountRestartChats(
+	db: HostDb,
+	store: TerminalAgentStore,
+	chats: ChatRelauncher | undefined,
+	provider: "claude" | "codex",
+): Array<{
+	binding: TerminalAgentBinding;
+	chatSessionId: string;
+	agentLabel: string;
+}> {
+	if (!chats) return [];
+	return store.list().flatMap((binding) => {
+		const { chatSessionId } = binding;
+		if (!chatSessionId || !chats.canRelaunchSession(chatSessionId)) return [];
+		const config = resolveHostAgentConfig(
+			db,
+			binding.definitionId ?? binding.agentId,
+		);
+		if (config?.presetId !== provider) return [];
+		return [{ binding, chatSessionId, agentLabel: config.label }];
+	});
+}
+
+export async function restartAccountChats(
+	db: HostDb,
+	store: TerminalAgentStore,
+	chats: ChatRelauncher | undefined,
+	provider: "claude" | "codex",
+): Promise<string[]> {
+	const restarted: string[] = [];
+	for (const { chatSessionId } of listAccountRestartChats(
+		db,
+		store,
+		chats,
+		provider,
+	)) {
+		try {
+			if (await chats?.relaunchSession(chatSessionId))
+				restarted.push(chatSessionId);
+		} catch (error) {
+			console.warn("[terminal-agents] account-switch chat restart failed", {
+				chatSessionId,
+				error,
+			});
+		}
+	}
+	return restarted;
+}
+
 /** The one place the resume path's dependencies are assembled. */
 export function resumeSessionDepsFor(
 	ctx: HostServiceContext,
@@ -260,10 +305,13 @@ export async function resumeCrashedAgentSessions(
 	reconcileMissingTerminalSessions(deps.db, [], new Map());
 
 	const resumedTerminalIds: string[] = [];
-	const since = Date.now() - RESUMABLE_WINDOW_MS;
-	const candidates = listResumeCandidateBindings(deps.db)
-		.filter((binding) => (binding.endedAt ?? 0) >= since)
-		.slice(0, limit);
+	const now = Date.now();
+	const since = now - RESUMABLE_WINDOW_MS;
+	const ended = listResumeCandidateBindings(deps.db).filter(
+		(binding) => (binding.endedAt ?? 0) >= now - LOGGED_LOOKBACK_MS,
+	);
+	const inWindow = ended.filter((binding) => (binding.endedAt ?? 0) >= since);
+	const candidates = inWindow.slice(0, limit);
 	for (const binding of candidates) {
 		try {
 			const result = await resumeTerminalAgentSession(deps, {
@@ -278,6 +326,14 @@ export async function resumeCrashedAgentSessions(
 			});
 		}
 	}
+	console.log(
+		"[terminal-agents] boot resume (candidates, resumed, over limit, outside window, without session):",
+		candidates.length,
+		resumedTerminalIds.length,
+		inWindow.length - candidates.length,
+		ended.length - inWindow.length,
+		countEndedWithoutAgentSession(deps.db, since),
+	);
 	return { resumedTerminalIds };
 }
 
@@ -357,21 +413,11 @@ export function findResumedSuccessor(
 	};
 }
 
-function inflightKey(
-	workspaceId: string,
-	agentId: TerminalAgentId,
-	definitionId: AgentDefinitionId | undefined,
-): string {
-	return `${workspaceId}::${agentId}::${definitionId ?? ""}`;
-}
-
 const terminalAgentIdSchema = z.enum(BUILTIN_AGENT_IDS);
 const agentDefinitionIdSchema = z.union([
 	z.enum(BUILTIN_AGENT_IDS),
 	z.string().regex(/^custom:.+$/, "must be a builtin id or `custom:<name>`"),
 ]) as z.ZodType<AgentDefinitionId>;
-
-const GET_OR_CREATE_TIMEOUT_MS = 10_000;
 
 const MAX_AGENT_TRANSCRIPT_CHARS = 400_000;
 
@@ -409,24 +455,6 @@ export const terminalAgentsRouter = router({
 				input.subagentId,
 			),
 		),
-
-	findActive: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				agentId: terminalAgentIdSchema,
-				definitionId: agentDefinitionIdSchema.optional(),
-			}),
-		)
-		.query(({ ctx, input }) => {
-			return (
-				ctx.terminalAgentStore.findActive(
-					input.workspaceId,
-					input.agentId,
-					input.definitionId,
-				) ?? null
-			);
-		}),
 
 	/**
 	 * The resumable agent session behind a dead terminal, if any: the binding
@@ -518,12 +546,17 @@ export const terminalAgentsRouter = router({
 
 	/**
 	 * The sessions {@link restartAccountSessions} would relaunch — exposed
-	 * separately so the Usage tab can ask before restarting anything.
+	 * separately so a client can ask before restarting anything.
 	 */
 	accountRestartCandidates: protectedProcedure
-		.input(z.object({ provider: z.enum(["claude", "codex"]) }))
-		.query(({ ctx, input }) =>
-			listAccountRestartCandidates(
+		.input(
+			z.object({
+				provider: z.enum(["claude", "codex"]),
+				includeChats: z.boolean().optional(),
+			}),
+		)
+		.query(({ ctx, input }) => [
+			...listAccountRestartCandidates(
 				ctx.db,
 				ctx.terminalAgentStore,
 				input.provider,
@@ -532,25 +565,44 @@ export const terminalAgentsRouter = router({
 				workspaceId: binding.workspaceId,
 				agentLabel,
 			})),
-		),
+			...(input.includeChats
+				? listAccountRestartChats(
+						ctx.db,
+						ctx.terminalAgentStore,
+						ctx.runtime.chat?.()?.commands,
+						input.provider,
+					).map(({ binding, chatSessionId, agentLabel }) => ({
+						terminalId: binding.terminalId,
+						workspaceId: binding.workspaceId,
+						agentLabel,
+						chatSessionId,
+					}))
+				: []),
+		]),
 
 	/** See {@link restartAccountSessions}. */
 	restartAccountSessions: protectedProcedure
-		.input(z.object({ provider: z.enum(["claude", "codex"]) }))
-		.mutation(({ ctx, input }) =>
-			restartAccountSessions(
-				{
-					db: ctx.db,
-					terminalAgentStore: ctx.terminalAgentStore,
-					runAgent: (runInput) => runAgentInWorkspace(ctx, runInput),
-					disposeSession: (terminalId) =>
-						disposeSessionAndWait(terminalId, ctx.db),
-					hasSession: (binding) => bindingHasHarnessSession(ctx.db, binding),
-					eventBus: ctx.eventBus,
-				},
+		.input(
+			z.object({
+				provider: z.enum(["claude", "codex"]),
+				includeChats: z.boolean().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { restartedTerminalIds } = await restartAccountSessions(
+				resumeSessionDepsFor(ctx),
 				input.provider,
-			),
-		),
+			);
+			const restartedChatSessionIds = input.includeChats
+				? await restartAccountChats(
+						ctx.db,
+						ctx.terminalAgentStore,
+						ctx.runtime.chat?.()?.commands,
+						input.provider,
+					)
+				: [];
+			return { restartedTerminalIds, restartedChatSessionIds };
+		}),
 
 	/**
 	 * Seed a resume candidate for a terminal recreated by the v1→v2 pane
@@ -603,147 +655,4 @@ export const terminalAgentsRouter = router({
 			});
 			return { success: true };
 		}),
-
-	/**
-	 * Reuse-or-launch primitive. Returns an existing active binding for the
-	 * `(workspaceId, agentId, definitionId)` triple, or spawns a fresh
-	 * terminal and waits up to 10s for the agent's hook to register.
-	 *
-	 * Resolves on the first lifecycle hook — not on REPL prompt-readiness.
-	 * Callers that need to `terminal.writeInput` immediately should add
-	 * their own readiness wait. Input formatting also lives in the caller.
-	 */
-	getOrCreate: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				agentId: terminalAgentIdSchema,
-				definitionId: agentDefinitionIdSchema.optional(),
-				initialCommand: z.string().trim().min(1).optional(),
-				cwd: z.string().optional(),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const { workspaceId, agentId, definitionId } = input;
-			const existing = ctx.terminalAgentStore.findActive(
-				workspaceId,
-				agentId,
-				definitionId,
-			);
-			if (existing) {
-				return { binding: existing, created: false };
-			}
-
-			// Coalesce concurrent callers so the same triple doesn't spawn twice.
-			const key = inflightKey(workspaceId, agentId, definitionId);
-			const pending = inflight.get(key);
-			if (pending) return pending;
-
-			const promise = (async (): Promise<GetOrCreateResult> => {
-				const terminalId = crypto.randomUUID();
-				const created = await createTerminalSessionInternal({
-					terminalId,
-					workspaceId,
-					db: ctx.db,
-					eventBus: ctx.eventBus,
-					...(input.initialCommand
-						? { initialCommand: input.initialCommand }
-						: {}),
-					...(input.cwd ? { cwd: input.cwd } : {}),
-				});
-
-				if ("error" in created) {
-					throw toTerminalSessionError(created);
-				}
-
-				try {
-					const binding = await waitForBinding({
-						store: ctx.terminalAgentStore,
-						workspaceId,
-						agentId,
-						definitionId,
-						terminalId: created.terminalId,
-						timeoutMs: GET_OR_CREATE_TIMEOUT_MS,
-					});
-					return { binding, created: true };
-				} catch (err) {
-					// Hook never landed — tear down the orphaned pty so retries
-					// don't pile up zombies.
-					await disposeSessionAndWait(created.terminalId, ctx.db).catch(
-						(cleanupError) => {
-							console.warn(
-								"[terminal-agents] failed to dispose timed-out terminal",
-								{ terminalId: created.terminalId, cleanupError },
-							);
-						},
-					);
-					throw err;
-				}
-			})();
-
-			inflight.set(key, promise);
-			try {
-				return await promise;
-			} finally {
-				inflight.delete(key);
-			}
-		}),
 });
-
-interface WaitForBindingArgs {
-	store: import("../../../terminal-agents").TerminalAgentStore;
-	workspaceId: string;
-	agentId: TerminalAgentId;
-	definitionId?: AgentDefinitionId;
-	terminalId: string;
-	timeoutMs: number;
-}
-
-function waitForBinding({
-	store,
-	workspaceId,
-	agentId,
-	definitionId,
-	terminalId,
-	timeoutMs,
-}: WaitForBindingArgs): Promise<TerminalAgentBinding> {
-	return new Promise((resolve, reject) => {
-		const match = (): TerminalAgentBinding | undefined => {
-			const binding = store.get(terminalId);
-			if (!binding) return undefined;
-			if (binding.workspaceId !== workspaceId) return undefined;
-			if (binding.agentId !== agentId) return undefined;
-			if (definitionId !== undefined && binding.definitionId !== definitionId)
-				return undefined;
-			return binding;
-		};
-
-		const immediate = match();
-		if (immediate) {
-			resolve(immediate);
-			return;
-		}
-
-		const onChange = () => {
-			const hit = match();
-			if (!hit) return;
-			cleanup();
-			resolve(hit);
-		};
-		const cleanup = () => {
-			clearTimeout(timer);
-			store.off("change", onChange);
-		};
-		const timer = setTimeout(() => {
-			cleanup();
-			reject(
-				new TRPCError({
-					code: "TIMEOUT",
-					message: `Timed out after ${timeoutMs}ms waiting for ${agentId} to attach to ${terminalId}`,
-				}),
-			);
-		}, timeoutMs);
-
-		store.on("change", onChange);
-	});
-}

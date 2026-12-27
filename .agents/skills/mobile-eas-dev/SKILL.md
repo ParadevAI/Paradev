@@ -33,7 +33,7 @@ apps/mobile/scripts/eas-dev.sh --user maya@local.test   # sign the app in as thi
   setup bakes in for the first launch.
 
 - **Reload with `--reload`.** It opens the dev-client URL and waits for a new `iOS Bundled` line in the
-  Metro log, three tries. Never `agent-device open Superset`: that relaunches the app without the
+  Metro log, three tries. Never `agent-device open Paradev`: that relaunches the app without the
   Metro URL and it fails with "Could not connect to the server".
 - **Switch sessions with `--new`,** never `eas simulator` by hand. The egress client is bound to the
   session it started with, so the script stops the old client and starts one for the new session.

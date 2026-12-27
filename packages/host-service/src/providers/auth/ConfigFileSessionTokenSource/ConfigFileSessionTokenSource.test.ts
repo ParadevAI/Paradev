@@ -64,6 +64,43 @@ describe("ConfigFileSessionTokenSource", () => {
 		);
 	});
 
+	test.each([
+		["the client that issued the login", "paradev-cli", "paradev-cli"],
+		["superset-cli for a login saved without one", undefined, "superset-cli"],
+	])("refreshes as %s", async (_name, clientId, sentClientId) => {
+		const configPath = join(dir, "config.json");
+		writeFileSync(
+			configPath,
+			JSON.stringify({
+				auth: {
+					accessToken: "at_stale",
+					refreshToken: "rt_stale",
+					expiresAt: 0,
+					clientId,
+				},
+			}),
+			{ mode: 0o600 },
+		);
+		const respond = globalThis.fetch;
+		let sent: unknown;
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			sent = (init.body as URLSearchParams).get("client_id");
+			return respond(url, init);
+		}) as unknown as typeof fetch;
+		const source = new ConfigFileSessionTokenSource({
+			configPath,
+			apiUrl: "https://api.test",
+		});
+		source.invalidateCache();
+
+		await source.getSessionToken();
+
+		expect(sent).toBe(sentClientId);
+		expect(JSON.parse(readFileSync(configPath, "utf-8")).auth.clientId).toBe(
+			clientId,
+		);
+	});
+
 	test("writes through a symlinked config instead of replacing it", async () => {
 		const dotfiles = join(dir, "dotfiles");
 		const home = join(dir, "home");

@@ -224,6 +224,12 @@ function iconOf(
 	}
 }
 
+function hasFilesIn(paths: ReadonlySet<string>, dir: string): boolean {
+	const prefix = `${dir}/`;
+	for (const path of paths) if (path.startsWith(prefix)) return true;
+	return false;
+}
+
 async function syncSnapshot(
 	source: SelectOrganizationPluginSource,
 	snapshot: RepositorySnapshot,
@@ -257,6 +263,13 @@ async function syncSnapshot(
 		.filter((name) => byName.get(name)?.sourceId === source.id);
 
 	for (const entry of entries) {
+		if (!hasFilesIn(snapshot.paths, entry.dir)) {
+			result.problems.push({
+				name: entry.name,
+				reason: `its directory ${entry.dir} is not in the repository`,
+			});
+			continue;
+		}
 		try {
 			const current = byName.get(entry.name);
 			if (current && current.sourceId !== source.id) {

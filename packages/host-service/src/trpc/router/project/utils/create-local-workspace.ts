@@ -1,8 +1,9 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { workspaces } from "../../../../db/schema";
 import { getLocalProject } from "../../../../projects/local-project-store";
 import type { HostServiceContext } from "../../../../types";
+import { notTombstoned } from "../../../../workspaces/archive-state";
 import {
 	type HostWorkspaceRow,
 	insertLocalWorkspace,
@@ -69,7 +70,7 @@ export function listLiveLocalWorkspaces(
 			where: and(
 				eq(workspaces.projectId, projectId),
 				eq(workspaces.type, "local"),
-				isNull(workspaces.archivedAt),
+				notTombstoned,
 			),
 			orderBy: (table, { asc }) => [asc(table.createdAt)],
 		})

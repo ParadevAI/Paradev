@@ -21,7 +21,6 @@ import {
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { projects, workspaces } from "../../db/schema";
-import { logBoxEvent } from "../../sentry";
 import {
 	createTerminalSessionInternal,
 	isAgentTerminalAlive,
@@ -36,7 +35,6 @@ import { createChatSessionInWorkspace } from "../../trpc/router/sessions/session
 import { ensurePresetRow } from "../../trpc/router/settings/agent-configs";
 import type { HostServiceContext } from "../../types";
 import { recordBootStamp } from "../boot-stamps";
-import { caught } from "../box-log-filter";
 import {
 	getManagedEnv,
 	waitForManagedEnv,
@@ -155,24 +153,6 @@ export type StartHookOutcome =
 			exitCode?: number | null;
 			log?: string;
 	  };
-
-/** What the hook is doing now, for `sandbox.status`. */
-export type StartHookState =
-	| { state: "none" }
-	| { state: "running"; command: string; pid: number; since: number }
-	| {
-			state: "exited";
-			command: string;
-			exitCode: number | null;
-			since: number;
-			log: string;
-	  };
-
-let startHookState: StartHookState = { state: "none" };
-
-export function getStartHookState(): StartHookState {
-	return startHookState;
-}
 
 /** The tail of a hook's log, for a failure a person has to read. */
 function readTail(path: string): string {
@@ -388,7 +368,6 @@ export async function runSandboxStartHook(
 	child.unref();
 	const pid = child.pid ?? 0;
 	const since = Date.now();
-	startHookState = { state: "running", command, pid, since };
 	child.on("exit", (code, signal) => {
 		const ms = Date.now() - since;
 		recordBootStamp(
@@ -396,16 +375,8 @@ export async function runSandboxStartHook(
 				? `hook.exited exit=0 ms=${ms}`
 				: `hook.failed exit=${code ?? signal} ms=${ms}`,
 		);
-		logBoxEvent("hook.finished", { "hook.exit": code ?? signal ?? -1, ms });
-		startHookState = {
-			state: "exited",
-			command,
-			exitCode: code,
-			since: Date.now(),
-			log: readTail(files.log),
-		};
 		startRun().catch((error) => {
-			console.error("[sandbox] run terminal not started", caught(error));
+			console.error("[sandbox] run terminal not started", error);
 		});
 	});
 
@@ -483,7 +454,7 @@ function approveClaudeApiKey(): void {
 			console.warn(
 				"[sandbox] not readable JSON, key not approved (path):",
 				path,
-				caught(error),
+				error,
 			);
 			return;
 		}
@@ -574,10 +545,7 @@ export async function launchSandboxAgentOnce(
 				const imported = await importCloudAttachments(ctx, attachmentFileIds);
 				attachmentIds = imported.map((item) => item.attachmentId);
 			} catch (error) {
-				console.error(
-					"[sandbox] could not import prompt attachments",
-					caught(error),
-				);
+				console.error("[sandbox] could not import prompt attachments", error);
 			}
 		}
 		const chatTarget =
@@ -605,7 +573,7 @@ export async function launchSandboxAgentOnce(
 						mode,
 						...(attachmentIds?.length ? { attachmentIds } : {}),
 					},
-					launchedAs,
+					{ ...launchedAs, sessionId: identity.launch.sessionId },
 				).then((session) => ({
 					kind: "chat" as const,
 					sessionId: session.sessionId,
@@ -639,7 +607,7 @@ export async function launchSandboxAgentOnce(
 			"[sandbox] could not launch (agent, workspace):",
 			agent,
 			identity.workspaceId,
-			caught(error),
+			error,
 		);
 	}
 }
@@ -667,7 +635,7 @@ async function rememberLaunchReport(
 		console.warn(
 			"[sandbox] could not keep the launch report (workspace):",
 			identity.workspaceId,
-			caught(error),
+			error,
 		);
 	}
 }
@@ -703,7 +671,7 @@ async function reportLaunch(
 		console.warn(
 			"[sandbox] could not report the launch (workspace):",
 			workspaceId,
-			caught(error),
+			error,
 		);
 		return false;
 	}

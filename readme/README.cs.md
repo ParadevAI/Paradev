@@ -217,7 +217,6 @@ Paradev funguje s libovolným CLI kódovacím agentem, mimo jiné:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Plně podporován |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Plně podporován |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Plně podporován |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Plně podporován |
 | Jakýkoli jiný CLI agent | Funguje bez konfigurace |
 
 Pokud běží v terminálu, běží na Paradevu
@@ -270,7 +269,7 @@ Paradev se dříve jmenoval Superset, a proto je příkaz CLI stále `superset`.
 <summary>Které kódovací agenty Paradev podporuje a zůstanou mi vlastní předplatné?</summary>
 <br />
 
-Paradev má vestavěnou podporu pro Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp a další a můžete přidat jakéhokoli jiného CLI agenta. Claude Code, Codex, OpenCode a Pi mohou běžet také jako chat. Agenti používají vaše vlastní předplatné a API klíče a Paradev volání modelů nepřeposílá přes proxy. [Dokumentace podporovaných agentů](https://docs.paradev.com/supported-agents)
+Paradev má vestavěnou podporu pro Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp a další a můžete přidat jakéhokoli jiného CLI agenta. Claude Code, Codex, OpenCode a Pi mohou běžet také jako chat. Agenti používají vaše vlastní předplatné a API klíče a poskytovatel účtuje přímo vám. [Dokumentace podporovaných agentů](https://docs.paradev.com/supported-agents)
 
 </details>
 
@@ -374,7 +373,7 @@ Ano, CLI Paradevu vytváří pracovní prostory a spouští v nich agenty ze she
 <summary>Můžu spouštět kódovací agenty na vzdáleném stroji nebo v cloudu a kontrolovat změny z notebooku?</summary>
 <br />
 
-Ano, se vzdáleným přístupem Paradevu (plán Pro) otevřete z notebooku pracovní prostory hostované na jiném stroji, například na Mac mini nebo serveru. Cloudové pracovní prostory (plány Team a Ultra) spouštějí každý pracovní prostor na vlastním cloudovém stroji, takže agenti pracují dál, i když máte notebook zavřený. [Dokumentace vzdáleného přístupu](https://docs.paradev.com/remote-access)
+Ano, se vzdáleným přístupem Paradevu (plán Pro) otevřete z notebooku pracovní prostory hostované na jiném stroji, například na Mac mini nebo serveru. Cloudové pracovní prostory (placené plány) spouštějí každý pracovní prostor na vlastním cloudovém stroji, takže agenti pracují dál, i když máte notebook zavřený. [Dokumentace vzdáleného přístupu](https://docs.paradev.com/remote-access)
 
 </details>
 
@@ -428,7 +427,7 @@ CLI je přibalené k desktopové aplikaci, nebo ho nainstalujte samostatně:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Brzy dorazí iOS aplikace, takže na své agenty dohlédnete i z telefonu.

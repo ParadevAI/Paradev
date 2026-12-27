@@ -155,6 +155,28 @@ describe("cloudUsageDisplay prices GB-hours at the organization's rate", () => {
 		expect(shown.lines[0]?.used.usd).toBe(0.07 * RATE);
 	});
 
+	it("on an unlimited plan the period's usage is one included line, with nothing held", () => {
+		const metered = { gbHours: 37.5, usd: 37.5 * RATE };
+		const bought = {
+			usedGbHours: 0,
+			totalGbHours: 50,
+			usedUsd: 0,
+			totalUsd: 3,
+		};
+		expect(
+			cloudUsageDisplay(
+				{ ...allowance, includedGbHours: null, includedUsd: null, bought },
+				metered,
+				RATE,
+			),
+		).toEqual({
+			used: metered,
+			held: null,
+			over: null,
+			lines: [{ kind: "included", used: metered, total: metered }],
+		});
+	});
+
 	it("with no rate it shows the metered usage only", () => {
 		const metered = { gbHours: 37.5, usd: 2.25 };
 		expect(cloudUsageDisplay(allowance, metered, null)).toEqual({

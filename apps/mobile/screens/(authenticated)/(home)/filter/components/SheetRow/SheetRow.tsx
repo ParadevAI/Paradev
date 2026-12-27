@@ -3,9 +3,9 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { cn } from "@/lib/utils";
-import { RowHairline } from "@/screens/(authenticated)/(home)/components/RowHairline";
 import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { ListRowCheck } from "@/screens/(authenticated)/components/ListRowCheck";
+import { RowHairline } from "./components/RowHairline";
 
 /**
  * A filter sheet's row on Home's list grid: 16pt margins, a 24pt lead slot,

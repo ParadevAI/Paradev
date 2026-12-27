@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
@@ -7,6 +7,7 @@ import {
 	noteUserSidebarChange,
 } from "renderer/stores/agent-sidebar-reveal";
 import { clearRememberedPaneSelectionsForTest } from "renderer/stores/pane-selection";
+import { registerV2PaneLayoutStore } from "renderer/stores/v2-pane-layout-stores";
 import { openAgentBrowser, showAgentBrowserPane } from "./agentBrowserReveal";
 
 type Layout = WorkspaceState<PaneViewerData>;
@@ -64,7 +65,18 @@ function fixture(rightSidebarOpen: boolean) {
 	return { collections, row, main, sidebar, open, userSets, activePaneId };
 }
 
+let unmount: () => void;
+
+beforeEach(() => {
+	unmount = registerV2PaneLayoutStore(
+		"ws",
+		"paneLayout",
+		createWorkspaceStore<PaneViewerData>(),
+	);
+});
+
 afterEach(() => {
+	unmount();
 	clearAgentSidebarStatesForTest();
 	clearRememberedPaneSelectionsForTest();
 });
@@ -79,6 +91,17 @@ describe("agent browser reveal", () => {
 		expect(row().paneLayout).toEqual(main);
 		expect(row("other").rightPaneLayout).toEqual(sidebar);
 		expect(row("other").rightSidebarOpen).toBe(false);
+	});
+
+	test("opening and driving a browser in another workspace preserves its closed sidebar and selected tab", () => {
+		const { collections, row, open, activePaneId } = fixture(false);
+		const selected = activePaneId("other");
+		const paneId = open("other");
+		expect(row("other").rightSidebarOpen).toBe(false);
+		showAgentBrowserPane({ collections, workspaceId: "other", paneId });
+		expect(row("other").rightSidebarOpen).toBe(false);
+		expect(activePaneId("other")).toBe(selected);
+		expect(row("other").rightPaneLayout?.tabs).toHaveLength(2);
 	});
 
 	test("creates the sidebar layout when the workspace has none", () => {

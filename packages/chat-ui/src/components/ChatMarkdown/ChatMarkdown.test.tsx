@@ -1,7 +1,20 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { Profiler } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useIsCodeFenceIncomplete } from "streamdown";
 import { ChatMarkdown } from "./ChatMarkdown";
+
+const alreadyRegistered = GlobalRegistrator.isRegistered;
+if (!alreadyRegistered) GlobalRegistrator.register();
+(
+	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+const { act, cleanup, render: mount } = await import("@testing-library/react");
+afterAll(async () => {
+	cleanup();
+	if (!alreadyRegistered) await GlobalRegistrator.unregister();
+});
 
 function render(markdown: string): string {
 	return renderToStaticMarkup(<ChatMarkdown>{markdown}</ChatMarkdown>);
@@ -39,4 +52,19 @@ describe("the code fence gate", () => {
 		renderFence("```mermaid\ngraph LR; A-->B\n```\n");
 		expect(seen).toEqual([true, false]);
 	});
+});
+
+test("a settled block commits once when it mounts", async () => {
+	let commits = 0;
+	const view = mount(<div />);
+	await act(async () => {
+		view.rerender(
+			<Profiler id="block" onRender={() => commits++}>
+				<ChatMarkdown>{"Some **settled** text."}</ChatMarkdown>
+			</Profiler>,
+		);
+		await new Promise((done) => setTimeout(done, 0));
+	});
+	expect(view.container.textContent).toContain("Some settled text.");
+	expect(commits).toBe(1);
 });

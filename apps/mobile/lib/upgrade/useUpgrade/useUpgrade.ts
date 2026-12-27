@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import { isPaidPlanTier } from "@superset/shared/billing";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Alert } from "react-native";
@@ -33,13 +34,37 @@ export function useUpgrade() {
 		host: webHost(),
 	});
 
+	const openBillingSettings = () => {
+		if (access.canManagePlan) openUrl(billingSettingsUrl(organizationId));
+	};
+
 	const checkout = useMutation({
 		mutationFn: () => proCheckoutUrl(organizationId as string),
 		onSuccess: openUrl,
-		onError: () =>
+		onError: (error) => {
+			const refused =
+				typeof (error as { data?: { i18nKey?: unknown } }).data?.i18nKey ===
+				"string";
+			if (!refused) {
+				Alert.alert(
+					t({ message: "Could not start checkout. Please try again." }),
+				);
+				return;
+			}
 			Alert.alert(
-				t({ message: "Could not start checkout. Please try again." }),
-			),
+				errorMessage(error),
+				undefined,
+				access.canManagePlan
+					? [
+							{ style: "cancel", text: t({ message: "Dismiss" }) },
+							{
+								text: t({ message: "Change plan" }),
+								onPress: openBillingSettings,
+							},
+						]
+					: undefined,
+			);
+		},
 	});
 
 	return {
@@ -50,8 +75,6 @@ export function useUpgrade() {
 			if (access.canUpgrade) checkout.mutate();
 		},
 		isUpgrading: checkout.isPending,
-		openBillingSettings: () => {
-			if (access.canManagePlan) openUrl(billingSettingsUrl(organizationId));
-		},
+		openBillingSettings,
 	};
 }

@@ -4,7 +4,6 @@ import { COMPANY } from "@superset/shared/constants";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import {
@@ -14,16 +13,17 @@ import {
 } from "react-icons/ri";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { mdxComponents } from "@/app/[lang]/blog/components/mdx-components";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getAllPeople, getPersonById } from "@/lib/people";
-import { getTeamBioText } from "../../utils/teamBio";
 import { TeamBio } from "../components/TeamBio";
+import { personMetaDescription } from "./utils/personMetaDescription";
 
 interface PageProps {
 	params: Promise<{ id: string }>;
@@ -204,13 +204,13 @@ export default async function TeamMemberPage({ params }: PageProps) {
 				{/* Back link section */}
 				<div className="relative border-b border-border">
 					<div className="max-w-3xl mx-auto px-6 py-4">
-						<Link
+						<LocaleLink
 							href="/team"
 							className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
 							<ArrowLeft className="h-4 w-4" />
 							<Trans>Back to About</Trans>
-						</Link>
+						</LocaleLink>
 					</div>
 				</div>
 
@@ -232,7 +232,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
 							</h2>
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{otherMembers.map((member) => (
-									<Link
+									<LocaleLink
 										key={member.id}
 										href={`/team/${member.id}`}
 										className="flex items-center gap-3 border border-border p-4 transition-all hover:bg-muted/50 hover:border-foreground/20"
@@ -265,7 +265,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
 												{member.role}
 											</span>
 										</div>
-									</Link>
+									</LocaleLink>
 								))}
 							</div>
 						</div>
@@ -279,13 +279,13 @@ export default async function TeamMemberPage({ params }: PageProps) {
 						<GridCross className="top-0 right-0" />
 					</div>
 					<div className="max-w-3xl mx-auto px-6 py-10">
-						<Link
+						<LocaleLink
 							href="/team"
 							className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
 							<ArrowLeft className="h-4 w-4" />
 							<Trans>All team members</Trans>
-						</Link>
+						</LocaleLink>
 					</div>
 				</footer>
 			</article>
@@ -310,10 +310,8 @@ export async function generateMetadata({
 		return {};
 	}
 
-	const url = localeUrl(lang, `/team/${id}`);
-	const description = person.bio
-		? getTeamBioText(person.bio)
-		: `${person.name}, ${person.role} at ${BRAND.NAME}`;
+	const url = canonicalUrl(lang, `/team/${id}`);
+	const description = personMetaDescription(person);
 
 	return {
 		title: `${person.name} - ${person.role}`,

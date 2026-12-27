@@ -9,6 +9,7 @@ import type { FormField } from "@superset/chat/protocol";
 import { isImeComposing } from "@superset/ui/lib/keyboard";
 import { cn } from "@superset/ui/utils";
 import { Check, PencilLine } from "lucide-react";
+import { breakAtSeparators } from "../../utils/breakAtSeparators";
 
 type Choice = NonNullable<FormField["options"]>[number];
 
@@ -43,9 +44,9 @@ export function QuestionPage({
 	const invalid = isInvalidNumber(field, values[field.id]);
 
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex flex-col gap-1">
-				<p className="text-[15px] font-medium leading-snug text-foreground">
+		<div className="-mx-3 flex flex-col gap-3">
+			<div className="flex flex-col gap-1 px-3">
+				<p className="text-[15px] font-medium leading-snug text-foreground wrap-anywhere">
 					{question}
 				</p>
 				{multi && (
@@ -82,8 +83,10 @@ export function QuestionPage({
 							>
 								{picked && <Check className="size-3" strokeWidth={3} />}
 							</span>
-							<span className="flex min-w-0 flex-1 flex-col">
-								<span className="font-medium leading-5">{option.label}</span>
+							<span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
+								<span className="font-medium leading-5">
+									{breakAtSeparators(option.label)}
+								</span>
 								{option.description && (
 									<span className="text-muted-foreground text-xs leading-relaxed">
 										{option.description}
@@ -93,7 +96,7 @@ export function QuestionPage({
 							{index < 9 && (
 								<kbd
 									aria-hidden
-									className="mt-0.5 shrink-0 rounded border border-border/60 px-1.5 font-mono text-[10px] text-muted-foreground/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+									className="mt-0.5 hidden shrink-0 rounded border border-border/60 px-1.5 font-mono text-[10px] text-muted-foreground/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 @[24rem]/question:block"
 								>
 									{index + 1}
 								</kbd>
@@ -115,7 +118,7 @@ export function QuestionPage({
 						<input
 							aria-invalid={invalid || undefined}
 							aria-label={textField.description ?? textField.title ?? t`Other`}
-							className="h-6 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+							className="h-6 min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-muted-foreground"
 							inputMode={
 								field.input === "integer"
 									? "numeric"

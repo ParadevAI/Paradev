@@ -1,53 +1,104 @@
 import { describe, expect, test } from "bun:test";
-import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
-import * as realtime from "../../lib/realtime";
-import * as chatMoves from "../chat-move/utils/failChatMovesTo";
+import * as plan from "../../lib/billing/plan";
+import * as githubUser from "../../lib/github-user";
+import * as sandbox from "../../lib/sandbox";
+import * as environmentBuild from "../../lib/sandbox/environment-build";
 import * as jobs from "./jobs";
-import { queueProvision } from "./start";
+import * as meter from "./meter";
+import * as provision from "./provision";
+import { queueProvision, startCloudWorkspace } from "./start";
 
-/** The row update a failure makes; `moved` says whether the row was still in a `from` status. */
-function rowUpdate(moved: boolean, sets: unknown[] = []) {
-	return {
-		update: () => ({
-			set: (values: unknown) => {
-				sets.push(values);
-				return {
-					where: () => ({
-						returning: async () => (moved ? [{ id: "ws_1" }] : []),
-					}),
-				};
-			},
-		}),
-	};
-}
+const published: { delaySeconds?: number }[] = [];
+const provisioned: unknown[] = [];
+stub(jobs, {
+	publishCloudWorkspaceJob: async (args: { delaySeconds?: number }) => {
+		published.push(args);
+	},
+});
+stub(provision, {
+	provisionCloudWorkspace: async (input: unknown) => {
+		provisioned.push(input);
+		return "provisioned" as const;
+	},
+});
 
-describe("a provision that cannot be queued", () => {
-	const nudged: unknown[] = [];
-	stub(jobs, {
-		publishCloudWorkspaceJob: async () => {
-			throw new Error("queue down");
+test("provisions in the request and queues a backstop that waits out the longest route", async () => {
+	queueProvision({ cloudWorkspaceId: "ws_1" });
+	await Promise.resolve();
+	expect(provisioned).toEqual([{ cloudWorkspaceId: "ws_1" }]);
+	expect(published[0]?.delaySeconds).toBeGreaterThan(800);
+});
+
+describe("a create whose environment the caller may not use", () => {
+	const reached: string[] = [];
+	stub(db.query.environments, {
+		findFirst: async () => undefined,
+	});
+	stub(sandbox, {
+		environmentRepositoryRows: async () => [{ fullName: "acme/private" }],
+	});
+	stub(githubUser, {
+		githubUserTokenFor: async () => "token",
+		githubRepositoriesOutOfReach: async () => {
+			reached.push("checked");
+			return ["acme/private"];
 		},
 	});
-	const sets: { failureReason?: string }[] = [];
-	stub(db, rowUpdate(true, sets));
-	stub(realtime, { nudge: (...args: unknown[]) => nudged.push(args) });
-	stub(chatMoves, { failChatMovesTo: async () => {} });
-	stub(Sentry, { captureException: () => "" });
 
-	test("tells the organization's clients that the row failed", async () => {
+	test("fails as not found before its repositories are read", async () => {
 		await expect(
-			queueProvision({ cloudWorkspaceId: "ws_1" }, "org_1"),
-		).rejects.toThrow();
-		expect(nudged).toEqual([["org_1", "cloud_workspaces"]]);
+			startCloudWorkspace({
+				organizationId: "org_1",
+				userId: "user_1",
+				environmentId: "env_1",
+			}),
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
+		expect(reached).toEqual([]);
 	});
+});
 
-	test("records the failure as queue_failed", async () => {
-		sets.length = 0;
+describe("a create from a drive environment whose golden has no template", () => {
+	const inserted: unknown[] = [];
+	stub(db.query.environments, {
+		findFirst: async () => ({
+			id: "env_1",
+			scope: "organization",
+			sourceKind: "fork",
+			version: 2,
+			machineSize: null,
+		}),
+	});
+	stub(db, {
+		insert: () => {
+			inserted.push("row");
+			throw new Error("no row may be written");
+		},
+	});
+	stub(environmentBuild, { newWorkspaceTemplate: async () => null });
+	stub(plan, {
+		resolveMachineSize: async () => ({ name: "medium", vcpus: 4 }),
+	});
+	stub(meter, { assertMayBoot: async () => {} });
+	stub(sandbox, {
+		environmentRepositoryRows: async () => [{ fullName: "acme/app" }],
+	});
+	stub(githubUser, { githubUserTokenFor: async () => null });
+
+	test("is refused before a row is written, so no workspace is made without a drive", async () => {
 		await expect(
-			queueProvision({ cloudWorkspaceId: "ws_1" }, "org_1"),
-		).rejects.toThrow();
-		expect(sets.map((set) => set.failureReason)).toEqual(["queue_failed"]);
+			startCloudWorkspace({
+				organizationId: "org_1",
+				userId: "user_1",
+				environmentId: "env_1",
+			}),
+		).rejects.toMatchObject({
+			code: "PRECONDITION_FAILED",
+			cause: {
+				i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
+			},
+		});
+		expect(inserted).toEqual([]);
 	});
 });

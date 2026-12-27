@@ -1,6 +1,7 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, string } from "@superset/cli-framework";
+import { agentsRead } from "@superset/tools/operations/agents/read";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -18,34 +19,14 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const { target } = await resolveWorkspaceTarget(
-			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: options.host ?? undefined,
-				local: options.local ?? undefined,
-			},
-			options.workspace,
-		);
-
-		const transcript = await target.client.terminalAgents.transcript.query({
-			workspaceId: options.workspace,
-			terminalId: options.terminal,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		if (!transcript) {
-			throw new CLIError(
-				"No transcript for that terminal",
-				"Its agent either keeps none where Paradev can read it, or the terminal is not an agent's",
-			);
-		}
-
-		return { data: transcript, message: transcript.text };
+		return runOperation(
+			agentsRead,
+			{ workspaceId: options.workspace, terminalId: options.terminal },
+			tools,
+		);
 	},
 });

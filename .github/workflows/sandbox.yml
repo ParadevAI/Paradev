@@ -59,7 +59,7 @@ jobs:
         working-directory: packages/sandbox
         run: bun run build
 
-      - name: Step versions that would re-run on the next wake
+      - name: Assets the bundle would upload
         working-directory: packages/sandbox
         env:
           CDN_R2_ACCESS_KEY_ID: ${{ secrets.CDN_R2_ACCESS_KEY_ID }}
@@ -177,7 +177,7 @@ jobs:
     name: Production release
     # A merge that touches the image or the bundle releases it, and the nightly
     # run carries everything else: host-service and the CLI from main, the
-    # latest claude, codex and Chrome, and the image's apt packages.
+    # latest claude, codex and Chrome. The OS packages move only with a base bump (image.ts).
     if: |
       github.ref == 'refs/heads/main' && (
         github.event_name == 'push' ||

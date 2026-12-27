@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import type { ToolCall } from "@superset/chat/protocol";
-import { formatList } from "@superset/i18n/format";
+import { formatList, getActiveLocale } from "@superset/i18n/format";
 import { stepCounts } from "../stepCounts";
 
 /** One phrase of a step summary; `count` is the placeholder every plural shares. */
@@ -34,7 +34,7 @@ const STEP_CONCEPT_ORDER = [
 ] as const;
 
 /**
- * "ran 6 commands, edited 3 files, read 2 files": what the run did, in the
+ * "Ran 6 commands, edited 3 files, read 2 files": what the run did, in the
  * order it is most often done, instead of how many calls it took.
  */
 export function stepSummary(items: readonly ToolCall[]): string {
@@ -42,5 +42,8 @@ export function stepSummary(items: readonly ToolCall[]): string {
 	const phrases = STEP_CONCEPT_ORDER.filter(
 		(concept) => counts[concept] > 0,
 	).map((concept) => stepPhrase(concept, counts[concept]));
-	return formatList(phrases, { type: "unit", style: "short" });
+	const summary = formatList(phrases, { type: "unit", style: "short" });
+	return (
+		summary.charAt(0).toLocaleUpperCase(getActiveLocale()) + summary.slice(1)
+	);
 }

@@ -182,7 +182,7 @@ export class HistoryManager {
 
 		const initPromises: Promise<void>[] = [];
 		for (const [paneId, session] of sessions.entries()) {
-			if (!session.isAlive) continue;
+			if (!session.isAlive || !session.persistHistory) continue;
 			initPromises.push(
 				this.initHistoryWriter({
 					paneId,

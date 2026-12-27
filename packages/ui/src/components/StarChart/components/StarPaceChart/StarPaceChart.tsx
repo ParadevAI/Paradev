@@ -11,7 +11,7 @@ import {
 	ChartTooltipContent,
 } from "../../../ui/chart";
 import type { PeriodDelta } from "../../utils/starPace";
-import { formatUTCDate } from "../../utils/starPace";
+import { axisDateFormat, formatUTCDate } from "../../utils/starPace";
 
 interface StarPaceChartProps {
 	deltas: PeriodDelta[];
@@ -30,6 +30,8 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 			color: "var(--chart-1)",
 		},
 	} satisfies ChartConfig;
+
+	const tickFormat = axisDateFormat(deltas, granularity);
 
 	const data = deltas.map((delta) => ({
 		...delta,
@@ -79,13 +81,7 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 					fontSize={11}
 					minTickGap={64}
 					tickFormatter={(value: string) =>
-						formatUTCDate(
-							new Date(value).getTime(),
-							granularity === "day"
-								? { month: "short", day: "numeric" }
-								: { month: "short", year: "numeric" },
-							i18n.locale,
-						)
+						formatUTCDate(new Date(value).getTime(), tickFormat, i18n.locale)
 					}
 				/>
 				<YAxis

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDiffStats } from "renderer/hooks/host-service/useDiffStats";
 import { useDashboardSidebarHover } from "../../providers/DashboardSidebarHoverProvider";
 import { DashboardSidebarWorkspaceHoverCardContent } from "../DashboardSidebarWorkspaceItem/components/DashboardSidebarWorkspaceHoverCardContent";
+import { DevChatLink } from "../DashboardSidebarWorkspaceItem/components/DashboardSidebarWorkspaceHoverCardContent/components/DevChatLink";
 import "./DashboardSidebarHoverCardOverlay.css";
 
 type Measurable = { getBoundingClientRect(): DOMRect };
@@ -92,6 +93,7 @@ export function DashboardSidebarHoverCardOverlay({
 						workspace={payload.workspace}
 						diffStats={diffStats}
 						onEditBranchClick={payload.onEditBranchClick}
+						devChatLink={<DevChatLink workspaceId={payload.workspace.id} />}
 					/>
 				</PopoverContent>
 			)}

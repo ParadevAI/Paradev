@@ -10,7 +10,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { useState } from "react";
 import { HiCheck } from "react-icons/hi2";
-import { LuBox, LuFolder } from "react-icons/lu";
+import { LuBox } from "react-icons/lu";
 import { PickerTrigger } from "renderer/components/PickerTrigger";
 import type { ProjectOption } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -45,19 +45,6 @@ export function ProjectPicker({
 				<PickerTrigger
 					disabled={disabled}
 					className={className}
-					icon={
-						selectedProject ? (
-							<ProjectThumbnail
-								projectName={selectedProject.name}
-								iconUrl={selectedProject.iconUrl}
-								className="!size-5"
-							/>
-						) : sessionSelected ? (
-							<LuBox className="size-5 shrink-0" />
-						) : (
-							<LuFolder className="size-5 shrink-0" />
-						)
-					}
 					label={
 						selectedProject?.name ??
 						(sessionSelected

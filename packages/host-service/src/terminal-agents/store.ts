@@ -5,7 +5,6 @@ import {
 	isBuiltinAgentId,
 } from "@superset/shared/agent-catalog";
 import { mapEventType } from "../events/map-event-type";
-import { logBoxEvent } from "../sentry";
 import {
 	getSubagentHarness,
 	readSubagentTranscript,
@@ -123,11 +122,6 @@ export interface TerminalAgentBindingPersistence {
 		filter?: TerminalAgentBindingListFilter,
 	): TerminalAgentBinding[];
 	listLive?(): TerminalAgentBinding[];
-	findLiveActive?(
-		workspaceId: string,
-		agentId: TerminalAgentId,
-		definitionId?: AgentDefinitionId,
-	): TerminalAgentBinding | undefined;
 }
 
 /**
@@ -246,12 +240,6 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.set(terminalId, next);
 		this.persistence?.upsert(next);
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
-	}
-
-	/** An agent did something; the sandbox keepalive listens for this. */
-	noteActivity(workspaceId: string): void {
-		this.emit("activity", workspaceId);
 	}
 
 	recordChatEvent(
@@ -289,7 +277,6 @@ export class TerminalAgentStore extends EventEmitter {
 				: {}),
 		});
 		this.emit("change", input.workspaceId);
-		this.noteActivity(input.workspaceId);
 	}
 
 	updateChat(
@@ -356,7 +343,6 @@ export class TerminalAgentStore extends EventEmitter {
 				endedAt: occurredAt,
 			});
 			this.emit("change", workspaceId);
-			this.noteActivity(workspaceId);
 			return;
 		}
 
@@ -391,7 +377,6 @@ export class TerminalAgentStore extends EventEmitter {
 			this.subagentsByTerminal.set(terminalId, new Map([[subagentId, next]]));
 		}
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
 	}
 
 	/**
@@ -664,31 +649,6 @@ export class TerminalAgentStore extends EventEmitter {
 		return roster;
 	}
 
-	findActive(
-		workspaceId: string,
-		agentId: TerminalAgentId,
-		definitionId?: AgentDefinitionId,
-	): TerminalAgentBinding | undefined {
-		if (this.persistence?.findLiveActive) {
-			return this.persistence.findLiveActive(
-				workspaceId,
-				agentId,
-				definitionId,
-			);
-		}
-		let best: TerminalAgentBinding | undefined;
-		for (const binding of this.byTerminal.values()) {
-			if (binding.workspaceId !== workspaceId) continue;
-			if (binding.agentId !== agentId) continue;
-			if (definitionId !== undefined && binding.definitionId !== definitionId)
-				continue;
-			if (!best || binding.lastEventAt > best.lastEventAt) {
-				best = binding;
-			}
-		}
-		return best;
-	}
-
 	/**
 	 * Drop the binding from the live view. With markEnded persistence the row
 	 * is retained (stamped ended) so `agentSessionId` survives for resume;
@@ -703,13 +663,13 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.delete(terminalId);
 		this.subagentsByTerminal.delete(terminalId);
 		if (existing) {
-			logBoxEvent("agent.ended", {
-				"agent.id": isBuiltinAgentId(existing.agentId)
-					? existing.agentId
-					: "custom",
-				"agent.end_reason": reason,
-				ms: endedAt - existing.startedAt,
-			});
+			console.log(
+				"[terminal-agents] agent ended (agent, reason, ms, last event):",
+				isBuiltinAgentId(existing.agentId) ? existing.agentId : "custom",
+				reason,
+				endedAt - existing.startedAt,
+				existing.lastEventType,
+			);
 		}
 
 		let marked: { workspaceId: string } | undefined;

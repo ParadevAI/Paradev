@@ -34,8 +34,12 @@ export function MemberRow({
 	const { t } = useLingui();
 	return (
 		<TableRow>
-			<TableCell className="font-medium">{member.name}</TableCell>
-			<TableCell className="text-muted-foreground">{member.email}</TableCell>
+			<TableCell className="font-medium whitespace-normal wrap-anywhere">
+				{member.name}
+			</TableCell>
+			<TableCell className="text-muted-foreground whitespace-normal wrap-anywhere">
+				{member.email}
+			</TableCell>
 			<TableCell>
 				{isOwner ? (
 					<Select

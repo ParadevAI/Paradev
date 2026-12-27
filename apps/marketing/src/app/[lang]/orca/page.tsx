@@ -5,10 +5,10 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HiCheck, HiXMark } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { FAQDisclosure } from "@/app/[lang]/components/FAQDisclosure";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { SwitchActions } from "@/app/[lang]/components/SwitchActions";
 import {
 	localeUrl,
@@ -36,7 +36,7 @@ const TITLE = msg({
 });
 const DESCRIPTION = msg({
 	message:
-		"Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source.",
+		"Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license.",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -174,12 +174,12 @@ export default async function OrcaPage() {
 										</DownloadLink>
 									)}
 									{step.link && (
-										<a
+										<LocaleLink
 											href={step.link.href}
 											className="mt-3 inline-block text-foreground text-sm underline underline-offset-4 hover:text-brand"
 										>
 											{t(step.link.label)}
-										</a>
+										</LocaleLink>
 									)}
 								</div>
 							</li>
@@ -240,12 +240,12 @@ export default async function OrcaPage() {
 					<p className="mt-4 text-muted-foreground text-sm">
 						<Trans>
 							Orca details are from its public docs and repository. See the{" "}
-							<Link
+							<LocaleLink
 								href={COMPARE_PATH}
 								className="text-foreground underline underline-offset-4 hover:text-brand"
 							>
 								full comparison
-							</Link>
+							</LocaleLink>
 							.
 						</Trans>
 					</p>
@@ -318,12 +318,12 @@ export default async function OrcaPage() {
 							>
 								<p>{item.answer}</p>
 								{item.link && (
-									<a
+									<LocaleLink
 										href={item.link.href}
 										className="inline-block text-foreground text-sm underline underline-offset-4 hover:text-brand"
 									>
 										{item.link.label}
-									</a>
+									</LocaleLink>
 								)}
 							</FAQDisclosure>
 						))}

@@ -9,11 +9,11 @@ import { workspaces, workspaceTags } from "../db/schema";
 import type { EventBus } from "../events";
 import type { WorkspaceChangedMessage } from "../events/types";
 import {
-	archiveLocalWorkspace,
 	getWorkspaceTagAssignments,
 	getWorkspaceTags,
 	getWorkspaceTagsByWorkspaceId,
 	insertLocalWorkspace,
+	tombstoneLocalWorkspace,
 	updateLocalWorkspace,
 } from "./local-workspace-store";
 
@@ -73,7 +73,7 @@ describe("workspace tags store", () => {
 		const { eventBus, messages } = createTestEventBus();
 		const id = "33333333-3333-4333-8333-333333333333";
 		seedWorkspace(db, eventBus, { id, tags: ["alpha"] });
-		archiveLocalWorkspace({ db, eventBus }, id, "deleted");
+		tombstoneLocalWorkspace({ db, eventBus }, id, "deleted");
 		messages.length = 0;
 		updateLocalWorkspace({ db, eventBus }, id, { tags: ["beta"] });
 		expect(getWorkspaceTags(db, id, null)).toEqual(["beta"]);

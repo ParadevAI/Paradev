@@ -1,0 +1,1 @@
+export { stopsAnimationUnderReducedMotion } from "./stopsAnimationUnderReducedMotion";

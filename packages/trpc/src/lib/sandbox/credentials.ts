@@ -16,7 +16,10 @@ import {
 	agentCredentialToEnv,
 	CLOUD_WORKSPACE_IGNORED_ENV_NAMES,
 } from "@superset/shared/agent-credentials";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
+import {
+	AGENT_ROUTER_URL,
+	SANDBOX_CREDENTIAL_PLACEHOLDER,
+} from "@superset/shared/constants";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
@@ -45,9 +48,11 @@ export interface SandboxCredentialInputs {
 	gitAuthor: GitAuthor;
 }
 
+/** A box cannot reach a dev API's localhost relay, and the firewall refuses `localhost:<port>`. */
 function relayHost(): string | null {
 	try {
-		return new URL(env.RELAY_URL).host;
+		const { host, hostname } = new URL(env.RELAY_URL);
+		return hostname === "localhost" ? null : host;
 	} catch {
 		return null;
 	}
@@ -58,13 +63,17 @@ export interface GitAuthor {
 	email: string;
 }
 
+export function sandboxApiUrl(): string {
+	return env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL;
+}
+
 /**
  * The API's own hostname, as the firewall needs it: no scheme, no path. Null
  * where the API URL is not configured, which is a test and not a deployment.
  */
 function apiHost(): string | null {
 	try {
-		return new URL(env.NEXT_PUBLIC_API_URL).host;
+		return new URL(sandboxApiUrl()).host;
 	} catch {
 		return null;
 	}
@@ -100,7 +109,7 @@ export interface SandboxCredentials {
 	files: SandboxFile[];
 }
 
-const PDEV_ROUTER_HOST = "router.superset.sh";
+const PDEV_ROUTER_HOST = new URL(AGENT_ROUTER_URL).host;
 
 export const CODEX_AUTH_PATH = `${SANDBOX_PATHS.home}/.codex/auth.json`;
 /** Codex's system config layer: below the person's own `~/.codex/config.toml`. */

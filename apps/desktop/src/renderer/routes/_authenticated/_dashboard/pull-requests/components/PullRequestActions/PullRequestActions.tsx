@@ -9,6 +9,7 @@ import {
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
 } from "@superset/ui/alert-dialog";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -319,7 +320,8 @@ export function PullRequestActions({
 					onClick={onRefresh}
 					disabled={isRefreshing}
 				>
-					<RefreshCw
+					<SpinningIcon
+						icon={RefreshCw}
 						strokeWidth={1.75}
 						className={cn(
 							"size-4",
@@ -372,7 +374,10 @@ export function PullRequestActions({
 							onClick={() => setDraft.mutate(false)}
 						>
 							{setDraft.isPending ? (
-								<LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+								<SpinningIcon
+									icon={LoaderCircle}
+									className="size-3.5 animate-spin motion-reduce:animate-none"
+								/>
 							) : (
 								<GitPullRequestArrow strokeWidth={1.75} className="size-3.5" />
 							)}
@@ -404,7 +409,10 @@ export function PullRequestActions({
 									}}
 								>
 									{isMerging ? (
-										<LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+										<SpinningIcon
+											icon={LoaderCircle}
+											className="size-3.5 animate-spin motion-reduce:animate-none"
+										/>
 									) : isQueued || flow.usesQueue ? (
 										<ListChecks strokeWidth={1.75} className="size-3.5" />
 									) : (

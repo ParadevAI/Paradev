@@ -10,7 +10,7 @@ import {
 } from "bun:test";
 import { webContents } from "electron";
 import { PROTOCOL_SCHEME } from "shared/constants";
-import { browserManager } from "./browser-manager";
+import { browserManager, guestUrlOrBlank } from "./browser-manager";
 
 const wcById = new Map<number, FakeWebContents>();
 
@@ -122,6 +122,15 @@ afterEach(() => {
 		browserManager.unregister(paneId);
 	}
 	wcById.clear();
+});
+
+describe("guestUrlOrBlank", () => {
+	test("a restored pane URL with a scheme a page may not load opens blank", () => {
+		expect(guestUrlOrBlank("file:///etc/hosts")).toBe("about:blank");
+		expect(guestUrlOrBlank("https://example.com/")).toBe(
+			"https://example.com/",
+		);
+	});
 });
 
 describe("agent wake throttling", () => {
@@ -483,6 +492,7 @@ describe("CDP session on a crashed guest renderer", () => {
 		liveSession.detach();
 
 		expect(crashedSend.mock.calls.map((call) => call[0])).toEqual([
+			"Emulation.setFocusEmulationEnabled",
 			"Page.navigate",
 		]);
 		expect(liveSend).toHaveBeenCalledWith(
@@ -836,6 +846,7 @@ describe("CDP session and browser extensions", () => {
 		session.detach();
 
 		expect(sendCommand.mock.calls.map((call) => call.slice(0, 2))).toEqual([
+			["Emulation.setFocusEmulationEnabled", { enabled: true }],
 			["Runtime.evaluate", { expression: "1", contextId: 1 }],
 		]);
 		expect(

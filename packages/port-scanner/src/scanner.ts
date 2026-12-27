@@ -137,16 +137,19 @@ export async function getListeningPortsForPids(
 	return [];
 }
 
-/**
- * macOS/Linux implementation using lsof
- */
+export function getSystemListeningPorts(
+	signal?: AbortSignal,
+): Promise<PortInfo[] | null> {
+	if (os.platform() !== "darwin") return Promise.resolve(null);
+	return getListeningPortsLsof(null, signal);
+}
+
 async function getListeningPortsLsof(
-	pids: number[],
+	pids: number[] | null,
 	signal?: AbortSignal,
 ): Promise<PortInfo[]> {
 	try {
-		const pidArg = pids.join(",");
-		const pidSet = new Set(pids);
+		const pidSet = pids ? new Set(pids) : null;
 		// -a: AND the selectors — without it lsof ORs -p with -iTCP and
 		//     walks every process on the machine, only to be filtered below
 		// -p: filter by PIDs
@@ -156,8 +159,19 @@ async function getListeningPortsLsof(
 		// -n: don't resolve hostnames
 		const output = await runTolerant(
 			lsofCommand(),
-			["-a", "-p", pidArg, "-iTCP", "-sTCP:LISTEN", "-P", "-n"],
-			{ maxBuffer: 10 * 1024 * 1024, timeout: EXEC_TIMEOUT_MS, signal },
+			[
+				...(pids ? ["-a", "-p", pids.join(",")] : []),
+				"-iTCP",
+				"-sTCP:LISTEN",
+				"-P",
+				"-n",
+			],
+			{
+				maxBuffer: 10 * 1024 * 1024,
+				timeout: EXEC_TIMEOUT_MS,
+				signal,
+				allowPartialOutput: pids !== null,
+			},
 		);
 
 		if (!output.trim()) return [];
@@ -187,7 +201,7 @@ async function getListeningPortsLsof(
 
 			// Defense in depth: -a should guarantee only requested PIDs appear,
 			// but a stray line must never attribute another process's port to a session
-			if (!pidSet.has(pid)) continue;
+			if (pidSet && !pidSet.has(pid)) continue;
 
 			// Parse address:port from NAME column
 			// Formats: *:3000, 127.0.0.1:3000, [::1]:3000, [::]:3000
@@ -211,8 +225,20 @@ async function getListeningPortsLsof(
 		}
 
 		return ports;
-	} catch {
-		return [];
+	} catch (error) {
+		if (pids) return [];
+		signal?.throwIfAborted();
+		const failure = error as NodeJS.ErrnoException & {
+			signal?: string;
+			killed?: boolean;
+		};
+		throw new Error("Could not inspect listening TCP sockets", {
+			cause: {
+				code: failure?.code,
+				signal: failure?.signal,
+				killed: failure?.killed,
+			},
+		});
 	}
 }
 

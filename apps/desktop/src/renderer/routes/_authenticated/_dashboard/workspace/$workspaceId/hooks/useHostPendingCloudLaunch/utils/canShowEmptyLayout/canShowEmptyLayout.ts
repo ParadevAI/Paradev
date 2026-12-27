@@ -2,8 +2,8 @@ import type { WorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspa
 
 /**
  * Whether the workspace is known to have nothing to show. Only a sandbox
- * can report a launch whose waiting pane is about to open, so its first
- * answer is part of knowing the layout, and so is knowing the host kind.
+ * can report a terminal launch whose waiting pane is about to open, so its
+ * first answer is part of knowing the layout, and so is knowing the host kind.
  */
 export function canShowEmptyLayout({
 	isLayoutReady,

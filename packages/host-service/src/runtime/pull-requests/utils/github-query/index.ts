@@ -1,4 +1,7 @@
 export {
+	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+	type BatchedPullRequest,
+	fetchBatchedPullRequests,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
@@ -11,7 +14,9 @@ export {
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
+	queryGitHubFromGh,
 } from "./github-query";
 export type {
 	GitHubCheckContextNode,

@@ -39,7 +39,7 @@ import type {
 } from "./internal/request-options";
 import * as Opts from "./internal/request-options";
 import * as Shims from "./internal/shims";
-import { readEnv } from "./internal/utils/env";
+import { findParadevEnv, readParadevEnv } from "./internal/utils/env";
 import {
 	formatRequestDetails,
 	type Logger,
@@ -109,13 +109,14 @@ import { VERSION } from "./version";
 
 export interface ClientOptions {
 	/**
-	 * Defaults to process.env['SUPERSET_API_KEY'].
+	 * Defaults to process.env['PARADEV_API_KEY'], then process.env['SUPERSET_API_KEY'].
 	 */
 	apiKey?: string | undefined;
 
 	/**
 	 * Organization ID to scope every request to. Sent as the
 	 * `x-superset-organization-id` header. Defaults to
+	 * process.env['PARADEV_ORGANIZATION_ID'], then
 	 * process.env['SUPERSET_ORGANIZATION_ID'].
 	 *
 	 * Required for any procedure that calls `requireActiveOrgMembership` —
@@ -126,7 +127,7 @@ export interface ClientOptions {
 	/**
 	 * Override the default base URL for the API, e.g., "https://api.example.com/v2/"
 	 *
-	 * Defaults to process.env['SUPERSET_BASE_URL'].
+	 * Defaults to process.env['PARADEV_BASE_URL'], then process.env['SUPERSET_BASE_URL'].
 	 */
 	baseURL?: string | null | undefined;
 
@@ -180,7 +181,7 @@ export interface ClientOptions {
 	/**
 	 * Set the log level.
 	 *
-	 * Defaults to process.env['SUPERSET_LOG'] or 'warn' if it isn't set.
+	 * Defaults to process.env['PARADEV_LOG'], then process.env['SUPERSET_LOG'], or 'warn' if it isn't set.
 	 */
 	logLevel?: LogLevel | undefined;
 
@@ -220,7 +221,7 @@ const ACCESS_REFRESH_MS = 10 * 60_000;
 /**
  * API Client for interfacing with the Paradev API.
  */
-export class Superset {
+export class Paradev {
 	apiKey: string;
 	organizationId: string | null;
 
@@ -246,8 +247,8 @@ export class Superset {
 	/**
 	 * API Client for interfacing with the Paradev API.
 	 *
-	 * @param {string | undefined} [opts.apiKey=process.env['SUPERSET_API_KEY'] ?? undefined]
-	 * @param {string} [opts.baseURL=process.env['SUPERSET_BASE_URL'] ?? https://api.superset.sh] - Override the default base URL for the API.
+	 * @param {string | undefined} [opts.apiKey=process.env['PARADEV_API_KEY'] ?? process.env['SUPERSET_API_KEY'] ?? undefined]
+	 * @param {string} [opts.baseURL=process.env['PARADEV_BASE_URL'] ?? process.env['SUPERSET_BASE_URL'] ?? https://api.superset.sh] - Override the default base URL for the API.
 	 * @param {number} [opts.timeout=1 minute] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
 	 * @param {MergedRequestInit} [opts.fetchOptions] - Additional `RequestInit` options to be passed to `fetch` calls.
 	 * @param {Fetch} [opts.fetch] - Specify a custom `fetch` function implementation.
@@ -256,14 +257,14 @@ export class Superset {
 	 * @param {Record<string, string | undefined>} opts.defaultQuery - Default query parameters to include with every request to the API.
 	 */
 	constructor({
-		baseURL = readEnv("SUPERSET_BASE_URL"),
-		apiKey = readEnv("SUPERSET_API_KEY"),
-		organizationId = readEnv("SUPERSET_ORGANIZATION_ID"),
+		baseURL = readParadevEnv("BASE_URL"),
+		apiKey = readParadevEnv("API_KEY"),
+		organizationId = readParadevEnv("ORGANIZATION_ID"),
 		...opts
 	}: ClientOptions = {}) {
 		if (apiKey === undefined) {
-			throw new Errors.SupersetError(
-				"The SUPERSET_API_KEY environment variable is missing or empty; either provide it, or instantiate the Superset client with an apiKey option, like new Superset({ apiKey: 'My API Key' }).",
+			throw new Errors.ParadevError(
+				"The PARADEV_API_KEY environment variable is missing or empty; either provide it, or instantiate the Paradev client with an apiKey option, like new Paradev({ apiKey: 'My API Key' }).",
 			);
 		}
 
@@ -275,25 +276,22 @@ export class Superset {
 		};
 
 		this.baseURL = options.baseURL!;
-		this.timeout = options.timeout ?? Superset.DEFAULT_TIMEOUT /* 1 minute */;
+		this.timeout = options.timeout ?? Paradev.DEFAULT_TIMEOUT /* 1 minute */;
 		this.logger = options.logger ?? console;
 		const defaultLogLevel = "warn";
 		// Set default logLevel early so that we can log a warning in parseLogLevel.
 		this.logLevel = defaultLogLevel;
+		const logEnv = findParadevEnv("LOG");
 		this.logLevel =
 			parseLogLevel(options.logLevel, "ClientOptions.logLevel", this) ??
-			parseLogLevel(
-				readEnv("SUPERSET_LOG"),
-				"process.env['SUPERSET_LOG']",
-				this,
-			) ??
+			parseLogLevel(logEnv?.value, `process.env['${logEnv?.name}']`, this) ??
 			defaultLogLevel;
 		this.fetchOptions = options.fetchOptions;
 		this.maxRetries = options.maxRetries ?? 2;
 		this.fetch = options.fetch ?? Shims.getDefaultFetch();
 		this.#encoder = Opts.FallbackEncoder;
 
-		const customHeadersEnv = readEnv("SUPERSET_CUSTOM_HEADERS");
+		const customHeadersEnv = readParadevEnv("CUSTOM_HEADERS");
 		if (customHeadersEnv) {
 			const parsed: Record<string, string> = {};
 			for (const line of customHeadersEnv.split("\n")) {
@@ -370,7 +368,7 @@ export class Superset {
 	}
 
 	private getUserAgent(): string {
-		return `${this.constructor.name}/JS ${VERSION}`;
+		return `Paradev/JS ${VERSION}`;
 	}
 
 	protected defaultIdempotencyKey(): string {
@@ -1185,9 +1183,13 @@ export class Superset {
 		}
 	}
 
+	static Paradev = this;
+	/** @deprecated Use `Paradev`. */
 	static Superset = this;
 	static DEFAULT_TIMEOUT = 60000; // 1 minute
 
+	static ParadevError = Errors.ParadevError;
+	/** @deprecated Use `ParadevError`. */
 	static SupersetError = Errors.SupersetError;
 	static APIError = Errors.APIError;
 	static APIConnectionError = Errors.APIConnectionError;
@@ -1216,13 +1218,13 @@ export class Superset {
 	organization: API.Organization = new API.Organization(this);
 }
 
-Superset.Tasks = Tasks;
-Superset.Workspaces = Workspaces;
-Superset.Agents = Agents;
-Superset.Terminals = Terminals;
-Superset.Organization = Organization;
+Paradev.Tasks = Tasks;
+Paradev.Workspaces = Workspaces;
+Paradev.Agents = Agents;
+Paradev.Terminals = Terminals;
+Paradev.Organization = Organization;
 
-export declare namespace Superset {
+export declare namespace Paradev {
 	export type RequestOptions = Opts.RequestOptions;
 
 	export {
@@ -1275,3 +1277,6 @@ export declare namespace Superset {
 		TerminalCloseResult,
 	};
 }
+
+/** @deprecated Use `Paradev`. */
+export import Superset = Paradev;

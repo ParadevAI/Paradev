@@ -1,11 +1,16 @@
 import { describe, expect, test } from "bun:test";
+import type { Octokit } from "@octokit/rest";
 import {
+	fetchBatchedPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHeadFromGh,
+	fetchPullRequestChecks,
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecisionFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
+	queryGitHubFromGh,
 } from "./github-query";
 
 interface GhCall {
@@ -484,6 +489,8 @@ describe("GitHub pull request REST queries", () => {
 					"repos/superset-sh/superset/commits/abc123/check-runs",
 					"-f",
 					"per_page=100",
+					"-f",
+					"page=1",
 				],
 			},
 			{
@@ -494,9 +501,161 @@ describe("GitHub pull request REST queries", () => {
 					"repos/superset-sh/superset/commits/abc123/statuses",
 					"-f",
 					"per_page=100",
+					"-f",
+					"page=1",
 				],
 			},
 		]);
+	});
+
+	describe("when a head has more checks than one page holds", () => {
+		const repository = { owner: "superset-sh", name: "superset" };
+		const checkRuns = Array.from({ length: 120 }, (_, index) => ({
+			name: `check-${index + 1}`,
+			status: "completed",
+			conclusion: index === 110 ? "failure" : "success",
+		}));
+		const statuses = Array.from({ length: 101 }, (_, index) => ({
+			context: `status-${index + 1}`,
+			state: index === 100 ? "failure" : "success",
+		}));
+		const pageOf = <T>(items: T[], page: number) =>
+			items.slice((page - 1) * 100, page * 100);
+
+		function createPagedExecGh(failOnPage?: number) {
+			const requests: string[] = [];
+			const execGh = async (args: string[]) => {
+				const endpoint = args[3]?.split("/").pop();
+				const page = Number(
+					args.find((arg) => arg.startsWith("page="))?.slice(5) ?? 1,
+				);
+				requests.push(`${endpoint} ${page}`);
+				if (page === failOnPage) throw new Error("HTTP 502");
+				return endpoint === "check-runs"
+					? { check_runs: pageOf(checkRuns, page) }
+					: pageOf(statuses, page);
+			};
+			return { requests, execGh };
+		}
+
+		function expectEveryCheck(
+			checks: Awaited<ReturnType<typeof fetchPullRequestChecks>>,
+		) {
+			expect(checks).toHaveLength(221);
+			expect(checks).toContainEqual(
+				expect.objectContaining({ name: "check-111", conclusion: "FAILURE" }),
+			);
+			expect(checks).toContainEqual(
+				expect.objectContaining({ context: "status-101", state: "FAILURE" }),
+			);
+		}
+
+		test("reads every page through gh", async () => {
+			const { requests, execGh } = createPagedExecGh();
+
+			expectEveryCheck(
+				await fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			);
+			expect(requests.sort()).toEqual([
+				"check-runs 1",
+				"check-runs 2",
+				"statuses 1",
+				"statuses 2",
+			]);
+		});
+
+		test("reads every page through Octokit", async () => {
+			const octokit = {
+				rest: {
+					checks: {
+						listForRef: async ({ page = 1 }: { page?: number }) => ({
+							data: { check_runs: pageOf(checkRuns, page) },
+						}),
+					},
+					repos: {
+						listCommitStatusesForRef: async ({
+							page = 1,
+						}: {
+							page?: number;
+						}) => ({ data: pageOf(statuses, page) }),
+					},
+				},
+			} as unknown as Octokit;
+
+			expectEveryCheck(
+				await fetchPullRequestChecks(octokit, repository, "abc123"),
+			);
+		});
+
+		test("rejects malformed Octokit status pages", async () => {
+			const octokit = {
+				rest: {
+					checks: { listForRef: async () => ({ data: { check_runs: [] } }) },
+					repos: {
+						listCommitStatusesForRef: async ({ page }: { page: number }) => ({
+							data: page === 1 ? pageOf(statuses, 1) : "unavailable",
+						}),
+					},
+				},
+			} as unknown as Octokit;
+			await expect(
+				fetchPullRequestChecks(octokit, repository, "abc123"),
+			).rejects.toThrow("on page 2");
+		});
+
+		test("fails instead of returning part of the checks when a later page fails", async () => {
+			const { execGh } = createPagedExecGh(2);
+
+			await expect(
+				fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).rejects.toThrow("HTTP 502");
+		});
+
+		test.each([
+			"check-runs",
+			"statuses",
+		])("rejects a malformed second page of %s", async (endpoint) => {
+			const { execGh } = createPagedExecGh();
+			await expect(
+				fetchPullRequestChecksFromGh(
+					async (args) =>
+						args[3]?.endsWith(endpoint) && args.includes("page=2")
+							? {}
+							: execGh(args),
+					repository,
+					"abc123",
+				),
+			).rejects.toThrow("on page 2");
+		});
+
+		test("accepts exactly 1,000 check runs when the overflow page is empty", async () => {
+			const execGh = async (args: string[]) => {
+				if (args[3]?.endsWith("/statuses")) return [];
+				return {
+					check_runs: args.includes("page=11") ? [] : checkRuns.slice(0, 100),
+				};
+			};
+			expect(
+				await fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).toHaveLength(1000);
+		});
+
+		test("rejects a partial result when the REST limit is exceeded", async () => {
+			const requests: string[] = [];
+			const execGh = async (args: string[]) => {
+				const isCheckRuns = args[3]?.endsWith("/check-runs");
+				if (!isCheckRuns) return [];
+				requests.push(args.at(-1) ?? "");
+				return { check_runs: checkRuns.slice(0, 100) };
+			};
+
+			await expect(
+				fetchPullRequestChecksFromGh(execGh, repository, "abc123"),
+			).rejects.toThrow("REST pagination limit");
+
+			expect(requests).toHaveLength(11);
+			expect(requests.at(-1)).toBe("page=11");
+		});
 	});
 
 	test("detects a PR sitting in the merge queue via GraphQL", async () => {
@@ -553,6 +712,309 @@ describe("GitHub pull request REST queries", () => {
 // same payload lands on a different instant per host, and an impossible
 // calendar date rolls forward into a real one. Both would be stored as if
 // GitHub had reported them.
+function batchedNode(overrides: Record<string, unknown>) {
+	return {
+		number: 1,
+		title: "PR",
+		url: "https://github.com/base/repo/pull/1",
+		state: "OPEN",
+		isDraft: false,
+		headRefName: "feature",
+		headRefOid: "sha-1",
+		isCrossRepository: false,
+		updatedAt: "2026-05-08T12:00:00Z",
+		mergedAt: null,
+		headRepositoryOwner: { login: "base" },
+		headRepository: { name: "repo" },
+		mergeQueueEntry: null,
+		reviews: { nodes: [] },
+		commits: { nodes: [] },
+		...overrides,
+	};
+}
+
+describe("batched GraphQL pull request lookup", () => {
+	test("maps each head to its own PR with reviews, checks, and merge-queue state", async () => {
+		const { calls, execGh } = createExecGh([
+			{
+				data: {
+					repository: {
+						h0: {
+							nodes: [
+								batchedNode({
+									number: 9,
+									headRepositoryOwner: { login: "fork" },
+									headRepository: { name: "repo-fork" },
+								}),
+								batchedNode({
+									number: 7,
+									mergeQueueEntry: { id: "entry" },
+									reviews: {
+										nodes: [
+											{
+												state: "APPROVED",
+												submittedAt: "2026-05-08T10:00:00Z",
+												author: { login: "a" },
+											},
+										],
+									},
+									commits: {
+										nodes: [
+											{
+												commit: {
+													statusCheckRollup: {
+														contexts: {
+															nodes: [
+																{
+																	__typename: "CheckRun",
+																	name: "build",
+																	status: "COMPLETED",
+																	conclusion: "SUCCESS",
+																	detailsUrl: "https://ci/build",
+																	startedAt: null,
+																	completedAt: null,
+																},
+																{
+																	__typename: "StatusContext",
+																	context: "deploy",
+																	state: "PENDING",
+																	targetUrl: null,
+																	createdAt: null,
+																},
+															],
+														},
+													},
+												},
+											},
+										],
+									},
+								}),
+							],
+						},
+						h1: { nodes: [] },
+					},
+				},
+			},
+		]);
+		const heads = [
+			{ owner: "base", repo: "repo", branch: "feature" },
+			{ owner: "base", repo: "repo", branch: "no-pr" },
+		];
+
+		const [found, missing] = await fetchBatchedPullRequests(
+			(query, variables) => queryGitHubFromGh(execGh, query, variables),
+			{ owner: "base", name: "repo" },
+			heads,
+		);
+		if (!found || found instanceof Error) throw new Error("no PR for feature");
+
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.args).toContain("h0=feature");
+		expect(calls[0]?.args).toContain("h1=no-pr");
+		expect(found.node.number).toBe(7);
+		expect(found.reviewDecision).toBe("APPROVED");
+		expect(found.isInMergeQueue).toBe(true);
+		expect(found.checksTruncated).toBe(false);
+		expect(found.checks).toEqual([
+			{
+				__typename: "CheckRun",
+				name: "build",
+				status: "COMPLETED",
+				conclusion: "SUCCESS",
+				detailsUrl: "https://ci/build",
+				startedAt: null,
+				completedAt: null,
+				checkSuite: null,
+			},
+			{
+				__typename: "StatusContext",
+				context: "deploy",
+				state: "PENDING",
+				targetUrl: null,
+				createdAt: null,
+			},
+		]);
+		expect(missing).toBeNull();
+	});
+
+	const feature = [{ owner: "base", repo: "repo", branch: "feature" }];
+	const forkNode = (number: number) =>
+		batchedNode({
+			number,
+			headRepositoryOwner: { login: `fork-${number}` },
+			headRepository: { name: "repo" },
+		});
+
+	test("a full page of fork PRs on the same branch name is not read as no PR", () => {
+		const nodes = Array.from({ length: 10 }, (_, index) => forkNode(index));
+		const [full] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: true }, nodes } } },
+			feature,
+		);
+		const [complete] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: false }, nodes } } },
+			feature,
+		);
+
+		expect(full).toBeInstanceOf(Error);
+		expect(complete).toBeNull();
+	});
+
+	test("a closed PR on a full page does not stand in for an open one beyond it", () => {
+		const closed = batchedNode({ number: 3, state: "CLOSED" });
+		const [beyondPage] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { pageInfo: { hasNextPage: true }, nodes: [closed] },
+				},
+			},
+			feature,
+		);
+		const [onlyClosed] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [closed] } } },
+			feature,
+		);
+
+		expect(beyondPage).toBeInstanceOf(Error);
+		expect(onlyClosed).toMatchObject({ node: { number: 3 } });
+	});
+
+	test("a PR node that cannot be read is not read as no PR", () => {
+		const [found] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [{ number: 7 }] } } },
+			feature,
+		);
+
+		const [deletedFork] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { nodes: [batchedNode({ headRepositoryOwner: null })] },
+				},
+			},
+			feature,
+		);
+
+		expect(found).toBeInstanceOf(Error);
+		expect(deletedFork).toBeNull();
+	});
+
+	test("continues only truncated heads from their commit and cursor", async () => {
+		const commit = (name: string, endCursor: string | null) => ({
+			statusCheckRollup: {
+				contexts: {
+					pageInfo: { hasNextPage: endCursor !== null, endCursor },
+					nodes: [
+						{
+							__typename: "CheckRun",
+							name,
+							status: "COMPLETED",
+							conclusion: endCursor ? "SUCCESS" : "FAILURE",
+						},
+					],
+				},
+			},
+		});
+		const { calls, execGh } = createExecGh([
+			{
+				data: {
+					repository: {
+						h0: {
+							nodes: [
+								batchedNode({
+									commits: { nodes: [{ commit: commit("build", "page-one") }] },
+								}),
+							],
+						},
+						h1: { nodes: [batchedNode({ number: 2, headRefName: "other" })] },
+					},
+				},
+			},
+			{ data: { repository: { h0: commit("lint", "page-two") } } },
+			{ data: { repository: { h0: commit("test", null) } } },
+		]);
+		const [found] = await fetchBatchedPullRequests(
+			(query, variables) => queryGitHubFromGh(execGh, query, variables),
+			{ owner: "base", name: "repo" },
+			[...feature, { owner: "base", repo: "repo", branch: "other" }],
+		);
+		expect(calls).toHaveLength(3);
+		expect(calls[1]?.args).toContain("sha0=sha-1");
+		expect(calls[1]?.args).toContain("cursor0=page-one");
+		expect(calls[1]?.args.join(" ")).not.toContain("cursor1");
+		expect(calls[2]?.args).toContain("cursor0=page-two");
+		expect(found).toMatchObject({
+			checksTruncated: false,
+			checks: [
+				{ name: "build" },
+				{ name: "lint" },
+				{ name: "test", conclusion: "FAILURE" },
+			],
+		});
+	});
+
+	test("a failed continuation leaves only unfinished heads for REST", async () => {
+		const contexts = {
+			pageInfo: { hasNextPage: true, endCursor: "next" },
+			nodes: [],
+		};
+		const commit = { statusCheckRollup: { contexts } };
+		const repository = {
+			h0: { nodes: [batchedNode({ commits: { nodes: [{ commit }] } })] },
+			h1: { nodes: [batchedNode({ number: 2, headRefName: "other" })] },
+		};
+		const [first, second] = await fetchBatchedPullRequests(
+			async (_, variables) => {
+				if (variables.cursor0) throw new Error("HTTP 502");
+				return { repository };
+			},
+			{ owner: "base", name: "repo" },
+			[...feature, { owner: "base", repo: "repo", branch: "other" }],
+		);
+		expect(first).toMatchObject({ checksTruncated: true });
+		expect(second).toMatchObject({ checksTruncated: false });
+	});
+
+	test("flags checks cut off at one page", () => {
+		const [found] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: {
+						nodes: [
+							batchedNode({
+								commits: {
+									nodes: [
+										{
+											commit: {
+												statusCheckRollup: {
+													contexts: {
+														pageInfo: { hasNextPage: true },
+														nodes: [],
+													},
+												},
+											},
+										},
+									],
+								},
+							}),
+						],
+					},
+				},
+			},
+			feature,
+		);
+
+		expect(found).toMatchObject({ checksTruncated: true });
+	});
+
+	test("rejects an answer without a requested head instead of reading it as no PR", () => {
+		expect(() =>
+			parseBatchedPullRequests({ repository: {} }, [
+				{ owner: "base", repo: "repo", branch: "feature" },
+			]),
+		).toThrow();
+	});
+});
+
 describe("parseMergedAt", () => {
 	test("accepts the ISO 8601 UTC timestamps GitHub sends", () => {
 		expect(parseMergedAt("2026-05-01T10:00:00Z")).toBe(

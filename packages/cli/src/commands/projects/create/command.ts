@@ -1,6 +1,8 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
+import { projectsCreate } from "@superset/tools/operations/projects/create";
 import { command } from "../../../lib/command";
-import { requireHostTarget, resolveHostTarget } from "../../../lib/host-target";
+import { requireHostTarget } from "../../../lib/host-target";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Create a project on a host",
@@ -19,10 +21,10 @@ export default command({
 		),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
 
 		if (Boolean(options.clone) === Boolean(options.import)) {
 			throw new CLIError(
@@ -48,32 +50,16 @@ export default command({
 			local: options.local ?? undefined,
 		});
 
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
-		const mode = options.clone
-			? {
-					kind: "clone" as const,
-					parentDir: options.parentDir as string,
-					url: options.clone,
-				}
-			: {
-					kind: "importLocal" as const,
-					repoPath: options.import as string,
-				};
-
-		const result = await target.client.project.create.mutate({
-			name: options.name,
-			mode,
-		});
-
-		return {
-			data: result,
-			message: `Created project "${options.name}" on host ${target.hostId}`,
-		};
+		return runOperation(
+			projectsCreate,
+			{
+				hostId,
+				name: options.name,
+				cloneUrl: options.clone ?? undefined,
+				parentDir: options.parentDir ?? undefined,
+				repoPath: options.import ?? undefined,
+			},
+			tools,
+		);
 	},
 });

@@ -1,0 +1,1 @@
+export { sameMenuRows } from "./sameMenuRows";

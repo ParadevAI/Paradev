@@ -1,5 +1,6 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useRef } from "react";
 import type { MessageEmojiSuggestion } from "../../../../types";
@@ -17,6 +18,7 @@ export function EmojiMenu({
 	onHighlight,
 	onSelect,
 }: EmojiMenuProps) {
+	const { t } = useLingui();
 	const listRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (selectedIndex == null) return;
@@ -30,6 +32,7 @@ export function EmojiMenu({
 		<div
 			ref={listRef}
 			role="listbox"
+			aria-label={t({ message: "Emoji" })}
 			className="relative z-50 max-h-80 w-full overflow-y-auto rounded-xl bg-popover p-1 shadow-xl ring-1 ring-border"
 		>
 			{suggestions.map((suggestion, index) => (

@@ -38,7 +38,7 @@ export function accessDenialMessage(reason: AccessDenial): string {
 		case "not_in_org":
 			return "not a member of this org";
 		case "not_registered":
-			return "host not registered to this account - run `superset start` on it with this org";
+			return "host not registered to this account - run `paradev start` (or `superset start`) on it with this org";
 		case "cloud_workspaces_off":
 			return "this host does not accept cloud workspaces - its owner can allow it in the host's settings";
 		case "invalid_host":
@@ -87,7 +87,13 @@ export async function checkHostAccessForRegister(
 	try {
 		const allowed = await fetchHostAccess(token, hostId, apiUrl);
 		return allowed ? { ok: true } : { ok: false, reason: "not_registered" };
-	} catch {
+	} catch (error) {
+		console.error({
+			event: "relay.register_access_check_failed",
+			hostId,
+			userId: auth.sub,
+			error: errorText(error),
+		});
 		return { ok: false, reason: "error" };
 	}
 }
@@ -133,9 +139,16 @@ export async function checkCloudWorkspaceAccess(
 		};
 	} catch (error) {
 		const code = (error as { data?: { code?: string } }).data?.code;
-		return {
-			ok: false,
-			reason: code === "UNAUTHORIZED" ? "unauthorized" : "error",
-		};
+		if (code === "UNAUTHORIZED") return { ok: false, reason: "unauthorized" };
+		console.error({
+			event: "relay.cloud_workspace_access_check_failed",
+			hostId,
+			error: errorText(error),
+		});
+		return { ok: false, reason: "error" };
 	}
+}
+
+export function errorText(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
 }

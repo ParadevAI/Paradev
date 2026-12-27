@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
@@ -37,6 +37,7 @@ export function ProjectPicker({
 	linearProjects,
 	onSetLinearProject,
 }: ProjectPickerProps) {
+	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -63,7 +64,11 @@ export function ProjectPicker({
 					)}
 				</button>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-64 p-0">
+			<PopoverContent
+				align="start"
+				className="w-64 p-0"
+				aria-label={t({ message: "Project" })}
+			>
 				<ProjectCommand
 					projectId={project?.id ?? null}
 					projects={projects}

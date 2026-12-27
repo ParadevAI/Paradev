@@ -5,6 +5,13 @@ import {
 	USER_EVENTS_PATH,
 	USERS_PUBLISH_PATH,
 } from "@superset/shared/channels";
+import {
+	CHATS_PUBLISH_PATH,
+	CHATS_REALTIME_PATH,
+	chatsTicketFromProtocols,
+	isChatsChannel,
+	verifyChatsRealtimeTicket,
+} from "@superset/shared/chats-realtime";
 import type { MoveBookRequest } from "@superset/shared/move-book";
 import {
 	MAX_PAGE_STORAGE_KEY_LENGTH,
@@ -31,14 +38,20 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { getServerByName } from "partyserver";
-import type { AppendInput } from "./agent-session/AgentSessionLog";
+import type {
+	AppendInput,
+	MessageInput,
+} from "./agent-session/AgentSessionLog";
 import { AgentSessionHub } from "./agent-session-hub";
+import { ChatsChannel } from "./chats-channel";
 import { MoveHub } from "./move-hub";
 import { ORG_USER_HEADER, OrgHub } from "./org-hub";
 import { CLAIMS_HEADER, PageHub } from "./page-hub";
 import type { RealtimeEnv } from "./types";
 import { UserHub } from "./user-hub";
+import { encodeClaimsHeader } from "./utils/claimsHeader";
 import { readBodyWithin } from "./utils/readBodyWithin";
+import { type SessionAccess, ticketAllows } from "./utils/sessionTicketScope";
 import { WORKSPACE_CLAIMS_HEADER, WorkspaceHub } from "./workspace-hub";
 
 type AppContext = { Bindings: RealtimeEnv };
@@ -301,7 +314,7 @@ app.get("/v2/page/:pageId/storage/socket", async (c) => {
 	const headers = new Headers({ Upgrade: "websocket" });
 	headers.set(
 		CLAIMS_HEADER,
-		JSON.stringify({
+		encodeClaimsHeader({
 			userId: claims.userId,
 			name: claims.name,
 			image: claims.image,
@@ -364,7 +377,7 @@ app.get("/v2/page/:pageId/presence", async (c) => {
 
 	const stub = await getServerByName(c.env.PageHub, pageId);
 	const headers = new Headers({ Upgrade: "websocket" });
-	headers.set(CLAIMS_HEADER, JSON.stringify({ ...claims, presence: true }));
+	headers.set(CLAIMS_HEADER, encodeClaimsHeader({ ...claims, presence: true }));
 	return stub.fetch("https://realtime/presence", { headers });
 });
 
@@ -393,7 +406,7 @@ app.get("/organization/:organizationId/workspace/:workspaceId", async (c) => {
 	const headers = new Headers({ Upgrade: "websocket" });
 	headers.set(
 		WORKSPACE_CLAIMS_HEADER,
-		JSON.stringify({
+		encodeClaimsHeader({
 			userId: auth.sub,
 			name: auth.name ?? "Someone",
 			image: auth.image ?? null,
@@ -436,7 +449,7 @@ app.get(
 		const headers = new Headers({ Upgrade: "websocket" });
 		headers.set(
 			WORKSPACE_CLAIMS_HEADER,
-			JSON.stringify({
+			encodeClaimsHeader({
 				userId: auth.sub,
 				name: auth.name ?? "Someone",
 				image: auth.image ?? null,
@@ -532,6 +545,63 @@ app.post(USERS_PUBLISH_PATH, async (c) => {
 	return c.json({ ok: true });
 });
 
+// ── Chats: one channel per group and per user, resumed by seq ────────
+
+function chatsChannelStub(env: RealtimeEnv, channel: string) {
+	return env.ChatsChannel.get(env.ChatsChannel.idFromName(channel));
+}
+
+app.get(`${CHATS_REALTIME_PATH}/:channel`, async (c) => {
+	if (c.req.header("Upgrade")?.toLowerCase() !== "websocket") {
+		return c.json({ error: "WebSocket upgrade required" }, 426);
+	}
+	const channel = c.req.param("channel");
+	const ticket = chatsTicketFromProtocols(
+		c.req.header("Sec-WebSocket-Protocol") ?? null,
+	);
+	const grant = ticket
+		? await verifyChatsRealtimeTicket(c.env.NUDGE_SECRET, ticket)
+		: null;
+	if (!grant) return c.json({ error: "Unauthorized" }, 401);
+	if (!grant.channels.includes(channel)) {
+		return c.json({ error: "Forbidden" }, 403);
+	}
+	const since = c.req.query("since");
+	const forward = new URL("https://channel/connect");
+	forward.searchParams.set("channel", channel);
+	forward.searchParams.set("exp", String(grant.exp));
+	if (since && /^\d+$/.test(since)) forward.searchParams.set("since", since);
+	return chatsChannelStub(c.env, channel).fetch(
+		new Request(forward.toString(), c.req.raw),
+	);
+});
+
+app.post(CHATS_PUBLISH_PATH, async (c) => {
+	const token = extractToken(c);
+	if (!token || !secretMatches(token, c.env.NUDGE_SECRET)) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+	const body = (await c.req.json().catch(() => null)) as {
+		channel?: unknown;
+		data?: unknown;
+		ephemeral?: unknown;
+	} | null;
+	if (
+		!body ||
+		typeof body.channel !== "string" ||
+		!isChatsChannel(body.channel) ||
+		body.data === undefined
+	) {
+		return c.json({ error: "expected { channel, data }" }, 400);
+	}
+	const seq = await chatsChannelStub(c.env, body.channel).publish(
+		body.channel,
+		JSON.stringify(body.data),
+		body.ephemeral === true,
+	);
+	return c.json({ seq });
+});
+
 // ── Emit: the API, after a write ────────────────────────────────────
 
 app.post("/v2/box-pressure", async (c) => {
@@ -593,12 +663,13 @@ app.post("/v2/nudge", async (c) => {
 // memory leak, and a peer going away is not an error.
 // ── Agent sessions: one object per session, written by the agent worker ──
 
-const MAX_AGENT_APPEND_BYTES = 4 * 1024 * 1024;
+/** One write has all the tool results between two model answers, images too, each one twice: for the model and for readers. */
+const MAX_AGENT_APPEND_BYTES = 16 * 1024 * 1024;
 
 async function agentSessionTicket(
 	c: Context<AppContext>,
 	token: string | null,
-	scope: "read" | "write",
+	access: SessionAccess,
 ) {
 	if (!token) return null;
 	const claims = await verifyAgentSessionTicket(
@@ -606,7 +677,7 @@ async function agentSessionTicket(
 		token,
 	);
 	if (!claims || claims.sessionId !== c.req.param("sessionId")) return null;
-	if (scope === "write" && claims.scope !== "write") return null;
+	if (!ticketAllows(claims.scope, access)) return null;
 	return claims;
 }
 
@@ -617,7 +688,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/stream", async (c) => {
 	const claims = await agentSessionTicket(
 		c,
 		c.req.query("ticket") ?? extractToken(c),
-		"read",
+		"events",
 	);
 	if (!claims) return acceptAndClose(4401, "Unauthorized");
 	const target = new URL("https://realtime/subscribe");
@@ -630,7 +701,7 @@ app.get("/v2/agent-runtime/sessions/:sessionId/stream", async (c) => {
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/events", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "read");
+	const claims = await agentSessionTicket(c, extractToken(c), "events");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const limit = Math.min(
 		Math.max(Number(c.req.query("limit") ?? 500) || 500, 1),
@@ -645,25 +716,39 @@ app.get("/v2/agent-runtime/sessions/:sessionId/events", async (c) => {
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/head", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "read");
+	const claims = await agentSessionTicket(c, extractToken(c), "head");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
 	return c.json(await stub.head());
 });
 
 app.get("/v2/agent-runtime/sessions/:sessionId/transcript", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	const claims = await agentSessionTicket(c, extractToken(c), "transcript");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const after = Math.max(Number(c.req.query("after") ?? 0) || 0, 0);
 	const stepKey = c.req.query("stepKey");
+	const turnId = c.req.query("turnId");
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	return c.json({
-		entries: await stub.transcript(stepKey ? { stepKey } : { afterSeq: after }),
-	});
+	const entries = await stub.transcript(
+		stepKey ? { stepKey } : { afterSeq: after, ...(turnId ? { turnId } : {}) },
+	);
+	if (entries === "deleted")
+		return c.json({ error: "The session was deleted" }, 410);
+	return c.json({ entries });
+});
+
+app.get("/v2/agent-runtime/sessions/:sessionId/inbox", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "inbox");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	const messages = await stub.inbox();
+	if (messages === "deleted")
+		return c.json({ error: "The session was deleted" }, 410);
+	return c.json({ messages });
 });
 
 app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
-	const claims = await agentSessionTicket(c, extractToken(c), "write");
+	const claims = await agentSessionTicket(c, extractToken(c), "append");
 	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	if (Number(c.req.header("content-length") ?? 0) > MAX_AGENT_APPEND_BYTES) {
 		return c.json({ error: "Too large" }, 413);
@@ -673,16 +758,56 @@ app.post("/v2/agent-runtime/sessions/:sessionId/append", async (c) => {
 		MAX_AGENT_APPEND_BYTES,
 	).catch(() => "");
 	if (text === null) return c.json({ error: "Too large" }, 413);
-	const input = parseJson(text) as AppendInput | null;
+	const body = parseJson(text) as
+		| (AppendInput & { kind?: undefined })
+		| (MessageInput & { kind: "message" })
+		| { kind: "read"; messageIds: unknown }
+		| null;
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	if (body?.kind === "read") {
+		const ids = body.messageIds;
+		if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string"))
+			return c.json({ error: "Invalid body" }, 400);
+		await stub.markRead(ids);
+		return c.json({ duplicate: false });
+	}
+	if (body?.kind === "message") {
+		if (typeof body.messageId !== "string" || typeof body.text !== "string")
+			return c.json({ error: "Invalid body" }, 400);
+		const result = await stub.appendMessage({
+			messageId: body.messageId,
+			text: body.text,
+		});
+		if (result.deleted)
+			return c.json({ error: "The session was deleted" }, 410);
+		return c.json(result);
+	}
 	if (
-		!input ||
-		typeof input.stepKey !== "string" ||
-		typeof input.turnId !== "string"
+		!body ||
+		typeof body.stepKey !== "string" ||
+		typeof body.turnId !== "string"
 	) {
 		return c.json({ error: "Invalid body" }, 400);
 	}
+	const result = await stub.append(body);
+	if (result.deleted) return c.json({ error: "The session was deleted" }, 410);
+	return c.json(result);
+});
+
+app.post("/v2/agent-runtime/sessions/:sessionId/archive", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "delete");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
 	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
-	return c.json(await stub.append(input));
+	await stub.archive();
+	return c.body(null, 204);
+});
+
+app.delete("/v2/agent-runtime/sessions/:sessionId", async (c) => {
+	const claims = await agentSessionTicket(c, extractToken(c), "delete");
+	if (!claims) return c.json({ error: "Unauthorized" }, 401);
+	const stub = await getServerByName(c.env.AgentSessionHub, claims.sessionId);
+	await stub.deleteLog();
+	return c.body(null, 204);
 });
 
 function isPeerGone(message: string): boolean {
@@ -729,7 +854,12 @@ const InstrumentedMoveHub = Sentry.instrumentDurableObjectWithSentry(
 	sentryOptions,
 	MoveHub,
 );
+const InstrumentedChatsChannel = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	ChatsChannel,
+);
 export {
+	InstrumentedChatsChannel as ChatsChannel,
 	InstrumentedOrgHub as OrgHub,
 	InstrumentedPageHub as PageHub,
 	InstrumentedWorkspaceHub as WorkspaceHub,

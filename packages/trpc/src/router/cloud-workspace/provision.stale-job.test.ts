@@ -1,170 +1,318 @@
-import { beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, test } from "bun:test";
+import { PGlite } from "@electric-sql/pglite";
 import { db } from "@superset/db/client";
-import type { SQL } from "drizzle-orm";
-import { PgDialect } from "drizzle-orm/pg-core";
+import { cloudWorkspaces } from "@superset/db/schema";
+import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
-import * as moves from "../../lib/moves";
+import * as guards from "../../lib/cloud-guards";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
+import * as environmentBuild from "../../lib/sandbox/environment-build";
+import {
+	createCallerFactory,
+	createTRPCContext,
+	createTRPCRouter,
+} from "../../trpc";
+import * as failedMoves from "../chat-move/utils/failChatMovesTo";
+import * as chatMoves from "../chat-move/utils/queueChatMove";
+import * as activity from "./activity";
 import * as meter from "./meter";
-import { provisionCloudWorkspace } from "./provision";
+import {
+	type ProvisionCloudWorkspaceInput,
+	provisionCloudWorkspace,
+	sandboxNameFor,
+} from "./provision";
+import * as reap from "./reap";
+import * as sleep from "./sandbox-sleep";
+import * as start from "./start";
 
-type Row = {
-	id: string;
-	organizationId: string;
-	createdByUserId: string;
-	name: string;
-	status: string;
-	providerSandboxId: string;
-	sandboxUrl: string | null;
-};
+const id = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
+const job = { cloudWorkspaceId: id };
+const pg = new PGlite();
+const local = drizzle({ client: pg, casing: "snake_case" });
+afterAll(() => pg.close());
 
-const WORKSPACE_ID = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
-const dialect = new PgDialect();
-
-let row: Row;
-let whileTheBoxIsMade: () => void;
-let boxFails: boolean;
-let whileTheBoxSettles: () => void;
-let teardowns: string[];
-let moveOps: string[];
-
-function holdsFor(target: Row, condition: SQL): boolean {
-	const { sql, params } = dialect.sqlToQuery(condition);
-	return [...sql.matchAll(/"(\w+)" (?:=|in) \(?([$\d, ]+)/g)].every(
-		([, column = "", refs = ""]) => {
-			const field = column.replace(/_(\w)/g, (_, c: string) =>
-				c.toUpperCase(),
-			) as keyof Row;
-			return (refs.match(/\d+/g) ?? []).some(
-				(ref) => params[Number(ref) - 1] === target[field],
-			);
-		},
-	);
+async function read() {
+	const [row] = await local
+		.select({
+			id: cloudWorkspaces.id,
+			status: cloudWorkspaces.status,
+			providerSandboxId: cloudWorkspaces.providerSandboxId,
+			workspaceDrive: cloudWorkspaces.workspaceDrive,
+			sandboxExpiresAt: cloudWorkspaces.sandboxExpiresAt,
+		})
+		.from(cloudWorkspaces);
+	return {
+		...row,
+		organizationId: "org",
+		provider: "vercel",
+		visibility: "org",
+	};
 }
 
-stub(db.query.cloudWorkspaces, { findFirst: async () => ({ ...row }) });
-stub(db, {
-	update: () => ({
-		set: (values: Partial<Row>) => ({
-			where: (condition: SQL) => ({
-				returning: async () => {
-					if (!holdsFor(row, condition)) return [];
-					row = { ...row, ...values };
-					return [{ id: row.id }];
-				},
-			}),
-		}),
-	}),
+const stopped: string[] = [];
+const released: unknown[] = [];
+const moves: string[] = [];
+const queued: ProvisionCloudWorkspaceInput[] = [];
+let duringTemplate: () => Promise<void>;
+let duringCreate: () => Promise<void>;
+let duringStop: () => Promise<void>;
+let exists: boolean;
+let boots: number;
+
+stub(db, { update: local.update.bind(local) });
+stub(db.query.cloudWorkspaces, { findFirst: read });
+stub(db.query.environments, {
+	findFirst: async () => ({ version: 2, region: "sfo1", sourceKind: "fork" }),
+});
+stub(environmentBuild, {
+	newWorkspaceTemplate: async () => {
+		await duringTemplate();
+		return "template";
+	},
+});
+stub(guards, {
+	assertMember: async () => {},
+	assertCloudAccess: async () => {},
+});
+stub(activity, { recordCloudWorkspaceActivity: async () => {} });
+stub(realtime, { nudge: () => {} });
+stub(reap, { queueReap: async () => {} });
+stub(start, {
+	queueProvision: (input: ProvisionCloudWorkspaceInput) => queued.push(input),
 });
 stub(sandbox, {
+	forkWorkspaceDrive: async () => {},
+	sandboxExists: async () => exists,
 	buildSandboxClaim: async () => ({
 		claim: { vcpus: 2 },
 		environment: {},
 		agentCredentialDigest: "digest",
 	}),
 	provisionSandbox: async ({ name }: { name: string }) => {
-		whileTheBoxIsMade();
-		if (boxFails) throw new Error("provider refused the box");
+		const action = duringCreate;
+		duringCreate = async () => {};
+		await action();
 		return {
 			providerSandboxId: name,
-			sandboxUrl: `https://${name}.example`,
-			hostTarget: `https://${name}.example`,
+			sandboxUrl: "https://box.example",
+			hostTarget: "https://box.example",
 		};
 	},
-	settleSandbox: async () => {
-		whileTheBoxSettles();
-		return { stamps: [], answeredAt: 0 };
-	},
-	deleteSandbox: async (id: string) => {
-		teardowns.push(`delete:${id}`);
-	},
-	stopSandbox: async (id: string) => {
-		teardowns.push(`stop:${id}`);
+	settleSandbox: async () => ({ stamps: [], answeredAt: 0 }),
+	stopSandbox: async (name: string) => {
+		stopped.push(name);
+		await duringStop();
+		return { sessionId: "session", wasRunning: true };
 	},
 });
 stub(meter, {
-	authorizeBoot: async () => ({ bootId: "boot-1" }),
+	authorizeBoot: async () => ({ bootId: `boot-${++boots}` }),
 	attachBootSession: async () => {},
-	releaseBoot: async () => {},
+	releaseBoot: async (...args: Parameters<typeof meter.releaseBoot>) =>
+		released.push(args),
 });
-stub(realtime, { nudge: () => {} });
-stub(moves, {
-	callMoves: async (_organizationId: string, request: { op: string }) => {
-		moveOps.push(request.op);
-		return { ids: [] };
-	},
+stub(sleep, { recordBootTrace: async () => {} });
+stub(failedMoves, { failChatMovesTo: async () => moves.push("failed") });
+stub(chatMoves, { queueChatMovesTo: async () => moves.push("queued") });
+
+const { cloudWorkspaceRouter } = await import("./cloud-workspace");
+const caller = createCallerFactory(
+	createTRPCRouter({ cloudWorkspace: cloudWorkspaceRouter }),
+)(
+	createTRPCContext({
+		session: {
+			user: { id: "user", email: "user@example.com" },
+			session: { activeOrganizationId: "org" },
+		} as never,
+		auth: {} as never,
+		headers: new Headers(),
+		sandboxCaller: null,
+	}),
+).cloudWorkspace;
+
+beforeEach(async () => {
+	await pg.exec(`
+		DROP TABLE IF EXISTS cloud_workspaces;
+		CREATE TABLE cloud_workspaces (
+			id text, organization_id text, status text, provider text, provider_sandbox_id text, sandbox_url text,
+			boot_agent_credential_digest text, failure_reason text, failed_at timestamptz, updated_at timestamptz,
+			deleted_at timestamptz, drive_name text, version smallint, sandbox_session_id text, sandbox_expires_at timestamptz
+		);
+		INSERT INTO cloud_workspaces (id, organization_id, status, provider_sandbox_id, drive_name)
+		VALUES ('${id}', 'org', 'provisioning', 'box-1', 'drive-1');
+	`);
+	stopped.length = 0;
+	released.length = 0;
+	moves.length = 0;
+	queued.length = 0;
+	boots = 0;
+	exists = false;
+	duringTemplate = duringCreate = duringStop = async () => {};
 });
 
-const restoredWithANewBox = () => {
-	row = { ...row, status: "provisioning", providerSandboxId: "box-2" };
-};
+async function restore() {
+	await caller.delete({ id });
+	await caller.unarchive({ id });
+	moves.length = 0;
+}
 
-beforeEach(() => {
-	row = {
-		id: WORKSPACE_ID,
-		organizationId: "org-1",
-		createdByUserId: "user-1",
-		name: "Cloud workspace",
+test("an old create finishing after undo leaves the replacement to its own job", async () => {
+	duringCreate = restore;
+	const result = await provisionCloudWorkspace(job);
+	const [replacement] = queued;
+	if (!replacement) throw new Error("missing replacement");
+	expect(replacement.providerSandboxId).toBeDefined();
+	expect(replacement.providerSandboxId).not.toBe("box-1");
+	expect(result).toBe("skipped");
+	expect(await read()).toMatchObject({
 		status: "provisioning",
+		workspaceDrive: "drive-1",
+	});
+	expect(stopped).toEqual(["box-1"]);
+	expect(released).toEqual([
+		["boot-1", "provision_abandoned", { onlyUnattached: false }],
+	]);
+	expect(moves).toEqual([]);
+	expect(await provisionCloudWorkspace(replacement)).toBe("provisioned");
+	expect(await read()).toMatchObject({
+		status: "awake",
+		providerSandboxId: replacement.providerSandboxId,
+	});
+	expect(moves).toEqual(["queued"]);
+});
+
+test("a failure after undo stops the old box without failing the new chat moves", async () => {
+	duringCreate = async () => {
+		await restore();
+		throw new Error("create failed");
+	};
+	await provisionCloudWorkspace(job);
+	expect(await read()).toMatchObject({ status: "provisioning" });
+	expect(stopped).toEqual(["box-1"]);
+	expect(moves).toEqual([]);
+});
+
+test("a duplicate failure after another delivery made the box awake leaves its session running", async () => {
+	duringCreate = async () => {
+		await provisionCloudWorkspace(job);
+		throw new Error("duplicate");
+	};
+	await provisionCloudWorkspace(job);
+	expect(await read()).toMatchObject({
+		status: "awake",
 		providerSandboxId: "box-1",
-		sandboxUrl: null,
+	});
+	expect(stopped).toEqual([]);
+	expect(moves).toEqual(["queued"]);
+	expect(released).toEqual([
+		["boot-1", "provision_failed", { onlyUnattached: true }],
+	]);
+});
+
+test("a second successful delivery does not stop the same box or queue moves twice", async () => {
+	duringCreate = async () => {
+		await provisionCloudWorkspace(job);
 	};
-	whileTheBoxIsMade = () => {};
-	boxFails = false;
-	whileTheBoxSettles = () => {};
-	teardowns = [];
-	moveOps = [];
+	expect(await provisionCloudWorkspace(job)).toBe("skipped");
+	expect(stopped).toEqual([]);
+	expect(moves).toEqual(["queued"]);
 });
 
-test("an older job that finishes its box after a restore leaves the new box on the row and deletes its own", async () => {
-	whileTheBoxIsMade = restoredWithANewBox;
-
-	await provisionCloudWorkspace({ cloudWorkspaceId: WORKSPACE_ID });
-
-	expect(row.status).toBe("provisioning");
-	expect(row.providerSandboxId).toBe("box-2");
-	expect(teardowns).toEqual(["delete:box-1"]);
-});
-
-test("an older job whose box fails after a restore does not fail the restored workspace", async () => {
-	whileTheBoxIsMade = restoredWithANewBox;
-	boxFails = true;
-
-	await provisionCloudWorkspace({ cloudWorkspaceId: WORKSPACE_ID });
-
-	expect(row.status).toBe("provisioning");
-	expect(row.providerSandboxId).toBe("box-2");
-	expect(moveOps).toEqual([]);
-});
-
-test("a job whose box fails fails the chat moves into its workspace", async () => {
-	boxFails = true;
-
-	await provisionCloudWorkspace({ cloudWorkspaceId: WORKSPACE_ID });
-
-	expect(row.status).toBe("failed");
-	expect(moveOps).toEqual(["failInto"]);
-});
-
-test("a job whose box fails after another actor failed the workspace still fails the chat moves into it", async () => {
-	whileTheBoxSettles = () => {
-		row = { ...row, status: "failed" };
-		throw new Error("host-service never answered");
+test("a stranded job still fails moves and stops its own box after another actor failed the row", async () => {
+	duringCreate = async () => {
+		await pg.exec("UPDATE cloud_workspaces SET status='failed'");
+		throw new Error("create failed");
 	};
-
-	await provisionCloudWorkspace({ cloudWorkspaceId: WORKSPACE_ID });
-
-	expect(row.status).toBe("failed");
-	expect(moveOps).toEqual(["failInto"]);
+	await provisionCloudWorkspace(job);
+	expect(moves).toEqual(["failed"]);
+	expect(stopped).toEqual(["box-1"]);
 });
 
-test("a job left alone makes its box the awake workspace", async () => {
+test("undo during an archive stop leaves the stopped box asleep on its drive", async () => {
+	duringCreate = async () => {
+		await caller.delete({ id });
+	};
+	duringStop = async () => {
+		exists = true;
+		await caller.unarchive({ id });
+		moves.length = 0;
+	};
+	await provisionCloudWorkspace(job);
+	expect(await read()).toMatchObject({
+		status: "asleep",
+		providerSandboxId: "box-1",
+		workspaceDrive: "drive-1",
+	});
+	expect(queued).toEqual([]);
+	expect(moves).toEqual([]);
+});
+
+test("a delayed backstop does not start a restored workspace using the original launch", async () => {
+	const oldJob = { ...job, providerSandboxId: "box-1" };
+	await restore();
+	expect(await provisionCloudWorkspace(oldJob)).toBe("skipped");
+	expect(boots).toBe(0);
+	expect(await read()).toMatchObject({ status: "provisioning" });
+});
+
+test("a job overtaken before its drive write leaves the replacement drive alone", async () => {
+	await pg.exec("UPDATE cloud_workspaces SET drive_name=null");
+	duringTemplate = async () => {
+		await restore();
+		await pg.exec("UPDATE cloud_workspaces SET drive_name='replacement'");
+	};
+	await provisionCloudWorkspace(job);
+	expect((await read()).workspaceDrive).toBe("replacement");
+	expect(boots).toBe(0);
+});
+
+test("a restored workspace already awake when the old job finishes keeps its box", async () => {
+	duringCreate = async () => {
+		await restore();
+		const [replacement] = queued;
+		if (!replacement) throw new Error("missing replacement");
+		await provisionCloudWorkspace(replacement);
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("skipped");
+	expect(await read()).toMatchObject({
+		status: "awake",
+		providerSandboxId: queued[0]?.providerSandboxId,
+	});
+	expect(stopped).toEqual(["box-1"]);
+	expect(moves).toEqual(["queued"]);
+});
+
+test("an ordinary provisioning failure stops its box and fails pending moves", async () => {
+	duringCreate = async () => {
+		throw new Error("create failed");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect((await read()).status).toBe("failed");
+	expect(stopped).toEqual(["box-1"]);
+	expect(moves).toEqual(["failed"]);
+});
+
+test("an untagged original launch cannot run on a replacement box", async () => {
+	await restore();
 	expect(
-		await provisionCloudWorkspace({ cloudWorkspaceId: WORKSPACE_ID }),
-	).toBe("provisioned");
+		await provisionCloudWorkspace({
+			...job,
+			launch: { agent: "claude", prompt: "original" },
+		}),
+	).toBe("skipped");
+	expect(boots).toBe(0);
+	expect(await provisionCloudWorkspace(job)).toBe("provisioned");
+});
 
-	expect(row.status).toBe("awake");
-	expect(row.providerSandboxId).toBe("box-1");
-	expect(teardowns).toEqual([]);
+test("an untagged original launch still runs on the original box", async () => {
+	await pg.query("UPDATE cloud_workspaces SET provider_sandbox_id=$1", [
+		sandboxNameFor(id),
+	]);
+	expect(
+		await provisionCloudWorkspace({
+			...job,
+			launch: { agent: "claude", prompt: "original" },
+		}),
+	).toBe("provisioned");
 });

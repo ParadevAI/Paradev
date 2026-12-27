@@ -101,6 +101,7 @@ export function useMultiRepoProjectPagination<
 				? previousData
 				: undefined,
 	}));
+	// query-combine-guard-allow: one query per repo page, and callers read the raw results
 	const queries = useQueries({
 		queries: queryOptions,
 		combine: combineQueryResults,

@@ -1,5 +1,5 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import { API_URL, MCP_RESOURCE_METADATA_URL, MCP_SERVER_URL } from "@/lib/llms";
 
 export function GET() {
 	const baseUrl = COMPANY.MARKETING_URL;
@@ -29,7 +29,7 @@ export function GET() {
 				],
 				"service-meta": [
 					{
-						href: `${API_URL}/.well-known/oauth-protected-resource`,
+						href: MCP_RESOURCE_METADATA_URL,
 						type: "application/json",
 						title: "OAuth protected resource metadata (RFC 9728)",
 					},

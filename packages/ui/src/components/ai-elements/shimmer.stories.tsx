@@ -19,13 +19,24 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const ChatTempo: Story = {
-	args: { duration: 1.2 },
-};
-
 export const Text: Story = {
 	args: {
 		variant: "text",
 		children: "Refactor the transcript rows and update the tests",
 	},
+};
+
+export const TruncatedCommand: Story = {
+	args: {
+		className: "truncate font-mono text-[13px]",
+		children:
+			"bun install --frozen-lockfile && bun run --cwd packages/db generate && bun run --cwd apps/desktop typecheck && bun test --cwd apps/desktop src/renderer/routes && bun run lint:fix && git status --short && git diff --stat origin/main...HEAD",
+	},
+	decorators: [
+		(Story) => (
+			<div className="w-96">
+				<Story />
+			</div>
+		),
+	],
 };

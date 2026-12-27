@@ -1,4 +1,9 @@
-/** Grok Build's weekly SuperGrok quota, using the CLI's read-only OAuth login. */
+/**
+ * Grok Build's weekly SuperGrok quota, using the CLI's read-only OAuth login.
+ *
+ * Read-only: a lapsed access token is reported, never refreshed. Grok renews
+ * it from the refresh token on its next run.
+ */
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -12,8 +17,13 @@ interface GrokAuthEntry {
 	key?: string;
 	email?: string;
 	expires_at?: string | number;
+	refresh_token?: string;
 	subscription_tier?: string;
 }
+
+export const GROK_STALE_TOKEN_DETAIL = "Refreshes when Grok next runs.";
+export const GROK_EXPIRED_TOKEN_DETAIL =
+	"Grok sign-in expired — run `grok login`.";
 
 interface ProtoScan {
 	fixed32: Array<{ path: number[]; value: number; order: number }>;
@@ -29,6 +39,18 @@ function expiryMs(value: string | number | undefined): number {
 		return Date.parse(value);
 	}
 	return Number.POSITIVE_INFINITY;
+}
+
+export function classifyGrokToken(
+	credential: Pick<GrokAuthEntry, "expires_at" | "refresh_token">,
+	now = Date.now(),
+): "live" | "token_stale" | "token_expired" {
+	const expiresAt = expiryMs(credential.expires_at);
+	if (!Number.isFinite(expiresAt) || expiresAt > now) return "live";
+	return typeof credential.refresh_token === "string" &&
+		credential.refresh_token.length > 0
+		? "token_stale"
+		: "token_expired";
 }
 
 function readVarint(
@@ -199,13 +221,16 @@ export async function fetchGrokAccounts(): Promise<UsageAccount[]> {
 		isDefault: false,
 		fetchedAt: new Date(),
 	};
-	const expiresAt = expiryMs(credential.expires_at);
-	if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) {
+	const lapsed = classifyGrokToken(credential);
+	if (lapsed !== "live") {
 		return [
 			{
 				...base,
-				status: "token_expired",
-				statusDetail: "Grok sign-in expired — run `grok login`.",
+				status: lapsed,
+				statusDetail:
+					lapsed === "token_stale"
+						? GROK_STALE_TOKEN_DETAIL
+						: GROK_EXPIRED_TOKEN_DETAIL,
 				windows: [],
 			},
 		];
@@ -230,7 +255,7 @@ export async function fetchGrokAccounts(): Promise<UsageAccount[]> {
 				{
 					...base,
 					status: "token_expired",
-					statusDetail: "Grok sign-in expired — run `grok login`.",
+					statusDetail: GROK_EXPIRED_TOKEN_DETAIL,
 					windows: [],
 				},
 			];

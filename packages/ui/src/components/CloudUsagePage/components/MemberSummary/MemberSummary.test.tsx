@@ -18,7 +18,7 @@ const total = {
 const html = (workspaces: number | null) =>
 	renderToStaticMarkup(
 		<I18nProvider i18n={i18n}>
-			<MemberSummary total={total} workspaces={workspaces} isPeriod />
+			<MemberSummary total={total} workspaces={workspaces} span="period" />
 		</I18nProvider>,
 	);
 

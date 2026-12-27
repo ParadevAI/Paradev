@@ -1,10 +1,13 @@
 import { expect, test } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
 import type { PendingCloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
-import { pendingCloudLaunchPane } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { PaneViewerData } from "../../../../types";
 import { ignoreChatTerminal } from "../../../../utils/closedChatSessions";
 import { seedHostPendingLaunch } from "./seedHostPendingLaunch";
+
+function onlyPane(store: { getState: () => WorkspaceState<PaneViewerData> }) {
+	return Object.values(store.getState().tabs[0]?.panes ?? {})[0];
+}
 
 function launchOn(terminalId: string): PendingCloudAgentLaunch {
 	return {
@@ -22,7 +25,7 @@ test("the box's launch opens one waiting pane that shows its prompt", () => {
 	seedHostPendingLaunch(store, [], launch);
 	seedHostPendingLaunch(store, [], launch);
 	expect(store.getState().tabs).toHaveLength(1);
-	expect(pendingCloudLaunchPane(store.getState())?.data).toMatchObject({
+	expect(onlyPane(store)?.data).toMatchObject({
 		terminalId: "external-terminal",
 		launchPrompt: "fix the login bug",
 	});
@@ -33,7 +36,7 @@ test("a waiting pane the user closed does not come back when the host answers", 
 	const launch = launchOn("closed-terminal");
 	seedHostPendingLaunch(store, [], launch);
 	const tab = store.getState().tabs[0];
-	const pane = pendingCloudLaunchPane(store.getState());
+	const pane = onlyPane(store);
 	if (!tab || !pane) throw new Error("expected a waiting pane");
 	store
 		.getState()
@@ -50,5 +53,14 @@ test("a waiting pane moved to another pane area still claims its launch", () => 
 	seedHostPendingLaunch(right, [], launch);
 	seedHostPendingLaunch(center, [right], launch);
 	expect(center.getState().tabs).toHaveLength(0);
-	expect(pendingCloudLaunchPane(right.getState())).not.toBeNull();
+	expect(onlyPane(right)).toBeDefined();
+});
+
+test("a chat the box reports carries no session id, so it opens nothing and the reconciler opens the chat", () => {
+	const store = createWorkspaceStore<PaneViewerData>();
+	seedHostPendingLaunch(store, [], {
+		...launchOn("host-chat"),
+		surface: "chat",
+	});
+	expect(store.getState().tabs).toHaveLength(0);
 });

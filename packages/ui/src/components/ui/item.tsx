@@ -1,19 +1,23 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import * as React from "react";
 
 import { cn } from "../../lib/utils";
 import { Separator } from "./separator";
 
+const ItemGroupContext = React.createContext(false);
+
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
-		// biome-ignore lint/a11y/useSemanticElements: div with role="list" allows flexible styling
-		<div
-			role="list"
-			data-slot="item-group"
-			className={cn("group/item-group flex flex-col", className)}
-			{...props}
-		/>
+		<ItemGroupContext.Provider value={true}>
+			{/* biome-ignore lint/a11y/useSemanticElements: div with role="list" allows flexible styling */}
+			<div
+				role="list"
+				data-slot="item-group"
+				className={cn("group/item-group flex flex-col", className)}
+				{...props}
+			/>
+		</ItemGroupContext.Provider>
 	);
 }
 
@@ -61,8 +65,10 @@ function Item({
 }: React.ComponentProps<"div"> &
 	VariantProps<typeof itemVariants> & { asChild?: boolean }) {
 	const Comp = asChild ? Slot : "div";
+	const inGroup = React.useContext(ItemGroupContext);
 	return (
 		<Comp
+			role={inGroup && !asChild ? "listitem" : undefined}
 			data-slot="item"
 			data-variant={variant}
 			data-size={size}

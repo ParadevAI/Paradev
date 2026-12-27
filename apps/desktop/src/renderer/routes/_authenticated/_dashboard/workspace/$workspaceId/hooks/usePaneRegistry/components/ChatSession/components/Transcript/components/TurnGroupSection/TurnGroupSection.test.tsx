@@ -102,9 +102,7 @@ function renderTranscript(
 					isEntryCollapsed={(_key, collapsed) => collapsed}
 					key={row.key}
 					lastReply={inlineReplyKeys.has(row.key)}
-					onDiscardPrompt={() => {}}
 					onRespond={onRespond}
-					onRetryPrompt={() => {}}
 					onToggleEntry={() => {}}
 					row={row}
 					snapshot={snapshot}

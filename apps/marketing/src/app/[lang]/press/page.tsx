@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { PressCoverage } from "../components/PressCoverage";
@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: i18n._(msg({ message: "Press" })),
 		description: i18n._(
-			msg({ message: `Articles and coverage about ${productName}.` }),
+			msg({
+				message: `Articles and news coverage about ${productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel.`,
+			}),
 		),
 		alternates: {
 			canonical: localeUrl(lang, "/press"),
@@ -39,12 +41,12 @@ export default async function PressPage() {
 				</h1>
 				<p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">
 					<Trans>Articles and coverage about {productName}.</Trans>{" "}
-					<Link
+					<LocaleLink
 						href={`${localePrefix}/media`}
 						className="text-foreground underline-offset-4 hover:underline"
 					>
 						<Trans>Media kit</Trans>
-					</Link>
+					</LocaleLink>
 				</p>
 			</header>
 			<div className="mt-12 sm:mt-16">

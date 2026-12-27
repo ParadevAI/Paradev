@@ -239,16 +239,19 @@ export type ReasoningContentProps = Omit<
 };
 
 export const ReasoningContent = memo(
-	({ className, children, ...props }: ReasoningContentProps) => (
-		<CollapsibleContent className={cn("mt-4", className)} {...props}>
-			<Animated.View
-				entering={FadeIn.duration(200)}
-				exiting={FadeOut.duration(150)}
-			>
-				<MessageResponse>{children}</MessageResponse>
-			</Animated.View>
-		</CollapsibleContent>
-	),
+	({ className, children, ...props }: ReasoningContentProps) => {
+		const { isStreaming } = useReasoning();
+		return (
+			<CollapsibleContent className={cn("mt-4", className)} {...props}>
+				<Animated.View
+					entering={FadeIn.duration(200)}
+					exiting={FadeOut.duration(150)}
+				>
+					<MessageResponse streaming={isStreaming}>{children}</MessageResponse>
+				</Animated.View>
+			</CollapsibleContent>
+		);
+	},
 );
 
 Reasoning.displayName = "Reasoning";

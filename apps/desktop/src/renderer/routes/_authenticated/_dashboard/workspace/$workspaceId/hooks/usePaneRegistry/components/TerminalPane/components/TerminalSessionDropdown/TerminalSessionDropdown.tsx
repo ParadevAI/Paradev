@@ -4,6 +4,7 @@ import { i18n } from "@superset/i18n";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import { type RendererContext, usePaneAppearance } from "@superset/panes";
 import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -45,6 +46,12 @@ import type {
 	PaneViewerData,
 	TerminalPaneData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
+import {
+	getClosingTerminalIdsKey,
+	markTerminalClosing,
+	subscribeClosingTerminals,
+	unmarkTerminalClosing,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/closingTerminals";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { SurfaceForkSource } from "../../../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../../../hooks/useSurfaceForkSource";
@@ -185,8 +192,17 @@ export function TerminalSessionDropdown({
 		localWorkspaceRows[0]?.workspaceRunTerminals ?? {};
 	const workspaceRunState = workspaceRunTerminals[terminalId]?.state ?? null;
 
+	const closingTerminalIdsKey = useSyncExternalStore(
+		subscribeClosingTerminals,
+		getClosingTerminalIdsKey,
+		getClosingTerminalIdsKey,
+	);
 	const sessions = useMemo<VisibleTerminalSession[]>(() => {
-		const liveSessions = sessionsQuery.data?.sessions ?? [];
+		const closing = new Set<unknown>(JSON.parse(closingTerminalIdsKey));
+		const liveSessions = (sessionsQuery.data?.sessions ?? []).filter(
+			(session) =>
+				session.terminalId === terminalId || !closing.has(session.terminalId),
+		);
 		const ordered = [...liveSessions].sort((a, b) => {
 			if (a.terminalId === terminalId) return -1;
 			if (b.terminalId === terminalId) return 1;
@@ -207,7 +223,7 @@ export function TerminalSessionDropdown({
 			},
 			...ordered,
 		];
-	}, [sessionsQuery.data?.sessions, terminalId]);
+	}, [sessionsQuery.data?.sessions, terminalId, closingTerminalIdsKey]);
 	const currentSession = sessions.find(
 		(session) => session.terminalId === terminalId,
 	);
@@ -283,6 +299,7 @@ export function TerminalSessionDropdown({
 	};
 
 	const removeTerminalSession = async (session: VisibleTerminalSession) => {
+		markTerminalClosing(workspaceId, session.terminalId);
 		try {
 			await killTerminalSession.mutateAsync({
 				terminalId: session.terminalId,
@@ -295,6 +312,7 @@ export function TerminalSessionDropdown({
 			}
 		} finally {
 			await utils.terminal.list.invalidate({ workspaceId });
+			unmarkTerminalClosing(session.terminalId);
 		}
 	};
 
@@ -509,7 +527,10 @@ export function TerminalSessionDropdown({
 						<DropdownMenuLabel className="flex items-center gap-2 font-normal text-muted-foreground text-xs">
 							<Trans>Terminal sessions</Trans>
 							{sessionsQuery.isFetching && (
-								<LoaderCircle className="size-3 shrink-0 animate-spin" />
+								<SpinningIcon
+									icon={LoaderCircle}
+									className="size-3 shrink-0 animate-spin"
+								/>
 							)}
 						</DropdownMenuLabel>
 						<div className="max-h-80 overflow-y-auto">

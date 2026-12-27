@@ -19,7 +19,7 @@ export interface HeldLine {
 
 export interface CloudUsageDisplay {
 	used: Amount;
-	/** Null when billing gives no breakdown: the card shows `used` only. */
+	/** Null when billing gives no breakdown, or on an unlimited plan. */
 	held: Amount | null;
 	/** Null unless billing will charge usage past what is held. */
 	over: Amount | null;
@@ -45,19 +45,19 @@ export function cloudUsageDisplay(
 	/** The organization's price of one GB-hour, from `cloud.periods.list`; null shows `metered` only. */
 	ratePerGbHour: number | null,
 ): CloudUsageDisplay {
-	if (
-		allowance?.includedGbHours == null ||
-		ratePerGbHour === null ||
-		allowance.usedGbHours < 0
-	) {
+	const used = {
+		gbHours: Math.max(0, metered.gbHours),
+		usd: Math.max(0, metered.usd),
+	};
+	if (!allowance || ratePerGbHour === null || allowance.usedGbHours < 0) {
+		return { used, held: null, over: null, lines: [] };
+	}
+	if (allowance.includedGbHours === null) {
 		return {
-			used: {
-				gbHours: Math.max(0, metered.gbHours),
-				usd: Math.max(0, metered.usd),
-			},
+			used,
 			held: null,
 			over: null,
-			lines: [],
+			lines: [{ kind: "included", used, total: used }],
 		};
 	}
 	const amount = (gbHours: number): Amount => ({

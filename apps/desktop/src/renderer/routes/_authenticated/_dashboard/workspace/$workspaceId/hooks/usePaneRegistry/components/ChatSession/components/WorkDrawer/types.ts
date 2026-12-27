@@ -7,6 +7,7 @@ export type DrawerQueue = {
 	paused: boolean;
 	pausedByLimit?: boolean;
 	pausedByShutdown?: boolean;
+	pausedByRecovery?: boolean;
 	actionable: boolean;
 	remove: (itemId: string) => Promise<void>;
 	resume: () => Promise<void>;
@@ -18,4 +19,5 @@ export type DrawerExit = "composer" | "history";
 
 export type WorkDrawerHandle = {
 	focusLast: (options?: { actionableOnly?: boolean }) => boolean;
+	steerFirst: () => void;
 };

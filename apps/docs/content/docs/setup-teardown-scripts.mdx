@@ -1,6 +1,6 @@
 ---
 title: Project Lifecycle Scripts
-description: Configure setup, teardown, and Run-button commands for a project
+description: Configure setup, teardown, and Run-button commands for a project in .paradev/config.json, with environment variables, user overrides, and local config.
 ---
 
 ## Overview
@@ -24,7 +24,7 @@ Repositories set up before Paradev's rename keep this config in `.superset/`. Pa
 ## How It Works
 
 1. Create workspace → **setup** commands run in a terminal
-2. Delete workspace → **teardown** commands run
+2. Archive a workspace (after a minute) or delete it → **teardown** commands run. Restoring an archived workspace after that runs **setup** again. A workspace on the project's own checkout runs no teardown, because it would stop services the other workspaces there use
 3. Click the **Run** button → **run** commands execute in a dedicated pane
 
 Setup and teardown commands run sequentially in the workspace directory.
@@ -170,3 +170,4 @@ Deleting a workspace through the CLI, SDK, or MCP also runs teardown. A teardown
 - Commit `.paradev/` to share it with your team.
 - Use shell scripts for complex logic: `"setup": ["./.paradev/setup.sh"]`.
 - Put dev servers in `run`, not `setup`: run scripts are restartable and don't block workspace creation.
+- In a monorepo, see [Monorepos](/using-monorepos) for setup scripts, several services, and sparse checkout.

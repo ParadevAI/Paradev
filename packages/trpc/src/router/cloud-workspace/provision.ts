@@ -2,32 +2,40 @@ import { randomBytes } from "node:crypto";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import { cloudWorkspaces } from "@superset/db/schema";
+import {
+	cloudWorkspaces,
+	DRIVE_VERSION,
+	environments,
+} from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
+import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
-import { eq } from "drizzle-orm";
+import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
+import { and, eq } from "drizzle-orm";
+import { organizationWorkspaceDriveBytes } from "../../lib/billing/plan";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
 	buildSandboxClaim,
-	deleteSandbox,
+	forkWorkspaceDrive,
 	provisionSandbox,
 	SandboxNotReadyError,
 	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
+import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
 import { attachBootSession, authorizeBoot, boxFor, releaseBoot } from "./meter";
 import { recordSandboxAwake } from "./sandbox-expiry";
-import { recordBootTrace } from "./sandbox-sleep";
+import { recordBootTrace, recordSandboxAsleep } from "./sandbox-sleep";
 import { failCloudWorkspace, transitionCloudWorkspace } from "./transition";
 
-export const FALLBACK_NAME = "Cloud workspace";
+export const FALLBACK_NAME = CLOUD_WORKSPACE_FALLBACK_NAME;
 
 /** Derived from the row id so the name is stable and collision-free. */
 export function sandboxNameFor(cloudWorkspaceId: string): string {
@@ -44,6 +52,8 @@ export function nextSandboxNameFor(cloudWorkspaceId: string): string {
 }
 
 export interface ProvisionCloudWorkspaceInput {
+	/** Absent on backstops queued before jobs carried their box name. */
+	providerSandboxId?: string;
 	cloudWorkspaceId: string;
 	/**
 	 * Set only when the user didn't type a name, in which case the row holds
@@ -73,16 +83,16 @@ export type ProvisionCloudWorkspaceOutcome =
 
 /**
  * Everything a cloud workspace needs after its row exists: a sandbox with
- * its identity written and boot started, the `awake` status that makes it
- * openable, and the managed environment pushed once host-service answers.
+ * its identity written and boot started, its boot bound to the box's
+ * session, the managed environment pushed once host-service answers, and
+ * only then the `awake` status that makes it openable.
  *
  * Runs detached from the create that asked for it, so it owns the row's
  * terminal state: it must leave `awake` or `failed` behind. The name is
  * generated alongside, off the sandbox's critical path: the box never
  * learns it, the API's row is what carries it.
  *
- * Safe to run twice on the same row: the provider calls are create-if-missing
- * and an already-`awake` row is left alone.
+ * A redelivery must leave a box another delivery made awake alone.
  */
 export async function provisionCloudWorkspace(
 	input: ProvisionCloudWorkspaceInput,
@@ -102,17 +112,98 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+class WorkspaceTemplateMissingError extends Error {
+	constructor(environmentId: string) {
+		super(`environment ${environmentId} has no template for new workspaces`);
+		this.name = "WorkspaceTemplateMissingError";
+	}
+}
+
+/** An environment that forks a golden with no template: a workspace from it would have no drive. */
+export async function workspaceTemplateMissing(environment: {
+	id: string;
+	sourceKind: string;
+}): Promise<boolean> {
+	return (
+		environment.sourceKind === "fork" &&
+		!(await newWorkspaceTemplate(environment.id))
+	);
+}
+
+/** The fork runs while the claim is built; the box must not be made before it ends. */
+async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
+	row: T,
+): Promise<{ row: T; forked: Promise<void> } | null> {
+	const unchanged = { row, forked: Promise.resolve() };
+	const environment = await db.query.environments.findFirst({
+		columns: { region: true, sourceKind: true },
+		where: eq(environments.id, row.environmentId),
+	});
+	if (!environment) return unchanged;
+	const template = await newWorkspaceTemplate(row.environmentId);
+	const maxSize = template
+		? undefined
+		: await organizationWorkspaceDriveBytes(row.organizationId);
+	if (row.workspaceDrive) {
+		return {
+			row,
+			forked: forkWorkspaceDrive(
+				template,
+				row.workspaceDrive,
+				environment.region,
+				maxSize,
+			),
+		};
+	}
+	// An empty drive would drop what a fork environment's golden installed.
+	if (!template && environment.sourceKind === "fork") {
+		throw new WorkspaceTemplateMissingError(row.environmentId);
+	}
+	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
+	const [assigned] = await db
+		.update(cloudWorkspaces)
+		.set({ workspaceDrive, version: DRIVE_VERSION })
+		.where(
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				eq(cloudWorkspaces.status, "provisioning"),
+				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+			),
+		)
+		.returning({ id: cloudWorkspaces.id });
+	if (!assigned) return null;
+	return {
+		row: { ...row, workspaceDrive, version: DRIVE_VERSION },
+		forked: forkWorkspaceDrive(
+			template,
+			workspaceDrive,
+			environment.region,
+			maxSize,
+		),
+	};
+}
+
 async function provision(
 	input: ProvisionCloudWorkspaceInput,
 	span: Sentry.Span,
 ): Promise<ProvisionCloudWorkspaceOutcome> {
-	const row = await db.query.cloudWorkspaces.findFirst({
+	const found = await db.query.cloudWorkspaces.findFirst({
 		where: eq(cloudWorkspaces.id, input.cloudWorkspaceId),
 	});
-	if (!row) return "skipped";
-	if (row.status !== "provisioning") return "skipped";
+	if (!found) return "skipped";
+	if (found.status !== "provisioning") return "skipped";
+	let row = found;
 
 	const providerSandboxId = row.providerSandboxId;
+	// Only creates carried a launch or naming prompt before jobs named their box.
+	const expectedBox =
+		input.providerSandboxId ??
+		(input.launch || input.namingPrompt !== undefined
+			? sandboxNameFor(row.id)
+			: undefined);
+	if (expectedBox !== undefined && expectedBox !== providerSandboxId) {
+		return "skipped";
+	}
 	const naming =
 		input.namingPrompt === undefined
 			? Promise.resolve()
@@ -122,81 +213,65 @@ async function provision(
 						await db
 							.update(cloudWorkspaces)
 							.set({ name: generated })
-							.where(eq(cloudWorkspaces.id, row.id));
+							.where(
+								and(
+									eq(cloudWorkspaces.id, row.id),
+									eq(cloudWorkspaces.providerSandboxId, providerSandboxId),
+								),
+							);
 						nudge(row.organizationId, "cloud_workspaces");
 					},
 				);
 	let bootId: string | null = null;
 	try {
-		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
-			await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
-				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
-			);
-		({ bootId } = await Sentry.startSpan(
-			{ name: "authorize boot", op: "billing" },
-			() =>
-				authorizeBoot({
-					organizationId: row.organizationId,
-					cloudWorkspaceId: row.id,
-					createdByUserId: row.createdByUserId,
-					...boxFor(claim.vcpus),
-					origin: "create",
-					traceId: span.spanContext().traceId,
-				}),
-		));
-		if (bootId) span.setAttribute("boot.id", bootId);
-		const sandbox = await Sentry.startSpan(
-			{ name: "create", op: "sandbox" },
-			() => provisionSandbox({ name: providerSandboxId, environment, claim }),
-		);
-		const ready = await transitionCloudWorkspace({
-			id: row.id,
-			from: ["provisioning"],
-			to: "awake",
-			providerSandboxId,
-			set: {
-				providerSandboxId: sandbox.providerSandboxId,
-				sandboxUrl: sandbox.sandboxUrl,
-				bootAgentCredentialDigest: agentCredentialDigest,
-			},
-		});
-		if (!ready) {
-			// Deleted while the box was being made, its organization's teardown
-			// removed the row, or it was restored with a new box since: either
-			// way the row moved on without this one. A duplicate delivery of this
-			// job loses the row to the first one and must leave the box be: it
-			// read the same name, so it is the same box.
-			const current = await db.query.cloudWorkspaces.findFirst({
-				where: eq(cloudWorkspaces.id, row.id),
-				columns: { status: true, providerSandboxId: true },
-			});
-			if (!current || current.status === "archived") {
-				await failChatMovesTo(row, "The cloud workspace was deleted").catch(
-					(error) =>
-						console.error(
-							`[cloud-workspace] could not fail the chat moves into ${row.id}`,
-							error,
-						),
-				);
-			}
-			if (
-				current?.status === "archived" ||
-				current?.providerSandboxId !== providerSandboxId
-			) {
-				await deleteSandbox(providerSandboxId);
-				if (bootId) await releaseBoot(bootId, "provision_abandoned");
-			}
+		const drive = await withDrive(found);
+		if (!drive) {
 			await naming.catch(() => {});
 			return "skipped";
 		}
-		nudge(row.organizationId, "cloud_workspaces");
-		await scheduleRulesRefresh(row.id, rulesExpireAt);
-		if (sandbox.expiresAt) {
-			await recordSandboxAwake(row.id, {
-				expiresAt: sandbox.expiresAt,
-				sessionId: sandbox.sessionId,
-			});
-		}
+		row = drive.row;
+		const prepare = async () => {
+			const built = await Sentry.startSpan(
+				{ name: "claim", op: "sandbox" },
+				() =>
+					buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
+			);
+			({ bootId } = await Sentry.startSpan(
+				{ name: "authorize boot", op: "billing" },
+				() =>
+					authorizeBoot({
+						organizationId: row.organizationId,
+						cloudWorkspaceId: row.id,
+						createdByUserId: row.createdByUserId,
+						...boxFor(built.claim.vcpus),
+						origin: "create",
+						traceId: span.spanContext().traceId,
+					}),
+			));
+			return built;
+		};
+		// Settle both, so a boot authorized beside a failed fork is still released.
+		const [fork, prepared] = await Promise.allSettled([
+			drive.forked,
+			prepare(),
+		]);
+		if (fork.status === "rejected") throw fork.reason;
+		if (prepared.status === "rejected") throw prepared.reason;
+		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
+			prepared.value;
+		if (bootId) span.setAttribute("boot.id", bootId);
+		const sandbox = await Sentry.startSpan(
+			{ name: "create", op: "sandbox" },
+			() =>
+				provisionSandbox({
+					name: providerSandboxId,
+					environment,
+					claim,
+					bootId,
+				}),
+		);
+		// Bound before settle: a backstop rerun after this instance dies must
+		// find the session taken, so its own boot is released at once.
 		if (bootId) {
 			await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
 				Sentry.captureException(error, {
@@ -208,9 +283,8 @@ async function provision(
 				}),
 			);
 		}
-		// The box is booting; the environment it needs arrives once host-service
-		// answers. The client's own wake pushes it again, so a workspace nobody
-		// opens still gets it (an agent launched at boot waits for this).
+		// `awake` is what tells a client to open the box: a client that finds
+		// host-service not yet listening wakes it, which boots it a second time.
 		const answer = await Sentry.startSpan(
 			{ name: "settle", op: "sandbox" },
 			() =>
@@ -220,12 +294,39 @@ async function provision(
 					claim,
 				}),
 		);
+		const ready = await transitionCloudWorkspace({
+			id: row.id,
+			from: ["provisioning"],
+			to: "awake",
+			box: providerSandboxId,
+			set: {
+				sandboxUrl: sandbox.sandboxUrl,
+				bootAgentCredentialDigest: agentCredentialDigest,
+			},
+		});
+		if (!ready) {
+			await cleanupProvision(row, bootId, "provision_abandoned");
+			await naming.catch(() => {});
+			return "skipped";
+		}
+		nudge(row.organizationId, "cloud_workspaces");
 		await queueChatMovesTo(row.id).catch((error) =>
 			console.error(
 				`[cloud-workspace] could not start the chat moving into ${row.id}`,
 				error,
 			),
 		);
+		await scheduleRulesRefresh(row.id, rulesExpireAt);
+		if (sandbox.expiresAt) {
+			await recordSandboxAwake(
+				row.id,
+				{
+					expiresAt: sandbox.expiresAt,
+					sessionId: sandbox.sessionId,
+				},
+				providerSandboxId,
+			);
+		}
 		await recordBootTrace(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId, bootId },
 			span,
@@ -237,53 +338,77 @@ async function provision(
 		return "provisioned";
 	} catch (error) {
 		await naming.catch(() => {});
-		if (bootId) {
-			await releaseBoot(bootId, "provision_failed").catch((releaseError) =>
-				console.error(
-					`[cloud-workspace] could not release boot ${bootId}`,
-					releaseError,
-				),
-			);
-		}
-		// A box that booted but whose host-service never answered is kept for
-		// diagnosis, stopped: its boot log, desktop and shell are a resume
-		// away, it costs storage rather than compute meanwhile, and a delete
-		// from the sidebar still removes it. Any other failure must not leak
-		// a box, since billing started at provision.
-		const keepForDiagnosis = error instanceof SandboxNotReadyError;
-		await (keepForDiagnosis ? stopSandbox : deleteSandbox)(
-			providerSandboxId,
-		).catch((teardownError) => {
-			console.error(
-				`[cloud-workspace] ${keepForDiagnosis ? "could not stop" : "leaked"} sandbox ${providerSandboxId}`,
-				teardownError,
-			);
-		});
 		await failCloudWorkspace({
 			scope: {
 				cloudWorkspaceId: row.id,
 				organizationId: row.organizationId,
 				bootId,
 			},
-			from: ["provisioning", "awake", "asleep"],
-			providerSandboxId,
+			from: ["provisioning"],
+			box: providerSandboxId,
 			reason: provisionFailureReason(error),
 			error,
 		});
-		const current = await db.query.cloudWorkspaces.findFirst({
-			where: eq(cloudWorkspaces.id, row.id),
-			columns: { providerSandboxId: true },
-		});
-		if (!current || current.providerSandboxId === providerSandboxId) {
-			await failChatMovesTo(row, "The cloud workspace could not start").catch(
-				(moveError) =>
-					console.error(
-						`[cloud-workspace] could not fail the chat moves into ${row.id}`,
-						moveError,
-					),
-			);
-		}
+		await cleanupProvision(row, bootId, "provision_failed");
 		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
 		return "failed";
+	}
+}
+
+async function cleanupProvision(
+	row: typeof cloudWorkspaces.$inferSelect,
+	bootId: string | null,
+	cause: "provision_abandoned" | "provision_failed",
+) {
+	const current = await db.query.cloudWorkspaces.findFirst({
+		where: eq(cloudWorkspaces.id, row.id),
+		columns: { status: true, providerSandboxId: true },
+	});
+	const sameBox = current?.providerSandboxId === row.providerSandboxId;
+	const live =
+		sameBox && current.status !== "archived" && current.status !== "failed";
+	if (live && cause === "provision_abandoned") return;
+
+	// A duplicate can own the session that the winning delivery uses.
+	const release = bootId
+		? releaseBoot(bootId, cause, { onlyUnattached: live }).catch((error) =>
+				console.error(
+					`[cloud-workspace] could not release boot ${bootId}`,
+					error,
+				),
+			)
+		: undefined;
+	if (live) return release;
+
+	const moves =
+		!current || sameBox
+			? failChatMovesTo(
+					row,
+					current?.status === "failed"
+						? "The cloud workspace could not start"
+						: "The cloud workspace was deleted",
+				).catch((error) =>
+					console.error(
+						`[cloud-workspace] could not fail the chat moves into ${row.id}`,
+						error,
+					),
+				)
+			: undefined;
+	// Retention owns deletion, including boxes no row names after an undo.
+	const [stopped] = await Promise.all([
+		stopSandbox(row.providerSandboxId).catch((error) => {
+			console.error(
+				`[cloud-workspace] could not stop sandbox ${row.providerSandboxId}`,
+				error,
+			);
+		}),
+		release,
+		moves,
+	]);
+	if (sameBox && stopped?.sessionId) {
+		await recordSandboxAsleep(row.id, {
+			box: row.providerSandboxId,
+			sessionId: stopped.sessionId,
+		});
 	}
 }

@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { isCloudWorkspaceIgnoredEnvName } from "@superset/shared/agent-credentials";
-import { parseEnvContent } from "@superset/shared/env-file";
+import { environmentsSecretsSet } from "@superset/tools/operations/environments/secrets/set";
 import { command } from "../../../../lib/command";
-import { resolveEnvironment } from "../../../../lib/environments";
-import { type EnvFilePlan, planEnvFile } from "./planEnvFile";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 async function readStdin(): Promise<string> {
 	const chunks: Buffer[] = [];
@@ -34,10 +35,10 @@ export default command({
 		),
 	},
 	run: async ({ ctx, args, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
 		const name = args.name as string | undefined;
 		if (options.envFile && (name || options.body)) {
 			throw new CLIError("Pass either --env-file or a name with a value");
@@ -47,69 +48,29 @@ export default command({
 				"Provide a variable name, or --env-file to set several",
 			);
 		}
-
-		let entries: Array<{ key: string; value: string }>;
-		let skipped: EnvFilePlan["skipped"] = [];
-		if (options.envFile) {
-			const plan = planEnvFile(
-				parseEnvContent(readFileSync(options.envFile, "utf-8")),
-			);
-			entries = plan.set;
-			skipped = plan.skipped;
-			if (entries.length === 0) {
-				throw new CLIError(
-					`No variables to set from ${options.envFile}`,
-					skipped.length
-						? skipped
-								.map((entry) => `Skipped ${entry.key}: ${entry.reason}`)
-								.join("\n")
-						: undefined,
-				);
-			}
-		} else {
-			const value =
-				options.body ?? (process.stdin.isTTY ? undefined : await readStdin());
-			if (value === undefined) {
-				throw new CLIError(
-					"No value given",
-					`Pass --body, or pipe it: printf '%s' "$VALUE" | paradev environments secrets set ${name}`,
-				);
-			}
-			entries = [{ key: name as string, value }];
-		}
-
-		const environment = await resolveEnvironment(
-			ctx.api,
-			organizationId,
-			options.environment,
-		);
-		for (const entry of entries) {
-			await ctx.api.environment.secrets.set.mutate({
-				environmentId: environment.id,
-				key: entry.key,
-				value: entry.value,
-				sensitive: !options.visible,
-			});
-		}
-		const keys = entries.map((entry) => entry.key);
-		const agentKeys = keys.filter(isCloudWorkspaceIgnoredEnvName);
-		const warnings = [
-			...(agentKeys.length === 0
-				? []
-				: [
-						`Cloud workspaces ignore ${agentKeys.join(", ")}. Sign agents in with: paradev connections agents set <agent>`,
-					]),
-			...skipped.map((entry) => `Skipped ${entry.key}: ${entry.reason}`),
-		];
-		const set =
-			keys.length === 1
-				? `Set ${keys[0]} on ${environment.name}`
-				: `Set ${keys.length} variables on ${environment.name}: ${keys.join(", ")}`;
-		return {
-			data: { environment: environment.name, keys, skipped, warnings },
-			message: [set, ...warnings.map((warning) => `Warning: ${warning}`)].join(
-				"\n",
-			),
+		const input = {
+			environmentId: options.environment ?? undefined,
+			visible: options.visible ?? undefined,
 		};
+		if (options.envFile) {
+			return runOperation(
+				environmentsSecretsSet,
+				{ ...input, envFile: readFileSync(options.envFile, "utf-8") },
+				tools,
+			);
+		}
+		const value =
+			options.body ?? (process.stdin.isTTY ? undefined : await readStdin());
+		if (value === undefined) {
+			throw new CLIError(
+				"No value given",
+				`Pass --body, or pipe it: printf '%s' "$VALUE" | paradev environments secrets set ${name}`,
+			);
+		}
+		return runOperation(
+			environmentsSecretsSet,
+			{ ...input, key: name, value },
+			tools,
+		);
 	},
 });

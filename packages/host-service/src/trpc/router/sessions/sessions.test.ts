@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
 	type ChatRuntime,
 	FakeHarness,
+	type FakeHarnessScript,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
 } from "@superset/chat-runtime";
@@ -24,13 +25,36 @@ let runtime: ChatRuntime;
 let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
+class SessionHarness extends FakeHarness {
+	failTurn() {
+		this.emit({
+			kind: "turn",
+			turn: {
+				id: "t1",
+				status: "failed",
+				startedAtMs: 1,
+				error: { kind: "session_lost", message: "Session lost" },
+			},
+		});
+		this.emit({ kind: "session", session: { status: "dead" } });
+	}
+}
+
+let harnesses: SessionHarness[];
+let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
+let reportedModel: string | undefined;
+let limited = false;
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
 
 beforeEach(() => {
 	startDead = false;
+	reportedModel = undefined;
+	limited = false;
 	launches = [];
+	harnesses = [];
+	script = { turns: [[], []] };
 	starts = [];
 	const sqlite = new Database(":memory:");
 	db = drizzle(sqlite, { schema }) as unknown as HostDb;
@@ -80,20 +104,23 @@ beforeEach(() => {
 				"claude-acp",
 				(options: HarnessFactoryOptions) => {
 					launches.push(options);
-					const harness = new FakeHarness({
+					const harness = new SessionHarness({
 						start: [
 							{
 								kind: "session",
 								session: {
 									status: startDead ? "dead" : "idle",
+									modelId: reportedModel,
+									usageLimit: limited ? { hitAtMs: 1 } : undefined,
 									harnessSessionId:
 										options.resume?.harnessSessionId ??
 										`native-${options.sessionId}`,
 								},
 							},
 						],
-						turns: [[], []],
+						...script,
 					});
+					harnesses.push(harness);
 					const start = harness.start.bind(harness);
 					harness.start = (startOptions) => {
 						starts.push(startOptions);
@@ -117,6 +144,152 @@ afterEach(async () => {
 });
 
 describe("sessions router", () => {
+	test("uses the fallback model only when the previous chat is gone", async () => {
+		const input = {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			pinnedModel: "claude-sonnet-4-6",
+			prompt: "",
+		};
+		reportedModel = input.pinnedModel;
+		const created = await caller.create({
+			...input,
+			continueSessionId: "missing",
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(starts[0]?.modelId).toBe(input.pinnedModel);
+		const continued = await caller.create({
+			...input,
+			prompt: "Continue",
+			continueSessionId: created.sessionId,
+		});
+		expect(continued.sessionId).toBe(created.sessionId);
+	});
+
+	test("does not queue a pinned prompt in a usage-limited conversation", async () => {
+		reportedModel = "sonnet";
+		limited = true;
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		limited = false;
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(runtime.live.get(first.sessionId)?.queuedCount).toBe(0);
+	});
+
+	test("does not reuse a model the agent has yet to confirm", async () => {
+		reportedModel = "sonnet";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		const harness = harnesses[0];
+		if (!harness) throw new Error("Expected a live chat");
+		Object.assign(harness, { hasConfirmedModel: () => false });
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
+	});
+
+	test.each([
+		"busy",
+		"queued",
+		"failed",
+	])("leaves earlier prompts alone in a %s pinned chat", async (state) => {
+		const queued = state !== "busy";
+		reportedModel = "sonnet";
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		const sessionId = first.sessionId;
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		await caller.send({ workspaceId: WORKSPACE, sessionId, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(sessionId)?.turn?.status === "running",
+		);
+		if (queued)
+			await caller.send({
+				workspaceId: WORKSPACE,
+				sessionId,
+				prompt: "Later",
+				mode: "queue",
+			});
+		if (state === "failed") {
+			harnesses[0]?.failTurn();
+			await waitFor(() => runtime.sessions.get(sessionId)?.status === "dead");
+			expect(runtime.sessions.get(sessionId)?.queuedCount).toBe(1);
+		}
+		const next = await caller.create({
+			...input,
+			continueSessionId: sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(sessionId);
+		expect(runtime.sessions.get(sessionId)?.queuedCount).toBe(queued ? 1 : 0);
+	});
+
+	test("starts a new chat if the running conversation has a different model", async () => {
+		reportedModel = "other-model";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
+	});
+
+	test("does not restart a disposed chat when a pinned model is requested", async () => {
+		reportedModel = "other-model";
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		await runtime.live.dispose(first.sessionId);
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(runtime.live.get(first.sessionId)).toBeNull();
+		expect(starts.at(-1)?.modelId).toBe("sonnet");
+	});
+
 	test("continues the same conversation for a second config of the provider", async () => {
 		db.insert(schema.hostAgentConfigs)
 			.values({
@@ -179,9 +352,54 @@ describe("sessions router", () => {
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
 	});
+	test("creating, sending to or resuming a chat in an archived workspace unarchives it", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const archive = () =>
+			db
+				.update(schema.workspaces)
+				.set({ archivedAt: Date.now(), archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+		const isArchived = () =>
+			db
+				.select({ archivedAt: schema.workspaces.archivedAt })
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt != null;
+
+		archive();
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		expect(isArchived()).toBe(false);
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+
+		archive();
+		await caller.send({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+			prompt: "hello",
+		});
+		expect(isArchived()).toBe(false);
+
+		await runtime.live.get(created.sessionId)?.dispose();
+		archive();
+		await caller.resume({
+			workspaceId: WORKSPACE,
+			sessionId: created.sessionId,
+		});
+		expect(isArchived()).toBe(false);
+	});
+
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,
+			supportsPinnedModel: true,
 		});
 		await expect(
 			caller.create({ workspaceId: WORKSPACE, agent: "unsupported" }),
@@ -241,6 +459,88 @@ describe("sessions router", () => {
 		);
 		expect(created.terminalId).toBe(terminalId);
 		expect(runtime.live.get(created.sessionId)?.terminalId).toBe(terminalId);
+	});
+
+	test("send joins the running turn in steer mode and waits for it in queue mode", async () => {
+		script = {
+			steer: true,
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(await caller.send({ ...input, prompt: "Start" })).toMatchObject({
+			queued: false,
+			steered: false,
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: false, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+
+		expect(await caller.send({ ...input, prompt: "Later" })).toMatchObject({
+			queued: true,
+			steered: false,
+		});
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+	});
+
+	test("send in steer mode interrupts the turn of an agent that cannot steer", async () => {
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+				[
+					{
+						kind: "turn",
+						turn: { id: "t2", status: "running", startedAtMs: 2 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		await caller.send({ ...input, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.prompted.length === 2);
+		expect(harnesses[0]?.steered).toEqual([]);
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.queuedCount === 0,
+		);
+		expect(runtime.live.get(created.sessionId)?.turn?.id).toBe("t2");
 	});
 
 	test("pages read with the before cursor without duplicate or lost events", async () => {
@@ -432,6 +732,7 @@ describe("sessions router", () => {
 			harness: "claude-acp",
 			agentConfigId: "claude-config",
 			terminalId: crypto.randomUUID(),
+			modelId: "claude-other-model",
 			resume: {
 				harnessSessionId: `native-${created.sessionId}`,
 				replacesSessionId: created.sessionId,

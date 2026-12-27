@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { TaskTracker } from "@superset/db/enums";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
@@ -60,6 +60,7 @@ import {
 	getImageExtensionFromMimeType,
 	parseBase64DataUrl,
 } from "shared/file-types";
+import { useSeatCap } from "../../../hooks/useSeatCap";
 import { MemberActions } from "../../../members/components/MembersSettings/components/MemberActions";
 import { PendingInvitations } from "../../../members/components/PendingInvitations";
 import type { TeamMember } from "../../../members/types";
@@ -176,6 +177,12 @@ export function OrganizationSettings({
 
 	const { data: membersData, isPending: membersPending } =
 		cloudTrpc.organization.listMembers.useQuery({ includeDeactivated: true });
+	const {
+		limit: seatLimit,
+		used: seatsUsed,
+		pending: seatsPending,
+		loaded: seatsLoaded,
+	} = useSeatCap();
 
 	const members: TeamMember[] = useMemo(() => {
 		if (!activeOrganizationId) return [];
@@ -623,14 +630,35 @@ export function OrganizationSettings({
 							{showMembersList && (
 								<div>
 									<div className="mb-3">
-										<h3 className="text-sm font-medium">
-											<HighlightText
-												text={t({
-													message: "Members",
-												})}
-												query={searchQuery}
-											/>
-										</h3>
+										<div className="flex items-baseline justify-between gap-4">
+											<h3 className="text-sm font-medium">
+												<HighlightText
+													text={t({
+														message: "Members",
+													})}
+													query={searchQuery}
+												/>
+											</h3>
+											{seatLimit !== null && seatsLoaded && (
+												<span className="text-xs text-muted-foreground">
+													<Plural
+														value={seatLimit}
+														one={`${seatsUsed} of # member`}
+														other={`${seatsUsed} of # members`}
+													/>
+													{seatsPending > 0 && (
+														<>
+															{" · "}
+															<Plural
+																value={seatsPending}
+																one="# invitation pending"
+																other="# invitations pending"
+															/>
+														</>
+													)}
+												</span>
+											)}
+										</div>
 										<p className="text-xs text-muted-foreground mt-0.5">
 											<Trans>Everyone with access to this organization.</Trans>
 										</p>

@@ -280,8 +280,13 @@ describe("initialCommand delivery", () => {
 	});
 
 	test("Ctrl+C waits for prompt return and terminal exit remains a fallback", async () => {
+		__setAccountShellForTesting("/bin/bash");
 		const started = path.join(TEST_HOME, `started-${randomUUID().slice(0, 8)}`);
-		const interruptId = await launch(`touch "${started}"; sleep 10`);
+		// One process from marker to sleep: with `touch; sleep` a Ctrl+C sent
+		// before bash gives sleep the terminal reaches only bash, and sleep runs on.
+		const interruptId = await launch(
+			`sh -c 'touch "$0"; exec sleep 10' "${started}"`,
+		);
 		await waitFor(() => fs.existsSync(started), 5_000);
 		assert.deepEqual(
 			writeInputToSession({
