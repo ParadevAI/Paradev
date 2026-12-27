@@ -188,6 +188,7 @@ export class LiveSession {
 	/** Turns a user prompt started, and those of them that have shown anything yet. */
 	private readonly promptedTurns = new Set<string>();
 	private readonly turnsWithOutput = new Set<string>();
+	private readonly seenTurns = new Set<string>();
 	/** False when the agent died before it reported any other status. */
 	private readonly started: Promise<boolean>;
 	private settleStarted: (started: boolean) => void = () => {};
@@ -842,6 +843,10 @@ export class LiveSession {
 				return;
 			case "turn": {
 				const previous = this.currentTurn;
+				// ACP history can arrive as a new, already completed turn, so only a failure counts.
+				const failedToStart =
+					event.turn.status === "failed" && !this.seenTurns.has(event.turn.id);
+				this.seenTurns.add(event.turn.id);
 				this.currentTurn = this.withLimitKind(
 					this.afterCarriedFailure(event.turn),
 				);
@@ -865,6 +870,7 @@ export class LiveSession {
 						this.options.adapter.cancelTurn();
 					}
 				} else {
+					if (failedToStart) this.attributeAwaitingPrompt(event.turn.id);
 					if (event.turn.status === "interrupted") {
 						this.settleStranded({
 							turnId: event.turn.id,
@@ -877,7 +883,16 @@ export class LiveSession {
 					}
 					this.noteSilentTurn(event.turn);
 					this.settleCheckpoint(event.turn.id);
-					if (!sessionFailureKind(event.turn.error)) this.deliverNextQueued();
+					if (!sessionFailureKind(event.turn.error)) {
+						this.deliverNextQueued();
+						if (
+							failedToStart &&
+							this.sessionState.status === "running" &&
+							!this.isBusy()
+						) {
+							this.emitSession({ status: "idle" });
+						}
+					}
 				}
 				return;
 			}
