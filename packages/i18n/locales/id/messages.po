@@ -3097,6 +3097,9 @@ msgstr "Jawaban: {0}"
 msgid "Answered"
 msgstr "Dijawab"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic dan Y Combinator, salah satu pendiri Monzo"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic menolak kunci API ini."
 
@@ -4184,6 +4187,9 @@ msgstr "Membangun secara terbuka"
 msgid "Build your own"
 msgstr "Buat milik Anda sendiri"
 
+msgid "Building open source software for GTM teams"
+msgstr "Membangun perangkat lunak open source untuk tim GTM"
+
 msgid "Building the last piece of software"
 msgstr "Membangun perangkat lunak yang terakhir"
 
@@ -4492,6 +4498,12 @@ msgstr "Kategori"
 
 msgid "Caution"
 msgstr "Perhatian"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "CEO Adam (YC W25), mantan Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "CEO cfo.ai, mantan Sandbox VR dan Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "Certificate Authority Tidak Valid"
@@ -4815,6 +4827,9 @@ msgstr "Check Dilewati"
 
 msgid "Checks unavailable"
 msgstr "Check tidak tersedia"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "Chief Growth Officer di 0G Labs, mantan CEO Avalanche Foundation"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Pilih akun {pluginLabel}"
@@ -5371,8 +5386,26 @@ msgstr "Workspace cloud menjalankan setiap agen dengan akunnya sendiri. Tambahka
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Workspace cloud menggunakan akun ini saat menjalankan {agentLabel}."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Salah satu pendiri & CEO Browser Use"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Salah satu pendiri & CTO Browser Use"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Salah satu pendiri & CTO Mastra"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Pendiri bersama & CTO, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Salah satu pendiri Sorce (YC F25)"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Salah satu pendiri Tolmo (YC P26), mantan Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Salah satu pendiri Trip to Japan"
 
 msgid "Code"
 msgstr "Kode"
@@ -5382,6 +5415,9 @@ msgstr "Blok kode"
 
 msgid "Code Block"
 msgstr "Blok Kode"
+
+msgid "Codex at OpenAI"
+msgstr "Codex di OpenAI"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "Kredit"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Komponen lintas fitur yang berada di luar packages/ui — cek di sini sebelum membuat yang baru"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "CTO Tsenta (YC S26)"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+klik"
 
@@ -7978,6 +8017,9 @@ msgstr "Dikembangkan oleh {author}"
 msgid "Developer"
 msgstr "Developer"
 
+msgid "Developer tooling at Nx"
+msgstr "Alat developer di Nx"
+
 msgid "Developer tools"
 msgstr "Tool developer"
 
@@ -8061,6 +8103,9 @@ msgstr "Desainer Produk Digital"
 
 msgid "Direct mode"
 msgstr "Mode langsung"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Direktur Engineering di Nx, pencipta typescript-eslint"
 
 msgid "Directory"
 msgstr "Direktori"
@@ -8737,6 +8782,9 @@ msgstr "Berakhir"
 msgid "Ending the call"
 msgstr "Mengakhiri panggilan"
 
+msgid "Engineer at Mastra"
+msgstr "Engineer di Mastra"
+
 msgid "Ensure no regression"
 msgstr "Pastikan tidak ada regresi"
 
@@ -8958,6 +9006,9 @@ msgstr "Semua yang Anda perlukan untuk menulis tentang {productName}: profil per
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Semua yang Anda publikasikan dihapus, bukan disembunyikan. Anda bisa bergabung lagi nanti dan datanya akan dibangun ulang dari transkrip yang masih ada di mesin ini."
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "Mantan Engineering Lead di Zhihu"
 
 msgid "Executable"
 msgstr "File eksekusi"
@@ -10077,11 +10128,20 @@ msgstr "Menemukan 12 call site tooltip"
 msgid "Founder & CEO, WowMakers"
 msgstr "Pendiri & CEO, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Pendiri Expand AI, salah satu pendiri Stellate"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "Pendiri State Method, engineer AI"
+
 msgid "Founders"
 msgstr "Pendiri"
 
 msgid "Founding Engineer"
 msgstr "Engineer Pendiri"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Founding Engineer di Autumn (YC S25)"
 
 msgid "Free"
 msgstr "Gratis"
@@ -15595,6 +15655,9 @@ msgstr "Sedang membuka terminal"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "Membuka browser Anda. Menggunakan paket Claude Anda."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Operating Partner di Pioneer Fund"
+
 msgid "Operator"
 msgstr "Operator"
 
@@ -16822,6 +16885,9 @@ msgstr "Primary Key"
 
 msgid "Primitives"
 msgstr "Primitif"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Principal Engineer di Cloudflare"
 
 msgid "Print"
 msgstr "Cetak"
@@ -19788,6 +19854,9 @@ msgstr "Mengarahkan Anda kembali ke <0>{0}</0>"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "Mengarahkan Anda kembali ke <0>aplikasi di komputer ini</0>"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "Desainer Produk Senior & Design Engineer"
 
 msgid "Sensitive"
 msgstr "Sensitif"
@@ -23423,6 +23492,9 @@ msgstr "Coba sekarang"
 
 msgid "Try saying"
 msgstr "Coba katakan"
+
+msgid "TS Lead at Webflow"
+msgstr "Pemimpin TS di Webflow"
 
 msgid "Tufte"
 msgstr "Tufte"

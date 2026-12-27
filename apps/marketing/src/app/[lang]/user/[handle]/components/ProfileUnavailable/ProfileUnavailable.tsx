@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import Link from "next/link";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 
 export function ProfileUnavailable({
 	rateLimited = true,
@@ -23,12 +23,12 @@ export function ProfileUnavailable({
 					<Trans>Something went wrong. Please try again.</Trans>
 				)}
 			</p>
-			<Link
+			<LocaleLink
 				href="/leaderboard"
 				className="inline-flex items-center mt-8 px-4 py-2.5 text-sm border border-border text-foreground hover:bg-muted transition-colors"
 			>
 				<Trans>Back to the leaderboard</Trans>
-			</Link>
+			</LocaleLink>
 		</LeaderboardLayout>
 	);
 }

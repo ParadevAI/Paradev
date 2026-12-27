@@ -3097,6 +3097,9 @@ msgstr "回答：{0}"
 msgid "Answered"
 msgstr "已回答"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "任職於 Anthropic 和 Y Combinator，Monzo 共同創辦人"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic拒絕了此API金鑰。"
 
@@ -4184,6 +4187,9 @@ msgstr "公開建構"
 msgid "Build your own"
 msgstr "自己動手打造"
 
+msgid "Building open source software for GTM teams"
+msgstr "為 GTM 團隊打造開源軟體"
+
 msgid "Building the last piece of software"
 msgstr "打造最後一款軟體"
 
@@ -4492,6 +4498,12 @@ msgstr "分類"
 
 msgid "Caution"
 msgstr "當心"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "Adam（YC W25）執行長，曾任職於 Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "cfo.ai 執行長，曾任職於 Sandbox VR 和 Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "證書頒發機構無效"
@@ -4815,6 +4827,9 @@ msgstr "檢查已跳過"
 
 msgid "Checks unavailable"
 msgstr "檢查無法使用"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "0G Labs 成長長，Avalanche Foundation 前執行長"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "選擇 {pluginLabel} 帳戶"
@@ -5371,8 +5386,26 @@ msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "雲端工作區執行 {agentLabel} 時會使用此帳號。"
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Browser Use 共同創辦人暨執行長"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Browser Use 共同創辦人暨技術長"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Mastra 共同創辦人暨技術長"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創辦人暨 CTO，TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Sorce（YC F25）共同創辦人"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Tolmo（YC P26）共同創辦人，曾任職於 Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Trip to Japan 共同創辦人"
 
 msgid "Code"
 msgstr "程式碼"
@@ -5382,6 +5415,9 @@ msgstr "程式碼塊"
 
 msgid "Code Block"
 msgstr "程式碼塊"
+
+msgid "Codex at OpenAI"
+msgstr "OpenAI Codex 團隊"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "額度"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位於packages/ui之外的跨功能元件——新建元件之前先來這裡看看"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "Tsenta（YC S26）技術長"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+點選"
 
@@ -7978,6 +8017,9 @@ msgstr "開發者：{author}"
 msgid "Developer"
 msgstr "開發者"
 
+msgid "Developer tooling at Nx"
+msgstr "Nx 開發者工具"
+
 msgid "Developer tools"
 msgstr "開發者工具"
 
@@ -8061,6 +8103,9 @@ msgstr "數位產品設計師"
 
 msgid "Direct mode"
 msgstr "直接模式"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Nx 工程總監，typescript-eslint 創建者"
 
 msgid "Directory"
 msgstr "目錄"
@@ -8737,6 +8782,9 @@ msgstr "已結束"
 msgid "Ending the call"
 msgstr "正在結束通話"
 
+msgid "Engineer at Mastra"
+msgstr "Mastra 工程師"
+
 msgid "Ensure no regression"
 msgstr "確保沒有回歸"
 
@@ -8958,6 +9006,9 @@ msgstr "報導 {productName} 所需的一切：公司簡介、最新消息、標
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "你釋出過的所有內容都會被刪除，而不是隱藏。你之後可以重新加入，屆時會根據此機器上仍保留的記錄重新生成。"
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "知乎前工程主管"
 
 msgid "Executable"
 msgstr "執行檔"
@@ -10077,11 +10128,20 @@ msgstr "找到12處tooltip呼叫"
 msgid "Founder & CEO, WowMakers"
 msgstr "創辦人暨 CEO，WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Expand AI 創辦人，Stellate 共同創辦人"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "State Method 創辦人，AI 工程師"
+
 msgid "Founders"
 msgstr "創辦人"
 
 msgid "Founding Engineer"
 msgstr "創始工程師"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Autumn（YC S25）創始工程師"
 
 msgid "Free"
 msgstr "免費版"
@@ -15595,6 +15655,9 @@ msgstr "正在開啟終端"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "將開啟瀏覽器。使用你的 Claude 方案。"
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Pioneer Fund 營運合夥人"
+
 msgid "Operator"
 msgstr "操作員"
 
@@ -16822,6 +16885,9 @@ msgstr "主鍵"
 
 msgid "Primitives"
 msgstr "基礎元件"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Cloudflare 首席工程師"
 
 msgid "Print"
 msgstr "列印"
@@ -19788,6 +19854,9 @@ msgstr "將返回至 <0>{0}</0>"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "將返回至<0>此電腦上的應用程式</0>"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "資深產品設計師暨設計工程師"
 
 msgid "Sensitive"
 msgstr "敏感"
@@ -23423,6 +23492,9 @@ msgstr "立即試用"
 
 msgid "Try saying"
 msgstr "試著說"
+
+msgid "TS Lead at Webflow"
+msgstr "Webflow TS 負責人"
 
 msgid "Tufte"
 msgstr "Tufte"

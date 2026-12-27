@@ -3097,6 +3097,9 @@ msgstr "답변: {0}"
 msgid "Answered"
 msgstr "응답함"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic 및 Y Combinator, Monzo 공동 창업자"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic이 이 API 키를 거부했습니다."
 
@@ -4184,6 +4187,9 @@ msgstr "공개적으로 개발합니다"
 msgid "Build your own"
 msgstr "직접 만들기"
 
+msgid "Building open source software for GTM teams"
+msgstr "GTM 팀을 위한 오픈 소스 소프트웨어 개발"
+
 msgid "Building the last piece of software"
 msgstr "마지막 소프트웨어를 만듭니다"
 
@@ -4492,6 +4498,12 @@ msgstr "카테고리"
 
 msgid "Caution"
 msgstr "주의"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "Adam(YC W25) CEO, 전 Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "cfo.ai CEO, 전 Sandbox VR·Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "인증 기관이 올바르지 않음"
@@ -4815,6 +4827,9 @@ msgstr "검사 건너뜀"
 
 msgid "Checks unavailable"
 msgstr "검사를 사용할 수 없음"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "0G Labs 최고성장책임자, 전 Avalanche Foundation CEO"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} 계정 선택"
@@ -5371,8 +5386,26 @@ msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전�
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Browser Use 공동 창업자 겸 CEO"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Browser Use 공동 창업자 겸 CTO"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Mastra 공동 창업자 겸 CTO"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "공동 창업자 겸 CTO, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Sorce(YC F25) 공동 창업자"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Tolmo(YC P26) 공동 창업자, 전 Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Trip to Japan 공동 창업자"
 
 msgid "Code"
 msgstr "코드"
@@ -5382,6 +5415,9 @@ msgstr "코드 블록"
 
 msgid "Code Block"
 msgstr "코드 블록"
+
+msgid "Codex at OpenAI"
+msgstr "OpenAI Codex 담당"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "크레딧"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui 밖에 있는 기능 공통 컴포넌트 — 새로 만들기 전에 여기를 확인하세요"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "Tsenta(YC S26) CTO"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+클릭"
 
@@ -7978,6 +8017,9 @@ msgstr "개발: {author}"
 msgid "Developer"
 msgstr "개발자"
 
+msgid "Developer tooling at Nx"
+msgstr "Nx 개발자 도구 담당"
+
 msgid "Developer tools"
 msgstr "개발자 도구"
 
@@ -8061,6 +8103,9 @@ msgstr "디지털 제품 디자이너"
 
 msgid "Direct mode"
 msgstr "다이렉트 모드"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Nx 엔지니어링 디렉터, typescript-eslint 제작자"
 
 msgid "Directory"
 msgstr "디렉터리"
@@ -8737,6 +8782,9 @@ msgstr "종료됨"
 msgid "Ending the call"
 msgstr "통화 종료 중"
 
+msgid "Engineer at Mastra"
+msgstr "Mastra 엔지니어"
+
 msgid "Ensure no regression"
 msgstr "회귀가 없는지 확인해 주세요"
 
@@ -8958,6 +9006,9 @@ msgstr "{productName}에 대해 기사를 쓰는 데 필요한 모든 것: 회�
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "게시한 모든 내용이 숨겨지는 것이 아니라 삭제됩니다. 나중에 다시 참여하면 이 컴퓨터에 남아 있는 기록에서 다시 만들어집니다."
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "전 Zhihu 엔지니어링 리드"
 
 msgid "Executable"
 msgstr "실행 파일"
@@ -10077,11 +10128,20 @@ msgstr "툴팁 호출 지점 12곳 발견"
 msgid "Founder & CEO, WowMakers"
 msgstr "창업자 겸 CEO, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Expand AI 창업자, Stellate 공동 창업자"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "State Method 창업자, AI 엔지니어"
+
 msgid "Founders"
 msgstr "창업자"
 
 msgid "Founding Engineer"
 msgstr "창립 엔지니어"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Autumn(YC S25) 창립 엔지니어"
 
 msgid "Free"
 msgstr "무료"
@@ -15595,6 +15655,9 @@ msgstr "터미널 여는 중"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "브라우저가 열립니다. Claude 요금제를 사용합니다."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Pioneer Fund 운영 파트너"
+
 msgid "Operator"
 msgstr "작업자"
 
@@ -16822,6 +16885,9 @@ msgstr "기본 키"
 
 msgid "Primitives"
 msgstr "기본 요소"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Cloudflare 수석 엔지니어"
 
 msgid "Print"
 msgstr "인쇄"
@@ -19788,6 +19854,9 @@ msgstr "<0>{0}</0>(으)로 돌아갑니다"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "<0>이 컴퓨터의 앱</0>으로 돌아갑니다"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "시니어 프로덕트 디자이너 겸 디자인 엔지니어"
 
 msgid "Sensitive"
 msgstr "민감"
@@ -23423,6 +23492,9 @@ msgstr "사용해 보기"
 
 msgid "Try saying"
 msgstr "이렇게 말해 보세요"
+
+msgid "TS Lead at Webflow"
+msgstr "Webflow TS 리드"
 
 msgid "Tufte"
 msgstr "Tufte"

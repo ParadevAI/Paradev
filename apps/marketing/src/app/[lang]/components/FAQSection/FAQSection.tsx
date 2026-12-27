@@ -1,8 +1,8 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { FAQDisclosure } from "../FAQDisclosure";
 import { FAQ_ITEMS } from "./constants";
 
@@ -51,12 +51,12 @@ export function FAQSection({ items }: { items?: FAQSectionItem[] }) {
 								>
 									<p>{item.answer}</p>
 									{item.link && (
-										<Link
+										<LocaleLink
 											href={item.link.href}
 											className="inline-block text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
 										>
 											{item.link.label} →
-										</Link>
+										</LocaleLink>
 									)}
 								</FAQDisclosure>
 							))}

@@ -3097,6 +3097,9 @@ msgstr "Trả lời: {0}"
 msgid "Answered"
 msgstr "Đã trả lời"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic và Y Combinator, đồng sáng lập Monzo"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic đã từ chối khóa API này."
 
@@ -4184,6 +4187,9 @@ msgstr "Xây dựng công khai"
 msgid "Build your own"
 msgstr "Tự tạo plugin"
 
+msgid "Building open source software for GTM teams"
+msgstr "Xây dựng phần mềm mã nguồn mở cho các đội GTM"
+
 msgid "Building the last piece of software"
 msgstr "Xây phần mềm cuối cùng"
 
@@ -4492,6 +4498,12 @@ msgstr "Danh mục"
 
 msgid "Caution"
 msgstr "Thận trọng"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "CEO tại Adam (YC W25), từng làm tại Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "CEO tại cfo.ai, từng làm tại Sandbox VR và Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "Tổ chức cấp chứng chỉ không hợp lệ"
@@ -4815,6 +4827,9 @@ msgstr "Check đã bỏ qua"
 
 msgid "Checks unavailable"
 msgstr "Không có thông tin check"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "Giám đốc tăng trưởng tại 0G Labs, cựu CEO của Avalanche Foundation"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Chọn một tài khoản {pluginLabel}"
@@ -5371,8 +5386,26 @@ msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoả
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Không gian làm việc đám mây dùng tài khoản này khi chạy {agentLabel}."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Đồng sáng lập kiêm CEO tại Browser Use"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Đồng sáng lập kiêm CTO tại Browser Use"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Đồng sáng lập kiêm CTO tại Mastra"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Đồng sáng lập & CTO, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Đồng sáng lập Sorce (YC F25)"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Đồng sáng lập Tolmo (YC P26), từng làm tại Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Đồng sáng lập Trip to Japan"
 
 msgid "Code"
 msgstr "Code"
@@ -5382,6 +5415,9 @@ msgstr "Khối mã"
 
 msgid "Code Block"
 msgstr "Code Block"
+
+msgid "Codex at OpenAI"
+msgstr "Codex tại OpenAI"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "Tín dụng"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Các component dùng chung nhiều tính năng, nằm ngoài packages/ui — hãy xem ở đây trước khi dựng cái mới"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "CTO tại Tsenta (YC S26)"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+nhấp"
 
@@ -7978,6 +8017,9 @@ msgstr "Phát triển bởi {author}"
 msgid "Developer"
 msgstr "Lập trình viên"
 
+msgid "Developer tooling at Nx"
+msgstr "Công cụ cho lập trình viên tại Nx"
+
 msgid "Developer tools"
 msgstr "Công cụ cho developer"
 
@@ -8061,6 +8103,9 @@ msgstr "Nhà thiết kế sản phẩm số"
 
 msgid "Direct mode"
 msgstr "Chế độ trực tiếp"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Giám đốc kỹ thuật tại Nx, người tạo ra typescript-eslint"
 
 msgid "Directory"
 msgstr "Thư mục"
@@ -8737,6 +8782,9 @@ msgstr "Đã kết thúc"
 msgid "Ending the call"
 msgstr "Đang kết thúc cuộc gọi"
 
+msgid "Engineer at Mastra"
+msgstr "Kỹ sư tại Mastra"
+
 msgid "Ensure no regression"
 msgstr "Đảm bảo không có hồi quy"
 
@@ -8958,6 +9006,9 @@ msgstr "Mọi thứ bạn cần để viết về {productName}: giới thiệu 
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Mọi thứ bạn đã đăng sẽ bị xóa, không phải ẩn đi. Bạn có thể tham gia lại sau và dữ liệu sẽ được dựng lại từ các transcript còn trên máy này."
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "Cựu trưởng nhóm kỹ thuật tại Zhihu"
 
 msgid "Executable"
 msgstr "Tệp thực thi"
@@ -10077,11 +10128,20 @@ msgstr "Tìm thấy 12 chỗ gọi tooltip"
 msgid "Founder & CEO, WowMakers"
 msgstr "Nhà sáng lập & CEO, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Nhà sáng lập Expand AI, đồng sáng lập Stellate"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "Nhà sáng lập State Method, kỹ sư AI"
+
 msgid "Founders"
 msgstr "Nhà sáng lập"
 
 msgid "Founding Engineer"
 msgstr "Kỹ sư sáng lập"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Kỹ sư sáng lập tại Autumn (YC S25)"
 
 msgid "Free"
 msgstr "Free"
@@ -15595,6 +15655,9 @@ msgstr "Đang mở terminal"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "Mở trình duyệt. Dùng gói Claude của bạn."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Đối tác vận hành tại Pioneer Fund"
+
 msgid "Operator"
 msgstr "Người vận hành"
 
@@ -16822,6 +16885,9 @@ msgstr "Khóa chính"
 
 msgid "Primitives"
 msgstr "Thành phần cơ bản"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Kỹ sư trưởng tại Cloudflare"
 
 msgid "Print"
 msgstr "In"
@@ -19788,6 +19854,9 @@ msgstr "Đưa bạn trở lại <0>{0}</0>"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "Đưa bạn trở lại <0>một ứng dụng trên máy tính này</0>"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "Nhà thiết kế sản phẩm cấp cao kiêm kỹ sư thiết kế"
 
 msgid "Sensitive"
 msgstr "Nhạy cảm"
@@ -23423,6 +23492,9 @@ msgstr "Dùng thử"
 
 msgid "Try saying"
 msgstr "Thử nói"
+
+msgid "TS Lead at Webflow"
+msgstr "Trưởng nhóm TS tại Webflow"
 
 msgid "Tufte"
 msgstr "Tufte"

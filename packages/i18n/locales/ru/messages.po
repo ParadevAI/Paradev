@@ -3097,6 +3097,9 @@ msgstr "Ответ: {0}"
 msgid "Answered"
 msgstr "Отвечено"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic и Y Combinator, сооснователь Monzo"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic отклонил этот ключ API."
 
@@ -4184,6 +4187,9 @@ msgstr "Работаем открыто"
 msgid "Build your own"
 msgstr "Создайте свой"
 
+msgid "Building open source software for GTM teams"
+msgstr "Создаёт открытое ПО для GTM-команд"
+
 msgid "Building the last piece of software"
 msgstr "Строим последнюю программу"
 
@@ -4492,6 +4498,12 @@ msgstr "Категория"
 
 msgid "Caution"
 msgstr "Осторожно"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "CEO Adam (YC W25), ранее Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "CEO cfo.ai, ранее Sandbox VR и Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "Недействительный удостоверяющий центр"
@@ -4815,6 +4827,9 @@ msgstr "Проверки пропущены"
 
 msgid "Checks unavailable"
 msgstr "Проверки недоступны"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "Директор по росту в 0G Labs, бывший CEO Avalanche Foundation"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Выберите аккаунт {pluginLabel}"
@@ -5371,8 +5386,26 @@ msgstr "Облачные рабочие области запускают каж
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Облачные рабочие области используют этот аккаунт при запуске {agentLabel}."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Сооснователь и CEO Browser Use"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Сооснователь и CTO Browser Use"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Сооснователь и CTO Mastra"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Сооснователь и технический директор, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Сооснователь Sorce (YC F25)"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Сооснователь Tolmo (YC P26), ранее Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Сооснователь Trip to Japan"
 
 msgid "Code"
 msgstr "Код"
@@ -5382,6 +5415,9 @@ msgstr "Блок кода"
 
 msgid "Code Block"
 msgstr "Блок кода"
+
+msgid "Codex at OpenAI"
+msgstr "Codex в OpenAI"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "Кредиты"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Кросс-функциональные компоненты вне packages/ui — загляните сюда, прежде чем делать новый"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "CTO Tsenta (YC S26)"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+клик"
 
@@ -7978,6 +8017,9 @@ msgstr "Разработчик: {author}"
 msgid "Developer"
 msgstr "Разработчик"
 
+msgid "Developer tooling at Nx"
+msgstr "Инструменты для разработчиков в Nx"
+
 msgid "Developer tools"
 msgstr "Инструменты разработчика"
 
@@ -8061,6 +8103,9 @@ msgstr "Дизайнер цифровых продуктов"
 
 msgid "Direct mode"
 msgstr "Прямой режим"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Директор по разработке в Nx, создатель typescript-eslint"
 
 msgid "Directory"
 msgstr "Папка"
@@ -8737,6 +8782,9 @@ msgstr "Завершено"
 msgid "Ending the call"
 msgstr "Завершение звонка"
 
+msgid "Engineer at Mastra"
+msgstr "Инженер в Mastra"
+
 msgid "Ensure no regression"
 msgstr "Убедись, что нет регрессии"
 
@@ -8958,6 +9006,9 @@ msgstr "Всё, что нужно, чтобы написать о {productName}:
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Всё опубликованное удаляется, а не скрывается. Вы можете вернуться позже, и данные соберутся заново из расшифровок, оставшихся на этой машине."
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "Бывший руководитель разработки в Zhihu"
 
 msgid "Executable"
 msgstr "Исполняемый файл"
@@ -10077,11 +10128,20 @@ msgstr "Найдено 12 мест вызова tooltip"
 msgid "Founder & CEO, WowMakers"
 msgstr "Основатель и генеральный директор, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Основатель Expand AI, сооснователь Stellate"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "Основатель State Method, ИИ-инженер"
+
 msgid "Founders"
 msgstr "Основатели"
 
 msgid "Founding Engineer"
 msgstr "Инженер-основатель"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Инженер-основатель в Autumn (YC S25)"
 
 msgid "Free"
 msgstr "Бесплатно"
@@ -15595,6 +15655,9 @@ msgstr "Открытие терминала"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "Откроется браузер. Используется ваш тариф Claude."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Операционный партнёр в Pioneer Fund"
+
 msgid "Operator"
 msgstr "Оператор"
 
@@ -16822,6 +16885,9 @@ msgstr "Первичный ключ"
 
 msgid "Primitives"
 msgstr "Примитивы"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Ведущий инженер в Cloudflare"
 
 msgid "Print"
 msgstr "Печать"
@@ -19788,6 +19854,9 @@ msgstr "Вернёт вас на <0>{0}</0>"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "Вернёт вас в <0>приложение на этом компьютере</0>"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "Старший продуктовый дизайнер и дизайн-инженер"
 
 msgid "Sensitive"
 msgstr "Конфиденциально"
@@ -23423,6 +23492,9 @@ msgstr "Попробовать"
 
 msgid "Try saying"
 msgstr "Попробуйте сказать"
+
+msgid "TS Lead at Webflow"
+msgstr "Руководитель направления TS в Webflow"
 
 msgid "Tufte"
 msgstr "Tufte"

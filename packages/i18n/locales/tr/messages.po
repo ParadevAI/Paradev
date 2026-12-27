@@ -3097,6 +3097,9 @@ msgstr "Yanıt: {0}"
 msgid "Answered"
 msgstr "Yanıtlandı"
 
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic ve Y Combinator, Monzo kurucu ortağı"
+
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic bu API anahtarını reddetti."
 
@@ -4184,6 +4187,9 @@ msgstr "Herkesin gözü önünde geliştiriyoruz"
 msgid "Build your own"
 msgstr "Kendinizinkini oluşturun"
 
+msgid "Building open source software for GTM teams"
+msgstr "GTM ekipleri için açık kaynak yazılım geliştiriyor"
+
 msgid "Building the last piece of software"
 msgstr "Son yazılım parçasını inşa etmek"
 
@@ -4492,6 +4498,12 @@ msgstr "Kategori"
 
 msgid "Caution"
 msgstr "Dikkat"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "Adam (YC W25) CEO’su, eski Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "cfo.ai CEO’su, eski Sandbox VR ve Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "Sertifika yetkilisi geçersiz"
@@ -4815,6 +4827,9 @@ msgstr "Kontroller atlandı"
 
 msgid "Checks unavailable"
 msgstr "Kontroller kullanılamıyor"
+
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "0G Labs büyüme direktörü, eski Avalanche Foundation CEO’su"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
@@ -5371,8 +5386,26 @@ msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Browser Use kurucu ortağı ve CEO’su"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Browser Use kurucu ortağı ve CTO’su"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Mastra kurucu ortağı ve CTO’su"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Kurucu ortak ve CTO, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Sorce (YC F25) kurucu ortağı"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Tolmo (YC P26) kurucu ortağı, eski Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Trip to Japan kurucu ortağı"
 
 msgid "Code"
 msgstr "Kod"
@@ -5382,6 +5415,9 @@ msgstr "Kod bloğu"
 
 msgid "Code Block"
 msgstr "Kod bloğu"
+
+msgid "Codex at OpenAI"
+msgstr "OpenAI’da Codex"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -7370,6 +7406,9 @@ msgstr "Krediler"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui dışında yaşayan, özellikler arası bileşenler — yenisini geliştirmeden önce buraya bakın"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "Tsenta (YC S26) CTO’su"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+tık"
 
@@ -7978,6 +8017,9 @@ msgstr "Geliştiren: {author}"
 msgid "Developer"
 msgstr "Geliştirici"
 
+msgid "Developer tooling at Nx"
+msgstr "Nx’te geliştirici araçları"
+
 msgid "Developer tools"
 msgstr "Geliştirici araçları"
 
@@ -8061,6 +8103,9 @@ msgstr "Dijital Ürün Tasarımcısı"
 
 msgid "Direct mode"
 msgstr "Doğrudan mod"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Nx mühendislik direktörü, typescript-eslint’in yaratıcısı"
 
 msgid "Directory"
 msgstr "Dizin"
@@ -8737,6 +8782,9 @@ msgstr "Bitti"
 msgid "Ending the call"
 msgstr "Arama sonlandırılıyor"
 
+msgid "Engineer at Mastra"
+msgstr "Mastra’da mühendis"
+
 msgid "Ensure no regression"
 msgstr "Regresyon olmadığından emin ol"
 
@@ -8958,6 +9006,9 @@ msgstr "{productName} hakkında yazmak için ihtiyacınız olan her şey: şirke
 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Yayımladığınız her şey gizlenmez, silinir. Daha sonra yeniden katılabilirsiniz ve bu makinede duran kayıtlardan yeniden oluşturulur."
+
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "Eski Zhihu mühendislik lideri"
 
 msgid "Executable"
 msgstr "Çalıştırılabilir dosya"
@@ -10077,11 +10128,20 @@ msgstr "12 tooltip çağrı noktası bulundu"
 msgid "Founder & CEO, WowMakers"
 msgstr "Kurucu ve CEO, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Expand AI kurucusu, Stellate kurucu ortağı"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "State Method kurucusu, yapay zekâ mühendisi"
+
 msgid "Founders"
 msgstr "Kurucular"
 
 msgid "Founding Engineer"
 msgstr "Kurucu Mühendis"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Autumn’da (YC S25) kurucu mühendis"
 
 msgid "Free"
 msgstr "Ücretsiz"
@@ -15595,6 +15655,9 @@ msgstr "Terminal açılıyor"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "Tarayıcınızı açar. Claude planınızı kullanır."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Pioneer Fund operasyon ortağı"
+
 msgid "Operator"
 msgstr "Operatör"
 
@@ -16822,6 +16885,9 @@ msgstr "Birincil anahtar"
 
 msgid "Primitives"
 msgstr "Temel bileşenler"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Cloudflare’de baş mühendis"
 
 msgid "Print"
 msgstr "Yazdır"
@@ -19788,6 +19854,9 @@ msgstr "Sizi <0>{0}</0> adresine geri gönderir"
 
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "Sizi <0>bu bilgisayardaki bir uygulamaya</0> geri gönderir"
+
+msgid "Senior Product Designer & Design Engineer"
+msgstr "Kıdemli ürün tasarımcısı ve tasarım mühendisi"
 
 msgid "Sensitive"
 msgstr "Hassas"
@@ -23423,6 +23492,9 @@ msgstr "Şimdi dene"
 
 msgid "Try saying"
 msgstr "Şunu söylemeyi deneyin"
+
+msgid "TS Lead at Webflow"
+msgstr "Webflow TS lideri"
 
 msgid "Tufte"
 msgstr "Tufte"
