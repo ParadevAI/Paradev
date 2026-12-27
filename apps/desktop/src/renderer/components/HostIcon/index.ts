@@ -1,1 +1,1 @@
-export { getHostPrefix, HostIcon } from "./HostIcon";
+export { HostIcon } from "./HostIcon";
