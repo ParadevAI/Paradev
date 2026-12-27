@@ -45,6 +45,7 @@ import { useNotificationStore } from "renderer/stores/notifications";
 import { type PaneStatus, pickHigherStatus } from "shared/tabs-types";
 import { workspaceMatchesSearch } from "../../utils/workspaceMatchesSearch";
 import { buildCloudAccessibleWorkspaces } from "./buildCloudAccessibleWorkspaces";
+import { isMissingWorkspaceHost } from "./isMissingWorkspaceHost";
 import type {
 	AccessibleV2Workspace,
 	WorkspaceCreatorOption,
@@ -226,7 +227,7 @@ export function useAccessibleWorkspaces(
 		hostWorkspacesCache,
 	]);
 
-	const { hosts: hostRows } = useKnownHosts();
+	const { hosts: hostRows, settled: hostsSettled } = useKnownHosts();
 
 	const { data: hostMemberRows = [] } = cloudTrpc.host.listMembers.useQuery(
 		undefined,
@@ -717,7 +718,14 @@ export function useAccessibleWorkspaces(
 	}, [hostEnriched, cloudEnriched]);
 
 	const isReady =
-		(!includesHosts || hostSource.isReady) &&
+		(!includesHosts ||
+			hostSource.isReady ||
+			isMissingWorkspaceHost({
+				scopedHostId,
+				machineId,
+				hosts: hostRows,
+				settled: hostsSettled,
+			})) &&
 		(!includesCloud || !(archivedOnly ? archivedCloudLoading : cloudLoading));
 
 	const searchFiltered = useMemo(
