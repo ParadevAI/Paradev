@@ -89,3 +89,34 @@ test("the Cloud link survives an error until the retry succeeds", () => {
 	expect(saveHost).toHaveBeenCalledWith("cloud");
 	expect(clearIntent).toHaveBeenCalledTimes(1);
 });
+
+test("a device choice wins when access resolves before navigation clears the Cloud link", () => {
+	const saveHost = mock();
+	const clearIntent = mock();
+	const { result, rerender } = renderHook(
+		({
+			waiting,
+			intentHostId,
+		}: {
+			waiting: boolean;
+			intentHostId: string | null;
+		}) =>
+			useConsumeHostIntent({
+				isOpen: true,
+				waiting,
+				intentHostId,
+				saveHost,
+				clearIntent,
+			}),
+		{ initialProps: { waiting: true, intentHostId: "cloud" as string | null } },
+	);
+
+	result.current("mac");
+	rerender({ waiting: false, intentHostId: "cloud" });
+	expect(saveHost.mock.calls).toEqual([["mac"]]);
+	expect(clearIntent).toHaveBeenCalledTimes(1);
+
+	rerender({ waiting: false, intentHostId: null });
+	rerender({ waiting: false, intentHostId: "cloud" });
+	expect(saveHost.mock.calls).toEqual([["mac"], ["cloud"]]);
+});

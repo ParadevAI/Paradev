@@ -388,7 +388,7 @@ export function NewWorkspaceScreen({
 	// ── Cloud environment ────────────────────────────────────────────
 	const environmentsQuery = cloudTrpc.environment.list.useQuery(
 		{ organizationId: activeOrganizationId ?? "" },
-		{ enabled: isOpen && !!activeOrganizationId, retry: false },
+		{ enabled: isOpen && !!activeOrganizationId },
 	);
 	const currentPlan = useCurrentPlan();
 	const denied = environmentsQuery.error?.data?.code === "FORBIDDEN";

@@ -159,7 +159,7 @@ test("leaves the choice open rather than guessing among several", () => {
 	});
 });
 
-test("without a draft pick each host uses its own remembered project", () => {
+test("without a draft pick the device and Cloud use separate project defaults", () => {
 	const pick = { kind: "none" } as const;
 	expect(
 		resolve(pick, [deviceHours, deviceSite], {
