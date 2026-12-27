@@ -265,7 +265,6 @@ async function provisionBox(
 	const providerSandboxId = found.providerSandboxId;
 	let row = found;
 	const fail = async (error: unknown) => {
-		if (fork) await fork;
 		try {
 			await failCloudWorkspace({
 				scope: {
@@ -320,6 +319,7 @@ async function provisionBox(
 				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
 		);
 	} catch (error) {
+		if (fork) await fork;
 		return withProvisionLock(row.id, () => fail(error));
 	}
 	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
@@ -407,6 +407,7 @@ async function provisionBox(
 			}
 			return { sandbox, answer };
 		} catch (error) {
+			await driveReady;
 			return fail(error);
 		}
 	});

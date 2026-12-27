@@ -59,6 +59,7 @@ const queued: ProvisionCloudWorkspaceInput[] = [];
 let duringDetach: (drive: string, name: string) => Promise<boolean>;
 let duringTemplate: () => Promise<void>;
 let failNextRead = false;
+let duringFork: () => Promise<void>;
 let duringClaim: () => Promise<void>;
 let duringAuthorize: () => Promise<void>;
 let duringCreate: () => Promise<void>;
@@ -109,7 +110,7 @@ stub(start, {
 	queueProvision: (input: ProvisionCloudWorkspaceInput) => queued.push(input),
 });
 stub(sandbox, {
-	forkWorkspaceDrive: async () => {},
+	forkWorkspaceDrive: () => duringFork(),
 	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
 		duringDetach(drive, name),
 	sandboxExists: async () => exists,
@@ -186,7 +187,7 @@ beforeEach(async () => {
 	duringDetach = async () => true;
 	exists = false;
 	duringTemplate = duringCreate = duringStop = async () => {};
-	duringClaim = duringAuthorize = async () => {};
+	duringFork = duringClaim = duringAuthorize = async () => {};
 });
 
 async function restore() {
@@ -369,6 +370,20 @@ test("an undo during authorization releases the hold before any create", async (
 		["boot-1", "provision_abandoned", { onlyUnattached: true }],
 	]);
 	expect((await read()).providerSandboxId).toBe(queued[0]?.providerSandboxId);
+});
+
+test("a failed claim drains the fork before acquiring the creator lock", async () => {
+	let lockWhileForking: number | undefined;
+	duringFork = async () => {
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		lockWhileForking = activeLock;
+	};
+	duringClaim = async () => {
+		throw new Error("claim failed");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect(lockWhileForking).toBe(0);
+	expect(boots).toBe(0);
 });
 
 test("a late claim failure leaves the winner running for undo during the archive grace period", async () => {
