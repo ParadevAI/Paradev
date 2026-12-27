@@ -40,13 +40,12 @@ export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 	const refresh = (targets: ArchiveTarget[]) => {
 		void utils.automation.orgRunStats.invalidate();
 		for (const { id } of targets) void utils.automation.get.invalidate({ id });
-		return utils.automation.list.invalidate();
+		void utils.automation.list.invalidate();
 	};
 
 	const reportFailures = (
 		result: Awaited<ReturnType<typeof settleAll>>,
 		message: string,
-		retry?: (failed: ArchiveTarget[]) => void,
 	) => {
 		const failed = result.failed.length;
 		if (!failed) return;
@@ -62,10 +61,6 @@ export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 					}),
 			{
 				description: failed > 3 ? `${names}…` : names,
-				action: retry && {
-					label: t({ message: "Try again" }),
-					onClick: () => retry(result.failed),
-				},
 			},
 		);
 	};
@@ -74,12 +69,6 @@ export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 		settleAll(targets, (id) =>
 			apiTrpcClient.automation.setEnabled.mutate({ id, enabled: true }),
 		);
-	const retryResume = async (targets: ArchiveTarget[]) => {
-		const result = await resume(targets);
-		await refresh(targets);
-		reportFailures(result, t({ message: "Could not resume" }), retryResume);
-	};
-
 	const restoreMutation = useMutation({
 		mutationFn: async (targets: ArchiveTarget[]) => {
 			const restored = await settleAll(targets, (id) =>
@@ -92,18 +81,13 @@ export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 		},
 		onSuccess: ({ restored, resumed }) => {
 			onMoved?.(restored.succeeded.map(({ id }) => id));
-			reportFailures(
-				restored,
-				t({ message: "Failed to restore automation" }),
-				restoreMutation.mutate,
-			);
-			reportFailures(resumed, t({ message: "Could not resume" }), retryResume);
-			const targets = restored.succeeded.filter(
-				(target) => !resumed.failed.includes(target),
-			);
+			reportFailures(restored, t({ message: "Failed to restore automation" }));
+			reportFailures(resumed, t({ message: "Could not resume" }));
+			const targets = restored.succeeded;
 			if (!targets.length) return;
 			const [only] = targets;
-			const paused = targets.some((target) => !target.enabled);
+			const paused =
+				resumed.failed.length > 0 || targets.some((target) => !target.enabled);
 			if (targets.length === 1 && only) {
 				toast.success(
 					paused
@@ -140,13 +124,9 @@ export function useArchiveAutomations(onMoved?: (ids: string[]) => void) {
 			settleAll(targets, (id) =>
 				apiTrpcClient.automation.archive.mutate({ id }),
 			),
-		onSuccess: (result, requested) => {
+		onSuccess: (result) => {
 			onMoved?.(result.succeeded.map(({ id }) => id));
-			reportFailures(
-				result,
-				t({ message: "Failed to archive automation" }),
-				requested.length > 1 ? archiveMutation.mutate : undefined,
-			);
+			reportFailures(result, t({ message: "Failed to archive automation" }));
 			const targets = result.succeeded;
 			if (!targets.length) return;
 			const [only] = targets;

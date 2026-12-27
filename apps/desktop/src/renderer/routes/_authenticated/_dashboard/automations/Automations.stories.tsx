@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alerter } from "@superset/ui/atoms/Alert";
-import { toast } from "@superset/ui/sonner";
+import { Toaster, toast } from "@superset/ui/sonner";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
@@ -403,6 +403,50 @@ export const ArchiveDetailFailed: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "More actions" }),
 		).toBeVisible();
+	},
+};
+
+export const RestoreWithoutResume: Story = {
+	args: { path: "/automations" },
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Toaster />
+			</>
+		),
+	],
+	beforeEach: () => {
+		toast.dismiss();
+		const enable = apiTrpcClient.automation.setEnabled;
+		const original = enable.mutate;
+		enable.mutate = fn<typeof original>().mockRejectedValue(
+			new Error("Resume failed"),
+		);
+		return () => {
+			enable.mutate = original;
+			toast.dismiss();
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await fireEvent.click(await canvas.findByTitle("Daily release digest"), {
+			ctrlKey: true,
+		});
+		await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByTitle("Daily release digest"),
+			).not.toBeInTheDocument(),
+		);
+		const body = within(document.body);
+		await userEvent.click(await body.findByRole("button", { name: "Undo" }));
+		await canvas.findByTitle("Daily release digest");
+		await body.findByText("Resume failed");
+		await body.findByText('Restored "Daily release digest". It is paused.');
+		await expect(
+			body.queryByRole("button", { name: "Try again" }),
+		).not.toBeInTheDocument();
 	},
 };
 
