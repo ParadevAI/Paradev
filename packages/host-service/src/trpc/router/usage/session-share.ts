@@ -429,7 +429,7 @@ export function shareClaudeSessionState(
 			legacyHomeDir: move.from,
 			homeDir: move.to,
 			claudeConfigDirs: [mainHome],
-			repairOnly: true,
+			operation: "repair",
 		});
 	}
 }

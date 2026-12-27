@@ -92,10 +92,16 @@ function moveHome(legacy: string, home: string): LegacyHomeMove {
 		}
 	}
 	const record: LegacyHomeMoveRecord = { from: legacy, to: home };
+	let recorded = false;
 	try {
 		fs.writeFileSync(path.join(home, MOVE_RECORD_FILE), JSON.stringify(record));
+		recorded = true;
 	} catch {}
-	moveClaudeProjectsAfterHomeMove({ legacyHomeDir: legacy, homeDir: home });
+	moveClaudeProjectsAfterHomeMove({
+		legacyHomeDir: legacy,
+		homeDir: home,
+		operation: recorded ? "move" : "link",
+	});
 	return "moved";
 }
 

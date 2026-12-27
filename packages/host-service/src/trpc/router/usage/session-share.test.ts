@@ -124,30 +124,34 @@ describe("sameFilesystem", () => {
 });
 
 describe("shareClaudeSessionState", () => {
-	it("merges pending sessions into a project already moved to its new name", () => {
-		const { profile, main } = makeDirs();
-		const oldName = "-u--superset-worktrees-example";
-		const current = "-u--paradev-worktrees-example";
-		const projects = join(main, "projects");
-		const pending = join(profile, "projects.superset-merge");
-		mkdirSync(join(projects, current), { recursive: true });
-		writeFileSync(join(projects, current, "a.jsonl"), "a");
-		symlinkSync(current, join(projects, oldName));
-		mkdirSync(join(pending, oldName), { recursive: true });
-		writeFileSync(join(pending, oldName, "b.jsonl"), "b");
-		symlinkSync(projects, join(profile, "projects"));
+	for (const [alias, target] of [
+		["-u--superset-worktrees-example", "-u--paradev-worktrees-example"],
+		["-u--paradev-worktrees-example", "-u--superset-worktrees-example"],
+	] as const) {
+		it(`merges pending sessions through the project alias ${alias}`, () => {
+			const { profile, main } = makeDirs();
+			const projects = join(main, "projects");
+			const pending = join(profile, "projects.superset-merge");
+			mkdirSync(join(projects, target), { recursive: true });
+			writeFileSync(join(projects, target, "a.jsonl"), "a");
+			symlinkSync(target, join(projects, alias));
+			mkdirSync(join(pending, alias), { recursive: true });
+			writeFileSync(join(pending, alias, "b.jsonl"), "b");
+			symlinkSync(projects, join(profile, "projects"));
 
-		shareClaudeSessionState(profile, main, {
-			from: "/u/.superset",
-			to: "/u/.paradev",
+			shareClaudeSessionState(profile, main, {
+				from: "/u/.superset",
+				to: "/u/.paradev",
+			});
+
+			for (const name of [alias, target]) {
+				expect(readdirSync(join(profile, "projects", name)).sort()).toEqual([
+					"a.jsonl",
+					"b.jsonl",
+				]);
+			}
 		});
-
-		expect(readdirSync(join(profile, "projects", current)).sort()).toEqual([
-			"a.jsonl",
-			"b.jsonl",
-		]);
-		expect(readlinkSync(join(projects, oldName))).toBe(current);
-	});
+	}
 
 	it("does not merge pending history through a foreign project alias", () => {
 		const { profile, main } = makeDirs();

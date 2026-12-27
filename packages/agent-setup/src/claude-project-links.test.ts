@@ -45,7 +45,7 @@ function move(repairOnly = false): number {
 		legacyHomeDir,
 		homeDir,
 		claudeConfigDirs: [root],
-		repairOnly,
+		operation: repairOnly ? "repair" : "move",
 	});
 }
 

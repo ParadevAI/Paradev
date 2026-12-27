@@ -32,25 +32,37 @@ function projectRenames(legacyHomeDir: string, homeDir: string) {
 	}));
 }
 
+function projectPair(name: string, renames: ReturnType<typeof projectRenames>) {
+	if (name.length > PROJECT_DIR_MAX_LENGTH || !/^[a-zA-Z0-9-]+$/.test(name))
+		return null;
+	for (const { from, to } of renames) {
+		if (name.startsWith(`${from}-`)) {
+			const current = to + name.slice(from.length);
+			if (current.length <= PROJECT_DIR_MAX_LENGTH)
+				return { legacy: name, current };
+		} else if (name.startsWith(`${to}-`)) {
+			const legacy = from + name.slice(to.length);
+			if (legacy.length <= PROJECT_DIR_MAX_LENGTH)
+				return { legacy, current: name };
+		}
+	}
+	return null;
+}
+
 export function movedClaudeProjectPath(
 	project: string,
 	move: { from: string; to: string },
 ): string | null {
 	const name = path.basename(project);
-	if (name.length > PROJECT_DIR_MAX_LENGTH || !/^[a-zA-Z0-9-]+$/.test(name))
-		return null;
-	const target = fs.readlinkSync(project);
-	for (const { from, to } of projectRenames(move.from, move.to)) {
-		if (
-			name.startsWith(`${from}-`) &&
-			target === to + name.slice(from.length) &&
-			target.length <= PROJECT_DIR_MAX_LENGTH
-		) {
-			return path.join(path.dirname(project), target);
-		}
-	}
-	return null;
+	const pair = projectPair(name, projectRenames(move.from, move.to));
+	if (!pair) return null;
+	const target = name === pair.legacy ? pair.current : pair.legacy;
+	return fs.readlinkSync(project) === target
+		? path.join(path.dirname(project), target)
+		: null;
 }
+
+type ProjectOperation = "move" | "link" | "repair";
 
 const PENDING_MOVE = ".paradev-move-";
 
@@ -62,7 +74,7 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 	legacyHomeDir: string;
 	homeDir: string;
 	claudeConfigDirs?: string[];
-	repairOnly?: boolean;
+	operation: ProjectOperation;
 }): number {
 	const renames = projectRenames(args.legacyHomeDir, args.homeDir);
 	let changed = 0;
@@ -85,31 +97,21 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 				entry.isDirectory() && entry.name.startsWith(PENDING_MOVE)
 					? entry.name.slice(PENDING_MOVE.length).match(/^\d+-\d+-(.+)$/)?.[1]
 					: undefined;
+			const isSource =
+				pendingName !== undefined ||
+				(args.operation !== "repair" &&
+					(entry.isDirectory() || entry.isSymbolicLink()));
+			if (!isSource && !entry.isSymbolicLink()) continue;
 			const name = pendingName ?? entry.name;
-			if (
-				name.length > PROJECT_DIR_MAX_LENGTH ||
-				!/^[a-zA-Z0-9-]+$/.test(name)
-			) {
-				continue;
-			}
-			for (const { from, to } of renames) {
-				if (
-					(entry.isDirectory() || entry.isSymbolicLink()) &&
-					(!args.repairOnly || pendingName) &&
-					name.startsWith(`${from}-`)
-				) {
-					pairs.set(name, to + name.slice(from.length));
-				} else if (entry.isSymbolicLink() && name.startsWith(`${to}-`)) {
-					pairs.set(from + name.slice(to.length), name);
-				}
-			}
+			const pair = projectPair(name, renames);
+			if (!pair) continue;
+			if (name === pair.legacy && !isSource) continue;
+			if (name === pair.current && !entry.isSymbolicLink()) continue;
+			pairs.set(pair.legacy, pair.current);
 		}
 		for (const [oldName, newName] of pairs) {
-			if (Math.max(oldName.length, newName.length) > PROJECT_DIR_MAX_LENGTH) {
-				continue;
-			}
 			try {
-				if (moveProject(projects, oldName, newName, args.repairOnly)) changed++;
+				if (moveProject(projects, oldName, newName, args.operation)) changed++;
 			} catch {}
 		}
 	}
@@ -120,7 +122,7 @@ function moveProject(
 	projects: string,
 	oldName: string,
 	newName: string,
-	repairOnly = false,
+	operation: ProjectOperation,
 ): boolean {
 	const oldPath = path.join(projects, oldName);
 	const newPath = path.join(projects, newName);
@@ -137,12 +139,18 @@ function moveProject(
 	}
 
 	if (
-		!repairOnly &&
+		operation !== "repair" &&
 		!current &&
 		old?.isSymbolicLink() &&
 		fs.statSync(oldPath, { throwIfNoEntry: false })?.isDirectory()
 	) {
 		fs.symlinkSync(fs.readlinkSync(oldPath), newPath, "dir");
+		return true;
+	}
+
+	if (operation === "link") {
+		if (current || !old?.isDirectory()) return false;
+		fs.symlinkSync(oldName, newPath, "dir");
 		return true;
 	}
 
@@ -169,7 +177,7 @@ function moveProject(
 	} else {
 		if (current && !linked) return false;
 		if (!pending) {
-			if (repairOnly && !linked) return false;
+			if (operation === "repair" && !linked) return false;
 			fs.mkdirSync(marker);
 		}
 		if (linked) {

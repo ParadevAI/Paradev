@@ -59,7 +59,7 @@ export async function applyLegacyHomeMove(
 		moveClaudeProjectsAfterHomeMove({
 			legacyHomeDir: move.from,
 			homeDir: move.to,
-			repairOnly: true,
+			operation: "repair",
 			claudeConfigDirs: claudeAccounts(db, appHomeDir),
 		});
 		rewriteLegacyHomePaths(db.$client, PATH_COLUMNS, move);

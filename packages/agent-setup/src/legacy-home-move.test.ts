@@ -145,6 +145,27 @@ describe("moveLegacyAppHome", () => {
 		unrelated.kill();
 	});
 
+	it("keeps the original Claude directory when the home move cannot be recorded", () => {
+		mkdirSync(path.join(superset(), "legacy-home-move.json"), {
+			recursive: true,
+		});
+		const projects = path.join(home, ".claude", "projects");
+		const oldName = claudeProjectDirName(
+			path.join(superset(), "worktrees", "app"),
+		);
+		const newName = claudeProjectDirName(
+			path.join(paradev(), "worktrees", "app"),
+		);
+		write(path.join(projects, oldName, "session.jsonl"), "before");
+
+		expect(moveLegacyAppHome({}).move).toBe("moved");
+		expect(readLegacyHomeMove(paradev())).toBeNull();
+		expect(lstatSync(path.join(projects, oldName)).isDirectory()).toBe(true);
+		expect(
+			readFileSync(path.join(projects, newName, "session.jsonl"), "utf8"),
+		).toBe("before");
+	});
+
 	it("moves Claude account folders kept in hidden dirs under home", () => {
 		write(path.join(superset(), "local.db"), "data");
 		const projects = path.join(home, ".claude-work", "projects");
