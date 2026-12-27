@@ -99,6 +99,14 @@ const config: StorybookConfig = {
 			"process.env": {},
 			"process.platform": JSON.stringify("darwin"),
 		};
+		const entries = viteConfig.optimizeDeps?.entries ?? [];
+		viteConfig.optimizeDeps = {
+			...viteConfig.optimizeDeps,
+			entries: [
+				...(typeof entries === "string" ? [entries] : entries),
+				"../desktop/src/renderer/**/RightPaneArea.stories.tsx",
+			],
+		};
 		return viteConfig;
 	},
 };
