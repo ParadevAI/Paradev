@@ -215,6 +215,13 @@ export class LiveSession {
 		return this.options.cwd;
 	}
 
+	hasConfirmedModel(modelId: string): boolean {
+		return (
+			sessionSelections(this.sessionState).modelId === modelId &&
+			(this.options.adapter.hasConfirmedModel?.(modelId) ?? true)
+		);
+	}
+
 	get busy(): boolean {
 		return this.isBusy();
 	}

@@ -625,6 +625,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private speedPickedSinceStart = false;
 	/** The options as the agent last listed them, without a pick it has not answered. */
 	private reportedConfigOptions: SessionConfigOption[] = [];
+	private modelChangeTimedOut = false;
 	/** The agent's toggle for each value of the merged speed option. */
 	private speedToggleIds = new Map<string, string>();
 	private picksBeforeContextReset: ChatSelections | null = null;
@@ -985,6 +986,17 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 	}
 
+	hasConfirmedModel(modelId: string): boolean {
+		return (
+			!this.unavailableStartModel &&
+			!this.modelChangeTimedOut &&
+			this.selectionsInFlight.size === 0 &&
+			this.reportedConfigOptions.find(
+				(option) => selectionCategoryOf(option) === "model",
+			)?.currentValue === modelId
+		);
+	}
+
 	private trackSelection(request: Promise<unknown>): void {
 		const settled = request.then(
 			() => undefined,
@@ -1085,6 +1097,7 @@ export class AcpAdapter implements HarnessAdapter {
 			.then((response) => this.handleConfigOptions(response))
 			.catch((error: Error) => {
 				if (error instanceof AcpTimeoutError) {
+					if (changesModel) this.modelChangeTimedOut = true;
 					this.emitNotice("error", unconfirmedSelectionMessage(error));
 					return;
 				}
@@ -1119,6 +1132,12 @@ export class AcpAdapter implements HarnessAdapter {
 				if (category === "fast" && reported?.currentValue !== value)
 					return false;
 				if (changesModel) {
+					if (
+						listed &&
+						reported?.currentValue &&
+						reported.currentValue !== value
+					)
+						return false;
 					this.unavailableStartModel = undefined;
 					this.modelSetSinceStart = true;
 				}
@@ -2716,6 +2735,7 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 		this.configOptions = this.mergeSpeedToggles(listed);
 		this.reportedConfigOptions = this.configOptions;
+		this.modelChangeTimedOut = false;
 		const mode = this.options.clientApprovalModes
 			? undefined
 			: this.configOptions.find((option) => option.category === "mode");

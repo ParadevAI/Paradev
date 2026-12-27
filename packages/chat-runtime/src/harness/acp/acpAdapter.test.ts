@@ -4470,6 +4470,41 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("does not confirm a model while a selection can still be rejected", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			{
+				configId: "model",
+				name: "Model",
+				type: "select",
+				category: "model",
+				currentValue: "sonnet",
+				options: [
+					{ value: "sonnet", name: "Sonnet" },
+					{ value: "opus", name: "Opus" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		await adapter.startSelections();
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		agent.rejectSelections = true;
+		const pending = adapter.setConfigOption("model", "opus");
+		expect(adapter.hasConfirmedModel("opus")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
+		expect(await pending).toBe(false);
+		await flush();
+		expect(
+			sessionsOf(events).flatMap(
+				(session) =>
+					session.configOptions?.map((option) => option.currentValue) ?? [],
+			),
+		).toContain("opus");
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("tells the caller whether the agent took a setting", async () => {
 		const agent = new FakeAcpAgent();
 		agent.newSessionConfigOptions = [
@@ -4496,6 +4531,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(await adapter.setConfigOption("model", "opus")).toBe(true);
 		agent.holdSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
 		agent.holdSelections = false;
 		agent.rejectSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
@@ -7801,6 +7837,30 @@ describe("AcpAdapter config options", () => {
 			value: "sonnet",
 		});
 
+		await adapter.dispose();
+	});
+
+	it("withholds a prompt when the agent reports a different listed start model", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION];
+		agent.selectionReply = { configOptions: [MODEL_OPTION] };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+		});
+		await flush();
+		await adapter.startSelections();
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) =>
+					event.kind === "turn" &&
+					event.turn.error?.kind === "model_unavailable",
+			),
+		).toBe(true);
 		await adapter.dispose();
 	});
 
