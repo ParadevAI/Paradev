@@ -19,6 +19,41 @@ const hasDocker =
 	(await docker("info")) &&
 	((await docker("image", "inspect", IMAGE)) || (await docker("pull", IMAGE)));
 
+// A cold Docker daemon can take longer than a test hook to start the box.
+// Keep it attached so --rm also cleans up when the test process exits.
+async function startBox() {
+	const box = Bun.spawn(
+		[
+			"docker",
+			"run",
+			"--rm",
+			"-i",
+			"--network",
+			"host",
+			"--workdir",
+			"/agent",
+			"--name",
+			CONTAINER,
+			IMAGE,
+			"sh",
+			"-c",
+			"echo ready && exec cat",
+		],
+		{ stdin: "pipe", stdout: "pipe", stderr: "inherit" },
+	);
+	const reader = box.stdout.getReader();
+	const { done } = await reader.read();
+	reader.releaseLock();
+	if (done)
+		throw new Error(
+			`the box container ${CONTAINER} did not start (exit ${await box.exited})`,
+		);
+	box.unref();
+	return box;
+}
+
+const container = hasDocker ? await startBox() : null;
+
 describe.skipIf(!hasDocker)(
 	"a Docker box runs the box client's scripts",
 	() => {
@@ -29,25 +64,11 @@ describe.skipIf(!hasDocker)(
 			events = await localJobEvents(() => {
 				for (const wake of wakes.splice(0)) wake();
 			});
-			const ran = await docker(
-				"run",
-				"-d",
-				"--rm",
-				"--network",
-				"host",
-				"--workdir",
-				"/agent",
-				"--name",
-				CONTAINER,
-				IMAGE,
-				"sleep",
-				"infinity",
-			);
-			if (!ran) throw new Error(`the box container ${CONTAINER} did not start`);
 		});
 
 		afterAll(async () => {
-			await docker("rm", "-f", CONTAINER);
+			container?.stdin.end();
+			await container?.exited;
 			await events.close();
 		});
 
