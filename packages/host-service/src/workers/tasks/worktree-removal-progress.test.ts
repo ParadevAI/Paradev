@@ -7,6 +7,7 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { opendir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sampleRemoval } from "./worktree-removal-progress";
@@ -48,4 +49,28 @@ test("does not descend into a symlink or probe an old path through it", async ()
 	const sample = await sampleRemoval(root, new Set([join(link, "gone")]));
 	expect(sample.entries).toEqual(new Set([link]));
 	expect(sample.progressed).toBe(false);
+});
+
+test("closes the parent directory before opening a child", async () => {
+	const child = join(root, "child");
+	mkdirSync(child);
+	const file = join(child, "file");
+	writeFileSync(file, "");
+	let open = 0;
+	let peak = 0;
+	async function* trackedEntries(path: string) {
+		open++;
+		peak = Math.max(peak, open);
+		try {
+			yield* await opendir(path);
+		} finally {
+			open--;
+		}
+	}
+	const sample = await sampleRemoval(root, new Set(), async (path) =>
+		trackedEntries(path),
+	);
+	expect(sample.entries.has(file)).toBe(true);
+	expect(peak).toBe(1);
+	expect(open).toBe(0);
 });

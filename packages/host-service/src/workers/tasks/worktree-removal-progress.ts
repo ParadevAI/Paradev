@@ -1,3 +1,4 @@
+import type { Dirent } from "node:fs";
 import { lstat, opendir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
@@ -6,7 +7,11 @@ import { dirname, join } from "node:path";
 // the work below it. No second tree walk or recursive watcher (#6887).
 const SAMPLE_LEAVES = 16;
 
-export async function sampleRemoval(root: string, previous: Set<string>) {
+export async function sampleRemoval(
+	root: string,
+	previous: Set<string>,
+	openDirectory: (path: string) => Promise<AsyncIterable<Dirent>> = opendir,
+) {
 	const entries = new Set<string>();
 	const directories = new Set<string>();
 	let progressed = false;
@@ -16,9 +21,16 @@ export async function sampleRemoval(root: string, previous: Set<string>) {
 		const before = remaining;
 		try {
 			if (!(await lstat(path)).isDirectory()) return;
-			const dir = await opendir(path);
+			const dir = await openDirectory(path);
 			directories.add(path);
+			// Close the iterator before descending. Workers share the host's
+			// file descriptors, so even one deep path can exhaust them.
+			const children: Dirent[] = [];
 			for await (const entry of dir) {
+				children.push(entry);
+				if (children.length === remaining) break;
+			}
+			for (const entry of children) {
 				const child = join(path, entry.name);
 				entries.add(child);
 				if (entry.isDirectory()) await visit(child);
