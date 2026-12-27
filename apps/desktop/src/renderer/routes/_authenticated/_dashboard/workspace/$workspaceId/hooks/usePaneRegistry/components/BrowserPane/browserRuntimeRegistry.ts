@@ -665,6 +665,7 @@ export class BrowserRuntimeRegistryImpl {
 		// Click-through by default; whatever is portalled in opts back into
 		// pointer events itself.
 		const overlay = layer(document.createElement("div"));
+		overlay.dataset.paneKind = "browser";
 		overlay.style.zIndex = "1";
 
 		const entry: RegistryEntry = {

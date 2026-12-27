@@ -1,7 +1,8 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { cleanup, fireEvent, render, renderHook } from "@testing-library/react";
-import { PLATFORM, useHotkeyOverridesStore } from "renderer/hotkeys";
+import { HOTKEYS, PLATFORM, useHotkeyOverridesStore } from "renderer/hotkeys";
 import * as analytics from "renderer/lib/analytics";
+import { browserRuntimeRegistry } from "../usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { useTabShortcut } from "./useTabShortcut";
 
 const originalOverrides = useHotkeyOverridesStore.getState().overrides;
@@ -49,6 +50,38 @@ test("New Terminal records the pane focused before the shortcut moves focus", ()
 			},
 		],
 	]);
+});
+
+test("a shortcut forwarded from the browser records its pane without its ID", () => {
+	using _clock = spyOn(Date, "now").mockReturnValue(
+		Date.parse("2027-01-01T00:00:00Z"),
+	);
+	using track = spyOn(analytics, "track").mockImplementation(() => {});
+	using _focus = spyOn(
+		browserRuntimeRegistry,
+		"getFocusedPaneId",
+	).mockReturnValue("private-pane");
+	renderHook(() => useTabShortcut("NEW_GROUP", () => {}));
+	pressT();
+	expect(track.mock.calls).toEqual([
+		[
+			"workspace_tab_shortcut_used",
+			{ action: "new_terminal", focused_pane: "browser", is_default: true },
+		],
+	]);
+});
+
+test("a reassigned default still counts as the default binding", () => {
+	using _clock = spyOn(Date, "now").mockReturnValue(
+		Date.parse("2027-01-01T00:00:00Z"),
+	);
+	using track = spyOn(analytics, "track").mockImplementation(() => {});
+	useHotkeyOverridesStore
+		.getState()
+		.setOverride("NEW_GROUP", HOTKEYS.NEW_GROUP.key);
+	renderHook(() => useTabShortcut("NEW_GROUP", () => {}));
+	pressT();
+	expect(track.mock.calls[0]?.[1]?.is_default).toBe(true);
 });
 
 test("only the remapped shortcut fires and its keys stay private", () => {
