@@ -2,7 +2,7 @@
 title: "How to Track Claude Code and Codex Usage and Limits in One Place (2026)"
 description: "See Claude Code and Codex limits and token use in one place: what /usage and /status show, Paradev, and ccusage."
 date: 2026-12-07
-lastUpdated: 2026-12-24
+lastUpdated: 2026-12-27
 type: "tutorial"
 competitors:
   - claude-code
@@ -39,6 +39,7 @@ Decide which of two numbers you need, then pick a tool that reads it for both ag
 | Claude Code Usage | Yes, 5-hour and weekly | Last local observation | Claude Code, Codex, Antigravity (Beta) | VS Code extension |
 | lpm | Yes, after you press Enable (Pro and Max) | Yes | Claude Code and Codex, by project, model, and session | Desktop app |
 | PonyMux | Yes | Yes | Not stated in its guide | Desktop app |
+| ccam | Yes, 5-hour and weekly, per account | No, Claude Code only | Tokens per account and prompt | CLI |
 
 ## What do the built-in commands show?
 
@@ -77,6 +78,8 @@ Four tools cover both agents today. They differ in where they run and in how the
 - **[Claude Code Usage](https://github.com/ClaudeCodeUsage/ClaudeCodeUsage)** (MIT, VS Code extension, `GrowthJack.claude-code-usage`). It shows today's tokens in the status bar and a dashboard with quota, cache use, and project trends. For Claude quota it calls Anthropic's OAuth usage endpoint with Claude Code's existing token. For Codex it shows the last allowance reading found in local logs, not a live balance.
 - **[lpm](https://lpm.cx/claude-code-codex-token-usage)** (free, MIT, desktop). macOS, with Windows and Linux builds in beta. It reads token counts from both agents' session files and Codex limits from the same files. For Claude limits you press **Enable**, and lpm wraps the status line in `~/.claude/settings.json` to pick up the 5-hour and weekly readings; that works for Pro and Max logins. Its page says it does not contact Anthropic or OpenAI for these numbers.
 - **[PonyMux](https://ponymux.com/guides/check-claude-code-codex-usage-limits)** (desktop, macOS 14 or later and Windows 10 or later). Its Agent Integrations panel has a usage ring for each connected agent (Claude Code, Codex, Grok Build), one circle per window, refreshed every three minutes while open.
+
+If you only need Claude Code, [ccam](https://ccam.dev/en/) is a free, MIT-licensed account switcher for Linux, macOS, and Windows. `ccam usage` shows the 5-hour and weekly limits of every account it manages. `ccam tokens` counts tokens per account and prompt from the conversations on your computer.
 
 ## Which one should I use?
 
