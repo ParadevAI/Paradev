@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { app } from "electron";
@@ -27,13 +29,35 @@ async function bundleVersion(
 	return [app.getVersion(), process.arch, size, mtimeMs].join(":");
 }
 
-async function hasRuntime(source: string, current: string) {
-	const [bundled, installed] = await Promise.all([
-		fs.readdir(dirname(source), { recursive: true }),
-		fs.readdir(current, { recursive: true }),
-	]);
-	const files = new Set(installed);
-	return bundled.every((file) => files.has(file));
+async function fileDigest(path: string) {
+	const hash = createHash("sha256");
+	for await (const chunk of createReadStream(path)) hash.update(chunk);
+	return hash.digest("hex");
+}
+
+async function hasRuntime(
+	source: string,
+	current: string,
+	verifyContents: boolean,
+) {
+	const bundle = dirname(source);
+	for (const name of await fs.readdir(bundle, { recursive: true })) {
+		const from = join(bundle, name);
+		const to = join(current, name);
+		const [expected, actual] = await Promise.all([
+			fs.stat(from),
+			fs.lstat(to).catch(missing),
+		]);
+		if (!actual) return false;
+		if (expected.isDirectory()) {
+			if (!actual.isDirectory()) return false;
+			continue;
+		}
+		if (!actual.isFile() || actual.size !== expected.size) return false;
+		if (verifyContents && (await fileDigest(from)) !== (await fileDigest(to)))
+			return false;
+	}
+	return true;
 }
 
 async function canPrune(dir: string) {
@@ -49,10 +73,10 @@ async function canPrune(dir: string) {
 }
 
 async function pruneBuilds(root: string, tool: Tool, signal: AbortSignal) {
-	const current = await fs.readlink(join(root, "current"));
-	if (!BUILD_NAME.test(current)) return;
+	const current = await fs.readlink(join(root, "current")).catch(missing);
+	if (current && !BUILD_NAME.test(current)) return;
 	const keep =
-		tool === "pdev"
+		tool === "pdev" && current
 			? await fs.readFile(join(root, current, ".previous"), "utf8")
 			: null;
 	for (const name of await fs.readdir(root)) {
@@ -79,11 +103,14 @@ export async function persistAppImageTool(
 		retries: { retries: 25, minTimeout: 25, maxTimeout: 250 },
 		onCompromised: (error) => controller.abort(error),
 	});
-	try {
-		await installLocked(root, tool, source, controller.signal);
-		await pruneBuilds(root, tool, controller.signal).catch((error) =>
+	const sweep = () =>
+		pruneBuilds(root, tool, controller.signal).catch((error) =>
 			console.warn("[bundled-cli] Failed to remove old builds:", error),
 		);
+	try {
+		await sweep();
+		const changed = await installLocked(root, tool, source, controller.signal);
+		if (changed) await sweep();
 		return join(root, "current", tool);
 	} finally {
 		await release().catch((error) =>
@@ -103,51 +130,70 @@ async function installLocked(
 	if (!input.isFile())
 		throw new Error(`Expected a bundled executable at ${source}`);
 	const version = await bundleVersion(tool, source, input.size, input.mtimeMs);
-	const target = await fs.readlink(current).catch(missing);
-	const active = target && BUILD_NAME.test(target) ? join(root, target) : null;
-	const sameRelease =
-		active &&
-		(await fs.readFile(join(active, ".version"), "utf8").catch(missing)) ===
-			version;
-	if (active && sameRelease) {
-		const installed = await fs.lstat(join(active, tool)).catch(missing);
+	async function buildState(dir: string | null, verifyContents = false) {
+		if (!dir) return "other";
+		const marker = await fs
+			.readFile(join(dir, ".version"), "utf8")
+			.catch(missing);
+		if (marker !== version) return "other";
+		const installed = await fs.lstat(join(dir, tool)).catch(missing);
 		if (
-			installed?.isFile() &&
-			installed.size === input.size &&
-			(installed.mode & 0o100) !== 0 &&
-			(tool !== "pdev" || (await hasRuntime(source, active)))
+			!installed?.isFile() ||
+			installed.size !== input.size ||
+			(installed.mode & 0o100) === 0 ||
+			(tool === "pdev" && !(await hasRuntime(source, dir, verifyContents)))
 		) {
-			return;
+			return "damaged";
 		}
+		return "ready";
 	}
 
-	const next = await fs.mkdtemp(join(root, "build-"));
+	const target = await fs.readlink(current).catch(missing);
+	const active = target && BUILD_NAME.test(target) ? join(root, target) : null;
+	const state = await buildState(active);
+	if (state === "ready") return false;
+
+	const saved =
+		tool === "pdev" && active
+			? await fs.readFile(join(active, ".previous"), "utf8").catch(missing)
+			: null;
+	const retained = saved && BUILD_NAME.test(saved) ? join(root, saved) : null;
+	// A running agent can still resolve assets through the original path on rollback.
+	const reuse =
+		state === "other" &&
+		retained &&
+		(await buildState(retained, true)) === "ready";
+	const next = reuse ? retained : await fs.mkdtemp(join(root, "build-"));
 	try {
+		if (!reuse) {
+			if (tool === "pdev") {
+				await fs.cp(dirname(source), next, {
+					recursive: true,
+					dereference: true,
+				});
+			} else {
+				await fs.copyFile(source, join(next, tool));
+			}
+			await fs.chmod(join(next, tool), 0o755);
+			await fs.writeFile(join(next, ".version"), version);
+		}
+		signal.throwIfAborted();
 		if (tool === "pdev") {
-			await fs.cp(dirname(source), next, {
-				recursive: true,
-				dereference: true,
-			});
 			// A repair must keep the older release a running agent may still use.
-			const previous =
-				active && sameRelease
-					? await fs.readFile(join(active, ".previous"), "utf8").catch(missing)
-					: target;
+			const previous = state === "damaged" ? saved : target;
 			await fs.writeFile(
 				join(next, ".previous"),
 				previous && BUILD_NAME.test(previous) ? previous : "",
 			);
-		} else {
-			await fs.copyFile(source, join(next, tool));
 		}
-		await fs.chmod(join(next, tool), 0o755);
-		await fs.writeFile(join(next, ".version"), version);
 		const link = join(next, ".current");
+		if (reuse) await fs.unlink(link).catch(missing);
 		await fs.symlink(basename(next), link);
 		signal.throwIfAborted();
 		await fs.rename(link, current);
+		return true;
 	} catch (error) {
-		await fs.rm(next, { recursive: true, force: true });
+		if (!reuse) await fs.rm(next, { recursive: true, force: true });
 		throw error;
 	}
 }

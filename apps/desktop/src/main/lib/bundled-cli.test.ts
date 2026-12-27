@@ -173,6 +173,48 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		).toBe("v1");
 	});
 
+	it("reactivates the original pdev paths when switching between releases", async () => {
+		await installPdev();
+		const first = realpathSync(installedDir("pdev"));
+		utimesSync(first, 1, 1);
+		writePdevRelease("v2");
+		await installPdev();
+		const second = realpathSync(installedDir("pdev"));
+		utimesSync(second, 1, 1);
+
+		writePdevRelease("v1");
+		await installPdev();
+		expect(realpathSync(installedDir("pdev"))).toBe(first);
+		expect(run("pdev")).toBe("v1");
+		writePdevRelease("v2");
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(realpathSync(installedDir("pdev"))).toBe(second);
+		expect(run("pdev")).toBe("v2");
+		expect(execFileSync(path.join(first, "pdev"), { encoding: "utf8" })).toBe(
+			"v1",
+		);
+	});
+
+	it("rebuilds a damaged retained pdev release before rolling back", async () => {
+		await installPdev();
+		const first = realpathSync(installedDir("pdev"));
+		writePdevRelease("v2");
+		await installPdev();
+		const second = realpathSync(installedDir("pdev"));
+		writeFileSync(path.join(first, "pdev-runtime", "version"), "xx");
+		utimesSync(second, 1, 1);
+
+		writePdevRelease("v1");
+		await installPdev();
+		rmSync(mount, { recursive: true });
+		expect(realpathSync(installedDir("pdev"))).not.toBe(first);
+		expect(run("pdev")).toBe("v1");
+		expect(execFileSync(path.join(second, "pdev"), { encoding: "utf8" })).toBe(
+			"v2",
+		);
+	});
+
 	it("retains both releases when two desktop profiles update pdev together", async () => {
 		await installPdev();
 		writePdevRelease("v2");
@@ -245,6 +287,18 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		await installPdev();
 		expect(realpathSync(installedDir("pdev"))).toBe(active);
 		expect(existsSync(staging)).toBe(false);
+	});
+
+	it("clears old abandoned copies before staging an update, even if the copy fails", async () => {
+		await installPdev();
+		const stale = path.join(path.dirname(installedDir("pdev")), "build-old001");
+		mkdirSync(stale);
+		utimesSync(stale, 1, 1);
+		writePdevRelease("v2");
+		symlinkSync("missing", path.join(mount, "pdev", "broken-asset"));
+		await expect(installPdev()).rejects.toThrow();
+		expect(existsSync(stale)).toBe(false);
+		expect(run("pdev")).toBe("v1");
 	});
 
 	it("leaves a working pdev launcher in place on a source access error", async () => {
