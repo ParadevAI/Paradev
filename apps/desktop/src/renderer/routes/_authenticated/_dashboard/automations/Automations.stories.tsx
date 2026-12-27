@@ -98,6 +98,17 @@ export const LoadFailed: Story = {
 	},
 };
 
+export const RetryPrompt: Story = {
+	args: { failed: "automation.getPrompt" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findByRole("button", { name: "Save" });
+	},
+};
+
 export const NotFound: Story = {
 	args: { path: "/automations/deleted" },
 	play: async ({ canvasElement }) => {

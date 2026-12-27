@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
+import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -179,7 +180,10 @@ function AutomationDetailPage() {
 	if (!automation) {
 		// A deleted automation is a NOT_FOUND from the server; anything else is a
 		// failed read and must not be reported as a missing automation.
-		const loadError = automationQuery.error ?? promptQuery.error;
+		const loadError =
+			(!automationQuery.data && automationQuery.error) ||
+			(!promptQuery.data && promptQuery.error) ||
+			null;
 		// A member looking at the wrong active organization, not a missing row —
 		// the server resolves that case to FORBIDDEN and names the organization.
 		const elsewhere =
@@ -196,7 +200,7 @@ function AutomationDetailPage() {
 		return (
 			<div className="flex h-full w-full flex-col overflow-hidden">
 				<AutomationBreadcrumbBar />
-				{automationQuery.isPending || promptQuery.isPending ? (
+				{!loadError && (automationQuery.isPending || promptQuery.isPending) ? (
 					<AutomationDetailSkeleton />
 				) : elsewhere ? (
 					<WrongOrganizationNotice
@@ -208,7 +212,21 @@ function AutomationDetailPage() {
 				) : (
 					<div className="flex flex-1 items-center justify-center text-sm text-muted-foreground select-text cursor-text">
 						{loadError && !isMissing ? (
-							<Trans>Couldn't load automation: {loadError.message}</Trans>
+							<div className="flex flex-col items-center gap-3 px-6 text-center">
+								<Trans>Couldn't load automation: {loadError.message}</Trans>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => {
+										if (!automationQuery.data && automationQuery.isError)
+											void automationQuery.refetch();
+										if (!promptQuery.data && promptQuery.isError)
+											void promptQuery.refetch();
+									}}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
 						) : (
 							<Trans>Automation not found.</Trans>
 						)}
