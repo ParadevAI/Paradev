@@ -2,22 +2,17 @@
 
 import { Trans } from "@lingui/react/macro";
 import { ArrowUpRight, Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
+import { startPlayback } from "./utils/startPlayback";
 
 export function CustomerVideo() {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const [started, setStarted] = useState(false);
 
-	async function play() {
+	async function play(event: MouseEvent<HTMLButtonElement>) {
 		const video = videoRef.current;
 		if (!video) return;
-		setStarted(true);
-		try {
-			await video.play();
-			video.focus({ preventScroll: true });
-		} catch {
-			setStarted(false);
-		}
+		setStarted(await startPlayback(video, event.currentTarget));
 	}
 
 	return (
@@ -37,6 +32,8 @@ export function CustomerVideo() {
 						src="/team/customers.mp4"
 						poster="/team/customers.jpg"
 						controls={started}
+						tabIndex={started ? 0 : -1}
+						onError={() => setStarted(false)}
 						playsInline
 						preload="none"
 					>
