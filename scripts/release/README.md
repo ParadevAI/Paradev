@@ -90,6 +90,10 @@ standalone CLI — no manual CLI step.
    feed with `gh release delete cli-latest --yes --cleanup-tag`. Verify the
    old rolling updater fails before swapping files. Never rerun a workflow
    that recreates that feed. Explicit old-to-old pins remain unsafe.
+3. The first publication skips Homebrew because SSH setup needs the new
+   public installer. Once it is live, run
+   `gh workflow run bump-homebrew.yml --ref main -f tag=cli-v<version>`
+   for the version currently in the managed feed and check both formulae.
 
 The App Store review host runs its own copy of `/opt/review-host/update.sh`.
 Its timer follows desktop releases and skips CLI-only hotfixes. Before
