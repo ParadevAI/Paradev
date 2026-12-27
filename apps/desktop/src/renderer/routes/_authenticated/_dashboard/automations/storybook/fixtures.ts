@@ -224,6 +224,7 @@ const runs = [
 	status,
 	createdAt: new Date(now.getTime() - 7200000 - i * 86400000),
 	canRetry: status !== "dispatched",
+	hasPayload: i === 0,
 	triggerKind: "schedule",
 	error:
 		status === "dispatched"
@@ -259,6 +260,7 @@ export const answers = {
 			nextCursor: null,
 		}),
 	),
+	"automation.runPayload": () => ({ payload: { event: "release.created" } }),
 	"automation.latestRuns": () => runs.slice(0, 2),
 	"automation.orgRunStats": () => ({
 		succeeded: 28,
