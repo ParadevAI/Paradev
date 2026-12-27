@@ -25,7 +25,7 @@ export async function consentResources(
 	params: Record<string, string | string[] | undefined>,
 	secret: string,
 ) {
-	if (params.paradev_resource_binding !== "1" || !params.resource) return [];
+	if (!params.resource) return [];
 	const signedNames = new Set([params.ba_param ?? []].flat());
 	const query = new URLSearchParams();
 	for (const [name, value] of Object.entries(params)) {
@@ -33,6 +33,7 @@ export async function consentResources(
 			continue;
 		for (const item of [value ?? []].flat()) query.append(name, item);
 	}
+	if (query.get("paradev_resource_binding") !== "1") return [];
 	if (!(await verifyOAuthQueryParams(query.toString(), secret))) return [];
 	return [...new Set(query.getAll("resource"))];
 }
