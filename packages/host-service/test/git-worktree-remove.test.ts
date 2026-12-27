@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { existsSync, lstatSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-	createGitFixture,
-	type GitFixture,
-} from "../../../test/helpers/git-fixture";
-import { gitWorktreeRemoveTask } from "./git";
+import { gitWorktreeRemoveTask } from "../src/workers/tasks/git";
+import { createGitFixture, type GitFixture } from "./helpers/git-fixture";
 
 let repo: GitFixture;
 let worktreePath: string;
