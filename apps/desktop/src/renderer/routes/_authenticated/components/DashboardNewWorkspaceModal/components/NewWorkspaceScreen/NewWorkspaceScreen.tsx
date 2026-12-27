@@ -104,6 +104,7 @@ import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
+import { useCloudAccessRetry } from "./hooks/useCloudAccessRetry";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -399,49 +400,72 @@ export function NewWorkspaceScreen({
 		selectedProject?.githubOwner && selectedProject.githubRepoName
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
-	const retryCloudAccess = useCallback(() => {
-		void currentPlan.retry();
-		void environmentsQuery.refetch();
-		toast.error(
-			t({
-				message:
-					"Could not check your plan. Check your connection and try again.",
-			}),
-		);
-	}, [currentPlan.retry, environmentsQuery.refetch, t]);
+	const {
+		pending: retryingCloud,
+		retry: retryCloudAccess,
+		cancel: cancelCloudRetry,
+	} = useCloudAccessRetry({
+		organizationId: isOpen ? activeOrganizationId : null,
+		check: async () => {
+			const [environments] = await Promise.all([
+				environmentsQuery.refetch(),
+				currentPlan.retry(),
+			]);
+			return environments.isSuccess;
+		},
+		onFailure: () =>
+			toast.error(
+				t({
+					message:
+						"Could not check your plan. Check your connection and try again.",
+				}),
+			),
+	});
+	const chooseCloud = useCallback(() => {
+		if (
+			!isCloudHost &&
+			!draft.selectedProjectId &&
+			projectId &&
+			projectRepositoryFullName
+		) {
+			selectProject(projectId, projectRepositoryFullName);
+		}
+		setLastHostId(CLOUD_HOST_ID);
+	}, [
+		isCloudHost,
+		draft.selectedProjectId,
+		projectId,
+		projectRepositoryFullName,
+		selectProject,
+		setLastHostId,
+	]);
 	const saveHost = useCallback(
 		(next: string | null) => {
-			if (next === CLOUD_HOST_ID) {
-				if (
-					!selectCloud(cloudAccess, {
-						onRetry: retryCloudAccess,
-						onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
-					})
-				)
-					return;
-				if (
-					!isCloudHost &&
-					!draft.selectedProjectId &&
-					projectId &&
-					projectRepositoryFullName
-				) {
-					selectProject(projectId, projectRepositoryFullName);
-				}
-			} else {
+			cancelCloudRetry();
+			if (next !== CLOUD_HOST_ID) {
 				dropFirstTask();
+				setLastHostId(next);
+				return;
 			}
-			setLastHostId(next);
+			if (
+				selectCloud(cloudAccess, {
+					onRetry: () =>
+						void retryCloudAccess(
+							preSelectedHostId === CLOUD_HOST_ID ? undefined : chooseCloud,
+						),
+					onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
+				})
+			)
+				chooseCloud();
 		},
 		[
-			setLastHostId,
-			isCloudHost,
-			draft.selectedProjectId,
-			projectId,
-			projectRepositoryFullName,
-			selectProject,
+			cancelCloudRetry,
 			dropFirstTask,
+			setLastHostId,
 			cloudAccess,
+			chooseCloud,
 			retryCloudAccess,
+			preSelectedHostId,
 		],
 	);
 	const clearHostIntent = useCallback(() => {
@@ -1036,7 +1060,7 @@ export function NewWorkspaceScreen({
 	const isStarting = isCreating || isCreatingProjectEnvironment;
 	const handleSubmit = useCallback(
 		({ fromOnboarding = firstTaskFromOnboarding && isCloudHost } = {}) => {
-			if (isStarting) return;
+			if (isStarting || retryingCloud) return;
 			if (needsSetup) {
 				handleGoToSetup();
 				return;
@@ -1044,7 +1068,7 @@ export function NewWorkspaceScreen({
 			if (isCloudHost) {
 				if (cloudBlocked) {
 					if (cloudLocked) paywall(GATED_FEATURES.CLOUD_WORKSPACES);
-					else retryCloudAccess();
+					else void retryCloudAccess();
 					return;
 				}
 				const next =
@@ -1095,6 +1119,7 @@ export function NewWorkspaceScreen({
 			isCloudHost,
 			cloudBlocked,
 			cloudLocked,
+			retryingCloud,
 			retryCloudAccess,
 			onboarding.check,
 			onboarding.isWaiting,
@@ -1217,7 +1242,7 @@ export function NewWorkspaceScreen({
 		<DevicePicker
 			hostId={hostId}
 			onSelectHostId={handleSelectHostId}
-			workspaceCloudAccess={cloudAccess}
+			workspaceCloudAccess={retryingCloud ? "checking" : cloudAccess}
 			disabled={isStarting}
 		/>
 	);
@@ -1459,7 +1484,7 @@ export function NewWorkspaceScreen({
 				return false;
 			}}
 			mentionProviders={mentionProviders}
-			pending={isStarting}
+			pending={isStarting || retryingCloud}
 			placeholder={
 				isNewPage ? t({ message: "Do anything in Paradev" }) : promptPlaceholder
 			}
