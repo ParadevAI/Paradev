@@ -332,3 +332,15 @@ export const SelectOnAutomaticHost: Story = {
 		);
 	},
 };
+
+export const PinnedModelContinuation: Story = {
+	args: { path: "/automations/docs" },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", { name: "Continue" }),
+		);
+		await within(document.body).findByText(
+			"Only a live chat using the selected model can continue",
+		);
+	},
+};

@@ -14985,6 +14985,9 @@ msgstr "Hanya admin {organizationName} yang dapat mengundang orang baru"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Hanya pemilik Dev yang dapat membaca apa yang diingatnya."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Hanya obrolan aktif yang menggunakan model terpilih yang dapat dilanjutkan"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Hanya pemilik organisasi yang bisa mengubah paket."
 

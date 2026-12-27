@@ -14985,6 +14985,9 @@ msgstr "只有 {organizationName} 的管理员可以邀请新成员"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "只有 Dev 的所有者能读取它记住的内容。"
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "只能继续使用所选模型且仍在运行的聊天"
+
 msgid "Only an organization owner can change the plan."
 msgstr "只有组织所有者才能更改方案。"
 

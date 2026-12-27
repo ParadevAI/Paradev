@@ -58,7 +58,9 @@ export default command({
 			"Host the target project/workspace lives on, or `cloud` for --cloud (default: this machine)",
 		),
 		local: boolean().desc("Run the automation on this machine (the default)"),
-		model: string().desc("Model id for the selected agent"),
+		model: string().desc(
+			"Model id for the selected agent. With --continue-session, only a live chat using this model can continue.",
+		),
 		agent: string()
 			.default("claude")
 			.desc("Host agent instance id or presetId (claude, codex, ...)."),

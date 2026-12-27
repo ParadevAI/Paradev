@@ -14985,6 +14985,9 @@ msgstr "新しいユーザーを招待できるのは{organizationName}の管理
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Dev が覚えていることを読めるのは、その Dev のオーナーだけです。"
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "選択したモデルを使用中のアクティブなチャットのみ続行できます"
+
 msgid "Only an organization owner can change the plan."
 msgstr "プランを変更できるのは組織のオーナーのみです。"
 

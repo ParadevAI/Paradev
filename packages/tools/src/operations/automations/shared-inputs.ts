@@ -8,5 +8,5 @@ export const automationModelInput = z
 	.refine(isWellFormedOptionId, "Invalid model id")
 	.nullish()
 	.describe(
-		"Model id for the selected agent. Null uses the agent default. Changing the agent clears the previous model unless you supply a new one.",
+		"Model id for the selected agent. Null uses the agent default. Changing the agent clears the previous model unless you supply a new one. With a model selected, only a live chat using that model can continue.",
 	);

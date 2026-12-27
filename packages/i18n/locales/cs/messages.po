@@ -14985,6 +14985,9 @@ msgstr "Nové lidi mohou zvát jen správci {organizationName}"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Co si Dev pamatuje, může číst jen jeho vlastník."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Pokračovat může pouze aktivní chat, který používá vybraný model"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Tarif může změnit jen vlastník organizace."
 

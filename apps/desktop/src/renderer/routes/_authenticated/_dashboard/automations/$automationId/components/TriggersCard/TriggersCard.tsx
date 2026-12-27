@@ -31,6 +31,7 @@ export type AutomationUpdatePatch = Partial<
 type AutomationDetail = RouterOutputs["automation"]["get"];
 
 export interface ScopeDraft {
+	model: string | null;
 	v2ProjectId: string | null;
 	targetHostId: string | null;
 	v2WorkspaceId: string | null;
@@ -203,6 +204,7 @@ export function TriggersCard({
 						<>
 							<span>and</span>
 							<SessionModePicker
+								modelPinned={!!scope.model}
 								className={SCOPE_CHIP}
 								continueAgentSession={scope.continueAgentSession}
 								disabled={readOnly}

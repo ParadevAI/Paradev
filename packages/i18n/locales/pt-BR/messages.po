@@ -14985,6 +14985,9 @@ msgstr "Somente administradores de {organizationName} podem convidar novas pesso
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Só o dono de um Dev pode ler o que ele lembra."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Só é possível continuar um chat ativo que use o modelo selecionado"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Só um proprietário da organização pode mudar o plano."
 

@@ -14985,6 +14985,9 @@ msgstr "Приглашать новых людей могут только ад�
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Только владелец Dev может читать то, что он помнит."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Можно продолжить только активный чат с выбранной моделью"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Менять тариф может только владелец организации."
 

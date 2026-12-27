@@ -29,7 +29,9 @@ export default command({
 		timezone: string().desc("New IANA timezone"),
 		dtstart: string().desc("New ISO 8601 start anchor"),
 		clearModel: boolean().desc("Use the agent default model"),
-		model: string().desc("Model id for the selected agent"),
+		model: string().desc(
+			"Model id for the selected agent. With --continue-session, only a live chat using this model can continue.",
+		),
 		agent: string().desc(
 			"New host agent instance id or presetId (e.g. claude, codex, superset).",
 		),

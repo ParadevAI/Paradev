@@ -390,6 +390,7 @@ export function AutomationBody({
 									hostId={hostId}
 									readOnly={readOnly || saving}
 									scope={{
+										model: draft.model,
 										v2ProjectId: draft.v2ProjectId,
 										targetHostId: draft.targetHostId,
 										v2WorkspaceId: draft.v2WorkspaceId,
