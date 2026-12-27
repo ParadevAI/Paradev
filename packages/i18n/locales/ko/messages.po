@@ -24435,6 +24435,9 @@ msgstr "GitHub에서 보기"
 msgid "VIEW ON GITHUB"
 msgstr "GITHUB에서 보기"
 
+msgid "View on X"
+msgstr "X에서 보기"
+
 msgid "View open roles"
 msgstr "채용 중인 직무 보기"
 
@@ -24599,6 +24602,9 @@ msgstr "디자인 리뷰가 댓글에서 새 버전으로 이어지는 과정을
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "YouTube에서 Paradev 자동화 영상 보기"
 
+msgid "Watch video"
+msgstr "동영상 보기"
+
 msgid "Wayfinding and disclosure"
 msgstr "길 찾기와 정보 펼침"
 
@@ -24631,6 +24637,9 @@ msgstr "코딩 에이전트 군단을 운영할 수 있도록 {amount} 규모의
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "{submittedEmail}으로 다운로드 링크를 보냈습니다."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Paradev의 이름이 Superset이던 시절에 Adam, Browser Use, Courier, Trainloop, Wordware 팀과 이야기를 나눴습니다."
 
 msgid "We'll be in touch shortly."
 msgstr "곧 연락드리겠습니다."
@@ -24806,6 +24815,9 @@ msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 �
 
 msgid "What it keeps"
 msgstr "기억하는 것"
+
+msgid "What our customers say"
+msgstr "고객 이야기"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "2026년 10월까지 Superset이라는 이름이었던 Paradev에 대한 사용자들의 이야기입니다."
