@@ -285,6 +285,66 @@ export const PromptHistory: Story = {
 	},
 };
 
+export const PromptPreviewLoading: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		const list = apiTrpcClient.automation.versions.list;
+		const listQuery = list.query;
+		list.query = async (input) => {
+			const [latest] = await listQuery(input);
+			return [
+				latest,
+				{
+					...latest,
+					id: "previous",
+					authorName: "Alex Chen",
+					updatedAt: new Date("2026-12-02T13:00:00Z"),
+				},
+			];
+		};
+		content.query = (input) =>
+			input.versionId === "previous" ? new Promise(() => {}) : query(input);
+		return () => {
+			list.query = listQuery;
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		await waitFor(() =>
+			expect(sheet.getByRole("button", { name: "Restore" })).toBeEnabled(),
+		);
+		await userEvent.click(sheet.getByRole("button", { name: /Alex Chen/ }));
+		await sheet.findByRole("status");
+		await expect(sheet.getByRole("button", { name: "Restore" })).toBeDisabled();
+	},
+};
+
+export const PromptPreviewRetry: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		content.query = async () => {
+			content.query = query;
+			throw new Error("Connection lost");
+		};
+		return () => {
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		const retry = await sheet.findByRole("button", { name: "Try again" });
+		const restore = sheet.getByRole("button", { name: "Restore" });
+		await expect(restore).toBeDisabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(restore).toBeEnabled());
+	},
+};
+
 export const AddTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
