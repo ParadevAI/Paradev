@@ -3,8 +3,11 @@ import { CLI_OAUTH_CLIENT_IDS } from "@superset/shared/constants";
 import { oauthResource } from "@superset/shared/oauth-resource";
 import { acceptedAudiences } from "@superset/shared/verify-jwt";
 
-export function oauthResources(apiUrl: string, adminMcpUrl?: string) {
+export function oauthClientOptions(apiUrl: string, adminMcpUrl?: string) {
 	return {
+		allowDynamicClientRegistration: true,
+		allowUnauthenticatedClientRegistration: true,
+		clientRegistrationDefaultApplicationType: "infer" as const,
 		resources: [
 			...acceptedAudiences(apiUrl),
 			...(adminMcpUrl ? [adminMcpUrl] : []),

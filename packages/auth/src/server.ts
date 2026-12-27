@@ -61,7 +61,7 @@ import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
-import { consentResources, oauthResources } from "./lib/oauth-resources";
+import { consentResources, oauthClientOptions } from "./lib/oauth-resources";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
@@ -474,10 +474,8 @@ export const auth = betterAuth({
 		oauthProvider({
 			loginPage: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 			consentPage: `${env.NEXT_PUBLIC_WEB_URL}/oauth/consent`,
-			allowDynamicClientRegistration: true,
-			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
-			...oauthResources(env.NEXT_PUBLIC_API_URL, adminMcpUrl),
+			...oauthClientOptions(env.NEXT_PUBLIC_API_URL, adminMcpUrl),
 			silenceWarnings: {
 				oauthAuthServerConfig: true,
 				openidConfig: true,

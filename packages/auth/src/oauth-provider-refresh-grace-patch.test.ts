@@ -8,7 +8,7 @@ import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { bearer, jwt } from "better-auth/plugins";
 import { z } from "zod";
-import { consentResources, oauthResources } from "./lib/oauth-resources";
+import { consentResources, oauthClientOptions } from "./lib/oauth-resources";
 
 // Guards the bun patch on @better-auth/oauth-provider (patches/README.md).
 // patchedDependencies is keyed to an exact version, so a bump silently drops
@@ -40,7 +40,7 @@ async function setup(clientId = CLIENT_ID) {
 			oauthProvider({
 				loginPage: `${API_URL}/sign-in`,
 				consentPage: `${API_URL}/consent`,
-				...oauthResources(API_URL, ADMIN_URL),
+				...oauthClientOptions(API_URL, ADMIN_URL),
 				silenceWarnings: { oauthAuthServerConfig: true, openidConfig: true },
 			}),
 		],
@@ -167,6 +167,7 @@ async function setup(clientId = CLIENT_ID) {
 		}
 	};
 	return {
+		auth,
 		authorize,
 		seedRefreshToken,
 		refresh,
@@ -175,6 +176,29 @@ async function setup(clientId = CLIENT_ID) {
 		warnings,
 	};
 }
+
+test("a loopback MCP registration can omit the application type", async () => {
+	const { auth } = await setup();
+	const register = (applicationType?: string) =>
+		auth.handler(
+			new Request(`${API_URL}/api/auth/oauth2/register`, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					client_name: "Local MCP",
+					redirect_uris: ["http://127.0.0.1:54321/flow"],
+					grant_types: ["authorization_code", "refresh_token"],
+					token_endpoint_auth_method: "none",
+					application_type: applicationType,
+				}),
+			}),
+		);
+	const inferred = await register();
+	expect(inferred.status).toBe(201);
+	expect(await inferred.json()).toMatchObject({ application_type: "native" });
+	const web = await register("web");
+	expect(await web.json()).toMatchObject({ error: "invalid_redirect_uri" });
+});
 
 describe("OAuth resource binding", () => {
 	async function refreshToken(response: Response) {
