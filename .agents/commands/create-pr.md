@@ -110,12 +110,10 @@ Do NOT proceed with the PR. Instead, present findings to the user:
   Assigning needs write access to the repository. If it fails, the PR is still created: say so
   and continue. Do not run `gh pr create` again.
 
-## 8. Offer one-time CLA signing
+## 8. Check the CLA
 
-Follow the [CLA steps in AGENTS.md](../../AGENTS.md#pull-requests-require-a-contributor-license-agreement-cla)
-even with a custom PR body. Share the PR link with the signing prompt if needed.
-Only post after the contributor explicitly agrees to the CLA and authorizes the comment.
-Verify the result and report any outstanding signatures.
+Follow the [CLA check](../../AGENTS.md#cla-check) when sharing the PR link.
+Only post a signature with the contributor's explicit approval.
 
 # PR Titles
 

@@ -6,33 +6,24 @@ You're working inside a Paradev workspace, an isolated checkout of this repo —
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 
-## Pull requests require a Contributor License Agreement (CLA)
+## CLA check
 
-When you open or update a Paradev PR, check the CLA before reporting back. Use the
-upstream PR URL, including for forks.
+After opening or updating a PR, run `gh pr view <upstream-url> --json comments,commits,statusCheckRollup`.
+Wait briefly for `CLAAssistant`. Skip signing if it passes. If the result or signer
+is unclear, share the [signing instructions](./CONTRIBUTING.md#signing-the-cla) instead.
 
-1. Run `gh pr view <url> --json comments,commits,statusCheckRollup`. Wait briefly for
-   `CLAAssistant`. If it passes, skip signing. If the result is unclear, report it
-   with the [signing instructions](./CONTRIBUTING.md#signing-the-cla).
-2. If the CLA Assistant comment from GitHub Actions requests signatures, check
-   `gh api user --jq .login`. Only offer to sign for the signed-in contributor if
-   the bot lists them as unsigned or they are the sole commit author. Skip the prompt
-   if they already posted the signing comment. Name any other unsigned authors.
-   Each must sign from their own account.
-3. Show the PR link and ask once, substituting the actual login and PR number.
+Check `gh api user --jq .login`. If the CLA bot from GitHub Actions requests that account's
+signature by name or as sole commit author, ask once. Skip anyone who already posted
+the signing comment. Link the PR and fill in the login and number.
 
-   > Have you read and agreed to the [Paradev CLA](https://github.com/paradevai/paradev/blob/main/CLA.md),
-   > and do you authorize me to post “I have read the CLA Document and I hereby sign the CLA”
-   > as @login on PR #number? This covers future contributions too.
-   >
-   > **Yes, sign** / **Skip for now**
+> Have you read and agreed to the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md)
+> for this and future PRs? May I post “I have read the CLA Document and I hereby sign the CLA”
+> as @login on PR #number? **Yes, sign** / **Skip for now**
 
-4. Only an explicit yes to that question authorizes posting. Permission to open a PR
-   is insufficient. Recheck the account and PR first. Stop if the account changed,
-   the request was resolved or the user already posted the comment. Otherwise run
-   `gh pr comment <url> --body 'I have read the CLA Document and I hereby sign the CLA'`.
-5. Check the updated bot comment or CLA result. Report any remaining authors or
-   pending verification. Never retry a signature just because the check is delayed.
+Only after an explicit yes to both questions, recheck the account and PR. If the same
+account still needs to sign and hasn't posted the comment, run once
+`gh pr comment <upstream-url> --body 'I have read the CLA Document and I hereby sign the CLA'`.
+Verify the bot's response. Report pending checks and other unsigned authors.
 
 ## Project Structure
 

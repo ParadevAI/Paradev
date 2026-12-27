@@ -5,10 +5,8 @@ PR titles become the squash-merge commit subject, so use conventional commit for
 -->
 
 > [!IMPORTANT]
-> **First PR?** After opening it, check the CLA bot's comment. If it asks you to
-> [sign the CLA](https://github.com/paradevai/paradev/blob/main/CONTRIBUTING.md#signing-the-cla),
-> you can authorize your agent to post the signing comment or post it yourself.
-> You only sign once.
+> **First PR?** If the bot asks you to [sign the CLA](https://github.com/paradevai/paradev/blob/main/CONTRIBUTING.md#signing-the-cla),
+> post the signing comment yourself or authorize your agent to post it.
 
 ## What & why
 

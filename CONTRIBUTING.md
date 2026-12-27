@@ -37,21 +37,19 @@ See [**DEVELOPMENT.md**](./DEVELOPMENT.md) for the full guide.
    bun run check:i18n  # Only if you touched user-facing strings; commit the catalogs it regenerates.
    ```
 3. [Open a PR from your fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) and fill in the template. Check **"Allow edits from maintainers"** so we can touch up your branch. It speeds up review a lot.
-4. Check the CLA bot's comment. Each commit author marked as unsigned must [sign the CLA](#signing-the-cla) before we can merge.
+4. If the bot asks you to [sign the CLA](#signing-the-cla), do so before merge.
 
 ### Signing the CLA
 
-Read the [Contributor License Agreement (CLA)](./CLA.md). You sign once for all future PRs and keep the copyright in your work.
+Read the [Contributor License Agreement](./CLA.md). You sign once for all PRs and keep your copyright.
 
-**Using an agent?** If the bot asks you to sign and you agree, confirm the GitHub account and PR in your agent's prompt. Authorize it to post the signing comment for you. Opening a PR alone doesn't sign the CLA.
-
-**Signing manually?** If you agree, post this exact text as a separate comment on the PR from your own GitHub account.
+If you agree, confirm the account and PR in your agent's prompt to authorize this comment, or post it yourself from your GitHub account.
 
 ```text
 I have read the CLA Document and I hereby sign the CLA
 ```
 
-Text in the PR description doesn't count. If the bot missed an older PR or your signing comment, post `recheck` as a separate comment to rerun the check.
+Use a separate PR comment. If the bot missed it, comment `recheck`.
 
 ### What gets a PR merged fast
 
