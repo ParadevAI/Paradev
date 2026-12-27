@@ -33,7 +33,7 @@ New local worktrees use `<worktrees path>/<project name>/<branch>` directories. 
 
 Within a project, use the same tag for related workspaces. For example, add `--tag auth-migration` to each `paradev workspaces create` command to keep the API, UI, and test workspaces together in the **auth-migration** sidebar folder. Reuse that tag for follow-up work. With [MCP](/mcp-server), pass `tags: ["auth-migration"]` to `workspaces_create`. Omit tags when creating a project-less session through the CLI or MCP.
 
-If creation returns `alreadyExists: true`, the host reused an existing workspace. Check its tags with `paradev workspaces list --json` or `workspaces_list` on the same host. The new tag may not have been applied. A workspace with multiple tags appears in just one sidebar folder.
+If creation returns `alreadyExists: true`, the host reused an existing workspace. The new tag may not have been applied. Check for the workspace ID in `paradev workspaces list --local --tag auth-migration --json` (use `--host <id>` for a remote host) or `workspaces_list` with the same `hostId` and `tag: "auth-migration"`. The filter matches a whole tag even when a tag contains commas. A workspace with multiple tags appears in just one sidebar folder.
 
 ### Cloud Workspaces
 
