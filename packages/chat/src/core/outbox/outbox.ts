@@ -47,6 +47,8 @@ export type OutboxOptions = {
 export class Outbox {
 	private entries = new Map<string, OutboxEntry>();
 	private listeners = new Set<() => void>();
+	private flushing: Promise<void> | null = null;
+	private flushAgain = false;
 	private readonly send: OutboxOptions["send"];
 	private readonly canSend: () => boolean;
 	private readonly mintId: () => string;
@@ -80,29 +82,50 @@ export class Outbox {
 		return entry;
 	}
 
-	async flush(): Promise<void> {
-		for (const clientId of [...this.entries.keys()]) {
-			if (!this.canSend()) break;
-			const entry = this.entries.get(clientId);
-			if (!entry || entry.state === "inflight") continue;
-			if (entry.attempts >= this.maxAttempts) continue;
-			this.update(entry.clientId, {
-				state: "inflight",
-				attempts: entry.attempts + 1,
-			});
-			try {
-				await this.send(this.entries.get(entry.clientId) ?? entry);
-				const current = this.entries.get(entry.clientId);
-				if (current && current.state === "inflight") {
-					this.update(entry.clientId, { state: "queued", lastError: null });
-				}
-			} catch (error) {
-				this.update(entry.clientId, {
-					state: "failed",
-					lastError: error instanceof Error ? error.message : String(error),
-				});
-			}
+	flush(): Promise<void> {
+		if (this.flushing) {
+			this.flushAgain = true;
+			return this.flushing;
 		}
+		let finished = false;
+		const run = (async () => {
+			try {
+				do {
+					this.flushAgain = false;
+					for (const clientId of [...this.entries.keys()]) {
+						if (!this.canSend()) break;
+						const entry = this.entries.get(clientId);
+						if (!entry || entry.state === "inflight") continue;
+						if (entry.attempts >= this.maxAttempts) continue;
+						this.update(entry.clientId, {
+							state: "inflight",
+							attempts: entry.attempts + 1,
+						});
+						try {
+							await this.send(this.entries.get(entry.clientId) ?? entry);
+							const current = this.entries.get(entry.clientId);
+							if (current && current.state === "inflight") {
+								this.update(entry.clientId, {
+									state: "queued",
+									lastError: null,
+								});
+							}
+						} catch (error) {
+							this.update(entry.clientId, {
+								state: "failed",
+								lastError:
+									error instanceof Error ? error.message : String(error),
+							});
+						}
+					}
+				} while (this.flushAgain && this.canSend());
+			} finally {
+				finished = true;
+				this.flushing = null;
+			}
+		})();
+		if (!finished) this.flushing = run;
+		return run;
 	}
 
 	confirm(clientId: string): boolean {

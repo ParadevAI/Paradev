@@ -101,3 +101,44 @@ test("a client id already in the outbox is not reused", () => {
 	);
 	expect(second.clientId).not.toBe("c1");
 });
+
+test("overlapping flushes serialize sends in FIFO order", async () => {
+	const releases = new Map<string, () => void>();
+	const started: string[] = [];
+	const outbox = new Outbox({
+		send: async (entry) => {
+			started.push(entry.clientId);
+			await new Promise<void>((resolve) => {
+				releases.set(entry.clientId, resolve);
+			});
+			outbox.confirm(entry.clientId);
+		},
+	});
+
+	const first = outbox.enqueue(
+		[{ type: "text", text: "first" }],
+		undefined,
+		"p1",
+	);
+	const flush1 = outbox.flush();
+	expect(started).toEqual([first.clientId]);
+
+	const second = outbox.enqueue(
+		[{ type: "text", text: "second" }],
+		undefined,
+		"p2",
+	);
+	const flush2 = outbox.flush();
+
+	// p2 must not be dispatched while p1 is still in flight
+	expect(started).toEqual([first.clientId]);
+
+	releases.get(first.clientId)?.();
+	await Promise.resolve();
+	await Promise.resolve();
+	expect(started).toEqual([first.clientId, second.clientId]);
+
+	releases.get(second.clientId)?.();
+	await Promise.all([flush1, flush2]);
+	expect(outbox.snapshot()).toEqual([]);
+});
