@@ -120,18 +120,30 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		expect(existsSync(path.join(projectsDir, current))).toBe(true);
 	});
 
-	it("moves a project that an earlier build linked under its new name", () => {
+	it("leaves a working link in place until its target disappears", () => {
 		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
-		writeFileSync(path.join(projectsDir, oldName, "session.jsonl"), "{}");
-		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
-		symlinkSync(oldName, path.join(projectsDir, newName));
-
-		expect(move()).toBe(1);
-		expect(lstatSync(path.join(projectsDir, newName)).isDirectory()).toBe(true);
-		expect(existsSync(path.join(projectsDir, newName, "session.jsonl"))).toBe(
-			true,
+		const old = path.join(projectsDir, oldName);
+		const current = path.join(
+			projectsDir,
+			claudeProjectDirName(`${homeDir}/worktrees/app/main`),
 		);
-		expect(readlinkSync(path.join(projectsDir, oldName))).toBe(newName);
+		writeFileSync(path.join(old, "session.jsonl"), "history");
+		symlinkSync(oldName, current);
+		const link = lstatSync(current);
+
+		expect(move(true)).toBe(0);
+		expect(lstatSync(current).ino).toBe(link.ino);
+		expect(readlinkSync(current)).toBe(oldName);
+		appendFileSync(path.join(current, "session.jsonl"), " resumed");
+		expect(readFileSync(path.join(old, "session.jsonl"), "utf8")).toBe(
+			"history resumed",
+		);
+
+		rmSync(old, { recursive: true });
+		expect(move(true)).toBe(1);
+		mkdirSync(current);
+		expect(move(true)).toBe(0);
+		expect(lstatSync(current).isDirectory()).toBe(true);
 	});
 
 	it("keeps a readable project accessible when the directory cannot be renamed", () => {
@@ -165,7 +177,6 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
 		writeFileSync(path.join(projectsDir, oldName, "session.jsonl"), "{}");
 		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
-		symlinkSync(oldName, path.join(projectsDir, newName));
 		const symlink = fs.symlinkSync;
 		const spy = spyOn(fs, "symlinkSync").mockImplementation(
 			(target, file, type) => {

@@ -67,8 +67,8 @@ type ProjectOperation = "move" | "link" | "repair";
 const PENDING_MOVE = ".paradev-move-";
 
 /**
- * Claude cannot create a project at a dangling link. Keep the real directory
- * at the current name and an alias for sessions still using the old path.
+ * Claude cannot save at a dangling link. A fresh move keeps the directory at
+ * the current name. Never unlink a working alias under an active writer.
  */
 export function moveClaudeProjectsAfterHomeMove(args: {
 	legacyHomeDir: string;
@@ -131,9 +131,8 @@ function moveProject(
 		bigint: true,
 		throwIfNoEntry: false,
 	});
-	const linked =
-		current?.isSymbolicLink() && fs.readlinkSync(newPath) === oldName;
-	if (!old && linked) {
+	if (current?.isSymbolicLink()) {
+		if (old || fs.readlinkSync(newPath) !== oldName) return false;
 		fs.unlinkSync(newPath);
 		return true;
 	}
@@ -175,14 +174,10 @@ function moveProject(
 		}
 		if (old) return false;
 	} else {
-		if (current && !linked) return false;
+		if (current) return false;
 		if (!pending) {
-			if (operation === "repair" && !linked) return false;
+			if (operation === "repair") return false;
 			fs.mkdirSync(marker);
-		}
-		if (linked) {
-			if (fs.readlinkSync(newPath) !== oldName) return false;
-			fs.unlinkSync(newPath);
 		}
 		try {
 			if (fs.lstatSync(newPath, { throwIfNoEntry: false })) return false;
@@ -197,7 +192,7 @@ function moveProject(
 				return false;
 			fs.symlinkSync(oldName, newPath, "dir");
 			fs.rmdirSync(marker);
-			return !linked;
+			return true;
 		}
 	}
 	fs.symlinkSync(newName, oldPath, "dir");

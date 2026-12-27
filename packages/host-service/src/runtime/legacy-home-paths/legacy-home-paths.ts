@@ -44,8 +44,8 @@ function claudeAccounts(db: SyncDb, appHomeDir: string): string[] {
 }
 
 /**
- * After the app home moved, rewrites host.db's absolute paths to it, moves
- * Claude Code's project folders to the new paths and repairs git's worktree
+ * After the app home moved, rewrites host.db's absolute paths to it, repairs
+ * broken Claude Code project links and git's worktree
  * records in the background. Never throws: a failure leaves the old paths,
  * which still work through the `~/.superset` symlink.
  */

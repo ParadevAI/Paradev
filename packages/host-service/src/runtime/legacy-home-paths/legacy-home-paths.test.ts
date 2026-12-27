@@ -146,7 +146,7 @@ describe("applyLegacyHomeMove", () => {
 		}
 	});
 
-	it("moves Claude project folders that an earlier build linked", async () => {
+	it("keeps working Claude project links across repeated starts", async () => {
 		const sqlite = new Database(":memory:");
 		const db = drizzle(sqlite, { schema });
 		runMigrations(db, MIGRATIONS);
@@ -167,7 +167,7 @@ describe("applyLegacyHomeMove", () => {
 		expect(lstatSync(join(projects, `${oldName}-unlinked`)).isDirectory()).toBe(
 			true,
 		);
-		expect(lstatSync(join(projects, newName)).isDirectory()).toBe(true);
-		expect(readlinkSync(join(projects, oldName))).toBe(newName);
+		expect(lstatSync(join(projects, oldName)).isDirectory()).toBe(true);
+		expect(readlinkSync(join(projects, newName))).toBe(oldName);
 	});
 });
