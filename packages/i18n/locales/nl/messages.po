@@ -22538,6 +22538,9 @@ msgstr "De werkruimte kon niet worden gemaakt."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "De werkruimte kon niet worden bereikt. Controleer of hij draait en probeer het opnieuw."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "De maker van de werkruimte moet zich in de desktopapp aanmelden via Instellingen → Agents. Ga daarna hier verder."
+
 msgid "The workspace did not become ready."
 msgstr "De werkruimte werd niet gereed."
 

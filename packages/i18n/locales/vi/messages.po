@@ -22538,6 +22538,9 @@ msgstr "Không thể tạo workspace."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent trên ứng dụng máy tính. Sau đó tiếp tục tại đây."
+
 msgid "The workspace did not become ready."
 msgstr "Workspace không sẵn sàng."
 

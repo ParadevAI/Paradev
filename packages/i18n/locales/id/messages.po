@@ -22538,6 +22538,9 @@ msgstr "Workspace tidak dapat dibuat."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen di aplikasi desktop. Lalu lanjutkan di sini."
+
 msgid "The workspace did not become ready."
 msgstr "Workspace tidak menjadi siap."
 

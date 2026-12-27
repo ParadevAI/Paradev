@@ -100,6 +100,7 @@ export interface ChatSessionViewProps {
 	host: ChatHost;
 	hostUrl: string;
 	onOpenSession: (sessionId: string) => void;
+	onNewChat?: () => void;
 	onTap?: () => void;
 	/** The newest pull request sets the mark and the diffstat. */
 	pullRequestChip?: {
@@ -135,6 +136,7 @@ export const ChatSessionView = forwardRef<
 		host,
 		hostUrl,
 		onOpenSession,
+		onNewChat,
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
@@ -391,12 +393,15 @@ export const ChatSessionView = forwardRef<
 	const hitAtMs = session?.usageLimit?.hitAtMs;
 	const recovery = useChatRecovery({
 		chat,
+		host,
 		sessionId,
 		hostUrl,
+		workspaceId,
+		onOpenSession,
 		blocked:
 			showPlaceholder ||
 			starting ||
-			session?.status === "dead" ||
+			(session?.status === "dead" && (!!notice || holdPendingPrompts)) ||
 			turnId !== null ||
 			pendingPrompts.length > 0,
 	});
@@ -576,7 +581,15 @@ export const ChatSessionView = forwardRef<
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.hasOlder ? (
+							chat.history !== "loaded" ? (
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
+									retrying={chat.history === "retrying"}
+									onRetry={chat.retryHistory}
+								/>
+							) : chat.hasOlder ? (
 								<Pressable
 									accessibilityRole="button"
 									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
@@ -606,23 +619,40 @@ export const ChatSessionView = forwardRef<
 				pointerEvents="box-none"
 			>
 				{notice ? <ChatNotice {...notice} /> : null}
-				{!showPlaceholder && !starting && session?.status !== "dead" && (
-					<ChatRecovery
-						key={sessionId}
-						chat={chat}
-						recovery={recovery}
-						onPickAccount={() =>
-							router.push({
-								pathname: "/(authenticated)/workspace/[id]/switch-account",
-								params: {
-									id: workspaceId,
-									session: sessionId,
-									hitAtMs: String(hitAtMs),
-								},
-							})
-						}
-					/>
-				)}
+				{!showPlaceholder &&
+					!starting &&
+					(session?.status !== "dead" || recovery.failure) && (
+						<ChatRecovery
+							key={sessionId}
+							chat={chat}
+							cloud={cloud}
+							onNewChat={onNewChat}
+							onChangeModel={
+								configOptions.some(
+									(option) =>
+										option.category === "model" && option.options.length > 1,
+								)
+									? () =>
+											router.push({
+												pathname:
+													"/(authenticated)/workspace/[id]/chat-settings",
+												params: { id: workspaceId, session: sessionId },
+											})
+									: undefined
+							}
+							recovery={recovery}
+							onPickAccount={() =>
+								router.push({
+									pathname: "/(authenticated)/workspace/[id]/switch-account",
+									params: {
+										id: workspaceId,
+										session: sessionId,
+										hitAtMs: String(hitAtMs),
+									},
+								})
+							}
+						/>
+					)}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"
