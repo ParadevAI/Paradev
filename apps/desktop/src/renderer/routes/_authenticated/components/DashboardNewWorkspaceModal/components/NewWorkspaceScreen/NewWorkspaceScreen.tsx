@@ -790,6 +790,15 @@ export function NewWorkspaceScreen({
 		linkedPR,
 		linkedIssues,
 	});
+	const dictationSendTarget = JSON.stringify([
+		hostId,
+		projectId,
+		isSession,
+		resolvedEnvironment?.id,
+		draft.checkout,
+		draft.baseBranch,
+		selectedAgent,
+	]);
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
 		selectedAgent,
@@ -1394,6 +1403,7 @@ export function NewWorkspaceScreen({
 						<AgentComposer
 							layout="inline"
 							allowEmptySubmit
+							dictationSendTarget={dictationSendTarget}
 							autoFocus
 							draft={{
 								segments: draft.promptDraft,
@@ -1493,6 +1503,7 @@ export function NewWorkspaceScreen({
 					)}
 					<AgentComposer
 						allowEmptySubmit
+						dictationSendTarget={dictationSendTarget}
 						autoFocus
 						draft={{
 							segments: draft.promptDraft,

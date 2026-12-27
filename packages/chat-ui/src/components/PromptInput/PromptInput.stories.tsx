@@ -37,6 +37,7 @@ import type {
 	PromptInputCommand,
 	PromptInputSubmitPayload,
 } from "./types";
+import { draftText } from "./utils/draftSegments";
 
 const REPO_DIRS = [
 	"packages/",
@@ -743,6 +744,15 @@ function stubRecorder() {
 	};
 }
 
+function setupDictation() {
+	const restoreMicrophone = stubMicrophone();
+	const restoreRecorder = stubRecorder();
+	return () => {
+		restoreRecorder();
+		restoreMicrophone();
+	};
+}
+
 export const Default: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ChatScreen />,
@@ -761,17 +771,124 @@ export const Recording: Story = {
 	},
 };
 
+const recordingStory = {
+	args: {
+		mentionProviders: [],
+		commands: [],
+		dictation: { transcribe: async () => "Check the failing build." },
+		dictationSendTarget: "build",
+	},
+	decorators: [
+		(Story) => (
+			<div className="max-w-2xl p-6">
+				<Story />
+			</div>
+		),
+	],
+	beforeEach: setupDictation,
+} satisfies Story;
+
+export const SendRecording: Story = {
+	...recordingStory,
+	args: { ...recordingStory.args, onSubmit: fn() },
+	render: function SessionComposer(args) {
+		const [prompt, setPrompt] = useState("");
+		const [sent, setSent] = useState("");
+		return (
+			<>
+				<output aria-label="Sent prompt">{sent}</output>
+				<PromptInput
+					{...args}
+					onDraftChange={({ segments }) => setPrompt(draftText(segments))}
+					onSubmit={(payload) => {
+						setSent(prompt);
+						return args.onSubmit?.(payload);
+					}}
+				/>
+			</>
+		);
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.type(canvas.getByRole("textbox"), "On main:");
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await canvas.findByRole("button", { name: "Stop dictation" });
+		await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+		await waitFor(() =>
+			expect(args.onSubmit).toHaveBeenCalledWith(
+				expect.objectContaining({
+					text: "On main: Check the failing build.",
+					draft: expect.objectContaining({ usedDictation: true }),
+				}),
+			),
+		);
+		await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+		await expect(
+			canvas.getByRole("status", { name: "Sent prompt" }),
+		).toHaveTextContent("On main: Check the failing build.");
+		await expect(canvas.getByRole("textbox")).toHaveTextContent(/^$/);
+	},
+};
+
+export const ReviewRecording: Story = {
+	...recordingStory,
+	args: { ...recordingStory.args, layout: "inline", onSubmit: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Stop dictation" }),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("textbox")).toHaveTextContent(
+				"Check the failing build.",
+			),
+		);
+		await expect(args.onSubmit).not.toHaveBeenCalled();
+	},
+};
+
+export const EditDuringTranscription: Story = {
+	...recordingStory,
+	args: {
+		...recordingStory.args,
+		dictation: { transcribe: fn(async () => "") },
+		onSubmit: fn(),
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		let resolveTranscript: (text: string) => void = () => {};
+		const transcript = new Promise<string>((resolve) => {
+			resolveTranscript = resolve;
+		});
+		if (!args.dictation) throw new Error("Missing dictation");
+		const transcribe = spyOn(args.dictation, "transcribe").mockReturnValue(
+			transcript,
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await canvas.findByRole("button", { name: "Stop dictation" });
+		await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+		await waitFor(() => expect(transcribe).toHaveBeenCalled());
+		await userEvent.type(canvas.getByRole("textbox"), "Before merging");
+		resolveTranscript("check the build.");
+		await waitFor(() =>
+			expect(canvas.getByRole("textbox")).toHaveTextContent(
+				"Before merging check the build.",
+			),
+		);
+		await expect(args.onSubmit).not.toHaveBeenCalled();
+	},
+};
+
 export const DictationError: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
 	beforeEach: () => {
 		failTranscribe = true;
-		const restoreMicrophone = stubMicrophone();
-		const restoreRecorder = stubRecorder();
+		const restore = setupDictation();
 		return () => {
 			failTranscribe = false;
-			restoreRecorder();
-			restoreMicrophone();
+			restore();
 		};
 	},
 	play: async ({ canvasElement }) => {

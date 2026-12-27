@@ -721,6 +721,7 @@ export const Composer = memo(function Composer({
 					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}
 					commands={commands}
 					draft={storedDraft}
+					dictationSendTarget={draftKey}
 					chipForPaste={linkChips.chipForPaste}
 					renderChip={linkChips.renderChip}
 					history={history}
