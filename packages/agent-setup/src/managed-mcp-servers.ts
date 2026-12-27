@@ -374,7 +374,8 @@ function inspectCodexConfig(
 	let legacy = false;
 	for (const comment of ast.comments) {
 		const line = comment.loc.start.line;
-		const value = lines[line - 1].trim();
+		const value = lines[line - 1]?.trim();
+		if (!value) continue;
 		if (value === CODEX_MARKER_START) {
 			start = line;
 			lastHeaderLine = line;
@@ -416,8 +417,7 @@ function inspectCodexConfig(
 				remove.add(i);
 		}
 		let after = node.loc.end.line + 1;
-		while (after <= lines.length && !lines[after - 1].trim())
-			remove.add(after++);
+		while (lines[after - 1]?.trim() === "") remove.add(after++);
 	}
 	const base = lines.filter((_, i) => !remove.has(i + 1)).join("\n");
 	for (const name of owned) servers.delete(name);
