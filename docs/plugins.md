@@ -141,6 +141,13 @@ ask for it. The marker names our connection, when its login was granted and when
 by the API's clock; a later grant settles the card. A bare 403 gets no marker, and one that a vendor
 writes is removed.
 
+### Local MCP servers
+
+Beeper Desktop runs on the agent's machine. Its first-party catalog entry supplies the
+local HTTP endpoint directly to the agent, as it has no Paradev connector. The agent
+handles OAuth with Beeper. The API proxy cannot reach the user's localhost, so
+`paradev mcp` cannot call these tools. See [Beeper setup](../apps/docs/content/docs/plugins/available/beeper.mdx).
+
 ## Install state on a machine
 
 One file, `$SUPERSET_HOME_DIR/plugins/installed_plugins.json`, records what is materialized. Note

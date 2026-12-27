@@ -7,6 +7,7 @@ const PLUGIN_IMAGES: Record<string, number> = {
 	airtable: require("@/assets/plugins/airtable.png"),
 	apify: require("@/assets/plugins/apify.png"),
 	axiom: require("@/assets/plugins/axiom.png"),
+	beeper: require("@/assets/plugins/beeper.png"),
 	circleback: require("@/assets/plugins/circleback.png"),
 	gitlab: require("@/assets/plugins/gitlab.png"),
 	clickup: require("@/assets/plugins/clickup.png"),
