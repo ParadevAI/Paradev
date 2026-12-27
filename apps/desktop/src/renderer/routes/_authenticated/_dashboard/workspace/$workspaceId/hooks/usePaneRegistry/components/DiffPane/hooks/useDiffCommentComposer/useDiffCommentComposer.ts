@@ -71,7 +71,9 @@ interface UseDiffCommentComposerResult {
 	> | null;
 	comment: string;
 	submitting: boolean;
-	setComment: (comment: string) => void;
+	setComment: (comment: string, displayedTarget: string | null) => void;
+	targetValue: string | null | undefined;
+	setTargetValue: (value: string) => void;
 	onLineSelectionEnd: OnLineSelectionEnd;
 	onGutterUtilityClick: () => void;
 	clear: () => void;
@@ -96,18 +98,31 @@ export function useDiffCommentComposer({
 }: UseDiffCommentComposerArgs): UseDiffCommentComposerResult {
 	const { t } = useLingui();
 	const [composer, setComposer] = useState<ComposerState | null>(null);
-	const [comment, setComment] = useState("");
+	const [comment, setCommentText] = useState("");
+	// Undefined allows a default. Null means typing started without a target.
+	const [targetValue, setTargetValue] = useState<string | null>();
 	const [submitting, setSubmitting] = useState(false);
 	const pendingComposer = useRef<ComposerState | null>(null);
 	const composerRef = useRef<ComposerState | null>(null);
 	const { send: sendToTerminalAgent } = useSendToTerminalAgent();
+
+	const setComment = useCallback(
+		(text: string, displayedTarget: string | null) => {
+			setCommentText(text);
+			setTargetValue((current) =>
+				current === undefined ? displayedTarget : current,
+			);
+		},
+		[],
+	);
 
 	const replaceComposer = useCallback((next: ComposerState | null) => {
 		composerRef.current = next;
 		pendingComposer.current = null;
 		setSubmitting(false);
 		setComposer(next);
-		setComment("");
+		setCommentText("");
+		setTargetValue(undefined);
 	}, []);
 
 	const clear = useCallback(() => {
@@ -252,6 +267,8 @@ export function useDiffCommentComposer({
 		comment,
 		submitting,
 		setComment,
+		targetValue,
+		setTargetValue,
 		onLineSelectionEnd,
 		onGutterUtilityClick,
 		clear,

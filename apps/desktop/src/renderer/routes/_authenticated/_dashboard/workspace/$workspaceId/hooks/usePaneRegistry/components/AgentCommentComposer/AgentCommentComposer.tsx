@@ -27,8 +27,10 @@ interface AgentCommentComposerProps {
 	placeholder?: string;
 	submitLabel?: string;
 	comment: string;
+	targetValue: string | null | undefined;
+	onTargetChange: (value: string) => void;
 	submitting: boolean;
-	onCommentChange: (comment: string) => void;
+	onCommentChange: (comment: string, displayedTarget: string | null) => void;
 	onCancel: () => void;
 	onSubmit: (input: {
 		comment: string;
@@ -43,6 +45,8 @@ export function AgentCommentComposer({
 	placeholder,
 	submitLabel,
 	comment,
+	targetValue,
+	onTargetChange,
 	submitting,
 	onCommentChange,
 	onCancel,
@@ -75,6 +79,7 @@ export function AgentCommentComposer({
 		sessions,
 		configs,
 		preferredTerminalId,
+		draftSelection: { value: targetValue, onChange: onTargetChange },
 	});
 
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -137,7 +142,7 @@ export function AgentCommentComposer({
 					ref={textareaRef}
 					value={comment}
 					readOnly={submitting}
-					onChange={(e) => onCommentChange(e.target.value)}
+					onChange={(e) => onCommentChange(e.target.value, value)}
 					placeholder={resolvedPlaceholder}
 					rows={3}
 					className={cn(
@@ -152,7 +157,9 @@ export function AgentCommentComposer({
 				<AgentSessionPicker
 					workspaceId={workspaceId}
 					value={value}
-					onValueChange={onValueChange}
+					onValueChange={(next) => {
+						if (!submitting) onValueChange(next);
+					}}
 					sessions={sessions}
 					configs={configs}
 				/>

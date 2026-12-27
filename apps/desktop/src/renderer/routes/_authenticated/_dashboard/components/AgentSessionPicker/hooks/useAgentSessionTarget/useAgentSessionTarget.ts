@@ -48,6 +48,10 @@ interface UseAgentSessionTargetArgs {
 	sessions: TerminalAgentBinding[];
 	configs: HostAgentConfig[];
 	preferredTerminalId?: string;
+	draftSelection?: {
+		value: string | null | undefined;
+		onChange: (value: string) => void;
+	};
 }
 
 interface UseAgentSessionTargetResult {
@@ -77,8 +81,13 @@ export function useAgentSessionTarget({
 	sessions,
 	configs,
 	preferredTerminalId,
+	draftSelection,
 }: UseAgentSessionTargetArgs): UseAgentSessionTargetResult {
-	const [override, setOverride] = useState<string | null>(null);
+	const [localOverride, setLocalOverride] = useState<string | null>(null);
+	const override = draftSelection
+		? (draftSelection.value ?? null)
+		: localOverride;
+	const setOverride = draftSelection?.onChange ?? setLocalOverride;
 	const placement = useAgentSessionPlacement();
 
 	const computedDefault = useMemo<string | null>(() => {
@@ -102,8 +111,8 @@ export function useAgentSessionTarget({
 		return fromStorage ? `${NEW_PREFIX}${fromStorage}` : null;
 	}, [sessions, configs, preferredTerminalId]);
 
-	// Validate the user's override against current data — if their pick is
-	// now gone (terminal died, config deleted), fall back to the default.
+	// A restored draft must never fall back to a different recipient while
+	// its target is loading or after it disappears.
 	const overrideIsValid = useMemo(() => {
 		if (!override) return false;
 		const decoded = decodeSelection(override);
@@ -114,7 +123,8 @@ export function useAgentSessionTarget({
 		return configs.some((c) => c.id === decoded.id);
 	}, [override, sessions, configs]);
 
-	const value = overrideIsValid ? override : computedDefault;
+	const fallback = draftSelection?.value === undefined ? computedDefault : null;
+	const value = overrideIsValid ? override : fallback;
 
 	const resolved = useMemo<AgentTarget | null>(() => {
 		if (!value) return null;
@@ -133,17 +143,20 @@ export function useAgentSessionTarget({
 		return { kind: "new", configId: decoded.id, placement };
 	}, [value, placement, sessions]);
 
-	const onValueChange = useCallback((next: string) => {
-		setOverride(next);
-		const decoded = decodeSelection(next);
-		if (!decoded) return;
-		writeStorage(
-			decoded.kind === "existing"
-				? LAST_TERMINAL_ID_KEY
-				: LAST_NEW_AGENT_CONFIG_ID_KEY,
-			decoded.id,
-		);
-	}, []);
+	const onValueChange = useCallback(
+		(next: string) => {
+			setOverride(next);
+			const decoded = decodeSelection(next);
+			if (!decoded) return;
+			writeStorage(
+				decoded.kind === "existing"
+					? LAST_TERMINAL_ID_KEY
+					: LAST_NEW_AGENT_CONFIG_ID_KEY,
+				decoded.id,
+			);
+		},
+		[setOverride],
+	);
 
 	return { value, placement, resolved, onValueChange };
 }
