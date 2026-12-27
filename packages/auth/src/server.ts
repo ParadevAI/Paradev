@@ -2,7 +2,7 @@ import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { stripe as stripePlugin } from "@better-auth/stripe";
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { members, subscriptions, tasks } from "@superset/db/schema";
 import type { sessions } from "@superset/db/schema/auth";
 import * as authSchema from "@superset/db/schema/auth";
@@ -24,7 +24,6 @@ import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-
 import { tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
 	APIError,
 	createAuthMiddleware,
@@ -41,6 +40,7 @@ import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
+import { createAuthDatabase } from "./lib/auth-database";
 import {
 	assertSeatAvailable,
 	autumnBillingDeps,
@@ -179,6 +179,8 @@ async function refuseMemberOverLimit(
 	}
 }
 
+const authDatabase = createAuthDatabase(db, dbWs, "standard");
+
 export const auth = betterAuth({
 	baseURL: getBrowserApiUrl(env),
 	secret: env.BETTER_AUTH_SECRET,
@@ -187,11 +189,7 @@ export const auth = betterAuth({
 		errorURL: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 	},
 	disabledPaths: ["/organization/accept-invitation"],
-	database: drizzleAdapter(db, {
-		provider: "pg",
-		usePlural: true,
-		schema: { ...authSchema, subscriptions },
-	}),
+	database: authDatabase.database,
 	trustedOrigins: async (request) => [
 		...withOwnDomainTwins([
 			env.NEXT_PUBLIC_WEB_URL,
@@ -291,9 +289,7 @@ export const auth = betterAuth({
 			enabled: true,
 			domain: env.NEXT_PUBLIC_COOKIE_DOMAIN,
 		},
-		database: {
-			generateId: false,
-		},
+		...authDatabase.advanced,
 	},
 	// Credential sign-IN stays available in production for the App Store
 	// review demo account (see seed-review-account.ts); sign-UP remains
