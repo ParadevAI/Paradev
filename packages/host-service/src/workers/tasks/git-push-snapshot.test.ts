@@ -50,6 +50,7 @@ describe("gitPushSnapshotTask", () => {
 			}),
 		).toEqual({
 			remote: "origin",
+			pushUrls: ["git@github.com:org/push.git"],
 			repositories: [expect.objectContaining({ name: "push" })],
 		});
 	});
@@ -80,6 +81,7 @@ describe("gitPushSnapshotTask", () => {
 			}),
 		).toEqual({
 			remote: "upstream",
+			pushUrls: ["https://github.com/org/a.git", "b.git"],
 			repositories: [expect.objectContaining({ name: "a" }), null],
 		});
 	});

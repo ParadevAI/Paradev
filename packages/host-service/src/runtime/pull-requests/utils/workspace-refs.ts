@@ -66,7 +66,7 @@ async function resolveRemoteValueToUrl(
 	git: SimpleGit,
 	value: string,
 ): Promise<string | null> {
-	if (/^(https?:|git@|ssh:)/.test(value)) return value;
+	if (value.includes(":")) return value;
 	try {
 		const url = await git.remote(["get-url", value]);
 		return typeof url === "string" ? url.trim() || null : null;

@@ -111,8 +111,8 @@ export function createGitHubRemoteResolver({
 		if (!destination || !host || !path) return null;
 		if (!SAFE_DESTINATION.test(destination)) return null;
 
+		if (git && !(await usesDefaultSshConfig(git))) return null;
 		if (!GITHUB_SSH_HOSTS.has(host.toLowerCase())) {
-			if (git && !(await usesDefaultSshConfig(git))) return null;
 			const hostName = await hostNameOf(destination, port);
 			if (!hostName || !GITHUB_SSH_HOSTS.has(hostName.toLowerCase())) {
 				return null;

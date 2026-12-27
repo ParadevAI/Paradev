@@ -59,6 +59,9 @@ describe("resolveGitHubRemote", () => {
 				env: { ...env, GIT_SSH_COMMAND: "ssh -o HostName=gitlab.example.com" },
 			});
 			expect(await resolve(url, custom)).toBeNull();
+			expect(
+				await resolve("ssh://git@ssh.github.com:443/acme/foo.git", custom),
+			).toBeNull();
 			await git.raw(["config", "core.sshCommand", "ssh -F other.conf"]);
 			expect(await resolve(url, git)).toBeNull();
 			expect(lookups).toEqual(["git@github-work"]);

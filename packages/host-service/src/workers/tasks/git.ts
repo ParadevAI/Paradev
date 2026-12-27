@@ -874,7 +874,11 @@ const SNAPSHOT_IDENTITY = {
 /** The remote a snapshot goes to (`origin`, else the first), and the GitHub identity of each push URL. */
 export const gitSnapshotRemoteTask = defineWorkerTask<
 	{ worktreePath: string; gitEnv: GitTaskEnv },
-	{ remote: string; repositories: (ParsedGitHubRemote | null)[] } | null
+	{
+		remote: string;
+		pushUrls: string[];
+		repositories?: (ParsedGitHubRemote | null)[];
+	} | null
 >({
 	type: "git/snapshotRemote",
 	handler: async ({ worktreePath, gitEnv }) => {
@@ -893,7 +897,7 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 		const repositories = await Promise.all(
 			pushUrls.map((url) => resolveGitHubRemote(url, git)),
 		);
-		return { remote, repositories };
+		return { remote, pushUrls, repositories };
 	},
 });
 
