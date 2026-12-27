@@ -143,7 +143,9 @@ type CleanupSkipReason =
 	| "local-commits"
 	| "failed";
 
-type SkippedArchive = ArchivedRow & { reason: CleanupSkipReason };
+export interface SkippedArchive extends ArchivedRow {
+	reason: CleanupSkipReason;
+}
 
 const skippedArchives = new WeakMap<HostDb, SkippedArchive[]>();
 
