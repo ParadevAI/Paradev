@@ -168,12 +168,26 @@ export const acpToolCallUpdateSchema = z.looseObject({
 	rawOutput: z.unknown().optional(),
 	_meta: z
 		.looseObject({
+			jetbrains: z
+				.object({
+					air: z
+						.object({
+							mcp: z
+								.object({ server: z.string().min(1), tool: z.string().min(1) })
+								.optional(),
+						})
+						.optional(),
+				})
+				.optional()
+				.catch(undefined),
+			is_mcp_tool_call: z.boolean().optional().catch(undefined),
 			claudeCode: z
 				.looseObject({
 					toolName: z.string().optional(),
 					mcpServer: z
 						.looseObject({ name: z.string(), source: z.string().optional() })
-						.optional(),
+						.optional()
+						.catch(undefined),
 				})
 				.optional(),
 		})

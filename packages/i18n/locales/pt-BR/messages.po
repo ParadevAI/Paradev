@@ -3513,6 +3513,9 @@ msgstr "Pergunte à IA sobre estas linhas…"
 msgid "Ask the AI…"
 msgstr "Pergunte à IA…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Peça ao proprietário do espaço de trabalho para gerenciar esta conexão."
+
 msgid "Ask to make changes"
 msgstr "Peça alterações"
 
@@ -17715,6 +17718,9 @@ msgstr "Reconectar {name}"
 msgid "Reconnect Google"
 msgstr "Reconectar o Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Reconectar no ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Reconectar o Linear"
 
@@ -22551,6 +22557,9 @@ msgstr "Não foi possível criar o modelo para novos espaços de trabalho; o bui
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "O título aparece em todos os lugares onde esta página é listada e na prévia do link."
 
+msgid "The tool reported an unlinked account."
+msgstr "A ferramenta informou que há uma conta não vinculada."
+
 msgid "The turn failed"
 msgstr "O turno falhou"
 
@@ -22802,6 +22811,9 @@ msgstr "Este diretório não existe. O script de terminal vai usar a raiz da ár
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Este e-mail já está registrado com outro método de login, e o provedor não o confirmou como verificado. Entre com o método que você usou antes."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Este ambiente bloqueia o plugin. Confira as configurações do ambiente."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -25472,6 +25484,9 @@ msgstr "Sua conta não é membro da organização deste link."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Suas contas estão em Configurações → Agentes"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Seu administrador desativou este aplicativo. Peça a ele para ativá-lo."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Seu agente pode abrir qualquer página e percorrê-la com os comandos superset browser. Ele usa o painel que você está vendo, então você vê cada passo."

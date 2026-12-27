@@ -106,6 +106,28 @@ export const TurnedOff: Story = {
 	},
 };
 
+export const TurningOn: Story = {
+	args: {
+		request: DISABLED,
+		displayName: "Sentry",
+		step: "turn_on",
+		phase: "waiting",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", {
+				name: i18n._(msg({ message: "Turning on" })),
+			}),
+		).toBeDisabled();
+		await expect(
+			canvas.queryByRole("button", {
+				name: i18n._(msg({ message: "Reopen" })),
+			}),
+		).toBeNull();
+	},
+};
+
 export const ExpiredAccounts: Story = {
 	args: { request: EXPIRED_ACCOUNTS, displayName: "Gmail" },
 };

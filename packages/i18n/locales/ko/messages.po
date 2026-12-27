@@ -3513,6 +3513,9 @@ msgstr "이 줄에 대해 AI에게 질문…"
 msgid "Ask the AI…"
 msgstr "AI에게 질문…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "워크스페이스 소유자에게 이 연결을 관리해 달라고 요청하세요."
+
 msgid "Ask to make changes"
 msgstr "변경을 요청하세요"
 
@@ -17715,6 +17718,9 @@ msgstr "{name} 다시 연결"
 msgid "Reconnect Google"
 msgstr "Google 다시 연결"
 
+msgid "Reconnect in ChatGPT"
+msgstr "ChatGPT에서 다시 연결"
+
 msgid "Reconnect Linear"
 msgstr "Linear 다시 연결"
 
@@ -22551,6 +22557,9 @@ msgstr "새 워크스페이스용 템플릿을 만들 수 없었습니다. 현�
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "제목은 이 페이지가 표시되는 모든 곳과 링크 미리보기에 나타납니다."
 
+msgid "The tool reported an unlinked account."
+msgstr "도구에서 연결되지 않은 계정을 보고했습니다."
+
 msgid "The turn failed"
 msgstr "턴이 실패했습니다"
 
@@ -22802,6 +22811,9 @@ msgstr "이 디렉터리가 없습니다. 터미널 스크립트는 워크스페
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "이 이메일은 이미 다른 로그인 방법으로 등록되어 있으며, 제공자가 이를 인증된 것으로 확인하지 않았습니다. 이전에 사용한 방법으로 로그인하세요."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "이 환경에서 이 플러그인을 차단합니다. 환경 설정을 확인하세요."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -25472,6 +25484,9 @@ msgstr "계정이 이 링크의 조직 구성원이 아닙니다."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "계정은 설정 → 에이전트에 있습니다"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "관리자가 이 앱을 비활성화했습니다. 관리자에게 활성화를 요청하세요."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."

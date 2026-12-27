@@ -3513,6 +3513,9 @@ msgstr "Hỏi AI về những dòng này…"
 msgid "Ask the AI…"
 msgstr "Hỏi AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Hãy nhờ chủ sở hữu không gian làm việc quản lý kết nối này."
+
 msgid "Ask to make changes"
 msgstr "Yêu cầu thay đổi"
 
@@ -17715,6 +17718,9 @@ msgstr "Kết nối lại {name}"
 msgid "Reconnect Google"
 msgstr "Kết nối lại Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Kết nối lại trong ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Kết nối lại Linear"
 
@@ -22551,6 +22557,9 @@ msgstr "Không thể tạo mẫu cho không gian làm việc mới; bản build 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tiêu đề hiển thị ở mọi nơi trang này được liệt kê và trong bản xem trước liên kết."
 
+msgid "The tool reported an unlinked account."
+msgstr "Công cụ báo có tài khoản chưa liên kết."
+
 msgid "The turn failed"
 msgstr "Lượt thất bại"
 
@@ -22802,6 +22811,9 @@ msgstr "Thư mục này không tồn tại. Script terminal sẽ quay về thư 
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Email này đã được đăng ký bằng phương thức đăng nhập khác và nhà cung cấp chưa xác nhận email đã được xác minh. Hãy đăng nhập bằng phương thức bạn đã dùng trước đây."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Môi trường này chặn plugin này. Hãy kiểm tra cài đặt môi trường."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -25472,6 +25484,9 @@ msgstr "Tài khoản của bạn không phải là thành viên của tổ chứ
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Tài khoản của bạn nằm trong Cài đặt → Agent"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Quản trị viên đã tắt ứng dụng này. Hãy yêu cầu họ bật lại."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."

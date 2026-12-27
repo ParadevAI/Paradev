@@ -10,7 +10,7 @@ import { ApprovalRow } from "../../../ApprovalRow";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
 import { NoticeRow } from "../../../NoticeRow";
 import { PlanRow } from "../../../PlanRow";
-import { PluginConnectCard } from "../../../PluginConnectCard";
+import { PluginConnectPrompt } from "../../../PluginConnectPrompt";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";
 import { UnknownItemRow } from "../../../UnknownItemRow";
@@ -84,7 +84,7 @@ export const ItemRow = memo(function ItemRow({
 			if (connectCall) {
 				return (
 					<RailStep>
-						<PluginConnectCard
+						<PluginConnectPrompt
 							call={connectCall}
 							fallback={<ToolCallRow item={item} />}
 							latest={latest}

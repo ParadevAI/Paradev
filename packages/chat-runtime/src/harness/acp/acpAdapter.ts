@@ -2099,7 +2099,7 @@ export class AcpAdapter implements HarnessAdapter {
 			return;
 		const item = this.main.handleUpdate("tool_call_update", raw, turnId);
 		if (!item || this.replaying) return;
-		this.trackBackgroundShell(item);
+		if (!item.mcpServer) this.trackBackgroundShell(item);
 		if (this.compactions.has(item.id) || isCompactionCall(raw))
 			this.trackCompaction(item.id, item.status === "running");
 	}

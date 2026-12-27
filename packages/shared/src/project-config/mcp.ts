@@ -1,3 +1,4 @@
+import { parseProjectConfig } from "./parse";
 import type { ProjectConfig } from "./schema";
 
 export interface McpPlugin {
@@ -21,4 +22,13 @@ export function mcpAllows(
 	plugin: McpPlugin,
 ): boolean {
 	return allowlist === null || allowlist.includes(mcpPluginEntry(plugin));
+}
+
+/** An environment's `[mcp] allow`; null allows every plugin. A config that does not parse allows none. */
+export function environmentMcpAllowlist(
+	config: string | null,
+): string[] | null {
+	if (!config?.trim()) return null;
+	const parsed = parseProjectConfig(config);
+	return parsed.ok ? mcpAllowlist(parsed.config) : [];
 }

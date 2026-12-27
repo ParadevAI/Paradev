@@ -5,7 +5,13 @@ import { ChildItemsList } from "../ChildItemsList";
 import { SubagentEventLine } from "../SubagentEventLine";
 import { ToolCallRow } from "../ToolCallRow";
 
-export function NestedToolCallRow({ item }: { item: ToolCall }) {
+export function NestedToolCallRow({
+	item,
+	grouped = false,
+}: {
+	item: ToolCall;
+	grouped?: boolean;
+}) {
 	const { childrenByParent } = useNestedItems();
 	const children = childrenByParent.get(item.id);
 	const lines = subagentLines(item, children);
@@ -17,10 +23,11 @@ export function NestedToolCallRow({ item }: { item: ToolCall }) {
 				))}
 			</>
 		);
-	if (!children || children.length === 0) return <ToolCallRow item={item} />;
+	if (!children || children.length === 0)
+		return <ToolCallRow grouped={grouped} item={item} />;
 	return (
 		<>
-			<ToolCallRow item={item} />
+			<ToolCallRow grouped={grouped} item={item} />
 			<ChildItemsList parentId={item.id} />
 		</>
 	);

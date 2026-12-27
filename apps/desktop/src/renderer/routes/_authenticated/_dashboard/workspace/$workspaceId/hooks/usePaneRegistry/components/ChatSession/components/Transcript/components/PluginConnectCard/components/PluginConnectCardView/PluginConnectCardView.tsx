@@ -3,8 +3,7 @@ import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { Loader2, Settings } from "lucide-react";
-import { PluginIcon } from "renderer/components/PluginIcon";
-import { ActionCard } from "../../../../../../../ActionCard";
+import { PluginActionCard } from "../../../PluginActionCard";
 import { ActionLabel } from "./components/ActionLabel";
 import { Explanation } from "./components/Explanation";
 import type {
@@ -43,15 +42,9 @@ export function PluginConnectCardView({
 	const settingsLabel = t({ message: "Plugin settings" });
 
 	return (
-		<ActionCard
-			aria-label={displayName}
-			icon={
-				<PluginIcon
-					className="size-11 rounded-none bg-transparent"
-					pluginName={request.plugin}
-				/>
-			}
-			title={displayName}
+		<PluginActionCard
+			plugin={request.plugin}
+			displayName={displayName}
 			description={
 				<span aria-live="polite">
 					<Explanation done={done} request={request} />
@@ -116,6 +109,6 @@ export function PluginConnectCardView({
 					</Button>
 				</div>
 			)}
-		</ActionCard>
+		</PluginActionCard>
 	);
 }

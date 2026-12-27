@@ -3507,6 +3507,9 @@ msgstr "Запитайте ШІ про ці рядки…"
 msgid "Ask the AI…"
 msgstr "Запитайте ШІ…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Попросіть власника робочого простору керувати цим підключенням."
+
 msgid "Ask to make changes"
 msgstr "Попросіть внести зміни"
 
@@ -17709,6 +17712,9 @@ msgstr "Повторно підключити {name}"
 msgid "Reconnect Google"
 msgstr "Повторно підключити Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Повторно підключити в ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Повторно підключити Linear"
 
@@ -22545,6 +22551,9 @@ msgstr "Не вдалося створити шаблон для нових ро
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Назва показується скрізь, де є ця сторінка, і в попередньому перегляді її посилання."
 
+msgid "The tool reported an unlinked account."
+msgstr "Інструмент повідомив про непов’язаний обліковий запис."
+
 msgid "The turn failed"
 msgstr "Хід завершився помилкою"
 
@@ -22796,6 +22805,9 @@ msgstr "Цієї папки не існує. Скрипт термінала в�
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Цю електронну адресу вже зареєстровано з іншим способом входу, і провайдер не підтвердив, що її перевірено. Увійдіть способом, яким користувалися раніше."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Це середовище блокує плагін. Перевірте налаштування середовища."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -25466,6 +25478,9 @@ msgstr "Ваш обліковий запис не є учасником орга
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Адміністратор вимкнув цей застосунок. Попросіть його ввімкнути застосунок."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."

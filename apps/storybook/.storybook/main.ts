@@ -83,6 +83,10 @@ const config: StorybookConfig = {
 		{ from: "./fixtures", to: "/fixtures" },
 	],
 	viteFinal: (viteConfig) => {
+		viteConfig.optimizeDeps = {
+			...viteConfig.optimizeDeps,
+			exclude: [...(viteConfig.optimizeDeps?.exclude ?? []), "smol-toml"],
+		};
 		// Storybook adds its own React plugin; ours replaces it rather than stacking on it.
 		viteConfig.plugins = [
 			webStandIns(),

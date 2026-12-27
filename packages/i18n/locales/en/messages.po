@@ -3513,6 +3513,9 @@ msgstr "Ask the AI about these lines…"
 msgid "Ask the AI…"
 msgstr "Ask the AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Ask the workspace owner to manage this connection."
+
 msgid "Ask to make changes"
 msgstr "Ask to make changes"
 
@@ -17715,6 +17718,9 @@ msgstr "Reconnect {name}"
 msgid "Reconnect Google"
 msgstr "Reconnect Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Reconnect in ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Reconnect Linear"
 
@@ -22551,6 +22557,9 @@ msgstr "The template for new workspaces could not be made; the current build was
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "The title shows everywhere this page is listed and in its link preview."
 
+msgid "The tool reported an unlinked account."
+msgstr "The tool reported an unlinked account."
+
 msgid "The turn failed"
 msgstr "The turn failed"
 
@@ -22802,6 +22811,9 @@ msgstr "This directory does not exist. The terminal script will fall back to the
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "This environment blocks this plugin. Check the environment settings."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -25472,6 +25484,9 @@ msgstr "Your account is not a member of the organization this link is for."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Your accounts are in Settings → Agents"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Your admin disabled this app. Ask them to enable it."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
