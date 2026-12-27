@@ -22538,6 +22538,9 @@ msgstr "워크스페이스를 만들 수 없습니다."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "워크스페이스를 만든 사람이 데스크톱 앱의 설정 → 에이전트에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+
 msgid "The workspace did not become ready."
 msgstr "워크스페이스가 준비되지 않았습니다."
 

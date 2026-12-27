@@ -22538,6 +22538,9 @@ msgstr "Impossible de créer l'espace de travail."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Impossible de joindre l'espace de travail. Vérifiez qu'il est en cours d'exécution, puis réessayez."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "La personne qui a créé cet espace de travail doit se connecter dans Paramètres → Agents sur l’application de bureau. Revenez ensuite ici pour continuer."
+
 msgid "The workspace did not become ready."
 msgstr "L'espace de travail n'est pas devenu prêt."
 

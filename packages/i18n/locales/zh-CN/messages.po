@@ -22538,6 +22538,9 @@ msgstr "无法创建工作区。"
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "无法连接到工作区。请检查它是否正在运行，然后重试。"
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。然后请回到这里继续。"
+
 msgid "The workspace did not become ready."
 msgstr "工作区未能就绪。"
 

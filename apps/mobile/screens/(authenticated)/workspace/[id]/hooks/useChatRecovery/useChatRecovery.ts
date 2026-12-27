@@ -1,23 +1,40 @@
 import { useLingui } from "@lingui/react/macro";
-import { presetForAnyHarness } from "@superset/chat/core";
+import {
+	CONTINUE_PROMPT,
+	deriveQueuedPrompts,
+	presetForAnyHarness,
+} from "@superset/chat/core";
 import type { UsageLimitAction } from "@superset/chat/protocol";
 import type { ChatSession } from "@superset/chat/react";
 import { useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
+import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
+import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
+import {
+	latestFailure,
+	loginCommand,
+	recoveryPrompt,
+	restartAgent,
+} from "./utils/turnRecovery";
 
 export function useChatRecovery({
 	chat,
 	sessionId,
 	hostUrl,
+	workspaceId,
+	onOpenSession,
 	blocked,
 }: {
 	chat: ChatSession;
 	sessionId: string;
 	hostUrl: string;
+	workspaceId: string;
+	onOpenSession: (id: string) => void;
 	blocked: boolean;
 }) {
 	const { t } = useLingui();
@@ -88,7 +105,69 @@ export function useChatRecovery({
 			}
 		});
 	}
+	const [dismissed, setDismissed] = useState<string>();
+	const failure =
+		disabled || chat.history !== "loaded"
+			? undefined
+			: latestFailure(chat.snapshot);
+	const latest = failure?.turn;
+	const kind = latest?.id === dismissed ? undefined : failure?.kind;
+	const restart =
+		kind === "auth" || kind === "crashed" || kind === "session_lost";
+	const canRestart =
+		!restart ||
+		(!session?.backgroundTasks?.length &&
+			deriveQueuedPrompts(chat.snapshot).length === 0);
+	const onContinue = () => {
+		if (!latest || !kind) return;
+		void run(t({ message: "Could not resume the chat" }), async () => {
+			if (!restart) {
+				chat.sendPrompt([{ type: "text", text: CONTINUE_PROMPT }]);
+				setDismissed(latest.id);
+				return;
+			}
+			const next = await restartAgent({
+				transport: getChatTransport(hostUrl),
+				sessionId,
+				workspaceId,
+				commandId: randomUUID(),
+				snapshot: chat.snapshot,
+			});
+			if (!next) {
+				Alert.alert(t({ message: "Could not resume the chat" }));
+				return;
+			}
+			usePendingPromptsStore
+				.getState()
+				.queue(next, recoveryPrompt(chat.snapshot, latest.id));
+			onOpenSession(next);
+		});
+	};
+	const onSignIn = () => {
+		if (!session || kind !== "auth") return;
+		void run(t({ message: "Could not start session" }), async () => {
+			const { terminalId } = await getHostServiceClientByUrl(
+				hostUrl,
+			).terminal.createSession.mutate({
+				workspaceId,
+				initialCommand: loginCommand(
+					session.harness,
+					latest?.error?.loginCommand,
+				),
+			});
+			onOpenSession(terminalId);
+		});
+	};
 	return {
+		failure:
+			kind && latest
+				? {
+						kind,
+						onSignIn,
+						onDismiss: () => setDismissed(latest.id),
+						onContinue: canRestart ? onContinue : undefined,
+					}
+				: null,
 		available,
 		providerLabel,
 		switchAccount,

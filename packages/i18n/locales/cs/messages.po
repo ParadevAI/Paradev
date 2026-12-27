@@ -22538,6 +22538,9 @@ msgstr "Pracovní prostor se nepodařilo vytvořit."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v desktopové aplikaci v části Nastavení → Agenti. Pak pokračujte zde."
+
 msgid "The workspace did not become ready."
 msgstr "Pracovní prostor nebyl připraven."
 

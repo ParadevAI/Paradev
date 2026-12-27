@@ -22538,6 +22538,9 @@ msgstr "Не удалось создать рабочую область."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не удалось подключиться к рабочей области. Убедитесь, что она запущена, и повторите попытку."
 
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт в настольном приложении в разделе Настройки → Агенты. Затем продолжите здесь."
+
 msgid "The workspace did not become ready."
 msgstr "Рабочая область не стала готовой."
 
