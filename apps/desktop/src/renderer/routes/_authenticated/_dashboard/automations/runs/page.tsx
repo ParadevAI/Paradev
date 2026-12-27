@@ -104,14 +104,14 @@ function AutomationRunsPage() {
 	// them. Clearing it on the automations list would spend the signal before
 	// the user saw what it pointed at.
 	const { markMyFailuresSeen } = useFailedAutomations();
-	useEffect(() => {
-		if (isSuccess) markMyFailuresSeen();
-	}, [isSuccess, markMyFailuresSeen]);
-
 	const runs = useMemo(
 		() => data?.pages.flatMap((page) => page.runs) ?? [],
 		[data],
 	);
+	useEffect(() => {
+		if (isSuccess) markMyFailuresSeen(runs);
+	}, [isSuccess, markMyFailuresSeen, runs]);
+
 	const runsById = useMemo(
 		() => new Map(runs.map((run) => [run.id, run])),
 		[runs],
