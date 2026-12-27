@@ -2109,8 +2109,8 @@ msgstr "Zhruba tři týdny od prvního hovoru po nabídku, na konci placená zku
 msgid "About you"
 msgstr "O vás"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Rozhodně. Paradev nepřeposílá žádná API volání. Vlastní API klíče používáte přímo u poskytovatelů AI, které si zvolíte. Máte tak plnou kontrolu nad náklady i využitím."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Samozřejmě. Používáte vlastní předplatné nebo API klíče u poskytovatelů AI podle svého výběru a ti účtují přímo vám. Máte tak plnou kontrolu nad náklady i využitím."
 
 msgid "Accent"
 msgstr "Zvýraznění"
@@ -2711,6 +2711,9 @@ msgstr "Agenti, kteří běží, když jste pryč"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agenti používají tento účet, když volají nástroje Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Agenti používají vaše vlastní předplatné a klíče a poskytovatel účtuje přímo vám. Volání z účtu typu „Lokální“ jdou přímo k poskytovateli. Na vašem počítači procházejí volání z účtu Claude Code, Codex nebo Antigravity typu „Spravováno“ přes router {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Souhrnné využití agentů napříč všemi vývojáři v žebříčku Paradev: tokeny, náklady, využití cache a modely, které lidé volí nejčastěji."
@@ -14540,9 +14543,6 @@ msgstr "Zatím žádné pracovní prostory"
 msgid "No workspaces."
 msgstr "Žádné pracovní prostory."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Ne. {companyName} nikdy nezprostředkovává volání modelů přes proxy. Agenti používají vaše vlastní předplatná a klíče."
-
 msgid "No. Runs on machines you own"
 msgstr "Ne. Běží na vašich vlastních strojích"
 
@@ -14907,8 +14907,8 @@ msgstr "Na této stránce"
 msgid "On window change"
 msgstr "Při změně okna"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Na vašem počítači. Repozitáře, worktree, výstup terminálu i relace agentů zůstávají ve výchozím stavu lokálně; cloudová synchronizace se týká jen metadat účtu a organizace. Paradev nepřeposílá žádná API volání."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Na vašem počítači. Repozitáře, pracovní stromy, výstup terminálu a relace agentů zůstávají ve výchozím nastavení lokálně; cloudová synchronizace zahrnuje jen metadata účtu a organizace. Volání modelů jdou k vašemu poskytovateli AI, a pokud používáte účet agenta typu „Spravováno“, procházejí přes router Paradev."
 
 msgid "On-screen Keyboard"
 msgstr "Klávesnice na obrazovce"
@@ -24166,8 +24166,8 @@ msgstr "Používejte Paradev na mobilu"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Používejte Paradev na telefonu s Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Používejte tarify agentů a API klíče, které už máte. Volání modelů jdou přímo k vašemu poskytovateli."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Používejte tarify agentů a API klíče, které už máte. Poskytovatel účtuje přímo vám."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Používejte nejlepšího agenta. Bez uzamčení u jednoho."

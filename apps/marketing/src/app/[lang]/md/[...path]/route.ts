@@ -246,7 +246,7 @@ function enterprisePage(i18n: I18n): MarkdownPage {
 			"",
 			"## Where your code runs",
 			"",
-			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. ${BRAND.NAME} never proxies model API calls.`,
+			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the ${BRAND.NAME} router if you use a Managed agent account.`,
 			"",
 			"## Get in touch",
 			"",

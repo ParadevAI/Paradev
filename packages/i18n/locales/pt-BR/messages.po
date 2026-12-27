@@ -2109,8 +2109,8 @@ msgstr "Cerca de três semanas da primeira conversa até a oferta, terminando co
 msgid "About you"
 msgstr "Sobre você"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Com certeza. O Paradev não faz proxy de nenhuma chamada de API. Você usa suas próprias chaves de API direto com os provedores de IA que escolher. Ou seja, você tem controle total sobre custo e uso."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Com certeza. Você usa suas próprias assinaturas ou chaves de API com os provedores de IA que escolher, e eles cobram diretamente de você. Assim, você tem controle total sobre custos e uso."
 
 msgid "Accent"
 msgstr "Destaque"
@@ -2711,6 +2711,9 @@ msgstr "Agentes que trabalham enquanto você está fora"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Os agentes usam esta conta quando chamam as ferramentas do Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Os agentes usam suas próprias assinaturas e chaves, e o provedor cobra diretamente de você. As chamadas de uma conta “Local” vão direto para o provedor. Na sua própria máquina, as de uma conta “Gerenciada” do Claude Code, Codex ou Antigravity passam pelo roteador do {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Uso agregado de agentes por todos os desenvolvedores do ranking do Paradev: tokens, custo, uso de cache e os modelos que as pessoas escolhem com mais frequência."
@@ -14540,9 +14543,6 @@ msgstr "Nenhuma área de trabalho ainda"
 msgid "No workspaces."
 msgstr "Nenhuma área de trabalho."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Não. O {companyName} nunca atua como proxy nas chamadas aos modelos. Os agentes usam suas próprias assinaturas e chaves."
-
 msgid "No. Runs on machines you own"
 msgstr "Não. Roda em máquinas suas"
 
@@ -14907,8 +14907,8 @@ msgstr "Nesta página"
 msgid "On window change"
 msgstr "Ao alterar a janela"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Na sua máquina. Repositórios, worktrees, saída de terminal e sessões de agente ficam locais por padrão; a sincronização na nuvem cobre só metadados de conta e organização. O Paradev não faz proxy de nenhuma chamada de API."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Na sua máquina. Repositórios, worktrees, saída do terminal e sessões dos agentes ficam locais por padrão; a sincronização na nuvem abrange apenas metadados da conta e da organização. As chamadas aos modelos vão para o seu provedor de IA e passam pelo roteador do Paradev se você usar uma conta de agente “Gerenciada”."
 
 msgid "On-screen Keyboard"
 msgstr "Teclado na tela"
@@ -24166,8 +24166,8 @@ msgstr "Use o Paradev no celular"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Use o Paradev no celular com o Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Use os planos de agentes e as chaves de API que você já tem. As chamadas aos modelos vão direto para o seu provedor."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Use os planos de agentes e as chaves de API que você já tem. O provedor cobra diretamente de você."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Use o melhor agente. Sem ficar preso a nenhum."

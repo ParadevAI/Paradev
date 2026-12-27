@@ -113,7 +113,7 @@ No. Per its docs, the Usage page covers the machine it runs on, and remote hosts
 
 ### Does Paradev route my model calls to read usage?
 
-No. Paradev never proxies model calls. It reads quota from the providers' usage endpoints with the credentials stored on your host, and it reads token counts from the agents' local session logs.
+No. Reading usage does not involve your model calls. Paradev reads quota from the providers' usage endpoints with the credentials stored on your host, and it reads token counts from the agents' local session logs.
 
 ### Can I track two Claude accounts at once?
 

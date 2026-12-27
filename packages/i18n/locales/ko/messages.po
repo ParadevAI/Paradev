@@ -2109,8 +2109,8 @@ msgstr "첫 통화부터 오퍼까지 약 3주가 걸리며, 마지막 단계는
 msgid "About you"
 msgstr "나에 대해"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "물론입니다. Paradev는 어떤 API 호출도 중계하지 않습니다. 선택한 AI 제공사에 직접 본인의 API 키를 사용합니다. 따라서 비용과 사용량을 온전히 통제할 수 있습니다."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "물론입니다. 원하는 AI 제공자에서 자신의 구독이나 API 키를 사용할 수 있으며, 요금은 제공자가 직접 청구합니다. 따라서 비용과 사용량을 직접 관리할 수 있습니다."
 
 msgid "Accent"
 msgstr "강조"
@@ -2711,6 +2711,9 @@ msgstr "자리를 비운 동안에도 실행되는 에이전트"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "에이전트는 Linear 도구를 호출할 때 이 계정을 사용합니다."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "에이전트는 사용자의 구독과 키를 사용하며, 요금은 제공자가 직접 청구합니다. ‘로컬’ 계정의 호출은 제공자에게 바로 전달됩니다. 사용자의 컴퓨터에서 ‘관리됨’ Claude Code, Codex, Antigravity 계정의 호출은 {companyName} 라우터를 거칩니다."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev 리더보드에 참여한 모든 개발자의 에이전트 사용량 집계입니다. 토큰, 비용, 캐시 사용, 그리고 가장 많이 선택되는 모델을 확인하세요."
@@ -14540,9 +14543,6 @@ msgstr "아직 워크스페이스가 없습니다"
 msgid "No workspaces."
 msgstr "워크스페이스가 없습니다."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "아니요. {companyName}는 모델 호출을 프록시하지 않습니다. 에이전트는 내 구독과 키를 사용합니다."
-
 msgid "No. Runs on machines you own"
 msgstr "아니요. 직접 보유한 머신에서 실행됩니다"
 
@@ -14907,8 +14907,8 @@ msgstr "이 페이지에서"
 msgid "On window change"
 msgstr "창 변경 시"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "본인의 머신에서 실행됩니다. 리포지토리, worktree, 터미널 출력, 에이전트 세션은 기본적으로 로컬에 머물고, 클라우드 동기화는 계정과 조직 메타데이터만 다룹니다. Paradev는 어떤 API 호출도 중계하지 않습니다."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "사용자의 컴퓨터에서 실행됩니다. 저장소, 워크트리, 터미널 출력, 에이전트 세션은 기본적으로 로컬에 유지되며, 클라우드 동기화는 계정과 조직 메타데이터만 다룹니다. 모델 호출은 AI 제공자에게 전달되며, ‘관리됨’ 에이전트 계정을 사용하면 Paradev 라우터를 거칩니다."
 
 msgid "On-screen Keyboard"
 msgstr "화면 키보드"
@@ -24166,8 +24166,8 @@ msgstr "모바일에서 Paradev 사용하기"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Pro로 휴대폰에서 Paradev를 사용하세요."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "이미 가진 에이전트 플랜과 API 키를 사용하세요. 모델 호출은 제공업체로 바로 갑니다."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "이미 가진 에이전트 플랜과 API 키를 사용하세요. 요금은 제공자가 직접 청구합니다."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "최고의 에이전트를 쓰세요. 종속될 일은 없습니다."

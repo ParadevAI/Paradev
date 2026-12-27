@@ -27,7 +27,7 @@ This comparison is published by Paradev. Tembo details were checked against [tem
 | Where agents run | Your machine, remote hosts you add, your own Linux server (Bring Your Own Cloud), or cloud workspaces | A dedicated Linux VM per session in Tembo's cloud; self-hosted in your AWS, GCP, or Azure account |
 | Isolation | Git worktree and branch per workspace | One VM per session, destroyed when the session ends |
 | Agents | Any CLI agent: presets for Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, Copilot CLI, Grok, Kimi Code, Mistral Vibe, Amp, Pi, and custom commands | Claude Code, Codex, Cursor, OpenCode, Pi, Amp, Grok Build, Antigravity, and Tembo's own fx |
-| Model billing | Your own subscriptions and keys; Paradev never proxies model calls | Your Claude, ChatGPT, or SuperGrok subscription, your own keys, or Tembo Gateway at per-token prices |
+| Model billing | Your own subscriptions and keys; your provider bills you directly | Your Claude, ChatGPT, or SuperGrok subscription, your own keys, or Tembo Gateway at per-token prices |
 | How tasks start | You start them in the app or CLI; automations on schedules and GitHub, Slack, Linear events; tasks synced with Linear and GitHub Issues | Dashboard, `@tembo` in Slack or pull request comments, Linear or Jira assignment, webhooks, schedules |
 | Review | Changes pane with diff, commit, push, and PR; Pull Requests view with checks and line comments | Changes tab before the PR, then `@tembo` comments on the PR; one PR per repo for multi-repo work |
 | Pricing | Free; Pro {{price:pro}}/user/month; Team {{price:team}}; Ultra {{price:ultra}}; Enterprise custom | 7-day trial; Pro $60/month; Max $200/month; Enterprise custom; usage billed from a balance |
@@ -59,7 +59,7 @@ Paradev runs agents on your machine by default, next to your local tools. To kee
 
 Both are agent-agnostic. Tembo lets you set a default agent and model per agent or session, and you can connect your Claude, ChatGPT, or SuperGrok subscription. Tembo still bills VM compute for those sessions.
 
-Paradev runs any CLI agent in a terminal, including custom commands. It uses your own subscriptions and keys and never proxies model calls. When a new agent CLI ships, you can run it in Paradev the same day.
+Paradev runs any CLI agent in a terminal, including custom commands. It uses your own subscriptions and keys, and your provider bills you directly. When a new agent CLI ships, you can run it in Paradev the same day.
 
 ### How do tasks start?
 

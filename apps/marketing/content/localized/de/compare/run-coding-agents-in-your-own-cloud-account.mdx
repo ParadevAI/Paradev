@@ -65,7 +65,7 @@ Die Dokumentation führt auf, was den Server neben normalen Aufrufen an GitHub u
 - Agenten senden das, was sie lesen, mit deinen Keys an ihren Modellanbieter.
 - Wenn du einen Workspace von einem anderen Gerät aus öffnest, läuft dessen Terminal- und Port-Traffic über den Relay.
 
-Der Host bindet sich an `127.0.0.1` und erreicht deine Geräte über den Relay. Der Server braucht also keine offenen eingehenden Ports. Agenten nutzen deine eigenen Abos und Keys. Paradev leitet keine Modellaufrufe weiter.
+Der Host bindet sich an `127.0.0.1` und erreicht deine Geräte über den Relay. Der Server braucht also keine offenen eingehenden Ports. Agenten nutzen deine eigenen Abos und Keys, und dein Anbieter rechnet direkt mit dir ab.
 
 ### Einrichtung
 
@@ -151,7 +151,7 @@ Einen kostenpflichtigen Tarif. Der Server ist ein Host mit Fernzugriff. Siehe [P
 
 ### Laufen Modellaufrufe über Paradev?
 
-Nein. Agenten nutzen deine eigenen Abos und Keys, und Paradev leitet keine Modellaufrufe weiter. Die Agenten-CLI auf deinem Server ruft ihren Modellanbieter selbst auf.
+Nicht mit einem Konto vom Typ „Lokal“: Die Agenten-CLI auf deinem Server ruft ihren Modellanbieter direkt auf. Mit einem Claude-Code-, Codex- oder Antigravity-Konto vom Typ „Verwaltet“ laufen die Aufrufe über den Router von Paradev. In beiden Fällen nutzen Agenten deine eigenen Abos und Keys, und dein Anbieter rechnet direkt mit dir ab.
 
 ### Bleibt mit einem selbst gehosteten Runner alles in meinem Netzwerk?
 

@@ -65,7 +65,7 @@ La documentation liste ce qui sort encore du serveur, en dehors des appels norma
 - Les agents envoient ce qu’ils lisent à leur fournisseur de modèles, avec vos clés.
 - Quand vous ouvrez un espace de travail depuis un autre appareil, le trafic de ses terminaux et de ses ports passe par le relais.
 
-L’hôte écoute sur `127.0.0.1` et joint vos appareils via le relais : le serveur n’a donc besoin d’aucun port entrant ouvert. Les agents utilisent vos propres abonnements et clés. Paradev ne sert pas d’intermédiaire pour les appels aux modèles.
+L’hôte écoute sur `127.0.0.1` et joint vos appareils via le relais : le serveur n’a donc besoin d’aucun port entrant ouvert. Les agents utilisent vos propres abonnements et clés, et votre fournisseur vous facture directement.
 
 ### Installation
 
@@ -151,7 +151,7 @@ Un forfait payant. Le serveur est un hôte d’accès à distance. Voir les [tar
 
 ### Les appels aux modèles passent-ils par Paradev ?
 
-Non. Les agents utilisent vos propres abonnements et clés, et Paradev ne sert pas d’intermédiaire pour les appels aux modèles. L’agent CLI installé sur votre serveur appelle son fournisseur de modèles.
+Pas avec un compte « Local » : l’agent CLI installé sur votre serveur appelle directement son fournisseur de modèles. Avec un compte Claude Code, Codex ou Antigravity « Géré », ses appels passent par le routeur de Paradev. Dans les deux cas, les agents utilisent vos propres abonnements et clés, et votre fournisseur vous facture directement.
 
 ### Avec un runner auto-hébergé, est-ce que tout reste dans mon réseau ?
 
