@@ -22,15 +22,18 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { CloudDeviceOption } from "../DashboardNewWorkspaceForm/components/DevicePicker/components/CloudDeviceOption";
 import { CloudShortcutPill } from "./components/CloudShortcutPill";
 import { SupersetIcon } from "./components/SupersetIcon";
+import { WorkspaceComposerLayout } from "./components/WorkspaceComposerLayout";
 import { cloudEntryState, selectCloud } from "./utils/cloudEntryState";
 
 function CloudComposer({
 	draft,
 	plan,
 	narrow = false,
+	compact = false,
 }: {
 	draft: string;
 	narrow?: boolean;
+	compact?: boolean;
 	plan: "Free" | "Pro" | "Checking";
 }) {
 	const access = cloudEntryState({
@@ -71,7 +74,13 @@ function CloudComposer({
 			? "Start in Cloud"
 			: "Start locally";
 	return (
-		<main className="relative mx-auto flex h-[calc(100dvh-3rem)] w-full max-w-[620px] flex-col px-4 pb-4 text-sm [container-type:size]">
+		<main
+			className="relative mx-auto flex h-[calc(100dvh-3rem)] w-full max-w-[640px] flex-col text-sm [container-type:size]"
+			style={{
+				maxWidth: compact ? 480 : narrow ? 463 : undefined,
+				height: compact ? 348 : undefined,
+			}}
+		>
 			{upgrade && (
 				<ProFeaturesDialog
 					highlightedFeatureId="cloud-workspaces"
@@ -98,19 +107,19 @@ function CloudComposer({
 					</button>
 				</div>
 			</header>
-			<section
-				className="mx-auto w-full shrink-0 pt-[max(3.5rem,20cqh)] pb-12"
-				style={{ maxWidth: narrow ? 415 : undefined }}
-			>
-				<div className="flex min-h-[clamp(4rem,calc(16cqh_-_2.375rem),8rem)] items-start justify-center">
-					{!checking && !cloud && !dismissed && (
+			<WorkspaceComposerLayout
+				action={
+					!checking &&
+					!cloud &&
+					!dismissed && (
 						<CloudShortcutPill
 							locked={locked}
 							onSelect={() => choose(true)}
 							onDismiss={() => setDismissed(true)}
 						/>
-					)}
-				</div>
+					)
+				}
+			>
 				<div className="mb-2.5 flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[13px] text-muted-foreground">
 					<span className="flex items-center gap-1.5">
 						<LuFolderGit2 className="size-4" />
@@ -240,7 +249,7 @@ function CloudComposer({
 						</div>
 					)}
 				</div>
-			</section>
+			</WorkspaceComposerLayout>
 			<footer className="mt-auto text-center text-muted-foreground text-xs">
 				Interactive preview · No compute or credits used
 			</footer>
@@ -360,5 +369,14 @@ export const CenteredCloud: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Run in Cloud" }));
 		await expect(canvas.getByRole("button", { name: "Cloud" })).toBeVisible();
 		await expect(canvas.getByRole("textbox")).toHaveValue(args.draft);
+	},
+};
+
+export const MinimumWindow: Story = {
+	args: { draft: "", compact: true, plan: "Free" },
+	play: async ({ canvasElement }) => {
+		const pane = within(canvasElement).getByRole("main");
+		await expect(pane.scrollHeight).toBeLessThanOrEqual(pane.clientHeight);
+		await expect(pane.scrollWidth).toBeLessThanOrEqual(pane.clientWidth);
 	},
 };

@@ -103,6 +103,7 @@ import { CloudShortcutPill } from "./components/CloudShortcutPill";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
+import { WorkspaceComposerLayout } from "./components/WorkspaceComposerLayout";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
 import { useCloudAccessRetry } from "./hooks/useCloudAccessRetry";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
@@ -1519,59 +1520,58 @@ export function NewWorkspaceScreen({
 						}
 					/>
 				)}
-				<div className="absolute inset-x-0 top-[max(3.5rem,20%)] flex flex-col items-center px-6 pb-10">
+				<div className="absolute inset-x-0 top-0">
 					<h1 className="sr-only">
 						<Trans>What should we build next?</Trans>
 					</h1>
-					<div className="flex min-h-[clamp(4rem,calc(16cqh_-_2.375rem),8rem)] w-full max-w-[592px] items-start justify-center">
-						{workspaceAction}
-					</div>
-					<div className="flex w-full max-w-[592px] flex-col gap-2.5">
-						<div className="flex min-w-0 flex-wrap items-center gap-1.5 px-1">
-							{contextPickers}
-							{devicePicker}
-						</div>
-						{composer}
-						<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-								{modePicker}
+					<WorkspaceComposerLayout action={workspaceAction}>
+						<div className="flex w-full flex-col gap-2.5">
+							<div className="flex min-w-0 flex-wrap items-center gap-1.5 px-1">
+								{contextPickers}
+								{devicePicker}
 							</div>
-							<div className="flex shrink-0 items-center gap-1.5">
-								{setupButton}
-								{agentSwitcher && (
-									<ModelPicker
-										agentSwitcher={agentSwitcher}
-										configOptions={launchOptions}
-										onOpenChange={setModelPickerOpen}
-										onSelect={selectLaunchOption}
-										open={modelPickerOpen}
-									/>
-								)}
+							{composer}
+							<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+									{modePicker}
+								</div>
+								<div className="flex shrink-0 items-center gap-1.5">
+									{setupButton}
+									{agentSwitcher && (
+										<ModelPicker
+											agentSwitcher={agentSwitcher}
+											configOptions={launchOptions}
+											onOpenChange={setModelPickerOpen}
+											onSelect={selectLaunchOption}
+											open={modelPickerOpen}
+										/>
+									)}
+								</div>
+							</div>
+							<div className="mt-0.5 flex flex-col items-start gap-2">
+								{cloudSetupHint}
+								{setUpEnvironmentButton}
+								<AnimatePresence initial={false}>
+									{showSamplePrompts && (
+										<motion.div
+											key="sample-prompts"
+											initial={{ opacity: 0, y: 12 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, transition: { duration: 0 } }}
+											transition={{
+												type: "tween",
+												duration: 0.15,
+												ease: "easeOut",
+											}}
+											className="w-full"
+										>
+											{samplePromptsList}
+										</motion.div>
+									)}
+								</AnimatePresence>
 							</div>
 						</div>
-						<div className="mt-0.5 flex flex-col items-start gap-2">
-							{cloudSetupHint}
-							{setUpEnvironmentButton}
-							<AnimatePresence initial={false}>
-								{showSamplePrompts && (
-									<motion.div
-										key="sample-prompts"
-										initial={{ opacity: 0, y: 12 }}
-										animate={{ opacity: 1, y: 0 }}
-										exit={{ opacity: 0, transition: { duration: 0 } }}
-										transition={{
-											type: "tween",
-											duration: 0.15,
-											ease: "easeOut",
-										}}
-										className="w-full"
-									>
-										{samplePromptsList}
-									</motion.div>
-								)}
-							</AnimatePresence>
-						</div>
-					</div>
+					</WorkspaceComposerLayout>
 				</div>
 			</ComposerDropZone>
 		);
