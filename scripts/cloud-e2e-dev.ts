@@ -29,7 +29,9 @@ import {
 	signSandboxGateTicket,
 } from "../packages/shared/src/sandbox/gate";
 import {
+	canRepairLogin,
 	checkDevAccess,
+	checkSandboxEntitlement,
 	devApiOrigin,
 	existingLoginNotice,
 	isWorkspaceBranch,
@@ -187,16 +189,25 @@ async function ownsSession(id: string, userId: string, organizationId: string) {
 	}
 }
 
+class LoginRepairError extends Error {}
+
 async function repairDevLogin() {
 	if (process.env.NODE_ENV !== "development")
 		fail("--repair-dev-login requires NODE_ENV=development");
+	if (!canRepairLogin(env, workspaceBranchName(env, basename(ROOT))))
+		fail(
+			"Login repair requires a dedicated Neon branch named cloud-<sandbox workspace UUID> or dev-<local workspace UUID>. A display name can select a shared branch.",
+		);
 	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
 	try {
 		const notice = await sql.begin(async (tx) => {
 			const [user] = await tx`
 				select id from auth.users where email = ${DEV_EMAIL}
 				and deleted_at is null and deletion_requested_at is null for update`;
-			if (!user) throw new Error("Missing or inactive Local Admin");
+			if (!user)
+				throw new LoginRepairError(
+					"Local Admin is missing or inactive. Check db:seed-dev on this branch.",
+				);
 			const existing = existingLoginNotice(
 				await tx`
 				select provider_id, password is not null as has_password
@@ -204,7 +215,11 @@ async function repairDevLogin() {
 			);
 			if (existing) return existing;
 
-			const { auth } = await import("../packages/auth/src/server");
+			const { auth } = await import("../packages/auth/src/server").catch(() => {
+				throw new LoginRepairError(
+					"Could not load the development auth server. Check dependencies and auth configuration.",
+				);
+			});
 			const password = await (await auth.$context).password.hash(DEV_PASSWORD);
 			await tx`insert into auth.accounts (user_id, provider_id, account_id, password, updated_at)
 				values (${user.id}, 'credential', ${user.id}, ${password}, now())`;
@@ -419,9 +434,11 @@ if (!env.AUTUMN_SECRET_KEY?.startsWith("am_sk_test_"))
 	);
 if (mode === "--repair-dev-login") {
 	devApiOrigin(api);
-	await repairDevLogin().catch(() =>
+	await repairDevLogin().catch((error: unknown) =>
 		fail(
-			"Could not restore Local Admin. Verify the branch is migrated and db:seed-dev created an active user.",
+			error instanceof LoginRepairError
+				? error.message
+				: "Could not restore Local Admin. Check the dev database connection, schema and write permissions.",
 		),
 	);
 	process.exit(0);
@@ -429,6 +446,10 @@ if (mode === "--repair-dev-login") {
 const access = await checkDevAccess(api, ownsSession).catch((error: Error) =>
 	fail(error.message),
 );
+await checkSandboxEntitlement(
+	env.AUTUMN_SECRET_KEY,
+	access.organizationId,
+).catch((error: Error) => fail(error.message));
 step(
 	`Local Admin can list environments in organization ${access.organizationId}`,
 );

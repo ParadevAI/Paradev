@@ -34,7 +34,9 @@ This checks that both database URLs match the worktree’s unprotected,
 non-default Neon branch by name and `NEON_BRANCH_ID`. It signs in as Local
 Admin, verifies the API session exists on that branch and calls
 `environment.list` for the active organization. A successful empty list
-is sufficient. It creates a dev session but no GitHub fixtures, environment,
+is sufficient for the API check. The runner also verifies the active
+organization’s `cloud_access` flag directly with Autumn Sandbox so a cached
+billing result cannot make this check pass. It creates a dev session but no GitHub fixtures, environment,
 box, tunnel or billing records. The full run repeats this check even if
 `e2e-dev-env` already exists.
 
@@ -50,8 +52,13 @@ box, tunnel or billing records. The full run repeats this check even if
   bun scripts/cloud-e2e-dev.ts --check-access
   ```
 
-  If sign-in still returns 401, use the repair only on this worktree’s
-  disposable branch. The dev password is shared. Keep the API local.
+  If sign-in still returns 401, use the repair only on a disposable
+  branch dedicated to the workspace. The cloud setup names it
+  `cloud-<SUPERSET_SANDBOX_WORKSPACE_ID>`. Local repair requires a branch
+  provisioned as `dev-<SUPERSET_WORKSPACE_ID>` with the full workspace UUID.
+  Two checkouts can share a display name and the same Neon branch. On a
+  name-only branch, stop here and use a dedicated workspace for repair.
+  Never relabel a shared branch. The dev password is shared. Keep the API local.
 
   ```bash
   NODE_ENV=development bun scripts/cloud-e2e-dev.ts --repair-dev-login

@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { DEV_EMAIL } from "../../packages/shared/src/dev-credentials";
 import {
+	canRepairLogin,
 	checkDevAccess,
+	checkSandboxEntitlement,
 	existingLoginNotice,
 	isWorkspaceBranch,
 	workspaceBranchName,
@@ -185,4 +187,29 @@ test("only a user with no account links can receive a new login", () => {
 		existingLoginNotice([{ ...credential, has_password: false }]),
 	).toContain("without a password login");
 	expect(existingLoginNotice([linked, credential])).toContain("does not reset");
+});
+
+test("repair refuses a reusable display name even on a matching Neon branch", () => {
+	const id = "f81534b4-9bcb-4ff5-8698-523bc895449a";
+	const local = { SUPERSET_WORKSPACE_ID: id };
+	expect(canRepairLogin(local, "shared")).toBe(false);
+	expect(canRepairLogin(local, `dev-${id}`)).toBe(true);
+	expect(
+		canRepairLogin({ ...local, SUPERSET_WORKSPACE_ID: "shared" }, "dev-shared"),
+	).toBe(false);
+	const cloud = { SUPERSET_SANDBOX_WORKSPACE_ID: id };
+	expect(canRepairLogin(cloud, `cloud-${id}`)).toBe(true);
+	expect(canRepairLogin(cloud, `dev-${id}`)).toBe(false);
+});
+test("a cached API success cannot replace the sandbox customer's cloud flag", async () => {
+	const check = (customer: object) =>
+		checkSandboxEntitlement("am_sk_test_example", "dev", async () =>
+			Response.json(customer),
+		);
+	const entitled = { env: "sandbox", id: "dev", flags: { cloud_access: {} } };
+	await check(entitled);
+	for (const other of [{ flags: {} }, { env: "live" }, { id: "another" }])
+		await expect(check({ ...entitled, ...other })).rejects.toThrow(
+			"cloud_access",
+		);
 });

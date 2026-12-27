@@ -137,3 +137,48 @@ export async function checkDevAccess(
 	}
 	return { api: origin, organizationId, userId, headers };
 }
+
+export function canRepairLogin(
+	env: Record<string, string | undefined>,
+	branchName: string,
+) {
+	const box = env.SUPERSET_SANDBOX_WORKSPACE_ID;
+	const id = box || env.SUPERSET_WORKSPACE_ID;
+	if (!id || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
+		return false;
+	return box ? branchName === `cloud-${id}` : branchName === `dev-${id}`;
+}
+
+export async function checkSandboxEntitlement(
+	key: string,
+	organizationId: string,
+	request: (url: string, options: RequestInit) => Promise<Response> = fetch,
+) {
+	if (!key.startsWith("am_sk_test_"))
+		throw new Error("Autumn sandbox key required");
+	const response = await request("https://api.useautumn.com/v1/customers.get", {
+		method: "POST",
+		redirect: "error",
+		headers: {
+			"Content-Type": "application/json",
+			"x-api-version": "2.4.0",
+			authorization: `Bearer ${key}`,
+		},
+		body: JSON.stringify({ customer_id: organizationId }),
+	}).catch(() => {
+		throw new Error("Cannot reach Autumn Sandbox.");
+	});
+	if (!response.ok)
+		throw new Error(
+			`Autumn Sandbox customer lookup failed for organization ${organizationId} (HTTP ${response.status}).`,
+		);
+	const customer = await response.json().catch(() => null);
+	if (
+		customer?.env !== "sandbox" ||
+		customer.id !== organizationId ||
+		!customer.flags?.cloud_access
+	)
+		throw new Error(
+			`Could not verify cloud_access in Autumn Sandbox for organization ${organizationId}. Check the sandbox customer and billing cache.`,
+		);
+}
