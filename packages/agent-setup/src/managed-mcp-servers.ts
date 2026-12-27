@@ -222,11 +222,16 @@ function syncJsonMcpServers(
 	let mutated = false;
 	const nextTracked: Record<string, string> = {};
 
+	// Server names are plugin names, and "constructor" is a valid one:
+	// membership checks must be own-property checks, or Object.prototype
+	// members look like tracked entries (and hashing one throws).
 	// Reap entries we wrote that are no longer desired — unless the user
 	// edited them since, in which case ownership transfers to the user.
 	for (const [name, writtenHash] of Object.entries(tracked)) {
-		if (name in desired) continue;
-		const current = container[name];
+		if (Object.hasOwn(desired, name)) continue;
+		const current = Object.hasOwn(container, name)
+			? container[name]
+			: undefined;
 		if (current !== undefined && hashMcpServerValue(current) === writtenHash) {
 			delete container[name];
 			mutated = true;
@@ -236,16 +241,18 @@ function syncJsonMcpServers(
 	for (const [name, config] of Object.entries(desired)) {
 		const value = toJsonMcpServerValue(config);
 		const valueHash = hashMcpServerValue(value);
-		const current = container[name];
+		const current = Object.hasOwn(container, name)
+			? container[name]
+			: undefined;
 
-		if (current !== undefined && !(name in tracked)) {
+		if (current !== undefined && !Object.hasOwn(tracked, name)) {
 			// The user defined this server themselves before we got here;
 			// their entry wins and stays theirs.
 			continue;
 		}
 		if (
 			current !== undefined &&
-			name in tracked &&
+			Object.hasOwn(tracked, name) &&
 			hashMcpServerValue(current) !== tracked[name]
 		) {
 			// We wrote it once, the user edited it since: theirs now.
@@ -414,7 +421,8 @@ export function readExternallyConfiguredMcpServers(
 			if (isPlainObject(root)) {
 				if (isPlainObject(root.mcpServers)) {
 					for (const [name, config] of Object.entries(root.mcpServers)) {
-						if (!(name in tracked)) record(name, config, "Claude Code");
+						if (!Object.hasOwn(tracked, name))
+							record(name, config, "Claude Code");
 					}
 				}
 				if (isPlainObject(root.projects)) {
@@ -442,7 +450,7 @@ export function readExternallyConfiguredMcpServers(
 		if (isPlainObject(root) && isPlainObject(root.mcpServers)) {
 			const pdevTracked = ledger.files[pdevPath] ?? {};
 			for (const [name, config] of Object.entries(root.mcpServers)) {
-				if (!(name in pdevTracked)) record(name, config, "pdev");
+				if (!Object.hasOwn(pdevTracked, name)) record(name, config, "pdev");
 			}
 		}
 	} catch {}

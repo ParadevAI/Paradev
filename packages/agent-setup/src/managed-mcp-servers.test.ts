@@ -161,6 +161,28 @@ describe("syncManagedMcpServers — Claude", () => {
 		expect(readFileSync(claudeJson, "utf-8")).toBe("{ not json");
 	});
 
+	it("treats a server named like an Object.prototype member as an ordinary entry", () => {
+		// "constructor" is a valid plugin name, but `"constructor" in {}` is
+		// true and `({}).constructor` is the Object function — bare `in` /
+		// indexing mistook the inherited member for a tracked user entry
+		// and hashing it threw, losing the whole sync round.
+		run({ constructor: LINEAR });
+
+		expect(readClaude().mcpServers).toEqual({
+			constructor: { type: "http", url: "https://mcp.linear.app/mcp" },
+		});
+		const ledger = JSON.parse(readFileSync(ledgerPath, "utf-8"));
+		expect(Object.keys(ledger.files[claudeJson])).toEqual(["constructor"]);
+
+		// Converged: a second sync is a no-op, and uninstall reaps it.
+		run({ constructor: LINEAR });
+		expect(readClaude().mcpServers).toEqual({
+			constructor: { type: "http", url: "https://mcp.linear.app/mcp" },
+		});
+		run({});
+		expect(readClaude().mcpServers).toEqual({});
+	});
+
 	it("creates nothing when desired is empty and no file exists", () => {
 		run({});
 		expect(existsSync(claudeJson)).toBe(false);
@@ -511,6 +533,29 @@ describe("readExternallyConfiguredMcpServers", () => {
 		expect(readExternal()).toEqual([
 			{ name: "notion", command: "notion-mcp", source: "Claude Code" },
 		]);
+	});
+
+	it("reports a user-defined server named like an Object.prototype member", () => {
+		writeFileSync(
+			claudeJson,
+			JSON.stringify({
+				mcpServers: { constructor: { command: "my-constructor" } },
+			}),
+		);
+
+		// The user's entry wins over a desired one of the same name, stays
+		// untracked, and is reported as externally configured.
+		run({ constructor: LINEAR });
+		expect(readClaude().mcpServers).toEqual({
+			constructor: { command: "my-constructor" },
+		});
+		expect(readExternal()).toEqual([
+			{ name: "constructor", command: "my-constructor", source: "Claude Code" },
+		]);
+		run({});
+		expect(readClaude().mcpServers).toEqual({
+			constructor: { command: "my-constructor" },
+		});
 	});
 
 	it("sweeps Claude project scopes, carrying urls for matching", () => {
