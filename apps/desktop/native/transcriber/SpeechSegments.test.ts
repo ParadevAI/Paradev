@@ -9,20 +9,76 @@ const source = readFileSync(
 
 describe.skipIf(!Bun.which("swift"))("dictation across pauses", () => {
 	test.each([
-		["en", ["One.", "Two.", "Three."], "One. Two. Three."],
-		["en", ["One.", ""], "One."],
-		["en", ["One.", " Two."], "One. Two."],
-		["zh", ["你好", "世界"], "你好世界"],
-		["ja", ["おはよう", "ございます"], "おはようございます"],
+		[
+			"en",
+			[
+				[0, "One."],
+				[2, "Two."],
+				[4, "Three."],
+			],
+			"One. Two. Three.",
+		],
+		[
+			"en",
+			[
+				[0, "One."],
+				[2, "Two."],
+				[2, "Two."],
+			],
+			"One. Two.",
+		],
+		[
+			"en",
+			[
+				[0, "Again."],
+				[2, "Again."],
+			],
+			"Again. Again.",
+		],
+		[
+			"en",
+			[
+				[0, "One."],
+				[0, ""],
+			],
+			"One.",
+		],
+		[
+			"en",
+			[
+				[0, "One."],
+				[2, " Two."],
+			],
+			"One. Two.",
+		],
+		[
+			"zh",
+			[
+				[0, "你好"],
+				[2, "世界"],
+			],
+			"你好世界",
+		],
+		[
+			"ja",
+			[
+				[0, "おはよう"],
+				[2, "ございます"],
+			],
+			"おはようございます",
+		],
 	] as const)("%s segments %j produce %s", (language, results, expected) => {
-		const output = execFileSync("swift", ["-", language, ...results], {
+		const args = results.flatMap(([start, text]) => [String(start), text]);
+		const output = execFileSync("swift", ["-", language, ...args], {
 			input: `${source}
-let args = CommandLine.arguments.dropFirst()
-var segments = SpeechSegments(languageCode: args.first)
-for text in args.dropFirst().dropLast() {
-	precondition(segments.add(text, isFinal: false) == nil)
+var args = CommandLine.arguments.dropFirst()
+var segments = SpeechSegments(languageCode: args.removeFirst())
+while !args.isEmpty {
+	let start = Double(args.removeFirst())
+	let text = args.removeFirst()
+	let result = segments.add(text, start: start, isFinal: args.isEmpty)
+	if args.isEmpty { print(result ?? "") } else { precondition(result == nil) }
 }
-print(segments.add(args.last!, isFinal: true) ?? "")
 `,
 			encoding: "utf8",
 		});

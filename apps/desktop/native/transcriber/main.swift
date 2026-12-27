@@ -77,9 +77,13 @@ func transcribeWithRecognizer(url: URL, locale: Locale) async throws -> String {
 			if let error {
 				resumed = true
 				continuation.resume(throwing: error)
-			} else if let result,
-				let text = segments.add(result.bestTranscription.formattedString, isFinal: result.isFinal)
-			{
+			} else if let result {
+				let transcription = result.bestTranscription
+				guard let text = segments.add(
+					transcription.formattedString,
+					start: transcription.segments.first?.timestamp,
+					isFinal: result.isFinal
+				) else { return }
 				resumed = true
 				continuation.resume(returning: text)
 			}
