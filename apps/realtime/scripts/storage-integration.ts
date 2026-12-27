@@ -91,10 +91,21 @@ async function main() {
 	jwk.alg = "RS256";
 	jwk.use = "sig";
 
+	const revoked = new Set<string>();
 	const jwks = Bun.serve({
 		port: JWKS_PORT,
 		fetch(request) {
-			if (new URL(request.url).pathname === "/api/auth/jwks") {
+			const { pathname } = new URL(request.url);
+			if (
+				pathname === "/api/auth/validate-bearer" &&
+				request.method === "POST"
+			) {
+				const bearer = request.headers.get("authorization");
+				return new Response(null, {
+					status: bearer && !revoked.has(bearer) ? 204 : 401,
+				});
+			}
+			if (pathname === "/api/auth/jwks") {
 				return Response.json({ keys: [jwk] });
 			}
 			return new Response("not found", { status: 404 });
@@ -282,6 +293,11 @@ async function main() {
 		method: "POST",
 	});
 	check("refuses a request with no JWT", noAuth.status === 401, noAuth.status);
+
+	const revokedJwt = await mint(MEMBER, [ORG], "Revoked");
+	revoked.add(`Bearer ${revokedJwt}`);
+	const denied = await ticket(ORG_PAGE, revokedJwt);
+	check("refuses a revoked JWT", denied.status === 401, denied.status);
 
 	const outsiderTicket = await ticket(ORG_PAGE, outsiderJwt);
 	check(

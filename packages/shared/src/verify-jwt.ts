@@ -108,7 +108,7 @@ export async function workerAccessAllowed(
 		const access = await fetch(new URL("/api/auth/validate-bearer", authUrl), {
 			method: "POST",
 			headers: { Authorization: `${scheme} ${token}` },
-			redirect: "error",
+			redirect: "manual",
 			signal: AbortSignal.timeout(5000),
 		});
 		return access.status === 204;
