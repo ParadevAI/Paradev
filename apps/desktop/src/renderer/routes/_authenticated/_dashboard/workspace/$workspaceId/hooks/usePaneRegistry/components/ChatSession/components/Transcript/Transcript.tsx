@@ -38,6 +38,7 @@ import {
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
 } from "../../constants";
 import type { ChatForkTarget } from "../../types";
+import { JumpToLastPromptButton } from "./components/JumpToLastPromptButton";
 import { ReplySelectionToolbar } from "./components/ReplySelectionToolbar";
 import { TranscriptFindBar } from "./components/TranscriptFindBar";
 import { TranscriptRowItem } from "./components/TranscriptRowItem";
@@ -323,13 +324,19 @@ export function Transcript({
 		eager: find.isOpen,
 	});
 
+	const [jumpMessageId, setJumpMessageId] = useState<string | null>(null);
+	const jumpToMessage = useCallback((messageId: string) => {
+		readerScrolledAway.current = true;
+		setJumpMessageId(messageId);
+	}, []);
+	const revealTargetId = revealMessageId ?? jumpMessageId;
 	const revealRowKey = useMemo(
 		() =>
-			revealMessageId === null
+			revealTargetId === null
 				? null
-				: (rows.find((row) => rowMessageId(row) === revealMessageId)?.key ??
+				: (rows.find((row) => rowMessageId(row) === revealTargetId)?.key ??
 					null),
-		[rows, revealMessageId],
+		[rows, revealTargetId],
 	);
 	const findMountsAll = useDeferredValue(find.isOpen);
 	const transcriptWindow = useTranscriptWindow({
@@ -350,14 +357,21 @@ export function Transcript({
 	const { holdRevealUntilScrollEnds } = transcriptWindow;
 
 	useEffect(() => {
-		if (revealMessageId === null) return;
+		if (revealTargetId === null) return;
 		holdRevealUntilScrollEnds();
-		scrollerRef.current.scrollToMessage(revealMessageId, {
+		scrollerRef.current.scrollToMessage(revealTargetId, {
 			align: "start",
-			behavior: "smooth",
+			// A smooth scroll stops short when the rows it passes take their real height.
+			behavior: revealTargetId === jumpMessageId ? "auto" : "smooth",
 		});
+		setJumpMessageId(null);
 		onMessageRevealed?.();
-	}, [revealMessageId, onMessageRevealed, holdRevealUntilScrollEnds]);
+	}, [
+		revealTargetId,
+		jumpMessageId,
+		onMessageRevealed,
+		holdRevealUntilScrollEnds,
+	]);
 
 	const firstPendingApprovalId = approvals[0]?.id ?? null;
 	useEffect(() => {
@@ -479,8 +493,9 @@ export function Transcript({
 						</TranscriptHarnessProvider>
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>
-				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
-					<ScrollToBottomButton />
+				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center gap-2">
+					<JumpToLastPromptButton onJump={jumpToMessage} rows={rows} />
+					<ScrollToBottomButton className="data-[active=false]:absolute" />
 				</div>
 				{replySelection.selection && onQuote && viewport && (
 					<ReplySelectionToolbar
