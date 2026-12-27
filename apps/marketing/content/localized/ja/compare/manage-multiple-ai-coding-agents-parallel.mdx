@@ -64,7 +64,7 @@ git worktree add ../app-search -b feat/search
 
 **Paradevの場合:**
 
-- **ワークスペースごとに任意のエージェントを起動。** Claude Code、Codex、Cursorのエージェント、Antigravity CLI、Copilot CLI、Amp、OpenCodeなどが組み込みエージェントとして用意されており、それ以外のCLIエージェントもカスタムコマンドとして追加できます。どのエージェントも自分のサブスクリプションまたはAPIキーで動き、Paradevはモデルの呼び出しをプロキシしません。Paradevはエージェント本来のCLIを実際のターミナルで起動するため、Claude Codeの`/remote-control`や`/schedule`、Codexの`/review`のようなエージェント独自のコマンドもそのまま使えます。
+- **ワークスペースごとに任意のエージェントを起動。** Claude Code、Codex、Cursorのエージェント、Antigravity CLI、Copilot CLI、Amp、OpenCodeなどが組み込みエージェントとして用意されており、それ以外のCLIエージェントもカスタムコマンドとして追加できます。どのエージェントも自分のサブスクリプションまたはAPIキーで動き、モデルの利用料金はプロバイダーから直接請求されます。Paradevはエージェント本来のCLIを実際のターミナルで起動するため、Claude Codeの`/remote-control`や`/schedule`、Codexの`/review`のようなエージェント独自のコマンドもそのまま使えます。
 - **1つのリポジトリで複数のエージェントを組み合わせる。** あるタスクをClaude Codeに、別のタスクをCodexに任せることも、同じタスクを両方に任せて良い方の結果を残すこともできます。[コーディングエージェントを並べて比較する方法](/compare/compare-coding-agents-side-by-side)をご覧ください。
 - **アプリの外から作業を始める。** CLIでは、1つのコマンドでワークスペースを作成し、プロンプト付きでエージェントを起動できます（`paradev ws create --agent claude --prompt "..."`）。MCPサーバーを使えば、他のエージェントも同じことができます。スケジュール実行の[オートメーション](https://docs.paradev.com/automations)は、選択したホストでエージェントを実行します。
 - **複数のマシンで実行する。** リモートアクセスでmacOSまたはLinuxのマシンをホストとして追加すると、ノートパソコンがスリープしても長時間動くエージェントは作業を続けます。[コーディングエージェントをどこで実行するか](/compare/where-to-run-coding-agents)をご覧ください。
@@ -145,7 +145,7 @@ Paradevでは、各タスクが専用のターミナル、変更ペイン、ブ�
 
 ### 既存のClaude CodeとCodexのサブスクリプションをそのまま使えますか？
 
-はい。Paradevは各エージェント本来のCLIを自分のログインまたはAPIキーで起動し、モデルの呼び出しをプロキシしません。エージェントの利用料金はParadevではなく、各プロバイダーから請求されます。
+はい。Paradevは各エージェント本来のCLIを自分のログインまたはAPIキーで起動します。エージェントの利用料金はParadevではなく、各プロバイダーから請求されます。
 
 ### Claude CodeとCodexを並べて実行し、差分を視覚的にレビューできるデスクトップアプリはありますか？
 

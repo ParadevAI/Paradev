@@ -2109,8 +2109,8 @@ msgstr "從第一次通話到發出 offer 大約三週，最後是一次有薪�
 msgid "About you"
 msgstr "關於你"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "當然可以。Paradev不代理任何API呼叫。你直接用自己的API金鑰對接所選的AI提供商，成本和用量完全由你掌控。"
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "當然可以。你可以在任何 AI 供應商使用自己的訂閱或 API 金鑰，並由供應商直接向你收費。這表示你能完全掌控成本和用量。"
 
 msgid "Accent"
 msgstr "強調色"
@@ -2711,6 +2711,9 @@ msgstr "你離開時也在執行的代理程式"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "代理程式呼叫 Linear 工具時會使用此帳號。"
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "代理使用你自己的訂閱和金鑰，由供應商直接向你收費。「本地」帳戶的呼叫會直接送往供應商。在你自己的電腦上，「託管」的 Claude Code、Codex 或 Antigravity 帳戶的呼叫會經過 {companyName} 的路由器。"
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev 排行榜上所有開發者的彙總代理使用量：tokens、成本、快取使用情況，以及大家最常選用的模型。"
@@ -14540,9 +14543,6 @@ msgstr "暫無工作區"
 msgid "No workspaces."
 msgstr "沒有工作區。"
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "不會。{companyName} 從不代理模型呼叫。代理程式使用你自己的訂閱和金鑰。"
-
 msgid "No. Runs on machines you own"
 msgstr "否。在你自己的機器上執行"
 
@@ -14907,8 +14907,8 @@ msgstr "本頁內容"
 msgid "On window change"
 msgstr "視窗變更時"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "在你自己的機器上。儲存庫、worktree、終端輸出和代理程式會話預設都留在本地；雲端同步只涉及帳戶和組織的後設資料。Paradev不代理任何API呼叫。"
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "在你的電腦上。存放庫、工作樹、終端機輸出和代理工作階段預設保留在本機；雲端同步僅涵蓋帳戶和組織中繼資料。模型呼叫會送往你的 AI 供應商；如果你使用「託管」的代理帳戶，呼叫會經過 Paradev 的路由器。"
 
 msgid "On-screen Keyboard"
 msgstr "螢幕鍵盤"
@@ -24166,8 +24166,8 @@ msgstr "在手機上使用 Paradev"
 msgid "Use Paradev on your phone with Pro."
 msgstr "透過 Pro 在手機上使用 Paradev。"
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "使用你已有的代理程式方案和 API 金鑰。模型呼叫直接送到你的服務商。"
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "使用你已有的代理程式方案和 API 金鑰。由供應商直接向你收費。"
 
 msgid "Use the best agent. Never get locked in."
 msgstr "使用最好的代理程式，永不被綁定。"

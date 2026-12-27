@@ -2109,8 +2109,8 @@ msgstr "最初の面談からオファーまで約3週間で、最後は有給�
 msgid "About you"
 msgstr "あなたについて"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "もちろんです。ParadevはAPI呼び出しを一切中継しません。選んだAIプロバイダーに対して、ご自身のAPIキーを直接使います。つまり、コストと使用量は完全に自分で管理できます。"
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "もちろんです。好きなAIプロバイダーで、自分のサブスクリプションまたはAPIキーを使えます。料金はプロバイダーから直接請求されるため、コストと使用量を自分で管理できます。"
 
 msgid "Accent"
 msgstr "アクセント"
@@ -2711,6 +2711,9 @@ msgstr "離席中も動き続けるエージェント"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "エージェントは、Linearのツールを呼び出すときにこのアカウントを使います。"
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "エージェントは自分のサブスクリプションとキーを使い、料金はプロバイダーから直接請求されます。「ローカル」アカウントの呼び出しは、プロバイダーに直接送られます。自分のマシンでは、「管理対象」のClaude Code、Codex、Antigravityアカウントの呼び出しは{companyName}のルーターを経由します。"
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradevリーダーボード上の全開発者のエージェント利用を集計。トークン、コスト、キャッシュの使用状況、そしてよく選ばれているモデル。"
@@ -14540,9 +14543,6 @@ msgstr "ワークスペースはまだありません"
 msgid "No workspaces."
 msgstr "ワークスペースはありません。"
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "いいえ。{companyName}がモデル呼び出しをプロキシすることはありません。エージェントはご自身のサブスクリプションとキーを使います。"
-
 msgid "No. Runs on machines you own"
 msgstr "いいえ。お持ちのマシンで動作します"
 
@@ -14907,8 +14907,8 @@ msgstr "このページの内容"
 msgid "On window change"
 msgstr "ウィンドウ変更時"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "お使いのマシンです。リポジトリ、ワークツリー、ターミナルの出力、エージェントのセッションは既定でローカルに留まります。クラウド同期の対象はアカウントと組織のメタデータのみです。ParadevはAPI呼び出しを一切中継しません。"
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "あなたのマシン上です。リポジトリ、ワークツリー、ターミナル出力、エージェントセッションはデフォルトでローカルに保存され、クラウド同期の対象はアカウントと組織のメタデータのみです。モデルの呼び出しはAIプロバイダーに送られ、「管理対象」のエージェントアカウントを使う場合はParadevのルーターを経由します。"
 
 msgid "On-screen Keyboard"
 msgstr "オンスクリーンキーボード"
@@ -24166,8 +24166,8 @@ msgstr "モバイルでParadevを使う"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Pro でスマートフォンから Paradev を使えます。"
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "お持ちのエージェントのプランと API キーをそのまま使えます。モデルの呼び出しはプロバイダーへ直接届きます。"
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "お持ちのエージェントのプランと API キーをそのまま使えます。料金はプロバイダーから直接請求されます。"
 
 msgid "Use the best agent. Never get locked in."
 msgstr "最高のエージェントを使う。ロックインはなし。"

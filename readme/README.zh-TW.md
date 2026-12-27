@@ -269,7 +269,7 @@ Paradev 以前名為 Superset,所以 CLI 指令仍然是 `superset`。它與商�
 <summary>Paradev 支援哪些編碼代理程式?我能繼續使用自己的訂閱嗎?</summary>
 <br />
 
-Paradev 內建支援 Claude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Amp 等,你也可以加入任何其他 CLI 代理程式。Claude Code、Codex、OpenCode 和 Pi 也能以聊天形式執行。代理程式使用你自己的訂閱和 API 金鑰,Paradev 不會代理模型呼叫。[支援的代理程式文件](https://docs.paradev.com/supported-agents)
+Paradev 內建支援 Claude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Amp 等,你也可以加入任何其他 CLI 代理程式。Claude Code、Codex、OpenCode 和 Pi 也能以聊天形式執行。代理程式使用你自己的訂閱和 API 金鑰,由供應商直接向你收費。[支援的代理程式文件](https://docs.paradev.com/supported-agents)
 
 </details>
 
