@@ -3,8 +3,10 @@ import type { PluginMentionOption } from "renderer/components/PluginMention";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 
 /** Installed plugins: the ones whose tools an agent can actually reach. */
-export function usePluginMentionOptions(): PluginMentionOption[] {
-	const { plugins } = usePluginCatalog();
+export function usePluginMentionOptions({
+	allMarketplaces = false,
+} = {}): PluginMentionOption[] {
+	const { plugins } = usePluginCatalog({ allMarketplaces });
 	return useMemo(
 		() =>
 			plugins

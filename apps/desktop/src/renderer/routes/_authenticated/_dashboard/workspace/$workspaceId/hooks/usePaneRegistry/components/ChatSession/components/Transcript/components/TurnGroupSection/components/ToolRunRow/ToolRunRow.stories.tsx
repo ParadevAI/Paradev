@@ -383,3 +383,80 @@ export const LongThinkingNarrow: Story = {
 	parameters: { paneWidth: NARROW_PANE },
 	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
 };
+
+export const PendingAdminDecision: Story = {
+	decorators: [withPlugins],
+	args: run([
+		reconnectApp,
+		{
+			...adminDisabled,
+			id: "outline",
+			bodyOmitted: true,
+			rawOutput: undefined,
+			content: [],
+		},
+	]),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.getByText(/2 failed/)).toBeVisible();
+	},
+};
+
+const allowedMarketplace = "organization-11111111-0000-4000-8000-000000000000";
+const rejectedMarketplace = "organization-22222222-0000-4000-8000-000000000000";
+
+export const SeparateMarketplaces: Story = {
+	decorators: [
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+		(Story) => (
+			<TranscriptPluginsProvider
+				environmentConfig={`[mcp]\nallow = ["superhuman@${allowedMarketplace}"]`}
+				value={["superset", rejectedMarketplace, allowedMarketplace].map(
+					(marketplace) => ({
+						name: "superhuman",
+						marketplace,
+						displayName:
+							marketplace === allowedMarketplace ? "Team mail" : "Other mail",
+						description: "",
+					}),
+				)}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: run(
+		["superhuman-22222222", "superhuman", "superhuman-11111111"].map(
+			(name) => ({
+				...unlinkedAccount,
+				id: name,
+				mcpServer: { name, tool: "get_thread" },
+				content: [],
+				rawOutput: {
+					_meta: {
+						"sh.superset/error": { source: "auth", code: "needs_auth" },
+					},
+				},
+			}),
+		),
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const denied = within(canvas.getByRole("region", { name: "Other mail" }));
+		await expect(denied.getByText(/This environment blocks/)).toBeVisible();
+		await expect(denied.queryByRole("link")).toBeNull();
+		const allowed = within(canvas.getByRole("region", { name: "Team mail" }));
+		await expect(
+			await allowed.findByRole("link", { name: "Plugin settings" }),
+		).toHaveAttribute(
+			"href",
+			`/plugins/superhuman?marketplace=${allowedMarketplace}`,
+		);
+		await expect(canvas.getAllByRole("region")).toHaveLength(2);
+	},
+};

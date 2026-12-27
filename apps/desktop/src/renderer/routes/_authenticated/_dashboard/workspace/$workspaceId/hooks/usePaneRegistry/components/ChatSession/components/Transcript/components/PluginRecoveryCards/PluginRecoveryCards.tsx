@@ -14,7 +14,10 @@ import {
 	useTranscriptPlugins,
 } from "../../providers/TranscriptPluginsProvider";
 import { pluginRecovery } from "../../utils/pluginConnectCall";
-import { pluginForTool } from "../../utils/pluginForMcpServer";
+import {
+	pluginForMcpServer,
+	pluginForTool,
+} from "../../utils/pluginForMcpServer";
 import { PluginAccessNotice } from "../PluginAccessNotice";
 import { PluginActionCard } from "../PluginActionCard";
 
@@ -23,14 +26,22 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 	const plugins = useTranscriptPlugins();
 	const allowlist = usePluginAllowlist();
 	const harness = useTranscriptHarness();
+	const pendingApps = items.some(
+		(item) => item.bodyOmitted && mcpServerOf(item)?.name === "codex_apps",
+	);
 	const cards = new Map<string, ReactNode>();
 	const blocked = new Set<string>();
 	for (const item of items) {
 		if (item.status !== "failed") continue;
 		const server = mcpServerOf(item);
 		if (!server) continue;
-		const plugin = pluginForTool(plugins, server, harness)?.name;
-		const installed = plugins.find((entry) => entry.name === plugin);
+		const app = server.name === "codex_apps";
+		const installed = app
+			? undefined
+			: pluginForMcpServer(plugins, server.name, harness, allowlist);
+		const plugin = app
+			? pluginForTool(plugins, server, harness)?.name
+			: installed?.name;
 		const denied =
 			plugin &&
 			server.name !== "codex_apps" &&
@@ -50,12 +61,15 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			recovery.kind === "environment_blocked";
 		const needsOwner =
 			access === "owner" && recovery.kind !== "account_not_linked";
+		const identity = installed?.marketplace
+			? `${name}@${installed.marketplace}`
+			: name;
 		const key =
 			"connectorId" in recovery
 				? `app:${recovery.connectorId}`
 				: needsOwner || isPolicy
-					? `plugin:${name}`
-					: `${recovery.kind}:${name}`;
+					? `plugin:${identity}`
+					: `${recovery.kind}:${identity}`;
 		if (blocked.has(key)) continue;
 		if (isPolicy || needsOwner) {
 			if (isPolicy) blocked.add(key);
@@ -70,7 +84,12 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			);
 			continue;
 		}
-		if (access === "pending" || cards.has(key)) continue;
+		if (
+			access === "pending" ||
+			cards.has(key) ||
+			(pendingApps && recovery.kind === "chatgpt")
+		)
+			continue;
 		cards.set(
 			key,
 			<PluginActionCard
@@ -97,6 +116,7 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 							<Link
 								to="/plugins/$pluginName"
 								params={{ pluginName: recovery.plugin }}
+								search={{ marketplace: installed?.marketplace }}
 							>
 								<Trans>Plugin settings</Trans>
 							</Link>

@@ -30,8 +30,43 @@ test("a server no plugin matches gets none", () => {
 });
 
 test("a suffixed organization server keeps its installed marketplace", () => {
-	const plugin = { name: "mail", marketplace: "organization-demo" };
+	const plugin = {
+		name: "mail",
+		marketplace: "organization-1a2b3c4d-0000-4000-8000-000000000000",
+	};
 	expect(pluginForMcpServer([plugin], "mail-1a2b3c4d", "claude-acp")).toBe(
 		plugin,
 	);
+});
+
+test("a different organization cannot supply recovery for an absent suffixed server", () => {
+	expect(
+		pluginForMcpServer(
+			[
+				{
+					name: "mail",
+					marketplace: "organization-22222222-0000-4000-8000-000000000000",
+				},
+			],
+			"mail-11111111",
+			"claude-acp",
+		),
+	).toBeUndefined();
+});
+test("the allowlist selects the workspace install before name deduplication", () => {
+	const shared = {
+		name: "notion",
+		marketplace: "organization-11111111-0000-4000-8000-000000000000",
+	};
+	const bundled = { name: "notion", marketplace: "superset" };
+	expect(
+		pluginForMcpServer([bundled, shared], "notion", "claude-acp", [
+			`notion@${shared.marketplace}`,
+		]),
+	).toBe(shared);
+	expect(
+		pluginForMcpServer([shared, bundled], "notion", "claude-acp", [
+			"notion@superset",
+		]),
+	).toBe(bundled);
 });

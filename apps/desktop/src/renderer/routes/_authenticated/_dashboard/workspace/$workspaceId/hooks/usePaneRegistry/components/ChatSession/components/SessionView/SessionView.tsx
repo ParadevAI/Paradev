@@ -630,7 +630,7 @@ export function SessionView({
 	);
 
 	const onBackgroundSubagent = useMoveToBackground(client);
-	const plugins = usePluginMentionOptions();
+	const plugins = usePluginMentionOptions({ allMarketplaces: true });
 	const childrenByParent = useChildrenByParent(shownSnapshot);
 	const nestedItems = useMemo(
 		() => ({

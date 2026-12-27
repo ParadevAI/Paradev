@@ -10,27 +10,43 @@ import {
 import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { PluginAccessNotice } from "../PluginAccessNotice";
 import { PluginConnectCard } from "../PluginConnectCard";
+import { useConnectionProgress } from "../PluginConnectCard/hooks/useConnectionProgress";
 
 export function PluginConnectPrompt(
-	props: ComponentProps<typeof PluginConnectCard>,
+	props: Omit<
+		ComponentProps<typeof PluginConnectCard>,
+		"progress" | "resolvedMarketplace"
+	>,
 ) {
+	const progress = useConnectionProgress();
 	const access = usePluginAccess();
 	const plugins = useTranscriptPlugins();
 	const allowlist = usePluginAllowlist();
 	const { call } = props;
 	const harness = useTranscriptHarness();
+	const marketplace = call.request?.marketplace;
 	const installed = pluginForMcpServer(
-		plugins,
+		marketplace
+			? plugins.filter((plugin) => plugin.marketplace === marketplace)
+			: plugins,
 		call.request?.plugin ?? call.server,
 		harness,
+		allowlist,
 	);
 	const plugin = call.request?.plugin ?? installed?.name ?? call.server;
 	const blocked = environmentBlocks(
 		allowlist,
 		plugin,
-		call.request?.marketplace ?? installed?.marketplace,
+		marketplace ?? installed?.marketplace,
 	);
-	if (access === "self" && !blocked) return <PluginConnectCard {...props} />;
+	if (access === "self" && !blocked)
+		return (
+			<PluginConnectCard
+				{...props}
+				progress={progress}
+				resolvedMarketplace={installed?.marketplace}
+			/>
+		);
 	const manifest = getPluginByName(plugin);
 	if (!call.request && !call.permission && !installed && !manifest)
 		return props.fallback;
