@@ -72,11 +72,7 @@ export interface AgentModelSupport {
 	 * `VIBE_ACTIVE_MODEL`). Mutually exclusive with `modelFlag` in practice.
 	 */
 	modelEnv?: string;
-	/**
-	 * Semver range of the agent versions that accept `modelFlag`. When set,
-	 * `buildAgentModelArgs` sends the flag only to a version in this range, and
-	 * sends nothing when the version is unknown.
-	 */
+	/** Versions that accept `modelFlag`; an unknown version gets no flag. */
 	modelFlagVersions?: string;
 	models: AgentModelOption[];
 	/** The model a launch runs when the user has not picked one. One of `models`. */
@@ -357,10 +353,8 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		presetId: "opencode",
 		defaultModel: "anthropic/claude-opus-5-6",
 		modelFlag: "--model",
-		// OpenCode 2 rejects --model on its root command (anomalyco/opencode#56218),
-		// so only OpenCode 1 gets it. Revert when upstream restores the flag: drop
-		// this range, or widen it to start at the first release that has it, and
-		// remove the version probe in host-service `detectLaunchAgentVersion`.
+		// OpenCode 2 rejects root --model (anomalyco/opencode#56218).
+		// Revert this range and `detectLaunchAgentVersion` when upstream restores it.
 		modelFlagVersions: "<2",
 		models: [
 			// openai ids verified against `opencode models` (2026-08-05), which
@@ -934,10 +928,9 @@ export function getAgentModelListing(
  * Argv tokens that select `model` for the given preset, e.g.
  * `["--model", "sonnet"]`. The id is sent as written, after any replacement
  * line: the agent decides if it exists. Returns `[]` for presets without a
- * model flag, for an unset model, and for an `agentVersion` outside the
- * preset's `modelFlagVersions` (an unknown version counts as outside). When
- * the preset's effort is a sibling model id (cursor-agent), `effort` swaps
- * that id in.
+ * model flag, for an unset model, and for a version outside
+ * `modelFlagVersions`. When the preset's effort is a sibling model id
+ * (cursor-agent), `effort` swaps that id in.
  */
 export function buildAgentModelArgs(
 	presetId: string,

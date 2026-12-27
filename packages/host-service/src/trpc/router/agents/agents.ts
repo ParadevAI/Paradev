@@ -421,16 +421,8 @@ function terminalEffort(
 	return undefined;
 }
 
-/**
- * The installed version of an agent whose model flag only some versions accept,
- * read from the same CLI a terminal would launch. Undefined when the agent has
- * no such range, no model was picked, or the version cannot be read.
- *
- * Only OpenCode has such a range, because OpenCode 2 rejects --model on its
- * root command (anomalyco/opencode#56218). Remove this function and the
- * `agentVersion` argument of `buildTerminalAgentLaunch` when upstream restores
- * the flag and no other agent has a `modelFlagVersions` range.
- */
+// Only for OpenCode 2, which rejects root --model (anomalyco/opencode#56218).
+// Remove when upstream restores the flag.
 export async function detectLaunchAgentVersion(
 	db: HostDb,
 	input: Pick<AgentRunInput, "agent" | "model">,

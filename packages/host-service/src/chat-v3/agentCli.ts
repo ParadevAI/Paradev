@@ -91,7 +91,6 @@ async function probeVersion(
 	return version;
 }
 
-/** The installed version of `binary` as a launch from `env` would find it, or null. */
 export async function detectAgentVersion(
 	binary: string,
 	env: NodeJS.ProcessEnv,
