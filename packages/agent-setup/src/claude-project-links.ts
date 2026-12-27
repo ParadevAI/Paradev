@@ -25,6 +25,33 @@ export function claudeProjectDirName(worktreePath: string): string {
 	return `${encoded.slice(0, PROJECT_DIR_MAX_LENGTH)}-${projectPathHash(normalized)}`;
 }
 
+function projectRenames(legacyHomeDir: string, homeDir: string) {
+	return ["worktrees", "sessions"].map((dir) => ({
+		from: claudeProjectDirName(path.join(legacyHomeDir, dir)),
+		to: claudeProjectDirName(path.join(homeDir, dir)),
+	}));
+}
+
+export function movedClaudeProjectPath(
+	project: string,
+	move: { from: string; to: string },
+): string | null {
+	const name = path.basename(project);
+	if (name.length > PROJECT_DIR_MAX_LENGTH || !/^[a-zA-Z0-9-]+$/.test(name))
+		return null;
+	const target = fs.readlinkSync(project);
+	for (const { from, to } of projectRenames(move.from, move.to)) {
+		if (
+			name.startsWith(`${from}-`) &&
+			target === to + name.slice(from.length) &&
+			target.length <= PROJECT_DIR_MAX_LENGTH
+		) {
+			return path.join(path.dirname(project), target);
+		}
+	}
+	return null;
+}
+
 const PENDING_MOVE = ".paradev-move-";
 
 /**
@@ -37,10 +64,7 @@ export function moveClaudeProjectsAfterHomeMove(args: {
 	claudeConfigDirs?: string[];
 	repairOnly?: boolean;
 }): number {
-	const renames = ["worktrees", "sessions"].map((dir) => ({
-		from: claudeProjectDirName(path.join(args.legacyHomeDir, dir)),
-		to: claudeProjectDirName(path.join(args.homeDir, dir)),
-	}));
+	const renames = projectRenames(args.legacyHomeDir, args.homeDir);
 	let changed = 0;
 	const visited = new Set<string>();
 	for (const configDir of args.claudeConfigDirs ??

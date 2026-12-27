@@ -124,6 +124,49 @@ describe("sameFilesystem", () => {
 });
 
 describe("shareClaudeSessionState", () => {
+	it("merges pending sessions into a project already moved to its new name", () => {
+		const { profile, main } = makeDirs();
+		const oldName = "-u--superset-worktrees-example";
+		const current = "-u--paradev-worktrees-example";
+		const projects = join(main, "projects");
+		const pending = join(profile, "projects.superset-merge");
+		mkdirSync(join(projects, current), { recursive: true });
+		writeFileSync(join(projects, current, "a.jsonl"), "a");
+		symlinkSync(current, join(projects, oldName));
+		mkdirSync(join(pending, oldName), { recursive: true });
+		writeFileSync(join(pending, oldName, "b.jsonl"), "b");
+		symlinkSync(projects, join(profile, "projects"));
+
+		shareClaudeSessionState(profile, main, {
+			from: "/u/.superset",
+			to: "/u/.paradev",
+		});
+
+		expect(readdirSync(join(profile, "projects", current)).sort()).toEqual([
+			"a.jsonl",
+			"b.jsonl",
+		]);
+		expect(readlinkSync(join(projects, oldName))).toBe(current);
+	});
+
+	it("does not merge pending history through a foreign project alias", () => {
+		const { profile, main } = makeDirs();
+		const oldName = "-u--superset-worktrees-example";
+		const projects = join(main, "projects");
+		const pending = join(profile, "projects.superset-merge", oldName);
+		const other = join(projects, "-u--paradev-worktrees-other");
+		mkdirSync(other, { recursive: true });
+		symlinkSync("-u--paradev-worktrees-other", join(projects, oldName));
+		mkdirSync(pending, { recursive: true });
+		writeFileSync(join(pending, "private.jsonl"), "private");
+		shareClaudeSessionState(profile, main, {
+			from: "/u/.superset",
+			to: "/u/.paradev",
+		});
+		expect(readdirSync(other)).toEqual([]);
+		expect(readdirSync(pending)).toEqual(["private.jsonl"]);
+	});
+
 	it("clears a broken project link restored by a pending profile merge", () => {
 		const { profile, main } = makeDirs();
 		const pending = join(profile, "projects.superset-merge");
