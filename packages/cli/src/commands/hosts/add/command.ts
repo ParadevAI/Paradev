@@ -29,8 +29,8 @@ import {
 } from "../../../lib/ssh-host-setup/platform";
 import {
 	LEGACY_CLI,
-	PROBE_SCRIPT,
 	parseProbe,
+	probeScript,
 	type RemoteFacts,
 	STANDALONE_CLI,
 } from "../../../lib/ssh-host-setup/probe";
@@ -300,7 +300,7 @@ export default command({
 		p.intro(`paradev hosts add ${target}`);
 		const ssh = await SshSession.open(target);
 		try {
-			const probe = await ssh.run(PROBE_SCRIPT);
+			const probe = await ssh.run(probeScript(env.VERSION));
 			if (probe.exitCode !== 0) {
 				throw new CLIError(
 					`Could not inspect ${target}`,

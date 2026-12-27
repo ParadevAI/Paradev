@@ -113,7 +113,14 @@ export class SelfUpdater {
 	private checking = false;
 	private releaseLock: (() => void) | null = null;
 
-	constructor(private readonly deps: SelfUpdaterDeps) {}
+	private readonly recoverRunningRuntime: ReturnType<
+		typeof captureRuntimeForRecovery
+	> | null;
+
+	constructor(private readonly deps: SelfUpdaterDeps) {
+		const root = this.installRoot();
+		this.recoverRunningRuntime = root ? captureRuntimeForRecovery(root) : null;
+	}
 
 	status(): SelfUpdateStatus {
 		return {
@@ -315,9 +322,11 @@ export class SelfUpdater {
 			? `The new build answered on ${health.version}, expected ${to}`
 			: `The new build did not answer within ${SUCCESSOR_HEALTH_TIMEOUT_MS / 1000}s`;
 		try {
-			if (!parsed.updated || !parsed.backupRoot)
-				throw new Error("No backup from this update");
-			const failed = restoreBackup(root, parsed.backupRoot);
+			const failed =
+				parsed.updated && parsed.backupRoot
+					? restoreBackup(root, parsed.backupRoot)
+					: this.recoverRunningRuntime?.();
+			if (!failed) throw new Error("No backup from this update");
 			try {
 				discardBackup(root, failed);
 			} catch (error) {
