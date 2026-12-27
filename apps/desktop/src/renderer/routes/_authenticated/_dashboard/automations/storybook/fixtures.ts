@@ -1,4 +1,5 @@
 import type { RouterOutputs } from "@superset/trpc";
+import { TRPCClientError } from "@trpc/client";
 import { fn } from "storybook/test";
 
 export const now = new Date("2026-12-04T17:00:00Z");
@@ -116,7 +117,27 @@ export function resetRows(empty = false) {
 }
 function get({ id }: { id: string }) {
 	const row = rows.find((row) => row.id === id);
-	if (!row) throw new Error("Automation not found");
+	if (id === "other-org") {
+		throw TRPCClientError.from({
+			error: {
+				code: -32003,
+				message: "Switch to Acme to view this automation.",
+				data: {
+					code: "FORBIDDEN",
+					i18nParams: { organizationName: "Acme", organizationId: "acme" },
+				},
+			},
+		});
+	}
+	if (!row) {
+		throw TRPCClientError.from({
+			error: {
+				code: -32004,
+				message: "Automation not found",
+				data: { code: "NOT_FOUND" },
+			},
+		});
+	}
 	return row;
 }
 const update = fn(async (patch: Partial<Automation> & { id: string }) => {

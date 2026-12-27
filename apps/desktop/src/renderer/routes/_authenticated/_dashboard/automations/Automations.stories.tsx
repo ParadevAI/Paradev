@@ -2,9 +2,19 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alerter } from "@superset/ui/atoms/Alert";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
-import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import {
+	type StoryCloudAnswers,
+	StoryCloudTrpcProvider,
+} from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import { Route as detail } from "./$automationId/page";
 import { Route as list } from "./page";
 import { Route as history } from "./runs/page";
@@ -24,9 +34,25 @@ function createRouteTree() {
 	return root.addChildren(routes);
 }
 
-function Automations({ path }: { path: string }) {
+function Automations({
+	path,
+	pending,
+	failed,
+}: {
+	path: string;
+	pending?: keyof typeof answers;
+	failed?: keyof typeof answers;
+}) {
+	const responses: StoryCloudAnswers =
+		pending || failed ? { ...answers } : answers;
+	if (pending) delete responses[pending];
+	if (failed) {
+		responses[failed] = fn(responses[failed]).mockImplementationOnce(() => {
+			throw new Error("Connection lost");
+		});
+	}
 	return (
-		<StoryCloudTrpcProvider answers={answers}>
+		<StoryCloudTrpcProvider answers={responses}>
 			<div className="flex h-[calc(100vh-3rem)] min-h-0 flex-col bg-background">
 				<StoryRouter initialPath={path} createRouteTree={createRouteTree} />
 			</div>
@@ -53,10 +79,77 @@ export const Editor: Story = {
 	},
 };
 
+export const Loading: Story = {
+	args: { pending: "automation.getPrompt" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("status");
+		await expect(
+			canvas.getByRole("link", { name: "Automations" }),
+		).toBeVisible();
+	},
+};
+
+export const LoadFailed: Story = {
+	args: { failed: "automation.get" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText(
+			/Couldn't load automation: Connection lost/,
+		);
+	},
+};
+
+export const NotFound: Story = {
+	args: { path: "/automations/deleted" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText("Automation not found.");
+	},
+};
+
+export const WrongOrganization: Story = {
+	args: { path: "/automations/other-org" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", {
+			name: "Switch organization",
+		});
+	},
+};
+
+export const ArchivedEditor: Story = {
+	args: { path: "/automations/archived" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "Restore" });
+		await expect(canvas.getByRole("switch")).toBeDisabled();
+	},
+};
+
+export const OverviewLoading: Story = {
+	args: { path: "/automations", pending: "automation.list" },
+};
+
+export const OverviewFailed: Story = {
+	args: { path: "/automations", failed: "automation.list" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", { name: "Try again" });
+	},
+};
+
 export const Overview: Story = {
 	args: { path: "/automations" },
 	play: async ({ canvasElement }) => {
 		await within(canvasElement).findByText("Daily release digest");
+	},
+};
+
+export const RunHistoryLoading: Story = {
+	args: { path: "/automations/runs", pending: "automation.listOrgRuns" },
+};
+
+export const RunHistoryFailed: Story = {
+	args: { path: "/automations/runs", failed: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", { name: "Try again" });
 	},
 };
 
@@ -83,12 +176,57 @@ export const NewAutomation: Story = {
 	},
 };
 
+async function openPreviousRuns(canvasElement: HTMLElement) {
+	const canvas = within(canvasElement);
+	await userEvent.click(
+		await canvas.findByRole("button", { name: "Run History" }),
+	);
+	return canvas;
+}
+
+export const PreviousRunsLoading: Story = {
+	args: { pending: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await expect(await canvas.findByRole("status")).toHaveTextContent(
+			"Loading…",
+		);
+	},
+};
+
+export const PreviousRunsFailed: Story = {
+	args: { failed: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await canvas.findByRole("button", { name: "Try again" });
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Couldn't load runs",
+		);
+	},
+};
+
+export const PreviousRunsRetry: Story = {
+	args: PreviousRunsFailed.args,
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findAllByRole("button", { name: /Daily release digest/ });
+	},
+};
+
+export const PreviousRunsEmpty: Story = {
+	args: { path: "/automations/sonnet" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await canvas.findByText("No runs yet");
+	},
+};
+
 export const PreviousRuns: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(
-			await canvas.findByRole("button", { name: "Run History" }),
-		);
+		const canvas = await openPreviousRuns(canvasElement);
 		await canvas.findAllByRole("button", { name: /Daily release digest/ });
 	},
 };
@@ -145,6 +283,66 @@ export const PromptHistory: Story = {
 		await within(document.body).findByRole("dialog", {
 			name: /Prompt history/,
 		});
+	},
+};
+
+export const PromptPreviewLoading: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		const list = apiTrpcClient.automation.versions.list;
+		const listQuery = list.query;
+		list.query = async (input) => {
+			const [latest] = await listQuery(input);
+			return [
+				latest,
+				{
+					...latest,
+					id: "previous",
+					authorName: "Alex Chen",
+					updatedAt: new Date("2026-12-02T13:00:00Z"),
+				},
+			];
+		};
+		content.query = (input) =>
+			input.versionId === "previous" ? new Promise(() => {}) : query(input);
+		return () => {
+			list.query = listQuery;
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		await waitFor(() =>
+			expect(sheet.getByRole("button", { name: "Restore" })).toBeEnabled(),
+		);
+		await userEvent.click(sheet.getByRole("button", { name: /Alex Chen/ }));
+		await sheet.findByRole("status");
+		await expect(sheet.getByRole("button", { name: "Restore" })).toBeDisabled();
+	},
+};
+
+export const PromptPreviewRetry: Story = {
+	args: PromptHistory.args,
+	beforeEach: () => {
+		const content = apiTrpcClient.automation.versions.getContent;
+		const query = content.query;
+		content.query = async () => {
+			content.query = query;
+			throw new Error("Connection lost");
+		};
+		return () => {
+			content.query = query;
+		};
+	},
+	play: async () => {
+		const sheet = within(await within(document.body).findByRole("dialog"));
+		const retry = await sheet.findByRole("button", { name: "Try again" });
+		const restore = sheet.getByRole("button", { name: "Restore" });
+		await expect(restore).toBeDisabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(restore).toBeEnabled());
 	},
 };
 
@@ -220,6 +418,9 @@ export const RestorePrompt: Story = {
 			await body.findByRole("dialog", { name: /Prompt history/ }),
 		);
 		await sheet.findByText("Summarize the last three releases.");
+		await waitFor(() =>
+			expect(sheet.getByRole("button", { name: "Restore" })).toBeEnabled(),
+		);
 		await userEvent.click(sheet.getByRole("button", { name: "Restore" }));
 		const confirm = await body.findByRole("dialog", {
 			name: "Restore this version?",
@@ -259,6 +460,7 @@ export const UnsavedPrompt: Story = {
 		);
 		const sheet = within(await body.findByRole("dialog"));
 		await sheet.findByRole("button", { name: /Sam Rivera/, pressed: true });
+		await sheet.findByText("Unsaved changes");
 		await expect(sheet.getByRole("button", { name: "Restore" })).toBeDisabled();
 	},
 };

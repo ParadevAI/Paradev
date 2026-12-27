@@ -37,7 +37,6 @@ import {
 	portableAgentValue,
 } from "../../../utils/agentIdentity";
 import type { AutomationEditActions } from "../AutomationDetailHeader";
-import { PreviousRunsList } from "../PreviousRunsList";
 import { type ScopeDraft, TriggersCard } from "../TriggersCard";
 import { EnvironmentPicker } from "./components/EnvironmentPicker";
 import {
@@ -52,10 +51,7 @@ export function AutomationBody({
 	renderHeader,
 	ownerImage,
 	automation,
-	recentRuns,
-	hasMoreRuns,
-	isLoadingMoreRuns,
-	onLoadMoreRuns,
+	previousRuns,
 	ownerName,
 	readOnly: notOwner,
 	onToggleEnabled,
@@ -67,10 +63,7 @@ export function AutomationBody({
 }: {
 	/** `get` output plus the prompt body, which rides its own procedure. */
 	automation: RouterOutputs["automation"]["get"] & { prompt: string };
-	recentRuns: RouterOutputs["automation"]["listOrgRuns"]["runs"];
-	hasMoreRuns: boolean;
-	isLoadingMoreRuns: boolean;
-	onLoadMoreRuns: () => void;
+	previousRuns: ReactNode;
 	ownerName?: string | null;
 	ownerImage?: string | null;
 	renderHeader: (actions: AutomationEditActions) => ReactNode;
@@ -557,12 +550,7 @@ export function AutomationBody({
 								)}
 							</fieldset>
 						) : (
-							<PreviousRunsList
-								runs={recentRuns}
-								hasMore={hasMoreRuns}
-								isLoadingMore={isLoadingMoreRuns}
-								onLoadMore={onLoadMoreRuns}
-							/>
+							previousRuns
 						)}
 					</div>
 				</div>

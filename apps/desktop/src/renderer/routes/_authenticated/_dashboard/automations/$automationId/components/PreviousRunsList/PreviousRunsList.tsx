@@ -3,7 +3,9 @@ import { Trans } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import type { RouterOutputs } from "@superset/trpc";
 import { Button } from "@superset/ui/button";
+import { Skeleton } from "@superset/ui/skeleton";
 import { cn } from "@superset/ui/utils";
+import type { QueryStatus } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { formatDistanceStrict } from "date-fns";
 import { useNow } from "renderer/hooks/useNow";
@@ -15,6 +17,8 @@ type Run = RouterOutputs["automation"]["listOrgRuns"]["runs"][number];
 
 interface PreviousRunsListProps {
 	runs: Run[];
+	status: QueryStatus;
+	onRetry: () => void;
 	hasMore: boolean;
 	isLoadingMore: boolean;
 	onLoadMore: () => void;
@@ -38,6 +42,8 @@ function formatAgo(date: Date, now: Date): string {
 
 export function PreviousRunsList({
 	runs,
+	status,
+	onRetry,
 	hasMore,
 	isLoadingMore,
 	onLoadMore,
@@ -47,9 +53,37 @@ export function PreviousRunsList({
 
 	if (runs.length === 0) {
 		return (
-			<p className="text-sm italic text-muted-foreground">
-				<Trans>No runs yet</Trans>
-			</p>
+			<div className="flex items-center gap-2 text-sm text-muted-foreground">
+				<output
+					className={cn(
+						status === "pending" && "sr-only",
+						status === "success" && "italic",
+					)}
+				>
+					{status === "pending" ? (
+						<Trans>Loading…</Trans>
+					) : status === "error" ? (
+						<Trans>Couldn't load runs</Trans>
+					) : (
+						<Trans>No runs yet</Trans>
+					)}
+				</output>
+				{status === "pending" && (
+					<Skeleton
+						aria-hidden="true"
+						className="w-full space-y-2 bg-transparent motion-reduce:animate-none"
+					>
+						<div className="h-7 rounded-md bg-accent" />
+						<div className="h-7 rounded-md bg-accent" />
+						<div className="h-7 rounded-md bg-accent" />
+					</Skeleton>
+				)}
+				{status === "error" && (
+					<Button variant="outline" size="sm" onClick={onRetry}>
+						<Trans>Try again</Trans>
+					</Button>
+				)}
+			</div>
 		);
 	}
 
