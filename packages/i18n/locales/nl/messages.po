@@ -6218,6 +6218,9 @@ msgstr "Organisatie-ID kopiëren"
 msgid "Copy Page URL"
 msgstr "Pagina-URL kopiëren"
 
+msgid "Copy partial response"
+msgstr "Gedeeltelijk antwoord kopiëren"
+
 msgid "Copy path"
 msgstr "Pad kopiëren"
 
@@ -6230,17 +6233,26 @@ msgstr "Relatief pad kopiëren"
 msgid "Copy Relative Path"
 msgstr "Relatief pad kopiëren"
 
+msgid "Copy response"
+msgstr "Antwoord kopiëren"
+
 msgid "Copy Selection"
 msgstr "Selectie kopiëren"
 
 msgid "Copy session ID"
 msgstr "Sessie-ID kopiëren"
 
+msgid "Copy table"
+msgstr "Tabel kopiëren"
+
 msgid "Copy task ID"
 msgstr "Taak-ID kopiëren"
 
 msgid "Copy terminal ID"
 msgstr "Terminal-ID kopiëren"
+
+msgid "Copy text"
+msgstr "Tekst kopiëren"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Het pad van de werkruimte naar het klembord kopiëren"
@@ -9083,6 +9095,9 @@ msgstr "Groep uitvouwen"
 
 msgid "Expand project"
 msgstr "Project uitklappen"
+
+msgid "Expand table"
+msgstr "Tabel uitvouwen"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Rechterpaneel uitvouwen tot het hele venster, of herstellen"

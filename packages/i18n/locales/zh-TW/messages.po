@@ -6218,6 +6218,9 @@ msgstr "複製組織ID"
 msgid "Copy Page URL"
 msgstr "複製頁面URL"
 
+msgid "Copy partial response"
+msgstr "複製部分回覆"
+
 msgid "Copy path"
 msgstr "複製路徑"
 
@@ -6230,17 +6233,26 @@ msgstr "複製相對路徑"
 msgid "Copy Relative Path"
 msgstr "複製相對路徑"
 
+msgid "Copy response"
+msgstr "複製回覆"
+
 msgid "Copy Selection"
 msgstr "複製所選內容"
 
 msgid "Copy session ID"
 msgstr "複製會話 ID"
 
+msgid "Copy table"
+msgstr "複製表格"
+
 msgid "Copy task ID"
 msgstr "複製任務 ID"
 
 msgid "Copy terminal ID"
 msgstr "複製終端ID"
+
+msgid "Copy text"
+msgstr "複製文字"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "將工作區路徑複製到剪貼簿"
@@ -9083,6 +9095,9 @@ msgstr "展開群組"
 
 msgid "Expand project"
 msgstr "展開專案"
+
+msgid "Expand table"
+msgstr "展開表格"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "將右側面板擴展至整個視窗，或恢復原狀"

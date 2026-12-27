@@ -6218,6 +6218,9 @@ msgstr "組織IDをコピー"
 msgid "Copy Page URL"
 msgstr "ページURLをコピー"
 
+msgid "Copy partial response"
+msgstr "途中までの回答をコピー"
+
 msgid "Copy path"
 msgstr "パスをコピー"
 
@@ -6230,17 +6233,26 @@ msgstr "相対パスをコピー"
 msgid "Copy Relative Path"
 msgstr "相対パスをコピー"
 
+msgid "Copy response"
+msgstr "回答をコピー"
+
 msgid "Copy Selection"
 msgstr "選択範囲をコピー"
 
 msgid "Copy session ID"
 msgstr "セッション ID をコピー"
 
+msgid "Copy table"
+msgstr "表をコピー"
+
 msgid "Copy task ID"
 msgstr "タスク ID をコピー"
 
 msgid "Copy terminal ID"
 msgstr "ターミナルIDをコピー"
+
+msgid "Copy text"
+msgstr "テキストをコピー"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "ワークスペースのパスをクリップボードにコピーする"
@@ -9083,6 +9095,9 @@ msgstr "グループを展開"
 
 msgid "Expand project"
 msgstr "プロジェクトを展開"
+
+msgid "Expand table"
+msgstr "表を拡大"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "右ペインをウィンドウ全体に広げる、または元に戻す"

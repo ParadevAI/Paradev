@@ -6218,6 +6218,9 @@ msgstr "조직 ID 복사"
 msgid "Copy Page URL"
 msgstr "페이지 URL 복사"
 
+msgid "Copy partial response"
+msgstr "부분 응답 복사"
+
 msgid "Copy path"
 msgstr "경로 복사"
 
@@ -6230,17 +6233,26 @@ msgstr "상대 경로 복사"
 msgid "Copy Relative Path"
 msgstr "상대 경로 복사"
 
+msgid "Copy response"
+msgstr "응답 복사"
+
 msgid "Copy Selection"
 msgstr "선택 항목 복사"
 
 msgid "Copy session ID"
 msgstr "세션 ID 복사"
 
+msgid "Copy table"
+msgstr "표 복사"
+
 msgid "Copy task ID"
 msgstr "작업 ID 복사"
 
 msgid "Copy terminal ID"
 msgstr "터미널 ID 복사"
+
+msgid "Copy text"
+msgstr "텍스트 복사"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "워크스페이스 경로를 클립보드에 복사합니다"
@@ -9083,6 +9095,9 @@ msgstr "그룹 펼치기"
 
 msgid "Expand project"
 msgstr "프로젝트 펼치기"
+
+msgid "Expand table"
+msgstr "표 펼치기"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "오른쪽 패널을 창 전체로 확장하거나 원래대로 복원"

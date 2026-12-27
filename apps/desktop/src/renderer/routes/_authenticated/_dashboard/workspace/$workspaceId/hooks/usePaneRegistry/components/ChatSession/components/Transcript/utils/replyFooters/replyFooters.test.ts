@@ -30,7 +30,7 @@ function working(turnId: string, running: boolean): TranscriptRow {
 
 describe("replyFooters", () => {
 	test("puts the footer after the rows that follow the turn's last reply", () => {
-		const { rows, inlineReplyKeys } = replyFooters([
+		const rows = replyFooters([
 			item("prompt-1", "user_message", true),
 			working("t1", false),
 			item("reply-1", "agent_message"),
@@ -49,8 +49,10 @@ describe("replyFooters", () => {
 			"reply_footer:reply-2",
 			"prompt-2",
 		]);
-		expect(rows[6]?.kind === "reply_footer" && rows[6].item.id).toBe("reply-2");
-		expect([...inlineReplyKeys]).toEqual([]);
+		expect(rows[6]).toMatchObject({
+			item: { id: "reply-2" },
+			replyIds: ["reply-1", "reply-2"],
+		});
 	});
 
 	test("keeps the footer under a reply that ends its turn", () => {
@@ -60,9 +62,12 @@ describe("replyFooters", () => {
 			item("tool-1", "tool_call"),
 			item("reply-1", "agent_message"),
 		];
-		const { rows, inlineReplyKeys } = replyFooters(input);
-		expect(rows).toEqual(input);
-		expect([...inlineReplyKeys]).toEqual(["reply-1"]);
+		const rows = replyFooters(input);
+		expect(rows.at(-1)).toMatchObject({
+			kind: "reply_footer",
+			replyIds: ["reply-1"],
+			partial: false,
+		});
 	});
 
 	test("gives a running turn no footer", () => {
@@ -72,8 +77,79 @@ describe("replyFooters", () => {
 			item("reply-1", "agent_message"),
 			item("tool-1", "tool_call"),
 		];
-		const { rows, inlineReplyKeys } = replyFooters(input);
+		const rows = replyFooters(input);
 		expect(rows).toEqual(input);
-		expect([...inlineReplyKeys]).toEqual([]);
 	});
+});
+
+test("isolates turns and keeps one copy of each assistant id", () => {
+	const rows = replyFooters([
+		item("one", "agent_message", true),
+		item("one", "agent_message"),
+		item("r", "reasoning"),
+		item("two", "agent_message"),
+		item("tool", "tool_call", true),
+		item("three", "agent_message", true),
+	]);
+	expect(
+		rows
+			.filter((row) => row.kind === "reply_footer")
+			.map((row) => row.replyIds),
+	).toEqual([["one", "two"], ["three"]]);
+});
+
+test("a stopped reply without a completion timestamp is partial", () => {
+	const rows = replyFooters([
+		{
+			kind: "item",
+			key: "reply",
+			groupStart: true,
+			item: {
+				kind: "agent_message",
+				id: "reply",
+				startedAtMs: 0,
+				text: "First part",
+			},
+		},
+		{
+			kind: "working",
+			key: "working",
+			groupStart: false,
+			startedAtMs: 0,
+			completedAtMs: 1,
+			running: false,
+			stopped: true,
+		},
+	]);
+	expect(rows.at(-1)).toMatchObject({
+		kind: "reply_footer",
+		partial: true,
+		replyIds: ["reply"],
+	});
+});
+
+test("a replayed stop before the next prompt belongs to the preceding reply", () => {
+	const rows = replyFooters([
+		item("first", "agent_message", true),
+		{
+			kind: "turn_status",
+			key: "stop",
+			groupStart: true,
+			turnId: "two",
+			status: "interrupted",
+			error: undefined,
+			latest: false,
+			userStop: "response",
+		},
+		item("next", "user_message"),
+		item("second", "agent_message"),
+	]);
+	expect(
+		rows
+			.filter((row) => row.kind === "reply_footer")
+			.map(({ replyIds, partial }) => ({ replyIds, partial })),
+	).toEqual([
+		{ replyIds: ["first"], partial: true },
+		{ replyIds: ["second"], partial: false },
+	]);
 });

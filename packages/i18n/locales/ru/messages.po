@@ -6218,6 +6218,9 @@ msgstr "Скопировать ID организации"
 msgid "Copy Page URL"
 msgstr "Скопировать URL страницы"
 
+msgid "Copy partial response"
+msgstr "Скопировать неполный ответ"
+
 msgid "Copy path"
 msgstr "Скопировать путь"
 
@@ -6230,17 +6233,26 @@ msgstr "Скопировать относительный путь"
 msgid "Copy Relative Path"
 msgstr "Скопировать относительный путь"
 
+msgid "Copy response"
+msgstr "Скопировать ответ"
+
 msgid "Copy Selection"
 msgstr "Скопировать выделенное"
 
 msgid "Copy session ID"
 msgstr "Копировать ID сессии"
 
+msgid "Copy table"
+msgstr "Скопировать таблицу"
+
 msgid "Copy task ID"
 msgstr "Скопировать ID задачи"
 
 msgid "Copy terminal ID"
 msgstr "Скопировать ID терминала"
+
+msgid "Copy text"
+msgstr "Скопировать текст"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Скопировать путь рабочей области в буфер обмена"
@@ -9083,6 +9095,9 @@ msgstr "Развернуть группу"
 
 msgid "Expand project"
 msgstr "Развернуть проект"
+
+msgid "Expand table"
+msgstr "Развернуть таблицу"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Развернуть правую панель на всё окно или восстановить её"
