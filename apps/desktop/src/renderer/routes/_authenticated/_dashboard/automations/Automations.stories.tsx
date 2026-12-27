@@ -141,6 +141,28 @@ export const Overview: Story = {
 	},
 };
 
+export const StatsLoading: Story = {
+	args: { path: "/automations", pending: "automation.orgRunStats" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Daily release digest");
+		await expect(
+			canvas.queryByRole("button", { name: /Failed runs/ }),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const RetryStats: Story = {
+	args: { path: "/automations", failed: "automation.orgRunStats" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findByRole("button", { name: /Failed runs/ });
+	},
+};
+
 export const RunHistoryLoading: Story = {
 	args: { path: "/automations/runs", pending: "automation.listOrgRuns" },
 };
