@@ -11,6 +11,7 @@ import {
 } from "./components/WorkspacesHeader/components/V2WorkspacesViewsBar";
 import { WorkspacesList } from "./components/WorkspacesList";
 import { useAccessibleWorkspaces } from "./hooks/useAccessibleWorkspaces";
+import { useWorkspaceResults } from "./hooks/useWorkspaceResults";
 import {
 	BUILT_IN_VIEW_ALL,
 	BUILT_IN_VIEW_ARCHIVED,
@@ -78,8 +79,6 @@ export const Route = createFileRoute("/_authenticated/_dashboard/workspaces/")({
 		archived: isTrueSearchParam(search.archived) ? true : undefined,
 	}),
 });
-
-const NO_FILTERS: string[] = [];
 
 function WorkspacesPage() {
 	const search = Route.useSearch();
@@ -185,11 +184,12 @@ function WorkspacesPage() {
 		archivedCloudFailed,
 		retryArchivedCloud,
 	} = useAccessibleWorkspaces({
-		searchQuery: isArchivedView ? "" : deferredSearchQuery,
-		whereFilter: isArchivedView ? WHERE_FILTER_ANYWHERE : whereFilter,
-		projectFilters: isArchivedView ? NO_FILTERS : projectFilters,
-		creatorFilters: isArchivedView ? NO_FILTERS : creatorFilters,
-		includeArchived: isArchivedView,
+		searchQuery: deferredSearchQuery,
+		whereFilter,
+		projectFilters,
+		creatorFilters,
+		archivedOnly: isArchivedView,
+		liveState: isArchivedView ? "status" : "full",
 	});
 
 	useEffect(() => {
@@ -213,38 +213,29 @@ function WorkspacesPage() {
 	// Status buckets are derived per row, so they filter here rather than in
 	// the hook, which only knows about sources and identities.
 	const byStatus = useMemo(() => {
-		if (isArchivedView) {
-			return all.filter((workspace) => workspace.archiveReason === "user");
-		}
-		return statusFilters.length === 0
+		return isArchivedView || statusFilters.length === 0
 			? all
 			: all.filter((workspace) =>
 					statusFilters.includes(deriveBoardColumn(workspace)),
 				);
 	}, [all, statusFilters, isArchivedView]);
 
-	// Re-rendering hundreds of rows takes hundreds of ms; deferring keeps
-	// filter menus and checkboxes painting instantly while the list catches
-	// up at background priority. Rows, isReady and the list kind are one
-	// snapshot: a sync isReady=true against still-empty deferred rows would
-	// flash the empty state, and a sync list kind would render the previous
-	// view's rows in the new view's list.
-	const snapshot = useMemo(
-		() => ({ workspaces: byStatus, isReady, isArchivedView }),
-		[byStatus, isReady, isArchivedView],
-	);
-	const shown = useDeferredValue(snapshot);
+	const shown = useWorkspaceResults(byStatus, isReady, isArchivedView);
+
+	const filterOptions = {
+		hostOptions,
+		projectOptions,
+		creatorOptions,
+		hostsById,
+		projectsById,
+		cloudEnabled,
+	};
 
 	return (
 		<div className="flex h-full w-full flex-1 flex-col overflow-hidden">
 			<WorkspacesHeader
 				onCreate={() => openNewWorkspace()}
-				hostOptions={hostOptions}
-				projectOptions={projectOptions}
-				creatorOptions={creatorOptions}
-				hostsById={hostsById}
-				projectsById={projectsById}
-				cloudEnabled={cloudEnabled}
+				{...filterOptions}
 			/>
 			<div
 				role="tabpanel"
@@ -259,7 +250,7 @@ function WorkspacesPage() {
 						isReady={shown.isReady}
 						cloudArchivesFailed={archivedCloudFailed}
 						onRetryCloudArchives={retryArchivedCloud}
-						cloudEnabled={cloudEnabled}
+						filterOptions={filterOptions}
 					/>
 				) : viewMode === "board" ? (
 					<WorkspacesBoard

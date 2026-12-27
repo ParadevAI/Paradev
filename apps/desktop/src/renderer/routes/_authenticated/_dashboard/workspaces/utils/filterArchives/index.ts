@@ -1,6 +1,5 @@
 export {
-	ALL_ARCHIVES,
-	type ArchiveFilters,
+	type ArchivePeriod,
 	archiveResultsState,
 	filterArchives,
 } from "./filterArchives";

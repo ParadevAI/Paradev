@@ -16,8 +16,10 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
+import type { ReactNode } from "react";
 import {
 	LuCircleDot,
+	LuClock,
 	LuFolder,
 	LuGlobe,
 	LuLaptop,
@@ -29,7 +31,6 @@ import {
 import { ToolbarMenuButton } from "renderer/routes/_authenticated/_dashboard/components/ToolbarMenuButton";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/BoardColumnIcon";
-import { FilterChip } from "renderer/routes/_authenticated/_dashboard/workspaces/components/FilterChip";
 import { WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceProjectIcon";
 import type {
 	WorkspaceCreatorOption,
@@ -47,6 +48,7 @@ import {
 	useWorkspacesFilterStore,
 	WHERE_FILTER_ANYWHERE,
 	WHERE_FILTER_CLOUD,
+	WHERE_FILTER_OTHER_DEVICES,
 	WHERE_FILTER_THIS_DEVICE,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import {
@@ -55,11 +57,13 @@ import {
 	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
+import type { ArchivePeriod } from "../../utils/filterArchives";
 import { SaveViewPopover } from "../SaveViewPopover";
 import { DeviceOptionLabel } from "./components/DeviceOptionLabel";
+import { FilterChip } from "./components/FilterChip";
 import { V2WorkspacesDisplayMenu } from "./components/V2WorkspacesDisplayMenu";
 
-interface V2WorkspacesFilterBarProps {
+export interface WorkspaceFilterOptions {
 	hostOptions: WorkspaceHostFilterOption[];
 	projectOptions: WorkspaceProjectOption[];
 	creatorOptions: WorkspaceCreatorOption[];
@@ -70,6 +74,15 @@ interface V2WorkspacesFilterBarProps {
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
 	/** Offers "Cloud" as a place; off when the org has no cloud workspaces. */
 	cloudEnabled: boolean;
+}
+
+interface V2WorkspacesFilterBarProps extends WorkspaceFilterOptions {
+	archive?: {
+		period: ArchivePeriod;
+		onPeriodChange: (period: ArchivePeriod) => void;
+		onClear: () => void;
+		controls: ReactNode;
+	};
 }
 
 function toggleIn(values: string[], value: string): string[] {
@@ -85,6 +98,7 @@ export function V2WorkspacesFilterBar({
 	hostsById,
 	projectsById,
 	cloudEnabled,
+	archive,
 }: V2WorkspacesFilterBarProps) {
 	const { t } = useLingui();
 	const storedWhereFilter = useWorkspacesFilterStore(
@@ -134,9 +148,12 @@ export function V2WorkspacesFilterBar({
 			? (localHostName ?? t({ message: "This device" }))
 			: whereFilter === WHERE_FILTER_CLOUD
 				? t({ message: "Cloud" })
-				: (remoteHosts.find((host) => host.hostId === whereFilter)?.hostName ??
-					hostsById.get(whereFilter)?.hostName ??
-					t({ message: "Unknown device" }));
+				: whereFilter === WHERE_FILTER_OTHER_DEVICES
+					? t({ message: "Other devices" })
+					: (remoteHosts.find((host) => host.hostId === whereFilter)
+							?.hostName ??
+						hostsById.get(whereFilter)?.hostName ??
+						t({ message: "Unknown device" }));
 
 	// A selected project can be absent from projectOptions (options derive from
 	// currently visible rows); fall back to the full project map for its name.
@@ -160,12 +177,30 @@ export function V2WorkspacesFilterBar({
 		currentFilters,
 		getViewFilters(activeViewId, savedViews),
 	);
-	const hasAnyFilter = !sameViewFilters(currentFilters, EMPTY_VIEW_FILTERS);
+	const periods = [
+		["all", t({ message: "All time" })],
+		["hour", t({ message: "Last hour" })],
+		["day", t({ message: "Last 24 hours" })],
+		["week", t({ message: "Last 7 days" })],
+		["month", t({ message: "Last 30 days" })],
+		["older", t({ message: "Older than 30 days" })],
+	] as const;
+	const selectedPeriod =
+		archive && archive.period !== "all"
+			? periods.find(([value]) => value === archive.period)
+			: undefined;
+	const hasAnyFilter =
+		!!selectedPeriod || !sameViewFilters(currentFilters, EMPTY_VIEW_FILTERS);
 	const isAtViewCap = savedViews.length >= MAX_SAVED_VIEWS;
 	const viewCapTitle = t({ message: `Up to ${MAX_SAVED_VIEWS} saved views` });
 
 	return (
-		<div className="flex min-h-10 flex-wrap items-center gap-1.5 px-6 py-1 @max-md:px-3 max-h-[35vh] overflow-y-auto">
+		<div
+			className={cn(
+				"flex min-h-10 shrink-0 flex-wrap items-center gap-1.5 px-6 py-1 @max-md:px-3 max-h-[35vh] overflow-y-auto",
+				archive && "border-b border-border/60",
+			)}
+		>
 			{whereFilter !== WHERE_FILTER_ANYWHERE ? (
 				<FilterChip
 					label={t({ message: `Host is ${whereLabel}` })}
@@ -188,17 +223,26 @@ export function V2WorkspacesFilterBar({
 					onRemove={() => setCreatorFilters(toggleIn(creatorFilters, userId))}
 				/>
 			))}
-			{statusFilters.map((column) => (
-				<FilterChip
-					key={column}
-					label={t({
-						message: `Status is ${i18n._(BOARD_COLUMN_LABELS[column])}`,
-					})}
-					onRemove={() =>
-						setStatusFilters(statusFilters.filter((entry) => entry !== column))
-					}
-				/>
-			))}
+			{archive
+				? selectedPeriod && (
+						<FilterChip
+							label={selectedPeriod[1]}
+							onRemove={() => archive.onPeriodChange("all")}
+						/>
+					)
+				: statusFilters.map((column) => (
+						<FilterChip
+							key={column}
+							label={t({
+								message: `Status is ${i18n._(BOARD_COLUMN_LABELS[column])}`,
+							})}
+							onRemove={() =>
+								setStatusFilters(
+									statusFilters.filter((entry) => entry !== column),
+								)
+							}
+						/>
+					))}
 
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
@@ -248,12 +292,22 @@ export function V2WorkspacesFilterBar({
 										/>
 									</DropdownMenuRadioItem>
 								) : null}
+								{archive ? (
+									<DropdownMenuRadioItem value={WHERE_FILTER_OTHER_DEVICES}>
+										<DeviceOptionLabel
+											icon={<LuMonitor className="size-3.5" />}
+											label={t({ message: "Other devices" })}
+										/>
+									</DropdownMenuRadioItem>
+								) : null}
 								{remoteHosts.length > 0 ? (
 									<>
 										<DropdownMenuSeparator />
-										<DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-											<Trans>Other devices</Trans>
-										</DropdownMenuLabel>
+										{!archive && (
+											<DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+												<Trans>Other devices</Trans>
+											</DropdownMenuLabel>
+										)}
 										{remoteHosts.map((host) => (
 											<DropdownMenuRadioItem
 												key={host.hostId}
@@ -363,36 +417,60 @@ export function V2WorkspacesFilterBar({
 						</DropdownMenuSubContent>
 					</DropdownMenuSub>
 
-					<DropdownMenuSub>
-						<DropdownMenuSubTrigger>
-							<span className="flex items-center gap-2">
-								<LuCircleDot className="size-3.5" />
-								<Trans>Status</Trans>
-							</span>
-						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent className="min-w-[12rem]">
-							{LIVE_BOARD_COLUMNS.map((column: BoardColumnKey) => (
-								<DropdownMenuCheckboxItem
-									indicator="end"
-									key={column}
-									checked={statusFilters.includes(column)}
-									onSelect={(event) => event.preventDefault()}
-									onCheckedChange={() =>
-										setStatusFilters(
-											statusFilters.includes(column)
-												? statusFilters.filter((entry) => entry !== column)
-												: [...statusFilters, column],
-										)
-									}
-								>
-									<span className="flex min-w-0 items-center gap-2">
-										<BoardColumnIcon column={column} />
-										{i18n._(BOARD_COLUMN_LABELS[column])}
-									</span>
-								</DropdownMenuCheckboxItem>
-							))}
-						</DropdownMenuSubContent>
-					</DropdownMenuSub>
+					{archive ? (
+						<DropdownMenuSub>
+							<DropdownMenuSubTrigger>
+								<span className="flex items-center gap-2">
+									<LuClock className="size-3.5" />
+									<Trans>Date range</Trans>
+								</span>
+							</DropdownMenuSubTrigger>
+							<DropdownMenuSubContent className="min-w-[12rem]">
+								<DropdownMenuRadioGroup value={archive.period}>
+									{periods.map(([value, label]) => (
+										<DropdownMenuRadioItem
+											key={value}
+											value={value}
+											onSelect={() => archive.onPeriodChange(value)}
+										>
+											{label}
+										</DropdownMenuRadioItem>
+									))}
+								</DropdownMenuRadioGroup>
+							</DropdownMenuSubContent>
+						</DropdownMenuSub>
+					) : (
+						<DropdownMenuSub>
+							<DropdownMenuSubTrigger>
+								<span className="flex items-center gap-2">
+									<LuCircleDot className="size-3.5" />
+									<Trans>Status</Trans>
+								</span>
+							</DropdownMenuSubTrigger>
+							<DropdownMenuSubContent className="min-w-[12rem]">
+								{LIVE_BOARD_COLUMNS.map((column: BoardColumnKey) => (
+									<DropdownMenuCheckboxItem
+										indicator="end"
+										key={column}
+										checked={statusFilters.includes(column)}
+										onSelect={(event) => event.preventDefault()}
+										onCheckedChange={() =>
+											setStatusFilters(
+												statusFilters.includes(column)
+													? statusFilters.filter((entry) => entry !== column)
+													: [...statusFilters, column],
+											)
+										}
+									>
+										<span className="flex min-w-0 items-center gap-2">
+											<BoardColumnIcon column={column} />
+											{i18n._(BOARD_COLUMN_LABELS[column])}
+										</span>
+									</DropdownMenuCheckboxItem>
+								))}
+							</DropdownMenuSubContent>
+						</DropdownMenuSub>
+					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
 
@@ -401,46 +479,50 @@ export function V2WorkspacesFilterBar({
 					variant="ghost"
 					size="sm"
 					className="text-muted-foreground"
-					onClick={() => reset()}
+					onClick={archive?.onClear ?? reset}
 				>
 					<Trans>Clear</Trans>
 				</Button>
 			) : null}
 
-			<span className="ml-auto flex flex-wrap justify-end items-center gap-1">
-				{isDirty ? (
-					<>
-						{isActiveViewBuiltIn ? (
-							<SaveViewPopover
-								onSave={saveAsNewView}
-								trigger={
-									<Button
-										variant="outline"
-										size="sm"
-										disabled={isAtViewCap}
-										title={isAtViewCap ? viewCapTitle : undefined}
-									>
-										<Trans>Save as view</Trans>
-									</Button>
-								}
-							/>
-						) : (
-							<Button variant="outline" size="sm" onClick={() => saveView()}>
-								<Trans>Save view</Trans>
+			{archive ? (
+				archive.controls
+			) : (
+				<span className="ml-auto flex flex-wrap justify-end items-center gap-1">
+					{isDirty ? (
+						<>
+							{isActiveViewBuiltIn ? (
+								<SaveViewPopover
+									onSave={saveAsNewView}
+									trigger={
+										<Button
+											variant="outline"
+											size="sm"
+											disabled={isAtViewCap}
+											title={isAtViewCap ? viewCapTitle : undefined}
+										>
+											<Trans>Save as view</Trans>
+										</Button>
+									}
+								/>
+							) : (
+								<Button variant="outline" size="sm" onClick={() => saveView()}>
+									<Trans>Save view</Trans>
+								</Button>
+							)}
+							<Button
+								variant="ghost"
+								size="sm"
+								className="text-muted-foreground"
+								onClick={() => resetToView()}
+							>
+								<Trans>Reset</Trans>
 							</Button>
-						)}
-						<Button
-							variant="ghost"
-							size="sm"
-							className="text-muted-foreground"
-							onClick={() => resetToView()}
-						>
-							<Trans>Reset</Trans>
-						</Button>
-					</>
-				) : null}
-				<V2WorkspacesDisplayMenu />
-			</span>
+						</>
+					) : null}
+					<V2WorkspacesDisplayMenu />
+				</span>
+			)}
 			<span className="ml-0.5 flex h-full shrink-0">
 				<WindowControlsInset />
 			</span>

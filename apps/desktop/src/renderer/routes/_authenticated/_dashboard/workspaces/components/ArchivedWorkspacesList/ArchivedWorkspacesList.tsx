@@ -14,27 +14,35 @@ import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useAr
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useNow } from "renderer/hooks/useNow";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
-import { useWorkspacesFilterStore } from "../../stores/workspacesFilterStore";
+import { useCurrentViewFilters } from "../../hooks/useCurrentViewFilters";
+import {
+	EMPTY_VIEW_FILTERS,
+	sameViewFilters,
+	useWorkspacesFilterStore,
+} from "../../stores/workspacesFilterStore";
+import {
+	type ArchivePeriod,
+	archiveResultsState,
+	filterArchives,
+} from "../../utils/filterArchives";
+import {
+	V2WorkspacesFilterBar,
+	type WorkspaceFilterOptions,
+} from "../V2WorkspacesFilterBar";
 import {
 	WORKSPACE_ROW_HEIGHT,
 	WORKSPACE_ROW_OVERSCAN,
 } from "../WorkspaceRowLayout/constants";
 import { ArchivedRetentionSetting } from "./components/ArchivedRetentionSetting";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
-import { ArchiveFilters } from "./components/ArchiveFilters";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
 import { archivedDeletesAt } from "./utils/archivedDeletesAt";
-import {
-	ALL_ARCHIVES,
-	archiveResultsState,
-	filterArchives,
-} from "./utils/filterArchives";
 
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
 	searchQuery: string;
 	isReady: boolean;
-	cloudEnabled: boolean;
+	filterOptions: WorkspaceFilterOptions;
 	cloudArchivesFailed: boolean;
 	onRetryCloudArchives: () => void;
 }
@@ -43,34 +51,38 @@ export function ArchivedWorkspacesList({
 	archivedWorkspaces,
 	searchQuery,
 	isReady,
-	cloudEnabled,
+	filterOptions,
 	cloudArchivesFailed,
 	onRetryCloudArchives,
 }: ArchivedWorkspacesListProps) {
 	const setSearchQuery = useWorkspacesFilterStore(
 		(state) => state.setSearchQuery,
 	);
-	const [filters, setFilters] = useState(ALL_ARCHIVES);
+	const resetToView = useWorkspacesFilterStore((state) => state.resetToView);
+	const filters = useCurrentViewFilters();
+	const searchPending = useWorkspacesFilterStore(
+		(state) => state.searchQuery !== searchQuery,
+	);
+	const [period, setPeriod] = useState<ArchivePeriod>("all");
 	const now = useNow(60_000).getTime();
 	const hasFilters =
-		filters.creator !== "all" ||
-		filters.period !== "all" ||
-		filters.host !== "all";
+		period !== "all" || !sameViewFilters(filters, EMPTY_VIEW_FILTERS);
 	const isFiltered = searchQuery.trim() !== "" || hasFilters;
 	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
 	const rows = useMemo(
-		() => filterArchives(archivedWorkspaces, filters, searchQuery, now),
-		[archivedWorkspaces, filters, searchQuery, now],
+		() => filterArchives(archivedWorkspaces, period, now),
+		[archivedWorkspaces, period, now],
 	);
 
 	const { showEmpty, showCount, showCloudError } = archiveResultsState(
-		filters.host,
+		filters.whereFilter,
 		isReady,
 		cloudArchivesFailed,
 		rows.length,
 	);
 	function clearFilters() {
-		setFilters(ALL_ARCHIVES);
+		resetToView();
+		setPeriod("all");
 		setSearchQuery("");
 	}
 
@@ -85,27 +97,35 @@ export function ArchivedWorkspacesList({
 
 	return (
 		<div className="@container flex min-h-0 flex-1 flex-col">
-			<div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 max-h-[40vh] overflow-y-auto @max-md:px-3 border-b border-border/60 px-6 py-1">
-				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
-					<ArchiveFilters
-						cloudEnabled={cloudEnabled}
-						showClear={!showEmpty}
-						onClear={clearFilters}
-						workspaces={archivedWorkspaces}
-						value={filters}
-						onChange={setFilters}
-					/>
-					{showCount ? (
-						<span className="border-l pl-3 text-xs tabular-nums text-muted-foreground">
-							<Plural value={rows.length} one="# result" other="# results" />
-						</span>
-					) : null}
-				</div>
-				<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-					<ArchivedRetentionSetting />
-					<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
-				</div>
-			</div>
+			<V2WorkspacesFilterBar
+				{...filterOptions}
+				archive={{
+					period,
+					onPeriodChange: setPeriod,
+					onClear: clearFilters,
+					controls: (
+						<>
+							{showCount && (
+								<span className="border-l pl-3 text-xs tabular-nums text-muted-foreground">
+									<Plural
+										value={rows.length}
+										one="# result"
+										other="# results"
+									/>
+								</span>
+							)}
+							<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+								<ArchivedRetentionSetting />
+								<DeleteArchivedWorkspacesButton
+									workspaces={rows}
+									disabled={searchPending}
+									className="-mr-2"
+								/>
+							</div>
+						</>
+					),
+				}}
+			/>
 			{showCloudError ? (
 				<div className="flex min-h-9 py-1 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
 					<Trans>Couldn't load archived cloud workspaces.</Trans>
