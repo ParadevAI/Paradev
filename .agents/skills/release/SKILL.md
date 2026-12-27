@@ -1,18 +1,19 @@
 ---
 name: release
-description: Recommend a patch, minor, or major version for the next stable Paradev desktop, host-service, and CLI release from the changes that will ship. Use when choosing a version, reviewing unreleased changes, or cutting a desktop release.
+description: Recommend a patch, minor, or major bump for a stable Paradev (formerly Superset) desktop release, including host-service and CLI. Use when choosing the next desktop version, reviewing what will ship, or preparing a desktop release.
 ---
 
 # Stable desktop release
 
-Read the [release runbook](../../../scripts/release/README.md) first. Use its
-separate flows for a CLI-only hotfix or mobile release. Use `/canaryrelease`
-for a rolling internal build.
+Read the [release runbook](../../../scripts/release/README.md) first. For
+CLI-only hotfixes, mobile releases or [canary builds](../../commands/canaryrelease.md),
+use their separate instructions and stop this workflow.
 
 ## Review what will ship
 
-1. Pin the requested commit to a full SHA. Default to the current tip of
-   `origin/main` after fetching it. Exclude uncommitted changes.
+1. From the repo root, verify that `origin` and `gh` target the same upstream
+   repository. Pin the requested commit to a full SHA. Default to the current
+   tip of `origin/main` after fetching it. Exclude uncommitted changes.
 2. Find the highest **published**, non-prerelease `desktop-vX.Y.Z` on GitHub.
    Also check remote tags for versions already taken, including drafts.
 
@@ -24,9 +25,10 @@ for a rolling internal build.
      grep -E 'refs/tags/(desktop|cli)-v[0-9]+\.[0-9]+\.[0-9]+$'
    ```
 
-   Fetch missing refs. Check any higher desktop tag with `gh release view`.
-   If the baseline is unclear or a newer desktop draft exists, report it
-   and resolve the release target before cutting another.
+   Fetch missing refs. Check higher desktop tags with `gh release view <tag>`.
+   If the list omits the last stable release, page back further. If the
+   baseline is unclear or a newer desktop draft exists, report it and
+   resolve the release target before cutting another.
 3. Use `git log --oneline <base>..<sha>` to find PRs. Inspect their descriptions
    and the net changes with `git diff <base> <sha>`. A release branch can have
    a separate bump commit, so a merge-base diff can miss changes. Include
@@ -48,8 +50,8 @@ clues. Ignore reverted work and changes outside the shipped bundle.
 | Minor | A new backward-compatible capability, such as an optional CLI flag or a new desktop setting. |
 | Patch | Compatible fixes, performance improvements or internal changes with no new capability. |
 
-If nothing ships, recommend skipping the release. Flag uncertain compatibility
-and missing hotfixes for review before proceeding.
+If nothing ships, recommend skipping the release and stop. Flag uncertain
+compatibility and missing hotfixes for review before proceeding.
 
 Increment the published desktop version and reset lower fields to zero.
 Choose a plain version above both streams. For example, with desktop `1.4.2`
@@ -60,14 +62,18 @@ and CLI `1.4.3`, a patch is `1.4.4`, a minor is `1.5.0`, and a major is
 
 Show the baseline, pinned SHA, recommended version and bump type, decisive
 PRs or commits, compatibility risks, and exact draft command. For advice
-only, stop here. For a release, get approval for the version and SHA before
-running the command unless the user already approved both.
+only, stop here.
 
 ```sh
 bun run release desktop <version> <sha> [--daemon]
 ```
 
-Recheck remote tags and the runbook prerequisites before running. Stop on
-a collision or failed build. The tool pushes a dedicated branch and tag and
-opens a bump PR. Follow the repo's CLA check and share the PR, build and
-draft links. Publish, merge or replace a tag only on explicit request.
+Run only when the user has approved cutting a draft for that version and
+SHA. Recheck the runbook prerequisites and both remote tags first. Check
+the remote branch `release-desktop-v<version>-<first 9 SHA characters>`
+too. The tool deletes it before pushing. Stop on any collision.
+
+The tool pushes a dedicated branch and tag and opens a bump PR. On failure,
+report what was created and stop before retrying. Follow the [CLA check](../../../AGENTS.md#cla-check)
+and share the PR, build and draft links. Publish, merge or replace a tag
+only on explicit request.
