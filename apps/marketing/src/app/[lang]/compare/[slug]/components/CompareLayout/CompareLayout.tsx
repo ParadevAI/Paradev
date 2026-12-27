@@ -58,7 +58,7 @@ export function CompareLayout({
 		const link = (event.target as HTMLElement).closest("a");
 		if (
 			link?.origin === window.location.origin &&
-			link.pathname === localizeHref("/download")
+			["/download", localizeHref("/download")].includes(link.pathname)
 		) {
 			track("download_clicked", {
 				platform,
