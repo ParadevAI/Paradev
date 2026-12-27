@@ -1611,6 +1611,13 @@
       "when": 1797949102365,
       "tag": "0229_chats_dev_runtime",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1798301373266,
+      "tag": "0230_automation_model",
+      "breakpoints": true
     }
   ]
 }
