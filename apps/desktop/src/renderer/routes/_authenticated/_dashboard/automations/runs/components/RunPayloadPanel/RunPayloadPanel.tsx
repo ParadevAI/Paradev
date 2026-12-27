@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
@@ -7,20 +8,24 @@ interface RunPayloadPanelProps {
 }
 
 export function RunPayloadPanel({ runId }: RunPayloadPanelProps) {
-	const { data, isPending, isError } = cloudTrpc.automation.runPayload.useQuery(
-		{ runId },
-		{ staleTime: Number.POSITIVE_INFINITY },
-	);
+	const { data, isPending, isError, refetch } =
+		cloudTrpc.automation.runPayload.useQuery(
+			{ runId },
+			{ staleTime: Number.POSITIVE_INFINITY },
+		);
 
 	if (isPending) {
 		return <Skeleton className="h-24 w-full" />;
 	}
 
-	if (isError) {
+	if (isError && !data) {
 		return (
-			<p className="text-muted-foreground text-xs">
+			<output className="flex items-center gap-2 text-muted-foreground text-xs">
 				<Trans>Couldn't load this run's payload.</Trans>
-			</p>
+				<Button size="sm" variant="outline" onClick={() => void refetch()}>
+					<Trans>Try again</Trans>
+				</Button>
+			</output>
 		);
 	}
 

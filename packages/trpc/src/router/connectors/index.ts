@@ -15,6 +15,7 @@ import {
 	requireConnector,
 	upsertConnection,
 } from "../../lib/connectors";
+import { storedGrantedAt } from "../../lib/connectors/granted-at";
 import { sendPluginConnected } from "../../lib/plugin-activation";
 import { personProcedure } from "../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
@@ -79,20 +80,26 @@ export const connectorsRouter = {
 					nickname: true,
 					disconnectedAt: true,
 					disconnectReason: true,
+					config: true,
 				},
 			});
 
-			return rows
-				.filter(
-					(row) =>
-						row.ownerKind === "org" ||
-						row.connectedByUserId === ctx.session.user.id,
-				)
-				.map(({ disconnectedAt, disconnectReason, ...row }) => ({
-					...row,
-					externalUserLabel: row.nickname ?? row.externalUserLabel,
-					needsReauth: disconnectedAt !== null,
-				}));
+			return Promise.all(
+				rows
+					.filter(
+						(row) =>
+							row.ownerKind === "org" ||
+							row.connectedByUserId === ctx.session.user.id,
+					)
+					.map(
+						async ({ disconnectedAt, disconnectReason, config, ...row }) => ({
+							...row,
+							externalUserLabel: row.nickname ?? row.externalUserLabel,
+							needsReauth: disconnectedAt !== null,
+							grantedAt: await storedGrantedAt(config),
+						}),
+					),
+			);
 		}),
 
 	connectApiKey: personProcedure

@@ -14,11 +14,13 @@ import { ChipButton } from "../../../../../components/TriggerSentence/components
  * previous run left. Only rendered when runs share a workspace.
  */
 export function SessionModePicker({
+	modelPinned,
 	continueAgentSession,
 	disabled,
 	onChange,
 	className,
 }: {
+	modelPinned: boolean;
 	continueAgentSession: boolean;
 	disabled?: boolean;
 	onChange: (continueAgentSession: boolean) => void;
@@ -42,7 +44,7 @@ export function SessionModePicker({
 					/>
 				</span>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="start">
+			<DropdownMenuContent align="start" className="max-w-80">
 				<DropdownMenuRadioGroup
 					value={continueAgentSession ? "continue" : "fresh"}
 					onValueChange={(value) => onChange(value === "continue")}
@@ -69,9 +71,15 @@ export function SessionModePicker({
 							</span>
 							<span className="text-xs text-muted-foreground">
 								{i18n._(
-									msg({
-										message: "The agent picks up where the last run left off",
-									}),
+									modelPinned
+										? msg({
+												message:
+													"Only a live chat using the selected model can continue",
+											})
+										: msg({
+												message:
+													"The agent picks up where the last run left off",
+											}),
 								)}
 							</span>
 						</span>

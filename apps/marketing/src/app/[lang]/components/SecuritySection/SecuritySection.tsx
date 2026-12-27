@@ -55,7 +55,7 @@ const SECURITY_FEATURES: {
 		}),
 		description: msg({
 			message:
-				"Use the agent plans and API keys you already have. Model calls go straight to your provider.",
+				"Use the agent plans and API keys you already have. Your provider bills you directly.",
 		}),
 	},
 ];

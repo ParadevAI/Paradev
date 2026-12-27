@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { ORGANIZATION_HEADER } from "@superset/shared/constants";
 import { QueryClient } from "@tanstack/react-query";
+import { HOST_ROUTER_ACCOUNTS_QUERY_KEY } from "renderer/hooks/host-service/useHostAgentRouter";
+import { HOST_USAGE_QUOTA_QUERY_KEY } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getAuthToken, setAuthToken } from "renderer/lib/auth-client";
 import {
 	getCloudRequestHeaders,
@@ -42,4 +44,16 @@ test("the next account does not get the settings of the account that signed out"
 	forgetSignedOutAccount(queryClient);
 
 	expect(queryClient.getQueryData(userSettings)).toBeUndefined();
+});
+
+test("sign-out clears managed, saved and local account lists across hosts", () => {
+	const client = new QueryClient();
+	const keys = [
+		[...HOST_ROUTER_ACCOUNTS_QUERY_KEY, "first"],
+		[...HOST_ROUTER_ACCOUNTS_QUERY_KEY, "second", "snapshot"],
+		[...HOST_USAGE_QUOTA_QUERY_KEY, "first"],
+	];
+	for (const key of keys) client.setQueryData(key, ["previous"]);
+	forgetSignedOutAccount(client);
+	for (const key of keys) expect(client.getQueryData(key)).toBeUndefined();
 });

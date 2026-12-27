@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from "bun:test";
 import { i18n } from "@superset/i18n";
+import { formatDateTime } from "@superset/i18n/format";
 import { billingRefusal } from "./billingRefusal";
 
 beforeAll(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
@@ -11,12 +12,17 @@ function refusal(i18nKey: string, i18nParams?: Record<string, unknown>) {
 }
 
 test("a usage limit refusal says when the allowance resets", () => {
-	const told = billingRefusal(
-		refusal(USAGE_LIMIT, { next: "buy", resetsAt: "2026-12-19T22:52:33.000Z" }),
-	);
+	const resetsAt = "2026-12-19T22:52:33.000Z";
+	const told = billingRefusal(refusal(USAGE_LIMIT, { next: "buy", resetsAt }));
+	const expectedReset = formatDateTime(new Date(resetsAt), {
+		month: "short",
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
+	});
 	expect(told?.title).toBe("Cloud usage limit reached");
-	expect(told?.message).toMatch(
-		/^Cloud workspaces can't start until the allowance resets on Dec (19|20), \d{1,2}:\d{2}\s[AP]M\.$/,
+	expect(told?.message).toBe(
+		`Cloud workspaces can't start until the allowance resets on ${expectedReset}.`,
 	);
 });
 

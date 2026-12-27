@@ -9,6 +9,7 @@ import {
 	STAND_INS,
 	WEB_TITLE_PREFIX,
 } from "../../web/src/lib/storybook/standIns";
+import { automationStandIns } from "./automationStandIns";
 
 const STORY_FILES = "**/*.stories.@(ts|tsx)";
 
@@ -85,6 +86,7 @@ const config: StorybookConfig = {
 		// Storybook adds its own React plugin; ours replaces it rather than stacking on it.
 		viteConfig.plugins = [
 			webStandIns(),
+			automationStandIns(),
 			...withoutReactPlugin(viteConfig.plugins ?? []),
 			tailwindcss(),
 			reactPlugin(),

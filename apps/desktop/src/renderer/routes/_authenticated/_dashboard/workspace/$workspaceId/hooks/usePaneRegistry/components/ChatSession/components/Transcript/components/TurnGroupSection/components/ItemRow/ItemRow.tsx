@@ -16,6 +16,7 @@ import { ToolCallRow } from "../../../ToolCallRow";
 import { UnknownItemRow } from "../../../UnknownItemRow";
 import { UserMessageRow } from "../../../UserMessageRow";
 import { RailStep } from "../RailStep";
+import { PluginPermissionCards } from "./components/PluginPermissionCards";
 
 export type ItemRowProps = {
 	item: Item;
@@ -31,6 +32,7 @@ export type ItemRowProps = {
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
 	lastReply?: boolean;
+	latest?: boolean | undefined;
 	pagesShownEarlier?: string | undefined;
 };
 
@@ -42,6 +44,7 @@ export const ItemRow = memo(function ItemRow({
 	childItems,
 	commands,
 	lastReply = false,
+	latest = false,
 	harness,
 	item,
 	onFork,
@@ -84,21 +87,30 @@ export const ItemRow = memo(function ItemRow({
 						<PluginConnectCard
 							call={connectCall}
 							fallback={<ToolCallRow item={item} />}
+							latest={latest}
 						/>
 					</RailStep>
 				);
 			}
 			if (subagentLines(item, childItems)) {
-				return <NestedToolCallRow item={item} />;
+				return (
+					<>
+						<NestedToolCallRow item={item} />
+						<PluginPermissionCards itemId={item.id} latest={latest} />
+					</>
+				);
 			}
 			return (
-				<RailStep>
-					{isNestedTool(item, childItems) ? (
-						<NestedToolCallRow item={item} />
-					) : (
-						<ToolCallRow item={item} />
-					)}
-				</RailStep>
+				<>
+					<RailStep>
+						{isNestedTool(item, childItems) ? (
+							<NestedToolCallRow item={item} />
+						) : (
+							<ToolCallRow item={item} />
+						)}
+					</RailStep>
+					<PluginPermissionCards itemId={item.id} latest={latest} />
+				</>
 			);
 		}
 		case "plan":

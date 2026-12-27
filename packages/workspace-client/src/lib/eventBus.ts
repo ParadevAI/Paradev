@@ -22,6 +22,7 @@ type EventType =
 	| "terminal:lifecycle"
 	| "port:changed"
 	| "workspace:changed"
+	| "workspace:deletion-committed"
 	| "workspace:create-settled"
 	| "workspace:naming-failed"
 	| "project:changed"
@@ -178,7 +179,9 @@ type EventListener<T extends EventType> = T extends "fs:events"
 															workspaceId: string,
 															payload: ChatSessionsChangedPayload,
 														) => void
-													: never;
+													: T extends "workspace:deletion-committed"
+														? (workspaceId: string) => void
+														: never;
 
 interface ListenerEntry {
 	type: EventType;
@@ -303,6 +306,23 @@ function sendCommand(state: ConnectionState, message: ClientMessage): void {
 	}
 }
 
+// A scoped listener may have missed the commit while disconnected. Older hosts
+// ignore this command. Only a positive answer can retire a runtime.
+function checkWorkspaceDeletion(
+	state: ConnectionState,
+	entry: ListenerEntry,
+): void {
+	if (
+		entry.type === "workspace:deletion-committed" &&
+		entry.workspaceId !== "*"
+	) {
+		sendCommand(state, {
+			type: "workspace:check-deletion",
+			workspaceId: entry.workspaceId,
+		});
+	}
+}
+
 function clearPongDeadline(state: ConnectionState): void {
 	if (state.pongDeadline === null) return;
 	clearTimeout(state.pongDeadline);
@@ -363,6 +383,7 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 			message.type === "agent:bindings-changed" ||
 			message.type === "terminal:lifecycle" ||
 			message.type === "port:changed" ||
+			message.type === "workspace:deletion-committed" ||
 			message.type === "workspace:changed" ||
 			message.type === "workspace:create-settled" ||
 			message.type === "workspace:naming-failed" ||
@@ -425,6 +446,10 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 				label: message.label,
 				occurredAt: message.occurredAt,
 			});
+		} else if (message.type === "workspace:deletion-committed") {
+			(entry.callback as EventListener<"workspace:deletion-committed">)(
+				message.workspaceId,
+			);
 		} else if (message.type === "workspace:changed") {
 			(entry.callback as EventListener<"workspace:changed">)(
 				message.workspaceId,
@@ -540,6 +565,10 @@ function getOrCreateConnection(
 		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
 		sendPing(state);
+
+		for (const entry of state.listeners) {
+			checkWorkspaceDeletion(state, entry);
+		}
 
 		// Re-send all active fs:watch commands
 		for (const workspaceId of state.fsWatchedWorkspaces.keys()) {
@@ -703,6 +732,7 @@ export function getEventBus(
 			};
 			const state = live();
 			state.listeners.add(entry);
+			if (state.status.state === "open") checkWorkspaceDeletion(state, entry);
 
 			return () => {
 				state.listeners.delete(entry);

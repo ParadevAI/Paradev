@@ -26,6 +26,7 @@ import {
 	notTombstoned,
 	type TombstoneReason,
 } from "../../../workspaces/archive-state";
+import { destroysInFlight } from "../../../workspaces/destroys-in-flight";
 import {
 	findLiveWorkspaceAtPath,
 	getLocalWorkspace,
@@ -55,18 +56,6 @@ import {
 	claimWorktreeForDelete,
 	releaseWorktreeForDelete,
 } from "./worktrees-being-deleted";
-
-/**
- * Process-local guard against concurrent destroys of the same workspace.
- * A second caller observes the live entry and gets a typed CONFLICT (with
- * `DELETE_IN_PROGRESS` cause) so the renderer can render a toast instead
- * of mistaking it for a dirty-worktree race and silently force-retrying.
- *
- * Doesn't survive a host-service crash mid-delete — but neither does the
- * destroy itself, and the saga is idempotent enough that a second attempt
- * after restart is safe.
- */
-const destroysInFlight = new Set<string>();
 
 /** @internal — exposed for tests to introspect / clear the guard. */
 export const __testDestroysInFlight = destroysInFlight;
@@ -524,7 +513,10 @@ async function runDestroy(
 			});
 			// Telemetry at the true commit: a failed destroy restores the row below and
 			// must not count, and a retried destroy must count exactly once.
-			if (previous && local) trackWorkspaceDeleted(ctx, local);
+			if (previous && local) {
+				trackWorkspaceDeleted(ctx, local);
+				ctx.eventBus.broadcastWorkspaceDeletionCommitted(local.id);
+			}
 			return result;
 		});
 	} catch (err) {
@@ -628,6 +620,7 @@ async function runDestroyPhases(
 	//     whole worktree directory, which would otherwise stall the loop.
 	let worktreeRemoved = false;
 	let branchDeleted = false;
+	let branchHead: string | undefined;
 	let repoGitEnv: GitTaskEnv | null = null;
 	// Past here files start to go. A cancel waits for this part instead of
 	// interrupting it: a half-removed worktree can be neither restored nor
@@ -762,8 +755,9 @@ async function runDestroyPhases(
 				let stillRegistered = true;
 				let removeError: string | undefined;
 				try {
-					({ stillRegistered, removeError } =
+					({ stillRegistered, removeError, branchHead } =
 						await cleanupGitOps.removeWorktree({
+							expectedBranch: input.deleteBranch ? local.branch : undefined,
 							repoPath: project.repoPath,
 							worktreePath: local.worktreePath,
 							gitEnv: repoGitEnv,
@@ -841,7 +835,13 @@ async function runDestroyPhases(
 		// being mistaken for "already gone".
 		if (repoGitEnv && project && local?.branch && input.deleteBranch) {
 			try {
+				if (!branchHead) {
+					throw new Error(
+						"Git could not confirm this branch belonged to the worktree",
+					);
+				}
 				await cleanupGitOps.deleteLocalBranch({
+					expectedHead: branchHead,
 					repoPath: project.repoPath,
 					branch: local.branch,
 					gitEnv: repoGitEnv,

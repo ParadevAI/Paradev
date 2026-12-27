@@ -1756,6 +1756,10 @@ export const v2Hosts = pgTable(
 		allowCloudWorkspaces: boolean("allow_cloud_workspaces")
 			.notNull()
 			.default(false),
+		// Glyph for this host in the sidebar. Null means the default monitor
+		// and no accent. The color is a `#rrggbb` hex.
+		icon: text(),
+		color: text(),
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
@@ -2004,6 +2008,7 @@ export const automations = pgTable(
 		prompt: text().notNull(),
 
 		agent: text("agent").notNull(),
+		model: text(),
 
 		targetHostId: text("target_host_id"),
 
@@ -2239,6 +2244,7 @@ export const automationRuns = pgTable(
 			.references(() => organizations.id, { onDelete: "cascade" }),
 
 		title: text().notNull(),
+		model: text(),
 
 		triggerId: uuid("trigger_id").references(() => automationTriggers.id, {
 			onDelete: "set null",

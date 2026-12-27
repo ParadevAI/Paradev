@@ -100,7 +100,7 @@ export const PendingApprovalByKeyboard: Story = {
 	args: EVERY_KIND_ARGS,
 	play: async ({ canvasElement }) => {
 		const allow = await within(canvasElement).findByRole("button", {
-			name: "Allow",
+			name: "Run once",
 		});
 		allow.focus();
 		await userEvent.keyboard("{Shift>}{Tab}{/Shift}");

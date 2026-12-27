@@ -77,6 +77,7 @@ export function RealtimeNudges() {
 						void utils.plugins.organization.invalidate(undefined, options);
 						break;
 					case "automation_runs":
+						void utils.automation.list.invalidate(undefined, options);
 						void utils.automation.latestRuns.invalidate(undefined, options);
 						void utils.automation.listRuns.invalidate(undefined, options);
 						void utils.automation.listOrgRuns.invalidate(undefined, options);

@@ -1,1 +1,1 @@
-export { useAutomationDraft } from "./useAutomationDraft";
+export { type AutomationDraft, useAutomationDraft } from "./useAutomationDraft";

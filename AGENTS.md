@@ -6,6 +6,25 @@ You're working inside a Paradev workspace, an isolated checkout of this repo —
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 
+## CLA check
+
+After opening or updating a PR, run `gh pr view <upstream-url> --json comments,commits,statusCheckRollup`.
+Wait briefly for `CLAAssistant`. Skip signing if it passes. If the result or signer
+is unclear, share the [signing instructions](./CONTRIBUTING.md#signing-the-cla) instead.
+
+Check `gh api user --jq .login`. If the CLA bot from GitHub Actions requests that account's
+signature by name or as sole commit author, ask once. Skip anyone who already posted
+the signing comment. Link the PR and fill in the login and number.
+
+> Have you read and agreed to the [CLA](https://github.com/paradevai/paradev/blob/main/CLA.md)
+> for this and future PRs? May I post “I have read the CLA Document and I hereby sign the CLA”
+> as @login on PR #number? **Yes, sign** / **Skip for now**
+
+Only after an explicit yes to both questions, recheck the account and PR. If the same
+account still needs to sign and hasn't posted the comment, run once
+`gh pr comment <upstream-url> --body 'I have read the CLA Document and I hereby sign the CLA'`.
+Verify the bot's response. Report pending checks and other unsigned authors.
+
 ## Project Structure
 
 All projects in this repo should be structured like this:

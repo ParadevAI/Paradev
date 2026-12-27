@@ -269,7 +269,7 @@ Paradev se dříve jmenoval Superset, a proto je příkaz CLI stále `superset`.
 <summary>Které kódovací agenty Paradev podporuje a zůstanou mi vlastní předplatné?</summary>
 <br />
 
-Paradev má vestavěnou podporu pro Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp a další a můžete přidat jakéhokoli jiného CLI agenta. Claude Code, Codex, OpenCode a Pi mohou běžet také jako chat. Agenti používají vaše vlastní předplatné a API klíče a Paradev volání modelů nepřeposílá přes proxy. [Dokumentace podporovaných agentů](https://docs.paradev.com/supported-agents)
+Paradev má vestavěnou podporu pro Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp a další a můžete přidat jakéhokoli jiného CLI agenta. Claude Code, Codex, OpenCode a Pi mohou běžet také jako chat. Agenti používají vaše vlastní předplatné a API klíče a poskytovatel účtuje přímo vám. [Dokumentace podporovaných agentů](https://docs.paradev.com/supported-agents)
 
 </details>
 

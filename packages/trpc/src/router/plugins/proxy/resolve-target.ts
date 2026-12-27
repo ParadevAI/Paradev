@@ -7,6 +7,7 @@ import {
 } from "@superset/shared/connectors";
 import type { PluginConnectReason } from "@superset/shared/plugins/connect-request";
 import { env } from "../../../env";
+import { GRANTED_AT, parseGrantedAt } from "../../../lib/connectors/granted-at";
 import {
 	connectionById,
 	userConnections,
@@ -58,6 +59,13 @@ export interface TargetIdentity {
 
 type RenewTarget = () => Promise<PluginTarget | null>;
 
+export interface ConnectionGrant {
+	connectorLabel: string;
+	/** Null for a login from before the time was kept. */
+	grantedAt: number | null;
+	scopes: readonly string[];
+}
+
 export type PluginTarget = TargetIdentity &
 	(
 		| {
@@ -66,6 +74,7 @@ export type PluginTarget = TargetIdentity &
 				secrets: ConnectionSecrets;
 				connectionId: string;
 				account?: AccountRef;
+				grant?: ConnectionGrant;
 				storedAccessToken?: string;
 		  }
 		| {
@@ -75,6 +84,7 @@ export type PluginTarget = TargetIdentity &
 				publicOnly?: boolean;
 				connectionId: string;
 				account?: AccountRef;
+				grant?: ConnectionGrant;
 				storedAccessToken?: string;
 				renew?: RenewTarget;
 		  }
@@ -329,6 +339,11 @@ export async function resolveTarget(
 			...identity,
 			connectionId: row.id,
 			account: accountRef(row),
+			grant: {
+				connectorLabel: getConnector(slug)?.displayName ?? slug,
+				grantedAt: parseGrantedAt(secrets.config[GRANTED_AT]),
+				scopes: held.scopes ?? [],
+			},
 			storedAccessToken: held.accessToken,
 		};
 		// No `renew` here: a hosted tool can make several vendor calls, so running

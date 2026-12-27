@@ -1,5 +1,6 @@
 import type { SessionConfigOption, UserMessage } from "@superset/chat/protocol";
 import { create } from "zustand";
+import type { HostServiceClient } from "@/lib/host-service/client";
 
 interface ChatMode {
 	id: string;
@@ -7,6 +8,15 @@ interface ChatMode {
 }
 
 export interface ActiveChat {
+	accountPicker?: {
+		hitAtMs: number;
+		providerLabel: string;
+		accounts: NonNullable<
+			Awaited<ReturnType<HostServiceClient["usage"]["chatAccounts"]["query"]>>
+		>;
+		disabled: boolean;
+		onSwitch: (key: string) => void;
+	};
 	modes: ChatMode[];
 	currentModeId: string | undefined;
 	/** The model, effort and other settings the agent lists for this chat. */
@@ -14,8 +24,10 @@ export interface ActiveChat {
 	running: boolean;
 	queued: UserMessage[];
 	queuePaused: boolean;
+	queuePausedByLimit: boolean;
 	/** Paradev closed while it waited, not the user's interrupt. */
 	queuePausedByShutdown: boolean;
+	queuePausedByRecovery: boolean;
 	queueControls: boolean;
 	selectMode: (modeId: string) => void;
 	selectConfigOption: (configId: string, value: string) => void;
@@ -34,7 +46,9 @@ const EMPTY: ActiveChat = {
 	running: false,
 	queued: [],
 	queuePaused: false,
+	queuePausedByLimit: false,
 	queuePausedByShutdown: false,
+	queuePausedByRecovery: false,
 	queueControls: false,
 	selectMode: noop,
 	selectConfigOption: noop,

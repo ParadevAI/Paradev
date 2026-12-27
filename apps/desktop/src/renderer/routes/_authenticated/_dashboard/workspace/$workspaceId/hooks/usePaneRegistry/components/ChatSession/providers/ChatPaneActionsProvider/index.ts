@@ -1,4 +1,5 @@
 export {
+	type ChatPaneActions,
 	ChatPaneActionsProvider,
 	type OpenDiff,
 	type OpenLink,

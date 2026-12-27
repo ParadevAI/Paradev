@@ -269,7 +269,7 @@ Paradev — open source под лицензией MIT. План Free включ�
 <summary>Каких агентов для кодинга поддерживает Paradev и остаются ли мои подписки?</summary>
 <br />
 
-В Paradev есть встроенная поддержка Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp и других, а также можно добавить любой другой CLI-агент. Claude Code, Codex, OpenCode и Pi могут работать и в виде чата. Агенты используют ваши собственные подписки и API-ключи, а Paradev не проксирует запросы к моделям. [Документация по поддерживаемым агентам](https://docs.paradev.com/supported-agents)
+В Paradev есть встроенная поддержка Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp и других, а также можно добавить любой другой CLI-агент. Claude Code, Codex, OpenCode и Pi могут работать и в виде чата. Агенты используют ваши собственные подписки и API-ключи, а провайдер выставляет счёт напрямую вам. [Документация по поддерживаемым агентам](https://docs.paradev.com/supported-agents)
 
 </details>
 

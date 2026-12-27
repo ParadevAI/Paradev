@@ -37,7 +37,11 @@ export type ForkCut = { upToMessageId: string };
 export type HarnessStartOptions = ChatSelections & {
 	cwd: string;
 	/** `quiet` loads the agent's history without replaying it as items. */
-	resume?: { harnessSessionId: string; quiet?: boolean };
+	resume?: {
+		harnessSessionId: string;
+		quiet?: boolean;
+		requireHistory?: boolean;
+	};
 	/**
 	 * Opens a copy of `harnessSessionId` that this session's own agent process
 	 * makes. Codex lets only the process that made a copy write to it.
@@ -61,6 +65,7 @@ export interface HarnessAdapter {
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;
+	hasConfirmedModel?(modelId: string): boolean;
 	canSteer?(): boolean;
 	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
 	steer?(content: UserContent[]): Promise<boolean>;

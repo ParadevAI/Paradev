@@ -2357,6 +2357,118 @@ function projectRefresher(manager: PullRequestRuntimeManager) {
 	return accessible.refreshProject.bind(accessible);
 }
 
+test("a slow checks page cannot overwrite a more recent workspace refresh", async () => {
+	const db = createRealDb();
+	seedProject(db);
+	for (const id of ["ws", "other"])
+		seedWorkspace(db, {
+			id,
+			branch: "feature",
+			headSha: "new",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: "feature",
+		});
+	const started = Promise.withResolvers<void>();
+	const resume = Promise.withResolvers<void>();
+	let first = true;
+	const manager = createManager(db, {
+		git: defaultBranchGit("main"),
+		execGh: async (args) => {
+			if (args.includes("cursor0=more")) {
+				started.resolve();
+				await resume.promise;
+				return {
+					data: {
+						repository: {
+							h0: {
+								statusCheckRollup: {
+									contexts: { pageInfo: { hasNextPage: false }, nodes: [] },
+								},
+							},
+						},
+					},
+				};
+			}
+			const old = first;
+			first = false;
+			const pr = {
+				number: 42,
+				title: "Feature",
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				state: "OPEN",
+				headRefName: "feature",
+				headRefOid: old ? "old" : "new",
+				headRepositoryOwner: { login: REPO.owner },
+				headRepository: { name: REPO.name },
+				commits: {
+					nodes: [
+						{
+							commit: {
+								statusCheckRollup: {
+									contexts: {
+										pageInfo: { hasNextPage: old, endCursor: "more" },
+										nodes: [],
+									},
+								},
+							},
+						},
+					],
+				},
+			};
+			return { data: { repository: { h0: { nodes: [pr] } } } };
+		},
+	});
+	const sweep = projectRefresher(manager)(PROJECT_ID);
+	await started.promise;
+	await manager.refreshPullRequestsByWorkspaces(["ws"]);
+	resume.resolve();
+	await sweep;
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("new");
+	expect(getWorkspace(db, "other")?.pullRequestId).toBe(pr?.id);
+});
+
+test("a case-drifted match uses the same PR snapshot as its exact match", async () => {
+	const db = createRealDb();
+	seedProject(db);
+	for (const branch of ["feature", "Feature"])
+		seedWorkspace(db, {
+			id: branch,
+			branch,
+			headSha: "exact",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: branch,
+		});
+	const manager = createManager(db, {
+		git: defaultBranchGit("main"),
+		execGh: async (args) => {
+			if (args.includes("state=open"))
+				return [
+					makePrNode({ number: 42, headRef: "feature", headSha: "other" }),
+				];
+			const pr = {
+				number: 42,
+				title: "Feature",
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				state: "OPEN",
+				headRefName: "feature",
+				headRefOid: "exact",
+				headRepositoryOwner: { login: REPO.owner },
+				headRepository: { name: REPO.name },
+			};
+			return {
+				data: { repository: { h0: { nodes: [pr] }, h1: { nodes: [] } } },
+			};
+		},
+	});
+	await projectRefresher(manager)(PROJECT_ID);
+	const pr = getPrByNumber(db, 42);
+	expect(pr?.headSha).toBe("exact");
+	expect(getWorkspace(db, "Feature")?.pullRequestId).toBe(pr?.id);
+});
+
 test("revalidates unchanged PRs after the polling cache expires without falling back", async () => {
 	const db = createRealDb();
 	seedProject(db);

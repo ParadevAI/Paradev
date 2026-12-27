@@ -106,6 +106,7 @@ export async function runInCloud(
 			{
 				workspaceId: launch.row.id,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat: chat && supportsCloudAgentChat(automation.agent),
 				previous: launch.previous,
@@ -119,7 +120,12 @@ export async function runInCloud(
 		environmentId: launch.environmentId,
 		name: automation.name.slice(0, 200),
 		branch: launch.branch,
-		launch: { agent: automation.agent, prompt, automationRunId: runId },
+		launch: {
+			agent: automation.agent,
+			model: automation.model ?? undefined,
+			prompt,
+			automationRunId: runId,
+		},
 		chat,
 		tags: automation.tags,
 		machineSize: automation.machineSize
