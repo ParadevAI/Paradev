@@ -183,6 +183,7 @@ function restart(
 		| "other"
 		| "reject"
 		| "disconnect"
+		| "silent"
 		| "changed" = "idle",
 	original: "dead" | "idle" = "idle",
 ) {
@@ -190,6 +191,7 @@ function restart(
 	let reads = 0;
 	const calls: unknown[] = [];
 	const result = restartAgent({
+		startupTimeoutMs: 0,
 		sessionId: "old",
 		workspaceId: "workspace",
 		commandId: "command",
@@ -201,7 +203,7 @@ function restart(
 			subscribe({ onEnvelope, onStatusChange }) {
 				started = true;
 				if (outcome === "disconnect") onStatusChange?.("closed");
-				else
+				else if (outcome !== "silent")
 					onEnvelope({
 						v: 1,
 						ts: 1,
@@ -215,7 +217,12 @@ function restart(
 							},
 						},
 					});
-				return { close: () => {}, cursor: () => null };
+				return {
+					close: () => {
+						if (outcome === "silent") calls.push("unsubscribed");
+					},
+					cursor: () => null,
+				};
 			},
 		}),
 		transport: {
@@ -340,4 +347,11 @@ test("a failed first-prompt restart leaves the original accessible", async () =>
 		expect(await first.result).toBeNull();
 		expect(first.calls).not.toContain("old");
 	}
+});
+
+test("a replacement closed during startup cannot leave the retry locked", async () => {
+	const { calls, result } = restart(null, 3, "silent");
+	expect(await result).toBeNull();
+	expect(calls).toContain("unsubscribed");
+	expect(calls).not.toContain("old");
 });

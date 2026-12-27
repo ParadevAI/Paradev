@@ -109,10 +109,13 @@ type StartupClient = Pick<SessionClient, "subscribe">;
 async function waitForStartup(
 	client: StartupClient,
 	since: NonNullable<SessionSnapshot["cursor"]>,
+	timeoutMs: number,
 ) {
+	let deadline: ReturnType<typeof setTimeout> | undefined;
 	let stream: ReturnType<StartupClient["subscribe"]> | undefined;
 	try {
 		return await new Promise<boolean>((resolve) => {
+			deadline = setTimeout(() => resolve(false), timeoutMs);
 			stream = client.subscribe({
 				since,
 				onEnvelope(frame) {
@@ -130,6 +133,7 @@ async function waitForStartup(
 			});
 		});
 	} finally {
+		clearTimeout(deadline);
 		stream?.close();
 	}
 }
@@ -137,6 +141,7 @@ async function waitForStartup(
 export async function restartAgent({
 	transport,
 	clientFor,
+	startupTimeoutMs = 120_000,
 	sessionId,
 	workspaceId,
 	commandId,
@@ -144,6 +149,7 @@ export async function restartAgent({
 }: {
 	transport: RecoveryTransport;
 	clientFor: (id: string) => StartupClient;
+	startupTimeoutMs?: number;
 	sessionId: string;
 	workspaceId: string;
 	commandId: string;
@@ -182,7 +188,13 @@ export async function restartAgent({
 	const next = { sessionId: created.sessionId };
 	let state = await transport.getSession(next);
 	if (state.live && state.session?.status === "starting" && state.cursor) {
-		if (!(await waitForStartup(clientFor(next.sessionId), state.cursor)))
+		if (
+			!(await waitForStartup(
+				clientFor(next.sessionId),
+				state.cursor,
+				startupTimeoutMs,
+			))
+		)
 			return null;
 		state = await transport.getSession(next);
 	}
