@@ -139,18 +139,17 @@ The daemon changed but you're not bumping it → old daemons won't update. Re-ru
 with `--daemon` (for a desktop release you can instead ship the daemon fix via
 `bun run release cli --daemon`).
 
-## Re-cut / clean up a release
+## Correct a published CLI release
 
-For a CLI hotfix, set `version` to the exact plain version you intend to remove.
+Keep published CLI tags and downloads available. The installer and updater
+read `cli-v2-latest/version.txt` and download archives from the corresponding
+versioned release. Pinned installs can still request an older version.
 
-```bash
-gh release delete "cli-v${version:?}" --yes --cleanup-tag   # delete release + remote tag
-git tag -d "cli-v${version:?}"                              # delete local tag
-```
-
-Only re-cut a CLI tag from code that uses the new archive names. A historical
-workflow can restore the unsafe feed. The current workflow only moves the
-`cli-v2-latest` pointer and Homebrew forward.
+Ship the fix as a new patch using the CLI hotfix flow above. Verify that
+`cli-v2-latest/version.txt` points to the new version and that all four
+`paradev-<target>.tar.gz` downloads work. Check both Homebrew formulae
+once the bump runs. Never rerun a historical workflow that can restore
+the unsafe feed.
 
 ## Agent / non-interactive
 

@@ -46,9 +46,11 @@ use their separate instructions and stop this workflow.
    git log -1 -G '^[[:space:]]*"version":' --format=%H <sha> -- packages/pty-daemon/package.json
    ```
 
-   Verify the version changed against that commit's parent. If
-   `git diff <version-commit> <sha> -- packages/pty-daemon/src` shows changes,
-   include `--daemon` to bump its independent patch version.
+   Verify the version changed against that commit's parent. Also get the
+   guard's baseline with `git log -1 --format=%H <sha> -- packages/pty-daemon/package.json`.
+   Run `git diff <commit> <sha> -- packages/pty-daemon/src` from each distinct
+   baseline. If either diff shows changes, include `--daemon` and explain
+   which comparison requires the independent patch bump.
 
 ## Recommend one version
 
