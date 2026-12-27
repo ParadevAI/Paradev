@@ -1038,11 +1038,15 @@ export const cloudWorkspaceRouter = {
 				});
 				if (environment) assertEnvironmentHasDrives(environment);
 			}
+			const providerSandboxId = resumable
+				? row.providerSandboxId
+				: nextSandboxNameFor(row.id);
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {
 							id: row.id,
 							from: ["archived"],
+							box: row.providerSandboxId,
 							to:
 								row.sandboxExpiresAt &&
 								row.sandboxExpiresAt.getTime() <= Date.now()
@@ -1053,10 +1057,11 @@ export const cloudWorkspaceRouter = {
 					: {
 							id: row.id,
 							from: ["archived"],
+							box: row.providerSandboxId,
 							to: "provisioning",
 							set: {
 								provider: "vercel",
-								providerSandboxId: nextSandboxNameFor(row.id),
+								providerSandboxId,
 								sandboxUrl: null,
 								deletedAt: null,
 							},
@@ -1071,7 +1076,7 @@ export const cloudWorkspaceRouter = {
 			);
 			nudge(row.organizationId, "cloud_workspaces");
 			if (!resumable) {
-				queueProvision({ cloudWorkspaceId: row.id });
+				queueProvision({ cloudWorkspaceId: row.id, providerSandboxId });
 			}
 			return { unarchived: true };
 		}),

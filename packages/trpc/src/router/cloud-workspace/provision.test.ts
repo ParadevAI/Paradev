@@ -32,10 +32,10 @@ stub(featureFlags, { organizationFlagEnabled: async () => false });
 stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * 1024 ** 3 });
 let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
-	findFirst: async () => ({
+	findFirst: async ({ columns }: { columns?: unknown }) => ({
 		id: "ws_1",
 		organizationId: "org_1",
-		status: "provisioning",
+		status: columns ? "failed" : "provisioning",
 		providerSandboxId: "ws-box",
 		version: 1,
 		...(workspaceDrive ? { workspaceDrive } : {}),
@@ -86,13 +86,15 @@ function rowUpdate(
 ) {
 	return {
 		update: () => ({
-			set: (values: unknown) => {
+			set: (values: Record<string, unknown>) => {
 				sets.push(values);
 				return {
 					where: (where: SQL) => ({
 						returning: async () => {
 							wheres.push(new PgDialect().sqlToQuery(where).params);
-							return moved ? [{ id: "ws_1" }] : [];
+							return moved || "workspaceDrive" in values
+								? [{ id: "ws_1" }]
+								: [];
 						},
 					}),
 				};
@@ -261,13 +263,7 @@ describe("a provision whose row another write already moved", () => {
 	test("fails the row only while it still names the provision's box, so a wake that moved it keeps its live box", async () => {
 		claimError = new Error("create failed");
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(wheres.at(-1)).toEqual([
-			"ws_1",
-			"provisioning",
-			"awake",
-			"asleep",
-			"ws-box",
-		]);
+		expect(wheres.at(-1)).toEqual(["ws_1", "provisioning", "ws-box"]);
 	});
 
 	test("writes no workspace.failed and opens no Sentry issue", async () => {

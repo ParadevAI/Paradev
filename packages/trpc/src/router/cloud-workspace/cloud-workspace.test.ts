@@ -321,6 +321,9 @@ describe("cloudWorkspace.create", () => {
 			effort: "high",
 			mode: "plan",
 		});
+		expect(queuedJobs[0]).toMatchObject({
+			providerSandboxId: expect.stringMatching(/^ws-/),
+		});
 		expect(queuedJobs[0]?.launch).toMatchObject({
 			surface: "chat",
 			effort: "high",
