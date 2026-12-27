@@ -110,6 +110,33 @@ export const Archived: Story = {
 	},
 };
 
+export const ArchivedRetry: Story = {
+	args: { path: "/automations" },
+	beforeEach: () => {
+		const list = answers["automation.list"];
+		let failed = false;
+		answers["automation.list"] = (input) => {
+			if ((input as { archived?: boolean } | undefined)?.archived && !failed) {
+				failed = true;
+				throw new Error("Connection lost");
+			}
+			return list(input);
+		};
+		return () => {
+			answers["automation.list"] = list;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Daily release digest");
+		await userEvent.click(await canvas.findByRole("tab", { name: "Archived" }));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findByText("Weekly changelog");
+	},
+};
+
 export const Team: Story = {
 	args: { path: "/automations" },
 	play: async ({ canvasElement }) => {

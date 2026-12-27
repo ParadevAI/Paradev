@@ -302,10 +302,11 @@ function AutomationsPage() {
 	} = cloudTrpc.automation.list.useQuery(undefined, {
 		refetchInterval: 60_000,
 	});
-	const { data: archivedAutomations = [] } = cloudTrpc.automation.list.useQuery(
+	const archivedQuery = cloudTrpc.automation.list.useQuery(
 		{ archived: true },
 		{ refetchInterval: 60_000, staleTime: 30_000 },
 	);
+	const { data: archivedAutomations = [] } = archivedQuery;
 
 	const { data: memberRows = [] } = cloudTrpc.organization.listMembers.useQuery(
 		undefined,
@@ -618,18 +619,24 @@ function AutomationsPage() {
 	const lastRunWidth = "w-[14%]";
 	const statusWidth = showOwnerColumn ? "w-[12%]" : "w-[13%]";
 	const columnCount = showOwnerColumn ? 6 : 5;
-	const showAutomationLoading = automationsPending && tabVisible.length === 0;
+	const showAutomationLoading = archivedTab
+		? archivedQuery.isPending
+		: automationsPending;
 	// A failed read has no rows either, but it is not an empty org — it must not
 	// strip the page chrome or claim the org has no automations.
-	const showAutomationError = automationsFailed && automations.length === 0;
+	const showAutomationError = archivedTab
+		? archivedQuery.isError && archivedAutomations.length === 0
+		: automationsFailed && automations.length === 0;
+	const listError = archivedTab ? archivedQuery.error : automationsError;
 	// True first run: nothing in the org — stats/tabs/search are noise.
 	const orgEmpty =
 		!automationsPending &&
-		!showAutomationError &&
+		!automationsFailed &&
+		archivedQuery.isSuccess &&
 		automations.length === 0 &&
 		archivedAutomations.length === 0;
 	const tabEmpty =
-		!automationsPending && !showAutomationError && tabVisible.length === 0;
+		!showAutomationLoading && !showAutomationError && tabVisible.length === 0;
 	const showMineEmptyState = tabEmpty && scope === "mine";
 	const showTeamEmptyState = tabEmpty && scope === "team";
 	const showArchivedEmptyState = tabEmpty && scope === "archived";
@@ -785,7 +792,9 @@ function AutomationsPage() {
 											{teamCount}
 										</span>
 									</TabsTrigger>
-									{(archivedAutomations.length > 0 || scope === "archived") && (
+									{(archivedAutomations.length > 0 ||
+										archivedQuery.isError ||
+										archivedTab) && (
 										<>
 											<div className="mx-1 h-4 w-px bg-border" />
 											<TabsTrigger
@@ -856,8 +865,8 @@ function AutomationsPage() {
 										<Trans>Couldn't load automations</Trans>
 									</EmptyTitle>
 									<EmptyDescription className="select-text cursor-text">
-										{automationsError instanceof Error ? (
-											automationsError.message
+										{listError instanceof Error ? (
+											listError.message
 										) : (
 											<Trans>The request failed.</Trans>
 										)}
@@ -867,7 +876,9 @@ function AutomationsPage() {
 									variant="outline"
 									size="sm"
 									onClick={() => {
-										void refetchAutomations();
+										void (archivedTab
+											? archivedQuery.refetch()
+											: refetchAutomations());
 									}}
 								>
 									<LuRotateCw className="size-4" />
