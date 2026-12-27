@@ -58,6 +58,10 @@ const moves: string[] = [];
 const queued: ProvisionCloudWorkspaceInput[] = [];
 let duringDetach: (drive: string, name: string) => Promise<boolean>;
 let duringTemplate: () => Promise<void>;
+let failNextRead = false;
+let duringFork: () => Promise<void>;
+let duringClaim: () => Promise<void>;
+let duringAuthorize: () => Promise<void>;
 let duringCreate: () => Promise<void>;
 let duringStop: () => Promise<void>;
 let exists: boolean;
@@ -77,7 +81,15 @@ stub(dbUtils, {
 	},
 });
 stub(db, { update: local.update.bind(local) });
-stub(db.query.cloudWorkspaces, { findFirst: read });
+stub(db.query.cloudWorkspaces, {
+	findFirst: async () => {
+		if (failNextRead) {
+			failNextRead = false;
+			throw new Error("lost read");
+		}
+		return read();
+	},
+});
 stub(db.query.environments, {
 	findFirst: async () => ({ version: 2, region: "sfo1", sourceKind: "fork" }),
 });
@@ -98,15 +110,18 @@ stub(start, {
 	queueProvision: (input: ProvisionCloudWorkspaceInput) => queued.push(input),
 });
 stub(sandbox, {
-	forkWorkspaceDrive: async () => {},
+	forkWorkspaceDrive: () => duringFork(),
 	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
 		duringDetach(drive, name),
 	sandboxExists: async () => exists,
-	buildSandboxClaim: async () => ({
-		claim: { vcpus: 2 },
-		environment: {},
-		agentCredentialDigest: "digest",
-	}),
+	buildSandboxClaim: async () => {
+		await duringClaim();
+		return {
+			claim: { vcpus: 2 },
+			environment: {},
+			agentCredentialDigest: "digest",
+		};
+	},
 	provisionSandbox: async ({ name }: { name: string }) => {
 		const action = duringCreate;
 		duringCreate = async () => {};
@@ -125,7 +140,10 @@ stub(sandbox, {
 	},
 });
 stub(meter, {
-	authorizeBoot: async () => ({ bootId: `boot-${++boots}` }),
+	authorizeBoot: async () => {
+		await duringAuthorize();
+		return { bootId: `boot-${++boots}` };
+	},
 	attachBootSession: async () => {},
 	releaseBoot: async (...args: Parameters<typeof meter.releaseBoot>) =>
 		released.push(args),
@@ -165,9 +183,11 @@ beforeEach(async () => {
 	moves.length = 0;
 	queued.length = 0;
 	boots = 0;
+	failNextRead = false;
 	duringDetach = async () => true;
 	exists = false;
 	duringTemplate = duringCreate = duringStop = async () => {};
+	duringFork = duringClaim = duringAuthorize = async () => {};
 });
 
 async function restore() {
@@ -288,8 +308,12 @@ test("a drive still held at the deadline fails only the replacement without a bo
 });
 
 test("cleanup after provider failure is inside the same lock as creation", async () => {
+	let authorizing = 0;
 	let creating = 0;
 	let stopping = 0;
+	duringAuthorize = async () => {
+		authorizing = activeLock;
+	};
 	duringCreate = async () => {
 		creating = activeLock;
 		throw new Error("failed create");
@@ -299,7 +323,11 @@ test("cleanup after provider failure is inside the same lock as creation", async
 	};
 	expect(await provisionCloudWorkspace(job)).toBe("failed");
 	expect(creating).toBeGreaterThan(0);
+	expect(authorizing).toBe(creating);
 	expect(stopping).toBe(creating);
+	expect(released).toEqual([
+		["boot-1", "provision_failed", { onlyUnattached: false }],
+	]);
 });
 
 test("a failure after undo stops the old box without failing the new chat moves", async () => {
@@ -311,6 +339,100 @@ test("a failure after undo stops the old box without failing the new chat moves"
 	expect(await read()).toMatchObject({ status: "provisioning" });
 	expect(stopped).toEqual(["box-1"]);
 	expect(moves).toEqual([]);
+});
+
+test("two deliveries competing for one hold start the workspace once", async () => {
+	let duplicate: string | undefined;
+	duringClaim = async () => {
+		duringClaim = async () => {};
+		duplicate = await provisionCloudWorkspace(job);
+	};
+	duringAuthorize = async () => {
+		if (boots > 0) throw new Error("balance already reserved");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("skipped");
+	expect(duplicate).toBe("provisioned");
+	expect(boots).toBe(1);
+	expect((await read()).status).toBe("awake");
+	expect(stopped).toEqual([]);
+	expect(released).toEqual([]);
+});
+
+test("an undo during authorization releases the hold before any create", async () => {
+	duringAuthorize = restore;
+	let created = false;
+	duringCreate = async () => {
+		created = true;
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("skipped");
+	expect(created).toBe(false);
+	expect(released).toEqual([
+		["boot-1", "provision_abandoned", { onlyUnattached: true }],
+	]);
+	expect((await read()).providerSandboxId).toBe(queued[0]?.providerSandboxId);
+});
+
+test("a ready redelivery can provision before a slow drive fork fails", async () => {
+	let activeDuringFork: number | undefined;
+	let duplicate: string | undefined;
+	duringFork = async () => {
+		duringFork = async () => {};
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		activeDuringFork = activeLock;
+		duplicate = await provisionCloudWorkspace(job);
+		throw new Error("transient fork failure");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect(activeDuringFork).toBe(0);
+	expect(duplicate).toBe("provisioned");
+	expect(boots).toBe(1);
+	expect((await read()).status).toBe("awake");
+	expect(stopped).toEqual([]);
+	expect(released).toEqual([]);
+});
+
+test("a failed claim drains the fork before acquiring the creator lock", async () => {
+	let lockWhileForking: number | undefined;
+	duringFork = async () => {
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		lockWhileForking = activeLock;
+	};
+	duringClaim = async () => {
+		throw new Error("claim failed");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect(lockWhileForking).toBe(0);
+	expect(boots).toBe(0);
+});
+
+test("a late claim failure leaves the winner running for undo during the archive grace period", async () => {
+	duringClaim = async () => {
+		duringClaim = async () => {};
+		await provisionCloudWorkspace(job);
+		exists = true;
+		await caller.delete({ id });
+		throw new Error("duplicate claim failed");
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect((await read()).status).toBe("archived");
+	expect(await caller.unarchive({ id })).toEqual({ unarchived: true });
+	expect((await read()).status).toBe("awake");
+	expect(stopped).toEqual([]);
+	expect(released).toEqual([]);
+});
+
+test("a failed ownership read before creation cannot stop the archived winner", async () => {
+	duringClaim = async () => {
+		duringClaim = async () => {};
+		await provisionCloudWorkspace(job);
+		exists = true;
+		await caller.delete({ id });
+		failNextRead = true;
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect((await read()).status).toBe("archived");
+	expect(stopped).toEqual([]);
+	expect(released).toEqual([]);
 });
 
 test("a duplicate failure after another delivery made the box awake leaves its session running", async () => {
