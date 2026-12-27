@@ -1,1 +1,1 @@
-export { oauthResources } from "./oauth-resources";
+export { consentResources, oauthResources } from "./oauth-resources";

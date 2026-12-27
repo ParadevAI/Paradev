@@ -25,7 +25,7 @@ diff --git a/dist/authorize-CLD6hoUb.mjs b/dist/authorize-CLD6hoUb.mjs
  	});
 -	if (resources && refreshToken.resources && !resources.every((v) => refreshToken.resources?.includes(v))) throw new APIError("BAD_REQUEST", {
 +	if (refreshToken.resources == null) refreshToken.resources = opts.legacyRefreshResources?.(client_id);
-+	if (resources && !resources.every((v) => refreshToken.resources?.includes(v))) throw new APIError("BAD_REQUEST", {
++	if (!refreshToken.revoked && resources && !resources.every((v) => refreshToken.resources?.includes(v))) throw new APIError("BAD_REQUEST", {
  		error_description: "requested resource invalid",
  		error: "invalid_target"
  	});
@@ -49,3 +49,11 @@ diff --git a/dist/authorize-CLD6hoUb.mjs b/dist/authorize-CLD6hoUb.mjs
  			logEnforcePerClientResourcesResolution(opts);
  			if (!opts.disableJwtPlugin) {
  				const jwtPluginOptions = getJwtPlugin(ctx)?.options;
+@@ -8980,6 +8983,7 @@
+ 	const params = serializeAuthorizationQuery(ctx.query);
+ 	params.set("exp", String(exp));
+ 	params.set(signedQueryIssuedAtParam, String(issuedAt));
++	if (params.has("resource")) params.set("paradev_resource_binding", "1");
+ 	params.delete("sig");
+ 	params.delete(postLoginClearedParam);
+ 	if (flags?.postLoginClearedForSession) params.set(postLoginClearedParam, flags.postLoginClearedForSession);

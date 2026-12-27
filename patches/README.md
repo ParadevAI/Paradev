@@ -588,8 +588,11 @@ outcome only within 5 minutes (`REFRESH_TIMINGS.retryWindowMs` in
 guard test checks it.
 
 **Resource binding:** 1.7.32 checks requested resources only when the grant
-already lists one. Treat an omitted resource as an empty grant at code exchange
-and refresh. Store an empty array on new refresh tokens so only pre-upgrade
+already lists one. If authorization omits the resource, the grant is empty.
+Exchange and refresh default to the stored resources. The provider signs
+`paradev_resource_binding` so the web page shows resources only for requests
+from a provider with this check. Reuse of a rotated token still goes through
+the grace policy regardless of the target. Store an empty array so only pre-upgrade
 rows use `legacyRefreshResources`. Released CLI clients always use the product
 API. Other old clients must authorize again to request a resource.
 

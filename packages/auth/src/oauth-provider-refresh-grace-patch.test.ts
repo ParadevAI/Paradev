@@ -8,7 +8,7 @@ import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { bearer, jwt } from "better-auth/plugins";
 import { z } from "zod";
-import { oauthResources } from "./lib/oauth-resources";
+import { consentResources, oauthResources } from "./lib/oauth-resources";
 
 // Guards the bun patch on @better-auth/oauth-provider (patches/README.md).
 // patchedDependencies is keyed to an exact version, so a bump silently drops
@@ -118,6 +118,21 @@ async function setup(clientId = CLIENT_ID) {
 		);
 		const location = new URL(response.headers.get("location") ?? "");
 		expect(location.pathname).toBe("/consent");
+		const params = Object.fromEntries(
+			[...location.searchParams.keys()].map((key) => {
+				const values = location.searchParams.getAll(key);
+				return [key, values.length === 1 ? values[0] : values];
+			}),
+		);
+		expect(await consentResources(params, ctx.secret)).toEqual(
+			resource ? [resource] : [],
+		);
+		expect(
+			await consentResources(
+				{ ...params, resource: [resource ?? API_URL, ADMIN_URL] },
+				ctx.secret,
+			),
+		).toEqual([]);
 		const consent = await auth.handler(
 			new Request(`${API_URL}/api/auth/oauth2/consent`, {
 				method: "POST",
@@ -268,6 +283,16 @@ describe("@better-auth/oauth-provider refresh reuse grace patch", () => {
 		expect((await t.refresh("machine-a")).status).toBe(400);
 		expect(t.liveTokens()).toBe(0);
 		expect((await t.refresh("machine-b")).status).toBe(400);
+	});
+
+	test("late reuse revokes the family even with a different target", async () => {
+		const t = await setup();
+		await t.seedRefreshToken("machine-a");
+		expect((await t.refresh("machine-a")).status).toBe(200);
+		t.backdateRevocations(GRACE_MS + 1);
+		const reuse = await t.refresh("machine-a", ADMIN_URL);
+		expect(await reuse.json()).toMatchObject({ error: "invalid_grant" });
+		expect(t.liveTokens()).toBe(0);
 	});
 
 	test("clients stop retrying an unknown refresh before the grace window ends", () => {

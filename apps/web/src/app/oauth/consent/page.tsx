@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { auth } from "@superset/auth/server";
+import { auth, getConsentResources } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -25,7 +25,6 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 	const [requestHeaders, params] = await Promise.all([headers(), searchParams]);
 	const client_id = params.client_id;
 	const scope = params.scope;
-	const resources = [params.resource ?? []].flat();
 	const getSession = () => auth.api.getSession({ headers: requestHeaders });
 
 	if (!client_id) {
@@ -115,7 +114,7 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 					clientId={client_id}
 					clientName={oauthApp?.name ?? undefined}
 					redirect={redirect ?? undefined}
-					resources={[...new Set(resources)]}
+					resources={await getConsentResources(params)}
 					scopes={scopes}
 					userName={session.user.name}
 					organizations={userOrganizations.map((org) => ({

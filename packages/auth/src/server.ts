@@ -61,7 +61,7 @@ import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
-import { oauthResources } from "./lib/oauth-resources";
+import { consentResources, oauthResources } from "./lib/oauth-resources";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
@@ -1376,4 +1376,10 @@ export async function mintUserJwt(args: {
 	});
 
 	return response.token;
+}
+
+export async function getConsentResources(
+	params: Record<string, string | string[] | undefined>,
+) {
+	return consentResources(params, (await auth.$context).secret);
 }

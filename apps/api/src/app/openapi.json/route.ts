@@ -334,8 +334,10 @@ const SPEC = {
 						name: "resource",
 						in: "query",
 						description:
-							"Target API or MCP resource for this grant. Use the resource URI from protected resource metadata.",
-						schema: { type: "string", format: "uri" },
+							"Target API or MCP resources for this grant. Repeat the parameter for each resource URI.",
+						style: "form",
+						explode: true,
+						schema: { type: "array", items: { type: "string", format: "uri" } },
 					},
 					{
 						name: "scope",
@@ -393,6 +395,7 @@ const SPEC = {
 					content: {
 						"application/x-www-form-urlencoded": {
 							schema: { $ref: "#/components/schemas/TokenRequest" },
+							encoding: { resource: { style: "form", explode: true } },
 						},
 					},
 				},
@@ -757,9 +760,9 @@ const SPEC = {
 					client_id: { type: "string" },
 					code_verifier: { type: "string" },
 					resource: {
-						type: "string",
-						format: "uri",
-						description: "Must be a resource approved at authorization.",
+						type: "array",
+						items: { type: "string", format: "uri" },
+						description: "Repeat for each resource approved at authorization.",
 					},
 					refresh_token: { type: "string" },
 				},
