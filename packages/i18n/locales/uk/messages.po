@@ -15084,9 +15084,6 @@ msgstr "Лише власник може змінити, з ким це поши
 msgid "Only the owner can run this automation"
 msgstr "Лише власник може запускати цю автоматизацію"
 
-msgid "Only the owner can view prompt history"
-msgstr "Лише власник може переглядати історію промптів"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Лише власник або власник організації може архівувати цю автоматизацію"
 
@@ -18495,9 +18492,6 @@ msgstr "Відновити розмову до цього моменту"
 
 msgid "Restore this automation to run it"
 msgstr "Відновіть цю автоматизацію, щоб запустити її"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Відновіть цю автоматизацію, щоб переглянути історію промпту"
 
 msgid "Restore this version?"
 msgstr "Відновити цю версію?"

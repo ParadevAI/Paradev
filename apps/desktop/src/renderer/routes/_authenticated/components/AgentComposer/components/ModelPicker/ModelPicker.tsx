@@ -41,6 +41,7 @@ export type ModelPickerProps = {
 	configOptions: SessionConfigOption[];
 	onSelect: (configId: string, value: string) => void;
 	agentSwitcher?: AgentSwitcher;
+	disabled?: boolean;
 	hideEffortLabel?: boolean;
 	hideModelLabel?: boolean;
 	open: boolean;
@@ -57,6 +58,7 @@ const TRAIT_ROW_CLASS = cn(
 export function ModelPicker({
 	agentSwitcher,
 	configOptions,
+	disabled,
 	hideEffortLabel,
 	hideModelLabel,
 	onOpenChange,
@@ -178,8 +180,8 @@ export function ModelPicker({
 	};
 
 	return (
-		<DropdownMenu onOpenChange={onOpenChange} open={open}>
-			<DropdownMenuTrigger asChild>
+		<DropdownMenu onOpenChange={onOpenChange} open={open && !disabled}>
+			<DropdownMenuTrigger asChild disabled={disabled}>
 				<button
 					className={cn(PILL_TRIGGER_CLASS, "group")}
 					title={hiddenLabels || undefined}

@@ -15090,9 +15090,6 @@ msgstr "只有所有者可以更改分享对象"
 msgid "Only the owner can run this automation"
 msgstr "只有所有者能运行这个自动化"
 
-msgid "Only the owner can view prompt history"
-msgstr "只有所有者能查看提示词历史"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "只有所有者或组织所有者可以归档此自动化"
 
@@ -18501,9 +18498,6 @@ msgstr "将对话恢复到此处"
 
 msgid "Restore this automation to run it"
 msgstr "恢复此自动化后才能运行"
-
-msgid "Restore this automation to view prompt history"
-msgstr "恢复此自动化后才能查看提示词历史"
 
 msgid "Restore this version?"
 msgstr "恢复这个版本？"

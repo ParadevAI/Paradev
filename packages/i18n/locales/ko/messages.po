@@ -15090,9 +15090,6 @@ msgstr "소유자만 공유 대상을 변경할 수 있습니다"
 msgid "Only the owner can run this automation"
 msgstr "소유자만 이 자동화를 실행할 수 있습니다"
 
-msgid "Only the owner can view prompt history"
-msgstr "소유자만 프롬프트 기록을 볼 수 있습니다"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "소유자 또는 조직 소유자만 이 자동화를 보관할 수 있습니다"
 
@@ -18501,9 +18498,6 @@ msgstr "대화를 이 시점으로 복원"
 
 msgid "Restore this automation to run it"
 msgstr "실행하려면 이 자동화를 복원하세요"
-
-msgid "Restore this automation to view prompt history"
-msgstr "프롬프트 기록을 보려면 이 자동화를 복원하세요"
 
 msgid "Restore this version?"
 msgstr "이 버전을 복원할까요?"

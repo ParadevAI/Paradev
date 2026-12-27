@@ -58,6 +58,7 @@ export default command({
 			"Host the target project/workspace lives on, or `cloud` for --cloud (default: this machine)",
 		),
 		local: boolean().desc("Run the automation on this machine (the default)"),
+		model: string().desc("Model id for the selected agent"),
 		agent: string()
 			.default("claude")
 			.desc("Host agent instance id or presetId (claude, codex, ...)."),
@@ -140,6 +141,7 @@ export default command({
 				name: options.name,
 				prompt,
 				agent: options.agent,
+				model: options.model ?? undefined,
 				...target,
 				continueAgentSession: options.continueSession ?? undefined,
 				...(options.machineSize ? { machineSize: options.machineSize } : {}),

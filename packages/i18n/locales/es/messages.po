@@ -15090,9 +15090,6 @@ msgstr "Solo el propietario puede cambiar con quién se comparte esto"
 msgid "Only the owner can run this automation"
 msgstr "Solo el propietario puede ejecutar esta automatización"
 
-msgid "Only the owner can view prompt history"
-msgstr "Solo el propietario puede ver el historial de prompts"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Solo el propietario o un propietario de la organización puede archivar esta automatización"
 
@@ -18501,9 +18498,6 @@ msgstr "Restaurar la conversación a este punto"
 
 msgid "Restore this automation to run it"
 msgstr "Restaura esta automatización para ejecutarla"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Restaura esta automatización para ver el historial del prompt"
 
 msgid "Restore this version?"
 msgstr "¿Restaurar esta versión?"

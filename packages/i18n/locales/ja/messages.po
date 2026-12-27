@@ -15090,9 +15090,6 @@ msgstr "共有相手を変更できるのはオーナーのみです"
 msgid "Only the owner can run this automation"
 msgstr "このオートメーションを実行できるのは所有者のみです"
 
-msgid "Only the owner can view prompt history"
-msgstr "プロンプト履歴を表示できるのは所有者のみです"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "このオートメーションをアーカイブできるのは、所有者または組織のオーナーのみです"
 
@@ -18501,9 +18498,6 @@ msgstr "会話をこの時点に戻す"
 
 msgid "Restore this automation to run it"
 msgstr "実行するには、このオートメーションを復元してください"
-
-msgid "Restore this automation to view prompt history"
-msgstr "プロンプト履歴を表示するには、このオートメーションを復元してください"
 
 msgid "Restore this version?"
 msgstr "このバージョンを復元しますか?"

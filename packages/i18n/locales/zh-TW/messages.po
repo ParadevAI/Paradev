@@ -15090,9 +15090,6 @@ msgstr "只有擁有者可以變更分享對象"
 msgid "Only the owner can run this automation"
 msgstr "只有擁有者能執行這個自動化"
 
-msgid "Only the owner can view prompt history"
-msgstr "只有擁有者能檢視提示詞歷史"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "只有擁有者或組織擁有者可以歸檔此自動化"
 
@@ -18501,9 +18498,6 @@ msgstr "將對話還原到此處"
 
 msgid "Restore this automation to run it"
 msgstr "恢復此自動化後才能執行"
-
-msgid "Restore this automation to view prompt history"
-msgstr "恢復此自動化後才能查看提示詞歷史"
 
 msgid "Restore this version?"
 msgstr "恢復這個版本？"

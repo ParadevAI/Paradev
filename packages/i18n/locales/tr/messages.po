@@ -15090,9 +15090,6 @@ msgstr "Bunun kimlerle paylaşıldığını yalnızca sahibi değiştirebilir"
 msgid "Only the owner can run this automation"
 msgstr "Bu otomasyonu yalnızca sahibi çalıştırabilir"
 
-msgid "Only the owner can view prompt history"
-msgstr "İstem geçmişini yalnızca sahibi görebilir"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Bu otomasyonu yalnızca sahibi veya bir kuruluş sahibi arşivleyebilir"
 
@@ -18501,9 +18498,6 @@ msgstr "Konuşmayı bu noktaya geri yükle"
 
 msgid "Restore this automation to run it"
 msgstr "Çalıştırmak için bu otomasyonu geri yükleyin"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Prompt geçmişini görmek için bu otomasyonu geri yükleyin"
 
 msgid "Restore this version?"
 msgstr "Bu sürüm geri yüklensin mi?"

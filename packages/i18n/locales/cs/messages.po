@@ -15090,9 +15090,6 @@ msgstr "Změnit, s kým se sdílí, může jen vlastník"
 msgid "Only the owner can run this automation"
 msgstr "Tuto automatizaci může spustit jen vlastník"
 
-msgid "Only the owner can view prompt history"
-msgstr "Historii promptů může zobrazit jen vlastník"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Tuto automatizaci může archivovat jen vlastník nebo vlastník organizace"
 
@@ -18501,9 +18498,6 @@ msgstr "Obnovit konverzaci do tohoto bodu"
 
 msgid "Restore this automation to run it"
 msgstr "Chcete-li tuto automatizaci spustit, nejprve ji obnovte"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Chcete-li zobrazit historii promptu, tuto automatizaci obnovte"
 
 msgid "Restore this version?"
 msgstr "Obnovit tuto verzi?"

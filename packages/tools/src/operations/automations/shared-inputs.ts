@@ -1,3 +1,12 @@
+import { isWellFormedOptionId } from "@superset/shared/agent-models";
 import { z } from "zod";
 
 export const automationIdInput = z.string().uuid().describe("Automation UUID.");
+
+export const automationModelInput = z
+	.string()
+	.refine(isWellFormedOptionId, "Invalid model id")
+	.nullish()
+	.describe(
+		"Model id for the selected agent. Null uses the agent default. Changing the agent clears the previous model unless you supply a new one.",
+	);

@@ -15090,9 +15090,6 @@ msgstr "Alleen de eigenaar kan wijzigen met wie dit wordt gedeeld"
 msgid "Only the owner can run this automation"
 msgstr "Alleen de eigenaar kan deze automatisering uitvoeren"
 
-msgid "Only the owner can view prompt history"
-msgstr "Alleen de eigenaar kan de promptgeschiedenis bekijken"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Alleen de eigenaar of een organisatie-eigenaar kan deze automatisering archiveren"
 
@@ -18501,9 +18498,6 @@ msgstr "Gesprek herstellen tot dit punt"
 
 msgid "Restore this automation to run it"
 msgstr "Herstel deze automatisering om haar uit te voeren"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Herstel deze automatisering om de promptgeschiedenis te bekijken"
 
 msgid "Restore this version?"
 msgstr "Deze versie herstellen?"

@@ -15090,9 +15090,6 @@ msgstr "Hanya pemilik yang dapat mengubah dengan siapa ini dibagikan"
 msgid "Only the owner can run this automation"
 msgstr "Hanya pemilik yang bisa menjalankan otomatisasi ini"
 
-msgid "Only the owner can view prompt history"
-msgstr "Hanya pemilik yang bisa melihat riwayat prompt"
-
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Hanya pemilik atau pemilik organisasi yang dapat mengarsipkan otomatisasi ini"
 
@@ -18501,9 +18498,6 @@ msgstr "Pulihkan percakapan ke titik ini"
 
 msgid "Restore this automation to run it"
 msgstr "Pulihkan otomatisasi ini untuk menjalankannya"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Pulihkan otomatisasi ini untuk melihat riwayat prompt"
 
 msgid "Restore this version?"
 msgstr "Pulihkan versi ini?"

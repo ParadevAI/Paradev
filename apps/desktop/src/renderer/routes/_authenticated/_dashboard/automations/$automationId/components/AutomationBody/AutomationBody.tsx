@@ -3,37 +3,55 @@ import { errorMessage } from "@superset/i18n/errors";
 import type { DraftTrigger } from "@superset/shared/automation-triggers";
 import { isMachineSize } from "@superset/shared/billing";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
+import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import type { RouterOutputs } from "@superset/trpc";
+import { Avatar } from "@superset/ui/atoms/Avatar";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { LuArchive, LuTriangleAlert } from "react-icons/lu";
+import { type ReactNode, useMemo, useState } from "react";
+import {
+	LuArchive,
+	LuHistory,
+	LuSettings2,
+	LuTriangleAlert,
+} from "react-icons/lu";
 import { EmojiTextInput } from "renderer/components/EmojiTextInput";
 import { RichText } from "renderer/components/RichText";
+import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { ModelPicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions/useWorkspaceHostOptions";
 import { AgentPicker } from "../../../components/AgentPicker";
+import { ProjectPicker } from "../../../components/ProjectPicker";
 import { useProviderConnections } from "../../../components/providers/useProviderConnections";
 import { useProviderOptions } from "../../../components/providers/useProviderOptions";
 import { useAutomationAgentChoices } from "../../../hooks/useAutomationAgentChoices";
 import { useProjectFileSearch } from "../../../hooks/useProjectFileSearch";
-import { matchAgentChoice } from "../../../utils/agentIdentity";
+import {
+	matchAgentChoice,
+	portableAgentValue,
+} from "../../../utils/agentIdentity";
+import type { AutomationEditActions } from "../AutomationDetailHeader";
 import { PreviousRunsList } from "../PreviousRunsList";
 import {
 	type AutomationUpdatePatch,
 	type ScopeDraft,
 	TriggersCard,
 } from "../TriggersCard";
+import { EnvironmentPicker } from "./components/EnvironmentPicker";
 import { useAutomationDraft } from "./hooks/useAutomationDraft";
+import { useAutomationModels } from "./hooks/useAutomationModels";
 
 type DetailTab = "settings" | "runs";
 
 export function AutomationBody({
+	renderHeader,
+	ownerImage,
 	automation,
 	recentRuns,
 	hasMoreRuns,
@@ -54,6 +72,8 @@ export function AutomationBody({
 	isLoadingMoreRuns: boolean;
 	onLoadMoreRuns: () => void;
 	ownerName?: string | null;
+	ownerImage?: string | null;
+	renderHeader: (actions: AutomationEditActions) => ReactNode;
 	readOnly?: boolean;
 	onToggleEnabled: (enabled: boolean) => void;
 	toggleDisabled?: boolean;
@@ -67,14 +87,20 @@ export function AutomationBody({
 	const readOnly = notOwner || archived;
 	const [tab, setTab] = useState<DetailTab>("settings");
 	const queryClient = useQueryClient();
+	const utils = cloudTrpc.useUtils();
 
 	const updateMutation = useMutation({
 		mutationFn: (patch: AutomationUpdatePatch) =>
 			apiTrpcClient.automation.update.mutate({ id: automation.id, ...patch }),
 		onSuccess: () =>
-			queryClient.invalidateQueries({
-				queryKey: ["automation-versions", automation.id],
-			}),
+			Promise.all([
+				utils.automation.get.invalidate({ id: automation.id }),
+				utils.automation.getPrompt.invalidate({ id: automation.id }),
+				utils.automation.list.invalidate(),
+				queryClient.invalidateQueries({
+					queryKey: ["automation-versions", automation.id],
+				}),
+			]),
 		onError: (error) =>
 			toast.error(
 				errorMessage(
@@ -91,6 +117,7 @@ export function AutomationBody({
 			name: automation.name,
 			prompt: automation.prompt,
 			agent: automation.agent,
+			model: automation.model ?? null,
 			targetHostId: automation.targetHostId,
 			v2ProjectId: automation.v2ProjectId,
 			v2WorkspaceId: automation.v2WorkspaceId,
@@ -167,261 +194,300 @@ export function AutomationBody({
 		projectId: draft.v2ProjectId,
 	});
 
+	const recentProjects = useRecentProjects();
+	const selectedProject = recentProjects.find(
+		(project) => project.id === draft.v2ProjectId,
+	);
+	const { data: environmentRows } = cloudTrpc.environment.list.useQuery({
+		organizationId: automation.organizationId,
+	});
+	const environments = startableCloudEnvironments(environmentRows ?? []);
 	const { localHostId } = useWorkspaceHostOptions();
 	const hostId = draft.targetHostId ?? localHostId ?? null;
 	const { agents: hostAgents, isFetched: hostAgentsFetched } =
 		useAutomationAgentChoices(hostId);
 	const cloudAgents = useCloudAgentChoices();
+	const selectedAgent = matchAgentChoice(hostAgents, draft.agent);
+	const selectedAgentId = selectedAgent?.id ?? draft.agent;
+	const [modelPickerOpen, setModelPickerOpen] = useState(false);
+	const { modelAgents, configOptions } = useAutomationModels(
+		hostAgents,
+		selectedAgentId,
+		draft,
+		hostId,
+		readOnly,
+	);
+	const selectAgent = (agent: string, model?: string) => {
+		edit({
+			agent,
+			...(model !== undefined ? { model: model || null } : {}),
+			...(!draft.targetHostId && hostId ? { targetHostId: hostId } : {}),
+		});
+	};
 	// Only warn once the host's terminal configs have loaded — the Superset
 	// chat entry is flag-gated, so list length alone can't tell "not loaded
 	// yet / host unreachable" apart from "agent missing".
 	const agentMissing =
-		hostAgentsFetched &&
-		hostAgents.length > 0 &&
-		!matchAgentChoice(hostAgents, draft.agent);
+		hostAgentsFetched && hostAgents.length > 0 && !selectedAgent;
 
 	return (
-		<div className="flex-1 overflow-y-auto px-12 py-8">
-			{/* Full width, not a centered max-w column: a Slack sentence is wider
+		<>
+			{renderHeader({ dirty, saving, discard, save })}
+			<div className="flex-1 overflow-y-auto px-12 py-8">
+				{/* Full width, not a centered max-w column: a Slack sentence is wider
 			    than 3xl and would wrap onto a second line, shifting the rows below
 			    every time one renders. */}
-			<div className="flex w-full flex-col">
-				<div className="mb-3 flex items-start gap-3">
-					<EmojiTextInput
-						value={draft.name}
-						onChange={(next) => edit({ name: next })}
-						editable={!readOnly}
-						onBlur={(next) => {
-							if (readOnly) return;
-							edit({ name: next.trim() || automation.name });
-						}}
-						placeholder={t({
-							message: "Automation title",
-						})}
-						className="min-w-0 flex-1 text-2xl font-semibold"
-					/>
-					{dirty && !readOnly && (
-						<div className="flex shrink-0 items-center gap-1.5 pt-1">
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={discard}
-								disabled={saving}
-								className="h-7 text-[13px]"
-							>
-								<Trans>Discard</Trans>
-							</Button>
-							<Button
-								type="button"
-								size="sm"
-								onClick={save}
-								disabled={saving}
-								className="h-7 text-[13px]"
-							>
-								{saving ? <Trans>Saving...</Trans> : <Trans>Save</Trans>}
-							</Button>
-						</div>
-					)}
-				</div>
-				<div className="flex items-center gap-2 text-sm">
-					<Switch
-						checked={automation.enabled}
-						onCheckedChange={onToggleEnabled}
-						disabled={readOnly || toggleDisabled}
-						aria-label={
-							automation.enabled
-								? t({
-										message: "Pause automation",
-									})
-								: t({
-										message: "Resume automation",
-									})
-						}
-					/>
-					<span className="text-muted-foreground">
-						{automation.enabled ? <Trans>Active</Trans> : <Trans>Paused</Trans>}
-					</span>
-					{ownerName && (
-						<>
-							<span className="text-border">|</span>
-							<span className="text-muted-foreground">{ownerName}</span>
-						</>
-					)}
-
-					{banner && (
-						<p className="flex min-w-0 items-center gap-1.5 text-[13px] text-amber-600 dark:text-amber-400">
-							<LuTriangleAlert className="size-3.5 shrink-0" />
-							<span className="truncate">{banner}</span>
-						</p>
-					)}
-				</div>
-				{archived ? (
-					<div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-						<LuArchive className="size-3.5 shrink-0" />
-						<span className="select-text cursor-text">
-							<Trans>This automation is archived. It does not run.</Trans>
-						</span>
-						{onRestore && (
-							<Button
-								variant="outline"
-								size="sm"
-								className="h-6 px-2 text-xs"
-								disabled={restoreDisabled}
-								onClick={onRestore}
-							>
-								<Trans>Restore</Trans>
-							</Button>
-						)}
-						{onDelete && (
-							<Button
-								variant="ghost"
-								size="sm"
-								className="h-6 px-2 text-xs text-destructive hover:text-destructive"
-								disabled={restoreDisabled}
-								onClick={onDelete}
-							>
-								<Trans>Delete permanently</Trans>
-							</Button>
-						)}
-					</div>
-				) : (
-					notOwner && (
-						<p className="select-text cursor-text mt-2 text-xs text-muted-foreground">
-							<Trans>
-								Owned by{" "}
-								{ownerName ??
-									t({
-										message: "a teammate",
-									})}
-								. Only they can edit this automation.
-							</Trans>
-						</p>
-					)
-				)}
-
-				<div className="mt-6 mb-6 flex items-center gap-1">
-					{(
-						[
-							{
-								value: "settings",
-								label: t({
-									message: "Settings",
-								}),
-							},
-							{
-								value: "runs",
-								label: t({
-									message: "Run History",
-								}),
-							},
-						] as const
-					).map((tabOption) => (
-						<button
-							key={tabOption.value}
-							type="button"
-							onClick={() => setTab(tabOption.value)}
-							className={cn(
-								"rounded-md px-3 py-1.5 text-sm transition-colors",
-								tab === tabOption.value
-									? "bg-accent font-medium text-foreground"
-									: "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							{tabOption.label}
-						</button>
-					))}
-				</div>
-
-				{tab === "settings" ? (
-					<fieldset disabled={readOnly} className="contents">
-						<TriggersCard
-							automation={automation}
-							hostId={hostId}
-							readOnly={readOnly}
-							scope={{
-								v2ProjectId: draft.v2ProjectId,
-								targetHostId: draft.targetHostId,
-								v2WorkspaceId: draft.v2WorkspaceId,
-								cloudWorkspaceId: draft.cloudWorkspaceId,
-								environmentId: draft.environmentId,
-								machineSize: draft.machineSize,
-								tags: draft.tags,
-								continueAgentSession: draft.continueAgentSession,
-								reuseWorkspace: draft.reuseWorkspace,
+				<div className="flex w-full flex-col">
+					<div className="mb-1.5 flex items-start">
+						<EmojiTextInput
+							value={draft.name}
+							onChange={(next) => edit({ name: next })}
+							editable={!readOnly}
+							onBlur={(next) => {
+								if (readOnly) return;
+								edit({ name: next.trim() || automation.name });
 							}}
-							onScopeChange={(patch: Partial<ScopeDraft>) =>
-								edit({
-									...patch,
-									...(patch.targetHostId === CLOUD_HOST_ID &&
-									!isCloudAgentId(draft.agent)
-										? { agent: cloudAgents[0]?.id ?? draft.agent }
-										: {}),
-								})
-							}
-							drafts={draft.triggers}
-							onEditTriggers={editTriggers}
-							problems={shownProblems}
-							options={options}
-							optionState={optionState}
+							placeholder={t({
+								message: "Automation title",
+							})}
+							className="min-w-0 flex-1 text-2xl font-medium"
 						/>
-
-						<span className="mt-8 mb-2 text-sm text-muted-foreground">
-							<Trans>Instructions</Trans>
-						</span>
-						<div className="flex flex-col rounded-xl border border-border bg-card/40">
-							<div className="min-h-[240px] px-4 py-3">
-								<RichText
-									value={draft.prompt}
-									// No onSave: it fires on blur, which would save twice.
-									onChange={(next: string) => edit({ prompt: next })}
-									editable={!readOnly}
-									placeholder={t({
-										message: "Add prompt e.g. look for crashes in $sentry",
-									})}
-									searchFiles={searchFiles}
-								/>
-							</div>
-							<div className="flex items-center px-2.5 pb-2.5">
-								<AgentPicker
-									hostId={hostId}
-									disabled={readOnly}
-									value={draft.agent}
-									onChange={(id) => {
-										// The picker is scoped to `hostId` and emits a preset slug
-										// when unambiguous, falling back to the instance UUID. If
-										// the automation was previously auto-routed (targetHostId
-										// null), pin it to the host this value came from so a
-										// UUID-shaped agent can't be dispatched to a host that's
-										// never seen it.
-										edit({
-											agent: id,
-											...(!draft.targetHostId && hostId
-												? { targetHostId: hostId }
-												: {}),
-										});
-									}}
-								/>
-							</div>
+					</div>
+					<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
+						<div className="flex shrink-0 items-center gap-2">
+							<Switch
+								checked={automation.enabled}
+								onCheckedChange={onToggleEnabled}
+								disabled={readOnly || toggleDisabled}
+								aria-label={
+									automation.enabled
+										? t({
+												message: "Pause automation",
+											})
+										: t({
+												message: "Resume automation",
+											})
+								}
+							/>
+							<span className="text-muted-foreground">
+								{automation.enabled ? (
+									<Trans>Active</Trans>
+								) : (
+									<Trans>Paused</Trans>
+								)}
+							</span>
 						</div>
-						{agentMissing && (
-							<p className="select-text cursor-text mt-2 text-xs text-amber-600 dark:text-amber-500">
+						<span className="h-3.5 w-px shrink-0 bg-border" />
+						{hostId === CLOUD_HOST_ID ? (
+							<EnvironmentPicker
+								className="h-7 max-w-[45%] px-1.5 text-[13px]"
+								environments={environments}
+								value={draft.environmentId}
+								disabled={readOnly}
+								onChange={(environmentId) => edit({ environmentId })}
+							/>
+						) : (
+							<ProjectPicker
+								className="h-7 max-w-[45%] px-1.5 text-[13px]"
+								selectedProject={selectedProject}
+								sessionSelected={draft.v2ProjectId === null}
+								recentProjects={recentProjects}
+								disabled={readOnly}
+								onSelectProject={(v2ProjectId) => {
+									if (v2ProjectId !== draft.v2ProjectId)
+										edit({ v2ProjectId, v2WorkspaceId: null });
+								}}
+							/>
+						)}
+						{ownerName && (
+							<>
+								<span className="h-3.5 w-px shrink-0 bg-border" />
+								<div
+									className="flex min-w-0 max-w-[35%] items-center gap-1.5"
+									title={ownerName}
+								>
+									<Avatar size="xs" fullName={ownerName} image={ownerImage} />
+									<span className="truncate">{ownerName}</span>
+								</div>
+							</>
+						)}
+						<Button
+							type="button"
+							size="sm"
+							variant="ghost"
+							className="ml-auto h-7 gap-1.5 px-2 text-[13px] font-normal"
+							onClick={() => setTab(tab === "settings" ? "runs" : "settings")}
+						>
+							{tab === "settings" ? (
+								<>
+									<LuHistory className="size-3.5" />
+									<Trans>Run History</Trans>
+								</>
+							) : (
+								<>
+									<LuSettings2 className="size-3.5" />
+									<Trans>Settings</Trans>
+								</>
+							)}
+						</Button>
+					</div>
+					{banner && (
+						<p className="mt-2 flex min-w-0 items-center gap-1.5 text-[13px] text-amber-600 dark:text-amber-400">
+							<LuTriangleAlert className="size-3.5 shrink-0" />
+							<span>{banner}</span>
+						</p>
+					)}
+					{archived ? (
+						<div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+							<LuArchive className="size-3.5 shrink-0" />
+							<span className="select-text cursor-text">
+								<Trans>This automation is archived. It does not run.</Trans>
+							</span>
+							{onRestore && (
+								<Button
+									variant="outline"
+									size="sm"
+									className="h-6 px-2 text-xs"
+									disabled={restoreDisabled}
+									onClick={onRestore}
+								>
+									<Trans>Restore</Trans>
+								</Button>
+							)}
+							{onDelete && (
+								<Button
+									variant="ghost"
+									size="sm"
+									className="h-6 px-2 text-xs text-destructive hover:text-destructive"
+									disabled={restoreDisabled}
+									onClick={onDelete}
+								>
+									<Trans>Delete permanently</Trans>
+								</Button>
+							)}
+						</div>
+					) : (
+						notOwner && (
+							<p className="select-text cursor-text mt-2 text-xs text-muted-foreground">
 								<Trans>
-									This agent no longer exists on the selected device (its agents
-									may have been reset). Runs will fail until you pick a new one.
+									Owned by{" "}
+									{ownerName ??
+										t({
+											message: "a teammate",
+										})}
+									. Only they can edit this automation.
 								</Trans>
 							</p>
+						)
+					)}
+
+					<div className="mt-7 flex flex-col">
+						{tab === "settings" ? (
+							<fieldset disabled={readOnly} className="contents">
+								<TriggersCard
+									defaultEnvironmentId={environments[0]?.id ?? null}
+									automation={automation}
+									hostId={hostId}
+									readOnly={readOnly || saving}
+									scope={{
+										v2ProjectId: draft.v2ProjectId,
+										targetHostId: draft.targetHostId,
+										v2WorkspaceId: draft.v2WorkspaceId,
+										cloudWorkspaceId: draft.cloudWorkspaceId,
+										environmentId: draft.environmentId,
+										machineSize: draft.machineSize,
+										tags: draft.tags,
+										continueAgentSession: draft.continueAgentSession,
+										reuseWorkspace: draft.reuseWorkspace,
+									}}
+									onScopeChange={(patch: Partial<ScopeDraft>) =>
+										edit({
+											...patch,
+											...(patch.targetHostId === CLOUD_HOST_ID &&
+											!isCloudAgentId(draft.agent)
+												? { agent: cloudAgents[0]?.id ?? draft.agent }
+												: {}),
+										})
+									}
+									drafts={draft.triggers}
+									onEditTriggers={editTriggers}
+									problems={shownProblems}
+									options={options}
+									optionState={optionState}
+								/>
+
+								<span className="mt-7 mb-2 text-sm font-medium">
+									<Trans>Instructions</Trans>
+								</span>
+								<div className="flex flex-col rounded-xl border border-border bg-card/40">
+									<div className="min-h-[240px] px-4 py-3">
+										<RichText
+											value={draft.prompt}
+											// No onSave: it fires on blur, which would save twice.
+											onChange={(next: string) => edit({ prompt: next })}
+											editable={!readOnly}
+											placeholder={t({
+												message: "Add prompt e.g. look for crashes in $sentry",
+											})}
+											searchFiles={searchFiles}
+										/>
+									</div>
+									<div className="flex flex-wrap items-center justify-between gap-1 px-2.5 pb-2.5">
+										<AgentPicker
+											hostId={hostId}
+											disabled={readOnly}
+											value={draft.agent}
+											onChange={selectAgent}
+										/>
+										<ModelPicker
+											key={selectedAgentId}
+											disabled={readOnly}
+											configOptions={configOptions}
+											open={modelPickerOpen}
+											onOpenChange={setModelPickerOpen}
+											onSelect={(_, model) =>
+												model
+													? selectAgent(draft.agent, model)
+													: edit({ model: null })
+											}
+											agentSwitcher={{
+												currentPresetId: selectedAgentId,
+												agents: modelAgents,
+												onSwitch: (agentId, model) => {
+													const agent = hostAgents.find(
+														(entry) => entry.id === agentId,
+													);
+													if (agent)
+														selectAgent(
+															portableAgentValue(hostAgents, agent),
+															model.id,
+														);
+												},
+											}}
+										/>
+									</div>
+								</div>
+								{agentMissing && (
+									<p className="select-text cursor-text mt-2 text-xs text-amber-600 dark:text-amber-500">
+										<Trans>
+											This agent no longer exists on the selected device (its
+											agents may have been reset). Runs will fail until you pick
+											a new one.
+										</Trans>
+									</p>
+								)}
+							</fieldset>
+						) : (
+							<PreviousRunsList
+								runs={recentRuns}
+								hasMore={hasMoreRuns}
+								isLoadingMore={isLoadingMoreRuns}
+								onLoadMore={onLoadMoreRuns}
+							/>
 						)}
-					</fieldset>
-				) : (
-					<PreviousRunsList
-						runs={recentRuns}
-						hasMore={hasMoreRuns}
-						isLoadingMore={isLoadingMoreRuns}
-						onLoadMore={onLoadMoreRuns}
-					/>
-				)}
+					</div>
+				</div>
 			</div>
-		</div>
+		</>
 	);
 }
