@@ -201,9 +201,13 @@ export function liveStream(
 
 export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const live = liveStream(snapshot, "text", itemId);
-	const item = snapshot.items.get(itemId)?.item;
+	const stored = snapshot.items.get(itemId);
+	const item = stored?.item;
 	const text = live ?? (item ? snapshotTextFor("text", item) : "");
-	return item?.kind === "agent_message"
-		? parseAgentReply(text, snapshot.session?.harness, live !== undefined).text
-		: text;
+	if (!stored || item?.kind !== "agent_message") return text;
+	const turn = snapshot.turns.get(stored.turnId);
+	const streaming = turn
+		? turn.status === "running" && item.completedAtMs === undefined
+		: live !== undefined;
+	return parseAgentReply(text, snapshot.session?.harness, streaming).text;
 }
