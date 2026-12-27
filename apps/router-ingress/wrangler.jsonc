@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "router-ingress",
+	"main": "src/index.ts",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{
+			"pattern": "router.superset.sh/codex/responses*",
+			"zone_name": "superset.sh"
+		}
+	],
+	"compatibility_date": "2026-07-01",
+	"compatibility_flags": [
+		"global_fetch_private_origin",
+		"enable_request_signal"
+	],
+	"services": [
+		{ "binding": "CODEX_ROUTER", "service": "paradev-codex-router" }
+	],
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["axiom-logs"]
+		}
+	}
+}
