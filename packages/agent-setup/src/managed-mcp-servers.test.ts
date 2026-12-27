@@ -3,8 +3,10 @@ import {
 	existsSync,
 	mkdirSync,
 	readFileSync,
+	readlinkSync,
 	rmSync,
 	statSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import os from "node:os";
@@ -566,10 +568,117 @@ url = "https://example.com/mcp"
 		expect(readFileSync(codexToml, "utf8")).toBe(mine);
 	});
 
+	it("recovers the committed values after an interrupted ledger write and leaves edits alone", () => {
+		run({ linear: LINEAR });
+		const oldLedger = readFileSync(ledgerPath);
+		run({
+			linear: { ...LINEAR, url: "https://new.invalid" },
+			browser: PLAYWRIGHT,
+			mine: PLAYWRIGHT,
+		});
+		writeFileSync(ledgerPath, oldLedger);
+		writeFileSync(
+			codexToml,
+			readFileSync(codexToml, "utf8").replace(
+				'[mcp_servers.mine]\ncommand = "npx"',
+				'[mcp_servers.mine]\ncommand = "personal"',
+			),
+		);
+
+		run({});
+
+		expect(tables()).toEqual(["[mcp_servers.mine]"]);
+		expect(readFileSync(codexToml, "utf8")).toContain('command = "personal"');
+	});
+
+	it("uses the ledger for a server missing from a copied block header", () => {
+		run({ linear: LINEAR });
+		const header = readFileSync(codexToml, "utf8")
+			.split("\n")
+			.slice(0, 2)
+			.join("\n");
+		run({ linear: LINEAR, browser: PLAYWRIGHT });
+		writeFileSync(
+			codexToml,
+			readFileSync(codexToml, "utf8").replace(
+				"[mcp_servers.browser]",
+				`${END}\n${header}\n[mcp_servers.browser]`,
+			),
+		);
+		run({});
+		expect(existsSync(codexToml)).toBe(false);
+	});
+
+	it("reaps all complete legacy blocks, skipping initial blank lines", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const first = AFTER_FEATURES_ENABLE.replace(
+			"[mcp_servers.linear]",
+			"\n   \n[mcp_servers.linear]",
+		);
+		const second = AFTER_FEATURES_ENABLE.replace("linear]", "other]").replace(
+			"[features]",
+			"[other]",
+		);
+		writeFileSync(codexToml, first + second);
+
+		run({});
+
+		expect(tables()).toEqual(["[features]", "[other]"]);
+	});
+
+	it.each([
+		[
+			`[mcp_servers]\nlinear = { url = "${LINEAR.url}" }\nmine = { command = "echo" }`,
+			'[mcp_servers]\nmine = { command = "echo" }',
+		],
+		[
+			`mcp_servers."linear".url = "${LINEAR.url}"\nmcp_servers.mine.command = "echo"`,
+			'mcp_servers.mine.command = "echo"',
+		],
+	])("removes only the matching assignment in %s", (source, user) => {
+		run({ linear: LINEAR });
+		writeFileSync(codexToml, source);
+
+		run({});
+
+		expect(readFileSync(codexToml, "utf8")).toBe(`${user}\n`);
+	});
+
+	it("empties a linked config through its symlink", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const target = path.join(HOME_DIR, "dotfile");
+		writeFileSync(target, "");
+		symlinkSync(target, codexToml);
+		run({ linear: LINEAR });
+
+		run({});
+
+		expect(readlinkSync(codexToml)).toBe(target);
+		expect(readFileSync(target, "utf8")).toBe("");
+	});
+
+	it("preserves ordinary Paradev comments and __proto__ string values", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const user = '# Paradev MCP server config\nmodel = "__proto__"\n';
+		writeFileSync(codexToml, user);
+		run({ local: { command: "echo", env: { "A B": "ok" } } });
+		expect(readFileSync(codexToml, "utf8")).toContain('env = { "A B" = "ok" }');
+		run({});
+		expect(readFileSync(codexToml, "utf8")).toBe(user);
+	});
+
+	it("rejects a nested __proto__ key without touching the config", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const user = 'settings = { __proto__ = "unsafe" }\n';
+		writeFileSync(codexToml, user);
+		expect(() => run({ linear: LINEAR })).toThrow("Codex");
+		expect(readFileSync(codexToml, "utf8")).toBe(user);
+	});
+
 	it("keeps ownership through a failed read", () => {
 		run({ linear: LINEAR });
 		writeFileSync(codexToml, "[unfinished\n");
-		run({});
+		expect(() => run({})).toThrow("Codex");
 		expect(readFileSync(codexToml, "utf8")).toBe("[unfinished\n");
 		writeFileSync(codexToml, `[mcp_servers.linear]\nurl = "${LINEAR.url}"\n`);
 		run({});
