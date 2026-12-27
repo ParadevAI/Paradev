@@ -19,6 +19,7 @@ export const createChatSessionSchema = z
 		agent: z.string().min(1),
 		prompt: z.string().default(""),
 		model: z.string().min(1).optional(),
+		modelOnNewSession: z.string().min(1).optional(),
 		effort: z.string().min(1).optional(),
 		mode: z.string().min(1).optional(),
 		resumeSessionId: z.string().min(1).optional(),
@@ -177,7 +178,7 @@ export async function createChatSessionInWorkspace(
 		agent: input.agent,
 		prompt: input.prompt,
 		surface: "chat",
-		model: input.model,
+		model: input.model ?? input.modelOnNewSession,
 		attachmentIds: input.attachmentIds,
 	});
 	const target =
@@ -214,7 +215,7 @@ export async function createChatSessionInWorkspace(
 	return createChatSession(
 		chat,
 		target,
-		{ ...input, commandId },
+		{ ...input, model: input.model ?? input.modelOnNewSession, commandId },
 		workspace.worktreePath,
 		launch.terminalId,
 		launch.sessionId,

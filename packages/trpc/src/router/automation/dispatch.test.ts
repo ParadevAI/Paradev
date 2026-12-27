@@ -12,6 +12,7 @@ const AUTOMATION = {
 	organizationId: "00000000-0000-4000-8000-000000000002",
 	ownerUserId: "00000000-0000-4000-8000-000000000003",
 	agent: "claude",
+	model: "sonnet",
 	prompt: "Triage the email.",
 	targetHostId: CLOUD_HOST_ID,
 } as DispatchableAutomation;
@@ -48,6 +49,7 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 		expect(inserts).toBe(0);
 		expect(reclaimed.set).toEqual({
 			status: "dispatching",
+			model: "sonnet",
 			hostId: CLOUD_HOST_ID,
 			error: null,
 			errorCode: null,

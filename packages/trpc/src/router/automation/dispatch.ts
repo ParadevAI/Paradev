@@ -80,6 +80,7 @@ export type DispatchableAutomation = Pick<
 	| "organizationId"
 	| "ownerUserId"
 	| "agent"
+	| "model"
 	| "prompt"
 	| "targetHostId"
 	| "v2ProjectId"
@@ -286,6 +287,7 @@ export async function dispatchAutomation(
 			launchAgentSession(hostCaller, {
 				workspaceId: targetWorkspaceId,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat,
 				openTab: true,
@@ -334,7 +336,13 @@ async function dispatchRun(
 	const [run] = retry
 		? await db
 				.update(automationRuns)
-				.set({ status: "dispatching", hostId, error: null, errorCode: null })
+				.set({
+					status: "dispatching",
+					model: automation.model,
+					hostId,
+					error: null,
+					errorCode: null,
+				})
 				.where(retryableRunOf(automation, cause))
 				.returning()
 		: await db
@@ -343,6 +351,7 @@ async function dispatchRun(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status: "dispatching",

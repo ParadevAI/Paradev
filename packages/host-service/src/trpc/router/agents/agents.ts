@@ -160,6 +160,7 @@ export interface AgentRunInput {
 	prompt: string;
 	attachmentIds?: string[];
 	model?: string;
+	modelOnNewSession?: string;
 	effort?: string;
 	mode?: string;
 	/** Session id of a previous run of this agent to restore (e.g. a killed
@@ -867,7 +868,11 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
-	await primeLaunchCatalog(ctx.db, input);
+	const launchInput =
+		input.modelOnNewSession && !input.model
+			? { ...input, model: input.modelOnNewSession }
+			: input;
+	await primeLaunchCatalog(ctx.db, launchInput);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) {
@@ -875,12 +880,12 @@ export async function runAgentInWorkspace(
 		return continued;
 	}
 
-	validateChatLaunchOptions(input);
+	validateChatLaunchOptions(launchInput);
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	const chat = launchChatAgent(
 		ctx,
-		input,
+		launchInput,
 		workspace.worktreePath,
 		launch.terminalId,
 	);
@@ -888,7 +893,7 @@ export async function runAgentInWorkspace(
 		reactivateWorkspace(ctx, workspace);
 		return chat;
 	}
-	return runTerminalAgent(ctx, input, launch.terminalId);
+	return runTerminalAgent(ctx, launchInput, launch.terminalId);
 }
 
 /** New agent work brings a user-archived workspace back, so it never runs hidden. */
@@ -939,6 +944,7 @@ export const agentsRouter = router({
 				prompt: z.string().default(""),
 				attachmentIds: z.array(z.string().uuid()).optional(),
 				model: z.string().min(1).optional(),
+				modelOnNewSession: z.string().min(1).optional(),
 				effort: z.string().min(1).optional(),
 				mode: z.string().min(1).optional(),
 				resumeSessionId: z.string().min(1).optional(),

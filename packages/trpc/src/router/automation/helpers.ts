@@ -308,6 +308,7 @@ export const automationBaseColumns = {
 	ownerUserId: automations.ownerUserId,
 	name: automations.name,
 	agent: automations.agent,
+	model: automations.model,
 	targetHostId: automations.targetHostId,
 	v2ProjectId: automations.v2ProjectId,
 	v2WorkspaceId: automations.v2WorkspaceId,

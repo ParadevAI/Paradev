@@ -1,4 +1,5 @@
 import { automationSessionKindValues } from "@superset/db/schema";
+import { isWellFormedOptionId } from "@superset/shared/agent-models";
 import { automationGroupInputSchema } from "@superset/shared/automation-group";
 import { draftTriggerSchema } from "@superset/shared/automation-triggers";
 import { MACHINE_SIZES } from "@superset/shared/billing";
@@ -15,6 +16,10 @@ import { z } from "zod";
  */
 const triggers = z.array(draftTriggerSchema).max(25).optional();
 
+const modelSchema = z
+	.string()
+	.refine(isWellFormedOptionId, "Invalid model id")
+	.nullish();
 const agentSchema = z.string().min(1).max(200);
 
 function isValidIanaTimezone(timezone: string): boolean {
@@ -44,6 +49,7 @@ export const createAutomationSchema = z
 		// detail page fills in. Dispatch refuses to run an instruction-less one.
 		prompt: z.string().max(100_000),
 		agent: agentSchema,
+		model: modelSchema,
 		targetHostId: z.string().min(1).nullish(),
 		// Null/omitted with no workspace pin = session automation: each run
 		// creates a project-less session workspace (same convention as
@@ -86,6 +92,7 @@ export const updateAutomationSchema = z.object({
 	name: z.string().min(1).max(200).optional(),
 	prompt: z.string().max(100_000).optional(),
 	agent: agentSchema.optional(),
+	model: modelSchema,
 	targetHostId: z.string().min(1).nullish(),
 	// Explicit null switches the automation to session mode; undefined keeps
 	// the existing project.

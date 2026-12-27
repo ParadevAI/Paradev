@@ -123,6 +123,29 @@ afterEach(async () => {
 });
 
 describe("sessions router", () => {
+	test("uses the fallback model only when the previous chat is gone", async () => {
+		const input = {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			modelOnNewSession: "claude-sonnet-4-6",
+			prompt: "",
+		};
+		const created = await caller.create({
+			...input,
+			continueSessionId: "missing",
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(starts[0]?.modelId).toBe(input.modelOnNewSession);
+		const continued = await caller.create({
+			...input,
+			prompt: "Continue",
+			continueSessionId: created.sessionId,
+		});
+		expect(continued.sessionId).toBe(created.sessionId);
+	});
+
 	test("continues the same conversation for a second config of the provider", async () => {
 		db.insert(schema.hostAgentConfigs)
 			.values({
@@ -232,6 +255,7 @@ describe("sessions router", () => {
 	test("rejects unsupported agents without terminal fallback", async () => {
 		expect(await caller.capabilities({ agent: "unsupported" })).toEqual({
 			supported: false,
+			supportsModelOnNewSession: true,
 		});
 		await expect(
 			caller.create({ workspaceId: WORKSPACE, agent: "unsupported" }),

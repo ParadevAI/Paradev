@@ -27,11 +27,15 @@ type SessionsCreateOutput = {
 	label: string;
 };
 
-type SessionsCapabilitiesOutput = { supported: boolean };
+type SessionsCapabilitiesOutput = {
+	supported: boolean;
+	supportsModelOnNewSession?: boolean;
+};
 
 export type LaunchAgentSessionArgs = {
 	workspaceId: string;
 	agent: string;
+	model?: string | null;
 	prompt: string;
 	/** The caller's gate: may this run open as a chat at all. */
 	chat: boolean;
@@ -79,38 +83,61 @@ async function startAgentSession(
 	host: HostCaller,
 	args: LaunchAgentSessionArgs,
 ): Promise<AgentRunResult> {
-	const continueTerminalId = args.previous?.terminalSessionId ?? undefined;
-	const agentsRun = (surface: "chat" | undefined) =>
-		host
+	let previous =
+		(args.previous?.model ?? null) === (args.model ?? null)
+			? args.previous
+			: undefined;
+	let capabilities: SessionsCapabilitiesOutput | undefined;
+	if (
+		args.chat ||
+		(args.model && previous?.terminalSessionId && !previous.chatSessionId)
+	) {
+		try {
+			capabilities = await host.query<SessionsCapabilitiesOutput>(
+				"sessions.capabilities",
+				{ agent: args.agent },
+			);
+		} catch (err) {
+			if (!isMissingProcedure(err, "sessions.capabilities")) throw err;
+		}
+	}
+	// Older hosts can restart a missing session only on the agent default.
+	if (args.model && !capabilities?.supportsModelOnNewSession)
+		previous = undefined;
+
+	const launch = {
+		workspaceId: args.workspaceId,
+		agent: args.agent,
+		prompt: args.prompt,
+	};
+	const modelOptions = (continuing: boolean) => {
+		if (!args.model) return {};
+		if (!continuing) return { model: args.model };
+		// An explicit model forces a fresh session. Only use it if continuation fails.
+		return { modelOnNewSession: args.model };
+	};
+	const continueTerminalId = previous?.terminalSessionId ?? undefined;
+	const agentsRun = (surface: "chat" | undefined) => {
+		const terminalId =
+			surface === "chat" || !previous?.chatSessionId
+				? continueTerminalId
+				: undefined;
+		return host
 			.mutation<AgentsRunOutput>("agents.run", {
-				workspaceId: args.workspaceId,
-				agent: args.agent,
-				prompt: args.prompt,
-				// A host that predates this strips the unknown key and launches,
-				// which is exactly what every host did before it existed.
-				...(continueTerminalId &&
-				(surface === "chat" || !args.previous?.chatSessionId)
-					? { continueTerminalId }
-					: {}),
+				...launch,
+				...modelOptions(!!terminalId),
+				...(terminalId ? { continueTerminalId: terminalId } : {}),
 				...(surface ? { surface } : {}),
 			})
 			.then(fromAgentsRun);
+	};
 
 	if (!args.chat) return agentsRun(undefined);
 
-	let capabilities: SessionsCapabilitiesOutput;
-	try {
-		capabilities = await host.query<SessionsCapabilitiesOutput>(
-			"sessions.capabilities",
-			{ agent: args.agent },
-		);
-	} catch (err) {
-		if (!isMissingProcedure(err, "sessions.capabilities")) throw err;
-		return agentsRun("chat");
-	}
+	if (!capabilities) return agentsRun("chat");
 	if (!capabilities.supported) return agentsRun(undefined);
 
-	const continueSessionId = args.previous?.chatSessionId ?? undefined;
+	const continueSessionId = previous?.chatSessionId ?? undefined;
 	// A run recorded before chats had their own kind names only a terminal;
 	// `agents.run` is what can still reach the session behind it.
 	if (!continueSessionId && continueTerminalId) return agentsRun("chat");
@@ -119,9 +146,8 @@ async function startAgentSession(
 		const created = await host.mutation<SessionsCreateOutput>(
 			"sessions.create",
 			{
-				workspaceId: args.workspaceId,
-				agent: args.agent,
-				prompt: args.prompt,
+				...launch,
+				...modelOptions(!!continueSessionId),
 				...(continueSessionId ? { continueSessionId } : {}),
 			},
 		);

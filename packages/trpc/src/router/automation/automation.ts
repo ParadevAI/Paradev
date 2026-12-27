@@ -640,6 +640,7 @@ export const automationRouter = {
 						name: input.name,
 						prompt: input.prompt,
 						agent: input.agent,
+						model: input.model ?? null,
 						...target,
 						machineSize: input.machineSize ?? null,
 						// Every automation groups its runs out of the box; explicit
@@ -761,6 +762,12 @@ export const automationRouter = {
 					.set({
 						name: input.name ?? existing.name,
 						agent: input.agent ?? existing.agent,
+						model:
+							input.model === undefined &&
+							input.agent !== undefined &&
+							input.agent !== existing.agent
+								? null
+								: input.model,
 						...target,
 						...(input.machineSize !== undefined
 							? { machineSize: input.machineSize }
