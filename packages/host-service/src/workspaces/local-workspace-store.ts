@@ -274,12 +274,13 @@ export function findLiveWorkspaceAtPath(
 		.from(workspaces)
 		.where(and(notTombstoned, filter))
 		.all();
-	const folded = path.toLowerCase();
+	const exact = rows.find(({ worktreePath }) => worktreePath === path);
+	if (exact || rows.length === 0) return exact;
+
+	// A live owner may use a symlinked parent, e.g. /tmp and /private/tmp.
+	const target = normalizeWorktreePath(path);
 	return rows.find(
-		({ worktreePath }) =>
-			worktreePath === path ||
-			(worktreePath.toLowerCase() === folded &&
-				normalizeWorktreePath(worktreePath) === normalizeWorktreePath(path)),
+		({ worktreePath }) => normalizeWorktreePath(worktreePath) === target,
 	);
 }
 
