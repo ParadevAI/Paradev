@@ -3,6 +3,8 @@ import type {
 	ComposerActionContext,
 	ComposerChip,
 } from "@superset/chat-ui/PromptInput";
+import { errorMessage } from "@superset/i18n/errors";
+import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -14,6 +16,7 @@ import {
 } from "react";
 import { ConnectConnectorDialog } from "renderer/components/ConnectorSection";
 import { PluginIcon } from "renderer/components/PluginIcon";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
 import { usePluginMutations } from "renderer/routes/_authenticated/_dashboard/hooks/usePluginMutations";
 import { resolveMcpServerName } from "../../../../utils/mcpServerChips";
@@ -40,6 +43,8 @@ export function useMcpServerPicker({
 	const navigate = useNavigate();
 	const utils = workspaceTrpc.useUtils();
 	const { install } = usePluginMutations();
+	const signIn = workspaceTrpc.agentTooling.signInMcpServer.useMutation();
+	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const installAfterConnect = useInstallAfterConnect();
 	const input = { workspaceId, agent: presetId ?? "", sessionId };
 	const listed = workspaceTrpc.agentTooling.listMcpServers.useQuery(input, {
@@ -71,7 +76,34 @@ export function useMcpServerPicker({
 		installedHereRef.current = new Set([...installedHereRef.current, plugin]);
 	};
 
+	const startSignIn = async (server: string) => {
+		if (!sessionId) return;
+		try {
+			const { url } = await signIn.mutateAsync({
+				workspaceId,
+				sessionId,
+				server,
+			});
+			if (url) {
+				await openUrl.mutateAsync(url);
+				toast.info(
+					t({ message: `Finish signing in to ${server} in your browser` }),
+				);
+				return;
+			}
+		} catch (error) {
+			toast.error(errorMessage(error));
+			return;
+		}
+		await refresh();
+		reopen();
+	};
+
 	const runAction = async (row: McpPickerActionRow) => {
+		if (row.action === "sign-in") {
+			await startSignIn(row.server.name);
+			return;
+		}
 		const plugin = row.plugin.name;
 		if (row.action === "connect") {
 			setConnecting({ plugin, connector: row.connector });

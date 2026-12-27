@@ -9,7 +9,7 @@ import { buildChatAgentEnv } from "../../../chat-v3/agentEnv";
 import { workspaces } from "../../../db/schema";
 import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../types";
-import { queryProcedure, router } from "../../index";
+import { protectedProcedure, queryProcedure, router } from "../../index";
 import { resolveDefaultAccountEnv } from "../usage/default-account";
 import { listAgentSlashCommands } from "./discovery";
 import { isMcpServerAgent, listMcpServers } from "./mcp-servers";
@@ -33,17 +33,31 @@ function findWorkspace(ctx: HostServiceContext, workspaceId: string) {
 	return workspace;
 }
 
+function workspaceChat(
+	ctx: HostServiceContext,
+	input: { workspaceId: string; sessionId?: string },
+) {
+	const chat = input.sessionId
+		? ctx.runtime?.chat?.()?.sessions.get(input.sessionId)
+		: null;
+	return chat?.scopeId === input.workspaceId ? chat : null;
+}
+
+function liveWorkspaceChat(
+	ctx: HostServiceContext,
+	input: { workspaceId: string; sessionId?: string },
+) {
+	if (!input.sessionId || !workspaceChat(ctx, input)) return null;
+	return ctx.runtime?.chat?.()?.live.get(input.sessionId) ?? null;
+}
+
 function chatAgentConfigId(
 	ctx: HostServiceContext,
 	input: { workspaceId: string; agent: string; sessionId?: string },
 	resolvedConfigId: string | undefined,
 ): string | undefined {
-	const chat = input.sessionId
-		? ctx.runtime?.chat?.()?.sessions.get(input.sessionId)
-		: null;
-	if (chat && chat.scopeId === input.workspaceId) {
-		return chat.agentConfigId ?? undefined;
-	}
+	const chat = workspaceChat(ctx, input);
+	if (chat) return chat.agentConfigId ?? undefined;
 	return resolvedConfigId === input.agent ? resolvedConfigId : undefined;
 }
 
@@ -122,7 +136,38 @@ export const agentToolingRouter = router({
 						),
 					},
 				});
-				return { servers, supported: true };
+				const toSignIn = new Set(
+					await liveWorkspaceChat(ctx, input)
+						?.mcpServersToSignIn()
+						.catch(() => []),
+				);
+				return {
+					servers: servers.map((server) =>
+						server.state === "available" && toSignIn.has(server.name)
+							? { ...server, needsSignIn: true }
+							: server,
+					),
+					supported: true,
+				};
 			},
 		),
+
+	signInMcpServer: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				sessionId: z.string(),
+				server: z.string(),
+			}),
+		)
+		.mutation(async ({ ctx, input }): Promise<{ url: string | null }> => {
+			const chat = liveWorkspaceChat(ctx, input);
+			if (!chat) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: `Chat ${input.sessionId} is not running`,
+				});
+			}
+			return { url: await chat.signInMcpServer(input.server) };
+		}),
 });

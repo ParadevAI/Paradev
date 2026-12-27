@@ -226,6 +226,8 @@ export function useAppCommands({
 		[availableCommands, context],
 	);
 
+	const { hiddenAgentNames } = resolved;
+
 	const run = useCallback(
 		(
 			command: AppCommand,
@@ -299,6 +301,12 @@ export function useAppCommands({
 					command.name === invocation.name || aliases.includes(invocation.name),
 			);
 			if (!entry) return "not-app";
+			if (
+				!toSubagent &&
+				hiddenAgentNames.has(entry.command.name) &&
+				entry.command.agentTakes?.(invocation.args)
+			)
+				return "not-app";
 			if (withAttachments) {
 				const name = entry.command.name;
 				toast.error(t({ message: `/${name} doesn't take attachments` }));
@@ -312,12 +320,12 @@ export function useAppCommands({
 			};
 			return run(entry.command, invocation.args, composer) ? "ran" : "kept";
 		},
-		[inputRef, resolved, run, t],
+		[hiddenAgentNames, inputRef, resolved, run, t, toSubagent],
 	);
 
 	return {
 		commands,
-		hiddenAgentNames: resolved.hiddenAgentNames,
+		hiddenAgentNames,
 		runTyped,
 	};
 }

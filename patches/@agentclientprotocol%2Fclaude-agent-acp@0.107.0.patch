@@ -1,0 +1,174 @@
+diff --git a/dist/mcp-oauth.js b/dist/mcp-oauth.js
+index 10ea4d1..4d24397 100644
+--- a/dist/mcp-oauth.js
++++ b/dist/mcp-oauth.js
+@@ -15,40 +15,49 @@ export function supportsMcpOAuth(query) {
+ }
+ const mcpAuthentications = new WeakMap();
+ /** Start OAuth in the background for the servers in `requestedServers` that
+- *  Claude reports as needing authentication. It does nothing while another
+- *  OAuth run of the session is in progress. */
+-export function startMcpServerAuthentication(client, session, requestedServers) {
++ *  Claude reports as needing authentication. It replaces another OAuth run of
++ *  the session, so a user who closed the browser can start again. `onError`
++ *  gets each failure. Resolves when the run ends. */
++export function startMcpServerAuthentication(client, openSession, requestedServers, onError = () => { }) {
+     if (!client.urlElicitation || requestedServers.size === 0)
+-        return;
+-    const query = session.currentQuery();
+-    if (!query || mcpAuthentications.has(session.key))
+-        return;
+-    const authentication = authenticateMcpServers(client, session, query, requestedServers)
++        return Promise.resolve();
++    const query = openSession.currentQuery();
++    if (!query)
++        return Promise.resolve();
++    mcpAuthentications.get(openSession.key)?.replaced.abort();
++    const replaced = new AbortController();
++    const session = { ...openSession, closed: AbortSignal.any([openSession.closed, replaced.signal]) };
++    const authentication = authenticateMcpServers(client, session, query, requestedServers, onError)
+         .catch((error) => {
++        onError(error);
+         if (!session.closed.aborted) {
+             client.logger.error(`Failed to inspect MCP servers for OAuth: ${error}`);
+         }
+     })
+         .finally(() => {
+-        if (mcpAuthentications.get(session.key) === authentication) {
++        if (mcpAuthentications.get(session.key)?.replaced === replaced) {
+             mcpAuthentications.delete(session.key);
+         }
+     });
+-    mcpAuthentications.set(session.key, authentication);
++    mcpAuthentications.set(session.key, { replaced });
++    return authentication;
+ }
+-async function authenticateMcpServers(client, session, query, requestedServers) {
++async function authenticateMcpServers(client, session, query, requestedServers, onError) {
+     if (!supportsMcpOAuth(query)) {
+         client.logger.error("The Claude Agent SDK does not expose MCP OAuth authentication.");
+         return;
+     }
+     const statuses = await query.mcpServerStatus();
+     for (const status of statuses) {
++        if (session.closed.aborted)
++            return;
+         if (status.status !== "needs-auth" || !requestedServers.has(status.name))
+             continue;
+         try {
+             await authenticateMcpServer(client, session, query, status.name);
+         }
+         catch (error) {
++            onError(error);
+             if (session.currentQuery() && !session.closed.aborted) {
+                 client.logger.error(`Failed to authenticate MCP server ${status.name}: ${error}`);
+             }
+diff --git a/dist/v1/acp-agent.js b/dist/v1/acp-agent.js
+index eb1c899..7ab3b99 100644
+--- a/dist/v1/acp-agent.js
++++ b/dist/v1/acp-agent.js
+@@ -327,21 +327,46 @@ function startMcpAuthentication(host, sessionId, mcpServers) {
+ /** Start OAuth in the background for the servers in `requestedServers` that
+  *  Claude reports as needing authentication (see `mcp-oauth.ts`). Startup and
+  *  `/mcp` use it. */
+-function startMcpServerAuthentication(host, sessionId, requestedServers) {
++function startMcpServerAuthentication(host, sessionId, requestedServers, { onLink, onError } = {}) {
+     const session = host.sessions[sessionId];
+     if (!session)
+-        return;
+-    startSharedMcpServerAuthentication({
++        return Promise.resolve();
++    return startSharedMcpServerAuthentication({
+         urlElicitation: !!host.clientCapabilities?.elicitation?.url,
+-        createElicitation: (params, signal) => host.client.createElicitation(params, signal),
+-        completeElicitation: (params) => host.client.completeElicitation(params),
++        createElicitation: async (params, signal) => {
++            if (!onLink)
++                return host.client.createElicitation(params, signal);
++            onLink(params.url);
++            return { action: "accept" };
++        },
++        completeElicitation: async (params) => {
++            if (!onLink)
++                await host.client.completeElicitation(params);
++        },
+         logger: host.logger,
+     }, {
+         key: session,
+         sessionId,
+         currentQuery: () => host.sessions[sessionId]?.query,
+         closed: session.abortController.signal,
+-    }, requestedServers);
++    }, requestedServers, onError);
++}
++/** The name and the status of each MCP server of a session. */
++const MCP_STATUS_METHOD = "_session/mcp/status";
++/** Starts OAuth for one MCP server. Answers with the sign-in link, which the
++ *  client opens. The user asked for it, so no elicitation is sent. */
++const MCP_SIGN_IN_METHOD = "_session/mcp/sign_in";
++function parseMcpRequest(value) {
++    if (typeof value?.sessionId !== "string") {
++        throw RequestError.invalidParams(undefined, "MCP params require a sessionId");
++    }
++    return value;
++}
++function parseMcpSignInRequest(value) {
++    if (typeof value?.server !== "string") {
++        throw RequestError.invalidParams(undefined, "MCP sign-in params require a server");
++    }
++    return parseMcpRequest(value);
+ }
+ export class ClaudeAcpAgent {
+     sessions;
+@@ -1006,14 +1031,14 @@ export class ClaudeAcpAgent {
+                 reconnected = outcome.reconnected;
+                 return outcome.markdown;
+             },
+-            // A reconnect starts OAuth for the ACP servers that it tried, as the
+-            // session start does. A plain `/mcp` and a cancelled turn start none.
++            // A reconnect starts OAuth for the servers that it tried, those from
++            // Claude Code's own config included. A plain `/mcp` and a cancelled
++            // turn start none.
+             afterDelivery: () => {
+                 const session = this.sessions[params.sessionId];
+                 if (!session || session.cancelled)
+                     return;
+-                const acpServers = new Set((session.creationParams?.mcpServers ?? []).map((server) => server.name));
+-                const servers = new Set(reconnected.filter((server) => acpServers.has(server)));
++                const servers = new Set(reconnected);
+                 if (servers.size > 0)
+                     startMcpServerAuthentication(this, params.sessionId, servers);
+             },
+@@ -1596,6 +1621,23 @@ export class ClaudeAcpAgent {
+         await this.publishGoalFromPrompt(sessionId, firstText, steeredUuid);
+         return { outcome: "injected" };
+     }
++    async mcpStatus({ sessionId }) {
++        const session = this.sessions[sessionId];
++        if (!session)
++            throw RequestError.sessionNotFound(sessionId);
++        const servers = await session.query.mcpServerStatus();
++        return { servers: servers.map(({ name, status }) => ({ name, status })) };
++    }
++    mcpSignIn({ sessionId, server }) {
++        if (!this.sessions[sessionId])
++            throw RequestError.sessionNotFound(sessionId);
++        return new Promise((resolve, reject) => {
++            void startMcpServerAuthentication(this, sessionId, new Set([server]), {
++                onLink: (url) => resolve({ url }),
++                onError: (error) => reject(RequestError.internalError(undefined, error instanceof Error ? error.message : String(error))),
++            }).then(() => resolve({ url: null }));
++        });
++    }
+     async stopAsyncTask(params) {
+         const session = this.sessions[params.sessionId];
+         const asyncTasks = session?.asyncTaskRuntime;
+@@ -8402,6 +8444,8 @@ export function v1AgentApp(logger, onAgent) {
+         .onNotification(methods.agent.session.cancel, (ctx) => agent.cancel(ctx.params))
+         .onRequest(STEER_METHOD, { parse: parseSteerRequest }, (ctx) => agent.steer(ctx.params))
+         .onRequest(ASYNC_TASK_STOP_METHOD, { parse: parseAsyncTaskStopRequest }, (ctx) => agent.stopAsyncTask(ctx.params))
++        .onRequest(MCP_STATUS_METHOD, { parse: parseMcpRequest }, (ctx) => agent.mcpStatus(ctx.params))
++        .onRequest(MCP_SIGN_IN_METHOD, { parse: parseMcpSignInRequest }, (ctx) => agent.mcpSignIn(ctx.params))
+         .onRequest(GOAL_CONTROL_METHOD, { parse: parseGoalRequest }, (ctx) => agent.goal(ctx.params));
+     return sessionIndex.onSessionIndexRequests(app, () => agent);
+ }

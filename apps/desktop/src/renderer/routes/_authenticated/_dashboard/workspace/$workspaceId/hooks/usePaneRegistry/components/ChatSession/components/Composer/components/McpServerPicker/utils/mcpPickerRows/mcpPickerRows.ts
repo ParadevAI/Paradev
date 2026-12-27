@@ -19,6 +19,7 @@ export type McpPickerRow = RowBase &
 				plugin: McpPickerPlugin;
 				connector: string;
 		  }
+		| { kind: "action"; action: "sign-in"; server: McpServerEntry }
 		| {
 				kind: "unavailable";
 				reason: "disabled" | "other-agent" | "untrusted" | "next-session";
@@ -28,6 +29,14 @@ export type McpPickerRow = RowBase &
 export type McpPickerActionRow = Extract<McpPickerRow, { kind: "action" }>;
 
 const ORDER = { available: 0, action: 1, unavailable: 2 } as const;
+
+/** A server to sign in to stays with the usable ones, not among plugins to install. */
+function orderOf(row: McpPickerRow): number {
+	return row.kind === "action" && row.action === "sign-in"
+		? ORDER.available
+		: ORDER[row.kind];
+}
+
 const PROXY_PREFIX = `${SUPERSET_API_URL}/mcp/plugins/`;
 
 function pluginOfServer(
@@ -69,6 +78,8 @@ function configuredRow(
 			plugin,
 			connector: plugin.connector,
 		};
+	if (server.needsSignIn)
+		return { ...base, kind: "action", action: "sign-in", server };
 	return { ...base, kind: "available", server };
 }
 
@@ -131,7 +142,7 @@ export function mcpPickerRows(
 		)
 		.sort(
 			(a, b) =>
-				ORDER[a.kind] - ORDER[b.kind] ||
+				orderOf(a) - orderOf(b) ||
 				a.name.localeCompare(b.name) ||
 				a.key.localeCompare(b.key),
 		);

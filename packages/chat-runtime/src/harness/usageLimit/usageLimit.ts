@@ -41,7 +41,7 @@ export function refusedWindowOfError(data: unknown): RefusedWindow {
 	return refusedWindow((data as Record<string, unknown>).rateLimit);
 }
 
-const ACP_INTERNAL_ERROR_LABEL = /^Internal error:\s*/;
+export const ACP_INTERNAL_ERROR_LABEL = /^Internal error:\s*/;
 
 /** Claude Code's own list of how its usage refusals start. */
 export function isClaudeUsageRefusal(text: string): boolean {

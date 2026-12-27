@@ -1,4 +1,5 @@
 export {
+	ACP_INTERNAL_ERROR_LABEL,
 	isAcpQuotaError,
 	isClaudeUsageError,
 	isClaudeUsageRefusal,

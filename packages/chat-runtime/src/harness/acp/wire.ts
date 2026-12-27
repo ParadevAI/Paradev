@@ -110,6 +110,16 @@ export const acpUsdCostSchema = z.looseObject({
 
 export const ACP_STEERING_METHOD = "_session/steering";
 export const SUBAGENT_BACKGROUND_METHOD = "_sh.superset/subagent/background";
+/** Both come from our patch on claude-agent-acp; see patches/README.md. */
+export const MCP_STATUS_METHOD = "_session/mcp/status";
+export const MCP_SIGN_IN_METHOD = "_session/mcp/sign_in";
+
+export const acpMcpSignInResponseSchema = z.looseObject({
+	url: z.string().nullable(),
+});
+export const acpMcpStatusResponseSchema = z.looseObject({
+	servers: z.array(z.looseObject({ name: z.string(), status: z.string() })),
+});
 
 export const acpSteeringResponseSchema = z.looseObject({
 	outcome: z.string(),
