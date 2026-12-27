@@ -11,17 +11,19 @@ import { getJwt } from "../auth/client";
 import { sessionFetch, sessionHeaders } from "../auth/sessionTransport";
 import { env } from "../env";
 import { transportRetryLink } from "../errors";
+import { timedFetch } from "./utils/timedFetch";
 
 const clientVersionHeader = `mobile/${Application.nativeApplicationVersion ?? "0.0.0"}`;
 
 const shared = {
 	url: `${env.EXPO_PUBLIC_API_URL}/api/trpc`,
-	fetch: sessionFetch,
-	headers() {
-		const jwt = getJwt();
+	fetch: __DEV__ ? timedFetch(sessionFetch) : sessionFetch,
+	async headers() {
+		const headers = await sessionHeaders();
+		const jwt = await getJwt(headers.Cookie ?? "");
 		return {
 			"x-superset-client": clientVersionHeader,
-			...sessionHeaders(),
+			...headers,
 			...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
 		};
 	},

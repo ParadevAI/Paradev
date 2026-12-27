@@ -79,8 +79,8 @@ function ThemeRow({
 	const isSystem = includeSystem !== undefined && value === SYSTEM_THEME_ID;
 	const searchQuery = useSettingsSearchQuery();
 	return (
-		<div className="flex items-center justify-between gap-6 p-4">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
+			<div className="min-w-0 flex-1 basis-64">
 				<div className="text-sm font-medium">
 					<HighlightText text={label} query={searchQuery} />
 				</div>
@@ -429,8 +429,8 @@ export function ThemeSection() {
 					/>
 				</>
 			)}
-			<div className="flex items-center justify-between gap-6 p-4">
-				<div className="min-w-0 flex-1">
+			<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
+				<div className="min-w-0 flex-1 basis-64">
 					<div className="text-sm font-medium">
 						<HighlightText
 							text={t({

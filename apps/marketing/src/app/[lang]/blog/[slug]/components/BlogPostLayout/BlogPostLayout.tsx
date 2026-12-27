@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { BlogCard } from "@/app/[lang]/blog/components/BlogCard";
 import { FAQSection } from "@/app/[lang]/components/FAQSection";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	type BlogPost,
 	formatBlogDate,
@@ -32,12 +32,12 @@ export function BlogPostLayout({
 		<article className="relative min-h-screen">
 			<header className="mx-auto max-w-3xl px-6 pt-14 md:pt-20">
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
-					<Link
+					<LocaleLink
 						href="/blog"
 						className="transition-colors hover:text-foreground"
 					>
 						<Trans>Blog</Trans>
-					</Link>
+					</LocaleLink>
 					<span aria-hidden="true" className="text-muted-foreground/50">
 						/
 					</span>
@@ -107,13 +107,13 @@ export function BlogPostLayout({
 
 			<footer className="relative border-t border-border">
 				<div className="max-w-3xl mx-auto px-6 py-10">
-					<Link
+					<LocaleLink
 						href="/blog"
 						className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 					>
 						<ArrowLeft className="h-4 w-4" />
 						<Trans>All posts</Trans>
-					</Link>
+					</LocaleLink>
 				</div>
 			</footer>
 		</article>

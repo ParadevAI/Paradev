@@ -217,7 +217,6 @@ Paradev 适用于任何基于 CLI 的编码智能体,包括:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | 完全支持 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | 完全支持 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | 完全支持 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 完全支持 |
 | 任何其他 CLI 智能体 | 无需配置即可使用 |
 
 只要能在终端里运行,就能在 Paradev 上运行
@@ -374,7 +373,7 @@ Paradev 将每个分支放在各自的 worktree 中,并按工作区分组显示�
 <summary>我能在远程机器或云端运行编码智能体,并在笔记本电脑上审查更改吗?</summary>
 <br />
 
-可以。借助 Paradev 远程访问(Pro 套餐),你可以在笔记本电脑上打开托管在另一台机器(例如 Mac mini 或服务器)上的工作区。云工作区(Team 和 Ultra 套餐)让每个工作区运行在各自的云端机器上,因此合上笔记本电脑后,智能体仍会继续工作。[远程访问文档](https://docs.paradev.com/remote-access)
+可以。借助 Paradev 远程访问(Pro 套餐),你可以在笔记本电脑上打开托管在另一台机器(例如 Mac mini 或服务器)上的工作区。云工作区(付费套餐)让每个工作区运行在各自的云端机器上,因此合上笔记本电脑后,智能体仍会继续工作。[远程访问文档](https://docs.paradev.com/remote-access)
 
 </details>
 

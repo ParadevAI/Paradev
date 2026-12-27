@@ -59,6 +59,18 @@ export function localDefaultAgents(home = resolveAppHomeDir()): RoutedAgent[] {
 	);
 }
 
+export async function isAgentRouted(
+	agent: RoutedAgent,
+	organizationId: string,
+	home = resolveAppHomeDir(),
+): Promise<boolean> {
+	const url = await readFile(
+		routeStatePath(agent, organizationId, home),
+		"utf8",
+	).catch(() => "");
+	return url !== "";
+}
+
 /** Without a router account the local login is used anyway, so nothing is recorded. */
 export async function makeLocalDefault(
 	agent: RoutedAgent,

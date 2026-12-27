@@ -18,14 +18,14 @@ type Harness = {
 	settle(): Promise<void>;
 };
 
-function startAdapter(): Harness {
+function startAdapter(mintId = () => "minted"): Harness {
 	const sent: Record<string, unknown>[] = [];
 	const events: AdapterEvent[] = [];
 	let handlers: CodexTransportHandlers | null = null;
 
 	const adapter = new CodexAdapter({
 		now: () => 1_785_000_000_000,
-		mintId: () => "minted",
+		mintId,
 		createTransport: (_options, transportHandlers) => {
 			handlers = transportHandlers;
 			return {
@@ -178,6 +178,48 @@ describe("codex cancel before the turn is running", () => {
 			id: TURN_ID,
 			status: "failed",
 			error: { kind: "crashed", message: "codex app-server exited (code 1)" },
+		});
+	});
+
+	test("an exit before the first turn has a valid notice turn id", async () => {
+		const harness = startAdapter();
+		await harness.settle();
+		harness.adapter.prompt([{ type: "text", text: "go" }]);
+		harness.exit(1);
+		await harness.settle();
+
+		expect(harness.events).toContainEqual(
+			expect.objectContaining({
+				kind: "item",
+				turnId: "minted",
+				item: expect.objectContaining({
+					kind: "notice",
+					text: "codex app-server exited (code 1)",
+				}),
+			}),
+		);
+	});
+
+	test("a refused first turn/start reports its error on the turn that failed", async () => {
+		let id = 0;
+		const harness = startAdapter(() => String(++id));
+		await harness.settle();
+		harness.adapter.prompt([{ type: "text", text: "go" }]);
+		const start = harness.sent.find((frame) => frame.method === "turn/start");
+		harness.receive({
+			id: start?.id,
+			error: { code: -32603, message: "refused" },
+		});
+		await harness.settle();
+
+		const failed = harness.events.find((event) => event.kind === "turn");
+		const notice = harness.events.find(
+			(event) => event.kind === "item" && event.item.kind === "notice",
+		);
+		expect(failed?.turn.status).toBe("failed");
+		expect(notice).toMatchObject({
+			turnId: failed?.turn.id,
+			item: { text: "turn/start: refused" },
 		});
 	});
 

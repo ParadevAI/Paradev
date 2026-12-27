@@ -123,7 +123,7 @@ export async function startEnvironmentBuild(args: {
 	if (!(await organizationMayBuild(environment.organizationId))) {
 		throw new BuildRefused(
 			"not-paid",
-			"Environment builds come with the Team and Ultra plans: upgrade in Settings, Billing",
+			"Environment builds come with every paid plan: upgrade in Settings, Billing",
 		);
 	}
 	await expireStaleBuilds(environment.id);

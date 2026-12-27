@@ -224,6 +224,7 @@ export const planSchema = z.looseObject({
 export type Plan = z.infer<typeof planSchema>;
 
 export const formFieldSchema = z.looseObject({
+	noteFor: z.string().min(1).optional(),
 	id: z.string().min(1),
 	title: z.string().optional(),
 	description: z.string().optional(),
@@ -260,7 +261,11 @@ export const approvalRequestSchema = z.looseObject({
 		)
 		.optional(),
 	form: z
-		.looseObject({ message: z.string(), fields: z.array(formFieldSchema) })
+		.looseObject({
+			message: z.string(),
+			fields: z.array(formFieldSchema),
+			nonBlocking: z.boolean().optional(),
+		})
 		.optional(),
 	link: z.looseObject({ url: z.string() }).optional(),
 	status: z.enum(["pending", "answered", "stale"]),

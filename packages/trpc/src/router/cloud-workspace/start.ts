@@ -3,6 +3,7 @@ import { db } from "@superset/db/client";
 import {
 	cloudWorkspaces,
 	cloudWorkspaceTags,
+	DRIVE_VERSION,
 	environments,
 	tasks,
 } from "@superset/db/schema";
@@ -38,6 +39,7 @@ import {
 	type ProvisionCloudWorkspaceInput,
 	provisionCloudWorkspace,
 	sandboxNameFor,
+	workspaceTemplateMissing,
 } from "./provision";
 import { queuedLaunch } from "./queued-launch";
 import { linkTask } from "./record";
@@ -68,6 +70,19 @@ export async function loadUsableEnvironment(args: {
 		});
 	}
 	return environment;
+}
+
+/** A workspace provisioned on an environment from before drives would have none, and could never wake. */
+export function assertEnvironmentHasDrives(environment: {
+	version: number;
+}): void {
+	if (environment.version >= DRIVE_VERSION) return;
+	throw userError({
+		code: "PRECONDITION_FAILED",
+		message:
+			"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+		i18nKey: "serverError.cloudWorkspace.environmentPredatesDrives",
+	});
 }
 
 export function machineSizeNotAvailable(name: string | undefined) {
@@ -195,10 +210,20 @@ async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
 	const environment = await loadUsableEnvironment(args);
-	const [machineSize, repositories] = await Promise.all([
+	assertEnvironmentHasDrives(environment);
+	const [machineSize, repositories, templateMissing] = await Promise.all([
 		bootableMachineSize(args, environment.machineSize),
 		reachableRepositories(args),
+		workspaceTemplateMissing(environment),
 	]);
+	if (templateMissing) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message:
+				"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
+		});
+	}
 	const primary = primaryRepository(
 		repositories,
 		environment.primaryRepositoryId,

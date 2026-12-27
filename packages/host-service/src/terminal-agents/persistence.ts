@@ -533,43 +533,10 @@ export class SqliteTerminalAgentBindingPersistence
 		return rows.map(rowToBinding);
 	}
 
-	findLiveActive(
-		workspaceId: string,
-		agentId: TerminalAgentId,
-		definitionId?: AgentDefinitionId,
-	): TerminalAgentBinding | undefined {
-		const rows = this.db
-			.select(bindingColumns)
-			.from(terminalAgentBindings)
-			.innerJoin(
-				terminalSessions,
-				eq(terminalAgentBindings.terminalId, terminalSessions.id),
-			)
-			.where(
-				and(
-					eq(terminalAgentBindings.workspaceId, workspaceId),
-					eq(terminalAgentBindings.agentId, agentId),
-					eq(terminalSessions.status, "active"),
-					isNull(terminalSessions.disposeRequestedAt),
-					isNotNull(terminalSessions.originWorkspaceId),
-					isNull(terminalAgentBindings.endedAt),
-					...(definitionId
-						? [eq(terminalAgentBindings.definitionId, definitionId)]
-						: []),
-				),
-			)
-			.orderBy(desc(terminalAgentBindings.lastEventAt))
-			.limit(1)
-			.all();
-
-		const row = rows[0];
-		return row ? rowToBinding(row) : undefined;
-	}
-
 	/**
 	 * Best-effort boot hygiene. Bindings whose session row is missing or
 	 * workspace-less have nothing left to resume into — drop them. Bindings
-	 * whose terminal is `exited`/`disposed` but never got marked ended (the
+	 * whose terminal is `exited`/`disposed`/`suspended` but never got marked ended (the
 	 * host was down when the terminal died) are backfilled as
 	 * "terminal-exited" so they survive as resume candidates. Reads already
 	 * hide non-live bindings via the live join, so callers may swallow
@@ -611,7 +578,7 @@ export class SqliteTerminalAgentBindingPersistence
 			)
 			.where(
 				and(
-					inArray(terminalSessions.status, ["exited", "disposed"]),
+					inArray(terminalSessions.status, ["exited", "disposed", "suspended"]),
 					isNull(terminalAgentBindings.endedAt),
 				),
 			)

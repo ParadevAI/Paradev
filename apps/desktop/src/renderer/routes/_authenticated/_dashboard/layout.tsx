@@ -17,8 +17,8 @@ import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/
 import { useDevSeedSidebar } from "renderer/routes/_authenticated/hooks/useDevSeedSidebar";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
 import { useAutomationFailuresStore } from "renderer/stores/automation-failures";
-import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
@@ -126,12 +126,10 @@ function DashboardLayout() {
 	useHotkey(
 		"CLOSE_WORKSPACE",
 		() => {
-			if (currentWorkspaceId && currentWorkspace) {
-				useDeleteWorkspaceIntent.getState().request({
-					workspaceId: currentWorkspaceId,
-					workspaceName: currentWorkspace.name || currentWorkspace.branch,
-				});
-			}
+			if (!currentWorkspaceId || !currentWorkspace) return;
+			useArchiveWorkspaceIntent
+				.getState()
+				.request({ workspaceIds: [currentWorkspaceId], source: "hotkey" });
 		},
 		{ enabled: !!currentWorkspaceId && !!currentWorkspace },
 	);

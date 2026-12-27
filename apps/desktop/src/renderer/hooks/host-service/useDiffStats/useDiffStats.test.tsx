@@ -115,6 +115,10 @@ function createWrapper(hostUrl: string) {
 								hostId: MACHINE_ID,
 								organizationId: "org-1",
 							})),
+							findWorkspace: (id: string) =>
+								[WORKSPACE_ID, LIVE_WORKSPACE_ID].includes(id)
+									? { id, hostId: MACHINE_ID, organizationId: "org-1" }
+									: undefined,
 							isReady: true,
 						} as NonNullable<ContextType<typeof HostWorkspacesContext>>
 					}

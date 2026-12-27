@@ -1,0 +1,158 @@
+---
+title: "Coding-Agents auf einem Server im eigenen Cloud-Account ausführen (2026)"
+description: "Tools, die Coding-Agents auf einem Server in deinem eigenen Cloud-Account ausführen, und was jedes davon noch an den Anbieter sendet: von Paradev bis Coder."
+date: 2026-12-07
+lastUpdated: 2026-12-25
+type: "roundup"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+  - devin
+  - openhands
+  - ona
+keywords:
+  - Coding-Agents im eigenen Cloud-Account ausführen
+  - Coding-Agents selbst hosten
+  - Coding-Agents auf eigenem Server
+  - Bring Your Own Cloud Coding-Agents
+  - Claude Code auf eigenem Cloud-Server
+  - Coding-Agents in der eigenen VPC
+  - Cloud-Agenten selbst hosten
+  - Codex auf eigenem Server ausführen
+---
+
+Um Coding-Agents auf einem Server in deinem eigenen Cloud-Account auszuführen, brauchst du ein Tool, dessen Ausführungsschicht sich auf einer Maschine unter deiner Kontrolle installieren lässt. [Paradev](https://paradev.com) macht das mit Bring Your Own Cloud. Du installierst die `paradev`-CLI auf einem Linux-Server in deinem Account, meldest dich dort bei Claude Code, Codex oder anderen Agenten-CLIs an und öffnest die Workspaces des Servers in der Desktop- oder Smartphone-App. Deine Repos und Agenten-Anmeldungen liegen auf diesem Server. Weitere Tools mit einer Self-Hosting-Option sind die selbst gehosteten Umgebungen von Claude Code, Cursor Self-Hosted Machines, Devin Outposts, OpenHands, Coder und Ona.
+
+Die Tools unterscheiden sich darin, was weiterhin in der Cloud des Anbieters läuft. Dieser Leitfaden führt das für jedes Tool auf. Er wird von Paradev veröffentlicht. Die Angaben zu anderen Tools stammen aus deren eigener Dokumentation, Stand 7. Dezember 2026.
+
+---
+
+## Mit welchen Tools laufen Coding-Agents auf einem Server in meinem eigenen Cloud-Account statt in der Cloud des Anbieters?
+
+Bei sieben Tools ist das dokumentiert: Paradev, Claude Code, Cursor, Devin, OpenHands, Coder und Ona. Bei allen liegt der Checkout auf deiner Maschine, und auch die Befehle laufen dort. Wo Agent-Loop und Control Plane laufen, ist unterschiedlich.
+
+| Tool | Läuft in deinem Account | Bleibt beim Anbieter | Agent | Verfügbarkeit |
+| --- | --- | --- | --- | --- |
+| **Paradev Bring Your Own Cloud** | Der Host, deine Repos, deine Agenten-Anmeldungen und die Agenten-CLIs selbst | Relay und API von Paradev. Terminal- und Port-Traffic läuft über den Relay, wenn du einen Workspace von einem anderen Gerät aus öffnest | Claude Code, Codex und andere Agenten-CLIs, die du installierst | Kostenpflichtiger Tarif |
+| **Selbst gehostete Umgebungen von Claude Code** | Ein Runner, der das Repo klont und den Claude-Code-Prozess startet | Sitzungs-Queue, die Oberfläche von claude.ai und das gespeicherte Transkript | Claude Code | Öffentliche Beta für Team und Enterprise, standardmäßig deaktiviert |
+| **Cursor Self-Hosted Machines** | Ein Worker, der Dateiänderungen, Terminalbefehle und lokale MCP-Server ausführt | Agent-Loop, Inferenz und Planung | Der Agent von Cursor | My Machines für die persönliche Nutzung; Pools erfordern Enterprise |
+| **Devin Outposts** | Ein Worker, der Befehle, Dateiänderungen und Repository-Zugriffe ausführt | Der Agent-Loop (Inferenz und Planung) | Devin | Siehe Dokumentation von Devin |
+| **OpenHands Enterprise** | Das gesamte Deployment: On-Premises, in deiner Private Cloud oder in deiner VPC | Laut Dokumentation nichts: Code und Unterhaltungen bleiben auf deiner Infrastruktur | OpenHands-Agenten mit deinen eigenen LLM-Keys. Die Dokumentation beschreibt auch, wie du Claude Code oder Codex über das Agent Client Protocol anbindest | Docker Compose für Tests und den Teams-Tarif, Kubernetes für die Produktion |
+| **Coder Agents** | Der gesamte Workflow, innerhalb deines Coder-Deployments | Aufrufe an den LLM-Anbieter, den du konfigurierst | Coders eigener Agent, der in der Control Plane von Coder läuft | Selbst gehostet; das Deployment kann in einer VPC, einem Rechenzentrum oder einem Air-Gapped-Netzwerk laufen |
+| **Ona-Runner** | Runner in deiner AWS- oder GCP-VPC, mit Quellcode und Zugangsdaten für die Versionsverwaltung | Die Management Plane: Authentifizierung, Organisationseinstellungen, Koordination | Agentenaufgaben in Ona-Umgebungen | Enterprise-Tarif |
+
+Quellen: die [Bring-Your-Own-Cloud-Dokumentation](https://docs.paradev.com/bring-your-own-cloud) von Paradev, Anthropics [Dokumentation zu selbst gehosteten Umgebungen](https://code.claude.com/docs/en/self-hosted-environments), Cursors [Dokumentation zu Self-Hosted Machines](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted), Devins [Outposts-Dokumentation](https://docs.devin.ai/cloud/outposts/overview), die Seiten [Enterprise](https://docs.openhands.dev/enterprise) und [Einführung](https://docs.openhands.dev/overview/introduction) von OpenHands, Coders [KI-Dokumentation](https://coder.com/docs/ai-coder) und Onas [Runner-Dokumentation](https://ona.com/docs/ona/runners/overview).
+
+## Was heißt „läuft in deiner eigenen Cloud“ genau?
+
+Je nach Tool ist damit etwas anderes gemeint. Stell deshalb bei jedem drei Fragen: Wo liegt der Checkout, und wo laufen die Befehle? Wo läuft der Agent-Loop? Wohin gehen die Modellaufrufe?
+
+- **Runner-Modell.** Cursor Self-Hosted Machines und Devin Outposts verlagern die Tool-Ausführung auf deine Maschine. Checkout und Befehle bleiben dort, Agent-Loop und Inferenz laufen in der Cloud des Anbieters. Beide verbinden sich ausgehend über HTTPS und brauchen keine eingehenden Ports.
+- **Runner plus lokaler Agentenprozess.** Bei den selbst gehosteten Umgebungen von Claude Code startet ein Runner in deinem Netzwerk den Claude-Code-Prozess auf deinem Host. Die Sitzungen reiht weiterhin die Control Plane von Anthropic ein. Die Unterhaltung mit Prompts, Antworten und Tool-Ergebnissen geht an `api.anthropic.com`.
+- **Komplettes Deployment.** OpenHands Enterprise und Coder laufen mit ihrem gesamten Stack auf deiner Infrastruktur. Du betreibst diesen Stack und bringst den Modellzugang selbst mit.
+- **Agenten-CLI auf deinem Server.** Bei Paradev ist der Agent die CLI des jeweiligen Anbieters, etwa `claude` oder `codex`, installiert und angemeldet auf deinem Server. Dort läuft auch der Agent-Loop. Modellaufrufe gehen mit deinen Keys vom Server an den Modellanbieter.
+
+Ein Server in deinem Account ist nicht dasselbe wie ein Air-Gapped-System. In jedem Runner-Modell und auch bei Paradev sendet der Agent das, was er liest, an einen Modellanbieter.
+
+## Wie funktioniert Bring Your Own Cloud von Paradev?
+
+Paradev führt Agenten auf einem Linux-Server in deinem eigenen Cloud-Account aus. Die Workspaces dieses Servers öffnest du in der Desktop- oder Smartphone-App, genau wie Workspaces auf deinem Laptop. Bei den [Cloud-Workspaces](/cloud) von Paradev betreibt dagegen Paradev die Maschine für dich.
+
+Die Dokumentation führt auf, was den Server neben normalen Aufrufen an GitHub und die Paradev-API noch verlässt:
+
+- Der Host hält eine Verbindung zum Paradev-Relay, damit deine Geräte ihn finden.
+- Agenten senden das, was sie lesen, mit deinen Keys an ihren Modellanbieter.
+- Wenn du einen Workspace von einem anderen Gerät aus öffnest, läuft dessen Terminal- und Port-Traffic über den Relay.
+
+Der Host bindet sich an `127.0.0.1` und erreicht deine Geräte über den Relay. Der Server braucht also keine offenen eingehenden Ports. Agenten nutzen deine eigenen Abos und Keys. Paradev leitet keine Modellaufrufe weiter.
+
+### Einrichtung
+
+Du brauchst einen kostenpflichtigen Tarif, einen Linux-Server (x64 oder arm64) und auf diesem Server `git`, `gh` und die gewünschten Agenten-CLIs. Wenn dein Projekt auf einem Laptop mit 8 GB gut läuft, reicht ein Server mit 4 vCPU und 8 GB.
+
+1. **Installiere die CLI auf dem Server.**
+
+   ```bash
+   curl -fsSL https://paradev.com/cli/install.sh | sh
+   ```
+
+2. **Melde dich bei GitHub und deinen Agenten an.** Führe `gh auth login` aus oder setze `GH_TOKEN` auf einem Server ohne Browser. Starte dann jede Agenten-CLI einmal per SSH, zum Beispiel `claude`, und melde dich an. Danach kann sie auch ohne dich laufen.
+
+3. **Starte den Host.** Erstelle unter **Einstellungen → API-Schlüssel** einen API-Schlüssel und führe dann Folgendes aus:
+
+   ```bash
+   export SUPERSET_API_KEY=sk_live_…
+   paradev start --daemon --org <id|slug|name>
+   paradev status
+   ```
+
+   `--org` brauchst du nur, wenn der Schlüssel zu mehr als einer Organisation gehört.
+
+4. **Füge deine Repos hinzu.**
+
+   ```bash
+   paradev projects create --name "My Project" --local \
+     --clone https://github.com/org/repo.git --parent-dir ~/code
+   ```
+
+5. **Leg los.** Drücke auf dem Desktop **⌘N**, wähle in der Geräteauswahl den Server und starte einen Workspace. Die App leitet die Ports, die Dev-Server dort öffnen, an deinen Rechner weiter. Auf iPhone, iPad und Android erscheint der Server neben deinen anderen Hosts.
+
+Damit der Host auch nach einem Neustart wieder läuft, betreibe ihn unter systemd. Die Unit-Datei findest du in der [Host-Server-Dokumentation](https://docs.paradev.com/cli/host-server). Wie du den API-Schlüssel über ein `EnvironmentFile` übergibst, das nur root lesen kann, zeigt die Seite zu Bring Your Own Cloud.
+
+## Was sollte ich prüfen, bevor ich Agenten auf meinem eigenen Server laufen lasse?
+
+Auf den Server gehört nur, was du auch teilen willst. Die Paradev-Dokumentation nennt drei Regeln:
+
+- **Nutze den Server nur für Paradev.** Wer Zugriff bekommt, erreicht alles, was der Host erreicht, einschließlich der Agenten-Anmeldungen.
+- **Lege dort nur Repos und Zugangsdaten ab, die du teilen willst.**
+- **Vergib den Zugriff pro Person.** Wenn ein Host zum ersten Mal online geht, hat nur die Person Zugriff, die ihn gestartet hat. Teammitglieder fügst du unter **Einstellungen → Hosts** mit **Mitglied hinzufügen** hinzu.
+
+Prüfe bei jedem Tool aus der Tabelle auch, welcher Traffic dein Netzwerk verlässt. Für Paradev steht die Liste oben. Lies bei einem Runner-Modell die Seite des Anbieters zu den Netzwerkanforderungen, bevor du die Firewall-Regeln planst.
+
+## Wann ist die Cloud des Anbieters die bessere Wahl?
+
+Nimm die Cloud eines Anbieters, wenn der Code nicht zwingend in deinem Account bleiben muss und du keine Maschine betreiben willst. Du sparst dir dann Betrieb und Updates eines Servers.
+
+Auch das geht mit Paradev. [Cloud-Workspaces](https://docs.paradev.com/cloud-workspaces) laufen in einer Cloud-Sandbox, die Paradev für dich betreibt, und sind in jedem kostenpflichtigen Tarif enthalten. Wann ein eigener Server passt, steht in der Dokumentation zu Bring Your Own Cloud: wenn deine Repos in deinem eigenen Account liegen müssen oder wenn du die Maschine selbst kontrollieren willst. Mehr zur anderen Variante findest du unter [Cloud-Workspaces, in denen Agenten weiterlaufen, wenn du den Laptop zuklappst](/compare/keep-coding-agents-running-in-cloud-workspaces).
+
+## Welche Option passt zu mir?
+
+- **Du willst Claude Code und Codex auf einem eigenen Server und von Desktop und Smartphone aus darauf zugreifen:** Paradev Bring Your Own Cloud.
+- **Deine Organisation nutzt nur Claude Code und will Cloud-Sitzungen auf eigenen Hosts ausführen:** selbst gehostete Umgebungen von Claude Code, als öffentliche Beta für Team und Enterprise.
+- **Dein Team arbeitet mit Cursor, und der Agent-Loop darf in der Cloud von Cursor laufen:** Cursor Self-Hosted Machines.
+- **Du nutzt Devin und willst dessen Befehle neben internen Diensten ausführen:** Devin Outposts.
+- **Du willst den ganzen Stack auf deiner Infrastruktur und betreibst ihn selbst:** OpenHands Enterprise oder Coder.
+- **Du betreibst bereits Ona-Runner in AWS oder GCP:** Bleib bei Ona.
+
+Für einen einzelnen Agenten reicht auch eine einfache Linux-VM mit SSH und tmux. [Coding-Agents auf einer Remote-Maschine ausführen](/compare/run-coding-agents-on-remote-machine) vergleicht dieses Setup, und [Wo Coding-Agents laufen sollten](/compare/where-to-run-coding-agents) behandelt Laptops, gemeinsam genutzte Hosts und Clouds.
+
+## Häufig gestellte Fragen
+
+### Kann ich Claude Code und Codex auf einem Server in meinem eigenen Cloud-Account ausführen?
+
+Ja. Beide sind CLIs und laufen dort, wo du sie installierst. Mit Paradev Bring Your Own Cloud installierst du sie auf einem Linux-Server in deinem Account, meldest dich einmal per SSH an und startest Workspaces auf diesem Server aus der Desktop- oder Smartphone-App.
+
+### Speichert Paradev meinen Code, wenn ich Bring Your Own Cloud nutze?
+
+Deine Repos und Agenten-Anmeldungen liegen auf deinem Server. Neben normalen Aufrufen an GitHub und die Paradev-API verlassen ihn die Relay-Verbindung, das, was Agenten an ihren Modellanbieter senden, sowie Terminal- und Port-Traffic, wenn du einen Workspace von einem anderen Gerät aus öffnest.
+
+### Muss ich auf dem Server eingehende Ports öffnen?
+
+Nein. Der Paradev-Host bindet sich an `127.0.0.1` und erreicht deine Geräte über den Paradev-Relay. Auch Cursor Self-Hosted Machines, Devin Outposts und selbst gehostete Runner von Claude Code verbinden sich laut Dokumentation nur ausgehend.
+
+### Welche Cloud-Anbieter unterstützt Paradev Bring Your Own Cloud?
+
+Die Dokumentation nennt keinen bestimmten Anbieter. Du brauchst einen Linux-Server (x64 oder arm64), auf dem `git`, `gh` und deine Agenten-CLIs installiert sind.
+
+### Welchen Paradev-Tarif brauche ich für Bring Your Own Cloud?
+
+Einen kostenpflichtigen Tarif. Der Server ist ein Host mit Fernzugriff. Siehe [Preise](/pricing).
+
+### Laufen Modellaufrufe über Paradev?
+
+Nein. Agenten nutzen deine eigenen Abos und Keys, und Paradev leitet keine Modellaufrufe weiter. Die Agenten-CLI auf deinem Server ruft ihren Modellanbieter selbst auf.
+
+### Bleibt mit einem selbst gehosteten Runner alles in meinem Netzwerk?
+
+Nein. Bei Cursor Self-Hosted Machines und Devin Outposts laufen Agent-Loop und Inferenz in der Cloud des Anbieters. Bei den selbst gehosteten Umgebungen von Claude Code geht die Unterhaltung weiterhin an `api.anthropic.com`. Was dein Netzwerk verlässt, steht in der Dokumentation des jeweiligen Anbieters.

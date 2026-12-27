@@ -9,9 +9,12 @@ import { eq } from "drizzle-orm";
 import type { ChatDb } from "../db";
 import { chatSelections } from "../db";
 
+const REMEMBERED: ReadonlySet<SelectionCategory> = new Set(["mode", "fast"]);
+
 /**
- * What the user last picked per harness. ACP keeps a selection for one
- * session only, so this is what a new chat starts from.
+ * The mode and fast setting the user last picked per harness. ACP keeps a
+ * selection for one session only, so this is what a new chat starts from.
+ * A model or effort belongs to its chat and is not remembered here.
  */
 export class SelectionMemory {
 	constructor(
@@ -36,7 +39,7 @@ export class SelectionMemory {
 		}
 		const remembered: ChatSelections = {};
 		for (const row of rows) {
-			if (isSelectionCategory(row.category)) {
+			if (isSelectionCategory(row.category) && REMEMBERED.has(row.category)) {
 				remembered[selectionKey(row.category)] = row.value;
 			}
 		}
@@ -44,6 +47,7 @@ export class SelectionMemory {
 	}
 
 	remember(harness: string, category: SelectionCategory, value: string): void {
+		if (!REMEMBERED.has(category)) return;
 		if (category === "mode" && !isStartingMode(value)) return;
 		const updatedAt = this.now();
 		try {

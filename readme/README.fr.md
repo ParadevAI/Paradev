@@ -217,7 +217,6 @@ Paradev fonctionne avec n'importe quel agent de codage en ligne de commande, not
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Entièrement pris en charge |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Entièrement pris en charge |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Entièrement pris en charge |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Entièrement pris en charge |
 | Tout autre agent CLI | Fonctionne sans configuration |
 
 S'il tourne dans un terminal, il tourne sur Paradev
@@ -374,7 +373,7 @@ Oui, la CLI Paradev crée des espaces de travail et y démarre des agents depuis
 <summary>Puis-je exécuter des agents de codage sur une machine distante ou dans le cloud et relire les changements depuis mon portable ?</summary>
 <br />
 
-Oui, avec l'accès à distance de Paradev (plan Pro), vous ouvrez depuis votre portable des espaces de travail hébergés sur une autre machine, comme un Mac mini ou un serveur. Les espaces de travail cloud (plans Team et Ultra) exécutent chaque espace de travail sur sa propre machine cloud, donc les agents continuent de travailler quand votre portable est fermé. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
+Oui, avec l'accès à distance de Paradev (plan Pro), vous ouvrez depuis votre portable des espaces de travail hébergés sur une autre machine, comme un Mac mini ou un serveur. Les espaces de travail cloud (plans payants) exécutent chaque espace de travail sur sa propre machine cloud, donc les agents continuent de travailler quand votre portable est fermé. [Documentation de l'accès à distance](https://docs.paradev.com/remote-access)
 
 </details>
 

@@ -21,22 +21,8 @@ export function SearchResultsBanner({
 				{hasMatches ? (
 					<Plural
 						value={matchCount}
-						one={
-							<>
-								<span className="tabular-nums font-medium text-foreground">
-									#
-								</span>{" "}
-								result for &ldquo;{query}&rdquo;
-							</>
-						}
-						other={
-							<>
-								<span className="tabular-nums font-medium text-foreground">
-									#
-								</span>{" "}
-								results for &ldquo;{query}&rdquo;
-							</>
-						}
+						one={`# result for “${query}”`}
+						other={`# results for “${query}”`}
 					/>
 				) : (
 					<Trans>No results for &ldquo;{query}&rdquo;</Trans>

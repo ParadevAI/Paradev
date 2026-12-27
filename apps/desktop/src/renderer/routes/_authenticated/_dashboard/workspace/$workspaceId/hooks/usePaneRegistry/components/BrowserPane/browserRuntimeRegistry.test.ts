@@ -456,9 +456,10 @@ describe("browserRuntimeRegistry view placement", () => {
 		attach("overlay-pane", placeholder);
 		try {
 			await settle();
-			browserRuntimeRegistry
-				.getOverlayContainer("overlay-pane")
-				?.append(document.createElement("div"));
+			const overlay =
+				browserRuntimeRegistry.getOverlayContainer("overlay-pane");
+			expect(overlay?.dataset.paneKind).toBe("browser");
+			overlay?.append(document.createElement("div"));
 			browserRuntimeRegistry.relayout();
 			await settle();
 			expect(lastPlacement("overlay-pane")?.placement).toBe("parked");

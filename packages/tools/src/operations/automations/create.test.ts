@@ -40,3 +40,23 @@ describe("automations_create", () => {
 		expect(created).toBe(false);
 	});
 });
+
+it("forwards the chosen model when creating an automation", async () => {
+	const ctx = {
+		organizationId: "org",
+		api: {
+			automation: { create: { mutate: async (input: unknown) => input } },
+		},
+	} as unknown as ToolContext;
+	const input = automationsCreate.input.parse({
+		name: "Triage",
+		prompt: "Triage new issues",
+		agent: "claude",
+		model: "sonnet",
+		rrule: "FREQ=DAILY",
+	});
+	expect(await automationsCreate.run(input, ctx)).toMatchObject({
+		agent: "claude",
+		model: "sonnet",
+	});
+});

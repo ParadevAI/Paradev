@@ -17,7 +17,7 @@ import { callMoves } from "../../lib/moves";
 import { presignedPutUrl } from "../../lib/r2";
 import { personProcedure, userError } from "../../trpc";
 import { isPersonInFlag } from "../chat-move/utils/assertMovesEnabled";
-import { requireActiveOrgMembership } from "../utils/active-org";
+import type { requireActiveOrgMembership } from "../utils/active-org";
 import {
 	chatEventsInputSchema,
 	chatsOfWorkspaceInputSchema,
@@ -35,6 +35,7 @@ import {
 } from "./utils/access";
 import { foldEvents } from "./utils/foldEvents";
 import { isChatHistorySyncEnabled } from "./utils/isChatHistorySyncEnabled";
+import { listedOrMember } from "./utils/listedOrMember";
 import { loadChatHistory } from "./utils/loadChatHistory";
 import { loadLatestChatHistory } from "./utils/loadLatestChatHistory";
 import { searchChats } from "./utils/searchChats";
@@ -46,7 +47,7 @@ type ProtectedCtx = Parameters<typeof requireActiveOrgMembership>[0] & {
 async function callerOf(ctx: ProtectedCtx): Promise<ChatHistoryCaller> {
 	return {
 		userId: ctx.session.user.id,
-		organizationId: await requireActiveOrgMembership(ctx),
+		organizationId: await listedOrMember(ctx),
 		sandbox: ctx.sandboxCaller,
 	};
 }
@@ -361,25 +362,28 @@ export const chatHistoryRouter = {
 		.input(chatsOfWorkspaceInputSchema)
 		.query(async ({ ctx, input }) => {
 			const caller = await callerOf(ctx);
-			if (!(await isCloudWorkspace(input.workspaceId))) return [];
-			return db
-				.select({
-					id: chatSessions.id,
-					title: chatSessions.title,
-					harness: chatSessions.harness,
-					lastActiveAt: chatSessions.lastActiveAt,
-				})
-				.from(chatSessions)
-				.where(
-					and(
-						eq(chatSessions.v2WorkspaceId, input.workspaceId),
-						eq(chatSessions.organizationId, caller.organizationId),
-						eq(chatSessions.createdBy, caller.userId),
-						isNotNull(chatSessions.epoch),
-					),
-				)
-				.orderBy(desc(chatSessions.lastActiveAt))
-				.limit(MAX_WORKSPACE_CHATS);
+			const [cloud, chats] = await Promise.all([
+				isCloudWorkspace(input.workspaceId),
+				db
+					.select({
+						id: chatSessions.id,
+						title: chatSessions.title,
+						harness: chatSessions.harness,
+						lastActiveAt: chatSessions.lastActiveAt,
+					})
+					.from(chatSessions)
+					.where(
+						and(
+							eq(chatSessions.v2WorkspaceId, input.workspaceId),
+							eq(chatSessions.organizationId, caller.organizationId),
+							eq(chatSessions.createdBy, caller.userId),
+							isNotNull(chatSessions.epoch),
+						),
+					)
+					.orderBy(desc(chatSessions.lastActiveAt))
+					.limit(MAX_WORKSPACE_CHATS),
+			]);
+			return cloud ? chats : [];
 		}),
 
 	/**

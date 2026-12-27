@@ -35,7 +35,7 @@ If you already posted a review on this pull request's latest commit, stop.
 - **Comment, don't approve**: `--comment` keeps the decision with you. The agent's review shows up as yours, because `gh` uses your account.
 - **No loop**: the agent's own review doesn't request a review, so it doesn't start another run. If you also add a **Comment added** trigger, filter it by people so the agent's comments don't fire it.
 - **Forks**: GitHub triggers skip pull request events from forks, so reviews requested on fork pull requests don't start a run.
-- **Offline device**: a request that comes in while the device is offline is a missed run, and it isn't retried. Use **Run now** on the detail page to review it later.
+- **Offline device**: a request that comes in while the device is offline is a missed run, and it isn't retried. **Run now** starts a run without the pull request's details, so request the review again on GitHub when the device is online.
 
 ## Variations
 

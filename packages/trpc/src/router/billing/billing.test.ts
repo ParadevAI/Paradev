@@ -120,6 +120,7 @@ describe("toInvoiceRows", () => {
 			row({ total: -18_953, amountPaid: 0 }),
 		],
 		["$0 invoice", { total: 0, amountPaid: 0 }, row({ total: 0 })],
+		["$0 invoice with no items", { total: 0, amountPaid: 0, items: [] }, []],
 		[
 			"credit pack",
 			{ total: 60, amountPaid: 60, items: [item("box_gb_minutes", 1)] },

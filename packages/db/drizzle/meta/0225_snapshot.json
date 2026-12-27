@@ -1,5 +1,5 @@
 {
-  "id": "3d96c326-9837-4690-b85f-b21d872477e5",
+  "id": "82618a59-bf54-4601-9a37-0ab84c7e38ab",
   "prevId": "adbf3f38-04da-46b3-8cb4-37c22d65b105",
   "version": "7",
   "dialect": "postgresql",
@@ -12017,6 +12017,33 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "chat_sessions_creator_workspace_active_idx": {
+          "name": "chat_sessions_creator_workspace_active_idx",
+          "columns": [
+            {
+              "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "v2_workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_active_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -19716,18 +19743,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "icon": {
-          "name": "icon",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "color": {
-          "name": "color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "created_by_user_id": {
           "name": "created_by_user_id",

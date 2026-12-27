@@ -399,6 +399,20 @@ describe("a Dev's tasks under its message", () => {
 		expect(runs(items)).toEqual(["hey:first", "later:last"]);
 	});
 
+	test("an automation's card folds like a task's", () => {
+		const card: Message = {
+			...said("made", 1),
+			automationChange: {
+				automationId: "a1",
+				name: "Watch #support",
+				action: "created",
+				triggers: [],
+				labels: {},
+			},
+		};
+		expect(shape(toThreadItems([said("hey", 0), card]))).toEqual(["hey[made]"]);
+	});
+
 	test("with nothing said before them in the turn, they go under the message after them", () => {
 		expect(
 			shape(toThreadItems([task("a", 0), task("b", 1), said("got it", 2)])),

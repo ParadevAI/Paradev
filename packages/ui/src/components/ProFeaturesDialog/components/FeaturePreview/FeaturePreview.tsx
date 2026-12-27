@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { type ComponentType, useState } from "react";
+import { usePrefersReducedMotion } from "../../../../hooks/use-prefers-reduced-motion";
 import { cn } from "../../../../lib/utils";
 import { Badge } from "../../../ui/badge";
 import type { ProFeature } from "../../constants";
@@ -13,7 +14,6 @@ import { RemoteAccessDemo } from "./components/RemoteAccessDemo";
 import { SlackIntegrationDemo } from "./components/SlackIntegrationDemo";
 import { TasksDemo } from "./components/TasksDemo";
 import { TeamCollaborationDemo } from "./components/TeamCollaborationDemo";
-import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 
 const DEMO_COMPONENTS: Record<string, ComponentType> = {
 	automations: AutomationsDemo,
@@ -98,11 +98,7 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 						{i18n._(selectedFeature.title)}
 					</span>
 					<Badge variant="default">
-						{selectedFeature.plan === "team" ? (
-							<Trans>TEAM</Trans>
-						) : (
-							<Trans>PRO</Trans>
-						)}
+						<Trans>PRO</Trans>
 					</Badge>
 					{selectedFeature.comingSoon && (
 						<Badge variant="secondary" className="text-[10px]">

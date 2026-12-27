@@ -2,49 +2,35 @@ import { expect, test } from "bun:test";
 import type { NewChatTarget } from "../../useNewChatTargets";
 import { pickDefaultTarget } from "./pickDefaultTarget";
 
-const target = (projectId: string, machineId: string): NewChatTarget => ({
-	key: `${projectId}:${machineId}`,
-	kind: machineId === "cloud" ? "cloud" : "host",
+const target = (projectId: string | null): NewChatTarget => ({
+	key: `${projectId}:laptop`,
+	kind: "host",
 	projectId,
-	projectName: projectId,
+	projectName: projectId ?? "No project",
 	projectIconUrl: null,
-	machineId,
-	hostName: machineId,
+	machineId: "laptop",
+	hostName: "laptop",
 	hostUrl: "",
 });
-const laptop = target("billing", "laptop");
-const cloud = target("cloud", "cloud");
+const none = target(null);
+const billing = target("billing");
+const api = target("api");
 
-test("no target while the chosen host has not listed its projects, then the chosen one", () => {
-	const input = {
-		persistedTargetKey: laptop.key,
-		workspaces: [],
-		hydrated: true,
-	};
-	expect(
-		pickDefaultTarget({ ...input, targets: [cloud], listsPending: true }),
-	).toBeNull();
+test("the project of the place's most recently updated workspace", () => {
 	expect(
 		pickDefaultTarget({
-			...input,
-			targets: [laptop, cloud],
-			listsPending: false,
+			targets: [none, api, billing],
+			workspaces: [
+				{ placeId: "laptop", projectId: "api", updatedAt: new Date(1) },
+				{ placeId: "studio", projectId: "billing", updatedAt: new Date(3) },
+				{ placeId: "laptop", projectId: "billing", updatedAt: new Date(2) },
+			],
 		}),
-	).toBe(laptop);
+	).toBe(billing);
 });
 
-test("without a persisted pick, the most recently updated workspace's target", () => {
-	const recent = target("api", "laptop");
-	expect(
-		pickDefaultTarget({
-			targets: [laptop, recent, cloud],
-			persistedTargetKey: null,
-			workspaces: [
-				{ projectId: "billing", hostId: "laptop", updatedAt: new Date(1) },
-				{ projectId: "api", hostId: "laptop", updatedAt: new Date(2) },
-			],
-			hydrated: true,
-			listsPending: false,
-		}),
-	).toBe(recent);
+test("the first row when no workspace names a project of the place", () => {
+	expect(pickDefaultTarget({ targets: [none, api], workspaces: [] })).toBe(
+		none,
+	);
 });

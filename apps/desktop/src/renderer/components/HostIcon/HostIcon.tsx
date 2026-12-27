@@ -1,20 +1,12 @@
 import type { HostIconName } from "@superset/shared/host-appearance";
 import { cn } from "@superset/ui/utils";
 import type { IconType } from "react-icons";
-import {
-	LuBox,
-	LuCloud,
-	LuCpu,
-	LuLaptop,
-	LuMonitor,
-	LuServer,
-} from "react-icons/lu";
+import { LuBox, LuCpu, LuLaptop, LuMonitor, LuServer } from "react-icons/lu";
 
 const HOST_GLYPHS: Record<Exclude<HostIconName, "prefix">, IconType> = {
 	monitor: LuMonitor,
 	laptop: LuLaptop,
 	server: LuServer,
-	cloud: LuCloud,
 	cpu: LuCpu,
 	box: LuBox,
 };

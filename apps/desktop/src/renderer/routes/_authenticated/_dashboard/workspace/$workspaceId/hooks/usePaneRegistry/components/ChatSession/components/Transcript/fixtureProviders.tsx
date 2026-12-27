@@ -49,6 +49,8 @@ function answeringLink(answers: StoryWorkspaceAnswers): TRPCLink<AppRouter> {
 
 const NO_HOST_WORKSPACES = {
 	workspaces: [],
+	archivedWorkspaces: [],
+	findWorkspace: () => undefined,
 	isReady: true,
 	hostsSettled: true,
 	cache: {},

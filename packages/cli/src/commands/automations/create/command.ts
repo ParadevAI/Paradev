@@ -49,7 +49,7 @@ export default command({
 		machineSize: string()
 			.enum(...MACHINE_SIZES)
 			.desc(
-				"Machine size of each run's new cloud workspace: `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
+				"Machine size of each run's new cloud workspace: `small`, `medium` or `large` (the default); `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
 			),
 		continueSession: boolean().desc(
 			"Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs",
@@ -58,6 +58,9 @@ export default command({
 			"Host the target project/workspace lives on, or `cloud` for --cloud (default: this machine)",
 		),
 		local: boolean().desc("Run the automation on this machine (the default)"),
+		model: string().desc(
+			"Model id for the selected agent. With --continue-session, only a live chat using this model can continue.",
+		),
 		agent: string()
 			.default("claude")
 			.desc("Host agent instance id or presetId (claude, codex, ...)."),
@@ -140,6 +143,7 @@ export default command({
 				name: options.name,
 				prompt,
 				agent: options.agent,
+				model: options.model ?? undefined,
 				...target,
 				continueAgentSession: options.continueSession ?? undefined,
 				...(options.machineSize ? { machineSize: options.machineSize } : {}),

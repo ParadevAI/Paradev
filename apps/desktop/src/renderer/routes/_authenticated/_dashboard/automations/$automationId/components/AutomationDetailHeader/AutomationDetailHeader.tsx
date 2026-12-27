@@ -7,6 +7,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+
 import {
 	LuArchive,
 	LuArchiveRestore,
@@ -15,11 +16,20 @@ import {
 	LuLink,
 	LuPlay,
 	LuTrash2,
+	LuUndo2,
 } from "react-icons/lu";
 import { AutomationGroupMenuItems } from "../../../components/AutomationGroupMenuItems";
 import { AutomationBreadcrumbBar } from "../AutomationBreadcrumbBar";
 
+export interface AutomationEditActions {
+	dirty: boolean;
+	saving: boolean;
+	save: () => void;
+	discard: () => void;
+}
+
 interface AutomationDetailHeaderProps {
+	actions: AutomationEditActions;
 	name: string;
 	group: string | null;
 	/** Every group in the organization, for "Move to group". */
@@ -41,6 +51,7 @@ interface AutomationDetailHeaderProps {
 }
 
 export function AutomationDetailHeader({
+	actions,
 	name,
 	group,
 	groups,
@@ -60,33 +71,45 @@ export function AutomationDetailHeader({
 	const { t } = useLingui();
 	return (
 		<AutomationBreadcrumbBar name={name} group={group}>
+			{!readOnly && !archived && (
+				<Button
+					type="button"
+					size="sm"
+					disabled={!actions.dirty || actions.saving}
+					onClick={actions.save}
+				>
+					{actions.saving ? <Trans>Saving...</Trans> : <Trans>Save</Trans>}
+				</Button>
+			)}
 			<Tooltip>
-				{/* Disabled buttons swallow hover events, so the trigger is a
-					    span — otherwise the read-only explanation never shows. */}
 				<TooltipTrigger asChild>
 					<span className="inline-flex">
 						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={onOpenHistory}
-							disabled={readOnly || archived}
-							aria-label={t({
-								message: "Prompt history",
-							})}
+							variant="outline"
+							size="sm"
+							className="h-8 gap-1.5 px-3"
+							onClick={onRunNow}
+							aria-label={t({ message: "Run now" })}
+							disabled={readOnly || archived || runNowDisabled}
 						>
-							<LuClock className="size-4" />
+							<LuPlay className="size-4" />
+							<span>
+								<Trans>Run</Trans>
+							</span>
 						</Button>
 					</span>
 				</TooltipTrigger>
-				<TooltipContent>
-					{archived ? (
-						<Trans>Restore this automation to view prompt history</Trans>
-					) : readOnly ? (
-						<Trans>Only the owner can view prompt history</Trans>
-					) : (
-						<Trans>Prompt history</Trans>
-					)}
-				</TooltipContent>
+				{archived ? (
+					<TooltipContent>
+						<Trans>Restore this automation to run it</Trans>
+					</TooltipContent>
+				) : (
+					readOnly && (
+						<TooltipContent>
+							<Trans>Only the owner can run this automation</Trans>
+						</TooltipContent>
+					)
+				)}
 			</Tooltip>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
@@ -101,6 +124,21 @@ export function AutomationDetailHeader({
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
+					{!readOnly && !archived && actions.dirty && (
+						<DropdownMenuItem
+							disabled={actions.saving}
+							onSelect={actions.discard}
+						>
+							<LuUndo2 className="size-4" />
+							<Trans>Discard</Trans>
+						</DropdownMenuItem>
+					)}
+					{!readOnly && !archived && (
+						<DropdownMenuItem onSelect={onOpenHistory}>
+							<LuClock className="size-4" />
+							<Trans>Prompt history</Trans>
+						</DropdownMenuItem>
+					)}
 					<DropdownMenuItem onSelect={onCopyLink}>
 						<LuLink className="size-4" />
 						<Trans>Copy link</Trans>
@@ -142,36 +180,6 @@ export function AutomationDetailHeader({
 					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
-			<div className="mx-1 h-4 w-px bg-border" />
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<span className="inline-flex">
-						<Button
-							variant="outline"
-							size="sm"
-							className="h-8 gap-1.5 px-3"
-							onClick={onRunNow}
-							disabled={readOnly || archived || runNowDisabled}
-						>
-							<LuPlay className="size-4" />
-							<span>
-								<Trans>Run now</Trans>
-							</span>
-						</Button>
-					</span>
-				</TooltipTrigger>
-				{archived ? (
-					<TooltipContent>
-						<Trans>Restore this automation to run it</Trans>
-					</TooltipContent>
-				) : (
-					readOnly && (
-						<TooltipContent>
-							<Trans>Only the owner can run this automation</Trans>
-						</TooltipContent>
-					)
-				)}
-			</Tooltip>
 		</AutomationBreadcrumbBar>
 	);
 }

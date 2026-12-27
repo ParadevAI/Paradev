@@ -98,15 +98,25 @@ export const NestedSplit: Story = {
 	},
 };
 
+const renderTabAccessory = fn(() => null);
+
 export const SeveralTabs: Story = {
-	args: { initialState: severalTabsState, onTabClick: fn() },
+	args: {
+		initialState: severalTabsState,
+		onTabClick: fn(),
+		renderTabAccessory,
+	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText(STORE_LINE)).toBeVisible();
+		const unchangedTab = expect.objectContaining({ id: "tab-dev" });
+		await expect(renderTabAccessory).toHaveBeenCalledWith(unchangedTab);
+		renderTabAccessory.mockClear();
 		await userEvent.click(canvas.getByText(PANES.preview.data.title));
 		await expect(await canvas.findByText(PREVIEW_LINE)).toBeVisible();
 		await expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument();
 		await expect(args.onTabClick).toHaveBeenCalledTimes(1);
+		await expect(renderTabAccessory).not.toHaveBeenCalledWith(unchangedTab);
 	},
 };
 
@@ -266,7 +276,7 @@ export const HotkeyClosedPaneReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
-			"[tabindex='-1']",
+			"[data-pane-kind='file']",
 		);
 		if (closing) await userEvent.click(closing);
 		await waitFor(() =>
@@ -278,7 +288,7 @@ export const HotkeyClosedPaneReturnsFocus: Story = {
 		);
 		const remaining = canvas
 			.getByText(DEV_LINE)
-			.closest<HTMLElement>("[tabindex='-1']");
+			.closest<HTMLElement>("[data-pane-kind='terminal']");
 		await waitFor(() =>
 			expect(remaining?.contains(document.activeElement)).toBe(true),
 		);

@@ -73,6 +73,7 @@ export async function GET(
 		return web(`?error=${query}`);
 	};
 
+	let failure = "token_exchange_failed";
 	try {
 		const codeVerifier = carried?.codeVerifier
 			? await decryptSecret(carried.codeVerifier)
@@ -87,6 +88,7 @@ export async function GET(
 			clientId: carried?.clientId ?? null,
 		});
 
+		failure = "identity_probe_failed";
 		const identity = await probeIdentity(
 			slug,
 			method,
@@ -100,6 +102,7 @@ export async function GET(
 			throw error;
 		});
 
+		failure = "save_failed";
 		const result = await upsertConnection({
 			connector,
 			slug,
@@ -120,6 +123,7 @@ export async function GET(
 		sendPluginConnected({
 			userId: callback.userId,
 			organizationId: callback.organizationId,
+			connectionId: result.connectionId,
 			plugin: carried?.plugin ?? null,
 			connector: slug,
 			authMethod: method.type,
@@ -129,7 +133,7 @@ export async function GET(
 		if (slug === "google") await enqueueWatchSetup(result.connectionId);
 	} catch (error) {
 		console.error(`[connectors/${slug}] callback failed:`, error);
-		return failed("token_exchange_failed");
+		return failed(failure, "token_exchange_failed");
 	}
 
 	return web("?connected=1");

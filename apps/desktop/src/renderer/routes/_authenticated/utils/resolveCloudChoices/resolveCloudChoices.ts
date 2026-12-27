@@ -1,9 +1,9 @@
+import { groupEnvironmentsForProject } from "@superset/shared/cloud-environments";
 import {
 	type CloudCreateChoice,
 	latestCloudChoice,
 	NO_PROJECT_KEY,
 } from "renderer/stores/workspace-create-defaults";
-import { groupEnvironmentsForProject } from "../groupEnvironmentsForProject";
 
 interface ResolvableEnvironment {
 	id: string;

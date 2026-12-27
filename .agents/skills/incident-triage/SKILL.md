@@ -50,9 +50,10 @@ Run the checks that can run in parallel at the same time. Record each result wit
    curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://relay.superset.sh/health
    curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://realtime.superset.sh/health
    curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://api.superset.sh/api/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://router.superset.sh/health
    ```
-   Expected: relay `{"ok":true,"proto":2}` 200, realtime `{"ok":true}` 200, API
-   `{"ok":true,"database":"ok"}` 200. A 503 from the API names the database state.
+   Expected: relay `{"ok":true,"proto":2}` 200, realtime `{"ok":true}` 200, API and router
+   `{"ok":true,"database":"ok"}` 200. A 503 from the API or the router names the database state.
    Any other 5xx or a timeout is a failure.
    Also read `https://status.paradev.com/api/v2/summary.json` to see what the page shows now.
 4. **Vercel** (if the CLI is linked): `vercel ls` for recent production deploys, and
@@ -72,7 +73,7 @@ Summary: <one line: what is broken, since when, for whom>
 Signals
 - Deploys: <result>
 - Sentry: <result>
-- Health: relay <code>, realtime <code>, api <code>
+- Health: relay <code>, realtime <code>, api <code>, router <code>
 - Vercel: <result or "not checked: reason">
 - Likely cause: <one line, or "unknown">
 

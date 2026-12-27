@@ -6,7 +6,7 @@ import type { ForwardTransport } from "./types";
 export interface RelayForwardTransportOptions {
 	/** Dev only: the local gate answers on `*.localhost`, which Node does not resolve. */
 	resolveLocalhostSubdomains?: boolean;
-	getToken: (target: ForwardTarget) => string | null;
+	getToken: (target: ForwardTarget) => Promise<string | null>;
 }
 
 /**
@@ -19,6 +19,7 @@ export interface RelayForwardTransportOptions {
 export class RelayForwardTransport implements ForwardTransport {
 	readonly kind = "relay" as const;
 	private readonly sessions = new Map<string, MuxSession>();
+	private closures = 0;
 
 	constructor(private readonly options: RelayForwardTransportOptions) {}
 
@@ -26,11 +27,11 @@ export class RelayForwardTransport implements ForwardTransport {
 		// Establish the mux session now, so a host without forwarding support
 		// errors the row at sync time and the first connection is one OPEN
 		// frame on an already-warm pipe instead of a relay dial.
-		await this.session(target).ready;
+		await (await this.session(target)).ready;
 	}
 
 	async openStream(target: ForwardTarget): Promise<Duplex> {
-		const session = this.session(target);
+		const session = await this.session(target);
 		await session.ready;
 		return session.openStream(target.remotePort);
 	}
@@ -39,16 +40,27 @@ export class RelayForwardTransport implements ForwardTransport {
 	closeAll(): void {
 		const sessions = [...this.sessions.values()];
 		this.sessions.clear();
+		this.closures++;
 		for (const session of sessions) session.close();
 	}
 
-	private session(target: ForwardTarget): MuxSession {
-		const key = `${target.hostUrl}|${target.workspaceId}`;
+	private liveSession(key: string): MuxSession | null {
 		const existing = this.sessions.get(key);
-		if (existing && !existing.isDead) return existing;
+		return existing && !existing.isDead ? existing : null;
+	}
 
-		const token = this.options.getToken(target);
-		if (!token) throw new Error("Not signed in");
+	private async session(target: ForwardTarget): Promise<MuxSession> {
+		const key = `${target.hostUrl}|${target.workspaceId}`;
+		const existing = this.liveSession(key);
+		if (existing) return existing;
+
+		const closuresAtStart = this.closures;
+		const token = await this.options.getToken(target);
+		if (!token || this.closures !== closuresAtStart) {
+			throw new Error("Not signed in");
+		}
+		const opened = this.liveSession(key);
+		if (opened) return opened;
 		const url = new URL(`${target.hostUrl}/fwd`);
 		if (url.protocol === "http:") url.protocol = "ws:";
 		if (url.protocol === "https:") url.protocol = "wss:";

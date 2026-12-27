@@ -113,7 +113,11 @@ test("emergency UI has no transitive dependency on router, app providers, or UI 
 test("production renderer roots cannot bypass RendererRouter", async () => {
 	const violations: string[] = [];
 	for await (const relative of new Bun.Glob("**/*.{ts,tsx}").scan(renderer)) {
-		if (/\.(test|spec)\./.test(relative) || relative.includes("/fixtures/"))
+		if (
+			/\.(test|spec)\./.test(relative) ||
+			relative.includes("/fixtures/") ||
+			relative.startsWith("lib/storybook/")
+		)
 			continue;
 		const source = parse(resolve(renderer, relative));
 		for (const statement of source.statements) {

@@ -11,8 +11,14 @@ import { findGoogleConnection } from "./state";
  */
 
 /** The mailbox's labels. Ids, since names can be renamed. */
-const labels: TriggerOptionSource = async ({ organizationId, userId }) => {
-	const connection = await findGoogleConnection(organizationId, userId);
+const labels: TriggerOptionSource = async ({
+	organizationId,
+	userId,
+	connectionId,
+}) => {
+	const connection = await findGoogleConnection(organizationId, userId, {
+		connectionId,
+	});
 	if (!connection) return [];
 	const list = await listGmailLabels(connection.id);
 	return (

@@ -112,3 +112,15 @@ export const LongPathWide: Story = {
 	decorators: [withOpenLink, paneOf(WIDE_PANE)],
 	args: { children: LONG_PATH },
 };
+
+export const SandboxPath: Story = {
+	decorators: [withOpenLink],
+	args: { children: "sandbox:/workspace/plans/local/notes.md" },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByRole("link"));
+		await expect(openLink).toHaveBeenCalledWith(
+			"plans/local/notes.md",
+			expect.anything(),
+		);
+	},
+};

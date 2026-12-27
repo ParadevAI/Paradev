@@ -198,16 +198,18 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 					canEdit={isOwner}
 				/>
 
-				{host.organizationId && (
-					<HostAppearance
-						organizationId={host.organizationId}
-						machineId={host.machineId}
-						hostName={host.name}
-						icon={host.icon ?? null}
-						color={host.color ?? null}
-						canEdit={isOwner}
-					/>
-				)}
+				{host.organizationId &&
+					host.icon !== undefined &&
+					host.color !== undefined && (
+						<HostAppearance
+							organizationId={host.organizationId}
+							machineId={host.machineId}
+							hostName={host.name}
+							icon={host.icon}
+							color={host.color}
+							canEdit={isOwner}
+						/>
+					)}
 
 				{hostId === machineId && (
 					<section className="space-y-3">

@@ -111,7 +111,8 @@ export function TurnGroupSection({
 					completedAtMs={row.completedAtMs}
 					startedAtMs={row.startedAtMs}
 					stopped={row.stopped}
-					waiting={row.waiting}
+					thinkingSinceMs={row.thinkingSinceMs}
+					inputState={row.inputState}
 				/>
 			);
 		case "item": {
@@ -130,6 +131,7 @@ export function TurnGroupSection({
 						lastReply={lastReply}
 						harness={harness}
 						item={row.item}
+						latest={row.latest}
 						onFork={onFork}
 						onRespond={onRespond}
 						pagesShownEarlier={row.pagesShownEarlier}

@@ -42,7 +42,6 @@ export function HostAppearance({
 		monitor: t({ message: "Monitor" }),
 		laptop: t({ message: "Laptop" }),
 		server: t({ message: "Server" }),
-		cloud: t({ message: "Cloud" }),
 		cpu: t({ message: "CPU" }),
 		box: t({ message: "Box" }),
 		prefix: t({ message: "Initials" }),
@@ -108,7 +107,7 @@ export function HostAppearance({
 						<p className="mb-1.5 text-xs font-medium text-muted-foreground">
 							<Trans>Icon</Trans>
 						</p>
-						<div className="grid grid-cols-7 gap-1">
+						<div className="grid grid-cols-6 gap-1">
 							{HOST_ICON_NAMES.map((name) => (
 								<button
 									key={name}
@@ -116,6 +115,7 @@ export function HostAppearance({
 									title={iconLabels[name]}
 									aria-label={iconLabels[name]}
 									aria-pressed={name === selectedIcon}
+									disabled={!canEdit || setAppearance.isPending}
 									onClick={() =>
 										save({ icon: name === "monitor" ? null : name, color })
 									}
@@ -142,6 +142,7 @@ export function HostAppearance({
 						</p>
 						<ColorSelector
 							includeDefault
+							disabled={!canEdit || setAppearance.isPending}
 							selectedColor={color}
 							onSelectColor={(value) =>
 								save({

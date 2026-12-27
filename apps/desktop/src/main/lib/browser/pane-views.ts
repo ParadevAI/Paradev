@@ -1,7 +1,11 @@
 import { EventEmitter } from "node:events";
 import { PAGE_PINCH_ZOOM_LIMITS } from "@superset/shared/page-zoom";
 import { type BrowserWindow, WebContentsView } from "electron";
-import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
+import {
+	BROWSER_BACKGROUND_SIZE,
+	BROWSER_PARTITION,
+	BROWSER_ZOOM,
+} from "shared/constants";
 
 export interface PaneViewRect {
 	x: number;
@@ -70,6 +74,7 @@ class PaneViews extends EventEmitter {
 		const view = new WebContentsView({
 			webPreferences: {
 				partition: BROWSER_PARTITION,
+				focusOnNavigation: false,
 				sandbox: true,
 				contextIsolation: true,
 				nodeIntegration: false,
@@ -85,6 +90,9 @@ class PaneViews extends EventEmitter {
 			)
 			.catch(() => {});
 		view.setVisible(false);
+		// macOS skips layout outside the window. Give the page a viewport
+		// before attaching it so its first background screenshot has a frame.
+		view.setBounds({ x: PARKED_X, y: 0, ...BROWSER_BACKGROUND_SIZE });
 		window.contentView.addChildView(view);
 		this.views.set(paneId, { view, window });
 		this.watchWindow(window);

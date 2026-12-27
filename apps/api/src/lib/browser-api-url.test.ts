@@ -65,7 +65,7 @@ for (const browserUrl of [
 				openid: await auth.api.getOpenIdConfig(),
 				issuer: jwt.issuer,
 				audience: jwt.audience,
-				validAudiences: oauth.validAudiences,
+				resources: oauth.resources,
 				connectorRedirect: redirectUriFor("test"),
 				clientMetadata: clientMetadataUrl("test"),
 				githubRedirect: githubUserCallbackUrl(),
@@ -126,7 +126,7 @@ for (const browserUrl of [
 		expect(config.openid.end_session_endpoint).toBe(
 			`${expectedUrl}/api/auth/oauth2/end-session`,
 		);
-		expect(config.validAudiences).toEqual([
+		expect(config.resources).toEqual([
 			identityUrl,
 			`${identityUrl}/`,
 			`${identityUrl}/api/v2/agent/mcp`,

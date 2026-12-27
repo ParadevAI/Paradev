@@ -126,11 +126,20 @@ agent.
 
 The proxy gives each caller an `Mcp-Session-Id` and keeps one vendor MCP session per caller session
 and connection, so state that a vendor keeps per session (an active project or organization) lasts
-from one call to the next. The vendor session id is in Redis for one hour after its last successful use. A
+from one call to the next. A new sign-in starts a new vendor session, because a vendor can read the
+login only when a session starts. The vendor session id is in Redis for one hour after its last successful use. A
 caller that does not send the id back, or any caller while Redis cannot be reached, gets a new vendor
 session for each call. `superset mcp call-tool` keeps its session between runs of one agent
 launch (`SUPERSET_AGENT_LAUNCH_ID`, which the agent wrapper sets once per launch) in
 `plugin-mcp-sessions.json` under the Superset home, and ends it at the end of a run anywhere else.
+
+A vendor that says the login lacks a scope is not a rejected credential: the connection stays healthy.
+The proxy (`missing-permission.ts`) puts a notice with a `[paradev:missing-permission …]` marker in
+the text of the failed result, because text is the only part of a failure that every agent runtime
+keeps. The desktop chat reads the marker and shows the reconnect card, so the agent does not have to
+ask for it. The marker names our connection, when its login was granted and when the call failed, all
+by the API's clock; a later grant settles the card. A bare 403 gets no marker, and one that a vendor
+writes is removed.
 
 ## Install state on a machine
 

@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	composerAnswer,
-	launchConfigSelections,
+	composerApprovals,
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
@@ -24,6 +23,7 @@ import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { ListEnd } from "lucide-react-native";
 import {
+	type ComponentProps,
 	forwardRef,
 	useCallback,
 	useEffect,
@@ -46,7 +46,13 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
-import { useTranscriptCommitLog } from "../../hooks/useChatTimingLog";
+import { useChatRecovery } from "../../hooks/useChatRecovery";
+import {
+	useListTimingLog,
+	useRowsDrawnLog,
+	useStateChangeLog,
+	useTranscriptCommitLog,
+} from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
@@ -57,14 +63,16 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
+import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { ChatRecovery } from "./components/ChatRecovery";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
+import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
-const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
@@ -73,10 +81,8 @@ export interface ChatSessionViewHandle {
 	send: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
 }
 
-interface ChatSessionViewProps {
+export interface ChatSessionViewProps {
 	sessionId: string;
-	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
-	storedSessionId: string;
 	/** A cloud box: its stored copy shows, and its wake shows no connection state. */
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
@@ -94,6 +100,7 @@ interface ChatSessionViewProps {
 	host: ChatHost;
 	hostUrl: string;
 	onOpenSession: (sessionId: string) => void;
+	onNewChat?: () => void;
 	onTap?: () => void;
 	/** The newest pull request sets the mark and the diffstat. */
 	pullRequestChip?: {
@@ -104,8 +111,7 @@ interface ChatSessionViewProps {
 	onOpenPullRequests?: () => void;
 	fresh?: boolean;
 	onFreshEnd?: () => void;
-	/** The chat is drawn: its list shows at its end, or it has no rows to show. */
-	onDrawn?: () => void;
+	notice?: ComponentProps<typeof ChatNotice>;
 }
 
 /**
@@ -119,7 +125,6 @@ export const ChatSessionView = forwardRef<
 >(function ChatSessionView(
 	{
 		sessionId,
-		storedSessionId,
 		placeholder,
 		onSessionGone,
 		onPromptsReturned,
@@ -131,6 +136,7 @@ export const ChatSessionView = forwardRef<
 		host,
 		hostUrl,
 		onOpenSession,
+		onNewChat,
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
@@ -138,7 +144,7 @@ export const ChatSessionView = forwardRef<
 		hostReady,
 		fresh = false,
 		onFreshEnd,
-		onDrawn,
+		notice,
 	},
 	ref,
 ) {
@@ -159,7 +165,7 @@ export const ChatSessionView = forwardRef<
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
-		sessionId: storedSessionId,
+		sessionId,
 		kind: "chat",
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
@@ -188,6 +194,20 @@ export const ChatSessionView = forwardRef<
 		sendPrompt: chat.sendPrompt,
 	});
 	const sentOutbox = chat.outbox;
+	useStateChangeLog("outbox", __DEV__ ? outboxTiming(sentOutbox) : "");
+	useStateChangeLog(
+		"send gate",
+		__DEV__
+			? sendGateTiming({
+					sessionId,
+					connection: chat.connection,
+					status: chat.status,
+					hostReady,
+					held: holdPendingPrompts,
+					pending: pendingPrompts.length,
+				})
+			: "",
+	);
 	const discardPrompt = chat.discardPrompt;
 	useEffect(() => {
 		const failed = sentOutbox.filter((entry) => entry.state === "failed");
@@ -225,13 +245,18 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	useTranscriptCommitLog("live", textRows.length);
+	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const logListTiming = useListTimingLog("live");
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const starting = session?.status === "starting";
 	const queuePaused = session?.queuePaused === true;
+	const queuePausedByLimit =
+		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
+	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
@@ -240,30 +265,13 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
-	const configOptions = session?.configOptions;
-	const agentStatus = session?.status;
 	useEffect(() => {
 		if (!hasPendingLaunch || launchStarted.current) return;
 		if (chat.status !== "ready") return;
-		const run = async (options: NonNullable<typeof configOptions>) => {
-			launchStarted.current = true;
-			const launch = usePendingChatLaunchStore.getState().take(sessionId);
-			if (!launch) return;
-			for (const selection of launchConfigSelections(options, launch)) {
-				await chat
-					.setConfigOption(selection.configId, selection.value)
-					.catch(() => {});
-			}
-			if (launch.content.length > 0) chat.sendPrompt(launch.content);
-		};
-		if (configOptions) {
-			void run(configOptions);
-			return;
-		}
-		if (agentStatus !== "idle") return;
-		const timer = setTimeout(() => void run([]), CONFIG_OPTIONS_GRACE_MS);
-		return () => clearTimeout(timer);
-	}, [hasPendingLaunch, chat, configOptions, agentStatus, sessionId]);
+		launchStarted.current = true;
+		const launch = usePendingChatLaunchStore.getState().take(sessionId);
+		if (launch && launch.content.length > 0) chat.sendPrompt(launch.content);
+	}, [hasPendingLaunch, chat, sessionId]);
 
 	const failAlert = useCallback(
 		(title: string) => (cause: unknown) => Alert.alert(title, errorCopy(cause)),
@@ -347,6 +355,19 @@ export const ChatSessionView = forwardRef<
 		[chat, confirmedModeId, failAlert, t],
 	);
 
+	const sessionConfigOptions = session?.configOptions;
+	const configOptions = useMemo(
+		() => sessionConfigOptions ?? [],
+		[sessionConfigOptions],
+	);
+	const selectConfigOption = useCallback(
+		(configId: string, value: string) =>
+			void chat
+				.setConfigOption(configId, value)
+				.catch(failAlert(t({ message: "Could not change the setting" }))),
+		[chat, failAlert, t],
+	);
+
 	const steerQueued = useCallback(
 		(itemId: string) =>
 			void chat
@@ -369,8 +390,26 @@ export const ChatSessionView = forwardRef<
 		[chat, failAlert, t],
 	);
 
+	const hitAtMs = session?.usageLimit?.hitAtMs;
+	const recovery = useChatRecovery({
+		chat,
+		host,
+		sessionId,
+		hostUrl,
+		workspaceId,
+		onOpenSession,
+		blocked:
+			showPlaceholder ||
+			starting ||
+			(session?.status === "dead" && (!!notice || holdPendingPrompts)) ||
+			turnId !== null ||
+			pendingPrompts.length > 0,
+	});
+	const { available, providerLabel, disabled, busy } = recovery;
 	const actions = {
+		switchAccount: recovery.switchAccount,
 		selectMode,
+		selectConfigOption,
 		stop,
 		steerQueued,
 		removeQueued,
@@ -380,28 +419,51 @@ export const ChatSessionView = forwardRef<
 	actionsRef.current = actions;
 	useEffect(() => {
 		useActiveChatStore.getState().publish(sessionId, {
+			accountPicker:
+				hitAtMs !== undefined && providerLabel && available?.choices.length
+					? {
+							hitAtMs,
+							providerLabel,
+							accounts: available,
+							disabled: disabled || busy,
+							onSwitch: (key) => actionsRef.current.switchAccount(hitAtMs, key),
+						}
+					: undefined,
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
+			configOptions,
 			running: turnId !== null,
 			queued,
 			queuePaused,
+			queuePausedByLimit,
 			queuePausedByShutdown,
+			queuePausedByRecovery,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
+			selectConfigOption: (configId, value) =>
+				actionsRef.current.selectConfigOption(configId, value),
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [
+		hitAtMs,
+		providerLabel,
+		available,
+		disabled,
+		busy,
 		sessionId,
 		modes,
 		pendingModeId,
 		confirmedModeId,
+		configOptions,
 		turnId,
 		queued,
 		queuePaused,
+		queuePausedByLimit,
 		queuePausedByShutdown,
+		queuePausedByRecovery,
 		queueControls,
 	]);
 	useEffect(
@@ -422,19 +484,15 @@ export const ChatSessionView = forwardRef<
 						type: "attachment" as const,
 					})),
 				];
-				const pending = loaded
-					? approvals.filter((approval) => !approval.parentItemId)
-					: [];
-				const [question] = pending;
-				const answer =
-					pending.length === 1 && question
-						? composerAnswer(question, content)
-						: null;
-				if (question && answer) {
-					await chat.respondToApproval(question.id, answer);
+				const { answer, blocking } = composerApprovals(
+					loaded ? approvals : [],
+					content,
+				);
+				if (answer) {
+					await chat.respondToApproval(answer.id, answer.decision);
 					return;
 				}
-				for (const approval of pending) {
+				for (const approval of blocking) {
 					void chat
 						.respondToApproval(approval.id, { type: "cancel" })
 						.catch(() => {});
@@ -443,7 +501,7 @@ export const ChatSessionView = forwardRef<
 					content,
 					promptSteer({
 						runningTurnId: turnId,
-						hasPendingApproval: pending.length > 0,
+						hasPendingApproval: blocking.length > 0,
 						steer: steerByDefault,
 						softDefault: true,
 					}),
@@ -489,10 +547,6 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	const nothingToDraw = textRows.length === 0 && (loaded || !stored.loading);
-	useEffect(() => {
-		if (nothingToDraw) onDrawn?.();
-	}, [nothingToDraw, onDrawn]);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -527,7 +581,15 @@ export const ChatSessionView = forwardRef<
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.hasOlder ? (
+							chat.history !== "loaded" ? (
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
+									retrying={chat.history === "retrying"}
+									onRetry={chat.retryHistory}
+								/>
+							) : chat.hasOlder ? (
 								<Pressable
 									accessibilityRole="button"
 									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
@@ -541,7 +603,8 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
-						onLoad={textRows.length > 0 ? onDrawn : undefined}
+						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
@@ -555,6 +618,41 @@ export const ChatSessionView = forwardRef<
 				onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)}
 				pointerEvents="box-none"
 			>
+				{notice ? <ChatNotice {...notice} /> : null}
+				{!showPlaceholder &&
+					!starting &&
+					(session?.status !== "dead" || recovery.failure) && (
+						<ChatRecovery
+							key={sessionId}
+							chat={chat}
+							cloud={cloud}
+							onNewChat={onNewChat}
+							onChangeModel={
+								configOptions.some(
+									(option) =>
+										option.category === "model" && option.options.length > 1,
+								)
+									? () =>
+											router.push({
+												pathname:
+													"/(authenticated)/workspace/[id]/chat-settings",
+												params: { id: workspaceId, session: sessionId },
+											})
+									: undefined
+							}
+							recovery={recovery}
+							onPickAccount={() =>
+								router.push({
+									pathname: "/(authenticated)/workspace/[id]/switch-account",
+									params: {
+										id: workspaceId,
+										session: sessionId,
+										hitAtMs: String(hitAtMs),
+									},
+								})
+							}
+						/>
+					)}
 				{pullRequestChip || queued.length > 0 ? (
 					<View
 						className="flex-row flex-wrap gap-2"

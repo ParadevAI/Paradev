@@ -3,6 +3,39 @@
 # shellcheck source=../admin.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../admin.sh"
 
+setup_runs_alone() {
+  local workspace="${PARADEV_WORKSPACE_ID:-${SUPERSET_WORKSPACE_ID:-}}"
+  local terminal="${PARADEV_TERMINAL_ID:-${SUPERSET_TERMINAL_ID:-}}"
+  [ -n "$workspace" ] && [ -n "$terminal" ] || return 1
+  command -v paradev >/dev/null && command -v jq >/dev/null || return 1
+
+  # The host appends " && <agent>" or types a wrapper for long commands.
+  # Check before setup output scrolls the launch command off the screen.
+  paradev terminals read --local --workspace "$workspace" --terminal "$terminal" --json 2>/dev/null |
+    jq -se --arg script "$0" '
+      length == 1 and (.[0].text | gsub("[[:space:]]"; "") | contains($script) and (contains("&&") | not))
+    ' >/dev/null 2>&1
+}
+
+close_setup_pane() {
+  local workspace="${PARADEV_WORKSPACE_ID:-${SUPERSET_WORKSPACE_ID:-}}"
+  local terminal="${PARADEV_TERMINAL_ID:-${SUPERSET_TERMINAL_ID:-}}"
+  local shell_pid="$PPID" setup_group
+  read -r setup_group < <(ps -o pgid= -p "$$") || return 0
+  (
+    pane="$(paradev panes list --workspace "$workspace" --json |
+      jq -er --arg terminal "$terminal" '
+        [.tabs[], .sidebar.tabs[]?][] | select(.title == "Workspace Setup")
+        | .panes[] | select(.kind == "terminal" and .terminalId == $terminal and .agent == null)
+        | .id
+      ')" || exit 0
+    read -r shell_group foreground < <(ps -o pgid=,tpgid= -p "$shell_pid") || exit 0
+    if [ "$shell_group" = "$foreground" ] && [ "$shell_group" != "$setup_group" ]; then
+      paradev panes close --workspace "$workspace" --pane "$pane"
+    fi
+  ) </dev/null >/dev/null 2>&1 &
+}
+
 step_load_env() {
   echo "📂 Loading environment variables..."
 

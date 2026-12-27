@@ -23,8 +23,12 @@ import { RoleAccessSelect } from "./components/RoleAccessSelect";
 export function PluginAccessTable() {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
-	const { data: plugins, isPending } =
-		cloudTrpc.plugins.organization.list.useQuery();
+	const {
+		data: plugins,
+		isPending,
+		isError,
+		error,
+	} = cloudTrpc.plugins.organization.list.useQuery();
 
 	const roles: { role: OrganizationRole; label: string }[] = [
 		{ role: "owner", label: t({ message: "Owner" }) },
@@ -77,6 +81,13 @@ export function PluginAccessTable() {
 				<div className="space-y-2">
 					<Skeleton className="h-8 w-full" />
 					<Skeleton className="h-8 w-full" />
+				</div>
+			) : isError && !plugins ? (
+				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-destructive">
+					<Trans>Could not load plugins.</Trans>
+					<p className="mt-1 text-xs text-muted-foreground">
+						{errorMessage(error)}
+					</p>
 				</div>
 			) : !plugins?.length ? (
 				<div className="rounded-md border border-dashed border-border py-10 text-center text-sm text-muted-foreground">

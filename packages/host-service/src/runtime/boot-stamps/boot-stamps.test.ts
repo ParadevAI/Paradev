@@ -45,7 +45,7 @@ describe("recordBootStamp", () => {
 
 describe("startSandboxBoxLogForward", () => {
 	let dir: string;
-	let calls: Array<[string, string, Record<string, unknown>]>;
+	let calls: Array<[string, string, Record<string, unknown>, number?]>;
 
 	beforeEach(() => {
 		dir = mkdtempSync(join(tmpdir(), "box-logs-"));
@@ -69,13 +69,13 @@ describe("startSandboxBoxLogForward", () => {
 				tick = run;
 				return () => {};
 			},
-			send: (level, message, attributes = {}) =>
-				void calls.push([level, message, attributes]),
+			send: (level, message, attributes = {}, at) =>
+				void calls.push([level, message, attributes, at]),
 		});
 		return tick;
 	}
 
-	it("sends each line our scripts wrote once: a stamp as boot.phase, a memguard or desktop line as it is", () => {
+	it("sends each line our scripts wrote once, at the time it was written: a stamp as boot.phase, a memguard or desktop line without its time", () => {
 		appendFileSync(
 			join(dir, "boot.log"),
 			["1789000050000 boot.start pid=2 bundle=bbbb", ""].join("\n"),
@@ -101,12 +101,19 @@ describe("startSandboxBoxLogForward", () => {
 					"boot.ms": 0,
 					"boot.detail": "pid=2 bundle=bbbb",
 				},
+				1789000050000,
 			],
-			["info", "1789000050400 desktop ready", { "log.source": "desktop" }],
+			["info", "desktop ready", { "log.source": "desktop" }, 1789000050400],
 			[
 				"info",
-				"1789000050300 memguard reap pid=7 bun rss=900MB adj=500 available=10MB",
-				{ "log.source": "memguard" },
+				"memguard reap pid=7 bun rss=900MB adj=500 available=10MB",
+				{
+					"log.source": "memguard",
+					"memguard.process": "bun",
+					"memguard.rss_mb": 900,
+					"memguard.available_mb": 10,
+				},
+				1789000050300,
 			],
 		]);
 	});
@@ -158,9 +165,7 @@ describe("startSandboxBoxLogForward", () => {
 		tick();
 		appendFileSync(join(dir, "memguard.log"), "1789000000100 memguard start\n");
 		tick();
-		expect(calls.map(([, message]) => message)).toEqual([
-			"1789000000100 memguard start",
-		]);
+		expect(calls.map(([, message]) => message)).toEqual(["memguard start"]);
 	});
 
 	it("does not send memguard's rank lines", () => {
@@ -174,7 +179,7 @@ describe("startSandboxBoxLogForward", () => {
 		);
 		start()();
 		expect(calls.map(([, message]) => message)).toEqual([
-			"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
+			"memguard pressure available=90MB floor=100MB nothing to reap",
 		]);
 	});
 

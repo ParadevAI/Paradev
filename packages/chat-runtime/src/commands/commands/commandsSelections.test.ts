@@ -191,7 +191,7 @@ function selectionRuntime() {
 }
 
 describe("chat selections", () => {
-	test("a new chat starts on what was last picked for its agent, and an explicit pick still wins", async () => {
+	test("a new chat starts in the mode last picked for its agent, and takes no model or effort from another chat", async () => {
 		const { runtime, starts, create, pick } = selectionRuntime();
 		await pick(create(FAKE_HARNESS).sessionId);
 
@@ -200,12 +200,8 @@ describe("chat selections", () => {
 		create(OTHER_HARNESS);
 
 		expect(starts.slice(1)).toEqual([
-			{
-				modelId: "deepseek-v4.1-flash",
-				effortId: "high",
-				modeId: "acceptEdits",
-			},
-			{ modelId: "default", effortId: "high", modeId: "acceptEdits" },
+			{ modeId: "acceptEdits" },
+			{ modelId: "default", modeId: "acceptEdits" },
 			{},
 		]);
 		await runtime.dispose();
@@ -231,20 +227,17 @@ describe("chat selections", () => {
 		await runtime.dispose();
 	});
 
-	test("a chat nobody opened takes the remembered model and effort, but not the mode", async () => {
+	test("a chat nobody opened takes nothing another chat picked", async () => {
 		const { runtime, starts, create, pick } = selectionRuntime();
 		await pick(create(FAKE_HARNESS).sessionId);
 
 		create(FAKE_HARNESS, { headless: true });
 
-		expect(starts[1]).toEqual({
-			modelId: "deepseek-v4.1-flash",
-			effortId: "high",
-		});
+		expect(starts[1]).toEqual({});
 		await runtime.dispose();
 	});
 
-	test("picks a chat is opened with are remembered once the agent takes them, when the client says they are the user's own", async () => {
+	test("the mode a chat is opened with is remembered once the agent takes it, when the client says it is the user's own", async () => {
 		const { runtime, starts, create, settled } = selectionRuntime();
 
 		create(OTHER_HARNESS, {
@@ -262,10 +255,7 @@ describe("chat selections", () => {
 		await settled();
 		create(OTHER_HARNESS);
 
-		expect(starts[4]).toEqual({
-			modelId: "deepseek-v4.1-flash",
-			modeId: "acceptEdits",
-		});
+		expect(starts[4]).toEqual({ modeId: "acceptEdits" });
 		await runtime.dispose();
 	});
 
@@ -318,11 +308,11 @@ describe("chat selections", () => {
 		const source = create(OTHER_HARNESS);
 		await idle(source.sessionId);
 		hold(true);
-		for (const value of ["deepseek-v4.1-flash", "default"]) {
+		for (const value of ["on", "off"]) {
 			void runtime.commands.setConfigOption({
 				commandId: randomUUID(),
 				sessionId: source.sessionId,
-				configId: "model",
+				configId: "fast",
 				value,
 			});
 		}
@@ -334,7 +324,7 @@ describe("chat selections", () => {
 
 		create(OTHER_HARNESS);
 
-		expect(starts[1]).toEqual({ modelId: "default" });
+		expect(starts[1]).toEqual({ fast: "off" });
 		await runtime.dispose();
 	});
 

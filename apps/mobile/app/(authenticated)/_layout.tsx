@@ -169,6 +169,15 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Organization" }))}
 				/>
 				<Stack.Screen
+					name="settings/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.6, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="settings/hosts"
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
@@ -246,15 +255,6 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
-					name="workspace/[id]/sessions"
-					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
-						sheetGrabberVisible: true,
-						...sheetHeaderOptions,
-						title: t({ message: "Sessions" }),
-					})}
-				/>
-				<Stack.Screen
 					name="workspace/[id]/new-session"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.75]),
@@ -266,9 +266,34 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/queued"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-settings"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-permissions"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.4]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 					})}

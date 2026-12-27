@@ -8,12 +8,12 @@ import {
 import { CgLaptop } from "react-icons/cg";
 import { HiCheck } from "react-icons/hi2";
 import { LuGitFork } from "react-icons/lu";
+import { useNewWorkspacePage } from "renderer/hooks/useNewWorkspacePage";
 import {
 	FORM_PICKER_MENU_CLASS,
 	FormPickerTrigger,
 } from "renderer/routes/_authenticated/components/FormPickerTrigger";
 import type { WorkspaceCheckout } from "renderer/stores/new-workspace-draft";
-import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { PickerChevron } from "../../../components/PickerChevron";
 
 interface CheckoutPickerPillProps {
@@ -34,7 +34,7 @@ export function CheckoutPickerPill({
 	disabled = false,
 }: CheckoutPickerPillProps) {
 	const { t } = useLingui();
-	const isNewPage = useNewWorkspacePageEnabled();
+	const isNewPage = useNewWorkspacePage();
 	const label =
 		checkout === "local" ? t({ message: "Local" }) : t({ message: "Worktree" });
 	const Icon = checkout === "local" ? CgLaptop : LuGitFork;

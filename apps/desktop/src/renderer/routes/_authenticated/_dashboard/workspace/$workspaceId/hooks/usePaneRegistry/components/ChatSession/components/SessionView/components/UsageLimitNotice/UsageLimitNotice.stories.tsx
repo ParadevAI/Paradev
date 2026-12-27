@@ -68,6 +68,10 @@ const meta = {
 					[...HOST_USAGE_QUOTA_QUERY_KEY, null],
 					parameters.accounts ?? [],
 				);
+				queryClient.setQueryData(["host-agent-router", "accounts", null], {
+					accounts: parameters.routerAccounts ?? [],
+					localDefaultAgents: ["claude"],
+				});
 				return queryClient;
 			});
 			return (
@@ -172,16 +176,18 @@ export const UnknownWindow: Story = {
 export const AccountMenu: Story = {
 	parameters: { accounts: ACCOUNTS },
 	args: {
-		agent: "claude",
-		hostUrl: null,
-		sessionAccount: {
+		accountSwitch: {
 			agent: "claude",
-			selection: null,
-			credentialKind: "subscription",
-			identity: "work",
-			email: "work@example.com",
+			hostUrl: null,
+			sessionAccount: {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "work",
+				email: "work@example.com",
+			},
+			onSwitch: fn(async () => {}),
 		},
-		onSwitchAccount: fn(async () => {}),
 	},
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
@@ -201,23 +207,102 @@ export const AccountMenu: Story = {
 	},
 };
 
+/** Router accounts are offered next to the logins on this machine. */
+export const AccountMenuWithRouterAccounts: Story = {
+	...AccountMenu,
+	parameters: {
+		accounts: ACCOUNTS,
+		routerAccounts: [
+			{
+				id: "personal",
+				agent: "claude",
+				kind: "subscription",
+				provider: "anthropic",
+				label: "personal",
+				email: null,
+				plan: null,
+				hint: "…QAAA",
+				isDefault: true,
+				priority: 1,
+				status: "ok",
+				statusDetail: null,
+				quota: [
+					{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+				],
+				quotaAt: null,
+				expiresAt: null,
+				lastUsedAt: null,
+				createdAt: "2026-11-01T00:00:00.000Z",
+			},
+			{
+				id: "cloud",
+				agent: "claude",
+				kind: "subscription",
+				provider: "anthropic",
+				label: "cloud",
+				email: null,
+				plan: null,
+				hint: "…BAAA",
+				isDefault: false,
+				priority: 2,
+				status: "limit_reached",
+				statusDetail: null,
+				quota: [
+					{
+						id: "seven_day",
+						label: "Weekly",
+						usedPercent: 101,
+						resetsAt: null,
+					},
+				],
+				quotaAt: null,
+				expiresAt: null,
+				lastUsedAt: null,
+				createdAt: "2026-11-02T00:00:00.000Z",
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Switch account" })),
+			}),
+		);
+		const menu = within(document.body);
+		const routerRow = await menu.findByRole("menuitem", {
+			name: /^personal(?!@)/,
+		});
+		await waitFor(() => expect(routerRow).toBeVisible());
+		await expect(routerRow).not.toHaveAttribute("aria-disabled");
+		await expect(routerRow).not.toHaveTextContent("…QAAA");
+		const fullRow = menu.getByRole("menuitem", { name: /^cloud/ });
+		await expect(fullRow).toHaveTextContent("100%");
+		await expect(fullRow).not.toHaveTextContent("101%");
+		await expect(
+			menu.getByRole("menuitem", { name: /work@example.com/ }),
+		).toHaveAttribute("aria-disabled", "true");
+	},
+};
+
 export const AccountMenuNoAccounts: Story = {
-	args: { agent: "codex", hostUrl: null },
+	args: { accountSwitch: { agent: "codex", hostUrl: null } },
 };
 
 export const LongEmailAndModel: Story = {
 	parameters: { accounts: ACCOUNTS },
 	args: {
-		agent: "claude",
-		hostUrl: null,
 		modelLabel:
 			"claude-sonnet-5-5-20261201-extended-context-preview-with-a-long-identifier",
-		sessionAccount: {
+		accountSwitch: {
 			agent: "claude",
-			selection: null,
-			credentialKind: "subscription",
-			identity: "work",
-			email: LONG_EMAIL,
+			hostUrl: null,
+			sessionAccount: {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "work",
+				email: LONG_EMAIL,
+			},
 		},
 	},
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),

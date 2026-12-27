@@ -14,7 +14,7 @@ import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
-	type ChatScript,
+	ChatScript,
 	emptyChat,
 	STORY_WORKSPACE_ID,
 	shortChat,
@@ -32,6 +32,7 @@ type LinkedChat = {
 	chat: ChatScript | null;
 	title?: string | null;
 	host?: HostState;
+	harness?: string;
 };
 
 const hostRequests = fn();
@@ -40,7 +41,11 @@ const hostRequests = fn();
  * The host answers `getSession` and `getItems` from the story's chat, as
  * plain tRPC batch JSON. Every other request goes to the real fetch.
  */
-function answerHost({ chat, title = "Settings page dark mode" }: LinkedChat) {
+function answerHost({
+	chat,
+	harness,
+	title = "Settings page dark mode",
+}: LinkedChat) {
 	const realFetch = window.fetch;
 	const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(
@@ -53,11 +58,17 @@ function answerHost({ chat, title = "Settings page dark mode" }: LinkedChat) {
 			if (procedure === "getSession")
 				return {
 					session: chat
-						? { sessionId: SESSION_ID, scopeId: STORY_WORKSPACE_ID, title }
+						? {
+								sessionId: SESSION_ID,
+								scopeId: STORY_WORKSPACE_ID,
+								title,
+								harness: harness ?? "claude-acp",
+								status: "idle",
+							}
 						: null,
 				};
 			if (procedure === "getItems")
-				return { ok: true, envelopes: chat?.envelopes() ?? [] };
+				return { ok: true, envelopes: chat?.envelopes().slice(-60) ?? [] };
 			throw new Error(`No story answer for ${procedure}`);
 		});
 		return new Response(
@@ -92,17 +103,20 @@ function StoryHost({
 		});
 		return client;
 	});
+	const rows =
+		state === "ready"
+			? [
+					{
+						id: STORY_WORKSPACE_ID,
+						hostId: MACHINE_ID,
+						organizationId: "story-organization",
+					},
+				]
+			: [];
 	const workspaces = {
-		workspaces:
-			state === "ready"
-				? [
-						{
-							id: STORY_WORKSPACE_ID,
-							hostId: MACHINE_ID,
-							organizationId: "story-organization",
-						},
-					]
-				: [],
+		workspaces: rows,
+		archivedWorkspaces: [],
+		findWorkspace: (id: string) => rows.find((row) => row.id === id),
 		isReady: state !== "loading",
 		hostsSettled: state !== "loading",
 		cache: {},
@@ -175,6 +189,24 @@ export const Ready: Story = {
 		await waitFor(() => expect(title).toBeVisible());
 		await expect(hostRequests).toHaveBeenCalledWith(["getSession"]);
 		await expect(hostRequests).toHaveBeenCalledWith(["getItems"]);
+	},
+};
+
+const paged = new ChatScript();
+for (let i = 0; i < 31; i++) {
+	paged.turn();
+	paged.user("Check the page");
+	paged.agent('::browser-complete{title="Browser status"}\nPage checked.');
+}
+
+export const PagedReply: Story = {
+	parameters: { linkedChat: { chat: paged, harness: "codex-acp" } },
+	play: async ({ canvasElement }) => {
+		const body = await hoverLink(canvasElement);
+		const list = await body.findByRole("list");
+		await waitFor(() => expect(list).toBeVisible());
+		expect(list).toHaveTextContent("Page checked.");
+		expect(list).not.toHaveTextContent("::browser-complete");
 	},
 };
 

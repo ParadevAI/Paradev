@@ -1,6 +1,6 @@
 ---
 name: plugins
-description: Install Paradev (formerly Superset) plugins, connect the accounts they need, and call their MCP tools through the credential proxy. Use when the user wants a plugin installed, removed, enabled, or connected, asks what tools a plugin exposes, wants to call one, adds a marketplace, or asks why a plugin's tools are not available.
+description: Manage Paradev (formerly Superset) plugins and marketplaces. Use when installing, enabling, removing, or connecting plugins, or checking why their tools are unavailable.
 argument-hint: what you want to install, connect, or call
 allowed-tools: Bash(superset plugins:*) Bash(paradev plugins:*) Bash(superset mcp:*) Bash(paradev mcp:*) Bash(superset skills:*) Bash(paradev skills:*)
 ---
@@ -49,42 +49,30 @@ echo '{"api_key":"..."}' | paradev plugins connect sentry --inputs -
 ```
 
 Prefer stdin for a real credential: an argument is visible in `ps` and in shell history.
-OAuth cannot finish headlessly: hand the URL to the user, then confirm with
-`paradev plugins list`.
-
-If a plugin offers more than one method, the command says so and lists them. Ask the user
-which they want rather than picking.
+Let the user choose among connection methods. For OAuth, give them the URL.
+Check the account with `paradev plugins list`. A connected status alone cannot
+confirm a new scope. Verify the grant on the same account or report it as unverified.
 
 ## 4. Call its tools
 
-Address a plugin by name, from the `PLUGIN` column of `paradev plugins list`. A connection id
-is not accepted: credentials live on the connector a plugin names, and one connector can back
-several plugins, so an id no longer says which plugin was meant.
-
-Arguments are the last positional, not an option, and `-` reads them from stdin.
+Use the `PLUGIN` name from `paradev plugins list`. A connection ID can refer
+to several plugins. List tools and check the current schema before calling.
 
 ```bash
 paradev mcp tools --plugin linear
+paradev mcp tools list_issues --plugin linear
 paradev mcp call-tool list_issues --plugin linear
-paradev mcp call-tool create_issue --plugin linear '{"team":"ENG","title":"Export 500s"}'
-echo '{"team":"ENG","title":"..."}' | paradev mcp call-tool create_issue --plugin linear -
 ```
 
-List the tools before calling one. Names and argument schemas come from the plugin's server,
-not from anything in this repo, and they change between versions. The `integrations` skill
-covers this end in full: reading a tool's arguments, choosing an account, parsing the
-result.
-
-The call goes out from Paradev's API, which attaches the credential. That is why this
-works with no token on the machine, and why a network-restricted sandbox can still reach a
-plugin's tools.
+Pass JSON as the last argument or use `-` for stdin. See the `integrations`
+skill for account selection, arguments, and results.
 
 ### Reading a failure
 
 | What you see | What it means |
 | --- | --- |
 | `needs connection` in `plugins list` | Installed, not authorized. Run `plugins connect`. |
-| 401/403 from a tool call | The stored credential was revoked or expired. Reconnect. |
+| Tool authorization error (401/403) | Offer to reconnect for invalid, revoked, or expired credentials or when the tool asks to reconnect for a new OAuth scope. Otherwise check account access. |
 | `is not installed` | Installed on the account but not resolvable here; run `plugins install --update`. |
 | More than one marketplace named | Two installs share the name. Re-run with `name@marketplace`. |
 

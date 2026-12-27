@@ -12,7 +12,7 @@ export const sessionsSend = defineOperation({
 	cli: ["sessions", "send"],
 	title: "Send to chat session",
 	description:
-		"Send a follow-up prompt to a chat session, resuming it first if it is stopped. The prompt is queued when the agent is mid-turn (`queued: true`). Returns the prompt's `itemId` and the `sessionId` it went to, which differs from the one passed when a stopped session resumed into a new one. Read the reply with sessions_read. Omit hostId for a cloud workspace.",
+		"Send a follow-up prompt to a chat session, resuming it first if it is stopped. When the agent is mid-turn, `mode` `queue` (the default) holds the prompt until the turn ends (`queued: true`), and `steer` sends it at the running turn (`steered: true`): an agent that supports steering takes it into the turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a steering agent declines waits in the queue. Returns the prompt's `itemId` and the `sessionId` it went to, which differs from the one passed when a stopped session resumed into a new one. Read the reply with sessions_read. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
@@ -22,6 +22,12 @@ export const sessionsSend = defineOperation({
 		...workspaceSessionInput,
 		sessionId: sessionIdInput,
 		prompt: z.string().describe("Prompt to send to the chat session."),
+		mode: z
+			.enum(["queue", "steer"])
+			.optional()
+			.describe(
+				"What to do when the agent is mid-turn: `queue` (default) waits for the turn to end, `steer` delivers the prompt now.",
+			),
 	}),
 	async run(input, ctx) {
 		if (!input.prompt.trim()) {
@@ -42,6 +48,7 @@ export const sessionsSend = defineOperation({
 				workspaceId: input.workspaceId,
 				sessionId: resumed.sessionId,
 				prompt: input.prompt,
+				...(input.mode ? { mode: input.mode } : {}),
 			}),
 		);
 		return { ...result, sessionId: resumed.sessionId };
@@ -51,6 +58,8 @@ export const sessionsSend = defineOperation({
 			output.sessionId === input.sessionId
 				? ""
 				: ` (resumed ${input.sessionId} as ${output.sessionId})`;
+		if (output.steered)
+			return `Steered session ${output.sessionId} with prompt ${output.itemId}${resumedNote}`;
 		return output.queued
 			? `Queued prompt ${output.itemId} for session ${output.sessionId}${resumedNote}`
 			: `Sent prompt ${output.itemId} to session ${output.sessionId}${resumedNote}`;

@@ -367,6 +367,12 @@
 					"enum": ["small", "medium", "large", "xlarge", "2xlarge"]
 				},
 				{
+					"name": "model",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "name",
 					"aliases": [],
 					"type": "string",
@@ -594,6 +600,12 @@
 					"required": false
 				},
 				{
+					"name": "clear-model",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "clear-tags",
 					"aliases": [],
 					"type": "boolean",
@@ -653,6 +665,12 @@
 					"type": "string",
 					"required": false,
 					"enum": ["small", "medium", "large", "xlarge", "2xlarge"]
+				},
+				{
+					"name": "model",
+					"aliases": [],
+					"type": "string",
+					"required": false
 				},
 				{
 					"name": "name",
@@ -3707,6 +3725,13 @@
 					"required": false
 				},
 				{
+					"name": "mode",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["queue", "steer"]
+				},
+				{
 					"name": "prompt",
 					"aliases": [],
 					"type": "string",
@@ -4594,7 +4619,6 @@
 		},
 		"workspaces archive": {
 			"runnable": true,
-			"aliases": ["delete"],
 			"options": [
 				{
 					"name": "host",
@@ -4746,6 +4770,36 @@
 			],
 			"args": []
 		},
+		"workspaces delete": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "delete-branch",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "ids",
+					"required": true,
+					"variadic": true
+				}
+			]
+		},
 		"workspaces description": {
 			"runnable": false,
 			"options": [],
@@ -4801,10 +4855,23 @@
 			"runnable": true,
 			"options": [
 				{
+					"name": "archived",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "host",
 					"aliases": [],
 					"type": "string",
 					"required": false
+				},
+				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"int": true
 				},
 				{
 					"name": "local",
@@ -4974,7 +5041,20 @@
 		"workspaces unarchive": {
 			"runnable": true,
 			"aliases": ["restore"],
-			"options": [],
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
 			"args": [
 				{
 					"name": "id",

@@ -430,6 +430,22 @@ describe("stored chats of a sleeping cloud workspace", () => {
 		).toBeNull();
 	});
 
+	test("another person's newer chat in the same workspace is not the newest", async () => {
+		const mine = newSession();
+		await push(mine, [{ seq: 1, event: agentMessage("m1", "mine") }], {
+			workspaceId: MY_CLOUD,
+		});
+		const theirs = newSession();
+		await push(theirs, [{ seq: 1, event: agentMessage("t1", "theirs") }], {
+			workspaceId: MY_CLOUD,
+			as: callerFor(OTHER_USER),
+			harnessSessionId: "harness-theirs",
+		});
+
+		const newest = await owner.newestOfWorkspace({ workspaceId: MY_CLOUD });
+		expect(newest?.chatSessionId).toBe(mine);
+	});
+
 	test("a long stored chat pages from its newest events, each with its turn", async () => {
 		const chat = newSession();
 		await push(

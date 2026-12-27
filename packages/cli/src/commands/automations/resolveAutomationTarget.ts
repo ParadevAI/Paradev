@@ -28,6 +28,7 @@ export async function resolveAutomationTarget(args: {
 	// every mode, including session mode, which needs no other cloud data.
 	const hosts = await args.api.host.list.query({
 		organizationId: args.organizationId,
+		presence: false,
 	});
 	if (!hosts.some((host) => host.id === targetHostId)) {
 		throw new CLIError(

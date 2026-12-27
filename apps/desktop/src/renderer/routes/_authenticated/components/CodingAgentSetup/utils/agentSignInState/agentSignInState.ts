@@ -1,7 +1,10 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
-import { routedRouterAccount } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
-import type { CodingAgentId } from "../../constants";
+import {
+	agentAccountName,
+	routedRouterAccount,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
+import { CODING_AGENT_NAMES, type CodingAgentId } from "../../constants";
 
 export interface AgentSignInState {
 	/** Null while the host has not answered. */
@@ -59,7 +62,7 @@ export function agentSignInState(
 	if (routed) {
 		return {
 			signedIn: true,
-			account: routed.email ?? `${routed.label ?? ""} ${routed.hint}`.trim(),
+			account: agentAccountName(routed) ?? CODING_AGENT_NAMES[agent],
 			viaRouter: true,
 		};
 	}

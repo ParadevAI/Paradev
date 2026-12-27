@@ -1,9 +1,11 @@
-import type { SessionSnapshot } from "@superset/chat/core";
+import type { StoredChat } from "@superset/chat/core";
 import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { electronQueryClient } from "renderer/providers/ElectronTRPCProvider";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import {
+	loadOlderStoredChat,
 	loadStoredChatSnapshot,
 	storedChatSnapshotKey,
 } from "../../../../../../../../utils/loadStoredChatSnapshot";
@@ -13,9 +15,10 @@ import {
  * while the box wakes instead of an empty transcript. Null for a computer's
  * chat: the API keeps only a cloud box's.
  */
-export function useStoredChatSnapshot(
-	sessionId: string | null,
-): SessionSnapshot | null | undefined {
+export function useStoredChatSnapshot(sessionId: string | null): {
+	stored: StoredChat | null | undefined;
+	loadOlder: () => Promise<boolean>;
+} {
 	const { workspace } = useWorkspace();
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const isCloud = cloudWorkspaces.some((row) => row.id === workspace.id);
@@ -23,7 +26,8 @@ export function useStoredChatSnapshot(
 	const query = useQuery(
 		{
 			queryKey: storedChatSnapshotKey(sessionId),
-			queryFn: () => loadStoredChatSnapshot(sessionId as string),
+			queryFn: () =>
+				loadStoredChatSnapshot(electronQueryClient, sessionId as string),
 			enabled: isCloud && sessionId !== null,
 			staleTime: 60_000,
 			// A box that syncs pushes a running chat as it goes, so its copy can be behind within the minute.
@@ -32,6 +36,12 @@ export function useStoredChatSnapshot(
 		},
 		electronQueryClient,
 	);
-	if (query.isPending && query.fetchStatus === "fetching") return undefined;
-	return query.data ?? null;
+	const loadOlder = useCallback(
+		async () =>
+			sessionId !== null && loadOlderStoredChat(electronQueryClient, sessionId),
+		[sessionId],
+	);
+	if (query.isPending && query.fetchStatus === "fetching")
+		return { stored: undefined, loadOlder };
+	return { stored: query.data ?? null, loadOlder };
 }

@@ -1,6 +1,6 @@
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
-import { BROWSER_ZOOM } from "shared/constants";
+import { BROWSER_BACKGROUND_SIZE, BROWSER_ZOOM } from "shared/constants";
 import type { BrowserLoadError } from "shared/tabs-types";
 import { sanitizeUrl } from "./sanitizeUrl";
 import { isPaneCovered } from "./utils/paneCover";
@@ -107,7 +107,6 @@ const EMPTY_STATE: BrowserRuntimeState = Object.freeze({
 });
 
 const ROOT_CONTAINER_ID = "browser-runtime-root";
-const BACKGROUND_SIZE = { width: 1280, height: 720 };
 const SNAPSHOT_TIMEOUT_MS = 200;
 const SNAPSHOT_REFRESH_MS = 400;
 const UNCOVER_DELAY_MS = 80;
@@ -367,7 +366,7 @@ export class BrowserRuntimeRegistryImpl {
 				: shown || this.agentActivePaneIds.has(paneId)
 					? "parked"
 					: "hidden";
-		const size = entry.placeholder ? entry.box : BACKGROUND_SIZE;
+		const size = entry.placeholder ? entry.box : BROWSER_BACKGROUND_SIZE;
 		const rect = {
 			x: entry.box.left,
 			y: entry.box.top,
@@ -665,6 +664,7 @@ export class BrowserRuntimeRegistryImpl {
 		// Click-through by default; whatever is portalled in opts back into
 		// pointer events itself.
 		const overlay = layer(document.createElement("div"));
+		overlay.dataset.paneKind = "browser";
 		overlay.style.zIndex = "1";
 
 		const entry: RegistryEntry = {
@@ -678,7 +678,7 @@ export class BrowserRuntimeRegistryImpl {
 			stillShown: false,
 			still: null,
 			stillToken: 0,
-			box: { top: 0, left: 0, ...BACKGROUND_SIZE },
+			box: { top: 0, left: 0, ...BROWSER_BACKGROUND_SIZE },
 			clipped: false,
 			lastPlacement: "",
 			overlay,

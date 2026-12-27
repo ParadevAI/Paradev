@@ -77,8 +77,13 @@ export class FakeHarness implements HarnessAdapter {
 
 	constructor(private readonly script: FakeHarnessScript) {}
 
-	start(_options: HarnessStartOptions): AsyncIterable<AdapterEvent> {
-		this.enqueue(this.script.start ?? []);
+	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent> {
+		const start = this.script.start ?? [];
+		this.enqueue(
+			options.resume?.quiet
+				? start.filter((event) => event.kind !== "item")
+				: start,
+		);
 		return this.queue.iterable();
 	}
 

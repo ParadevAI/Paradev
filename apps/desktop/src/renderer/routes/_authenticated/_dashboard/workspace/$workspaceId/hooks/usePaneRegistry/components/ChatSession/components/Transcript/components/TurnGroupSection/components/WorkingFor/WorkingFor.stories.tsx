@@ -32,7 +32,34 @@ export const WorkedMinutes: Story = {
 	args: { startedAtMs: STORY_NOW_MS - 3_754_000, completedAtMs: STORY_NOW_MS },
 };
 
-export const NeedsInput: Story = { args: { waiting: true } };
+export const ThinkingBeforeFirstStep: Story = {
+	args: {
+		startedAtMs: STORY_NOW_MS - 66_000,
+		thinkingSinceMs: STORY_NOW_MS - 66_000,
+	},
+};
+
+export const ThinkingBetweenSteps: Story = {
+	args: {
+		startedAtMs: STORY_NOW_MS - 237_000,
+		thinkingSinceMs: STORY_NOW_MS - 117_000,
+	},
+};
+
+export const WaitingForInput: Story = { args: { inputState: "waiting" } };
+
+export const InputRequested: Story = {
+	args: { inputState: "requested" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText("Input requested · Working for 8s"),
+		).toBeVisible();
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Input requested",
+		);
+	},
+};
 
 export const WaitingOnBackground: Story = { args: { background: true } };
 

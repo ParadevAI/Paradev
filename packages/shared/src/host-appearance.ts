@@ -3,7 +3,6 @@ export const HOST_ICON_NAMES = [
 	"monitor",
 	"laptop",
 	"server",
-	"cloud",
 	"cpu",
 	"box",
 	"prefix",

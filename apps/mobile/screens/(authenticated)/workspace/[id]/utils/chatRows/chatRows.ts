@@ -1,4 +1,6 @@
 import {
+	isBlockingApproval,
+	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
 	toolRunKey,
@@ -26,7 +28,12 @@ export type ChatRow =
 	| { kind: "working"; key: string }
 	| { kind: "activity"; key: string; rows: ChatRow[] };
 
-type TurnStatus = "failed" | "interrupted" | "paused" | "limited";
+type TurnStatus =
+	| "failed"
+	| "interrupted"
+	| "paused"
+	| "limited"
+	| "model_unavailable";
 
 /** Hosts released before they knew this wording send a usage limit as `unknown`. */
 function stoppedByUsageLimit(turn: Turn): boolean {
@@ -38,10 +45,20 @@ function stoppedByUsageLimit(turn: Turn): boolean {
 function endedStatus(turn: Turn, status: "failed" | "interrupted"): TurnStatus {
 	if (turn.error?.kind === "host_stopped") return "paused";
 	if (status === "failed" && stoppedByUsageLimit(turn)) return "limited";
+	if (turn.error?.kind === "model_unavailable") return "model_unavailable";
 	return status;
 }
 
-function lastRowIsLive(group: TurnGroup): boolean {
+function suppressWorkingLine(group: TurnGroup): boolean {
+	if (
+		group.entries.some(
+			(row) =>
+				row.kind === "item" &&
+				isPendingApproval(row.item) &&
+				isBlockingApproval(row.item),
+		)
+	)
+		return true;
 	const entry = group.entries.at(-1);
 	if (!entry) return false;
 	if (entry.kind === "tool_run")
@@ -49,8 +66,6 @@ function lastRowIsLive(group: TurnGroup): boolean {
 	const item = entry.item;
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
 	if (item.kind === "reasoning") return item.completedAtMs === undefined;
-	if (item.kind === "approval_request")
-		return (item as { status: string }).status === "pending";
 	return false;
 }
 
@@ -135,7 +150,7 @@ export function chatRows(
 	}
 
 	const last = groups.at(-1);
-	if (last?.turn?.status === "running" && !lastRowIsLive(last)) {
+	if (last?.turn?.status === "running" && !suppressWorkingLine(last)) {
 		rows.push({ kind: "working", key: `working:${last.turnId}` });
 	}
 

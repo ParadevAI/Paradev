@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { OutboxEntry, SessionSnapshot } from "@superset/chat/core";
+import type { OutboxEntry, StoredChat } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { useTimeline } from "@superset/chat/react";
 import { MessageScroller } from "@superset/chat-ui/MessageScroller";
@@ -7,10 +7,8 @@ import { useMemo } from "react";
 import { Transcript } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript";
 import { useChildrenByParent } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/providers/NestedItemsProvider";
-import { isTruncatedStoredChat } from "../../utils/loadStoredChatSnapshot";
 
 const ignore = () => {};
-const noOlder = async () => false;
 
 /**
  * A stored chat drawn by the chat pane's own transcript, laid out as the
@@ -19,13 +17,16 @@ const noOlder = async () => false;
  */
 export function StoredChatTranscript({
 	chatId,
+	onLoadOlder,
 	pending,
-	snapshot,
+	stored,
 }: {
 	chatId: string;
+	onLoadOlder: () => Promise<boolean>;
 	pending: readonly UserContent[][];
-	snapshot: SessionSnapshot;
+	stored: StoredChat;
 }) {
+	const { snapshot } = stored;
 	const outbox = useMemo(
 		() =>
 			pending.map(
@@ -59,7 +60,7 @@ export function StoredChatTranscript({
 			scrollEdgeThreshold={24}
 			scrollPreviousItemPeek={0}
 		>
-			{isTruncatedStoredChat(chatId, snapshot) && (
+			{stored.truncated && (
 				<p className="shrink-0 px-4 py-1.5 text-center text-muted-foreground text-xs">
 					<Trans>
 						This chat is long, so only its latest part is shown. All of it opens
@@ -72,8 +73,8 @@ export function StoredChatTranscript({
 					<Transcript
 						approvals={[]}
 						groups={timeline}
-						hasOlder={false}
-						onLoadOlder={noOlder}
+						hasOlder={stored.hasOlder}
+						onLoadOlder={onLoadOlder}
 						onRequestItemBodies={ignore}
 						onRespond={ignore}
 						outbox={outbox}

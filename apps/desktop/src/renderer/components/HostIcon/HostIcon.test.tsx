@@ -1,11 +1,18 @@
 import { describe, expect, it } from "bun:test";
-import { HOST_ICON_NAMES } from "@superset/shared/host-appearance";
+import {
+	HOST_ICON_NAMES,
+	isHostIconName,
+} from "@superset/shared/host-appearance";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getHostPrefix, HostIcon } from "./HostIcon";
 
 const STRIKE = 'd="M3 3 21 21"';
 
 describe("HostIcon", () => {
+	it("reserves the cloud glyph for cloud workspaces", () => {
+		expect(isHostIconName("cloud")).toBe(false);
+	});
+
 	it("draws every icon in the chosen color and strikes it when offline", () => {
 		for (const icon of HOST_ICON_NAMES) {
 			const online = renderToStaticMarkup(

@@ -1,4 +1,1 @@
-export {
-	splitBulkRemovalTargets,
-	workspaceIdsForSectionMove,
-} from "./bulkWorkspaceActions";
+export { workspaceIdsForSectionMove } from "./bulkWorkspaceActions";

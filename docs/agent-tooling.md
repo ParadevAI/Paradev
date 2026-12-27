@@ -79,8 +79,10 @@ Accounts in Paradev's router come first. They are stored once per person in the 
 When the person has a working router account for an agent, host-service writes the router URL to
 `$SUPERSET_HOME_DIR/state/agent-router-<agent>-<organizationId>` and the wrapper sends that agent's
 calls to the router, which tries the person's accounts in order. This includes an agent config with
-its own key or config dir. If the person makes a local login the default,
-`state/agent-local-default-<agent>` exists and the wrapper skips the router. The local profiles below
+its own key or config dir. The person orders their accounts in Settings → Agents, and
+`$SUPERSET_HOME_DIR/state/account-order` holds that order for every agent. When the first usable
+account of an agent in it is a local login, `state/agent-local-default-<agent>` exists and the
+wrapper skips the router. The local profiles below
 are the fallback when there is no router account. Your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`
 always wins. Claude Code shows a notice that claude.ai connectors are off while it uses an API key
 helper.
@@ -192,7 +194,10 @@ returns the live chat session ID. A stopped chat starts again under the same ID;
 only when its agent config is gone or another chat already runs the conversation. `sessions import
 --native-session` accepts the latter, with `--agent`, and adopts that conversation into a new chat.
 `sessions create` always starts a new chat. `sessions send` resumes a stopped chat first and returns
-the session ID the prompt went to. `sessions list` lists Paradev-saved sessions for the workspace;
+the session ID the prompt went to. While the agent is mid-turn the prompt is queued until the turn
+ends; `--mode steer` sends it at the running turn: an agent that supports steering takes it into the
+turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a
+steering agent declines waits in the queue. `sessions list` lists Paradev-saved sessions for the workspace;
 native provider discovery remains available in the chat header's history menu.
 
 `sessions create`, `import` and `resume` also open the chat in a background tab of the host's

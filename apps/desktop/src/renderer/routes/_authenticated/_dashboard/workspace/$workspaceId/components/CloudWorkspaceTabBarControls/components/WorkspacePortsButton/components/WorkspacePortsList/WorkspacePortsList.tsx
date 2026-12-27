@@ -7,9 +7,14 @@ import { WorkspaceStaleForwardRow } from "../WorkspaceStaleForwardRow";
 interface WorkspacePortsListProps {
 	ports: DashboardSidebarPort[];
 	stale: PortForward[];
+	onNavigate: () => void;
 }
 
-export function WorkspacePortsList({ ports, stale }: WorkspacePortsListProps) {
+export function WorkspacePortsList({
+	ports,
+	stale,
+	onNavigate,
+}: WorkspacePortsListProps) {
 	if (ports.length === 0 && stale.length === 0) {
 		return (
 			<p className="px-3 py-3 text-[11px] text-muted-foreground">
@@ -23,10 +28,18 @@ export function WorkspacePortsList({ ports, stale }: WorkspacePortsListProps) {
 	return (
 		<div className="max-h-80 overflow-y-auto p-1">
 			{ports.map((port) => (
-				<WorkspacePortRow key={`${port.terminalId}:${port.port}`} port={port} />
+				<WorkspacePortRow
+					key={`${port.terminalId}:${port.port}`}
+					port={port}
+					onNavigate={onNavigate}
+				/>
 			))}
 			{stale.map((forward) => (
-				<WorkspaceStaleForwardRow key={forward.id} forward={forward} />
+				<WorkspaceStaleForwardRow
+					key={forward.id}
+					forward={forward}
+					onNavigate={onNavigate}
+				/>
 			))}
 		</div>
 	);

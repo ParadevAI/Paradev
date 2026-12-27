@@ -21,7 +21,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { useCloudWorkspaceItems } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -53,8 +52,8 @@ import {
 	HomeListItemView,
 } from "./components/HomeListItemView";
 import { HostOfflineView } from "./components/HostOfflineView";
+import { MarkdownWarmup } from "./components/MarkdownWarmup";
 import { NewChatWidget } from "./components/NewChatWidget";
-import { targetKeyFor } from "./components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OrganizationHeaderButton } from "./components/OrganizationHeaderButton";
 import { ScopeBar } from "./components/ScopeBar";
@@ -75,9 +74,10 @@ import {
 	useWorkspacesFilterStore,
 } from "./stores/workspacesFilterStore";
 import type { HomeListItem } from "./types";
+import { CLOUD_PLACE_ID } from "./utils/buildCloudSection";
 import { buildHomeList, type HomeListLabels } from "./utils/buildHomeList";
-import { CLOUD_PLACE_ID } from "./utils/buildPlacesList";
 import { homeListItemKey } from "./utils/homeListItemKey";
+import { ALL_PLACES_ID } from "./utils/mergeProjectSections";
 import { PINNED_PLACE_ID } from "./utils/pinnedSection";
 import { type GridRow, gridRowKey, toGridRows } from "./utils/toGridRows";
 
@@ -130,9 +130,7 @@ export function HomeScreen() {
 	const sideInset = useMemo(() => listSideInset(listInset), [listInset]);
 	const queryClient = useQueryClient();
 	useAppReviewPrompt();
-	const setTargetKey = useNewSessionPreferencesStore(
-		(state) => state.setTargetKey,
-	);
+	const setProject = useNewSessionPreferencesStore((state) => state.setProject);
 	const requestComposerFocus = useComposerFocusStore(
 		(state) => state.requestFocus,
 	);
@@ -163,6 +161,7 @@ export function HomeScreen() {
 		cache,
 	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
 	const {
+		rows: activeCloud,
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
@@ -171,7 +170,6 @@ export function HomeScreen() {
 	const showArchived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud, isReady: archivedReady } =
 		useArchivedCloudWorkspaces({ enabled: showArchived });
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -248,6 +246,7 @@ export function HomeScreen() {
 			...orgHosts.map((host) => host.machineId),
 			CLOUD_PLACE_ID,
 			PINNED_PLACE_ID,
+			ALL_PLACES_ID,
 		]);
 	}, [collapseHydrated, hostsQuery.isSuccess, orgHosts, prunePlaces]);
 
@@ -283,13 +282,9 @@ export function HomeScreen() {
 	const labels = useMemo<HomeListLabels>(
 		() => ({
 			noProject: t({ message: "No project" }),
-			cloud: t({ message: "Cloud" }),
 			pinned: t({ message: "Pinned" }),
-			hostFailed: t({ message: "Could not reach the workspace host" }),
-			hostEmpty: t({ message: "No workspaces on this host yet" }),
-			nothingSaved: t({ message: "No saved workspaces" }),
-			cloudNoMatch: t({ message: "No cloud workspaces match these filters" }),
-			cloudEmpty: t({ message: "No cloud workspaces yet" }),
+			empty: t({ message: "No workspaces yet" }),
+			failed: t({ message: "Could not reach the workspace host" }),
 		}),
 		[t],
 	);
@@ -310,7 +305,6 @@ export function HomeScreen() {
 				})),
 				cloudRows: cloudListRows,
 				cloudRepos,
-				cloudHasRows: activeCloud.length > 0,
 				cloudInPlaces: cloudInMulti,
 				archived: showArchived,
 				sort,
@@ -330,7 +324,6 @@ export function HomeScreen() {
 			tagSettingsByHost,
 			cloudListRows,
 			cloudRepos,
-			activeCloud.length,
 			cloudInMulti,
 			showArchived,
 			sort,
@@ -345,8 +338,17 @@ export function HomeScreen() {
 	const { items: listItems, showOfflinePlaceholder, cloudPending } = homeList;
 
 	const composerWorkspaces = useMemo(
-		() => [...workspaces, ...cloudItems],
-		[workspaces, cloudItems],
+		() => [
+			...workspaces,
+			...cloudItems.map((item) => ({
+				...item,
+				projectId:
+					(cloudRepos.status === "success"
+						? cloudRepos.byWorkspace.get(item.id)?.fullName.toLowerCase()
+						: undefined) ?? item.projectId,
+			})),
+		],
+		[workspaces, cloudItems, cloudRepos],
 	);
 	const projectsById = useMemo(
 		() => new Map(projects.map((project) => [project.id, project])),
@@ -374,9 +376,10 @@ export function HomeScreen() {
 	});
 
 	const refreshHostData = useCallback(() => {
-		void queryClient.invalidateQueries({
-			queryKey: ["host-service", "workspaces", "list"],
-		});
+		void queryClient.invalidateQueries(
+			{ queryKey: ["host-service", "workspaces", "list"] },
+			{ cancelRefetch: false },
+		);
 		void queryClient.invalidateQueries({
 			queryKey: ["host-terminals", "list"],
 		});
@@ -422,7 +425,7 @@ export function HomeScreen() {
 			onTogglePlace: togglePlace,
 			onToggleSection: toggleProject,
 			onNewWorkspace: (projectId, machineId) => {
-				setTargetKey(targetKeyFor(projectId, machineId));
+				setProject(machineId, projectId);
 				requestComposerFocus();
 			},
 		}),
@@ -441,7 +444,7 @@ export function HomeScreen() {
 			refreshPresence,
 			togglePlace,
 			toggleProject,
-			setTargetKey,
+			setProject,
 			requestComposerFocus,
 		],
 	);
@@ -516,6 +519,7 @@ export function HomeScreen() {
 
 	return (
 		<>
+			<MarkdownWarmup />
 			<ForwardSwipe
 				enabled={lastWorkspaceId !== null}
 				onSwipeBegin={() => {
@@ -660,9 +664,7 @@ export function HomeScreen() {
 														message: "No cloud workspaces yet",
 													})
 												: selectedHostEmptyState === "failed"
-													? t({
-															message: "Could not reach the workspace host",
-														})
+													? labels.failed
 													: t({
 															message: "No projects on this host yet",
 														})}

@@ -97,6 +97,13 @@ describe("desiredPluginMcpServers", () => {
 		).toEqual({});
 	});
 
+	test("a plugin with no connector is written as its direct catalog entry", () => {
+		const desired = desiredPluginMcpServers([{ name: "context7" }]);
+		expect(desired).toEqual({
+			context7: { type: "http", url: "https://mcp.context7.com/mcp" },
+		});
+	});
+
 	test("another marketplace's same-named plugin is not served Paradev's", () => {
 		const desired = desiredPluginMcpServers([
 			{ name: "linear", marketplace: "acme" },

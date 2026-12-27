@@ -162,6 +162,35 @@ test("a replaced control socket's close answers the stream dials sent through it
 	expect(await answerWithin(sentToReplacement, 20)).toBe("no answer yet");
 });
 
+test("replacing a control socket answers the stream dials sent through it before its close arrives", async () => {
+	const oldHost = socket("old", "host");
+	const replacement = socket("replacement", "host");
+	const connections = [oldHost];
+	const tunnel = tunnelWith(connections);
+
+	const sentToOld = tunnel.prepareStream(caller, "old-ticket", "/terminal", "");
+	await Bun.sleep(0);
+	connections.push(replacement);
+	await tunnel.onConnect(replacement, {
+		request: new Request("https://relay/register?hostId=org:host"),
+	} as never);
+
+	expect(await answerWithin(sentToOld, 20)).toBe("dial-failed");
+	await tunnel.onClose(replacement);
+});
+
+test("the stale sweep answers the stream dials sent to the stale socket with no-host", async () => {
+	const staleHost = socket("stale", "host");
+	const tunnel = tunnelWith([staleHost]);
+
+	const pending = tunnel.prepareStream(caller, "ticket", "/terminal", "");
+	await Bun.sleep(0);
+	await tunnel.onAlarm();
+
+	expect(staleHost.close).toHaveBeenCalledTimes(1);
+	expect(await answerWithin(pending, 20)).toBe("no-host");
+});
+
 test("a replaced control socket's close fails the HTTP exchanges not yet dialed back", async () => {
 	const oldHost = socket("old", "host");
 	const replacement = socket("replacement", "host");

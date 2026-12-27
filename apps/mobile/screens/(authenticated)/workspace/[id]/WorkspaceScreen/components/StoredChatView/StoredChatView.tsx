@@ -8,17 +8,24 @@ import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
+import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
-import { useTranscriptCommitLog } from "../../../hooks/useChatTimingLog";
+import {
+	useListTimingLog,
+	useRowsDrawnLog,
+	useTranscriptCommitLog,
+} from "../../../hooks/useChatTimingLog";
 import {
 	type TextRow,
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
-import { ChatNotice } from "./components/ChatNotice";
+import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
 const ignore = () => {};
+const noOlder = async () => false;
+const OLDER_PAGES_KEEP_POSITION = { data: true, size: true };
 
 export function StoredChatView({
 	workspaceId,
@@ -27,6 +34,8 @@ export function StoredChatView({
 	pendingPrompts,
 	history,
 	truncated = false,
+	hasOlder = false,
+	onLoadOlder = noOlder,
 	notice,
 	onRetryHistory,
 	onTap,
@@ -39,6 +48,8 @@ export function StoredChatView({
 	pendingPrompts: UserContent[][];
 	history: "loaded" | "failed" | "retrying";
 	truncated?: boolean;
+	hasOlder?: boolean;
+	onLoadOlder?: () => Promise<boolean>;
 	notice?: {
 		message: string;
 		action?: string;
@@ -64,6 +75,9 @@ export function StoredChatView({
 		workspaceId,
 	);
 	useTranscriptCommitLog("stored", textRows.length);
+	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);
+	const logListTiming = useListTimingLog("stored");
+	const olderPages = useLoadOlderOnStart({ hasOlder, onLoadOlder });
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 
@@ -97,9 +111,22 @@ export function StoredChatView({
 						data={textRows}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
+						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onTiming={textRows.length > 0 ? logListTiming : undefined}
+						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
+						onStartReached={olderPages.onStartReached}
 						ListHeaderComponent={
 							history === "loaded" ? (
-								truncated ? (
+								olderPages.failed ? (
+									<ChatNotice
+										action={t({
+											message: "Couldn't load earlier messages. Retry",
+										})}
+										onRetry={olderPages.retry}
+									/>
+								) : olderPages.loading ? (
+									<ChatNotice retrying />
+								) : truncated ? (
 									<Text className="text-muted-foreground px-4 pb-3 text-center text-xs">
 										{t({
 											message:
