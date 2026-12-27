@@ -378,6 +378,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 										/>
 									) : (
 										<DashboardSidebarWorkspaceHostGlyph
+											hostId={workspace.hostId}
 											hostType={hostType}
 											hostIsOnline={hostIsOnline}
 											pressure={boxPressure?.level ?? null}
