@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
@@ -12,17 +12,28 @@ import { classifyDispatchError } from "./run";
 
 describe("a pinned workspace stuck in provisioning", () => {
 	const failed: unknown[] = [];
+	let replaced = false;
+	let restoreDuringFailure = false;
+	beforeEach(() => {
+		failed.length = 0;
+		replaced = false;
+		restoreDuringFailure = false;
+	});
 	stub(db.query.cloudWorkspaces, {
 		findFirst: async () => ({
 			id: "ws_1",
 			organizationId: "org_1",
 			status: "provisioning",
-			createdAt: new Date(Date.now() - 11 * 60_000),
+			providerSandboxId: replaced ? "box-2" : "box-1",
+			createdAt: new Date(Date.now() - 60 * 60_000),
+			updatedAt: replaced ? new Date() : new Date(Date.now() - 11 * 60_000),
 		}),
 	});
 	stub(transition, {
 		failCloudWorkspace: async (args: unknown) => {
 			failed.push(args);
+			if (restoreDuringFailure) replaced = true;
+			return !restoreDuringFailure;
 		},
 	});
 
@@ -32,10 +43,19 @@ describe("a pinned workspace stuck in provisioning", () => {
 			{
 				scope: { cloudWorkspaceId: "ws_1", organizationId: "org_1" },
 				from: ["provisioning"],
+				box: "box-1",
 				reason: "create_failed",
 				error: expect.any(Error),
 			},
 		]);
+	});
+
+	test("a restore during the timeout write leaves the new pin provisioning", async () => {
+		restoreDuringFailure = true;
+		await expect(reachablePin("ws_1")).rejects.toMatchObject({
+			code: "cloud_not_ready",
+			retryable: true,
+		});
 	});
 });
 
@@ -98,13 +118,14 @@ describe("a cloud workspace that is not ready before the agent is sent", () => {
 	});
 });
 
-describe("a pinned workspace still provisioning", () => {
+describe("a pinned workspace recently restored and still provisioning", () => {
 	stub(db.query.cloudWorkspaces, {
 		findFirst: async () => ({
 			id: "ws_1",
 			organizationId: "org_1",
 			status: "provisioning",
-			createdAt: new Date(),
+			createdAt: new Date(Date.now() - 60 * 60_000),
+			updatedAt: new Date(),
 		}),
 	});
 
