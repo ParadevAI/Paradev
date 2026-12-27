@@ -68,6 +68,8 @@ export function useSubagentTarget({
 	const unsupportedSteerRef = useRef<SessionClient["steerSubagent"] | null>(
 		null,
 	);
+	const activeSteerRef = useRef(client.steerSubagent);
+	activeSteerRef.current = client.steerSubagent;
 	const hostCannotSteer = unsupportedSteer === client.steerSubagent;
 	const [steers, setSteers] = useState<QueuedSteer[]>([]);
 	const steerCount = useRef(0);
@@ -146,7 +148,7 @@ export function useSubagentTarget({
 			const stillSteerable = () => {
 				const current = subagentItem(itemsRef.current, itemId);
 				return (
-					unsupportedSteerRef.current !== client.steerSubagent &&
+					unsupportedSteerRef.current !== activeSteerRef.current &&
 					current?.canSteer === true &&
 					subagentOutcome(current) !== "stopped"
 				);
@@ -173,8 +175,10 @@ export function useSubagentTarget({
 					return;
 				}
 				if (result === "unsupported") {
-					unsupportedSteerRef.current = client.steerSubagent;
-					setUnsupportedSteer(() => client.steerSubagent);
+					if (activeSteerRef.current === client.steerSubagent) {
+						unsupportedSteerRef.current = client.steerSubagent;
+						setUnsupportedSteer(() => client.steerSubagent);
+					}
 					giveBack(
 						true,
 						t({

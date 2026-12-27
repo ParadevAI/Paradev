@@ -453,3 +453,67 @@ test("reconnecting with a new client clears hostCannotSteer", async () => {
 	expect(hook.result.current.target?.blockedBy).toBeUndefined();
 	expect(hook.result.current.target?.disabledReason).toBeUndefined();
 });
+
+function renderReconnect() {
+	const connect = () => {
+		const settle: {
+			resolve: (result: SteerSubagentResult) => void;
+			reject: (error: Error) => void;
+		}[] = [];
+		const steerSubagent = mock(
+			(_taskId: string, _content: UserContent[]) =>
+				new Promise<SteerSubagentResult>((resolve, reject) => {
+					settle.push({ resolve, reject });
+				}),
+		);
+		return { client: { steerSubagent }, settle };
+	};
+	const old = connect();
+	const active = connect();
+	const onUnsent = mock((_content: UserContent[], _draftKey: string) => {});
+	const hook = renderHook(
+		({ client }) =>
+			useSubagentTarget({
+				client,
+				draftKey: "chat-v3-draft:t1",
+				focusedId: explore.id,
+				items: itemsOf(explore),
+				onSend: () => {},
+				onStop: () => {},
+				onUnsent,
+			}),
+		{ initialProps: { client: old.client } },
+	);
+	const send = () =>
+		act(async () => {
+			void hook.result.current.onSend(typed, {
+				steer: false,
+				draft: textDraft(""),
+			});
+		});
+	return { hook, old, active, onUnsent, send };
+}
+
+test("a late unsupported reply from the old client keeps the new client's host block", async () => {
+	const { hook, old, active, send } = renderReconnect();
+	await send();
+	hook.rerender({ client: active.client });
+	await send();
+	await act(async () => active.settle[0]?.resolve("unsupported"));
+	expect(hook.result.current.target?.blockedBy).toBe("host");
+
+	await act(async () => old.settle[0]?.resolve("unsupported"));
+	expect(hook.result.current.target?.blockedBy).toBe("host");
+});
+
+test("a late failure from the old client returns the text to the main chat when the new host cannot steer", async () => {
+	const { hook, old, active, onUnsent, send } = renderReconnect();
+	await send();
+	hook.rerender({ client: active.client });
+	await send();
+	await act(async () => active.settle[0]?.resolve("unsupported"));
+	onUnsent.mockClear();
+
+	await act(async () => old.settle[0]?.reject(new Error("disconnected")));
+	expect(onUnsent).toHaveBeenCalledWith(typed, "chat-v3-draft:t1");
+});
