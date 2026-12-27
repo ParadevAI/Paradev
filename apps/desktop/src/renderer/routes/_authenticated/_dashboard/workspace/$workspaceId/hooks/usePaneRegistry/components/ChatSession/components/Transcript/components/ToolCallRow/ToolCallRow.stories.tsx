@@ -193,6 +193,53 @@ export const EnvironmentBlocked: Story = {
 	},
 };
 
+export const DifferentMarketplace: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				environmentConfig={'[mcp]\nallow = ["linear@superset"]'}
+				value={[
+					{
+						name: "linear",
+						marketplace: "organization-demo",
+						displayName: "Linear",
+						description: "",
+					},
+				]}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: {
+		item: {
+			...TOOLS.plugin,
+			status: "failed",
+			rawOutput: {
+				_meta: { "sh.superset/error": { source: "auth", code: "needs_auth" } },
+			},
+		},
+	},
+	play: EnvironmentBlocked.play,
+};
+
+export const UnavailablePolicy: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider value={[]} access="pending">
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: { item: reconnectApp },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.queryByRole("region")).toBeNull();
+		await expect(canvas.getByRole("button")).toBeEnabled();
+	},
+};
+
 export const SharedWorkspaceReconnect: Story = {
 	decorators: [
 		(Story) => (
@@ -213,9 +260,7 @@ export const MissingAccount: Story = {
 	args: { item: unlinkedAccount },
 	play: async ({ canvasElement }) => {
 		await expect(
-			within(canvasElement).getByText(
-				"Ask the agent to link the missing account.",
-			),
+			within(canvasElement).getByText("The tool reported an unlinked account."),
 		).toBeVisible();
 	},
 };

@@ -3495,9 +3495,6 @@ msgstr "要求批准"
 msgid "Ask for this to be removed"
 msgstr "請求移除"
 
-msgid "Ask the agent to link the missing account."
-msgstr "請要求代理程式連結缺少的帳戶。"
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向代理提問，用 @ 提及檔案，執行 /命令"
 
@@ -22523,6 +22520,9 @@ msgstr "無法建立供新工作區使用的範本；已保留目前的建置"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "標題會顯示在此頁面列出的所有位置以及連結預覽中。"
+
+msgid "The tool reported an unlinked account."
+msgstr "工具回報有一個未連結的帳號。"
 
 msgid "The turn failed"
 msgstr "本輪失敗"

@@ -1,11 +1,13 @@
 import { getPluginByName } from "@superset/shared/plugins";
 import type { ComponentProps } from "react";
+import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import {
 	environmentBlocks,
 	usePluginAccess,
 	usePluginAllowlist,
 	useTranscriptPlugins,
 } from "../../providers/TranscriptPluginsProvider";
+import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { PluginAccessNotice } from "../PluginAccessNotice";
 import { PluginConnectCard } from "../PluginConnectCard";
 
@@ -16,16 +18,22 @@ export function PluginConnectPrompt(
 	const plugins = useTranscriptPlugins();
 	const allowlist = usePluginAllowlist();
 	const { call } = props;
-	const plugin = call.request?.plugin ?? call.server;
+	const harness = useTranscriptHarness();
+	const installed = pluginForMcpServer(
+		plugins,
+		call.request?.plugin ?? call.server,
+		harness,
+	);
+	const plugin = call.request?.plugin ?? installed?.name ?? call.server;
 	const blocked = environmentBlocks(
 		allowlist,
 		plugin,
-		call.request?.marketplace,
+		call.request?.marketplace ?? installed?.marketplace,
 	);
 	if (access === "self" && !blocked) return <PluginConnectCard {...props} />;
 	if (access === "pending" || call.permission?.recovered) return null;
 	const displayName =
-		plugins.find((entry) => entry.name === plugin)?.displayName ??
+		installed?.displayName ??
 		getPluginByName(plugin)?.interface.displayName ??
 		call.request?.connectorLabel ??
 		plugin;

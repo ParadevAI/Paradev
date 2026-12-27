@@ -3489,9 +3489,6 @@ msgstr "Запитувати схвалення"
 msgid "Ask for this to be removed"
 msgstr "Попросити видалити це"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Попросіть агента прив’язати відсутній обліковий запис."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Запитайте агента, @згадайте файли, запускайте /команди"
 
@@ -22517,6 +22514,9 @@ msgstr "Не вдалося створити шаблон для нових ро
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Назва показується скрізь, де є ця сторінка, і в попередньому перегляді її посилання."
+
+msgid "The tool reported an unlinked account."
+msgstr "Інструмент повідомив про непов’язаний обліковий запис."
 
 msgid "The turn failed"
 msgstr "Хід завершився помилкою"

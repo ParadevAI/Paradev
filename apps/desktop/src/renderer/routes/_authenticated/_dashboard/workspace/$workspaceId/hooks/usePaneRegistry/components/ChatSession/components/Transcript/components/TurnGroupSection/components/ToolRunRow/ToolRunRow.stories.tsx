@@ -162,7 +162,9 @@ export const BlockedAfterReconnect: Story = {
 		await expect(
 			canvas.getByText(/Your admin disabled this app/),
 		).toBeVisible();
-		await expect(canvas.getByText(/Ask the agent to link/)).toBeVisible();
+		await expect(
+			canvas.getByText(/The tool reported an unlinked account/),
+		).toBeVisible();
 		await expect(canvas.queryByRole("link")).toBeNull();
 		await expectLaidOut(canvasElement);
 	},
@@ -199,7 +201,9 @@ export const TwoAccountProblems: Story = {
 	]),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText(/Ask the agent to link/)).toBeVisible();
+		await expect(
+			canvas.getByText(/The tool reported an unlinked account/),
+		).toBeVisible();
 		await expect(
 			await canvas.findByRole("link", { name: "Plugin settings" }),
 		).toHaveAttribute("href", "/plugins/superhuman");

@@ -8995,6 +8995,37 @@ describe("AcpAdapter images", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps inferred MCP errors visible across attachment-only chunks", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startWithStore(agent, () => ({
+			path: ".superset/attachments/lookup.png",
+		}));
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "lookup",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: { error: { message: "Lookup failed" } },
+			status: "failed",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_content_chunk",
+			toolCallId: "lookup",
+			content: {
+				type: "content",
+				content: { type: "image", data: PNG_BASE64, mimeType: "image/png" },
+			},
+		});
+		await flush();
+		const call = itemsOf(events)
+			.filter((i) => i.kind === "tool_call")
+			.at(-1);
+		expect(call?.attachments).toHaveLength(1);
+		expect(call?.content).toEqual([{ type: "text", text: "Lookup failed" }]);
+		await adapter.dispose();
+	});
+
 	it("keeps an image block from a tool result as a stored attachment, never its bytes", async () => {
 		const agent = new FakeAcpAgent();
 		const stored: Array<{ source: AcpImageSource; cwd: string }> = [];

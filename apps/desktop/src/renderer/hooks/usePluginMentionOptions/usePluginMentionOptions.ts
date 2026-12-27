@@ -11,6 +11,7 @@ export function usePluginMentionOptions(): PluginMentionOption[] {
 				.filter((plugin) => plugin.installed)
 				.map((plugin) => ({
 					name: plugin.name,
+					marketplace: plugin.marketplace,
 					displayName: plugin.interface.displayName,
 					description: plugin.description,
 				})),

@@ -25,7 +25,6 @@ import {
 	type PluginConnectStep,
 } from "./components/PluginConnectCardView";
 import { useAutoContinue } from "./hooks/useAutoContinue";
-import { catalogPlugin } from "./utils/catalogPlugin";
 import { continuation } from "./utils/continuation";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
 import { metAfterRequest } from "./utils/metAfterRequest";
@@ -60,8 +59,7 @@ export function PluginConnectCard({
 				(plugin) =>
 					plugin.name === pluginName && plugin.marketplace === marketplace,
 			)) ||
-		(catalogPlugin(catalog, pluginName) ??
-			pluginForMcpServer(catalog, pluginName, harness));
+		pluginForMcpServer(catalog, pluginName, harness);
 	const setup = Boolean(call.request && SETUP_REASONS.has(call.request.reason));
 	const slug = call.request?.connector ?? entry?.connector ?? null;
 	const actions = useTurnFailureActions();

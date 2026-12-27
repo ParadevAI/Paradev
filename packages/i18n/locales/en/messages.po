@@ -3495,9 +3495,6 @@ msgstr "Ask for approval"
 msgid "Ask for this to be removed"
 msgstr "Ask for this to be removed"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Ask the agent to link the missing account."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Ask the agent, @mention files, run /commands"
 
@@ -22523,6 +22520,9 @@ msgstr "The template for new workspaces could not be made; the current build was
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "The title shows everywhere this page is listed and in its link preview."
+
+msgid "The tool reported an unlinked account."
+msgstr "The tool reported an unlinked account."
 
 msgid "The turn failed"
 msgstr "The turn failed"

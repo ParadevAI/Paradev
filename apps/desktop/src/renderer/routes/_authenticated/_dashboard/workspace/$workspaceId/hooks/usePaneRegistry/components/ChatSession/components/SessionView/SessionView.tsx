@@ -392,7 +392,7 @@ export function SessionView({
 		environment: workspaceEnvironment,
 		workspace,
 		config: environmentConfig,
-		loading: environmentLoading,
+		policyAvailable,
 	} = useWorkspaceEnvironmentDetails(workspaceId);
 	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
@@ -710,6 +710,7 @@ export function SessionView({
 		target,
 		workspace?.createdByUserId,
 		authSession?.user.id,
+		policyAvailable,
 	);
 	const sending = outbox.some((entry) => entry.state === "inflight");
 	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
@@ -864,7 +865,7 @@ export function SessionView({
 						<SessionModeProvider value={sessionState?.modeId}>
 							<TranscriptPluginsProvider
 								value={plugins}
-								access={environmentLoading ? "pending" : pluginAccess}
+								access={pluginAccess}
 								environmentConfig={environmentConfig}
 							>
 								<NestedItemsProvider value={nestedItems}>

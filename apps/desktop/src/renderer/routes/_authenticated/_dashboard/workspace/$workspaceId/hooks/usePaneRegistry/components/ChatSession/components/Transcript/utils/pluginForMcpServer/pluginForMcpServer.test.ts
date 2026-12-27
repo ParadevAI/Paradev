@@ -28,3 +28,10 @@ test("outside pdev a server with `_` is not the plugin with `-`", () => {
 test("a server no plugin matches gets none", () => {
 	expect(pluginForMcpServer([LINEAR], "axiom", "pdev-acp")).toBeUndefined();
 });
+
+test("a suffixed organization server keeps its installed marketplace", () => {
+	const plugin = { name: "mail", marketplace: "organization-demo" };
+	expect(pluginForMcpServer([plugin], "mail-1a2b3c4d", "claude-acp")).toBe(
+		plugin,
+	);
+});

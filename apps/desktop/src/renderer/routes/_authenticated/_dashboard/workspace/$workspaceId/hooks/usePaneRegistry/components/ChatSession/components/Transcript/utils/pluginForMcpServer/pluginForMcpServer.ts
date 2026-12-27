@@ -1,5 +1,6 @@
 import type { ToolCall } from "@superset/chat/protocol";
 import { firstPartyManifest } from "@superset/shared/plugins";
+import { catalogPlugin } from "../catalogPlugin";
 
 const PDEV_HARNESS = "pdev-acp";
 
@@ -9,8 +10,8 @@ export function pluginForMcpServer<T extends { name: string }>(
 	server: string,
 	harness: string | undefined,
 ): T | undefined {
-	const exact = plugins.find((plugin) => plugin.name === server);
-	if (exact || harness !== PDEV_HARNESS) return exact;
+	const match = catalogPlugin(plugins, server);
+	if (match || harness !== PDEV_HARNESS) return match;
 	return plugins.find((plugin) => plugin.name.replaceAll("-", "_") === server);
 }
 

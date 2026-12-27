@@ -30,10 +30,11 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 		const server = mcpServerOf(item);
 		if (!server) continue;
 		const plugin = pluginForTool(plugins, server, harness)?.name;
+		const installed = plugins.find((entry) => entry.name === plugin);
 		const denied =
 			plugin &&
 			server.name !== "codex_apps" &&
-			environmentBlocks(allowlist, plugin);
+			environmentBlocks(allowlist, plugin, installed?.marketplace);
 		const recovery = denied
 			? { kind: "environment_blocked" as const }
 			: pluginRecovery(item, plugin);
@@ -41,20 +42,22 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 		const name =
 			plugin ?? (server.name === "codex_apps" ? "ChatGPT" : server.name);
 		const displayName =
-			plugins.find((entry) => entry.name === name)?.displayName ??
+			installed?.displayName ??
 			getPluginByName(name)?.interface.displayName ??
 			name;
 		const isPolicy =
 			recovery.kind === "admin_disabled" ||
 			recovery.kind === "environment_blocked";
+		const needsOwner =
+			access === "owner" && recovery.kind !== "account_not_linked";
 		const key =
 			"connectorId" in recovery
 				? `app:${recovery.connectorId}`
-				: access === "owner" || isPolicy
+				: needsOwner || isPolicy
 					? `plugin:${name}`
 					: `${recovery.kind}:${name}`;
 		if (blocked.has(key)) continue;
-		if (isPolicy || access === "owner") {
+		if (isPolicy || needsOwner) {
 			if (isPolicy) blocked.add(key);
 			cards.set(
 				key,
@@ -76,7 +79,7 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 				displayName={displayName}
 				description={
 					recovery.kind === "account_not_linked" ? (
-						<Trans>Ask the agent to link the missing account.</Trans>
+						<Trans>The tool reported an unlinked account.</Trans>
 					) : (
 						<Trans>Reconnect required</Trans>
 					)

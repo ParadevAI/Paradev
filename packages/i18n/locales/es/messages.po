@@ -3495,9 +3495,6 @@ msgstr "Pedir aprobación"
 msgid "Ask for this to be removed"
 msgstr "Pedir que se elimine"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Pide al agente que vincule la cuenta que falta."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Pregunta al agente, @menciona archivos, usa /comandos"
 
@@ -22523,6 +22520,9 @@ msgstr "No se pudo crear la plantilla para nuevos espacios de trabajo; se mantuv
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "El título aparece en todos los sitios donde se lista esta página y en la vista previa de su enlace."
+
+msgid "The tool reported an unlinked account."
+msgstr "La herramienta indicó que hay una cuenta sin vincular."
 
 msgid "The turn failed"
 msgstr "El turno falló"

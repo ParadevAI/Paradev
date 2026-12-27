@@ -3495,9 +3495,6 @@ msgstr "승인 요청"
 msgid "Ask for this to be removed"
 msgstr "삭제 요청"
 
-msgid "Ask the agent to link the missing account."
-msgstr "에이전트에게 누락된 계정을 연결해 달라고 요청하세요."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "에이전트에게 요청하고, @로 파일을 언급하고, /명령을 실행하세요"
 
@@ -22523,6 +22520,9 @@ msgstr "새 워크스페이스용 템플릿을 만들 수 없었습니다. 현�
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "제목은 이 페이지가 표시되는 모든 곳과 링크 미리보기에 나타납니다."
+
+msgid "The tool reported an unlinked account."
+msgstr "도구에서 연결되지 않은 계정을 보고했습니다."
 
 msgid "The turn failed"
 msgstr "턴이 실패했습니다"

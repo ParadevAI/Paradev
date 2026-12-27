@@ -3495,9 +3495,6 @@ msgstr "Demander une approbation"
 msgid "Ask for this to be removed"
 msgstr "Demander la suppression"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Demandez à l’agent de lier le compte manquant."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Demandez à l'agent, @mentionnez des fichiers, lancez des /commandes"
 
@@ -22523,6 +22520,9 @@ msgstr "Le modèle pour les nouveaux espaces de travail n'a pas pu être créé 
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Le titre apparaît partout où cette page est listée ainsi que dans son aperçu de lien."
+
+msgid "The tool reported an unlinked account."
+msgstr "L’outil a signalé un compte non associé."
 
 msgid "The turn failed"
 msgstr "Le tour a échoué"

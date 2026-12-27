@@ -1,4 +1,7 @@
-import { withoutTaskNotifications } from "@superset/chat/core";
+import {
+	normalizeMcpCall,
+	withoutTaskNotifications,
+} from "@superset/chat/core";
 import type {
 	Item,
 	ItemAttachment,
@@ -528,12 +531,13 @@ export class SessionStream {
 			...(prior?.rawOutput !== undefined ? { rawOutput: prior.rawOutput } : {}),
 			...(prior?.mcpServer ? { mcpServer: prior.mcpServer } : {}),
 		};
+		const call = normalizeMcpCall(item);
 		this.toolCalls.set(id, {
 			...previous,
-			call: item,
+			call,
 			agentContent: item.content,
 		});
-		this.emit(item, turnId);
+		this.emit(call, turnId);
 	}
 
 	private toolBody(

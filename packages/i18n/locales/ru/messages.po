@@ -3495,9 +3495,6 @@ msgstr "Запрашивать одобрение"
 msgid "Ask for this to be removed"
 msgstr "Попросить удалить"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Попросите агента привязать недостающую учётную запись."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Спросите агента, @упомяните файлы, используйте /команды"
 
@@ -22523,6 +22520,9 @@ msgstr "Не удалось создать шаблон для новых раб
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Заголовок отображается везде, где указана эта страница, и в превью ссылки."
+
+msgid "The tool reported an unlinked account."
+msgstr "Инструмент сообщил о непривязанной учётной записи."
 
 msgid "The turn failed"
 msgstr "Ход завершился ошибкой"

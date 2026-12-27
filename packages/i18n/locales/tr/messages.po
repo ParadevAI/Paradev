@@ -3495,9 +3495,6 @@ msgstr "Onay iste"
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
 
-msgid "Ask the agent to link the missing account."
-msgstr "Ajandan eksik hesabı bağlamasını isteyin."
-
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
 
@@ -22523,6 +22520,9 @@ msgstr "Yeni çalışma alanları için şablon oluşturulamadı; geçerli derle
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Başlık, bu sayfanın listelendiği her yerde ve bağlantı önizlemesinde görünür."
+
+msgid "The tool reported an unlinked account."
+msgstr "Araç, bağlı olmayan bir hesap bildirdi."
 
 msgid "The turn failed"
 msgstr "Tur başarısız oldu"

@@ -30,7 +30,7 @@ export function useWorkspaceEnvironmentDetails(workspaceId: string) {
 	return {
 		workspace,
 		config: environment?.config,
-		loading: !!environmentId && environments.isPending,
+		policyAvailable: !environmentId || (!!environment && !environments.isError),
 		environment: environment
 			? {
 					id: environment.id,
