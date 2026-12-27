@@ -112,7 +112,10 @@ function stoppableStream(events: AdapterEvent[]): HarnessAdapter {
 		cancelTurn: () => stop(),
 		respondToApproval: () => undefined,
 		setMode: async () => true,
-		dispose: async () => release(),
+		dispose: async () => {
+			stop();
+			release();
+		},
 	};
 }
 

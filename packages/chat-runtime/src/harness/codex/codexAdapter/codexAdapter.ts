@@ -143,6 +143,7 @@ export class CodexAdapter implements HarnessAdapter {
 	private modelId: string | undefined;
 	private currentTurn: Turn | null = null;
 	private lastSettledTurn: Turn | null = null;
+	private earliestTurnStartMs = 0;
 	private pendingUsage: { turnId: string; usage: Usage } | null = null;
 	private disposed = false;
 
@@ -191,7 +192,9 @@ export class CodexAdapter implements HarnessAdapter {
 			return;
 		}
 		if (this.queuedInput.drop()) {
-			this.queue.pushInterruptedTurn(this.mintId(), this.now());
+			const at = Math.max(this.now(), this.earliestTurnStartMs);
+			this.earliestTurnStartMs = at + 1;
+			this.queue.pushInterruptedTurn(this.mintId(), at);
 			this.emitSession({ status: this.threadId ? "idle" : "starting" });
 		}
 	}
@@ -696,7 +699,12 @@ export class CodexAdapter implements HarnessAdapter {
 					? this.pendingUsage.usage
 					: undefined;
 		this.pendingUsage = null;
-		const next: Turn = usage ? { ...turn, usage } : turn;
+		const next: Turn = { ...turn, ...(usage ? { usage } : {}) };
+		if (next.startedAtMs < this.earliestTurnStartMs) {
+			next.startedAtMs = this.earliestTurnStartMs;
+			if (next.completedAtMs !== undefined)
+				next.completedAtMs = Math.max(next.completedAtMs, next.startedAtMs);
+		}
 		this.currentTurn = next;
 		this.emit({ kind: "turn", turn: next });
 

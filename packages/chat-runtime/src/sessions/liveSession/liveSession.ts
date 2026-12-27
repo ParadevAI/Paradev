@@ -171,6 +171,7 @@ export class LiveSession {
 	} | null = null;
 	private onHeldReleased: (() => void) | null = null;
 	private carriedFailure: Turn | null = null;
+	private readonly stoppedBeforeRecovery: Turn[] = [];
 	private unanswered: UserMessage | undefined;
 	private replayedPromptId: string | undefined;
 	private carriedCanceledToolIds: ReadonlySet<string> = new Set();
@@ -682,6 +683,11 @@ export class LiveSession {
 	}
 
 	cancelTurn(turnId?: string, pauseQueue = false): void {
+		const target =
+			this.currentTurn?.status === "running"
+				? this.currentTurn.id
+				: this.inFlight()?.turnId;
+		if (turnId !== undefined && turnId !== target) return;
 		const capturing = this.capturing;
 		if (capturing && this.currentTurn?.status !== "running") {
 			this.capturing = null;
@@ -700,7 +706,6 @@ export class LiveSession {
 			this.deliverNextQueued();
 			return;
 		}
-		if (turnId && this.currentTurn && this.currentTurn.id !== turnId) return;
 		const steering =
 			this.steerTarget !== null && this.queue[0]?.item.id === this.steerTarget;
 		const waiting = this.queue.length + this.pendingSteers.length;
@@ -845,8 +850,7 @@ export class LiveSession {
 			case "turn": {
 				const turn = this.withLimitKind(this.afterCarriedFailure(event.turn));
 				if (event.revision) {
-					if (this.currentTurn?.id === turn.id) this.currentTurn = turn;
-					this.appendDurable({ type: "turn", turn });
+					this.reviseTurn(turn);
 					return;
 				}
 				const previous = this.currentTurn;
@@ -877,6 +881,8 @@ export class LiveSession {
 				} else {
 					if (failedToStart) this.attributeAwaitingPrompt(event.turn.id);
 					if (event.turn.status === "interrupted") {
+						if (this.carriedFailure && this.promptedTurns.has(turn.id))
+							this.stoppedBeforeRecovery.push(turn);
 						this.settleStranded({
 							turnId: event.turn.id,
 							background: new Set(
@@ -1001,6 +1007,15 @@ export class LiveSession {
 			},
 			turnId: turn.id,
 		});
+		for (const stopped of this.stoppedBeforeRecovery.splice(0)) {
+			const ordered = this.afterCarriedFailure(stopped);
+			this.reviseTurn({ ...ordered, completedAtMs: ordered.startedAtMs });
+		}
+	}
+
+	private reviseTurn(turn: Turn): void {
+		if (this.currentTurn?.id === turn.id) this.currentTurn = turn;
+		this.appendDurable({ type: "turn", turn });
 	}
 
 	/**

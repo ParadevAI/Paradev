@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import {
 	deriveQueuedPrompts,
+	deriveTimeline,
 	emptySnapshot,
 	reduceMany,
 } from "@superset/chat/core";
@@ -40,9 +41,12 @@ function startSession(script: FakeHarnessScript): {
 	return { runtime, sessionId };
 }
 
-function startSessionWithAdapters(script: FakeHarnessScript) {
+function startSessionWithAdapters(
+	script: FakeHarnessScript,
+	checkpoints?: ChatCheckpoints,
+) {
 	const { harnesses, adapters } = fakeHarnessRegistry(script);
-	const runtime = createTestRuntime({ harnesses });
+	const runtime = createTestRuntime({ harnesses, checkpoints });
 	const { sessionId } = runtime.commands.createSession({
 		commandId: randomUUID(),
 		scopeId: "workspace-1",
@@ -510,6 +514,48 @@ describe("LiveSession", () => {
 		expect(journalEnvelopes(runtime, sessionId)).toHaveLength(before);
 		await runtime.dispose();
 	});
+
+	test.each([
+		"snapshot",
+		"adapter",
+	])("a late Stop leaves the next prompt and queue alone during %s preparation", async (stage) => {
+		const snapshotWorktree = stage === "snapshot";
+		const { release, checkpoints } = gatedCheckpoints();
+		const { runtime, sessionId, adapters } = startSessionWithAdapters(
+			{ turns: [...SINGLE_TURN.turns, []] },
+			checkpoints,
+		);
+		try {
+			const adapter = adapters[0];
+			if (!adapter) throw new Error("Missing adapter");
+			let stops = 0;
+			adapter.cancelTurn = () => {
+				stops++;
+			};
+			sendPrompt(runtime, sessionId, "first");
+			const second = sendPrompt(runtime, sessionId, "second", {
+				snapshotWorktree,
+			});
+			sendPrompt(runtime, sessionId, "third");
+			const live = runtime.live.require(sessionId);
+			await waitFor(() => live.turn?.status === "completed");
+			const pending = snapshotOf(runtime, sessionId).items.get(
+				second.itemId,
+			)?.turnId;
+			if (!pending) throw new Error("Missing pending turn");
+			live.cancelTurn("t1", true);
+			expect(stops).toBe(0);
+			expect(live.state.queuePaused).not.toBe(true);
+			expect(live.queuedCount).toBe(1);
+			live.cancelTurn(pending, true);
+			expect(stops).toBe(snapshotWorktree ? 0 : 1);
+			expect(live.state.queuePaused).toBe(true);
+		} finally {
+			release();
+			await runtime.dispose();
+		}
+	});
+
 	const GATED_THEN_QUICK: FakeHarnessScript = {
 		turns: [
 			[
@@ -939,6 +985,49 @@ describe("LiveSession", () => {
 			expect(deriveQueuedPrompts(snapshotOf(runtime, sessionId))).toHaveLength(
 				1,
 			);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test("a replacement orders replay, the carried failure and prompts stopped before startup", async () => {
+		const stopped = (id: string) => [
+			{ kind: "turn" as const, turn: turn(id) },
+			{
+				kind: "turn" as const,
+				turn: turn(id, { status: "interrupted", completedAtMs: 1 }),
+			},
+		];
+		const { runtime, sessionId } = startSession({
+			turns: [
+				stopped("b"),
+				[
+					...stopped("a"),
+					{
+						kind: "item",
+						item: agentMessage("reply", "old answer"),
+						turnId: "history",
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+		try {
+			const live = runtime.live.require(sessionId);
+			live.carryFailedTurn(
+				turn("lost", { status: "failed", error: { message: "agent exited" } }),
+			);
+			sendPrompt(runtime, sessionId, "second");
+			sendPrompt(runtime, sessionId, "third");
+			await live.whenStarted();
+			const timeline = deriveTimeline(snapshotOf(runtime, sessionId));
+			expect(timeline.map((group) => group.turnId)).toEqual([
+				"history",
+				"lost",
+				"b",
+				"a",
+			]);
+			expect(timeline.at(-1)?.turn).toEqual(live.turn);
 		} finally {
 			await runtime.dispose();
 		}

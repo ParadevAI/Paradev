@@ -23,15 +23,15 @@ function startAdapter({
 	...options
 }: Pick<
 	CodexAdapterOptions,
-	"mintId" | "launch" | "resolveAttachment"
+	"mintId" | "launch" | "resolveAttachment" | "now"
 > = {}): Harness {
 	const sent: Record<string, unknown>[] = [];
 	const events: AdapterEvent[] = [];
 	let handlers: CodexTransportHandlers | null = null;
 
 	const adapter = new CodexAdapter({
-		...options,
 		now: () => 1_785_000_000_000,
+		...options,
 		mintId,
 		createTransport: (_options, transportHandlers) => {
 			handlers = transportHandlers;
@@ -291,6 +291,42 @@ describe("codex cancel before the turn is running", () => {
 			},
 		});
 		expect(harness.sent.at(-1)?.method).toBe("turn/start");
+		await harness.adapter.dispose();
+	});
+
+	test("a same-second reply sorts after a local Stop even when Codex rounds its timestamps", async () => {
+		const harness = startAdapter({ now: () => 1_785_000_000_477 });
+		harness.adapter.prompt([{ type: "text", text: "stop" }]);
+		harness.adapter.cancelTurn();
+		await harness.settle();
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		harness.receive(lifecycle(TURN_ID, "inProgress"));
+		harness.receive({
+			method: "turn/completed",
+			params: {
+				threadId: THREAD_ID,
+				turn: {
+					id: TURN_ID,
+					status: "completed",
+					startedAt: 1_785_000_000,
+					completedAt: 1_785_000_000,
+				},
+			},
+		});
+		await harness.settle();
+		const turns = harness.events.flatMap((e) =>
+			e.kind === "turn" ? [e.turn] : [],
+		);
+		expect(turns.map((t) => t.status)).toEqual([
+			"running",
+			"interrupted",
+			"running",
+			"completed",
+		]);
+		const [stopped, reply] = turns.filter((t) => t.status !== "running");
+		if (!stopped || !reply) throw new Error("Missing turns");
+		expect(reply.startedAtMs).toBeGreaterThan(stopped.startedAtMs);
+		expect(reply.completedAtMs).toBeGreaterThanOrEqual(reply.startedAtMs);
 		await harness.adapter.dispose();
 	});
 
