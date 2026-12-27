@@ -100,9 +100,33 @@ export function AutomationBody({
 		}
 	};
 
+	const {
+		accounts,
+		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
+		retry: retryConnections,
+	} = useProviderConnections(automation.organizationId);
+	const knownConnectionIds = useMemo(
+		() =>
+			connectionsPending || connectionsUnavailable
+				? undefined
+				: Object.values(accounts).flatMap((list) =>
+						(list ?? []).map((account) => account.id),
+					),
+		[accounts, connectionsPending, connectionsUnavailable],
+	);
+
 	const updateMutation = useMutation({
 		mutationFn: async (patch: Partial<AutomationDraft>) => {
 			const id = automation.id;
+			if (
+				patch.triggers &&
+				!knownConnectionIds &&
+				(automation.triggers.some((trigger) => trigger.connectionId) ||
+					patch.triggers.some((trigger) => trigger.connectionId))
+			) {
+				throw new Error(t({ message: "Couldn't check connected accounts." }));
+			}
 			if (patch.model !== undefined && selectionBase) {
 				const latest = await utils.automation.get.fetch(
 					{ id },
@@ -185,22 +209,6 @@ export function AutomationBody({
 				})),
 		}),
 		[automation, awaitingIds],
-	);
-
-	const {
-		accounts,
-		isPending: connectionsPending,
-		isUnavailable: connectionsUnavailable,
-		retry: retryConnections,
-	} = useProviderConnections(automation.organizationId);
-	const knownConnectionIds = useMemo(
-		() =>
-			connectionsPending || connectionsUnavailable
-				? undefined
-				: Object.values(accounts).flatMap((list) =>
-						(list ?? []).map((account) => account.id),
-					),
-		[accounts, connectionsPending, connectionsUnavailable],
 	);
 
 	const {

@@ -492,13 +492,30 @@ export const PromptPreviewRetry: Story = {
 	},
 };
 
+export const RetryReadOnlyConnections: Story = {
+	args: { path: "/automations/team", failed: "integration.connectionStatus" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		const retry = canvas.getByRole("button", { name: "Try again" });
+		await expect(retry).toBeEnabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(retry).not.toBeInTheDocument());
+		await expect(canvas.getByRole("button", { name: "Sonnet" })).toBeDisabled();
+	},
+};
+
 export const RetryConnections: Story = {
-	args: { failed: "integration.connectionStatus" },
 	beforeEach: () => {
+		const status = answers["integration.connectionStatus"];
+		answers["integration.connectionStatus"] = () => {
+			throw new Error("Connection lost");
+		};
 		const get = answers["automation.get"];
 		answers["automation.get"] = (input) => ({
 			...(get(input) as object),
 			triggers: [
+				{ id: "hook", connectionId: null, config: { kind: "webhook" } },
 				{
 					id: "trigger",
 					connectionId: "work",
@@ -514,6 +531,7 @@ export const RetryConnections: Story = {
 			],
 		});
 		return () => {
+			answers["integration.connectionStatus"] = status;
 			answers["automation.get"] = get;
 		};
 	},
@@ -533,12 +551,24 @@ export const RetryConnections: Story = {
 		await userEvent.click(await canvas.findByText(/^Review the last 24 hours/));
 		await userEvent.keyboard("Draft");
 		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled(),
 		);
 		await expect(
 			answers["automation.getPrompt"]({ id: "digest" }),
 		).toMatchObject({ prompt: expect.stringContaining("Draft") });
+		const update = apiTrpcClient.automation.update.mutate;
+		const calls = update.mock.calls.length;
+		await userEvent.click(
+			canvas.getAllByRole("button", { name: "Remove trigger" })[0],
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+		);
+		await expect(update).toHaveBeenCalledTimes(calls);
+		answers["integration.connectionStatus"] = () => ({});
 		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
 		await waitFor(() =>
 			expect(
@@ -937,18 +967,5 @@ export const AgentChangedElsewhere: Story = {
 		);
 		await canvas.findByRole("button", { name: "Codex" });
 		await expect(update).toHaveBeenCalledTimes(calls);
-	},
-};
-
-export const RetryReadOnlyConnections: Story = {
-	args: { path: "/automations/team", failed: "integration.connectionStatus" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await canvas.findByText("Couldn't check connected accounts.");
-		const retry = canvas.getByRole("button", { name: "Try again" });
-		await expect(retry).toBeEnabled();
-		await userEvent.click(retry);
-		await waitFor(() => expect(retry).not.toBeInTheDocument());
-		await expect(canvas.getByRole("button", { name: "Sonnet" })).toBeDisabled();
 	},
 };
