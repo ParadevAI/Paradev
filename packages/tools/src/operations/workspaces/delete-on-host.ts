@@ -3,7 +3,12 @@ import { TRPCClientError } from "@trpc/client";
 import type { HostClient } from "../../context";
 
 export type HostBatchOutcome =
-	| { id: string; status: "deleted"; warnings: string[] }
+	| {
+			id: string;
+			status: "deleted";
+			warnings: string[];
+			branchDeleted?: boolean;
+	  }
 	| { id: string; status: "not_found" }
 	| { id: string; status: "failed"; reason: string };
 
@@ -17,10 +22,11 @@ type WorkspaceClient = {
 export async function deleteOnHost(
 	client: WorkspaceClient,
 	ids: string[],
+	deleteBranch = false,
 ): Promise<HostBatchOutcome[]> {
 	const outcomes: HostBatchOutcome[] = [];
 	for (const id of ids) {
-		outcomes.push(await deleteOne(client, id));
+		outcomes.push(await deleteOne(client, id, deleteBranch));
 	}
 	return outcomes;
 }
@@ -28,10 +34,11 @@ export async function deleteOnHost(
 async function deleteOne(
 	client: WorkspaceClient,
 	id: string,
+	deleteBranch: boolean,
 ): Promise<HostBatchOutcome> {
 	let result: Awaited<ReturnType<typeof client.workspace.delete.mutate>>;
 	try {
-		result = await client.workspace.delete.mutate({ id });
+		result = await client.workspace.delete.mutate({ id, deleteBranch });
 	} catch (error) {
 		return { id, status: "failed", reason: rawErrorMessage(error) };
 	}
@@ -39,6 +46,8 @@ async function deleteOne(
 		id,
 		status: "deleted",
 		warnings: result.warnings ?? [],
+		// A host older than the flag drops it and reports no branch deleted.
+		...(deleteBranch ? { branchDeleted: result.branchDeleted === true } : {}),
 	};
 	if ("found" in result && typeof result.found === "boolean") {
 		return result.found ? deleted : { id, status: "not_found" };

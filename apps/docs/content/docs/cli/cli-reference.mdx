@@ -907,17 +907,28 @@ paradev workspaces archive ws_a ws_b ws_c
 	options={[
 		{ flag: "--host <id>", description: "Host the workspaces live on, or `cloud`." },
 		{ flag: "--local", description: "Target this machine." },
+		{ flag: "--delete-branch", description: "Also delete each workspace's local branch. Host workspaces only." },
 	]}
-	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
+	output={`{ deleted: string[]; branchesDeleted?: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
 >
 Delete workspaces on a host now. The project's teardown runs, then the
-worktree folder is removed with any uncommitted changes. Its branch stays. A
+worktree folder is removed with any uncommitted changes. Its branch stays
+unless you pass `--delete-branch`. A
 deleted workspace cannot be restored. A teardown failure does not stop the
 delete; it is reported in `warnings`. A workspace that shares the project's own
 checkout keeps that folder.
 
 Cloud workspaces have no permanent delete: this archives them, the same as
 `workspaces archive`. The output is the same as `workspaces archive`.
+
+`--delete-branch` runs `git branch -D`, so commits that are not pushed are
+lost; there is no confirmation. A branch that cannot be deleted lands in
+`warnings`, and `branchesDeleted` lists the workspaces whose branch is gone.
+Cloud workspaces have no local branch, so the flag is rejected for them.
+
+```bash
+paradev workspaces delete --local ws_a --delete-branch
+```
 </Command>
 
 <Command

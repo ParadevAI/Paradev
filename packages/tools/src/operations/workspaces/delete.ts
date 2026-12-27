@@ -9,6 +9,7 @@ import { requireCloudUnlessHost } from "./require-cloud";
 
 export interface ArchiveReport {
 	deleted: string[];
+	branchesDeleted?: string[];
 	notFound: string[];
 	failed: { id: string; reason: string }[];
 	warnings: string[];
@@ -38,14 +39,31 @@ export const workspacesDelete = defineOperation({
 	cli: ["workspaces", "delete"],
 	title: "Delete workspace",
 	description:
-		"Delete workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. The call fails when no workspace was deleted. Without hostId they are cloud workspaces, archived the same as workspaces_archive. With hostId the delete is permanent, so prefer workspaces_archive unless the user asks to delete: the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays. A teardown failure does not block the delete and is reported in `warnings`, and 'main'-type workspaces cannot be deleted.",
+		"Delete workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. The call fails when no workspace was deleted. Without hostId they are cloud workspaces, archived the same as workspaces_archive. With hostId the delete is permanent, so prefer workspaces_archive unless the user asks to delete: the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays unless deleteBranch is true. A teardown failure does not block the delete and is reported in `warnings`, and 'main'-type workspaces cannot be deleted.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
 		openWorldHint: true,
 	},
-	input: workspaceBatchInput,
-	run: (input, ctx) => runWorkspaceBatch(input, ctx, deleteOnHost),
+	input: workspaceBatchInput.extend({
+		deleteBranch: z
+			.boolean()
+			.optional()
+			.describe(
+				"Also delete each workspace's local branch with git branch -D, so unpushed commits are lost. Host workspaces only; ids whose branch was deleted are listed in `branchesDeleted`.",
+			),
+	}),
+	run: async (input, ctx) => {
+		if (input.deleteBranch && !input.hostId) {
+			throw new ToolError(
+				"deleteBranch only applies to workspaces on a host",
+				"Pass hostId if the workspaces live on a machine",
+			);
+		}
+		return runWorkspaceBatch(input, ctx, (host, ids) =>
+			deleteOnHost(host, ids, input.deleteBranch),
+		);
+	},
 });
 
 type HostBatch = (
@@ -87,6 +105,10 @@ export async function runWorkspaceBatch(
 	for (const outcome of await onHost(host, ids)) {
 		if (outcome.status === "deleted") {
 			report.deleted.push(outcome.id);
+			if (outcome.branchDeleted !== undefined) {
+				report.branchesDeleted ??= [];
+				if (outcome.branchDeleted) report.branchesDeleted.push(outcome.id);
+			}
 			for (const warning of outcome.warnings) {
 				report.warnings.push(`${outcome.id}: ${warning}`);
 			}

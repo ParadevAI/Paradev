@@ -4774,6 +4774,12 @@
 			"runnable": true,
 			"options": [
 				{
+					"name": "delete-branch",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "host",
 					"aliases": [],
 					"type": "string",

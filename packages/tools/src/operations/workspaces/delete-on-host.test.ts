@@ -69,3 +69,40 @@ test("an older host whose follow-up check fails reports the id as failed", async
 		{ id: "5a17058b", status: "failed", reason: "socket hang up" },
 	]);
 });
+
+test("forwards deleteBranch and reports what the host did with the branch", async () => {
+	const sent: unknown[] = [];
+	const host = (branchDeleted?: boolean) =>
+		({
+			workspace: {
+				delete: {
+					mutate: async (input: unknown) => {
+						sent.push(input);
+						return {
+							success: true,
+							found: true,
+							warnings: [],
+							...(branchDeleted === undefined ? {} : { branchDeleted }),
+						};
+					},
+				},
+				get: { query: async () => ({}) },
+			},
+		}) as never;
+
+	expect(await deleteOnHost(host(false), ["a"])).toEqual([
+		{ id: "a", status: "deleted", warnings: [] },
+	]);
+	expect(await deleteOnHost(host(true), ["b"], true)).toEqual([
+		{ id: "b", status: "deleted", warnings: [], branchDeleted: true },
+	]);
+	// A host older than the flag returns no branchDeleted.
+	expect(await deleteOnHost(host(), ["c"], true)).toEqual([
+		{ id: "c", status: "deleted", warnings: [], branchDeleted: false },
+	]);
+	expect(sent).toEqual([
+		{ id: "a", deleteBranch: false },
+		{ id: "b", deleteBranch: true },
+		{ id: "c", deleteBranch: true },
+	]);
+});
