@@ -101,6 +101,76 @@ const DIRECT_MESSAGES: DirectMessage[] = [
 		author: "Koller",
 		directMessage: true,
 	},
+	{
+		id: "dm-hayden",
+		content:
+			"… love what you guys have done with superset. i actually switched from conductor because i like superset better. …",
+		author: "hayden",
+		directMessage: true,
+	},
+	{
+		id: "dm-adam-tzagournis",
+		content:
+			"loving Superset so far I'm a happy paying customer. Was a T3 code, cursor, and cmux user, but Superset is by far the best IMO. …",
+		author: "Adam Tzagournis",
+		directMessage: true,
+	},
+	{
+		id: "dm-arjun-bakhale",
+		content:
+			"just switched from conductor to superset\n\nBeing able to work from my local checkout instead of exclusively worktrees was a killer features",
+		author: "Arjun Bakhale",
+		directMessage: true,
+	},
+	{
+		id: "dm-galin-denev",
+		content:
+			"I must say very good job with superset, so easy to use and fast, keyboard navigation is so good (previously was using conductor) …",
+		author: "Galin Denev",
+		directMessage: true,
+	},
+	{
+		id: "dm-second1",
+		content:
+			"I'm not going to be able to live without Superset. Please never stop. …",
+		author: "second1",
+		directMessage: true,
+	},
+	{
+		id: "dm-rahul-karajgikar",
+		content:
+			"… been loving superset, using it for the last few months as my daily driver …",
+		author: "Rahul Karajgikar",
+		directMessage: true,
+	},
+	{
+		id: "dm-nikhil",
+		content:
+			"… been a user of paradev since the early superset days and its been super instrumental in allowing us to build Nexus",
+		author: "Nikhil",
+		directMessage: true,
+	},
+	{
+		id: "dm-zhapar",
+		content:
+			"… I tried every product before but this one was the first one that I was very excited to use and all the features implementation were just what I wanted and needed. …",
+		author: "Zhapar",
+		directMessage: true,
+	},
+	{
+		id: "dm-quietrocket",
+		content:
+			"… I finally switched to pro. The remote workspace feature is killer! …",
+		author: "QuietRocket",
+		directMessage: true,
+	},
+	{
+		id: "dm-elizabeth-yin",
+		content:
+			"… finally downloaded Superset this weekend (in an attempt to spin up a ton of agents to maximize my Fable use before it goes away in a couple of days 😂) Great product!",
+		author: "Elizabeth Yin",
+		directMessage: true,
+	},
 ];
 
 export type Review = DirectMessage | (Testimonial & { directMessage?: false });
@@ -117,13 +187,17 @@ export const REVIEW_SECTIONS = [
 		title: msg({ message: "Switching to Paradev from another tool" }),
 		reviewIds: [
 			"pulkit_gupta2",
+			"dm-hayden",
 			"dm-ludo-granger",
 			"dm-kyle-jung",
 			"ro10072000",
 			"aidailyprimer",
+			"dm-adam-tzagournis",
 			"luk_designer",
 			"ericclemmons",
+			"dm-arjun-bakhale",
 			"taybgibb",
+			"dm-galin-denev",
 			"MrJamesHenry",
 			"ivenvd",
 		],
@@ -133,12 +207,16 @@ export const REVIEW_SECTIONS = [
 		title: msg({ message: "Using Paradev every day" }),
 		reviewIds: [
 			"juristr",
+			"dm-second1",
 			"dm-tom-redman",
 			"dm-koller",
 			"arnaud_breton",
+			"dm-rahul-karajgikar",
 			"LeosReal",
+			"dm-nikhil",
 			"jalcowastaken",
 			"chrislaupama",
+			"dm-zhapar",
 			"blader",
 			"abhiaiyer",
 			"jamesfong",
@@ -150,6 +228,8 @@ export const REVIEW_SECTIONS = [
 		reviewIds: [
 			"AIC_Hugo",
 			"dm-jimmy-hatzell",
+			"dm-quietrocket",
+			"dm-elizabeth-yin",
 			"jokull",
 			"charlielamb",
 			"therealdajayi",
