@@ -32,8 +32,8 @@ Diagnose first, change one thing at a time, verify after each change.
 | Private repos will not clone on a host added with `hosts add` | sign in GitHub there: `ssh -t <ssh-target> gh auth login` (install `gh` first if missing) |
 | Linux host stops when the user logs out of it | enable lingering on that machine: `loginctl enable-linger` |
 | `hosts add` stops on an empty or invalid `/etc/machine-id` (cloned VM or container image) | on that machine, as root, `rm -f /etc/machine-id && systemd-machine-id-setup`, then re-run `hosts add`. The user runs this, since it needs root on their box |
-| `paradev pages publish` in a Paradev terminal fails with "Not a member of organization" | `superset update`; newer CLIs use the desktop app's account inside its terminals |
-| CLI and desktop app version mismatch, or stale CLI | `superset update` |
+| `paradev pages publish` in a Paradev terminal fails with "Not a member of organization" | update the desktop app or use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install); newer CLIs use the desktop app's account inside its terminals |
+| CLI and desktop app version mismatch, or stale CLI | update the desktop app or use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install) |
 | `workspaces`, `agents`, or `terminals` inside a local workspace fails with "No cloud workspace … in this organization" | the account has cloud workspaces, so these default to the cloud; add `--local` (or `--host <id>`) |
 | An agent in a cloud workspace keeps an old sign-in after reconnecting Claude or Codex | `paradev workspaces restart <id>`; it ends every terminal and agent there, so ask first |
 | A cloud workspace was archived by mistake | `paradev workspaces unarchive <id>`; within 7 days it keeps its disk, after that it starts fresh from its environment |

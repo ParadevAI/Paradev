@@ -421,17 +421,19 @@ Update the Paradev CLI and host server binary.
 	options={[
 		{ flag: "--check", description: "Only check for updates; don't install." },
 		{ flag: "--force", description: "Re-install even if already on that version." },
-		{ flag: "--version <version>", description: "Install a specific version (e.g. `0.1.2`) instead of the rolling latest. Accepts upgrade or downgrade." },
+		{ flag: "--version <version>", description: "Install a specific release that supports the managed runtime." },
 	]}
 >
-Downloads the matching `superset-<platform>.tar.gz` from GitHub Releases
-and replaces the install root. Only available in built binaries; it errors
-under `bun run dev`.
+Use this command only after a [managed standalone install](/cli/getting-started#standalone-install).
+Older updaters can delete projects. The managed updater downloads
+`paradev-<platform>.tar.gz` from GitHub Releases and replaces only the
+verified runtime directory. It refuses to replace a modified runtime.
+Use the desktop app or Homebrew to update their copies.
 
 ```bash
 paradev update                     # upgrade to the latest release
 paradev update --check             # show current → target without installing
-paradev update --version 0.1.2     # install a specific version (up or down)
+paradev update --version <version> # install a specific supported release
 ```
 
 <CommandReturns>
@@ -439,7 +441,7 @@ The current and target version, plus whether anything changed.
 
 <HumanOutput>
 ```text
-Updated 0.1.4 → 0.1.5 (/Users/you/.local/share/superset)
+Updated 0.1.4 → 0.1.5 (/Users/you/.paradev/runtime)
 ```
 </HumanOutput>
 
