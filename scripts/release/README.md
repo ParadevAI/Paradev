@@ -9,7 +9,9 @@ Use the [release skill](../../.agents/skills/release/SKILL.md) (`$release` in
 Codex or `/release` in Claude Code) to review changes since the last published
 desktop release. It recommends a patch, minor or major bump, checks for CLI
 hotfixes and daemon changes, and shows the draft command for approval.
-The interactive menu leaves the choice to you.
+The interactive menu does not check CLI tags. If a CLI hotfix already
+uses the suggested patch, enter a version above both streams. Otherwise
+the lockstep workflow skips the CLI build.
 
 ## Model
 
@@ -139,10 +141,11 @@ with `--daemon` (for a desktop release you can instead ship the daemon fix via
 
 ## Re-cut / clean up a release
 
+For a CLI hotfix, set `version` to the exact plain version you intend to remove.
+
 ```bash
-gh release delete cli-v1.14.0-2 --yes --cleanup-tag   # delete release + remote tag
-git tag -d cli-v1.14.0-2                               # delete local tag
-# then re-run the release, or pass --republish (desktop) to recreate the same version
+gh release delete "cli-v${version:?}" --yes --cleanup-tag   # delete release + remote tag
+git tag -d "cli-v${version:?}"                              # delete local tag
 ```
 
 Only re-cut a CLI tag from code that uses the new archive names. A historical

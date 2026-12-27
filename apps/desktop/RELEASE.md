@@ -37,9 +37,8 @@ bun run release desktop 0.0.50
 bun run release desktop --publish
 bun run release desktop 0.0.50 --publish
 
-# Non-interactive (e.g. an agent): pass a version; use --republish to
-# recreate an existing tag instead of being prompted.
-bun run release desktop 0.0.50 --republish
+# Draft from a specific commit on a dedicated release branch
+bun run release desktop 0.0.50 "${commit_sha:?}"
 ```
 
 To publish a draft:

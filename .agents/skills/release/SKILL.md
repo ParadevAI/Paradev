@@ -29,14 +29,25 @@ use their separate instructions and stop this workflow.
    If the list omits the last stable release, page back further. If the
    baseline is unclear or a newer desktop draft exists, report it and
    resolve the release target before cutting another.
-3. Use `git log --oneline <base>..<sha>` to find PRs. Inspect their descriptions
+3. Check `git rev-parse --is-shallow-repository` before using history. If true,
+   run `git fetch --unshallow origin` or deepen until the target and baseline
+   have a common ancestor and the daemon version change below has a parent.
+   A shallow boundary can look like a version bump. If the required history
+   is unavailable, report the gap and stop.
+4. Use `git log --oneline <base>..<sha>` to find PRs. Inspect their descriptions
    and the net changes with `git diff <base> <sha>`. A release branch can have
    a separate bump commit, so a merge-base diff can miss changes. Include
    shared dependencies, packaging and client compatibility. Check any newer
    CLI hotfix against the target for fixes that would be lost.
-4. Match the daemon guard in `scripts/release/lib.ts`. Find the last manifest
-   change with `git log -1 --format=%H <sha> -- packages/pty-daemon/package.json`.
-   If `git diff <that-commit> <sha> -- packages/pty-daemon/src` shows changes,
+5. Find the last daemon version change. The tool's guard checks the last
+   manifest edit, which can be a dependency update.
+
+   ```sh
+   git log -1 -G '^[[:space:]]*"version":' --format=%H <sha> -- packages/pty-daemon/package.json
+   ```
+
+   Verify the version changed against that commit's parent. If
+   `git diff <version-commit> <sha> -- packages/pty-daemon/src` shows changes,
    include `--daemon` to bump its independent patch version.
 
 ## Recommend one version
@@ -60,6 +71,11 @@ and CLI `1.4.3`, a patch is `1.4.4`, a minor is `1.5.0`, and a major is
 
 ## Hand off to the release tool
 
+Check `git show <sha>:apps/desktop/package.json`. If the target already has
+the proposed version, the tool skips all bumps (even with `--daemon`) and
+the bump PR. In that case, stop if the CLI or host-service version differs or the daemon
+still needs a bump.
+
 Show the baseline, pinned SHA, recommended version and bump type, decisive
 PRs or commits, compatibility risks, and exact draft command. For advice
 only, stop here.
@@ -73,7 +89,8 @@ SHA. Recheck the runbook prerequisites and both remote tags first. Check
 the remote branch `release-desktop-v<version>-<first 9 SHA characters>`
 too. The tool deletes it before pushing. Stop on any collision.
 
-The tool pushes a dedicated branch and tag and opens a bump PR. On failure,
-report what was created and stop before retrying. Follow the [CLA check](../../../AGENTS.md#cla-check)
-and share the PR, build and draft links. Publish, merge or replace a tag
-only on explicit request.
+Run the command once in a background terminal and monitor it through the
+build. It pushes a dedicated branch and tag. Follow the [CLA check](../../../AGENTS.md#cla-check)
+for any bump PR. Share the PR, build and draft links as they appear. If the
+command fails or loses contact, check GitHub, report what was created and
+stop. Publish, merge or replace a tag only on explicit request.
