@@ -108,8 +108,16 @@ export class SessionStore {
 			session.bufferBytes > session.bufferCap &&
 			session.buffer.length > 0
 		) {
-			const head = session.buffer.shift();
-			if (head) session.bufferBytes -= head.byteLength;
+			const excess = session.bufferBytes - session.bufferCap;
+			const head = session.buffer[0];
+			if (!head) break;
+			if (head.byteLength <= excess) {
+				session.buffer.shift();
+				session.bufferBytes -= head.byteLength;
+			} else {
+				session.buffer[0] = head.subarray(excess);
+				session.bufferBytes -= excess;
+			}
 		}
 	}
 

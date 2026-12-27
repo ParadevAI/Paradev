@@ -83,4 +83,21 @@ describe("SessionStore", () => {
 		// Final chunk must always be present
 		expect(store.snapshotBuffer(session).toString()).toContain("chunk99-");
 	});
+
+	test("appendOutput retains trailing bufferCap bytes when a single chunk exceeds bufferCap", () => {
+		const store = new SessionStore({ bufferCap: 8 });
+		const session = store.add("s0", fakePty({ cols: 80, rows: 24 }));
+		store.appendOutput(session, Buffer.from("0123456789ABCDEF"));
+		expect(store.snapshotBuffer(session).toString()).toBe("89ABCDEF");
+		expect(session.bufferBytes).toBe(8);
+	});
+
+	test("appendOutput trims a full head chunk instead of wiping the buffer on 1 new byte", () => {
+		const store = new SessionStore({ bufferCap: 10 });
+		const session = store.add("s0", fakePty({ cols: 80, rows: 24 }));
+		store.appendOutput(session, Buffer.from("0123456789"));
+		store.appendOutput(session, Buffer.from("X"));
+		expect(store.snapshotBuffer(session).toString()).toBe("123456789X");
+		expect(session.bufferBytes).toBe(10);
+	});
 });
