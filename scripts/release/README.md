@@ -3,6 +3,16 @@
 The release toolchain is `scripts/release/*.ts` (TypeScript, run by Bun — no build
 step). One entry point: **`bun run release`**.
 
+## Choose a desktop version
+
+Use the [release skill](../../.agents/skills/release/SKILL.md) (`$release` in
+Codex or `/release` in Claude Code) to review changes since the last published
+desktop release. It recommends a patch, minor or major bump, checks for CLI
+hotfixes and daemon changes, and shows the draft command for approval.
+The interactive menu does not check CLI tags. If a CLI hotfix already
+uses the suggested patch, enter a version above both streams. Otherwise
+the lockstep workflow skips the CLI build.
+
 ## Model
 
 - **desktop == host-service == cli** at each desktop release — one unified plain
@@ -34,7 +44,7 @@ step). One entry point: **`bun run release`**.
 | `bun run release mobile review --whats-new "…"` | Sends the uploaded iOS build to App Review. |
 
 `version` for a desktop release is `MAJOR.MINOR.PATCH` (or omit for the
-patch/minor/major menu). See `bun run release desktop --help`.
+patch/minor/major menu). See `bun run release --help`.
 
 ## Cut from a release branch (not `main`)
 
@@ -129,22 +139,22 @@ The daemon changed but you're not bumping it → old daemons won't update. Re-ru
 with `--daemon` (for a desktop release you can instead ship the daemon fix via
 `bun run release cli --daemon`).
 
-## Re-cut / clean up a release
+## Correct a published CLI release
 
-```bash
-gh release delete cli-v1.14.0-2 --yes --cleanup-tag   # delete release + remote tag
-git tag -d cli-v1.14.0-2                               # delete local tag
-# then re-run the release, or pass --republish (desktop) to recreate the same version
-```
+Keep published CLI tags and downloads available. The installer and updater
+read `cli-v2-latest/version.txt` and download archives from the corresponding
+versioned release. Pinned installs can still request an older version.
 
-Only re-cut a CLI tag from code that uses the new archive names. A historical
-workflow can restore the unsafe feed. The current workflow only moves the
-`cli-v2-latest` pointer and Homebrew forward.
+Ship the fix as a new patch using the CLI hotfix flow above. Verify that
+`cli-v2-latest/version.txt` points to the new version and that all four
+`paradev-<target>.tar.gz` downloads work. Check both Homebrew formulae
+once the bump runs. Never rerun a historical workflow that can restore
+the unsafe feed.
 
 ## Agent / non-interactive
 
-Every action is reachable via flags; prompts only fire on a TTY. Pass a version
-explicitly and add `--republish` to skip the tag-exists prompt. Flows also export
+Prompts only fire on a TTY. Pass a version explicitly. Use `--republish` only
+when authorized to delete and recreate an existing release and tag. Flows also export
 `runDesktop(args)` / `runCli(args)` for programmatic use.
 
 ## Prerequisites
