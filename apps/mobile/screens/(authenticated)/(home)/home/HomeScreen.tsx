@@ -21,7 +21,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { useCloudWorkspaceItems } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -162,6 +161,7 @@ export function HomeScreen() {
 		cache,
 	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
 	const {
+		rows: activeCloud,
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
@@ -170,7 +170,6 @@ export function HomeScreen() {
 	const showArchived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud, isReady: archivedReady } =
 		useArchivedCloudWorkspaces({ enabled: showArchived });
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -376,9 +375,14 @@ export function HomeScreen() {
 	});
 
 	const refreshHostData = useCallback(() => {
-		void queryClient.invalidateQueries({
-			queryKey: ["host-service", "workspaces", "list"],
-		});
+		void queryClient.refetchQueries(
+			{
+				queryKey: ["host-service", "workspaces", "list"],
+				type: "active",
+				stale: true,
+			},
+			{ cancelRefetch: false },
+		);
 		void queryClient.invalidateQueries({
 			queryKey: ["host-terminals", "list"],
 		});

@@ -166,6 +166,31 @@ describe("polling", () => {
 		client.clear();
 	});
 
+	test("a quick return reuses a successful list but invalidation still refreshes it", async () => {
+		const client = new QueryClient();
+		let calls = 0;
+		const list = async () => {
+			calls++;
+			return rows;
+		};
+		const options = (visible: boolean) =>
+			hostWorkspacesQueryOptions(host(true), "https://relay/m1", list, visible);
+		const home = new QueryObserver(client, options(true));
+		const unsubscribe = home.subscribe(() => {});
+		await intervals(0);
+		home.setOptions(options(false));
+		home.setOptions(options(true));
+		await intervals(0);
+		expect(calls).toBe(1);
+		home.setOptions(options(false));
+		await client.invalidateQueries({ queryKey: options(true).queryKey });
+		home.setOptions(options(true));
+		await intervals(0);
+		expect(calls).toBe(2);
+		unsubscribe();
+		client.clear();
+	});
+
 	test("a covered Home stops listing workspaces and lists them at once when uncovered", async () => {
 		const client = new QueryClient();
 		let calls = 0;

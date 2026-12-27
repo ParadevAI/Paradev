@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { navigationQueryOptions } from "@/hooks/navigationQueryOptions";
 import type { HostWorkspaceRow } from "@/lib/host-service/client";
 
 export interface HostWorkspaceItem extends HostWorkspaceRow {
@@ -103,6 +104,7 @@ export function hostWorkspacesQueryOptions(
 	return {
 		queryKey: getHostWorkspacesQueryKey(host.machineId, host.organizationId),
 		enabled: host.isOnline && polling,
+		...navigationQueryOptions,
 		refetchInterval: WORKSPACES_REFETCH_INTERVAL_MS,
 		retry: 1,
 		networkMode: "always" as const,

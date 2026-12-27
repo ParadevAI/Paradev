@@ -94,11 +94,18 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		archived,
 		sort,
 		collapsed,
-		activityTs,
 		hostAttention,
 		cloudAttention,
 		labels,
 	} = input;
+	const times = new Map<HostWorkspaceItem, number>();
+	const activityTs = (workspace: HostWorkspaceItem) => {
+		const cached = times.get(workspace);
+		if (cached !== undefined) return cached;
+		const time = input.activityTs(workspace);
+		times.set(workspace, time);
+		return time;
+	};
 	const isCollapsed = (placeId: string, key: string) =>
 		!!collapsed?.[collapsedProjectKey(placeId, key)];
 	const placeCollapsed = (placeId: string) =>
