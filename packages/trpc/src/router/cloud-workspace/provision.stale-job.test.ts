@@ -63,8 +63,18 @@ let duringStop: () => Promise<void>;
 let exists: boolean;
 let boots: number;
 
+let lockSeq = 0;
+let activeLock = 0;
 stub(dbUtils, {
-	withConnectionLock: (_key: string, run: () => Promise<unknown>) => run(),
+	withConnectionLock: async (_key: string, run: () => Promise<unknown>) => {
+		const previous = activeLock;
+		activeLock = ++lockSeq;
+		try {
+			return await run();
+		} finally {
+			activeLock = previous;
+		}
+	},
 });
 stub(db, { update: local.update.bind(local) });
 stub(db.query.cloudWorkspaces, { findFirst: read });
@@ -275,6 +285,21 @@ test("a drive still held at the deadline fails only the replacement without a bo
 	expect(boots).toBe(0);
 	expect(stopped).toEqual([replacement.providerSandboxId]);
 	expect(moves).toEqual(["failed"]);
+});
+
+test("cleanup after provider failure is inside the same lock as creation", async () => {
+	let creating = 0;
+	let stopping = 0;
+	duringCreate = async () => {
+		creating = activeLock;
+		throw new Error("failed create");
+	};
+	duringStop = async () => {
+		stopping = activeLock;
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("failed");
+	expect(creating).toBeGreaterThan(0);
+	expect(stopping).toBe(creating);
 });
 
 test("a failure after undo stops the old box without failing the new chat moves", async () => {

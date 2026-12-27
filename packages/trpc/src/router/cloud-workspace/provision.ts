@@ -208,12 +208,10 @@ async function provision(
 	input: ProvisionCloudWorkspaceInput,
 	span: Sentry.Span,
 ): Promise<ProvisionCloudWorkspaceOutcome> {
-	const found = await db.query.cloudWorkspaces.findFirst({
+	const row = await db.query.cloudWorkspaces.findFirst({
 		where: eq(cloudWorkspaces.id, input.cloudWorkspaceId),
 	});
-	if (!found) return "skipped";
-	if (found.status !== "provisioning") return "skipped";
-	let row = found;
+	if (row?.status !== "provisioning") return "skipped";
 
 	const providerSandboxId = row.providerSandboxId;
 	// Only creates carried a launch or naming prompt before jobs named their box.
@@ -248,7 +246,42 @@ async function provision(
 							error,
 						),
 					);
+	try {
+		return await provisionBox(row, input, span);
+	} finally {
+		await naming;
+	}
+}
+
+async function provisionBox(
+	found: typeof cloudWorkspaces.$inferSelect,
+	input: ProvisionCloudWorkspaceInput,
+	span: Sentry.Span,
+): Promise<ProvisionCloudWorkspaceOutcome> {
 	let bootId: string | null = null;
+	let preparedClaim: Awaited<ReturnType<typeof buildSandboxClaim>>;
+	const providerSandboxId = found.providerSandboxId;
+	let row = found;
+	const fail = async (error: unknown) => {
+		try {
+			await failCloudWorkspace({
+				scope: {
+					cloudWorkspaceId: row.id,
+					organizationId: row.organizationId,
+					bootId,
+				},
+				from: ["provisioning"],
+				box: providerSandboxId,
+				reason: provisionFailureReason(error),
+				error,
+			});
+		} finally {
+			await cleanupProvision(row, bootId, "provision_failed");
+		}
+		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
+		return "failed" as const;
+	};
+
 	try {
 		if (
 			row.workspaceDrive &&
@@ -256,7 +289,6 @@ async function provision(
 		) {
 			// A previous create can have claimed the drive without appearing in the provider listing yet.
 			if (!(await withProvisionLock(row.id, () => stillProvisioning(row)))) {
-				await naming;
 				return "skipped";
 			}
 			const detached = await waitForDriveDetached(
@@ -265,7 +297,6 @@ async function provision(
 				providerSandboxId,
 			);
 			if (!(await stillProvisioning(row))) {
-				await naming;
 				return "skipped";
 			}
 			if (!detached)
@@ -275,7 +306,6 @@ async function provision(
 		}
 		const drive = await withDrive(found);
 		if (!drive) {
-			await naming;
 			return "skipped";
 		}
 		row = drive.row;
@@ -306,10 +336,15 @@ async function provision(
 		]);
 		if (fork.status === "rejected") throw fork.reason;
 		if (prepared.status === "rejected") throw prepared.reason;
-		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
-			prepared.value;
-		if (bootId) span.setAttribute("boot.id", bootId);
-		const created = await withProvisionLock(row.id, async () => {
+		preparedClaim = prepared.value;
+	} catch (error) {
+		return withProvisionLock(row.id, () => fail(error));
+	}
+	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
+		preparedClaim;
+	if (bootId) span.setAttribute("boot.id", bootId);
+	const created = await withProvisionLock(row.id, async () => {
+		try {
 			if (!(await stillProvisioning(row))) {
 				if (bootId)
 					await releaseBoot(bootId, "provision_abandoned", {
@@ -366,57 +401,40 @@ async function provision(
 				return null;
 			}
 			return { sandbox, answer };
-		});
-		if (!created) {
-			await naming;
-			return "skipped";
+		} catch (error) {
+			return fail(error);
 		}
-		const { sandbox, answer } = created;
-		nudge(row.organizationId, "cloud_workspaces");
-		await queueChatMovesTo(row.id).catch((error) =>
-			console.error(
-				`[cloud-workspace] could not start the chat moving into ${row.id}`,
-				error,
-			),
-		);
-		await scheduleRulesRefresh(row.id, rulesExpireAt);
-		if (sandbox.expiresAt) {
-			await recordSandboxAwake(
-				row.id,
-				{
-					expiresAt: sandbox.expiresAt,
-					sessionId: sandbox.sessionId,
-				},
-				providerSandboxId,
-			);
-		}
-		await recordBootTrace(
-			{ cloudWorkspaceId: row.id, organizationId: row.organizationId, bootId },
-			span,
-			bootPhases(answer),
-		);
-		await naming;
-		return "provisioned";
-	} catch (error) {
-		await naming;
-		try {
-			await failCloudWorkspace({
-				scope: {
-					cloudWorkspaceId: row.id,
-					organizationId: row.organizationId,
-					bootId,
-				},
-				from: ["provisioning"],
-				box: providerSandboxId,
-				reason: provisionFailureReason(error),
-				error,
-			});
-		} finally {
-			await cleanupProvision(row, bootId, "provision_failed");
-		}
-		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
-		return "failed";
+	});
+	if (created === "failed") return "failed";
+	if (!created) {
+		return "skipped";
 	}
+	const { sandbox, answer } = created;
+	nudge(row.organizationId, "cloud_workspaces");
+	await queueChatMovesTo(row.id).catch((error) =>
+		console.error(
+			`[cloud-workspace] could not start the chat moving into ${row.id}`,
+			error,
+		),
+	);
+	await scheduleRulesRefresh(row.id, rulesExpireAt);
+	if (sandbox.expiresAt) {
+		await recordSandboxAwake(
+			row.id,
+			{
+				expiresAt: sandbox.expiresAt,
+				sessionId: sandbox.sessionId,
+			},
+			providerSandboxId,
+		);
+	}
+	await recordBootTrace(
+		{ cloudWorkspaceId: row.id, organizationId: row.organizationId, bootId },
+		span,
+		bootPhases(answer),
+	);
+
+	return "provisioned";
 }
 
 async function cleanupProvision(
