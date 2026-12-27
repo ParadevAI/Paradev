@@ -47,6 +47,12 @@ export function useReconcileAgentTabs({
 				stores,
 				workspaceId,
 				signal,
+				readClosedChat: async (sessionId) => {
+					const { session, live } = await transport.getSession({ sessionId });
+					if (!session?.closedAt || live || session.scopeId !== workspaceId)
+						return null;
+					return { ...session, live, terminalId: null };
+				},
 				read: async () => {
 					const [chats, terminals] = await Promise.allSettled([
 						transport.listSessions({ workspaceId, limit: CHAT_SESSIONS_LIMIT }),

@@ -14,6 +14,7 @@ export type ChatSessionInit = {
 	harness: string;
 	agentConfigId?: string | null;
 	launchTerminalId?: string | null;
+	closedAt?: number;
 	harnessSessionId?: string | null;
 	status?: SessionStatus;
 	title?: string | null;
@@ -45,7 +46,7 @@ export function openEpoch(db: ChatDb, init: ChatSessionInit): OpenedEpoch {
 			title: init.title ?? null,
 			queuedCount: 0,
 			updatedAt: Date.now(),
-			closedAt: null,
+			closedAt: init.closedAt ?? null,
 		});
 		return { epoch, minted: true };
 	}

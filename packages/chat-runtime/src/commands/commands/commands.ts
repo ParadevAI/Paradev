@@ -849,7 +849,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					harness: parsed.harness,
 					agentConfigId,
 					harnessSessionId: parsed.resume?.harnessSessionId,
-					launchTerminalId: terminalId,
+					...(stagedRecoveries.has(sessionId)
+						? { closedAt: Date.now() }
+						: { launchTerminalId: terminalId }),
 				});
 				try {
 					options.live.create({
@@ -1049,6 +1051,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								running(row.sessionId),
 						);
 				if (shared()) return null;
+				// A chat without a launch terminal occupies a desktop pane keyed by its own id.
+				const launchId = terminalId ?? row?.launchTerminalId ?? sessionId;
 				const replacementId = mintSessionId();
 				stagedRecoveries.add(replacementId);
 				try {
@@ -1059,8 +1063,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd,
 						harness,
 						agentConfigId: agentConfigId ?? null,
-						// A chat without a launch terminal occupies a desktop pane keyed by its own id.
-						terminalId: terminalId ?? row?.launchTerminalId ?? sessionId,
+						terminalId: launchId,
 						...sessionSelections(source.state),
 						...(nativeId
 							? {
@@ -1093,6 +1096,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						)
 							return null;
 						next.prompt(content, commandId);
+						options.sessions.markOpen(replacementId, launchId);
 						stagedRecoveries.delete(replacementId);
 						await closeChat(sessionId).catch(() => undefined);
 						return replacementId;

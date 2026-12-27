@@ -19,10 +19,17 @@ const content = [
 	},
 ];
 async function failedChat({
+	terminalId,
 	saved = false,
 	crashed = false,
 	failStart = false,
 	wrongId = false,
+}: {
+	terminalId?: string;
+	saved?: boolean;
+	crashed?: boolean;
+	failStart?: boolean;
+	wrongId?: boolean;
 } = {}) {
 	const agents: FakeHarness[] = [];
 	const failure: FakeHarnessScript["turns"][number] = [
@@ -72,6 +79,7 @@ async function failedChat({
 	const workspaceId = "workspace";
 	const { sessionId } = await caller.createSession({
 		workspaceId,
+		terminalId,
 		commandId: randomUUID(),
 		harness: FAKE_HARNESS,
 	});
@@ -123,7 +131,8 @@ test.each([
 		const staged = runtime.sessions
 			.listByScope(input.workspaceId)
 			.find((row) => row.sessionId !== input.sessionId);
-		expect(staged?.launchTerminalId).toBe(input.sessionId);
+		expect(staged?.closedAt).toBeTruthy();
+		expect(staged?.launchTerminalId).toBeNull();
 		const listedIds = () =>
 			runtime.commands
 				.listSessions({ scopeId: input.workspaceId })
@@ -203,5 +212,37 @@ test("failed startup or a changed native id keeps the signed-out conversation op
 		} finally {
 			await runtime.dispose();
 		}
+	}
+});
+
+test("a staged retry cannot take over a saved launch before acceptance", async () => {
+	const terminalId = "shared-launch";
+	const { runtime, input } = await failedChat({ terminalId, saved: true });
+	try {
+		const recovery = runtime.commands.recoverTurn({
+			...input,
+			cwd: "/tmp/workspace",
+		});
+		const launch = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: input.workspaceId,
+			cwd: "/tmp/workspace",
+			harness: FAKE_HARNESS,
+			terminalId,
+			reuseLaunchChat: true,
+		});
+		const restored = runtime.sessions
+			.listByScope(input.workspaceId)
+			.filter((row) => !row.closedAt)
+			.map((row) => row.sessionId);
+		const accepted = await recovery;
+		expect(accepted).toBeTruthy();
+		expect(launch.sessionId).toBe(input.sessionId);
+		expect(restored).toEqual([input.sessionId]);
+		expect(
+			runtime.sessions.findByLaunchTerminal(input.workspaceId, terminalId),
+		).toMatchObject({ sessionId: accepted });
+	} finally {
+		await runtime.dispose();
 	}
 });

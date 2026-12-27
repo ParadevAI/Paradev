@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { type CreatePaneInput, createWorkspaceStore } from "@superset/panes";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
+import { CHAT_SESSIONS_LIMIT } from "../../constants";
 import type { ListedChatSession } from "../chatConversations";
 import {
 	createAgentTabSync,
@@ -84,6 +85,35 @@ const fileTab: { panes: [CreatePaneInput<PaneViewerData>] } = {
 };
 
 describe("agentTabSync", () => {
+	it("follows a retry after the original falls outside the host listing", async () => {
+		const state = createAgentTabSync();
+		const stores = workspace();
+		const source = chat("old", {
+			terminalId: null,
+			launchTerminalId: "launch",
+		});
+		await sync(state, stores, { chats: [source] });
+		const chats = [
+			chat("next", { terminalId: "launch" }),
+			...Array.from({ length: CHAT_SESSIONS_LIMIT - 1 }, (_, i) =>
+				chat(String(i), { live: false, closedAt: 1 }),
+			),
+		];
+		const read: string[] = [];
+		await syncWithHost(state, {
+			stores,
+			workspaceId,
+			signal: live,
+			read: async () => ({ chats }),
+			readClosedChat: async (id) => {
+				read.push(id);
+				return { ...source, live: false, closedAt: 10 };
+			},
+		});
+		expect(shownSessions(stores)).toEqual(["next"]);
+		expect(read).toEqual(["old"]);
+	});
+
 	it("a workspace that opened empty selects its newest chat, even when setup tabs land while the host is read", async () => {
 		const stores = workspace();
 		await syncWithHost(createAgentTabSync(), {
