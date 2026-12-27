@@ -200,11 +200,17 @@ export async function createChatSessionInWorkspace(
 	const continued = input.continueSessionId
 		? await continueChat(ctx, input, target, launch.terminalId)
 		: null;
+	const live = continued && chat.live.get(continued.sessionId);
+	// A queued prompt could be sent after someone changes the model.
 	if (
 		continued &&
 		(!input.pinnedModel ||
-			sessionSelections(chat.live.get(continued.sessionId)?.state).modelId ===
-				input.pinnedModel)
+			(live &&
+				live.state.status === "idle" &&
+				!live.busy &&
+				!live.state.usageLimit &&
+				!live.queuedCount &&
+				sessionSelections(live.state).modelId === input.pinnedModel))
 	) {
 		if (input.prompt.trim())
 			chat.commands.prompt({

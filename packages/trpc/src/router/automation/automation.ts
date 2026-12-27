@@ -69,6 +69,7 @@ import {
 } from "../utils/active-org";
 import { dispatchAutomation } from "./dispatch";
 import {
+	assertAutomationUpdateTarget,
 	assertNotArchived,
 	automationAgentUpdate,
 	automationBaseColumns,
@@ -733,10 +734,6 @@ export const automationRouter = {
 				},
 				input.agent ?? existing.agent,
 			);
-			assertPromptFitsTarget(
-				target.targetHostId,
-				input.prompt ?? existing.prompt,
-			);
 
 			assertScheduleNotShadowed(input.rrule, input.triggers);
 
@@ -757,40 +754,46 @@ export const automationRouter = {
 						}).nextRunAt
 					: existing.nextRunAt;
 
-			const guardAgent =
-				input.agent === undefined &&
-				(input.model != null || target.targetHostId === CLOUD_HOST_ID);
+			const group =
+				input.group === undefined
+					? undefined
+					: await resolveAutomationGroup(organizationId, input.group);
 			const updated = await dbWs.transaction(async (tx) => {
+				const [current] = await tx
+					.select({ ...automationBaseColumns, prompt: automations.prompt })
+					.from(automations)
+					.where(
+						and(
+							eq(automations.id, input.id),
+							eq(automations.organizationId, organizationId),
+							eq(automations.ownerUserId, ctx.session.user.id),
+							notDevAutomation,
+						),
+					)
+					.for("update");
+				assertAutomationUpdateTarget(existing, current, target, input);
+				assertPromptFitsTarget(
+					target.targetHostId,
+					input.prompt ?? current.prompt,
+				);
+
 				const [row] = await tx
 					.update(automations)
 					.set({
-						name: input.name ?? existing.name,
-						...automationAgentUpdate(input),
+						name: input.name,
+						...automationAgentUpdate(input, current.agent),
 						...target,
 						...(input.machineSize !== undefined
 							? { machineSize: input.machineSize }
 							: {}),
-						tags: input.tags ?? existing.tags,
-						...(input.group !== undefined
-							? {
-									group: await resolveAutomationGroup(
-										organizationId,
-										input.group,
-									),
-								}
-							: {}),
-						prompt: input.prompt ?? existing.prompt,
+						tags: input.tags,
+						group,
+						prompt: input.prompt,
 					})
-					.where(
-						and(
-							eq(automations.id, input.id),
-							guardAgent ? eq(automations.agent, existing.agent) : undefined,
-						),
-					)
+					.where(eq(automations.id, input.id))
 					.returning();
 
 				if (!row) {
-					if (guardAgent) throw new TRPCError({ code: "CONFLICT" });
 					throw userError({
 						code: "NOT_FOUND",
 						message: "Automation not found",
@@ -800,7 +803,7 @@ export const automationRouter = {
 
 				// Only on a real change, so saving a scope tweak doesn't mint a
 				// version identical to the last one.
-				if (input.prompt !== undefined && input.prompt !== existing.prompt) {
+				if (input.prompt !== undefined && input.prompt !== current.prompt) {
 					await recordPromptVersion(tx, {
 						automationId: row.id,
 						authorUserId: ctx.session.user.id,

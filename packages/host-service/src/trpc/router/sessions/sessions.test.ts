@@ -29,12 +29,14 @@ let harnesses: FakeHarness[];
 let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
 let reportedModel: string | undefined;
+let limited = false;
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
 
 beforeEach(() => {
 	startDead = false;
 	reportedModel = undefined;
+	limited = false;
 	launches = [];
 	harnesses = [];
 	script = { turns: [[], []] };
@@ -94,6 +96,7 @@ beforeEach(() => {
 								session: {
 									status: startDead ? "dead" : "idle",
 									modelId: reportedModel,
+									usageLimit: limited ? { hitAtMs: 1 } : undefined,
 									harnessSessionId:
 										options.resume?.harnessSessionId ??
 										`native-${options.sessionId}`,
@@ -148,6 +151,25 @@ describe("sessions router", () => {
 			continueSessionId: created.sessionId,
 		});
 		expect(continued.sessionId).toBe(created.sessionId);
+	});
+
+	test("does not queue a pinned prompt in a usage-limited conversation", async () => {
+		reportedModel = "sonnet";
+		limited = true;
+		const input = { workspaceId: WORKSPACE, agent: "claude" };
+		const first = await caller.create(input);
+		await waitFor(
+			() => runtime.live.get(first.sessionId)?.state.status === "idle",
+		);
+		limited = false;
+		const next = await caller.create({
+			...input,
+			continueSessionId: first.sessionId,
+			prompt: "Continue",
+			pinnedModel: "sonnet",
+		});
+		expect(next.sessionId).not.toBe(first.sessionId);
+		expect(runtime.live.get(first.sessionId)?.queuedCount).toBe(0);
 	});
 
 	test("starts a new chat if the running conversation has a different model", async () => {
