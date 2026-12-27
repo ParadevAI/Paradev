@@ -273,7 +273,6 @@ export function findLiveWorkspaceAtPath(
 	if (exact || rows.length === 0) return exact;
 
 	// A live owner may use a symlinked parent, e.g. /tmp and /private/tmp.
-	// Comparing case-folded strings first would skip that owner during cleanup.
 	const target = normalizeWorktreePath(path);
 	return rows.find(
 		({ worktreePath }) => normalizeWorktreePath(worktreePath) === target,
