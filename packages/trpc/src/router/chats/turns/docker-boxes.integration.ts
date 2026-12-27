@@ -41,18 +41,29 @@ async function startBox() {
 		],
 		{ stdin: "pipe", stdout: "pipe", stderr: "inherit" },
 	);
+	const deadline = setTimeout(() => box.kill("SIGKILL"), 30_000);
 	const reader = box.stdout.getReader();
-	const { done } = await reader.read();
-	reader.releaseLock();
-	if (done)
-		throw new Error(
-			`the box container ${CONTAINER} did not start (exit ${await box.exited})`,
-		);
-	box.unref();
-	return box;
+	try {
+		const { done } = await reader.read();
+		if (done) {
+			const exit = await box.exited;
+			throw new Error(
+				`the box container ${CONTAINER} did not start (${box.signalCode ?? `exit ${exit}`})`,
+			);
+		}
+		box.unref();
+		return box;
+	} catch (error) {
+		box.stdin.end();
+		throw error;
+	} finally {
+		clearTimeout(deadline);
+		reader.releaseLock();
+	}
 }
 
-const container = hasDocker ? await startBox() : null;
+// Bun applies test name filters after module setup. Only fail a selected suite.
+const [startup] = await Promise.allSettled([hasDocker ? startBox() : null]);
 
 describe.skipIf(!hasDocker)(
 	"a Docker box runs the box client's scripts",
@@ -61,15 +72,18 @@ describe.skipIf(!hasDocker)(
 		const wakes: (() => void)[] = [];
 
 		beforeAll(async () => {
+			if (startup.status === "rejected") throw startup.reason;
 			events = await localJobEvents(() => {
 				for (const wake of wakes.splice(0)) wake();
 			});
 		});
 
 		afterAll(async () => {
-			container?.stdin.end();
-			await container?.exited;
-			await events.close();
+			if (startup.status === "fulfilled" && startup.value) {
+				startup.value.stdin.end();
+				await startup.value.exited;
+			}
+			await events?.close();
 		});
 
 		const client = () =>
