@@ -50,6 +50,7 @@ export interface HomeListLabels {
 	noProject: string;
 	pinned: string;
 	empty: string;
+	failed: string;
 }
 
 export interface HomeListInput {
@@ -207,11 +208,14 @@ export function buildHomeList(input: HomeListInput): HomeList {
 							failed: host.state?.failed ?? false,
 						}) === "loading",
 				);
+			const failed = hosts.some(
+				(host) => host.status === "unknown" || host.state?.failed,
+			);
 			return [
 				{
 					kind: "placeEmpty",
 					placeId: ALL_PLACES_ID,
-					label: loading ? null : labels.empty,
+					label: loading ? null : failed ? labels.failed : labels.empty,
 				},
 			];
 		}

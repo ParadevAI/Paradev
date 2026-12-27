@@ -12,6 +12,7 @@ import {
 	getHostWorkspacesQueryPrefix,
 	hostWorkspacesQueryOptions,
 	ownWorkspaceRefetchInterval,
+	removeCachedWorkspace,
 	WORKSPACES_REFETCH_INTERVAL_MS,
 } from "./hostWorkspacesQuery";
 
@@ -224,4 +225,22 @@ describe("polling", () => {
 		expect(ownWorkspaceRefetchInterval("w2", true)(query(rows))).toBe(false);
 		expect(ownWorkspaceRefetchInterval("w1", false)(query(rows))).toBe(false);
 	});
+});
+
+test("a pending host list cannot restore an optimistically deleted workspace", async () => {
+	const client = new QueryClient();
+	const queryKey = getHostWorkspacesQueryKey("m1", "org");
+	client.setQueryData(queryKey, rows);
+	let respond: (value: HostWorkspaceRow[]) => void = () => {};
+	const pending = new Promise<HostWorkspaceRow[]>((resolve) => {
+		respond = resolve;
+	});
+	const response = client
+		.fetchQuery({ queryKey, queryFn: () => pending })
+		.catch(() => undefined);
+	removeCachedWorkspace(client, "m1", "w1");
+	respond(rows);
+	await response;
+	expect(client.getQueryData(queryKey)).toEqual([]);
+	client.clear();
 });

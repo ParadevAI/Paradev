@@ -1,4 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
+import type { QueryClient, UseQueryResult } from "@tanstack/react-query";
 import { navigationQueryOptions } from "@/hooks/navigationQueryOptions";
 import type { HostWorkspaceRow } from "@/lib/host-service/client";
 
@@ -35,6 +35,18 @@ export function getHostWorkspacesQueryKey(
 /** Every organization's list for one machine, for invalidating without the org. */
 export function getHostWorkspacesQueryPrefix(machineId: string | null) {
 	return ["host-service", "workspaces", "list", machineId] as const;
+}
+
+export function removeCachedWorkspace(
+	client: QueryClient,
+	hostId: string,
+	workspaceId: string,
+) {
+	const filter = { queryKey: getHostWorkspacesQueryPrefix(hostId) };
+	void client.cancelQueries(filter);
+	client.setQueriesData<HostWorkspaceRow[]>(filter, (rows) =>
+		rows?.filter((row) => row.id !== workspaceId),
+	);
 }
 
 export interface HostWorkspacesState {

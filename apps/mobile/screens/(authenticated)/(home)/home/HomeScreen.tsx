@@ -284,6 +284,7 @@ export function HomeScreen() {
 			noProject: t({ message: "No project" }),
 			pinned: t({ message: "Pinned" }),
 			empty: t({ message: "No workspaces yet" }),
+			failed: t({ message: "Could not reach the workspace host" }),
 		}),
 		[t],
 	);
@@ -375,12 +376,8 @@ export function HomeScreen() {
 	});
 
 	const refreshHostData = useCallback(() => {
-		void queryClient.refetchQueries(
-			{
-				queryKey: ["host-service", "workspaces", "list"],
-				type: "active",
-				stale: true,
-			},
+		void queryClient.invalidateQueries(
+			{ queryKey: ["host-service", "workspaces", "list"] },
 			{ cancelRefetch: false },
 		);
 		void queryClient.invalidateQueries({
@@ -667,9 +664,7 @@ export function HomeScreen() {
 														message: "No cloud workspaces yet",
 													})
 												: selectedHostEmptyState === "failed"
-													? t({
-															message: "Could not reach the workspace host",
-														})
+													? labels.failed
 													: t({
 															message: "No projects on this host yet",
 														})}

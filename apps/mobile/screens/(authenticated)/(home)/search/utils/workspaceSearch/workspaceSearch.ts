@@ -6,11 +6,14 @@ export function orderWorkspaces(
 	activityTs: (workspace: HostWorkspaceItem) => number,
 ): HostWorkspaceItem[] {
 	return workspaces
-		.map((workspace) => ({
-			workspace,
-			pin: pinnedAt[workspace.id],
-			time: activityTs(workspace),
-		}))
+		.map((workspace) => {
+			const time = activityTs(workspace);
+			return {
+				workspace,
+				pin: pinnedAt[workspace.id],
+				time: Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time,
+			};
+		})
 		.sort((a, b) => {
 			if (a.pin === undefined && b.pin === undefined) return b.time - a.time;
 			if (a.pin === undefined) return 1;

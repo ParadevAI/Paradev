@@ -31,3 +31,17 @@ test("search keeps pins and activity order while narrowing and clearing the quer
 	expect(search(" ")).toBe(sorted);
 	expect(rows[0]?.id).toBe("a");
 });
+
+test("a missing date on an unrelated row cannot change the first match", () => {
+	const older = row("a", "Fix login", "main");
+	const newer = row("c", "Fix crash", "main");
+	const sorted = orderWorkspaces(
+		[older, row("b", "Other", "main"), newer],
+		{},
+		(item) => (item === older ? 1 : item === newer ? 2 : Number.NaN),
+	);
+	expect(filterWorkspaces(sorted, "fix", new Map(), new Map())).toEqual([
+		newer,
+		older,
+	]);
+});

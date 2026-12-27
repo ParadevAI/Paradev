@@ -49,7 +49,12 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	activityTs: () => 0,
 	hostAttention: () => "review",
 	cloudAttention: () => null,
-	labels: { noProject: "No project", pinned: "Pinned", empty: "empty" },
+	labels: {
+		noProject: "No project",
+		pinned: "Pinned",
+		empty: "empty",
+		failed: "failed",
+	},
 	...overrides,
 });
 
@@ -93,4 +98,13 @@ describe("buildHomeList", () => {
 			{ kind: "hostOffline", hostName: "m1", lastSeenAt: undefined },
 		]);
 	});
+});
+
+test("an unavailable relay is not an empty workspace list", () => {
+	const machine = host("m1", [], false);
+	machine.status = "pending";
+	const build = () => buildHomeList(input({ hosts: [machine] })).items[0];
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: null });
+	machine.status = "unknown";
+	expect(build()).toMatchObject({ kind: "placeEmpty", label: "failed" });
 });
