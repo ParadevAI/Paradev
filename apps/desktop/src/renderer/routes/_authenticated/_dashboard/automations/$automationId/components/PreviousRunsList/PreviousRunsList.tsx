@@ -3,7 +3,9 @@ import { Trans } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import type { RouterOutputs } from "@superset/trpc";
 import { Button } from "@superset/ui/button";
+import { Skeleton } from "@superset/ui/skeleton";
 import { cn } from "@superset/ui/utils";
+import type { QueryStatus } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { formatDistanceStrict } from "date-fns";
 import { useNow } from "renderer/hooks/useNow";
@@ -15,6 +17,8 @@ type Run = RouterOutputs["automation"]["listOrgRuns"]["runs"][number];
 
 interface PreviousRunsListProps {
 	runs: Run[];
+	status: QueryStatus;
+	onRetry: () => void;
 	hasMore: boolean;
 	isLoadingMore: boolean;
 	onLoadMore: () => void;
@@ -38,6 +42,8 @@ function formatAgo(date: Date, now: Date): string {
 
 export function PreviousRunsList({
 	runs,
+	status,
+	onRetry,
 	hasMore,
 	isLoadingMore,
 	onLoadMore,
@@ -46,6 +52,34 @@ export function PreviousRunsList({
 	const now = useNow();
 
 	if (runs.length === 0) {
+		if (status === "pending") {
+			return (
+				<div>
+					<output className="sr-only">
+						<Trans>Loading…</Trans>
+					</output>
+					<Skeleton
+						aria-hidden="true"
+						className="space-y-2 bg-transparent motion-reduce:animate-none"
+					>
+						<div className="h-7 rounded-md bg-accent" />
+						<div className="h-7 rounded-md bg-accent" />
+						<div className="h-7 rounded-md bg-accent" />
+					</Skeleton>
+				</div>
+			);
+		}
+		if (status === "error") {
+			return (
+				<div className="flex items-center gap-2 text-sm text-muted-foreground">
+					<Trans>Couldn't load runs</Trans>
+					<Button variant="outline" size="sm" onClick={onRetry}>
+						<Trans>Try again</Trans>
+					</Button>
+				</div>
+			);
+		}
+
 		return (
 			<p className="text-sm italic text-muted-foreground">
 				<Trans>No runs yet</Trans>
