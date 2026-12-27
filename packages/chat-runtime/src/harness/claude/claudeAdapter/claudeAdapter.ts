@@ -9,11 +9,13 @@ import type {
 	UserContent,
 } from "@superset/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
+import { PromptQueue } from "../../promptQueue";
 import type {
 	AdapterEvent,
 	HarnessAdapter,
 	HarnessStartOptions,
 	ResolveAttachment,
+	ResolvedAttachment,
 } from "../../types";
 import {
 	type AskedQuestion,
@@ -136,49 +138,7 @@ class EventQueue {
 	}
 }
 
-class PromptQueue {
-	private readonly buffered: SDKUserMessage[] = [];
-	private waiting: ((result: IteratorResult<SDKUserMessage>) => void) | null =
-		null;
-	private closed = false;
-
-	push(message: SDKUserMessage): void {
-		const waiting = this.waiting;
-		if (waiting) {
-			this.waiting = null;
-			waiting({ value: message, done: false });
-			return;
-		}
-		this.buffered.push(message);
-	}
-
-	close(): void {
-		this.closed = true;
-		const waiting = this.waiting;
-		if (waiting) {
-			this.waiting = null;
-			waiting({ value: undefined, done: true });
-		}
-	}
-
-	async *stream(): AsyncIterable<SDKUserMessage> {
-		while (true) {
-			const buffered = this.buffered.shift();
-			if (buffered) {
-				yield buffered;
-				continue;
-			}
-			if (this.closed) return;
-			const next = await new Promise<IteratorResult<SDKUserMessage>>(
-				(resolve) => {
-					this.waiting = resolve;
-				},
-			);
-			if (next.done) return;
-			yield next.value;
-		}
-	}
-}
+const STOP_REASON = "Turn canceled by user";
 
 type SdkUserContent = SDKUserMessage["message"]["content"];
 type SdkContentBlock = Exclude<SdkUserContent, string>[number];
@@ -207,7 +167,10 @@ function userMessage(content: SdkUserContent): SDKUserMessage {
 
 export class ClaudeAdapter implements HarnessAdapter {
 	private readonly events = new EventQueue();
-	private readonly prompts = new PromptQueue();
+	private wakeReader?: () => void;
+	private readonly prompts = new PromptQueue<SDKUserMessage>(() =>
+		this.wakeReader?.(),
+	);
 	private readonly approvals = new Map<string, PendingApproval>();
 	private readonly abortController = new AbortController();
 	private translator: ClaudeTranslator | null = null;
@@ -215,7 +178,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 	private sessionId: string | null = null;
 	private modeId: ClaudePermissionMode = "default";
 	private pump: Promise<void> | null = null;
-	private resolvingPrompt: Promise<void> | null = null;
 	private disposed = false;
 
 	constructor(private readonly options: ClaudeAdapterOptions) {}
@@ -264,7 +226,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 		if (this.disposed) return;
 
 		const stream = this.options.query({
-			prompt: this.prompts.stream(),
+			prompt: this.promptStream(translator),
 			options: {
 				cwd: startOptions.cwd,
 				model: startOptions.modelId,
@@ -289,18 +251,29 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 	prompt(content: UserContent[]): void {
 		const hasAttachment = content.some((part) => part.type === "attachment");
-		if (!hasAttachment && !this.resolvingPrompt) {
-			this.prompts.push(userMessage(promptText(content)));
-			return;
+		const asBlocks = hasAttachment || this.prompts.resolving;
+		this.prompts.push(() =>
+			asBlocks
+				? this.contentBlocks(content).then(userMessage)
+				: userMessage(promptText(content)),
+		);
+	}
+
+	private async *promptStream(
+		translator: ClaudeTranslator,
+	): AsyncIterable<SDKUserMessage> {
+		while (!this.disposed) {
+			const message = this.prompts.take();
+			if (message) {
+				translator.promptSent();
+				yield message;
+			} else {
+				await new Promise<void>((resolve) => {
+					this.wakeReader = resolve;
+				});
+				this.wakeReader = undefined;
+			}
 		}
-		const blocks = this.contentBlocks(content);
-		const queued = (this.resolvingPrompt ?? Promise.resolve())
-			.then(() => blocks)
-			.then((resolved) => this.prompts.push(userMessage(resolved)));
-		this.resolvingPrompt = queued;
-		void queued.finally(() => {
-			if (this.resolvingPrompt === queued) this.resolvingPrompt = null;
-		});
 	}
 
 	private async contentBlocks(
@@ -312,9 +285,12 @@ export class ClaudeAdapter implements HarnessAdapter {
 				if (part.text) blocks.push({ type: "text", text: part.text });
 				continue;
 			}
-			const file = await (
-				this.options.resolveAttachment?.(part) ?? Promise.resolve(null)
-			).catch(() => null);
+			let file: ResolvedAttachment | null | undefined;
+			try {
+				file = await this.options.resolveAttachment?.(part);
+			} catch {
+				file = null;
+			}
 			if (!file) {
 				blocks.push({
 					type: "text",
@@ -342,14 +318,21 @@ export class ClaudeAdapter implements HarnessAdapter {
 	}
 
 	cancelTurn(): void {
+		const translator = this.translator;
+		if (!translator || translator.interruptRequested) return;
+		if (!translator.hasActiveTurn) {
+			if (this.prompts.drop())
+				this.pushAll(translator.stoppedTurn(STOP_REASON));
+			return;
+		}
+		translator.markInterrupted(STOP_REASON);
 		const interrupt = this.session?.interrupt;
 		if (!interrupt) {
 			this.abortController.abort();
 			return;
 		}
-		this.translator?.markInterrupted("Turn canceled by user");
 		void interrupt.call(this.session).catch(() => {
-			this.abortController.abort();
+			if (translator.interruptRequested) this.abortController.abort();
 		});
 	}
 
@@ -410,7 +393,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 			pending.settle({ behavior: "deny", message: "Session disposed." });
 		}
 		this.abortController.abort();
-		this.prompts.close();
+		this.wakeReader?.();
 		await this.pump;
 		this.events.close();
 	}

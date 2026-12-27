@@ -794,6 +794,11 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	cancelTurn(): void {
+		if (!this.sessionId && this.resuming && this.queuedPrompts.shift()) {
+			this.queue.pushInterruptedTurn(this.mintId(), this.nextStartMs());
+			this.emitSession({ status: "starting" });
+			return;
+		}
 		if (this.currentTurn?.status !== "running") return;
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;

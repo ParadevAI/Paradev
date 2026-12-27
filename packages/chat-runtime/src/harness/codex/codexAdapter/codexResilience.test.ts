@@ -4,7 +4,7 @@ import type { AdapterEvent } from "../../types";
 import { FixturePlayer } from "../fixturePlayer";
 import { fixtureCwd, loadCodexFixture } from "../fixtures";
 import type { CodexTransportHandlers } from "../rpcClient";
-import { CodexAdapter } from "./codexAdapter";
+import { CodexAdapter, type CodexAdapterOptions } from "./codexAdapter";
 
 const THREAD_ID = "thread-1";
 const TURN_ID = "turn-1";
@@ -18,12 +18,19 @@ type Harness = {
 	settle(): Promise<void>;
 };
 
-function startAdapter(mintId = () => "minted"): Harness {
+function startAdapter({
+	mintId = () => "minted",
+	...options
+}: Pick<
+	CodexAdapterOptions,
+	"mintId" | "launch" | "resolveAttachment"
+> = {}): Harness {
 	const sent: Record<string, unknown>[] = [];
 	const events: AdapterEvent[] = [];
 	let handlers: CodexTransportHandlers | null = null;
 
 	const adapter = new CodexAdapter({
+		...options,
 		now: () => 1_785_000_000_000,
 		mintId,
 		createTransport: (_options, transportHandlers) => {
@@ -202,7 +209,7 @@ describe("codex cancel before the turn is running", () => {
 
 	test("a refused first turn/start reports its error on the turn that failed", async () => {
 		let id = 0;
-		const harness = startAdapter(() => String(++id));
+		const harness = startAdapter({ mintId: () => String(++id) });
 		await harness.settle();
 		harness.adapter.prompt([{ type: "text", text: "go" }]);
 		const start = harness.sent.find((frame) => frame.method === "turn/start");
@@ -255,6 +262,145 @@ describe("codex cancel before the turn is running", () => {
 
 		await harness.adapter.dispose();
 	});
+
+	test("Stop during startup drops the queued input and leaves the next prompt alone", async () => {
+		const launch = Promise.withResolvers<void>();
+		const harness = startAdapter({
+			launch: async () => {
+				await launch.promise;
+				return {};
+			},
+		});
+		harness.adapter.prompt([{ type: "text", text: "go" }]);
+		harness.adapter.cancelTurn();
+		harness.adapter.cancelTurn();
+		launch.resolve();
+		await harness.settle();
+		expect(harness.sent.some((frame) => frame.method === "turn/start")).toBe(
+			false,
+		);
+		expect(
+			harness.events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running", "interrupted"]);
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		harness.receive({
+			method: "turn/started",
+			params: {
+				threadId: THREAD_ID,
+				turn: { id: TURN_ID, status: "inProgress" },
+			},
+		});
+		expect(harness.sent.at(-1)?.method).toBe("turn/start");
+		await harness.adapter.dispose();
+	});
+
+	test("Stop drops a resolving attachment without holding up the next prompt", async () => {
+		const read = Promise.withResolvers<null>();
+		const harness = startAdapter({ resolveAttachment: () => read.promise });
+		await harness.settle();
+		harness.adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a",
+				name: "shot.png",
+				mimeType: "image/png",
+			},
+		]);
+		harness.adapter.cancelTurn();
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		await harness.settle();
+		expect(harness.sent.at(-1)).toMatchObject({
+			method: "turn/start",
+			params: { input: [{ text: "next" }] },
+		});
+		read.resolve(null);
+		await harness.settle();
+		expect(
+			harness.sent.filter((frame) => frame.method === "turn/start"),
+		).toHaveLength(1);
+		expect(
+			harness.events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running", "interrupted"]);
+		await harness.adapter.dispose();
+	});
+
+	function usageUpdate(turnId: string, inputTokens: number) {
+		const last = {
+			totalTokens: inputTokens + 2,
+			inputTokens,
+			cachedInputTokens: 0,
+			outputTokens: 2,
+		};
+		return {
+			method: "thread/tokenUsage/updated",
+			params: {
+				threadId: THREAD_ID,
+				turnId,
+				tokenUsage: {
+					total: { ...last, totalTokens: 100 + last.totalTokens },
+					last,
+					modelContextWindow: 1000,
+				},
+			},
+		};
+	}
+
+	function lifecycle(id: string, status: "inProgress" | "completed") {
+		return {
+			method: status === "inProgress" ? "turn/started" : "turn/completed",
+			params: { threadId: THREAD_ID, turn: { id, status } },
+		};
+	}
+
+	test("late usage updates the settled turn without clearing a Stop racing turn/start", async () => {
+		const harness = startAdapter();
+		await harness.settle();
+		harness.receive(lifecycle("old", "completed"));
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		harness.adapter.cancelTurn();
+		harness.receive(usageUpdate("old", 12));
+		harness.receive(lifecycle(TURN_ID, "inProgress"));
+		expect(harness.sent.at(-1)).toMatchObject({
+			method: "turn/interrupt",
+			params: { turnId: TURN_ID },
+		});
+		await harness.settle();
+		const turns = harness.events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(turns.at(-2)).toMatchObject({
+			id: "old",
+			usage: { inputTokens: 12, contextUsed: 114, contextSize: 1000 },
+		});
+		expect(turns.at(-1)?.id).toBe(TURN_ID);
+		expect(turns.at(-1)?.usage).toBeUndefined();
+		await harness.adapter.dispose();
+	});
+
+	for (const timing of ["before", "after"]) {
+		test(`the new turn keeps its own usage reported ${timing} turn/started despite a late update`, async () => {
+			const harness = startAdapter();
+			await harness.settle();
+			harness.receive(lifecycle("old", "completed"));
+			harness.adapter.prompt([{ type: "text", text: "next" }]);
+			if (timing === "after") harness.receive(lifecycle(TURN_ID, "inProgress"));
+			harness.receive(usageUpdate(TURN_ID, 50));
+			harness.receive(usageUpdate("old", 12));
+			if (timing === "before")
+				harness.receive(lifecycle(TURN_ID, "inProgress"));
+			harness.receive(lifecycle(TURN_ID, "completed"));
+			await harness.settle();
+			expect(harness.events.at(-1)).toMatchObject({
+				kind: "turn",
+				turn: {
+					id: TURN_ID,
+					status: "completed",
+					usage: { inputTokens: 50, contextUsed: 152, contextSize: 1000 },
+				},
+			});
+			await harness.adapter.dispose();
+		});
+	}
 
 	test("a cancel with no turn in flight is not held against the next turn", async () => {
 		const harness = startAdapter();

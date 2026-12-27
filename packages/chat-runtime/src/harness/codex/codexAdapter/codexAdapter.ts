@@ -7,17 +7,20 @@ import type {
 	TextElement,
 	ToolCall,
 	Turn,
+	Usage,
 	UserContent,
 } from "@superset/chat/protocol";
 import { isKnownItem } from "@superset/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
 import { EventQueue } from "../../eventQueue";
+import { PromptQueue } from "../../promptQueue";
 import type {
 	AdapterEvent,
 	AttachmentPart,
 	HarnessAdapter,
 	HarnessStartOptions,
 	ResolveAttachment,
+	ResolvedAttachment,
 } from "../../types";
 import { mapThreadItem } from "../mapThreadItem";
 import type {
@@ -130,15 +133,16 @@ export class CodexAdapter implements HarnessAdapter {
 	private readonly settledTurns = new Set<string>();
 	private pendingTurnStart = false;
 	private cancelRequested = false;
-	private readonly queuedInput: unknown[][] = [];
-	private resolvingPrompt: Promise<void> | null = null;
+	private readonly queuedInput = new PromptQueue<unknown[]>(
+		() => void this.flushInput(),
+	);
 	private client: CodexRpcClient | null = null;
 	private threadId: string | null = null;
 	private cwd = process.cwd();
 	private modeId: string = DEFAULT_CODEX_MODE;
 	private modelId: string | undefined;
 	private currentTurn: Turn | null = null;
-	private usage: Turn["usage"];
+	private readonly pendingUsage = new Map<string, Usage>();
 	private disposed = false;
 
 	constructor(private readonly options: CodexAdapterOptions = {}) {}
@@ -160,36 +164,35 @@ export class CodexAdapter implements HarnessAdapter {
 
 	prompt(content: UserContent[]): void {
 		const hasAttachment = content.some((part) => part.type === "attachment");
-		if (!hasAttachment && !this.resolvingPrompt) {
-			this.deliver(this.toCodexInput(content));
-			return;
-		}
-		const input = this.toCodexInputWithAttachments(content);
-		const queued = (this.resolvingPrompt ?? Promise.resolve())
-			.then(() => input)
-			.then((resolved) => this.deliver(resolved));
-		this.resolvingPrompt = queued;
-		void queued.finally(() => {
-			if (this.resolvingPrompt === queued) this.resolvingPrompt = null;
-		});
+		this.queuedInput.push(() =>
+			hasAttachment
+				? this.toCodexInputWithAttachments(content)
+				: this.toCodexInput(content),
+		);
 	}
 
-	private deliver(input: unknown[]): void {
-		if (!this.threadId || !this.client) {
-			this.queuedInput.push(input);
-			return;
+	private async flushInput(): Promise<void> {
+		while (!this.disposed && this.threadId && this.client) {
+			const input = this.queuedInput.take();
+			if (!input) return;
+			await this.startTurn(input);
 		}
-		void this.startTurn(input);
 	}
 
 	cancelTurn(): void {
-		if (!this.client || !this.threadId) return;
 		const turn = this.currentTurn;
 		if (turn?.status === "running") {
 			this.interrupt(turn.id);
 			return;
 		}
-		if (this.pendingTurnStart) this.cancelRequested = true;
+		if (this.pendingTurnStart) {
+			this.cancelRequested = true;
+			return;
+		}
+		if (this.queuedInput.drop()) {
+			this.queue.pushInterruptedTurn(this.mintId(), this.now());
+			this.emitSession({ status: this.threadId ? "idle" : "starting" });
+		}
 	}
 
 	private interrupt(turnId: string): void {
@@ -297,8 +300,7 @@ export class CodexAdapter implements HarnessAdapter {
 				...(this.modelId ? { modelId: this.modelId } : {}),
 			});
 
-			const queued = this.queuedInput.splice(0, this.queuedInput.length);
-			for (const input of queued) await this.startTurn(input);
+			await this.flushInput();
 		} catch (error) {
 			this.emitNotice("error", (error as Error).message);
 			this.emitSession({ status: "dead" });
@@ -371,7 +373,7 @@ export class CodexAdapter implements HarnessAdapter {
 		}
 		if (method === "thread/tokenUsage/updated") {
 			const update = tokenUsageUpdatedSchema.parse(params);
-			this.usage = {
+			const usage: Usage = {
 				inputTokens: update.tokenUsage.last.inputTokens,
 				cachedInputTokens: update.tokenUsage.last.cachedInputTokens,
 				outputTokens: update.tokenUsage.last.outputTokens,
@@ -380,7 +382,12 @@ export class CodexAdapter implements HarnessAdapter {
 					? {}
 					: { contextSize: update.tokenUsage.modelContextWindow }),
 			};
-			if (this.currentTurn) this.emitTurnState(this.currentTurn);
+			if (this.currentTurn?.id === update.turnId) {
+				this.currentTurn = { ...this.currentTurn, usage };
+				this.emit({ kind: "turn", turn: this.currentTurn });
+			} else if (!this.settledTurns.has(update.turnId)) {
+				this.pendingUsage.set(update.turnId, usage);
+			}
 			return;
 		}
 		if (method === "turn/plan/updated") {
@@ -672,10 +679,12 @@ export class CodexAdapter implements HarnessAdapter {
 	private emitTurnState(turn: Turn): void {
 		if (turn.status === "running" && this.settledTurns.has(turn.id)) return;
 		if (turn.status !== "running") this.settledTurns.add(turn.id);
-		const next: Turn = {
-			...turn,
-			...(this.usage ? { usage: this.usage } : {}),
-		};
+		const usage =
+			this.currentTurn?.id === turn.id
+				? this.currentTurn.usage
+				: this.pendingUsage.get(turn.id);
+		this.pendingUsage.delete(turn.id);
+		const next: Turn = usage ? { ...turn, usage } : turn;
 		this.currentTurn = next;
 		this.emit({ kind: "turn", turn: next });
 
@@ -709,9 +718,12 @@ export class CodexAdapter implements HarnessAdapter {
 
 	/** app-server's turn/start takes a `localImage` by path; anything else goes as a path in text. */
 	private async attachmentInput(entry: AttachmentPart): Promise<unknown> {
-		const file = await (
-			this.options.resolveAttachment?.(entry) ?? Promise.resolve(null)
-		).catch(() => null);
+		let file: ResolvedAttachment | null | undefined;
+		try {
+			file = await this.options.resolveAttachment?.(entry);
+		} catch {
+			file = null;
+		}
 		if (file?.mimeType.startsWith("image/"))
 			return { type: "localImage", path: file.path };
 		return codexTextInput(

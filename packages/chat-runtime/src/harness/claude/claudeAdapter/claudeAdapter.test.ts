@@ -4,6 +4,7 @@ import { attachedFilesBlock } from "../../attachedFiles";
 import type { AdapterEvent, ResolveAttachment } from "../../types";
 import {
 	ClaudeAdapter,
+	type ClaudeAdapterOptions,
 	type ClaudeQuery,
 	type ClaudeQueryOptions,
 	type ClaudeSession,
@@ -18,6 +19,7 @@ type Harness = {
 	interrupts: number;
 	aborted: () => boolean;
 	options: () => ClaudeQueryOptions | null;
+	sent: SDKUserMessage[];
 };
 
 function messageStart(id: string): unknown {
@@ -33,10 +35,13 @@ function result(): unknown {
 		subtype: "success",
 		is_error: false,
 		usage: { input_tokens: 1, output_tokens: 1 },
+		total_cost_usd: 0.01,
 	};
 }
 
-function createHarness(): Harness {
+function createHarness(
+	options: Pick<ClaudeAdapterOptions, "launch" | "resolveAttachment"> = {},
+): Harness {
 	const pending: unknown[] = [];
 	let notify: (() => void) | null = null;
 	let aborted = false;
@@ -44,6 +49,7 @@ function createHarness(): Harness {
 	let crashed: Error | null = null;
 	let exited = false;
 	const state = { interrupts: 0 };
+	const sent: SDKUserMessage[] = [];
 
 	const stream: ClaudeSession = {
 		async *[Symbol.asyncIterator]() {
@@ -65,15 +71,19 @@ function createHarness(): Harness {
 		},
 	};
 
-	const query: ClaudeQuery = ({ options }) => {
+	const query: ClaudeQuery = ({ prompt, options }) => {
 		queryOptions = options;
 		options.abortController?.signal.addEventListener("abort", () => {
 			aborted = true;
 		});
+		void (async () => {
+			for await (const message of prompt as AsyncIterable<SDKUserMessage>)
+				sent.push(message);
+		})();
 		return stream;
 	};
 
-	const adapter = new ClaudeAdapter({ query });
+	const adapter = new ClaudeAdapter({ ...options, query });
 	const iterator = adapter.start({ cwd: "/workspace" })[Symbol.asyncIterator]();
 
 	return {
@@ -102,7 +112,48 @@ function createHarness(): Harness {
 		},
 		aborted: () => aborted,
 		options: () => queryOptions,
+		sent,
 	};
+}
+
+async function tick(): Promise<void> {
+	await new Promise((resolve) => setImmediate(resolve));
+}
+
+const screenshot = {
+	type: "attachment",
+	attachmentId: "a",
+	name: "a.png",
+	mimeType: "image/png",
+} as const;
+
+async function expectDropped(harness: Harness): Promise<void> {
+	expect(await nextTurn(harness.iterator)).toMatchObject({
+		turn: { status: "running" },
+	});
+	expect(await untilStatus(harness.iterator)).toMatchObject([
+		{ turn: { status: "interrupted" } },
+		{ session: { status: "idle" } },
+	]);
+	await tick();
+	expect(harness.sent).toEqual([]);
+	expect(harness.interrupts).toBe(0);
+	expect(harness.aborted()).toBe(false);
+}
+
+async function expectNextPromptRuns(harness: Harness): Promise<void> {
+	harness.adapter.cancelTurn();
+	harness.adapter.prompt([{ type: "text", text: "next" }]);
+	harness.emit(messageStart("msg_next"));
+	harness.emit(result());
+	await nextTurn(harness.iterator);
+	expect(await nextTurn(harness.iterator)).toMatchObject({
+		turn: { status: "completed" },
+	});
+	expect(harness.sent.map((message) => message.message.content)).toEqual([
+		"next",
+	]);
+	expect(harness.interrupts).toBe(0);
 }
 
 async function untilStatus(
@@ -160,6 +211,168 @@ describe("ClaudeAdapter", () => {
 				? secondTurn.turn.id !== firstTurn.turn.id
 				: false,
 		).toBe(true);
+	});
+
+	test("a Stop after the turn ended does not interrupt the next turn", async () => {
+		const harness = createHarness();
+
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.emit(messageStart("msg_1"));
+		harness.emit(result());
+		await nextTurn(harness.iterator);
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "completed", usage: { costUsd: 0.01, outputTokens: 1 } },
+		});
+
+		harness.adapter.cancelTurn();
+		harness.adapter.prompt([{ type: "text", text: "second" }]);
+		harness.emit(messageStart("msg_2"));
+		harness.emit(result());
+		await nextTurn(harness.iterator);
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "completed", usage: { costUsd: 0.01, outputTokens: 1 } },
+		});
+	});
+
+	test("a Stop interrupts a turn Claude started without a prompt", async () => {
+		const harness = createHarness();
+
+		harness.emit(messageStart("msg_1"));
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "running" },
+		});
+
+		harness.adapter.cancelTurn();
+		expect(harness.interrupts).toBe(1);
+	});
+
+	test("a Stop before the first token still ends the turn", async () => {
+		const harness = createHarness();
+		await tick();
+
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		await tick();
+		harness.adapter.cancelTurn();
+		harness.adapter.cancelTurn();
+		expect(harness.sent).toHaveLength(1);
+		expect(harness.interrupts).toBe(1);
+		harness.emit(result());
+
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "running" },
+		});
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "interrupted" },
+		});
+	});
+
+	test("an interrupted stream that throws before the first token settles once", async () => {
+		const harness = createHarness();
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		await tick();
+		harness.adapter.cancelTurn();
+		harness.crash(new Error("aborted"));
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "running" },
+		});
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "interrupted" },
+		});
+		expect((await harness.iterator.next()).done).toBe(true);
+	});
+
+	test("a synchronous attachment failure cannot carry a Stop into another prompt", async () => {
+		const harness = createHarness({
+			resolveAttachment: () => {
+				throw new Error("disk gone");
+			},
+		});
+		harness.adapter.prompt([screenshot]);
+		harness.adapter.cancelTurn();
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
+	});
+
+	test("a same-tick Stop on a live session drops input the SDK has not read", async () => {
+		const harness = createHarness();
+		await tick();
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.adapter.cancelTurn();
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
+	});
+
+	test("a cancelled attachment cannot block the next prompt or send after it", async () => {
+		const read = Promise.withResolvers<null>();
+		const harness = createHarness({ resolveAttachment: () => read.promise });
+		harness.adapter.prompt([screenshot]);
+		harness.adapter.cancelTurn();
+		await tick();
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		await tick();
+		expect(harness.sent.map((message) => message.message.content)).toEqual([
+			"next",
+		]);
+		read.resolve(null);
+		await tick();
+		expect(harness.sent).toHaveLength(1);
+	});
+
+	test("a Stop while Claude launches drops the prompt before it is sent", async () => {
+		const launch = Promise.withResolvers<void>();
+		const harness = createHarness({
+			launch: async () => {
+				await launch.promise;
+				return {};
+			},
+		});
+
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.adapter.cancelTurn();
+		launch.resolve();
+
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
+	});
+
+	test("a Stop while an attachment resolves drops the prompt before it is sent", async () => {
+		const read = Promise.withResolvers<null>();
+		const harness = createHarness({ resolveAttachment: () => read.promise });
+		harness.adapter.prompt([screenshot]);
+		harness.adapter.cancelTurn();
+		read.resolve(null);
+
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
+	});
+
+	test("a Stop while an attachment resolves on a later turn drops only that prompt", async () => {
+		const read = Promise.withResolvers<null>();
+		const harness = createHarness({ resolveAttachment: () => read.promise });
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.emit(messageStart("msg_1"));
+		harness.emit(result());
+		await nextTurn(harness.iterator);
+		await untilStatus(harness.iterator);
+		harness.sent.length = 0;
+
+		harness.adapter.prompt([screenshot]);
+		harness.adapter.cancelTurn();
+		read.resolve(null);
+
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
+	});
+
+	test("a Stop held through a failed attachment read drops the prompt", async () => {
+		const read = Promise.withResolvers<null>();
+		const harness = createHarness({ resolveAttachment: () => read.promise });
+		harness.adapter.prompt([screenshot]);
+		harness.adapter.cancelTurn();
+		read.reject(new Error("unreadable"));
+
+		await expectDropped(harness);
+		await expectNextPromptRuns(harness);
 	});
 
 	test("reports the session id the stream carries, once", async () => {
