@@ -16021,6 +16021,9 @@ msgstr "Paradevフック"
 msgid "Paradev in-app browser"
 msgstr "Paradev アプリ内ブラウザ"
 
+msgid "Paradev investor"
+msgstr "Paradevの投資家"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradevはデスクトップアプリです。メールアドレスを入力していただければ、Macで開けるダウンロードリンクをお送りします。"
 
@@ -16104,6 +16107,9 @@ msgstr "週ごとのParadevリリースノート。デスクトップアプリ�
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "この名前は Paradev が予約しているため、ワークスペースには渡されません。削除して、別の名前で値を追加してください。"
+
+msgid "Paradev reviews"
+msgstr "Paradevのレビュー"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradevは開発者のマシン上でローカルに動作します。コードやAIとの会話を当社が保存することはありません。また、Paradevは独立監査人によるSOC 2 Type II監査を完了しています。レポートのご請求やセキュリティ関連ドキュメントの確認は{trustHost}から行えます。"
@@ -17331,6 +17337,9 @@ msgstr "よくアクセスするウェブサイトのリストを読み取る"
 msgctxt "Paradev tool"
 msgid "Read agent transcript"
 msgstr "エージェントのトランスクリプトを読み取りました"
+
+msgid "Read all reviews"
+msgstr "すべてのレビューを読む"
 
 msgid "Read and change all your data on all websites"
 msgstr "すべてのウェブサイト上にある自分のすべてのデータの読み取りと変更"
@@ -18696,6 +18705,10 @@ msgstr "レビュアー"
 msgid "Reviews"
 msgstr "レビュー"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "レビュー"
+
 msgid "Reviews: {label}"
 msgstr "レビュー: {label}"
 
@@ -18938,6 +18951,9 @@ msgstr "オートメーションを実行中"
 
 msgid "Running bun test…"
 msgstr "bun testを実行中…"
+
+msgid "Running coding agents in parallel"
+msgstr "コーディングエージェントの並列実行"
 
 msgid "Running now"
 msgstr "実行中"
@@ -21543,6 +21559,9 @@ msgstr "ワークスペースを切り替え"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0} に {nextPlanName} に切り替わります"
 
+msgid "Switching to Paradev from another tool"
+msgstr "他のツールからParadevへの乗り換え"
+
 msgid "Switching…"
 msgstr "切り替え中…"
 
@@ -22340,6 +22359,9 @@ msgstr "プールは毎月リセットされます。"
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "プライマリリポジトリは環境のリポジトリのいずれかである必要があります"
+
+msgid "The product and the team"
+msgstr "プロダクトとチーム"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "プロジェクトのチェックアウトをそのまま使用: ファイルとブランチは共有されます"
@@ -24154,6 +24176,12 @@ msgstr "ChatGPT のプランを使用します。短いコードを承認しま�
 msgid "Uses your plan's limits."
 msgstr "プランの上限を使用します。"
 
+msgid "Using Paradev every day"
+msgstr "Paradevを毎日使う"
+
+msgid "Using the mobile app"
+msgstr "モバイルアプリの利用"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectIdがワークスペースのプロジェクトと一致しません"
 
@@ -24457,6 +24485,9 @@ msgstr "私たちはオープンに開発しています。話す前に、私た
 msgid "We check it with the provider before we save it."
 msgstr "保存する前にプロバイダーで確認します。"
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "引用は私たちが選びました。Xの投稿には元の投稿へのリンクがあり、「…」は省略した部分を示します。Paradevの投資家にはその旨を記載しています。"
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを確認できませんでした"
 
@@ -24602,6 +24633,9 @@ msgstr "ビルダーが語るParadev"
 msgid "What comes with you"
 msgstr "引き継げるもの"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "開発者によるParadev（旧Superset）の評価。他のツールからの乗り換え、日々の利用、コーディングエージェントの並列実行、モバイルアプリについての声を紹介します。"
+
 msgid "What did you see on the page?"
 msgstr "ページで何を見ましたか？"
 
@@ -24649,6 +24683,9 @@ msgstr "役割と作業の進め方。すべてのチャットでこれに従い
 
 msgid "What it keeps"
 msgstr "覚えていること"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "2026年10月までSupersetという名前だったParadevについての声を紹介します。"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradevはどのプラットフォームで動きますか?"

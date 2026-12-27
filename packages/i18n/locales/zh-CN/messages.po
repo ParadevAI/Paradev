@@ -16021,6 +16021,9 @@ msgstr "Paradev钩子"
 msgid "Paradev in-app browser"
 msgstr "Paradev 应用内浏览器"
 
+msgid "Paradev investor"
+msgstr "Paradev 投资人"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面应用。留下邮箱，我们会把下载链接发给你，在Mac上打开即可。"
 
@@ -16104,6 +16107,9 @@ msgstr "Paradev 每周更新日志：桌面应用、移动应用、CLI 和云工
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "此名称由 Paradev 保留，工作区不会收到它。请删除它，并以其他名称添加该值。"
+
+msgid "Paradev reviews"
+msgstr "Paradev 用户评价"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的开发者机器上本地运行。我们不存储你的代码或AI对话，并且Paradev已通过独立审计机构的SOC 2 Type II审计。可在{trustHost}索取报告并查阅我们的安全文档。"
@@ -17331,6 +17337,9 @@ msgstr "读取您最常访问的网站列表"
 msgctxt "Paradev tool"
 msgid "Read agent transcript"
 msgstr "已读取智能体记录"
+
+msgid "Read all reviews"
+msgstr "查看全部评价"
 
 msgid "Read and change all your data on all websites"
 msgstr "读取和更改您在所有网站上的所有数据"
@@ -18696,6 +18705,10 @@ msgstr "审查者"
 msgid "Reviews"
 msgstr "审查"
 
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "用户评价"
+
 msgid "Reviews: {label}"
 msgstr "审查：{label}"
 
@@ -18938,6 +18951,9 @@ msgstr "正在运行自动化"
 
 msgid "Running bun test…"
 msgstr "正在运行bun test…"
+
+msgid "Running coding agents in parallel"
+msgstr "并行运行编码智能体"
 
 msgid "Running now"
 msgstr "正在运行"
@@ -21543,6 +21559,9 @@ msgstr "切换工作区"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "将于 {0} 切换到 {nextPlanName}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "从其他工具转到 Paradev"
+
 msgid "Switching…"
 msgstr "正在切换…"
 
@@ -22340,6 +22359,9 @@ msgstr "额度池每月重置。"
 
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "主仓库必须是该环境的仓库之一"
+
+msgid "The product and the team"
+msgstr "产品与团队"
 
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "按原样使用项目的检出: 文件和分支是共享的"
@@ -24154,6 +24176,12 @@ msgstr "使用你的 ChatGPT 套餐。你只需批准一个短代码。"
 msgid "Uses your plan's limits."
 msgstr "使用你的套餐额度。"
 
+msgid "Using Paradev every day"
+msgstr "每天使用 Paradev"
+
+msgid "Using the mobile app"
+msgstr "使用移动应用"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId与该工作区的项目不匹配"
 
@@ -24457,6 +24485,9 @@ msgstr "我们公开构建，你在和我们交谈之前就能看到我们如何
 msgid "We check it with the provider before we save it."
 msgstr "保存前我们会向提供商核验。"
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "这些评价由我们挑选。来自 X 的内容会链接到原帖，“…”表示省略的文字。Paradev 的投资人均已标注。"
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "无法确认你的 AWS Marketplace 订阅"
 
@@ -24602,6 +24633,9 @@ msgstr "开发者怎么评价Paradev"
 msgid "What comes with you"
 msgstr "哪些可以带走"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "开发者对 Paradev（原 Superset）的评价：从其他工具迁移、日常使用、并行运行编码智能体，以及移动应用。"
+
 msgid "What did you see on the page?"
 msgstr "你在页面上看到了什么？"
 
@@ -24649,6 +24683,9 @@ msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 
 msgid "What it keeps"
 msgstr "它记住的内容"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "大家对 Paradev 的评价。Paradev 在 2026 年 10 月之前名为 Superset。"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev支持哪些平台？"

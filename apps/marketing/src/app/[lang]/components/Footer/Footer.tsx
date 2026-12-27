@@ -122,6 +122,10 @@ const COMPANY_LINKS: FooterLink[] = [
 		label: <Trans>Careers</Trans>,
 	},
 	{
+		href: "/reviews",
+		label: <Trans context="customer reviews of Paradev">Reviews</Trans>,
+	},
+	{
 		href: "/press",
 		label: <Trans>Press</Trans>,
 	},
