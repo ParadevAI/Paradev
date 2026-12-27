@@ -43,10 +43,22 @@ export const CodeView: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Code" }));
+		const wrap = canvas.getByRole("button", { name: "Wrap lines" });
+		wrap.focus();
+		await expect(wrap).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Wrap lines" }),
+			canvas.getByRole("button", { name: "Copy code" }),
 		).toBeVisible();
 		await expect(canvas.queryByRole("button", { name: /^Zoom/ })).toBeNull();
+		await userEvent.click(wrap);
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Preview" }),
+		);
+		await expect(canvas.getByRole("button", { name: "Preview" })).toHaveFocus();
+		await userEvent.click(canvas.getByRole("button", { name: "Code" }));
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Wrap lines" }),
+		).toHaveAttribute("aria-pressed", "true");
 	},
 };
 

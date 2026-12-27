@@ -9,6 +9,7 @@ import { cn } from "@superset/ui/utils";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import {
+	copyTable,
 	type TableCopyFormat,
 	tableClipboardText,
 } from "../../../../../../utils/tableClipboard";
@@ -22,6 +23,7 @@ export function TableCopyActions({
 }) {
 	const { t } = useLingui();
 	const markdownLabel = t({ message: "Copy as Markdown" });
+	const tableLabel = t({ message: "Copy table" });
 	const menuLabel = t({ message: "Choose copy format" });
 	const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -32,11 +34,15 @@ export function TableCopyActions({
 		[],
 	);
 
-	const copy = async (format: TableCopyFormat) => {
+	const copy = async (format: TableCopyFormat | "table") => {
 		const element = table.current;
 		if (!element) return;
 		try {
-			await navigator.clipboard.writeText(tableClipboardText(element, format));
+			if (format === "table") await copyTable(element);
+			else
+				await navigator.clipboard.writeText(
+					tableClipboardText(element, format),
+				);
 			setOutcome("copied");
 		} catch (error) {
 			console.error("[chat] table copy failed", error);
@@ -49,15 +55,16 @@ export function TableCopyActions({
 	return (
 		<div className="mt-1 flex w-fit items-stretch text-muted-foreground/60 text-xs">
 			<button
-				aria-label={outcome === null ? markdownLabel : undefined}
+				aria-label={outcome === null ? tableLabel : undefined}
 				aria-live="polite"
+				data-copy-outcome={outcome}
 				className={cn(
 					"flex items-center gap-1.5 rounded px-1.5 py-1 transition-colors hover:bg-secondary hover:text-foreground",
 					outcome === "copied" && "text-foreground",
 					outcome === "failed" && "text-destructive",
 				)}
-				onClick={() => copy("markdown")}
-				title={markdownLabel}
+				onClick={() => copy("table")}
+				title={tableLabel}
 				type="button"
 			>
 				{outcome === "copied" ? (

@@ -1,0 +1,6 @@
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+	.chat-markdown-table:not(:hover, :focus-within)
+		> .chat-table-actions:not(:has([data-state="open"], [data-copy-outcome])) {
+		opacity: 0;
+	}
+}

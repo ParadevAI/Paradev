@@ -6218,6 +6218,9 @@ msgstr "Kuruluş kimliğini kopyala"
 msgid "Copy Page URL"
 msgstr "Sayfa URL'sini kopyala"
 
+msgid "Copy partial response"
+msgstr "Kısmi yanıtı kopyala"
+
 msgid "Copy path"
 msgstr "Yolu kopyala"
 
@@ -6230,17 +6233,26 @@ msgstr "Göreli yolu kopyala"
 msgid "Copy Relative Path"
 msgstr "Göreli yolu kopyala"
 
+msgid "Copy response"
+msgstr "Yanıtı kopyala"
+
 msgid "Copy Selection"
 msgstr "Seçimi kopyala"
 
 msgid "Copy session ID"
 msgstr "Oturum kimliğini kopyala"
 
+msgid "Copy table"
+msgstr "Tabloyu kopyala"
+
 msgid "Copy task ID"
 msgstr "Görev kimliğini kopyala"
 
 msgid "Copy terminal ID"
 msgstr "Terminal kimliğini kopyala"
+
+msgid "Copy text"
+msgstr "Metni kopyala"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Çalışma alanı yolunu panoya kopyala"
@@ -9083,6 +9095,9 @@ msgstr "Grubu genişlet"
 
 msgid "Expand project"
 msgstr "Projeyi genişlet"
+
+msgid "Expand table"
+msgstr "Tabloyu genişlet"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Sağ paneli pencereyi dolduracak şekilde genişlet veya geri yükle"

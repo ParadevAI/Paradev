@@ -828,3 +828,42 @@ export function outboxEntry(
 		lastError: state === "failed" ? "The host did not answer." : null,
 	};
 }
+
+export const BEFORE = "Before\n\n| Item | Count |\n| --- | ---: |\n| A | 1 |";
+export const AFTER =
+	"After\n\n| Item | Count |\n| --- | ---: |\n| A | 2 |\n\n```python\nif ready:\n    run()\n```";
+
+export function multipartChat(
+	status: "running" | "interrupted" | "completed" = "completed",
+) {
+	const chat = new ChatScript().turn("running");
+	chat.user("Compare the two inventory snapshots and show the command.");
+	chat.agent(BEFORE);
+	chat.reasoning("Check the new count before reporting it.");
+	chat.tool({
+		title: "Read inventory.csv",
+		toolKind: "read",
+		toolName: "Read",
+	});
+	chat.agent(AFTER);
+	chat.tool({ title: "Read runner.py", toolKind: "read", toolName: "Read" });
+	if (status === "running") {
+		const reply = chat.agent("", { completedAtMs: undefined });
+		return chat.stream(reply.id, "Checking ").stream(reply.id, "the runner");
+	}
+	if (status === "completed") chat.agent("Done.");
+	return chat.endTurn(status);
+}
+
+export function previousRepliesChat() {
+	const chat = new ChatScript().turn();
+	chat.user("How many items were in stock yesterday?");
+	chat.agent("Yesterday’s inventory showed one item.");
+	chat.turn();
+	chat.user("And today?");
+	chat.agent("Today’s inventory shows two items.");
+	chat.turn();
+	chat.user("What changed?");
+	chat.agent("Stock increased by one item.");
+	return chat;
+}

@@ -1,7 +1,6 @@
 import type { AvailableCommand, Decision, Item } from "@superset/chat/protocol";
 import { isKnownItem } from "@superset/chat/protocol";
 import { memo } from "react";
-import type { ChatForkTarget } from "../../../../../../types";
 import { pluginConnectCall } from "../../../../utils/pluginConnectCall";
 import { rowKindForItem } from "../../../../utils/rowKind";
 import { isNestedTool, subagentLines } from "../../../../utils/subagentLines";
@@ -29,9 +28,6 @@ export type ItemRowProps = {
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
 	pending?: boolean | undefined;
 	onRespond: (approvalId: string, decision: Decision) => void;
-	onFork?: ((target: ChatForkTarget) => void) | undefined;
-	canForkToWorktree?: boolean;
-	lastReply?: boolean;
 	latest?: boolean | undefined;
 	pagesShownEarlier?: string | undefined;
 };
@@ -40,14 +36,11 @@ export const ItemRow = memo(function ItemRow({
 	afterTarget = false,
 	approvalTarget,
 	asker,
-	canForkToWorktree,
 	childItems,
 	commands,
-	lastReply = false,
 	latest = false,
 	harness,
 	item,
-	onFork,
 	onRespond,
 	pagesShownEarlier,
 	pending,
@@ -69,10 +62,7 @@ export const ItemRow = memo(function ItemRow({
 		case "agent_message":
 			return (
 				<AgentMessageRow
-					canForkToWorktree={canForkToWorktree}
-					lastReply={lastReply}
 					item={item}
-					onFork={onFork}
 					pagesShownEarlier={pagesShownEarlier}
 					text={text}
 				/>

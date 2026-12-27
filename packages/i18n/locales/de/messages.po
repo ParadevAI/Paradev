@@ -6218,6 +6218,9 @@ msgstr "Organisations-ID kopieren"
 msgid "Copy Page URL"
 msgstr "Seiten-URL kopieren"
 
+msgid "Copy partial response"
+msgstr "Unvollständige Antwort kopieren"
+
 msgid "Copy path"
 msgstr "Pfad kopieren"
 
@@ -6230,17 +6233,26 @@ msgstr "Relativen Pfad kopieren"
 msgid "Copy Relative Path"
 msgstr "Relativen Pfad kopieren"
 
+msgid "Copy response"
+msgstr "Antwort kopieren"
+
 msgid "Copy Selection"
 msgstr "Auswahl kopieren"
 
 msgid "Copy session ID"
 msgstr "Sitzungs-ID kopieren"
 
+msgid "Copy table"
+msgstr "Tabelle kopieren"
+
 msgid "Copy task ID"
 msgstr "Aufgaben-ID kopieren"
 
 msgid "Copy terminal ID"
 msgstr "Terminal-ID kopieren"
+
+msgid "Copy text"
+msgstr "Text kopieren"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Den Pfad des Arbeitsbereichs in die Zwischenablage kopieren"
@@ -9083,6 +9095,9 @@ msgstr "Gruppe ausklappen"
 
 msgid "Expand project"
 msgstr "Projekt ausklappen"
+
+msgid "Expand table"
+msgstr "Tabelle vergrößern"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Rechten Bereich auf das ganze Fenster erweitern oder wiederherstellen"
