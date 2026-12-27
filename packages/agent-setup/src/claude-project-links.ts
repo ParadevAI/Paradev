@@ -167,7 +167,7 @@ function moveProject(
 	return true;
 }
 
-function claudeConfigDirCandidates(): string[] {
+export function claudeConfigDirCandidates(): string[] {
 	const home = resolveUserHomeDir();
 	const hiddenDirs = (dir: string) => {
 		try {

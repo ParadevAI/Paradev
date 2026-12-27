@@ -114,6 +114,38 @@ describe("applyLegacyHomeMove", () => {
 		);
 	});
 
+	it("repairs external Claude accounts selected before restart", async () => {
+		const db = drizzle(new Database(":memory:"), { schema });
+		runMigrations(db, MIGRATIONS);
+		writeFileSync(
+			join(appHome, "legacy-home-move.json"),
+			JSON.stringify({ from: "/u/.superset", to: "/u/.paradev" }),
+		);
+		const legacy = join(appHome, "legacy-profile");
+		const selected = join(appHome, "selected-profile");
+		db.insert(schema.hostSettings)
+			.values({ id: 1, defaultClaudeConfigDir: legacy })
+			.run();
+		mkdirSync(join(appHome, "state"));
+		writeFileSync(
+			join(appHome, "state", "default-claude-config-dir"),
+			selected,
+		);
+		const oldName = claudeProjectDirName("/u/.superset/worktrees/app/main");
+		const newName = claudeProjectDirName("/u/.paradev/worktrees/app/main");
+		const roots = [legacy, selected].map((dir) => join(dir, "projects"));
+		for (const root of roots) {
+			mkdirSync(root, { recursive: true });
+			symlinkSync(oldName, join(root, newName));
+		}
+		await applyLegacyHomeMove(db, appHome);
+		for (const root of roots) {
+			expect(
+				lstatSync(join(root, newName), { throwIfNoEntry: false }),
+			).toBeUndefined();
+		}
+	});
+
 	it("moves Claude project folders that an earlier build linked", async () => {
 		const sqlite = new Database(":memory:");
 		const db = drizzle(sqlite, { schema });

@@ -1,4 +1,7 @@
-import { moveClaudeProjectsAfterHomeMove } from "@superset/agent-setup/claude-project-links";
+import {
+	claudeConfigDirCandidates,
+	moveClaudeProjectsAfterHomeMove,
+} from "@superset/agent-setup/claude-project-links";
 import {
 	readLegacyHomeMove,
 	repairGitWorktrees,
@@ -8,7 +11,8 @@ import {
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import { projects, workspaces } from "../../db/schema.ts";
+import { hostSettings, projects, workspaces } from "../../db/schema.ts";
+import { readDefaultAccountPointer } from "../../trpc/router/usage/default-account.ts";
 
 const PATH_COLUMNS = [
 	["projects", "repo_path"],
@@ -22,6 +26,22 @@ const PATH_COLUMNS = [
 type SyncDb = BaseSQLiteDatabase<"sync", unknown, Record<string, unknown>> & {
 	$client: SqliteRunner;
 };
+
+function claudeAccounts(db: SyncDb, appHomeDir: string): string[] {
+	const dirs = claudeConfigDirCandidates();
+	try {
+		const { selection } = readDefaultAccountPointer("claude", appHomeDir);
+		if (selection) dirs.push(selection);
+	} catch {}
+	try {
+		const row = db
+			.select({ dir: hostSettings.defaultClaudeConfigDir })
+			.from(hostSettings)
+			.get();
+		if (row?.dir) dirs.push(row.dir);
+	} catch {}
+	return dirs;
+}
 
 /**
  * After the app home moved, rewrites host.db's absolute paths to it, moves
@@ -40,6 +60,7 @@ export async function applyLegacyHomeMove(
 			legacyHomeDir: move.from,
 			homeDir: move.to,
 			repairOnly: true,
+			claudeConfigDirs: claudeAccounts(db, appHomeDir),
 		});
 		rewriteLegacyHomePaths(db.$client, PATH_COLUMNS, move);
 		const moved = db
