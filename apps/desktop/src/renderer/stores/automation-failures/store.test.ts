@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import { type Failure, isUnseen, useAutomationFailuresStore } from "./store";
+import {
+	activeFailures,
+	type Failure,
+	isUnseen,
+	useAutomationFailuresStore,
+} from "./store";
 
 const failure = (at: number): Failure => ({
 	automationId: "a",
@@ -37,6 +42,12 @@ describe("automation failures store", () => {
 		const before = useAutomationFailuresStore.getState();
 		store.markFailuresSeen([failure(200)], [failure(200)]);
 		expect(useAutomationFailuresStore.getState()).toBe(before);
+	});
+
+	it("excludes archived automations whose runs cannot appear in history", () => {
+		const archived = { ...failure(200), automationId: "archived" };
+		const active = failure(100);
+		expect(activeFailures([archived, active], [{ id: "a" }])).toEqual([active]);
 	});
 
 	it("keeps missed runs unread when only failed runs are shown", () => {

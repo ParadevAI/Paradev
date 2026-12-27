@@ -18,6 +18,14 @@ function key(run: Failure) {
 	return `${run.automationId}:${run.status}:${run.at}`;
 }
 
+export function activeFailures(
+	failures: Failure[],
+	automations: readonly { id: string }[],
+) {
+	const ids = new Set(automations.map(({ id }) => id));
+	return failures.filter(({ automationId }) => ids.has(automationId));
+}
+
 export function isUnseen(state: AutomationFailuresState, run: Failure) {
 	const through =
 		run.status === "skipped_offline"

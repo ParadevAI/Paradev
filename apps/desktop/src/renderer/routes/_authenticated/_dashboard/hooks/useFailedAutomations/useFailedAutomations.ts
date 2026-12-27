@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
+	activeFailures,
 	type Failure,
 	isUnseen,
 	useAutomationFailuresStore,
@@ -55,7 +56,11 @@ export function useFailedAutomations(): FailedAutomations {
 		{ staleTime: LATEST_RUNS_STALE_MS },
 	);
 
-	const { lastRunById, failedIds, myFailures } = useMemo(() => {
+	const {
+		lastRunById,
+		failedIds,
+		myFailures: ownedFailures,
+	} = useMemo(() => {
 		const lastRunById = new Map<string, AutomationLastRun>();
 		const failedIds = new Set<string>();
 		const myFailures: Failure[] = [];
@@ -80,6 +85,14 @@ export function useFailedAutomations(): FailedAutomations {
 		return { lastRunById, failedIds, myFailures };
 	}, [runRows, currentUserId]);
 
+	const { data: active } = cloudTrpc.automation.list.useQuery(undefined, {
+		enabled: ownedFailures.length > 0,
+		staleTime: LATEST_RUNS_STALE_MS,
+	});
+	const myFailures = useMemo(
+		() => activeFailures(ownedFailures, active ?? []),
+		[ownedFailures, active],
+	);
 	const myFailedCount = useAutomationFailuresStore(
 		(state) => myFailures.filter((run) => isUnseen(state, run)).length,
 	);
