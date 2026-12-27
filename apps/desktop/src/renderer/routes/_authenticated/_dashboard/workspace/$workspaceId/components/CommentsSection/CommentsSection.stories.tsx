@@ -16,6 +16,13 @@ const meta = {
 		isLoading: false,
 		comments: [
 			{
+				kind: "conversation",
+				id: "comment-2",
+				isResolved: false,
+				authorLogin: "evan",
+				body: "I updated the shortcut guide.",
+			},
+			{
 				kind: "review",
 				id: "comment-1",
 				threadId: "thread-1",
@@ -41,15 +48,23 @@ type Story = StoryObj<typeof meta>;
 export const NarrowReviewActions: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const label = canvas.getByText(i18n._(msg({ message: "Review" })));
-		await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
-		for (const name of [
-			i18n._(msg({ message: "Resolve all" })),
-			i18n._(msg({ message: "Copy all" })),
+		for (const heading of [
+			i18n._(msg({ message: "Review" })),
+			i18n._(msg({ message: "Comments" })),
 		]) {
-			const action = canvas.getByRole("button", { name });
-			await expect(action).toBeVisible();
+			const label = canvas.getByText(heading);
+			await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
 		}
+		await expect(
+			canvas.getByRole("button", {
+				name: i18n._(msg({ message: "Resolve all" })),
+			}),
+		).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", {
+				name: i18n._(msg({ message: "Copy all" })),
+			}),
+		).toHaveLength(2);
 		const frame = canvasElement.querySelector("[data-review-frame]");
 		if (!frame) throw new Error("Missing review frame");
 		expectInsideBox(frame);
