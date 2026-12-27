@@ -80,7 +80,11 @@ export async function persistAppImageTool(
 		onCompromised: (error) => controller.abort(error),
 	});
 	try {
-		return await installLocked(root, tool, source, controller.signal);
+		await installLocked(root, tool, source, controller.signal);
+		await pruneBuilds(root, tool, controller.signal).catch((error) =>
+			console.warn("[bundled-cli] Failed to remove old builds:", error),
+		);
+		return join(root, "current", tool);
 	} finally {
 		await release().catch((error) =>
 			console.warn("[bundled-cli] Failed to release install lock:", error),
@@ -95,7 +99,6 @@ async function installLocked(
 	signal: AbortSignal,
 ) {
 	const current = join(root, "current");
-	const executable = join(current, tool);
 	const input = await fs.stat(source);
 	if (!input.isFile())
 		throw new Error(`Expected a bundled executable at ${source}`);
@@ -114,7 +117,7 @@ async function installLocked(
 			(installed.mode & 0o100) !== 0 &&
 			(tool !== "pdev" || (await hasRuntime(source, active)))
 		) {
-			return executable;
+			return;
 		}
 	}
 
@@ -147,9 +150,4 @@ async function installLocked(
 		await fs.rm(next, { recursive: true, force: true });
 		throw error;
 	}
-
-	await pruneBuilds(root, tool, signal).catch((error) =>
-		console.warn("[bundled-cli] Failed to remove old builds:", error),
-	);
-	return executable;
 }

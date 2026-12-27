@@ -226,7 +226,7 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		expect(run("pdev")).toBe("v1");
 	});
 
-	it("leaves another installation alone while it writes a nested asset", async () => {
+	it("prunes abandoned copies on reuse but leaves recent nested writes alone", async () => {
 		const staging = path.join(
 			path.dirname(installedDir("pdev")),
 			"build-abc123",
@@ -240,9 +240,10 @@ describe.skipIf(process.platform === "win32")("AppImage launchers", () => {
 		await installPdev();
 		expect(existsSync(asset)).toBe(true);
 
+		const active = realpathSync(installedDir("pdev"));
 		utimesSync(asset, 1, 1);
-		writePdevRelease("v2");
 		await installPdev();
+		expect(realpathSync(installedDir("pdev"))).toBe(active);
 		expect(existsSync(staging)).toBe(false);
 	});
 
