@@ -15,12 +15,14 @@ import { useEffect, useMemo, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { MarkdownRenderer } from "renderer/components/MarkdownRenderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { VersionRow } from "./components/VersionRow";
 
 interface VersionHistorySheetProps {
 	automationId: string;
 	automationName: string;
 	currentPrompt: string;
+	hasUnsavedPrompt: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
@@ -29,11 +31,13 @@ export function VersionHistorySheet({
 	automationId,
 	automationName,
 	currentPrompt,
+	hasUnsavedPrompt,
 	open,
 	onOpenChange,
 }: VersionHistorySheetProps) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
+	const utils = cloudTrpc.useUtils();
 	const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
 		null,
 	);
@@ -84,7 +88,16 @@ export function VersionHistorySheet({
 	const restoreMutation = useMutation({
 		mutationFn: (versionId: string) =>
 			apiTrpcClient.automation.versions.restore.mutate({ versionId }),
-		onSuccess: (restored) => {
+		onSuccess: async (restored) => {
+			const input = { id: automationId };
+			await utils.automation.getPrompt.cancel(input);
+			if (restored) {
+				utils.automation.getPrompt.setData(input, {
+					...input,
+					prompt: restored.content,
+				});
+			}
+			void utils.automation.getPrompt.invalidate(input);
 			queryClient.invalidateQueries({ queryKey: versionsQueryKey });
 			setSelectedVersionId(restored?.id ?? null);
 			toast.success(
@@ -96,6 +109,7 @@ export function VersionHistorySheet({
 	});
 
 	const canRestore =
+		!hasUnsavedPrompt &&
 		!!selectedVersionId &&
 		!!selectedContent &&
 		!loadingPreview &&
@@ -246,7 +260,12 @@ export function VersionHistorySheet({
 						))}
 					</div>
 
-					<div className="flex items-center justify-end border-t px-4 py-3">
+					<div className="flex items-center justify-end gap-2 border-t px-4 py-3">
+						{hasUnsavedPrompt && (
+							<span className="text-xs text-muted-foreground">
+								<Trans>Unsaved changes</Trans>
+							</span>
+						)}
 						<Button disabled={!canRestore} onClick={handleRestoreClick}>
 							<Trans>Restore</Trans>
 						</Button>

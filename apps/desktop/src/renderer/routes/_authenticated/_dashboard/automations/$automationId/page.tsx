@@ -320,6 +320,18 @@ function AutomationDetailPage() {
 							: undefined
 					}
 					restoreDisabled={archivePending}
+					renderHistory={(hasUnsavedPrompt) => (
+						<VersionHistorySheet
+							hasUnsavedPrompt={hasUnsavedPrompt}
+							automationId={automation.id}
+							automationName={automation.name}
+							currentPrompt={automation.prompt}
+							// Versions are owner-gated server-side too; the header action is
+							// hidden, but the ?history=true search param could still open it.
+							open={!readOnly && !archived && historyOpen}
+							onOpenChange={setHistoryOpen}
+						/>
+					)}
 				/>
 			</div>
 
@@ -327,17 +339,6 @@ function AutomationDetailPage() {
 				hostId={automation.targetHostId}
 				open={hostOfflineOpen}
 				onOpenChange={setHostOfflineOpen}
-			/>
-
-			<VersionHistorySheet
-				key={automation.id}
-				automationId={automation.id}
-				automationName={automation.name}
-				currentPrompt={automation.prompt}
-				// Versions are owner-gated server-side too; the header action is
-				// hidden, but the ?history=true search param could still open it.
-				open={!readOnly && !archived && historyOpen}
-				onOpenChange={setHistoryOpen}
 			/>
 		</div>
 	);
