@@ -7840,6 +7840,30 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("withholds a prompt when the agent reports a different listed start model", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION];
+		agent.selectionReply = { configOptions: [MODEL_OPTION] };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+		});
+		await flush();
+		await adapter.startSelections();
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) =>
+					event.kind === "turn" &&
+					event.turn.error?.kind === "model_unavailable",
+			),
+		).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("sends a named start model the agent does not list unchanged", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;

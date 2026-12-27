@@ -1132,6 +1132,12 @@ export class AcpAdapter implements HarnessAdapter {
 				if (category === "fast" && reported?.currentValue !== value)
 					return false;
 				if (changesModel) {
+					if (
+						listed &&
+						reported?.currentValue &&
+						reported.currentValue !== value
+					)
+						return false;
 					this.unavailableStartModel = undefined;
 					this.modelSetSinceStart = true;
 				}

@@ -25,7 +25,22 @@ let runtime: ChatRuntime;
 let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
-let harnesses: FakeHarness[];
+class SessionHarness extends FakeHarness {
+	failTurn() {
+		this.emit({
+			kind: "turn",
+			turn: {
+				id: "t1",
+				status: "failed",
+				startedAtMs: 1,
+				error: { kind: "session_lost", message: "Session lost" },
+			},
+		});
+		this.emit({ kind: "session", session: { status: "dead" } });
+	}
+}
+
+let harnesses: SessionHarness[];
 let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
 let reportedModel: string | undefined;
@@ -89,7 +104,7 @@ beforeEach(() => {
 				"claude-acp",
 				(options: HarnessFactoryOptions) => {
 					launches.push(options);
-					const harness = new FakeHarness({
+					const harness = new SessionHarness({
 						start: [
 							{
 								kind: "session",
@@ -193,9 +208,11 @@ describe("sessions router", () => {
 	});
 
 	test.each([
-		false,
-		true,
-	])("leaves a busy pinned chat alone (queued: %s)", async (queued) => {
+		"busy",
+		"queued",
+		"failed",
+	])("leaves earlier prompts alone in a %s pinned chat", async (state) => {
+		const queued = state !== "busy";
 		reportedModel = "sonnet";
 		script = {
 			turns: [
@@ -222,6 +239,11 @@ describe("sessions router", () => {
 				prompt: "Later",
 				mode: "queue",
 			});
+		if (state === "failed") {
+			harnesses[0]?.failTurn();
+			await waitFor(() => runtime.sessions.get(sessionId)?.status === "dead");
+			expect(runtime.sessions.get(sessionId)?.queuedCount).toBe(1);
+		}
 		const next = await caller.create({
 			...input,
 			continueSessionId: sessionId,
@@ -229,7 +251,7 @@ describe("sessions router", () => {
 			pinnedModel: "sonnet",
 		});
 		expect(next.sessionId).not.toBe(sessionId);
-		expect(runtime.live.get(sessionId)?.queuedCount).toBe(queued ? 1 : 0);
+		expect(runtime.sessions.get(sessionId)?.queuedCount).toBe(queued ? 1 : 0);
 	});
 
 	test("starts a new chat if the running conversation has a different model", async () => {
@@ -249,7 +271,7 @@ describe("sessions router", () => {
 		expect(starts.at(-1)?.modelId).toBe("sonnet");
 	});
 
-	test("leaves a stopped chat and its queue alone when a pinned model is requested", async () => {
+	test("does not restart a disposed chat when a pinned model is requested", async () => {
 		reportedModel = "other-model";
 		const input = { workspaceId: WORKSPACE, agent: "claude" };
 		const first = await caller.create(input);
