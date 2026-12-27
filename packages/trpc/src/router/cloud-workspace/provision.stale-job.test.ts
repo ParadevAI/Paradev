@@ -1,7 +1,8 @@
-import { afterAll, beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, spyOn, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
+import * as dbUtils from "@superset/db/utils";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
 import * as guards from "../../lib/cloud-guards";
@@ -25,6 +26,7 @@ import {
 import * as reap from "./reap";
 import * as sleep from "./sandbox-sleep";
 import * as start from "./start";
+import * as transition from "./transition";
 
 const id = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
 const job = { cloudWorkspaceId: id };
@@ -54,12 +56,16 @@ const stopped: string[] = [];
 const released: unknown[] = [];
 const moves: string[] = [];
 const queued: ProvisionCloudWorkspaceInput[] = [];
+let duringDetach: (drive: string, name: string) => Promise<boolean>;
 let duringTemplate: () => Promise<void>;
 let duringCreate: () => Promise<void>;
 let duringStop: () => Promise<void>;
 let exists: boolean;
 let boots: number;
 
+stub(dbUtils, {
+	withConnectionLock: (_key: string, run: () => Promise<unknown>) => run(),
+});
 stub(db, { update: local.update.bind(local) });
 stub(db.query.cloudWorkspaces, { findFirst: read });
 stub(db.query.environments, {
@@ -83,6 +89,8 @@ stub(start, {
 });
 stub(sandbox, {
 	forkWorkspaceDrive: async () => {},
+	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
+		duringDetach(drive, name),
 	sandboxExists: async () => exists,
 	buildSandboxClaim: async () => ({
 		claim: { vcpus: 2 },
@@ -147,6 +155,7 @@ beforeEach(async () => {
 	moves.length = 0;
 	queued.length = 0;
 	boots = 0;
+	duringDetach = async () => true;
 	exists = false;
 	duringTemplate = duringCreate = duringStop = async () => {};
 });
@@ -180,6 +189,92 @@ test("an old create finishing after undo leaves the replacement to its own job",
 		providerSandboxId: replacement.providerSandboxId,
 	});
 	expect(moves).toEqual(["queued"]);
+});
+
+test("undo waits for the old drive holder before starting the replacement", async () => {
+	await restore();
+	const [replacement] = queued;
+	if (!replacement?.providerSandboxId) throw new Error("missing replacement");
+	const order: string[] = [];
+	duringDetach = async (drive, name) => {
+		order.push(drive, name);
+		return true;
+	};
+	duringCreate = async () => {
+		order.push("create");
+	};
+	expect(await provisionCloudWorkspace(replacement)).toBe("provisioned");
+	expect(order).toEqual(["drive-1", replacement.providerSandboxId, "create"]);
+	expect(boots).toBe(1);
+});
+
+test("a second undo during drive handoff leaves the superseded job without a boot", async () => {
+	await restore();
+	const [replacement] = queued;
+	if (!replacement) throw new Error("missing replacement");
+	duringDetach = async () => {
+		await restore();
+		return true;
+	};
+	expect(await provisionCloudWorkspace(replacement)).toBe("skipped");
+	expect(boots).toBe(0);
+	expect(stopped).toEqual([]);
+	expect(moves).toEqual([]);
+	expect(await read()).toMatchObject({
+		status: "provisioning",
+		providerSandboxId: queued[1]?.providerSandboxId,
+	});
+});
+
+test("undo retaining the original sandbox schedules moves that were waiting for startup", async () => {
+	exists = true;
+	duringCreate = async () => {
+		await caller.delete({ id });
+		moves.length = 0;
+		await caller.unarchive({ id });
+	};
+	expect(await provisionCloudWorkspace(job)).toBe("skipped");
+	expect(await read()).toMatchObject({
+		status: "awake",
+		providerSandboxId: "box-1",
+	});
+	expect(moves).toEqual(["queued"]);
+	expect(stopped).toEqual([]);
+});
+
+test("a failure write whose reply is lost still cleans up the failed box", async () => {
+	const fail = transition.failCloudWorkspace;
+	const lost = spyOn(transition, "failCloudWorkspace").mockImplementationOnce(
+		async (args) => {
+			await fail(args);
+			throw new Error("lost response");
+		},
+	);
+	duringCreate = async () => {
+		throw new Error("provider failure");
+	};
+	try {
+		await expect(provisionCloudWorkspace(job)).rejects.toThrow("lost response");
+		expect((await read()).status).toBe("failed");
+		expect(stopped).toEqual(["box-1"]);
+		expect(released).toEqual([
+			["boot-1", "provision_failed", { onlyUnattached: false }],
+		]);
+		expect(moves).toEqual(["failed"]);
+	} finally {
+		lost.mockRestore();
+	}
+});
+
+test("a drive still held at the deadline fails only the replacement without a boot", async () => {
+	await restore();
+	const [replacement] = queued;
+	if (!replacement?.providerSandboxId) throw new Error("missing replacement");
+	duringDetach = async () => false;
+	expect(await provisionCloudWorkspace(replacement)).toBe("failed");
+	expect(boots).toBe(0);
+	expect(stopped).toEqual([replacement.providerSandboxId]);
+	expect(moves).toEqual(["failed"]);
 });
 
 test("a failure after undo stops the old box without failing the new chat moves", async () => {

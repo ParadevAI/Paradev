@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import * as dbUtils from "@superset/db/utils";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -25,6 +26,9 @@ const forkSizes: Array<number | undefined> = [];
 let forkError: Error | null = null;
 const imageEnvironment = { region: "sfo1", sourceKind: "image" };
 let environment = imageEnvironment;
+stub(dbUtils, {
+	withConnectionLock: (_key: string, run: () => Promise<unknown>) => run(),
+});
 stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
@@ -32,16 +36,22 @@ stub(featureFlags, { organizationFlagEnabled: async () => false });
 stub(plan, { organizationWorkspaceDriveBytes: async () => 50 * 1024 ** 3 });
 let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
-	findFirst: async ({ columns }: { columns?: unknown }) => ({
+	findFirst: async ({
+		columns,
+	}: {
+		columns?: { workspaceDrive?: boolean };
+	}) => ({
 		id: "ws_1",
 		organizationId: "org_1",
-		status: columns ? "failed" : "provisioning",
+		status: columns && !columns.workspaceDrive ? "failed" : "provisioning",
 		providerSandboxId: "ws-box",
 		version: 1,
-		...(workspaceDrive ? { workspaceDrive } : {}),
+		workspaceDrive:
+			workspaceDrive ?? (columns?.workspaceDrive ? "drive-ws-box" : null),
 	}),
 });
 stub(sandbox, {
+	waitForDriveDetached: async () => true,
 	buildSandboxClaim: async (args: {
 		row: { workspaceDrive?: string | null };
 	}) => {
@@ -384,12 +394,13 @@ describe("a provision whose row was deleted while the box was made", () => {
 	stub(db.query.cloudWorkspaces, {
 		findFirst: async () => {
 			reads += 1;
-			return reads === 1
+			return reads <= 2
 				? {
 						id: "ws_1",
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
+						workspaceDrive: reads === 2 ? "drive-ws-box" : null,
 						version: 1,
 					}
 				: undefined;

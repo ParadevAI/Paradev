@@ -13,6 +13,7 @@ import * as sandbox from "../../lib/sandbox";
 import * as userSettings from "../../lib/user-settings";
 import * as workspaceAccess from "../../lib/workspace-access";
 import * as chatMoves from "../chat-move/utils/failChatMovesTo";
+import * as queuedMoves from "../chat-move/utils/queueChatMove";
 import * as access from "./access";
 import * as activity from "./activity";
 import * as environmentSource from "./environment-source";
@@ -158,6 +159,7 @@ stub(reap, {
 	},
 	reapWorkspaceFiles: async () => {},
 });
+stub(queuedMoves, { queueChatMovesTo: async () => {} });
 stub(chatMoves, { failChatMovesTo: async () => {} });
 stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
 const FORWARD = {
@@ -652,7 +654,13 @@ describe("cloudWorkspace.list for an organization without cloud access", () => {
 });
 
 describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
-	const archived = { ...ROW, status: "archived", deletedAt: new Date() };
+	const archived = {
+		...ROW,
+		status: "archived",
+		deletedAt: new Date(),
+		sandboxSessionId: "old-session",
+		sandboxExpiresAt: new Date(Date.now() + 60000),
+	};
 
 	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
 		foundRow = { ...archived, workspaceDrive: "drive-1" };
@@ -667,7 +675,12 @@ describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 			{ unarchived: true },
 		);
 		expect(updated).toEqual([
-			expect.objectContaining({ status: "provisioning", sandboxUrl: null }),
+			expect.objectContaining({
+				status: "provisioning",
+				sandboxUrl: null,
+				sandboxSessionId: null,
+				sandboxExpiresAt: null,
+			}),
 		]);
 		expect(updated[0]).not.toMatchObject({ providerSandboxId: "box-1" });
 		expect(queuedJobs).toEqual([

@@ -7,6 +7,7 @@ import {
 	DRIVE_VERSION,
 	environments,
 } from "@superset/db/schema";
+import { withConnectionLock } from "@superset/db/utils";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
@@ -25,6 +26,7 @@ import {
 	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
+	waitForDriveDetached,
 } from "../../lib/sandbox";
 import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
@@ -183,6 +185,25 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	};
 }
 
+export function withProvisionLock<T>(
+	id: string,
+	work: () => Promise<T>,
+): Promise<T> {
+	return withConnectionLock(`cloud-provision:${id}`, work);
+}
+
+async function stillProvisioning(row: typeof cloudWorkspaces.$inferSelect) {
+	const current = await db.query.cloudWorkspaces.findFirst({
+		where: eq(cloudWorkspaces.id, row.id),
+		columns: { status: true, providerSandboxId: true, workspaceDrive: true },
+	});
+	return (
+		current?.status === "provisioning" &&
+		current.providerSandboxId === row.providerSandboxId &&
+		current.workspaceDrive === row.workspaceDrive
+	);
+}
+
 async function provision(
 	input: ProvisionCloudWorkspaceInput,
 	span: Sentry.Span,
@@ -207,8 +228,8 @@ async function provision(
 	const naming =
 		input.namingPrompt === undefined
 			? Promise.resolve()
-			: generateCloudWorkspaceName(input.namingPrompt).then(
-					async (generated) => {
+			: generateCloudWorkspaceName(input.namingPrompt)
+					.then(async (generated) => {
 						if (!generated || generated === row.name) return;
 						await db
 							.update(cloudWorkspaces)
@@ -220,13 +241,41 @@ async function provision(
 								),
 							);
 						nudge(row.organizationId, "cloud_workspaces");
-					},
-				);
+					})
+					.catch((error) =>
+						console.error(
+							`[cloud-workspace] naming failed for ${row.id}`,
+							error,
+						),
+					);
 	let bootId: string | null = null;
 	try {
+		if (
+			row.workspaceDrive &&
+			row.workspaceDrive !== sandboxWorkspaceDrive(providerSandboxId)
+		) {
+			// A previous create can have claimed the drive without appearing in the provider listing yet.
+			if (!(await withProvisionLock(row.id, () => stillProvisioning(row)))) {
+				await naming;
+				return "skipped";
+			}
+			const detached = await waitForDriveDetached(
+				row.workspaceDrive,
+				undefined,
+				providerSandboxId,
+			);
+			if (!(await stillProvisioning(row))) {
+				await naming;
+				return "skipped";
+			}
+			if (!detached)
+				throw new Error(
+					`Workspace drive ${row.workspaceDrive} is still attached`,
+				);
+		}
 		const drive = await withDrive(found);
 		if (!drive) {
-			await naming.catch(() => {});
+			await naming;
 			return "skipped";
 		}
 		row = drive.row;
@@ -260,55 +309,69 @@ async function provision(
 		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 			prepared.value;
 		if (bootId) span.setAttribute("boot.id", bootId);
-		const sandbox = await Sentry.startSpan(
-			{ name: "create", op: "sandbox" },
-			() =>
-				provisionSandbox({
-					name: providerSandboxId,
-					environment,
-					claim,
-					bootId,
-				}),
-		);
-		// Bound before settle: a backstop rerun after this instance dies must
-		// find the session taken, so its own boot is released at once.
-		if (bootId) {
-			await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
-				Sentry.captureException(error, {
-					tags: controlTags({
-						cloudWorkspaceId: row.id,
-						organizationId: row.organizationId,
+		const created = await withProvisionLock(row.id, async () => {
+			if (!(await stillProvisioning(row))) {
+				if (bootId)
+					await releaseBoot(bootId, "provision_abandoned", {
+						onlyUnattached: true,
+					});
+				return null;
+			}
+			const sandbox = await Sentry.startSpan(
+				{ name: "create", op: "sandbox" },
+				() =>
+					provisionSandbox({
+						name: providerSandboxId,
+						environment,
+						claim,
 						bootId,
 					}),
-				}),
 			);
-		}
-		// `awake` is what tells a client to open the box: a client that finds
-		// host-service not yet listening wakes it, which boots it a second time.
-		const answer = await Sentry.startSpan(
-			{ name: "settle", op: "sandbox" },
-			() =>
-				settleSandbox({
-					providerSandboxId,
-					hostTarget: sandbox.hostTarget,
-					claim,
-				}),
-		);
-		const ready = await transitionCloudWorkspace({
-			id: row.id,
-			from: ["provisioning"],
-			to: "awake",
-			box: providerSandboxId,
-			set: {
-				sandboxUrl: sandbox.sandboxUrl,
-				bootAgentCredentialDigest: agentCredentialDigest,
-			},
+			// Bound before settle: a backstop rerun after this instance dies must
+			// find the session taken, so its own boot is released at once.
+			if (bootId) {
+				await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
+					Sentry.captureException(error, {
+						tags: controlTags({
+							cloudWorkspaceId: row.id,
+							organizationId: row.organizationId,
+							bootId,
+						}),
+					}),
+				);
+			}
+			// `awake` is what tells a client to open the box: a client that finds
+			// host-service not yet listening wakes it, which boots it a second time.
+			const answer = await Sentry.startSpan(
+				{ name: "settle", op: "sandbox" },
+				() =>
+					settleSandbox({
+						providerSandboxId,
+						hostTarget: sandbox.hostTarget,
+						claim,
+					}),
+			);
+			const ready = await transitionCloudWorkspace({
+				id: row.id,
+				from: ["provisioning"],
+				to: "awake",
+				box: providerSandboxId,
+				set: {
+					sandboxUrl: sandbox.sandboxUrl,
+					bootAgentCredentialDigest: agentCredentialDigest,
+				},
+			});
+			if (!ready) {
+				await cleanupProvision(row, bootId, "provision_abandoned");
+				return null;
+			}
+			return { sandbox, answer };
 		});
-		if (!ready) {
-			await cleanupProvision(row, bootId, "provision_abandoned");
-			await naming.catch(() => {});
+		if (!created) {
+			await naming;
 			return "skipped";
 		}
+		const { sandbox, answer } = created;
 		nudge(row.organizationId, "cloud_workspaces");
 		await queueChatMovesTo(row.id).catch((error) =>
 			console.error(
@@ -332,24 +395,25 @@ async function provision(
 			span,
 			bootPhases(answer),
 		);
-		await naming.catch((error) =>
-			console.error(`[cloud-workspace] naming failed for ${row.id}`, error),
-		);
+		await naming;
 		return "provisioned";
 	} catch (error) {
-		await naming.catch(() => {});
-		await failCloudWorkspace({
-			scope: {
-				cloudWorkspaceId: row.id,
-				organizationId: row.organizationId,
-				bootId,
-			},
-			from: ["provisioning"],
-			box: providerSandboxId,
-			reason: provisionFailureReason(error),
-			error,
-		});
-		await cleanupProvision(row, bootId, "provision_failed");
+		await naming;
+		try {
+			await failCloudWorkspace({
+				scope: {
+					cloudWorkspaceId: row.id,
+					organizationId: row.organizationId,
+					bootId,
+				},
+				from: ["provisioning"],
+				box: providerSandboxId,
+				reason: provisionFailureReason(error),
+				error,
+			});
+		} finally {
+			await cleanupProvision(row, bootId, "provision_failed");
+		}
 		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
 		return "failed";
 	}
