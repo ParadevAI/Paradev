@@ -1,9 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
-import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import {
+	type StoryCloudAnswers,
+	StoryCloudTrpcProvider,
+} from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import { Route as detail } from "./$automationId/page";
 import { Route as list } from "./page";
 import { Route as history } from "./runs/page";
@@ -23,9 +33,25 @@ function createRouteTree() {
 	return root.addChildren(routes);
 }
 
-function Automations({ path }: { path: string }) {
+function Automations({
+	path,
+	pending,
+	failed,
+}: {
+	path: string;
+	pending?: keyof typeof answers;
+	failed?: keyof typeof answers;
+}) {
+	const responses: StoryCloudAnswers =
+		pending || failed ? { ...answers } : answers;
+	if (pending) delete responses[pending];
+	if (failed) {
+		responses[failed] = fn(responses[failed]).mockImplementationOnce(() => {
+			throw new Error("Connection lost");
+		});
+	}
 	return (
-		<StoryCloudTrpcProvider answers={answers}>
+		<StoryCloudTrpcProvider answers={responses}>
 			<div className="flex h-[calc(100vh-3rem)] min-h-0 flex-col bg-background">
 				<StoryRouter initialPath={path} createRouteTree={createRouteTree} />
 			</div>
@@ -52,10 +78,77 @@ export const Editor: Story = {
 	},
 };
 
+export const Loading: Story = {
+	args: { pending: "automation.getPrompt" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("status");
+		await expect(
+			canvas.getByRole("link", { name: "Automations" }),
+		).toBeVisible();
+	},
+};
+
+export const LoadFailed: Story = {
+	args: { failed: "automation.get" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText(
+			/Couldn't load automation: Connection lost/,
+		);
+	},
+};
+
+export const NotFound: Story = {
+	args: { path: "/automations/deleted" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText("Automation not found.");
+	},
+};
+
+export const WrongOrganization: Story = {
+	args: { path: "/automations/other-org" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", {
+			name: "Switch organization",
+		});
+	},
+};
+
+export const ArchivedEditor: Story = {
+	args: { path: "/automations/archived" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "Restore" });
+		await expect(canvas.getByRole("switch")).toBeDisabled();
+	},
+};
+
+export const OverviewLoading: Story = {
+	args: { path: "/automations", pending: "automation.list" },
+};
+
+export const OverviewFailed: Story = {
+	args: { path: "/automations", failed: "automation.list" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", { name: "Try again" });
+	},
+};
+
 export const Overview: Story = {
 	args: { path: "/automations" },
 	play: async ({ canvasElement }) => {
 		await within(canvasElement).findByText("Daily release digest");
+	},
+};
+
+export const RunHistoryLoading: Story = {
+	args: { path: "/automations/runs", pending: "automation.listOrgRuns" },
+};
+
+export const RunHistoryFailed: Story = {
+	args: { path: "/automations/runs", failed: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("button", { name: "Try again" });
 	},
 };
 
@@ -82,12 +175,57 @@ export const NewAutomation: Story = {
 	},
 };
 
+async function openPreviousRuns(canvasElement: HTMLElement) {
+	const canvas = within(canvasElement);
+	await userEvent.click(
+		await canvas.findByRole("button", { name: "Run History" }),
+	);
+	return canvas;
+}
+
+export const PreviousRunsLoading: Story = {
+	args: { pending: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await expect(await canvas.findByRole("status")).toHaveTextContent(
+			"Loading…",
+		);
+	},
+};
+
+export const PreviousRunsFailed: Story = {
+	args: { failed: "automation.listOrgRuns" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await canvas.findByRole("button", { name: "Try again" });
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Couldn't load runs",
+		);
+	},
+};
+
+export const PreviousRunsRetry: Story = {
+	args: PreviousRunsFailed.args,
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Try again" }),
+		);
+		await canvas.findAllByRole("button", { name: /Daily release digest/ });
+	},
+};
+
+export const PreviousRunsEmpty: Story = {
+	args: { path: "/automations/sonnet" },
+	play: async ({ canvasElement }) => {
+		const canvas = await openPreviousRuns(canvasElement);
+		await canvas.findByText("No runs yet");
+	},
+};
+
 export const PreviousRuns: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(
-			await canvas.findByRole("button", { name: "Run History" }),
-		);
+		const canvas = await openPreviousRuns(canvasElement);
 		await canvas.findAllByRole("button", { name: /Daily release digest/ });
 	},
 };

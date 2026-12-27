@@ -22,6 +22,8 @@ import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
 import { AutomationBody } from "./components/AutomationBody";
 import { AutomationBreadcrumbBar } from "./components/AutomationBreadcrumbBar";
 import { AutomationDetailHeader } from "./components/AutomationDetailHeader";
+import { AutomationDetailSkeleton } from "./components/AutomationDetailSkeleton";
+import { PreviousRunsList } from "./components/PreviousRunsList";
 import { VersionHistorySheet } from "./components/VersionHistorySheet";
 import { WrongOrganizationNotice } from "./components/WrongOrganizationNotice";
 
@@ -175,7 +177,6 @@ function AutomationDetailPage() {
 	} = useArchiveAutomations();
 
 	if (!automation) {
-		if (automationQuery.isPending || promptQuery.isPending) return null;
 		// A deleted automation is a NOT_FOUND from the server; anything else is a
 		// failed read and must not be reported as a missing automation.
 		const loadError = automationQuery.error ?? promptQuery.error;
@@ -195,7 +196,9 @@ function AutomationDetailPage() {
 		return (
 			<div className="flex h-full w-full flex-col overflow-hidden">
 				<AutomationBreadcrumbBar />
-				{elsewhere ? (
+				{automationQuery.isPending || promptQuery.isPending ? (
+					<AutomationDetailSkeleton />
+				) : elsewhere ? (
 					<WrongOrganizationNotice
 						description={errorMessage(loadError)}
 						onSwitch={
@@ -263,10 +266,16 @@ function AutomationDetailPage() {
 						/>
 					)}
 					automation={automation}
-					recentRuns={recentRuns}
-					hasMoreRuns={runsQuery.hasNextPage ?? false}
-					isLoadingMoreRuns={runsQuery.isFetchingNextPage}
-					onLoadMoreRuns={() => void runsQuery.fetchNextPage()}
+					previousRuns={
+						<PreviousRunsList
+							runs={recentRuns}
+							status={runsQuery.status}
+							onRetry={() => void runsQuery.refetch()}
+							hasMore={runsQuery.hasNextPage}
+							isLoadingMore={runsQuery.isFetchingNextPage}
+							onLoadMore={() => void runsQuery.fetchNextPage()}
+						/>
+					}
 					ownerName={ownerName}
 					ownerImage={owner?.image}
 					onToggleEnabled={(enabled) => {
