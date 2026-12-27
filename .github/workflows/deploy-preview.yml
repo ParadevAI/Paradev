@@ -62,29 +62,36 @@ jobs:
           api_key: ${{ secrets.NEON_API_KEY }}
           expires_at: ${{ steps.expiration.outputs.expires_at }}
 
-      - name: Renew expiration for a reused Neon preview
-        if: steps.create-branch.outputs.created == 'false'
+      - name: Apply and verify Neon preview expiration
         shell: bash
         env:
           NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           BRANCH_ID: ${{ steps.create-branch.outputs.branch_id }}
+          CREATED: ${{ steps.create-branch.outputs.created }}
           EXPIRES_AT: ${{ steps.expiration.outputs.expires_at }}
         run: |
           set -euo pipefail
           url="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$BRANCH_ID"
           auth="Authorization: Bearer $NEON_API_KEY"
           branch=$(curl -fsS --retry 3 -H "$auth" "$url")
-          if ! jq -e --arg name "$GITHUB_HEAD_REF" '
-            .branch | .name == $name and .creation_source == "github" and
-            .default == false and .protected == false
-          ' <<< "$branch" >/dev/null; then
-            echo "::error::Refusing to renew a database that is not a GitHub preview."
+          if [[ "$CREATED" == "false" ]]; then
+            if ! jq -e '
+              .annotation.value["github-commit-repo"] == env.GITHUB_REPOSITORY and
+              .annotation.value["github-pr-number"] == env.PR_NUMBER and
+              .branch.name == env.GITHUB_HEAD_REF and .branch.creation_source == "github" and
+              .branch.default == false and .branch.protected == false
+            ' <<< "$branch" >/dev/null; then
+              echo "::error::Refusing to renew a database that does not belong to this PR."
+              exit 1
+            fi
+            branch=$(curl -fsS --retry 3 -X PATCH -H "$auth" -H 'Content-Type: application/json' \
+              --data "$(jq -cn '{branch: {expires_at: env.EXPIRES_AT}}')" "$url")
+          fi
+          if ! jq -e '.branch.expires_at == env.EXPIRES_AT' <<< "$branch" >/dev/null; then
+            echo "::error::Neon did not confirm the preview database expiration."
             exit 1
           fi
-          curl -fsS --retry 3 -X PATCH -H "$auth" -H 'Content-Type: application/json' \
-            --data "$(jq -cn --arg date "$EXPIRES_AT" '{branch: {expires_at: $date}}')" \
-            "$url" >/dev/null
 
       - name: Save database connection
         run: |
