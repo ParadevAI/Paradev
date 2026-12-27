@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import {
 	Table,
@@ -28,8 +29,12 @@ export function TeamsSettings() {
 	// window against the other one's organization.
 	const activeOrganizationId = useActiveOrganizationId();
 
-	const { data: teamsData, isPending } =
-		cloudTrpc.organization.listTeams.useQuery(undefined);
+	const {
+		data: teamsData,
+		isPending,
+		isError,
+		refetch,
+	} = cloudTrpc.organization.listTeams.useQuery(undefined);
 
 	const teams = useMemo(
 		() =>
@@ -85,6 +90,13 @@ export function TeamsSettings() {
 									</div>
 								))}
 							</div>
+						) : isError && !teamsData ? (
+							<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground border rounded-lg">
+								<Trans>Could not load teams.</Trans>
+								<Button size="sm" variant="outline" onClick={() => refetch()}>
+									<Trans>Retry</Trans>
+								</Button>
+							</div>
 						) : teams.length === 0 ? (
 							<div className="text-center py-12 text-muted-foreground border rounded-lg">
 								<Trans>No teams yet</Trans>
@@ -114,7 +126,7 @@ export function TeamsSettings() {
 													})
 												}
 											>
-												<TableCell className="font-medium">
+												<TableCell className="font-medium whitespace-normal wrap-anywhere">
 													{team.name}
 												</TableCell>
 												<TableCell className="text-muted-foreground">

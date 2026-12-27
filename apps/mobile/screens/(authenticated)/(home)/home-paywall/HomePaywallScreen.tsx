@@ -1,17 +1,15 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
-import { COMPANY } from "@superset/shared/constants";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { AppState, View } from "react-native";
+import { AppState, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { useSession } from "@/lib/auth/client";
-import { openUrl } from "@/lib/open-url";
-import { billingSettingsUrl } from "@/lib/web-links";
+import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { OrganizationHeaderButton } from "../home/components/OrganizationHeaderButton";
 
@@ -27,7 +25,13 @@ export function HomePaywallScreen() {
 	const theme = useTheme();
 	const router = useRouter();
 	const { refetch } = useSession();
-	const { activeOrganization, activeOrganizationId } = useOrganizations();
+	const { activeOrganization } = useOrganizations();
+	const { isResolved, canUpgrade, upgradeHost, upgrade, isUpgrading } =
+		useUpgrade();
+
+	useEffect(() => {
+		if (isResolved && !canUpgrade) recordUpgradeIntent("mobile-app");
+	}, [isResolved, canUpgrade]);
 
 	// Paying happens in the browser, so the plan flips while this screen is
 	// up or backgrounded. iOS freezes timers in the background; the AppState
@@ -53,7 +57,10 @@ export function HomePaywallScreen() {
 					router.push("/(authenticated)/settings");
 				}}
 			/>
-			<View className="flex-1 items-center justify-center gap-6 bg-background p-6">
+			<ScrollView
+				className="flex-1 bg-background"
+				contentContainerClassName="grow items-center justify-center gap-6 p-6"
+			>
 				<View
 					className="size-16 items-center justify-center rounded-full"
 					style={{ backgroundColor: theme.muted }}
@@ -74,18 +81,38 @@ export function HomePaywallScreen() {
 									message: `This organization is on the Free plan. ${appName} Mobile is available for organizations on Pro.`,
 								})}
 					</Text>
+					{upgradeHost ? (
+						<Text className="text-center text-base text-muted-foreground">
+							<Trans>Upgrade to Pro at {upgradeHost}</Trans>
+						</Text>
+					) : null}
 				</View>
 
+				{canUpgrade ? (
+					<Button
+						size="lg"
+						className="h-auto min-h-11 w-4/5 max-w-sm py-2 sm:h-auto"
+						disabled={isUpgrading}
+						onPress={upgrade}
+					>
+						<Text className="text-center">
+							<Trans>Upgrade</Trans>
+						</Text>
+					</Button>
+				) : null}
 				<Button
+					variant="secondary"
 					size="lg"
-					className="w-4/5 max-w-sm"
-					onPress={() => openUrl(billingSettingsUrl(activeOrganizationId))}
+					className="h-auto min-h-11 w-4/5 max-w-sm py-2 sm:h-auto"
+					onPress={() =>
+						router.push("/(authenticated)/settings/switch-account")
+					}
 				>
-					<Text>
-						<Trans>Upgrade on {COMPANY.DOMAIN}</Trans>
+					<Text className="text-center">
+						<Trans>Switch account</Trans>
 					</Text>
 				</Button>
-			</View>
+			</ScrollView>
 		</>
 	);
 }

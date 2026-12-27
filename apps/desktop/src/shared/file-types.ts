@@ -7,7 +7,7 @@ import { getFileExtension, isVideoFile } from "@superset/shared/media-files";
 
 // Re-exported so renderer/main code can keep importing extension helpers from
 // `shared/file-types`; the canonical definitions live in `@superset/shared`.
-export { getFileExtension, isVideoFile };
+export { isVideoFile };
 
 /** Supported image extensions */
 const IMAGE_EXTENSIONS = new Set([
@@ -150,9 +150,7 @@ export function isMarkdownFile(filePath: string): boolean {
 	return MARKDOWN_EXTENSIONS.has(getFileExtension(filePath));
 }
 
-/**
- * Checks if a file supports rendered preview (markdown or image)
- */
-export function hasRenderedPreview(filePath: string): boolean {
-	return isMarkdownFile(filePath) || isImageFile(filePath);
+export function isHtmlFile(filePath: string): boolean {
+	const extension = getFileExtension(filePath);
+	return extension === "html" || extension === "htm";
 }

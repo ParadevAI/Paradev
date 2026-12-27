@@ -100,6 +100,75 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
+	it("a turn the user stopped settles quietly, with no Finished notification", () => {
+		const { bridge, lifecycle, status, start, publish, terminalAgentStore } =
+			setup();
+		start("chat-1");
+		status("chat-1", "idle");
+		status("chat-1", "running");
+		const startedAt = terminalAgentStore.getChat(TERMINAL)?.lastEventAt;
+		publish("chat-1", {
+			type: "turn",
+			turn: { id: "turn-1", status: "interrupted", startedAtMs: 1 },
+		});
+		status("chat-1", "idle");
+
+		expect(lifecycle.mock.calls.map(([event]) => event.eventType)).toEqual([
+			"Start",
+		]);
+		expect(terminalAgentStore.getChat(TERMINAL)).toMatchObject({
+			lastEventType: "Stop",
+			lastEventAt: startedAt,
+		});
+		bridge.stopped("chat-1");
+	});
+
+	it.each([
+		"crashed",
+		"usage_limit",
+	] as const)("a %s turn while the chat lives on reports Failed, not Finished", (kind) => {
+		const { bridge, lifecycle, status, start, publish } = setup();
+		start("chat-1");
+		status("chat-1", "idle");
+		status("chat-1", "running");
+		publish("chat-1", {
+			type: "turn",
+			turn: {
+				id: "turn-1",
+				status: "failed",
+				error: { message: "exited", kind },
+				startedAtMs: 1,
+			},
+		});
+		status("chat-1", "idle");
+
+		expect(lifecycle.mock.calls.map(([event]) => event.eventType)).toEqual([
+			"Start",
+			"Failed",
+		]);
+		bridge.stopped("chat-1");
+	});
+
+	it("a chat Paradev closed mid-turn comes back unseen, without a notification", () => {
+		const { bridge, lifecycle, terminalAgentStore } = setup();
+		bridge.closedMidTurn({
+			sessionId: "chat-1",
+			scopeId: WORKSPACE,
+			harness: "claude-acp",
+			harnessSessionId: "agent-1",
+			terminalId: TERMINAL,
+			interrupted: true,
+			prompts: [],
+			pausedPrompts: [],
+		});
+
+		expect(terminalAgentStore.getChat(TERMINAL)).toMatchObject({
+			lastEventType: "Stop",
+			chatSessionId: "chat-1",
+		});
+		expect(lifecycle).not.toHaveBeenCalled();
+	});
+
 	it("keeps the main agent's reply as the preview when a subagent speaks last", () => {
 		const { bridge, lifecycle, status, reply, start, publish } = setup();
 		start("chat-1");
@@ -207,26 +276,6 @@ describe("createChatAgentBridge", () => {
 		]);
 		bridge.stopped("chat-1");
 		expect(terminalAgentStore.listByWorkspace(WORKSPACE)).toEqual([]);
-	});
-
-	it("counts each item of a turn as activity, and a background task's output as none", () => {
-		const { bridge, terminalAgentStore, start, status, reply, publishDelta } =
-			setup();
-		const activity = mock(() => {});
-		terminalAgentStore.on("activity", activity);
-		start("chat-1");
-		status("chat-1", "running");
-		const afterStart = activity.mock.calls.length;
-		publishDelta("chat-1", {
-			type: "background",
-			itemId: "a",
-			append: "dev server output",
-		});
-		expect(activity.mock.calls.length).toBe(afterStart);
-		reply("chat-1", "working on it");
-		reply("chat-1", "still working");
-		expect(activity.mock.calls.length).toBe(afterStart + 2);
-		bridge.stopped("chat-1");
 	});
 
 	it("records a background task's step without announcing it at once", () => {

@@ -30,12 +30,28 @@ if [[ "$TARGET" == darwin-* ]]; then
 	test -x "$HELPER" || { echo "[smoke] spawn-helper not executable: $HELPER" >&2; exit 1; }
 fi
 
+ACP_ADAPTERS="$(cd "$(dirname "$0")/.." && bun -e '
+	import { ACP_HARNESSES } from "@superset/host-service/acp-catalogue";
+	console.log(Object.values(ACP_HARNESSES).flatMap((h) => (h.adapter ? [h.adapter] : [])).join(" "));
+')"
+
 # Native addon require() probes. Run from /tmp so Node's module resolution
 # doesn't walk up into a host repo's node_modules and shadow the bundle.
-( cd /tmp && NODE_PATH="$DIST/lib/node_modules" "$DIST/lib/node" -e '
+( cd /tmp && NODE_PATH="$DIST/lib/node_modules" DIST="$DIST" ACP_ADAPTERS="$ACP_ADAPTERS" "$DIST/lib/node" -e '
 	for (const m of ["better-sqlite3", "node-pty", "@parcel/watcher"]) {
 		require(m);
 		console.log("[smoke]", m, "OK");
+	}
+	const { dirname, join } = require("node:path");
+	const { existsSync } = require("node:fs");
+	for (const name of process.env.ACP_ADAPTERS.split(" ")) {
+		const adapter = require.resolve(name + "/package.json");
+		if (!adapter.startsWith(process.env.DIST + "/")) {
+			throw new Error("ACP adapter resolved outside the distribution: " + adapter);
+		}
+		const entry = join(dirname(adapter), "dist/index.js");
+		if (!existsSync(entry)) throw new Error("Missing ACP adapter entry: " + entry);
+		console.log("[smoke] ACP adapter", name, "OK");
 	}
 ' )
 

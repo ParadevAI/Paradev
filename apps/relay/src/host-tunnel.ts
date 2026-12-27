@@ -9,6 +9,7 @@ import {
 	ALLOWED_TTL_MS,
 	type Caller,
 	DENIED_TTL_MS,
+	errorText,
 	fetchHostAccess,
 } from "./access";
 import {
@@ -38,7 +39,13 @@ const LIVENESS_SWEEP_MS = 45_000;
 const HOST_STALE_MS = 90_000;
 
 type ConnState =
-	| { kind: "host"; hostId: string }
+	| {
+			kind: "host";
+			hostId: string;
+			colo?: string | null;
+			connectedAt?: number;
+			retired?: true;
+	  }
 	| { kind: "client"; ticket: string; peer?: string }
 	| { kind: "dial"; ticket: string; peer?: string };
 
@@ -52,6 +59,13 @@ export type PrepareStreamResult =
 
 type AccessDecision = "allowed" | "denied" | "error";
 type Access<T> = ({ access: "allowed" } & T) | { access: "denied" | "error" };
+interface PendingDial {
+	sentTo: string;
+	hostId: string;
+	sentAt: number;
+	resolve: (result: PrepareStreamResult) => void;
+	timer: ReturnType<typeof setTimeout>;
+}
 interface PresenceInfo {
 	online: boolean;
 	lastSeenAt: number | null;
@@ -65,10 +79,7 @@ interface PresenceInfo {
 export class HostTunnel extends Server<RelayEnv> {
 	static options = { hibernate: true };
 
-	private readonly pendingDials = new Map<
-		string,
-		(result: PrepareStreamResult) => void
-	>();
+	private readonly pendingDials = new Map<string, PendingDial>();
 	private readonly earlyFrames = new Map<
 		string,
 		(string | ArrayBuffer | ArrayBufferView)[]
@@ -121,10 +132,13 @@ export class HostTunnel extends Server<RelayEnv> {
 		const host = this.hostConn();
 		if (!host) return "no-host";
 		const arrived = new Promise<PrepareStreamResult>((resolve) => {
-			this.pendingDials.set(ticket, resolve);
-			setTimeout(() => {
-				if (this.pendingDials.delete(ticket)) resolve("timeout");
-			}, DIAL_TIMEOUT_MS);
+			this.pendingDials.set(ticket, {
+				sentTo: host.id,
+				hostId: hostIdOf(host) ?? this.name,
+				sentAt: Date.now(),
+				resolve,
+				timer: setTimeout(() => this.timeOutDial(ticket), DIAL_TIMEOUT_MS),
+			});
 		});
 		this.sendDial(host, {
 			type: "stream:dial",
@@ -150,7 +164,7 @@ export class HostTunnel extends Server<RelayEnv> {
 		const host = this.hostConn();
 		if (!host) return { ok: false, reason: "timeout" };
 		const ticket = crypto.randomUUID();
-		const result = this.httpExchanges.begin(ticket, request);
+		const result = this.httpExchanges.begin(ticket, request, host.id);
 		this.sendDial(host, {
 			type: "stream:dial",
 			ticket,
@@ -175,7 +189,13 @@ export class HostTunnel extends Server<RelayEnv> {
 				hostId,
 				this.env.NEXT_PUBLIC_API_URL,
 			);
-		} catch {
+		} catch (error) {
+			console.error({
+				event: "relay.access_check_failed",
+				hostId,
+				userId: caller.userId,
+				error: errorText(error),
+			});
 			return "error";
 		}
 		console.log(
@@ -205,17 +225,59 @@ export class HostTunnel extends Server<RelayEnv> {
 
 		if (conn.tags.includes(HOST_TAG)) {
 			const hostId = url.searchParams.get("hostId") ?? this.name;
+			const colo = url.searchParams.get("colo");
+			const connectedAt = Date.now();
 			// State first: a replaced socket's close is delivered mid-await, and
 			// teardown must be able to tell this connection is the live host.
-			conn.setState({ kind: "host", hostId } satisfies ConnState);
+			conn.setState({
+				kind: "host",
+				hostId,
+				colo,
+				connectedAt,
+			} satisfies ConnState);
 			// Last-write-wins: the new socket evicts any old one.
-			for (const other of this.getConnections(HOST_TAG)) {
-				if (other.id !== conn.id)
-					closeQuietly(other, RELAY_CLOSE.replaced, "Replaced by new tunnel");
+			const replaced = [...this.getConnections(HOST_TAG)].filter(
+				(other) => other.id !== conn.id,
+			);
+			const previous = replaced
+				.map((other) => other.state as ConnState | undefined)
+				.find((state) => state?.kind === "host" && !state.retired);
+			let failedDials = 0;
+			for (const other of replaced) {
+				failedDials += this.retire(
+					other,
+					RELAY_CLOSE.replaced,
+					"Replaced by new tunnel",
+					"dial-failed",
+				);
+			}
+			if (previous?.kind === "host") {
+				const lastHostSeenAt =
+					await this.ctx.storage.get<number>("lastHostSeenAt");
+				console.log({
+					message: "[relay] host replaced",
+					hostId,
+					colo,
+					previousColo: previous.colo ?? null,
+					previousConnectedMs:
+						previous.connectedAt === undefined
+							? null
+							: connectedAt - previous.connectedAt,
+					sinceLastSeenMs:
+						lastHostSeenAt === undefined ? null : connectedAt - lastHostSeenAt,
+					failedDials,
+				});
 			}
 			await this.ctx.storage.put("lastHostSeenAt", Date.now());
 			await this.ctx.storage.setAlarm(Date.now() + LIVENESS_SWEEP_MS);
-			console.log(`[relay] host connected: ${hostId}`);
+			console.log({
+				message: "[relay] host connected",
+				hostId,
+				colo,
+				country: url.searchParams.get("country"),
+				asn: url.searchParams.get("asn"),
+				generation: url.searchParams.get("generation"),
+			});
 			return;
 		}
 
@@ -225,16 +287,14 @@ export class HostTunnel extends Server<RelayEnv> {
 				this.httpExchanges.onDialConnect(ticket, conn);
 				return;
 			}
-			const waiting = this.pendingDials.get(ticket);
 			// An unknown ticket is garbage, expired, or already consumed: the
 			// ticket is this route's only credential, so anything else is
 			// refused rather than left open.
-			if (!waiting) {
+			if (!this.pendingDials.has(ticket)) {
 				conn.close(RELAY_CLOSE.unknownTicket, "Unknown or expired ticket");
 				return;
 			}
 			conn.setState({ kind: "dial", ticket } satisfies ConnState);
-			this.pendingDials.delete(ticket);
 			this.unpairedDialTimers.set(
 				ticket,
 				setTimeout(() => {
@@ -247,7 +307,7 @@ export class HostTunnel extends Server<RelayEnv> {
 					);
 				}, UNPAIRED_DIAL_TIMEOUT_MS),
 			);
-			waiting("ready");
+			this.answerDial(ticket, "ready");
 			return;
 		}
 
@@ -275,7 +335,7 @@ export class HostTunnel extends Server<RelayEnv> {
 			const early = this.earlyFrames.get(dial.id);
 			if (early) {
 				this.earlyFrames.delete(dial.id);
-				for (const frame of early) conn.send(frame as string | ArrayBuffer);
+				for (const frame of early) sendIfOpen(conn, frame);
 			}
 			return;
 		}
@@ -312,7 +372,7 @@ export class HostTunnel extends Server<RelayEnv> {
 			if (this.hostConn()?.id === conn.id) {
 				void this.ctx.storage.put("lastHostSeenAt", Date.now());
 			}
-			conn.send('{"type":"pong"}');
+			sendIfOpen(conn, '{"type":"pong"}');
 			return;
 		}
 
@@ -322,7 +382,8 @@ export class HostTunnel extends Server<RelayEnv> {
 		}
 
 		if (state.peer) {
-			this.getConnection(state.peer)?.send(message as string | ArrayBuffer);
+			const peer = this.getConnection(state.peer);
+			if (peer) sendIfOpen(peer, message);
 			return;
 		}
 
@@ -337,21 +398,30 @@ export class HostTunnel extends Server<RelayEnv> {
 		this.earlyFrames.set(conn.id, buffer);
 	}
 
-	async onClose(conn: Connection): Promise<void> {
-		await this.handleGone(conn);
+	async onClose(conn: Connection, code?: number): Promise<void> {
+		await this.handleGone(conn, code ?? null);
 	}
 
 	async onError(conn: Connection): Promise<void> {
-		await this.handleGone(conn);
+		await this.handleGone(conn, null);
 	}
 
-	private async handleGone(conn: Connection): Promise<void> {
+	private async handleGone(
+		conn: Connection,
+		code: number | null,
+	): Promise<void> {
 		const state = conn.state as ConnState | undefined;
 		if (!state) return;
 
 		if (state.kind === "host") {
 			const currentHost = this.hostConn();
-			if (currentHost && currentHost.id !== conn.id) return;
+			if (currentHost && currentHost.id !== conn.id) {
+				for (const [ticket, dial] of this.pendingDials) {
+					if (dial.sentTo === conn.id) this.answerDial(ticket, "dial-failed");
+				}
+				this.httpExchanges.failUndialed(conn.id);
+				return;
+			}
 
 			// Tags, not state: tags are assigned synchronously at accept, so a
 			// replacement host socket still mid-onConnect is never torn down.
@@ -361,15 +431,28 @@ export class HostTunnel extends Server<RelayEnv> {
 			}
 			for (const [, timer] of this.unpairedDialTimers) clearTimeout(timer);
 			this.unpairedDialTimers.clear();
+			for (const ticket of this.pendingDials.keys()) {
+				this.answerDial(ticket, "no-host");
+			}
 			this.httpExchanges.abortAll();
 			// A replaced socket's close lands after the new one registered.
 			if (!this.hostConn()) {
-				console.log(`[relay] host disconnected: ${state.hostId}`);
+				console.log({
+					message: "[relay] host disconnected",
+					hostId: state.hostId,
+					colo: state.colo ?? null,
+					code,
+					connectedMs:
+						state.connectedAt === undefined
+							? null
+							: Date.now() - state.connectedAt,
+				});
 			}
 			return;
 		}
 
 		this.earlyFrames.delete(conn.id);
+		if (state.kind === "dial") this.httpExchanges.fail(state.ticket);
 		const dialTimer = this.unpairedDialTimers.get(state.ticket);
 		if (dialTimer) {
 			clearTimeout(dialTimer);
@@ -398,7 +481,12 @@ export class HostTunnel extends Server<RelayEnv> {
 			console.log(
 				`[relay] host stale, closing: ${state?.kind === "host" ? state.hostId : this.name}`,
 			);
-			closeQuietly(host, RELAY_CLOSE.staleHost, "No keepalive from host");
+			this.retire(
+				host,
+				RELAY_CLOSE.staleHost,
+				"No keepalive from host",
+				"no-host",
+			);
 			return;
 		}
 
@@ -416,18 +504,58 @@ export class HostTunnel extends Server<RelayEnv> {
 	// The host gave up dialing this ticket: answer the waiting client now
 	// instead of at the deadline.
 	private failDial(ticket: string): void {
-		const waiting = this.pendingDials.get(ticket);
-		if (waiting) {
-			this.pendingDials.delete(ticket);
-			waiting("dial-failed");
+		if (this.pendingDials.has(ticket)) {
+			this.answerDial(ticket, "dial-failed");
 			return;
 		}
 		this.httpExchanges.fail(ticket);
 	}
 
+	// A retired socket's close never arrives on a silent path, so the dials
+	// sent to it are failed here instead of at DIAL_TIMEOUT_MS.
+	private retire(
+		conn: Connection,
+		code: number,
+		reason: string,
+		answer: PrepareStreamResult,
+	): number {
+		retireHost(conn, code, reason);
+		let failed = 0;
+		for (const [ticket, dial] of this.pendingDials) {
+			if (dial.sentTo !== conn.id) continue;
+			this.answerDial(ticket, answer);
+			failed++;
+		}
+		this.httpExchanges.failUndialed(conn.id);
+		return failed;
+	}
+
+	private timeOutDial(ticket: string): void {
+		const dial = this.pendingDials.get(ticket);
+		if (!dial) return;
+		console.log({
+			message: "[relay] dial timed out",
+			hostId: dial.hostId,
+			sentToLiveHost: this.hostConn()?.id === dial.sentTo,
+			ageMs: Date.now() - dial.sentAt,
+		});
+		this.answerDial(ticket, "timeout");
+	}
+
+	private answerDial(ticket: string, result: PrepareStreamResult): void {
+		const dial = this.pendingDials.get(ticket);
+		if (!dial) return;
+		clearTimeout(dial.timer);
+		this.pendingDials.delete(ticket);
+		dial.resolve(result);
+	}
+
+	// getConnections() trusts readyState, but a closed socket whose peer never
+	// answered reads OPEN again after a wake. The retired mark survives it.
 	private hostConn(): Connection | null {
 		for (const conn of this.getConnections(HOST_TAG)) {
-			if (conn.readyState === WebSocket.OPEN) return conn;
+			const state = conn.state as ConnState | undefined;
+			if (state?.kind === "host" && !state.retired) return conn;
 		}
 		return null;
 	}
@@ -443,6 +571,27 @@ export class HostTunnel extends Server<RelayEnv> {
 	private sendDial(host: Connection, dial: StreamDial): void {
 		host.send(JSON.stringify(dial));
 	}
+}
+
+function hostIdOf(conn: Connection): string | null {
+	const state = conn.state as ConnState | undefined;
+	return state?.kind === "host" ? state.hostId : null;
+}
+
+function retireHost(conn: Connection, code: number, reason: string): void {
+	const state = conn.state as ConnState | undefined;
+	if (state?.kind === "host") conn.setState({ ...state, retired: true });
+	closeQuietly(conn, code, reason);
+}
+
+function sendIfOpen(
+	conn: Connection,
+	message: string | ArrayBuffer | ArrayBufferView,
+): void {
+	if (conn.readyState !== WebSocket.OPEN) return;
+	try {
+		conn.send(message as string | ArrayBuffer);
+	} catch {}
 }
 
 function closeQuietly(conn: Connection, code: number, reason: string): void {

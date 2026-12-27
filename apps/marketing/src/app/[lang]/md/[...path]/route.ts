@@ -1,13 +1,18 @@
 import type { I18n, MessageDescriptor } from "@lingui/core";
-import { isSupportedLocale } from "@superset/i18n";
+import { msg } from "@lingui/core/macro";
+import { isSupportedLocale, type SupportedLocale } from "@superset/i18n";
 import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
 import type { PlanFamily } from "@superset/shared/billing";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonValue,
+} from "@superset/shared/plan-comparison";
+import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
+import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import { TESTIMONIALS as MOBILE_TESTIMONIALS } from "@/app/[lang]/mobile/components/MobileTestimonials/constants";
+import {
 	ENTERPRISE_TIER,
 	PRICING_FAQ_ITEMS,
 	pricingTiers,
@@ -25,18 +30,22 @@ import {
 	featureValues,
 	planPriceValues,
 } from "@/app/[lang]/pricing/utils/planPriceValues";
+import { REVIEW_SECTIONS, REVIEWS } from "@/app/[lang]/reviews/constants";
 import { fetchParticipant } from "@/app/[lang]/utils/fetchLeaderboard";
 import { env } from "@/env";
 import { getBlogPost } from "@/lib/blog";
 import { getCategoryPage } from "@/lib/category";
 import { getChangelogEntry } from "@/lib/changelog";
 import { getPricedComparisonPage } from "@/lib/compare-prices";
+import { contentMarkdown } from "@/lib/content-markdown";
+import { normalizeContentDate } from "@/lib/content-utils";
+import { getLegalPage } from "@/lib/legal";
 import {
 	buildFrontmatter,
-	MARKDOWN_HEADERS,
+	MARKDOWN_TWIN_HEADERS,
 	MCP_SERVER_URL,
-	stripMdxSyntax,
 } from "@/lib/llms";
+import { localizeMarkdownLinks } from "@/lib/localized-mdx";
 import { markdownNotFound } from "@/lib/markdown-not-found";
 import { getAllPeople } from "@/lib/people";
 import { renderProfileMarkdown } from "@/lib/profile-markdown";
@@ -237,7 +246,7 @@ function enterprisePage(i18n: I18n): MarkdownPage {
 			"",
 			"## Where your code runs",
 			"",
-			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. ${BRAND.NAME} never proxies model API calls.`,
+			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the ${BRAND.NAME} router if you use a Managed agent account.`,
 			"",
 			"## Get in touch",
 			"",
@@ -248,12 +257,94 @@ function enterprisePage(i18n: I18n): MarkdownPage {
 	};
 }
 
+function reviewsPage(i18n: I18n): MarkdownPage {
+	const reviews = new Map(REVIEWS.map((review) => [review.id, review]));
+	const entry = ({
+		author,
+		role,
+		quote,
+		href,
+		investor,
+	}: {
+		author: string;
+		role: string;
+		quote: string;
+		href?: string;
+		investor?: boolean;
+	}) => [
+		...quote.split("\n").map((line) => `> ${line}`.trimEnd()),
+		"",
+		[
+			`${author}, ${role}`,
+			...(investor ? [i18n._(msg({ message: "Paradev investor" }))] : []),
+			...(href ? [href] : []),
+		].join(" | "),
+		"",
+	];
+	return {
+		title: i18n._(msg({ message: "Paradev reviews" })),
+		url: `${COMPANY.MARKETING_URL}/reviews`,
+		description: i18n._(
+			msg({
+				message:
+					"What people say about Paradev, which was called Superset until October 2026.",
+			}),
+		),
+		content: [
+			i18n._(
+				msg({
+					message:
+						"We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled.",
+				}),
+			),
+			"",
+			...REVIEW_SECTIONS.flatMap((section) => [
+				`## ${i18n._(section.title)}`,
+				"",
+				...section.reviewIds.flatMap((id) => {
+					const review = reviews.get(id);
+					if (!review) return [];
+					if (review.directMessage) {
+						return entry({
+							author: review.author,
+							role: [
+								...(review.role ? [i18n._(review.role)] : []),
+								i18n._(msg({ message: "Direct message" })),
+							].join(" | "),
+							quote: review.content,
+						});
+					}
+					return entry({
+						author: review.author,
+						role: review.role ? i18n._(review.role) : review.handle,
+						quote: review.content,
+						href: review.url,
+						investor: review.investor,
+					});
+				}),
+			]),
+			`## ${i18n._(msg({ message: "Using the mobile app" }))}`,
+			"",
+			...MOBILE_TESTIMONIALS.flatMap((testimonial) =>
+				entry({
+					author: testimonial.name,
+					role: i18n._(testimonial.role),
+					quote: i18n._(testimonial.quote),
+					href: testimonial.href,
+					investor: testimonial.investor,
+				}),
+			),
+		].join("\n"),
+	};
+}
+
 const STATIC_PAGES: Record<
 	string,
 	(i18n: I18n) => MarkdownPage | Promise<MarkdownPage>
 > = {
 	pricing: async (i18n) => pricingPage(i18n, await fetchPlanCatalog()),
 	"mcp-install": mcpInstallPage,
+	reviews: reviewsPage,
 	team: teamPage,
 	enterprise: enterprisePage,
 };
@@ -262,6 +353,7 @@ async function loadPage(
 	i18n: I18n,
 	section: string,
 	slug: string,
+	locale: SupportedLocale,
 ): Promise<MarkdownPage | undefined> {
 	const baseUrl = COMPANY.MARKETING_URL;
 	if (section === "page") {
@@ -277,18 +369,23 @@ async function loadPage(
 			lastUpdated: post.lastUpdated,
 			author: post.author.name,
 			description: post.description,
-			content: stripMdxSyntax(post.content),
+			content: contentMarkdown(post.content),
 		};
 	}
 	if (section === "compare") {
-		const page = await getPricedComparisonPage(slug);
+		const contentLocale = hasLocalizedContent(`/compare/${slug}`, locale)
+			? locale
+			: "en";
+		const page = await getPricedComparisonPage(slug, contentLocale);
 		if (!page) return undefined;
 		return {
 			title: page.title,
 			url: `${baseUrl}/compare/${page.slug}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(
+				localizeMarkdownLinks(page.content, contentLocale),
+			),
 		};
 	}
 	if (section === "category") {
@@ -299,7 +396,20 @@ async function loadPage(
 			url: `${baseUrl}${page.url}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(page.content),
+		};
+	}
+	if (section === "legal") {
+		const page = getLegalPage(slug);
+		if (!page) return undefined;
+		return {
+			title: page.title,
+			url: `${baseUrl}/${page.slug}`,
+			lastUpdated: normalizeContentDate(page.lastUpdated, {
+				fallbackToNow: false,
+			}),
+			description: page.description,
+			content: contentMarkdown(page.content),
 		};
 	}
 	if (section === "user") {
@@ -323,7 +433,7 @@ async function loadPage(
 			url: `${baseUrl}/changelog/${entry.slug}`,
 			date: entry.date,
 			description: entry.description,
-			content: stripMdxSyntax(entry.content),
+			content: contentMarkdown(entry.content),
 		};
 	}
 	return undefined;
@@ -345,7 +455,7 @@ export async function GET(
 	try {
 		page =
 			path.length === 2 && section && slug
-				? await loadPage(i18n, section, slug)
+				? await loadPage(i18n, section, slug, locale)
 				: undefined;
 	} catch (error) {
 		console.error("[marketing/md] page load failed:", error);
@@ -362,15 +472,11 @@ export async function GET(
 		return markdownNotFound();
 	}
 
-	// The document a localized twin is the markdown of is the localized page,
-	// not the English one.
-	const canonical =
-		locale === "en"
-			? page.url
-			: page.url.replace(
-					COMPANY.MARKETING_URL,
-					`${COMPANY.MARKETING_URL}/${locale}`,
-				);
+	const pagePath = page.url.slice(COMPANY.MARKETING_URL.length);
+	const canonical = localeUrl(
+		hasLocalizedContent(pagePath, locale) ? locale : "en",
+		pagePath,
+	);
 
 	const lines = [
 		...buildFrontmatter({
@@ -391,5 +497,5 @@ export async function GET(
 		"",
 	];
 
-	return new Response(lines.join("\n"), { headers: MARKDOWN_HEADERS });
+	return new Response(lines.join("\n"), { headers: MARKDOWN_TWIN_HEADERS });
 }

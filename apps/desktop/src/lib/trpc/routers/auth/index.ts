@@ -6,10 +6,12 @@ import { shell } from "electron";
 import { env } from "main/env.main";
 import { getHostServiceCoordinator } from "main/lib/host-service-coordinator";
 import { forgetOrganizationPlugins } from "main/lib/plugin-installs";
+import { endForwardingSession } from "main/lib/port-forward";
 import { PLATFORM, PROTOCOL_SCHEME } from "shared/constants";
 import { env as sharedEnv } from "shared/env.shared";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
+import { translateDiskFull } from "../utils/translate-disk-full";
 import {
 	authEvents,
 	clearToken,
@@ -18,7 +20,6 @@ import {
 	saveToken,
 	stateStore,
 } from "./utils/auth-functions";
-import { writeAuth } from "./utils/write-auth";
 
 export const createAuthRouter = () => {
 	return router({
@@ -37,7 +38,7 @@ export const createAuthRouter = () => {
 				}),
 			)
 			.mutation(async ({ input }) => {
-				await writeAuth(() => saveToken(input));
+				await translateDiskFull(() => saveToken(input));
 				return { success: true };
 			}),
 
@@ -50,7 +51,7 @@ export const createAuthRouter = () => {
 				}),
 			)
 			.mutation(async ({ input }) => {
-				return await writeAuth(() => saveOrganizationIds(input));
+				return await translateDiskFull(() => saveOrganizationIds(input));
 			}),
 
 		/**
@@ -124,7 +125,8 @@ export const createAuthRouter = () => {
 
 		signOut: publicProcedure.mutation(async () => {
 			getHostServiceCoordinator().stopAll();
-			await writeAuth(() => clearToken());
+			endForwardingSession();
+			await translateDiskFull(() => clearToken());
 			const pluginsRemoved = await forgetOrganizationPlugins().then(
 				() => true,
 				() => false,
@@ -133,5 +135,3 @@ export const createAuthRouter = () => {
 		}),
 	});
 };
-
-export type AuthRouter = ReturnType<typeof createAuthRouter>;

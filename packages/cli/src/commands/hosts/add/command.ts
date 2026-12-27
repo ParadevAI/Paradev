@@ -8,6 +8,7 @@ import {
 } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
 import { getHostId, hostIdFromMachineId } from "@superset/shared/host-info";
+import { hostsList } from "@superset/tools/operations/hosts/list";
 import { type ApiClient, createApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { env } from "../../../lib/env";
@@ -27,15 +28,18 @@ import {
 	type HostTarget,
 } from "../../../lib/ssh-host-setup/platform";
 import {
-	PROBE_SCRIPT,
+	LEGACY_CLI,
 	parseProbe,
+	probeScript,
 	type RemoteFacts,
+	STANDALONE_CLI,
 } from "../../../lib/ssh-host-setup/probe";
 import {
 	installServiceScript,
 	serviceKind,
 } from "../../../lib/ssh-host-setup/service";
 import { SshSession } from "../../../lib/ssh-host-setup/ssh-session";
+import { createCliToolContext } from "../../../lib/tool-context";
 
 const INSTALL_URL = `${CANONICAL_URLS.MARKETING}/cli/install.sh`;
 const ONLINE_TIMEOUT_MS = 120_000;
@@ -57,14 +61,22 @@ async function install(
 	yes: boolean,
 ): Promise<{ bin: string; installed: boolean }> {
 	const wanted = env.VERSION === "0.0.0-dev" ? null : env.VERSION;
-	if (facts.bin && facts.hostRuntime && (!wanted || facts.version === wanted)) {
+	if (
+		facts.bin &&
+		facts.bin !== `${facts.home}/${LEGACY_CLI}` &&
+		facts.hostRuntime &&
+		(!wanted || facts.version === wanted)
+	) {
 		log.info(`Paradev CLI ${facts.version ?? ""} found at ${facts.bin}`);
 		return { bin: facts.bin, installed: false };
 	}
+	const release = wanted
+		? `${wanted} (or the latest managed release if unavailable)`
+		: "the latest managed release";
 	const action =
-		facts.bin && facts.hostRuntime
-			? `Update the Paradev CLI on ${ssh.target} from ${facts.version ?? "an unknown version"} to ${wanted}?`
-			: `Install the Paradev CLI${wanted ? ` ${wanted}` : ""} on ${ssh.target} (into ~/superset)?`;
+		facts.bin === `${facts.home}/${STANDALONE_CLI}` && facts.hostRuntime
+			? `Update the Paradev CLI on ${ssh.target} from ${facts.version ?? "an unknown version"} to ${release}?`
+			: `Install ${release} of the Paradev CLI on ${ssh.target} (into ~/.paradev/runtime)?`;
 	if (!(await confirmStep(action, yes))) {
 		throw new CLIError("Cancelled", "The host needs the Paradev CLI to run.");
 	}
@@ -79,11 +91,12 @@ async function install(
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
 curl -fsSL ${INSTALL_URL} -o "$script"
-SUPERSET_HOME="$HOME/superset" SUPERSET_VERSION=${tag} sh "$script" --no-next-steps`);
+unset SUPERSET_HOME
+SUPERSET_VERSION=${tag} sh "$script" --no-next-steps`);
 	if (exitCode !== 0) {
 		throw new CLIError(`Installing the Paradev CLI on ${ssh.target} failed`);
 	}
-	return { bin: `${facts.home}/superset/bin/superset`, installed: true };
+	return { bin: `${facts.home}/${STANDALONE_CLI}`, installed: true };
 }
 
 async function signIn({
@@ -238,14 +251,13 @@ async function startHost({
 }
 
 async function waitOnline(
-	api: ApiClient,
-	organizationId: string,
+	listHosts: () => Promise<{ id: string; name: string; online: boolean }[]>,
 	hostId: string,
 	signal: AbortSignal,
 ): Promise<{ name: string } | null> {
 	const deadline = Date.now() + ONLINE_TIMEOUT_MS;
 	while (Date.now() < deadline && !signal.aborted) {
-		const hosts = await api.host.list.query({ organizationId }).catch(() => []);
+		const hosts = await listHosts().catch(() => []);
 		const host = hosts.find((row) => row.id === hostId);
 		if (host?.online) return { name: host.name };
 		await Bun.sleep(2_000);
@@ -285,10 +297,10 @@ export default command({
 			organizationId: organization.id,
 		});
 
-		p.intro(`superset hosts add ${target}`);
+		p.intro(`paradev hosts add ${target}`);
 		const ssh = await SshSession.open(target);
 		try {
-			const probe = await ssh.run(PROBE_SCRIPT);
+			const probe = await ssh.run(probeScript(env.VERSION));
 			if (probe.exitCode !== 0) {
 				throw new CLIError(
 					`Could not inspect ${target}`,
@@ -313,7 +325,7 @@ export default command({
 			if (hostId === getHostId()) {
 				throw new CLIError(
 					`${target} is this machine`,
-					"This machine is already a host when the app or `superset start` runs here.",
+					"This machine is already a host when the app or `paradev start` runs here.",
 				);
 			}
 			log.info(`${facts.hostname} (${platform.target}), host id ${hostId}`);
@@ -341,7 +353,15 @@ export default command({
 
 			const spinner = p.spinner();
 			spinner.start(`Waiting for ${facts.hostname} to come online`);
-			const online = await waitOnline(api, organization.id, hostId, signal);
+			const toolContext = createCliToolContext(
+				{ ...ctx, config: { ...ctx.config, organizationId: organization.id } },
+				{ host: undefined, local: undefined },
+			);
+			const online = await waitOnline(
+				() => hostsList.run({}, toolContext),
+				hostId,
+				signal,
+			);
 			if (!online) {
 				spinner.stop("The host did not come online");
 				throw new CLIError(

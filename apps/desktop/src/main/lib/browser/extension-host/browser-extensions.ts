@@ -69,6 +69,7 @@ interface Host {
 	session: Electron.Session;
 	actions: BrowserActionApi;
 	tabOf(paneId: string): Electron.WebContents | undefined;
+	selectPane(paneId: string): void;
 	onRemoved(extensionId: string): void;
 }
 
@@ -140,6 +141,7 @@ export function attachBrowserExtensions(options: {
 	session: Electron.Session;
 	extensions: ElectronChromeExtensions;
 	tabOf: (paneId: string) => Electron.WebContents | undefined;
+	selectPane: (paneId: string) => void;
 	onRemoved: (extensionId: string) => void;
 }): void {
 	const actions = browserActionApi(options.extensions);
@@ -147,6 +149,7 @@ export function attachBrowserExtensions(options: {
 		session: options.session,
 		actions,
 		tabOf: options.tabOf,
+		selectPane: options.selectPane,
 		onRemoved: options.onRemoved,
 	};
 	actions.observers.add({
@@ -170,12 +173,15 @@ export function attachBrowserExtensions(options: {
 	);
 	options.extensions.on(
 		"browser-action-popup-created",
-		(popup: { extensionId: string; browserWindow?: BrowserWindow }) => {
+		(popup: {
+			extensionId: string;
+			once(event: "closed", listener: () => void): void;
+		}) => {
 			const opened = activating;
 			if (opened?.extensionId !== popup.extensionId) return;
 			openPopup = opened;
 			notifyBrowserExtensionsChanged();
-			popup.browserWindow?.once("closed", () => {
+			popup.once("closed", () => {
 				if (openPopup !== opened) return;
 				openPopup = null;
 				lastClosed = { ...opened, at: Date.now() };
@@ -330,6 +336,8 @@ export function activateBrowserExtension(
 	) {
 		return;
 	}
+	// A popup asks for the active tab, which must be the pane whose button was clicked.
+	host.selectPane(paneId);
 	activating = target;
 	try {
 		host.actions.activate(

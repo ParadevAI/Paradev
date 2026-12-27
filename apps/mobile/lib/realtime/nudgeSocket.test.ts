@@ -50,7 +50,7 @@ async function settle(ms = 0) {
 }
 
 describe("openNudgeSocket", () => {
-	let reopened = 0;
+	let opened = 0;
 	let stop: () => void;
 
 	beforeEach(async () => {
@@ -59,11 +59,11 @@ describe("openNudgeSocket", () => {
 		FakeWebSocket.all = [];
 		tokenRequests.length = 0;
 		appState.currentState = "active";
-		reopened = 0;
+		opened = 0;
 		stop = openNudgeSocket({
 			organizationId: "org",
 			onMessage: () => {},
-			onReopen: () => reopened++,
+			onOpen: () => opened++,
 		});
 		await settle();
 	});
@@ -84,28 +84,24 @@ describe("openNudgeSocket", () => {
 			expect(FakeWebSocket.all).toHaveLength(attempt + 2);
 		}
 		expect(tokenRequests.slice(1).every(Boolean)).toBe(true);
-		expect(reopened).toBe(0);
+		expect(opened).toBe(0);
 	});
 
-	test("refetches once a socket stays open after a failed dial", async () => {
+	test("refetches each time a socket stays open: first, after a failed dial, after the background", async () => {
+		FakeWebSocket.all[0]?.onopen?.();
+		await settle(2_000);
 		FakeWebSocket.all[0]?.onclose?.({ code: 1006 });
 		await settle(1_000);
 		FakeWebSocket.all[1]?.onopen?.();
-		await settle(2_000);
-		expect(reopened).toBe(1);
-	});
-
-	test("does not refetch on the first open or after a return from the background", async () => {
-		FakeWebSocket.all[0]?.onopen?.();
 		await settle(2_000);
 		appState.currentState = "background";
 		for (const listener of appStateListeners) listener("background");
 		appState.currentState = "active";
 		for (const listener of appStateListeners) listener("active");
 		await settle();
-		FakeWebSocket.all[1]?.onopen?.();
+		FakeWebSocket.all[2]?.onopen?.();
 		await settle(2_000);
-		expect(reopened).toBe(0);
+		expect(opened).toBe(3);
 	});
 
 	test("gives up on a dial that never opens", async () => {

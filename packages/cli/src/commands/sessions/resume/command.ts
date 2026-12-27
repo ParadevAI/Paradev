@@ -1,10 +1,8 @@
 import { string } from "@superset/cli-framework";
+import { sessionsResume } from "@superset/tools/operations/sessions/resume";
 import { command } from "../../../lib/command";
-import {
-	desktopTabNote,
-	resolveSessionWorkspace,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Resume a stopped chat session in a workspace",
@@ -13,17 +11,14 @@ export default command({
 		session: string().required().desc("Chat session ID to resume"),
 	},
 	run: async ({ ctx, options }) => {
-		const { sessions, openTab } = await resolveSessionWorkspace(ctx, options);
-
-		const result = await sessions.resume.mutate({
-			workspaceId: options.workspace,
-			sessionId: options.session,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		const opened = await openTab(result.sessionId);
-		return {
-			data: { ...result, openedInDesktop: opened },
-			message: `Resumed ${result.label} chat session ${result.sessionId} in workspace ${options.workspace}${desktopTabNote(opened)}`,
-		};
+		return runOperation(
+			sessionsResume,
+			{ workspaceId: options.workspace, sessionId: options.session },
+			tools,
+		);
 	},
 });

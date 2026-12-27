@@ -1,194 +1,119 @@
-import { afterEach, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { expect, spyOn, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { HistoryReader, HistoryWriter } from "../../terminal-history";
+import { HistoryManager } from "./history-manager";
 
-let home: string | undefined;
-
-afterEach(() => {
-	if (home) rmSync(home, { recursive: true, force: true });
-	home = undefined;
-});
-
-const harness = `
-	import { HistoryManager } from ${JSON.stringify(join(import.meta.dir, "history-manager.ts"))};
-	import { HistoryReader, HistoryWriter } from ${JSON.stringify(join(import.meta.dir, "../../terminal-history.ts"))};
-
-	const gate = () => {
-		let release;
-		let fail;
-		const promise = new Promise((resolve, reject) => { release = resolve; fail = reject; });
-		return { promise, release, fail };
+function setup() {
+	const session = {
+		paneId: crypto.randomUUID(),
+		workspaceId: "history-manager",
+		cwd: "/test",
+		cols: 80,
+		rows: 24,
+		isAlive: true,
+		persistHistory: true,
+		pid: 1,
+		lastActive: 0,
 	};
-	let closeGate;
-	let initGate;
-	const closes = [];
-	const inits = [];
-	const open = new Set();
-	const originalClose = HistoryWriter.prototype.close;
-	const originalInit = HistoryWriter.prototype.init;
-	HistoryWriter.prototype.close = function (...args) {
-		open.delete(this);
-		const held = closeGate?.promise ?? Promise.resolve();
-		const closing = held.then(() => originalClose.apply(this, args));
-		closes.push(closing);
-		return closing;
-	};
-	HistoryWriter.prototype.init = function (...args) {
-		const held = initGate?.promise ?? Promise.resolve();
-		const initializing = held
-			.then(() => originalInit.apply(this, args))
-			.then(() => { open.add(this); });
-		inits.push(initializing);
-		return initializing;
-	};
-	const tick = () => new Promise((resolve) => setImmediate(resolve));
-
 	const manager = new HistoryManager();
-	const session = { workspaceId: "ws", cwd: "/tmp", cols: 80, rows: 24 };
-	const getSession = () => session;
-	await manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "old" });
-`;
-
-const report = `
-	for (;;) {
-		const count = closes.length + inits.length;
-		await Promise.allSettled([...closes, ...inits]);
-		await tick();
-		if (count === closes.length + inits.length) break;
-	}
-	const reader = new HistoryReader("ws", "pane");
-	const meta = await reader.readMetadata();
-	await manager.cleanup();
-	const history = await reader.readScrollback();
-	console.log(JSON.stringify({ history, restorable: !!meta && !meta.endedAt, open: open.size }));
-	process.exit(0);
-`;
-
-function runScenario(body: string) {
-	home = mkdtempSync(join(tmpdir(), "history-manager-"));
-	const result = Bun.spawnSync(
-		[process.execPath, "-e", harness + body + report],
-		{ env: { ...process.env, SUPERSET_HOME_DIR: home }, timeout: 3000 },
-	);
-	expect(result.stderr.toString()).toBe("");
-	expect(result.exitCode).toBe(0);
-	const { open, ...outcome } = JSON.parse(result.stdout.toString());
-	expect(open).toBe(0);
-	return outcome;
+	const reader = new HistoryReader(session.workspaceId, session.paneId);
+	const write = (data: string) =>
+		manager.writeToHistory(session.paneId, data, () => session);
+	return { manager, reader, session, write };
 }
 
-test("clear scrollback replaces the history once the old writer closes and keeps output from during the close", () => {
-	expect(
-		runScenario(`
-			closeGate = gate();
-			manager.writeToHistory("pane", "a".repeat(100_000), getSession);
-			manager.writeToHistory("pane", "backlog", getSession);
-			manager.writeToHistory("pane", "x\\x1b[3Jafter", getSession);
-			await tick();
-			await Promise.all(inits);
-			const whileClosing = await new HistoryReader("ws", "pane").readScrollback();
-			if (!whileClosing?.startsWith("old")) {
-				throw new Error("truncated before the old writer closed: " + whileClosing?.slice(0, 20));
+function historyTest(
+	name: string,
+	run: (context: ReturnType<typeof setup>) => Promise<void>,
+) {
+	test(name, async () => {
+		const home = await mkdtemp(join(tmpdir(), "history-manager-"));
+		const previous = process.env.SUPERSET_HOME_DIR;
+		process.env.SUPERSET_HOME_DIR = home;
+		try {
+			const context = setup();
+			try {
+				await run(context);
+			} finally {
+				await context.manager.cleanup();
 			}
-			manager.writeToHistory("pane", "-during", getSession);
-			closeGate.release();
-		`),
-	).toEqual({ history: "after-during", restorable: true });
-});
+		} finally {
+			if (previous === undefined) delete process.env.SUPERSET_HOME_DIR;
+			else process.env.SUPERSET_HOME_DIR = previous;
+			await rm(home, { recursive: true, force: true });
+		}
+	});
+}
 
-test("a pane recreated while a clear waits for its close keeps the new history", () => {
-	expect(
-		runScenario(`
-			closeGate = gate();
-			manager.writeToHistory("pane", "\\x1b[3Jstale", getSession);
-			manager.closeHistoryWriter("pane");
-			initGate = gate();
-			manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "fresh" });
-			manager.writeToHistory("pane", "-next", getSession);
-			closeGate.release();
-			await Promise.all(closes);
-			await tick();
-			initGate.release();
-		`),
-	).toEqual({ history: "fresh-next", restorable: true });
-});
+historyTest(
+	"a reset supersedes a pending clear without restoring opted-out sessions",
+	async ({ manager, reader, session, write }) => {
+		await manager.initHistoryWriter(session);
+		write("\x1b[3Jstale");
+		const other = {
+			...session,
+			paneId: crypto.randomUUID(),
+			persistHistory: false,
+		};
+		const reset = manager.resetAll(
+			new Map([
+				[session.paneId, session],
+				[other.paneId, other],
+			]),
+		);
+		write("fresh");
+		await reset;
+		expect(manager.isRecording(other.paneId)).toBe(false);
+		expect(await reader.readMetadata()).toMatchObject({ endedAt: undefined });
+		await manager.cleanup();
+		expect(await reader.readScrollback()).toBe("fresh");
+	},
+);
 
-test("a history reset while a clear waits for its close keeps the reset history", () => {
-	expect(
-		runScenario(`
-			closeGate = gate();
-			manager.writeToHistory("pane", "\\x1b[3Jstale", getSession);
-			initGate = gate();
-			const reset = manager.resetAll(new Map([["pane", { ...session, isAlive: true }]]));
-			await tick();
-			manager.writeToHistory("pane", "next", getSession);
-			closeGate.release();
-			await Promise.all(closes);
-			await tick();
-			initGate.release();
-			await reset;
-		`),
-	).toEqual({ history: "next", restorable: true });
-});
+historyTest(
+	"deleting a pane during initialization leaves no history",
+	async ({ manager, reader, session }) => {
+		const opening = manager.initHistoryWriter(session);
+		await manager.cleanupHistory(session.paneId, session.workspaceId);
+		await opening;
+		expect(await reader.exists()).toBe(false);
+		expect(manager.isRecording(session.paneId)).toBe(false);
+	},
+);
 
-test("a superseded init that fails leaves the newer init's history", () => {
-	expect(
-		runScenario(`
-			console.error = () => {};
-			const stale = gate();
-			initGate = stale;
-			manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "stale" });
-			while (inits.length < 2) await tick();
-			initGate = undefined;
-			const fresh = manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "fresh" });
-			manager.writeToHistory("pane", "-next", getSession);
-			stale.fail(new Error("disk"));
-			await fresh;
-		`),
-	).toEqual({ history: "fresh-next", restorable: true });
-});
+historyTest(
+	"successive clears open only the last replacement even on immediate exit",
+	async ({ manager, reader, session, write }) => {
+		await manager.initHistoryWriter(session);
+		const init = spyOn(HistoryWriter.prototype, "init");
+		try {
+			write("\x1b[3Jfirst");
+			write("discard");
+			write("before\x1b[3Jlast");
+			write("-tail");
+			manager.closeHistoryWriter(session.paneId, 0);
+			write("-late");
+			await manager.cleanup();
+			expect(init).toHaveBeenCalledTimes(1);
+			expect(await reader.readScrollback()).toBe("last-tail");
+			expect((await reader.readMetadata())?.endedAt).toBeString();
+		} finally {
+			init.mockRestore();
+		}
+	},
+);
 
-test("a superseded init that finishes last leaves the newer init's history", () => {
-	expect(
-		runScenario(`
-			const stale = gate();
-			initGate = stale;
-			manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "stale" });
-			while (inits.length < 2) await tick();
-			initGate = undefined;
-			const fresh = manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "fresh" });
-			await Promise.all(inits.slice(2));
-			stale.release();
-			await fresh;
-			manager.writeToHistory("pane", "-next", getSession);
-		`),
-	).toEqual({ history: "fresh-next", restorable: true });
-});
-
-test("a pane that exits while its history initializes is not restorable", () => {
-	expect(
-		runScenario(`
-			const held = gate();
-			initGate = held;
-			manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "snap" });
-			while (inits.length < 2) await tick();
-			manager.closeHistoryWriter("pane", 0);
-			held.release();
-		`),
-	).toEqual({ history: "snap", restorable: false });
-});
-
-test("history deleted while it initializes stays deleted", () => {
-	expect(
-		runScenario(`
-			const held = gate();
-			initGate = held;
-			manager.initHistoryWriter({ paneId: "pane", ...session, initialScrollback: "snap" });
-			while (inits.length < 2) await tick();
-			const deleting = manager.cleanupHistory("pane", "ws");
-			held.release();
-			await deleting;
-		`),
-	).toEqual({ history: null, restorable: false });
-});
+historyTest(
+	"pending history drops writes over the byte cap and accepts a smaller tail",
+	async ({ manager, reader, session, write }) => {
+		const opening = manager.initHistoryWriter(session);
+		write("first");
+		write("é".repeat(128 * 1024));
+		write("-last");
+		await opening;
+		await manager.cleanup();
+		expect(await reader.readScrollback()).toBe("first-last");
+	},
+);

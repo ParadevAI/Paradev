@@ -139,6 +139,24 @@ describe("provisionClaudeProfile", () => {
 		expect(existsSync(path.join(DEFAULT_DIR, ".credentials.json"))).toBe(false);
 	});
 
+	it("shares MCP servers from the CLAUDE_CONFIG_DIR the user exported", async () => {
+		seedDefaultAccount();
+		seedProfile();
+		const userDir = path.join(HOME, "work", "claude");
+		writeJson(path.join(userDir, ".claude.json"), {
+			mcpServers: { notion: { command: "notion-mcp" } },
+		});
+
+		await provisionClaudeProfile(PROFILE, {
+			homeDir: HOME,
+			env: { CLAUDE_CONFIG_DIR: userDir },
+		});
+
+		expect(readJson(path.join(PROFILE, ".claude.json")).mcpServers).toEqual({
+			notion: { command: "notion-mcp" },
+		});
+	});
+
 	it("skips the state merge until the profile has logged in", async () => {
 		seedDefaultAccount();
 		mkdirSync(PROFILE, { recursive: true });
@@ -174,7 +192,7 @@ describe("provisionClaudeProfile", () => {
 		expect(existsSync(path.join(PROFILE, "skills", "mine", "SKILL.md"))).toBe(
 			true,
 		);
-		expect(existsSync(path.join(PROFILE, "skills", "superset", "skills"))).toBe(
+		expect(existsSync(path.join(PROFILE, "skills", "paradev", "skills"))).toBe(
 			true,
 		);
 	});
@@ -221,6 +239,25 @@ describe("provisionCodexProfile", () => {
 		expect(
 			readFileSync(path.join(CODEX_PROFILE, "hooks.json"), "utf-8"),
 		).toContain("notify.sh");
+	});
+
+	it("shares config from the CODEX_HOME the user exported", async () => {
+		const userHome = path.join(HOME, "work", "codex");
+		mkdirSync(userHome, { recursive: true });
+		writeFileSync(
+			path.join(userHome, "config.toml"),
+			'[mcp_servers.notion]\ncommand = "notion-mcp"\n',
+		);
+		mkdirSync(CODEX_PROFILE, { recursive: true });
+
+		await provisionCodexProfile(CODEX_PROFILE, {
+			homeDir: HOME,
+			env: { CODEX_HOME: userHome },
+		});
+
+		expect(
+			readFileSync(path.join(CODEX_PROFILE, "config.toml"), "utf-8"),
+		).toContain("notion-mcp");
 	});
 });
 

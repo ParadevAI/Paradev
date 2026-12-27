@@ -1,5 +1,13 @@
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	accessSync,
+	constants,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { getTemplatePath } from "./config";
@@ -21,12 +29,13 @@ const emptyHome = mkdtempSync(path.join(tmpdir(), "notify-hook-empty-home-"));
 function renderNotifyHookScript(): string {
 	return readNotifyHookTemplate()
 		.replaceAll("{{MARKER}}", NOTIFY_SCRIPT_MARKER)
-		.replaceAll("{{DEFAULT_PORT}}", "48763")
 		.replaceAll("{{APP_HOME_DIR_NAME}}", APP_HOME_DIR_NAME);
 }
 
 const ambientEnvWithoutSuperset = Object.fromEntries(
-	Object.entries(process.env).filter(([key]) => !key.startsWith("SUPERSET_")),
+	Object.entries(process.env).filter(
+		([key]) => !key.startsWith("SUPERSET_") && !key.startsWith("PARADEV_"),
+	),
 );
 
 function hookEnv(envOverrides: Record<string, string>) {
@@ -61,9 +70,10 @@ function runNotifyHook(
 async function runNotifyHookAsync(
 	input: Record<string, unknown>,
 	envOverrides: Record<string, string> = {},
+	script = renderNotifyHookScript(),
 ) {
 	const proc = Bun.spawn({
-		cmd: ["bash", "-c", renderNotifyHookScript()],
+		cmd: ["bash", "-c", script],
 		env: hookEnv(envOverrides),
 		stdin: Buffer.from(JSON.stringify(input)),
 		stdout: "pipe",
@@ -113,7 +123,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v21");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -298,6 +308,88 @@ describe("getNotifyScriptContent", () => {
 		}
 	});
 
+	it("keeps a main-loop event whose tool names an agent as the terminal's own", async () => {
+		// Claude puts the hook's own fields before tool_input and tool_response.
+		const host = fakeHostService(false);
+		const claude = {
+			SUPERSET_AGENT_ID: "claude",
+			SUPERSET_HOOK_HARNESS: "claude",
+			SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+		};
+		try {
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					permission_mode: "default",
+					hook_event_name: "PostToolUse",
+					tool_name: "Agent",
+					tool_input: { prompt: "p", subagent_type: "Explore" },
+					tool_response: { agentId: "a3bbfbc28f7738e6c", agentType: "Explore" },
+				},
+				claude,
+			);
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					hook_event_name: "PermissionRequest",
+					tool_name: "mcp__support__open_ticket",
+					tool_input: { agent_id: "support-bot" },
+				},
+				claude,
+			);
+
+			expect(
+				host.requests.map(({ json }) => [json.eventType, json.subagent]),
+			).toEqual([
+				["PostToolUse", undefined],
+				["PermissionRequest", undefined],
+			]);
+		} finally {
+			host.stop();
+		}
+	});
+
+	it("still finds a subagent's agent_id beside a tool input that names one", async () => {
+		const host = fakeHostService(false);
+		const hookUrl = `${host.url}/trpc/notifications.hook`;
+		try {
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					agent_id: "claude-child",
+					hook_event_name: "PostToolUse",
+					tool_input: { agent_id: "support-bot" },
+				},
+				{
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_HOOK_HARNESS: "claude",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+			// No other harness is known to write its own fields first.
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					hook_event_name: "PostToolUse",
+					tool_input: { command: "ls" },
+					agent_id: "codex-child",
+				},
+				{
+					SUPERSET_AGENT_ID: "codex",
+					SUPERSET_HOOK_HARNESS: "codex",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+
+			expect(host.requests.map(({ json }) => json.subagent)).toEqual([
+				expect.objectContaining({ id: "claude-child" }),
+				expect.objectContaining({ id: "codex-child" }),
+			]);
+		} finally {
+			host.stop();
+		}
+	});
+
 	it("does not dispatch subagent hooks anywhere without a terminal id", () => {
 		const result = runNotifyHook(
 			{
@@ -320,6 +412,29 @@ describe("getNotifyScriptContent", () => {
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stderr.toString()).toContain("[notify-hook] event=Stop");
+	});
+
+	it("prefers SUPERSET_ terminal variables over PARADEV_ ones", () => {
+		const result = runNotifyHook(
+			{ hook_event_name: "Stop", session_id: "main-session" },
+			{
+				SUPERSET_TERMINAL_ID: "old-terminal",
+				PARADEV_TERMINAL_ID: "new-terminal",
+			},
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr.toString()).toContain("terminalId=old-terminal");
+	});
+
+	it("uses PARADEV_ terminal variables when SUPERSET_ ones are unset", () => {
+		const result = runNotifyHook(
+			{ hook_event_name: "Stop", session_id: "main-session" },
+			{ SUPERSET_TERMINAL_ID: "", PARADEV_TERMINAL_ID: "new-terminal" },
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr.toString()).toContain("terminalId=new-terminal");
 	});
 
 	it("exits silently outside Paradev terminals even with a payload session id", () => {
@@ -350,15 +465,13 @@ describe("getNotifyScriptContent", () => {
 		expect(script).toContain(
 			"event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID",
 		);
-		expect(script).toContain('V1_EVENT_TYPE="$EVENT_TYPE"');
-		expect(script).toContain('V1_EVENT_TYPE="Stop"');
 	});
 
 	it("gives the v2 host-service hook enough time to deliver", () => {
 		const script = readNotifyHookTemplate();
 
 		expect(script).toContain(
-			'curl -sX POST "$HOOK_URL" \\\n      --connect-timeout 2 --max-time 5',
+			'"$CURL_BIN" -sX POST "$HOOK_URL" \\\n      --connect-timeout 2 --max-time 5',
 		);
 	});
 
@@ -377,10 +490,6 @@ describe("getNotifyScriptContent", () => {
 		const script = readNotifyHookTemplate();
 
 		expect(script).toContain('if [ -n "$SUPERSET_TERMINAL_ID" ]; then');
-		expect(script).toContain(
-			'[ -z "$SUPERSET_TAB_ID" ] && [ -z "$SESSION_ID" ] && [ -z "$SUPERSET_TERMINAL_ID" ] && exit 0',
-		);
-		expect(script).toContain("/hook/complete");
 		expect(script).toContain("terminalId=$SUPERSET_TERMINAL_ID");
 		expect(script).toContain("SUPERSET_TAB_ID");
 		expect(script).toContain("SUPERSET_PANE_ID");
@@ -439,6 +548,31 @@ describe("getNotifyScriptContent", () => {
 		);
 	});
 
+	it("forwards Claude MCP elicitation dialogs to the host", async () => {
+		const host = fakeHostService(false);
+		try {
+			const result = await runNotifyHookAsync(
+				{
+					hook_event_name: "Notification",
+					notification_type: "elicitation_dialog",
+					session_id: "claude-session",
+					message: "MCP server requests your input",
+				},
+				{
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				},
+			);
+			expect(result.exitCode).toBe(0);
+			expect(host.requests[0]?.json).toMatchObject({
+				eventType: "Notification",
+				agent: { agentId: "claude", sessionId: "claude-session" },
+			});
+		} finally {
+			host.stop();
+		}
+	});
+
 	it("ignores unrelated Grok notification subtypes", () => {
 		const result = runNotifyHook({
 			hookEventName: "notification",
@@ -450,7 +584,169 @@ describe("getNotifyScriptContent", () => {
 	});
 });
 
-describe("per-agent hook scripts dispatch to v2", () => {
+describe("codex request_user_input", () => {
+	const settings = (mode: string) => ({
+		type: "event_msg",
+		payload: {
+			type: "thread_settings_applied",
+			thread_settings: { collaboration_mode: { mode, settings: {} } },
+		},
+	});
+	const turn = (mode?: string) => ({
+		type: "turn_context",
+		payload: mode ? { collaboration_mode: { mode, settings: {} } } : {},
+	});
+	const started = { type: "event_msg", payload: { type: "task_started" } };
+	const defaultTurn = [started, settings("default"), turn()];
+
+	function runCodexQuestion(
+		rollout: object[],
+		{
+			config,
+			configDir = "codex-home",
+			env = {},
+		}: {
+			config?: string;
+			configDir?: string;
+			env?: Record<string, string>;
+		} = {},
+	) {
+		const dir = mkdtempSync(path.join(tmpdir(), "notify-hook-codex-"));
+		try {
+			const rolloutPath = path.join(dir, "rollout.jsonl");
+			const cwd = path.join(dir, "repo", "packages", "app");
+			mkdirSync(cwd, { recursive: true });
+			mkdirSync(path.join(dir, configDir), { recursive: true });
+			writeFileSync(
+				rolloutPath,
+				`${rollout.map((line) => JSON.stringify(line)).join("\n")}\n`,
+			);
+			if (config !== undefined) {
+				writeFileSync(path.join(dir, configDir, "config.toml"), config);
+			}
+			const stderr = runNotifyHook(
+				{
+					session_id: "codex-session",
+					transcript_path: rolloutPath,
+					cwd,
+					hook_event_name: "PreToolUse",
+					tool_name: "request_user_input",
+					tool_input: { questions: [] },
+				},
+				{
+					SUPERSET_AGENT_ID: "codex",
+					CODEX_HOME: path.join(dir, "codex-home"),
+					SUPERSET_CODEX_SYSTEM_CONFIG: path.join(dir, "system-config.toml"),
+					HOME: dir,
+					...env,
+				},
+			).stderr.toString();
+			if (stderr.includes("dropped request_user_input")) return "dropped";
+			if (stderr.includes("event=PreToolUse")) return "forwarded";
+			return stderr;
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+
+	it("drops a Default-mode question that Codex rejects without asking", () => {
+		expect(runCodexQuestion(defaultTurn)).toBe("dropped");
+	});
+
+	it("forwards a Plan-mode question", () => {
+		expect(runCodexQuestion([started, settings("plan"), turn("plan")])).toBe(
+			"forwarded",
+		);
+	});
+
+	it("keeps the running Plan turn's mode after the selection changes", () => {
+		expect(
+			runCodexQuestion([
+				settings("plan"),
+				started,
+				turn("plan"),
+				settings("default"),
+			]),
+		).toBe("forwarded");
+	});
+
+	it("forwards when the rollout records no collaboration mode", () => {
+		expect(runCodexQuestion([started, turn()])).toBe("forwarded");
+	});
+
+	it.each([
+		["a bare key", "[features]\ndefault_mode_request_user_input = true\n"],
+		["a quoted key", '[features]\n"default_mode_request_user_input" = true\n'],
+		["a dotted key", "features.default_mode_request_user_input = true\n"],
+		[
+			"an inline table",
+			"features = { default_mode_request_user_input = true }\n",
+		],
+	])("forwards a Default-mode question when config enables it with %s", (_, config) => {
+		expect(runCodexQuestion(defaultTurn, { config })).toBe("forwarded");
+	});
+
+	it("reads the project config from a parent of the session directory", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\ndefault_mode_request_user_input = true\n",
+				configDir: "repo/.codex",
+			}),
+		).toBe("forwarded");
+	});
+
+	it("ignores a commented-out feature setting", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\n# default_mode_request_user_input = true\n",
+			}),
+		).toBe("dropped");
+	});
+
+	it("ignores a feature setting in a profile that is not selected", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.unused.features]\ndefault_mode_request_user_input = true\n",
+			}),
+		).toBe("dropped");
+	});
+
+	it("reads the feature setting of the selected profile", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					'profile = "work"\n[profiles.work.features]\ndefault_mode_request_user_input = true\n',
+			}),
+		).toBe("forwarded");
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.work]\nfeatures.default_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_PROFILE: "work" },
+			}),
+		).toBe("forwarded");
+	});
+
+	it("forwards a Default-mode question when the wrapper saw the feature enabled", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1" },
+			}),
+		).toBe("forwarded");
+	});
+
+	it("lets the wrapper's explicit disable win over the config", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\ndefault_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "0" },
+			}),
+		).toBe("dropped");
+	});
+});
+
+describe("per-agent hook scripts dispatch to host-service", () => {
 	const buildExpectedV2Payload = (agentIdVar: string) =>
 		`PAYLOAD="{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$SUPERSET_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$${agentIdVar}")\\",\\"sessionId\\":\\"$(json_escape "$HOOK_SESSION_ID")\\"}}}"`;
 
@@ -472,7 +768,7 @@ describe("per-agent hook scripts dispatch to v2", () => {
 		["copilot-hook.template.sh", "AGENT_ID"],
 		["gemini-hook.template.sh", "AGENT_ID"],
 	] as const) {
-		it(`${template} posts v2 first and falls back to v1`, () => {
+		it(`${template} posts to host-service`, () => {
 			const script = readFileSync(
 				getTemplatePath(template),
 				"utf-8",
@@ -481,16 +777,10 @@ describe("per-agent hook scripts dispatch to v2", () => {
 				'[ -n "$SUPERSET_TERMINAL_ID" ] || [ -n "$SUPERSET_TAB_ID" ] || exit 0',
 			);
 			expect(script).toContain(buildExpectedV2Payload(agentIdVar));
-			expect(script).toContain('curl -sX POST "$HOOK_URL"');
+			expect(script).toContain('"$CURL_BIN" -sX POST "$HOOK_URL"');
 			expect(script).toContain(HOME_DIR_FALLBACK);
 			expect(script).toContain("/host/*/manifest.json; do");
 			expect(script).toContain('if [ -n "$SUPERSET_TERMINAL_ID" ]; then');
-			expect(script).toContain("/hook/complete");
-			expect(script).toContain('V1_EVENT_TYPE="$EVENT_TYPE"');
-			expect(script).toContain("eventType=$V1_EVENT_TYPE");
-			expect(script).toContain("terminalId=$SUPERSET_TERMINAL_ID");
-			expect(script).toContain("SUPERSET_TAB_ID");
-			expect(script).toContain("SUPERSET_PANE_ID");
 		});
 	}
 });
@@ -563,6 +853,81 @@ describe("call-time endpoint resolution (frozen-port healing)", () => {
 			manifestHost.stop();
 		}
 	});
+});
+
+describe("curl resolution", () => {
+	const stopEvent = { hook_event_name: "Stop", session_id: "s1" };
+	const hasSystemCurl = (() => {
+		try {
+			accessSync("/usr/bin/curl", constants.X_OK);
+			return true;
+		} catch {
+			return false;
+		}
+	})();
+
+	function pathWithCurlStub(mode: number) {
+		const dir = mkdtempSync(path.join(tmpdir(), "notify-hook-curl-"));
+		writeFileSync(path.join(dir, "curl"), "#!/bin/sh\nexit 1\n", { mode });
+		return `${dir}:${process.env.PATH}`;
+	}
+
+	it("keeps all four hook templates on the same resolver", () => {
+		const resolver = readNotifyHookTemplate().match(
+			/\n(# Apple ships[^\n]*\nCURL_BIN=[^\n]*\n[^\n]*\n)/,
+		)?.[1];
+		expect(resolver).toBeDefined();
+		for (const template of [
+			"cursor-hook.template.sh",
+			"copilot-hook.template.sh",
+			"gemini-hook.template.sh",
+		]) {
+			expect(readFileSync(getTemplatePath(template), "utf-8")).toContain(
+				resolver as string,
+			);
+		}
+	});
+
+	it.skipIf(!hasSystemCurl)(
+		"delivers through /usr/bin/curl when a broken curl is first on PATH",
+		async () => {
+			const host = fakeHostService(false);
+			try {
+				const result = await runNotifyHookAsync(stopEvent, {
+					PATH: pathWithCurlStub(0o755),
+					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				});
+				expect(result.exitCode).toBe(0);
+				expect(host.requests).toHaveLength(1);
+			} finally {
+				host.stop();
+			}
+		},
+	);
+
+	it.skipIf(!Bun.which("curl"))(
+		"falls back to the PATH curl when /usr/bin/curl is missing",
+		async () => {
+			const host = fakeHostService(false);
+			try {
+				const result = await runNotifyHookAsync(
+					stopEvent,
+					{
+						PATH: pathWithCurlStub(0o644),
+						SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+					},
+					renderNotifyHookScript().replace(
+						"CURL_BIN=/usr/bin/curl",
+						"CURL_BIN=/nonexistent/curl",
+					),
+				);
+				expect(result.exitCode).toBe(0);
+				expect(host.requests).toHaveLength(1);
+			} finally {
+				host.stop();
+			}
+		},
+	);
 });
 
 describe("agent identity precedence", () => {
@@ -727,7 +1092,6 @@ describe("cursor-hook.template.sh identity", () => {
 	function renderCursorHook(): string {
 		return readFileSync(getTemplatePath("cursor-hook.template.sh"), "utf-8")
 			.replaceAll("{{MARKER}}", "# test hook")
-			.replaceAll("{{DEFAULT_PORT}}", "48763")
 			.replaceAll("{{APP_HOME_DIR_NAME}}", APP_HOME_DIR_NAME);
 	}
 

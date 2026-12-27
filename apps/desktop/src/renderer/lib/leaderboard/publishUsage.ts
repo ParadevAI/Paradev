@@ -1,12 +1,17 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "@superset/i18n";
+import { formatCurrency } from "@superset/i18n/format";
 import type { RouterInputs, RouterOutputs } from "@superset/trpc";
 import {
 	daysSinceLaunch,
 	MAX_BACKFILL_DAYS,
 } from "@superset/trpc/leaderboard-periods";
+import { publishBatches } from "@superset/trpc/leaderboard-publish-batches";
 import {
-	PUBLISH_MAX_DAYS,
+	MAX_USD_PER_ROW,
 	PUBLISH_PAYLOAD_VERSION,
 } from "@superset/trpc/leaderboard-schema";
+import { toast } from "@superset/ui/sonner";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
@@ -21,12 +26,10 @@ type PublishResult = RouterOutputs["leaderboard"]["publish"];
 
 export type Awarded = PublishResult["awarded"];
 
-export type LeaderboardPayloadDay = PublishInput["days"][number];
-export type LeaderboardFactoryDay = NonNullable<
-	PublishInput["factoryDays"]
->[number];
+type LeaderboardPayloadDay = PublishInput["days"][number];
+type LeaderboardFactoryDay = NonNullable<PublishInput["factoryDays"]>[number];
 
-export interface LeaderboardPayload {
+interface LeaderboardPayload {
 	days: LeaderboardPayloadDay[];
 	factoryDays: LeaderboardFactoryDay[];
 }
@@ -34,68 +37,48 @@ export interface LeaderboardPayload {
 export async function buildPayload(
 	hostUrl: string,
 	days: number,
+	signal?: AbortSignal,
 ): Promise<LeaderboardPayload> {
 	return await getHostServiceClientByUrl(
 		hostUrl,
-	).usage.leaderboardPayload.query({ days });
-}
-
-function groupConsecutiveDays<T extends { day: string }>(
-	rows: readonly T[],
-): T[][] {
-	const groups: T[][] = [];
-	for (const row of rows) {
-		const last = groups.at(-1);
-		if (last?.[0]?.day === row.day) last.push(row);
-		else groups.push([row]);
-	}
-	return groups;
-}
-
-export function chunkRows<T extends { day: string }>(
-	rows: readonly T[],
-	maxRows: number,
-): T[][] {
-	const chunks: T[][] = [];
-	let current: T[] = [];
-
-	for (const group of groupConsecutiveDays(rows)) {
-		if (current.length > 0 && current.length + group.length > maxRows) {
-			chunks.push(current);
-			current = [];
-		}
-		for (const row of group) {
-			if (current.length === maxRows) {
-				chunks.push(current);
-				current = [];
-			}
-			current.push(row);
-		}
-	}
-	if (current.length > 0) chunks.push(current);
-
-	return chunks;
+	).usage.leaderboardPayload.query({ days }, { signal });
 }
 
 export async function publishPayload(
 	machineId: string,
 	payload: LeaderboardPayload,
+	signal?: AbortSignal,
+	membership = signal,
 ): Promise<PublishResult> {
-	const dayBatches = chunkRows(payload.days, PUBLISH_MAX_DAYS);
-	const factoryBatches = chunkRows(payload.factoryDays, PUBLISH_MAX_DAYS);
-	const batches = Math.max(dayBatches.length, factoryBatches.length);
-
 	let written = 0;
 	const awarded: Awarded = [];
-	for (let batch = 0; batch < batches; batch++) {
-		const result = await apiTrpcClient.leaderboard.publish.mutate({
-			payloadVersion: PUBLISH_PAYLOAD_VERSION,
-			hostId: machineId,
-			days: dayBatches[batch] ?? [],
-			factoryDays: factoryBatches[batch] ?? [],
-		});
+	for (const batch of publishBatches(payload)) {
+		signal?.throwIfAborted();
+		// A reconnect must wait for a sent write. Canceling HTTP cannot undo a server upsert.
+		const result = await apiTrpcClient.leaderboard.publish.mutate(
+			{
+				payloadVersion: PUBLISH_PAYLOAD_VERSION,
+				hostId: machineId,
+				...batch,
+			},
+			{ signal: membership, context: { skipBatch: true } },
+		);
+		signal?.throwIfAborted();
 		written += result.written;
 		awarded.push(...result.awarded);
+	}
+
+	if (payload.days.some((row) => row.usdEstimate > MAX_USD_PER_ROW)) {
+		const limit = formatCurrency(MAX_USD_PER_ROW, "USD", {
+			maximumFractionDigits: 0,
+		});
+		toast.warning(
+			i18n._(
+				msg({
+					message: `The leaderboard capped some daily cost estimates at ${limit} per agent, model, and machine. All tokens were counted.`,
+				}),
+			),
+		);
 	}
 
 	const days = new Set([
@@ -110,6 +93,13 @@ export async function publishUsage(
 	hostUrl: string,
 	machineId: string,
 	days: number,
+	signal?: AbortSignal,
+	membership = signal,
 ): Promise<PublishResult> {
-	return await publishPayload(machineId, await buildPayload(hostUrl, days));
+	return await publishPayload(
+		machineId,
+		await buildPayload(hostUrl, days, signal),
+		signal,
+		membership,
+	);
 }

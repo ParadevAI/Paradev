@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { LEGACY_CLI_OAUTH_CLIENT_ID } from "./constants";
 
 /**
  * The token endpoint rotates the refresh token on every call. Sending a
@@ -16,6 +17,8 @@ export type StoredOAuth = {
 	accessToken: string;
 	refreshToken?: string;
 	expiresAt: number;
+	/** The server refreshes a token only for the client that issued it. */
+	clientId?: string;
 	/** Set while a refresh may have reached the server without its result being stored. */
 	refreshStartedAt?: number;
 };
@@ -25,7 +28,10 @@ export type OAuthConfig = { auth?: StoredOAuth };
 export type RefreshedConfig<C extends OAuthConfig> = C & { auth: StoredOAuth };
 
 export interface RefreshDeps<C extends OAuthConfig> {
-	refresh: (refreshToken: string) => Promise<{
+	refresh: (
+		refreshToken: string,
+		clientId: string,
+	) => Promise<{
 		accessToken: string;
 		refreshToken?: string;
 		expiresAt: number;
@@ -166,7 +172,10 @@ export async function refreshStoredAuth<C extends OAuthConfig>(
 
 		let refreshed: Awaited<ReturnType<RefreshDeps<C>["refresh"]>>;
 		try {
-			refreshed = await deps.refresh(sent);
+			refreshed = await deps.refresh(
+				sent,
+				auth.clientId ?? LEGACY_CLI_OAUTH_CLIENT_ID,
+			);
 		} catch (error) {
 			const current = await deps.readConfig();
 			if (renewed(current)) return current;
@@ -190,6 +199,7 @@ export async function refreshStoredAuth<C extends OAuthConfig>(
 				accessToken: refreshed.accessToken,
 				refreshToken: refreshed.refreshToken,
 				expiresAt: refreshed.expiresAt,
+				clientId: auth.clientId,
 			},
 		};
 		await deps.writeConfig(next);

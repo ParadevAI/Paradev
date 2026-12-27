@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	HoverCard,
 	HoverCardContent,
@@ -83,21 +84,22 @@ export function DashboardSidebarPortsChip({
 						isOpen
 							? t({
 									message: plural(ports.length, {
-										one: "# active port — hide details",
-										other: "# active ports — hide details",
+										one: "# active port: hide details",
+										other: "# active ports: hide details",
 									}),
 								})
 							: t({
 									message: plural(ports.length, {
-										one: "# active port — show details",
-										other: "# active ports — show details",
+										one: "# active port: show details",
+										other: "# active ports: show details",
 									}),
 								})
 					}
 					className="flex size-[18px] items-center justify-center rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground disabled:opacity-70"
 				>
 					{isPending ? (
-						<LuLoaderCircle
+						<SpinningIcon
+							icon={LuLoaderCircle}
 							className="size-3 animate-spin"
 							strokeWidth={STROKE_WIDTH}
 						/>

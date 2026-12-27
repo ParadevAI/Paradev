@@ -5,8 +5,93 @@ description: Verify UI behavior end-to-end by driving the running desktop app ov
 
 # CDP UI Verification
 
-"Rules" below is what counts as valid evidence. "Mechanics" is how to attach to the right renderer
-and repair auth. `apps/desktop/scripts/cdp-smoke-integrations.ts` is a working example script.
+"Flows" is how to run the steps. "Rules" is what counts as valid evidence. "Mechanics" is how to
+attach to the right renderer and repair auth.
+
+## Flows
+
+Put the steps of a check in one flow file and run the file. Do not send one command for each
+click: each command costs a model turn, and a later change needs the same steps again.
+
+```bash
+RENDERER_REMOTE_DEBUG_PORT=<port> bun run apps/desktop/scripts/cdp-flow.ts plans/local/cdp-flow/<name>.json
+```
+
+Run it from the repo root, so that `DESKTOP_VITE_PORT` comes from the root `.env`. The driver does
+not start without the two variables. It prints the URL of the renderer it attached to.
+
+A flow is a JSON array of steps. The driver checks the full flow before the first step: a step with
+two actions, an unknown key, or an option that the step does not use is an error. It waits for each
+target (10 s by default) and stops at the first step that fails. Then it prints the route and the
+visible controls and saves `failed.png`. On PASS and on FAIL it prints the number of
+`console.error` calls and page exceptions since it attached. The exit code is 0 only on PASS.
+
+| Step | What it does |
+| --- | --- |
+| `{ "click": T }` | Scrolls the target into view and clicks its centre. Fails when the target is disabled, covered, or does not stop moving |
+| `{ "hover": T }` | Scrolls the target into view and moves the pointer to its centre. A disabled target is permitted |
+| `{ "drag": T, "to": T }` | Press, move in 12 steps, release at the first position of `to`. The two targets must be in view at the same time. When `to` moves during the drag, the output line says so |
+| `{ "type": "text" }` | Inserts text into the field that has the focus, as a paste does: no key events, and a line break does not submit. Fails when no editable text field has the focus. Text typed into a password field is not printed |
+| `{ "press": "Control+A" }` | One key with key events, into the focused element |
+| `{ "waitFor": T }` | Waits for a visible match. With `"count": 3`, waits for that exact number of matches (`0` is permitted) |
+| `{ "waitGone": T }` | Waits until no visible match is left. When the `within` container closes, the match is gone too |
+| `{ "expect": "js" }` | Evaluates a page expression until it is truthy. An expression that throws is not truthy |
+| `{ "eval": "js" }` | Prints the value of a page expression. Statements are not permitted |
+| `{ "read": T }` | Prints the text of a target, or the value of a field. A password value is not printed |
+| `{ "list": true }` | Prints the route and the visible controls |
+| `{ "screenshot": "name" }` | Saves `NN-name.png` in the output directory |
+| `{ "wait": 500 }` | Fixed delay. Use `waitFor` or `expect` when you can |
+
+Only `click`, `hover` and `drag` scroll the page, so a `scrollTop` that you read stays valid. Use
+`hover` to bring a target into view before a screenshot.
+
+A target `T` is a CSS selector, `text=Exact text`, or a role with a name: `button=Save`,
+`menuitem=Remove…`, `radio~=API key`, `heading=Agents`, `dialog=`. `=` matches the full name, `~=`
+matches a part of it, and an empty name matches each element with that role. Only visible elements
+match. `text=` and `text~=` compare with the visible text of an element, or with its own text when
+CSS changes the case.
+
+- Roles that also match native elements: `button`, `link`, `menuitem`, `tab`, `option`,
+  `checkbox`, `switch`, `radio`, `dialog`, `textbox`, `heading`, `row`, `combobox`, `treeitem`.
+  Any other word matches `[role=<word>]`.
+- The name is the first of: `aria-label`, `aria-labelledby`, the visible text (for a field: its
+  `<label>`, then its placeholder; for an input button: its value), `title`.
+- `press` takes the modifiers `Control`, `Meta`, `Alt`, `Shift` and one key of a US layout: a
+  letter, a digit, one of ``- = [ ] \ ; ' , . / ` ``, `Enter`, `Escape`, `Tab`, `Backspace`,
+  `Delete`, `Space`, `ArrowLeft`, `ArrowUp`, `ArrowRight`, `ArrowDown`, `Home`, `End`, `PageUp`,
+  `PageDown`, `F1` to `F12`. It was checked on Linux only.
+
+Options:
+
+- `"within": T` searches in the first match of a second target. It applies to steps that have a
+  target, and to `list`. A `within` that matches nothing fails the step, but `waitGone` and
+  `"count": 0` pass and the output line says that the container is gone.
+- `"nth": 2` uses the second match. The first match is 1. In a drag, `nth` selects the dragged
+  target and `"toNth"` selects the `to` target. With `nth`, `waitGone` waits until that match
+  number does not exist.
+- `"timeout": 30000` changes the wait for one step that has a target, or for `eval` and `expect`.
+- `"optional": true` prints `skip` and continues when the step fails.
+
+To write and keep a flow:
+
+- Start with `[{ "list": true }]` to see the names. A line with a name is a target. `(x3)` after
+  it means three controls have that name: add `nth`. A name of more than 60 characters is printed
+  as a `~=` target, which can match more controls than the count shows. A line with an empty name,
+  such as `button=  (x2)`, counts controls without a name. Do not use it as a target, because
+  `button=` matches every button: use a CSS selector. A list of more than 120 lines is cut and says
+  so: add `within`.
+- Navigate with clicks. The router does not follow a change to `location.hash`.
+- `location.hash` changes before the new screen renders. Before a screenshot, `waitFor` a control
+  or heading of the new screen.
+- The driver deletes `failed.png` and the numbered screenshots in the output directory when it
+  starts, so each file in it is from the last run.
+- After a later code change, run the saved flow again. Do not do the same check by hand.
+- Keep flows and their output in `plans/local/`. A cloud workspace keeps `/workspace` when it
+  restarts, but not `/tmp`.
+- `-` in place of the file name reads the flow from stdin. `--out <dir>` sets the output directory.
+
+`apps/desktop/scripts/cdp-smoke-integrations.ts` is an example of a check that needs its own
+script.
 
 ## Rules
 

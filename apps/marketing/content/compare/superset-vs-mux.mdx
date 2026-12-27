@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Xum, Formerly Mux (2026): Agent-Agnostic Workspace vs Coder's Agent Multiplexer"
-description: "Compare Paradev and Xum by Coder for parallel agentic development: running any CLI agent in worktrees vs Xum's built-in agent loop with container and Coder runtimes."
+description: "Paradev vs Xum (formerly Mux) by Coder: any CLI agent in worktrees vs Xum's own agent loop with container and Coder runtimes."
 date: 2026-08-07
 lastUpdated: 2026-11-06
 type: "1v1"
@@ -62,13 +62,13 @@ Xum comes from Coder and inherits its self-hosted, regulated-industry framing --
 
 ### Budgets and Headless Runs
 
-Credit where due: Xum's cost controls are first-class -- per-session and per-goal dollar budgets on `mux run`, and subsidized gateway credits. Paradev also tracks tokens: its Usage page shows quota meters and estimated cost by agent, model, and workspace. Its automations cover scheduled unattended sessions with an SDK and Slack triggers, but Paradev does not enforce dollar caps per run; costs live with your providers. If hard spend limits on autonomous runs matter, Xum thought about it first.
+Credit where due: Xum's cost controls are first-class -- per-session and per-goal dollar budgets on `mux run`, and subsidized gateway credits. Paradev also tracks tokens: its Usage page shows estimated cost by agent, model, and workspace, and **Settings → Agents** shows quota meters. Its automations cover scheduled unattended sessions with an SDK and Slack triggers, but Paradev does not enforce dollar caps per run; costs live with your providers. If hard spend limits on autonomous runs matter, Xum thought about it first.
 
 ---
 
 ## Pricing
 
-Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:team}}) and Ultra ({{price:ultra}}) plans with cloud workspaces. Agents run on your existing subscriptions or keys. Xum is free and AGPL-3.0; you pay model APIs directly (or draw on Xum Gateway's evaluation credits). Note the billing-model difference: Paradev can reuse Claude Max / ChatGPT plans through vendor CLIs, while Xum's own loop requires API-key usage.
+Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:team}}) and Ultra ({{price:ultra}}) plans, with cloud workspaces on every paid plan. Agents run on your existing subscriptions or keys. Xum is free and AGPL-3.0; you pay model APIs directly (or draw on Xum Gateway's evaluation credits). Note the billing-model difference: Paradev can reuse Claude Max / ChatGPT plans through vendor CLIs, while Xum's own loop requires API-key usage.
 
 ---
 

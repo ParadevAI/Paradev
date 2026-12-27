@@ -3,8 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 import {
-	getHostWorkspacesQueryKey,
+	getHostWorkspacesQueryPrefix,
 	type HostWorkspaceRow,
+	removeCachedWorkspace,
 } from "@/hooks/useHostWorkspaces";
 import { errorCopy, isTransportError } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
@@ -59,7 +60,7 @@ export function useDeleteWorkspace() {
 				return;
 			}
 			const client = getHostServiceClientByUrl(hostUrl);
-			const listKey = getHostWorkspacesQueryKey(hostId, hostUrl);
+			const listKey = getHostWorkspacesQueryPrefix(hostId);
 
 			const destroy = async (skipTeardown: boolean): Promise<void> => {
 				try {
@@ -124,9 +125,7 @@ export function useDeleteWorkspace() {
 							// Drop the row now. The host's archive lands within
 							// milliseconds and every later refetch agrees; a failure
 							// un-archives and the invalidate above brings it back.
-							queryClient.setQueryData<HostWorkspaceRow[]>(listKey, (rows) =>
-								rows?.filter((row) => row.id !== target.id),
-							);
+							removeCachedWorkspace(queryClient, hostId, target.id);
 							onConfirmed?.();
 							void destroy(false);
 						},

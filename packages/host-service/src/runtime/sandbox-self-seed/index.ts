@@ -4,12 +4,13 @@ export {
 	runSandboxArchiveHook,
 } from "./sandbox-archive-hook";
 export {
-	getStartHookState,
+	getStartHookRunTerminalId,
 	launchSandboxAgentOnce,
+	readPendingSandboxLaunch,
 	readSandboxIdentity,
+	resumeSandboxStartHookRun,
 	runSandboxSelfSeed,
 	runSandboxStartHook,
 	type SandboxIdentity,
 	type StartHookOutcome,
-	type StartHookState,
 } from "./sandbox-self-seed";

@@ -2,9 +2,11 @@
 
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
+import { cn } from "@superset/ui/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GitBranch, Lock, RefreshCw, Unlock } from "lucide-react";
 import { useTRPC } from "@/trpc/react";
@@ -85,8 +87,9 @@ export function RepositoryList({ organizationId }: RepositoryListProps) {
 					</Trans>
 				</p>
 				<Button onClick={handleSync} disabled={isSyncing} variant="outline">
-					<RefreshCw
-						className={`mr-2 size-4 ${isSyncing ? "animate-spin" : ""}`}
+					<SpinningIcon
+						icon={RefreshCw}
+						className={cn("mr-2 size-4", isSyncing && "animate-spin")}
 					/>
 					{isSyncing ? (
 						<Trans>Syncing...</Trans>
@@ -114,8 +117,9 @@ export function RepositoryList({ organizationId }: RepositoryListProps) {
 					variant="outline"
 					size="sm"
 				>
-					<RefreshCw
-						className={`mr-2 size-3 ${isSyncing ? "animate-spin" : ""}`}
+					<SpinningIcon
+						icon={RefreshCw}
+						className={cn("mr-2 size-3", isSyncing && "animate-spin")}
 					/>
 					{isSyncing ? <Trans>Syncing...</Trans> : <Trans>Sync</Trans>}
 				</Button>

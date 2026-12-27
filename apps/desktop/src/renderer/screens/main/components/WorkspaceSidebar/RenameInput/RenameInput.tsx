@@ -5,6 +5,7 @@ interface RenameInputProps {
 	onChange: (value: string) => void;
 	onSubmit: () => void;
 	onCancel: () => void;
+	"aria-label": string;
 	className?: string;
 	maxLength?: number;
 }
@@ -14,6 +15,7 @@ export function RenameInput({
 	onChange,
 	onSubmit,
 	onCancel,
+	"aria-label": ariaLabel,
 	className,
 	maxLength,
 }: RenameInputProps) {
@@ -52,6 +54,7 @@ export function RenameInput({
 			onClick={(e) => e.stopPropagation()}
 			onMouseDown={(e) => e.stopPropagation()}
 			maxLength={maxLength}
+			aria-label={ariaLabel}
 			className={className}
 		/>
 	);

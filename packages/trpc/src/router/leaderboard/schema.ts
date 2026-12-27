@@ -64,20 +64,26 @@ export const joinSchema = z.object({
 // Same reasoning as the token cap: a plausibility bound on one row's spend.
 export const MAX_USD_PER_ROW = 10_000;
 
-export const publishDaySchema = z.object({
-	day: dayKey,
-	provider: z.string().min(1).max(64),
-	model: z.string().min(1).max(128),
-	uncachedInput: tokenCount,
-	cachedInput: tokenCount,
-	cacheWrite5m: tokenCount,
-	cacheWrite1h: tokenCount,
-	output: tokenCount,
-	reasoningOutput: tokenCount,
-	usdEstimate: z.number().min(0).max(MAX_USD_PER_ROW),
-	approximate: z.boolean(),
-	sessions: z.number().int().min(0).max(100_000),
-});
+export const publishDaySchema = z
+	.object({
+		day: dayKey,
+		provider: z.string().min(1).max(64),
+		model: z.string().min(1).max(128),
+		uncachedInput: tokenCount,
+		cachedInput: tokenCount,
+		cacheWrite5m: tokenCount,
+		cacheWrite1h: tokenCount,
+		output: tokenCount,
+		reasoningOutput: tokenCount,
+		usdEstimate: z.number().min(0),
+		approximate: z.boolean(),
+		sessions: z.number().int().min(0).max(100_000),
+	})
+	.transform((row) =>
+		row.usdEstimate > MAX_USD_PER_ROW
+			? { ...row, usdEstimate: MAX_USD_PER_ROW, approximate: true }
+			: row,
+	);
 
 export type PublishDay = z.infer<typeof publishDaySchema>;
 
@@ -100,6 +106,16 @@ export const PUBLISH_MAX_DAYS = 2_000;
 export const MAX_HOSTS_PER_USER = 10;
 
 export const PUBLISH_PAYLOAD_VERSION = 2;
+
+const CLOUD_WORKSPACE_HOST_PREFIX = "cloud-workspace:";
+
+export function cloudWorkspaceHostId(workspaceId: string): string {
+	return `${CLOUD_WORKSPACE_HOST_PREFIX}${workspaceId}`;
+}
+
+export function isCloudWorkspaceHostId(hostId: string): boolean {
+	return hostId.startsWith(CLOUD_WORKSPACE_HOST_PREFIX);
+}
 
 export const publishSchema = z.object({
 	payloadVersion: z.union([z.literal(1), z.literal(2)]),

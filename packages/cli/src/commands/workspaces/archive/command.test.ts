@@ -9,6 +9,7 @@ const home = mkdtempSync(join(tmpdir(), "superset-ws-archive-"));
 process.env.SUPERSET_HOME_DIR = home;
 
 const { default: archiveCommand } = await import("./command");
+const { default: deleteCommand } = await import("../delete/command");
 const { default: workspacesMeta } = await import("../meta");
 
 afterAll(() => {
@@ -122,17 +123,22 @@ describe("workspaces archive", () => {
 		);
 	});
 
-	test("delete still routes to archive", () => {
-		const { root, commandMap } = buildTree(
+	test("delete is its own command, not an alias of archive", () => {
+		const { root } = buildTree(
 			[{ path: ["workspaces"], ...workspacesMeta }],
-			[{ path: ["workspaces", "archive"], command: archiveCommand as never }],
+			[
+				{ path: ["workspaces", "archive"], command: archiveCommand as never },
+				{ path: ["workspaces", "delete"], command: deleteCommand as never },
+			],
 		);
 
 		for (const group of ["workspaces", "ws"]) {
-			const routed = routeCommand(root, [group, "delete", "ws-1"]);
-			expect(routed.commandPath).toEqual(["workspaces", "archive"]);
-			expect(routed.remainingArgs).toEqual(["ws-1"]);
+			expect(routeCommand(root, [group, "delete", "ws-1"]).commandPath).toEqual(
+				["workspaces", "delete"],
+			);
+			expect(
+				routeCommand(root, [group, "archive", "ws-1"]).commandPath,
+			).toEqual(["workspaces", "archive"]);
 		}
-		expect(commandMap.get("workspaces/archive")).toBe(archiveCommand as never);
 	});
 });

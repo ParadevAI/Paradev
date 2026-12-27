@@ -4,9 +4,11 @@ import { Trans } from "@lingui/react/macro";
 import { useRouter } from "next/navigation";
 import {
 	HiMiniArrowDownTray,
+	HiMiniArrowRight,
 	HiMiniClock,
 	HiMiniEnvelope,
 } from "react-icons/hi2";
+import { useLocalizeHref } from "@/app/[lang]/hooks/useLocalizeHref";
 import { type DownloadSource, track } from "@/lib/analytics";
 import { isMacPlatform, Platform, usePlatform } from "../../hooks/useOS";
 
@@ -15,6 +17,7 @@ interface DownloadButtonProps {
 	className?: string;
 	source?: DownloadSource;
 	onJoinWaitlist?: () => void;
+	signInUrl?: string;
 }
 
 const INTERSTITIAL_PATH = "/download";
@@ -24,8 +27,10 @@ export function DownloadButton({
 	className = "",
 	source,
 	onJoinWaitlist,
+	signInUrl,
 }: DownloadButtonProps) {
 	const router = useRouter();
+	const localizeHref = useLocalizeHref();
 	const { platform } = usePlatform();
 
 	const sizeClasses =
@@ -45,7 +50,7 @@ export function DownloadButton({
 
 	const goToInterstitial = () => {
 		track("download_clicked", { platform, source });
-		router.push(INTERSTITIAL_PATH);
+		router.push(localizeHref(INTERSTITIAL_PATH));
 	};
 
 	if (platform === Platform.Mobile) {
@@ -94,6 +99,19 @@ export function DownloadButton({
 				</span>
 				{downloadIcon}
 			</button>
+		);
+	}
+
+	if (signInUrl) {
+		return (
+			<a
+				href={signInUrl}
+				className={buttonClasses}
+				onClick={() => track("sign_in_clicked", { platform, source })}
+			>
+				<Trans>Sign in</Trans>
+				<HiMiniArrowRight className="size-4" />
+			</a>
 		);
 	}
 

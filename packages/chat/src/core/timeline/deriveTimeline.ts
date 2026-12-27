@@ -5,17 +5,32 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "../../protocol/items";
+import { isKnownItem } from "../../protocol/items";
+import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
+import { parseAgentReply } from "../replyMetadata/parseAgentReply";
+import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
 
 export type TimelineEntry =
 	| { kind: "item"; item: Item }
-	| { kind: "tool_run"; items: ToolCall[] };
+	| { kind: "tool_run"; items: ToolCall[] }
+	| { kind: "user_stop"; item: UserMessage; stop: UserStop };
 
 export type TurnGroup = {
 	turn: Turn | null;
 	turnId: string;
 	entries: TimelineEntry[];
 };
+
+export function unansweredMessage(group?: TurnGroup): UserMessage | undefined {
+	let prompt: UserMessage | undefined;
+	for (const entry of group?.entries ?? []) {
+		if (entry.kind !== "item") return undefined;
+		if (entry.item.kind === "user_message") prompt = entry.item as UserMessage;
+		else if (entry.item.kind !== "notice") return undefined;
+	}
+	return prompt;
+}
 
 function byStartThenId(a: Item, b: Item): number {
 	if (a.startedAtMs !== b.startedAtMs) return a.startedAtMs - b.startedAtMs;
@@ -26,7 +41,66 @@ function isToolCall(item: Item): item is ToolCall {
 	return item.kind === "tool_call";
 }
 
-export function collapseWorkLog(items: readonly Item[]): TimelineEntry[] {
+/** The agent reports a command it was stopped in as failed. */
+function stoppedCall(call: ToolCall): ToolCall {
+	return call.status === "failed" ? { ...call, status: "canceled" } : call;
+}
+
+/** A replay opens a turn at the stop note, so the calls it stopped end the turn before. */
+function stopTrailingCalls(entries: TimelineEntry[]): void {
+	for (let index = entries.length - 1; index >= 0; index--) {
+		const entry = entries[index];
+		if (entry?.kind === "tool_run") {
+			entries[index] = {
+				kind: "tool_run",
+				items: entry.items.map(stoppedCall),
+			};
+		} else if (entry?.kind === "item" && isToolCall(entry.item)) {
+			entries[index] = { kind: "item", item: stoppedCall(entry.item) };
+		} else {
+			return;
+		}
+	}
+}
+
+function isStopReply(item: Item, harness: string | undefined): boolean {
+	return (
+		harness !== undefined &&
+		claudeBookkeeping.harnesses.includes(harness) &&
+		item.kind === "agent_message" &&
+		userStopReply((item as { text?: string }).text ?? "")
+	);
+}
+
+const projectedReplies = new WeakMap<
+	Item,
+	{ harness: string | undefined; open: boolean; item: Item }
+>();
+
+function timelineItem(
+	item: Item,
+	harness: string | undefined,
+	running: boolean,
+): Item | null {
+	if (!isKnownItem(item) || item.kind !== "agent_message") return item;
+	if (typeof item.text !== "string") return { ...item, text: "" };
+	const open = running && item.completedAtMs === undefined;
+	const cached = projectedReplies.get(item);
+	if (cached && cached.harness === harness && cached.open === open)
+		return cached.item;
+	const reply = parseAgentReply(item.text, harness, open);
+	if (reply.text === item.text) return item;
+	if (!open && !reply.text.trim() && !item.attachments?.length) return null;
+	const projected = { ...item, text: reply.text };
+	projectedReplies.set(item, { harness, open, item: projected });
+	return projected;
+}
+
+export function collapseWorkLog(
+	items: readonly Item[],
+	harness?: string,
+	running = false,
+): TimelineEntry[] {
 	const entries: TimelineEntry[] = [];
 	let run: ToolCall[] = [];
 
@@ -38,13 +112,22 @@ export function collapseWorkLog(items: readonly Item[]): TimelineEntry[] {
 		run = [];
 	};
 
-	for (const item of items) {
+	for (const source of items) {
+		const item = timelineItem(source, harness, running);
+		if (!item) continue;
 		if (isToolCall(item)) {
 			run.push(item);
 			continue;
 		}
+		const stop = userStopOf(item, harness);
+		if (stop) run = run.map(stoppedCall);
 		flush();
-		entries.push({ kind: "item", item });
+		if (isStopReply(item, harness)) continue;
+		entries.push(
+			stop
+				? { kind: "user_stop", item: item as UserMessage, stop }
+				: { kind: "item", item },
+		);
 	}
 	flush();
 	return entries;
@@ -52,6 +135,8 @@ export function collapseWorkLog(items: readonly Item[]): TimelineEntry[] {
 
 export type DeriveTimelineOptions = {
 	nestChildItems?: boolean;
+	/** `SessionState.harness`. A stop marker counts only in the harness that writes it. */
+	harness?: string;
 };
 
 export function deriveTimeline(
@@ -76,10 +161,15 @@ export function deriveTimeline(
 	const groups: TurnGroup[] = [];
 	for (const [turnId, items] of itemsByTurn) {
 		items.sort(byStartThenId);
+		const turn = snapshot.turns.get(turnId) ?? null;
 		groups.push({
-			turn: snapshot.turns.get(turnId) ?? null,
+			turn,
 			turnId,
-			entries: collapseWorkLog(items),
+			entries: collapseWorkLog(
+				items,
+				options?.harness,
+				turn?.status === "running",
+			),
 		});
 	}
 
@@ -89,19 +179,24 @@ export function deriveTimeline(
 		if (aStart !== bStart) return aStart - bStart;
 		return a.turnId < b.turnId ? -1 : a.turnId > b.turnId ? 1 : 0;
 	});
+	for (const [index, group] of groups.entries()) {
+		if (groups[index + 1]?.entries[0]?.kind === "user_stop") {
+			stopTrailingCalls(group.entries);
+		}
+	}
 	return groups;
 }
 
 function firstItemStart(group: TurnGroup): number {
 	const first = group.entries[0];
 	if (!first) return Number.MAX_SAFE_INTEGER;
-	return first.kind === "item"
-		? first.item.startedAtMs
-		: (first.items[0]?.startedAtMs ?? Number.MAX_SAFE_INTEGER);
+	return first.kind === "tool_run"
+		? (first.items[0]?.startedAtMs ?? Number.MAX_SAFE_INTEGER)
+		: first.item.startedAtMs;
 }
 
 export function deriveChildrenByParent(
-	snapshot: Pick<SessionSnapshot, "items">,
+	snapshot: Pick<SessionSnapshot, "items" | "session">,
 	previous?: ReadonlyMap<string, readonly Item[]>,
 ): ReadonlyMap<string, readonly Item[]> {
 	const grouped = new Map<string, Item[]>();
@@ -109,9 +204,15 @@ export function deriveChildrenByParent(
 		const parentItemId = stored.item.parentItemId;
 		if (!parentItemId || !snapshot.items.has(parentItemId)) continue;
 		if (isQueuedPrompt(stored.item) || isDiscardedPrompt(stored.item)) continue;
+		const item = timelineItem(
+			stored.item,
+			snapshot.session?.harness,
+			snapshot.session?.status === "running",
+		);
+		if (!item) continue;
 		const bucket = grouped.get(parentItemId);
-		if (bucket) bucket.push(stored.item);
-		else grouped.set(parentItemId, [stored.item]);
+		if (bucket) bucket.push(item);
+		else grouped.set(parentItemId, [item]);
 	}
 	const result = new Map<string, readonly Item[]>();
 	for (const [parentItemId, children] of grouped) {
@@ -134,12 +235,22 @@ export function derivePendingApprovals(
 ): ApprovalRequest[] {
 	const pending: ApprovalRequest[] = [];
 	for (const { item } of snapshot.items.values())
-		if (isPendingApproval(item)) pending.push(item as ApprovalRequest);
-	pending.sort(byStartThenId);
+		if (isPendingApproval(item)) pending.push(item);
+	pending.sort(
+		(a, b) =>
+			Number(isBlockingApproval(b)) - Number(isBlockingApproval(a)) ||
+			byStartThenId(a, b),
+	);
 	return pending;
 }
 
-export function isPendingApproval(item: Item): boolean {
+export function isBlockingApproval(approval: ApprovalRequest): boolean {
+	return approval.form?.nonBlocking !== true;
+}
+
+export function isPendingApproval(
+	item: Item,
+): item is ApprovalRequest & { status: "pending" } {
 	return (
 		item.kind === "approval_request" &&
 		(item as ApprovalRequest).status === "pending"

@@ -1,10 +1,8 @@
 import { mintUserJwt } from "@superset/auth/server";
 import { db, dbWs } from "@superset/db/client";
 import { members, users, v2Hosts, v2UsersHosts } from "@superset/db/schema";
-import {
-	buildHostRoutingKey,
-	parseHostRoutingKey,
-} from "@superset/shared/host-routing";
+import { HOST_ICON_NAMES } from "@superset/shared/host-appearance";
+import { parseHostRoutingKey } from "@superset/shared/host-routing";
 import { HOST_INSTALL_SOURCES } from "@superset/shared/host-version";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, count, eq } from "drizzle-orm";
@@ -17,6 +15,8 @@ import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
 import { personProcedure, userError } from "../../trpc";
 import { decideCloudWorkspaceAccess } from "./cloud-workspace-access";
+import { findHostForCloudWorkspace } from "./findHostForCloudWorkspace";
+import { withPresence } from "./host-presence";
 import { registerHost } from "./registration";
 import {
 	authorizeHostUpdate,
@@ -86,7 +86,13 @@ export const hostRouter = {
 	}),
 
 	list: personProcedure
-		.input(z.object({ organizationId: z.string().uuid() }))
+		.input(
+			z.object({
+				organizationId: z.string().uuid(),
+				// False: rows only, for clients that read presence from the relay.
+				presence: z.boolean().optional(),
+			}),
+		)
 		.query(async ({ ctx, input }) => {
 			if (!(await isMember(ctx, input.organizationId))) {
 				throw userError({
@@ -122,29 +128,27 @@ export const hostRouter = {
 					),
 				);
 
-			// A cloud workspace or an API key sends no bearer the relay accepts.
-			const bearer =
-				ctx.headers.get("authorization")?.slice("Bearer ".length) ||
-				(await mintUserJwt({
-					userId: ctx.principal.userId,
-					organizationIds: [input.organizationId],
-					scope: "automation-presence",
-					ttlSeconds: 60,
-				}));
-			const presence = await fetchRelayPresence(
-				env.RELAY_URL,
-				bearer,
-				rows.map((row) =>
-					buildHostRoutingKey(row.organizationId, row.machineId),
-				),
+			const readPresence = async (routingKeys: string[]) => {
+				// A cloud workspace or an API key sends no bearer the relay accepts.
+				const bearer =
+					ctx.headers.get("authorization")?.slice("Bearer ".length) ||
+					(await mintUserJwt({
+						userId: ctx.principal.userId,
+						organizationIds: [input.organizationId],
+						scope: "automation-presence",
+						ttlSeconds: 60,
+					}));
+				return fetchRelayPresence(env.RELAY_URL, bearer, routingKeys);
+			};
+			const hosts = await withPresence(
+				rows,
+				input.presence === false ? null : readPresence,
 			);
 
-			return rows.map((row) => ({
+			return hosts.map((row) => ({
 				id: row.machineId,
 				name: row.name,
-				online:
-					presence?.[buildHostRoutingKey(row.organizationId, row.machineId)]
-						?.online ?? false,
+				online: row.online,
 				wakeCommand: row.wakeCommand,
 				organizationId: row.organizationId,
 				version: row.version,
@@ -232,7 +236,19 @@ export const hostRouter = {
 				await emitFirstHostEvent(ctx.principal.userId);
 			}
 			nudge(input.organizationId, "hosts");
-			return host;
+			return {
+				organizationId: host.organizationId,
+				machineId: host.machineId,
+				name: host.name,
+				wakeCommand: host.wakeCommand,
+				version: host.version,
+				platform: host.platform,
+				installSource: host.installSource,
+				allowCloudWorkspaces: host.allowCloudWorkspaces,
+				createdByUserId: host.createdByUserId,
+				createdAt: host.createdAt,
+				updatedAt: host.updatedAt,
+			};
 		}),
 
 	// The host uses its own owner credential to check the relay-authenticated
@@ -283,30 +299,7 @@ export const hostRouter = {
 			decideCloudWorkspaceAccess(
 				ctx.sandboxCaller,
 				input.hostId,
-				async ({ userId, organizationId, machineId }) => {
-					const [row] = await db
-						.select({
-							role: v2UsersHosts.role,
-							allowCloudWorkspaces: v2Hosts.allowCloudWorkspaces,
-						})
-						.from(v2UsersHosts)
-						.innerJoin(
-							v2Hosts,
-							and(
-								eq(v2Hosts.organizationId, v2UsersHosts.organizationId),
-								eq(v2Hosts.machineId, v2UsersHosts.hostId),
-							),
-						)
-						.where(
-							and(
-								eq(v2UsersHosts.userId, userId),
-								eq(v2UsersHosts.organizationId, organizationId),
-								eq(v2UsersHosts.hostId, machineId),
-							),
-						)
-						.limit(1);
-					return row ?? null;
-				},
+				findHostForCloudWorkspace,
 			),
 		),
 
@@ -400,5 +393,53 @@ export const hostRouter = {
 				);
 			nudge(input.organizationId, "hosts");
 			return { allowed: input.allowed };
+		}),
+
+	setAppearance: personProcedure
+		.input(
+			z.object({
+				organizationId: z.string().uuid(),
+				machineId: z.string().min(1),
+				icon: z.enum(HOST_ICON_NAMES).nullable(),
+				color: z
+					.string()
+					.regex(/^#[0-9a-f]{6}$/i)
+					.transform((value) => value.toLowerCase())
+					.nullable(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			if (!(await isMember(ctx, input.organizationId))) {
+				throw userError({
+					code: "FORBIDDEN",
+					message: "No access to this host",
+					i18nKey: "serverError.host.noAccessToThisHost",
+				});
+			}
+			if (
+				!(await isHostOwner(
+					input.organizationId,
+					input.machineId,
+					ctx.principal.userId,
+				))
+			) {
+				throw userError({
+					code: "FORBIDDEN",
+					message: "Only the host owner can change its appearance",
+					i18nKey: "serverError.host.onlyTheHostOwnerCanChangeItsAppearance",
+				});
+			}
+
+			await db
+				.update(v2Hosts)
+				.set({ icon: input.icon, color: input.color })
+				.where(
+					and(
+						eq(v2Hosts.organizationId, input.organizationId),
+						eq(v2Hosts.machineId, input.machineId),
+					),
+				);
+			nudge(input.organizationId, "hosts");
+			return { icon: input.icon, color: input.color };
 		}),
 } satisfies TRPCRouterRecord;

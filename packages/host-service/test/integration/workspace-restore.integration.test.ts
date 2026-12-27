@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdtempSync,
+	realpathSync,
+	renameSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
@@ -56,6 +63,9 @@ describe("workspaces.restore integration", () => {
 		});
 		expect(existsSync(scenario.worktreePath)).toBe(false);
 		expect(archivedAt()).toBeTruthy();
+		const parent = join(scenario.repo.repoPath, ".worktrees");
+		if (existsSync(parent))
+			renameSync(parent, join(scenario.repo.repoPath, ".Worktrees"));
 
 		const { workspace } = await scenario.host.trpc.workspaces.restore.mutate({
 			workspaceId: scenario.featureWorkspaceId,
@@ -63,6 +73,14 @@ describe("workspaces.restore integration", () => {
 
 		expect(workspace.id).toBe(scenario.featureWorkspaceId);
 		expect(archivedAt()).toBeNull();
+		const actual = realpathSync.native(scenario.worktreePath);
+		const restored = scenario.host.db.query.workspaces
+			.findFirst({ where: eq(workspaces.id, workspace.id) })
+			.sync();
+		expect(restored?.worktreePath).toBe(actual);
+		expect(
+			await scenario.repo.git.raw(["worktree", "list", "--porcelain"]),
+		).toContain(`worktree ${actual}\n`);
 		expect(existsSync(join(scenario.worktreePath, "work.txt"))).toBe(true);
 	});
 

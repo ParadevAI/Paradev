@@ -53,7 +53,7 @@ export function PanelThread({
 			ref={ref}
 			className={cn(
 				"overflow-hidden rounded-lg border bg-popover text-popover-foreground transition-colors",
-				active && "border-primary/50",
+				active && "bg-accent/50",
 				thread.resolved && "opacity-60",
 			)}
 		>

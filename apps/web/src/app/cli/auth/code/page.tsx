@@ -48,14 +48,24 @@ export default async function CliAuthCodePage({
 				) : code && state ? (
 					<CliAuthCodeDisplay code={code} state={state} />
 				) : (
-					<p className="text-muted-foreground">
-						{i18n._(
-							msg({
-								message: "Missing authorization code. Re-run",
-							}),
-						)}{" "}
-						<code>superset auth login</code>.
-					</p>
+					<div className="space-y-1 text-muted-foreground">
+						<p>
+							{i18n._(
+								msg({
+									message: "Missing authorization code. Re-run",
+								}),
+							)}{" "}
+							<code>paradev auth login</code>.
+						</p>
+						<p className="text-sm">
+							{i18n._(
+								msg({
+									message: "On an older install, run",
+								}),
+							)}{" "}
+							<code>superset auth login</code>.
+						</p>
+					</div>
 				)}
 			</main>
 		</div>

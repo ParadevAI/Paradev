@@ -3,19 +3,13 @@ import { cloudWorkspaces, members } from "@superset/db/schema";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxApiCredential,
-} from "@superset/shared/sandbox-gate";
+} from "@superset/shared/sandbox/gate";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { env } from "../../env";
-import {
-	SandboxUnavailableError,
-	sandboxHostSecretFor,
-} from "../../lib/sandbox";
+import { sandboxHostSecretFor } from "../../lib/sandbox";
 import { canOpenWorkspace } from "../cloud-workspace/access";
-import {
-	markSandboxUnavailable,
-	wakeCloudWorkspace,
-} from "../cloud-workspace/wake";
+import { wakeCloudWorkspace } from "../cloud-workspace/wake";
 
 export interface TurnHost {
 	url: string;
@@ -64,7 +58,7 @@ export async function resolveTurnHost(turn: {
 		throw noAccess();
 	}
 
-	if (row.status === "deleted" || row.status === "failed") {
+	if (row.status === "archived" || row.status === "failed") {
 		throw new TRPCError({ code: "NOT_FOUND", message: "Workspace is gone." });
 	}
 	if (row.status === "provisioning") {
@@ -74,14 +68,9 @@ export async function resolveTurnHost(turn: {
 		});
 	}
 
-	let hostTarget: string;
-	try {
-		({ hostTarget } = await wakeCloudWorkspace(row));
-	} catch (error) {
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		throw new TRPCError({ code: "NOT_FOUND", message: "Workspace is gone." });
-	}
+	const { hostTarget } = await wakeCloudWorkspace(row, {
+		caller: "agent.turn",
+	});
 
 	return {
 		host: {

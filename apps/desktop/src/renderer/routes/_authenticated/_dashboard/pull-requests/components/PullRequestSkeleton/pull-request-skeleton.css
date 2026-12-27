@@ -1,17 +1,25 @@
-/* One highlight sweeps every placeholder together: the gradient is fixed to
- * the viewport, so the page shimmers as one surface instead of each bar
- * pulsing on its own. */
+/* The highlight is sized to its bar. A viewport-fixed highlight gives every
+ * bar a compositor layer four viewports wide, and a list of them drops paint. */
 .pr-skeleton {
 	--pr-skeleton-highlight: rgb(255 255 255 / 0.64);
-	background:
-		linear-gradient(
-			120deg,
-			transparent 40%,
-			var(--pr-skeleton-highlight),
-			transparent 60%
-		)
-		var(--muted) 0 0 / 200% 100% fixed;
-	animation: pr-skeleton 2s -1s infinite linear;
+	position: relative;
+	overflow: hidden;
+	background: var(--muted);
+	animation: none;
+}
+
+.pr-skeleton::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		120deg,
+		transparent 20%,
+		var(--pr-skeleton-highlight),
+		transparent 80%
+	);
+	transform: translateX(-100%);
+	animation: pr-skeleton 2s infinite linear;
 }
 
 .dark .pr-skeleton {
@@ -20,12 +28,12 @@
 
 @keyframes pr-skeleton {
 	to {
-		background-position: -200% 0;
+		transform: translateX(100%);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.pr-skeleton {
-		animation: none;
+	.pr-skeleton::after {
+		display: none;
 	}
 }

@@ -28,20 +28,6 @@ export interface TerminalSession {
 
 export type TerminalExitReason = "killed" | "exited" | "error";
 
-export interface TerminalDataEvent {
-	type: "data";
-	data: string;
-}
-
-export interface TerminalExitEvent {
-	type: "exit";
-	exitCode: number;
-	signal?: number;
-	reason?: TerminalExitReason;
-}
-
-export type TerminalEvent = TerminalDataEvent | TerminalExitEvent;
-
 export interface SessionResult {
 	isNew: boolean;
 	/**
@@ -107,12 +93,9 @@ export interface CreateSessionParams {
 	command?: string;
 	/** Skip cold restore detection (used when auto-resuming after cold restore) */
 	skipColdRestore?: boolean;
+	/** False keeps the output off disk, for a command that prints a secret. */
+	persistHistory?: boolean;
 	/** Allow restarting a session that was explicitly killed */
 	allowKilled?: boolean;
 	themeType?: "dark" | "light";
-}
-
-export interface InternalCreateSessionParams extends CreateSessionParams {
-	existingScrollback: string | null;
-	useFallbackShell?: boolean;
 }

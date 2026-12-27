@@ -1,0 +1,36 @@
+{
+	"name": "@superset/tools",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./operations/*": {
+			"types": "./src/operations/*.ts",
+			"default": "./src/operations/*.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
+		"test": "bun test --pass-with-no-tests"
+	},
+	"dependencies": {
+		"@superset/host-service": "workspace:*",
+		"@superset/i18n": "workspace:*",
+		"@superset/shared": "workspace:*",
+		"@superset/trpc": "workspace:*",
+		"@trpc/client": "11.16.0",
+		"@trpc/server": "11.16.0",
+		"date-fns": "4.1.0",
+		"zod": "4.6.6"
+	},
+	"devDependencies": {
+		"@superset/typescript": "workspace:*",
+		"@types/node": "24.12.0",
+		"bun-types": "1.4.3",
+		"typescript": "7.0.2"
+	}
+}

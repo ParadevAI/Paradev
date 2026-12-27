@@ -27,6 +27,7 @@ export function PluginsView() {
 	useEffect(() => {
 		void utils.plugins.list.invalidate();
 		void machineUtils.plugins.organizationVersions.invalidate();
+		void machineUtils.plugins.installedIcons.invalidate();
 	}, [utils, machineUtils]);
 
 	const {
@@ -38,7 +39,8 @@ export function PluginsView() {
 	const isConnected = (plugin: CatalogPlugin) =>
 		plugin.installed && (!plugin.connector || plugin.connections.length > 0);
 
-	const { add, uninstall, update, disable, isBusy } = usePluginMutations();
+	const { add, uninstall, update, disable, isBusy, pendingPluginNames } =
+		usePluginMutations();
 
 	const handleOpen = (plugin: CatalogPlugin) => {
 		navigate({
@@ -94,6 +96,7 @@ export function PluginsView() {
 			isInstalled={plugin.installed}
 			isConnected={isConnected(plugin)}
 			isBusy={isBusy}
+			isPending={pendingPluginNames.includes(plugin.name)}
 			onOpen={handleOpen}
 			onInstall={(target) => {
 				if (target.connector && target.connections.length === 0) {

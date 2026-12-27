@@ -1,14 +1,18 @@
 import { auth } from "@superset/auth/server";
 import { CANONICAL_URLS } from "@superset/shared/constants";
-import { buildProtectedResourceMetadata } from "@/lib/oauth-metadata";
+import { env } from "@/env";
+import {
+	buildProtectedResourceMetadata,
+	MCP_RESOURCE_PATH,
+	mcpResourceOrigin,
+} from "@/lib/oauth-metadata";
 
 export async function GET(request: Request): Promise<Response> {
-	const authServerMetadata = await auth.api.getOAuthServerConfig({
-		headers: request.headers,
-	});
+	const authServerMetadata = await auth.api.getOAuthServerConfig();
 
 	return Response.json(
 		buildProtectedResourceMetadata(request, "/", {
+			resourceUrl: `${mcpResourceOrigin(request, env.NEXT_PUBLIC_API_URL)}${MCP_RESOURCE_PATH}`,
 			authorizationServerUrl:
 				typeof authServerMetadata.issuer === "string"
 					? authServerMetadata.issuer

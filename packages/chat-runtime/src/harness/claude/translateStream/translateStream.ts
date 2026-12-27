@@ -6,13 +6,16 @@ import type {
 	ToolCall,
 	ToolCallStatus,
 	Turn,
+	TurnError,
 	Usage,
 } from "@superset/chat/protocol";
+import { isUsageLimitMessage } from "@superset/chat/protocol";
+import { classifyTurnFailure } from "../../turnFailure";
 import type { AdapterEvent } from "../../types";
 import {
+	isClaudeUsageError,
 	type RefusedWindow,
 	refusedWindow,
-	USAGE_LIMIT_TEXT,
 } from "../../usageLimit";
 import type { ToolOutcome, ToolUse } from "../mapToolUse";
 import { contentFor, locationsFor, titleFor, toolKindFor } from "../mapToolUse";
@@ -81,6 +84,7 @@ export class ClaudeTranslator {
 	private interruptReason: string | null = null;
 	private refused: RefusedWindow = null;
 	private lastModel: string | null = null;
+	private lastErrorKind: string | null = null;
 
 	constructor(private readonly options: ClaudeTranslatorOptions) {}
 
@@ -121,7 +125,20 @@ export class ClaudeTranslator {
 		}
 	}
 
-	interrupt(reason: string): AdapterEvent[] {
+	get interruptRequested(): boolean {
+		return this.interruptReason !== null;
+	}
+
+	/** The stream died while a turn ran and nobody asked it to stop. */
+	fail(message: string): AdapterEvent[] {
+		const kind = classifyTurnFailure({ message });
+		return this.interrupt(message, {
+			message,
+			kind: kind === "unknown" ? "crashed" : kind,
+		});
+	}
+
+	interrupt(reason: string, failure?: TurnError): AdapterEvent[] {
 		const events: AdapterEvent[] = [];
 		const completedAtMs = this.now();
 
@@ -149,8 +166,8 @@ export class ClaudeTranslator {
 				kind: "turn",
 				turn: {
 					id: this.turnId,
-					status: "interrupted",
-					error: { message: reason },
+					status: failure ? "failed" : "interrupted",
+					error: failure ?? { message: reason },
 					startedAtMs: this.turnStartedAtMs,
 					completedAtMs,
 				},
@@ -192,6 +209,7 @@ export class ClaudeTranslator {
 		const messageId = asString(message.id) ?? this.mintId();
 		const model = asString(message.model);
 		if (model && model !== "<synthetic>") this.lastModel = model;
+		this.lastErrorKind = asString(envelope.error) ?? null;
 		const parentItemId = this.parentItemFor(envelope);
 		const events = this.ensureTurn();
 
@@ -367,12 +385,18 @@ export class ClaudeTranslator {
 
 	private usageLimit(envelope: Json, isError: boolean): AdapterEvent | null {
 		const refused = this.refused;
+		const errorKind = this.lastErrorKind;
 		this.refused = null;
+		this.lastErrorKind = null;
 		if (!isError) return null;
-		const text = [asString(envelope.result) ?? "", ...asArray(envelope.errors)]
-			.filter((item): item is string => typeof item === "string")
-			.join("\n");
-		if (!refused && !USAGE_LIMIT_TEXT.test(text)) return null;
+		const texts = [envelope.result, ...asArray(envelope.errors)].filter(
+			(item): item is string => typeof item === "string" && item !== "",
+		);
+		const named = texts.some(
+			(text) =>
+				isClaudeUsageError({ errorKind }, text) || isUsageLimitMessage(text),
+		);
+		if (!refused && !named) return null;
 		return {
 			kind: "session",
 			session: {

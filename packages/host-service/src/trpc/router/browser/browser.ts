@@ -82,18 +82,6 @@ export const browserRouter = router({
 			requireBridge(ctx).navigate(input.workspaceId, input.paneId, input.url),
 		),
 
-	reload: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				paneId: z.string(),
-				hard: z.boolean().default(false),
-			}),
-		)
-		.mutation(({ ctx, input }) =>
-			requireBridge(ctx).reload(input.workspaceId, input.paneId, input.hard),
-		),
-
 	screenshot: protectedProcedure
 		.input(z.object({ workspaceId: z.string(), paneId: z.string() }))
 		.mutation(({ ctx, input }) =>

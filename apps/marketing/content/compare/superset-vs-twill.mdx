@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Twill (2026): Any-Agent Workspace vs Local-to-Cloud Agent Handoff"
-description: "Compare Paradev and Twill for running Claude Code, Codex, and other coding agents on your Mac and in the cloud: agent choice, handoff, team intake, review, hosting, and pricing."
+description: "Paradev vs Twill for running Claude Code and Codex on your Mac and in the cloud: agent choice, handoff, team intake, and pricing."
 date: 2026-11-05
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -32,7 +32,7 @@ This comparison is published by Paradev. Twill details were checked against [twi
 | Local to cloud | Run the same agents on any host or cloud workspace; continue a session with another agent | Handoff: the local agent pushes and briefs a cloud agent; Continue locally brings the result back |
 | Team intake | Automations with GitHub, Slack, Linear, and more; Tasks synced with Linear and GitHub Issues; Slack bot | `@twill` in GitHub, Slack, and Notion; label or assign in Linear; comment in Asana |
 | Review | Changes pane (diff, edit, commit, push, open PR); Pull Requests view with CI checks and line comments you send to an agent | Changes view in Desktop; cloud work arrives as pull requests |
-| Phone | Native iPhone and iPad app (iOS or iPadOS 26+, paid plan) | Mobile web at twill.ai/m |
+| Phone | Native iPhone, iPad, and Android app (paid plan; iOS or iPadOS 26+ on iPhone and iPad) | Mobile web at twill.ai/m |
 | Desktop platforms | macOS; experimental Linux; Windows not available yet | macOS; experimental Windows and Linux |
 | Pricing | Free; Pro {{price:pro}}/user/month ({{price:pro:yearly}} yearly); Team {{price:team}}; Ultra {{price:ultra}}; Enterprise custom | Local use free on every plan; cloud per workspace: Free $0, Pro $50/month, Max $200/month; Enterprise custom |
 | License | Open source, MIT | No open-source license published for the app |
@@ -57,13 +57,13 @@ Paradev runs any CLI agent in a real terminal. Presets cover Claude Code, Codex,
 
 Twill's handoff is a strong feature. Choose **Handoff** in a local task. The local agent commits, pushes, and writes a brief for a linked cloud task. **Continue locally** brings pushed branches and PR state back into a local chat. Twill states the limits: running processes, local databases, and native logins do not move, and unpushed cloud changes do not come back.
 
-Paradev does not move one live chat from your laptop into the cloud. Instead, the same workspace model runs everywhere. Remote Access (paid plan) adds any macOS or Linux machine as a host through the Paradev Relay. [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) (paid plan) runs the Paradev host on an x64 or arm64 Linux server in your own cloud account. Repos and agent sign-ins stay on that server, and it needs no inbound ports. [Cloud workspaces](/cloud), included with Team and Ultra, start from an environment with 1 to 20 GitHub repos, variables, secrets, and a region. You pick a machine size and can save a set-up workspace as an environment snapshot.
+Paradev does not move one live chat from your laptop into the cloud. Instead, the same workspace model runs everywhere. Remote Access (paid plan) adds any macOS or Linux machine as a host through the Paradev Relay. [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) (paid plan) runs the Paradev host on an x64 or arm64 Linux server in your own cloud account. Repos and agent sign-ins stay on that server, and it needs no inbound ports. [Cloud workspaces](/cloud), included with every paid plan, start from an environment with 1 to 20 GitHub repos, variables, secrets, and a region. You pick a machine size and can save a set-up workspace as an environment snapshot.
 
 ### Team intake and automation
 
 Both tools turn team requests into agent work. Twill starts cloud tasks from a `@twill` mention in GitHub, Slack, or Notion, a label or assignment in Linear, or a comment in Asana. Questions and results return to the same thread, and code changes arrive as pull requests. Sentry, Datadog, Google Cloud, and AWS give read-only context. Automations on Twill's paid cloud plans run on a cron schedule, with a template gallery.
 
-Paradev automations run on schedules or on event triggers from GitHub, Slack, Linear, and more, with a run history. Tasks sync with Linear and GitHub Issues, and a Slack bot starts work from a mention. The `superset` CLI, a TypeScript SDK (MIT), and an MCP server let you script workspaces and agents. Plugins give agents a skill set on every machine.
+Paradev automations run on schedules or on event triggers from GitHub, Slack, Linear, and more, with a run history. Tasks sync with Linear and GitHub Issues, and a Slack bot starts work from a mention. The `paradev` CLI, a TypeScript SDK (MIT), and an MCP server let you script workspaces and agents. Plugins give agents a skill set on every machine.
 
 ### Reviewing the work
 
@@ -81,7 +81,7 @@ Both let you run agents on your own computer with your own agent subscription. T
 | Paid | Pro {{price:pro}} per user/month, or {{price:pro:yearly}} yearly. Team {{price:team}}. Ultra {{price:ultra}} | Per cloud workspace: Pro $50/month with 50 credits, Max $200/month with 200 credits and your own keys. Unlimited users on every plan |
 | Large teams | Enterprise: custom, with SAML SSO, SCIM, audit logs, and SOC 2 Type II | Enterprise: private VPC deployment, your own keys, codebase audit |
 
-In Twill, one credit is $1 of AI compute at provider cost. Sandbox compute is included, and Pro and Max can opt into overage. Twill also offers free Pro-level use for open-source maintainers. Paradev Pro adds remote hosts, automations, and the iPhone and iPad app, and Team and Ultra add cloud workspaces. Check [Paradev pricing](/pricing) and [Twill pricing](https://docs.twill.ai/pricing) for current terms.
+In Twill, one credit is $1 of AI compute at provider cost. Sandbox compute is included, and Pro and Max can opt into overage. Twill also offers free Pro-level use for open-source maintainers. Paradev Pro adds remote hosts, cloud workspaces, automations, and the iPhone, iPad, and Android app. Check [Paradev pricing](/pricing) and [Twill pricing](https://docs.twill.ai/pricing) for current terms.
 
 ## Which Should You Choose?
 
@@ -99,7 +99,7 @@ In Twill, one credit is $1 of AI compute at provider cost. Sandbox compute is in
 - Want terminals first, with a chat interface when you want a transcript.
 - Review in one app: diff, commit, push, PR, CI checks, and line comments you send to an agent.
 - Want agents on your own Linux server in your own cloud account on a paid plan, not only on Enterprise.
-- Want a native iPhone and iPad app, or an open-source tool under the MIT License.
+- Want a native iPhone, iPad, and Android app, or an open-source tool under the MIT License.
 
 ## Verdict
 

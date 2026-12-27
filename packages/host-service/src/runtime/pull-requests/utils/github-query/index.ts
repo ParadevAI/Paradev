@@ -1,15 +1,22 @@
 export {
+	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+	type BatchedPullRequest,
+	fetchBatchedPullRequests,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
 	fetchPullRequestByHeadFromGh,
+	fetchPullRequestByNumber,
+	fetchPullRequestByNumberFromGh,
 	fetchPullRequestChecks,
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueState,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
+	queryGitHubFromGh,
 } from "./github-query";
 export type {
 	GitHubCheckContextNode,

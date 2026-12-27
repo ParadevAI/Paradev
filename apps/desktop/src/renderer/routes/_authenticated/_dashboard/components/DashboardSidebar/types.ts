@@ -1,3 +1,4 @@
+import type { HostIconName } from "@superset/shared/host-appearance";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
 export type DashboardSidebarWorkspaceHostType =
@@ -29,6 +30,12 @@ export interface DashboardSidebarWorkspacePullRequest {
 	checks: DashboardSidebarWorkspacePullRequestCheck[];
 }
 
+export interface DashboardSidebarWorkspaceCreator {
+	userId: string;
+	name: string;
+	image: string | null;
+}
+
 export interface DashboardSidebarWorkspace {
 	id: string;
 	/** Null for project-less "session" workspaces. */
@@ -37,6 +44,11 @@ export interface DashboardSidebarWorkspace {
 	hostType: DashboardSidebarWorkspaceHostType;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: {
+		hostName: string;
+		icon: HostIconName | null;
+		color: string | null;
+	};
 	accentColor: string | null;
 	name: string;
 	branch: string;
@@ -59,8 +71,9 @@ export interface DashboardSidebarWorkspace {
 	pendingTransaction: WorkspaceTransactionSnapshot | null;
 	/** Whether the signed-in user created it; null when the host doesn't say. */
 	isMine: boolean | null;
-	/** A cloud sandbox still being made, or one that failed; null otherwise. */
-	sandboxStatus: "provisioning" | "failed" | null;
+	creator: DashboardSidebarWorkspaceCreator | null;
+	/** A cloud sandbox still being made, failed, or asleep; null otherwise. */
+	sandboxStatus: "provisioning" | "failed" | "asleep" | null;
 }
 
 /**
@@ -125,6 +138,8 @@ export interface DashboardSidebarProject {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	/** The user-made sidebar section holding the project; null for the default list. */
+	groupId: string | null;
 	children: DashboardSidebarProjectChild[];
 	/**
 	 * A `cloud-repo` project stands in for a GitHub repo that no host has a

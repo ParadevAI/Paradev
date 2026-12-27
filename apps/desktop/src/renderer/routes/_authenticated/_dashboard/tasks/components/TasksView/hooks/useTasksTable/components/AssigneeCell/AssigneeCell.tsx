@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar } from "@superset/ui/atoms/Avatar";
 import {
 	DropdownMenu,
@@ -13,13 +13,15 @@ import { HiOutlineUserCircle } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { AssigneeMenuItems } from "../../../../components/shared/AssigneeMenuItems";
+import type { TasksTableFeatures } from "../../tasksTableFeatures";
 import type { TaskWithStatus } from "../../useTasksTable";
 
 interface AssigneeCellProps {
-	info: CellContext<TaskWithStatus, string | null>;
+	info: CellContext<TasksTableFeatures, TaskWithStatus, string | null>;
 }
 
 export function AssigneeCell({ info }: AssigneeCellProps) {
+	const { t } = useLingui();
 	const { tasks: taskActions } = useOptimisticActions();
 	const [open, setOpen] = useState(false);
 
@@ -51,6 +53,7 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
+					aria-label={task.assignee?.name ?? t({ message: "No assignee" })}
 					className="cursor-pointer"
 					onClick={(e) => e.stopPropagation()}
 				>

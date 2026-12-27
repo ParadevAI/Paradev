@@ -500,9 +500,6 @@ async function buildTaskListFilters(
 		creatorId: input?.creatorMe ? userId : undefined,
 		search: input?.search ?? undefined,
 		labels: input?.labels ?? undefined,
-		externalProjectId: input?.externalProjectId ?? undefined,
-		externalProjectName: input?.externalProjectName ?? undefined,
-		externalCycleId: input?.externalCycleId ?? undefined,
 		dueDateFrom: dueDateRange.from,
 		dueDateTo: dueDateRange.to,
 	});
@@ -698,18 +695,6 @@ export const taskRouter = {
 					: null;
 
 			return { items, nextCursor };
-		}),
-
-	byOrganization: personProcedure
-		.input(z.string().uuid())
-		.query(async ({ ctx, input }) => {
-			await verifyOrgMembership(ctx.session.user.id, input);
-
-			return db
-				.select(taskColumns)
-				.from(tasks)
-				.where(and(eq(tasks.organizationId, input), isNull(tasks.deletedAt)))
-				.orderBy(desc(tasks.createdAt));
 		}),
 
 	byId: personProcedure

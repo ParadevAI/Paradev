@@ -49,3 +49,25 @@ describe("runTolerant", () => {
 		).rejects.toThrow();
 	});
 });
+
+describe("runTolerant with complete snapshots", () => {
+	const snapshotOptions = { ...options, allowPartialOutput: false };
+
+	it("accepts the empty no-matches exit", async () => {
+		await expect(
+			runTolerant(process.execPath, ["-e", "process.exit(1)"], snapshotOptions),
+		).resolves.toBe("");
+	});
+
+	it("rejects failed snapshots", async () => {
+		for (const script of [
+			"process.exit(2)",
+			"console.error('inspection failed'); process.exit(1)",
+			"console.log('partial rows'); process.exit(1)",
+		]) {
+			await expect(
+				runTolerant(process.execPath, ["-e", script], snapshotOptions),
+			).rejects.toThrow();
+		}
+	});
+});

@@ -14,12 +14,13 @@
  * - meta.json has endedAt → clean shutdown → no restore needed
  */
 
+import { once } from "node:events";
 import { createWriteStream, promises as fs, type WriteStream } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 
 const MAX_HISTORY_BYTES = 5 * 1024 * 1024; // 5MB per session
-const MAX_PENDING_WRITE_BYTES = 256 * 1024; // cap in-memory backlog when disk is slow
+export const MAX_PENDING_WRITE_BYTES = 256 * 1024; // cap in-memory backlog when disk is slow
 const DRAIN_TIMEOUT_MS = 1000;
 const HISTORY_DIR_MODE = 0o700;
 const HISTORY_FILE_MODE = 0o600;
@@ -50,7 +51,7 @@ export function truncateUtf8ToLastBytes(
 // Types
 // =============================================================================
 
-export interface SessionMetadata {
+interface SessionMetadata {
 	cwd: string;
 	cols: number;
 	rows: number;
@@ -336,31 +337,17 @@ export class HistoryWriter {
 		}
 		this.closed = true;
 
-		// Best-effort: flush any pending backlog before closing.
 		while (
-			!this.streamErrored &&
 			this.stream &&
+			this.isBackpressured &&
 			this.pendingWrites.length > 0
 		) {
-			this.flushPendingWrites();
-			if (this.isBackpressured) {
-				const stream = this.stream;
-				if (!stream) break;
-
-				const drained = await Promise.race([
-					new Promise<boolean>((resolve) =>
-						stream.once("drain", () => resolve(true)),
-					),
-					new Promise<boolean>((resolve) =>
-						setTimeout(() => resolve(false), DRAIN_TIMEOUT_MS),
-					),
-				]);
-
-				if (!drained) {
-					break;
-				}
-
-				this.isBackpressured = false;
+			try {
+				await once(this.stream, "drain", {
+					signal: AbortSignal.timeout(DRAIN_TIMEOUT_MS),
+				});
+			} catch {
+				break;
 			}
 		}
 		this.pendingWrites = [];

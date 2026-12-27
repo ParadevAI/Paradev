@@ -99,7 +99,7 @@ describe("buildWatchPrompt", () => {
 			pageId: PAGE_ID,
 			threads: [thread()],
 		});
-		expect(prompt).toContain(`superset pages publish <file> --page ${PAGE_ID}`);
+		expect(prompt).toContain(`paradev pages publish <file> --page ${PAGE_ID}`);
 		expect(prompt).toContain("creates a second page");
 	});
 	// `--threadId` parses as nothing: reply exits silently having posted no

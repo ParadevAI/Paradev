@@ -13,7 +13,7 @@ export function UsageModelTable({ history }: { history: UsageHistory }) {
 	if (rows.length === 0) return null;
 
 	return (
-		<table className="w-full text-[11px]">
+		<table className="w-full whitespace-nowrap text-[11px]">
 			<thead>
 				<tr className="border-b text-left text-muted-foreground">
 					<th className="py-1 pr-2 font-medium">
@@ -42,14 +42,18 @@ export function UsageModelTable({ history }: { history: UsageHistory }) {
 							})
 						}
 					>
-						<td className="flex items-center gap-1.5 py-1 pr-2">
-							<span
-								className="size-1.5 shrink-0 rounded-[2px]"
-								style={{
-									background: AGENT_CHART_CONFIG[row.agent]?.color,
-								}}
-							/>
-							<span className="truncate">{row.model}</span>
+						<td className="w-full max-w-0 py-1 pr-2">
+							<div className="flex items-center gap-1.5">
+								<span
+									className="size-1.5 shrink-0 rounded-[2px]"
+									style={{
+										background: AGENT_CHART_CONFIG[row.agent]?.color,
+									}}
+								/>
+								<span className="truncate" title={row.model}>
+									{row.model}
+								</span>
+							</div>
 						</td>
 						<td className="py-1 pr-2 text-right tabular-nums">
 							{row.approximate ? "~" : ""}

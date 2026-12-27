@@ -269,7 +269,7 @@ describe("JwtApiAuthProvider with config-backed host auth", () => {
 		try {
 			authProvider.invalidateCache();
 			await expect(authProvider.getHeaders()).rejects.toThrow(
-				/superset auth login/,
+				/paradev auth login/,
 			);
 			expect(fetchMock).not.toHaveBeenCalled();
 		} finally {
@@ -309,7 +309,7 @@ describe("JwtApiAuthProvider with config-backed host auth", () => {
 			}
 
 			const message = thrown instanceof Error ? thrown.message : String(thrown);
-			expect(message).toContain("superset auth login");
+			expect(message).toContain("paradev auth login");
 			expect(message).not.toContain("access-secret");
 			expect(message).not.toContain("refresh-secret");
 			expect(message).not.toContain("session-secret");

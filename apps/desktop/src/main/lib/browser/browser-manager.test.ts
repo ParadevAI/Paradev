@@ -10,7 +10,7 @@ import {
 } from "bun:test";
 import { webContents } from "electron";
 import { PROTOCOL_SCHEME } from "shared/constants";
-import { browserManager } from "./browser-manager";
+import { browserManager, guestUrlOrBlank } from "./browser-manager";
 
 const wcById = new Map<number, FakeWebContents>();
 
@@ -122,6 +122,15 @@ afterEach(() => {
 		browserManager.unregister(paneId);
 	}
 	wcById.clear();
+});
+
+describe("guestUrlOrBlank", () => {
+	test("a restored pane URL with a scheme a page may not load opens blank", () => {
+		expect(guestUrlOrBlank("file:///etc/hosts")).toBe("about:blank");
+		expect(guestUrlOrBlank("https://example.com/")).toBe(
+			"https://example.com/",
+		);
+	});
 });
 
 describe("agent wake throttling", () => {
@@ -483,6 +492,7 @@ describe("CDP session on a crashed guest renderer", () => {
 		liveSession.detach();
 
 		expect(crashedSend.mock.calls.map((call) => call[0])).toEqual([
+			"Emulation.setFocusEmulationEnabled",
 			"Page.navigate",
 		]);
 		expect(liveSend).toHaveBeenCalledWith(
@@ -650,6 +660,30 @@ describe("window.open handling", () => {
 		expect(emitted).toEqual([]);
 	});
 
+	test("an opened popup is announced, so extensions can hold it as a tab", () => {
+		const wc = register("pane-popup-tab");
+		const announced: unknown[] = [];
+		const listener = ({ window }: { window: unknown }) =>
+			announced.push(window);
+		browserManager.on("popup-created", listener);
+		try {
+			const popup = { webContents: makeWc().wc, on: () => {} };
+			const nested = { webContents: makeWc().wc, on: () => {} };
+			for (const created of wc.listeners.get("did-create-window") ?? [])
+				created(popup);
+			// Google opens a consent window from inside the sign-in popup; it is
+			// a tab of its own too.
+			for (const created of popup.webContents.listeners.get(
+				"did-create-window",
+			) ?? [])
+				created(nested);
+
+			expect(announced).toEqual([popup, nested]);
+		} finally {
+			browserManager.off("popup-created", listener);
+		}
+	});
+
 	test("a disallowed scheme is denied outright, popup or not", () => {
 		const wc = register("pane-scheme");
 		const emitted: string[] = [];
@@ -696,6 +730,14 @@ describe("deep links from guest pages", () => {
 		const { urls, stop } = collectDeepLinks();
 		expect(navigate(wc, "superset://pages/my-page")).toBe(true);
 		expect(urls).toEqual(["superset://pages/my-page"]);
+		stop();
+	});
+
+	test("a paradev:// link click is handed to the app", () => {
+		const wc = register("pane-deep-link-paradev");
+		const { urls, stop } = collectDeepLinks();
+		expect(navigate(wc, "paradev://pages/my-page")).toBe(true);
+		expect(urls).toEqual(["paradev://pages/my-page"]);
 		stop();
 	});
 
@@ -804,6 +846,7 @@ describe("CDP session and browser extensions", () => {
 		session.detach();
 
 		expect(sendCommand.mock.calls.map((call) => call.slice(0, 2))).toEqual([
+			["Emulation.setFocusEmulationEnabled", { enabled: true }],
 			["Runtime.evaluate", { expression: "1", contextId: 1 }],
 		]);
 		expect(

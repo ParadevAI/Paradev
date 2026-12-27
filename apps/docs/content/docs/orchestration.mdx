@@ -1,13 +1,13 @@
 ---
 title: Agent Orchestration
-description: Turn the agent you're already talking to into a coordinator of other agents
+description: Turn the agent you're already talking to into a coordinator of other agents. Fan out work across workspaces with the paradev:orchestrate skill.
 ---
 
 <Callout type="info" title="Use when">
 	the fan-out is mechanical: many similar slices, clear acceptance criteria, and results a coordinator can verify against tests. For work you want to review step by step, use the [parallel workstreams recipe](/recipes/parallel-workstreams).
 </Callout>
 
-The `superset:orchestrate` skill lets one agent coordinate workers in separate workspaces through the Paradev CLI.
+The `paradev:orchestrate` skill lets one agent coordinate workers in separate workspaces through the Paradev CLI.
 
 ![Agents working in parallel workspaces](/images/agents-race.png)
 
@@ -27,10 +27,10 @@ The desktop app includes this skill. For standalone agents, see [Skills installa
 
 The coordinator uses the [Paradev CLI](/cli/getting-started):
 
-- `superset workspaces create` for a separate branch per worker
-- `superset agents create` to launch a worker with a bounded prompt
-- `superset terminals read` / `send` to monitor progress and deliver follow-ups or dependency results
+- `paradev workspaces create` for a separate branch per worker
+- `paradev agents create` to launch a worker with a bounded prompt
+- `paradev terminals read` / `send` to monitor progress and deliver follow-ups or dependency results
 
 Workers finish by reporting a structured completion or blocked message, which the coordinator verifies before integrating. You review the results the same way as always: one branch and PR per worker.
 
-Related: [Automations](/automations) for runs on a schedule or an event, and the [MCP server](/mcp-server) for agents that drive Paradev over MCP instead of the CLI.
+Related: [Drive Paradev from Your Agent](/recipes/agent-driven-superset) and [Command Your Fleet from the CLI](/recipes/command-your-fleet) for worked examples, [Automations](/automations) for runs on a schedule or an event, and the [MCP server](/mcp-server) for agents that drive Paradev over MCP instead of the CLI.

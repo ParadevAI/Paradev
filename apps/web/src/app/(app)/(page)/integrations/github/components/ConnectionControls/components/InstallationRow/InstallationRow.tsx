@@ -54,11 +54,18 @@ export function InstallationRow({
 	const accountLogin = installation.accountLogin;
 
 	return (
-		<div className="flex items-center justify-between rounded-lg border p-3">
-			<div className="flex items-center gap-3">
-				<FaGithub className="size-5" />
-				<div>
-					<p className="font-medium">{accountLogin}</p>
+		<div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+			<div className="flex min-w-0 items-center gap-3">
+				<FaGithub className="size-5 shrink-0" />
+				<div className="min-w-0">
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<p className="min-w-0 break-words font-medium">{accountLogin}</p>
+						{installation.suspended && (
+							<Badge variant="destructive">
+								<Trans>Suspended</Trans>
+							</Badge>
+						)}
+					</div>
 					<p className="text-sm text-muted-foreground">
 						{installation.accountType === "User" ? (
 							<Trans>Personal account</Trans>
@@ -67,17 +74,13 @@ export function InstallationRow({
 						)}
 					</p>
 				</div>
-				{installation.suspended && (
-					<Badge variant="destructive">
-						<Trans>Suspended</Trans>
-					</Badge>
-				)}
 			</div>
 			<AlertDialog>
 				<AlertDialogTrigger asChild>
 					<Button
 						variant="outline"
 						size="sm"
+						className="shrink-0"
 						disabled={disconnectMutation.isPending}
 					>
 						<Unplug className="mr-2 size-4" />

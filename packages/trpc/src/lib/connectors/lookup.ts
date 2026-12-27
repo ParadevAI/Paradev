@@ -1,10 +1,14 @@
 import { db } from "@superset/db/client";
 import { connections, type SelectConnection } from "@superset/db/schema";
-import { and, asc, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, notInArray, type SQL } from "drizzle-orm";
 import { decryptSecret } from "../../router/plugins/crypto";
 import { ensureFreshConnection } from "./refresh";
 
-export type ConnectionLookupOptions = { includeDisconnected?: boolean };
+export type ConnectionLookupOptions = {
+	includeDisconnected?: boolean;
+	/** Only this one, for a person with several accounts of a connector. */
+	connectionId?: string;
+};
 
 const NEWEST_FIRST = [desc(connections.updatedAt), desc(connections.id)];
 
@@ -47,6 +51,7 @@ function live(
 ): SQL | undefined {
 	return and(
 		...clauses,
+		...(options.connectionId ? [eq(connections.id, options.connectionId)] : []),
 		...(options.includeDisconnected
 			? []
 			: [isNull(connections.disconnectedAt)]),
@@ -157,6 +162,29 @@ export async function connectorConnections(
 		.from(connections)
 		.where(live(options, [eq(connections.connector, connector)]))
 		.orderBy(asc(connections.id));
+}
+
+/**
+ * Whether another live connection holds the same upstream grant as this one.
+ * Revoking the grant upstream would also cut that connection off.
+ */
+export async function grantSharedWithAnotherConnection(
+	connection: Pick<SelectConnection, "id" | "connector" | "externalUserId">,
+	alsoLeaving: readonly string[] = [],
+): Promise<boolean> {
+	if (!connection.externalUserId) return false;
+	const [row] = await db
+		.select({ id: connections.id })
+		.from(connections)
+		.where(
+			live({}, [
+				eq(connections.connector, connection.connector),
+				eq(connections.externalUserId, connection.externalUserId),
+				notInArray(connections.id, [connection.id, ...alsoLeaving]),
+			]),
+		)
+		.limit(1);
+	return row !== undefined;
 }
 
 export async function connectionById(

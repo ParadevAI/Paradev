@@ -1,10 +1,13 @@
+import { AutumnError } from "autumn-js";
 import { autumnClient, autumnRest } from "../../../autumn";
+import { isAwsMarketplaceOrganization } from "../aws-marketplace/organization";
 import { LEGACY_CLIENT_PLAN_IDS } from "../legacy/plan-ids";
 import { alertBilling } from "./alert";
 import { seatLicenseFor } from "./catalog";
 import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import { SEATS_FEATURE_ID } from "./features";
+import { invalidateOrganizationBilling } from "./plan-state";
 import { licenseSeatAction, seatRenewal, withRetry } from "./seat-policy";
 
 /** The seat quantity and interval to send when buying a plan. */
@@ -121,15 +124,24 @@ export async function setAutumnSeats(
 	members: number,
 ): Promise<boolean> {
 	const label = `${organizationId} (${members} seats)`;
-	let customer: Awaited<ReturnType<typeof getAutumnCustomer>>;
+	let customer: Awaited<ReturnType<typeof getAutumnCustomer>> | null;
 	try {
-		customer = await withRetry(() => getAutumnCustomer(organizationId));
+		customer = await withRetry(() =>
+			getAutumnCustomer(organizationId).catch((error: unknown) => {
+				if (error instanceof AutumnError && error.statusCode === 404) {
+					return null;
+				}
+				throw error;
+			}),
+		);
 	} catch (error) {
 		await alertBilling(`Seat sync for ${label} could not read Autumn`, error);
 		return true;
 	}
+	if (!customer) return false;
 	const planId = paidPlanIdFromFlags(customer.flags);
 	if (!planId) return false;
+	if (await isAwsMarketplaceOrganization(organizationId)) return true;
 	try {
 		const license = await seatLicenseFor(planId);
 		if (license) {
@@ -148,6 +160,7 @@ export async function setAutumnSeats(
 				syncFeatureSeats(organizationId, planId, members, customer),
 			);
 		}
+		await invalidateOrganizationBilling(organizationId);
 	} catch (error) {
 		await alertBilling(`Seats for ${label} were not set in Autumn`, error);
 	}

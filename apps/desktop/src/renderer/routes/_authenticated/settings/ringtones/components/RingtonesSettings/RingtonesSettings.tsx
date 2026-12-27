@@ -1,15 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import { Label } from "@superset/ui/label";
 import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
+import { NotificationPermissionRow } from "renderer/routes/_authenticated/settings/components/NotificationPermissionRow";
 import {
 	AVAILABLE_RINGTONES,
 	type Ringtone,
@@ -23,7 +22,6 @@ import {
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
-import { ChannelNotificationSettings } from "./components/ChannelNotificationSettings";
 import { VolumeDropdown } from "./components/VolumeDropdown";
 
 function formatDuration(seconds: number): string {
@@ -61,6 +59,7 @@ function RingtoneRow({
 			}}
 			className={cn(
 				"flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+				"first:rounded-t-[calc(var(--radius)-1px)] last:rounded-b-[calc(var(--radius)-1px)]",
 				isSelected ? "bg-accent/40" : "hover:bg-muted/50",
 			)}
 		>
@@ -127,8 +126,6 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 		visibleItems,
 	);
 
-	const channelsEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const selectedRingtoneId = useSelectedRingtoneId();
 	const setRingtone = useSetRingtone();
 	const [playingId, setPlayingId] = useState<string | null>(null);
@@ -141,8 +138,20 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 		electronTrpc.settings.getNotificationSoundsMuted.useQuery();
 	const { data: volumeData } =
 		electronTrpc.settings.getNotificationVolume.useQuery();
+	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
+	const { data: authorization } =
+		electronTrpc.permissions.getNotificationAuthorization.useQuery(undefined, {
+			refetchInterval: 2000,
+		});
+	// Once macOS allows the notifications, it plays the ringtone at the alert volume.
+	const systemPlaysSound =
+		platform === "darwin" && authorization === "authorized";
+	const hasVolumeControl =
+		platform !== undefined &&
+		(platform !== "darwin" ||
+			(authorization !== undefined && !systemPlaysSound));
 	const isMuted = isMutedData ?? false;
-	const volume = volumeData ?? 100;
+	const volume = systemPlaysSound ? 100 : (volumeData ?? 100);
 	const customRingtone: Ringtone | null = customRingtoneData
 		? {
 				...customRingtoneData,
@@ -297,14 +306,18 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 					</div>
 				)}
 
+				{showNotification && !isMuted && (
+					<NotificationPermissionRow hideWhenGranted />
+				)}
+
 				{/* Volume Dropdown */}
-				{showNotification && !isMuted && <VolumeDropdown />}
+				{showNotification && !isMuted && hasVolumeControl && <VolumeDropdown />}
 
 				{/* Ringtone Section */}
 				{showNotification && !isMuted && (
 					<div>
-						<div className="mb-3 flex items-start justify-between gap-2">
-							<div>
+						<div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+							<div className="min-w-0 flex-1 basis-48">
 								<h3 className="text-sm font-medium mb-1">
 									<HighlightText
 										text={t({
@@ -353,8 +366,6 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 						</div>
 					</div>
 				)}
-
-				{channelsEnabled && !searchQuery && <ChannelNotificationSettings />}
 			</div>
 		</div>
 	);

@@ -73,7 +73,7 @@ export function useRealtimeNudges(): void {
 				invalidate(queryClient, organizationId, message.kinds);
 				emitRealtimeNudge(message);
 			},
-			onReopen: () => invalidate(queryClient, organizationId, ALL_KINDS),
+			onOpen: () => invalidate(queryClient, organizationId, ALL_KINDS),
 		});
 	}, [organizationId, queryClient]);
 }

@@ -1,6 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import { pluginToolCallObserver } from "@superset/trpc/plugin-activation";
 import {
 	AmbiguousPluginError,
 	buildPluginServer,
@@ -57,7 +58,15 @@ async function openSession(
 	const target = await resolveTarget({ userId, organizationId, plugin });
 	if (target.kind === "needs-auth") return null;
 
-	const server = await buildPluginServer(target);
+	const server = await buildPluginServer(target, {
+		observe: pluginToolCallObserver({
+			userId,
+			organizationId,
+			plugin: target.plugin,
+			marketplace: target.marketplace,
+			caller: "slack",
+		}),
+	});
 	const [clientTransport, serverTransport] =
 		InMemoryTransport.createLinkedPair();
 	const client = new Client({ name: "slack-agent", version: "1.0.0" });

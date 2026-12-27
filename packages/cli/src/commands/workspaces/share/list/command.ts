@@ -1,5 +1,10 @@
 import { positional } from "@superset/cli-framework";
+import { workspacesShareList } from "@superset/tools/operations/workspaces/share-list";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 import { cloudWorkspaceId } from "../../cloudWorkspaceId";
 
 export default command({
@@ -11,22 +16,10 @@ export default command({
 		),
 	],
 	run: async ({ ctx, args }) => {
-		const id = cloudWorkspaceId(args.id as string | undefined);
-		const sharing = await ctx.api.cloudWorkspace.sharing.get.query({ id });
-		return {
-			data: sharing,
-			message: [
-				`Owner:      ${sharing.owner?.email ?? sharing.owner?.name ?? "—"}`,
-				`Visibility: ${sharing.visibility}`,
-				`Shared with: ${sharing.grantees.length ? "" : sharing.visibility === "org" ? "no one by name (the whole organization can see it)" : "nobody"}`,
-				...sharing.grantees.map((grantee) =>
-					grantee.kind === "user"
-						? `  user ${grantee.email} (${grantee.userId})`
-						: grantee.kind === "team"
-							? `  team ${grantee.name} (${grantee.teamId})`
-							: `  invitation ${grantee.email}`,
-				),
-			].join("\n"),
-		};
+		return runOperation(
+			workspacesShareList,
+			{ id: cloudWorkspaceId(args.id as string | undefined) },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 	},
 });

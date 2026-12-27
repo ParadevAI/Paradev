@@ -133,10 +133,20 @@ mock.module("electron", () => ({
 			loadURL: mock(),
 			on: mock(),
 		})),
-		{ getFocusedWindow: mock(() => null), getAllWindows: mock(() => []) },
+		{
+			getFocusedWindow: mock(() => null),
+			getAllWindows: mock(() => []),
+			fromWebContents: mock(() => null),
+		},
 	),
 	WebContentsView: mock(() => ({
+		setBounds: mock(),
+		setVisible: mock(),
 		webContents: {
+			id: 1,
+			isDestroyed: mock(() => false),
+			setVisualZoomLevelLimits: mock(() => Promise.resolve()),
+			on: mock(),
 			send: mock(),
 			once: mock(),
 			loadURL: mock(() => Promise.resolve()),
@@ -263,6 +273,7 @@ const localDbMock = () => ({
 	organizationMembers: mockTable("organization_members"),
 	tasks: mockTable("tasks"),
 	workspaceSections: mockTable("workspace_sections"),
+	screenshots: mockTable("screenshots"),
 	agentPresetOverrideSchema,
 	agentPresetOverrideEnvelopeSchema,
 	agentCustomDefinitionSchema,
@@ -369,7 +380,13 @@ mock.module("@lingui/react/macro", () => ({
 	SelectOrdinal: ({ value, ...branches }: { value: number }) =>
 		pickPluralBranch(value, branches),
 	useLingui: () => ({
-		t: (descriptor: MessageDescriptor) => renderMessage(descriptor),
+		t: (
+			descriptor: MessageDescriptor | TemplateStringsArray,
+			...values: unknown[]
+		) =>
+			Array.isArray(descriptor)
+				? String.raw({ raw: descriptor }, ...values)
+				: renderMessage(descriptor as MessageDescriptor),
 		i18n: { _: (descriptor: MessageDescriptor) => renderMessage(descriptor) },
 	}),
 }));

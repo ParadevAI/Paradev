@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
 	DestroyWorkspacePreview,
@@ -9,7 +10,7 @@ import {
 	type DestroyWorkspaceError,
 	useDestroyWorkspace,
 } from "renderer/hooks/host-service/useDestroyWorkspace";
-import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences/useV2UserPreferences";
+import { useUserPreferences } from "renderer/hooks/useUserPreferences/useUserPreferences";
 import { useNavigateAwayFromWorkspace } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useNavigateAwayFromWorkspace";
 import { useDeletingWorkspacesStore } from "renderer/routes/_authenticated/_dashboard/stores/deletingWorkspacesStore";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -22,11 +23,13 @@ interface UseDestroyDialogStateOptions {
 	onDeleted?: () => void;
 }
 
+const OFFLINE_RECHECK_MS = 5_000;
+
 type InspectState =
 	| { status: "idle" }
 	| { status: "loading" }
 	| { status: "ready"; preview: DestroyWorkspacePreview }
-	| { status: "error" };
+	| { status: "error"; hostOffline: boolean };
 
 export function useDestroyDialogState({
 	workspaceId,
@@ -37,12 +40,12 @@ export function useDestroyDialogState({
 }: UseDestroyDialogStateOptions) {
 	const { t } = useLingui();
 	const { destroy, inspect, hostTarget } = useDestroyWorkspace(workspaceId);
-	const { workspaces: hostWorkspaces, cache: hostWorkspacesCache } =
-		useHostWorkspaces();
+	const { findWorkspace, cache: hostWorkspacesCache } = useHostWorkspaces();
 	const { navigateAwayFromWorkspace } = useNavigateAwayFromWorkspace();
+	const navigate = useNavigate();
 
 	const { preferences, setDeleteLocalBranch: setDeleteBranch } =
-		useV2UserPreferences();
+		useUserPreferences();
 	const deleteBranch = preferences.deleteLocalBranch;
 
 	const [inspectState, setInspectState] = useState<InspectState>({
@@ -74,11 +77,14 @@ export function useDestroyDialogState({
 				if (cancelled) return;
 				setInspectState({ status: "ready", preview });
 			})
-			.catch(() => {
+			.catch((err: DestroyWorkspaceError) => {
 				if (cancelled) return;
-				// Inspect-failure is non-fatal — let the user attempt destroy and
-				// surface real errors there. Treat as "no warnings, no block".
-				setInspectState({ status: "error" });
+				// Other inspect failures are non-fatal: let the user attempt
+				// destroy and surface real errors there.
+				setInspectState({
+					status: "error",
+					hostOffline: err.kind === "host-offline",
+				});
 			});
 
 		return () => {
@@ -87,6 +93,31 @@ export function useDestroyDialogState({
 	}, [open, hostTarget.status, inspect]);
 
 	const preview = inspectState.status === "ready" ? inspectState.preview : null;
+	const isHostOffline =
+		inspectState.status === "error" && inspectState.hostOffline;
+	const hostId = "hostId" in hostTarget ? hostTarget.hostId : null;
+
+	useEffect(() => {
+		if (!open || !isHostOffline) return;
+		let cancelled = false;
+		const timer = setInterval(() => {
+			inspect()
+				.then((next) => {
+					if (!cancelled) setInspectState({ status: "ready", preview: next });
+				})
+				.catch(() => {});
+		}, OFFLINE_RECHECK_MS);
+		return () => {
+			cancelled = true;
+			clearInterval(timer);
+		};
+	}, [open, isHostOffline, inspect]);
+
+	const openHostSettings = useCallback(() => {
+		if (!hostId) return;
+		onOpenChange(false);
+		void navigate({ to: "/settings/hosts/$hostId", params: { hostId } });
+	}, [hostId, navigate, onOpenChange]);
 
 	const handleOpenChange = useCallback(
 		(next: boolean) => {
@@ -122,9 +153,8 @@ export function useDestroyDialogState({
 			navigateAwayFromWorkspace(workspaceId);
 			toast(`Deleting "${workspaceName}"...`);
 
-			const hostId = hostWorkspaces.find(
-				(item) => item.id === workspaceId,
-			)?.hostId;
+			// findWorkspace sees archived rows: deletes start from the archived list.
+			const workspaceHostId = findWorkspace(workspaceId)?.hostId;
 
 			try {
 				let result: DestroyWorkspaceSuccess;
@@ -148,8 +178,8 @@ export function useDestroyDialogState({
 				// The host's local delete is the commit point; its
 				// workspace:changed broadcast normally beats this, but drop the
 				// row explicitly so the UI never depends on the socket.
-				if (hostId) {
-					hostWorkspacesCache.removeWorkspace(hostId, workspaceId);
+				if (workspaceHostId) {
+					hostWorkspacesCache.removeWorkspace(workspaceHostId, workspaceId);
 				}
 				for (const warning of result.warnings) toast.warning(warning);
 				onDeleted?.();
@@ -169,6 +199,14 @@ export function useDestroyDialogState({
 						t({
 							message: `Failed to delete ${workspaceName}: ${"message" in e ? e.message : String(e.kind)}`,
 						}),
+						e.kind === "host-offline" && hostId
+							? {
+									action: {
+										label: t({ message: "Host settings" }),
+										onClick: openHostSettings,
+									},
+								}
+							: undefined,
 					);
 				}
 			} finally {
@@ -184,8 +222,10 @@ export function useDestroyDialogState({
 			onOpenChange,
 			onDeleted,
 			navigateAwayFromWorkspace,
-			hostWorkspaces,
+			findWorkspace,
 			hostWorkspacesCache,
+			hostId,
+			openHostSettings,
 			t,
 		],
 	);
@@ -197,8 +237,10 @@ export function useDestroyDialogState({
 		hasUnpushedCommits: preview?.hasUnpushedCommits ?? false,
 		sharesProjectCheckout:
 			preview?.canDelete === true && preview.sharesProjectCheckout === true,
-		canConfirm: preview ? preview.canDelete : true,
+		canConfirm: preview ? preview.canDelete : !isHostOffline,
 		blockingReason: preview && !preview.canDelete ? preview.reason : null,
+		isHostOffline,
+		openHostSettings,
 		isCheckingStatus: open && inspectState.status === "loading",
 		error,
 		handleOpenChange,

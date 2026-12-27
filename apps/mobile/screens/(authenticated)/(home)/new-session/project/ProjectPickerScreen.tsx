@@ -1,48 +1,46 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Trans } from "@lingui/react/macro";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Box } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
 import {
+	CLOUD_TARGET_ID,
 	type NewChatTarget,
 	useNewChatTargets,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 
-/**
- * One flat list of the selected machine's projects. Where the workspace runs
- * is picked at the top of Home, never here — and under Cloud the composer
- * doesn't open this at all.
- */
 export function ProjectPickerScreen() {
+	const { t } = useLingui();
 	const router = useRouter();
-	const routeParams = useLocalSearchParams<{ selectedKey?: string }>();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const { targets, defaultTarget } = useNewChatTargets();
-	const targetKey = useNewSessionPreferencesStore((state) => state.targetKey);
-	const setTargetKey = useNewSessionPreferencesStore(
-		(state) => state.setTargetKey,
+	const params = useLocalSearchParams<{
+		placeId?: string;
+		selectedKey?: string;
+	}>();
+	const { targets, selectedTarget } = useNewChatTargets(
+		[],
+		params.placeId || null,
 	);
+	const selectedKey = params.selectedKey || selectedTarget?.key;
+	const setProject = useNewSessionPreferencesStore((state) => state.setProject);
 
-	const selectedKey =
-		routeParams.selectedKey ||
-		(targets.find((target) => target.key === targetKey)?.key ??
-			defaultTarget?.key ??
-			null);
-
-	const select = (key: string) => {
-		const picked = targets.find((target) => target.key === key);
-		setTargetKey(key);
+	const select = (target: NewChatTarget) => {
+		setProject(target.machineId, target.projectId);
 		posthog.capture("new_session_project_selected", {
-			project_id: picked?.projectId ?? null,
-			target_kind: picked?.kind ?? null,
+			project_id:
+				target.kind === "cloud" && target.projectId !== null
+					? CLOUD_TARGET_ID
+					: target.projectId,
+			target_kind: target.kind,
 		});
 		router.back();
 	};
@@ -50,7 +48,7 @@ export function ProjectPickerScreen() {
 	const renderRow = (target: NewChatTarget) => (
 		<Pressable
 			key={target.key}
-			onPress={() => select(target.key)}
+			onPress={() => select(target)}
 			className="flex-row items-center gap-2.5 py-2.5"
 			ph-label="new-session-project-row"
 		>
@@ -86,9 +84,13 @@ export function ProjectPickerScreen() {
 				paddingBottom: insets.bottom + 8,
 			}}
 		>
-			<Stack.Toolbar placement="left">
-				<Stack.Toolbar.Button icon="xmark" onPress={() => router.back()} />
-			</Stack.Toolbar>
+			<HeaderToolbar placement="left">
+				<HeaderToolbar.Button
+					icon="close"
+					accessibilityLabel={t({ message: "Close" })}
+					onPress={() => router.back()}
+				/>
+			</HeaderToolbar>
 			{targets.length === 0 ? (
 				<Text
 					className="py-6 text-center text-sm"

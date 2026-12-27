@@ -1,8 +1,9 @@
-import type {
-	ComparisonRow,
-	ComparisonValue,
-	PricingTier,
-} from "../../constants";
+import {
+	type ComparisonRow,
+	type ComparisonValue,
+	comparisonValue as planComparisonValue,
+} from "@superset/shared/plan-comparison";
+import type { PricingTier } from "../../constants";
 import type { FamilyPriceSet, PlanPriceValues } from "../planPriceValues";
 
 export function seatPrice(
@@ -19,8 +20,11 @@ export function comparisonValue(
 	tier: PricingTier,
 	values: PlanPriceValues,
 ): ComparisonValue | null {
-	if (tier.price.kind === "fixed") return row.values[0];
-	if (tier.price.kind === "custom") return row.values[2];
-	if (!row.cloud) return row.values[1];
-	return values.byFamily[tier.id]?.[row.cloud] ?? null;
+	const column =
+		tier.price.kind === "fixed"
+			? "free"
+			: tier.price.kind === "custom"
+				? "enterprise"
+				: "paid";
+	return planComparisonValue(row, column, values.byFamily[tier.id]);
 }

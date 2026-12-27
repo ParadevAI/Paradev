@@ -265,7 +265,7 @@ export function InviteView({
 				<div className="flex items-start gap-2">
 					{/* biome-ignore lint/a11y/noStaticElementInteractions: clicking the field's padding focuses its input */}
 					<div
-						className="flex min-h-9 min-w-0 flex-1 cursor-text items-start gap-1 rounded-md border bg-transparent py-1 pr-1 pl-1.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+						className="flex min-h-9 min-w-0 flex-1 cursor-text items-start gap-1 rounded-md border bg-transparent py-1 pr-1 pl-1.5 focus-within:border-ring"
 						onMouseDown={(event) => {
 							if (event.target === event.currentTarget) {
 								event.preventDefault();
@@ -300,6 +300,9 @@ export function InviteView({
 								role="combobox"
 								aria-expanded
 								aria-controls={listId}
+								aria-activedescendant={
+									highlighted === null ? undefined : `${listId}-${highlighted}`
+								}
 								autoComplete="off"
 								spellCheck={false}
 								className="h-6 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
@@ -355,6 +358,7 @@ export function InviteView({
 											? `email:${item.email}`
 											: `${item.kind}-${index}`
 							}
+							id={`${listId}-${index}`}
 							item={item}
 							active={index === highlighted}
 							organizationName={organizationName}

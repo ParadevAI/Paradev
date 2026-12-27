@@ -1,17 +1,18 @@
+import { normalizeLocalhostUri } from "@superset/auth/oauth-redirect";
+import { setOrganizationCloudTeardown } from "@superset/auth/organization-cloud-teardown";
 import { auth } from "@superset/auth/server";
 import { toNextJsHandler } from "better-auth/next-js";
 
-const { GET: _GET, POST: _POST } = toNextJsHandler(auth);
+const ORGANIZATION_DELETE_BUDGET_MS = 30_000;
 
-/**
- * Normalize localhost variants in a URL so that `localhost` and `127.0.0.1`
- * are treated as equivalent. OAuth 2.1 requires exact string matching on
- * redirect_uri, but some MCP clients (e.g. OpenCode) register with
- * `127.0.0.1` and then authorize with `localhost` (or vice-versa).
- */
-function normalizeLocalhostUri(uri: string): string {
-	return uri.replace(/^(https?:\/\/)localhost(:\d+)/, "$1127.0.0.1$2");
-}
+setOrganizationCloudTeardown(async (organizationId) => {
+	const { deleteOrganizationCloud } = await import(
+		"@superset/trpc/organization-teardown"
+	);
+	return deleteOrganizationCloud(organizationId, ORGANIZATION_DELETE_BUDGET_MS);
+});
+
+const { GET: _GET, POST: _POST } = toNextJsHandler(auth);
 
 const GET = async (req: Request) => {
 	const url = new URL(req.url);

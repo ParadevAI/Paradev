@@ -40,15 +40,27 @@ const avatarFallbackVariants = cva("", {
 interface AvatarProps extends VariantProps<typeof avatarVariants> {
 	fullName?: string | null;
 	image?: string | null;
+	alt?: string;
 	className?: string;
 }
 
-function Avatar({ className, size = "md", fullName, image }: AvatarProps) {
+function Avatar({
+	className,
+	size = "md",
+	fullName,
+	image,
+	alt = "",
+}: AvatarProps) {
 	const fallbackText = fullName ? getInitials(fullName) : "A";
 
 	return (
-		<AvatarBase className={cn(avatarVariants({ size }), className)}>
-			{image && <AvatarImageBase src={image} />}
+		<AvatarBase
+			className={cn(avatarVariants({ size }), className)}
+			role={alt ? "img" : undefined}
+			aria-label={alt || undefined}
+			aria-hidden={alt ? undefined : true}
+		>
+			{image && <AvatarImageBase src={image} alt="" />}
 			<AvatarFallbackBase className={cn(avatarFallbackVariants({ size }))}>
 				{fallbackText}
 			</AvatarFallbackBase>

@@ -102,6 +102,10 @@ function renderGitStatus(hostUrl: string) {
 										organizationId: "org-1",
 									},
 								],
+								findWorkspace: (id: string) =>
+									[WORKSPACE_ID].includes(id)
+										? { id, hostId: MACHINE_ID, organizationId: "org-1" }
+										: undefined,
 								isReady: true,
 							} as NonNullable<ContextType<typeof HostWorkspacesContext>>
 						}
@@ -110,8 +114,9 @@ function renderGitStatus(hostUrl: string) {
 							value={{
 								targets: [],
 								isReady: true,
-								agentCredentialsChangedWorkspaceId: null,
+								agentsToRestart: null,
 								usageRefusal: null,
+								wakeOpenWorkspace: async () => {},
 							}}
 						>
 							{children}

@@ -72,6 +72,7 @@ export function KanbanCard({ task, onClick, overlay }: KanbanCardProps) {
 						size="xs"
 						fullName={assigneeName}
 						image={assigneeImage ?? undefined}
+						alt={assigneeName}
 						className="rounded-full"
 					/>
 				)}

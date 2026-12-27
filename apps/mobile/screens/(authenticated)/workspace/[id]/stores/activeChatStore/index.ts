@@ -1,1 +1,6 @@
-export { useActiveChat, useActiveChatStore } from "./activeChatStore";
+export {
+	selectActiveChatRunning,
+	useActiveChat,
+	useActiveChatRunning,
+	useActiveChatStore,
+} from "./activeChatStore";

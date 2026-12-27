@@ -1,5 +1,5 @@
 import "./globals.css";
-import "./styles/bundled-fonts.css";
+import "./styles/bundled-fonts";
 import { initSentry } from "./lib/sentry";
 
 initSentry();
@@ -14,6 +14,7 @@ import {
 	markBootMounted,
 	reportBootError,
 } from "./lib/boot-errors";
+import { trackOpenOverlays } from "./lib/overlayOpenClass";
 import { parseDeepLinkPath } from "./lib/parseDeepLinkPath";
 import { sweepDeadPersistedKeys } from "./lib/persisted-keys";
 import { persistentHistory } from "./lib/persistent-hash-history";
@@ -31,6 +32,7 @@ initBootErrorHandling(rootElement);
 pruneExpiredTerminalState();
 // Keys from removed features otherwise live on user profiles forever.
 sweepDeadPersistedKeys();
+trackOpenOverlays();
 
 const router = createRouter({
 	routeTree,
@@ -57,6 +59,7 @@ const handleDeepLink = (path: string) => {
 const ipcRenderer = window.ipcRenderer as typeof window.ipcRenderer | undefined;
 if (ipcRenderer) {
 	ipcRenderer.on("deep-link-navigate", handleDeepLink);
+	ipcRenderer.send("deep-link-ready");
 } else {
 	reportBootError(
 		"Renderer preload not available (window.ipcRenderer missing)",

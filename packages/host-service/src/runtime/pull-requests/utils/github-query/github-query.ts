@@ -1,5 +1,6 @@
 import type { Octokit } from "@octokit/rest";
 import type { ExecGh } from "../../../../trpc/router/workspace-creation/utils/exec-gh";
+import { checkRollupCursor } from "../check-rollup-cursor";
 import type {
 	GitHubCheckContextNode,
 	GitHubPullRequestHeadRef,
@@ -25,10 +26,6 @@ interface RestCheckRun {
 	status?: string | null;
 	started_at?: string | null;
 	completed_at?: string | null;
-}
-
-interface RestCheckRunsResponse {
-	check_runs?: RestCheckRun[];
 }
 
 interface RestCommitStatus {
@@ -147,18 +144,21 @@ function normalizePullRequestCandidates(
 	head: GitHubPullRequestHeadRef,
 ): GitHubPullRequestNode | null {
 	const requestedKey = headKey(head.owner, head.repo, head.branch);
+	const candidates = asArray(raw)
+		.map((item) => normalizePullRequest(item))
+		.filter(
+			(node): node is GitHubPullRequestNode =>
+				node !== null &&
+				headKey(
+					node.headRepositoryOwner?.login,
+					node.headRepository?.name,
+					node.headRefName,
+				) === requestedKey,
+		);
+	// Candidates arrive most recently updated first; a reused branch name must
+	// not resolve to an old merged PR while a newer one is still open.
 	return (
-		asArray(raw)
-			.map((item) => normalizePullRequest(item))
-			.find(
-				(node) =>
-					node &&
-					headKey(
-						node.headRepositoryOwner?.login,
-						node.headRepository?.name,
-						node.headRefName,
-					) === requestedKey,
-			) ?? null
+		candidates.find((node) => node.state === "OPEN") ?? candidates[0] ?? null
 	);
 }
 
@@ -273,6 +273,41 @@ export async function fetchPullRequestByHead(
 	});
 
 	return normalizePullRequestCandidates(response.data, head);
+}
+
+export async function fetchPullRequestByNumberFromGh(
+	execGh: ExecGh,
+	repository: {
+		owner: string;
+		name: string;
+	},
+	prNumber: number,
+): Promise<GitHubPullRequestNode | null> {
+	const raw = await execGh([
+		"api",
+		"--method",
+		"GET",
+		`repos/${repository.owner}/${repository.name}/pulls/${prNumber}`,
+	]);
+
+	return normalizePullRequest(raw);
+}
+
+export async function fetchPullRequestByNumber(
+	octokit: Octokit,
+	repository: {
+		owner: string;
+		name: string;
+	},
+	prNumber: number,
+): Promise<GitHubPullRequestNode | null> {
+	const response = await octokit.rest.pulls.get({
+		owner: repository.owner,
+		repo: repository.name,
+		pull_number: prNumber,
+	});
+
+	return normalizePullRequest(response.data);
 }
 
 // 100 full PR objects (bodies included) routinely exceed exec's stdout
@@ -434,6 +469,44 @@ export async function fetchPullRequestReviewDecision(
 	return mapReviewDecision(response.data, prState);
 }
 
+const CHECKS_PER_PAGE = 100;
+// Bounds the requests one PR can cost: 1,000 check runs and 1,000 statuses.
+const MAX_CHECKS_PAGES = 10;
+
+async function fetchEveryPage(
+	fetchPage: (page: number) => Promise<unknown>,
+): Promise<unknown[]> {
+	const readPage = async (page: number) => {
+		const result = await fetchPage(page);
+		if (!Array.isArray(result))
+			throw new Error(`Invalid GitHub checks on page ${page}`);
+		return result;
+	};
+	const items: unknown[] = [];
+	for (let page = 1; page <= MAX_CHECKS_PAGES; page++) {
+		const pageItems = await readPage(page);
+		items.push(...pageItems);
+		if (pageItems.length < CHECKS_PER_PAGE) return items;
+	}
+	// A full final page may be exactly the limit. Probe for overflow before reporting success.
+	if ((await readPage(MAX_CHECKS_PAGES + 1)).length) {
+		throw new Error("GitHub checks exceeded the REST pagination limit");
+	}
+	return items;
+}
+
+function toCheckContextNodes(
+	checkRuns: unknown[],
+	statuses: unknown[],
+): GitHubCheckContextNode[] {
+	return [
+		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
+		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
+	].filter(
+		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
+	);
+}
+
 export async function fetchPullRequestChecksFromGh(
 	execGh: ExecGh,
 	repository: {
@@ -442,35 +515,27 @@ export async function fetchPullRequestChecksFromGh(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsRaw, statusesRaw] = await Promise.all([
+	// Not `gh api --paginate`: `ConditionalGh` cannot parse or cache its output.
+	const fetchPage = (endpoint: string, page: number) =>
 		execGh([
 			"api",
 			"--method",
 			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/check-runs`,
+			`repos/${repository.owner}/${repository.name}/commits/${headSha}/${endpoint}`,
 			"-f",
-			"per_page=100",
-		]),
-		execGh([
-			"api",
-			"--method",
-			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/statuses`,
+			`per_page=${CHECKS_PER_PAGE}`,
 			"-f",
-			"per_page=100",
-		]),
+			`page=${page}`,
+		]);
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const raw = await fetchPage("check-runs", page);
+			return isRecord(raw) ? raw.check_runs : null;
+		}),
+		fetchEveryPage((page) => fetchPage("statuses", page)),
 	]);
-	const checkRuns = isRecord(checkRunsRaw)
-		? asArray((checkRunsRaw as RestCheckRunsResponse).check_runs)
-		: [];
-	const statuses = asArray(statusesRaw);
 
-	return [
-		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
-		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
-	);
+	return toCheckContextNodes(checkRuns, statuses);
 }
 
 export async function fetchPullRequestChecks(
@@ -481,29 +546,355 @@ export async function fetchPullRequestChecks(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsResponse, statusesResponse] = await Promise.all([
-		octokit.rest.checks.listForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+	const request = {
+		owner: repository.owner,
+		repo: repository.name,
+		ref: headSha,
+		per_page: CHECKS_PER_PAGE,
+	};
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.checks.listForRef({
+				...request,
+				page,
+			});
+			return response.data.check_runs;
 		}),
-		octokit.rest.repos.listCommitStatusesForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.repos.listCommitStatusesForRef({
+				...request,
+				page,
+			});
+			return response.data;
 		}),
 	]);
 
-	return [
-		...checkRunsResponse.data.check_runs.map((item) =>
-			toCheckRunNode(item as RestCheckRun),
-		),
-		...statusesResponse.data.map((item) =>
-			toStatusContextNode(item as RestCommitStatus),
-		),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
+	return toCheckContextNodes(checkRuns, statuses);
+}
+
+export interface BatchedPullRequest {
+	node: GitHubPullRequestNode;
+	reviewDecision: GitHubPullRequestReviewDecision;
+	checks: GitHubCheckContextNode[];
+	/** Null when the PR cannot be queued (closed, draft). */
+	isInMergeQueue: boolean | null;
+	/** The head has more checks than one page holds; `checks` is partial. */
+	checksTruncated: boolean;
+	checksCursor: string | null;
+}
+
+// Heads per query. Each one asks for up to 10 PRs with their head commit's
+// checks, so the query stays a few points and far from GitHub's node limit.
+export const BATCHED_PULL_REQUEST_HEADS_PER_QUERY = 10;
+
+function checkFields(after: string) {
+	return `statusCheckRollup { contexts(first: 100${after}) { pageInfo { hasNextPage endCursor } nodes {
+__typename
+... on CheckRun { name conclusion detailsUrl status startedAt completedAt }
+... on StatusContext { context state targetUrl createdAt }
+} } }`;
+}
+
+const BATCHED_PULL_REQUEST_FIELDS = `fragment BatchedPullRequest on PullRequest {
+number title url state isDraft headRefName headRefOid isCrossRepository updatedAt mergedAt
+headRepositoryOwner { login } headRepository { name }
+mergeQueueEntry { id }
+reviews(last: 100) { nodes { state submittedAt author { login } } }
+commits(last: 1) { nodes { commit { ${checkFields("")} } } }
+}`;
+
+function batchedPullRequestsQuery(headCount: number): string {
+	const variables = Array.from(
+		{ length: headCount },
+		(_, index) => `$h${index}:String!`,
+	).join(",");
+	const aliases = Array.from(
+		{ length: headCount },
+		(_, index) =>
+			`h${index}: pullRequests(headRefName: $h${index}, first: 10, orderBy: {field: UPDATED_AT, direction: DESC}) { pageInfo { hasNextPage } nodes { ...BatchedPullRequest } }`,
+	).join("\n");
+	return `query($owner:String!,$name:String!,${variables}){repository(owner:$owner,name:$name){\n${aliases}\n}}\n${BATCHED_PULL_REQUEST_FIELDS}`;
+}
+
+function stringOrNull(value: unknown): string | null {
+	return typeof value === "string" ? value : null;
+}
+
+function normalizeGraphqlCheckContext(raw: unknown): GitHubCheckContextNode {
+	if (!isRecord(raw)) return null;
+	if (raw.__typename === "CheckRun" && typeof raw.name === "string") {
+		return {
+			__typename: "CheckRun",
+			name: raw.name,
+			conclusion: stringOrNull(raw.conclusion),
+			detailsUrl: stringOrNull(raw.detailsUrl),
+			status: stringOrNull(raw.status) ?? "UNKNOWN",
+			startedAt: stringOrNull(raw.startedAt),
+			completedAt: stringOrNull(raw.completedAt),
+			checkSuite: null,
+		};
+	}
+	if (
+		raw.__typename === "StatusContext" &&
+		typeof raw.context === "string" &&
+		typeof raw.state === "string"
+	) {
+		return {
+			__typename: "StatusContext",
+			context: raw.context,
+			state: raw.state,
+			targetUrl: stringOrNull(raw.targetUrl),
+			createdAt: stringOrNull(raw.createdAt),
+		};
+	}
+	return null;
+}
+
+function hasNextPage(connection: Record<string, unknown>): boolean {
+	return (
+		isRecord(connection.pageInfo) && connection.pageInfo.hasNextPage === true
 	);
+}
+
+function normalizeBatchedPullRequest(raw: unknown): BatchedPullRequest | null {
+	if (!isRecord(raw)) return null;
+	const owner = isRecord(raw.headRepositoryOwner)
+		? stringOrNull(raw.headRepositoryOwner.login)
+		: null;
+	const repoName = isRecord(raw.headRepository)
+		? stringOrNull(raw.headRepository.name)
+		: null;
+	if (
+		typeof raw.number !== "number" ||
+		typeof raw.title !== "string" ||
+		typeof raw.url !== "string" ||
+		(raw.state !== "OPEN" &&
+			raw.state !== "CLOSED" &&
+			raw.state !== "MERGED") ||
+		typeof raw.headRefName !== "string" ||
+		typeof raw.headRefOid !== "string" ||
+		!owner
+	) {
+		return null;
+	}
+	const node: GitHubPullRequestNode = {
+		number: raw.number,
+		title: raw.title,
+		url: raw.url,
+		state: raw.state,
+		isDraft: raw.isDraft === true,
+		headRefName: raw.headRefName,
+		headRefOid: raw.headRefOid,
+		isCrossRepository: raw.isCrossRepository === true,
+		headRepositoryOwner: { login: owner },
+		headRepository: repoName ? { name: repoName } : null,
+		updatedAt: stringOrNull(raw.updatedAt) ?? new Date(0).toISOString(),
+		mergedAt: parseMergedAt(stringOrNull(raw.mergedAt)),
+	};
+
+	const reviews = isRecord(raw.reviews) ? asArray(raw.reviews.nodes) : [];
+	const restReviews: RestReview[] = reviews.filter(isRecord).map((review) => ({
+		user: isRecord(review.author)
+			? { login: stringOrNull(review.author.login) }
+			: null,
+		state: stringOrNull(review.state),
+		submitted_at: stringOrNull(review.submittedAt),
+	}));
+	const commit = isRecord(raw.commits)
+		? asArray(raw.commits.nodes).find(isRecord)?.commit
+		: null;
+	const rollup =
+		isRecord(commit) && isRecord(commit.statusCheckRollup)
+			? commit.statusCheckRollup
+			: null;
+	const contexts =
+		rollup && isRecord(rollup.contexts) ? asArray(rollup.contexts.nodes) : [];
+
+	return {
+		node,
+		reviewDecision: mapReviewDecision(restReviews, node.state),
+		checks: contexts
+			.map(normalizeGraphqlCheckContext)
+			.filter((check) => check !== null),
+		isInMergeQueue:
+			node.state === "OPEN" && !node.isDraft
+				? isRecord(raw.mergeQueueEntry)
+				: null,
+		checksCursor:
+			isRecord(rollup?.contexts) && isRecord(rollup.contexts.pageInfo)
+				? stringOrNull(rollup.contexts.pageInfo.endCursor)
+				: null,
+		checksTruncated:
+			rollup !== null &&
+			isRecord(rollup.contexts) &&
+			hasNextPage(rollup.contexts),
+	};
+}
+
+/**
+ * Maps one batched response back to the requested heads, in order. A head the
+ * response cannot answer is an `Error`, never "no pull request on this
+ * branch": the branch name is shared with every fork, so a full page without
+ * the requested head, or a node that cannot be read, proves nothing. Throws
+ * when the response is not for these heads at all.
+ */
+export function parseBatchedPullRequests(
+	data: unknown,
+	heads: GitHubPullRequestHeadRef[],
+): (BatchedPullRequest | null | Error)[] {
+	const repository =
+		isRecord(data) && isRecord(data.repository) ? data.repository : null;
+	if (!repository) {
+		throw new Error("Batched pull request lookup returned no repository");
+	}
+	return heads.map((head, index) => {
+		const connection = repository[`h${index}`];
+		if (!isRecord(connection) || !Array.isArray(connection.nodes)) {
+			throw new Error(
+				`Batched pull request lookup returned no result for ${head.branch}`,
+			);
+		}
+		const nodes: unknown[] = connection.nodes;
+		const requestedKey = headKey(head.owner, head.repo, head.branch);
+		const normalized = nodes.map(normalizeBatchedPullRequest);
+		const candidates = normalized.filter(
+			(candidate): candidate is BatchedPullRequest =>
+				candidate !== null &&
+				headKey(
+					candidate.node.headRepositoryOwner?.login,
+					candidate.node.headRepository?.name,
+					candidate.node.headRefName,
+				) === requestedKey,
+		);
+		const open = candidates.find(
+			(candidate) => candidate.node.state === "OPEN",
+		);
+		if (open) return open;
+		// A PR from a deleted fork has no head owner and cannot be the request.
+		const unreadable = normalized.some((candidate, nodeIndex) => {
+			const raw = nodes[nodeIndex];
+			return (
+				candidate === null &&
+				!(isRecord(raw) && raw.headRepositoryOwner === null)
+			);
+		});
+		if (unreadable || hasNextPage(connection)) {
+			return new Error(
+				`Batched pull request lookup is incomplete for ${head.branch}`,
+			);
+		}
+		return candidates[0] ?? null;
+	});
+}
+
+function batchedPullRequestsVariables(
+	repository: { owner: string; name: string },
+	heads: GitHubPullRequestHeadRef[],
+): Record<string, string> {
+	const variables: Record<string, string> = {
+		owner: repository.owner,
+		name: repository.name,
+	};
+	heads.forEach((head, index) => {
+		variables[`h${index}`] = head.branch;
+	});
+	return variables;
+}
+
+type RunQuery = (
+	query: string,
+	variables: Record<string, string>,
+) => Promise<unknown>;
+
+export async function fetchBatchedPullRequests(
+	runQuery: RunQuery,
+	repository: { owner: string; name: string },
+	heads: GitHubPullRequestHeadRef[],
+) {
+	const data = await runQuery(
+		batchedPullRequestsQuery(heads.length),
+		batchedPullRequestsVariables(repository, heads),
+	);
+	const results = parseBatchedPullRequests(data, heads);
+	const pending = new Map<
+		number,
+		{ pr: BatchedPullRequest; seen: Set<string> }
+	>();
+	results.forEach((pr, index) => {
+		if (pr && !(pr instanceof Error) && pr.checksTruncated) {
+			pending.set(index, { pr, seen: new Set() });
+		}
+	});
+
+	while (pending.size) {
+		const definitions = ["$owner:String!", "$name:String!"];
+		const variables: Record<string, string> = {
+			owner: repository.owner,
+			name: repository.name,
+		};
+		const selections: string[] = [];
+		for (const [index, { pr, seen }] of pending) {
+			try {
+				variables[`cursor${index}`] = checkRollupCursor(
+					seen,
+					pr.node.number,
+					pr.checksCursor,
+				);
+			} catch {
+				pending.delete(index);
+				continue;
+			}
+			definitions.push(`$sha${index}:GitObjectID!, $cursor${index}:String!`);
+			variables[`sha${index}`] = pr.node.headRefOid;
+			selections.push(
+				`h${index}:object(oid:$sha${index}) { ... on Commit { ${checkFields(`, after:$cursor${index}`)} } }`,
+			);
+		}
+		if (!pending.size) break;
+		// The runtime retries unfinished PRs over REST. Keep the completed heads in this batch.
+		const page = await runQuery(
+			`query(${definitions.join(",")}) { repository(owner:$owner,name:$name) { ${selections.join("\n")} } }`,
+			variables,
+		).catch(() => null);
+		const repo =
+			isRecord(page) && isRecord(page.repository) ? page.repository : null;
+		for (const [index, { pr }] of pending) {
+			const commit = repo?.[`h${index}`];
+			const contexts =
+				isRecord(commit) && isRecord(commit.statusCheckRollup)
+					? commit.statusCheckRollup.contexts
+					: null;
+			if (
+				!isRecord(contexts) ||
+				!Array.isArray(contexts.nodes) ||
+				!isRecord(contexts.pageInfo) ||
+				typeof contexts.pageInfo.hasNextPage !== "boolean"
+			) {
+				pending.delete(index);
+				continue;
+			}
+			pr.checks.push(
+				...contexts.nodes
+					.map(normalizeGraphqlCheckContext)
+					.filter((node) => node !== null),
+			);
+			pr.checksCursor = stringOrNull(contexts.pageInfo.endCursor);
+			pr.checksTruncated = contexts.pageInfo.hasNextPage;
+			if (!pr.checksTruncated) pending.delete(index);
+		}
+	}
+	return results;
+}
+
+export async function queryGitHubFromGh(
+	execGh: ExecGh,
+	query: string,
+	variables: Record<string, string>,
+) {
+	const args = ["api", "graphql", "-f", `query=${query}`];
+	for (const [key, value] of Object.entries(variables)) {
+		args.push("-f", `${key}=${value}`);
+	}
+	const raw = await execGh(args);
+	return isRecord(raw) ? raw.data : null;
 }

@@ -1,41 +1,48 @@
-import { afterEach, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-let home: string | undefined;
+test("close drains queued history in order and rejects later writes", () => {
+	const home = mkdtempSync(join(tmpdir(), "terminal-history-"));
+	try {
+		const script = `
+			import { HistoryWriter } from "./terminal-history.ts";
+			const writer = new HistoryWriter("ws", "pane", "/test", 80, 24);
+			await writer.init();
+			writer.write("a".repeat(128 * 1024));
+			writer.write("b".repeat(96 * 1024));
+			writer.write("tail");
+			const closing = writer.close(23);
+			writer.write("late");
+			await closing;
+		`;
+		const result = Bun.spawnSync(
+			["node", "--import", "tsx", "--input-type=module", "-e", script],
+			{
+				cwd: import.meta.dir,
+				env: {
+					...process.env,
+					SUPERSET_HOME_DIR: home,
+					PARADEV_HOME_DIR: home,
+				},
+				timeout: 3000,
+			},
+		);
+		expect(result.exitedDueToTimeout).toBe(false);
+		expect(result.exitCode, result.stderr.toString()).toBe(0);
 
-afterEach(() => {
-	if (home) rmSync(home, { recursive: true, force: true });
-	home = undefined;
-});
-
-test("close() writes the backlog queued behind backpressure, then returns", () => {
-	home = mkdtempSync(join(tmpdir(), "terminal-history-"));
-	const script = `
-		import { HistoryWriter } from ${JSON.stringify(join(import.meta.dir, "terminal-history.ts"))};
-		const writer = new HistoryWriter("ws", "pane", "/tmp", 80, 24);
-		await writer.init();
-		writer.write("a".repeat(100_000));
-		writer.write("tail");
-		await writer.close(0);
-		process.exit(0);
-	`;
-	const result = Bun.spawnSync([process.execPath, "-e", script], {
-		env: { ...process.env, SUPERSET_HOME_DIR: home },
-		timeout: 3000,
-	});
-
-	expect({
-		exitCode: result.exitCode,
-		timedOut: result.exitedDueToTimeout,
-		stderr: result.stderr.toString(),
-	}).toEqual({ exitCode: 0, timedOut: false, stderr: "" });
-	const dir = join(home, "terminal-history", "ws", "pane");
-	expect(readFileSync(join(dir, "scrollback.bin"), "utf8")).toBe(
-		`${"a".repeat(100_000)}tail`,
-	);
-	expect(
-		JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")).endedAt,
-	).toBeString();
+		const dir = join(home, "terminal-history", "ws", "pane");
+		expect(readFileSync(join(dir, "scrollback.bin"), "utf8")).toBe(
+			`${"a".repeat(128 * 1024)}${"b".repeat(96 * 1024)}tail`,
+		);
+		expect(
+			JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")),
+		).toMatchObject({
+			endedAt: expect.any(String),
+			exitCode: 23,
+		});
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
 });

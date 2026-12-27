@@ -1,17 +1,22 @@
-import type { SessionState } from "../../protocol/envelope";
+import type {
+	SessionConfigOption,
+	SessionState,
+} from "../../protocol/envelope";
 
 export type ChatSelections = {
 	modelId?: string;
 	effortId?: string;
 	modeId?: string;
+	fast?: string;
 };
 
-export type SelectionCategory = "model" | "thought_level" | "mode";
+export type SelectionCategory = "model" | "thought_level" | "mode" | "fast";
 
 const SELECTION_KEYS = {
 	model: "modelId",
 	thought_level: "effortId",
 	mode: "modeId",
+	fast: "fast",
 } as const satisfies Record<SelectionCategory, keyof ChatSelections>;
 
 export const SELECTION_CATEGORIES = Object.keys(
@@ -31,6 +36,43 @@ export function isSelectionCategory(
 	return category !== undefined && Object.hasOwn(SELECTION_KEYS, category);
 }
 
+export const SPEED_OPTION_ID = "speed";
+export const SPEED_CATEGORY = "speed";
+export const SPEED_OFF = "off";
+/** Fast was a toggle before there were tiers, so a saved `on` means Fast. */
+export const SPEED_FAST = "on";
+export const SPEED_ULTRAFAST = "ultrafast";
+
+export function isToggleOption(option: SessionConfigOption): boolean {
+	return (
+		option.options.length === 2 &&
+		option.options.some((entry) => entry.id === "on") &&
+		option.options.some((entry) => entry.id === "off")
+	);
+}
+
+/** Claude lists fast mode as `fast` with no category, older Codex as `fast-mode`. */
+const FAST_TOGGLE_IDS = new Set(["fast", "fast-mode"]);
+
+/** The one option that sets how fast the agent answers: a Fast toggle, or the tiers the ACP adapter merged. */
+export function isSpeedOption(option: SessionConfigOption): boolean {
+	if (FAST_TOGGLE_IDS.has(option.id)) return isToggleOption(option);
+	return (
+		option.id === SPEED_OPTION_ID &&
+		option.category === SPEED_CATEGORY &&
+		option.options.some((entry) => entry.id === SPEED_OFF)
+	);
+}
+
+export function selectionCategoryOf(
+	option: SessionConfigOption,
+): SelectionCategory | undefined {
+	if (isSpeedOption(option)) return "fast";
+	return option.category !== "fast" && isSelectionCategory(option.category)
+		? option.category
+		: undefined;
+}
+
 export function selectionKey(
 	category: SelectionCategory,
 ): keyof ChatSelections {
@@ -41,8 +83,9 @@ function currentValue(
 	session: SessionState,
 	category: SelectionCategory,
 ): string | undefined {
-	return session.configOptions?.find((option) => option.category === category)
-		?.currentValue;
+	return session.configOptions?.find(
+		(option) => selectionCategoryOf(option) === category,
+	)?.currentValue;
 }
 
 export function sessionSelections(
@@ -52,9 +95,11 @@ export function sessionSelections(
 	const modelId = currentValue(session, "model") ?? session.modelId;
 	const effortId = currentValue(session, "thought_level");
 	const modeId = session.modeId;
+	const fast = currentValue(session, "fast");
 	return {
 		...(modelId ? { modelId } : {}),
 		...(effortId ? { effortId } : {}),
 		...(modeId ? { modeId } : {}),
+		...(fast ? { fast } : {}),
 	};
 }

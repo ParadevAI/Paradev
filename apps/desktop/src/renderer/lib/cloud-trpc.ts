@@ -42,10 +42,14 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"channelTask",
 	"channelThread",
 	"chat",
+	"chatHistory",
+	"chatMove",
+	"cloud",
 	"environment",
 	"githubUser",
 	"host",
 	"integration",
+	"onboarding",
 	"organization",
 	"page",
 	"pageComment",
@@ -54,7 +58,9 @@ export const CLOUD_TRPC_ROUTER_ROOTS = [
 	"task",
 	"team",
 	"user",
+	"userSettings",
 	"v2Project",
+	"workspaceMove",
 ] as const;
 
 export const cloudTrpcClient = cloudTrpc.createClient({

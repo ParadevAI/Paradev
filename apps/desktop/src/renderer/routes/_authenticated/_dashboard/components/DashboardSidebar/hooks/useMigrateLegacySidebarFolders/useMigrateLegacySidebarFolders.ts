@@ -28,7 +28,12 @@ const sessionPushedSettings = new Set<string>();
  */
 export function useMigrateLegacySidebarFolders(): void {
 	const collections = useCollections();
-	const { workspaces: hostWorkspaces, cache, isReady } = useHostWorkspaces();
+	const {
+		workspaces: hostWorkspaces,
+		archivedWorkspaces,
+		cache,
+		isReady,
+	} = useHostWorkspaces();
 	const { projects: hostProjects } = useHostProjects();
 	const { hostResults: tagFolderHostResults } = useHostTagFolders();
 	const runningRef = useRef(false);
@@ -40,7 +45,7 @@ export function useMigrateLegacySidebarFolders(): void {
 	// settings take precedence over the same values.
 	useEffect(() => {
 		if (!isReady) return;
-		for (const section of collections.v2SidebarSections.state.values()) {
+		for (const section of collections.sidebarSections.state.values()) {
 			const tag = section.tag;
 			if (tag == null) continue;
 			const hasCustomColor = section.color != null;
@@ -79,11 +84,14 @@ export function useMigrateLegacySidebarFolders(): void {
 
 	useEffect(() => {
 		if (!isReady || runningRef.current) return;
-		const sections = Array.from(collections.v2SidebarSections.state.values());
+		const sections = Array.from(collections.sidebarSections.state.values());
 		if (!sections.some((section) => section.tag == null)) return;
 
+		// Archived rows included: the migration reads "no host row" as "deleted
+		// workspace" and drops the member, which an archived one is not.
+		const allHostWorkspaces = [...hostWorkspaces, ...archivedWorkspaces];
 		const hostRowsById = new Map<string, MigrationHostRow>(
-			hostWorkspaces.map((workspace) => [
+			allHostWorkspaces.map((workspace) => [
 				workspace.id,
 				{
 					id: workspace.id,
@@ -101,7 +109,7 @@ export function useMigrateLegacySidebarFolders(): void {
 			{
 				sections,
 				localRows: Array.from(
-					collections.v2WorkspaceLocalState.state.values(),
+					collections.workspaceLocalState.state.values(),
 				).map((row) => ({
 					workspaceId: row.workspaceId,
 					sectionId: row.sidebarState.sectionId,
@@ -109,7 +117,7 @@ export function useMigrateLegacySidebarFolders(): void {
 				})),
 				hostRowsById,
 				writeTags: async (workspaceId, tags) => {
-					const workspace = hostWorkspaces.find(
+					const workspace = allHostWorkspaces.find(
 						(item) => item.id === workspaceId,
 					);
 					if (!workspace) throw new Error("Workspace not found");
@@ -119,26 +127,22 @@ export function useMigrateLegacySidebarFolders(): void {
 						id: workspaceId,
 						tags,
 					});
-					cache.upsertWorkspace({
-						...workspace,
-						tags,
-						worktreePath: workspace.worktreePath ?? "",
-						worktreeExists: workspace.worktreeExists ?? true,
-						updatedAt: new Date(),
-					});
+					// Refetch, not upsert: the captured row can be stale by now (an
+					// archive or restore during the write), and replaying it reverts that.
+					cache.invalidateHost(workspace.hostId);
 				},
 				insertSection: (row) => {
-					if (collections.v2SidebarSections.get(row.sectionId)) return;
-					collections.v2SidebarSections.insert(row);
+					if (collections.sidebarSections.get(row.sectionId)) return;
+					collections.sidebarSections.insert(row);
 				},
 				deleteSection: (sectionId) => {
-					if (!collections.v2SidebarSections.get(sectionId)) return;
-					collections.v2SidebarSections.delete(sectionId);
+					if (!collections.sidebarSections.get(sectionId)) return;
+					collections.sidebarSections.delete(sectionId);
 				},
 				clearLocalSectionId: (workspaceId, legacySectionId) => {
-					const row = collections.v2WorkspaceLocalState.get(workspaceId);
+					const row = collections.workspaceLocalState.get(workspaceId);
 					if (row?.sidebarState.sectionId !== legacySectionId) return;
-					collections.v2WorkspaceLocalState.update(workspaceId, (draft) => {
+					collections.workspaceLocalState.update(workspaceId, (draft) => {
 						draft.sidebarState.sectionId = null;
 					});
 				},
@@ -151,5 +155,5 @@ export function useMigrateLegacySidebarFolders(): void {
 			.finally(() => {
 				runningRef.current = false;
 			});
-	}, [collections, hostWorkspaces, cache, isReady]);
+	}, [collections, hostWorkspaces, archivedWorkspaces, cache, isReady]);
 }

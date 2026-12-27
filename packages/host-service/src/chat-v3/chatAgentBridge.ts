@@ -17,8 +17,11 @@ import type { AgentLifecycleEventType } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import type { SessionAccount } from "../trpc/router/usage/session-account/session-account";
+import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
-import { ACP_HARNESSES } from "./acpCatalogue";
+import { harnessBinary } from "./acpCatalogue";
+import { recordChatLaunch } from "./chatLaunchTarget";
+import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<
 	Record<SessionStatus, AgentLifecycleEventType>
@@ -40,11 +43,14 @@ type BoundChat = {
 	agentSessionId?: string;
 	lastEventType?: AgentLifecycleEventType;
 	lastReply?: string;
+	title?: string;
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts: number;
 	pid?: number;
 	established?: true;
 	account?: SessionAccount;
+	/** How the last turn ended when it did not complete. */
+	endedTurn?: "stopped" | "failed";
 };
 
 function sameTasks(
@@ -68,16 +74,23 @@ function sameTasks(
 }
 
 export type ChatAgentBridge = LiveSessionObserver & {
+	launching(
+		sessionId: string,
+		agent: "codex" | "claude",
+		env: NodeJS.ProcessEnv,
+		command: string,
+		accountKey?: string,
+	): Promise<void>;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
+	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
+	closedMidTurn(chat: ClosedChat): void;
 };
 
 export function agentIdForHarness(
 	harness: string,
 ): AgentIdentityId | undefined {
-	const binary =
-		ACP_HARNESSES[harness]?.binary ??
-		(harness === "claude-code" ? "claude" : harness);
+	const binary = harnessBinary(harness);
 	return (AGENT_IDENTITY_IDS as readonly string[]).includes(binary)
 		? (binary as AgentIdentityId)
 		: undefined;
@@ -159,15 +172,30 @@ export function createChatAgentBridge(
 		if (eventType === "Start") chat.lastReply = undefined;
 	};
 
+	/** A stop the user made needs no review mark and no notification. */
+	const recordQuietStop = (chat: BoundChat) => {
+		const prior = ctx.terminalAgentStore.getChat(chat.terminalId);
+		store(chat, "Stop", prior?.lastEventAt ?? Date.now());
+		chat.lastEventType = "Stop";
+		bindingsChanged(chat.workspaceId);
+	};
+
 	const onStatus = (chat: BoundChat, status: SessionStatus) => {
 		if (status !== "starting" && status !== "dead") chat.established = true;
-		const eventType = LIFECYCLE_BY_STATUS[status];
+		const settled = LIFECYCLE_BY_STATUS[status];
+		const eventType =
+			settled === "Stop" && chat.endedTurn === "failed" ? "Failed" : settled;
 		if (!eventType || eventType === chat.lastEventType) return;
 		const settledWithoutTurn =
-			eventType === "Stop" &&
+			(eventType === "Stop" || eventType === "Failed") &&
+			status !== "dead" &&
 			chat.lastEventType !== "Start" &&
 			chat.lastEventType !== "PermissionRequest";
 		if (settledWithoutTurn) return;
+		if (eventType === "Stop" && chat.endedTurn === "stopped") {
+			recordQuietStop(chat);
+			return;
+		}
 		record(chat, eventType);
 	};
 
@@ -192,6 +220,18 @@ export function createChatAgentBridge(
 			attach(chat);
 		},
 
+		async launching(sessionId, agent, env, command, accountKey) {
+			const session = ctx.runtime.chat?.().live.get(sessionId);
+			if (session)
+				await recordChatLaunch(
+					session,
+					agent,
+					env,
+					command,
+					ctx.organizationId,
+					accountKey,
+				);
+		},
 		spawned(sessionId, pid) {
 			const spawnedChat = chats.get(sessionId);
 			if (spawnedChat) spawnedChat.pid = pid;
@@ -241,8 +281,17 @@ export function createChatAgentBridge(
 			}
 			if (!isDurableEnvelope(envelope)) return;
 			const event = envelope.event;
+			if (event.type === "turn") {
+				const { status, error } = event.turn;
+				chat.endedTurn =
+					status === "failed"
+						? "failed"
+						: status === "interrupted" && error?.kind !== "host_stopped"
+							? "stopped"
+							: undefined;
+				return;
+			}
 			if (event.type === "item") {
-				ctx.terminalAgentStore.noteActivity(chat.workspaceId);
 				const { kind, text, parentItemId } = event.item;
 				if (
 					kind === "agent_message" &&
@@ -269,12 +318,39 @@ export function createChatAgentBridge(
 				if (listChanged) bindingsChanged(chat.workspaceId);
 				else bindingsChangedSoon(chat.workspaceId);
 			}
+			const title = event.session.title;
+			if (title && title !== chat.title) {
+				chat.title = title;
+				nameWorkspaceFromChatTitle(
+					ctx,
+					chat.workspaceId,
+					envelope.sessionId,
+					title,
+				).catch((error) => {
+					console.warn("[workspace-title] chat title naming failed", error);
+				});
+			}
 			const harnessSessionId = event.session.harnessSessionId;
 			if (harnessSessionId && harnessSessionId !== chat.agentSessionId) {
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
 			onStatus(chat, event.session.status);
+		},
+
+		closedMidTurn(closed) {
+			const agentId = agentIdForHarness(closed.harness);
+			if (!closed.terminalId || !agentId) return;
+			ctx.terminalAgentStore.recordChatEvent({
+				terminalId: closed.terminalId,
+				workspaceId: closed.scopeId,
+				eventType: "Stop",
+				agentId,
+				agentSessionId: closed.harnessSessionId,
+				chatSessionId: closed.sessionId,
+				occurredAt: Date.now(),
+			});
+			bindingsChanged(closed.scopeId);
 		},
 
 		stopped(sessionId) {

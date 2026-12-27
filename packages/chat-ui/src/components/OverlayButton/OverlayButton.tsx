@@ -10,7 +10,7 @@ export function OverlayButton({
 		<button
 			{...props}
 			className={cn(
-				"flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 active:bg-white/25 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white/10",
+				"flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full bg-neutral-900/90 text-white ring-1 ring-white/15 transition-colors hover:bg-neutral-800 active:bg-neutral-700 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-neutral-900/90",
 				className,
 			)}
 			type="button"

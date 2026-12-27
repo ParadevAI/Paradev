@@ -151,4 +151,21 @@ describe("host-wide default account pointers", () => {
 			SUPERSET_DEFAULT_CODEX_HOME: customDefault,
 		});
 	});
+
+	it("preserves the user's exact Claude config dir beside an injected profile", () => {
+		const customDefault = `${join(home, "custom-claude")}/`;
+		const selected = join(home, ".claude-work");
+		mkdirSync(selected);
+		syncDefaultAccountPointer("claude", selected);
+
+		expect(
+			resolveDefaultAccountEnv(mockDb(undefined), "claude", {
+				CLAUDE_CONFIG_DIR: customDefault,
+			}),
+		).toEqual({
+			SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: customDefault,
+			CLAUDE_CONFIG_DIR: selected,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selected,
+		});
+	});
 });

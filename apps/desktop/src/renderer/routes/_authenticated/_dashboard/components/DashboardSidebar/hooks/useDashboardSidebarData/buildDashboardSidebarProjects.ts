@@ -5,7 +5,7 @@ import {
 	type TagFolderRef,
 } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
-import { getV2WorkspaceDisplayName } from "renderer/utils/getV2WorkspaceDisplayName";
+import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 import type {
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
@@ -29,6 +29,7 @@ export interface SidebarProjectInput {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	groupId: string | null;
 }
 
 export interface SidebarSectionInput {
@@ -55,6 +56,7 @@ export interface SidebarWorkspaceInput {
 	hostId: string;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: DashboardSidebarWorkspace["hostAppearance"];
 	name: string;
 	branch: string;
 	taskId: string | null;
@@ -105,8 +107,10 @@ function decorateSidebarWorkspace(
 		hostType,
 		type: workspace.type,
 		hostIsOnline: hostType === "remote-device" ? workspace.hostIsOnline : null,
+		hostAppearance:
+			hostType === "remote-device" ? workspace.hostAppearance : undefined,
 		accentColor: null,
-		name: getV2WorkspaceDisplayName(workspace),
+		name: getWorkspaceDisplayName(workspace),
 		branch: workspace.branch,
 		pullRequest: pullRequestsByWorkspaceId.get(workspace.id) ?? null,
 		repoUrl:
@@ -125,6 +129,7 @@ function decorateSidebarWorkspace(
 		isPinned: workspace.pinnedAt != null,
 		pendingTransaction: workspace.pendingTransaction,
 		isMine: null,
+		creator: null,
 		sandboxStatus: null,
 	};
 }
@@ -293,7 +298,7 @@ export function buildDashboardSidebarSessions({
 	return { children, workspaces };
 }
 
-export interface BuildDashboardSidebarProjectsParams {
+interface BuildDashboardSidebarProjectsParams {
 	sidebarProjects: SidebarProjectInput[];
 	sidebarSections: SidebarSectionInput[];
 	visibleSidebarWorkspaces: SidebarWorkspaceInput[];

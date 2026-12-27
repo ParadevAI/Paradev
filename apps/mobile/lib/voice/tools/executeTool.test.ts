@@ -20,7 +20,7 @@ const workspaces: VoiceWorkspace[] = [
 		hostName: null,
 		branch: "auth-refactor",
 		project: "superset/superset",
-		status: "ready",
+		status: "awake",
 		attention: "review",
 		attentionAt: NOW - 3 * MIN,
 		lastActivityAt: NOW - 3 * MIN,
@@ -35,7 +35,7 @@ const workspaces: VoiceWorkspace[] = [
 		hostName: "Satya's Mac",
 		branch: "dash",
 		project: "superset",
-		status: "ready",
+		status: "awake",
 		attention: "working",
 		attentionAt: NOW - 10 * MIN,
 		lastActivityAt: NOW - 10 * MIN,
@@ -50,7 +50,7 @@ const workspaces: VoiceWorkspace[] = [
 		hostName: "Satya's Mac",
 		branch: "old",
 		project: "superset",
-		status: "ready",
+		status: "awake",
 		attention: null,
 		attentionAt: null,
 		lastActivityAt: NOW - 3 * 24 * 60 * MIN,
@@ -417,13 +417,13 @@ describe("executeTool", () => {
 			ctx,
 		);
 		expect(page.ui?.navigate).toEqual({ screen: "page", slug: "usage-v2" });
-		const sessions = await executeTool(
+		const pullRequests = await executeTool(
 			"show",
-			{ screen: "sessions", workspace: "dashboard" },
+			{ screen: "pull_requests", workspace: "dashboard" },
 			ctx,
 		);
-		expect(sessions.ui?.navigate).toEqual({
-			screen: "sessions",
+		expect(pullRequests.ui?.navigate).toEqual({
+			screen: "pull_requests",
 			workspaceId: "ws-dash",
 		});
 	});
