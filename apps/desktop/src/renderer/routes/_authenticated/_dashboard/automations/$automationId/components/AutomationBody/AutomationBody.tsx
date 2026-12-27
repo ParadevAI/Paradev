@@ -301,7 +301,8 @@ export function AutomationBody({
 							editable={!readOnly}
 							onBlur={(next) => {
 								if (readOnly) return;
-								edit({ name: next.trim() || automation.name });
+								const name = next.trim() || automation.name;
+								if (name !== draft.name) edit({ name });
 							}}
 							placeholder={t({
 								message: "Automation title",

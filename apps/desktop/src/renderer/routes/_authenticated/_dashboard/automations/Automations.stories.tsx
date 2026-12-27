@@ -913,6 +913,19 @@ export const CancelAndDiscardDraft: Story = {
 	},
 };
 
+export const UnchangedTitle: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByText("Daily release digest", { selector: "p" }),
+		);
+		await userEvent.click(canvas.getByText("Instructions"));
+		await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+		await userEvent.click(canvas.getByRole("link", { name: "Automations" }));
+		await canvas.findByRole("button", { name: "New automation" });
+	},
+};
+
 export const SaveBeforeLeaving: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = await editPrompt(canvasElement);

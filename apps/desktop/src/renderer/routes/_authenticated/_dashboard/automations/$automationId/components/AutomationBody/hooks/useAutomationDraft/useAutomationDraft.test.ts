@@ -273,7 +273,7 @@ test("a later edit stays dirty when the submitted save finishes", async () => {
 	act(() => result.current.edit({ model: "opus" }));
 	await act(async () => {
 		pending.resolve();
-		await saving;
+		expect(await saving).toBe(false);
 	});
 	expect(result.current.dirty).toBe(true);
 	expect(result.current.draft.model).toBe("opus");
