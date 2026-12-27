@@ -10,6 +10,8 @@ const meta = {
 		workspaceId: "workspace",
 		contextLabel: "Lines 3–7",
 		comment: "",
+		targetValue: undefined,
+		onTargetChange: fn(),
 		submitting: false,
 		onCommentChange: fn(),
 		onCancel: fn(),
@@ -28,7 +30,10 @@ export const RestoredDraft: Story = {
 		const field = within(canvasElement).getByRole("textbox");
 		await expect(field).toHaveFocus();
 		await userEvent.keyboard("!");
-		await expect(args.onCommentChange).toHaveBeenCalledWith(`${args.comment}!`);
+		await expect(args.onCommentChange).toHaveBeenCalledWith(
+			`${args.comment}!`,
+			null,
+		);
 		await userEvent.keyboard("{Escape}");
 		await expect(args.onCancel).toHaveBeenCalledOnce();
 	},

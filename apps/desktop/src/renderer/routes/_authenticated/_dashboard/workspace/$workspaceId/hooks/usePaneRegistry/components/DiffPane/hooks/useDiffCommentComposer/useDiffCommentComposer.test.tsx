@@ -68,23 +68,49 @@ test("keeps the draft on repeated selection and clears it when the anchor change
 	} as const;
 	try {
 		select(range);
-		act(() => result.current.setComment("Check this condition"));
+		act(() =>
+			result.current.setComment("Check this condition", "new:test-agent"),
+		);
+		act(() => result.current.setTargetValue("existing:term-b"));
 		const annotation = result.current.composerAnnotationsByItemId;
 		select({ ...range });
 		expect(result.current.comment).toBe("Check this condition");
 		expect(result.current.composerAnnotationsByItemId).toBe(annotation);
+		expect(result.current.targetValue).toBe("existing:term-b");
 
 		select({ ...range, endSide: "deletions" });
+		expect(result.current.targetValue).toBeUndefined();
 		expect(result.current.comment).toBe("");
 
-		act(() => result.current.setComment("Different file"));
+		act(() => result.current.setComment("Different file", "new:test-agent"));
 		select({ ...range, endSide: "deletions" }, "other-file");
 		expect(result.current.comment).toBe("");
 
-		act(() => result.current.setComment("Dismiss this draft"));
+		act(() =>
+			result.current.setComment("Dismiss this draft", "new:test-agent"),
+		);
 		select(null, "other-file");
 		expect(result.current.comment).toBe("");
 		expect(result.current.composerAnnotationsByItemId).toBeNull();
+	} finally {
+		dispose();
+	}
+});
+
+test("the first edit pins the displayed target until the user picks another", () => {
+	const { result, select, dispose } = renderComposer();
+	try {
+		select({ start: 3, end: 3 });
+		act(() => result.current.setComment("For A", "existing:term-a"));
+		expect(result.current.targetValue).toBe("existing:term-a");
+		act(() => result.current.setComment("For A!", null));
+		expect(result.current.targetValue).toBe("existing:term-a");
+		act(() => result.current.setTargetValue("existing:term-b"));
+		expect(result.current.targetValue).toBe("existing:term-b");
+
+		select({ start: 4, end: 4 });
+		act(() => result.current.setComment("Loading", null));
+		expect(result.current.targetValue).toBeNull();
 	} finally {
 		dispose();
 	}
@@ -103,7 +129,10 @@ test("blocks a second submit from the same draft while a send is pending and all
 	);
 	try {
 		select({ start: 3, end: 3 });
-		act(() => result.current.setComment("Check this condition"));
+		act(() =>
+			result.current.setComment("Check this condition", "new:test-agent"),
+		);
+
 		const submit = () =>
 			result.current.submit({
 				comment: result.current.comment,
@@ -125,6 +154,7 @@ test("blocks a second submit from the same draft while a send is pending and all
 			failed.resolve(null);
 			await sending;
 		});
+		expect(result.current.targetValue).toBe("new:test-agent");
 		expect(result.current.submitting).toBe(false);
 		expect(result.current.comment).toBe("Check this condition");
 
@@ -134,6 +164,7 @@ test("blocks a second submit from the same draft while a send is pending and all
 			await next;
 		});
 		expect(onCreateNewAgentSession).toHaveBeenCalledTimes(2);
+		expect(result.current.targetValue).toBeUndefined();
 		expect(result.current.comment).toBe("");
 		expect(result.current.submitting).toBe(false);
 	} finally {
@@ -157,7 +188,7 @@ test("a late success cannot clear or unlock a new draft on the same lines", asyn
 		});
 	try {
 		select(range);
-		act(() => result.current.setComment("First draft"));
+		act(() => result.current.setComment("First draft", "new:test-agent"));
 		let sending: Promise<void> | undefined;
 		act(() => {
 			sending = submit();
@@ -166,7 +197,7 @@ test("a late success cannot clear or unlock a new draft on the same lines", asyn
 		select(range);
 		expect(result.current.comment).toBe("");
 		expect(result.current.submitting).toBe(false);
-		act(() => result.current.setComment("Second draft"));
+		act(() => result.current.setComment("Second draft", "new:test-agent"));
 		let resending: Promise<void> | undefined;
 		act(() => {
 			resending = submit();

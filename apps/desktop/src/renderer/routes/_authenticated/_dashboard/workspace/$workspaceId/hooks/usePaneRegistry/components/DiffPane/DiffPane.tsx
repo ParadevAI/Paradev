@@ -323,6 +323,8 @@ export function DiffPane({
 		comment: composerComment,
 		submitting: composerSubmitting,
 		setComment: setComposerComment,
+		targetValue: composerTarget,
+		setTargetValue: setComposerTarget,
 		onLineSelectionEnd,
 		onGutterUtilityClick,
 		clear: clearComposer,
@@ -962,6 +964,8 @@ export function DiffPane({
 						comment={composerComment}
 						submitting={composerSubmitting}
 						onCommentChange={setComposerComment}
+						targetValue={composerTarget}
+						onTargetChange={setComposerTarget}
 						onCancel={clearComposer}
 						onSubmit={submitComposer}
 					/>
@@ -1008,6 +1012,8 @@ export function DiffPane({
 			composerComment,
 			composerSubmitting,
 			setComposerComment,
+			composerTarget,
+			setComposerTarget,
 			submitComposer,
 			getFile,
 			requestDiff,
