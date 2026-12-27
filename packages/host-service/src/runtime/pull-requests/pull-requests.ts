@@ -1186,7 +1186,7 @@ export class PullRequestRuntimeManager {
 			};
 		} else {
 			const remoteName = "origin";
-			let remoteUrl: string;
+			let parsedRemote: Awaited<ReturnType<typeof resolveGitHubRemote>>;
 			// The construct sits inside the try: a repoPath that vanished from
 			// disk throws GitConstructError, which is "no repo" here, not a
 			// refresh failure to warn about every sweep.
@@ -1196,12 +1196,11 @@ export class PullRequestRuntimeManager {
 				if (typeof value !== "string") {
 					return null;
 				}
-				remoteUrl = value.trim();
+				parsedRemote = await resolveGitHubRemote(value.trim(), git);
 			} catch {
 				return null;
 			}
 
-			const parsedRemote = await resolveGitHubRemote(remoteUrl);
 			if (!parsedRemote) return null;
 
 			this.db

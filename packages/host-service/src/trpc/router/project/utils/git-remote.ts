@@ -46,7 +46,7 @@ export async function getGitHubRemotes(
 	const parsed = new Map<string, ParsedGitHubRemote>();
 
 	for (const [name, url] of rawRemotes) {
-		const result = await resolveGitHubRemote(url);
+		const result = await resolveGitHubRemote(url, git);
 		if (result) {
 			parsed.set(name, result);
 		}

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createGitHubRemoteResolver } from "./resolve-github-remote";
+import { createUserSimpleGit } from "./simple-git";
 
 const REPO = {
 	provider: "github",
@@ -38,6 +42,28 @@ describe("resolveGitHubRemote", () => {
 			"ssh://git@github-work:22/acme/foo.git",
 		]) {
 			expect(await resolve(url), url).toEqual(REPO);
+		}
+	});
+
+	test("checks Git's SSH overrides before reusing a cached alias", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "ssh-alias-"));
+		try {
+			const { resolve, lookups } = setup();
+			const url = "git@github-work:acme/foo.git";
+			const env = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+			const git = createUserSimpleGit(dir, { env });
+			await git.init();
+			await git.raw(["config", "core.sshCommand", "ssh -i ~/.ssh/work"]);
+			expect(await resolve(url, git)).toEqual(REPO);
+			const custom = createUserSimpleGit(dir, {
+				env: { ...env, GIT_SSH_COMMAND: "ssh -o HostName=gitlab.example.com" },
+			});
+			expect(await resolve(url, custom)).toBeNull();
+			await git.raw(["config", "core.sshCommand", "ssh -F other.conf"]);
+			expect(await resolve(url, git)).toBeNull();
+			expect(lookups).toEqual(["git@github-work"]);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 

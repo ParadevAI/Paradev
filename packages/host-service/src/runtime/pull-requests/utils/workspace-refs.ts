@@ -89,7 +89,7 @@ async function resolveWorkspaceUpstream(
 		const slash = pushRef.indexOf("/");
 		if (slash > 0) {
 			const url = await resolveRemoteValueToUrl(git, pushRef.slice(0, slash));
-			const parsed = url ? await resolveGitHubRemote(url) : null;
+			const parsed = url ? await resolveGitHubRemote(url, git) : null;
 			if (parsed) {
 				return {
 					owner: parsed.owner,
@@ -114,7 +114,7 @@ async function resolveWorkspaceUpstream(
 	if (!remoteValue) return null;
 
 	const url = await resolveRemoteValueToUrl(git, remoteValue);
-	const parsed = url ? await resolveGitHubRemote(url) : null;
+	const parsed = url ? await resolveGitHubRemote(url, git) : null;
 	if (!parsed) return null;
 
 	// `gh pr checkout` renames the local branch on collision (`main` →

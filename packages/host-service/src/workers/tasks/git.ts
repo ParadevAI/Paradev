@@ -6,6 +6,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ParsedGitHubRemote } from "@superset/shared/github-remote";
 import {
 	detectExternalWorktrees,
 	EXTERNAL_WORKTREE_SOURCES,
@@ -17,6 +18,7 @@ import {
 	readGitIdentity,
 } from "../../runtime/git/identity.ts";
 import { resolveRef, resolveUpstream } from "../../runtime/git/refs.ts";
+import { resolveGitHubRemote } from "../../runtime/git/resolve-github-remote.ts";
 import { saveUncommittedChanges } from "../../runtime/git/save-uncommitted-changes.ts";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { isMissingPath } from "../../runtime/path-state/index.ts";
@@ -869,10 +871,10 @@ const SNAPSHOT_IDENTITY = {
 	GIT_COMMITTER_EMAIL: "teleport@superset.sh",
 };
 
-/** The remote a snapshot goes to (`origin`, else the first), and every URL `git push` uses for it. */
+/** The remote a snapshot goes to (`origin`, else the first), and the GitHub identity of each push URL. */
 export const gitSnapshotRemoteTask = defineWorkerTask<
 	{ worktreePath: string; gitEnv: GitTaskEnv },
-	{ remote: string; pushUrls: string[] } | null
+	{ remote: string; repositories: (ParsedGitHubRemote | null)[] } | null
 >({
 	type: "git/snapshotRemote",
 	handler: async ({ worktreePath, gitEnv }) => {
@@ -888,7 +890,10 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 			.split("\n")
 			.map((url) => url.trim())
 			.filter(Boolean);
-		return { remote, pushUrls };
+		const repositories = await Promise.all(
+			pushUrls.map((url) => resolveGitHubRemote(url, git)),
+		);
+		return { remote, repositories };
 	},
 });
 

@@ -12,7 +12,6 @@ import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { projects, workspaces } from "../../../db/schema";
 import { createGitEnvResolver } from "../../../runtime/git";
-import { resolveGitHubRemote } from "../../../runtime/git/resolve-github-remote";
 import {
 	downloadBundle,
 	uploadBundle,
@@ -138,9 +137,7 @@ async function resolveSnapshotTarget(
 			rethrowEnvironmentalGitError(error);
 			throw error;
 		});
-	const repositories = await Promise.all(
-		(target?.pushUrls ?? []).map(resolveGitHubRemote),
-	);
+	const repositories = target?.repositories ?? [];
 	const repository = repositories[0];
 	if (!target || !repository || repositories.some((repo) => !repo)) {
 		throw new TRPCError({

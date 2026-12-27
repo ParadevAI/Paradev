@@ -5,6 +5,8 @@ import {
 	parseGitHubRemote,
 } from "@superset/shared/github-remote";
 import { resolveCommand } from "@superset/shared/resolve-command";
+import type { SimpleGit } from "simple-git";
+import { gitSshEnvironment } from "./simple-git";
 
 const execFileAsync = promisify(execFile);
 
@@ -25,6 +27,19 @@ const SSH_URL_REMOTE = new RegExp(
 );
 /** It comes from a repo's git config, so it must never read as an ssh option. */
 const SAFE_DESTINATION = /^(?:[a-z0-9_][a-z0-9._-]*@)?[a-z0-9][a-z0-9._-]*$/i;
+
+async function usesDefaultSshConfig(git: SimpleGit): Promise<boolean> {
+	const { GIT_SSH_COMMAND, GIT_SSH } = gitSshEnvironment(git);
+	try {
+		const command =
+			GIT_SSH_COMMAND ?? (await git.getConfig("core.sshCommand")).value;
+		if (command == null) return GIT_SSH == null || GIT_SSH === "ssh";
+		// Only accept literal identity paths. Never evaluate a configured shell command.
+		return /^ssh(?:[ \t]+-i[ \t]+[a-zA-Z0-9_./~+-]+)*$/.test(command.trim());
+	} catch {
+		return false;
+	}
+}
 
 type LookupHostName = (
 	destination: string,
@@ -85,6 +100,7 @@ export function createGitHubRemoteResolver({
 	 */
 	return async function resolveGitHubRemote(
 		remoteUrl: string,
+		git?: SimpleGit,
 	): Promise<ParsedGitHubRemote | null> {
 		const parsed = parseGitHubRemote(remoteUrl);
 		if (parsed) return parsed;
@@ -96,6 +112,7 @@ export function createGitHubRemoteResolver({
 		if (!SAFE_DESTINATION.test(destination)) return null;
 
 		if (!GITHUB_SSH_HOSTS.has(host.toLowerCase())) {
+			if (git && !(await usesDefaultSshConfig(git))) return null;
 			const hostName = await hostNameOf(destination, port);
 			if (!hostName || !GITHUB_SSH_HOSTS.has(hostName.toLowerCase())) {
 				return null;
@@ -105,4 +122,7 @@ export function createGitHubRemoteResolver({
 	};
 }
 
-export const resolveGitHubRemote = createGitHubRemoteResolver();
+export const resolveGitHubRemote: (
+	url: string,
+	git: SimpleGit,
+) => Promise<ParsedGitHubRemote | null> = createGitHubRemoteResolver();

@@ -41,14 +41,17 @@ describe("gitPushSnapshotTask", () => {
 			"set-url",
 			"--push",
 			"origin",
-			join(root, "push.git"),
+			"git@github.com:org/push.git",
 		]);
 		expect(
 			await gitSnapshotRemoteTask.handler({
 				worktreePath: repoPath,
 				gitEnv: {},
 			}),
-		).toEqual({ remote: "origin", pushUrls: [join(root, "push.git")] });
+		).toEqual({
+			remote: "origin",
+			repositories: [expect.objectContaining({ name: "push" })],
+		});
 	});
 
 	test("uses the first remote when there is no origin, with every push URL", async () => {
@@ -60,7 +63,7 @@ describe("gitPushSnapshotTask", () => {
 			"--add",
 			"--push",
 			"upstream",
-			"a.git",
+			"https://github.com/org/a.git",
 		]);
 		await git.raw([
 			"remote",
@@ -75,7 +78,10 @@ describe("gitPushSnapshotTask", () => {
 				worktreePath: repoPath,
 				gitEnv: {},
 			}),
-		).toEqual({ remote: "upstream", pushUrls: ["a.git", "b.git"] });
+		).toEqual({
+			remote: "upstream",
+			repositories: [expect.objectContaining({ name: "a" }), null],
+		});
 	});
 
 	test("finds no remote in a repository without one", async () => {
