@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { AppRouter } from "@superset/host-service/trpc";
 import { MAX_CHAT_IMAGE_BYTES } from "@superset/shared/attachment-limits";
 import type { TRPCLink } from "@trpc/client";
@@ -9,7 +9,9 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { TRPCClientError } = await import("@trpc/client");
 const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@superset/workspace-client");
@@ -23,8 +25,18 @@ const { ChatImageGalleryProvider } = await import(
 const { galleryImageId } = await import("../../utils/galleryImages");
 const { AttachmentImage } = await import("./AttachmentImage");
 
+const objectUrls = new Map<string, Blob>();
+const createObjectURL = spyOn(URL, "createObjectURL").mockImplementation(
+	(blob) => {
+		const url = `blob:test/${objectUrls.size}`;
+		objectUrls.set(url, blob as Blob);
+		return url;
+	},
+);
+
 afterEach(cleanup);
 afterAll(() => {
+	createObjectURL.mockRestore();
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
@@ -64,6 +76,9 @@ function renderImage(
 				observer.error(TRPCClientError.from(error as Error));
 			}
 		});
+	const queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
 	return render(
 		<electronTrpc.Provider
 			client={electronTrpc.createClient({ links: [] })}
@@ -71,29 +86,32 @@ function renderImage(
 		>
 			<workspaceTrpc.Provider
 				client={workspaceTrpc.createClient({ links: [link] })}
-				queryClient={
-					new QueryClient({ defaultOptions: { queries: { retry: false } } })
-				}
+				queryClient={queryClient}
 			>
-				<ChatPaneActionsProvider workspaceId="ws">
-					<ChatImageGalleryProvider images={[image]}>
-						<AttachmentImage owner="m1" path={PATH} type="image/png" />
-					</ChatImageGalleryProvider>
-				</ChatPaneActionsProvider>
+				<QueryClientProvider client={queryClient}>
+					<ChatPaneActionsProvider workspaceId="ws">
+						<ChatImageGalleryProvider images={[image]}>
+							<AttachmentImage owner="m1" path={PATH} type="image/png" />
+						</ChatImageGalleryProvider>
+					</ChatPaneActionsProvider>
+				</QueryClientProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
 	);
 }
 
+async function bytesOf(image: HTMLElement) {
+	const blob = objectUrls.get(image.getAttribute("src") ?? "");
+	return blob && Buffer.from(await blob.arrayBuffer()).toString("base64");
+}
+
 const tile = { name: "Preview big.png" };
 
 describe("AttachmentImage", () => {
-	test("a file under the thumbnail cap renders as a data URL thumbnail", async () => {
+	test("a file under the thumbnail cap renders as a thumbnail", async () => {
 		const view = renderImage(() => read(false));
 		const thumbnail = await waitFor(() => view.getByAltText("big.png"));
-		expect(thumbnail.getAttribute("src")).toBe(
-			"data:image/png;base64,iVBORw0KGgo=",
-		);
+		expect(await bytesOf(thumbnail)).toBe("iVBORw0KGgo=");
 	});
 
 	test("a file over the cap shows a placeholder that opens the overlay from a larger read", async () => {
@@ -105,11 +123,8 @@ describe("AttachmentImage", () => {
 
 		fireEvent.click(button);
 		const dialog = await waitFor(() => view.getByRole("dialog"));
-		await waitFor(() =>
-			expect(within(dialog).getByRole("img").getAttribute("src")).toBe(
-				"data:image/png;base64,iVBORw0KGgo=",
-			),
-		);
+		const shown = await waitFor(() => within(dialog).getByRole("img"));
+		expect(await bytesOf(shown)).toBe("iVBORw0KGgo=");
 	});
 
 	test("a failed workspace lookup falls back to the file name", async () => {

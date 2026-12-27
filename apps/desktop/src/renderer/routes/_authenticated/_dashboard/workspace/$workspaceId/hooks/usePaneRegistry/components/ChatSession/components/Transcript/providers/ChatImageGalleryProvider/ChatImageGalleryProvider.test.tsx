@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { AppRouter } from "@superset/host-service/trpc";
 import type { TRPCLink } from "@trpc/client";
 
@@ -8,7 +8,9 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@superset/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
@@ -19,8 +21,18 @@ const { AttachmentImage } = await import("../../components/AttachmentImage");
 const { galleryImageId } = await import("../../utils/galleryImages");
 const { ChatImageGalleryProvider } = await import("./ChatImageGalleryProvider");
 
+const objectUrls = new Map<string, Blob>();
+const createObjectURL = spyOn(URL, "createObjectURL").mockImplementation(
+	(blob) => {
+		const url = `blob:test/${objectUrls.size}`;
+		objectUrls.set(url, blob as Blob);
+		return url;
+	},
+);
+
 afterEach(cleanup);
 afterAll(() => {
+	createObjectURL.mockRestore();
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
@@ -56,6 +68,7 @@ function renderGallery(thumbnails: number) {
 			observer.next({ result: { data } });
 			observer.complete();
 		});
+	const queryClient = new QueryClient();
 	const view = render(
 		<electronTrpc.Provider
 			client={electronTrpc.createClient({ links: [] })}
@@ -63,28 +76,31 @@ function renderGallery(thumbnails: number) {
 		>
 			<workspaceTrpc.Provider
 				client={workspaceTrpc.createClient({ links: [link] })}
-				queryClient={new QueryClient()}
+				queryClient={queryClient}
 			>
-				<ChatPaneActionsProvider workspaceId="ws">
-					<ChatImageGalleryProvider images={images}>
-						{images.slice(0, thumbnails).map((image) => (
-							<AttachmentImage
-								key={image.id}
-								owner={image.id.includes("m-a") ? "m-a" : "m-b"}
-								path={image.path}
-								type={image.mimeType}
-							/>
-						))}
-					</ChatImageGalleryProvider>
-				</ChatPaneActionsProvider>
+				<QueryClientProvider client={queryClient}>
+					<ChatPaneActionsProvider workspaceId="ws">
+						<ChatImageGalleryProvider images={images}>
+							{images.slice(0, thumbnails).map((image) => (
+								<AttachmentImage
+									key={image.id}
+									owner={image.id.includes("m-a") ? "m-a" : "m-b"}
+									path={image.path}
+									type={image.mimeType}
+								/>
+							))}
+						</ChatImageGalleryProvider>
+					</ChatPaneActionsProvider>
+				</QueryClientProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
 	);
 	return { view, reads };
 }
 
-function shownSrc(view: ReturnType<typeof render>): string | null {
-	return within(view.getByRole("dialog")).getByRole("img").getAttribute("src");
+async function shownBytes(view: ReturnType<typeof render>) {
+	const image = within(view.getByRole("dialog")).getByRole("img");
+	return objectUrls.get(image.getAttribute("src") ?? "")?.text();
 }
 
 describe("ChatImageGalleryProvider", () => {
@@ -93,19 +109,13 @@ describe("ChatImageGalleryProvider", () => {
 		fireEvent.click(
 			await waitFor(() => view.getByRole("button", { name: "Preview a.png" })),
 		);
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("a.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("a.png"));
 		expect(view.getByText("1 of 3")).toBeTruthy();
 
 		fireEvent.keyDown(window, { key: "ArrowRight" });
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("b.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("b.png"));
 		fireEvent.click(view.getByRole("button", { name: "Next image" }));
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("c.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("c.png"));
 		expect(view.getByText("3 of 3")).toBeTruthy();
 	});
 
@@ -116,14 +126,10 @@ describe("ChatImageGalleryProvider", () => {
 		);
 		await waitFor(() => view.getByText("1 of 3"));
 		fireEvent.keyDown(window, { key: "ArrowLeft" });
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("c.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("c.png"));
 		expect(view.getByText("3 of 3")).toBeTruthy();
 		fireEvent.click(view.getByRole("button", { name: "Next image" }));
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("a.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("a.png"));
 		expect(view.getByText("1 of 3")).toBeTruthy();
 	});
 
@@ -147,9 +153,7 @@ describe("ChatImageGalleryProvider", () => {
 		fireEvent.click(first);
 		await waitFor(() => view.getByRole("dialog"));
 		fireEvent.keyDown(window, { key: "ArrowRight" });
-		await waitFor(() =>
-			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("b.png")}`),
-		);
+		await waitFor(async () => expect(await shownBytes(view)).toBe("b.png"));
 		fireEvent.keyDown(window, { key: "Escape" });
 		await waitFor(() =>
 			expect(document.activeElement).toBe(
