@@ -22034,6 +22034,9 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
+msgid "The agent changed elsewhere. Review your selection before saving again."
+msgstr "智能体已在其他位置更改。请在再次保存前检查你的选择。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"
 

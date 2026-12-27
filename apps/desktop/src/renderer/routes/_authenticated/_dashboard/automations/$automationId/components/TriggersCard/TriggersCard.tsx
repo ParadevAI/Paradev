@@ -9,7 +9,6 @@ import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { nextOccurrenceAfter } from "@superset/shared/rrule";
 import type { RouterOutputs } from "@superset/trpc";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
-import type { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import type {
@@ -23,10 +22,6 @@ import { AutomationTagsPicker } from "./components/AutomationTagsPicker";
 import { CloudWorkspacePicker } from "./components/CloudWorkspacePicker";
 import { MachineSizePicker } from "./components/MachineSizePicker";
 import { SessionModePicker } from "./components/SessionModePicker";
-
-export type AutomationUpdatePatch = Partial<
-	Omit<Parameters<typeof apiTrpcClient.automation.update.mutate>[0], "id">
->;
 
 type AutomationDetail = RouterOutputs["automation"]["get"];
 

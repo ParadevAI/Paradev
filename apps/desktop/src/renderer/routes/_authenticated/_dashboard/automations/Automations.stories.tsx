@@ -348,8 +348,11 @@ export const RefreshUnavailable: Story = {
 		await userEvent.click(await within(document.body).findByText("Opus"));
 		const save = canvas.getByRole("button", { name: "Save" });
 		const original = answers["automation.get"];
-		answers["automation.get"] = () => {
-			throw new Error("Offline");
+		const calls = apiTrpcClient.automation.update.mutate.mock.calls.length;
+		answers["automation.get"] = (input) => {
+			if (apiTrpcClient.automation.update.mutate.mock.calls.length > calls)
+				throw new Error("Offline");
+			return original(input);
 		};
 		try {
 			await userEvent.click(save);
@@ -370,5 +373,68 @@ export const RefreshUnavailable: Story = {
 		} finally {
 			answers["automation.get"] = original;
 		}
+	},
+};
+
+export const SavedTriggerRefresh: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Add Trigger" }),
+		);
+		await userEvent.type(
+			await within(document.body).findByPlaceholderText("Search triggers..."),
+			"Hourly",
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", { name: /Hourly/ }),
+		);
+		const original = answers["automation.get"];
+		answers["automation.get"] = () => {
+			throw new Error("Offline");
+		};
+		try {
+			await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+			await canvas.findByRole("button", { name: "Refresh" });
+			await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+			await expect(
+				canvas.getByRole("button", { name: "Add Trigger" }),
+			).toBeDisabled();
+		} finally {
+			answers["automation.get"] = original;
+		}
+		const calls = apiTrpcClient.automation.update.mutate.mock.calls.length;
+		await userEvent.click(canvas.getByRole("button", { name: "Refresh" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Add Trigger" })).toBeEnabled(),
+		);
+		await expect(apiTrpcClient.automation.update.mutate).toHaveBeenCalledTimes(
+			calls,
+		);
+	},
+};
+
+export const AgentChangedElsewhere: Story = {
+	args: triage,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Sonnet" }),
+		);
+		await userEvent.click(await within(document.body).findByText("Opus"));
+		const update = apiTrpcClient.automation.update.mutate;
+		await update({ id: "sonnet", agent: "codex", model: "gpt-6.3-astra" });
+		const calls = update.mock.calls.length;
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+		);
+		await expect(canvas.getByRole("button", { name: "Opus" })).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", { name: "Discard" }),
+		);
+		await canvas.findByRole("button", { name: "Codex" });
+		await expect(update).toHaveBeenCalledTimes(calls);
 	},
 };

@@ -38,13 +38,12 @@ import {
 } from "../../../utils/agentIdentity";
 import type { AutomationEditActions } from "../AutomationDetailHeader";
 import { PreviousRunsList } from "../PreviousRunsList";
-import {
-	type AutomationUpdatePatch,
-	type ScopeDraft,
-	TriggersCard,
-} from "../TriggersCard";
+import { type ScopeDraft, TriggersCard } from "../TriggersCard";
 import { EnvironmentPicker } from "./components/EnvironmentPicker";
-import { useAutomationDraft } from "./hooks/useAutomationDraft";
+import {
+	type AutomationDraft,
+	useAutomationDraft,
+} from "./hooks/useAutomationDraft";
 import { useAutomationModels } from "./hooks/useAutomationModels";
 
 type DetailTab = "settings" | "runs";
@@ -89,9 +88,46 @@ export function AutomationBody({
 	const queryClient = useQueryClient();
 	const utils = cloudTrpc.useUtils();
 
+	const [awaitingIds, setAwaitingIds] = useState<{
+		previous: typeof automation.triggers;
+		submitted: DraftTrigger[];
+	} | null>(null);
+	if (awaitingIds && awaitingIds.previous !== automation.triggers) {
+		setAwaitingIds(null);
+	}
+
+	const refreshDetails = async (submitted?: DraftTrigger[]) => {
+		try {
+			await utils.automation.get.invalidate({ id: automation.id }, undefined, {
+				throwOnError: true,
+			});
+			setAwaitingIds(null);
+		} catch {
+			// The write committed. Replaying new triggers without their assigned IDs replaces them.
+			if (submitted)
+				setAwaitingIds({ previous: automation.triggers, submitted });
+		}
+	};
+
 	const updateMutation = useMutation({
-		mutationFn: (patch: AutomationUpdatePatch) =>
-			apiTrpcClient.automation.update.mutate({ id: automation.id, ...patch }),
+		mutationFn: async (patch: Partial<AutomationDraft>) => {
+			const id = automation.id;
+			if (patch.model !== undefined) {
+				const latest = await utils.automation.get.fetch(
+					{ id },
+					{ staleTime: 0 },
+				);
+				if (latest.agent !== automation.agent && latest.agent !== patch.agent) {
+					throw new Error(
+						t({
+							message:
+								"The agent changed elsewhere. Review your selection before saving again.",
+						}),
+					);
+				}
+			}
+			return apiTrpcClient.automation.update.mutate({ id, ...patch });
+		},
 		onSuccess: async ({ prompt, ...settings }, patch) => {
 			const key = { id: automation.id };
 			utils.automation.get.setData(
@@ -106,10 +142,7 @@ export function AutomationBody({
 			);
 			utils.automation.getPrompt.setData(key, { ...key, prompt });
 			await Promise.all([
-				// Only the detail query returns IDs for newly saved triggers.
-				utils.automation.get.invalidate(key, undefined, {
-					throwOnError: patch.triggers !== undefined,
-				}),
+				refreshDetails(patch.triggers),
 				utils.automation.getPrompt.invalidate(key),
 				utils.automation.list.invalidate(),
 				queryClient.invalidateQueries({
@@ -145,13 +178,15 @@ export function AutomationBody({
 			tags: automation.tags,
 			continueAgentSession: automation.continueAgentSession,
 			reuseWorkspace: automation.reuseWorkspace,
-			triggers: automation.triggers.map((trigger) => ({
-				id: trigger.id,
-				connectionId: trigger.connectionId,
-				config: trigger.config as DraftTrigger["config"],
-			})),
+			triggers:
+				awaitingIds?.submitted ??
+				automation.triggers.map((trigger) => ({
+					id: trigger.id,
+					connectionId: trigger.connectionId,
+					config: trigger.config as DraftTrigger["config"],
+				})),
 		}),
-		[automation],
+		[automation, awaitingIds],
 	);
 
 	const { accounts, isPending: connectionsPending } = useProviderConnections(
@@ -403,11 +438,24 @@ export function AutomationBody({
 					<div className="mt-7 flex flex-col">
 						{tab === "settings" ? (
 							<fieldset disabled={readOnly} className="contents">
+								{awaitingIds && (
+									<div className="flex items-center gap-2 text-xs text-muted-foreground">
+										<Trans>Automation saved</Trans>
+										<Button
+											size="sm"
+											variant="outline"
+											onClick={() => void refreshDetails()}
+											disabled={saving}
+										>
+											<Trans>Refresh</Trans>
+										</Button>
+									</div>
+								)}
 								<TriggersCard
 									defaultEnvironmentId={environments[0]?.id ?? null}
 									automation={automation}
 									hostId={hostId}
-									readOnly={readOnly || saving}
+									readOnly={readOnly || saving || !!awaitingIds}
 									scope={{
 										model: draft.model,
 										v2ProjectId: draft.v2ProjectId,

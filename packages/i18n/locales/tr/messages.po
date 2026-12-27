@@ -22034,6 +22034,9 @@ msgstr "etkin kuruluş"
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
 
+msgid "The agent changed elsewhere. Review your selection before saving again."
+msgstr "Ajan başka bir yerde değiştirildi. Yeniden kaydetmeden önce seçiminizi kontrol edin."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Ajan değişikliği test etmek için aynı bölmede tıklar ve yazar. Siz de izlersiniz."
 

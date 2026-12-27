@@ -22034,6 +22034,9 @@ msgstr "активная организация"
 msgid "The address is unreachable"
 msgstr "Адрес недоступен"
 
+msgid "The agent changed elsewhere. Review your selection before saving again."
+msgstr "Агент был изменён в другом месте. Проверьте свой выбор перед повторным сохранением."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент кликает и вводит текст в той же панели, чтобы проверить изменение. Вы видите это сами."
 
