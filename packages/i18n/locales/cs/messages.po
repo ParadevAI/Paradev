@@ -6671,6 +6671,9 @@ msgstr "Spouštěč se nepodařilo změnit"
 msgid "Couldn't check"
 msgstr "Nepodařilo se ověřit"
 
+msgid "Couldn't check connected accounts."
+msgstr "Nepodařilo se ověřit připojené účty."
+
 msgid "Couldn't check the move"
 msgstr "Přesun se nepodařilo zkontrolovat"
 

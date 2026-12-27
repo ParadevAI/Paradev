@@ -6671,6 +6671,9 @@ msgstr "Tetikleyici değiştirilemedi"
 msgid "Couldn't check"
 msgstr "Kontrol edilemedi"
 
+msgid "Couldn't check connected accounts."
+msgstr "Bağlı hesaplar kontrol edilemedi."
+
 msgid "Couldn't check the move"
 msgstr "Taşıma kontrol edilemedi"
 

@@ -6665,6 +6665,9 @@ msgstr "Не вдалося змінити тригер"
 msgid "Couldn't check"
 msgstr "Не вдалося перевірити"
 
+msgid "Couldn't check connected accounts."
+msgstr "Не вдалося перевірити підключені облікові записи."
+
 msgid "Couldn't check the move"
 msgstr "Не вдалося перевірити перенесення"
 

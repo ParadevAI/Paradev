@@ -6671,6 +6671,9 @@ msgstr "트리거를 변경할 수 없습니다"
 msgid "Couldn't check"
 msgstr "확인할 수 없음"
 
+msgid "Couldn't check connected accounts."
+msgstr "연결된 계정을 확인할 수 없습니다."
+
 msgid "Couldn't check the move"
 msgstr "옮기기를 확인하지 못했습니다"
 

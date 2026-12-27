@@ -6671,6 +6671,9 @@ msgstr "Impossibile modificare il trigger"
 msgid "Couldn't check"
 msgstr "Impossibile verificare"
 
+msgid "Couldn't check connected accounts."
+msgstr "Impossibile verificare gli account collegati."
+
 msgid "Couldn't check the move"
 msgstr "Impossibile verificare lo spostamento"
 

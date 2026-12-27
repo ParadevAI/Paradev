@@ -29,6 +29,8 @@ export function useProviderConnections(organizationId: string): {
 	needsReauth: Record<string, boolean>;
 	accounts: Record<string, ProviderAccount[]>;
 	isPending: boolean;
+	isUnavailable: boolean;
+	retry: () => void;
 } {
 	const query = cloudTrpc.integration.connectionStatus.useQuery(
 		{ organizationId },
@@ -43,6 +45,7 @@ export function useProviderConnections(organizationId: string): {
 		},
 	);
 
+	const { refetch } = query;
 	return useMemo(() => {
 		const connected: Record<string, boolean> = {};
 		const needsReauth: Record<string, boolean> = {};
@@ -52,6 +55,13 @@ export function useProviderConnections(organizationId: string): {
 			needsReauth[provider] = state.needsReauth;
 			accounts[provider] = state.accounts;
 		}
-		return { connected, needsReauth, accounts, isPending: query.isPending };
-	}, [query.data, query.isPending]);
+		return {
+			connected,
+			needsReauth,
+			accounts,
+			isPending: query.isPending,
+			isUnavailable: query.isError && query.data === undefined,
+			retry: () => void refetch(),
+		};
+	}, [query.data, query.isError, query.isPending, refetch]);
 }

@@ -516,6 +516,93 @@ export const PromptPreviewRetry: Story = {
 	},
 };
 
+export const RetryReadOnlyConnections: Story = {
+	args: { path: "/automations/team", failed: "integration.connectionStatus" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		const retry = canvas.getByRole("button", { name: "Try again" });
+		await expect(retry).toBeEnabled();
+		await userEvent.click(retry);
+		await waitFor(() => expect(retry).not.toBeInTheDocument());
+		await expect(canvas.getByRole("button", { name: "Sonnet" })).toBeDisabled();
+	},
+};
+
+export const RetryConnections: Story = {
+	beforeEach: () => {
+		const status = answers["integration.connectionStatus"];
+		answers["integration.connectionStatus"] = () => {
+			throw new Error("Connection lost");
+		};
+		const get = answers["automation.get"];
+		answers["automation.get"] = (input) => ({
+			...(get(input) as object),
+			triggers: [
+				{ id: "hook", connectionId: null, config: { kind: "webhook" } },
+				{
+					id: "trigger",
+					connectionId: "work",
+					config: {
+						kind: "slack",
+						event: "message_in_channel",
+						messageFilter: null,
+						actor: { mode: "any" },
+						channels: { mode: "list", ids: ["general"] },
+						completionReaction: "white_check_mark",
+					},
+				},
+			],
+		});
+		return () => {
+			answers["integration.connectionStatus"] = status;
+			answers["automation.get"] = get;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Couldn't check connected accounts.");
+		await expect(
+			canvas.queryByText(/no longer connected/),
+		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Unknown account")).not.toBeInTheDocument();
+		await expect(
+			canvas.getByRole("button", { name: "Add Trigger" }),
+		).toBeEnabled();
+		await expect(
+			canvas.queryByText("Requires connection"),
+		).not.toBeInTheDocument();
+		await userEvent.click(await canvas.findByText(/^Review the last 24 hours/));
+		await userEvent.keyboard("Draft");
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled(),
+		);
+		await expect(
+			answers["automation.getPrompt"]({ id: "digest" }),
+		).toMatchObject({ prompt: expect.stringContaining("Draft") });
+		const update = apiTrpcClient.automation.update.mutate;
+		const calls = update.mock.calls.length;
+		await userEvent.click(
+			canvas.getAllByRole("button", { name: "Remove trigger" })[0],
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+		);
+		await expect(update).toHaveBeenCalledTimes(calls);
+		answers["integration.connectionStatus"] = () => ({});
+		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByText("Couldn't check connected accounts."),
+			).not.toBeInTheDocument(),
+		);
+		await canvas.findByText("Requires connection");
+	},
+};
+
 export const AddTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(

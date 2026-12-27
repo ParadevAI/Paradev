@@ -6671,6 +6671,9 @@ msgstr "Không thể thay đổi trigger"
 msgid "Couldn't check"
 msgstr "Không thể kiểm tra"
 
+msgid "Couldn't check connected accounts."
+msgstr "Không thể kiểm tra các tài khoản đã kết nối."
+
 msgid "Couldn't check the move"
 msgstr "Không thể kiểm tra việc chuyển"
 
