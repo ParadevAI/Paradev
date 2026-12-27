@@ -1,0 +1,1 @@
+export { dataUrlFile } from "./dataUrlFile";

@@ -17,7 +17,7 @@ import {
 import { isDropHandled, markDropHandled } from "../../utils/handledDrops";
 
 type DropZoneContextValue = {
-	register(sink: (files: FileList) => void): () => void;
+	register(sink: (files: File[]) => void): () => void;
 };
 
 const ComposerDropZoneContext = createContext<DropZoneContextValue | null>(
@@ -49,7 +49,7 @@ export function ComposerDropZone({
 	ref,
 	onKeyDown,
 }: ComposerDropZoneProps) {
-	const sinkRef = useRef<((files: FileList) => void) | null>(null);
+	const sinkRef = useRef<((files: File[]) => void) | null>(null);
 	const [isDraggingFiles, setIsDraggingFiles] = useState(false);
 	const dragEndTimerRef = useRef<number | null>(null);
 
@@ -102,10 +102,11 @@ export function ComposerDropZone({
 					setIsDraggingFiles(false);
 					if (isDropHandled(event.nativeEvent)) return;
 					const sink = sinkRef.current;
-					if (!sink || event.dataTransfer.files.length === 0) return;
+					const files = [...event.dataTransfer.files];
+					if (!sink || files.length === 0) return;
 					event.preventDefault();
 					markDropHandled(event.nativeEvent);
-					sink(event.dataTransfer.files);
+					sink(files);
 				}}
 			>
 				{children}

@@ -10,6 +10,7 @@ import { AttachmentPartImage } from "./AttachmentPartImage";
 const meta = {
 	component: AttachmentPartImage,
 	args: {
+		owner: "message-1",
 		part: {
 			type: "attachment",
 			attachmentId: "att-receipt",

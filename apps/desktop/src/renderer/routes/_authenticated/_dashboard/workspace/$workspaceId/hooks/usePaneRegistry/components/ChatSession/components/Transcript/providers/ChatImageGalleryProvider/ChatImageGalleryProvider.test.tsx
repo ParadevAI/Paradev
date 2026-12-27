@@ -1,6 +1,7 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
 import type { AppRouter } from "@superset/host-service/trpc";
 import type { TRPCLink } from "@trpc/client";
+import type { ReactNode } from "react";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -8,7 +9,9 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { observable } = await import("@trpc/server/observable");
 const { workspaceTrpc } = await import("@superset/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
@@ -24,6 +27,14 @@ afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
+function withQueryClient({ children }: { children: ReactNode }) {
+	return (
+		<QueryClientProvider client={new QueryClient()}>
+			{children}
+		</QueryClientProvider>
+	);
+}
+
 const DIR = ".superset/attachments";
 const images = ["a", "b", "c"].map((name) => ({
 	id: galleryImageId(`m-${name}`, `${DIR}/${name}.png`),
@@ -36,7 +47,7 @@ function contentFor(absolutePath: string): string {
 	return btoa(absolutePath.split("/").pop() ?? "");
 }
 
-function renderGallery(thumbnails: number) {
+function renderGallery(thumbnails: number, unlisted?: ReactNode) {
 	const reads: string[] = [];
 	const link: TRPCLink<AppRouter> = () => (call) =>
 		observable((observer) => {
@@ -75,10 +86,12 @@ function renderGallery(thumbnails: number) {
 								type={image.mimeType}
 							/>
 						))}
+						{unlisted}
 					</ChatImageGalleryProvider>
 				</ChatPaneActionsProvider>
 			</workspaceTrpc.Provider>
 		</electronTrpc.Provider>,
+		{ wrapper: withQueryClient },
 	);
 	return { view, reads };
 }
@@ -137,6 +150,20 @@ describe("ChatImageGalleryProvider", () => {
 			expect(reads).toContain(`/work/${DIR}/b.png`);
 			expect(reads).toContain(`/work/${DIR}/c.png`);
 		});
+	});
+
+	test("an image outside the list opens alone", async () => {
+		const { view } = renderGallery(
+			0,
+			<AttachmentImage owner="nested" path={`${DIR}/a.png`} type="image/png" />,
+		);
+		fireEvent.click(
+			await waitFor(() => view.getByRole("button", { name: "Preview a.png" })),
+		);
+		await waitFor(() =>
+			expect(shownSrc(view)).toBe(`data:image/png;base64,${btoa("a.png")}`),
+		);
+		expect(view.queryByRole("button", { name: "Next image" })).toBeNull();
 	});
 
 	test("closing returns focus to the thumbnail of the image shown", async () => {

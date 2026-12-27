@@ -1,49 +1,45 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { ChatImageGalleryProvider } from "../../../../providers/ChatImageGalleryProvider";
-import { galleryImageId } from "../../../../utils/galleryImages";
+import { ChatImageGalleryProvider } from "../../providers/ChatImageGalleryProvider";
+import { galleryImageId } from "../../utils/galleryImages";
 import {
 	type HostAnswers,
 	IMAGE_HOST,
 	MessageRowStoryHost,
 	STORY_WORKSPACE_ID,
-} from "../../../../utils/messageRowStories";
-import { HostAttachmentImage } from "./HostAttachmentImage";
+} from "../../utils/messageRowStories";
+import { GalleryThumbnail } from "./GalleryThumbnail";
 
 function withHost(
 	answers: HostAnswers,
-): Decorator<ComponentProps<typeof HostAttachmentImage>> {
+): Decorator<ComponentProps<typeof GalleryThumbnail>> {
 	return (Story, { args }) => (
 		<MessageRowStoryHost
 			actions={{ workspaceId: STORY_WORKSPACE_ID }}
 			answers={answers}
 		>
-			<ChatImageGalleryProvider
-				images={[
-					{
-						id: galleryImageId(args.owner, args.path),
-						path: args.path,
-						mimeType: args.type,
-						filename: args.path.split("/").pop() ?? args.path,
-					},
-				]}
-			>
+			<ChatImageGalleryProvider images={[args.image]}>
 				<Story />
 			</ChatImageGalleryProvider>
 		</MessageRowStoryHost>
 	);
 }
 
+function pathImage(path: string, filename = path.split("/").pop() ?? path) {
+	return {
+		id: galleryImageId("item-1", path),
+		path,
+		mimeType: "image/svg+xml",
+		filename,
+	};
+}
+
 const meta = {
-	component: HostAttachmentImage,
-	args: {
-		owner: "item-1",
-		path: ".paradev/attachments/checkout.png",
-		type: "image/svg+xml",
-	},
+	component: GalleryThumbnail,
+	args: { image: pathImage(".paradev/attachments/checkout.png") },
 	decorators: [withHost(IMAGE_HOST)],
-} satisfies Meta<typeof HostAttachmentImage>;
+} satisfies Meta<typeof GalleryThumbnail>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -61,12 +57,41 @@ export const Ready: Story = {
 	},
 };
 
+/** A file the user attached, read from the host's store, opens the same way. */
+export const AttachedPart: Story = {
+	args: {
+		image: {
+			id: "receipt",
+			part: {
+				type: "attachment",
+				attachmentId: "att-receipt",
+				name: "receipt.png",
+				mimeType: "image/svg+xml",
+				sizeBytes: 2048,
+			},
+			mimeType: "image/svg+xml",
+			filename: "receipt.png",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", {
+				name: "Preview receipt.png",
+			}),
+		);
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() =>
+			expect(within(dialog).getByAltText("receipt.png")).toBeVisible(),
+		);
+	},
+};
+
 /** The host has not answered yet. */
 export const Loading: Story = { decorators: [withHost({})] };
 
 /** Over the thumbnail cap: a tile that still opens the preview. */
 export const TooLarge: Story = {
-	args: { path: ".paradev/attachments/too-large-scan.png" },
+	args: { image: pathImage(".paradev/attachments/too-large-scan.png") },
 	play: async ({ canvasElement }) => {
 		await expect(
 			await within(canvasElement).findByText("too-large-scan.png"),
@@ -76,7 +101,9 @@ export const TooLarge: Story = {
 
 /** The file is gone: a file card with its name. */
 export const ReadFails: Story = {
-	args: { path: ".paradev/attachments/missing.png", name: "Design review.png" },
+	args: {
+		image: pathImage(".paradev/attachments/missing.png", "Design review.png"),
+	},
 	play: async ({ canvasElement }) => {
 		await expect(
 			await within(canvasElement).findByTitle("Design review.png"),

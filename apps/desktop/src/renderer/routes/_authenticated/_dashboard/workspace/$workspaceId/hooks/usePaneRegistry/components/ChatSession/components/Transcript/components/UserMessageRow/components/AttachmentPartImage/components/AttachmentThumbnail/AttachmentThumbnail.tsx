@@ -6,6 +6,7 @@ import {
 	useAttachmentSource,
 } from "../../../../../../hooks/useAttachmentSource";
 
+/** A part's image with no gallery to open it in, where no workspace host is mounted. */
 export function AttachmentThumbnail({
 	hostRead,
 	part,
@@ -13,13 +14,13 @@ export function AttachmentThumbnail({
 	hostRead: HostAttachmentRead | null;
 	part: AttachmentPart;
 }) {
-	const { src, isLoading } = useAttachmentSource(part, hostRead);
+	const source = useAttachmentSource(part, hostRead, { full: false });
 	const [unrenderable, setUnrenderable] = useState(false);
-	if (isLoading)
+	if (source.status === "loading")
 		return (
 			<div className="size-40 animate-pulse rounded-2xl bg-foreground/10" />
 		);
-	if (!src || unrenderable)
+	if (source.status !== "ready" || unrenderable)
 		return (
 			<AttachmentFileCard
 				className="w-auto min-w-40 max-w-72"
@@ -34,7 +35,7 @@ export function AttachmentThumbnail({
 				className="size-full object-cover"
 				draggable={false}
 				onError={() => setUnrenderable(true)}
-				src={src}
+				src={source.src}
 			/>
 		</div>
 	);

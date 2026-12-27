@@ -30,7 +30,7 @@ export function useChatImageSource(
 	const { workspaceId } = useChatPaneActions();
 	const workspaceQuery = workspaceTrpc.workspace.get.useQuery(
 		{ id: workspaceId ?? "" },
-		{ enabled: Boolean(workspaceId) },
+		{ enabled: Boolean(workspaceId && image) },
 	);
 	const worktreePath = workspaceQuery.data?.worktreePath;
 	const absolutePath = `${worktreePath}/${image?.path}`;

@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import {
 	attachmentSourceKey,
 	createCloudUrlResolver,
+	fetchBlob,
 	primeAttachmentSource,
 	readAttachmentSource,
 } from "./attachmentSource";
@@ -93,5 +94,32 @@ describe("createCloudUrlResolver", () => {
 		]);
 		expect(calls).toEqual([["a", "b", "gone"]]);
 		expect(urls).toEqual(["https://r2.test/a", "https://r2.test/b", null]);
+	});
+
+	it("rejects the reads of a call that failed, and asks again next time", async () => {
+		let down = true;
+		const resolve = createCloudUrlResolver(async (fileIds) => {
+			if (down) throw new Error("503");
+			return fileIds.map((fileId) => ({
+				fileId,
+				url: `https://r2.test/${fileId}`,
+			}));
+		});
+		await expect(Promise.all([resolve("a"), resolve("b")])).rejects.toThrow(
+			"503",
+		);
+		down = false;
+		expect(await resolve("a")).toBe("https://r2.test/a");
+	});
+});
+
+describe("fetchBlob", () => {
+	it("rejects a failed response, which null would cache as a missing file", async () => {
+		await expect(
+			fetchBlob(
+				"https://r2.test/shot",
+				async () => new Response(null, { status: 503 }),
+			),
+		).rejects.toThrow("503");
 	});
 });
