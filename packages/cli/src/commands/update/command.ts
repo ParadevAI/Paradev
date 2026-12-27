@@ -171,6 +171,9 @@ export default command({
 			);
 			tempDir = undefined;
 
+			const message = pinnedVersion
+				? `Installed ${targetVersion} (${installRoot})`
+				: `Updated ${currentVersion} → ${targetVersion} (${installRoot})`;
 			return {
 				data: {
 					current: currentVersion,
@@ -179,9 +182,9 @@ export default command({
 					installRoot,
 					...(backupRoot ? { backupRoot } : {}),
 				},
-				message: pinnedVersion
-					? `Installed ${targetVersion} (${installRoot})`
-					: `Updated ${currentVersion} → ${targetVersion} (${installRoot})`,
+				message: backupRoot
+					? `${message}\nBackup path: ${backupRoot}`
+					: message,
 			};
 		} finally {
 			try {

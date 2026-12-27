@@ -70,10 +70,13 @@ async function install(
 		log.info(`Paradev CLI ${facts.version ?? ""} found at ${facts.bin}`);
 		return { bin: facts.bin, installed: false };
 	}
+	const release = wanted
+		? `${wanted} (or the latest managed release if unavailable)`
+		: "the latest managed release";
 	const action =
 		facts.bin === `${facts.home}/${STANDALONE_CLI}` && facts.hostRuntime
-			? `Update the Paradev CLI on ${ssh.target} from ${facts.version ?? "an unknown version"} to ${wanted}?`
-			: `Install the Paradev CLI${wanted ? ` ${wanted}` : ""} on ${ssh.target} (into ~/.paradev/runtime)?`;
+			? `Update the Paradev CLI on ${ssh.target} from ${facts.version ?? "an unknown version"} to ${release}?`
+			: `Install ${release} of the Paradev CLI on ${ssh.target} (into ~/.paradev/runtime)?`;
 	if (!(await confirmStep(action, yes))) {
 		throw new CLIError("Cancelled", "The host needs the Paradev CLI to run.");
 	}

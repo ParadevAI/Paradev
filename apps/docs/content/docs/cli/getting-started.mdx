@@ -64,6 +64,14 @@ outside `runtime`. The installer and updater stop if they find an unmanaged
 or modified runtime. Preserve that directory and choose another empty
 prefix with `SUPERSET_HOME` if you need a separate install.
 
+If installation stops unexpectedly, check the PID in
+`~/.paradev/runtime.update-lock`. Only remove that lock after confirming
+the owner has exited and no installer or updater is running. If
+`runtime/` is missing, keep any `runtime.backup-*` directories and rerun the
+installer to install a complete runtime. If `runtime/` exists, verify the
+version with `~/.paradev/runtime/bin/paradev --version`. Keep backups until
+you have checked the installation and any personal files.
+
 ### Homebrew
 
 ```bash

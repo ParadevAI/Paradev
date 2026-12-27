@@ -17,7 +17,7 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 
 const MARKER = ".paradev-runtime";
@@ -152,6 +152,32 @@ export function restoreBackup(root: string, backup: string) {
 	return swap(root, backup);
 }
 
+// The host still holds the install lock if its CLI exits before reporting the swap.
+export function captureRuntimeForRecovery(root: string) {
+	const before = lstatSync(root, { bigint: true });
+	function isOriginal(path: string) {
+		const stat = lstatSync(path, { bigint: true, throwIfNoEntry: false });
+		return stat?.dev === before.dev && stat.ino === before.ino;
+	}
+	return () => {
+		if (isOriginal(root)) return;
+		const parent = dirname(root);
+		const name = readdirSync(parent).find(
+			(entry) =>
+				entry.startsWith("runtime.backup-") && isOriginal(join(parent, entry)),
+		);
+		if (!name)
+			throw new Error(`Cannot locate the previous runtime for ${root}`);
+		const backup = join(parent, name);
+		if (!lstatSync(root, { throwIfNoEntry: false })) {
+			checkBackup(root, backup);
+			renameSync(backup, root);
+			return;
+		}
+		return restoreBackup(root, backup);
+	};
+}
+
 export function installRuntime(
 	root: string,
 	staged: string,
@@ -168,5 +194,12 @@ export function installRuntime(
 	}
 	const backup = swap(root, staged);
 	if (keepBackup) return backup;
-	discardBackup(root, backup);
+	try {
+		discardBackup(root, backup);
+	} catch (error) {
+		console.warn(
+			`Installed successfully. Could not finish cleaning up ${backup}: ${String(error)}`,
+		);
+		return backup;
+	}
 }

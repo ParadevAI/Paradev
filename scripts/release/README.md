@@ -92,8 +92,9 @@ standalone CLI — no manual CLI step.
    that recreates that feed. Explicit old-to-old pins remain unsafe.
 
 The App Store review host runs its own copy of `/opt/review-host/update.sh`.
-Before publishing the first `paradev-<target>.tar.gz` archives, refresh that
-copy with `apps/review-host/update.sh` from the release checkout. Verify the
+Its timer follows desktop releases and skips CLI-only hotfixes. Before
+publishing the first desktop release with the new archive names, refresh
+that copy with `apps/review-host/update.sh` from the release checkout. Verify the
 files match before triggering the update. The updated script accepts both
 archive names.
 

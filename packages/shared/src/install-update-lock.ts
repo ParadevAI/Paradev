@@ -42,6 +42,9 @@ export function acquireInstallUpdateLock(
 	}
 	try {
 		writeFileSync(fd, String(process.pid));
+	} catch (error) {
+		unlinkSync(path);
+		throw error;
 	} finally {
 		closeSync(fd);
 	}

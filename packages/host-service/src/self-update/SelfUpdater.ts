@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import type { HostInstallSource } from "@superset/shared/host-version";
 import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
 import {
+	captureRuntimeForRecovery,
 	discardBackup,
 	isStandaloneRuntime,
 	restoreBackup,
@@ -224,22 +225,29 @@ export class SelfUpdater {
 		if (input.version) args.push("--version", input.version);
 		if (input.force) args.push("--force");
 		this.deps.log(`[self-update] running superset ${args.join(" ")}`);
-		const result = await this.deps.runCliUpdate(
-			join(root, "bin", "superset"),
-			args,
-		);
-		if (!result.ok) {
-			this.fail(
-				tail(result.stderr || result.stdout) || "paradev update failed",
+		const recover = captureRuntimeForRecovery(root);
+		let parsed: ReturnType<typeof parseUpdateOutput>;
+		try {
+			const result = await this.deps.runCliUpdate(
+				join(root, "bin", "superset"),
+				args,
 			);
-			return;
-		}
-		const parsed = parseUpdateOutput(result.stdout);
-		if (!parsed) {
-			this.fail(
-				`unexpected output from paradev update: ${tail(result.stdout)}`,
-			);
-			return;
+			if (!result.ok)
+				throw new Error(
+					tail(result.stderr || result.stdout) || "paradev update failed",
+				);
+			parsed = parseUpdateOutput(result.stdout);
+			if (!parsed || (parsed.updated && !parsed.backupRoot))
+				throw new Error(
+					`unexpected output from paradev update: ${tail(result.stdout)}`,
+				);
+		} catch (error) {
+			const retained = recover();
+			if (retained)
+				this.deps.log(
+					`[self-update] preserved interrupted runtime: ${retained}`,
+				);
+			throw error;
 		}
 		if (!parsed.updated && parsed.target === from) {
 			this.phase = "idle";

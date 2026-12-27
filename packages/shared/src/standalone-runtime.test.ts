@@ -4,6 +4,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	renameSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -11,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	captureRuntimeForRecovery,
 	discardBackup,
 	installRuntime,
 	isStandaloneRuntime,
@@ -96,4 +98,13 @@ test("cleanup rejects a path outside the update transaction", () => {
 	installRuntime(root, stage("original"));
 	expect(() => discardBackup(root, root)).toThrow("Invalid runtime backup");
 	expect(existsSync(root)).toBe(true);
+});
+
+test("the host can recover when the CLI stops between renames", () => {
+	const { root, stage } = fixture();
+	installRuntime(root, stage("original"));
+	const recover = captureRuntimeForRecovery(root);
+	renameSync(root, mkdtempSync(`${root}.backup-`));
+	recover();
+	expect(readFileSync(join(root, "version"), "utf8")).toBe("original");
 });

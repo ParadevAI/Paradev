@@ -229,6 +229,23 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBeNull();
 	});
 
+	test("restores the running build if the CLI dies after the swap", async () => {
+		const h = harness();
+		const update = h.deps.runCliUpdate;
+		const unrelated = mkdtempSync(`${h.root}.backup-`);
+		writeFileSync(join(unrelated, "personal"), "work");
+		h.deps.runCliUpdate = async (...args) => {
+			await update(...args);
+			return { ok: false, stdout: "", stderr: "interrupted" };
+		};
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.updater.status().phase).toBe("failed");
+		expect(h.calls).not.toContain("stop");
+		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+		expect(readFileSync(join(unrelated, "personal"), "utf8")).toBe("work");
+	});
+
 	test("restarts a stale host when the CLI has already updated the on-disk build", async () => {
 		const h = harness({
 			runCliUpdate: async () => ({

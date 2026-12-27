@@ -22,6 +22,8 @@ TARGET="${2:?usage: self-update-e2e.sh <dist-dir> <target-version>}"
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/superset-self-update-e2e.XXXXXX")"
 TEST_HOME="$SCRATCH/home"
 mkdir -p "$TEST_HOME"
+export HOME="$TEST_HOME"
+unset SUPERSET_HOME_DIR PARADEV_HOME_DIR
 ORG="00000000-0000-4000-8000-0000000000aa"
 SECRET="e2e-secret"
 HSPID=""
