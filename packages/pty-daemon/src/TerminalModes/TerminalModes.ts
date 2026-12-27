@@ -145,12 +145,15 @@ export class TerminalModes {
 				keyboard.flags = flags;
 				this.reclaimer.noteArm("kitty", true);
 			} else if (prefix === "<") {
-				for (let i = 0; i < (flags || 1) && stack.length > 0; i++)
-					keyboard.flags = stack.pop() ?? 0;
-				if (stack.length === 0) keyboard.flags = 0;
+				const count = flags || 1;
+				if (count > stack.length) {
+					stack.length = 0;
+					keyboard.flags = 0;
+				} else {
+					for (let i = 0; i < count; i++) keyboard.flags = stack.pop() ?? 0;
+				}
 				this.reclaimer.noteArm("kitty", keyboard.flags !== 0);
 			} else if (prefix === "=") {
-				this.reclaimer.noteArm("kitty", flags !== 0);
 				switch (params[1] || 1) {
 					case 1:
 						keyboard.flags = flags;
@@ -162,6 +165,7 @@ export class TerminalModes {
 						keyboard.flags &= ~flags;
 						break;
 				}
+				this.reclaimer.noteArm("kitty", keyboard.flags !== 0);
 			}
 		}
 	}
@@ -178,6 +182,7 @@ export class TerminalModes {
 		} else if (mode === 1006 || mode === 1016) {
 			this.value.mouseEncoding = enabled ? mode : 0;
 		} else if (mode === 47 || mode === 1047 || mode === 1049) {
+			if (this.value.alternate === enabled) return;
 			const keyboard = this.value.keyboard;
 			if (enabled) {
 				keyboard.mainFlags = keyboard.flags;

@@ -166,4 +166,27 @@ describe("TerminalModes", () => {
 		expect(restored.isEnabled(1004)).toBe(false);
 		expect(restored.snapshot().keyboard.flags).toBe(0);
 	});
+
+	test("popping the last kitty keyboard stack entry restores prior non-zero flags", () => {
+		const modes = new TerminalModes();
+		modes.feed(enc.encode("\x1b[=1;1u\x1b[>3u\x1b[<1u"));
+		expect(modes.snapshot().keyboard.flags).toBe(1);
+		// Popping past an empty stack resets to 0.
+		modes.feed(enc.encode("\x1b[<1u"));
+		expect(modes.snapshot().keyboard.flags).toBe(0);
+	});
+
+	test("redundant alt-screen entry does not clobber saved main keyboard flags", () => {
+		const modes = new TerminalModes();
+		modes.feed(enc.encode("\x1b[=1;1u\x1b[?1049h\x1b[?1049h\x1b[?1049l"));
+		expect(modes.snapshot().keyboard.flags).toBe(1);
+	});
+
+	test("clearing kitty keyboard bits with mode 3 disarms the leaked-mode reclaimer", () => {
+		const modes = new TerminalModes();
+		const marker = "\x1b]777;superset-shell-ready\x07";
+		modes.feed(enc.encode(`${marker}\x1b[=1;1u\x1b[=1;3u${marker}`));
+		expect(modes.snapshot().keyboard.flags).toBe(0);
+		expect(modes.collectDisarm()).toBeNull();
+	});
 });
