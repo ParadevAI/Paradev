@@ -19,6 +19,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { MarkdownRenderer } from "renderer/components/MarkdownRenderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { VersionRow } from "./components/VersionRow";
 
 interface VersionHistorySheetProps {
@@ -38,6 +39,7 @@ export function VersionHistorySheet({
 }: VersionHistorySheetProps) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
+	const utils = cloudTrpc.useUtils();
 	const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
 		null,
 	);
@@ -79,7 +81,16 @@ export function VersionHistorySheet({
 	const restoreMutation = useMutation({
 		mutationFn: (versionId: string) =>
 			apiTrpcClient.automation.versions.restore.mutate({ versionId }),
-		onSuccess: (restored) => {
+		onSuccess: async (restored) => {
+			const input = { id: automationId };
+			await utils.automation.getPrompt.cancel(input);
+			if (restored) {
+				utils.automation.getPrompt.setData(input, {
+					...input,
+					prompt: restored.content,
+				});
+			}
+			void utils.automation.getPrompt.invalidate(input);
 			queryClient.invalidateQueries({ queryKey: versionsQueryKey });
 			setSelectedVersionId(restored?.id ?? null);
 			toast.success(

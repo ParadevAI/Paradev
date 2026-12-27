@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Alerter } from "@superset/ui/atoms/Alert";
 import { createRootRoute } from "@tanstack/react-router";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
@@ -184,6 +185,57 @@ async function openTags(canvasElement: HTMLElement) {
 }
 
 const triage = { path: "/automations/sonnet" };
+
+export const RestorePrompt: Story = {
+	args: { path: "/automations/digest?history=true" },
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Alerter />
+			</>
+		),
+	],
+	beforeEach: () => {
+		const versions = apiTrpcClient.automation.versions;
+		const getContent = versions.getContent.query;
+		const restore = versions.restore.mutate;
+		const previous = "Summarize the last three releases.";
+		versions.getContent.query = async () => ({ content: previous });
+		versions.restore.mutate = fn(
+			async ({ versionId }: { versionId: string }) => {
+				await apiTrpcClient.automation.update.mutate({
+					id: "digest",
+					prompt: previous,
+				});
+				return { id: versionId, content: previous };
+			},
+		);
+		return () => {
+			versions.getContent.query = getContent;
+			versions.restore.mutate = restore;
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const body = within(document.body);
+		const sheet = within(
+			await body.findByRole("dialog", { name: /Prompt history/ }),
+		);
+		await sheet.findByText("Summarize the last three releases.");
+		await userEvent.click(sheet.getByRole("button", { name: "Restore" }));
+		const confirm = await body.findByRole("dialog", {
+			name: "Restore this version?",
+		});
+		await userEvent.click(
+			within(confirm).getByRole("button", { name: "Restore" }),
+		);
+		await waitFor(() => expect(confirm).not.toBeInTheDocument());
+		await userEvent.click(sheet.getByRole("button", { name: "Close" }));
+		await within(canvasElement).findByText(
+			"Summarize the last three releases.",
+		);
+	},
+};
 
 export const AgentSelection: Story = {
 	args: triage,
