@@ -107,7 +107,7 @@ export default command({
 				].join("; "),
 			);
 			log.outro(
-				"The CLI stays installed in ~/superset. The host stays listed, offline, until you delete it in Settings → Hosts.",
+				"The CLI stays installed. The host stays listed, offline, until you delete it in Settings → Hosts.",
 			);
 			return {
 				data: { hostId, removedServices: removed, revokedKeys: revoked },

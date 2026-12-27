@@ -12,8 +12,7 @@ step). One entry point: **`bun run release`**.
 - **CLI hotfixes lead by a patch.** Between desktop releases, a CLI-only fix bumps
   a plain patch above the current CLI (`1.14.1 → 1.14.2`), within desktop's minor
   line, until the next desktop release catches up.
-- **No prerelease suffixes.** A suffix sorts *below* the release (so `superset
-  update` won't deliver it) and fails the host-service min-version floor
+- **No prerelease suffixes.** A suffix sorts *below* the release and fails the host-service min-version floor
   (`semver.satisfies` excludes prereleases). Everything stays plain.
 - **pty-daemon** is on its own `0.x` track, bumped only with `--daemon`.
 - **API status floors.** The API sends old cloud workspace status names to clients
@@ -79,6 +78,30 @@ auto-updater reads. Publishing (either way) also triggers
 `release-cli-lockstep.yml`, which tags `cli-v<version>` and ships the matching
 standalone CLI — no manual CLI step.
 
+## Before the first release with Paradev archive names
+
+1. Before merging the installer, cut a CLI hotfix from a dedicated branch
+   containing this change. Verify `cli-v2-latest/version.txt` and all four
+   `paradev-<target>.tar.gz` downloads. The current installer still needs
+   `cli-latest`. Never upload a new archive to that feed.
+2. Merge only after those checks pass. Once the marketing deploy finishes,
+   verify the public installer in a disposable home, including both CLI
+   names and SSH setup from a released client. Immediately retire the old
+   feed with `gh release delete cli-latest --yes --cleanup-tag`. Verify the
+   old rolling updater fails before swapping files. Never rerun a workflow
+   that recreates that feed. Explicit old-to-old pins remain unsafe.
+3. The first publication skips Homebrew because SSH setup needs the new
+   public installer. Once it is live, run
+   `gh workflow run bump-homebrew.yml --ref main -f tag=cli-v<version>`
+   for the version currently in the managed feed and check both formulae.
+
+The App Store review host runs its own copy of `/opt/review-host/update.sh`.
+Its timer follows desktop releases and skips CLI-only hotfixes. Before
+publishing the first desktop release with the new archive names, refresh
+that copy with `apps/review-host/update.sh` from the release checkout. Verify the
+files match before triggering the update. The updated script accepts both
+archive names.
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
@@ -114,8 +137,9 @@ git tag -d cli-v1.14.0-2                               # delete local tag
 # then re-run the release, or pass --republish (desktop) to recreate the same version
 ```
 
-Re-cutting an **older** `cli-v` tag is safe: `release-cli.yml` only moves the
-rolling `cli-latest` pointer (and Homebrew) forward, never backward.
+Only re-cut a CLI tag from code that uses the new archive names. A historical
+workflow can restore the unsafe feed. The current workflow only moves the
+`cli-v2-latest` pointer and Homebrew forward.
 
 ## Agent / non-interactive
 
