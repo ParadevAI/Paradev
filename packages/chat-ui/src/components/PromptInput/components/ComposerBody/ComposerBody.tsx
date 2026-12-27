@@ -1098,8 +1098,9 @@ export function ComposerBody({
 		void entry.select(actionContextRef.current);
 	};
 
-	// While dictating, Escape cancels and Enter stops or retries, never sends;
-	// both win over the composer's own Escape/Enter (stopping the agent, send).
+	const sendButtonRef = useRef<HTMLButtonElement>(null);
+	// Capture before the editor handles Enter or Escape. A focused Send
+	// button keeps its native keyboard activation.
 	useEffect(() => {
 		if (dictationSession.status === "idle") return;
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -1111,6 +1112,12 @@ export function ComposerBody({
 				return;
 			}
 			if (event.key !== "Enter" || event.shiftKey) return;
+			if (
+				event.target === sendButtonRef.current &&
+				!event.metaKey &&
+				!event.ctrlKey
+			)
+				return;
 			event.preventDefault();
 			event.stopPropagation();
 			if (dictationSession.status === "recording")
@@ -1387,6 +1394,7 @@ export function ComposerBody({
 	);
 	const sendButton = field ? null : (
 		<button
+			ref={sendButtonRef}
 			type="button"
 			aria-label={
 				status === "ready"

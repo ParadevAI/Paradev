@@ -813,7 +813,12 @@ export const SendRecording: Story = {
 		await userEvent.type(canvas.getByRole("textbox"), "On main:");
 		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
 		await canvas.findByRole("button", { name: "Stop dictation" });
-		await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole("button", { name: "Send message" }),
+		).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
 		await waitFor(() =>
 			expect(args.onSubmit).toHaveBeenCalledWith(
 				expect.objectContaining({

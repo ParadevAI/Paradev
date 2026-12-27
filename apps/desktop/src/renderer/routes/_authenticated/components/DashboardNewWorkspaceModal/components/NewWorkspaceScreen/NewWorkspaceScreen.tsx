@@ -798,6 +798,9 @@ export function NewWorkspaceScreen({
 		draft.checkout,
 		draft.baseBranch,
 		selectedAgent,
+		modeForLaunch,
+		launchModel,
+		launchEffort,
 	]);
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
