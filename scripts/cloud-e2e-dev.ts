@@ -35,6 +35,7 @@ import {
 	isWorkspaceBranch,
 	workspaceBranchName,
 } from "./cloud-e2e-dev/access";
+import { findDevEnvironment } from "./cloud-e2e-dev/environment";
 
 const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
@@ -240,10 +241,9 @@ async function seedDevEnvironment({
 		returning id`;
 	if (!repository) fail(`${owner}/${name} is already another installation's`);
 
-	const findEnvironment = () => sql`
-		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
-		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
-	let [environment] = await findEnvironment();
+	const findEnvironment = () =>
+		findDevEnvironment(sql, organizationId, E2E_ENVIRONMENT_NAME);
+	let environment = await findEnvironment();
 	if (!environment) {
 		const json = {
 			organizationId,
@@ -259,13 +259,15 @@ async function seedDevEnvironment({
 		});
 		const [answer] = await response.json();
 		if (!answer?.result) fail(`environment.create answered ${response.status}`);
-		[environment] = await findEnvironment();
+		environment = await findEnvironment();
 	}
 	await sql.close();
 	step(
 		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
 	);
-	return environment as { region: string; bundle_sha: string };
+	if (!environment?.bundle_sha)
+		fail("No released sandbox bundle found. See the cloud-e2e-dev skill.");
+	return { region: environment.region, bundle_sha: environment.bundle_sha };
 }
 
 /**
@@ -290,7 +292,9 @@ async function refuseMissingAgentToolsDrive(environment: {
 		throw error;
 	});
 	if (!found)
-		fail(`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}; see the skill`);
+		fail(
+			`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}. See the cloud-e2e-dev skill for dev-agent-tools ${environment.bundle_sha} ${environment.region}.`,
+		);
 	step(`${drive} is in ${env.VERCEL_SANDBOX_PROJECT_ID}`);
 }
 

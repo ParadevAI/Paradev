@@ -67,7 +67,10 @@ box, tunnel or billing records. The full run repeats this check even if
   Autumn customer's `cloud_access` flag. Use `customers.get` with the
   sandbox key and the organization ID as `customer_id`. A 404 means the
   sandbox customer is missing. A customer without the flag lacks access.
-  If the flag is present, check the API's configuration and billing cache
+  Check `features.get` for `cloud_access` in the sandbox catalog before
+  provisioning. The Team plan can grant `pro_access` without cloud access.
+  A missing feature needs a sandbox catalog owner. Do not change shared
+  plans. If the flag is present, check the API configuration and cache
   before considering any plan change.
 - **Missing sandbox access.** Prefer an already enabled dev organization.
   If one needs provisioning, follow [Autumn](../autumn/SKILL.md) with the
@@ -76,6 +79,10 @@ box, tunnel or billing records. The full run repeats this check even if
   amount of the first charge (or that there is none), and get approval
   before applying it. Verify the flag with `customers.get`, then rerun
   `--check-access`. If access remains unavailable, report the blocker.
+  Confirm cleanup access first. A sandbox key can create a customer but
+  lack `billing:write` or `customers:write`. Use the authorized Autumn
+  Sandbox dashboard if needed. Remove only temporary records from this
+  run, including any sandbox Stripe customer created by this run, and verify deletion.
   Never change production billing, edit the billing cache or bypass the
   cloud guard.
 
@@ -117,22 +124,21 @@ box, tunnel or billing records. The full run repeats this check even if
 - A box needs two things in the dev project that a release puts only into
   production's: the bundle's agent-tools drive `agent-tools-<region>-<sha 12>`
   (else `Drive not found`) and the image `superset-hostsvc` in the project's
-  registry (else `Image not found`). Both are kept between sessions. To boot a
-  newer released bundle (the sandbox workflow's "Production release" log prints
-  `bundle: <sha> published`), from the repository root, with the organization
-  id the script prints:
+  registry (else `Image not found`). A workspace boots the newest release
+  in `sandbox_bundles`, even if the environment pins an older bundle.
+  Use the SHA and region from the missing drive error. Changing the
+  environment's `bundle_sha` cannot fix a missing drive.
 
   ```bash
-  set -a && . ./.env && set +a && bun scripts/cloud-e2e-dev.ts --check-database &&
-    bun run --cwd packages/sandbox record-bundle <sha> &&
-    psql "$DATABASE_URL_UNPOOLED" -c "update environments set bundle_sha = '<sha>' where name = 'e2e-dev-env' and organization_id = '<organization id>'" &&
-    bun run --cwd packages/sandbox dev-agent-tools <sha>
+  bun scripts/cloud-e2e-dev.ts --check-database &&
+    (set -a && . ./.env && set +a && bun run --cwd packages/sandbox dev-agent-tools <sha> <region>)
   ```
 
-  `--check-database` stops before the writes unless both database URLs are a
-  Neon branch that is not production's. `dev-agent-tools` takes the agents from
-  the bundle on the CDN, not from this checkout's `assets.json`, which can pin
-  others. It refuses any project value that is not a `prj_` id, and production's.
+  If the branch has no released bundle, first record a published SHA
+  from the sandbox workflow's Production release log with
+  `bun run --cwd packages/sandbox record-bundle <sha>` in the same
+  verified dev environment. Then run the check again. The drive builder
+  uses the released CDN bundle and refuses production's project ID.
 
   A box installs the bundle its claim names at boot, so the image needs a
   rebuild only when the Dockerfile in `packages/sandbox/src/image.ts` changes.
@@ -176,7 +182,7 @@ reason on the first failed check:
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
 | Vercel resolves `VERCEL_SANDBOX_PROJECT_ID` (an id or a name) to a project that is not production's `sandboxes` | the dev API creating, stopping or deleting boxes in production |
 | Vercel returns that project for `VERCEL_SANDBOX_TOKEN` and `VERCEL_SANDBOX_TEAM_ID` | a session that fails only at the first create, on a token that is not real (a value pasted from the wrong clipboard is not one of the template fakes) |
-| the dev project has the seeded environment's agent-tools drive | a session whose every create fails with `Drive not found` |
+| the dev project has the latest release's agent-tools drive in the environment's region | a session whose every create fails with `Drive not found` |
 | through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
 
 Before the gate starts, the script uses the verified session to record
@@ -196,8 +202,12 @@ Drive the dev desktop as `.agents/skills/cdp-verification/SKILL.md` says.
 
 1. Create a cloud workspace named `e2e-dev-<something>` and send a first prompt.
 2. Record the time of three milestones, measured from the send: the message is
-   on screen, the box is ready (row `awake`), the agent is working. The test box
-   has no model key, so the agent's turn can fail after it starts.
+   on screen, the box is ready (row `awake`), the agent is working. If the desktop
+   asks for an agent account, cancel and check that the prompt stays
+   in the composer. Do not connect a personal account. For checks that
+   only need a workspace, create an idle one with `cloudWorkspace.create`
+   on the local dev API, omitting `agent` and `prompt`. Report the agent
+   launch as untested.
 3. For sharing tests, replace the example with a fresh `@local.test` address.
    Reusing an address resets that dev member’s password.
 
