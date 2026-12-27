@@ -2,6 +2,9 @@ import { describe, expect, test } from "bun:test";
 import * as dbUtils from "@superset/db/utils";
 import { stub } from "../../../test/stub";
 
+const { db } = await import("@superset/db/client");
+let accessEvent: { banned: boolean; createdAt: Date } | undefined;
+stub(db.query.accountBanEvents, { findFirst: async () => accessEvent });
 let members: Array<{ userId: string; organizationId: string }> = [];
 stub(dbUtils, {
 	findOrgMembership: async ({
@@ -43,6 +46,23 @@ const options = {
 };
 
 describe("resolveCallback state binding", () => {
+	test("a pending callback cannot reconnect a personal credential across a ban or lift", async () => {
+		const state = createSignedState(VICTIM);
+		try {
+			for (const banned of [true, false]) {
+				accessEvent = { banned, createdAt: new Date() };
+				const result = await resolveCallback(
+					callback(state, [setStateCookie(COOKIE, state)]),
+					options,
+				);
+				expect((result as Response).headers.get("location")).toContain(
+					"unauthorized",
+				);
+			}
+		} finally {
+			accessEvent = undefined;
+		}
+	});
 	// GHSA-2cp5-f6gg-w5fp: the attacker mints a state for their own org, sends
 	// the provider link to a victim, and the victim's grant lands in the
 	// attacker's organization. The victim's browser never held the state.

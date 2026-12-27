@@ -5,6 +5,7 @@
  * they and the App can reach; the token only ever lives in the API and the
  * sandbox firewall's header rule.
  */
+import { acceptsCredential } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { githubUserConnections } from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
@@ -77,7 +78,7 @@ const statePayloadSchema = z.object({
 	expiresAt: z.number(),
 });
 
-function readState(state: string): string {
+function readState(state: string) {
 	let payload: z.infer<typeof statePayloadSchema>;
 	try {
 		payload = statePayloadSchema.parse(JSON.parse(open(state, STATE_AAD)));
@@ -89,7 +90,7 @@ function readState(state: string): string {
 			"The GitHub sign-in link expired; connect again from Paradev",
 		);
 	}
-	return payload.userId;
+	return payload;
 }
 
 const tokenResponseSchema = z.object({
@@ -161,7 +162,12 @@ export async function completeGithubUserConnection(args: {
 	code: string;
 	state: string;
 }): Promise<{ login: string }> {
-	const userId = readState(args.state);
+	const { userId, expiresAt } = readState(args.state);
+	const checkAccess = async () => {
+		if (!(await acceptsCredential(userId, new Date(expiresAt - STATE_TTL_MS))))
+			throw new GithubUserConnectionError("The GitHub sign-in link is invalid");
+	};
+	await checkAccess();
 	const tokens = await exchange({
 		code: args.code,
 		redirect_uri: githubUserCallbackUrl(),
@@ -187,6 +193,7 @@ export async function completeGithubUserConnection(args: {
 		login: account.data.login,
 		name: account.data.name ?? null,
 	};
+	await checkAccess();
 	const columns = tokenColumns(userId, tokens);
 	await db
 		.insert(githubUserConnections)

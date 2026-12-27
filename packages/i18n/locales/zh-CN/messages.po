@@ -25375,6 +25375,9 @@ msgstr "你可以查看此页面，但不能评论"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "安装 Git 之前无法添加项目。接下来的页面会再次提供安装。"
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "你无法使用此账号登录 Paradev。如果你认为这是误操作，请联系支持团队。"
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的所有者，无法退出组织"
 
@@ -25484,6 +25487,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"
+
+msgid "Your account has been suspended"
+msgstr "你的账号已被停用"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "你的账户已停用，并将很快被永久删除。重新激活即可恢复到你离开时的状态。"

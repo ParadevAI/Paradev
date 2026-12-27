@@ -17,6 +17,10 @@ const AUTOMATION = {
 	targetHostId: CLOUD_HOST_ID,
 } as DispatchableAutomation;
 
+let banned = false;
+stub(db.query.accountBanEvents, {
+	findFirst: async () => (banned ? { banned: true } : undefined),
+});
 describe("a retry of a run whose cloud workspace was not ready", () => {
 	let reclaimed: { set: unknown; where: { sql: string; params: unknown[] } };
 	let inserts = 0;
@@ -37,6 +41,29 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 		},
 	});
 
+	test("a banned owner cannot dispatch to a cloud or local host", async () => {
+		banned = true;
+		try {
+			for (const targetHostId of [CLOUD_HOST_ID, "local"]) {
+				const outcome = await dispatchAutomation({
+					automation: { ...AUTOMATION, targetHostId },
+					relayUrl: "https://relay.test",
+					retry: true,
+					trigger: { triggerId: "t", eventId: "e" },
+				});
+				expect(outcome).toMatchObject({
+					status: "dispatch_failed",
+					error: "Automation owner cannot start a run",
+				});
+				expect(reclaimed.set).toMatchObject({
+					status: "dispatch_failed",
+					hostId: targetHostId,
+				});
+			}
+		} finally {
+			banned = false;
+		}
+	});
 	test("takes back only that cause's run that failed with cloud_not_ready, and inserts none", async () => {
 		const outcome = await dispatchAutomation({
 			automation: AUTOMATION,

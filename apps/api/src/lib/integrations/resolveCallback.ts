@@ -1,6 +1,7 @@
+import { acceptsCredential } from "@superset/auth/account-access";
 import { findOrgMembership } from "@superset/db/utils";
 
-import { verifySignedState } from "@/lib/oauth-state";
+import { basePayloadSchema, verifySignedState } from "@/lib/oauth-state";
 import { exitOAuthFlow, readStateCookie, type StateCookie } from "./oauthFlow";
 
 type ResolveCallbackOptions<Name extends string> = {
@@ -78,12 +79,15 @@ export async function resolveCallback<Name extends string>(
 		return fail("invalid_state");
 	}
 
-	const stateData = verifySignedState(state);
+	const stateData = verifySignedState(state, basePayloadSchema);
 	if (!stateData) return fail("invalid_state");
 	const { organizationId, userId } = stateData;
 
 	const membership = await findOrgMembership({ userId, organizationId });
-	if (!membership) {
+	if (
+		!membership ||
+		!(await acceptsCredential(userId, new Date(stateData.timestamp)))
+	) {
 		console.error("[integrations] callback membership verification failed:", {
 			organizationId,
 			userId,

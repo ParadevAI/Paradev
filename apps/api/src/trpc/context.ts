@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { acceptsUserToken } from "@superset/auth/account-access";
 import { auth, getRequestSession, type Session } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import * as authSchema from "@superset/db/schema/auth";
@@ -39,7 +40,7 @@ async function sessionFromOAuthBearer(
 		apiUrl,
 		acceptedAudiences(apiUrl),
 	);
-	if (!payload) return null;
+	if (!payload || !(await acceptsUserToken(payload))) return null;
 
 	const authorizedClientId =
 		typeof payload.azp === "string" ? payload.azp : null;
