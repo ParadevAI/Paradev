@@ -24,6 +24,7 @@ export type CallbackContext<Name extends string> = {
 	organizationId: string;
 	userId: string;
 	role: string;
+	authorizedAt: Date;
 	url: URL;
 	params: Record<Name, string>;
 	/** The raw state token, for a flow carrying more than the identity. */
@@ -99,6 +100,7 @@ export async function resolveCallback<Name extends string>(
 		organizationId,
 		userId,
 		role: membership.role,
+		authorizedAt: new Date(stateData.timestamp),
 		url,
 		params,
 		state,

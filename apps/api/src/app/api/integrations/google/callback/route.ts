@@ -89,6 +89,7 @@ export async function GET(request: Request) {
 
 	const connector = requireConnector("google");
 	const result = await upsertConnection({
+		authorizedAt: callback.authorizedAt,
 		connector,
 		slug: "google",
 		authMethod: connectorMethod(connector, "oauth2").type,

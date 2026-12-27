@@ -51,6 +51,7 @@ export async function GET(request: Request) {
 
 	const connector = requireConnector("linear");
 	const result = await upsertConnection({
+		authorizedAt: callback.authorizedAt,
 		connector,
 		slug: "linear",
 		authMethod: connectorMethod(connector, "oauth2").type,

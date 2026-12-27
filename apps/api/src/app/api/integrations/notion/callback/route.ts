@@ -91,6 +91,7 @@ export async function GET(request: Request) {
 
 	const connector = requireConnector("notion");
 	const result = await upsertConnection({
+		authorizedAt: callback.authorizedAt,
 		connector,
 		slug: "notion",
 		authMethod: connectorMethod(connector, "oauth2").type,
