@@ -53,6 +53,12 @@ describe("deleteOnHost", () => {
 	}
 });
 
+test("requests branch deletion once per workspace in a batch", async () => {
+	const host = fakeHost(new Set(["a", "b"]), { reportsFound: true });
+	const results = await deleteOnHost(host, ["a", "b", "a"], true);
+	expect(results.map(({ id }) => id)).toEqual(["a", "b"]);
+});
+
 test("an older host whose follow-up check fails reports the id as failed", async () => {
 	const host = {
 		workspace: {

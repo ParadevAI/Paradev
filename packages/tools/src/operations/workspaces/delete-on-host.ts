@@ -25,7 +25,7 @@ export async function deleteOnHost(
 	deleteBranch = false,
 ): Promise<HostBatchOutcome[]> {
 	const outcomes: HostBatchOutcome[] = [];
-	for (const id of ids) {
+	for (const id of deleteBranch ? new Set(ids) : ids) {
 		outcomes.push(await deleteOne(client, id, deleteBranch));
 	}
 	return outcomes;
