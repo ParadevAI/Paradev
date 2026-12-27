@@ -17338,9 +17338,6 @@ msgctxt "Paradev tool"
 msgid "Read agent transcript"
 msgstr "已读取智能体记录"
 
-msgid "Read all reviews"
-msgstr "查看全部评价"
-
 msgid "Read and change all your data on all websites"
 msgstr "读取和更改您在所有网站上的所有数据"
 

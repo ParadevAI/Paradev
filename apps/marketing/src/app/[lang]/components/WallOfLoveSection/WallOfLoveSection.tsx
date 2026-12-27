@@ -2,7 +2,6 @@
 
 import { Trans } from "@lingui/react/macro";
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { TESTIMONIALS, type Testimonial } from "./constants";
 
@@ -121,13 +120,6 @@ export function WallOfLoveSection() {
 						<Trans>Show all {count}</Trans>
 					</button>
 				)}
-
-				<Link
-					href="/reviews"
-					className="mt-6 inline-block text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline"
-				>
-					<Trans>Read all reviews</Trans>
-				</Link>
 			</div>
 		</section>
 	);

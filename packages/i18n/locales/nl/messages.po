@@ -17338,9 +17338,6 @@ msgctxt "Paradev tool"
 msgid "Read agent transcript"
 msgstr "Agenttranscript gelezen"
 
-msgid "Read all reviews"
-msgstr "Alle reviews lezen"
-
 msgid "Read and change all your data on all websites"
 msgstr "Al je gegevens op alle websites lezen en wijzigen"
 
