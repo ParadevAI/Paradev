@@ -63,6 +63,7 @@ export function AutomationBody({
 	onRestore,
 	onDelete,
 	restoreDisabled,
+	renderHistory,
 }: {
 	/** `get` output plus the prompt body, which rides its own procedure. */
 	automation: RouterOutputs["automation"]["get"] & { prompt: string };
@@ -80,6 +81,7 @@ export function AutomationBody({
 	onRestore?: () => void;
 	onDelete?: () => void;
 	restoreDisabled?: boolean;
+	renderHistory: (hasUnsavedPrompt: boolean) => ReactNode;
 }) {
 	const { t } = useLingui();
 	const archived = automation.archivedAt !== null;
@@ -208,6 +210,7 @@ export function AutomationBody({
 	const {
 		draft,
 		dirty,
+		promptEdited,
 		saving,
 		shownProblems,
 		banner,
@@ -292,6 +295,7 @@ export function AutomationBody({
 	return (
 		<>
 			{renderHeader({ dirty, saving, discard, save })}
+			{renderHistory(promptEdited || saving)}
 			<div className="flex-1 overflow-y-auto px-12 py-8">
 				{/* Full width, not a centered max-w column: a Slack sentence is wider
 			    than 3xl and would wrap onto a second line, shifting the rows below

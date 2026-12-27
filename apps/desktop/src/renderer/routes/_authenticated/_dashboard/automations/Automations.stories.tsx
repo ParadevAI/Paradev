@@ -202,18 +202,16 @@ export const RestorePrompt: Story = {
 		const restore = versions.restore.mutate;
 		const previous = "Summarize the last three releases.";
 		versions.getContent.query = async () => ({ content: previous });
-		versions.restore.mutate = fn(
-			async ({ versionId }: { versionId: string }) => {
-				await apiTrpcClient.automation.update.mutate({
-					id: "digest",
-					prompt: previous,
-				});
-				return { id: versionId, content: previous };
-			},
-		);
+		restore.mockImplementation(async ({ versionId }: { versionId: string }) => {
+			await apiTrpcClient.automation.update.mutate({
+				id: "digest",
+				prompt: previous,
+			});
+			return { id: versionId, content: previous };
+		});
 		return () => {
 			versions.getContent.query = getContent;
-			versions.restore.mutate = restore;
+			restore.mockReset();
 		};
 	},
 	play: async ({ canvasElement }) => {
@@ -241,6 +239,27 @@ export const AgentSelection: Story = {
 	args: triage,
 	play: async ({ canvasElement }) => {
 		await openAgentMenu(canvasElement);
+	},
+};
+
+export const UnsavedPrompt: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "More actions" });
+		const prompt = await canvas.findByText(/^Review the last 24 hours/);
+		await userEvent.click(prompt);
+		await userEvent.keyboard("Draft");
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled(),
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "More actions" }));
+		const body = within(document.body);
+		await userEvent.click(
+			await body.findByRole("menuitem", { name: "Prompt history" }),
+		);
+		const sheet = within(await body.findByRole("dialog"));
+		await sheet.findByRole("button", { name: /Sam Rivera/, pressed: true });
+		await expect(sheet.getByRole("button", { name: "Restore" })).toBeDisabled();
 	},
 };
 

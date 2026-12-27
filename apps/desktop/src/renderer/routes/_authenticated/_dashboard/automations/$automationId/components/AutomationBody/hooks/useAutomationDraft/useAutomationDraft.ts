@@ -84,6 +84,7 @@ export function useAutomationDraft(
 	return {
 		draft,
 		dirty,
+		promptEdited: edits?.prompt !== undefined,
 		saving,
 		// Every trigger is incomplete the instant it is added, so complaints wait
 		// for a save attempt rather than landing before the work.

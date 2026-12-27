@@ -26,6 +26,7 @@ interface VersionHistorySheetProps {
 	automationId: string;
 	automationName: string;
 	currentPrompt: string;
+	hasUnsavedPrompt: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
@@ -34,6 +35,7 @@ export function VersionHistorySheet({
 	automationId,
 	automationName,
 	currentPrompt,
+	hasUnsavedPrompt,
 	open,
 	onOpenChange,
 }: VersionHistorySheetProps) {
@@ -208,14 +210,22 @@ export function VersionHistorySheet({
 						))}
 					</div>
 
-					<div className="flex items-center justify-end border-t px-4 py-3">
+					<fieldset
+						disabled={hasUnsavedPrompt}
+						className="flex items-center justify-end gap-2 border-t px-4 py-3"
+					>
+						{hasUnsavedPrompt && (
+							<span className="text-xs text-muted-foreground">
+								<Trans>Unsaved changes</Trans>
+							</span>
+						)}
 						<Button
 							disabled={!selectedVersionId || restoreMutation.isPending}
 							onClick={handleRestoreClick}
 						>
 							<Trans>Restore</Trans>
 						</Button>
-					</div>
+					</fieldset>
 				</aside>
 			</DialogContent>
 		</Dialog>
