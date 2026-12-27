@@ -18633,6 +18633,12 @@ msgstr "Відновити після скидання ліміту"
 msgid "Resume automation"
 msgstr "Відновити автоматизацію"
 
+msgid "Resumed"
+msgstr "Роботу відновлено"
+
+msgid "Resumed after update"
+msgstr "Роботу відновлено після оновлення"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Поновлено автоматизацію"

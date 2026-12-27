@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import type { TurnGroup } from "@superset/chat/core";
+import {
+	CONTINUE_AFTER_UPDATE_PROMPT,
+	type TurnGroup,
+} from "@superset/chat/core";
 import { promptHistory } from "./promptHistory";
 
 function userItem(id: string, text: string) {
@@ -44,6 +47,7 @@ describe("promptHistory", () => {
 						].join("\n"),
 					),
 					userItem("u3", "run it"),
+					userItem("resume", CONTINUE_AFTER_UPDATE_PROMPT),
 				],
 			},
 			{ turnId: "t4", turn: null, entries: [userItem("u4", "run it")] },

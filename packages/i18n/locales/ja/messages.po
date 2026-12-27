@@ -18639,6 +18639,12 @@ msgstr "リセット時に再開"
 msgid "Resume automation"
 msgstr "オートメーションを再開"
 
+msgid "Resumed"
+msgstr "再開しました"
+
+msgid "Resumed after update"
+msgstr "アップデート後に再開しました"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "オートメーションを再開しました"

@@ -18639,6 +18639,12 @@ msgstr "Wznów po resecie"
 msgid "Resume automation"
 msgstr "Wznów automatyzację"
 
+msgid "Resumed"
+msgstr "Wznowiono"
+
+msgid "Resumed after update"
+msgstr "Wznowiono po aktualizacji"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Wznowiono automatyzację"

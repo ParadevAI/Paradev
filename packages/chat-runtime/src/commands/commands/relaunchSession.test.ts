@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { continuePrompt } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
@@ -119,7 +119,7 @@ describe("relaunching a chat's agent", () => {
 		expect(await runtime.commands.relaunchSession(sessionId)).toBe(true);
 		await waitFor(() => launches[1]?.agent.prompted.length === 1);
 
-		expect(launches[1]?.agent.prompted).toEqual([text(CONTINUE_PROMPT)]);
+		expect(launches[1]?.agent.prompted).toEqual([continuePrompt()]);
 		expect(state(runtime, sessionId)?.usageLimit).toBeUndefined();
 		await runtime.dispose();
 	});
@@ -159,7 +159,7 @@ describe("relaunching a chat's agent", () => {
 		await idle(runtime, sessionId);
 		expect(launches).toHaveLength(2);
 		expect(launches[1]?.agent.prompted).toEqual([
-			text(queued ? "second" : CONTINUE_PROMPT),
+			queued ? text("second") : continuePrompt(),
 		]);
 		await runtime.dispose();
 	});

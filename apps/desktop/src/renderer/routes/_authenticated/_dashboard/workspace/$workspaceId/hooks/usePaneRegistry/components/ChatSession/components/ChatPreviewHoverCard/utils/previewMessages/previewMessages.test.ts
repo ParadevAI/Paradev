@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { CONTINUE_AFTER_UPDATE_PROMPT } from "@superset/chat/core";
 import type { Envelope, Item } from "@superset/chat/protocol";
 import { previewMessages } from "./previewMessages";
 
@@ -47,6 +48,7 @@ test("keeps the last few messages, without hidden context, as excerpts", () => {
 		} as Item,
 		agent("a2", "x".repeat(400)),
 		user("u3", "thanks"),
+		user("resume", CONTINUE_AFTER_UPDATE_PROMPT),
 	].map(itemEnvelope);
 	const messages = previewMessages(envelopes);
 	expect(messages.map((message) => message.id)).toEqual([

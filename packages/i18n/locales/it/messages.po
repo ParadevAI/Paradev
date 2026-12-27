@@ -18639,6 +18639,12 @@ msgstr "Riprendi all'azzeramento"
 msgid "Resume automation"
 msgstr "Riprendi l'automazione"
 
+msgid "Resumed"
+msgstr "Chat ripresa"
+
+msgid "Resumed after update"
+msgstr "Chat ripresa dopo l’aggiornamento"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automazione ripresa"

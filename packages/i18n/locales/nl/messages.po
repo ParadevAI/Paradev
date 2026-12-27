@@ -18639,6 +18639,12 @@ msgstr "Hervatten bij reset"
 msgid "Resume automation"
 msgstr "Automatisering hervatten"
 
+msgid "Resumed"
+msgstr "Hervat"
+
+msgid "Resumed after update"
+msgstr "Hervat na de update"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automatisering hervat"

@@ -1,6 +1,6 @@
 import type { ChatTransport, SessionClient } from "@superset/chat/client";
 import {
-	CONTINUE_PROMPT,
+	continuePrompt,
 	deriveTimeline,
 	type SessionSnapshot,
 	sessionSelections,
@@ -98,7 +98,7 @@ export function recoveryPrompt(
 		(part) => part.type === "attachment" || (!part.hidden && part.text.trim()),
 	)
 		? prompt
-		: [{ type: "text", text: CONTINUE_PROMPT }];
+		: continuePrompt();
 }
 
 type RecoveryTransport = Pick<

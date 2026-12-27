@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+	continuationKind,
 	readBookkeeping,
 	splitQuotedReplies,
 	transcriptItemKey,
@@ -16,7 +17,7 @@ import {
 } from "@superset/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { ChevronRight, Pencil, Zap } from "lucide-react";
+import { ChevronRight, Pencil, PlayIcon, Zap } from "lucide-react";
 import { useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
@@ -89,6 +90,27 @@ export function UserMessageRow({
 	const [textRef, oneLine] = useFitsOneLine();
 	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
+	const continuation = continuationKind(item.content);
+	if (continuation) {
+		return (
+			<div className="flex items-center gap-2 py-1 text-muted-foreground text-xs">
+				<PlayIcon aria-hidden className="size-2.5 shrink-0 fill-current" />
+				<span>
+					{pending ? (
+						<Trans>Continuing…</Trans>
+					) : continuation === "after_update" ? (
+						<Trans>Resumed after update</Trans>
+					) : (
+						<Trans>Resumed</Trans>
+					)}
+				</span>
+				<span aria-hidden className="h-px min-w-6 flex-1 bg-border/50" />
+				{!pending && item.startedAtMs > 0 && (
+					<MessageTime atMs={item.startedAtMs} />
+				)}
+			</div>
+		);
+	}
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
 
 	const images = attachments.filter((attachment) =>

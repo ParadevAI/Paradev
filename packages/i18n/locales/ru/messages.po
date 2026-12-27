@@ -18639,6 +18639,12 @@ msgstr "Продолжить после сброса"
 msgid "Resume automation"
 msgstr "Возобновить автоматизацию"
 
+msgid "Resumed"
+msgstr "Работа возобновлена"
+
+msgid "Resumed after update"
+msgstr "Работа возобновлена после обновления"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Автоматизация возобновлена"
