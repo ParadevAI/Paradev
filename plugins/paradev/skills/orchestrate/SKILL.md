@@ -42,7 +42,9 @@ Keep a table in your context: task, dependencies, workspace, host, `kind` and `s
 
 Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
-Keep related workspaces together in a sidebar folder. Reuse the tag for that effort if one exists, or choose one short, descriptive tag for the whole run. Pass it on every new worker workspace, including follow-ups, with `--tag auth-migration` (MCP `tags: ["auth-migration"]`). Omit tags for project-less sessions.
+Within each project, keep related workspaces together in a sidebar folder. Reuse the tag for that effort if one exists, or choose one short, descriptive tag for the whole run. Pass it on every new worker workspace, including follow-ups, with `--tag auth-migration` (MCP `tags: ["auth-migration"]`). Omit tags for project-less sessions.
+
+If creation returns `alreadyExists: true`, check the workspace’s tags with `ws list --json` or `workspaces_list`. To add a missing shared tag, include every existing tag as well. Both `ws update <id> --tag <existing> --tag <shared-tag>` and `workspaces_update` replace the whole set. Use the same `--local`, `--host <id>` or MCP `hostId` for both calls.
 
 ## Worker prompt
 

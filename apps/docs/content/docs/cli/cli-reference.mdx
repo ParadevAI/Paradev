@@ -811,7 +811,7 @@ out the prompt the workspace started with.
 		{ flag: "--effort <level>", description: "Reasoning effort for the spawned agent. Omit to use the agent default." },
 		{ flag: "--command <cmd>", description: "Shell command to run in the new workspace after creation." },
 		{ flag: "--attachment <path>", description: "Local file to upload for the spawned agent. Repeatable. Up to 25 MB a file on a host, 200 MB in the cloud." },
-		{ flag: "--tag <tag>", description: "Use the same tag for related workspaces to group them in a sidebar folder. Repeatable. Incompatible with `--session`." },
+		{ flag: "--tag <tag>", description: "Use the same tag to group related workspaces in a sidebar folder within each project. Repeatable. Incompatible with `--session`." },
 	]}
 	output={`{ workspace: Workspace; alreadyExists: boolean; url: string; webUrl: string }`}
 >
