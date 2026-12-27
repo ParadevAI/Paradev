@@ -78,7 +78,7 @@ it("can confirm a hard deletion without treating every missing row as deleted", 
 	const bus = createEventBus(undefined, {
 		query: { workspaces: { findFirst: () => ({ sync: () => undefined }) } },
 	} as unknown as HostDb);
-	bus.broadcastWorkspaceDeletionCommitted("removed");
+	bus.rememberHardDeletion("removed");
 	const received: string[] = [];
 	const socket = {
 		readyState: 1,

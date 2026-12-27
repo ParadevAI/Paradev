@@ -465,6 +465,7 @@ export function emitLocalWorkspaceDeleted(
 		occurredAt: Date.now(),
 	});
 	trackWorkspaceEvent(ctx, "workspace_deleted", row);
+	ctx.eventBus.rememberHardDeletion(row.id);
 	ctx.eventBus.broadcastWorkspaceDeletionCommitted(row.id);
 }
 

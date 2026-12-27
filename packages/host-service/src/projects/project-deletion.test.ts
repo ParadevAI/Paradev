@@ -89,6 +89,8 @@ function setup() {
 			broadcastProjectChanged: (e: { projectId: string; eventType: string }) =>
 				events.push({ kind: "project", id: e.projectId, type: e.eventType }),
 			broadcastTagFoldersChanged: () => {},
+			rememberHardDeletion: (id: string) =>
+				events.push({ kind: "workspace", id, type: "purged" }),
 			broadcastWorkspaceDeletionCommitted: (id: string) =>
 				events.push({ kind: "workspace", id, type: "committed" }),
 			broadcastWorkspaceChanged: (e: {
@@ -329,10 +331,15 @@ describe("purge", () => {
 
 describe("delete permanently", () => {
 	test("purges a deleted project right away", async () => {
-		const { ctx, addWorkspace, gitCalls, project, repoPath } = setup();
+		const { ctx, addWorkspace, gitCalls, project, repoPath, events } = setup();
 		const live = addWorkspace("live");
 		await softDeleteProject(ctx, PROJECT_ID);
 		expect(await purgeDeletedProject(ctx, PROJECT_ID)).toBe(true);
+		expect(events).toContainEqual({
+			kind: "workspace",
+			id: "live",
+			type: "purged",
+		});
 		expect(project()).toBeUndefined();
 		expect(gitCalls).toEqual([["worktree", "remove", live, "force=false"]]);
 		expect(existsSync(repoPath)).toBe(true);

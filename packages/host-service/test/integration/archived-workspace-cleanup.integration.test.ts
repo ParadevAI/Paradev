@@ -228,6 +228,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 				eventBus: {
 					broadcastWorkspaceChanged: () => {},
 					broadcastWorkspaceDeletionCommitted: () => {},
+					rememberHardDeletion: () => {},
 				} as never,
 			},
 			scenario.workspaceId,

@@ -104,6 +104,7 @@ describe("workspace list tombstone semantics", () => {
 			eventBus: {
 				broadcastWorkspaceChanged: () => {},
 				broadcastWorkspaceDeletionCommitted: () => {},
+				rememberHardDeletion: () => {},
 			} as never,
 		};
 	}

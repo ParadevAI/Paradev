@@ -60,7 +60,7 @@ type WorkspaceCreateSettledMessage = Extract<
 /** Matches the desktop's `CREATE_SETTLE_TIMEOUT_MS`, the longest a client waits. */
 const CREATE_SETTLED_REPLAY_TTL_MS = 10 * 60_000;
 const CREATE_SETTLED_REPLAY_MAX_ENTRIES = 50;
-const MAX_RECENT_DELETIONS = 1000;
+const MAX_RECENT_HARD_DELETIONS = 1000;
 
 type WorkspaceChangedListener = (
 	message: Omit<Extract<ServerMessage, { type: "workspace:changed" }>, "type">,
@@ -139,7 +139,7 @@ export class EventBus {
 		new Set<TerminalLifecycleListener>();
 	private readonly db: HostDb;
 	private readonly workspaceRecovery?: Promise<void>;
-	private readonly recentDeletions = new Set<string>();
+	private readonly recentHardDeletions = new Set<string>();
 	private readonly gitWatcher: GitWatcher;
 	private readonly filesystem: WorkspaceFilesystemManager;
 	private removeGitListener: (() => void) | null = null;
@@ -259,7 +259,7 @@ export class EventBus {
 				columns: { archivedAt: true, archiveReason: true },
 			})
 			.sync();
-		if (row ? isTombstoned(row) : this.recentDeletions.has(workspaceId)) {
+		if (row ? isTombstoned(row) : this.recentHardDeletions.has(workspaceId)) {
 			sendMessage(socket, {
 				type: "workspace:deletion-committed",
 				workspaceId,
@@ -389,7 +389,7 @@ export class EventBus {
 			}
 		}
 		if (message.eventType !== "deleted")
-			this.recentDeletions.delete(message.workspaceId);
+			this.recentHardDeletions.delete(message.workspaceId);
 		if (message.eventType === "deleted") {
 			for (const [workspaceId, { message: settled }] of this
 				.recentCreateSettled) {
@@ -406,15 +406,18 @@ export class EventBus {
 
 	/** Unlike workspace:changed "deleted", this cannot roll back on teardown failure. */
 	broadcastWorkspaceDeletionCommitted(workspaceId: string): void {
+		this.broadcast({ type: "workspace:deletion-committed", workspaceId });
+	}
+
+	rememberHardDeletion(workspaceId: string): void {
 		// Adoption and project purge can remove the row entirely. Keep bounded
 		// evidence for a client reconnecting after a hard delete.
-		this.recentDeletions.delete(workspaceId);
-		this.recentDeletions.add(workspaceId);
-		if (this.recentDeletions.size > MAX_RECENT_DELETIONS) {
-			const oldest = this.recentDeletions.values().next().value;
-			if (oldest !== undefined) this.recentDeletions.delete(oldest);
+		this.recentHardDeletions.delete(workspaceId);
+		this.recentHardDeletions.add(workspaceId);
+		if (this.recentHardDeletions.size > MAX_RECENT_HARD_DELETIONS) {
+			const oldest = this.recentHardDeletions.values().next().value;
+			if (oldest !== undefined) this.recentHardDeletions.delete(oldest);
 		}
-		this.broadcast({ type: "workspace:deletion-committed", workspaceId });
 	}
 
 	/**

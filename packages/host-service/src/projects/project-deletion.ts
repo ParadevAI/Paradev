@@ -290,6 +290,7 @@ async function purgeProject(
 		occurredAt: Date.now(),
 	});
 	for (const row of rows) {
+		ctx.eventBus.rememberHardDeletion(row.id);
 		if (row.archivedAt === project.deletedAt) trackWorkspaceDeleted(ctx, row);
 	}
 }
