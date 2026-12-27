@@ -12,7 +12,11 @@ import {
 } from "@superset/shared/workspace-tags";
 import { and, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import type { HostDb } from "../db";
-import { workspaces, workspaceTags } from "../db/schema";
+import {
+	workspaceArchiveDefaults,
+	workspaces,
+	workspaceTags,
+} from "../db/schema";
 import type { EventBus } from "../events";
 import type { WorkspaceSnapshot } from "../events/types";
 import { normalizeWorktreePath } from "../trpc/router/workspace-creation/shared/worktree-list";
@@ -23,6 +27,7 @@ import type {
 } from "./archive-sources";
 import {
 	type ArchiveState,
+	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
 	isTombstoned,
 	LIVE_ARCHIVE_STATE,
 	notTombstoned,
@@ -573,17 +578,32 @@ export function archiveLocalWorkspace(
 	// the same tick (hover button + hotkey, bulk + single) must broadcast and
 	// count exactly once.
 	const now = Date.now();
-	const changed = ctx.db
-		.update(workspaces)
-		.set({
+	const changed = ctx.db.transaction((tx) => {
+		const archived = tx
+			.update(workspaces)
+			.set({
+				archivedAt: now,
+				archiveReason: USER_ARCHIVE_REASON,
+				updatedAt: now,
+			})
+			.where(and(eq(workspaces.id, id), isNull(workspaces.archivedAt)))
+			.returning({ id: workspaces.id })
+			.get();
+		if (!archived) return false;
+		const defaults = {
 			archivedAt: now,
-			archiveReason: USER_ARCHIVE_REASON,
-			updatedAt: now,
-		})
-		.where(and(eq(workspaces.id, id), isNull(workspaces.archivedAt)))
-		.returning({ id: workspaces.id })
-		.all();
-	if (changed.length === 0) return existing;
+			retentionHours: DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
+		};
+		tx.insert(workspaceArchiveDefaults)
+			.values({ workspaceId: id, ...defaults })
+			.onConflictDoUpdate({
+				target: workspaceArchiveDefaults.workspaceId,
+				set: defaults,
+			})
+			.run();
+		return true;
+	});
+	if (!changed) return existing;
 	const row = getLocalWorkspace(ctx.db, id);
 	if (!row) return undefined;
 	emitWorkspaceChanged(ctx, "updated", row);

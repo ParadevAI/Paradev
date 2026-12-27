@@ -6,7 +6,7 @@ import { cn } from "@superset/ui/utils";
 import { memo, type ReactNode, useMemo } from "react";
 import { env } from "renderer/env.renderer";
 import { pageLinkFinder } from "../../../../utils/pageLinks";
-import { CHAT_MARKDOWN_COMPONENTS, CHAT_REMARK_PLUGINS } from "../../constants";
+import { CHAT_MARKDOWN } from "../../constants";
 import { CODE_CARD_CLASSNAME } from "../ChatCodeBlock";
 import { PageLinkCard } from "../PageLinkCard";
 import { pageLinksByBlock } from "./utils/pageLinksByBlock";
@@ -24,8 +24,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
 	return (
 		<ChatMarkdown
 			className={first ? chatMarkdownFirstBlock : undefined}
-			components={CHAT_MARKDOWN_COMPONENTS}
-			remarkPlugins={CHAT_REMARK_PLUGINS}
+			{...CHAT_MARKDOWN}
 		>
 			{block}
 		</ChatMarkdown>

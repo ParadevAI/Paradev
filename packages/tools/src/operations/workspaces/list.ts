@@ -9,7 +9,7 @@ export const workspacesList = defineOperation({
 	cli: ["workspaces", "list"],
 	title: "List workspaces",
 	description:
-		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only. `archived` lists archived workspaces instead, which workspaces_unarchive restores.",
+		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only. `archived` lists archived workspaces instead, which workspaces_unarchive restores. `limit` keeps the first n rows after the filters. Cloud rows leave out the launch prompt.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,
@@ -43,7 +43,15 @@ export const workspacesList = defineOperation({
 			.boolean()
 			.optional()
 			.describe(
-				"List archived workspaces instead of live ones. On a host, a workspace is deleted after the host's retention setting (3 days by default) and its branch is kept; a session with unsaved work stays archived.",
+				"List archived workspaces instead of live ones. On a host, a workspace is deleted after the host's retention setting (1 day by default) and its branch is kept; a session with unsaved work stays archived.",
+			),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe(
+				"Return at most this many rows, after the filters. Default all.",
 			),
 	}),
 	async run(input, ctx) {
@@ -67,7 +75,10 @@ export const workspacesList = defineOperation({
 				organizationId: ctx.organizationId,
 				archived: input.archived ?? false,
 			});
-			return workspaces.filter(matches);
+			return workspaces
+				.filter(matches)
+				.slice(0, input.limit)
+				.map(({ prompt: _prompt, ...workspace }) => workspace);
 		}
 
 		// Both sides normalized: `Perf` matches a workspace tagged "perf".
@@ -98,6 +109,7 @@ export const workspacesList = defineOperation({
 			.filter(matches)
 			.filter(
 				(workspace) => tag == null || (workspace.tags ?? []).includes(tag),
-			);
+			)
+			.slice(0, input.limit);
 	},
 });

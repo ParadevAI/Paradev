@@ -5,10 +5,10 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HiCheck, HiXMark } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { FAQDisclosure } from "@/app/[lang]/components/FAQDisclosure";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { SwitchActions } from "@/app/[lang]/components/SwitchActions";
 import {
 	localeUrl,
@@ -181,12 +181,12 @@ export default async function ConductorPage() {
 										</DownloadLink>
 									)}
 									{step.link && (
-										<a
+										<LocaleLink
 											href={step.link.href}
 											className="mt-3 inline-block text-foreground text-sm underline underline-offset-4 hover:text-brand"
 										>
 											{t(step.link.label)}
-										</a>
+										</LocaleLink>
 									)}
 								</div>
 							</li>
@@ -247,12 +247,12 @@ export default async function ConductorPage() {
 					<p className="mt-4 text-muted-foreground text-sm">
 						<Trans>
 							Conductor details are from its public docs. See the{" "}
-							<Link
+							<LocaleLink
 								href={COMPARE_PATH}
 								className="text-foreground underline underline-offset-4 hover:text-brand"
 							>
 								full comparison
-							</Link>
+							</LocaleLink>
 							.
 						</Trans>
 					</p>
@@ -325,12 +325,12 @@ export default async function ConductorPage() {
 							>
 								<p>{item.answer}</p>
 								{item.link && (
-									<a
+									<LocaleLink
 										href={item.link.href}
 										className="inline-block text-foreground text-sm underline underline-offset-4 hover:text-brand"
 									>
 										{item.link.label}
-									</a>
+									</LocaleLink>
 								)}
 							</FAQDisclosure>
 						))}

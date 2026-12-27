@@ -148,6 +148,24 @@ describe("unread counts", () => {
 		).toBe(0);
 	});
 
+	test("an automation's event message counts only through the Dev's reply to it", () => {
+		const event = {
+			automationId: "a1",
+			automationName: "PR review",
+			source: "github",
+			title: "PR #482 opened",
+			url: null,
+			at: at(6),
+		};
+		const state = {
+			...base,
+			messages: [
+				msg("e1", "dm", 6, { authorId: null, authorDevId: "jun", event }),
+			],
+		};
+		expect(unreadCounts(state).get("dm")).toBe(0);
+	});
+
 	test("stop at 99", () => {
 		const many = Array.from({ length: 150 }, (_, i) => ({
 			...msg(`m${i}`, "trip", 0),

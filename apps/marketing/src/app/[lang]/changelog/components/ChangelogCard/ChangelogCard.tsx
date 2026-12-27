@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	type ChangelogEntry,
 	formatChangelogDate,
@@ -13,7 +13,7 @@ export function ChangelogCard({ entry }: ChangelogCardProps) {
 	const formattedDate = formatChangelogDate(entry.date);
 
 	return (
-		<Link href={entry.url} className="block group">
+		<LocaleLink href={entry.url} className="block group">
 			<article className="border border-border bg-background transition-all hover:bg-muted/50 hover:border-foreground/20">
 				{entry.image && (
 					<div className="relative aspect-video border-b border-border overflow-hidden">
@@ -42,6 +42,6 @@ export function ChangelogCard({ entry }: ChangelogCardProps) {
 					)}
 				</div>
 			</article>
-		</Link>
+		</LocaleLink>
 	);
 }

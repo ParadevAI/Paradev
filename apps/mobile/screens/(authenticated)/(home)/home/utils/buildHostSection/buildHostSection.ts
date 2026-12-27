@@ -50,21 +50,17 @@ export function buildHostSection(
 		return Number.isNaN(diff) ? a.name.localeCompare(b.name) : diff;
 	};
 
-	const hostRows = workspaces.filter(
-		(workspace) => workspace.hostId === machineId,
-	);
-	// A record whose worktree folder is gone from the host's disk is a stale
-	// shell nothing can run in — not worth a list slot.
-	const pool = hostRows.filter(
-		(workspace) =>
-			workspace.worktreeExists !== false && !lifted.has(workspace.id),
-	);
-
-	// A project id the host no longer reports is as good as none: grouping
-	// under it would render the workspace nowhere.
 	const knownProjectIds = new Set(projects.map((project) => project.id));
+	const allByProject = new Map<string | null, HostWorkspaceItem[]>();
 	const byProject = new Map<string, HostWorkspaceItem[]>();
-	for (const workspace of pool) {
+	for (const workspace of workspaces) {
+		if (workspace.hostId !== machineId) continue;
+		const all = allByProject.get(workspace.projectId);
+		if (all) all.push(workspace);
+		else allByProject.set(workspace.projectId, [workspace]);
+
+		if (workspace.worktreeExists === false || lifted.has(workspace.id))
+			continue;
 		const projectId =
 			workspace.projectId && knownProjectIds.has(workspace.projectId)
 				? workspace.projectId
@@ -127,21 +123,23 @@ export function buildHostSection(
 			projectId !== null || workspace.projectId === null;
 		const grouped = groupByTagFolder(
 			projectId,
-			section.workspaces.filter(canGroup),
+			projectId === null
+				? section.workspaces.filter(canGroup)
+				: section.workspaces,
 			tagSettings,
 		);
-		const loose = new Set(grouped.ungrouped);
-		grouped.ungrouped = section.workspaces.filter(
-			(workspace) => loose.has(workspace) || !canGroup(workspace),
-		);
+		if (projectId === null) {
+			const loose = new Set(grouped.ungrouped);
+			grouped.ungrouped = section.workspaces.filter(
+				(workspace) => loose.has(workspace) || !canGroup(workspace),
+			);
+		}
 		const groups: ProjectGroups = {
 			machineId,
 			projectId,
 			folders: grouped.folders,
 			folderTags: grouped.folderTags,
-			workspaces: hostRows.filter(
-				(workspace) => workspace.projectId === projectId,
-			),
+			workspaces: allByProject.get(projectId) ?? [],
 		};
 		const children = orderProjectChildren(grouped, sort, activityTs);
 		for (const child of children) {

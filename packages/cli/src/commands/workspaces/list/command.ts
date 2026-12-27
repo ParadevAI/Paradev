@@ -1,4 +1,4 @@
-import { boolean, string, table } from "@superset/cli-framework";
+import { boolean, number, string, table } from "@superset/cli-framework";
 import { workspacesList } from "@superset/tools/operations/workspaces/list";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
@@ -20,6 +20,7 @@ export default command({
 		archived: boolean().desc(
 			"List archived workspaces instead; restore one with workspaces unarchive",
 		),
+		limit: number().int().min(1).desc("Max results (default: all)"),
 	},
 	// `display` gets the data alone, and the two listings are different rows;
 	// `status` is the cloud-only column, so it tells them apart.
@@ -58,6 +59,7 @@ export default command({
 				search: options.search || undefined,
 				tag: options.tag ?? undefined,
 				archived: options.archived ?? undefined,
+				limit: options.limit ?? undefined,
 			},
 			tools,
 		);

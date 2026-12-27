@@ -2,7 +2,7 @@
 title: "Best Claude Code Alternatives in 2026"
 description: "Claude Code alternatives: Codex CLI, OpenCode, and Copilot CLI compared on models, price, and license, and how to try them in Paradev."
 date: 2026-10-20
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -19,9 +19,10 @@ keywords:
   - free claude code alternative
   - open source claude code alternative
   - claude code vs codex
+  - claude code on the web alternative
 ---
 
-Claude Code is Anthropic's coding agent. It has the widest range of parallel modes of any agent, with subagents, `/batch` runs across worktrees, cloud sessions, and Remote Control, but it needs a paid Claude plan or an API key and runs only Anthropic's models. Other strong agents now exist, and the best one for a task can change from one release to the next. Paradev lets you keep Claude Code and run any of these alternatives beside it, each in its own Git worktree, so you can compare the diffs on your own code.
+Claude Code is Anthropic's coding agent. It has the widest range of parallel modes of any agent, with subagents, `/batch` runs across worktrees, cloud sessions, and Remote Control, but it needs a paid Claude plan or an API key and runs only Anthropic's models. Other strong agents now exist, and the best one for a task can change from one release to the next. Paradev (formerly Superset) lets you keep Claude Code and run any of these alternatives beside it, each in its own Git worktree, so you can compare the diffs on your own code.
 
 **Our recommendation: keep Claude Code, and use Paradev to try the alternatives side by side on the same task.** The list below covers the agents worth trying, from free and open-source options to other labs' agents.
 
@@ -40,6 +41,20 @@ Claude Code is Anthropic's coding agent. It has the widest range of parallel mod
 | **Amp** | Letting the vendor pick the model | Several, chosen by mode | Free with your own compute and keys; Individual $20/mo | Proprietary |
 | **Cursor CLI** | Cursor users who want a terminal agent | Cursor's model list | Cursor plans, free tier included | Proprietary |
 | **Paradev** | Running Claude Code and these agents side by side | Whatever each agent uses | Free tier; Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}} per user/month | Open source (MIT) |
+
+## What are the best alternatives to Claude Code on the web for cloud agents from more than one provider?
+
+Paradev cloud workspaces are the closest match if you want Claude Code and other providers' agents in one cloud setup: the same environment runs Claude Code and Codex on your own sign-ins, and Antigravity on your Gemini API key. Claude Code on the web runs only Claude. OpenHands Cloud and Cursor Cloud Agents give you several models behind one agent, and GitHub Copilot adds Claude and Codex agents in preview.
+
+| Option | Agents or models in the cloud | What you pay with | Closest to Claude Code on the web when |
+|---|---|---|---|
+| **Claude Code on the web** | Claude Code only | Your Claude plan's limits, with [no separate VM charge](https://code.claude.com/docs/en/claude-code-on-the-web) | You only use Claude |
+| **Paradev cloud workspaces** | Claude Code and Codex on your sign-ins; Antigravity on a Gemini API key | A paid Paradev plan, plus your own agent subscriptions or keys | You want each vendor's real agent, in one app on desktop and phone |
+| **OpenHands Cloud** | The OpenHands agent, with the [provider and model you set](https://docs.openhands.dev/openhands/usage/settings/llm-settings) | OpenHands, or your own model key | You want an open-source agent with a free choice of model |
+| **GitHub Copilot cloud agent** | Copilot, plus [Claude and Codex agents](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents) in public preview | A paid Copilot plan | Your work starts from GitHub issues |
+| **Cursor Cloud Agents** | Cursor's agent, on a [curated set of models](https://docs.grok.com/build/agents-window/cloud-agent) | Your plan's usage, at the model's rate | Your team already works in Cursor |
+
+Paradev [cloud workspaces](https://docs.paradev.com/cloud-workspaces) need a paid plan, a GitHub connection, and your agents signed in under **Settings → Agents**. An agent keeps working with your laptop closed. Vendor details come from each vendor's docs, read on December 25, 2026. For a closer look at the vendor clouds, see [cloud workspaces that keep agents running](/compare/keep-coding-agents-running-in-cloud-workspaces).
 
 ## Why Look for a Claude Code Alternative?
 
@@ -122,6 +137,10 @@ There is no single best agent; each one is strongest on its own vendor's models.
 ### What is the best Claude Code alternative?
 
 Codex CLI is the closest like-for-like alternative: an open-source agent from a major lab with subagents, worktrees, and cloud tasks. OpenCode is the best open-source option for any model, and Antigravity CLI is the best free start.
+
+### What can I use instead of Claude Code on the web to run agents from several providers?
+
+Paradev cloud workspaces run Claude Code, Codex, and Antigravity from one environment, on your own subscriptions or keys. OpenHands Cloud, GitHub Copilot cloud agent, and Cursor Cloud Agents also offer models from more than one provider, each through its own service.
 
 ### Is there a free Claude Code alternative?
 

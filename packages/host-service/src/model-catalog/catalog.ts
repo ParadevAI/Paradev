@@ -10,6 +10,7 @@ import {
 	type CliModelListingPresetId,
 	getAgentModelListing,
 	getAgentModelSupport,
+	PINNED_GROUP,
 	resolveAgentLaunchPresetId,
 	uniqueModels,
 } from "@superset/shared/agent-models";
@@ -30,7 +31,7 @@ import {
 } from "../terminal-agents/agent-config";
 import { isTombstoned } from "../workspaces/archive-state";
 import { ModelCatalogCache } from "./cache";
-import { CLI_MODEL_PARSERS } from "./cli-listings";
+import { CLI_MODEL_PARSERS, effortModelFamilies } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
 import { abortable, DISCOVERY_DEADLINE_MS, NoModelListing } from "./discovery";
 import { enrichModels, refreshModelMetadata } from "./metadata";
@@ -120,14 +121,34 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 	};
 }
 
-export function fromConfigOptions(options: SessionConfigOption[]): Discovered {
+export function fromConfigOptions(
+	options: SessionConfigOption[],
+	listing?: {
+		presetId: string;
+		availableModels?: { modelId: string; name: string }[];
+	},
+): Discovered {
 	const model = options.find((entry) => entry.category === "model");
 	if (!model) throw new NoModelListing();
 	const current = model.options.find(
 		(entry) => entry.id === model.currentValue,
 	);
+	const selectable = new Set(model.options.map((option) => option.id));
+	const variants = listing?.availableModels?.filter(
+		(entry) => !selectable.has(entry.modelId),
+	);
+	const families =
+		listing && variants?.length
+			? effortModelFamilies(listing.presetId, variants)
+			: [];
+	const effortsByModel = new Map(
+		families.map((entry) => [entry.id, entry.efforts]),
+	);
 	return {
-		models: model.options,
+		models: model.options.map((option) => {
+			const efforts = effortsByModel.get(option.id);
+			return efforts ? { ...option, efforts } : option;
+		}),
 		...(current
 			? { defaultModel: { id: current.id, label: current.label } }
 			: {}),
@@ -141,14 +162,15 @@ async function fromAcp(
 	>,
 	cwd: string,
 	signal: AbortSignal,
+	presetId: string,
 ): Promise<Discovered> {
 	try {
-		return fromConfigOptions(
-			await abortable(
-				adapter.discoverModels?.(cwd) ?? Promise.resolve([]),
-				signal,
-			),
+		if (!adapter.discoverModels) throw new NoModelListing();
+		const { configOptions, availableModels } = await abortable(
+			adapter.discoverModels(cwd),
+			signal,
 		);
+		return fromConfigOptions(configOptions, { presetId, availableModels });
 	} finally {
 		await adapter.dispose();
 	}
@@ -174,7 +196,7 @@ async function discover(
 			},
 		)?.(ctx.options);
 		if (!adapter) throw new NoModelListing();
-		return fromAcp(adapter, ctx.cwd, signal);
+		return fromAcp(adapter, ctx.cwd, signal, ctx.presetId);
 	}
 	const listing = getAgentModelListing(ctx.presetId);
 	if (surface === "terminal" && listing?.via === "acp")
@@ -188,6 +210,7 @@ async function discover(
 			}),
 			ctx.cwd,
 			signal,
+			ctx.presetId,
 		);
 	if (listing?.via === "codex-app-server") {
 		const bundled = getAgentModelSupport(ctx.presetId)?.models ?? [];
@@ -253,9 +276,17 @@ export async function discoverAgentModels(
 		const catalog = await cache.get(ctx.key, async () => {
 			try {
 				const found = await discover(db, ctx, input.surface, signal);
+				const pinned =
+					input.surface === "chat"
+						? bundledCatalog(ctx.presetId).models.filter(
+								(model) =>
+									model.group === PINNED_GROUP &&
+									!found.models.some(({ label }) => label === model.label),
+							)
+						: [];
 				return {
 					...found,
-					models: uniqueModels(found.models),
+					models: uniqueModels([...found.models, ...pinned]),
 					availability: "reported",
 				};
 			} catch (error) {

@@ -31,7 +31,6 @@ import {
 	readSubagentSearch,
 } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
-import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import { useRightPaneAreaEnabled } from "renderer/stores/right-pane-area";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useStore } from "zustand";
@@ -40,7 +39,7 @@ import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
 import { CloudWorkspaceTabBarControls } from "./components/CloudWorkspaceTabBarControls";
 import { HostConnectionPill } from "./components/HostConnectionPill";
-import { NotificationStatusIndicator } from "./components/NotificationStatusIndicator";
+import { renderTabStatus } from "./components/NotificationStatusIndicator";
 import { PresetsBar } from "./components/PresetsBar";
 import { RightPaneArea } from "./components/RightPaneArea";
 import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants";
@@ -101,6 +100,7 @@ import { useWorkspaceRightPane } from "./hooks/useWorkspaceRightPane";
 import { useWorkspaceRun } from "./hooks/useWorkspaceRun";
 import { RightPaneLinkTargetProvider } from "./providers/RightPaneLinkTargetProvider";
 import { WorkspaceGitStatusProvider } from "./providers/WorkspaceGitStatusProvider";
+import { WorkspaceTabStatusProvider } from "./providers/WorkspaceTabStatusProvider";
 import { FileDocumentStoreProvider } from "./state/fileDocumentStore";
 import type {
 	ConsumeSearch,
@@ -198,7 +198,11 @@ function WorkspacePage() {
 		);
 	}
 
-	return <WorkspaceContent />;
+	return (
+		<WorkspaceTabStatusProvider workspaceId={workspace.id}>
+			<WorkspaceContent />
+		</WorkspaceTabStatusProvider>
+	);
 }
 
 function WorkspaceContent() {
@@ -774,11 +778,7 @@ function WorkspaceContent() {
 										onPaneError={reportRendererError}
 										renderTabIcon={renderBrowserTabIcon}
 										onTabRenamed={onTabRenamed}
-										renderTabAccessory={(tab) => (
-											<NotificationStatusIndicator
-												sources={getNotificationSourcesForTab(tab)}
-											/>
-										)}
+										renderTabAccessory={renderTabStatus}
 										renderBelowTabBar={() =>
 											showPresetsBar ? (
 												<PresetsBar

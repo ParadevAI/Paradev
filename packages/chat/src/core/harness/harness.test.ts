@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	acpHarnessForPreset,
 	acpStartModes,
+	HIDDEN_MODE_IDS,
 	presetForAcpHarness,
 	presetForAnyHarness,
 } from "./harness";
@@ -44,6 +45,16 @@ describe("presetForAnyHarness", () => {
 });
 
 describe("acpStartModes", () => {
+	test("Antigravity offers edit approval between asking and auto, with Plan separate", () => {
+		const start = acpStartModes("agy");
+		expect(start?.defaultModeId).toBe("auto");
+		expect(
+			start?.modes
+				.map((mode) => mode.id)
+				.filter((id) => !HIDDEN_MODE_IDS.has(id)),
+		).toEqual(["default", "accept-edits", "auto"]);
+	});
+
 	test("a start mode's default is one of its modes, and agents without known modes offer none", () => {
 		for (const preset of ["claude", "codex", "pdev", "agy"]) {
 			const start = acpStartModes(preset);

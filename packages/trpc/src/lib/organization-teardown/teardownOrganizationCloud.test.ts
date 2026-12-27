@@ -10,6 +10,8 @@ const ORG = "org-1";
 let log: string[];
 let workspaceRows: Map<string, { provider: string; box: string }>;
 let environmentRows: Map<string, string[]>;
+let devRows: Map<string, string[]>;
+let failDev: string | null;
 let fileRows: string[];
 let clock: number;
 let failSettle: Error | null;
@@ -42,6 +44,15 @@ const deps: TeardownDeps = {
 		log.push(`environment.delete ${id}`);
 		environmentRows.delete(id);
 	},
+	devs: async () => [...devRows].map(([id, sessions]) => ({ id, sessions })),
+	destroyDev: async ({ id, sessions }) => {
+		if (id === failDev) throw new Error(`destroy ${id} failed`);
+		log.push(`dev.destroy ${id} ${sessions.join(",")}`);
+	},
+	deleteDevRow: async (id) => {
+		log.push(`dev.delete ${id}`);
+		devRows.delete(id);
+	},
 	fileBatch: async (_organizationId, limit) => {
 		onFileBatch();
 		return fileRows.slice(0, limit);
@@ -70,6 +81,8 @@ describe("teardownOrganizationCloud", () => {
 		log = [];
 		workspaceRows = new Map([["ws-1", { provider: "vercel", box: "box-1" }]]);
 		environmentRows = new Map([["env-1", ["env-golden", "envb-kept"]]]);
+		devRows = new Map();
+		failDev = null;
 		fileRows = ["file-1", "file-2"];
 		clock = 0;
 		failSettle = null;
@@ -109,6 +122,25 @@ describe("teardownOrganizationCloud", () => {
 		expect([...workspaceRows.keys()]).toEqual(["ws-1"]);
 		expect(environmentRows.size).toBe(1);
 		expect(fileRows).toHaveLength(2);
+	});
+
+	test("a Dev's box and session logs go before its row; one that fails keeps its row and fails the teardown", async () => {
+		devRows = new Map([
+			["dev-1", ["session-1", "session-2"]],
+			["dev-2", []],
+		]);
+		failDev = "dev-2";
+
+		await expect(teardown()).rejects.toThrow("1 cloud deletes");
+		expect(log.filter((line) => line.startsWith("dev."))).toEqual([
+			"dev.destroy dev-1 session-1,session-2",
+			"dev.delete dev-1",
+		]);
+		expect([...devRows.keys()]).toEqual(["dev-2"]);
+
+		failDev = null;
+		expect(await teardown()).toBe("done");
+		expect(devRows.size).toBe(0);
 	});
 
 	test("a re-run does not delete the boxes of an environment already done", async () => {
@@ -183,11 +215,12 @@ describe("teardownOrganizationCloud", () => {
 	});
 
 	test("on a local stack (VERCEL_ENV unset) it makes no provider or billing call", async () => {
+		devRows.set("dev-1", ["session-1"]);
 		const { providerCallsAllowed: _gate, ...local } = deps;
 
 		expect(await teardownOrganizationCloud(ORG, { deps: local })).toBe("done");
 		expect(
-			log.filter((line) => /^(settle|box\.|objects\.)/.test(line)),
+			log.filter((line) => /^(settle|box\.|dev\.destroy|objects\.)/.test(line)),
 		).toEqual([]);
 	});
 

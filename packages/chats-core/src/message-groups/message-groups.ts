@@ -13,7 +13,7 @@ export type ThreadItem =
 	| { kind: "time"; key: string; at: string }
 	/**
 	 * `first`: opens a run of one author's bubbles (the name goes above it); `last`: ends it (the avatar and the tail go
-	 * beside it). A lone message is both. A task's card is a `slim` line. `tasks`: the task cards a Dev made in the
+	 * beside it). A lone message is both. A task's or an automation's card is a `slim` line. `tasks`: those cards a Dev made in the
 	 * turn that wrote this message, oldest first, folded under it rather than shown on their own (see `turnTasks`).
 	 */
 	| {
@@ -191,7 +191,7 @@ export function toThreadItems(
 			previous.authorDevId === message.authorDevId &&
 			at - new Date(previous.at).getTime() < GROUP_WINDOW_MS;
 		const tasks = underMessage.get(message.id);
-		const slim = isTaskCard(message) ? { slim: true as const } : {};
+		const slim = isSlimCard(message) ? { slim: true as const } : {};
 		items.push({
 			kind: "message",
 			key: rowKey(message),
@@ -222,7 +222,7 @@ export function toThreadItems(
 	return items;
 }
 
-/** Whether a thread item shows a message: its own, or one of the task cards folded under it. */
+/** Whether a thread item shows a message: its own, or one of the cards folded under it. */
 export function itemHolds(
 	item: ThreadItem | { kind: string },
 	messageId: string | null | undefined,
@@ -235,11 +235,11 @@ export function itemHolds(
 }
 
 /**
- * A message that is only a task's card (a Dev's or a person's new task): no words of its own shown, nothing quoted,
- * no file, sketch, question, voice or call.
+ * A message that is only a card of a task (a Dev's or a person's new one) or of an automation's change: no words of its
+ * own shown, nothing quoted, no file, sketch, question, voice or call.
  */
-const isTaskCard = (m: Message) =>
-	!!m.taskId &&
+const isSlimCard = (m: Message) =>
+	(!!m.taskId || !!m.automationChange) &&
 	!m.file &&
 	!m.appId &&
 	!m.question &&
@@ -258,12 +258,12 @@ const isTaskCard = (m: Message) =>
 function turnTasks(messages: Message[]): Map<string, Message[]> {
 	const said = new Map<string, number[]>();
 	messages.forEach((m, i) => {
-		if (m.turnId && m.authorDevId && !isTaskCard(m) && !m.call && !m.question)
+		if (m.turnId && m.authorDevId && !isSlimCard(m) && !m.call && !m.question)
 			said.set(m.turnId, [...(said.get(m.turnId) ?? []), i]);
 	});
 	const under = new Map<string, Message[]>();
 	messages.forEach((m, i) => {
-		if (!m.turnId || !m.authorDevId || !isTaskCard(m)) return;
+		if (!m.turnId || !m.authorDevId || !isSlimCard(m)) return;
 		const spots = (said.get(m.turnId) ?? []).filter(
 			(j) => messages[j]!.authorDevId === m.authorDevId,
 		);

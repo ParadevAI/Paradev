@@ -1,6 +1,6 @@
 ---
 name: contribute
-description: Set up a Paradev (formerly Superset) open-source contribution, from forking and cloning paradevai/paradev through local dev setup and the repo's rules to a merge-ready PR. Use when the user wants to contribute to Paradev, fix a Paradev bug themselves, add a feature to Paradev, or prepare a PR against paradevai/paradev.
+description: Guide open-source contributions to Paradev (formerly Superset). Use when setting up a fork, fixing a bug, adding a feature, or preparing a PR for paradevai/paradev.
 argument-hint: what they want to contribute
 allowed-tools: Bash(gh:*) Bash(bun:*) Bash(git:*)
 ---

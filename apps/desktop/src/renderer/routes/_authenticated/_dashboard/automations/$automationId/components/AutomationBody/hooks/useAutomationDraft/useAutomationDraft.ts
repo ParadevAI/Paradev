@@ -6,10 +6,11 @@ import {
 import type { MachineSize } from "@superset/shared/billing";
 import { useMemo, useState } from "react";
 
-interface AutomationDraft {
+export interface AutomationDraft {
 	name: string;
 	prompt: string;
 	agent: string;
+	model: string | null;
 	targetHostId: string | null;
 	v2ProjectId: string | null;
 	v2WorkspaceId: string | null;
@@ -31,21 +32,15 @@ interface AutomationDraft {
  */
 export function useAutomationDraft(
 	saved: AutomationDraft,
-	commit: (draft: AutomationDraft) => undefined | Promise<unknown>,
+	commit: (patch: Partial<AutomationDraft>) => undefined | Promise<unknown>,
 	knownConnectionIds?: readonly string[],
 ) {
-	const [draft, setDraft] = useState(saved);
-	const [dirty, setDirty] = useState(false);
+	const [edits, setEdits] = useState<Partial<AutomationDraft> | null>(null);
+	const [pending, setPending] = useState<AutomationDraft | null>(null);
 	const [submitted, setSubmitted] = useState(false);
-	const [saving, setSaving] = useState(false);
-
-	const savedKey = JSON.stringify(saved);
-	const [prevSavedKey, setPrevSavedKey] = useState(savedKey);
-	if (savedKey !== prevSavedKey) {
-		setPrevSavedKey(savedKey);
-		// Unsaved edits were never sent, so nothing upstream can supersede them.
-		if (!dirty) setDraft(saved);
-	}
+	const draft = { ...(pending ?? saved), ...edits };
+	const saving = pending !== null;
+	const dirty = saving || edits !== null;
 
 	const problems = useMemo(
 		() => describeTriggerProblems(draft.triggers, { knownConnectionIds }),
@@ -59,23 +54,30 @@ export function useAutomationDraft(
 	const visible = submitted ? problems : standingProblems;
 
 	const edit = (patch: Partial<AutomationDraft>) => {
-		setDraft((current) => ({ ...current, ...patch }));
-		setDirty(true);
+		setEdits((current) => ({
+			...current,
+			...(patch.agent !== undefined &&
+			patch.agent !== (current?.agent ?? draft.agent)
+				? { model: null }
+				: {}),
+			...patch,
+		}));
 	};
 
 	const save = async () => {
 		setSubmitted(true);
-		if (problems.length > 0) return;
-		setSaving(true);
+		if (problems.length > 0 || saving || !edits) return;
+		setPending(draft);
+		setEdits(null);
 		try {
-			await commit(draft);
-			setDirty(false);
+			await commit(edits);
 			setSubmitted(false);
 		} catch {
 			// The page holds the only copy of these edits; the mutation already
 			// reported why it failed.
+			setEdits((current) => ({ ...edits, ...current }));
 		} finally {
-			setSaving(false);
+			setPending(null);
 		}
 	};
 
@@ -91,8 +93,7 @@ export function useAutomationDraft(
 		editTriggers: (triggers: DraftTrigger[]) => edit({ triggers }),
 		save,
 		discard: () => {
-			setDraft(saved);
-			setDirty(false);
+			setEdits(null);
 			setSubmitted(false);
 		},
 	};

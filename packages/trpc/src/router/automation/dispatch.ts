@@ -2,7 +2,6 @@ import { mintUserJwt } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import type { AutomationRunErrorCode } from "@superset/db/enums";
 import {
-	automationEvents,
 	automationRuns,
 	githubRepositories,
 	type SelectAutomation,
@@ -22,6 +21,7 @@ import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
 import { acpChatEnabled } from "../../lib/user-settings";
 import { runInCloud } from "./cloudDispatch";
+import { dispatchToDev } from "./devTarget";
 import { type HostCaller, launchAgentSession } from "./hostSession";
 import {
 	type RelayClientOptions,
@@ -41,6 +41,13 @@ import {
 	replacePin,
 } from "./run";
 import { runBranchName } from "./runBranchName";
+import {
+	causeEvent,
+	type DispatchCause,
+	type RunCause,
+	runCause,
+	runDedupTarget,
+} from "./runCause";
 import { recordDispatchedRun } from "./sessionRecord";
 import { promptWithTriggerContext } from "./triggerContext";
 
@@ -73,6 +80,7 @@ export type DispatchableAutomation = Pick<
 	| "organizationId"
 	| "ownerUserId"
 	| "agent"
+	| "model"
 	| "prompt"
 	| "targetHostId"
 	| "v2ProjectId"
@@ -83,19 +91,10 @@ export type DispatchableAutomation = Pick<
 	| "continueAgentSession"
 	| "reuseWorkspace"
 	| "machineSize"
->;
+> &
+	Partial<Pick<SelectAutomation, "devAgentId" | "devGroupId">>;
 
-/**
- * What caused this run: a schedule with a due minute (and the schedule trigger
- * that was due, when the caller knows it), or a matched event.
- */
-export type DispatchCause =
-	| { scheduledFor: Date; triggerId?: string; trigger?: null }
-	| {
-			scheduledFor?: null;
-			triggerId?: null;
-			trigger: { triggerId: string; eventId: string };
-	  };
+export type { DispatchCause };
 
 export type DispatchOptions = {
 	automation: DispatchableAutomation;
@@ -160,6 +159,11 @@ export async function dispatchAutomation(
 			error,
 			errorCode: "no_instructions",
 		};
+	}
+
+	const { devAgentId, devGroupId } = automation;
+	if (devAgentId && devGroupId) {
+		return dispatchToDev({ ...automation, devAgentId, devGroupId }, cause);
 	}
 
 	if (automation.targetHostId === CLOUD_HOST_ID) {
@@ -283,6 +287,7 @@ export async function dispatchAutomation(
 			launchAgentSession(hostCaller, {
 				workspaceId: targetWorkspaceId,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat,
 				openTab: true,
@@ -331,7 +336,13 @@ async function dispatchRun(
 	const [run] = retry
 		? await db
 				.update(automationRuns)
-				.set({ status: "dispatching", hostId, error: null, errorCode: null })
+				.set({
+					status: "dispatching",
+					model: automation.model,
+					hostId,
+					error: null,
+					errorCode: null,
+				})
 				.where(retryableRunOf(automation, cause))
 				.returning()
 		: await db
@@ -340,6 +351,7 @@ async function dispatchRun(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status: "dispatching",
@@ -401,26 +413,6 @@ function runPrompt(
 		},
 		event,
 		maxLength,
-	);
-}
-
-async function causeEvent(cause: RunCause) {
-	if (!cause.eventId) return null;
-	return (
-		(await db.query.automationEvents.findFirst({
-			where: eq(automationEvents.id, cause.eventId),
-			columns: {
-				provider: true,
-				eventType: true,
-				title: true,
-				url: true,
-				actorLogin: true,
-				ref: true,
-				repositoryId: true,
-				payload: true,
-				receivedAt: true,
-			},
-		})) ?? null
 	);
 }
 
@@ -492,47 +484,6 @@ async function pickOnlineHost(
 	);
 }
 
-/** The run row columns that identify the cause, in either shape. */
-type RunCause = {
-	scheduledFor: Date | null;
-	triggerId: string | null;
-	eventId: string | null;
-};
-
-function runCause(opts: DispatchCause): RunCause {
-	if (opts.trigger) {
-		return {
-			scheduledFor: null,
-			triggerId: opts.trigger.triggerId,
-			eventId: opts.trigger.eventId,
-		};
-	}
-	return {
-		scheduledFor: opts.scheduledFor,
-		triggerId: opts.triggerId ?? null,
-		eventId: null,
-	};
-}
-
-/**
- * The partial unique index a run of this shape can collide on:
- * automation_runs_schedule_dedup_idx for scheduled runs,
- * automation_runs_event_dedup_idx for event runs. Postgres only matches
- * ON CONFLICT against an index whose predicate the target clause repeats,
- * so the two shapes need different targets, not one that names both.
- */
-function runDedupTarget(cause: RunCause) {
-	return cause.eventId !== null
-		? {
-				target: [automationRuns.triggerId, automationRuns.eventId],
-				where: sql`${automationRuns.eventId} IS NOT NULL`,
-			}
-		: {
-				target: [automationRuns.automationId, automationRuns.scheduledFor],
-				where: sql`${automationRuns.scheduledFor} IS NOT NULL`,
-			};
-}
-
 // The stored error is the only record that a failure was retryable, so the prefix is matched.
 const RETRYABLE_ERROR_CONTEXT = "dispatch, no agent sent";
 
@@ -573,7 +524,7 @@ async function recordUndispatched(
 	const [row] = retry
 		? await db
 				.update(automationRuns)
-				.set({ hostId, status, error, errorCode })
+				.set({ hostId, status, error, errorCode, model: automation.model })
 				.where(retryableRunOf(automation, cause))
 				.returning({ id: automationRuns.id })
 		: await db
@@ -582,6 +533,7 @@ async function recordUndispatched(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status,

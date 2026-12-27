@@ -1,1 +1,4 @@
-export { AutomationDetailHeader } from "./AutomationDetailHeader";
+export {
+	AutomationDetailHeader,
+	type AutomationEditActions,
+} from "./AutomationDetailHeader";

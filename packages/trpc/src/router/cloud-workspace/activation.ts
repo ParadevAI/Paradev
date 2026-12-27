@@ -16,6 +16,10 @@ const FAILURE_REASONS = new Map([
 	["serverError.cloudWorkspace.machineSizeNotAvailable", "machine_size"],
 	["serverError.cloudWorkspace.environmentHasNoRepositories", "no_repos"],
 	["serverError.cloudWorkspace.environmentHasNoTemplate", "no_template"],
+	[
+		"serverError.cloudWorkspace.environmentPredatesDrives",
+		"environment_unavailable",
+	],
 	["serverError.cloudWorkspace.githubRepositoryOutOfReach", "repo_access"],
 ]);
 

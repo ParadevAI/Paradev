@@ -32,19 +32,22 @@ export const approval = (
 	...overrides,
 });
 
-export const shellCall: ToolCall = {
+export const shellCall = (command: string): ToolCall => ({
+	rawInput: { command },
 	id: "tool-1",
 	kind: "tool_call",
 	startedAtMs: 1_765_000_000_000,
-	title: "bun run test",
+	title: command,
 	toolKind: "execute",
 	toolName: "Bash",
 	status: "running",
 	content: [],
-};
+});
 
 export const ACP_OPTIONS: NonNullable<ApprovalRequest["options"]> = [
 	{ optionId: "reject", label: "Reject", kind: "reject_once" },
 	{ optionId: "always", label: "Always allow", kind: "allow_always" },
 	{ optionId: "once", label: "Allow once", kind: "allow_once" },
 ];
+
+export const RISKY_COMMAND = `${LONG_COMMAND} && rm -rf $W/$d/node_modules && git status`;

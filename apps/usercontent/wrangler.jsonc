@@ -44,7 +44,7 @@
 		"logs": {
 			"enabled": true,
 			"invocation_logs": false,
-			"destinations": ["sazabi-logs", "axiom-logs"]
+			"destinations": ["axiom-logs"]
 		}
 	},
 	"dev": { "port": 8787 },

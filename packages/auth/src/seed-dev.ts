@@ -5,6 +5,7 @@ import {
 	subscriptions,
 	users,
 } from "@superset/db/schema";
+import { CLI_OAUTH_CLIENT_IDS } from "@superset/shared/constants";
 import {
 	DEV_EMAIL,
 	DEV_NAME,
@@ -12,21 +13,18 @@ import {
 } from "@superset/shared/dev-credentials";
 import { and, eq } from "drizzle-orm";
 import { env } from "./env";
+import { devCliRedirectUris } from "./lib/oauth-redirect";
 import { auth } from "./server";
 
-const CLI_CLIENT_ID = "superset-cli";
 const CLI_LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
 
-const CLI_WEB_URLS = [
-	...new Set(
+const CLI_REDIRECT_URIS = [
+	...CLI_LOOPBACK_PORTS.map((port) => `http://127.0.0.1:${port}/callback`),
+	...devCliRedirectUris(
 		[process.env.SUPERSET_WEB_URL, env.NEXT_PUBLIC_WEB_URL].filter(
 			(url): url is string => Boolean(url),
 		),
 	),
-];
-const CLI_REDIRECT_URIS = [
-	...CLI_LOOPBACK_PORTS.map((port) => `http://127.0.0.1:${port}/callback`),
-	...CLI_WEB_URLS.map((url) => new URL("/cli/auth/code", url).toString()),
 ];
 
 async function seedDevAccount(): Promise<string> {
@@ -124,9 +122,9 @@ async function seedDevMember(email: string, organizationId: string) {
 	);
 }
 
-async function seedCliOAuthClient(): Promise<void> {
+async function seedCliOAuthClient(clientId: string): Promise<void> {
 	const registration = {
-		name: "Superset CLI",
+		name: "Paradev CLI",
 		redirectUris: CLI_REDIRECT_URIS,
 		grantTypes: ["authorization_code", "refresh_token"],
 		responseTypes: ["code"],
@@ -138,24 +136,24 @@ async function seedCliOAuthClient(): Promise<void> {
 	};
 
 	const existing = await db.query.oauthClients.findFirst({
-		where: eq(oauthClients.clientId, CLI_CLIENT_ID),
+		where: eq(oauthClients.clientId, clientId),
 	});
 
 	if (existing) {
 		await db
 			.update(oauthClients)
 			.set(registration)
-			.where(eq(oauthClients.clientId, CLI_CLIENT_ID));
-		console.log(`Refreshed CLI OAuth client: ${CLI_CLIENT_ID}`);
+			.where(eq(oauthClients.clientId, clientId));
+		console.log(`Refreshed CLI OAuth client: ${clientId}`);
 		return;
 	}
 
 	await db.insert(oauthClients).values({
-		clientId: CLI_CLIENT_ID,
+		clientId,
 		...registration,
 		createdAt: new Date(),
 	});
-	console.log(`Seeded CLI OAuth client: ${CLI_CLIENT_ID}`);
+	console.log(`Seeded CLI OAuth client: ${clientId}`);
 }
 
 seedDevAccount()
@@ -164,7 +162,11 @@ seedDevAccount()
 			await seedDevMember(email.toLowerCase(), organizationId);
 		}
 	})
-	.then(() => seedCliOAuthClient())
+	.then(async () => {
+		for (const clientId of CLI_OAUTH_CLIENT_IDS) {
+			await seedCliOAuthClient(clientId);
+		}
+	})
 	.then(() => process.exit(0))
 	.catch((error) => {
 		console.error("seed-dev failed:", error);

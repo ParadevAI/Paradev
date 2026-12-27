@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
@@ -253,4 +254,69 @@ export const Everything: Story = {
 		),
 	},
 	parameters: { paneWidth: WIDE_PANE_PX },
+};
+
+const AUTOMATION_ID = "c6986638-4376-458f-a0fb-43a9b4699ea8";
+const AUTOMATION_NAME = "Review checkout changes on every pull request";
+
+export const Automation: Story = {
+	decorators: [
+		(Story) => (
+			<StoryCloudTrpcProvider
+				answers={{
+					"automation.listOrgRuns": (input) => {
+						if (
+							(input as { automationId: string }).automationId !== AUTOMATION_ID
+						)
+							throw new Error("Unknown automation");
+						return {
+							runs: [
+								{ chatSessionId: "morning", automationName: AUTOMATION_NAME },
+							],
+						};
+					},
+				}}
+			>
+				<Story />
+			</StoryCloudTrpcProvider>
+		),
+	],
+	args: {
+		item: userMessage(
+			[
+				"<automation_trigger_info>",
+				JSON.stringify(
+					{
+						automationId: AUTOMATION_ID,
+						triggerId: "pr-opened",
+						triggerContext: { github: { url: PR_URL, title: LONG_WORD } },
+					},
+					null,
+					2,
+				),
+				"</automation_trigger_info>",
+				"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+				"",
+				"Review this pull request.",
+			].join("\n"),
+		),
+	},
+	parameters: {
+		paneWidth: NARROW_PANE_PX,
+		paneActions: { workspaceId: STORY_WORKSPACE_ID, sessionId: "morning" },
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement).not.toHaveTextContent(
+			/automationId|<timestamp>/,
+		);
+		await expect(canvas.getByText("Review this pull request.")).toBeVisible();
+		const trigger = await canvas.findByRole("button", {
+			name: `Automation ${AUTOMATION_NAME}`,
+		});
+		expectContentInside(storyPane(canvasElement));
+		await userEvent.click(trigger);
+		await expect(canvas.getByText(/automationId/)).toBeVisible();
+		expectNoPageScroll();
+	},
 };

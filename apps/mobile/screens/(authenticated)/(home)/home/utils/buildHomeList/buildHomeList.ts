@@ -50,6 +50,7 @@ export interface HomeListLabels {
 	noProject: string;
 	pinned: string;
 	empty: string;
+	failed: string;
 }
 
 export interface HomeListInput {
@@ -94,11 +95,18 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		archived,
 		sort,
 		collapsed,
-		activityTs,
 		hostAttention,
 		cloudAttention,
 		labels,
 	} = input;
+	const times = new Map<HostWorkspaceItem, number>();
+	const activityTs = (workspace: HostWorkspaceItem) => {
+		const cached = times.get(workspace);
+		if (cached !== undefined) return cached;
+		const time = input.activityTs(workspace);
+		times.set(workspace, time);
+		return time;
+	};
 	const isCollapsed = (placeId: string, key: string) =>
 		!!collapsed?.[collapsedProjectKey(placeId, key)];
 	const placeCollapsed = (placeId: string) =>
@@ -200,11 +208,16 @@ export function buildHomeList(input: HomeListInput): HomeList {
 							failed: host.state?.failed ?? false,
 						}) === "loading",
 				);
+			const failed = hosts.some(
+				(host) =>
+					host.status === "unknown" ||
+					(host.status === "online" && host.state?.failed),
+			);
 			return [
 				{
 					kind: "placeEmpty",
 					placeId: ALL_PLACES_ID,
-					label: loading ? null : labels.empty,
+					label: loading ? null : failed ? labels.failed : labels.empty,
 				},
 			];
 		}

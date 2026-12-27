@@ -1,3 +1,4 @@
+export { type BillingRefusal, billingRefusal } from "./billingRefusal";
 export { billingRefusalKey } from "./billingRefusalKeys";
 export {
 	errorCopy,

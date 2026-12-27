@@ -21,16 +21,12 @@ export const LIST_STATUS_ORDER: BoardColumnKey[] = [
 	"finished",
 	"review",
 	"idle",
-	"archived",
 	"merged",
-	"deleted",
 ];
 
 export const GROUP_KEY_SESSIONS = "__sessions__";
 export const GROUP_KEY_UNKNOWN_CREATOR = "__unknown__";
 export const GROUP_KEY_CLOUD = "__cloud__";
-/** Archived tombstones under any non-status grouping; status has its own buckets. */
-export const GROUP_KEY_ARCHIVED = "__archived__";
 
 export interface WorkspaceSection {
 	groupBy: V2WorkspacesGroupBy;
@@ -48,7 +44,6 @@ export interface WorkspaceSection {
 interface GroupWorkspacesOptions {
 	groupBy: V2WorkspacesGroupBy;
 	orderBy: V2WorkspacesOrderBy;
-	showArchived: boolean;
 }
 
 function groupKey(
@@ -75,11 +70,7 @@ function groupKey(
  * the busiest project or person leads; the catch-all buckets go last. */
 function compareSections(a: WorkspaceSection, b: WorkspaceSection): number {
 	const rank = (key: string) =>
-		key === GROUP_KEY_ARCHIVED
-			? 2
-			: key === GROUP_KEY_SESSIONS || key === GROUP_KEY_UNKNOWN_CREATOR
-				? 1
-				: 0;
+		key === GROUP_KEY_SESSIONS || key === GROUP_KEY_UNKNOWN_CREATOR ? 1 : 0;
 	if (rank(a.key) !== rank(b.key)) return rank(a.key) - rank(b.key);
 	return b.latestActivityAt - a.latestActivityAt;
 }
@@ -88,18 +79,15 @@ function compareSections(a: WorkspaceSection, b: WorkspaceSection): number {
  * agree on what "needs attention" means. */
 export function groupWorkspaces(
 	workspaces: AccessibleV2Workspace[],
-	{ groupBy, orderBy, showArchived }: GroupWorkspacesOptions,
+	{ groupBy, orderBy }: GroupWorkspacesOptions,
 ): WorkspaceSection[] {
 	const byKey = new Map<string, AccessibleV2Workspace[]>();
 	if (groupBy === "status") {
 		for (const column of BOARD_COLUMN_ORDER) byKey.set(column, []);
 	}
 	for (const workspace of workspaces) {
-		if (workspace.archivedAt != null && !showArchived) continue;
-		const key =
-			workspace.archivedAt != null && groupBy !== "status"
-				? GROUP_KEY_ARCHIVED
-				: groupKey(workspace, groupBy);
+		if (workspace.archivedAt != null) continue;
+		const key = groupKey(workspace, groupBy);
 		const rows = byKey.get(key);
 		if (rows) rows.push(workspace);
 		else byKey.set(key, [workspace]);

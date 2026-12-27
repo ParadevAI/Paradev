@@ -14,7 +14,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Input } from "@superset/ui/input";
-import { Separator } from "@superset/ui/separator";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useFeatureFlagPayload } from "posthog-js/react";
 import { type ReactNode, useMemo, useState } from "react";
@@ -133,39 +133,10 @@ export function TriggersEditor({
 
 	return (
 		<div className="flex flex-col gap-1">
-			<div className="mb-2 flex min-h-7 items-center gap-3">
-				<span className="shrink-0 text-muted-foreground text-sm">Triggers</span>
-			</div>
-
-			<div className="rounded-[12px] bg-foreground/[0.04] p-1">
-				{drafts.map((trigger, index) => (
-					<TriggerSentence
-						onConnect={setConnecting}
-						key={trigger.id ?? `draft-${index}`}
-						trigger={trigger}
-						onChange={(next) =>
-							onEdit(drafts.map((t, i) => (i === index ? next : t)))
-						}
-						onRemove={() => onEdit(drafts.filter((_, i) => i !== index))}
-						options={options}
-						optionState={optionState}
-						problems={problems.filter((p) => p.index === index)}
-						nextRun={
-							trigger.config.kind === "schedule"
-								? renderNextRun?.(trigger.config)
-								: undefined
-						}
-						requiresConnection={missingConnection(trigger.config)}
-						needsReauth={expiredConnection(trigger.config)}
-						accounts={connectorAccounts(trigger.config)}
-						disabled={readOnly}
-					/>
-				))}
-
-				{drafts.length > 0 && (
-					<Separator className="mx-2 mb-1.5 bg-border/60 data-[orientation=horizontal]:w-auto" />
-				)}
-
+			<div className="flex items-center justify-between">
+				<span className="text-sm font-medium">
+					{translate(msg({ message: "Triggers" }))}
+				</span>
 				<DropdownMenu onOpenChange={() => setQuery("")}>
 					<DropdownMenuTrigger
 						asChild
@@ -175,13 +146,13 @@ export function TriggersEditor({
 							type="button"
 							variant="ghost"
 							size="sm"
-							className="h-10 w-full justify-start gap-1.5 rounded-[8px] px-2 font-normal text-[13px] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+							className="h-7 gap-1 px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground"
 						>
-							<LuPlus className="size-4" />
+							<LuPlus className="size-3.5" />
 							Add Trigger
 						</Button>
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-70">
+					<DropdownMenuContent align="end" className="w-70">
 						{/* Radix's typeahead would swallow these keys; arrows/Escape still pass. */}
 						{leaves.length > 1 && (
 							<Input
@@ -237,8 +208,33 @@ export function TriggersEditor({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
+			<div className="rounded-lg border border-border p-1">
+				{drafts.map((trigger, index) => (
+					<TriggerSentence
+						onConnect={setConnecting}
+						key={trigger.id ?? `draft-${index}`}
+						trigger={trigger}
+						onChange={(next) =>
+							onEdit(drafts.map((t, i) => (i === index ? next : t)))
+						}
+						onRemove={() => onEdit(drafts.filter((_, i) => i !== index))}
+						options={options}
+						optionState={optionState}
+						problems={problems.filter((p) => p.index === index)}
+						nextRun={
+							trigger.config.kind === "schedule"
+								? renderNextRun?.(trigger.config)
+								: undefined
+						}
+						requiresConnection={missingConnection(trigger.config)}
+						needsReauth={expiredConnection(trigger.config)}
+						accounts={connectorAccounts(trigger.config)}
+						disabled={readOnly}
+					/>
+				))}
 
-			{children}
+				{children}
+			</div>
 
 			{/* Below the surface and the scope line, like the save banner is above
 			    them: these outlive any save, so they cannot live in the
