@@ -3731,6 +3731,9 @@ msgstr "Automatizar tareas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiza la preparación de espacios de trabajo para {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Se omitió la eliminación automática"
+
 msgid "Automatic installation requires macOS."
 msgstr "La instalación automática requiere macOS."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude ya se está ejecutando en el espacio de trabajo component-showcas
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpiar los TODO obsoletos…"
+
+msgid "Cleanup failed"
+msgstr "Error de limpieza"
+
+msgid "Cleanup pending"
+msgstr "Limpieza pendiente"
 
 msgid "Clear"
 msgstr "Transparente"
@@ -10386,6 +10395,9 @@ msgstr "Git no puede ejecutarse en esta ubicación. Elige otra ubicación e int�
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git no puede ejecutarse hasta que aceptes la licencia de Xcode. Ejecuta sudo xcodebuild -license en Terminal y vuelve a intentarlo."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git no puede guardar un repositorio anidado o un submódulo junto con el resto de este espacio de trabajo."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git aún no está instalado en este Mac. Instala las Command Line Tools de Apple y vuelve a intentarlo."
 
@@ -12678,6 +12690,9 @@ msgstr "Las cuentas locales solo funcionan en este host. Usa Gestionada para los
 msgid "Local and cloud"
 msgstr "Local y en la nube"
 
+msgid "Local commits"
+msgstr "Commits locales"
+
 msgid "Local Device"
 msgstr "Dispositivo local"
 
@@ -13607,6 +13622,9 @@ msgstr "Te necesita"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Repositorio anidado"
 
 msgid "Network"
 msgstr "Red"
@@ -18668,9 +18686,6 @@ msgstr "Reanudando sesión de chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Se reanuda en {resumeSeconds} s"
 
-msgid "Retention expired"
-msgstr "Plazo de conservación vencido"
-
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -22800,6 +22815,9 @@ msgstr "Este dispositivo"
 msgid "this device ({id})"
 msgstr "este dispositivo ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Este dispositivo no pudo completar la limpieza. Volverá a intentarlo."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Este dispositivo no está conectado al relay de Paradev, así que se omitirán las ejecuciones de las automatizaciones."
 
@@ -23034,6 +23052,12 @@ msgstr "Esta programación no es válida."
 
 msgid "This screen doesn't exist"
 msgstr "Esta pantalla no existe"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Esta sesión tiene commits locales. Incluso el commit inicial cuenta."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Esta sesión tiene cambios sin confirmar. Restáurala para revisarlos."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Este espacio de trabajo de Slack ya está conectado por {owner}. Pídele que lo desconecte primero."

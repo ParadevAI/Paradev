@@ -3731,6 +3731,9 @@ msgstr "Tự động hóa tác vụ"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Đã bỏ qua thao tác xóa tự động"
+
 msgid "Automatic installation requires macOS."
 msgstr "Cần có macOS để cài đặt tự động."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude hiện đang chạy trong workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Dọn các TODO cũ…"
+
+msgid "Cleanup failed"
+msgstr "Dọn dẹp thất bại"
+
+msgid "Cleanup pending"
+msgstr "Đang chờ dọn dẹp"
 
 msgid "Clear"
 msgstr "Trong suốt"
@@ -10386,6 +10395,9 @@ msgstr "Git không thể chạy ở vị trí này. Hãy chọn vị trí khác 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git chỉ chạy được sau khi bạn chấp nhận giấy phép Xcode. Hãy chạy sudo xcodebuild -license trong Terminal rồi thử lại."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git không thể lưu kho lưu trữ lồng nhau hoặc mô-đun con cùng với phần còn lại của không gian làm việc này."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git chưa được cài trên máy Mac này. Hãy cài Command Line Tools của Apple rồi thử lại."
 
@@ -12678,6 +12690,9 @@ msgstr "Tài khoản cục bộ chỉ hoạt động trên máy chủ này. Hãy
 msgid "Local and cloud"
 msgstr "Cục bộ và cloud"
 
+msgid "Local commits"
+msgstr "Commit cục bộ"
+
 msgid "Local Device"
 msgstr "Thiết bị cục bộ"
 
@@ -13607,6 +13622,9 @@ msgstr "Cần bạn"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Kho lưu trữ lồng nhau"
 
 msgid "Network"
 msgstr "Mạng"
@@ -18668,9 +18686,6 @@ msgstr "Đang tiếp tục phiên chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Tiếp tục sau {resumeSeconds} giây"
 
-msgid "Retention expired"
-msgstr "Đã hết thời hạn lưu giữ"
-
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -22800,6 +22815,9 @@ msgstr "Thiết bị này"
 msgid "this device ({id})"
 msgstr "thiết bị này ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Thiết bị này chưa thể hoàn tất việc dọn dẹp và sẽ thử lại."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Thiết bị này chưa kết nối tới relay của Paradev nên các lần chạy tự động hóa sẽ bị bỏ qua."
 
@@ -23034,6 +23052,12 @@ msgstr "Lịch này không hợp lệ."
 
 msgid "This screen doesn't exist"
 msgstr "Màn hình này không tồn tại"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Phiên này có các commit cục bộ. Ngay cả commit đầu tiên cũng được tính."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Phiên này có các thay đổi chưa được commit. Hãy khôi phục phiên để xem lại."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack này đã được {owner} kết nối. Hãy nhờ họ ngắt kết nối trước."

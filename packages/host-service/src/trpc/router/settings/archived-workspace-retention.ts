@@ -6,6 +6,7 @@ import {
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS,
 	legacyRetentionDays,
 	listArchiveDefaults,
+	listSkippedArchives,
 	readStoredRetention,
 	retentionHoursToStoredValue,
 	storedValueToRetentionHours,
@@ -26,7 +27,13 @@ function readRetention(db: HostDb) {
 		stored == null
 			? listArchiveDefaults(db).filter((row) => row.hours !== hours)
 			: [];
-	return { days: legacyRetentionDays(hours), hours, overrides };
+	const skipped = listSkippedArchives(db);
+	return {
+		days: legacyRetentionDays(hours),
+		hours,
+		overrides,
+		...(skipped?.length ? { skipped } : {}),
+	};
 }
 
 export const archivedWorkspaceRetentionRouter = router({

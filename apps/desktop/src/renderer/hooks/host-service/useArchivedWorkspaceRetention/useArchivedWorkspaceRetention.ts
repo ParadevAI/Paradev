@@ -31,13 +31,17 @@ const retentionQueryKey = (hostUrl: string | null) =>
 /** A host older than this setting has no procedure for it: `supported` is false. */
 export function useArchivedWorkspaceRetention(
 	hostUrl: string | null,
-	{ enabled = true }: { enabled?: boolean } = {},
+	{
+		enabled = true,
+		watchCleanup = false,
+	}: { enabled?: boolean; watchCleanup?: boolean } = {},
 ) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey: retentionQueryKey(hostUrl),
 		enabled: !!hostUrl && enabled,
+		refetchInterval: watchCleanup ? 60_000 : false,
 		retry: (failureCount, error) =>
 			!isMissingProcedureError(error) && failureCount < 3,
 		queryFn: () => {
@@ -81,6 +85,7 @@ export function useArchivedWorkspaceRetention(
 		hours,
 		supportsHours,
 		overrides: query.data?.overrides,
+		skipped: query.data?.skipped,
 		supported: !isMissingProcedureError(query.error),
 		isLoading: query.isLoading,
 		setHours: (next: ArchivedWorkspaceRetentionHours) =>
@@ -91,3 +96,7 @@ export function useArchivedWorkspaceRetention(
 		isSaving: mutation.isPending,
 	};
 }
+
+export type ArchiveCleanupReason = NonNullable<
+	ReturnType<typeof useArchivedWorkspaceRetention>["skipped"]
+>[number]["reason"];

@@ -3731,6 +3731,9 @@ msgstr "タスクを自動化"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}のワークスペースのセットアップを自動化"
 
+msgid "Automatic deletion skipped"
+msgstr "自動削除をスキップしました"
+
 msgid "Automatic installation requires macOS."
 msgstr "自動インストールには macOS が必要です。"
 
@@ -4950,6 +4953,12 @@ msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
 
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
+
+msgid "Cleanup failed"
+msgstr "クリーンアップに失敗"
+
+msgid "Cleanup pending"
+msgstr "クリーンアップ待ち"
 
 msgid "Clear"
 msgstr "クリア"
@@ -10386,6 +10395,9 @@ msgstr "この場所では Git を実行できません。別の場所を選ん�
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode のライセンスに同意するまで Git を実行できません。ターミナルで sudo xcodebuild -license を実行してから、もう一度お試しください。"
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git はネストされたリポジトリやサブモジュールを、このワークスペースの他の内容と一緒に保存できません。"
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "この Mac にはまだ Git がインストールされていません。Apple の Command Line Tools をインストールしてから、もう一度お試しください。"
 
@@ -12678,6 +12690,9 @@ msgstr "ローカルアカウントはこのホストでのみ使えます。ク
 msgid "Local and cloud"
 msgstr "ローカルとクラウド"
 
+msgid "Local commits"
+msgstr "ローカルコミット"
+
 msgid "Local Device"
 msgstr "ローカルデバイス"
 
@@ -13607,6 +13622,9 @@ msgstr "要対応"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "ネストされたリポジトリ"
 
 msgid "Network"
 msgstr "ネットワーク"
@@ -18668,9 +18686,6 @@ msgstr "チャットセッションを再開中"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds}秒後に再開します"
 
-msgid "Retention expired"
-msgstr "保存期間終了"
-
 msgid "Retry"
 msgstr "再試行"
 
@@ -22800,6 +22815,9 @@ msgstr "このデバイス"
 msgid "this device ({id})"
 msgstr "このデバイス ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "このデバイスでクリーンアップが完了しませんでした。後でもう一度試行します。"
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "このデバイスはParadevリレーに接続されていないため、オートメーションの実行はスキップされます。"
 
@@ -23034,6 +23052,12 @@ msgstr "このスケジュールは無効です。"
 
 msgid "This screen doesn't exist"
 msgstr "この画面は存在しません"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "このセッションにはローカルコミットがあります。初回のコミットも含まれます。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "このセッションには未コミットの変更があります。復元して確認してください。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "このSlackワークスペースは{owner}がすでに接続しています。先に接続を解除してもらってください。"

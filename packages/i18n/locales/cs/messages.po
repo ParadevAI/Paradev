@@ -3731,6 +3731,9 @@ msgstr "Automatizujte úkoly"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Zautomatizujte nastavení pracovního prostoru pro {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Automatické odstranění přeskočeno"
+
 msgid "Automatic installation requires macOS."
 msgstr "Automatická instalace vyžaduje macOS."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude teď běží v pracovním prostoru component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Ukliď zastaralé TODO…"
+
+msgid "Cleanup failed"
+msgstr "Úklid se nezdařil"
+
+msgid "Cleanup pending"
+msgstr "Čeká na úklid"
 
 msgid "Clear"
 msgstr "Čirý"
@@ -10386,6 +10395,9 @@ msgstr "Git v tomto umístění nemůže běžet. Vyberte jiné umístění a zk
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git nepoběží, dokud nepřijmete licenci Xcode. Spusťte v Terminálu sudo xcodebuild -license a zkuste to znovu."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git nemůže uložit vnořený repozitář nebo submodul společně se zbytkem tohoto pracovního prostoru."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git na tomto Macu zatím není nainstalovaný. Nainstalujte Command Line Tools od Applu a zkuste to znovu."
 
@@ -12678,6 +12690,9 @@ msgstr "Místní účty fungují jen na tomto hostiteli. Pro cloudové pracovní
 msgid "Local and cloud"
 msgstr "Lokálně i v cloudu"
 
+msgid "Local commits"
+msgstr "Místní commity"
+
 msgid "Local Device"
 msgstr "Lokální zařízení"
 
@@ -13607,6 +13622,9 @@ msgstr "Čeká na tebe"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Vnořený repozitář"
 
 msgid "Network"
 msgstr "Síť"
@@ -18668,9 +18686,6 @@ msgstr "Navazuji na chatovací relaci"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Pokračování za {resumeSeconds} s"
 
-msgid "Retention expired"
-msgstr "Doba uchování vypršela"
-
 msgid "Retry"
 msgstr "Zkusit znovu"
 
@@ -22800,6 +22815,9 @@ msgstr "Toto zařízení"
 msgid "this device ({id})"
 msgstr "tomto zařízení ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Zařízení nedokončilo úklid. Zkusí to znovu."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Toto zařízení není připojené k Paradev relay, takže běhy automatizací budou přeskočeny."
 
@@ -23034,6 +23052,12 @@ msgstr "Tento plán není platný."
 
 msgid "This screen doesn't exist"
 msgstr "Tato obrazovka neexistuje"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Tato relace obsahuje místní commity. Počítá se i první commit."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Tato relace obsahuje změny bez commitu. Obnovte ji a zkontrolujte je."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Tento Slack workspace už má připojený {owner}. Požádejte je, ať se nejdřív odpojí."

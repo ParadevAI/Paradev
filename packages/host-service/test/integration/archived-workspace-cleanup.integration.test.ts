@@ -122,7 +122,8 @@ describe("runArchivedWorkspaceCleanup", () => {
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
 				now,
-				prepare: async (_ctx, id) => !kept.includes(id),
+				prepare: async (_ctx, id) =>
+					kept.includes(id) ? "nested-repository" : "ready",
 				destroy: async (_ctx, input) => {
 					inputs.push(input);
 					return undefined as never;
@@ -160,6 +161,18 @@ describe("runArchivedWorkspaceCleanup", () => {
 
 		expect(await run()).toEqual([expired]);
 		expect(await run([expired])).toEqual([]);
+	});
+
+	test("reports only the latest skipped archives with their original archive time", async () => {
+		const archivedAt = NOW - 4 * DAY_MS;
+		const id = seedArchived("nested", archivedAt, "user");
+		const retention = scenario.host.trpc.settings.archivedWorkspaceRetention;
+		await run([id]);
+		expect((await retention.get.query()).skipped).toEqual([
+			{ id, archivedAt, reason: "nested-repository" },
+		]);
+		await run();
+		expect((await retention.get.query()).skipped).toBeUndefined();
 	});
 
 	test("an upgrade keeps the old deadline for existing archives until the user sets retention", async () => {
@@ -267,7 +280,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 				await host.trpc.settings.archivedWorkspaceRetention.set.mutate({
 					days: 7,
 				});
-				return true;
+				return "ready";
 			},
 		});
 		expect(

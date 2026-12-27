@@ -3731,6 +3731,9 @@ msgstr "Автоматизируйте задачи"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизируйте настройку рабочих областей для {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Автоматическое удаление пропущено"
+
 msgid "Automatic installation requires macOS."
 msgstr "Для автоматической установки требуется macOS."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude теперь работает в рабочей области co
 
 msgid "Clean up stale TODOs…"
 msgstr "Разберись со старыми TODO…"
+
+msgid "Cleanup failed"
+msgstr "Ошибка очистки"
+
+msgid "Cleanup pending"
+msgstr "Ожидание очистки"
 
 msgid "Clear"
 msgstr "Прозрачный"
@@ -10386,6 +10395,9 @@ msgstr "Git не может работать в этом расположени�
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git не будет работать, пока вы не примете лицензию Xcode. Выполните sudo xcodebuild -license в Терминале и попробуйте ещё раз."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git не может сохранить вложенный репозиторий или подмодуль вместе с остальным содержимым рабочей области."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git ещё не установлен на этом Mac. Установите Command Line Tools от Apple и попробуйте ещё раз."
 
@@ -12678,6 +12690,9 @@ msgstr "Локальные аккаунты работают только на �
 msgid "Local and cloud"
 msgstr "Локально и в облаке"
 
+msgid "Local commits"
+msgstr "Локальные коммиты"
+
 msgid "Local Device"
 msgstr "Локальное устройство"
 
@@ -13607,6 +13622,9 @@ msgstr "Ждёт вас"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Вложенный репозиторий"
 
 msgid "Network"
 msgstr "Сеть"
@@ -18668,9 +18686,6 @@ msgstr "Возобновление сессии чата"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Продолжение через {resumeSeconds} с"
 
-msgid "Retention expired"
-msgstr "Срок хранения истёк"
-
 msgid "Retry"
 msgstr "Повторить"
 
@@ -22800,6 +22815,9 @@ msgstr "Это устройство"
 msgid "this device ({id})"
 msgstr "это устройство ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Устройству не удалось завершить очистку. Оно повторит попытку."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Это устройство не подключено к реле Paradev, поэтому запуски автоматизаций будут пропускаться."
 
@@ -23034,6 +23052,12 @@ msgstr "Это расписание недействительно."
 
 msgid "This screen doesn't exist"
 msgstr "Такого экрана нет"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "В этом сеансе есть локальные коммиты. Учитывается даже начальный коммит."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "В этом сеансе есть незакоммиченные изменения. Восстановите сеанс, чтобы просмотреть их."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Это рабочее пространство Slack уже подключено пользователем {owner}. Попросите отключить его."

@@ -3731,6 +3731,9 @@ msgstr "自動化任務"
 msgid "Automate workspace setup for {projectName}"
 msgstr "為{projectName}自動化工作區初始化"
 
+msgid "Automatic deletion skipped"
+msgstr "已略過自動刪除"
+
 msgid "Automatic installation requires macOS."
 msgstr "自動安裝需要 macOS。"
 
@@ -4950,6 +4953,12 @@ msgstr "Claude已在工作區component-showcase中執行。"
 
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
+
+msgid "Cleanup failed"
+msgstr "清理失敗"
+
+msgid "Cleanup pending"
+msgstr "等待清理"
 
 msgid "Clear"
 msgstr "透明"
@@ -10386,6 +10395,9 @@ msgstr "Git 無法在此位置執行。請選擇其他位置後再試一次。"
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "接受 Xcode 授權合約後才能執行 Git。請在終端機中執行 sudo xcodebuild -license，然後再試一次。"
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git 無法將巢狀儲存庫或子模組與此工作區的其他內容一起儲存。"
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安裝 Git。請安裝 Apple 的 Command Line Tools，然後再試一次。"
 
@@ -12678,6 +12690,9 @@ msgstr "本機帳戶僅在此主機上可用。雲端工作區請使用「託管
 msgid "Local and cloud"
 msgstr "本機與雲端"
 
+msgid "Local commits"
+msgstr "本機提交"
+
 msgid "Local Device"
 msgstr "本地裝置"
 
@@ -13607,6 +13622,9 @@ msgstr "需要你"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "巢狀儲存庫"
 
 msgid "Network"
 msgstr "網路"
@@ -18668,9 +18686,6 @@ msgstr "正在繼續聊天會話"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
 
-msgid "Retention expired"
-msgstr "保留期限已過"
-
 msgid "Retry"
 msgstr "重試"
 
@@ -22800,6 +22815,9 @@ msgstr "本裝置"
 msgid "this device ({id})"
 msgstr "此裝置（{id}）"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "此裝置未能完成清理，稍後會重試。"
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "此裝置沒有連線到Paradev中繼，自動化的執行會被跳過。"
 
@@ -23034,6 +23052,12 @@ msgstr "此計劃無效。"
 
 msgid "This screen doesn't exist"
 msgstr "此頁面不存在"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "此工作階段有本機提交，初始提交也計算在內。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "此工作階段有尚未提交的變更。請還原工作階段以查看變更。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "這個Slack工作區已被{owner}連線。請讓對方先斷開連線。"

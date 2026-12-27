@@ -9,6 +9,7 @@ export {
 	isArchivedWorkspaceCleanupDue,
 	legacyRetentionDays,
 	listArchiveDefaults,
+	listSkippedArchives,
 	prepareArchivedWorkspaceForDelete,
 	readStoredRetention,
 	retentionHoursToStoredValue,

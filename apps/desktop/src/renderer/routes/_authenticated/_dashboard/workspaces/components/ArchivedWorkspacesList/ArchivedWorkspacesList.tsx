@@ -68,7 +68,14 @@ export function ArchivedWorkspacesList({
 	const hasFilters =
 		period !== "all" || !sameViewFilters(filters, EMPTY_VIEW_FILTERS);
 	const isFiltered = searchQuery.trim() !== "" || hasFilters;
-	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
+	const { hours, overrides, skipped } = useArchivedWorkspaceRetention(
+		useHostUrl(null),
+		{ watchCleanup: true },
+	);
+	const skippedById = useMemo(
+		() => new Map(skipped?.map((row) => [row.id, row])),
+		[skipped],
+	);
 	const rows = useMemo(
 		() => filterArchives(archivedWorkspaces, period, now),
 		[archivedWorkspaces, period, now],
@@ -153,6 +160,7 @@ export function ArchivedWorkspacesList({
 						{virtualizer.getVirtualItems().map((virtualItem) => {
 							const workspace = rows[virtualItem.index];
 							if (!workspace) return null;
+							const skip = skippedById.get(workspace.id);
 							return (
 								<div
 									key={virtualItem.key}
@@ -164,6 +172,11 @@ export function ArchivedWorkspacesList({
 									<ArchivedWorkspaceRow
 										workspace={workspace}
 										now={now}
+										cleanupReason={
+											skip?.archivedAt === workspace.archivedAt
+												? skip?.reason
+												: undefined
+										}
 										deletesAt={archivedDeletesAt(workspace, {
 											hours,
 											overrides,

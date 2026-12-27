@@ -18,6 +18,7 @@ import { ARCHIVE_STOP_GRACE_MS } from "../archived-workspace-stop/archived-works
 import {
 	archivedChangesMessage,
 	archivedChangesRef,
+	NESTED_REPO_CODE,
 } from "../git/save-uncommitted-changes";
 import { isMissingPath } from "../path-state";
 
@@ -136,19 +137,30 @@ export function selectExpiredArchivedWorkspaces(
 	});
 }
 
-/**
- * Saves a worktree's uncommitted changes, or checks that a session has none.
- * False keeps the workspace without starting a delete that would fail.
- */
+type CleanupSkipReason =
+	| "nested-repository"
+	| "uncommitted-changes"
+	| "local-commits"
+	| "failed";
+
+type SkippedArchive = ArchivedRow & { reason: CleanupSkipReason };
+
+const skippedArchives = new WeakMap<HostDb, SkippedArchive[]>();
+
+export function listSkippedArchives(db: HostDb) {
+	return skippedArchives.get(db);
+}
+
 export async function prepareArchivedWorkspaceForDelete(
 	ctx: HostServiceContext,
 	workspaceId: string,
-): Promise<boolean> {
+): Promise<"ready" | CleanupSkipReason> {
 	const { local, project, sharesProjectCheckout } =
 		await isLocalCheckoutWorkspace(ctx, workspaceId);
-	if (!local) return false;
-	if (sharesProjectCheckout) return true;
-	if (isMissingPath(local.worktreePath, { followSymlinks: false })) return true;
+	if (!local) return "failed";
+	if (sharesProjectCheckout) return "ready";
+	if (isMissingPath(local.worktreePath, { followSymlinks: false }))
+		return "ready";
 	try {
 		const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, local.worktreePath);
 		if (local.type === "session") {
@@ -157,22 +169,30 @@ export async function prepareArchivedWorkspaceForDelete(
 				gitEnv,
 				failOnUnknownCommits: true,
 			});
-			return !state.hasChanges && !state.hasUnpushedCommits;
+			if (state.hasChanges) return "uncommitted-changes";
+			return state.hasUnpushedCommits ? "local-commits" : "ready";
 		}
-		if (!project || isMissingPath(project.repoPath)) return false;
+		if (!project || isMissingPath(project.repoPath)) return "failed";
 		await cleanupGitOps.saveUncommittedChanges({
 			worktreePath: local.worktreePath,
 			gitEnv,
 			ref: archivedChangesRef(workspaceId),
 			message: archivedChangesMessage(local.branch),
 		});
-		return true;
+		return "ready";
 	} catch (err) {
+		if (
+			err instanceof Error &&
+			"code" in err &&
+			err.code === NESTED_REPO_CODE
+		) {
+			return "nested-repository";
+		}
 		console.warn("[archived-workspace-cleanup] kept an archived workspace", {
 			workspaceId,
 			err,
 		});
-		return false;
+		return "failed";
 	}
 }
 
@@ -202,12 +222,17 @@ export async function runArchivedWorkspaceCleanup(
 		const configured =
 			stored == null ? null : storedValueToRetentionHours(stored);
 		let deleted = 0;
+		const skipped: SkippedArchive[] = [];
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			listArchiveDefaults(ctx.db),
 			now,
 			configured,
 		)) {
-			if (!(await prepare(ctx, id))) continue;
+			const result = await prepare(ctx, id);
+			if (result !== "ready") {
+				skipped.push({ id, archivedAt, reason: result });
+				continue;
+			}
 			try {
 				await destroy(ctx, {
 					workspaceId: id,
@@ -220,12 +245,14 @@ export async function runArchivedWorkspaceCleanup(
 				});
 				deleted++;
 			} catch (err) {
+				skipped.push({ id, archivedAt, reason: "failed" });
 				console.warn(
 					"[archived-workspace-cleanup] kept an archived workspace",
 					{ workspaceId: id, err },
 				);
 			}
 		}
+		skippedArchives.set(ctx.db, skipped);
 		if (deleted > 0) {
 			console.log(
 				`[archived-workspace-cleanup] deleted ${deleted} archived workspace(s)`,

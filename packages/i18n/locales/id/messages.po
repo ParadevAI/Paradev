@@ -3731,6 +3731,9 @@ msgstr "Otomatiskan Tugas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Otomatiskan penyiapan workspace untuk {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Penghapusan otomatis dilewati"
+
 msgid "Automatic installation requires macOS."
 msgstr "Instalasi otomatis memerlukan macOS."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude kini berjalan di workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
+
+msgid "Cleanup failed"
+msgstr "Pembersihan gagal"
+
+msgid "Cleanup pending"
+msgstr "Menunggu pembersihan"
 
 msgid "Clear"
 msgstr "Bening"
@@ -10386,6 +10395,9 @@ msgstr "Git tidak dapat berjalan di lokasi ini. Pilih lokasi lain, lalu coba lag
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git tidak dapat berjalan sampai Anda menerima lisensi Xcode. Jalankan sudo xcodebuild -license di Terminal, lalu coba lagi."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git tidak dapat menyimpan repositori bersarang atau submodul bersama isi ruang kerja lainnya."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git belum terpasang di Mac ini. Pasang Command Line Tools dari Apple, lalu coba lagi."
 
@@ -12678,6 +12690,9 @@ msgstr "Akun lokal hanya berfungsi di host ini. Gunakan Terkelola untuk workspac
 msgid "Local and cloud"
 msgstr "Lokal dan cloud"
 
+msgid "Local commits"
+msgstr "Commit lokal"
+
 msgid "Local Device"
 msgstr "Perangkat Lokal"
 
@@ -13607,6 +13622,9 @@ msgstr "Butuh Anda"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Repositori bersarang"
 
 msgid "Network"
 msgstr "Jaringan"
@@ -18668,9 +18686,6 @@ msgstr "Sedang melanjutkan sesi chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Dilanjutkan dalam {resumeSeconds} dtk"
 
-msgid "Retention expired"
-msgstr "Masa penyimpanan berakhir"
-
 msgid "Retry"
 msgstr "Coba lagi"
 
@@ -22800,6 +22815,9 @@ msgstr "Perangkat ini"
 msgid "this device ({id})"
 msgstr "perangkat ini ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Perangkat ini tidak dapat menyelesaikan pembersihan dan akan mencoba lagi."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Perangkat ini tidak terhubung ke relay Paradev, jadi run otomatisasi akan dilewati."
 
@@ -23034,6 +23052,12 @@ msgstr "Jadwal ini tidak valid."
 
 msgid "This screen doesn't exist"
 msgstr "Layar ini tidak ada"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Sesi ini memiliki commit lokal. Commit awal pun ikut dihitung."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Sesi ini memiliki perubahan yang belum di-commit. Pulihkan sesi untuk meninjaunya."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack ini sudah terhubung oleh {owner}. Minta mereka memutuskannya dulu."

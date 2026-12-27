@@ -3731,6 +3731,9 @@ msgstr "Görevleri otomatikleştirin"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
 
+msgid "Automatic deletion skipped"
+msgstr "Otomatik silme atlandı"
+
 msgid "Automatic installation requires macOS."
 msgstr "Otomatik kurulum için macOS gerekir."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
 
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
+
+msgid "Cleanup failed"
+msgstr "Temizleme başarısız"
+
+msgid "Cleanup pending"
+msgstr "Temizleme bekleniyor"
 
 msgid "Clear"
 msgstr "Şeffaf"
@@ -10386,6 +10395,9 @@ msgstr "Git bu konumda çalışamıyor. Farklı bir konum seçip tekrar deneyin.
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode lisansını kabul edene kadar Git çalışamaz. Terminal'de sudo xcodebuild -license komutunu çalıştırın, ardından tekrar deneyin."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git, iç içe geçmiş bir depoyu veya alt modülü bu çalışma alanının geri kalanıyla birlikte kaydedemez."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git bu Mac'te henüz yüklü değil. Apple'ın Command Line Tools paketini yükleyin, ardından tekrar deneyin."
 
@@ -12678,6 +12690,9 @@ msgstr "Yerel hesaplar yalnızca bu host'ta çalışır. Bulut çalışma alanla
 msgid "Local and cloud"
 msgstr "Yerel ve bulut"
 
+msgid "Local commits"
+msgstr "Yerel commit’ler"
+
 msgid "Local Device"
 msgstr "Yerel cihaz"
 
@@ -13607,6 +13622,9 @@ msgstr "Seni bekliyor"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "İç içe depo"
 
 msgid "Network"
 msgstr "Ağ"
@@ -18668,9 +18686,6 @@ msgstr "Sohbet oturumu sürdürülüyor"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} sn içinde devam edilecek"
 
-msgid "Retention expired"
-msgstr "Saklama süresi doldu"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -22800,6 +22815,9 @@ msgstr "Bu cihaz"
 msgid "this device ({id})"
 msgstr "bu cihaz ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Bu cihaz temizlemeyi tamamlayamadı. Tekrar deneyecek."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Bu cihaz Paradev rölesine bağlı değil, bu yüzden otomasyon çalıştırmaları atlanacak."
 
@@ -23034,6 +23052,12 @@ msgstr "Bu zamanlama geçerli değil."
 
 msgid "This screen doesn't exist"
 msgstr "Bu ekran mevcut değil"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Bu oturumda yerel commit’ler var. İlk commit de buna dahil."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Bu oturumda commit edilmemiş değişiklikler var. İncelemek için oturumu geri yükleyin."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Bu Slack çalışma alanı {owner} tarafından zaten bağlanmış. Önce bağlantıyı kesmesini isteyin."

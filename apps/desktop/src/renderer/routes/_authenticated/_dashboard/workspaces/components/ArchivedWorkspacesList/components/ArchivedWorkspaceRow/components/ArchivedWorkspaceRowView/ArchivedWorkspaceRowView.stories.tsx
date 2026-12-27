@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout/fixtures";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ArchivedWorkspaceRowView } from "./ArchivedWorkspaceRowView";
 
 const meta = {
@@ -29,7 +29,91 @@ type Story = StoryObj<typeof meta>;
 export const Archived: Story = {};
 
 export const DeletedSoon: Story = {
-	args: { retentionLabel: "Retention expired", isDeletedSoon: true },
+	args: { retentionLabel: "Deleting soon", isDeletedSoon: true },
+};
+
+export const CleanupStatuses: Story = {
+	args: { onRowClick: fn(), retentionLabel: null },
+	render: (args) => (
+		<div data-archived-rows>
+			{(
+				[
+					["Archive retention settings", "worktree", "nested-repository", "2h"],
+					["Review release notes", "session", "local-commits", "3h"],
+					["Inbox triage", "session", "uncommitted-changes", "3h"],
+					["Fix sidebar keyboard navigation", "worktree", "failed", "4h"],
+					["Update project icons", "worktree", undefined, "4h"],
+				] as const
+			).map(([name, type, reason, time]) => (
+				<ArchivedWorkspaceRowView
+					{...args}
+					key={name}
+					workspace={{
+						...workspace,
+						name,
+						type,
+						isCreatedByCurrentUser: true,
+						projectName: type === "session" ? null : "Paradev",
+					}}
+					timeLabel={time}
+					archivedAtLabel={`Archived ${time} ago`}
+					cleanupReason={reason}
+					retentionLabel={reason ? null : "Cleanup pending"}
+				/>
+			))}
+		</div>
+	),
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		for (const row of canvasElement.querySelectorAll("[data-archived-row]")) {
+			await expect(row.getBoundingClientRect().height).toBe(45);
+		}
+		await userEvent.click(
+			canvas.getByRole("button", { name: /skipped.*Nested repository/ }),
+		);
+		const body = within(document.body);
+		const dialog = await body.findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		await expect(dialog).toHaveTextContent(/submodule/);
+		await userEvent.click(dialog);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+		await expect(args.onRowClick).not.toHaveBeenCalled();
+	},
+};
+
+export const NarrowCleanupDetails: Story = {
+	args: {
+		cleanupReason: "local-commits",
+		retentionLabel: null,
+		onRowClick: fn(),
+		workspace: {
+			...workspace,
+			name: "Review release notes",
+			type: "session",
+			projectName: null,
+			isCreatedByCurrentUser: true,
+		},
+	},
+	render: (args) => (
+		<div className="@container w-80">
+			<ArchivedWorkspaceRowView {...args} />
+		</div>
+	),
+	play: async ({ canvasElement, args }) => {
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(
+			within(canvasElement).getByRole("button", {
+				name: /skipped.*Local commits/,
+			}),
+		).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		await expect(dialog).toHaveTextContent(/initial commit/);
+		await expect(args.onRowClick).not.toHaveBeenCalled();
+	},
 };
 
 export const CloudArchive: Story = {

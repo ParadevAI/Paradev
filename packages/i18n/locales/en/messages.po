@@ -3731,6 +3731,9 @@ msgstr "Automate Tasks"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automate workspace setup for {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Automatic deletion skipped"
+
 msgid "Automatic installation requires macOS."
 msgstr "Automatic installation requires macOS."
 
@@ -4950,6 +4953,12 @@ msgstr "Claude is now running in workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Clean up stale TODOs…"
+
+msgid "Cleanup failed"
+msgstr "Cleanup failed"
+
+msgid "Cleanup pending"
+msgstr "Cleanup pending"
 
 msgid "Clear"
 msgstr "Clear"
@@ -10386,6 +10395,9 @@ msgstr "Git can't run in this location. Choose a different location and try agai
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git can’t save a nested repository or submodule with the rest of this workspace."
+
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 
@@ -12678,6 +12690,9 @@ msgstr "Local accounts work on this host only. Use Managed for cloud workspaces.
 msgid "Local and cloud"
 msgstr "Local and cloud"
 
+msgid "Local commits"
+msgstr "Local commits"
+
 msgid "Local Device"
 msgstr "Local Device"
 
@@ -13607,6 +13622,9 @@ msgstr "Needs you"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Nested repository"
 
 msgid "Network"
 msgstr "Network"
@@ -18668,9 +18686,6 @@ msgstr "Resuming chat session"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Resuming in {resumeSeconds}s"
 
-msgid "Retention expired"
-msgstr "Retention expired"
-
 msgid "Retry"
 msgstr "Retry"
 
@@ -22800,6 +22815,9 @@ msgstr "This device"
 msgid "this device ({id})"
 msgstr "this device ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "This device couldn’t finish cleanup. It will try again."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 
@@ -23034,6 +23052,12 @@ msgstr "This schedule isn't valid."
 
 msgid "This screen doesn't exist"
 msgstr "This screen doesn't exist"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "This session has local commits. Even the initial commit counts."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "This session has uncommitted changes. Restore it to review them."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
