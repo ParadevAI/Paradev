@@ -26,17 +26,24 @@ const { galleryImageId } = await import("../../utils/galleryImages");
 const { AttachmentImage } = await import("./AttachmentImage");
 
 const objectUrls = new Map<string, Blob>();
+let createdUrls = 0;
 const createObjectURL = spyOn(URL, "createObjectURL").mockImplementation(
 	(blob) => {
-		const url = `blob:test/${objectUrls.size}`;
+		const url = `blob:test/${createdUrls++}`;
 		objectUrls.set(url, blob as Blob);
 		return url;
+	},
+);
+const revokeObjectURL = spyOn(URL, "revokeObjectURL").mockImplementation(
+	(url) => {
+		objectUrls.delete(url);
 	},
 );
 
 afterEach(cleanup);
 afterAll(() => {
 	createObjectURL.mockRestore();
+	revokeObjectURL.mockRestore();
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
@@ -60,7 +67,10 @@ function read(exceededLimit: boolean) {
 }
 
 function renderImage(
-	readFile: (maxBytes: number) => ReturnType<typeof read>,
+	readFile: (
+		maxBytes: number,
+		signal: AbortSignal | null | undefined,
+	) => ReturnType<typeof read> | "pending",
 	getWorkspace: () => unknown = () => ({ worktreePath: "/work" }),
 ) {
 	const link: TRPCLink<AppRouter> = () => (call) =>
@@ -69,7 +79,11 @@ function renderImage(
 				const data =
 					call.op.path === "workspace.get"
 						? getWorkspace()
-						: readFile((call.op.input as { maxBytes: number }).maxBytes);
+						: readFile(
+								(call.op.input as { maxBytes: number }).maxBytes,
+								call.op.signal,
+							);
+				if (data === "pending") return;
 				observer.next({ result: { data } });
 				observer.complete();
 			} catch (error) {
@@ -112,6 +126,19 @@ describe("AttachmentImage", () => {
 		const view = renderImage(() => read(false));
 		const thumbnail = await waitFor(() => view.getByAltText("big.png"));
 		expect(await bytesOf(thumbnail)).toBe("iVBORw0KGgo=");
+		view.unmount();
+		expect(objectUrls.size).toBe(0);
+	});
+
+	test("unmounting cancels a read still in flight", async () => {
+		const signals: (AbortSignal | null | undefined)[] = [];
+		const view = renderImage((_maxBytes, signal) => {
+			signals.push(signal);
+			return "pending";
+		});
+		await waitFor(() => expect(signals).toHaveLength(1));
+		view.unmount();
+		expect(signals[0]?.aborted).toBe(true);
 	});
 
 	test("a file over the cap shows a placeholder that opens the overlay from a larger read", async () => {

@@ -21,8 +21,8 @@ function useImageBlob(
 	const { client } = workspaceTrpc.useUtils();
 	return useQuery({
 		queryKey: ["chat-image", input, mimeType],
-		queryFn: async () => {
-			const file = await client.filesystem.readFile.query(input);
+		queryFn: async ({ signal }) => {
+			const file = await client.filesystem.readFile.query(input, { signal });
 			if (file.kind !== "bytes") throw new Error("Expected image bytes");
 			if (file.exceededLimit) return "too-large";
 			return new Blob([decodeBase64(file.content) as BlobPart], {
@@ -74,15 +74,12 @@ export function useChatImageSource(
 	);
 	const read = readsPreview ? preview : thumbnail;
 	const blob = read.data instanceof Blob ? read.data : null;
-	const [src, setSrc] = useState<string | null>(null);
+	const [shown, setShown] = useState<{ blob: Blob; url: string }>();
 	useLayoutEffect(() => {
 		if (!blob) return;
 		const url = URL.createObjectURL(blob);
-		setSrc(url);
-		return () => {
-			URL.revokeObjectURL(url);
-			setSrc(null);
-		};
+		setShown({ blob, url });
+		return () => URL.revokeObjectURL(url);
 	}, [blob]);
 
 	if (!workspaceId || !image) return { status: "error" };
@@ -91,6 +88,6 @@ export function useChatImageSource(
 	if (read.isError) return { status: "error" };
 	if (read.data === "too-large")
 		return { status: full ? "error" : "too-large" };
-	if (!blob || !src) return { status: "loading" };
-	return { status: "ready", src };
+	if (!blob || shown?.blob !== blob) return { status: "loading" };
+	return { status: "ready", src: shown.url };
 }

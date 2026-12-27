@@ -22,17 +22,24 @@ const { galleryImageId } = await import("../../utils/galleryImages");
 const { ChatImageGalleryProvider } = await import("./ChatImageGalleryProvider");
 
 const objectUrls = new Map<string, Blob>();
+let createdUrls = 0;
 const createObjectURL = spyOn(URL, "createObjectURL").mockImplementation(
 	(blob) => {
-		const url = `blob:test/${objectUrls.size}`;
+		const url = `blob:test/${createdUrls++}`;
 		objectUrls.set(url, blob as Blob);
 		return url;
+	},
+);
+const revokeObjectURL = spyOn(URL, "revokeObjectURL").mockImplementation(
+	(url) => {
+		objectUrls.delete(url);
 	},
 );
 
 afterEach(cleanup);
 afterAll(() => {
 	createObjectURL.mockRestore();
+	revokeObjectURL.mockRestore();
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
