@@ -14985,6 +14985,9 @@ msgstr "{organizationName} 관리자만 새 사람을 초대할 수 있습니다
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Dev가 기억하는 내용은 Dev 소유자만 읽을 수 있습니다."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "선택한 모델을 사용 중인 활성 채팅만 계속할 수 있습니다"
+
 msgid "Only an organization owner can change the plan."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
 
@@ -15089,9 +15092,6 @@ msgstr "소유자만 공유 대상을 변경할 수 있습니다"
 
 msgid "Only the owner can run this automation"
 msgstr "소유자만 이 자동화를 실행할 수 있습니다"
-
-msgid "Only the owner can view prompt history"
-msgstr "소유자만 프롬프트 기록을 볼 수 있습니다"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "소유자 또는 조직 소유자만 이 자동화를 보관할 수 있습니다"
@@ -18501,9 +18501,6 @@ msgstr "대화를 이 시점으로 복원"
 
 msgid "Restore this automation to run it"
 msgstr "실행하려면 이 자동화를 복원하세요"
-
-msgid "Restore this automation to view prompt history"
-msgstr "프롬프트 기록을 보려면 이 자동화를 복원하세요"
 
 msgid "Restore this version?"
 msgstr "이 버전을 복원할까요?"
@@ -22078,6 +22075,9 @@ msgstr "앱은 {appVersion}이지만 다른 것(오래된 CLI나 다른 Paradev 
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "자동화와 실행 기록이 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "다른 곳에서 자동화가 변경되었습니다. 다시 저장하기 전에 선택 사항을 확인하세요."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "자동화 소유자가 더 이상 이 조직에서 클라우드 워크스페이스를 사용할 수 없습니다. 소유자에게 액세스 권한을 확인해 달라고 요청하거나, 기기에서 자동화를 실행하세요."

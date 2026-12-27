@@ -4,7 +4,6 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
-	getAgentModelSupport,
 	getAgentModeSupport,
 	modelTraitsOf,
 	pickModelVariant,
@@ -48,6 +47,7 @@ import {
 	type AgentSwitcher,
 	ModelPicker,
 } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";
+import { launchPresetIdOf } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/hooks/useLaunchModelCatalogs";
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
@@ -112,7 +112,6 @@ import {
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
 } from "./utils/launchConfigOptions";
-import { launchPresetIdOf } from "./utils/launchPresetIdOf";
 import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
@@ -639,20 +638,14 @@ export function NewWorkspaceScreen({
 		return agent ? launchPresetIdOf(agent) : null;
 	}, [agentConfigs, selectedAgent]);
 	const acpChatEnabled = useAcpChatEnabled();
-	const {
-		catalogs,
-		selection,
-		setModel,
-		setEffort,
-		launchModel,
-		launchEffort,
-	} = useLaunchSelection({
-		agents: agentConfigs,
-		selectedAgent,
-		selectedPresetId,
-		hostUrl: launchHostUrl,
-		projectId: isCloudHost ? undefined : (projectId ?? undefined),
-	});
+	const { choices, selection, setModel, setEffort, launchModel, launchEffort } =
+		useLaunchSelection({
+			agents: agentConfigs,
+			selectedAgent,
+			selectedPresetId,
+			hostUrl: launchHostUrl,
+			projectId: isCloudHost ? undefined : (projectId ?? undefined),
+		});
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
@@ -738,19 +731,7 @@ export function NewWorkspaceScreen({
 		if (selectedAgent === "none") return undefined;
 		return {
 			currentPresetId: selectedAgent,
-			agents: agentConfigs.map((agent) => ({
-				presetId: agent.id,
-				iconId: agent.iconId ?? agent.presetId,
-				label: agent.label,
-				loading: catalogs[agent.id]?.loading,
-				onLoad: catalogs[agent.id]?.load,
-				catalogKey: catalogs[agent.id]?.key,
-				models: (
-					catalogs[agent.id]?.models ??
-					getAgentModelSupport(launchPresetIdOf(agent))?.models ??
-					[]
-				).map((entry) => ({ ...entry })),
-			})),
+			agents: choices,
 			onSwitch: (agentId, model) => {
 				pendingSwitchModel.current = {
 					agent: agentId,
@@ -760,7 +741,7 @@ export function NewWorkspaceScreen({
 				if (isCloudHost) setPickedUnderCloud(true);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, agentConfigs, catalogs, isCloudHost]);
+	}, [selectedAgent, setSelectedAgent, choices, isCloudHost]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(

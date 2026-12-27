@@ -14985,6 +14985,9 @@ msgstr "Alleen beheerders van {organizationName} kunnen nieuwe personen uitnodig
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Alleen de eigenaar van een Dev kan lezen wat die onthoudt."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Alleen een actieve chat met het gekozen model kan worden voortgezet"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen."
 
@@ -15089,9 +15092,6 @@ msgstr "Alleen de eigenaar kan wijzigen met wie dit wordt gedeeld"
 
 msgid "Only the owner can run this automation"
 msgstr "Alleen de eigenaar kan deze automatisering uitvoeren"
-
-msgid "Only the owner can view prompt history"
-msgstr "Alleen de eigenaar kan de promptgeschiedenis bekijken"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Alleen de eigenaar of een organisatie-eigenaar kan deze automatisering archiveren"
@@ -18501,9 +18501,6 @@ msgstr "Gesprek herstellen tot dit punt"
 
 msgid "Restore this automation to run it"
 msgstr "Herstel deze automatisering om haar uit te voeren"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Herstel deze automatisering om de promptgeschiedenis te bekijken"
 
 msgid "Restore this version?"
 msgstr "Deze versie herstellen?"
@@ -22078,6 +22075,9 @@ msgstr "De app is op {appVersion}, maar gekoppeld aan een hostservice die door i
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "De automatisering en haar uitvoergeschiedenis worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "De automatisering is ergens anders gewijzigd. Controleer je keuze voordat je opnieuw opslaat."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "De eigenaar van de automatisering kan in deze organisatie geen cloudwerkruimtes meer gebruiken. Vraag diegene de toegang te controleren, of voer de automatisering uit op een apparaat."

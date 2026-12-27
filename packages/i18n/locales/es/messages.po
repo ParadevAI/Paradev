@@ -14985,6 +14985,9 @@ msgstr "Solo los administradores de {organizationName} pueden invitar a personas
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Solo el propietario de un Dev puede leer lo que recuerda."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Solo se puede continuar un chat activo que use el modelo seleccionado"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Solo un propietario de la organización puede cambiar el plan."
 
@@ -15089,9 +15092,6 @@ msgstr "Solo el propietario puede cambiar con quién se comparte esto"
 
 msgid "Only the owner can run this automation"
 msgstr "Solo el propietario puede ejecutar esta automatización"
-
-msgid "Only the owner can view prompt history"
-msgstr "Solo el propietario puede ver el historial de prompts"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Solo el propietario o un propietario de la organización puede archivar esta automatización"
@@ -18501,9 +18501,6 @@ msgstr "Restaurar la conversación a este punto"
 
 msgid "Restore this automation to run it"
 msgstr "Restaura esta automatización para ejecutarla"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Restaura esta automatización para ver el historial del prompt"
 
 msgid "Restore this version?"
 msgstr "¿Restaurar esta versión?"
@@ -22078,6 +22075,9 @@ msgstr "La app está en {appVersion} pero conectada a un servicio de host inicia
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Se eliminan la automatización y su historial de ejecuciones. Esta acción no se puede deshacer."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "La automatización se cambió en otro lugar. Revisa tu selección antes de volver a guardar."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "El propietario de la automatización ya no puede usar espacios de trabajo en la nube en esta organización. Pídele que revise su acceso o ejecuta la automatización en un dispositivo."

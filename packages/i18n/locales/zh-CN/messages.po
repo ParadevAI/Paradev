@@ -14985,6 +14985,9 @@ msgstr "只有 {organizationName} 的管理员可以邀请新成员"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "只有 Dev 的所有者能读取它记住的内容。"
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "只能继续使用所选模型且仍在运行的聊天"
+
 msgid "Only an organization owner can change the plan."
 msgstr "只有组织所有者才能更改方案。"
 
@@ -15089,9 +15092,6 @@ msgstr "只有所有者可以更改分享对象"
 
 msgid "Only the owner can run this automation"
 msgstr "只有所有者能运行这个自动化"
-
-msgid "Only the owner can view prompt history"
-msgstr "只有所有者能查看提示词历史"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "只有所有者或组织所有者可以归档此自动化"
@@ -18501,9 +18501,6 @@ msgstr "将对话恢复到此处"
 
 msgid "Restore this automation to run it"
 msgstr "恢复此自动化后才能运行"
-
-msgid "Restore this automation to view prompt history"
-msgstr "恢复此自动化后才能查看提示词历史"
 
 msgid "Restore this version?"
 msgstr "恢复这个版本？"
@@ -22078,6 +22075,9 @@ msgstr "应用版本为 {appVersion}，但连接的是由其他程序（可能�
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "此自动化及其运行历史将被删除。此操作无法撤销。"
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "自动化已在其他位置更改。请在再次保存前检查你的选择。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"

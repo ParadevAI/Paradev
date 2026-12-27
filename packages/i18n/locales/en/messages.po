@@ -14985,6 +14985,9 @@ msgstr "Only {organizationName} admins can invite new people"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Only a Dev's owner can read what it remembers."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Only a live chat using the selected model can continue"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Only an organization owner can change the plan."
 
@@ -15089,9 +15092,6 @@ msgstr "Only the owner can change who this is shared with"
 
 msgid "Only the owner can run this automation"
 msgstr "Only the owner can run this automation"
-
-msgid "Only the owner can view prompt history"
-msgstr "Only the owner can view prompt history"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Only the owner or an organization owner can archive this automation"
@@ -18501,9 +18501,6 @@ msgstr "Restore the conversation to this point"
 
 msgid "Restore this automation to run it"
 msgstr "Restore this automation to run it"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Restore this automation to view prompt history"
 
 msgid "Restore this version?"
 msgstr "Restore this version?"
@@ -22078,6 +22075,9 @@ msgstr "The app is on {appVersion} but attached to a host service started by som
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "The automation and its run history are removed. This can't be undone."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "The automation changed elsewhere. Review your selection before saving again."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."

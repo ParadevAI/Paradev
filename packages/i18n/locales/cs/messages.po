@@ -14985,6 +14985,9 @@ msgstr "Nové lidi mohou zvát jen správci {organizationName}"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Co si Dev pamatuje, může číst jen jeho vlastník."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Pokračovat může pouze aktivní chat, který používá vybraný model"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Tarif může změnit jen vlastník organizace."
 
@@ -15089,9 +15092,6 @@ msgstr "Změnit, s kým se sdílí, může jen vlastník"
 
 msgid "Only the owner can run this automation"
 msgstr "Tuto automatizaci může spustit jen vlastník"
-
-msgid "Only the owner can view prompt history"
-msgstr "Historii promptů může zobrazit jen vlastník"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Tuto automatizaci může archivovat jen vlastník nebo vlastník organizace"
@@ -18501,9 +18501,6 @@ msgstr "Obnovit konverzaci do tohoto bodu"
 
 msgid "Restore this automation to run it"
 msgstr "Chcete-li tuto automatizaci spustit, nejprve ji obnovte"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Chcete-li zobrazit historii promptu, tuto automatizaci obnovte"
 
 msgid "Restore this version?"
 msgstr "Obnovit tuto verzi?"
@@ -22078,6 +22075,9 @@ msgstr "Aplikace je ve verzi {appVersion}, ale připojená ke službě hostitele
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Automatizace a její historie spuštění budou odstraněny. Tuto akci nelze vrátit zpět."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Automatizace se mezitím změnila. Před dalším uložením zkontrolujte svůj výběr."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Vlastník automatizace už v této organizaci nemůže používat cloudové pracovní prostory. Požádejte ho, aby si zkontroloval přístup, nebo automatizaci spusťte na zařízení."

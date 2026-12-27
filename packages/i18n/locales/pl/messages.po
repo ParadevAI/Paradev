@@ -14985,6 +14985,9 @@ msgstr "Tylko administratorzy {organizationName} mogą zapraszać nowe osoby"
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Tylko właściciel Deva może czytać to, co on pamięta."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Można kontynuować tylko aktywny czat korzystający z wybranego modelu"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Tylko właściciel organizacji może zmienić plan."
 
@@ -15089,9 +15092,6 @@ msgstr "Tylko właściciel może zmienić, komu to jest udostępnione"
 
 msgid "Only the owner can run this automation"
 msgstr "Tylko właściciel może uruchomić tę automatyzację"
-
-msgid "Only the owner can view prompt history"
-msgstr "Tylko właściciel może zobaczyć historię promptów"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Tylko właściciel lub właściciel organizacji może zarchiwizować tę automatyzację"
@@ -18501,9 +18501,6 @@ msgstr "Przywróć rozmowę do tego miejsca"
 
 msgid "Restore this automation to run it"
 msgstr "Przywróć tę automatyzację, aby ją uruchomić"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Przywróć tę automatyzację, aby zobaczyć historię promptu"
 
 msgid "Restore this version?"
 msgstr "Przywrócić tę wersję?"
@@ -22078,6 +22075,9 @@ msgstr "Aplikacja jest w wersji {appVersion}, ale podłączona do usługi hosta 
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Automatyzacja i jej historia uruchomień zostaną usunięte. Tej operacji nie można cofnąć."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Automatyzacja została zmieniona w innym miejscu. Sprawdź swój wybór przed ponownym zapisaniem."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Właściciel automatyzacji nie może już używać obszarów roboczych w chmurze w tej organizacji. Poproś go o sprawdzenie dostępu albo uruchom automatyzację na urządzeniu."

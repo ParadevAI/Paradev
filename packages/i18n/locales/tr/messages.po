@@ -14985,6 +14985,9 @@ msgstr "Yeni kişileri yalnızca {organizationName} yöneticileri davet edebilir
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Bir Dev'in hatırladıklarını yalnızca sahibi okuyabilir."
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "Yalnızca seçilen modeli kullanan etkin bir sohbete devam edilebilir"
+
 msgid "Only an organization owner can change the plan."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
 
@@ -15089,9 +15092,6 @@ msgstr "Bunun kimlerle paylaşıldığını yalnızca sahibi değiştirebilir"
 
 msgid "Only the owner can run this automation"
 msgstr "Bu otomasyonu yalnızca sahibi çalıştırabilir"
-
-msgid "Only the owner can view prompt history"
-msgstr "İstem geçmişini yalnızca sahibi görebilir"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Bu otomasyonu yalnızca sahibi veya bir kuruluş sahibi arşivleyebilir"
@@ -18501,9 +18501,6 @@ msgstr "Konuşmayı bu noktaya geri yükle"
 
 msgid "Restore this automation to run it"
 msgstr "Çalıştırmak için bu otomasyonu geri yükleyin"
-
-msgid "Restore this automation to view prompt history"
-msgstr "Prompt geçmişini görmek için bu otomasyonu geri yükleyin"
 
 msgid "Restore this version?"
 msgstr "Bu sürüm geri yüklensin mi?"
@@ -22078,6 +22075,9 @@ msgstr "Uygulama {appVersion} sürümünde, ancak başka bir şeyin (muhtemelen 
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Otomasyon ve çalıştırma geçmişi kaldırılır. Bu işlem geri alınamaz."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Otomasyon başka bir yerde değiştirildi. Yeniden kaydetmeden önce seçiminizi kontrol edin."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Otomasyonun sahibi artık bu kuruluşta bulut çalışma alanlarını kullanamıyor. Erişimini kontrol etmesini isteyin veya otomasyonu bir cihazda çalıştırın."

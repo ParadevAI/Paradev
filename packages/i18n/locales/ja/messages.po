@@ -14985,6 +14985,9 @@ msgstr "新しいユーザーを招待できるのは{organizationName}の管理
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Dev が覚えていることを読めるのは、その Dev のオーナーだけです。"
 
+msgid "Only a live chat using the selected model can continue"
+msgstr "選択したモデルを使用中のアクティブなチャットのみ続行できます"
+
 msgid "Only an organization owner can change the plan."
 msgstr "プランを変更できるのは組織のオーナーのみです。"
 
@@ -15089,9 +15092,6 @@ msgstr "共有相手を変更できるのはオーナーのみです"
 
 msgid "Only the owner can run this automation"
 msgstr "このオートメーションを実行できるのは所有者のみです"
-
-msgid "Only the owner can view prompt history"
-msgstr "プロンプト履歴を表示できるのは所有者のみです"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "このオートメーションをアーカイブできるのは、所有者または組織のオーナーのみです"
@@ -18501,9 +18501,6 @@ msgstr "会話をこの時点に戻す"
 
 msgid "Restore this automation to run it"
 msgstr "実行するには、このオートメーションを復元してください"
-
-msgid "Restore this automation to view prompt history"
-msgstr "プロンプト履歴を表示するには、このオートメーションを復元してください"
 
 msgid "Restore this version?"
 msgstr "このバージョンを復元しますか?"
@@ -22078,6 +22075,9 @@ msgstr "アプリは{appVersion}ですが、別のもの（古いCLIや別のPar
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "オートメーションとその実行履歴が削除されます。この操作は元に戻せません。"
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "別の場所で自動化が変更されました。もう一度保存する前に選択内容を確認してください。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "このオートメーションの所有者は、この組織でクラウドワークスペースを使用できなくなりました。所有者にアクセス権の確認を依頼するか、デバイス上でオートメーションを実行してください。"
