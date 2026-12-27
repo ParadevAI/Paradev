@@ -45,7 +45,10 @@ import { getGitStatusSnapshot } from "../../trpc/router/git/utils/git-status.ts"
 import type { GitStatusPartial } from "../../trpc/router/git/utils/git-status-partial/index.ts";
 import { getGitStatusPartial } from "../../trpc/router/git/utils/git-status-partial/index.ts";
 import { addBranchWorktree } from "../../trpc/router/workspace-creation/shared/add-branch-worktree.ts";
-import { listWorktreeBranches } from "../../trpc/router/workspace-creation/shared/branch-search.ts";
+import {
+	getWorktreeBranchAtPath,
+	listWorktreeBranches,
+} from "../../trpc/router/workspace-creation/shared/branch-search.ts";
 import { enablePushAutoSetupRemote } from "../../trpc/router/workspace-creation/shared/git-config.ts";
 import {
 	normalizeWorktreePath,
@@ -395,8 +398,13 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		gitEnv: GitTaskEnv;
 		/** false lets git refuse a worktree with uncommitted changes. */
 		force?: boolean;
+		readBranch?: boolean;
 	},
-	{ stillRegistered: boolean; removeError?: string }
+	{
+		stillRegistered: boolean;
+		removeError?: string;
+		branchBeforeRemoval?: string | null;
+	}
 >({
 	type: "git/removeWorktree",
 	// This task outlives its caller's budget in the field (HOST-SERVICE-17,
@@ -404,7 +412,7 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 	// for unrelated reasons, so each announces itself before starting and the
 	// pool names the last one in the timeout error.
 	handler: async (
-		{ repoPath, worktreePath, gitEnv, force = true },
+		{ repoPath, worktreePath, gitEnv, force = true, readBranch },
 		reportPhase,
 	) => {
 		// Labelled from the first statement so every moment of the handler
@@ -424,6 +432,9 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 		// caller re-check the disk. `--force --force` also unregisters a
 		// worktree whose directory is already gone, so no separate prune
 		// (which would clobber other stale worktrees' metadata) is needed.
+		const branchBeforeRemoval = readBranch
+			? await getWorktreeBranchAtPath(git, target)
+			: undefined;
 		reportPhase?.("worktree-remove");
 		let removeError: string | undefined;
 		await git
@@ -448,6 +459,7 @@ export const gitWorktreeRemoveTask = defineWorkerTask<
 				(w) => normalizeWorktreePath(w.path) === target,
 			),
 			removeError,
+			branchBeforeRemoval,
 		};
 	},
 });

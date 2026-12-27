@@ -911,24 +911,28 @@ paradev workspaces archive ws_a ws_b ws_c
 	]}
 	output={`{ deleted: string[]; branchesDeleted?: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
 >
-Delete workspaces on a host now. The project's teardown runs, then the
-worktree folder is removed with any uncommitted changes. Its branch stays
-unless you pass `--delete-branch`. A
-deleted workspace cannot be restored. A teardown failure does not stop the
-delete; it is reported in `warnings`. A workspace that shares the project's own
-checkout keeps that folder.
+On a host, the project’s teardown runs before Paradev removes the worktree
+and any uncommitted changes. You cannot restore the workspace. If teardown
+fails, deletion continues and the report includes a warning.
 
-Cloud workspaces have no permanent delete: this archives them, the same as
-`workspaces archive`. The output is the same as `workspaces archive`.
-
-`--delete-branch` runs `git branch -D`, so commits that are not pushed are
-lost; there is no confirmation. A branch that cannot be deleted lands in
-`warnings`, and `branchesDeleted` lists the workspaces whose branch is gone.
-Cloud workspaces have no local branch, so the flag is rejected for them.
+By default, Paradev keeps the local branch. Pass `--delete-branch` to run
+`git branch -D` without confirmation. This can discard unmerged commits.
+A workspace on the project’s own checkout keeps its folder and branch.
+Paradev checks that Git still associates the branch with the worktree.
+If that check fails, it keeps the branch and reports a warning. Retrying
+a deleted workspace ID with this flag fails to protect reused branch names.
 
 ```bash
-paradev workspaces delete --local ws_a --delete-branch
+paradev workspaces delete --local ws_a --delete-branch --json
 ```
+
+With the flag, `branchesDeleted` lists the **workspace IDs** whose local
+branches the host confirmed are gone. A Git failure adds a warning to
+`warnings` and leaves the workspace deleted. Older hosts can delete the
+workspace and keep its branch, so check `branchesDeleted` in scripts.
+
+Cloud workspaces are archived as with `workspaces archive`. They have no
+local branch, so Paradev rejects `--delete-branch` before archiving them.
 </Command>
 
 <Command

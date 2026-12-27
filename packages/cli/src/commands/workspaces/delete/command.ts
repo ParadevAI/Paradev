@@ -11,13 +11,13 @@ import { reportBatch } from "../reportBatch";
 
 export default command({
 	description:
-		"Delete workspaces on a host now: the project's teardown runs, then the worktree folder is removed with any uncommitted changes, and the workspace cannot be restored. Its branch stays unless --delete-branch. Use workspaces archive to put one away instead. Cloud workspaces are archived, the same as workspaces archive",
+		"Delete workspaces on a host now: the project's teardown runs, then the worktree folder is removed with any uncommitted changes, and the workspace cannot be restored. The local branch stays unless you pass --delete-branch. Use workspaces archive to put one away instead. Cloud workspaces are archived, the same as workspaces archive",
 	args: [positional("ids").required().variadic().desc("Workspace IDs")],
 	options: {
 		host: string().desc("Host the workspaces live on, or `cloud`"),
 		local: boolean().desc("The workspaces are on this machine"),
 		deleteBranch: boolean().desc(
-			"Also delete each workspace's local branch (git branch -D, so unpushed commits are lost); host workspaces only",
+			"Force-delete local branches without confirmation (git branch -D). This can discard unmerged commits. Host workspaces only",
 		),
 	},
 	run: async ({ ctx, args, options }) => {

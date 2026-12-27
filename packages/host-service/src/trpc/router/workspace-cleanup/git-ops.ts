@@ -75,7 +75,12 @@ export const cleanupGitOps = {
 		worktreePath: string;
 		gitEnv: GitTaskEnv;
 		force?: boolean;
-	}): Promise<{ stillRegistered: boolean; removeError?: string }> {
+		readBranch?: boolean;
+	}): Promise<{
+		stillRegistered: boolean;
+		removeError?: string;
+		branchBeforeRemoval?: string | null;
+	}> {
 		// Generous timeout: removal recursively deletes the worktree
 		// directory, which can take a while for large trees (node_modules
 		// etc.).

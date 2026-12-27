@@ -38,7 +38,9 @@ async function deleteOne(
 ): Promise<HostBatchOutcome> {
 	let result: Awaited<ReturnType<typeof client.workspace.delete.mutate>>;
 	try {
-		result = await client.workspace.delete.mutate({ id, deleteBranch });
+		result = await client.workspace.delete.mutate(
+			deleteBranch ? { id, deleteBranch } : { id },
+		);
 	} catch (error) {
 		return { id, status: "failed", reason: rawErrorMessage(error) };
 	}

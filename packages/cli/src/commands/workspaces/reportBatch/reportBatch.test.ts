@@ -55,7 +55,7 @@ describe("reportBatch on a host", () => {
 		expect(reportBatch(report, "h", "Deleted").message).toBe(
 			[
 				"Deleted workspace ws-1 (branch deleted)",
-				"Deleted workspace ws-2 (branch not deleted)",
+				"Deleted workspace ws-2 (branch deletion unconfirmed)",
 			].join("\n"),
 		);
 		expect(

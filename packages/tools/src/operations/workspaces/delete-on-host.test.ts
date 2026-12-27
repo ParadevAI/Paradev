@@ -101,7 +101,7 @@ test("forwards deleteBranch and reports what the host did with the branch", asyn
 		{ id: "c", status: "deleted", warnings: [], branchDeleted: false },
 	]);
 	expect(sent).toEqual([
-		{ id: "a", deleteBranch: false },
+		{ id: "a" },
 		{ id: "b", deleteBranch: true },
 		{ id: "c", deleteBranch: true },
 	]);
