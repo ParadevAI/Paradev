@@ -61,11 +61,25 @@ const automationListBody = /^\s*\{\s*"list_automations"\s*:\s*\{\s*\}\s*\}\s*$/;
 const automationBody =
 	/^\s*\{\s*"display_automation"\s*:\s*\{\s*"automation_id"\s*:\s*"Automation_[\w-]+"\s*\}\s*\}\s*$/;
 
+function pendingAutomation(body: string): boolean {
+	const compact = body.replace(/\s/g, "");
+	const prefix = '{"display_automation":{"automation_id":"Automation_';
+	return (
+		'{"list_automations":{}}'.startsWith(compact) ||
+		prefix.startsWith(compact) ||
+		(compact.startsWith(prefix) &&
+			/^[\w-]+(?:"\}{0,2})?$/.test(compact.slice(prefix.length)))
+	);
+}
+
 function readAutomation(rest: string, streaming: boolean): Match {
 	if (streaming && widgetOpen.startsWith(rest)) return "hold";
 	if (!rest.startsWith(widgetOpen)) return null;
 	const close = rest.indexOf(widgetClose, widgetOpen.length);
-	if (close === -1) return streaming ? "hold" : null;
+	if (close === -1)
+		return streaming && pendingAutomation(rest.slice(widgetOpen.length))
+			? "hold"
+			: null;
 	const body = rest.slice(widgetOpen.length, close);
 	const raw = rest.slice(0, close + widgetClose.length);
 	if (automationBody.test(body)) return { kind: "display-automation", raw };
@@ -109,7 +123,9 @@ export function readCodexReply(
 		else part = readCitation(rest, streaming);
 		if (!part) continue;
 		const lineStart = text.lastIndexOf("\n", start) + 1;
-		if (/^(?: {4}| {0,3}\t)/.test(text.slice(lineStart, start))) continue;
+		const before = text.slice(lineStart, start);
+		if (/^(?: {4}| {0,3}\t)/.test(before)) continue;
+		if (match[0] === "\uE200" && /^ {0,3}>/.test(before)) continue;
 		visible += text.slice(from, start);
 		if (part === "hold") return visible;
 		metadata.push(part);
