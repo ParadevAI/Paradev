@@ -8,6 +8,7 @@ import {
 import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
+import { ClaudeAdapter } from "../../harness/claude/claudeAdapter";
 import type { FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
 import {
@@ -48,7 +49,7 @@ function startSessionWithAdapters(script: FakeHarnessScript) {
 		harness: FAKE_HARNESS,
 		cwd: "/tmp/workspace",
 	});
-	return { runtime, sessionId, adapters };
+	return { runtime, sessionId, adapters, harnesses };
 }
 
 function sendPrompt(
@@ -939,6 +940,74 @@ describe("LiveSession", () => {
 				1,
 			);
 		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	test.each([
+		"launch",
+		"query",
+		"first read",
+		"initialization",
+	])("stopping a prompt before Claude fails at %s preserves the lost session's queue", async (failure) => {
+		const { runtime, sessionId, harnesses } =
+			startSessionWithAdapters(lostConversation);
+		const launch = Promise.withResolvers<void>();
+		const shutdown = Promise.withResolvers<void>();
+		try {
+			sendPrompt(runtime, sessionId, "first");
+			sendPrompt(runtime, sessionId, "saved");
+			await waitFor(
+				() => runtime.live.require(sessionId).state.status === "dead",
+			);
+			harnesses.set(
+				FAKE_HARNESS,
+				() =>
+					new ClaudeAdapter({
+						launch: async () => {
+							await launch.promise;
+							if (failure === "launch") throw new Error(failure);
+							return {};
+						},
+						query: () => {
+							if (failure === "query") throw new Error(failure);
+							return {
+								initializationResult: async () => {
+									if (failure === "initialization") throw new Error(failure);
+									await shutdown.promise;
+								},
+								[Symbol.asyncIterator]: () => ({
+									async next() {
+										if (failure === "first read") throw new Error(failure);
+										await shutdown.promise;
+										return { done: true, value: undefined };
+									},
+								}),
+							};
+						},
+					}),
+			);
+			const next = runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				resume: { harnessSessionId: "agent-1", replacesSessionId: sessionId },
+			});
+			const replacement = runtime.live.require(next.sessionId);
+			sendPrompt(runtime, next.sessionId, "cancel me");
+			replacement.cancelTurn();
+			await waitFor(() => replacement.turn?.status === "interrupted");
+			launch.resolve();
+			await waitFor(() => replacement.state.status === "dead");
+			expect(await replacement.whenStarted()).toBe(false);
+			expect(
+				deriveQueuedPrompts(snapshotOf(runtime, sessionId)).map(
+					(item) => item.content,
+				),
+			).toEqual([[{ type: "text", text: "saved" }]]);
+		} finally {
+			shutdown.resolve();
 			await runtime.dispose();
 		}
 	});

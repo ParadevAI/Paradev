@@ -191,6 +191,7 @@ export class LiveSession {
 	private readonly seenTurns = new Set<string>();
 	/** False when the agent died before it reported any other status. */
 	private readonly started: Promise<boolean>;
+	private awaitingStartup = true;
 	private settleStarted: (started: boolean) => void = () => {};
 
 	constructor(private readonly options: LiveSessionOptions) {
@@ -842,14 +843,18 @@ export class LiveSession {
 				});
 				return;
 			case "turn": {
+				const turn = this.withLimitKind(this.afterCarriedFailure(event.turn));
+				if (event.revision) {
+					if (this.currentTurn?.id === turn.id) this.currentTurn = turn;
+					this.appendDurable({ type: "turn", turn });
+					return;
+				}
 				const previous = this.currentTurn;
 				// ACP history can arrive as a new, already completed turn, so only a failure counts.
 				const failedToStart =
 					event.turn.status === "failed" && !this.seenTurns.has(event.turn.id);
 				this.seenTurns.add(event.turn.id);
-				this.currentTurn = this.withLimitKind(
-					this.afterCarriedFailure(event.turn),
-				);
+				this.currentTurn = turn;
 				this.appendDurable({ type: "turn", turn: this.currentTurn });
 				if (
 					previous?.id === event.turn.id &&
@@ -905,6 +910,7 @@ export class LiveSession {
 					});
 				}
 				if (event.session.status && event.session.status !== "starting") {
+					this.awaitingStartup = false;
 					this.settleStarted(event.session.status !== "dead");
 				}
 				if (event.session.usageLimit) {
@@ -953,7 +959,7 @@ export class LiveSession {
 
 	private releaseCarriedFailure(): void {
 		const turn = this.carriedFailure;
-		if (!turn || this.sessionState.status === "starting") return;
+		if (!turn || this.awaitingStartup) return;
 		this.carriedFailure = null;
 		const shutdownStop = this.replayedShutdownStop;
 		this.replayedShutdownStop = null;
@@ -1013,9 +1019,8 @@ export class LiveSession {
 	}
 
 	private releaseHeldPrompts(): void {
-		if (this.waitingForShutdown) return;
+		if (this.waitingForShutdown || this.awaitingStartup) return;
 		const status = this.sessionState.status;
-		if (status === "starting") return;
 		const held = this.heldUntilStarted.splice(0);
 		const paused = this.heldPaused.splice(0);
 		const recoveringQueue = this.recoveringQueue;

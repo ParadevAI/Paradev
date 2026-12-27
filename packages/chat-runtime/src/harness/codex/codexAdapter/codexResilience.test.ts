@@ -390,6 +390,16 @@ describe("codex cancel before the turn is running", () => {
 				harness.receive(lifecycle(TURN_ID, "inProgress"));
 			harness.receive(lifecycle(TURN_ID, "completed"));
 			await harness.settle();
+			expect(
+				harness.events
+					.filter((event) => event.kind === "turn" && event.turn.id === "old")
+					.at(-1),
+			).toMatchObject({
+				turn: {
+					status: "completed",
+					usage: { inputTokens: 12, contextUsed: 114, contextSize: 1000 },
+				},
+			});
 			expect(harness.events.at(-1)).toMatchObject({
 				kind: "turn",
 				turn: {

@@ -637,6 +637,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private unkeyedImageSequence = 0;
 	private queuedPrompts: { content: UserContent[]; turnId?: string }[] = [];
 	private resuming = false;
+	private readonly stoppedDuringResume: string[] = [];
 	/** The session could not open signed out; each prompt fails with this until a restart. */
 	private signedOut: TurnError | null = null;
 	private disposed = false;
@@ -795,7 +796,9 @@ export class AcpAdapter implements HarnessAdapter {
 
 	cancelTurn(): void {
 		if (!this.sessionId && this.resuming && this.queuedPrompts.shift()) {
-			this.queue.pushInterruptedTurn(this.mintId(), this.nextStartMs());
+			const id = this.mintId();
+			this.stoppedDuringResume.push(id);
+			this.queue.pushInterruptedTurn(id, this.nextStartMs());
 			this.emitSession({ status: "starting" });
 			return;
 		}
@@ -1527,13 +1530,29 @@ export class AcpAdapter implements HarnessAdapter {
 						);
 					}
 				} finally {
-					if (this.quietReplay) this.main.discardOpen();
+					if (this.quietReplay) {
+						this.main.discardOpen();
+						this.stoppedDuringResume.length = 0;
+					}
 					this.replaying = false;
 					this.quietReplay = false;
 					this.loadingSessionId = null;
 					// Nothing follows the replay, so the last item it opened has no
 					// later turn to flush it.
 					this.main.flush();
+					for (const id of this.stoppedDuringResume.splice(0)) {
+						const at = this.nextStartMs();
+						this.queue.push({
+							kind: "turn",
+							revision: true,
+							turn: {
+								id,
+								status: "interrupted",
+								startedAtMs: at,
+								completedAtMs: at,
+							},
+						});
+					}
 				}
 				if (forkedFrom) {
 					this.emitNotice("info", providerChangeNotice(forkedFrom));

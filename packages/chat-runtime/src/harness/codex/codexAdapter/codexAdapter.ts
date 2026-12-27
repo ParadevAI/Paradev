@@ -142,7 +142,8 @@ export class CodexAdapter implements HarnessAdapter {
 	private modeId: string = DEFAULT_CODEX_MODE;
 	private modelId: string | undefined;
 	private currentTurn: Turn | null = null;
-	private readonly pendingUsage = new Map<string, Usage>();
+	private lastSettledTurn: Turn | null = null;
+	private pendingUsage: { turnId: string; usage: Usage } | null = null;
 	private disposed = false;
 
 	constructor(private readonly options: CodexAdapterOptions = {}) {}
@@ -384,9 +385,18 @@ export class CodexAdapter implements HarnessAdapter {
 			};
 			if (this.currentTurn?.id === update.turnId) {
 				this.currentTurn = { ...this.currentTurn, usage };
-				this.emit({ kind: "turn", turn: this.currentTurn });
-			} else if (!this.settledTurns.has(update.turnId)) {
-				this.pendingUsage.set(update.turnId, usage);
+				this.emit({ kind: "turn", turn: this.currentTurn, revision: true });
+			} else if (this.lastSettledTurn?.id === update.turnId) {
+				this.emit({
+					kind: "turn",
+					turn: { ...this.lastSettledTurn, usage },
+					revision: true,
+				});
+			} else if (
+				this.pendingTurnStart &&
+				!this.settledTurns.has(update.turnId)
+			) {
+				this.pendingUsage = { turnId: update.turnId, usage };
 			}
 			return;
 		}
@@ -682,14 +692,17 @@ export class CodexAdapter implements HarnessAdapter {
 		const usage =
 			this.currentTurn?.id === turn.id
 				? this.currentTurn.usage
-				: this.pendingUsage.get(turn.id);
-		this.pendingUsage.delete(turn.id);
+				: this.pendingUsage?.turnId === turn.id
+					? this.pendingUsage.usage
+					: undefined;
+		this.pendingUsage = null;
 		const next: Turn = usage ? { ...turn, usage } : turn;
 		this.currentTurn = next;
 		this.emit({ kind: "turn", turn: next });
 
 		this.pendingTurnStart = false;
 		if (turn.status !== "running") {
+			this.lastSettledTurn = next;
 			this.cancelRequested = false;
 			return;
 		}

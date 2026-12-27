@@ -41,6 +41,7 @@ function result(): unknown {
 
 function createHarness(
 	options: Pick<ClaudeAdapterOptions, "launch" | "resolveAttachment"> = {},
+	initializationResult: () => Promise<unknown> = async () => ({}),
 ): Harness {
 	const pending: unknown[] = [];
 	let notify: (() => void) | null = null;
@@ -52,6 +53,7 @@ function createHarness(
 	const sent: SDKUserMessage[] = [];
 
 	const stream: ClaudeSession = {
+		initializationResult,
 		async *[Symbol.asyncIterator]() {
 			while (true) {
 				if (crashed) throw crashed;
@@ -333,6 +335,34 @@ describe("ClaudeAdapter", () => {
 
 		await expectDropped(harness);
 		await expectNextPromptRuns(harness);
+	});
+
+	test("Claude can read and interrupt the next prompt before initialization resolves", async () => {
+		const initialized = Promise.withResolvers<void>();
+		const harness = createHarness({}, () => initialized.promise);
+		harness.adapter.prompt([{ type: "text", text: "drop" }]);
+		harness.adapter.cancelTurn();
+		await nextTurn(harness.iterator);
+		expect(await nextTurn(harness.iterator)).toMatchObject({
+			turn: { status: "interrupted" },
+		});
+		harness.adapter.prompt([{ type: "text", text: "next" }]);
+		await tick();
+		expect(harness.sent.map((message) => message.message.content)).toEqual([
+			"next",
+		]);
+		harness.adapter.cancelTurn();
+		expect(harness.interrupts).toBe(1);
+		initialized.resolve();
+		await tick();
+		harness.emit(result());
+		expect(await untilStatus(harness.iterator)).toMatchObject([
+			{ turn: { status: "running" } },
+			{ turn: { status: "interrupted" } },
+			{ session: { status: "idle" } },
+		]);
+		harness.exit();
+		await harness.adapter.dispose();
 	});
 
 	test("a Stop while an attachment resolves drops the prompt before it is sent", async () => {

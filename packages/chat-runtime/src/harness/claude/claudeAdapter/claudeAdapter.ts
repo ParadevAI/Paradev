@@ -55,6 +55,7 @@ type PermissionResult = Awaited<
 type ClaudePermissionMode = NonNullable<SdkOptions["permissionMode"]>;
 
 export type ClaudeSession = AsyncIterable<unknown> & {
+	initializationResult?: () => Promise<unknown>;
 	interrupt?: () => Promise<unknown>;
 	setPermissionMode?: (mode: ClaudePermissionMode) => Promise<unknown>;
 };
@@ -175,6 +176,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 	private readonly abortController = new AbortController();
 	private translator: ClaudeTranslator | null = null;
 	private session: ClaudeSession | null = null;
+	private startup: "pending" | "stopped" | "ready" = "pending";
 	private sessionId: string | null = null;
 	private modeId: ClaudePermissionMode = "default";
 	private pump: Promise<void> | null = null;
@@ -198,7 +200,16 @@ export class ClaudeAdapter implements HarnessAdapter {
 			kind: "session",
 			session: { modeId: this.modeId, availableModes: [...CLAUDE_MODES] },
 		});
-		void this.begin(startOptions, translator);
+		void this.begin(startOptions, translator).catch((error: unknown) => {
+			if (this.disposed) return;
+			this.pushAll(
+				translator.interrupt(
+					error instanceof Error ? error.message : String(error),
+				),
+			);
+			this.events.close();
+			this.abortController.abort();
+		});
 		const events = this.events;
 		return {
 			[Symbol.asyncIterator](): AsyncIterator<AdapterEvent> {
@@ -211,18 +222,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 		startOptions: HarnessStartOptions,
 		translator: ClaudeTranslator,
 	): Promise<void> {
-		let launch: ClaudeLaunch | undefined;
-		try {
-			launch = await this.options.launch?.();
-		} catch (error) {
-			for (const event of translator.interrupt(
-				error instanceof Error ? error.message : String(error),
-			)) {
-				this.events.push(event);
-			}
-			this.events.close();
-			return;
-		}
+		const launch = await this.options.launch?.();
 		if (this.disposed) return;
 
 		const stream = this.options.query({
@@ -247,6 +247,11 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 		this.session = stream;
 		this.pump = this.run(stream, translator);
+		if (!stream.initializationResult) return;
+		await stream.initializationResult();
+		if (this.startup === "stopped" && !translator.hasActiveTurn)
+			this.events.push({ kind: "session", session: { status: "idle" } });
+		this.startup = "ready";
 	}
 
 	prompt(content: UserContent[]): void {
@@ -321,8 +326,11 @@ export class ClaudeAdapter implements HarnessAdapter {
 		const translator = this.translator;
 		if (!translator || translator.interruptRequested) return;
 		if (!translator.hasActiveTurn) {
-			if (this.prompts.drop())
-				this.pushAll(translator.stoppedTurn(STOP_REASON));
+			if (!this.prompts.drop()) return;
+			this.pushAll(translator.stoppedTurn(STOP_REASON));
+			if (this.startup === "ready")
+				this.events.push({ kind: "session", session: { status: "idle" } });
+			else this.startup = "stopped";
 			return;
 		}
 		translator.markInterrupted(STOP_REASON);
@@ -429,6 +437,8 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 	private pushAll(events: AdapterEvent[]): void {
 		for (const event of events) {
+			if (event.kind === "session" && event.session.status)
+				this.startup = "ready";
 			this.events.push(event);
 			if (event.kind === "turn" && event.turn.status !== "running") {
 				this.staleApprovals();

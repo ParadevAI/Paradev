@@ -1,10 +1,15 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
-import type { ChatSelections } from "@superset/chat/core";
+import {
+	type ChatSelections,
+	deriveTimeline,
+	emptySnapshot,
+	reduceMany,
+} from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
 import { createTestRuntime } from "../../testing/testRuntime";
-import { waitFor } from "../../testing/testUtils";
+import { journalEnvelopes, waitFor } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -1938,6 +1943,39 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("orders a prompt stopped before resume after the replayed history", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const runtime = createTestRuntime({
+			harnesses: new Map([["acp", () => adapter]]),
+		});
+		try {
+			const { sessionId } = runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "acp",
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1" },
+			});
+			const live = runtime.live.require(sessionId);
+			live.prompt([{ type: "text", text: "stop me" }], crypto.randomUUID());
+			live.cancelTurn();
+			expect(await live.whenStarted()).toBe(true);
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveTimeline(snapshot).map((group) => group.turn?.status),
+			).toEqual(["completed", "completed", "interrupted"]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	it("drops a queued prompt on Stop before resume and accepts the next one", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent, "sess-1");
@@ -1947,7 +1985,8 @@ describe("AcpAdapter", () => {
 		await flush(60);
 		expect(
 			events.filter(
-				(e) => e.kind === "turn" && e.turn.status === "interrupted",
+				(e) =>
+					e.kind === "turn" && !e.revision && e.turn.status === "interrupted",
 			),
 		).toHaveLength(1);
 		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");

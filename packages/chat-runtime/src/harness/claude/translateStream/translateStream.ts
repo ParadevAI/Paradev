@@ -189,11 +189,7 @@ export class ClaudeTranslator {
 	}
 
 	stoppedTurn(reason: string): AdapterEvent[] {
-		return [
-			...this.ensureTurn(),
-			...this.interrupt(reason),
-			this.sessionIdle(),
-		];
+		return [...this.ensureTurn(), ...this.interrupt(reason)];
 	}
 
 	private system(envelope: Json): AdapterEvent[] {
@@ -435,7 +431,7 @@ export class ClaudeTranslator {
 		if (interruptReason !== null) {
 			this.settledBlocks.clear();
 			this.streamingBlocks.clear();
-			return this.stoppedTurn(interruptReason);
+			return [...this.stoppedTurn(interruptReason), this.sessionIdle()];
 		}
 		if (!this.turnId) return [];
 

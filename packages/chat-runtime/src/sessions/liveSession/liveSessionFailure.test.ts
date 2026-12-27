@@ -189,6 +189,36 @@ function statuses(envelopes: DurableEnvelope[]): string[] {
 }
 
 describe("live session adapter failures", () => {
+	test("late usage is journaled without displacing the running turn", async () => {
+		const old: Turn = { id: "previous", status: "completed", startedAtMs: 0 };
+		const { runtime, sessionId } = startSession(
+			stoppableStream([
+				{ kind: "turn", turn: old },
+				RUNNING_TURN,
+				{
+					kind: "turn",
+					revision: true,
+					turn: {
+						...old,
+						usage: { inputTokens: 12, outputTokens: 1, cachedInputTokens: 0 },
+					},
+				},
+			]),
+		);
+		try {
+			await waitFor(
+				() => lastTurn(runtime, sessionId)?.usage?.inputTokens === 12,
+			);
+			const live = runtime.live.require(sessionId);
+			expect(live.turn).toMatchObject({ id: "turn-1", status: "running" });
+			live.cancelTurn();
+			await waitFor(() => live.turn?.status === "interrupted");
+			expect(live.turn?.id).toBe("turn-1");
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
 	test("a rejected pump journals the failure instead of going unhandled", async () => {
 		const runningTurn: AdapterEvent = {
 			kind: "turn",
