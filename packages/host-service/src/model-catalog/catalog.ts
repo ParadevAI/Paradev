@@ -10,6 +10,7 @@ import {
 	type CliModelListingPresetId,
 	getAgentModelListing,
 	getAgentModelSupport,
+	isCustomPreset,
 	PINNED_GROUP,
 	resolveAgentLaunchPresetId,
 	uniqueModels,
@@ -119,6 +120,20 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 		models: getAgentModelSupport(presetId)?.models ?? [],
 		availability: "unknown",
 	};
+}
+
+export function withPinnedReleases(
+	models: AgentModelCatalog["models"],
+	configPresetId: string,
+	launchPresetId: string,
+): AgentModelCatalog["models"] {
+	if (isCustomPreset(configPresetId)) return uniqueModels(models);
+	const pinned = bundledCatalog(launchPresetId).models.filter(
+		(model) =>
+			model.group === PINNED_GROUP &&
+			!models.some(({ label }) => label === model.label),
+	);
+	return uniqueModels([...models, ...pinned]);
 }
 
 export function fromConfigOptions(
@@ -276,17 +291,16 @@ export async function discoverAgentModels(
 		const catalog = await cache.get(ctx.key, async () => {
 			try {
 				const found = await discover(db, ctx, input.surface, signal);
-				const pinned =
-					input.surface === "chat"
-						? bundledCatalog(ctx.presetId).models.filter(
-								(model) =>
-									model.group === PINNED_GROUP &&
-									!found.models.some(({ label }) => label === model.label),
-							)
-						: [];
 				return {
 					...found,
-					models: uniqueModels([...found.models, ...pinned]),
+					models:
+						input.surface === "chat"
+							? withPinnedReleases(
+									found.models,
+									ctx.config.presetId,
+									ctx.presetId,
+								)
+							: uniqueModels(found.models),
 					availability: "reported",
 				};
 			} catch (error) {
