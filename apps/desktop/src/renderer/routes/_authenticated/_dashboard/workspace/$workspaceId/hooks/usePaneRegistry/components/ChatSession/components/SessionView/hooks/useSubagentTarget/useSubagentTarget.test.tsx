@@ -413,3 +413,43 @@ test("a message the subagent did not take leaves the queue", async () => {
 	expect(hook.result.current.queued).toEqual([]);
 	expect(onUnsent).toHaveBeenCalledTimes(1);
 });
+
+test("reconnecting with a new client clears hostCannotSteer", async () => {
+	const oldClient = {
+		steerSubagent: mock(
+			async (_taskId: string, _content: UserContent[]) =>
+				"unsupported" as SteerSubagentResult,
+		),
+	};
+	const newClient = {
+		steerSubagent: mock(
+			async (_taskId: string, _content: UserContent[]) =>
+				"steered" as SteerSubagentResult,
+		),
+	};
+	const hook = renderHook(
+		({ client }) =>
+			useSubagentTarget({
+				client,
+				draftKey: "chat-v3-draft:t1",
+				focusedId: explore.id,
+				items: itemsOf(explore),
+				onSend: () => {},
+				onStop: () => {},
+				onUnsent: () => {},
+			}),
+		{ initialProps: { client: oldClient } },
+	);
+
+	await act(async () => {
+		await hook.result.current.onSend(typed, {
+			steer: false,
+			draft: textDraft(""),
+		});
+	});
+	expect(hook.result.current.target?.blockedBy).toBe("host");
+
+	hook.rerender({ client: newClient });
+	expect(hook.result.current.target?.blockedBy).toBeUndefined();
+	expect(hook.result.current.target?.disabledReason).toBeUndefined();
+});
