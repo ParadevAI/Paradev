@@ -23,7 +23,6 @@ import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
 import { tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
-import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import {
 	APIError,
@@ -59,7 +58,6 @@ import {
 	organizationPlanFromAutumn,
 	seatItem,
 	setAutumnSeats,
-	syncPersonPropertiesForStripeEvent,
 	withAutumnBilling,
 } from "./lib/billing";
 import {
@@ -79,7 +77,6 @@ import {
 	removeInvitationShares,
 	removeMemberShares,
 } from "./lib/pending-shares";
-import { syncUserPersonProperties } from "./lib/person-properties";
 import { invitationRateLimit } from "./lib/rate-limit";
 import { nullOnRejectedApiKey } from "./lib/rejected-api-key";
 import { resend } from "./lib/resend";
@@ -348,12 +345,7 @@ export const auth = betterAuth({
 	},
 	databaseHooks: {
 		session: {
-			create: {
-				before: sessionCreationGuard(env.NEXT_PUBLIC_WEB_URL),
-				after: async (session) => {
-					waitUntil(syncUserPersonProperties(session.userId));
-				},
-			},
+			create: { before: sessionCreationGuard(env.NEXT_PUBLIC_WEB_URL) },
 		},
 		user: {
 			create: {
@@ -1226,13 +1218,7 @@ export const auth = betterAuth({
 				stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
 				createCustomerOnSignUp: false,
 
-				onEvent: async (event) => {
-					try {
-						await handleStripeBillingEvent(event);
-					} finally {
-						await syncPersonPropertiesForStripeEvent(event);
-					}
-				},
+				onEvent: handleStripeBillingEvent,
 				subscription: {
 					enabled: true,
 					plans: [

@@ -100,11 +100,9 @@ export function createPostHogIdentity({
 				void refreshMinimalFlags();
 				return;
 			}
-			const plan = planTier ? { plan_tier: planTier } : {};
-			posthog.identify(id, { ...properties, ...plan });
-			const flagProperties = { ...flags, ...plan };
-			if (Object.keys(flagProperties).length > 0) {
-				posthog.setPersonPropertiesForFlags(flagProperties, false);
+			posthog.identify(id, properties);
+			if (Object.keys(flags).length > 0) {
+				posthog.setPersonPropertiesForFlags(flags, false);
 			}
 			posthog.reloadFeatureFlags();
 			void refreshMinimalFlags();

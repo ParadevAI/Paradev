@@ -6,8 +6,6 @@ import {
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
-	planTierOfBilling,
-	planTierOfSubscription,
 } from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -270,7 +268,7 @@ export const billingRouter = {
 				organizationId: activeOrgId,
 				plan: billing.tier,
 				autumnPlanId: billing.autumnPlanId ?? null,
-				planTier: planTierOfBilling(billing),
+				planTier: billing.planTier ?? billing.tier,
 				status: billing.status,
 				cancelAt: date(billing.cancelAt),
 				scheduledPlanId: billing.scheduledPlanId ?? null,
@@ -318,7 +316,7 @@ export const billingRouter = {
 			organizationId: activeOrgId,
 			plan: subscription.plan,
 			autumnPlanId: null,
-			planTier: planTierOfSubscription(subscription),
+			planTier: subscription.plan ?? "free",
 			status: subscription.status,
 			cancelAt: subscription.cancelAt,
 			scheduledPlanId: null,

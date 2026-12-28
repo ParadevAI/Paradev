@@ -131,16 +131,6 @@ export async function organizationBilling(
 	return refreshOrganizationBilling(organizationId);
 }
 
-/** Rejects while Autumn is unavailable, where `organizationBilling` answers last known or free. */
-export async function confirmedOrganizationBilling(
-	organizationId: string,
-): Promise<OrganizationBilling> {
-	return (
-		(await readShared(sharedKey(organizationId))) ??
-		fetchAndStoreBilling(organizationId)
-	);
-}
-
 async function fetchAndStoreBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {

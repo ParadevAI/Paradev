@@ -30,7 +30,6 @@ export function PostHogUserIdentifier() {
 		if (user) {
 			if (identifiedUserId.current === user.id) return;
 			identifiedUserId.current = user.id;
-			const onboarded = Boolean(user.onboardedAt);
 			posthog.setPersonPropertiesForFlags({ onboarded }, false);
 			posthog.identify(user.id, {
 				email: user.email,
@@ -47,7 +46,7 @@ export function PostHogUserIdentifier() {
 			posthog.reset();
 			registerSuperProperties();
 		}
-	}, [session]);
+	}, [session, onboarded]);
 
 	useEffect(() => {
 		if (!userId) return;
