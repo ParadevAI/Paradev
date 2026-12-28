@@ -164,7 +164,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 					// Done and dead states recede so live work owns the contrast.
 					muted={
 						workspace.pr?.state === "merged" ||
-						workspace.sandboxStatus === "failed"
+						workspace.sandbox?.status === "failed"
 					}
 					timeLabel={timeLabel}
 					timeTitle={timeTitle}
