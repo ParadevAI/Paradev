@@ -6,8 +6,8 @@ import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { launchBackfillDays, publishUsage } from "renderer/lib/leaderboard";
 import {
-	clearAutoPublishState,
-	writeAutoPublishState,
+	joinLeaderboard,
+	leaveLeaderboard,
 } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
@@ -38,41 +38,32 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 		async (handle: string) => {
 			setJoining(true);
 			try {
-				try {
-					await apiTrpcClient.leaderboard.join.mutate({
-						handle,
-						visibility: "public",
-					});
-				} catch (error) {
-					toast.error(errorMessage(error, "Couldn't join"));
-					return false;
-				}
-
-				writeAutoPublishState({
+				const { signal, published } = await joinLeaderboard(
 					handle,
-					lastPublishedAt: 0,
-					lastPayloadHash: null,
-					pendingBackfill: true,
-				});
-
-				let published: number | null = 0;
-				if (activeHostUrl && machineId) {
-					try {
-						published = (
-							await publishUsage(activeHostUrl, machineId, launchBackfillDays())
-						).days;
-						writeAutoPublishState({
-							handle,
-							lastPublishedAt: Date.now(),
-							lastPayloadHash: null,
-							pendingBackfill: false,
-						});
-					} catch {
-						published = null;
-					}
-				}
+					(session) =>
+						apiTrpcClient.leaderboard.join.mutate(
+							{
+								handle,
+								visibility: "public",
+							},
+							{ signal: session, context: { skipBatch: true } },
+						),
+					activeHostUrl && machineId
+						? async (signal, membership) =>
+								(
+									await publishUsage(
+										activeHostUrl,
+										machineId,
+										launchBackfillDays(),
+										signal,
+										membership,
+									)
+								).days
+						: undefined,
+				);
 
 				await refetchMembership();
+				if (signal.aborted) return false;
 
 				if (published === null) {
 					toast.success(`Joined as ${handle}`);
@@ -85,6 +76,11 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 					);
 				}
 				return true;
+			} catch (error) {
+				if (error instanceof DOMException && error.name === "AbortError")
+					return false;
+				toast.error(errorMessage(error, "Couldn't join"));
+				return false;
 			} finally {
 				setJoining(false);
 			}
@@ -95,12 +91,18 @@ export function useLeaderboardOptIn(period: LeaderboardPeriod = "all") {
 	const leave = useCallback(async () => {
 		setLeaving(true);
 		try {
-			await apiTrpcClient.leaderboard.leave.mutate();
-			clearAutoPublishState();
+			await leaveLeaderboard((session) =>
+				apiTrpcClient.leaderboard.leave.mutate(undefined, {
+					signal: session,
+					context: { skipBatch: true },
+				}),
+			);
 			await refetchMembership();
 			toast.success("Left the leaderboard and deleted your published usage");
 			return true;
 		} catch (error) {
+			if (error instanceof DOMException && error.name === "AbortError")
+				return false;
 			toast.error(errorMessage(error, "Couldn't leave"));
 			return false;
 		} finally {

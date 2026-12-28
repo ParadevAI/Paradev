@@ -3,6 +3,7 @@ import { db } from "@superset/db/client";
 import {
 	cloudWorkspaces,
 	cloudWorkspaceTags,
+	DRIVE_VERSION,
 	environments,
 	tasks,
 } from "@superset/db/schema";
@@ -69,6 +70,19 @@ export async function loadUsableEnvironment(args: {
 		});
 	}
 	return environment;
+}
+
+/** A workspace provisioned on an environment from before drives would have none, and could never wake. */
+export function assertEnvironmentHasDrives(environment: {
+	version: number;
+}): void {
+	if (environment.version >= DRIVE_VERSION) return;
+	throw userError({
+		code: "PRECONDITION_FAILED",
+		message:
+			"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+		i18nKey: "serverError.cloudWorkspace.environmentPredatesDrives",
+	});
 }
 
 export function machineSizeNotAvailable(name: string | undefined) {
@@ -196,6 +210,7 @@ async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
 	const environment = await loadUsableEnvironment(args);
+	assertEnvironmentHasDrives(environment);
 	const [machineSize, repositories, templateMissing] = await Promise.all([
 		bootableMachineSize(args, environment.machineSize),
 		reachableRepositories(args),
@@ -291,6 +306,7 @@ async function start(args: StartCloudWorkspaceInput) {
 
 	// Naming reads the prompt, and only when nobody typed a name.
 	const job = {
+		providerSandboxId,
 		cloudWorkspaceId: row.id,
 		...(args.name ? {} : { namingPrompt: args.prompt ?? "" }),
 		...(args.launch ? { launch: queuedLaunch(args.launch, openAsChat) } : {}),
@@ -303,6 +319,7 @@ async function start(args: StartCloudWorkspaceInput) {
 		const archived = await transitionCloudWorkspace({
 			id: row.id,
 			from: ["provisioning"],
+			box: providerSandboxId,
 			to: "archived",
 		});
 		if (archived) {

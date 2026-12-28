@@ -7,8 +7,11 @@ import { z } from "zod";
 
 import { purgeAccount } from "../../lib/account-purge";
 import { adminProcedure } from "../../trpc";
+import { accountBanProcedures } from "./account-ban";
 
 export const adminRouter = {
+	...accountBanProcedures,
+
 	/** Support's purge path for deletion requests made by email; the daily
 	 * job covers requests made in the app. Does not refuse a user who is the
 	 * only owner of a shared organization — that call is support's. */

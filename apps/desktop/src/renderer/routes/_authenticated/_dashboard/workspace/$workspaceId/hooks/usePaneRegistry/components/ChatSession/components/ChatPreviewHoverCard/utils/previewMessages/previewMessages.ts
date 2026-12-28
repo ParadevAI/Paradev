@@ -1,4 +1,5 @@
 import {
+	continuationKind,
 	displayText,
 	emptySnapshot,
 	parseAttachmentTags,
@@ -40,7 +41,12 @@ export function previewMessages(
 	for (const [id, { item }] of snapshot.items) {
 		const user = userMessageSchema.safeParse(item);
 		if (user.success) {
-			if (user.data.discarded || user.data.queued) continue;
+			if (
+				user.data.discarded ||
+				user.data.queued ||
+				continuationKind(user.data)
+			)
+				continue;
 			const typed = parseAttachmentTags(userMessageText(user.data, "\n"));
 			const text = excerpt(
 				typed.text || (typed.pastedTexts[0] ?? typed.quotes[0] ?? ""),

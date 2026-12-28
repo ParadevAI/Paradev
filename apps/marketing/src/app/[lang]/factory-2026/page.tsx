@@ -2,9 +2,9 @@ import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	localeUrl,
 	localizedAlternates,
@@ -253,7 +253,7 @@ export default async function Factory2026Page() {
 						>
 							<Trans>Download Paradev</Trans>
 						</DownloadLink>
-						<Link
+						<LocaleLink
 							href="/changelog"
 							className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
@@ -261,7 +261,7 @@ export default async function Factory2026Page() {
 							<span className="transition-transform group-hover:translate-x-0.5">
 								→
 							</span>
-						</Link>
+						</LocaleLink>
 					</div>
 				</div>
 			</section>

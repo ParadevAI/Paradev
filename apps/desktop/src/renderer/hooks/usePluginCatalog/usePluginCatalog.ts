@@ -72,7 +72,7 @@ const PLUGIN_CATALOG_STALE_MS = 5 * 60_000;
 
 export const INCLUDE_ORGANIZATION = { includeOrganization: true };
 
-export function usePluginCatalog() {
+export function usePluginCatalog({ allMarketplaces = false } = {}) {
 	const { data: session } = authClient.useSession();
 	const userId = session?.user?.id ?? null;
 
@@ -111,15 +111,12 @@ export function usePluginCatalog() {
 		[installedIcons.data],
 	);
 
-	const plugins = useMemo(
-		() =>
-			onePerName(
-				(query.data ?? []).map((row) =>
-					toCatalogPlugin(row, localVersions, iconUrls),
-				),
-			),
-		[query.data, localVersions, iconUrls],
-	);
+	const plugins = useMemo(() => {
+		const entries = (query.data ?? []).map((row) =>
+			toCatalogPlugin(row, localVersions, iconUrls),
+		);
+		return allMarketplaces ? entries : onePerName(entries);
+	}, [query.data, localVersions, iconUrls, allMarketplaces]);
 
 	return {
 		plugins,

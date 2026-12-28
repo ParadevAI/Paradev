@@ -2,9 +2,9 @@ import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	canonicalUrl,
 	localizedAlternates,
@@ -150,7 +150,7 @@ function CompareCard({
 	const date = formatCompareDate(page.lastUpdated || page.date);
 
 	return (
-		<Link
+		<LocaleLink
 			href={page.url}
 			className="group block border border-border rounded-lg p-5 hover:border-foreground/20 transition-colors"
 		>
@@ -165,6 +165,6 @@ function CompareCard({
 			<span className="text-xs text-muted-foreground mt-3 block">
 				<Trans>Updated {date}</Trans>
 			</span>
-		</Link>
+		</LocaleLink>
 	);
 }

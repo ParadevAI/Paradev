@@ -45,9 +45,6 @@ describe("AGENT_MODEL_SUPPORT", () => {
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
 				expect(entry.modelFlag).toBeNull();
-			} else if (entry.presetId === "polygraph") {
-				// polygraph's dropdown picks the harness it launches, not a model
-				expect(entry.modelFlag).toBe("--agent");
 			} else {
 				expect(entry.modelFlag).toBe("--model");
 			}
@@ -64,7 +61,7 @@ describe("AGENT_MODEL_SUPPORT", () => {
 describe("SUPERSET_CHAT_MODELS", () => {
 	it("includes opus 5, fable 5.2, fable 5.1, and the current OpenAI models", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
-		expect(ids).toContain("anthropic/claude-opus-5-5");
+		expect(ids).toContain("anthropic/claude-opus-5-6");
 		expect(ids).toContain("anthropic/claude-opus-5");
 		expect(ids).toContain("anthropic/claude-fable-5-2");
 		expect(ids).toContain("anthropic/claude-fable-5-1");
@@ -145,7 +142,7 @@ describe("buildAgentModelArgs", () => {
 		expect(ids).toContain("claude-fable-5-1");
 		expect(ids).toContain("claude-opus-4-8");
 		expect(ids).toContain("claude-opus-4-7");
-		expect(ids).toContain("claude-opus-5-5");
+		expect(ids).toContain("claude-opus-5-6");
 		expect(ids).toContain("claude-sonnet-4-6");
 		expect(ids).toContain("claude-haiku-4-5");
 	});
@@ -268,20 +265,6 @@ describe("buildAgentModelArgs", () => {
 				model,
 			]);
 		}
-	});
-
-	it("builds polygraph harness args for every supported harness", () => {
-		for (const harness of ["claude", "codex", "opencode"]) {
-			expect(buildAgentModelArgs("polygraph", harness)).toEqual([
-				"--agent",
-				harness,
-			]);
-		}
-	});
-
-	it("omits the polygraph harness flag when unset", () => {
-		expect(buildAgentModelArgs("polygraph", undefined)).toEqual([]);
-		expect(buildAgentModelArgs("polygraph", "")).toEqual([]);
 	});
 
 	it("builds OMP model args for configured roles and exact models", () => {
@@ -694,10 +677,36 @@ describe("buildAgentModelEnv (vibe)", () => {
 	});
 });
 
+describe("Claude Opus 5.6 and Sonnet 5.6", () => {
+	it.each([
+		["claude", "claude-opus-5-6"],
+		["claude", "claude-sonnet-5-6"],
+		["opencode", "anthropic/claude-opus-5-6"],
+		["opencode", "anthropic/claude-sonnet-5-6"],
+		["omp", "anthropic/claude-opus-5-6"],
+		["omp", "anthropic/claude-sonnet-5-6"],
+	])("launches %s with its exact model id %s", (preset, model) => {
+		expect(
+			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
+		).toBe(true);
+		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+	});
+
+	it.each(["opencode", "omp"])("makes Opus 5.6 the %s default", (preset) => {
+		expect(getAgentModelSupport(preset)?.defaultModel).toBe(
+			"anthropic/claude-opus-5-6",
+		);
+	});
+
+	it("offers the 5.6 models in the cloud chat catalog", () => {
+		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		expect(ids).toContain("anthropic/claude-opus-5-6");
+		expect(ids).toContain("anthropic/claude-sonnet-5-6");
+	});
+});
+
 describe("September 2026 model launches", () => {
 	it.each([
-		["claude", "claude-opus-5-5"],
-		["claude", "claude-sonnet-5-5"],
 		["codex", "gpt-6-astra"],
 		["codex", "gpt-6-sol"],
 		["codex", "gpt-6-luna"],
@@ -709,12 +718,8 @@ describe("September 2026 model launches", () => {
 		["copilot", "gpt-6-luna"],
 		["gemini", "gemini-3.8-flash"],
 		["gemini", "gemini-3.1-pro-preview"],
-		["opencode", "anthropic/claude-opus-5-5"],
-		["opencode", "anthropic/claude-sonnet-5-5"],
 		["opencode", "anthropic/claude-sonnet-5"],
 		["opencode", "google/gemini-3.8-flash"],
-		["omp", "anthropic/claude-opus-5-5"],
-		["omp", "anthropic/claude-sonnet-5-5"],
 		["omp", "anthropic/claude-sonnet-5"],
 	])("launches %s with its exact model id %s", (preset, model) => {
 		expect(
@@ -748,15 +753,12 @@ describe("September 2026 model launches", () => {
 		}
 	});
 
-	it("offers Sonnet 5.5 and Sonnet 5 in the cloud chat catalog", () => {
-		for (const id of [
-			"anthropic/claude-sonnet-5-5",
-			"anthropic/claude-sonnet-5",
-		]) {
-			expect(
-				SUPERSET_CHAT_MODELS.find((model) => model.id === id)?.provider,
-			).toBe("Anthropic");
-		}
+	it("offers Sonnet 5 in the cloud chat catalog", () => {
+		expect(
+			SUPERSET_CHAT_MODELS.find(
+				(model) => model.id === "anthropic/claude-sonnet-5",
+			)?.provider,
+		).toBe("Anthropic");
 	});
 
 	it("has unique ids within every agent catalog", () => {

@@ -32,6 +32,7 @@ const ROUTES = [
 	"people",
 	"plugins",
 	"pricing",
+	"reviews",
 	"roadmap",
 	"skills",
 	"starchart",

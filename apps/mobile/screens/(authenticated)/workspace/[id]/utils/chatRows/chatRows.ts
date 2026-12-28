@@ -1,8 +1,11 @@
 import {
+	isBlockingApproval,
+	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 } from "@superset/chat/core";
 import {
 	type Item,
@@ -47,7 +50,16 @@ function endedStatus(turn: Turn, status: "failed" | "interrupted"): TurnStatus {
 	return status;
 }
 
-function lastRowIsLive(group: TurnGroup): boolean {
+function suppressWorkingLine(group: TurnGroup): boolean {
+	if (
+		group.entries.some(
+			(row) =>
+				row.kind === "item" &&
+				isPendingApproval(row.item) &&
+				isBlockingApproval(row.item),
+		)
+	)
+		return true;
 	const entry = group.entries.at(-1);
 	if (!entry) return false;
 	if (entry.kind === "tool_run")
@@ -55,8 +67,6 @@ function lastRowIsLive(group: TurnGroup): boolean {
 	const item = entry.item;
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
 	if (item.kind === "reasoning") return item.completedAtMs === undefined;
-	if (item.kind === "approval_request")
-		return (item as { status: string }).status === "pending";
 	return false;
 }
 
@@ -127,21 +137,19 @@ export function chatRows(
 		const stopShown =
 			turn?.status === "interrupted" &&
 			group.entries.some((entry) => entry.kind === "user_stop");
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			rows.push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
-				status: endedStatus(turn, turn.status),
+				status: endedStatus(turn, status),
 				message: failureText || turn.error?.message,
 			});
 		}
 	}
 
 	const last = groups.at(-1);
-	if (last?.turn?.status === "running" && !lastRowIsLive(last)) {
+	if (last?.turn?.status === "running" && !suppressWorkingLine(last)) {
 		rows.push({ kind: "working", key: `working:${last.turnId}` });
 	}
 

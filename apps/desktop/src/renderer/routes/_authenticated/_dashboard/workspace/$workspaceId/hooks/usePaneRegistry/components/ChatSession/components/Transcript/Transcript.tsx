@@ -44,6 +44,7 @@ import { TranscriptRowItem } from "./components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
 import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
 import { useNearRows } from "./hooks/useNearRows";
+import { usePluginPermissionFailures } from "./hooks/usePluginPermissionFailures";
 import { useReplySelection } from "./hooks/useReplySelection";
 import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
@@ -51,6 +52,7 @@ import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
+import { PluginPermissionFailuresProvider } from "./providers/PluginPermissionFailuresProvider";
 import { TranscriptHarnessProvider } from "./providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
@@ -63,6 +65,7 @@ import {
 	type TranscriptRow,
 	transcriptRows,
 } from "./utils/transcriptRows";
+import "./Transcript.css";
 
 const findPageLinks = pageLinkFinder(env.NEXT_PUBLIC_WEB_URL);
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
@@ -231,7 +234,8 @@ export function Transcript({
 	}, [approvals, snapshot.items]);
 
 	const { childrenByParent } = useNestedItems();
-	const { rows, inlineReplyKeys } = useMemo(
+	const permissionFailures = usePluginPermissionFailures(snapshot);
+	const rows = useMemo(
 		() =>
 			replyFooters(
 				transcriptRows(
@@ -242,7 +246,8 @@ export function Transcript({
 					commandsInApprovals,
 					(tool) =>
 						subagentLines(tool, childrenByParent.get(tool.id)) !== null ||
-						pluginConnectCall(tool) !== null,
+						pluginConnectCall(tool) !== null ||
+						permissionFailures.has(tool.id),
 				),
 			),
 		[
@@ -251,6 +256,7 @@ export function Transcript({
 			pendingApprovalTargets,
 			commandsInApprovals,
 			childrenByParent,
+			permissionFailures,
 		],
 	);
 
@@ -362,6 +368,7 @@ export function Transcript({
 		});
 	}, [firstPendingApprovalId]);
 
+	const latestFooter = rows.findLastIndex((row) => row.kind === "reply_footer");
 	const contentChildren = rows
 		.slice(transcriptWindow.startIndex)
 		.map((row, offset) => {
@@ -372,6 +379,10 @@ export function Transcript({
 					canForkToWorktree={canForkToWorktree}
 					className={cn(
 						REMEMBER_SIZE_CLASSNAME,
+						row.groupStart && "chat-turn-start",
+						row.kind === "reply_footer" &&
+							index !== latestFooter &&
+							"chat-previous-footer",
 						!recent && OFFSCREEN_CLASSNAME,
 						row.kind === "changed_files" ? "px-4" : "px-4 pb-1",
 						proseTopPadding(row, rows[index - 1]),
@@ -380,7 +391,6 @@ export function Transcript({
 					childrenByParent={childrenByParent}
 					isEntryCollapsed={isEntryCollapsed}
 					key={row.key}
-					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
 					onFork={onFork}
 					onRespond={onRespond}
@@ -421,6 +431,7 @@ export function Transcript({
 					query={find.query}
 				/>
 				<MessageScroller.Viewport
+					data-chat-viewport=""
 					aria-label={t({ message: "Messages" })}
 					className={cn(
 						"ph-no-capture min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
@@ -468,7 +479,9 @@ export function Transcript({
 						)}
 					>
 						<TranscriptHarnessProvider value={snapshot.session?.harness}>
-							{contentChildren}
+							<PluginPermissionFailuresProvider value={permissionFailures}>
+								{contentChildren}
+							</PluginPermissionFailuresProvider>
 						</TranscriptHarnessProvider>
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>

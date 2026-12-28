@@ -196,4 +196,16 @@ describe("agent session tickets", () => {
 		const page = await signPageTicket("s1", { pageId: "p", exp });
 		expect(await verifyAgentSessionTicket("s1", page)).toBeNull();
 	});
+
+	test("delete, debug and agent tickets keep their scope", async () => {
+		const exp = Math.floor(Date.now() / 1000) + 60;
+		for (const scope of ["delete", "debug", "agent"] as const) {
+			const ticket = await signAgentSessionTicket("s1", {
+				sessionId: "sess",
+				scope,
+				exp,
+			});
+			expect((await verifyAgentSessionTicket("s1", ticket))?.scope).toBe(scope);
+		}
+	});
 });

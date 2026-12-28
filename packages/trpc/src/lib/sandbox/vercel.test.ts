@@ -21,11 +21,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Sentry from "@sentry/core";
-import {
-	LEGACY_SAZABI_OTLP_URL,
-	LEGACY_SAZABI_SENTRY_DSN,
-	SANDBOX_PATHS,
-} from "@superset/shared/sandbox/contract";
+import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
@@ -566,8 +562,6 @@ const identity = {
 	SUPERSET_SANDBOX_REPOSITORIES: "[]",
 	SUPERSET_SANDBOX_IMAGE_TAG: "image",
 	SUPERSET_SANDBOX_PROVIDER: "vercel",
-	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-	HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 	SUPERSET_BUNDLE_SHA: "a".repeat(64),
 };
 
@@ -1042,8 +1036,6 @@ describe("wakeSandbox", () => {
 		SUPERSET_SANDBOX_REPOSITORIES: "[]",
 		SUPERSET_SANDBOX_IMAGE_TAG: "image",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
-		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-		HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 		SUPERSET_BUNDLE_SHA: "a".repeat(64),
 	};
 	type Resumed = Parameters<
@@ -1264,8 +1256,6 @@ describe("a running drive-layout box whose host does not answer", () => {
 					SUPERSET_SANDBOX_REPOSITORIES: "[]",
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
-					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 				networkPolicy: {},
@@ -1560,8 +1550,6 @@ describe("a wake's readiness probes", () => {
 					SUPERSET_SANDBOX_REPOSITORIES: "[]",
 					SUPERSET_SANDBOX_IMAGE_TAG: "image",
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
-					HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-					HOST_SERVICE_SAZABI_OTLP_URL: LEGACY_SAZABI_OTLP_URL,
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 			} as never,

@@ -1,21 +1,13 @@
+import { latestBanEvent } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, members } from "@superset/db/schema";
-import {
-	SANDBOX_API_CREDENTIAL_HEADER,
-	sandboxApiCredential,
-} from "@superset/shared/sandbox/gate";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
-import { env } from "../../env";
-import {
-	SandboxUnavailableError,
-	sandboxHostSecretFor,
-} from "../../lib/sandbox";
+import { sandboxHostSecretFor } from "../../lib/sandbox";
+import { sandboxCredentialHeader } from "../../lib/sandbox/access";
 import { canOpenWorkspace } from "../cloud-workspace/access";
-import {
-	markSandboxUnavailable,
-	wakeCloudWorkspace,
-} from "../cloud-workspace/wake";
+import { wakeCloudWorkspace } from "../cloud-workspace/wake";
 
 export interface TurnHost {
 	url: string;
@@ -74,14 +66,13 @@ export async function resolveTurnHost(turn: {
 		});
 	}
 
-	let hostTarget: string;
-	try {
-		({ hostTarget } = await wakeCloudWorkspace(row, { caller: "agent.turn" }));
-	} catch (error) {
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		throw new TRPCError({ code: "NOT_FOUND", message: "Workspace is gone." });
-	}
+	if ((await latestBanEvent(turn.actingUserId))?.banned) throw noAccess();
+	const creatorAccess = row.createdByUserId
+		? await latestBanEvent(row.createdByUserId)
+		: undefined;
+	const { hostTarget } = await wakeCloudWorkspace(row, {
+		caller: "agent.turn",
+	});
 
 	return {
 		host: {
@@ -90,7 +81,10 @@ export async function resolveTurnHost(turn: {
 			workspaceId: row.id,
 		},
 		modelHeaders: {
-			[SANDBOX_API_CREDENTIAL_HEADER]: `${row.id}.${await sandboxApiCredential(env.SANDBOX_GATE_SECRET, row.id)}`,
+			[SANDBOX_API_CREDENTIAL_HEADER]: await sandboxCredentialHeader(
+				row.id,
+				creatorAccess?.id,
+			),
 		},
 	};
 }
