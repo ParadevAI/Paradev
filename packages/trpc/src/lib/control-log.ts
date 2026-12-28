@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/core";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
-import { LOG_INTAKE_URL, logIntakeApiKey } from "@superset/shared/sandbox/gate";
 import { waitUntil } from "@vercel/functions";
 import { env } from "../env";
 
@@ -119,19 +118,25 @@ export function controlLogBatch(line: {
 	};
 }
 
+const AXIOM_LOGS_URL = "https://api.axiom.co/v1/logs";
+const AXIOM_LOGS_DATASET = "hosts";
+
 async function sendControlLine(
 	batch: ReturnType<typeof controlLogBatch>,
+	ingestToken: string,
 ): Promise<void> {
-	const response = await fetch(`${LOG_INTAKE_URL}/v1/logs`, {
+	const response = await fetch(AXIOM_LOGS_URL, {
 		method: "POST",
 		headers: {
-			authorization: `Bearer ${await logIntakeApiKey(env.SANDBOX_GATE_SECRET)}`,
+			authorization: `Bearer ${ingestToken}`,
+			"x-axiom-dataset": AXIOM_LOGS_DATASET,
 			"content-type": "application/json",
 		},
 		body: JSON.stringify(batch),
 		signal: AbortSignal.timeout(5_000),
 	});
-	if (!response.ok) throw new Error(`log intake answered ${response.status}`);
+	await response.body?.cancel();
+	if (!response.ok) throw new Error(`Axiom answered ${response.status}`);
 }
 
 export function logControl(
@@ -146,8 +151,8 @@ export function logControl(
 		...attributes,
 	};
 	Sentry.logger[level](event, fields);
-	// The intake takes only production's key: any other API would be refused.
-	if (env.VERCEL_ENV !== "production") return;
+	const ingestToken = env.AXIOM_INGEST_TOKEN;
+	if (env.VERCEL_ENV !== "production" || !ingestToken) return;
 	waitUntil(
 		sendControlLine(
 			controlLogBatch({
@@ -158,6 +163,7 @@ export function logControl(
 				at: new Date(),
 				traceId: Sentry.getActiveSpan()?.spanContext().traceId,
 			}),
+			ingestToken,
 		).catch((error: unknown) => {
 			console.warn(
 				`[control-log] ${event} not sent:`,
