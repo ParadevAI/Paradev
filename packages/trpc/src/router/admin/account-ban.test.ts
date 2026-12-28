@@ -67,7 +67,7 @@ beforeAll(async () => {
 	`);
 	for (const migration of [
 		"0234_account_ban_events.sql",
-		"0235_admin_staff_members.sql",
+		"0236_admin_staff_members.sql",
 	]) {
 		await pg.exec(
 			await Bun.file(

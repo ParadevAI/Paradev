@@ -10,6 +10,7 @@ import * as sandbox from "../../lib/sandbox";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
 import {
+	markAwake,
 	recordSandboxAwake,
 	syncSandboxExpiries,
 	watchSandboxExpiry,
@@ -26,7 +27,6 @@ let storedSession: string | null;
 let storedBox: string;
 let describedSessionId: string | null | undefined;
 let onDescribe: () => void;
-let onIdleStop: () => { sessionId: string | null } | null;
 let liveExpiry: Date | null;
 let liveStarting: boolean;
 let calls: string[];
@@ -110,20 +110,18 @@ stub(sandbox, {
 		onDescribe();
 		return {
 			hostTarget: "https://box",
-			running: !!liveExpiry,
-			starting: liveStarting,
-			expiresAt: liveExpiry,
-			sessionId:
-				describedSessionId !== undefined
-					? describedSessionId
-					: liveExpiry
-						? "session_2"
-						: "session_1",
+			vcpus: 2,
+			session: {
+				state: liveExpiry ? "running" : liveStarting ? "starting" : "stopped",
+				id:
+					describedSessionId !== undefined
+						? describedSessionId
+						: liveExpiry
+							? "session_2"
+							: "session_1",
+				endsAt: liveExpiry,
+			},
 		};
-	},
-	stopIdleSandbox: async () => {
-		calls.push("idle stop");
-		return onIdleStop();
 	},
 });
 stub(realtime, { nudge: () => calls.push("nudge") });
@@ -149,10 +147,6 @@ beforeEach(() => {
 	storedBox = "ws-box";
 	describedSessionId = undefined;
 	onDescribe = () => {};
-	onIdleStop = () => {
-		liveExpiry = null;
-		return { sessionId: "session_2" };
-	};
 	writeError = null;
 	endedBoots = [];
 });
@@ -215,49 +209,46 @@ describe("watchSandboxExpiry", () => {
 		);
 	});
 
-	test("fires at the idle stop, before Vercel's own timeout", async () => {
-		storedExpiry = new Date(NOW + 30 * MINUTE);
-		await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" });
-		const idleStopInS =
-			(sandbox.idleStopAt(storedExpiry).getTime() - NOW) / 1000;
-		expect(watches[0]?.delaySeconds).toBeGreaterThan(idleStopInS);
-		expect(watches[0]?.delaySeconds).toBeLessThan(idleStopInS + 10);
-	});
-
-	test("a box running past its idle stop is stopped here, recorded idle, settled, and watched once more", async () => {
-		storedExpiry = new Date(NOW + MINUTE);
-		storedSession = "session_2";
+	test("a box Vercel still reports running past its expiry stays awake and is watched again until it stops, for a bounded time", async () => {
+		storedExpiry = new Date(NOW - 5_000);
 		liveExpiry = storedExpiry;
+		describedSessionId = "session_1";
 		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
-			"asleep",
+			"rewatched",
 		);
-		expect(calls).toEqual(["describe", "idle stop", "nudge", "settle"]);
-		expect(writes.find((write) => "endReason" in write.set)?.set).toEqual({
-			endReason: "idle",
-		});
-		expectAsleepGuardedBy("session_2");
 		expect(watches).toMatchObject([
 			{
 				delaySeconds: 5,
 				deduplicationId: expect.stringMatching(/^ws_1-confirm-\d+$/),
 			},
 		]);
+
+		storedExpiry = new Date(NOW - 10 * MINUTE);
+		liveExpiry = storedExpiry;
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"skipped",
+		);
+		expect(watches).toHaveLength(1);
+		expect(storedStatus).toBe("awake");
+		expect(writes).toEqual([]);
+
+		liveExpiry = null;
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"asleep",
+		);
+		expect(storedStatus).toBe("asleep");
+		expectAsleepGuardedBy("session_1");
 	});
 
-	test("a box extended while it was being quiesced stays awake, and the watch follows it", async () => {
-		storedExpiry = new Date(NOW + MINUTE);
-		liveExpiry = storedExpiry;
-		onIdleStop = () => {
-			liveExpiry = new Date(NOW + 20 * MINUTE);
-			return null;
-		};
+	test("the limit counts from the expiry Vercel gives, not from an older one on the row", async () => {
+		storedExpiry = new Date(NOW - 10 * MINUTE);
+		liveExpiry = new Date(NOW - 5_000);
+		describedSessionId = "session_1";
 		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
 			"rewatched",
 		);
-		expect(storedStatus).toBe("awake");
-		expect(watches.map((watch) => watch.deduplicationId)).toContain(
-			`ws_1-${NOW + 20 * MINUTE}`,
-		);
+		expect(watches).toHaveLength(1);
+		expect(writes).toEqual([]);
 	});
 
 	test("a session a failed wake left starting is watched again, not ended or recorded asleep", async () => {
@@ -273,7 +264,7 @@ describe("watchSandboxExpiry", () => {
 		expect(watches[0]?.deduplicationId).toContain("ws_1-confirm-");
 	});
 
-	test("a session still starting long after the idle stop is left to the reconcile", async () => {
+	test("a session still starting long after the expiry is left to the reconcile", async () => {
 		storedStatus = "asleep";
 		storedExpiry = new Date(NOW - 10 * MINUTE);
 		liveStarting = true;
@@ -285,14 +276,16 @@ describe("watchSandboxExpiry", () => {
 		expect(watches).toEqual([]);
 	});
 
-	test("a failed sleep write is reported, not thrown into the box operation it follows", async () => {
+	test("a failed sleep write is reported, not thrown into the box operation it follows; a wake's own record throws it", async () => {
 		writeError = new Error("db down");
-		await expect(
-			recordSandboxAwake("ws_1", {
-				expiresAt: new Date(NOW + 60 * MINUTE),
-				sessionId: "session_1",
-			}),
-		).resolves.toBe(true);
+		const session = {
+			expiresAt: new Date(NOW + 60 * MINUTE),
+			sessionId: "session_1",
+		};
+		await expect(recordSandboxAwake("ws_1", session)).resolves.toBeUndefined();
+		await expect(markAwake("ws_1", session, "ws-box")).rejects.toThrow(
+			"db down",
+		);
 		expect(watches).toEqual([]);
 	});
 });
@@ -301,10 +294,10 @@ test("a wake records only while the row names the box it resumed", async () => {
 	const session = { expiresAt: new Date(NOW + MINUTE), sessionId: "session_2" };
 	storedStatus = "asleep";
 	storedBox = "ws-drive";
-	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(false);
+	expect(await markAwake("ws_1", session, "ws-box")).toBe("moved");
 	expect([storedStatus, watches.length]).toEqual(["asleep", 0]);
 	storedBox = "ws-box";
-	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(true);
+	expect(await markAwake("ws_1", session, "ws-box")).toBe("recorded");
 	expect(storedStatus).toBe("awake");
 });
 
@@ -415,6 +408,19 @@ describe("a stale record never marks a running box asleep", () => {
 		expect(writes).toEqual([]);
 	});
 
+	test("the reconcile records nothing for a box listed running past its expiry", async () => {
+		storedExpiry = new Date(NOW - MINUTE);
+		await syncSandboxExpiries([
+			{
+				name: "ws-box",
+				expiresAt: storedExpiry,
+				sessionId: "session_1",
+				starting: false,
+			},
+		]);
+		expect(writes).toEqual([]);
+	});
+
 	test("the reconcile writes asleep only while the row still records the listed session", async () => {
 		await syncSandboxExpiries([
 			{
@@ -432,10 +438,12 @@ describe("a stale record never marks a running box asleep", () => {
 			expiresAt: new Date(NOW + 60 * MINUTE),
 			sessionId: "session_1",
 		});
-		const asleepBranch = writes[0]?.where.match(
-			/"status" = \$(\d+) and "cloud_workspaces"\."sandbox_session_id" is distinct from \$(\d+)/,
+		const sameSessionBranch = writes[0]?.where.match(
+			/"sandbox_session_id" is distinct from \$(\d+) or \("cloud_workspaces"\."status" = \$(\d+)/,
 		);
-		expect(writes[0]?.params[Number(asleepBranch?.[1]) - 1]).toBe("asleep");
-		expect(writes[0]?.params[Number(asleepBranch?.[2]) - 1]).toBe("session_1");
+		expect(writes[0]?.params[Number(sameSessionBranch?.[1]) - 1]).toBe(
+			"session_1",
+		);
+		expect(writes[0]?.params[Number(sameSessionBranch?.[2]) - 1]).toBe("awake");
 	});
 });

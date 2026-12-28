@@ -1,5 +1,5 @@
 {
-  "id": "19fe8d64-3c3b-4ee3-9eb3-ddd99c2bdd76",
+  "id": "183b70c3-f33b-4a6a-8c94-c3784be75cb3",
   "prevId": "4070f0a8-99ba-4d68-8671-406ba74b75af",
   "version": "7",
   "dialect": "postgresql",
@@ -85,38 +85,6 @@
           "value": "\"actors\".\"id\" = coalesce(\"actors\".\"user_id\", \"actors\".\"agent_id\")"
         }
       },
-      "isRLSEnabled": false
-    },
-    "admin.staff_members": {
-      "name": "staff_members",
-      "schema": "admin",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "added_by_user_id": {
-          "name": "added_by_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.agent_memories": {
@@ -22794,7 +22762,6 @@
         "needs_paid_plan",
         "host_not_ready",
         "create_failed",
-        "queue_failed",
         "sandbox_gone",
         "snapshot_expired"
       ]
@@ -22804,9 +22771,7 @@
       "schema": "public",
       "values": [
         "provisioning",
-        "ready",
         "failed",
-        "deleted",
         "awake",
         "asleep",
         "archived"
@@ -22879,8 +22844,7 @@
       "values": [
         "manual",
         "daily",
-        "promote",
-        "release"
+        "promote"
       ]
     },
     "public.environment_scope": {
@@ -23077,7 +23041,6 @@
     }
   },
   "schemas": {
-    "admin": "admin",
     "auth": "auth",
     "authz": "authz",
     "chats": "chats",
