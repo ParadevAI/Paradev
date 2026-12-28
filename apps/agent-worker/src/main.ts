@@ -40,7 +40,6 @@ const api = workerApi({
 	workerSecret: need("AGENT_WORKER_SECRET"),
 	model: {
 		baseUrl: process.env.AGENT_ROUTER_URL ?? "https://router.superset.sh",
-		modelId: process.env.AGENT_MODEL ?? "",
 	},
 	...(process.env.AGENT_ROUTER_API_KEY
 		? { modelHeaders: { "x-api-key": process.env.AGENT_ROUTER_API_KEY } }

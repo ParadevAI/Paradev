@@ -8,7 +8,7 @@ export interface TurnCredentials {
 	room?: { channelId: string; threadRootId: string | null } | null;
 	/** The Dev's token for the API, to post in the room as itself. */
 	agentToken?: string;
-	model: { baseUrl: string; modelId: string; headers: Record<string, string> };
+	model: { baseUrl: string; headers: Record<string, string> };
 	dev?: {
 		name: string;
 		description: string | null;
