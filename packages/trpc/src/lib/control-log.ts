@@ -1,3 +1,4 @@
+import { AxiomWithoutBatching } from "@axiomhq/js";
 import * as Sentry from "@sentry/core";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import { waitUntil } from "@vercel/functions";
@@ -66,77 +67,49 @@ export function controlTags(
 type ControlLevel = "info" | "warn" | "error";
 
 const SEVERITY: Record<ControlLevel, number> = { info: 9, warn: 13, error: 17 };
+const AXIOM_LOGS_DATASET = "hosts";
 
-function otlpValue(value: string | number | boolean) {
-	if (typeof value === "string") return { stringValue: value };
-	if (typeof value === "boolean") return { boolValue: value };
-	return Number.isInteger(value)
-		? { intValue: String(value) }
-		: { doubleValue: value };
-}
-
-/** One control line as an OTLP/HTTP JSON logs batch. */
-export function controlLogBatch(line: {
+/** One control line under the field names an OTLP log record gets in Axiom, which a box's lines have. */
+export function controlLogEvent(line: {
 	event: ControlEvent;
 	level: ControlLevel;
 	fields: Record<string, string | number | boolean>;
 	environment: string;
 	at: Date;
 	traceId?: string;
-}) {
+}): Record<string, string | number | boolean> {
 	return {
-		resourceLogs: [
-			{
-				resource: {
-					attributes: [
-						{ key: "service.name", value: { stringValue: "api" } },
-						{
-							key: "deployment.environment",
-							value: { stringValue: line.environment },
-						},
-					],
-				},
-				scopeLogs: [
-					{
-						logRecords: [
-							{
-								timeUnixNano: `${line.at.getTime()}000000`,
-								severityNumber: SEVERITY[line.level],
-								severityText: line.level,
-								body: { stringValue: line.event },
-								attributes: Object.entries(line.fields).map(([key, value]) => ({
-									key,
-									value: otlpValue(value),
-								})),
-								...(line.traceId && { traceId: line.traceId }),
-							},
-						],
-					},
-				],
-			},
-		],
+		_time: line.at.toISOString(),
+		body: line.event,
+		severity: line.level,
+		severity_text: line.level,
+		severity_number: SEVERITY[line.level],
+		"service.name": "api",
+		"resource.deployment.environment": line.environment,
+		...(line.traceId && { trace_id: line.traceId }),
+		...Object.fromEntries(
+			Object.entries(line.fields).map(([key, value]) => [
+				`attributes.${key}`,
+				value,
+			]),
+		),
 	};
 }
 
-const AXIOM_LOGS_URL = "https://api.axiom.co/v1/logs";
-const AXIOM_LOGS_DATASET = "hosts";
+let axiom: { token: string; client: AxiomWithoutBatching } | null = null;
 
-async function sendControlLine(
-	batch: ReturnType<typeof controlLogBatch>,
-	ingestToken: string,
-): Promise<void> {
-	const response = await fetch(AXIOM_LOGS_URL, {
-		method: "POST",
-		headers: {
-			authorization: `Bearer ${ingestToken}`,
-			"x-axiom-dataset": AXIOM_LOGS_DATASET,
-			"content-type": "application/json",
-		},
-		body: JSON.stringify(batch),
-		signal: AbortSignal.timeout(5_000),
-	});
-	await response.body?.cancel();
-	if (!response.ok) throw new Error(`Axiom answered ${response.status}`);
+function axiomFor(token: string): AxiomWithoutBatching {
+	if (axiom?.token !== token) {
+		axiom = {
+			token,
+			client: new AxiomWithoutBatching({
+				token,
+				fetch: (input, init) =>
+					fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }),
+			}),
+		};
+	}
+	return axiom.client;
 }
 
 export function logControl(
@@ -150,25 +123,29 @@ export function logControl(
 		...controlTags(scope),
 		...attributes,
 	};
-	Sentry.logger[level](event, fields);
 	const ingestToken = env.AXIOM_INGEST_TOKEN;
 	if (env.VERCEL_ENV !== "production" || !ingestToken) return;
 	waitUntil(
-		sendControlLine(
-			controlLogBatch({
-				event,
-				level,
-				fields,
-				environment: env.VERCEL_ENV,
-				at: new Date(),
-				traceId: Sentry.getActiveSpan()?.spanContext().traceId,
+		axiomFor(ingestToken)
+			.ingest(
+				AXIOM_LOGS_DATASET,
+				controlLogEvent({
+					event,
+					level,
+					fields,
+					environment: env.VERCEL_ENV,
+					at: new Date(),
+					traceId: Sentry.getActiveSpan()?.spanContext().traceId,
+				}),
+			)
+			.then((status) => {
+				if (status.failed > 0) throw new Error("Axiom refused the line");
+			})
+			.catch((error: unknown) => {
+				console.warn(
+					`[control-log] ${event} not sent:`,
+					error instanceof Error ? error.message : error,
+				);
 			}),
-			ingestToken,
-		).catch((error: unknown) => {
-			console.warn(
-				`[control-log] ${event} not sent:`,
-				error instanceof Error ? error.message : error,
-			);
-		}),
 	);
 }
