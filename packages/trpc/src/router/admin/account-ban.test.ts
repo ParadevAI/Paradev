@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
-import { dbWs } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../test/stub";
 import {
@@ -15,12 +15,10 @@ stub(await import("../../lib/sandbox/reapply-rules"), {
 	queueRulesReapply: async ({ userId }: { userId: string }) =>
 		reapplied.push(userId),
 });
-stub(await import("../../lib/admin-access/staff-members"), {
-	isStaffMember: async (id: string) => id === staff,
-});
 const pg = new PGlite();
 const local = drizzle({ client: pg, casing: "snake_case" });
 stub(dbWs, { transaction: local.transaction.bind(local) });
+stub(db, { select: local.select.bind(local) });
 const staff = crypto.randomUUID();
 const peer = crypto.randomUUID();
 const unverified = crypto.randomUUID();
@@ -67,14 +65,17 @@ beforeAll(async () => {
 	INSERT INTO connections VALUES ('${userId}','user'), ('${userId}','org'), ('${peer}','user');
 	${personal.map((table) => `CREATE TABLE ${table}(user_id uuid); INSERT INTO ${table} VALUES ('${userId}'), ('${peer}');`).join("\n")}
 	`);
-	await pg.exec(
-		await Bun.file(
-			new URL(
-				"../../../../db/drizzle/0234_account_ban_events.sql",
-				import.meta.url,
-			),
-		).text(),
-	);
+	for (const migration of [
+		"0234_account_ban_events.sql",
+		"0235_admin_staff_members.sql",
+	]) {
+		await pg.exec(
+			await Bun.file(
+				new URL(`../../../../db/drizzle/${migration}`, import.meta.url),
+			).text(),
+		);
+	}
+	await pg.exec(`INSERT INTO admin.staff_members(user_id) VALUES ('${staff}')`);
 });
 afterAll(async () => {
 	await pg.close();

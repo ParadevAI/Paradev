@@ -9,13 +9,13 @@ import {
 	oauthAccessTokens,
 	oauthRefreshTokens,
 	sessions,
+	staffMembers,
 	users,
 } from "@superset/db/schema";
 import { isStaffEmail } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { hasAdminAccess } from "../../lib/admin-access";
 import { queueRulesReapply } from "../../lib/sandbox/reapply-rules";
 import { adminProcedure } from "../../trpc";
 
@@ -68,6 +68,7 @@ async function requireStaffSession(
 		.select({ email: users.email, emailVerified: users.emailVerified })
 		.from(users)
 		.innerJoin(sessions, eq(users.id, sessions.userId))
+		.innerJoin(staffMembers, eq(users.id, staffMembers.userId))
 		.where(
 			and(
 				eq(users.id, actorId),
@@ -76,7 +77,7 @@ async function requireStaffSession(
 				gt(sessions.expiresAt, new Date()),
 			),
 		);
-	if (!actor || !(await hasAdminAccess({ id: actorId, ...actor })))
+	if (!actor?.emailVerified || !isStaffEmail(actor.email))
 		throw new TRPCError({ code: "FORBIDDEN" });
 }
 

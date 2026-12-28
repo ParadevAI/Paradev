@@ -6,9 +6,11 @@ import {
 	agentTurns,
 	cloudWorkspaces,
 	members,
+	staffMembers,
 } from "@superset/db/schema";
 import {
 	AGENT_CLIENT_HEADER,
+	isStaffEmail,
 	ORGANIZATION_HEADER,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
@@ -18,7 +20,6 @@ import superjson from "superjson";
 import { z } from "zod";
 import { env } from "./env";
 import { formatError, userError } from "./i18n-error";
-import { hasAdminAccess } from "./lib/admin-access";
 import {
 	TURN_TOKEN_HEADER,
 	verifyTurnToken,
@@ -413,7 +414,16 @@ function assertInBoxOrganization(
 }
 
 export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
-	if (!(await hasAdminAccess(ctx.session.user))) {
+	const { id, email, emailVerified } = ctx.session.user;
+	const [staff] =
+		emailVerified && isStaffEmail(email)
+			? await db
+					.select({ userId: staffMembers.userId })
+					.from(staffMembers)
+					.where(eq(staffMembers.userId, id))
+					.limit(1)
+			: [];
+	if (!staff) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
 			message: "Admin access is for staff accounts.",
