@@ -599,9 +599,6 @@ export function SessionView({
 		},
 		[controlGoal, t],
 	);
-	const onResumeGoal = useCallback(() => {
-		sendPrompt([{ type: "text", text: "/goal resume" }]);
-	}, [sendPrompt]);
 	const subagent = useSubagentTarget({
 		client,
 		items: session.snapshot.items,
@@ -721,6 +718,16 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
+	const limited = limit !== undefined;
+	const onResumeGoal = useCallback(async () => {
+		try {
+			// A prompt sent while the limit stands waits in the paused queue.
+			if (limited) await respondToUsageLimit("dismiss");
+			sendPrompt([{ type: "text", text: "/goal resume" }]);
+		} catch {
+			toast.error(t({ message: "Couldn't update the goal" }));
+		}
+	}, [limited, respondToUsageLimit, sendPrompt, t]);
 	const target = useWorkspaceHostTarget(workspaceId);
 	const hostUrl = target.status === "ready" ? target.url : null;
 	const pluginAccess = workspacePluginAccess(

@@ -214,6 +214,23 @@ describe("LiveSession usage limit", () => {
 		}
 	});
 
+	test("a prompt sent after the limit is dismissed runs at once and leaves the queue paused", async () => {
+		const { runtime, session, events, prompt } = timerSession();
+		try {
+			await flush();
+			sendPrompt(runtime, session.sessionId, "queued");
+			session.respondToUsageLimit("dismiss");
+			sendPrompt(runtime, session.sessionId, "/goal resume");
+			expect(prompt.mock.calls).toEqual([
+				[[{ type: "text", text: "/goal resume" }]],
+			]);
+			expect(session.state.queuePaused).toBe(true);
+		} finally {
+			events.close();
+			await runtime.dispose();
+		}
+	});
+
 	test("another model sends the queue first, and only while the limit holds the session", async () => {
 		const { runtime, session, events, prompt } = timerSession({
 			setConfigOption: () => Promise.resolve(true),
