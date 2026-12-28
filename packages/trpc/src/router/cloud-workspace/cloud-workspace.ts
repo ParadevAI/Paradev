@@ -85,6 +85,12 @@ import { listPullRequests } from "./pull-requests";
 import { cloudWorkspaceRecordRouter } from "./record";
 import { queueWatch, recordSandboxAwake } from "./sandbox-expiry";
 import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
+import {
+	cloudWorkspaceOutputSchema,
+	createCloudWorkspaceOutputSchema,
+	listCloudWorkspacesOutputSchema,
+	setCloudWorkspaceTagsOutputSchema,
+} from "./schema";
 import { cloudWorkspaceSharingRouter } from "./sharing";
 import {
 	assertEnvironmentHasDrives,
@@ -93,7 +99,6 @@ import {
 	startCloudWorkspace,
 } from "./start";
 import { transitionCloudWorkspace } from "./transition";
-import { toCloudWorkspaceListItem } from "./views";
 import { restartCloudWorkspace, wakeCloudWorkspace } from "./wake";
 
 const DESCRIPTION_PROMPT = [
@@ -220,12 +225,7 @@ async function loadCallerTags(
  * Released desktop and mobile builds still read `presence`; it now lives in the realtime WorkspaceHub.
  * TODO(2026-10-26): drop `presence` from list and create once MINIMUM_DESKTOP_VERSION is past the release that stopped reading it.
  */
-const NO_PRESENCE: {
-	userId: string;
-	name: string;
-	image: string | null;
-	lastSeenAt: Date;
-}[] = [];
+const NO_PRESENCE: never[] = [];
 
 export const cloudWorkspaceRouter = {
 	...cloudWorkspaceRecordRouter,
@@ -257,6 +257,7 @@ export const cloudWorkspaceRouter = {
 				archived: z.boolean().default(false),
 			}),
 		)
+		.output(listCloudWorkspacesOutputSchema)
 		.query(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			// Desktop 2.0.19 and older wait for this list before they place
@@ -291,7 +292,7 @@ export const cloudWorkspaceRouter = {
 				ctx.principal.userId,
 			);
 			return rows.map(({ workspace, createdBy }) => ({
-				...withClientStatus(ctx.client, toCloudWorkspaceListItem(workspace)),
+				...withClientStatus(ctx.client, workspace),
 				createdBy,
 				presence: NO_PRESENCE,
 				tags: tagsByWorkspaceId.get(workspace.id) ?? [],
@@ -465,6 +466,7 @@ export const cloudWorkspaceRouter = {
 				analyticsProjectId: z.string().min(1).max(200).optional(),
 			}),
 		)
+		.output(createCloudWorkspaceOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			const activation = cloudActivationTracking(ctx, {
@@ -575,14 +577,12 @@ export const cloudWorkspaceRouter = {
 				columns: { id: true, name: true, image: true },
 			});
 			return {
-				...withClientStatus(ctx.client, toCloudWorkspaceListItem(row)),
-				initialLaunch: row.initialLaunch,
+				...withClientStatus(ctx.client, row),
 				createdBy: creator
 					? { userId: creator.id, name: creator.name, image: creator.image }
 					: null,
 				presence: NO_PRESENCE,
 				tags: input.tags ?? [],
-				/** Chats of a moving workspace that could not move, and stay where they were. */
 				skippedChats,
 				// Only for a caller that opens the workspace by its own id: anyone else would print a host bearer.
 				...(input.id
@@ -606,6 +606,7 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({ id: z.string().uuid(), name: z.string().min(1).max(200) }),
 		)
+		.output(cloudWorkspaceOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadVisibleWorkspace(ctx, input.id);
 			const [renamed] = await db
@@ -622,10 +623,7 @@ export const cloudWorkspaceRouter = {
 				);
 			}
 			nudge(row.organizationId, "cloud_workspaces");
-			return withClientStatus(
-				ctx.client,
-				toCloudWorkspaceListItem(renamed ?? row),
-			);
+			return withClientStatus(ctx.client, renamed ?? row);
 		}),
 
 	/**
@@ -636,6 +634,7 @@ export const cloudWorkspaceRouter = {
 	 */
 	setTags: personProcedure
 		.input(z.object({ id: z.string().uuid(), tags: workspaceTagsInputSchema }))
+		.output(setCloudWorkspaceTagsOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadVisibleWorkspace(ctx, input.id);
 			await dbWs.transaction(async (tx) => {
@@ -666,10 +665,7 @@ export const cloudWorkspaceRouter = {
 			// Tags are personal, but the caller's other windows learn of the
 			// change only through the organization channel.
 			nudge(row.organizationId, "cloud_workspaces");
-			return {
-				...withClientStatus(ctx.client, toCloudWorkspaceListItem(row)),
-				tags: input.tags,
-			};
+			return { ...withClientStatus(ctx.client, row), tags: input.tags };
 		}),
 
 	/**

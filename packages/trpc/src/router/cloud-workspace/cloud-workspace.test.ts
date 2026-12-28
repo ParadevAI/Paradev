@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
+import { cloudWorkspaces } from "@superset/db/schema";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
+import { tableRow } from "../../../test/table-row";
 import * as analytics from "../../lib/analytics";
 import * as attachments from "../../lib/attachments";
 import * as plan from "../../lib/billing/plan";
@@ -28,6 +30,7 @@ import * as wake from "./wake";
 
 const WORKSPACE_ID = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
 const ROW = {
+	...tableRow(cloudWorkspaces, "null"),
 	id: WORKSPACE_ID,
 	organizationId: "org-1",
 	status: "awake",
@@ -516,7 +519,7 @@ describe("an address read that finds the box stopped", () => {
 				stopped: false,
 			});
 		} finally {
-			Object.assign(ROW, { sandboxExpiresAt: undefined });
+			Object.assign(ROW, { sandboxExpiresAt: null });
 		}
 		expect(endedBoots).toEqual([
 			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle", box: "box-1" }],
@@ -529,7 +532,7 @@ describe("an address read that finds the box stopped", () => {
 		try {
 			await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		} finally {
-			Object.assign(ROW, { sandboxExpiresAt: undefined });
+			Object.assign(ROW, { sandboxExpiresAt: null });
 		}
 		expect(endedBoots).toEqual([]);
 		expect(recordedAsleep).toEqual([]);
