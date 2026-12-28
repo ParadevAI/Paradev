@@ -91,6 +91,18 @@ describe("admitBurst", () => {
 		]);
 	});
 
+	test("a wait that ends past the budget once its jitter is added is refused, not slept", async () => {
+		const { take } = answers(15_000);
+		const refusal = await admitBurst(SCOPE, 8, {
+			waitMs: 15_000,
+			pastWait: "refuse",
+			take,
+			clock,
+		}).catch((error) => error);
+		expect(isBurstRefusal(refusal)).toBe(true);
+		expect(sleeps).toEqual([]);
+	});
+
 	test("a create that cannot fit waits out its budget, then goes ahead", async () => {
 		const { take } = answers(60_000);
 		await admitBurst(SCOPE, 8, {

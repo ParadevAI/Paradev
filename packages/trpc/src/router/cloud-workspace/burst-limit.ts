@@ -1,4 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
 import * as Sentry from "@sentry/core";
 import { TRPCError } from "@trpc/server";
 import { Redis } from "@upstash/redis";
@@ -93,33 +92,37 @@ type TakeVcpus = (
 	organizationId: string,
 	vcpus: number,
 	now: number,
-) => Promise<Taken | null>;
+) => Promise<Taken>;
 
 const redis =
 	env.KV_REST_API_URL && env.KV_REST_API_TOKEN
-		? new Redis({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN })
+		? new Redis({
+				url: env.KV_REST_API_URL,
+				token: env.KV_REST_API_TOKEN,
+				// A second send of the script would take the vCPUs twice.
+				retry: { retries: 0 },
+				signal: () => AbortSignal.timeout(REDIS_TIMEOUT_MS),
+			})
 		: null;
 
 const takeFromRedis: TakeVcpus | null = redis
 	? async (organizationId, vcpus, now) => {
-			const answer = await Promise.race([
-				redis.eval<(string | number)[], [number, number]>(
-					TAKE_VCPUS,
-					[`cloud-workspace:burst:${organizationId}`],
-					[
-						BURST_RATE.startVcpusPerMinute,
-						BURST_RATE.climbVcpusPerMinute,
-						BURST_RATE.maxVcpusPerMinute,
-						BURST_RATE.holdMs,
-						now,
-						vcpus,
-					],
-				),
-				delay(REDIS_TIMEOUT_MS, null, { ref: false }),
-			]);
-			return answer
-				? { fitsInMs: Number(answer[0]), vcpusPerMinute: Number(answer[1]) }
-				: null;
+			const [fitsInMs, vcpusPerMinute] = await redis.eval<
+				(string | number)[],
+				[number, number]
+			>(
+				TAKE_VCPUS,
+				[`cloud-workspace:burst:${organizationId}`],
+				[
+					BURST_RATE.startVcpusPerMinute,
+					BURST_RATE.climbVcpusPerMinute,
+					BURST_RATE.maxVcpusPerMinute,
+					BURST_RATE.holdMs,
+					now,
+					vcpus,
+				],
+			);
+			return { fitsInMs, vcpusPerMinute };
 		}
 	: null;
 
@@ -170,8 +173,9 @@ export async function admitBurst(
 				logControl("boot.paced", scope, { ms: waited, ...fields });
 			return;
 		}
-		if (waited + fitsInMs <= waitMs) {
-			await clock.sleep(fitsInMs + Math.random() * RETRY_JITTER_MS);
+		const sleepMs = fitsInMs + Math.random() * RETRY_JITTER_MS;
+		if (waited + sleepMs <= waitMs) {
+			await clock.sleep(sleepMs);
 			continue;
 		}
 		if (pastWait === "refuse") {
