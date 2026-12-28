@@ -12,11 +12,11 @@ import { systemClock } from "../../lib/sandbox";
 
 /**
  * The provider's limit for the whole team starts at 450 vCPUs a minute, climbs
- * 1,000 for each minute of load and stops at 5,000. One organization gets the
- * start and half of the climb, so the others keep the rest.
+ * 1,000 for each minute of load and stops at 5,000. One organization gets two
+ * thirds of the start and half of the climb, so the others keep the rest.
  */
 export const BURST_RATE = {
-	startVcpusPerMinute: 450,
+	startVcpusPerMinute: 300,
 	climbVcpusPerMinute: 500,
 	maxVcpusPerMinute: 2_500,
 	holdMs: 600_000,
