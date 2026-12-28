@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
+import type { ChatRuntimeOptions } from "../../index";
 import {
 	createChatCallerFactory,
 	createChatRouter,
@@ -24,12 +25,14 @@ async function failedChat({
 	crashed = false,
 	failStart = false,
 	wrongId = false,
+	onAppend,
 }: {
 	terminalId?: string;
 	saved?: boolean;
 	crashed?: boolean;
 	failStart?: boolean;
 	wrongId?: boolean;
+	onAppend?: ChatRuntimeOptions["onAppend"];
 } = {}) {
 	const agents: FakeHarness[] = [];
 	const failure: FakeHarnessScript["turns"][number] = [
@@ -44,6 +47,7 @@ async function failedChat({
 		{ kind: "session", session: { status: crashed ? "dead" : "idle" } },
 	];
 	const runtime = createTestRuntime({
+		onAppend,
 		harnesses: new Map([
 			[
 				FAKE_HARNESS,
@@ -242,6 +246,56 @@ test("a staged retry cannot take over a saved launch before acceptance", async (
 		expect(
 			runtime.sessions.findByLaunchTerminal(input.workspaceId, terminalId),
 		).toMatchObject({ sessionId: accepted });
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("concurrent retries start only one replacement for a saved conversation", async () => {
+	const { runtime, input, agents } = await failedChat({
+		saved: true,
+		crashed: true,
+	});
+	try {
+		const retry = () =>
+			runtime.commands.recoverTurn({
+				...input,
+				cwd: "/tmp/workspace",
+				commandId: randomUUID(),
+			});
+		const [accepted, duplicate] = await Promise.all([retry(), retry()]);
+		expect(agents).toHaveLength(2);
+		expect(accepted).toBeTruthy();
+		expect(duplicate).toBeNull();
+		expect(agents[1]?.prompted).toEqual([content]);
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("the replacement owns the launch as soon as its retry prompt is durable", async () => {
+	let openAtAppend: string[] | undefined;
+	const terminalId = "saved-launch";
+	const { runtime, input, caller } = await failedChat({
+		saved: true,
+		terminalId,
+		onAppend({ event }) {
+			if (
+				event.type !== "item" ||
+				event.item.kind !== "user_message" ||
+				event.item.clientId === "first"
+			)
+				return;
+			openAtAppend ??= runtime.sessions
+				.listByScope(input.workspaceId)
+				.filter((row) => !row.closedAt && row.launchTerminalId === terminalId)
+				.map((row) => row.sessionId);
+		},
+	});
+	try {
+		const next = await caller.recoverTurn(input);
+		expect(next).toBeTruthy();
+		if (next) expect(openAtAppend).toEqual([next]);
 	} finally {
 		await runtime.dispose();
 	}

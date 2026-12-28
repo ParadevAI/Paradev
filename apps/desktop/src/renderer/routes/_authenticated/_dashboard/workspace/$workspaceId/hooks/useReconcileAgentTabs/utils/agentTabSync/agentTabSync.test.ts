@@ -85,7 +85,12 @@ const fileTab: { panes: [CreatePaneInput<PaneViewerData>] } = {
 };
 
 describe("agentTabSync", () => {
-	it("follows a retry after the original falls outside the host listing", async () => {
+	it.each([
+		"closed",
+		"rejected",
+		"aborted",
+	] as const)("a retry outside the listing follows only a confirmed closure (%s)", async (result) => {
+		const controller = new AbortController();
 		const state = createAgentTabSync();
 		const stores = workspace();
 		const source = chat("old", {
@@ -103,14 +108,18 @@ describe("agentTabSync", () => {
 		await syncWithHost(state, {
 			stores,
 			workspaceId,
-			signal: live,
+			signal: controller.signal,
 			read: async () => ({ chats }),
 			readClosedChat: async (id) => {
 				read.push(id);
+				if (result === "rejected") throw new Error("offline");
+				if (result === "aborted") controller.abort();
 				return { ...source, live: false, closedAt: 10 };
 			},
 		});
-		expect(shownSessions(stores)).toEqual(["next"]);
+		expect(shownSessions(stores)).toEqual([
+			result === "closed" ? "next" : "old",
+		]);
 		expect(read).toEqual(["old"]);
 	});
 

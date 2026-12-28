@@ -132,8 +132,8 @@ export class ChatSessionStore {
 		markSessionClosed(this.db, sessionId, closedAt, byUser);
 	}
 
-	markOpen(sessionId: string, launchTerminalId?: string): void {
-		markSessionOpen(this.db, sessionId, launchTerminalId);
+	markOpen(sessionId: string): void {
+		markSessionOpen(this.db, sessionId);
 	}
 
 	list(): ChatSessionRow[] {

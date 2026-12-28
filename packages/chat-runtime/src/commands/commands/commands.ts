@@ -549,12 +549,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			);
 	};
 
-	const closeChat = async (
-		sessionId: string,
-		{ userClosed = false } = {},
-	): Promise<void> => {
+	const disposeClosedChat = async (sessionId: string): Promise<void> => {
 		const wasLive = options.live.get(sessionId) !== null;
-		options.sessions.markClosed(sessionId, { byUser: userClosed });
 		replays.delete(sessionId);
 		heldForRelaunch.delete(sessionId);
 		subagentItems.forget(sessionId);
@@ -566,6 +562,14 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		} finally {
 			if (wasLive) options.journal.announce(sessionId);
 		}
+	};
+
+	const closeChat = async (
+		sessionId: string,
+		{ userClosed = false } = {},
+	): Promise<void> => {
+		options.sessions.markClosed(sessionId, { byUser: userClosed });
+		await disposeClosedChat(sessionId);
 	};
 
 	const discardFailedStart = async (sessionId: string): Promise<void> => {
@@ -639,7 +643,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		return latest?.text ?? null;
 	};
 
-	const stagedRecoveries = new Set<string>();
+	const stagedRecoveries = new Map<string, string>();
 	const listSessions = (
 		input: ListSessionsCommandInput,
 	): ChatSessionListEntry[] => {
@@ -648,7 +652,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			? options.sessions.listByScope(parsed.scopeId)
 			: options.sessions.list();
 		const visible = stagedRecoveries.size
-			? rows.filter((row) => !stagedRecoveries.has(row.sessionId))
+			? rows.filter(
+					(row) => !row.closedAt || !stagedRecoveries.has(row.sessionId),
+				)
 			: rows;
 		return sessionsTitled(visible, parsed.query)
 			.slice(0, parsed.limit)
@@ -1028,7 +1034,12 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						!state.queuePaused
 					);
 				};
-				if (!source || !current()) return null;
+				if (
+					!source ||
+					!current() ||
+					[...stagedRecoveries.values()].includes(sessionId)
+				)
+					return null;
 				const replay = replaySession(sessionId);
 				if (
 					!replay.ok ||
@@ -1045,7 +1056,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						.some(
 							(row) =>
 								row.sessionId !== sessionId &&
-								!row.closedAt &&
+								(!row.closedAt || stagedRecoveries.has(row.sessionId)) &&
 								row.harness === harness &&
 								row.harnessSessionId === nativeId &&
 								running(row.sessionId),
@@ -1054,7 +1065,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				// A chat without a launch terminal occupies a desktop pane keyed by its own id.
 				const launchId = terminalId ?? row?.launchTerminalId ?? sessionId;
 				const replacementId = mintSessionId();
-				stagedRecoveries.add(replacementId);
+				stagedRecoveries.set(replacementId, sessionId);
 				try {
 					const created = commands.createSession({
 						sessionId: replacementId,
@@ -1095,10 +1106,14 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 							(nativeId && next.state.harnessSessionId !== nativeId)
 						)
 							return null;
-						next.prompt(content, commandId);
-						options.sessions.markOpen(replacementId, launchId);
+						next.prompt(content, commandId, {
+							handoff: {
+								sourceSessionId: sessionId,
+								launchTerminalId: launchId,
+							},
+						});
 						stagedRecoveries.delete(replacementId);
-						await closeChat(sessionId).catch(() => undefined);
+						await disposeClosedChat(sessionId).catch(() => undefined);
 						return replacementId;
 					} finally {
 						if (

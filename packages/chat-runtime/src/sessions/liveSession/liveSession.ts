@@ -32,7 +32,7 @@ import type {
 	HarnessAdapter,
 	HarnessStartOptions,
 } from "../../harness";
-import type { ChatJournal, StoppedTurn } from "../../journal";
+import type { ChatJournal, SessionHandoff, StoppedTurn } from "../../journal";
 
 export type LiveSessionOptions = {
 	sessionId: string;
@@ -399,6 +399,7 @@ export class LiveSession {
 		clientId: string,
 		options: {
 			steerTurnId?: string;
+			handoff?: SessionHandoff;
 			softSteer?: boolean;
 			snapshotWorktree?: boolean;
 		} = {},
@@ -471,7 +472,7 @@ export class LiveSession {
 			}
 			return { itemId, queued: true };
 		}
-		this.appendDurable({ type: "item", item, turnId });
+		this.appendDurable({ type: "item", item, turnId }, options.handoff);
 		this.deliver({ item, content: sent, turnId, seq, snapshotWorktree });
 		return { itemId, queued: false };
 	}
@@ -1407,7 +1408,7 @@ export class LiveSession {
 		this.appendDurable({ type: "session", session: this.sessionState });
 	}
 
-	private appendDurable(event: DurableEvent): void {
+	private appendDurable(event: DurableEvent, handoff?: SessionHandoff): void {
 		const startedAtMs =
 			event.type === "item"
 				? event.item.startedAtMs
@@ -1416,7 +1417,11 @@ export class LiveSession {
 					: 0;
 		this.latestStartMs = Math.max(this.latestStartMs, startedAtMs);
 		this.options.publish(
-			this.options.journal.appendEnvelope(this.options.sessionId, event),
+			this.options.journal.appendEnvelope(
+				this.options.sessionId,
+				event,
+				handoff,
+			),
 		);
 	}
 
