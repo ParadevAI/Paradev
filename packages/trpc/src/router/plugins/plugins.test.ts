@@ -47,6 +47,7 @@ const inReach = (values: unknown[], organizationId: string | undefined) => {
 let installs: InstallRow[] = [];
 let live: ConnectionRow[] = [];
 let publishedIn: string | null = null;
+let role: string | null = "member";
 let forgotten: string[] = [];
 let installRecordCalls: unknown[][] = [];
 
@@ -74,7 +75,7 @@ stub(db, {
 				return this;
 			},
 			where: (condition: SQL) => {
-				if (table === members) return rows([{ role: "member" }]);
+				if (table === members) return rows(role ? [{ role }] : []);
 				if (table === connections) {
 					const values = bound(condition);
 					const connectors = values.filter(
@@ -98,6 +99,11 @@ stub(db, {
 					);
 				}
 				if (table === organizationPlugins && publishedIn) {
+					const { sql, params } = dialect.sqlToQuery(condition);
+					const isReadable =
+						!sql.includes("false") &&
+						params.includes(installs[0]?.organizationPluginId);
+					if (!isReadable) return rows([]);
 					return rows([
 						{
 							manifest: installs[0]?.manifest,
@@ -206,6 +212,7 @@ beforeEach(() => {
 	installs = [];
 	live = [];
 	publishedIn = null;
+	role = "member";
 	forgotten = [];
 });
 
@@ -431,6 +438,11 @@ describe("plugins.connections.list for one plugin", () => {
 		test("lists the caller's accounts there, which are the ones it can use", async () => {
 			const listed = await caller.plugins.connections.list(input);
 			expect(listed.map((row) => row.id)).toEqual(["conn-there"]);
+		});
+
+		test("lists nothing to someone who left that organization", async () => {
+			role = null;
+			expect(await caller.plugins.connections.list(input)).toEqual([]);
 		});
 
 		test("lists nothing to a cloud workspace, which stays in its own organization", async () => {
