@@ -486,6 +486,16 @@
 			"category": "design",
 			"source": "./plugins/webflow",
 			"version": "1.0.0"
+		},
+		{
+			"name": "attio",
+			"description": "Work with your Attio CRM: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/attio",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

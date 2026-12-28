@@ -41,6 +41,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "miro" } },
 		],
 		[
+			"https://app.attio.com/acme/company/3f1c2b7e-0000-4000-8000-000000000000/overview",
+			{ icon: { kind: "plugin", name: "attio" } },
+		],
+		[
 			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],
