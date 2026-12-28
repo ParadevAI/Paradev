@@ -32,7 +32,7 @@ import {
 	verifyAgentSessionTicket,
 	verifyPageConnectTicket,
 } from "@superset/shared/usercontent";
-import { verifyJWT } from "@superset/shared/verify-jwt";
+import { verifyJWT, workerAccessAllowed } from "@superset/shared/verify-jwt";
 import { parseVersionedWorkspaceAccess } from "@superset/shared/workspace-access";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -306,7 +306,12 @@ app.get("/v2/page/:pageId/storage/socket", async (c) => {
 	const ticket = c.req.query("ticket");
 	if (!ticket) return acceptAndClose(4401, "Unauthorized");
 	const claims = await verifyPageConnectTicket(c.env.NUDGE_SECRET, ticket);
-	if (!claims || claims.pageId !== pageId || !claims.userId) {
+	if (
+		!claims ||
+		claims.pageId !== pageId ||
+		!claims.userId ||
+		!(await workerAccessAllowed(c.env.NEXT_PUBLIC_API_URL, "Realtime", ticket))
+	) {
 		return acceptAndClose(4401, "Unauthorized");
 	}
 
@@ -562,7 +567,12 @@ app.get(`${CHATS_REALTIME_PATH}/:channel`, async (c) => {
 	const grant = ticket
 		? await verifyChatsRealtimeTicket(c.env.NUDGE_SECRET, ticket)
 		: null;
-	if (!grant) return c.json({ error: "Unauthorized" }, 401);
+	if (
+		!grant ||
+		!ticket ||
+		!(await workerAccessAllowed(c.env.NEXT_PUBLIC_API_URL, "Realtime", ticket))
+	)
+		return c.json({ error: "Unauthorized" }, 401);
 	if (!grant.channels.includes(channel)) {
 		return c.json({ error: "Forbidden" }, 403);
 	}
@@ -678,6 +688,11 @@ async function agentSessionTicket(
 	);
 	if (!claims || claims.sessionId !== c.req.param("sessionId")) return null;
 	if (!ticketAllows(claims.scope, access)) return null;
+	if (
+		claims.userId &&
+		!(await workerAccessAllowed(c.env.NEXT_PUBLIC_API_URL, "Realtime", token))
+	)
+		return null;
 	return claims;
 }
 

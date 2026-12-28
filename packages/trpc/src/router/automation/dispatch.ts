@@ -609,7 +609,7 @@ async function pullRequestToCheckOut(
 		: null;
 }
 
-async function createWorkspaceOnHost(args: {
+export async function createWorkspaceOnHost(args: {
 	relayUrl: string;
 	hostId: string;
 	jwt: string;
@@ -703,14 +703,13 @@ async function createWorkspaceOnHost(args: {
 			const result = await create({ pr: args.pullRequest });
 			return { workspaceId: result.workspace.id };
 		} catch (err) {
-			// Fall back only when the host itself answered and refused, which
-			// is what a missing or expired `gh auth login` looks like. A
-			// timeout or transport failure is not a RelayDispatchError and
-			// leaves the workspace's existence unknown: branching fresh there
-			// would orphan a PR workspace the host may have finished creating
-			// and run the automation against the wrong target. Rethrow, so the
-			// retry meets the host's own per-PR dedupe instead.
-			if (!(err instanceof RelayDispatchError)) throw err;
+			// Branching on a transport failure could orphan a PR workspace the
+			// host finished creating. Let the retry use the host's per-PR dedupe.
+			if (
+				!(err instanceof RelayDispatchError) ||
+				!err.isFromHost("workspaces.create")
+			)
+				throw err;
 			// Resolving a PR shells out to `gh`, which runs on the user's own
 			// `gh auth login` and may be missing or expired on this host. A PR
 			// we cannot check out must not turn a run that would otherwise have
