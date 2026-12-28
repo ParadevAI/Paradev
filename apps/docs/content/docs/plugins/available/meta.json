@@ -14,6 +14,7 @@
 		"prisma",
 		"clickhouse",
 		"tavily",
+		"serpapi",
 		"resend",
 		"sazabi",
 		"inngest",

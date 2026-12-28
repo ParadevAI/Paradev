@@ -96,6 +96,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "huggingface" } },
 		],
 		[
+			"https://serpapi.com/google-search-api",
+			{ icon: { kind: "plugin", name: "serpapi" } },
+		],
+		[
 			"https://example.com/files/Side%20Letter.pdf",
 			{
 				icon: { kind: "file", fileName: "Side Letter.pdf" },
