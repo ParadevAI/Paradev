@@ -364,7 +364,10 @@ describe("a drive-layout wake", () => {
 		) =>
 			realAdmitBurst(scope, vcpus, {
 				...options,
-				take: async () => (overBurst ? 60_000 : 0),
+				take: async () => ({
+					fitsInMs: overBurst ? 60_000 : 0,
+					vcpusPerMinute: 450,
+				}),
 			}),
 	});
 	let moveWhere = { sql: "", params: [] as unknown[] };

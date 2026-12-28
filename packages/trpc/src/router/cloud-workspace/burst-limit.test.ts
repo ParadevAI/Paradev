@@ -38,7 +38,7 @@ describe("admitBurst", () => {
 			asked,
 			take: async (organizationId: string, vcpus: number) => {
 				asked.push([organizationId, vcpus]);
-				return fitsInMs.shift() ?? 0;
+				return { fitsInMs: fitsInMs.shift() ?? 0, vcpusPerMinute: 950 };
 			},
 		};
 	};
@@ -82,7 +82,11 @@ describe("admitBurst", () => {
 		expect(events).toEqual([
 			[
 				"boot.refused",
-				expect.objectContaining({ refusal: "burstLimit", "box.vcpus": 8 }),
+				expect.objectContaining({
+					refusal: "burstLimit",
+					"box.vcpus": 8,
+					"pace.vcpus_per_minute": 950,
+				}),
 			],
 		]);
 	});

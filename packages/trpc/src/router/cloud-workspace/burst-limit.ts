@@ -12,11 +12,16 @@ import {
 import { systemClock } from "../../lib/sandbox";
 
 /**
- * The provider lets the whole team allocate 450 vCPUs a minute from idle and
- * more under load. One organization gets the idle rate, so the others keep
- * what the load adds.
+ * The provider's limit for the whole team starts at 450 vCPUs a minute, climbs
+ * 1,000 for each minute of load and stops at 5,000. One organization gets the
+ * start and half of the climb, so the others keep the rest.
  */
-export const BURST_VCPUS_PER_MINUTE = 450;
+export const BURST_RATE = {
+	startVcpusPerMinute: 450,
+	climbVcpusPerMinute: 500,
+	maxVcpusPerMinute: 2_500,
+	holdMs: 600_000,
+} as const;
 const REDIS_TIMEOUT_MS = 2_000;
 const RETRY_JITTER_MS = 250;
 const BURST_LIMIT_KEY = "serverError.cloudWorkspace.tooManyStartsAtOnce";
@@ -25,30 +30,70 @@ const BURST_LIMIT_KEY = "serverError.cloudWorkspace.tooManyStartsAtOnce";
 export const WAKE_BURST = { waitMs: 15_000, pastWait: "refuse" } as const;
 export const CREATE_BURST = { waitMs: 30_000, pastWait: "proceed" } as const;
 
-/** Answers 0 and takes the vCPUs, or the milliseconds until they fit and takes none. */
+/**
+ * Answers the wait and the rate. A wait of 0 takes the vCPUs; a longer wait
+ * takes none. The rate climbs for the time the bucket is under a tenth of it,
+ * which only use at the full rate can cause. "spare" is the bucket the start
+ * rate would have: while it runs dry, the higher rate is in use and stays.
+ */
 const TAKE_VCPUS = `
-local capacity = tonumber(ARGV[1])
-local now = tonumber(ARGV[2])
-local cost = math.min(tonumber(ARGV[3]), capacity)
-local bucket = redis.call("HMGET", KEYS[1], "vcpus", "at")
-local vcpus = capacity
+local start = tonumber(ARGV[1])
+local climb = tonumber(ARGV[2])
+local max = tonumber(ARGV[3])
+local hold = tonumber(ARGV[4])
+local now = tonumber(ARGV[5])
+local rate, vcpus, spare, at, neededAt = start, start, start, now, 0
+local bucket =
+	redis.call("HMGET", KEYS[1], "vcpus", "at", "rate", "neededAt", "spare")
 if bucket[1] then
-	local refilled = math.max(0, now - tonumber(bucket[2])) * capacity / 60000
-	vcpus = math.min(capacity, tonumber(bucket[1]) + refilled)
+	local level = tonumber(bucket[1])
+	local last = tonumber(bucket[2])
+	local before = tonumber(bucket[3])
+	neededAt = tonumber(bucket[4])
+	at = math.max(now, last)
+	local elapsed = at - last
+	local untilNotLow = math.max(0, before / 10 - level) * 60000 / before
+	local low = math.min(elapsed, untilNotLow)
+	if low > 0 then
+		neededAt = last + low
+	end
+	rate = math.min(max, before + climb * low / 60000)
+	local refill = low * (before + rate) / 2 + (elapsed - low) * rate
+	if at - neededAt >= hold then
+		rate = start
+	end
+	vcpus = math.min(rate, level + refill / 60000)
+	spare = math.min(start, tonumber(bucket[5]) + elapsed * start / 60000)
 end
+local cost = math.min(tonumber(ARGV[6]), rate)
+local wait = 0
 if vcpus < cost then
-	return math.ceil((cost - vcpus) * 60000 / capacity)
+	wait = math.ceil((cost - vcpus) * 60000 / rate)
+else
+	if spare < cost then
+		neededAt = at
+	end
+	vcpus = vcpus - cost
+	spare = math.max(0, spare - cost)
 end
-redis.call("HSET", KEYS[1], "vcpus", tostring(vcpus - cost), "at", ARGV[2])
-redis.call("PEXPIRE", KEYS[1], 60000)
-return 0
+redis.call(
+	"HSET", KEYS[1],
+	"vcpus", tostring(vcpus),
+	"at", string.format("%.0f", at),
+	"rate", tostring(rate),
+	"neededAt", string.format("%.0f", neededAt),
+	"spare", tostring(spare)
+)
+redis.call("PEXPIRE", KEYS[1], hold + 60000)
+return { wait, math.floor(rate) }
 `;
 
+type Taken = { fitsInMs: number; vcpusPerMinute: number };
 type TakeVcpus = (
 	organizationId: string,
 	vcpus: number,
 	now: number,
-) => Promise<number>;
+) => Promise<Taken | null>;
 
 const redis =
 	env.KV_REST_API_URL && env.KV_REST_API_TOKEN
@@ -56,17 +101,26 @@ const redis =
 		: null;
 
 const takeFromRedis: TakeVcpus | null = redis
-	? async (organizationId, vcpus, now) =>
-			Number(
-				await Promise.race([
-					redis.eval(
-						TAKE_VCPUS,
-						[`cloud-workspace:burst:${organizationId}`],
-						[BURST_VCPUS_PER_MINUTE, now, vcpus],
-					),
-					delay(REDIS_TIMEOUT_MS, 0, { ref: false }),
-				]),
-			)
+	? async (organizationId, vcpus, now) => {
+			const answer = await Promise.race([
+				redis.eval<(string | number)[], [number, number]>(
+					TAKE_VCPUS,
+					[`cloud-workspace:burst:${organizationId}`],
+					[
+						BURST_RATE.startVcpusPerMinute,
+						BURST_RATE.climbVcpusPerMinute,
+						BURST_RATE.maxVcpusPerMinute,
+						BURST_RATE.holdMs,
+						now,
+						vcpus,
+					],
+				),
+				delay(REDIS_TIMEOUT_MS, null, { ref: false }),
+			]);
+			return answer
+				? { fitsInMs: Number(answer[0]), vcpusPerMinute: Number(answer[1]) }
+				: null;
+		}
 	: null;
 
 export function isBurstRefusal(error: unknown): boolean {
@@ -99,17 +153,21 @@ export async function admitBurst(
 	if (!take) return;
 	const startedAt = clock.now();
 	for (;;) {
-		const fitsInMs = await take(scope.organizationId, vcpus, clock.now()).catch(
+		const taken = await take(scope.organizationId, vcpus, clock.now()).catch(
 			(error) => {
 				Sentry.captureException(error, { tags: controlTags(scope) });
-				return 0;
+				return null;
 			},
 		);
+		const fitsInMs = taken?.fitsInMs ?? 0;
 		const waited = clock.now() - startedAt;
+		const fields = {
+			"box.vcpus": vcpus,
+			...(taken ? { "pace.vcpus_per_minute": taken.vcpusPerMinute } : {}),
+		};
 		if (!(fitsInMs > 0)) {
-			if (waited > 0) {
-				logControl("boot.paced", scope, { ms: waited, "box.vcpus": vcpus });
-			}
+			if (waited > 0)
+				logControl("boot.paced", scope, { ms: waited, ...fields });
 			return;
 		}
 		if (waited + fitsInMs <= waitMs) {
@@ -120,7 +178,7 @@ export async function admitBurst(
 			logControl(
 				"boot.refused",
 				scope,
-				{ refusal: "burstLimit", ms: waited, "box.vcpus": vcpus },
+				{ refusal: "burstLimit", ms: waited, ...fields },
 				"warn",
 			);
 			throw userError({
@@ -134,7 +192,7 @@ export async function admitBurst(
 		logControl(
 			"boot.paced",
 			scope,
-			{ ms: waitMs, "box.vcpus": vcpus, "pace.overrun": true },
+			{ ms: waitMs, ...fields, "pace.overrun": true },
 			"warn",
 		);
 		return;
