@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
@@ -41,7 +42,7 @@ import {
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
-import { recordSandboxAwake } from "./sandbox-expiry";
+import { markAwake } from "./sandbox-expiry";
 import {
 	recordBootEnd,
 	recordBootTrace,
@@ -111,10 +112,6 @@ export async function wakeCloudWorkspace(
 	}
 }
 
-/**
- * A box another wake is making for this row: its boot is open and has no session yet.
- * A wake waits for that box instead of making its own boot and billing lock.
- */
 export function wakeFailureFields(
 	error: unknown,
 ): Record<string, string | number> {
@@ -132,6 +129,10 @@ export function wakeFailureFields(
 	};
 }
 
+/**
+ * A box another wake is making for this row: its boot is open and has no session yet.
+ * A wake waits for that box instead of making its own boot and billing lock.
+ */
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
 ): Promise<CloudWorkspaceRow> {
@@ -145,7 +146,7 @@ async function joinBootUnderWay(
 		.select()
 		.from(cloudWorkspaces)
 		.where(eq(cloudWorkspaces.id, row.id));
-	if (current?.status !== "awake" && current?.status !== "asleep") {
+	if (!current || !isLiveCloudWorkspaceStatus(current.status)) {
 		throw new CloudWorkspaceNotStartedError();
 	}
 	return current;
@@ -155,26 +156,6 @@ const BOOT_UNDER_WAY_POLL_MS = 500;
 /** Deleting a box drops its session from Vercel's API; the admin cost mirror reads sessions every 10 minutes. */
 const COST_MIRROR_READ_MS = 20 * 60 * 1000;
 const WINNER_RECORD_MARGIN_MS = 15_000;
-
-async function otherWakeUnderWay(
-	cloudWorkspaceId: string,
-	ownBootId: string | null,
-): Promise<boolean> {
-	const [boot] = await db
-		.select({ id: cloudWorkspaceBoots.id })
-		.from(cloudWorkspaceBoots)
-		.where(
-			and(
-				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-				isNull(cloudWorkspaceBoots.vercelSessionId),
-				ownBootId ? ne(cloudWorkspaceBoots.id, ownBootId) : undefined,
-				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
-			),
-		)
-		.limit(1);
-	return Boolean(boot);
-}
 
 /** A session the row held before this wake can be a crashed box's, so only a newer one counts. */
 async function awaitOtherWake(
@@ -205,13 +186,16 @@ async function awaitOtherWake(
 				agentCredentialsChanged: false,
 			};
 		}
-		if (current?.status !== "asleep" && current?.status !== "awake") break;
+		if (!current || !isLiveCloudWorkspaceStatus(current.status)) break;
 		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
 	}
 	return null;
 }
 
-async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
+async function bootUnderWay(
+	cloudWorkspaceId: string,
+	except: string | null = null,
+): Promise<boolean> {
 	const [boot] = await db
 		.select({ id: cloudWorkspaceBoots.id })
 		.from(cloudWorkspaceBoots)
@@ -220,6 +204,7 @@ async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
 				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
 				isNull(cloudWorkspaceBoots.stoppedAt),
 				isNull(cloudWorkspaceBoots.vercelSessionId),
+				except ? ne(cloudWorkspaceBoots.id, except) : undefined,
 				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
 			),
 		)
@@ -324,6 +309,13 @@ async function wake(
 		}
 		return { ...box, booted: true, rebooted: true };
 	};
+	const logFailed = (error: unknown) =>
+		logControl(
+			"wake.failed",
+			scope,
+			{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
+			"error",
+		);
 	const race: { error?: unknown } = {};
 	const woken = await wakeOrReplace().catch(async (error) => {
 		if (bootId) {
@@ -335,21 +327,11 @@ async function wake(
 				.catch(() => {});
 		}
 		const refused = isCloudUsageRefusal(error);
-		if (
-			!refused &&
-			(await otherWakeUnderWay(row.id, bootId).catch(() => false))
-		) {
+		if (!refused && (await bootUnderWay(row.id, bootId).catch(() => false))) {
 			race.error = error;
 			return null;
 		}
-		if (!refused) {
-			logControl(
-				"wake.failed",
-				scope,
-				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
-				"error",
-			);
-		}
+		if (!refused) logFailed(error);
 		throw error;
 	});
 	if ("error" in race) {
@@ -358,17 +340,13 @@ async function wake(
 			sessionAtStart,
 			wakeStartedAt + WAKE_READY_DEADLINE_MS + WINNER_RECORD_MARGIN_MS,
 		);
-		const ms = systemClock.now() - wakeStartedAt;
 		if (other) {
-			logControl("wake.superseded", scope, { ms });
+			logControl("wake.superseded", scope, {
+				ms: systemClock.now() - wakeStartedAt,
+			});
 			return other;
 		}
-		logControl(
-			"wake.failed",
-			scope,
-			{ ms, ...wakeFailureFields(race.error) },
-			"error",
-		);
+		logFailed(race.error);
 		throw race.error;
 	}
 	if (!woken) return null;
@@ -400,14 +378,16 @@ async function wake(
 		span,
 		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
 	);
-	if (
+	const recorded =
 		expiresAt &&
-		!(await recordSandboxAwake(
-			row.id,
-			{ expiresAt, sessionId },
-			providerSandboxId,
-		))
-	) {
+		(await markAwake(row.id, { expiresAt, sessionId }, providerSandboxId).catch(
+			(error) => {
+				logFailed(error);
+				Sentry.captureException(error, { tags: controlTags(scope) });
+				throw error;
+			},
+		));
+	if (recorded === "moved") {
 		// The row moved off this box while the wake ran, so it is no longer the workspace.
 		await stopSandbox(providerSandboxId).catch((error) =>
 			Sentry.captureException(error, { tags: controlTags(scope) }),
@@ -456,10 +436,9 @@ export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
-	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
-		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
-	);
-	if (!box?.running) return wakeCloudWorkspace(row, { caller });
+	const box = await describeSandbox(row.providerSandboxId);
+	if (box?.session.state !== "running")
+		return wakeCloudWorkspace(row, { caller });
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, { waitForSnapshot: false }),

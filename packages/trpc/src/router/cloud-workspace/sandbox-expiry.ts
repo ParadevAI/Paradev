@@ -7,10 +7,7 @@ import { nudge } from "../../lib/realtime";
 import {
 	type ActiveWorkspaceSandbox,
 	describeSandbox,
-	idleStopAt,
 	listActiveWorkspaceSandboxes,
-	SandboxUnavailableError,
-	stopIdleSandbox,
 } from "../../lib/sandbox";
 import { publishCloudWorkspaceJob } from "./jobs";
 import { queueSettleWorkspace, reconcileCloudWorkspaceUsage } from "./meter";
@@ -21,10 +18,11 @@ import {
 	recordStopSeen,
 	reportSleepWriteFailure,
 } from "./sandbox-sleep";
+import { transitionCloudWorkspace } from "./transition";
 
-const WATCH_AFTER_IDLE_STOP_MS = 5_000;
-// Past this a session still starting is left to the reconcile.
-const MAX_STARTING_WAIT_MS = 2 * 60 * 1000;
+const WATCH_AFTER_EXPIRY_MS = 5_000;
+// Past this a session still starting or running is left to the reconcile.
+const MAX_CONFIRM_WAIT_MS = 2 * 60 * 1000;
 // The meter adopts only boxes this listing returns: keep it at least its ADOPT_LOOKBACK_MS.
 const LISTING_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 
@@ -37,59 +35,53 @@ export interface WatchSandboxExpiryInput {
  * the expiry watch; an extension only moves the expiry, and the watch follows
  * it. A report for a session already recorded asleep is stale: Vercel never
  * resumes a session, it starts a new one. With `box`, it records only while
- * the row names that box, and returns false when the row names another.
+ * the row names that box. A failed write is reported and left to the reconcile.
  */
 export async function recordSandboxAwake(
 	cloudWorkspaceId: string,
 	session: { expiresAt: Date; sessionId: string | null },
 	box?: string,
-): Promise<boolean> {
-	return markAwake(cloudWorkspaceId, session, box).catch((error) => {
-		reportSleepWriteFailure(cloudWorkspaceId, error);
-		return true;
-	});
+): Promise<void> {
+	await markAwake(cloudWorkspaceId, session, box).catch((error) =>
+		reportSleepWriteFailure(cloudWorkspaceId, error),
+	);
 }
 
-async function markAwake(
+/** `recordSandboxAwake` that throws when the write fails. */
+export async function markAwake(
 	cloudWorkspaceId: string,
 	{ expiresAt, sessionId }: { expiresAt: Date; sessionId: string | null },
 	box?: string,
-): Promise<boolean> {
-	const namesBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
+): Promise<"recorded" | "moved"> {
 	const newSession = sql`${cloudWorkspaces.sandboxSessionId} is distinct from ${sessionId}`;
-	const [woke] = await db
-		.update(cloudWorkspaces)
-		.set({
-			status: "awake",
+	const woke = await transitionCloudWorkspace({
+		id: cloudWorkspaceId,
+		from: ["asleep", "awake"],
+		to: "awake",
+		box,
+		set: {
 			sandboxExpiresAt: expiresAt,
 			sandboxSessionId: sessionId,
 			...keepUpdatedAt,
-		})
-		.where(
+		},
+		where: or(
+			newSession,
 			and(
-				eq(cloudWorkspaces.id, cloudWorkspaceId),
-				namesBox,
+				eq(cloudWorkspaces.status, "awake"),
 				or(
-					and(eq(cloudWorkspaces.status, "asleep"), newSession),
-					and(
-						eq(cloudWorkspaces.status, "awake"),
-						or(
-							newSession,
-							isNull(cloudWorkspaces.sandboxExpiresAt),
-							lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
-						),
-					),
+					isNull(cloudWorkspaces.sandboxExpiresAt),
+					lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
 				),
 			),
-		)
-		.returning({ organizationId: cloudWorkspaces.organizationId });
+		),
+	});
 	if (!woke) {
 		if (box) {
 			const [named] = await db
 				.select({ box: cloudWorkspaces.providerSandboxId })
 				.from(cloudWorkspaces)
 				.where(eq(cloudWorkspaces.id, cloudWorkspaceId));
-			if (named && named.box !== box) return false;
+			if (named && named.box !== box) return "moved";
 		}
 		await db
 			.update(cloudWorkspaces)
@@ -97,7 +89,7 @@ async function markAwake(
 			.where(
 				and(
 					eq(cloudWorkspaces.id, cloudWorkspaceId),
-					namesBox,
+					box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined,
 					eq(cloudWorkspaces.status, "awake"),
 					sessionId === null
 						? undefined
@@ -105,7 +97,7 @@ async function markAwake(
 					lt(cloudWorkspaces.sandboxExpiresAt, expiresAt),
 				),
 			);
-		return true;
+		return "recorded";
 	}
 	nudge(woke.organizationId, "cloud_workspaces");
 	logControl("workspace.awake", {
@@ -113,26 +105,24 @@ async function markAwake(
 		organizationId: woke.organizationId,
 	});
 	await queueWatch(cloudWorkspaceId, expiresAt);
-	return true;
+	return "recorded";
 }
 
-function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
+export function queueWatch(
+	cloudWorkspaceId: string,
+	expiresAt: Date,
+): Promise<void> {
 	return publishWatch(
 		cloudWorkspaceId,
-		idleStopAt(expiresAt).getTime() - Date.now() + WATCH_AFTER_IDLE_STOP_MS,
+		expiresAt.getTime() - Date.now() + WATCH_AFTER_EXPIRY_MS,
 		`${cloudWorkspaceId}-${expiresAt.getTime()}`,
 	);
 }
 
-/**
- * The asleep record of an idle stop loses to a wake that replaced the box, and
- * that wake can fail before it records: one more watch then finds the box,
- * and watches again while its session is still starting.
- */
 function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
 	return publishWatch(
 		cloudWorkspaceId,
-		WATCH_AFTER_IDLE_STOP_MS,
+		WATCH_AFTER_EXPIRY_MS,
 		`${cloudWorkspaceId}-confirm-${Date.now()}`,
 	);
 }
@@ -157,10 +147,9 @@ function publishWatch(
 }
 
 /**
- * Runs just after a box's idle stop, a little before Vercel's timeout. An
- * extension since then moved it, so the watch follows it; a box still running
- * past it is checkpointed and stopped here; a provider read confirms the stop
- * before clients and the meter are told.
+ * Runs just after a box's recorded expiry. An extension since then moved the
+ * expiry, so the watch follows it; otherwise one provider read confirms the
+ * stop before clients and the meter are told.
  */
 export async function watchSandboxExpiry({
 	cloudWorkspaceId,
@@ -175,52 +164,33 @@ export async function watchSandboxExpiry({
 		},
 	});
 	if (!row?.sandboxExpiresAt) return "skipped";
-	if (idleStopAt(row.sandboxExpiresAt).getTime() > Date.now()) {
+	if (row.sandboxExpiresAt.getTime() > Date.now()) {
 		await queueWatch(cloudWorkspaceId, row.sandboxExpiresAt);
 		return "rewatched";
 	}
-	const scope = { cloudWorkspaceId, organizationId: row.organizationId };
-	const read = () =>
-		describeSandbox(row.providerSandboxId).catch((error) => {
-			if (error instanceof SandboxUnavailableError) return null;
-			throw error;
+	const session = (await describeSandbox(row.providerSandboxId))?.session;
+	if (session?.endsAt && session.endsAt.getTime() > Date.now()) {
+		await recordSandboxAwake(cloudWorkspaceId, {
+			expiresAt: session.endsAt,
+			sessionId: session.id,
 		});
-	let live = await read();
-	if (live?.expiresAt && idleStopAt(live.expiresAt).getTime() <= Date.now()) {
-		const stopped = await stopIdleSandbox(row.providerSandboxId);
-		if (stopped) {
-			await recordBoxStopped(
-				scope,
-				{ ...stopped, reason: "idle", box: row.providerSandboxId },
-				{ sent: true },
-			);
-			await queueSettleWorkspace(cloudWorkspaceId);
-			await queueConfirmWatch(cloudWorkspaceId);
-			return "asleep";
-		}
-		live = await read();
-	}
-	if (live?.expiresAt && idleStopAt(live.expiresAt).getTime() > Date.now()) {
-		const session = { expiresAt: live.expiresAt, sessionId: live.sessionId };
-		await recordSandboxAwake(cloudWorkspaceId, session);
-		await queueWatch(cloudWorkspaceId, live.expiresAt);
+		await queueWatch(cloudWorkspaceId, session.endsAt);
 		return "rewatched";
 	}
-	if (live?.starting) {
-		const waited = Date.now() - row.sandboxExpiresAt.getTime();
-		if (waited > MAX_STARTING_WAIT_MS) return "skipped";
+	if (session?.state === "starting" || session?.state === "running") {
+		const expiredAt = session.endsAt ?? row.sandboxExpiresAt;
+		const waited = Date.now() - expiredAt.getTime();
+		if (waited > MAX_CONFIRM_WAIT_MS) return "skipped";
 		await queueConfirmWatch(cloudWorkspaceId);
 		return "rewatched";
 	}
-	if (live?.running) {
-		throw new Error(
-			`${row.providerSandboxId} is still running past its idle stop`,
-		);
-	}
-	const sessionId = live?.sessionId ?? row.sandboxSessionId;
+	const sessionId = session?.id ?? row.sandboxSessionId;
 	const box = row.providerSandboxId;
-	if (live) {
-		await recordBoxStopped(scope, { sessionId, reason: "idle", box });
+	if (session) {
+		await recordBoxStopped(
+			{ cloudWorkspaceId, organizationId: row.organizationId },
+			{ sessionId, reason: "idle", box },
+		);
 	} else {
 		await recordSandboxAsleep(cloudWorkspaceId, { sessionId, box });
 	}
@@ -260,7 +230,7 @@ export async function syncSandboxExpiries(
 		if (expiresAt && expiresAt.getTime() > now) {
 			await recordSandboxAwake(row.id, { expiresAt, sessionId });
 			await queueWatch(row.id, expiresAt);
-		} else if (sessionId && !starting) {
+		} else if (!expiresAt && sessionId && !starting) {
 			await recordStopSeen(row, { sessionId });
 		}
 	}
