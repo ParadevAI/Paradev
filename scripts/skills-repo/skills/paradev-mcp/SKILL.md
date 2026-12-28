@@ -78,6 +78,9 @@ For a ready workspace, call `agents_create` with `workspaceId`, `agent` and `pro
   `kind` and `sessionId`. Report the `error` for any failed launch.
 - **Cloud.** Pass at most one agent. The response contains the workspace record. Once it is
   `awake`, use its `id` as `workspaceId` with `sessions_list` or `terminals_list` to find the run.
+  Checkout can still be in progress. If the run is missing, check both lists again every few
+  seconds for up to a minute. If it still hasn't appeared, report that you couldn't find it.
+  Don't launch a duplicate.
 
 Include `workspaceId` on each follow-up call. For a chat, pass the chat ID as `sessionId` to
 `agents_wait` and `sessions_read`. For a terminal, pass the terminal ID as `terminalId` to
