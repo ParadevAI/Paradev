@@ -15,6 +15,9 @@ stub(await import("../../lib/sandbox/reapply-rules"), {
 	queueRulesReapply: async ({ userId }: { userId: string }) =>
 		reapplied.push(userId),
 });
+stub(await import("../../lib/admin-access/staff-members"), {
+	isStaffMember: async (id: string) => id === staff,
+});
 const pg = new PGlite();
 const local = drizzle({ client: pg, casing: "snake_case" });
 stub(dbWs, { transaction: local.transaction.bind(local) });

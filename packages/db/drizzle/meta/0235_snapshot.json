@@ -1,5 +1,5 @@
 {
-  "id": "f812c251-1fc9-40c6-9076-16c3155b3799",
+  "id": "19fe8d64-3c3b-4ee3-9eb3-ddd99c2bdd76",
   "prevId": "4070f0a8-99ba-4d68-8671-406ba74b75af",
   "version": "7",
   "dialect": "postgresql",
@@ -85,6 +85,38 @@
           "value": "\"actors\".\"id\" = coalesce(\"actors\".\"user_id\", \"actors\".\"agent_id\")"
         }
       },
+      "isRLSEnabled": false
+    },
+    "admin.staff_members": {
+      "name": "staff_members",
+      "schema": "admin",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "added_by_user_id": {
+          "name": "added_by_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.agent_memories": {
@@ -3231,38 +3263,6 @@
           ]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "auth.staff_members": {
-      "name": "staff_members",
-      "schema": "auth",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "added_by_user_id": {
-          "name": "added_by_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -23077,6 +23077,7 @@
     }
   },
   "schemas": {
+    "admin": "admin",
     "auth": "auth",
     "authz": "authz",
     "chats": "chats",
