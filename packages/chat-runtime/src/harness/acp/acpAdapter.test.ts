@@ -10305,6 +10305,34 @@ describe("goals", () => {
 		await codex.adapter.dispose();
 	});
 
+	it("cancels the running goal turn when Stop beats the prompt that joined it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		codex.adapter.prompt([{ type: "text", text: "What is 2+2?" }]);
+		codex.adapter.cancelTurn();
+		await flush();
+		const methods = codex.agent.sent.map((frame) => frame.method);
+		expect(methods).toContain("session/cancel");
+		expect(methods.filter((name) => name === "session/prompt")).toHaveLength(1);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("keeps a goal that replaced the one being cleared", async () => {
+		const claude = await startClaudeGoal();
+		const cleared = claude.adapter.controlGoal("clear");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "Next goal", status: "active" } }),
+		});
+		await cleared;
+		await flush();
+		expect(claude.goal()?.objective).toBe("Next goal");
+		await claude.adapter.dispose();
+	});
+
 	it("shows the goal turn Codex starts while its session is loading", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;

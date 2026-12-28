@@ -26,6 +26,8 @@ export function GoalBar({
 }) {
 	const { actions, objective, status } = goal;
 	const complete = status === "complete";
+	const canSwitch =
+		!complete && actions.includes(status === "active" ? "pause" : "resume");
 	const action = (label: ReactNode, onClick: () => void) => (
 		<Button
 			className="h-6 px-1.5 font-normal text-muted-foreground text-xs hover:text-foreground"
@@ -47,8 +49,8 @@ export function GoalBar({
 					{STATUS_LABEL[status]}
 				</output>
 				<Tooltip>
-					<TooltipTrigger asChild>
-						<span className="min-w-0 flex-1 truncate">{objective}</span>
+					<TooltipTrigger className="min-w-0 flex-1 truncate text-left">
+						{objective}
 					</TooltipTrigger>
 					<TooltipContent className="max-w-sm whitespace-pre-wrap break-words">
 						{objective}
@@ -56,13 +58,10 @@ export function GoalBar({
 				</Tooltip>
 			</div>
 			<div className="ml-auto flex shrink-0 items-center">
-				{status === "active" &&
-					actions.includes("pause") &&
-					action(<Trans>Pause</Trans>, onPause)}
-				{status !== "active" &&
-					!complete &&
-					actions.includes("resume") &&
-					action(<Trans>Resume</Trans>, onResume)}
+				{canSwitch &&
+					(status === "active"
+						? action(<Trans>Pause</Trans>, onPause)
+						: action(<Trans>Resume</Trans>, onResume))}
 				{actions.includes("clear") &&
 					action(
 						complete ? (

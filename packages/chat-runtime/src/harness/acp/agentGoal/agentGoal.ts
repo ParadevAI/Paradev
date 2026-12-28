@@ -80,6 +80,10 @@ export class AgentGoal {
 		return this.current?.status === "active";
 	}
 
+	get objective(): string | undefined {
+		return this.current?.objective;
+	}
+
 	allows(action: GoalAction): boolean {
 		return this.current !== undefined && this.actions.includes(action);
 	}

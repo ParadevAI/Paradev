@@ -817,6 +817,8 @@ export class AcpAdapter implements HarnessAdapter {
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;
 			this.queuedPrompts = this.queuedPrompts.filter((p) => !p.turnId);
+			if (this.threadActivity === "working" && this.sessionId)
+				this.client?.notify("session/cancel", { sessionId: this.sessionId });
 			this.emitTurn({
 				...this.currentTurn,
 				status: "interrupted",
@@ -844,15 +846,18 @@ export class AcpAdapter implements HarnessAdapter {
 	async controlGoal(action: GoalAction): Promise<boolean> {
 		if (!this.client || !this.sessionId || !this.goal.allows(action))
 			return false;
+		const objective = this.goal.objective;
 		// Claude takes a clear as a steer, and a steer aborts a compaction.
 		while (action === "clear" && this.compactions.size > 0)
 			await this.compactionsSettled;
+		if (this.goal.objective !== objective) return false;
 		await this.client.request(
 			ACP_GOAL_METHOD,
 			{ sessionId: this.sessionId, action },
 			this.requestTimeoutMs(),
 		);
-		if (action === "clear") this.goal.clear();
+		if (action === "clear" && this.goal.objective === objective)
+			this.goal.clear();
 		return true;
 	}
 

@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
+import { useState } from "react";
 import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { GoalBar } from "./GoalBar";
@@ -39,7 +40,8 @@ type Story = StoryObj<typeof meta>;
 const buttonNames = (canvasElement: HTMLElement) =>
 	within(canvasElement)
 		.getAllByRole("button")
-		.map((button) => button.textContent);
+		.map((button) => button.textContent)
+		.filter((name) => name !== OBJECTIVE);
 
 export const Active: Story = {
 	play: async ({ args, canvasElement }) => {
@@ -75,6 +77,26 @@ export const Paused: Story = {
 			}),
 		);
 		await expect(args.onResume).toHaveBeenCalled();
+	},
+};
+
+export const KeepsFocusWhenPaused: Story = {
+	render: function PausableGoalBar(args) {
+		const [status, setStatus] = useState(args.goal.status);
+		return (
+			<GoalBar
+				{...args}
+				goal={{ ...args.goal, status }}
+				onPause={() => setStatus("paused")}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const button = (name: string) =>
+			within(canvasElement).getByRole("button", { name });
+		button(i18n._(msg({ message: "Pause" }))).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(button(i18n._(msg({ message: "Resume" })))).toHaveFocus();
 	},
 };
 
