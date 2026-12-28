@@ -1558,6 +1558,90 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	const respondMondayGraphql = (payload: unknown) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			apiVersion: string | null;
+			body: unknown;
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const headers = new Headers(init.headers);
+			calls.push({
+				url: String(url),
+				method: init.method,
+				auth: headers.get("Authorization"),
+				apiVersion: headers.get("API-Version"),
+				body: init.body ? JSON.parse(String(init.body)) : undefined,
+			});
+			return new Response(JSON.stringify(payload), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			});
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	test.each([
+		"oauth2",
+		"api_key",
+	] as const)("monday_mcp reads the user and account from the GraphQL API for %s", async (type) => {
+		const probe = async (userId: string, accountName: string) => {
+			const calls = respondMondayGraphql({
+				data: {
+					me: {
+						id: userId,
+						name: "Test User",
+						account: { id: "9000001", name: accountName },
+					},
+				},
+			});
+			const identity = await probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), type),
+				"monday-token",
+			);
+			return { calls, identity };
+		};
+
+		const first = await probe("40000003", "Acme");
+		const second = await probe("40000004", "Example Co");
+
+		expect(first.calls).toEqual([
+			{
+				url: "https://api.monday.com/v2",
+				method: "POST",
+				auth: "monday-token",
+				apiVersion: "2026-10",
+				body: { query: "query { me { id name account { id name } } }" },
+			},
+		]);
+		expect(first.identity).toEqual({
+			account: { id: "40000003", label: "Acme" },
+			user: { id: "40000003", label: "Test User" },
+		});
+		expect(second.identity.account).toEqual({
+			id: "40000004",
+			label: "Example Co",
+		});
+	});
+
+	test("monday_mcp refuses a token the GraphQL API does not accept", async () => {
+		respondMondayGraphql({
+			errors: [{ message: "Not Authenticated" }],
+			account_id: null,
+		});
+
+		await expect(
+			probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp")),
+				"bad-token",
+			),
+		).rejects.toThrow("returned nothing at $.data.me.id");
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -2189,6 +2273,38 @@ describe("authorizeUrl for a dynamic client", () => {
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.monday.com/mcp",
+				authorization_servers: ["https://auth.monday.com/mcp"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server/mcp": {
+				issuer: "https://auth.monday.com/mcp",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				registration_endpoint:
+					"https://auth.monday.com/oauth_ms/oauth/register",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"urn:ietf:params:oauth:grant-type:jwt-bearer",
+				],
+				code_challenge_methods_supported: ["S256"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_post",
+					"client_secret_basic",
+					"none",
+					"private_key_jwt",
+				],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server": {
+				issuer: "https://auth.monday.com",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				scopes_supported: ["boards:read", "me:read"],
+			},
 		};
 		globalThis.fetch = (async (input: string | URL) => {
 			const route = routes[String(input)];
@@ -2282,6 +2398,20 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("scope")).toBe(
 			"reader writer observability offline_access",
 		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("monday_mcp uses the MCP issuer under /mcp and asks for no scope", async () => {
+		const url = await authorize("monday_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://auth.monday.com/oauth2/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/monday_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.monday.com/mcp");
+		expect(url.searchParams.has("scope")).toBe(false);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });
