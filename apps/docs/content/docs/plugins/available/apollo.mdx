@@ -34,11 +34,11 @@ A contact is a person, and an account is a company, that your team saved in Apol
 | `apollo_contacts_search` | Searches your team's contacts | No |
 | `apollo_contacts_activity_history` | Reads a contact's recent emails, calls, meetings, notes and tasks | No |
 | `apollo_contacts_create` | Creates a contact. If the contact already exists, it overwrites that contact's fields | Yes |
-| `apollo_contacts_update` | Overwrites a contact's fields, stage, owner, lists or email and call opt-out | Yes |
+| `apollo_contacts_update` | Overwrites a contact's fields, stage, owner, lists or email and call opt-out. You cannot undo this | Yes |
 | `apollo_contact_stages_index` | Lists your team's contact stages | No |
-| `apollo_accounts_search` | Searches your team's accounts | No |
+| `apollo_accounts_search` | Searches your team's accounts. Uses no credits | No |
 | `apollo_accounts_create` | Creates an account. It does not check for duplicates | Yes |
-| `apollo_accounts_update` | Overwrites an account's fields, stage or owner | Yes |
+| `apollo_accounts_update` | Overwrites an account's fields, stage or owner. You cannot undo this | Yes |
 | `apollo_account_stages_index` | Lists your team's account stages | No |
 
 ### Lists
@@ -62,9 +62,9 @@ A contact is a person, and an account is a company, that your team saved in Apol
 | `apollo_tasks_show` | Reads one task, with the email or message it asks for | No |
 | `apollo_tasks_create` | Creates a task. If your team connected a CRM, Apollo can also add the task there | Yes |
 | `apollo_tasks_bulk_create` | Creates many tasks | Yes |
-| `apollo_tasks_update` | Overwrites a task's fields. It can also set the task to completed | Yes |
-| `apollo_tasks_complete` | Marks a task as completed. For a sequence task, **this can send the next automatic email** | Yes |
-| `apollo_tasks_skip` | Skips a task. You cannot undo this with these tools. For a sequence task, it moves the contact past the step | Yes |
+| `apollo_tasks_update` | Overwrites a task's fields. It can change the subject and body of an email task, and set a task to completed | Yes |
+| `apollo_tasks_complete` | Marks a task as completed. For a sequence task, it moves the contact to the next step, and **that step can send an automatic email** | Yes |
+| `apollo_tasks_skip` | Skips a task. You cannot undo this. For a sequence task, it moves the contact past the step | Yes |
 | `apollo_phone_calls_search` | Searches your team's call records | No |
 | `apollo_phone_calls_create` | Logs a call that already took place. It does not dial. If you give the identifier of a call that exists, it overwrites that record | Yes |
 | `apollo_phone_calls_update` | Changes a call record. It does not dial | Yes |
@@ -104,7 +104,7 @@ Apollo lists all of its tools to the agent, also the tools that Paradev does not
 
 ## Before the agent changes data
 
-- **Emails:** `apollo_emailer_campaigns_add_contact_ids` and `apollo_tasks_complete` can make Apollo send email. Before you approve them, check the sequence, the mailbox, the contacts and the number of contacts. Also check `apollo_tasks_skip` and `apollo_tasks_update` on a sequence task, because they can possibly move the contact to the next step.
+- **Emails:** `apollo_emailer_campaigns_add_contact_ids` and `apollo_tasks_complete` can make Apollo send email. Before you approve them, check the sequence, the mailbox, the contacts and the number of contacts. Also check `apollo_tasks_update`, because it can change the subject and body of an email task, and `apollo_tasks_skip`, because it moves the contact past a sequence step.
 - **Workflows:** your team can have Apollo workflows that start when a record is created or a field or stage changes. A workflow can add contacts to a sequence or enrich records. Thus a small change by the agent can start emails or use credits.
 - **Opt-outs:** `apollo_contacts_update` can also remove an email or call opt-out. Do this only if the contact asked for it.
 - **Lists:** if the agent sends lists to `apollo_contacts_update`, they replace all of the contact's lists. To add one list, use `apollo_labels_add_entity_ids_to_label_names`.
