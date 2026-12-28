@@ -2,6 +2,7 @@ import { defineQuery, defineSignal, defineUpdate } from "@temporalio/workflow";
 
 export const AGENT_TASK_QUEUE = "agent";
 export const MAX_PROMPT_CHARS = 64 * 1024;
+export const MAX_REPLY_CHARS = 32 * 1024;
 
 export function sessionWorkflowId(sessionId: string): string {
 	return `session/${sessionId}`;
