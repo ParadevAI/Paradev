@@ -21,6 +21,7 @@ export function UpgradeMenuItem({
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const action = upgradeActionFor({
 		tier,
+		provider,
 		catalog,
 		isOwner: true,
 		isPlanEnding: false,
@@ -47,7 +48,7 @@ export function UpgradeMenuItem({
 			)}
 		</>
 	);
-	if (provider !== "autumn" || !catalog?.length) {
+	if (action.kind === "upgrade" && !action.inApp) {
 		return (
 			<DropdownMenuItem
 				onSelect={() => openUrl.mutate(`${COMPANY.MARKETING_URL}/pricing`)}

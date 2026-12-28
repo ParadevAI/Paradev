@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { COMPANY } from "@superset/shared/constants";
 import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { withUpgradeAction } from "renderer/lib/storybook/StoryUpgradeAction";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PlanLimitNotice } from "./PlanLimitNotice";
+
+const openUrl = fn();
 
 const meta = {
 	component: PlanLimitNotice,
@@ -31,6 +35,27 @@ export const OwnerCanUpgrade: Story = {
 		await expect(upgrade).toHaveAttribute("href", "/settings/billing/plans");
 		await userEvent.click(upgrade);
 		await expect(args.onLeave).toHaveBeenCalledOnce();
+	},
+};
+
+export const OwnerBilledThroughStripe: Story = {
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: null, inApp: false }),
+		(Story) => (
+			<StoryElectronTrpcProvider answers={{ "external.openUrl": openUrl }}>
+				<Story />
+			</StoryElectronTrpcProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", {
+				name: "Upgrade your plan",
+			}),
+		);
+		await waitFor(() =>
+			expect(openUrl).toHaveBeenCalledWith(`${COMPANY.MARKETING_URL}/pricing`),
+		);
 	},
 };
 

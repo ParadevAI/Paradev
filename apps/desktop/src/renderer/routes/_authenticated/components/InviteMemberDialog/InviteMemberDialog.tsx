@@ -47,7 +47,7 @@ export function InviteMemberDialog() {
 	const invitableRoles = currentUserRole
 		? getInvitableRoles(currentUserRole)
 		: [];
-	const seatCap = useSeatCap();
+	const seatCap = useSeatCap({ enabled: open });
 	const [email, setEmail] = useState("");
 	const [role, setRole] = useState<OrganizationRole>("member");
 	const [isInviting, setIsInviting] = useState(false);

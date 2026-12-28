@@ -4,7 +4,6 @@ import { UpgradeButton } from "renderer/components/UpgradeButton";
 import { useUpgradeAction } from "renderer/hooks/useUpgradeAction";
 
 interface PlanLimitNoticeProps {
-	/** What the plan allows, and any way to make room without upgrading. */
 	children: ReactNode;
 	onLeave?: () => void;
 }

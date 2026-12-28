@@ -220,7 +220,9 @@ export const PlanWithoutEnvironments: Story = {
 	parameters: {
 		cloud: cloudAnswers({ environments: [], usage: { used: 0, limit: 0 } }),
 	},
-	decorators: [withUpgradeAction({ kind: "upgrade", planName: "Pro" })],
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: "Pro", inApp: true }),
+	],
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await canvas.findByText("Your plan does not include cloud environments.");

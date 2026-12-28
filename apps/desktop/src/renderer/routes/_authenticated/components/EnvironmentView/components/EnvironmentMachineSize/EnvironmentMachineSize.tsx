@@ -11,6 +11,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useUpgradeAction } from "renderer/hooks/useUpgradeAction";
 import { useMachineSizeOptions } from "renderer/routes/_authenticated/hooks/useMachineSizeOptions";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 
 const UPGRADE = "upgrade";
 
@@ -30,11 +31,15 @@ export function EnvironmentMachineSize({
 	disabled,
 	onChange,
 }: EnvironmentMachineSizeProps) {
-	const { options, defaultSize } = useMachineSizeOptions();
+	const { options, defaultSize, isLoaded } = useMachineSizeOptions();
+	const setSearchQuery = useSetSettingsSearchQuery();
 	const navigate = useNavigate();
 	const upgrade = useUpgradeAction();
 	const canGoBigger =
-		upgrade?.kind === "upgrade" && options.length < MACHINE_SIZES.length;
+		isLoaded &&
+		upgrade?.kind === "upgrade" &&
+		upgrade.inApp &&
+		options.length < MACHINE_SIZES.length;
 	const machineSize = saved ?? defaultSize;
 	const isOffered = options.some((option) => option.size === machineSize);
 
@@ -42,8 +47,9 @@ export function EnvironmentMachineSize({
 		<Select
 			disabled={disabled}
 			onValueChange={(next) => {
-				if (next === UPGRADE) void navigate({ to: "/settings/billing/plans" });
-				else onChange(next as MachineSize);
+				if (next !== UPGRADE) return onChange(next as MachineSize);
+				setSearchQuery("");
+				void navigate({ to: "/settings/billing/plans" });
 			}}
 			value={machineSize}
 		>

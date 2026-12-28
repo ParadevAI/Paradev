@@ -30,7 +30,6 @@ interface PickRepositoriesStepProps {
 	isStarting: boolean;
 	reachedLimit?: { used: number; limit: number } | null;
 	onManageEnvironments: () => void;
-	/** Runs as the person leaves for the plans page. */
 	onUpgrade: () => void;
 	/** The primary repository comes first. */
 	onSetUp: (repositories: ReadonlyArray<PickedRepository>) => void;

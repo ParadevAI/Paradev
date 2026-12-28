@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { cloudUsageRefusalSellsCredits } from "@superset/shared/billing";
 import { Button } from "@superset/ui/button";
+import { PageLink } from "@superset/ui/page-link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { UpgradeButton } from "renderer/components/UpgradeButton";
@@ -25,15 +26,16 @@ export function CloudUsageRefusedBanner({
 			message={errorMessage(error)}
 			actions={
 				<>
-					{cloudUsageRefusalSellsCredits(error) ? (
-						upgrade &&
-						upgrade.kind !== "ask-owner" && (
-							<Button asChild size="sm">
-								<Link to="/settings/billing">
-									{t({ message: "Buy credits" })}
-								</Link>
-							</Button>
-						)
+					{!upgrade || upgrade.kind === "ask-owner" ? (
+						<PageLink>
+							<Link to="/settings/billing">{t({ message: "Billing" })}</Link>
+						</PageLink>
+					) : cloudUsageRefusalSellsCredits(error) ? (
+						<Button asChild size="sm">
+							<Link to="/settings/billing">
+								{t({ message: "Buy credits" })}
+							</Link>
+						</Button>
 					) : (
 						<UpgradeButton action={upgrade} />
 					)}

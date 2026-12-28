@@ -148,7 +148,9 @@ export const PlanLimitReached: Story = {
 
 export const PlanExcludesEnvironments: Story = {
 	args: { reachedLimit: { used: 0, limit: 0 } },
-	decorators: [withUpgradeAction({ kind: "upgrade", planName: "Pro" })],
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: "Pro", inApp: true }),
+	],
 	play: async () => {
 		await expectVisible("Your plan does not include cloud environments.");
 		await expect(

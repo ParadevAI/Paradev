@@ -42,7 +42,9 @@ export const UsedUpOnPro: Story = {
 
 export const UsedUpWhereCreditsAreSold: Story = {
 	args: { error: refusal("usageLimitReached", "buy") },
-	decorators: [withUpgradeAction({ kind: "upgrade", planName: "Ultra" })],
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: "Ultra", inApp: true }),
+	],
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
@@ -54,7 +56,9 @@ export const UsedUpWhereCreditsAreSold: Story = {
 
 export const FreePlan: Story = {
 	args: { error: refusal("cloudNeedsPaidPlan") },
-	decorators: [withUpgradeAction({ kind: "upgrade", planName: "Pro" })],
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: "Pro", inApp: true }),
+	],
 	play: async ({ canvasElement }) => {
 		await within(canvasElement).findByRole("link", { name: "Upgrade to Pro" });
 	},
@@ -65,7 +69,11 @@ export const NotTheOwner: Story = {
 	decorators: [withUpgradeAction({ kind: "ask-owner" })],
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByRole("button", { name: "Retry" });
-		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(
+			await canvas.findByRole("link", { name: "Billing" }),
+		).toHaveAttribute("href", "/settings/billing");
+		await expect(
+			canvas.queryByRole("link", { name: /Buy|Upgrade/ }),
+		).toBeNull();
 	},
 };

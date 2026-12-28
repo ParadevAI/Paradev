@@ -8,13 +8,16 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
  * membership and pending invitation, and holds to a lower cap the organization
  * is switching to.
  */
-export function useSeatCap() {
+export function useSeatCap({ enabled = true }: { enabled?: boolean } = {}) {
 	const { activePlan } = useCurrentPlan();
-	const { data: members } = cloudTrpc.organization.listMembers.useQuery({
-		includeDeactivated: true,
-	});
-	const { data: invitations } =
-		cloudTrpc.organization.listInvitations.useQuery(undefined);
+	const { data: members } = cloudTrpc.organization.listMembers.useQuery(
+		{ includeDeactivated: true },
+		{ enabled },
+	);
+	const { data: invitations } = cloudTrpc.organization.listInvitations.useQuery(
+		undefined,
+		{ enabled },
+	);
 	const [now, setNow] = useState(Date.now);
 
 	const expiries = (invitations ?? [])

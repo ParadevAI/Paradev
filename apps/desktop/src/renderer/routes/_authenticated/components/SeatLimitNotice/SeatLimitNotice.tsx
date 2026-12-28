@@ -3,7 +3,6 @@ import { PlanLimitNotice } from "renderer/components/PlanLimitNotice";
 
 interface SeatLimitNoticeProps {
 	limit: number;
-	/** The limit belongs to the plan the organization is switching to. */
 	scheduled: boolean;
 	onLeave?: () => void;
 }

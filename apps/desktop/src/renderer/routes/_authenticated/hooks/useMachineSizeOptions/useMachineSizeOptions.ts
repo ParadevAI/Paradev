@@ -22,6 +22,7 @@ const FALLBACK_SIZES = offeredMachineSizes([]);
 export function useMachineSizeOptions(): {
 	options: MachineSizeOption[];
 	defaultSize: MachineSize;
+	isLoaded: boolean;
 } {
 	const { i18n, t } = useLingui();
 	const { formatNumber } = useFormat();
@@ -34,6 +35,7 @@ export function useMachineSizeOptions(): {
 		const sizes = data?.sizes.map((size) => size.name) ?? FALLBACK_SIZES;
 
 		return {
+			isLoaded: data !== undefined,
 			defaultSize: data?.defaultSize ?? defaultMachineSize(sizes),
 			options: sizes.map((size) => {
 				const { vcpus, memoryGb } = machineSpec(size);

@@ -7,15 +7,20 @@ const catalog = [
 	{ family: "ultra", name: "Ultra" },
 ];
 
-const owner = { catalog, isOwner: true, isPlanEnding: false };
+const owner = {
+	catalog,
+	provider: "autumn" as const,
+	isOwner: true,
+	isPlanEnding: false,
+};
 
 describe("upgradeActionFor", () => {
 	test.each([
-		["free", { kind: "upgrade", planName: "Pro" }],
-		["pro", { kind: "upgrade", planName: "Team" }],
+		["free", { kind: "upgrade", planName: "Pro", inApp: true }],
+		["pro", { kind: "upgrade", planName: "Team", inApp: true }],
 		["ultra", { kind: "contact" }],
 		["enterprise", { kind: "contact" }],
-		["legacy", { kind: "upgrade", planName: null }],
+		["legacy", { kind: "upgrade", planName: null, inApp: true }],
 	] as const)("an owner on %s", (tier, action) => {
 		expect(upgradeActionFor({ ...owner, tier })).toEqual(action);
 	});
@@ -23,7 +28,13 @@ describe("upgradeActionFor", () => {
 	test("an owner whose plans have not loaded", () => {
 		expect(
 			upgradeActionFor({ ...owner, tier: "pro", catalog: undefined }),
-		).toEqual({ kind: "upgrade", planName: null });
+		).toEqual({ kind: "upgrade", planName: null, inApp: false });
+	});
+
+	test("an owner billed through Stripe, where the plans page is empty", () => {
+		expect(
+			upgradeActionFor({ ...owner, tier: "free", provider: "stripe" }),
+		).toEqual({ kind: "upgrade", planName: "Pro", inApp: false });
 	});
 
 	test("an owner whose plan is about to change", () => {

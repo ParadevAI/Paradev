@@ -5,6 +5,7 @@ import type { UpgradeAction } from "renderer/hooks/useUpgradeAction/utils/upgrad
 const StoryUpgradeActionContext = createContext<UpgradeAction | null>({
 	kind: "upgrade",
 	planName: "Team",
+	inApp: true,
 });
 
 /** Storybook loads this in place of the hook, which reads the session. */

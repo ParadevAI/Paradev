@@ -8,11 +8,9 @@ import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 
 interface UpgradeButtonProps {
 	action: UpgradeAction | null;
-	/** Runs as the person leaves for the plans page, for a dialog to close. */
 	onLeave?: () => void;
 }
 
-/** Renders nothing for someone who cannot change the plan. */
 export function UpgradeButton({ action, onLeave }: UpgradeButtonProps) {
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const setSearchQuery = useSetSettingsSearchQuery();
@@ -30,6 +28,25 @@ export function UpgradeButton({ action, onLeave }: UpgradeButtonProps) {
 		);
 	}
 	const planName = action.kind === "upgrade" ? action.planName : null;
+	const label =
+		action.kind === "manage" ? (
+			<Trans>Manage plan</Trans>
+		) : planName ? (
+			<Trans>Upgrade to {planName}</Trans>
+		) : (
+			<Trans>Upgrade your plan</Trans>
+		);
+	if (action.kind === "upgrade" && !action.inApp) {
+		return (
+			<Button
+				className="shrink-0"
+				onClick={() => openUrl.mutate(`${COMPANY.MARKETING_URL}/pricing`)}
+				size="sm"
+			>
+				{label}
+			</Button>
+		);
+	}
 	return (
 		<Button asChild className="shrink-0" size="sm">
 			<Link
@@ -43,13 +60,7 @@ export function UpgradeButton({ action, onLeave }: UpgradeButtonProps) {
 						: "/settings/billing/plans"
 				}
 			>
-				{action.kind === "manage" ? (
-					<Trans>Manage plan</Trans>
-				) : planName ? (
-					<Trans>Upgrade to {planName}</Trans>
-				) : (
-					<Trans>Upgrade your plan</Trans>
-				)}
+				{label}
 			</Link>
 		</Button>
 	);
