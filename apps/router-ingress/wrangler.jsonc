@@ -1,0 +1,25 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "router-ingress",
+	"main": "src/index.ts",
+	"workers_dev": false,
+	// Vercel refuses a Function request body above ~21 MB before the router runs,
+	// so oversized Codex turns are cut down here, in front of it.
+	"routes": [
+		{
+			"pattern": "router.superset.sh/codex/responses*",
+			"zone_name": "superset.sh"
+		}
+	],
+	"compatibility_date": "2026-07-01",
+	"vars": { "ROUTER_ORIGIN": "https://router.superset.sh" },
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		}
+	},
+	"dev": { "port": 8792 }
+}
