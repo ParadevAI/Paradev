@@ -1859,6 +1859,11 @@ its state, and the pane layout when the desktop app is attached. Use it instead
 of listing terminals and panes workspace by workspace. An unknown `--workspace`
 is an error.
 
+A terminal agent can be `idle` after either a stop or a failure. Check
+`agent.lastEventType` in the JSON output to tell them apart. A `Failed` event
+also adds `(last turn failed)` to the terminal line. A `Stop` event can mean
+the turn finished or was interrupted.
+
 ```text
 acme-web / health-check  [health-check]  ws_…
   terminal ebed…  "/health route README section"  claude · working
@@ -1871,7 +1876,14 @@ acme-web / health-check  [health-check]  ws_…
 {
   workspaces: Array<{
     id: string; name: string; project: string | null; branch: string | null;
-    terminals: Array<{ id: string; title: string | null; agent: { id: string; state: "starting" | "working" | "blocked" | "idle" } | null }>;
+    terminals: Array<{
+      id: string; title: string | null;
+      agent: {
+        id: string;
+        state: "starting" | "working" | "blocked" | "idle";
+        lastEventType: string;
+      } | null;
+    }>;
     layout: PaneLayout | null; // as in `panes list`; null without a desktop app
     layoutError: string | null; // set when a desktop app is attached but the layout could not be read
   }>;

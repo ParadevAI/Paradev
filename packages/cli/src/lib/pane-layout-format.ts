@@ -6,9 +6,14 @@ import type {
 } from "@superset/shared/pane-layout-ops";
 
 export function formatAgent(
-	agent: { id: string; state: string } | null | undefined,
+	agent:
+		| { id: string; state: string; lastEventType?: string }
+		| null
+		| undefined,
 ): string | null {
-	return agent ? `${agent.id} · ${agent.state}` : null;
+	if (!agent) return null;
+	const suffix = agent.lastEventType === "Failed" ? " (last turn failed)" : "";
+	return `${agent.id} · ${agent.state}${suffix}`;
 }
 
 function describePane(pane: PaneLayoutTab["panes"][number]): string {

@@ -32,7 +32,7 @@ export interface SnapshotWorkspace {
 	terminals: {
 		id: string;
 		title: string | null;
-		agent: { id: string; state: AgentRunState } | null;
+		agent: { id: string; state: AgentRunState; lastEventType: string } | null;
 	}[];
 	/** Null when no desktop app is attached to the host, or it is too old. */
 	layout: PaneLayoutSnapshot | null;
@@ -69,7 +69,11 @@ export function buildSnapshot({
 					id: terminal.terminalId,
 					title: terminal.title,
 					agent: agent
-						? { id: agent.agentId, state: agentRunState(agent.lastEventType) }
+						? {
+								id: agent.agentId,
+								state: agentRunState(agent.lastEventType),
+								lastEventType: agent.lastEventType,
+							}
 						: null,
 				};
 			}),

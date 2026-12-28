@@ -32,7 +32,11 @@ describe("buildSnapshot", () => {
 			{
 				id: "t1",
 				title: "Fix login",
-				agent: { id: "claude", state: "blocked" },
+				agent: {
+					id: "claude",
+					state: "blocked",
+					lastEventType: "PermissionRequest",
+				},
 			},
 			{ id: "t2", title: null, agent: null },
 		]);
@@ -43,6 +47,30 @@ describe("buildSnapshot", () => {
 			layout: null,
 		});
 		expect(api?.terminals.map((terminal) => terminal.id)).toEqual(["t3"]);
+	});
+
+	test("distinguishes a failed turn from a stop while both agents are idle", () => {
+		const snapshot = buildSnapshot({
+			workspaces: [{ id: "ws", name: "demo" }],
+			terminals: [
+				{ terminalId: "t1", workspaceId: "ws", title: null },
+				{ terminalId: "t2", workspaceId: "ws", title: null },
+			],
+			agents: [
+				{ terminalId: "t1", agentId: "claude", lastEventType: "Failed" },
+				{ terminalId: "t2", agentId: "claude", lastEventType: "Stop" },
+			],
+			layouts: new Map(),
+		});
+
+		expect(snapshot[0]?.terminals.map((terminal) => terminal.agent)).toEqual([
+			{ id: "claude", state: "idle", lastEventType: "Failed" },
+			{ id: "claude", state: "idle", lastEventType: "Stop" },
+		]);
+		expect(formatSnapshot(snapshot).split("\n").slice(1)).toEqual([
+			"  terminal t1  claude · idle (last turn failed)",
+			"  terminal t2  claude · idle",
+		]);
 	});
 
 	test("prints each terminal's agent and says when a layout could not be read", () => {
