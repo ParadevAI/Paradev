@@ -20531,6 +20531,9 @@ msgstr "Masuk ke GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Masuk ke agen di terminal, lalu lanjutkan."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Masuk ke agen di terminal."
+
 msgid "Sign in to view this page"
 msgstr "Masuk untuk melihat halaman ini"
 
@@ -22597,6 +22600,9 @@ msgstr "Workspace tidak dapat dibuat."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen di aplikasi desktop."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen di aplikasi desktop. Lalu lanjutkan di sini."
@@ -25374,6 +25380,9 @@ msgstr "Anda hanya dapat berbagi dengan orang dan tim di organisasi ini"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari. Folder repositori tidak pernah dihapus."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Anda dapat melanjutkan setelah tugas latar belakang selesai dan antrean pesan kosong."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Anda bisa melihat cara kami bekerja sebelum berbicara dengan kami."

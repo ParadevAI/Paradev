@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
+import { signInInstructions } from "./utils/signInInstructions";
+
 const titles = {
 	crashed: msg({ message: "The agent crashed" }),
 	timeout: msg({ message: "The agent stopped responding" }),
@@ -113,18 +115,10 @@ export function TurnFailureNotice({
 						</Button>
 					)}
 				</View>
-				{auth ? (
-					<AlertDescription>
-						{cloud
-							? t({
-									message:
-										"The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here.",
-								})
-							: t({
-									message: "Sign in to the agent in a terminal, then continue.",
-								})}
-					</AlertDescription>
-				) : null}
+				{auth &&
+					signInInstructions(!!cloud, !!onContinue).map((line) => (
+						<AlertDescription key={line.id}>{i18n._(line)}</AlertDescription>
+					))}
 				<View className="flex-row flex-wrap gap-2">
 					{actions[kind]
 						.map((action) => buttons[action])

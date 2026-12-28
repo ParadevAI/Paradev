@@ -20531,6 +20531,9 @@ msgstr "Войти в GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Войдите в агент в терминале, затем продолжите."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Войдите в аккаунт агента в терминале."
+
 msgid "Sign in to view this page"
 msgstr "Войдите, чтобы открыть эту страницу"
 
@@ -22597,6 +22600,9 @@ msgstr "Не удалось создать рабочую область."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не удалось подключиться к рабочей области. Убедитесь, что она запущена, и повторите попытку."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт в настольном приложении в разделе Настройки → Агенты."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Создателю рабочего пространства нужно войти в аккаунт в настольном приложении в разделе Настройки → Агенты. Затем продолжите здесь."
@@ -25374,6 +25380,9 @@ msgstr "Делиться можно только с людьми и команд
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Его можно восстановить в разделе «Настройки → Проекты» в течение 30 дней. Папка репозитория никогда не удаляется."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Вы сможете продолжить, когда фоновые задачи завершатся и очередь сообщений опустеет."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Вы можете увидеть, как мы работаем, ещё до разговора с нами."

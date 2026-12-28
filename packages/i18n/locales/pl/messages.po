@@ -20531,6 +20531,9 @@ msgstr "Zaloguj się do GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Zaloguj się do agenta w terminalu, a potem kontynuuj."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Zaloguj się do agenta w terminalu."
+
 msgid "Sign in to view this page"
 msgstr "Zaloguj się, aby zobaczyć tę stronę"
 
@@ -22597,6 +22600,9 @@ msgstr "Nie udało się utworzyć obszaru roboczego."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Nie udało się połączyć z obszarem roboczym. Sprawdź, czy działa, i spróbuj ponownie."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Twórca obszaru roboczego musi się zalogować w aplikacji komputerowej w sekcji Ustawienia → Agenci."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Twórca obszaru roboczego musi się zalogować w aplikacji komputerowej w sekcji Ustawienia → Agenci. Następnie kontynuuj tutaj."
@@ -25374,6 +25380,9 @@ msgstr "Możesz udostępniać tylko osobom i zespołom w tej organizacji"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Możesz go przywrócić w Ustawienia → Projekty przez 30 dni. Folder repozytorium nigdy nie jest usuwany."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Możesz wznowić pracę, gdy zadania w tle się zakończą, a kolejka wiadomości będzie pusta."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Możesz zobaczyć, jak pracujemy, zanim z nami porozmawiasz."

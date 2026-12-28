@@ -5,6 +5,7 @@ import {
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 	type UserStop,
 } from "@superset/chat/core";
 import type {
@@ -376,16 +377,14 @@ export function transcriptRows(
 			stoppedByUser(turn) &&
 			((turn.completedAtMs ?? turn.startedAtMs) - turn.startedAtMs >= 1000 ||
 				group.entries.some((entry) => entry.kind === "user_stop"));
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
 				groupStart,
 				turnId: group.turnId,
-				status: turn.status,
+				status,
 				error: withNoticeDetail(turn.error, noticeDetail),
 				latest: group === groups.at(-1),
 			});

@@ -20531,6 +20531,9 @@ msgstr "GitHub CLI'da oturum aç"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Bir terminalde ajana giriş yapın."
+
 msgid "Sign in to view this page"
 msgstr "Bu sayfayı görmek için oturum açın"
 
@@ -22597,6 +22600,9 @@ msgstr "Çalışma alanı oluşturulamadı."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Çalışma alanına ulaşılamadı. Çalıştığından emin olun, ardından tekrar deneyin."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Çalışma alanını oluşturan kişi masaüstü uygulamasında Ayarlar → Ajanlar bölümünden oturum açmalıdır."
 
 msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 msgstr "Çalışma alanını oluşturan kişi masaüstü uygulamasında Ayarlar → Ajanlar bölümünden oturum açmalıdır. Ardından buradan devam edin."
@@ -25374,6 +25380,9 @@ msgstr "Yalnızca bu kuruluştaki kişiler ve takımlarla paylaşabilirsiniz"
 
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "30 gün boyunca Ayarlar → Projeler bölümünden geri yükleyebilirsin. Depo klasörü asla silinmez."
+
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Arka plan görevleri tamamlandığında ve mesaj kuyruğu boşaldığında devam edebilirsiniz."
 
 msgid "You can see how we work before you talk to us."
 msgstr "Bizimle konuşmadan önce nasıl çalıştığımızı görebilirsiniz."

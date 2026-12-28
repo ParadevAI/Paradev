@@ -5,6 +5,7 @@ import {
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 } from "@superset/chat/core";
 import {
 	type Item,
@@ -136,14 +137,12 @@ export function chatRows(
 		const stopShown =
 			turn?.status === "interrupted" &&
 			group.entries.some((entry) => entry.kind === "user_stop");
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			rows.push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
-				status: endedStatus(turn, turn.status),
+				status: endedStatus(turn, status),
 				message: failureText || turn.error?.message,
 			});
 		}
