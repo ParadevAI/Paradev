@@ -7,6 +7,7 @@ import {
 	expectNoPageScroll,
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useFailureRecovery } from "../SessionView/hooks/useFailureRecovery";
 import { freezeNow } from "./components/ToolCallRow/fixtures";
@@ -28,6 +29,13 @@ import {
 
 const meta = {
 	component: TranscriptStage,
+	decorators: [
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+	],
 	args: { snapshot: shortChat().snapshot() },
 } satisfies Meta<typeof TranscriptStage>;
 
@@ -104,7 +112,12 @@ export const ResumeAfterClose: Story = {
 		const viewport = await waitFor(() => messages(canvasElement));
 		const chat = within(viewport);
 		await userEvent.click(await chat.findByRole("button", { name: "Resume" }));
-		await expect(await chat.findByText("Resumed")).toBeVisible();
+		const resumed = await chat.findByText("Resumed");
+		await expect(resumed).toBeVisible();
+		const paused = chat.getByText("Paused when Paradev closed");
+		expect(resumed.getBoundingClientRect().left).toBe(
+			paused.getBoundingClientRect().left,
+		);
 		await expect(chat.queryByRole("button", { name: "Resume" })).toBeNull();
 		await expect(viewport).not.toHaveTextContent(CONTINUE_PROMPT);
 		await expectCleanLayout(canvasElement, /All 12 settings tests passed/);
@@ -211,6 +224,14 @@ export const ImageGallery: Story = {
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(within(dialog).getByText("1 of 2")).toBeVisible();
 		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("1 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowLeft}");
 		await waitFor(() =>
 			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
 		);

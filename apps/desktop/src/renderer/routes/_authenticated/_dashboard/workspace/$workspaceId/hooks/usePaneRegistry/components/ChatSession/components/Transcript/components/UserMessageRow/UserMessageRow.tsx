@@ -17,7 +17,7 @@ import {
 } from "@superset/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { ChevronRight, Pencil, PlayIcon, Zap } from "lucide-react";
+import { ChevronRight, Pencil, Play, Zap } from "lucide-react";
 import { useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
@@ -93,8 +93,8 @@ export function UserMessageRow({
 	const continuation = continuationKind(item.content);
 	if (continuation) {
 		return (
-			<div className="flex items-center gap-2 py-1 text-muted-foreground text-xs">
-				<PlayIcon aria-hidden className="size-2.5 shrink-0 fill-current" />
+			<div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+				<Play aria-hidden className="size-3.5 shrink-0" />
 				<span>
 					{pending ? (
 						<Trans>Continuing…</Trans>
@@ -104,10 +104,6 @@ export function UserMessageRow({
 						<Trans>Resumed</Trans>
 					)}
 				</span>
-				<span aria-hidden className="h-px min-w-6 flex-1 bg-border/50" />
-				{!pending && item.startedAtMs > 0 && (
-					<MessageTime atMs={item.startedAtMs} />
-				)}
 			</div>
 		);
 	}
