@@ -84,7 +84,7 @@ Most first-submission rejections in this category are one of these.
 ### Pre-flight
 
 - [ ] Demo account signs in with email, has **no two-factor prompt**, and lands
-      in an organization on Pro with a workspace that already has agent
+      in an organization on Pro with a cloud workspace that already has agent
       sessions. Reviewers will not install the desktop app.
 - [ ] Review notes in `store.config.js` still describe the current screens
       (the headings in that file map to the guidelines reviewers check:
