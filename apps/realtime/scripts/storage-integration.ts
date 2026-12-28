@@ -91,6 +91,7 @@ async function main() {
 	jwk.alg = "RS256";
 	jwk.use = "sig";
 
+	let unavailable = false;
 	const revoked = new Set<string>();
 	const jwks = Bun.serve({
 		port: JWKS_PORT,
@@ -100,6 +101,7 @@ async function main() {
 				pathname === "/api/auth/validate-bearer" &&
 				request.method === "POST"
 			) {
+				if (unavailable) return new Response(null, { status: 503 });
 				const bearer = request.headers.get("authorization");
 				return new Response(null, {
 					status: bearer && !revoked.has(bearer) ? 204 : 401,
@@ -299,6 +301,35 @@ async function main() {
 	const denied = await ticket(ORG_PAGE, revokedJwt);
 	check("refuses a revoked JWT", denied.status === 401, denied.status);
 
+	unavailable = true;
+	const unavailableTicket = await ticket(ORG_PAGE, memberJwt);
+	check(
+		"a validator outage denies access without invalidating the token",
+		unavailableTicket.status === 503,
+		unavailableTicket.status,
+	);
+	const forwardSocket = new WebSocket(
+		`ws://127.0.0.1:${PORT}/organization/${ORG}/workspace/${ORG_PAGE}/forwards?token=${encodeURIComponent(memberJwt)}`,
+	);
+	const closeCode = await new Promise<number>((resolve) => {
+		forwardSocket.onclose = (event) => resolve(event.code);
+		forwardSocket.onopen = () => {
+			resolve(1000);
+			forwardSocket.close();
+		};
+	});
+	check(
+		"the forward reporter can retry its token after an outage",
+		closeCode !== 4401 && closeCode !== 1000,
+		closeCode,
+	);
+	unavailable = false;
+	const recovered = await ticket(ORG_PAGE, memberJwt);
+	check(
+		"the same token works after validator recovery",
+		recovered.status === 200,
+		recovered.status,
+	);
 	const outsiderTicket = await ticket(ORG_PAGE, outsiderJwt);
 	check(
 		"refuses a viewer from another organization",

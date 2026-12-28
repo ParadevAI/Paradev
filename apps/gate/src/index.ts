@@ -267,10 +267,14 @@ export default {
 			if (current instanceof Response) return current;
 			return answerWith(await forward(current.target));
 		}
-		if (
-			!(await workerAccessAllowed(env.NEXT_PUBLIC_API_URL, "Sandbox", ticket))
-		)
-			return answer(401);
+		try {
+			if (
+				!(await workerAccessAllowed(env.NEXT_PUBLIC_API_URL, "Sandbox", ticket))
+			)
+				return answer(401);
+		} catch {
+			return answer(503);
+		}
 		const first = await forward(claims.target);
 		const { response } = first;
 		if (

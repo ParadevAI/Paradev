@@ -99,22 +99,31 @@ function unverifiedOrigin(token: string): {
 	return { kid, iss };
 }
 
+// Hono calls getResponse on HTTP errors. Reject the upgrade before the
+// handshake: the desktop stops retrying a token on a 4401 close.
+class WorkerAccessUnavailable extends Error {
+	getResponse() {
+		return new Response(null, {
+			status: 503,
+			headers: { "Cache-Control": "no-store" },
+		});
+	}
+}
+
 export async function workerAccessAllowed(
 	authUrl: string,
 	scheme: "Bearer" | "Sandbox" | "Realtime",
 	token: string,
 ) {
-	try {
-		const access = await fetch(new URL("/api/auth/validate-bearer", authUrl), {
-			method: "POST",
-			headers: { Authorization: `${scheme} ${token}` },
-			redirect: "manual",
-			signal: AbortSignal.timeout(5000),
-		});
-		return access.status === 204;
-	} catch {
-		return false;
-	}
+	const access = await fetch(new URL("/api/auth/validate-bearer", authUrl), {
+		method: "POST",
+		headers: { Authorization: `${scheme} ${token}` },
+		redirect: "manual",
+		signal: AbortSignal.timeout(5000),
+	}).catch(() => null);
+	if (access?.status === 204) return true;
+	if (access?.status === 401 || access?.status === 403) return false;
+	throw new WorkerAccessUnavailable();
 }
 
 /** The claims a Worker acts on, from a user JWT addressed to the API itself. */

@@ -77,6 +77,11 @@ const events = (level: Level) =>
 	);
 
 describe("gate", () => {
+	test("an unavailable validator refuses the request without invalidating the ticket", async () => {
+		const asked = serve({ [VALIDATE]: 503, "https://box.test": 200 });
+		expect((await call("POST", "https://box.test")).status).toBe(503);
+		expect(asked).toEqual([]);
+	});
 	test("a signed direct ticket cannot reach a box when access is revoked", async () => {
 		const asked = serve({ [VALIDATE]: 401, "https://box.test": 200 });
 		expect((await call("POST", "https://box.test")).status).toBe(401);

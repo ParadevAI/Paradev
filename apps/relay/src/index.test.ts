@@ -54,6 +54,7 @@ const jwks = Bun.serve({
 	fetch: (request) => {
 		const url = new URL(request.url);
 		if (url.pathname === "/api/auth/validate-bearer") {
+			if (apiDown) return new Response(null, { status: 503 });
 			const authorized =
 				request.method === "POST" &&
 				request.headers.get("authorization")?.startsWith("Bearer ") &&
@@ -190,6 +191,11 @@ test("rejects a signed but revoked bearer before forwarding to the host", async 
 	expect(proxied).toEqual([]);
 });
 
+test("a validator outage refuses access without expiring the bearer", async () => {
+	apiDown = true;
+	expect((await call("/trpc/workspace.list")).status).toBe(503);
+	expect(proxied).toEqual([]);
+});
 test("still forwards the host tRPC router", async () => {
 	const response = await call("/trpc/workspace.list", { method: "POST" });
 
