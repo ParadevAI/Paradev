@@ -16784,6 +16784,9 @@ msgstr "PR審查評論"
 msgid "PR review submitted…"
 msgstr "提交了PR審查…"
 
+msgid "PR updates paused"
+msgstr "PR 更新已暫停"
+
 msgid "PR URL"
 msgstr "PR連結"
 

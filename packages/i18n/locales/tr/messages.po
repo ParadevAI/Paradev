@@ -16784,6 +16784,9 @@ msgstr "PR inceleme yorumu"
 msgid "PR review submitted…"
 msgstr "PR incelemesi gönderildi…"
 
+msgid "PR updates paused"
+msgstr "PR güncellemeleri duraklatıldı"
+
 msgid "PR URL"
 msgstr "PR URL'si"
 

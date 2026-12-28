@@ -16784,6 +16784,9 @@ msgstr "PR-reviewopmerking"
 msgid "PR review submitted…"
 msgstr "PR-review ingediend…"
 
+msgid "PR updates paused"
+msgstr "PR-updates gepauzeerd"
+
 msgid "PR URL"
 msgstr "PR-URL"
 

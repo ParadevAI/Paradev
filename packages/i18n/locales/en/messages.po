@@ -16784,6 +16784,9 @@ msgstr "PR review comment"
 msgid "PR review submitted…"
 msgstr "PR review submitted…"
 
+msgid "PR updates paused"
+msgstr "PR updates paused"
+
 msgid "PR URL"
 msgstr "PR URL"
 

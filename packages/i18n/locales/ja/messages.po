@@ -16784,6 +16784,9 @@ msgstr "PRレビューコメント"
 msgid "PR review submitted…"
 msgstr "PRレビュー送信…"
 
+msgid "PR updates paused"
+msgstr "PR の更新を一時停止中"
+
 msgid "PR URL"
 msgstr "PRのURL"
 

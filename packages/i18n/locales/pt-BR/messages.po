@@ -16784,6 +16784,9 @@ msgstr "Comentário de revisão de PR"
 msgid "PR review submitted…"
 msgstr "Revisão de PR enviada…"
 
+msgid "PR updates paused"
+msgstr "Atualizações de PR pausadas"
+
 msgid "PR URL"
 msgstr "URL do PR"
 

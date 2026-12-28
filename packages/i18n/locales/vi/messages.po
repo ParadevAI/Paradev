@@ -16784,6 +16784,9 @@ msgstr "Bình luận review PR"
 msgid "PR review submitted…"
 msgstr "Đã gửi review PR…"
 
+msgid "PR updates paused"
+msgstr "Đã tạm dừng cập nhật PR"
+
 msgid "PR URL"
 msgstr "URL của PR"
 

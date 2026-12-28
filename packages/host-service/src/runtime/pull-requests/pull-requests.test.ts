@@ -1062,6 +1062,41 @@ describe("PullRequestRuntimeManager refresh", () => {
 		});
 	});
 
+	test("a gh HTTP response ends an outage even when the fallback loses connectivity", async () => {
+		const db = createRealDb();
+		seedProject(db);
+		const offline = Object.assign(new Error("offline"), { code: "ENOTFOUND" });
+		const manager = createManager(db, {
+			execGh: async () => {
+				throw new Error("gh: Not Found (HTTP 404)");
+			},
+			github: async () => {
+				throw offline;
+			},
+		});
+		const events: string[] = [];
+		const gate = new GitHubAvailabilityGate({
+			now: () => 0,
+			onConnectivity: ({ event }) => events.push(event),
+		});
+		const runtime = manager as unknown as {
+			githubGate: GitHubAvailabilityGate;
+			getCachedOpenPullRequests(
+				repo: typeof REPO,
+				options: { bypassCache: boolean },
+			): Promise<unknown[]>;
+		};
+		runtime.githubGate = gate;
+		gate.recordFailure(offline);
+		await withSilencedWarnings(async () => {
+			await expect(
+				runtime.getCachedOpenPullRequests(REPO, { bypassCache: true }),
+			).rejects.toThrow("offline");
+		});
+		expect(events).toEqual(["github_unreachable", "github_recovered"]);
+		expect(gate.retryAfterMs()).toBe(60_000);
+	});
+
 	test("a successful probe lets a previously held repo retry immediately", async () => {
 		const db = createRealDb();
 		seedProject(db);

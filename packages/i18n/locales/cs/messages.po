@@ -16784,6 +16784,9 @@ msgstr "Komentář v revizi PR"
 msgid "PR review submitted…"
 msgstr "Odeslána revize PR…"
 
+msgid "PR updates paused"
+msgstr "Aktualizace PR pozastaveny"
+
 msgid "PR URL"
 msgstr "URL PR"
 
