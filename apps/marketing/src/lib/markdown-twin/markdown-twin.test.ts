@@ -36,6 +36,9 @@ test("maps a .md URL to the route that renders it", () => {
 		"/zh-CN/md/legal/privacy",
 	);
 	expect(markdownRewritePath("/pricing.md", null)).toBe("/en/md/page/pricing");
+	expect(markdownRewritePath("/fr/reviews.md", null)).toBe(
+		"/fr/md/page/reviews",
+	);
 });
 
 test("maps a page URL to its Markdown route when the client asks for Markdown", () => {

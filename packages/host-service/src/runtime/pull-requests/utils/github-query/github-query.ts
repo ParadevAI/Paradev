@@ -1,5 +1,6 @@
 import type { Octokit } from "@octokit/rest";
 import type { ExecGh } from "../../../../trpc/router/workspace-creation/utils/exec-gh";
+import { checkRollupCursor } from "../check-rollup-cursor";
 import type {
 	GitHubCheckContextNode,
 	GitHubPullRequestHeadRef,
@@ -25,10 +26,6 @@ interface RestCheckRun {
 	status?: string | null;
 	started_at?: string | null;
 	completed_at?: string | null;
-}
-
-interface RestCheckRunsResponse {
-	check_runs?: RestCheckRun[];
 }
 
 interface RestCommitStatus {
@@ -472,6 +469,44 @@ export async function fetchPullRequestReviewDecision(
 	return mapReviewDecision(response.data, prState);
 }
 
+const CHECKS_PER_PAGE = 100;
+// Bounds the requests one PR can cost: 1,000 check runs and 1,000 statuses.
+const MAX_CHECKS_PAGES = 10;
+
+async function fetchEveryPage(
+	fetchPage: (page: number) => Promise<unknown>,
+): Promise<unknown[]> {
+	const readPage = async (page: number) => {
+		const result = await fetchPage(page);
+		if (!Array.isArray(result))
+			throw new Error(`Invalid GitHub checks on page ${page}`);
+		return result;
+	};
+	const items: unknown[] = [];
+	for (let page = 1; page <= MAX_CHECKS_PAGES; page++) {
+		const pageItems = await readPage(page);
+		items.push(...pageItems);
+		if (pageItems.length < CHECKS_PER_PAGE) return items;
+	}
+	// A full final page may be exactly the limit. Probe for overflow before reporting success.
+	if ((await readPage(MAX_CHECKS_PAGES + 1)).length) {
+		throw new Error("GitHub checks exceeded the REST pagination limit");
+	}
+	return items;
+}
+
+function toCheckContextNodes(
+	checkRuns: unknown[],
+	statuses: unknown[],
+): GitHubCheckContextNode[] {
+	return [
+		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
+		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
+	].filter(
+		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
+	);
+}
+
 export async function fetchPullRequestChecksFromGh(
 	execGh: ExecGh,
 	repository: {
@@ -480,35 +515,27 @@ export async function fetchPullRequestChecksFromGh(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsRaw, statusesRaw] = await Promise.all([
+	// Not `gh api --paginate`: `ConditionalGh` cannot parse or cache its output.
+	const fetchPage = (endpoint: string, page: number) =>
 		execGh([
 			"api",
 			"--method",
 			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/check-runs`,
+			`repos/${repository.owner}/${repository.name}/commits/${headSha}/${endpoint}`,
 			"-f",
-			"per_page=100",
-		]),
-		execGh([
-			"api",
-			"--method",
-			"GET",
-			`repos/${repository.owner}/${repository.name}/commits/${headSha}/statuses`,
+			`per_page=${CHECKS_PER_PAGE}`,
 			"-f",
-			"per_page=100",
-		]),
+			`page=${page}`,
+		]);
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const raw = await fetchPage("check-runs", page);
+			return isRecord(raw) ? raw.check_runs : null;
+		}),
+		fetchEveryPage((page) => fetchPage("statuses", page)),
 	]);
-	const checkRuns = isRecord(checkRunsRaw)
-		? asArray((checkRunsRaw as RestCheckRunsResponse).check_runs)
-		: [];
-	const statuses = asArray(statusesRaw);
 
-	return [
-		...checkRuns.map((item) => toCheckRunNode(item as RestCheckRun)),
-		...statuses.map((item) => toStatusContextNode(item as RestCommitStatus)),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
-	);
+	return toCheckContextNodes(checkRuns, statuses);
 }
 
 export async function fetchPullRequestChecks(
@@ -519,31 +546,30 @@ export async function fetchPullRequestChecks(
 	},
 	headSha: string,
 ): Promise<GitHubCheckContextNode[]> {
-	const [checkRunsResponse, statusesResponse] = await Promise.all([
-		octokit.rest.checks.listForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+	const request = {
+		owner: repository.owner,
+		repo: repository.name,
+		ref: headSha,
+		per_page: CHECKS_PER_PAGE,
+	};
+	const [checkRuns, statuses] = await Promise.all([
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.checks.listForRef({
+				...request,
+				page,
+			});
+			return response.data.check_runs;
 		}),
-		octokit.rest.repos.listCommitStatusesForRef({
-			owner: repository.owner,
-			repo: repository.name,
-			ref: headSha,
-			per_page: 100,
+		fetchEveryPage(async (page) => {
+			const response = await octokit.rest.repos.listCommitStatusesForRef({
+				...request,
+				page,
+			});
+			return response.data;
 		}),
 	]);
 
-	return [
-		...checkRunsResponse.data.check_runs.map((item) =>
-			toCheckRunNode(item as RestCheckRun),
-		),
-		...statusesResponse.data.map((item) =>
-			toStatusContextNode(item as RestCommitStatus),
-		),
-	].filter(
-		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
-	);
+	return toCheckContextNodes(checkRuns, statuses);
 }
 
 export interface BatchedPullRequest {
@@ -554,22 +580,27 @@ export interface BatchedPullRequest {
 	isInMergeQueue: boolean | null;
 	/** The head has more checks than one page holds; `checks` is partial. */
 	checksTruncated: boolean;
+	checksCursor: string | null;
 }
 
 // Heads per query. Each one asks for up to 10 PRs with their head commit's
 // checks, so the query stays a few points and far from GitHub's node limit.
 export const BATCHED_PULL_REQUEST_HEADS_PER_QUERY = 10;
 
+function checkFields(after: string) {
+	return `statusCheckRollup { contexts(first: 100${after}) { pageInfo { hasNextPage endCursor } nodes {
+__typename
+... on CheckRun { name conclusion detailsUrl status startedAt completedAt }
+... on StatusContext { context state targetUrl createdAt }
+} } }`;
+}
+
 const BATCHED_PULL_REQUEST_FIELDS = `fragment BatchedPullRequest on PullRequest {
 number title url state isDraft headRefName headRefOid isCrossRepository updatedAt mergedAt
 headRepositoryOwner { login } headRepository { name }
 mergeQueueEntry { id }
 reviews(last: 100) { nodes { state submittedAt author { login } } }
-commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { pageInfo { hasNextPage } nodes {
-__typename
-... on CheckRun { name conclusion detailsUrl status startedAt completedAt }
-... on StatusContext { context state targetUrl createdAt }
-} } } } } }
+commits(last: 1) { nodes { commit { ${checkFields("")} } } }
 }`;
 
 function batchedPullRequestsQuery(headCount: number): string {
@@ -689,6 +720,10 @@ function normalizeBatchedPullRequest(raw: unknown): BatchedPullRequest | null {
 			node.state === "OPEN" && !node.isDraft
 				? isRecord(raw.mergeQueueEntry)
 				: null,
+		checksCursor:
+			isRecord(rollup?.contexts) && isRecord(rollup.contexts.pageInfo)
+				? stringOrNull(rollup.contexts.pageInfo.endCursor)
+				: null,
 		checksTruncated:
 			rollup !== null &&
 			isRecord(rollup.contexts) &&
@@ -766,36 +801,100 @@ function batchedPullRequestsVariables(
 	return variables;
 }
 
-/** Raw `data` for `parseBatchedPullRequests`. */
-export async function fetchPullRequestsByHeadsFromGh(
-	execGh: ExecGh,
-	repository: { owner: string; name: string },
-	heads: GitHubPullRequestHeadRef[],
-): Promise<unknown> {
-	const args = [
-		"api",
-		"graphql",
-		"-f",
-		`query=${batchedPullRequestsQuery(heads.length)}`,
-	];
-	for (const [key, value] of Object.entries(
-		batchedPullRequestsVariables(repository, heads),
-	)) {
-		args.push("-f", `${key}=${value}`);
-	}
-	const raw = await execGh(args);
-	// `gh api graphql` wraps the payload in `{ data: ... }`; Octokit unwraps it.
-	return isRecord(raw) ? raw.data : null;
-}
+type RunQuery = (
+	query: string,
+	variables: Record<string, string>,
+) => Promise<unknown>;
 
-/** Raw `data` for `parseBatchedPullRequests`. */
-export async function fetchPullRequestsByHeads(
-	octokit: Octokit,
+export async function fetchBatchedPullRequests(
+	runQuery: RunQuery,
 	repository: { owner: string; name: string },
 	heads: GitHubPullRequestHeadRef[],
-): Promise<unknown> {
-	return octokit.graphql(
+) {
+	const data = await runQuery(
 		batchedPullRequestsQuery(heads.length),
 		batchedPullRequestsVariables(repository, heads),
 	);
+	const results = parseBatchedPullRequests(data, heads);
+	const pending = new Map<
+		number,
+		{ pr: BatchedPullRequest; seen: Set<string> }
+	>();
+	results.forEach((pr, index) => {
+		if (pr && !(pr instanceof Error) && pr.checksTruncated) {
+			pending.set(index, { pr, seen: new Set() });
+		}
+	});
+
+	while (pending.size) {
+		const definitions = ["$owner:String!", "$name:String!"];
+		const variables: Record<string, string> = {
+			owner: repository.owner,
+			name: repository.name,
+		};
+		const selections: string[] = [];
+		for (const [index, { pr, seen }] of pending) {
+			try {
+				variables[`cursor${index}`] = checkRollupCursor(
+					seen,
+					pr.node.number,
+					pr.checksCursor,
+				);
+			} catch {
+				pending.delete(index);
+				continue;
+			}
+			definitions.push(`$sha${index}:GitObjectID!, $cursor${index}:String!`);
+			variables[`sha${index}`] = pr.node.headRefOid;
+			selections.push(
+				`h${index}:object(oid:$sha${index}) { ... on Commit { ${checkFields(`, after:$cursor${index}`)} } }`,
+			);
+		}
+		if (!pending.size) break;
+		// The runtime retries unfinished PRs over REST. Keep the completed heads in this batch.
+		const page = await runQuery(
+			`query(${definitions.join(",")}) { repository(owner:$owner,name:$name) { ${selections.join("\n")} } }`,
+			variables,
+		).catch(() => null);
+		const repo =
+			isRecord(page) && isRecord(page.repository) ? page.repository : null;
+		for (const [index, { pr }] of pending) {
+			const commit = repo?.[`h${index}`];
+			const contexts =
+				isRecord(commit) && isRecord(commit.statusCheckRollup)
+					? commit.statusCheckRollup.contexts
+					: null;
+			if (
+				!isRecord(contexts) ||
+				!Array.isArray(contexts.nodes) ||
+				!isRecord(contexts.pageInfo) ||
+				typeof contexts.pageInfo.hasNextPage !== "boolean"
+			) {
+				pending.delete(index);
+				continue;
+			}
+			pr.checks.push(
+				...contexts.nodes
+					.map(normalizeGraphqlCheckContext)
+					.filter((node) => node !== null),
+			);
+			pr.checksCursor = stringOrNull(contexts.pageInfo.endCursor);
+			pr.checksTruncated = contexts.pageInfo.hasNextPage;
+			if (!pr.checksTruncated) pending.delete(index);
+		}
+	}
+	return results;
+}
+
+export async function queryGitHubFromGh(
+	execGh: ExecGh,
+	query: string,
+	variables: Record<string, string>,
+) {
+	const args = ["api", "graphql", "-f", `query=${query}`];
+	for (const [key, value] of Object.entries(variables)) {
+		args.push("-f", `${key}=${value}`);
+	}
+	const raw = await execGh(args);
+	return isRecord(raw) ? raw.data : null;
 }

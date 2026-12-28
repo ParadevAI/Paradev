@@ -4,6 +4,7 @@ import { type ActiveAgentStatus, isActiveAgentStatus } from "./agent-status";
 export const REALTIME_NUDGE_KINDS = [
 	"hosts",
 	"cloud_workspaces",
+	"environments",
 	"automation_runs",
 	"pull_requests",
 	"plugins",

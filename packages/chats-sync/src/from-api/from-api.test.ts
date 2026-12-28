@@ -258,3 +258,61 @@ test("a message sent with an API key names the key; others don't", () => {
 	);
 	expect(toMessage(apiMessage({}))).not.toHaveProperty("viaKey");
 });
+
+test("a Dev's card for a task it moved says to what; a status this build does not know is dropped", () => {
+	expect(
+		toMessage(apiMessage({ taskId: "t1", taskChange: { status: "done" } })),
+	).toMatchObject({ taskId: "t1", taskChange: { status: "done" } });
+	expect(
+		toMessage(apiMessage({ taskId: "t1", taskChange: { status: "blocked" } })),
+	).not.toHaveProperty("taskChange");
+});
+
+test("a Dev you do not own keeps the names of the plugins it uses", () => {
+	const state = fromBootstrap(
+		bootstrap({
+			devs: [
+				apiDev({
+					id: "m-priya",
+					ownerUserId: "u2",
+					pluginNames: ["linear", "github"],
+				}),
+			],
+		}),
+	);
+	expect(state.devs["m-priya"]).toMatchObject({
+		pluginNames: ["linear", "github"],
+	});
+	expect(state.devs["m-priya"]).not.toHaveProperty("plugins");
+});
+
+test("an event message keeps its event and what the Dev did; one still in work has no status", () => {
+	const event = {
+		automationId: "a1",
+		automationName: "Deploy watch",
+		source: "github",
+		title: "PR #482 opened: Fix the flaky deploy",
+		url: "https://github.com/o/r/pull/482",
+		at: "2026-10-10T09:00:00.000Z",
+	};
+	expect(
+		toMessage(
+			apiMessage({
+				automationRunId: "r1",
+				event,
+				eventStatus: "did",
+				eventNote: "Commented on the PR",
+			}),
+		),
+	).toMatchObject({
+		automationRunId: "r1",
+		event,
+		eventStatus: "did",
+		eventNote: "Commented on the PR",
+	});
+	const working = toMessage(
+		apiMessage({ event, eventStatus: null, eventNote: null }),
+	);
+	expect(working).not.toHaveProperty("eventStatus");
+	expect(working).not.toHaveProperty("eventNote");
+});

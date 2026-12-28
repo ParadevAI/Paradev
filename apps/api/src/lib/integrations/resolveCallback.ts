@@ -1,6 +1,8 @@
+import { acceptsCredential } from "@superset/auth/account-access";
 import { findOrgMembership } from "@superset/db/utils";
+import { TRPCError } from "@trpc/server";
 
-import { verifySignedState } from "@/lib/oauth-state";
+import { basePayloadSchema, verifySignedState } from "@/lib/oauth-state";
 import { exitOAuthFlow, readStateCookie, type StateCookie } from "./oauthFlow";
 
 type ResolveCallbackOptions<Name extends string> = {
@@ -23,6 +25,7 @@ export type CallbackContext<Name extends string> = {
 	organizationId: string;
 	userId: string;
 	role: string;
+	authorizedAt: Date;
 	url: URL;
 	params: Record<Name, string>;
 	/** The raw state token, for a flow carrying more than the identity. */
@@ -78,12 +81,15 @@ export async function resolveCallback<Name extends string>(
 		return fail("invalid_state");
 	}
 
-	const stateData = verifySignedState(state);
+	const stateData = verifySignedState(state, basePayloadSchema);
 	if (!stateData) return fail("invalid_state");
 	const { organizationId, userId } = stateData;
 
 	const membership = await findOrgMembership({ userId, organizationId });
-	if (!membership) {
+	if (
+		!membership ||
+		!(await acceptsCredential(userId, new Date(stateData.timestamp)))
+	) {
 		console.error("[integrations] callback membership verification failed:", {
 			organizationId,
 			userId,
@@ -95,10 +101,16 @@ export async function resolveCallback<Name extends string>(
 		organizationId,
 		userId,
 		role: membership.role,
+		authorizedAt: new Date(stateData.timestamp),
 		url,
 		params,
 		state,
 		exit,
 		fail,
 	};
+}
+
+export function onConnectionDenied(error: unknown): null {
+	if (error instanceof TRPCError && error.code === "FORBIDDEN") return null;
+	throw error;
 }

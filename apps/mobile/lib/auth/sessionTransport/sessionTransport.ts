@@ -1,8 +1,8 @@
 import { authClient } from "../client";
 import type { SessionFetch, SessionHeaders } from "./sessionTransport.types";
 
-export const sessionHeaders: SessionHeaders = () => {
-	const cookie = authClient.getCookie();
+export const sessionHeaders: SessionHeaders = async () => {
+	const cookie = await authClient.getCookie();
 	const headers: Record<string, string> = {};
 	if (cookie) headers.Cookie = cookie;
 	return headers;

@@ -69,11 +69,14 @@ import {
 } from "../utils/active-org";
 import { dispatchAutomation } from "./dispatch";
 import {
+	assertAutomationUpdateTarget,
 	assertNotArchived,
+	automationAgentUpdate,
 	automationBaseColumns,
 	automationNotFound,
 	getAutomationForUser,
 	NO_SCHEDULE,
+	notDevAutomation,
 	promptSourceFromSession,
 	recordPromptVersion,
 	refreshScheduleNextRuns,
@@ -241,6 +244,7 @@ function selectRuns(args: {
 		.where(
 			and(
 				eq(automationRuns.organizationId, args.organizationId),
+				notDevAutomation,
 				args.automationId
 					? eq(automationRuns.automationId, args.automationId)
 					: isNull(automations.archivedAt),
@@ -503,6 +507,7 @@ export const automationRouter = {
 				.where(
 					and(
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 						input?.archived
 							? isNotNull(automations.archivedAt)
 							: isNull(automations.archivedAt),
@@ -547,6 +552,7 @@ export const automationRouter = {
 					and(
 						eq(automations.id, input.id),
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -636,6 +642,7 @@ export const automationRouter = {
 						name: input.name,
 						prompt: input.prompt,
 						agent: input.agent,
+						model: input.model ?? null,
 						...target,
 						machineSize: input.machineSize ?? null,
 						// Every automation groups its runs out of the box; explicit
@@ -727,10 +734,6 @@ export const automationRouter = {
 				},
 				input.agent ?? existing.agent,
 			);
-			assertPromptFitsTarget(
-				target.targetHostId,
-				input.prompt ?? existing.prompt,
-			);
 
 			assertScheduleNotShadowed(input.rrule, input.triggers);
 
@@ -751,26 +754,41 @@ export const automationRouter = {
 						}).nextRunAt
 					: existing.nextRunAt;
 
+			const group =
+				input.group === undefined
+					? undefined
+					: await resolveAutomationGroup(organizationId, input.group);
 			const updated = await dbWs.transaction(async (tx) => {
+				const [current] = await tx
+					.select({ ...automationBaseColumns, prompt: automations.prompt })
+					.from(automations)
+					.where(
+						and(
+							eq(automations.id, input.id),
+							eq(automations.organizationId, organizationId),
+							eq(automations.ownerUserId, ctx.session.user.id),
+							notDevAutomation,
+						),
+					)
+					.for("update");
+				assertAutomationUpdateTarget(existing, current, target, input);
+				assertPromptFitsTarget(
+					target.targetHostId,
+					input.prompt ?? current.prompt,
+				);
+
 				const [row] = await tx
 					.update(automations)
 					.set({
-						name: input.name ?? existing.name,
-						agent: input.agent ?? existing.agent,
+						name: input.name,
+						...automationAgentUpdate(input, current.agent),
 						...target,
 						...(input.machineSize !== undefined
 							? { machineSize: input.machineSize }
 							: {}),
-						tags: input.tags ?? existing.tags,
-						...(input.group !== undefined
-							? {
-									group: await resolveAutomationGroup(
-										organizationId,
-										input.group,
-									),
-								}
-							: {}),
-						prompt: input.prompt ?? existing.prompt,
+						tags: input.tags,
+						group,
+						prompt: input.prompt,
 					})
 					.where(eq(automations.id, input.id))
 					.returning();
@@ -785,7 +803,7 @@ export const automationRouter = {
 
 				// Only on a real change, so saving a scope tweak doesn't mint a
 				// version identical to the last one.
-				if (input.prompt !== undefined && input.prompt !== existing.prompt) {
+				if (input.prompt !== undefined && input.prompt !== current.prompt) {
 					await recordPromptVersion(tx, {
 						automationId: row.id,
 						authorUserId: ctx.session.user.id,
@@ -855,6 +873,7 @@ export const automationRouter = {
 					and(
 						eq(automations.id, input.id),
 						eq(automations.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -1284,10 +1303,12 @@ export const automationRouter = {
 					automationEvents,
 					eq(automationEvents.id, automationRuns.eventId),
 				)
+				.innerJoin(automations, eq(automations.id, automationRuns.automationId))
 				.where(
 					and(
 						eq(automationRuns.id, input.runId),
 						eq(automationRuns.organizationId, organizationId),
+						notDevAutomation,
 					),
 				)
 				.limit(1);
@@ -1334,7 +1355,12 @@ export const automationRouter = {
 			})
 			.from(automationRuns)
 			.innerJoin(automations, eq(automations.id, automationRuns.automationId))
-			.where(eq(automationRuns.organizationId, organizationId))
+			.where(
+				and(
+					eq(automationRuns.organizationId, organizationId),
+					notDevAutomation,
+				),
+			)
 			.orderBy(automationRuns.automationId, desc(automationRuns.createdAt));
 	}),
 
@@ -1367,6 +1393,7 @@ export const automationRouter = {
 					eq(automationRuns.organizationId, organizationId),
 					gte(automationRuns.createdAt, since),
 					isNull(automations.archivedAt),
+					notDevAutomation,
 				),
 			)
 			.groupBy(sql`1`, automationRuns.status);

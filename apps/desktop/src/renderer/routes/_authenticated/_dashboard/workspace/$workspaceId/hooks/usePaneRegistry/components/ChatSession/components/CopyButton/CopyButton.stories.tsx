@@ -42,6 +42,7 @@ export const CopyFails: Story = {
 		const button = within(canvasElement).getByRole("button");
 		await userEvent.click(button);
 		await waitFor(() => expect(error).toHaveBeenCalled());
-		await expect(button).toHaveAccessibleName("Copy code");
+		await expect(button).toHaveAccessibleName("Copy failed");
+		await expect(button).toHaveFocus();
 	},
 };

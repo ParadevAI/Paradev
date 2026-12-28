@@ -1,7 +1,12 @@
 export { AmbiguousConnectionError } from "../../../lib/connectors/lookup";
 export { AmbiguousPluginError } from "../connections";
-export { buildPluginServer, endUpstreamSessions } from "./plugin-server";
 export {
+	buildPluginServer,
+	endUpstreamSessions,
+	notInstalledServer,
+} from "./plugin-server";
+export {
+	installUrl,
 	PluginNotInstalledError,
 	type PluginTarget,
 	PluginTargetError,

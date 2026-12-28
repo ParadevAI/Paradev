@@ -13,20 +13,18 @@ import {
 } from "@superset/shared/dev-credentials";
 import { and, eq } from "drizzle-orm";
 import { env } from "./env";
+import { devCliRedirectUris } from "./lib/oauth-redirect";
 import { auth } from "./server";
 
 const CLI_LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
 
-const CLI_WEB_URLS = [
-	...new Set(
+const CLI_REDIRECT_URIS = [
+	...CLI_LOOPBACK_PORTS.map((port) => `http://127.0.0.1:${port}/callback`),
+	...devCliRedirectUris(
 		[process.env.SUPERSET_WEB_URL, env.NEXT_PUBLIC_WEB_URL].filter(
 			(url): url is string => Boolean(url),
 		),
 	),
-];
-const CLI_REDIRECT_URIS = [
-	...CLI_LOOPBACK_PORTS.map((port) => `http://127.0.0.1:${port}/callback`),
-	...CLI_WEB_URLS.map((url) => new URL("/cli/auth/code", url).toString()),
 ];
 
 async function seedDevAccount(): Promise<string> {

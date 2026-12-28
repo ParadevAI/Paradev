@@ -15,6 +15,7 @@ type LinkTarget = { href: string; url: URL | null; isLocalPath: boolean };
 type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 
 const SERVICE_HOSTS: [RegExp, string][] = [
+	[/(^|\.)beeper\.com$/, "beeper"],
 	[/^mail\.google\.com$/, "gmail"],
 	[/^calendar\.google\.com$/, "google-calendar"],
 	[/^(www\.)?linear\.app$/, "linear"],

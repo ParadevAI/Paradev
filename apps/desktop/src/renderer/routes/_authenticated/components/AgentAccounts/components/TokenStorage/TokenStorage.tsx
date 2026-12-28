@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { COMPANY } from "@superset/shared/constants";
 import { Cloud, HardDrive } from "lucide-react";
 import { useId } from "react";
 
@@ -51,14 +52,26 @@ export function TokenStorage({
 					</label>
 				);
 			})}
-			{value === "local" && (
-				<p className="col-span-2 text-xs text-muted-foreground">
+			<p className="col-span-2 text-xs text-muted-foreground">
+				{value === "local" ? (
 					<Trans>
 						Local accounts work on this host only. Use Managed for cloud
 						workspaces.
 					</Trans>
-				</p>
-			)}
+				) : (
+					<>
+						<Trans>Model calls go through Paradev's router.</Trans>{" "}
+						<a
+							href={`${COMPANY.DOCS_URL}/faq#model-calls`}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="text-primary hover:underline"
+						>
+							<Trans>Learn more</Trans>
+						</a>
+					</>
+				)}
+			</p>
 		</fieldset>
 	);
 }

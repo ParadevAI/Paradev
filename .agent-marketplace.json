@@ -418,6 +418,16 @@
 			"version": "1.0.0"
 		},
 		{
+			"name": "beeper",
+			"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "communication",
+			"source": "./plugins/beeper",
+			"version": "1.0.1"
+		},
+		{
 			"name": "onecli",
 			"description": "Let agents call any API with no key in the workspace. OneCLI adds the key from your vault as the call leaves, under rules you set.",
 			"author": {

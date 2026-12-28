@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
+import { mcpServerOf } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 
 const PARADEV_SERVERS: ReadonlySet<string> = new Set(["superset", "paradev"]);
@@ -524,7 +525,7 @@ export type ParadevToolChip = {
 };
 
 function paradevToolName(item: ToolCall): string | null {
-	const server = item.mcpServer;
+	const server = mcpServerOf(item);
 	if (!server || !PARADEV_SERVERS.has(server.name)) return null;
 	return Object.hasOwn(PARADEV_TOOL_LABELS, server.tool) ? server.tool : null;
 }

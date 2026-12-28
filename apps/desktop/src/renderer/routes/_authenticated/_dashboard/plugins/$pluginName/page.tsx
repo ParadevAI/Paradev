@@ -12,6 +12,7 @@ import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/uti
 import { PluginDetail } from "./components/PluginDetail";
 
 export type PluginDetailSearch = {
+	marketplace?: string;
 	connect?: boolean;
 	connected?: string;
 	error?: string;
@@ -23,6 +24,8 @@ export const Route = createFileRoute(
 )({
 	component: PluginDetailPage,
 	validateSearch: (search: Record<string, unknown>): PluginDetailSearch => ({
+		marketplace:
+			typeof search.marketplace === "string" ? search.marketplace : undefined,
 		connect: isTrueSearchParam(search.connect) ? true : undefined,
 		connected:
 			typeof search.connected === "string" ? search.connected : undefined,
@@ -34,7 +37,7 @@ export const Route = createFileRoute(
 function useConnectOutcome(plugin: string, onConnected: () => void) {
 	const { t } = useLingui();
 	const navigate = Route.useNavigate();
-	const { connected, error, owner } = Route.useSearch();
+	const { connected, error, owner, marketplace } = Route.useSearch();
 	const onConnectedRef = useRef(onConnected);
 	onConnectedRef.current = onConnected;
 
@@ -77,29 +80,36 @@ function useConnectOutcome(plugin: string, onConnected: () => void) {
 			toast.error(t({ message: `Could not connect ${plugin}. Try again.` }));
 		}
 
-		void navigate({ search: {}, replace: true });
-	}, [connected, error, owner, navigate, plugin, t]);
+		void navigate({ search: { marketplace }, replace: true });
+	}, [connected, error, owner, marketplace, navigate, plugin, t]);
 }
 
 function PluginDetailPage() {
 	const { pluginName } = Route.useParams();
 	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
-	const { plugins, isLoading } = usePluginCatalog();
-	const plugin = plugins.find((entry) => entry.name === pluginName);
-	const { connect } = Route.useSearch();
+	const { connect, marketplace } = Route.useSearch();
+	const { plugins, isLoading } = usePluginCatalog({
+		allMarketplaces: Boolean(marketplace),
+	});
+	const plugin = plugins.find(
+		(entry) =>
+			entry.name === pluginName &&
+			(!marketplace || entry.marketplace === marketplace),
+	);
 	const navigate = Route.useNavigate();
 
 	const installAfterConnect = useInstallAfterConnect();
 	const onConnected = useCallback(
 		() =>
-			void installAfterConnect(pluginName).catch((error: unknown) =>
-				console.error(
-					"[plugins] install after connect failed",
-					pluginName,
-					error,
-				),
+			void installAfterConnect(pluginName, marketplace).catch(
+				(error: unknown) =>
+					console.error(
+						"[plugins] install after connect failed",
+						pluginName,
+						error,
+					),
 			),
-		[installAfterConnect, pluginName],
+		[installAfterConnect, pluginName, marketplace],
 	);
 	const [connectedCount, setConnectedCount] = useState(0);
 	const onConnectOutcome = useCallback(() => {
@@ -113,8 +123,8 @@ function PluginDetailPage() {
 	);
 
 	useEffect(() => {
-		if (connect) void navigate({ search: {}, replace: true });
-	}, [connect, navigate]);
+		if (connect) void navigate({ search: { marketplace }, replace: true });
+	}, [connect, marketplace, navigate]);
 
 	if (env.NODE_ENV !== "development") {
 		if (isEnabled === undefined) return null;

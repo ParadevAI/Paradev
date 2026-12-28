@@ -3,12 +3,14 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { installRuntime } from "@superset/shared/standalone-runtime";
 import {
 	parseUpdateOutput,
 	SelfUpdateError,
@@ -37,12 +39,17 @@ interface Harness {
 function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	const dir = mkdtempSync(join(tmpdir(), "self-update-"));
 	scratch.push(dir);
-	const root = join(dir, "superset");
-	mkdirSync(join(root, "bin"), { recursive: true });
-	mkdirSync(join(root, "lib"), { recursive: true });
-	writeFileSync(join(root, "bin", "superset"), "");
-	writeFileSync(join(root, "bin", "superset-host"), "");
-	writeFileSync(join(root, "lib", "version"), "old");
+	const root = join(dir, "runtime");
+	function stage(version: string) {
+		const staged = mkdtempSync(join(dir, "stage-"));
+		mkdirSync(join(staged, "bin"), { recursive: true });
+		mkdirSync(join(staged, "lib"), { recursive: true });
+		writeFileSync(join(staged, "bin", "superset"), "");
+		writeFileSync(join(staged, "bin", "superset-host"), "");
+		writeFileSync(join(staged, "lib", "version"), version);
+		return staged;
+	}
+	installRuntime(root, stage("old"));
 	const stateDir = join(dir, "state");
 	mkdirSync(stateDir);
 	writeFileSync(
@@ -81,16 +88,14 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 					stderr: "",
 				};
 			}
-			// Simulate what `superset update --keep-backup` leaves behind.
-			mkdirSync(join(`${root}.bak`, "lib"), { recursive: true });
-			writeFileSync(join(`${root}.bak`, "lib", "version"), "old");
-			writeFileSync(join(root, "lib", "version"), "new");
+			const backupRoot = installRuntime(root, stage("new"), true);
 			return {
 				ok: true,
 				stdout: JSON.stringify({
 					current: "1.22.0",
 					target: "1.27.0",
 					updated: true,
+					backupRoot,
 				}),
 				stderr: "",
 			};
@@ -170,7 +175,11 @@ describe("SelfUpdater", () => {
 			"exit 0",
 		]);
 		expect(h.spawned[0]).toBe(join(h.root, "bin", "superset-host"));
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).some((name) =>
+				name.startsWith("runtime.backup-"),
+			),
+		).toBe(false);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),
 		);
@@ -220,6 +229,23 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBeNull();
 	});
 
+	test("restores the running build if the CLI dies after the swap", async () => {
+		const h = harness();
+		const update = h.deps.runCliUpdate;
+		const unrelated = mkdtempSync(`${h.root}.backup-`);
+		writeFileSync(join(unrelated, "personal"), "work");
+		h.deps.runCliUpdate = async (...args) => {
+			await update(...args);
+			return { ok: false, stdout: "", stderr: "interrupted" };
+		};
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.updater.status().phase).toBe("failed");
+		expect(h.calls).not.toContain("stop");
+		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+		expect(readFileSync(join(unrelated, "personal"), "utf8")).toBe("work");
+	});
+
 	test("restarts a stale host when the CLI has already updated the on-disk build", async () => {
 		const h = harness({
 			runCliUpdate: async () => ({
@@ -238,6 +264,28 @@ describe("SelfUpdater", () => {
 		expect(h.exitCode).toBe(0);
 	});
 
+	test("a stale host recovers its own retained runtime when a manual update fails health", async () => {
+		let polls = 0;
+		const h = harness({
+			pollHealth: async () =>
+				++polls === 1 ? null : { version: "1.22.0", pid: 222 },
+		});
+		await h.deps.runCliUpdate("", ["update", "--keep-backup"]);
+		h.deps.runCliUpdate = async () => ({
+			ok: true,
+			stdout: JSON.stringify({
+				current: "1.27.0",
+				target: "1.27.0",
+				updated: false,
+			}),
+			stderr: "",
+		});
+		h.updater.start({ version: "1.27.0" });
+		await settle(h);
+		expect(h.updater.status().lastResult?.outcome).toBe("rolled-back");
+		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
+	});
+
 	test("rolls back to the backup when the successor never answers", async () => {
 		let polls = 0;
 		const h = harness({
@@ -251,7 +299,11 @@ describe("SelfUpdater", () => {
 		expect(h.killed).toBe(1);
 		expect(h.spawned).toHaveLength(2);
 		expect(readFileSync(join(h.root, "lib", "version"), "utf8")).toBe("old");
-		expect(existsSync(`${h.root}.bak`)).toBe(false);
+		expect(
+			readdirSync(join(h.root, "..")).some((name) =>
+				name.startsWith("runtime.backup-"),
+			),
+		).toBe(false);
 		expect(existsSync(`${h.root}.failed`)).toBe(false);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),

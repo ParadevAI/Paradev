@@ -375,7 +375,11 @@ export function backgroundTools(
 						kill(run.child);
 					},
 				);
-				const timer = setTimeout(() => kill(run.child), lifeMs);
+				let expired = false;
+				const timer = setTimeout(() => {
+					expired = true;
+					kill(run.child);
+				}, lifeMs);
 				void run.exited.then(async (code) => {
 					clearTimeout(timer);
 					clearInterval(poll);
@@ -385,9 +389,11 @@ export function backgroundTools(
 						? `${what} was stopped: more than ${limits.monitorPerHour} notices in an hour. Narrow what it prints before starting it again`
 						: stopped
 							? `${what} was stopped`
-							: code === 0 || code >= 128
+							: expired
 								? `${what} ended after ${seconds(lifeMs)}; start it again if you still need it`
-								: `${what}'s command exited with code ${code}`;
+								: code === 0 || code >= 128
+									? `${what} ended: its command finished`
+									: `${what}'s command exited with code ${code}`;
 					await host.end(
 						run.id,
 						{

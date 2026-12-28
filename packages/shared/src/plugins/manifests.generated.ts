@@ -1738,6 +1738,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"beeper": {
+		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+		"name": "beeper",
+		"version": "1.0.1",
+		"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"license": "MIT",
+		"homepage": "https://docs.paradev.com/plugins/available/beeper",
+		"repository": "https://github.com/paradevai/paradev",
+		"keywords": [
+			"beeper",
+			"chat",
+			"messages",
+			"inbox"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Beeper",
+					"category": "Communication",
+					"icon": "beeper"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "http://localhost:23373/v0/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "triage",
+				"description": "Search Beeper chats, catch up on unread messages across networks, find a conversation, or draft and send a reply in Beeper Desktop."
+			}
+		]
+	} as const,
 	"onecli": {
 		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
 		"name": "onecli",

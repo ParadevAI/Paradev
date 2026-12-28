@@ -40,7 +40,7 @@ async function moveCloudWorkspace(
  * The provisioning job and a delete race on the same row: a delete that
  * lands while the box is being made must win, or the job would flip a
  * `archived` row back to `awake` and strand a billed sandbox nothing lists.
- * Returns false when the row was no longer in any of `from`. A row that is
+ * Returns false if the status or the supplied box changed. A row that is
  * live again drops its failure; an archived one keeps why it failed. Only
  * `failCloudWorkspace` moves a row to `failed`.
  */
@@ -65,7 +65,7 @@ export async function failCloudWorkspace(args: {
 	box?: string;
 	reason: CloudWorkspaceFailureReason;
 	error: unknown;
-}): Promise<void> {
+}): Promise<boolean> {
 	const { scope } = args;
 	const changed = await moveCloudWorkspace({
 		id: scope.cloudWorkspaceId,
@@ -75,7 +75,7 @@ export async function failCloudWorkspace(args: {
 		set: { ...args.set, failureReason: args.reason, failedAt: new Date() },
 	});
 	nudge(scope.organizationId, "cloud_workspaces");
-	if (!changed) return;
+	if (!changed) return false;
 	const refused = isCloudUsageRefusal(args.error);
 	logControl(
 		"workspace.failed",
@@ -86,4 +86,5 @@ export async function failCloudWorkspace(args: {
 	if (!refused) {
 		Sentry.captureException(args.error, { tags: controlTags(scope) });
 	}
+	return true;
 }

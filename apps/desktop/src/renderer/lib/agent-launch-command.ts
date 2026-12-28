@@ -2,6 +2,7 @@ import { hasShellSyntax } from "@superset/shared/agent-prompt-launch";
 import {
 	AGENT_PRESET_FEATURE_FLAGS,
 	getPresetById,
+	isRetiredAgentPreset,
 } from "@superset/shared/host-agent-presets";
 import { parse } from "shell-quote";
 import { joinCommandArgsWithEnv, parseLaunchCommandString } from "./argv";
@@ -93,8 +94,19 @@ const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 function commandPrograms(command: string): string[] {
 	const programs: string[] = [];
 	let atCommandStart = true;
-	for (const token of parse(command)) {
+	let tokens: ReturnType<typeof parse>;
+	try {
+		tokens = parse(command);
+	} catch {
+		return [];
+	}
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index];
 		if (typeof token !== "string") {
+			if ("op" in token && ["<", ">", ">>", ">&"].includes(token.op)) {
+				index++;
+				continue;
+			}
 			atCommandStart = "op" in token && token.op !== "glob";
 			continue;
 		}
@@ -103,6 +115,21 @@ function commandPrograms(command: string): string[] {
 		atCommandStart = false;
 	}
 	return programs;
+}
+
+export function isRetiredAgentLink(
+	preset: { agentId?: string | null; commands: readonly string[] },
+	agents: readonly AgentLaunchConfig[] | undefined,
+): boolean {
+	if (!preset.agentId) return false;
+	const agent = findLinkedAgent(agents, preset.agentId);
+	if (agent?.presetId) return isRetiredAgentPreset(agent.presetId);
+	return (
+		isRetiredAgentPreset(preset.agentId) ||
+		preset.commands.some((command) =>
+			commandPrograms(command).some(isRetiredAgentPreset),
+		)
+	);
 }
 
 export function runsGatedAgent(

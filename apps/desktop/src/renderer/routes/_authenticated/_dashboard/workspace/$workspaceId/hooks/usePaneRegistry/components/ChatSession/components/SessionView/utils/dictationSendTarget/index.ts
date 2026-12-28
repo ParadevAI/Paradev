@@ -1,0 +1,1 @@
+export { dictationSendTarget } from "./dictationSendTarget";

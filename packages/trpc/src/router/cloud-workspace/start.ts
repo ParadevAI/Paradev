@@ -306,6 +306,7 @@ async function start(args: StartCloudWorkspaceInput) {
 
 	// Naming reads the prompt, and only when nobody typed a name.
 	const job = {
+		providerSandboxId,
 		cloudWorkspaceId: row.id,
 		...(args.name ? {} : { namingPrompt: args.prompt ?? "" }),
 		...(args.launch ? { launch: queuedLaunch(args.launch, openAsChat) } : {}),
@@ -318,6 +319,7 @@ async function start(args: StartCloudWorkspaceInput) {
 		const archived = await transitionCloudWorkspace({
 			id: row.id,
 			from: ["provisioning"],
+			box: providerSandboxId,
 			to: "archived",
 		});
 		if (archived) {
