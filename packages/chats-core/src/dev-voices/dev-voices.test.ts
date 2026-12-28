@@ -7,7 +7,7 @@ import {
 } from "./dev-voices.ts";
 
 describe("dev voices", () => {
-	test("a varied list of distinct ElevenLabs ids, each described with its accent", () => {
+	test("a varied list of distinct ElevenLabs ids, each described by sound and style", () => {
 		expect(DEV_VOICES.length).toBeGreaterThanOrEqual(8);
 		expect(DEV_VOICES.length).toBeLessThanOrEqual(12);
 		expect(new Set(DEV_VOICES.map((v) => v.id)).size).toBe(DEV_VOICES.length);
@@ -17,13 +17,21 @@ describe("dev voices", () => {
 		}
 	});
 
-	test("only listed ids are voices; null is the default", () => {
-		expect(isDevVoiceId("pFZP5JQG7iQjIQuC4Bku")).toBe(true);
+	test("only listed ids and the ones they replace are voices; null is the default", () => {
+		expect(isDevVoiceId("22N9cF8z0o7y23njdyaY")).toBe(true);
 		expect(isDevVoiceId("nope")).toBe(false);
 		expect(isDevVoiceId(null)).toBe(false);
-		expect(devVoice("pFZP5JQG7iQjIQuC4Bku")?.name).toBe("Lily");
+		expect(devVoice("22N9cF8z0o7y23njdyaY")?.name).toBe("Florence");
 		expect(devVoice(null)).toBeUndefined();
 		expect(devVoice("gone")).toBeUndefined();
+	});
+
+	test("a stored voice that expired speaks in its replacement, and is never offered", () => {
+		expect(isDevVoiceId("pFZP5JQG7iQjIQuC4Bku")).toBe(true);
+		expect(devVoice("pFZP5JQG7iQjIQuC4Bku")?.name).toBe("Florence");
+		const expired = DEV_VOICES.flatMap((v) => v.replaces ?? []);
+		expect(new Set(expired).size).toBe(10);
+		for (const v of DEV_VOICES) expect(expired).not.toContain(v.id);
 	});
 
 	test("a preview introduces the Dev by name", () => {
