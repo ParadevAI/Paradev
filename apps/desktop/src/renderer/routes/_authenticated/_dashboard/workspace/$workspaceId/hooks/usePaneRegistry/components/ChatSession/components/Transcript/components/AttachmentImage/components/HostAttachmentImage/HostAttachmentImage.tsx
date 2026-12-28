@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { useChatImageSource } from "../../../../hooks/useChatImageSource";
 import { useChatImageGallery } from "../../../../providers/ChatImageGalleryProvider";
 import { galleryImageId } from "../../../../utils/galleryImages";
+import { ChatImageContextMenu } from "../../../ChatImageContextMenu";
 import { LargeImageTile } from "../LargeImageTile";
 import { PreviewableImage } from "../PreviewableImage";
 
@@ -42,16 +43,24 @@ export function HostAttachmentImage({
 		);
 	if (source.status === "too-large")
 		return (
-			<LargeImageTile filename={name} onClick={openPreview} ref={register} />
+			<ChatImageContextMenu filename={name} onPreview={openPreview} src={null}>
+				<LargeImageTile filename={name} onClick={openPreview} ref={register} />
+			</ChatImageContextMenu>
 		);
 	return (
-		<PreviewableImage
-			alt={alt}
+		<ChatImageContextMenu
 			filename={name}
-			onClick={openPreview}
-			onError={() => setUnrenderable(true)}
-			ref={register}
+			onPreview={openPreview}
 			src={source.src}
-		/>
+		>
+			<PreviewableImage
+				alt={alt}
+				filename={name}
+				onClick={openPreview}
+				onError={() => setUnrenderable(true)}
+				ref={register}
+				src={source.src}
+			/>
+		</ChatImageContextMenu>
 	);
 }

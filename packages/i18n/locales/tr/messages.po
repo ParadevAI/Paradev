@@ -15509,6 +15509,9 @@ msgstr "PR aç"
 msgid "Open PR #{0}"
 msgstr "PR #{0} aç"
 
+msgid "Open preview"
+msgstr "Önizlemeyi aç"
+
 msgid "Open Preview"
 msgstr "Önizlemeyi aç"
 
@@ -19182,6 +19185,9 @@ msgstr "ajanı kaydetme"
 
 msgid "save the agent command"
 msgstr "ajan komutunu kaydetme"
+
+msgid "Save to Downloads"
+msgstr "İndirilenler klasörüne kaydet"
 
 msgid "Save to get URL"
 msgstr "URL için kaydedin"
