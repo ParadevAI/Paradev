@@ -68,6 +68,8 @@ type ControlLevel = "info" | "warn" | "error";
 
 const SEVERITY: Record<ControlLevel, number> = { info: 9, warn: 13, error: 17 };
 const AXIOM_LOGS_DATASET = "hosts";
+/** Our organization may ingest only through its edge deployment. */
+const AXIOM_EDGE = "us-east-1.aws.edge.axiom.co";
 
 /** One control line under the field names an OTLP log record gets in Axiom, which a box's lines have. */
 export function controlLogEvent(line: {
@@ -104,6 +106,7 @@ function axiomFor(token: string): AxiomWithoutBatching {
 			token,
 			client: new AxiomWithoutBatching({
 				token,
+				edge: AXIOM_EDGE,
 				fetch: ((input, init) =>
 					fetch(input, {
 						...init,
