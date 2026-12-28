@@ -1,8 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// posthog-ios masks, in session replay, every view whose accessibility
-/// identifier holds this token, at the frame the view has when it captures.
+/// posthog-ios finds the views to mask in a replay by this accessibility identifier.
 private let replayMaskToken = "ph-no-capture"
 
 private struct ReplayMaskMarker: UIViewRepresentable {

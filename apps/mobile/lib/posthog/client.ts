@@ -6,8 +6,6 @@ export const posthogConfig = {
 	apiKey: env.EXPO_PUBLIC_POSTHOG_KEY,
 	host: posthogHost,
 	options: {
-		// The PostHog project's replay rules decide which sessions record. A local
-		// sessionReplayConfig.sampleRate would override the project's sample rate.
 		enableSessionReplay: true,
 		debug: env.NODE_ENV === "development",
 	},

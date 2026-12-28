@@ -16,8 +16,6 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  # No PostHog dependency: on React Native 0.88 a pod that takes posthog-ios
-  # beside @posthog/react-native-plugin, or depends on that pod, fails to build.
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES'
