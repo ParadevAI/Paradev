@@ -54,7 +54,7 @@ export const EditDenied: Story = { args: { item: TOOLS.editDeclined } };
 export const EditStopped: Story = { args: { item: TOOLS.editCanceled } };
 
 export const EditOpen: Story = {
-	play: async ({ canvasElement }) => openRow(canvasElement, /^Edited/),
+	play: async ({ canvasElement }) => openRow(canvasElement, "Edit"),
 };
 
 export const Command: Story = { args: { item: TOOLS.command } };
@@ -73,14 +73,14 @@ export const CommandFailedOpen: Story = {
 
 export const CommandRunningOpen: Story = {
 	args: { item: TOOLS.commandRunning },
-	play: async ({ canvasElement }) => openRow(canvasElement, /^Running/),
+	play: async ({ canvasElement }) => openRow(canvasElement, "Terminal"),
 };
 
 export const ShellRead: Story = { args: { item: TOOLS.read } };
 
 export const ShellReadOpen: Story = {
 	args: { item: TOOLS.read },
-	play: async ({ canvasElement }) => openRow(canvasElement, /total\.ts/),
+	play: async ({ canvasElement }) => openRow(canvasElement, /sed -n/),
 };
 
 export const ShellSearch: Story = { args: { item: TOOLS.search } };
@@ -399,7 +399,7 @@ export const LongDirectoryOpenNarrow: Story = {
 	args: { item: TOOLS.editLongDirectory },
 	parameters: { paneWidth: NARROW_PANE },
 	play: async ({ canvasElement }) => {
-		await openRow(canvasElement, /^Edited/);
+		await openRow(canvasElement, "Edit");
 		await expectLaidOut(canvasElement);
 	},
 };
@@ -408,7 +408,7 @@ export const LongFileNameOpenNarrow: Story = {
 	args: { item: TOOLS.editLongPath },
 	parameters: { paneWidth: NARROW_PANE },
 	play: async ({ canvasElement }) => {
-		await openRow(canvasElement, /^Edited/);
+		await openRow(canvasElement, "Edit");
 		await expect(
 			within(canvasElement).getByRole("button", { name: "Copy path" }),
 		).toBeVisible();
