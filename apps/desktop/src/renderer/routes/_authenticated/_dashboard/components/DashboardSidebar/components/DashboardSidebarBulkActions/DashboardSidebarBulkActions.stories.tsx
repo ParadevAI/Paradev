@@ -9,7 +9,6 @@ import {
 } from "../../fixtures";
 import { BulkActionsStory } from "../../storybook/BulkActionsStory";
 import { prepareSidebarStory } from "../../storybook/prepareSidebarStory";
-
 import { UNREACHABLE } from "../DashboardSidebarGithubNotice/fixtures";
 
 const meta = {
@@ -69,9 +68,9 @@ export const PrUpdatesPausedDuringSelection: Story = {
 		await userEvent.click(
 			toolbar.getByRole("button", { name: "PR updates paused" }),
 		);
-		await expect(
-			await within(document.body).findByRole("dialog"),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(within(document.body).getByRole("dialog")).toBeVisible(),
+		);
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() =>
 			expect(within(document.body).queryByRole("dialog")).toBeNull(),
