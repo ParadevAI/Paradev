@@ -22802,6 +22802,9 @@ msgstr "這將關閉所選工作區及其終端機。專案的檔案和分支保
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "這將關閉該工作區及其終端機。專案的檔案、分支和其他工作區保持不變。"
 
+msgid "This command is unavailable. Restart Paradev to restore it."
+msgstr "此指令無法使用。請重新啟動 Paradev 以還原此指令。"
+
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此設定包含此版本的 Paradev 無法顯示的設定，因此無法在這裡編輯。請更新 Paradev，或使用 superset environments update 修改。"
 

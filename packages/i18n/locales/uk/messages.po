@@ -22796,6 +22796,9 @@ msgstr "Це закриє вибрані робочі простори та їх
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Це закриє робочий простір і його термінали. Файли, гілки та інші робочі простори проєкту залишаться без змін."
 
+msgid "This command is unavailable. Restart Paradev to restore it."
+msgstr "Ця команда недоступна. Перезапустіть Paradev, щоб відновити її."
+
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "У цій конфігурації є налаштування, які ця версія Paradev не може показати, тому її не можна змінити тут. Оновіть Paradev або змініть її командою superset environments update."
 

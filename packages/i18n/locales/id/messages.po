@@ -22802,6 +22802,9 @@ msgstr "Ini menutup workspace yang dipilih beserta terminalnya. File dan branch 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Ini menutup workspace beserta terminalnya. File, branch, dan workspace lain dari proyek tetap seperti semula."
 
+msgid "This command is unavailable. Restart Paradev to restore it."
+msgstr "Perintah ini tidak tersedia. Mulai ulang Paradev untuk memulihkannya."
+
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Konfigurasi ini berisi pengaturan yang tidak bisa ditampilkan versi Paradev ini, jadi tidak bisa diedit di sini. Perbarui Paradev, atau ubah dengan superset environments update."
 

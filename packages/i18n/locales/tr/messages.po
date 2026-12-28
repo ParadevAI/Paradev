@@ -22802,6 +22802,9 @@ msgstr "Bu, seçili çalışma alanlarını ve terminallerini kapatır. Projenin
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Bu, çalışma alanını ve terminallerini kapatır. Projenin dosyaları, dalları ve diğer çalışma alanları olduğu gibi kalır."
 
+msgid "This command is unavailable. Restart Paradev to restore it."
+msgstr "Bu komut kullanılamıyor. Komutu geri yüklemek için Paradev uygulamasını yeniden başlatın."
+
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Bu yapılandırma, Paradev'in bu sürümünün gösteremediği ayarlar içerdiğinden burada düzenlenemez. Paradev'i güncelleyin veya superset environments update ile değiştirin."
 
