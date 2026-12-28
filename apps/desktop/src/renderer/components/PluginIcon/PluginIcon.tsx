@@ -38,6 +38,7 @@ import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.sv
 import grafanaIconUrl from "renderer/assets/icons/grafana-icon.png";
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
 import huggingfaceIconUrl from "renderer/assets/icons/huggingface-icon.svg";
+import miroIconUrl from "renderer/assets/icons/miro-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
 import serpapiIconUrl from "renderer/assets/icons/serpapi-icon.svg";
@@ -87,6 +88,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	ynab: ynabIconUrl,
 	grafana: grafanaIconUrl,
 	granola: granolaIconUrl,
+	miro: miroIconUrl,
 	monday: mondayIconUrl,
 	exa: exaIconUrl,
 	serpapi: serpapiIconUrl,

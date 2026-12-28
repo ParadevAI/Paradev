@@ -851,6 +851,42 @@ describe("a dynamic client's connection", () => {
 		expect(tokenRequests[0]?.get("client_secret")).toBe("scoped-client-secret");
 	});
 
+	test("keeps its account label when the refresh rotates the token and returns no id_token", async () => {
+		const miro = connection({
+			connector: "miro_mcp",
+			oauthClientId: "miro-client",
+			externalAccountLabel: "one@example.com",
+		});
+		stored = miro;
+		oauthClients = [
+			{
+				...oauthClient("miro-client", null),
+				redirectUri: redirectUriFor("miro_mcp"),
+			},
+		];
+		response = {
+			ok: true,
+			status: 200,
+			body: {
+				access_token: "new-access",
+				refresh_token: "rotated-refresh",
+				token_type: "bearer",
+				expires_in: 3599,
+				scope: "boards:read boards:write openid email",
+			},
+		};
+
+		await ensureFreshConnection(miro);
+
+		expect(written).toHaveLength(1);
+		expect(written[0]).toMatchObject({
+			accessToken: "new-access",
+			refreshToken: "rotated-refresh",
+		});
+		expect(written[0]).not.toHaveProperty("externalAccountLabel");
+		expect(written[0]).not.toHaveProperty("externalUserLabel");
+	});
+
 	test("refreshes for the resource its grant was issued for", async () => {
 		stored = autumn({ oauthClientId: "scoped-client" });
 

@@ -586,6 +586,7 @@ function shapeOf(value: unknown): unknown {
 }
 
 const ACCESS_TOKEN_CLAIMS = "access_token_claims";
+const ID_TOKEN_CLAIMS = "id_token_claims";
 
 function decodeJwtPart(
 	part: string | undefined,
@@ -604,19 +605,18 @@ function decodeJwtPart(
 }
 
 /** Unverified on purpose: the token came straight from the token endpoint, and its claims only name the account. */
-function accessTokenClaims(
-	accessToken: string,
-): Record<string, unknown> | null {
-	const parts = accessToken.split(".");
+function jwtClaims(token: unknown): Record<string, unknown> | null {
+	if (typeof token !== "string") return null;
+	const parts = token.split(".");
 	if (parts.length !== 3 || !decodeJwtPart(parts[0])) return null;
 	return decodeJwtPart(parts[1]);
 }
 
-function readsAccessTokenClaims(path: string): boolean {
+function readsClaims(root: string, path: string): boolean {
 	return (
-		path === `$.${ACCESS_TOKEN_CLAIMS}` ||
-		path.startsWith(`$.${ACCESS_TOKEN_CLAIMS}.`) ||
-		path.startsWith(`$.${ACCESS_TOKEN_CLAIMS}[`)
+		path === `$.${root}` ||
+		path.startsWith(`$.${root}.`) ||
+		path.startsWith(`$.${root}[`)
 	);
 }
 
@@ -672,11 +672,15 @@ export async function probeIdentity(
 		payload = tokenPayload;
 	}
 
-	const claims = accessTokenClaims(accessToken);
-	const sourceOf = (path: string): unknown =>
-		claims && readsAccessTokenClaims(path)
-			? { [ACCESS_TOKEN_CLAIMS]: claims }
-			: payload;
+	const claimSets = [
+		[ACCESS_TOKEN_CLAIMS, jwtClaims(accessToken)],
+		[ID_TOKEN_CLAIMS, jwtClaims(tokenPayload?.id_token)],
+	] as const;
+	const sourceOf = (path: string): unknown => {
+		for (const [root, claims] of claimSets)
+			if (claims && readsClaims(root, path)) return { [root]: claims };
+		return payload;
+	};
 	const read = (path: string): string | null => {
 		const value = readPath(sourceOf(path), path);
 		return value === undefined || value === null ? null : String(value);
