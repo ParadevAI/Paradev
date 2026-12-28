@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { controlLogEvent } from "./control-log";
 
-test("a control line has the field names of an OTLP log record, with each value's type and its trace", () => {
+test("a control line nests each dotted name, so Axiom gives it an OTLP log record's field names", () => {
 	expect(
 		controlLogEvent({
 			event: "wake.failed",
@@ -9,6 +9,8 @@ test("a control line has the field names of an OTLP log record, with each value'
 			fields: {
 				"log.source": "control",
 				"cloud_workspace.id": "ws-1",
+				"boot.id": "boot-1",
+				"boot.ms": 1200,
 				attempts: 3,
 				crashed: true,
 			},
@@ -22,12 +24,15 @@ test("a control line has the field names of an OTLP log record, with each value'
 		severity: "error",
 		severity_text: "error",
 		severity_number: 17,
-		"service.name": "api",
-		"resource.deployment.environment": "production",
+		service: { name: "api" },
+		resource: { deployment: { environment: "production" } },
 		trace_id: "0af7651916cd43dd8448eb211c80319c",
-		"attributes.log.source": "control",
-		"attributes.cloud_workspace.id": "ws-1",
-		"attributes.attempts": 3,
-		"attributes.crashed": true,
+		attributes: {
+			log: { source: "control" },
+			cloud_workspace: { id: "ws-1" },
+			boot: { id: "boot-1", ms: 1200 },
+			attempts: 3,
+			crashed: true,
+		},
 	});
 });
