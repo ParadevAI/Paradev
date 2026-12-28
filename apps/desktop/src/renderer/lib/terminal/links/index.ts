@@ -9,4 +9,6 @@ export {
 	LocalLinkDetector,
 } from "./local-link-detector";
 
+export { OscFileLinkProvider } from "./osc-file-link-provider";
+
 export { WordLinkDetector } from "./word-link-detector";

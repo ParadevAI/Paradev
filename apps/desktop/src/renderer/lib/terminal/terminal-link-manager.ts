@@ -13,6 +13,7 @@ import {
 	isWebLink,
 	LinkDetectorAdapter,
 	LocalLinkDetector,
+	OscFileLinkProvider,
 	type StatCallback,
 	TerminalLinkResolver,
 	WordLinkDetector,
@@ -61,9 +62,10 @@ interface LinkProviderDisposable {
  * Manages all link providers for a single terminal instance.
  *
  * Providers are registered in priority order (xterm uses first match):
- * 1. LocalLinkDetector (file paths with validation) + styled-text fallback
- * 2. UrlLinkProvider (wrapped URL detection)
- * 3. WordLinkDetector (bare filenames like "AGENTS.md")
+ * 1. OscFileLinkProvider (OSC 8 hyperlinks to files)
+ * 2. LocalLinkDetector (file paths with validation) + styled-text fallback
+ * 3. UrlLinkProvider (wrapped URL detection)
+ * 4. WordLinkDetector (bare filenames like "AGENTS.md")
  */
 export class TerminalLinkManager {
 	private _disposables: LinkProviderDisposable[] = [];
@@ -154,7 +156,32 @@ export class TerminalLinkManager {
 		const onLinkHover = handlers.onLinkHover;
 		const onLinkLeave = handlers.onLinkLeave;
 
-		// 1. File path detector (highest priority)
+		const onFileLinkHover =
+			onLinkHover &&
+			((event: MouseEvent, link: DetectedLink) =>
+				onLinkHover(event, {
+					kind: "file",
+					isDirectory: link.isDirectory,
+					resolvedPath: link.resolvedPath,
+					row: link.row,
+					col: link.col,
+				}));
+
+		// 1. OSC 8 file links. Their target wins over a path in their text.
+		if (onFileLinkClick) {
+			const oscFileProvider = new OscFileLinkProvider(
+				this._terminal,
+				this._resolver,
+				onFileLinkClick,
+				onFileLinkHover,
+				onLinkLeave,
+			);
+			this._disposables.push(
+				this._terminal.registerLinkProvider(oscFileProvider),
+			);
+		}
+
+		// 2. File path detector
 		const detector = new LocalLinkDetector(this._resolver, this._fileFinder);
 		const adapter = new LinkDetectorAdapter(
 			this._terminal,
@@ -163,26 +190,16 @@ export class TerminalLinkManager {
 				if (isWebLink(link)) onUrlClick?.(event, link.url);
 				else onFileLinkClick?.(event, link);
 			},
-			onLinkHover
-				? (event, link) =>
-						onLinkHover(
-							event,
-							isWebLink(link)
-								? { kind: "url", url: link.url }
-								: {
-										kind: "file",
-										isDirectory: link.isDirectory,
-										resolvedPath: link.resolvedPath,
-										row: link.row,
-										col: link.col,
-									},
-						)
-				: undefined,
+			(event, link) => {
+				if (isWebLink(link))
+					onLinkHover?.(event, { kind: "url", url: link.url });
+				else onFileLinkHover?.(event, link);
+			},
 			onLinkLeave,
 		);
 		this._disposables.push(this._terminal.registerLinkProvider(adapter));
 
-		// 2. URL link provider (handles terminal-wrapped URLs)
+		// 3. URL link provider (handles terminal-wrapped URLs)
 		if (onUrlClick) {
 			const urlProvider = new UrlLinkProvider(
 				this._terminal,
@@ -212,7 +229,7 @@ export class TerminalLinkManager {
 			this._terminal.options.linkHandler = this._oscLinkHandler;
 		}
 
-		// 3. SUPERSET ADDITION: Word link detector (lowest priority).
+		// 4. SUPERSET ADDITION: Word link detector (lowest priority).
 		// Adapted from VSCode's TerminalWordLinkDetector. VSCode opens a
 		// workspace search on click; ours opens the file directly if it
 		// exists (validated via stat). Catches bare filenames like
