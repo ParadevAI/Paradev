@@ -37,6 +37,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://miro.com/app/board/uXjVExample=/",
+			{ icon: { kind: "plugin", name: "miro" } },
+		],
+		[
 			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],

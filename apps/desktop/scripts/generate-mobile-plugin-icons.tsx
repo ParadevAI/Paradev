@@ -74,6 +74,7 @@ const SVG_FILES: Record<string, string> = {
 	slack: "slack-icon.svg",
 	gmail: "gmail-icon.svg",
 	stripe: "stripe-icon.svg",
+	miro: "miro-icon.svg",
 	monday: "monday-icon.svg",
 	exa: "exa-icon.svg",
 	serpapi: "serpapi-icon.svg",

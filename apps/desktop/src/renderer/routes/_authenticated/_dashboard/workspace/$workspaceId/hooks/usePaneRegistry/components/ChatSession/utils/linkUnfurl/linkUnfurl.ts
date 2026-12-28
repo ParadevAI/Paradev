@@ -64,6 +64,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
 	[HUGGING_FACE_HOST, "huggingface"],
 	[/(^|\.)serpapi\.com$/, "serpapi"],
+	[/(^|\.)miro\.com$/, "miro"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
