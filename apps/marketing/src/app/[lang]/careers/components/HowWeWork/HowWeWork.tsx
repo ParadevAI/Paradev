@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { Principle } from "./components/Principle";
 
 const linkClassName =
@@ -26,9 +26,9 @@ export function HowWeWork({ className = "" }: { className?: string }) {
 					number="02"
 					title={<Trans>Ship every week</Trans>}
 					link={
-						<Link href="/changelog" className={linkClassName}>
+						<LocaleLink href="/changelog" className={linkClassName}>
 							<Trans>Read the changelog ↗</Trans>
-						</Link>
+						</LocaleLink>
 					}
 				>
 					<Trans>

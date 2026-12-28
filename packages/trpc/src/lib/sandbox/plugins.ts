@@ -1,11 +1,6 @@
 import { db } from "@superset/db/client";
 import { organizationPlugins, pluginInstalls } from "@superset/db/schema";
-import {
-	type McpPlugin,
-	mcpAllowlist,
-	mcpAllows,
-	parseProjectConfig,
-} from "@superset/shared/project-config";
+import { type McpPlugin, mcpAllows } from "@superset/shared/project-config";
 import type { SandboxPlugin } from "@superset/shared/sandbox/contract";
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import {
@@ -48,14 +43,7 @@ export async function creatorPlugins(
 		.orderBy(asc(pluginInstalls.pluginName));
 }
 
-/** An environment's `[mcp] allow`; null allows every plugin. A config that does not parse allows none. */
-export function environmentMcpAllowlist(
-	config: string | null,
-): string[] | null {
-	if (!config?.trim()) return null;
-	const parsed = parseProjectConfig(config);
-	return parsed.ok ? mcpAllowlist(parsed.config) : [];
-}
+export { environmentMcpAllowlist } from "@superset/shared/project-config";
 
 export function allowedPlugins<T extends McpPlugin>(
 	plugins: readonly T[],

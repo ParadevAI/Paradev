@@ -11,6 +11,7 @@ export * from "./http/http.ts";
 export * from "./live-turn/live-turn.ts";
 export * from "./live-turns/live-turns.ts";
 export * from "./live-words/live-words.ts";
+export * from "./log-turn/log-turn.ts";
 export * from "./message-history/message-history.ts";
 export * from "./optimistic/optimistic.ts";
 export * from "./presence/presence.ts";

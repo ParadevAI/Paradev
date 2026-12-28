@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { Transcript } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript";
 import { useChildrenByParent } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/providers/NestedItemsProvider";
+import { TranscriptPluginsProvider } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/providers/TranscriptPluginsProvider";
 
 const ignore = () => {};
 
@@ -70,17 +71,19 @@ export function StoredChatTranscript({
 			)}
 			<div className="@container relative flex min-h-0 flex-1">
 				<NestedItemsProvider value={nestedItems}>
-					<Transcript
-						approvals={[]}
-						groups={timeline}
-						hasOlder={stored.hasOlder}
-						onLoadOlder={onLoadOlder}
-						onRequestItemBodies={ignore}
-						onRespond={ignore}
-						outbox={outbox}
-						sessionId={chatId}
-						snapshot={snapshot}
-					/>
+					<TranscriptPluginsProvider access="pending" value={[]}>
+						<Transcript
+							approvals={[]}
+							groups={timeline}
+							hasOlder={stored.hasOlder}
+							onLoadOlder={onLoadOlder}
+							onRequestItemBodies={ignore}
+							onRespond={ignore}
+							outbox={outbox}
+							sessionId={chatId}
+							snapshot={snapshot}
+						/>
+					</TranscriptPluginsProvider>
 				</NestedItemsProvider>
 			</div>
 		</MessageScroller.Provider>

@@ -95,6 +95,10 @@ jobs:
           DIST="$(pwd)/packages/cli/dist/superset-${{ matrix.target }}"
           bash packages/cli/scripts/smoke-test.sh "$DIST" "${{ matrix.target }}"
 
+      - name: Migrate a published standalone CLI offline
+        if: matrix.target == 'linux-x64'
+        run: bash packages/cli/scripts/migration-e2e.sh linux-x64 packages/cli/dist/paradev-linux-x64.tar.gz
+
       # Linux only: the E2E simulates a systemd launch (stat -c, stripped env)
       # and wipes the runner $HOME's agent configs — fine on an ephemeral
       # runner, which is why SUPERSET_HEADLESS_E2E must be set explicitly.
@@ -111,5 +115,5 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: superset-${{ matrix.target }}
-          path: packages/cli/dist/superset-${{ matrix.target }}.tar.gz
+          path: packages/cli/dist/paradev-${{ matrix.target }}.tar.gz
           if-no-files-found: error

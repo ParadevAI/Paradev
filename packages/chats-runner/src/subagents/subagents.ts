@@ -11,13 +11,13 @@ import {
 	SettingsManager,
 	type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
+import type { SessionModel } from "@superset/dev-runtime/model";
+import { PromptLoader } from "@superset/dev-runtime/prompt";
+import { toAcpUpdates } from "@superset/dev-runtime/sessionLog";
 import { Type } from "typebox";
 import type { BackgroundHost } from "../background/background.ts";
 import { backgroundTools } from "../background-tools/background-tools.ts";
 import { lastReplyText } from "../last-reply/last-reply.ts";
-import type { SessionModel } from "../model/model.ts";
-import { toAcpUpdates } from "../pi/event-map.ts";
-import { PromptLoader } from "../pi/prompt-loader.ts";
 import {
 	createSessionMcp,
 	pluginsPrompt,

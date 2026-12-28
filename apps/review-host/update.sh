@@ -6,8 +6,9 @@ SUPERSET_VERSION="${SUPERSET_VERSION:?set SUPERSET_VERSION}"
 
 rm -rf /opt/superset.new
 mkdir -p /opt/superset.new
-curl -fsSL -o /tmp/superset.tar.gz \
-  "https://github.com/paradevai/paradev/releases/download/cli-v${SUPERSET_VERSION}/superset-linux-x64.tar.gz"
+release="https://github.com/paradevai/paradev/releases/download/cli-v${SUPERSET_VERSION}"
+curl -fsSL -o /tmp/superset.tar.gz "$release/paradev-linux-x64.tar.gz" ||
+  curl -fsSL -o /tmp/superset.tar.gz "$release/superset-linux-x64.tar.gz"
 tar -xzf /tmp/superset.tar.gz -C /opt/superset.new
 rm -f /tmp/superset.tar.gz
 # setup.sh reads this to refuse a downgrade; the bundle carries no version it

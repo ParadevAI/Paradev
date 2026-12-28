@@ -1,5 +1,6 @@
 import {
 	BUILT_IN_VIEW_ALL,
+	BUILT_IN_VIEW_ARCHIVED,
 	GROUP_BY_VALUES,
 	getViewFilters,
 	isKnownView,
@@ -10,8 +11,8 @@ import {
 	type V2WorkspacesViewFilters,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import {
-	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
+	LIVE_BOARD_COLUMNS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 
 export function parseList(raw: unknown): string[] {
@@ -22,7 +23,7 @@ export function parseList(raw: unknown): string[] {
 /** Drops bucket names this build does not know (an old link, a typo). */
 export function parseStatusList(raw: unknown): BoardColumnKey[] {
 	return parseList(raw).filter((value): value is BoardColumnKey =>
-		(BOARD_COLUMN_ORDER as string[]).includes(value),
+		(LIVE_BOARD_COLUMNS as string[]).includes(value),
 	);
 }
 
@@ -71,14 +72,21 @@ export function hydrateFiltersFromSearch(
 		search.where !== undefined ||
 		search.projects !== undefined ||
 		search.creators !== undefined ||
-		search.status !== undefined ||
-		search.archived !== undefined;
-	if (search.tab === undefined && !hasFilterParam) return {};
-	const activeViewId = resolveViewId(search.tab, savedViews);
+		search.status !== undefined;
+	// Links from builds that had a "Show archived" switch carry `archived`.
+	if (search.tab === undefined && search.archived) {
+		return {
+			activeViewId: BUILT_IN_VIEW_ARCHIVED,
+			...getViewFilters(BUILT_IN_VIEW_ARCHIVED, savedViews),
+		};
+	}
+	const tab = search.tab;
+	if (tab === undefined && !hasFilterParam) return {};
+	const activeViewId = resolveViewId(tab, savedViews);
 	const base =
-		search.tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
+		tab !== undefined ? getViewFilters(activeViewId, savedViews) : {};
 	return {
-		...(search.tab !== undefined && { activeViewId }),
+		...(tab !== undefined && { activeViewId }),
 		...base,
 		...(search.where !== undefined && { whereFilter: search.where }),
 		...(search.projects !== undefined && {
@@ -87,9 +95,9 @@ export function hydrateFiltersFromSearch(
 		...(search.creators !== undefined && {
 			creatorFilters: parseList(search.creators),
 		}),
-		...(search.status !== undefined && {
-			statusFilters: parseStatusList(search.status),
-		}),
-		...(search.archived !== undefined && { showArchived: search.archived }),
+		...(activeViewId !== BUILT_IN_VIEW_ARCHIVED &&
+			search.status !== undefined && {
+				statusFilters: parseStatusList(search.status),
+			}),
 	};
 }

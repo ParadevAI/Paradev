@@ -1,1 +1,1 @@
-export { replyFooters } from "./replyFooters";
+export { replyFooters, responseMarkdown } from "./replyFooters";

@@ -8,23 +8,21 @@ import {
 	DialogContent,
 	DialogTitle,
 } from "@superset/ui/dialog";
+import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
-import {
-	keepPreviousData,
-	useMutation,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { MarkdownRenderer } from "renderer/components/MarkdownRenderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { VersionRow } from "./components/VersionRow";
 
 interface VersionHistorySheetProps {
 	automationId: string;
 	automationName: string;
 	currentPrompt: string;
+	hasUnsavedPrompt: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
@@ -33,11 +31,13 @@ export function VersionHistorySheet({
 	automationId,
 	automationName,
 	currentPrompt,
+	hasUnsavedPrompt,
 	open,
 	onOpenChange,
 }: VersionHistorySheetProps) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
+	const utils = cloudTrpc.useUtils();
 	const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
 		null,
 	);
@@ -47,7 +47,12 @@ export function VersionHistorySheet({
 		[automationId],
 	);
 
-	const { data: versions = [], isLoading } = useQuery({
+	const {
+		data: versions = [],
+		isLoading,
+		isError,
+		refetch,
+	} = useQuery({
 		queryKey: versionsQueryKey,
 		queryFn: () =>
 			apiTrpcClient.automation.versions.list.query({ automationId }),
@@ -64,7 +69,12 @@ export function VersionHistorySheet({
 		}
 	}, [open, versions, selectedVersionId]);
 
-	const { data: selectedContent } = useQuery({
+	const {
+		data: selectedContent,
+		isError: previewFailed,
+		isFetching: loadingPreview,
+		refetch: retryPreview,
+	} = useQuery({
 		queryKey: ["automation-version-content", selectedVersionId],
 		queryFn: async () => {
 			if (!selectedVersionId) return null;
@@ -72,14 +82,22 @@ export function VersionHistorySheet({
 				versionId: selectedVersionId,
 			});
 		},
-		enabled: !!selectedVersionId,
-		placeholderData: keepPreviousData,
+		enabled: open && !!selectedVersionId,
 	});
 
 	const restoreMutation = useMutation({
 		mutationFn: (versionId: string) =>
 			apiTrpcClient.automation.versions.restore.mutate({ versionId }),
-		onSuccess: (restored) => {
+		onSuccess: async (restored) => {
+			const input = { id: automationId };
+			await utils.automation.getPrompt.cancel(input);
+			if (restored) {
+				utils.automation.getPrompt.setData(input, {
+					...input,
+					prompt: restored.content,
+				});
+			}
+			void utils.automation.getPrompt.invalidate(input);
 			queryClient.invalidateQueries({ queryKey: versionsQueryKey });
 			setSelectedVersionId(restored?.id ?? null);
 			toast.success(
@@ -90,10 +108,16 @@ export function VersionHistorySheet({
 		},
 	});
 
-	const previewContent = selectedContent?.content ?? currentPrompt;
+	const canRestore =
+		!hasUnsavedPrompt &&
+		!!selectedVersionId &&
+		!!selectedContent &&
+		!loadingPreview &&
+		!previewFailed &&
+		!restoreMutation.isPending;
 
 	const handleRestoreClick = () => {
-		if (!selectedVersionId) return;
+		if (!selectedVersionId || !canRestore) return;
 		const versionId = selectedVersionId;
 		alert({
 			title: t({
@@ -152,7 +176,30 @@ export function VersionHistorySheet({
 						<h1 className="text-base font-semibold">{automationName}</h1>
 					</div>
 					<div className="flex-1 overflow-y-auto px-6 py-4">
-						<MarkdownRenderer content={previewContent} />
+						{!selectedVersionId || (selectedContent && !previewFailed) ? (
+							<MarkdownRenderer
+								content={selectedContent?.content ?? currentPrompt}
+							/>
+						) : previewFailed ? (
+							<div className="flex items-center gap-2 text-sm text-muted-foreground">
+								<Trans>
+									Couldn't load it. Check your connection and try again.
+								</Trans>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => void retryPreview()}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
+						) : (
+							<Skeleton className="h-24 w-full motion-reduce:animate-none">
+								<output className="sr-only">
+									<Trans>Loading…</Trans>
+								</output>
+							</Skeleton>
+						)}
 					</div>
 				</div>
 
@@ -180,7 +227,23 @@ export function VersionHistorySheet({
 								<Trans>Loading...</Trans>
 							</div>
 						)}
-						{!isLoading && versions.length === 0 && (
+						{isError && versions.length === 0 && (
+							<div className="space-y-2 p-4 text-sm text-muted-foreground">
+								<p>
+									<Trans>
+										Couldn't load it. Check your connection and try again.
+									</Trans>
+								</p>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => void refetch()}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
+						)}
+						{!isLoading && !isError && versions.length === 0 && (
 							<div className="p-4 text-sm text-muted-foreground">
 								<Trans>No versions yet.</Trans>
 							</div>
@@ -197,11 +260,13 @@ export function VersionHistorySheet({
 						))}
 					</div>
 
-					<div className="flex items-center justify-end border-t px-4 py-3">
-						<Button
-							disabled={!selectedVersionId || restoreMutation.isPending}
-							onClick={handleRestoreClick}
-						>
+					<div className="flex items-center justify-end gap-2 border-t px-4 py-3">
+						{hasUnsavedPrompt && (
+							<span className="text-xs text-muted-foreground">
+								<Trans>Unsaved changes</Trans>
+							</span>
+						)}
+						<Button disabled={!canRestore} onClick={handleRestoreClick}>
 							<Trans>Restore</Trans>
 						</Button>
 					</div>

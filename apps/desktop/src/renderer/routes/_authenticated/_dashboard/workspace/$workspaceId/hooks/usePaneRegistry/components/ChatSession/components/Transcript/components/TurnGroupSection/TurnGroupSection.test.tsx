@@ -13,7 +13,7 @@ import type {
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { NestedItemsProvider } from "../../providers/NestedItemsProvider";
-import { replyFooters } from "../../utils/replyFooters";
+import { replyFooters, responseMarkdown } from "../../utils/replyFooters";
 import { subagentLines } from "../../utils/subagentLines";
 import { transcriptRows } from "../../utils/transcriptRows";
 import { TurnGroupSection } from "./TurnGroupSection";
@@ -76,7 +76,7 @@ function renderTranscript(
 	onRespond: (approvalId: string, decision: Decision) => void = () => {},
 ) {
 	const childrenByParent = deriveChildrenByParent(snapshot);
-	const { rows, inlineReplyKeys } = replyFooters(
+	const rows = replyFooters(
 		transcriptRows(
 			deriveTimeline(snapshot, { nestChildItems: true }),
 			[],
@@ -101,7 +101,6 @@ function renderTranscript(
 					childrenByParent={childrenByParent}
 					isEntryCollapsed={(_key, collapsed) => collapsed}
 					key={row.key}
-					lastReply={inlineReplyKeys.has(row.key)}
 					onRespond={onRespond}
 					onToggleEntry={() => {}}
 					row={row}
@@ -176,7 +175,7 @@ test("a reply followed by tool calls shows its footer after them", () => {
 		snapshotOf([reply, tool("a", 3), tool("b", 4)]),
 	);
 
-	const copy = view.getByRole("button", { name: "Copy message" });
+	const copy = view.getByRole("button", { name: "Copy response" });
 	const run = view.getByText("Done.");
 	expect(
 		run.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -196,4 +195,56 @@ test("a running turn's last tool run shows its last three steps while collapsed"
 	expect(view.container.textContent).not.toContain("read b.ts");
 	for (const id of ["c", "d", "e"])
 		expect(view.container.textContent).toContain(`read ${id}.ts`);
+});
+
+test("response copy preserves whitespace and repeated text but skips blank messages", () => {
+	const snapshot = snapshotOf(
+		["\r\n  first  \r\n", "  ", "next", "next"].map((text, index) => ({
+			id: String(index),
+			kind: "agent_message",
+			startedAtMs: index,
+			completedAtMs: index + 1,
+			text,
+		})),
+	);
+	expect(responseMarkdown(snapshot, ["0", "1", "2", "3"])).toBe(
+		"  first  \n\nnext\n\nnext",
+	);
+});
+
+test("response copy skips nested replies and hidden Codex controls", () => {
+	const snapshot = snapshotOf([
+		{
+			id: "intro",
+			kind: "agent_message",
+			startedAtMs: 1,
+			completedAtMs: 2,
+			text: "Before\n::archive-thread{}",
+		},
+		task,
+		{
+			id: "child",
+			kind: "agent_message",
+			parentItemId: task.id,
+			startedAtMs: 4,
+			completedAtMs: 5,
+			text: "Nested reply",
+		},
+		{
+			id: "summary",
+			kind: "agent_message",
+			startedAtMs: 6,
+			completedAtMs: 7,
+			text: "After",
+		},
+	]);
+	if (!snapshot.session) throw new Error("Missing session");
+	const codex: SessionSnapshot = {
+		...snapshot,
+		session: { ...snapshot.session, harness: "codex-acp" },
+	};
+	const { rows } = renderTranscript(codex);
+	const footer = rows.find((row) => row.kind === "reply_footer");
+	if (!footer) throw new Error("Missing turn footer");
+	expect(responseMarkdown(codex, footer.replyIds)).toBe("Before\n\nAfter");
 });

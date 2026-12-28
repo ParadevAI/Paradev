@@ -4,7 +4,7 @@ import { canTrack } from "./consent";
 
 type PosthogCallback = (posthog: PostHog) => void;
 type Properties = Record<string, unknown>;
-type AnonymousPosthog = Pick<PostHog, "capture" | "captureException">;
+type AnonymousPosthog = Pick<PostHog, "capture">;
 type Target = { posthog: PostHog } | { anonymous: AnonymousPosthog };
 
 const PERSONAL_KEYS = new Set([
@@ -72,17 +72,6 @@ export function createPosthogQueue() {
 				else current.anonymous.capture(event, anonymousProperties(properties));
 			});
 		},
-		captureException(error: unknown, properties?: Properties): void {
-			run((current) => {
-				if ("posthog" in current)
-					current.posthog.captureException(error, properties);
-				else
-					current.anonymous.captureException(
-						error,
-						anonymousProperties(properties),
-					);
-			});
-		},
 		/** Sends only on the cookieless instance, for data the full instance collects itself. */
 		captureCookieless(event: string, properties?: Properties): void {
 			run((current) => {
@@ -102,7 +91,6 @@ export function createPosthogQueue() {
 export const {
 	withPosthog,
 	capture,
-	captureException,
 	captureCookieless,
 	setPosthogInstance,
 	setAnonymousPosthog,

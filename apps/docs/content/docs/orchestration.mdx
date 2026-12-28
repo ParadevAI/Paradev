@@ -27,7 +27,7 @@ The desktop app includes this skill. For standalone agents, see [Skills installa
 
 The coordinator uses the [Paradev CLI](/cli/getting-started):
 
-- `paradev workspaces create` for a separate branch per worker
+- `paradev workspaces create --tag <shared-tag>` for a separate branch per worker and a shared sidebar folder within each project
 - `paradev agents create` to launch a worker with a bounded prompt
 - `paradev terminals read` / `send` to monitor progress and deliver follow-ups or dependency results
 

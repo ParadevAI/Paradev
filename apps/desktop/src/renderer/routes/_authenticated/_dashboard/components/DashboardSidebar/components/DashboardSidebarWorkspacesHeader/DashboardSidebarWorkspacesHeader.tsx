@@ -27,12 +27,15 @@ import {
 	useOpenTemplateGalleryModal,
 } from "renderer/stores/add-repository-modal";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import type { DashboardSidebarGithubHold } from "../../types";
+import { DashboardSidebarGithubNotice } from "../DashboardSidebarGithubNotice";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarProjectsFilterInput } from "./components/DashboardSidebarProjectsFilterInput";
 import { DashboardSidebarProjectsSortMenu } from "./components/DashboardSidebarProjectsSortMenu";
 import { useProjectFilterExpanded } from "./hooks/useProjectFilterExpanded";
 
 interface DashboardSidebarWorkspacesHeaderProps {
+	githubStatus?: DashboardSidebarGithubHold | null;
 	sortMode: SidebarProjectSortMode;
 	onSortModeChange: (mode: SidebarProjectSortMode) => void;
 	/** Null hides the host filter (cloud rows are not inline). */
@@ -43,6 +46,7 @@ interface DashboardSidebarWorkspacesHeaderProps {
 }
 
 export function DashboardSidebarWorkspacesHeader({
+	githubStatus,
 	sortMode,
 	onSortModeChange,
 	hostFilter,
@@ -132,6 +136,12 @@ export function DashboardSidebarWorkspacesHeader({
 			section="workspaces"
 			labelHidden={isFilterExpanded}
 		>
+			{githubStatus && (
+				<DashboardSidebarGithubNotice
+					placement="projects"
+					status={githubStatus}
+				/>
+			)}
 			<DashboardSidebarProjectsFilterInput
 				query={filterQuery}
 				onQueryChange={onFilterQueryChange}

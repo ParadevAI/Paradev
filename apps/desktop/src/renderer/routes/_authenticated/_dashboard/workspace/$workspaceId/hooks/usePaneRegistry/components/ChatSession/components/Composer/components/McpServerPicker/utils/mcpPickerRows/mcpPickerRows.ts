@@ -1,5 +1,5 @@
 import type { McpServerEntry } from "@superset/shared/mcp-servers";
-import { SUPERSET_API_URL } from "@superset/shared/plugins";
+import { SUPERSET_API_URL, sameMcpEndpoint } from "@superset/shared/plugins";
 import type { McpPickerPlugin } from "../../../../utils/mcpPickerPlugins";
 
 interface RowBase {
@@ -34,8 +34,9 @@ function pluginOfServer(
 	server: McpServerEntry,
 	plugins: readonly McpPickerPlugin[],
 ): McpPickerPlugin | null {
-	if (server.url?.startsWith(PROXY_PREFIX)) {
-		const name = server.url.slice(PROXY_PREFIX.length).split("/")[1];
+	const url = server.url;
+	if (url?.startsWith(PROXY_PREFIX)) {
+		const name = url.slice(PROXY_PREFIX.length).split("/")[1];
 		return plugins.find((candidate) => candidate.name === name) ?? null;
 	}
 	return (
@@ -43,7 +44,8 @@ function pluginOfServer(
 			(candidate) =>
 				candidate.installed &&
 				(candidate.servers.includes(server.name) ||
-					(server.url !== undefined && candidate.urls.includes(server.url))),
+					(url !== undefined &&
+						candidate.urls.some((endpoint) => sameMcpEndpoint(endpoint, url)))),
 		) ?? null
 	);
 }

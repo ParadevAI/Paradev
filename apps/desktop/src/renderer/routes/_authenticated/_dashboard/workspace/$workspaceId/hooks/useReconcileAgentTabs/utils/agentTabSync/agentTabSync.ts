@@ -3,6 +3,7 @@ import type { WorkspaceState, WorkspaceStore } from "@superset/panes";
 import { getTerminalBackgroundMarkerIdsKey } from "renderer/lib/terminal/terminal-background-intents";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData } from "../../../../types";
+import { paneClaimKeys } from "../../../../utils/agentPaneClaims";
 import { parseAttachedTerminalIdsKey } from "../../../../utils/backgroundTerminals";
 import { isTerminalReplacementCancelled } from "../../../../utils/cancelledTerminalReplacements";
 import {
@@ -15,7 +16,12 @@ import {
 	readPendingChatStops,
 	readPendingChatStopTerminalIds,
 } from "../../../../utils/pendingChatStops";
-import type { ListedChatSession } from "../chatConversations";
+import { CHAT_SESSIONS_LIMIT } from "../../constants";
+import {
+	chatConversationKey,
+	isChatSessionOpen,
+	type ListedChatSession,
+} from "../chatConversations";
 import {
 	type AgentTabHiding,
 	type ListedTerminalSession,
@@ -77,9 +83,42 @@ export async function showStoredChats(
 	};
 }
 
+function missingSources(
+	stores: WorkspacePaneStores,
+	chats: readonly ListedChatSession[],
+) {
+	const listed = new Set(chats.map((chat) => chat.sessionId));
+	const open = new Set(
+		chats.filter(isChatSessionOpen).map(chatConversationKey),
+	);
+	const missing = new Set<string>();
+	for (const store of [stores.main, ...stores.linked]) {
+		for (const tab of store.getState().tabs) {
+			for (const pane of Object.values(tab.panes)) {
+				const { terminalId, sessionId } = paneClaimKeys(pane);
+				if (
+					sessionId &&
+					!listed.has(sessionId) &&
+					open.has(terminalId ?? sessionId)
+				)
+					missing.add(sessionId);
+			}
+		}
+	}
+	return [...missing];
+}
+
 export async function syncWithHost<Lists extends HostLists>(
 	sync: AgentTabSync,
-	{ stores, workspaceId, signal, read }: ReadArgs<Lists>,
+	{
+		stores,
+		workspaceId,
+		signal,
+		read,
+		readClosedChat,
+	}: ReadArgs<Lists> & {
+		readClosedChat?: (id: string) => Promise<ListedChatSession | null>;
+	},
 ): Promise<{ changed: boolean; lists: Lists }> {
 	noteWorkspaceOpened(sync, stores);
 	const lists = await read();
@@ -89,9 +128,21 @@ export async function syncWithHost<Lists extends HostLists>(
 	}
 	const stored =
 		sync.host.kind === "showedStored" ? sync.host.sessionIds : null;
+	let complete = chats;
+	if (chats && chats.length >= CHAT_SESSIONS_LIMIT && readClosedChat) {
+		const extra = await Promise.allSettled(
+			missingSources(stores, chats).map(readClosedChat),
+		);
+		if (signal.aborted) return { changed: false, lists };
+		complete = chats.concat(
+			extra.flatMap((row) =>
+				row.status === "fulfilled" && row.value ? [row.value] : [],
+			),
+		);
+	}
 	const result = reconcileAgentTabs({
 		...baseInput(stores, workspaceId, sync.openedEmpty === true),
-		chats,
+		chats: complete,
 		terminals,
 		...(chats && stored?.size ? { shownFromStoredChats: stored } : {}),
 	});

@@ -5,6 +5,7 @@ import { withConnectionLock } from "@superset/db/utils";
 import { eq } from "drizzle-orm";
 import { env } from "../../../env";
 import {
+	type ConnectionLookupOptions,
 	decryptSecret,
 	encryptSecret,
 	orgConnection,
@@ -153,8 +154,9 @@ export async function getGraphAccessToken(
 /** The active Teams connection for an organization, or null. */
 export async function findTeamsConnection(
 	organizationId: string,
+	options: ConnectionLookupOptions = {},
 ): Promise<SelectConnection | null> {
-	return orgConnection(organizationId, "microsoft_teams");
+	return orgConnection(organizationId, "microsoft_teams", options);
 }
 
 /**

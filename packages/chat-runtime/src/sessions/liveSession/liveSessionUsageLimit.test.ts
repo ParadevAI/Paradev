@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { setImmediate as flush } from "node:timers/promises";
 import {
 	CONTINUE_PROMPT,
+	continuePrompt,
 	emptySnapshot,
 	reduceMany,
 } from "@superset/chat/core";
@@ -205,9 +206,7 @@ describe("LiveSession usage limit", () => {
 
 			taken.current = true;
 			await session.setConfigOption("model", "sonnet");
-			expect(prompt.mock.calls).toEqual([
-				[[{ type: "text", text: CONTINUE_PROMPT }]],
-			]);
+			expect(prompt.mock.calls).toEqual([[continuePrompt()]]);
 			expect(session.state.usageLimit).toBeUndefined();
 		} finally {
 			events.close();
@@ -257,9 +256,7 @@ describe("LiveSession usage limit", () => {
 
 			session.respondToUsageLimit("resume_at_reset");
 			advance(0);
-			expect(prompt.mock.calls).toEqual([
-				[[{ type: "text", text: CONTINUE_PROMPT }]],
-			]);
+			expect(prompt.mock.calls).toEqual([[continuePrompt()]]);
 			expect(session.state.usageLimit).toBeUndefined();
 		} finally {
 			events.close();

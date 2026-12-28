@@ -1,1 +1,1 @@
-export { signInSocial } from "./signInSocial";
+export { SignInError, signInSocial } from "./signInSocial";

@@ -131,17 +131,35 @@ export const HeadingLevels: Story = {
 
 export const Table: Story = {
 	args: { children: TEST_RESULTS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+		for (const cell of [
+			canvas.getByRole("columnheader", { name: "Tests" }),
+			canvas.getByRole("cell", { name: "214" }),
+		]) {
+			await expect(cell).toHaveStyle({ textAlign: "right" });
+		}
+	},
 };
 
 export const TableWithCopyActions: Story = {
 	args: { children: TEST_RESULTS, components: { table: ChatTable } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		const copy = canvas.getByRole("button", { name: "Copy table" });
+		if (
+			matchMedia(
+				"(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))",
+			).matches
+		) {
+			await expect(copy).not.toBeVisible();
+		}
+		await userEvent.tab();
+		await expect(copy).toHaveFocus();
+		await expect(copy).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		).toBeVisible();
-		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toBeVisible();
 	},
 };
@@ -153,7 +171,14 @@ export const TableCopied: Story = {
 			undefined,
 		);
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Copy as CSV" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Choose copy format" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Copy as CSV",
+			}),
+		);
 		await expect(
 			await canvas.findByRole("button", { name: "Copied" }),
 		).toBeVisible();
@@ -166,14 +191,13 @@ export const TableCopied: Story = {
 export const TableCopyFailed: Story = {
 	args: { children: TEST_RESULTS, components: { table: ChatTable } },
 	play: async ({ canvasElement }) => {
+		spyOn(navigator.clipboard, "write").mockRejectedValue(new Error("Denied"));
 		spyOn(navigator.clipboard, "writeText").mockRejectedValue(
 			new DOMException("Write permission denied.", "NotAllowedError"),
 		);
 		spyOn(console, "error").mockImplementation(() => {});
 		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		);
+		await userEvent.click(canvas.getByRole("button", { name: "Copy table" }));
 		await expect(
 			await canvas.findByRole("button", { name: "Copy failed" }),
 		).toBeVisible();

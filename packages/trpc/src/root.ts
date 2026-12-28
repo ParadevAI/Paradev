@@ -107,12 +107,6 @@ export const appRouter = createTRPCRouter({
 	// TODO(2026-10-11): drop; desktops and phones before 1.29 call these names.
 	v2Host: {
 		list: hostManagementRouter.roster,
-		listMembers: hostManagementRouter.listMembers,
-		rename: hostManagementRouter.rename,
-		delete: hostManagementRouter.delete,
-		addMember: hostManagementRouter.addMember,
-		removeMember: hostManagementRouter.removeMember,
-		setMemberRole: hostManagementRouter.setMemberRole,
 	},
 	project: projectRouter,
 	workspace: workspaceRouter,

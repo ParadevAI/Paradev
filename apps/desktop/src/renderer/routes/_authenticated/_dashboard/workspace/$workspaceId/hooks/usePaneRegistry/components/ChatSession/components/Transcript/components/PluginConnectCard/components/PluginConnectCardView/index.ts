@@ -1,2 +1,7 @@
 export { PluginConnectCardView } from "./PluginConnectCardView";
-export type { PluginConnectPhase, PluginConnectStep } from "./types";
+export type {
+	PluginCardRequest,
+	PluginConnectPhase,
+	PluginConnectStep,
+	PluginPermissionRequest,
+} from "./types";

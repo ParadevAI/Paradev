@@ -80,6 +80,7 @@ export const ENFORCED_DIRS: readonly string[] = [
 	"apps/marketing/src/app/[lang]/enterprise",
 	"apps/marketing/src/app/[lang]/mcp-install",
 	"apps/marketing/src/app/[lang]/pricing",
+	"apps/marketing/src/app/[lang]/reviews",
 	"apps/marketing/src/app/[lang]/roadmap",
 	"apps/marketing/src/app/[lang]/stats",
 ];

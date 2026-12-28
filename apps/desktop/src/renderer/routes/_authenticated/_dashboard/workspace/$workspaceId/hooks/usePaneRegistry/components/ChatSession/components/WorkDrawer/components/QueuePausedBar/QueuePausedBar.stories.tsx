@@ -67,6 +67,8 @@ export const Interrupted: Story = {
 
 export const UsageLimit: Story = { args: { reason: "limit" } };
 
+export const Recovery: Story = { args: { reason: "recovery" } };
+
 export const Shutdown: Story = { args: { reason: "shutdown" } };
 
 export const NotActionable: Story = { args: { actionable: false } };

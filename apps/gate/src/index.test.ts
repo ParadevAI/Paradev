@@ -12,6 +12,7 @@ const ENV = {
 	SANDBOX_GATE_SECRET: SECRET,
 	NEXT_PUBLIC_API_URL: "https://api.test",
 };
+const VALIDATE = "https://api.test/api/auth/validate-bearer";
 const API = "https://api.test/api/cloud-workspaces/gate-address";
 const realFetch = globalThis.fetch;
 const realRandom = Math.random;
@@ -20,6 +21,8 @@ function serve(answers: Record<string, number | { target: string }>) {
 	const asked: string[] = [];
 	globalThis.fetch = (async (input: Request | URL | string) => {
 		const url = new URL(input instanceof Request ? input.url : input);
+		if (url.href === VALIDATE)
+			return new Response(null, { status: Number(answers[VALIDATE] ?? 204) });
 		const key = url.href === API ? API : url.origin;
 		asked.push(key);
 		const answer = answers[key];
@@ -74,6 +77,17 @@ const events = (level: Level) =>
 	);
 
 describe("gate", () => {
+	test("an unavailable validator refuses the request without invalidating the ticket", async () => {
+		const asked = serve({ [VALIDATE]: 503, "https://box.test": 200 });
+		expect((await call("POST", "https://box.test")).status).toBe(503);
+		expect(asked).toEqual([]);
+	});
+	test("a signed direct ticket cannot reach a box when access is revoked", async () => {
+		const asked = serve({ [VALIDATE]: 401, "https://box.test": 200 });
+		expect((await call("POST", "https://box.test")).status).toBe(401);
+		expect(asked).toEqual([]);
+	});
+
 	test("a ticket without a target is forwarded to the address the API gives, and a box still being made answers 425", async () => {
 		const asked = serve({
 			[API]: { target: "https://new.test" },

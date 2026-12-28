@@ -37,9 +37,8 @@ bun run release desktop 0.0.50
 bun run release desktop --publish
 bun run release desktop 0.0.50 --publish
 
-# Non-interactive (e.g. an agent): pass a version; use --republish to
-# recreate an existing tag instead of being prompted.
-bun run release desktop 0.0.50 --republish
+# Draft from a specific commit on a dedicated release branch
+bun run release desktop 0.0.50 "${commit_sha:?}"
 ```
 
 To publish a draft:
@@ -59,15 +58,14 @@ To ship a CLI-side fix **between** desktop releases, use the CLI flow (from the
 monorepo root):
 
 ```bash
-bun run release cli            # bumps cli + host-service to <desktop>-N (e.g. 1.14.0-1)
+bun run release cli            # bumps cli + host-service by one patch (1.14.0 -> 1.14.1)
 bun run release cli --daemon   # ...and patch-bumps pty-daemon (0.2.5 -> 0.2.6) to ship a daemon fix
 ```
 
-The `-N` suffix is a prerelease **below** the desktop version, so the CLI never
-ships above desktop. It tags `cli-v<version>` to trigger `release-cli.yml`.
-`pty-daemon` is only bumped with `--daemon`, and stays on its own `0.x` track —
-never the `-N` version (a prerelease daemon would sort below desktop's bundled
-one and churn on the shared org socket).
+CLI hotfixes stay on the desktop minor line and use plain patch versions.
+The `cli-v<version>` tag triggers `release-cli.yml`. Choose the next desktop
+version above the latest CLI hotfix so the matching CLI tag is available.
+`pty-daemon` stays on its own `0.x` track and only changes with `--daemon`.
 
 ## Manual Release
 

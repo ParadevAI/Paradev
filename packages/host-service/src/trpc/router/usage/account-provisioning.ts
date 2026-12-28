@@ -12,7 +12,9 @@ import {
 	provisionClaudeProfile,
 	provisionCodexProfile,
 	resolveAmbientCodexHome,
+	resolveAppHomeDir,
 } from "@superset/agent-setup";
+import { readLegacyHomeMove } from "@superset/agent-setup/legacy-home-move";
 import type { HostDb } from "../../../db/index.ts";
 import {
 	getDefaultAccountSelections,
@@ -29,7 +31,11 @@ import {
  * config surfaces agent-setup owns (skills, plugins, settings, MCP servers).
  */
 export async function provisionClaudeAccount(configDir: string): Promise<void> {
-	shareClaudeSessionState(configDir, join(homedir(), ".claude"));
+	shareClaudeSessionState(
+		configDir,
+		join(homedir(), ".claude"),
+		readLegacyHomeMove(resolveAppHomeDir()),
+	);
 	await provisionClaudeProfile(configDir);
 }
 

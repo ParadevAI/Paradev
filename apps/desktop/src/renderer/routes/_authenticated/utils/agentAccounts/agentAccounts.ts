@@ -23,14 +23,17 @@ export function accountOrderKey(account: UsageAccount): string {
 export interface AccountOrderEntry {
 	agent: AccountAgent;
 	key: string;
+	localKey?: string;
 }
 
 /** Empty for an agent whose accounts are not ordered. */
-export function accountOrderEntry(account: UsageAccount): AccountOrderEntry[] {
+export function accountOrderEntry(account: AgentAccount): AccountOrderEntry[] {
 	const { agent } = account;
-	return agent === "claude" || agent === "codex" || agent === "agy"
-		? [{ agent, key: accountOrderKey(account) }]
-		: [];
+	if (agent !== "claude" && agent !== "codex" && agent !== "agy") return [];
+	const key = accountOrderKey(account);
+	return account.login
+		? [{ agent, key, localKey: accountOrderKey(account.login) }]
+		: [{ agent, key }];
 }
 
 /** Rows in the person's order. A row the order does not name keeps its place after the named ones. */
@@ -38,16 +41,19 @@ export function inAccountOrder<T extends UsageAccount>(
 	rows: readonly T[],
 	order: readonly AccountOrderEntry[],
 ): T[] {
-	const position = (row: T) => {
+	const position = (row: AgentAccount) => {
 		const key = accountOrderKey(row);
+		const localKey = row.login && accountOrderKey(row.login);
 		const index = order.findIndex(
-			(entry) => entry.agent === row.agent && entry.key === key,
+			(entry) =>
+				entry.agent === row.agent &&
+				(entry.key === key || entry.key === localKey || entry.localKey === key),
 		);
 		return index === -1 ? order.length : index;
 	};
 	return rows
-		.map((row, index) => ({ row, index }))
-		.sort((a, b) => position(a.row) - position(b.row) || a.index - b.index)
+		.map((row) => ({ row, rank: position(row) }))
+		.sort((a, b) => a.rank - b.rank)
 		.map(({ row }) => row);
 }
 
@@ -157,50 +163,59 @@ export function listAgentAccounts({
 }): AgentAccount[] {
 	const routedId =
 		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
-	const merged = new Set<UsageAccount>();
-	const routed = routerAccounts
+	const matches = routerAccounts
 		.filter((account) => account.agent === agent)
 		.sort((a, b) => a.priority - b.priority)
-		.map((account): AgentAccount => {
-			const row: UsageAccount = {
-				agent,
-				credentialKind: account.kind,
-				accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
-				sourceLabel: account.hint,
-				label: account.label,
-				email: account.email,
-				plan: account.plan,
-				status: !isUsableRouterAccount(account)
-					? "signed_out"
-					: account.quota.length > 0 || account.kind === "api_key"
-						? "ok"
-						: "unavailable",
-				statusDetail: account.statusDetail,
-				windows: account.quota.map((window) => ({
-					...window,
-					resetsAt: window.resetsAt ? new Date(window.resetsAt) : null,
-				})),
-				creditsBalance: null,
-				extraUsage: null,
-				selection: null,
-				isDefault: account.id === routedId,
-				fetchedAt: new Date(account.quotaAt ?? account.createdAt),
-			};
-			const login = sameAccountLogin(account, localAccounts);
-			if (!login) return row;
-			merged.add(login);
-			return {
-				...row,
-				plan: row.plan ?? login.plan,
-				status: "ok",
-				windows: login.windows,
-				creditsBalance: login.creditsBalance,
-				extraUsage: login.extraUsage,
-				isDefault: row.isDefault || (!routedId && login.isDefault),
-				fetchedAt: login.fetchedAt,
-				login,
-			};
-		});
+		.map((account) => ({
+			account,
+			login: sameAccountLogin(account, localAccounts),
+		}));
+	const merged = new Set<UsageAccount>();
+	const routed = matches.map(({ account, login }): AgentAccount => {
+		const row: UsageAccount = {
+			agent,
+			credentialKind: account.kind,
+			accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
+			sourceLabel: account.hint,
+			label: account.label,
+			email: account.email,
+			plan: account.plan,
+			status: !isUsableRouterAccount(account)
+				? "signed_out"
+				: account.quota.length > 0 || account.kind === "api_key"
+					? "ok"
+					: "unavailable",
+			statusDetail: account.statusDetail,
+			windows: account.quota.map((window) => ({
+				...window,
+				resetsAt: window.resetsAt ? new Date(window.resetsAt) : null,
+			})),
+			creditsBalance: null,
+			extraUsage: null,
+			selection: null,
+			isDefault: account.id === routedId,
+			fetchedAt: new Date(account.quotaAt ?? account.createdAt),
+		};
+		if (
+			!login ||
+			matches.some(
+				(other) => other.account !== account && other.login === login,
+			)
+		)
+			return row;
+		merged.add(login);
+		return {
+			...row,
+			plan: row.plan ?? login.plan,
+			status: "ok",
+			windows: login.windows,
+			creditsBalance: login.creditsBalance,
+			extraUsage: login.extraUsage,
+			isDefault: row.isDefault || (!routedId && login.isDefault),
+			fetchedAt: login.fetchedAt,
+			login,
+		};
+	});
 	const rows = [
 		...routed,
 		...localAccounts

@@ -4,22 +4,25 @@ import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import {
 	forgetAccount,
+	hasAvailableQuota,
 	moveAccountToFront,
 	readAccountOrder,
 	routerOrderKey,
 } from "../usage/account-order";
+import {
+	accountScope,
+	cacheRouterAccounts,
+	forgetCachedRouterAccount,
+	nextSnapshotRevision,
+	readAccountSnapshot,
+} from "./account-snapshot";
 import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
 	localDefaultAgents,
 	syncRouteState,
 } from "./route-state";
-import type {
-	RouterAccount,
-	RouterMember,
-	RouterPdevUsage,
-	RouterUsage,
-} from "./types";
+import type { RouterAccount, RouterMember, RouterPdevUsage } from "./types";
 
 const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365);
@@ -29,16 +32,32 @@ export function caller(ctx: {
 	apiAuth?: RouterCaller["apiAuth"];
 	organizationId: string;
 }): RouterCaller {
-	return { apiAuth: ctx.apiAuth, organizationId: ctx.organizationId };
+	return {
+		apiAuth: ctx.apiAuth,
+		organizationId: ctx.organizationId,
+	};
 }
 
 export async function listAndSyncRouterAccounts(
 	target: RouterCaller,
 ): Promise<RouterAccount[]> {
+	const version = nextSnapshotRevision();
+	const scope = await accountScope(target);
 	const { accounts } = await callRouter<{ accounts: RouterAccount[] }>(
 		target,
 		"/v1/accounts",
-	);
+	).catch(async (error: unknown) => {
+		if (
+			error instanceof TRPCError &&
+			(error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")
+		) {
+			await cacheRouterAccounts(scope, [], nextSnapshotRevision());
+		}
+		throw error;
+	});
+	if (scope.session && scope.session === (await accountScope(target)).session) {
+		await cacheRouterAccounts(scope, accounts, version);
+	}
 	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
 	return accounts;
 }
@@ -88,6 +107,7 @@ async function added(
 export async function makeRouterAccountDefault(
 	target: RouterCaller,
 	id: string,
+	forChat?: "codex" | "claude",
 ): Promise<{ account: RouterAccount }> {
 	const account = (await listAndSyncRouterAccounts(target)).find(
 		(candidate) => candidate.id === id,
@@ -98,6 +118,9 @@ export async function makeRouterAccountDefault(
 			message: "This account is no longer in Paradev.",
 		});
 	}
+	const eligible = (a: RouterAccount) =>
+		a.agent === forChat && a.status === "ok" && hasAvailableQuota(a.quota);
+	if (forChat && !eligible(account)) throw new TRPCError({ code: "CONFLICT" });
 	const result = await callRouter<{ account?: RouterAccount }>(
 		target,
 		`/v1/accounts/${id}/default`,
@@ -110,6 +133,8 @@ export async function makeRouterAccountDefault(
 	const synced = (await syncAfterChange(target)).find(
 		(candidate) => candidate.id === id,
 	);
+	if (forChat && (!synced?.isDefault || !eligible(synced)))
+		throw new TRPCError({ code: "CONFLICT" });
 	return {
 		account: synced ?? result.account ?? { ...account, isDefault: true },
 	};
@@ -137,6 +162,9 @@ async function changed<T>(
 }
 
 export const agentRouterRouter = router({
+	accountSnapshot: queryProcedure.query(async ({ ctx }) =>
+		readAccountSnapshot(await accountScope(ctx)),
+	),
 	accounts: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })
 		.query(async ({ ctx }) => ({
@@ -237,23 +265,17 @@ export const agentRouterRouter = router({
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			const result = await changed(ctx, (target) =>
-				callRouter<{ removed: boolean; defaultAccountId: string | null }>(
-					target,
-					`/v1/accounts/${input.id}`,
-					{ method: "DELETE" },
-				),
-			);
+			const target = caller(ctx);
+			const scope = await accountScope(target);
+			const result = await callRouter<{
+				removed: boolean;
+				defaultAccountId: string | null;
+			}>(target, `/v1/accounts/${input.id}`, { method: "DELETE" });
+			await forgetCachedRouterAccount(scope, input.id);
+			await syncAfterChange(target);
 			forgetAccount(routerOrderKey(input.id));
 			return result;
 		}),
-
-	myUsage: queryProcedure
-		.meta({ timeoutMs: READ_TIMEOUT_MS })
-		.input(z.object({ days: DAYS }))
-		.query(({ ctx, input }) =>
-			callRouter<RouterUsage>(caller(ctx), `/v1/me/usage?days=${input.days}`),
-		),
 
 	pdevUsage: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })

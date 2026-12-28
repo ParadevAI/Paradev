@@ -55,6 +55,21 @@ describe("outline", () => {
 		expect(restored.cursor).toEqual({ epoch: 1, seq: 9 });
 	});
 
+	test("keeps a missing permission of a plugin call, not the rest of its text", () => {
+		const marker = "[paradev:missing-permission connection=c1 grant=7 at=9]";
+		const failed: ToolCall = {
+			...toolCall,
+			content: [{ type: "text", text: `Lacks access. ${marker} long body` }],
+		};
+		const [stored] = outlineSnapshot({
+			...snapshot,
+			items: new Map([[failed.id, { item: failed, turnId: "t1" }]]),
+		}).items;
+		expect((stored?.item as ToolCall).content).toEqual([
+			{ type: "text", text: marker },
+		]);
+	});
+
 	test("fills a body only while the row still waits for one", () => {
 		const outlined = snapshotFromOutline(outlineSnapshot(snapshot));
 		const filled = withItemBodies(outlined, [{ item: toolCall, turnId: "t1" }]);
@@ -73,5 +88,35 @@ describe("outline", () => {
 				toolCall.id,
 			)?.item,
 		).toBe(live);
+	});
+});
+
+test("a legacy named tool keeps its identity when an outlined body arrives", () => {
+	const item: ToolCall = {
+		...toolCall,
+		toolName: "mcp__tracker__issues__read",
+		content: [],
+		rawOutput: { content: [{ type: "text", text: "Issue 12" }] },
+	};
+	const stored = { item, turnId: "t1" };
+	const outlined = snapshotFromOutline(
+		outlineSnapshot({
+			...snapshot,
+			items: new Map([[item.id, stored]]),
+		}),
+	);
+	const expected = {
+		toolKind: "other",
+		mcpServer: { name: "tracker", tool: "issues__read" },
+	};
+	expect(outlined.items.get(item.id)?.item).toMatchObject({
+		...expected,
+		content: [],
+	});
+	expect(
+		withItemBodies(outlined, [stored]).items.get(item.id)?.item,
+	).toMatchObject({
+		...expected,
+		content: [{ type: "text", text: "Issue 12" }],
 	});
 });

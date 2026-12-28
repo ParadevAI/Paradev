@@ -57,6 +57,7 @@ import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import { trackGitHubConnectivity } from "./runtime/pull-requests/track-github-connectivity";
 import { repairWorktreePathCase } from "./runtime/repair-worktree-path-case";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
@@ -215,6 +216,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// 5-min sweep, which would otherwise spawn+drain git on the event loop.
 	const resolveGitEnv = createGitEnvResolver(providers.credentials);
 	const pullRequestRuntime = new PullRequestRuntimeManager({
+		onGitHubConnectivity: (event) => trackGitHubConnectivity(api, event),
 		db,
 		execGh,
 		git,
@@ -260,7 +262,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		return withLaunchSource(source, next);
 	});
 
-	const eventBus = new EventBus({ db, filesystem, gitWatcher });
+	const recovery = Promise.withResolvers<void>();
+	const eventBus = new EventBus({
+		db,
+		filesystem,
+		gitWatcher,
+		workspaceRecovery: recovery.promise,
+	});
 	eventBus.start();
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
@@ -489,7 +497,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	let disposed = false;
 
 	void (async () => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
+		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+			recovery.resolve();
+			return;
+		}
 		await runProjectBackfill({
 			db,
 			eventBus,
@@ -501,6 +512,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
 		});
+		recovery.resolve();
 		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
 			console.warn("[host-service] worktree path repair failed:", err);
 		});
