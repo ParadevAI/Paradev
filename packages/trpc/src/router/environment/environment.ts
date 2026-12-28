@@ -72,9 +72,13 @@ import {
 	assertEnvironmentCapacityLocked,
 } from "./limit";
 import { regionForRequest } from "./region-for-request";
+import {
+	createEnvironmentOutputSchema,
+	environmentDetailOutputSchema,
+	environmentOutputSchema,
+} from "./schema";
 import { secretsRouter } from "./secrets";
 import { decryptSecret, encryptSecret } from "./secrets/utils/crypto";
-import { toEnvironmentView } from "./views";
 
 async function assertCanChangeForEveryone(
 	environment: {
@@ -407,6 +411,7 @@ export const environmentRouter = {
 
 	list: personProcedure
 		.input(z.object({ organizationId: z.string().uuid() }))
+		.output(z.array(environmentDetailOutputSchema))
 		.query(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			await assertCloudAccess(ctx, input.organizationId);
@@ -431,7 +436,7 @@ export const environmentRouter = {
 				projectIdsByEnvironment(ids),
 			]);
 			return rows.map((row) => ({
-				...toEnvironmentView(row),
+				...row,
 				repositories: repos.get(row.id) ?? [],
 				projectIds: projects.get(row.id) ?? [],
 			}));
@@ -439,6 +444,7 @@ export const environmentRouter = {
 
 	get: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
+		.output(environmentDetailOutputSchema)
 		.query(async ({ ctx, input }) => {
 			const row = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, row.organizationId);
@@ -447,7 +453,7 @@ export const environmentRouter = {
 				projectIdsByEnvironment([row.id]),
 			]);
 			return {
-				...toEnvironmentView(row),
+				...row,
 				repositories: repos.get(row.id) ?? [],
 				projectIds: projects.get(row.id) ?? [],
 			};
@@ -469,6 +475,7 @@ export const environmentRouter = {
 				machineSize: z.enum(MACHINE_SIZES).optional(),
 			}),
 		)
+		.output(createEnvironmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			await assertCloudAccess(ctx, input.organizationId);
@@ -523,10 +530,7 @@ export const environmentRouter = {
 				await db.delete(environments).where(eq(environments.id, row.id));
 				throw error;
 			}
-			return {
-				...toEnvironmentView(row),
-				primaryRepositoryId: input.primaryRepositoryId,
-			};
+			return { ...row, primaryRepositoryId: input.primaryRepositoryId };
 		}),
 
 	linkProject: personProcedure
@@ -606,6 +610,7 @@ export const environmentRouter = {
 					},
 				),
 		)
+		.output(environmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const { workspace, source, checkouts } = await loadPromotable(
 				ctx,
@@ -842,7 +847,7 @@ export const environmentRouter = {
 					),
 				);
 			}
-			return toEnvironmentView(row);
+			return row;
 		}),
 
 	/** Builds the environment's golden from `[install]`; returns the running build at once. */
@@ -1002,6 +1007,7 @@ export const environmentRouter = {
 				expectedConfig: z.string().nullable().optional(),
 			}),
 		)
+		.output(environmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const current = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, current.organizationId);
@@ -1029,7 +1035,7 @@ export const environmentRouter = {
 					: {}),
 			};
 			if (Object.keys(patch).length === 0) {
-				return toEnvironmentView(await loadEnvironment(input.id, ctx));
+				return loadEnvironment(input.id, ctx);
 			}
 			const [row] = await db
 				.update(environments)
@@ -1057,7 +1063,7 @@ export const environmentRouter = {
 				nudge(row.organizationId, "environments");
 				await queueRulesReapply({ environmentId: row.id });
 			}
-			return toEnvironmentView(row);
+			return row;
 		}),
 
 	archive: personProcedure
