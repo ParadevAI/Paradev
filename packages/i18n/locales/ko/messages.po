@@ -24190,6 +24190,9 @@ msgstr "사용법: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
 
+msgid "Use {email} in ChatGPT"
+msgstr "ChatGPT에서 {email} 계정을 사용하세요"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
 
