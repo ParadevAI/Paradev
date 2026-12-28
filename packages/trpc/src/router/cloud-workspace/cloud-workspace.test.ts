@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
+import { cloudWorkspaces } from "@superset/db/schema";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
+import { tableRow } from "../../../test/table-row";
 import * as analytics from "../../lib/analytics";
 import * as attachments from "../../lib/attachments";
 import * as plan from "../../lib/billing/plan";
@@ -28,6 +30,7 @@ import * as wake from "./wake";
 
 const WORKSPACE_ID = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
 const ROW = {
+	...tableRow(cloudWorkspaces, "null"),
 	id: WORKSPACE_ID,
 	organizationId: "org-1",
 	status: "awake",
@@ -199,7 +202,6 @@ stub(sandbox, {
 		};
 	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
-	sandboxExists: async () => true,
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
 		{ id: "repo-1", defaultBranch: "main" },
@@ -516,7 +518,7 @@ describe("an address read that finds the box stopped", () => {
 				stopped: false,
 			});
 		} finally {
-			Object.assign(ROW, { sandboxExpiresAt: undefined });
+			Object.assign(ROW, { sandboxExpiresAt: null });
 		}
 		expect(endedBoots).toEqual([
 			[WORKSPACE_ID, { sessionId: "session_1", reason: "idle", box: "box-1" }],
@@ -529,7 +531,7 @@ describe("an address read that finds the box stopped", () => {
 		try {
 			await caller.cloudWorkspace.sleep({ id: WORKSPACE_ID });
 		} finally {
-			Object.assign(ROW, { sandboxExpiresAt: undefined });
+			Object.assign(ROW, { sandboxExpiresAt: null });
 		}
 		expect(endedBoots).toEqual([]);
 		expect(recordedAsleep).toEqual([]);
@@ -662,11 +664,28 @@ describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 		sandboxExpiresAt: new Date(Date.now() + 60000),
 	};
 
-	test("a row with a drive comes back on its box; a row without one is provisioned on a new box", async () => {
+	test("a row with a drive comes back on its box: awake, recorded and watched while it runs, asleep when it stopped; a row without one is provisioned on a new box", async () => {
 		foundRow = { ...archived, workspaceDrive: "drive-1" };
 		updated = [];
+		queuedJobs = [];
+		running = true;
 		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
-		expect(updated).toEqual([expect.objectContaining({ status: "awake" })]);
+		expect(queuedJobs).toEqual([
+			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
+		]);
+		running = false;
+		await caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID });
+		expect(updated).toEqual([
+			expect.objectContaining({
+				status: "awake",
+				sandboxUrl: "https://box-1.example",
+				sandboxSessionId: "session_1",
+				sandboxExpiresAt: expect.any(Date),
+			}),
+			expect.objectContaining({ status: "asleep" }),
+		]);
+		expect(updated[1]).not.toHaveProperty("sandboxUrl");
+		expect(queuedJobs).toHaveLength(1);
 
 		foundRow = { ...archived, workspaceDrive: null };
 		updated = [];
@@ -686,6 +705,21 @@ describe("cloudWorkspace.unarchive of a row whose box still exists", () => {
 		expect(queuedJobs).toEqual([
 			expect.objectContaining({ cloudWorkspaceId: WORKSPACE_ID }),
 		]);
+		foundRow = ROW;
+	});
+
+	test("a row whose box is still starting is refused as retryable, and left archived", async () => {
+		foundRow = { ...archived, workspaceDrive: "drive-1" };
+		updated = [];
+		starting = true;
+		const error = await caller.cloudWorkspace
+			.unarchive({ id: WORKSPACE_ID })
+			.catch((e) => e);
+		expect(error).toMatchObject({
+			code: "TIMEOUT",
+			message: "Cloud workspace is still starting",
+		});
+		expect(updated).toEqual([]);
 		foundRow = ROW;
 	});
 

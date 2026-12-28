@@ -64,6 +64,8 @@ let duringClaim: () => Promise<void>;
 let duringAuthorize: () => Promise<void>;
 let duringCreate: () => Promise<void>;
 let duringStop: () => Promise<void>;
+let duringLockWait: () => Promise<void>;
+let duringDescribe: () => Promise<void>;
 let exists: boolean;
 let boots: number;
 
@@ -71,6 +73,7 @@ let lockSeq = 0;
 let activeLock = 0;
 stub(dbUtils, {
 	withConnectionLock: async (_key: string, run: () => Promise<unknown>) => {
+		await duringLockWait();
 		const previous = activeLock;
 		activeLock = ++lockSeq;
 		try {
@@ -113,7 +116,19 @@ stub(sandbox, {
 	forkWorkspaceDrive: () => duringFork(),
 	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
 		duringDetach(drive, name),
-	sandboxExists: async () => exists,
+	describeSandbox: async (name: string) => {
+		if (!exists) throw new sandbox.SandboxUnavailableError(name);
+		const running = !stopped.includes(name);
+		await duringDescribe();
+		return {
+			hostTarget: "https://box.example",
+			running,
+			starting: false,
+			vcpus: 2,
+			expiresAt: null,
+			sessionId: "session",
+		};
+	},
 	buildSandboxClaim: async () => {
 		await duringClaim();
 		return {
@@ -187,6 +202,7 @@ beforeEach(async () => {
 	duringDetach = async () => true;
 	exists = false;
 	duringTemplate = duringCreate = duringStop = async () => {};
+	duringLockWait = duringDescribe = async () => {};
 	duringFork = duringClaim = duringAuthorize = async () => {};
 });
 
@@ -488,6 +504,29 @@ test("undo during an archive stop leaves the stopped box asleep on its drive", a
 	});
 	expect(queued).toEqual([]);
 	expect(moves).toEqual([]);
+});
+
+test("undo reads the box only after the create it overtook has let go of it", async () => {
+	await pg.exec("UPDATE cloud_workspaces SET status='archived'");
+	duringLockWait = async () => {
+		exists = true;
+		stopped.push("box-1");
+	};
+	expect(await caller.unarchive({ id })).toEqual({ unarchived: true });
+	expect((await read()).status).toBe("asleep");
+});
+
+test("undo writes nothing when the row moved to another box while it read the old one", async () => {
+	await pg.exec("UPDATE cloud_workspaces SET status='archived'");
+	exists = true;
+	duringDescribe = async () => {
+		await pg.exec("UPDATE cloud_workspaces SET provider_sandbox_id='box-2'");
+	};
+	expect(await caller.unarchive({ id })).toEqual({ unarchived: false });
+	expect(await read()).toMatchObject({
+		status: "archived",
+		providerSandboxId: "box-2",
+	});
 });
 
 test("a delayed backstop does not start a restored workspace using the original launch", async () => {
