@@ -116,7 +116,6 @@ stub(sandbox, {
 	forkWorkspaceDrive: () => duringFork(),
 	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
 		duringDetach(drive, name),
-	sandboxExists: async () => exists,
 	describeSandbox: async (name: string) => {
 		if (!exists) return null;
 		const state = stopped.includes(name) ? "stopped" : "running";
@@ -506,8 +505,8 @@ test("undo during an archive stop leaves the stopped box asleep on its drive", a
 
 test("undo reads the box only after the create it overtook has let go of it", async () => {
 	await pg.exec("UPDATE cloud_workspaces SET status='archived'");
-	exists = true;
 	duringLockWait = async () => {
+		exists = true;
 		stopped.push("box-1");
 	};
 	expect(await caller.unarchive({ id })).toEqual({ unarchived: true });

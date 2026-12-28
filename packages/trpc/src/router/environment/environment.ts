@@ -74,6 +74,7 @@ import {
 import { regionForRequest } from "./region-for-request";
 import { secretsRouter } from "./secrets";
 import { decryptSecret, encryptSecret } from "./secrets/utils/crypto";
+import { toEnvironmentView } from "./views";
 
 async function assertCanChangeForEveryone(
 	environment: {
@@ -430,7 +431,7 @@ export const environmentRouter = {
 				projectIdsByEnvironment(ids),
 			]);
 			return rows.map((row) => ({
-				...row,
+				...toEnvironmentView(row),
 				repositories: repos.get(row.id) ?? [],
 				projectIds: projects.get(row.id) ?? [],
 			}));
@@ -446,7 +447,7 @@ export const environmentRouter = {
 				projectIdsByEnvironment([row.id]),
 			]);
 			return {
-				...row,
+				...toEnvironmentView(row),
 				repositories: repos.get(row.id) ?? [],
 				projectIds: projects.get(row.id) ?? [],
 			};
@@ -522,7 +523,10 @@ export const environmentRouter = {
 				await db.delete(environments).where(eq(environments.id, row.id));
 				throw error;
 			}
-			return { ...row, primaryRepositoryId: input.primaryRepositoryId };
+			return {
+				...toEnvironmentView(row),
+				primaryRepositoryId: input.primaryRepositoryId,
+			};
 		}),
 
 	linkProject: personProcedure
@@ -838,7 +842,7 @@ export const environmentRouter = {
 					),
 				);
 			}
-			return row;
+			return toEnvironmentView(row);
 		}),
 
 	/** Builds the environment's golden from `[install]`; returns the running build at once. */
@@ -1025,7 +1029,7 @@ export const environmentRouter = {
 					: {}),
 			};
 			if (Object.keys(patch).length === 0) {
-				return loadEnvironment(input.id, ctx);
+				return toEnvironmentView(await loadEnvironment(input.id, ctx));
 			}
 			const [row] = await db
 				.update(environments)
@@ -1053,7 +1057,7 @@ export const environmentRouter = {
 				nudge(row.organizationId, "environments");
 				await queueRulesReapply({ environmentId: row.id });
 			}
-			return row;
+			return toEnvironmentView(row);
 		}),
 
 	archive: personProcedure
