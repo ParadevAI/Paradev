@@ -226,6 +226,20 @@ describe("soft delete", () => {
 });
 
 describe("restore", () => {
+	test("an affected owner can undo a legacy mixed project deletion without a recorded deleter", () => {
+		const { ctx, db, addWorkspace } = setup();
+		db.update(projects).set({ deletedAt: 123, deletedByUserId: null }).run();
+		for (const owner of ["alice", "bob"])
+			addWorkspace(owner, {
+				createdByUserId: owner,
+				archivedAt: 123,
+				archiveReason: "deleted",
+			});
+		expect(() =>
+			restoreProject({ ...ctx, userId: "other" }, PROJECT_ID),
+		).toThrow("Only the workspace owner");
+		expect(restoreProject(ctx, PROJECT_ID)?.restoredWorkspaceCount).toBe(2);
+	});
 	test("brings back only the workspaces deleted with the project", async () => {
 		const { ctx, addWorkspace, events, project, workspace } = setup();
 		addWorkspace("live");
@@ -362,6 +376,20 @@ describe("interrupted-delete reconciler", () => {
 });
 
 describe("purge", () => {
+	test("manual purge refuses another owner's earlier tombstone before removing any worktree", async () => {
+		const { ctx, addWorkspace, workspace, gitCalls } = setup();
+		addWorkspace("old", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "merged",
+		});
+		await softDeleteProject(ctx, PROJECT_ID);
+		await expect(purgeDeletedProject(ctx, PROJECT_ID)).rejects.toThrow(
+			"Only the workspace owner",
+		);
+		expect(workspace("old")?.archiveReason).toBe("merged");
+		expect(gitCalls).toEqual([]);
+	});
 	test("keeps projects inside the restore window", async () => {
 		const { ctx, project } = setup();
 		await softDeleteProject(ctx, PROJECT_ID);

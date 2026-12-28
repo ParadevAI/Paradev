@@ -354,6 +354,20 @@ describe("sessions router", () => {
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
 	});
+	test("a teammate archive during chat setup stops launch before creating the chat", async () => {
+		const started = createChatSessionInWorkspace(ctx, {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: "missing",
+			prompt: "",
+		});
+		db.update(schema.workspaces)
+			.set({ createdByUserId: "other", archivedAt: 1, archiveReason: "user" })
+			.where(eq(schema.workspaces.id, WORKSPACE))
+			.run();
+		await expect(started).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(await caller.list({ workspaceId: WORKSPACE })).toHaveLength(0);
+	});
 	test("does not start a chat in a teammate's archive", async () => {
 		db.update(schema.workspaces)
 			.set({ createdByUserId: "other", archivedAt: 1, archiveReason: "user" })

@@ -2,11 +2,6 @@ import { presetForAcpHarness } from "@superset/chat/core";
 import { cursorSchema } from "@superset/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import type { HostServiceContext } from "../../../types";
-import {
-	assertWorkspaceOwner,
-	isUserArchived,
-} from "../../../workspaces/archive-state";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import {
 	chatLaunchTarget,
@@ -15,6 +10,7 @@ import {
 } from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
 import {
+	checkSessionActivation,
 	conversationChat,
 	createChatSessionInWorkspace,
 	createChatSessionSchema,
@@ -24,11 +20,6 @@ import {
 	restartStoppedChat,
 } from "./session-service";
 import { sessionsClientId } from "./utils/sessionsClientId";
-
-function checkSessionActivation(ctx: HostServiceContext, workspaceId: string) {
-	const row = requireSessionWorkspace(ctx, workspaceId);
-	if (isUserArchived(row)) assertWorkspaceOwner(row, ctx.userId);
-}
 
 const sessionInput = z.object({
 	workspaceId: z.string().uuid(),
@@ -65,9 +56,9 @@ export const sessionsRouter = router({
 	create: protectedProcedure
 		.input(createChatSessionSchema)
 		.mutation(async ({ ctx, input }) => {
-			checkSessionActivation(ctx, input.workspaceId);
+			const workspace = checkSessionActivation(ctx, input.workspaceId);
 			const created = await createChatSessionInWorkspace(ctx, input);
-			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
+			reactivateWorkspace(ctx, workspace);
 			return created;
 		}),
 	list: protectedProcedure
@@ -122,7 +113,7 @@ export const sessionsRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) => {
-			checkSessionActivation(ctx, input.workspaceId);
+			const workspace = checkSessionActivation(ctx, input.workspaceId);
 			const { chat, live } = requireChatSession(
 				ctx,
 				input.workspaceId,
@@ -145,7 +136,7 @@ export const sessionsRouter = router({
 				content: [{ type: "text", text: input.prompt }],
 				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
 			});
-			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
+			reactivateWorkspace(ctx, workspace);
 			return { ...result, steered };
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
@@ -162,13 +153,9 @@ export const sessionsRouter = router({
 	resume: protectedProcedure
 		.input(sessionInput.extend({ commandId: z.string().uuid().optional() }))
 		.use(async ({ ctx, input, next }) => {
-			checkSessionActivation(ctx, input.workspaceId);
+			const workspace = checkSessionActivation(ctx, input.workspaceId);
 			const result = await next();
-			if (result.ok)
-				reactivateWorkspace(
-					ctx,
-					requireSessionWorkspace(ctx, input.workspaceId),
-				);
+			if (result.ok) reactivateWorkspace(ctx, workspace);
 			return result;
 		})
 		.mutation(async ({ ctx, input }) => {

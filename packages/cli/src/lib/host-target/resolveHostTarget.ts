@@ -74,9 +74,6 @@ export async function resolveHostTarget(
 				"Run: paradev start",
 			);
 		}
-		const userId = readJwtSubject(
-			await jwtForApiKey(options.userJwt, options.fetchImpl),
-		);
 		return {
 			kind: "local",
 			hostId: localHostId,
@@ -86,13 +83,23 @@ export async function resolveHostTarget(
 						url: `${manifest.endpoint}/trpc`,
 						maxURLLength: HOST_MAX_URL_LENGTH,
 						transformer: SuperJSON,
-						headers: {
-							Authorization: `Bearer ${manifest.authToken}`,
-							"x-superset-client-machine-id": localHostId,
-							[SUPERSET_LAUNCH_SOURCE_HEADER]: "cli",
-							// Names the user to the local host so it can stamp
-							// createdByUserId; the relay does this for remote hosts.
-							...(userId ? { [SUPERSET_USER_ID_HEADER]: userId } : {}),
+						headers: async ({ opList }) => {
+							const jwt = await jwtForApiKey(
+								options.userJwt,
+								options.fetchImpl,
+							).catch((error) => {
+								if (opList.some((op) => op.type !== "query")) throw error;
+								return "";
+							});
+							const userId = readJwtSubject(jwt);
+							return {
+								Authorization: `Bearer ${manifest.authToken}`,
+								"x-superset-client-machine-id": localHostId,
+								[SUPERSET_LAUNCH_SOURCE_HEADER]: "cli",
+								// Names the user to the local host so it can stamp
+								// createdByUserId; the relay does this for remote hosts.
+								...(userId ? { [SUPERSET_USER_ID_HEADER]: userId } : {}),
+							};
 						},
 					}),
 				],

@@ -183,9 +183,6 @@ export async function adoptExistingWorktree(
 
 	// Same path, different branch — the branch was renamed in place.
 	if (existingByPath) {
-		if (isUserArchived(existingByPath)) {
-			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
-		}
 		deleteLocalWorkspaceConflicts(store, {
 			projectId,
 			worktreePath,
@@ -193,6 +190,9 @@ export async function adoptExistingWorktree(
 			keepWorkspaceId: existingByPath.id,
 			repoPath: project.repoPath,
 		});
+		if (isUserArchived(existingByPath)) {
+			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
+		}
 		const updated = updateLocalWorkspace(store, existingByPath.id, {
 			branch,
 			worktreePath,
@@ -278,15 +278,14 @@ function deleteLocalWorkspaceConflicts(
 			),
 		)
 		.all();
-	for (const conflict of conflicts) {
-		if (
+	const removable = conflicts.filter(
+		(conflict) =>
 			normalizeWorktreePath(conflict.worktreePath) !==
-			normalizeWorktreePath(args.repoPath)
-		) {
-			assertWorkspaceOwner(conflict, store.userId);
-			deleteLocalWorkspace(store, conflict.id);
-		}
-	}
+			normalizeWorktreePath(args.repoPath),
+	);
+	for (const conflict of removable)
+		assertWorkspaceOwner(conflict, store.userId);
+	for (const conflict of removable) deleteLocalWorkspace(store, conflict.id);
 }
 
 async function recordBaseBranch(

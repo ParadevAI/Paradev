@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Scalić # pull request?} few {Scalić # pull reques
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Przeniesiono # automatyzację do grupy {group}} few {Przeniesiono # automatyzacje do grupy {group}} many {Przeniesiono # automatyzacji do grupy {group}} other {Przeniesiono # automatyzacji do grupy {group}}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Dotyczy tylko Twoich archiwów na tym urządzeniu. W ciągu kilku minut czyszczenie może usunąć jeden folder. Gałęzie zostaną zachowane. Pliki ignorowane przez Git zostaną utracone.} other {Dotyczy tylko Twoich archiwów na tym urządzeniu. W ciągu kilku minut czyszczenie może usunąć do # folderów. Gałęzie zostaną zachowane. Pliki ignorowane przez Git zostaną utracone.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Dotyczy tylko Twoich archiwów na {device}. W ciągu kilku minut czyszczenie może usunąć jeden folder. Gałęzie zostaną zachowane. Pliki ignorowane przez Git zostaną utracone.} other {Dotyczy tylko Twoich archiwów na {device}. W ciągu kilku minut czyszczenie może usunąć do # folderów. Gałęzie zostaną zachowane. Pliki ignorowane przez Git zostaną utracone.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {uruchomiono # polecenie} few {uruchomiono # polecenia} many {uruchomiono # poleceń} other {uruchomiono # polecenia}}"
@@ -3511,6 +3511,9 @@ msgstr "Zapytaj AI o te wiersze…"
 
 msgid "Ask the AI…"
 msgstr "Zapytaj AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Poproś właściciela o zarchiwizowanie tego obszaru roboczego."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Poproś właściciela obszaru roboczego o zarządzanie tym połączeniem."

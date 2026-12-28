@@ -41,11 +41,17 @@ const PREVIOUS_DEFAULT_HOURS = 72;
 export function legacyRetentionFloor(
 	db: HostDb,
 ): ArchivedWorkspaceRetentionHours {
-	const days = db
-		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+	const settings = db
+		.select({
+			days: hostSettings.archivedWorkspaceRetentionDays,
+			floor: hostSettings.legacyArchiveRetentionFloorHours,
+		})
 		.from(hostSettings)
 		.where(eq(hostSettings.id, 1))
-		.get()?.days;
+		.get();
+	const floor = settings?.floor;
+	if (floor === 24 || floor === 72 || floor === 168) return floor;
+	const days = settings?.days;
 	return days === 7
 		? 168
 		: days === 3

@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {# 件のプルリクエストをマージしま�
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {#件のオートメーションを {group} へ移動しました} other {#件のオートメーションを {group} へ移動しました}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {このデバイス上の自分のアーカイブだけが対象です。数分以内に最大 # 個のフォルダーが削除される可能性があります。ブランチは保持されます。Git の無視対象ファイルは失われます。}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {{device}上の自分のアーカイブだけが対象です。数分以内に最大 # 個のフォルダーが削除される可能性があります。ブランチは保持されます。Git の無視対象ファイルは失われます。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {#件のコマンドを実行} other {#件のコマンドを実行}}"
@@ -3511,6 +3511,9 @@ msgstr "これらの行についてAIに質問…"
 
 msgid "Ask the AI…"
 msgstr "AIに質問…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "所有者にこのワークスペースのアーカイブを依頼してください。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "この接続の管理をワークスペースの所有者に依頼してください。"

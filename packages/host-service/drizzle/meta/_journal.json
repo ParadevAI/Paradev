@@ -302,6 +302,13 @@
       "when": 1798413132645,
       "tag": "0042_user_archive_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1798417980243,
+      "tag": "0043_archive_downgrade_guard",
+      "breakpoints": true
     }
   ]
 }

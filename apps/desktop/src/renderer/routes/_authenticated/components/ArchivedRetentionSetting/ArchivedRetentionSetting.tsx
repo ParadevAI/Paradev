@@ -21,6 +21,7 @@ import { countExpiredArchives } from "./utils/countExpiredArchives";
 
 export function ArchivedRetentionSetting({
 	retention,
+	hostName,
 	disabled,
 	triggerClassName,
 }: {
@@ -36,6 +37,7 @@ export function ArchivedRetentionSetting({
 	> & {
 		listArchives: () => Promise<Parameters<typeof countExpiredArchives>[0]>;
 	};
+	hostName?: string;
 	disabled?: boolean;
 	triggerClassName?: string;
 }) {
@@ -46,6 +48,7 @@ export function ArchivedRetentionSetting({
 	} | null>(null);
 	const [isCounting, setIsCounting] = useState(false);
 
+	const device = hostName ?? t({ message: "this device" });
 	const count = pending?.expiredCount ?? 0;
 
 	// Counted from a fresh host answer: cached rows can be missing or stale,
@@ -105,8 +108,8 @@ export function ArchivedRetentionSetting({
 						<AlertDialogDescription>
 							<Plural
 								value={count}
-								one="Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost."
-								other="Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost."
+								one={`Only your archives on ${device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.`}
+								other={`Only your archives on ${device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.`}
 							/>
 						</AlertDialogDescription>
 					</AlertDialogHeader>

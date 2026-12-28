@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull r
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomasyon {group} grubuna taşındı} other {# otomasyon {group} grubuna taşındı}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {Yalnızca bu cihazdaki arşivleriniz etkilenir. Temizleme işlemi birkaç dakika içinde en fazla # klasörü silebilir. Dallar korunur. Git’in yok saydığı dosyalar kaybolur.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {Yalnızca {device} üzerindeki arşivleriniz etkilenir. Temizleme işlemi birkaç dakika içinde en fazla # klasörü silebilir. Dallar korunur. Git’in yok saydığı dosyalar kaybolur.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# komut çalıştırıldı} other {# komut çalıştırıldı}}"
@@ -3511,6 +3511,9 @@ msgstr "AI'a bu satırlar hakkında sorun…"
 
 msgid "Ask the AI…"
 msgstr "AI'a sorun…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Sahibinden bu çalışma alanını arşivlemesini isteyin."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Çalışma alanı sahibinden bu bağlantıyı yönetmesini isteyin."

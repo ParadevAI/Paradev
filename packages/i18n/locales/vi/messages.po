@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Đã chuyển # tự động hóa vào {group}} other {Đã chuyển # tự động hóa vào {group}}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {Chỉ các mục lưu trữ của bạn trên thiết bị này bị ảnh hưởng. Quá trình dọn dẹp có thể xóa tối đa # thư mục trong vài phút tới. Các nhánh được giữ lại. Các tệp bị Git bỏ qua sẽ bị mất.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {Chỉ các mục lưu trữ của bạn trên {device} bị ảnh hưởng. Quá trình dọn dẹp có thể xóa tối đa # thư mục trong vài phút tới. Các nhánh được giữ lại. Các tệp bị Git bỏ qua sẽ bị mất.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {đã chạy # lệnh} other {đã chạy # lệnh}}"
@@ -3511,6 +3511,9 @@ msgstr "Hỏi AI về những dòng này…"
 
 msgid "Ask the AI…"
 msgstr "Hỏi AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Hãy yêu cầu chủ sở hữu lưu trữ không gian làm việc này."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Hãy nhờ chủ sở hữu không gian làm việc quản lý kết nối này."

@@ -307,6 +307,7 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 							<ArchivedRetentionSetting
 								key={JSON.stringify([targetHostUrl, retention.userId])}
 								retention={retention}
+								hostName={selectedHostName}
 								disabled={!isHostOnline}
 							/>
 						</SettingsRow>

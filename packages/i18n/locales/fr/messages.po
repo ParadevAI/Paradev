@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Fusionner # pull request ?} other {Fusionner # pull
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatisation déplacée vers {group}} other {# automatisations déplacées vers {group}}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Seules vos archives sur cet appareil sont concernées. Le nettoyage peut supprimer un dossier dans les prochaines minutes. Les branches sont conservées. Les fichiers ignorés par Git seront perdus.} other {Seules vos archives sur cet appareil sont concernées. Le nettoyage peut supprimer jusqu’à # dossiers dans les prochaines minutes. Les branches sont conservées. Les fichiers ignorés par Git seront perdus.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Seules vos archives sur {device} sont concernées. Le nettoyage peut supprimer un dossier dans les prochaines minutes. Les branches sont conservées. Les fichiers ignorés par Git seront perdus.} other {Seules vos archives sur {device} sont concernées. Le nettoyage peut supprimer jusqu’à # dossiers dans les prochaines minutes. Les branches sont conservées. Les fichiers ignorés par Git seront perdus.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# commande exécutée} other {# commandes exécutées}}"
@@ -3511,6 +3511,9 @@ msgstr "Interroger l'IA sur ces lignes…"
 
 msgid "Ask the AI…"
 msgstr "Demandez à l'IA…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Demandez au propriétaire d’archiver cet espace de travail."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Demandez au propriétaire de l’espace de travail de gérer cette connexion."

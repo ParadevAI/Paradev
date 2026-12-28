@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已將 # 個自動化移動到 {group}} other {已將 # 個自動化移動到 {group}}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {僅影響你在此裝置上的封存。清理程序可能會在幾分鐘內刪除最多 # 個資料夾。分支會保留，Git 忽略的檔案將遺失。}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {僅影響你在{device}上的封存。清理程序可能會在幾分鐘內刪除最多 # 個資料夾。分支會保留，Git 忽略的檔案將遺失。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {執行了 # 個命令} other {執行了 # 個命令}}"
@@ -3511,6 +3511,9 @@ msgstr "就這幾行向AI提問…"
 
 msgid "Ask the AI…"
 msgstr "問問AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "請擁有者封存此工作區。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "請洽工作區擁有者管理此連線。"

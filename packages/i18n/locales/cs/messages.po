@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Sloučit # pull request?} few {Sloučit # pull requ
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatizace přesunuta do skupiny {group}} few {# automatizace přesunuty do skupiny {group}} many {# automatizace přesunuto do skupiny {group}} other {# automatizací přesunuto do skupiny {group}}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Týká se jen vašich archivů na tomto zařízení. Úklid může během několika minut smazat jednu složku. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.} other {Týká se jen vašich archivů na tomto zařízení. Úklid může během několika minut smazat složky v počtu až #. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, =1 {Týká se jen vašich archivů na {device}. Úklid může během několika minut smazat jednu složku. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.} other {Týká se jen vašich archivů na {device}. Úklid může během několika minut smazat složky v počtu až #. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {spuštěn # příkaz} few {spuštěny # příkazy} many {spuštěno # příkazu} other {spuštěno # příkazů}}"
@@ -3511,6 +3511,9 @@ msgstr "Zeptejte se AI na tyto řádky…"
 
 msgid "Ask the AI…"
 msgstr "Zeptejte se AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Požádejte vlastníka o archivaci tohoto pracovního prostoru."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Požádejte vlastníka pracovního prostoru o správu tohoto připojení."

@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {자동화 #개를 {group}(으)로 이동했습니다} other {자동화 #개를 {group}(으)로 이동했습니다}}"
 
-msgid "{count, plural, one {Only your archives on this device are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on this device are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {이 기기에 보관된 내 항목에만 적용됩니다. 몇 분 안에 최대 #개의 폴더가 삭제될 수 있습니다. 브랜치는 유지되지만 Git에서 무시하는 파일은 손실됩니다.}}"
+msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgstr "{count, plural, other {{device}에 보관된 내 항목에만 적용됩니다. 몇 분 안에 최대 #개의 폴더가 삭제될 수 있습니다. 브랜치는 유지되지만 Git에서 무시하는 파일은 손실됩니다.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {명령 #개 실행} other {명령 #개 실행}}"
@@ -3511,6 +3511,9 @@ msgstr "이 줄에 대해 AI에게 질문…"
 
 msgid "Ask the AI…"
 msgstr "AI에게 질문…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "소유자에게 이 워크스페이스를 보관해 달라고 요청하세요."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "워크스페이스 소유자에게 이 연결을 관리해 달라고 요청하세요."

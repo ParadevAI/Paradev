@@ -117,6 +117,8 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
  */
 function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 	const { t } = useLingui();
+	const { data: viewer } = useSession();
+	const isOwner = !!viewer?.user.id && viewer.user.id === cloud.createdByUserId;
 
 	return (
 		<Frame icon={AlertCircle} iconClassName="text-destructive">
@@ -128,7 +130,11 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 			/>
 			<BranchLine branch={cloud.branch} />
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				<Trans>Nothing is running. Archive it and create a new one.</Trans>
+				{isOwner ? (
+					<Trans>Nothing is running. Archive it and create a new one.</Trans>
+				) : (
+					<Trans>Ask the owner to archive this workspace.</Trans>
+				)}
 			</Text>
 			<ArchiveWorkspaceButton
 				workspaceId={cloud.id}
@@ -152,6 +158,8 @@ function CloudWorkspaceUnreachableState({
 	retrying: boolean;
 }) {
 	const { t } = useLingui();
+	const { data: viewer } = useSession();
+	const isOwner = !!viewer?.user.id && viewer.user.id === cloud.createdByUserId;
 
 	return (
 		<Frame icon={AlertCircle} iconClassName="text-destructive">
@@ -161,9 +169,13 @@ function CloudWorkspaceUnreachableState({
 			/>
 			<BranchLine branch={cloud.branch} />
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				<Trans>
-					Still trying. If it keeps failing, archive it and create a new one.
-				</Trans>
+				{isOwner ? (
+					<Trans>
+						Still trying. If it keeps failing, archive it and create a new one.
+					</Trans>
+				) : (
+					<Trans>Ask the owner to archive this workspace.</Trans>
+				)}
 			</Text>
 			<View className="flex-row gap-2">
 				<Button

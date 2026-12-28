@@ -147,6 +147,9 @@ export const hostSettings = sqliteTable("host_settings", {
 	// Days a user-archived workspace is kept before it is deleted; 0 deletes it
 	// once it has stopped, -1 keeps it 1 hour. Null = the default.
 	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
+	legacyArchiveRetentionFloorHours: integer(
+		"legacy_archive_retention_floor_hours",
+	),
 });
 
 export const userArchiveRetention = sqliteTable("user_archive_retention", {

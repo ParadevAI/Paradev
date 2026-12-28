@@ -132,6 +132,24 @@ describe("settings.archivedWorkspaceRetention", () => {
 			code: "FORBIDDEN",
 		});
 	});
+	it("a downgraded worker keeps the longest personal window without changing other users' defaults", async () => {
+		const ctx = createContext();
+		ctx.db
+			.insert(schema.hostSettings)
+			.values({ id: 1, archivedWorkspaceRetentionDays: -1 })
+			.run();
+		const caller = archivedWorkspaceRetentionRouter.createCaller(ctx);
+		await caller.set({ hours: 168 });
+		const other = archivedWorkspaceRetentionRouter.createCaller({
+			...ctx,
+			userId: "other",
+		});
+		expect((await other.get()).hours).toBe(24);
+		await other.set({ hours: 0 });
+		const legacy = ctx.db.select().from(schema.hostSettings).get();
+		expect(legacy?.archivedWorkspaceRetentionDays).toBe(7);
+		expect((await caller.get()).hours).toBe(168);
+	});
 	it("refuses other values", async () => {
 		const caller = createCaller();
 		await expect(caller.set({ days: 5 as 3 })).rejects.toMatchObject({

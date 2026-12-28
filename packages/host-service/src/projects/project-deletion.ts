@@ -16,6 +16,7 @@ import { isLocalCheckoutWorkspace } from "../trpc/router/workspace-cleanup/is-lo
 import type { HostServiceContext } from "../types";
 import {
 	assertWorkspaceOwner,
+	isWorkspaceOwner,
 	LIVE_ARCHIVE_STATE,
 	notTombstoned,
 } from "../workspaces/archive-state";
@@ -178,7 +179,12 @@ export function restoreProject(
 		deletedAt: project.deletedAt,
 	}).filter((row) => row.type === "local" || !isMissingPath(row.worktreePath));
 	// Older hosts let one person delete a project with several owners.
-	if (!ctx.userId || ctx.userId !== project.deletedByUserId) {
+	const canUndo =
+		ctx.userId &&
+		(ctx.userId === project.deletedByUserId ||
+			(project.deletedByUserId === null &&
+				restorable.some((row) => isWorkspaceOwner(row, ctx.userId))));
+	if (!canUndo) {
 		for (const row of restorable) assertWorkspaceOwner(row, ctx.userId);
 	}
 	ctx.db
@@ -242,11 +248,17 @@ export async function purgeDeletedProject(
 ): Promise<boolean> {
 	const project = getProjectIncludingDeleted(ctx.db, projectId);
 	if (!project || project.deletedAt == null) return false;
-	for (const row of workspacesDeletedWith(ctx, {
-		id: project.id,
-		deletedAt: project.deletedAt,
-	}))
-		assertWorkspaceOwner(row, ctx.userId);
+	const rows = ctx.db
+		.select({ createdByUserId: workspaces.createdByUserId })
+		.from(workspaces)
+		.where(eq(workspaces.projectId, project.id))
+		.all();
+	if (rows.length === 0)
+		assertWorkspaceOwner(
+			{ createdByUserId: project.deletedByUserId },
+			ctx.userId,
+		);
+	for (const row of rows) assertWorkspaceOwner(row, ctx.userId);
 	await purgeProject(ctx, project);
 	return true;
 }
