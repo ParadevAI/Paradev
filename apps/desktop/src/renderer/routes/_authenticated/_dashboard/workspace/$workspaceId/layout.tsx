@@ -13,6 +13,7 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useArchiveWorkspaceFlow } from "renderer/lib/workspaces/useArchiveWorkspaceFlow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WorkspaceNotFoundState } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceNotFoundState";
+import { useMarkCloudWorkspaceSeen } from "renderer/routes/_authenticated/_dashboard/hooks/useMarkCloudWorkspaceSeen";
 import { useUnarchiveCloudWorkspace } from "renderer/routes/_authenticated/_dashboard/hooks/useUnarchiveCloudWorkspace";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { cloudWorkspaceTitle } from "renderer/routes/_authenticated/_dashboard/utils/cloudWorkspaceTitle";
@@ -96,6 +97,7 @@ function WorkspaceLayout() {
 	const cloudEnabled = Boolean(organizationId);
 	const cloudWorkspace =
 		cloudWorkspaces.find((row) => row.id === workspaceId) ?? null;
+	useMarkCloudWorkspaceSeen(cloudWorkspace);
 	// A cloud workspace with a target opens on its own row; the box's row, when
 	// the fan-out has it, is the same workspace with live fields. The box seeds
 	// its row with a placeholder name: the cloud row owns the real one.
