@@ -19,6 +19,7 @@ import type {
 	Decision,
 	DiscoverSessionsResult,
 	FormField,
+	GoalAction,
 	Item,
 	ItemAttachment,
 	SessionConfigOption,
@@ -58,6 +59,13 @@ import {
 	refusedWindow,
 	refusedWindowOfError,
 } from "../usageLimit";
+import {
+	ACP_GOAL_METHOD,
+	AgentGoal,
+	GOAL_TURN_TASK_ID,
+	readThreadActivity,
+	type ThreadActivity,
+} from "./agentGoal";
 import {
 	AIR_ASYNC_TASK_STOP_METHOD,
 	AIR_AUTONOMOUS_TURN_TASK_TYPE,
@@ -597,6 +605,9 @@ export class AcpAdapter implements HarnessAdapter {
 	private readonly backgroundTaskTurns = new Map<string, string | undefined>();
 	/** Async task id of each turn the agent started on its own, to the turn shown for it. */
 	private readonly autonomousTurns = new Map<string, string>();
+	private readonly goal = new AgentGoal((goal) => this.emitSession({ goal }));
+	private threadActivity: ThreadActivity = "idle";
+	private stoppingTurnId: string | null = null;
 	private lastBackgroundEndMs = Number.NEGATIVE_INFINITY;
 	private awaitingBackground = false;
 	/** The v2 config option that stands in for v1's session mode, once seen. */
@@ -817,15 +828,71 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		if (!this.client || !this.sessionId) return;
 		const turnId = this.currentTurn.id;
+		this.stoppingTurnId = turnId;
 		this.steeringTarget = null;
 		const autonomousTask = [...this.autonomousTurns].find(
 			([, id]) => id === turnId,
 		)?.[0];
-		if (autonomousTask) void this.stopAutonomousTurn(autonomousTask, turnId);
+		if (autonomousTask && autonomousTask !== GOAL_TURN_TASK_ID)
+			void this.stopAutonomousTurn(autonomousTask, turnId);
 		else this.client.notify("session/cancel", { sessionId: this.sessionId });
 		if (this.cancelPendingApprovals(turnId)) {
 			this.emitSession({ status: this.statusAfterApprovals() });
 		}
+	}
+
+	async controlGoal(action: GoalAction): Promise<boolean> {
+		if (!this.client || !this.sessionId || !this.goal.allows(action))
+			return false;
+		// Claude takes a clear as a steer, and a steer aborts a compaction.
+		while (action === "clear" && this.compactions.size > 0)
+			await this.compactionsSettled;
+		await this.client.request(
+			ACP_GOAL_METHOD,
+			{ sessionId: this.sessionId, action },
+			this.requestTimeoutMs(),
+		);
+		if (action === "clear") this.goal.clear();
+		return true;
+	}
+
+	private isStopping(): boolean {
+		return (
+			this.currentTurn?.status === "running" &&
+			this.stoppingTurnId === this.currentTurn.id
+		);
+	}
+
+	/** Codex starts each further turn for a goal by itself, and only its thread status says so. */
+	private syncGoalTurn(): void {
+		if (this.threadActivity === "working") {
+			if (this.goal.active && !this.replaying)
+				this.startAutonomousTurn(GOAL_TURN_TASK_ID);
+			return;
+		}
+		if (this.threadActivity === "failed" && !this.isStopping()) {
+			const turnId = this.takeGoalTurn();
+			if (turnId)
+				this.failRefusedTurn(
+					turnId,
+					this.turnError(new Error("Internal error")),
+				);
+			return;
+		}
+		this.endAutonomousTurn(
+			GOAL_TURN_TASK_ID,
+			this.isStopping() ? "cancelled" : "completed",
+		);
+	}
+
+	/** The goal turn now running, which the caller must end. */
+	private takeGoalTurn(): string | undefined {
+		const turnId = this.autonomousTurns.get(GOAL_TURN_TASK_ID);
+		this.autonomousTurns.delete(GOAL_TURN_TASK_ID);
+		return turnId === this.currentTurn?.id &&
+			this.currentTurn?.status === "running"
+			? turnId
+			: undefined;
 	}
 
 	/** `session/cancel` would also stop the session's background workflows. */
@@ -1439,6 +1506,7 @@ export class AcpAdapter implements HarnessAdapter {
 		this.agentCapabilities =
 			negotiated.data.capabilities ?? negotiated.data.agentCapabilities ?? {};
 		this.supportsSteering = negotiated.data._meta?.steering?.supported === true;
+		this.goal.readCapability(initialized);
 	}
 
 	private async bootstrap(startOptions: HarnessStartOptions): Promise<void> {
@@ -1615,6 +1683,7 @@ export class AcpAdapter implements HarnessAdapter {
 			const queued = this.queuedPrompts.splice(0, this.queuedPrompts.length);
 			for (const { content, turnId } of queued)
 				await this.runTurn(content, turnId);
+			this.syncGoalTurn();
 		} catch (error) {
 			const failure = this.turnError(error);
 			if (failure.kind === "auth" && !startOptions.fork) {
@@ -1651,6 +1720,16 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 	}
 
+	/**
+	 * Codex can start its next goal turn in the instant a queued prompt is on
+	 * its way. The session shows the prompt in that turn, so its answer goes there.
+	 */
+	private joinGoalTurn(): string | undefined {
+		const turnId = this.takeGoalTurn();
+		if (turnId) this.heldTurnId = turnId;
+		return turnId;
+	}
+
 	private openTurn(): string {
 		const turnId = this.mintId();
 		this.emitTurn({
@@ -1668,7 +1747,7 @@ export class AcpAdapter implements HarnessAdapter {
 	): Promise<void> {
 		if (!this.client || !this.sessionId) return;
 		this.refused = null;
-		const turnId = earlyTurnId ?? this.openTurn();
+		const turnId = earlyTurnId ?? this.joinGoalTurn() ?? this.openTurn();
 		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
 		if (this.heldTurnId !== turnId) return;
@@ -1806,6 +1885,12 @@ export class AcpAdapter implements HarnessAdapter {
 			completedAtMs: this.now(),
 			...(usage ? { usage: this.turnUsage(usage) } : {}),
 		});
+		this.goal.turnEnded({
+			pursued:
+				stopReason === "end_turn" &&
+				(usage?.outputTokens ?? 0) > 0 &&
+				this.backgroundTaskTurns.size === 0,
+		});
 		if (stopReason === "refusal")
 			this.emitNotice("info", "The agent declined to continue.");
 		this.cancelPendingApprovals(
@@ -1814,6 +1899,7 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		this.emitSession({ status: this.statusAfterApprovals() });
 		this.sendCustomAnswer();
+		this.syncGoalTurn();
 	}
 
 	/** A failed turn, reported as a usage limit when the agent refused for usage. */
@@ -1940,6 +2026,12 @@ export class AcpAdapter implements HarnessAdapter {
 				const info = acpSessionInfoUpdateSchema.safeParse(outer.data.update);
 				if (info.success && info.data.title)
 					this.emitSession({ title: info.data.title });
+				this.goal.handleUpdate(outer.data.update, {
+					stopping: this.isStopping(),
+				});
+				this.threadActivity =
+					readThreadActivity(outer.data.update) ?? this.threadActivity;
+				this.syncGoalTurn();
 				return;
 			}
 		}
@@ -2670,6 +2762,9 @@ export class AcpAdapter implements HarnessAdapter {
 			...turn,
 			status: state === "cancelled" ? "interrupted" : "completed",
 			completedAtMs: this.now(),
+		});
+		this.goal.turnEnded({
+			pursued: state === "completed" && this.backgroundTaskTurns.size === 0,
 		});
 		this.emitSession({ status: this.statusAfterApprovals() });
 		this.sendCustomAnswer();
@@ -3612,8 +3707,10 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private emitTurn(turn: Turn): void {
 		if (turn.status === "running") this.awaitingReplyTurn = false;
-		if (turn.status !== "running") this.steeringTarget = null;
-		else if (
+		if (turn.status !== "running") {
+			this.steeringTarget = null;
+			this.stoppingTurnId = null;
+		} else if (
 			this.currentTurn?.status !== "running" ||
 			turn.id !== this.currentTurn.id
 		)

@@ -25,7 +25,10 @@ import {
 	snapshotFromOutline,
 	withItemBodies,
 } from "../../core";
-import type { UsageLimitAction } from "../../protocol/commands";
+import type {
+	ControlGoalInput,
+	UsageLimitAction,
+} from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
@@ -238,6 +241,7 @@ export type ChatSession = {
 	respondToUsageLimit(action: UsageLimitAction): Promise<void>;
 	cancelTurn(turnId: string, options?: { pauseQueue?: boolean }): Promise<void>;
 	stopBackgroundTask(taskId: string): Promise<boolean>;
+	controlGoal(action: ControlGoalInput["action"]): Promise<boolean>;
 	respondToApproval(approvalId: string, decision: Decision): Promise<void>;
 	setMode(modeId: string): Promise<void>;
 	setConfigOption(
@@ -745,6 +749,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		(taskId: string) => client.stopBackgroundTask(taskId),
 		[client],
 	);
+	const controlGoal = useCallback(
+		(action: ControlGoalInput["action"]) => client.controlGoal(action),
+		[client],
+	);
 	const respondToApproval = useCallback(
 		(approvalId: string, decision: Decision) =>
 			client.respondToApproval(approvalId, decision),
@@ -785,6 +793,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		respondToUsageLimit,
 		cancelTurn,
 		stopBackgroundTask,
+		controlGoal,
 		respondToApproval,
 		setMode,
 		setConfigOption,

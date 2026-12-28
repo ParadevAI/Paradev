@@ -1657,6 +1657,41 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("the user's Stop pauses an active goal, and sending a queued prompt now does not", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			start: [
+				{
+					kind: "session",
+					session: {
+						goal: {
+							objective: "ship it",
+							status: "active",
+							actions: ["pause", "resume", "clear"],
+						},
+					},
+				},
+			],
+		});
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("Missing adapter");
+		const controls: string[] = [];
+		Object.assign(adapter, {
+			controlGoal: async (action: string) => {
+				controls.push(action);
+				return true;
+			},
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const live = runtime.live.require(sessionId);
+		live.steerQueued(sendPrompt(runtime, sessionId, "second").itemId);
+		expect(controls).toEqual([]);
+		live.cancelTurn();
+		expect(controls).toEqual(["pause"]);
+		await runtime.dispose();
+	});
+
 	test("a soft steer the agent cannot take is queued and leaves the turn running", async () => {
 		const { runtime, sessionId } = startSession(HELD_THEN_QUICK);
 		sendPrompt(runtime, sessionId, "first");

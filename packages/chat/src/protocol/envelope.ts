@@ -78,6 +78,17 @@ export const usageLimitSchema = z.looseObject({
 });
 export type UsageLimit = z.infer<typeof usageLimitSchema>;
 
+export const goalActionSchema = z.enum(["pause", "resume", "clear"]);
+export type GoalAction = z.infer<typeof goalActionSchema>;
+
+/** What the agent keeps working toward, turn after turn, since a `/goal`. */
+export const sessionGoalSchema = z.looseObject({
+	objective: z.string().min(1),
+	status: z.enum(["active", "paused", "blocked", "limited", "complete"]),
+	actions: z.array(goalActionSchema),
+});
+export type SessionGoal = z.infer<typeof sessionGoalSchema>;
+
 export const sessionStateSchema = z.looseObject({
 	status: sessionStatusSchema,
 	harness: z.string().min(1),
@@ -104,6 +115,7 @@ export const sessionStateSchema = z.looseObject({
 	queuePausedByRecovery: z.boolean().optional(),
 	backgroundTasks: z.array(backgroundTaskSchema).optional(),
 	awaitingBackground: z.boolean().optional(),
+	goal: sessionGoalSchema.optional().catch(undefined),
 });
 export type SessionState = z.infer<typeof sessionStateSchema>;
 
