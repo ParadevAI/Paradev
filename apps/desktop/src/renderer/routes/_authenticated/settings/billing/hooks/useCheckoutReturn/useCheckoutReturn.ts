@@ -50,11 +50,13 @@ export function useCheckoutReturn({
 			attempts: PLAN_POLL_ATTEMPTS,
 			delayMs: PLAN_POLL_DELAY_MS,
 		}).then((updated) => {
+			void utils.cloudWorkspace.machineSizes.invalidate({
+				organizationId: organization,
+			});
 			if (!mountedRef.current || activeOrgIdRef.current !== organization) {
 				return;
 			}
 			void utils.billing.invalidate();
-			void utils.cloudWorkspace.machineSizes.invalidate();
 			if (updated) {
 				toast.success(t({ message: "Plan updated" }), {
 					id: "checkout-success",
