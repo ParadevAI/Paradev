@@ -111,6 +111,11 @@ describe("unfurlLink", () => {
 			"https://app.netlify.com/projects/example-site/deploys",
 			{ icon: { kind: "plugin", name: "netlify" } },
 		],
+		[
+			"https://app.apollo.io/#/contacts/0123456789abcdef01234567",
+			{ icon: { kind: "plugin", name: "apollo" } },
+		],
+		["https://www.apollographql.com/docs", null],
 		["https://example-site.netlify.app/about", null],
 		[
 			"https://acme.monday.com/boards/1234567890/pulses/9876543210",

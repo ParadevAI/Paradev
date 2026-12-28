@@ -1,0 +1,132 @@
+---
+title: Apollo
+seoTitle: Apollo Plugin
+description: "Do everyday sales work in Apollo from your coding agent: find and enrich leads, manage contacts, accounts, lists and tasks, create deals, log calls, enroll contacts in sequences, and read analytics."
+---
+
+Do everyday sales work in Apollo: find and enrich leads, manage contacts, accounts, lists and tasks, create deals, log calls, enroll contacts in sequences, and read analytics.
+
+## MCP Server
+
+Tools come from Apollo's own MCP server at `https://mcp.apollo.io/mcp`. Paradev proxies each call and adds your credentials. Apollo decides which tools the server offers. See [Apollo's MCP docs](https://docs.apollo.io/docs/apollo-mcp) for what Apollo MCP can do.
+
+Each tool runs as you, with your Apollo permissions. Paradev asks for access to the tools below.
+
+### People and companies
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_mixed_people_api_search` | Searches Apollo's people database. Gives no emails or phone numbers | No |
+| `apollo_organizations_lookup` | Finds companies by name or filters, and gives basic details only. Uses no credits | No |
+| `apollo_mixed_companies_search` | Searches Apollo's company database with full details. **Uses credits** | No |
+| `apollo_people_match` | Enriches one person. **Uses credits** | Only your saved lookup choice, if the agent saves it |
+| `apollo_people_bulk_match` | Enriches up to 10 people. **Uses credits** | Only your saved lookup choice, if the agent saves it |
+| `apollo_organizations_enrich` | Enriches one company. **Uses credits** | No |
+| `apollo_organizations_bulk_enrich` | Enriches up to 10 companies. **Uses credits** | No |
+| `apollo_webhook_result_show` | Gets the result of a lookup that runs in the background, such as a phone number lookup | No |
+
+### Contacts and accounts
+
+A contact is a person, and an account is a company, that your team saved in Apollo.
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_contacts_search` | Searches your team's contacts | No |
+| `apollo_contacts_activity_history` | Reads a contact's recent emails, calls, meetings, notes and tasks | No |
+| `apollo_contacts_create` | Creates a contact. If the contact already exists, it overwrites that contact's fields | Yes |
+| `apollo_contacts_update` | Overwrites a contact's fields, stage, owner, lists or email and call opt-out | Yes |
+| `apollo_contact_stages_index` | Lists your team's contact stages | No |
+| `apollo_accounts_search` | Searches your team's accounts | No |
+| `apollo_accounts_create` | Creates an account. It does not check for duplicates | Yes |
+| `apollo_accounts_update` | Overwrites an account's fields, stage or owner | Yes |
+| `apollo_account_stages_index` | Lists your team's account stages | No |
+
+### Lists
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_labels_index` | Lists your team's contact and account lists | No |
+| `apollo_labels_create` | Creates an empty list | Yes |
+| `apollo_labels_update` | Renames a list | Yes |
+| `apollo_labels_add_entity_ids_to_label_names` | Adds contacts or accounts to lists. It creates a list that does not exist | Yes |
+| `apollo_labels_remove_entity_ids_from_label_names` | Removes contacts or accounts from lists. It does not delete the records | Yes |
+
+### Deals, tasks and calls
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_deals_search` | Searches your team's deals | No |
+| `apollo_deals_show` | Reads one deal | No |
+| `apollo_deals_create` | Creates a deal. If your team connected a CRM, Apollo also adds the deal there | Yes |
+| `apollo_tasks_search` | Searches your team's tasks | No |
+| `apollo_tasks_show` | Reads one task, with the email or message it asks for | No |
+| `apollo_tasks_create` | Creates a task. If your team connected a CRM, Apollo can also add the task there | Yes |
+| `apollo_tasks_bulk_create` | Creates many tasks | Yes |
+| `apollo_tasks_update` | Overwrites a task's fields. It can also set the task to completed | Yes |
+| `apollo_tasks_complete` | Marks a task as completed. For a sequence task, **this can send the next automatic email** | Yes |
+| `apollo_tasks_skip` | Skips a task. You cannot undo this with these tools. For a sequence task, it moves the contact past the step | Yes |
+| `apollo_phone_calls_search` | Searches your team's call records | No |
+| `apollo_phone_calls_create` | Logs a call that already took place. It does not dial. If you give the identifier of a call that exists, it overwrites that record | Yes |
+| `apollo_phone_calls_update` | Changes a call record. It does not dial | Yes |
+
+### Sequences
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_emailer_campaigns_search` | Finds sequences | No |
+| `apollo_emailer_campaigns_show` | Reads a sequence's steps and email templates | No |
+| `apollo_emailer_campaigns_step_content` | Reads the personalized email text stored for contacts in a sequence | No |
+| `apollo_emailer_campaigns_activity_feed` | Reads what happened to one contact in sequences | No |
+| `apollo_emailer_schedules_index` | Lists the sending schedules | No |
+| `apollo_email_accounts_index` | Lists the mailboxes that can send for a sequence | No |
+| `apollo_emailer_campaigns_add_contact_ids` | Adds contacts, or all contacts in a list, to a sequence. **This can start sending emails** | Yes |
+| `apollo_emailer_campaigns_remove_or_stop_contact_ids` | Stops contacts in sequences, or removes them. You cannot undo a removal | Yes |
+
+### Team and usage
+
+| Tool | What it does | Changes data |
+|:-----|:-------------|:-------------|
+| `apollo_users_api_profile` | Reads your Apollo user and, if you ask, your credit balance | No |
+| `apollo_users_search` | Lists the users in your Apollo team | No |
+| `apollo_fields_index` | Lists your team's fields | No |
+| `apollo_analytics_sync_report` | Reads email, call, meeting, task, deal and conversation analytics | No |
+| `apollo_usage_stats_credit_usage_stats` | Reads your team's credit use and balance | No |
+
+### Tools without access
+
+Apollo lists all of its tools to the agent, also the tools that Paradev does not ask access for. For example, Paradev does not ask for the access that these need:
+
+- Apollo's AI Agent tools (`apollo_agent_*`). They run long tasks that can use a changing number of credits. Some Apollo tool descriptions tell the agent to use them. The agent can search with filters instead.
+- Tools that write or send one-off emails, or that create, change or approve sequences.
+- Tools that buy domains or mailboxes.
+- Tools that merge contacts, or that create contacts or accounts in bulk.
+- Tools for call recordings, website visitors and the Context Center.
+
+## Before the agent changes data
+
+- **Emails:** `apollo_emailer_campaigns_add_contact_ids` and `apollo_tasks_complete` can make Apollo send email. Before you approve them, check the sequence, the mailbox, the contacts and the number of contacts. Also check `apollo_tasks_skip` and `apollo_tasks_update` on a sequence task, because they can possibly move the contact to the next step.
+- **Workflows:** your team can have Apollo workflows that start when a record is created or a field or stage changes. A workflow can add contacts to a sequence or enrich records. Thus a small change by the agent can start emails or use credits.
+- **Opt-outs:** `apollo_contacts_update` can also remove an email or call opt-out. Do this only if the contact asked for it.
+- **Lists:** if the agent sends lists to `apollo_contacts_update`, they replace all of the contact's lists. To add one list, use `apollo_labels_add_entity_ids_to_label_names`.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Apollo in your browser. Apollo reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. An access token lasts 30 days. Apollo also gives a refresh token, so Paradev renews the access and you normally do not have to connect again. To revoke Paradev's access, go to your Apollo account settings.
+
+## Limits
+
+- Apollo MCP works on all Apollo plans, including the free plan. On a free plan, you must register with a work email to search for or enrich people and companies.
+- To sign in, your Apollo user needs the **Can authorize third-party apps/integrations via OAuth** permission. On a plan without custom permissions, you need the Admin or the Billing and Seat Manager profile. If you do not have it, ask an Apollo admin.
+- Enrichment and `apollo_mixed_companies_search` use Apollo credits from your plan, and Apollo does not give them back. Ask the agent to show the cost first. A phone number costs more than an email. If your team uses waterfall enrichment, the cost changes and can be much higher, and the agent possibly cannot give an exact number.
+- Apollo does not allow model training on data from Apollo MCP. Turn off model training in the AI tools that you use with this plugin.
+- Tool calls count toward Apollo's [API rate limits](https://docs.apollo.io/reference/rate-limits). These limits are for your whole Apollo team, not for each user. On the free plan, most endpoints each allow 50 calls a minute, 200 an hour and 600 a day. The analytics report allows 5 calls an hour.
+- Apollo also limits calls for each IP address. All Paradev calls to Apollo go out from Paradev's servers, so Apollo can refuse calls in a busy period.
+- Your Apollo plan can limit some tools. If a tool in the tables does not work, check that your plan includes the feature and that your Apollo user has permission for it.
+
+## Accounts
+
+Each Apollo user is its own connection. Paradev shows the connection by the email of your Apollo user. To use a second Apollo user, connect again and sign in as that user. This adds a connection and does not replace the first one. If you connect the same user again, Paradev updates its connection.

@@ -68,6 +68,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)netlify\.com$/, "netlify"],
 	[/(^|\.)miro\.com$/, "miro"],
 	[/(^|\.)webflow\.com$/, "webflow"],
+	[/(^|\.)apollo\.io$/, "apollo"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

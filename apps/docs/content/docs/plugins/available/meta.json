@@ -15,6 +15,7 @@
 		"clickhouse",
 		"tavily",
 		"serpapi",
+		"apollo",
 		"resend",
 		"sazabi",
 		"inngest",

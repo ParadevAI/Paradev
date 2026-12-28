@@ -1607,6 +1607,61 @@ describe("probeIdentity", () => {
 
 	const textItem = (text: string) => ({ type: "text", text });
 
+	describe("apollo_mcp", () => {
+		const profile = (id: string, email: string) => ({
+			content: [
+				textItem(
+					JSON.stringify({
+						id,
+						team_id: "6a1b2c3d4e5f6a7b8c9d0e1f",
+						first_name: "Test",
+						last_name: "User",
+						email,
+						time_zone: "UTC",
+					}),
+				),
+			],
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"apollo_mcp",
+				connectorMethod(requireConnector("apollo_mcp")),
+				"oauth-test",
+			);
+
+		test("reads the signed-in user from the profile tool's JSON text", async () => {
+			const calls = respondMcpToolResult(
+				profile("5f0c1a2b3c4d5e6f7a8b9c01", "one@example.com"),
+			);
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.apollo.io/mcp",
+				method: "tools/call",
+				auth: "Bearer oauth-test",
+				params: { name: "apollo_users_api_profile", arguments: {} },
+			});
+			const user = { id: "5f0c1a2b3c4d5e6f7a8b9c01", label: "one@example.com" };
+			expect(identity).toEqual({ account: user, user });
+		});
+
+		test("gives two users on one team two account ids", async () => {
+			respondMcpToolResult(
+				profile("5f0c1a2b3c4d5e6f7a8b9c01", "one@example.com"),
+			);
+			const first = await probe();
+			respondMcpToolResult(
+				profile("5f0c1a2b3c4d5e6f7a8b9c02", "two@example.com"),
+			);
+			const second = await probe();
+
+			expect(first.account.id).toBe("5f0c1a2b3c4d5e6f7a8b9c01");
+			expect(second.account.id).toBe("5f0c1a2b3c4d5e6f7a8b9c02");
+		});
+	});
+
 	describe("webflow_mcp", () => {
 		const sessionNotice = textItem(
 			"[session_id issued - see this tool's session_id parameter description] ses_000000000000000000000000000",
@@ -2721,6 +2776,93 @@ describe("authorization response issuer (RFC 9207)", () => {
 	});
 });
 
+const APOLLO_SCOPES_SUPPORTED = [
+	"read_user_profile",
+	"app_scopes",
+	"mcp_scope",
+	"people_bulk_match",
+	"organizations_bulk_enrich",
+	"organizations_enrich",
+	"people_match",
+	"webhook_result_read",
+	"mixed_people_api_search",
+	"organizations_job_posting",
+	"mixed_companies_search",
+	"organizations_search",
+	"contact_write",
+	"contact_update",
+	"contacts_search",
+	"contact_read",
+	"contacts_deduplicate",
+	"contact_stages_list",
+	"account_write",
+	"account_update",
+	"accounts_search",
+	"account_stages_list",
+	"context_center_read",
+	"context_center_write",
+	"emailer_campaigns_search",
+	"emailer_campaigns_create",
+	"emailer_campaigns_update",
+	"emailer_campaigns_approve",
+	"emailer_campaigns_add_contact_ids",
+	"emailer_campaigns_remove_or_stop_contact_ids",
+	"emailer_schedules_list",
+	"emailer_messages_search",
+	"emailer_messages_create",
+	"emailer_messages_send_now",
+	"emailer_messages_email_send_status",
+	"emailer_messages_get_content",
+	"emailer_campaigns_activity_feed",
+	"report_sync",
+	"agent_task",
+	"deliverability_settings_read",
+	"deliverability_settings_write",
+	"deliverability_impact_read",
+	"email_accounts_list",
+	"custom_objects_write",
+	"custom_objects_read",
+	"custom_field_write",
+	"opportunity_write",
+	"opportunities_list",
+	"opportunity_read",
+	"tasks_create",
+	"tasks_list",
+	"email_account_purchase_list",
+	"email_account_purchase_create",
+	"domain_purchase_list",
+	"domain_purchase_create",
+	"domain_authentication_status",
+	"waterfall_enrichments",
+	"phone_call_write",
+	"phone_call_update",
+	"phone_call_search",
+	"account_bulk_create",
+	"contacts_bulk_create",
+	"api_usage_stats_read",
+	"credit_usage_stats_read",
+	"credit_usage_history_read",
+	"users_list",
+	"custom_fields_list",
+	"conversation_intelligence_search",
+	"conversation_intelligence_show",
+	"assistant_report_config_read",
+	"assistant_report_config_write",
+	"tags_list",
+	"lists_create",
+	"lists_update",
+	"lists_add_entities",
+	"lists_remove_entities",
+	"website_visitor_domain_tracker_read",
+	"website_visitor_domain_tracker_update",
+	"website_visitor_domain_tracker_send_install_email",
+	"website_visitor_domain_tracker_install_script",
+	"website_visitors_read",
+	"emailer_campaign_read",
+	"offline_access",
+	"ema_issuer:manage",
+];
+
 describe("authorizeUrl for a dynamic client", () => {
 	const realFetch = globalThis.fetch;
 	const realBrowser = process.env.BROWSER_API_URL;
@@ -2818,6 +2960,19 @@ describe("authorizeUrl for a dynamic client", () => {
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
+			},
+			"https://mcp.apollo.io/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.apollo.io/mcp",
+				authorization_servers: ["https://mcp.apollo.io"],
+			},
+			"https://mcp.apollo.io/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.apollo.io",
+				authorization_endpoint:
+					"https://mcp.apollo.io/mcp/oauth_metadata/redirect_to_authorize",
+				token_endpoint: "https://mcp.apollo.io/api/v1/oauth/token",
+				scopes_supported: APOLLO_SCOPES_SUPPORTED,
+				code_challenge_methods_supported: ["S256"],
+				client_id_metadata_document_supported: true,
 			},
 			"https://api.resend.com/.well-known/oauth-authorization-server": {
 				issuer: "https://api.resend.com",
@@ -2934,6 +3089,31 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("apollo_mcp asks for scopes Apollo lists, and none that the plugin leaves out", async () => {
+		const url = await authorize("apollo_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.apollo.io/mcp/oauth_metadata/redirect_to_authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/apollo_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.apollo.io/mcp");
+		const scopes = url.searchParams.get("scope")?.split(" ") ?? [];
+		expect(scopes).toContain("read_user_profile");
+		expect(scopes).toContain("offline_access");
+		expect(
+			scopes.filter((scope) => !APOLLO_SCOPES_SUPPORTED.includes(scope)),
+		).toEqual([]);
+		expect(
+			scopes.filter((scope) =>
+				/^(emailer_messages|assistant_report_config|context_center|conversation_intelligence|website_visitor)|_purchase_|_bulk_create$|^(agent_task|app_scopes|contacts_deduplicate|waterfall_enrichments)$|^emailer_campaigns_(create|update|approve)$/.test(
+					scope,
+				),
+			),
+		).toEqual([]);
 	});
 
 	test("launchdarkly_mcp uses the metadata document and asks for reader writer observability offline_access", async () => {
