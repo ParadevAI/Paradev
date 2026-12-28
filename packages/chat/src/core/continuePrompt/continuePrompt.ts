@@ -1,4 +1,8 @@
-import type { ContinuationKind, UserContent } from "../../protocol/items";
+import type {
+	ContinuationKind,
+	UserContent,
+	UserMessage,
+} from "../../protocol/items";
 
 // Agent history replays and older journals can contain only text. Keep each
 // released wording here, newest first.
@@ -18,21 +22,30 @@ export function continuePrompt(
 	return [{ type: "text", text: prompts[continuation][0], continuation }];
 }
 
-const replayKinds = new Map<string, ContinuationKind>();
+const releasedPrompts = new Map<string, ContinuationKind>();
 for (const kind of Object.keys(prompts) as ContinuationKind[]) {
-	for (const text of prompts[kind]) replayKinds.set(text, kind);
+	for (const text of prompts[kind]) releasedPrompts.set(text, kind);
 }
 
-export function continuationKind(
-	content: readonly UserContent[],
-): ContinuationKind | undefined {
+export function continuationKind({
+	content,
+	clientId,
+	from,
+}: Pick<UserMessage, "content" | "clientId" | "from">):
+	| ContinuationKind
+	| undefined {
 	const [part] = content;
-	if (content.length !== 1 || part?.type !== "text" || part.hidden) return;
-	return part.continuation ?? replayKinds.get(part.text);
+	if (from || content.length !== 1 || part?.type !== "text" || part.hidden)
+		return;
+	// A client can supply the label. Only released prompts can replace queued work.
+	const kind = releasedPrompts.get(part.text);
+	if (part.continuation) return part.continuation === kind ? kind : undefined;
+	// A live send carries a client id. Agent history replays only the text.
+	return clientId ? undefined : kind;
 }
 
-export function isContinuePrompt(content: readonly UserContent[]): boolean {
-	return continuationKind(content) !== undefined;
+export function isContinuePrompt(content: UserContent[]): boolean {
+	return continuationKind({ content }) !== undefined;
 }
 
 export type CutOffWork = {

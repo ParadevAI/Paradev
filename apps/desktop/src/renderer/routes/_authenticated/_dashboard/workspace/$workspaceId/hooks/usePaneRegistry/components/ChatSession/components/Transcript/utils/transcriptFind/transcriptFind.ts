@@ -1,6 +1,6 @@
 import {
+	continuationKind,
 	displayText,
-	isContinuePrompt,
 	readBookkeeping,
 	type SessionSnapshot,
 	userMessageText,
@@ -51,7 +51,7 @@ function itemText(
 	if (!isKnownItem(item)) return "";
 	switch (item.kind) {
 		case "user_message": {
-			if (isContinuePrompt(item.content)) return "";
+			if (continuationKind(item)) return "";
 			const raw = userMessageText(item);
 			if (readBookkeeping(harness, raw)) return "";
 			return parseAttachmentTags(raw).text;
@@ -89,7 +89,7 @@ export function findSegments(
 			continue;
 		}
 		if (row.kind === "outbox") {
-			if (isContinuePrompt(row.entry.content)) continue;
+			if (continuationKind(row.entry)) continue;
 			const text = parseAttachmentTags(userMessageText(row.entry)).text;
 			if (text) {
 				segments.push({ rowKey: row.key, itemId: row.entry.clientId, text });

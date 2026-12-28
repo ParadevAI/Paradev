@@ -1,6 +1,6 @@
 import {
+	continuationKind,
 	isBlockingApproval,
-	isContinuePrompt,
 	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
@@ -291,7 +291,7 @@ export function transcriptRows(
 				if (
 					next?.kind === "item" &&
 					next.item.kind === "user_message" &&
-					isContinuePrompt((next.item as UserMessage).content)
+					continuationKind(next.item as UserMessage)
 				)
 					continue;
 				push({

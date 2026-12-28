@@ -17,14 +17,33 @@ describe("isContinuePrompt", () => {
 	test.each([
 		"resume",
 		"after_update",
-	] as const)("keeps %s through a wording change and a protocol round trip", (kind) => {
-		const [part] = continuePrompt(kind);
-		const changed = userContentSchema.parse({
-			...part,
-			text: "Pick up the task again.",
-		});
-		expect(continuationKind([changed])).toBe(kind);
-		expect(isContinuePrompt([changed, ...FOLLOW_UP])).toBe(false);
+	] as const)("recognizes %s after a protocol round trip and a text-only replay", (kind) => {
+		const content = continuePrompt(kind).map((part) =>
+			userContentSchema.parse(part),
+		);
+		const [part] = content;
+		if (part?.type !== "text") throw new Error("Expected a text prompt");
+		expect(continuationKind({ content, clientId: "generated" })).toBe(kind);
+		expect(continuationKind({ content: text(part.text) })).toBe(kind);
+		expect(
+			continuationKind({ content: text(part.text), clientId: "typed" }),
+		).toBeUndefined();
+		expect(continuationKind({ content, from: "parent" })).toBeUndefined();
+		expect(isContinuePrompt([...content, ...FOLLOW_UP])).toBe(false);
+	});
+
+	test("a label cannot turn other queued work into a resume", () => {
+		const content: UserContent[] = [
+			{ type: "text", text: "Run the tests", continuation: "resume" },
+		];
+		const work = { interrupted: false, prompts: [content], pausedPrompts: [] };
+		expect(withoutWaitingContinues(work)).toBe(work);
+		expect(continuationKind({ content, clientId: "sent" })).toBeUndefined();
+		expect(
+			isContinuePrompt([
+				{ type: "text", text: CONTINUE_PROMPT, continuation: "after_update" },
+			]),
+		).toBe(false);
 	});
 
 	test("an unknown marker leaves a regular message readable", () => {
@@ -33,7 +52,7 @@ describe("isContinuePrompt", () => {
 			text: "Hello",
 			continuation: "future",
 		});
-		expect(continuationKind([part])).toBeUndefined();
+		expect(continuationKind({ content: [part] })).toBeUndefined();
 	});
 
 	test("matches both wordings and nothing a person added to", () => {

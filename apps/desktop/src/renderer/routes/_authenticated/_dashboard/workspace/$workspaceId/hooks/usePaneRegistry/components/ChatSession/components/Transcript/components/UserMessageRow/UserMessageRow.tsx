@@ -90,7 +90,7 @@ export function UserMessageRow({
 	const [textRef, oneLine] = useFitsOneLine();
 	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
-	const continuation = continuationKind(item.content);
+	const continuation = continuationKind(item);
 	if (continuation) {
 		return (
 			<div className="flex items-center gap-1.5 text-muted-foreground text-xs">

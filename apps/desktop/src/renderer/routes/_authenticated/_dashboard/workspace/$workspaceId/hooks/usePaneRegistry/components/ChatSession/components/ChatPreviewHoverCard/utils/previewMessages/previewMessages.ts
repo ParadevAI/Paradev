@@ -1,7 +1,7 @@
 import {
+	continuationKind,
 	displayText,
 	emptySnapshot,
-	isContinuePrompt,
 	parseAttachmentTags,
 	reduceMany,
 	userMessageText,
@@ -44,7 +44,7 @@ export function previewMessages(
 			if (
 				user.data.discarded ||
 				user.data.queued ||
-				isContinuePrompt(user.data.content)
+				continuationKind(user.data)
 			)
 				continue;
 			const typed = parseAttachmentTags(userMessageText(user.data, "\n"));

@@ -1,5 +1,5 @@
 import {
-	isContinuePrompt,
+	continuationKind,
 	readBookkeeping,
 	type TurnGroup,
 	userMessageText,
@@ -16,7 +16,7 @@ export function promptHistory(
 		for (const entry of group.entries) {
 			if (entry.kind !== "item" || entry.item.kind !== "user_message") continue;
 			const message = entry.item as UserMessage;
-			if (isContinuePrompt(message.content)) continue;
+			if (continuationKind(message)) continue;
 			const raw = userMessageText(message);
 			if (readBookkeeping(harness, raw)) continue;
 			const { text } = parseAttachmentTags(raw);

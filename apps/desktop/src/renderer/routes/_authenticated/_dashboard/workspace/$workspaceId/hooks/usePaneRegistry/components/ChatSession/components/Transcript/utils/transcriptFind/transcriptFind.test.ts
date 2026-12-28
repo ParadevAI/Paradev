@@ -134,6 +134,17 @@ describe("findSegments", () => {
 		]);
 	});
 
+	test("keeps a manually typed continuation sentence searchable", () => {
+		const typed = {
+			...user,
+			clientId: "typed",
+			content: [{ type: "text" as const, text: CONTINUE_PROMPT }],
+		};
+		expect(findSegments([itemRow(typed)], snapshot, undefined)).toMatchObject([
+			{ text: CONTINUE_PROMPT },
+		]);
+	});
+
 	test("reads a streaming reply from its live text", () => {
 		const streaming: SessionSnapshot = {
 			...snapshot,
