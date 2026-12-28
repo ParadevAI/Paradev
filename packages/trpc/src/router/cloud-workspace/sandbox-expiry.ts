@@ -19,6 +19,7 @@ import {
 	recordStopSeen,
 	reportSleepWriteFailure,
 } from "./sandbox-sleep";
+import { transitionCloudWorkspace } from "./transition";
 
 const WATCH_AFTER_EXPIRY_MS = 5_000;
 // Past this a session still starting or running is left to the reconcile.
@@ -53,34 +54,28 @@ async function markAwake(
 	{ expiresAt, sessionId }: { expiresAt: Date; sessionId: string | null },
 	box?: string,
 ): Promise<boolean> {
-	const namesBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
 	const newSession = sql`${cloudWorkspaces.sandboxSessionId} is distinct from ${sessionId}`;
-	const [woke] = await db
-		.update(cloudWorkspaces)
-		.set({
-			status: "awake",
+	const woke = await transitionCloudWorkspace({
+		id: cloudWorkspaceId,
+		from: ["asleep", "awake"],
+		to: "awake",
+		box,
+		set: {
 			sandboxExpiresAt: expiresAt,
 			sandboxSessionId: sessionId,
 			...keepUpdatedAt,
-		})
-		.where(
+		},
+		where: or(
+			newSession,
 			and(
-				eq(cloudWorkspaces.id, cloudWorkspaceId),
-				namesBox,
+				eq(cloudWorkspaces.status, "awake"),
 				or(
-					and(eq(cloudWorkspaces.status, "asleep"), newSession),
-					and(
-						eq(cloudWorkspaces.status, "awake"),
-						or(
-							newSession,
-							isNull(cloudWorkspaces.sandboxExpiresAt),
-							lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
-						),
-					),
+					isNull(cloudWorkspaces.sandboxExpiresAt),
+					lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
 				),
 			),
-		)
-		.returning({ organizationId: cloudWorkspaces.organizationId });
+		),
+	});
 	if (!woke) {
 		if (box) {
 			const [named] = await db
@@ -95,7 +90,7 @@ async function markAwake(
 			.where(
 				and(
 					eq(cloudWorkspaces.id, cloudWorkspaceId),
-					namesBox,
+					box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined,
 					eq(cloudWorkspaces.status, "awake"),
 					sessionId === null
 						? undefined
@@ -114,7 +109,10 @@ async function markAwake(
 	return true;
 }
 
-function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
+export function queueWatch(
+	cloudWorkspaceId: string,
+	expiresAt: Date,
+): Promise<void> {
 	return publishWatch(
 		cloudWorkspaceId,
 		expiresAt.getTime() - Date.now() + WATCH_AFTER_EXPIRY_MS,
