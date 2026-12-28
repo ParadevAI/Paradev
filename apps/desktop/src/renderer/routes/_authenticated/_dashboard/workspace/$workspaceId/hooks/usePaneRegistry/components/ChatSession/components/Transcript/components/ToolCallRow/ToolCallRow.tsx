@@ -15,9 +15,9 @@ import { PluginIcon } from "renderer/components/PluginIcon";
 import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
 import { paradevToolChips } from "../../utils/paradevToolDisplay";
-import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
+import { PluginRecoveryCards } from "../PluginRecoveryCards";
 import { ToolContentList } from "../ToolContentList";
 import { FileChangeTitle } from "./components/FileChangeTitle";
 import { RunningTime } from "./components/RunningTime";
@@ -34,20 +34,23 @@ const TITLE_SWEEP_SECONDS = 1.6;
  * what the call produced: a button under the whole row toggles it, so the
  * chip can be a button of its own without one inside the other.
  */
-export function ToolCallRow({ item }: { item: ToolCall }) {
+export function ToolCallRow({
+	item,
+	grouped = false,
+}: {
+	item: ToolCall;
+	grouped?: boolean;
+}) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
 	const running = item.status === "running";
 	const installedPlugins = useTranscriptPlugins();
 	const harness = useTranscriptHarness();
-	const mcpServer = item.mcpServer;
-	const plugin = mcpServer
-		? pluginForMcpServer(installedPlugins, mcpServer.name, harness)
-		: undefined;
-	const { change, command, intent, label } = toolTitle(
+	const { change, command, intent, label, pluginName } = toolTitle(
 		item,
 		t,
-		Boolean(plugin),
+		installedPlugins,
+		harness,
 	);
 	const chips = paradevToolChips(item);
 	const titleId = useId();
@@ -117,10 +120,10 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 							strokeWidth={1.75}
 						/>
 					) : (
-						plugin && (
+						pluginName && (
 							<PluginIcon
 								className="size-3.5 rounded-sm"
-								pluginName={plugin.name}
+								pluginName={pluginName}
 							/>
 						)
 					)}
@@ -168,6 +171,9 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 						/>
 					</div>
 				</CollapsibleContent>
+			)}
+			{!grouped && item.status === "failed" && (
+				<PluginRecoveryCards items={[item]} />
 			)}
 		</Collapsible>
 	);

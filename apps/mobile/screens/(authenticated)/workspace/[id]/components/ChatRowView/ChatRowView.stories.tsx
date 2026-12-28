@@ -229,3 +229,14 @@ export const TurnFailedWithoutMessage: Story = {
 		},
 	},
 };
+
+export const TurnModelUnavailable: Story = {
+	args: {
+		row: {
+			kind: "turn_status",
+			key: "status:1",
+			status: "model_unavailable",
+			message: "The selected model is not available.",
+		},
+	},
+};

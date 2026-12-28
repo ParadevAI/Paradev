@@ -1,6 +1,7 @@
 import posthogFull from "posthog-js/dist/module.full.no-external";
 import type { PostHog } from "posthog-js/react";
 import { env } from "../env.renderer";
+import { minimizeTabShortcut } from "./analytics/tabShortcut";
 import { isTelemetryEnabled } from "./telemetry";
 
 // Cast to standard PostHog type for compatibility with posthog-js/react
@@ -14,7 +15,7 @@ export function createPostHogConfig(
 		defaults: "2025-11-30",
 		capture_pageview: false,
 		capture_pageleave: false,
-		capture_exceptions: telemetryEnabled,
+		capture_exceptions: false,
 		person_profiles: "always",
 		persistence: "localStorage",
 		debug: false,
@@ -31,7 +32,10 @@ export function createPostHogConfig(
 		disable_surveys: !telemetryEnabled,
 		capture_dead_clicks: telemetryEnabled,
 		capture_performance: telemetryEnabled,
-		before_send: (event) => (isTelemetryEnabled() ? event : null),
+		before_send: [
+			(event) => (isTelemetryEnabled() ? event : null),
+			minimizeTabShortcut,
+		],
 		...(telemetryEnabled ? {} : { advanced_disable_flags: true }),
 	};
 }

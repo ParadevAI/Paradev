@@ -16,7 +16,7 @@ import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
 	HiArrowTopRightOnSquare,
 	HiOutlineClipboardDocument,
@@ -46,6 +46,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 	const searchQuery = useSettingsSearchQuery();
 	const utils = cloudTrpc.useUtils();
 	const [isGenerating, setIsGenerating] = useState(false);
+	const generatingRef = useRef(false);
 	const [showGenerateDialog, setShowGenerateDialog] = useState(false);
 	const [showNewKeyDialog, setShowNewKeyDialog] = useState(false);
 	const [newKeyName, setNewKeyName] = useState("");
@@ -68,7 +69,8 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 	);
 
 	const handleGenerateKey = async () => {
-		if (!newKeyName.trim()) return;
+		if (!newKeyName.trim() || generatingRef.current) return;
+		generatingRef.current = true;
 
 		try {
 			setIsGenerating(true);
@@ -93,6 +95,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 				),
 			);
 		} finally {
+			generatingRef.current = false;
 			setIsGenerating(false);
 		}
 	};

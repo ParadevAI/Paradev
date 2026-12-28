@@ -180,6 +180,10 @@
 			"types": "./src/brand.ts",
 			"default": "./src/brand.ts"
 		},
+		"./concurrency-limit": {
+			"types": "./src/concurrency-limit.ts",
+			"default": "./src/concurrency-limit.ts"
+		},
 		"./constants": {
 			"types": "./src/constants.ts",
 			"default": "./src/constants.ts"
@@ -528,6 +532,10 @@
 			"types": "./src/rotating-log.ts",
 			"default": "./src/rotating-log.ts"
 		},
+		"./host-appearance": {
+			"types": "./src/host-appearance.ts",
+			"default": "./src/host-appearance.ts"
+		},
 		"./host-routing": {
 			"types": "./src/host-routing.ts",
 			"default": "./src/host-routing.ts"
@@ -559,6 +567,10 @@
 		"./session-jwt": {
 			"types": "./src/session-jwt/index.ts",
 			"default": "./src/session-jwt/index.ts"
+		},
+		"./standalone-runtime": {
+			"types": "./src/standalone-runtime.ts",
+			"default": "./src/standalone-runtime.ts"
 		},
 		"./install-update-lock": {
 			"types": "./src/install-update-lock.ts",
@@ -615,6 +627,10 @@
 		"./plugins/connect-request": {
 			"types": "./src/plugins/connect-request.ts",
 			"default": "./src/plugins/connect-request.ts"
+		},
+		"./plugins/missing-permission": {
+			"types": "./src/plugins/missing-permission.ts",
+			"default": "./src/plugins/missing-permission.ts"
 		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",

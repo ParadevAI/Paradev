@@ -9,7 +9,7 @@ export function QueuePausedBar({
 	onResume,
 }: {
 	actionable: boolean;
-	reason: "limit" | "shutdown" | "interrupt";
+	reason: "limit" | "shutdown" | "recovery" | "interrupt";
 	onClear: () => void;
 	onResume: () => void;
 }) {
@@ -21,6 +21,8 @@ export function QueuePausedBar({
 					<span className="min-w-0">
 						{reason === "limit" ? (
 							<Trans>Queue paused by the usage limit</Trans>
+						) : reason === "recovery" ? (
+							<Trans>Queue paused</Trans>
 						) : reason === "shutdown" ? (
 							<Trans>Queue paused when Paradev closed</Trans>
 						) : (

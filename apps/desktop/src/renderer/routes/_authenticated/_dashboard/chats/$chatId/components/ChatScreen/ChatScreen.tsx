@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
 	chatDevs,
+	type DevScope,
 	directDev,
 	lastEditableMessage,
 	type Message,
@@ -11,7 +12,7 @@ import {
 	tasksOf,
 	typingLabel,
 } from "@superset/chats-core";
-import { chatTurns } from "@superset/chats-sync";
+import { chatFailures, chatTurns, olderMessagesOf } from "@superset/chats-sync";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
@@ -33,7 +34,6 @@ import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { ChatFace } from "../../../components/ChatFace";
 import { DevPluginIcons } from "../../../components/DevPluginIcons";
-import { DevPluginsDialog } from "../../../components/DevPluginsDialog";
 import { useChats } from "../../../hooks/useChats";
 import {
 	type Preview,
@@ -44,22 +44,18 @@ import { ChatDetailsPanel } from "../ChatDetailsPanel";
 import { ChatThread } from "../ChatThread";
 import { MessageDetailsPanel } from "../MessageDetailsPanel";
 import type { MessageActions } from "../MessageItem";
-import { NewTaskDialog } from "../NewTaskDialog";
 import { PagePanel } from "../PagePanel";
 import { TaskPanel } from "../TaskPanel";
 import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
-
-/** What is open beside the thread; one thing at a time. */
-type Panel =
-	| { kind: "details" }
-	| { kind: "message"; id: string }
-	| { kind: "workspace"; id: string }
-	| { kind: "page"; slug: string }
-	| { kind: "task"; id: string; fromList?: boolean };
+import { useMessageJump } from "./hooks/useMessageJump";
+import {
+	initialPanel,
+	type Panel,
+	panelAfterTask,
+	toggledInfo,
+} from "./utils/chatPanel";
 
 const NOW_TICK_MS = 30_000;
-const HIGHLIGHT_MS = 1600;
-const TASK_TITLE_MAX = 120;
 const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
 /** One chat: its header pill, the conversation, the composer, and the details beside it. */
@@ -76,14 +72,10 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	const { copyToClipboard } = useCopyToClipboard();
 	const [replyTo, setReplyTo] = useState<Message | null>(null);
 	const [editing, setEditing] = useState<Message | null>(null);
-	const [panel, setPanel] = useState<Panel | null>(
-		initialTaskId ? { kind: "task", id: initialTaskId } : null,
+	const [panel, setPanel] = useState<Panel | null>(() =>
+		initialPanel(initialTaskId),
 	);
-	const [showsPlugins, setShowsPlugins] = useState(false);
-	const [newTask, setNewTask] = useState<{
-		title: string;
-		description: string;
-	} | null>(null);
+	const [scope, setScope] = useState<DevScope | undefined>(undefined);
 	const preview = useMemo<Preview>(
 		() => ({
 			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
@@ -91,7 +83,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		}),
 		[],
 	);
-	const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
 	const state = chats?.state ?? null;
 	const live = chats?.live;
@@ -128,13 +119,23 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	const rowRef = useRef<HTMLDivElement>(null);
 	stateRef.current = state;
 
-	const jumpTo = useCallback((messageId: string) => {
-		document
-			.querySelector(`[data-message-id="${CSS.escape(messageId)}"]`)
-			?.scrollIntoView({ block: "center" });
-		setHighlightedId(messageId);
-		setTimeout(() => setHighlightedId(null), HIGHLIGHT_MS);
-	}, []);
+	const loadOlder = useCallback(
+		() => void live?.loadOlderMessages(chatId),
+		[live, chatId],
+	);
+	const messages = useMemo(
+		() => (state ? messagesOf(state, chatId) : []),
+		[state, chatId],
+	);
+	const { highlightedId, jumpTo } = useMessageJump({
+		messages,
+		older: state ? olderMessagesOf(state, chatId) : NO_OLDER_MESSAGES,
+		onLoadOlder: loadOlder,
+		onMissing: useCallback(
+			() => toast.error(t({ message: "Couldn't find the message" })),
+			[t],
+		),
+	});
 
 	const actions = useMemo<MessageActions>(
 		() => ({
@@ -159,22 +160,9 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			answerForm: (questionId, answers) =>
 				dispatch?.({ type: "answer-form", questionId, answers }),
 			details: (message) => setPanel({ kind: "message", id: message.id }),
-			turnIntoTask: (message) => {
-				const current = stateRef.current;
-				const text = (
-					current ? messageCopyText(current, message) : message.text
-				).trim();
-				const [first = "", ...rest] = text.split("\n");
-				const long = first.length > TASK_TITLE_MAX;
-				setNewTask({
-					title: long
-						? `${first.slice(0, TASK_TITLE_MAX - 1).trimEnd()}…`
-						: first,
-					description: long ? text : rest.join("\n").trim(),
-				});
-			},
 			openTask: (id) => setPanel({ kind: "task", id }),
 			toggleTask: (taskId) => dispatch?.({ type: "toggle-task", taskId }),
+			openTriggers: () => setPanel({ kind: "info", page: "triggers" }),
 			retry: (message) =>
 				message.file
 					? live?.files.retry(message.id)
@@ -196,11 +184,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			},
 		}),
 		[dispatch, live, copyToClipboard, jumpTo, t],
-	);
-
-	const loadOlder = useCallback(
-		() => void live?.loadOlderMessages(chatId),
-		[live, chatId],
 	);
 
 	if (!chats || !state) return <StateScreenShell />;
@@ -277,6 +260,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 			? devs.find((dev) => dev.kind === "group")?.name
 			: undefined;
 	const working = chatTurns(chats.turns, chatId, devs);
+	const failures = chatFailures(chats.turns, chatId);
 	const direct = chat.kind === "direct" ? directDev(state, chat) : undefined;
 	const ownDev = direct?.plugins !== undefined ? direct : undefined;
 	const ownDevPlugins = ownDev
@@ -284,7 +268,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 		: [];
 	const detailedMessage =
 		panel?.kind === "message"
-			? messagesOf(state, chatId).find((message) => message.id === panel.id)
+			? messages.find((message) => message.id === panel.id)
 			: undefined;
 	const openTask =
 		panel?.kind === "task"
@@ -306,12 +290,8 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					<button
 						type="button"
 						aria-label={t({ message: "Chat details" })}
-						aria-expanded={panel?.kind === "details"}
-						onClick={() =>
-							setPanel((shown) =>
-								shown?.kind === "details" ? null : { kind: "details" },
-							)
-						}
+						aria-expanded={panel?.kind === "info"}
+						onClick={() => setPanel(toggledInfo)}
 						className="flex h-8 min-w-0 shrink items-center gap-2 rounded-lg px-1.5 hover:bg-fill-hover aria-expanded:bg-fill-hover"
 					>
 						<ChatFace chat={chat} size={22} />
@@ -323,16 +303,12 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					<div className="drag flex h-full flex-1 basis-0 items-center justify-end gap-1 pr-2">
 						<button
 							type="button"
-							onClick={() =>
-								openTaskCount === 0
-									? setNewTask({ title: "", description: "" })
-									: setPanel({ kind: "details" })
-							}
+							onClick={() => setPanel({ kind: "info", page: "tasks" })}
 							className="no-drag flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
 						>
 							<LuSquareCheck className="size-3.5 shrink-0" />
 							{openTaskCount === 0 ? (
-								<Trans>New task</Trans>
+								<Trans>Tasks</Trans>
 							) : (
 								<Plural value={openTaskCount} one="# task" other="# tasks" />
 							)}
@@ -340,7 +316,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						{ownDev && (
 							<button
 								type="button"
-								onClick={() => setShowsPlugins(true)}
+								onClick={() => setPanel({ kind: "info", page: "plugins" })}
 								className="no-drag flex h-8 items-center gap-2 rounded-lg px-2 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
 							>
 								<LuPlug className="size-3.5" />
@@ -364,6 +340,9 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						onLoadOlder={loadOlder}
 						working={working}
 						live={chats.turns}
+						failures={failures}
+						showsWork={chats.showsWork}
+						onLoadOlderWork={live?.loadOlderWork}
 						intro={
 							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
 								<ChatFace chat={chat} size={60} />
@@ -433,7 +412,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 							setReplyTo(null);
 							setEditing(null);
 						}}
-						onNewTask={() => setNewTask({ title: "", description: "" })}
 						onEditLast={() => {
 							const last = lastEditableMessage(state, chatId);
 							if (last) setEditing(last);
@@ -448,13 +426,6 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					onClose={close}
 				/>
 			)}
-			{showsPlugins && ownDev && (
-				<DevPluginsDialog
-					dev={ownDev}
-					onOpenChange={setShowsPlugins}
-					onSave={(patch) => chats.actions.updateDev(ownDev.id, patch)}
-				/>
-			)}
 			{panel?.kind === "page" && (
 				<PagePanel slug={panel.slug} onClose={close} />
 			)}
@@ -463,6 +434,10 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					state={state}
 					message={detailedMessage}
 					load={live.messageDetails}
+					showsWork={
+						!!detailedMessage.authorDevId &&
+						chats.showsWork(detailedMessage.authorDevId)
+					}
 					onClose={close}
 				/>
 			)}
@@ -475,40 +450,31 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					subscribe={live.subscribe}
 					live={chats.turns}
 					now={now}
-					onBack={
-						panel?.kind === "task" && panel.fromList
-							? () => setPanel({ kind: "details" })
-							: undefined
-					}
+					onBack={() => setPanel(panelAfterTask())}
 					onClose={close}
 					containerRef={rowRef}
 				/>
 			)}
-			{panel?.kind === "details" && (
+			{panel?.kind === "info" && (
 				<ChatDetailsPanel
 					state={state}
 					chat={chat}
 					title={title}
-					onClose={close}
-					onOpenTask={(id) => setPanel({ kind: "task", id, fromList: true })}
-					onNewTask={() => setNewTask({ title: "", description: "" })}
-				/>
-			)}
-			{newTask && (
-				<NewTaskDialog
-					state={state}
-					chat={chat}
 					now={now}
-					initial={newTask}
-					onOpenChange={(open) => !open && setNewTask(null)}
-					onCreate={(form) => chats.taskActions.create(chatId, form)}
-					onImport={(taskId) => chats.taskActions.importTask(chatId, taskId)}
-					onCreated={(id) => setPanel({ kind: "task", id })}
+					page={panel.page}
+					onPage={(page) => setPanel({ kind: "info", page })}
+					scope={scope}
+					onScope={setScope}
+					onOpenTask={(id) => setPanel({ kind: "task", id })}
+					onShowMessage={jumpTo}
+					onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
+					onClose={close}
 				/>
 			)}
 		</div>
 	);
 }
 
+const NO_OLDER_MESSAGES = { hasMore: false, loading: false };
 const NOBODY: readonly string[] = [];
 const noSubscription = () => () => {};

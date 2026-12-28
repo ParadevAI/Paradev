@@ -416,6 +416,56 @@
 			"category": "development",
 			"source": "./plugins/launchdarkly",
 			"version": "1.0.0"
+		},
+		{
+			"name": "beeper",
+			"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "communication",
+			"source": "./plugins/beeper",
+			"version": "1.0.1"
+		},
+		{
+			"name": "huggingface",
+			"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/huggingface",
+			"version": "1.0.0"
+		},
+		{
+			"name": "serpapi",
+			"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/serpapi",
+			"version": "1.0.0"
+		},
+		{
+			"name": "monday",
+			"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/monday",
+			"version": "1.0.0"
+		},
+		{
+			"name": "miro",
+			"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/miro",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

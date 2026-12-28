@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
-import { COMPANY } from "@superset/shared/constants";
+import { ACCOUNT_SUSPENDED, COMPANY } from "@superset/shared/constants";
 import { useState } from "react";
 import { Image, View } from "react-native";
 
@@ -9,11 +9,13 @@ import { env } from "@/lib/env";
 import { errorCopy } from "@/lib/errors";
 import { openUrl } from "@/lib/open-url";
 
+import { AccountSuspended } from "./components/AccountSuspended";
 import { DevSignInOptions } from "./components/DevSignInOptions";
 import { EmailSignInLink } from "./components/EmailSignInLink";
 import type { SocialProvider } from "./components/SocialButton";
 import { SocialButton } from "./components/SocialButton";
 import { signInInBrowser } from "./utils/signInInBrowser";
+import { SignInError } from "./utils/signInSocial";
 import { signInWithApple } from "./utils/signInWithApple";
 import { signInWithGoogle } from "./utils/signInWithGoogle";
 import { SOCIAL_PROVIDERS } from "./utils/socialProviders";
@@ -27,16 +29,29 @@ const SIGN_IN: Record<SocialProvider, () => Promise<void>> = {
 export function SignInScreen() {
 	const appName = BRAND.NAME;
 	const [error, setError] = useState<string | null>(null);
+	const [suspended, setSuspended] = useState(false);
+
+	const handleError = (err: unknown) => {
+		if (err instanceof SignInError && err.code === ACCOUNT_SUSPENDED) {
+			setError(null);
+			setSuspended(true);
+			return;
+		}
+		console.error("[sign-in] Sign-in failed", err);
+		setError(errorCopy(err));
+	};
 
 	const handleSignIn = async (provider: SocialProvider) => {
 		setError(null);
 		try {
 			await SIGN_IN[provider]();
 		} catch (err) {
-			console.error(`[sign-in] ${provider} error:`, err);
-			setError(errorCopy(err));
+			handleError(err);
 		}
 	};
+
+	if (suspended)
+		return <AccountSuspended onSwitch={() => setSuspended(false)} />;
 
 	return (
 		<View className="flex-1 items-center justify-center gap-8 bg-background p-6">
@@ -64,7 +79,7 @@ export function SignInScreen() {
 					/>
 				))}
 				{(__DEV__ || env.EXPO_PUBLIC_E2E === "1") && <DevSignInOptions />}
-				<EmailSignInLink onError={setError} />
+				<EmailSignInLink onError={handleError} />
 			</View>
 
 			{error && (

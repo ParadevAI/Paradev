@@ -279,6 +279,7 @@ export default command({
 			accessToken: result.accessToken,
 			refreshToken: result.refreshToken,
 			expiresAt: result.expiresAt,
+			clientId: result.clientId,
 		};
 		delete config.apiKey;
 		writeConfig(config);

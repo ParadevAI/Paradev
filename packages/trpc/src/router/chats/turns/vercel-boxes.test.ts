@@ -31,7 +31,11 @@ function fakeApi() {
 					env: Record<string, string>;
 				}) {
 					commands.push({ name: made.name, ...params });
-					return { exitCode: 0, stdout: async () => '{"notes.md":"hi"}' };
+					return {
+						exitCode: 0,
+						stdout: async () => '{"notes.md":"hi"}',
+						stderr: async () => "",
+					};
 				},
 				async stop() {
 					log.push(`stop ${made.name}`);
@@ -183,6 +187,37 @@ test("a running sandbox whose runner does not answer is replaced, as is one that
 	]);
 });
 
+test("a wake that finds its name taken by another wake's box uses that box", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	let looks = 0;
+	let clock = 0;
+	const late = boxes(
+		{
+			...fake,
+			api: {
+				...fake.api,
+				get: async (name) => (looks++ === 0 ? null : fake.api.get(name)),
+				async create(made) {
+					if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+					return fake.api.create(made);
+				},
+			},
+		},
+		{
+			now: () => clock,
+			sleep: async (ms) => {
+				clock += ms;
+			},
+		},
+	);
+
+	expect((await wake(late, "box_2")).id).toBe("box_1");
+	expect(fake.log.filter((line) => line.startsWith("create"))).toEqual([
+		`create dev-box-${AGENT}`,
+	]);
+});
+
 test("a box that never ends is not deleted", async () => {
 	const fake = fakeApi();
 	let clock = 0;
@@ -232,4 +267,122 @@ test("outside production the names are apart, and a deleted Dev loses its sandbo
 		`delete drive dev-preview-agent-${AGENT}`,
 	]);
 	expect(DEV_BOX_NAME_PATTERN.test(`dev-preview-box-${AGENT}`)).toBe(true);
+});
+
+test("a wake that finds the box already up, or made by another wake, does not write its files over the Dev's", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	await wake(boxes(fake), "box_2");
+	let looks = 0;
+	const late = boxes({
+		...fake,
+		api: {
+			...fake.api,
+			get: async (name) => (looks++ === 0 ? null : fake.api.get(name)),
+			async create(made) {
+				if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+				return fake.api.create(made);
+			},
+		},
+	});
+	expect((await wake(late, "box_3")).id).toBe("box_1");
+	expect(fake.log.filter((line) => line.startsWith("write"))).toEqual([
+		"write /agent/notes.md",
+	]);
+});
+
+test("a wake replacing a dead box leaves alone the box another wake put in its place", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	const [old] = [...fake.sandboxes.values()];
+	let replaced = false;
+	if (old)
+		old.stop = async () => {
+			replaced = true;
+			await fake.api.create({ ...old.made, boxId: "box_other" });
+		};
+	const provider = boxes(
+		{
+			...fake,
+			api: {
+				...fake.api,
+				async create(made) {
+					if (fake.sandboxes.has(made.name)) throw new Error("name taken");
+					return fake.api.create(made);
+				},
+			},
+		},
+		{ healthy: async () => replaced },
+	);
+
+	expect((await wake(provider, "box_mine")).id).toBe("box_other");
+	expect(fake.log.filter((line) => line.startsWith("delete"))).toEqual([]);
+});
+
+test("a box client's script runs in the Dev's running sandbox with node, in its folder and with only the env it is given", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+	await wake(provider);
+	fake.commands.length = 0;
+	const commands = provider.commands(AGENT);
+
+	const ran = await commands.run({
+		script: "console.log(1)",
+		env: { DEV_BOX_INPUT: "{}" },
+		timeoutMs: 1_000,
+	});
+	await commands.run({
+		script: "watch()",
+		env: {},
+		detached: true,
+		timeoutMs: 1_000,
+	});
+
+	expect(ran).toEqual({ exitCode: 0, stdout: '{"notes.md":"hi"}', stderr: "" });
+	expect(fake.commands).toMatchObject([
+		{
+			args: ["-e", "console.log(1)"],
+			env: { DEV_BOX_INPUT: "{}" },
+			cwd: "/agent",
+		},
+		{ args: ["-e", "watch()"], env: {}, detached: true },
+	]);
+});
+
+test("a box client's call on a Dev with no running sandbox fails and starts none", async () => {
+	const fake = fakeApi();
+	await expect(
+		boxes(fake).commands(AGENT).readFile("/agent/a.txt", 100),
+	).rejects.toThrow("is not running");
+	expect(fake.log).toEqual([]);
+});
+
+test("a read of a file over its limit stops once past it", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+	await wake(provider);
+	let sent = 0;
+	let closed = false;
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (!sandbox) throw new Error("no sandbox");
+	sandbox.readFile = async ({ path }) =>
+		path === "/agent/none"
+			? null
+			: (async function* () {
+					try {
+						for (;;) {
+							sent += 40;
+							yield Buffer.alloc(40);
+						}
+					} finally {
+						closed = true;
+					}
+				})();
+	const read = await provider.commands(AGENT).readFile("/agent/big", 100);
+	expect(read?.length).toBeGreaterThan(100);
+	expect(sent).toBe(120);
+	expect(closed).toBe(true);
+	expect(
+		await provider.commands(AGENT).readFile("/agent/none", 100),
+	).toBeNull();
 });

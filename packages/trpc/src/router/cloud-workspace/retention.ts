@@ -24,12 +24,7 @@ import {
 	isDevDrive,
 	productionDevOf,
 } from "../chats/turns/vercel-boxes";
-import {
-	MOVED_BOX_KEEP_MS,
-	namedDrives,
-	namedSandboxes,
-	teardownBox,
-} from "./teardown";
+import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import {
 	DAY_MS,
 	findPastWait,
@@ -256,11 +251,9 @@ export async function selectCloudWorkspaceRetention({
 					? "a production row names it"
 					: dev
 						? devKeep(box.name, age, devs, "box")
-						: box.movedAt && now - box.movedAt < MOVED_BOX_KEEP_MS
-							? "a moved workspace's saved box, kept for a rollback"
-							: age < LEFTOVER_AGE_MS
-								? "made less than 7 days ago"
-								: undefined,
+						: age < LEFTOVER_AGE_MS
+							? "made less than 7 days ago"
+							: undefined,
 				item: {
 					rule: "box",
 					name: box.name,

@@ -56,6 +56,7 @@ export interface SidebarWorkspaceInput {
 	hostId: string;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: DashboardSidebarWorkspace["hostAppearance"];
 	name: string;
 	branch: string;
 	taskId: string | null;
@@ -106,6 +107,8 @@ function decorateSidebarWorkspace(
 		hostType,
 		type: workspace.type,
 		hostIsOnline: hostType === "remote-device" ? workspace.hostIsOnline : null,
+		hostAppearance:
+			hostType === "remote-device" ? workspace.hostAppearance : undefined,
 		accentColor: null,
 		name: getWorkspaceDisplayName(workspace),
 		branch: workspace.branch,

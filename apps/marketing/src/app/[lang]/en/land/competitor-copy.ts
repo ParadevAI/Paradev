@@ -124,7 +124,7 @@ const ANY_AGENT_NOTE =
 const SUBSCRIPTIONS_FAQ: FaqItem = {
 	question: "Do my agent subscriptions carry over?",
 	answer:
-		"Yes. Agents run on your own subscriptions and API keys. Paradev never proxies model calls.",
+		"Yes. Agents run on your own subscriptions and API keys. Your provider bills you directly.",
 };
 
 const IMPORT_ANSWER =

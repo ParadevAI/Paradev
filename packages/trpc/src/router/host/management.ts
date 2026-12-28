@@ -97,6 +97,8 @@ export const hostManagementRouter = {
 					platform: v2Hosts.platform,
 					installSource: v2Hosts.installSource,
 					allowCloudWorkspaces: v2Hosts.allowCloudWorkspaces,
+					icon: v2Hosts.icon,
+					color: v2Hosts.color,
 				})
 				.from(v2Hosts)
 				.innerJoin(

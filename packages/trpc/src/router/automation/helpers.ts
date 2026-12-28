@@ -10,11 +10,60 @@ import {
 	type ScheduleTriggerConfig,
 	type TriggerConfig,
 } from "@superset/db/schema";
+import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { nextOccurrenceAfter } from "@superset/shared/rrule";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { TRPCError } from "@trpc/server";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
+import { type AutomationTarget, NO_TARGET } from "./targetPlan";
 
 const PROMPT_VERSION_BUCKET_SECONDS = 600;
+
+/** An automation that targets a Dev lives with its Dev: no automations procedure returns or changes one. */
+export const notDevAutomation = isNull(automations.devAgentId);
+
+type AgentSelection = { agent?: string; model?: string | null };
+type StoredTarget = AutomationTarget & { agent: string };
+
+export function assertAutomationUpdateTarget(
+	existing: StoredTarget,
+	current: StoredTarget | undefined,
+	target: AutomationTarget,
+	input: AgentSelection,
+): asserts current is StoredTarget {
+	if (!current) {
+		throw userError({
+			code: "NOT_FOUND",
+			message: "Automation not found",
+			i18nKey: "serverError.automation.automationNotFound",
+		});
+	}
+	const reliesOnAgent =
+		input.agent === undefined &&
+		(input.model != null || target.targetHostId === CLOUD_HOST_ID);
+	const keys = Object.keys(NO_TARGET) as (keyof AutomationTarget)[];
+	if (
+		(reliesOnAgent && existing.agent !== current.agent) ||
+		keys.some((key) => existing[key] !== current[key])
+	) {
+		throw new TRPCError({ code: "CONFLICT" });
+	}
+}
+
+export function automationAgentUpdate(
+	input: AgentSelection,
+	currentAgent: string,
+) {
+	return {
+		agent: input.agent,
+		model:
+			input.model === undefined &&
+			input.agent !== undefined &&
+			input.agent !== currentAgent
+				? null
+				: input.model,
+	};
+}
 
 export function computePromptHash(prompt: string): string {
 	return createHash("sha256").update(prompt).digest("hex");
@@ -305,6 +354,7 @@ export const automationBaseColumns = {
 	ownerUserId: automations.ownerUserId,
 	name: automations.name,
 	agent: automations.agent,
+	model: automations.model,
 	targetHostId: automations.targetHostId,
 	v2ProjectId: automations.v2ProjectId,
 	v2WorkspaceId: automations.v2WorkspaceId,
@@ -347,7 +397,7 @@ export async function automationNotFound(
 			),
 		)
 		.innerJoin(organizations, eq(organizations.id, automations.organizationId))
-		.where(eq(automations.id, id))
+		.where(and(eq(automations.id, id), notDevAutomation))
 		.limit(1);
 
 	if (!elsewhere) {
@@ -383,6 +433,7 @@ export async function requireAutomationArchiveAccess(
 			and(
 				eq(automations.id, id),
 				eq(automations.organizationId, organizationId),
+				notDevAutomation,
 			),
 		)
 		.limit(1);
@@ -459,6 +510,7 @@ export async function getAutomationForUser(
 			and(
 				eq(automations.id, id),
 				eq(automations.organizationId, organizationId),
+				notDevAutomation,
 			),
 		)
 		.limit(1);

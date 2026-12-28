@@ -18,7 +18,9 @@ import {
 	encryptSecret,
 } from "../../router/plugins/crypto";
 import { installConnector } from "../../router/plugins/manifest";
+import { lockCredentialOwner } from "../lock-credential-owner";
 import { identifiesAccount } from "./account-identity";
+import { GRANTED_AT } from "./granted-at";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
 import {
@@ -77,6 +79,7 @@ export async function upsertConnection(input: {
 	connector: Connector;
 	slug: string;
 	authMethod: string;
+	authorizedAt?: Date;
 	organizationId: string;
 	userId: string;
 	tokens: ConnectorTokens;
@@ -128,7 +131,10 @@ export async function upsertConnection(input: {
 	// transaction open across it would only lengthen the lock.
 	const accessToken = await encryptSecret(tokens.accessToken);
 	const refreshToken = await encryptOptional(tokens.refreshToken);
-	const config = await encryptStored(tokens.stored);
+	const config = await encryptStored({
+		...tokens.stored,
+		[GRANTED_AT]: Date.now(),
+	});
 
 	// The prior-account read, the write, and the pin that depends on the
 	// difference between them commit together. Split apart, a failed pin left
@@ -137,6 +143,8 @@ export async function upsertConnection(input: {
 	// then the new row is in `previousConnectionIds` and the transition it
 	// keys on has already happened.
 	return dbWs.transaction(async (tx) => {
+		if (ownerKind === "user")
+			await lockCredentialOwner(tx, userId, input.authorizedAt);
 		const previousConnectionIds =
 			ownerKind === "user"
 				? await liveConnectionIds(organizationId, slug, userId, tx)
@@ -151,19 +159,27 @@ export async function upsertConnection(input: {
 					externalAccountId: identity.account.id,
 				})
 			: null;
-		const tokensOnUpdate =
+		const kept =
 			current && input.keepAccessToken?.(await connectionSecrets(current))
-				? {
-						accessToken: current.accessToken,
-						refreshToken: current.refreshToken,
-						tokenExpiresAt: current.tokenExpiresAt,
-					}
-				: {
-						authMethod: input.authMethod,
-						accessToken,
-						refreshToken,
-						tokenExpiresAt: tokens.expiresAt,
-					};
+				? current
+				: null;
+		const tokensOnUpdate = kept
+			? {
+					accessToken: kept.accessToken,
+					refreshToken: kept.refreshToken,
+					tokenExpiresAt: kept.tokenExpiresAt,
+					config: {
+						...config,
+						[GRANTED_AT]: kept.config?.[GRANTED_AT] ?? null,
+					},
+				}
+			: {
+					authMethod: input.authMethod,
+					accessToken,
+					refreshToken,
+					tokenExpiresAt: tokens.expiresAt,
+					config,
+				};
 
 		const [row] = await tx
 			.insert(connections)
@@ -195,7 +211,6 @@ export async function upsertConnection(input: {
 					oauthClientId: tokens.clientId ?? null,
 					externalAccountLabel: identity.account.label,
 					externalUserId: identity.user?.id ?? null,
-					config,
 					...(input.stateOnUpdate
 						? { state: input.stateOnUpdate }
 						: input.state !== undefined
@@ -333,9 +348,8 @@ async function liveRowTokens(
 
 async function encryptStored(
 	stored: Record<string, unknown>,
-): Promise<Record<string, string | null> | null> {
+): Promise<Record<string, string | null>> {
 	const keys = Object.keys(stored);
-	if (!keys.length) return null;
 	const entries = await Promise.all(
 		keys.map(async (key) => {
 			const value = stored[key];

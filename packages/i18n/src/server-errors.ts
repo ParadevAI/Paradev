@@ -162,6 +162,12 @@ export const serverErrorMessages: Record<
 				message: "Automations require the Pro plan.",
 			}),
 		),
+	"serverError.automation.triggersRequireThePro": () =>
+		i18n._(
+			msg({
+				message: "Triggers require the Pro plan.",
+			}),
+		),
 	"serverError.automation.automationNotFound": () =>
 		i18n._(
 			msg({
@@ -217,12 +223,6 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "targetHostId does not match the workspace's host",
-			}),
-		),
-	"serverError.automation.triggerNotFound": () =>
-		i18n._(
-			msg({
-				message: "Trigger not found",
 			}),
 		),
 	"serverError.automation.v2projectidDoesNotMatchTheWorkspace": () =>
@@ -477,6 +477,13 @@ export const serverErrorMessages: Record<
 					"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
 			}),
 		),
+	"serverError.cloudWorkspace.environmentPredatesDrives": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+			}),
+		),
 	"serverError.environment.workspaceWithoutDrive": () =>
 		i18n._(
 			msg({
@@ -703,6 +710,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Only the host owner can let cloud workspaces reach it",
+			}),
+		),
+	"serverError.host.onlyTheHostOwnerCanChangeItsAppearance": () =>
+		i18n._(
+			msg({
+				message: "Only the host owner can change its appearance",
 			}),
 		),
 	"serverError.host.onlyTheHostOwnerCanSet": () =>

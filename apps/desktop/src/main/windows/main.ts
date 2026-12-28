@@ -10,6 +10,7 @@ import { createAppRouter } from "lib/trpc/routers";
 import { getProductDisplayName } from "main/lib/app-display-name";
 import { resolveDevWorkspaceName } from "main/lib/dev-workspace-name";
 import { getIconPath } from "main/lib/dock-icon";
+import { forwardFramePresses } from "main/lib/frame-press";
 import { isExpectedRendererExit } from "main/lib/renderer-exit";
 import {
 	APP_PARTITION,
@@ -318,6 +319,7 @@ export async function createPlatformWindow({
 	window.on("focus", () => markFocused(window.id));
 
 	attachEditContextMenu(window.webContents);
+	forwardFramePresses(window);
 
 	if (wasEmpty) {
 		startSharedServices();

@@ -15,6 +15,8 @@ export {
 	cloudWorkspaceFailureReasonValues,
 	cloudWorkspaceStatusEnum,
 	cloudWorkspaceStatusValues,
+	type StoredCloudWorkspaceStatus,
+	storedCloudWorkspaceStatusValues,
 } from "@superset/shared/cloud-workspace-status";
 
 export const taskStatusEnumValues = [
@@ -178,7 +180,6 @@ export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",
 	"promote",
-	"release",
 ] as const;
 export type EnvironmentBuildTrigger =
 	(typeof environmentBuildTriggerValues)[number];
@@ -187,7 +188,6 @@ export type EnvironmentBuildTrigger =
 export const environmentBuildKindValues = ["incremental", "fresh"] as const;
 export type EnvironmentBuildKind = (typeof environmentBuildKindValues)[number];
 
-export const FIRST_VERSION = 1;
 export const DRIVE_VERSION = 2;
 
 export const environmentSourceKindValues = ["image", "fork"] as const;

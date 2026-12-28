@@ -10,7 +10,12 @@ function runBeforeSend(
 	config: ReturnType<typeof createPostHogConfig>,
 	event: CaptureResult,
 ): CaptureResult | null {
-	return (config.before_send as BeforeSend)(event);
+	let current: CaptureResult | null = event;
+	for (const step of config.before_send as BeforeSend[]) {
+		current = step(current);
+		if (!current) return null;
+	}
+	return current;
 }
 
 function snapshotEvent(): CaptureResult {
@@ -65,6 +70,49 @@ async function filesWithout(
 afterEach(() => setTelemetryEnabled(true));
 
 describe("createPostHogConfig", () => {
+	test("tab shortcuts keep the measurement fields without workspace or profile metadata", () => {
+		const properties = {
+			token: "phc_test",
+			distinct_id: "user-1",
+			app_name: "desktop",
+			app_version: "2.0.0",
+			platform: "MacIntel",
+			surface: "v2",
+			action: "new_terminal",
+			focused_pane: "chat",
+			is_default: false,
+		};
+		const url = "app://desktop/#/workspace/private";
+		const event = {
+			event: "workspace_tab_shortcut_used",
+			uuid: "shortcut",
+			timestamp: new Date("2026-12-31T12:00:00Z"),
+		};
+		const result = runBeforeSend(createPostHogConfig(true), {
+			...event,
+			properties: {
+				...properties,
+				$current_url: url,
+				$pathname: "/workspace/private",
+				$referrer: url,
+				$session_id: "session",
+				$set_once: { $initial_current_url: url },
+			},
+			$set: { $current_url: url },
+			$set_once: { $initial_current_url: url },
+		});
+		expect(result).toEqual({ ...event, properties });
+	});
+
+	test("shortcut filtering leaves other analytics events alone", () => {
+		const event = {
+			uuid: "other",
+			event: "desktop_opened",
+			properties: { $pathname: "/home" },
+		};
+		expect(runBeforeSend(createPostHogConfig(true), event)).toEqual(event);
+	});
+
 	test("with usage data on, sends events and records sessions", () => {
 		const config = createPostHogConfig(true);
 

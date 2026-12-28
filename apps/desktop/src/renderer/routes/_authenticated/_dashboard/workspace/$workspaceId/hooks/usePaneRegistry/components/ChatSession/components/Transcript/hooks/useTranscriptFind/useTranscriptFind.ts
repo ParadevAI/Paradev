@@ -13,7 +13,6 @@ import {
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useHotkey } from "renderer/hotkeys";
 import { usePaneHotkeyEnabled } from "renderer/routes/_authenticated/_dashboard/hooks/usePaneHotkeyEnabled";
-import { pluginForMcpServer } from "../../utils/pluginForMcpServer";
 import { rowElement } from "../../utils/rowElement";
 import { toolTitleText } from "../../utils/toolTitle";
 import {
@@ -134,14 +133,7 @@ export function useTranscriptFind({
 	const indexed = useThrottledValue(source, debounceMs);
 	const harness = snapshot.session?.harness;
 	const formatToolTitle = useCallback(
-		(item: ToolCall) =>
-			toolTitleText(
-				item,
-				t,
-				item.mcpServer !== undefined &&
-					pluginForMcpServer(installedPlugins, item.mcpServer.name, harness) !==
-						undefined,
-			),
+		(item: ToolCall) => toolTitleText(item, t, installedPlugins, harness),
 		[t, installedPlugins, harness],
 	);
 	const segments = useMemo(

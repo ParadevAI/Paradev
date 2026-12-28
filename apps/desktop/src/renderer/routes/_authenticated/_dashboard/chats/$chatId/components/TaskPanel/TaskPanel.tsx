@@ -60,8 +60,8 @@ interface TaskPanelProps {
 	subscribe: (listener: (signal: SyncSignal) => void) => () => void;
 	live: LiveTurns;
 	now: Date;
-	/** Returns to the chat's task list, when the task was opened from it. */
-	onBack?: () => void;
+	/** Returns to the chat's Tasks in the side panel. */
+	onBack: () => void;
 	onClose: () => void;
 	/** The row that holds the thread and this panel: the panel leaves the thread room in it. */
 	containerRef: RefObject<HTMLElement | null>;
@@ -131,22 +131,15 @@ export function TaskPanel({
 			onDoubleClickHandle={() => setWidth(DEFAULT_TASK_PANEL_WIDTH)}
 		>
 			<aside className="flex h-full flex-col">
-				<div
-					className={cn(
-						"flex h-12 shrink-0 items-center gap-1.5 pr-3",
-						onBack ? "pl-3" : "pl-4",
-					)}
-				>
-					{onBack && (
-						<button
-							type="button"
-							aria-label={t({ message: "Back" })}
-							onClick={onBack}
-							className={ACTION}
-						>
-							<LuChevronLeft className="size-4" />
-						</button>
-					)}
+				<div className="flex h-12 shrink-0 items-center gap-1.5 pr-3 pl-2.5">
+					<button
+						type="button"
+						onClick={onBack}
+						className="flex h-7 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1 text-muted-foreground text-sm hover:bg-fill-hover hover:text-foreground"
+					>
+						<LuChevronLeft className="size-4" />
+						<Trans>Tasks</Trans>
+					</button>
 					<div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
 						<TaskStatusMenu
 							status={task.status}
@@ -206,7 +199,7 @@ export function TaskPanel({
 							<DropdownMenuItem
 								variant="destructive"
 								onSelect={() => {
-									onClose();
+									onBack();
 									void taskActions.remove(task.id);
 								}}
 							>

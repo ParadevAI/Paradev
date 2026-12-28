@@ -201,6 +201,7 @@ export type ComposerBodyProps = Required<
 		| "mentionProviders"
 		| "commands"
 		| "dictation"
+		| "dictationSendTarget"
 		| "toolbar"
 		| "toolbarEnd"
 		| "draft"
@@ -266,6 +267,7 @@ export function ComposerBody({
 	mentionProviders,
 	commands,
 	dictation,
+	dictationSendTarget,
 	status,
 	toolbar,
 	toolbarEnd,
@@ -289,6 +291,7 @@ export function ComposerBody({
 }: ComposerBodyProps) {
 	const { t } = useLingui();
 	const [editor] = useLexicalComposerContext();
+	const draftRevision = useRef(0);
 	const onDraftChangeRef = useRef(onDraftChange);
 	onDraftChangeRef.current = onDraftChange;
 	const focusAtEnd = useCallback(() => {
@@ -456,16 +459,19 @@ export function ComposerBody({
 
 	useEffect(
 		() =>
-			editor.registerUpdateListener(({ editorState }) => {
-				onDraftChangeRef.current?.({
-					segments: draftOf(editorState),
-					attachments: attachmentsRef.current,
-					...(quotesRef.current.length > 0
-						? { quotes: quotesRef.current }
-						: {}),
-					...(usedDictationRef.current ? { usedDictation: true } : {}),
-				});
-			}),
+			editor.registerUpdateListener(
+				({ editorState, dirtyElements, dirtyLeaves }) => {
+					if (dirtyElements.size || dirtyLeaves.size) draftRevision.current++;
+					onDraftChangeRef.current?.({
+						segments: draftOf(editorState),
+						attachments: attachmentsRef.current,
+						...(quotesRef.current.length > 0
+							? { quotes: quotesRef.current }
+							: {}),
+						...(usedDictationRef.current ? { usedDictation: true } : {}),
+					});
+				},
+			),
 		[editor],
 	);
 	useEffect(() => {
@@ -755,17 +761,40 @@ export function ComposerBody({
 		);
 	}, []);
 
+	// A change and a change back must still leave the transcript for review.
+	const sendContext = useMemo(
+		() => ({ attachments, quotes, dictationSendTarget }),
+		[attachments, quotes, dictationSendTarget],
+	);
+	const recordingSendRef = useRef<{
+		revision: number;
+		context: typeof sendContext;
+	} | null>(null);
+	const insertTranscript = (text: string) => {
+		usedDictationRef.current = true;
+		editor.update(() => $insertTranscript(text), { discrete: true });
+		if (isFocusUnclaimed()) editor.focus();
+	};
 	const dictationSession = useDictation({
 		transcribe: (audio, options) => dictation?.transcribe(audio, options) ?? "",
 		onError: (dictationError) => dictation?.onError?.(dictationError),
 		maxSeconds: dictation?.maxSeconds,
 		audioBitsPerSecond: dictation?.audioBitsPerSecond,
-		onTranscript: (text) => {
-			if (text.trim()) usedDictationRef.current = true;
-			editor.update(() => $insertTranscript(text));
-			if (isFocusUnclaimed()) editor.focus();
-		},
+		onTranscript: insertTranscript,
 	});
+	const sendRecording = () => {
+		if (!dictationSendTarget) return;
+		const before = draftRevision.current;
+		void dictationSession.finish((text) => {
+			const unchanged = before === draftRevision.current;
+			insertTranscript(text);
+			if (unchanged)
+				recordingSendRef.current = {
+					revision: draftRevision.current,
+					context: sendContext,
+				};
+		});
+	};
 	// The inline layout hides the editor while dictating, so the focus above
 	// cannot land until the session is idle again.
 	const isDictationIdle = dictationSession.status === "idle";
@@ -773,9 +802,18 @@ export function ComposerBody({
 	useEffect(() => {
 		const returnedToIdle = wasDictatingRef.current && isDictationIdle;
 		wasDictatingRef.current = !isDictationIdle;
-		if (returnedToIdle && layout === "inline" && isFocusUnclaimed())
-			editor.focus();
-	}, [isDictationIdle, layout, editor, isFocusUnclaimed]);
+		if (!returnedToIdle) return;
+		// New Workspace submits the draft from its latest React render.
+		const request = recordingSendRef.current;
+		recordingSendRef.current = null;
+		if (
+			request &&
+			request.revision === draftRevision.current &&
+			request.context === sendContext
+		)
+			submitRef.current();
+		if (layout === "inline" && isFocusUnclaimed()) editor.focus();
+	}, [isDictationIdle, layout, editor, isFocusUnclaimed, sendContext]);
 
 	useEffect(() => {
 		const unregisterText = editor.registerTextContentListener((text) =>
@@ -1051,8 +1089,9 @@ export function ComposerBody({
 		void entry.select(actionContextRef.current);
 	};
 
-	// While dictating, Escape cancels and Enter stops or retries, never sends;
-	// both win over the composer's own Escape/Enter (stopping the agent, send).
+	const sendButtonRef = useRef<HTMLButtonElement>(null);
+	// Capture before the editor handles Enter or Escape. A focused Send
+	// button keeps its native keyboard activation.
 	useEffect(() => {
 		if (dictationSession.status === "idle") return;
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -1064,6 +1103,12 @@ export function ComposerBody({
 				return;
 			}
 			if (event.key !== "Enter" || event.shiftKey) return;
+			if (
+				event.target === sendButtonRef.current &&
+				!event.metaKey &&
+				!event.ctrlKey
+			)
+				return;
 			event.preventDefault();
 			event.stopPropagation();
 			if (dictationSession.status === "recording")
@@ -1133,7 +1178,13 @@ export function ComposerBody({
 
 	const hasCards = attachments.length > 0 || quotes.length > 0;
 	const canSend = allowEmptySubmit || !isEmpty || hasCards;
-	const sendBlocked = !canSend || disabled || pending || awaitingUploads;
+	const sendBlocked =
+		disabled ||
+		pending ||
+		awaitingUploads ||
+		(isDictationIdle
+			? !canSend
+			: !dictationSendTarget || dictationSession.status !== "recording");
 
 	useEffect(() => {
 		if (autoFocus) focusAtEnd();
@@ -1332,16 +1383,46 @@ export function ComposerBody({
 			}}
 		/>
 	);
-	const inactiveSend = field ? null : (
+	const sendButton = field ? null : (
 		<button
+			ref={sendButtonRef}
 			type="button"
-			aria-label={t({
-				message: "Send message",
-			})}
-			disabled
-			className={buttons.inactiveSend}
+			aria-label={
+				status === "ready"
+					? t({ message: "Send message" })
+					: steerByDefault
+						? t({ message: "Steer message" })
+						: t({ message: "Queue message" })
+			}
+			title={
+				!dictating &&
+				((status === "streaming" && onStop) || status === "background")
+					? steerByDefault
+						? t({ message: "Steer the running turn; ⌘↩ to queue" })
+						: t({ message: "Queue; ⌘↩ to steer the running turn" })
+					: undefined
+			}
+			disabled={sendBlocked}
+			onClick={() => {
+				if (dictationSession.status === "recording") sendRecording();
+				else submit();
+			}}
+			className={
+				sendBlocked
+					? buttons.inactiveSend
+					: inline && isEmpty && !hasCards && !dictating
+						? buttons.filled
+						: cn(
+								buttons.base,
+								"cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90",
+							)
+			}
 		>
-			<ArrowUpIcon className="size-4" />
+			{pending ? (
+				<SpinningIcon icon={LoaderCircleIcon} className="size-4 animate-spin" />
+			) : (
+				<ArrowUpIcon className="size-4" />
+			)}
 		</button>
 	);
 	const dictationControls =
@@ -1370,7 +1451,7 @@ export function ComposerBody({
 				>
 					<XIcon className="size-3.5" />
 				</button>
-				{inactiveSend}
+				{sendButton}
 			</>
 		) : dictating ? (
 			<>
@@ -1397,7 +1478,7 @@ export function ComposerBody({
 				>
 					<SquareIcon className="size-3 fill-current" />
 				</button>
-				{inactiveSend}
+				{sendButton}
 			</>
 		) : null;
 	const sendControls = (
@@ -1432,44 +1513,7 @@ export function ComposerBody({
 					<SquareIcon className="size-3 fill-current" />
 				</button>
 			) : (
-				<button
-					type="button"
-					aria-label={
-						status === "ready"
-							? t({ message: "Send message" })
-							: steerByDefault
-								? t({ message: "Steer message" })
-								: t({ message: "Queue message" })
-					}
-					title={
-						(status === "streaming" && onStop) || status === "background"
-							? steerByDefault
-								? t({ message: "Steer the running turn; ⌘↩ to queue" })
-								: t({ message: "Queue; ⌘↩ to steer the running turn" })
-							: undefined
-					}
-					disabled={sendBlocked}
-					onClick={() => submit()}
-					className={
-						sendBlocked
-							? buttons.inactiveSend
-							: inline && isEmpty && !hasCards
-								? buttons.filled
-								: cn(
-										buttons.base,
-										"cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90",
-									)
-					}
-				>
-					{pending ? (
-						<SpinningIcon
-							icon={LoaderCircleIcon}
-							className="size-4 animate-spin"
-						/>
-					) : (
-						<ArrowUpIcon className="size-4" />
-					)}
-				</button>
+				sendButton
 			)}
 		</>
 	);

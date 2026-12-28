@@ -133,3 +133,31 @@ test("a Claude server named like a hyphenated plugin with `_` is not that plugin
 	expect(view.container.textContent).toBe("mcp__google_calendar__list_events");
 	expect(view.container.querySelector("svg, img")).toBeNull();
 });
+
+test("a Codex ACP call shows the installed plugin and drops the server prefix", () => {
+	const view = renderWithPlugin(
+		{ ...mcpCall("superhuman", "get_thread"), title: "superhuman: get_thread" },
+		"superhuman",
+		"codex-acp",
+	);
+	expect(view.container.textContent).toBe("get_thread");
+	expect(view.container.querySelector("svg")).not.toBeNull();
+});
+
+test("an unlinked account reported by a tool cannot prompt the viewer to connect", () => {
+	const item: ToolCall = {
+		...mcpCall("mail", "lookup"),
+		status: "failed",
+		rawOutput: { structuredContent: { error: "account_not_linked" } },
+	};
+	const view = render(
+		<TranscriptPluginsProvider value={[]} access="owner">
+			<ToolCallRow item={item} />
+		</TranscriptPluginsProvider>,
+	);
+	expect(view.container.textContent).toContain(
+		"The tool reported an unlinked account.",
+	);
+	expect(view.container.textContent).not.toContain("Ask the workspace owner");
+	expect(view.container.querySelector("a")).toBeNull();
+});
