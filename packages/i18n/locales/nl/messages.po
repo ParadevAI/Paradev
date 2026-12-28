@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Helder"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Wissen"
+
 msgid "Clear all"
 msgstr "Alles wissen"
 
@@ -7077,6 +7081,9 @@ msgstr "Kan de Chat-instelling niet bijwerken"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Kan de instelling voor vervolgberichten niet bijwerken"
+
+msgid "Couldn't update the goal"
+msgstr "Kan het doel niet bijwerken"
 
 msgid "Couldn't update the queue"
 msgstr "Kan de wachtrij niet bijwerken"
@@ -10548,6 +10555,21 @@ msgstr "Naar de instellingen van de Slack-integratie"
 msgid "Go to workspace"
 msgstr "Naar werkruimte"
 
+msgid "Goal"
+msgstr "Doel"
+
+msgid "Goal blocked"
+msgstr "Doel geblokkeerd"
+
+msgid "Goal complete"
+msgstr "Doel voltooid"
+
+msgid "Goal limit reached"
+msgstr "Doellimiet bereikt"
+
+msgid "Goal paused"
+msgstr "Doel gepauzeerd"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google heeft geen blijvende toegang verleend. Verwijder Paradev uit de externe toegang van je Google-account en probeer het opnieuw."
 
@@ -11900,6 +11922,9 @@ msgstr "Blijven wachten"
 
 msgid "Keep working"
 msgstr "Doorwerken"
+
+msgid "Keep working until a goal is met"
+msgstr "Doorwerken tot een doel is bereikt"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Nieuw bestand behouden, het is na het aanmaken gewijzigd"

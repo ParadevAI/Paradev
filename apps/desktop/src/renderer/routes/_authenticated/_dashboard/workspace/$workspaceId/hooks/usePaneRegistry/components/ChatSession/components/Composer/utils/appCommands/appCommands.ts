@@ -1,9 +1,11 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
+import { clearsGoal } from "@superset/chat/core";
 import type { ComposerActionContext } from "@superset/chat-ui/PromptInput";
 import {
 	Brain,
 	CalendarClock,
+	Goal,
 	History,
 	Info,
 	type LucideIcon,
@@ -36,7 +38,11 @@ export type AppCommandContext = {
 	openFind?: () => void;
 	openStatus?: () => void;
 	createAutomation?: (prompt: string) => void;
+	/** The agent pursues goals; each control is there only while it applies. */
+	goal?: Partial<Record<GoalControl, () => void>>;
 };
+
+export type GoalControl = "pause" | "clear";
 
 export type AppCommandOutcome = "done" | "bad-args";
 
@@ -52,6 +58,8 @@ export type AppCommand = {
 	takesText?: boolean;
 	/** One menu row per choice, each running the command with its argument. */
 	choices?: (context: AppCommandContext) => AppCommandChoice[];
+	/** Whether typed text goes to the agent, which has the same command. */
+	sentToAgent?: (context: AppCommandContext, args: string) => boolean;
 	available: (context: AppCommandContext) => boolean;
 	/** Whether the menu lists it right now; an unlisted command still runs when typed. */
 	listed?: (context: AppCommandContext) => boolean;
@@ -69,6 +77,14 @@ function withoutArgs(
 	if (args) return "bad-args";
 	action?.();
 	return "done";
+}
+
+function goalControl(
+	context: AppCommandContext,
+	args: string,
+): (() => void) | undefined {
+	if (clearsGoal(args)) return context.goal?.clear;
+	return args.toLowerCase() === "pause" ? context.goal?.pause : undefined;
 }
 
 const FORK_TARGET_DESCRIPTIONS: Record<ChatForkTarget, MessageDescriptor> = {
@@ -127,6 +143,19 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		available: (context) => context.plan !== undefined,
 		listed: (context) => context.plan?.active === true,
 		run: (context, args) => withoutArgs(args, context.plan?.leave),
+	},
+	{
+		name: "goal",
+		icon: Goal,
+		description: msg({ message: "Keep working until a goal is met" }),
+		hint: "[goal|clear]",
+		takesText: true,
+		available: (context) => context.goal !== undefined,
+		sentToAgent: (context, args) => goalControl(context, args) === undefined,
+		run: (context, args) => {
+			goalControl(context, args)?.();
+			return "done";
+		},
 	},
 	{
 		name: "fork",

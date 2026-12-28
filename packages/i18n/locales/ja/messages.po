@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "クリア"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "クリア"
+
 msgid "Clear all"
 msgstr "すべてクリア"
 
@@ -7077,6 +7081,9 @@ msgstr "チャットの設定を更新できませんでした"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "追加メッセージの設定を更新できませんでした"
+
+msgid "Couldn't update the goal"
+msgstr "目標を更新できませんでした"
 
 msgid "Couldn't update the queue"
 msgstr "キューを更新できませんでした"
@@ -10548,6 +10555,21 @@ msgstr "Slack連携の設定へ"
 msgid "Go to workspace"
 msgstr "ワークスペースへ移動"
 
+msgid "Goal"
+msgstr "目標"
+
+msgid "Goal blocked"
+msgstr "目標がブロック中"
+
+msgid "Goal complete"
+msgstr "目標を達成"
+
+msgid "Goal limit reached"
+msgstr "目標の上限に到達"
+
+msgid "Goal paused"
+msgstr "目標を一時停止中"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Googleが継続的なアクセスを許可しませんでした。GoogleアカウントのサードパーティアクセスからParadevを削除して、もう一度お試しください。"
 
@@ -11900,6 +11922,9 @@ msgstr "待ち続ける"
 
 msgid "Keep working"
 msgstr "作業を続ける"
+
+msgid "Keep working until a goal is met"
+msgstr "目標を達成するまで作業を続ける"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "新しいファイルを保持しました、作成後に変更されています"

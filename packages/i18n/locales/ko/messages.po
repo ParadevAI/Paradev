@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "투명"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "지우기"
+
 msgid "Clear all"
 msgstr "모두 지우기"
 
@@ -7077,6 +7081,9 @@ msgstr "채팅 설정을 업데이트할 수 없습니다"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "후속 메시지 설정을 업데이트할 수 없습니다"
+
+msgid "Couldn't update the goal"
+msgstr "목표를 업데이트할 수 없습니다"
 
 msgid "Couldn't update the queue"
 msgstr "대기열을 업데이트할 수 없습니다"
@@ -10548,6 +10555,21 @@ msgstr "Slack 연동 설정으로 이동"
 msgid "Go to workspace"
 msgstr "워크스페이스로 이동"
 
+msgid "Goal"
+msgstr "목표"
+
+msgid "Goal blocked"
+msgstr "목표 차단됨"
+
+msgid "Goal complete"
+msgstr "목표 완료"
+
+msgid "Goal limit reached"
+msgstr "목표 한도 도달"
+
+msgid "Goal paused"
+msgstr "목표 일시 중지됨"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google이 지속적인 접근 권한을 부여하지 않았습니다. Google 계정의 서드파티 접근에서 Paradev를 제거한 뒤 다시 시도해 주세요."
 
@@ -11900,6 +11922,9 @@ msgstr "계속 기다리기"
 
 msgid "Keep working"
 msgstr "계속 작업"
+
+msgid "Keep working until a goal is met"
+msgstr "목표를 달성할 때까지 계속 작업"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "새 파일을 유지했습니다, 생성 후 내용이 바뀌었습니다"

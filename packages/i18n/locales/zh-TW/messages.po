@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "透明"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "清除"
+
 msgid "Clear all"
 msgstr "全部清除"
 
@@ -7077,6 +7081,9 @@ msgstr "無法更新聊天設定"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "無法更新後續訊息設定"
+
+msgid "Couldn't update the goal"
+msgstr "無法更新目標"
 
 msgid "Couldn't update the queue"
 msgstr "無法更新佇列"
@@ -10548,6 +10555,21 @@ msgstr "前往Slack整合設定"
 msgid "Go to workspace"
 msgstr "前往工作區"
 
+msgid "Goal"
+msgstr "目標"
+
+msgid "Goal blocked"
+msgstr "目標受阻"
+
+msgid "Goal complete"
+msgstr "目標已完成"
+
+msgid "Goal limit reached"
+msgstr "已達目標上限"
+
+msgid "Goal paused"
+msgstr "目標已暫停"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google沒有授予持久存取權限。請在你的Google帳戶的第三方存取中移除Paradev，然後重試。"
 
@@ -11900,6 +11922,9 @@ msgstr "繼續等待"
 
 msgid "Keep working"
 msgstr "繼續工作"
+
+msgid "Keep working until a goal is met"
+msgstr "持續工作，直到達成目標"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "已保留新檔案，它在建立後發生了更改"

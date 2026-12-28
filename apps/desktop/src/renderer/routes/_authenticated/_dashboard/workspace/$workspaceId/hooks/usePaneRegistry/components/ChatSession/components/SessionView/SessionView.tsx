@@ -91,6 +91,7 @@ import {
 } from "../WorkDrawer";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
+import { GoalBar } from "./components/GoalBar";
 import { HistoryNotice } from "./components/HistoryNotice";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
@@ -471,6 +472,7 @@ export function SessionView({
 	);
 	const {
 		cancelTurn,
+		controlGoal,
 		loadOlder,
 		respondToApproval,
 		sendPrompt,
@@ -587,6 +589,19 @@ export function SessionView({
 				}),
 		[stopBackgroundTask, t],
 	);
+	const onControlGoal = useCallback(
+		(control: "pause" | "clear") => {
+			void controlGoal(control)
+				.catch(() => false)
+				.then((done) => {
+					if (!done) toast.error(t({ message: "Couldn't update the goal" }));
+				});
+		},
+		[controlGoal, t],
+	);
+	const onResumeGoal = useCallback(() => {
+		sendPrompt([{ type: "text", text: "/goal resume" }]);
+	}, [sendPrompt]);
 	const subagent = useSubagentTarget({
 		client,
 		items: session.snapshot.items,
@@ -816,6 +831,10 @@ export function SessionView({
 			onRespond={usageLimit.respond}
 		/>
 	);
+	const goal =
+		focusedSubagentId || sessionState?.status === "dead"
+			? undefined
+			: sessionState?.goal;
 	const setupRunningNotice = shownSetupNotice === "running" && (
 		<SetupRunningNotice />
 	);
@@ -967,7 +986,27 @@ export function SessionView({
 							</>
 						) : undefined
 					}
-					status={setupRunningNotice || undefined}
+					status={
+						setupRunningNotice || goal ? (
+							<>
+								{setupRunningNotice}
+								{goal && (
+									<div
+										className={cn(
+											setupRunningNotice && "border-border/60 border-t",
+										)}
+									>
+										<GoalBar
+											goal={goal}
+											onClear={() => onControlGoal("clear")}
+											onPause={() => onControlGoal("pause")}
+											onResume={onResumeGoal}
+										/>
+									</div>
+								)}
+							</>
+						) : undefined
+					}
 					onExit={returnToComposer}
 					paneRef={paneRef}
 					queue={drawerQueue}
@@ -984,6 +1023,8 @@ export function SessionView({
 					modes={sessionState?.availableModes}
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
+					goal={goal}
+					onControlGoal={onControlGoal}
 					draftKey={subagent.draftKey}
 					dictationSendTarget={dictationSendTarget({
 						draftKey: subagent.draftKey,

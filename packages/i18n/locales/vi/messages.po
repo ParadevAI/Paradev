@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Trong suốt"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Xóa"
+
 msgid "Clear all"
 msgstr "Xóa tất cả"
 
@@ -7077,6 +7081,9 @@ msgstr "Không thể cập nhật cài đặt Trò chuyện"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Không thể cập nhật cài đặt tin nhắn tiếp theo"
+
+msgid "Couldn't update the goal"
+msgstr "Không thể cập nhật mục tiêu"
 
 msgid "Couldn't update the queue"
 msgstr "Không thể cập nhật hàng đợi"
@@ -10548,6 +10555,21 @@ msgstr "Tới cài đặt tích hợp Slack"
 msgid "Go to workspace"
 msgstr "Đi tới workspace"
 
+msgid "Goal"
+msgstr "Mục tiêu"
+
+msgid "Goal blocked"
+msgstr "Mục tiêu bị chặn"
+
+msgid "Goal complete"
+msgstr "Mục tiêu đã hoàn thành"
+
+msgid "Goal limit reached"
+msgstr "Đã đạt giới hạn của mục tiêu"
+
+msgid "Goal paused"
+msgstr "Mục tiêu đã tạm dừng"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google không cấp quyền truy cập lâu dài. Hãy gỡ Paradev khỏi phần truy cập của bên thứ ba trong tài khoản Google của bạn rồi thử lại."
 
@@ -11900,6 +11922,9 @@ msgstr "Tiếp tục chờ"
 
 msgid "Keep working"
 msgstr "Tiếp tục làm"
+
+msgid "Keep working until a goal is met"
+msgstr "Tiếp tục làm việc cho đến khi đạt mục tiêu"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Đã giữ tệp mới, nó đã thay đổi sau khi được tạo"

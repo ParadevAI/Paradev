@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Clear"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Clear"
+
 msgid "Clear all"
 msgstr "Clear all"
 
@@ -7077,6 +7081,9 @@ msgstr "Couldn't update the Chat setting"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Couldn't update the follow-up setting"
+
+msgid "Couldn't update the goal"
+msgstr "Couldn't update the goal"
 
 msgid "Couldn't update the queue"
 msgstr "Couldn't update the queue"
@@ -10548,6 +10555,21 @@ msgstr "Go to Slack integration settings"
 msgid "Go to workspace"
 msgstr "Go to workspace"
 
+msgid "Goal"
+msgstr "Goal"
+
+msgid "Goal blocked"
+msgstr "Goal blocked"
+
+msgid "Goal complete"
+msgstr "Goal complete"
+
+msgid "Goal limit reached"
+msgstr "Goal limit reached"
+
+msgid "Goal paused"
+msgstr "Goal paused"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 
@@ -11900,6 +11922,9 @@ msgstr "Keep waiting"
 
 msgid "Keep working"
 msgstr "Keep working"
+
+msgid "Keep working until a goal is met"
+msgstr "Keep working until a goal is met"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Kept the new file because it changed after it was created"

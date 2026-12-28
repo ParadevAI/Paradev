@@ -3,6 +3,7 @@ import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
+	SessionGoal,
 	SessionUsage,
 	UserContent,
 } from "@superset/chat/protocol";
@@ -81,6 +82,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import type { GoalControl } from "./utils/appCommands";
 import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
@@ -118,6 +120,8 @@ export type ComposerProps = {
 	modes?: SessionMode[];
 	currentModeId?: string;
 	onSetMode?: (modeId: string) => void;
+	goal?: SessionGoal;
+	onControlGoal?: (control: GoalControl) => void;
 	onSend: (
 		content: UserContent[],
 		options: { steer: boolean; draft: ComposerDraft },
@@ -199,6 +203,8 @@ export const Composer = memo(function Composer({
 	onSetConfigOption,
 	onModelPickerOpenChange,
 	onSetMode,
+	goal,
+	onControlGoal,
 	disabled,
 	draftKey,
 	dictationSendTarget = draftKey,
@@ -573,6 +579,8 @@ export const Composer = memo(function Composer({
 		...(onOpenFind ? { onOpenFind } : {}),
 		...(status.available ? { openStatus: status.open } : {}),
 		...(mcpPicker.available ? { openMcp } : {}),
+		...(goal ? { goal } : {}),
+		...(onControlGoal ? { onControlGoal } : {}),
 		toSubagent: target !== undefined,
 	});
 	const { hiddenAgentNames, runTyped } = appCommands;

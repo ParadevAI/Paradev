@@ -4958,6 +4958,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Čirý"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Zrušit"
+
 msgid "Clear all"
 msgstr "Vymazat vše"
 
@@ -7077,6 +7081,9 @@ msgstr "Nastavení Chat se nepodařilo aktualizovat"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Nastavení navazujících zpráv se nepodařilo aktualizovat"
+
+msgid "Couldn't update the goal"
+msgstr "Cíl se nepodařilo aktualizovat"
 
 msgid "Couldn't update the queue"
 msgstr "Frontu se nepodařilo aktualizovat"
@@ -10548,6 +10555,21 @@ msgstr "Přejít do nastavení integrace Slacku"
 msgid "Go to workspace"
 msgstr "Přejít do pracovního prostoru"
 
+msgid "Goal"
+msgstr "Cíl"
+
+msgid "Goal blocked"
+msgstr "Cíl zablokován"
+
+msgid "Goal complete"
+msgstr "Cíl splněn"
+
+msgid "Goal limit reached"
+msgstr "Dosažen limit cíle"
+
+msgid "Goal paused"
+msgstr "Cíl pozastaven"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google neudělil trvalý přístup. Odeberte Paradev z přístupu třetích stran ve svém účtu Google a zkuste to znovu."
 
@@ -11900,6 +11922,9 @@ msgstr "Počkat dál"
 
 msgid "Keep working"
 msgstr "Pokračovat v práci"
+
+msgid "Keep working until a goal is met"
+msgstr "Pracovat, dokud není cíl splněn"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Nový soubor byl zachován, po vytvoření se změnil"
