@@ -5,15 +5,40 @@ import {
 import {
 	HistoryReader,
 	HistoryWriter,
+	MAX_PENDING_WRITE_BYTES,
 	truncateUtf8ToLastBytes,
 } from "../../terminal-history";
 import { MAX_HISTORY_SCROLLBACK_BYTES } from "./constants";
 import type { SessionInfo } from "./types";
 
+interface Recording {
+	open?: () => Promise<HistoryWriter>;
+	writer?: HistoryWriter;
+	pendingBytes: number;
+	pending: string[];
+}
+
 export class HistoryManager {
-	private historyWriters = new Map<string, HistoryWriter>();
-	private pendingHistoryData = new Map<string, string[]>();
-	private historyInitializing = new Set<string>();
+	private recordings = new Map<string, Recording>();
+	private diskQueues = new Map<string, Promise<void>>();
+
+	private queueDiskStep(
+		paneId: string,
+		step: () => Promise<void>,
+	): Promise<void> {
+		const previous = this.diskQueues.get(paneId) ?? Promise.resolve();
+		const next = previous.then(step).catch((error) => {
+			console.error(
+				`[HistoryManager] History operation failed for ${paneId}:`,
+				error,
+			);
+		});
+		this.diskQueues.set(paneId, next);
+		next.then(() => {
+			if (this.diskQueues.get(paneId) === next) this.diskQueues.delete(paneId);
+		});
+		return next;
+	}
 
 	async initHistoryWriter({
 		paneId,
@@ -30,9 +55,6 @@ export class HistoryManager {
 		rows: number;
 		initialScrollback?: string;
 	}): Promise<void> {
-		this.historyInitializing.add(paneId);
-		this.pendingHistoryData.set(paneId, []);
-
 		let safeScrollback = initialScrollback;
 		if (initialScrollback !== undefined) {
 			if (typeof initialScrollback !== "string") {
@@ -57,26 +79,40 @@ export class HistoryManager {
 			}
 		}
 
-		try {
+		const open = async () => {
 			const writer = new HistoryWriter(workspaceId, paneId, cwd, cols, rows);
 			await writer.init(safeScrollback);
-			this.historyWriters.set(paneId, writer);
-
-			const buffered = this.pendingHistoryData.get(paneId) || [];
-			this.historyInitializing.delete(paneId);
-			this.pendingHistoryData.delete(paneId);
-			for (const data of buffered) {
-				writer.write(data);
+			return writer;
+		};
+		const current = this.recordings.get(paneId);
+		if (current) {
+			current.pending.length = 0;
+			current.pendingBytes = 0;
+			if (current.open) {
+				current.open = open;
+				return this.diskQueues.get(paneId);
 			}
-		} catch (error) {
-			console.error(
-				`[HistoryManager] Failed to init history writer for ${paneId}:`,
-				error,
-			);
-		} finally {
-			this.historyInitializing.delete(paneId);
-			this.pendingHistoryData.delete(paneId);
+			this.closeHistoryWriter(paneId);
 		}
+
+		const recording: Recording = { open, pending: [], pendingBytes: 0 };
+		this.recordings.set(paneId, recording);
+		await this.queueDiskStep(paneId, async () => {
+			if (!recording.open) return;
+			const start = recording.open;
+			recording.open = undefined;
+			try {
+				const writer = await start();
+				recording.writer = writer;
+				for (const data of recording.pending) writer.write(data);
+				recording.pending.length = 0;
+			} catch (error) {
+				if (this.recordings.get(paneId) === recording) {
+					this.recordings.delete(paneId);
+				}
+				throw error;
+			}
+		});
 	}
 
 	writeToHistory(
@@ -84,30 +120,12 @@ export class HistoryManager {
 		data: string,
 		getSession: () => SessionInfo | undefined,
 	): void {
-		if (this.historyInitializing.has(paneId)) {
-			const buffer = this.pendingHistoryData.get(paneId);
-			if (buffer) {
-				buffer.push(data);
-			}
-			return;
-		}
-
-		const writer = this.historyWriters.get(paneId);
-		if (!writer) {
-			return;
-		}
+		const recording = this.recordings.get(paneId);
+		if (!recording) return;
 
 		if (containsClearScrollbackSequence(data)) {
 			const session = getSession();
 			if (session) {
-				writer.close().catch((error) => {
-					console.warn(
-						`[HistoryManager] Failed to close history writer for ${paneId}:`,
-						error,
-					);
-				});
-				this.historyWriters.delete(paneId);
-
 				const contentAfterClear = extractContentAfterClear(data);
 				this.initHistoryWriter({
 					paneId,
@@ -126,61 +144,45 @@ export class HistoryManager {
 			return;
 		}
 
-		writer.write(data);
+		if (recording.writer) {
+			recording.writer.write(data);
+			return;
+		}
+		const bytes = Buffer.byteLength(data);
+		if (!bytes || recording.pendingBytes + bytes > MAX_PENDING_WRITE_BYTES) {
+			return;
+		}
+		recording.pendingBytes += bytes;
+		recording.pending.push(data);
 	}
 
 	closeHistoryWriter(paneId: string, exitCode?: number): void {
-		const writer = this.historyWriters.get(paneId);
-		if (writer) {
-			writer.close(exitCode).catch((error) => {
-				console.error(
-					`[HistoryManager] Failed to close history writer for ${paneId}:`,
-					error,
-				);
-			});
-			this.historyWriters.delete(paneId);
-		}
-
-		this.historyInitializing.delete(paneId);
-		this.pendingHistoryData.delete(paneId);
+		const recording = this.recordings.get(paneId);
+		if (!recording) return;
+		this.recordings.delete(paneId);
+		this.queueDiskStep(paneId, async () => {
+			await recording.writer?.close(exitCode);
+		});
 	}
 
 	async cleanupHistory(paneId: string, workspaceId: string): Promise<void> {
 		this.closeHistoryWriter(paneId);
-
-		try {
-			const reader = new HistoryReader(workspaceId, paneId);
-			await reader.cleanup();
-		} catch (error) {
-			console.error(
-				`[HistoryManager] Failed to cleanup history for ${paneId}:`,
-				error,
-			);
-		}
+		await this.queueDiskStep(paneId, () =>
+			new HistoryReader(workspaceId, paneId).cleanup(),
+		);
 	}
 
-	getHistoryWriter(paneId: string): HistoryWriter | undefined {
-		return this.historyWriters.get(paneId);
+	isRecording(paneId: string): boolean {
+		return this.recordings.has(paneId);
 	}
 
 	async resetAll(sessions: Map<string, SessionInfo>): Promise<void> {
-		const closePromises: Promise<void>[] = [];
-		for (const [paneId, writer] of this.historyWriters.entries()) {
-			closePromises.push(
-				writer.close().catch((error) => {
-					console.warn(
-						`[HistoryManager] Failed to close history for ${paneId}:`,
-						error,
-					);
-				}),
-			);
+		for (const paneId of this.recordings.keys()) {
+			const session = sessions.get(paneId);
+			if (!session?.isAlive || !session.persistHistory)
+				this.closeHistoryWriter(paneId);
 		}
-		await Promise.all(closePromises);
-		this.historyWriters.clear();
-		this.historyInitializing.clear();
-		this.pendingHistoryData.clear();
-
-		const initPromises: Promise<void>[] = [];
+		const initPromises = [...this.diskQueues.values()];
 		for (const [paneId, session] of sessions.entries()) {
 			if (!session.isAlive || !session.persistHistory) continue;
 			initPromises.push(
@@ -203,43 +205,17 @@ export class HistoryManager {
 	}
 
 	async cleanup(): Promise<void> {
-		const closePromises: Promise<void>[] = [];
-		for (const [paneId, writer] of this.historyWriters.entries()) {
-			closePromises.push(
-				writer.close().catch((error) => {
-					console.error(
-						`[HistoryManager] Failed to close history for ${paneId}:`,
-						error,
-					);
-				}),
-			);
-		}
-		await Promise.all(closePromises);
-		this.historyWriters.clear();
-		this.historyInitializing.clear();
-		this.pendingHistoryData.clear();
+		this.closeAllSync();
+		await Promise.all(this.diskQueues.values());
 	}
 
-	async forceCloseAll(): Promise<void> {
-		for (const writer of this.historyWriters.values()) {
-			await writer.close().catch((error) => {
-				console.warn(
-					"[HistoryManager] Failed to close history writer during forceKillAll:",
-					error,
-				);
-			});
-		}
-		this.historyWriters.clear();
-		this.historyInitializing.clear();
-		this.pendingHistoryData.clear();
+	forceCloseAll(): Promise<void> {
+		return this.cleanup();
 	}
 
 	closeAllSync(): void {
-		for (const writer of this.historyWriters.values()) {
-			writer.close().catch(() => {});
+		for (const paneId of this.recordings.keys()) {
+			this.closeHistoryWriter(paneId);
 		}
-		this.historyWriters.clear();
-		this.historyInitializing.clear();
-		this.pendingHistoryData.clear();
 	}
 }
