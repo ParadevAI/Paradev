@@ -1,6 +1,5 @@
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import {
-	logIntakeApiKey,
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxHostSecret,
 } from "@superset/shared/sandbox/gate";
@@ -109,12 +108,6 @@ async function workspaceOf(
 	};
 }
 
-async function fromApi(request: Request, gateSecret: string): Promise<boolean> {
-	const bearer = request.headers.get("authorization");
-	if (!bearer) return false;
-	return sameText(bearer, `Bearer ${await logIntakeApiKey(gateSecret)}`);
-}
-
 function withoutReserved(holder: Attributed | undefined): Attributed {
 	return {
 		...holder,
@@ -204,8 +197,8 @@ async function send(
 
 /**
  * OTLP/HTTP JSON logs from cloud boxes, which run customer code and so hold
- * no vendor credential, and from the API. Each batch goes to Axiom, and the
- * sender hears Axiom's answer.
+ * no vendor credential. Each batch goes to Axiom, and the box hears Axiom's
+ * answer.
  */
 export default {
 	async fetch(request, env): Promise<Response> {
@@ -214,21 +207,16 @@ export default {
 			return new Response(null, { status: 404 });
 		}
 		if (request.method !== "POST") return new Response(null, { status: 405 });
-		const trusted = await fromApi(request, env.SANDBOX_GATE_SECRET);
-		const credential = trusted
-			? null
-			: await workspaceOf(request, env.SANDBOX_GATE_SECRET);
-		if (!trusted && !credential?.proven) {
+		const credential = await workspaceOf(request, env.SANDBOX_GATE_SECRET);
+		if (!credential?.proven) {
 			const named = credential?.workspaceId ?? "";
 			return credential
 				? refused(401, "bad_credential", ID_SHAPE.test(named) ? named : null)
 				: refused(401, "no_credential", null);
 		}
-		const workspaceId = credential?.workspaceId ?? null;
-		if (workspaceId) {
-			const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
-			if (!success) return refused(429, "rate_limited", workspaceId);
-		}
+		const { workspaceId } = credential;
+		const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
+		if (!success) return refused(429, "rate_limited", workspaceId);
 		if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
 			return refused(413, "too_large", workspaceId);
 		}
@@ -236,7 +224,7 @@ export default {
 		if (received === null) return refused(413, "too_large", workspaceId);
 		const logs = parseOtlpLogs(received);
 		if (!logs) return refused(400, "not_otlp_logs", workspaceId);
-		const body = workspaceId ? stampBox(logs, workspaceId) : received;
+		const body = stampBox(logs, workspaceId);
 
 		let status: number;
 		try {
