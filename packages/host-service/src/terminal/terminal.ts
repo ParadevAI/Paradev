@@ -361,6 +361,13 @@ const CATCHUP_RING_CAP_BYTES = 2 * 1024 * 1024;
 const REPAINT_NUDGE_FALLBACK_MS = 2_000;
 /** Gap between the nudge's shrink and restore resizes. */
 const REPAINT_NUDGE_RESTORE_MS = 60;
+/** Waits before nudging again a program that didn't print at both sizes. */
+const REPAINT_NUDGE_RETRY_MS = [250, 500];
+/**
+ * A size the PTY returns to within this long of leaving it may never have
+ * looked different to the program, so it is nudged.
+ */
+const RESIZE_RETURN_MS = 250;
 // Dim separator delivered ahead of a respawned shell's output so users can
 // tell restored scrollback from the fresh session (cf. VS Code's "History
 // restored" line).
@@ -693,8 +700,14 @@ interface TerminalSession {
 	 * only party that always knows the full screen truth.
 	 */
 	pendingRepaintNudge: ReturnType<typeof setTimeout> | null;
-	/** Bumped on every client resize; guards the nudge's delayed restore. */
-	resizeGeneration: number;
+	/** The nudge in flight, first shrunk and then waiting to see an answer. */
+	repaintNudge: {
+		timer: ReturnType<typeof setTimeout>;
+		isShrunk: boolean;
+	} | null;
+	/** When the PTY last changed size, and the sizes it left in that run. */
+	lastResizeAt: number;
+	sizesLeft: { cols: number; rows: number }[];
 	/**
 	 * Stream position of the last PTY resize. A resize is a sync boundary:
 	 * bytes before and after it were laid out for different widths, so a
@@ -1755,23 +1768,78 @@ function deliverOutput(session: TerminalSession, bytes: Uint8Array) {
  * frame that only the program itself can faithfully redraw (the v1
  * terminal-host's proven recipe; never synthesize screen content the tracker
  * may not have — #6290).
+ *
+ * Most programs read the size when they get around to the signal and ignore it
+ * when it is the one they last drew at. One too busy to look during the shrink
+ * therefore redraws nothing. One that does look prints at both sizes, so a
+ * program that was silent at either is nudged again.
  */
-function nudgeRepaint(session: TerminalSession) {
+function nudgeRepaint(
+	session: TerminalSession,
+	retries: number[] = REPAINT_NUDGE_RETRY_MS,
+) {
 	if (!isCurrentLiveSession(session)) return;
+	// The one in flight has yet to restore the size, which redraws everything.
+	if (session.repaintNudge?.isShrunk) return;
+	cancelRepaintNudge(session);
 	const { cols, rows } = session;
 	const intermediate = repaintNudgeIntermediateSize(
 		cols,
 		rows,
 		MIN_TERMINAL_ROWS,
 	);
-	const generation = session.resizeGeneration;
+	const seqAtShrink = session.outputSeq;
 	session.pty.resize(intermediate.cols, intermediate.rows);
-	setTimeout(() => {
-		// A real client resize landed mid-nudge; it owns the dims now.
+	const restore = () => {
+		session.repaintNudge = null;
 		if (!isCurrentLiveSession(session)) return;
-		if (session.resizeGeneration !== generation) return;
 		session.pty.resize(cols, rows);
-	}, REPAINT_NUDGE_RESTORE_MS);
+		const [delay, ...later] = retries;
+		if (delay === undefined) return;
+		const seqAtRestore = session.outputSeq;
+		const retryIfSilent = () => {
+			session.repaintNudge = null;
+			const hasRedrawn =
+				seqAtRestore > seqAtShrink && session.outputSeq > seqAtRestore;
+			if (!hasRedrawn) nudgeRepaint(session, later);
+		};
+		session.repaintNudge = {
+			timer: setTimeout(retryIfSilent, delay),
+			isShrunk: false,
+		};
+	};
+	session.repaintNudge = {
+		timer: setTimeout(restore, REPAINT_NUDGE_RESTORE_MS),
+		isShrunk: true,
+	};
+}
+
+/** A real resize owns the size from here. */
+function cancelRepaintNudge(session: TerminalSession) {
+	if (session.repaintNudge === null) return;
+	clearTimeout(session.repaintNudge.timer);
+	session.repaintNudge = null;
+}
+
+/**
+ * Record a size change. Returns whether it puts the PTY back at a size it only
+ * just left, which the program may not notice: it gets signals for both
+ * changes, and by the time it reads the size nothing is different.
+ */
+function noteSizeChange(
+	session: TerminalSession,
+	next: { cols: number; rows: number },
+): boolean {
+	const now = Date.now();
+	if (now - session.lastResizeAt > RESIZE_RETURN_MS) {
+		session.sizesLeft = [];
+	}
+	session.lastResizeAt = now;
+	const isSame = (size: { cols: number; rows: number }) =>
+		size.cols === next.cols && size.rows === next.rows;
+	const isReturning = session.sizesLeft.some(isSame);
+	session.sizesLeft.push({ cols: session.cols, rows: session.rows });
+	return isReturning;
 }
 
 /** False once the session exited or was disposed/replaced in the map —
@@ -1829,7 +1897,10 @@ function applyEffectiveDims(
 	if (!next) return false;
 	const changed = next.cols !== session.cols || next.rows !== session.rows;
 	if (!changed && !options.force) return false;
+	let isReturning = false;
 	if (changed) {
+		cancelRepaintNudge(session);
+		isReturning = noteSizeChange(session, next);
 		session.lastResizeSeq = session.outputSeq;
 		// Whatever follows is laid out for the new size; hidden clients still
 		// in step stop being so here.
@@ -1839,12 +1910,16 @@ function applyEffectiveDims(
 			}
 		}
 	}
-	session.resizeGeneration += 1;
-	session.pty.resize(next.cols, next.rows);
+	// A shrunk PTY is about to get this same size back. Setting it now could hide
+	// the nudge from the program.
+	if (!session.repaintNudge?.isShrunk) {
+		session.pty.resize(next.cols, next.rows);
+	}
 	session.modeTracker.resize(next.cols, next.rows);
 	session.cols = next.cols;
 	session.rows = next.rows;
 	if (changed) broadcastMessage(session, ptySizeMessage(session));
+	if (isReturning) nudgeRepaint(session);
 	return changed;
 }
 
@@ -3594,7 +3669,9 @@ async function createTerminalSessionUnlocked({
 		retainedBytes: 0,
 		retainedStartSeq: 0,
 		pendingRepaintNudge: null,
-		resizeGeneration: 0,
+		repaintNudge: null,
+		lastResizeAt: 0,
+		sizesLeft: [],
 		lastResizeSeq: -1,
 		focusedSockets: new Set(),
 		clientDims: new Map(),
