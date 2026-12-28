@@ -8,9 +8,18 @@
 		"email": "support@paradev.com",
 		"url": "https://paradev.com"
 	},
-	"homepage": "https://docs.paradev.com/mcp-server",
+	"homepage": "https://paradev.com",
 	"repository": "https://github.com/ParadevAI/Paradev",
 	"license": "MIT",
+	"keywords": [
+		"paradev",
+		"coding-agents",
+		"workspaces",
+		"tasks",
+		"pull-requests",
+		"standups",
+		"handoffs"
+	],
 	"icon": "./.claude-plugin/icon.png",
 	"documentationUrl": "https://docs.paradev.com/mcp-server",
 	"supportUrl": "https://paradev.com/contact",
