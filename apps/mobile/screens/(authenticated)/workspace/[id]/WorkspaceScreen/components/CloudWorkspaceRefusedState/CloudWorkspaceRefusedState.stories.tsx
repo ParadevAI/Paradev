@@ -27,10 +27,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A storefront that may not link to billing: nothing to do but wait or retry. */
+/** A build that may not link to billing: nothing to do but wait or retry. */
 export const UsageLimit: Story = {};
 
-/** A storefront that may link to billing. */
+/** A build that may link to billing. */
 export const UsageLimitWithManagePlan: Story = {
 	args: { onManagePlan: action("manage plan") },
 };
