@@ -496,6 +496,16 @@
 			"category": "productivity",
 			"source": "./plugins/attio",
 			"version": "1.0.0"
+		},
+		{
+			"name": "apollo",
+			"description": "Do everyday sales work in Apollo: find and enrich leads, manage contacts, accounts, lists and tasks, create deals, log calls, enroll contacts in sequences, and read analytics.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/apollo",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

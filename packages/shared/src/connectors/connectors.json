@@ -2261,6 +2261,84 @@
 				}
 			]
 		},
+		"apollo_mcp": {
+			"displayName": "Apollo",
+			"icon": "apollo",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.apollo.io/mcp",
+					"scopes": [
+						"read_user_profile",
+						"mcp_scope",
+						"offline_access",
+						"mixed_people_api_search",
+						"mixed_companies_search",
+						"organizations_search",
+						"people_match",
+						"people_bulk_match",
+						"organizations_enrich",
+						"organizations_bulk_enrich",
+						"webhook_result_read",
+						"contacts_search",
+						"contact_read",
+						"contact_write",
+						"contact_update",
+						"contact_stages_list",
+						"accounts_search",
+						"account_write",
+						"account_update",
+						"account_stages_list",
+						"tags_list",
+						"lists_create",
+						"lists_update",
+						"lists_add_entities",
+						"lists_remove_entities",
+						"opportunities_list",
+						"opportunity_read",
+						"opportunity_write",
+						"tasks_list",
+						"tasks_create",
+						"phone_call_search",
+						"phone_call_write",
+						"phone_call_update",
+						"emailer_campaigns_search",
+						"emailer_campaign_read",
+						"emailer_campaigns_activity_feed",
+						"emailer_schedules_list",
+						"emailer_campaigns_add_contact_ids",
+						"emailer_campaigns_remove_or_stop_contact_ids",
+						"email_accounts_list",
+						"report_sync",
+						"custom_fields_list",
+						"users_list",
+						"credit_usage_stats_read"
+					],
+					"identity": {
+						"mcp": "https://mcp.apollo.io/mcp",
+						"tool": "apollo_users_api_profile",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

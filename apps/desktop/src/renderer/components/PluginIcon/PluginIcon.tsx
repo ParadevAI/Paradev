@@ -47,6 +47,7 @@ import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
+import { ApolloIcon } from "./components/ApolloIcon";
 import { AttioIcon } from "./components/AttioIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
 import { Context7Icon } from "./components/Context7Icon";
@@ -100,6 +101,7 @@ const IMAGE_ICONS: Record<string, string> = {
 
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
+	apollo: { icon: ApolloIcon },
 	attio: { icon: AttioIcon },
 	autumn: { icon: AutumnIcon },
 	betterstack: { icon: SiBetterstack },
