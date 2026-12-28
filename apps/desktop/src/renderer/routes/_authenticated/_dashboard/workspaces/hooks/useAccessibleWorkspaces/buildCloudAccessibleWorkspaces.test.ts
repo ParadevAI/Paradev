@@ -135,7 +135,7 @@ describe("buildCloudAccessibleWorkspaces", () => {
 		expect(working?.agentStatus).toBe("working");
 	});
 
-	test("sandbox state rides on the row; an archived box is a tombstone", () => {
+	test("sandbox state rides on the row; an archived box is a restorable archive", () => {
 		const [provisioning] = build({
 			cloudWorkspaces: [workspace({ status: "provisioning" })],
 		});
@@ -151,7 +151,7 @@ describe("buildCloudAccessibleWorkspaces", () => {
 		});
 		expect(archived?.sandboxStatus).toBeNull();
 		expect(archived?.archivedAt).toBe(deletedAt.getTime());
-		expect(archived?.archiveReason).toBe("merged");
+		expect(archived?.archiveReason).toBe("user");
 	});
 
 	test("a teammate's row is in the sidebar only once opted in", () => {

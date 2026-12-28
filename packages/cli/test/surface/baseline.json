@@ -367,6 +367,12 @@
 					"enum": ["small", "medium", "large", "xlarge", "2xlarge"]
 				},
 				{
+					"name": "model",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "name",
 					"aliases": [],
 					"type": "string",
@@ -594,6 +600,12 @@
 					"required": false
 				},
 				{
+					"name": "clear-model",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "clear-tags",
 					"aliases": [],
 					"type": "boolean",
@@ -653,6 +665,12 @@
 					"type": "string",
 					"required": false,
 					"enum": ["small", "medium", "large", "xlarge", "2xlarge"]
+				},
+				{
+					"name": "model",
+					"aliases": [],
+					"type": "string",
+					"required": false
 				},
 				{
 					"name": "name",
@@ -4755,6 +4773,12 @@
 		"workspaces delete": {
 			"runnable": true,
 			"options": [
+				{
+					"name": "delete-branch",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
 				{
 					"name": "host",
 					"aliases": [],

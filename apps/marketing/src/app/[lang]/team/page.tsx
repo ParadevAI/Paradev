@@ -4,7 +4,7 @@ import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	localeUrl,
 	localizedAlternates,
@@ -17,6 +17,7 @@ import { CompanyFacts } from "../components/CompanyFacts";
 import { Investors } from "../components/Investors";
 import { PhotoFan } from "../components/PhotoFan";
 import { StoryPhoto } from "../components/StoryPhoto";
+import { CustomerVideo } from "./components/CustomerVideo";
 import { FounderRow } from "./components/FounderRow";
 import { ProofLinks } from "./components/ProofLinks";
 import { Timeline } from "./components/Timeline";
@@ -137,6 +138,8 @@ export default async function TeamPage() {
 					</div>
 				</section>
 
+				<CustomerVideo />
+
 				<section className="mb-24 md:mb-32">
 					<h2 className="text-2xl md:text-3xl font-normal text-foreground mb-3">
 						<Trans>What we've shipped</Trans>
@@ -204,13 +207,13 @@ export default async function TeamPage() {
 					</p>
 					<ProofLinks />
 					<div className="mt-14">
-						<Link
+						<LocaleLink
 							href="/careers"
 							className="inline-flex items-center gap-2 text-foreground hover:text-foreground/80 transition-colors group"
 						>
 							<Trans>We're hiring in San Francisco</Trans>
 							<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-						</Link>
+						</LocaleLink>
 					</div>
 				</section>
 			</div>

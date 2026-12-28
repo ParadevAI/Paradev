@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { getAbout } from "@/lib/about";
 import { getAllPeople } from "@/lib/people";
 import { getTeamBioText } from "../../../utils/teamBio";
@@ -23,7 +23,7 @@ export function TeamStrip({ className = "" }: { className?: string }) {
 					const bio = person.longBio ?? person.bio;
 					return (
 						<li key={person.id}>
-							<Link href={`/team/${person.id}`} className="group block">
+							<LocaleLink href={`/team/${person.id}`} className="group block">
 								<div className="relative aspect-square overflow-hidden rounded-lg bg-muted grayscale transition-all duration-300 group-hover:grayscale-0">
 									{person.avatar && (
 										<Image
@@ -46,18 +46,18 @@ export function TeamStrip({ className = "" }: { className?: string }) {
 										{getTeamBioText(bio)}
 									</p>
 								)}
-							</Link>
+							</LocaleLink>
 						</li>
 					);
 				})}
 			</ul>
-			<Link
+			<LocaleLink
 				href="/team"
 				className="group mt-8 inline-flex items-center gap-2 text-foreground transition-colors hover:text-foreground/80"
 			>
 				<Trans>Meet the team</Trans>
 				<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-			</Link>
+			</LocaleLink>
 		</section>
 	);
 }

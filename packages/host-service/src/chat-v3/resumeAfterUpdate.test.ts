@@ -84,7 +84,13 @@ describe("resuming chats after an update", () => {
 				fast: "on",
 				cwd: "/worktrees/workspace-1",
 				prompts: [
-					[{ type: "text", text: CONTINUE_AFTER_UPDATE_PROMPT }],
+					[
+						{
+							type: "text",
+							text: CONTINUE_AFTER_UPDATE_PROMPT,
+							continuation: "after_update",
+						},
+					],
 					[{ type: "text", text: "queued" }],
 				],
 				pausedPrompts: [],

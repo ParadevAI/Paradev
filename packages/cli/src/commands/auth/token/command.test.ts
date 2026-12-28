@@ -31,6 +31,8 @@ describe("auth token", () => {
 	});
 
 	test("fails when signed out instead of printing an empty token", async () => {
-		await expect(invoke("")).rejects.toThrow("Not signed in");
+		await expect(invoke("")).rejects.toThrow(
+			"Not signed in. Run `paradev auth login`.",
+		);
 	});
 });

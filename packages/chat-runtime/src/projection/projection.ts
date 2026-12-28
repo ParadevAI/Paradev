@@ -96,9 +96,13 @@ export function markSessionClosed(
 		.run();
 }
 
-export function markSessionOpen(db: ChatDb, sessionId: string): void {
+export function markSessionOpen(
+	db: ChatDb,
+	sessionId: string,
+	launchTerminalId?: string,
+): void {
 	db.update(chatSessionsLocal)
-		.set({ closedAt: null, closedByUser: false })
+		.set({ closedAt: null, closedByUser: false, launchTerminalId })
 		.where(eq(chatSessionsLocal.sessionId, sessionId))
 		.run();
 }

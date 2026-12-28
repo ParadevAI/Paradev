@@ -44,23 +44,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Idle: Story = {};
 
-export const CopiedMarkdown: Story = {
+export const MarkdownFallback: Story = {
 	play: async ({ canvasElement }) => {
+		spyOn(navigator.clipboard, "write").mockRejectedValue(
+			new Error("Rich copy unavailable"),
+		);
 		const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
 			undefined,
 		);
 		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		);
+		await userEvent.click(canvas.getByRole("button", { name: "Copy table" }));
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Copied" })).toBeVisible(),
 		);
 		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toBeVisible();
 		await expect(writeText).toHaveBeenCalledWith(
 			expect.stringContaining("| apps/desktop |"),
+		);
+	},
+};
+
+export const FormatMenu: Story = {
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Choose copy format" }),
+		);
+		await waitFor(() =>
+			expect(
+				within(document.body).getByRole("menuitem", { name: "Copy as CSV" }),
+			).toBeVisible(),
 		);
 	},
 };
@@ -71,7 +85,12 @@ export const CsvQuotesCells: Story = {
 			undefined,
 		);
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Copy as CSV" }),
+			within(canvasElement).getByRole("button", { name: "Choose copy format" }),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Copy as CSV",
+			}),
 		);
 		await expect(writeText).toHaveBeenCalledWith(
 			expect.stringContaining('"2 failed, with ""quotes"""'),
@@ -81,12 +100,13 @@ export const CsvQuotesCells: Story = {
 
 export const CopyFailed: Story = {
 	play: async ({ canvasElement }) => {
+		spyOn(navigator.clipboard, "write").mockRejectedValue(new Error("Denied"));
 		spyOn(navigator.clipboard, "writeText").mockRejectedValue(
 			new DOMException("Write permission denied.", "NotAllowedError"),
 		);
 		spyOn(console, "error").mockImplementation(() => {});
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Copy as CSV" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Copy table" }));
 		await expect(
 			await canvas.findByRole("button", { name: "Copy failed" }),
 		).toBeVisible();
@@ -94,3 +114,22 @@ export const CopyFailed: Story = {
 };
 
 export const EmptyTable: Story = { args: { rows: [] } };
+
+export const RichTable: Story = {
+	args: { rows: [["<input>", "ready & waiting"]] },
+	play: async ({ canvasElement }) => {
+		const write = spyOn(navigator.clipboard, "write").mockResolvedValue(
+			undefined,
+		);
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Copy table" }),
+		);
+		await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+		const item = write.mock.calls[0]?.[0][0];
+		if (!item) throw new Error("Missing table clipboard item");
+		const html = await (await item.getType("text/html")).text();
+		const markdown = await (await item.getType("text/plain")).text();
+		await expect(html).toContain("<td>&lt;input&gt;</td>");
+		await expect(markdown).toContain("| <input> | ready & waiting |");
+	},
+};

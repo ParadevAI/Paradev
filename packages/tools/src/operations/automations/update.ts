@@ -4,7 +4,7 @@ import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
 import { z } from "zod";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
-import { automationIdInput } from "./shared-inputs";
+import { automationIdInput, automationModelInput } from "./shared-inputs";
 import { assertTriggersConnected } from "./trigger-connections";
 import { triggersInput } from "./triggers-input";
 
@@ -31,6 +31,7 @@ export const automationsUpdate = defineOperation({
 			.describe(
 				"Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or presetId. A cloud automation runs 'claude' or 'codex'.",
 			),
+		model: automationModelInput,
 		targetHostId: z
 			.string()
 			.min(1)
@@ -62,7 +63,7 @@ export const automationsUpdate = defineOperation({
 			.boolean()
 			.optional()
 			.describe(
-				"Resume (true) or pause (false) the automation before the other changes apply.",
+				"Resume (true) or pause (false) after the other changes are saved. To pause before editing, pause in a separate call first.",
 			),
 		rrule: z.string().min(1).max(500).optional(),
 		dtstart: z

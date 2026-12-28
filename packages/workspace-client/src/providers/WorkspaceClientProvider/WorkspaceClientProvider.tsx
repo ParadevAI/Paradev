@@ -52,7 +52,7 @@ interface WorkspaceClients {
 }
 
 const workspaceClientsCache = new Map<string, WorkspaceClients>();
-const WorkspaceClientContext =
+export const WorkspaceClientContext =
 	createContext<WorkspaceClientContextValue | null>(null);
 
 function getWorkspaceClients(

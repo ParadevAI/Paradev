@@ -76,9 +76,10 @@ export function ConnectorSection({
 					connector.displayName,
 				);
 				return (
-					<div
+					<fieldset
 						key={connection.id}
-						className="flex w-full min-w-0 items-center gap-2 px-3 py-2"
+						aria-label={title}
+						className="flex w-full min-w-0 flex-wrap items-center gap-2 px-3 py-2"
 					>
 						{connection.needsReauth ? (
 							<Badge
@@ -93,39 +94,43 @@ export function ConnectorSection({
 								<Trans>Connected</Trans>
 							</Badge>
 						)}
-						<span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+						<span className="min-w-0 flex-1 basis-24 truncate text-sm text-muted-foreground">
 							{subtitle ? `${title} · ${subtitle}` : title}
 						</span>
-						{connection.needsReauth && oauthMethod && (
+						<div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+							{connection.needsReauth && oauthMethod && (
+								<Button
+									variant="ghost"
+									size="sm"
+									className="shrink-0"
+									onClick={() => openOAuth(oauthMethod.type, plugin)}
+								>
+									<Trans>Reconnect</Trans>
+								</Button>
+							)}
 							<Button
 								variant="ghost"
-								size="sm"
-								className="shrink-0"
-								onClick={() => openOAuth(oauthMethod.type, plugin)}
+								size="icon"
+								className="size-7 shrink-0"
+								aria-label={t({ message: `Rename ${title}` })}
+								onClick={() => setRenaming(connection.id)}
 							>
-								<Trans>Reconnect</Trans>
+								<LuPencil className="size-3.5" />
 							</Button>
-						)}
-						<Button
-							variant="ghost"
-							size="icon"
-							className="size-7 shrink-0"
-							aria-label={t({ message: `Rename ${title}` })}
-							onClick={() => setRenaming(connection.id)}
-						>
-							<LuPencil className="size-3.5" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon"
-							className="size-7 shrink-0"
-							disabled={disconnect.isPending}
-							aria-label={t({ message: `Disconnect ${title}` })}
-							onClick={() => disconnect.mutate({ connectionId: connection.id })}
-						>
-							<LuUnplug className="size-3.5" />
-						</Button>
-					</div>
+							<Button
+								variant="ghost"
+								size="icon"
+								className="size-7 shrink-0"
+								disabled={disconnect.isPending}
+								aria-label={t({ message: `Disconnect ${title}` })}
+								onClick={() =>
+									disconnect.mutate({ connectionId: connection.id })
+								}
+							>
+								<LuUnplug className="size-3.5" />
+							</Button>
+						</div>
+					</fieldset>
 				);
 			})}
 

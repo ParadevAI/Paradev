@@ -90,6 +90,7 @@ function AutomationRunsPage() {
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		isFetchNextPageError,
 	} = cloudTrpc.automation.listOrgRuns.useInfiniteQuery(
 		{ limit: PAGE_SIZE, scope, status },
 		{
@@ -103,14 +104,14 @@ function AutomationRunsPage() {
 	// them. Clearing it on the automations list would spend the signal before
 	// the user saw what it pointed at.
 	const { markMyFailuresSeen } = useFailedAutomations();
-	useEffect(() => {
-		if (isSuccess) markMyFailuresSeen();
-	}, [isSuccess, markMyFailuresSeen]);
-
 	const runs = useMemo(
 		() => data?.pages.flatMap((page) => page.runs) ?? [],
 		[data],
 	);
+	useEffect(() => {
+		if (isSuccess) markMyFailuresSeen(runs);
+	}, [isSuccess, markMyFailuresSeen, runs]);
+
 	const runsById = useMemo(
 		() => new Map(runs.map((run) => [run.id, run])),
 		[runs],
@@ -392,7 +393,12 @@ function AutomationRunsPage() {
 						)}
 
 						{hasNextPage && (
-							<div className="mt-4 flex justify-center">
+							<div className="mt-4 flex items-center justify-center gap-2">
+								{isFetchNextPageError && (
+									<p className="text-sm text-muted-foreground">
+										<Trans>Couldn't load runs</Trans>
+									</p>
+								)}
 								<Button
 									type="button"
 									variant="outline"
@@ -404,6 +410,8 @@ function AutomationRunsPage() {
 								>
 									{isFetchingNextPage ? (
 										<Trans>Loading…</Trans>
+									) : isFetchNextPageError ? (
+										<Trans>Try again</Trans>
 									) : (
 										<Trans>Load more</Trans>
 									)}

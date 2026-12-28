@@ -17,9 +17,9 @@ function usage(): void {
 
 Commands:
   desktop [version] [commit] [--publish] [--merge] [--daemon] [--republish]
-      New version; desktop + host-service + cli move together, publishes desktop.
-  cli [suffix] [--daemon] [--no-tag]
-      Interim prerelease (<desktop>-N) for cli + host-service.
+      Draft a desktop release with matching host-service and CLI versions.
+  cli [version] [--daemon] [--no-tag]
+      Patch the CLI and host-service on the current desktop minor line.
   mobile [--platform ios|android] [--ref <commit>] [--yes]
       Builds iOS and Android on EAS; iOS to TestFlight, Android to Play production.
   mobile review --whats-new <text> [--build <number>] [--dry-run]
@@ -60,7 +60,7 @@ switch (sub) {
 			"  1) Desktop     — new version; desktop + host-service + cli move together",
 		);
 		console.log(
-			"  2) CLI hotfix  — interim prerelease (<desktop>-N) for cli + host-service",
+			"  2) CLI hotfix  — patch the CLI and host-service on the desktop minor line",
 		);
 		const choice = prompt("Enter choice [1-2]:");
 		if (choice === "1") await runDesktop([]);

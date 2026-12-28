@@ -5,6 +5,7 @@ import type {
 	TurnUndoResult,
 } from "@superset/chat-runtime";
 import { type ReactNode, useState } from "react";
+import { offlineHost } from "renderer/lib/storybook/storyOfflineHost";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatPaneActionsProvider,
@@ -18,7 +19,6 @@ import {
 	paneDecorator,
 	WIDE_PANE,
 } from "../../../ToolCallRow/storyChecks";
-import { offlineHost } from "./storyOfflineHost";
 import { TurnChangesCard } from "./TurnChangesCard";
 
 const FILES: TurnFileChange[] = [

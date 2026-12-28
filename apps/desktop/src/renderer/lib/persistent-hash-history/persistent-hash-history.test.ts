@@ -428,3 +428,24 @@ describe("createPersistentHashHistory", () => {
 		});
 	});
 });
+
+it("consults the current navigation blocker for history traversal", async () => {
+	const history = createPersistentHashHistory();
+	history.push("/automations/digest");
+	history.push("/tasks");
+	history.back();
+	const blocked = mock(() => true);
+	const unblock = history.block({
+		blockerFn: blocked,
+		enableBeforeUnload: true,
+	});
+	history.back();
+	history.forward();
+	history.go(-1);
+	await Promise.resolve();
+	expect(blocked).toHaveBeenCalledTimes(3);
+	expect(history.location.pathname).toBe("/automations/digest");
+	unblock();
+	history.forward();
+	expect(history.location.pathname).toBe("/tasks");
+});

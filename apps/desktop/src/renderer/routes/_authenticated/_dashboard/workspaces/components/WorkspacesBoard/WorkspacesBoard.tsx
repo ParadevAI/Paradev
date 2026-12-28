@@ -7,6 +7,7 @@ import {
 	deriveBoardColumn,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { compareWorkspacesBy } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
+import { WorkspacesEmptyState } from "../WorkspacesEmptyState";
 import { WorkspacesBoardColumn } from "./components/WorkspacesBoardColumn";
 import { getVisibleBoardColumns } from "./utils/getVisibleBoardColumns";
 
@@ -16,7 +17,6 @@ interface WorkspacesBoardProps {
 }
 
 export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
-	const showArchived = useWorkspacesFilterStore((state) => state.showArchived);
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 
 	const byColumn = useMemo(() => {
@@ -24,7 +24,7 @@ export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 			BOARD_COLUMN_ORDER.map((column) => [column, []]),
 		);
 		for (const workspace of workspaces) {
-			if (workspace.archivedAt != null && !showArchived) continue;
+			if (workspace.archivedAt != null) continue;
 			map.get(deriveBoardColumn(workspace))?.push(workspace);
 		}
 		const compare = compareWorkspacesBy(orderBy);
@@ -32,16 +32,11 @@ export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 			column.sort(compare);
 		}
 		return map;
-	}, [workspaces, showArchived, orderBy]);
+	}, [workspaces, orderBy]);
 
-	const isEmpty = workspaces.length === 0;
-	if (isEmpty && !isReady) {
-		// Cache-first rule: only a settled source may claim emptiness.
-		return null;
-	}
+	if (workspaces.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
 	const visibleColumns = getVisibleBoardColumns(
-		showArchived,
 		(column) => byColumn.get(column)?.length ?? 0,
 	);
 

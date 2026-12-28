@@ -18,6 +18,8 @@ interface MessageDetailsPanelProps {
 	state: ChatState;
 	message: Message;
 	load: SyncApi["messageDetails"];
+	/** The Dev owner's debug view: what the Dev did in the turn. */
+	showsWork: boolean;
 	onClose: () => void;
 }
 
@@ -32,13 +34,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * A message's details beside the thread: who sent it and when, and for a
- * Dev's message the turn that wrote it, with its thinking and every tool
- * call. Fetched when opened.
+ * Dev's message the turn that wrote it. Its owner with the debug view also
+ * sees the turn's thinking and every tool call. Fetched when opened.
  */
 export function MessageDetailsPanel({
 	state,
 	message,
 	load,
+	showsWork,
 	onClose,
 }: MessageDetailsPanelProps) {
 	const { t } = useLingui();
@@ -119,7 +122,7 @@ export function MessageDetailsPanel({
 					)}
 				</dl>
 
-				{message.turnId && (
+				{message.turnId && showsWork && (
 					<section className="pt-6 text-sm">
 						<h3 className="mb-2 font-medium text-muted-foreground text-xs">
 							<Trans>What {name} did</Trans>

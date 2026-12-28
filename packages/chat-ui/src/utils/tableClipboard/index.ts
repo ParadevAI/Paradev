@@ -1,2 +1,6 @@
 export type { TableCopyFormat } from "./tableClipboard";
-export { serializeTable, tableClipboardText } from "./tableClipboard";
+export {
+	copyTable,
+	serializeTable,
+	tableClipboardText,
+} from "./tableClipboard";

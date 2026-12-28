@@ -33,7 +33,7 @@ export function signChatsRealtimeTicket(
 	secret: string,
 	grant: ChatsRealtimeGrant,
 ): Promise<string> {
-	return signClaims(secret, { kind: KIND, ...grant });
+	return signClaims(secret, { kind: KIND, ...grant, issuedAtMs: Date.now() });
 }
 
 export async function verifyChatsRealtimeTicket(

@@ -1,5 +1,6 @@
 import {
 	isGithubAuthError,
+	isGithubHttpError,
 	isGithubMissingAuthError,
 	isGithubRateLimitError,
 	parseRateLimitReset,
@@ -49,6 +50,7 @@ export interface GitHubAvailabilityStatus {
 	until: number;
 	/** What the failing call reported, for the UI to show on hover. */
 	detail: string;
+	unreachableAttempts?: number;
 }
 
 /**
@@ -76,8 +78,18 @@ const UNREACHABLE_CODES = new Set([
 // wrapped by gh itself ("error connecting to <host> / check your internet
 // connection", verified on gh 2.98); the rest are Go's net package phrasings
 // that surface for refused, reset, and timed-out connections.
-const UNREACHABLE_STDERR =
-	/error connecting to|check your internet connection|no such host|dial tcp|i\/o timeout|connect timeout|tls handshake timeout|network is unreachable|connection refused|connection reset|getaddrinfo/i;
+const UNREACHABLE_STDERR = [
+	["dns", /no such host|getaddrinfo/i],
+	["tls_timeout", /tls handshake timeout/i],
+	["timeout", /i\/o timeout|connect timeout/i],
+	["refused", /connection refused/i],
+	["reset", /connection reset/i],
+	["network_unreachable", /network is unreachable/i],
+	[
+		"connection",
+		/error connecting to|check your internet connection|dial tcp/i,
+	],
+] as const;
 
 const MAX_CAUSE_DEPTH = 8;
 
@@ -95,22 +107,29 @@ function textOf(value: unknown): string {
 		.join("\n");
 }
 
-export function isGitHubUnreachableError(error: unknown): boolean {
+function transportFailureKind(error: unknown): string | null {
 	let current: unknown = error;
 	for (let depth = 0; depth < MAX_CAUSE_DEPTH && current; depth++) {
 		const code = codeOf(current);
-		if (code && UNREACHABLE_CODES.has(code)) return true;
+		if (code && UNREACHABLE_CODES.has(code)) return code;
 		// execFile's timeout: the child was killed before it produced a result.
 		// For `gh` that is a hung network call; a fast failure exits on its own.
 		const { killed, signal } = current as {
 			killed?: unknown;
 			signal?: unknown;
 		};
-		if (killed === true && typeof signal === "string") return true;
-		if (UNREACHABLE_STDERR.test(textOf(current))) return true;
+		if (killed === true && typeof signal === "string") return "gh_timeout";
+		const text = textOf(current);
+		for (const [kind, pattern] of UNREACHABLE_STDERR) {
+			if (pattern.test(text)) return kind;
+		}
 		current = (current as { cause?: unknown }).cause;
 	}
-	return false;
+	return null;
+}
+
+export function isGitHubUnreachableError(error: unknown): boolean {
+	return transportFailureKind(error) !== null;
 }
 
 const MAX_DETAIL_LENGTH = 200;
@@ -190,13 +209,33 @@ export function classifyGitHubHold(error: unknown): GitHubHoldReason | null {
 	return null;
 }
 
+export interface GitHubConnectivityEvent {
+	event: "github_unreachable" | "github_recovered";
+	failureKind: string;
+	attempts: number;
+	elapsedMs: number;
+	holdMs: number;
+}
+
 export class GitHubAvailabilityGate {
+	private outage: {
+		since: number;
+		attempts: number;
+		failureKind: string;
+	} | null = null;
+	private readonly onConnectivity?: (event: GitHubConnectivityEvent) => void;
 	private streak = 0;
 	private hold: GitHubAvailabilityStatus | null = null;
 	private readonly now: () => number;
 
-	constructor(options: { now?: () => number } = {}) {
+	constructor(
+		options: {
+			now?: () => number;
+			onConnectivity?: (event: GitHubConnectivityEvent) => void;
+		} = {},
+	) {
 		this.now = options.now ?? Date.now;
+		this.onConnectivity = options.onConnectivity;
 	}
 
 	/** Milliseconds until the gate reopens; 0 when calls may proceed. */
@@ -217,6 +256,17 @@ export class GitHubAvailabilityGate {
 		}
 	}
 
+	checkForRecovery(error: unknown): void {
+		if (
+			this.outage &&
+			(isGithubHttpError(error) ||
+				isGithubAuthError(error) ||
+				isGithubRateLimitError(error))
+		) {
+			this.recordRecovery();
+		}
+	}
+
 	/**
 	 * Records a failed call. Returns null when the error means GitHub answered
 	 * and the gate should stay out of it. Otherwise it returns the hold in
@@ -230,6 +280,7 @@ export class GitHubAvailabilityGate {
 		error: unknown,
 	): { reason: GitHubHoldReason; holdMs: number; opened: boolean } | null {
 		const reason = classifyGitHubHold(error);
+		if (reason !== "unreachable") this.checkForRecovery(error);
 		if (!reason) return null;
 		const now = this.now();
 		if (this.hold && this.hold.until > now) {
@@ -253,7 +304,17 @@ export class GitHubAvailabilityGate {
 			this.streak += 1;
 			holdMs = Math.min(BASE_BLOCK_MS * 2 ** (this.streak - 1), MAX_BLOCK_MS);
 		}
+		if (reason === "unreachable") {
+			this.outage = {
+				since: this.outage?.since ?? now,
+				attempts: (this.outage?.attempts ?? 0) + 1,
+				failureKind: transportFailureKind(error) ?? "unknown",
+			};
+			this.reportConnectivity("github_unreachable", now, holdMs);
+		}
 		this.hold = {
+			...(reason === "unreachable" &&
+				this.outage && { unreachableAttempts: this.outage.attempts }),
 			reason,
 			since: now,
 			until: now + holdMs,
@@ -262,7 +323,28 @@ export class GitHubAvailabilityGate {
 		return { reason, holdMs, opened: true };
 	}
 
+	private reportConnectivity(
+		event: GitHubConnectivityEvent["event"],
+		now: number,
+		holdMs: number,
+	): void {
+		if (!this.outage) return;
+		this.onConnectivity?.({
+			event,
+			failureKind: this.outage.failureKind,
+			attempts: this.outage.attempts,
+			elapsedMs: Math.max(0, now - this.outage.since),
+			holdMs,
+		});
+	}
+
+	private recordRecovery(): void {
+		this.reportConnectivity("github_recovered", this.now(), 0);
+		this.outage = null;
+	}
+
 	recordSuccess(): void {
+		if (this.outage) this.recordRecovery();
 		this.streak = 0;
 		this.hold = null;
 	}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import Image from "next/image";
 import { useState } from "react";
 import { TESTIMONIALS, type Testimonial } from "./constants";
@@ -35,6 +35,7 @@ function Avatar({ src, name }: { src?: string; name: string }) {
 }
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+	const { i18n } = useLingui();
 	const [showOriginal, setShowOriginal] = useState(false);
 	const hasTranslation = !!testimonial.originalContent;
 
@@ -54,7 +55,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 						</span>
 					</div>
 					<span className="text-muted-foreground text-sm">
-						{testimonial.role ?? testimonial.handle}
+						{testimonial.role ? i18n._(testimonial.role) : testimonial.handle}
 					</span>
 				</div>
 			</div>

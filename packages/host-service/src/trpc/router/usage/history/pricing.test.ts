@@ -212,6 +212,31 @@ describe("matchModelRate", () => {
 		).toBeCloseTo(37.2);
 	});
 
+	test("prices Opus 5.6 at its own rate, not Opus 5's", () => {
+		const rate = matchModelRate("claude", "claude-opus-5-6");
+		expect(rate).toMatchObject({
+			inputPerM: 4,
+			outputPerM: 20,
+			cacheReadPerM: 0.2,
+			approximate: false,
+		});
+		expect(
+			matchModelRate("opencode", "anthropic/claude-opus-5-6"),
+		).toMatchObject(rate);
+	});
+
+	test.each([
+		"claude-sonnet-5-6",
+		"claude-sonnet-5-5",
+	])("prices %s with its reduced cache-read rate", (model) => {
+		expect(matchModelRate("claude", model)).toMatchObject({
+			inputPerM: 2,
+			outputPerM: 10,
+			cacheReadPerM: 0.1,
+			approximate: false,
+		});
+	});
+
 	test("uses Gemini Pro long-context tiers above 200k prompt tokens", () => {
 		expect(matchModelRate("agy", "gemini-3.1-pro", 200_000)).toMatchObject({
 			inputPerM: 2,

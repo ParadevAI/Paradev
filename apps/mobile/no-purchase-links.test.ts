@@ -92,7 +92,7 @@ describe("purchase links", () => {
 		).toEqual([]);
 	});
 
-	test("only the storefront gate imports or re-exports the checkout module", () => {
+	test("only the gate imports or re-exports the checkout module", () => {
 		expect(
 			matchingLines(
 				(line) => CHECKOUT_IMPORT.test(line),

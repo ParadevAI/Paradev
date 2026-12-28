@@ -119,15 +119,13 @@ function childrenOf(body: readonly HomeListItem[], options: MergeOptions) {
 
 function mergedHeader(
 	group: Group,
-	children: readonly Child[],
-	options: MergeOptions,
+	summary: Pick<ProjectHeader, "count" | "collapsed" | "attention">,
 ): ProjectHeader {
 	const headers = group.sections.flatMap((section) =>
 		section.header ? [section.header] : [],
 	);
 	const named = headers.find((header) => !header.cloud) ?? headers[0];
 	const creator = headers.find((header) => !header.offline && !header.cloud);
-	const collapsed = options.isCollapsed(ALL_PLACES_ID, group.key);
 	const isNone = group.key === "none";
 	return {
 		kind: "projectHeader",
@@ -135,16 +133,7 @@ function mergedHeader(
 		projectId: isNone ? NO_PROJECT_SECTION_ID : group.key,
 		name: named?.name ?? "",
 		iconUrl: named?.iconUrl ?? null,
-		count: children.reduce(
-			(sum, child) =>
-				sum +
-				(child.items[0]?.kind === "folderHeader" ? child.attentions.length : 1),
-			0,
-		),
-		collapsed,
-		attention: collapsed
-			? strongestAttention(children.flatMap((child) => child.attentions))
-			: null,
+		...summary,
 		offline: headers.length > 0 && headers.every((header) => header.offline),
 		cloud: !creator,
 		target: creator
@@ -181,12 +170,37 @@ export function mergeProjectSections(
 
 	const items: HomeListItem[] = [];
 	for (const group of groups) {
-		const children = group.sections
-			.flatMap((section) => childrenOf(section.body, options))
-			.sort((a, b) => b.time - a.time || a.name.localeCompare(b.name));
-		const header = mergedHeader(group, children, options);
-		items.push(header);
-		if (header.collapsed) continue;
+		const collapsed = options.isCollapsed(ALL_PLACES_ID, group.key);
+		const only = group.sections.length === 1 ? group.sections[0] : null;
+		if (only?.header && !collapsed) {
+			items.push(
+				mergedHeader(group, {
+					count: only.header.count,
+					collapsed,
+					attention: null,
+				}),
+			);
+			for (const item of only.body) items.push(item);
+			continue;
+		}
+
+		const children = group.sections.flatMap((section) =>
+			childrenOf(section.body, options),
+		);
+		items.push(
+			mergedHeader(group, {
+				count: children.reduce(
+					(sum, child) => sum + child.attentions.length,
+					0,
+				),
+				collapsed,
+				attention: collapsed
+					? strongestAttention(children.flatMap((child) => child.attentions))
+					: null,
+			}),
+		);
+		if (collapsed) continue;
+		children.sort((a, b) => b.time - a.time || a.name.localeCompare(b.name));
 		for (const child of children) items.push(...child.items);
 	}
 	return withGroupBars(items);
