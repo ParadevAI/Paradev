@@ -8,6 +8,7 @@ import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import {
+	appCallTime,
 	environmentBlocks,
 	useAppRecovery,
 	usePluginAccess,
@@ -84,13 +85,6 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 					? `plugin:${identity}`
 					: `${recovery.kind}:${identity}`;
 		if (blocked.has(key)) continue;
-		if (recovery.kind === "chatgpt") {
-			const appName = codexAppTool(server)?.app;
-			const workedAt = appName && successes?.get(appName);
-			if (workedAt && workedAt > (item.completedAtMs ?? item.startedAtMs))
-				continue;
-			if (dismissed.has(item.id)) continue;
-		}
 		if (isPolicy || needsOwner) {
 			if (isPolicy) blocked.add(key);
 			cards.set(
@@ -110,6 +104,12 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			(pendingApps && recovery.kind === "chatgpt")
 		)
 			continue;
+		if (recovery.kind === "chatgpt") {
+			const appName = codexAppTool(server)?.app;
+			const workedAt = appName && successes?.get(appName);
+			if (workedAt && workedAt > appCallTime(item)) continue;
+			if (dismissed.has(item.id)) continue;
+		}
 		cards.set(
 			key,
 			<PluginActionCard

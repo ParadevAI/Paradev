@@ -316,6 +316,31 @@ export const ReconnectedInLaterRun: Story = {
 	},
 };
 
+export const OwnerManagedAfterSuccess: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				value={[]}
+				access="owner"
+				items={storySnapshot([...recoveryCalls, laterSuccess]).items}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: run(recoveryCalls),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText("Ask the workspace owner to manage this connection."),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("link", { name: "Reconnect in ChatGPT" }),
+		).toBeNull();
+		await expect(canvas.queryByRole("button", { name: "Not now" })).toBeNull();
+	},
+};
+
 export const ExpandedRecovery: Story = {
 	args: { ...run(recoveryCalls), collapsed: false },
 	play: async ({ canvasElement }) => {

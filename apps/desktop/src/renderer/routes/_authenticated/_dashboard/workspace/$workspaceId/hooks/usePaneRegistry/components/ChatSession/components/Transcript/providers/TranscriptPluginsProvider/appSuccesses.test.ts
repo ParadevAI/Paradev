@@ -32,3 +32,16 @@ test("only a completed call counts toward the last success for its own app", () 
 		]),
 	);
 });
+
+test("a retry can start after the completion clock tick recorded by ACP", () => {
+	const { items } = storySnapshot([
+		{
+			...reconnectApp,
+			status: "completed",
+			rawOutput: undefined,
+			startedAtMs: 3,
+			completedAtMs: 1,
+		},
+	]);
+	expect(appSuccesses(items).get("stripe")).toBe(3);
+});
