@@ -49,6 +49,12 @@ Read the description and check the target and arguments before acting. The annot
 - `openWorldHint: true` means the tool can reach outside Paradev, for example by calling a
   connected service or running an agent on a user's machine.
 
+Also confirm any action whose description says it can stop work or delete data, even later
+or with `destructiveHint: false`. For example, `workspaces_archive` stops a cloud workspace
+and deletes its contents after seven days unless restored. On a host, archiving stops chats
+and terminals. Worktree cleanup keeps the branch and saves uncommitted changes, excluding
+Git-ignored files. Save any files you need before archiving.
+
 ## Run an agent
 
 Use `workspaces_list` to find an existing workspace. Omit `hostId` for the cloud or pass
@@ -65,12 +71,17 @@ Give related workspaces the same tag, such as `tags: ["auth-migration"]`, to gro
 the sidebar. If `workspaces_create` returns `alreadyExists: true`, check the existing tags
 with `workspaces_list` and leave them unchanged unless the user requests a change.
 
-To launch an agent when the workspace is ready, include `agents` in `workspaces_create`.
-For an existing workspace, call `agents_create` with `workspaceId`, `agent` and `prompt`.
-Use the `kind` from `agents_create` to follow the run. Include `workspaceId` on each call.
+For a ready workspace, call `agents_create` with `workspaceId`, `agent` and `prompt`. It returns
+`kind` and `sessionId`. To launch during setup, include `agents` in `workspaces_create` instead.
 
-- For `chat`, use `sessionId` with `agents_wait` and `sessions_read`.
-- For `terminal`, pass the returned `sessionId` as `terminalId` to `agents_wait` and `terminals_read`.
+- **Host.** Check each entry in the returned `agents` array. Entries with `ok: true` include
+  `kind` and `sessionId`. Report the `error` for any failed launch.
+- **Cloud.** Pass at most one agent. The response contains the workspace record. Once it is
+  `awake`, use its `id` as `workspaceId` with `sessions_list` or `terminals_list` to find the run.
+
+Include `workspaceId` on each follow-up call. For a chat, pass the chat ID as `sessionId` to
+`agents_wait` and `sessions_read`. For a terminal, pass the terminal ID as `terminalId` to
+`agents_wait` and `terminals_read`. A launch result with `kind: terminal` carries that ID in `sessionId`.
 
 ## Documentation
 
