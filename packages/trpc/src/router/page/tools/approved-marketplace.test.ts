@@ -11,7 +11,15 @@ let installs: pluginConnections.InstalledPlugin[] = [];
 let connection: Record<string, unknown> | null = null;
 
 stub(pluginConnections, { enabledPlugins: async () => installs });
-stub(lookup, { connectionById: async () => connection });
+stub(lookup, {
+	connectionById: async (
+		_id: string,
+		options: { includeDisconnected?: boolean } = {},
+	) =>
+		connection?.disconnectedAt && !options.includeDisconnected
+			? null
+			: connection,
+});
 
 const install = (
 	marketplace: string,
@@ -41,6 +49,15 @@ describe("approvedMarketplace", () => {
 			install(ORGANIZATION, "acme_neon", ORG),
 			install("superset", "neon_mcp"),
 		];
+		expect(await approved()).toBe(ORGANIZATION);
+	});
+
+	test("stays the same when the approved account was disconnected", async () => {
+		installs = [
+			install(ORGANIZATION, "acme_neon", ORG),
+			install("superset", "neon_mcp"),
+		];
+		connection = { ...connection, disconnectedAt: new Date(0) };
 		expect(await approved()).toBe(ORGANIZATION);
 	});
 

@@ -208,35 +208,32 @@ async function resolveGranted(
 	return { target };
 }
 
-async function marketplaceOfApproval(
-	deps: CallPageToolDeps,
-	{ pageId, userId, organizationId, plugin }: CallPageToolInput,
-): Promise<string | undefined> {
-	const grant = await deps.findGrant(pageId, userId, plugin);
-	if (!grant?.connectionId) return undefined;
-	const approved = await deps.approvedMarketplace(
-		userId,
-		organizationId,
-		plugin,
-		grant.connectionId,
-	);
-	return approved ?? undefined;
-}
-
 export async function callPageTool(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
 ): Promise<PageToolServerReply> {
+	const findGrant = () =>
+		deps.findGrant(input.pageId, input.userId, input.plugin);
+	let grant: Awaited<ReturnType<typeof findGrant>> | undefined;
 	let marketplace: string | undefined;
 	let plugin: Awaited<ReturnType<CallPageToolDeps["pluginInfo"]>>;
 	try {
 		plugin = await deps.pluginInfo(input.userId, input.plugin);
 	} catch (error) {
 		if (!(error instanceof AmbiguousPluginError)) throw error;
-		marketplace = await marketplaceOfApproval(deps, input);
-		if (!marketplace) {
+		grant = await findGrant();
+		const approved = grant?.connectionId
+			? await deps.approvedMarketplace(
+					input.userId,
+					input.organizationId,
+					input.plugin,
+					grant.connectionId,
+				)
+			: null;
+		if (!approved) {
 			return { status: "error", code: "invalid", message: error.message };
 		}
+		marketplace = approved;
 		plugin = await deps.pluginInfo(input.userId, input.plugin, marketplace);
 	}
 	if (plugin === null) {
@@ -246,7 +243,7 @@ export async function callPageTool(
 	const needsGrant: PageToolServerReply = plugin.accountless
 		? { status: "needs_grant", pluginLabel, accountless: true }
 		: { status: "needs_grant", pluginLabel };
-	const grant = await deps.findGrant(input.pageId, input.userId, input.plugin);
+	grant ??= await findGrant();
 	if (!grant) return needsGrant;
 
 	let resolved = await resolveGranted(
@@ -263,11 +260,7 @@ export async function callPageTool(
 		pin &&
 		!(await deps.pinGrant(input.pageId, input.userId, input.plugin, pin))
 	) {
-		const saved = await deps.findGrant(
-			input.pageId,
-			input.userId,
-			input.plugin,
-		);
+		const saved = await findGrant();
 		if (!saved) return needsGrant;
 		if (saved.connectionId !== pin) {
 			resolved = await resolveGranted(
