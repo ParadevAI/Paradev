@@ -85,6 +85,32 @@ describe("desiredPluginMcpServers", () => {
 		);
 	});
 
+	test("an organization plugin beside the same-named Paradev one gets its own entry, in any install order", () => {
+		const paradev = { name: "linear" };
+		const organization = {
+			name: "linear",
+			marketplace: "organization-aaaaaaaa-1111",
+		};
+		const desired = desiredPluginMcpServers([paradev, organization]);
+
+		expect(url(desired.linear)).toBe(
+			"https://api.superset.sh/mcp/plugins/superset/linear",
+		);
+		expect(url(desired["linear-aaaaaaaa"])).toBe(
+			"https://api.superset.sh/mcp/plugins/organization-aaaaaaaa-1111/linear",
+		);
+		expect(desiredPluginMcpServers([organization, paradev])).toEqual(desired);
+	});
+
+	test("an organization plugin keeps its plain key beside a disabled Paradev one", () => {
+		const desired = desiredPluginMcpServers([
+			{ name: "linear", enabled: false },
+			{ name: "linear", marketplace: "organization-aaaaaaaa-1111" },
+		]);
+
+		expect(Object.keys(desired)).toEqual(["linear"]);
+	});
+
 	test("an organization plugin with only skills gets no MCP entry", () => {
 		expect(
 			desiredPluginMcpServers([

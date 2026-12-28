@@ -494,7 +494,7 @@ msgstr "{0} kann so noch nicht angemeldet werden."
 msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "{0} Entwickler sind nach Agent-Nutzung platziert. Deine letzten 30 Tage werden bereits gezählt, nur verborgen. Nur Token-Zahlen und Modellnamen, keine Repo-Namen, Dateipfade oder Prompts."
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName({ name, marketplace })
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
 msgstr "{0} deaktiviert"
@@ -517,7 +517,7 @@ msgstr "{0} endend auf {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} Dateien existieren bereits in {where}. Willst du sie ersetzen?"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} installed"
 msgstr "{0} installiert"
 
@@ -560,8 +560,8 @@ msgstr "{0} ist Open Source, du bist also nie an einen Anbieter gebunden. Führe
 msgid "{0} is running host service {1} — this app needs {2} or newer. Update {appName} on that machine."
 msgstr "Auf {0} läuft Host-Dienst {1} — diese App braucht {2} oder neuer. Aktualisiere {appName} auf diesem Rechner."
 
-#. placeholder {0}: displayName(name)
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
+#. placeholder {0}: displayName({ name, marketplace })
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} ist auf diesem Rechner eingerichtet, aber nicht in deinem Konto"
 
@@ -648,11 +648,11 @@ msgstr "{0} Tokens am {1}"
 msgid "{0} tokens over {1} active days"
 msgstr "{0} Tokens an {1} aktiven Tagen"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} uninstalled"
 msgstr "{0} deinstalliert"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} updated"
 msgstr "{0} aktualisiert"
 
@@ -2666,7 +2666,7 @@ msgstr "Agenten"
 msgid "Agents and workspaces"
 msgstr "Agenten und Arbeitsbereiche"
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName(plugin)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agenten können die Tools von {0} nicht erreichen"
 

@@ -49,9 +49,9 @@ export function PluginDetail({
 }) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { install, uninstall, update, disable, isBusy, pendingPluginNames } =
+	const { install, uninstall, update, disable, isBusy, isPluginPending } =
 		usePluginMutations();
-	const isPending = pendingPluginNames.includes(plugin.name);
+	const isPending = isPluginPending(plugin);
 	const openNewWorkspace = useOpenNewWorkspace();
 
 	const [isConnectOpen, setIsConnectOpen] = useState(openConnect);
@@ -73,7 +73,7 @@ export function PluginDetail({
 	}, [connectedCount]);
 
 	const installOrConnect = () => {
-		if (plugin.connector && plugin.connections.length === 0) {
+		if (plugin.connector && !plugin.connectorConnected) {
 			setIsConnectOpen(true);
 		} else {
 			void install(plugin.name, plugin.marketplace);
@@ -311,7 +311,7 @@ export function PluginDetail({
 			<ConnectConnectorDialog
 				slug={isConnectOpen ? plugin.connector : null}
 				connectOnly
-				plugin={plugin.name}
+				plugin={plugin}
 				onConnected={onConnected}
 				icon={
 					<PluginIcon

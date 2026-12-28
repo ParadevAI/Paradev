@@ -267,8 +267,14 @@ returns organization plugins only to clients that pass `includeOrganization`, be
 clients cannot install them.
 
 A plugin may have only skills. A plugin with tools must name a connector that has a tool server of
-its own, or give an `https` `mcp.url` that is not a private or internal address. It cannot take a
-first-party plugin's name, because a client keys each tool server by plugin name.
+its own, or give an `https` `mcp.url` that is not a private or internal address.
+
+A new organization plugin cannot take a first-party plugin's name. One that its source already
+published before we shipped ours keeps the name and its updates, so both can be installed. A plugin's
+identity is its marketplace and its name: never look one up by name alone when both can exist.
+`mcpServersPerInstall` gives the first-party plugin the plain tool server key. An organization
+plugin gets the plain key too, or `<name>-<first 8 characters of the organization id>` when a
+first-party tool server or another organization's plugin has that name.
 
 ## Command surface
 

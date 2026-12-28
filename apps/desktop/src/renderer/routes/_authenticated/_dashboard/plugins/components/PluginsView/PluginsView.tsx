@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { mcpPluginEntry } from "@superset/shared/project-config";
 import { Input } from "@superset/ui/input";
 import { Skeleton } from "@superset/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@superset/ui/tabs";
@@ -37,15 +38,16 @@ export function PluginsView() {
 	} = usePluginCatalog();
 
 	const isConnected = (plugin: CatalogPlugin) =>
-		plugin.installed && (!plugin.connector || plugin.connections.length > 0);
+		plugin.installed && (!plugin.connector || plugin.connectorConnected);
 
-	const { add, uninstall, update, disable, isBusy, pendingPluginNames } =
+	const { add, uninstall, update, disable, isBusy, isPluginPending } =
 		usePluginMutations();
 
 	const handleOpen = (plugin: CatalogPlugin) => {
 		navigate({
 			to: "/plugins/$pluginName",
 			params: { pluginName: plugin.name },
+			search: { marketplace: plugin.marketplace },
 		});
 	};
 
@@ -91,19 +93,19 @@ export function PluginsView() {
 
 	const renderCard = (plugin: CatalogPlugin) => (
 		<PluginCard
-			key={plugin.name}
+			key={mcpPluginEntry(plugin)}
 			plugin={plugin}
 			isInstalled={plugin.installed}
 			isConnected={isConnected(plugin)}
 			isBusy={isBusy}
-			isPending={pendingPluginNames.includes(plugin.name)}
+			isPending={isPluginPending(plugin)}
 			onOpen={handleOpen}
 			onInstall={(target) => {
-				if (target.connector && target.connections.length === 0) {
+				if (target.connector && !target.connectorConnected) {
 					navigate({
 						to: "/plugins/$pluginName",
 						params: { pluginName: target.name },
-						search: { connect: true },
+						search: { connect: true, marketplace: target.marketplace },
 					});
 				} else {
 					void add(target.name, target.marketplace);

@@ -3,6 +3,7 @@ import type {
 	ComposerActionContext,
 	ComposerChip,
 } from "@superset/chat-ui/PromptInput";
+import { mcpPluginEntry } from "@superset/shared/project-config";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -19,6 +20,7 @@ import { usePluginMutations } from "renderer/routes/_authenticated/_dashboard/ho
 import { resolveMcpServerName } from "../../../../utils/mcpServerChips";
 import { McpServerPicker } from "../../components/McpServerPicker";
 import type { McpPickerActionRow } from "../../components/McpServerPicker/utils/mcpPickerRows";
+import type { McpPickerPlugin } from "../../utils/mcpPickerPlugins";
 
 type McpServerPickerControls = {
 	available: boolean;
@@ -48,7 +50,7 @@ export function useMcpServerPicker({
 	const pickerAgent = listed?.supported === true ? presetId : undefined;
 	const cached = listed?.servers;
 	const [connecting, setConnecting] = useState<{
-		plugin: string;
+		plugin: McpPickerPlugin;
 		connector: string;
 	} | null>(null);
 	const contextRef = useRef<ComposerActionContext | null>(null);
@@ -67,18 +69,21 @@ export function useMcpServerPicker({
 		if (ctx) openRef.current(ctx);
 	};
 
-	const markInstalled = (plugin: string) => {
-		installedHereRef.current = new Set([...installedHereRef.current, plugin]);
+	const markInstalled = (plugin: McpPickerPlugin) => {
+		installedHereRef.current = new Set([
+			...installedHereRef.current,
+			mcpPluginEntry(plugin),
+		]);
 	};
 
 	const runAction = async (row: McpPickerActionRow) => {
-		const plugin = row.plugin.name;
+		const { plugin } = row;
 		if (row.action === "connect") {
 			setConnecting({ plugin, connector: row.connector });
 			return;
 		}
 		try {
-			await install(plugin);
+			await install(plugin.name, plugin.marketplace);
 		} catch {
 			return;
 		}
@@ -125,13 +130,16 @@ export function useMcpServerPicker({
 			connectOnly
 			icon={
 				connecting ? (
-					<PluginIcon className="size-12" pluginName={connecting.plugin} />
+					<PluginIcon className="size-12" pluginName={connecting.plugin.name} />
 				) : undefined
 			}
 			onConnected={() => {
 				const plugin = connecting?.plugin;
 				if (!plugin) return;
-				pendingInstallRef.current = installAfterConnect(plugin).then(
+				pendingInstallRef.current = installAfterConnect(
+					plugin.name,
+					plugin.marketplace,
+				).then(
 					(installed) => {
 						if (installed) markInstalled(plugin);
 					},

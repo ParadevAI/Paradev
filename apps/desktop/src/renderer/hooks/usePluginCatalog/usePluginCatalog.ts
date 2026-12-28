@@ -8,7 +8,6 @@ import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { isUpdateAvailable, localVersionKey } from "./utils/isUpdateAvailable";
-import { onePerName } from "./utils/onePerName";
 
 type CatalogRow = RouterOutputs["plugins"]["list"][number];
 
@@ -23,6 +22,8 @@ export interface CatalogPlugin extends Omit<PluginCatalogEntry, "auth"> {
 	updateAvailable: boolean;
 	accounts: string[];
 	connections: CatalogRow["connections"];
+	/** An account for its connector exists, though another plugin may list it. */
+	connectorConnected: boolean;
 	pluginSkills: PluginSkill[];
 	homepage: string | null;
 	author: string | null;
@@ -57,6 +58,7 @@ function toCatalogPlugin(
 		updateAvailable: isUpdateAvailable(plugin, localVersions),
 		accounts: plugin.accounts,
 		connections: plugin.connections,
+		connectorConnected: plugin.connectorConnected,
 		pluginSkills: plugin.skills,
 		homepage: plugin.homepage,
 		author: plugin.author,
@@ -72,7 +74,8 @@ const PLUGIN_CATALOG_STALE_MS = 5 * 60_000;
 
 export const INCLUDE_ORGANIZATION = { includeOrganization: true };
 
-export function usePluginCatalog({ allMarketplaces = false } = {}) {
+/** Every marketplace's plugins, so a name can appear more than once. */
+export function usePluginCatalog() {
 	const { data: session } = authClient.useSession();
 	const userId = session?.user?.id ?? null;
 
@@ -111,12 +114,13 @@ export function usePluginCatalog({ allMarketplaces = false } = {}) {
 		[installedIcons.data],
 	);
 
-	const plugins = useMemo(() => {
-		const entries = (query.data ?? []).map((row) =>
-			toCatalogPlugin(row, localVersions, iconUrls),
-		);
-		return allMarketplaces ? entries : onePerName(entries);
-	}, [query.data, localVersions, iconUrls, allMarketplaces]);
+	const plugins = useMemo(
+		() =>
+			(query.data ?? []).map((row) =>
+				toCatalogPlugin(row, localVersions, iconUrls),
+			),
+		[query.data, localVersions, iconUrls],
+	);
 
 	return {
 		plugins,

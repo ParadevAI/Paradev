@@ -488,7 +488,7 @@ msgstr "Для {0} цей спосіб входу поки недоступни�
 msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Розробників у рейтингу за використанням агентів: {0}. Ваші останні 30 днів уже враховано, просто приховано. Лише кількість токенів і назви моделей, без назв репозиторіїв, шляхів до файлів і промптів."
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName({ name, marketplace })
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
 msgstr "{0} вимкнено"
@@ -511,7 +511,7 @@ msgstr "{0}, закінчується на {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "У {where} уже є такі файли ({0}). Замінити їх?"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} installed"
 msgstr "{0} встановлено"
 
@@ -554,8 +554,8 @@ msgstr "{0} має відкритий код, тож ви ні до чого н�
 msgid "{0} is running host service {1} — this app needs {2} or newer. Update {appName} on that machine."
 msgstr "На {0} працює служба хоста {1} — цьому застосунку потрібна версія {2} або новіша. Оновіть {appName} на тому комп'ютері."
 
-#. placeholder {0}: displayName(name)
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
+#. placeholder {0}: displayName({ name, marketplace })
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} налаштовано на цьому комп'ютері, але не у вашому обліковому записі"
 
@@ -642,11 +642,11 @@ msgstr "{0} токенів за {1}"
 msgid "{0} tokens over {1} active days"
 msgstr "{0} токенів · активних днів: {1}"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} uninstalled"
 msgstr "{0} видалено"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} updated"
 msgstr "{0} оновлено"
 
@@ -2660,7 +2660,7 @@ msgstr "Агенти"
 msgid "Agents and workspaces"
 msgstr "Агенти й робочі простори"
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName(plugin)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Агенти не мають доступу до інструментів {0}"
 

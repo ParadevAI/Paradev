@@ -201,7 +201,13 @@ export async function callPageTool(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
 ): Promise<PageToolServerReply> {
-	const plugin = await deps.pluginInfo(input.userId, input.plugin);
+	let plugin: Awaited<ReturnType<CallPageToolDeps["pluginInfo"]>>;
+	try {
+		plugin = await deps.pluginInfo(input.userId, input.plugin);
+	} catch (error) {
+		if (!(error instanceof AmbiguousPluginError)) throw error;
+		return { status: "error", code: "invalid", message: error.message };
+	}
 	if (plugin === null) {
 		return { status: "error", code: "invalid", message: "Unknown plugin" };
 	}

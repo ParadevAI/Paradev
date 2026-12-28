@@ -24,7 +24,7 @@ Each plugin's `source` in `.agent-marketplace.json` is a `./` folder in the repo
 
 - A plugin can have at most 500 files and about 12 MB of files in total, and must compress to 2 MB or less.
 - `.git`, `node_modules`, and `hooks/` are left out. Paradev does not run hooks.
-- A plugin cannot use the name of a plugin in the [Paradev marketplace](/plugins/available).
+- A new plugin cannot use the name of a plugin in the [Paradev marketplace](/plugins/available). If Paradev adds a plugin with a name that you already use, your plugin keeps its name and its updates.
 - A plugin with MCP tools must name a connector that has its own tool server, or give an `mcp.url` that is a public `https` address.
 
 ## Add a Repository
@@ -95,7 +95,7 @@ paradev plugins organization sources remove acme/paradev-plugins
 
 ## Multiple Organizations
 
-If you belong to more than one organization, your machine keeps the plugins of each one, and their tools work whichever organization is active. Two organizations can have plugins with the same name; they install separately.
+If you belong to more than one organization, your machine keeps the plugins of each one, and their tools work whichever organization is active. Two organizations can have plugins with the same name; they install separately. If you install plugins with the same name from more than one marketplace, the tool server of an organization plugin gets a short organization id after its name, for example `linear-1a2b3c4d`.
 
 ## Credentials
 

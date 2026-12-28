@@ -1,0 +1,55 @@
+import { db } from "@superset/db/client";
+import { pluginInstalls } from "@superset/db/schema";
+import { firstPartyManifest, getPluginByName } from "@superset/shared/plugins";
+import { and, asc, eq } from "drizzle-orm";
+import { installedPlugin } from "../../plugins/connections";
+import {
+	type PluginManifest,
+	pluginNeedsConnection,
+	supersetExtension,
+	trustedManifest,
+} from "../../plugins/manifest";
+
+interface PluginInfo {
+	label: string;
+	accountless: boolean;
+}
+
+function manifestInfo(plugin: string, manifest: PluginManifest): PluginInfo {
+	return {
+		label: supersetExtension(manifest)?.interface?.displayName ?? plugin,
+		accountless: !pluginNeedsConnection(manifest),
+	};
+}
+
+export async function installedPluginInfo(
+	userId: string,
+	plugin: string,
+): Promise<PluginInfo | null> {
+	const running = await installedPlugin(userId, plugin);
+	if (running && !trustedManifest(running.marketplace)) {
+		return manifestInfo(plugin, running.manifest);
+	}
+	const known = getPluginByName(plugin);
+	if (known) {
+		const manifest = firstPartyManifest(plugin) as PluginManifest | null;
+		return {
+			label: known.interface.displayName,
+			accountless: manifest !== null && !pluginNeedsConnection(manifest),
+		};
+	}
+	const [install] = await db
+		.select({ manifest: pluginInstalls.manifest })
+		.from(pluginInstalls)
+		.where(
+			and(
+				eq(pluginInstalls.userId, userId),
+				eq(pluginInstalls.pluginName, plugin),
+			),
+		)
+		.orderBy(asc(pluginInstalls.marketplace))
+		.limit(1);
+	return install
+		? manifestInfo(plugin, install.manifest as PluginManifest)
+		: null;
+}

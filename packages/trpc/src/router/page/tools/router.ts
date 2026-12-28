@@ -1,21 +1,15 @@
 import { db, dbWs } from "@superset/db/client";
-import { pages, pageToolGrants, pluginInstalls } from "@superset/db/schema";
+import { pages, pageToolGrants } from "@superset/db/schema";
 import { MAX_PAGE_TOOL_NAME_LENGTH } from "@superset/shared/page-tools";
-import { firstPartyManifest, getPluginByName } from "@superset/shared/plugins";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../../env";
 import { connectionStillHolds } from "../../../lib/connectors/account-identity";
 import { pluginToolCallObserver } from "../../../lib/plugin-activation";
 import { personProcedure, userError } from "../../../trpc";
-import {
-	type PluginManifest,
-	pluginNeedsConnection,
-	supersetExtension,
-} from "../../plugins/manifest";
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
@@ -26,6 +20,7 @@ import {
 	saveGrant,
 } from "./call-page-tool";
 import { callPluginTool } from "./call-plugin-tool";
+import { installedPluginInfo } from "./plugin-info";
 
 const name = z.string().min(1).max(MAX_PAGE_TOOL_NAME_LENGTH);
 
@@ -63,37 +58,6 @@ async function readablePage(
 		});
 	}
 	return page;
-}
-
-async function installedPluginInfo(
-	userId: string,
-	plugin: string,
-): Promise<{ label: string; accountless: boolean } | null> {
-	const known = getPluginByName(plugin);
-	if (known) {
-		const manifest = firstPartyManifest(plugin) as PluginManifest | null;
-		return {
-			label: known.interface.displayName,
-			accountless: manifest !== null && !pluginNeedsConnection(manifest),
-		};
-	}
-	const [install] = await db
-		.select({ manifest: pluginInstalls.manifest })
-		.from(pluginInstalls)
-		.where(
-			and(
-				eq(pluginInstalls.userId, userId),
-				eq(pluginInstalls.pluginName, plugin),
-			),
-		)
-		.orderBy(asc(pluginInstalls.marketplace))
-		.limit(1);
-	if (!install) return null;
-	const manifest = install.manifest as PluginManifest;
-	return {
-		label: supersetExtension(manifest)?.interface?.displayName ?? plugin,
-		accountless: !pluginNeedsConnection(manifest),
-	};
 }
 
 async function withinRateLimit(key: string): Promise<boolean> {

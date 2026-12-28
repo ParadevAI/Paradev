@@ -16,7 +16,11 @@ import { isOrganizationMarketplace } from "@superset/shared/plugins";
 import type { ApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { canReachDesktop, openUrl } from "../../../lib/open-url";
-import { authorizeUrl, chooseAuthMethod } from "../../../lib/plugins/connect";
+import {
+	authorizeUrl,
+	chooseAuthMethod,
+	installTargetConnector,
+} from "../../../lib/plugins/connect";
 import { withPluginHints } from "../../../lib/plugins/errors";
 import { ORGANIZATION, resolvePluginRef } from "../../../lib/plugins/host";
 import {
@@ -187,11 +191,7 @@ async function connectFirst({
 	noWait: boolean;
 }): Promise<ConnectFirst> {
 	const catalog = await api.plugins.list.query({ includeOrganization: true });
-	const slug = catalog.find(
-		(entry) =>
-			entry.name === name &&
-			(!marketplace || entry.marketplace === marketplace),
-	)?.connector;
+	const slug = installTargetConnector(catalog, name, marketplace);
 	if (!slug) return { status: "ready", connection: "not required" };
 
 	const organization = await api.user.myOrganization.query();

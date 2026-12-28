@@ -13,7 +13,7 @@ import {
 	organizationPluginAccess,
 } from "@superset/shared/plugins";
 import type { TRPCError, TRPCRouterRecord } from "@trpc/server";
-import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { userError } from "../../i18n-error";
 import { AmbiguousConnectionError } from "../../lib/connectors/lookup";
@@ -33,7 +33,7 @@ import {
 import {
 	AmbiguousPluginError,
 	accountOrOrganizationInstalls,
-	installedPlugin,
+	installedConnectors,
 	installRecord,
 } from "./connections";
 import {
@@ -464,16 +464,25 @@ const marketplacesRouter = {
 
 const connectionsRouter = {
 	list: personProcedure
-		.input(z.object({ plugin: z.string().min(1).optional() }).optional())
+		.input(
+			z
+				.object({
+					plugin: z.string().min(1).optional(),
+					marketplace: z.string().min(1).optional(),
+				})
+				.optional(),
+		)
 		.query(async ({ ctx, input }) => {
 			const organizationId = ctx.activeOrganizationId;
 			if (!organizationId) return [];
-			const install = input?.plugin
-				? await installedPlugin(ctx.session.user.id, input.plugin).catch(
-						() => null,
+			const wanted = input?.plugin
+				? await installedConnectors(
+						ctx.session.user.id,
+						input.plugin,
+						input.marketplace,
 					)
 				: null;
-			const wanted = install?.connector;
+			if (wanted?.length === 0) return [];
 
 			const rows = await db
 				.select({
@@ -491,7 +500,7 @@ const connectionsRouter = {
 						eq(connections.organizationId, organizationId),
 						eq(connections.connectedByUserId, ctx.session.user.id),
 						isNull(connections.disconnectedAt),
-						wanted ? eq(connections.connector, wanted) : undefined,
+						wanted ? inArray(connections.connector, wanted) : undefined,
 					),
 				);
 
@@ -647,6 +656,9 @@ export const pluginsRouter = createTRPCRouter({
 				list.push({ id: row.id, account: row.account, user: row.user });
 				held.set(row.connector, list);
 			}
+			/** `connections` leaves out an account that another install lists. */
+			const connectorConnected = (slug: string | null | undefined) =>
+				Boolean(slug && held.has(slug));
 
 			const installed = installs.map((row) => {
 				const slug = installConnector(row);
@@ -668,6 +680,7 @@ export const pluginsRouter = createTRPCRouter({
 					latestVersion: latest ?? null,
 					managed: row.managed ?? false,
 					connections: held_,
+					connectorConnected: connectorConnected(slug),
 					accounts: accountLabels(held_),
 				};
 			});
@@ -705,6 +718,7 @@ export const pluginsRouter = createTRPCRouter({
 						latestVersion: (manifest.version as string) ?? null,
 						managed: false,
 						connections: held_,
+						connectorConnected: connectorConnected(described.connector),
 						accounts: accountLabels(held_),
 					};
 				});
@@ -743,6 +757,7 @@ export const pluginsRouter = createTRPCRouter({
 								latestVersion: row.version as string | null,
 								managed: false,
 								connections: held_,
+								connectorConnected: connectorConnected(described.connector),
 								accounts: accountLabels(held_),
 							};
 						})

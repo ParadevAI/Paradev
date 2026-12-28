@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { findConnectTarget } from "./connect";
+import { findConnectTarget, installTargetConnector } from "./connect";
 
 const entry = (name: string, marketplace: string, installed: boolean) => ({
 	name,
@@ -62,4 +62,15 @@ describe("findConnectTarget", () => {
 			),
 		).toThrow('"deploy" is installed from superset, acme.');
 	});
+});
+
+test("installing a bare name connects the Paradev plugin, not the organization's own one", () => {
+	const catalog = [
+		{ ...entry("linear", "organization-org-1", true), connector: null },
+		entry("linear", "superset", false),
+	];
+	expect(installTargetConnector(catalog, "linear")).toBe("linear_mcp");
+	expect(
+		installTargetConnector(catalog, "linear", "organization-org-1"),
+	).toBeNull();
 });

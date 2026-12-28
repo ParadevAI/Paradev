@@ -75,6 +75,24 @@ function deps(overrides: Partial<CallPageToolDeps> = {}): CallPageToolDeps & {
 }
 
 describe("callPageTool", () => {
+	test("two same-named installs are refused before the viewer is asked for consent", async () => {
+		const error = new AmbiguousPluginError("neon", [
+			"organization-1",
+			"superset",
+		]);
+		const d = deps({
+			findGrant: async () => null,
+			pluginInfo: async () => {
+				throw error;
+			},
+		});
+		expect(await callPageTool(d, INPUT)).toEqual({
+			status: "error",
+			code: "invalid",
+			message: error.message,
+		});
+	});
+
 	test("no grant asks for one and never reaches the proxy", async () => {
 		const d = deps({ findGrant: async () => null });
 		expect(await callPageTool(d, INPUT)).toEqual({

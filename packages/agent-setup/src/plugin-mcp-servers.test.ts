@@ -19,17 +19,17 @@ function claudeServers(): Record<
 	return JSON.parse(raw).mcpServers ?? {};
 }
 
-function install(name: string): void {
-	writeInstalledPlugins([
-		{
-			marketplace: "superset",
+function install(name: string, ...marketplaces: string[]): void {
+	writeInstalledPlugins(
+		(marketplaces.length ? marketplaces : ["superset"]).map((marketplace) => ({
+			marketplace,
 			name,
 			version: "1.0.0",
 			installPath: path.join(supersetHomeDir, "plugins", "cache", name),
 			installedAt: "2026-10-01T00:00:00.000Z",
 			enabled: true,
-		},
-	]);
+		})),
+	);
 }
 
 beforeEach(() => {
@@ -85,6 +85,30 @@ describe("syncPluginMcpServers", () => {
 		syncPluginMcpServers({ homeDir, supersetHomeDir });
 
 		expect(Object.keys(claudeServers())).toEqual([]);
+	});
+
+	test("moves an organization plugin aside for the same-named Paradev one, and back", () => {
+		const organization = "organization-aaaaaaaa-1111";
+		const urls = () => {
+			syncPluginMcpServers({ homeDir, supersetHomeDir });
+			return Object.fromEntries(
+				Object.entries(claudeServers()).map(([key, { url }]) => [key, url]),
+			);
+		};
+		const proxy = "https://api.superset.sh/mcp/plugins";
+		const alone = { linear: `${proxy}/${organization}/linear` };
+
+		install("linear", organization);
+		expect(urls()).toEqual(alone);
+
+		install("linear", organization, "superset");
+		expect(urls()).toEqual({
+			linear: `${proxy}/superset/linear`,
+			"linear-aaaaaaaa": `${proxy}/${organization}/linear`,
+		});
+
+		install("linear", organization);
+		expect(urls()).toEqual(alone);
 	});
 
 	test("omits the headers helper on a cloud box, which needs none", () => {

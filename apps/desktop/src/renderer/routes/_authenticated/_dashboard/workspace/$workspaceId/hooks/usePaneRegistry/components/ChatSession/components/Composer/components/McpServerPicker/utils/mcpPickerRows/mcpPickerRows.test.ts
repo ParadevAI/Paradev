@@ -19,6 +19,7 @@ function server(overrides: Partial<McpServerEntry>): McpServerEntry {
 function linear(overrides: Partial<McpPickerPlugin>): McpPickerPlugin {
 	return {
 		name: "linear",
+		marketplace: "superset",
 		displayName: "Linear",
 		servers: ["linear"],
 		urls: [],
@@ -83,9 +84,39 @@ describe("mcpPickerRows", () => {
 		]);
 	});
 
+	it("tells same-named plugins apart by the marketplace in the proxy URL", () => {
+		const marketplace = "organization-aaaaaaaa-1111";
+		const rows = mcpPickerRows(
+			[
+				server({
+					name: "linear",
+					url: `${SUPERSET_API_URL}/mcp/plugins/${marketplace}/linear`,
+				}),
+			],
+			[
+				linear({}),
+				linear({
+					marketplace,
+					displayName: "Acme Linear",
+					installed: true,
+					connected: true,
+				}),
+			],
+			"",
+		);
+
+		expect(
+			rows.map((row) => [row.plugin?.displayName, row.kind, row.server?.name]),
+		).toEqual([
+			["Acme Linear", "available", "linear"],
+			["Linear", "action", undefined],
+		]);
+	});
+
 	it("shows an installed local plugin under its configured alias only once", () => {
 		const beeper: McpPickerPlugin = {
 			name: "beeper",
+			marketplace: "superset",
 			displayName: "Beeper",
 			servers: ["beeper"],
 			urls: ["http://localhost:23373/v0/mcp"],

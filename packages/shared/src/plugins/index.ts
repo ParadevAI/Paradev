@@ -854,6 +854,64 @@ function proxyMcpServer(
 	};
 }
 
+interface PluginInstall {
+	name: string;
+	marketplace?: string;
+	enabled?: boolean;
+	tools?: boolean;
+}
+
+interface PluginMcpServerOptions {
+	/** Command printing the auth header, so no entry needs its own OAuth. */
+	headersHelper?: string;
+}
+
+function firstPartyMcpServers(
+	install: PluginInstall,
+	options: PluginMcpServerOptions,
+): Record<string, PluginMcpServerConfig> {
+	const marketplace = install.marketplace || DEFAULT_MARKETPLACE;
+	if (install.enabled === false || marketplace !== DEFAULT_MARKETPLACE)
+		return {};
+	const entry = PLUGIN_CATALOG.find((plugin) => plugin.name === install.name);
+	if (!entry) return {};
+	return (
+		pluginProxyMcpServers(install.name, marketplace, options) ??
+		entry.mcpServers
+	);
+}
+
+/**
+ * The MCP entries of each install, in the given order. An organization plugin
+ * whose key another install also wants gets its organization's id in the key.
+ */
+export function mcpServersPerInstall(
+	installed: readonly PluginInstall[],
+	options: PluginMcpServerOptions = {},
+): Record<string, PluginMcpServerConfig>[] {
+	const firstParty = installed.map((install) =>
+		firstPartyMcpServers(install, options),
+	);
+	const firstPartyKeys = new Set(firstParty.flatMap(Object.keys));
+	const organizationNames = new Map<string, number>();
+	for (const { name, marketplace } of installed) {
+		if (marketplace && isOrganizationMarketplace(marketplace)) {
+			organizationNames.set(name, (organizationNames.get(name) ?? 0) + 1);
+		}
+	}
+	return installed.map(({ name, marketplace, enabled, tools }, index) => {
+		if (!marketplace || !isOrganizationMarketplace(marketplace))
+			return firstParty[index] ?? {};
+		if (enabled === false || tools === false) return {};
+		const shared =
+			(organizationNames.get(name) ?? 0) > 1 || firstPartyKeys.has(name);
+		const key = shared
+			? `${name}-${organizationIdOfMarketplace(marketplace)?.slice(0, 8)}`
+			: name;
+		return proxyMcpServer(name, marketplace, options, key);
+	});
+}
+
 /**
  * The MCP entries an installed set should materialize, merged.
  *
@@ -863,52 +921,10 @@ function proxyMcpServer(
  * disable reap its servers.
  */
 export function desiredPluginMcpServers(
-	installed: readonly {
-		name: string;
-		marketplace?: string;
-		enabled?: boolean;
-		tools?: boolean;
-	}[],
-	options: {
-		/** Command printing the auth header, so no entry needs its own OAuth. */
-		headersHelper?: string;
-	} = {},
+	installed: readonly PluginInstall[],
+	options: PluginMcpServerOptions = {},
 ): Record<string, PluginMcpServerConfig> {
-	const desired: Record<string, PluginMcpServerConfig> = {};
-	const organizationNames = new Map<string, number>();
-	for (const install of installed) {
-		if (install.marketplace && isOrganizationMarketplace(install.marketplace)) {
-			organizationNames.set(
-				install.name,
-				(organizationNames.get(install.name) ?? 0) + 1,
-			);
-		}
-	}
-	for (const install of installed) {
-		if (install.enabled === false) continue;
-		// This catalog is the first-party one, and the proxy URL names the
-		// marketplace it came from: another marketplace's same-named plugin
-		// would otherwise be served Superset's.
-		const marketplace = install.marketplace || DEFAULT_MARKETPLACE;
-		if (isOrganizationMarketplace(marketplace)) {
-			if (install.tools === false) continue;
-			const shared = (organizationNames.get(install.name) ?? 0) > 1;
-			const key = shared
-				? `${install.name}-${organizationIdOfMarketplace(marketplace)?.slice(0, 8)}`
-				: install.name;
-			Object.assign(
-				desired,
-				proxyMcpServer(install.name, marketplace, options, key),
-			);
-			continue;
-		}
-		if (marketplace !== DEFAULT_MARKETPLACE) continue;
-		const entry = PLUGIN_CATALOG.find((p) => p.name === install.name);
-		if (!entry) continue;
-		const proxied = pluginProxyMcpServers(install.name, marketplace, options);
-		Object.assign(desired, proxied ?? entry.mcpServers);
-	}
-	return desired;
+	return Object.assign({}, ...mcpServersPerInstall(installed, options));
 }
 
 export function pluginConnectorSlug(name: string): string | undefined {
