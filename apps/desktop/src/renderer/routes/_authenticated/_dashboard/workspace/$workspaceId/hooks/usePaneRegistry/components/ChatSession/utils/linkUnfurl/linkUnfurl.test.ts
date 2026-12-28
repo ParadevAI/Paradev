@@ -104,6 +104,11 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "serpapi" } },
 		],
 		[
+			"https://app.netlify.com/projects/example-site/deploys",
+			{ icon: { kind: "plugin", name: "netlify" } },
+		],
+		["https://example-site.netlify.app/about", null],
+		[
 			"https://acme.monday.com/boards/1234567890/pulses/9876543210",
 			{ icon: { kind: "plugin", name: "monday" } },
 		],
