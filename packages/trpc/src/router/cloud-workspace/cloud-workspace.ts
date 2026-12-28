@@ -50,7 +50,6 @@ import {
 	primaryRepository,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
-	sandboxExists,
 	stopAndSnapshot,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -1048,11 +1047,7 @@ export const cloudWorkspaceRouter = {
 				row.status === "archived" &&
 				row.provider === "vercel" &&
 				Boolean(row.workspaceDrive);
-			if (
-				onDrive &&
-				!row.sandboxSessionId &&
-				(await sandboxExists(row.providerSandboxId))
-			) {
+			if (onDrive && !row.sandboxSessionId) {
 				const current = await withProvisionLock(row.id, () =>
 					loadVisibleWorkspace(ctx, input.id),
 				);
