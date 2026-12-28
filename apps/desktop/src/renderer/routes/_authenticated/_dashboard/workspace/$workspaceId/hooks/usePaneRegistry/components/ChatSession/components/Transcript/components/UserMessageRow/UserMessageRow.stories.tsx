@@ -1,4 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+	CONTINUE_AFTER_UPDATE_PROMPT,
+	CONTINUE_PROMPT,
+} from "@superset/chat/core";
 import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { expect, fn, userEvent, within } from "storybook/test";
@@ -155,6 +159,28 @@ export const Sending: Story = {
 	args: {
 		pending: true,
 	},
+};
+
+export const ResumedAfterUpdate: Story = {
+	args: { item: userMessage(CONTINUE_AFTER_UPDATE_PROMPT) },
+	parameters: { paneActions: EDITABLE, paneWidth: NARROW_PANE_PX },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Resumed after update")).toBeVisible();
+		await expect(canvasElement).not.toHaveTextContent(
+			CONTINUE_AFTER_UPDATE_PROMPT,
+		);
+		await expect(canvas.queryByRole("button")).toBeNull();
+		expectContentInside(storyPane(canvasElement));
+	},
+};
+
+export const Resumed: Story = {
+	args: { item: userMessage(CONTINUE_PROMPT) },
+};
+
+export const Continuing: Story = {
+	args: { item: userMessage(CONTINUE_PROMPT), pending: true },
 };
 
 /** An injected harness block shows as one quiet line. */

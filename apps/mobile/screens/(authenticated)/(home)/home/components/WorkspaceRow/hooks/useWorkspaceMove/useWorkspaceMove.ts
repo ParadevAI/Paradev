@@ -10,7 +10,7 @@ import {
 	type MoveDestinationComputer,
 } from "@superset/shared/move-book";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFeatureFlag } from "posthog-react-native";
+import { useFeatureFlagEnabled } from "posthog-react-native";
 import { useMemo } from "react";
 import { Alert } from "react-native";
 import {
@@ -43,7 +43,10 @@ export function useWorkspaceMove(
 	const { t } = useLingui();
 	const name = workspace.name;
 	const queryClient = useQueryClient();
-	const movesEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.WORKSPACE_MOVES));
+	const movesEnabled = useFeatureFlagEnabled(
+		FEATURE_FLAGS.WORKSPACE_MOVES,
+		false,
+	);
 	const { hosts } = useOrgHosts();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { data: environments } = useCloudEnvironments();

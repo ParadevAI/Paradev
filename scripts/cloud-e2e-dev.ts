@@ -10,7 +10,7 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { APIError, Drive } from "@vercel/sandbox";
 import { SQL } from "bun";
 import {
@@ -28,6 +28,16 @@ import {
 	sandboxGateUrl,
 	signSandboxGateTicket,
 } from "../packages/shared/src/sandbox/gate";
+import {
+	canRepairLogin,
+	checkDevAccess,
+	checkSandboxEntitlement,
+	devApiOrigin,
+	existingLoginNotice,
+	isWorkspaceBranch,
+	workspaceBranchName,
+} from "./cloud-e2e-dev/access";
+import { findDevEnvironment } from "./cloud-e2e-dev/environment";
 
 const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
@@ -99,16 +109,25 @@ async function refuseProductionDatabase() {
 		return response.json();
 	};
 	const { endpoints } = await neon("/endpoints");
+	let branchId: string | undefined;
 	for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
-		const host = new URL(env[key] ?? "").hostname.split(".")[0];
+		const host = new URL(env[key] ?? "").hostname.replace(/-pooler\./, ".");
 		const endpoint = endpoints.find(
-			(entry: { host: string }) =>
-				entry.host.split(".")[0] === host?.replace(/-pooler$/, ""),
+			(entry: { host: string }) => entry.host === host,
 		);
 		if (!endpoint)
 			fail(`${key} is not in NEON_PROJECT_ID, so not provably dev`);
+		if (branchId && branchId !== endpoint.branch_id)
+			fail(
+				"DATABASE_URL and DATABASE_URL_UNPOOLED point at different branches",
+			);
+		branchId = endpoint.branch_id;
 		const { branch } = await neon(`/branches/${endpoint.branch_id}`);
-		if (branch.default !== false) fail(`${key} is the production branch`);
+		const workspaceName = workspaceBranchName(env, basename(ROOT));
+		if (!isWorkspaceBranch(branch, env.NEON_BRANCH_ID, workspaceName))
+			fail(
+				`${key} must point at this worktree's unprotected, non-default Neon branch (${workspaceName})`,
+			);
 		step(`${key} is Neon branch ${branch.name}`);
 	}
 }
@@ -157,33 +176,75 @@ async function refuseUnusableSandboxProject() {
 	step(`VERCEL_SANDBOX_TOKEN reads ${project} (${id})`);
 }
 
+async function ownsSession(id: string, userId: string, organizationId: string) {
+	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
+	try {
+		const [row] =
+			await sql`select 1 from auth.sessions s join auth.users u on u.id=s.user_id
+			where s.id=${id} and s.user_id=${userId} and s.active_organization_id=${organizationId}
+			and u.email=${DEV_EMAIL} and s.expires_at > now()`;
+		return !!row;
+	} finally {
+		await sql.close();
+	}
+}
+
+class LoginRepairError extends Error {}
+
+async function repairDevLogin() {
+	if (process.env.NODE_ENV !== "development")
+		fail("--repair-dev-login requires NODE_ENV=development");
+	if (!canRepairLogin(env, workspaceBranchName(env, basename(ROOT))))
+		fail(
+			"Login repair requires a dedicated Neon branch named cloud-<sandbox workspace UUID> or dev-<local workspace UUID>. A display name can select a shared branch.",
+		);
+	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
+	try {
+		const notice = await sql.begin(async (tx) => {
+			const [user] = await tx`
+				select id from auth.users where email = ${DEV_EMAIL}
+				and deleted_at is null and deletion_requested_at is null for update`;
+			if (!user)
+				throw new LoginRepairError(
+					"Local Admin is missing or inactive. Check db:seed-dev on this branch.",
+				);
+			const existing = existingLoginNotice(
+				await tx`
+				select provider_id, password is not null as has_password
+				from auth.accounts where user_id=${user.id}`,
+			);
+			if (existing) return existing;
+
+			const { auth } = await import("../packages/auth/src/server").catch(() => {
+				throw new LoginRepairError(
+					"Could not load the development auth server. Check dependencies and auth configuration.",
+				);
+			});
+			const password = await (await auth.$context).password.hash(DEV_PASSWORD);
+			await tx`insert into auth.accounts (user_id, provider_id, account_id, password, updated_at)
+				values (${user.id}, 'credential', ${user.id}, ${password}, now())`;
+			return "Restored the Local Admin login. Run --check-access.";
+		});
+		step(notice);
+	} finally {
+		await sql.close();
+	}
+}
+
 /**
  * Gives the dev account's active organization an environment on
  * E2E_REPOSITORY. Runs again without change; the rows are named e2e-dev-*.
  */
-async function seedDevEnvironment() {
-	const api = env.NEXT_PUBLIC_API_URL ?? "";
-	if (!["localhost", "127.0.0.1"].includes(new URL(api).hostname))
-		fail(`NEXT_PUBLIC_API_URL ${api} is not local; not signing in to it`);
-	const signIn = await fetch(`${api}/api/auth/sign-in/email`, {
-		method: "POST",
-		headers: { "content-type": "application/json" },
-		body: JSON.stringify({ email: DEV_EMAIL, password: DEV_PASSWORD }),
-	});
-	const { token, user } = await signIn.json().catch(() => ({}));
-	if (!token) fail(`dev account sign-in answered ${signIn.status}`);
-	const headers = {
-		authorization: `Bearer ${token}`,
-		"content-type": "application/json",
-	};
-	const session = await fetch(`${api}/api/auth/get-session`, { headers });
-	const organizationId = (await session.json())?.session?.activeOrganizationId;
-	if (!organizationId) fail("the dev account has no active organization");
-
+async function seedDevEnvironment({
+	api,
+	organizationId,
+	userId,
+	headers,
+}: Awaited<ReturnType<typeof checkDevAccess>>) {
 	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
 	const [installation] = await sql`
 		insert into github_installations (organization_id, connected_by_user_id, installation_id, account_login, account_type)
-		values (${organizationId}, ${user.id}, ${E2E_INSTALLATION_ID}, 'e2e-dev-octocat', 'User')
+		values (${organizationId}, ${userId}, ${E2E_INSTALLATION_ID}, 'e2e-dev-octocat', 'User')
 		on conflict (installation_id) do update set organization_id = excluded.organization_id
 		returning id`;
 	const { repoId, owner, name, defaultBranch } = E2E_REPOSITORY;
@@ -195,10 +256,9 @@ async function seedDevEnvironment() {
 		returning id`;
 	if (!repository) fail(`${owner}/${name} is already another installation's`);
 
-	const findEnvironment = () => sql`
-		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
-		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
-	let [environment] = await findEnvironment();
+	const findEnvironment = () =>
+		findDevEnvironment(sql, organizationId, E2E_ENVIRONMENT_NAME);
+	let environment = await findEnvironment();
 	if (!environment) {
 		const json = {
 			organizationId,
@@ -208,18 +268,21 @@ async function seedDevEnvironment() {
 		};
 		const response = await fetch(`${api}/api/trpc/environment.create?batch=1`, {
 			method: "POST",
+			redirect: "manual",
 			headers,
 			body: JSON.stringify({ 0: { json } }),
 		});
 		const [answer] = await response.json();
 		if (!answer?.result) fail(`environment.create answered ${response.status}`);
-		[environment] = await findEnvironment();
+		environment = await findEnvironment();
 	}
 	await sql.close();
 	step(
 		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
 	);
-	return environment as { region: string; bundle_sha: string };
+	if (!environment?.bundle_sha)
+		fail("No released sandbox bundle found. See the cloud-e2e-dev skill.");
+	return { region: environment.region, bundle_sha: environment.bundle_sha };
 }
 
 /**
@@ -244,7 +307,9 @@ async function refuseMissingAgentToolsDrive(environment: {
 		throw error;
 	});
 	if (!found)
-		fail(`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}; see the skill`);
+		fail(
+			`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}. See the cloud-e2e-dev skill for dev-agent-tools ${environment.bundle_sha} ${environment.region}.`,
+		);
 	step(`${drive} is in ${env.VERCEL_SANDBOX_PROJECT_ID}`);
 }
 
@@ -349,11 +414,49 @@ function closeEverything() {
 	if (apiHasTunnel) restartApi();
 }
 
+const [mode, ...extra] = process.argv.slice(2);
+if (
+	extra.length ||
+	(mode !== undefined &&
+		!["--check-database", "--check-access", "--repair-dev-login"].includes(
+			mode,
+		))
+)
+	fail(
+		"expected no argument or one of --check-database, --check-access, --repair-dev-login",
+	);
 await refuseProductionDatabase();
-if (process.argv.includes("--check-database")) process.exit(0);
+if (mode === "--check-database") process.exit(0);
+const api = env.NEXT_PUBLIC_API_URL ?? "";
+if (!env.AUTUMN_SECRET_KEY?.startsWith("am_sk_test_"))
+	fail(
+		"set AUTUMN_SECRET_KEY to an Autumn sandbox key in .env and restart the dev API",
+	);
+if (mode === "--repair-dev-login") {
+	devApiOrigin(api);
+	await repairDevLogin().catch((error: unknown) =>
+		fail(
+			error instanceof LoginRepairError
+				? error.message
+				: "Could not restore Local Admin. Check the dev database connection, schema and write permissions.",
+		),
+	);
+	process.exit(0);
+}
+const access = await checkDevAccess(api, ownsSession).catch((error: Error) =>
+	fail(error.message),
+);
+await checkSandboxEntitlement(
+	env.AUTUMN_SECRET_KEY,
+	access.organizationId,
+).catch((error: Error) => fail(error.message));
+step(
+	`Local Admin can list environments in organization ${access.organizationId}`,
+);
+if (mode === "--check-access") process.exit(0);
 await refuseProductionGateSecret();
 await refuseUnusableSandboxProject();
-await refuseMissingAgentToolsDrive(await seedDevEnvironment());
+await refuseMissingAgentToolsDrive(await seedDevEnvironment(access));
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 	process.on(signal, () => process.exit(1));

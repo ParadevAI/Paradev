@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import { AccountsToolbar } from "renderer/routes/_authenticated/settings/agents/components/AccountsToolbar";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AccountsTable } from "./AccountsTable";
 
@@ -322,6 +323,87 @@ export const MixedAgents: Story = {
 	},
 };
 
+export const ColdStart: Story = {
+	args: {
+		agent: undefined,
+		accounts: [],
+		isPending: true,
+		toolbar: <AccountsToolbar isBusy onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Reading usage…",
+		);
+		await expect(canvas.queryByRole("button", { name: "Refresh" })).toBeNull();
+		await expect(canvas.queryByRole("button", { name: /emails/ })).toBeNull();
+		await expect(canvas.queryByText("0 accounts")).toBeNull();
+		await expect(
+			canvasElement.querySelector('[data-slot="skeleton"]'),
+		).toBeVisible();
+	},
+};
+
+const cachedRows = [codexAccount, personalAccount, workAccount];
+const retry = fn();
+
+export const RouterUnavailable: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		loadFailed: true,
+		reorderDisabled: true,
+		toolbar: <AccountsToolbar isBusy={false} loadFailed onRefresh={retry} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const handles = canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		});
+		await expect(handles).toHaveLength(3);
+		for (const handle of handles) await expect(handle).toBeDisabled();
+		await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+		await expect(retry).toHaveBeenCalled();
+	},
+};
+
+export const CachedWhileLoading: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		isPending: true,
+		reorderDisabled: true,
+		toolbar: <AccountsToolbar isBusy onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("3 accounts")).toBeVisible();
+		await expect(canvas.queryByText("Reading usage…")).toBeNull();
+		await expect(
+			canvas.getByRole("button", { name: "Refresh" }),
+		).toBeDisabled();
+	},
+};
+
+export const ReadyToReorder: Story = {
+	args: {
+		agent: undefined,
+		accounts: cachedRows,
+		showLocalTag: true,
+		onReorder: fn(),
+		toolbar: <AccountsToolbar isBusy={false} onRefresh={fn()} />,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const handle of canvas.getAllByRole("button", {
+			name: /^Move .* in the order$/,
+		}))
+			await expect(handle).toBeEnabled();
+	},
+};
+
 export const MixedAgentsEmpty: Story = {
 	args: { agent: undefined, accounts: [] },
 	play: async ({ canvasElement }) => {
@@ -404,5 +486,70 @@ export const UnorderedAccountsAfterOrdered: Story = {
 			canvas.getAllByText(/^~\/\.local\/share\/opencode · /),
 		).toHaveLength(2);
 		await expect(canvas.getAllByText("Local")).toHaveLength(6);
+	},
+};
+
+export const PriorityOrder: Story = {
+	decorators: [
+		(Story) => (
+			<div data-testid="priority">
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		agent: undefined,
+		showLocalTag: true,
+		onReorder: fn(),
+		actionsFor: () => rowActions,
+		accounts: [
+			{
+				...codexAccount,
+				windows: [
+					{
+						id: "primary",
+						label: "Session (5h)",
+						usedPercent: 12,
+						resetsAt: null,
+					},
+					{ id: "secondary", label: "Weekly", usedPercent: 40, resetsAt: null },
+				],
+			},
+			{
+				...personalAccount,
+				email: "personal@example.com",
+				windows: [
+					{ id: "five_hour", label: "Session", usedPercent: 6, resetsAt: null },
+					{ id: "seven_day", label: "Weekly", usedPercent: 34, resetsAt: null },
+				],
+			},
+			{
+				...codexAccount,
+				accountKey: "codex-work",
+				sourceLabel: "~/.codex-2",
+				email: "work@example.com",
+			},
+		],
+	},
+
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("5h used")).toBeVisible();
+		await expect(canvas.getByText("7d used")).toBeVisible();
+		await expect(canvas.getByText("Resets")).toBeVisible();
+		await expect(
+			canvas.getAllByRole("button", { name: "Account actions" }),
+		).toHaveLength(3);
+		await expect(canvas.queryByText("5h")).toBeNull();
+	},
+};
+
+export const ManagedAndLocal: Story = {
+	args: {
+		agent: undefined,
+		showLocalTag: true,
+		onReorder: fn(),
+		actionsFor: () => rowActions,
+		accounts: [routerAccount, personalAccount],
 	},
 };

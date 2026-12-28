@@ -711,17 +711,6 @@ export const leaderboardRouter = createTRPCRouter({
 			return row ?? null;
 		}),
 
-	setVisibility: personProcedure
-		.input(joinSchema.pick({ visibility: true }))
-		.mutation(async ({ ctx, input }) => {
-			await requireParticipant(ctx.session.user.id);
-			await db
-				.update(publicProfiles)
-				.set({ visibility: input.visibility })
-				.where(eq(publicProfiles.userId, ctx.session.user.id));
-			return { success: true };
-		}),
-
 	leave: personProcedure.mutation(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 		await dbWs.transaction(async (tx) => {
@@ -857,10 +846,6 @@ export const leaderboardRouter = createTRPCRouter({
 			]).size;
 			return { written: rows.length, days: distinctDays, awarded };
 		}),
-
-	standings: personProcedure
-		.input(standingsSchema)
-		.query(async ({ input }) => await getStandings(input)),
 
 	public: createTRPCRouter({
 		standings: publicProcedure

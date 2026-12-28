@@ -259,8 +259,20 @@ export const workspaceRouter = router({
 		}),
 
 	delete: protectedProcedure
-		.input(z.object({ id: z.string() }))
+		.input(
+			z.object({ id: z.string(), deleteBranch: z.boolean().default(false) }),
+		)
 		.mutation(async ({ ctx, input }) => {
+			if (input.deleteBranch) {
+				const local = getLocalWorkspace(ctx.db, input.id);
+				if (local && isTombstoned(local)) {
+					throw new TRPCError({
+						code: "CONFLICT",
+						message:
+							"This workspace was already deleted. Its branch name may have been reused.",
+					});
+				}
+			}
 			// Legacy external surface used by CLI/SDK/MCP. Preserve its
 			// non-interactive contract while reusing the v2 cleanup path:
 			// force covers the git semantics (no dirty-worktree prompt), but
@@ -268,7 +280,7 @@ export const workspaceRouter = router({
 			// is nobody to prompt for a force-retry (#6174).
 			return destroyWorkspace(ctx, {
 				workspaceId: input.id,
-				deleteBranch: false,
+				deleteBranch: input.deleteBranch,
 				force: true,
 				teardownMode: "best-effort",
 			});

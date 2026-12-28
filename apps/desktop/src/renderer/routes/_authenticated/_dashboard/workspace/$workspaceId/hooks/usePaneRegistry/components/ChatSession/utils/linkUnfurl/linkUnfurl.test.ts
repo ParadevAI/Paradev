@@ -25,6 +25,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "google-sheets" } },
 		],
 		[
+			"https://developers.beeper.com/desktop-api/mcp/",
+			{ icon: { kind: "plugin", name: "beeper" } },
+		],
+		[
 			"https://acme.slack.com/archives/C1/p2",
 			{ icon: { kind: "plugin", name: "slack" } },
 		],
@@ -33,8 +37,89 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://miro.com/app/board/uXjVExample=/",
+			{ icon: { kind: "plugin", name: "miro" } },
+		],
+		[
+			"https://app.attio.com/acme/company/3f1c2b7e-0000-4000-8000-000000000000/overview",
+			{ icon: { kind: "plugin", name: "attio" } },
+		],
+		[
 			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
 			{ icon: { kind: "plugin", name: "launchdarkly" } },
+		],
+		[
+			"https://huggingface.co/acme/demo-model-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://hf.co/datasets/acme/demo-data",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://huggingface.co/acme/demo-model/resolve/main/config.json",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "config.json",
+			},
+		],
+		[
+			"https://huggingface.co/datasets/acme/demo-data/blob/main/data/train.parquet",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "train.parquet",
+			},
+		],
+		[
+			"https://huggingface.co/front/assets/logo.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "logo.svg",
+			},
+		],
+		[
+			"https://huggingface.co/avatars/0000000000000000.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "0000000000000000.svg",
+			},
+		],
+		[
+			"https://huggingface.co/datasets/front/demo.base",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://huggingface.co/spaces/acme/demo-0.5B",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://acme-demo-space.hf.space/assets/logo.svg",
+			{
+				icon: { kind: "plugin", name: "huggingface" },
+				label: "logo.svg",
+			},
+		],
+		[
+			"https://acme-demo-space.hf.space/",
+			{ icon: { kind: "plugin", name: "huggingface" } },
+		],
+		[
+			"https://serpapi.com/google-search-api",
+			{ icon: { kind: "plugin", name: "serpapi" } },
+		],
+		[
+			"https://app.netlify.com/projects/example-site/deploys",
+			{ icon: { kind: "plugin", name: "netlify" } },
+		],
+		[
+			"https://app.apollo.io/#/contacts/0123456789abcdef01234567",
+			{ icon: { kind: "plugin", name: "apollo" } },
+		],
+		["https://www.apollographql.com/docs", null],
+		["https://example-site.netlify.app/about", null],
+		[
+			"https://acme.monday.com/boards/1234567890/pulses/9876543210",
+			{ icon: { kind: "plugin", name: "monday" } },
 		],
 		[
 			"https://example.com/files/Side%20Letter.pdf",
@@ -49,6 +134,10 @@ describe("unfurlLink", () => {
 				icon: { kind: "plugin", name: "superset" },
 				label: "plugin-page-xy56xt",
 			},
+		],
+		[
+			"https://example-site.design.webflow.com/?pageId=0000",
+			{ icon: { kind: "plugin", name: "webflow" } },
 		],
 		[
 			"https://app.superset.sh/environments/e1",

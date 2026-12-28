@@ -9,6 +9,7 @@ import { requireCloudUnlessHost } from "./require-cloud";
 
 export interface ArchiveReport {
 	deleted: string[];
+	branchesDeleted?: string[];
 	notFound: string[];
 	failed: { id: string; reason: string }[];
 	warnings: string[];
@@ -33,29 +34,39 @@ export const workspaceBatchInput = z.object({
 		.describe("A single workspace UUID; the same as `ids` with one entry."),
 });
 
+const workspaceDeleteInput = workspaceBatchInput.extend({
+	deleteBranch: z
+		.boolean()
+		.optional()
+		.describe(
+			"Also delete each workspace's local branch with git branch -D, which can discard unmerged commits. For host workspaces only. `branchesDeleted` lists the workspace IDs whose branches are gone.",
+		),
+});
+
 export const workspacesDelete = defineOperation({
 	name: "workspaces_delete",
 	cli: ["workspaces", "delete"],
 	title: "Delete workspace",
 	description:
-		"Delete workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. The call fails when no workspace was deleted. Without hostId they are cloud workspaces, archived the same as workspaces_archive. With hostId the delete is permanent, so prefer workspaces_archive unless the user asks to delete: the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays. A teardown failure does not block the delete and is reported in `warnings`, and 'main'-type workspaces cannot be deleted.",
+		"Delete workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. The call fails when no workspace was deleted. Without hostId they are cloud workspaces, archived the same as workspaces_archive. With hostId the delete is permanent, so prefer workspaces_archive unless the user asks to delete: the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays unless deleteBranch is true. A workspace on the project's own checkout keeps that checkout and its branch. Teardown and branch deletion failures are reported in `warnings`.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
 		openWorldHint: true,
 	},
-	input: workspaceBatchInput,
+	input: workspaceDeleteInput,
 	run: (input, ctx) => runWorkspaceBatch(input, ctx, deleteOnHost),
 });
 
 type HostBatch = (
 	host: HostClient,
 	ids: string[],
+	deleteBranch?: boolean,
 ) => Promise<HostBatchOutcome[]>;
 
 /** Cloud workspaces are archived either way: they have no permanent delete. */
 export async function runWorkspaceBatch(
-	input: z.infer<typeof workspaceBatchInput>,
+	input: z.infer<typeof workspaceDeleteInput>,
 	ctx: ToolContext,
 	onHost: HostBatch,
 ): Promise<ArchiveReport> {
@@ -65,12 +76,19 @@ export async function runWorkspaceBatch(
 	}
 	const report: ArchiveReport = {
 		deleted: [],
+		...(input.deleteBranch ? { branchesDeleted: [] } : {}),
 		notFound: [],
 		failed: [],
 		warnings: [],
 	};
 
 	if (!input.hostId) {
+		if (input.deleteBranch) {
+			throw new ToolError(
+				"deleteBranch only applies to workspaces on a host",
+				"Pass --local or --host <id> in the CLI, or hostId in the API",
+			);
+		}
 		await requireCloudUnlessHost(ctx, input.hostId);
 		for (const id of ids) {
 			try {
@@ -84,9 +102,10 @@ export async function runWorkspaceBatch(
 	}
 
 	const host = await ctx.host(input.hostId);
-	for (const outcome of await onHost(host, ids)) {
+	for (const outcome of await onHost(host, ids, input.deleteBranch)) {
 		if (outcome.status === "deleted") {
 			report.deleted.push(outcome.id);
+			if (outcome.branchDeleted) report.branchesDeleted?.push(outcome.id);
 			for (const warning of outcome.warnings) {
 				report.warnings.push(`${outcome.id}: ${warning}`);
 			}

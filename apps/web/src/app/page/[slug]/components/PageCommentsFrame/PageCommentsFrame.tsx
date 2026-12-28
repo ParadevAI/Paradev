@@ -114,7 +114,7 @@ export function PageCommentsFrame({
 				onView={viewOffered}
 			/>
 			<div className="relative flex min-h-0 flex-1">
-				<main className="ph-no-capture min-h-0 flex-1">
+				<main className="min-h-0 flex-1">
 					<PageCommentsView
 						pageId={pageId}
 						src={src}

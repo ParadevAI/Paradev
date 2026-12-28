@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AgentMessage } from "@superset/chat/protocol";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
 	expectContentInside,
 	expectNoPageScroll,
@@ -29,7 +29,6 @@ const meta = {
 	args: {
 		item: reply("claude-opus-4-5"),
 		text: "Done.",
-		className: "opacity-100",
 	},
 	beforeEach: freezeStoryTime,
 	decorators: [
@@ -48,17 +47,24 @@ export const CopyOnly: Story = {};
 
 export const NoModel: Story = { args: { item: reply() } };
 
-/** Hidden until pointed at; the keyboard still reaches it. */
-export const HiddenUntilFocus: Story = {
-	args: { className: undefined },
+export const PartialResponse: Story = {
+	args: { partial: true, text: "I found two failing cases." },
+};
+
+export const CopyByKeyboard: Story = {
 	play: async ({ canvasElement }) => {
-		const footer = storyPane(canvasElement).firstElementChild as HTMLElement;
-		await expect(getComputedStyle(footer).opacity).toBe("0");
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
 		await userEvent.tab();
-		await expect(
-			within(canvasElement).getByRole("button", { name: "Copy message" }),
-		).toHaveFocus();
-		await waitFor(() => expect(getComputedStyle(footer).opacity).toBe("1"));
+		const button = within(canvasElement).getByRole("button", {
+			name: "Copy response",
+		});
+		await expect(button).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+		await expect(write).toHaveBeenCalledWith("Done.");
+		await expect(button).toHaveFocus();
 	},
 };
 

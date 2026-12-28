@@ -2,7 +2,12 @@ import { afterEach, expect, mock, test } from "bun:test";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
 import type { DurableEnvelope, DurableEvent } from "@superset/chat/protocol";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	type RenderResult,
+	render,
+} from "@testing-library/react";
 import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { pageLinkFinder } from "../../../../../../../../utils/pageLinks";
 import { ChatPaneActionsProvider } from "../../../../../../providers/ChatPaneActionsProvider";
@@ -14,6 +19,10 @@ import { transcriptRows } from "../../../../utils/transcriptRows";
 import { TurnStatusRow } from "./TurnStatusRow";
 
 afterEach(cleanup);
+
+function openMenu(view: RenderResult) {
+	fireEvent.keyDown(view.getByLabelText("More actions"), { key: "Enter" });
+}
 
 function journal(events: DurableEvent[]): DurableEnvelope[] {
 	return events.map((event, index) => ({
@@ -93,6 +102,10 @@ test("a reopened chat shows its failed turn as one card, and Continue continues 
 
 	const card = view.container.querySelector('[data-turn-failure="crashed"]');
 	expect(card?.textContent).toContain("The agent crashed");
+	expect(card?.textContent).toContain("acp agent exited (code 1)");
+	expect(card?.textContent).not.toContain("Segmentation fault");
+	openMenu(view);
+	fireEvent.click(view.getByText("Show details"));
 	expect(card?.textContent).toContain("Segmentation fault");
 	expect(rows.filter((row) => row.kind === "item").length).toBe(1);
 	fireEvent.click(view.getByText("Continue"));
@@ -167,8 +180,9 @@ test("a spend limit the host did not classify is a limit notice, not a red failu
 	);
 	expect(card?.getAttribute("role")).toBe("status");
 	expect(card?.textContent).toContain("Usage limit reached");
-	expect(card?.className).not.toContain("destructive");
-	for (const action of ["Switch account", "Change model", "Continue"]) {
+	expect(view.getByText("Switch account").closest("button")).toBeTruthy();
+	openMenu(view);
+	for (const action of ["Change model", "Continue"]) {
 		expect(view.getByText(action)).toBeTruthy();
 	}
 	expect(card?.textContent).not.toContain("workspace API usage limits");
@@ -176,7 +190,7 @@ test("a spend limit the host did not classify is a limit notice, not a red failu
 	expect(card?.textContent).toContain("workspace API usage limits");
 });
 
-test("an unclassified limit on an agent with switchable logins offers the account menu in place of the Switch account button", () => {
+test("an unclassified limit on an agent with switchable logins opens the account menu from Switch account", () => {
 	const view = render(
 		<QueryClientProvider client={new QueryClient()}>
 			<TurnFailureActionsProvider
@@ -201,9 +215,44 @@ test("an unclassified limit on an agent with switchable logins offers the accoun
 			</TurnFailureActionsProvider>
 		</QueryClientProvider>,
 	);
-	expect(view.getByLabelText("Switch account")).toBeTruthy();
-	expect(view.queryByText("Switch account")).toBeNull();
+	const trigger = view.getByRole("button", { name: "Switch account" });
+	expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+	openMenu(view);
+	expect(view.getAllByText("Switch account")).toHaveLength(1);
 	expect(view.getByText("Change model")).toBeTruthy();
+});
+
+test("an older Claude process exit can restart the agent without prompting the dead session", () => {
+	const continueAfterFailure = mock(async () => true);
+	const continueTask = mock(() => {});
+	const view = render(
+		<TurnFailureActionsProvider
+			value={{
+				blocked: false,
+				continueTask,
+				continueAfterFailure,
+				dismissed: new Set(),
+				setDismissed: () => {},
+			}}
+		>
+			<TurnStatusRow
+				error={{
+					kind: "unknown",
+					message:
+						"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
+				}}
+				latest
+				status="failed"
+				turnId="t1"
+			/>
+		</TurnFailureActionsProvider>,
+	);
+	const button = view.getByRole("button", { name: "Continue" });
+	fireEvent.click(button);
+	fireEvent.click(button);
+	expect(continueAfterFailure).toHaveBeenCalledTimes(1);
+	expect(continueAfterFailure).toHaveBeenCalledWith("t1");
+	expect(continueTask).not.toHaveBeenCalled();
 });
 
 function authCard(actions: Partial<TurnFailureActions>) {
@@ -244,16 +293,16 @@ test("an auth failure in manual mode offers no sign-in: Continue or agent settin
 		startNewChat: async () => true,
 	});
 	expect(view.container.textContent).toContain("The agent is signed out");
-	expect(view.container.textContent).toContain("In manual mode");
-	expect(view.container.textContent).toContain("turn off manual mode");
+	expect(view.container.textContent).toContain("Manual mode is on");
+	openMenu(view);
 	expect(view.queryByText("Sign in")).toBeNull();
 	expect(view.queryByText("Sign in to continue")).toBeNull();
 	expect(view.queryByText("Change model")).toBeNull();
 	expect(view.queryByText("Start a new chat")).toBeNull();
-	fireEvent.click(view.getByText("Continue"));
-	expect(restartAndContinue).toHaveBeenCalledTimes(1);
 	fireEvent.click(view.getByText("Agent settings"));
 	expect(openAgentSettings).toHaveBeenCalledTimes(1);
+	fireEvent.click(view.getByText("Continue"));
+	expect(restartAndContinue).toHaveBeenCalledTimes(1);
 });
 
 test("a turn cut off when Paradev closed is a quiet paused line that resumes", () => {

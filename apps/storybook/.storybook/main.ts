@@ -9,6 +9,7 @@ import {
 	STAND_INS,
 	WEB_TITLE_PREFIX,
 } from "../../web/src/lib/storybook/standIns";
+import { automationStandIns } from "./automationStandIns";
 
 const STORY_FILES = "**/*.stories.@(ts|tsx)";
 
@@ -82,9 +83,47 @@ const config: StorybookConfig = {
 		{ from: "./fixtures", to: "/fixtures" },
 	],
 	viteFinal: (viteConfig) => {
+		viteConfig.optimizeDeps = {
+			...viteConfig.optimizeDeps,
+			exclude: [...(viteConfig.optimizeDeps?.exclude ?? []), "smol-toml"],
+		};
 		// Storybook adds its own React plugin; ours replaces it rather than stacking on it.
 		viteConfig.plugins = [
 			webStandIns(),
+			{
+				name: "desktop-workspace-stand-ins",
+				enforce: "pre",
+				resolveId(source, importer) {
+					if (source === "renderer/lib/host-event-bus") {
+						return path.resolve(
+							import.meta.dirname,
+							"../../desktop/src/renderer/lib/storybook/offlineEventBus.ts",
+						);
+					}
+					if (
+						source ===
+							"renderer/routes/_authenticated/_dashboard/hooks/usePageHeaderData" &&
+						importer?.endsWith("/PagePaneTitle/PagePaneTitle.tsx")
+					) {
+						return path.resolve(
+							path.dirname(importer),
+							"../../../../components/RightPaneArea/storybook/usePageHeaderData.ts",
+						);
+					}
+					if (
+						source ===
+							"renderer/routes/_authenticated/_dashboard/components/PageViewer" &&
+						importer?.endsWith("/PagePane/PagePane.tsx")
+					) {
+						return path.resolve(
+							path.dirname(importer),
+							"../../../../components/RightPaneArea/storybook/PageViewer/PageViewer.tsx",
+						);
+					}
+					return null;
+				},
+			},
+			automationStandIns(),
 			...withoutReactPlugin(viteConfig.plugins ?? []),
 			tailwindcss(),
 			reactPlugin(),
@@ -96,6 +135,14 @@ const config: StorybookConfig = {
 			"process.env.NODE_ENV": JSON.stringify("development"),
 			"process.env": {},
 			"process.platform": JSON.stringify("darwin"),
+		};
+		const entries = viteConfig.optimizeDeps?.entries ?? [];
+		viteConfig.optimizeDeps = {
+			...viteConfig.optimizeDeps,
+			entries: [
+				...(typeof entries === "string" ? [entries] : entries),
+				"../desktop/src/renderer/**/RightPaneArea.stories.tsx",
+			],
 		};
 		return viteConfig;
 	},

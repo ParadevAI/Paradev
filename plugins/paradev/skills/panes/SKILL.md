@@ -26,8 +26,8 @@ main area unless the user asks for the sidebar.
 1. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["panes"]) | .commands[].path[1]' || paradev panes --help`
    and require `list`, `split`, `new-tab`, `resize`, `equalize`, `move`, `swap`,
    `focus`, and `close`; sidebar control also needs `open` and `sidebar`.
-   `panes` is new in CLI 1.38.0. If it is missing, run
-   `superset update` and recheck. The app-bundled CLI (`~/.paradev/bin/superset`)
+   `panes` is new in CLI 1.38.0. If it is missing, use the
+   [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install) and recheck. The app-bundled CLI (`~/.paradev/bin/superset`)
    updates only with the desktop app, so if it still lacks `panes`, updating
    the app is the fix.
 2. In the current workspace, set `WS=$SUPERSET_WORKSPACE_ID`. Otherwise set

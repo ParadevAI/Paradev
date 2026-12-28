@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { LiveTurns, TaskActions } from "@superset/chats-sync";
 import type { ComponentProps, RefObject } from "react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ACTIVITY, NOW, STATE, TASK_ID } from "./fixtures";
 import {
 	DEFAULT_TASK_PANEL_WIDTH,
@@ -22,7 +22,7 @@ const taskActions = {
 	activity: fn(async () => ACTIVITY),
 } as unknown as TaskActions;
 
-const LIVE: LiveTurns = { active: [], finished: [], quiet: [] };
+const LIVE: LiveTurns = { active: [], finished: [], quiet: [], failures: [] };
 
 const ROW: RefObject<HTMLElement | null> = { current: null };
 
@@ -62,7 +62,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+	play: async ({ canvasElement, args }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Tasks" }),
+		);
+		await expect(args.onBack).toHaveBeenCalledOnce();
+		await expect(args.onClose).not.toHaveBeenCalled();
+	},
+};
 
 export const NarrowestWidth: Story = {
 	beforeEach: () => {

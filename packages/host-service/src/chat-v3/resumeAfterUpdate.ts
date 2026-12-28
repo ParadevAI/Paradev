@@ -5,10 +5,7 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import {
-	CONTINUE_AFTER_UPDATE_PROMPT,
-	withoutWaitingContinues,
-} from "@superset/chat/core";
+import { continuePrompt, withoutWaitingContinues } from "@superset/chat/core";
 import { userContentSchema } from "@superset/chat/protocol";
 import type { ChatRuntime } from "@superset/chat-runtime";
 import { z } from "zod";
@@ -99,9 +96,7 @@ export function resumeUnfinishedChats(options: {
 				sourceSessionId: chat.sessionId,
 				cwd: options.resolveCwd(session.scopeId),
 				prompts: [
-					...(interrupted
-						? [[{ type: "text" as const, text: CONTINUE_AFTER_UPDATE_PROMPT }]]
-						: []),
+					...(interrupted ? [continuePrompt("after_update")] : []),
 					...prompts,
 				],
 			});

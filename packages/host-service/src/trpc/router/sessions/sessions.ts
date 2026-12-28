@@ -47,6 +47,7 @@ export const sessionsRouter = router({
 				surface: "chat",
 			});
 			return {
+				supportsPinnedModel: true,
 				supported:
 					!!target && !!ctx.runtime.chat?.()?.live.supports(target.harness),
 			};

@@ -2,9 +2,9 @@
 
 import { Trans } from "@lingui/react/macro";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	type ChangelogEntry,
 	formatChangelogDate,
@@ -70,13 +70,13 @@ export function ChangelogEntryLayout({
 			{/* Back link section */}
 			<div className="relative border-b border-border">
 				<div className="max-w-3xl mx-auto px-6 py-4">
-					<Link
+					<LocaleLink
 						href="/changelog"
 						className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 					>
 						<ArrowLeft className="h-4 w-4" />
 						<Trans>Back to Changelog</Trans>
-					</Link>
+					</LocaleLink>
 				</div>
 			</div>
 
@@ -108,13 +108,13 @@ export function ChangelogEntryLayout({
 					<GridCross className="top-0 right-0" />
 				</div>
 				<div className="max-w-3xl mx-auto px-6 py-10">
-					<Link
+					<LocaleLink
 						href="/changelog"
 						className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
 					>
 						<ArrowLeft className="h-4 w-4" />
 						<Trans>All updates</Trans>
-					</Link>
+					</LocaleLink>
 				</div>
 			</footer>
 		</article>
