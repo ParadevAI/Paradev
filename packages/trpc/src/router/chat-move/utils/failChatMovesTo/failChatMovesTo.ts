@@ -1,8 +1,8 @@
 import { db } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { eq } from "drizzle-orm";
 import { callMoves } from "../../../../lib/moves";
-import { isLiveStatus } from "../../../cloud-workspace/live";
 
 export async function organizationOf(
 	workspaceId: string,
@@ -35,7 +35,7 @@ export async function failChatMovesTo(
 		if (
 			current &&
 			(current.providerSandboxId !== providerSandboxId ||
-				isLiveStatus(current.status))
+				isLiveCloudWorkspaceStatus(current.status))
 		) {
 			return;
 		}

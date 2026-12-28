@@ -13,6 +13,7 @@ import {
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
 import { isCloudUsageRefusal, MACHINE_SIZES } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { parseProjectConfig } from "@superset/shared/project-config";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
@@ -60,7 +61,6 @@ import {
 } from "../../lib/sandbox/environment-build";
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
-import { isLiveStatus } from "../cloud-workspace/live";
 import { recordBootEnd } from "../cloud-workspace/sandbox-sleep";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
@@ -317,7 +317,7 @@ async function loadPromotable(
 	cloudWorkspaceId: string,
 ) {
 	const workspace = await loadVisibleWorkspace(ctx, cloudWorkspaceId);
-	if (!isLiveStatus(workspace.status)) {
+	if (!isLiveCloudWorkspaceStatus(workspace.status)) {
 		throw userError({
 			code: "PRECONDITION_FAILED",
 			message: "Only a ready workspace can become an environment",

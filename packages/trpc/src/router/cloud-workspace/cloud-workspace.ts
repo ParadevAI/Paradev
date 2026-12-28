@@ -14,6 +14,7 @@ import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	isCloudAgentId,
 } from "@superset/shared/cloud-agent-launch";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import {
@@ -49,7 +50,6 @@ import {
 	primaryRepository,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
-	sandboxExists,
 	stopAndSnapshot,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -75,7 +75,6 @@ import { recordCloudWorkspaceActivity } from "./activity";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
 import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
-import { isLiveStatus } from "./live";
 import { assertMayBoot, queueSettleWorkspace } from "./meter";
 import {
 	nextSandboxNameFor,
@@ -84,7 +83,7 @@ import {
 } from "./provision";
 import { listPullRequests } from "./pull-requests";
 import { cloudWorkspaceRecordRouter } from "./record";
-import { recordSandboxAwake } from "./sandbox-expiry";
+import { queueWatch, recordSandboxAwake } from "./sandbox-expiry";
 import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import {
 	cloudWorkspaceOutputSchema,
@@ -140,7 +139,7 @@ async function loadReadyWorkspace(
 	await assertMember(ctx, row.organizationId);
 	await assertCloudAccess(ctx, row.organizationId);
 	if (!(await canOpenWorkspace(row, ctx.principal.userId))) throw notFound();
-	if (!isLiveStatus(row.status)) {
+	if (!isLiveCloudWorkspaceStatus(row.status)) {
 		throw new TRPCError({
 			code: "PRECONDITION_FAILED",
 			message: `Cloud workspace is ${row.status}`,
@@ -148,6 +147,14 @@ async function loadReadyWorkspace(
 		});
 	}
 	return row;
+}
+
+function stillStarting(cause?: unknown): TRPCError {
+	return new TRPCError({
+		code: "TIMEOUT",
+		message: "Cloud workspace is still starting",
+		cause,
+	});
 }
 
 /**
@@ -201,13 +208,7 @@ async function addressSandbox(
 				i18nKey: CLOUD_WORKSPACE_NOT_STARTED_KEY,
 			});
 		}
-		if (error instanceof SandboxNotReadyError) {
-			throw new TRPCError({
-				code: "TIMEOUT",
-				message: "Cloud workspace is still starting",
-				cause: error,
-			});
-		}
+		if (error instanceof SandboxNotReadyError) throw stillStarting(error);
 		throw error;
 	}
 }
@@ -1038,12 +1039,11 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			let row = await loadVisibleWorkspace(ctx, input.id);
-			const resumable =
+			const onDrive =
 				row.status === "archived" &&
 				row.provider === "vercel" &&
-				Boolean(row.workspaceDrive) &&
-				(await sandboxExists(row.providerSandboxId));
-			if (resumable && !row.sandboxSessionId) {
+				Boolean(row.workspaceDrive);
+			if (onDrive && !row.sandboxSessionId) {
 				const current = await withProvisionLock(row.id, () =>
 					loadVisibleWorkspace(ctx, input.id),
 				);
@@ -1054,44 +1054,51 @@ export const cloudWorkspaceRouter = {
 					return { unarchived: false };
 				row = current;
 			}
-			if (row.status === "archived" && !resumable) {
+			const box = onDrive
+				? await describeSandbox(row.providerSandboxId).catch((error) =>
+						error instanceof SandboxUnavailableError
+							? null
+							: Promise.reject(error),
+					)
+				: null;
+			if (box?.starting) throw stillStarting();
+			if (row.status === "archived" && !box) {
 				const environment = await db.query.environments.findFirst({
 					columns: { version: true },
 					where: eq(environments.id, row.environmentId),
 				});
 				if (environment) assertEnvironmentHasDrives(environment);
 			}
-			const providerSandboxId = resumable
-				? row.providerSandboxId
-				: nextSandboxNameFor(row.id);
-			const revived = await transitionCloudWorkspace(
-				resumable
-					? {
-							id: row.id,
-							from: ["archived"],
-							box: row.providerSandboxId,
-							to:
-								row.sandboxExpiresAt &&
-								row.sandboxExpiresAt.getTime() <= Date.now()
-									? "asleep"
-									: "awake",
-							set: { deletedAt: null },
-						}
-					: {
-							id: row.id,
-							from: ["archived"],
-							box: row.providerSandboxId,
-							to: "provisioning",
-							set: {
-								provider: "vercel",
-								providerSandboxId,
-								sandboxSessionId: null,
-								sandboxExpiresAt: null,
-								sandboxUrl: null,
-								deletedAt: null,
-							},
+			const providerSandboxId = nextSandboxNameFor(row.id);
+			const revived = box
+				? await transitionCloudWorkspace({
+						id: row.id,
+						from: ["archived"],
+						box: row.providerSandboxId,
+						to: box.running ? "awake" : "asleep",
+						set: box.running
+							? {
+									sandboxUrl: box.hostTarget,
+									sandboxExpiresAt: box.expiresAt,
+									sandboxSessionId: box.sessionId,
+									deletedAt: null,
+								}
+							: { deletedAt: null },
+					})
+				: await transitionCloudWorkspace({
+						id: row.id,
+						from: ["archived"],
+						box: row.providerSandboxId,
+						to: "provisioning",
+						set: {
+							provider: "vercel",
+							providerSandboxId,
+							sandboxSessionId: null,
+							sandboxExpiresAt: null,
+							sandboxUrl: null,
+							deletedAt: null,
 						},
-			);
+					});
 			if (!revived) return { unarchived: false };
 			await recordCloudWorkspaceActivity(
 				db,
@@ -1100,7 +1107,8 @@ export const cloudWorkspaceRouter = {
 				{ event: "unarchived" },
 			);
 			nudge(row.organizationId, "cloud_workspaces");
-			if (resumable) {
+			if (box?.expiresAt) await queueWatch(row.id, box.expiresAt);
+			if (box) {
 				await queueChatMovesTo(row.id).catch((error) =>
 					console.error(
 						`[cloud-workspace] could not start the chat moving into ${row.id}`,
