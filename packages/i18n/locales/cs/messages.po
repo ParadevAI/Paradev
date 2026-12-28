@@ -13,15 +13,6 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: 3
-msgid "{passingChecks}/{0} checks passing"
-msgstr "Prošlo {passingChecks}/{0} kontrol"
-
-#. js-lingui-explicit-id
-msgid "Close {title}"
-msgstr "Zavřít {title}"
-
 msgid " and "
 msgstr " a "
 
