@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, other {Gói tiếp theo của bạn cho phép # thành v
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, other {Gói của bạn cho phép # thành viên.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, other {Gói của bạn bao gồm # môi trường. Hãy lưu trữ một môi trường để có chỗ.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, other {Gói của bạn bao gồm # môi trường. {used} môi trường hiện có vẫn hoạt động, nhưng bạn không thể thêm nữa.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# dòng}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · vào {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# tin nhắn đang chờ trong hàng đợi} other {# tin nhắn đang chờ trong hàng đợi}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Đã đạt giới hạn # environment} other {Đã đạt giới hạn # environment}}"
 
 msgid "{readPercent}% read"
 msgstr "đã đọc {readPercent}%"
@@ -15039,6 +15042,9 @@ msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói. Hãy nhờ chủ sở hữu nâng cấp."
 
+msgid "Only an owner can change the plan."
+msgstr "Chỉ chủ sở hữu mới đổi được gói."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Chỉ chủ sở hữu hoặc quản trị viên mới có thể liên kết tổ chức này."
 
@@ -24111,6 +24117,9 @@ msgstr "Nâng cấp"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Nâng cấp để dùng máy lớn hơn"
+
 msgid "Upgrade to {planName}"
 msgstr "Nâng cấp lên {planName}"
 
@@ -24119,9 +24128,6 @@ msgstr "Nâng cấp lên Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Nâng cấp lên Pro tại {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Nâng cấp lên Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Nâng cấp tổ chức của bạn, kết nối GitHub và chọn Cloud trong màn hình không gian làm việc mới."

@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, other {다음 플랜은 멤버를 #명까지 허용합�
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, other {현재 플랜은 멤버를 #명까지 허용합니다.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, other {현재 플랜에는 환경 #개가 포함됩니다. 공간을 확보하려면 하나를 보관하세요.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, other {현재 플랜에는 환경 #개가 포함됩니다. 기존 {used}개는 계속 작동하지만 더 추가할 수 없습니다.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {#줄}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · 대상 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {대기열에서 대기 중인 메시지 #개} other {대기열에서 대기 중인 메시지 #개}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, other {환경 한도 #개에 도달함}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% 읽음"
@@ -15039,6 +15042,9 @@ msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다. 소유자에게 업그레이드를 요청하세요."
 
+msgid "Only an owner can change the plan."
+msgstr "플랜은 소유자만 변경할 수 있습니다."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "소유자 또는 관리자만 이 조직을 연결할 수 있습니다."
 
@@ -24111,6 +24117,9 @@ msgstr "업그레이드"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "의존성을 업그레이드하고 깨진 부분 고치기…"
 
+msgid "Upgrade for bigger machines"
+msgstr "더 큰 머신을 사용하려면 업그레이드"
+
 msgid "Upgrade to {planName}"
 msgstr "{planName}(으)로 업그레이드"
 
@@ -24119,9 +24128,6 @@ msgstr "Pro로 업그레이드"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "{upgradeHost}에서 Pro로 업그레이드"
-
-msgid "Upgrade to Team"
-msgstr "Team으로 업그레이드"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "조직을 업그레이드하고 GitHub를 연결한 뒤 새 워크스페이스 화면에서 클라우드를 선택하세요."

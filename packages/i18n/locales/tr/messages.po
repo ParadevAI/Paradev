@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, one {Sonraki planınız # üyeye izin veriyor.} other {S
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Planınız # üyeye izin veriyor.} other {Planınız # üyeye izin veriyor.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Planınız # ortam içeriyor. Yer açmak için arşivleyin.} other {Planınız # ortam içeriyor. Yer açmak için birini arşivleyin.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Planınız # ortam içeriyor. Mevcut {used} ortamınız çalışmaya devam eder, ancak yenisini ekleyemezsiniz.} other {Planınız # ortam içeriyor. Mevcut {used} ortamınız çalışmaya devam eder, ancak yenisini ekleyemezsiniz.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · hedef {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {Kuyrukta bekleyen # mesaj} other {Kuyrukta bekleyen # mesaj}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {# ortam sınırına ulaşıldı} other {# ortam sınırına ulaşıldı}}"
 
 msgid "{readPercent}% read"
 msgstr "%{readPercent} okundu"
@@ -15039,6 +15042,9 @@ msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir. Yükseltme için sahibinize başvurun."
 
+msgid "Only an owner can change the plan."
+msgstr "Planı yalnızca bir sahip değiştirebilir."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Bu kuruluşu yalnızca bir sahip veya yönetici bağlayabilir."
 
@@ -24111,6 +24117,9 @@ msgstr "Yükselt"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Daha büyük makineler için yükseltin"
+
 msgid "Upgrade to {planName}"
 msgstr "{planName} planına yükselt"
 
@@ -24119,9 +24128,6 @@ msgstr "Pro'ya yükselt"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "{upgradeHost} adresinden Pro'ya yükseltin"
-
-msgid "Upgrade to Team"
-msgstr "Team'e yükselt"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Kuruluşunuzu yükseltin, GitHub'ı bağlayın ve yeni çalışma alanı ekranında Bulut'u seçin."

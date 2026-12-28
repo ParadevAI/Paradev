@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, other {次のプランでは # 人までメンバーを�
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, other {現在のプランでは # 人までメンバーを追加できます。}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, other {ご利用のプランには # 件の環境が含まれています。追加するには 1 件アーカイブしてください。}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, other {ご利用のプランには # 件の環境が含まれています。 既存の {used} 件は引き続き使えますが、これ以上追加できません。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · {base} 向け"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {キューで待機中のメッセージ #件} other {キューで待機中のメッセージ #件}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, other {環境の上限 (# 個) に達しました}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}%読了"
@@ -15039,6 +15042,9 @@ msgstr "プランを変更できるのは組織のオーナーのみです。"
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "プランを変更できるのは組織のオーナーのみです。オーナーにアップグレードを依頼してください。"
 
+msgid "Only an owner can change the plan."
+msgstr "プランを変更できるのはオーナーのみです。"
+
 msgid "Only an owner or admin can link this organization."
 msgstr "この組織をリンクできるのはオーナーまたは管理者のみです。"
 
@@ -24111,6 +24117,9 @@ msgstr "アップグレード"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "依存関係を更新して壊れた箇所を直す…"
 
+msgid "Upgrade for bigger machines"
+msgstr "アップグレードしてより大きなマシンを使う"
+
 msgid "Upgrade to {planName}"
 msgstr "{planName} にアップグレード"
 
@@ -24119,9 +24128,6 @@ msgstr "Pro にアップグレード"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "{upgradeHost} で Pro にアップグレード"
-
-msgid "Upgrade to Team"
-msgstr "Team にアップグレード"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "組織のプランをアップグレードし、GitHub を接続して、新規ワークスペース画面で「クラウド」を選びます。"

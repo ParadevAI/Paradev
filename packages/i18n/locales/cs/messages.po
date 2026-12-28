@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, one {Váš další tarif umožňuje # člena.} few {Vá�
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Váš tarif umožňuje # člena.} few {Váš tarif umožňuje # členy.} many {Váš tarif umožňuje # člena.} other {Váš tarif umožňuje # členů.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Váš plán zahrnuje # prostředí. Archivujte ho, abyste uvolnili místo.} few {Váš plán zahrnuje # prostředí. Archivujte některé, abyste uvolnili místo.} many {Váš plán zahrnuje # prostředí. Archivujte některé, abyste uvolnili místo.} other {Váš plán zahrnuje # prostředí. Archivujte některé, abyste uvolnili místo.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Váš plán zahrnuje # prostředí. Vašich {used} stávajících funguje dál, ale další přidat nelze.} few {Váš plán zahrnuje # prostředí. Vašich {used} stávajících funguje dál, ale další přidat nelze.} many {Váš plán zahrnuje # prostředí. Vašich {used} stávajících funguje dál, ale další přidat nelze.} other {Váš plán zahrnuje # prostředí. Vašich {used} stávajících funguje dál, ale další přidat nelze.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · cíl {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# zpráva čeká ve frontě} few {# zprávy čekají ve frontě} many {# zprávy čeká ve frontě} other {# zpráv čeká ve frontě}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Dosažen limit # prostředí} few {Dosažen limit # prostředí} many {Dosažen limit # prostředí} other {Dosažen limit # prostředí}}"
 
 msgid "{readPercent}% read"
 msgstr "přečteno {readPercent} %"
@@ -15039,6 +15042,9 @@ msgstr "Tarif může změnit jen vlastník organizace."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Tarif může změnit jen vlastník organizace. Požádejte ho o přechod na Pro."
 
+msgid "Only an owner can change the plan."
+msgstr "Tarif může změnit jen vlastník."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Tuto organizaci může propojit jen vlastník nebo správce."
 
@@ -24111,6 +24117,9 @@ msgstr "Přejít výš"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Aktualizuj závislost a oprav, co se rozbije…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Přejít na vyšší plán pro větší stroje"
+
 msgid "Upgrade to {planName}"
 msgstr "Přejít na {planName}"
 
@@ -24119,9 +24128,6 @@ msgstr "Přejít na Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Přejděte na Pro na {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Přejít na Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Upgradujte svou organizaci, připojte GitHub a na obrazovce nového pracovního prostoru vyberte Cloud."

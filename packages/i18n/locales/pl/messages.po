@@ -1235,6 +1235,12 @@ msgstr "{limit, plural, one {Twój następny plan pozwala na # członka.} few {T
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Twój plan pozwala na # członka.} few {Twój plan pozwala na # członków.} many {Twój plan pozwala na # członków.} other {Twój plan pozwala na # członka.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Twój plan obejmuje # środowisko. Zarchiwizuj je, aby zrobić miejsce.} few {Twój plan obejmuje # środowiska. Zarchiwizuj jedno, aby zrobić miejsce.} many {Twój plan obejmuje # środowisk. Zarchiwizuj jedno, aby zrobić miejsce.} other {Twój plan obejmuje # środowiska. Zarchiwizuj jedno, aby zrobić miejsce.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Twój plan obejmuje # środowisko. Twoje obecne ({used}) nadal działają, ale nie możesz dodać kolejnych.} few {Twój plan obejmuje # środowiska. Twoje obecne ({used}) nadal działają, ale nie możesz dodać kolejnych.} many {Twój plan obejmuje # środowisk. Twoje obecne ({used}) nadal działają, ale nie możesz dodać kolejnych.} other {Twój plan obejmuje # środowiska. Twoje obecne ({used}) nadal działają, ale nie możesz dodać kolejnych.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
 
@@ -1523,9 +1529,6 @@ msgstr "{pullRequests} · do {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# wiadomość czeka w kolejce} few {# wiadomości czekają w kolejce} many {# wiadomości czeka w kolejce} other {# wiadomości czeka w kolejce}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Osiągnięto limit # środowiska} few {Osiągnięto limit # środowisk} many {Osiągnięto limit # środowisk} other {Osiągnięto limit # środowiska}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% przeczytane"
@@ -15039,6 +15042,9 @@ msgstr "Tylko właściciel organizacji może zmienić plan."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Tylko właściciel organizacji może zmienić plan. Poproś go o zmianę na Pro."
 
+msgid "Only an owner can change the plan."
+msgstr "Tylko właściciel może zmienić plan."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Tylko właściciel lub administrator może połączyć tę organizację."
 
@@ -24111,6 +24117,9 @@ msgstr "Podnieś plan"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Zaktualizuj zależność i napraw to, co się zepsuje…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Przejdź na wyższy plan, aby używać większych maszyn"
+
 msgid "Upgrade to {planName}"
 msgstr "Przejdź na {planName}"
 
@@ -24119,9 +24128,6 @@ msgstr "Przejdź na Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Przejdź na Pro na {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Przejdź na Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Zmień plan organizacji, połącz GitHub i wybierz Chmura na ekranie nowego obszaru roboczego."
