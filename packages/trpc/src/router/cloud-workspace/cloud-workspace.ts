@@ -94,6 +94,7 @@ import {
 	startCloudWorkspace,
 } from "./start";
 import { transitionCloudWorkspace } from "./transition";
+import { toCloudWorkspaceListItem } from "./views";
 import {
 	restartCloudWorkspace,
 	type WakeCaller,
@@ -311,7 +312,7 @@ export const cloudWorkspaceRouter = {
 				ctx.principal.userId,
 			);
 			return rows.map(({ workspace, createdBy }) => ({
-				...withClientStatus(ctx.client, workspace),
+				...withClientStatus(ctx.client, toCloudWorkspaceListItem(workspace)),
 				createdBy,
 				presence: NO_PRESENCE,
 				tags: tagsByWorkspaceId.get(workspace.id) ?? [],
@@ -595,7 +596,8 @@ export const cloudWorkspaceRouter = {
 				columns: { id: true, name: true, image: true },
 			});
 			return {
-				...withClientStatus(ctx.client, row),
+				...withClientStatus(ctx.client, toCloudWorkspaceListItem(row)),
+				initialLaunch: row.initialLaunch,
 				createdBy: creator
 					? { userId: creator.id, name: creator.name, image: creator.image }
 					: null,
@@ -641,7 +643,10 @@ export const cloudWorkspaceRouter = {
 				);
 			}
 			nudge(row.organizationId, "cloud_workspaces");
-			return withClientStatus(ctx.client, renamed ?? row);
+			return withClientStatus(
+				ctx.client,
+				toCloudWorkspaceListItem(renamed ?? row),
+			);
 		}),
 
 	/**
@@ -682,7 +687,10 @@ export const cloudWorkspaceRouter = {
 			// Tags are personal, but the caller's other windows learn of the
 			// change only through the organization channel.
 			nudge(row.organizationId, "cloud_workspaces");
-			return { ...withClientStatus(ctx.client, row), tags: input.tags };
+			return {
+				...withClientStatus(ctx.client, toCloudWorkspaceListItem(row)),
+				tags: input.tags,
+			};
 		}),
 
 	/**
