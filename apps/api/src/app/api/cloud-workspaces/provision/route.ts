@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 const payloadSchema = z
 	.object({
 		cloudWorkspaceId: z.string().uuid(),
+		providerSandboxId: z.string().optional(),
 		/** Absent when the user typed a name, which the row already holds. */
 		namingPrompt: z.string().max(CLOUD_AGENT_PROMPT_MAX_LENGTH).optional(),
 		launch: cloudAgentLaunchSchema.optional(),

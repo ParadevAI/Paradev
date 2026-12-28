@@ -50,7 +50,7 @@ Two agents editing the same file on different branches means merge conflicts, an
 ```bash
 for slice in api cli web; do
   paradev workspaces create --project <projectId> \
-    --name "migrate-$slice" --branch "migrate/$slice" --local \
+    --name "migrate-$slice" --branch "migrate/$slice" --local --tag date-fns-migration \
     --agent claude \
     --prompt "Migrate the $slice slice from moment to date-fns, per plan.md. Only touch files in your slice. Run the affected tests before finishing."
 done

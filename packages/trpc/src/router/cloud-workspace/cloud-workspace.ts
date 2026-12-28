@@ -38,7 +38,6 @@ import {
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
 import { logControl } from "../../lib/control-log";
-import { callMoves } from "../../lib/moves";
 import { nudge, readWorkspaceForwards } from "../../lib/realtime";
 import {
 	CloudWorkspaceNotStartedError,
@@ -62,6 +61,8 @@ import {
 	attachWorkspaceMove,
 	type SkippedChat,
 } from "../chat-move/utils/createWorkspaceMove";
+import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
+import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import {
 	canOpenWorkspace,
 	isListed,
@@ -76,7 +77,11 @@ import { withClientStatus } from "./client-status";
 import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
 import { isLiveStatus } from "./live";
 import { assertMayBoot, queueSettleWorkspace } from "./meter";
-import { nextSandboxNameFor } from "./provision";
+import {
+	nextSandboxNameFor,
+	sandboxNameFor,
+	withProvisionLock,
+} from "./provision";
 import { listPullRequests } from "./pull-requests";
 import { cloudWorkspaceRecordRouter } from "./record";
 import { recordSandboxAwake } from "./sandbox-expiry";
@@ -560,11 +565,14 @@ export const cloudWorkspaceRouter = {
 									userId: ctx.principal.userId,
 								}).catch(async (error: unknown) => {
 									// An attach that landed before its reply was lost would block the workspace's next move.
-									await callMoves(input.organizationId, {
-										op: "failInto",
-										toWorkspaceId: workspaceId,
-										error: "The cloud workspace could not start",
-									}).catch((failError: unknown) =>
+									await failChatMovesTo(
+										{
+											id: workspaceId,
+											organizationId: input.organizationId,
+											providerSandboxId: sandboxNameFor(workspaceId),
+										},
+										"The cloud workspace could not start",
+									).catch((failError: unknown) =>
 										console.error(
 											`[cloud-workspace] could not end the move into ${workspaceId}`,
 											failError,
@@ -1025,12 +1033,23 @@ export const cloudWorkspaceRouter = {
 	unarchive: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			const row = await loadVisibleWorkspace(ctx, input.id);
+			let row = await loadVisibleWorkspace(ctx, input.id);
 			const resumable =
 				row.status === "archived" &&
 				row.provider === "vercel" &&
 				Boolean(row.workspaceDrive) &&
 				(await sandboxExists(row.providerSandboxId));
+			if (resumable && !row.sandboxSessionId) {
+				const current = await withProvisionLock(row.id, () =>
+					loadVisibleWorkspace(ctx, input.id),
+				);
+				if (
+					current.status !== "archived" ||
+					current.providerSandboxId !== row.providerSandboxId
+				)
+					return { unarchived: false };
+				row = current;
+			}
 			if (row.status === "archived" && !resumable) {
 				const environment = await db.query.environments.findFirst({
 					columns: { version: true },
@@ -1038,11 +1057,15 @@ export const cloudWorkspaceRouter = {
 				});
 				if (environment) assertEnvironmentHasDrives(environment);
 			}
+			const providerSandboxId = resumable
+				? row.providerSandboxId
+				: nextSandboxNameFor(row.id);
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {
 							id: row.id,
 							from: ["archived"],
+							box: row.providerSandboxId,
 							to:
 								row.sandboxExpiresAt &&
 								row.sandboxExpiresAt.getTime() <= Date.now()
@@ -1053,10 +1076,13 @@ export const cloudWorkspaceRouter = {
 					: {
 							id: row.id,
 							from: ["archived"],
+							box: row.providerSandboxId,
 							to: "provisioning",
 							set: {
 								provider: "vercel",
-								providerSandboxId: nextSandboxNameFor(row.id),
+								providerSandboxId,
+								sandboxSessionId: null,
+								sandboxExpiresAt: null,
 								sandboxUrl: null,
 								deletedAt: null,
 							},
@@ -1070,8 +1096,15 @@ export const cloudWorkspaceRouter = {
 				{ event: "unarchived" },
 			);
 			nudge(row.organizationId, "cloud_workspaces");
-			if (!resumable) {
-				queueProvision({ cloudWorkspaceId: row.id });
+			if (resumable) {
+				await queueChatMovesTo(row.id).catch((error) =>
+					console.error(
+						`[cloud-workspace] could not start the chat moving into ${row.id}`,
+						error,
+					),
+				);
+			} else {
+				queueProvision({ cloudWorkspaceId: row.id, providerSandboxId });
 			}
 			return { unarchived: true };
 		}),

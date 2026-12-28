@@ -6227,6 +6227,9 @@ msgstr "Kopiuj ID organizacji"
 msgid "Copy Page URL"
 msgstr "Kopiuj URL strony"
 
+msgid "Copy partial response"
+msgstr "Kopiuj częściową odpowiedź"
+
 msgid "Copy path"
 msgstr "Kopiuj ścieżkę"
 
@@ -6239,17 +6242,26 @@ msgstr "Kopiuj ścieżkę względną"
 msgid "Copy Relative Path"
 msgstr "Kopiuj ścieżkę względną"
 
+msgid "Copy response"
+msgstr "Kopiuj odpowiedź"
+
 msgid "Copy Selection"
 msgstr "Kopiuj zaznaczenie"
 
 msgid "Copy session ID"
 msgstr "Kopiuj ID sesji"
 
+msgid "Copy table"
+msgstr "Kopiuj tabelę"
+
 msgid "Copy task ID"
 msgstr "Kopiuj ID zadania"
 
 msgid "Copy terminal ID"
 msgstr "Kopiuj ID terminala"
+
+msgid "Copy text"
+msgstr "Kopiuj tekst"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Skopiuj ścieżkę obszaru roboczego do schowka"
@@ -9092,6 +9104,9 @@ msgstr "Rozwiń grupę"
 
 msgid "Expand project"
 msgstr "Rozwiń projekt"
+
+msgid "Expand table"
+msgstr "Rozwiń tabelę"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Rozwiń prawy panel na całe okno lub przywróć go"
@@ -25405,6 +25420,9 @@ msgstr "Możesz wyświetlać tę stronę, ale nie możesz jej komentować"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Nie możesz dodać projektu, dopóki Git nie zostanie zainstalowany. Następne ekrany zaproponują to ponownie."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Nie możesz zalogować się do Paradev za pomocą tego konta. Jeśli uważasz, że to pomyłka, skontaktuj się z pomocą techniczną."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "Nie możesz opuścić organizacji, ponieważ jesteś jej jedynym właścicielem"
 
@@ -25514,6 +25532,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Konto możesz połączyć później w Ustawienia → Połączenia"
+
+msgid "Your account has been suspended"
+msgstr "Twoje konto zostało zawieszone"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Konto jest dezaktywowane i wkrótce zostanie trwale usunięte. Reaktywuj je, aby przywrócić dokładnie taki stan jak przedtem."

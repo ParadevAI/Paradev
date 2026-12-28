@@ -6227,6 +6227,9 @@ msgstr "复制组织ID"
 msgid "Copy Page URL"
 msgstr "复制页面URL"
 
+msgid "Copy partial response"
+msgstr "复制部分回复"
+
 msgid "Copy path"
 msgstr "复制路径"
 
@@ -6239,17 +6242,26 @@ msgstr "复制相对路径"
 msgid "Copy Relative Path"
 msgstr "复制相对路径"
 
+msgid "Copy response"
+msgstr "复制回复"
+
 msgid "Copy Selection"
 msgstr "复制所选内容"
 
 msgid "Copy session ID"
 msgstr "复制会话 ID"
 
+msgid "Copy table"
+msgstr "复制表格"
+
 msgid "Copy task ID"
 msgstr "复制任务 ID"
 
 msgid "Copy terminal ID"
 msgstr "复制终端ID"
+
+msgid "Copy text"
+msgstr "复制文本"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "将工作区路径复制到剪贴板"
@@ -9092,6 +9104,9 @@ msgstr "展开分组"
 
 msgid "Expand project"
 msgstr "展开项目"
+
+msgid "Expand table"
+msgstr "展开表格"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "将右侧面板扩展至整个窗口，或恢复原状"
@@ -25405,6 +25420,9 @@ msgstr "你可以查看此页面，但不能评论"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "安装 Git 之前无法添加项目。接下来的页面会再次提供安装。"
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "你无法使用此账号登录 Paradev。如果你认为这是误操作，请联系支持团队。"
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的所有者，无法退出组织"
 
@@ -25514,6 +25532,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"
+
+msgid "Your account has been suspended"
+msgstr "你的账号已被停用"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "你的账户已停用，并将很快被永久删除。重新激活即可恢复到你离开时的状态。"

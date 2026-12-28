@@ -135,6 +135,8 @@ const ROWS = {
 	replyFooter: {
 		kind: "reply_footer",
 		key: "footer-1",
+		replyIds: [reply.id],
+		partial: false,
 		groupStart: false,
 		item: reply,
 	},
@@ -169,7 +171,6 @@ const meta = {
 	beforeEach: () => freezeNow(),
 	args: {
 		row: ROWS.working,
-		lastReply: true,
 		snapshot: SNAPSHOT,
 		childrenByParent: deriveChildrenByParent(SNAPSHOT),
 		isEntryCollapsed: (_key, defaultCollapsed) => defaultCollapsed,
@@ -257,6 +258,7 @@ const WHOLE_TURN = [
 	ROWS.changedFiles,
 	failedLong,
 	ROWS.worked,
+	{ ...ROWS.replyFooter, partial: true },
 ];
 
 export const WholeTurnNarrow: Story = {

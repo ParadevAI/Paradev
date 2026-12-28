@@ -6227,6 +6227,9 @@ msgstr "조직 ID 복사"
 msgid "Copy Page URL"
 msgstr "페이지 URL 복사"
 
+msgid "Copy partial response"
+msgstr "부분 응답 복사"
+
 msgid "Copy path"
 msgstr "경로 복사"
 
@@ -6239,17 +6242,26 @@ msgstr "상대 경로 복사"
 msgid "Copy Relative Path"
 msgstr "상대 경로 복사"
 
+msgid "Copy response"
+msgstr "응답 복사"
+
 msgid "Copy Selection"
 msgstr "선택 항목 복사"
 
 msgid "Copy session ID"
 msgstr "세션 ID 복사"
 
+msgid "Copy table"
+msgstr "표 복사"
+
 msgid "Copy task ID"
 msgstr "작업 ID 복사"
 
 msgid "Copy terminal ID"
 msgstr "터미널 ID 복사"
+
+msgid "Copy text"
+msgstr "텍스트 복사"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "워크스페이스 경로를 클립보드에 복사합니다"
@@ -9092,6 +9104,9 @@ msgstr "그룹 펼치기"
 
 msgid "Expand project"
 msgstr "프로젝트 펼치기"
+
+msgid "Expand table"
+msgstr "표 펼치기"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "오른쪽 패널을 창 전체로 확장하거나 원래대로 복원"
@@ -25405,6 +25420,9 @@ msgstr "이 페이지를 볼 수는 있지만 댓글을 달 수는 없습니다"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Git을 설치하기 전에는 프로젝트를 추가할 수 없습니다. 다음 화면에서 다시 안내합니다."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "이 계정으로는 Paradev에 로그인할 수 없습니다. 잘못 정지되었다고 생각되시면 고객 지원팀에 문의하세요."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "유일한 소유자는 조직에서 나갈 수 없습니다"
 
@@ -25514,6 +25532,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "계정은 나중에 설정 → 연결에서 연결할 수 있습니다"
+
+msgid "Your account has been suspended"
+msgstr "계정이 정지되었습니다"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "계정이 비활성화되었으며 곧 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다."

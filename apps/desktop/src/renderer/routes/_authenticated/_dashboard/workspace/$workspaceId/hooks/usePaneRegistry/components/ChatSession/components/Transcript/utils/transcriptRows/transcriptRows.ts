@@ -86,6 +86,8 @@ export type TranscriptRow =
 			key: string;
 			groupStart: false;
 			item: AgentMessage;
+			replyIds: readonly string[];
+			partial: boolean;
 	  }
 	| {
 			kind: "changed_files";

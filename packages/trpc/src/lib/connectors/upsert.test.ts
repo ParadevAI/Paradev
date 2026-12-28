@@ -4,6 +4,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
+import * as owner from "../lock-credential-owner";
 import * as triggerPins from "./trigger-pins";
 
 // The conflict check answers with a live row in another organization.
@@ -57,6 +58,7 @@ const installOf = (
 	manifest: { extensions: { superset: { connector: { slug: connector } } } },
 });
 
+stub(owner, { lockCredentialOwner: async () => {} });
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>

@@ -34,7 +34,7 @@ With the MCP tools, set up a feature with the tool of the same name: `automation
 | Feature | Why it 10x's you | Live setup |
 | --- | --- | --- |
 | Automations | Scheduled agents: triage, changelogs, standups run while you sleep | `paradev automations create`, then `paradev automations logs` to review runs |
-| Parallel workspaces | Every task gets an isolated worktree; run several agents at once instead of queueing | `paradev workspaces create --local --project <id> --name "<task>" --branch <branch> --agent claude --prompt "..."` |
+| Parallel workspaces | Every task gets an isolated worktree; run several agents at once instead of queueing | `paradev workspaces create --local --project <id> --name "<task>" --branch <branch> --tag <shared-tag> --agent claude --prompt "..."` |
 | PR review workspaces | Check out any PR into its own workspace in one command | `paradev workspaces create --local --project <id> --pr <number> --name "PR <number>"` |
 | Cloud workspaces | Agents keep working with the laptop shut, and teammates can open them | `paradev workspaces create --environment <id> --name "<task>" --agent claude --prompt "..."`, `paradev workspaces share add <id> --user <email>` |
 | Tasks | A shared queue agents can pick up; track work across sessions | `paradev tasks create --title "..."`, `paradev tasks update` |

@@ -6227,6 +6227,9 @@ msgstr "Sao chép ID tổ chức"
 msgid "Copy Page URL"
 msgstr "Sao chép URL trang"
 
+msgid "Copy partial response"
+msgstr "Sao chép phản hồi chưa hoàn tất"
+
 msgid "Copy path"
 msgstr "Sao chép đường dẫn"
 
@@ -6239,17 +6242,26 @@ msgstr "Sao chép đường dẫn tương đối"
 msgid "Copy Relative Path"
 msgstr "Sao chép đường dẫn tương đối"
 
+msgid "Copy response"
+msgstr "Sao chép phản hồi"
+
 msgid "Copy Selection"
 msgstr "Sao chép vùng chọn"
 
 msgid "Copy session ID"
 msgstr "Sao chép ID phiên"
 
+msgid "Copy table"
+msgstr "Sao chép bảng"
+
 msgid "Copy task ID"
 msgstr "Sao chép ID tác vụ"
 
 msgid "Copy terminal ID"
 msgstr "Sao chép ID terminal"
+
+msgid "Copy text"
+msgstr "Sao chép văn bản"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Sao chép đường dẫn workspace vào clipboard"
@@ -9092,6 +9104,9 @@ msgstr "Mở rộng nhóm"
 
 msgid "Expand project"
 msgstr "Mở rộng dự án"
+
+msgid "Expand table"
+msgstr "Mở rộng bảng"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Mở rộng ngăn bên phải để lấp đầy cửa sổ, hoặc khôi phục"
@@ -25405,6 +25420,9 @@ msgstr "Bạn có thể xem trang này nhưng không thể bình luận"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Bạn chưa thể thêm dự án cho đến khi cài đặt Git. Các màn hình tiếp theo sẽ đề xuất lại."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Bạn không thể đăng nhập vào Paradev bằng tài khoản này. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ với bộ phận hỗ trợ."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "Bạn không thể rời tổ chức khi là chủ sở hữu duy nhất"
 
@@ -25514,6 +25532,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"
+
+msgid "Your account has been suspended"
+msgstr "Tài khoản của bạn đã bị tạm ngưng"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Tài khoản của bạn đã bị vô hiệu hóa và sẽ sớm bị xóa vĩnh viễn. Kích hoạt lại để khôi phục đúng như lúc bạn rời đi."

@@ -8,6 +8,11 @@ import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { bearer, jwt } from "better-auth/plugins";
 import { z } from "zod";
+import {
+	guardCredentials,
+	type latestBanEvent,
+	userInfoGuard,
+} from "./account-access";
 import { consentResources, oauthClientOptions } from "./lib/oauth-resources";
 
 // Guards the bun patch on @better-auth/oauth-provider (patches/README.md).
@@ -23,13 +28,15 @@ const GRACE_MS = 10 * 60 * 1000;
 
 type Row = Record<string, unknown>;
 
-async function setup(clientId = CLIENT_ID) {
+async function setup(clientId = CLIENT_ID, lookup?: typeof latestBanEvent) {
 	const db: Record<string, Row[]> = {};
 	const warnings: string[] = [];
 	const auth = betterAuth({
 		baseURL: API_URL,
 		secret: "oauth-provider-patch-test-secret-0123456789",
-		database: memoryAdapter(db),
+		database: lookup
+			? guardCredentials(memoryAdapter(db), lookup)
+			: memoryAdapter(db),
 		logger: {
 			level: "warn",
 			log: (_level: string, message: string) => warnings.push(message),
@@ -38,6 +45,7 @@ async function setup(clientId = CLIENT_ID) {
 			bearer(),
 			jwt(),
 			oauthProvider({
+				customUserInfoClaims: lookup ? userInfoGuard(lookup) : undefined,
 				loginPage: `${API_URL}/sign-in`,
 				consentPage: `${API_URL}/consent`,
 				...oauthClientOptions(API_URL, ADMIN_URL),
@@ -176,6 +184,31 @@ async function setup(clientId = CLIENT_ID) {
 		warnings,
 	};
 }
+
+test("a ban invalidates offline OAuth access and refresh even after a lift", async () => {
+	let event: Awaited<ReturnType<typeof latestBanEvent>>;
+	const t = await setup(CLIENT_ID, async () => event);
+	await t.seedRefreshToken("offline");
+	const response = await t.refresh("offline");
+	expect(response.status).toBe(200);
+	const tokens = z
+		.object({ access_token: z.string(), refresh_token: z.string() })
+		.parse(await response.json());
+	const userInfo = () =>
+		t.auth.handler(
+			new Request(`${API_URL}/api/auth/oauth2/userinfo`, {
+				headers: { authorization: `Bearer ${tokens.access_token}` },
+			}),
+		);
+	expect((await userInfo()).status).toBe(200);
+	for (const banned of [true, false]) {
+		event = { banned, id: banned ? 1 : 2, createdAt: new Date() };
+		expect((await userInfo()).status).toBe(401);
+		expect(await (await t.refresh(tokens.refresh_token)).json()).toMatchObject({
+			error: "invalid_grant",
+		});
+	}
+});
 
 test("a loopback MCP registration can omit the application type", async () => {
 	const { auth } = await setup();

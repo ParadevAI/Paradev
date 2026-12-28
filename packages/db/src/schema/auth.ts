@@ -57,6 +57,23 @@ export const users = authSchema.table(
 export type SelectUser = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+export const accountBanEvents = authSchema.table(
+	"account_ban_events",
+	{
+		id: integer().generatedAlwaysAsIdentity().primaryKey(),
+		userId: uuid("user_id").notNull(),
+		actorId: uuid("actor_id").notNull(),
+		banned: boolean().notNull(),
+		reason: text().notNull(),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.defaultNow()
+			.notNull(),
+	},
+	(table) => [
+		index("account_ban_events_user_id_id_idx").on(table.userId, table.id),
+	],
+);
+
 export const sessions = authSchema.table(
 	"sessions",
 	{
