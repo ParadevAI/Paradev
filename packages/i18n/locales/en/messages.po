@@ -25390,6 +25390,9 @@ msgstr "You can view this page but not comment on it"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "You can't add a project until Git is installed. The next screens will offer it again."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "You cannot leave the organization as the only owner"
 
@@ -25499,6 +25502,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Your account can be connected later in Settings → Connections"
+
+msgid "Your account has been suspended"
+msgstr "Your account has been suspended"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."

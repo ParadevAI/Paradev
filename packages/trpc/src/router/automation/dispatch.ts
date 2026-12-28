@@ -1,3 +1,4 @@
+import { latestBanEvent } from "@superset/auth/account-access";
 import { mintUserJwt } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import type { AutomationRunErrorCode } from "@superset/db/enums";
@@ -166,6 +167,24 @@ export async function dispatchAutomation(
 		return dispatchToDev({ ...automation, devAgentId, devGroupId }, cause);
 	}
 
+	if ((await latestBanEvent(automation.ownerUserId))?.banned) {
+		const error = "Automation owner cannot start a run";
+		const inserted = await recordUndispatched(
+			automation,
+			cause,
+			automation.targetHostId,
+			"dispatch_failed",
+			error,
+			null,
+			retry,
+		);
+		return {
+			status: "dispatch_failed",
+			runId: inserted?.id ?? null,
+			error,
+			errorCode: null,
+		};
+	}
 	if (automation.targetHostId === CLOUD_HOST_ID) {
 		return dispatchRun(
 			automation,
@@ -518,7 +537,7 @@ async function recordUndispatched(
 	hostId: string | null,
 	status: "skipped_offline" | "dispatch_failed",
 	error: string,
-	errorCode: AutomationRunErrorCode,
+	errorCode: AutomationRunErrorCode | null,
 	retry: boolean,
 ): Promise<{ id: string } | undefined> {
 	const [row] = retry

@@ -37,6 +37,8 @@ for (const browserUrl of [
  ];
  const dbUtils = await import("@superset/db/utils");
  const { spyOn } = await import("bun:test");
+ const {db}=await import("@superset/db/client");
+ spyOn(db.query.accountBanEvents,"findFirst").mockImplementation(async()=>undefined);
  spyOn(dbUtils, "findOrgMembership").mockImplementation(async () => ({ role: "member" }));
  auth.api.getSession = async () => ({ user: { id: "user-1" } });
  const { GET: connectGoogle } = await import("./src/app/api/integrations/google/connect/route.ts");

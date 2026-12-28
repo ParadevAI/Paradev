@@ -12,7 +12,10 @@ import { linearTokenResponseSchema } from "@superset/trpc/integrations/linear";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { STATE_COOKIES } from "@/lib/integrations/oauthFlow";
-import { resolveCallback } from "@/lib/integrations/resolveCallback";
+import {
+	onConnectionDenied,
+	resolveCallback,
+} from "@/lib/integrations/resolveCallback";
 import { upsertIdentity } from "@/lib/integrations/upsertIdentity";
 import { linearStateSchema, verifySignedState } from "@/lib/oauth-state";
 
@@ -51,6 +54,7 @@ export async function GET(request: Request) {
 
 	const connector = requireConnector("linear");
 	const result = await upsertConnection({
+		authorizedAt: callback.authorizedAt,
 		connector,
 		slug: "linear",
 		authMethod: connectorMethod(connector, "oauth2").type,
@@ -68,7 +72,9 @@ export async function GET(request: Request) {
 			account: { id: linearOrg.id, label: linearOrg.name },
 			user: { id: viewer.id, label: viewer.displayName },
 		},
-	});
+	}).catch(onConnectionDenied);
+	if (!result) return fail("unauthorized");
+
 	if (result.conflict) {
 		const owner = result.conflict.ownerEmail
 			? `&owner=${encodeURIComponent(result.conflict.ownerEmail)}`
