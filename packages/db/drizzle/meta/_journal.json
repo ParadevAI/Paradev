@@ -1646,6 +1646,13 @@
       "when": 1798399099037,
       "tag": "0234_account_ban_events",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1798493657673,
+      "tag": "0235_staff_members",
+      "breakpoints": true
     }
   ]
 }

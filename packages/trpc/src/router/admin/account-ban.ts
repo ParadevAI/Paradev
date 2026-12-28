@@ -76,7 +76,7 @@ async function requireStaffSession(
 				gt(sessions.expiresAt, new Date()),
 			),
 		);
-	if (!actor || !actor.emailVerified || !hasAdminAccess(actor))
+	if (!actor || !(await hasAdminAccess({ id: actorId, ...actor })))
 		throw new TRPCError({ code: "FORBIDDEN" });
 }
 

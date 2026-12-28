@@ -10,7 +10,6 @@ import {
 import {
 	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
-	STAFF_EMAIL_DOMAINS,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -414,10 +413,10 @@ function assertInBoxOrganization(
 }
 
 export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
-	if (!hasAdminAccess(ctx.session.user)) {
+	if (!(await hasAdminAccess(ctx.session.user))) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
-			message: `Admin access requires a verified ${STAFF_EMAIL_DOMAINS.join(" or ")} email.`,
+			message: "Admin access is for staff accounts.",
 		});
 	}
 

@@ -74,6 +74,15 @@ export const accountBanEvents = authSchema.table(
 	],
 );
 
+/** The accounts with admin access. Only a migration or SQL writes it. */
+export const staffMembers = authSchema.table("staff_members", {
+	userId: uuid("user_id").primaryKey(),
+	addedByUserId: uuid("added_by_user_id"),
+	createdAt: timestamp("created_at", { withTimezone: true })
+		.defaultNow()
+		.notNull(),
+});
+
 export const sessions = authSchema.table(
 	"sessions",
 	{
