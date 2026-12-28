@@ -237,6 +237,17 @@ describe("watchSandboxExpiry", () => {
 		expectAsleepGuardedBy("session_1");
 	});
 
+	test("the limit counts from the expiry Vercel gives, not from an older one on the row", async () => {
+		storedExpiry = new Date(NOW - 10 * MINUTE);
+		liveExpiry = new Date(NOW - 5_000);
+		describedSessionId = "session_1";
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"rewatched",
+		);
+		expect(watches).toHaveLength(1);
+		expect(writes).toEqual([]);
+	});
+
 	test("a session a failed wake left starting is watched again, not ended or recorded asleep", async () => {
 		storedStatus = "asleep";
 		storedExpiry = new Date(NOW - 5_000);
@@ -387,6 +398,19 @@ describe("a stale record never marks a running box asleep", () => {
 				expiresAt: null,
 				sessionId: "session_2",
 				starting: true,
+			},
+		]);
+		expect(writes).toEqual([]);
+	});
+
+	test("the reconcile records nothing for a box listed running past its expiry", async () => {
+		storedExpiry = new Date(NOW - MINUTE);
+		await syncSandboxExpiries([
+			{
+				name: "ws-box",
+				expiresAt: storedExpiry,
+				sessionId: "session_1",
+				starting: false,
 			},
 		]);
 		expect(writes).toEqual([]);

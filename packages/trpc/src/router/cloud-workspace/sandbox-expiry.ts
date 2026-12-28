@@ -182,7 +182,8 @@ export async function watchSandboxExpiry({
 		return "rewatched";
 	}
 	if (live?.starting || live?.running) {
-		const waited = Date.now() - row.sandboxExpiresAt.getTime();
+		const expiredAt = live.expiresAt ?? row.sandboxExpiresAt;
+		const waited = Date.now() - expiredAt.getTime();
 		if (waited > MAX_CONFIRM_WAIT_MS) return "skipped";
 		await queueConfirmWatch(cloudWorkspaceId);
 		return "rewatched";
@@ -233,7 +234,7 @@ export async function syncSandboxExpiries(
 		if (expiresAt && expiresAt.getTime() > now) {
 			await recordSandboxAwake(row.id, { expiresAt, sessionId });
 			await queueWatch(row.id, expiresAt);
-		} else if (sessionId && !starting) {
+		} else if (!expiresAt && sessionId && !starting) {
 			await recordStopSeen(row, { sessionId });
 		}
 	}
