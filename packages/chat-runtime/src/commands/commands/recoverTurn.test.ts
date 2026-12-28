@@ -300,3 +300,101 @@ test("the replacement owns the launch as soon as its retry prompt is durable", a
 		await runtime.dispose();
 	}
 });
+
+test("Resume cannot start a saved agent while Continue is preparing it", async () => {
+	const { runtime, input, agents } = await failedChat({
+		saved: true,
+		crashed: true,
+	});
+	try {
+		const cwd = "/tmp/workspace";
+		const retry = runtime.commands.recoverTurn({ ...input, cwd });
+		const resume = { cwd, harnessSessionId: "native" };
+		expect(() =>
+			runtime.commands.createSession({
+				cwd,
+				commandId: randomUUID(),
+				scopeId: input.workspaceId,
+				harness: FAKE_HARNESS,
+				resume: { harnessSessionId: "native" },
+			}),
+		).toThrow("recovery");
+		expect(() =>
+			runtime.commands.continueSession({
+				...resume,
+				sessionId: input.sessionId,
+			}),
+		).toThrow("recovery");
+		expect(await retry).toBeTruthy();
+		expect(agents).toHaveLength(2);
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("an abandoned retry cannot reopen during adapter shutdown", async () => {
+	const { runtime, source, input, agents } = await failedChat({ saved: true });
+	try {
+		const cwd = "/tmp/workspace";
+		const retry = runtime.commands.recoverTurn({ ...input, cwd });
+		const staged = runtime.sessions
+			.listByScope(input.workspaceId)
+			.find((r) => r.sessionId !== input.sessionId);
+		const adapter = agents[1];
+		if (!staged || !adapter) throw new Error("Missing staged agent");
+		const dispose = adapter.dispose.bind(adapter);
+		let blocked = false;
+		adapter.dispose = async () => {
+			try {
+				runtime.commands.continueSession({
+					sessionId: staged.sessionId,
+					cwd,
+					harnessSessionId: "native",
+				});
+			} catch {
+				blocked = true;
+			}
+			await dispose();
+		};
+		source.prompt([{ type: "text", text: "new" }], "second");
+		expect(await retry).toBeNull();
+		expect(blocked).toBe(true);
+		expect(runtime.live.get(staged.sessionId)).toBeNull();
+		expect(runtime.sessions.get(staged.sessionId)).toBeNull();
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test.each([
+	"before",
+	"after",
+])("a failure %s the retry commit leaves exactly one open session", async (phase) => {
+	const { runtime, input } = await failedChat({ saved: true });
+	try {
+		const append = runtime.journal.appendEnvelope.bind(runtime.journal);
+		runtime.journal.appendEnvelope = (id, event, handoff) => {
+			if (!handoff) return append(id, event);
+			if (phase === "after") append(id, event, handoff);
+			throw new Error("injected failure");
+		};
+		await expect(
+			runtime.commands.recoverTurn({ ...input, cwd: "/tmp/workspace" }),
+		).rejects.toThrow("injected failure");
+		const rows = runtime.sessions.listByScope(input.workspaceId);
+		const owner =
+			phase === "before"
+				? input.sessionId
+				: rows.find((row) => row.sessionId !== input.sessionId)?.sessionId;
+		if (!owner) throw new Error("Missing owner");
+		expect(
+			rows.filter((r) => runtime.live.get(r.sessionId)).map((r) => r.sessionId),
+		).toEqual([owner]);
+		expect(rows.filter((r) => !r.closedAt).map((r) => r.sessionId)).toEqual([
+			owner,
+		]);
+		expect(rows).toHaveLength(phase === "before" ? 1 : 2);
+	} finally {
+		await runtime.dispose();
+	}
+});
