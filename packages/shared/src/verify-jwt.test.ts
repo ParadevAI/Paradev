@@ -5,6 +5,7 @@ import {
 	tokenIssuer,
 	verifyJWT,
 	verifyUserBearer,
+	WorkerAccessUnavailable,
 } from "./verify-jwt";
 
 const { publicKey, privateKey } = await generateKeyPair("RS256");
@@ -89,6 +90,24 @@ describe("verifyUserBearer", () => {
 });
 
 describe("verifyJWT", () => {
+	test("a key outage is retryable while invalid tokens stay denied", async () => {
+		const offline = Bun.serve({
+			port: 0,
+			fetch: () => new Response(null, { status: 503 }),
+		});
+		try {
+			const url = offline.url.origin;
+			const token = await sign({ sub: "user-1" }, url, url);
+			await expect(verifyJWT(token, url)).rejects.toBeInstanceOf(
+				WorkerAccessUnavailable,
+			);
+			expect(await verifyJWT("garbage", url)).toBeNull();
+			expect(await verifyUserBearer(token, url, [url])).toBeNull();
+		} finally {
+			offline.stop(true);
+		}
+	});
+
 	test("reads the claims a Worker acts on", async () => {
 		const token = await sign({ sub: "user-1", organizationIds: ["org-1"] });
 		allowed = token;

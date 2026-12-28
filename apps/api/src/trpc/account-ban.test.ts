@@ -18,10 +18,12 @@ const key = {
 	alg: "RS256",
 };
 let event: { id: number; banned: boolean; createdAt: Date } | undefined;
+let keysAvailable = false;
 stub(globalThis, {
 	fetch: async (input: URL | string) => {
 		if (String(input) !== `${apiUrl}/api/auth/jwks`)
 			throw Error("unexpected request");
+		if (!keysAvailable) return new Response(null, { status: 503 });
 		return Response.json({ keys: [key] });
 	},
 });
@@ -48,6 +50,8 @@ test("signed CLI tokens are denied by tRPC, MCP and Worker authorization across 
 	const context = (req: Request) =>
 		createContext({ req, resHeaders: new Headers() });
 	const old = await request();
+	expect((await POST(old)).status).toBe(503);
+	keysAvailable = true;
 	expect((await context(old)).session?.user.id).toBe(userId);
 	expect((await POST(old)).status).toBe(204);
 	for (const banned of [true, false]) {
