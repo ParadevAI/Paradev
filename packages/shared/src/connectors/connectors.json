@@ -2241,17 +2241,15 @@
 					"authorization_url": "https://mcp.attio.com/mcp",
 					"scopes": ["openid", "offline_access", "mcp", "email"],
 					"identity": {
-						"url": "https://mcp.attio.com/oidc/userinfo",
-						"method": "GET",
-						"headers": {
-							"Authorization": "Bearer ${config.access_token}"
-						},
+						"mcp": "https://mcp.attio.com/mcp",
+						"tool": "whoami",
+						"arguments": {},
 						"account": {
-							"id": "$.sub",
-							"label": "$.email"
+							"id": "$.access_token_claims.workspace_id",
+							"label": "$.workspace_name"
 						},
 						"user": {
-							"id": "$.sub",
+							"id": "$.access_token_claims.sub",
 							"label": "$.email"
 						}
 					},

@@ -2084,50 +2084,115 @@ describe("probeIdentity", () => {
 		});
 	});
 
-	test("attio_mcp asks the OIDC userinfo endpoint on Attio's MCP host", async () => {
-		const calls = respond({
-			sub: "5d0a4c1e-0000-4000-8000-000000000001",
-			email: "one@example.com",
-			email_verified: true,
+	describe("attio_mcp", () => {
+		const PERSON = "00000000-0000-4000-8000-0000000000aa";
+		const WORKSPACE_A = "00000000-0000-4000-8000-000000000001";
+		const WORKSPACE_B = "00000000-0000-4000-8000-000000000002";
+
+		const attioToken = (workspace: { workspace_id?: string }) =>
+			fakeJwt({
+				iss: "https://app.attio.com",
+				aud: "https://mcp.attio.com/mcp",
+				client_id: "00000000-0000-4000-8000-0000000000c1",
+				sub: PERSON,
+				sid: "00000000-0000-4000-8000-0000000000d1",
+				jti: "00000000-0000-4000-8000-0000000000e1",
+				iat: 1_899_913_600,
+				exp: 1_900_000_000,
+				scope: "openid offline_access mcp email",
+				...workspace,
+			});
+
+		const respondWhoami = (workspaceName: string) => {
+			const calls: {
+				url: string;
+				method?: string;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({ url, method: body.method, params: body.params });
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: {
+									workspace_member_id: "00000000-0000-4000-8000-0000000000b1",
+									email: "user@example.test",
+									name: "Example User",
+									access_level: "member",
+									workspace_slug: "example",
+									workspace_name: workspaceName,
+									teams: [],
+								},
+								content: [
+									{
+										type: "text",
+										text: `Example User is a member of ${workspaceName}.`,
+									},
+								],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (token: string) =>
+			probeIdentity(
+				"attio_mcp",
+				connectorMethod(requireConnector("attio_mcp")),
+				token,
+			);
+
+		test("names the token's workspace from whoami's structured result, not its prose", async () => {
+			const calls = respondWhoami("Workspace A");
+
+			const identity = await probe(attioToken({ workspace_id: WORKSPACE_A }));
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.attio.com/mcp",
+				method: "tools/call",
+				params: { name: "whoami", arguments: {} },
+			});
+			expect(identity.account).toEqual({
+				id: WORKSPACE_A,
+				label: "Workspace A",
+			});
+			expect(identity.user).toEqual({ id: PERSON, label: "user@example.test" });
 		});
 
-		const identity = await probeIdentity(
-			"attio_mcp",
-			connectorMethod(requireConnector("attio_mcp")),
-			"oauth-test",
-		);
+		test("two workspaces of one person are two accounts, and one workspace is one", async () => {
+			respondWhoami("Workspace A");
+			const first = await probe(attioToken({ workspace_id: WORKSPACE_A }));
+			respondWhoami("Workspace B");
+			const second = await probe(attioToken({ workspace_id: WORKSPACE_B }));
+			respondWhoami("Workspace A renamed");
+			const firstAgain = await probe(attioToken({ workspace_id: WORKSPACE_A }));
 
-		expect(calls).toEqual([
-			{
-				url: "https://mcp.attio.com/oidc/userinfo",
-				method: "GET",
-				auth: "Bearer oauth-test",
-			},
-		]);
-		expect(identity.account).toEqual({
-			id: "5d0a4c1e-0000-4000-8000-000000000001",
-			label: "one@example.com",
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(firstAgain.account.id).toBe(first.account.id);
+			expect(second.user?.id).toBe(first.user?.id);
 		});
-		expect(identity.user).toEqual({
-			id: "5d0a4c1e-0000-4000-8000-000000000001",
-			label: "one@example.com",
+
+		test("fails the connect when the token names no workspace", async () => {
+			respondWhoami("Workspace A");
+
+			await expect(probe(attioToken({}))).rejects.toThrow(
+				"returned nothing at $.access_token_claims.workspace_id",
+			);
 		});
-	});
-
-	test("attio_mcp keys each account by sub and connects without an email", async () => {
-		const method = connectorMethod(requireConnector("attio_mcp"));
-
-		respond({ sub: "member-one", email: "one@example.com" });
-		const first = await probeIdentity("attio_mcp", method, "token-a");
-		respond({ sub: "member-two" });
-		const second = await probeIdentity("attio_mcp", method, "token-b");
-
-		expect(first.account).toEqual({
-			id: "member-one",
-			label: "one@example.com",
-		});
-		expect(second.account).toEqual({ id: "member-two", label: null });
-		expect(second.account.id).not.toBe(first.account.id);
 	});
 
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
