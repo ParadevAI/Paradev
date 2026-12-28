@@ -16,11 +16,11 @@ To run an agent, connect your coding agent account and choose a workspace on a c
 
 ## Permissions and data
 
-Claude sends requests to the [Paradev MCP server](https://api.paradev.com/mcp) with your account permissions.
+These skills call the [Paradev MCP server](https://api.paradev.com/mcp) with your account permissions. Paradev stores workspace data and the content you create. The services involved depend on what you ask Claude to do.
 
-- Progress reports use saved workspace details. For live updates, Claude can read agent chats and their tool output. It can also read terminal text.
-- Claude sends a brief to the agent you choose only when you ask. Agents can run commands and change files.
-- Claude reads tasks from your chosen tracker. The Linear integration requires a paid plan. If you use it, task changes appear in Linear.
+- Progress reports use saved workspace details and can include pull request information from GitHub. For live updates, Claude can read agent chats and their tool output. It can also read terminal text.
+- Claude sends a handoff only when you ask. Your chosen agent and its model provider can receive the brief and relevant code. Agents can run commands and change files.
+- Claude reads tasks from your chosen tracker. The optional Linear integration sends task queries and edits to Linear. It requires a paid plan.
 - Page updates use the page's title and sharing settings. Publishing sends the document to Paradev. Anyone with the link can open a public page.
 
 If a tool is missing, reconnect Paradev. If data is missing, check which organization you chose when you signed in.
