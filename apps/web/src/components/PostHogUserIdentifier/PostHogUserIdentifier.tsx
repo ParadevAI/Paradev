@@ -38,15 +38,11 @@ export function PostHogUserIdentifier() {
 		}
 
 		if (user) {
-			const state = {
-				onboarded: Boolean(user.onboardedAt),
-				...(planTier ? { plan_tier: planTier } : {}),
-			};
-			posthog.setPersonPropertiesForFlags(state);
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
-				...state,
+				onboarded: Boolean(user.onboardedAt),
+				...(planTier ? { plan_tier: planTier } : {}),
 			});
 		}
 	}, [session, isPending, error, planTier]);

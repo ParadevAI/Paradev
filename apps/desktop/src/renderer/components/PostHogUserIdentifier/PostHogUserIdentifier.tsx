@@ -20,7 +20,6 @@ export function PostHogUserIdentifier() {
 		const createdAt = user.createdAt
 			? new Date(user.createdAt).toISOString()
 			: undefined;
-		const onboarded = Boolean(user.onboardedAt);
 		postHogIdentity.identifyUser(
 			user.id,
 			{
@@ -29,11 +28,11 @@ export function PostHogUserIdentifier() {
 				desktop_version: window.App.appVersion,
 				surface: "v2",
 				...(createdAt ? { created_at: createdAt } : {}),
-				onboarded,
+				onboarded: Boolean(user.onboardedAt),
 			},
 			// Included in flag evaluation requests so release conditions can
 			// target account age immediately, without waiting for ingestion.
-			{ ...(createdAt ? { created_at: createdAt } : {}), onboarded },
+			createdAt ? { created_at: createdAt } : {},
 		);
 		setUserId({ userId: user.id });
 	}, [user, setUserId]);

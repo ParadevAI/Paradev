@@ -30,6 +30,7 @@ export function PostHogUserIdentifier() {
 		if (user) {
 			if (identifiedUserId.current === user.id) return;
 			identifiedUserId.current = user.id;
+			// identify() does not pass its properties to flags when the id changes.
 			posthog.setPersonPropertiesForFlags({ onboarded }, false);
 			posthog.identify(user.id, {
 				email: user.email,
@@ -50,12 +51,10 @@ export function PostHogUserIdentifier() {
 
 	useEffect(() => {
 		if (!userId) return;
-		const state = {
+		posthog.setPersonProperties({
 			onboarded,
 			...(planTier ? { plan_tier: planTier } : {}),
-		};
-		posthog.setPersonProperties(state);
-		posthog.setPersonPropertiesForFlags(state);
+		});
 	}, [userId, onboarded, planTier]);
 
 	useEffect(() => {
