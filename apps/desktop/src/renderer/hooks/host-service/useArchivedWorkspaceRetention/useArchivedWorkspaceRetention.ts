@@ -67,7 +67,7 @@ export function useArchivedWorkspaceRetention(
 			if (!target) throw new Error("Host service unavailable");
 			return getHostServiceClientByUrl(
 				target,
-			).settings.archivedWorkspaceRetention.set.mutate(input);
+			).settings.archivedWorkspaceRetention.setPersonal.mutate(input);
 		},
 		onSuccess: async (data, { hostUrl: target }) => {
 			// A read sent before the save must not land after it.

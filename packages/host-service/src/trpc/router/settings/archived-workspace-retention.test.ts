@@ -121,7 +121,7 @@ describe("settings.archivedWorkspaceRetention", () => {
 		await b.set({ days: 7 });
 		expect((await a.get()).hours).toBe(1);
 		await expect(
-			b.set({ hours: 0, expectedUserId: "owner" }),
+			b.setPersonal({ hours: 0, expectedUserId: "owner" }),
 		).rejects.toMatchObject({ code: "FORBIDDEN" });
 		expect((await b.get()).hours).toBe(168);
 		const anonymous = archivedWorkspaceRetentionRouter.createCaller({
@@ -139,7 +139,7 @@ describe("settings.archivedWorkspaceRetention", () => {
 			.values({ id: 1, archivedWorkspaceRetentionDays: -1 })
 			.run();
 		const caller = archivedWorkspaceRetentionRouter.createCaller(ctx);
-		await caller.set({ hours: 168 });
+		await caller.setPersonal({ hours: 168, expectedUserId: "owner" });
 		const other = archivedWorkspaceRetentionRouter.createCaller({
 			...ctx,
 			userId: "other",

@@ -9,10 +9,14 @@ import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Server } from "@superset/pty-daemon";
+import { eq } from "drizzle-orm";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
 import type { EventBus, TerminalLifecycleEvent } from "../events/index.ts";
-import { disposeDaemonClient } from "./daemon-client-singleton.ts";
+import {
+	disposeDaemonClient,
+	getDaemonClient,
+} from "./daemon-client-singleton.ts";
 import { initTerminalBaseEnv } from "./env.ts";
 import {
 	__resetSessionsForTesting,
@@ -156,4 +160,61 @@ test("an archived terminal needs an owner restore before anonymous reattach", as
 	assert.equal(result.kind, "WORKSPACE_ARCHIVED");
 	assert.match(result.error, /restore/i);
 	assert.deepEqual(listedIds(), []);
+});
+
+test("a refused terminal that survives close cannot be adopted by another workspace", async (t) => {
+	const terminalId = randomUUID();
+	const id = randomUUID();
+	const dir = path.join(TEST_HOME, "archived-during-open");
+	fs.mkdirSync(dir);
+	db.insert(workspaces)
+		.values({
+			id,
+			worktreePath: dir,
+			branch: "main",
+			type: "session",
+			createdByUserId: "owner",
+		})
+		.run();
+	const daemon = await getDaemonClient();
+	const open = daemon.open.bind(daemon);
+	t.mock.method(
+		daemon,
+		"open",
+		async (...args: Parameters<typeof daemon.open>) => {
+			const result = await open(...args);
+			db.update(workspaces)
+				.set({ archivedAt: Date.now(), archiveReason: "user" })
+				.where(eq(workspaces.id, id))
+				.run();
+			return result;
+		},
+	);
+	const close = t.mock.method(daemon, "close", async () => {
+		throw new Error("daemon unavailable");
+	});
+	const { eventBus, listedIds } = recordingEventBus();
+	try {
+		const refused = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId: id,
+			db,
+			eventBus,
+		});
+		assert.ok("error" in refused);
+		assert.equal(refused.kind, "WORKSPACE_ARCHIVED");
+		assert.equal(close.mock.callCount(), 1);
+		const retry = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			eventBus,
+		});
+		assert.ok("error" in retry);
+		assert.equal(retry.kind, "SESSION_WRONG_WORKSPACE");
+		assert.deepEqual(listedIds(), []);
+	} finally {
+		t.mock.restoreAll();
+		await disposeSessionAndWait(terminalId, db);
+	}
 });

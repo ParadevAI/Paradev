@@ -3484,6 +3484,19 @@ async function createTerminalSessionUnlocked({
 	if (!isAdopted) {
 		const error = reactivateIfArchived();
 		if (error) {
+			// A failed close leaves an adoptable shell. Bind new IDs before releasing the open.
+			if (!currentRecord) {
+				const now = Date.now();
+				db.insert(terminalSessions)
+					.values({
+						id: terminalId,
+						originWorkspaceId: workspaceId,
+						status: "disposed",
+						createdAt: now,
+						disposeRequestedAt: now,
+					})
+					.run();
+			}
 			await daemon.close(terminalId, "SIGHUP").catch(() => {});
 			return error;
 		}
