@@ -49,6 +49,7 @@ export function SaveAsEnvironmentDialog({
 	);
 	const usage = cloudTrpc.billing.environmentUsage.useQuery(undefined, {
 		enabled: open,
+		staleTime: 0,
 	});
 	const limit = usage.data?.limit ?? null;
 	const used = usage.data?.used ?? 0;

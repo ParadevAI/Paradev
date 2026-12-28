@@ -61,15 +61,10 @@ const FULL_PLAN: StoryCloudAnswers = {
 		billingProvider: "autumn",
 	}),
 	"organization.listMembers": () =>
-		["maya", "jonas", "priya", "tomas"].map((name) => ({
+		["maya", "jonas", "priya", "tomas", "ines"].map((name) => ({
 			userId: `user-${name}`,
 			role: "member",
 		})),
-};
-
-const STILL_OPEN = {
-	...invitation(1, "jonas@paradev.dev"),
-	expiresAt: new Date("2099-01-01T10:00:00.000Z"),
 };
 
 const WITH_INVITE_BUTTON = {
@@ -157,7 +152,7 @@ export const LongEmailsNarrow: Story = {
 export const PlanIsFull: Story = {
 	args: WITH_INVITE_BUTTON,
 	decorators: [
-		withInvitations(() => [STILL_OPEN], FULL_PLAN),
+		withInvitations(() => TYPICAL, FULL_PLAN),
 		withOrganizationRole("owner"),
 		(Story) => <StoryRouter>{Story()}</StoryRouter>,
 	],
@@ -176,7 +171,7 @@ export const PlanIsFull: Story = {
 export const PlanIsFullForAnAdmin: Story = {
 	args: WITH_INVITE_BUTTON,
 	decorators: [
-		withInvitations(() => [STILL_OPEN], FULL_PLAN),
+		withInvitations(() => TYPICAL, FULL_PLAN),
 		withOrganizationRole("admin"),
 		withUpgradeAction({ kind: "ask-owner" }),
 		(Story) => <StoryRouter>{Story()}</StoryRouter>,

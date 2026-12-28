@@ -54,6 +54,7 @@ export function useCheckoutReturn({
 				return;
 			}
 			void utils.billing.invalidate();
+			void utils.cloudWorkspace.machineSizes.invalidate();
 			if (updated) {
 				toast.success(t({ message: "Plan updated" }), {
 					id: "checkout-success",
