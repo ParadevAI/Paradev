@@ -1,12 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { POSTHOG_COOKIE_NAME } from "@superset/shared/constants";
 import {
-	maskRecordingEvents,
-	POSTHOG_PRIVACY_CONFIG,
-	scrubExceptionPaths,
-	stripLinkTargets,
-} from "@superset/shared/posthog-privacy";
-import {
 	SENTRY_DENY_URLS,
 	SENTRY_IGNORE_ERRORS,
 } from "@superset/shared/sentry";
@@ -29,13 +23,15 @@ posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	custom_campaign_params: ["utm_id", "matchtype"],
 	persistence: "cookie",
 	persistence_name: POSTHOG_COOKIE_NAME,
-	...POSTHOG_PRIVACY_CONFIG,
-	before_send: [
-		sanitizePosthogEvent,
-		maskRecordingEvents,
-		stripLinkTargets,
-		scrubExceptionPaths,
-	],
+	mask_all_text: true,
+	mask_all_element_attributes: true,
+	enable_recording_console_log: false,
+	session_recording: {
+		maskAllInputs: true,
+		maskTextSelector: '[contenteditable]:not([contenteditable="false"])',
+		blockSelector: "img",
+	},
+	before_send: sanitizePosthogEvent,
 });
 
 registerBaseProperties();

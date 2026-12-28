@@ -38,7 +38,7 @@ export function TurnBlocks({
 	const chat = state.chats.find((candidate) => candidate.id === turn.groupId);
 	const devs = chat ? chatDevs(state, chat) : [];
 	return (
-		<div className="flex min-w-0 flex-col gap-0.5">
+		<div className="ph-mask flex min-w-0 flex-col gap-0.5">
 			{turn.stream.older && (
 				<OlderBlocks
 					key={turn.stream.blocks[0]?.id}

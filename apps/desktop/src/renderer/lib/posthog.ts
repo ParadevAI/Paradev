@@ -1,9 +1,3 @@
-import {
-	maskRecordingEvents,
-	POSTHOG_PRIVACY_CONFIG,
-	scrubExceptionPaths,
-	stripLinkTargets,
-} from "@superset/shared/posthog-privacy";
 import posthogFull from "posthog-js/dist/module.full.no-external";
 import type { PostHog } from "posthog-js/react";
 import { env } from "../env.renderer";
@@ -25,7 +19,14 @@ export function createPostHogConfig(
 		person_profiles: "always",
 		persistence: "localStorage",
 		debug: false,
-		...POSTHOG_PRIVACY_CONFIG,
+		mask_all_text: true,
+		mask_all_element_attributes: true,
+		enable_recording_console_log: false,
+		session_recording: {
+			maskAllInputs: true,
+			maskTextSelector: '[contenteditable]:not([contenteditable="false"])',
+			blockSelector: "img, .xterm, .cm-editor, diffs-container",
+		},
 		opt_out_capturing_by_default: !telemetryEnabled,
 		disable_session_recording: !telemetryEnabled,
 		disable_surveys: !telemetryEnabled,
@@ -33,9 +34,6 @@ export function createPostHogConfig(
 		capture_performance: telemetryEnabled,
 		before_send: [
 			(event) => (isTelemetryEnabled() ? event : null),
-			maskRecordingEvents,
-			stripLinkTargets,
-			scrubExceptionPaths,
 			minimizeTabShortcut,
 		],
 		...(telemetryEnabled ? {} : { advanced_disable_flags: true }),

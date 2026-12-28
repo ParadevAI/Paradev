@@ -214,7 +214,8 @@ export const WithAttachments: Story = {
 		]);
 		await expect(
 			canvas.getByRole("option", {
-				name: "Match the spacing in this screenshot, 1 file",
+				name: "Match the spacing in this screenshot",
+				description: "1 file",
 			}),
 		).toBeInTheDocument();
 	},
@@ -249,14 +250,19 @@ export const WithAttachments240German: Story = {
 			i18n._(
 				msg({ message: plural(count, { one: "# file", other: "# files" }) }),
 			);
+		const canvas = within(canvasElement);
 		await expect(
-			within(canvasElement)
-				.getAllByRole("option")
-				.map((row) => row.getAttribute("aria-label")),
-		).toEqual([
-			`Passe den Abstand an, ${files(1)}`,
-			`Fix the retry, ${files(2)}`,
-		]);
+			canvas.getByRole("option", {
+				name: "Passe den Abstand an",
+				description: files(1),
+			}),
+		).toBeInTheDocument();
+		await expect(
+			canvas.getByRole("option", {
+				name: "Fix the retry",
+				description: files(2),
+			}),
+		).toBeInTheDocument();
 	},
 };
 
