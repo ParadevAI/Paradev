@@ -18,7 +18,8 @@ To run an agent, connect your coding agent account and choose a workspace on a c
 
 These skills use the Paradev MCP server at `https://api.paradev.com/mcp` with your account permissions. Paradev stores workspace data and the content you create. Paradev may retain personal data for more than 30 days to provide the service or meet legal obligations. See the [privacy policy](https://paradev.com/privacy) and [list of subprocessors](https://paradev.com/subprocessors).
 
-- Progress reports use saved workspace details and can include pull request information from [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). For live updates, Claude can read agent chats and their tool output. It can also read terminal text. Live checks can wake a cloud workspace and incur charges.
+- Paradev sends tool usage to [PostHog](https://posthog.com/privacy) with user and organization IDs. This includes the client name, tool names and response times. Failed calls can include error text.
+- Progress reports use saved workspace details and can include pull request information from [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). For live updates, Paradev sends Claude the requested agent messages and tool output or terminal text. Live checks can wake a cloud workspace and incur charges.
 - Claude sends a handoff only when you ask. Your chosen agent and its model provider can receive the brief and relevant code. Agents can run commands and change files.
 - Claude reads tasks from your chosen tracker. The optional [Linear](https://linear.app/privacy) integration sends task queries and edits to Linear. It requires a paid plan.
 - Page updates use the page's title and sharing settings. Publishing sends the document to Paradev. Anyone with the link can open a public page.
