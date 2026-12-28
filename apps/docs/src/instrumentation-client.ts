@@ -23,6 +23,7 @@ if (env.NEXT_PUBLIC_POSTHOG_KEY) {
 		custom_campaign_params: ["utm_id", "matchtype"],
 		persistence: "cookie",
 		persistence_name: POSTHOG_COOKIE_NAME,
+		disable_session_recording: true,
 		loaded: (posthog) => {
 			const { locale, source } = inferLocaleWithSource();
 			posthog.register({
