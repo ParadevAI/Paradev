@@ -276,6 +276,10 @@ identity is its marketplace and its name: never look one up by name alone when b
 plugin gets the plain key too, or `<name>-<first 8 characters of the organization id>` when a
 first-party tool server or another organization's plugin has that name.
 
+A page names a plugin without a marketplace. When a viewer has two enabled plugins with that name,
+the call runs only if the viewer's approval holds a connection that just one of them can use.
+Otherwise the page gets an error: never pick one of two plugins that could both run the call.
+
 ## Command surface
 
 ```

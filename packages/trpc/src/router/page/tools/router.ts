@@ -13,6 +13,7 @@ import { personProcedure, userError } from "../../../trpc";
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
+import { approvedMarketplace } from "./approved-marketplace";
 import {
 	callPageTool,
 	pageToolAccess,
@@ -123,6 +124,7 @@ export const pageToolRouter = {
 							}),
 						),
 					pluginInfo: installedPluginInfo,
+					approvedMarketplace,
 					pinGrant: async (pageId, viewerId, plugin, connectionId) => {
 						const saved = await db
 							.update(pageToolGrants)

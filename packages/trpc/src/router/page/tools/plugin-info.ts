@@ -25,8 +25,9 @@ function manifestInfo(plugin: string, manifest: PluginManifest): PluginInfo {
 export async function installedPluginInfo(
 	userId: string,
 	plugin: string,
+	marketplace?: string,
 ): Promise<PluginInfo | null> {
-	const running = await installedPlugin(userId, plugin);
+	const running = await installedPlugin(userId, plugin, marketplace);
 	if (running && !trustedManifest(running.marketplace)) {
 		return manifestInfo(plugin, running.manifest);
 	}

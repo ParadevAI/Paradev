@@ -124,6 +124,17 @@ export async function installedPlugin(
 	return resolveInstall(userId, row, pluginName);
 }
 
+async function resolveInstalls(
+	userId: string,
+	rows: Awaited<ReturnType<typeof enabledInstalls>>,
+	pluginName: string,
+): Promise<InstalledPlugin[]> {
+	const installs = await Promise.all(
+		rows.map((row) => resolveInstall(userId, row, pluginName)),
+	);
+	return installs.filter((install) => install !== null);
+}
+
 /** The connectors of every enabled install with this name, or null when the name alone matches no install. */
 export async function installedConnectors(
 	userId: string,
@@ -132,10 +143,17 @@ export async function installedConnectors(
 ): Promise<string[] | null> {
 	const rows = await enabledInstalls(userId, pluginName, marketplace);
 	if (!rows.length) return marketplace ? [] : null;
-	const installs = await Promise.all(
-		rows.map((row) => resolveInstall(userId, row, pluginName)),
-	);
-	return installs.flatMap((install) => install?.connector ?? []);
+	const installs = await resolveInstalls(userId, rows, pluginName);
+	return installs.flatMap((install) => install.connector ?? []);
+}
+
+/** Every enabled install with this name that the user may still run. */
+export async function enabledPlugins(
+	userId: string,
+	pluginName: string,
+): Promise<InstalledPlugin[]> {
+	const rows = await enabledInstalls(userId, pluginName);
+	return resolveInstalls(userId, rows, pluginName);
 }
 
 /** The caller's account installs and those of the organization it acts in. */

@@ -66,6 +66,7 @@ function deps(overrides: Partial<CallPageToolDeps> = {}): CallPageToolDeps & {
 			return { content: [{ type: "text", text: "1" }] };
 		},
 		pluginInfo: async () => ({ label: "Neon", accountless: false }),
+		approvedMarketplace: async () => null,
 		pinGrant: async (...args) => {
 			pins.push(args);
 			return true;
@@ -91,6 +92,22 @@ describe("callPageTool", () => {
 			code: "invalid",
 			message: error.message,
 		});
+	});
+
+	test("an approval that fits one of two same-named installs keeps running that one", async () => {
+		const marketplace = "organization-1";
+		const d = deps({
+			findGrant: async () => ({ connectionId: "conn-1" }),
+			approvedMarketplace: async () => marketplace,
+			pluginInfo: async (_userId, _plugin, named) => {
+				if (named !== marketplace) {
+					throw new AmbiguousPluginError("neon", [marketplace, "superset"]);
+				}
+				return { label: "Acme Neon", accountless: false };
+			},
+		});
+		expect(await callPageTool(d, INPUT)).toMatchObject({ status: "ok" });
+		expect(d.resolved).toMatchObject([{ marketplace, connectionId: "conn-1" }]);
 	});
 
 	test("no grant asks for one and never reaches the proxy", async () => {

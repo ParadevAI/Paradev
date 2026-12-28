@@ -34,6 +34,7 @@ export interface CallPageToolDeps {
 		userId: string;
 		organizationId: string | null;
 		plugin: string;
+		marketplace?: string;
 		connectionId?: string | null;
 	}): Promise<PluginTarget>;
 	callTool(
@@ -44,7 +45,15 @@ export interface CallPageToolDeps {
 	pluginInfo(
 		userId: string,
 		plugin: string,
+		marketplace?: string,
 	): Promise<{ label: string; accountless: boolean } | null>;
+	/** The one same-named install that can use the approved connection, or null. */
+	approvedMarketplace(
+		userId: string,
+		organizationId: string,
+		plugin: string,
+		connectionId: string,
+	): Promise<string | null>;
 	pinGrant(
 		pageId: string,
 		userId: string,
@@ -125,6 +134,7 @@ async function resolveGranted(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
 	pluginLabel: string,
+	marketplace: string | undefined,
 	connectionId: string | null,
 ): Promise<Resolved> {
 	const resolve = (id: string | null) =>
@@ -132,6 +142,7 @@ async function resolveGranted(
 			userId: input.userId,
 			organizationId: input.organizationId,
 			plugin: input.plugin,
+			marketplace,
 			connectionId: id,
 		});
 
@@ -197,16 +208,36 @@ async function resolveGranted(
 	return { target };
 }
 
+async function marketplaceOfApproval(
+	deps: CallPageToolDeps,
+	{ pageId, userId, organizationId, plugin }: CallPageToolInput,
+): Promise<string | undefined> {
+	const grant = await deps.findGrant(pageId, userId, plugin);
+	if (!grant?.connectionId) return undefined;
+	const approved = await deps.approvedMarketplace(
+		userId,
+		organizationId,
+		plugin,
+		grant.connectionId,
+	);
+	return approved ?? undefined;
+}
+
 export async function callPageTool(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
 ): Promise<PageToolServerReply> {
+	let marketplace: string | undefined;
 	let plugin: Awaited<ReturnType<CallPageToolDeps["pluginInfo"]>>;
 	try {
 		plugin = await deps.pluginInfo(input.userId, input.plugin);
 	} catch (error) {
 		if (!(error instanceof AmbiguousPluginError)) throw error;
-		return { status: "error", code: "invalid", message: error.message };
+		marketplace = await marketplaceOfApproval(deps, input);
+		if (!marketplace) {
+			return { status: "error", code: "invalid", message: error.message };
+		}
+		plugin = await deps.pluginInfo(input.userId, input.plugin, marketplace);
 	}
 	if (plugin === null) {
 		return { status: "error", code: "invalid", message: "Unknown plugin" };
@@ -222,6 +253,7 @@ export async function callPageTool(
 		deps,
 		input,
 		pluginLabel,
+		marketplace,
 		grant.connectionId,
 	);
 	if ("reply" in resolved) return resolved.reply;
@@ -242,6 +274,7 @@ export async function callPageTool(
 				deps,
 				input,
 				pluginLabel,
+				marketplace,
 				saved.connectionId,
 			);
 			if ("reply" in resolved) return resolved.reply;
