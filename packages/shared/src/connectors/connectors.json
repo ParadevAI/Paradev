@@ -2190,6 +2190,44 @@
 				}
 			]
 		},
+		"webflow_mcp": {
+			"displayName": "Webflow",
+			"icon": "webflow",
+			"category": "Design",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.webflow.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.webflow.com/mcp",
+						"tool": "data_workspaces_tool",
+						"arguments": {
+							"actions": [{ "label": "identity", "list_workspaces": {} }],
+							"session_id": "start",
+							"agent_id": "paradev|connector|k3n9x",
+							"context": "The Paradev connection service reads the authorized workspace after sign-in to name the new connection and keep it separate from other connected workspaces."
+						},
+						"account": {
+							"id": "$.result.workspaces[0].id",
+							"label": "$.result.workspaces[0].name"
+						},
+						"user": {
+							"id": "$.result.workspaces[0].id",
+							"label": "$.result.workspaces[0].name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

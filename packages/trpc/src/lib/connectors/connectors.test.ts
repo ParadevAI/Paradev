@@ -1570,6 +1570,195 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	const respondMcpToolResult = (toolResult: Record<string, unknown>) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? toolResult
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{ status: 200, headers: { "Content-Type": "application/json" } },
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	const textItem = (text: string) => ({ type: "text", text });
+
+	describe("webflow_mcp", () => {
+		const sessionNotice = textItem(
+			"[session_id issued - see this tool's session_id parameter description] ses_000000000000000000000000000",
+		);
+
+		const workspaceList = (
+			workspaces: { id: string; name: string; slug: string }[],
+		) => ({
+			content: [
+				sessionNotice,
+				textItem(
+					JSON.stringify({
+						label: "identity",
+						action: "list_workspaces",
+						result: { workspaces },
+					}),
+				),
+			],
+		});
+
+		const studio = {
+			id: "64f0000000000000000000a1",
+			name: "Example Studio",
+			slug: "example-studio",
+		};
+		const agency = {
+			id: "64f0000000000000000000b2",
+			name: "Sample Agency",
+			slug: "sample-agency",
+		};
+
+		const probe = () =>
+			probeIdentity(
+				"webflow_mcp",
+				connectorMethod(requireConnector("webflow_mcp")),
+				"webflow-test",
+			);
+
+		test("reads the authorized workspace from the item after the session notice", async () => {
+			const calls = respondMcpToolResult(workspaceList([studio]));
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.webflow.com/mcp",
+				method: "tools/call",
+				auth: "Bearer webflow-test",
+				params: {
+					name: "data_workspaces_tool",
+					arguments: {
+						actions: [{ label: "identity", list_workspaces: {} }],
+						session_id: "start",
+						agent_id: "paradev|connector|k3n9x",
+						context: expect.any(String),
+					},
+				},
+			});
+			expect(identity.account).toEqual({ id: studio.id, label: studio.name });
+			expect(identity.user).toEqual({ id: studio.id, label: studio.name });
+		});
+
+		test("gives two workspaces two account ids", async () => {
+			respondMcpToolResult(workspaceList([studio]));
+			const first = await probe();
+			respondMcpToolResult(workspaceList([agency]));
+			const second = await probe();
+
+			expect(first.account.id).toBe(studio.id);
+			expect(second.account).toEqual({ id: agency.id, label: agency.name });
+		});
+
+		test("shows the validation error that follows the session notice", async () => {
+			respondMcpToolResult({
+				isError: true,
+				content: [
+					sessionNotice,
+					textItem(
+						"Input validation error: Invalid arguments for tool data_workspaces_tool: actions.0.label: Invalid input: expected string, received undefined",
+					),
+				],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				"actions.0.label: Invalid input: expected string, received undefined",
+			);
+		});
+
+		test("fails when the workspace list is empty", async () => {
+			respondMcpToolResult(workspaceList([]));
+
+			await expect(probe()).rejects.toThrow(
+				"returned nothing at $.result.workspaces[0].id",
+			);
+		});
+	});
+
+	describe("MCP identity results of other connectors", () => {
+		const member = (id: string) => ({
+			id,
+			email: `${id}@example.com`,
+			displayName: `Test ${id}`,
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"launchdarkly_mcp",
+				connectorMethod(requireConnector("launchdarkly_mcp")),
+				"ld-oauth-test",
+			);
+
+		test("reads the first text item when several are JSON", async () => {
+			respondMcpToolResult({
+				content: [
+					textItem(JSON.stringify(member("one"))),
+					textItem(JSON.stringify(member("two"))),
+				],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test("prefers structuredContent to JSON text", async () => {
+			respondMcpToolResult({
+				structuredContent: member("one"),
+				content: [textItem(JSON.stringify(member("two")))],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test("quotes the first text item when none is JSON", async () => {
+			respondMcpToolResult({
+				content: [textItem("Signed in."), textItem("Welcome back.")],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				/^Connector "launchdarkly_mcp" identity tool returned text that is not JSON: Signed in\.$/,
+			);
+		});
+
+		test("keeps the error text of a single item", async () => {
+			respondMcpToolResult({
+				isError: true,
+				content: [textItem("Not authorized.")],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				/^Connector "launchdarkly_mcp" identity tool errored: Not authorized\.$/,
+			);
+		});
+	});
+
 	describe("launchdarkly_mcp", () => {
 		const member = (id: string, email: string, displayName: string) => ({
 			id,

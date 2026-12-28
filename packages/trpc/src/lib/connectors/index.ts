@@ -418,6 +418,15 @@ interface JsonRpcMessage {
 const isJsonRpcResponse = (message: JsonRpcMessage): boolean =>
 	message.result !== undefined || message.error !== undefined;
 
+function isJson(text: string): boolean {
+	try {
+		JSON.parse(text);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 function readJsonRpc(text: string, id: number): JsonRpcMessage {
 	const messages: JsonRpcMessage[] = [];
 	const consider = (candidate: string) => {
@@ -549,12 +558,13 @@ async function mcpIdentity(
 			isError?: boolean;
 		};
 
-		const firstText = result.content?.find(
-			(item) => typeof item.text === "string",
-		)?.text;
+		const texts = (result.content ?? []).flatMap((item) =>
+			typeof item.text === "string" ? [item.text] : [],
+		);
+		const firstText = texts.find(isJson) ?? texts[0];
 		if (result.isError)
 			throw new Error(
-				`Connector "${slug}" identity tool errored: ${firstText?.slice(0, 200) ?? "no detail"}`,
+				`Connector "${slug}" identity tool errored: ${texts.map((text) => text.slice(0, 200)).join("\n") || "no detail"}`,
 			);
 		if (result.structuredContent) return result.structuredContent;
 		if (!firstText)

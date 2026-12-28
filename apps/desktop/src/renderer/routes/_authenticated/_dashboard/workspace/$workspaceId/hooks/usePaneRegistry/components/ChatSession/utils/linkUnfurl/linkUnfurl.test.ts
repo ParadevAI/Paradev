@@ -127,6 +127,10 @@ describe("unfurlLink", () => {
 			},
 		],
 		[
+			"https://example-site.design.webflow.com/?pageId=0000",
+			{ icon: { kind: "plugin", name: "webflow" } },
+		],
+		[
 			"https://app.superset.sh/environments/e1",
 			{ icon: { kind: "environment" } },
 		],
