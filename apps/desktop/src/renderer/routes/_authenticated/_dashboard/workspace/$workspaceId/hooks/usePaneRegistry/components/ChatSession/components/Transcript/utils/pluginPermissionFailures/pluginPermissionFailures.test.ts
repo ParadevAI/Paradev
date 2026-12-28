@@ -265,6 +265,7 @@ describe("pluginPermissionFailures", () => {
 				["t2", { ...message, ...overrides }],
 			).get("a")?.[0]?.resumed;
 		expect(resumed({})).toBe(true);
+		expect(resumed({ clientId: "legacy-client" })).toBe(true);
 		expect(resumed({ startedAtMs: 50 })).toBe(false);
 		expect(resumed({ queued: true })).toBe(false);
 		expect(resumed({ discarded: true })).toBe(false);

@@ -1,5 +1,5 @@
 import {
-	continuationKind,
+	isContinuePrompt,
 	mcpServerOf,
 	type SessionSnapshot,
 } from "@superset/chat/core";
@@ -71,7 +71,11 @@ export function pluginPermissionFailures({
 	for (const { item, turnId } of items.values()) {
 		if (item.kind === "user_message") {
 			const message = item as UserMessage;
-			if (!message.queued && !message.discarded && continuationKind(message)) {
+			if (
+				!message.queued &&
+				!message.discarded &&
+				isContinuePrompt(message.content)
+			) {
 				continues.set(
 					turnId,
 					Math.max(continues.get(turnId) ?? 0, message.startedAtMs),
