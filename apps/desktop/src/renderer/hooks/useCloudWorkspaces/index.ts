@@ -1,4 +1,2 @@
-export {
-	type CloudWorkspaceRow,
-	useCloudWorkspaces,
-} from "./useCloudWorkspaces";
+export type { CloudWorkspaceRow } from "./types";
+export { useCloudWorkspaces } from "./useCloudWorkspaces";

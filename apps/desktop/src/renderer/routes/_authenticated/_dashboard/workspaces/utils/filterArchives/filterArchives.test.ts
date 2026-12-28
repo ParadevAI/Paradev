@@ -26,8 +26,8 @@ const review: AccessibleV2Workspace = {
 	agentStatus: "idle",
 	lastAgentEventAt: null,
 	diffStats: null,
-	sandboxStatus: null,
-	seenMarks: { terminals: [], reportedAt: null },
+	sandbox: null,
+	seenMarks: { terminals: [] },
 	archivedAt: now - hour,
 	archiveReason: "user",
 };

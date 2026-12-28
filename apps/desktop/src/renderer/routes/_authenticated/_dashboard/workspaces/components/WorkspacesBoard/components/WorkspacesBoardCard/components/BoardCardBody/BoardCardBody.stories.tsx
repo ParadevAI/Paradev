@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import { cloudRowDisplayState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { BoardCardBody } from "./BoardCardBody";
@@ -26,8 +27,8 @@ const workspace: AccessibleV2Workspace = {
 	lastAgentEventAt: null,
 	pr: null,
 	diffStats: null,
-	sandboxStatus: null,
-	seenMarks: { terminals: [], reportedAt: null },
+	sandbox: null,
+	seenMarks: { terminals: [] },
 	archivedAt: null,
 	archiveReason: null,
 };
@@ -63,13 +64,40 @@ export const CloudSession: Story = {
 			projectName: null,
 			hostType: "cloud",
 			hostName: "Cloud",
-			sandboxStatus: "failed",
+			sandbox: cloudRowDisplayState({
+				status: "failed",
+				failureReason: null,
+				agentStatus: null,
+				agentStatusAt: null,
+			}).sandbox,
 		},
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Session")).toBeVisible();
 		await expect(canvas.queryByText(workspace.branch)).toBeNull();
+	},
+};
+
+export const Asleep: Story = {
+	args: {
+		workspace: {
+			...workspace,
+			hostType: "cloud",
+			hostName: "Cloud",
+			agentStatus: "idle",
+			sandbox: cloudRowDisplayState({
+				status: "asleep",
+				failureReason: null,
+				agentStatus: null,
+				agentStatusAt: null,
+			}).sandbox,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByTitle("Cloud workspace: asleep"),
+		).toBeVisible();
 	},
 };
 
