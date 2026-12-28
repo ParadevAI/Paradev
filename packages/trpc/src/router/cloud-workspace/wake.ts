@@ -42,7 +42,7 @@ import {
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
-import { markAwake } from "./sandbox-expiry";
+import { markAwake, queueConfirmWatch } from "./sandbox-expiry";
 import {
 	recordBootEnd,
 	recordBootTrace,
@@ -293,6 +293,10 @@ async function wake(
 			environment,
 			claim,
 			bootId,
+		}).catch(async (error) => {
+			// The reconcile finds rows by their listed box, and this name may have none.
+			await queueConfirmWatch(row.id);
+			throw error;
 		});
 		if (name !== row.providerSandboxId) {
 			waitUntil(

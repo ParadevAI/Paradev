@@ -7,6 +7,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as sandbox from "../../lib/sandbox";
+import * as jobs from "./jobs";
 import * as meter from "./meter";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -399,6 +400,7 @@ describe("a drive-layout wake", () => {
 				sessionId: "sess_1",
 			};
 		},
+		describeSandbox: async () => null,
 		provisionOnDrive: async ({ name }: { name: string }) => {
 			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
 			if (createFails) throw new sandbox.CloudWorkspaceNotStartedError();
@@ -418,12 +420,32 @@ describe("a drive-layout wake", () => {
 			return { sessionId: null };
 		},
 	});
+	const queued: { body: unknown; runLocally: (body: unknown) => unknown }[] =
+		[];
+	const asleep: unknown[] = [];
+	stub(jobs, {
+		publishCloudWorkspaceJob: async (job: (typeof queued)[number]) => {
+			queued.push(job);
+		},
+	});
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({
+			organizationId: ROW.organizationId,
+			providerSandboxId: movedTo,
+			sandboxExpiresAt: new Date(0),
+			sandboxSessionId: "sess_1",
+		}),
+	});
 	stub(sandboxSleep, {
+		recordSandboxAsleep: async (id: string, stopped: unknown) => {
+			asleep.push([id, stopped]);
+		},
 		recordBootEnd: async (_scope: unknown, ended: { reason: string }) => {
 			calls.push(`end ${ended.reason}`);
 		},
 	});
 	stub(meter, {
+		queueSettleWorkspace: async () => {},
 		settleWorkspaceNow: async () => {
 			calls.push("settle");
 		},
@@ -545,6 +567,20 @@ describe("a drive-layout wake", () => {
 		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(sleeps).toBe(0);
 		expect(calls.slice(0, 3)).toEqual(["read boots", "settle", "authorize"]);
+	});
+
+	test("a wake that moved the row and made no box queues the watch that records it asleep", async () => {
+		box = "stopped";
+		createFails = true;
+		queued.length = 0;
+		await expect(
+			wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS),
+		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		createFails = false;
+		expect(queued).toHaveLength(1);
+		await queued[0]?.runLocally(queued[0].body);
+		expect(asleep).toEqual([[ROW.id, { sessionId: "sess_1", box: movedTo }]]);
+		expect(movedTo).not.toBe("ws-box");
 	});
 
 	test("a joiner whose row was archived during the wait wakes nothing", async () => {
