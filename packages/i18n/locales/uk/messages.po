@@ -7,6 +7,15 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: uk\n"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: 3
+msgid "{passingChecks}/{0} checks passing"
+msgstr "Пройдено перевірок: {passingChecks}/{0}"
+
+#. js-lingui-explicit-id
+msgid "Close {title}"
+msgstr "Закрити {title}"
+
 msgid " and "
 msgstr " і "
 
@@ -16777,6 +16786,9 @@ msgstr "Коментар рев'ю PR"
 
 msgid "PR review submitted…"
 msgstr "Рев'ю PR надіслано…"
+
+msgid "PR updates paused"
+msgstr "Оновлення PR призупинено"
 
 msgid "PR URL"
 msgstr "URL PR"

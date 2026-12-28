@@ -13,6 +13,15 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: 3
+msgid "{passingChecks}/{0} checks passing"
+msgstr "{passingChecks}/{0} verificações passando"
+
+#. js-lingui-explicit-id
+msgid "Close {title}"
+msgstr "Fechar {title}"
+
 msgid " and "
 msgstr " e "
 
@@ -16783,6 +16792,9 @@ msgstr "Comentário de revisão de PR"
 
 msgid "PR review submitted…"
 msgstr "Revisão de PR enviada…"
+
+msgid "PR updates paused"
+msgstr "Atualizações de PR pausadas"
 
 msgid "PR URL"
 msgstr "URL do PR"

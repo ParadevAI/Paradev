@@ -13,6 +13,15 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: 3
+msgid "{passingChecks}/{0} checks passing"
+msgstr "{passingChecks}/{0} check đã qua"
+
+#. js-lingui-explicit-id
+msgid "Close {title}"
+msgstr "Đóng {title}"
+
 msgid " and "
 msgstr " và "
 
@@ -16783,6 +16792,9 @@ msgstr "Bình luận review PR"
 
 msgid "PR review submitted…"
 msgstr "Đã gửi review PR…"
+
+msgid "PR updates paused"
+msgstr "Đã tạm dừng cập nhật PR"
 
 msgid "PR URL"
 msgstr "URL của PR"

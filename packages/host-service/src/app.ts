@@ -57,6 +57,7 @@ import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import { trackGitHubConnectivity } from "./runtime/pull-requests/track-github-connectivity";
 import { repairWorktreePathCase } from "./runtime/repair-worktree-path-case";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
@@ -215,6 +216,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// 5-min sweep, which would otherwise spawn+drain git on the event loop.
 	const resolveGitEnv = createGitEnvResolver(providers.credentials);
 	const pullRequestRuntime = new PullRequestRuntimeManager({
+		onGitHubConnectivity: (event) => trackGitHubConnectivity(api, event),
 		db,
 		execGh,
 		git,

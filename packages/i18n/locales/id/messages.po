@@ -13,6 +13,15 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: 3
+msgid "{passingChecks}/{0} checks passing"
+msgstr "{passingChecks}/{0} check lulus"
+
+#. js-lingui-explicit-id
+msgid "Close {title}"
+msgstr "Tutup {title}"
+
 msgid " and "
 msgstr " dan "
 
@@ -16783,6 +16792,9 @@ msgstr "Komentar review PR"
 
 msgid "PR review submitted…"
 msgstr "Review PR dikirim…"
+
+msgid "PR updates paused"
+msgstr "Pembaruan PR dijeda"
 
 msgid "PR URL"
 msgstr "URL PR"

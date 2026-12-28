@@ -3,6 +3,7 @@ import {
 	classifyGitHubHold,
 	describeGitHubFailure,
 	GitHubAvailabilityGate,
+	type GitHubConnectivityEvent,
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./github-availability";
@@ -185,6 +186,103 @@ describe("GitHubAvailabilityGate", () => {
 		// The next real attempt after the window is the second strike.
 		now += 60_000;
 		expect(gate.recordFailure(dns())?.holdMs).toBe(120_000);
+	});
+
+	test("reports one sanitized event per failed window and one recovery", () => {
+		let now = 100;
+		const reports: GitHubConnectivityEvent[] = [];
+		const gate = new GitHubAvailabilityGate({
+			now: () => now,
+			onConnectivity: (report) => reports.push(report),
+		});
+		gate.recordFailure({
+			stderr:
+				'Get "https://api.github.com/repos/private/repo": dial tcp: lookup api.github.com: no such host',
+		});
+		gate.recordFailure(dns());
+		expect(gate.status()?.unreachableAttempts).toBe(1);
+		now += 61_000;
+		gate.recordFailure({ killed: true, signal: "SIGTERM" });
+		expect(gate.status()?.unreachableAttempts).toBe(2);
+		now += 10_000;
+		gate.recordSuccess();
+		gate.recordSuccess();
+		expect(reports).toEqual([
+			{
+				event: "github_unreachable",
+				failureKind: "dns",
+				attempts: 1,
+				elapsedMs: 0,
+				holdMs: 60_000,
+			},
+			{
+				event: "github_unreachable",
+				failureKind: "gh_timeout",
+				attempts: 2,
+				elapsedMs: 61_000,
+				holdMs: 120_000,
+			},
+			{
+				event: "github_recovered",
+				failureKind: "gh_timeout",
+				attempts: 2,
+				elapsedMs: 71_000,
+				holdMs: 0,
+			},
+		]);
+		gate.recordFailure(dns());
+		expect(gate.status()?.unreachableAttempts).toBe(1);
+	});
+
+	test.each([
+		{ status: 404 },
+		{ status: 503 },
+		{ status: 401 },
+		{ status: 429, message: "API rate limit exceeded" },
+		{ stderr: "gh: Not Found (HTTP 404)" },
+	])("an HTTP response ends the outage even if the retry fails: %j", (error) => {
+		let now = 0;
+		const events: string[] = [];
+		const gate = new GitHubAvailabilityGate({
+			now: () => now,
+			onConnectivity: ({ event }) => events.push(event),
+		});
+		gate.recordFailure(dns());
+		now += 60_000;
+		gate.recordFailure(error);
+		now += gate.retryAfterMs();
+		gate.recordFailure(dns());
+		expect(events).toEqual([
+			"github_unreachable",
+			"github_recovered",
+			"github_unreachable",
+		]);
+		expect(gate.status()?.unreachableAttempts).toBe(1);
+	});
+
+	test("missing local credentials do not imply network recovery", () => {
+		let now = 0;
+		const events: string[] = [];
+		const gate = new GitHubAvailabilityGate({
+			now: () => now,
+			onConnectivity: ({ event }) => events.push(event),
+		});
+		gate.recordFailure(dns());
+		now += 60_000;
+		gate.recordFailure(new Error("gh auth login"));
+		expect(events).toEqual(["github_unreachable"]);
+	});
+
+	test("a credential failure breaks the connectivity streak", () => {
+		let now = 0;
+		const gate = new GitHubAvailabilityGate({ now: () => now });
+		gate.recordFailure(dns());
+		now += 60_000;
+		gate.recordFailure({ status: 401, message: "Bad credentials" });
+		expect(gate.status()?.reason).toBe("auth");
+		now += 120_000;
+		gate.recordFailure(dns());
+		expect(gate.status()?.unreachableAttempts).toBe(1);
 	});
 
 	test("caps the hold at 30 minutes", () => {

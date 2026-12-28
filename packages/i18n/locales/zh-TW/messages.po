@@ -13,6 +13,15 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: 3
+msgid "{passingChecks}/{0} checks passing"
+msgstr "{passingChecks}/{0}項檢查通過"
+
+#. js-lingui-explicit-id
+msgid "Close {title}"
+msgstr "關閉{title}"
+
 msgid " and "
 msgstr "和"
 
@@ -16783,6 +16792,9 @@ msgstr "PR審查評論"
 
 msgid "PR review submitted…"
 msgstr "提交了PR審查…"
+
+msgid "PR updates paused"
+msgstr "PR 更新已暫停"
 
 msgid "PR URL"
 msgstr "PR連結"

@@ -163,6 +163,7 @@ export interface DashboardSidebarGithubStatus {
 	until: number;
 	/** What the failing call reported. Absent from hosts older than the field. */
 	detail?: string;
+	unreachableAttempts?: number;
 }
 
 export interface DashboardSidebarGithubHold
