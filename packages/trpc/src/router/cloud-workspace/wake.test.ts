@@ -7,6 +7,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as sandbox from "../../lib/sandbox";
+import * as burstLimit from "./burst-limit";
 import * as meter from "./meter";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -32,6 +33,7 @@ const noBootUnderWay = {
 		from: () => ({ where: () => ({ limit: async () => [] }) }),
 	}),
 };
+const realAdmitBurst = burstLimit.admitBurst;
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
@@ -347,6 +349,24 @@ describe("a drive-layout wake", () => {
 		"stopped";
 	let moveWins = true;
 	let refused = false;
+	let overBurst = false;
+	const events: string[] = [];
+	stub(Sentry.logger, {
+		info: (event: string) => void events.push(event),
+		warn: (event: string) => void events.push(event),
+		error: (event: string) => void events.push(event),
+	});
+	stub(burstLimit, {
+		admitBurst: (
+			scope: Parameters<typeof realAdmitBurst>[0],
+			vcpus: number,
+			options: Parameters<typeof realAdmitBurst>[2],
+		) =>
+			realAdmitBurst(scope, vcpus, {
+				...options,
+				take: async () => (overBurst ? 60_000 : 0),
+			}),
+	});
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
@@ -485,8 +505,10 @@ describe("a drive-layout wake", () => {
 	});
 	beforeEach(() => {
 		calls.length = 0;
+		events.length = 0;
 		moveWins = true;
 		refused = false;
+		overBurst = false;
 	});
 
 	test("a stopped box is never resumed: the boots settle, the row moves to a new name, that box is made, and the old one goes", async () => {
@@ -565,6 +587,18 @@ describe("a drive-layout wake", () => {
 			"usage refused",
 		);
 		expect(calls).toEqual(["read boots", "settle", "authorize", "read boots"]);
+	});
+
+	test("a burst refusal answers 429 before anything is settled or authorized, and is not a failed wake", async () => {
+		box = "stopped";
+		overBurst = true;
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toMatchObject({
+			code: "TOO_MANY_REQUESTS",
+		});
+		expect(calls).not.toContain("settle");
+		expect(calls).not.toContain("authorize");
+		expect(events).toContain("boot.refused");
+		expect(events).not.toContain("wake.failed");
 	});
 
 	test.each([
@@ -828,6 +862,21 @@ describe("wakeFailureFields", () => {
 			"failure.reason": "host_not_ready",
 			"failure.last_phase": "host.exec",
 		});
+	});
+
+	test("a provider refusal gives its status and code, and a 429 its own reason", () => {
+		const limited = new APIError(new Response(null, { status: 429 }), {
+			message: "Sandbox vCPU allocation limit exceeded",
+			json: { error: { code: "rate_limit_exceeded" } },
+		});
+		expect(wakeFailureFields(limited)).toEqual({
+			"failure.reason": "provider_rate_limited",
+			"failure.status": 429,
+			"failure.code": "rate_limit_exceeded",
+		});
+		expect(
+			wakeFailureFields(new APIError(new Response(null, { status: 500 }))),
+		).toEqual({ "failure.reason": "provider_error", "failure.status": 500 });
 	});
 
 	test("any other error gives its name, code and status, never its message", () => {

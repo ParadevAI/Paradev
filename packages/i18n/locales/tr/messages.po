@@ -23376,6 +23376,9 @@ msgstr "Yarın"
 msgid "Too large to expand"
 msgstr "Genişletmek için çok büyük"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Aynı anda çok fazla bulut çalışma alanı başlatılıyor. Birkaç saniye sonra tekrar deneyin."
+
 msgid "Too many dictations. Try again later."
 msgstr "Çok fazla sesle yazma isteği. Daha sonra yeniden deneyin."
 

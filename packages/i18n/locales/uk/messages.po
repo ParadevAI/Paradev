@@ -23370,6 +23370,9 @@ msgstr "Завтра"
 msgid "Too large to expand"
 msgstr "Завеликий для розгортання"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Одночасно запускається забагато хмарних робочих просторів. Спробуйте ще раз за кілька секунд."
+
 msgid "Too many dictations. Try again later."
 msgstr "Забагато диктувань. Спробуйте пізніше."
 

@@ -7,6 +7,7 @@ import { env } from "../env";
 export type ControlEvent =
 	| "workspace.failed"
 	| "boot.refused"
+	| "boot.paced"
 	| "boot.authorized"
 	| "boot.released"
 	| "boot.stopped"

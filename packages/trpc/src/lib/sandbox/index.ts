@@ -76,6 +76,7 @@ export {
 	listProjectSandboxes,
 	listSandboxSessions,
 	MEMORY_MB_PER_VCPU,
+	providerAnswer,
 	provisionOnDrive,
 	provisionSandbox,
 	pushManagedEnv,

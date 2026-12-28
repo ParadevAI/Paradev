@@ -22,6 +22,7 @@ import {
 	CloudWorkspaceNotStartedError,
 	deleteSandbox,
 	describeSandbox,
+	providerAnswer,
 	provisionOnDrive,
 	SandboxCrashedError,
 	SandboxNotReadyError,
@@ -33,6 +34,7 @@ import {
 	WAKE_READY_DEADLINE_MS,
 	wakeSandbox,
 } from "../../lib/sandbox";
+import { admitBurst, isBurstRefusal, WAKE_BURST } from "./burst-limit";
 import {
 	attachBootSession,
 	authorizeBoot,
@@ -119,6 +121,15 @@ export function wakeFailureFields(
 		return {
 			"failure.reason": "host_not_ready",
 			...(error.lastPhase ? { "failure.last_phase": error.lastPhase } : {}),
+		};
+	}
+	const answer = providerAnswer(error);
+	if (answer) {
+		return {
+			"failure.reason":
+				answer.status === 429 ? "provider_rate_limited" : "provider_error",
+			"failure.status": answer.status,
+			...(answer.code ? { "failure.code": answer.code } : {}),
 		};
 	}
 	const { name, code, status } = (error ?? {}) as Record<string, unknown>;
@@ -285,6 +296,7 @@ async function wake(
 		});
 		if (running || adoptSignIns) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
+		await admitBurst(scope, claim.vcpus, WAKE_BURST);
 		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
@@ -326,12 +338,12 @@ async function wake(
 				)
 				.catch(() => {});
 		}
-		const refused = isCloudUsageRefusal(error);
-		if (!refused && (await bootUnderWay(row.id, bootId).catch(() => false))) {
+		const expected = isCloudUsageRefusal(error) || isBurstRefusal(error);
+		if (!expected && (await bootUnderWay(row.id, bootId).catch(() => false))) {
 			race.error = error;
 			return null;
 		}
-		if (!refused) logFailed(error);
+		if (!expected) logFailed(error);
 		throw error;
 	});
 	if ("error" in race) {
