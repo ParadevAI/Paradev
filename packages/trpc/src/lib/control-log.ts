@@ -104,8 +104,11 @@ function axiomFor(token: string): AxiomWithoutBatching {
 			token,
 			client: new AxiomWithoutBatching({
 				token,
-				fetch: (input, init) =>
-					fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }),
+				fetch: ((input, init) =>
+					fetch(input, {
+						...init,
+						signal: AbortSignal.timeout(5_000),
+					})) as typeof fetch,
 			}),
 		};
 	}
@@ -123,6 +126,7 @@ export function logControl(
 		...controlTags(scope),
 		...attributes,
 	};
+	Sentry.logger[level](event, fields);
 	const ingestToken = env.AXIOM_INGEST_TOKEN;
 	if (env.VERCEL_ENV !== "production" || !ingestToken) return;
 	waitUntil(
