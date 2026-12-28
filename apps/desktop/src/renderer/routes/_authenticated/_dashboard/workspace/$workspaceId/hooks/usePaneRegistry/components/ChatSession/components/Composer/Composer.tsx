@@ -107,6 +107,7 @@ export type ComposerProps = {
 	sessionId?: string;
 	presetId?: string;
 	draftKey: string;
+	dictationSendTarget?: string;
 	draftPersisted?: boolean;
 	inputRef?: Ref<ComposerHandle>;
 	availableCommands: AvailableCommand[];
@@ -200,6 +201,7 @@ export const Composer = memo(function Composer({
 	onSetMode,
 	disabled,
 	draftKey,
+	dictationSendTarget = draftKey,
 	draftPersisted = true,
 	inputRef,
 	history,
@@ -721,6 +723,7 @@ export const Composer = memo(function Composer({
 					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}
 					commands={commands}
 					draft={storedDraft}
+					dictationSendTarget={dictationSendTarget}
 					chipForPaste={linkChips.chipForPaste}
 					renderChip={linkChips.renderChip}
 					history={history}

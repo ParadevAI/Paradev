@@ -622,6 +622,25 @@ describe("rethrowEnvironmentalGitError", () => {
 		).toBe("GIT_ENVIRONMENT");
 	});
 
+	test("worktree admin file its storage cannot deliver → PRECONDITION_FAILED / GIT_ENVIRONMENT", () => {
+		const timedOut =
+			"fatal: failed to read /repo/.git/worktrees/feature/commondir: Operation timed out\n";
+		const thrown = capture(new Error(timedOut));
+		expect(thrown?.code).toBe("PRECONDITION_FAILED");
+		expect(causeKind(thrown)).toBe("GIT_ENVIRONMENT");
+		expect(thrown?.message).toBe(timedOut);
+	});
+
+	test("does not claim other commondir failures or timeouts reading other files", () => {
+		for (const message of [
+			"fatal: failed to read /repo/.git/worktrees/feature/commondir: No such file or directory\n",
+			"fatal: failed to read /repo/.git/worktrees/feature/commondir: Too many open files in system\n",
+			"fatal: failed to read /repo/notes.txt: Operation timed out\n",
+		]) {
+			expect(capture(new Error(message))).toBeNull();
+		}
+	});
+
 	test("does not claim other index mapping failures or network timeouts", () => {
 		expect(
 			capture(

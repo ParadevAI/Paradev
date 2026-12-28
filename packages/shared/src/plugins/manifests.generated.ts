@@ -1738,6 +1738,278 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"beeper": {
+		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+		"name": "beeper",
+		"version": "1.0.1",
+		"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"license": "MIT",
+		"homepage": "https://docs.paradev.com/plugins/available/beeper",
+		"repository": "https://github.com/paradevai/paradev",
+		"keywords": [
+			"beeper",
+			"chat",
+			"messages",
+			"inbox"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Beeper",
+					"category": "Communication",
+					"icon": "beeper"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "http://localhost:23373/v0/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "triage",
+				"description": "Search Beeper chats, catch up on unread messages across networks, find a conversation, or draft and send a reply in Beeper Desktop."
+			}
+		]
+	} as const,
+	"huggingface": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "huggingface",
+		"version": "1.0.0",
+		"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"huggingface",
+			"models",
+			"datasets",
+			"spaces",
+			"papers",
+			"machine-learning",
+			"jobs"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Hugging Face",
+					"category": "Developer tools",
+					"icon": "huggingface"
+				},
+				"connector": {
+					"slug": "huggingface_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://huggingface.co/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"serpapi": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "serpapi",
+		"version": "1.0.0",
+		"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"serpapi",
+			"search",
+			"serp",
+			"google",
+			"web",
+			"extract"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "SerpApi",
+					"category": "Data & APIs",
+					"icon": "serpapi"
+				},
+				"connector": {
+					"slug": "serpapi_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.serpapi.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"monday": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "monday",
+		"version": "1.0.0",
+		"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"monday",
+			"monday.com",
+			"boards",
+			"items",
+			"project-management",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "monday.com",
+					"category": "Productivity",
+					"icon": "monday"
+				},
+				"connector": {
+					"slug": "monday_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.monday.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"miro": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "miro",
+		"version": "1.0.0",
+		"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"miro",
+			"whiteboard",
+			"boards",
+			"diagrams",
+			"collaboration",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Miro",
+					"category": "Productivity",
+					"icon": "miro"
+				},
+				"connector": {
+					"slug": "miro_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.miro.com/"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"netlify": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "netlify",
+		"version": "1.0.0",
+		"description": "Manage Netlify projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"netlify",
+			"deploys",
+			"hosting",
+			"environment-variables",
+			"agent-runners",
+			"observability"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Netlify",
+					"category": "Developer tools",
+					"icon": "netlify"
+				},
+				"connector": {
+					"slug": "netlify_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.netlify.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"webflow": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "webflow",
+		"version": "1.0.0",
+		"description": "Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"webflow",
+			"website",
+			"cms",
+			"design",
+			"no-code",
+			"publishing"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Webflow",
+					"category": "Design",
+					"icon": "webflow"
+				},
+				"connector": {
+					"slug": "webflow_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.webflow.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

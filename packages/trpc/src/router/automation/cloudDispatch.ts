@@ -106,6 +106,7 @@ export async function runInCloud(
 			{
 				workspaceId: launch.row.id,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat: chat && supportsCloudAgentChat(automation.agent),
 				previous: launch.previous,
@@ -119,7 +120,12 @@ export async function runInCloud(
 		environmentId: launch.environmentId,
 		name: automation.name.slice(0, 200),
 		branch: launch.branch,
-		launch: { agent: automation.agent, prompt, automationRunId: runId },
+		launch: {
+			agent: automation.agent,
+			model: automation.model ?? undefined,
+			prompt,
+			automationRunId: runId,
+		},
 		chat,
 		tags: automation.tags,
 		machineSize: automation.machineSize
@@ -302,14 +308,15 @@ export async function reachablePin(
 		return null;
 	}
 	if (row.status === "provisioning") {
-		if (Date.now() - row.createdAt.getTime() > STRANDED_PROVISIONING_MS) {
-			await failCloudWorkspace({
+		if (Date.now() - row.updatedAt.getTime() > STRANDED_PROVISIONING_MS) {
+			const failed = await failCloudWorkspace({
+				box: row.providerSandboxId,
 				scope: { cloudWorkspaceId: row.id, organizationId: row.organizationId },
 				from: ["provisioning"],
 				reason: "create_failed",
 				error: new Error("A pinned workspace stayed in provisioning"),
 			});
-			return null;
+			return failed ? null : reachablePin(cloudWorkspaceId);
 		}
 		throw new RunFailure(
 			"the pinned cloud workspace is still provisioning",

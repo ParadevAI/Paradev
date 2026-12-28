@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { CONTINUE_PROMPT, continuePrompt } from "@superset/chat/core";
 import type { SessionState, UserContent } from "@superset/chat/protocol";
 import { FakeHarness } from "../../harness/fake";
 import type { HarnessFactoryOptions, HarnessRegistry } from "../../sessions";
@@ -84,19 +84,21 @@ describe("resuming chats after a restart", () => {
 			harness: FAKE_HARNESS,
 			harnessSessionId: "agent-1",
 			cwd: "/tmp/workspace",
-			prompts: [text("continue")],
+			prompts: [continuePrompt("after_update")],
 			pausedPrompts: [],
 		});
 		await waitFor(
 			() => runtime.live.get(sessionId)?.turn?.status === "running",
 		);
 
-		const kinds = journalEnvelopes(runtime, sessionId).flatMap(({ event }) =>
-			event.type === "item" ? [event.item.kind] : [],
+		const items = journalEnvelopes(runtime, sessionId).flatMap(({ event }) =>
+			event.type === "item" ? [event.item] : [],
 		);
-		expect(kinds.indexOf("user_message")).toBeGreaterThan(
-			kinds.indexOf("agent_message"),
-		);
+		expect(items[0]?.kind).toBe("agent_message");
+		expect(items.at(-1)).toMatchObject({
+			kind: "user_message",
+			content: continuePrompt("after_update"),
+		});
 		await runtime.dispose();
 	});
 

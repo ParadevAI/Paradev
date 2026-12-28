@@ -64,7 +64,7 @@ git worktree add ../app-search -b feat/search
 
 **在 Paradev 中**：
 
-- **在每个工作区启动任意智能体**。Claude Code、Codex、Cursor 的智能体、Antigravity CLI、Copilot CLI、Amp、OpenCode 等都是内置智能体；其他任何 CLI 智能体都可以作为自定义命令添加。每个智能体都使用你自己的订阅或 API 密钥，Paradev 不代理模型调用。Paradev 在真实终端中启动智能体的真实 CLI，因此智能体自己的命令依然可用，例如 Claude Code 的 `/remote-control` 和 `/schedule`，或 Codex 的 `/review`。
+- **在每个工作区启动任意智能体**。Claude Code、Codex、Cursor 的智能体、Antigravity CLI、Copilot CLI、Amp、OpenCode 等都是内置智能体；其他任何 CLI 智能体都可以作为自定义命令添加。每个智能体都使用你自己的订阅或 API 密钥，模型用量由你的提供商直接向你收费。Paradev 在真实终端中启动智能体的真实 CLI，因此智能体自己的命令依然可用，例如 Claude Code 的 `/remote-control` 和 `/schedule`，或 Codex 的 `/review`。
 - **在同一仓库中混用智能体**。把一个任务交给 Claude Code，另一个交给 Codex；或者把同一个任务同时交给两者，保留更好的结果。请参阅[如何并排比较编码智能体](/compare/compare-coding-agents-side-by-side)。
 - **从应用外部启动工作**。CLI 用一条命令即可创建工作区并带提示启动智能体（`paradev ws create --agent claude --prompt "..."`），MCP 服务器则让其他智能体也能这样做。定时[自动化](https://docs.paradev.com/automations)会在你选择的主机上运行智能体。
 - **在多台机器上运行**。远程访问可以将一台 macOS 或 Linux 机器添加为主机，因此在笔记本电脑休眠时，长时间运行的智能体仍会继续工作。请参阅[在哪里运行编码智能体](/compare/where-to-run-coding-agents)。
@@ -97,7 +97,7 @@ git worktree add ../app-search -b feat/search
 
 ## 如何按计划运行智能体？
 
-创建一个自动化。它会按计划运行智能体会话，例如工作日上午 9:00，或在收到来自 GitHub、Slack、Linear 或 Sentry 的事件时运行。你可以选择智能体和设备：一台主机或一个云端工作区。每次运行都会生成一个工作区，你或队友可以打开、审查并继续处理；运行历史标签页会记录每一次运行。自动化需要 Pro 或 Enterprise 订阅；Team 和 Ultra 包含 Pro 的全部功能。以主机为目标时，该主机在运行触发时必须在线；以云端为目标时，会在新的云端工作区或你选择的现有云端工作区中运行。请参阅[定时编码智能体](/compare/scheduled-coding-agents)。
+创建一个自动化。它会按计划运行智能体会话，例如工作日上午 9:00，或在收到来自 GitHub、Slack、Linear 或 Sentry 的事件时运行。你可以选择智能体和设备：一台主机或一个云端工作区。每次运行都会生成一个工作区，你或队友可以打开、审查并继续处理；运行历史标签页会记录每一次运行。自动化需要付费计划；Team 和 Ultra 包含 Pro 的全部功能。以主机为目标时，该主机在运行触发时必须在线；以云端为目标时，会在新的云端工作区或你选择的现有云端工作区中运行。请参阅[定时编码智能体](/compare/scheduled-coding-agents)。
 
 ## 一套经得起考验的工作流
 
@@ -145,7 +145,7 @@ git worktree add ../app-search -b feat/search
 
 ### 我可以继续使用现有的 Claude Code 和 Codex 订阅吗？
 
-可以。Paradev 使用你自己的登录或 API 密钥启动每个智能体自己的 CLI，并且不代理模型调用。智能体用量由其提供商计费，而不是由 Paradev 计费。
+可以。Paradev 使用你自己的登录或 API 密钥启动每个智能体自己的 CLI。智能体用量由其提供商计费，而不是由 Paradev 计费。
 
 ### 有没有桌面应用可以并排运行 Claude Code 和 Codex，并提供可视化差异审查？
 

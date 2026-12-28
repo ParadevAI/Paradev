@@ -19,6 +19,7 @@ import {
 	SiSentry,
 	SiSupabase,
 	SiVercel,
+	SiWebflow,
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
@@ -26,6 +27,7 @@ import { Context7Icon } from "../src/renderer/components/PluginIcon/components/C
 import { FirecrawlIcon } from "../src/renderer/components/PluginIcon/components/FirecrawlIcon";
 import { InngestIcon } from "../src/renderer/components/PluginIcon/components/InngestIcon";
 import { LaunchDarklyIcon } from "../src/renderer/components/PluginIcon/components/LaunchDarklyIcon";
+import { NetlifyIcon } from "../src/renderer/components/PluginIcon/components/NetlifyIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
@@ -46,6 +48,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
 	launchdarkly: { icon: LaunchDarklyIcon },
+	netlify: { icon: NetlifyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },
@@ -65,6 +68,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
+	webflow: { icon: SiWebflow, color: "#146EF5" },
 	wispr: { icon: WisprIcon },
 	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };
@@ -74,8 +78,10 @@ const SVG_FILES: Record<string, string> = {
 	slack: "slack-icon.svg",
 	gmail: "gmail-icon.svg",
 	stripe: "stripe-icon.svg",
+	miro: "miro-icon.svg",
 	monday: "monday-icon.svg",
 	exa: "exa-icon.svg",
+	serpapi: "serpapi-icon.svg",
 	"google-calendar": "google-calendar-icon.svg",
 };
 

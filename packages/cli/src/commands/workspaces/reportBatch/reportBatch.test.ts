@@ -43,4 +43,24 @@ describe("reportBatch on a host", () => {
 			message: "Archived workspace ws-1",
 		});
 	});
+
+	test("notes each branch only when branchesDeleted is present", () => {
+		const report = {
+			deleted: ["ws-1", "ws-2"],
+			branchesDeleted: ["ws-1"],
+			notFound: [],
+			failed: [],
+			warnings: [],
+		};
+		expect(reportBatch(report, "h", "Deleted").message).toBe(
+			[
+				"Deleted workspace ws-1 (branch deleted)",
+				"Deleted workspace ws-2 (branch deletion unconfirmed)",
+			].join("\n"),
+		);
+		expect(
+			reportBatch({ ...report, branchesDeleted: undefined }, "h", "Deleted")
+				.message,
+		).toBe("Deleted workspace ws-1\nDeleted workspace ws-2");
+	});
 });

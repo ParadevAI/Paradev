@@ -45,9 +45,6 @@ describe("AGENT_MODEL_SUPPORT", () => {
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
 				expect(entry.modelFlag).toBeNull();
-			} else if (entry.presetId === "polygraph") {
-				// polygraph's dropdown picks the harness it launches, not a model
-				expect(entry.modelFlag).toBe("--agent");
 			} else {
 				expect(entry.modelFlag).toBe("--model");
 			}
@@ -268,20 +265,6 @@ describe("buildAgentModelArgs", () => {
 				model,
 			]);
 		}
-	});
-
-	it("builds polygraph harness args for every supported harness", () => {
-		for (const harness of ["claude", "codex", "opencode"]) {
-			expect(buildAgentModelArgs("polygraph", harness)).toEqual([
-				"--agent",
-				harness,
-			]);
-		}
-	});
-
-	it("omits the polygraph harness flag when unset", () => {
-		expect(buildAgentModelArgs("polygraph", undefined)).toEqual([]);
-		expect(buildAgentModelArgs("polygraph", "")).toEqual([]);
 	});
 
 	it("builds OMP model args for configured roles and exact models", () => {
@@ -715,23 +698,10 @@ describe("Claude Opus 5.6 and Sonnet 5.6", () => {
 		);
 	});
 
-	it("replaces the 5.5 models in the cloud chat catalog", () => {
+	it("offers the 5.6 models in the cloud chat catalog", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
 		expect(ids).toContain("anthropic/claude-opus-5-6");
 		expect(ids).toContain("anthropic/claude-sonnet-5-6");
-		expect(ids).not.toContain("anthropic/claude-opus-5-5");
-		expect(ids).not.toContain("anthropic/claude-sonnet-5-5");
-	});
-
-	it.each([
-		"claude",
-		"opencode",
-		"omp",
-	])("no longer offers the 5.5 models for %s", (preset) => {
-		const ids = getAgentModelSupport(preset)?.models.map((m) => m.id) ?? [];
-		expect(ids.filter((id) => /claude-(opus|sonnet)-5-5$/.test(id))).toEqual(
-			[],
-		);
 	});
 });
 

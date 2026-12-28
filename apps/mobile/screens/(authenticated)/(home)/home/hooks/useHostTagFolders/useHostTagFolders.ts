@@ -1,6 +1,7 @@
 import type { TagFolderSettingInput } from "@superset/shared/workspace-tag-folders";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { navigationQueryOptions } from "@/hooks/navigationQueryOptions";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
 import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useSameMap } from "@/hooks/useSameMap";
@@ -56,6 +57,7 @@ export function useHostTagFolders(
 			return {
 				queryKey: hostTagFoldersQueryKey(host.machineId, host.organizationId),
 				enabled: host.isOnline && polling,
+				...navigationQueryOptions,
 				refetchInterval: TAG_FOLDERS_REFETCH_INTERVAL_MS,
 				networkMode: "always" as const,
 				retry: 1,

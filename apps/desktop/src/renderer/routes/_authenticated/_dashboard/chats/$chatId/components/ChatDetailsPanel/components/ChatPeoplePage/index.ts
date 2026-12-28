@@ -1,0 +1,1 @@
+export { ChatPeoplePage } from "./ChatPeoplePage";

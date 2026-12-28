@@ -3,6 +3,7 @@ import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-section
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { prepareSidebarStory } from "../../storybook/prepareSidebarStory";
 import { SidebarStoryFrame } from "../../storybook/SidebarStoryFrame";
+import { UNREACHABLE } from "../DashboardSidebarGithubNotice/fixtures";
 import { DashboardSidebarWorkspacesHeader } from "./DashboardSidebarWorkspacesHeader";
 
 const meta = {
@@ -31,6 +32,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const PrUpdatesPaused: Story = {
+	args: { githubStatus: UNREACHABLE },
+};
+
+export const PrDetails: Story = {
+	args: { githubStatus: UNREACHABLE },
+	play: async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("button", {
+			name: "PR updates paused",
+		});
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(within(document.body).getByRole("dialog")).toBeVisible(),
+		);
+		await expect(
+			useSidebarSectionsCollapseStore.getState().collapsed.workspaces,
+		).toBe(false);
+	},
+};
 
 export const Collapsed: Story = {
 	beforeEach: () => {

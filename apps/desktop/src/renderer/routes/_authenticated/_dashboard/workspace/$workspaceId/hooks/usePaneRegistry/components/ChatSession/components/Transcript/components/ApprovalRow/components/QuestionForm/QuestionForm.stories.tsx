@@ -45,6 +45,12 @@ const answersFit: Story["play"] = async ({ canvasElement }) => {
 	if (!card) throw new Error("answered card not found");
 	const box = card.getBoundingClientRect();
 	for (const answer of answers) {
+		const question = answer.previousElementSibling;
+		if (!question) throw new Error("question not found");
+		const answerStyle = getComputedStyle(answer);
+		const questionStyle = getComputedStyle(question);
+		await expect(questionStyle.fontSize).toBe(answerStyle.fontSize);
+		await expect(questionStyle.lineHeight).toBe(answerStyle.lineHeight);
 		const rect = answer.getBoundingClientRect();
 		await expect(rect.width).toBeGreaterThanOrEqual(MIN_ANSWER_WIDTH);
 		await expect(rect.left).toBeGreaterThanOrEqual(box.left);

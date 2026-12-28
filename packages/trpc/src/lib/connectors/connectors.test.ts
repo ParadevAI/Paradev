@@ -687,6 +687,285 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("huggingface_mcp", () => {
+		const authenticated = (
+			id: string,
+			name: string,
+			credential: Record<string, unknown> = {
+				type: "oauth",
+				scopes: ["openid", "profile", "read-mcp"],
+			},
+		) => ({
+			status: "authenticated",
+			account: {
+				id,
+				type: "user",
+				name,
+				url: `https://huggingface.co/${name}`,
+				is_pro: false,
+			},
+			organizations: [],
+			credential,
+		});
+
+		const respondWhoami = (whoami: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				name?: string;
+				auth: string | null;
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method,
+					name: body.params?.name,
+					auth: new Headers(init.headers).get("Authorization"),
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								content: [
+									{ type: "text", text: "# Hugging Face authentication" },
+								],
+								structuredContent: whoami,
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{
+						status: 200,
+						headers: {
+							"Content-Type": "application/json",
+							"mcp-session-id": "sess-1",
+						},
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (token: string, type?: "api_key") =>
+			probeIdentity(
+				"huggingface_mcp",
+				connectorMethod(requireConnector("huggingface_mcp"), type),
+				token,
+			);
+
+		test("asks the MCP server's hf_whoami tool and reads its structured account", async () => {
+			const calls = respondWhoami(
+				authenticated("000000000000000000000001", "example-user"),
+			);
+
+			const identity = await probe("hf_oauth_test");
+
+			expect(calls[2]).toEqual({
+				url: "https://huggingface.co/mcp",
+				method: "tools/call",
+				name: "hf_whoami",
+				auth: "Bearer hf_oauth_test",
+			});
+			expect(identity.account).toEqual({
+				id: "000000000000000000000001",
+				label: "example-user",
+			});
+			expect(identity.user).toEqual({
+				id: "000000000000000000000001",
+				label: "example-user",
+			});
+		});
+
+		test("two accounts are two connections, and one account by both methods is one", async () => {
+			respondWhoami(authenticated("000000000000000000000001", "user-one"));
+			const first = await probe("hf_oauth_one");
+			respondWhoami(authenticated("000000000000000000000002", "user-two"));
+			const second = await probe("hf_oauth_two");
+			respondWhoami(
+				authenticated("000000000000000000000001", "user-one", {
+					type: "personal_access_token",
+					role: "read",
+				}),
+			);
+			const firstByToken = await probe("hf_token_one", "api_key");
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(firstByToken.account.id).toBe(first.account.id);
+		});
+
+		test("an access token is sent as a bearer token to the same tool", async () => {
+			const calls = respondWhoami(
+				authenticated("000000000000000000000003", "token-user", {
+					type: "personal_access_token",
+					role: "fine_grained",
+				}),
+			);
+
+			const identity = await probe("hf_test_token", "api_key");
+
+			expect(calls[2]).toMatchObject({
+				name: "hf_whoami",
+				auth: "Bearer hf_test_token",
+			});
+			expect(identity.account).toEqual({
+				id: "000000000000000000000003",
+				label: "token-user",
+			});
+		});
+
+		test("fails when the server could not verify the credential", async () => {
+			respondWhoami({
+				status: "authentication_unverified",
+				account: null,
+				organizations: [],
+				credential: null,
+				guidance: "Retry shortly.",
+			});
+
+			await expect(probe("hf_oauth_test")).rejects.toThrow(
+				"returned nothing at $.account.id",
+			);
+		});
+	});
+
+	describe("miro_mcp", () => {
+		const whoAmI = (userId: string, teamId: string) => ({
+			user_id: userId,
+			team_id: teamId,
+			workspace_id: "3458764500000000201",
+			org_id: "3458764500000000301",
+		});
+
+		const idToken = (email: string) =>
+			fakeJwt({
+				iss: "https://mcp.miro.com/",
+				sub: "sub-0001",
+				aud: "client-0001",
+				exp: 1_900_000_000,
+				iat: 1_899_996_400,
+				email,
+				email_verified: true,
+			});
+
+		const respondWhoAmI = (identity: ReturnType<typeof whoAmI>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url,
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent: identity,
+								content: [{ type: "text", text: JSON.stringify(identity) }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (tokenResponse: Record<string, unknown>) =>
+			probeIdentity(
+				"miro_mcp",
+				connectorMethod(requireConnector("miro_mcp")),
+				"opaque-access-token",
+				undefined,
+				{ access_token: "opaque-access-token", ...tokenResponse },
+			);
+
+		test("calls user_who_am_i and labels the user with the id_token email", async () => {
+			const calls = respondWhoAmI(
+				whoAmI("3458764500000000001", "3458764500000000101"),
+			);
+
+			const identity = await probe({ id_token: idToken("one@example.com") });
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.miro.com/",
+				method: "tools/call",
+				auth: "Bearer opaque-access-token",
+				params: { name: "user_who_am_i", arguments: {} },
+			});
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: "one@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "3458764500000000001",
+				label: "one@example.com",
+			});
+		});
+
+		test("keeps one account per user whatever team the user picks", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+			const first = await probe({ id_token: idToken("one@example.com") });
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000102"));
+			const otherTeam = await probe({ id_token: idToken("one@example.com") });
+			respondWhoAmI(whoAmI("3458764500000000002", "3458764500000000101"));
+			const otherUser = await probe({ id_token: idToken("two@example.com") });
+
+			expect(otherTeam.account.id).toBe(first.account.id);
+			expect(otherUser.account).toEqual({
+				id: "3458764500000000002",
+				label: "two@example.com",
+			});
+			expect(otherUser.account.id).not.toBe(first.account.id);
+		});
+
+		test("reads no claims from an id_token that is not a JWT", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+
+			const identity = await probe({ id_token: "not-a-jwt" });
+
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: null,
+			});
+		});
+
+		test("still connects without an id_token, with no label", async () => {
+			respondWhoAmI(whoAmI("3458764500000000001", "3458764500000000101"));
+
+			const identity = await probe({});
+
+			expect(identity.account).toEqual({
+				id: "3458764500000000001",
+				label: null,
+			});
+		});
+	});
+
 	test("peec_mcp reads the first project from a columnar result", async () => {
 		const projects = {
 			columns: ["id", "name", "status"],
@@ -922,6 +1201,55 @@ describe("probeIdentity", () => {
 			label: "h@tegon.ai",
 		});
 		expect(identity.user?.id).toBe("YiKoxjkaS9gjGTqhF");
+	});
+
+	test("serpapi_mcp reads the key's account from SerpApi's Account API", async () => {
+		const calls = respond({
+			account_id: "5f0c2a9e1d3b4c0012ab34cd",
+			api_key: "serp-test",
+			account_email: "ada@example.com",
+			account_status: "Active",
+			plan_id: "free",
+			plan_name: "Free Plan",
+		});
+
+		const identity = await probeIdentity(
+			"serpapi_mcp",
+			connectorMethod(requireConnector("serpapi_mcp")),
+			"serp-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://serpapi.com/account.json?api_key=serp-test",
+				method: "GET",
+				auth: null,
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "5f0c2a9e1d3b4c0012ab34cd",
+			label: "ada@example.com",
+		});
+		expect(identity.user).toEqual({
+			id: "5f0c2a9e1d3b4c0012ab34cd",
+			label: "ada@example.com",
+		});
+	});
+
+	test("serpapi_mcp refuses a key SerpApi rejects, and its error leaves out the URL that holds the key", async () => {
+		respond(null, {
+			status: 401,
+			body: '{"error":"Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key"}',
+		});
+
+		const probe = probeIdentity(
+			"serpapi_mcp",
+			connectorMethod(requireConnector("serpapi_mcp")),
+			"serp-wrong",
+		);
+
+		await expect(probe).rejects.toThrow(/401 .*Invalid API key/);
+		await expect(probe).rejects.not.toThrow(/account\.json|serp-wrong/);
 	});
 
 	test("apify_mcp reads an API token's user from /v2/users/me", async () => {
@@ -1242,6 +1570,195 @@ describe("probeIdentity", () => {
 		expect(second.account.id).not.toBe(first.account.id);
 	});
 
+	const respondMcpToolResult = (toolResult: Record<string, unknown>) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			params?: { name?: string; arguments?: unknown };
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string; arguments?: unknown };
+					})
+				: {};
+			calls.push({
+				url: String(url),
+				method: body.method,
+				auth: new Headers(init.headers).get("Authorization"),
+				params: body.params,
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? toolResult
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{ status: 200, headers: { "Content-Type": "application/json" } },
+			);
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	const textItem = (text: string) => ({ type: "text", text });
+
+	describe("webflow_mcp", () => {
+		const sessionNotice = textItem(
+			"[session_id issued - see this tool's session_id parameter description] ses_000000000000000000000000000",
+		);
+
+		const workspaceList = (
+			workspaces: { id: string; name: string; slug: string }[],
+		) => ({
+			content: [
+				sessionNotice,
+				textItem(
+					JSON.stringify({
+						label: "identity",
+						action: "list_workspaces",
+						result: { workspaces },
+					}),
+				),
+			],
+		});
+
+		const studio = {
+			id: "64f0000000000000000000a1",
+			name: "Example Studio",
+			slug: "example-studio",
+		};
+		const agency = {
+			id: "64f0000000000000000000b2",
+			name: "Sample Agency",
+			slug: "sample-agency",
+		};
+
+		const probe = () =>
+			probeIdentity(
+				"webflow_mcp",
+				connectorMethod(requireConnector("webflow_mcp")),
+				"webflow-test",
+			);
+
+		test("reads the authorized workspace from the item after the session notice", async () => {
+			const calls = respondMcpToolResult(workspaceList([studio]));
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.webflow.com/mcp",
+				method: "tools/call",
+				auth: "Bearer webflow-test",
+				params: {
+					name: "data_workspaces_tool",
+					arguments: {
+						actions: [{ label: "identity", list_workspaces: {} }],
+						session_id: "start",
+						agent_id: "paradev|connector|k3n9x",
+						context: expect.any(String),
+					},
+				},
+			});
+			expect(identity.account).toEqual({ id: studio.id, label: studio.name });
+			expect(identity.user).toEqual({ id: studio.id, label: studio.name });
+		});
+
+		test("gives two workspaces two account ids", async () => {
+			respondMcpToolResult(workspaceList([studio]));
+			const first = await probe();
+			respondMcpToolResult(workspaceList([agency]));
+			const second = await probe();
+
+			expect(first.account.id).toBe(studio.id);
+			expect(second.account).toEqual({ id: agency.id, label: agency.name });
+		});
+
+		test("shows the validation error that follows the session notice", async () => {
+			respondMcpToolResult({
+				isError: true,
+				content: [
+					sessionNotice,
+					textItem(
+						"Input validation error: Invalid arguments for tool data_workspaces_tool: actions.0.label: Invalid input: expected string, received undefined",
+					),
+				],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				"actions.0.label: Invalid input: expected string, received undefined",
+			);
+		});
+
+		test("fails when the workspace list is empty", async () => {
+			respondMcpToolResult(workspaceList([]));
+
+			await expect(probe()).rejects.toThrow(
+				"returned nothing at $.result.workspaces[0].id",
+			);
+		});
+	});
+
+	describe("MCP identity results of other connectors", () => {
+		const member = (id: string) => ({
+			id,
+			email: `${id}@example.com`,
+			displayName: `Test ${id}`,
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"launchdarkly_mcp",
+				connectorMethod(requireConnector("launchdarkly_mcp")),
+				"ld-oauth-test",
+			);
+
+		test("reads the first text item when several are JSON", async () => {
+			respondMcpToolResult({
+				content: [
+					textItem(JSON.stringify(member("one"))),
+					textItem(JSON.stringify(member("two"))),
+				],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test("prefers structuredContent to JSON text", async () => {
+			respondMcpToolResult({
+				structuredContent: member("one"),
+				content: [textItem(JSON.stringify(member("two")))],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test("quotes the first text item when none is JSON", async () => {
+			respondMcpToolResult({
+				content: [textItem("Signed in."), textItem("Welcome back.")],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				/^Connector "launchdarkly_mcp" identity tool returned text that is not JSON: Signed in\.$/,
+			);
+		});
+
+		test("keeps the error text of a single item", async () => {
+			respondMcpToolResult({
+				isError: true,
+				content: [textItem("Not authorized.")],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				/^Connector "launchdarkly_mcp" identity tool errored: Not authorized\.$/,
+			);
+		});
+	});
+
 	describe("launchdarkly_mcp", () => {
 		const member = (id: string, email: string, displayName: string) => ({
 			id,
@@ -1356,6 +1873,214 @@ describe("probeIdentity", () => {
 				label: "two@example.com",
 			});
 			expect(second.account.id).not.toBe(first.account.id);
+		});
+	});
+
+	const respondMondayGraphql = (payload: unknown) => {
+		const calls: {
+			url: string;
+			method?: string;
+			auth: string | null;
+			apiVersion: string | null;
+			body: unknown;
+		}[] = [];
+		globalThis.fetch = (async (url: string, init: RequestInit) => {
+			const headers = new Headers(init.headers);
+			calls.push({
+				url: String(url),
+				method: init.method,
+				auth: headers.get("Authorization"),
+				apiVersion: headers.get("API-Version"),
+				body: init.body ? JSON.parse(String(init.body)) : undefined,
+			});
+			return new Response(JSON.stringify(payload), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			});
+		}) as unknown as typeof fetch;
+		return calls;
+	};
+
+	test.each([
+		"oauth2",
+		"api_key",
+	] as const)("monday_mcp reads the user and account from the GraphQL API for %s", async (type) => {
+		const probe = async (userId: string, accountName: string) => {
+			const calls = respondMondayGraphql({
+				data: {
+					me: {
+						id: userId,
+						name: "Test User",
+						account: { id: "9000001", name: accountName },
+					},
+				},
+			});
+			const identity = await probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp"), type),
+				"monday-token",
+			);
+			return { calls, identity };
+		};
+
+		const first = await probe("40000003", "Acme");
+		const second = await probe("40000004", "Example Co");
+
+		expect(first.calls).toEqual([
+			{
+				url: "https://api.monday.com/v2",
+				method: "POST",
+				auth: "monday-token",
+				apiVersion: "2026-10",
+				body: { query: "query { me { id name account { id name } } }" },
+			},
+		]);
+		expect(first.identity).toEqual({
+			account: { id: "40000003", label: "Acme" },
+			user: { id: "40000003", label: "Test User" },
+		});
+		expect(second.identity.account).toEqual({
+			id: "40000004",
+			label: "Example Co",
+		});
+	});
+
+	test("monday_mcp refuses a token the GraphQL API does not accept", async () => {
+		respondMondayGraphql({
+			errors: [{ message: "Not Authenticated" }],
+			account_id: null,
+		});
+
+		await expect(
+			probeIdentity(
+				"monday_mcp",
+				connectorMethod(requireConnector("monday_mcp")),
+				"bad-token",
+			),
+		).rejects.toThrow("returned nothing at $.data.me.id");
+	});
+
+	describe("netlify_mcp", () => {
+		const netlifyUser = (id: string, fullName: string, email: string) => ({
+			id,
+			uid: null,
+			full_name: fullName,
+			avatar_url: "https://example.com/avatar.png",
+			email,
+			affiliate_id: "",
+			site_count: 3,
+			created_at: "2026-01-01T00:00:00.000Z",
+			last_login: "2026-12-01T00:00:00.000Z",
+			login_providers: ["email"],
+			account_id: `team-${id}`,
+		});
+
+		const respondNetlify = (user: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: { name?: string; arguments?: unknown };
+						})
+					: {};
+				calls.push({
+					url: String(url),
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (init.method === "DELETE")
+					return new Response(null, { status: 204 });
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								content: [
+									{
+										type: "text",
+										text: JSON.stringify(JSON.stringify(user)),
+									},
+								],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result })}\n\n`,
+					{
+						status: 200,
+						headers: { "Content-Type": "text/event-stream" },
+					},
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probeNetlify = () =>
+			probeIdentity(
+				"netlify_mcp",
+				connectorMethod(requireConnector("netlify_mcp")),
+				"oauth-test",
+			);
+
+		test("asks the get-user operation of netlify-user-services-reader", async () => {
+			const calls = respondNetlify(
+				netlifyUser(
+					"5f0c1a2b3c4d5e6f7a8b9c0d",
+					"Test User",
+					"test@example.com",
+				),
+			);
+
+			const identity = await probeNetlify();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.netlify.com/mcp",
+				method: "tools/call",
+				auth: "Bearer oauth-test",
+				params: {
+					name: "netlify-user-services-reader",
+					arguments: {
+						selectSchema: { operation: "get-user", params: {} },
+					},
+				},
+			});
+			expect(identity.account).toEqual({
+				id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+				label: "test@example.com",
+			});
+			expect(identity.user).toEqual({
+				id: "5f0c1a2b3c4d5e6f7a8b9c0d",
+				label: "Test User",
+			});
+		});
+
+		test("gives two Netlify users different account ids", async () => {
+			respondNetlify(
+				netlifyUser(
+					"aaaaaaaaaaaaaaaaaaaaaaaa",
+					"Test User One",
+					"one@example.com",
+				),
+			);
+			const first = await probeNetlify();
+			respondNetlify(
+				netlifyUser(
+					"bbbbbbbbbbbbbbbbbbbbbbbb",
+					"Test User Two",
+					"two@example.com",
+				),
+			);
+			const second = await probeNetlify();
+
+			expect(first.account.id).toBe("aaaaaaaaaaaaaaaaaaaaaaaa");
+			expect(second.account.id).toBe("bbbbbbbbbbbbbbbbbbbbbbbb");
+			expect(second.account.label).toBe("two@example.com");
 		});
 	});
 
@@ -1953,6 +2678,32 @@ describe("authorizeUrl for a dynamic client", () => {
 				],
 				client_id_metadata_document_supported: true,
 			},
+			"https://huggingface.co/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://huggingface.co/mcp",
+				authorization_servers: ["https://huggingface.co"],
+				scopes_supported: [
+					"openid",
+					"profile",
+					"read-mcp",
+					"read-repos",
+					"contribute-repos",
+					"write-repos",
+					"jobs",
+				],
+			},
+			"https://huggingface.co/.well-known/oauth-authorization-server": {
+				issuer: "https://huggingface.co",
+				authorization_endpoint: "https://huggingface.co/oauth/authorize",
+				token_endpoint: "https://huggingface.co/oauth/token",
+				registration_endpoint: "https://huggingface.co/oauth/register",
+				code_challenge_methods_supported: ["S256"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+				],
+				grant_types_supported: ["authorization_code", "refresh_token"],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -1963,6 +2714,38 @@ describe("authorizeUrl for a dynamic client", () => {
 				token_endpoint: "https://api.resend.com/oauth/token",
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
+			},
+			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.monday.com/mcp",
+				authorization_servers: ["https://auth.monday.com/mcp"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server/mcp": {
+				issuer: "https://auth.monday.com/mcp",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				registration_endpoint:
+					"https://auth.monday.com/oauth_ms/oauth/register",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"urn:ietf:params:oauth:grant-type:jwt-bearer",
+				],
+				code_challenge_methods_supported: ["S256"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_post",
+					"client_secret_basic",
+					"none",
+					"private_key_jwt",
+				],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
+			"https://auth.monday.com/.well-known/oauth-authorization-server": {
+				issuer: "https://auth.monday.com",
+				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
+				token_endpoint: "https://auth.monday.com/oauth_ms/oauth/token",
+				scopes_supported: ["boards:read", "me:read"],
 			},
 		};
 		globalThis.fetch = (async (input: string | URL) => {
@@ -1993,6 +2776,22 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("resource")).toBe("https://mcp.granola.ai/mcp");
 		expect(url.searchParams.get("scope")).toBe(
 			"mcp openid email profile offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("huggingface_mcp uses the metadata document and asks for every scope its tools need", async () => {
+		const url = await authorize("huggingface_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://huggingface.co/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/huggingface_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://huggingface.co/mcp");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid profile read-mcp read-repos contribute-repos write-repos jobs",
 		);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
@@ -2041,6 +2840,20 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("scope")).toBe(
 			"reader writer observability offline_access",
 		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("monday_mcp uses the MCP issuer under /mcp and asks for no scope", async () => {
+		const url = await authorize("monday_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://auth.monday.com/oauth2/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/monday_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.monday.com/mcp");
+		expect(url.searchParams.has("scope")).toBe(false);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });

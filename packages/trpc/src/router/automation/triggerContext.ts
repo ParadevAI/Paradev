@@ -6,7 +6,7 @@ import type { SelectAutomationEvent } from "@superset/db/schema";
  */
 const MAX_PAYLOAD_CHARS = 24_000;
 
-type TriggerEvent = Pick<
+export type TriggerEvent = Pick<
 	SelectAutomationEvent,
 	| "provider"
 	| "eventType"
@@ -53,30 +53,14 @@ function buildPrompt(
 	event: TriggerEvent | null,
 	payloadChars: number,
 ): string {
-	const payload = event
-		? boundedPayload(providerPayload(event), payloadChars)
-		: null;
-	const triggerContext = !event
-		? { schedule: { scheduledFor: context.scheduledFor?.toISOString() } }
-		: event.provider === "webhook"
-			? { webhookPayload: payload?.value }
-			: {
-					[event.provider]: withoutNulls({
-						eventType: event.eventType,
-						title: event.title,
-						url: event.url,
-						actor: event.actorLogin,
-						ref: event.ref,
-						repositoryId: event.repositoryId,
-						payload: payload?.value,
-					}),
-				};
-
+	const normalized = event ? eventContext(event, payloadChars) : null;
 	const info = {
 		automationId: context.automationId,
 		triggerId: context.triggerId,
-		triggerContext,
-		...(payload?.truncated ? { payloadTruncated: true } : {}),
+		triggerContext: normalized?.context ?? {
+			schedule: { scheduledFor: context.scheduledFor?.toISOString() },
+		},
+		...(normalized?.truncated ? { payloadTruncated: true } : {}),
 	};
 
 	return [
@@ -87,6 +71,26 @@ function buildPrompt(
 		"",
 		prompt,
 	].join("\n");
+}
+
+/** The event as a run's prompt shows it: its normalized fields, and its payload cut to `payloadChars`. */
+export function eventContext(event: TriggerEvent, payloadChars: number) {
+	const payload = boundedPayload(providerPayload(event), payloadChars);
+	const context =
+		event.provider === "webhook"
+			? { webhookPayload: payload.value }
+			: {
+					[event.provider]: withoutNulls({
+						eventType: event.eventType,
+						title: event.title,
+						url: event.url,
+						actor: event.actorLogin,
+						ref: event.ref,
+						repositoryId: event.repositoryId,
+						payload: payload.value,
+					}),
+				};
+	return { context, truncated: payload.truncated };
 }
 
 /** Null and undefined entries carry no information the agent can act on. */

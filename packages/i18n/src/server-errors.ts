@@ -162,6 +162,12 @@ export const serverErrorMessages: Record<
 				message: "Automations require the Pro plan.",
 			}),
 		),
+	"serverError.automation.triggersRequireThePro": () =>
+		i18n._(
+			msg({
+				message: "Triggers require the Pro plan.",
+			}),
+		),
 	"serverError.automation.automationNotFound": () =>
 		i18n._(
 			msg({
@@ -217,12 +223,6 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "targetHostId does not match the workspace's host",
-			}),
-		),
-	"serverError.automation.triggerNotFound": () =>
-		i18n._(
-			msg({
-				message: "Trigger not found",
 			}),
 		),
 	"serverError.automation.v2projectidDoesNotMatchTheWorkspace": () =>
@@ -710,6 +710,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Only the host owner can let cloud workspaces reach it",
+			}),
+		),
+	"serverError.host.onlyTheHostOwnerCanChangeItsAppearance": () =>
+		i18n._(
+			msg({
+				message: "Only the host owner can change its appearance",
 			}),
 		),
 	"serverError.host.onlyTheHostOwnerCanSet": () =>

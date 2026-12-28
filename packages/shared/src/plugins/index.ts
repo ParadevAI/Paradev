@@ -212,11 +212,16 @@ function isPluginProxyUrl(value: string): boolean {
 	return value.startsWith(`${SUPERSET_API_URL}/mcp/plugins/`);
 }
 
-function sameEndpoint(a: string, b: string): boolean {
+export function sameMcpEndpoint(a: string, b: string): boolean {
 	try {
 		const [x, y] = [new URL(a), new URL(b)];
 		const path = (url: URL) => url.pathname.replace(/\/+$/, "");
-		return x.host === y.host && path(x) === path(y) && x.search === y.search;
+		return (
+			x.protocol === y.protocol &&
+			x.host === y.host &&
+			path(x) === path(y) &&
+			x.search === y.search
+		);
 	} catch {
 		return false;
 	}
@@ -229,10 +234,10 @@ function externalMatchesConfig(
 ): boolean {
 	if (server.name === catalogName) return true;
 	if ("url" in config && server.url) {
-		if (isPluginProxyUrl(config.url)) {
-			if (sameEndpoint(config.url, server.url)) return true;
+		const catalogHost = urlHost(config.url);
+		if (isPluginProxyUrl(config.url) || catalogHost === "localhost") {
+			if (sameMcpEndpoint(config.url, server.url)) return true;
 		} else {
-			const catalogHost = urlHost(config.url);
 			const serverHost = urlHost(server.url);
 			if (
 				catalogHost !== null &&
@@ -429,6 +434,17 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		featured: true,
 	},
 	{
+		name: "beeper",
+		version: "1.0.1",
+		description:
+			"Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		interface: { displayName: "Beeper", category: "Communication" },
+		mcpServers: {
+			beeper: { type: "http", url: "http://localhost:23373/v0/mcp" },
+		},
+		skills: ["triage"],
+	},
+	{
 		name: "slack",
 		version: "1.2.3",
 		description: "Read and send messages in your workspace",
@@ -595,6 +611,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "huggingface",
+		version: "1.0.0",
+		description: "Find models, datasets and papers, and run Jobs",
+		interface: { displayName: "Hugging Face", category: "Developer tools" },
+		mcpServers: {
+			huggingface: { type: "http", url: "https://huggingface.co/mcp" },
+		},
+	},
+	{
 		name: "betterstack",
 		version: "1.0.0",
 		description: "Investigate incidents, logs, metrics and uptime",
@@ -622,6 +647,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "netlify",
+		version: "1.0.0",
+		description: "Manage projects, deploys, env vars and Agent Runners",
+		interface: { displayName: "Netlify", category: "Developer tools" },
+		mcpServers: {
+			netlify: { type: "http", url: "https://mcp.netlify.com/mcp" },
+		},
+	},
+	{
 		name: "zapier",
 		version: "1.0.0",
 		description: "Run actions in thousands of apps",
@@ -637,6 +671,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Tavily", category: "Data & APIs" },
 		mcpServers: {
 			tavily: { type: "http", url: "https://mcp.tavily.com/mcp" },
+		},
+	},
+	{
+		name: "serpapi",
+		version: "1.0.0",
+		description: "Live search results from Google and other engines",
+		interface: { displayName: "SerpApi", category: "Data & APIs" },
+		mcpServers: {
+			serpapi: { type: "http", url: "https://mcp.serpapi.com/mcp" },
 		},
 	},
 	{
@@ -690,7 +733,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
 		name: "monday",
 		version: "1.0.0",
-		description: "Manage boards, items, and workflows",
+		description: "Manage boards, items, docs, and updates",
 		interface: { displayName: "monday.com", category: "Productivity" },
 		mcpServers: {
 			monday: { type: "http", url: "https://mcp.monday.com/mcp" },
@@ -712,6 +755,24 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "ClickUp", category: "Productivity" },
 		mcpServers: {
 			clickup: { type: "http", url: "https://mcp.clickup.com/mcp" },
+		},
+	},
+	{
+		name: "miro",
+		version: "1.0.0",
+		description: "Read and build Miro boards",
+		interface: { displayName: "Miro", category: "Productivity" },
+		mcpServers: {
+			miro: { type: "http", url: "https://mcp.miro.com/" },
+		},
+	},
+	{
+		name: "webflow",
+		version: "1.0.0",
+		description: "Build and manage Webflow sites",
+		interface: { displayName: "Webflow", category: "Design" },
+		mcpServers: {
+			webflow: { type: "http", url: "https://mcp.webflow.com/mcp" },
 		},
 	},
 	{

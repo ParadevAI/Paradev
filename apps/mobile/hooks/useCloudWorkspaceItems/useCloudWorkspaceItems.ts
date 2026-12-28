@@ -57,6 +57,7 @@ export function itemFromCloudRow(cloud: CloudWorkspaceRow): CloudWorkspaceItem {
 
 export interface CloudWorkspaceItemsValue {
 	items: CloudWorkspaceItem[];
+	rows: CloudWorkspaceRow[];
 	/** Resolves only sandboxes this session has opened; rows never address one. */
 	cache: HostWorkspacesCacheOps;
 	/** True once the cloud list answered. */
@@ -110,5 +111,5 @@ export function useCloudWorkspaceItems(): CloudWorkspaceItemsValue {
 		};
 	}, [queryClient, organizationId]);
 
-	return { items, cache, isReady };
+	return { items, rows: cloudRows, cache, isReady };
 }

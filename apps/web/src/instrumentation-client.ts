@@ -22,7 +22,7 @@ posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	defaults: "2025-11-30",
 	capture_pageview: "history_change",
 	capture_pageleave: true,
-	capture_exceptions: true,
+	capture_exceptions: false,
 	debug: false,
 	cross_subdomain_cookie: true,
 	person_profiles: "always",

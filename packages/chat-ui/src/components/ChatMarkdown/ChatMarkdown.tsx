@@ -1,10 +1,23 @@
 import { fenceState } from "@superset/chat/core";
+import {
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@superset/ui/table";
 import { cn } from "@superset/ui/utils";
-import type { ComponentProps, FunctionComponent, JSX, ReactNode } from "react";
+import type {
+	ComponentProps,
+	ElementType,
+	FunctionComponent,
+	ReactNode,
+} from "react";
 import { createElement, memo, useMemo } from "react";
 import type { Components, ExtraProps, StreamdownProps } from "streamdown";
 import { defaultRemarkPlugins, Streamdown } from "streamdown";
-import { TABLE_CLASSNAME, TABLE_SCROLLER_CLASSNAME } from "./constants";
+import { ChatTable } from "./components/ChatTable";
+import { TABLE_CELL_CLASSNAME } from "./constants";
 import { separateOrderedLists } from "./utils/separateOrderedLists";
 
 /**
@@ -24,10 +37,7 @@ function ownClassName(className: unknown): string | null {
 	return typeof className === "string" ? className : null;
 }
 
-function styled(
-	tag: keyof JSX.IntrinsicElements,
-	classes: string,
-): MarkdownRenderer {
+function styled(tag: ElementType, classes?: string): MarkdownRenderer {
 	return function StyledMarkdownElement({ node: _node, className, ...rest }) {
 		return createElement(tag, {
 			...rest,
@@ -57,16 +67,6 @@ function Link({
 		>
 			{children}
 		</a>
-	);
-}
-
-function Table({ node: _node, className, children, ...rest }: RendererProps) {
-	return (
-		<div className={cn("mb-2", TABLE_SCROLLER_CLASSNAME)}>
-			<table {...rest} className={cn(TABLE_CLASSNAME, ownClassName(className))}>
-				{children}
-			</table>
-		</div>
 	);
 }
 
@@ -113,10 +113,14 @@ export const chatMarkdownComponents = {
 		"blockquote",
 		"mb-2 border-border border-l-2 pl-3 text-muted-foreground",
 	),
-	table: Table,
-	thead: styled("thead", "bg-foreground/[0.04]"),
-	th: styled("th", "border border-border px-2 py-1 text-left font-medium"),
-	td: styled("td", "border border-border px-2 py-1"),
+	table: (props: RendererProps) => (
+		<ChatTable {...props} showCopyActions={false} />
+	),
+	thead: styled(TableHeader),
+	tbody: styled(TableBody),
+	tr: styled(TableRow, "border-border hover:bg-transparent"),
+	th: styled(TableHead, cn(TABLE_CELL_CLASSNAME, "h-auto min-w-20")),
+	td: styled(TableCell, TABLE_CELL_CLASSNAME),
 	hr: Rule,
 } satisfies Components;
 
