@@ -116,7 +116,10 @@ import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import { useWorkspaceSubmitShortcut } from "./hooks/useWorkspaceSubmitShortcut";
 import {
+	type CloudEntryState,
 	cloudEntryState,
+	cloudSendState,
+	retriedCloudAccess,
 	selectCloud,
 	shouldWaitForCloud,
 } from "./utils/cloudEntryState";
@@ -402,22 +405,38 @@ export function NewWorkspaceScreen({
 		selectedProject?.githubOwner && selectedProject.githubRepoName
 			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
 			: null;
-	const chooseCloud = useCallback(() => {
-		setLastHostId(CLOUD_HOST_ID);
-	}, [setLastHostId]);
+	const showCloudDenied = useCallback(() => {
+		toast.error(
+			t({ message: "Cloud usage is not enabled for this organization." }),
+		);
+	}, [t]);
+	const chooseCloud = useCallback(
+		(access: CloudEntryState, onRetry?: () => void) => {
+			if (
+				selectCloud(access, {
+					fromLink: preSelectedHostId === CLOUD_HOST_ID,
+					onRetry,
+					onDenied: showCloudDenied,
+					onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
+				})
+			)
+				setLastHostId(CLOUD_HOST_ID);
+		},
+		[preSelectedHostId, showCloudDenied, setLastHostId],
+	);
 	const {
 		pending: retryingCloud,
 		retry: retryCloudAccess,
 		cancel: cancelCloudRetry,
 	} = useCloudAccessRetry({
 		organizationId: isOpen ? activeOrganizationId : null,
-		onAvailable: preSelectedHostId === CLOUD_HOST_ID ? undefined : chooseCloud,
+		onResolved: preSelectedHostId === CLOUD_HOST_ID ? undefined : chooseCloud,
 		check: async () => {
-			const [environments] = await Promise.all([
+			const [environments, billing] = await Promise.all([
 				environmentsQuery.refetch(),
 				currentPlan.retry(),
 			]);
-			return environments.isSuccess;
+			return retriedCloudAccess(activeOrganizationId, environments, billing);
 		},
 		onFailure: () =>
 			toast.error(
@@ -435,21 +454,13 @@ export function NewWorkspaceScreen({
 				setLastHostId(next);
 				return;
 			}
-			if (
-				selectCloud(cloudAccess, {
-					fromLink: preSelectedHostId === CLOUD_HOST_ID,
-					onRetry: retryCloudAccess,
-					onUpgrade: () => paywall(GATED_FEATURES.CLOUD_WORKSPACES),
-				})
-			)
-				chooseCloud();
+			chooseCloud(cloudAccess, retryCloudAccess);
 		},
 		[
 			cancelCloudRetry,
 			dropFirstTask,
 			setLastHostId,
 			cloudAccess,
-			preSelectedHostId,
 			chooseCloud,
 			retryCloudAccess,
 		],
@@ -867,11 +878,14 @@ export function NewWorkspaceScreen({
 		linkedPR,
 		linkedIssues,
 	});
-	const cloudChecksPending =
-		retryingCloud ||
-		(isCloudHost &&
+	const sendAccess = cloudSendState(
+		cloudAccess,
+		isCloudHost &&
 			(isCloudTargetLoading ||
-				(!cloudBlocked && onboarding.isWaiting(selectedAgent))));
+				(!cloudBlocked && onboarding.isWaiting(selectedAgent))),
+	);
+	const cloudChecksPending =
+		retryingCloud || (isCloudHost && sendAccess === "checking");
 	const dictationSendTarget =
 		cloudChecksPending || heldSend
 			? undefined
@@ -1072,19 +1086,23 @@ export function NewWorkspaceScreen({
 				return;
 			}
 			if (isCloudHost) {
-				if (cloudBlocked) {
-					if (cloudLocked) {
-						paywall(GATED_FEATURES.CLOUD_WORKSPACES);
-					} else {
-						toast.error(t({ message: "Could not load environments" }), {
-							description: t({
-								message:
-									"Cloud setup is not finished, so your prompt was not sent. It is still in the composer.",
-							}),
-						});
-						void environmentsQuery.refetch();
-						void currentPlan.retry();
-					}
+				if (sendAccess === "denied") {
+					showCloudDenied();
+					return;
+				}
+				if (sendAccess === "locked") {
+					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					return;
+				}
+				if (sendAccess === "error") {
+					toast.error(t({ message: "Could not load environments" }), {
+						description: t({
+							message:
+								"Cloud setup is not finished, so your prompt was not sent. It is still in the composer.",
+						}),
+					});
+					void environmentsQuery.refetch();
+					void currentPlan.retry();
 					return;
 				}
 				const next = cloudChecksPending
@@ -1132,8 +1150,8 @@ export function NewWorkspaceScreen({
 		[
 			activeHostUrl,
 			isCloudHost,
-			cloudBlocked,
-			cloudLocked,
+			sendAccess,
+			showCloudDenied,
 			retryingCloud,
 			environmentsQuery.refetch,
 			currentPlan.retry,

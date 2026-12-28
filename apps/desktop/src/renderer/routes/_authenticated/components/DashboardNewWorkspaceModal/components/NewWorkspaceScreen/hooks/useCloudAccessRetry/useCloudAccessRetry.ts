@@ -1,21 +1,23 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
+import type { CloudEntryState } from "../../utils/cloudEntryState";
+
 export function useCloudAccessRetry({
 	organizationId,
 	check,
-	onAvailable,
+	onResolved,
 	onFailure,
 }: {
 	organizationId: string | null;
-	check: () => Promise<boolean>;
-	onAvailable?: () => void;
+	check: () => Promise<CloudEntryState>;
+	onResolved?: (access: CloudEntryState) => void;
 	onFailure: () => void;
 }) {
 	const request = useRef(0);
-	const latestChoice = useRef(onAvailable);
+	const latestChoice = useRef(onResolved);
 	useLayoutEffect(() => {
-		latestChoice.current = onAvailable;
-	}, [onAvailable]);
+		latestChoice.current = onResolved;
+	}, [onResolved]);
 	const [pending, setPending] = useState(false);
 	const cancel = useCallback(() => {
 		request.current++;
@@ -34,11 +36,11 @@ export function useCloudAccessRetry({
 		if (!organizationId) return;
 		const id = ++request.current;
 		setPending(true);
-		const available = await check().catch(() => false);
+		const access = await check().catch(() => "error" as const);
 		if (request.current !== id) return;
 		setPending(false);
-		if (available) latestChoice.current?.();
-		else onFailure();
+		if (access === "error" || access === "checking") onFailure();
+		else latestChoice.current?.(access);
 	}, [organizationId, check, onFailure]);
 
 	return { pending, retry, cancel };

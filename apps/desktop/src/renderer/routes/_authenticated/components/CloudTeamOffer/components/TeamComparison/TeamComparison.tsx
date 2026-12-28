@@ -51,7 +51,7 @@ export function TeamComparison({
 								to="/settings/billing/plans"
 								search={{ highlight: "team" }}
 								onClick={onCompare}
-								className="min-h-7 rounded-sm text-foreground/90 underline decoration-current/50 underline-offset-2 hover:text-foreground"
+								className="inline-flex min-h-7 items-center rounded-sm text-foreground/90 underline decoration-current/50 underline-offset-2 hover:text-foreground"
 							>
 								<Trans>Compare Team</Trans>
 							</Link>

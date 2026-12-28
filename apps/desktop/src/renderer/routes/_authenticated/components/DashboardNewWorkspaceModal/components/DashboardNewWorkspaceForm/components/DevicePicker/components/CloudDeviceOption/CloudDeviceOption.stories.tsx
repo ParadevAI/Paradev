@@ -12,7 +12,7 @@ import {
 	FORM_PICKER_MENU_CLASS,
 	FormPickerTrigger,
 } from "renderer/routes/_authenticated/components/FormPickerTrigger";
-import { fn } from "storybook/test";
+import { expect, fn, screen } from "storybook/test";
 import { PickerChevron } from "../../../PickerChevron";
 import { CloudDeviceOption } from "./CloudDeviceOption";
 
@@ -109,4 +109,26 @@ export const E4UpgradeFromComposer: Story = {
 			/>
 		</>
 	),
+};
+
+export const CheckingWorkspaceAccess: Story = {
+	render: () => (
+		<DropdownMenu modal={false} open>
+			<DropdownMenuTrigger> This Mac </DropdownMenuTrigger>
+			<DropdownMenuContent>
+				<CloudDeviceOption
+					workspace
+					disabled
+					locked={false}
+					selected={false}
+					onSelect={fn()}
+				/>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	),
+	play: async () => {
+		await expect(
+			await screen.findByRole("menuitem", { name: "Run in Cloud" }),
+		).toHaveAttribute("aria-disabled", "true");
+	},
 };

@@ -46,7 +46,12 @@ interface DevicePickerProps {
 	disabled?: boolean;
 	/** False on surfaces that can only launch on a host. */
 	offersCloud?: boolean;
-	workspaceCloudAccess?: "checking" | "locked" | "available" | "error";
+	workspaceCloudAccess?:
+		| "checking"
+		| "locked"
+		| "available"
+		| "denied"
+		| "error";
 }
 
 export function DevicePicker({

@@ -3,6 +3,13 @@ import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { TeamComparison } from "./TeamComparison";
 
+function textCenter(element: HTMLElement) {
+	const range = document.createRange();
+	range.selectNodeContents(element);
+	const box = range.getBoundingClientRect();
+	return box.y + box.height / 2;
+}
+
 const meta = {
 	component: TeamComparison,
 	args: {
@@ -29,6 +36,10 @@ export const NearAllowance: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText(/15% of Pro/)).toBeVisible();
 		const link = canvas.getByRole("link", { name: /Compare Team/ });
+		const label = canvas.getByText(/15% of Pro/);
+		await expect(Math.abs(textCenter(label) - textCenter(link))).toBeLessThan(
+			1,
+		);
 		await expect(link).toHaveAttribute(
 			"href",
 			"/settings/billing/plans?highlight=team",
