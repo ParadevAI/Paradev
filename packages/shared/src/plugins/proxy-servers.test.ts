@@ -102,6 +102,24 @@ describe("desiredPluginMcpServers", () => {
 		expect(desiredPluginMcpServers([organization, paradev])).toEqual(desired);
 	});
 
+	test("a key made with the organization id never takes another plugin's own name", () => {
+		const marketplace = "organization-aaaaaaaa-1111";
+		const installs = [
+			{ name: "linear" },
+			{ name: "linear", marketplace },
+			{ name: "linear-aaaaaaaa", marketplace },
+		];
+		const desired = desiredPluginMcpServers(installs);
+
+		expect(Object.values(desired).map(url).sort()).toEqual([
+			`https://api.superset.sh/mcp/plugins/${marketplace}/linear`,
+			`https://api.superset.sh/mcp/plugins/${marketplace}/linear-aaaaaaaa`,
+			"https://api.superset.sh/mcp/plugins/superset/linear",
+		]);
+		expect(url(desired["linear-aaaaaaaa"])).toEndWith("/linear-aaaaaaaa");
+		expect(desiredPluginMcpServers([...installs].reverse())).toEqual(desired);
+	});
+
 	test("an organization plugin keeps its plain key beside a disabled Paradev one", () => {
 		const desired = desiredPluginMcpServers([
 			{ name: "linear", enabled: false },

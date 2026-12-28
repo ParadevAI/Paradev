@@ -478,6 +478,7 @@ const connectionsRouter = {
 			const wanted = input?.plugin
 				? await installedConnectors(
 						ctx.session.user.id,
+						organizationId,
 						input.plugin,
 						input.marketplace,
 					)

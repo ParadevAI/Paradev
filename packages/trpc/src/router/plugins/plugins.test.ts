@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
-import { connections, members, pluginInstalls } from "@superset/db/schema";
+import {
+	connections,
+	members,
+	organizationPlugins,
+	pluginInstalls,
+} from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -15,6 +20,7 @@ interface InstallRow {
 	pluginName: string;
 	manifest: unknown;
 	organizationId?: string;
+	organizationPluginId?: string;
 	policy?: Record<string, string>;
 }
 
@@ -40,6 +46,7 @@ const inReach = (values: unknown[], organizationId: string | undefined) => {
 
 let installs: InstallRow[] = [];
 let live: ConnectionRow[] = [];
+let publishedIn: string | null = null;
 let forgotten: string[] = [];
 let installRecordCalls: unknown[][] = [];
 
@@ -89,6 +96,14 @@ stub(db, {
 								user: "me@superset.sh",
 							})),
 					);
+				}
+				if (table === organizationPlugins && publishedIn) {
+					return rows([
+						{
+							manifest: installs[0]?.manifest,
+							organizationId: publishedIn,
+						},
+					]);
 				}
 				if (table !== pluginInstalls) return rows([]);
 				const values = bound(condition);
@@ -190,6 +205,7 @@ const connection = (
 beforeEach(() => {
 	installs = [];
 	live = [];
+	publishedIn = null;
 	forgotten = [];
 });
 
@@ -387,6 +403,20 @@ describe("plugins.connections.list for one plugin", () => {
 		expect(
 			await listed({ plugin: "notion", marketplace: `organization-${ORG}` }),
 		).toEqual(["neon_mcp"]);
+	});
+
+	test("another organization's install does not list this organization's accounts", async () => {
+		publishedIn = OTHER_ORG;
+		installs = [
+			{
+				...organizationNotion("neon_mcp"),
+				marketplace: `organization-${OTHER_ORG}`,
+				organizationId: OTHER_ORG,
+				organizationPluginId: "plugin-1",
+			},
+		];
+
+		expect(await listed({ plugin: "notion" })).toEqual([]);
 	});
 
 	test("an install that uses no connection lists none", async () => {
