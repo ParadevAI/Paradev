@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
+import { isDurableEnvelope } from "@superset/chat/protocol";
 import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntimeOptions } from "../../index";
+import { markSessionOpen } from "../../projection";
 import {
 	createChatCallerFactory,
 	createChatRouter,
@@ -370,17 +372,38 @@ test.each([
 	"before",
 	"after",
 ])("a failure %s the retry commit leaves exactly one open session", async (phase) => {
-	const { runtime, input } = await failedChat({ saved: true });
+	const { runtime, input, agents } = await failedChat({ saved: true });
 	try {
-		const append = runtime.journal.appendEnvelope.bind(runtime.journal);
-		runtime.journal.appendEnvelope = (id, event, handoff) => {
-			if (!handoff) return append(id, event);
-			if (phase === "after") append(id, event, handoff);
-			throw new Error("injected failure");
-		};
-		await expect(
-			runtime.commands.recoverTurn({ ...input, cwd: "/tmp/workspace" }),
-		).rejects.toThrow("injected failure");
+		const recover = () =>
+			runtime.commands.recoverTurn({ ...input, cwd: "/tmp/workspace" });
+		if (phase === "before") {
+			const append = runtime.journal.appendEnvelope.bind(runtime.journal);
+			runtime.journal.appendEnvelope = (id, event, handoff) => {
+				if (handoff) throw new Error("injected failure");
+				return append(id, event);
+			};
+			await expect(recover()).rejects.toThrow("injected failure");
+			expect(agents[1]?.prompted).toEqual([]);
+		} else {
+			let failed = false;
+			const publish = runtime.subscriptions.publish.bind(runtime.subscriptions);
+			runtime.subscriptions.publish = (envelope) => {
+				if (
+					!failed &&
+					isDurableEnvelope(envelope) &&
+					envelope.event.type === "item" &&
+					envelope.event.item.kind === "user_message" &&
+					envelope.event.item.clientId === input.commandId
+				) {
+					failed = true;
+					throw new Error("injected subscription failure");
+				}
+				publish(envelope);
+			};
+			expect(await recover()).toBeTruthy();
+			expect(failed).toBe(true);
+			expect(agents[1]?.prompted).toEqual([content]);
+		}
 		const rows = runtime.sessions.listByScope(input.workspaceId);
 		const owner =
 			phase === "before"
@@ -394,6 +417,71 @@ test.each([
 			owner,
 		]);
 		expect(rows).toHaveLength(phase === "before" ? 1 : 2);
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("a relaunch waits for recovery without stopping the source", async () => {
+	const { runtime, input, source } = await failedChat({ saved: true });
+	try {
+		expect(runtime.commands.canRelaunchSession(input.sessionId)).toBe(true);
+		const retry = runtime.commands.recoverTurn({
+			...input,
+			cwd: "/tmp/workspace",
+		});
+		const canRelaunch = runtime.commands.canRelaunchSession(input.sessionId);
+		const relaunch = runtime.commands.relaunchSession(input.sessionId);
+		const held = runtime.live.get(input.sessionId) === source;
+		expect(await relaunch).toBe(false);
+		expect(canRelaunch).toBe(false);
+		expect(held).toBe(true);
+		expect(await retry).toBeTruthy();
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("a saved launch survives a different live terminal", async () => {
+	const { runtime, input, caller } = await failedChat({
+		terminalId: "resume",
+		saved: true,
+	});
+	try {
+		markSessionOpen(runtime.db, input.sessionId, "original");
+		const next = await caller.recoverTurn(input);
+		if (!next) throw new Error("Missing replacement");
+		expect(
+			runtime.sessions.findByLaunchTerminal(input.workspaceId, "original")
+				?.sessionId,
+		).toBe(next);
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+test("a dead launch without a provider id cannot start twice during recovery", async () => {
+	const terminalId = "replay";
+	const { runtime, input, agents } = await failedChat({
+		terminalId,
+		crashed: true,
+	});
+	try {
+		const cwd = "/tmp/workspace";
+		const retry = runtime.commands.recoverTurn({ ...input, cwd });
+		const replay = () =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: input.workspaceId,
+				cwd,
+				harness: FAKE_HARNESS,
+				terminalId,
+				reuseLaunchChat: true,
+			});
+		expect(replay).toThrow("recovery");
+		const next = await retry;
+		expect(next).toBe(replay().sessionId);
+		expect(agents).toHaveLength(2);
 	} finally {
 		await runtime.dispose();
 	}

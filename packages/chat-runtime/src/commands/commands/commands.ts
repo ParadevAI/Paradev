@@ -505,13 +505,43 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const live = options.live.get(sessionId);
 		return live !== null && live.state.status !== "dead";
 	};
+	const stagedRecoveries = new Map<
+		string,
+		{ source: ChatSessionRow; launchId: string; commandId: string }
+	>();
+	const recoveringSource = (id: string) =>
+		[...stagedRecoveries.values()].some(
+			({ source }) => source.sessionId === id,
+		);
+	const recoveringConversation = (
+		scopeId: string,
+		harness: string,
+		nativeId: string,
+	) =>
+		[...stagedRecoveries.values()].some(
+			({ source }) =>
+				source.scopeId === scopeId &&
+				source.harness === harness &&
+				source.harnessSessionId === nativeId,
+		);
 	const relaunchable = (sessionId: string) => {
 		const live = options.live.get(sessionId);
-		if (!live || !options.sessions.get(sessionId)) return null;
+		if (
+			!live ||
+			stagedRecoveries.has(sessionId) ||
+			recoveringSource(sessionId) ||
+			!options.sessions.get(sessionId)
+		)
+			return null;
 		const { status, harnessSessionId, backgroundTasks, usageLimit } =
 			live.state;
 		if (status === "dead" || status === "starting") return null;
-		if (!harnessSessionId || !live.cwd) return null;
+		if (
+			!harnessSessionId ||
+			!live.cwd ||
+			recoveringConversation(live.scopeId, live.harness, harnessSessionId)
+		)
+			return null;
 		if (live.busy || (backgroundTasks?.length ?? 0) > 0) return null;
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
@@ -646,22 +676,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		return latest?.text ?? null;
 	};
 
-	const stagedRecoveries = new Map<string, ChatSessionRow>();
-	const recoveringConversation = (
-		scopeId: string,
-		harness: string,
-		nativeId: string,
-	) => {
-		for (const source of stagedRecoveries.values()) {
-			if (
-				source.scopeId === scopeId &&
-				source.harness === harness &&
-				source.harnessSessionId === nativeId
-			)
-				return true;
-		}
-		return false;
-	};
 	const listSessions = (
 		input: ListSessionsCommandInput,
 	): ChatSessionListEntry[] => {
@@ -763,6 +777,17 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						: null;
 				if (launched && running(launched.sessionId))
 					return { sessionId: launched.sessionId, epoch: launched.epoch };
+				if (
+					parsed.reuseLaunchChat &&
+					parsed.terminalId &&
+					!parsed.resume &&
+					[...stagedRecoveries.values()].some(
+						({ source, launchId }) =>
+							source.scopeId === parsed.scopeId &&
+							launchId === parsed.terminalId,
+					)
+				)
+					throw new Error("Chat recovery in progress");
 				if (launched?.harnessSessionId)
 					return commands.continueSession({
 						sessionId: launched.sessionId,
@@ -877,19 +902,21 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					parsed.sessionId && !options.sessions.get(parsed.sessionId)
 						? parsed.sessionId
 						: mintSessionId();
+				const recovery = stagedRecoveries.get(sessionId);
 				const opened = options.journal.open({
 					sessionId,
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
 					harnessSessionId: parsed.resume?.harnessSessionId,
-					...(stagedRecoveries.has(sessionId)
+					...(recovery
 						? { closedAt: Date.now() }
 						: { launchTerminalId: terminalId }),
 				});
 				try {
 					options.live.create({
 						sessionId,
+						...(recovery ? { recoveryCommandId: recovery.commandId } : {}),
 						scopeId: parsed.scopeId,
 						harness: parsed.harness,
 						...(agentConfigId ? { agentConfigId } : {}),
@@ -1075,9 +1102,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (
 					!source ||
 					!current() ||
-					[...stagedRecoveries.values()].some(
-						(row) => row.sessionId === sessionId,
-					)
+					recoveringSource(sessionId) ||
+					stagedRecoveries.has(sessionId)
 				)
 					return null;
 				const replay = replaySession(sessionId);
@@ -1104,9 +1130,13 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				)
 					return null;
 				// A chat without a launch terminal occupies a desktop pane keyed by its own id.
-				const launchId = terminalId ?? row.launchTerminalId ?? sessionId;
+				const launchId = row.launchTerminalId ?? terminalId ?? sessionId;
 				const replacementId = mintSessionId();
-				stagedRecoveries.set(replacementId, row);
+				stagedRecoveries.set(replacementId, {
+					source: row,
+					launchId,
+					commandId,
+				});
 				try {
 					const created = commands.createSession({
 						sessionId: replacementId,
