@@ -1,0 +1,34 @@
+{
+	"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+	"name": "onecli",
+	"version": "0.1.0",
+	"description": "Let agents call any API with no key in the workspace. OneCLI adds the key from your vault as the call leaves, under rules you set.",
+	"author": {
+		"name": "OneCLI",
+		"url": "https://onecli.sh"
+	},
+	"homepage": "https://onecli.sh/docs",
+	"license": "MIT",
+	"keywords": [
+		"onecli",
+		"credentials",
+		"api keys",
+		"vault",
+		"secrets",
+		"permissions",
+		"approvals"
+	],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "OneCLI",
+				"category": "Developer tools",
+				"icon": "onecli"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://onecli.sh/docs/mcp"
+			}
+		}
+	}
+}
