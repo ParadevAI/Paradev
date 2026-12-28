@@ -13,9 +13,9 @@ Use only the connected Paradev MCP tools. A draft stays in the conversation.
 
 ## When the user asks to send it
 
-Check the workspace, agent and scope. Clarify ambiguous matches. Waking a workspace or starting an agent can incur charges. If the workspace is asleep, ask before waking it unless the user already authorized that. Keep parallel edits in separate workspaces.
+Check the workspace, agent and scope. Clarify ambiguous matches. Waking a workspace or starting an agent can incur charges. Before any live cloud call, confirm that the user authorized a possible wake. This applies to sending, checking delivery and reading results, even when the workspace was awake a moment ago. Keep parallel edits in separate workspaces.
 
 - For a new chat, pass `workspaceId`, `agent` and the brief as `prompt` to `sessions_create`.
 - For an existing chat, pass `workspaceId` to `sessions_list` and match the chat by title and agent. Use `sessions_send` with `workspaceId`, `sessionId` and `prompt`. It queues a follow-up during a turn by default and can resume a stopped chat. Confirm before resuming a stopped chat unless the user already authorized that. Keep the returned `sessionId`, which can change.
 
-Report the workspace and whether the brief was sent or queued. If the result is unclear, check the session before retrying. When asked for the outcome, use `agents_wait` with `workspaceId` and `sessionId`, then `sessions_read` with both IDs. A settled turn may still need input.
+Report the workspace and whether the brief was sent or queued. If the result is unclear, avoid duplicate sends. Without permission to wake a cloud workspace, use only saved details from `workspaces_get` and state what remains unverified. For an authorized live outcome check, use `agents_wait` with `workspaceId` and `sessionId`, then `sessions_read` with both IDs. A settled turn may still need input.
