@@ -27,7 +27,8 @@ export const chatOfReplyTarget = (target: string) =>
 
 /**
  * The desktop notification a realtime event gets, or null: only new messages
- * and questions, never the viewer's own, a note with no author, or one in the
+ * and questions, never the viewer's own, a note with no author, an
+ * automation's event (the Dev replies when someone is needed), or one in the
  * chat they are looking at.
  */
 export function chatNotification(
@@ -48,7 +49,7 @@ function messageNotification(
 	task: ApiTask | null,
 	attention: Attention,
 ) {
-	if (message.authorId === state.meId) return null;
+	if (message.authorId === state.meId || message.event) return null;
 	if (attention.focused && attention.openChatId === message.groupId)
 		return null;
 	const chat = state.chats.find((entry) => entry.id === message.groupId);

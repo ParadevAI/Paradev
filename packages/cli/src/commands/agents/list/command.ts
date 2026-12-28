@@ -5,7 +5,7 @@ import { requireHostTarget } from "../../../lib/host-target";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	description: "List agents configured on a host",
+	description: "List configured agents on a host, excluding retired presets",
 	options: {
 		host: string().desc("Target host machineId (required unless --local)"),
 		local: boolean().desc("Target this machine (required unless --host)"),

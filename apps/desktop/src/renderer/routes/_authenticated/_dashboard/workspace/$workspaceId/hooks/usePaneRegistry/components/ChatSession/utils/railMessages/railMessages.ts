@@ -1,5 +1,5 @@
 import type { TurnGroup } from "@superset/chat/core";
-import { userMessageText } from "@superset/chat/core";
+import { continuationKind, userMessageText } from "@superset/chat/core";
 import type { AgentMessage, UserMessage } from "@superset/chat/protocol";
 import type { ChatHistorySidebarMessage } from "@superset/ui/chat-history-sidebar";
 import { parseAttachmentTags } from "../attachmentTags";
@@ -25,8 +25,10 @@ export function railMessages(groups: TurnGroup[]): ChatHistorySidebarMessage[] {
 			if (entry.kind !== "item") continue;
 			const { item } = entry;
 			if (item.kind === "user_message") {
+				const message = item as UserMessage;
+				if (continuationKind(message)) continue;
 				const { text, pastedTexts, quotes } = parseAttachmentTags(
-					userMessageText(item as UserMessage),
+					userMessageText(message),
 				);
 				const line = preview(text || (pastedTexts[0] ?? quotes[0] ?? ""));
 				if (line) messages.push({ id: item.id, role: "user", preview: line });

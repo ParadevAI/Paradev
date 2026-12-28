@@ -45,9 +45,22 @@ export const Diagram: Story = {
 export const CodeView: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(await drawn(canvasElement));
+		const wrap = within(canvasElement).getByRole("button", {
+			name: "Wrap lines",
+		});
+		wrap.focus();
+		await expect(wrap).toBeVisible();
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Copy code" }),
+		).toBeVisible();
+		await userEvent.click(wrap);
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Diagram" }),
+		);
+		await userEvent.click(await drawn(canvasElement));
 		await expect(
 			within(canvasElement).getByRole("button", { name: "Wrap lines" }),
-		).toBeVisible();
+		).toHaveAttribute("aria-pressed", "true");
 	},
 };
 

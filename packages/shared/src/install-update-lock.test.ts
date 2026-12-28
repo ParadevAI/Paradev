@@ -33,6 +33,12 @@ test("serializes updates across all hosts sharing one install", () => {
 test("the CLI may borrow its parent host's lock without releasing it", () => {
 	const path = root();
 	writeFileSync(`${path}.update-lock`, String(process.ppid));
+	if (process.ppid === 0) {
+		expect(() => acquireInstallUpdateLock(path, { allowParent: true })).toThrow(
+			"Install update locked",
+		);
+		return;
+	}
 	const release = acquireInstallUpdateLock(path, { allowParent: true });
 	release();
 	expect(readFileSync(`${path}.update-lock`, "utf8")).toBe(

@@ -50,7 +50,7 @@ function emptyCollections(): CollectionsContextType {
 }
 
 export type PaneEvents = {
-	created: { sessionId: string; prompt?: string }[];
+	created: { sessionId: string; prompt?: UserContent[] }[];
 	restored: UserContent[][][];
 };
 
@@ -73,7 +73,9 @@ export function paneTree(
 		links: [() => () => observable(() => {})],
 	});
 	const tree = (
-		<StoryElectronTrpcProvider answers={{}}>
+		<StoryElectronTrpcProvider
+			answers={{ "codingAgents.status": () => ({ usable: true }) }}
+		>
 			<QueryClientProvider client={queryClient}>
 				<cloudTrpc.Provider client={cloudClient} queryClient={queryClient}>
 					<CollectionsContext.Provider value={emptyCollections()}>

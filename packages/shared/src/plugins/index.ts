@@ -212,11 +212,16 @@ function isPluginProxyUrl(value: string): boolean {
 	return value.startsWith(`${SUPERSET_API_URL}/mcp/plugins/`);
 }
 
-function sameEndpoint(a: string, b: string): boolean {
+export function sameMcpEndpoint(a: string, b: string): boolean {
 	try {
 		const [x, y] = [new URL(a), new URL(b)];
 		const path = (url: URL) => url.pathname.replace(/\/+$/, "");
-		return x.host === y.host && path(x) === path(y) && x.search === y.search;
+		return (
+			x.protocol === y.protocol &&
+			x.host === y.host &&
+			path(x) === path(y) &&
+			x.search === y.search
+		);
 	} catch {
 		return false;
 	}
@@ -229,10 +234,10 @@ function externalMatchesConfig(
 ): boolean {
 	if (server.name === catalogName) return true;
 	if ("url" in config && server.url) {
-		if (isPluginProxyUrl(config.url)) {
-			if (sameEndpoint(config.url, server.url)) return true;
+		const catalogHost = urlHost(config.url);
+		if (isPluginProxyUrl(config.url) || catalogHost === "localhost") {
+			if (sameMcpEndpoint(config.url, server.url)) return true;
 		} else {
-			const catalogHost = urlHost(config.url);
 			const serverHost = urlHost(server.url);
 			if (
 				catalogHost !== null &&
@@ -429,6 +434,17 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		featured: true,
 	},
 	{
+		name: "beeper",
+		version: "1.0.1",
+		description:
+			"Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		interface: { displayName: "Beeper", category: "Communication" },
+		mcpServers: {
+			beeper: { type: "http", url: "http://localhost:23373/v0/mcp" },
+		},
+		skills: ["triage"],
+	},
+	{
 		name: "slack",
 		version: "1.2.3",
 		description: "Read and send messages in your workspace",
@@ -583,6 +599,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Grafana", category: "Developer tools" },
 		mcpServers: {
 			grafana: { type: "http", url: "https://mcp.grafana.com/mcp" },
+		},
+	},
+	{
+		name: "launchdarkly",
+		version: "1.0.0",
+		description: "Manage feature flags, experiments and releases",
+		interface: { displayName: "LaunchDarkly", category: "Developer tools" },
+		mcpServers: {
+			launchdarkly: { type: "http", url: "https://mcp.launchdarkly.com/mcp" },
 		},
 	},
 	{

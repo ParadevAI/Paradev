@@ -24,6 +24,7 @@
 		"cloudflare",
 		"context7",
 		"grafana",
+		"launchdarkly",
 		"linear",
 		"notion",
 		"granola",
@@ -33,6 +34,7 @@
 		"airtable",
 		"zapier",
 		"clickup",
+		"beeper",
 		"slack",
 		"gmail",
 		"superhuman"

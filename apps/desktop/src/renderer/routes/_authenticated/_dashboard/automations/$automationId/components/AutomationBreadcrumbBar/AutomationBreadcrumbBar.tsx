@@ -32,8 +32,8 @@ export function AutomationBreadcrumbBar({
 		<PageHeader
 			className="shadow-[inset_0_-1px_0_var(--border)]"
 			start={
-				<Breadcrumb>
-					<BreadcrumbList className="text-sm">
+				<Breadcrumb className="min-w-0 overflow-hidden">
+					<BreadcrumbList className="flex-nowrap text-sm">
 						<BreadcrumbItem>
 							<BreadcrumbLink asChild>
 								<Link to="/automations">
@@ -52,8 +52,8 @@ export function AutomationBreadcrumbBar({
 						{name !== undefined && (
 							<>
 								<BreadcrumbSeparator />
-								<BreadcrumbItem>
-									<BreadcrumbPage className="font-medium">
+								<BreadcrumbItem className="min-w-0">
+									<BreadcrumbPage className="truncate font-medium">
 										{name}
 									</BreadcrumbPage>
 								</BreadcrumbItem>
@@ -63,7 +63,9 @@ export function AutomationBreadcrumbBar({
 				</Breadcrumb>
 			}
 			end={
-				children && <div className="flex items-center gap-1">{children}</div>
+				children && (
+					<div className="flex shrink-0 items-center gap-1">{children}</div>
+				)
 			}
 		/>
 	);

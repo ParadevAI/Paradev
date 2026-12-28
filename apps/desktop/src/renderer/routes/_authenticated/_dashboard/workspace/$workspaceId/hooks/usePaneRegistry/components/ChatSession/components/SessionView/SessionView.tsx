@@ -3,6 +3,7 @@ import type { SessionClient } from "@superset/chat/client";
 import {
 	deriveQueuedPrompts,
 	runningTurnId as findRunningTurnId,
+	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
@@ -37,12 +38,12 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
 import { authClient } from "renderer/lib/auth-client";
-import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
+import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -78,7 +79,10 @@ import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
-import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
+import {
+	TranscriptPluginsProvider,
+	workspacePluginAccess,
+} from "../Transcript/providers/TranscriptPluginsProvider";
 import type { AccountSwitch, SwitchAccount } from "../UsageAccountMenu";
 import {
 	type DrawerExit,
@@ -101,6 +105,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
+import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -183,7 +188,7 @@ export function SessionView({
 	canForkToWorktree?: boolean;
 	onEditMessage?: (request: ChatEditRequest) => void;
 	/** Restarts the agent and sends `prompt` once it is back. */
-	onRestartAndContinue?: (prompt: string) => Promise<boolean>;
+	onRestartAndContinue?: (prompt: UserContent[]) => Promise<boolean>;
 	/** Takes prompts the host refused because the chat's agent is gone; false leaves them to the composer. */
 	onSessionGone?: (prompts: UserContent[][]) => boolean;
 	/** Resolves false when the new chat could not be started. */
@@ -384,7 +389,12 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
-	const workspaceEnvironment = useWorkspaceEnvironment(workspaceId);
+	const {
+		environment: workspaceEnvironment,
+		workspace,
+		config: environmentConfig,
+		policyAvailable,
+	} = useWorkspaceEnvironmentDetails(workspaceId);
 	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
@@ -539,8 +549,9 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const softSteer = useChatSendMode() === "steer";
+	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
 	const onSend = useMainSend({
-		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
+		approvals: sendApprovals,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -621,7 +632,7 @@ export function SessionView({
 	);
 
 	const onBackgroundSubagent = useMoveToBackground(client);
-	const plugins = usePluginMentionOptions();
+	const plugins = usePluginMentionOptions({ allMarketplaces: true });
 	const childrenByParent = useChildrenByParent(shownSnapshot);
 	const nestedItems = useMemo(
 		() => ({
@@ -670,6 +681,7 @@ export function SessionView({
 				sessionState?.usageLimit !== undefined ||
 				sessionState?.queuePausedByLimit === true,
 			pausedByShutdown: sessionState?.queuePausedByShutdown === true,
+			pausedByRecovery: sessionState?.queuePausedByRecovery === true,
 			actionable: sessionState?.queueControls === true,
 			remove: session.removeQueuedPrompt,
 			resume: session.resumeQueue,
@@ -683,6 +695,7 @@ export function SessionView({
 			sessionState?.usageLimit,
 			sessionState?.queuePausedByLimit,
 			sessionState?.queuePausedByShutdown,
+			sessionState?.queuePausedByRecovery,
 			sessionState?.queueControls,
 			session.removeQueuedPrompt,
 			session.resumeQueue,
@@ -693,7 +706,14 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
-	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const target = useWorkspaceHostTarget(workspaceId);
+	const hostUrl = target.status === "ready" ? target.url : null;
+	const pluginAccess = workspacePluginAccess(
+		target,
+		workspace?.createdByUserId,
+		authSession?.user.id,
+		policyAvailable,
+	);
 	const sending = outbox.some((entry) => entry.state === "inflight");
 	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
 		const preset = harness ? presetForAnyHarness(harness) : undefined;
@@ -744,6 +764,7 @@ export function SessionView({
 		useAgentSignIn(presetId);
 	const { failureActions, onSetConfigOption, onModelPickerOpenChange } =
 		useFailureRecovery({
+			client,
 			accountSwitch,
 			blocked:
 				!loaded ||
@@ -772,7 +793,7 @@ export function SessionView({
 			? setupNotice(workspaceEnvironment, authSession?.user?.id, {
 					targetEnvironmentId: setupEnvironment,
 					turnRunning: runningTurnId !== null,
-					waitsForUser: approvals.length > 0,
+					waitsForUser: approvals.some(isBlockingApproval),
 					hasMessages:
 						!loaded || timeline.length > 0 || transcriptOutbox.length > 0,
 				})
@@ -844,7 +865,11 @@ export function SessionView({
 				>
 					<div className="@container relative flex min-h-0 flex-1">
 						<SessionModeProvider value={sessionState?.modeId}>
-							<TranscriptPluginsProvider value={plugins}>
+							<TranscriptPluginsProvider
+								value={plugins}
+								access={pluginAccess}
+								environmentConfig={environmentConfig}
+							>
 								<NestedItemsProvider value={nestedItems}>
 									{focusedSubagentId ? (
 										<SubagentView
@@ -954,6 +979,15 @@ export function SessionView({
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
 					draftKey={subagent.draftKey}
+					dictationSendTarget={dictationSendTarget({
+						draftKey: subagent.draftKey,
+						session: sessionState,
+						loaded,
+						held: !!holdPrompt,
+						steer: softSteer,
+						runningTurnId: subagent.target ? null : runningTurnId,
+						approvals: subagent.target ? NO_APPROVALS : sendApprovals,
+					})}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}

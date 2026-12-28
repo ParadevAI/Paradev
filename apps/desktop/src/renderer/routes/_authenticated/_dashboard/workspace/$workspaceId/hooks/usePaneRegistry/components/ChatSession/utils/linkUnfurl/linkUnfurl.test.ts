@@ -25,12 +25,20 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "google-sheets" } },
 		],
 		[
+			"https://developers.beeper.com/desktop-api/mcp/",
+			{ icon: { kind: "plugin", name: "beeper" } },
+		],
+		[
 			"https://acme.slack.com/archives/C1/p2",
 			{ icon: { kind: "plugin", name: "slack" } },
 		],
 		[
 			"https://dash.cloudflare.com/abc123/workers/overview",
 			{ icon: { kind: "plugin", name: "cloudflare" } },
+		],
+		[
+			"https://app.launchdarkly.com/projects/default/flags/new-checkout/targeting?env=production",
+			{ icon: { kind: "plugin", name: "launchdarkly" } },
 		],
 		[
 			"https://example.com/files/Side%20Letter.pdf",

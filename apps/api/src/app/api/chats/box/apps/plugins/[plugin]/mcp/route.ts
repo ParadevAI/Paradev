@@ -6,6 +6,8 @@ import {
 	AmbiguousConnectionError,
 	AmbiguousPluginError,
 	buildPluginServer,
+	notInstalledServer,
+	PluginNotInstalledError,
 	PluginTargetError,
 	resolveTarget,
 } from "@superset/trpc/plugins-proxy";
@@ -93,21 +95,23 @@ async function handle(
 			}),
 		});
 	} catch (error) {
-		if (error instanceof PluginTargetError) {
+		if (error instanceof PluginNotInstalledError) {
+			server = notInstalledServer(plugin);
+		} else if (error instanceof PluginTargetError) {
 			return refused("plugin_unavailable", error.message, error.status);
-		}
-		if (
+		} else if (
 			error instanceof AmbiguousConnectionError ||
 			error instanceof AmbiguousPluginError
 		) {
 			return refused("ambiguous", error.message, 409);
+		} else {
+			console.error(`[chats] a Dev's ${plugin} plugin did not open:`, error);
+			return refused(
+				"plugin_unavailable",
+				"This plugin couldn't be opened just now",
+				502,
+			);
 		}
-		console.error(`[chats] a Dev's ${plugin} plugin did not open:`, error);
-		return refused(
-			"plugin_unavailable",
-			"This plugin couldn't be opened just now",
-			502,
-		);
 	}
 
 	let context: Awaited<ReturnType<typeof mcpContextForUser>>;

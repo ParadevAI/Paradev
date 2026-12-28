@@ -12,6 +12,7 @@ import type { ToolContext } from "../../context";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
 import { formatAutomationDate } from "./format";
+import { automationModelInput } from "./shared-inputs";
 import { assertTriggersConnected } from "./trigger-connections";
 import { triggersInput } from "./triggers-input";
 
@@ -57,6 +58,7 @@ export const automationsCreate = defineOperation({
 			.describe(
 				"Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or presetId (e.g. 'claude', 'codex'). A cloud automation runs 'claude' or 'codex'.",
 			),
+		model: automationModelInput,
 		targetHostId: z
 			.string()
 			.min(1)

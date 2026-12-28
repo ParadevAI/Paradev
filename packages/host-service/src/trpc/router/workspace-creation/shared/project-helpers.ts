@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { getLocalProject } from "../../../../projects/local-project-store";
+import { createGitHubRemoteResolver } from "../../../../runtime/git/resolve-github-remote";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../../types";
 import type { ProjectNotSetupCause } from "../../../error-types";
@@ -39,6 +40,7 @@ export interface ResolvedGithubRepo {
 export async function resolveGithubRepo(
 	ctx: HostServiceContext,
 	projectId: string,
+	options?: { originOnly?: boolean },
 ): Promise<ResolvedGithubRepo> {
 	const local = getLocalProject(ctx.db, projectId);
 	if (!local?.repoPath) {
@@ -56,11 +58,16 @@ export async function resolveGithubRepo(
 		});
 	}
 
-	const remotes = await getGitHubRemotes(createUserSimpleGit(gitRoot));
-	const preferred =
-		(local.remoteName ? remotes.get(local.remoteName) : undefined) ??
-		remotes.get("origin") ??
-		remotes.values().next().value;
+	const git = createUserSimpleGit(gitRoot);
+	const remotes = options?.originOnly ? null : await getGitHubRemotes(git);
+	const preferred = remotes
+		? ((local.remoteName ? remotes.get(local.remoteName) : undefined) ??
+			remotes.get("origin") ??
+			remotes.values().next().value)
+		: await createGitHubRemoteResolver()(
+				(await git.raw(["remote", "get-url", "origin"])).trim(),
+				git,
+			);
 
 	if (!preferred) {
 		throw new TRPCError({

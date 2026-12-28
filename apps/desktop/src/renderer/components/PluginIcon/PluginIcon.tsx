@@ -27,6 +27,7 @@ import {
 import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
+import beeperIconUrl from "renderer/assets/icons/beeper-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
@@ -46,6 +47,7 @@ import { AutumnIcon } from "./components/AutumnIcon";
 import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
+import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
 import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
@@ -70,6 +72,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	airtable: airtableIconUrl,
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
+	beeper: beeperIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
@@ -95,6 +98,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	firecrawl: { icon: FirecrawlIcon, color: "#FA5D19" },
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
+	launchdarkly: { icon: LaunchDarklyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },

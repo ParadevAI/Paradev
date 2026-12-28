@@ -21,17 +21,16 @@ import {
 	SANDBOX_CREDENTIAL_PLACEHOLDER,
 } from "@superset/shared/constants";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
-import {
-	SANDBOX_API_CREDENTIAL_HEADER,
-	sandboxApiCredential,
-} from "@superset/shared/sandbox/gate";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import type { NetworkPolicy, NetworkPolicyRule } from "@vercel/sandbox";
 import { env } from "../../env";
 import type { CodexChatgptSignIn } from "../../router/agent-credential";
+import { sandboxCredentialHeader } from "./access";
 
 export interface SandboxCredentialInputs {
 	/** Which workspace the box is, for the credential it presents to the API. */
 	workspaceId: string;
+	accessVersion?: number;
 	/** The environment's variables, as the person configured them. */
 	environmentEnv: Record<string, string>;
 	/** The workspace creator's own agent sign-ins, already decrypted. */
@@ -334,10 +333,10 @@ export async function deriveSandboxCredentials(
 	const api = apiHost();
 	if (api) {
 		const boxCredential = rule({
-			[SANDBOX_API_CREDENTIAL_HEADER]: `${inputs.workspaceId}.${await sandboxApiCredential(
-				env.SANDBOX_GATE_SECRET,
+			[SANDBOX_API_CREDENTIAL_HEADER]: await sandboxCredentialHeader(
 				inputs.workspaceId,
-			)}`,
+				inputs.accessVersion,
+			),
 		});
 		allow[api] = boxCredential;
 		// pdev's router checks a caller by passing its headers to the API, so

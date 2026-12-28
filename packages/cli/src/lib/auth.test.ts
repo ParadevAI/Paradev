@@ -9,6 +9,18 @@ afterEach(() => {
 });
 
 describe("refreshAccessToken", () => {
+	test("refreshes as the client that issued the login", async () => {
+		let sent: unknown;
+		globalThis.fetch = (async (_url: string, init: RequestInit) => {
+			sent = (init.body as URLSearchParams).get("client_id");
+			return Response.json({ access_token: "at_refreshed" });
+		}) as unknown as typeof fetch;
+
+		await refreshAccessToken("rt_stored", "paradev-cli");
+
+		expect(sent).toBe("paradev-cli");
+	});
+
 	test("sanitizes OAuth refresh failure details", async () => {
 		globalThis.fetch = mock(
 			async () =>
@@ -26,7 +38,7 @@ describe("refreshAccessToken", () => {
 
 		let thrown: unknown;
 		try {
-			await refreshAccessToken("refresh-secret");
+			await refreshAccessToken("refresh-secret", "paradev-cli");
 		} catch (error) {
 			thrown = error;
 		}

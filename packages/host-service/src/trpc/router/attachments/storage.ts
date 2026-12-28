@@ -2,7 +2,6 @@ import {
 	existsSync,
 	mkdirSync,
 	readFileSync,
-	rmSync,
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -115,16 +114,6 @@ export function writeAttachmentMetadata(
 		JSON.stringify(metadata, null, 2),
 		{ mode: 0o600 },
 	);
-}
-
-export function deleteAttachment(
-	attachmentId: string,
-	baseDirOverride?: string,
-): void {
-	const metadata = readAttachmentMetadata(attachmentId, baseDirOverride);
-	if (metadata) unindexAttachmentFileId(metadata, baseDirOverride);
-	const dir = getAttachmentDir(attachmentId, baseDirOverride);
-	rmSync(dir, { recursive: true, force: true });
 }
 
 export function readAttachmentMetadata(

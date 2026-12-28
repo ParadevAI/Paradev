@@ -1,1 +1,1 @@
-export { pluginForMcpServer } from "./pluginForMcpServer";
+export { pluginForMcpServer, pluginForTool } from "./pluginForMcpServer";

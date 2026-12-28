@@ -70,11 +70,12 @@ if (workerData?.role === "git-directory-watcher") {
 			if (!def) {
 				throw new Error(`unknown worker task type: ${task.taskType}`);
 			}
-			const result = await def.handler(task.payload, (phase) => {
+			const result = await def.handler(task.payload, (phase, progress) => {
 				const phaseMessage: WorkerTaskPhaseMessage = {
 					kind: "phase",
 					taskId: task.taskId,
 					phase,
+					progress,
 				};
 				parentPort?.postMessage(phaseMessage);
 			});

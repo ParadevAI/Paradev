@@ -15,6 +15,7 @@ type LinkTarget = { href: string; url: URL | null; isLocalPath: boolean };
 type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 
 const SERVICE_HOSTS: [RegExp, string][] = [
+	[/(^|\.)beeper\.com$/, "beeper"],
 	[/^mail\.google\.com$/, "gmail"],
 	[/^calendar\.google\.com$/, "google-calendar"],
 	[/^(www\.)?linear\.app$/, "linear"],
@@ -54,6 +55,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)clickup\.com$/, "clickup"],
 	[/(^|\.)tavily\.com$/, "tavily"],
 	[/(^|\.)grafana\.(com|net)$/, "grafana"],
+	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

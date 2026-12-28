@@ -145,6 +145,13 @@ export const HtmlStillStreaming: Story = {
 		markdown: `\`\`\`html\n${HTML_PAGE}`,
 		complete: false,
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "Wrap lines" });
+		await expect(
+			canvas.queryByRole("button", { name: "Copy code" }),
+		).toBeNull();
+	},
 };
 
 export const ManyLines: Story = {

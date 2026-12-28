@@ -19,7 +19,6 @@ const currentFilters = (): V2WorkspacesViewFilters => {
 		projectFilters: state.projectFilters,
 		creatorFilters: state.creatorFilters,
 		statusFilters: state.statusFilters,
-		showArchived: state.showArchived,
 	};
 };
 
@@ -33,20 +32,18 @@ function resetStore() {
 beforeEach(resetStore);
 afterAll(resetStore);
 
-test("defaults workspaces to the list with archived workspaces hidden", () => {
+test("defaults workspaces to the list on the All view", () => {
 	const state = useWorkspacesFilterStore.getState();
 
 	expect(state.viewMode).toBe("list");
-	expect(state.showArchived).toBe(false);
 	expect(state.groupBy).toBe("none");
 	expect(state.orderBy).toBe("activity");
 	expect(state.activeViewId).toBe(BUILT_IN_VIEW_ALL);
 });
 
-test("reset keeps the layout, lands on All and hides archived workspaces", () => {
+test("reset keeps the layout and lands on All", () => {
 	useWorkspacesFilterStore.setState({
 		viewMode: "board",
-		showArchived: true,
 		projectFilters: ["project-a"],
 	});
 	useWorkspacesFilterStore.getState().applyView(BUILT_IN_VIEW_NEEDS_ME);
@@ -57,7 +54,6 @@ test("reset keeps the layout, lands on All and hides archived workspaces", () =>
 	expect(state.viewMode).toBe("board");
 	expect(state.activeViewId).toBe(BUILT_IN_VIEW_ALL);
 	expect(state.statusFilters).toEqual([]);
-	expect(state.showArchived).toBe(false);
 	expect(state.projectFilters).toEqual([]);
 });
 
@@ -177,13 +173,11 @@ test("sanitizeViewFilters drops unknown buckets and malformed shapes", () => {
 			whereFilter: "",
 			projectFilters: ["p1", 7 as unknown as string],
 			statusFilters: ["working", "colour" as never],
-			showArchived: "yes" as unknown as boolean,
 		}),
 	).toEqual({
 		whereFilter: "anywhere",
 		projectFilters: ["p1"],
 		creatorFilters: [],
 		statusFilters: ["working"],
-		showArchived: false,
 	});
 });

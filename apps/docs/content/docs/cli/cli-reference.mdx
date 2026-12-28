@@ -421,17 +421,19 @@ Update the Paradev CLI and host server binary.
 	options={[
 		{ flag: "--check", description: "Only check for updates; don't install." },
 		{ flag: "--force", description: "Re-install even if already on that version." },
-		{ flag: "--version <version>", description: "Install a specific version (e.g. `0.1.2`) instead of the rolling latest. Accepts upgrade or downgrade." },
+		{ flag: "--version <version>", description: "Install a specific release that supports the managed runtime." },
 	]}
 >
-Downloads the matching `superset-<platform>.tar.gz` from GitHub Releases
-and replaces the install root. Only available in built binaries; it errors
-under `bun run dev`.
+Use this command only after a [managed standalone install](/cli/getting-started#standalone-install).
+Older updaters can delete projects. The managed updater downloads
+`paradev-<platform>.tar.gz` from GitHub Releases and replaces only the
+verified runtime directory. It refuses to replace a modified runtime.
+Use the desktop app or Homebrew to update their copies.
 
 ```bash
 paradev update                     # upgrade to the latest release
 paradev update --check             # show current → target without installing
-paradev update --version 0.1.2     # install a specific version (up or down)
+paradev update --version <version> # install a specific supported release
 ```
 
 <CommandReturns>
@@ -439,7 +441,7 @@ The current and target version, plus whether anything changed.
 
 <HumanOutput>
 ```text
-Updated 0.1.4 → 0.1.5 (/Users/you/.local/share/superset)
+Updated 0.1.4 → 0.1.5 (/Users/you/.paradev/runtime)
 ```
 </HumanOutput>
 
@@ -809,7 +811,7 @@ out the prompt the workspace started with.
 		{ flag: "--effort <level>", description: "Reasoning effort for the spawned agent. Omit to use the agent default." },
 		{ flag: "--command <cmd>", description: "Shell command to run in the new workspace after creation." },
 		{ flag: "--attachment <path>", description: "Local file to upload for the spawned agent. Repeatable. Up to 25 MB a file on a host, 200 MB in the cloud." },
-		{ flag: "--tag <tag>", description: "Workspace tag. Repeatable. Each tag groups the workspace into a sidebar folder of the same name." },
+		{ flag: "--tag <tag>", description: "Use the same tag to group related workspaces in a sidebar folder within each project. Repeatable. Incompatible with `--session`." },
 	]}
 	output={`{ workspace: Workspace; alreadyExists: boolean; url: string; webUrl: string }`}
 >
@@ -907,17 +909,32 @@ paradev workspaces archive ws_a ws_b ws_c
 	options={[
 		{ flag: "--host <id>", description: "Host the workspaces live on, or `cloud`." },
 		{ flag: "--local", description: "Target this machine." },
+		{ flag: "--delete-branch", description: "Also delete each workspace's local branch. Host workspaces only." },
 	]}
-	output={`{ deleted: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
+	output={`{ deleted: string[]; branchesDeleted?: string[]; notFound: string[]; failed: { id: string; reason: string }[]; warnings: string[] }`}
 >
-Delete workspaces on a host now. The project's teardown runs, then the
-worktree folder is removed with any uncommitted changes. Its branch stays. A
-deleted workspace cannot be restored. A teardown failure does not stop the
-delete; it is reported in `warnings`. A workspace that shares the project's own
-checkout keeps that folder.
+On a host, the project’s teardown runs before Paradev removes the worktree
+and any uncommitted changes. You cannot restore the workspace. If teardown
+fails, deletion continues and the report includes a warning.
 
-Cloud workspaces have no permanent delete: this archives them, the same as
-`workspaces archive`. The output is the same as `workspaces archive`.
+By default, Paradev keeps the local branch. Pass `--delete-branch` to run
+`git branch -D` without confirmation. This can discard unmerged commits.
+A workspace on the project’s own checkout keeps its folder and branch.
+Paradev checks that Git still associates the branch with the worktree.
+If that check fails, it keeps the branch and reports a warning. Retrying
+a deleted workspace ID with this flag fails to protect reused branch names.
+
+```bash
+paradev workspaces delete --local ws_a --delete-branch --json
+```
+
+With the flag, `branchesDeleted` lists the **workspace IDs** whose local
+branches the host confirmed are gone. A Git failure adds a warning to
+`warnings` and leaves the workspace deleted. Older hosts can delete the
+workspace and keep its branch, so check `branchesDeleted` in scripts.
+
+Cloud workspaces are archived as with `workspaces archive`. They have no
+local branch, so Paradev rejects `--delete-branch` before archiving them.
 </Command>
 
 <Command
@@ -1636,7 +1653,7 @@ Model is an override for one launch. Without `--model`, Paradev passes no
 model flag and the agent uses its own default. Ids match
 the desktop model picker: Claude takes a family alias (`fable`, `opus`,
 `sonnet`, `haiku`) that tracks the newest release, or a pinned id such as
-`claude-opus-5-5` or `claude-sonnet-5-5`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
+`claude-opus-5-6` or `claude-sonnet-5-6`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
 and the error names every id that agent accepts. For an agent that opens as a
 chat, the host checks the id against the models the chat reports, which can
 differ from this list. Agents without a model
@@ -2561,8 +2578,8 @@ Linear, Paradev tasks are not listed or resolved, and the reverse. Pass
 		{ flag: "--labels <a,b>", description: "Comma-separated labels. A task must have all of them. A label also matches its sub-labels: `acme` matches `acme/web`. Paradev only." },
 		{ flag: "--due-from <date>", description: "Tasks due on or after this date (YYYY-MM-DD)." },
 		{ flag: "--due-to <date>", description: "Tasks due on or before this date (YYYY-MM-DD)." },
-		{ flag: "--sort-by <field>", description: "createdAt | updatedAt | dueDate | priority. Default: createdAt." },
-		{ flag: "--sort-order <dir>", description: "asc | desc." },
+		{ flag: "--sort-by <field>", description: "createdAt | updatedAt | dueDate | priority. Default: createdAt. On Linear with no sort option, the order is updatedAt, or Linear's search order when you pass `--search`. On Linear with `--search` and a sort option, the first 500 matches are sorted." },
+		{ flag: "--sort-order <dir>", description: "asc | desc. Default: desc." },
 		{ flag: "--limit <n>", description: "Default 50." },
 		{ flag: "--offset <n>", description: "Default 0." },
 	]}
@@ -2745,8 +2762,8 @@ Use [`automations logs`](#paradev-automations-logs-id) for run history.
 	output="Automation"
 >
 Create an automation. Pass `--rrule` for a schedule, or `--triggers` /
-`--triggers-file` for event triggers; one of them is required. Automations are a Pro feature: `create`, `run`, and
-`resume` need a Pro or Enterprise subscription on the active organization and
+`--triggers-file` for event triggers; one of them is required. Automations come with every paid plan: `create`, `run`, and
+`resume` need a Pro, Team, Ultra, or Enterprise plan on the active organization and
 fail with `Automations require the Pro plan.` otherwise. Provide `--prompt` or
 `--prompt-file`; if both are present, the inline `--prompt` value is used. A `--project` or `--workspace`
 must exist on the target host; the CLI verifies this before creating the

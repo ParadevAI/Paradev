@@ -2,11 +2,8 @@ import { expect, test } from "bun:test";
 import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { extractCompareToc, getComparisonPage } from "./compare";
 import { extractComparisonFaqItems, splitComparisonFaq } from "./compare-utils";
-import {
-	localizedMdxFile,
-	localizeMarkdownLinks,
-	localizeMdxHref,
-} from "./localized-mdx";
+import { localizeHref } from "./localize-href";
+import { localizedMdxFile, localizeMarkdownLinks } from "./localized-mdx";
 
 test("Conductor comparison loads its existing locales and compatible FAQ anchors", () => {
 	for (const locale of SUPPORTED_LOCALES) {
@@ -35,11 +32,11 @@ test("focused comparison localization leaves absent article translations in Engl
 	expect(getComparisonPage("claude-code-vs-codex", "ja")?.content).toBe(
 		getComparisonPage("claude-code-vs-codex", "en")?.content,
 	);
-	expect(localizeMdxHref("ja", "/conductor#migrate")).toBe(
+	expect(localizeHref("ja", "/conductor#migrate")).toBe(
 		"/ja/conductor#migrate",
 	);
 	expect(
-		localizeMdxHref("ja", "https://docs.paradev.com/migrate-from-conductor"),
+		localizeHref("ja", "https://docs.paradev.com/migrate-from-conductor"),
 	).toBe("https://docs.paradev.com/migrate-from-conductor");
 });
 

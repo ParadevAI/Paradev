@@ -1353,8 +1353,8 @@ export const FIRST_PARTY_MANIFESTS = {
 	"cloudflare": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "cloudflare",
-		"version": "1.0.0",
-		"description": "Manage your Cloudflare account through the full Cloudflare API: Workers, DNS, R2, D1, KV, Pages, zones and more, and search the Cloudflare developer docs.",
+		"version": "1.0.1",
+		"description": "Read your Cloudflare Workers, KV, R2, D1, DNS and zones through Cloudflare's API, and search the Cloudflare developer docs.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
@@ -1700,6 +1700,81 @@ export const FIRST_PARTY_MANIFESTS = {
 			}
 		},
 		"skills": []
+	} as const,
+	"launchdarkly": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "launchdarkly",
+		"version": "1.0.0",
+		"description": "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"launchdarkly",
+			"feature-flags",
+			"experimentation",
+			"observability",
+			"releases"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "LaunchDarkly",
+					"category": "Developer tools",
+					"icon": "launchdarkly"
+				},
+				"connector": {
+					"slug": "launchdarkly_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.launchdarkly.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"beeper": {
+		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+		"name": "beeper",
+		"version": "1.0.1",
+		"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"license": "MIT",
+		"homepage": "https://docs.paradev.com/plugins/available/beeper",
+		"repository": "https://github.com/paradevai/paradev",
+		"keywords": [
+			"beeper",
+			"chat",
+			"messages",
+			"inbox"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Beeper",
+					"category": "Communication",
+					"icon": "beeper"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "http://localhost:23373/v0/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "triage",
+				"description": "Search Beeper chats, catch up on unread messages across networks, find a conversation, or draft and send a reply in Beeper Desktop."
+			}
+		]
 	} as const,
 } as const;
 

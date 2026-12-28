@@ -1,9 +1,14 @@
+import { getV2PaneLayoutStore } from "renderer/stores/v2-pane-layout-stores";
+
 type SidebarState = "agent-browsing" | "dismissed";
 
 const states = new Map<string, SidebarState>();
 
 export function canAgentRevealSidebar(workspaceId: string): boolean {
-	return states.get(workspaceId) !== "dismissed";
+	return (
+		getV2PaneLayoutStore(workspaceId, "paneLayout") != null &&
+		states.get(workspaceId) !== "dismissed"
+	);
 }
 
 export function markAgentBrowsingSidebar(workspaceId: string): void {
