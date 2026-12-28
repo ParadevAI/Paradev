@@ -195,6 +195,16 @@ export function AgentsSettings({
 			),
 	});
 
+	const reorderAgents = (visibleIds: string[]) => {
+		const allConfigs = queryClient.getQueryData<HostAgentConfig[]>(queryKey);
+		const ids = [...visibleIds];
+		allConfigs?.forEach((config, index) => {
+			if (!isAgentPresetEnabled(config.presetId))
+				ids.splice(index, 0, config.id);
+		});
+		reorderMutation.mutate(ids);
+	};
+
 	const reorderMutation = useMutation({
 		mutationFn: (ids: string[]) => {
 			if (!activeHostUrl) {
@@ -360,7 +370,7 @@ export function AgentsSettings({
 					}}
 					onAddAgent={(preset) => addMutation.mutate(preset)}
 					onCreateCustomAgent={() => setIsCreating(true)}
-					onReorder={(ids) => reorderMutation.mutate(ids)}
+					onReorder={reorderAgents}
 					onResetToDefaults={() => resetMutation.mutate()}
 					isAdding={addMutation.isPending}
 					isResetting={resetMutation.isPending}

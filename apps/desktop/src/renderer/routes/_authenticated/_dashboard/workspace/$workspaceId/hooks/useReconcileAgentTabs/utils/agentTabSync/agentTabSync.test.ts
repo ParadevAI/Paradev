@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { type CreatePaneInput, createWorkspaceStore } from "@superset/panes";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
+import { CHAT_SESSIONS_LIMIT } from "../../constants";
 import type { ListedChatSession } from "../chatConversations";
 import {
 	createAgentTabSync,
@@ -84,6 +85,44 @@ const fileTab: { panes: [CreatePaneInput<PaneViewerData>] } = {
 };
 
 describe("agentTabSync", () => {
+	it.each([
+		"closed",
+		"rejected",
+		"aborted",
+	] as const)("a retry outside the listing follows only a confirmed closure (%s)", async (result) => {
+		const controller = new AbortController();
+		const state = createAgentTabSync();
+		const stores = workspace();
+		const source = chat("old", {
+			terminalId: null,
+			launchTerminalId: "launch",
+		});
+		await sync(state, stores, { chats: [source] });
+		const chats = [
+			chat("next", { terminalId: "launch" }),
+			...Array.from({ length: CHAT_SESSIONS_LIMIT - 1 }, (_, i) =>
+				chat(String(i), { live: false, closedAt: 1 }),
+			),
+		];
+		const read: string[] = [];
+		await syncWithHost(state, {
+			stores,
+			workspaceId,
+			signal: controller.signal,
+			read: async () => ({ chats }),
+			readClosedChat: async (id) => {
+				read.push(id);
+				if (result === "rejected") throw new Error("offline");
+				if (result === "aborted") controller.abort();
+				return { ...source, live: false, closedAt: 10 };
+			},
+		});
+		expect(shownSessions(stores)).toEqual([
+			result === "closed" ? "next" : "old",
+		]);
+		expect(read).toEqual(["old"]);
+	});
+
 	it("a workspace that opened empty selects its newest chat, even when setup tabs land while the host is read", async () => {
 		const stores = workspace();
 		await syncWithHost(createAgentTabSync(), {

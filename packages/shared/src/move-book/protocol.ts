@@ -188,7 +188,7 @@ export type MoveBookRequest =
 			op: "reconcile";
 			id: string;
 	  }
-	| { op: "pendingInto"; toWorkspaceId: string }
+	| { op: "pendingInto"; toWorkspaceId: string; includeInFlight?: boolean }
 	| { op: "finishInto"; toWorkspaceId: string }
 	| { op: "failInto"; toWorkspaceId: string; error: string };
 
@@ -214,7 +214,7 @@ type Replies = {
 	failAttempt: { failed: boolean };
 	switching: { switching: boolean };
 	reconcile: { ready: boolean };
-	pendingInto: { ids: string[] };
+	pendingInto: { ids: string[]; emptyWorkspaceMoveIds?: string[] };
 	waitingOnHost: { ids: string[] };
 	finishInto: Record<never, never>;
 	failInto: Record<never, never>;

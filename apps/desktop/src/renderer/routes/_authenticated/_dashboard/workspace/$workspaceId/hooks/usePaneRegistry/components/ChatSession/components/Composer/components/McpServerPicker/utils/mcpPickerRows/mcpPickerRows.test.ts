@@ -83,6 +83,26 @@ describe("mcpPickerRows", () => {
 		]);
 	});
 
+	it("shows an installed local plugin under its configured alias only once", () => {
+		const beeper: McpPickerPlugin = {
+			name: "beeper",
+			displayName: "Beeper",
+			servers: ["beeper"],
+			urls: ["http://localhost:23373/v0/mcp"],
+			connector: null,
+			connected: false,
+			installed: true,
+		};
+		const rows = mcpPickerRows(
+			[server({ name: "personal", url: "http://localhost:23373/v0/mcp/" })],
+			[beeper],
+			"beeper",
+		);
+		expect(rows.map((row) => [row.name, row.kind])).toEqual([
+			["personal", "available"],
+		]);
+	});
+
 	it("offers Install, then says the server arrives with the next session", () => {
 		const exa = linear({ name: "exa", servers: ["exa"], connector: null });
 

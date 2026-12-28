@@ -164,13 +164,14 @@ export function FilePane({
 	}
 
 	const ViewRenderer = activeView.Renderer;
+	const pinPreview = () => {
+		if (inRightPane && !context.pane.pinned) context.actions.pin();
+	};
 
 	return (
 		<div
 			className="flex h-full w-full flex-col"
-			onPointerDownCapture={() => {
-				if (inRightPane && !context.pane.pinned) context.actions.pin();
-			}}
+			onPointerDownCapture={pinPreview}
 			onBlurCapture={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget as Node)) {
 					fileAutoSave.onFocusChange(documentId);
@@ -212,7 +213,7 @@ export function FilePane({
 			)}
 			<div
 				className={cn(
-					"ph-no-capture relative min-h-0 min-w-0 flex-1",
+					"relative min-h-0 min-w-0 flex-1",
 					inRightPane &&
 						(activeView.id === "code" ? "[&_.cm-scroller]:pt-10" : "pt-10"),
 				)}
@@ -235,6 +236,16 @@ export function FilePane({
 						isActive={context.isActive}
 						onChangeView={handleChangeView}
 						onForceView={handleForceView}
+						onFramePointerDown={() => {
+							const current = context.store
+								.getState()
+								.tabs.find((tab) => tab.id === context.tab.id)?.panes[
+								context.pane.id
+							];
+							if (current?.data !== data) return;
+							context.actions.focus();
+							pinPreview();
+						}}
 						onOpenUrl={handleOpenUrl}
 						pendingPosition={data.pendingPosition}
 						onPositionRevealed={handlePositionRevealed}

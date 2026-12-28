@@ -1,77 +1,57 @@
 import { Trans } from "@lingui/react/macro";
-import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import type { PluginConnectPhase, PluginConnectStep } from "../../types";
+import type { PluginCardRequest } from "../../types";
 
-interface CopyProps {
-	request: PluginConnectRequest;
-	displayName: string;
-	phase: PluginConnectPhase;
-	step: PluginConnectStep;
+interface ExplanationProps {
+	request: PluginCardRequest;
+	done: boolean;
 }
 
-export function Explanation({ request, displayName, phase, step }: CopyProps) {
-	const account = request.connectorLabel;
-	if (phase === "waiting") {
-		if (step === "turn_on") return <Trans>Turning on {displayName}</Trans>;
-		if (step === "install") return <Trans>Installing {displayName}</Trans>;
-		return (
-			<Trans>
-				Finish signing in to {account} in your browser. The agent picks up by
-				itself once you're done.
-			</Trans>
-		);
-	}
-	if (phase === "connected") {
-		return <Trans>The agent can use {displayName} now.</Trans>;
-	}
-	if (phase === "continued") {
-		return <Trans>The agent picked up where it stopped.</Trans>;
+/** Google names a scope with a URL. */
+function shortScope(scope: string): string {
+	return scope.replace(/^https?:\/\/.*\/(?=.)/, "");
+}
+
+export function Explanation({ request, done }: ExplanationProps) {
+	const service = request.connectorLabel;
+	const account =
+		request.accounts.map(({ label }) => label).join(", ") || service;
+	if (done) {
+		if (request.reason === "missing_permission")
+			return <Trans>Reconnected</Trans>;
+		return request.connector ? <Trans>Connected</Trans> : <Trans>Ready</Trans>;
 	}
 	switch (request.reason) {
 		case "not_installed":
-			return request.connector ? (
-				<Trans>
-					The agent can do this with {displayName}. Install it and connect your{" "}
-					{account} account.
-				</Trans>
-			) : (
-				<Trans>
-					The agent can do this with {displayName}. Install it to continue.
-				</Trans>
-			);
+			return <Trans>Install it to continue</Trans>;
 		case "disabled":
-			return (
-				<Trans>
-					{displayName} is turned off. Turn it on so the agent can use it.
-				</Trans>
-			);
+			return <Trans>Turned off</Trans>;
 		case "not_connected":
-			if (account === displayName) {
-				return (
+			return <Trans>Connect your {service} account to continue</Trans>;
+		case "expired":
+			return <Trans>Sign-in expired for {account}</Trans>;
+		case "rejected":
+			return <Trans>Sign-in rejected for {account}</Trans>;
+		case "missing_permission": {
+			const permissions = request.scopes.map(shortScope).join(", ");
+			if (request.refused)
+				return permissions ? (
 					<Trans>
-						The agent needs your {account} account for this request.
+						Still missing {permissions}. It was not granted, or your role in{" "}
+						{service} does not allow it.
+					</Trans>
+				) : (
+					<Trans>
+						Still missing a permission. It was not granted, or your role in{" "}
+						{service} does not allow it.
 					</Trans>
 				);
-			}
-			return (
+			return permissions ? (
 				<Trans>
-					The agent needs your {account} account to use {displayName} for this
-					request.
+					{account} is missing {permissions}
 				</Trans>
+			) : (
+				<Trans>{account} is missing a permission</Trans>
 			);
-		case "expired":
-			return (
-				<Trans>
-					Your {account} connection expired. Reconnect it so the agent can keep
-					going.
-				</Trans>
-			);
-		case "rejected":
-			return (
-				<Trans>
-					{account} no longer accepts the saved sign-in. Reconnect it so the
-					agent can keep going.
-				</Trans>
-			);
+		}
 	}
 }

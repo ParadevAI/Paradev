@@ -7,6 +7,7 @@ import type {
 	CallToolRequest,
 	CallToolResult,
 } from "@modelcontextprotocol/sdk/types.js";
+import { waitUntil } from "@vercel/functions";
 import { credentialFetch } from "../manifest";
 import type { ResumableSession, UpstreamSessions } from "./upstream-sessions";
 
@@ -26,6 +27,28 @@ export interface UpstreamSession {
 	close(): Promise<void>;
 }
 
+/**
+ * A vendor may name the missing scope only in its `WWW-Authenticate` header (RFC 6750), which the
+ * SDK's error drops, so the header goes where the error keeps it: the body.
+ */
+async function withScopeChallenge(response: Response): Promise<Response> {
+	const challenge = response.headers.get("www-authenticate") ?? "";
+	if (
+		response.status !== 403 ||
+		!/\berror\s*=\s*"?insufficient_scope\b/i.test(challenge)
+	)
+		return response;
+	const scope = /\bscope\s*=\s*"([^"]*)"/i.exec(challenge)?.[1];
+	return Response.json(
+		{
+			error: "insufficient_scope",
+			...(scope ? { scope } : {}),
+			message: await response.text().catch(() => ""),
+		},
+		{ status: 403 },
+	);
+}
+
 export async function upstreamClient(
 	target: UpstreamTarget,
 	resume?: ResumableSession,
@@ -34,10 +57,16 @@ export async function upstreamClient(
 	const transport = new StreamableHTTPClientTransport(new URL(target.url), {
 		requestInit: { headers: target.headers },
 		sessionId: resume?.sessionId,
-		fetch: (url, init) =>
-			credentialFetch(String(url), init ?? {}, "mcp", UPSTREAM_TIMEOUT_MS, {
-				publicOnly: target.publicOnly,
-			}),
+		fetch: async (url, init) =>
+			withScopeChallenge(
+				await credentialFetch(
+					String(url),
+					init ?? {},
+					"mcp",
+					UPSTREAM_TIMEOUT_MS,
+					{ publicOnly: target.publicOnly },
+				),
+			),
 	});
 	await client.connect(transport);
 	if (resume) transport.setProtocolVersion(resume.protocolVersion);
@@ -76,8 +105,19 @@ function sessionGone(error: unknown): boolean {
 	);
 }
 
+/** A vendor can read the login only when a session starts, so a new login does not go on in an old one. */
+function openedByAnotherLogin(
+	stored: ResumableSession,
+	grantedAt: number | null,
+): boolean {
+	return stored.grantedAt !== undefined && stored.grantedAt !== grantedAt;
+}
+
 export async function callUpstream(
-	target: UpstreamTarget & { connectionId: string },
+	target: UpstreamTarget & {
+		connectionId: string;
+		grant?: { grantedAt: number | null };
+	},
 	params: CallToolRequest["params"],
 	signal: AbortSignal,
 	sessions?: UpstreamSessions,
@@ -88,7 +128,17 @@ export async function callUpstream(
 			timeout: UPSTREAM_TIMEOUT_MS,
 		})) as CallToolResult;
 
-	const stored = await sessions?.get(target.connectionId);
+	const grantedAt = target.grant?.grantedAt ?? null;
+	let stored = await sessions?.get(target.connectionId);
+	if (sessions && stored && openedByAnotherLogin(stored, grantedAt)) {
+		await sessions.drop(target.connectionId);
+		waitUntil(
+			upstreamClient(target, stored)
+				.then((old) => old.close())
+				.catch(() => {}),
+		);
+		stored = null;
+	}
 	if (sessions && stored) {
 		const session = await upstreamClient(target, stored);
 		try {
@@ -107,7 +157,7 @@ export async function callUpstream(
 	const resumable = session.resumable();
 	const kept =
 		sessions && resumable
-			? await sessions.claim(target.connectionId, resumable)
+			? await sessions.claim(target.connectionId, { ...resumable, grantedAt })
 			: false;
 	try {
 		return await call(session);

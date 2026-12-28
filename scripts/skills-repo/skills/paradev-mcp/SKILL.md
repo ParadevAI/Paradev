@@ -52,7 +52,7 @@ Tools carry MCP behavioral annotations: reads are `readOnlyHint`, the three `*_d
 
 1. `hosts_list` → pick an online host.
 2. `projects_list` (on that host) → pick a repo.
-3. `workspaces_create` with `branch` or `pr` — optionally pass `agents` to spawn a coding agent in the new worktree in the same call.
+3. Call `workspaces_create` with `branch` or `pr`. Give related workspaces the same tag (e.g. `tags: ["auth-migration"]`) to group them in a sidebar folder within each project. Optionally pass `agents` to launch a coding agent in the same call. If `alreadyExists: true`, check the tags with `workspaces_list` on that host and leave them unchanged unless the user requests a change.
 4. Track follow-up work with `tasks_create` / `automations_create`.
 
 ## Learning surface

@@ -15,6 +15,7 @@ import {
 	isCloudAgentId,
 } from "@superset/shared/cloud-agent-launch";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { createConcurrencyLimit } from "@superset/shared/concurrency-limit";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import {
 	normalizeWorkspaceTags,
@@ -38,7 +39,6 @@ import {
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
 import { logControl } from "../../lib/control-log";
-import { callMoves } from "../../lib/moves";
 import { nudge, readWorkspaceForwards } from "../../lib/realtime";
 import {
 	CloudWorkspaceNotStartedError,
@@ -50,6 +50,7 @@ import {
 	primaryRepository,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
+	sandboxExists,
 	stopAndSnapshot,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -61,6 +62,8 @@ import {
 	attachWorkspaceMove,
 	type SkippedChat,
 } from "../chat-move/utils/createWorkspaceMove";
+import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
+import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import {
 	canOpenWorkspace,
 	isListed,
@@ -72,10 +75,13 @@ import { cloudActivationTracking } from "./activation";
 import { recordCloudWorkspaceActivity } from "./activity";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
-import { createConcurrencyLimit } from "./concurrency-limit";
 import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
 import { assertMayBoot, queueSettleWorkspace } from "./meter";
-import { nextSandboxNameFor } from "./provision";
+import {
+	nextSandboxNameFor,
+	sandboxNameFor,
+	withProvisionLock,
+} from "./provision";
 import { listPullRequests } from "./pull-requests";
 import { cloudWorkspaceRecordRouter } from "./record";
 import { queueWatch, recordSandboxAwake } from "./sandbox-expiry";
@@ -561,11 +567,14 @@ export const cloudWorkspaceRouter = {
 									userId: ctx.principal.userId,
 								}).catch(async (error: unknown) => {
 									// An attach that landed before its reply was lost would block the workspace's next move.
-									await callMoves(input.organizationId, {
-										op: "failInto",
-										toWorkspaceId: workspaceId,
-										error: "The cloud workspace could not start",
-									}).catch((failError: unknown) =>
+									await failChatMovesTo(
+										{
+											id: workspaceId,
+											organizationId: input.organizationId,
+											providerSandboxId: sandboxNameFor(workspaceId),
+										},
+										"The cloud workspace could not start",
+									).catch((failError: unknown) =>
 										console.error(
 											`[cloud-workspace] could not end the move into ${workspaceId}`,
 											failError,
@@ -1026,17 +1035,33 @@ export const cloudWorkspaceRouter = {
 	unarchive: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			const row = await loadVisibleWorkspace(ctx, input.id);
-			const box =
+			let row = await loadVisibleWorkspace(ctx, input.id);
+			const onDrive =
 				row.status === "archived" &&
 				row.provider === "vercel" &&
-				row.workspaceDrive
-					? await describeSandbox(row.providerSandboxId).catch((error) =>
-							error instanceof SandboxUnavailableError
-								? null
-								: Promise.reject(error),
-						)
-					: null;
+				Boolean(row.workspaceDrive);
+			if (
+				onDrive &&
+				!row.sandboxSessionId &&
+				(await sandboxExists(row.providerSandboxId))
+			) {
+				const current = await withProvisionLock(row.id, () =>
+					loadVisibleWorkspace(ctx, input.id),
+				);
+				if (
+					current.status !== "archived" ||
+					current.providerSandboxId !== row.providerSandboxId
+				)
+					return { unarchived: false };
+				row = current;
+			}
+			const box = onDrive
+				? await describeSandbox(row.providerSandboxId).catch((error) =>
+						error instanceof SandboxUnavailableError
+							? null
+							: Promise.reject(error),
+					)
+				: null;
 			if (box?.starting) throw stillStarting();
 			if (row.status === "archived" && !box) {
 				const environment = await db.query.environments.findFirst({
@@ -1045,10 +1070,12 @@ export const cloudWorkspaceRouter = {
 				});
 				if (environment) assertEnvironmentHasDrives(environment);
 			}
+			const providerSandboxId = nextSandboxNameFor(row.id);
 			const revived = box
 				? await transitionCloudWorkspace({
 						id: row.id,
 						from: ["archived"],
+						box: row.providerSandboxId,
 						to: box.running ? "awake" : "asleep",
 						set: box.running
 							? {
@@ -1062,10 +1089,13 @@ export const cloudWorkspaceRouter = {
 				: await transitionCloudWorkspace({
 						id: row.id,
 						from: ["archived"],
+						box: row.providerSandboxId,
 						to: "provisioning",
 						set: {
 							provider: "vercel",
-							providerSandboxId: nextSandboxNameFor(row.id),
+							providerSandboxId,
+							sandboxSessionId: null,
+							sandboxExpiresAt: null,
 							sandboxUrl: null,
 							deletedAt: null,
 						},
@@ -1079,8 +1109,15 @@ export const cloudWorkspaceRouter = {
 			);
 			nudge(row.organizationId, "cloud_workspaces");
 			if (box?.expiresAt) await queueWatch(row.id, box.expiresAt);
-			if (!box) {
-				queueProvision({ cloudWorkspaceId: row.id });
+			if (box) {
+				await queueChatMovesTo(row.id).catch((error) =>
+					console.error(
+						`[cloud-workspace] could not start the chat moving into ${row.id}`,
+						error,
+					),
+				);
+			} else {
+				queueProvision({ cloudWorkspaceId: row.id, providerSandboxId });
 			}
 			return { unarchived: true };
 		}),

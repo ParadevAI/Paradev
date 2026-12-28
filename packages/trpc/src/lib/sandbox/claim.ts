@@ -4,6 +4,7 @@
  * its identity file, the credential rules for the firewall, the managed
  * environment to push after boot, and the host secret for the boot command.
  */
+import { latestBanEvent } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { type cloudWorkspaces, users } from "@superset/db/schema";
 import {
@@ -105,7 +106,7 @@ export async function buildSandboxClaim(args: {
 		workingBranch: args.row.branch,
 	});
 	const creator = args.row.createdByUserId;
-	const [userToken, githubAccount, creatorUser] = creator
+	const [userToken, githubAccount, creatorUser, access] = creator
 		? await Promise.all([
 				githubUserTokenFor(creator),
 				githubUserConnectionFor(creator),
@@ -113,8 +114,9 @@ export async function buildSandboxClaim(args: {
 					where: eq(users.id, creator),
 					columns: { name: true, email: true },
 				}),
+				latestBanEvent(creator),
 			])
-		: [null, null, undefined];
+		: [null, null, undefined, undefined];
 	const plugins = allowedPlugins(
 		await creatorPlugins(creator, args.row.organizationId),
 		environmentMcpAllowlist(environment.config),
@@ -166,6 +168,7 @@ export async function buildSandboxClaim(args: {
 	};
 	const { networkPolicy, managedEnv, files } = await deriveSandboxCredentials({
 		workspaceId: args.row.id,
+		accessVersion: access?.id,
 		environmentEnv: environment.envs,
 		userAgentEnv: signIns.env,
 		codexChatgpt: signIns.codexChatgpt,

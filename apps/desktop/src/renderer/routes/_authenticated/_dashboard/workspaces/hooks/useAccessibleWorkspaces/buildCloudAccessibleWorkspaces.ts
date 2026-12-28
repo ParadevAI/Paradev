@@ -202,11 +202,7 @@ export function buildCloudAccessibleWorkspaces({
 				archivedAt: isArchived
 					? (workspace.deletedAt ?? workspace.updatedAt).getTime()
 					: null,
-				archiveReason: isArchived
-					? pr?.state === "merged"
-						? "merged"
-						: "deleted"
-					: null,
+				archiveReason: isArchived ? "user" : null,
 			},
 		];
 	});

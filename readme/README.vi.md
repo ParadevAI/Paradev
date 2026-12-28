@@ -217,7 +217,6 @@ Paradev hoạt động với bất kỳ coding agent dạng CLI nào, bao gồm:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Hỗ trợ đầy đủ |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Hỗ trợ đầy đủ |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Hỗ trợ đầy đủ |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Hỗ trợ đầy đủ |
 | Bất kỳ CLI agent nào khác | Hoạt động không cần cấu hình |
 
 Nếu nó chạy được trong terminal, nó chạy được trên Paradev
@@ -270,7 +269,7 @@ Paradev trước đây có tên là Superset, vì vậy lệnh CLI vẫn là `su
 <summary>Paradev hỗ trợ những coding agent nào, và tôi có giữ được gói đăng ký của mình không?</summary>
 <br />
 
-Paradev hỗ trợ sẵn Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp và nhiều agent khác, và bạn có thể thêm bất kỳ CLI agent nào khác. Claude Code, Codex, OpenCode và Pi cũng có thể chạy dưới dạng chat. Các agent dùng gói đăng ký và API key của chính bạn, và Paradev không làm proxy cho các lệnh gọi model. [Tài liệu agent được hỗ trợ](https://docs.paradev.com/supported-agents)
+Paradev hỗ trợ sẵn Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp và nhiều agent khác, và bạn có thể thêm bất kỳ CLI agent nào khác. Claude Code, Codex, OpenCode và Pi cũng có thể chạy dưới dạng chat. Các agent dùng gói đăng ký và API key của chính bạn, và nhà cung cấp tính phí trực tiếp cho bạn. [Tài liệu agent được hỗ trợ](https://docs.paradev.com/supported-agents)
 
 </details>
 

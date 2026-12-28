@@ -1,9 +1,11 @@
-import { type RefObject, useLayoutEffect, useState } from "react";
+import { type RefCallback, useCallback, useState } from "react";
 
-export function useFitsOneLine(ref: RefObject<HTMLElement | null>): boolean {
+export function useFitsOneLine(): [
+	ref: RefCallback<HTMLElement>,
+	fits: boolean,
+] {
 	const [fits, setFits] = useState(true);
-	useLayoutEffect(() => {
-		const element = ref.current;
+	const ref = useCallback((element: HTMLElement | null) => {
 		if (!element) return;
 		const measure = () => {
 			const lineHeight = Number.parseFloat(
@@ -15,6 +17,6 @@ export function useFitsOneLine(ref: RefObject<HTMLElement | null>): boolean {
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
 		return () => observer.disconnect();
-	}, [ref]);
-	return fits;
+	}, []);
+	return [ref, fits];
 }

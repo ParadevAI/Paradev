@@ -1,25 +1,21 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
-	CODEX_MARKER_END,
-	CODEX_MARKER_START,
+	applyMcpSync,
 	getClaudeMcpConfigPath,
-	getCodexMcpConfigPath,
-	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
+	prepareMcpSync,
 	type SyncManagedMcpServersOptions,
-	syncManagedMcpServers,
 	toJsonMcpServerValue,
 } from "./managed-mcp-servers";
-import { resolveAppHomeDir } from "./paths";
 
 export interface McpReconcileReport {
 	agent: "claude" | "codex" | "pdev";
 	/** Entries we own that the config does not carry, or carries with another value. */
 	stale: string[];
 	wrote: boolean;
+	error?: string;
 }
 
 /** Which agents materialize plugin MCP entries. Skills reach every agent; this does not. */
@@ -28,7 +24,7 @@ const AGENTS = ["claude", "codex", "pdev"] as const;
 function jsonMcpServersStale(
 	desired: Record<string, PluginMcpServerConfig>,
 	filePath: string,
-	supersetHomeDir: string,
+	tracked: Record<string, string> = {},
 ): string[] {
 	let current: Record<string, unknown> = {};
 	try {
@@ -40,18 +36,6 @@ function jsonMcpServersStale(
 		}
 	} catch {
 		// No file, or unreadable: everything we want is missing.
-	}
-	let tracked: Record<string, string> = {};
-	try {
-		const ledger = JSON.parse(
-			fs.readFileSync(
-				path.join(supersetHomeDir, "plugins", "mcp-ledger.json"),
-				"utf-8",
-			),
-		);
-		tracked = ledger?.files?.[filePath] ?? {};
-	} catch {
-		// No ledger: we have written nothing, so every desired entry is stale.
 	}
 	const wrong = Object.entries(desired)
 		.filter(([name, config]) => {
@@ -74,32 +58,6 @@ function jsonMcpServersStale(
 	return [...wrong, ...removed];
 }
 
-function codexStale(
-	desired: Record<string, PluginMcpServerConfig>,
-	filePath: string,
-): string[] {
-	let text = "";
-	try {
-		text = fs.readFileSync(filePath, "utf-8");
-	} catch {
-		// Absent: every desired entry is missing.
-	}
-	const missing = Object.keys(desired).filter(
-		(name) => !text.includes(`[mcp_servers.${name}]`),
-	);
-	// Same as Claude's removals, read off the managed block rather than a
-	// ledger: what is fenced is what we wrote.
-	const start = text.indexOf(CODEX_MARKER_START);
-	const end = text.indexOf(CODEX_MARKER_END);
-	const managed =
-		start === -1 || end === -1
-			? []
-			: [
-					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
-				].map((match) => match[1] as string);
-	return [...missing, ...managed.filter((name) => !(name in desired))];
-}
-
 /**
  * Checks the supported agents' MCP configs against the desired set and writes
  * only when something is actually missing or changed.
@@ -114,30 +72,27 @@ export function reconcileMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): McpReconcileReport[] {
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
-	const scoped = getDesiredMcpServersByAgent(desired, options);
+	const plan = prepareMcpSync(desired, options);
+	const { scoped, ledger } = plan;
+	const claudePath = getClaudeMcpConfigPath(options);
+	const pdevPath = getPdevMcpConfigPath(options);
 
 	const stale: Record<(typeof AGENTS)[number], string[]> = {
 		claude: jsonMcpServersStale(
 			scoped.claude,
-			getClaudeMcpConfigPath(options),
-			supersetHomeDir,
+			claudePath,
+			ledger.files[claudePath],
 		),
-		codex: codexStale(scoped.codex, getCodexMcpConfigPath(options)),
-		pdev: jsonMcpServersStale(
-			scoped.pdev,
-			getPdevMcpConfigPath(options),
-			supersetHomeDir,
-		),
+		codex: plan.codexPlan.stale,
+		pdev: jsonMcpServersStale(scoped.pdev, pdevPath, ledger.files[pdevPath]),
 	};
-	const needsWrite = AGENTS.some((agent) => stale[agent].length > 0);
-
-	// Reaping uses the full desired set across all agent configs.
-	if (needsWrite) syncManagedMcpServers(desired, options);
-
+	const needsWrite =
+		"error" in plan.codexPlan ||
+		AGENTS.some((agent) => stale[agent].length > 0);
+	const result = needsWrite ? applyMcpSync(plan) : null;
 	return AGENTS.map((agent) => ({
 		agent,
 		stale: stale[agent],
-		wrote: needsWrite && stale[agent].length > 0,
+		...(result?.[agent] ?? { wrote: false }),
 	}));
 }

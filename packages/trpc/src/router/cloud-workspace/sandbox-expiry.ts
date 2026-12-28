@@ -56,27 +56,24 @@ async function markAwake(
 	{ expiresAt, sessionId }: { expiresAt: Date; sessionId: string | null },
 	box?: string,
 ): Promise<boolean> {
-	const namesBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
 	const newSession = sql`${cloudWorkspaces.sandboxSessionId} is distinct from ${sessionId}`;
 	const woke = await transitionCloudWorkspace({
 		id: cloudWorkspaceId,
 		from: ["asleep", "awake"],
 		to: "awake",
+		box,
 		set: {
 			sandboxExpiresAt: expiresAt,
 			sandboxSessionId: sessionId,
 			...keepUpdatedAt,
 		},
-		where: and(
-			namesBox,
-			or(
-				newSession,
-				and(
-					eq(cloudWorkspaces.status, "awake"),
-					or(
-						isNull(cloudWorkspaces.sandboxExpiresAt),
-						lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
-					),
+		where: or(
+			newSession,
+			and(
+				eq(cloudWorkspaces.status, "awake"),
+				or(
+					isNull(cloudWorkspaces.sandboxExpiresAt),
+					lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
 				),
 			),
 		),
@@ -95,7 +92,7 @@ async function markAwake(
 			.where(
 				and(
 					eq(cloudWorkspaces.id, cloudWorkspaceId),
-					namesBox,
+					box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined,
 					eq(cloudWorkspaces.status, "awake"),
 					sessionId === null
 						? undefined

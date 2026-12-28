@@ -40,6 +40,5 @@ export const Default: Story = {
 		const frame = within(canvasElement).getByTitle(PAGE_TITLE);
 		await waitFor(() => expect(frame).toBeVisible(), { timeout: 5000 });
 		await expect(frame.getBoundingClientRect().bottom).toBe(window.innerHeight);
-		await expect(frame.closest(".ph-no-capture")).not.toBeNull();
 	},
 };

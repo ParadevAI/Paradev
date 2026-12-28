@@ -3,6 +3,16 @@
 The release toolchain is `scripts/release/*.ts` (TypeScript, run by Bun — no build
 step). One entry point: **`bun run release`**.
 
+## Choose a desktop version
+
+Use the [release skill](../../.agents/skills/release/SKILL.md) (`$release` in
+Codex or `/release` in Claude Code) to review changes since the last published
+desktop release. It recommends a patch, minor or major bump, checks for CLI
+hotfixes and daemon changes, and shows the draft command for approval.
+The interactive menu does not check CLI tags. If a CLI hotfix already
+uses the suggested patch, enter a version above both streams. Otherwise
+the lockstep workflow skips the CLI build.
+
 ## Model
 
 - **desktop == host-service == cli** at each desktop release — one unified plain
@@ -12,8 +22,7 @@ step). One entry point: **`bun run release`**.
 - **CLI hotfixes lead by a patch.** Between desktop releases, a CLI-only fix bumps
   a plain patch above the current CLI (`1.14.1 → 1.14.2`), within desktop's minor
   line, until the next desktop release catches up.
-- **No prerelease suffixes.** A suffix sorts *below* the release (so `superset
-  update` won't deliver it) and fails the host-service min-version floor
+- **No prerelease suffixes.** A suffix sorts *below* the release and fails the host-service min-version floor
   (`semver.satisfies` excludes prereleases). Everything stays plain.
 - **pty-daemon** is on its own `0.x` track, bumped only with `--daemon`.
 - **API status floors.** The API sends old cloud workspace status names to clients
@@ -35,7 +44,7 @@ step). One entry point: **`bun run release`**.
 | `bun run release mobile review --whats-new "…"` | Sends the uploaded iOS build to App Review. |
 
 `version` for a desktop release is `MAJOR.MINOR.PATCH` (or omit for the
-patch/minor/major menu). See `bun run release desktop --help`.
+patch/minor/major menu). See `bun run release --help`.
 
 ## Cut from a release branch (not `main`)
 
@@ -79,6 +88,30 @@ auto-updater reads. Publishing (either way) also triggers
 `release-cli-lockstep.yml`, which tags `cli-v<version>` and ships the matching
 standalone CLI — no manual CLI step.
 
+## Before the first release with Paradev archive names
+
+1. Before merging the installer, cut a CLI hotfix from a dedicated branch
+   containing this change. Verify `cli-v2-latest/version.txt` and all four
+   `paradev-<target>.tar.gz` downloads. The current installer still needs
+   `cli-latest`. Never upload a new archive to that feed.
+2. Merge only after those checks pass. Once the marketing deploy finishes,
+   verify the public installer in a disposable home, including both CLI
+   names and SSH setup from a released client. Immediately retire the old
+   feed with `gh release delete cli-latest --yes --cleanup-tag`. Verify the
+   old rolling updater fails before swapping files. Never rerun a workflow
+   that recreates that feed. Explicit old-to-old pins remain unsafe.
+3. CLI releases skip Homebrew until you retire the old feed because SSH
+   setup needs the new public installer. After retirement, run
+   `gh workflow run bump-homebrew.yml --ref main -f tag=cli-v<version>`
+   for the version currently in the managed feed and check both formulae.
+
+The App Store review host runs its own copy of `/opt/review-host/update.sh`.
+Its timer follows desktop releases and skips CLI-only hotfixes. Before
+publishing the first desktop release with the new archive names, refresh
+that copy with `apps/review-host/update.sh` from the release checkout. Verify the
+files match before triggering the update. The updated script accepts both
+archive names.
+
 ## After publishing: rebuild the App Store review host
 
 `superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
@@ -106,21 +139,22 @@ The daemon changed but you're not bumping it → old daemons won't update. Re-ru
 with `--daemon` (for a desktop release you can instead ship the daemon fix via
 `bun run release cli --daemon`).
 
-## Re-cut / clean up a release
+## Correct a published CLI release
 
-```bash
-gh release delete cli-v1.14.0-2 --yes --cleanup-tag   # delete release + remote tag
-git tag -d cli-v1.14.0-2                               # delete local tag
-# then re-run the release, or pass --republish (desktop) to recreate the same version
-```
+Keep published CLI tags and downloads available. The installer and updater
+read `cli-v2-latest/version.txt` and download archives from the corresponding
+versioned release. Pinned installs can still request an older version.
 
-Re-cutting an **older** `cli-v` tag is safe: `release-cli.yml` only moves the
-rolling `cli-latest` pointer (and Homebrew) forward, never backward.
+Ship the fix as a new patch using the CLI hotfix flow above. Verify that
+`cli-v2-latest/version.txt` points to the new version and that all four
+`paradev-<target>.tar.gz` downloads work. Check both Homebrew formulae
+once the bump runs. Never rerun a historical workflow that can restore
+the unsafe feed.
 
 ## Agent / non-interactive
 
-Every action is reachable via flags; prompts only fire on a TTY. Pass a version
-explicitly and add `--republish` to skip the tag-exists prompt. Flows also export
+Prompts only fire on a TTY. Pass a version explicitly. Use `--republish` only
+when authorized to delete and recreate an existing release and tag. Flows also export
 `runDesktop(args)` / `runCli(args)` for programmatic use.
 
 ## Prerequisites

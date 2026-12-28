@@ -326,6 +326,7 @@ export function Pane<TData>({
 			<PaneContextMenu actions={resolvedContextMenuActions} context={context}>
 				<div
 					ref={setRefs}
+					data-pane-kind={paneKind}
 					tabIndex={-1}
 					// @container/pane-header: header pieces collapse by the pane's own
 					// width (panes resize independently of the viewport). Lives here,

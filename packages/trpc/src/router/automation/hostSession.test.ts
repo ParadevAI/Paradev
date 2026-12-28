@@ -44,6 +44,148 @@ const terminalRun = { kind: "terminal", sessionId: "term-1", label: "Claude" };
 const base = { workspaceId: "ws-1", agent: "claude", prompt: "do it" };
 
 describe("launchAgentSession", () => {
+	test("sends the model when a chat falls back to a terminal", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": { supported: false },
+			"agents.run": terminalRun,
+		});
+		await launchAgentSession(host, { ...base, model: "sonnet", chat: true });
+		expect(calls[1]?.input).toEqual({ ...base, model: "sonnet" });
+	});
+
+	test("a model change starts a fresh chat", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": { supported: true },
+			"sessions.create": chatCreated,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "sonnet",
+			chat: true,
+			previous: {
+				model: "opus",
+				chatSessionId: "prev-chat",
+				terminalSessionId: "prev-term",
+			},
+		});
+		expect(calls[1]?.input).toEqual({ ...base, model: "sonnet" });
+	});
+
+	test("clearing a model starts a terminal with the agent default", async () => {
+		const { host, calls } = fakeHost({ "agents.run": terminalRun });
+		await launchAgentSession(host, {
+			...base,
+			model: null,
+			chat: false,
+			previous: {
+				model: "opus",
+				chatSessionId: null,
+				terminalSessionId: "prev-term",
+			},
+		});
+		expect(calls[0]?.input).toEqual(base);
+	});
+
+	test("keeps a matching chat and gives the host a model if it is gone", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": {
+				supported: true,
+				supportsPinnedModel: true,
+			},
+			"sessions.create": chatCreated,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: true,
+			previous: {
+				model: "opus",
+				chatSessionId: "prev-chat",
+				terminalSessionId: "prev-term",
+			},
+		});
+		expect(calls[1]?.input).toEqual({
+			...base,
+			continueSessionId: "prev-chat",
+			pinnedModel: "opus",
+		});
+	});
+
+	test("starts a fresh chat on the selected model when an older host cannot apply it on fallback", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": { supported: true },
+			"sessions.create": chatCreated,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: true,
+			previous: {
+				model: "opus",
+				chatSessionId: "old",
+				terminalSessionId: "term",
+			},
+		});
+		expect(calls.at(-1)?.input).toEqual({ ...base, model: "opus" });
+	});
+
+	test("keeps the model when a terminal host predates sessions", async () => {
+		const { host, calls } = fakeHost({ "agents.run": terminalRun });
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: false,
+			previous: {
+				model: "opus",
+				chatSessionId: null,
+				terminalSessionId: "term",
+			},
+		});
+		expect(calls.at(-1)?.input).toEqual({ ...base, model: "opus" });
+	});
+
+	test("starts a new pinned terminal because a live terminal cannot report model changes", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": {
+				supported: false,
+				supportsPinnedModel: true,
+			},
+			"agents.run": terminalRun,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: false,
+			previous: {
+				model: "opus",
+				chatSessionId: null,
+				terminalSessionId: "term",
+			},
+		});
+		expect(calls.at(-1)?.input).toEqual({
+			...base,
+			model: "opus",
+		});
+	});
+
+	test("starts a pinned terminal even if the capability probe fails", async () => {
+		const { host, calls } = fakeHost({
+			"sessions.capabilities": new Error("unavailable"),
+			"agents.run": terminalRun,
+		});
+		await launchAgentSession(host, {
+			...base,
+			model: "opus",
+			chat: false,
+			previous: {
+				model: "opus",
+				chatSessionId: null,
+				terminalSessionId: "term",
+			},
+		});
+		expect(calls.at(-1)?.input).toEqual({ ...base, model: "opus" });
+	});
+
 	test("opens a chat through sessions.create when the host can chat", async () => {
 		const { host, calls } = fakeHost({
 			"sessions.capabilities": { supported: true },

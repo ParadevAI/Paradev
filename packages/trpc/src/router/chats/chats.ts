@@ -9,6 +9,7 @@ import type {
 	ApiGroup,
 	ApiMessage,
 	ApiMessagePage,
+	ApiRunningTurn,
 	Bootstrap,
 	CreatedChat,
 	SendResult,
@@ -16,6 +17,7 @@ import type {
 } from "@superset/chats-sync";
 import { db, dbWs } from "@superset/db/client";
 import {
+	type ChatsTurnTrace,
 	chatsAgentReads,
 	chatsAgentSeedFiles,
 	chatsAgents,
@@ -48,8 +50,10 @@ import {
 	eq,
 	exists,
 	getTableColumns,
+	gt,
 	inArray,
 	isNotNull,
+	isNull,
 	lte,
 	ne,
 	or,
@@ -61,6 +65,11 @@ import { env } from "../../env";
 import { anchorAttachments } from "../../lib/attachments/attachments";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { presignedGetUrl } from "../../lib/r2";
+import { chatsDebugRouter } from "./debug";
+import { debugViewOn, findDebugAccess } from "./debug/utils/debugAccess";
+import { devAutomationsRouter } from "./devAutomations";
+import { pauseTriggersOf } from "./devAutomations/utils/personLeft";
+import { publishAutomationsChanged } from "./devAutomations/utils/publishAutomationsChanged";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -92,8 +101,20 @@ import {
 	triggerTurns,
 	watchTicket,
 } from "./turns";
-import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
-import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
+import {
+	destroyDevs,
+	devsAtWorkIn,
+	releaseChat,
+	sessionsOf,
+} from "./turns/cleanup";
+import {
+	endTurnsIn,
+	endTurnsOn,
+	enqueueHelloTurn,
+	enqueueInstalledTurn,
+	restartTurnsOn,
+} from "./turns/engine";
+import { STALE_TURN_MS } from "./turns/flow";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import { chatsProcedure } from "./utils/chatsProcedure";
 import {
@@ -178,7 +199,8 @@ const toTurnDetails = (turn: typeof chatsTurns.$inferSelect) => ({
 	startedAt: turn.startedAt?.toISOString() ?? null,
 	settledAt: turn.settledAt?.toISOString() ?? null,
 	endedAt: turn.endedAt?.toISOString() ?? null,
-	trace: turn.trace,
+	/** @deprecated Always null: a turn's trace is the owner's debug view, `debug.turnTrace`. */
+	trace: null as ChatsTurnTrace | null,
 });
 
 const organizationInput = z.object({ organizationId: z.string().uuid() });
@@ -385,6 +407,37 @@ async function withCards(rows: (typeof chatsMessages.$inferSelect)[]) {
 	);
 }
 
+/** The turns running now in the groups, by the Devs the person can see; a turn lost long ago is not running. */
+async function runningTurnsOf(
+	agentIds: string[],
+	groupIds: string[],
+	now: Date,
+): Promise<ApiRunningTurn[]> {
+	if (agentIds.length === 0 || groupIds.length === 0) return [];
+	const rows = await db
+		.select({
+			id: chatsTurns.id,
+			agentId: chatsTurns.agentId,
+			groupId: chatsTurns.groupId,
+			parentTurnId: chatsTurns.parentTurnId,
+		})
+		.from(chatsTurns)
+		.where(
+			and(
+				inArray(chatsTurns.agentId, agentIds),
+				eq(chatsTurns.status, "running"),
+				inArray(chatsTurns.groupId, groupIds),
+				gt(chatsTurns.startedAt, new Date(now.getTime() - STALE_TURN_MS)),
+			),
+		);
+	return rows.map((row) => ({
+		turnId: row.id,
+		devId: row.agentId,
+		groupId: row.groupId,
+		...(row.parentTurnId ? { parentTurnId: row.parentTurnId } : {}),
+	}));
+}
+
 /** Each group's newest `limit` messages, oldest first, and which groups have more before them. */
 async function latestMessages(groupIds: string[], limit: number) {
 	if (groupIds.length === 0) {
@@ -462,7 +515,7 @@ async function loadReads(groupIds: string[]): Promise<ApiChatRead[]> {
 	];
 }
 
-/** Messages by others after the person's read point, per group, capped for the badge. */
+/** Messages by others after the person's read point, per group, capped for the badge; an automation's event is left out. */
 async function unreadCounts(userId: string, groupIds: string[]) {
 	if (groupIds.length === 0) return {};
 	const rows = await db
@@ -487,6 +540,7 @@ async function unreadCounts(userId: string, groupIds: string[]) {
 					isNotNull(chatsMessages.authorId),
 					isNotNull(chatsMessages.authorAgentId),
 				),
+				isNull(chatsMessages.event),
 			),
 		)
 		.groupBy(chatsMessages.groupId);
@@ -521,6 +575,23 @@ async function answer(message: typeof chatsMessages.$inferSelect) {
 		console.error("[chats] no Dev was woken for", message.id, error);
 		return [];
 	}
+}
+
+/** The Devs' turns on a message follow its edit or delete. A failure here never fails the edit or the delete. */
+async function followMessage(
+	messageId: string,
+	act: typeof restartTurnsOn | typeof endTurnsOn,
+) {
+	const runtime = chatsTurnRuntime();
+	if (!runtime) return;
+	await act(runtime, messageId).catch((error: unknown) =>
+		console.error(
+			"[chats] the turns on",
+			messageId,
+			"did not follow it:",
+			error,
+		),
+	);
 }
 
 async function memberMessage(userId: string, messageId: string) {
@@ -604,22 +675,29 @@ export const chatsRouter = {
 					reads: [],
 					unread: {},
 					briefs: [],
+					runningTurns: [],
 				};
 			}
-			const [groups, links, reads, unread, briefs, tasks] = await Promise.all([
-				loadGroups(groupIds),
-				db
-					.select()
-					.from(chatsGroupAgents)
-					.where(inArray(chatsGroupAgents.groupId, groupIds)),
-				loadReads(groupIds),
-				unreadCounts(user.id, groupIds),
-				db
-					.select()
-					.from(chatsBriefs)
-					.where(inArray(chatsBriefs.groupId, groupIds)),
-				startTasks(groupIds, recent.messages),
-			]);
+			const [groups, links, reads, unread, briefs, tasks, runningTurns] =
+				await Promise.all([
+					loadGroups(groupIds),
+					db
+						.select()
+						.from(chatsGroupAgents)
+						.where(inArray(chatsGroupAgents.groupId, groupIds)),
+					loadReads(groupIds),
+					unreadCounts(user.id, groupIds),
+					db
+						.select()
+						.from(chatsBriefs)
+						.where(inArray(chatsBriefs.groupId, groupIds)),
+					startTasks(groupIds, recent.messages),
+					runningTurnsOf(
+						agents.map((agent) => agent.id),
+						groupIds,
+						new Date(),
+					),
+				]);
 			return {
 				...base,
 				tasks,
@@ -637,6 +715,7 @@ export const chatsRouter = {
 					topics: brief.topics,
 					updatedAt: brief.updatedAt.toISOString(),
 				})),
+				runningTurns,
 			};
 		}),
 
@@ -849,11 +928,22 @@ export const chatsRouter = {
 				: payload;
 		}),
 
-	/** Where a Dev's box streams its work in a chat the person is in, with a short-lived read-only token. */
+	/**
+	 * @deprecated Use `debug.watchToken`. Released desktops call it. It serves the Dev's owner only, with the debug
+	 * view on for the chat's organization; anyone else hears CONFLICT, as for a Dev that is not working.
+	 */
 	watchToken: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
-			await assertMember(ctx.session.user.id, input.groupId);
+			const userId = ctx.session.user.id;
+			await assertMember(userId, input.groupId);
+			const access = await findDebugAccess({ userId, ...input });
+			if (access.kind !== "ok" || !(await debugViewOn(access.organizationId))) {
+				throw new TRPCError({
+					code: "CONFLICT",
+					message: "Only the Dev's owner can watch it work",
+				});
+			}
 			const runtime = chatsTurnRuntime();
 			const ticket = runtime
 				? await watchTicket(runtime, input.devId, input.groupId)
@@ -866,6 +956,10 @@ export const chatsRouter = {
 			}
 			return ticket;
 		}),
+
+	debug: chatsDebugRouter,
+
+	devAutomations: devAutomationsRouter,
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
 	createTask: chatsProcedure
@@ -1120,6 +1214,7 @@ export const chatsRouter = {
 				type: "message.updated",
 				message: view,
 			});
+			await followMessage(updated.id, restartTurnsOn);
 			return { message: view };
 		}),
 
@@ -1133,6 +1228,7 @@ export const chatsRouter = {
 					"Only its author or the chat's owner can delete this message",
 				);
 			}
+			await followMessage(input.messageId, endTurnsOn);
 			const reap = await releaseFiles(eq(chatsMessages.id, input.messageId));
 			await db
 				.delete(chatsMessages)
@@ -1359,17 +1455,18 @@ export const chatsRouter = {
 					.where(eq(chatsGroupAgents.groupId, input.groupId)),
 				devsAtWorkIn(input.groupId),
 			]);
+			const ofGroup = (dev: { groupId: string | null }) =>
+				dev.groupId === input.groupId;
+			const ownDevs = devs.filter(ofGroup).map((dev) => dev.id);
+			const ownSessions = (await sessionsOf({ agentIds: ownDevs })).filter(
+				(id) => !atWork.sessions.includes(id),
+			);
 			const reap = await releaseFiles(eq(chatsMessages.groupId, input.groupId));
 			await db.delete(chatsGroups).where(eq(chatsGroups.id, input.groupId));
 			await reap();
 			const runtime = chatsTurnRuntime();
-			const ofGroup = (dev: { groupId: string | null }) =>
-				dev.groupId === input.groupId;
 			await Promise.all([
-				destroyDevs(
-					runtime,
-					devs.filter(ofGroup).map((dev) => dev.id),
-				),
+				destroyDevs(runtime, ownDevs, ownSessions),
 				releaseChat(
 					runtime,
 					input.groupId,
@@ -1539,11 +1636,16 @@ export const chatsRouter = {
 					.returning();
 				return row;
 			});
-			await releaseChat(
-				chatsTurnRuntime(),
-				input.groupId,
-				theirDevs.map((dev) => dev.id),
+			const pausedNotes = await dbWs.transaction((tx) =>
+				pauseTriggersOf(tx, input.groupId, {
+					id: person.id,
+					name: toUser(person).displayName,
+				}),
 			);
+			const devIds = theirDevs.map((dev) => dev.id);
+			const runtime = chatsTurnRuntime();
+			if (runtime) await endTurnsIn(runtime, input.groupId, devIds);
+			await releaseChat(runtime, input.groupId, devIds);
 			if (heir) {
 				publishChats(chatsUserChannel(heir.userId), { type: "groups.changed" });
 			}
@@ -1555,13 +1657,14 @@ export const chatsRouter = {
 					devId: dev.id,
 				});
 			}
-			if (note) {
+			for (const shown of note ? [note, ...pausedNotes] : pausedNotes) {
 				publishChats(channel, {
 					type: "message.created",
-					message: await messageView(note),
+					message: await messageView(shown),
 					task: null,
 				});
 			}
+			if (pausedNotes.length > 0) publishAutomationsChanged(input.groupId);
 			publishChats(channel, {
 				type: "member.left",
 				groupId: input.groupId,
@@ -1964,6 +2067,7 @@ export const chatsRouter = {
 			const directIds = links
 				.filter((link) => link.kind === "direct")
 				.map((link) => link.groupId);
+			const sessions = await sessionsOf({ agentIds: [input.devId] });
 			const reap =
 				directIds.length > 0
 					? await releaseFiles(inArray(chatsMessages.groupId, directIds))
@@ -1977,7 +2081,7 @@ export const chatsRouter = {
 				await tx.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
 			});
 			await reap?.();
-			await destroyDevs(chatsTurnRuntime(), [input.devId]);
+			await destroyDevs(chatsTurnRuntime(), [input.devId], sessions);
 			const event = { type: "dev.deleted", devId: input.devId } as const;
 			for (const link of links) {
 				if (link.kind === "group") {
@@ -2123,8 +2227,9 @@ export const chatsRouter = {
 						"Only whoever added it or the group's owner can remove it",
 					);
 				}
+				const sessions = await sessionsOf({ agentIds: [input.devId] });
 				await db.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
-				await destroyDevs(chatsTurnRuntime(), [input.devId]);
+				await destroyDevs(chatsTurnRuntime(), [input.devId], sessions);
 				publishChats(chatsGroupChannel(input.groupId), {
 					type: "group_dev.removed",
 					groupId: input.groupId,
@@ -2150,7 +2255,9 @@ export const chatsRouter = {
 						eq(chatsGroupAgents.agentId, input.devId),
 					),
 				);
-			await releaseChat(chatsTurnRuntime(), input.groupId, [input.devId]);
+			const runtime = chatsTurnRuntime();
+			if (runtime) await endTurnsIn(runtime, input.groupId, [input.devId]);
+			await releaseChat(runtime, input.groupId, [input.devId]);
 			publishChats(chatsGroupChannel(input.groupId), {
 				type: "group_dev.removed",
 				groupId: input.groupId,

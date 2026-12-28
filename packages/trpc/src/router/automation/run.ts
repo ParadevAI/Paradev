@@ -15,6 +15,7 @@ export type { AgentRunResult } from "@superset/shared/agent-run-result";
 
 /** The session this automation's own last run left behind, of either kind. */
 export type PreviousRunSession = {
+	model?: string | null;
 	terminalSessionId: string | null;
 	chatSessionId: string | null;
 };
@@ -58,6 +59,7 @@ export async function previousRunSession(
 	const [previous] = await db
 		.select({
 			terminalSessionId: automationRuns.terminalSessionId,
+			model: automationRuns.model,
 			chatSessionId: automationRuns.chatSessionId,
 		})
 		.from(automationRuns)

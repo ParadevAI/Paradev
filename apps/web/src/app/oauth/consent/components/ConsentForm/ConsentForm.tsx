@@ -35,6 +35,7 @@ interface ConsentFormProps {
 	clientId: string;
 	clientName?: string;
 	redirect?: RedirectTarget;
+	resources: string[];
 	scopes: string[];
 	userName: string;
 	organizations: Organization[];
@@ -71,10 +72,16 @@ const SCOPE_DESCRIPTIONS: Record<
 	},
 };
 
+const FIRST_PARTY_CLIENT_NAMES: Record<string, string> = {
+	"superset-cli": "Paradev CLI",
+	"superset-desktop": "Paradev Desktop",
+};
+
 export function ConsentForm({
 	clientId,
 	clientName,
 	redirect,
+	resources,
 	scopes,
 	userName,
 	organizations,
@@ -123,17 +130,13 @@ export function ConsentForm({
 				}
 			}
 
-			const { data, error: consentError } = await authClient.oauth2.consent({
+			const { error: consentError } = await authClient.oauth2.consent({
 				accept,
 				scope: accept ? scopes.join(" ") : undefined,
 			});
 
 			if (consentError) {
 				throw new Error(consentError.message ?? "Failed to process consent");
-			}
-
-			if (data?.url) {
-				window.location.href = data.url;
 			}
 		} catch (err) {
 			console.error("[oauth/consent] Error:", err);
@@ -146,7 +149,10 @@ export function ConsentForm({
 		}
 	};
 
-	const displayName = clientName ?? getClientDisplayName(clientId, i18n);
+	const displayName =
+		FIRST_PARTY_CLIENT_NAMES[clientId] ??
+		clientName ??
+		getClientDisplayName(clientId, i18n);
 
 	return (
 		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
@@ -244,6 +250,21 @@ export function ConsentForm({
 					</p>
 				) : null}
 
+				{resources.length > 0 && (
+					<div className="mb-4">
+						<p className="mb-1 text-sm font-medium">
+							<Trans>Resources</Trans>
+						</p>
+						<ul className="space-y-1 text-sm">
+							{resources.map((resource) => (
+								<li key={resource} className="break-all font-mono" dir="ltr">
+									{resource}
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+
 				<p className="mb-2 text-sm font-medium">
 					<Trans>This application will be able to:</Trans>
 				</p>
@@ -301,7 +322,6 @@ export function ConsentForm({
 function getClientDisplayName(clientId: string, i18n: I18n): string {
 	const knownClients: Record<string, string> = {
 		"claude-code": "Claude Code",
-		"superset-desktop": "Paradev Desktop",
 	};
 	if (knownClients[clientId]) {
 		return knownClients[clientId];

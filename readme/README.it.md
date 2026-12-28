@@ -217,7 +217,6 @@ Paradev funziona con qualsiasi agente di coding basato su CLI, tra cui:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Supporto completo |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Supporto completo |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Supporto completo |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Supporto completo |
 | Qualsiasi altro agente CLI | Funziona senza configurazione |
 
 Se gira in un terminale, gira su Paradev
@@ -270,7 +269,7 @@ Paradev si chiamava prima Superset, per questo il comando della CLI è ancora `s
 <summary>Quali agenti di coding supporta Paradev, e posso usare i miei abbonamenti?</summary>
 <br />
 
-Paradev supporta nativamente Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp e altri, e puoi aggiungere qualsiasi altro agente CLI. Claude Code, Codex, OpenCode e Pi possono girare anche come chat. Gli agenti usano i tuoi abbonamenti e le tue chiavi API, e Paradev non fa da proxy per le chiamate ai modelli. [Documentazione sugli agenti supportati](https://docs.paradev.com/supported-agents)
+Paradev supporta nativamente Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp e altri, e puoi aggiungere qualsiasi altro agente CLI. Claude Code, Codex, OpenCode e Pi possono girare anche come chat. Gli agenti usano i tuoi abbonamenti e le tue chiavi API, e il provider ti addebita i costi direttamente. [Documentazione sugli agenti supportati](https://docs.paradev.com/supported-agents)
 
 </details>
 

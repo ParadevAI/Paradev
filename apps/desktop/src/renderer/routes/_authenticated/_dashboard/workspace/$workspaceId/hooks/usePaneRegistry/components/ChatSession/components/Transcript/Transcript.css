@@ -1,0 +1,17 @@
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+	.chat-previous-footer:not(
+			:hover,
+			:focus-within,
+			:has([data-state="open"], [data-chat-copy="feedback"])
+		) {
+		opacity: 0;
+	}
+
+	/* The scroller requires flat sibling rows. Stop the reveal at the next turn. */
+	[data-message-id]:hover
+		~ .chat-previous-footer:not(:hover ~ .chat-turn-start ~ *),
+	[data-message-id]:focus-within
+		~ .chat-previous-footer:not(:focus-within ~ .chat-turn-start ~ *) {
+		opacity: 1;
+	}
+}
