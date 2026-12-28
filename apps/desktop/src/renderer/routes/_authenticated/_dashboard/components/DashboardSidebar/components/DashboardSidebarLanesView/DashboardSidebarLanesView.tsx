@@ -9,6 +9,7 @@ import type {
 	SidebarProjectSortMode,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type {
+	DashboardSidebarGithubHold,
 	DashboardSidebarHiddenProject,
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
@@ -26,6 +27,7 @@ import { DashboardSidebarWorkspacesHeader } from "../DashboardSidebarWorkspacesH
 import { SortableProjectWrapper } from "../SortableProjectWrapper";
 
 interface DashboardSidebarLanesViewProps {
+	githubStatus?: DashboardSidebarGithubHold | null;
 	isCollapsed: boolean;
 	orderedGroups: DashboardSidebarProject[];
 	displayedGroups: DashboardSidebarProject[];
@@ -54,6 +56,7 @@ interface DashboardSidebarLanesViewProps {
 }
 
 export function DashboardSidebarLanesView({
+	githubStatus,
 	isCollapsed,
 	orderedGroups,
 	displayedGroups,
@@ -134,6 +137,7 @@ export function DashboardSidebarLanesView({
 			)}
 			{!isCollapsed && (
 				<DashboardSidebarBulkActions
+					githubStatus={githubStatus}
 					projects={orderedGroups}
 					sessionChildren={sessionChildren}
 				>
@@ -141,6 +145,7 @@ export function DashboardSidebarLanesView({
 						disabled={projectGroups.length === 0}
 					>
 						<DashboardSidebarWorkspacesHeader
+							githubStatus={githubStatus}
 							sortMode={sortMode}
 							onSortModeChange={onSortModeChange}
 							hostFilter={hostFilter}

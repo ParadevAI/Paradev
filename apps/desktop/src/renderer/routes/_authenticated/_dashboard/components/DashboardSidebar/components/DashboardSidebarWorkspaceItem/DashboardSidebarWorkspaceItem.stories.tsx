@@ -111,6 +111,24 @@ export const RemoteHostOffline: Story = {
 	},
 };
 
+export const RemoteHostInitials: Story = {
+	args: {
+		workspace: storyWorkspace({
+			...TAX_ROUNDING,
+			hostType: "remote-device",
+			hostIsOnline: false,
+			hostAppearance: {
+				hostName: "Studio Mac",
+				icon: "prefix",
+				color: "#22c55e",
+			},
+		}),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("SM")).toBeVisible();
+	},
+};
+
 export const Selected: Story = {
 	args: { isSelected: true, onSelectionClick: () => true },
 };

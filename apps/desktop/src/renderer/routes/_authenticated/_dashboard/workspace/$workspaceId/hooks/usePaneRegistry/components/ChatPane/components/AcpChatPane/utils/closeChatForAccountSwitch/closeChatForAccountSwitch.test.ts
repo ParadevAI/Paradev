@@ -1,6 +1,6 @@
 import { expect, mock, test } from "bun:test";
 import { setImmediate as flush } from "node:timers/promises";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { continuePrompt } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { createChatRouter } from "@superset/chat-runtime";
 import {
@@ -99,12 +99,12 @@ test.each<{
 	{
 		limited: true,
 		stoppedByLimit: false,
-		carried: [[{ type: "text", text: CONTINUE_PROMPT }]],
+		carried: [continuePrompt()],
 	},
 	{
 		limited: false,
 		stoppedByLimit: true,
-		carried: [[{ type: "text", text: CONTINUE_PROMPT }]],
+		carried: [continuePrompt()],
 	},
 	{ limited: false, stoppedByLimit: false, carried: [] },
 ])("an empty queue carries a continue only out of a usage limit: host $limited, caller $stoppedByLimit", async ({

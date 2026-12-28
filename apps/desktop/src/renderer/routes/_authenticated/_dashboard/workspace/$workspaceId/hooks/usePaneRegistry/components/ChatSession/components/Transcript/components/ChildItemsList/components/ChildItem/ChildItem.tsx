@@ -43,11 +43,7 @@ export function ChildItem({
 		}
 		case "agent_message":
 			return (
-				<AgentMessageRow
-					item={item}
-					lastReply={false}
-					text={displayText(snapshot, item.id)}
-				/>
+				<AgentMessageRow item={item} text={displayText(snapshot, item.id)} />
 			);
 		case "reasoning":
 			return <ReasoningRow item={item} text={displayText(snapshot, item.id)} />;

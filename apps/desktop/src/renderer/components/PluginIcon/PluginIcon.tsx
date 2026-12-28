@@ -19,6 +19,7 @@ import {
 	SiSentry,
 	SiSupabase,
 	SiVercel,
+	SiWebflow,
 } from "react-icons/si";
 import {
 	getPresetIcon,
@@ -27,6 +28,7 @@ import {
 import airtableIconUrl from "renderer/assets/icons/airtable-icon.png";
 import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
+import beeperIconUrl from "renderer/assets/icons/beeper-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
@@ -36,17 +38,23 @@ import gmailIconUrl from "renderer/assets/icons/gmail-icon.svg";
 import googleCalendarIconUrl from "renderer/assets/icons/google-calendar-icon.svg";
 import grafanaIconUrl from "renderer/assets/icons/grafana-icon.png";
 import granolaIconUrl from "renderer/assets/icons/granola-icon.svg";
+import huggingfaceIconUrl from "renderer/assets/icons/huggingface-icon.svg";
+import miroIconUrl from "renderer/assets/icons/miro-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
+import serpapiIconUrl from "renderer/assets/icons/serpapi-icon.svg";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
+import { ApolloIcon } from "./components/ApolloIcon";
+import { AttioIcon } from "./components/AttioIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
 import { Context7Icon } from "./components/Context7Icon";
 import { FirecrawlIcon } from "./components/FirecrawlIcon";
 import { InngestIcon } from "./components/InngestIcon";
 import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
+import { NetlifyIcon } from "./components/NetlifyIcon";
 import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
@@ -71,24 +79,30 @@ const IMAGE_ICONS: Record<string, string> = {
 	airtable: airtableIconUrl,
 	apify: apifyIconUrl,
 	axiom: axiomIconUrl,
+	beeper: beeperIconUrl,
 	figma: figmaIconUrl,
 	gitlab: gitlabIconUrl,
 	slack: slackIconUrl,
 	neon: neonIconUrl,
 	circleback: circlebackIconUrl,
 	clickup: clickupIconUrl,
+	huggingface: huggingfaceIconUrl,
 	gmail: gmailIconUrl,
 	stripe: stripeIconUrl,
 	ynab: ynabIconUrl,
 	grafana: grafanaIconUrl,
 	granola: granolaIconUrl,
+	miro: miroIconUrl,
 	monday: mondayIconUrl,
 	exa: exaIconUrl,
+	serpapi: serpapiIconUrl,
 	"google-calendar": googleCalendarIconUrl,
 };
 
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
+	apollo: { icon: ApolloIcon },
+	attio: { icon: AttioIcon },
 	autumn: { icon: AutumnIcon },
 	betterstack: { icon: SiBetterstack },
 	clickhouse: { icon: SiClickhouse },
@@ -97,6 +111,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	github: { icon: FaGithub },
 	inngest: { icon: InngestIcon },
 	launchdarkly: { icon: LaunchDarklyIcon },
+	netlify: { icon: NetlifyIcon },
 	superhuman: { icon: SuperhumanIcon },
 	notion: { icon: SiNotion },
 	peec: { icon: PeecIcon },
@@ -116,6 +131,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	"google-docs": { icon: SiGoogledocs, color: "#4285F4" },
 	"google-sheets": { icon: SiGooglesheets, color: "#0F9D58" },
 	vercel: { icon: SiVercel },
+	webflow: { icon: SiWebflow, color: "#146EF5" },
 	wispr: { icon: WisprIcon },
 	zapier: { icon: ZapierIcon, color: "#FF4F00" },
 };

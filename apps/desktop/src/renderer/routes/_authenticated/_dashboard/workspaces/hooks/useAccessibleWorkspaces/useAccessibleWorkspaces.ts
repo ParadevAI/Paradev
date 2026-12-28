@@ -34,6 +34,7 @@ import {
 	type V2WorkspacesWhereFilter,
 	WHERE_FILTER_ANYWHERE,
 	WHERE_FILTER_CLOUD,
+	WHERE_FILTER_OTHER_DEVICES,
 	WHERE_FILTER_THIS_DEVICE,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -42,7 +43,9 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import { type PaneStatus, pickHigherStatus } from "shared/tabs-types";
+import { workspaceMatchesSearch } from "../../utils/workspaceMatchesSearch";
 import { buildCloudAccessibleWorkspaces } from "./buildCloudAccessibleWorkspaces";
+import { isMissingWorkspaceHost } from "./isMissingWorkspaceHost";
 import type {
 	AccessibleV2Workspace,
 	WorkspaceCreatorOption,
@@ -81,6 +84,8 @@ interface UseAccessibleV2WorkspacesResult {
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
 	/** The org can have cloud workspaces, so "Cloud" is a place to filter by. */
 	cloudEnabled: boolean;
+	archivedCloudFailed: boolean;
+	retryArchivedCloud: () => void;
 }
 
 interface UseAccessibleV2WorkspacesOptions {
@@ -92,10 +97,9 @@ interface UseAccessibleV2WorkspacesOptions {
 	/** Creator user ids; empty/omitted = any creator. */
 	creatorFilters?: string[];
 	/**
-	 * Also surface archived tombstones (with `archivedAt` set). Requires a
-	 * where filter — the archived fetch rides the scoped host source.
+	 * Only show workspaces the user archived.
 	 */
-	includeArchived?: boolean;
+	archivedOnly?: boolean;
 	/**
 	 * Where pull requests, agent status and diff totals come from. `full`
 	 * queries each host for all three, and `status` leaves out diff totals.
@@ -105,23 +109,6 @@ interface UseAccessibleV2WorkspacesOptions {
 	 * without one.
 	 */
 	liveState?: "full" | "status" | "cached";
-}
-
-function workspaceMatchesSearch(
-	workspace: AccessibleV2Workspace,
-	searchQuery: string,
-): boolean {
-	if (!searchQuery.trim()) return true;
-	const query = searchQuery.trim().toLowerCase();
-	return (
-		workspace.name.toLowerCase().includes(query) ||
-		(workspace.projectName ?? "Sessions").toLowerCase().includes(query) ||
-		workspace.branch.toLowerCase().includes(query) ||
-		workspace.hostName.toLowerCase().includes(query) ||
-		(workspace.createdByName ?? "").toLowerCase().includes(query) ||
-		(workspace.pr ? `#${workspace.pr.prNumber}`.includes(query) : false) ||
-		(workspace.pr?.title.toLowerCase().includes(query) ?? false)
-	);
 }
 
 function matchesProjectFilters(
@@ -135,15 +122,14 @@ function matchesProjectFilters(
 	return projectFilters.includes(workspace.projectId);
 }
 
+const UNKNOWN_CREATOR = "__unknown__";
+
 function matchesCreatorFilters(
 	workspace: AccessibleV2Workspace,
 	creatorFilters: string[],
 ): boolean {
 	if (creatorFilters.length === 0) return true;
-	return (
-		workspace.createdByUserId != null &&
-		creatorFilters.includes(workspace.createdByUserId)
-	);
+	return creatorFilters.includes(workspace.createdByUserId ?? UNKNOWN_CREATOR);
 }
 
 // useQueries returns a fresh array each render; key the map on a content
@@ -171,7 +157,7 @@ export function useAccessibleWorkspaces(
 	const searchQuery = options.searchQuery ?? "";
 	const projectFilters = options.projectFilters ?? [];
 	const creatorFilters = options.creatorFilters ?? [];
-	const includeArchived = options.includeArchived ?? false;
+	const archivedOnly = options.archivedOnly ?? false;
 	const { data: session } = authClient.useSession();
 	const collections = useCollections();
 	const { machineId, activeHostUrl } = useLocalHostService();
@@ -196,53 +182,52 @@ export function useAccessibleWorkspaces(
 		(whereFilter === undefined ||
 			whereFilter === WHERE_FILTER_ANYWHERE ||
 			whereFilter === WHERE_FILTER_CLOUD);
+	const otherDevices = whereFilter === WHERE_FILTER_OTHER_DEVICES;
 	const includesHosts = whereFilter !== WHERE_FILTER_CLOUD;
 
 	// With a specific device filter (the page), rows come from a single
 	// `workspace.list` against that host — no fan-out, so ten idle hosts can't
 	// slow down or silently thin out the list. "Anywhere" is the user opting
 	// into that fan-out: the scoped source runs unscoped (undefined), sharing
-	// query keys with the provider so nothing fetches twice, and archived
-	// tombstones still ride along. Without a filter (palette, dev seeding),
+	// query keys with the provider so nothing fetches twice. Without a filter (palette, dev seeding),
 	// rows come from the provider's already-running fan-out; "Cloud" needs no
 	// host at all. Both hooks always run per the rules of hooks; the unused
 	// one is passed null / left unread and does no work of its own.
 	const scopedHostId =
 		whereFilter === undefined || whereFilter === WHERE_FILTER_CLOUD
 			? null
-			: whereFilter === WHERE_FILTER_ANYWHERE
+			: whereFilter === WHERE_FILTER_ANYWHERE || otherDevices
 				? undefined
 				: whereFilter === WHERE_FILTER_THIS_DEVICE
 					? machineId
 					: whereFilter;
-	const scopedSource = useHostWorkspacesSource(scopedHostId, {
-		includeArchived,
-	});
+	const scopedSource = useHostWorkspacesSource(scopedHostId);
 	const fanoutSource = useHostWorkspaces();
 	const hostSource = whereFilter === undefined ? fanoutSource : scopedSource;
 	const { cache: hostWorkspacesCache } = hostSource;
 	// A cloud workspace's rows come from the cloud list, never from its
 	// sandbox's host rows: the open workspace's sandbox is a host too.
-	const usesFanout = hostSource === fanoutSource;
 	const hostWorkspaces = useMemo(() => {
 		if (!includesHosts) return [];
-		const rows =
-			usesFanout && includeArchived
-				? [...hostSource.workspaces, ...hostSource.archivedWorkspaces]
-				: hostSource.workspaces;
+		const rows = archivedOnly
+			? hostSource.archivedWorkspaces
+			: hostSource.workspaces;
 		return rows.filter(
-			(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
+			(workspace) =>
+				(!otherDevices || workspace.hostId !== machineId) &&
+				!hostWorkspacesCache.isSandboxHost(workspace.hostId),
 		);
 	}, [
 		includesHosts,
-		usesFanout,
-		includeArchived,
+		otherDevices,
+		machineId,
+		archivedOnly,
 		hostSource.workspaces,
 		hostSource.archivedWorkspaces,
 		hostWorkspacesCache,
 	]);
 
-	const { hosts: hostRows } = useKnownHosts();
+	const { hosts: hostRows, settled: hostsSettled } = useKnownHosts();
 
 	const { data: hostMemberRows = [] } = cloudTrpc.host.listMembers.useQuery(
 		undefined,
@@ -410,13 +395,13 @@ export function useAccessibleWorkspaces(
 
 	const pullRequestQueries = useQueries({
 		queries: pullRequestQueryTargets.map((target) => ({
-			// Host identity only — see getDashboardSidebarPullRequestQueryKey:
-			// URL or membership in the key cold-starts the cache on every
-			// port change / workspace add/remove.
+			// Live and archived queries cover disjoint sets on the same host.
+			// A URL or ID list in the key would drop the cache on every port or membership change.
 			queryKey: [
 				...V2_WORKSPACES_PULL_REQUEST_QUERY_KEY_PREFIX,
 				target.organizationId,
 				target.machineId,
+				archivedOnly,
 			] as const,
 			refetchInterval: 10_000,
 			enabled: target.hostUrl !== null,
@@ -641,21 +626,19 @@ export function useAccessibleWorkspaces(
 	// boxes are a separate, opt-in fetch like host tombstones.
 	const { workspaces: activeCloudRows, isLoading: cloudLoading } =
 		useCloudWorkspaces();
-	const { data: archivedCloudRows = [] } =
-		cloudTrpc.cloudWorkspace.list.useQuery(
-			{ organizationId: activeOrganizationId ?? "", archived: true },
-			{ enabled: includesCloud && includeArchived },
-		);
-	const cloudRows = useMemo(
-		() =>
-			includesCloud
-				? [
-						...(activeCloudRows ?? []),
-						...(includeArchived ? archivedCloudRows : []),
-					]
-				: [],
-		[includesCloud, activeCloudRows, includeArchived, archivedCloudRows],
+	const {
+		data: archivedCloudRows = [],
+		isLoading: archivedCloudLoading,
+		error: archivedCloudError,
+		refetch: refetchArchivedCloud,
+	} = cloudTrpc.cloudWorkspace.list.useQuery(
+		{ organizationId: activeOrganizationId ?? "", archived: true },
+		{ enabled: includesCloud && archivedOnly },
 	);
+	const cloudRows = useMemo(() => {
+		if (!includesCloud) return [];
+		return archivedOnly ? archivedCloudRows : (activeCloudRows ?? []);
+	}, [includesCloud, activeCloudRows, archivedOnly, archivedCloudRows]);
 	const { primaryRepositoryById: cloudRepoFullNameById } =
 		useCloudWorkspaceRepositories({
 			organizationId: activeOrganizationId,
@@ -664,11 +647,14 @@ export function useAccessibleWorkspaces(
 	// The sidebar holds the same query, so a `cached` caller adds no fetch.
 	const { byWorkspace: cloudPullRequestsById } = useCloudPullRequests({
 		active:
-			liveState !== null && includesCloud && (activeCloudRows?.length ?? 0) > 0,
+			!archivedOnly &&
+			liveState !== null &&
+			includesCloud &&
+			(activeCloudRows?.length ?? 0) > 0,
 		archived:
 			whereFilter !== undefined &&
 			includesCloud &&
-			includeArchived &&
+			archivedOnly &&
 			archivedCloudRows.length > 0,
 	});
 	const cloudSidebarEntries = useCloudSidebarStore((state) =>
@@ -729,7 +715,15 @@ export function useAccessibleWorkspaces(
 	}, [hostEnriched, cloudEnriched]);
 
 	const isReady =
-		(!includesHosts || hostSource.isReady) && (!includesCloud || !cloudLoading);
+		(!includesHosts ||
+			hostSource.isReady ||
+			isMissingWorkspaceHost({
+				scopedHostId,
+				machineId,
+				hosts: hostRows,
+				settled: hostsSettled,
+			})) &&
+		(!includesCloud || !(archivedOnly ? archivedCloudLoading : cloudLoading));
 
 	const searchFiltered = useMemo(
 		() =>
@@ -814,15 +808,16 @@ export function useAccessibleWorkspaces(
 			});
 		}
 		for (const workspace of searchFiltered) {
-			if (workspace.createdByUserId === null) continue;
-			const existing = byCreator.get(workspace.createdByUserId);
+			if (!archivedOnly && workspace.createdByUserId === null) continue;
+			const userId = workspace.createdByUserId ?? UNKNOWN_CREATOR;
+			const existing = byCreator.get(userId);
 			if (existing) {
 				existing.count += 1;
 				continue;
 			}
-			byCreator.set(workspace.createdByUserId, {
-				userId: workspace.createdByUserId,
-				name: workspace.createdByName ?? "Unknown",
+			byCreator.set(userId, {
+				userId,
+				name: workspace.createdByName ?? t({ message: "Unknown person" }),
 				image: workspace.createdByImage,
 				isCurrentUser: workspace.isCreatedByCurrentUser,
 				count: 1,
@@ -832,7 +827,7 @@ export function useAccessibleWorkspaces(
 			if (a.isCurrentUser !== b.isCurrentUser) return a.isCurrentUser ? -1 : 1;
 			return a.name.localeCompare(b.name);
 		});
-	}, [creatorRows, currentUserId, searchFiltered]);
+	}, [archivedOnly, creatorRows, currentUserId, searchFiltered, t]);
 
 	const hostsById = useMemo(() => {
 		const map = new Map<
@@ -879,5 +874,11 @@ export function useAccessibleWorkspaces(
 		hostsById,
 		projectsById,
 		cloudEnabled,
+		// An account without cloud access is refused with FORBIDDEN: it has no
+		// cloud archives to fail to load.
+		archivedCloudFailed:
+			archivedCloudError != null &&
+			archivedCloudError.data?.code !== "FORBIDDEN",
+		retryArchivedCloud: () => void refetchArchivedCloud(),
 	};
 }

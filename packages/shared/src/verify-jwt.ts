@@ -2,6 +2,7 @@ import {
 	createRemoteJWKSet,
 	decodeJwt,
 	decodeProtectedHeader,
+	errors,
 	type JWTPayload,
 	jwtVerify,
 } from "jose";
@@ -58,6 +59,7 @@ export async function verifyUserBearer(
 	token: string,
 	authUrl: string,
 	audience: string[],
+	options?: { throwOnKeyOutage: boolean },
 ): Promise<(JWTPayload & { sub: string }) | null> {
 	try {
 		const { payload } = await jwtVerify(token, getJWKS(authUrl), {
@@ -77,6 +79,15 @@ export async function verifyUserBearer(
 				code: code ?? null,
 				...unverifiedOrigin(token),
 			});
+		}
+		if (
+			options?.throwOnKeyOutage &&
+			(!(error instanceof errors.JOSEError) ||
+				code === errors.JOSEError.code ||
+				error instanceof errors.JWKSTimeout ||
+				error instanceof errors.JWKSInvalid)
+		) {
+			throw new WorkerAccessUnavailable();
 		}
 		return null;
 	}
@@ -99,14 +110,44 @@ function unverifiedOrigin(token: string): {
 	return { kid, iss };
 }
 
+// Hono calls getResponse on HTTP errors. Reject the upgrade before the
+// handshake: the desktop stops retrying a token on a 4401 close.
+export class WorkerAccessUnavailable extends Error {
+	getResponse() {
+		return new Response(null, {
+			status: 503,
+			headers: { "Cache-Control": "no-store" },
+		});
+	}
+}
+
+export async function workerAccessAllowed(
+	authUrl: string,
+	scheme: "Bearer" | "Sandbox" | "Realtime",
+	token: string,
+) {
+	const access = await fetch(new URL("/api/auth/validate-bearer", authUrl), {
+		method: "POST",
+		headers: { Authorization: `${scheme} ${token}` },
+		redirect: "manual",
+		signal: AbortSignal.timeout(5000),
+	}).catch(() => null);
+	if (access?.status === 204) return true;
+	if (access?.status === 401 || access?.status === 403) return false;
+	throw new WorkerAccessUnavailable();
+}
+
 /** The claims a Worker acts on, from a user JWT addressed to the API itself. */
 export async function verifyJWT(
 	token: string,
 	authUrl: string,
 ): Promise<AuthContext | null> {
-	const payload = await verifyUserBearer(token, authUrl, [authUrl]);
+	const payload = await verifyUserBearer(token, authUrl, [authUrl], {
+		throwOnKeyOutage: true,
+	});
 	const organizationIds = payload?.organizationIds as string[] | undefined;
 	if (!payload || !organizationIds) return null;
+	if (!(await workerAccessAllowed(authUrl, "Bearer", token))) return null;
 	const teamIds = Array.isArray(payload.teamIds)
 		? payload.teamIds.filter((id): id is string => typeof id === "string")
 		: [];

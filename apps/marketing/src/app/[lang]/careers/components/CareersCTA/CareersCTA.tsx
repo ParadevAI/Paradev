@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import Link from "next/link";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 
 const buttonClassName =
 	"px-4 py-3 font-mono text-xs tracking-wider uppercase transition-colors";
@@ -15,12 +15,12 @@ export function CareersCTA() {
 				<Trans>See the open roles, or try Paradev first.</Trans>
 			</p>
 			<div className="flex flex-wrap justify-center gap-3">
-				<Link
+				<LocaleLink
 					href="#open-roles"
 					className={`${buttonClassName} bg-foreground text-background hover:bg-brand hover:text-white`}
 				>
 					<Trans>See open roles ↑</Trans>
-				</Link>
+				</LocaleLink>
 				<DownloadLink
 					source="careers"
 					className={`${buttonClassName} border border-border text-foreground hover:bg-muted`}

@@ -28,6 +28,7 @@ import {
 	type MemberContext,
 } from "../../lib/cloud-guards";
 import { controlTags } from "../../lib/control-log";
+import { nudge } from "../../lib/realtime";
 import {
 	deleteOwnDrive,
 	environmentRepositoryRows,
@@ -1049,6 +1050,7 @@ export const environmentRouter = {
 				});
 			}
 			if (config !== undefined && config !== current.config) {
+				nudge(row.organizationId, "environments");
 				await queueRulesReapply({ environmentId: row.id });
 			}
 			return row;

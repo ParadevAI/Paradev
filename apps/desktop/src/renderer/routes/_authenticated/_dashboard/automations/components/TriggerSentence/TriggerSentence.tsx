@@ -80,9 +80,9 @@ export function TriggerSentence({
 		(accounts ?? []).length > 1 || (Boolean(trigger.connectionId) && !pinned);
 
 	const accountChip =
-		!requiresConnection && accountChoice ? (
+		!requiresConnection && accounts && accountChoice ? (
 			<AccountChip
-				accounts={accounts ?? []}
+				accounts={accounts}
 				value={trigger.connectionId}
 				onChange={(connectionId) => onChange({ ...trigger, connectionId })}
 				onManage={

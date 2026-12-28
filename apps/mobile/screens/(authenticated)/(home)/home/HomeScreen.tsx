@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useFeatureFlag } from "posthog-react-native";
+import { useFeatureFlagEnabled } from "posthog-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -21,7 +21,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { useCloudWorkspaceItems } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -102,7 +101,10 @@ export function HomeScreen() {
 	const router = useRouter();
 	const voice = useVoiceSession();
 	const voiceActive = useVoiceActive();
-	const voiceEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.MOBILE_VOICE_MODE));
+	const voiceEnabled = useFeatureFlagEnabled(
+		FEATURE_FLAGS.MOBILE_VOICE_MODE,
+		false,
+	);
 	const sort = useWorkspacesFilterStore((store) => store.sort);
 	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
 	const [refreshing, setRefreshing] = useState(false);
@@ -152,8 +154,9 @@ export function HomeScreen() {
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
 	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
-	const liveActivityEnabled = Boolean(
-		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
+	const liveActivityEnabled = useFeatureFlagEnabled(
+		FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY,
+		false,
 	);
 	const {
 		workspaces,
@@ -162,6 +165,7 @@ export function HomeScreen() {
 		cache,
 	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
 	const {
+		rows: activeCloud,
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
@@ -170,7 +174,6 @@ export function HomeScreen() {
 	const showArchived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud, isReady: archivedReady } =
 		useArchivedCloudWorkspaces({ enabled: showArchived });
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -285,6 +288,7 @@ export function HomeScreen() {
 			noProject: t({ message: "No project" }),
 			pinned: t({ message: "Pinned" }),
 			empty: t({ message: "No workspaces yet" }),
+			failed: t({ message: "Could not reach the workspace host" }),
 		}),
 		[t],
 	);
@@ -376,9 +380,10 @@ export function HomeScreen() {
 	});
 
 	const refreshHostData = useCallback(() => {
-		void queryClient.invalidateQueries({
-			queryKey: ["host-service", "workspaces", "list"],
-		});
+		void queryClient.invalidateQueries(
+			{ queryKey: ["host-service", "workspaces", "list"] },
+			{ cancelRefetch: false },
+		);
 		void queryClient.invalidateQueries({
 			queryKey: ["host-terminals", "list"],
 		});
@@ -663,9 +668,7 @@ export function HomeScreen() {
 														message: "No cloud workspaces yet",
 													})
 												: selectedHostEmptyState === "failed"
-													? t({
-															message: "Could not reach the workspace host",
-														})
+													? labels.failed
 													: t({
 															message: "No projects on this host yet",
 														})}

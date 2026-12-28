@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import Image from "next/image";
 import { useState } from "react";
 import { PRBadge } from "@/app/[lang]/changelog/components/PRBadge";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	CATEGORIES,
 	CATEGORY_LABELS,
@@ -88,12 +89,12 @@ function ShippedHighlightCard({ item }: { item: ShippedItem }) {
 
 	if (item.href) {
 		return (
-			<a
+			<LocaleLink
 				href={item.href}
 				className="group flex flex-col border border-border hover:border-foreground/20 transition-colors"
 			>
 				{body}
-			</a>
+			</LocaleLink>
 		);
 	}
 	return (
@@ -124,12 +125,12 @@ function ShippedCard({ item }: { item: ShippedItem }) {
 
 	if (item.href) {
 		return (
-			<a
+			<LocaleLink
 				href={item.href}
 				className="group flex items-start gap-3 border border-border p-4 hover:border-foreground/20 transition-colors"
 			>
 				{body}
-			</a>
+			</LocaleLink>
 		);
 	}
 	return (
@@ -246,12 +247,12 @@ export function RoadmapBoard() {
 								{shippedItems.length}
 							</span>
 						</h2>
-						<a
+						<LocaleLink
 							href="/changelog"
 							className="text-xs text-muted-foreground hover:text-foreground transition-colors"
 						>
 							<Trans>Full changelog →</Trans>
-						</a>
+						</LocaleLink>
 					</div>
 					{shippedHighlights.length > 0 && (
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px mb-px">

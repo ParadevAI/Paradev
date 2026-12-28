@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
 import {
 	BOOT_PHASE_FAMILIES,
@@ -19,6 +19,7 @@ import {
 } from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
+import { AGENT_TOOLS } from "./agent-tools";
 
 const boot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-boot"),
@@ -505,7 +506,15 @@ link_agents`,
 
 	test("memguard ranks the box above sessions above everything else, and never pid 1", () => {
 		expect(memguard).toMatch(/host_pid.*\n\s*want=-900/);
-		expect(memguard).toMatch(/claude.*codex.*\n\s*want=-300/);
+		const sessionBranch = /elif \[\[(.*?)\]\]; then\n\s*want=-300/.exec(
+			memguard,
+		)?.[1];
+		expect(sessionBranch).toBeDefined();
+		for (const tool of AGENT_TOOLS) {
+			for (const comm of new Set([tool.name, basename(tool.bin)])) {
+				expect(sessionBranch).toContain(`"$comm" == ${comm}`);
+			}
+		}
 		expect(memguard).toMatch(
 			/Xvnc.*xfce4-session.*xfwm4.*websockify.*\n\s*want=-300/,
 		);
@@ -568,6 +577,49 @@ link_agents`,
 		const ready = boot.indexOf('/checkout.ready" && start_hook');
 		expect(ready).toBeGreaterThan(rest);
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
+	});
+
+	test("the start hook stamps a failed start only when host-service has not stamped the exit", () => {
+		const start = boot.indexOf("start_hook() {");
+		const block = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const runDir = mkdtempSync(join(tmpdir(), "start-hook-stamp-"));
+		writeFileSync(join(runDir, "host-service.ready"), "");
+		const stamps = (outcome: object | null) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "$*"; }
+curl() {
+	case "$*" in
+		*sandbox.status*) echo '"environmentPushed":true' ;;
+		*) [ -n "$ANSWER" ] && echo "$ANSWER" ;;
+	esac
+}
+${block}start_hook`,
+				],
+				{
+					encoding: "utf8",
+					env: {
+						PATH: process.env.PATH,
+						SUPERSET_RUN_DIR: runDir,
+						SUPERSET_HOST_SERVICE_PORT: "1",
+						HOST_SERVICE_SECRET: "secret",
+						ANSWER: outcome
+							? JSON.stringify({ result: { data: { json: outcome } } })
+							: "",
+					},
+				},
+			).stdout.trim();
+		expect(stamps({ started: true, pid: 42 })).toBe("hook.started pid=42");
+		expect(
+			stamps({ started: false, reason: "failed", exitCode: 127, log: "a|b" }),
+		).toBe("");
+		expect(stamps({ started: false, reason: "failed", log: "no pty" })).toBe(
+			"hook.start.failed",
+		);
+		expect(stamps(null)).toBe("hook.start.failed no answer from host-service");
 	});
 
 	describe("on an overlay root", () => {

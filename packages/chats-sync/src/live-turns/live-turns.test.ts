@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
 import type { RealtimeEvent } from "../api-types/api-types.ts";
 import {
+	chatFailures,
 	chatTurns,
 	EMPTY_LIVE,
 	type LiveAction,
@@ -74,6 +75,93 @@ const play = (actions: LiveAction[], from: LiveTurns = EMPTY_LIVE) =>
 	actions.reduce(liveTurnsReducer, from);
 
 describe("live turns", () => {
+	test("a bootstrap's running turns show live, so a reloaded app follows them", () => {
+		const loaded = play([
+			{
+				type: "bootstrapped",
+				devs: [{ id: "jun", status: "running" }],
+				runningTurns: [{ turnId: "t1", devId: "jun", groupId: "g1" }],
+				requestedAt: 100,
+			},
+		]);
+		expect(loaded.active).toMatchObject([
+			{ devId: "jun", groupId: "g1", turnId: "t1", phase: "running" },
+		]);
+	});
+
+	test("a turn heard starting after the bootstrap was asked for is kept over the bootstrap's older one", () => {
+		const heard = play([
+			event(
+				{
+					type: "turn.started",
+					devId: "jun",
+					groupId: "g1",
+					turnId: "t-new",
+				},
+				200,
+			),
+		]);
+		const loaded = liveTurnsReducer(heard, {
+			type: "bootstrapped",
+			devs: [{ id: "jun", status: "running" }],
+			runningTurns: [{ turnId: "t-old", devId: "jun", groupId: "g1" }],
+			requestedAt: 100,
+		});
+		expect(loaded.active).toMatchObject([{ turnId: "t-new" }]);
+	});
+
+	test("a bootstrap ends a turn it does not list, though the Dev works in another chat; one heard since, or an older server's, stays", () => {
+		const state = play([
+			status("jun", "waking"),
+			started("jun", "t1"),
+			event(
+				{
+					type: "turn.started",
+					devId: "jun",
+					groupId: "g2",
+					turnId: "t2",
+				},
+				200,
+			),
+		]);
+		const loaded = (
+			requestedAt: number,
+			runningTurns?: { turnId: string; devId: string; groupId: string }[],
+		) =>
+			play(
+				[
+					{
+						type: "bootstrapped",
+						devs: [{ id: "jun", status: "running" }],
+						...(runningTurns ? { runningTurns } : {}),
+						requestedAt,
+					},
+				],
+				state,
+			).active.map((turn) => turn.turnId);
+		const other = [{ turnId: "t2", devId: "jun", groupId: "g2" }];
+		expect(loaded(300, other)).toEqual(["t2"]);
+		expect(loaded(150, [])).toEqual(["t2"]);
+		expect(loaded(300)).toEqual(["t1", "t2"]);
+	});
+
+	test("a turn that starts in a row that waited for it counts as heard when it started", () => {
+		const state = play([
+			status("jun", "waking"),
+			event(
+				{ type: "turn.started", devId: "jun", groupId: "g1", turnId: "t1" },
+				200,
+			),
+			{
+				type: "bootstrapped",
+				devs: [{ id: "jun", status: "running" }],
+				runningTurns: [],
+				requestedAt: 150,
+			},
+		]);
+		expect(state.active).toMatchObject([{ turnId: "t1" }]);
+	});
+
 	test("waking → running → streaming → ended: the turn moves to finished with its stream", () => {
 		const waking = play([status("jun", "waking")]);
 		expect(waking.active).toMatchObject([
@@ -167,7 +255,7 @@ describe("live turns", () => {
 		expect(play([posted("t2", true)], running).active).toHaveLength(1);
 		const done = play([posted("t1", true)], running);
 		expect(done.active).toEqual([]);
-		// `turn.ended` comes after it and finds nothing left to end.
+		// `turn.ended` comes after it and finds nothing left to end; a turn that did not fail leaves no line.
 		expect(play([ended("jun", "t1")], done)).toEqual(done);
 	});
 
@@ -179,6 +267,22 @@ describe("live turns", () => {
 		]);
 		expect(state.active).toHaveLength(1);
 		expect(state.active[0]!.stream.blocks).toEqual([]);
+	});
+
+	test("a function turn's stream from its session log replaces what it shows; a turn not running takes none", () => {
+		const stream = {
+			inTurn: true,
+			blocks: [{ kind: "text" as const, text: "Reading the issue" }],
+		};
+		const running = play([
+			started("jun", "t1"),
+			{ type: "stream", turnId: "t1", stream },
+			{ type: "stream", turnId: "t9", stream },
+		]);
+		expect(running.active).toMatchObject([{ turnId: "t1", stream }]);
+		expect(play([ended("jun", "t1")], running).finished).toMatchObject([
+			{ turnId: "t1", stream },
+		]);
 	});
 
 	test("idle or stopped ends a turn even when turn.ended was missed; a turn with nothing streamed isn't kept", () => {
@@ -369,5 +473,194 @@ describe("trigger turns", () => {
 		]);
 		expect(state.quiet).toEqual([]);
 		expect(state.active).toMatchObject([{ devId: "jun", phase: "waking" }]);
+	});
+});
+
+describe("turns that couldn't finish", () => {
+	const failed = (devId: string, turnId: string) =>
+		event({
+			type: "turn.ended",
+			devId,
+			groupId: "g1",
+			turnId,
+			error: "it took too long",
+		});
+	const message = (
+		author: { authorId?: string; authorDevId?: string },
+		turnId?: string,
+	): LiveAction =>
+		event({
+			type: "message.created",
+			message: {
+				id: crypto.randomUUID(),
+				groupId: "g1",
+				authorId: author.authorId ?? null,
+				authorDevId: author.authorDevId ?? null,
+				text: "…",
+				taskId: null,
+				turnId: turnId ?? null,
+			},
+			task: null,
+		} as RealtimeEvent);
+
+	test("a turn that failed says so in its chat; one that ended well or still runs says nothing", () => {
+		const running = play([started("jun", "t1"), started("wren", "t2")]);
+		expect(chatFailures(running, "g1")).toEqual([]);
+		const over = play([ended("jun", "t1"), failed("wren", "t2")], running);
+		expect(chatFailures(over, "g1")).toEqual([
+			{
+				devId: "wren",
+				groupId: "g1",
+				turnId: "t2",
+				error: "it took too long",
+			},
+		]);
+		expect(chatFailures(over, "g2")).toEqual([]);
+	});
+
+	test("the Dev's own reply and an unrelated note keep it; a person writing, or the Dev starting again, clears it", () => {
+		const over = play([
+			started("jun", "t1"),
+			message({ authorDevId: "jun" }, "t1"),
+			failed("jun", "t1"),
+			message({}),
+		]);
+		expect(chatFailures(over, "g1")).toMatchObject([{ turnId: "t1" }]);
+		expect(
+			chatFailures(play([message({ authorId: "u1" })], over), "g1"),
+		).toEqual([]);
+		expect(chatFailures(play([status("jun", "waking")], over), "g1")).toEqual(
+			[],
+		);
+		expect(chatFailures(play([started("jun", "t3")], over), "g1")).toEqual([]);
+	});
+
+	test("the note that says why a turn failed takes the place of its line; another note leaves it", () => {
+		const note = (text: string): LiveAction => {
+			const created = message({});
+			if (created.type !== "event" || created.event.type !== "message.created")
+				throw new Error("not a message");
+			return event({
+				...created.event,
+				message: { ...created.event.message, text },
+			});
+		};
+		const over = play([started("jun", "t1"), failed("jun", "t1")]);
+		expect(
+			chatFailures(play([note("Wren says: hello")], over), "g1"),
+		).toHaveLength(1);
+		expect(
+			chatFailures(
+				play([note("Juniper couldn't reply: it took too long")], over),
+				"g1",
+			),
+		).toEqual([]);
+	});
+
+	test("a turn whose failure the chat already shows, in a note or on its event, says nothing more", () => {
+		const state = play([
+			started("jun", "t1"),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t1",
+				error: "it took too long",
+				reason: "failed",
+				noted: true,
+			}),
+		]);
+		expect(chatTurns(state, "g1", DEVS)).toEqual([]);
+		expect(chatFailures(state, "g1")).toEqual([]);
+	});
+
+	test("a turn that was stopped, replaced by a newer message or ended by a deleted message says nothing, even with an error", () => {
+		for (const reason of ["cancelled", "replaced", "deleted"] as const) {
+			const state = play([
+				started("jun", "t1"),
+				event({
+					type: "turn.ended",
+					devId: "jun",
+					groupId: "g1",
+					turnId: "t1",
+					error: "aborted",
+					reason,
+				}),
+			]);
+			expect(chatTurns(state, "g1", DEVS)).toEqual(
+				reason === "replaced"
+					? [expect.objectContaining({ turnId: null })]
+					: [],
+			);
+			expect(chatFailures(state, "g1")).toEqual([]);
+		}
+	});
+
+	test("a replaced turn's Dev stays working until its newer turn starts, with that turn's stream", () => {
+		const replaced = event({
+			type: "turn.ended",
+			devId: "jun",
+			groupId: "g1",
+			turnId: "t1",
+			reason: "replaced",
+		});
+		const waiting = play([started("jun", "t1"), say("t1", "first"), replaced]);
+		expect(chatTurns(waiting, "g1", DEVS)).toMatchObject([
+			{ turnId: null, phase: "running", stream: { blocks: [] } },
+		]);
+		const newer = play([started("jun", "t1"), replaced, started("jun", "t2")]);
+		expect(chatTurns(newer, "g1", DEVS)).toMatchObject([{ turnId: "t2" }]);
+		const nothingNewer = play([
+			started("jun", "t1"),
+			replaced,
+			status("jun", "idle"),
+		]);
+		expect(chatTurns(nothingNewer, "g1", DEVS)).toEqual([]);
+	});
+
+	test("the end of a replaced turn heard after the newer turn started leaves the newer one working", () => {
+		const state = play([
+			started("jun", "t1"),
+			started("jun", "t2"),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t1",
+				reason: "replaced",
+			}),
+		]);
+		expect(chatTurns(state, "g1", DEVS)).toMatchObject([{ turnId: "t2" }]);
+		expect(chatFailures(state, "g1")).toEqual([]);
+	});
+
+	test("a `dev ask` turn and a trigger turn say nothing in the chat", () => {
+		const state = play([
+			started("pip", "t2", "t1"),
+			event({
+				type: "turn.ended",
+				devId: "pip",
+				groupId: "g1",
+				turnId: "t2",
+				parentTurnId: "t1",
+				error: "it took too long",
+			}),
+			event({
+				type: "turn.started",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t3",
+				triggerId: "tr1",
+			}),
+			event({
+				type: "turn.ended",
+				devId: "jun",
+				groupId: "g1",
+				turnId: "t3",
+				triggerId: "tr1",
+				error: "it took too long",
+			}),
+		]);
+		expect(chatFailures(state, "g1")).toEqual([]);
 	});
 });

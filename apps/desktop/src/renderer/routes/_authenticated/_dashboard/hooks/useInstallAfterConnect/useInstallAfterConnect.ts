@@ -17,9 +17,10 @@ export function useInstallAfterConnect() {
 	const inFlight = useRef(new Set<string>());
 
 	return useCallback(
-		async (pluginName: string): Promise<boolean> => {
-			if (inFlight.current.has(pluginName)) return false;
-			inFlight.current.add(pluginName);
+		async (pluginName: string, marketplace?: string): Promise<boolean> => {
+			const key = marketplace ? `${pluginName}@${marketplace}` : pluginName;
+			if (inFlight.current.has(key)) return false;
+			inFlight.current.add(key);
 			try {
 				// Not the query cache: an invalidate from another useConnector on the
 				// page can cancel a cached fetch before install runs.
@@ -36,7 +37,11 @@ export function useInstallAfterConnect() {
 						});
 						return null;
 					});
-				const row = rows?.find((entry) => entry.name === pluginName);
+				const row = rows?.find(
+					(entry) =>
+						entry.name === pluginName &&
+						(!marketplace || entry.marketplace === marketplace),
+				);
 				if (!row?.connector || row.connections.length === 0) return false;
 				if (row.installed && row.enabled) return true;
 				await install(pluginName, row.marketplace, {
@@ -44,7 +49,7 @@ export function useInstallAfterConnect() {
 				});
 				return true;
 			} finally {
-				inFlight.current.delete(pluginName);
+				inFlight.current.delete(key);
 			}
 		},
 		[install, utils, t],

@@ -5,6 +5,7 @@ export {
 	PROJECT_LOCAL_CONFIG_FILE,
 } from "./constants";
 export {
+	environmentMcpAllowlist,
 	type McpPlugin,
 	mcpAllowlist,
 	mcpAllows,

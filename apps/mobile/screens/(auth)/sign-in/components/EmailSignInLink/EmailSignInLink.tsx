@@ -3,14 +3,14 @@ import { prompt } from "@superset/alert-prompt";
 import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { signIn } from "@/lib/auth/client";
-import { errorCopy } from "@/lib/errors";
+import { SignInError } from "../../utils/signInSocial";
 
 /** Quiet credential sign-in for accounts with a password set (App Store
  * review demo account; sign-up stays disabled in production). */
 export function EmailSignInLink({
 	onError,
 }: {
-	onError: (message: string) => void;
+	onError: (error: unknown) => void;
 }) {
 	const { t } = useLingui();
 	const [isLoading, setIsLoading] = useState(false);
@@ -41,10 +41,9 @@ export function EmailSignInLink({
 		setIsLoading(true);
 		try {
 			const res = await signIn.email({ email, password });
-			if (res.error) throw new Error(res.error.message);
+			if (res.error) throw new SignInError(res.error);
 		} catch (err) {
-			console.error("[sign-in] Email error:", err);
-			onError(errorCopy(err));
+			onError(err);
 		} finally {
 			setIsLoading(false);
 		}

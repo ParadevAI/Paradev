@@ -12,8 +12,8 @@ If `paradev` is not found, run the same command as `superset`, or update the CLI
 The Paradev MCP tools do not drive browser panes. The `paradev browser` and `panes` steps and Browser Use are local-only: they need the paradev CLI on this machine. A plain HTTP read through your fetch tool, as "Choose a surface" says, needs neither.
 
 Drive web pages through the browser panes inside a Paradev workspace with the
-`paradev browser` commands. Every operation runs in the pane the user can see,
-against the pane's real, logged-in session. A raw Chrome DevTools Protocol (CDP)
+`paradev browser` commands. Each pane uses the user's real, logged-in
+session, even when its workspace is in the background. A raw Chrome DevTools Protocol (CDP)
 endpoint covers anything the high-level verbs don't.
 
 ## Choose a surface
@@ -45,7 +45,7 @@ the pane verbs already cover those.
 1. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["browser"]) | .commands[].path[1]' || paradev browser --help`
    and require `list`, `open`, `navigate`, `screenshot`, `eval`, `console`, and
    `cdp`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and
-   a machine without `jq`. If the verbs are absent, run `superset update`
+   a machine without `jq`. If the verbs are absent, use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install)
    and recheck. The app-bundled CLI (`~/.paradev/bin/superset`) updates only
    with the desktop app, so if it lacks `browser`, updating the app is the fix;
    check `type -a paradev superset` for another install before giving up.
@@ -71,11 +71,19 @@ paradev browser open --workspace <id> --url https://example.com --target new-tab
 paradev browser open --workspace <id> --url http://localhost:3000 --json
 ```
 
-`--target new-tab` opens a fresh tab and focuses it; the default `current-tab`
-can replace the active browser pane, which may be the page the user is on, so
-use `new-tab` unless the task is about that page. Opening needs the workspace visible in the
-desktop app (the renderer creates the pane), so if it times out, ask the user to
-open the workspace.
+For background work, use `paradev browser open --target new-tab` and drive the
+returned `paneId` without calling `panes focus`. Keep the user's workspace
+selected.
+
+On older macOS desktop builds, a hidden page can load and respond to
+`browser eval` but produce an empty screenshot. If capture fails, check
+`[innerWidth, innerHeight]` with `browser eval` in that pane. If both are zero,
+report the limitation and suggest updating the desktop app. Only with the
+user's permission, bring the existing tab into view and retry the capture.
+
+Use `browser open --show` only when the user wants to switch to the browser's
+workspace. With `--show`, prefer `--target new-tab` to preserve the current
+page.
 
 To show the user a page in the right sidebar beside their work, and when
 `paradev panes --help` succeeds (older CLIs lack `panes`), run

@@ -39,7 +39,8 @@ function createStoryCollections(): CollectionsContextType {
 						createCollection(
 							localOnlyCollectionOptions({
 								id: `story-${property}`,
-								getKey: (row: { id: string }) => row.id,
+								getKey: (row: { id: string; workspaceId: string }) =>
+									property === "workspaceLocalState" ? row.workspaceId : row.id,
 							}),
 						),
 					);

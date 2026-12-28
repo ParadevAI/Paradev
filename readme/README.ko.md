@@ -217,7 +217,6 @@ Paradev는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 �
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | 완전 지원 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | 완전 지원 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | 완전 지원 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 완전 지원 |
 | 그 밖의 모든 CLI 에이전트 | 별도 설정 없이 작동 |
 
 터미널에서 돌아간다면, Paradev에서도 돌아갑니다
@@ -270,7 +269,7 @@ Paradev의 이전 이름은 Superset이었고, 그래서 CLI 명령어가 여전
 <summary>Paradev는 어떤 코딩 에이전트를 지원하나요? 제 구독을 그대로 쓸 수 있나요?</summary>
 <br />
 
-Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, Paradev는 모델 호출을 프록시하지 않습니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
+Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, 요금은 제공자가 직접 청구합니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
 
 </details>
 

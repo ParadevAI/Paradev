@@ -187,6 +187,8 @@ export type PromptInputProps = {
 	status?: "ready" | "streaming" | "background";
 	// Enables the mic button; the app owns speech-to-text.
 	dictation?: PromptInputDictation;
+	/** Enables Send while recording. A changed destination leaves the transcript in the draft. */
+	dictationSendTarget?: string;
 	toolbar?: ReactNode;
 	toolbarEnd?: ReactNode;
 	draft?: ComposerDraft;

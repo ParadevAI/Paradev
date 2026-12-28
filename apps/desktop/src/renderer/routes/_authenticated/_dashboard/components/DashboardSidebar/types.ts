@@ -1,3 +1,4 @@
+import type { HostIconName } from "@superset/shared/host-appearance";
 import type { CloudSandboxState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
@@ -44,6 +45,11 @@ export interface DashboardSidebarWorkspace {
 	hostType: DashboardSidebarWorkspaceHostType;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: {
+		hostName: string;
+		icon: HostIconName | null;
+		color: string | null;
+	};
 	accentColor: string | null;
 	name: string;
 	branch: string;
@@ -157,6 +163,7 @@ export interface DashboardSidebarGithubStatus {
 	until: number;
 	/** What the failing call reported. Absent from hosts older than the field. */
 	detail?: string;
+	unreachableAttempts?: number;
 }
 
 export interface DashboardSidebarGithubHold

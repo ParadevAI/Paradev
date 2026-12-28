@@ -2,6 +2,17 @@ import { describe, expect, test } from "bun:test";
 import { signInSocial } from "./signInSocial";
 
 describe("signInSocial", () => {
+	test("preserves the suspension code independently of the message", async () => {
+		const social = async () => ({
+			error: { code: "ACCOUNT_SUSPENDED", statusText: "Forbidden" },
+		});
+		await expect(
+			signInSocial(social, { provider: "apple" }),
+		).rejects.toMatchObject({
+			code: "ACCOUNT_SUSPENDED",
+		});
+	});
+
 	test("throws the server's message when sign-in fails", async () => {
 		const social = async () => ({
 			error: { message: "Account is suspended", statusText: "Forbidden" },

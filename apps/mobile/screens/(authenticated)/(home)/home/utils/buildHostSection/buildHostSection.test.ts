@@ -86,6 +86,9 @@ describe("buildHostSection", () => {
 		);
 		expect(items.map(describeItem)).toEqual(["project:demo", "ws:b"]);
 		expect(items[0]).toMatchObject({ count: 1 });
+		expect(items[1]).toMatchObject({
+			groups: { workspaces: [{ id: "a" }, { id: "b" }] },
+		});
 	});
 
 	test("joins the bars of adjacent coloured groups and frees the ends next to anything else", () => {

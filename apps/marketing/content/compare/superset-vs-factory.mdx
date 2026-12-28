@@ -31,14 +31,14 @@ Paradev and Factory both run many coding agents at once, in Git worktrees, with 
 | **Isolation** | Git worktrees for local branch-based workspaces | Git worktrees on your machine or on a Droid Computer |
 | **Remote** | Remote Access: add a macOS or Linux machine as a host; Bring Your Own Cloud on your own Linux server; cloud workspaces | Droid Computers: managed cloud VMs or your own machine through Factory's relay |
 | **Automation** | Scheduled automations, event triggers (GitHub, Slack, Linear, more), CLI, TypeScript SDK, MCP server, Slack bot | Automations from schedules, Slack, or GitHub; `droid exec`, SDKs, GitHub Action |
-| **Platforms** | macOS; experimental Linux AppImage; Windows unavailable; iPhone and iPad app | macOS and Windows desktop; CLI on macOS, Linux, Windows; web |
+| **Platforms** | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android app | macOS and Windows desktop; CLI on macOS, Linux, Windows; web |
 | **Pricing** | Free tier; Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}} per user per month | Pro $20, Plus $100, Max $200 per month; Teams and Business; Enterprise with on-prem |
 
 ---
 
 ## What Is Paradev?
 
-Paradev is a local-first desktop workspace for AI coding agents. It launches Claude Code, Codex, Factory's Droid, Cursor Agent, OpenCode, Gemini CLI, GitHub Copilot, Grok Build, Muse Code, and any other CLI agent in separate Git worktrees and branches with persistent terminal sessions, on your own subscriptions and keys, and never proxies model calls. Around that core it adds a Changes pane that commits, pushes, and opens PRs, a Pull Requests view with CI checks and line comments you can send to agents, a chat interface for Claude Code, Codex, OpenCode, and Pi, an in-app browser with port detection and Design Mode, and an MCP server so agents and tools can create workspaces and launch agents. Remote Access adds a macOS or Linux machine as a host so workspaces keep running when your laptop sleeps, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) puts the host on a Linux server in your own cloud account, [cloud workspaces](/cloud) run without your own computer connected, and automations on a schedule or event trigger, a CLI, a TypeScript SDK, and a Slack bot cover unattended work. The [iPhone, iPad, and Android app](/mobile) lets you check on sessions and review diffs away from your desk. Open source under the MIT License, with an enterprise tier that adds SAML SSO, SCIM, audit logs, and a SOC 2 Type II report.
+Paradev is a local-first desktop workspace for AI coding agents. It launches Claude Code, Codex, Factory's Droid, Cursor Agent, OpenCode, Gemini CLI, GitHub Copilot, Grok Build, Muse Code, and any other CLI agent in separate Git worktrees and branches with persistent terminal sessions, on your own subscriptions and keys, and your provider bills you directly. Around that core it adds a Changes pane that commits, pushes, and opens PRs, a Pull Requests view with CI checks and line comments you can send to agents, a chat interface for Claude Code, Codex, OpenCode, and Pi, an in-app browser with port detection and Design Mode, and an MCP server so agents and tools can create workspaces and launch agents. Remote Access adds a macOS or Linux machine as a host so workspaces keep running when your laptop sleeps, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) puts the host on a Linux server in your own cloud account, [cloud workspaces](/cloud) run without your own computer connected, and automations on a schedule or event trigger, a CLI, a TypeScript SDK, and a Slack bot cover unattended work. The [iPhone, iPad, and Android app](/mobile) lets you check on sessions and review diffs away from your desk. Open source under the MIT License, with an enterprise tier that adds SAML SSO, SCIM, audit logs, and a SOC 2 Type II report.
 
 ## What Is Factory?
 
@@ -52,7 +52,7 @@ Factory's platform is built on Droid: you choose the model, but the agent is Fac
 
 ### Model Costs
 
-Paradev never proxies model calls: each agent runs on your own subscription or API key. Factory meters Droid usage on its plans, with multipliers per model and three rolling usage windows, and lets you bring your own keys in the CLI and desktop app.
+Each agent runs on your own subscription or API key. Factory meters Droid usage on its plans, with multipliers per model and three rolling usage windows, and lets you bring your own keys in the CLI and desktop app.
 
 ### Remote Machines
 
@@ -79,7 +79,7 @@ Paradev offers a free tier, Pro at {{price:pro}} per user per month ({{price:pro
 **Choose Paradev if you:**
 
 - Use more than one coding agent, or want to keep the one your team already uses
-- Want model costs on your own subscriptions, with no proxy in between
+- Want model costs on your own subscriptions
 - Want a native mobile app and remote hosts you own
 - Want pull requests, CI checks, and line comments back to any agent in one place
 

@@ -1,3 +1,4 @@
+import { Plural } from "@lingui/react/macro";
 import type {
 	Item,
 	Reasoning as ReasoningItem,
@@ -16,6 +17,7 @@ import { stepSummary } from "../../../../utils/stepSummary";
 import { isNestedTool } from "../../../../utils/subagentLines";
 import { toolKindIcon } from "../../../../utils/toolKindIcon";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
+import { PluginRecoveryCards } from "../../../PluginRecoveryCards";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";
 import { RailStep } from "../RailStep";
@@ -74,6 +76,11 @@ export const ToolRunRow = memo(function ToolRunRow({
 	const summary = stepSummary(live ? items : done);
 	const tail =
 		collapsed && active ? steps.slice(-ACTIVE_TAIL_STEPS) : undefined;
+	const failures = done.filter((tool) => tool.status === "failed");
+	const failed =
+		collapsed && failures.some((item) => !tail?.includes(item))
+			? failures.length
+			: 0;
 	const current =
 		collapsed && !tail
 			? items.find((tool) => tool.status === "running")
@@ -89,9 +96,9 @@ export const ToolRunRow = memo(function ToolRunRow({
 					step as ToolCall,
 					childLists?.[items.indexOf(step as ToolCall)],
 				) ? (
-				<NestedToolCallRow item={step as ToolCall} />
+				<NestedToolCallRow grouped item={step as ToolCall} />
 			) : (
-				<ToolCallRow item={step as ToolCall} />
+				<ToolCallRow grouped item={step as ToolCall} />
 			)}
 		</RailStep>
 	);
@@ -120,8 +127,13 @@ export const ToolRunRow = memo(function ToolRunRow({
 						{summary}
 					</Shimmer>
 				) : (
-					<span className="min-w-0 flex-1 truncate text-foreground/50 transition-colors duration-200 group-hover/phase:text-foreground/80">
+					<span className="min-w-0 truncate text-foreground/50 transition-colors duration-200 group-hover/phase:text-foreground/80">
 						{summary}
+					</span>
+				)}
+				{failed > 0 && (
+					<span className="shrink-0 font-mono text-[11px] text-destructive/80 lowercase">
+						<Plural value={failed} one="# failed" other="# failed" />
 					</span>
 				)}
 			</CollapsibleTrigger>
@@ -132,6 +144,7 @@ export const ToolRunRow = memo(function ToolRunRow({
 			)}
 			{tail?.map(renderStep)}
 			<CollapsibleContent>{steps.map(renderStep)}</CollapsibleContent>
+			{failures.length > 0 && <PluginRecoveryCards items={failures} />}
 		</Collapsible>
 	);
 }, sameTools);
