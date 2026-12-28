@@ -65,7 +65,7 @@ async function requireStaffSession(
 	token: string,
 ) {
 	const [actor] = await tx
-		.select({ email: users.email, emailVerified: users.emailVerified })
+		.select({ id: users.id })
 		.from(users)
 		.innerJoin(sessions, eq(users.id, sessions.userId))
 		.innerJoin(staffMembers, eq(users.id, staffMembers.userId))
@@ -77,8 +77,7 @@ async function requireStaffSession(
 				gt(sessions.expiresAt, new Date()),
 			),
 		);
-	if (!actor?.emailVerified || !isStaffEmail(actor.email))
-		throw new TRPCError({ code: "FORBIDDEN" });
+	if (!actor) throw new TRPCError({ code: "FORBIDDEN" });
 }
 
 async function revokeAccess(tx: Transaction, userId: string) {

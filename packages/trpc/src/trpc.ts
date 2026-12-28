@@ -10,7 +10,6 @@ import {
 } from "@superset/db/schema";
 import {
 	AGENT_CLIENT_HEADER,
-	isStaffEmail,
 	ORGANIZATION_HEADER,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
@@ -414,15 +413,11 @@ function assertInBoxOrganization(
 }
 
 export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
-	const { id, email, emailVerified } = ctx.session.user;
-	const [staff] =
-		emailVerified && isStaffEmail(email)
-			? await db
-					.select({ userId: staffMembers.userId })
-					.from(staffMembers)
-					.where(eq(staffMembers.userId, id))
-					.limit(1)
-			: [];
+	const [staff] = await db
+		.select({ userId: staffMembers.userId })
+		.from(staffMembers)
+		.where(eq(staffMembers.userId, ctx.session.user.id))
+		.limit(1);
 	if (!staff) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
