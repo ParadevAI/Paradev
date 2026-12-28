@@ -84,6 +84,7 @@ import {
 	disposeLocalMobileDevices,
 	startLocalMobileDeviceCleanup,
 } from "./trpc/router/mobile";
+import { getHostWorktreeBaseDir } from "./trpc/router/settings/worktree-location";
 import {
 	resumeCrashedAgentSessions,
 	resumeSessionDepsFor,
@@ -170,6 +171,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		options.api ??
 		createApiClient(config.cloudApiUrl, providers.auth, config.organizationId);
 	const db = options.db ?? createDb(config.dbPath, config.migrationsFolder);
+	// Initialize host settings with the v1 path before an older host can run cleanup.
+	getHostWorktreeBaseDir({ db });
 	void applyLegacyHomeMove(db);
 	// A sandbox is provisioned for exactly one workspace, and the env says
 	// which. Seeding it here rather than from the API keeps the schema in one

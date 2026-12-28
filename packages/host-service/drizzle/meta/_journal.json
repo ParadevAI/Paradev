@@ -309,6 +309,13 @@
       "when": 1798417980243,
       "tag": "0043_archive_downgrade_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1798418746247,
+      "tag": "0044_protect_personal_retention",
+      "breakpoints": true
     }
   ]
 }

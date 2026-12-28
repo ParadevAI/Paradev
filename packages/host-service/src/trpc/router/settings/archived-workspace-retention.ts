@@ -1,8 +1,7 @@
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
-import { hostSettings, userArchiveRetention } from "../../../db/schema";
+import { userArchiveRetention } from "../../../db/schema";
 import {
 	ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS,
 	ARCHIVED_WORKSPACE_RETENTION_OPTIONS,
@@ -13,8 +12,6 @@ import {
 	readStoredRetention,
 } from "../../../runtime/archived-workspace-cleanup";
 import { protectedProcedure, router } from "../../index";
-
-import { getHostWorktreeBaseDir } from "./worktree-location";
 
 const retentionDays = z.literal(ARCHIVED_WORKSPACE_RETENTION_OPTIONS);
 const retentionHours = z.literal(ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS);
@@ -79,25 +76,14 @@ export const archivedWorkspaceRetentionRouter = router({
 						"The signed-in user changed. Review your retention setting again.",
 				});
 			const hours = input.hours ?? input.days * 24;
-			getHostWorktreeBaseDir(ctx);
-			const floor = legacyRetentionFloor(ctx.db);
-			ctx.db.transaction((tx) => {
-				// A downgraded host reads only the shared limit. Never shorten a personal window.
-				tx.update(hostSettings)
-					.set({
-						legacyArchiveRetentionFloorHours: floor,
-						archivedWorkspaceRetentionDays: 7,
-					})
-					.where(eq(hostSettings.id, 1))
-					.run();
-				tx.insert(userArchiveRetention)
-					.values({ userId, hours })
-					.onConflictDoUpdate({
-						target: userArchiveRetention.userId,
-						set: { hours },
-					})
-					.run();
-			});
+			ctx.db
+				.insert(userArchiveRetention)
+				.values({ userId, hours })
+				.onConflictDoUpdate({
+					target: userArchiveRetention.userId,
+					set: { hours },
+				})
+				.run();
 			return readRetention(ctx.db, userId);
 		}),
 });

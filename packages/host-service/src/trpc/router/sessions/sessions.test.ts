@@ -354,6 +354,28 @@ describe("sessions router", () => {
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
 	});
+	test("an owner launching a chat reactivates an archive made during launch", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const commands = runtime.commands;
+		const create = commands.createSession.bind(commands);
+		commands.createSession = (input) => {
+			db.update(schema.workspaces)
+				.set({ archivedAt: 1, archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+			return create(input);
+		};
+		await caller.create({ workspaceId: WORKSPACE, agent: "claude" });
+		expect(
+			db
+				.select()
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt,
+		).toBeNull();
+	});
 	test("a teammate archive during chat setup stops launch before creating the chat", async () => {
 		const started = createChatSessionInWorkspace(ctx, {
 			workspaceId: WORKSPACE,

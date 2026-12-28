@@ -270,23 +270,42 @@ describe("runArchivedWorkspaceCleanup", () => {
 		expect(count).toBe(0);
 	});
 
-	test("keeps archives for the host's retention setting", async () => {
+	test("startup protects a downgrade even before a personal preference is saved", async () => {
+		const { db, trpc } = scenario.host;
+		const settings = () => db.select().from(hostSettings).get();
+		expect(settings()?.archivedWorkspaceRetentionDays).toBe(7);
+		expect(
+			(await trpc.settings.archivedWorkspaceRetention.get.query()).hours,
+		).toBe(24);
+	});
+	test("a downgrade cannot shorten retention and a deliberate seven-day choice survives", async () => {
+		const { db, trpc } = scenario.host;
+		const writeLegacy = (days: number) =>
+			db
+				.update(hostSettings)
+				.set({ archivedWorkspaceRetentionDays: days })
+				.run();
+		await trpc.settings.archivedWorkspaceRetention.set.mutate({ hours: 1 });
+		const other = archivedWorkspaceRetentionRouter.createCaller({
+			db,
+			isAuthenticated: true,
+			userId: "other",
+		} as HostServiceContext);
+		expect((await other.get()).hours).toBe(24);
+		expect(() => writeLegacy(0)).toThrow();
+		writeLegacy(7);
+		expect((await other.get()).hours).toBe(168);
+		expect(
+			(await trpc.settings.archivedWorkspaceRetention.get.query()).hours,
+		).toBe(1);
+	});
+	test("keeps archives for the owner's retention setting", async () => {
 		seedArchived("two-days", NOW - 2 * DAY_MS, "user");
 		const fiveDaysOld = seedArchived("five-days", NOW - 5 * DAY_MS, "user");
-		scenario.host.db
-			.insert(hostSettings)
-			.values({ id: 1, archivedWorkspaceRetentionDays: 7 })
-			.onConflictDoUpdate({
-				target: hostSettings.id,
-				set: { archivedWorkspaceRetentionDays: 7 },
-			})
-			.run();
+		const retention = scenario.host.trpc.settings.archivedWorkspaceRetention;
+		await retention.set.mutate({ days: 7 });
 		expect(await run()).toEqual([]);
-
-		scenario.host.db
-			.update(hostSettings)
-			.set({ archivedWorkspaceRetentionDays: 3 })
-			.run();
+		await retention.set.mutate({ days: 3 });
 		expect(await run()).toEqual([fiveDaysOld]);
 	});
 

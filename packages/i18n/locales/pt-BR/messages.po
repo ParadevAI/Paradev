@@ -1015,7 +1015,7 @@ msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automa
 msgstr "{count, plural, one {# automação movida para {group}} other {# automações movidas para {group}}}"
 
 msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Somente seus espaços arquivados em {device} serão afetados. A limpeza pode excluir uma pasta em alguns minutos. As branches serão mantidas. Os arquivos ignorados pelo Git serão perdidos.} other {Somente seus espaços arquivados em {device} serão afetados. A limpeza pode excluir até # pastas em alguns minutos. As branches serão mantidas. Os arquivos ignorados pelo Git serão perdidos.}}"
+msgstr "{count, plural, =1 {Somente seus espaços arquivados no dispositivo selecionado ({device}) serão afetados. A limpeza pode excluir uma pasta em alguns minutos. As branches serão mantidas. Os arquivos ignorados pelo Git serão perdidos.} other {Somente seus espaços arquivados no dispositivo selecionado ({device}) serão afetados. A limpeza pode excluir até # pastas em alguns minutos. As branches serão mantidas. Os arquivos ignorados pelo Git serão perdidos.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {executou # comando} other {executou # comandos}}"
