@@ -1,7 +1,7 @@
 import { NavigationMenuLink } from "@superset/ui/navigation-menu";
 import Image from "next/image";
-import Link from "next/link";
 import { LuArrowRight } from "react-icons/lu";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import type { NavFeatured, NavLink, NavSection } from "../../../../constants";
 
 interface MegaMenuProps {
@@ -40,7 +40,7 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 				))}
 			</div>
 			<NavigationMenuLink asChild className="p-0 hover:bg-transparent">
-				<Link
+				<LocaleLink
 					href={featured.href}
 					className="group relative flex min-h-72 flex-col justify-between overflow-hidden border border-border p-5"
 				>
@@ -72,7 +72,7 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 							/>
 						</p>
 					</div>
-				</Link>
+				</LocaleLink>
 			</NavigationMenuLink>
 		</div>
 	);
@@ -82,7 +82,7 @@ function MegaMenuItem({ link }: { link: NavLink }) {
 	return (
 		<li>
 			<NavigationMenuLink asChild className="gap-1 rounded-sm p-3">
-				<Link
+				<LocaleLink
 					href={link.href}
 					{...(link.external && {
 						target: "_blank",
@@ -97,7 +97,7 @@ function MegaMenuItem({ link }: { link: NavLink }) {
 							{link.description}
 						</span>
 					)}
-				</Link>
+				</LocaleLink>
 			</NavigationMenuLink>
 		</li>
 	);

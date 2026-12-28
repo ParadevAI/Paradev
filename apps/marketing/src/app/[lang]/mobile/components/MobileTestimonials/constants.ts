@@ -25,6 +25,7 @@ export const TESTIMONIALS = [
 		name: "James Tan",
 		avatar: "https://unavatar.io/github/jamesktan",
 		href: "https://www.transposeplatform.vc",
+		investor: true,
 		role: msg({ message: "Partner, Transpose Platform" }),
 		quote: msg({
 			message: "Paradev mobile gives me the power of my desktop anywhere I go.",

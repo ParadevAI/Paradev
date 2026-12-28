@@ -32,7 +32,7 @@ export const RunningCanBackground: Story = {
 		await userEvent.tab();
 		await expect(
 			within(canvasElement).getByRole("button", {
-				name: "Move Billing reviewer to background",
+				name: "Move to background",
 			}),
 		).toHaveFocus();
 	},

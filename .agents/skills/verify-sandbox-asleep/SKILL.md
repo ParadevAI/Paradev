@@ -17,7 +17,7 @@ interleaving of those writers inside small bounds. Run it before you change any 
 
 `run.sh` needs Java 17 or later and downloads `tla2tools.jar` once into `~/.cache/tla`. It runs
 one TLC worker, so a failure always prints the shortest trace. A pass takes about 4 minutes and
-finds 13,622,655 distinct states at depth 36.
+finds 12,928,490 distinct states at depth 36.
 
 ## The rules
 
@@ -44,8 +44,8 @@ Paths are under `packages/trpc/src/`.
 | `StopBox` / `StopRecord` | `stopAndSnapshot` or `stopSandbox`, then `recordSandboxAsleep` in `router/cloud-workspace/sandbox-sleep.ts`, which writes only while the row still names the box the caller stopped or read; a `WakeMove` since then names a new one (most sites call it through `recordBoxStopped`, which first writes the boot's end reason, a write the model leaves out), from `cloudWorkspace.sleep` (`cloud-workspace.ts`), `restartCloudWorkspace` and `wakeAfterStop` (`wake.ts`; `environment.promote` calls `wakeAfterStop` after `stopForDriveFork` stopped the source), and the spend-cap stops in `meter.ts` (`settleBoot`, `settleOrganizationNow`, the refused adopt in `adoptRunningBoxes`) |
 | `WatchFire` | `watchSandboxExpiry` in `sandbox-expiry.ts`, queued by `queueWatch` through `publishCloudWorkspaceJob` (`jobs.ts`), served by `apps/api/src/app/api/cloud-workspaces/sandbox-expiry/route.ts`. It fires at the idle stop, `Backstop` before Vercel's timeout. A box still running past it goes through `stopIdleSandbox` in `lib/sandbox/vercel.ts`, then `recordBoxStopped`, then `queueConfirmWatch`: the idle branch is a `StopBox` whose message stays queued |
 | `ReconcileList` / `ReconcileApply` | `reconcileCloudWorkspaces` in `sandbox-expiry.ts`: `listActiveWorkspaceSandboxes`, then `syncSandboxExpiries` against each listing's `currentSessionId`; a stopped listing goes through `recordStopSeen` in `sandbox-sleep.ts` (`recordSandboxAsleep`, with the end reason first when the recorded expiry has passed) |
-| `Archive` | `archiveCloudWorkspace` in `router/cloud-workspace/archive.ts`: the transition to `archived`, then `queueReap`. Called by `cloudWorkspace.delete`, by `startCloudWorkspace` in `start.ts` when the step before provisioning fails, and, for a member purged from an organization that stays, by `releaseDepartingMemberCloud` in `lib/organization-teardown/` |
-| `Unarchive` | `cloudWorkspace.unarchive` in `cloud-workspace.ts`: for a row with a drive, `describeSandbox`. A running box: the transition to `awake` with its address, session and expiry, then `queueWatch` in `sandbox-expiry.ts`. A stopped box: the transition to `asleep`. A box still starting, a state the model does not have: refused, and the row stays `archived`. A gone box: the transition to `provisioning` under `nextSandboxNameFor`, then `queueProvision` |
+| `Archive` | `archiveCloudWorkspace` in `router/cloud-workspace/archive.ts`: the transition to `archived`, then `queueReap`. Called by `cloudWorkspace.delete`, by `startCloudWorkspace` in `start.ts` when the step before provisioning fails (only while the row still names the box it was created with), and, for a member purged from an organization that stays, by `releaseDepartingMemberCloud` in `lib/organization-teardown/` |
+| `Unarchive` | `cloudWorkspace.unarchive` in `cloud-workspace.ts`: for a row with a drive, `describeSandbox`; a row with no recorded session first waits for the provision that may still be making its box (`withProvisionLock`). Each write applies only while the row still names the box that was read. A running box: the transition to `awake` with its address, session and expiry, then `queueWatch` in `sandbox-expiry.ts`. A stopped box: the transition to `asleep`. A box still starting, a state the model does not have: refused, and the row stays `archived`. A gone box: the transition to `provisioning` under `nextSandboxNameFor` with no session or expiry, then `queueProvision` |
 | `Retire` | `retireWorkspace` in `router/cloud-workspace/wait.ts`: an `asleep` row past its wait, or one stuck in `provisioning`, goes to `failed` through `failCloudWorkspace` in the same write that renames its box, then `teardownBox` deletes the box. A wake's open boot keeps the row; a running box is stopped and the row kept for the next pass |
 | `Reap` | the stop stage of `reapArchivedCloudWorkspace` in `reap.ts`, and the `queueReap` fallback that stops at once when the stop cannot be queued. Both call `recordSandboxAsleep`, which on an archived row writes only the expiry and session id |
 | `Tick` / `Crash` | Vercel ends a session at its timeout (the backstop, `Backstop` after the idle stop), or a session fails on its own |
@@ -91,6 +91,8 @@ both configs.
   clients and writes nothing.
 - The provision's own failure (`failCloudWorkspace` in `provision.ts`, and `reachablePin` in
   `router/automation/cloudDispatch.ts`). It is `Retire`'s move from `provisioning` without the wait.
+- A provision that loses its row while it makes the box. `cleanupProvision` stops that box and, while
+  the row still names it, calls `recordSandboxAsleep`; `Unarchive` waits for it on the provision lock.
 - Where the model and the code differ, checked on 2026-11-16:
   - The model's `CAS` compares the stopped session with Vercel's current one. The code compares it
     with the session recorded on the row, which a wake writes only at `WakeRecord`. The gap allows
@@ -137,7 +139,7 @@ TLC prints the shortest trace that breaks a rule. Replay it against the code, on
 4. If the code writes what the model writes, it is a real bug. Write a unit test that plays the
    same interleaving and fails, then fix the code.
 
-A pass with far fewer than 13,622,655 distinct states means a guard or `Bound` cut the search
+A pass with far fewer than 12,928,490 distinct states means a guard or `Bound` cut the search
 short. Treat that as a broken run, not a pass.
 
 ## Proof that the check can fail

@@ -28,6 +28,11 @@ let customers: Map<string, FakeCustomer>;
 let log: string[] = [];
 let tombstoneDeletes: Array<{ table: string; sql: string; params: unknown[] }> =
 	[];
+let tombstoneUpdates: Array<{
+	table: string;
+	values: Record<string, unknown>;
+	params: unknown[];
+}> = [];
 let posthogResponse: () => Response;
 let posthogRequests: Array<{ url: string; init: RequestInit }> = [];
 let failCustomerDelete: Error | null = null;
@@ -60,7 +65,14 @@ const tx = {
 			tombstoneDeletes.push({ table: getTableName(table), sql, params });
 		},
 	}),
-	update: () => ({ set: () => ({ where: async () => {} }) }),
+	update: (table: Table) => ({
+		set: (values: Record<string, unknown>) => ({
+			where: async (condition: SQL) => {
+				const { params } = dialect.sqlToQuery(condition);
+				tombstoneUpdates.push({ table: getTableName(table), values, params });
+			},
+		}),
+	}),
 };
 
 let cloudOutcome: "done" | "queued" = "done";
@@ -180,6 +192,7 @@ describe("purgeAccount", () => {
 		log = [];
 		tombstoneDeletes = [];
 		posthogRequests = [];
+		tombstoneUpdates = [];
 		failCustomerDelete = null;
 		failPageStoragePurge = null;
 		posthogResponse = () =>
@@ -263,6 +276,16 @@ describe("purgeAccount", () => {
 			'("connections"."connected_by_user_id" = $1 and "connections"."owner_kind" = $2)',
 		);
 		expect(connectionDeletes[0]?.params).toEqual([USER_ID, "user"]);
+	});
+
+	test("pauses the automations of the person's own Devs", async () => {
+		await purgeAccount(USER_ID);
+
+		expect(
+			tombstoneUpdates.filter((entry) => entry.table === "automations"),
+		).toEqual([
+			{ table: "automations", values: { enabled: false }, params: [USER_ID] },
+		]);
 	});
 
 	test("keeps a customer that was ever successfully charged, even if refunded", async () => {

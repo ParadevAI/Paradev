@@ -1,4 +1,5 @@
 import type { I18n, MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { isSupportedLocale, type SupportedLocale } from "@superset/i18n";
 import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
 import type { PlanFamily } from "@superset/shared/billing";
@@ -10,6 +11,7 @@ import {
 } from "@superset/shared/plan-comparison";
 import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
 import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import { TESTIMONIALS as MOBILE_TESTIMONIALS } from "@/app/[lang]/mobile/components/MobileTestimonials/constants";
 import {
 	ENTERPRISE_TIER,
 	PRICING_FAQ_ITEMS,
@@ -28,6 +30,7 @@ import {
 	featureValues,
 	planPriceValues,
 } from "@/app/[lang]/pricing/utils/planPriceValues";
+import { REVIEW_SECTIONS, REVIEWS } from "@/app/[lang]/reviews/constants";
 import { fetchParticipant } from "@/app/[lang]/utils/fetchLeaderboard";
 import { env } from "@/env";
 import { getBlogPost } from "@/lib/blog";
@@ -243,7 +246,7 @@ function enterprisePage(i18n: I18n): MarkdownPage {
 			"",
 			"## Where your code runs",
 			"",
-			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. ${BRAND.NAME} never proxies model API calls.`,
+			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the ${BRAND.NAME} router if you use a Managed agent account.`,
 			"",
 			"## Get in touch",
 			"",
@@ -254,12 +257,94 @@ function enterprisePage(i18n: I18n): MarkdownPage {
 	};
 }
 
+function reviewsPage(i18n: I18n): MarkdownPage {
+	const reviews = new Map(REVIEWS.map((review) => [review.id, review]));
+	const entry = ({
+		author,
+		role,
+		quote,
+		href,
+		investor,
+	}: {
+		author: string;
+		role: string;
+		quote: string;
+		href?: string;
+		investor?: boolean;
+	}) => [
+		...quote.split("\n").map((line) => `> ${line}`.trimEnd()),
+		"",
+		[
+			`${author}, ${role}`,
+			...(investor ? [i18n._(msg({ message: "Paradev investor" }))] : []),
+			...(href ? [href] : []),
+		].join(" | "),
+		"",
+	];
+	return {
+		title: i18n._(msg({ message: "Paradev reviews" })),
+		url: `${COMPANY.MARKETING_URL}/reviews`,
+		description: i18n._(
+			msg({
+				message:
+					"What people say about Paradev, which was called Superset until October 2026.",
+			}),
+		),
+		content: [
+			i18n._(
+				msg({
+					message:
+						"We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled.",
+				}),
+			),
+			"",
+			...REVIEW_SECTIONS.flatMap((section) => [
+				`## ${i18n._(section.title)}`,
+				"",
+				...section.reviewIds.flatMap((id) => {
+					const review = reviews.get(id);
+					if (!review) return [];
+					if (review.directMessage) {
+						return entry({
+							author: review.author,
+							role: [
+								...(review.role ? [i18n._(review.role)] : []),
+								i18n._(msg({ message: "Direct message" })),
+							].join(" | "),
+							quote: review.content,
+						});
+					}
+					return entry({
+						author: review.author,
+						role: review.role ? i18n._(review.role) : review.handle,
+						quote: review.content,
+						href: review.url,
+						investor: review.investor,
+					});
+				}),
+			]),
+			`## ${i18n._(msg({ message: "Using the mobile app" }))}`,
+			"",
+			...MOBILE_TESTIMONIALS.flatMap((testimonial) =>
+				entry({
+					author: testimonial.name,
+					role: i18n._(testimonial.role),
+					quote: i18n._(testimonial.quote),
+					href: testimonial.href,
+					investor: testimonial.investor,
+				}),
+			),
+		].join("\n"),
+	};
+}
+
 const STATIC_PAGES: Record<
 	string,
 	(i18n: I18n) => MarkdownPage | Promise<MarkdownPage>
 > = {
 	pricing: async (i18n) => pricingPage(i18n, await fetchPlanCatalog()),
 	"mcp-install": mcpInstallPage,
+	reviews: reviewsPage,
 	team: teamPage,
 	enterprise: enterprisePage,
 };

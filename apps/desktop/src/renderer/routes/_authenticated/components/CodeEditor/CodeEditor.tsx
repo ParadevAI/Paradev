@@ -367,7 +367,7 @@ export function CodeEditor({
 		<div
 			ref={containerRef}
 			className={cn(
-				"ph-no-capture min-w-0",
+				"min-w-0",
 				fillHeight ? "h-full w-full" : "w-full",
 				className,
 			)}

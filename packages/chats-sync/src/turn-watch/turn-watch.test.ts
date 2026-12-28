@@ -234,4 +234,69 @@ describe("which turns are watched", () => {
 		await Bun.sleep(5);
 		expect(tickets).toBe(2);
 	});
+
+	test("a turn no box serves (a function turn) is followed by the fallback until it ends", async () => {
+		const box = fakeBox();
+		let tickets = 0;
+		const followed: string[] = [];
+		const stopped: string[] = [];
+		const older: string[] = [];
+		const shown: [string, number][] = [];
+		const watches = createTurnWatches({
+			ticket: async () => {
+				tickets++;
+				throw new Error("That Dev isn't working right now");
+			},
+			onUpdate: () => {},
+			fallback: (watched, onStream) => {
+				followed.push(watched.turnId);
+				onStream({ inTurn: true, blocks: [{ kind: "text", text: "hi" }] });
+				return {
+					stop: () => stopped.push(watched.turnId),
+					loadOlder: () => older.push(watched.turnId),
+				};
+			},
+			onStream: (turnId, stream) => shown.push([turnId, stream.blocks.length]),
+			WebSocket: box.WebSocket,
+		});
+		watches.update([turn("t1", "g1")], "g1");
+		await until(() => followed.length === 1);
+		watches.update([turn("t1", "g1")], "g1");
+		expect({ tickets, followed, shown }).toEqual({
+			tickets: 2,
+			followed: ["t1"],
+			shown: [["t1", 1]],
+		});
+		watches.loadOlder("t1");
+		watches.loadOlder("t2");
+		expect(older).toEqual(["t1"]);
+		watches.update([], "g1");
+		expect(stopped).toEqual(["t1"]);
+	});
+
+	test("a turn on the fallback is followed again when its chat comes back on screen", async () => {
+		const box = fakeBox();
+		let tickets = 0;
+		const followed: string[] = [];
+		const watches = createTurnWatches({
+			ticket: async () => {
+				tickets++;
+				throw new Error("That Dev isn't working right now");
+			},
+			onUpdate: () => {},
+			fallback: (watched) => {
+				followed.push(watched.turnId);
+				return { stop: () => {}, loadOlder: () => {} };
+			},
+			WebSocket: box.WebSocket,
+		});
+		watches.update([turn("t1", "g1")], "g1");
+		await until(() => followed.length === 1);
+		watches.update([turn("t1", "g1")], "g2");
+		watches.update([turn("t1", "g1")], "g1");
+		expect({ tickets, followed }).toEqual({
+			tickets: 2,
+			followed: ["t1", "t1"],
+		});
+	});
 });

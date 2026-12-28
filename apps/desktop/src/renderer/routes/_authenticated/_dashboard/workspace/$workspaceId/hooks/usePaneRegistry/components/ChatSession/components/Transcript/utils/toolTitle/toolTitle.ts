@@ -1,9 +1,11 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
+import { isCodexMcpTitle, mcpServerOf } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { fileChangeOf } from "../fileChange";
 import { paradevToolLabel } from "../paradevToolDisplay";
+import { pluginForTool } from "../pluginForMcpServer";
 import {
 	type ShellIntent,
 	type ShellVerb,
@@ -39,6 +41,7 @@ const SHELL_VERBS = {
 
 export type ToolTitle = {
 	label: string;
+	pluginName?: string | undefined;
 	change: ReturnType<typeof fileChangeOf>;
 	/** A shell command that only read, searched, listed or wrote. */
 	intent: ShellIntent | null;
@@ -49,9 +52,12 @@ export type ToolTitle = {
 export function toolTitle(
 	item: ToolCall,
 	t = translate,
-	pluginAvailable = false,
+	plugins: readonly { name: string }[] = [],
+	harness?: string,
 ): ToolTitle {
 	const change = fileChangeOf(item);
+	const server = mcpServerOf(item);
+	const plugin = server ? pluginForTool(plugins, server, harness) : undefined;
 	const running = item.status === "running";
 	if (change) {
 		const verb = running
@@ -65,39 +71,50 @@ export function toolTitle(
 				: change.kind === "deleted"
 					? msg({ message: "Deleted", context: "file change" })
 					: msg({ message: "Edited", context: "file change" });
-		return { label: t(verb), change, intent: null, command: false };
+		return {
+			label: t(verb),
+			pluginName: plugin?.name,
+			change,
+			intent: null,
+			command: false,
+		};
+	}
+	if (server) {
+		const action = paradevToolLabel(item);
+		const generated =
+			!item.title ||
+			item.title === "Tool call" ||
+			item.title === `mcp__${server.name}__${server.tool}` ||
+			isCodexMcpTitle(item.title, server) ||
+			item.title === `${server.tool} (${server.name})` ||
+			item.title === `${server.name}/${server.tool}`;
+		const fallback =
+			!item.title || item.title === "Tool call"
+				? `${server.name}: ${server.tool}`
+				: item.title;
+		return {
+			label: action ? t(action) : plugin && generated ? plugin.tool : fallback,
+			pluginName: plugin?.name,
+			change: null,
+			intent: null,
+			command: false,
+		};
 	}
 	const intent = toolCallIntent(item);
 	if (intent) {
 		const verb = SHELL_VERBS[intent.verb][running ? "running" : "settled"];
 		return { label: t(verb), change: null, intent, command: false };
 	}
-	const paradevLabel = paradevToolLabel(item);
-	if (paradevLabel) {
-		return {
-			label: t(paradevLabel),
-			change: null,
-			intent: null,
-			command: false,
-		};
-	}
-	const mcpServer = item.mcpServer;
-	const rawMcpTitle =
-		!item.title ||
-		item.title.startsWith("mcp__") ||
-		item.title === `${mcpServer?.tool} (${mcpServer?.name})`;
 	const execute = item.toolKind === "execute";
 	const shell = execute ? toolCallCommand(item) : null;
 	// A description the agent wrote is prose; only the command itself is mono.
 	const titleIsCommand = shell === null || item.title.endsWith(shell);
 	const label =
-		pluginAvailable && mcpServer && rawMcpTitle
-			? mcpServer.tool
-			: running && execute && item.title === "Terminal"
-				? t(msg({ message: "Running" }))
-				: shell && titleIsCommand
-					? item.title.slice(0, -shell.length) + unwrapShellCommand(shell)
-					: item.title;
+		running && execute && item.title === "Terminal"
+			? t(msg({ message: "Running" }))
+			: shell && titleIsCommand
+				? item.title.slice(0, -shell.length) + unwrapShellCommand(shell)
+				: item.title;
 	return {
 		label,
 		change: null,
@@ -109,9 +126,10 @@ export function toolTitle(
 export function toolTitleText(
 	item: ToolCall,
 	t = translate,
-	pluginAvailable = false,
+	plugins: readonly { name: string }[] = [],
+	harness?: string,
 ): string {
-	const { label, change, intent } = toolTitle(item, t, pluginAvailable);
+	const { label, change, intent } = toolTitle(item, t, plugins, harness);
 	if (change) return `${label} ${change.name}`;
 	if (intent) return `${label} ${intent.query ?? intent.path ?? ""}`.trim();
 	return label;

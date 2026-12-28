@@ -5,7 +5,7 @@ description: Which features Paradev supports for each built-in agent, such as st
 
 ## Overview
 
-Every agent runs in its own workspace, with its own Git worktree and terminal, on your own subscription or API key. Paradev never proxies model calls. Integration depth varies: some agents report status, resume after a restart, and appear on the Usage page; others run as plain terminal programs.
+Every agent runs in its own workspace, with its own Git worktree and terminal, on your own subscription or API key. Your provider bills you directly for model use. Integration depth varies: some agents report status, resume after a restart, and appear on the Usage page; others run as plain terminal programs.
 
 ## Feature Support
 
@@ -32,12 +32,11 @@ Every agent runs in its own workspace, with its own Git worktree and terminal, o
 | fx | No | No | Yes | No |
 | Hermes | No | No | Yes | No |
 | Kiro | No | No | No | No |
-| Polygraph | No | No | No | No |
 
 - **Status** means the agent reports when it is working, needs input, or is done, which drives the sidebar indicators and notifications. See [Agent Status](/agent-status).
 - **Resumes after restart** means Paradev can restore the agent's session by its id after the app or machine restarts. See [Agent Sessions](/agent-sessions).
 - **Usage history** means the agent's token use appears on the [Usage](/usage) page.
-- **Quota meter** means the Usage page shows the subscription's quota windows. Only Claude and Codex support switching between several accounts.
+- **Quota meter** means **Settings → Agents** shows the subscription's quota windows. Only Claude and Codex support switching between several accounts on your machine; see [Multiple Accounts](/usage#multiple-accounts).
 
 ## Subagents and Handoff
 

@@ -53,7 +53,7 @@ export function ChatImageGalleryOverlay({
 				position={position}
 				src={src}
 			/>
-			{open && previous && (
+			{open && previous && previous.id !== next?.id && (
 				<PrefetchChatImage image={previous} key={previous.id} />
 			)}
 			{open && next && <PrefetchChatImage image={next} key={next.id} />}

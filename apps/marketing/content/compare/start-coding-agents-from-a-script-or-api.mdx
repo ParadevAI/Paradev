@@ -2,7 +2,7 @@
 title: "Start a Coding Agent From a Script, an API Call, or MCP"
 description: "Start Claude Code or Codex from a script, API call, or MCP client and get a PR back, with the Paradev CLI, webhooks, and MCP server."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "tutorial"
 competitors:
   - claude-code
@@ -87,7 +87,7 @@ Give each task its own branch. If the branch already has a workspace on the host
 
 ## Can I start a run with a plain HTTP call?
 
-Yes. Add a **Webhook triggered** trigger to a Paradev [automation](https://docs.paradev.com/automations), and every POST to its URL starts a run with your JSON body in the agent's prompt. Automations need a Pro or Enterprise subscription on the organization.
+Yes. Add a **Webhook triggered** trigger to a Paradev [automation](https://docs.paradev.com/automations), and every POST to its URL starts a run with your JSON body in the agent's prompt. Automations need a paid plan on the organization.
 
 ```bash
 curl --fail --max-time 30 -X POST \
@@ -163,4 +163,4 @@ No. Its docs say it is in early alpha, is not meant for production use, and may 
 
 ### Which plan do I need?
 
-The CLI is part of the Free plan. Webhook triggers are part of Automations, which need a Pro or Enterprise subscription on the organization. Cloud workspaces come with every paid plan. See [pricing](/pricing).
+The CLI is part of the Free plan. Webhook triggers are part of Automations, which need a paid plan on the organization. Cloud workspaces come with every paid plan. See [pricing](/pricing).

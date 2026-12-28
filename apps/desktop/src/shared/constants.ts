@@ -29,6 +29,8 @@ export const TITLE_BAR_OVERLAY_HEIGHT = 40;
 export const APP_PARTITION = "persist:superset";
 export const BROWSER_PARTITION = "persist:browser";
 
+export const BROWSER_BACKGROUND_SIZE = { width: 1280, height: 720 } as const;
+
 /** Page-zoom bounds and step for a browser pane (1 = 100%). */
 export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
 

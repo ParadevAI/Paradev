@@ -217,7 +217,6 @@ Paradev 适用于任何基于 CLI 的编码智能体,包括:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | 完全支持 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | 完全支持 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | 完全支持 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 完全支持 |
 | 任何其他 CLI 智能体 | 无需配置即可使用 |
 
 只要能在终端里运行,就能在 Paradev 上运行
@@ -270,7 +269,7 @@ Paradev 以前名为 Superset,所以 CLI 命令仍然是 `superset`。它与商�
 <summary>Paradev 支持哪些编码智能体?我能继续使用自己的订阅吗?</summary>
 <br />
 
-Paradev 内置支持 Claude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Amp 等,你还可以添加任何其他 CLI 智能体。Claude Code、Codex、OpenCode 和 Pi 还可以以聊天形式运行。智能体使用你自己的订阅和 API 密钥,Paradev 不会代理模型调用。[支持的智能体文档](https://docs.paradev.com/supported-agents)
+Paradev 内置支持 Claude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Amp 等,你还可以添加任何其他 CLI 智能体。Claude Code、Codex、OpenCode 和 Pi 还可以以聊天形式运行。智能体使用你自己的订阅和 API 密钥,由提供商直接向你收费。[支持的智能体文档](https://docs.paradev.com/supported-agents)
 
 </details>
 

@@ -29,6 +29,7 @@ type Move<To extends StoredCloudWorkspaceStatus> = {
 	id: string;
 	to: To;
 	from?: readonly (typeof ALLOWED)[To][number][];
+	box?: string;
 	set?: PgUpdateSetSource<typeof cloudWorkspaces>;
 	where?: SQL;
 };
@@ -37,6 +38,7 @@ async function moveCloudWorkspace<To extends StoredCloudWorkspaceStatus>({
 	id,
 	to,
 	from = ALLOWED[to],
+	box,
 	set,
 	where,
 }: Move<To>): Promise<{ organizationId: string } | undefined> {
@@ -47,6 +49,7 @@ async function moveCloudWorkspace<To extends StoredCloudWorkspaceStatus>({
 			and(
 				eq(cloudWorkspaces.id, id),
 				inArray(cloudWorkspaces.status, [...from]),
+				box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined,
 				where,
 			),
 		)
@@ -59,8 +62,9 @@ async function moveCloudWorkspace<To extends StoredCloudWorkspaceStatus>({
  * same row: a delete that lands while the box is being made must win, or the
  * job would flip an `archived` row back to `awake` and strand a billed sandbox
  * nothing lists. Returns undefined when the row was no longer in any of
- * `from`. A row that is live again drops its failure; an archived one keeps
- * why it failed. Only `failCloudWorkspace` moves a row to `failed`.
+ * `from`, or names a box other than `box`. A row that is live again drops its
+ * failure; an archived one keeps why it failed. Only `failCloudWorkspace`
+ * moves a row to `failed`.
  */
 export function transitionCloudWorkspace<
 	To extends Exclude<StoredCloudWorkspaceStatus, "failed">,
@@ -85,6 +89,7 @@ export async function failCloudWorkspace(
 		id: scope.cloudWorkspaceId,
 		to: "failed",
 		from: args.from,
+		box: args.box,
 		where: args.where,
 		set: { ...args.set, failureReason: args.reason, failedAt: new Date() },
 	});

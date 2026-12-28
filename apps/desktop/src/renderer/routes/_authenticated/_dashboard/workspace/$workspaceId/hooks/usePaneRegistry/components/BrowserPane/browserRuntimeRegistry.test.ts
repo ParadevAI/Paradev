@@ -246,6 +246,32 @@ describe("browserRuntimeRegistry view placement", () => {
 			() => {},
 		);
 
+	test("workspace deletion releases its guests and keeps a pane moved to another workspace", async () => {
+		open("guest-a");
+		open("guest-b");
+		open("moved");
+		try {
+			browserRuntimeRegistry.attach(
+				"moved",
+				document.createElement("div"),
+				"https://example.com",
+				"workspace-2",
+				() => {},
+				() => {},
+			);
+			browserRuntimeRegistry.destroyWorkspace("workspace-1");
+			await settle();
+			expect(browserRuntimeRegistry.getWorkspaceId("guest-a")).toBeNull();
+			expect(browserRuntimeRegistry.getWorkspaceId("guest-b")).toBeNull();
+			expect(browserRuntimeRegistry.getWorkspaceId("moved")).toBe(
+				"workspace-2",
+			);
+		} finally {
+			for (const id of ["guest-a", "guest-b", "moved"])
+				browserRuntimeRegistry.destroy(id);
+		}
+	});
+
 	test("a pane opened in the background is hidden with a usable viewport", async () => {
 		open("background-pane");
 		try {
@@ -456,9 +482,10 @@ describe("browserRuntimeRegistry view placement", () => {
 		attach("overlay-pane", placeholder);
 		try {
 			await settle();
-			browserRuntimeRegistry
-				.getOverlayContainer("overlay-pane")
-				?.append(document.createElement("div"));
+			const overlay =
+				browserRuntimeRegistry.getOverlayContainer("overlay-pane");
+			expect(overlay?.dataset.paneKind).toBe("browser");
+			overlay?.append(document.createElement("div"));
 			browserRuntimeRegistry.relayout();
 			await settle();
 			expect(lastPlacement("overlay-pane")?.placement).toBe("parked");

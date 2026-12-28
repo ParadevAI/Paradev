@@ -51,7 +51,7 @@ export function UndoOutcomeNotice({ outcome }: { outcome: UndoOutcome }) {
 						})}
 			</p>
 			{outcome.skipped.length > 0 && (
-				<p className="text-warning">
+				<p className="wrap-anywhere text-warning">
 					{restoredCount === 0
 						? skippedNames
 						: t({

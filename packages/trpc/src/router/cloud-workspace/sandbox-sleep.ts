@@ -240,11 +240,9 @@ async function markAsleep(
 		id: cloudWorkspaceId,
 		from: ["awake"],
 		to: "asleep",
+		box,
 		set: recorded,
-		where: and(
-			eq(cloudWorkspaces.providerSandboxId, box),
-			stillStoppedSession(sessionId),
-		),
+		where: stillStoppedSession(sessionId),
 	});
 	if (slept) {
 		nudge(slept.organizationId, "cloud_workspaces");

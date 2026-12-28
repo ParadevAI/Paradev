@@ -12,6 +12,7 @@ import {
 	isResetEnvelope,
 } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
+import { normalizeStoredItem } from "../mcpTool/mcpTool";
 import { parseAgentReply } from "../replyMetadata/parseAgentReply";
 
 export type StoredItem = {
@@ -105,10 +106,11 @@ function snapshotTextFor(channel: DeltaChannel, item: Item): string {
 function applyDurable(draft: Draft, event: DurableEvent): void {
 	switch (event.type) {
 		case "item": {
-			writable(draft, "items").set(event.item.id, {
-				item: event.item,
-				turnId: event.turnId,
-			});
+			const stored = { item: event.item, turnId: event.turnId };
+			writable(draft, "items").set(
+				event.item.id,
+				normalizeStoredItem(stored, draft.session?.harness),
+			);
 			for (const channel of ["text", "tool_input", "terminal"] as const) {
 				const key = streamKey(channel, event.item.id);
 				if (readable(draft, "liveStreams").has(key)) {
@@ -122,6 +124,12 @@ function applyDurable(draft: Draft, event: DurableEvent): void {
 			return;
 		}
 		case "session": {
+			if (!draft.session) {
+				for (const [id, stored] of readable(draft, "items")) {
+					const restored = normalizeStoredItem(stored, event.session.harness);
+					if (restored !== stored) writable(draft, "items").set(id, restored);
+				}
+			}
 			draft.session = event.session;
 			const live = new Set(
 				(event.session.backgroundTasks ?? []).map((task) =>
@@ -201,9 +209,13 @@ export function liveStream(
 
 export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const live = liveStream(snapshot, "text", itemId);
-	const item = snapshot.items.get(itemId)?.item;
+	const stored = snapshot.items.get(itemId);
+	const item = stored?.item;
 	const text = live ?? (item ? snapshotTextFor("text", item) : "");
-	return item?.kind === "agent_message"
-		? parseAgentReply(text, snapshot.session?.harness, live !== undefined).text
-		: text;
+	if (!stored || item?.kind !== "agent_message") return text;
+	const turn = snapshot.turns.get(stored.turnId);
+	const streaming = turn
+		? turn.status === "running" && item.completedAtMs === undefined
+		: live !== undefined;
+	return parseAgentReply(text, snapshot.session?.harness, streaming).text;
 }

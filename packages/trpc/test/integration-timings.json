@@ -1,0 +1,33 @@
+{
+	"version": 1,
+	"files": {
+		"src/router/chats/turns/function-turns.integration.ts": 18866,
+		"src/router/chat-history/chat-history.integration.ts": 15412,
+		"src/router/chats/turns/box-api.integration.ts": 12976,
+		"src/router/chats/turns/turns.integration.ts": 10741,
+		"src/router/chats/devAutomations/devAutomations.integration.ts": 6803,
+		"src/router/chats/chats.integration.ts": 5897,
+		"src/router/chats/tasks/tasks.integration.ts": 5887,
+		"src/router/page/list.integration.ts": 4939,
+		"src/router/chats/turns/tidy.integration.ts": 4900,
+		"src/router/chats/turns/box-auth.integration.ts": 3813,
+		"src/router/chats/turns/helpers.integration.ts": 3540,
+		"src/router/chats/turns/job-events.integration.ts": 3298,
+		"src/router/chats/debug/debug.integration.ts": 2484,
+		"src/router/page/read-loader.integration.ts": 2457,
+		"src/router/chats/turns/background-host.integration.ts": 2356,
+		"src/router/page-comment/attachments.integration.ts": 2188,
+		"src/router/chats/turns/sessions.integration.ts": 1873,
+		"src/router/chats/turns/dev-definition.integration.ts": 1571,
+		"src/router/chats/turns/loop-outside.integration.ts": 1469,
+		"src/router/chats/turns/docker-boxes.integration.ts": 1424,
+		"src/router/attachment/resolvable.integration.ts": 1405,
+		"src/router/chats/turns/stale-turns.integration.ts": 1373,
+		"src/router/page-comment/list-for-organization.integration.ts": 1280,
+		"src/router/chats/turns/app-access.integration.ts": 577,
+		"src/router/chats/turns/owner-notes.integration.ts": 338,
+		"src/lib/files/sweep.integration.ts": 280,
+		"src/router/chats/debug/turnTrace/turnTrace.integration.ts": 277,
+		"src/router/page/watch-ownership.postgres.integration.ts": 6
+	}
+}

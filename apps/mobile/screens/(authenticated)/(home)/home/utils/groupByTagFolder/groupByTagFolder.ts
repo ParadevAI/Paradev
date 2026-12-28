@@ -39,6 +39,9 @@ export function groupByTagFolder<
 	workspaces: readonly W[],
 	tagSettings: readonly TagFolderSettingInput[],
 ): ProjectTagFolders<W> {
+	if (!workspaces.some((workspace) => workspace.tags?.length)) {
+		return { ungrouped: [...workspaces], folders: [], folderTags: [] };
+	}
 	const scope = tagFolderScope(projectId);
 	const folders = deriveTagFolders(
 		[],

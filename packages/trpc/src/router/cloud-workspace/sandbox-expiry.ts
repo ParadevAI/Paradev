@@ -36,45 +36,43 @@ export interface WatchSandboxExpiryInput {
  * For a box we know runs `sessionId` until `expiresAt`. A new session starts
  * the expiry watch; an extension only moves the expiry, and the watch follows
  * it. A report for a session already recorded asleep is stale: Vercel never
- * resumes a session, it starts a new one. A failed write is reported and left
- * to the reconcile.
+ * resumes a session, it starts a new one. With `box`, it records only while
+ * the row names that box. A failed write is reported and left to the reconcile.
  */
 export async function recordSandboxAwake(
 	cloudWorkspaceId: string,
 	session: { expiresAt: Date; sessionId: string | null },
+	box?: string,
 ): Promise<void> {
-	await markAwake(cloudWorkspaceId, session).catch((error) =>
+	await markAwake(cloudWorkspaceId, session, box).catch((error) =>
 		reportSleepWriteFailure(cloudWorkspaceId, error),
 	);
 }
 
-/** `recordSandboxAwake` that throws when the write fails; with `box`, only while the row names that box. */
+/** `recordSandboxAwake` that throws when the write fails. */
 export async function markAwake(
 	cloudWorkspaceId: string,
 	{ expiresAt, sessionId }: { expiresAt: Date; sessionId: string | null },
 	box?: string,
 ): Promise<"recorded" | "moved"> {
-	const namesBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
 	const newSession = sql`${cloudWorkspaces.sandboxSessionId} is distinct from ${sessionId}`;
 	const woke = await transitionCloudWorkspace({
 		id: cloudWorkspaceId,
 		from: ["asleep", "awake"],
 		to: "awake",
+		box,
 		set: {
 			sandboxExpiresAt: expiresAt,
 			sandboxSessionId: sessionId,
 			...keepUpdatedAt,
 		},
-		where: and(
-			namesBox,
-			or(
-				newSession,
-				and(
-					eq(cloudWorkspaces.status, "awake"),
-					or(
-						isNull(cloudWorkspaces.sandboxExpiresAt),
-						lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
-					),
+		where: or(
+			newSession,
+			and(
+				eq(cloudWorkspaces.status, "awake"),
+				or(
+					isNull(cloudWorkspaces.sandboxExpiresAt),
+					lte(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
 				),
 			),
 		),
@@ -93,7 +91,7 @@ export async function markAwake(
 			.where(
 				and(
 					eq(cloudWorkspaces.id, cloudWorkspaceId),
-					namesBox,
+					box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined,
 					eq(cloudWorkspaces.status, "awake"),
 					sessionId === null
 						? undefined

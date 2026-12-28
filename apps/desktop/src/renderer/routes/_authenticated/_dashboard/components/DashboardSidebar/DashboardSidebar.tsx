@@ -370,8 +370,17 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		[reorderProjects, setProjectGroup, orderedGroups, isCollapsed],
 	);
 
+	const showGithubInHeader = !isCollapsed && githubStatus?.reason !== "auth";
+	const githubNotice =
+		githubStatus && !showGithubInHeader ? (
+			<DashboardSidebarGithubNotice
+				status={githubStatus}
+				placement={isCollapsed ? "rail" : "row"}
+			/>
+		) : null;
 	const workspaceList = (
 		<DashboardSidebarLanesView
+			githubStatus={showGithubInHeader ? githubStatus : null}
 			isCollapsed={isCollapsed}
 			orderedGroups={orderedGroups}
 			displayedGroups={displayedGroups}
@@ -451,10 +460,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 												{isChannelsEnabled && isChatSection && <ChatsSidebar />}
 												{!isChatSection && (
 													<>
-														<DashboardSidebarGithubNotice
-															status={githubStatus}
-															isCollapsed={isCollapsed}
-														/>
+														{githubNotice}
 														{workspaceList}
 													</>
 												)}
@@ -473,10 +479,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											fadeEdges={["top", "bottom"]}
 											className="flex-1 overflow-y-auto hide-scrollbar"
 										>
-											<DashboardSidebarGithubNotice
-												status={githubStatus}
-												isCollapsed={isCollapsed}
-											/>
+											{githubNotice}
 											{isChannelsEnabled && !isCollapsed && <ChatsSidebar />}
 											{workspaceList}
 										</OverflowFadeContainer>

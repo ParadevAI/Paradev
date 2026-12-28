@@ -13,6 +13,8 @@ import { buildAgyRouterBlock } from "./agent-wrappers-agy";
 import { buildCodexWrapperExecLine } from "./agent-wrappers-claude-codex-opencode";
 import { buildClaudeRouterBlock } from "./agent-wrappers-common";
 
+import { hasProviderOverride } from "./provider-overrides";
+
 const BIN_DIR = join(mkdtempSync(join(tmpdir(), "superset-bin-")), "Para dev");
 const BIN = join(BIN_DIR, "superset");
 mkdirSync(BIN_DIR);
@@ -121,6 +123,16 @@ describe("buildClaudeRouterBlock", () => {
 		expect(result.OAUTH).toBe("sk-ant-oat01-local");
 	});
 
+	it("sends the confirmed Claude account even after the local default changes", () => {
+		const root = home("https://router.test");
+		writeFileSync(join(root, "state", "agent-local-default-claude"), "");
+		const env = {
+			SUPERSET_HOME_DIR: root,
+			SUPERSET_CHAT_ACCOUNT: "router:team",
+		};
+		expect(launch(env).HEADERS).toContain("x-pdev-account: team");
+		expect(launch({ ...env, SUPERSET_CHAT_ACCOUNT: "local" }).BASE).toBe("");
+	});
 	it("keeps a base URL the user exported", () => {
 		const result = launch({
 			SUPERSET_HOME_DIR: home("https://router.test"),
@@ -129,7 +141,7 @@ describe("buildClaudeRouterBlock", () => {
 		expect(result.BASE).toBe("https://my-proxy.test");
 	});
 
-	it("leaves Claude alone when its settings bring their own gateway", () => {
+	it("leaves Claude alone when its settings bring their own gateway", async () => {
 		const configDir = mkdtempSync(join(tmpdir(), "claude-config-"));
 		writeFileSync(
 			join(configDir, "settings.json"),
@@ -138,6 +150,13 @@ describe("buildClaudeRouterBlock", () => {
 		const env = { SUPERSET_HOME_DIR: home("https://router.test") };
 		const own = launch({ ...env, CLAUDE_CONFIG_DIR: configDir });
 		expect(own.BASE).toBe("");
+		expect(
+			await hasProviderOverride(
+				"claude",
+				{ CLAUDE_CONFIG_DIR: configDir },
+				BIN_DIR,
+			),
+		).toBe(true);
 		expect(own.ARGS).toBe("");
 		expect(launch(env, ["--settings", "{}"]).BASE).toBe("");
 		expect(launch(env, ["--", "--settings"]).BASE).toBe(
@@ -223,13 +242,17 @@ describe("Codex wrapper router provider", () => {
 		expect(provider).toContain(`experimental_bearer_token="${PLACEHOLDER}"`);
 	});
 
-	function routedWith(config: string): boolean {
+	async function routedWith(config: string) {
 		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
 		writeFileSync(join(codexHome, "config.toml"), config);
-		return codexArgs({
+		const routed = codexArgs({
 			SUPERSET_HOME_DIR: routerHome("https://router.test"),
 			CODEX_HOME: codexHome,
 		}).includes('model_provider="paradev-router"');
+		expect(
+			await hasProviderOverride("codex", { CODEX_HOME: codexHome }, BIN_DIR),
+		).toBe(!routed);
+		return routed;
 	}
 
 	it.each([
@@ -237,17 +260,35 @@ describe("Codex wrapper router provider", () => {
 		'model_provider = "openai-compat"\n',
 		'model_provider = "azure" # was = "openai"\n',
 		'model_provider = "openai"\n[profiles.w]\nmodel_provider = "azure"\n',
-	])("keeps a provider the user set in config.toml: %j", (config) => {
-		expect(routedWith(config)).toBe(false);
+	])("keeps a provider the user set in config.toml: %j", async (config) => {
+		expect(await routedWith(config)).toBe(false);
 	});
 
 	it.each([
 		'model_provider = "openai"\nmodel = "gpt-5"\n',
 		"\tmodel_provider='openai' # default\n",
-	])("routes when config.toml names only Codex's default openai provider: %j", (config) => {
-		expect(routedWith(config)).toBe(true);
+	])("routes when config.toml names only Codex's default openai provider: %j", async (config) => {
+		expect(await routedWith(config)).toBe(true);
 	});
 
+	it("carries the confirmed Codex preference across a concurrent change of default", () => {
+		const root = routerHome("https://router.test");
+		writeFileSync(join(root, "state", "agent-local-default-codex"), "");
+		const env = {
+			SUPERSET_HOME_DIR: root,
+			SUPERSET_CHAT_ACCOUNT: "router:team",
+		};
+		expect(codexArgs(env).join(" ")).toContain('"x-pdev-account"="team"');
+		expect(() =>
+			codexArgs({ ...env, OPENAI_BASE_URL: "https://custom.test" }),
+		).toThrow();
+		expect(
+			codexArgs({
+				SUPERSET_HOME_DIR: routerHome("https://router.test"),
+				SUPERSET_CHAT_ACCOUNT: "local",
+			}),
+		).not.toContain('model_provider="paradev-router"');
+	});
 	it("adds nothing without a router account", () => {
 		expect(
 			codexArgs({ SUPERSET_HOME_DIR: routerHome("") }).some((arg) =>

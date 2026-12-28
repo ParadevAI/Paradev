@@ -1,12 +1,14 @@
 import { fileTypeFor } from "@superset/chats-core";
 import {
 	ApiError,
+	type ApiTurnDetails,
 	cachedFileLinks,
 	type SyncApi,
 	type TaskForm,
 } from "@superset/chats-sync";
 import type { AppRouter } from "@superset/trpc";
 import { type createTRPCProxyClient, TRPCClientError } from "@trpc/client";
+import type { SessionLogTicket } from "../sessionLogFollower";
 
 type ApiClient = ReturnType<typeof createTRPCProxyClient<AppRouter>>;
 
@@ -34,7 +36,6 @@ export type ChatsApi = Pick<
 	| "putFilePart"
 	| "finishFileUpload"
 	| "fileLink"
-	| "watchToken"
 	| "answerQuestion"
 	| "registry"
 	| "registryListing"
@@ -47,7 +48,20 @@ export type ChatsApi = Pick<
 	| "startTask"
 	| "commentOnTask"
 	| "taskActivity"
->;
+> & {
+	/** The Dev owner's debug view: each call is refused unless the organization has it on and the person owns the Dev. */
+	debug: {
+		enabled: () => Promise<boolean>;
+		/** Where the Dev's box streams a box turn's work in the chat. */
+		watchToken: SyncApi["watchToken"];
+		/** A debug ticket for the Dev's session log in the chat, where its function turns write; null when it has none. */
+		sessionLog: (
+			devId: string,
+			groupId: string,
+		) => Promise<SessionLogTicket | null>;
+		turnTrace: (turnId: string) => Promise<ApiTurnDetails["trace"]>;
+	};
+};
 
 /**
  * The sync layer retries a failed request only when it never reached the API,
@@ -151,8 +165,17 @@ export function createChatsApi(
 					plugins,
 				}),
 			) as ReturnType<ChatsApi["installListing"]>,
-		watchToken: (devId, groupId) =>
-			call(chats.watchToken.mutate({ devId, groupId })),
+		debug: {
+			enabled: () => call(chats.debug.enabled.query()),
+			watchToken: (devId, groupId) =>
+				call(chats.debug.watchToken.mutate({ devId, groupId })),
+			sessionLog: (devId, groupId) =>
+				call(chats.debug.sessionLog.mutate({ devId, groupId })),
+			turnTrace: (turnId) =>
+				call(chats.debug.turnTrace.query({ turnId })) as Promise<
+					ApiTurnDetails["trace"]
+				>,
+		},
 		messageDetails: (messageId) =>
 			call(chats.messageDetails.query({ messageId })) as ReturnType<
 				ChatsApi["messageDetails"]

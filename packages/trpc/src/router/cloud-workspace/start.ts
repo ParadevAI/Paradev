@@ -305,6 +305,7 @@ async function start(args: StartCloudWorkspaceInput) {
 
 	// Naming reads the prompt, and only when nobody typed a name.
 	const job = {
+		providerSandboxId,
 		cloudWorkspaceId: row.id,
 		...(args.name ? {} : { namingPrompt: args.prompt ?? "" }),
 		...(args.launch ? { launch: queuedLaunch(args.launch, openAsChat) } : {}),
@@ -314,7 +315,12 @@ async function start(args: StartCloudWorkspaceInput) {
 	try {
 		await args.beforeProvision?.(row.id);
 	} catch (error) {
-		await archiveCloudWorkspace(row, { kind: "system" }, "move_failed");
+		await archiveCloudWorkspace(
+			row,
+			{ kind: "system" },
+			"move_failed",
+			providerSandboxId,
+		);
 		throw error;
 	}
 	nudge(row.organizationId, "cloud_workspaces");

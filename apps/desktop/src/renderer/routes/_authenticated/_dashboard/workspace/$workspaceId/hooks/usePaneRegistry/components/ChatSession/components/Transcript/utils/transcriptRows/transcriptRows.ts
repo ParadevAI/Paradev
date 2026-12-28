@@ -1,9 +1,12 @@
 import {
+	continuationKind,
+	isBlockingApproval,
 	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 	type UserStop,
 } from "@superset/chat/core";
 import type {
@@ -27,6 +30,8 @@ import {
 } from "../turnChangedFiles";
 import { turnPageLinks } from "../turnPageLinks";
 
+type InputState = "requested" | "waiting";
+
 export type TranscriptRow =
 	| {
 			kind: "working";
@@ -35,8 +40,7 @@ export type TranscriptRow =
 			startedAtMs: number;
 			completedAtMs: number | undefined;
 			running: boolean;
-			/** The turn is held on a question or approval only the user can answer. */
-			waiting: boolean;
+			inputState?: InputState;
 			stopped: boolean;
 			thinkingSinceMs?: number;
 	  }
@@ -51,6 +55,8 @@ export type TranscriptRow =
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
 			afterTarget?: boolean;
+			/** A tool call that no turn or message of the user came after, so its card can still continue the chat. */
+			latest?: boolean;
 	  }
 	| { kind: "outbox"; key: string; groupStart: boolean; entry: OutboxEntry }
 	| {
@@ -82,6 +88,8 @@ export type TranscriptRow =
 			key: string;
 			groupStart: false;
 			item: AgentMessage;
+			replyIds: readonly string[];
+			partial: boolean;
 	  }
 	| {
 			kind: "changed_files";
@@ -122,8 +130,14 @@ function stoppedByUser(turn: Turn): boolean {
 	return turn.status === "interrupted" && !turn.error?.kind;
 }
 
-function asksTheUser(entry: TurnGroup["entries"][number]): boolean {
-	return entry.kind === "item" && isPendingApproval(entry.item);
+function pendingInput(entries: TurnGroup["entries"]): InputState | undefined {
+	let state: InputState | undefined;
+	for (const entry of entries) {
+		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
+		if (isBlockingApproval(entry.item)) return "waiting";
+		state = "requested";
+	}
+	return state;
 }
 
 function inFlight(item: Item): boolean {
@@ -181,7 +195,7 @@ export function transcriptRows(
 	const rows: TranscriptRow[] = [];
 	const echoedClientIds = new Set<string>();
 
-	for (const group of groups) {
+	for (const [groupIndex, group] of groups.entries()) {
 		let groupStart = true;
 		const push = (row: TranscriptRow) => {
 			rows.push(row);
@@ -210,7 +224,7 @@ export function transcriptRows(
 			unwrapLoneCall();
 			run = null;
 		};
-		const pushItem = (item: Item) => {
+		const pushItem = (item: Item, latest = false) => {
 			endRun();
 			const clientId =
 				item.kind === "user_message"
@@ -236,6 +250,7 @@ export function transcriptRows(
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
 				...(afterTarget ? { afterTarget } : {}),
+				...(latest ? { latest } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;
 		};
@@ -266,9 +281,20 @@ export function transcriptRows(
 			runAt = rows.length;
 			push(run);
 		};
+		const lastMessageAt = group.entries.findLastIndex(
+			(entry) => entry.kind === "item" && entry.item.kind === "user_message",
+		);
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
+				const next =
+					group.entries[index + 1] ?? groups[groupIndex + 1]?.entries[0];
+				if (
+					next?.kind === "item" &&
+					next.item.kind === "user_message" &&
+					continuationKind(next.item as UserMessage)
+				)
+					continue;
 				push({
 					kind: "turn_status",
 					key: `stop:${entry.item.id}`,
@@ -317,7 +343,7 @@ export function transcriptRows(
 				}
 				addTools(chunk, chunk, index);
 				chunk = [];
-				pushItem(tool);
+				pushItem(tool, group === groups.at(-1) && index > lastMessageAt);
 			}
 			addTools(chunk, chunk, index);
 		}
@@ -340,9 +366,9 @@ export function transcriptRows(
 		}
 		if (turn) {
 			const running = turn.status === "running";
-			const waiting = running && group.entries.some(asksTheUser);
+			const inputState = running ? pendingInput(group.entries) : undefined;
 			const thinkingSinceMs =
-				running && !waiting ? thinkingSince(turn, group.entries) : undefined;
+				running && !inputState ? thinkingSince(turn, group.entries) : undefined;
 			push({
 				kind: "working",
 				key: `working:${group.turnId}`,
@@ -350,7 +376,7 @@ export function transcriptRows(
 				startedAtMs: turn.startedAtMs,
 				completedAtMs: turn.completedAtMs,
 				running,
-				waiting,
+				...(inputState ? { inputState } : {}),
 				stopped: stoppedByUser(turn),
 				...(thinkingSinceMs === undefined ? {} : { thinkingSinceMs }),
 			});
@@ -360,16 +386,14 @@ export function transcriptRows(
 			stoppedByUser(turn) &&
 			((turn.completedAtMs ?? turn.startedAtMs) - turn.startedAtMs >= 1000 ||
 				group.entries.some((entry) => entry.kind === "user_stop"));
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
 				groupStart,
 				turnId: group.turnId,
-				status: turn.status,
+				status,
 				error: withNoticeDetail(turn.error, noticeDetail),
 				latest: group === groups.at(-1),
 			});

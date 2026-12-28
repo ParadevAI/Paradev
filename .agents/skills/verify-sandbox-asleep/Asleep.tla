@@ -184,8 +184,8 @@ Unarchive ==
           /\ status' = "asleep"
           /\ UNCHANGED <<name, expiresAt, watch>>
        [] OTHER ->
-          /\ status' = "provisioning" /\ name' = name + 1
-          /\ UNCHANGED <<expiresAt, watch>>
+          /\ status' = "provisioning" /\ name' = name + 1 /\ expiresAt' = -1
+          /\ UNCHANGED watch
   /\ UNCHANGED <<stopName, now, box, boxExpires, inflight, snap, closed, stopSeen, gen, snapGen>>
 
 \* --- the wait's retire: an asleep row past its wait, or a create stuck in

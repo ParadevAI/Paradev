@@ -12,6 +12,7 @@ import {
 	getHostWorkspacesQueryPrefix,
 	hostWorkspacesQueryOptions,
 	ownWorkspaceRefetchInterval,
+	removeCachedWorkspace,
 	WORKSPACES_REFETCH_INTERVAL_MS,
 } from "./hostWorkspacesQuery";
 
@@ -166,6 +167,31 @@ describe("polling", () => {
 		client.clear();
 	});
 
+	test("a quick return reuses a successful list but invalidation still refreshes it", async () => {
+		const client = new QueryClient();
+		let calls = 0;
+		const list = async () => {
+			calls++;
+			return rows;
+		};
+		const options = (visible: boolean) =>
+			hostWorkspacesQueryOptions(host(true), "https://relay/m1", list, visible);
+		const home = new QueryObserver(client, options(true));
+		const unsubscribe = home.subscribe(() => {});
+		await intervals(0);
+		home.setOptions(options(false));
+		home.setOptions(options(true));
+		await intervals(0);
+		expect(calls).toBe(1);
+		home.setOptions(options(false));
+		await client.invalidateQueries({ queryKey: options(true).queryKey });
+		home.setOptions(options(true));
+		await intervals(0);
+		expect(calls).toBe(2);
+		unsubscribe();
+		client.clear();
+	});
+
 	test("a covered Home stops listing workspaces and lists them at once when uncovered", async () => {
 		const client = new QueryClient();
 		let calls = 0;
@@ -199,4 +225,52 @@ describe("polling", () => {
 		expect(ownWorkspaceRefetchInterval("w2", true)(query(rows))).toBe(false);
 		expect(ownWorkspaceRefetchInterval("w1", false)(query(rows))).toBe(false);
 	});
+});
+
+test("a pending host list cannot restore an optimistically deleted workspace", async () => {
+	const client = new QueryClient();
+	const queryKey = getHostWorkspacesQueryKey("m1", "org");
+	client.setQueryData(queryKey, rows);
+	let respond: (value: HostWorkspaceRow[]) => void = () => {};
+	const pending = new Promise<HostWorkspaceRow[]>((resolve) => {
+		respond = resolve;
+	});
+	const response = client
+		.fetchQuery({ queryKey, queryFn: () => pending })
+		.catch(() => undefined);
+	removeCachedWorkspace(client, "m1", "w1");
+	respond(rows);
+	await response;
+	expect(client.getQueryData(queryKey)).toEqual([]);
+	client.clear();
+});
+
+test("deleting a workspace leaves unrelated list reads on the same machine alone", async () => {
+	const client = new QueryClient();
+	const unrelated = [{ ...rows[0], id: "w2" }] as HostWorkspaceRow[];
+	client.setQueryData(getHostWorkspacesQueryKey("m1", "org"), rows);
+	const other = getHostWorkspacesQueryKey("m1", "other");
+	const read = client.fetchQuery({
+		queryKey: other,
+		queryFn: async () => unrelated,
+	});
+	removeCachedWorkspace(client, "m1", "w1");
+	await expect(read).resolves.toEqual(unrelated);
+	client.clear();
+});
+
+test("an older poll cannot restore a deleted workspace in another organization", async () => {
+	const client = new QueryClient();
+	const current = getHostWorkspacesQueryKey("m1", "org");
+	const other = getHostWorkspacesQueryKey("m1", "other");
+	client.setQueryData(current, rows);
+	client.setQueryData(other, rows);
+	const poll = client
+		.fetchQuery({ queryKey: other, queryFn: async () => rows })
+		.catch(() => undefined);
+	removeCachedWorkspace(client, "m1", "w1");
+	await poll;
+	expect(client.getQueryData(current)).toEqual([]);
+	expect(client.getQueryData(other)).toEqual([]);
+	client.clear();
 });
