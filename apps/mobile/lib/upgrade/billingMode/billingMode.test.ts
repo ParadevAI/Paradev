@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { billingAccess } from "./billingAccess";
 import { billingMode } from "./billingMode";
+import { billingMode as iosBillingMode } from "./billingMode.ios";
 import type { BillingMode } from "./billingMode.types";
 
 const HOST = "app.example.test";
@@ -15,6 +16,10 @@ function access(mode: BillingMode, isPaid: boolean, isOwner = true) {
 }
 
 describe("billingMode", () => {
+	test("iOS neither links nor names the host", async () => {
+		expect(await iosBillingMode()).toBe("none");
+	});
+
 	test("Android names the host in plain text", async () => {
 		expect(await billingMode()).toBe("text");
 	});
