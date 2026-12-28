@@ -13,7 +13,7 @@ import type {
 export type AdapterEvent =
 	| { kind: "item"; item: Item; turnId: string }
 	| { kind: "delta"; delta: Delta }
-	| { kind: "turn"; turn: Turn }
+	| { kind: "turn"; turn: Turn; revision?: true }
 	| { kind: "session"; session: Partial<SessionState> };
 
 export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
@@ -65,6 +65,7 @@ export interface HarnessAdapter {
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;
+	hasConfirmedModel?(modelId: string): boolean;
 	canSteer?(): boolean;
 	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
 	steer?(content: UserContent[]): Promise<boolean>;

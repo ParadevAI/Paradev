@@ -1,7 +1,11 @@
+"use client";
+
+import { useLingui } from "@lingui/react";
 import Image from "next/image";
 import type { Testimonial } from "@/app/[lang]/components/WallOfLoveSection/constants";
 
 export function QuoteCard({ testimonial }: { testimonial: Testimonial }) {
+	const { i18n } = useLingui();
 	return (
 		<a
 			href={testimonial.url}
@@ -23,7 +27,7 @@ export function QuoteCard({ testimonial }: { testimonial: Testimonial }) {
 				<div className="min-w-0 text-sm">
 					<p className="font-medium text-foreground">{testimonial.author}</p>
 					<p className="truncate text-muted-foreground">
-						{testimonial.role ?? testimonial.handle}
+						{testimonial.role ? i18n._(testimonial.role) : testimonial.handle}
 					</p>
 				</div>
 			</div>

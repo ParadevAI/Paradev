@@ -114,7 +114,7 @@ export function QuestionForm({
 								className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 gap-y-1"
 								key={entry.field.id}
 							>
-								<dt className="col-start-2 text-muted-foreground text-xs leading-4 wrap-break-word">
+								<dt className="col-start-2 text-muted-foreground wrap-break-word">
 									{entry.field.title ?? entry.field.description ?? form.message}
 								</dt>
 								<dd className="col-span-2 grid grid-cols-subgrid">

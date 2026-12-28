@@ -1,0 +1,7 @@
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+	[data-chat-code-block]:not(:hover, :focus-within)
+		:is(.chat-wrap-lines, [data-chat-copy="ready"]),
+	.chat-code-end:not(:hover, :focus-within) [data-chat-copy="ready"] {
+		opacity: 0;
+	}
+}

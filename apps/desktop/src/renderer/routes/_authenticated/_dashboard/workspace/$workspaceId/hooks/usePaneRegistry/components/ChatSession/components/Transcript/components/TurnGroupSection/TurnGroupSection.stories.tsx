@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { deriveChildrenByParent } from "@superset/chat/core";
 import type { AgentMessage, Item } from "@superset/chat/protocol";
+import { offlineHost } from "renderer/lib/storybook/storyOfflineHost";
 import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../../../providers/TurnFailureActionsProvider";
@@ -23,7 +24,6 @@ import {
 	WIDE_PANE,
 } from "../ToolCallRow/storyChecks";
 import { withNestedItems } from "../ToolCallRow/storyProviders";
-import { offlineHost } from "./components/TurnChangesCard/storyOfflineHost";
 import { TurnGroupSection } from "./TurnGroupSection";
 
 const reply: AgentMessage = {
@@ -135,6 +135,8 @@ const ROWS = {
 	replyFooter: {
 		kind: "reply_footer",
 		key: "footer-1",
+		replyIds: [reply.id],
+		partial: false,
 		groupStart: false,
 		item: reply,
 	},
@@ -169,7 +171,6 @@ const meta = {
 	beforeEach: () => freezeNow(),
 	args: {
 		row: ROWS.working,
-		lastReply: true,
 		snapshot: SNAPSHOT,
 		childrenByParent: deriveChildrenByParent(SNAPSHOT),
 		isEntryCollapsed: (_key, defaultCollapsed) => defaultCollapsed,
@@ -257,6 +258,7 @@ const WHOLE_TURN = [
 	ROWS.changedFiles,
 	failedLong,
 	ROWS.worked,
+	{ ...ROWS.replyFooter, partial: true },
 ];
 
 export const WholeTurnNarrow: Story = {

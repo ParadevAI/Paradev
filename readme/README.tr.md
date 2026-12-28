@@ -269,7 +269,7 @@ Paradev'in önceki adı Superset'ti; CLI komutunun hâlâ `superset` olmasının
 <summary>Paradev hangi kodlama ajanlarını destekliyor ve kendi aboneliklerimi kullanmaya devam edebilir miyim?</summary>
 <br />
 
-Paradev; Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp ve daha fazlası için yerleşik destek sunar, ayrıca başka herhangi bir CLI ajanını da ekleyebilirsiniz. Claude Code, Codex, OpenCode ve Pi sohbet olarak da çalışabilir. Ajanlar kendi aboneliklerinizi ve API anahtarlarınızı kullanır; Paradev model çağrılarını proxy üzerinden geçirmez. [Desteklenen ajanlar belgeleri](https://docs.paradev.com/supported-agents)
+Paradev; Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp ve daha fazlası için yerleşik destek sunar, ayrıca başka herhangi bir CLI ajanını da ekleyebilirsiniz. Claude Code, Codex, OpenCode ve Pi sohbet olarak da çalışabilir. Ajanlar kendi aboneliklerinizi ve API anahtarlarınızı kullanır; sağlayıcınız sizi doğrudan faturalandırır. [Desteklenen ajanlar belgeleri](https://docs.paradev.com/supported-agents)
 
 </details>
 

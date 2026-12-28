@@ -257,6 +257,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {此主机上#个结果} other {此主机上#个结果}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {#个结果} other {#个结果}}"
 
@@ -1052,6 +1053,9 @@ msgstr "{count}个GitHub星标"
 
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} 台主机运行的主机服务比此应用旧"
+
+msgid "{count} per seat"
+msgstr "每席位 {count} 个"
 
 msgid "{count} selected"
 msgstr "已选择 {count} 个"
@@ -2108,8 +2112,8 @@ msgstr "从第一次通话到发出 offer 大约三周，最后是一次带薪�
 msgid "About you"
 msgstr "关于你"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "当然可以。Paradev不代理任何API调用。你直接用自己的API密钥对接所选的AI提供商，成本和用量完全由你掌控。"
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "当然可以。你可以在任何 AI 提供商处使用自己的订阅或 API 密钥，并由提供商直接向你收费。这意味着你可以完全掌控成本和用量。"
 
 msgid "Accent"
 msgstr "强调色"
@@ -2711,6 +2715,9 @@ msgstr "你离开时也在运行的智能体"
 msgid "Agents use this account when they call Linear tools."
 msgstr "智能体调用 Linear 工具时会使用此账号。"
 
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "智能体使用你自己的订阅和密钥，由提供商直接向你收费。“本地”账户的调用直接发送给提供商。在你自己的机器上，“托管”的 Claude Code、Codex 或 Antigravity 账户的调用会经过 {companyName} 的路由器。"
+
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev 排行榜上所有开发者的智能体使用汇总：token、成本、缓存使用情况，以及大家最常选用的模型。"
 
@@ -3095,6 +3102,9 @@ msgstr "回答：{0}"
 
 msgid "Answered"
 msgstr "已回答"
+
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "就职于 Anthropic 和 Y Combinator，Monzo 联合创始人"
 
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic拒绝了此API密钥。"
@@ -3502,6 +3512,9 @@ msgstr "就这几行向AI提问…"
 
 msgid "Ask the AI…"
 msgstr "问问AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "请让工作区所有者管理此连接。"
 
 msgid "Ask to make changes"
 msgstr "请求进行修改"
@@ -4183,6 +4196,9 @@ msgstr "公开构建"
 msgid "Build your own"
 msgstr "自己动手构建"
 
+msgid "Building open source software for GTM teams"
+msgstr "为 GTM 团队开发开源软件"
+
 msgid "Building the last piece of software"
 msgstr "打造最后一款软件"
 
@@ -4491,6 +4507,12 @@ msgstr "分类"
 
 msgid "Caution"
 msgstr "当心"
+
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "Adam（YC W25）CEO，曾任职于 Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "cfo.ai CEO，曾任职于 Sandbox VR 和 Zynga"
 
 msgid "Certificate Authority Invalid"
 msgstr "证书颁发机构无效"
@@ -4815,6 +4837,9 @@ msgstr "检查已跳过"
 msgid "Checks unavailable"
 msgstr "检查不可用"
 
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "0G Labs 首席增长官，Avalanche Foundation 前 CEO"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "选择 {pluginLabel} 账户"
 
@@ -4865,6 +4890,9 @@ msgstr "选择复制格式"
 
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "选择从顶栏打开更改视图的方式"
+
+msgid "Choose how this host appears in the sidebar."
+msgstr "选择此主机在侧边栏中的显示方式。"
 
 msgid "Choose MCP servers for this message"
 msgstr "为这条消息选择MCP服务器"
@@ -5370,8 +5398,26 @@ msgstr "云工作区使用每个代理自己的账号运行它。添加你使用
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Browser Use 联合创始人兼 CEO"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Browser Use 联合创始人兼 CTO"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Mastra 联合创始人兼 CTO"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "联合创始人兼 CTO，TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Sorce（YC F25）联合创始人"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Tolmo（YC P26）联合创始人，曾任职于 Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Trip to Japan 联合创始人"
 
 msgid "Code"
 msgstr "代码"
@@ -5381,6 +5427,9 @@ msgstr "代码块"
 
 msgid "Code Block"
 msgstr "代码块"
+
+msgid "Codex at OpenAI"
+msgstr "OpenAI Codex 团队"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -6169,6 +6218,9 @@ msgstr "复制组织ID"
 msgid "Copy Page URL"
 msgstr "复制页面URL"
 
+msgid "Copy partial response"
+msgstr "复制部分回复"
+
 msgid "Copy path"
 msgstr "复制路径"
 
@@ -6181,17 +6233,26 @@ msgstr "复制相对路径"
 msgid "Copy Relative Path"
 msgstr "复制相对路径"
 
+msgid "Copy response"
+msgstr "复制回复"
+
 msgid "Copy Selection"
 msgstr "复制所选内容"
 
 msgid "Copy session ID"
 msgstr "复制会话 ID"
 
+msgid "Copy table"
+msgstr "复制表格"
+
 msgid "Copy task ID"
 msgstr "复制任务 ID"
 
 msgid "Copy terminal ID"
 msgstr "复制终端ID"
+
+msgid "Copy text"
+msgstr "复制文本"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "将工作区路径复制到剪贴板"
@@ -6630,6 +6691,9 @@ msgstr "无法更改触发器"
 
 msgid "Couldn't check"
 msgstr "无法检查"
+
+msgid "Couldn't check connected accounts."
+msgstr "无法检查已连接的账号。"
 
 msgid "Couldn't check the move"
 msgstr "无法检查移动状态"
@@ -7369,6 +7433,9 @@ msgstr "额度"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位于packages/ui之外的跨功能组件——新建组件之前先来这里看看"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "Tsenta（YC S26）CTO"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+点击"
 
@@ -7625,9 +7692,6 @@ msgstr "删除账户？"
 
 msgid "Delete agent"
 msgstr "删除智能体"
-
-msgid "Delete all…"
-msgstr "全部删除…"
 
 msgid "Delete anyway"
 msgstr "仍然删除"
@@ -7980,6 +8044,9 @@ msgstr "开发者：{author}"
 msgid "Developer"
 msgstr "开发者"
 
+msgid "Developer tooling at Nx"
+msgstr "Nx 开发者工具"
+
 msgid "Developer tools"
 msgstr "开发者工具"
 
@@ -8061,8 +8128,14 @@ msgstr "工作区唤醒后将打开差异"
 msgid "Digital Product Designer"
 msgstr "数字产品设计师"
 
+msgid "Direct message"
+msgstr "私信"
+
 msgid "Direct mode"
 msgstr "直接模式"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Nx 工程总监，typescript-eslint 创建者"
 
 msgid "Directory"
 msgstr "目录"
@@ -8739,6 +8812,9 @@ msgstr "已结束"
 msgid "Ending the call"
 msgstr "正在结束通话"
 
+msgid "Engineer at Mastra"
+msgstr "Mastra 工程师"
+
 msgid "Ensure no regression"
 msgstr "确保没有回归"
 
@@ -8961,6 +9037,9 @@ msgstr "报道 {productName} 所需的一切：公司简介、最新动态、标
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "你发布过的所有内容都会被删除，而不是隐藏。你之后可以重新加入，届时会根据此机器上仍保留的记录重新生成。"
 
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "知乎前工程负责人"
+
 msgid "Executable"
 msgstr "可执行文件"
 
@@ -9016,6 +9095,9 @@ msgstr "展开分组"
 
 msgid "Expand project"
 msgstr "展开项目"
+
+msgid "Expand table"
+msgstr "展开表格"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "将右侧面板扩展至整个窗口，或恢复原状"
@@ -10079,11 +10161,20 @@ msgstr "找到12处tooltip调用"
 msgid "Founder & CEO, WowMakers"
 msgstr "创始人兼 CEO，WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Expand AI 创始人，Stellate 联合创始人"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "State Method 创始人，AI 工程师"
+
 msgid "Founders"
 msgstr "创始人"
 
 msgid "Founding Engineer"
 msgstr "创始工程师"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Autumn（YC S25）创始工程师"
 
 msgid "Free"
 msgstr "免费版"
@@ -10710,6 +10801,9 @@ msgstr "主机"
 msgid "Host"
 msgstr "主机"
 
+msgid "Host appearance"
+msgstr "主机外观"
+
 msgid "Host ID"
 msgstr "主机ID"
 
@@ -11235,6 +11329,9 @@ msgstr "信息"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initials"
+msgstr "首字母"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "通过getInitials生成首字母兜底，尺寸xs→xl"
@@ -11859,6 +11956,9 @@ msgstr "语言"
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "语言已在此设备上保存，但同步到你的账户失败。"
 
+msgid "Laptop"
+msgstr "笔记本电脑"
+
 msgid "Laptop closed"
 msgstr "笔记本已合上"
 
@@ -11871,6 +11971,9 @@ msgstr "大型"
 
 msgid "Largest machine"
 msgstr "最大机器"
+
+msgid "Last 24 hours"
+msgstr "过去 24 小时"
 
 msgid "Last 3 months"
 msgstr "最近3个月"
@@ -11911,6 +12014,9 @@ msgstr "每月最后一天"
 
 msgid "Last day of each month at {time}"
 msgstr "每月最后一天{time}"
+
+msgid "Last hour"
+msgstr "过去 1 小时"
 
 msgid "Last run"
 msgstr "上次运行"
@@ -13165,6 +13271,9 @@ msgstr "模型"
 msgid "Model"
 msgstr "模型"
 
+msgid "Model calls go through Paradev's router."
+msgstr "模型调用会经过 Paradev 的路由器。"
+
 msgid "Model context usage"
 msgstr "模型上下文用量"
 
@@ -13185,6 +13294,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "适中的推理投入"
+
+msgid "Monitor"
+msgstr "显示器"
 
 msgid "Monitor agents from your phone."
 msgstr "在手机上监控智能体。"
@@ -14473,9 +14585,6 @@ msgstr "暂无工作区"
 msgid "No workspaces."
 msgstr "没有工作区。"
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "不会。{companyName} 从不代理模型调用。智能体使用你自己的订阅和密钥。"
-
 msgid "No. Runs on machines you own"
 msgstr "否。在你自己的机器上运行"
 
@@ -14798,6 +14907,9 @@ msgstr "离线，上次在线 {0}"
 msgid "OK"
 msgstr "确定"
 
+msgid "Older than 30 days"
+msgstr "超过 30 天"
+
 msgid "On"
 msgstr "开启"
 
@@ -14837,8 +14949,8 @@ msgstr "本页内容"
 msgid "On window change"
 msgstr "窗口更改时"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "在你自己的机器上。仓库、worktree、终端输出和智能体会话默认都留在本地；云端同步只涉及账户和组织的元数据。Paradev不代理任何API调用。"
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "在你的机器上。仓库、工作树、终端输出和智能体会话默认保留在本地；云同步仅涵盖账户和组织元数据。模型调用会发送给你的 AI 提供商；如果你使用“托管”的智能体账户，调用会经过 Paradev 的路由器。"
 
 msgid "On-screen Keyboard"
 msgstr "屏幕键盘"
@@ -14917,6 +15029,9 @@ msgstr "只有 {organizationName} 的管理员可以邀请新成员"
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "只有 Dev 的所有者能读取它记住的内容。"
+
+msgid "Only a live chat using the selected model can continue"
+msgstr "只能继续使用所选模型且仍在运行的聊天"
 
 msgid "Only an organization owner can change the plan."
 msgstr "只有组织所有者才能更改方案。"
@@ -15008,6 +15123,9 @@ msgstr "只有作者才能编辑评论"
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "仅发送了前 {MAX_ATTACHMENTS} 个文件"
 
+msgid "Only the host owner can change its appearance"
+msgstr "只有主机所有者可以更改其外观"
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主机所有者可以允许云端工作区访问它"
 
@@ -15022,9 +15140,6 @@ msgstr "只有所有者可以更改分享对象"
 
 msgid "Only the owner can run this automation"
 msgstr "只有所有者能运行这个自动化"
-
-msgid "Only the owner can view prompt history"
-msgstr "只有所有者能查看提示词历史"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "只有所有者或组织所有者可以归档此自动化"
@@ -15588,6 +15703,9 @@ msgstr "正在打开终端"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "将打开浏览器。使用你的 Claude 套餐。"
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Pioneer Fund 运营合伙人"
+
 msgid "Operator"
 msgstr "操作员"
 
@@ -16014,6 +16132,9 @@ msgstr "Paradev钩子"
 msgid "Paradev in-app browser"
 msgstr "Paradev 应用内浏览器"
 
+msgid "Paradev investor"
+msgstr "Paradev 投资人"
+
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面应用。留下邮箱，我们会把下载链接发给你，在Mac上打开即可。"
 
@@ -16097,6 +16218,9 @@ msgstr "Paradev 每周更新日志：桌面应用、移动应用、CLI 和云工
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "此名称由 Paradev 保留，工作区不会收到它。请删除它，并以其他名称添加该值。"
+
+msgid "Paradev reviews"
+msgstr "Paradev 用户评价"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的开发者机器上本地运行。我们不存储你的代码或AI对话，并且Paradev已通过独立审计机构的SOC 2 Type II审计。可在{trustHost}索取报告并查阅我们的安全文档。"
@@ -16660,6 +16784,9 @@ msgstr "PR审查评论"
 msgid "PR review submitted…"
 msgstr "提交了PR审查…"
 
+msgid "PR updates paused"
+msgstr "PR 更新已暂停"
+
 msgid "PR URL"
 msgstr "PR链接"
 
@@ -16809,6 +16936,9 @@ msgstr "主键"
 
 msgid "Primitives"
 msgstr "基础组件"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Cloudflare 首席工程师"
 
 msgid "Print"
 msgstr "打印"
@@ -17605,6 +17735,9 @@ msgstr "重新连接 {name}"
 
 msgid "Reconnect Google"
 msgstr "重新连接Google"
+
+msgid "Reconnect in ChatGPT"
+msgstr "在 ChatGPT 中重新连接"
 
 msgid "Reconnect Linear"
 msgstr "重新连接Linear"
@@ -18423,9 +18556,6 @@ msgstr "将对话恢复到此处"
 msgid "Restore this automation to run it"
 msgstr "恢复此自动化后才能运行"
 
-msgid "Restore this automation to view prompt history"
-msgstr "恢复此自动化后才能查看提示词历史"
-
 msgid "Restore this version?"
 msgstr "恢复这个版本？"
 
@@ -18527,6 +18657,12 @@ msgstr "重置后继续"
 msgid "Resume automation"
 msgstr "恢复自动化"
 
+msgid "Resumed"
+msgstr "已继续"
+
+msgid "Resumed after update"
+msgstr "更新后已继续"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "已恢复自动化"
@@ -18555,6 +18691,9 @@ msgstr "正在恢复聊天会话"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒后继续"
+
+msgid "Retention expired"
+msgstr "保留期已过"
 
 msgid "Retry"
 msgstr "重试"
@@ -18685,6 +18824,10 @@ msgstr "审查者"
 
 msgid "Reviews"
 msgstr "审查"
+
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "用户评价"
 
 msgid "Reviews: {label}"
 msgstr "审查：{label}"
@@ -18929,6 +19072,9 @@ msgstr "正在运行自动化"
 msgid "Running bun test…"
 msgstr "正在运行bun test…"
 
+msgid "Running coding agents in parallel"
+msgstr "并行运行编码智能体"
+
 msgid "Running now"
 msgstr "正在运行"
 
@@ -18998,6 +19144,9 @@ msgstr "全部保存"
 msgid "Save and continue"
 msgstr "保存并继续"
 
+msgid "Save and run"
+msgstr "保存并运行"
+
 msgid "Save and send"
 msgstr "保存并发送"
 
@@ -19045,6 +19194,9 @@ msgstr "保存视图"
 
 msgid "Save without setup"
 msgstr "保存但不设置"
+
+msgid "Save your changes before running this automation?"
+msgstr "要在运行此自动化之前保存更改吗？"
 
 msgid "Saved"
 msgstr "已保存"
@@ -19766,6 +19918,9 @@ msgstr "将返回到 <0>{0}</0>"
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "将返回到<0>此电脑上的应用</0>"
 
+msgid "Senior Product Designer & Design Engineer"
+msgstr "高级产品设计师兼设计工程师"
+
 msgid "Sensitive"
 msgstr "敏感"
 
@@ -19808,6 +19963,9 @@ msgstr "在你重新连接之前，Sentry触发器会停止触发。该集成仍
 
 msgid "Separator"
 msgstr "分隔线"
+
+msgid "Server"
+msgstr "服务器"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "服务可用性发布在<0>{statusHost}</0>，安全与合规文档在<1>{trustHost}</1>。"
@@ -20381,6 +20539,9 @@ msgstr "登录 GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "在终端中登录智能体，然后继续。"
+
+msgid "Sign in to the agent in a terminal."
+msgstr "在终端中登录智能体。"
 
 msgid "Sign in to view this page"
 msgstr "登录以查看此页面"
@@ -21533,6 +21694,9 @@ msgstr "切换工作区"
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "将于 {0} 切换到 {nextPlanName}"
 
+msgid "Switching to Paradev from another tool"
+msgstr "从其他工具转到 Paradev"
+
 msgid "Switching…"
 msgstr "正在切换…"
 
@@ -21984,6 +22148,9 @@ msgstr "应用版本为 {appVersion}，但连接的是由其他程序（可能�
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "此自动化及其运行历史将被删除。此操作无法撤销。"
 
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "自动化已在其他位置更改。请在再次保存前检查你的选择。"
+
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"
 
@@ -22331,6 +22498,9 @@ msgstr "额度池每月重置。"
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "主仓库必须是该环境的仓库之一"
 
+msgid "The product and the team"
+msgstr "产品与团队"
+
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "按原样使用项目的检出: 文件和分支是共享的"
 
@@ -22414,6 +22584,9 @@ msgstr "无法创建用于新工作区的模板；已保留当前构建"
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "标题会显示在此页面列出的所有位置以及链接预览中。"
 
+msgid "The tool reported an unlinked account."
+msgstr "工具报告有一个未关联的账号。"
+
 msgid "The turn failed"
 msgstr "本轮失败"
 
@@ -22436,6 +22609,12 @@ msgstr "无法创建工作区。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "无法连接到工作区。请检查它是否正在运行，然后重试。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。然后请回到这里继续。"
 
 msgid "The workspace did not become ready."
 msgstr "工作区未能就绪。"
@@ -22662,6 +22841,9 @@ msgstr "此目录不存在。终端脚本将回退到工作区根目录。"
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此邮箱已通过其他登录方式注册，且提供方未将其确认为已验证。请使用你之前使用的方式登录。"
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "此环境已阻止使用此插件。请检查环境设置。"
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23395,6 +23577,9 @@ msgstr "立即试用"
 msgid "Try saying"
 msgstr "试着说"
 
+msgid "TS Lead at Webflow"
+msgstr "Webflow TS 负责人"
+
 msgid "Tufte"
 msgstr "Tufte"
 
@@ -24005,6 +24190,9 @@ msgstr "用法：/{name} {hint}"
 msgid "Use “{0}”"
 msgstr "使用“{0}”"
 
+msgid "Use {email} in ChatGPT"
+msgstr "在 ChatGPT 中使用 {email}"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "使用相对于工作区的路径或绝对路径文件夹。"
 
@@ -24059,8 +24247,8 @@ msgstr "在手机上使用 Paradev"
 msgid "Use Paradev on your phone with Pro."
 msgstr "通过 Pro 在手机上使用 Paradev。"
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "使用你已有的智能体套餐和 API 密钥。模型调用直接发往你的服务商。"
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "使用你已有的智能体套餐和 API 密钥。由提供商直接向你收费。"
 
 msgid "Use the best agent. Never get locked in."
 msgstr "用最好的智能体，永不被锁定。"
@@ -24143,6 +24331,12 @@ msgstr "使用你的 ChatGPT 套餐。你只需批准一个短代码。"
 
 msgid "Uses your plan's limits."
 msgstr "使用你的套餐额度。"
+
+msgid "Using Paradev every day"
+msgstr "每天使用 Paradev"
+
+msgid "Using the mobile app"
+msgstr "使用移动应用"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId与该工作区的项目不匹配"
@@ -24273,6 +24467,9 @@ msgstr "在GitHub上查看"
 
 msgid "VIEW ON GITHUB"
 msgstr "在GitHub上查看"
+
+msgid "View on X"
+msgstr "在 X 上查看"
 
 msgid "View open roles"
 msgstr "查看空缺职位"
@@ -24438,6 +24635,9 @@ msgstr "看一次设计评审如何从评论变成新版本。"
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "在 YouTube 上观看 Paradev 自动化视频"
 
+msgid "Watch video"
+msgstr "观看视频"
+
 msgid "Wayfinding and disclosure"
 msgstr "导航定位与内容展开"
 
@@ -24446,6 +24646,9 @@ msgstr "我们公开构建，你在和我们交谈之前就能看到我们如何
 
 msgid "We check it with the provider before we save it."
 msgstr "保存前我们会向提供商核验。"
+
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "这些评价由我们挑选。来自 X 的内容会链接到原帖，“…”表示省略的文字。Paradev 的投资人均已标注。"
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "无法确认你的 AWS Marketplace 订阅"
@@ -24467,6 +24670,9 @@ msgstr "我们完成了 {amount} 种子轮融资，帮你调动一支编程智�
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "下载链接已发送至{submittedEmail}。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "我们采访 Adam、Browser Use、Courier、Trainloop 和 Wordware 的团队时，Paradev 还叫 Superset。"
 
 msgid "We'll be in touch shortly."
 msgstr "我们会尽快与你联系。"
@@ -24592,6 +24798,9 @@ msgstr "开发者怎么评价Paradev"
 msgid "What comes with you"
 msgstr "哪些可以带走"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "开发者对 Paradev（原 Superset）的评价：从其他工具迁移、日常使用、并行运行编码智能体，以及移动应用。"
+
 msgid "What did you see on the page?"
 msgstr "你在页面上看到了什么？"
 
@@ -24639,6 +24848,12 @@ msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 
 msgid "What it keeps"
 msgstr "它记住的内容"
+
+msgid "What our customers say"
+msgstr "客户怎么说"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "大家对 Paradev 的评价。Paradev 在 2026 年 10 月之前名为 Superset。"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev支持哪些平台？"
@@ -25048,6 +25263,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 msgid "Y Combinator batch"
 msgstr "Y Combinator 批次"
 
+msgid "YC F25"
+msgstr "YC F25"
+
 msgid "Yearly"
 msgstr "按年"
 
@@ -25175,6 +25393,9 @@ msgstr "你只能与此组织中的人员和团队分享"
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "你可以在 30 天内从“设置 → 项目”恢复它。仓库文件夹永远不会被删除。"
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "后台任务完成且消息队列为空后，即可恢复对话。"
+
 msgid "You can see how we work before you talk to us."
 msgstr "在与我们交流之前，你就能看到我们是如何工作的。"
 
@@ -25189,6 +25410,9 @@ msgstr "你可以查看此页面，但不能评论"
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "安装 Git 之前无法添加项目。接下来的页面会再次提供安装。"
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "你无法使用此账号登录 Paradev。如果你认为这是误操作，请联系支持团队。"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的所有者，无法退出组织"
@@ -25300,6 +25524,9 @@ msgstr "you@example.com"
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"
 
+msgid "Your account has been suspended"
+msgstr "你的账号已被停用"
+
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "你的账户已停用，并将很快被永久删除。重新激活即可恢复到你离开时的状态。"
 
@@ -25311,6 +25538,9 @@ msgstr "你的账号不是该链接所属组织的成员。"
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的账户在“设置 → 智能体”中"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理员已停用此应用。请联系管理员启用它。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的智能体可以用 superset browser 命令打开任意页面并逐步操作。它使用你正在看的窗格，所以每一步你都能看到。"

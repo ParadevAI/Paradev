@@ -578,7 +578,7 @@ Both send the rotated token again within seconds, and the user is logged out
 everywhere (GH #8426). A check in a `before` hook cannot fix this: between the
 hook's read and the provider's read, another request can rotate the token.
 
-**What it changes** (`dist/index.mjs`, `handleRefreshTokenGrant`): when the
+**What it changes** (`dist/authorize-*.mjs`, `handleRefreshTokenGrant`): when the
 token was revoked less than 10 minutes ago, the request still fails with
 `invalid_grant` but the token family is kept, and the server logs a
 `[oauth-refresh-reuse-grace]` warning so a stolen-token reuse stays visible.
@@ -587,11 +587,24 @@ outcome only within 5 minutes (`REFRESH_TIMINGS.retryWindowMs` in
 `packages/shared/src/oauth-refresh.ts`), so keep that below this window. The
 guard test checks it.
 
+**Resource binding:** 1.7.32 checks requested resources only when the grant
+already lists one. If authorization omits the resource, the grant is empty.
+Exchange and refresh default to the stored resources. The provider signs
+`paradev_resource_binding` so the web page shows resources only for requests
+from a provider with this check. Reuse of a rotated token still goes through
+the grace policy regardless of the target. Store an empty array so only pre-upgrade
+rows use `legacyRefreshResources`. Released CLI clients always use the product
+API. Other old clients must authorize again to request a resource.
+
+**Startup:** importing auth also happens during builds and in tests without a
+database. Skip the eager resource seed in `init`. The provider calls the same
+idempotent seed on the first resource lookup.
+
 **Guard test:** `packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
 It runs the installed provider against an in-memory database.
 
 **Regenerating after a version bump:** `bun patch @better-auth/oauth-provider`,
-make the same change in `handleRefreshTokenGrant` (keep the
+carry forward the resource checks, lazy seed and grace period (keep the
 `superset-patch: refresh-reuse-grace` comment), `bun patch --commit
 'node_modules/@better-auth/oauth-provider'`, then
 `bun test packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
@@ -894,3 +907,19 @@ of the installed client and checks that an earlier waiter resolves on the reconn
 version. If it is, delete the patch, this section and the test. If not, `bun patch
 @vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
 `bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.
+
+## @trpc/server (`@trpc%2Fserver@<version>.patch`)
+
+**Why:** DESKTOP-2D2. `createLineAccumulator`, which `httpBatchStreamLink` uses to read
+every batch response, appends each network chunk to the unfinished line and splits the whole
+line again. The cost is quadratic in the length of the line, and each split needs a new
+contiguous copy of it. Large responses, above all when they overlap, can run the renderer out
+of heap address space. The crash reports stop on this split.
+
+**What it changes** (`createLineAccumulator` in both `dist/resolveResponse-*` bundles): split
+only the new chunk. This is the upstream code from 11.36.11.
+
+**Guard test:** `apps/desktop/src/trpc-line-accumulator-patch.test.ts`.
+
+**Removing:** at 11.36.11 or later, delete the patch, this section and the `patchedDependencies`
+entry. Keep the guard test until the upgrade passes it.

@@ -12,6 +12,7 @@ const proxied: ProxiedRequest[] = [];
 const proxiedHeaders: Record<string, string>[] = [];
 let boxAccess: unknown = { allowed: false, reason: "host_closed" };
 let apiDown = false;
+let bearerRevoked = false;
 let apiCalls = 0;
 const BOX_CREDENTIAL = `11111111-2222-4333-8444-555555555555.${"a".repeat(43)}`;
 const FORGED_CREDENTIAL = `11111111-2222-4333-8444-555555555555.${"b".repeat(43)}`;
@@ -52,6 +53,14 @@ const jwks = Bun.serve({
 	port: 0,
 	fetch: (request) => {
 		const url = new URL(request.url);
+		if (url.pathname === "/api/auth/validate-bearer") {
+			if (apiDown) return new Response(null, { status: 503 });
+			const authorized =
+				request.method === "POST" &&
+				request.headers.get("authorization")?.startsWith("Bearer ") &&
+				!bearerRevoked;
+			return new Response(null, { status: authorized ? 204 : 401 });
+		}
 		if (url.pathname.startsWith("/api/trpc/host.cloudWorkspaceAccess")) {
 			apiCalls++;
 			if (apiDown) return new Response("down", { status: 502 });
@@ -87,6 +96,7 @@ beforeEach(() => {
 	proxiedHeaders.length = 0;
 	boxAccess = { allowed: false, reason: "host_closed" };
 	apiDown = false;
+	bearerRevoked = false;
 	apiCalls = 0;
 });
 
@@ -174,6 +184,18 @@ test("forwards chat-v3 tRPC POST and GET calls to the host", async () => {
 	]);
 });
 
+test("rejects a signed but revoked bearer before forwarding to the host", async () => {
+	bearerRevoked = true;
+	const response = await call("/trpc/workspace.list");
+	expect(response.status).toBe(401);
+	expect(proxied).toEqual([]);
+});
+
+test("a validator outage refuses access without expiring the bearer", async () => {
+	apiDown = true;
+	expect((await call("/trpc/workspace.list")).status).toBe(503);
+	expect(proxied).toEqual([]);
+});
 test("still forwards the host tRPC router", async () => {
 	const response = await call("/trpc/workspace.list", { method: "POST" });
 

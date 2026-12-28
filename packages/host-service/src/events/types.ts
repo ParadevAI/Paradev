@@ -274,6 +274,7 @@ export type ServerMessage =
 	| TerminalLifecycleMessage
 	| PortChangedMessage
 	| WorkspaceChangedMessage
+	| { type: "workspace:deletion-committed"; workspaceId: string }
 	| WorkspaceCreateSettledMessage
 	| WorkspaceNamingFailedMessage
 	| ProjectChangedMessage
@@ -354,6 +355,7 @@ export interface EventBusPingCommand {
 
 export type ClientMessage =
 	| EventBusPingCommand
+	| { type: "workspace:check-deletion"; workspaceId: string }
 	| FsWatchCommand
 	| FsUnwatchCommand
 	| FsWatchFileCommand

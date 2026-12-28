@@ -140,6 +140,7 @@ mock.module("electron", () => ({
 		},
 	),
 	WebContentsView: mock(() => ({
+		setBounds: mock(),
 		setVisible: mock(),
 		webContents: {
 			id: 1,

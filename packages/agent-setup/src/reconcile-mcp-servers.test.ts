@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { syncManagedMcpServers } from "./managed-mcp-servers";
+import {
+	applyMcpSync,
+	prepareMcpSync,
+	syncManagedMcpServers,
+} from "./managed-mcp-servers";
 import { reconcileMcpServers } from "./reconcile-mcp-servers";
 
 let home: string;
@@ -123,6 +127,118 @@ describe("reconcileMcpServers", () => {
 		expect(
 			reconcileMcpServers(desired, opts()).every((report) => !report.wrote),
 		).toBe(true);
+	});
+
+	test.each([
+		"invalid",
+		"unreadable",
+	])("isolates %s Codex configs from host provisioning", (kind) => {
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		if (kind === "invalid") fs.writeFileSync(file, "[unterminated\n");
+		else fs.mkdirSync(file);
+
+		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
+
+		expect(claudeServers()).toEqual(["linear"]);
+		expect(pdevServers()).toEqual(["linear"]);
+		const codex = reports.find((report) => report.agent === "codex");
+		expect(codex?.wrote).toBe(false);
+		expect(codex?.error).toContain("Codex");
+		if (kind === "invalid")
+			expect(fs.readFileSync(file, "utf8")).toBe("[unterminated\n");
+		else expect(fs.statSync(file).isDirectory()).toBe(true);
+	});
+
+	test("repairs a changed Codex URL when the other agents already match", () => {
+		const file = path.join(home, ".codex", "config.toml");
+		syncManagedMcpServers({ linear: LINEAR }, opts());
+		syncManagedMcpServers(
+			{ linear: NOTION },
+			{
+				...opts(),
+				env: { CODEX_HOME: path.join(home, "other-codex") },
+			},
+		);
+
+		const reports = reconcileMcpServers({ linear: NOTION }, opts());
+		expect(reports.filter((report) => report.wrote)).toEqual([
+			{ agent: "codex", stale: ["linear"], wrote: true },
+		]);
+		expect(fs.readFileSync(file, "utf8")).toContain(NOTION.url);
+	});
+
+	test("reports an intervening Codex edit without blocking the other agents", () => {
+		const plan = prepareMcpSync({ linear: LINEAR }, opts());
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, 'model = "mine"\n');
+
+		const result = applyMcpSync(plan);
+
+		expect(result.codex.wrote).toBe(false);
+		expect(result.codex.error).toContain("changed during sync");
+		expect(result.claude.wrote && result.pdev.wrote).toBe(true);
+		expect(fs.readFileSync(file, "utf8")).toBe('model = "mine"\n');
+	});
+
+	test("isolates a rejected Codex plan and keeps the error visible on the next host pass", () => {
+		const desired = { local: { command: "echo", env: { ["__proto__"]: "x" } } };
+		reconcileMcpServers(desired, opts());
+		expect(claudeServers()).toEqual(["local"]);
+		expect(pdevServers()).toEqual(["local"]);
+
+		const reports = reconcileMcpServers(desired, opts());
+		expect(reports.every((report) => !report.wrote)).toBe(true);
+		expect(reports.find((report) => report.agent === "codex")?.error).toContain(
+			"Codex",
+		);
+	});
+
+	test("reaps a quoted Codex table when only Codex is stale", () => {
+		reconcileMcpServers({ linear: LINEAR }, opts());
+		const file = path.join(home, ".codex", "config.toml");
+		fs.writeFileSync(
+			file,
+			`[ "mcp_servers" . "lin\\u0065ar" ]\nurl = '${LINEAR.url}'\n`,
+		);
+		fs.unlinkSync(path.join(home, ".claude.json"));
+		fs.unlinkSync(path.join(home, ".paradev", "agent", "mcp.json"));
+
+		const reports = reconcileMcpServers({}, opts());
+
+		expect(reports.filter((r) => r.wrote)).toEqual([
+			{ agent: "codex", stale: ["linear"], wrote: true },
+		]);
+		expect(fs.existsSync(file)).toBe(false);
+	});
+
+	test("a header in an example cannot hide a missing Codex server", () => {
+		reconcileMcpServers({ linear: LINEAR }, opts());
+		const file = path.join(home, ".codex", "config.toml");
+		const example = "developer_instructions = '''\n[mcp_servers.linear]\n'''\n";
+		fs.writeFileSync(file, example);
+
+		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
+
+		expect(reports.filter((r) => r.wrote)).toEqual([
+			{ agent: "codex", stale: ["linear"], wrote: true },
+		]);
+		expect(fs.readFileSync(file, "utf8")).toContain(`${example}\n# >>>`);
+	});
+
+	test("reaps its Codex table after Codex drops the start marker", () => {
+		reconcileMcpServers({ linear: LINEAR }, opts());
+		fs.writeFileSync(
+			path.join(home, ".codex", "config.toml"),
+			`[mcp_servers.linear]\nurl = "${LINEAR.url}"\n\n[mcp_servers.mine]\ncommand = "echo"\n# <<< superset managed mcp servers <<<\n`,
+		);
+
+		const reports = reconcileMcpServers({}, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual([
+			"linear",
+		]);
+		expect(codexServers()).toEqual(["mine"]);
 	});
 
 	test("leaves a server the user configured themselves", () => {

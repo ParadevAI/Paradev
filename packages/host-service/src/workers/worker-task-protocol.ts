@@ -44,6 +44,8 @@ export interface WorkerTaskPhaseMessage {
 	kind: "phase";
 	taskId: string;
 	phase: string;
+	/** Refresh the stall timer only on observed progress, never on a phase label alone. */
+	progress?: true;
 }
 
 export function isWorkerTaskPhaseMessage(

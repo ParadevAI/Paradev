@@ -56,3 +56,12 @@ describe("automations_update", () => {
 		expect(calls).toEqual([]);
 	});
 });
+
+it("keeps an explicit model reset distinct from an omitted model", async () => {
+	const calls: string[] = [];
+	await automationsUpdate.run(
+		automationsUpdate.input.parse({ id: ID, model: null }),
+		context(calls),
+	);
+	expect(calls).toEqual([`update {"id":"${ID}","model":null}`]);
+});

@@ -18,11 +18,12 @@ const clientVersionHeader = `mobile/${Application.nativeApplicationVersion ?? "0
 const shared = {
 	url: `${env.EXPO_PUBLIC_API_URL}/api/trpc`,
 	fetch: __DEV__ ? timedFetch(sessionFetch) : sessionFetch,
-	headers() {
-		const jwt = getJwt();
+	async headers() {
+		const headers = await sessionHeaders();
+		const jwt = await getJwt(headers.Cookie ?? "");
 		return {
 			"x-superset-client": clientVersionHeader,
-			...sessionHeaders(),
+			...headers,
 			...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
 		};
 	},

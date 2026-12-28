@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { useFormat } from "@superset/i18n/react";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuTrash2 } from "react-icons/lu";
@@ -8,13 +9,16 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 interface DeleteArchivedWorkspacesButtonProps {
 	workspaces: AccessibleV2Workspace[];
 	className?: string;
+	disabled: boolean;
 }
 
 /** Deletes the user-archived local workspaces in a list; cloud ones are skipped. */
 export function DeleteArchivedWorkspacesButton({
 	workspaces,
 	className,
+	disabled,
 }: DeleteArchivedWorkspacesButtonProps) {
+	const { formatNumber } = useFormat();
 	const isDeleting = useBulkDeleteWorkspacesIntent(
 		(state) => state.phase === "running",
 	);
@@ -29,7 +33,7 @@ export function DeleteArchivedWorkspacesButton({
 			type="button"
 			variant="ghost"
 			size="sm"
-			disabled={isDeleting}
+			disabled={disabled || isDeleting}
 			className={cn(
 				"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
 				className,
@@ -46,7 +50,7 @@ export function DeleteArchivedWorkspacesButton({
 			}
 		>
 			<LuTrash2 className="size-3" />
-			<Trans>Delete all…</Trans>
+			<Trans>Delete…</Trans> ({formatNumber(targets.length)})
 		</Button>
 	);
 }

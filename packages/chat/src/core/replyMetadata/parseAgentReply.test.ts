@@ -3,6 +3,9 @@ import { parseAgentReply } from "./parseAgentReply";
 
 const browser = '::browser-complete{ title="Checked an \\"example\\" page" }';
 const archive = "::archive-thread{}";
+const automationList = '\uE200genui\uE202{"list_automations":{}}\uE201';
+const automation =
+	'\uE200genui\uE202{"display_automation":{"automation_id":"Automation_0123456789abcdef0123456789abcdef"}}\uE201';
 const citation = [
 	"<oai-mem-citation>",
 	"<citation_entries>",
@@ -41,13 +44,74 @@ describe("agent reply metadata", () => {
 			"Done. Next.",
 		);
 	});
+	test("separates Codex automation cards from the scheduling confirmation", () => {
+		const confirmation = "Scheduled a review for **Monday**.\n\n";
+		expect(parseAgentReply(confirmation + automation, "codex-acp")).toEqual({
+			text: confirmation,
+			metadata: [{ kind: "display-automation", raw: automation }],
+		});
+		expect(parseAgentReply(`Done.${automation} Next.`, "codex").text).toBe(
+			"Done. Next.",
+		);
+	});
+	test("gives a standalone automation a destination only when the reply ends", () => {
+		expect(parseAgentReply(automation, "codex", true).text).toBe("");
+		expect(parseAgentReply(automation, "codex").text).toBe(
+			"<https://chatgpt.com/tasks>",
+		);
+	});
+	test("handles multiple cards and a formatted task list without joining lines", () => {
+		const list = automationList.replace(":{}", ": {\n  }");
+		const text = [automation, "Scheduled.", automation, list, "Done."].join(
+			"\r\n",
+		);
+		expect(parseAgentReply(text, "codex-acp").text).toBe(
+			"Scheduled.\r\n<https://chatgpt.com/tasks>\r\nDone.",
+		);
+	});
+	test("keeps literal widgets outside Codex and rejects unexpected task list fields", () => {
+		const text = automation + automationList;
+		expect(parseAgentReply(text, "claude-acp").text).toBe(text);
+		const example = automationList.replace("{}", '{"description":"Keep this"}');
+		expect(parseAgentReply(example, "codex").text).toBe(example);
+	});
+	test("keeps quoted automation examples literal", () => {
+		const quoted = [
+			"> ~~~json",
+			`> ${automation}`,
+			"> ~~~",
+			"",
+			`>     ${automationList}`,
+		].join("\n");
+		expect(parseAgentReply(quoted, "codex").text).toBe(quoted);
+	});
+	test("an unclosed unknown widget cannot hide the rest of a live reply", () => {
+		for (const body of [
+			'{"unknown_widget":{}}',
+			'{"display_automation":{"title":"Example"}}',
+		]) {
+			const text = `\uE200genui\uE202${body}\nNext step.`;
+			expect(parseAgentReply(text, "codex", true).text).toBe(text);
+		}
+	});
 	test("holds unfinished controls while streaming and restores incomplete examples on replay", () => {
-		for (const block of [browser, archive, citation]) {
-			for (let i = 1; i <= block.length; i++) {
+		for (const block of [
+			browser,
+			archive,
+			citation,
+			automation,
+			automationList,
+		]) {
+			for (let i = 1; i < block.length; i++) {
 				expect(
 					parseAgentReply(`Reply.\n${block.slice(0, i)}`, "codex", true).text,
 				).toBe("Reply.\n");
 			}
+			expect(parseAgentReply(`Reply.\n${block}`, "codex", true).text).toBe(
+				block === automationList
+					? "Reply.\n<https://chatgpt.com/tasks>"
+					: "Reply.\n",
+			);
 			const example = block.slice(0, -1);
 			expect(parseAgentReply(example, "codex").text).toBe(example);
 		}
@@ -58,7 +122,16 @@ describe("agent reply metadata", () => {
 			"~~~example",
 			browser,
 			citation,
+			automation,
 			"~~~",
+			`\`${automation}\``,
+			`    ${automation}`,
+			automation.replace("display_automation", "unknown_widget"),
+			automation.replace(
+				'{"automation_id"',
+				'{"title":"Keep this","automation_id"',
+			),
+			automation.replace("automation_id", "missing"),
 			"`multiline",
 			archive,
 			"`",

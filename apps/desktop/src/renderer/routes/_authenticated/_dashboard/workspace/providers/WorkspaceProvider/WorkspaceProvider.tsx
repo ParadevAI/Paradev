@@ -24,7 +24,9 @@ interface WorkspaceContextValue {
 	hostUrl: string;
 }
 
-const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+export const WorkspaceContext = createContext<WorkspaceContextValue | null>(
+	null,
+);
 
 export function WorkspaceProvider({
 	workspace,

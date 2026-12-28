@@ -92,18 +92,38 @@ describe("hydrateFiltersFromSearch", () => {
 		expect(result.projectFilters).toEqual(["p2"]);
 	});
 
-	test("a link from the old Show archived switch opens the Archived view", () => {
-		const result = hydrateFiltersFromSearch({ archived: true }, saved);
-		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
+	test("the old Show archived switch ignores filters from the live list", () => {
+		const result = hydrateFiltersFromSearch(
+			{
+				archived: true,
+				projects: "p1",
+				where: "cloud",
+				creators: "lee",
+				status: "working",
+			},
+			saved,
+		);
+		expect(result).toEqual({
+			activeViewId: BUILT_IN_VIEW_ARCHIVED,
+			...EMPTY_VIEW_FILTERS,
+		});
 	});
 
-	test("the Archived view takes no filters from the link", () => {
+	test("Archived links restore shared filters and ignore live status", () => {
 		const result = hydrateFiltersFromSearch(
-			{ archived: true, projects: "p1", status: "working" },
+			{
+				tab: "archived",
+				where: "cloud",
+				projects: "p1",
+				creators: "lee,avi",
+				status: "working",
+			},
 			saved,
 		);
 		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
-		expect(result.projectFilters).toEqual([]);
+		expect(result.whereFilter).toBe("cloud");
+		expect(result.projectFilters).toEqual(["p1"]);
+		expect(result.creatorFilters).toEqual(["lee", "avi"]);
 		expect(result.statusFilters).toEqual([]);
 	});
 

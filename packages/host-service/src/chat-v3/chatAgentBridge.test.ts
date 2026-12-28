@@ -28,7 +28,7 @@ function setup() {
 	} as unknown as HostServiceContext;
 	const bridge = createChatAgentBridge(ctx, { detailBroadcastMs: 60_000 });
 	let seq = 0;
-	const session = { queuedCount: 0 } as LiveSession;
+	const session = { queuedCount: 0, state: {} } as LiveSession;
 	const publish = (sessionId: string, event: unknown) =>
 		bridge.published(
 			{
@@ -51,8 +51,9 @@ function setup() {
 			turnId: "turn-1",
 			item: { id: "item-1", kind: "agent_message", text, startedAtMs: 0 },
 		});
-	const start = (sessionId: string) =>
+	const start = (sessionId: string, recoveryCommandId?: string) =>
 		bridge.started({
+			recoveryCommandId,
 			sessionId,
 			scopeId: WORKSPACE,
 			harness: "claude-acp",
@@ -264,6 +265,34 @@ describe("createChatAgentBridge", () => {
 			terminalAgentStore.listByWorkspace(WORKSPACE)[0]?.queuedPrompts,
 		).toBeUndefined();
 		bridge.stopped("chat-1");
+	});
+
+	it("keeps the source bound through a rejected retry and binds the committed retry", () => {
+		const { bridge, start, status, publish, terminalAgentStore } = setup();
+		start("source");
+		start("rejected", "retry1");
+		status("rejected", "idle");
+		bridge.stopped("rejected");
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe("source");
+		start("replacement", "retry2");
+		status("replacement", "idle");
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe("source");
+		publish("replacement", {
+			type: "item",
+			turnId: "retry-turn",
+			item: {
+				id: "prompt",
+				kind: "user_message",
+				clientId: "retry2",
+				content: [],
+				startedAtMs: 1,
+			},
+		});
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe(
+			"replacement",
+		);
+		bridge.stopped("source");
+		bridge.stopped("replacement");
 	});
 
 	it("falls back to the earlier session when its replacement stops", () => {
