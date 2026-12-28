@@ -5,7 +5,7 @@ import type { Fragment } from "@tiptap/pm/model";
 import { EditorState } from "@tiptap/pm/state";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { type MutableRefObject, useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import { type LinkAction, useUrlLinkAction } from "renderer/lib/clickPolicy";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMarkdownStyle } from "renderer/stores";
@@ -14,6 +14,7 @@ import { tufteConfig } from "../../styles/tufte/config";
 import { SelectionContextMenu } from "../SelectionContextMenu";
 import { BubbleMenuToolbar } from "./components/BubbleMenuToolbar";
 import { createMarkdownExtensions } from "./createMarkdownExtensions";
+import { useScrollRestore } from "./hooks/useScrollRestore";
 import { createMarkdownMerger } from "./mergeMarkdownEdits";
 import { resolveLinkClick } from "./resolveLinkClick";
 
@@ -52,6 +53,11 @@ interface TipTapMarkdownRendererProps {
 	 */
 	onOpenUrl?: (url: string, action: LinkAction) => void;
 	onUnboundLinkClick?: (clientX: number, clientY: number) => void;
+	initialScrollPosition?: { scrollTop: number; scrollLeft: number };
+	onScrollPositionChange?: (position: {
+		scrollTop: number;
+		scrollLeft: number;
+	}) => void;
 }
 
 interface SourceTracking {
@@ -141,11 +147,20 @@ export function TipTapMarkdownRenderer({
 	preserveSourceFormatting = false,
 	onOpenUrl,
 	onUnboundLinkClick,
+	initialScrollPosition,
+	onScrollPositionChange,
 }: TipTapMarkdownRendererProps) {
 	const globalStyle = useMarkdownStyle();
 	const style = styleProp ?? globalStyle;
 	const config = styleConfigs[style];
+	const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 	const articleRef = useRef<HTMLElement | null>(null);
+	useScrollRestore({
+		scroller,
+		contentRef: articleRef,
+		initialScrollPosition,
+		onScrollPositionChange,
+	});
 	const onChangeRef = useRef(onChange);
 	const onSaveRef = useRef(onSave);
 	const sourceTrackingRef = useRef<SourceTracking | null>(null);
@@ -273,6 +288,7 @@ export function TipTapMarkdownRenderer({
 
 	const content = (
 		<div
+			ref={setScroller}
 			className={cn(
 				"markdown-renderer h-full overflow-y-auto select-text",
 				config.wrapperClass,
