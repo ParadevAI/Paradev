@@ -24190,6 +24190,9 @@ msgstr "Использование: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Использовать «{0}»"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Используйте {email} в ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Укажите путь относительно рабочей области или абсолютную папку."
 

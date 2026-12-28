@@ -867,6 +867,12 @@ export function SessionView({
 						<SessionModeProvider value={sessionState?.modeId}>
 							<TranscriptPluginsProvider
 								value={plugins}
+								items={shownSnapshot.items}
+								codexEmail={
+									sessionAccount?.agent === "codex"
+										? sessionAccount.email
+										: undefined
+								}
 								access={pluginAccess}
 								environmentConfig={environmentConfig}
 							>

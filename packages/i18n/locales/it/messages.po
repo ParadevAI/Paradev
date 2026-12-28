@@ -24190,6 +24190,9 @@ msgstr "Uso: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Usa “{0}”"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Usa {email} in ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Usa un percorso relativo al workspace o una cartella assoluta."
 

@@ -12,6 +12,7 @@ import {
 	reconnectApp,
 	replayPluginCall,
 	STARTED_MS,
+	storySnapshot,
 	subagentCall,
 	TASK_CHILDREN,
 	TOOLS,
@@ -254,6 +255,64 @@ export const CollapsedRecovery: Story = {
 		});
 		await expectReachableByTab(link, 3);
 		await expectLaidOut(canvasElement);
+	},
+};
+
+export const ReconnectWithAccount: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider value={[]} codexEmail="avery@acme.example">
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: run(recoveryCalls),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/avery@acme.example/)).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Not now" })).toBeVisible();
+	},
+};
+
+export const DismissedRecovery: Story = {
+	decorators: [withPlugins],
+	args: run(recoveryCalls),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Not now" }));
+		await expect(canvas.queryByRole("region")).toBeNull();
+		await expect(canvas.getByText("2 failed")).toBeVisible();
+	},
+};
+
+const laterSuccess = toolCall({
+	id: "list-customers",
+	toolKind: "other",
+	title: "codex_apps: stripe.list_customers",
+	toolName: "codex_apps/stripe.list_customers",
+	mcpServer: { name: "codex_apps", tool: "stripe.list_customers" },
+	startedAtMs: STARTED_MS + 5000,
+	content: [],
+});
+
+export const ReconnectedInLaterRun: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				value={[]}
+				items={storySnapshot([...recoveryCalls, laterSuccess]).items}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: { ...run(recoveryCalls), collapsed: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("region")).toBeNull();
+		await expect(
+			canvas.getAllByText("list_available_accounts_or_orgs"),
+		).toHaveLength(2);
 	},
 };
 

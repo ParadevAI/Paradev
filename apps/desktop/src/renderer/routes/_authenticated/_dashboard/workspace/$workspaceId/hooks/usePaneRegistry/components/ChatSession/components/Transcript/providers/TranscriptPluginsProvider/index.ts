@@ -1,5 +1,6 @@
 export {
 	TranscriptPluginsProvider,
+	useAppRecovery,
 	usePluginAccess,
 	usePluginAllowlist,
 	useTranscriptPlugins,
