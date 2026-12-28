@@ -18654,6 +18654,12 @@ msgstr "重置后继续"
 msgid "Resume automation"
 msgstr "恢复自动化"
 
+msgid "Resumed"
+msgstr "已继续"
+
+msgid "Resumed after update"
+msgstr "更新后已继续"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "已恢复自动化"

@@ -1,4 +1,5 @@
 import {
+	continuationKind,
 	isBlockingApproval,
 	isPendingApproval,
 	type OutboxEntry,
@@ -194,7 +195,7 @@ export function transcriptRows(
 	const rows: TranscriptRow[] = [];
 	const echoedClientIds = new Set<string>();
 
-	for (const group of groups) {
+	for (const [groupIndex, group] of groups.entries()) {
 		let groupStart = true;
 		const push = (row: TranscriptRow) => {
 			rows.push(row);
@@ -286,6 +287,14 @@ export function transcriptRows(
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
+				const next =
+					group.entries[index + 1] ?? groups[groupIndex + 1]?.entries[0];
+				if (
+					next?.kind === "item" &&
+					next.item.kind === "user_message" &&
+					continuationKind(next.item as UserMessage)
+				)
+					continue;
 				push({
 					kind: "turn_status",
 					key: `stop:${entry.item.id}`,

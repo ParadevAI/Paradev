@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CONTINUE_PROMPT, continuePrompt } from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
+import { useState } from "react";
 import {
 	expectInsideBox,
 	expectNoPageScroll,
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { useFailureRecovery } from "../SessionView/hooks/useFailureRecovery";
 import { freezeNow } from "./components/ToolCallRow/fixtures";
 import { TranscriptStage } from "./fixtureProviders";
 import {
@@ -14,6 +19,7 @@ import {
 	BEFORE,
 	emptyChat,
 	everyKindChat,
+	interruptedChat,
 	longChat,
 	multipartChat,
 	outboxEntry,
@@ -27,6 +33,13 @@ import {
 
 const meta = {
 	component: TranscriptStage,
+	decorators: [
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+	],
 	args: { snapshot: shortChat().snapshot() },
 } satisfies Meta<typeof TranscriptStage>;
 
@@ -62,6 +75,57 @@ async function expectCleanLayout(canvasElement: HTMLElement, lastText: RegExp) {
 
 export const Empty: Story = {
 	args: { snapshot: emptyChat().snapshot() },
+};
+
+const UPDATED_CHAT = interruptedChat(continuePrompt("after_update"));
+
+export const ResumedAfterUpdate: Story = {
+	args: { snapshot: UPDATED_CHAT.snapshot(), width: 480, height: 360 },
+	beforeEach: () => freezeNow(UPDATED_CHAT.later(5)),
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const chat = within(viewport);
+		await expect(await chat.findByText("Resumed after update")).toBeVisible();
+		await expect(chat.queryByRole("button", { name: "Resume" })).toBeNull();
+		await expect(viewport).not.toHaveTextContent(CONTINUE_PROMPT);
+		await expectCleanLayout(canvasElement, /All 12 settings tests passed/);
+	},
+};
+
+export const ResumeAfterClose: Story = {
+	args: { snapshot: interruptedChat().snapshot(), width: 480, height: 360 },
+	beforeEach: () => freezeNow(UPDATED_CHAT.later(5)),
+	render: function ResumeAfterClose(args) {
+		const [content, setContent] = useState<UserContent[]>();
+		const { failureActions } = useFailureRecovery({
+			blocked: false,
+			configOptions: undefined,
+			openModelPicker: fn(),
+			setConfigOption: fn(async () => {}),
+			sendPrompt: setContent,
+		});
+		return (
+			<TranscriptStage
+				{...args}
+				continueTask={failureActions.continueTask}
+				snapshot={content ? interruptedChat(content).snapshot() : args.snapshot}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const chat = within(viewport);
+		await userEvent.click(await chat.findByRole("button", { name: "Resume" }));
+		const resumed = await chat.findByText("Resumed");
+		await expect(resumed).toBeVisible();
+		const paused = chat.getByText("Paused when Paradev closed");
+		expect(resumed.getBoundingClientRect().left).toBe(
+			paused.getBoundingClientRect().left,
+		);
+		await expect(chat.queryByRole("button", { name: "Resume" })).toBeNull();
+		await expect(viewport).not.toHaveTextContent(CONTINUE_PROMPT);
+		await expectCleanLayout(canvasElement, /All 12 settings tests passed/);
+	},
 };
 
 export const ScheduledReview: Story = {
@@ -164,6 +228,14 @@ export const ImageGallery: Story = {
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(within(dialog).getByText("1 of 2")).toBeVisible();
 		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("1 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowLeft}");
 		await waitFor(() =>
 			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
 		);

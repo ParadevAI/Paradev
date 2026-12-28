@@ -1,5 +1,5 @@
 import type { ChatTransport } from "@superset/chat/client";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { continuePrompt } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 
 type Transport = Pick<ChatTransport, "getQueue"> & {
@@ -43,7 +43,7 @@ export async function closeChatForAccountSwitch({
 		!hasPanePrompts() &&
 		(limited || stoppedByLimit)
 	) {
-		return [[{ type: "text", text: CONTINUE_PROMPT }]];
+		return [continuePrompt()];
 	}
 	// Older hosts send no fullContent, only the visible parts.
 	return prompts.map((prompt) => prompt.fullContent ?? prompt.content);

@@ -18654,6 +18654,12 @@ msgstr "Retomar na redefinição"
 msgid "Resume automation"
 msgstr "Retomar automação"
 
+msgid "Resumed"
+msgstr "Conversa retomada"
+
+msgid "Resumed after update"
+msgstr "Conversa retomada após a atualização"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automação retomada"

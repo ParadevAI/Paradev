@@ -113,7 +113,7 @@ export class ChatScript {
 	}
 
 	user(
-		text: string,
+		text: string | UserContent[],
 		extra: UserContent[] = [],
 		fields: Partial<UserMessage> = {},
 	): UserMessage {
@@ -124,7 +124,8 @@ export class ChatScript {
 			clientId: this.nextId("client"),
 			startedAtMs,
 			completedAtMs: startedAtMs,
-			content: [{ type: "text", text }, ...extra],
+			content:
+				typeof text === "string" ? [{ type: "text", text }, ...extra] : text,
 			...fields,
 		});
 	}
@@ -382,6 +383,19 @@ export function automationListChat(): ChatScript {
 	chat.turn();
 	chat.user("Where can I see all my scheduled tasks?");
 	chat.agent('\uE200genui\uE202{"list_automations":{}}\uE201');
+	return chat;
+}
+
+export function interruptedChat(continuation?: UserContent[]): ChatScript {
+	const chat = new ChatScript();
+	chat.turn("interrupted", { kind: "host_stopped", message: "Paradev closed" });
+	chat.user("Fix the dark mode toggle and run the settings tests.");
+	chat.agent("I fixed the toggle. I’ll run the settings tests now.");
+	if (continuation) {
+		chat.turn();
+		chat.user(continuation);
+		chat.agent("All 12 settings tests passed.");
+	}
 	return chat;
 }
 

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+	continuationKind,
 	readBookkeeping,
 	splitQuotedReplies,
 	transcriptItemKey,
@@ -16,7 +17,7 @@ import {
 } from "@superset/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { ChevronRight, Pencil, Zap } from "lucide-react";
+import { ChevronRight, Pencil, Play, Zap } from "lucide-react";
 import { useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
@@ -89,6 +90,23 @@ export function UserMessageRow({
 	const [textRef, oneLine] = useFitsOneLine();
 	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
+	const continuation = continuationKind(item);
+	if (continuation) {
+		return (
+			<div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+				<Play aria-hidden className="size-3.5 shrink-0" />
+				<span>
+					{pending ? (
+						<Trans>Continuing…</Trans>
+					) : continuation === "after_update" ? (
+						<Trans>Resumed after update</Trans>
+					) : (
+						<Trans>Resumed</Trans>
+					)}
+				</span>
+			</div>
+		);
+	}
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
 
 	const images = attachments.filter((attachment) =>

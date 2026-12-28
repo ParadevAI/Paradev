@@ -18654,6 +18654,12 @@ msgstr "Bei Zurücksetzung fortsetzen"
 msgid "Resume automation"
 msgstr "Automatisierung fortsetzen"
 
+msgid "Resumed"
+msgstr "Fortgesetzt"
+
+msgid "Resumed after update"
+msgstr "Nach dem Update fortgesetzt"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automatisierung fortgesetzt"

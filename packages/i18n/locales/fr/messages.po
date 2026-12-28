@@ -18654,6 +18654,12 @@ msgstr "Reprendre à la réinitialisation"
 msgid "Resume automation"
 msgstr "Reprendre l'automatisation"
 
+msgid "Resumed"
+msgstr "Reprise"
+
+msgid "Resumed after update"
+msgstr "Reprise après la mise à jour"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Automatisation reprise"

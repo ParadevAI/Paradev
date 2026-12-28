@@ -3,7 +3,7 @@ import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
 	type ChatSelections,
-	CONTINUE_PROMPT,
+	continuePrompt,
 	deriveQueuedPrompts,
 	deriveTimeline,
 	emptySnapshot,
@@ -1516,9 +1516,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (limited && queued.length === 0) {
 				const successor = options.live.require(sessionId);
 				if (!successor.busy && !successor.promptsSent && !successor.queuedCount)
-					successor.promptOnceStarted([
-						[{ type: "text", text: CONTINUE_PROMPT }],
-					]);
+					successor.promptOnceStarted([continuePrompt()]);
 			}
 			return true;
 		},

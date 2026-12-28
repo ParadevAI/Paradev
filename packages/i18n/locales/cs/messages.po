@@ -18654,6 +18654,12 @@ msgstr "Pokračovat po obnovení"
 msgid "Resume automation"
 msgstr "Pokračovat v automatizaci"
 
+msgid "Resumed"
+msgstr "Konverzace obnovena"
+
+msgid "Resumed after update"
+msgstr "Konverzace obnovena po aktualizaci"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Pozastavení automatizace zrušeno"

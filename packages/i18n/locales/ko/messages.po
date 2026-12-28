@@ -18654,6 +18654,12 @@ msgstr "초기화 시 재개"
 msgid "Resume automation"
 msgstr "자동화 재개"
 
+msgid "Resumed"
+msgstr "재개됨"
+
+msgid "Resumed after update"
+msgstr "업데이트 후 재개됨"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "자동화 재개 완료"

@@ -18654,6 +18654,12 @@ msgstr "Sıfırlanınca devam et"
 msgid "Resume automation"
 msgstr "Otomasyonu sürdür"
 
+msgid "Resumed"
+msgstr "Devam edildi"
+
+msgid "Resumed after update"
+msgstr "Güncellemeden sonra devam edildi"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Otomasyon sürdürüldü"

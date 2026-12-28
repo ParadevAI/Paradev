@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
 	type ChatSelections,
-	CONTINUE_PROMPT,
+	continuePrompt,
 	sessionSelections,
 	userMessageText,
 	userStopOf,
@@ -56,8 +56,6 @@ export const USAGE_LIMIT_GRACE_MS = 30_000;
 
 /** The most a timer can wait; a reset further out is re-armed when it fires. */
 const MAX_TIMER_MS = 2_147_483_647;
-
-const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
 export type PromptResult = {
 	itemId: string;
@@ -615,7 +613,7 @@ export class LiveSession {
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		this.resumeQueue();
 		if (idle && this.queue.length === 0 && !this.inFlight()) {
-			this.prompt(CONTINUE, this.mintId());
+			this.prompt(continuePrompt(), this.mintId());
 		}
 	}
 

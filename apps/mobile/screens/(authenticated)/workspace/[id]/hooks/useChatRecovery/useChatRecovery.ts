@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import {
-	CONTINUE_PROMPT,
+	continuePrompt,
 	deriveQueuedPrompts,
 	presetForAnyHarness,
 } from "@superset/chat/core";
@@ -132,7 +132,7 @@ export function useChatRecovery({
 		if (!latest || !kind) return;
 		void run(t({ message: "Could not resume the chat" }), async () => {
 			if (!restart) {
-				chat.sendPrompt([{ type: "text", text: CONTINUE_PROMPT }]);
+				chat.sendPrompt(continuePrompt());
 				setDismissed(latest.id);
 				return;
 			}
