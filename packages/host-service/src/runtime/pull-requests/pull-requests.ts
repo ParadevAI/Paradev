@@ -1419,6 +1419,7 @@ export class PullRequestRuntimeManager {
 				this.noteGitHubFailure(ghError);
 				throw ghError;
 			}
+			this.githubGate.checkForRecovery(ghError);
 			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,

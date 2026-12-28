@@ -256,6 +256,17 @@ export class GitHubAvailabilityGate {
 		}
 	}
 
+	checkForRecovery(error: unknown): void {
+		if (
+			this.outage &&
+			(isGithubHttpError(error) ||
+				isGithubAuthError(error) ||
+				isGithubRateLimitError(error))
+		) {
+			this.recordRecovery();
+		}
+	}
+
 	/**
 	 * Records a failed call. Returns null when the error means GitHub answered
 	 * and the gate should stay out of it. Otherwise it returns the hold in
@@ -269,17 +280,9 @@ export class GitHubAvailabilityGate {
 		error: unknown,
 	): { reason: GitHubHoldReason; holdMs: number; opened: boolean } | null {
 		const reason = classifyGitHubHold(error);
-		const now = this.now();
-		if (
-			this.outage &&
-			reason !== "unreachable" &&
-			(reason === "rate-limited" ||
-				isGithubAuthError(error) ||
-				isGithubHttpError(error))
-		) {
-			this.recordRecovery(now);
-		}
+		if (reason !== "unreachable") this.checkForRecovery(error);
 		if (!reason) return null;
+		const now = this.now();
 		if (this.hold && this.hold.until > now) {
 			return {
 				reason: this.hold.reason,
@@ -335,13 +338,13 @@ export class GitHubAvailabilityGate {
 		});
 	}
 
-	private recordRecovery(now: number): void {
-		this.reportConnectivity("github_recovered", now, 0);
+	private recordRecovery(): void {
+		this.reportConnectivity("github_recovered", this.now(), 0);
 		this.outage = null;
 	}
 
 	recordSuccess(): void {
-		if (this.outage) this.recordRecovery(this.now());
+		if (this.outage) this.recordRecovery();
 		this.streak = 0;
 		this.hold = null;
 	}
