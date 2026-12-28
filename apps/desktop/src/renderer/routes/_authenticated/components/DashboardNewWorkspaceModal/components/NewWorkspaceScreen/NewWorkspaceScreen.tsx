@@ -1109,14 +1109,6 @@ export function NewWorkspaceScreen({
 					? "wait"
 					: onboarding.check(selectedAgent);
 				if (next === "wait") {
-					if (!heldSend) {
-						toast(
-							t({
-								message:
-									"Checking your cloud setup… Your prompt is sent when it is done.",
-							}),
-						);
-					}
 					setHeldSend({
 						fromOnboarding,
 						prompt: draftText(draft.promptDraft),
@@ -1157,7 +1149,6 @@ export function NewWorkspaceScreen({
 			currentPlan.retry,
 			onboarding.check,
 			cloudChecksPending,
-			heldSend,
 			setHeldSend,
 			draft.promptDraft,
 			createWorkspace,
@@ -1176,6 +1167,22 @@ export function NewWorkspaceScreen({
 			dropFirstTask,
 		],
 	);
+
+	const waitingToSend = !!heldSend && cloudChecksPending;
+	useEffect(() => {
+		if (!waitingToSend) return;
+		const id = toast(
+			denied
+				? t({ message: "Checking…" })
+				: t({
+						message:
+							"Checking your cloud setup… Your prompt is sent when it is done.",
+					}),
+		);
+		return () => {
+			toast.dismiss(id);
+		};
+	}, [waitingToSend, denied, t]);
 
 	useEffect(() => {
 		if (!heldSend) return;
