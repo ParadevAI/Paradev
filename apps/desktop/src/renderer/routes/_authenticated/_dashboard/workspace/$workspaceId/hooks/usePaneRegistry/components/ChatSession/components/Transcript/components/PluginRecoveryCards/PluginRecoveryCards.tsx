@@ -8,8 +8,8 @@ import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import {
-	appCallTime,
 	environmentBlocks,
+	hasSuccessfulRetry,
 	useAppRecovery,
 	usePluginAccess,
 	usePluginAllowlist,
@@ -106,8 +106,8 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			continue;
 		if (recovery.kind === "chatgpt") {
 			const appName = codexAppTool(server)?.app;
-			const workedAt = appName && successes?.get(appName);
-			if (workedAt && workedAt > appCallTime(item)) continue;
+			if (appName && hasSuccessfulRetry(item, successes?.get(appName)))
+				continue;
 			if (dismissed.has(item.id)) continue;
 		}
 		cards.set(

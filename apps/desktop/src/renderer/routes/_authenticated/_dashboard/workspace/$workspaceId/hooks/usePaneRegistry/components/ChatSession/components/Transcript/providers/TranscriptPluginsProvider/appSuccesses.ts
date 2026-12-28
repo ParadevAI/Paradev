@@ -2,8 +2,15 @@ import { mcpServerOf, type SessionSnapshot } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { codexAppTool } from "../../utils/pluginForMcpServer";
 
-export function appCallTime(call: ToolCall) {
-	return Math.max(call.startedAtMs, call.completedAtMs ?? call.startedAtMs);
+export function hasSuccessfulRetry(
+	failure: ToolCall,
+	successfulStart: number | undefined,
+) {
+	return (
+		successfulStart !== undefined &&
+		successfulStart > failure.startedAtMs &&
+		successfulStart >= (failure.completedAtMs ?? failure.startedAtMs)
+	);
 }
 
 export function appSuccesses(items: SessionSnapshot["items"]) {
@@ -15,8 +22,7 @@ export function appSuccesses(items: SessionSnapshot["items"]) {
 		const server = mcpServerOf(call);
 		const app = server && codexAppTool(server)?.app;
 		if (!app) continue;
-		const at = appCallTime(call);
-		latest.set(app, Math.max(latest.get(app) ?? 0, at));
+		latest.set(app, Math.max(latest.get(app) ?? 0, call.startedAtMs));
 	}
 	return latest;
 }

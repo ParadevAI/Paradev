@@ -1,4 +1,4 @@
-export { appCallTime } from "./appSuccesses";
+export { hasSuccessfulRetry } from "./appSuccesses";
 export {
 	TranscriptPluginsProvider,
 	useAppRecovery,
