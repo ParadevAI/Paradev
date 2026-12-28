@@ -1,0 +1,1 @@
+export { hasConnectorAccount } from "./hasConnectorAccount";

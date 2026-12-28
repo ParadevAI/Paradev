@@ -135,22 +135,18 @@ async function resolveInstalls(
 	return installs.filter((install) => install !== null);
 }
 
-/** The connectors that enabled installs with this name use in one organization, or null when the name alone matches no install. */
+/** The connector of every enabled install with this name and the organization it belongs to, or null when the name alone matches no install. */
 export async function installedConnectors(
 	userId: string,
-	organizationId: string,
 	pluginName: string,
 	marketplace?: string,
-): Promise<string[] | null> {
+): Promise<{ connector: string; organizationId?: string }[] | null> {
 	const rows = await enabledInstalls(userId, pluginName, marketplace);
 	if (!rows.length) return marketplace ? [] : null;
 	const installs = await resolveInstalls(userId, rows, pluginName);
-	return installs
-		.filter(
-			(install) =>
-				(install.organizationId ?? organizationId) === organizationId,
-		)
-		.flatMap((install) => install.connector ?? []);
+	return installs.flatMap(({ connector, organizationId }) =>
+		connector ? [{ connector, organizationId }] : [],
+	);
 }
 
 /** Every enabled install with this name that the user may still run. */

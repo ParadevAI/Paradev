@@ -405,18 +405,37 @@ describe("plugins.connections.list for one plugin", () => {
 		).toEqual(["neon_mcp"]);
 	});
 
-	test("another organization's install does not list this organization's accounts", async () => {
-		publishedIn = OTHER_ORG;
-		installs = [
-			{
-				...organizationNotion("neon_mcp"),
-				marketplace: `organization-${OTHER_ORG}`,
-				organizationId: OTHER_ORG,
-				organizationPluginId: "plugin-1",
-			},
-		];
+	describe("of an install from another organization", () => {
+		const input = {
+			plugin: "notion",
+			marketplace: `organization-${OTHER_ORG}`,
+		};
 
-		expect(await listed({ plugin: "notion" })).toEqual([]);
+		beforeEach(() => {
+			publishedIn = OTHER_ORG;
+			installs = [
+				{
+					...organizationNotion("neon_mcp"),
+					marketplace: input.marketplace,
+					organizationId: OTHER_ORG,
+					organizationPluginId: "plugin-1",
+				},
+			];
+			live = [
+				connection("conn-here", "neon_mcp"),
+				connection("conn-there", "neon_mcp", USER_ID, OTHER_ORG),
+				connection("conn-theirs", "neon_mcp", "user-2", OTHER_ORG),
+			];
+		});
+
+		test("lists the caller's accounts there, which are the ones it can use", async () => {
+			const listed = await caller.plugins.connections.list(input);
+			expect(listed.map((row) => row.id)).toEqual(["conn-there"]);
+		});
+
+		test("lists nothing to a cloud workspace, which stays in its own organization", async () => {
+			expect(await box.plugins.connections.list(input)).toEqual([]);
+		});
 	});
 
 	test("an install that uses no connection lists none", async () => {

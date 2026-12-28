@@ -478,12 +478,15 @@ const connectionsRouter = {
 			const wanted = input?.plugin
 				? await installedConnectors(
 						ctx.session.user.id,
-						organizationId,
 						input.plugin,
 						input.marketplace,
 					)
 				: null;
-			if (wanted?.length === 0) return [];
+			const marketplaceOrganizationId =
+				(input?.marketplace && wanted?.[0]?.organizationId) || organizationId;
+			const leavesWorkspace =
+				ctx.sandboxCaller && marketplaceOrganizationId !== organizationId;
+			if (wanted?.length === 0 || leavesWorkspace) return [];
 
 			const rows = await db
 				.select({
@@ -498,10 +501,15 @@ const connectionsRouter = {
 				.from(connections)
 				.where(
 					and(
-						eq(connections.organizationId, organizationId),
+						eq(connections.organizationId, marketplaceOrganizationId),
 						eq(connections.connectedByUserId, ctx.session.user.id),
 						isNull(connections.disconnectedAt),
-						wanted ? inArray(connections.connector, wanted) : undefined,
+						wanted
+							? inArray(
+									connections.connector,
+									wanted.map((install) => install.connector),
+								)
+							: undefined,
 					),
 				);
 
