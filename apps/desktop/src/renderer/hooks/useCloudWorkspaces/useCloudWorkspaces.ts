@@ -1,26 +1,14 @@
-import type { RouterOutputs } from "@superset/trpc";
 import { useMutationState, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey } from "@trpc/react-query";
 import { useEffect, useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import type { CloudWorkspaceRow } from "./types";
 import {
 	type CreatingCloudWorkspace,
 	withCreatingCloudWorkspaces,
 } from "./utils/withCreatingCloudWorkspaces";
-
-export type CloudWorkspaceRow = Omit<
-	RouterOutputs["cloudWorkspace"]["list"][number],
-	| "provider"
-	| "providerSandboxId"
-	| "bootAgentCredentialDigest"
-	| "usageStopAt"
-	| "sandboxExpiresAt"
-	| "sandboxSessionId"
-	| "workspaceDrive"
-	| "version"
->;
 
 const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
 

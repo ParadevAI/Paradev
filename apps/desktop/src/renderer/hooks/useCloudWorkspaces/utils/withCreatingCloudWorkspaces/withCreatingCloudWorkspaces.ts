@@ -1,6 +1,6 @@
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import type { RouterInputs } from "@superset/trpc";
-import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
+import type { CloudWorkspaceRow } from "../../types";
 
 export interface CreatingCloudWorkspace {
 	input: RouterInputs["cloudWorkspace"]["create"] & { id: string };
