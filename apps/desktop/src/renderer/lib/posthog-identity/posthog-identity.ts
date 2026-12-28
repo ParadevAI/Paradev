@@ -17,8 +17,7 @@ export function createPostHogIdentity({
 	fetchFlags,
 }: PostHogIdentityDeps) {
 	let enabled = true;
-	let user: { id: string; properties: Properties; flags: Properties } | null =
-		null;
+	let user: { id: string; properties: Properties } | null = null;
 	let planTier: string | null = null;
 	const people: Properties = {};
 	const peopleOnce: Properties = {};
@@ -38,7 +37,7 @@ export function createPostHogIdentity({
 		const response = await fetchFlags({
 			distinct_id: user.id,
 			person_properties: {
-				...(enabled ? user.flags : {}),
+				...(enabled ? user.properties : {}),
 				...(planTier ? { plan_tier: planTier } : {}),
 			},
 		});
@@ -55,13 +54,9 @@ export function createPostHogIdentity({
 	function sendIdentity() {
 		if (!user) return;
 		posthog.identify(user.id, user.properties);
-		if (Object.keys(user.flags).length > 0) {
-			posthog.setPersonPropertiesForFlags(user.flags, false);
-		}
-		if (planTier) {
-			posthog.setPersonProperties({ plan_tier: planTier });
-			posthog.setPersonPropertiesForFlags({ plan_tier: planTier }, false);
-		}
+		// apply(false) cleared these, and the SDK ignores an identify that repeats the last one.
+		posthog.setPersonPropertiesForFlags(user.properties, false);
+		if (planTier) posthog.setPersonProperties({ plan_tier: planTier });
 		if (Object.keys(people).length > 0) posthog.people.set(people);
 		if (Object.keys(peopleOnce).length > 0) posthog.people.set_once(peopleOnce);
 		posthog.reloadFeatureFlags();
@@ -93,17 +88,14 @@ export function createPostHogIdentity({
 			void refreshMinimalFlags();
 		},
 
-		identifyUser(id: string, properties: Properties, flags: Properties = {}) {
-			user = { id, properties, flags };
+		identifyUser(id: string, properties: Properties) {
+			user = { id, properties };
 			if (!ready()) return;
 			if (!enabled) {
 				void refreshMinimalFlags();
 				return;
 			}
 			posthog.identify(id, properties);
-			if (Object.keys(flags).length > 0) {
-				posthog.setPersonPropertiesForFlags(flags, false);
-			}
 			posthog.reloadFeatureFlags();
 			void refreshMinimalFlags();
 		},
@@ -116,7 +108,6 @@ export function createPostHogIdentity({
 				return;
 			}
 			posthog.setPersonProperties({ plan_tier: tier });
-			posthog.setPersonPropertiesForFlags({ plan_tier: tier });
 			void refreshMinimalFlags();
 		},
 
