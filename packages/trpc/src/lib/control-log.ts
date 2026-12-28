@@ -76,7 +76,7 @@ interface ControlFields {
 	[key: string]: ControlValue | ControlFields;
 }
 
-/** Axiom names a nested value `a.b`, and a flat key with a dot `a\\.b`. */
+/** Axiom names a nested value `a.b`, and a flat key with a dot `a\.b`. */
 function setNested(target: ControlFields, path: string, value: ControlValue) {
 	const keys = path.split(".");
 	let holder = target;
