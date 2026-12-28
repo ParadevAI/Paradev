@@ -137,6 +137,7 @@ export function DashboardSidebarLanesView({
 			)}
 			{!isCollapsed && (
 				<DashboardSidebarBulkActions
+					githubStatus={githubStatus}
 					projects={orderedGroups}
 					sessionChildren={sessionChildren}
 				>

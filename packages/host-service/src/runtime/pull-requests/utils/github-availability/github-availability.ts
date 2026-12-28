@@ -273,7 +273,6 @@ export class GitHubAvailabilityGate {
 		if (
 			this.outage &&
 			reason !== "unreachable" &&
-			(!this.hold || this.hold.until <= now) &&
 			(reason === "rate-limited" ||
 				isGithubAuthError(error) ||
 				isGithubHttpError(error))
@@ -309,11 +308,10 @@ export class GitHubAvailabilityGate {
 				failureKind: transportFailureKind(error) ?? "unknown",
 			};
 			this.reportConnectivity("github_unreachable", now, holdMs);
-		} else {
-			this.outage = null;
 		}
 		this.hold = {
-			...(this.outage && { unreachableAttempts: this.outage.attempts }),
+			...(reason === "unreachable" &&
+				this.outage && { unreachableAttempts: this.outage.attempts }),
 			reason,
 			since: now,
 			until: now + holdMs,

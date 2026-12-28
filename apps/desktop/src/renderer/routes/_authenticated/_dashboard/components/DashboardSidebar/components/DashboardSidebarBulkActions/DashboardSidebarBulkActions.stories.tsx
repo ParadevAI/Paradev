@@ -10,6 +10,8 @@ import {
 import { BulkActionsStory } from "../../storybook/BulkActionsStory";
 import { prepareSidebarStory } from "../../storybook/prepareSidebarStory";
 
+import { UNREACHABLE } from "../DashboardSidebarGithubNotice/fixtures";
+
 const meta = {
 	component: BulkActionsStory,
 	beforeEach: prepareSidebarStory,
@@ -55,6 +57,26 @@ export const TwoLocalWorkspacesSelected: Story = {
 		await expect(
 			toolbar.queryByRole("button", { name: "Delete selected workspaces" }),
 		).not.toBeInTheDocument();
+	},
+};
+
+export const PrUpdatesPausedDuringSelection: Story = {
+	args: { githubStatus: UNREACHABLE },
+	play: async ({ canvasElement }) => {
+		const toolbar = await selectRows(canvasElement, [
+			"Retry failed invoice webhooks",
+		]);
+		await userEvent.click(
+			toolbar.getByRole("button", { name: "PR updates paused" }),
+		);
+		await expect(
+			await within(document.body).findByRole("dialog"),
+		).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		);
+		await expect(toolbar.getByText("1 workspace")).toBeVisible();
 	},
 };
 

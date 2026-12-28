@@ -271,6 +271,30 @@ describe("GitHubAvailabilityGate", () => {
 		now += 60_000;
 		gate.recordFailure(new Error("gh auth login"));
 		expect(events).toEqual(["github_unreachable"]);
+		expect(gate.status()?.unreachableAttempts).toBeUndefined();
+		gate.recordSuccess();
+		expect(events).toEqual(["github_unreachable", "github_recovered"]);
+	});
+
+	test("an HTTP probe ends the outage without changing the active hold", () => {
+		let now = 0;
+		const events: string[] = [];
+		const gate = new GitHubAvailabilityGate({
+			now: () => now,
+			onConnectivity: ({ event }) => events.push(event),
+		});
+		gate.recordFailure(dns());
+		now += 1_000;
+		gate.recordFailure({ status: 404 });
+		expect(gate.retryAfterMs()).toBe(59_000);
+		now += gate.retryAfterMs();
+		gate.recordFailure(dns());
+		expect(events).toEqual([
+			"github_unreachable",
+			"github_recovered",
+			"github_unreachable",
+		]);
+		expect(gate.status()?.unreachableAttempts).toBe(1);
 	});
 
 	test("a credential failure breaks the connectivity streak", () => {

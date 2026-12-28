@@ -11,17 +11,18 @@ export function trackGitHubConnectivity(
 	report: GitHubConnectivityEvent,
 ): void {
 	try {
-		if (!isTelemetryEnabled()) return;
+		if (
+			process.env.SUPERSET_HOST_RUN_MODE === "sandbox" ||
+			!isTelemetryEnabled()
+		)
+			return;
 		void api.analytics.captureEvent
 			.mutate({
 				source: "host_service",
 				event: report.event,
 				properties: {
 					host_id: getHostId(),
-					host_kind:
-						process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
-							? "cloud"
-							: "local",
+					host_kind: "local",
 					host_service_version: hostServicePackageJson.version,
 					failure_kind: report.failureKind,
 					consecutive_failures: report.attempts,
