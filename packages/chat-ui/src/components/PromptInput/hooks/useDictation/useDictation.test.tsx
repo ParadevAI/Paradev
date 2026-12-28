@@ -96,6 +96,8 @@ function setup(
 	extra: { maxSeconds?: number } = {},
 ) {
 	const transcripts: string[] = [];
+	const sent: string[] = [];
+	const send = (text: string) => sent.push(text);
 	const errors: { message: string; canRetry: boolean }[] = [];
 	const hook = renderHook(() =>
 		useDictation({
@@ -106,7 +108,7 @@ function setup(
 			...extra,
 		}),
 	);
-	return { hook, transcripts, errors };
+	return { hook, transcripts, errors, sent, send };
 }
 
 describe("useDictation", () => {
@@ -121,19 +123,28 @@ describe("useDictation", () => {
 		expect(stoppedTracks.length).toBe(1);
 	});
 
-	test("keeps the recording for retry after a retryable failure", async () => {
+	test("sending a silent recording does not submit the existing draft", async () => {
+		const { hook, sent, send } = setup(async () => "  ");
+		await act(() => hook.result.current.start());
+		await act(() => hook.result.current.finish(send));
+		expect(sent).toEqual([]);
+		expect(hook.result.current.status).toBe("idle");
+	});
+
+	test("a retry after a failed send returns the transcript as a draft", async () => {
 		let fail = true;
-		const { hook, transcripts, errors } = setup(async () => {
+		const { hook, transcripts, errors, sent, send } = setup(async () => {
 			if (fail) throw new DictationError("Offline", { canRetry: true });
 			return "second try";
 		});
 		await act(() => hook.result.current.start());
-		await act(() => hook.result.current.finish());
+		await act(() => hook.result.current.finish(send));
 		expect(hook.result.current.status).toBe("error");
 		expect(errors[0]?.canRetry).toBe(true);
 		fail = false;
 		await act(() => hook.result.current.retry());
 		expect(transcripts).toEqual(["second try"]);
+		expect(sent).toEqual([]);
 		expect(hook.result.current.status).toBe("idle");
 	});
 
@@ -151,14 +162,14 @@ describe("useDictation", () => {
 	test("cancel aborts and drops a transcription that is still in flight", async () => {
 		let resolve: (text: string) => void = () => {};
 		let signal: AbortSignal | undefined;
-		const { hook, transcripts } = setup((_audio, options) => {
+		const { hook, sent, send, transcripts } = setup((_audio, options) => {
 			signal = options.signal;
 			return new Promise<string>((done) => (resolve = done));
 		});
 		await act(() => hook.result.current.start());
 		let finishing: Promise<void> = Promise.resolve();
 		await act(async () => {
-			finishing = hook.result.current.finish();
+			finishing = hook.result.current.finish(send);
 		});
 		expect(hook.result.current.status).toBe("transcribing");
 		expect(signal?.aborted).toBe(false);
@@ -168,6 +179,7 @@ describe("useDictation", () => {
 			resolve("too late");
 			await finishing;
 		});
+		expect(sent).toEqual([]);
 		expect(transcripts).toEqual([]);
 		expect(hook.result.current.status).toBe("idle");
 	});

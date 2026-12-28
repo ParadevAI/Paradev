@@ -6218,6 +6218,9 @@ msgstr "組織IDをコピー"
 msgid "Copy Page URL"
 msgstr "ページURLをコピー"
 
+msgid "Copy partial response"
+msgstr "途中までの回答をコピー"
+
 msgid "Copy path"
 msgstr "パスをコピー"
 
@@ -6230,17 +6233,26 @@ msgstr "相対パスをコピー"
 msgid "Copy Relative Path"
 msgstr "相対パスをコピー"
 
+msgid "Copy response"
+msgstr "回答をコピー"
+
 msgid "Copy Selection"
 msgstr "選択範囲をコピー"
 
 msgid "Copy session ID"
 msgstr "セッション ID をコピー"
 
+msgid "Copy table"
+msgstr "表をコピー"
+
 msgid "Copy task ID"
 msgstr "タスク ID をコピー"
 
 msgid "Copy terminal ID"
 msgstr "ターミナルIDをコピー"
+
+msgid "Copy text"
+msgstr "テキストをコピー"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "ワークスペースのパスをクリップボードにコピーする"
@@ -9083,6 +9095,9 @@ msgstr "グループを展開"
 
 msgid "Expand project"
 msgstr "プロジェクトを展開"
+
+msgid "Expand table"
+msgstr "表を拡大"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "右ペインをウィンドウ全体に広げる、または元に戻す"
@@ -25381,6 +25396,9 @@ msgstr "このページは閲覧できますが、コメントはできません
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Gitをインストールするまでプロジェクトを追加できません。次の画面でもう一度案内します。"
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "このアカウントでは Paradev にサインインできません。お心当たりがない場合は、サポートにお問い合わせください。"
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "唯一のオーナーは組織から退出できません"
 
@@ -25490,6 +25508,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"
+
+msgid "Your account has been suspended"
+msgstr "アカウントが停止されました"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "アカウントは無効化されており、まもなく完全に削除されます。再有効化すると元の状態に戻ります。"

@@ -180,6 +180,7 @@ export async function signPageConnectTicket(
 ): Promise<string> {
 	return signClaims(secret, {
 		kind: PAGE_CONNECT_KIND,
+		issuedAtMs: Date.now(),
 		pageId: claims.pageId,
 		userId: claims.userId,
 		name: claims.name,
@@ -309,6 +310,7 @@ export async function signAgentSessionTicket(
 ): Promise<string> {
 	return signClaims(secret, {
 		kind: AGENT_SESSION_KIND,
+		issuedAtMs: Date.now(),
 		sessionId: claims.sessionId,
 		scope: claims.scope,
 		...(claims.userId ? { userId: claims.userId } : {}),

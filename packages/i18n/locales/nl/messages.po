@@ -6218,6 +6218,9 @@ msgstr "Organisatie-ID kopiëren"
 msgid "Copy Page URL"
 msgstr "Pagina-URL kopiëren"
 
+msgid "Copy partial response"
+msgstr "Gedeeltelijk antwoord kopiëren"
+
 msgid "Copy path"
 msgstr "Pad kopiëren"
 
@@ -6230,17 +6233,26 @@ msgstr "Relatief pad kopiëren"
 msgid "Copy Relative Path"
 msgstr "Relatief pad kopiëren"
 
+msgid "Copy response"
+msgstr "Antwoord kopiëren"
+
 msgid "Copy Selection"
 msgstr "Selectie kopiëren"
 
 msgid "Copy session ID"
 msgstr "Sessie-ID kopiëren"
 
+msgid "Copy table"
+msgstr "Tabel kopiëren"
+
 msgid "Copy task ID"
 msgstr "Taak-ID kopiëren"
 
 msgid "Copy terminal ID"
 msgstr "Terminal-ID kopiëren"
+
+msgid "Copy text"
+msgstr "Tekst kopiëren"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Het pad van de werkruimte naar het klembord kopiëren"
@@ -9083,6 +9095,9 @@ msgstr "Groep uitvouwen"
 
 msgid "Expand project"
 msgstr "Project uitklappen"
+
+msgid "Expand table"
+msgstr "Tabel uitvouwen"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Rechterpaneel uitvouwen tot het hele venster, of herstellen"
@@ -25381,6 +25396,9 @@ msgstr "Je kunt deze pagina bekijken, maar er niet op reageren"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Je kunt geen project toevoegen totdat Git is geïnstalleerd. De volgende schermen bieden het opnieuw aan."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Je kunt met dit account niet inloggen bij Paradev. Neem contact op met de ondersteuning als je denkt dat dit een vergissing is."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "Je kunt de organisatie niet verlaten als enige eigenaar"
 
@@ -25490,6 +25508,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Je kunt je account later verbinden in Instellingen → Verbindingen"
+
+msgid "Your account has been suspended"
+msgstr "Je account is opgeschort"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Je account is gedeactiveerd en wordt binnenkort definitief verwijderd. Reactiveer het om alles terug te krijgen zoals je het achterliet."

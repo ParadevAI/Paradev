@@ -9,6 +9,7 @@ import type { BetterAuthPlugin } from "better-auth";
 import { createAuthEndpoint, isAPIError } from "better-auth/api";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { acceptsCredential } from "../account-access";
 import { SEAT_LIMIT_REACHED } from "./billing/autumn/seat-limit";
 import { lockOrganizationMembers } from "./organization-members-lock";
 
@@ -140,6 +141,16 @@ export const acceptInvitationEndpoint = {
 				let user = await db.query.users.findFirst({
 					where: eq(users.email, invitation.email),
 				});
+
+				if (
+					user &&
+					!(await acceptsCredential(user.id, verification.createdAt))
+				) {
+					return ctx.json(
+						{ error: "This invitation link is invalid or has expired." },
+						{ status: 400 },
+					);
+				}
 
 				if (!user) {
 					const userName = invitation.email;

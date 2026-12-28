@@ -6218,6 +6218,9 @@ msgstr "Copier l'ID de l'organisation"
 msgid "Copy Page URL"
 msgstr "Copier l'URL de la page"
 
+msgid "Copy partial response"
+msgstr "Copier la réponse partielle"
+
 msgid "Copy path"
 msgstr "Copier le chemin"
 
@@ -6230,17 +6233,26 @@ msgstr "Copier le chemin relatif"
 msgid "Copy Relative Path"
 msgstr "Copier le chemin relatif"
 
+msgid "Copy response"
+msgstr "Copier la réponse"
+
 msgid "Copy Selection"
 msgstr "Copier la sélection"
 
 msgid "Copy session ID"
 msgstr "Copier l'ID de session"
 
+msgid "Copy table"
+msgstr "Copier le tableau"
+
 msgid "Copy task ID"
 msgstr "Copier l’ID de la tâche"
 
 msgid "Copy terminal ID"
 msgstr "Copier l'ID du terminal"
+
+msgid "Copy text"
+msgstr "Copier le texte"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copier le chemin de l'espace de travail dans le presse-papiers"
@@ -9083,6 +9095,9 @@ msgstr "Développer le groupe"
 
 msgid "Expand project"
 msgstr "Développer le projet"
+
+msgid "Expand table"
+msgstr "Agrandir le tableau"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Agrandir le panneau de droite pour remplir la fenêtre, ou le restaurer"
@@ -25381,6 +25396,9 @@ msgstr "Vous pouvez consulter cette page, mais pas la commenter"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Vous ne pouvez pas ajouter de projet tant que Git n'est pas installé. Les écrans suivants vous le proposeront à nouveau."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Vous ne pouvez pas vous connecter à Paradev avec ce compte. Si vous pensez qu’il s’agit d’une erreur, contactez l’assistance."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "Vous ne pouvez pas quitter l'organisation en tant que seul propriétaire"
 
@@ -25490,6 +25508,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Vous pourrez connecter votre compte plus tard dans Réglages → Connexions"
+
+msgid "Your account has been suspended"
+msgstr "Votre compte a été suspendu"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Votre compte est désactivé et sera définitivement supprimé prochainement. Réactivez-le pour le retrouver exactement tel que vous l'avez laissé."

@@ -790,6 +790,25 @@ export function NewWorkspaceScreen({
 		linkedPR,
 		linkedIssues,
 	});
+	const cloudChecksPending =
+		isCloudHost &&
+		(isCloudTargetLoading || onboarding.isWaiting(selectedAgent));
+	const dictationSendTarget =
+		cloudChecksPending || heldSend
+			? undefined
+			: JSON.stringify([
+					activeOrganizationId,
+					hostId,
+					projectId,
+					isSession,
+					resolvedEnvironment?.id,
+					draft.checkout,
+					draft.baseBranch,
+					selectedAgent,
+					modeForLaunch,
+					launchModel,
+					launchEffort,
+				]);
 	const { submitWorkspace: createWorkspace, isCreating } = useSubmitWorkspace(
 		projectId,
 		selectedAgent,
@@ -978,10 +997,9 @@ export function NewWorkspaceScreen({
 					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 					return;
 				}
-				const next =
-					isCloudTargetLoading || onboarding.isWaiting(selectedAgent)
-						? "wait"
-						: onboarding.check(selectedAgent);
+				const next = cloudChecksPending
+					? "wait"
+					: onboarding.check(selectedAgent);
 				if (next === "wait") {
 					if (!heldSend) {
 						toast(
@@ -1026,10 +1044,9 @@ export function NewWorkspaceScreen({
 			isCloudHost,
 			cloudNotOnPlan,
 			onboarding.check,
-			onboarding.isWaiting,
+			cloudChecksPending,
 			heldSend,
 			draft.promptDraft,
-			isCloudTargetLoading,
 			createWorkspace,
 			isStarting,
 			setupPlan,
@@ -1069,7 +1086,7 @@ export function NewWorkspaceScreen({
 			);
 			return;
 		}
-		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
+		if (cloudChecksPending) return;
 		setHeldSend(null);
 		handleSubmit({ fromOnboarding: heldSend.fromOnboarding });
 	}, [
@@ -1077,9 +1094,7 @@ export function NewWorkspaceScreen({
 		draft.promptDraft,
 		t,
 		isCloudHost,
-		isCloudTargetLoading,
-		onboarding.isWaiting,
-		selectedAgent,
+		cloudChecksPending,
 		handleSubmit,
 	]);
 
@@ -1394,6 +1409,7 @@ export function NewWorkspaceScreen({
 						<AgentComposer
 							layout="inline"
 							allowEmptySubmit
+							dictationSendTarget={dictationSendTarget}
 							autoFocus
 							draft={{
 								segments: draft.promptDraft,
@@ -1493,6 +1509,7 @@ export function NewWorkspaceScreen({
 					)}
 					<AgentComposer
 						allowEmptySubmit
+						dictationSendTarget={dictationSendTarget}
 						autoFocus
 						draft={{
 							segments: draft.promptDraft,

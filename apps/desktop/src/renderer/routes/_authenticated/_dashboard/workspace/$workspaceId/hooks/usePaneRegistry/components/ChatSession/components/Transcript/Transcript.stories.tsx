@@ -8,18 +8,22 @@ import {
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { useFailureRecovery } from "../SessionView/hooks/useFailureRecovery";
 import { freezeNow } from "./components/ToolCallRow/fixtures";
 import { TranscriptStage } from "./fixtureProviders";
 import {
+	AFTER,
 	automationChat,
 	automationListChat,
+	BEFORE,
 	emptyChat,
 	everyKindChat,
 	interruptedChat,
 	longChat,
+	multipartChat,
 	outboxEntry,
+	previousRepliesChat,
 	resumedAutomationChat,
 	shortChat,
 	streamingChat,
@@ -301,4 +305,81 @@ export const StressText: Story = {
 
 export const StressTextNarrow: Story = {
 	args: { ...StressText.args, width: 320 },
+};
+
+export const CopyMultipartResponse: Story = {
+	args: { snapshot: multipartChat().snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		const canvas = within(canvasElement);
+		const copy = await canvas.findByRole("button", { name: "Copy response" });
+		await userEvent.click(copy);
+		await waitFor(() =>
+			expect(write).toHaveBeenCalledWith([BEFORE, AFTER, "Done."].join("\n\n")),
+		);
+		await expect(write).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const StreamingMultipartResponse: Story = {
+	args: { snapshot: multipartChat("running").snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(/Checking the runner/);
+		await expect(
+			canvas.queryByRole("button", { name: /Copy (partial )?response/ }),
+		).toBeNull();
+		const code = canvas.getByRole("button", { name: "Copy code" });
+		code.focus();
+		await expect(code).toBeVisible();
+	},
+};
+
+export const InterruptedMultipartResponse: Story = {
+	args: { snapshot: multipartChat("interrupted").snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		const canvas = within(canvasElement);
+		const copy = await canvas.findByRole("button", {
+			name: "Copy partial response",
+		});
+		await expect(
+			canvas.queryByRole("button", { name: "Copy response" }),
+		).toBeNull();
+		await userEvent.click(copy);
+		await waitFor(() =>
+			expect(write).toHaveBeenCalledWith([BEFORE, AFTER].join("\n\n")),
+		);
+	},
+};
+
+export const PreviousResponses: Story = {
+	args: { snapshot: previousRepliesChat().snapshot(), height: 600 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const replies = await canvas.findAllByRole("button", {
+			name: "Copy response",
+		});
+		await expect(replies).toHaveLength(3);
+		const [first, second, latest] = replies;
+		await expect(latest).toBeVisible();
+		const desktop = matchMedia(
+			"(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))",
+		).matches;
+		if (desktop) {
+			await expect(first).not.toBeVisible();
+			await expect(second).not.toBeVisible();
+		} else {
+			await expect(first).toBeVisible();
+			await expect(second).toBeVisible();
+		}
+		first.focus();
+		await expect(first).toBeVisible();
+		await expect(latest).toBeVisible();
+		if (desktop) await expect(second).not.toBeVisible();
+	},
 };

@@ -6218,6 +6218,9 @@ msgstr "Copy organization ID"
 msgid "Copy Page URL"
 msgstr "Copy Page URL"
 
+msgid "Copy partial response"
+msgstr "Copy partial response"
+
 msgid "Copy path"
 msgstr "Copy path"
 
@@ -6230,17 +6233,26 @@ msgstr "Copy relative path"
 msgid "Copy Relative Path"
 msgstr "Copy Relative Path"
 
+msgid "Copy response"
+msgstr "Copy response"
+
 msgid "Copy Selection"
 msgstr "Copy Selection"
 
 msgid "Copy session ID"
 msgstr "Copy session ID"
 
+msgid "Copy table"
+msgstr "Copy table"
+
 msgid "Copy task ID"
 msgstr "Copy task ID"
 
 msgid "Copy terminal ID"
 msgstr "Copy terminal ID"
+
+msgid "Copy text"
+msgstr "Copy text"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copy the workspace path to the clipboard"
@@ -9083,6 +9095,9 @@ msgstr "Expand group"
 
 msgid "Expand project"
 msgstr "Expand project"
+
+msgid "Expand table"
+msgstr "Expand table"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Expand the right pane to fill the window, or restore it"
@@ -25381,6 +25396,9 @@ msgstr "You can view this page but not comment on it"
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "You can't add a project until Git is installed. The next screens will offer it again."
 
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+
 msgid "You cannot leave the organization as the only owner"
 msgstr "You cannot leave the organization as the only owner"
 
@@ -25490,6 +25508,9 @@ msgstr "you@example.com"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Your account can be connected later in Settings → Connections"
+
+msgid "Your account has been suspended"
+msgstr "Your account has been suspended"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
