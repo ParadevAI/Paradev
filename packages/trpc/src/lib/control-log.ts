@@ -71,30 +71,49 @@ const AXIOM_LOGS_DATASET = "hosts";
 /** Our organization may ingest only through its edge deployment. */
 const AXIOM_EDGE = "us-east-1.aws.edge.axiom.co";
 
+type ControlValue = string | number | boolean;
+interface ControlFields {
+	[key: string]: ControlValue | ControlFields;
+}
+
+/** Axiom names a nested value `a.b`, and a flat key with a dot `a\.b`. */
+function setNested(target: ControlFields, path: string, value: ControlValue) {
+	const keys = path.split(".");
+	let holder = target;
+	for (const key of keys.slice(0, -1)) {
+		const next = holder[key];
+		if (next !== undefined && typeof next !== "object") {
+			target[path] = value;
+			return;
+		}
+		holder = holder[key] = next ?? {};
+	}
+	holder[keys[keys.length - 1] ?? path] = value;
+}
+
 /** One control line under the field names an OTLP log record gets in Axiom, which a box's lines have. */
 export function controlLogEvent(line: {
 	event: ControlEvent;
 	level: ControlLevel;
-	fields: Record<string, string | number | boolean>;
+	fields: Record<string, ControlValue>;
 	environment: string;
 	at: Date;
 	traceId?: string;
-}): Record<string, string | number | boolean> {
+}): ControlFields {
+	const attributes: ControlFields = {};
+	for (const [key, value] of Object.entries(line.fields)) {
+		setNested(attributes, key, value);
+	}
 	return {
 		_time: line.at.toISOString(),
 		body: line.event,
 		severity: line.level,
 		severity_text: line.level,
 		severity_number: SEVERITY[line.level],
-		"service.name": "api",
-		"resource.deployment.environment": line.environment,
+		service: { name: "api" },
+		resource: { deployment: { environment: line.environment } },
 		...(line.traceId && { trace_id: line.traceId }),
-		...Object.fromEntries(
-			Object.entries(line.fields).map(([key, value]) => [
-				`attributes.${key}`,
-				value,
-			]),
-		),
+		attributes,
 	};
 }
 
