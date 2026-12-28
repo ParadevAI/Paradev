@@ -700,32 +700,37 @@ export async function applyClaimInPlace(args: {
 	return "applied";
 }
 
-/** The sandbox's addresses and whether a session is running, waking nothing. */
+/** The sandbox's address and its session, waking nothing; null when it is gone. */
 export async function describeSandbox(providerSandboxId: string): Promise<{
 	hostTarget: string;
-	running: boolean;
-	starting: boolean;
 	vcpus: number | undefined;
-	/** When the running session ends unless extended; null when stopped. */
-	expiresAt: Date | null;
-	sessionId: string | null;
-}> {
+	session: {
+		state: "starting" | "running" | "stopped";
+		id: string | null;
+		/** When the running session ends unless extended. */
+		endsAt: Date | null;
+	};
+} | null> {
 	try {
 		const sandbox = await getSandbox(providerSandboxId);
-		if (!sandbox) throw new SandboxUnavailableError(providerSandboxId);
+		if (!sandbox) return null;
 		const running = sandbox.status === "running";
 		return {
 			hostTarget: sandbox.domain(HOST_SERVICE_PORT),
-			running,
-			starting: sandbox.status === "pending",
 			// `sandbox.vcpus` is the configured size, which a running session does not pick up.
 			vcpus: running ? sandbox.currentSession().vcpus : sandbox.vcpus,
-			expiresAt: running ? (sandbox.expiresAt ?? null) : null,
-			sessionId: sessionIdOf(sandbox),
+			session: {
+				state: running
+					? "running"
+					: sandbox.status === "pending"
+						? "starting"
+						: "stopped",
+				id: sessionIdOf(sandbox),
+				endsAt: running ? (sandbox.expiresAt ?? null) : null,
+			},
 		};
 	} catch (error) {
-		if (isUnavailable(error))
-			throw new SandboxUnavailableError(providerSandboxId, error);
+		if (isUnavailable(error)) return null;
 		throw error;
 	}
 }

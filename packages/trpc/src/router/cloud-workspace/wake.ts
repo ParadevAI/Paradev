@@ -42,7 +42,7 @@ import {
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
-import { recordSandboxAwake } from "./sandbox-expiry";
+import { markAwake } from "./sandbox-expiry";
 import {
 	recordBootEnd,
 	recordBootTrace,
@@ -309,6 +309,13 @@ async function wake(
 		}
 		return { ...box, booted: true, rebooted: true };
 	};
+	const logFailed = (error: unknown) =>
+		logControl(
+			"wake.failed",
+			scope,
+			{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
+			"error",
+		);
 	const race: { error?: unknown } = {};
 	const woken = await wakeOrReplace().catch(async (error) => {
 		if (bootId) {
@@ -324,14 +331,7 @@ async function wake(
 			race.error = error;
 			return null;
 		}
-		if (!refused) {
-			logControl(
-				"wake.failed",
-				scope,
-				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
-				"error",
-			);
-		}
+		if (!refused) logFailed(error);
 		throw error;
 	});
 	if ("error" in race) {
@@ -340,17 +340,13 @@ async function wake(
 			sessionAtStart,
 			wakeStartedAt + WAKE_READY_DEADLINE_MS + WINNER_RECORD_MARGIN_MS,
 		);
-		const ms = systemClock.now() - wakeStartedAt;
 		if (other) {
-			logControl("wake.superseded", scope, { ms });
+			logControl("wake.superseded", scope, {
+				ms: systemClock.now() - wakeStartedAt,
+			});
 			return other;
 		}
-		logControl(
-			"wake.failed",
-			scope,
-			{ ms, ...wakeFailureFields(race.error) },
-			"error",
-		);
+		logFailed(race.error);
 		throw race.error;
 	}
 	if (!woken) return null;
@@ -382,14 +378,16 @@ async function wake(
 		span,
 		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
 	);
-	if (
+	const recorded =
 		expiresAt &&
-		!(await recordSandboxAwake(
-			row.id,
-			{ expiresAt, sessionId },
-			providerSandboxId,
-		))
-	) {
+		(await markAwake(row.id, { expiresAt, sessionId }, providerSandboxId).catch(
+			(error) => {
+				logFailed(error);
+				Sentry.captureException(error, { tags: controlTags(scope) });
+				throw error;
+			},
+		));
+	if (recorded === "moved") {
 		// The row moved off this box while the wake ran, so it is no longer the workspace.
 		await stopSandbox(providerSandboxId).catch((error) =>
 			Sentry.captureException(error, { tags: controlTags(scope) }),
@@ -438,10 +436,9 @@ export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
-	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
-		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
-	);
-	if (!box?.running) return wakeCloudWorkspace(row, { caller });
+	const box = await describeSandbox(row.providerSandboxId);
+	if (box?.session.state !== "running")
+		return wakeCloudWorkspace(row, { caller });
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, { waitForSnapshot: false }),

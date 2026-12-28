@@ -337,6 +337,29 @@ function stopsAfterRead(fake: ReturnType<typeof fakeBox>) {
 	return fake;
 }
 
+describe("describeSandbox", () => {
+	let gone = false;
+	stub(Sandbox, {
+		get: async () => {
+			if (gone) throw new APIError(new Response(null, { status: 404 }));
+			return fakeBox("running").get();
+		},
+	});
+
+	test("answers null for a gone box, and the session of one that is there", async () => {
+		expect(await describeSandbox("ws-box")).toMatchObject({
+			hostTarget: "https://box.test",
+			session: {
+				state: "running",
+				id: "sess_A",
+				endsAt: new Date(NOW + HOUR / 2),
+			},
+		});
+		gone = true;
+		expect(await describeSandbox("ws-box")).toBeNull();
+	});
+});
+
 describe("a caller that is not a wake leaves a stopped box stopped", () => {
 	let fake = fakeBox("stopped");
 	stub(Sandbox, { get: async () => fake.get() });

@@ -117,16 +117,13 @@ stub(sandbox, {
 	waitForDriveDetached: (drive: string, _clock: unknown, name: string) =>
 		duringDetach(drive, name),
 	describeSandbox: async (name: string) => {
-		if (!exists) throw new sandbox.SandboxUnavailableError(name);
-		const running = !stopped.includes(name);
+		if (!exists) return null;
+		const state = stopped.includes(name) ? "stopped" : "running";
 		await duringDescribe();
 		return {
 			hostTarget: "https://box.example",
-			running,
-			starting: false,
 			vcpus: 2,
-			expiresAt: null,
-			sessionId: "session",
+			session: { state, id: "session", endsAt: null },
 		};
 	},
 	buildSandboxClaim: async () => {

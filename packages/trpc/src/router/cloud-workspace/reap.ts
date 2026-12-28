@@ -57,7 +57,7 @@ async function runArchiveHook(
 	input: ReapArchivedCloudWorkspaceInput,
 ): Promise<boolean> {
 	const box = await describeSandbox(row.providerSandboxId).catch(() => null);
-	if (!box?.running) return true;
+	if (box?.session.state !== "running") return true;
 	const hostSecret = await sandboxHostSecretFor(row.id);
 	const outcome = await runBoxArchiveHook({
 		hostTarget: box.hostTarget,
