@@ -21,7 +21,7 @@ function setup(tiers: Record<string, string | Error>) {
 	};
 }
 
-test("each person gets onboarded only when onboarded and the tier of their organization", async () => {
+test("each person gets their onboarded state and the tier of their organization", async () => {
 	const { captured, reads, deps } = setup({ "org-paid": "team" });
 	await sendPersonProperties(
 		[
@@ -34,7 +34,7 @@ test("each person gets onboarded only when onboarded and the tier of their organ
 
 	expect(captured.map((m) => [m.distinctId, m.properties.$set])).toEqual([
 		["u1", { onboarded: true, plan_tier: "team" }],
-		["u2", { plan_tier: "team" }],
+		["u2", { onboarded: false, plan_tier: "team" }],
 		["u3", { onboarded: true, plan_tier: "free" }],
 	]);
 	expect(reads).toEqual(["org-paid"]);
@@ -52,5 +52,6 @@ test("a tier that cannot be read is left out instead of sent as free", async () 
 
 	expect(captured.map((m) => [m.distinctId, m.properties.$set])).toEqual([
 		["u1", { onboarded: true }],
+		["u2", { onboarded: false }],
 	]);
 });

@@ -1,4 +1,3 @@
-import { replayTargetingProperties } from "@superset/shared/posthog-person";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/lib/auth/client";
@@ -31,14 +30,12 @@ export function PostHogUserIdentifier() {
 		if (user) {
 			if (identifiedUserId.current === user.id) return;
 			identifiedUserId.current = user.id;
-			const targeting = replayTargetingProperties({
-				onboarded: Boolean(user.onboardedAt),
-			});
-			posthog.setPersonPropertiesForFlags(targeting, false);
+			const onboarded = Boolean(user.onboardedAt);
+			posthog.setPersonPropertiesForFlags({ onboarded }, false);
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
-				...targeting,
+				onboarded,
 			});
 			return;
 		}
@@ -54,9 +51,12 @@ export function PostHogUserIdentifier() {
 
 	useEffect(() => {
 		if (!userId) return;
-		const targeting = replayTargetingProperties({ onboarded, planTier });
-		posthog.setPersonProperties(targeting);
-		posthog.setPersonPropertiesForFlags(targeting);
+		const state = {
+			onboarded,
+			...(planTier ? { plan_tier: planTier } : {}),
+		};
+		posthog.setPersonProperties(state);
+		posthog.setPersonPropertiesForFlags(state);
 	}, [userId, onboarded, planTier]);
 
 	useEffect(() => {

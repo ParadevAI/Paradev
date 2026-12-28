@@ -137,16 +137,16 @@ describe("identify with telemetry on", () => {
 		identity.setPlanTier("team");
 		identity.identifyUser(
 			"user-1",
-			{ email: "someone@example.com", onboarded: true },
-			{ onboarded: true },
+			{ email: "someone@example.com", onboarded: false },
+			{ onboarded: false },
 		);
 
 		expect(args.identify?.at(-1)).toEqual([
 			"user-1",
-			{ email: "someone@example.com", onboarded: true, plan_tier: "team" },
+			{ email: "someone@example.com", onboarded: false, plan_tier: "team" },
 		]);
 		expect(args.setPersonPropertiesForFlags?.at(-1)).toEqual([
-			{ onboarded: true, plan_tier: "team" },
+			{ onboarded: false, plan_tier: "team" },
 			false,
 		]);
 	});

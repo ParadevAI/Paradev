@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from "bun:test";
 import type { OrganizationBilling } from "./billing-state";
 import {
+	confirmedOrganizationBilling,
 	invalidateOrganizationBilling,
 	organizationBilling,
 } from "./plan-state";
@@ -66,6 +67,17 @@ test("an outage with no last known plan reads as free", async () => {
 			gatedMachineSizes: [],
 			environmentLimit: 0,
 		});
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+test("a confirmed read rejects in an outage instead of answering last known or free", async () => {
+	const fetchSpy = autumnDownWithLastKnown(PRO);
+	try {
+		await expect(
+			confirmedOrganizationBilling("org-outage-confirmed"),
+		).rejects.toThrow();
 	} finally {
 		fetchSpy.mockRestore();
 	}

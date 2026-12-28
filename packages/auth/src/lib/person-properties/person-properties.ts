@@ -1,8 +1,4 @@
 import { db } from "@superset/db/client";
-import {
-	type ReplayTargetingProperties,
-	replayTargetingProperties,
-} from "@superset/shared/posthog-person";
 import { type SQL, sql } from "drizzle-orm";
 import { posthog } from "../analytics";
 import { organizationPlanTier } from "../billing/plan-tier";
@@ -78,7 +74,7 @@ export async function readPersonTargets(
 export interface SetMessage {
 	distinctId: string;
 	event: "$set";
-	properties: { $set: ReplayTargetingProperties };
+	properties: { $set: { onboarded: boolean; plan_tier?: string } };
 }
 
 export interface PersonPropertiesDeps {
@@ -114,24 +110,22 @@ export async function sendPersonProperties(
 	};
 
 	const messages = await Promise.all(
-		targets.map(
-			async (target): Promise<SetMessage> => ({
+		targets.map(async (target): Promise<SetMessage> => {
+			const planTier = await tierOf(target.organizationId);
+			return {
 				distinctId: target.userId,
 				event: "$set",
 				properties: {
-					$set: replayTargetingProperties({
+					$set: {
 						onboarded: target.onboarded,
-						planTier: await tierOf(target.organizationId),
-					}),
+						...(planTier ? { plan_tier: planTier } : {}),
+					},
 				},
-			}),
-		),
+			};
+		}),
 	);
-	const sent = messages.filter(
-		(message) => Object.keys(message.properties.$set).length > 0,
-	);
-	for (const message of sent) deps.capture(message);
-	return sent;
+	for (const message of messages) deps.capture(message);
+	return messages;
 }
 
 async function syncTargets(filter: PersonTargetFilter, label: string) {

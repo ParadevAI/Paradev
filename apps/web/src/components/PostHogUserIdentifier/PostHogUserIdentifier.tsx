@@ -1,7 +1,6 @@
 "use client";
 
 import { authClient } from "@superset/auth/client";
-import { replayTargetingProperties } from "@superset/shared/posthog-person";
 import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect } from "react";
@@ -39,15 +38,15 @@ export function PostHogUserIdentifier() {
 		}
 
 		if (user) {
-			const targeting = replayTargetingProperties({
+			const state = {
 				onboarded: Boolean(user.onboardedAt),
-				planTier,
-			});
-			posthog.setPersonPropertiesForFlags(targeting);
+				...(planTier ? { plan_tier: planTier } : {}),
+			};
+			posthog.setPersonPropertiesForFlags(state);
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
-				...targeting,
+				...state,
 			});
 		}
 	}, [session, isPending, error, planTier]);

@@ -62,10 +62,10 @@ async function readBatch(afterUserId: string | undefined) {
 }
 
 console.info(
-	`[replay-backfill] ${apply ? "APPLY" : "dry run"}${onlyUserIds ? ` for ${onlyUserIds.length} users` : ""}: database ${new URL(process.env.DATABASE_URL ?? "").host}, PostHog ${env.NEXT_PUBLIC_POSTHOG_HOST} key ${env.NEXT_PUBLIC_POSTHOG_KEY.slice(0, 8)}…`,
+	`[person-properties-backfill] ${apply ? "APPLY" : "dry run"}${onlyUserIds ? ` for ${onlyUserIds.length} users` : ""}: database ${new URL(process.env.DATABASE_URL ?? "").host}, PostHog ${env.NEXT_PUBLIC_POSTHOG_HOST} key ${env.NEXT_PUBLIC_POSTHOG_KEY.slice(0, 8)}…`,
 );
 
-const counts = { users: 0, sent: 0, onboarded: 0, noTier: 0 };
+const counts = { users: 0, onboarded: 0, noTier: 0 };
 const tiers = new Map<string, number>();
 let afterUserId: string | undefined;
 
@@ -81,7 +81,6 @@ for (;;) {
 	if (apply) await posthog.flush();
 
 	counts.users += targets.length;
-	counts.sent += messages.length;
 	for (const { properties } of messages) {
 		const { onboarded, plan_tier: tier } = properties.$set;
 		if (onboarded) counts.onboarded += 1;
@@ -89,11 +88,11 @@ for (;;) {
 		else counts.noTier += 1;
 	}
 	afterUserId = targets.at(-1)?.userId;
-	console.info(`[replay-backfill] read ${counts.users} users`);
+	console.info(`[person-properties-backfill] read ${counts.users} users`);
 }
 
 await posthog.shutdown();
 
 console.info(
-	`[replay-backfill] ${apply ? "sent" : "would send"} $set to ${counts.sent} of ${counts.users} users: onboarded=true ${counts.onboarded}, plan_tier ${JSON.stringify(Object.fromEntries(tiers))}, no plan_tier (tier read failed) ${counts.noTier}, organizations read ${tierCache.size}`,
+	`[person-properties-backfill] ${apply ? "sent" : "would send"} $set to ${counts.users} users: onboarded=true ${counts.onboarded}, onboarded=false ${counts.users - counts.onboarded}, plan_tier ${JSON.stringify(Object.fromEntries(tiers))}, no plan_tier (tier read failed) ${counts.noTier}, organizations read ${tierCache.size}`,
 );
