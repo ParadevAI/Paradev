@@ -1,51 +1,37 @@
-export type RouterAgent = "claude" | "codex" | "pdev" | "agy";
+import { z } from "zod";
 
-export interface RouterQuotaWindow {
-	id: string;
-	label: string;
-	usedPercent: number;
-	resetsAt: string | null;
-}
+const routerQuotaWindow = z.object({
+	id: z.string(),
+	label: z.string(),
+	usedPercent: z.number(),
+	resetsAt: z.string().nullable(),
+});
 
-/** An account as the router returns it. It never carries the secret. */
-export interface RouterAccount {
-	id: string;
-	agent: RouterAgent;
-	kind: "subscription" | "api_key";
-	provider: string;
-	label: string | null;
-	email: string | null;
-	plan: string | null;
-	hint: string;
-	isDefault: boolean;
-	priority: number;
-	status: "ok" | "limit_reached" | "expired" | "revoked";
-	statusDetail: string | null;
-	quota: RouterQuotaWindow[];
-	quotaAt: string | null;
-	expiresAt: string | null;
-	lastUsedAt: string | null;
-	createdAt: string;
-}
+export type RouterQuotaWindow = z.infer<typeof routerQuotaWindow>;
 
-export interface UsageTotals {
-	requests: number;
-	tokens: number;
-	inputTokens: number;
-	outputTokens: number;
-	costUsd: number;
-	errors: number;
-}
+/** Only these display fields may be cached on the host. */
+export const routerAccount = z.object({
+	id: z.string(),
+	agent: z.enum(["claude", "codex", "pdev", "agy"]),
+	kind: z.enum(["subscription", "api_key"]),
+	provider: z.string(),
+	label: z.string().nullable(),
+	email: z.string().nullable(),
+	plan: z.string().nullable(),
+	hint: z.string(),
+	isDefault: z.boolean(),
+	priority: z.number(),
+	status: z.enum(["ok", "limit_reached", "expired", "revoked"]),
+	statusDetail: z.string().nullable(),
+	quota: z.array(routerQuotaWindow),
+	quotaAt: z.string().nullable(),
+	expiresAt: z.string().nullable(),
+	lastUsedAt: z.string().nullable(),
+	createdAt: z.string(),
+});
 
-export interface RouterUsage {
-	days: number;
-	linked: boolean;
-	totals: UsageTotals;
-	daily: (UsageTotals & { day: string })[];
-	byAgent: (UsageTotals & { agent: string })[];
-	byPaidBy: (UsageTotals & { paidBy: string })[];
-	byModel: (UsageTotals & { model: string })[];
-}
+export type RouterAccount = z.infer<typeof routerAccount>;
+export type RouterAgent = RouterAccount["agent"];
 
 export interface RouterPdevWindow extends RouterQuotaWindow {
 	spentUsd: number;

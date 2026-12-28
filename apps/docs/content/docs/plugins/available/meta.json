@@ -14,6 +14,8 @@
 		"prisma",
 		"clickhouse",
 		"tavily",
+		"serpapi",
+		"apollo",
 		"resend",
 		"sazabi",
 		"inngest",
@@ -25,6 +27,8 @@
 		"context7",
 		"grafana",
 		"launchdarkly",
+		"huggingface",
+		"netlify",
 		"linear",
 		"notion",
 		"granola",
@@ -34,8 +38,13 @@
 		"airtable",
 		"zapier",
 		"clickup",
+		"miro",
+		"monday",
+		"attio",
+		"beeper",
 		"slack",
 		"gmail",
-		"superhuman"
+		"superhuman",
+		"webflow"
 	]
 }

@@ -1,5 +1,5 @@
 {
-  "id": "058d5ce6-fc3e-48d8-881e-21cb16580469",
+  "id": "91ef5d24-ce10-438f-bb10-7f9a3f351553",
   "prevId": "1666dd59-a889-4652-9a2e-1a984503cc5f",
   "version": "7",
   "dialect": "postgresql",
@@ -5625,6 +5625,43 @@
           "primaryKey": false,
           "notNull": false
         },
+        "tool_call_id": {
+          "name": "tool_call_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_run_id": {
+          "name": "automation_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event": {
+          "name": "event",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_status": {
+          "name": "event_status",
+          "type": "event_status",
+          "typeSchema": "chats",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_note": {
+          "name": "event_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automation_change": {
+          "name": "automation_change",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "edited_at": {
           "name": "edited_at",
           "type": "timestamp with time zone",
@@ -5775,6 +5812,59 @@
           ],
           "isUnique": true,
           "where": "\"chats\".\"messages\".\"client_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_turn_tool_call_idx": {
+          "name": "messages_turn_tool_call_idx",
+          "columns": [
+            {
+              "expression": "turn_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tool_call_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"tool_call_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "messages_text_search_idx": {
+          "name": "messages_text_search_idx",
+          "columns": [
+            {
+              "expression": "to_tsvector('simple', \"text\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "messages_automation_run_idx": {
+          "name": "messages_automation_run_idx",
+          "columns": [
+            {
+              "expression": "automation_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"chats\".\"messages\".\"automation_run_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -21055,6 +21145,16 @@
         "running"
       ]
     },
+    "chats.event_status": {
+      "name": "event_status",
+      "schema": "chats",
+      "values": [
+        "told",
+        "did",
+        "skipped",
+        "failed"
+      ]
+    },
     "chats.group_kind": {
       "name": "group_kind",
       "schema": "chats",
@@ -21284,6 +21384,7 @@
         "needs_paid_plan",
         "host_not_ready",
         "create_failed",
+        "queue_failed",
         "sandbox_gone",
         "snapshot_expired"
       ]
@@ -21293,7 +21394,9 @@
       "schema": "public",
       "values": [
         "provisioning",
+        "ready",
         "failed",
+        "deleted",
         "awake",
         "asleep",
         "archived"
@@ -21366,7 +21469,8 @@
       "values": [
         "manual",
         "daily",
-        "promote"
+        "promote",
+        "release"
       ]
     },
     "public.environment_scope": {

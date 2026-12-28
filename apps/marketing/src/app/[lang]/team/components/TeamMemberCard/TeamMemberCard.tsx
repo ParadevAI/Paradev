@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
 	RiGithubFill,
 	RiLinkedinBoxFill,
 	RiTwitterXFill,
 } from "react-icons/ri";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import type { Person } from "@/lib/people";
 
 interface TeamMemberCardProps {
@@ -20,7 +20,7 @@ export function TeamMemberCard({ person }: TeamMemberCardProps) {
 		.slice(0, 2);
 
 	return (
-		<Link href={`/team/${person.id}`} className="block group">
+		<LocaleLink href={`/team/${person.id}`} className="block group">
 			<article className="flex flex-col border border-border bg-background p-6 transition-all hover:bg-muted/50 hover:border-foreground/20">
 				<div className="flex items-center gap-4 mb-4">
 					{person.avatar ? (
@@ -66,6 +66,6 @@ export function TeamMemberCard({ person }: TeamMemberCardProps) {
 					)}
 				</div>
 			</article>
-		</Link>
+		</LocaleLink>
 	);
 }

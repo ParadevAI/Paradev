@@ -1601,8 +1601,50 @@
     {
       "idx": 228,
       "version": "7",
-      "when": 1797875379761,
-      "tag": "0228_drop_dead_cloud_workspace_enum_values",
+      "when": 1797949100070,
+      "tag": "0228_chats_messages_for_devs",
+      "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1797949102365,
+      "tag": "0229_chats_dev_runtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1798301373266,
+      "tag": "0230_automation_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1798356931815,
+      "tag": "0231_bind_oauth_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1798356937068,
+      "tag": "0232_oauth_resource_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1798394790464,
+      "tag": "0233_host_appearance",
+      "breakpoints": true
+    },
+    {
+      "idx": 234,
+      "version": "7",
+      "when": 1798399099037,
+      "tag": "0234_account_ban_events",
       "breakpoints": true
     }
   ]

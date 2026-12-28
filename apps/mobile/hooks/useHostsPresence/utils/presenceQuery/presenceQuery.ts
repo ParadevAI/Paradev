@@ -1,3 +1,4 @@
+import { navigationQueryOptions } from "@/hooks/navigationQueryOptions";
 import type { HostPresence } from "../../useHostsPresence";
 
 export const PRESENCE_REFETCH_INTERVAL_MS = 30_000;
@@ -55,8 +56,17 @@ export function presenceQueryOptions({
 	return {
 		queryKey: ["hosts-presence", relayUrl, routingKeys.join(",")],
 		enabled,
+		...navigationQueryOptions,
+		refetchOnMount: (query: { state: { data?: Presence } }) => {
+			const presence = query.state.data;
+			if (!presence || presence.size < routingKeys.length)
+				return "always" as const;
+			for (const host of presence.values()) {
+				if (!host.online) return "always" as const;
+			}
+			return true as const;
+		},
 		refetchInterval: PRESENCE_REFETCH_INTERVAL_MS,
-		refetchOnWindowFocus: true,
 		structuralSharing: (previous: unknown, next: unknown) =>
 			keepSamePresence(previous as Presence | undefined, next as Presence),
 		notifyOnChangeProps: ["data", "failureCount", "status"] as (

@@ -54,7 +54,41 @@ function readCitation(rest: string, streaming: boolean): Match {
 	return null;
 }
 
+const widgetOpen = "\uE200genui\uE202";
+const widgetClose = "\uE201";
+const taskListLink = "<https://chatgpt.com/tasks>";
+const automationListBody = /^\s*\{\s*"list_automations"\s*:\s*\{\s*\}\s*\}\s*$/;
+const automationBody =
+	/^\s*\{\s*"display_automation"\s*:\s*\{\s*"automation_id"\s*:\s*"Automation_[\w-]+"\s*\}\s*\}\s*$/;
+
+function pendingAutomation(body: string): boolean {
+	const compact = body.replace(/\s/g, "");
+	const prefix = '{"display_automation":{"automation_id":"Automation_';
+	return (
+		'{"list_automations":{}}'.startsWith(compact) ||
+		prefix.startsWith(compact) ||
+		(compact.startsWith(prefix) &&
+			/^[\w-]+(?:"\}{0,2})?$/.test(compact.slice(prefix.length)))
+	);
+}
+
+function readAutomation(rest: string, streaming: boolean): Match {
+	if (streaming && widgetOpen.startsWith(rest)) return "hold";
+	if (!rest.startsWith(widgetOpen)) return null;
+	const close = rest.indexOf(widgetClose, widgetOpen.length);
+	if (close === -1)
+		return streaming && pendingAutomation(rest.slice(widgetOpen.length))
+			? "hold"
+			: null;
+	const body = rest.slice(widgetOpen.length, close);
+	const raw = rest.slice(0, close + widgetClose.length);
+	if (automationBody.test(body)) return { kind: "display-automation", raw };
+	if (automationListBody.test(body)) return { kind: "list-automations", raw };
+	return null;
+}
+
 function mayContainMetadata(text: string, streaming: boolean): boolean {
+	if (text.includes("\uE200")) return true;
 	if (text.includes("::") || text.includes("oai-mem-citation")) return true;
 	if (!streaming) return false;
 	if (text.endsWith(":")) return true;
@@ -72,7 +106,7 @@ export function readCodexReply(
 	if (!mayContainMetadata(text, streaming)) return text;
 
 	const code = codeRanges(text, !streaming);
-	const candidates = /^ {0,3}:|[<[]/gm;
+	const candidates = /^ {0,3}:|[<[\uE200]/gm;
 	let visible = "";
 	let from = 0;
 	for (
@@ -82,20 +116,34 @@ export function readCodexReply(
 	) {
 		const start = match.index;
 		if (within(code, start)) continue;
-		const read = match[0].endsWith(":") ? readDirective : readCitation;
-		const part = read(text.slice(start), streaming);
+		const rest = text.slice(start);
+		let part: Match;
+		if (match[0].endsWith(":")) part = readDirective(rest, streaming);
+		else if (match[0] === "\uE200") part = readAutomation(rest, streaming);
+		else part = readCitation(rest, streaming);
 		if (!part) continue;
 		const lineStart = text.lastIndexOf("\n", start) + 1;
-		if (/^(?: {4}| {0,3}\t)/.test(text.slice(lineStart, start))) continue;
+		const before = text.slice(lineStart, start);
+		if (/^(?: {4}| {0,3}\t)/.test(before)) continue;
+		if (match[0] === "\uE200" && /^ {0,3}>/.test(before)) continue;
 		visible += text.slice(from, start);
 		if (part === "hold") return visible;
 		metadata.push(part);
 		from = start + part.raw.length;
-		if (start === lineStart) {
+		if (part.kind === "list-automations") {
+			visible += taskListLink;
+		} else if (start === lineStart) {
 			if (text.startsWith("\r\n", from)) from += 2;
 			else if (text[from] === "\n") from++;
 		}
 		candidates.lastIndex = from;
 	}
-	return visible + text.slice(from);
+	visible += text.slice(from);
+	if (
+		!streaming &&
+		!visible.trim() &&
+		metadata.some((part) => part.kind === "display-automation")
+	)
+		return taskListLink;
+	return visible;
 }

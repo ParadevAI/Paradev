@@ -42,5 +42,5 @@
 
 ---
 
-*Preview updates automatically with new commits*
+*The preview database expires 14 days after its last successful creation or renewal. Push a commit to refresh the preview or recreate an expired database.*
 

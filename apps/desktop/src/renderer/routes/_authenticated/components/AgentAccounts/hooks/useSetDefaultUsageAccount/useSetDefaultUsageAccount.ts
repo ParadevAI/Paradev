@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { HOST_ROUTER_ACCOUNTS_QUERY_KEY } from "renderer/hooks/host-service/useHostAgentRouter";
 import { HOST_USAGE_QUOTA_QUERY_KEY } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
@@ -21,6 +22,9 @@ export function useSetDefaultUsageAccount(hostUrl: string | null) {
 			);
 		},
 		onSuccess: () => {
+			void queryClient.invalidateQueries({
+				queryKey: [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl],
+			});
 			void queryClient.invalidateQueries({
 				queryKey: [...HOST_USAGE_QUOTA_QUERY_KEY, hostUrl],
 			});

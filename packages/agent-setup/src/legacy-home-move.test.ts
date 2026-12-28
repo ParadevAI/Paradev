@@ -27,15 +27,20 @@ import { isDefaultAppHomeDir } from "./paths";
 
 let home: string;
 const originalHome = process.env.HOME;
+const originalConfig = process.env.CLAUDE_CONFIG_DIR;
 
 beforeEach(() => {
 	home = realpathSync(mkdtempSync(path.join(tmpdir(), "legacy-home-")));
 	process.env.HOME = home;
+	delete process.env.CLAUDE_CONFIG_DIR;
 });
 
 afterEach(() => {
 	rmSync(home, { recursive: true, force: true });
 	process.env.HOME = originalHome;
+	if (originalConfig !== undefined) {
+		process.env.CLAUDE_CONFIG_DIR = originalConfig;
+	}
 });
 
 const paradev = () => path.join(home, ".paradev");
@@ -140,22 +145,41 @@ describe("moveLegacyAppHome", () => {
 		unrelated.kill();
 	});
 
-	it("links Claude account folders kept in hidden dirs under home", () => {
+	it("keeps the original Claude directory when the home move cannot be recorded", () => {
+		mkdirSync(path.join(superset(), "legacy-home-move.json"), {
+			recursive: true,
+		});
+		const projects = path.join(home, ".claude", "projects");
+		const oldName = claudeProjectDirName(
+			path.join(superset(), "worktrees", "app"),
+		);
+		const newName = claudeProjectDirName(
+			path.join(paradev(), "worktrees", "app"),
+		);
+		write(path.join(projects, oldName, "session.jsonl"), "before");
+
+		expect(moveLegacyAppHome({}).move).toBe("moved");
+		expect(readLegacyHomeMove(paradev())).toBeNull();
+		expect(lstatSync(path.join(projects, oldName)).isDirectory()).toBe(true);
+		expect(
+			readFileSync(path.join(projects, newName, "session.jsonl"), "utf8"),
+		).toBe("before");
+	});
+
+	it("moves Claude account folders kept in hidden dirs under home", () => {
 		write(path.join(superset(), "local.db"), "data");
+		const projects = path.join(home, ".claude-work", "projects");
 		const oldName = claudeProjectDirName(
 			path.join(superset(), "worktrees", "app", "main"),
 		);
-		mkdirSync(path.join(home, ".claude-work", "projects", oldName), {
-			recursive: true,
-		});
+		mkdirSync(path.join(projects, oldName), { recursive: true });
 
 		expect(moveLegacyAppHome({}).move).toBe("moved");
 		const newName = claudeProjectDirName(
 			path.join(paradev(), "worktrees", "app", "main"),
 		);
-		expect(
-			readlinkSync(path.join(home, ".claude-work", "projects", newName)),
-		).toBe(oldName);
+		expect(lstatSync(path.join(projects, newName)).isDirectory()).toBe(true);
+		expect(readlinkSync(path.join(projects, oldName))).toBe(newName);
 	});
 
 	it("leaves a custom home alone", () => {

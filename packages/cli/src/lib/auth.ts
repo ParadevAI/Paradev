@@ -1,12 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { CLIError } from "@superset/cli-framework";
+import { LEGACY_CLI_OAUTH_CLIENT_ID } from "@superset/shared/constants";
 import { readOAuthErrorCode } from "@superset/shared/oauth-refresh";
 import { oauthResource } from "@superset/shared/oauth-resource";
 import { env } from "./env";
 import { canReachDesktop, openUrl } from "./open-url";
 
-const CLIENT_ID = "superset-cli";
+const SIGN_IN_CLIENT_ID = LEGACY_CLI_OAUTH_CLIENT_ID;
 const PASTE_REDIRECT_PATH = "/cli/auth/code";
 const SCOPE = "openid profile email offline_access";
 const LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
@@ -17,6 +18,7 @@ export interface LoginResult {
 	accessToken: string;
 	refreshToken?: string;
 	expiresAt: number;
+	clientId: string;
 }
 
 export class LoginInputClosedError extends CLIError {}
@@ -178,7 +180,7 @@ function buildAuthorizeUrl({
 	state: string;
 }): URL {
 	const url = new URL(`${apiUrl}/api/auth/oauth2/authorize`);
-	url.searchParams.set("client_id", CLIENT_ID);
+	url.searchParams.set("client_id", SIGN_IN_CLIENT_ID);
 	url.searchParams.set("response_type", "code");
 	url.searchParams.set("redirect_uri", redirectUri);
 	url.searchParams.set("scope", SCOPE);
@@ -208,7 +210,7 @@ async function exchangeCodeForToken({
 			grant_type: "authorization_code",
 			code,
 			code_verifier: codeVerifier,
-			client_id: CLIENT_ID,
+			client_id: SIGN_IN_CLIENT_ID,
 			redirect_uri: redirectUri,
 			resource: oauthResource(apiUrl),
 		}),
@@ -233,6 +235,7 @@ async function exchangeCodeForToken({
 		accessToken: data.access_token,
 		refreshToken: data.refresh_token,
 		expiresAt: Date.now() + expiresIn * 1000,
+		clientId: SIGN_IN_CLIENT_ID,
 	};
 }
 
@@ -253,6 +256,7 @@ export class TokenRefreshHttpError extends CLIError {
 
 export async function refreshAccessToken(
 	refreshToken: string,
+	clientId: string,
 ): Promise<LoginResult> {
 	const apiUrl = env.SUPERSET_API_URL;
 	const response = await fetch(`${apiUrl}/api/auth/oauth2/token`, {
@@ -262,7 +266,7 @@ export async function refreshAccessToken(
 		body: new URLSearchParams({
 			grant_type: "refresh_token",
 			refresh_token: refreshToken,
-			client_id: CLIENT_ID,
+			client_id: clientId,
 			resource: oauthResource(apiUrl),
 		}),
 	});
@@ -286,6 +290,7 @@ export async function refreshAccessToken(
 		accessToken: data.access_token,
 		refreshToken: data.refresh_token ?? refreshToken,
 		expiresAt: Date.now() + expiresIn * 1000,
+		clientId,
 	};
 }
 

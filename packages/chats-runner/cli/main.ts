@@ -1,16 +1,22 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
+import { TRIGGER_HELP, triggerCommand } from "./trigger/index.ts";
 
-// The `dev` command inside a box. The box's proxy adds the box's credential; the chat comes from the turn's env.
+// The `dev` command inside a box. The box's proxy adds the box's credential; the chat and, in a function turn, the turn's token come from the command's env.
 
 const api = (process.env.DEV_API_URL ?? "").replace(/\/+$/, "");
 const chat = process.env.DEV_GROUP_ID ?? "";
+const turnToken = process.env.DEV_TURN_TOKEN;
+const whoAsks: Record<string, string> = {
+	"x-dev-chat": chat,
+	...(turnToken ? { "x-dev-turn": turnToken } : {}),
+};
 
 async function call(path: string, body?: unknown): Promise<unknown> {
 	const response = await fetch(`${api}${path}`, {
 		method: body === undefined ? "GET" : "POST",
-		headers: { "x-dev-chat": chat, "content-type": "application/json" },
+		headers: { ...whoAsks, "content-type": "application/json" },
 		...(body === undefined ? {} : { body: JSON.stringify(body) }),
 	});
 	const said = (await response.json().catch(() => ({}))) as {
@@ -89,11 +95,11 @@ const VALUE_FLAGS = new Set([
 ]);
 
 /** The words that are neither a flag nor a flag's value, wherever the flags are. */
-const leading = (args: string[]) => {
+const leading = (args: string[], valueFlags = VALUE_FLAGS) => {
 	const words: string[] = [];
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i] ?? "";
-		if (VALUE_FLAGS.has(arg)) i++;
+		if (valueFlags.has(arg)) i++;
 		else if (!arg.startsWith("--")) words.push(arg);
 	}
 	return words.join(" ").trim();
@@ -188,7 +194,7 @@ const FILES_DIR = join(process.env.DEV_AGENT_DIR ?? "/agent", "files");
 async function raw(path: string, init?: RequestInit): Promise<Response> {
 	const response = await fetch(`${api}${path}`, {
 		...init,
-		headers: { "x-dev-chat": chat, ...init?.headers },
+		headers: { ...whoAsks, ...init?.headers },
 	});
 	if (!response.ok) {
 		const said = (await response.json().catch(() => ({}))) as {
@@ -199,10 +205,71 @@ async function raw(path: string, init?: RequestInit): Promise<Response> {
 	return response;
 }
 
+const when = (at: string) => at.slice(0, 16).replace("T", " ");
+
+interface ChatLine {
+	id: string;
+	author: string;
+	text: string;
+	at: string;
+}
+
+const SEARCH_FLAGS = new Set(["--limit", "--before"]);
+
+async function searchChats(args: string[]) {
+	const words = leading(args, SEARCH_FLAGS);
+	if (!words) throw new Error(USAGE);
+	const query = new URLSearchParams({ q: words });
+	for (const name of SEARCH_FLAGS) {
+		const value = flag(args, name);
+		if (value) query.set(name.slice(2), value);
+	}
+	const { hits, next } = (await call(`/cli/search?${query}`)) as {
+		hits: {
+			chat: string;
+			messageId: string;
+			author: string;
+			at: string;
+			snippet: string;
+		}[];
+		next: string | null;
+	};
+	for (const hit of hits) {
+		console.log(
+			`${when(hit.at)} ${hit.chat}, ${hit.author}, ${hit.messageId}:\n  ${hit.snippet}`,
+		);
+	}
+	console.log(
+		hits.length
+			? "\nRead around a hit: dev chat read --around <id>"
+			: "No messages found.",
+	);
+	if (next)
+		console.log(
+			`More: dev chat search ${JSON.stringify(words)} --before ${next}`,
+		);
+}
+
+async function readAround(given: string) {
+	const id = given.replace(/^#/, "");
+	const { chat, messages } = (await call(
+		`/cli/messages/${encodeURIComponent(id)}/around`,
+	)) as { chat: string; messages: ChatLine[] };
+	console.log(`In ${chat}:`);
+	for (const message of messages) {
+		const mark = message.id.startsWith(id.toLowerCase()) ? ">" : " ";
+		console.log(
+			`${mark} ${when(message.at)} ${message.author} #${message.id.slice(0, 8)}: ${message.text}`,
+		);
+	}
+}
+
 const USAGE = `Usage:
   dev reply "<your reply>"        your answer in the chat (or - to read it from stdin)
   dev update "<a progress note>"  a message mid-turn
   dev chat read [--limit 20]      the chat's recent messages
+  dev chat search "<words>" [--limit 10] [--before <cursor>]  search your past chats people here may read
+  dev chat read --around <id>     the messages just before and after one
   dev members                     the people and Devs in the chat
   dev ask <name-or-id> "<question>"  ask another Dev in this chat; its answer comes back to you only
   dev file share <path> [--message "<text>"]  post a file from your folder in the chat (up to 25 MB)
@@ -214,7 +281,8 @@ const USAGE = `Usage:
   dev task update <id> [--title] [--description] [--status todo|in_progress|done] [--assignee <name|me|none>] [--due "<when>"|none] [--remind]
   dev task start|done|reopen <id>
   dev task comment <id> "<note>"  a note on the task
-  dev task delete <id>`;
+  dev task delete <id>
+${TRIGGER_HELP}`;
 
 const [command, ...rest] = process.argv.slice(2);
 
@@ -224,6 +292,14 @@ try {
 		if (!text) throw new Error(USAGE);
 		await call(command === "reply" ? "/cli/reply" : "/cli/messages", { text });
 		console.log("Sent.");
+	} else if (command === "chat" && rest[0] === "search") {
+		await searchChats(rest.slice(1));
+	} else if (
+		command === "chat" &&
+		rest[0] === "read" &&
+		flag(rest, "--around")
+	) {
+		await readAround(flag(rest, "--around") ?? "");
 	} else if (command === "chat" && rest[0] === "read") {
 		const limit = flag(rest, "--limit") ?? "20";
 		const { messages } = (await call(
@@ -279,12 +355,15 @@ try {
 		const name = basename(
 			decodeURIComponent(response.headers.get("x-dev-file-name") ?? rest[1]),
 		);
-		mkdirSync(FILES_DIR, { recursive: true });
-		const saved = join(FILES_DIR, name);
+		const folder = join(FILES_DIR, basename(rest[1]));
+		mkdirSync(folder, { recursive: true });
+		const saved = join(folder, name);
 		writeFileSync(saved, new Uint8Array(await response.arrayBuffer()));
 		console.log(saved);
 	} else if (command === "task") {
 		await taskCommand(rest);
+	} else if (command === "trigger") {
+		console.log(await triggerCommand(rest, call));
 	} else if (command === "members") {
 		const { people, devs } = (await call("/cli/members")) as {
 			people: { id: string; name: string; role: string }[];

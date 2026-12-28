@@ -17,6 +17,19 @@ export class EventQueue {
 		this.buffered.push(event);
 	}
 
+	pushInterruptedTurn(id: string, startedAtMs: number): void {
+		this.push({ kind: "turn", turn: { id, startedAtMs, status: "running" } });
+		this.push({
+			kind: "turn",
+			turn: {
+				id,
+				startedAtMs,
+				status: "interrupted",
+				completedAtMs: startedAtMs,
+			},
+		});
+	}
+
 	close(): void {
 		if (this.closed) return;
 		this.closed = true;

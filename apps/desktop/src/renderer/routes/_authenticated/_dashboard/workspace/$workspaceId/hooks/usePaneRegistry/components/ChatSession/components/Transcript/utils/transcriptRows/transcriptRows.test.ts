@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	collapseWorkLog,
+	continuePrompt,
 	deriveTimeline,
 	emptySnapshot,
 	type OutboxEntry,
@@ -301,7 +302,7 @@ describe("transcriptRows", () => {
 		expect(rows[0]?.groupStart).toBe(true);
 	});
 
-	test("the clock of a turn held on a pending approval waits", () => {
+	test("only blocking requests pause the turn clock", () => {
 		const approval: ApprovalRequest = {
 			id: "ap1",
 			kind: "approval_request",
@@ -310,7 +311,7 @@ describe("transcriptRows", () => {
 			status: "pending",
 			startedAtMs: 3,
 		};
-		const held = (status: ApprovalRequest["status"]) =>
+		const held = (...items: ApprovalRequest[]) =>
 			transcriptRows(
 				[
 					{
@@ -318,7 +319,7 @@ describe("transcriptRows", () => {
 						turn: { id: "t1", status: "running", startedAtMs: 2 },
 						entries: [
 							{ kind: "item", item: prompt },
-							{ kind: "item", item: { ...approval, status } },
+							...items.map((item) => ({ kind: "item" as const, item })),
 						],
 					},
 				],
@@ -326,8 +327,23 @@ describe("transcriptRows", () => {
 				new Set(),
 				find,
 			).find((row) => row.kind === "working");
-		expect(held("pending")).toMatchObject({ running: true, waiting: true });
-		expect(held("answered")).toMatchObject({ running: true, waiting: false });
+		const question = {
+			...approval,
+			id: "q1",
+			form: { message: "Which color?", fields: [], nonBlocking: true },
+		};
+		expect(held(approval)).toMatchObject({
+			running: true,
+			inputState: "waiting",
+		});
+		expect(held(question)).toMatchObject({
+			running: true,
+			inputState: "requested",
+		});
+		expect(held(question, approval)?.inputState).toBe("waiting");
+		const answered = held({ ...approval, status: "answered" });
+		expect(answered?.running).toBe(true);
+		expect(answered?.inputState).toBeUndefined();
 	});
 
 	test("a running turn with nothing in flight has been thinking since its last step ended", () => {
@@ -586,6 +602,51 @@ test("a subagent's task call leaves its tool run", () => {
 	).toEqual([["r1", "r2"], "task-1", "r3"]);
 });
 
+test("a call shown on its own row says when no turn came after its turn", () => {
+	const turn = (turnId: string): TurnGroup => ({
+		...group(turnId, false),
+		entries: [{ kind: "item", item: publish(`call-${turnId}`, 2) }],
+	});
+	const latest = (groups: TurnGroup[]) =>
+		transcriptRows(groups, [], new Set(), find, new Set(), () => true).map(
+			(row) => row.kind === "item" && row.latest === true,
+		);
+	expect(latest([turn("t1")])).toEqual([true]);
+	expect(latest([turn("t1"), turn("t2")])).toEqual([false, true]);
+});
+
+test("a call is not the latest once the user sent a message later in its turn", () => {
+	const later: UserMessage = { ...prompt, id: "item-2", clientId: "client-2" };
+	const rows = transcriptRows(
+		[
+			{
+				...group("t1", false),
+				entries: [
+					{ kind: "item", item: prompt },
+					{ kind: "item", item: publish("before", 2) },
+					{ kind: "item", item: later },
+					{ kind: "item", item: publish("after", 3) },
+				],
+			},
+		],
+		[],
+		new Set(),
+		find,
+		new Set(),
+		() => true,
+	);
+	expect(
+		rows.flatMap((row) =>
+			row.kind === "item" && row.item.kind === "tool_call"
+				? [[row.item.id, row.latest === true]]
+				: [],
+		),
+	).toEqual([
+		["before", false],
+		["after", true],
+	]);
+});
+
 test("a failed turn says its failure once, on the turn's own row, keeping the stderr an older host put only in the notice", () => {
 	const notice = (id: string, text: string): Item => ({
 		id,
@@ -768,4 +829,34 @@ test("a stop replayed from Claude Code history is a stopped row where it happene
 		status: "interrupted",
 		userStop: "tool_use",
 	});
+});
+
+test("a replayed interruption before a resume does not add a user stop divider", () => {
+	const stop: UserMessage = {
+		id: "stop",
+		kind: "user_message",
+		startedAtMs: 1,
+		content: [
+			{ type: "text", text: "[Request interrupted by user for tool use]" },
+		],
+	};
+	const resume = { ...prompt, content: continuePrompt("after_update") };
+	const rows = transcriptRows(
+		[
+			{
+				turnId: "old",
+				turn: null,
+				entries: collapseWorkLog([stop], "claude-acp"),
+			},
+			{
+				turnId: "new",
+				turn: null,
+				entries: collapseWorkLog([resume], "claude-acp"),
+			},
+		],
+		[],
+		new Set(),
+		find,
+	);
+	expect(rows).toMatchObject([{ kind: "item", item: resume }]);
 });

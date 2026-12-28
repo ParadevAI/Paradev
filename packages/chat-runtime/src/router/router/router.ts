@@ -3,6 +3,7 @@ import {
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
 	createSessionInputSchema,
+	cursorSchema,
 	discoverSessionsInputSchema,
 	forkSessionInputSchema,
 	getItemBodiesInputSchema,
@@ -111,6 +112,18 @@ export function createChatRouter(
 						interactive: true,
 					}),
 				);
+			}),
+
+		recoverTurn: t.procedure
+			.input(
+				promptInputSchema
+					.pick({ sessionId: true, commandId: true, content: true })
+					.extend({ workspaceId: z.string().min(1), cursor: cursorSchema }),
+			)
+			.mutation(async ({ input }) => {
+				const cwd = await sessionCwd(input.sessionId, input.workspaceId);
+				if (!cwd) return null;
+				return guarded(() => runtime.commands.recoverTurn({ ...input, cwd }));
 			}),
 
 		prompt: t.procedure

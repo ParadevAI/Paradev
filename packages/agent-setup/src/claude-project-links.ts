@@ -25,59 +25,182 @@ export function claudeProjectDirName(worktreePath: string): string {
 	return `${encoded.slice(0, PROJECT_DIR_MAX_LENGTH)}-${projectPathHash(normalized)}`;
 }
 
+function projectRenames(legacyHomeDir: string, homeDir: string) {
+	return ["worktrees", "sessions"].map((dir) => ({
+		from: claudeProjectDirName(path.join(legacyHomeDir, dir)),
+		to: claudeProjectDirName(path.join(homeDir, dir)),
+	}));
+}
+
+function projectPair(name: string, renames: ReturnType<typeof projectRenames>) {
+	if (name.length > PROJECT_DIR_MAX_LENGTH || !/^[a-zA-Z0-9-]+$/.test(name))
+		return null;
+	for (const { from, to } of renames) {
+		if (name.startsWith(`${from}-`)) {
+			const current = to + name.slice(from.length);
+			if (current.length <= PROJECT_DIR_MAX_LENGTH)
+				return { legacy: name, current };
+		} else if (name.startsWith(`${to}-`)) {
+			const legacy = from + name.slice(to.length);
+			if (legacy.length <= PROJECT_DIR_MAX_LENGTH)
+				return { legacy, current: name };
+		}
+	}
+	return null;
+}
+
+export function movedClaudeProjectPath(
+	project: string,
+	move: { from: string; to: string },
+): string | null {
+	const name = path.basename(project);
+	const pair = projectPair(name, projectRenames(move.from, move.to));
+	if (!pair) return null;
+	const target = name === pair.legacy ? pair.current : pair.legacy;
+	return fs.readlinkSync(project) === target
+		? path.join(path.dirname(project), target)
+		: null;
+}
+
+type ProjectOperation = "move" | "link" | "repair";
+
+const PENDING_MOVE = ".paradev-move-";
+
 /**
- * After the app home moves, a worktree's real path changes, and Claude Code
- * files its sessions under a new project directory. Links each old directory
- * under its new name so `/resume` and `--continue` in an existing workspace
- * still list sessions from before the move. Covers every Claude config dir:
- * `~/.claude`, `CLAUDE_CONFIG_DIR` entries and the per-account dirs kept in
- * hidden folders under home or `~/.config`; only dirs whose `projects/` holds
- * old worktree entries are touched. Names Claude already hashed cannot be
- * mapped and are skipped.
+ * Claude cannot save at a dangling link. A fresh move keeps the directory at
+ * the current name. Never unlink a working alias under an active writer.
  */
-export function linkClaudeProjectsAfterHomeMove(args: {
+export function moveClaudeProjectsAfterHomeMove(args: {
 	legacyHomeDir: string;
 	homeDir: string;
 	claudeConfigDirs?: string[];
+	operation: ProjectOperation;
 }): number {
-	const renames = ["worktrees", "sessions"].map((dir) => ({
-		from: claudeProjectDirName(path.join(args.legacyHomeDir, dir)),
-		to: claudeProjectDirName(path.join(args.homeDir, dir)),
-	}));
-	let linked = 0;
+	const renames = projectRenames(args.legacyHomeDir, args.homeDir);
+	let changed = 0;
+	const visited = new Set<string>();
 	for (const configDir of args.claudeConfigDirs ??
 		claudeConfigDirCandidates()) {
-		linked += linkProjects(path.join(configDir, "projects"), renames);
-	}
-	return linked;
-}
-
-function linkProjects(
-	projectsDir: string,
-	renames: Array<{ from: string; to: string }>,
-): number {
-	let entries: string[];
-	try {
-		entries = fs.readdirSync(projectsDir);
-	} catch {
-		return 0;
-	}
-	let linked = 0;
-	for (const entry of entries) {
-		if (entry.length > PROJECT_DIR_MAX_LENGTH) continue;
-		const rename = renames.find(({ from }) => entry.startsWith(`${from}-`));
-		if (!rename) continue;
-		const target = rename.to + entry.slice(rename.from.length);
-		if (target.length > PROJECT_DIR_MAX_LENGTH) continue;
+		let projects: string;
+		let entries: fs.Dirent[];
 		try {
-			fs.symlinkSync(entry, path.join(projectsDir, target), "dir");
-			linked++;
-		} catch {}
+			projects = fs.realpathSync(path.join(configDir, "projects"));
+			if (visited.has(projects)) continue;
+			visited.add(projects);
+			entries = fs.readdirSync(projects, { withFileTypes: true });
+		} catch {
+			continue;
+		}
+		const pairs = new Map<string, string>();
+		for (const entry of entries) {
+			const pendingName =
+				entry.isDirectory() && entry.name.startsWith(PENDING_MOVE)
+					? entry.name.slice(PENDING_MOVE.length).match(/^\d+-\d+-(.+)$/)?.[1]
+					: undefined;
+			const isSource =
+				pendingName !== undefined ||
+				(args.operation !== "repair" &&
+					(entry.isDirectory() || entry.isSymbolicLink()));
+			if (!isSource && !entry.isSymbolicLink()) continue;
+			const name = pendingName ?? entry.name;
+			const pair = projectPair(name, renames);
+			if (!pair) continue;
+			if (name === pair.legacy && !isSource) continue;
+			if (name === pair.current && !entry.isSymbolicLink()) continue;
+			pairs.set(pair.legacy, pair.current);
+		}
+		for (const [oldName, newName] of pairs) {
+			try {
+				if (moveProject(projects, oldName, newName, args.operation)) changed++;
+			} catch {}
+		}
 	}
-	return linked;
+	return changed;
 }
 
-function claudeConfigDirCandidates(): string[] {
+function moveProject(
+	projects: string,
+	oldName: string,
+	newName: string,
+	operation: ProjectOperation,
+): boolean {
+	const oldPath = path.join(projects, oldName);
+	const newPath = path.join(projects, newName);
+	const old = fs.lstatSync(oldPath, { bigint: true, throwIfNoEntry: false });
+	const current = fs.lstatSync(newPath, {
+		bigint: true,
+		throwIfNoEntry: false,
+	});
+	if (current?.isSymbolicLink()) {
+		if (old || fs.readlinkSync(newPath) !== oldName) return false;
+		fs.unlinkSync(newPath);
+		return true;
+	}
+
+	if (
+		operation !== "repair" &&
+		!current &&
+		old?.isSymbolicLink() &&
+		fs.statSync(oldPath, { throwIfNoEntry: false })?.isDirectory()
+	) {
+		fs.symlinkSync(fs.readlinkSync(oldPath), newPath, "dir");
+		return true;
+	}
+
+	if (operation === "link") {
+		if (current || !old?.isDirectory()) return false;
+		fs.symlinkSync(oldName, newPath, "dir");
+		return true;
+	}
+
+	// After a crash, only finish the rename for the directory we marked.
+	const source = current?.isDirectory() ? current : old;
+	if (!source?.isDirectory()) return false;
+	const marker = path.join(
+		projects,
+		`${PENDING_MOVE}${source.dev}-${source.ino}-${oldName}`,
+	);
+	const pending = fs
+		.lstatSync(marker, { throwIfNoEntry: false })
+		?.isDirectory();
+	if (current?.isDirectory()) {
+		if (!pending) return false;
+		if (
+			old?.isDirectory() ||
+			(old?.isSymbolicLink() && fs.readlinkSync(oldPath) === newName)
+		) {
+			fs.rmdirSync(marker);
+			return false;
+		}
+		if (old) return false;
+	} else {
+		if (current) return false;
+		if (!pending) {
+			if (operation === "repair") return false;
+			fs.mkdirSync(marker);
+		}
+		try {
+			if (fs.lstatSync(newPath, { throwIfNoEntry: false })) return false;
+			fs.renameSync(oldPath, newPath);
+		} catch {
+			// A mounted project can be read even when its directory cannot move.
+			const remaining = fs.lstatSync(oldPath, {
+				bigint: true,
+				throwIfNoEntry: false,
+			});
+			if (remaining?.dev !== source.dev || remaining.ino !== source.ino)
+				return false;
+			fs.symlinkSync(oldName, newPath, "dir");
+			fs.rmdirSync(marker);
+			return true;
+		}
+	}
+	fs.symlinkSync(newName, oldPath, "dir");
+	fs.rmdirSync(marker);
+	return true;
+}
+
+export function claudeConfigDirCandidates(): string[] {
 	const home = resolveUserHomeDir();
 	const hiddenDirs = (dir: string) => {
 		try {

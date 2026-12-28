@@ -25,18 +25,23 @@ import {
 	useDashboardSidebarSelection,
 } from "../../providers/DashboardSidebarSelectionProvider";
 import type {
+	DashboardSidebarGithubHold,
 	DashboardSidebarProject,
 	DashboardSidebarProjectChild,
 	DashboardSidebarWorkspace,
 } from "../../types";
 
+import { DashboardSidebarGithubNotice } from "../DashboardSidebarGithubNotice";
+
 interface DashboardSidebarBulkActionsProps {
+	githubStatus?: DashboardSidebarGithubHold | null;
 	projects: DashboardSidebarProject[];
 	sessionChildren: DashboardSidebarProjectChild[];
 	children: ReactNode;
 }
 
 export function DashboardSidebarBulkActions({
+	githubStatus,
 	projects,
 	sessionChildren,
 	children,
@@ -162,6 +167,12 @@ export function DashboardSidebarBulkActions({
 						/>
 					</span>
 
+					{githubStatus && (
+						<DashboardSidebarGithubNotice
+							placement="projects"
+							status={githubStatus}
+						/>
+					)}
 					<div className="mx-1 h-4 w-px bg-border" />
 					<Tooltip delayDuration={300}>
 						<TooltipTrigger asChild>

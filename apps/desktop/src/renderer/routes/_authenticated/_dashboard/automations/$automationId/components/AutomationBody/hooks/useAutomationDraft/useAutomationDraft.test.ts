@@ -244,3 +244,47 @@ describe("the saved set changing underneath", () => {
 		expect(result.current.dirty).toBe(true);
 	});
 });
+
+test("a model edit reuses trigger IDs returned while the previous save was pending", async () => {
+	const pending = Promise.withResolvers<void>();
+	const { result, rerender } = setup([], () => pending.promise);
+	act(() => result.current.editTriggers([schedule()]));
+	let saving: Promise<boolean>;
+	act(() => {
+		saving = result.current.save();
+	});
+	rerender({ saved: [schedule("created")] });
+	await act(async () => {
+		pending.resolve();
+		await saving;
+	});
+	act(() => result.current.edit({ model: "sonnet" }));
+	expect(result.current.draft.triggers[0]?.id).toBe("created");
+});
+
+test("a later edit stays dirty when the submitted save finishes", async () => {
+	const pending = Promise.withResolvers<void>();
+	const { result } = setup([], () => pending.promise);
+	act(() => result.current.edit({ model: "sonnet" }));
+	let saving: Promise<boolean>;
+	act(() => {
+		saving = result.current.save();
+	});
+	act(() => result.current.edit({ model: "opus" }));
+	await act(async () => {
+		pending.resolve();
+		expect(await saving).toBe(false);
+	});
+	expect(result.current.dirty).toBe(true);
+	expect(result.current.draft.model).toBe("opus");
+});
+
+test("a tag edit does not resubmit cached launch settings or triggers", async () => {
+	const onChange = mock(() => Promise.resolve());
+	const { result } = setup([schedule("existing")], onChange);
+	act(() => result.current.edit({ tags: ["review"] }));
+	await act(async () => {
+		await result.current.save();
+	});
+	expect(onChange).toHaveBeenCalledWith({ tags: ["review"] });
+});

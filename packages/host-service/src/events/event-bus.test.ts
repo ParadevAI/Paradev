@@ -3,13 +3,19 @@ import type { DetectedPort } from "@superset/port-scanner";
 import type { HostDb } from "../db";
 import { portManager } from "../ports/port-manager";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem";
+import { destroysInFlight } from "../workspaces/destroys-in-flight";
 import { EventBus } from "./event-bus";
 import type { GitWatcher } from "./git-watcher";
 
-function createEventBus(now?: () => number): EventBus {
+function createEventBus(
+	now?: () => number,
+	db = {} as HostDb,
+	workspaceRecovery?: Promise<void>,
+): EventBus {
 	return new EventBus({
 		now,
-		db: {} as unknown as HostDb,
+		workspaceRecovery,
+		db,
 		filesystem: {
 			resolveWorkspaceRoot: () => "/tmp/missing-workspace",
 		} as unknown as WorkspaceFilesystemManager,
@@ -18,6 +24,77 @@ function createEventBus(now?: () => number): EventBus {
 		} as unknown as GitWatcher,
 	});
 }
+
+it("confirms only committed tombstones to a reconnecting client", async () => {
+	const recovery = Promise.withResolvers<void>();
+	const workspaceId = "reconnecting";
+	let row: { archivedAt: number; archiveReason: string } | undefined;
+	const bus = createEventBus(
+		undefined,
+		{
+			query: { workspaces: { findFirst: () => ({ sync: () => row }) } },
+		} as unknown as HostDb,
+		recovery.promise,
+	);
+	const messages: unknown[] = [];
+	const socket = {
+		readyState: 1,
+		send: (s: string) => messages.push(JSON.parse(s)),
+		close() {},
+	};
+	bus.handleOpen(socket);
+	const check = () =>
+		bus.handleMessage(
+			socket,
+			JSON.stringify({ type: "workspace:check-deletion", workspaceId }),
+		);
+	row = { archivedAt: 1, archiveReason: "deleted" };
+	check();
+	await Promise.resolve();
+	expect(messages).toEqual([]);
+	row = undefined;
+	recovery.resolve();
+	await recovery.promise;
+	row = { archivedAt: 1, archiveReason: "user" };
+	check();
+	await Promise.resolve();
+	row = { archivedAt: 2, archiveReason: "merged" };
+	destroysInFlight.add(workspaceId);
+	try {
+		check();
+		await Promise.resolve();
+	} finally {
+		destroysInFlight.delete(workspaceId);
+	}
+	expect(messages).toEqual([]);
+	check();
+	await Promise.resolve();
+	expect(messages).toEqual([
+		{ type: "workspace:deletion-committed", workspaceId },
+	]);
+});
+
+it("can confirm a hard deletion without treating every missing row as deleted", async () => {
+	const bus = createEventBus(undefined, {
+		query: { workspaces: { findFirst: () => ({ sync: () => undefined }) } },
+	} as unknown as HostDb);
+	bus.rememberHardDeletion("removed");
+	const received: string[] = [];
+	const socket = {
+		readyState: 1,
+		send: (s: string) => received.push(JSON.parse(s).workspaceId),
+		close() {},
+	};
+	bus.handleOpen(socket);
+	for (const workspaceId of ["unknown", "removed"]) {
+		bus.handleMessage(
+			socket,
+			JSON.stringify({ type: "workspace:check-deletion", workspaceId }),
+		);
+	}
+	await Promise.resolve();
+	expect(received).toEqual(["removed"]);
+});
 
 describe("EventBus agent binding events", () => {
 	it("broadcasts invalidation-only binding changes to every client", () => {

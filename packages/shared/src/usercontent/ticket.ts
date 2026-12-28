@@ -180,6 +180,7 @@ export async function signPageConnectTicket(
 ): Promise<string> {
 	return signClaims(secret, {
 		kind: PAGE_CONNECT_KIND,
+		issuedAtMs: Date.now(),
 		pageId: claims.pageId,
 		userId: claims.userId,
 		name: claims.name,
@@ -276,7 +277,24 @@ export async function verifyFileTicket(
 
 const AGENT_SESSION_KIND = "agent-session";
 
-export type AgentSessionTicketScope = "read" | "write";
+const AGENT_SESSION_SCOPES = [
+	"read",
+	"write",
+	"delete",
+	"debug",
+	"agent",
+] as const;
+
+/**
+ * What each scope reaches is decided in apps/realtime. `debug` is the owner-only debug view of a Dev's session in a
+ * chat; `agent` is an agent session on a workspace, whose log is its conversation.
+ */
+export type AgentSessionTicketScope = (typeof AGENT_SESSION_SCOPES)[number];
+
+const isAgentSessionScope = (
+	scope: unknown,
+): scope is AgentSessionTicketScope =>
+	AGENT_SESSION_SCOPES.includes(scope as AgentSessionTicketScope);
 
 export interface AgentSessionTicketClaims {
 	sessionId: string;
@@ -292,6 +310,7 @@ export async function signAgentSessionTicket(
 ): Promise<string> {
 	return signClaims(secret, {
 		kind: AGENT_SESSION_KIND,
+		issuedAtMs: Date.now(),
 		sessionId: claims.sessionId,
 		scope: claims.scope,
 		...(claims.userId ? { userId: claims.userId } : {}),
@@ -316,7 +335,7 @@ export async function verifyAgentSessionTicket(
 	if (
 		kind !== AGENT_SESSION_KIND ||
 		typeof sessionId !== "string" ||
-		(scope !== "read" && scope !== "write") ||
+		!isAgentSessionScope(scope) ||
 		(userId !== undefined && typeof userId !== "string")
 	) {
 		return null;

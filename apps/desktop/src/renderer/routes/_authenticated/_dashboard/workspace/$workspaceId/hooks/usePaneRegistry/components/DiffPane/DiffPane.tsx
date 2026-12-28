@@ -320,6 +320,11 @@ export function DiffPane({
 
 	const {
 		composerAnnotationsByItemId,
+		comment: composerComment,
+		submitting: composerSubmitting,
+		setComment: setComposerComment,
+		targetValue: composerTarget,
+		setTargetValue: setComposerTarget,
 		onLineSelectionEnd,
 		onGutterUtilityClick,
 		clear: clearComposer,
@@ -956,6 +961,11 @@ export function DiffPane({
 						placeholder={t({
 							message: "Ask the AI about these lines…",
 						})}
+						comment={composerComment}
+						submitting={composerSubmitting}
+						onCommentChange={setComposerComment}
+						targetValue={composerTarget}
+						onTargetChange={setComposerTarget}
 						onCancel={clearComposer}
 						onSubmit={submitComposer}
 					/>
@@ -999,6 +1009,11 @@ export function DiffPane({
 			data.focusSide,
 			data.focusTick,
 			clearComposer,
+			composerComment,
+			composerSubmitting,
+			setComposerComment,
+			composerTarget,
+			setComposerTarget,
 			submitComposer,
 			getFile,
 			requestDiff,
@@ -1090,7 +1105,7 @@ export function DiffPane({
 						>
 							<CodeView<DiffAnnotationMetadata>
 								ref={codeViewRef}
-								className="ph-no-capture h-full w-full overflow-y-auto overflow-x-clip overscroll-contain [overflow-anchor:none]"
+								className="h-full w-full overflow-y-auto overflow-x-clip overscroll-contain [overflow-anchor:none]"
 								style={style}
 								items={items}
 								options={codeViewOptions}

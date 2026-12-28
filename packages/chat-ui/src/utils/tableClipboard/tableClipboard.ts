@@ -28,3 +28,32 @@ export function tableClipboardText(
 ): string {
 	return serializeTable(extractTableDataFromElement(table), format);
 }
+
+export async function copyTable(table: HTMLTableElement) {
+	const data = extractTableDataFromElement(table);
+	const markdown = serializeTable(data, "markdown");
+	if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+		const html = document.createElement("table");
+		const header = html.createTHead().insertRow();
+		for (const value of data.headers) {
+			const cell = document.createElement("th");
+			cell.textContent = value;
+			header.append(cell);
+		}
+		const body = html.createTBody();
+		for (const values of data.rows) {
+			const row = body.insertRow();
+			for (const value of values) row.insertCell().textContent = value;
+		}
+		try {
+			await navigator.clipboard.write([
+				new ClipboardItem({
+					"text/plain": new Blob([markdown], { type: "text/plain" }),
+					"text/html": new Blob([html.outerHTML], { type: "text/html" }),
+				}),
+			]);
+			return;
+		} catch {}
+	}
+	await navigator.clipboard.writeText(markdown);
+}

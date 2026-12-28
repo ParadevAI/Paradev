@@ -12,7 +12,7 @@ export function QuotaMeter({ usedPercent }: { usedPercent: number }) {
 	const fill = QUOTA_METER_FILL_CLASS[quotaMeterTone(usedPercent)];
 	return (
 		<span className="inline-flex items-center gap-1.5">
-			<span className="inline-flex gap-px">
+			<span className="inline-flex gap-px @max-[38rem]/priority:hidden">
 				{Array.from({ length: SEGMENTS }, (_, index) => (
 					<span
 						// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length meter

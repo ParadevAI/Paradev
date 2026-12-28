@@ -1,16 +1,27 @@
 import type { SelectAutomationRun } from "@superset/db/schema";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useAutomationFailuresStore } from "renderer/stores/automation-failures";
+import {
+	activeFailures,
+	type Failure,
+	isUnseen,
+	useAutomationFailuresStore,
+} from "renderer/stores/automation-failures";
 
 // Realtime nudges keep it current; this bounds staleness from a missed one.
 const LATEST_RUNS_STALE_MS = 10 * 60_000;
 
-const FAILED_STATUSES: SelectAutomationRun["status"][] = [
-	"skipped_offline",
-	"dispatch_failed",
-];
+type Run = Pick<SelectAutomationRun, "automationId" | "status" | "createdAt">;
+function asFailure(run: Run): Failure | undefined {
+	if (run.status !== "skipped_offline" && run.status !== "dispatch_failed")
+		return;
+	return {
+		automationId: run.automationId,
+		status: run.status,
+		at: new Date(run.createdAt).getTime(),
+	};
+}
 
 export interface AutomationLastRun {
 	status: SelectAutomationRun["status"];
@@ -30,15 +41,12 @@ interface FailedAutomations {
 	failedIds: Set<string>;
 	/** How many of the current user's failures the user hasn't seen yet. */
 	myFailedCount: number;
-	markMyFailuresSeen: () => void;
+	markMyFailuresSeen: (runs: Run[]) => void;
 }
 
 export function useFailedAutomations(): FailedAutomations {
 	const { data: session } = authClient.useSession();
 	const currentUserId = session?.user?.id;
-	const lastSeenFailureAt = useAutomationFailuresStore(
-		(s) => s.lastSeenFailureAt,
-	);
 	const markFailuresSeen = useAutomationFailuresStore(
 		(s) => s.markFailuresSeen,
 	);
@@ -48,10 +56,14 @@ export function useFailedAutomations(): FailedAutomations {
 		{ staleTime: LATEST_RUNS_STALE_MS },
 	);
 
-	const { lastRunById, failedIds, myFailureTimes } = useMemo(() => {
+	const {
+		lastRunById,
+		failedIds,
+		myFailures: ownedFailures,
+	} = useMemo(() => {
 		const lastRunById = new Map<string, AutomationLastRun>();
 		const failedIds = new Set<string>();
-		const myFailureTimes: number[] = [];
+		const myFailures: Failure[] = [];
 		for (const run of runRows) {
 			const at = new Date(run.createdAt).getTime();
 			if (!Number.isFinite(at)) continue;
@@ -63,24 +75,45 @@ export function useFailedAutomations(): FailedAutomations {
 				chatSessionId: run.chatSessionId ?? null,
 				terminalSessionId: run.terminalSessionId ?? null,
 			});
-			if (!FAILED_STATUSES.includes(run.status)) continue;
+			const failure = asFailure(run);
+			if (!failure) continue;
 			failedIds.add(run.automationId);
 			if (currentUserId && run.ownerUserId === currentUserId) {
-				myFailureTimes.push(at);
+				myFailures.push(failure);
 			}
 		}
-		return { lastRunById, failedIds, myFailureTimes };
+		return { lastRunById, failedIds, myFailures };
 	}, [runRows, currentUserId]);
 
-	const myFailedCount = useMemo(
-		() => myFailureTimes.filter((at) => at > lastSeenFailureAt).length,
-		[myFailureTimes, lastSeenFailureAt],
+	const { data: active } = cloudTrpc.automation.list.useQuery(undefined, {
+		enabled: ownedFailures.length > 0,
+		staleTime: LATEST_RUNS_STALE_MS,
+	});
+	const myFailures = useMemo(
+		() => activeFailures(ownedFailures, active),
+		[ownedFailures, active],
+	);
+	const myFailedCount = useAutomationFailuresStore(
+		(state) => myFailures.filter((run) => isUnseen(state, run)).length,
 	);
 
-	const markMyFailuresSeen = useCallback(() => {
-		const newest = Math.max(0, ...myFailureTimes);
-		if (newest > 0) markFailuresSeen(newest);
-	}, [myFailureTimes, markFailuresSeen]);
+	useEffect(() => {
+		if (
+			active &&
+			myFailures.length &&
+			useAutomationFailuresStore.getState().seenOnPage.size
+		)
+			markFailuresSeen(myFailures, []);
+	}, [active, myFailures, markFailuresSeen]);
+
+	const markMyFailuresSeen = useCallback(
+		(runs: Run[]) => {
+			const shown = runs.flatMap((run) => asFailure(run) ?? []);
+			if (shown.length && myFailures.length)
+				markFailuresSeen(myFailures, shown);
+		},
+		[myFailures, markFailuresSeen],
+	);
 
 	return { lastRunById, failedIds, myFailedCount, markMyFailuresSeen };
 }

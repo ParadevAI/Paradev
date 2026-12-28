@@ -70,6 +70,11 @@ export function SignInForm({
 	const [isLoadingGithub, setIsLoadingGithub] = useState(false);
 	const [error, setError] = useState<string | null>(() => {
 		if (!callbackError) return null;
+		if (callbackError === "state_mismatch") {
+			return t({
+				message: "Couldn’t sign in. Please try again in Safari or Chrome.",
+			});
+		}
 		if (callbackError === "account_not_linked") {
 			return t({
 				message:
@@ -139,10 +144,12 @@ export function SignInForm({
 		rememberLastUsedMethod("dev");
 
 		try {
-			let res = await authClient.signIn.email({
+			const credentials = {
 				email: DEV_EMAIL,
 				password: DEV_PASSWORD,
-			});
+				callbackURL,
+			};
+			let res = await authClient.signIn.email(credentials);
 			if (res.error) {
 				const signUpRes = await authClient.signUp.email({
 					email: DEV_EMAIL,
@@ -150,13 +157,15 @@ export function SignInForm({
 					name: DEV_NAME,
 				});
 				if (signUpRes.error) throw new Error(signUpRes.error.message);
-				res = await authClient.signIn.email({
-					email: DEV_EMAIL,
-					password: DEV_PASSWORD,
-				});
+				if (
+					signUpRes.data &&
+					"redirect" in signUpRes.data &&
+					signUpRes.data.redirect
+				)
+					return;
+				res = await authClient.signIn.email(credentials);
 			}
 			if (res.error) throw new Error(res.error.message);
-			window.location.href = callbackURL;
 		} catch (err) {
 			console.error("Dev sign in failed:", err);
 			setError(
@@ -171,13 +180,13 @@ export function SignInForm({
 	const isLoading = isLoadingGoogle || isLoadingGithub || isLoadingDev;
 
 	const lastUsedBadge = (
-		<span className="bg-muted text-muted-foreground absolute right-3 rounded-full px-2 py-0.5 text-xs">
+		<span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 text-xs">
 			<Trans>Last used</Trans>
 		</span>
 	);
 
 	return (
-		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+		<div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
 			<div className="flex flex-col space-y-2 text-center">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					{connectorName ? (
@@ -212,18 +221,21 @@ export function SignInForm({
 							<Trans>Sign in to continue to Paradev</Trans>
 						)}
 					</p>
-					<p role="alert" className="text-destructive [grid-area:1/1]">
+					<p
+						role="alert"
+						className="text-destructive text-balance [grid-area:1/1]"
+					>
 						{error}
 					</p>
 				</div>
 			</div>
-			<div className="grid gap-4">
+			<div className="grid gap-3 sm:gap-4">
 				{process.env.NODE_ENV === "development" && (
 					<Button
 						variant="outline"
 						disabled={isLoading}
 						onClick={signInAsDev}
-						className="relative w-full"
+						className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 					>
 						{isLoadingDev ? (
 							<Trans>Signing in...</Trans>
@@ -238,16 +250,16 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGithub}
 					aria-busy={isLoadingGithub}
-					className="relative w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGithub ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FaGithub className="mr-2 size-4" />
+						<FaGithub className="size-4" />
 					)}
 					{isLoadingGithub ? (
 						<Trans>Opening GitHub…</Trans>
@@ -261,16 +273,16 @@ export function SignInForm({
 					disabled={isLoading}
 					onClick={signInWithGoogle}
 					aria-busy={isLoadingGoogle}
-					className="relative w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGoogle ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FcGoogle className="mr-2 size-4" />
+						<FcGoogle className="size-4" />
 					)}
 					{isLoadingGoogle ? (
 						<Trans>Opening Google…</Trans>
@@ -279,30 +291,7 @@ export function SignInForm({
 					)}
 					{lastUsedMethod === "google" && lastUsedBadge}
 				</Button>
-				<p className="text-muted-foreground px-8 text-center text-sm">
-					<Trans>
-						By clicking continue, you agree to our{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/terms`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Terms of Service
-						</a>{" "}
-						and{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/privacy`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Privacy Policy
-						</a>
-						.
-					</Trans>
-				</p>
-				<p className="text-center text-sm">
+				<p className="mt-2 text-center text-sm sm:mt-0">
 					<Trans>
 						Don&apos;t have an account?{" "}
 						<Link

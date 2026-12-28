@@ -73,7 +73,7 @@ export default function SignUpPage() {
 	const isLoading = isLoadingGoogle || isLoadingGithub;
 
 	return (
-		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+		<div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
 			<div className="flex flex-col space-y-2 text-center">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Create an account</Trans>
@@ -87,27 +87,30 @@ export default function SignUpPage() {
 					>
 						<Trans>Sign up to get started with Paradev</Trans>
 					</p>
-					<p role="alert" className="text-destructive [grid-area:1/1]">
+					<p
+						role="alert"
+						className="text-destructive text-balance [grid-area:1/1]"
+					>
 						{error}
 					</p>
 				</div>
 			</div>
-			<div className="grid gap-4">
+			<div className="grid gap-3 sm:gap-4">
 				<Button
 					variant="outline"
 					disabled={isLoading}
 					onClick={signUpWithGithub}
 					aria-busy={isLoadingGithub}
-					className="w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGithub ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FaGithub className="mr-2 size-4" />
+						<FaGithub className="size-4" />
 					)}
 					{isLoadingGithub ? (
 						<Trans>Opening GitHub…</Trans>
@@ -120,16 +123,16 @@ export default function SignUpPage() {
 					disabled={isLoading}
 					onClick={signUpWithGoogle}
 					aria-busy={isLoadingGoogle}
-					className="w-full"
+					className="h-auto min-h-11 w-full whitespace-normal sm:pointer-fine:min-h-9"
 				>
 					{isLoadingGoogle ? (
 						<SpinningIcon
 							icon={Loader2Icon}
 							aria-hidden
-							className="mr-2 size-4 animate-spin"
+							className="size-4 animate-spin"
 						/>
 					) : (
-						<FcGoogle className="mr-2 size-4" />
+						<FcGoogle className="size-4" />
 					)}
 					{isLoadingGoogle ? (
 						<Trans>Opening Google…</Trans>
@@ -137,30 +140,7 @@ export default function SignUpPage() {
 						<Trans>Sign up with Google</Trans>
 					)}
 				</Button>
-				<p className="text-muted-foreground px-8 text-center text-sm">
-					<Trans>
-						By clicking continue, you agree to our{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/terms`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Terms of Service
-						</a>{" "}
-						and{" "}
-						<a
-							href={`${env.NEXT_PUBLIC_MARKETING_URL}/privacy`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="hover:text-primary underline underline-offset-4"
-						>
-							Privacy Policy
-						</a>
-						.
-					</Trans>
-				</p>
-				<p className="text-center text-sm">
+				<p className="mt-2 text-center text-sm sm:mt-0">
 					<Trans>
 						Already have an account?{" "}
 						<Link

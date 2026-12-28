@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import type { PageLink } from "../../../../../../utils/pageLinks";
 import type { ChatForkTarget } from "../../../../types";
 import { PageLinkCard } from "../../../PageLinkCard";
+import { responseMarkdown } from "../../utils/replyFooters";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 import { AttachmentRail, type RailImage } from "../AttachmentRail";
 import { ReplyFooter } from "../ReplyFooter";
@@ -70,7 +71,6 @@ function approvalTarget(
 
 export type TurnGroupSectionProps = {
 	row: TranscriptRow;
-	lastReply: boolean;
 	snapshot: SessionSnapshot;
 	childrenByParent: ReadonlyMap<string, readonly Item[]>;
 	isEntryCollapsed: (entryKey: string, defaultCollapsed: boolean) => boolean;
@@ -91,7 +91,6 @@ export function TurnGroupSection({
 	canForkToWorktree,
 	childrenByParent,
 	commands,
-	lastReply,
 	isEntryCollapsed,
 	onFork,
 	onRespond,
@@ -112,7 +111,7 @@ export function TurnGroupSection({
 					startedAtMs={row.startedAtMs}
 					stopped={row.stopped}
 					thinkingSinceMs={row.thinkingSinceMs}
-					waiting={row.waiting}
+					inputState={row.inputState}
 				/>
 			);
 		case "item": {
@@ -125,13 +124,11 @@ export function TurnGroupSection({
 						asker={
 							asker ? asker.title || t({ message: "Subagent" }) : undefined
 						}
-						canForkToWorktree={canForkToWorktree}
 						childItems={childrenByParent.get(row.item.id)}
 						commands={commands}
-						lastReply={lastReply}
 						harness={harness}
 						item={row.item}
-						onFork={onFork}
+						latest={row.latest}
 						onRespond={onRespond}
 						pagesShownEarlier={row.pagesShownEarlier}
 						text={displayText(snapshot, row.item.id)}
@@ -194,10 +191,10 @@ export function TurnGroupSection({
 			return (
 				<ReplyFooter
 					canForkToWorktree={canForkToWorktree}
-					className="hover:opacity-100"
+					partial={row.partial}
 					item={row.item}
 					onFork={onFork}
-					text={displayText(snapshot, row.item.id)}
+					text={responseMarkdown(snapshot, row.replyIds)}
 				/>
 			);
 	}

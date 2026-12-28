@@ -19,7 +19,6 @@ import {
 	isDevAvatar,
 	randomDevAvatar,
 } from "@superset/shared/dev-avatar";
-import { signAgentSessionTicket } from "@superset/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import {
 	and,
@@ -40,6 +39,7 @@ import { personProcedure } from "../../trpc";
 import { agentNotFound, loadAgentAccess, loadManagedAgent } from "./access";
 import { announceAgentChanged } from "./agents-changed";
 import { ensureDirectMessage } from "./direct-message";
+import { sessionStreamTicket } from "./session-stream";
 import { eventText, submitPrompt } from "./turns";
 
 const agentIdSchema = z.object({ agentId: z.string().uuid() });
@@ -342,19 +342,14 @@ export const agentRouter = {
 				ctx.session.user.id,
 				input.sessionId,
 			);
-			const expiresInSeconds = 15 * 60;
-			const ticket = await signAgentSessionTicket(env.AGENT_SESSION_SECRET, {
-				sessionId: session.id,
-				scope: "read",
-				userId: ctx.session.user.id,
-				exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
-			});
-			return {
-				url: `${env.REALTIME_URL}/v2/agent-runtime/sessions/${session.id}/stream`,
-				baseUrl: `${env.REALTIME_URL}/v2/agent-runtime`,
-				ticket,
-				expiresInSeconds,
-			};
+			return sessionStreamTicket(
+				{ sessionId: session.id, userId: ctx.session.user.id },
+				{
+					secret: env.AGENT_SESSION_SECRET,
+					realtimeUrl: env.REALTIME_URL,
+					now: Date.now(),
+				},
+			);
 		}),
 
 	interruptTurn: personProcedure
