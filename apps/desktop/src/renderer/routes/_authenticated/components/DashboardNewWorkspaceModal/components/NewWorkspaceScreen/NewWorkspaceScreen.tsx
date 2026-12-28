@@ -8,7 +8,7 @@ import {
 	modelTraitsOf,
 	pickModelVariant,
 } from "@superset/shared/agent-models";
-import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { isPlanLimitRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
@@ -950,7 +950,7 @@ export function NewWorkspaceScreen({
 			} catch (error) {
 				toast.error(
 					errorMessage(error, t({ message: "Could not create environment" })),
-					isCloudUsageRefusal(error)
+					isPlanLimitRefusal(error)
 						? {
 								action: {
 									label: t({ message: "Open billing" }),

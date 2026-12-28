@@ -1,0 +1,1 @@
+export { SeatLimitNotice } from "./SeatLimitNotice";

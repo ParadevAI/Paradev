@@ -167,6 +167,28 @@ export function isCloudUsageRefusal(error: unknown): boolean {
 	return cloudUsageRefusalKey(error) !== null;
 }
 
+/** The plan sells credits, so buying some lifts the limit without an upgrade. */
+export function cloudUsageRefusalSellsCredits(error: unknown): boolean {
+	const params = (
+		error as { data?: { i18nParams?: { next?: unknown } | null } | null } | null
+	)?.data?.i18nParams;
+	return params?.next === "buy";
+}
+
+const ENVIRONMENT_REFUSAL_KEYS: readonly unknown[] = [
+	"serverError.environment.notIncluded",
+	"serverError.environment.limitReached",
+];
+
+/** Refusals that a bigger plan or more credits lift. */
+export function isPlanLimitRefusal(error: unknown): boolean {
+	const i18nKey = (error as { data?: { i18nKey?: unknown } | null } | null)
+		?.data?.i18nKey;
+	return (
+		isCloudUsageRefusal(error) || ENVIRONMENT_REFUSAL_KEYS.includes(i18nKey)
+	);
+}
+
 export const PLAN_PRICE_CURRENCY = "USD";
 
 /** Autumn plan metadata keys that make a plan purchasable and place it in the lineup. */

@@ -1,4 +1,4 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import {
@@ -18,6 +18,7 @@ import { toast } from "@superset/ui/sonner";
 import { useMemo, useState } from "react";
 import { HiOutlineInformationCircle } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { EnvironmentLimitNotice } from "renderer/routes/_authenticated/components/EnvironmentLimitNotice";
 import { CreateActions } from "./components/CreateActions";
 import { RepositoryOption } from "./components/RepositoryOption";
 import { RepositorySource } from "./components/RepositorySource";
@@ -27,8 +28,9 @@ interface PickRepositoriesStepProps {
 	organizationId: string;
 	installation: GitHubInstallationOption | null;
 	isStarting: boolean;
-	reachedLimit?: number | null;
+	reachedLimit?: { used: number; limit: number } | null;
 	onManageEnvironments: () => void;
+	/** Runs as the person leaves for the plans page. */
 	onUpgrade: () => void;
 	/** The primary repository comes first. */
 	onSetUp: (repositories: ReadonlyArray<PickedRepository>) => void;
@@ -147,38 +149,32 @@ export function PickRepositoriesStep({
 					</Command>
 				</div>
 			</div>
+			{reachedLimit !== null && (
+				<div className="px-5 pb-4">
+					<EnvironmentLimitNotice {...reachedLimit} onLeave={onUpgrade} />
+				</div>
+			)}
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground">
-					{reachedLimit !== null || selected.length === 0 ? (
-						<>
-							<HiOutlineInformationCircle className="size-3.5 shrink-0" />
-							{reachedLimit === 0 ? (
-								<Trans>Not included in your plan</Trans>
-							) : reachedLimit !== null ? (
-								<Plural
-									value={reachedLimit}
-									one="Limit of # environment reached"
-									other="Limit of # environments reached"
-								/>
-							) : (
+					{reachedLimit === null &&
+						(selected.length === 0 ? (
+							<>
+								<HiOutlineInformationCircle className="size-3.5 shrink-0" />
 								<Trans>Select at least one repository</Trans>
-							)}
-						</>
-					) : (
-						<Trans>{selected.length} selected</Trans>
-					)}
+							</>
+						) : (
+							<Trans>{selected.length} selected</Trans>
+						))}
 				</span>
 				<Button onClick={onCancel} size="sm" variant="ghost">
 					<Trans>Cancel</Trans>
 				</Button>
-				{reachedLimit === 0 ? (
-					<Button onClick={onUpgrade} size="sm">
-						<Trans>Upgrade</Trans>
-					</Button>
-				) : reachedLimit !== null ? (
-					<Button onClick={onManageEnvironments} size="sm">
-						<Trans>Manage environments</Trans>
-					</Button>
+				{reachedLimit !== null ? (
+					reachedLimit.limit > 0 && (
+						<Button onClick={onManageEnvironments} size="sm" variant="outline">
+							<Trans>Manage environments</Trans>
+						</Button>
+					)
 				) : (
 					<CreateActions
 						disabled={selected.length === 0}

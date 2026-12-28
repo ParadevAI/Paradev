@@ -62,7 +62,7 @@ export function CreateEnvironmentFlow({
 
 	const reachedLimit =
 		usage.data?.limit != null && usage.data.used >= usage.data.limit
-			? usage.data.limit
+			? { used: usage.data.used, limit: usage.data.limit }
 			: null;
 
 	const handleOpenChange = (nextOpen: boolean) => {
@@ -159,10 +159,7 @@ export function CreateEnvironmentFlow({
 							handleOpenChange(false);
 							void navigate({ to: "/settings/environments" });
 						}}
-						onUpgrade={() => {
-							handleOpenChange(false);
-							void navigate({ to: "/settings/billing" });
-						}}
+						onUpgrade={() => handleOpenChange(false)}
 						onCancel={() => handleOpenChange(false)}
 						onSetUp={(repositories) =>
 							void getStarted(repositories, { startAgent: true })

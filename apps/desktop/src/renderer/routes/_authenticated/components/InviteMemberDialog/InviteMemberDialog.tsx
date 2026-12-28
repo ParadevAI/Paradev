@@ -29,7 +29,9 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { organizationRoleName } from "renderer/lib/organizationRoleName";
+import { SeatLimitNotice } from "renderer/routes/_authenticated/components/SeatLimitNotice";
 import { useOrganizationRole } from "renderer/routes/_authenticated/hooks/useOrganizationRole";
+import { useSeatCap } from "renderer/routes/_authenticated/hooks/useSeatCap";
 import { useInviteMemberDialogStore } from "renderer/stores/invite-member-dialog";
 
 export function InviteMemberDialog() {
@@ -45,6 +47,7 @@ export function InviteMemberDialog() {
 	const invitableRoles = currentUserRole
 		? getInvitableRoles(currentUserRole)
 		: [];
+	const seatCap = useSeatCap();
 	const [email, setEmail] = useState("");
 	const [role, setRole] = useState<OrganizationRole>("member");
 	const [isInviting, setIsInviting] = useState(false);
@@ -52,7 +55,7 @@ export function InviteMemberDialog() {
 	const utils = cloudTrpc.useUtils();
 
 	const handleInvite = async () => {
-		if (!organizationId) return;
+		if (!organizationId || seatCap.atLimit) return;
 		if (!currentUserRole || !canInvite(currentUserRole, role)) {
 			const roleName = organizationRoleName(role);
 			toast.error(
@@ -161,6 +164,14 @@ export function InviteMemberDialog() {
 					</div>
 				</div>
 
+				{seatCap.atLimit && seatCap.limit !== null && (
+					<SeatLimitNotice
+						limit={seatCap.limit}
+						onLeave={() => onOpenChange(false)}
+						scheduled={seatCap.scheduled}
+					/>
+				)}
+
 				<DialogFooter>
 					<Button
 						variant="outline"
@@ -169,7 +180,10 @@ export function InviteMemberDialog() {
 					>
 						<Trans>Cancel</Trans>
 					</Button>
-					<Button onClick={handleInvite} disabled={isInviting || !email}>
+					<Button
+						onClick={handleInvite}
+						disabled={isInviting || !email || seatCap.atLimit}
+					>
 						{isInviting ? (
 							<Trans>Sending...</Trans>
 						) : (

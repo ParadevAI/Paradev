@@ -12,6 +12,9 @@ import {
 	TableRow,
 } from "@superset/ui/table";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { SeatLimitNotice } from "renderer/routes/_authenticated/components/SeatLimitNotice";
+import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
+import { useSeatCap } from "renderer/routes/_authenticated/hooks/useSeatCap";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
@@ -31,6 +34,9 @@ export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
 
 	const { t } = useLingui();
 	const searchQuery = useSettingsSearchQuery();
+
+	const seatCap = useSeatCap();
+	const canInvite = useInviteMember() !== undefined;
 
 	const shouldShowSection = isItemVisible(
 		SETTING_ITEM_ID.ORGANIZATION_MEMBERS_PENDING_INVITATIONS,
@@ -107,6 +113,9 @@ export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
 				</h3>
 				{showInvite && <InviteMemberButton />}
 			</div>
+			{showInvite && canInvite && seatCap.atLimit && seatCap.limit !== null && (
+				<SeatLimitNotice limit={seatCap.limit} scheduled={seatCap.scheduled} />
+			)}
 			{isError && !invitationsData ? (
 				<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground border rounded-lg">
 					<Trans>Could not load invitations.</Trans>

@@ -1,6 +1,8 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Dialog, DialogContent } from "@superset/ui/dialog";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { withUpgradeAction } from "renderer/lib/storybook/StoryUpgradeAction";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PickRepositoriesStep } from "./PickRepositoriesStep";
 
@@ -25,11 +27,13 @@ const withRepositories: Decorator = (Story, { parameters }) => {
 		<StoryCloudTrpcProvider
 			answers={{ "integration.github.listRepositories": () => list }}
 		>
-			<Dialog open>
-				<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
-					<Story />
-				</DialogContent>
-			</Dialog>
+			<StoryRouter>
+				<Dialog open>
+					<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
+						<Story />
+					</DialogContent>
+				</Dialog>
+			</StoryRouter>
 		</StoryCloudTrpcProvider>
 	);
 };
@@ -125,9 +129,9 @@ export const SaveWithoutSetup: Story = {
 };
 
 export const PlanLimitReached: Story = {
-	args: { reachedLimit: 3 },
+	args: { reachedLimit: { used: 3, limit: 3 } },
 	play: async ({ args }) => {
-		await expectVisible("Limit of 3 environments reached");
+		await expectVisible(/Your plan includes 3 environments/);
 		await expect(
 			dialog().queryByRole("button", { name: "Set up with agent" }),
 		).toBeNull();
@@ -135,14 +139,20 @@ export const PlanLimitReached: Story = {
 			dialog().getByRole("button", { name: "Manage environments" }),
 		);
 		await expect(args.onManageEnvironments).toHaveBeenCalled();
+		await userEvent.click(
+			dialog().getByRole("link", { name: "Upgrade to Team" }),
+		);
+		await expect(args.onUpgrade).toHaveBeenCalled();
 	},
 };
 
 export const PlanExcludesEnvironments: Story = {
-	args: { reachedLimit: 0 },
-	play: async ({ args }) => {
-		await expectVisible("Not included in your plan");
-		await userEvent.click(dialog().getByRole("button", { name: "Upgrade" }));
-		await expect(args.onUpgrade).toHaveBeenCalled();
+	args: { reachedLimit: { used: 0, limit: 0 } },
+	decorators: [withUpgradeAction({ kind: "upgrade", planName: "Pro" })],
+	play: async () => {
+		await expectVisible("Your plan does not include cloud environments.");
+		await expect(
+			dialog().queryByRole("button", { name: "Manage environments" }),
+		).toBeNull();
 	},
 };
