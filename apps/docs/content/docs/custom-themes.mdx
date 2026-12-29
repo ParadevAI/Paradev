@@ -41,6 +41,7 @@ The importer supports:
 
 - `id`, `name`, `type` (`dark` or `light`)
 - `ui` color overrides
+- `ui.radius`: an optional corner radius, such as `"0"`, `"4px"` or `"0.5rem"`
 - `terminal` color overrides
 - `colors` as an alias for `terminal`
 - `css`: an optional stylesheet (up to 65,536 characters) filtered before import and every time the theme is applied
@@ -61,7 +62,8 @@ Missing values fall back to Paradev defaults for the selected theme type.
     "foreground": "#f7f5ff",
     "primary": "#39ff14",
     "accent": "#00e5ff",
-    "border": "#7b2dff"
+    "border": "#7b2dff",
+    "radius": "4px"
   },
   "terminal": {
     "background": "#0b0314",
