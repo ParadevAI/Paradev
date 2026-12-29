@@ -108,7 +108,7 @@ export function ThreadRow({
 						/>
 					)}
 				</span>
-				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+				<span className="ph-mask flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className={cn("truncate text-sm", isUnread && "font-semibold")}>
 						{title}
 						{isUnread && (

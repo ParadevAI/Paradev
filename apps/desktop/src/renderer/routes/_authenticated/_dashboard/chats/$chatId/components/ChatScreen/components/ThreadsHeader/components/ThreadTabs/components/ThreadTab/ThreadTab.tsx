@@ -43,7 +43,7 @@ export function ThreadTab({
 			}}
 			className={cn(
 				headerTabClassName(isActive),
-				"group relative max-w-[200px] scroll-mx-6",
+				"ph-mask group relative max-w-[200px] scroll-mx-6",
 				isActive || !onClose
 					? "shrink-0"
 					: "min-w-[calc-size(max-content,min(size,120px))] shrink",

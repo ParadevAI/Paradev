@@ -71,7 +71,7 @@ export function EventRow({
 			</span>
 		</>
 	);
-	const text = "flex min-w-0 flex-1 flex-col gap-0.5 text-left";
+	const text = "ph-mask flex min-w-0 flex-1 flex-col gap-0.5 text-left";
 	return (
 		<li
 			ref={row}
