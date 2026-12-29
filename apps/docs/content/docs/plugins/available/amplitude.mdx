@@ -24,12 +24,14 @@ Tools come from Amplitude's own MCP server at `https://mcp.amplitude.com/mcp`. P
 A tool in the last column can also read. Some changes have effects outside the object that the agent edits:
 
 - `use_amp_flags` and `use_amp_experiments` change flags and experiments. If your app uses the flag, the change can alter what your users see.
-- `use_amplitude_cohorts` can send a cohort's members to a destination that is set up in Amplitude, such as Iterable. Amplitude shows a preview and asks for confirmation first.
-- `use_amplitude_chart_monitors` and `use_amplitude_metrics` manage alerts.
+- `use_amplitude_cohorts` can export a cohort as CSV, and can send its members to a destination that is set up in Amplitude, such as Iterable.
+- `use_amplitude_chart_monitors` and `use_amplitude_metrics` manage alerts. Amplitude alerts can send email and Slack messages.
 - `share_amp_entities` changes who can open your content.
-- `manage_amp_events` and `manage_amp_properties` can merge events and properties, and rename or hide property values. These changes apply at once to the whole project, including past data. Amplitude shows a preview and asks for confirmation first.
+- `manage_amp_events` and `manage_amp_properties` can merge events and properties, and rename or hide property values. These changes apply at once to the whole project, including past data.
 - `manage_amp_context` replaces the AI Context text of an organization or project.
-- `run_amp` runs Amplitude CLI commands. It can create and edit drafts of guides and surveys, and it can delete or archive some objects.
+- `run_amp` runs Amplitude CLI commands. It can create and edit drafts of guides and surveys, start Agent Analytics evaluation runs, and delete or archive some objects. Amplitude decides which commands it supports.
+
+For cohort syncs, merges and value mappings, Amplitude returns a preview first and needs a confirmation before it applies the change. The agent can send that confirmation, so check the preview before you let the agent continue.
 
 The plugin does not send event data to Amplitude. Use an Amplitude SDK for that.
 
@@ -45,7 +47,7 @@ Paradev asks for these scopes: `all:read` for the tools that read, `all:write` f
 
 ### Accounts
 
-Each Amplitude organization is its own connection. Paradev shows the connection by the organization name. Before you connect, sign in to only one organization in your browser. Amplitude says that the sign-in can fail when you are signed in to more than one.
+Each Amplitude organization is its own connection. Paradev shows the connection by your Amplitude login and the organization name. Before you connect, sign in to only one organization in your browser. Amplitude says that the sign-in can fail when you are signed in to more than one.
 
 To use a second organization, connect again and sign in to that organization. This adds a connection and does not replace the first one. If you connect an organization again, Paradev updates its connection.
 

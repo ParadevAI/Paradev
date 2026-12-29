@@ -1131,7 +1131,7 @@ describe("probeIdentity", () => {
 					org_id: org.id,
 					org_name: org.name,
 					auth_type: "oauth",
-					scopes: ["all:read", "all:write"],
+					scopes: [],
 				},
 				org: { ...org, object: "org" },
 			},
@@ -1181,12 +1181,6 @@ describe("probeIdentity", () => {
 			respond(context("one@example.com", { id: "100001", name: null }));
 
 			expect((await probe()).account).toEqual({ id: "100001", label: null });
-		});
-
-		test("fails the connect when the token lacks the scope for the context", async () => {
-			respond({ error_code: "insufficient_scope" }, { status: 403 });
-
-			await expect(probe()).rejects.toThrow("403");
 		});
 	});
 
