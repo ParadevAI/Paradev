@@ -43,6 +43,10 @@ import type {
 	PullRequestState,
 } from "./types";
 import { scheduleBaseRefFetch } from "./utils/base-ref-freshness";
+import {
+	checkoutProcedure,
+	checkoutQueryProcedure,
+} from "./utils/checkout-procedures";
 import { rethrowEnvironmentalGitError } from "./utils/classify-git-error";
 import { gitConfigWrite } from "./utils/config-write";
 import {
@@ -292,7 +296,7 @@ function resolveStagingTargetPaths(
 }
 
 export const gitRouter = router({
-	listBranches: queryProcedure
+	listBranches: checkoutQueryProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -327,7 +331,7 @@ export const gitRouter = router({
 			return { branches };
 		}),
 
-	getStatus: queryProcedure
+	getStatus: checkoutQueryProcedure
 		.meta({ timeoutMs: 15_000 })
 		.input(
 			z.object({
@@ -360,7 +364,7 @@ export const gitRouter = router({
 	// 30-workspace page never fans out 30 getStatus calls from the client.
 	// The batch is bounded so one RPC can't queue unbounded background work;
 	// callers slice to this cap (see useAccessibleV2Workspaces).
-	getDiffStatsByWorkspaces: queryProcedure
+	getDiffStatsByWorkspaces: checkoutQueryProcedure
 		.meta({ timeoutMs: 60_000 })
 		.input(
 			z.object({ workspaceIds: z.array(z.string()).max(MAX_DIFF_STATS_BATCH) }),
@@ -404,7 +408,7 @@ export const gitRouter = router({
 			return { workspaces };
 		}),
 
-	listCommits: queryProcedure
+	listCommits: checkoutQueryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(
 			z.object({
@@ -444,7 +448,7 @@ export const gitRouter = router({
 			return { commits };
 		}),
 
-	getCommitFiles: queryProcedure
+	getCommitFiles: checkoutQueryProcedure
 		.meta({ timeoutMs: 15_000 })
 		.input(
 			z.object({
@@ -479,7 +483,7 @@ export const gitRouter = router({
 			return { files };
 		}),
 
-	getBaseBranch: queryProcedure
+	getBaseBranch: checkoutQueryProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -498,7 +502,7 @@ export const gitRouter = router({
 			return { baseBranch: (configured || null) as string | null };
 		}),
 
-	setBaseBranch: protectedProcedure
+	setBaseBranch: checkoutProcedure
 		.input(
 			z.object({
 				workspaceId: z.string(),
@@ -533,7 +537,7 @@ export const gitRouter = router({
 			return { baseBranch: input.baseBranch };
 		}),
 
-	renameBranch: protectedProcedure
+	renameBranch: checkoutProcedure
 		.input(
 			z.object({
 				workspaceId: z.string(),
@@ -587,7 +591,7 @@ export const gitRouter = router({
 	 * would carry the changes along, and while another worktree holds the
 	 * branch, because git allows a branch in one worktree at a time.
 	 */
-	checkoutBranch: protectedProcedure
+	checkoutBranch: checkoutProcedure
 		.input(z.object({ workspaceId: z.string(), branch: branchName }))
 		.mutation(async ({ ctx, input }) => {
 			await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.workspaceId);
@@ -619,7 +623,7 @@ export const gitRouter = router({
 			return { branch: input.branch };
 		}),
 
-	fetchBranches: protectedProcedure
+	fetchBranches: checkoutProcedure
 		.input(
 			z.object({
 				workspaceId: z.string(),
@@ -649,7 +653,7 @@ export const gitRouter = router({
 			return result;
 		}),
 
-	discardChanges: protectedProcedure
+	discardChanges: checkoutProcedure
 		.input(
 			z.object({
 				workspaceId: z.string(),
@@ -671,7 +675,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	discardAllUnstaged: protectedProcedure
+	discardAllUnstaged: checkoutProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -682,7 +686,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	discardAllStaged: protectedProcedure
+	discardAllStaged: checkoutProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -735,7 +739,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	stageFile: protectedProcedure
+	stageFile: checkoutProcedure
 		.input(stagingTargetInput)
 		.mutation(async ({ ctx, input }) => {
 			const paths = resolveStagingTargetPaths(input);
@@ -751,7 +755,7 @@ export const gitRouter = router({
 			return result;
 		}),
 
-	unstageFile: protectedProcedure
+	unstageFile: checkoutProcedure
 		.input(stagingTargetInput)
 		.mutation(async ({ ctx, input }) => {
 			const paths = resolveStagingTargetPaths(input);
@@ -767,7 +771,7 @@ export const gitRouter = router({
 			return result;
 		}),
 
-	stageAll: protectedProcedure
+	stageAll: checkoutProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -777,7 +781,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	unstageAll: protectedProcedure
+	unstageAll: checkoutProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
@@ -787,7 +791,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	commit: protectedProcedure
+	commit: checkoutProcedure
 		// Commit hooks (lint-staged etc.) run here and can be slow.
 		.meta({ timeoutMs: 60_000 })
 		.input(
@@ -820,7 +824,7 @@ export const gitRouter = router({
 			return { success: true, hash: result.hash };
 		}),
 
-	push: protectedProcedure
+	push: checkoutProcedure
 		.meta({ timeoutMs: 120_000 })
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
@@ -867,7 +871,7 @@ export const gitRouter = router({
 			return { success: true };
 		}),
 
-	getDiff: queryProcedure
+	getDiff: checkoutQueryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(getDiffInputShape)
 		.query(async ({ ctx, input }) => {
@@ -889,7 +893,7 @@ export const gitRouter = router({
 	// PDF preview shows the same "before" and "after" as the hunks around it.
 	// The unstaged "new" side is the working tree and is not served here;
 	// callers read it through `filesystem.readFile`.
-	readDiffSideFile: queryProcedure
+	readDiffSideFile: checkoutQueryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(
 			getDiffInputShape.extend({
@@ -937,7 +941,7 @@ export const gitRouter = router({
 	// for the whole batch instead of once per file. Concurrency is bounded so
 	// a several-hundred-file changeset doesn't spawn hundreds of simultaneous
 	// `git show` processes.
-	getDiffBulk: queryProcedure
+	getDiffBulk: checkoutQueryProcedure
 		.meta({ timeoutMs: 60_000 })
 		.input(
 			z.object({
@@ -977,7 +981,7 @@ export const gitRouter = router({
 	// instead of two `git show` blobs per file. The renderer parses it into
 	// per-file metadata and calls `getDiff` later, only for the files somebody
 	// expands or edits — so an untouched changeset never moves whole files.
-	getDiffPatch: queryProcedure
+	getDiffPatch: checkoutQueryProcedure
 		.meta({ timeoutMs: 60_000 })
 		.input(
 			z.object({
@@ -1026,7 +1030,7 @@ export const gitRouter = router({
 				});
 		}),
 
-	getBranchSyncStatus: queryProcedure
+	getBranchSyncStatus: checkoutQueryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
