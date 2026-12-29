@@ -13,7 +13,7 @@ import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
 import { toast } from "@superset/ui/sonner";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 const REPOSITORY_PATTERN = /^(?!\.{1,2}\/)[\w.-]+\/(?!\.{1,2}$)[\w.-]+$/;
@@ -32,6 +32,7 @@ export function AddPluginSourceDialog({
 	const [typedRepo, setTypedRepo] = useState("");
 	const [ref, setRef] = useState("");
 	const [path, setPath] = useState("");
+	const addingRef = useRef(false);
 
 	const chosenRepo = typedRepo.trim();
 	const repoIsValid = REPOSITORY_PATTERN.test(chosenRepo);
@@ -65,12 +66,20 @@ export function AddPluginSourceDialog({
 	});
 
 	const submit = () => {
-		if (!repoIsValid) return;
-		addMutation.mutate({
-			repo: chosenRepo,
-			ref: ref.trim() || undefined,
-			path: path.trim() || undefined,
-		});
+		if (!repoIsValid || addingRef.current) return;
+		addingRef.current = true;
+		addMutation.mutate(
+			{
+				repo: chosenRepo,
+				ref: ref.trim() || undefined,
+				path: path.trim() || undefined,
+			},
+			{
+				onSettled: () => {
+					addingRef.current = false;
+				},
+			},
+		);
 	};
 
 	return (
