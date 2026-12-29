@@ -355,7 +355,7 @@ describe("a drive-layout wake", () => {
 	let takes = 0;
 	let madeMeanwhile = false;
 	const events: string[] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string) => void events.push(event),
 		warn: (event: string) => void events.push(event),
 		error: (event: string) => void events.push(event),

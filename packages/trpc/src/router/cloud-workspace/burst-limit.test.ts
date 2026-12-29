@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { stub } from "../../../test/stub";
+import { controlSink } from "../../lib/control-log";
 import { admitBurst, isBurstRefusal } from "./burst-limit";
 
 const SCOPE = { cloudWorkspaceId: "ws_1", organizationId: "org_1" };
@@ -19,7 +20,7 @@ describe("admitBurst", () => {
 	};
 	const record = (event: string, fields: Record<string, unknown>) =>
 		void events.push([event, fields]);
-	stub(Sentry.logger, { info: record, warn: record });
+	stub(controlSink, { info: record, warn: record });
 	stub(Sentry, {
 		captureException: (error: unknown) => {
 			reported.push(error);
