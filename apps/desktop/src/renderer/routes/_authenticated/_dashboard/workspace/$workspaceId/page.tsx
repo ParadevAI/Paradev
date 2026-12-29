@@ -91,6 +91,7 @@ import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
 import { useTabSessionNames } from "./hooks/useTabSessionNames";
+import { useTabShortcut } from "./hooks/useTabShortcut";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
@@ -633,7 +634,7 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
-	useHotkey("NEW_CHAT", addChatTab);
+	useTabShortcut("NEW_CHAT", addChatTab);
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});

@@ -2,7 +2,9 @@ import {
 	backgroundSubagentInputSchema,
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
+	controlGoalInputSchema,
 	createSessionInputSchema,
+	cursorSchema,
 	discoverSessionsInputSchema,
 	forkSessionInputSchema,
 	getItemBodiesInputSchema,
@@ -113,6 +115,18 @@ export function createChatRouter(
 				);
 			}),
 
+		recoverTurn: t.procedure
+			.input(
+				promptInputSchema
+					.pick({ sessionId: true, commandId: true, content: true })
+					.extend({ workspaceId: z.string().min(1), cursor: cursorSchema }),
+			)
+			.mutation(async ({ input }) => {
+				const cwd = await sessionCwd(input.sessionId, input.workspaceId);
+				if (!cwd) return null;
+				return guarded(() => runtime.commands.recoverTurn({ ...input, cwd }));
+			}),
+
 		prompt: t.procedure
 			.input(promptInputSchema)
 			.mutation(({ input }) => guarded(() => runtime.commands.prompt(input))),
@@ -157,6 +171,12 @@ export function createChatRouter(
 			.input(stopBackgroundTaskInputSchema)
 			.mutation(({ input }) =>
 				guarded(() => runtime.commands.stopBackgroundTask(input)),
+			),
+
+		controlGoal: t.procedure
+			.input(controlGoalInputSchema)
+			.mutation(({ input }) =>
+				guarded(() => runtime.commands.controlGoal(input)),
 			),
 
 		steerSubagent: t.procedure

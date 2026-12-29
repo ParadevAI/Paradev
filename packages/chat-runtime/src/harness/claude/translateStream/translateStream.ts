@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { normalizeMcpCall } from "@superset/chat/core";
 import type {
 	AgentMessage,
 	Notice,
@@ -81,6 +82,7 @@ export class ClaudeTranslator {
 	private readonly settledBlocks = new Map<string, number>();
 	private readonly tools = new Map<string, TrackedTool>();
 	private readonly declined = new Set<string>();
+	private awaitingReply = false;
 	private interruptReason: string | null = null;
 	private refused: RefusedWindow = null;
 	private lastModel: string | null = null;
@@ -94,6 +96,14 @@ export class ClaudeTranslator {
 
 	markDeclined(toolUseId: string): void {
 		this.declined.add(toolUseId);
+	}
+
+	promptSent(): void {
+		this.awaitingReply = true;
+	}
+
+	get hasActiveTurn(): boolean {
+		return this.awaitingReply || this.turnId !== null;
 	}
 
 	markInterrupted(reason: string): void {
@@ -139,7 +149,9 @@ export class ClaudeTranslator {
 	}
 
 	interrupt(reason: string, failure?: TurnError): AdapterEvent[] {
-		const events: AdapterEvent[] = [];
+		const events = this.awaitingReply ? this.ensureTurn() : [];
+		this.awaitingReply = false;
+		this.interruptReason = null;
 		const completedAtMs = this.now();
 
 		for (const [toolUseId, tool] of [...this.tools]) {
@@ -175,6 +187,10 @@ export class ClaudeTranslator {
 			this.turnId = null;
 		}
 		return events;
+	}
+
+	stoppedTurn(reason: string): AdapterEvent[] {
+		return [...this.ensureTurn(), ...this.interrupt(reason)];
 	}
 
 	private system(envelope: Json): AdapterEvent[] {
@@ -411,15 +427,14 @@ export class ClaudeTranslator {
 	}
 
 	private result(envelope: Json): AdapterEvent[] {
-		if (!this.turnId) return [];
-
+		this.awaitingReply = false;
 		const interruptReason = this.interruptReason;
 		if (interruptReason !== null) {
-			this.interruptReason = null;
 			this.settledBlocks.clear();
 			this.streamingBlocks.clear();
-			return [...this.interrupt(interruptReason), this.sessionIdle()];
+			return [...this.stoppedTurn(interruptReason), this.sessionIdle()];
 		}
+		if (!this.turnId) return [];
 
 		const completedAtMs = this.now();
 		const isError = envelope.is_error === true;
@@ -512,9 +527,10 @@ export class ClaudeTranslator {
 		item: AgentMessage | Reasoning | ToolCall | Notice,
 		parentItemId?: string,
 	): AdapterEvent {
+		const mapped = item.kind === "tool_call" ? normalizeMcpCall(item) : item;
 		return {
 			kind: "item",
-			item: parentItemId ? { ...item, parentItemId } : item,
+			item: parentItemId ? { ...mapped, parentItemId } : mapped,
 			turnId: this.turnId ?? "unattributed",
 		};
 	}

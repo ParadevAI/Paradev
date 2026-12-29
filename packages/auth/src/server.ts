@@ -1,8 +1,8 @@
 import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { stripe } from "@better-auth/stripe";
-import { db } from "@superset/db/client";
+import { stripe as stripePlugin } from "@better-auth/stripe";
+import { db, dbWs } from "@superset/db/client";
 import { members, subscriptions, tasks } from "@superset/db/schema";
 import type { sessions } from "@superset/db/schema/auth";
 import * as authSchema from "@superset/db/schema/auth";
@@ -21,10 +21,9 @@ import { COMPANY } from "@superset/shared/constants";
 import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
-import { acceptedAudiences, tokenIssuer } from "@superset/shared/verify-jwt";
+import { tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
 	APIError,
 	createAuthMiddleware,
@@ -38,9 +37,18 @@ import {
 } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
 import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import {
+	acceptsUserToken,
+	accountSessionOptions,
+	accountTokenClaims,
+	guardCredentials,
+	sessionCreationGuard,
+	userInfoGuard,
+} from "./account-access";
 import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
+import { createAuthDatabase } from "./lib/auth-database";
 import {
 	assertSeatAvailable,
 	autumnBillingDeps,
@@ -61,6 +69,7 @@ import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
+import { consentResources, oauthClientOptions } from "./lib/oauth-resources";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
@@ -87,19 +96,23 @@ import { previewNextInvoice } from "./utils/invoice-preview";
 
 const qstash = new Client({ token: env.QSTASH_TOKEN });
 
+function organizationStripe(options: Parameters<typeof stripePlugin>[0]) {
+	const plugin = stripePlugin(options);
+	const { user: _user, ...schema } = plugin.schema;
+	return { ...plugin, schema };
+}
+
 const userOptions = {
 	additionalFields: {
 		onboardedAt: {
 			type: "date",
 			required: false,
 			input: false,
-			fieldName: "onboarded_at",
 		},
 		deletionRequestedAt: {
 			type: "date",
 			required: false,
 			input: false,
-			fieldName: "deletion_requested_at",
 		},
 	},
 } as const;
@@ -123,7 +136,7 @@ const desktopDevOrigins =
 			]
 		: [];
 
-const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
+export const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
 	(method) => method.type === "oauth2",
 )?.authorization_url;
 
@@ -174,6 +187,8 @@ async function refuseMemberOverLimit(
 	}
 }
 
+const authDatabase = createAuthDatabase(db, dbWs, "standard");
+
 export const auth = betterAuth({
 	baseURL: getBrowserApiUrl(env),
 	secret: env.BETTER_AUTH_SECRET,
@@ -182,11 +197,7 @@ export const auth = betterAuth({
 		errorURL: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 	},
 	disabledPaths: ["/organization/accept-invitation"],
-	database: drizzleAdapter(db, {
-		provider: "pg",
-		usePlural: true,
-		schema: { ...authSchema, subscriptions },
-	}),
+	database: guardCredentials(authDatabase.database),
 	trustedOrigins: async (request) => [
 		...withOwnDomainTwins([
 			env.NEXT_PUBLIC_WEB_URL,
@@ -209,11 +220,7 @@ export const auth = betterAuth({
 	session: {
 		expiresIn: 60 * 60 * 24 * 30,
 		updateAge: 60 * 60 * 24,
-		storeSessionInDatabase: true,
-		cookieCache: {
-			enabled: true,
-			maxAge: 60 * 5,
-		},
+		...accountSessionOptions,
 	},
 	user: userOptions,
 	hooks: {
@@ -255,8 +262,29 @@ export const auth = betterAuth({
 		// endpoint called is not visible here. `returned` is the organization
 		// the route settled on, or null when the active organization is cleared.
 		after: createAuthMiddleware(async (ctx) => {
-			if (ctx.path !== "/organization/set-active") return;
 			const returned = ctx.context.returned;
+			if (ctx.path === "/oauth2/introspect") {
+				const token = returned as {
+					active?: boolean;
+					sub?: string;
+					azp?: string;
+					accessVersion?: unknown;
+				} | null;
+				if (
+					token?.active &&
+					token.azp &&
+					token.sub &&
+					token.sub !== token.azp &&
+					!(await acceptsUserToken({
+						sub: token.sub,
+						accessVersion: token.accessVersion,
+					}))
+				) {
+					return ctx.json({ active: false });
+				}
+				return;
+			}
+			if (ctx.path !== "/organization/set-active") return;
 			if (returned instanceof APIError) return;
 
 			const organizationId =
@@ -286,9 +314,7 @@ export const auth = betterAuth({
 			enabled: true,
 			domain: env.NEXT_PUBLIC_COOKIE_DOMAIN,
 		},
-		database: {
-			generateId: false,
-		},
+		...authDatabase.advanced,
 	},
 	// Credential sign-IN stays available in production for the App Store
 	// review demo account (see seed-review-account.ts); sign-UP remains
@@ -318,6 +344,9 @@ export const auth = betterAuth({
 		},
 	},
 	databaseHooks: {
+		session: {
+			create: { before: sessionCreationGuard(env.NEXT_PUBLIC_WEB_URL) },
+		},
 		user: {
 			create: {
 				after: async (user) => {
@@ -438,7 +467,7 @@ export const auth = betterAuth({
 						user: { id: string; name?: string | null; image?: string | null };
 						session: Record<string, unknown>;
 					}) => {
-						const [userMemberships, userTeams] = await Promise.all([
+						const [userMemberships, userTeams, access] = await Promise.all([
 							db.query.members.findMany({
 								where: eq(members.userId, user.id),
 								columns: { organizationId: true },
@@ -447,6 +476,7 @@ export const auth = betterAuth({
 								.select({ teamId: authSchema.teamMembers.teamId })
 								.from(authSchema.teamMembers)
 								.where(eq(authSchema.teamMembers.userId, user.id)),
+							accountTokenClaims(user.id),
 						]);
 						const organizationIds = [
 							...new Set(userMemberships.map((m) => m.organizationId)),
@@ -457,6 +487,7 @@ export const auth = betterAuth({
 						// is a name they chose for someone else.
 						return {
 							sub: user.id,
+							...access,
 							organizationIds,
 							teamIds,
 							name: user.name ?? null,
@@ -469,13 +500,8 @@ export const auth = betterAuth({
 		oauthProvider({
 			loginPage: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 			consentPage: `${env.NEXT_PUBLIC_WEB_URL}/oauth/consent`,
-			allowDynamicClientRegistration: true,
-			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
-			validAudiences: [
-				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
-				...(adminMcpUrl ? [adminMcpUrl] : []),
-			],
+			...oauthClientOptions(env.NEXT_PUBLIC_API_URL, adminMcpUrl),
 			silenceWarnings: {
 				oauthAuthServerConfig: true,
 				openidConfig: true,
@@ -493,6 +519,7 @@ export const auth = betterAuth({
 					return activeOrganizationId ?? undefined;
 				},
 			},
+			customUserInfoClaims: userInfoGuard(),
 			customAccessTokenClaims: async ({ user, referenceId, metadata }) => {
 				const clientName =
 					metadata && typeof metadata === "object" && "client_name" in metadata
@@ -512,6 +539,7 @@ export const auth = betterAuth({
 					...new Set(memberRows.map((m) => m.organizationId)),
 				];
 				return {
+					...(user ? await accountTokenClaims(user.id) : {}),
 					organizationId: referenceId ?? undefined,
 					organizationIds,
 					client_name: typeof clientName === "string" ? clientName : undefined,
@@ -1185,7 +1213,7 @@ export const auth = betterAuth({
 			{ user: userOptions },
 		),
 		withAutumnBilling(
-			stripe({
+			organizationStripe({
 				stripeClient,
 				stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
 				createCustomerOnSignUp: false,
@@ -1312,6 +1340,22 @@ export const auth = betterAuth({
 			}),
 			{ enabled: billingUsesAutumn, deps: autumnBillingDeps },
 		),
+		{
+			id: "team-member-organization",
+			schema: {
+				teamMember: {
+					fields: {
+						// The BEFORE INSERT trigger fills this required column.
+						organizationId: {
+							type: "string",
+							required: false,
+							input: false,
+							returned: false,
+						},
+					},
+				},
+			},
+		},
 		acceptInvitationEndpoint,
 		autumnBillingRoutes,
 	],
@@ -1349,6 +1393,7 @@ export async function mintUserJwt(args: {
 		body: {
 			payload: {
 				sub: args.userId,
+				...(await accountTokenClaims(args.userId)),
 				organizationIds: args.organizationIds,
 				scope: args.scope,
 				runId: args.runId,
@@ -1358,4 +1403,10 @@ export async function mintUserJwt(args: {
 	});
 
 	return response.token;
+}
+
+export async function getConsentResources(
+	params: Record<string, string | string[] | undefined>,
+) {
+	return consentResources(params, (await auth.$context).secret);
 }

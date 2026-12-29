@@ -1,7 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { memo } from "react";
-import { useNow } from "renderer/hooks/useNow";
 import { WorkspaceContextMenu } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceContextMenu";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useArchivedRestoreFailures } from "renderer/stores/archived-restore-failures";
@@ -14,30 +13,39 @@ interface ArchivedWorkspaceRowProps {
 	workspace: AccessibleV2Workspace;
 	/** Null when this client cannot know the host's retention. */
 	deletesAt: number | null;
+	now: number;
 }
 
 export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 	workspace,
+	now,
 	deletesAt,
 }: ArchivedWorkspaceRowProps) {
 	const { t } = useLingui();
-	const now = useNow(60_000).getTime();
-	const { formatRelativeTime, formatAge } = useFormat();
+	const { formatRelativeTime, formatAge, formatDateTime } = useFormat();
 	const restoreJustFailed = useArchivedRestoreFailures((state) =>
 		state.workspaceIds.has(workspace.id),
 	);
-	const archivedAt = workspace.archivedAt ?? now;
-	const isOverdue = deletesAt !== null && deletesAt - now < MINUTE_MS;
-	const pendingDeleteAt = deletesAt !== null && !isOverdue ? deletesAt : null;
+	const archivedAt = workspace.archivedAt;
+	const isOverdue = deletesAt !== null && deletesAt <= now;
+	const pendingDeleteAt =
+		deletesAt !== null && deletesAt - now >= MINUTE_MS ? deletesAt : null;
 
-	const timeLabel = isOverdue
-		? t({ message: "Deleting soon" })
-		: pendingDeleteAt !== null
+	const retentionLabel =
+		pendingDeleteAt !== null
 			? t({
 					message: `${formatAge(2 * now - pendingDeleteAt, now)} left`,
 					comment:
 						"Time until an archived workspace is deleted. The placeholder is a short duration such as '21h'",
 				})
+			: isOverdue
+				? t({ message: "Retention expired" })
+				: deletesAt !== null
+					? t({ message: "Deleting soon" })
+					: null;
+	const timeLabel =
+		archivedAt === null
+			? t({ message: "Archived" })
 			: t({
 					message: `Archived ${formatRelativeTime(archivedAt, now)}`,
 					comment:
@@ -48,27 +56,19 @@ export const ArchivedWorkspaceRow = memo(function ArchivedWorkspaceRow({
 		<WorkspaceContextMenu workspace={workspace}>
 			{(actions) => (
 				<ArchivedWorkspaceRowView
-					name={workspace.name}
-					projectName={workspace.projectName}
-					projectIconUrl={workspace.projectIconUrl}
-					place={
-						workspace.hostType === "cloud"
-							? "cloud"
-							: workspace.hostType === "local-device"
-								? "this-device"
-								: "other-device"
+					workspace={workspace}
+					archivedAtLabel={
+						archivedAt === null
+							? timeLabel
+							: [timeLabel, formatDateTime(archivedAt), retentionLabel]
+									.filter(Boolean)
+									.join("\n")
 					}
-					placeLabel={
-						workspace.hostType === "cloud"
-							? t({ message: "Cloud workspace" })
-							: workspace.hostName
-					}
-					timeLabel={timeLabel}
+					retentionLabel={retentionLabel}
+					timeLabel={archivedAt === null ? "—" : formatAge(archivedAt, now)}
 					isBackAfterFailedRestore={restoreJustFailed}
 					isDeletedSoon={
-						isOverdue ||
-						(pendingDeleteAt !== null &&
-							pendingDeleteAt - now < DELETED_SOON_MS)
+						deletesAt !== null && deletesAt - now < DELETED_SOON_MS
 					}
 					restore={
 						actions.canRestore

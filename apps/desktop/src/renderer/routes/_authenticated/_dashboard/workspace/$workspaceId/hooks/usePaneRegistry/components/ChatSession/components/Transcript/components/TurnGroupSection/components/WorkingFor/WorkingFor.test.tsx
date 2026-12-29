@@ -29,8 +29,8 @@ test("a finished turn with a toggle keeps it reachable", () => {
 });
 
 test("a turn waiting on the user says so instead of counting", () => {
-	const view = render(<WorkingFor startedAtMs={0} waiting />);
-	expect(view.getByText("Needs input")).toBeTruthy();
+	const view = render(<WorkingFor inputState="waiting" startedAtMs={0} />);
+	expect(view.getByText("Waiting for your input")).toBeTruthy();
 	expect(view.queryByText(/Working for/)).toBeNull();
 });
 

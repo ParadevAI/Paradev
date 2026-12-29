@@ -87,7 +87,7 @@ export function QuestionAnswerForm({
 						value={text}
 						maxLength={10_000}
 						onChange={(event) => setText(event.target.value)}
-						placeholder={question.placeholder || t({ message: "Your answer" })}
+						placeholder={t({ message: "Your answer" })}
 						aria-label={t({ message: "Your answer" })}
 						className="text-sm"
 					/>

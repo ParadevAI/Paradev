@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { db } from "@superset/db/client";
 import { sessions, users } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
+import { latestBanEvent } from "./account-access";
 import type { auth } from "./server";
 
 const SESSION_LIFETIME_MS = 1000 * 60 * 60 * 24 * 30;
@@ -32,7 +33,7 @@ export async function mintSessionForUser(
 		where: eq(users.id, userId),
 		columns: { id: true },
 	});
-	if (!user) return null;
+	if (!user || (await latestBanEvent(userId))?.banned) return null;
 
 	const token = randomBytes(32).toString("base64url");
 	const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);

@@ -104,6 +104,7 @@ export async function GET(
 
 		failure = "save_failed";
 		const result = await upsertConnection({
+			authorizedAt: callback.authorizedAt,
 			connector,
 			slug,
 			authMethod: method.type,

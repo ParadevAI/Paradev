@@ -6,8 +6,17 @@ const API = "https://slack.com/api";
 interface SlackResponse {
 	ok: boolean;
 	error?: string;
+	/** The scopes a call needs, sent with `missing_scope`. */
+	needed?: string;
 	response_metadata?: { next_cursor?: string };
 	[key: string]: unknown;
+}
+
+export function slackFailure(payload: SlackResponse): string {
+	const failure = `Slack API error: ${payload.error ?? "Unknown error"}`;
+	return payload.error === "missing_scope" && payload.needed
+		? `${failure}. Missing: ${payload.needed}`
+		: failure;
 }
 
 export async function slack(
@@ -50,7 +59,7 @@ export async function slack(
 	if (!payload.ok) {
 		const rejected = ["invalid_auth", "token_revoked", "account_inactive"];
 		throw Object.assign(
-			new Error(`Slack API error: ${payload.error ?? "Unknown error"}`),
+			new Error(slackFailure(payload)),
 			rejected.includes(payload.error ?? "") ? { code: 401 } : {},
 		);
 	}

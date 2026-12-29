@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BRAND } from "@superset/shared/brand";
+import { useQueryClient } from "@tanstack/react-query";
 import { WifiOff } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
@@ -10,7 +10,7 @@ import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/h
 
 export function HostPresenceUnknownView({ hostName }: { hostName: string }) {
 	const { t } = useLingui();
-	const appName = BRAND.NAME;
+	const queryClient = useQueryClient();
 	const refreshPresence = useRefreshHostsPresence();
 	const [checking, setChecking] = useState(false);
 
@@ -29,8 +29,7 @@ export function HostPresenceUnknownView({ hostName }: { hostName: string }) {
 				</Text>
 				<Text className="text-center text-sm leading-5 text-muted-foreground">
 					<Trans>
-						We couldn’t reach {appName} to see if it’s online. Check your
-						connection and try again.
+						We couldn’t reach this host. Check your connection and try again.
 					</Trans>
 				</Text>
 			</View>
@@ -40,7 +39,12 @@ export function HostPresenceUnknownView({ hostName }: { hostName: string }) {
 				disabled={checking}
 				onPress={() => {
 					setChecking(true);
-					void refreshPresence().finally(() => setChecking(false));
+					void Promise.allSettled([
+						refreshPresence(),
+						queryClient.refetchQueries({
+							queryKey: ["host-service", "workspaces", "list"],
+						}),
+					]).finally(() => setChecking(false));
 				}}
 			>
 				<Text>

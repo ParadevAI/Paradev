@@ -1,3 +1,4 @@
+import { latestBanEvent } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import {
 	automationRuns,
@@ -144,6 +145,9 @@ export async function checkDevRuns(
 		!(await findOrgMembership({ userId: ownerUserId, organizationId }))
 	) {
 		return refuse("FORBIDDEN", "The Dev's owner left this organization");
+	}
+	if (ownerUserId !== null && (await latestBanEvent(ownerUserId))?.banned) {
+		return refuse("FORBIDDEN", "The Dev's owner cannot start a run");
 	}
 	const [chat] = await db
 		.select({ groupId: chatsGroupAgents.groupId })

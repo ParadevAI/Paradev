@@ -30,8 +30,8 @@ This comparison is published by Paradev. Hoplite details were checked against [h
 | Isolation | Git worktree and branch per workspace | Separate sandbox workspace per cloud thread |
 | Task intake | Automations (schedules; GitHub, Slack, Linear, and more), Linear and GitHub Issues tasks, Slack bot, CLI, MCP server | Web app, Slack, Linear delegation, `@hoplite` PR comments, iMessage, automations, Platform API, MCP server |
 | Review | Changes pane, Pull Requests view with CI checks and line comments to send to an agent | Thread diff, live preview, PR panel with checks and reviews, PR auto-fix loop |
-| Phone | iPhone and iPad app (iOS and iPadOS 26+) | iMessage assistant; no native mobile app found |
-| Model billing | Your own subscriptions and keys; Paradev never proxies model calls | Prepaid credits, or your Claude or ChatGPT subscription, or your own provider keys |
+| Phone | iPhone, iPad, and Android app (iOS and iPadOS 26+) | iMessage assistant; no native mobile app found |
+| Model billing | Your own subscriptions and keys; your provider bills you directly | Prepaid credits, or your Claude or ChatGPT subscription, or your own provider keys |
 | Pricing | Free; Pro {{price:pro}}/user/month; Team {{price:team}}; Ultra {{price:ultra}}; Enterprise custom | Free; Team $60/seat/month ($50 yearly); Enterprise custom; plus usage |
 | License | Open source, MIT | No public source repository for the product found |
 
@@ -55,7 +55,7 @@ Paradev is local-first, with more places to run. Agents run on your Mac by defau
 
 In a Hoplite cloud thread, Hoplite runs its own managed agent. You pick a model and a reasoning effort. Models can be paid with Hoplite credits, your connected Claude or ChatGPT subscription, your own Anthropic or OpenAI keys, or a model gateway such as OpenRouter. The CLI can import local Claude Code, Codex, OpenCode, or Cursor history, and `hoplite handoff` moves an active local session into a cloud thread. It uploads the conversation, but not tool output or files that are not on GitHub.
 
-In Paradev, the agent in every location is the CLI you installed. The Claude Code or Codex session on a BYOC server or in a cloud workspace is the same tool, with the same configuration, that you run on your laptop. Paradev never proxies model calls, so there is no credit balance to watch.
+In Paradev, the agent in every location is the CLI you installed. The Claude Code or Codex session on a BYOC server or in a cloud workspace is the same tool, with the same configuration, that you run on your laptop. Your provider bills you directly, so there is no credit balance to watch.
 
 ### How tasks start
 
@@ -98,7 +98,7 @@ Hoplite bills usage on prepaid credits, where one credit is US$1. Model calls dr
 - You want agents on your own Mac, your own hosts, or a Linux server in your own cloud account.
 - You pay for models through your own subscriptions and do not want a credit balance.
 - You review in a desktop app with diffs, commits, PRs, and a browser beside the agent.
-- You want a native iPhone and iPad app, or open source under the MIT License.
+- You want a native iPhone, iPad, and Android app, or open source under the MIT License.
 
 ## Frequently Asked Questions
 
@@ -116,4 +116,4 @@ With Paradev, yes: Bring Your Own Cloud runs the host on your own Linux server, 
 
 ### Does either tool charge for model usage?
 
-Paradev never proxies model calls, so model usage goes to your own subscriptions and keys. Hoplite includes a monthly usage allowance, then bills prepaid credits. Calls routed to your connected subscription or your own provider key do not use credits.
+Model usage goes to your own subscriptions and keys. Hoplite includes a monthly usage allowance, then bills prepaid credits. Calls routed to your connected subscription or your own provider key do not use credits.

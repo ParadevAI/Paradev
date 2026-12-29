@@ -269,7 +269,7 @@ Paradev의 이전 이름은 Superset이었고, 그래서 CLI 명령어가 여전
 <summary>Paradev는 어떤 코딩 에이전트를 지원하나요? 제 구독을 그대로 쓸 수 있나요?</summary>
 <br />
 
-Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, Paradev는 모델 호출을 프록시하지 않습니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
+Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, 요금은 제공자가 직접 청구합니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
 
 </details>
 

@@ -30,6 +30,8 @@ stub(billing, {
 		autumnPlanId: "pro_v2",
 	}),
 });
+// No sampled `api_procedure_called` event among the captured ones.
+stub(Math, { random: () => 1 });
 stub(analytics.posthog, {
 	capture: (event: (typeof captured)[number]) => {
 		captured.push(event);

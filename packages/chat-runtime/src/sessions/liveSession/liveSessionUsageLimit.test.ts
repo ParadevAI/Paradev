@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { setImmediate as flush } from "node:timers/promises";
 import {
 	CONTINUE_PROMPT,
+	continuePrompt,
 	emptySnapshot,
 	reduceMany,
 } from "@superset/chat/core";
@@ -205,10 +206,25 @@ describe("LiveSession usage limit", () => {
 
 			taken.current = true;
 			await session.setConfigOption("model", "sonnet");
-			expect(prompt.mock.calls).toEqual([
-				[[{ type: "text", text: CONTINUE_PROMPT }]],
-			]);
+			expect(prompt.mock.calls).toEqual([[continuePrompt()]]);
 			expect(session.state.usageLimit).toBeUndefined();
+		} finally {
+			events.close();
+			await runtime.dispose();
+		}
+	});
+
+	test("a prompt sent after the limit is dismissed runs at once and leaves the queue paused", async () => {
+		const { runtime, session, events, prompt } = timerSession();
+		try {
+			await flush();
+			sendPrompt(runtime, session.sessionId, "queued");
+			session.respondToUsageLimit("dismiss");
+			sendPrompt(runtime, session.sessionId, "/goal resume");
+			expect(prompt.mock.calls).toEqual([
+				[[{ type: "text", text: "/goal resume" }]],
+			]);
+			expect(session.state.queuePaused).toBe(true);
 		} finally {
 			events.close();
 			await runtime.dispose();
@@ -257,9 +273,7 @@ describe("LiveSession usage limit", () => {
 
 			session.respondToUsageLimit("resume_at_reset");
 			advance(0);
-			expect(prompt.mock.calls).toEqual([
-				[[{ type: "text", text: CONTINUE_PROMPT }]],
-			]);
+			expect(prompt.mock.calls).toEqual([[continuePrompt()]]);
 			expect(session.state.usageLimit).toBeUndefined();
 		} finally {
 			events.close();

@@ -16,6 +16,11 @@ describe("placeStatus", () => {
 		expect(placeStatus(false, "ready")).toBe("offline");
 		expect(isPlaceUnreachable("unknown")).toBe(true);
 	});
+
+	test("an online host whose list failed can't be checked", () => {
+		expect(placeStatus(true, "ready", true)).toBe("unknown");
+		expect(placeStatus(true, "ready")).toBe("online");
+	});
 });
 
 describe("placeEmptyState", () => {

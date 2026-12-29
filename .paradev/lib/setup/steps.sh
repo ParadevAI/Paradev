@@ -103,10 +103,11 @@ step_install_dependencies() {
   return 0
 }
 
-# RFC 3339 timestamp NEON_BRANCH_LEASE_DAYS from now, empty when no lease is set.
+# A workspace's Neon branch expires unless setup or a cloud boot renews it, so
+# an abandoned workspace releases its branch without running a hook.
+# Prints the RFC 3339 timestamp NEON_BRANCH_LEASE_DAYS (default 3) from now.
 neon_branch_lease_expiry() {
-  local days="${NEON_BRANCH_LEASE_DAYS:-}"
-  [ -n "$days" ] || return 0
+  local days="${NEON_BRANCH_LEASE_DAYS:-3}"
   date -u -d "+${days} days" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
     || date -u -v+"${days}"d +%Y-%m-%dT%H:%M:%SZ
 }
@@ -115,16 +116,20 @@ neon_branch_lease_expiry() {
 # set-expiration without --expires-at: that removes the expiry.
 renew_neon_branch_lease() {
   local branch_id="$1" project_id="$2"
-  local lease_expiry
+  local lease_expiry attempt
   lease_expiry="$(neon_branch_lease_expiry)"
   [ -n "$lease_expiry" ] || return 0
-  if neonctl branches set-expiration "$branch_id" \
-      --project-id "$project_id" \
-      --expires-at "$lease_expiry" --output json > /dev/null; then
-    echo "  Lease renewed until $lease_expiry"
-  else
-    warn "Could not renew the Neon branch lease (continuing)"
-  fi
+  # Neon refuses the call while the project has too many running operations.
+  for attempt in 1 2 3; do
+    if neonctl branches set-expiration "$branch_id" \
+        --project-id "$project_id" \
+        --expires-at "$lease_expiry" --output json > /dev/null; then
+      echo "  Lease renewed until $lease_expiry"
+      return 0
+    fi
+    if [ "$attempt" -lt 3 ]; then sleep "$((attempt * ${NEON_LEASE_RETRY_SECONDS:-5}))"; fi
+  done
+  warn "Could not renew the Neon branch lease (continuing)"
 }
 
 # Prints the id of the project's branch called $2: renews its lease when it
@@ -176,6 +181,9 @@ find_or_create_neon_branch() {
     error "Branch ID not found in neonctl response"
     echo "Response keys: $(echo "$neon_output" | jq -c 'keys' 2>/dev/null)" >&2
     return 1
+  fi
+  if [ -n "$lease_expiry" ]; then
+    echo "  The branch expires $lease_expiry unless setup or a cloud boot renews it" >&2
   fi
   printf '%s\n' "$new_id"
 }

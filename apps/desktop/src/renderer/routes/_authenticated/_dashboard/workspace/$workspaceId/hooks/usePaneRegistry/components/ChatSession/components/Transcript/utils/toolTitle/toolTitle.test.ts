@@ -24,6 +24,16 @@ test("search and display share the translated file change label", () => {
 	);
 });
 
+test("a single-file MCP edit keeps both the file label and plugin identity", () => {
+	const title = toolTitle(
+		{ ...tool, mcpServer: { name: "linear", tool: "edit" } },
+		undefined,
+		[{ name: "linear" }],
+	);
+	expect(title.pluginName).toBe("linear");
+	expect(title.change?.name).toBe("login.ts");
+});
+
 test("a running terminal uses its displayed label", () => {
 	expect(
 		toolTitleText({
@@ -43,7 +53,7 @@ test("an installed plugin uses its displayed tool name", () => {
 		content: [],
 		mcpServer: { name: "github", tool: "search" },
 	};
-	expect(toolTitleText(mcp, undefined, true)).toBe("search");
+	expect(toolTitleText(mcp, undefined, [{ name: "github" }])).toBe("search");
 	expect(toolTitleText(mcp)).toBe("mcp__github__search");
 });
 
@@ -87,6 +97,53 @@ test("a Paradev tool reads as its translated action, not its raw name", () => {
 		content: [],
 		mcpServer: { name: "superset", tool: "tasks_list" },
 	};
-	expect(toolTitleText(list, undefined, true)).toBe("Listed tasks");
+	expect(toolTitleText(list, undefined, [{ name: "superset" }])).toBe(
+		"Listed tasks",
+	);
 	expect(toolTitleText({ ...list, status: "running" })).toBe("Listing tasks");
+});
+
+test("display and search use the same app label and preserve descriptive titles", () => {
+	const item: ToolCall = {
+		...tool,
+		toolKind: "other",
+		content: [],
+		title: "codex_apps: google_calendar.events.list",
+		mcpServer: { name: "codex_apps", tool: "google_calendar.events.list" },
+	};
+	expect(toolTitle(item)).toMatchObject({
+		pluginName: "google-calendar",
+		label: "events.list",
+		command: false,
+	});
+	expect(toolTitleText(item)).toBe("events.list");
+	expect(
+		toolTitleText({
+			...item,
+			title: "mcp.codex_apps.google_calendar.events.list",
+		}),
+	).toBe("events.list");
+	expect(toolTitleText({ ...item, title: "Look up the meeting time" })).toBe(
+		"Look up the meeting time",
+	);
+});
+
+test("unknown and malformed app names retain their full label", () => {
+	for (const name of [
+		"unknown_app.run",
+		".lookup",
+		"stripe.",
+		"stripe..lookup",
+		"list_tools",
+	]) {
+		const title = `codex_apps: ${name}`;
+		const displayed = toolTitle({
+			...tool,
+			title,
+			content: [],
+			mcpServer: { name: "codex_apps", tool: name },
+		});
+		expect(displayed.label).toBe(title);
+		expect(displayed.pluginName).toBeUndefined();
+	}
 });

@@ -51,7 +51,10 @@ stub(sandbox, {
 		return Promise.resolve();
 	},
 	describeSandbox: () =>
-		Promise.resolve({ hostTarget: "https://box", running: boxRunning }),
+		Promise.resolve({
+			hostTarget: "https://box",
+			session: { state: boxRunning ? "running" : "stopped" },
+		}),
 	sandboxHostSecretFor: () => Promise.resolve("secret"),
 	runBoxArchiveHook: () => {
 		sandboxCalls.push("archive-hook");

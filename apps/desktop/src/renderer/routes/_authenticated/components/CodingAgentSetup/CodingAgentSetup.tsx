@@ -1,8 +1,9 @@
 import { Trans } from "@lingui/react/macro";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	ToolInstallProgress,
+	type ToolInstallProgressProps,
 	useToolInstallState,
 } from "renderer/routes/_authenticated/components/ToolInstallProgress";
 import { AgentSignInTerminal } from "./components/AgentSignInTerminal";
@@ -16,6 +17,7 @@ import {
 export type CodingAgentSetupStep = "install" | "sign-in";
 
 interface CodingAgentSetupProps {
+	renderInstall?: (props: ToolInstallProgressProps) => ReactNode;
 	agent: CodingAgentId;
 	step: CodingAgentSetupStep;
 	onInstalled: () => void;
@@ -24,6 +26,7 @@ interface CodingAgentSetupProps {
 }
 
 function AgentInstall({
+	renderInstall,
 	agent,
 	onInstalled,
 	onCancelled,
@@ -35,6 +38,7 @@ function AgentInstall({
 	onCancelled: () => void;
 	onRetry: () => void;
 	onCheckAgain: () => Promise<boolean>;
+	renderInstall: CodingAgentSetupProps["renderInstall"];
 }) {
 	const install = useToolInstallState({ onInstalled, onCancelled });
 	const cancel = electronTrpc.codingAgents.cancelInstall.useMutation();
@@ -42,24 +46,28 @@ function AgentInstall({
 		{ agent },
 		{ onData: install.onData, onError: install.onError },
 	);
-	return (
-		<ToolInstallProgress
-			state={install.state}
-			name={CODING_AGENT_NAMES[agent]}
-			vendor={CODING_AGENT_VENDORS[agent]}
-			manualInstall={{
-				label: <Trans>Install it yourself</Trans>,
-				url: CODING_AGENT_MANUAL_INSTALL_URLS[agent],
-			}}
-			onRetry={onRetry}
-			onCheckAgain={onCheckAgain}
-			onCancel={() => cancel.mutate({ agent })}
-		/>
+	const props: ToolInstallProgressProps = {
+		state: install.state,
+		name: CODING_AGENT_NAMES[agent],
+		vendor: CODING_AGENT_VENDORS[agent],
+		manualInstall: {
+			label: <Trans>Install it yourself</Trans>,
+			url: CODING_AGENT_MANUAL_INSTALL_URLS[agent],
+		},
+		onRetry,
+		onCheckAgain,
+		onCancel: () => cancel.mutate({ agent }),
+	};
+	return renderInstall ? (
+		renderInstall(props)
+	) : (
+		<ToolInstallProgress {...props} />
 	);
 }
 
 /** The install or sign-in in progress for one agent, with its fallbacks. */
 export function CodingAgentSetup({
+	renderInstall,
 	agent,
 	step,
 	onInstalled,
@@ -77,6 +85,7 @@ export function CodingAgentSetup({
 	if (step === "install") {
 		return (
 			<AgentInstall
+				renderInstall={renderInstall}
 				key={attempt}
 				agent={agent}
 				onInstalled={() => void refresh().then(onInstalled)}

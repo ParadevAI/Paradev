@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cursorSchema } from "./cursor";
+import { goalActionSchema } from "./envelope";
 import { decisionSchema, userContentSchema } from "./items";
 
 const commandBaseFields = {
@@ -109,6 +110,12 @@ export const stopBackgroundTaskInputSchema = z.object({
 export type StopBackgroundTaskInput = z.infer<
 	typeof stopBackgroundTaskInputSchema
 >;
+
+export const controlGoalInputSchema = z.object({
+	...commandBaseFields,
+	action: goalActionSchema.exclude(["resume"]),
+});
+export type ControlGoalInput = z.infer<typeof controlGoalInputSchema>;
 
 export const steerSubagentInputSchema = z.object({
 	...commandBaseFields,

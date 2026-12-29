@@ -8,6 +8,7 @@ import {
 	deriveTimeline,
 	emptySnapshot,
 	reduceMany,
+	unansweredMessage,
 } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { eq } from "drizzle-orm";
@@ -194,7 +195,11 @@ describe("replacing a chat whose agent died", () => {
 					return new FakeHarness({
 						start: [
 							...(replacing ? [replayed] : []),
-							{ kind: "session", delayMs: 2, session: { status: "idle" } },
+							{
+								kind: "session",
+								delayMs: 2,
+								session: { status: "idle", harnessSessionId: "agent-1" },
+							},
 						],
 						turns: replacing
 							? [continued, after].map((next) => [
@@ -208,6 +213,7 @@ describe("replacing a chat whose agent died", () => {
 									[
 										{ kind: "turn", turn: turn("t1") },
 										{ kind: "turn", turn: crashed },
+										{ kind: "session", session: { status: "dead" } },
 									],
 								],
 					});
@@ -237,7 +243,9 @@ describe("replacing a chat whose agent died", () => {
 			content: [{ type: "text", text: "build it" }],
 		});
 		await waitFor(
-			() => runtime.live.get(dead.sessionId)?.turn?.status === "failed",
+			() =>
+				runtime.live.get(dead.sessionId)?.state.status === "dead" &&
+				runtime.live.get(dead.sessionId)?.turn?.status === "failed",
 		);
 
 		const replacement = create({
@@ -259,6 +267,9 @@ describe("replacing a chat whose agent died", () => {
 				),
 			);
 		expect(timeline().map((group) => group.turnId)).toEqual(["history", "t1"]);
+		expect(unansweredMessage(timeline().at(-1))?.content).toEqual([
+			{ type: "text", text: "build it" },
+		]);
 		expect(timeline().at(-1)?.turn).toMatchObject({
 			status: "failed",
 			error: { message: "acp agent exited (code 1)", kind: "crashed" },

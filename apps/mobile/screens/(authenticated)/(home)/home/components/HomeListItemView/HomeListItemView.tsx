@@ -8,7 +8,6 @@ import { CloudWorkspaceRow } from "../CloudWorkspaceRow";
 import { FolderSectionHeader } from "../FolderSectionHeader";
 import { HostLabel } from "../HostLabel";
 import { HostOfflineView } from "../HostOfflineView";
-import { PlaceEmptyNote } from "../PlaceEmptyNote";
 import { ProjectSectionHeader } from "../ProjectSectionHeader";
 import { SectionLabel } from "../SectionLabel";
 import { HostListRow } from "./components/HostListRow";
@@ -28,8 +27,6 @@ export function HomeListItemView({
 	switch (item.kind) {
 		case "sectionLabel":
 			return <SectionLabel label={item.label} first={item.first} />;
-		case "placeEmpty":
-			return <PlaceEmptyNote label={item.label} />;
 		case "placeLabel":
 			return (
 				<HostLabel

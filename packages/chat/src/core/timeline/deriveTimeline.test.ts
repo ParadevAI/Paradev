@@ -78,6 +78,16 @@ describe("collapseWorkLog", () => {
 });
 
 describe("deriveTimeline", () => {
+	test("shows a running turn that has no items yet", () => {
+		const turns = new Map([
+			["t1", { id: "t1", status: "completed" as const, startedAtMs: 1 }],
+			["t2", { id: "t2", status: "running" as const, startedAtMs: 2 }],
+		]);
+		expect(deriveTimeline({ items: new Map(), turns })).toEqual([
+			{ turn: turns.get("t2") ?? null, turnId: "t2", entries: [] },
+		]);
+	});
+
 	test("groups by turn, sorts items, and orders turns by start", () => {
 		seq = 0;
 		const snapshot = reduceMany(emptySnapshot(), [
@@ -329,7 +339,7 @@ describe("deriveChildrenByParent", () => {
 });
 
 describe("derivePendingApprovals", () => {
-	test("returns only pending approvals in order", () => {
+	test("returns pending approvals in order with blocking requests first", () => {
 		seq = 0;
 		const approval = (
 			id: string,
@@ -344,6 +354,13 @@ describe("derivePendingApprovals", () => {
 			startedAtMs,
 		});
 		const snapshot = reduceMany(emptySnapshot(), [
+			env(
+				{
+					...approval("q", "pending", 0),
+					form: { message: "Which color?", fields: [], nonBlocking: true },
+				},
+				"t1",
+			),
 			env(approval("a2", "pending", 2), "t1"),
 			env(approval("a1", "pending", 1), "t1"),
 			env(approval("a3", "answered", 3), "t1"),
@@ -351,6 +368,7 @@ describe("derivePendingApprovals", () => {
 		expect(derivePendingApprovals(snapshot).map((a) => a.id)).toEqual([
 			"a1",
 			"a2",
+			"q",
 		]);
 	});
 });

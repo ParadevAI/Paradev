@@ -75,3 +75,40 @@ export const McpUnknownServer: Story = {
 		}),
 	},
 };
+
+/** The status label shares the line with a title that does not fit. */
+export const FailedLongTitle: Story = {
+	args: {
+		item: {
+			...TYPECHECK_FAILED,
+			title:
+				"bun test packages/trpc/src/router/workspace/workspace.test.ts --timeout 5000",
+		},
+	},
+};
+
+/** The kinds the other stories do not show: delete, move and think. */
+export const OtherKinds: Story = {
+	render: () => (
+		<View>
+			<ToolCallItem
+				item={toolCall("tool-delete", {
+					title: "Delete packages/trpc/src/router/workspace/legacy.ts",
+					toolKind: "delete",
+				})}
+			/>
+			<ToolCallItem
+				item={toolCall("tool-move", {
+					title: "Move listWorkspaces.ts to utils/",
+					toolKind: "move",
+				})}
+			/>
+			<ToolCallItem
+				item={toolCall("tool-think", {
+					title: "Plan the migration",
+					toolKind: "think",
+				})}
+			/>
+		</View>
+	),
+};

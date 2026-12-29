@@ -93,6 +93,9 @@ msgstr "(không có đầu ra)"
 msgid "(you)"
 msgstr "(bạn)"
 
+msgid "[goal|clear]"
+msgstr "[mục tiêu|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 
@@ -245,6 +248,7 @@ msgid "{0, plural, one {# result on this host} other {# results on this host}}"
 msgstr "{0, plural, one {# kết quả trên host này} other {# kết quả trên host này}}"
 
 #. placeholder {0}: results.length
+#. placeholder {0}: rows.length
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# kết quả} other {# kết quả}}"
 
@@ -697,8 +701,11 @@ msgstr "{0}% toàn bộ token · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
 
-msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
-msgstr "{account} không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để agent có thể tiếp tục."
+msgid "{account} is missing {permissions}"
+msgstr "{account} thiếu {permissions}"
+
+msgid "{account} is missing a permission"
+msgstr "{account} thiếu một quyền"
 
 msgid "{activeTriggers, plural, one {# active} other {# active}}"
 msgstr "{activeTriggers, plural, other {# đang hoạt động}}"
@@ -1026,6 +1033,9 @@ msgstr "{count} star GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} máy chủ đang chạy dịch vụ máy chủ cũ hơn ứng dụng này"
 
+msgid "{count} per seat"
+msgstr "{count} cho mỗi người dùng"
+
 msgid "{count} selected"
 msgstr "Đã chọn {count}"
 
@@ -1094,15 +1104,6 @@ msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
 
 msgid "{devName} starts then"
 msgstr "{devName} bắt đầu vào lúc đó"
-
-msgid "{displayName} is connected"
-msgstr "Đã kết nối {displayName}"
-
-msgid "{displayName} is ready"
-msgstr "{displayName} đã sẵn sàng"
-
-msgid "{displayName} is turned off. Turn it on so the agent can use it."
-msgstr "{displayName} đang tắt. Hãy bật để agent có thể dùng."
 
 msgid "{distance} ago"
 msgstr "{distance} trước"
@@ -1272,9 +1273,6 @@ msgstr "{minutes} phút {rest} giây"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
 
-msgid "{name} {version} is too old for chat"
-msgstr "{name} {version} quá cũ để dùng chat"
-
 msgid "{name} accounts"
 msgstr "Tài khoản {name}"
 
@@ -1313,9 +1311,6 @@ msgstr "{name} là tích hợp sẵn nên không thể gỡ"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} là tích hợp sẵn nên không thể thay thế"
 
-msgid "{name} is installed"
-msgstr "{name} đã được cài đặt"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} chưa được thêm"
@@ -1337,9 +1332,6 @@ msgstr "{name} đang khởi động…"
 
 msgid "{name} is working"
 msgstr "{name} đang làm việc"
-
-msgid "{name} isn't installed yet"
-msgstr "{name} chưa được cài đặt"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -2144,8 +2136,8 @@ msgstr "Khoảng ba tuần từ cuộc gọi đầu tiên đến khi nhận offe
 msgid "About you"
 msgstr "Về bạn"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Hoàn toàn được. Paradev không proxy bất kỳ lệnh gọi API nào. Bạn dùng khóa API của chính mình trực tiếp với nhà cung cấp AI bạn chọn. Nghĩa là bạn hoàn toàn kiểm soát chi phí và mức sử dụng."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Chắc chắn rồi. Bạn dùng gói đăng ký hoặc khóa API của mình với bất kỳ nhà cung cấp AI nào bạn chọn, và họ tính phí trực tiếp cho bạn. Nhờ vậy, bạn hoàn toàn kiểm soát chi phí và mức sử dụng."
 
 msgid "Accent"
 msgstr "Nhấn"
@@ -2275,9 +2267,6 @@ msgstr "Thêm tài khoản {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Thêm {0} vào workspace"
-
-msgid "Add {displayName}"
-msgstr "Thêm {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
@@ -2744,6 +2733,9 @@ msgstr "Agent chạy khi bạn vắng mặt"
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agent dùng tài khoản này khi gọi các công cụ Linear."
 
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Các tác nhân dùng gói đăng ký và khóa của chính bạn, và nhà cung cấp tính phí trực tiếp cho bạn. Lệnh gọi từ tài khoản “Cục bộ” đi thẳng đến nhà cung cấp. Trên máy của bạn, lệnh gọi từ tài khoản Claude Code, Codex hoặc Antigravity “Được quản lý” đi qua bộ định tuyến của {companyName}."
+
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Tổng hợp mức sử dụng agent của mọi lập trình viên trên bảng xếp hạng Paradev: token, chi phí, mức dùng cache và những mô hình được chọn nhiều nhất."
 
@@ -3056,6 +3048,9 @@ msgstr "Một khóa API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Tự động hóa chỉ có thể dùng workspace cloud do bạn tạo"
 
+msgid "An empty path variable could cause this command to delete the wrong folder."
+msgstr "Nếu một biến trong đường dẫn bị trống, lệnh này có thể xóa nhầm thư mục."
+
 msgid "An environment holds your repositories, variables, and region. Start as many workspaces from it as you need."
 msgstr "Một môi trường chứa các kho mã, biến và vùng của bạn. Khởi tạo bao nhiêu không gian làm việc từ đó tùy bạn."
 
@@ -3125,6 +3120,9 @@ msgstr "Trả lời: {0}"
 
 msgid "Answered"
 msgstr "Đã trả lời"
+
+msgid "Anthropic and Y Combinator, co-founder of Monzo"
+msgstr "Anthropic và Y Combinator, đồng sáng lập Monzo"
 
 msgid "Anthropic rejected this API key."
 msgstr "Anthropic đã từ chối khóa API này."
@@ -3533,6 +3531,9 @@ msgstr "Hỏi AI về những dòng này…"
 msgid "Ask the AI…"
 msgstr "Hỏi AI…"
 
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Hãy nhờ chủ sở hữu không gian làm việc quản lý kết nối này."
+
 msgid "Ask to make changes"
 msgstr "Yêu cầu thay đổi"
 
@@ -3747,6 +3748,9 @@ msgstr "Tự động hóa tác vụ"
 
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
+
+msgid "Automatic installation requires macOS."
+msgstr "Cần có macOS để cài đặt tự động."
 
 msgid "Automation"
 msgstr "Tự động hóa"
@@ -4207,6 +4211,9 @@ msgstr "Xây dựng công khai"
 msgid "Build your own"
 msgstr "Tự tạo plugin"
 
+msgid "Building open source software for GTM teams"
+msgstr "Xây dựng phần mềm mã nguồn mở cho các đội GTM"
+
 msgid "Building the last piece of software"
 msgstr "Xây phần mềm cuối cùng"
 
@@ -4290,8 +4297,8 @@ msgstr "bởi {author} · gửi bởi {submittedBy} · thêm {addedOn}"
 msgid "By authorizing, you allow this application to access your data according to its terms of service and privacy policy."
 msgstr "Khi cấp quyền, bạn cho phép ứng dụng này truy cập dữ liệu của bạn theo điều khoản dịch vụ và chính sách quyền riêng tư của họ."
 
-msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr "Khi nhấn tiếp tục, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi."
+msgid "By continuing, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Khi tiếp tục, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1> của chúng tôi."
 
 msgid "By day"
 msgstr "Theo ngày"
@@ -4516,6 +4523,12 @@ msgstr "Danh mục"
 msgid "Caution"
 msgstr "Thận trọng"
 
+msgid "CEO at Adam (YC W25), ex-Adept"
+msgstr "CEO tại Adam (YC W25), từng làm tại Adept"
+
+msgid "CEO at cfo.ai, ex-Sandbox VR and Zynga"
+msgstr "CEO tại cfo.ai, từng làm tại Sandbox VR và Zynga"
+
 msgid "Certificate Authority Invalid"
 msgstr "Tổ chức cấp chứng chỉ không hợp lệ"
 
@@ -4660,12 +4673,6 @@ msgstr "Giao diện chat"
 
 msgid "Chat name"
 msgstr "Tên cuộc trò chuyện"
-
-msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
-msgstr "Chat cần phiên bản {minVersion} trở lên. Paradev có thể cập nhật giúp bạn."
-
-msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
-msgstr "Chat cần phiên bản {minVersion} trở lên. Hãy cập nhật {name} của bạn, rồi bấm Thử lại."
 
 msgid "Chat not found"
 msgstr "Không tìm thấy cuộc trò chuyện"
@@ -4839,6 +4846,9 @@ msgstr "Check đã bỏ qua"
 msgid "Checks unavailable"
 msgstr "Không có thông tin check"
 
+msgid "Chief Growth Officer at 0G Labs, ex-CEO of Avalanche Foundation"
+msgstr "Giám đốc tăng trưởng tại 0G Labs, cựu CEO của Avalanche Foundation"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Chọn một tài khoản {pluginLabel}"
 
@@ -4884,8 +4894,14 @@ msgstr "Chọn một server MCP"
 msgid "Choose app"
 msgstr "Chọn ứng dụng"
 
+msgid "Choose copy format"
+msgstr "Chọn định dạng sao chép"
+
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Chọn cách chế độ xem thay đổi mở từ thanh trên cùng"
+
+msgid "Choose how this host appears in the sidebar."
+msgstr "Chọn cách máy chủ này xuất hiện trong thanh bên."
 
 msgid "Choose MCP servers for this message"
 msgstr "Chọn server MCP cho tin nhắn này"
@@ -4950,6 +4966,10 @@ msgstr "Trong suốt"
 msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Trong suốt"
+
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Xóa"
 
 msgid "Clear all"
 msgstr "Xóa tất cả"
@@ -5391,8 +5411,26 @@ msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoả
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Không gian làm việc đám mây dùng tài khoản này khi chạy {agentLabel}."
 
+msgid "Co-founder & CEO at Browser Use"
+msgstr "Đồng sáng lập kiêm CEO tại Browser Use"
+
+msgid "Co-founder & CTO at Browser Use"
+msgstr "Đồng sáng lập kiêm CTO tại Browser Use"
+
+msgid "Co-founder & CTO at Mastra"
+msgstr "Đồng sáng lập kiêm CTO tại Mastra"
+
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Đồng sáng lập & CTO, TrainLoop (YC W25)"
+
+msgid "Co-founder at Sorce (YC F25)"
+msgstr "Đồng sáng lập Sorce (YC F25)"
+
+msgid "Co-founder at Tolmo (YC P26), ex-Datadog"
+msgstr "Đồng sáng lập Tolmo (YC P26), từng làm tại Datadog"
+
+msgid "Co-founder at Trip to Japan"
+msgstr "Đồng sáng lập Trip to Japan"
 
 msgid "Code"
 msgstr "Code"
@@ -5402,6 +5440,9 @@ msgstr "Khối mã"
 
 msgid "Code Block"
 msgstr "Code Block"
+
+msgid "Codex at OpenAI"
+msgstr "Codex tại OpenAI"
 
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
@@ -5700,12 +5741,6 @@ msgstr "Xung đột với {0}"
 msgid "Connect"
 msgstr "Kết nối"
 
-msgid "Connect {account}"
-msgstr "Kết nối {account}"
-
-msgid "Connect {displayName}"
-msgstr "Kết nối {displayName}"
-
 msgid "Connect {name}"
 msgstr "Kết nối {name}"
 
@@ -5795,6 +5830,9 @@ msgstr "Kết nối để thao tác với pull request dưới tên của bạn 
 
 msgid "Connect your {pluginLabel} account, then reload this page."
 msgstr "Kết nối tài khoản {pluginLabel} của bạn, sau đó tải lại trang này."
+
+msgid "Connect your {service} account to continue"
+msgstr "Kết nối tài khoản {service} của bạn để tiếp tục"
 
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Kết nối gói đăng ký AWS Marketplace của bạn"
@@ -5988,6 +6026,9 @@ msgstr "Tiếp tục cuộc trò chuyện này với tài khoản khác"
 msgid "Continue this chat once the limit resets"
 msgstr "Tiếp tục cuộc trò chuyện này khi giới hạn được đặt lại"
 
+msgid "Continue this chat with {accountLabel}?"
+msgstr "Tiếp tục cuộc trò chuyện này bằng {accountLabel}?"
+
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "Tiếp tục đến {0}"
@@ -6010,9 +6051,6 @@ msgstr "Tiếp tục với GitHub"
 
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
-
-msgid "Continued"
-msgstr "Đã tiếp tục"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
@@ -6193,6 +6231,9 @@ msgstr "Sao chép ID tổ chức"
 msgid "Copy Page URL"
 msgstr "Sao chép URL trang"
 
+msgid "Copy partial response"
+msgstr "Sao chép phản hồi chưa hoàn tất"
+
 msgid "Copy path"
 msgstr "Sao chép đường dẫn"
 
@@ -6205,17 +6246,26 @@ msgstr "Sao chép đường dẫn tương đối"
 msgid "Copy Relative Path"
 msgstr "Sao chép đường dẫn tương đối"
 
+msgid "Copy response"
+msgstr "Sao chép phản hồi"
+
 msgid "Copy Selection"
 msgstr "Sao chép vùng chọn"
 
 msgid "Copy session ID"
 msgstr "Sao chép ID phiên"
 
+msgid "Copy table"
+msgstr "Sao chép bảng"
+
 msgid "Copy task ID"
 msgstr "Sao chép ID tác vụ"
 
 msgid "Copy terminal ID"
 msgstr "Sao chép ID terminal"
+
+msgid "Copy text"
+msgstr "Sao chép văn bản"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Sao chép đường dẫn workspace vào clipboard"
@@ -6658,6 +6708,9 @@ msgstr "Không thể thay đổi trigger"
 msgid "Couldn't check"
 msgstr "Không thể kiểm tra"
 
+msgid "Couldn't check connected accounts."
+msgstr "Không thể kiểm tra các tài khoản đã kết nối."
+
 msgid "Couldn't check the move"
 msgstr "Không thể kiểm tra việc chuyển"
 
@@ -6882,6 +6935,9 @@ msgstr "Không thể đăng bình luận"
 msgid "Couldn't post reply"
 msgstr "Không thể đăng trả lời"
 
+msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
+msgstr "Không thể đăng dữ liệu sử dụng lên bảng xếp hạng. Chúng tôi sẽ tự động thử lại."
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Không thể kết nối với {vendor}. Hãy kiểm tra kết nối internet rồi thử lại."
 
@@ -6972,6 +7028,9 @@ msgstr "Không gửi được tin nhắn. Tin nhắn đã được trả lại �
 msgid "Couldn't set up {name} on this computer."
 msgstr "Không thể thiết lập {name} trên máy tính này."
 
+msgid "Couldn’t sign in. Please try again in Safari or Chrome."
+msgstr "Không thể đăng nhập. Vui lòng thử lại trong Safari hoặc Chrome."
+
 msgid "Couldn't stage changes"
 msgstr "Không thể stage các thay đổi"
 
@@ -7049,6 +7108,9 @@ msgstr "Không thể cập nhật cài đặt Trò chuyện"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Không thể cập nhật cài đặt tin nhắn tiếp theo"
+
+msgid "Couldn't update the goal"
+msgstr "Không thể cập nhật mục tiêu"
 
 msgid "Couldn't update the queue"
 msgstr "Không thể cập nhật hàng đợi"
@@ -7405,6 +7467,9 @@ msgstr "Tín dụng"
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Các component dùng chung nhiều tính năng, nằm ngoài packages/ui — hãy xem ở đây trước khi dựng cái mới"
 
+msgid "CTO at Tsenta (YC S26)"
+msgstr "CTO tại Tsenta (YC S26)"
+
 msgid "Ctrl+click"
 msgstr "Ctrl+nhấp"
 
@@ -7661,9 +7726,6 @@ msgstr "Xóa tài khoản?"
 
 msgid "Delete agent"
 msgstr "Xóa agent"
-
-msgid "Delete all…"
-msgstr "Xóa tất cả…"
 
 msgid "Delete anyway"
 msgstr "Vẫn xóa"
@@ -8016,6 +8078,9 @@ msgstr "Phát triển bởi {author}"
 msgid "Developer"
 msgstr "Lập trình viên"
 
+msgid "Developer tooling at Nx"
+msgstr "Công cụ cho lập trình viên tại Nx"
+
 msgid "Developer tools"
 msgstr "Công cụ cho developer"
 
@@ -8097,8 +8162,14 @@ msgstr "Diff sẽ mở khi workspace thức dậy"
 msgid "Digital Product Designer"
 msgstr "Nhà thiết kế sản phẩm số"
 
+msgid "Direct message"
+msgstr "Tin nhắn trực tiếp"
+
 msgid "Direct mode"
 msgstr "Chế độ trực tiếp"
+
+msgid "Director of Engineering at Nx, creator of typescript-eslint"
+msgstr "Giám đốc kỹ thuật tại Nx, người tạo ra typescript-eslint"
 
 msgid "Directory"
 msgstr "Thư mục"
@@ -8181,9 +8252,6 @@ msgstr "Ngắt kết nối GitHub?"
 
 msgid "Disconnect Google?"
 msgstr "Ngắt kết nối Google?"
-
-msgid "Disconnect it any time in Plugins."
-msgstr "Bạn có thể ngắt kết nối bất cứ lúc nào trong Plugin."
 
 msgid "Disconnect Linear?"
 msgstr "Ngắt kết nối Linear?"
@@ -8786,6 +8854,9 @@ msgstr "Đã kết thúc"
 msgid "Ending the call"
 msgstr "Đang kết thúc cuộc gọi"
 
+msgid "Engineer at Mastra"
+msgstr "Kỹ sư tại Mastra"
+
 msgid "Ensure no regression"
 msgstr "Đảm bảo không có hồi quy"
 
@@ -9014,6 +9085,9 @@ msgstr "Mọi thứ bạn cần để viết về {productName}: giới thiệu 
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Mọi thứ bạn đã đăng sẽ bị xóa, không phải ẩn đi. Bạn có thể tham gia lại sau và dữ liệu sẽ được dựng lại từ các transcript còn trên máy này."
 
+msgid "ex-Engineering Lead at Zhihu"
+msgstr "Cựu trưởng nhóm kỹ thuật tại Zhihu"
+
 msgid "Executable"
 msgstr "Tệp thực thi"
 
@@ -9069,6 +9143,9 @@ msgstr "Mở rộng nhóm"
 
 msgid "Expand project"
 msgstr "Mở rộng dự án"
+
+msgid "Expand table"
+msgstr "Mở rộng bảng"
 
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Mở rộng ngăn bên phải để lấp đầy cửa sổ, hoặc khôi phục"
@@ -9855,9 +9932,6 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Hoàn tất review"
 
-msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
-msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Sau đó agent sẽ tự tiếp tục."
-
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
 
@@ -10135,11 +10209,20 @@ msgstr "Tìm thấy 12 chỗ gọi tooltip"
 msgid "Founder & CEO, WowMakers"
 msgstr "Nhà sáng lập & CEO, WowMakers"
 
+msgid "Founder at Expand AI, co-founder of Stellate"
+msgstr "Nhà sáng lập Expand AI, đồng sáng lập Stellate"
+
+msgid "Founder at State Method, AI engineer"
+msgstr "Nhà sáng lập State Method, kỹ sư AI"
+
 msgid "Founders"
 msgstr "Nhà sáng lập"
 
 msgid "Founding Engineer"
 msgstr "Kỹ sư sáng lập"
+
+msgid "Founding Engineer at Autumn (YC S25)"
+msgstr "Kỹ sư sáng lập tại Autumn (YC S25)"
 
 msgid "Free"
 msgstr "Free"
@@ -10218,6 +10301,9 @@ msgstr "Hệ thống thanh bên đầy đủ của ứng dụng (SidebarProvider
 
 msgid "Full changelog →"
 msgstr "Changelog đầy đủ →"
+
+msgid "Full command"
+msgstr "Toàn bộ lệnh"
 
 msgid "Full Disk Access"
 msgstr "Full Disk Access"
@@ -10510,6 +10596,21 @@ msgstr "Tới cài đặt tích hợp Slack"
 msgid "Go to workspace"
 msgstr "Đi tới workspace"
 
+msgid "Goal"
+msgstr "Mục tiêu"
+
+msgid "Goal blocked"
+msgstr "Mục tiêu bị chặn"
+
+msgid "Goal complete"
+msgstr "Mục tiêu đã hoàn thành"
+
+msgid "Goal limit reached"
+msgstr "Đã đạt giới hạn của mục tiêu"
+
+msgid "Goal paused"
+msgstr "Mục tiêu đã tạm dừng"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google không cấp quyền truy cập lâu dài. Hãy gỡ Paradev khỏi phần truy cập của bên thứ ba trong tài khoản Google của bạn rồi thử lại."
 
@@ -10759,6 +10860,9 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Giao diện máy chủ"
 
 msgid "Host ID"
 msgstr "ID host"
@@ -11191,9 +11295,6 @@ msgstr "Chỉ trong vài tháng, <0>hàng chục nghìn kỹ sư</0> dùng Parad
 msgid "In local workspaces, your code and agent sessions stay on your machine. Cloud workspaces run in a sandbox."
 msgstr "Trong workspace cục bộ, mã và phiên agent của bạn ở lại trên máy của bạn. Không gian làm việc đám mây chạy trong sandbox."
 
-msgid "In manual mode, Paradev doesn't sign this agent in. Have your script sign it in again and continue, or turn off manual mode in agent settings."
-msgstr "Ở chế độ thủ công, Paradev không đăng nhập cho agent này. Hãy để script của bạn đăng nhập lại rồi tiếp tục, hoặc tắt chế độ thủ công trong cài đặt agent."
-
 msgid "In person in San Francisco, five days a week. You work directly with the founders."
 msgstr "Làm việc trực tiếp tại văn phòng San Francisco, năm ngày mỗi tuần. Bạn làm việc trực tiếp với các nhà sáng lập."
 
@@ -11289,6 +11390,9 @@ msgstr "Thông tin"
 msgid "Initial prompt"
 msgstr "Lời nhắc ban đầu"
 
+msgid "Initials"
+msgstr "Chữ cái đầu"
+
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Dự phòng bằng chữ cái đầu qua getInitials, cỡ xs → xl"
 
@@ -11314,6 +11418,9 @@ msgstr "Input Group"
 msgid "Input OTP"
 msgstr "Input OTP"
 
+msgid "Input requested"
+msgstr "Đã yêu cầu phản hồi"
+
 msgid "input, cache and output tokens"
 msgstr "token đầu vào, cache và đầu ra"
 
@@ -11336,9 +11443,6 @@ msgstr "Đang kiểm tra {0}"
 msgid "Install"
 msgstr "Cài đặt"
 
-msgid "Install {displayName}"
-msgstr "Cài đặt {displayName}"
-
 msgid "Install {pluginLabel}?"
 msgstr "Cài đặt {pluginLabel}?"
 
@@ -11350,9 +11454,6 @@ msgstr "Cài đặt & khởi động lại"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Cài plugin trong ứng dụng Paradev và mọi agent đều dùng được."
-
-msgid "Install and connect"
-msgstr "Cài đặt và kết nối"
 
 msgid "Install Command Line Tools"
 msgstr "Cài đặt Command Line Tools"
@@ -11371,6 +11472,9 @@ msgstr "Cài GitHub App"
 
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
+
+msgid "Install it to continue"
+msgstr "Cài đặt để tiếp tục"
 
 msgid "Install it yourself"
 msgstr "Tự cài đặt"
@@ -11445,9 +11549,6 @@ msgstr "Cài đặt qua"
 
 msgid "Installing"
 msgstr "Đang cài đặt"
-
-msgid "Installing {displayName}"
-msgstr "Đang cài đặt {displayName}"
 
 msgid "Installing..."
 msgstr "Đang cài đặt..."
@@ -11860,6 +11961,9 @@ msgstr "Tiếp tục chờ"
 msgid "Keep working"
 msgstr "Tiếp tục làm"
 
+msgid "Keep working until a goal is met"
+msgstr "Tiếp tục làm việc cho đến khi đạt mục tiêu"
+
 msgid "Kept the new file because it changed after it was created"
 msgstr "Đã giữ tệp mới, nó đã thay đổi sau khi được tạo"
 
@@ -11915,6 +12019,9 @@ msgstr "Ngôn ngữ"
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Đã lưu ngôn ngữ trên thiết bị này, nhưng không đồng bộ được lên tài khoản của bạn."
 
+msgid "Laptop"
+msgstr "Máy tính xách tay"
+
 msgid "Laptop closed"
 msgstr "Laptop đã gập"
 
@@ -11927,6 +12034,9 @@ msgstr "Lớn"
 
 msgid "Largest machine"
 msgstr "Máy lớn nhất"
+
+msgid "Last 24 hours"
+msgstr "24 giờ qua"
 
 msgid "Last 3 months"
 msgstr "3 tháng qua"
@@ -11967,6 +12077,9 @@ msgstr "Ngày cuối mỗi tháng"
 
 msgid "Last day of each month at {time}"
 msgstr "Ngày cuối mỗi tháng lúc {time}"
+
+msgid "Last hour"
+msgstr "1 giờ qua"
 
 msgid "Last run"
 msgstr "Chạy lần cuối"
@@ -12870,6 +12983,9 @@ msgstr "Tài khoản agent được quản lý trong Orca. Hãy đăng nhập l�
 msgid "Manual"
 msgstr "Thủ công"
 
+msgid "Manual mode is on. Sign it in with your script, then continue."
+msgstr "Chế độ thủ công đang bật. Hãy đăng nhập cho agent bằng script của bạn, rồi tiếp tục."
+
 msgid "Manual order"
 msgstr "Thứ tự thủ công"
 
@@ -13233,6 +13349,9 @@ msgstr "mô hình"
 msgid "Model"
 msgstr "Mô hình"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Các lệnh gọi mô hình đi qua bộ định tuyến của Paradev."
+
 msgid "Model context usage"
 msgstr "Mức dùng ngữ cảnh của mô hình"
 
@@ -13253,6 +13372,9 @@ msgstr "Mô hình đã dùng"
 
 msgid "Moderate reasoning effort"
 msgstr "Mức suy luận vừa phải"
+
+msgid "Monitor"
+msgstr "Màn hình"
 
 msgid "Monitor agents from your phone."
 msgstr "Theo dõi agent ngay trên điện thoại."
@@ -13921,9 +14043,6 @@ msgstr "Không có tự động hóa nào đã lưu trữ"
 msgid "No archived pages"
 msgstr "Không có trang nào đã lưu trữ"
 
-msgid "No archived workspaces"
-msgstr "Không có workspace nào đã lưu trữ"
-
 msgid "No assignee"
 msgstr "Không có người phụ trách"
 
@@ -13984,9 +14103,6 @@ msgstr "Không có môi trường đám mây nào mở {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Không có workspace đám mây"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Không có workspace cloud nào khớp với các bộ lọc này"
 
 msgid "No cloud workspaces yet"
 msgstr "Chưa có workspace cloud nào"
@@ -14359,9 +14475,6 @@ msgstr "Không có dự án nào khớp với \"{trimmedFilterQuery}\""
 msgid "No projects match."
 msgstr "Không có dự án nào khớp."
 
-msgid "No projects on this host yet"
-msgstr "Chưa có dự án nào trên host này"
-
 msgid "No projects to link."
 msgstr "Không có dự án nào để liên kết."
 
@@ -14560,9 +14673,6 @@ msgstr "Chưa có workspace nào"
 msgid "No workspaces."
 msgstr "Không có workspace."
 
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Không. {companyName} không bao giờ làm proxy cho các lệnh gọi mô hình. Agent dùng gói đăng ký và khóa của chính bạn."
-
 msgid "No. Runs on machines you own"
 msgstr "Không. Chạy trên máy của chính bạn"
 
@@ -14658,6 +14768,9 @@ msgstr "Chưa cài đặt · cần cho kho mã riêng tư và pull request"
 
 msgid "Not installed · runs your chats and tasks"
 msgstr "Chưa cài đặt · chạy các chat và tác vụ của bạn"
+
+msgid "Not installed on this computer"
+msgstr "Chưa được cài đặt trên máy tính này"
 
 msgid "Not installed. Add it in Plugins first."
 msgstr "Chưa cài đặt. Hãy thêm nó trong Plugin trước."
@@ -14873,6 +14986,9 @@ msgstr "ngoại tuyến, thấy lần cuối {0}"
 msgid "OK"
 msgstr "OK"
 
+msgid "Older than 30 days"
+msgstr "Hơn 30 ngày trước"
+
 msgid "On"
 msgstr "Bật"
 
@@ -14916,8 +15032,8 @@ msgstr "Trên trang này"
 msgid "On window change"
 msgstr "Khi thay đổi cửa sổ"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Trên máy của bạn. Repo, worktree, output terminal và phiên agent mặc định vẫn ở cục bộ; đồng bộ cloud chỉ gồm metadata tài khoản và tổ chức. Paradev không proxy bất kỳ lệnh gọi API nào."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Trên máy của bạn. Kho mã nguồn, worktree, đầu ra terminal và phiên của tác nhân mặc định được giữ cục bộ; đồng bộ đám mây chỉ bao gồm siêu dữ liệu tài khoản và tổ chức. Lệnh gọi mô hình đi đến nhà cung cấp AI của bạn, và đi qua bộ định tuyến của Paradev nếu bạn dùng tài khoản tác nhân “Được quản lý”."
 
 msgid "On-screen Keyboard"
 msgstr "Bàn phím ảo"
@@ -14996,6 +15112,9 @@ msgstr "Chỉ quản trị viên của {organizationName} mới có thể mời 
 
 msgid "Only a Dev's owner can read what it remembers."
 msgstr "Chỉ chủ sở hữu của Dev mới đọc được những gì nó ghi nhớ."
+
+msgid "Only a live chat using the selected model can continue"
+msgstr "Chỉ có thể tiếp tục cuộc trò chuyện đang hoạt động dùng mô hình đã chọn"
 
 msgid "Only an organization owner can change the plan."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
@@ -15087,6 +15206,9 @@ msgstr "Chỉ tác giả mới sửa được bình luận"
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Chỉ {MAX_ATTACHMENTS} tệp đầu tiên được gửi"
 
+msgid "Only the host owner can change its appearance"
+msgstr "Chỉ chủ sở hữu host mới có thể thay đổi giao diện của host"
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Chỉ chủ sở hữu host mới có thể cho phép workspace cloud truy cập"
 
@@ -15101,9 +15223,6 @@ msgstr "Chỉ chủ sở hữu mới có thể thay đổi người được chi
 
 msgid "Only the owner can run this automation"
 msgstr "Chỉ chủ sở hữu mới chạy được tự động hóa này"
-
-msgid "Only the owner can view prompt history"
-msgstr "Chỉ chủ sở hữu mới xem được lịch sử prompt"
 
 msgid "Only the owner or an organization owner can archive this automation"
 msgstr "Chỉ chủ sở hữu hoặc chủ sở hữu tổ chức mới có thể lưu trữ tự động hóa này"
@@ -15210,9 +15329,6 @@ msgstr "Hãy mở một pull request để xem trạng thái review, check và b
 
 msgid "Open actions menu"
 msgstr "Mở menu hành động"
-
-msgid "Open again"
-msgstr "Mở lại"
 
 msgid "Open agents in chat"
 msgstr "Mở agent trong chat"
@@ -15676,6 +15792,9 @@ msgstr "Đang mở terminal"
 msgid "Opens your browser. Uses your Claude plan."
 msgstr "Mở trình duyệt. Dùng gói Claude của bạn."
 
+msgid "Operating Partner at Pioneer Fund"
+msgstr "Đối tác vận hành tại Pioneer Fund"
+
 msgid "Operator"
 msgstr "Người vận hành"
 
@@ -16037,7 +16156,7 @@ msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
-msgstr "Với Paradev Cloud, các tác nhân lập trình vẫn làm việc sau khi bạn gập laptop."
+msgstr "Với Paradev Cloud, các agent lập trình vẫn làm việc sau khi bạn gập laptop."
 
 msgid "Paradev cloud workspaces"
 msgstr "Không gian làm việc đám mây của Paradev"
@@ -16101,6 +16220,9 @@ msgstr "Hook của Paradev"
 
 msgid "Paradev in-app browser"
 msgstr "Trình duyệt trong ứng dụng Paradev"
+
+msgid "Paradev investor"
+msgstr "Nhà đầu tư của Paradev"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev là ứng dụng máy tính. Nhập email và chúng tôi sẽ gửi liên kết tải để bạn mở trên máy Mac."
@@ -16185,6 +16307,9 @@ msgstr "Ghi chú phát hành Paradev theo từng tuần: tính năng mới, bả
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev dành riêng tên này nên các workspace không nhận được nó. Hãy xóa và thêm giá trị với tên khác."
+
+msgid "Paradev reviews"
+msgstr "Đánh giá về Paradev"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev chạy cục bộ trên máy của lập trình viên. Chúng tôi không lưu code hay hội thoại AI của bạn, và Paradev đã hoàn tất kiểm toán SOC 2 Type II với một đơn vị kiểm toán độc lập. Hãy yêu cầu báo cáo và xem tài liệu bảo mật tại {trustHost}."
@@ -16651,6 +16776,9 @@ msgstr "Plugin {plugin} chưa được cài"
 msgid "Plugin marketplace"
 msgstr "Marketplace plugin"
 
+msgid "Plugin settings"
+msgstr "Cài đặt plugin"
+
 msgid "Plugins"
 msgstr "Plugin"
 
@@ -16752,6 +16880,9 @@ msgstr "Bình luận review PR"
 
 msgid "PR review submitted…"
 msgstr "Đã gửi review PR…"
+
+msgid "PR updates paused"
+msgstr "Đã tạm dừng cập nhật PR"
 
 msgid "PR URL"
 msgstr "URL của PR"
@@ -16902,6 +17033,9 @@ msgstr "Khóa chính"
 
 msgid "Primitives"
 msgstr "Thành phần cơ bản"
+
+msgid "Principal Engineer at Cloudflare"
+msgstr "Kỹ sư trưởng tại Cloudflare"
 
 msgid "Print"
 msgstr "In"
@@ -17596,6 +17730,9 @@ msgstr "Đang đọc hoạt động của workspace"
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
 
+msgid "Ready"
+msgstr "Sẵn sàng"
+
 msgid "Ready for review"
 msgstr "Sẵn sàng review"
 
@@ -17690,23 +17827,23 @@ msgstr "Kích thước khuyến nghị 256×256."
 msgid "Reconnect"
 msgstr "Kết nối lại"
 
-msgid "Reconnect {account}"
-msgstr "Kết nối lại {account}"
-
-msgid "Reconnect {displayName}"
-msgstr "Kết nối lại {displayName}"
-
 msgid "Reconnect {name}"
 msgstr "Kết nối lại {name}"
 
 msgid "Reconnect Google"
 msgstr "Kết nối lại Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Kết nối lại trong ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Kết nối lại Linear"
 
 msgid "Reconnect required"
 msgstr "Cần kết nối lại"
+
+msgid "Reconnected"
+msgstr "Đã kết nối lại"
 
 msgid "Reconnecting"
 msgstr "Đang kết nối lại"
@@ -17956,9 +18093,6 @@ msgstr "Gỡ biểu tượng"
 
 msgid "Remove image"
 msgstr "Xóa hình ảnh"
-
-msgid "Remove it any time in Plugins."
-msgstr "Bạn có thể gỡ bất cứ lúc nào trong Plugin."
 
 msgid "Remove link"
 msgstr "Xóa liên kết"
@@ -18516,9 +18650,6 @@ msgstr "Khôi phục cuộc trò chuyện về thời điểm này"
 msgid "Restore this automation to run it"
 msgstr "Khôi phục tự động hóa này để chạy nó"
 
-msgid "Restore this automation to view prompt history"
-msgstr "Khôi phục tự động hóa này để xem lịch sử prompt"
-
 msgid "Restore this version?"
 msgstr "Khôi phục phiên bản này?"
 
@@ -18620,6 +18751,12 @@ msgstr "Tiếp tục khi đặt lại"
 msgid "Resume automation"
 msgstr "Tiếp tục tự động hóa"
 
+msgid "Resumed"
+msgstr "Đã tiếp tục"
+
+msgid "Resumed after update"
+msgstr "Đã tiếp tục sau khi cập nhật"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Đã tiếp tục tự động hóa"
@@ -18646,6 +18783,9 @@ msgstr "Đang tiếp tục phiên chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Tiếp tục sau {resumeSeconds} giây"
 
+msgid "Retention expired"
+msgstr "Đã hết thời hạn lưu giữ"
+
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -18660,6 +18800,9 @@ msgstr "Thử lại sau vài giây; nếu vẫn lỗi, khởi động lại Para
 
 msgid "Retry in a few seconds."
 msgstr "Thử lại sau vài giây."
+
+msgid "Retry recovery"
+msgstr "Thử khôi phục lại"
 
 msgid "Retrying at {until}"
 msgstr "Thử lại lúc {until}"
@@ -18772,6 +18915,10 @@ msgstr "Người review"
 
 msgid "Reviews"
 msgstr "Review"
+
+msgctxt "customer reviews of Paradev"
+msgid "Reviews"
+msgstr "Đánh giá"
 
 msgid "Reviews: {label}"
 msgstr "Review: {label}"
@@ -18935,6 +19082,9 @@ msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừ
 msgid "Run on any machine"
 msgstr "Chạy trên mọi máy"
 
+msgid "Run once"
+msgstr "Chạy một lần"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Chạy song song các coding agent với Paradev"
 
@@ -19013,6 +19163,9 @@ msgstr "Đang chạy tự động hóa"
 msgid "Running bun test…"
 msgstr "Đang chạy bun test…"
 
+msgid "Running coding agents in parallel"
+msgstr "Chạy song song các agent lập trình"
+
 msgid "Running now"
 msgstr "Đang chạy ngay"
 
@@ -19082,6 +19235,9 @@ msgstr "Lưu tất cả"
 msgid "Save and continue"
 msgstr "Lưu và tiếp tục"
 
+msgid "Save and run"
+msgstr "Lưu và chạy"
+
 msgid "Save and send"
 msgstr "Lưu và gửi"
 
@@ -19129,6 +19285,9 @@ msgstr "Lưu chế độ xem"
 
 msgid "Save without setup"
 msgstr "Lưu mà không thiết lập"
+
+msgid "Save your changes before running this automation?"
+msgstr "Lưu thay đổi trước khi chạy quy trình tự động hóa này?"
 
 msgid "Saved"
 msgstr "Đã lưu"
@@ -19853,6 +20012,9 @@ msgstr "Đưa bạn trở lại <0>{0}</0>"
 msgid "Sends you back to <0>an app on this computer</0>"
 msgstr "Đưa bạn trở lại <0>một ứng dụng trên máy tính này</0>"
 
+msgid "Senior Product Designer & Design Engineer"
+msgstr "Nhà thiết kế sản phẩm cấp cao kiêm kỹ sư thiết kế"
+
 msgid "Sensitive"
 msgstr "Nhạy cảm"
 
@@ -19895,6 +20057,9 @@ msgstr "Các trigger Sentry sẽ ngừng chạy cho đến khi bạn kết nối
 
 msgid "Separator"
 msgstr "Separator"
+
+msgid "Server"
+msgstr "Máy chủ"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Tình trạng dịch vụ được công bố tại <0>{statusHost}</0>, còn tài liệu bảo mật và tuân thủ tại <1>{trustHost}</1>."
@@ -20469,6 +20634,9 @@ msgstr "Đăng nhập GitHub CLI"
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 
+msgid "Sign in to the agent in a terminal."
+msgstr "Hãy đăng nhập vào agent trong terminal."
+
 msgid "Sign in to view this page"
 msgstr "Đăng nhập để xem trang này"
 
@@ -20540,6 +20708,9 @@ msgstr "Đăng nhập chưa hoàn tất."
 msgid "Sign-in expired"
 msgstr "Đăng nhập đã hết hạn"
 
+msgid "Sign-in expired for {account}"
+msgstr "Phiên đăng nhập của {account} đã hết hạn"
+
 msgid "Sign-in expired. Run"
 msgstr "Đăng nhập đã hết hạn. Hãy chạy"
 
@@ -20549,8 +20720,8 @@ msgstr "Đăng nhập thất bại"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Đăng nhập thất bại ({reason}). Vui lòng thử lại."
 
-msgid "Sign-in rejected"
-msgstr "Đăng nhập bị từ chối"
+msgid "Sign-in rejected for {account}"
+msgstr "Đăng nhập của {account} bị từ chối"
 
 msgid "Sign-up completion"
 msgstr "Tỷ lệ hoàn tất đăng ký"
@@ -20738,9 +20909,6 @@ msgstr "Nhỏ"
 msgctxt "machine size"
 msgid "Small"
 msgstr "Nhỏ"
-
-msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
-msgstr "Nhỏ, Vừa hoặc Lớn, tối đa 8 vCPU và 16 GB. Mức sử dụng tăng theo bộ nhớ."
 
 #. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
 msgid "Smash your backlog."
@@ -21286,6 +21454,12 @@ msgstr "Vẫn hỏi ở chế độ Toàn quyền truy cập"
 msgid "Still can't reach the host."
 msgstr "Vẫn không thể kết nối tới host."
 
+msgid "Still missing {permissions}. It was not granted, or your role in {service} does not allow it."
+msgstr "Vẫn thiếu {permissions}. Quyền này chưa được cấp, hoặc vai trò của bạn trong {service} không cho phép."
+
+msgid "Still missing a permission. It was not granted, or your role in {service} does not allow it."
+msgstr "Vẫn thiếu một quyền. Quyền này chưa được cấp, hoặc vai trò của bạn trong {service} không cho phép."
+
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Vẫn đang thử. Nếu tiếp tục lỗi, hãy lưu trữ nó và tạo cái mới."
 
@@ -21616,6 +21790,9 @@ msgstr "Chuyển workspace"
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Chuyển sang {nextPlanName} vào {0}"
+
+msgid "Switching to Paradev from another tool"
+msgstr "Chuyển sang Paradev từ công cụ khác"
 
 msgid "Switching…"
 msgstr "Đang chuyển đổi…"
@@ -22026,23 +22203,11 @@ msgstr "Canh bạc 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Tài khoản mà mỗi agent dùng khi chạy trên đám mây."
 
-msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
-msgstr "Tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu nên yêu cầu này đã dừng. Hãy chờ giới hạn được đặt lại, nhờ nhà cung cấp hoặc quản trị viên tăng giới hạn, hoặc chuyển sang tài khoản khác."
-
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"
 
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
-
-msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt và kết nối tài khoản {account} của bạn."
-
-msgid "The agent can do this with {displayName}. Install it to continue."
-msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt để tiếp tục."
-
-msgid "The agent can use {displayName} now."
-msgstr "Agent giờ có thể dùng {displayName}."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
@@ -22059,17 +22224,8 @@ msgstr "Agent đã đăng xuất"
 msgid "The agent lost this conversation"
 msgstr "Agent đã mất cuộc trò chuyện này"
 
-msgid "The agent needs your {account} account for this request."
-msgstr "Agent cần tài khoản {account} của bạn cho yêu cầu này."
-
-msgid "The agent needs your {account} account to use {displayName} for this request."
-msgstr "Agent cần tài khoản {account} của bạn để dùng {displayName} cho yêu cầu này."
-
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent làm chủ một tác vụ từ ticket đến diff. Con người review kết quả, không phải từng thao tác gõ. Sự chú ý dịch từ viết code sang đặc tả công việc và đánh giá nó. Một kỹ sư chạy nhiều agent cùng lúc trong các workspace tách biệt."
-
-msgid "The agent picked up where it stopped."
-msgstr "Agent đã tiếp tục từ chỗ đã dừng."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent tiếp tục từ chỗ lần chạy trước dừng lại"
@@ -22094,6 +22250,9 @@ msgstr "Ứng dụng đang ở {appVersion} nhưng kết nối với dịch vụ
 
 msgid "The automation and its run history are removed. This can't be undone."
 msgstr "Tự động hóa và lịch sử chạy của nó sẽ bị xóa. Không thể hoàn tác thao tác này."
+
+msgid "The automation changed elsewhere. Review your selection before saving again."
+msgstr "Tác vụ tự động đã được thay đổi ở nơi khác. Hãy kiểm tra lựa chọn trước khi lưu lại."
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Chủ sở hữu của tự động hóa không còn dùng được workspace cloud trong tổ chức này. Hãy nhờ họ kiểm tra quyền truy cập, hoặc chạy tự động hóa trên một thiết bị."
@@ -22312,6 +22471,9 @@ msgstr "Các cập nhật, cải tiến và tính năng mới nhất trong Parad
 msgid "The Launch watch automation with a Sentry trigger and a daily schedule, its two runs, and the draft pull request the agent opened."
 msgstr "Automation Launch watch với trigger Sentry và lịch hằng ngày, hai lượt chạy của nó và pull request nháp mà agent đã mở."
 
+msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
+msgstr "Bảng xếp hạng đã giới hạn một số ước tính chi phí hằng ngày ở mức {limit} cho từng tổ hợp tác nhân, mô hình và máy. Tất cả token đều được tính."
+
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Liên kết có thể sai, hoặc thứ từng ở đây đã chuyển đi."
 
@@ -22439,6 +22601,9 @@ msgstr "Nhóm dung lượng được đặt lại mỗi tháng."
 msgid "The primary repository must be one of the environment's repositories"
 msgstr "Kho lưu trữ chính phải là một trong các kho lưu trữ của môi trường"
 
+msgid "The product and the team"
+msgstr "Sản phẩm và đội ngũ"
+
 msgid "The project's checkout as it is: files and branch are shared"
 msgstr "Checkout của dự án như hiện có: tệp và nhánh được dùng chung"
 
@@ -22522,6 +22687,9 @@ msgstr "Không thể tạo mẫu cho không gian làm việc mới; bản build 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tiêu đề hiển thị ở mọi nơi trang này được liệt kê và trong bản xem trước liên kết."
 
+msgid "The tool reported an unlinked account."
+msgstr "Công cụ báo có tài khoản chưa liên kết."
+
 msgid "The turn failed"
 msgstr "Lượt thất bại"
 
@@ -22544,6 +22712,12 @@ msgstr "Không thể tạo workspace."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent trên ứng dụng máy tính."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent trên ứng dụng máy tính. Sau đó tiếp tục tại đây."
 
 msgid "The workspace did not become ready."
 msgstr "Workspace không sẵn sàng."
@@ -22692,6 +22866,9 @@ msgstr "Không thể hoàn tác."
 msgid "This channel is archived"
 msgstr "Kênh này đã được lưu trữ"
 
+msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
+msgstr "Cuộc trò chuyện này và các tác nhân {providerLabel} mới sẽ thử {accountLabel} trước. Các tài khoản khác có thể được sử dụng và tính phí."
+
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Không thể chuyển cuộc trò chuyện này đến đây. Nó vẫn ở workspace ban đầu."
 
@@ -22706,9 +22883,6 @@ msgstr "Cuộc trò chuyện này dài nên chỉ hiển thị phần mới nh�
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Cuộc trò chuyện này có thể đã bị xóa hoặc bạn không có quyền truy cập."
-
-msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
-msgstr "Chat này cần {name}. Paradev có thể cài đặt giúp bạn. Mất khoảng một phút và không có gì khác thay đổi trên máy Mac của bạn."
 
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Cuộc trò chuyện này đã dừng vì nó được tiếp tục trong một terminal."
@@ -22770,6 +22944,9 @@ msgstr "Thư mục này không tồn tại. Script terminal sẽ quay về thư 
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Email này đã được đăng ký bằng phương thức đăng nhập khác và nhà cung cấp chưa xác nhận email đã được xác minh. Hãy đăng nhập bằng phương thức bạn đã dùng trước đây."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Môi trường này chặn plugin này. Hãy kiểm tra cài đặt môi trường."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23311,6 +23488,9 @@ msgstr "Ngày mai"
 msgid "Too large to expand"
 msgstr "Quá lớn để mở rộng"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Có quá nhiều workspace đám mây đang khởi động cùng lúc. Hãy thử lại sau vài giây."
+
 msgid "Too many dictations. Try again later."
 msgstr "Quá nhiều lượt đọc chính tả. Hãy thử lại sau."
 
@@ -23491,9 +23671,6 @@ msgstr "Hãy thử từ khóa khác hoặc nơi khác."
 msgid "Try again"
 msgstr "Thử lại"
 
-msgid "Try again to start this chat."
-msgstr "Thử lại để bắt đầu chat này."
-
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Thử lại, hoặc đóng cửa sổ này và nhấn Tiếp tục trong cuộc trò chuyện."
 
@@ -23514,6 +23691,9 @@ msgstr "Dùng thử"
 
 msgid "Try saying"
 msgstr "Thử nói"
+
+msgid "TS Lead at Webflow"
+msgstr "Trưởng nhóm TS tại Webflow"
 
 msgid "Tufte"
 msgstr "Tufte"
@@ -23536,9 +23716,6 @@ msgstr "Bật"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
 
-msgid "Turn on {displayName}"
-msgstr "Bật {displayName}"
-
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
 
@@ -23548,14 +23725,14 @@ msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace
 msgid "turn the onboarding findings into a page"
 msgstr "biến kết quả nghiên cứu onboarding thành một trang"
 
+msgid "Turned off"
+msgstr "Đã tắt"
+
 msgid "Turned off because its files changed"
 msgstr "Đã tắt vì các tệp của tiện ích đã thay đổi"
 
 msgid "Turning on"
 msgstr "Đang bật"
-
-msgid "Turning on {displayName}"
-msgstr "Đang bật {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -23888,6 +24065,9 @@ msgstr "Tối đa {MAX_SAVED_VIEWS} chế độ xem đã lưu"
 msgid "Up to 25. A run starts when any one of them fires."
 msgstr "Tối đa 25. Một lượt chạy bắt đầu khi bất kỳ trigger nào kích hoạt."
 
+msgid "Up to 32 vCPU and 64 GB, depending on your plan. Usage scales with memory."
+msgstr "Tối đa 32 vCPU và 64 GB, tùy theo gói của bạn. Mức sử dụng tăng theo bộ nhớ."
+
 msgid "Up to date"
 msgstr "Mới nhất"
 
@@ -24129,6 +24309,9 @@ msgstr "Cách dùng: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Dùng {email} trong ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."
 
@@ -24183,8 +24366,8 @@ msgstr "Dùng Paradev trên điện thoại"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Dùng Paradev trên điện thoại với Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Dùng gói agent và khóa API bạn đã có. Lệnh gọi mô hình đi thẳng tới nhà cung cấp của bạn."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Dùng gói agent và khóa API bạn đã có. Nhà cung cấp tính phí trực tiếp cho bạn."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Dùng agent tốt nhất. Không bao giờ bị khóa chặt."
@@ -24268,6 +24451,12 @@ msgstr "Dùng gói ChatGPT của bạn. Bạn chỉ cần phê duyệt một mã
 msgid "Uses your plan's limits."
 msgstr "Sử dụng giới hạn của gói của bạn."
 
+msgid "Using Paradev every day"
+msgstr "Dùng Paradev mỗi ngày"
+
+msgid "Using the mobile app"
+msgstr "Dùng ứng dụng di động"
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId không khớp với dự án của workspace"
 
@@ -24316,6 +24505,12 @@ msgstr "Đã có phiên bản {version}"
 
 msgid "Version {version} is the latest version."
 msgstr "Phiên bản {version} là phiên bản mới nhất."
+
+msgid "Version {version} is too old. Chat needs {minVersion} or newer."
+msgstr "Phiên bản {version} quá cũ. Chat cần phiên bản {minVersion} trở lên."
+
+msgid "Version {version} is too old. Update it to {minVersion} or newer, then try again."
+msgstr "Phiên bản {version} quá cũ. Hãy cập nhật lên {minVersion} trở lên, rồi thử lại."
 
 msgid "Version Control"
 msgstr "Quản lý phiên bản"
@@ -24392,6 +24587,9 @@ msgstr "Xem trên GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "XEM TRÊN GITHUB"
 
+msgid "View on X"
+msgstr "Xem trên X"
+
 msgid "View open roles"
 msgstr "Xem vị trí đang tuyển"
 
@@ -24456,6 +24654,9 @@ msgstr "Âm lượng"
 msgid "VS Code"
 msgstr "VS Code"
 
+msgid "Wait for the limit to reset, or switch account"
+msgstr "Hãy chờ giới hạn được đặt lại, hoặc chuyển tài khoản"
+
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
 
@@ -24480,11 +24681,11 @@ msgstr "Chờ CPU {0}% trong phút vừa qua"
 msgid "waiting for {0} and {1}…"
 msgstr "đang chờ {0} và {1}…"
 
-msgid "Waiting for {account}"
-msgstr "Đang chờ {account}"
-
 msgid "Waiting for {name}…"
 msgstr "Đang chờ {name}…"
+
+msgid "Waiting for {service} sign-in…"
+msgstr "Đang chờ đăng nhập {service}…"
 
 msgid "Waiting for a free slot…"
 msgstr "Đang chờ chỗ trống…"
@@ -24557,6 +24758,9 @@ msgstr "Xem một buổi duyệt thiết kế đi từ bình luận đến phiê
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Xem video Tự động hóa Paradev trên YouTube"
 
+msgid "Watch video"
+msgstr "Xem video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Định hướng và mở rộng nội dung"
 
@@ -24566,14 +24770,17 @@ msgstr "Chúng tôi xây dựng công khai, để bạn thấy cách chúng tôi
 msgid "We check it with the provider before we save it."
 msgstr "Chúng tôi kiểm tra với nhà cung cấp trước khi lưu."
 
+msgid "We chose these quotes. Posts from X link to the original, and “…” marks text we left out. Investors in Paradev are labeled."
+msgstr "Chúng tôi đã chọn các trích dẫn này. Bài đăng trên X có liên kết đến bản gốc, và “…” đánh dấu phần chúng tôi đã lược bỏ. Nhà đầu tư của Paradev được ghi rõ."
+
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Không thể xác nhận gói đăng ký AWS Marketplace của bạn"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Chúng tôi không thể kết nối tới {appName} để xem máy có trực tuyến không. Hãy kiểm tra kết nối và thử lại."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Không thể kết nối với thiết bị. Vui lòng thử lại sau giây lát."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Chúng tôi không thể kết nối tới máy chủ này. Hãy kiểm tra kết nối và thử lại."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Chúng tôi không dự báo tự vận hành hoàn toàn vào năm 2026 hay 2027. Những ẩn số thành thật: liệu agent review có trụ được trước độ phức tạp đối kháng hay không, liệu đặc tả có thay được việc đọc code làm chỗ dựa niềm tin ở quy mô lớn hay không, và liệu kinh tế điện toán có giữ cho ca đêm rẻ hơn những con người mà nó hỗ trợ hay không. F5 là một mục trong thang chấm để ta nhận ra khi nó xảy ra, không phải một lời hứa."
@@ -24586,6 +24793,9 @@ msgstr "Chúng tôi đã gọi vốn hạt giống {amount} để giúp bạn v�
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Chúng tôi đã gửi liên kết tải tới {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Chúng tôi đã trò chuyện với các nhóm tại Adam, Browser Use, Courier, Trainloop và Wordware khi Paradev còn có tên là Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Chúng tôi sẽ liên hệ sớm."
@@ -24708,6 +24918,9 @@ msgstr "Các nhà phát triển nói gì về Paradev"
 msgid "What comes with you"
 msgstr "Những gì mang theo được"
 
+msgid "What developers say about Paradev (formerly Superset): switching from other tools, daily use, running coding agents in parallel, and the mobile app."
+msgstr "Lập trình viên nói gì về Paradev (trước đây là Superset): chuyển từ công cụ khác, sử dụng hằng ngày, chạy song song các agent lập trình và ứng dụng di động."
+
 msgid "What did you see on the page?"
 msgstr "Bạn đã thấy gì trên trang này?"
 
@@ -24752,6 +24965,12 @@ msgstr "Nó làm gì và bạn muốn nó làm việc ra sao"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Nó dùng để làm gì và cách làm việc. Nó tuân theo điều này trong mọi cuộc trò chuyện."
+
+msgid "What our customers say"
+msgstr "Khách hàng nói gì về chúng tôi"
+
+msgid "What people say about Paradev, which was called Superset until October 2026."
+msgstr "Mọi người nói gì về Paradev, sản phẩm có tên Superset cho đến tháng 10 năm 2026."
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev chạy trên những nền tảng nào?"
@@ -25071,6 +25290,9 @@ msgstr "Workspace bạn lưu trữ sẽ ở đây cho đến khi bị xóa."
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace bạn có thể mở sẽ xuất hiện ở đây."
 
+msgid "Workspaces you create will appear here"
+msgstr "Các workspace bạn tạo sẽ xuất hiện tại đây"
+
 msgid "worktree"
 msgstr "worktree"
 
@@ -25169,6 +25391,9 @@ msgstr "xs · sm · default · lg · icon-xs → icon-lg"
 
 msgid "Y Combinator batch"
 msgstr "Khóa Y Combinator"
+
+msgid "YC F25"
+msgstr "YC F25"
 
 msgid "Yearly"
 msgstr "Hằng năm"
@@ -25297,6 +25522,9 @@ msgstr "Bạn chỉ có thể chia sẻ với người và nhóm trong tổ ch�
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Bạn có thể khôi phục trong Cài đặt → Dự án trong 30 ngày. Thư mục repository không bao giờ bị xóa."
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Bạn có thể tiếp tục khi các tác vụ nền hoàn tất và hàng đợi tin nhắn trống."
+
 msgid "You can see how we work before you talk to us."
 msgstr "Bạn có thể xem cách chúng tôi làm việc trước khi trò chuyện với chúng tôi."
 
@@ -25311,6 +25539,9 @@ msgstr "Bạn có thể xem trang này nhưng không thể bình luận"
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Bạn chưa thể thêm dự án cho đến khi cài đặt Git. Các màn hình tiếp theo sẽ đề xuất lại."
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Bạn không thể đăng nhập vào Paradev bằng tài khoản này. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ với bộ phận hỗ trợ."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Bạn không thể rời tổ chức khi là chủ sở hữu duy nhất"
@@ -25422,11 +25653,11 @@ msgstr "Bạn được mời tham gia {organization}"
 msgid "you@example.com"
 msgstr "you@example.com"
 
-msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
-msgstr "Kết nối {account} của bạn đã hết hạn. Hãy kết nối lại để agent có thể tiếp tục."
-
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"
+
+msgid "Your account has been suspended"
+msgstr "Tài khoản của bạn đã bị tạm ngưng"
 
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Tài khoản của bạn đã bị vô hiệu hóa và sẽ sớm bị xóa vĩnh viễn. Kích hoạt lại để khôi phục đúng như lúc bạn rời đi."
@@ -25442,6 +25673,9 @@ msgstr "Tài khoản của bạn nằm trong Cài đặt → Agent"
 
 msgid "Your accounts it can use:"
 msgstr "Các tài khoản của bạn mà Dev có thể dùng:"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Quản trị viên đã tắt ứng dụng này. Hãy yêu cầu họ bật lại."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."

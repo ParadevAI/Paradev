@@ -79,3 +79,31 @@ test("a failure stays failed while the next attempt runs, until a success", () =
 		}),
 	).toBe(false);
 });
+
+test("opening a screen rechecks offline hosts and reuses an online answer", async () => {
+	const client = new QueryClient();
+	let online = false;
+	let calls = 0;
+	const options = presenceQueryOptions({
+		relayUrl: "https://relay",
+		routingKeys: ["org:m1"],
+		enabled: true,
+		queryFn: async () => {
+			calls++;
+			return new Map([["m1", { online, lastSeenAt: null }]]);
+		},
+	});
+	const open = async () => {
+		const observer = new QueryObserver(client, options);
+		const unsubscribe = observer.subscribe(() => {});
+		await settle();
+		unsubscribe();
+	};
+	await open();
+	online = true;
+	await open();
+	expect(calls).toBe(2);
+	await open();
+	expect(calls).toBe(2);
+	client.clear();
+});

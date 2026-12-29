@@ -14,7 +14,10 @@ import { z } from "zod";
 
 import { env } from "@/env";
 import { STATE_COOKIES } from "@/lib/integrations/oauthFlow";
-import { resolveCallback } from "@/lib/integrations/resolveCallback";
+import {
+	onConnectionDenied,
+	resolveCallback,
+} from "@/lib/integrations/resolveCallback";
 import { upsertIdentity } from "@/lib/integrations/upsertIdentity";
 import { enqueueWatchSetup } from "../lib/enqueueWatchSetup";
 
@@ -91,6 +94,7 @@ export async function GET(request: Request) {
 
 	const connector = requireConnector("google");
 	const result = await upsertConnection({
+		authorizedAt: callback.authorizedAt,
 		connector,
 		slug: "google",
 		authMethod: connectorMethod(connector, "oauth2").type,
@@ -113,7 +117,9 @@ export async function GET(request: Request) {
 		state: { provider: "google" },
 		// Reconnecting the same account keeps its sync tokens and channels.
 		stateOnUpdate: sql`${connections.state}`,
-	});
+	}).catch(onConnectionDenied);
+	if (!result) return fail("unauthorized");
+
 	if (result.conflict) return fail("account_already_linked");
 
 	await dropOtherGoogleAccounts({

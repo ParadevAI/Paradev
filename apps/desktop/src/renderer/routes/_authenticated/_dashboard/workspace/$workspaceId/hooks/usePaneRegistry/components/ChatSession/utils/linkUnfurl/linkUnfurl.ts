@@ -14,7 +14,13 @@ type LinkTarget = { href: string; url: URL | null; isLocalPath: boolean };
 
 type LinkUnfurler = (target: LinkTarget, webUrl: string) => LinkUnfurl | null;
 
+const HUGGING_FACE_HOST = /(^|\.)(huggingface\.co|hf\.co|hf\.space)$/;
+const HUGGING_FACE_SPACE_HOST = /(^|\.)hf\.space$/;
+const HUGGING_FACE_REPO_PAGE =
+	/^\/(?!(avatars|front|api)\/)((datasets|spaces|models)\/)?[^/]+\/[^/]+\/?$/;
+
 const SERVICE_HOSTS: [RegExp, string][] = [
+	[/(^|\.)beeper\.com$/, "beeper"],
 	[/^mail\.google\.com$/, "gmail"],
 	[/^calendar\.google\.com$/, "google-calendar"],
 	[/^(www\.)?linear\.app$/, "linear"],
@@ -52,9 +58,21 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)airtable\.com$/, "airtable"],
 	[/(^|\.)zapier\.com$/, "zapier"],
 	[/(^|\.)clickup\.com$/, "clickup"],
+	[/(^|\.)monday\.com$/, "monday"],
+	[/(^|\.)attio\.com$/, "attio"],
 	[/(^|\.)tavily\.com$/, "tavily"],
 	[/(^|\.)grafana\.(com|net)$/, "grafana"],
 	[/(^|\.)launchdarkly\.com$/, "launchdarkly"],
+	[HUGGING_FACE_HOST, "huggingface"],
+	[/(^|\.)serpapi\.com$/, "serpapi"],
+	[/(^|\.)netlify\.com$/, "netlify"],
+	[/(^|\.)clerk\.com$/, "clerk"],
+	[/(^|\.)miro\.com$/, "miro"],
+	[/(^|\.)webflow\.com$/, "webflow"],
+	[/(^|\.)apollo\.io$/, "apollo"],
+	[/(^|\.)((get)?postman\.com|postman\.co)$/, "postman"],
+	[/(^|\.)railway\.com$/, "railway"],
+	[/(^|\.)amplitude\.com$/, "amplitude"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
@@ -123,6 +141,20 @@ const linearIssue: LinkUnfurler = ({ url }) => {
 	return { icon: { kind: "plugin", name: "linear" }, label: identifier };
 };
 
+const huggingfaceFile: LinkUnfurler = (target, webUrl) => {
+	const { url } = target;
+	if (!url || !HUGGING_FACE_HOST.test(url.hostname)) return null;
+	if (
+		!HUGGING_FACE_SPACE_HOST.test(url.hostname) &&
+		HUGGING_FACE_REPO_PAGE.test(url.pathname)
+	)
+		return null;
+	const unfurl = file(target, webUrl);
+	return unfurl?.label
+		? { icon: { kind: "plugin", name: "huggingface" }, label: unfurl.label }
+		: null;
+};
+
 const service: LinkUnfurler = ({ url }) => {
 	if (!url) return null;
 	const entry = SERVICE_HOSTS.find(([host]) => host.test(url.hostname));
@@ -146,6 +178,7 @@ const UNFURLERS: LinkUnfurler[] = [
 	githubReference,
 	linearIssue,
 	googleDocs,
+	huggingfaceFile,
 	service,
 	file,
 ];

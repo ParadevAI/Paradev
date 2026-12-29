@@ -10,6 +10,7 @@ stub(posthog, {
 	isFeatureEnabled: (flag: string) => Promise.resolve(flag !== THREADS_FLAG),
 });
 const {
+	accountBanEvents,
 	chatsAgents,
 	chatsGroupAgents,
 	chatsGroupMembers,
@@ -50,6 +51,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+	await db.delete(accountBanEvents).where(eq(accountBanEvents.userId, OWNER));
 	await db.delete(organizations).where(eq(organizations.id, ORG));
 	await db.delete(users).where(eq(users.id, OWNER));
 	await db.delete(users).where(eq(users.id, STAYS));
@@ -91,6 +93,16 @@ test("a person's Dev stops running automations once its owner is out of the orga
 	const groupId = await sharedChat();
 	const theirs = await devIn(groupId, { ownerUserId: OWNER });
 	const ofGroup = await devIn(groupId, { groupId });
+	expect(await checkDevRuns(theirs)).toMatchObject({ ok: true });
+
+	const event = { userId: OWNER, actorId: STAYS, reason: "test" };
+	await db.insert(accountBanEvents).values({ ...event, banned: true });
+	expect(await checkDevRuns(theirs)).toMatchObject({
+		ok: false,
+		code: "FORBIDDEN",
+	});
+	expect(await checkDevRuns(ofGroup)).toMatchObject({ ok: true });
+	await db.insert(accountBanEvents).values({ ...event, banned: false });
 	expect(await checkDevRuns(theirs)).toMatchObject({ ok: true });
 
 	await db

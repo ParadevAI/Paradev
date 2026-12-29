@@ -46,8 +46,6 @@ const describeItem = (item: HomeListItem) => {
 			return `ws:${item.workspace.id}${item.offline ? ":offline" : ""}`;
 		case "cloudRow":
 			return `cloud:${item.row.id}`;
-		case "placeEmpty":
-			return `empty:${item.label ?? "loading"}`;
 		default:
 			return item.kind;
 	}
@@ -86,6 +84,9 @@ describe("buildHostSection", () => {
 		);
 		expect(items.map(describeItem)).toEqual(["project:demo", "ws:b"]);
 		expect(items[0]).toMatchObject({ count: 1 });
+		expect(items[1]).toMatchObject({
+			groups: { workspaces: [{ id: "a" }, { id: "b" }] },
+		});
 	});
 
 	test("joins the bars of adjacent coloured groups and frees the ends next to anything else", () => {

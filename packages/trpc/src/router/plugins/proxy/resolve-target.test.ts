@@ -149,6 +149,19 @@ describe("resolveTarget", () => {
 		});
 	});
 
+	test("the API does not proxy Beeper to its own localhost", async () => {
+		install = installed("superset", {
+			name: "beeper",
+			mcpUrl: "http://localhost:23373/v0/mcp",
+		});
+		await expect(
+			resolveTarget({ ...request, plugin: "beeper" }),
+		).rejects.toMatchObject({
+			status: 403,
+			message: expect.stringContaining("runs locally"),
+		});
+	});
+
 	test("asks for auth when the connector has no active connection", async () => {
 		install = installed("superset", { connector: "acme-crm" });
 

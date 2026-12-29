@@ -25,12 +25,7 @@ import {
 import { invitations, organizations, teams, users } from "./auth";
 import { channels } from "./channels";
 import { chatsAgents, chatsGroups } from "./chats";
-import type {
-	CloudWorkspaceFailureReason,
-	EnvironmentBuildTrigger,
-	PageReportReason,
-	StoredCloudWorkspaceStatus,
-} from "./enums";
+import type { PageReportReason } from "./enums";
 import {
 	actorKindValues,
 	agentCredentialKindValues,
@@ -43,6 +38,7 @@ import {
 	cloudWorkspaceActivityEventValues,
 	cloudWorkspaceBootEndReasonValues,
 	cloudWorkspaceBootOriginValues,
+	cloudWorkspaceFailureReasonValues,
 	cloudWorkspaceVisibilityValues,
 	commandStatusValues,
 	desktopNoticeCtaActionValues,
@@ -50,6 +46,7 @@ import {
 	desktopNoticeTriggerValues,
 	environmentBuildKindValues,
 	environmentBuildStatusValues,
+	environmentBuildTriggerValues,
 	environmentScopeValues,
 	environmentSourceKindValues,
 	integrationProviderValues,
@@ -59,6 +56,7 @@ import {
 	pageReportStatusValues,
 	pageShareRoleValues,
 	pageVisibilityValues,
+	storedCloudWorkspaceStatusValues,
 	suggestionEntityValues,
 	suggestionKindValues,
 	suggestionStatusValues,
@@ -92,16 +90,10 @@ export const agentCredentialKind = pgEnum(
 	"agent_credential_kind",
 	agentCredentialKindValues,
 );
-/** Lists values nothing stores any more until the migration that drops them. */
-export const cloudWorkspaceStatus = pgEnum("cloud_workspace_status", [
-	"provisioning",
-	"ready",
-	"failed",
-	"deleted",
-	"awake",
-	"asleep",
-	"archived",
-]);
+export const cloudWorkspaceStatus = pgEnum(
+	"cloud_workspace_status",
+	storedCloudWorkspaceStatusValues,
+);
 export const cloudWorkspaceVisibility = pgEnum(
 	"cloud_workspace_visibility",
 	cloudWorkspaceVisibilityValues,
@@ -114,18 +106,9 @@ export const cloudWorkspaceBootOrigin = pgEnum(
 	"cloud_workspace_boot_origin",
 	cloudWorkspaceBootOriginValues,
 );
-/** Lists values nothing stores any more until the migration that drops them. */
 export const cloudWorkspaceFailureReason = pgEnum(
 	"cloud_workspace_failure_reason",
-	[
-		"usage_limit",
-		"needs_paid_plan",
-		"host_not_ready",
-		"create_failed",
-		"queue_failed",
-		"sandbox_gone",
-		"snapshot_expired",
-	],
+	cloudWorkspaceFailureReasonValues,
 );
 export const cloudUsageFeature = pgEnum(
 	"cloud_usage_feature",
@@ -161,13 +144,10 @@ export const environmentBuildStatus = pgEnum(
 	"environment_build_status",
 	environmentBuildStatusValues,
 );
-/** Lists values nothing stores any more until the migration that drops them. */
-export const environmentBuildTrigger = pgEnum("environment_build_trigger", [
-	"manual",
-	"daily",
-	"promote",
-	"release",
-]);
+export const environmentBuildTrigger = pgEnum(
+	"environment_build_trigger",
+	environmentBuildTriggerValues,
+);
 export const environmentBuildKind = pgEnum(
 	"environment_build_kind",
 	environmentBuildKindValues,
@@ -1083,9 +1063,7 @@ export const environmentBuilds = pgTable(
 		// No foreign keys to the auth tables: creating one locks a hot parent.
 		organizationId: uuid("organization_id").notNull(),
 		status: environmentBuildStatus().notNull().default("running"),
-		trigger: environmentBuildTrigger()
-			.$type<EnvironmentBuildTrigger>()
-			.notNull(),
+		trigger: environmentBuildTrigger().notNull(),
 		kind: environmentBuildKind().notNull(),
 		repositoryIds: uuid("repository_ids").array().notNull(),
 		primaryRepositoryId: uuid("primary_repository_id"),
@@ -1140,10 +1118,7 @@ export const cloudWorkspaces = pgTable(
 		provider: text().notNull().default("vercel"),
 		providerSandboxId: text("provider_sandbox_id").notNull(),
 		sandboxUrl: text("sandbox_url"),
-		status: cloudWorkspaceStatus()
-			.$type<StoredCloudWorkspaceStatus>()
-			.notNull()
-			.default("provisioning"),
+		status: cloudWorkspaceStatus().notNull().default("provisioning"),
 		visibility: cloudWorkspaceVisibility().notNull().default("org"),
 		environmentId: uuid("environment_id")
 			.notNull()
@@ -1173,10 +1148,7 @@ export const cloudWorkspaces = pgTable(
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
-		failureReason:
-			cloudWorkspaceFailureReason(
-				"failure_reason",
-			).$type<CloudWorkspaceFailureReason>(),
+		failureReason: cloudWorkspaceFailureReason("failure_reason"),
 		failedAt: timestamp("failed_at", { withTimezone: true }),
 		/** The workspace's own read-write drive; null on a workspace without one. */
 		workspaceDrive: text("drive_name"),
@@ -1756,6 +1728,10 @@ export const v2Hosts = pgTable(
 		allowCloudWorkspaces: boolean("allow_cloud_workspaces")
 			.notNull()
 			.default(false),
+		// Glyph for this host in the sidebar. Null means the default monitor
+		// and no accent. The color is a `#rrggbb` hex.
+		icon: text(),
+		color: text(),
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
@@ -2004,6 +1980,7 @@ export const automations = pgTable(
 		prompt: text().notNull(),
 
 		agent: text("agent").notNull(),
+		model: text(),
 
 		targetHostId: text("target_host_id"),
 
@@ -2239,6 +2216,7 @@ export const automationRuns = pgTable(
 			.references(() => organizations.id, { onDelete: "cascade" }),
 
 		title: text().notNull(),
+		model: text(),
 
 		triggerId: uuid("trigger_id").references(() => automationTriggers.id, {
 			onDelete: "set null",

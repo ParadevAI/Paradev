@@ -6,11 +6,11 @@ import {
 	agentTurns,
 	cloudWorkspaces,
 	members,
+	staffMembers,
 } from "@superset/db/schema";
 import {
 	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
-	STAFF_EMAIL_DOMAINS,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -19,7 +19,6 @@ import superjson from "superjson";
 import { z } from "zod";
 import { env } from "./env";
 import { formatError, userError } from "./i18n-error";
-import { hasAdminAccess } from "./lib/admin-access";
 import {
 	TURN_TOKEN_HEADER,
 	verifyTurnToken,
@@ -414,10 +413,15 @@ function assertInBoxOrganization(
 }
 
 export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
-	if (!hasAdminAccess(ctx.session.user)) {
+	const [staff] = await db
+		.select({ userId: staffMembers.userId })
+		.from(staffMembers)
+		.where(eq(staffMembers.userId, ctx.session.user.id))
+		.limit(1);
+	if (!staff) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
-			message: `Admin access requires a verified ${STAFF_EMAIL_DOMAINS.join(" or ")} email.`,
+			message: "Admin access is for staff accounts.",
 		});
 	}
 

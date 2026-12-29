@@ -14,6 +14,7 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 ];
 
 // Auth
+export const ACCOUNT_SUSPENDED = "ACCOUNT_SUSPENDED";
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 

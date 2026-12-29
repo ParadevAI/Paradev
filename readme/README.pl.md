@@ -269,7 +269,7 @@ Paradev wcześniej nazywał się Superset, dlatego polecenie CLI to nadal `super
 <summary>Jakich agentów kodujących obsługuje Paradev i czy zachowuję własne subskrypcje?</summary>
 <br />
 
-Paradev ma wbudowaną obsługę Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp i innych, a do tego możesz dodać dowolnego innego agenta CLI. Claude Code, Codex, OpenCode i Pi mogą też działać jako czat. Agenci korzystają z Twoich własnych subskrypcji i kluczy API, a Paradev nie pośredniczy w wywołaniach modeli. [Dokumentacja obsługiwanych agentów](https://docs.paradev.com/supported-agents)
+Paradev ma wbudowaną obsługę Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp i innych, a do tego możesz dodać dowolnego innego agenta CLI. Claude Code, Codex, OpenCode i Pi mogą też działać jako czat. Agenci korzystają z Twoich własnych subskrypcji i kluczy API, a dostawca rozlicza się bezpośrednio z Tobą. [Dokumentacja obsługiwanych agentów](https://docs.paradev.com/supported-agents)
 
 </details>
 

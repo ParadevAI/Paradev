@@ -190,6 +190,11 @@ export async function buildSitemapGroups(): Promise<
 			priority: 0.7,
 		},
 		{
+			url: `${baseUrl}/reviews`,
+			changeFrequency: "monthly",
+			priority: 0.7,
+		},
+		{
 			url: `${baseUrl}/press`,
 			changeFrequency: "weekly",
 			priority: 0.6,

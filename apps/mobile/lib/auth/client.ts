@@ -17,7 +17,7 @@ const sessionJwts = createSessionJwtCache({
 	mint: async (key) => {
 		const result = await authClient.token();
 		const token = result.data?.token;
-		if (!token || sessionKey() !== key) {
+		if (!token || (await sessionKey()) !== key) {
 			throw new Error("Not signed in: no JWT available for host access");
 		}
 		return token;
@@ -26,19 +26,21 @@ const sessionJwts = createSessionJwtCache({
 	retryMaxMs: 0,
 });
 
-function sessionKey(): string | null {
-	return sessionKeyFromCookie(authClient.getCookie());
+async function sessionKey(): Promise<string | null> {
+	return sessionKeyFromCookie(await authClient.getCookie());
 }
 
 /** The JWT cached for the signed-in session, fresh or not. */
-export function getJwt(): string | null {
-	return sessionJwts.peek(sessionKey());
+export async function getJwt(cookie?: string): Promise<string | null> {
+	return sessionJwts.peek(
+		sessionKeyFromCookie(cookie ?? (await authClient.getCookie())),
+	);
 }
 
 export async function getFreshJwt(options?: {
 	forceRefresh?: boolean;
 }): Promise<string> {
-	const key = sessionKey();
+	const key = await sessionKey();
 	if (!key) throw new Error("Not signed in: no JWT available for host access");
 	return sessionJwts.get(key, options);
 }
@@ -63,20 +65,19 @@ export const authClient = createAuthClient({
 		}),
 		customSessionClient<typeof auth>(),
 		jwtClient(),
-		// Dev/e2e-only, mirroring the server plugin (packages/auth/src/server.ts) —
-		// only a cloud sandbox or an e2e build ever has a token to redeem with it.
-		...(__DEV__ || env.EXPO_PUBLIC_E2E === "1" ? [oneTimeTokenClient()] : []),
+		// Dev-only, mirroring the server plugin (packages/auth/src/server.ts).
+		...(__DEV__ ? [oneTimeTokenClient()] : []),
 	],
 	fetchOptions: {
 		// So a dropped connection during sign-in is classifiable rather than
 		// an opaque Expo exception string on the screen.
 		customFetchImpl: transportFetch,
-		onResponse: (context) => {
+		onResponse: async (context) => {
 			const token = context.response.headers.get("set-auth-jwt");
 			const sentAs = sessionKeyFromCookie(
 				context.request.headers.get("cookie"),
 			);
-			if (token && sentAs && sentAs === sessionKey()) {
+			if (token && sentAs && sentAs === (await sessionKey())) {
 				sessionJwts.store(sentAs, token);
 			}
 		},

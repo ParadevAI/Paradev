@@ -11,6 +11,7 @@ import {
 import { cn } from "@superset/ui/utils";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, Check, ChevronDown, UserRound } from "lucide-react";
+import type { ReactElement } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -72,7 +73,12 @@ export function UsageAccountMenu({
 	sessionAccount,
 	onSwitch,
 	align = "end",
-}: AccountSwitch & { align?: MenuAlign }) {
+	trigger,
+}: AccountSwitch & {
+	align?: MenuAlign;
+	/** Replaces the pill that names the current login. */
+	trigger?: ReactElement;
+}) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
 	const { accountsFor, quotaQuery, routerQuery } = useAgentAccounts(
@@ -122,16 +128,18 @@ export function UsageAccountMenu({
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<button
-					aria-label={t({ message: "Switch account" })}
-					className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
-					title={name ?? undefined}
-					type="button"
-				>
-					<UserRound className="size-3.5 shrink-0" />
-					<span className="truncate">{name ?? <Trans>Account</Trans>}</span>
-					<ChevronDown className={PILL_CHEVRON_CLASS} />
-				</button>
+				{trigger ?? (
+					<button
+						aria-label={t({ message: "Switch account" })}
+						className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
+						title={name ?? undefined}
+						type="button"
+					>
+						<UserRound className="size-3.5 shrink-0" />
+						<span className="truncate">{name ?? <Trans>Account</Trans>}</span>
+						<ChevronDown className={PILL_CHEVRON_CLASS} />
+					</button>
+				)}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				align={align}

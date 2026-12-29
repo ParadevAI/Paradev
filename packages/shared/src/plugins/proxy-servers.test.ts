@@ -104,6 +104,15 @@ describe("desiredPluginMcpServers", () => {
 		});
 	});
 
+	test("Beeper uses the local app without Paradev credentials", () => {
+		const desired = desiredPluginMcpServers([{ name: "beeper" }], {
+			headersHelper: "/bin/paradev auth mcp-headers",
+		});
+		expect(desired).toEqual({
+			beeper: { type: "http", url: "http://localhost:23373/v0/mcp" },
+		});
+	});
+
 	test("another marketplace's same-named plugin is not served Paradev's", () => {
 		const desired = desiredPluginMcpServers([
 			{ name: "linear", marketplace: "acme" },

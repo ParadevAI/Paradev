@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
+import type { CloudPullRequestStatus } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import {
 	type BuildCloudSidebarWorkspacesParams,
 	buildCloudSidebarWorkspaces,
-	type CloudSidebarPullRequestInput,
 	type CloudSidebarWorkspaceInput,
-	cloudRepoProjectId,
 } from "./buildCloudSidebarWorkspaces";
 
 const ME = "user-me";
@@ -18,15 +18,19 @@ function makeCloudWorkspace(
 		branch: `branch/${overrides.id}`,
 		createdAt: DATE,
 		updatedAt: DATE,
+		status: "awake",
+		failureReason: null,
+		agentStatus: null,
 		agentStatusAt: null,
+		prompt: null,
 		createdBy: { userId: ME, name: "Me", image: null },
 		...overrides,
 	};
 }
 
 function makePullRequest(
-	overrides: Partial<CloudSidebarPullRequestInput> = {},
-): CloudSidebarPullRequestInput {
+	overrides: Partial<CloudPullRequestStatus> = {},
+): CloudPullRequestStatus {
 	return {
 		url: "https://github.com/acme/app/pull/7",
 		number: 7,
@@ -36,6 +40,7 @@ function makePullRequest(
 		reviewDecision: null,
 		checksStatus: "none",
 		checks: [],
+		mergedAt: null,
 		...overrides,
 	};
 }
@@ -54,26 +59,20 @@ function build(overrides: Partial<BuildCloudSidebarWorkspacesParams> = {}) {
 }
 
 describe("buildCloudSidebarWorkspaces", () => {
-	it("carries the server's sandbox status, so only an asleep row reads asleep", () => {
+	it("carries the sandbox state, so only an asleep row reads asleep", () => {
 		const layout = build({
 			cloudWorkspaces: [
 				makeCloudWorkspace({ id: "asleep", status: "asleep" }),
 				makeCloudWorkspace({ id: "awake", status: "awake" }),
-				makeCloudWorkspace({ id: "older-api" }),
-				makeCloudWorkspace({ id: "provisioning", status: "provisioning" }),
 			],
 		});
 		const statusById = Object.fromEntries(
-			layout.repoProjects
-				.flatMap((project) => project.cloudWorkspaces)
-				.map((row) => [row.id, row.sandboxStatus]),
+			[...layout.rowById.values()].map((row) => [
+				row.id,
+				row.sandbox?.status ?? null,
+			]),
 		);
-		expect(statusById).toEqual({
-			asleep: "asleep",
-			awake: null,
-			"older-api": null,
-			provisioning: "provisioning",
-		});
+		expect(statusById).toEqual({ asleep: "asleep", awake: null });
 	});
 
 	it("names a workspace from its prompt until the API names it", () => {
@@ -86,9 +85,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 				}),
 			],
 		});
-		expect(layout.repoProjects[0]?.cloudWorkspaces[0]?.name).toBe(
-			"Add a dark mode toggle",
-		);
+		expect(layout.rowById.get("new")?.name).toBe("Add a dark mode toggle");
 	});
 
 	it("files a workspace under the project with the same GitHub repo", () => {
@@ -100,17 +97,17 @@ describe("buildCloudSidebarWorkspaces", () => {
 			repoFullNameById: new Map([["ws-1", "acme/app"]]),
 		});
 
-		const rows = layout.byProjectId.get("project-1");
-		expect(rows?.map((row) => row.id)).toEqual(["ws-1"]);
-		expect(rows?.[0]).toMatchObject({
-			projectId: "project-1",
-			hostId: "ws-1",
-			hostType: "cloud",
-			type: "worktree",
-			repoUrl: "https://github.com/acme/app",
-			branchExistsOnRemote: true,
-			isMine: true,
-		});
+		expect([...layout.rowById.values()]).toMatchObject([
+			{
+				projectId: "project-1",
+				hostId: "ws-1",
+				hostType: "cloud",
+				type: "worktree",
+				repoUrl: "https://github.com/acme/app",
+				branchExistsOnRemote: true,
+				isMine: true,
+			},
+		]);
 		expect(layout.repoProjects).toEqual([]);
 	});
 
@@ -131,7 +128,6 @@ describe("buildCloudSidebarWorkspaces", () => {
 			]),
 		});
 
-		expect(layout.byProjectId.size).toBe(0);
 		expect(layout.repoProjects.map((project) => project.name)).toEqual([
 			"app",
 			"other",
@@ -144,8 +140,9 @@ describe("buildCloudSidebarWorkspaces", () => {
 			iconUrl: "https://github.com/acme.png?size=64",
 			createdAt: DATE,
 		});
-		expect(app?.cloudWorkspaces.map((row) => row.id)).toEqual(["ws-1", "ws-2"]);
-		expect(app?.cloudWorkspaces[0]?.projectId).toBe(app?.id);
+		expect(
+			[...layout.rowById.values()].map((row) => row.projectId === app?.id),
+		).toEqual([true, true, false]);
 	});
 
 	it("derives the same stand-in id for a repo however it is cased", () => {
@@ -168,7 +165,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 			githubOwner: null,
 			iconUrl: null,
 		});
-		expect(layout.repoProjects[0]?.cloudWorkspaces[0]).toMatchObject({
+		expect(layout.rowById.get("ws-1")).toMatchObject({
 			repoUrl: null,
 			branchExistsOnRemote: false,
 		});
@@ -185,7 +182,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 			],
 		});
 
-		const rows = layout.repoProjects[0]?.cloudWorkspaces ?? [];
+		const rows = [...layout.rowById.values()];
 		expect(rows.map((row) => row.isMine)).toEqual([true, false]);
 		expect(rows[1]?.creator).toEqual({
 			userId: "user-other",
@@ -208,7 +205,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 			],
 		});
 
-		const rows = layout.repoProjects[0]?.cloudWorkspaces ?? [];
+		const rows = [...layout.rowById.values()];
 		expect(rows.map((row) => row.id)).toEqual(["recent", "quiet"]);
 		expect(rows[0]?.lastActivityAt).toBe(
 			new Date("2026-01-03T00:00:00.000Z").getTime(),
@@ -225,7 +222,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 			],
 		});
 
-		const rows = layout.repoProjects[0]?.cloudWorkspaces ?? [];
+		const rows = [...layout.rowById.values()];
 		expect(rows[0]?.lastActivityAt).toBe(DATE.getTime());
 	});
 
@@ -240,7 +237,7 @@ describe("buildCloudSidebarWorkspaces", () => {
 			]),
 		});
 
-		const row = layout.repoProjects[0]?.cloudWorkspaces[0];
+		const row = layout.rowById.get("ws-1");
 		expect(row?.branch).toBe("live");
 		expect(row?.pullRequest).toEqual({
 			url: pullRequest.url,

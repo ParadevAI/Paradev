@@ -416,6 +416,136 @@
 			"category": "development",
 			"source": "./plugins/launchdarkly",
 			"version": "1.0.0"
+		},
+		{
+			"name": "beeper",
+			"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "communication",
+			"source": "./plugins/beeper",
+			"version": "1.0.1"
+		},
+		{
+			"name": "huggingface",
+			"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/huggingface",
+			"version": "1.0.0"
+		},
+		{
+			"name": "serpapi",
+			"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/serpapi",
+			"version": "1.0.0"
+		},
+		{
+			"name": "monday",
+			"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/monday",
+			"version": "1.0.0"
+		},
+		{
+			"name": "miro",
+			"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/miro",
+			"version": "1.0.0"
+		},
+		{
+			"name": "netlify",
+			"description": "Manage Netlify projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/netlify",
+			"version": "1.0.0"
+		},
+		{
+			"name": "webflow",
+			"description": "Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "design",
+			"source": "./plugins/webflow",
+			"version": "1.0.0"
+		},
+		{
+			"name": "attio",
+			"description": "Work with your Attio CRM: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "productivity",
+			"source": "./plugins/attio",
+			"version": "1.0.0"
+		},
+		{
+			"name": "apollo",
+			"description": "Do everyday sales work in Apollo: find and enrich leads, manage contacts, accounts, lists and tasks, create deals, log calls, enroll contacts in sequences, and read analytics.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/apollo",
+			"version": "1.0.0"
+		},
+		{
+			"name": "postman",
+			"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/postman",
+			"version": "1.0.0"
+		},
+		{
+			"name": "railway",
+			"description": "Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/railway",
+			"version": "1.0.0"
+		},
+		{
+			"name": "clerk",
+			"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/clerk",
+			"version": "1.0.0"
+		},
+		{
+			"name": "amplitude",
+			"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/amplitude",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

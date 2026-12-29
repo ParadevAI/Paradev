@@ -24,7 +24,7 @@ import {
 	cloudRowSortTime,
 } from "../buildCloudSection";
 import { buildHostSection } from "../buildHostSection";
-import { ALL_PLACES_ID, mergeProjectSections } from "../mergeProjectSections";
+import { mergeProjectSections } from "../mergeProjectSections";
 import {
 	PINNED_PLACE_ID,
 	type PinnedEntry,
@@ -49,7 +49,6 @@ export interface HomeListHost {
 export interface HomeListLabels {
 	noProject: string;
 	pinned: string;
-	empty: string;
 }
 
 export interface HomeListInput {
@@ -77,6 +76,8 @@ export interface HomeList {
 	showOfflinePlaceholder: boolean;
 	/** Cloud's rows wait on the repositories before they can be grouped. */
 	cloudPending: boolean;
+	/** Several places list nothing so far and one of them has not answered. */
+	allPlacesLoading: boolean;
 }
 
 const isListedOn = (host: HomeListHost) => (workspace: HostWorkspaceItem) =>
@@ -94,11 +95,18 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		archived,
 		sort,
 		collapsed,
-		activityTs,
 		hostAttention,
 		cloudAttention,
 		labels,
 	} = input;
+	const times = new Map<HostWorkspaceItem, number>();
+	const activityTs = (workspace: HostWorkspaceItem) => {
+		const cached = times.get(workspace);
+		if (cached !== undefined) return cached;
+		const time = input.activityTs(workspace);
+		times.set(workspace, time);
+		return time;
+	};
 	const isCollapsed = (placeId: string, key: string) =>
 		!!collapsed?.[collapsedProjectKey(placeId, key)];
 	const placeCollapsed = (placeId: string) =>
@@ -173,41 +181,39 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		expandProjects: merged,
 	});
 
+	const mergedList =
+		scope === "multi"
+			? mergeProjectSections(
+					[
+						...hosts.map((host) => hostSections.get(host.machineId) ?? []),
+						...(input.cloudInPlaces ? [cloudItems ?? []] : []),
+					],
+					{
+						sort,
+						hostTime: activityTs,
+						cloudTime: (row) => cloudRowSortTime(row, sort, archived),
+						hostAttention,
+						cloudAttention,
+						isCollapsed,
+					},
+				)
+			: null;
+
+	const allPlacesLoading =
+		mergedList?.length === 0 &&
+		pinned.length === 0 &&
+		((input.cloudInPlaces && cloudItems === null) ||
+			hosts.some(
+				(host) =>
+					placeEmptyState(host.status, {
+						isReady: host.state?.isReady ?? false,
+						failed: host.state?.failed ?? false,
+					}) === "loading",
+			));
+
 	const placeItems = (): HomeListItem[] => {
 		if (scope === "cloud") return cloudItems ?? [];
-		if (scope === "multi") {
-			const list = mergeProjectSections(
-				[
-					...hosts.map((host) => hostSections.get(host.machineId) ?? []),
-					...(input.cloudInPlaces ? [cloudItems ?? []] : []),
-				],
-				{
-					sort,
-					hostTime: activityTs,
-					cloudTime: (row) => cloudRowSortTime(row, sort, archived),
-					hostAttention,
-					cloudAttention,
-					isCollapsed,
-				},
-			);
-			if (list.length > 0 || pinned.length > 0) return list;
-			const loading =
-				(input.cloudInPlaces && cloudItems === null) ||
-				hosts.some(
-					(host) =>
-						placeEmptyState(host.status, {
-							isReady: host.state?.isReady ?? false,
-							failed: host.state?.failed ?? false,
-						}) === "loading",
-				);
-			return [
-				{
-					kind: "placeEmpty",
-					placeId: ALL_PLACES_ID,
-					label: loading ? null : labels.empty,
-				},
-			];
-		}
+		if (mergedList) return mergedList;
 		if (!selectedHost) return [];
 		if (showOfflinePlaceholder) {
 			return [
@@ -256,5 +262,6 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		items,
 		showOfflinePlaceholder,
 		cloudPending: cloudItems === null,
+		allPlacesLoading,
 	};
 }

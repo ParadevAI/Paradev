@@ -161,7 +161,7 @@ export function ChatThread({
 				const below = el.scrollHeight - el.scrollTop - el.clientHeight;
 				place.current = below < NEAR_BOTTOM_PX ? null : el.scrollTop;
 			}}
-			className="min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
+			className="ph-mask min-h-0 flex-1 overflow-y-auto pb-7 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-28px),transparent)]"
 		>
 			<div
 				className={cn(
