@@ -36,21 +36,23 @@ const RESUME = msg({ message: "Resume" });
 const CLEAR = msg({ message: "Clear", context: "remove the goal" });
 const DISMISS = msg({ message: "Dismiss" });
 
-async function openMenu(canvasElement: HTMLElement) {
+async function openPanel(canvasElement: HTMLElement) {
 	await userEvent.click(within(canvasElement).getByRole("button"));
-	const menu = within(document.body);
-	await waitFor(() => expect(menu.getByRole("menu")).toBeVisible());
+	const dialog = await within(document.body).findByRole("dialog");
+	await waitFor(() => expect(dialog).toBeVisible());
+	const panel = within(dialog);
 	return {
-		menu,
-		items: menu.getAllByRole("menuitem").map((item) => item.textContent),
+		dialog,
+		panel,
+		actions: panel.getAllByRole("button").map((button) => button.textContent),
 	};
 }
 
 export const Active: Story = {
 	play: async ({ args, canvasElement }) => {
-		const { menu, items } = await openMenu(canvasElement);
-		await expect(items).toEqual([i18n._(PAUSE), i18n._(CLEAR)]);
-		await userEvent.click(menu.getByRole("menuitem", { name: i18n._(PAUSE) }));
+		const { panel, actions } = await openPanel(canvasElement);
+		await expect(actions).toEqual([i18n._(PAUSE), i18n._(CLEAR)]);
+		await userEvent.click(panel.getByRole("button", { name: i18n._(PAUSE) }));
 		await expect(args.onPause).toHaveBeenCalled();
 	},
 };
@@ -60,10 +62,12 @@ export const KeyboardOnly: Story = {
 		const trigger = within(canvasElement).getByRole("button");
 		trigger.focus();
 		await userEvent.keyboard("{Enter}");
-		const pause = await within(document.body).findByRole("menuitem", {
-			name: i18n._(PAUSE),
-		});
-		await waitFor(() => expect(pause).toHaveFocus());
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toHaveFocus());
+		await userEvent.tab();
+		await expect(
+			within(dialog).getByRole("button", { name: i18n._(PAUSE) }),
+		).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onPause).toHaveBeenCalled();
 		await waitFor(() => expect(trigger).toHaveFocus());
@@ -75,17 +79,17 @@ export const ActiveWithoutPause: Story = {
 		goal: { objective: OBJECTIVE, status: "active", actions: ["clear"] },
 	},
 	play: async ({ canvasElement }) => {
-		const { items } = await openMenu(canvasElement);
-		await expect(items).toEqual([i18n._(CLEAR)]);
+		const { actions } = await openPanel(canvasElement);
+		await expect(actions).toEqual([i18n._(CLEAR)]);
 	},
 };
 
 export const Paused: Story = {
 	args: { goal: { ...meta.args.goal, status: "paused" } },
 	play: async ({ args, canvasElement }) => {
-		const { menu, items } = await openMenu(canvasElement);
-		await expect(items).toEqual([i18n._(RESUME), i18n._(CLEAR)]);
-		await userEvent.click(menu.getByRole("menuitem", { name: i18n._(RESUME) }));
+		const { panel, actions } = await openPanel(canvasElement);
+		await expect(actions).toEqual([i18n._(RESUME), i18n._(CLEAR)]);
+		await userEvent.click(panel.getByRole("button", { name: i18n._(RESUME) }));
 		await expect(args.onResume).toHaveBeenCalled();
 	},
 };
@@ -101,11 +105,9 @@ export const LimitReached: Story = {
 export const Complete: Story = {
 	args: { goal: { ...meta.args.goal, status: "complete" } },
 	play: async ({ args, canvasElement }) => {
-		const { menu, items } = await openMenu(canvasElement);
-		await expect(items).toEqual([i18n._(DISMISS)]);
-		await userEvent.click(
-			menu.getByRole("menuitem", { name: i18n._(DISMISS) }),
-		);
+		const { panel, actions } = await openPanel(canvasElement);
+		await expect(actions).toEqual([i18n._(DISMISS)]);
+		await userEvent.click(panel.getByRole("button", { name: i18n._(DISMISS) }));
 		await expect(args.onClear).toHaveBeenCalled();
 	},
 };
@@ -122,15 +124,15 @@ export const LongObjective: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const { menu } = await openMenu(canvasElement);
-		const panel = menu.getByRole("menu").getBoundingClientRect();
-		const lastAction = menu
-			.getAllByRole("menuitem")
+		const { dialog, panel } = await openPanel(canvasElement);
+		const box = dialog.getBoundingClientRect();
+		const lastAction = panel
+			.getAllByRole("button")
 			.at(-1)
 			?.getBoundingClientRect();
-		await expect(panel.top).toBeGreaterThanOrEqual(0);
+		await expect(box.top).toBeGreaterThanOrEqual(0);
 		await expect(lastAction?.bottom).toBeLessThanOrEqual(
-			Math.min(panel.bottom, window.innerHeight),
+			Math.min(box.bottom, window.innerHeight),
 		);
 	},
 };
