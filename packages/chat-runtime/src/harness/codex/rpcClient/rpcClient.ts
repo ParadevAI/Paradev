@@ -54,11 +54,31 @@ export function spawnCodexTransport(
 	});
 	child.stderr.setEncoding("utf8");
 	child.stderr.on("data", (chunk: string) => handlers.onStderr(chunk));
-	child.on("exit", (code, signal) => handlers.onExit(code, signal));
 
 	let exited = false;
-	child.on("close", () => {
+	let exitReported = false;
+    const reportExit = (code: number | null, signal: string | null) => {
+		if (exitReported) return;
+		exitReported = true;
+		handlers.onExit(code, signal);
+	};
+
+	child.on("error", (error) => {
+		handlers.onStderr(`Codex process error: ${error.message}\n`);
+		if (child.pid === undefined) {
+			exited = true;
+			reportExit(null, null);
+		}
+	});
+
+	child.on("exit", (code, signal) => {
 		exited = true;
+		reportExit(code, signal);
+	});
+
+	child.on("close", (code, signal) => {
+		exited = true;
+		reportExit(code, signal);
 	});
 
 	return {
