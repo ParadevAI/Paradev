@@ -94,6 +94,15 @@ function isNotFound(error: unknown): boolean {
 	return error instanceof APIError && error.response.status === 404;
 }
 
+export function providerAnswer(
+	error: unknown,
+): { status: number; code?: string } | null {
+	if (!(error instanceof APIError)) return null;
+	const code = (error.json as { error?: { code?: string } } | undefined)?.error
+		?.code;
+	return { status: error.response.status, ...(code ? { code } : {}) };
+}
+
 /**
  * The sandbox cannot serve this workspace again: deleted out from under the
  * row, or its snapshots expired so a stopped session has nothing to resume

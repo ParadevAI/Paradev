@@ -23376,6 +23376,9 @@ msgstr "明天"
 msgid "Too large to expand"
 msgstr "文件过大，无法展开"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "同时启动的云端工作区过多。请几秒后重试。"
+
 msgid "Too many dictations. Try again later."
 msgstr "语音输入次数过多，请稍后再试。"
 

@@ -23376,6 +23376,9 @@ msgstr "Завтра"
 msgid "Too large to expand"
 msgstr "Слишком большой, чтобы развернуть"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Одновременно запускается слишком много облачных рабочих областей. Повторите попытку через несколько секунд."
+
 msgid "Too many dictations. Try again later."
 msgstr "Слишком много диктовок. Повторите попытку позже."
 

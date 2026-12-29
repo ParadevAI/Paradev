@@ -23376,6 +23376,9 @@ msgstr "Ngày mai"
 msgid "Too large to expand"
 msgstr "Quá lớn để mở rộng"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Có quá nhiều workspace đám mây đang khởi động cùng lúc. Hãy thử lại sau vài giây."
+
 msgid "Too many dictations. Try again later."
 msgstr "Quá nhiều lượt đọc chính tả. Hãy thử lại sau."
 

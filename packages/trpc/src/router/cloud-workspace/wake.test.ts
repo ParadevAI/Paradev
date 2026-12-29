@@ -8,6 +8,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { controlSink } from "../../lib/control-log";
 import * as sandbox from "../../lib/sandbox";
+import * as burstLimit from "./burst-limit";
 import * as meter from "./meter";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -33,6 +34,7 @@ const noBootUnderWay = {
 		from: () => ({ where: () => ({ limit: async () => [] }) }),
 	}),
 };
+const realAdmitBurst = burstLimit.admitBurst;
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
@@ -348,6 +350,33 @@ describe("a drive-layout wake", () => {
 		"stopped";
 	let moveWins = true;
 	let refused = false;
+	let overBurst = false;
+	let burstWaits: number[] = [];
+	let takes = 0;
+	let madeMeanwhile = false;
+	const events: string[] = [];
+	stub(controlSink, {
+		info: (event: string) => void events.push(event),
+		warn: (event: string) => void events.push(event),
+		error: (event: string) => void events.push(event),
+	});
+	stub(burstLimit, {
+		admitBurst: (
+			scope: Parameters<typeof realAdmitBurst>[0],
+			vcpus: number,
+			options: Parameters<typeof realAdmitBurst>[2],
+		) =>
+			realAdmitBurst(scope, vcpus, {
+				...options,
+				take: async () => {
+					takes += 1;
+					return {
+						fitsInMs: burstWaits.shift() ?? (overBurst ? 60_000 : 0),
+						vcpusPerMinute: 300,
+					};
+				},
+			}),
+	});
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
@@ -389,7 +418,8 @@ describe("a drive-layout wake", () => {
 					edgeMs: 0,
 					probeMs: 0,
 				});
-			if (box === "stopped") return null;
+			const made = madeMeanwhile && args.providerSandboxId === "ws-made";
+			if (box === "stopped" && !made) return null;
 			calls.push("boot ws-box again");
 			return {
 				hostTarget: "https://box.test",
@@ -423,8 +453,10 @@ describe("a drive-layout wake", () => {
 		recordBootEnd: async (_scope: unknown, ended: { reason: string }) => {
 			calls.push(`end ${ended.reason}`);
 		},
+		recordSandboxAsleep: async () => {},
 	});
 	stub(meter, {
+		queueSettleWorkspace: async () => {},
 		settleWorkspaceNow: async () => {
 			calls.push("settle");
 		},
@@ -486,8 +518,14 @@ describe("a drive-layout wake", () => {
 	});
 	beforeEach(() => {
 		calls.length = 0;
+		events.length = 0;
 		moveWins = true;
 		refused = false;
+		overBurst = false;
+		burstWaits = [];
+		takes = 0;
+		madeMeanwhile = false;
+		bootsUnderWay = 0;
 	});
 
 	test("a stopped box is never resumed: the boots settle, the row moves to a new name, that box is made, and the old one goes", async () => {
@@ -566,6 +604,52 @@ describe("a drive-layout wake", () => {
 			"usage refused",
 		);
 		expect(calls).toEqual(["read boots", "settle", "authorize", "read boots"]);
+	});
+
+	test("a burst refusal answers 429 before anything is settled or authorized, and is not a failed wake", async () => {
+		box = "stopped";
+		overBurst = true;
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toMatchObject({
+			code: "TOO_MANY_REQUESTS",
+		});
+		expect(calls).not.toContain("settle");
+		expect(calls).not.toContain("authorize");
+		expect(events).toContain("boot.refused");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake held back for budget starts again from the row as it is now, and boots nothing when another wake made the box", async () => {
+		box = "stopped";
+		burstWaits = [1_000];
+		madeMeanwhile = true;
+		const woken = await wakeCloudWorkspace(ROW, ACCESS);
+		expect(woken.hostTarget).toBe("https://box.test");
+		expect(wokenBox).toBe("ws-made");
+		expect(calls).toEqual(["read boots", "read boots", "boot ws-box again"]);
+		expect(events).toContain("boot.paced");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake held back for budget makes its box after the wait and takes the budget once", async () => {
+		box = "stopped";
+		burstWaits = [1_000];
+		const woken = await wakeCloudWorkspace(ROW, ACCESS);
+		expect(woken.hostTarget).toBe("https://new.test");
+		expect(takes).toBe(2);
+		expect(calls.filter((call) => call === "authorize")).toEqual(["authorize"]);
+	});
+
+	test("a wake after our own stop is held back, never refused: the box we stopped starts again", async () => {
+		box = "stopped";
+		overBurst = true;
+		const woken = await wakeAfterStop(
+			ROW,
+			{ sessionId: "sess_1" },
+			"cloudWorkspace.restart",
+		);
+		expect(woken.hostTarget).toBe("https://new.test");
+		expect(events).toContain("boot.paced");
+		expect(events).not.toContain("boot.refused");
 	});
 
 	test.each([
@@ -706,8 +790,10 @@ describe("a wake that fails while another wake may be under way", () => {
 	let clock = 0;
 	let sleeps = 0;
 	let waking = false;
+	let stoppedBox = false;
 	beforeEach(() => {
 		waking = false;
+		stoppedBox = false;
 		events.length = 0;
 		clock = 0;
 		sleeps = 0;
@@ -730,9 +816,21 @@ describe("a wake that fails while another wake may be under way", () => {
 			beforeResume: (box: { memoryMb: number; vcpus: number }) => Promise<void>;
 		}) => {
 			waking = true;
+			if (stoppedBox) return null;
 			await args.beforeResume({ memoryMb: 8192, vcpus: 4 });
 			throw resuming;
 		},
+	});
+	stub(burstLimit, {
+		admitBurst: (
+			scope: Parameters<typeof realAdmitBurst>[0],
+			vcpus: number,
+			options: Parameters<typeof realAdmitBurst>[2],
+		) =>
+			realAdmitBurst(scope, vcpus, {
+				...options,
+				take: async () => ({ fitsInMs: 60_000, vcpusPerMinute: 300 }),
+			}),
 	});
 	stub(meter, {
 		authorizeBoot: async () => ({ bootId: "boot_lost" }),
@@ -769,6 +867,23 @@ describe("a wake that fails while another wake may be under way", () => {
 		);
 		expect(woken.hostTarget).toBe("https://won.test");
 		expect(events).toContain("wake.superseded");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake refused for budget still answers with the box another wake is making", async () => {
+		stoppedBox = true;
+		otherBoots = [{ id: "boot_won" }];
+		current = {
+			status: "awake",
+			sandboxSessionId: "sess_won",
+			sandboxUrl: "https://won.test",
+		};
+		const woken = await wakeCloudWorkspace(
+			{ ...ROW, sandboxSessionId: "sess_old" } as Row,
+			ACCESS,
+		);
+		expect(woken.hostTarget).toBe("https://won.test");
+		expect(events).toContain("boot.refused");
 		expect(events).not.toContain("wake.failed");
 	});
 
@@ -829,6 +944,21 @@ describe("wakeFailureFields", () => {
 			"failure.reason": "host_not_ready",
 			"failure.last_phase": "host.exec",
 		});
+	});
+
+	test("a provider refusal gives its status and code, and a 429 its own reason", () => {
+		const limited = new APIError(new Response(null, { status: 429 }), {
+			message: "Sandbox vCPU allocation limit exceeded",
+			json: { error: { code: "rate_limit_exceeded" } },
+		});
+		expect(wakeFailureFields(limited)).toEqual({
+			"failure.reason": "provider_rate_limited",
+			"failure.status": 429,
+			"failure.code": "rate_limit_exceeded",
+		});
+		expect(
+			wakeFailureFields(new APIError(new Response(null, { status: 500 }))),
+		).toEqual({ "failure.reason": "provider_error", "failure.status": 500 });
 	});
 
 	test("any other error gives its name, code and status, never its message", () => {
