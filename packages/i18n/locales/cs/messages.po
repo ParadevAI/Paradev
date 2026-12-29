@@ -13949,9 +13949,6 @@ msgstr "Žádné archivované automatizace"
 msgid "No archived pages"
 msgstr "Žádné archivované stránky"
 
-msgid "No archived workspaces"
-msgstr "Žádné archivované pracovní prostory"
-
 msgid "No assignee"
 msgstr "Bez řešitele"
 
@@ -14012,9 +14009,6 @@ msgstr "Žádné cloudové prostředí neotevírá {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Žádné cloudové pracovní prostory"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Těmto filtrům neodpovídají žádné cloudové pracovní prostory"
 
 msgid "No cloud workspaces yet"
 msgstr "Zatím žádné cloudové pracovní prostory"
@@ -14386,9 +14380,6 @@ msgstr "Dotazu „{trimmedFilterQuery}“ neodpovídají žádné projekty"
 
 msgid "No projects match."
 msgstr "Žádný projekt neodpovídá."
-
-msgid "No projects on this host yet"
-msgstr "Na tomto hostu zatím nejsou žádné projekty"
 
 msgid "No projects to link."
 msgstr "Žádné projekty k propojení."
@@ -24656,11 +24647,11 @@ msgstr "Tyto citace jsme vybrali my. Příspěvky z X odkazují na originál a �
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Předplatné AWS Marketplace se nepodařilo potvrdit"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Nepodařilo se spojit se {appName}em a zjistit, jestli je online. Zkontrolujte připojení a zkuste to znovu."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "K zařízení se nepodařilo připojit. Zkuste to za chvíli znovu."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Nepodařilo se spojit s tímto hostitelem. Zkontrolujte připojení a zkuste to znovu."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Neslibujeme plnou autonomii v roce 2026 ani 2027. Poctivé neznámé: zda obstojí revize agentem proti nepřátelské složitosti, zda specifikace ve velkém nahradí čtení kódu jako kotvu důvěry a zda ekonomika výpočtů udrží noční směnu levnější než lidi, které doplňuje. F5 je položka v rubrice, abychom ji poznali, až ji uvidíme — ne slib."
@@ -25172,6 +25163,9 @@ msgstr "Pracovní prostory, které archivujete, tu zůstanou, dokud nebudou smaz
 
 msgid "Workspaces you can open will show up here."
 msgstr "Pracovní prostory, které můžete otevřít, se objeví tady."
+
+msgid "Workspaces you create will appear here"
+msgstr "Pracovní prostory, které vytvoříte, se zobrazí zde"
 
 msgid "worktree"
 msgstr "worktree"

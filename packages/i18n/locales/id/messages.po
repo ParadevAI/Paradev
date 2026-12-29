@@ -13949,9 +13949,6 @@ msgstr "Tidak ada otomatisasi yang diarsipkan"
 msgid "No archived pages"
 msgstr "Tidak ada halaman yang diarsipkan"
 
-msgid "No archived workspaces"
-msgstr "Tidak ada workspace yang diarsipkan"
-
 msgid "No assignee"
 msgstr "Tanpa penerima tugas"
 
@@ -14012,9 +14009,6 @@ msgstr "Tidak ada lingkungan cloud yang membuka {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Tidak ada workspace cloud"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Tidak ada workspace cloud yang cocok dengan filter ini"
 
 msgid "No cloud workspaces yet"
 msgstr "Belum ada workspace cloud"
@@ -14386,9 +14380,6 @@ msgstr "Tidak ada proyek yang cocok dengan \"{trimmedFilterQuery}\""
 
 msgid "No projects match."
 msgstr "Tidak ada proyek yang cocok."
-
-msgid "No projects on this host yet"
-msgstr "Belum ada proyek di host ini"
 
 msgid "No projects to link."
 msgstr "Tidak ada proyek untuk ditautkan."
@@ -24656,11 +24647,11 @@ msgstr "Kami memilih kutipan ini. Posting dari X tertaut ke aslinya, dan “…�
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Kami tidak dapat mengonfirmasi langganan AWS Marketplace Anda"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Kami tidak dapat menghubungi {appName} untuk melihat apakah perangkat ini online. Periksa koneksi Anda dan coba lagi."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Perangkat tidak dapat dijangkau. Coba lagi sebentar lagi."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Kami tidak dapat menghubungi host ini. Periksa koneksi Anda dan coba lagi."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Kami tidak memperkirakan full self-driving pada 2026 atau 2027. Yang jujur belum diketahui: apakah review oleh agen bertahan menghadapi kompleksitas yang bermusuhan, apakah spesifikasi bisa menggantikan pembacaan kode sebagai jangkar kepercayaan dalam skala besar, dan apakah ekonomi komputasi menjaga shift malam tetap lebih murah daripada manusia yang dibantunya. F5 adalah entri rubrik supaya kami mengenalinya saat melihatnya, bukan sebuah janji."
@@ -25172,6 +25163,9 @@ msgstr "Workspace yang kamu arsipkan tetap di sini sampai dihapus."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace yang bisa kamu buka akan muncul di sini."
+
+msgid "Workspaces you create will appear here"
+msgstr "Workspace yang Anda buat akan muncul di sini"
 
 msgid "worktree"
 msgstr "worktree"

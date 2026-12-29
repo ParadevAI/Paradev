@@ -13949,9 +13949,6 @@ msgstr "Nessuna automazione archiviata"
 msgid "No archived pages"
 msgstr "Nessuna pagina archiviata"
 
-msgid "No archived workspaces"
-msgstr "Nessun workspace archiviato"
-
 msgid "No assignee"
 msgstr "Nessun assegnatario"
 
@@ -14012,9 +14009,6 @@ msgstr "Nessun ambiente cloud apre {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Nessun workspace cloud"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Nessun workspace cloud corrisponde a questi filtri"
 
 msgid "No cloud workspaces yet"
 msgstr "Ancora nessun workspace cloud"
@@ -14386,9 +14380,6 @@ msgstr "Nessun progetto corrisponde a \"{trimmedFilterQuery}\""
 
 msgid "No projects match."
 msgstr "Nessun progetto corrisponde."
-
-msgid "No projects on this host yet"
-msgstr "Ancora nessun progetto su questo host"
 
 msgid "No projects to link."
 msgstr "Nessun progetto da collegare."
@@ -24656,11 +24647,11 @@ msgstr "Abbiamo scelto noi queste citazioni. I post di X rimandano all’origina
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Impossibile confermare il tuo abbonamento AWS Marketplace"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Non siamo riusciti a contattare {appName} per vedere se è online. Controlla la connessione e riprova."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Non siamo riusciti a raggiungere il dispositivo. Riprova tra poco."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Non siamo riusciti a contattare questo host. Controlla la connessione e riprova."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Non prevediamo la guida completamente autonoma nel 2026 o nel 2027. Le incognite oneste: se la revisione fatta dagli agenti regga di fronte a una complessità avversa, se la specifica possa sostituire la lettura del codice come ancora della fiducia su larga scala, e se l'economia del calcolo mantenga il turno di notte più economico delle persone che potenzia. F5 è una voce della griglia per riconoscerlo quando lo vedremo, non una promessa."
@@ -25172,6 +25163,9 @@ msgstr "I workspace che archivi restano qui finché non vengono eliminati."
 
 msgid "Workspaces you can open will show up here."
 msgstr "I workspace che puoi aprire compariranno qui."
+
+msgid "Workspaces you create will appear here"
+msgstr "I workspace che crei appariranno qui"
 
 msgid "worktree"
 msgstr "worktree"

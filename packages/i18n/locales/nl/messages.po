@@ -13949,9 +13949,6 @@ msgstr "Geen gearchiveerde automatiseringen"
 msgid "No archived pages"
 msgstr "Geen gearchiveerde pagina’s"
 
-msgid "No archived workspaces"
-msgstr "Geen gearchiveerde werkruimtes"
-
 msgid "No assignee"
 msgstr "Geen toegewezen persoon"
 
@@ -14012,9 +14009,6 @@ msgstr "Geen cloudomgeving opent {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Geen cloudwerkruimtes"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Geen cloudwerkruimtes komen overeen met deze filters"
 
 msgid "No cloud workspaces yet"
 msgstr "Nog geen cloudwerkruimtes"
@@ -14386,9 +14380,6 @@ msgstr "Geen projecten komen overeen met \"{trimmedFilterQuery}\""
 
 msgid "No projects match."
 msgstr "Geen overeenkomende projecten."
-
-msgid "No projects on this host yet"
-msgstr "Nog geen projecten op deze host"
 
 msgid "No projects to link."
 msgstr "Geen projecten om te koppelen."
@@ -24656,11 +24647,11 @@ msgstr "Wij hebben deze citaten gekozen. Berichten van X linken naar het origine
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "We konden je AWS Marketplace-abonnement niet bevestigen"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "We konden {appName} niet bereiken om te zien of hij online is. Controleer je verbinding en probeer het opnieuw."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "We konden het apparaat niet bereiken. Probeer het zo nog eens."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "We konden deze host niet bereiken. Controleer je verbinding en probeer het opnieuw."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "We voorspellen geen volledige zelfsturing in 2026 of 2027. De eerlijke onbekenden: of agentreview standhoudt tegen vijandige complexiteit, of specificatie op schaal het lezen van code kan vervangen als vertrouwensanker, en of de rekeneconomie de nachtploeg goedkoper houdt dan de mensen die zij aanvult. F5 staat in de rubric zodat we het herkennen als we het zien, niet als belofte."
@@ -25172,6 +25163,9 @@ msgstr "Werkruimtes die je archiveert blijven hier tot ze worden verwijderd."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Werkruimtes die je kunt openen verschijnen hier."
+
+msgid "Workspaces you create will appear here"
+msgstr "Werkruimtes die je aanmaakt, verschijnen hier"
 
 msgid "worktree"
 msgstr "worktree"

@@ -13949,9 +13949,6 @@ msgstr "Arşivlenmiş otomasyon yok"
 msgid "No archived pages"
 msgstr "Arşivlenmiş sayfa yok"
 
-msgid "No archived workspaces"
-msgstr "Arşivlenmiş çalışma alanı yok"
-
 msgid "No assignee"
 msgstr "Atanan yok"
 
@@ -14012,9 +14009,6 @@ msgstr "Hiçbir bulut ortamı {repository} deposunu açmıyor."
 
 msgid "No cloud workspaces"
 msgstr "Bulut çalışma alanı yok"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Bu filtrelerle eşleşen bulut çalışma alanı yok"
 
 msgid "No cloud workspaces yet"
 msgstr "Henüz bulut çalışma alanı yok"
@@ -14386,9 +14380,6 @@ msgstr "\"{trimmedFilterQuery}\" ile eşleşen proje yok"
 
 msgid "No projects match."
 msgstr "Eşleşen proje yok."
-
-msgid "No projects on this host yet"
-msgstr "Bu host'ta henüz proje yok"
 
 msgid "No projects to link."
 msgstr "Bağlanacak proje yok."
@@ -24656,11 +24647,11 @@ msgstr "Bu alıntıları biz seçtik. X gönderileri özgün gönderiye bağlant
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace aboneliğiniz doğrulanamadı"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Çevrimiçi olup olmadığını görmek için {appName}'e ulaşamadık. Bağlantınızı kontrol edip tekrar deneyin."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Cihaza ulaşamadık. Lütfen birazdan tekrar deneyin."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Bu sunucuya ulaşamadık. Bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "2026 veya 2027'de tam otonomi öngörmüyoruz. Dürüst bilinmezler şunlar: ajan incelemesinin düşmanca karmaşıklık karşısında dayanıp dayanmayacağı, spesifikasyonun ölçekte kod okumanın yerini güven çıpası olarak alıp alamayacağı ve işlem ekonomisinin gece vardiyasını desteklediği insanlardan ucuz tutup tutmayacağı. F5, gördüğümüzde tanıyabilelim diye bir değerlendirme maddesidir, bir vaat değil."
@@ -25172,6 +25163,9 @@ msgstr "Arşivlediğiniz çalışma alanları silinene kadar burada kalır."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Açabileceğiniz çalışma alanları burada görünecek."
+
+msgid "Workspaces you create will appear here"
+msgstr "Oluşturduğunuz çalışma alanları burada görünür"
 
 msgid "worktree"
 msgstr "worktree"

@@ -13949,9 +13949,6 @@ msgstr "No archived automations"
 msgid "No archived pages"
 msgstr "No archived pages"
 
-msgid "No archived workspaces"
-msgstr "No archived workspaces"
-
 msgid "No assignee"
 msgstr "No assignee"
 
@@ -14012,9 +14009,6 @@ msgstr "No cloud environment opens {repository}."
 
 msgid "No cloud workspaces"
 msgstr "No cloud workspaces"
-
-msgid "No cloud workspaces match these filters"
-msgstr "No cloud workspaces match these filters"
 
 msgid "No cloud workspaces yet"
 msgstr "No cloud workspaces yet"
@@ -14386,9 +14380,6 @@ msgstr "No projects match \"{trimmedFilterQuery}\""
 
 msgid "No projects match."
 msgstr "No projects match."
-
-msgid "No projects on this host yet"
-msgstr "No projects on this host yet"
 
 msgid "No projects to link."
 msgstr "No projects to link."
@@ -24656,11 +24647,11 @@ msgstr "We chose these quotes. Posts from X link to the original, and “…” 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "We couldn't confirm your AWS Marketplace subscription"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "We couldn't reach the device. Please try again in a moment."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "We couldn’t reach this host. Check your connection and try again."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
@@ -25172,6 +25163,9 @@ msgstr "Workspaces you archive stay here until they are deleted."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspaces you can open will show up here."
+
+msgid "Workspaces you create will appear here"
+msgstr "Workspaces you create will appear here"
 
 msgid "worktree"
 msgstr "worktree"

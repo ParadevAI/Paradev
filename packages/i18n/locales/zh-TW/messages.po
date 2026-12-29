@@ -13949,9 +13949,6 @@ msgstr "沒有已歸檔的自動化"
 msgid "No archived pages"
 msgstr "沒有已封存的頁面"
 
-msgid "No archived workspaces"
-msgstr "沒有已封存的工作區"
-
 msgid "No assignee"
 msgstr "無負責人"
 
@@ -14012,9 +14009,6 @@ msgstr "沒有雲端環境開啟 {repository}。"
 
 msgid "No cloud workspaces"
 msgstr "沒有雲端工作區"
-
-msgid "No cloud workspaces match these filters"
-msgstr "沒有符合這些篩選條件的雲端工作區"
 
 msgid "No cloud workspaces yet"
 msgstr "暫無雲端工作區"
@@ -14386,9 +14380,6 @@ msgstr "沒有符合「{trimmedFilterQuery}」的專案"
 
 msgid "No projects match."
 msgstr "沒有匹配的專案。"
-
-msgid "No projects on this host yet"
-msgstr "此主機上暫無專案"
 
 msgid "No projects to link."
 msgstr "沒有可關聯的專案。"
@@ -24656,11 +24647,11 @@ msgstr "這些評價由我們挑選。來自 X 的內容會連結到原貼文，
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "無法確認你的 AWS Marketplace 訂閱"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "無法連線到{appName}以確認它是否在線上。請檢查網路連線後再試一次。"
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "暫時無法連上裝置，請稍後重試。"
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "無法連線到此主機。請檢查網路連線後再試一次。"
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "我們不預測2026或2027年實現完全自動駕駛。誠實地講，未知數有三個：代理程式審查能否扛住對抗性的複雜度；規格說明能否在大規模場景下取代讀程式碼，成為信任的錨點；以及算力成本能否讓夜班始終比它所增強的人力更便宜。F5寫進評分表，是為了在它出現時能認出來，而不是一個承諾。"
@@ -25172,6 +25163,9 @@ msgstr "你歸檔的工作區會保留在這裡，直到被刪除。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "你可以開啟的工作區會顯示在這裡。"
+
+msgid "Workspaces you create will appear here"
+msgstr "你建立的工作區會顯示在這裡"
 
 msgid "worktree"
 msgstr "worktree"

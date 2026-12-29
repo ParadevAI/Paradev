@@ -13949,9 +13949,6 @@ msgstr "アーカイブ済みのオートメーションはありません"
 msgid "No archived pages"
 msgstr "アーカイブされたページはありません"
 
-msgid "No archived workspaces"
-msgstr "アーカイブ済みのワークスペースはありません"
-
 msgid "No assignee"
 msgstr "担当者なし"
 
@@ -14012,9 +14009,6 @@ msgstr "{repository} を開くクラウド環境がありません。"
 
 msgid "No cloud workspaces"
 msgstr "クラウドワークスペースはありません"
-
-msgid "No cloud workspaces match these filters"
-msgstr "これらのフィルターに一致するクラウドワークスペースはありません"
 
 msgid "No cloud workspaces yet"
 msgstr "クラウドワークスペースはまだありません"
@@ -14386,9 +14380,6 @@ msgstr "\"{trimmedFilterQuery}\" に一致するプロジェクトはありま�
 
 msgid "No projects match."
 msgstr "一致するプロジェクトがありません。"
-
-msgid "No projects on this host yet"
-msgstr "このホストにはまだプロジェクトがありません"
 
 msgid "No projects to link."
 msgstr "リンクできるプロジェクトはありません。"
@@ -24656,11 +24647,11 @@ msgstr "引用は私たちが選びました。Xの投稿には元の投稿へ�
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを確認できませんでした"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "オンラインかどうかを確認するための{appName}への接続に失敗しました。接続を確認して、もう一度お試しください。"
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "デバイスに接続できませんでした。少し待ってからもう一度お試しください。"
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "このホストに接続できませんでした。接続を確認して、もう一度お試しください。"
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "2026年や2027年に完全自動運転が実現するとは予測していません。正直なところ未知数なのは、エージェントによるレビューが敵対的な複雑さに耐えられるか、仕様が大規模な場面でコードを読むことに代わる信頼の拠り所になれるか、そして計算コストの経済性が夜間シフトを人間より安く保てるかです。F5はルーブリック上の項目であり、実現したときにそれと分かるようにしてあるだけで、約束ではありません。"
@@ -25172,6 +25163,9 @@ msgstr "アーカイブしたワークスペースは、削除されるまでこ
 
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"
+
+msgid "Workspaces you create will appear here"
+msgstr "作成したワークスペースはここに表示されます"
 
 msgid "worktree"
 msgstr "ワークツリー"

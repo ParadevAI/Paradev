@@ -13943,9 +13943,6 @@ msgstr "Немає архівованих автоматизацій"
 msgid "No archived pages"
 msgstr "Немає архівованих сторінок"
 
-msgid "No archived workspaces"
-msgstr "Немає архівованих робочих просторів"
-
 msgid "No assignee"
 msgstr "Без виконавця"
 
@@ -14006,9 +14003,6 @@ msgstr "Жодне хмарне середовище не відкриває {re
 
 msgid "No cloud workspaces"
 msgstr "Немає хмарних робочих просторів"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Немає хмарних робочих просторів, що відповідають цим фільтрам"
 
 msgid "No cloud workspaces yet"
 msgstr "Хмарних робочих просторів ще немає"
@@ -14380,9 +14374,6 @@ msgstr "Немає проєктів, що відповідають «{trimmedFil
 
 msgid "No projects match."
 msgstr "Немає відповідних проєктів."
-
-msgid "No projects on this host yet"
-msgstr "На цьому хості ще немає проєктів"
 
 msgid "No projects to link."
 msgstr "Немає проєктів для прив'язки."
@@ -24650,11 +24641,11 @@ msgstr "Ми самі вибрали ці цитати. Дописи з X вед
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Не вдалося підтвердити підписку AWS Marketplace"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Не вдалося зв'язатися з {appName}, щоб перевірити, чи він онлайн. Перевірте з'єднання та спробуйте ще раз."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Не вдалося зв'язатися з пристроєм. Спробуйте ще раз за мить."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Не вдалося зв'язатися з цим хостом. Перевірте з'єднання та спробуйте ще раз."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Ми не прогнозуємо повної автономності у 2026 чи 2027 році. Чесні невідомі: чи витримає рев'ю агентами навмисно ускладнені випадки, чи зможуть специфікації замінити читання коду як основу довіри в масштабі і чи залишиться нічна зміна завдяки економіці обчислень дешевшою за людей, яких вона доповнює. F5 — це пункт критеріїв, щоб ми впізнали цей рівень, коли побачимо його, а не обіцянка."
@@ -25166,6 +25157,9 @@ msgstr "Архівовані робочі простори залишаютьс�
 
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."
+
+msgid "Workspaces you create will appear here"
+msgstr "Створені вами робочі простори з'являться тут"
 
 msgid "worktree"
 msgstr "worktree"
