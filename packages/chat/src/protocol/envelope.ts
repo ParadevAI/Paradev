@@ -81,7 +81,6 @@ export type UsageLimit = z.infer<typeof usageLimitSchema>;
 export const goalActionSchema = z.enum(["pause", "resume", "clear"]);
 export type GoalAction = z.infer<typeof goalActionSchema>;
 
-/** What the agent keeps working toward, turn after turn, since a `/goal`. */
 export const sessionGoalSchema = z.looseObject({
 	objective: z.string().min(1),
 	status: z.enum(["active", "paused", "blocked", "limited", "complete"]),

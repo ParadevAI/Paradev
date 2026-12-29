@@ -75,7 +75,6 @@ class FakeAcpAgent {
 	rejectModes = new Set<string>();
 	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
 	echoModes = false;
-	/** Advertise the goal extension with these actions. */
 	goalActions: string[] | null = null;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];

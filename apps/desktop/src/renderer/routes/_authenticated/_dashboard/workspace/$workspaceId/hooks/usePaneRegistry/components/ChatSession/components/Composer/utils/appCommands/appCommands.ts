@@ -38,7 +38,6 @@ export type AppCommandContext = {
 	openFind?: () => void;
 	openStatus?: () => void;
 	createAutomation?: (prompt: string) => void;
-	/** The agent pursues goals; each control is there only while it applies. */
 	goal?: Partial<Record<GoalControl, () => void>>;
 };
 
@@ -58,7 +57,6 @@ export type AppCommand = {
 	takesText?: boolean;
 	/** One menu row per choice, each running the command with its argument. */
 	choices?: (context: AppCommandContext) => AppCommandChoice[];
-	/** Whether typed text goes to the agent, which has the same command. */
 	sentToAgent?: (context: AppCommandContext, args: string) => boolean;
 	available: (context: AppCommandContext) => boolean;
 	/** Whether the menu lists it right now; an unlisted command still runs when typed. */

@@ -890,7 +890,6 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 	}
 
-	/** The goal turn now running, which the caller must end. */
 	private takeGoalTurn(): string | undefined {
 		const turnId = this.autonomousTurns.get(GOAL_TURN_TASK_ID);
 		this.autonomousTurns.delete(GOAL_TURN_TASK_ID);

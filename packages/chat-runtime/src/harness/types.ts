@@ -80,7 +80,6 @@ export interface HarnessAdapter {
 	/** Whether a new session of this agent can start as a `fork` of this one. */
 	canFork?(cut?: ForkCut): boolean;
 	stopBackgroundTask?(taskId: string): Promise<boolean>;
-	/** Resolves false when there is no goal, or the agent cannot do this to it. */
 	controlGoal?(action: GoalAction): Promise<boolean>;
 	steerSubagent?(taskId: string, content: UserContent[]): Promise<boolean>;
 	backgroundSubagent?(taskId: string): Promise<boolean>;

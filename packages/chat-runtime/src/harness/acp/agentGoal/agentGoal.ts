@@ -47,7 +47,6 @@ const threadStatusSchema = z.looseObject({
 
 export type ThreadActivity = "working" | "failed" | "idle";
 
-/** What Codex says its thread is doing; undefined when `raw` does not say. */
 export function readThreadActivity(raw: unknown): ThreadActivity | undefined {
 	const parsed = threadStatusSchema.safeParse(raw);
 	if (!parsed.success) return undefined;
@@ -62,10 +61,9 @@ export function readThreadActivity(raw: unknown): ThreadActivity | undefined {
 }
 
 /**
- * The goal an agent is pursuing, from the snapshots it publishes. Codex stamps
- * each one with `updatedAt` and reports every change. Claude does not: it says
- * nothing when a goal is met, and reports no goal when a turn is stopped
- * although its CLI keeps the goal for the next prompt.
+ * Codex stamps each goal snapshot with `updatedAt` and reports every change.
+ * Claude does not: it says nothing when a goal is met, and reports no goal
+ * when a turn is stopped although its CLI keeps the goal for the next prompt.
  */
 export class AgentGoal {
 	private actions: GoalAction[] = [];
@@ -107,7 +105,6 @@ export class AgentGoal {
 		this.set(cleared ? null : snapshot);
 	}
 
-	/** `pursued` is false for a turn that could not have met the goal. */
 	turnEnded({ pursued }: { pursued: boolean }): void {
 		if (pursued && !this.reportsChanges) this.clear();
 	}

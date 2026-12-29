@@ -9,7 +9,6 @@ const overflows = (element: Element) =>
 
 export function useFooterTier(
 	rootRef: RefObject<HTMLElement | null>,
-	/** Changes when the footer gains, loses or resizes an item. */
 	contentKey?: string,
 ) {
 	const [tier, setTier] = useState(0);
