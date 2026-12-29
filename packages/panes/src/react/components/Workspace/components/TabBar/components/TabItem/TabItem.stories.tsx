@@ -119,6 +119,12 @@ export const Renaming: Story = {
 		const input = await canvas.findByRole("textbox");
 		await expect(input).toHaveValue(PANES.store.data.title);
 		await expect(input).toHaveFocus();
+		fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+		await expect(input).toHaveFocus();
+		fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+		await expect(input).toHaveFocus();
+		fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+		await expect(input).toHaveFocus();
 	},
 };
 

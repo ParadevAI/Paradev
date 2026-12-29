@@ -1,3 +1,4 @@
+import { isImeComposing } from "@superset/ui/lib/keyboard";
 import { useEffect, useState } from "react";
 
 interface EditableTitleProps {
@@ -38,6 +39,7 @@ export function EditableTitle({
 			onChange={(event) => setDraft(event.target.value)}
 			onBlur={save}
 			onKeyDown={(event) => {
+				if (isImeComposing(event)) return;
 				if (event.key === "Enter") {
 					event.preventDefault();
 					event.currentTarget.blur();
