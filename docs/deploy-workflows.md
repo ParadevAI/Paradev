@@ -43,7 +43,7 @@ enabling before you dispatch.
 
 ## Preview database lifetime
 
-The Neon database expires 14 days after its last successful creation or renewal.
+The Neon database expires 3 days after its last successful creation or renewal.
 Existing previews adopt this policy on their next deployment. A push before
 expiration renews the database. Visiting the preview does not extend its
 lifetime. Closing the PR still triggers immediate cleanup.
