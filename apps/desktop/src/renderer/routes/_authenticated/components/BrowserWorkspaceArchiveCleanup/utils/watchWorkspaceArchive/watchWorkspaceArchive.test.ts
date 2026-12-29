@@ -102,32 +102,30 @@ describe("watchWorkspaceArchive", () => {
 		expect(watch.destroy).toHaveBeenCalledTimes(1);
 	});
 
-	it.each([
-		["an unarchive", NOT_ARCHIVED],
-		["a delete", null],
-	])("cancels the pending destroy on %s", (_name, workspace) => {
-		const watch = setup();
-		watch.emit(USER_ARCHIVED);
-		expect(watch.timers.size).toBe(1);
+	it("cancels the pending destroy on an unarchive or a delete", () => {
+		for (const workspace of [NOT_ARCHIVED, null]) {
+			const watch = setup();
+			watch.emit(USER_ARCHIVED);
+			expect(watch.timers.size).toBe(1);
 
-		watch.advance(WORKSPACE_ARCHIVE_GRACE_MS / 2);
-		watch.emit(workspace);
-		watch.advance(WORKSPACE_ARCHIVE_GRACE_MS);
+			watch.advance(WORKSPACE_ARCHIVE_GRACE_MS / 2);
+			watch.emit(workspace);
+			watch.advance(WORKSPACE_ARCHIVE_GRACE_MS);
 
-		expect(watch.destroy).not.toHaveBeenCalled();
-		expect(watch.timers.size).toBe(0);
+			expect(watch.destroy).not.toHaveBeenCalled();
+			expect(watch.timers.size).toBe(0);
+		}
 	});
 
-	it.each([
-		"merged",
-		"deleted",
-	] as const)("leaves a workspace archived as %s alone", (archiveReason) => {
-		const watch = setup();
-		watch.emit({ archivedAt: ARCHIVED_AT, archiveReason });
-		watch.advance(WORKSPACE_ARCHIVE_GRACE_MS * 2);
+	it("leaves a workspace archived as merged or deleted alone", () => {
+		for (const archiveReason of ["merged", "deleted"] as const) {
+			const watch = setup();
+			watch.emit({ archivedAt: ARCHIVED_AT, archiveReason });
+			watch.advance(WORKSPACE_ARCHIVE_GRACE_MS * 2);
 
-		expect(watch.destroy).not.toHaveBeenCalled();
-		expect(watch.timers.size).toBe(0);
+			expect(watch.destroy).not.toHaveBeenCalled();
+			expect(watch.timers.size).toBe(0);
+		}
 	});
 
 	it("stops listening and clears the pending destroy when stopped", () => {
