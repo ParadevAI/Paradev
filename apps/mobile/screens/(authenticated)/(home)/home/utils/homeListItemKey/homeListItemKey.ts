@@ -4,8 +4,6 @@ export function homeListItemKey(item: HomeListItem): string {
 	switch (item.kind) {
 		case "placeLabel":
 			return `host:${item.placeId}`;
-		case "placeEmpty":
-			return `empty:${item.placeId}`;
 		case "projectHeader":
 			return `project:${item.machineId}:${item.projectId}`;
 		case "folderHeader":

@@ -13949,9 +13949,6 @@ msgstr "Không có tự động hóa nào đã lưu trữ"
 msgid "No archived pages"
 msgstr "Không có trang nào đã lưu trữ"
 
-msgid "No archived workspaces"
-msgstr "Không có workspace nào đã lưu trữ"
-
 msgid "No assignee"
 msgstr "Không có người phụ trách"
 
@@ -14012,9 +14009,6 @@ msgstr "Không có môi trường đám mây nào mở {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Không có workspace đám mây"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Không có workspace cloud nào khớp với các bộ lọc này"
 
 msgid "No cloud workspaces yet"
 msgstr "Chưa có workspace cloud nào"
@@ -14386,9 +14380,6 @@ msgstr "Không có dự án nào khớp với \"{trimmedFilterQuery}\""
 
 msgid "No projects match."
 msgstr "Không có dự án nào khớp."
-
-msgid "No projects on this host yet"
-msgstr "Chưa có dự án nào trên host này"
 
 msgid "No projects to link."
 msgstr "Không có dự án nào để liên kết."
@@ -24656,11 +24647,11 @@ msgstr "Chúng tôi đã chọn các trích dẫn này. Bài đăng trên X có 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Không thể xác nhận gói đăng ký AWS Marketplace của bạn"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Chúng tôi không thể kết nối tới {appName} để xem máy có trực tuyến không. Hãy kiểm tra kết nối và thử lại."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Không thể kết nối với thiết bị. Vui lòng thử lại sau giây lát."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Chúng tôi không thể kết nối tới máy chủ này. Hãy kiểm tra kết nối và thử lại."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Chúng tôi không dự báo tự vận hành hoàn toàn vào năm 2026 hay 2027. Những ẩn số thành thật: liệu agent review có trụ được trước độ phức tạp đối kháng hay không, liệu đặc tả có thay được việc đọc code làm chỗ dựa niềm tin ở quy mô lớn hay không, và liệu kinh tế điện toán có giữ cho ca đêm rẻ hơn những con người mà nó hỗ trợ hay không. F5 là một mục trong thang chấm để ta nhận ra khi nó xảy ra, không phải một lời hứa."
@@ -25172,6 +25163,9 @@ msgstr "Workspace bạn lưu trữ sẽ ở đây cho đến khi bị xóa."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace bạn có thể mở sẽ xuất hiện ở đây."
+
+msgid "Workspaces you create will appear here"
+msgstr "Các workspace bạn tạo sẽ xuất hiện tại đây"
 
 msgid "worktree"
 msgstr "worktree"
