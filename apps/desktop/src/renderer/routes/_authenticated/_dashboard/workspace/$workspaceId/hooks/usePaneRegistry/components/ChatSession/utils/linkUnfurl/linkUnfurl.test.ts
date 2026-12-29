@@ -140,6 +140,19 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "webflow" } },
 		],
 		[
+			"https://www.postman.com/acme/public-workspace/collection/00000000-0000-4000-8000-000000000000",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		[
+			"https://acme.postman.co/workspace/00000000-0000-4000-8000-000000000000",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		[
+			"https://documenter.getpostman.com/view/12345678/example",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		["https://00000000.mock.pstmn.io/customers", null],
+		[
 			"https://app.superset.sh/environments/e1",
 			{ icon: { kind: "environment" } },
 		],

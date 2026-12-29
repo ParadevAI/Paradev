@@ -794,6 +794,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "postman",
+		version: "1.0.0",
+		description: "Manage collections, specs, mocks, and monitors",
+		interface: { displayName: "Postman", category: "Developer tools" },
+		mcpServers: {
+			postman: { type: "http", url: "https://mcp.postman.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

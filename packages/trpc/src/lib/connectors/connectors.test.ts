@@ -2250,6 +2250,114 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("postman_mcp", () => {
+		const postmanUser = (user: {
+			id?: number;
+			teamId: number;
+			teamName: string;
+		}) => ({
+			user: {
+				sub: "00000000-0000-4000-8000-0000000000aa",
+				username: "example-user",
+				email: "user@example.test",
+				fullName: "Example User",
+				avatar: null,
+				isPublic: false,
+				emailVerified: true,
+				teamDomain: "",
+				roles: ["user"],
+				...user,
+			},
+		});
+
+		const respondTool = (result: Record<string, unknown>) => {
+			const calls: { url: string; auth: string | null; params?: unknown }[] =
+				[];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: unknown;
+						})
+					: {};
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const isTool = body.method === "tools/call";
+				if (isTool)
+					calls.push({
+						url,
+						auth: new Headers(init.headers).get("authorization"),
+						params: body.params,
+					});
+				return new Response(
+					JSON.stringify({
+						jsonrpc: "2.0",
+						id: body.id,
+						result: isTool ? result : { protocolVersion: "2025-06-18" },
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const asText = (payload: unknown) => ({
+			content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+		});
+
+		const probe = (type: "oauth2" | "api_key" = "oauth2") =>
+			probeIdentity(
+				"postman_mcp",
+				connectorMethod(requireConnector("postman_mcp"), type),
+				"postman-token",
+			);
+
+		test.each([
+			"oauth2",
+			"api_key",
+		] as const)("reads the user and team from getAuthenticatedUser for %s", async (type) => {
+			const calls = respondTool(
+				asText(postmanUser({ id: 10000001, teamId: 101, teamName: "Team A" })),
+			);
+
+			const identity = await probe(type);
+
+			expect(calls).toEqual([
+				{
+					url: "https://mcp.postman.com/mcp",
+					auth: "Bearer postman-token",
+					params: { name: "getAuthenticatedUser", arguments: {} },
+				},
+			]);
+			expect(identity).toEqual({
+				account: { id: "10000001", label: "Team A" },
+				user: { id: "10000001", label: "user@example.test" },
+			});
+		});
+
+		test("connects a user who is in no team", async () => {
+			respondTool(
+				asText(postmanUser({ id: 10000003, teamId: 0, teamName: "" })),
+			);
+
+			const identity = await probe();
+
+			expect(identity.account.id).toBe("10000003");
+			expect(identity.user?.label).toBe("user@example.test");
+		});
+
+		test("fails the connect when Postman names no user ID or refuses the token", async () => {
+			respondTool(asText(postmanUser({ teamId: 101, teamName: "Team A" })));
+			await expect(probe()).rejects.toThrow("returned nothing at $.user.id");
+
+			respondTool({
+				isError: true,
+				content: [{ type: "text", text: "API request failed: 401" }],
+			});
+			await expect(probe()).rejects.toThrow("API request failed: 401");
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -2981,6 +3089,29 @@ describe("authorizeUrl for a dynamic client", () => {
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.postman.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.postman.com/mcp",
+				authorization_servers: ["https://mcp.postman.com"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://mcp.postman.com/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.postman.com",
+				authorization_endpoint: "https://mcp.postman.com/authorize",
+				token_endpoint: "https://mcp.postman.com/token",
+				registration_endpoint: "https://mcp.postman.com/register",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"urn:ietf:params:oauth:grant-type:jwt-bearer",
+				],
+				token_endpoint_auth_methods_supported: [
+					"none",
+					"client_secret_basic",
+					"client_secret_post",
+				],
+				code_challenge_methods_supported: ["S256"],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
 				resource: "https://mcp.monday.com/mcp",
 				authorization_servers: ["https://auth.monday.com/mcp"],
@@ -3131,6 +3262,22 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("scope")).toBe(
 			"reader writer observability offline_access",
 		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("postman_mcp uses the metadata document and asks for no scope", async () => {
+		const url = await authorize("postman_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.postman.com/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/postman_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.postman.com/mcp",
+		);
+		expect(url.searchParams.has("scope")).toBe(false);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 

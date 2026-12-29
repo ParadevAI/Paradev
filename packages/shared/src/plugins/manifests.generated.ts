@@ -2088,6 +2088,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"postman": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "postman",
+		"version": "1.0.0",
+		"description": "Work in Postman: search and edit collections, environments and API specs, run collections, and manage mock servers, monitors and workspaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"postman",
+			"api",
+			"collections",
+			"openapi",
+			"api-testing",
+			"mock-servers"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Postman",
+					"category": "Developer tools",
+					"icon": "postman"
+				},
+				"connector": {
+					"slug": "postman_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.postman.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

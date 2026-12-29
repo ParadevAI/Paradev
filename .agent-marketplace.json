@@ -506,6 +506,16 @@
 			"category": "data & apis",
 			"source": "./plugins/apollo",
 			"version": "1.0.0"
+		},
+		{
+			"name": "postman",
+			"description": "Work in Postman: search and edit collections, environments and API specs, run collections, and manage mock servers, monitors and workspaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/postman",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
