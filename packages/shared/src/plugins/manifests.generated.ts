@@ -2168,7 +2168,7 @@ export const FIRST_PARTY_MANIFESTS = {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "clerk",
 		"version": "1.0.0",
-		"description": "Work with Clerk authentication: manage applications, instance settings, users and domains, read Organizations and activity, and get Clerk SDK snippets.",
+		"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"

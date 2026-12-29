@@ -1,10 +1,10 @@
 ---
 title: Clerk
 seoTitle: Clerk Plugin
-description: "Work with Clerk authentication from your coding agent: manage applications, instance settings, users and domains, read Organizations and activity, and get Clerk SDK snippets."
+description: "Work with Clerk authentication from your coding agent: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets."
 ---
 
-Work with Clerk authentication: manage applications, instance settings, users and domains, read Organizations and activity, and get Clerk SDK snippets.
+Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.
 
 ## MCP Server
 
@@ -18,8 +18,8 @@ Tools come from Clerk's own MCP server at `https://mcp.clerk.com/mcp`. Paradev p
 | Users | `list_users`, `get_user` | `create_user`, `update_user`, `update_user_metadata`, `revoke_client`, `create_test_session` |
 | Organizations | `list_organizations`, `get_organization`, `list_organization_memberships`, `list_user_organization_memberships` | |
 | Activity and logs | `get_user_activity`, `get_organization_activity`, `get_agent_activity`, `list_logs`, `list_log_group_events` | |
-| Production and domains | `list_domains`, `get_domain_status`, `get_deploy_oauth_providers` | `create_production_instance`, `check_domain_dns` |
-| Your own MCP server | `check_mcp_server`, `list_application_feedback`, `get_mcp_analytics_report`, `list_mcp_analytics_events` | `configure_mcp_server` |
+| Production and domains | `list_domains`, `get_domain_status`, `get_deploy_oauth_providers` | `create_production_instance`, `check_domain_dns` (starts a DNS check) |
+| Your own MCP server | `list_application_feedback`, `get_mcp_analytics_report`, `list_mcp_analytics_events` | `configure_mcp_server`, `check_mcp_server` (can start a new check, changes no settings) |
 | SDK snippets | `clerk_sdk_snippet`, `list_clerk_sdk_snippets` | |
 | Feedback to Clerk | | `submit_feedback` |
 
@@ -27,18 +27,21 @@ Tools come from Clerk's own MCP server at `https://mcp.clerk.com/mcp`. Paradev p
 
 Many tools take an `instance`, which can be `development` or `production`. The write tools can change your live app:
 
-- `patch_instance_config` and `put_instance_config` apply to the live instance immediately. A wrong value can change how your users sign in. Ask the agent to use `dry_run` first.
+- `patch_instance_config` and `put_instance_config` apply to the live instance immediately. `put_instance_config` replaces the whole configuration. A wrong value can change how your users sign in. With the `destructive` option, both tools can delete session templates, custom OAuth providers and minimum app versions. Ask the agent to use `dry_run` first.
+- `create_application` and `create_production_instance` can return the Secret Key of the new instance, encrypted to a key that the agent supplies. The agent can then decrypt it.
+- `create_redirect_url` allows a new address to receive users after single sign-on.
+- `enable_native_api`, `create_ios_application` and `create_android_application` can be undone only in the Clerk Dashboard.
 - `create_user`, `update_user` and `update_user_metadata` change real user records when the instance is `production`. `update_user` can also let a user bypass Clerk's Device Trust check.
 - `revoke_client` signs a user out of one browser or device. This is permanent.
 - `update_application` renames an application. Your users see the name on sign-in screens and in emails.
 - `create_production_instance` and `claim_application` cannot be undone.
-- `configure_mcp_server` also changes OAuth settings when it adds the first MCP server to an instance.
+- `configure_mcp_server` can replace a registered MCP server URL. It also changes OAuth settings when it adds the first MCP server to an instance.
 - `create_browser_session` and `create_test_session` return a one-time link that signs a browser in. The first opens the Clerk Dashboard as you, and that session is read-only. The second opens your local app as a user of the development instance. The agent sees these links. Treat them as passwords.
-- `submit_feedback` sends a report about the MCP server to the Clerk team. Clerk tells agents that they can use it without asking you.
+- `submit_feedback` sends a report about the MCP server to the Clerk team, with your Clerk user ID. Clerk tells agents that they can use it without asking you.
 
 ### Personal data
 
-These tools can return personal data about the people who use your app, such as names, email addresses and phone numbers. The agent reads that data, and so does the model provider that it uses. Use a development instance with test users when you can.
+These tools can return personal data about the people who use your app, such as names, email addresses, phone numbers and sign-in events. The agent reads that data, and so does the model provider that it uses. Use a development instance with test users when you can.
 
 ## Authentication
 
@@ -56,7 +59,7 @@ Paradev asks for these scopes:
 | `offline_access` | Renew the sign-in |
 | `user:org:read` | Know which workspaces you selected |
 | `applications:read` | Read applications and MCP server metrics |
-| `applications:manage` | Create and rename applications, and read and change instance settings |
+| `applications:manage` | Create and rename applications, create production instances, register native apps, allow redirect URLs, and read and change instance settings, such as OAuth credentials |
 | `application_logs:read` | Read log events |
 | `users:read` | Read users and Organization members |
 | `users:manage` | Create and update users |
@@ -76,7 +79,7 @@ If you select more than one workspace, one of them is the default: your active w
 
 ## Limits
 
-- The agent can do only what your workspace role allows. Every role can read your app's users, but a Viewer cannot change anything. A Developer can change settings and users only in development instances. Only an Owner or Admin can create applications and production instances. Clerk offers only the Owner and Viewer roles on the Hobby and Pro plans.
+- The agent can do only what your workspace role allows. Every role can read your app's users, but a Viewer cannot change anything. A Developer can change settings and users only in development instances. Support can change users, but not settings. Only an Owner or Admin can create applications and production instances. Clerk offers only the Owner and Viewer roles on the Hobby and Pro plans.
 - The agent cannot set passwords. Set them in the Clerk Dashboard or with the Clerk CLI.
 - `list_domains` needs a production instance.
 - `create_test_session` works only with a development instance.

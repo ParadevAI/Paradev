@@ -529,7 +529,7 @@
 		},
 		{
 			"name": "clerk",
-			"description": "Work with Clerk authentication: manage applications, instance settings, users and domains, read Organizations and activity, and get Clerk SDK snippets.",
+			"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
 			"author": {
 				"name": "Paradev"
 			},

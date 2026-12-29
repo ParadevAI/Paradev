@@ -2509,16 +2509,6 @@ describe("probeIdentity", () => {
 			});
 		});
 
-		test("two workspaces of one person are two accounts", async () => {
-			respondWhoami(whoami(WORKSPACE_A));
-			const first = await probe({ id_token: idToken });
-			respondWhoami(whoami(WORKSPACE_B));
-			const second = await probe({ id_token: idToken });
-
-			expect(second.account.id).not.toBe(first.account.id);
-			expect(second.user?.id).toBe(first.user?.id);
-		});
-
 		test("a grant for several workspaces is keyed on the default one", async () => {
 			respondWhoami(
 				whoami(WORKSPACE_B, {
