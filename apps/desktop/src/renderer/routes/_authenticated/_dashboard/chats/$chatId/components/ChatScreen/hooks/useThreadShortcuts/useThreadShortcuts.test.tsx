@@ -17,6 +17,7 @@ afterEach(() => {
 const CODES: Record<string, string> = {
 	left: "ArrowLeft",
 	right: "ArrowRight",
+	tab: "Tab",
 };
 
 function press(id: HotkeyId) {
@@ -53,7 +54,12 @@ function setup(active: string | null, enabled = true) {
 		place.append(document.createElement("input"));
 		document.body.append(place);
 	}
-	const calls = { onShow: mock(), onClose: mock(), onNew: mock() };
+	const calls = {
+		onShow: mock(),
+		onClose: mock(),
+		onCloseTab: mock(),
+		onNew: mock(),
+	};
 	renderHook(() =>
 		useThreadShortcuts({
 			enabled,
@@ -61,6 +67,7 @@ function setup(active: string | null, enabled = true) {
 			active,
 			...calls,
 			onClose: active === null ? undefined : calls.onClose,
+			onCloseTab: active === null ? undefined : calls.onCloseTab,
 		}),
 	);
 	return {
@@ -76,17 +83,25 @@ test("the keys step through the tabs, the main conversation first, and wrap", ()
 	press("PREV_TAB");
 	press("JUMP_TO_TAB_3");
 	press("JUMP_TO_TAB_9");
-	expect(onShow.mock.calls).toEqual([["a"], ["b"], ["b"]]);
+	press("NEXT_TAB_ALT");
+	press("PREV_TAB_ALT");
+	expect(onShow.mock.calls).toEqual([["a"], ["b"], ["b"], ["a"], ["b"]]);
 });
 
 test("one press closes one tab, and the main conversation stays", () => {
 	const thread = setup("a");
 	press("CLOSE_PANE");
 	expect(thread.onClose).toHaveBeenCalledTimes(1);
+	expect(thread.onCloseTab).not.toHaveBeenCalled();
+	press("CLOSE_TAB");
+	expect(thread.onClose).toHaveBeenCalledTimes(1);
+	expect(thread.onCloseTab).toHaveBeenCalledTimes(1);
 	cleanup();
 	const main = setup(null);
 	press("CLOSE_PANE");
+	press("CLOSE_TAB");
 	expect(main.onClose).not.toHaveBeenCalled();
+	expect(main.onCloseTab).not.toHaveBeenCalled();
 });
 
 test("the keys act in the chat, not in the list of chats", () => {

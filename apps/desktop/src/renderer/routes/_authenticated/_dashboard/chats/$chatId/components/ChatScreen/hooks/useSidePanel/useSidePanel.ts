@@ -108,6 +108,11 @@ export function useSidePanel({
 				.closePane({ tabId: active.tabId, paneId: active.pane.id });
 	}, [store]);
 
+	const closeTab = useCallback(() => {
+		const tab = store.getState().getActiveTab();
+		if (tab) store.getState().removeTab(tab.id);
+	}, [store]);
+
 	const tabs = useStore(store, (current) => current.tabs);
 	const activeTabId = useStore(store, (current) => current.activeTabId);
 	const inFront = useMemo(
@@ -127,6 +132,7 @@ export function useSidePanel({
 		openPane,
 		closePanes,
 		closeFocused,
+		closeTab,
 		/** What is on screen beside the conversation. */
 		inFront,
 	};

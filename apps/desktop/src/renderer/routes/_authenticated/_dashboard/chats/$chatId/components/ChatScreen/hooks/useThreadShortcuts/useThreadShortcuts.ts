@@ -8,8 +8,10 @@ interface UseThreadShortcutsOptions {
 	/** Null for the main conversation, the first tab. */
 	active: string | null;
 	onShow: (tab: string | null) => void;
-	/** Closes the tab in front where the person is; undefined where none can close. */
+	/** Closes the pane in front where the person is; undefined where none can close. */
 	onClose: (() => void) | undefined;
+	/** The same for the whole tab: one in the sidebar can be split into panes. */
+	onCloseTab: (() => void) | undefined;
 	onNew: () => void;
 }
 
@@ -20,6 +22,7 @@ export function useThreadShortcuts({
 	active,
 	onShow,
 	onClose,
+	onCloseTab,
 	onNew,
 }: UseThreadShortcutsOptions) {
 	const options = {
@@ -42,20 +45,27 @@ export function useThreadShortcuts({
 		const tab = all[index];
 		if (tab !== undefined) onShow(tab);
 	};
-	// Both ids have the same keys unless a person changed one, and one press closes one tab.
+	// Two of these ids have the same keys unless a person changed one, and one press closes one tab.
 	const closedBy = useRef<KeyboardEvent | null>(null);
-	const close = (event: KeyboardEvent) => {
-		if (closedBy.current === event) return;
-		closedBy.current = event;
-		onClose?.();
-	};
+	const closing =
+		(close: (() => void) | undefined) => (event: KeyboardEvent) => {
+			if (closedBy.current === event) return;
+			closedBy.current = event;
+			close?.();
+		};
 	const closeOptions = { ...options, enabled: !!onClose };
 
 	useHotkey("NEW_GROUP", onNew, options);
-	useHotkey("CLOSE_PANE", close, closeOptions);
-	useHotkey("CLOSE_TERMINAL", close, closeOptions);
+	useHotkey("CLOSE_PANE", closing(onClose), closeOptions);
+	useHotkey("CLOSE_TERMINAL", closing(onClose), closeOptions);
+	useHotkey("CLOSE_TAB", closing(onCloseTab), {
+		...options,
+		enabled: !!onCloseTab,
+	});
 	useHotkey("PREV_TAB", () => step(-1), options);
 	useHotkey("NEXT_TAB", () => step(1), options);
+	useHotkey("PREV_TAB_ALT", () => step(-1), options);
+	useHotkey("NEXT_TAB_ALT", () => step(1), options);
 	useHotkey("JUMP_TO_TAB_1", () => jump(0), options);
 	useHotkey("JUMP_TO_TAB_2", () => jump(1), options);
 	useHotkey("JUMP_TO_TAB_3", () => jump(2), options);

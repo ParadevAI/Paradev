@@ -286,16 +286,14 @@ export function ChatScreen({
 		);
 		openTab(unsent ?? newThreadId());
 	};
+	const closeActive = activeTab ? () => close(activeTab) : undefined;
 	useThreadShortcuts({
 		enabled: hasThreads,
 		tabs,
 		active: activeTab,
 		onShow: show,
-		onClose: isSideFocused
-			? panel.closeFocused
-			: activeTab
-				? () => close(activeTab)
-				: undefined,
+		onClose: isSideFocused ? panel.closeFocused : closeActive,
+		onCloseTab: isSideFocused ? panel.closeTab : closeActive,
 		onNew: startThread,
 	});
 	useRightSidebarHotkeys({
