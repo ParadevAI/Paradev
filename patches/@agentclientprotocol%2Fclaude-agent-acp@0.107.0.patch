@@ -1,0 +1,17 @@
+diff --git a/dist/v1/acp-agent.js b/dist/v1/acp-agent.js
+index eb1c8998e3c796083c028eb14b691f3889ac3175..9260bef1ed83b28955618e10d329a815bd8ced8f 100644
+--- a/dist/v1/acp-agent.js
++++ b/dist/v1/acp-agent.js
+@@ -3826,7 +3826,11 @@ export class ClaudeAcpAgent {
+                         const isAutonomousResult = startedByClaudeCode && !answersPendingPrompt(message);
+                         // A placeholder result (`num_turns: 0`, see below) comes before
+                         // the followup that answers it, so the autonomous turn goes on.
+-                        if (isAutonomousResult &&
++                        // A result with no turn to claim it also ends the cycle,
++                        // whatever its origin says (backported from 0.120.1).
++                        const endsOwnCycle = isAutonomousResult ||
++                            (!session.cancelled && !session.activeTurn && !firstUnsettledQueuedTurn());
++                        if (endsOwnCycle &&
+                             asyncTasks.autonomousTurnOpen &&
+                             (message.num_turns > 0 || message.is_error)) {
+                             await asyncTasks.autonomousTurnEnded(message.is_error ? "failed" : "completed");
