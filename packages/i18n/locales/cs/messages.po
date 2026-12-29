@@ -14943,6 +14943,9 @@ msgstr "Při změně okna"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Na vašem počítači. Repozitáře, pracovní stromy, výstup terminálu a relace agentů zůstávají ve výchozím nastavení lokálně; cloudová synchronizace zahrnuje jen metadata účtu a organizace. Volání modelů jdou k vašemu poskytovateli AI, a pokud používáte účet agenta typu „Spravováno“, procházejí přes router Paradev."
 
+msgid "On-device dictation language"
+msgstr "Jazyk diktování v zařízení"
+
 msgid "On-screen Keyboard"
 msgstr "Klávesnice na obrazovce"
 
@@ -21730,6 +21733,9 @@ msgstr "Synchronizuje se jako @{syncsAs}"
 msgid "System"
 msgstr "Systémový"
 
+msgid "System default"
+msgstr "Výchozí systémový"
+
 msgid "System design"
 msgstr "Návrh systému"
 
@@ -22352,6 +22358,9 @@ msgstr "Instalace přestala odpovídat."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Popis práce se posouvá. Z inženýrů přestávají být písaři s vkusem a stávají se dispečery s vkusem: rozkládají práci, směrují ji flotilám a rozsuzují konflikty mezi agenty, kteří sáhli na stejný modul."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Jazyk, který přepisuje váš Mac. ChatGPT a servery Paradevu toto nastavení nepoužívají."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Nejnovější změny, vylepšení a nové funkce v Paradev. Aktualizováno každý týden. Podrobné poznámky k vydání najdete v <0>GitHub Releases<1/></0>"
@@ -25596,6 +25605,9 @@ msgstr "Odkaz na GitHub pochází z účtu, kterým jste se přihlásili, proto 
 
 msgid "Your last payment failed."
 msgstr "Poslední platba se nezdařila."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Váš Mac tento jazyk zatím neumí přepsat. Přidejte ho v Nastavení systému > Klávesnice > Diktování."
 
 msgid "Your name"
 msgstr "Vaše jméno"

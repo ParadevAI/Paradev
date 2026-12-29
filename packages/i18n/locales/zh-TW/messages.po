@@ -14943,6 +14943,9 @@ msgstr "視窗變更時"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "在你的電腦上。存放庫、工作樹、終端機輸出和代理工作階段預設保留在本機；雲端同步僅涵蓋帳戶和組織中繼資料。模型呼叫會送往你的 AI 供應商；如果你使用「託管」的代理帳戶，呼叫會經過 Paradev 的路由器。"
 
+msgid "On-device dictation language"
+msgstr "裝置端聽寫語言"
+
 msgid "On-screen Keyboard"
 msgstr "螢幕鍵盤"
 
@@ -21730,6 +21733,9 @@ msgstr "以 @{syncsAs} 身分同步"
 msgid "System"
 msgstr "跟隨系統"
 
+msgid "System default"
+msgstr "系統預設"
+
 msgid "System design"
 msgstr "系統設計"
 
@@ -22352,6 +22358,9 @@ msgstr "安裝已停止回應。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "崗位描述變了。工程師不再是有品味的打字員，而成了有品味的排程員：拆解工作、分派給代理程式叢集、在兩個改了同一個模組的代理程式之間做裁決。"
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "你的 Mac 轉寫使用的語言。ChatGPT 和 Paradev 的伺服器不使用此設定。"
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradev的最新更新、改進和新功能，每週更新。詳細的釋出說明見<0>GitHub Releases<1/></0>"
@@ -25596,6 +25605,9 @@ msgstr "你的 GitHub 連結來自登入所用的帳號，因此顯示為已驗�
 
 msgid "Your last payment failed."
 msgstr "上次付款失敗。"
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "你的 Mac 目前無法轉寫此語言。請在「系統設定」>「鍵盤」>「聽寫」中加入。"
 
 msgid "Your name"
 msgstr "你的姓名"

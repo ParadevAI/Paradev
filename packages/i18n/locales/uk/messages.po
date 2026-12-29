@@ -14937,6 +14937,9 @@ msgstr "Під час зміни вікна"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "На вашому комп’ютері. Репозиторії, робочі дерева, вивід термінала та сесії агентів типово залишаються локальними; хмарна синхронізація охоплює лише метадані облікового запису й організації. Виклики моделей ідуть до вашого провайдера ШІ та проходять через маршрутизатор Paradev, якщо ви використовуєте обліковий запис агента типу «Керований»."
 
+msgid "On-device dictation language"
+msgstr "Мова диктування на пристрої"
+
 msgid "On-screen Keyboard"
 msgstr "Екранна клавіатура"
 
@@ -21724,6 +21727,9 @@ msgstr "Синхронізується як @{syncsAs}"
 msgid "System"
 msgstr "Системна"
 
+msgid "System default"
+msgstr "Як у системі"
+
 msgid "System design"
 msgstr "Системний дизайн"
 
@@ -22346,6 +22352,9 @@ msgstr "Встановлення перестало відповідати."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Суть професії змінюється. Інженери перестають бути друкарями зі смаком і стають диспетчерами зі смаком: розбивають роботу на частини, розподіляють її між флотами агентів, розв'язують конфлікти між агентами, які змінили той самий модуль."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Мова, яку розпізнає ваш Mac. ChatGPT і сервери Paradev не використовують це налаштування."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Останні оновлення, покращення й нові функції в Paradev. Оновлюється щотижня. Детальні нотатки до релізів дивіться в <0>GitHub Releases<1/></0>"
@@ -25590,6 +25599,9 @@ msgstr "Ваше посилання на GitHub походить з обліко
 
 msgid "Your last payment failed."
 msgstr "Ваш останній платіж не вдався."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Ваш Mac поки не може розпізнати цю мову. Додайте її в розділі «Системні параметри > Клавіатура > Диктування»."
 
 msgid "Your name"
 msgstr "Ваше ім'я"

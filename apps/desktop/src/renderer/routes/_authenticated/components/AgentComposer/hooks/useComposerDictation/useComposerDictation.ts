@@ -48,6 +48,7 @@ async function blobToWav(blob: Blob): Promise<Uint8Array<ArrayBuffer>> {
 async function requestDesktopTranscription(
 	audio: Blob,
 	signal: AbortSignal,
+	locale: string | undefined,
 ): Promise<DesktopTranscription> {
 	const wav = await fileToBase64(new Blob([await blobToWav(audio)]));
 	const id = crypto.randomUUID();
@@ -56,7 +57,11 @@ async function requestDesktopTranscription(
 	};
 	signal.addEventListener("abort", cancel, { once: true });
 	try {
-		return await electronTrpcClient.dictation.transcribe.mutate({ wav, id });
+		return await electronTrpcClient.dictation.transcribe.mutate({
+			wav,
+			id,
+			locale,
+		});
 	} finally {
 		signal.removeEventListener("abort", cancel);
 	}
@@ -107,6 +112,7 @@ export function createComposerDictation({
 	request,
 	notify,
 	transcribeOnDesktop,
+	chosenLanguage,
 }: {
 	request: TranscribeRequest;
 	notify: (message: string) => void;
@@ -114,14 +120,17 @@ export function createComposerDictation({
 	transcribeOnDesktop?: (
 		audio: Blob,
 		signal: AbortSignal,
+		locale: string | undefined,
 	) => Promise<DesktopTranscription>;
+	chosenLanguage?: () => string | null;
 }): PromptInputDictation {
 	return {
 		maxSeconds: DICTATION_MAX_SECONDS,
 		audioBitsPerSecond: DICTATION_AUDIO_BITS_PER_SECOND,
 		async transcribe(audio, { signal }) {
 			if (transcribeOnDesktop) {
-				const local = await transcribeOnDesktop(audio, signal).catch(
+				const locale = chosenLanguage?.() ?? undefined;
+				const local = await transcribeOnDesktop(audio, signal, locale).catch(
 					(error: unknown): DesktopTranscription => ({
 						ok: false,
 						error: "failed",
@@ -133,6 +142,15 @@ export function createComposerDictation({
 				if (local.ok) return local.text;
 				signal.throwIfAborted();
 				console.warn("[dictation] desktop transcription failed", local);
+				if (locale && local.error === "unsupported-locale")
+					notify(
+						i18n._(
+							msg({
+								message:
+									"Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation.",
+							}),
+						),
+					);
 			}
 			if (audio.size > DICTATION_MAX_AUDIO_BYTES)
 				throw new DictationError(
@@ -174,6 +192,7 @@ export function useComposerDictation(): PromptInputDictation | undefined {
 				notify: (message) => toast.error(message),
 				transcribeOnDesktop:
 					desktopAvailable === false ? undefined : requestDesktopTranscription,
+				chosenLanguage: () => useSettings.getState().dictationLanguage,
 			}),
 		[desktopAvailable],
 	);

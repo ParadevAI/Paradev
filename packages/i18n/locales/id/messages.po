@@ -14943,6 +14943,9 @@ msgstr "Saat jendela berubah"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Di komputer Anda. Repositori, worktree, output terminal, dan sesi agen tetap lokal secara default; sinkronisasi cloud hanya mencakup metadata akun dan organisasi. Panggilan model menuju penyedia AI Anda, dan melewati router Paradev jika Anda memakai akun agen “Terkelola”."
 
+msgid "On-device dictation language"
+msgstr "Bahasa dikte di perangkat"
+
 msgid "On-screen Keyboard"
 msgstr "Keyboard di Layar"
 
@@ -21730,6 +21733,9 @@ msgstr "Disinkronkan sebagai @{syncsAs}"
 msgid "System"
 msgstr "Sistem"
 
+msgid "System default"
+msgstr "Default sistem"
+
 msgid "System design"
 msgstr "Desain sistem"
 
@@ -22352,6 +22358,9 @@ msgstr "Pemasangan berhenti merespons."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Deskripsi pekerjaannya bergeser. Engineer berhenti menjadi juru ketik berselera dan menjadi pengatur lalu lintas berselera: memecah pekerjaan, mengarahkannya ke armada agen, menengahi konflik antara agen yang sama-sama menyentuh modul yang sama."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Bahasa yang ditranskripsikan Mac Anda. ChatGPT dan server Paradev tidak menggunakan pengaturan ini."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Pembaruan, peningkatan, dan fitur terbaru di Paradev. Diperbarui tiap minggu. Untuk catatan rilis lengkap, lihat <0>GitHub Releases<1/></0>"
@@ -25596,6 +25605,9 @@ msgstr "Tautan GitHub Anda berasal dari akun yang Anda gunakan untuk masuk, jadi
 
 msgid "Your last payment failed."
 msgstr "Pembayaran terakhir Anda gagal."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Mac Anda belum dapat mentranskripsikan bahasa ini. Tambahkan di Pengaturan Sistem > Papan Ketik > Dikte."
 
 msgid "Your name"
 msgstr "Nama Anda"

@@ -116,6 +116,23 @@ describe("createComposerDictation", () => {
 		expect(await throwing.transcribe(clip, live)).toBe("from the API");
 	});
 
+	test("says how to add a chosen language the Mac lacks, then uses the API", async () => {
+		const notices: string[] = [];
+		const locales: (string | undefined)[] = [];
+		const dictation = createComposerDictation({
+			request: async () => ({ text: "from the API" }),
+			notify: (message) => notices.push(message),
+			chosenLanguage: () => "nl-NL",
+			transcribeOnDesktop: async (_audio, _signal, locale) => {
+				locales.push(locale);
+				return { ok: false, error: "unsupported-locale", message: "no model" };
+			},
+		});
+		expect(await dictation.transcribe(clip, live)).toBe("from the API");
+		expect(locales).toEqual(["nl-NL"]);
+		expect(notices).toEqual([expect.stringContaining("System Settings")]);
+	});
+
 	test("does not reach the API for a clip cancelled during the desktop attempt", async () => {
 		const controller = new AbortController();
 		let called = false;

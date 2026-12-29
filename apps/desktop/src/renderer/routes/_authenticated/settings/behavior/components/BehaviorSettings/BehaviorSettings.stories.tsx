@@ -13,6 +13,7 @@ const ANSWERS = {
 	"settings.getConfirmOnQuit": () => true,
 	"settings.getShowResourceMonitor": () => false,
 	"settings.getTelemetryState": () => ({ enabled: true, doNotTrack: false }),
+	"window.getPlatform": () => "darwin",
 };
 
 const meta = {
@@ -47,6 +48,11 @@ export const Default: Story = {
 		await expect(
 			canvas.getByRole("switch", { name: "Resource monitor" }),
 		).not.toBeChecked();
+		await expect(
+			await canvas.findByRole("combobox", {
+				name: "On-device dictation language",
+			}),
+		).toHaveTextContent("System default");
 	},
 };
 

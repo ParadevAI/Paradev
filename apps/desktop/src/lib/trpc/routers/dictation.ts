@@ -47,6 +47,7 @@ export const createDictationRouter = () => {
 	const transcribe = async (
 		wav: Uint8Array<ArrayBuffer>,
 		signal: AbortSignal,
+		locale: string | undefined,
 	): Promise<DesktopTranscriptionResult> => {
 		const viaCodex = await codex.transcribe(wav, signal);
 		if (viaCodex?.ok) return { ...viaCodex, engine: "chatgpt" };
@@ -67,7 +68,7 @@ export const createDictationRouter = () => {
 				chatgptError,
 			};
 		}
-		const viaMac = await transcribeNatively({ binary, wav, signal });
+		const viaMac = await transcribeNatively({ binary, wav, locale, signal });
 		return { ...viaMac, engine: "mac", chatgptError };
 	};
 
@@ -83,6 +84,10 @@ export const createDictationRouter = () => {
 				z.object({
 					wav: z.string().min(1).max(MAX_WAV_BASE64_LENGTH),
 					id: z.string().max(64).optional(),
+					locale: z
+						.string()
+						.regex(/^[a-z]{2,3}-[A-Z]{2}$/)
+						.optional(),
 				}),
 			)
 			.mutation(async ({ input }) => {
@@ -95,6 +100,7 @@ export const createDictationRouter = () => {
 							controller.signal,
 							AbortSignal.timeout(DESKTOP_DEADLINE_MS),
 						]),
+						input.locale,
 					);
 				} finally {
 					if (input.id) inFlight.delete(input.id);

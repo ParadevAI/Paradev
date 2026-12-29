@@ -14943,6 +14943,9 @@ msgstr "On window change"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 
+msgid "On-device dictation language"
+msgstr "On-device dictation language"
+
 msgid "On-screen Keyboard"
 msgstr "On-screen Keyboard"
 
@@ -21730,6 +21733,9 @@ msgstr "Syncs as @{syncsAs}"
 msgid "System"
 msgstr "System"
 
+msgid "System default"
+msgstr "System default"
+
 msgid "System design"
 msgstr "System design"
 
@@ -22352,6 +22358,9 @@ msgstr "The install stopped responding."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
@@ -25596,6 +25605,9 @@ msgstr "Your GitHub link comes from the account you signed in with, so it shows 
 
 msgid "Your last payment failed."
 msgstr "Your last payment failed."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
 
 msgid "Your name"
 msgstr "Your name"

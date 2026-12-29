@@ -14943,6 +14943,9 @@ msgstr "창 변경 시"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "사용자의 컴퓨터에서 실행됩니다. 저장소, 워크트리, 터미널 출력, 에이전트 세션은 기본적으로 로컬에 유지되며, 클라우드 동기화는 계정과 조직 메타데이터만 다룹니다. 모델 호출은 AI 제공자에게 전달되며, ‘관리됨’ 에이전트 계정을 사용하면 Paradev 라우터를 거칩니다."
 
+msgid "On-device dictation language"
+msgstr "기기 내 받아쓰기 언어"
+
 msgid "On-screen Keyboard"
 msgstr "화면 키보드"
 
@@ -21730,6 +21733,9 @@ msgstr "@{syncsAs}(으)로 동기화"
 msgid "System"
 msgstr "시스템"
 
+msgid "System default"
+msgstr "시스템 기본값"
+
 msgid "System design"
 msgstr "시스템 설계"
 
@@ -22352,6 +22358,9 @@ msgstr "설치가 응답하지 않습니다."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "직무의 성격이 바뀝니다. 엔지니어는 안목 있는 타자수가 아니라 안목 있는 배차원이 됩니다. 일을 쪼개고, 플릿에 배분하고, 같은 모듈을 건드린 에이전트들 사이의 충돌을 중재합니다."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Mac에서 받아쓰는 언어입니다. ChatGPT와 Paradev 서버는 이 설정을 사용하지 않습니다."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradev의 최신 업데이트, 개선 사항, 새로운 기능. 매주 업데이트됩니다. 자세한 릴리스 노트는 <0>GitHub Releases<1/></0>를 참고하세요"
@@ -25596,6 +25605,9 @@ msgstr "GitHub 링크는 로그인에 사용한 계정에서 가져오므로 확
 
 msgid "Your last payment failed."
 msgstr "최근 결제에 실패했습니다."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Mac에서 아직 이 언어를 받아쓸 수 없습니다. 시스템 설정 > 키보드 > 받아쓰기에서 추가하세요."
 
 msgid "Your name"
 msgstr "이름"

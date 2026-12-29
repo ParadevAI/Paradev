@@ -14943,6 +14943,9 @@ msgstr "ウィンドウ変更時"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "あなたのマシン上です。リポジトリ、ワークツリー、ターミナル出力、エージェントセッションはデフォルトでローカルに保存され、クラウド同期の対象はアカウントと組織のメタデータのみです。モデルの呼び出しはAIプロバイダーに送られ、「管理対象」のエージェントアカウントを使う場合はParadevのルーターを経由します。"
 
+msgid "On-device dictation language"
+msgstr "デバイス上の音声入力の言語"
+
 msgid "On-screen Keyboard"
 msgstr "オンスクリーンキーボード"
 
@@ -21730,6 +21733,9 @@ msgstr "@{syncsAs} として同期"
 msgid "System"
 msgstr "システム"
 
+msgid "System default"
+msgstr "システムのデフォルト"
+
 msgid "System design"
 msgstr "システム設計"
 
@@ -22352,6 +22358,9 @@ msgstr "インストールが応答しなくなりました。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "職務の中身が変わります。エンジニアは審美眼のあるタイピストであることをやめ、審美眼のあるディスパッチャーになります。作業を分解し、フリートに割り振り、同じモジュールに触れたエージェント同士の衝突を裁く役です。"
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Macが文字起こしする言語です。ChatGPTとParadevのサーバーはこの設定を使用しません。"
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradevの最新のアップデート、改善、新機能。毎週更新しています。詳細なリリースノートは<0>GitHub Releases<1/></0>をご覧ください"
@@ -25596,6 +25605,9 @@ msgstr "GitHub のリンクはサインインしたアカウントから取得�
 
 msgid "Your last payment failed."
 msgstr "前回の支払いに失敗しました。"
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "お使いのMacはこの言語をまだ文字起こしできません。「システム設定」>「キーボード」>「音声入力」で追加してください。"
 
 msgid "Your name"
 msgstr "あなたの名前"

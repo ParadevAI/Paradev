@@ -70,12 +70,14 @@ export function parseTranscriberOutput(stdout: string): NativeTranscription {
 export async function transcribeNatively({
 	binary,
 	wav,
+	locale,
 	run = execFile,
 	timeoutMs = TRANSCRIBE_TIMEOUT_MS,
 	signal,
 }: {
 	binary: string;
 	wav: Uint8Array;
+	locale?: string;
 	run?: ExecFile;
 	timeoutMs?: number;
 	signal?: AbortSignal;
@@ -84,7 +86,7 @@ export async function transcribeNatively({
 	const file = path.join(dir, "clip.wav");
 	try {
 		await writeFile(file, wav, { mode: 0o600 });
-		const { stdout } = await run(binary, [file], {
+		const { stdout } = await run(binary, locale ? [file, locale] : [file], {
 			timeout: timeoutMs,
 			signal,
 		});
