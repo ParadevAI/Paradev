@@ -831,6 +831,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"mic",
 			"transcribe",
 			"language",
+			"on-device",
 			"chat",
 			"composer",
 		],
