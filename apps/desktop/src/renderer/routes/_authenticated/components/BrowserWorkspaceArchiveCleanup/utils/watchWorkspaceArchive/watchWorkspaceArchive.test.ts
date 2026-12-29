@@ -5,8 +5,8 @@ import type {
 } from "@superset/workspace-client";
 import {
 	type ArchiveState,
-	WORKSPACE_ARCHIVE_GRACE_MS,
 	watchWorkspaceArchive,
+	WORKSPACE_ARCHIVE_GRACE_MS,
 } from "./watchWorkspaceArchive";
 
 const ARCHIVED_AT = 1_000_000;
