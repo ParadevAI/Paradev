@@ -1,30 +1,39 @@
-import { Trans } from "@lingui/react/macro";
-import Image from "next/image";
-import { CLIENT_LOGOS } from "@/lib/client-logos";
+"use client";
+
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Pause, Play } from "lucide-react";
+import { useState } from "react";
+import { LogoMarquee } from "../LogoMarquee";
 
 export function TrustedBySection() {
+	const { t } = useLingui();
+	const [paused, setPaused] = useState(false);
+	const label = paused
+		? t({ message: "Play the animation" })
+		: t({ message: "Pause the animation" });
+
 	return (
 		<section className="mx-auto w-full max-w-7xl px-5 pt-7 sm:px-8 sm:pt-6">
-			<h2 className="mb-4 text-sm text-muted-foreground">
+			<h2 className="mb-3 text-sm text-muted-foreground">
 				<Trans>Trusted by builders from</Trans>
 			</h2>
-			<div className="grid grid-cols-3 items-center justify-items-center gap-y-5 border-b border-border pb-8 lg:grid-cols-7">
-				{CLIENT_LOGOS.slice(0, 7).map((client) => (
-					<div
-						key={client.name}
-						className="relative w-full min-w-0 opacity-90 in-[.paper]:invert last:hidden lg:last:block"
-						style={{ height: client.height, marginTop: client.marginTop }}
-					>
-						<Image
-							src={client.logo}
-							alt={client.label}
-							fill
-							className={`object-contain px-2 sm:scale-110 sm:px-4 ${client.invert === false ? "" : "brightness-0 invert"}`}
-							style={{ borderRadius: client.borderRadius }}
-							unoptimized
-						/>
-					</div>
-				))}
+			<div className="flex items-center gap-3 border-b border-border pb-7">
+				<div className="min-w-0 flex-1">
+					<LogoMarquee paused={paused} />
+				</div>
+				<button
+					type="button"
+					onClick={() => setPaused(!paused)}
+					aria-label={label}
+					title={label}
+					className="grid size-9 shrink-0 place-content-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-brand pointer-coarse:size-11 motion-reduce:hidden"
+				>
+					{paused ? (
+						<Play aria-hidden className="size-3.5 fill-current" />
+					) : (
+						<Pause aria-hidden className="size-3.5" />
+					)}
+				</button>
 			</div>
 		</section>
 	);

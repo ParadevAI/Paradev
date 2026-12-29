@@ -1,132 +1,80 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import Image from "next/image";
+import {
+	Carousel,
+	CarouselContent,
+	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
+} from "@superset/ui/carousel";
 import { useState } from "react";
-import { TESTIMONIALS, type Testimonial } from "./constants";
+import { TestimonialCard } from "./components/TestimonialCard";
+import { TESTIMONIALS } from "./constants";
 
-function getInitials(name: string) {
-	return name
-		.split(" ")
-		.map((n) => n[0])
-		.join("")
-		.toUpperCase()
-		.slice(0, 2);
-}
-
-function Avatar({ src, name }: { src?: string; name: string }) {
-	if (src) {
-		return (
-			<Image
-				src={src}
-				alt={name}
-				width={40}
-				height={40}
-				className="size-10 rounded-full object-cover"
-			/>
-		);
-	}
-
-	return (
-		<div className="size-10 rounded-full bg-muted flex items-center justify-center text-sm font-medium text-muted-foreground">
-			{getInitials(name)}
-		</div>
-	);
-}
-
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-	const [showOriginal, setShowOriginal] = useState(false);
-	const hasTranslation = !!testimonial.originalContent;
-
-	return (
-		<a
-			href={testimonial.url}
-			target="_blank"
-			rel="noopener noreferrer"
-			className="block h-full rounded-2xl bg-muted/75 p-6 ring-1 ring-inset ring-foreground/5 transition-colors hover:bg-muted focus-visible:outline-brand"
-		>
-			<div className="flex items-start gap-3">
-				<Avatar src={testimonial.avatar} name={testimonial.author} />
-				<div className="flex-1 min-w-0">
-					<div className="flex items-center gap-2">
-						<span className="font-medium text-foreground text-sm">
-							{testimonial.author}
-						</span>
-					</div>
-					<span className="text-muted-foreground text-sm">
-						{testimonial.role ?? testimonial.handle}
-					</span>
-				</div>
-			</div>
-			<p className="mt-4 text-foreground text-[0.95rem] leading-relaxed whitespace-pre-line">
-				{showOriginal ? testimonial.originalContent : testimonial.content}
-			</p>
-			{hasTranslation && (
-				<button
-					type="button"
-					onClick={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						setShowOriginal(!showOriginal);
-					}}
-					className="group mt-2 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-				>
-					<span className="group-hover:hidden">
-						<Trans>Translated</Trans>
-					</span>
-					<span className="hidden group-hover:inline">
-						{showOriginal ? (
-							<Trans>Show translation</Trans>
-						) : (
-							<Trans>Show original</Trans>
-						)}
-					</span>
-				</button>
-			)}
-		</a>
-	);
-}
+const arrowStyle =
+	"static size-10 translate-y-0 border-foreground/15 bg-card shadow-xs transition-transform active:scale-95 pointer-coarse:size-11";
 
 export function WallOfLoveSection() {
 	const [showAll, setShowAll] = useState(false);
 	const count = TESTIMONIALS.length;
 
 	return (
-		<section className="relative py-14 sm:py-24">
-			<div className="max-w-7xl mx-auto px-6 sm:px-8">
-				<div className="max-w-3xl mb-10">
-					<h2 className="display-heading">
+		<section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-8 sm:py-24">
+			<Carousel
+				aria-labelledby="testimonials-heading"
+				opts={{
+					align: "start",
+					loop: true,
+					breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+				}}
+			>
+				<div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+					<h2 id="testimonials-heading" className="display-heading max-w-3xl">
 						<Trans>What builders say about Paradev</Trans>
 					</h2>
-				</div>
-
-				<div
-					className={
-						showAll
-							? "columns-1 gap-4 md:columns-2 lg:columns-3"
-							: "grid gap-4 lg:grid-cols-3"
-					}
-				>
-					{TESTIMONIALS.map((testimonial, index) => (
-						<div
-							key={testimonial.id}
-							className={`mb-4 break-inside-avoid ${showAll || index < 3 ? "" : "hidden"}`}
+					<div className="flex items-center gap-2">
+						<button
+							type="button"
+							aria-expanded={showAll}
+							onClick={() => setShowAll(!showAll)}
+							className="site-button site-button-secondary mr-1"
 						>
-							<TestimonialCard testimonial={testimonial} />
-						</div>
-					))}
+							{showAll ? (
+								<Trans>Show less</Trans>
+							) : (
+								<Trans>Show all {count}</Trans>
+							)}
+						</button>
+						{!showAll && (
+							<>
+								<CarouselPrevious className={arrowStyle} />
+								<CarouselNext className={arrowStyle} />
+							</>
+						)}
+					</div>
 				</div>
-
-				{!showAll && (
-					<button
-						type="button"
-						onClick={() => setShowAll(true)}
-						className="site-button site-button-secondary mx-auto mt-5 flex w-fit"
-					>
-						<Trans>Show all {count}</Trans>
-					</button>
+				{showAll ? (
+					<div className="columns-1 gap-4 md:columns-2 lg:columns-3">
+						{TESTIMONIALS.map((testimonial) => (
+							<div key={testimonial.id} className="mb-4 break-inside-avoid">
+								<TestimonialCard testimonial={testimonial} />
+							</div>
+						))}
+					</div>
+				) : (
+					<CarouselContent className="touch-pan-y active:cursor-grabbing">
+						{TESTIMONIALS.map((testimonial) => (
+							<CarouselItem
+								key={testimonial.id}
+								className="md:basis-1/2 lg:basis-1/3"
+							>
+								<TestimonialCard testimonial={testimonial} />
+							</CarouselItem>
+						))}
+					</CarouselContent>
 				)}
-			</div>
+			</Carousel>
 		</section>
 	);
 }

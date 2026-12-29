@@ -19,7 +19,10 @@ const DESKTOP_WIDTH = 1260;
 const COMPACT_WIDTH = 666;
 const DESIGN_HEIGHT = 748;
 
-export function AppMockup({ activeDemo = "Cloud Workspaces" }: AppMockupProps) {
+export function AppMockup({
+	activeDemo = "Cloud Workspaces",
+	playing = true,
+}: AppMockupProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [width, setWidth] = useState(0);
 	const compact = width > 0 && width < 700;
@@ -31,8 +34,9 @@ export function AppMockup({ activeDemo = "Cloud Workspaces" }: AppMockupProps) {
 		setReducedMotion(prefersReducedMotion);
 	}, [prefersReducedMotion]);
 	const loopedPhase =
-		PAGE_PHASES[useLoopPhase(isPages && !reducedMotion, PAGE_PHASE_MS)] ??
-		"published";
+		PAGE_PHASES[
+			useLoopPhase(isPages && playing && !reducedMotion, PAGE_PHASE_MS)
+		] ?? "published";
 	const pagePhase = reducedMotion ? "revised" : loopedPhase;
 
 	useEffect(() => {
@@ -64,7 +68,11 @@ export function AppMockup({ activeDemo = "Cloud Workspaces" }: AppMockupProps) {
 						{!compact && <LeftSidebar activeDemo={activeDemo} />}
 						<div className="flex min-w-0 flex-1 flex-col gap-1 py-1 pl-1">
 							<TabBar activeDemo={activeDemo} />
-							<MainPanel activeDemo={activeDemo} pagePhase={pagePhase} />
+							<MainPanel
+								activeDemo={activeDemo}
+								pagePhase={pagePhase}
+								playing={playing}
+							/>
 						</div>
 						{!compact && (
 							<div className="flex py-1">
@@ -73,7 +81,7 @@ export function AppMockup({ activeDemo = "Cloud Workspaces" }: AppMockupProps) {
 						)}
 					</div>
 
-					<PagePopup visible={isPages} phase={pagePhase} />
+					{isPages && <PagePopup visible phase={pagePhase} />}
 				</div>
 			</div>
 		</MotionConfig>

@@ -11,14 +11,14 @@ import { DitherClouds } from "./components/DitherClouds";
 import { NewCloudWorkspaceDialog } from "./components/NewCloudWorkspaceDialog";
 import { OrchestrateScene } from "./components/OrchestrateScene";
 import { PagesScene } from "./components/PagesScene";
-import { SceneLayer } from "./components/SceneLayer";
 
 interface MainPanelProps {
 	activeDemo: ActiveDemo;
 	pagePhase: PagePhase;
+	playing: boolean;
 }
 
-export function MainPanel({ activeDemo, pagePhase }: MainPanelProps) {
+export function MainPanel({ activeDemo, pagePhase, playing }: MainPanelProps) {
 	const { t } = useLingui();
 	const isAutomate = activeDemo === "Automate Tasks";
 	const isCloud = activeDemo === "Cloud Workspaces";
@@ -61,31 +61,20 @@ export function MainPanel({ activeDemo, pagePhase }: MainPanelProps) {
 			</div>
 
 			<div className="relative min-h-0 flex-1">
-				<SceneLayer visible={isOrchestrate}>
-					<OrchestrateScene />
-				</SceneLayer>
-
-				<SceneLayer visible={isAutomate}>
-					<AutomationsScene />
-				</SceneLayer>
-
-				<SceneLayer visible={isCloud}>
-					<DitherClouds
-						visible={isCloud}
-						className="pointer-events-none absolute inset-0 h-full w-full bg-linear-to-b from-white via-[#f6f9ff] to-[#d0e1fa]"
-					/>
-					<div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-24">
-						<div
-							className={`transition-transform duration-[250ms] ease-out motion-reduce:transition-none ${isCloud ? "" : "translate-y-2.5 scale-[0.98]"}`}
-						>
-							<NewCloudWorkspaceDialog active={isCloud} />
+				{isOrchestrate && <OrchestrateScene />}
+				{isAutomate && <AutomationsScene />}
+				{isCloud && (
+					<>
+						<DitherClouds
+							visible={playing}
+							className="pointer-events-none absolute inset-0 h-full w-full bg-linear-to-b from-white via-[#f6f9ff] to-[#d0e1fa]"
+						/>
+						<div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-24">
+							<NewCloudWorkspaceDialog active={playing} />
 						</div>
-					</div>
-				</SceneLayer>
-
-				<SceneLayer visible={isPages}>
-					<PagesScene phase={pagePhase} />
-				</SceneLayer>
+					</>
+				)}
+				{isPages && <PagesScene phase={pagePhase} />}
 			</div>
 		</div>
 	);
