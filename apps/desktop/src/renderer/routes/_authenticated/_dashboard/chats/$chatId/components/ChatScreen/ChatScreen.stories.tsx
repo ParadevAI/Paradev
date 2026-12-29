@@ -426,6 +426,14 @@ const sideTabs = (canvasElement: HTMLElement) =>
 		),
 	].map((tab) => tab.textContent);
 
+const expectPageFillsSidebar = (canvasElement: HTMLElement) => {
+	const slide = canvasElement.querySelector("[data-sidebar-slide]");
+	const page = slide?.querySelector("aside[aria-label]");
+	return waitFor(() =>
+		expect(slide?.clientWidth).toBeLessThan((page?.clientWidth ?? 0) + 24),
+	);
+};
+
 export const InTheTitleBar: Story = {
 	args: { chatId: "g-me" },
 	decorators: [
@@ -461,10 +469,12 @@ export const InTheTitleBar: Story = {
 				left(canvasElement.querySelector("[data-sidebar-slide]")),
 			),
 		);
+		await expectPageFillsSidebar(canvasElement);
 		await userEvent.click(
 			await canvas.findByRole("button", { name: /^Tasks/ }),
 		);
 		await waitFor(() => expect(sideTabs(canvasElement)).toEqual(["Tasks"]));
+		await expectPageFillsSidebar(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "New tab" }));
 		await waitFor(() =>
 			expect(sideTabs(canvasElement)).toEqual(["Tasks", "New Tab"]),

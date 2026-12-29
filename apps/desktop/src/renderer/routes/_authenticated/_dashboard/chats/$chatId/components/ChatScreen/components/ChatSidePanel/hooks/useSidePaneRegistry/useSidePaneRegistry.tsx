@@ -61,21 +61,23 @@ export function useSidePaneRegistry({
 				store,
 				actions,
 			}: RendererContext<SidePaneData>) => (
-				<SidePaneContent
-					data={pane.data}
-					onPick={(data) =>
-						replaceNewTabPane(
-							store,
-							{ tabId: tab.id, paneId: pane.id },
-							sidePane(data),
-							sidePaneKey,
-						)
-					}
-					onTitle={(title) =>
-						actions.updateData({ ...pane.data, title } as SidePaneData)
-					}
-					onClose={actions.close}
-				/>
+				<div className="h-full w-full min-w-0">
+					<SidePaneContent
+						data={pane.data}
+						onPick={(data) =>
+							replaceNewTabPane(
+								store,
+								{ tabId: tab.id, paneId: pane.id },
+								sidePane(data),
+								sidePaneKey,
+							)
+						}
+						onTitle={(title) =>
+							actions.updateData({ ...pane.data, title } as SidePaneData)
+						}
+						onClose={actions.close}
+					/>
+				</div>
 			),
 		};
 		return Object.fromEntries(

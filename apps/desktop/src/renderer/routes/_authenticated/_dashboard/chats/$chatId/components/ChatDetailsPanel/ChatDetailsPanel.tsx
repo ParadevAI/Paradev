@@ -12,6 +12,7 @@ import {
 	tasksOf,
 } from "@superset/chats-core";
 import type { DevPatch } from "@superset/chats-sync";
+import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useChats } from "renderer/routes/_authenticated/_dashboard/chats/hooks/useChats";
@@ -193,7 +194,12 @@ export function ChatDetailsPanel({
 			{page.kind === "trigger" ? (
 				triggerPage(page.triggerId)
 			) : (
-				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-3 pb-6">
+				<div
+					className={cn(
+						"flex min-h-0 flex-1 flex-col overflow-y-auto pb-6",
+						page.kind !== "new-tab" && "pt-3",
+					)}
+				>
 					{(page.kind === "tasks" || page.kind === "triggers") && named && (
 						<div className="flex shrink-0 justify-end px-3 pb-1">
 							<DevFilter devs={devs} scope={shown} onChange={onScope} />

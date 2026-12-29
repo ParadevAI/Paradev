@@ -38,7 +38,7 @@ export function ChatTools({
 	return (
 		<div className="mx-auto w-full max-w-[640px] p-4">
 			<CloudSection title={<Trans>Tools</Trans>}>
-				<div className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,100%),1fr))] gap-2 px-1">
+				<div className="grid grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-2 px-1">
 					<ToolButton
 						icon={LuSquareCheck}
 						label={<Trans>Tasks</Trans>}
