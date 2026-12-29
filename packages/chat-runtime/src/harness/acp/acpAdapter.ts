@@ -886,7 +886,7 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		this.endAutonomousTurn(
 			GOAL_TURN_TASK_ID,
-			this.isStopping() || this.goal.paused ? "cancelled" : "completed",
+			this.isStopping() ? "cancelled" : "completed",
 		);
 	}
 

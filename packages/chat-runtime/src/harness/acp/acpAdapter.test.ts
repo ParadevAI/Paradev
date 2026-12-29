@@ -10271,20 +10271,6 @@ describe("goals", () => {
 		await codex.adapter.dispose();
 	});
 
-	it("shows a goal turn that Pause ended as interrupted", async () => {
-		const codex = await startCodexGoal();
-		codex.agent.releasePrompts("end_turn", usage(5));
-		await flush();
-		codex.thread("active");
-		await flush();
-		expect(await codex.adapter.controlGoal("pause")).toBe(true);
-		codex.publish("paused");
-		codex.thread("idle");
-		await flush();
-		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
-		await codex.adapter.dispose();
-	});
-
 	it("shows a goal turn that hit an error as failed", async () => {
 		const codex = await startCodexGoal();
 		codex.agent.releasePrompts("end_turn", usage(5));

@@ -78,10 +78,6 @@ export class AgentGoal {
 		return this.current?.status === "active";
 	}
 
-	get paused(): boolean {
-		return this.current?.status === "paused";
-	}
-
 	get objective(): string | undefined {
 		return this.current?.objective;
 	}
