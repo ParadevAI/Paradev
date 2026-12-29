@@ -80,7 +80,12 @@ export function watchWorkspaceArchive({
 			(workspace) => {
 				if (!stopped && readGeneration === generation) apply(workspace);
 			},
-			() => {},
+			(error) => {
+				console.warn(
+					"[browser-archive-cleanup] archive state read failed:",
+					error,
+				);
+			},
 		);
 	});
 
