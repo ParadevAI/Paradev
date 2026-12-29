@@ -137,6 +137,10 @@ describe("unfurlLink", () => {
 			"https://example-studio.sanity.studio/structure/article",
 			{ icon: { kind: "plugin", name: "sanity" } },
 		],
+		[
+			"https://cdn.sanity.io/files/abcd1234/production/asset.pdf",
+			{ icon: { kind: "file", fileName: "asset.pdf" }, label: "asset.pdf" },
+		],
 		["https://example-site.netlify.app/about", null],
 		[
 			"https://acme.monday.com/boards/1234567890/pulses/9876543210",
