@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { useEffect } from "react";
 import { useSharedValue } from "react-native-reanimated";
 import { WaveCell } from "./WaveCell";
 
 function CellAtFrame({ at, diagonal }: { at: number; diagonal: number }) {
 	const frame = useSharedValue(at);
+	useEffect(() => {
+		frame.value = at;
+	}, [at, frame]);
 	return <WaveCell color="#fafafa" diagonal={diagonal} frame={frame} />;
 }
 
