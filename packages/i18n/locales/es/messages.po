@@ -3906,6 +3906,9 @@ msgstr "Integrando el estilo de chip en tooltip.tsx"
 msgid "Bar"
 msgstr "Barra"
 
+msgid "Base branch"
+msgstr "Rama base"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Directorio base de los espacios de trabajo con worktree en este host."
 
@@ -7160,6 +7163,12 @@ msgstr "Crear una cuenta"
 
 msgid "Create an automation from this prompt"
 msgstr "Crear una automatización a partir de este prompt"
+
+msgid "Create draft PR"
+msgstr "Crear PR en borrador"
+
+msgid "Create draft pull request"
+msgstr "Crear pull request en borrador"
 
 msgid "Create environment"
 msgstr "Crear entorno"

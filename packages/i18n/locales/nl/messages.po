@@ -3906,6 +3906,9 @@ msgstr "De chipstijl inbakken in tooltip.tsx"
 msgid "Bar"
 msgstr "Streep"
 
+msgid "Base branch"
+msgstr "Basisbranch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Basismap voor nieuwe worktree-werkruimtes op deze host."
 
@@ -7160,6 +7163,12 @@ msgstr "Een account aanmaken"
 
 msgid "Create an automation from this prompt"
 msgstr "Automatisering maken van deze prompt"
+
+msgid "Create draft PR"
+msgstr "Draft-PR aanmaken"
+
+msgid "Create draft pull request"
+msgstr "Draft-pull request aanmaken"
 
 msgid "Create environment"
 msgstr "Omgeving maken"

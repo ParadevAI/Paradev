@@ -3906,6 +3906,9 @@ msgstr "Menanamkan gaya chip ke tooltip.tsx"
 msgid "Bar"
 msgstr "Batang"
 
+msgid "Base branch"
+msgstr "Branch dasar"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Direktori dasar untuk workspace worktree baru di host ini."
 
@@ -7160,6 +7163,12 @@ msgstr "Buat akun"
 
 msgid "Create an automation from this prompt"
 msgstr "Buat otomatisasi dari prompt ini"
+
+msgid "Create draft PR"
+msgstr "Buat draf PR"
+
+msgid "Create draft pull request"
+msgstr "Buat draf pull request"
 
 msgid "Create environment"
 msgstr "Buat lingkungan"

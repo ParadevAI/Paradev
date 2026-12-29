@@ -12,6 +12,7 @@ import {
 	VscGitCommit,
 	VscGitPullRequest,
 	VscGitPullRequestCreate,
+	VscGitPullRequestDraft,
 	VscRepoPush,
 } from "react-icons/vsc";
 import type { PullRequestMergeFlow } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestMergeFlow";
@@ -22,6 +23,7 @@ import type {
 import { PullRequestMergeMenuSection } from "../../../PullRequestMergeMenuSection";
 
 export type ShipView = "commit" | "pr";
+export type ShipMenuChoice = ShipView | "draft-pr";
 
 export interface PullRequestMenuActions {
 	target: PullRequestTarget | null;
@@ -61,7 +63,7 @@ export function ShipActionsMenu({
 	canCreatePr: boolean;
 	hasCommitsAhead: boolean;
 	isBusy: boolean;
-	onOpenView: (view: ShipView) => void;
+	onOpenView: (choice: ShipMenuChoice) => void;
 	onPush: () => void;
 	onNoCommitsAhead: () => void;
 	onHide?: () => void;
@@ -71,7 +73,7 @@ export function ShipActionsMenu({
 	const { t } = useLingui();
 	// Opening a form from a menu item has to wait for the menu's focus scope
 	// to close, or the menu takes focus back from the form's autofocused field.
-	const pendingViewRef = useRef<ShipView | null>(null);
+	const pendingViewRef = useRef<ShipMenuChoice | null>(null);
 	const pendingHideRef = useRef(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const [placement, setPlacement] = useState<MenuPlacement>({
@@ -148,26 +150,37 @@ export function ShipActionsMenu({
 						<Trans>Push</Trans>
 					</DropdownMenuItem>
 				)}
-				{canCreatePr && (
-					<DropdownMenuItem
-						disabled={isBusy}
-						className={
-							hasCommitsAhead
-								? undefined
-								: "text-muted-foreground focus:text-muted-foreground"
-						}
-						onClick={() => {
-							if (!hasCommitsAhead) {
-								onNoCommitsAhead();
-								return;
+				{canCreatePr &&
+					(["pr", "draft-pr"] as const).map((choice) => (
+						<DropdownMenuItem
+							key={choice}
+							disabled={isBusy}
+							className={
+								hasCommitsAhead
+									? undefined
+									: "text-muted-foreground focus:text-muted-foreground"
 							}
-							pendingViewRef.current = "pr";
-						}}
-					>
-						<VscGitPullRequestCreate className="size-4" />
-						<Trans>Create PR</Trans>
-					</DropdownMenuItem>
-				)}
+							onClick={() => {
+								if (!hasCommitsAhead) {
+									onNoCommitsAhead();
+									return;
+								}
+								pendingViewRef.current = choice;
+							}}
+						>
+							{choice === "pr" ? (
+								<>
+									<VscGitPullRequestCreate className="size-4" />
+									<Trans>Create PR</Trans>
+								</>
+							) : (
+								<>
+									<VscGitPullRequestDraft className="size-4" />
+									<Trans>Create draft PR</Trans>
+								</>
+							)}
+						</DropdownMenuItem>
+					))}
 				{pullRequest && hasPullRequestActions && (
 					<>
 						{hasShipActions && <DropdownMenuSeparator />}

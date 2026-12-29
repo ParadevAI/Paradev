@@ -8,6 +8,7 @@ import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/u
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";
+import { describeCommits } from "./utils/describeCommits";
 
 interface UseShipActionsOptions {
 	workspaceId: string;
@@ -36,7 +37,8 @@ export function useShipActions({
 
 	const [commitMessage, setCommitMessage] = useState("");
 	const [prTitle, setPrTitle] = useState("");
-	const [prBody, setPrBody] = useState("");
+	// null until the user types: the description follows the commits until then.
+	const [prBodyEdit, setPrBody] = useState<string | null>(null);
 	const [prDraft, setPrDraft] = useState(false);
 
 	// The branch's commits ahead of its base: prefills the PR title from the
@@ -66,6 +68,8 @@ export function useShipActions({
 	const hasCommitsAhead =
 		commitsQuery.data == null || commitsQuery.data.commits.length > 0;
 	const latestSubject = commitsQuery.data?.commits[0]?.message ?? "";
+	const prBody =
+		prBodyEdit ?? describeCommits(commitsQuery.data?.commits ?? []);
 
 	const commitMutation = workspaceTrpc.git.commit.useMutation({
 		onSuccess: () => {
@@ -115,7 +119,10 @@ export function useShipActions({
 	// covers the form opening before listCommits resolves, but never writes
 	// over the user's own typing (or deliberate clearing).
 	const prTitleTouchedRef = useRef(false);
-	const seedPrTitle = () => setPrTitle((prev) => prev || latestSubject);
+	const openPrForm = (draft: boolean) => {
+		setPrDraft(draft);
+		setPrTitle((prev) => prev || latestSubject);
+	};
 	const editPrTitle = (value: string) => {
 		prTitleTouchedRef.current = true;
 		setPrTitle(value);
@@ -233,7 +240,7 @@ export function useShipActions({
 			onPrCreated();
 			setPrTitle("");
 			prTitleTouchedRef.current = false;
-			setPrBody("");
+			setPrBody(null);
 			setPrDraft(false);
 			onRefresh();
 		} catch (error) {
@@ -247,6 +254,7 @@ export function useShipActions({
 	};
 
 	return {
+		workspaceId,
 		canCreatePr,
 		hasCommitsAhead,
 		commitsLoaded: commitsQuery.isSuccess,
@@ -255,7 +263,7 @@ export function useShipActions({
 		defaultCommitMessage,
 		prTitle,
 		editPrTitle,
-		seedPrTitle,
+		openPrForm,
 		prBody,
 		setPrBody,
 		prDraft,

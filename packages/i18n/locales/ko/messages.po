@@ -3906,6 +3906,9 @@ msgstr "칩 스타일을 tooltip.tsx에 반영"
 msgid "Bar"
 msgstr "막대"
 
+msgid "Base branch"
+msgstr "기준 브랜치"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스가 만들어질 기준 디렉터리입니다."
 
@@ -7160,6 +7163,12 @@ msgstr "계정 만들기"
 
 msgid "Create an automation from this prompt"
 msgstr "이 프롬프트로 자동화 만들기"
+
+msgid "Create draft PR"
+msgstr "초안 PR 만들기"
+
+msgid "Create draft pull request"
+msgstr "초안 풀 리퀘스트 만들기"
 
 msgid "Create environment"
 msgstr "환경 만들기"

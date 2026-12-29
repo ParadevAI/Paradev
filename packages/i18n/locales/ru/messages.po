@@ -3906,6 +3906,9 @@ msgstr "Вшиваем стиль чипа в tooltip.tsx"
 msgid "Bar"
 msgstr "Полоска"
 
+msgid "Base branch"
+msgstr "Базовая ветка"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базовая папка для новых рабочих областей с worktree на этом хосте."
 
@@ -7160,6 +7163,12 @@ msgstr "Создать аккаунт"
 
 msgid "Create an automation from this prompt"
 msgstr "Создать автоматизацию из этого промпта"
+
+msgid "Create draft PR"
+msgstr "Создать черновой PR"
+
+msgid "Create draft pull request"
+msgstr "Создать черновой пул-реквест"
 
 msgid "Create environment"
 msgstr "Создать окружение"

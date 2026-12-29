@@ -13,6 +13,7 @@ import {
 	VscChevronDown,
 	VscGitCommit,
 	VscGitPullRequestCreate,
+	VscGitPullRequestDraft,
 	VscLoading,
 	VscRepoPush,
 } from "react-icons/vsc";
@@ -62,7 +63,7 @@ export function ShipControl({
 	// record the intent; the menu's onCloseAutoFocus — which fires once its
 	// focus scope is genuinely torn down — opens the popover and suppresses
 	// the focus-return to the chevron (equally focus-outside).
-	const pendingViewRef = useRef<"commit" | "pr" | null>(null);
+	const pendingViewRef = useRef<"commit" | "pr" | "draft-pr" | null>(null);
 	const actions = useShipActions({
 		workspaceId,
 		onRefresh,
@@ -71,9 +72,17 @@ export function ShipControl({
 		onPrCreated: () => setView(null),
 	});
 	const { canCreatePr, hasCommitsAhead, isShipping } = actions;
-	const openPrView = () => {
-		actions.seedPrTitle();
+	const openPrView = (draft: boolean) => {
+		actions.openPrForm(draft);
 		setView("pr");
+	};
+	const openPendingView = (event: Event) => {
+		const pending = pendingViewRef.current;
+		if (!pending) return;
+		pendingViewRef.current = null;
+		event.preventDefault();
+		if (pending === "commit") setView(pending);
+		else openPrView(pending === "draft-pr");
 	};
 
 	const showCreatePr = !needsCommit && canCreatePr;
@@ -105,6 +114,38 @@ export function ShipControl({
 			)}
 		</button>
 	);
+	// Not `disabled` when there are no commits ahead: a disabled menu item is
+	// pointer-events-none, so its title tooltip can never show — instead the
+	// greyed item stays clickable and explains itself with a toast.
+	const prMenuItem = (choice: "pr" | "draft-pr") => (
+		<DropdownMenuItem
+			className={
+				hasCommitsAhead
+					? "text-xs"
+					: "text-xs text-muted-foreground focus:text-muted-foreground"
+			}
+			disabled={isShipping}
+			onClick={() => {
+				if (!hasCommitsAhead) {
+					toast.info(noCommitsTooltip);
+					return;
+				}
+				pendingViewRef.current = choice;
+			}}
+		>
+			{choice === "pr" ? (
+				<>
+					<VscGitPullRequestCreate className="size-3.5" />
+					<Trans>Create PR</Trans>
+				</>
+			) : (
+				<>
+					<VscGitPullRequestDraft className="size-3.5" />
+					<Trans>Create draft PR</Trans>
+				</>
+			)}
+		</DropdownMenuItem>
+	);
 
 	return (
 		<Popover
@@ -123,15 +164,7 @@ export function ShipControl({
 							<DropdownMenuContent
 								align="end"
 								className="w-44"
-								onCloseAutoFocus={(event) => {
-									const pending = pendingViewRef.current;
-									if (pending) {
-										pendingViewRef.current = null;
-										event.preventDefault();
-										if (pending === "pr") openPrView();
-										else setView(pending);
-									}
-								}}
+								onCloseAutoFocus={openPendingView}
 							>
 								{needsCommit && (
 									<DropdownMenuItem
@@ -156,28 +189,10 @@ export function ShipControl({
 									</DropdownMenuItem>
 								)}
 								{canCreatePr && (
-									// Not `disabled` when there are no commits ahead: a disabled
-									// menu item is pointer-events-none, so its title tooltip can
-									// never show — instead the greyed item stays clickable and
-									// explains itself with a toast.
-									<DropdownMenuItem
-										className={
-											hasCommitsAhead
-												? "text-xs"
-												: "text-xs text-muted-foreground focus:text-muted-foreground"
-										}
-										disabled={isShipping}
-										onClick={() => {
-											if (!hasCommitsAhead) {
-												toast.info(noCommitsTooltip);
-												return;
-											}
-											pendingViewRef.current = "pr";
-										}}
-									>
-										<VscGitPullRequestCreate className="size-3.5" />
-										<Trans>Create PR</Trans>
-									</DropdownMenuItem>
+									<>
+										{prMenuItem("pr")}
+										{prMenuItem("draft-pr")}
+									</>
 								)}
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -205,7 +220,7 @@ export function ShipControl({
 									className={mainButtonClass}
 									disabled={!hasCommitsAhead}
 									title={hasCommitsAhead ? undefined : noCommitsTooltip}
-									onClick={openPrView}
+									onClick={() => openPrView(false)}
 								>
 									{isShipping ? (
 										<SpinningIcon
@@ -235,22 +250,29 @@ export function ShipControl({
 									<Trans>Push</Trans>
 								</button>
 							)}
-							{needsPush && (needsCommit || showCreatePr) && (
+							{(showCreatePr || (needsCommit && needsPush)) && (
 								<>
 									<div className="h-full w-px bg-border/60" />
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											{chevronButton}
 										</DropdownMenuTrigger>
-										<DropdownMenuContent align="end" className="w-40">
-											<DropdownMenuItem
-												className="text-xs"
-												disabled={actions.isPushing}
-												onClick={actions.push}
-											>
-												<VscRepoPush className="size-3.5" />
-												<Trans>Push</Trans>
-											</DropdownMenuItem>
+										<DropdownMenuContent
+											align="end"
+											className="w-44"
+											onCloseAutoFocus={openPendingView}
+										>
+											{needsPush && (
+												<DropdownMenuItem
+													className="text-xs"
+													disabled={actions.isPushing}
+													onClick={actions.push}
+												>
+													<VscRepoPush className="size-3.5" />
+													<Trans>Push</Trans>
+												</DropdownMenuItem>
+											)}
+											{showCreatePr && prMenuItem("draft-pr")}
 										</DropdownMenuContent>
 									</DropdownMenu>
 								</>

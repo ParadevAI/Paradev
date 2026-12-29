@@ -5,7 +5,9 @@ import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
 import { Textarea } from "@superset/ui/textarea";
 import { VscLoading } from "react-icons/vsc";
+import { useChangesScope } from "../../hooks/useChangesScope";
 import type { ShipActions } from "../../hooks/useShipActions";
+import { BaseBranchSelector } from "../WorkspaceSidebar/hooks/useChangesTab/components/BaseBranchSelector";
 
 interface CreatePrFormProps {
 	actions: ShipActions;
@@ -13,9 +15,22 @@ interface CreatePrFormProps {
 
 export function CreatePrForm({ actions }: CreatePrFormProps) {
 	const { t } = useLingui();
+	const { status, baseBranch, setBaseBranch, branches } = useChangesScope(
+		actions.workspaceId,
+	);
 
 	return (
 		<div className="flex flex-col gap-2">
+			<div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+				<span className="shrink-0">
+					<Trans>Base branch</Trans>
+				</span>
+				<BaseBranchSelector
+					branches={(branches.data?.branches ?? []).filter((b) => !b.isHead)}
+					currentValue={baseBranch ?? status.data?.defaultBranch.name ?? "main"}
+					onChange={setBaseBranch}
+				/>
+			</div>
 			<Input
 				autoFocus
 				value={actions.prTitle}
@@ -54,7 +69,11 @@ export function CreatePrForm({ actions }: CreatePrFormProps) {
 					{actions.isShipping && (
 						<SpinningIcon icon={VscLoading} className="size-3.5 animate-spin" />
 					)}
-					<Trans>Create pull request</Trans>
+					{actions.prDraft ? (
+						<Trans>Create draft pull request</Trans>
+					) : (
+						<Trans>Create pull request</Trans>
+					)}
 				</button>
 			</div>
 		</div>
