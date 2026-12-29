@@ -119,7 +119,7 @@ export function queueWatch(
 	);
 }
 
-function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
+export function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
 	return publishWatch(
 		cloudWorkspaceId,
 		WATCH_AFTER_EXPIRY_MS,

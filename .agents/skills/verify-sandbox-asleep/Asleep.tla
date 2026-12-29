@@ -80,11 +80,12 @@ WakeCreate ==
   /\ box' = "running" /\ boxExpires' = now + Timeout /\ gen' = gen + 1 /\ closed' = 0
   /\ UNCHANGED <<name, stopName, status, expiresAt, now, watch, inflight, snap, stopSeen, snapGen, snapExpires, gaveUp>>
 
-\* The wake failed between the move and the create.
+\* The wake failed between the move and the create: it queues a watch.
 WakeAbandon ==
   /\ "wake" \in inflight /\ box = "none"
   /\ inflight' = inflight \ {"wake"}
-  /\ UNCHANGED <<name, stopName, status, expiresAt, now, box, boxExpires, watch, snap, closed, stopSeen, gen, snapGen, snapExpires, gaveUp>>
+  /\ watch' = watch \cup {now}
+  /\ UNCHANGED <<name, stopName, status, expiresAt, now, box, boxExpires, snap, closed, stopSeen, gen, snapGen, snapExpires, gaveUp>>
 
 WakeRecord ==
   /\ "wake" \in inflight /\ box /= "none"
@@ -236,6 +237,6 @@ AwakeMeansRunning ==
     \/ watch /= {}            \* the watch will catch it
     \/ snap /= "none"         \* or the reconcile is mid-sweep
     \/ gaveUp /\ box = "stopped"   \* or its next sweep lists the stopped box
-    \/ gaveUp /\ box = "none"      \* or a wake moved the row: only a wake corrects it
+    \/ gaveUp /\ "wake" \in inflight   \* or the wake records it, or queues a watch
 
 =============================================================================
