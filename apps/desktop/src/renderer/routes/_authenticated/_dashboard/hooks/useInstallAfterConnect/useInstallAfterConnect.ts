@@ -2,10 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useRef } from "react";
-import {
-	hasConnectorAccount,
-	INCLUDE_ORGANIZATION,
-} from "renderer/hooks/usePluginCatalog";
+import { INCLUDE_ORGANIZATION } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { usePluginMutations } from "../usePluginMutations";
 
@@ -45,7 +42,7 @@ export function useInstallAfterConnect() {
 						entry.name === pluginName &&
 						(!marketplace || entry.marketplace === marketplace),
 				);
-				if (!row?.connector || !hasConnectorAccount(row)) return false;
+				if (!row?.connector || !row.connectorConnected) return false;
 				if (row.installed && row.enabled) return true;
 				await install(pluginName, row.marketplace, {
 					disabled: row.installed && !row.enabled,

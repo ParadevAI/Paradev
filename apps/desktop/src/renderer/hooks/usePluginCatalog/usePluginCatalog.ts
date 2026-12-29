@@ -7,7 +7,6 @@ import { useMemo } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { hasConnectorAccount } from "./utils/hasConnectorAccount";
 import { isUpdateAvailable, localVersionKey } from "./utils/isUpdateAvailable";
 
 type CatalogRow = RouterOutputs["plugins"]["list"][number];
@@ -59,7 +58,7 @@ function toCatalogPlugin(
 		updateAvailable: isUpdateAvailable(plugin, localVersions),
 		accounts: plugin.accounts,
 		connections: plugin.connections,
-		connectorConnected: hasConnectorAccount(plugin),
+		connectorConnected: plugin.connectorConnected,
 		pluginSkills: plugin.skills,
 		homepage: plugin.homepage,
 		author: plugin.author,

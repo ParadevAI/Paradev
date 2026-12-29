@@ -905,12 +905,9 @@ export function mcpServersPerInstall(
 		if (enabled === false || tools === false) return {};
 		const shared =
 			(organizationNames.get(name) ?? 0) > 1 || firstPartyKeys.has(name);
-		const organizationId = organizationIdOfMarketplace(marketplace);
-		const shortKey = `${name}-${organizationId?.slice(0, 8)}`;
-		const ownKey = installed.some((install) => install.name === shortKey)
-			? `${name}-${organizationId}`
-			: shortKey;
-		const key = shared ? ownKey : name;
+		const key = shared
+			? `${name}-${organizationIdOfMarketplace(marketplace)?.slice(0, 8)}`
+			: name;
 		return proxyMcpServer(name, marketplace, options, key);
 	});
 }
