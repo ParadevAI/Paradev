@@ -2,7 +2,7 @@ import type { ExecutionMode } from "@superset/local-db/schema/zod";
 import { buildTerminalCommand } from "renderer/lib/terminal/launch-command";
 import { quote } from "shell-quote";
 
-type PresetOpenTarget = "new-tab" | "active-tab";
+export type PresetOpenTarget = "new-tab" | "active-tab" | "split-pane";
 type PresetMode = ExecutionMode;
 
 type PresetLaunchPlan =
@@ -31,6 +31,10 @@ export function getPresetLaunchPlan({
 		target === "active-tab" &&
 		(mode === "split-pane" || mode === "sequential") &&
 		hasActiveTab;
+
+	if (target === "split-pane" && hasActiveTab) {
+		return hasMultipleCommands ? "active-tab-multi-pane" : "active-tab-single";
+	}
 
 	if (mode === "sequential") {
 		// Sequential grouped presets should never create split panes. Prefer the

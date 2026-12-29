@@ -13,7 +13,9 @@ import { useDrag, useDrop } from "react-dnd";
 import { HiMiniCommandLine } from "react-icons/hi2";
 import type { HotkeyId } from "renderer/hotkeys";
 import { HotkeyTooltip } from "renderer/hotkeys";
+import { tierFor } from "renderer/lib/clickPolicy";
 import { resolvePresetIcon } from "renderer/lib/preset-icon";
+import type { PresetOpenTarget } from "renderer/lib/preset-launch/preset-launch";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 
 const V2_PRESET_BAR_ITEM_TYPE = "V2_PRESET_BAR_ITEM";
@@ -24,7 +26,10 @@ interface PresetBarItemProps {
 	hotkeyId?: HotkeyId;
 	isDark: boolean;
 	agents: HostAgentConfig[] | undefined;
-	onExecutePreset: (preset: TerminalPresetRow) => void;
+	onExecutePreset: (
+		preset: TerminalPresetRow,
+		options?: { target?: PresetOpenTarget },
+	) => void;
 	onEdit: (preset: TerminalPresetRow) => void;
 	onLocalReorder: (fromIndex: number, toIndex: number) => void;
 	onPersistReorder: (presetId: string, targetVisibleIndex: number) => void;
@@ -91,7 +96,14 @@ export function PresetBarItem({
 							variant="ghost"
 							size="sm"
 							className="h-6 max-w-32 min-w-0 shrink-0 gap-2 rounded-md px-2 text-xs font-normal text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-							onClick={() => onExecutePreset(preset)}
+							onClick={(event) =>
+								onExecutePreset(
+									preset,
+									tierFor(event, "2-tier") === "meta"
+										? { target: "split-pane" }
+										: undefined,
+								)
+							}
 						>
 							{icon ? (
 								<img
@@ -112,6 +124,11 @@ export function PresetBarItem({
 			<ContextMenuContent>
 				<ContextMenuItem onSelect={() => onExecutePreset(preset)}>
 					<Trans>Run script</Trans>
+				</ContextMenuItem>
+				<ContextMenuItem
+					onSelect={() => onExecutePreset(preset, { target: "split-pane" })}
+				>
+					<Trans>Run in split pane</Trans>
 				</ContextMenuItem>
 				<ContextMenuSeparator />
 				<ContextMenuItem onSelect={() => onEdit(preset)}>

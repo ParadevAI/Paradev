@@ -26,6 +26,7 @@ import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import type { HotkeyId } from "renderer/hotkeys";
 import { posthog } from "renderer/lib/posthog";
 import { resolvePresetIcon } from "renderer/lib/preset-icon";
+import type { PresetOpenTarget } from "renderer/lib/preset-launch/preset-launch";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -34,7 +35,10 @@ import { PresetBarItem } from "./components/PresetBarItem";
 
 interface PresetsBarProps {
 	matchedPresets: TerminalPresetRow[];
-	executePreset: (preset: TerminalPresetRow) => void | Promise<void>;
+	executePreset: (
+		preset: TerminalPresetRow,
+		options?: { target?: PresetOpenTarget },
+	) => void | Promise<void>;
 	showPresetsBar: boolean;
 	onToggleShowPresetsBar: (enabled: boolean) => void;
 }
@@ -224,9 +228,9 @@ export function PresetsBar({
 	);
 
 	const handleExecuteBuiltinPreset = useCallback(
-		(preset: TerminalPresetRow) => {
+		(preset: TerminalPresetRow, options?: { target?: PresetOpenTarget }) => {
 			posthog.capture("builtin_preset_launched", { presetId: preset.id });
-			void executePreset(preset);
+			void executePreset(preset, options);
 		},
 		[executePreset],
 	);
