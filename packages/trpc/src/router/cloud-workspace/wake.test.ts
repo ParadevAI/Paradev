@@ -6,6 +6,7 @@ import { APIError } from "@vercel/sandbox";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import { controlSink } from "../../lib/control-log";
 import * as sandbox from "../../lib/sandbox";
 import * as burstLimit from "./burst-limit";
 import * as meter from "./meter";
@@ -91,7 +92,7 @@ describe("restartCloudWorkspace", () => {
 
 describe("a keepalive wake of a serving box", () => {
 	const logged: unknown[] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (...args: unknown[]) => logged.push(args),
 		warn: (...args: unknown[]) => logged.push(args),
 		error: (...args: unknown[]) => logged.push(args),
@@ -189,7 +190,7 @@ describe("a wake that boots the box", () => {
 		caller?: string;
 	}[] = [];
 	const completed: Record<string, unknown>[] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string, fields: Record<string, unknown>) => {
 			if (event === "wake.completed") completed.push(fields);
 		},
@@ -742,7 +743,7 @@ describe("a wake whose awake record does not land", () => {
 	stub(Sentry, {
 		captureException: (...args: unknown[]) => captured.push(args),
 	});
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		error: (event: string) => void events.push(event),
 	});
 	stub(sandbox, {
@@ -797,7 +798,7 @@ describe("a wake that fails while another wake may be under way", () => {
 		clock = 0;
 		sleeps = 0;
 	});
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string) => void events.push(event),
 		warn: (event: string) => void events.push(event),
 		error: (event: string) => void events.push(event),

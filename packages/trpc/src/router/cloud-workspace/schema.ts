@@ -2,10 +2,7 @@ import { cloudWorkspaceVisibilityEnum } from "@superset/db/enums";
 import { cloudWorkspaceFailureReason } from "@superset/db/schema";
 import { ACTIVE_AGENT_STATUSES } from "@superset/shared/agent-status";
 import { CLOUD_AGENT_LAUNCH_SURFACES } from "@superset/shared/cloud-agent-launch";
-import {
-	type CloudWorkspaceFailureReason,
-	cloudWorkspaceStatusEnum,
-} from "@superset/shared/cloud-workspace-status";
+import { cloudWorkspaceStatusEnum } from "@superset/shared/cloud-workspace-status";
 import { z } from "zod";
 
 export const cloudWorkspaceOutputSchema = z.object({
@@ -39,10 +36,7 @@ export const cloudWorkspaceOutputSchema = z.object({
 	sandboxSessionId: z.string().nullable(),
 	machineSize: z.string().nullable(),
 	createdByUserId: z.string().nullable(),
-	// The column still allows the retired `queue_failed`; one such row must not fail the list.
-	failureReason: z
-		.enum(cloudWorkspaceFailureReason.enumValues)
-		.nullable() as z.ZodType<CloudWorkspaceFailureReason | null>,
+	failureReason: z.enum(cloudWorkspaceFailureReason.enumValues).nullable(),
 	failedAt: z.date().nullable(),
 	/** @deprecated Internal; only the CLI's `--json` output carries it. */
 	workspaceDrive: z.string().nullable(),

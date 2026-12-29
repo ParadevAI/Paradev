@@ -6,7 +6,6 @@ import { mobileVersion, parseMobileArgs } from "./mobile.ts";
 describe("parseMobileArgs", () => {
 	test("defaults to both platforms from main", () => {
 		expect(parseMobileArgs([])).toEqual({
-			command: "release",
 			platform: "all",
 			yes: false,
 		});
@@ -17,7 +16,6 @@ describe("parseMobileArgs", () => {
 		expect(
 			parseMobileArgs(["--platform", "android", "--ref", "abc123", "--yes"]),
 		).toEqual({
-			command: "release",
 			platform: "android",
 			ref: "abc123",
 			yes: true,
@@ -27,24 +25,6 @@ describe("parseMobileArgs", () => {
 	test("rejects an unknown platform and a flag without a value", () => {
 		expect(() => parseMobileArgs(["--platform", "web"])).toThrow();
 		expect(() => parseMobileArgs(["--ref", "--yes"])).toThrow("needs a value");
-	});
-
-	test("parses review", () => {
-		expect(
-			parseMobileArgs([
-				"review",
-				"--whats-new",
-				"Fixes",
-				"--build",
-				"158",
-				"--dry-run",
-			]),
-		).toEqual({
-			command: "review",
-			whatsNew: "Fixes",
-			build: "158",
-			dryRun: true,
-		});
 	});
 });
 

@@ -18,11 +18,7 @@ test("the cloud workspace procedures send these fields in this order, and no new
 	};
 	const rows = [
 		{ ...tableRow(cloudWorkspaces, "set"), agentStatus: "working", ...extras },
-		{
-			...tableRow(cloudWorkspaces, "null"),
-			failureReason: "queue_failed",
-			...extras,
-		},
+		{ ...tableRow(cloudWorkspaces, "null"), ...extras },
 	];
 	const { list, create, rename, setTags } = cloudWorkspaceRouter;
 	const listed = throughOutput(list, rows);

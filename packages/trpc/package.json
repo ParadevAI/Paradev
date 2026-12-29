@@ -212,6 +212,7 @@
 		"@anthropic-ai/sdk": "0.78.0",
 		"@aws-sdk/client-s3": "3.1150.0",
 		"@aws-sdk/s3-request-presigner": "3.1150.0",
+		"@axiomhq/js": "2.0.0",
 		"@azure/msal-node": "7.2.4",
 		"@googleapis/gmail": "18.0.0",
 		"@linear/sdk": "68.1.1",
