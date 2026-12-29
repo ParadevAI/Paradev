@@ -54,6 +54,8 @@ export interface ChatTriggerEvent {
 	note: string | null;
 	link: string | null;
 	messageId: string | null;
+	/** The thread it went to; null in the main chat. */
+	threadId: string | null;
 	taskId: string | null;
 }
 
@@ -217,6 +219,7 @@ export async function chatTriggerEvents(
 			note: event.note,
 			link: event.link,
 			messageId: event.messageId,
+			threadId: event.threadId,
 			taskId: event.taskId,
 		})),
 		nextCursor: nextOffset,

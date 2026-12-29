@@ -99,6 +99,7 @@ let calls = 0;
 const parentOf = (sessionId: string, turn = turnId) => ({
 	agentId: DEV,
 	groupId: GROUP,
+	threadId: null,
 	sessionId,
 	turnId: turn,
 	userId: OWNER,
@@ -144,7 +145,7 @@ async function startOne(sessionId: string, background = true) {
 const rollOver = (s: { id: string }) =>
 	rollOverSession(
 		deps,
-		{ ...s, agentId: DEV, groupId: GROUP },
+		{ ...s, agentId: DEV, groupId: GROUP, threadId: null },
 		"the note",
 		NOW,
 	);
@@ -193,7 +194,7 @@ beforeEach(async () => {
 		.where(
 			and(eq(chatsSessions.agentId, DEV), eq(chatsSessions.kind, "helper")),
 		);
-	session = await openSession(DEV, GROUP);
+	session = await openSession(DEV, { groupId: GROUP, threadId: null });
 	turnId = await addTurn("ended");
 	runs = [];
 	notices = [];
@@ -215,6 +216,7 @@ const host = () =>
 	backgroundHost(deps, {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		turnId,
 		sessionId: session.id,
 	});
@@ -223,6 +225,7 @@ const helpers = () =>
 	helperTasks(deps, {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		turnId,
 		sessionId: session.id,
 	});

@@ -1,0 +1,1 @@
+export { ThreadTabIcon } from "./ThreadTabIcon";

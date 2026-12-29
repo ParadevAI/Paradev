@@ -16,7 +16,7 @@ export interface TurnApp {
 	description: string;
 	path: string;
 	accounts: string[];
-	/** The owner's plugin this app serves; absent for Paradev itself. */
+	/** The plugin this app serves, the owner's or for a group's Dev a member's; absent for Paradev itself. */
 	plugin?: string;
 }
 
@@ -68,8 +68,6 @@ export const BOX_ENV = {
 	PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 };
 
-const hasNoApps = (kind: DevKind) => kind === "group" || kind === "added";
-
 function identityOf(input: DevDefinitionInput): DevIdentity | null {
 	const { dev } = input;
 	const described = (text: string) => (text ? { description: text } : {});
@@ -96,9 +94,7 @@ function identityOf(input: DevDefinitionInput): DevIdentity | null {
 	};
 }
 
-/** A group's or added Dev has no apps and no plugin skills. */
 export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
-	const noApps = hasNoApps(input.dev.kind);
 	return {
 		devId: input.devId,
 		model: {
@@ -116,10 +112,8 @@ export function buildDevDefinition(input: DevDefinitionInput): DevDefinition {
 			ownerOneToOne: input.ownerOneToOne,
 			devAsk: input.devAsk,
 		},
-		apps: noApps ? [] : input.apps,
-		skills: noApps
-			? input.skills.filter((skill) => skill.source !== "plugin")
-			: input.skills,
+		apps: input.apps,
+		skills: input.skills,
 		limits: { stepBudgetMs: STEP_BUDGET_MS, dailyTokens: input.dailyTokens },
 		boxEnv: BOX_ENV,
 	};
