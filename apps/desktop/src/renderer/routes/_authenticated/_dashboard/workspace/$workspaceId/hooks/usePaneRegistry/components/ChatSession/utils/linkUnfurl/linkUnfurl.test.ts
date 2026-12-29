@@ -119,6 +119,10 @@ describe("unfurlLink", () => {
 			"https://app.apollo.io/#/contacts/0123456789abcdef01234567",
 			{ icon: { kind: "plugin", name: "apollo" } },
 		],
+		[
+			"https://app.amplitude.com/analytics/example-org/chart/abc12345",
+			{ icon: { kind: "plugin", name: "amplitude" } },
+		],
 		["https://www.apollographql.com/docs", null],
 		[
 			"https://railway.com/project/00000000-0000-4000-8000-000000000001",

@@ -1118,6 +1118,78 @@ describe("probeIdentity", () => {
 		expect(other.account.id).not.toBe(documented.account.id);
 	});
 
+	describe("amplitude_mcp", () => {
+		const context = (
+			loginId: string,
+			org: { id: string; name: string | null },
+		) => ({
+			data: {
+				object: "context",
+				principal: {
+					object: "principal",
+					login_id: loginId,
+					org_id: org.id,
+					org_name: org.name,
+					auth_type: "oauth",
+					scopes: ["all:read", "all:write"],
+				},
+				org: { ...org, object: "org" },
+			},
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"amplitude_mcp",
+				connectorMethod(requireConnector("amplitude_mcp")),
+				"amplitude-test",
+			);
+
+		test("reads the organization and login from the Developer API context", async () => {
+			const calls = respond(
+				context("one@example.com", { id: "100001", name: "Example Org" }),
+			);
+
+			const identity = await probe();
+
+			expect(calls).toEqual([
+				{
+					url: "https://developer-api.amplitude.com/v1/context",
+					method: "GET",
+					auth: "Bearer amplitude-test",
+				},
+			]);
+			expect(identity.account).toEqual({ id: "100001", label: "Example Org" });
+			expect(identity.user).toEqual({
+				id: "one@example.com",
+				label: "one@example.com",
+			});
+		});
+
+		test("gives one person's two organizations two account ids", async () => {
+			respond(
+				context("one@example.com", { id: "100001", name: "Example Org" }),
+			);
+			const first = await probe();
+			respond(context("one@example.com", { id: "100002", name: "Sample Org" }));
+			const second = await probe();
+
+			expect(second.account).toEqual({ id: "100002", label: "Sample Org" });
+			expect(second.account.id).not.toBe(first.account.id);
+		});
+
+		test("connects an organization that has no name", async () => {
+			respond(context("one@example.com", { id: "100001", name: null }));
+
+			expect((await probe()).account).toEqual({ id: "100001", label: null });
+		});
+
+		test("fails the connect when the token lacks the scope for the context", async () => {
+			respond({ error_code: "insufficient_scope" }, { status: 403 });
+
+			await expect(probe()).rejects.toThrow("403");
+		});
+	});
+
 	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
 
@@ -3239,6 +3311,21 @@ describe("authorizeUrl for a dynamic client", () => {
 				grant_types_supported: ["authorization_code", "refresh_token"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.amplitude.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.amplitude.com/mcp",
+				authorization_servers: ["https://mcp.amplitude.com"],
+				scopes_supported: ["all:read", "all:write"],
+			},
+			"https://mcp.amplitude.com/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.amplitude.com",
+				authorization_endpoint: "https://mcp.amplitude.com/authorize",
+				token_endpoint: "https://mcp.amplitude.com/token",
+				registration_endpoint: "https://mcp.amplitude.com/register",
+				token_endpoint_auth_methods_supported: ["client_secret_post", "none"],
+				code_challenge_methods_supported: ["S256"],
+				scopes_supported: ["all:read", "all:write", "offline_access"],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -3428,6 +3515,24 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.resend.com");
 		expect(url.searchParams.get("scope")).toBe("full_access");
+	});
+
+	test("amplitude_mcp uses the metadata document and asks for read, write and offline access", async () => {
+		const url = await authorize("amplitude_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.amplitude.com/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/amplitude_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.amplitude.com/mcp",
+		);
+		expect(url.searchParams.get("scope")).toBe(
+			"all:read all:write offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 
 	test("apollo_mcp asks for scopes Apollo lists, and none that the plugin leaves out", async () => {

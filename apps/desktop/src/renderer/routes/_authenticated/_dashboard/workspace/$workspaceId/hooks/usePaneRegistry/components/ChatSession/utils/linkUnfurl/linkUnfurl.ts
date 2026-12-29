@@ -72,6 +72,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)apollo\.io$/, "apollo"],
 	[/(^|\.)((get)?postman\.com|postman\.co)$/, "postman"],
 	[/(^|\.)railway\.com$/, "railway"],
+	[/(^|\.)amplitude\.com$/, "amplitude"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
