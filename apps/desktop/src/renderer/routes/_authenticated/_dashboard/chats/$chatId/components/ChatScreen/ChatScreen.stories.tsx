@@ -102,6 +102,8 @@ const WITH_LINK: ChatState = JSON.parse(
 		),
 );
 
+const reads = { view: fn() };
+
 const STORE = {
 	...chats,
 	state: LOADED,
@@ -121,7 +123,7 @@ const STORE = {
 		typing: talk.typing,
 		loadOlderMessages: talk.loadOlder,
 		loadOlderWork: fn(),
-		reads: { view: fn() },
+		reads,
 	},
 } as unknown as ChatsStore;
 
@@ -493,5 +495,86 @@ export const InTheTitleBar: Story = {
 		await waitFor(() =>
 			expect(bar.getByRole("navigation", { name: "Threads" })).toBeVisible(),
 		);
+		pressHotkey("TOGGLE_RIGHT_SIDEBAR_FOCUS");
+		await waitFor(() =>
+			expect(canvas.getByRole("textbox", { name: "Prompt" })).toHaveFocus(),
+		);
+	},
+};
+
+const PANEL_ON_TASKS = {
+	isOpen: true,
+	layout: {
+		version: 1 as const,
+		activeTabId: "tasks",
+		tabs: [
+			{
+				id: "tasks",
+				createdAt: 0,
+				activePaneId: "tasks",
+				layout: { type: "pane" as const, paneId: "tasks" },
+				panes: {
+					tasks: {
+						id: "tasks",
+						kind: "tasks",
+						data: { kind: "tasks" as const },
+					},
+				},
+			},
+		],
+	},
+};
+
+export const FullScreenHidesTheChat: Story = {
+	...InTheTitleBar,
+	beforeEach: () => {
+		const key = chatTabsKey(LOADED.meId, "g-me");
+		useThreadTabsStore.setState({ open: { [key]: [PERSONS] }, active: {} });
+		useChatSidePanelStore.setState({ chats: { [key]: PANEL_ON_TASKS } });
+		reads.view.mockClear();
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const header = () =>
+			canvas.getByTestId("title-bar").querySelector("header");
+		await waitFor(() =>
+			expect(reads.view).toHaveBeenLastCalledWith(
+				expect.objectContaining({ groupId: "g-me" }),
+			),
+		);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Expand" }),
+		);
+		await waitFor(() => expect(header()).toHaveClass("hidden"));
+		await expect(reads.view).toHaveBeenLastCalledWith(
+			expect.objectContaining({ groupId: null }),
+		);
+		await userEvent.click(await canvas.findByText("Fix the login redirect"));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Open in a tab" }),
+		);
+		await waitFor(() => expect(header()).not.toHaveClass("hidden"));
+		await expect(
+			await canvas.findByRole("button", {
+				name: "Fix the login redirect",
+				current: "page",
+			}),
+		).toBeVisible();
+	},
+};
+
+export const LinkToATaskInTheCenter: Story = {
+	args: { chatId: "g-me", initialTaskId: TASK_ID },
+	beforeEach: () => {
+		const key = chatTabsKey(LOADED.meId, "g-me");
+		useThreadTabsStore.setState({
+			open: { [key]: [taskTab(TASK_ID)] },
+			active: { [key]: taskTab(TASK_ID) },
+		});
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("textbox", { name: "Prompt" });
+		await expect(canvas.queryByRole("complementary")).toBeNull();
 	},
 };

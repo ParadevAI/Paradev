@@ -29,6 +29,9 @@ const layout = (...panes: SidePaneData[]) => ({
 	activeTabId: `tab-${panes.length - 1}`,
 });
 
+const keptOf = (key: string) =>
+	JSON.parse(localStorage.getItem("chat-side-panel") ?? "{}").state.chats[key];
+
 test("the panel is never narrower than its least width", () => {
 	store().setWidth(100);
 	expect(store().width).toBe(MIN_SIDE_PANEL_WIDTH);
@@ -50,11 +53,30 @@ test("the tab of a message is not kept for the next start", () => {
 		"a",
 		layout({ kind: "tasks" }, { kind: "message", messageId: "m1" }),
 	);
-	const kept = JSON.parse(localStorage.getItem("chat-side-panel") ?? "{}").state
-		.chats.a.layout;
+	const kept = keptOf("a").layout;
 	expect(kept.tabs.map(({ id }: { id: string }) => id)).toEqual(["tab-0"]);
 	expect(kept.activeTabId).toBe("tab-0");
 	expect(store().chats.a?.layout.tabs).toHaveLength(2);
+});
+
+test("a panel with only a message in it is closed at the next start", () => {
+	store().setOpen("a", true);
+	store().setLayout("a", layout({ kind: "message", messageId: "m1" }));
+	expect(keptOf("a").isOpen).toBe(false);
+	store().setLayout("a", layout({ kind: "tasks" }));
+	expect(keptOf("a").isOpen).toBe(true);
+});
+
+test("of many tabs, the last ones are kept", () => {
+	const tasks = Array.from({ length: 25 }, (_, index) => ({
+		kind: "task" as const,
+		taskId: `${index}`,
+	}));
+	store().setLayout("a", layout(...tasks));
+	const { tabs, activeTabId } = keptOf("a").layout;
+	expect(tabs).toHaveLength(20);
+	expect(tabs.at(-1).id).toBe("tab-24");
+	expect(activeTabId).toBe("tab-24");
 });
 
 test("only the chats used last are kept", () => {

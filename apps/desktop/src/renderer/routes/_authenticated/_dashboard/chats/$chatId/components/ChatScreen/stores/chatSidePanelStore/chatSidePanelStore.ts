@@ -6,6 +6,7 @@ import type { SidePaneData } from "../../types";
 export const DEFAULT_SIDE_PANEL_WIDTH = 400;
 export const MIN_SIDE_PANEL_WIDTH = 320;
 const MAX_CHATS = 50;
+const MAX_TABS_PER_CHAT = 20;
 
 type SideLayout = WorkspaceState<SidePaneData>;
 
@@ -42,14 +43,19 @@ function withChat(
 }
 
 /** A message is only held while the app runs, so its tab does not come back. */
-function withoutMessages({ layout, ...side }: ChatSide): ChatSide {
-	const tabs = layout.tabs.filter((tab) =>
-		Object.values(tab.panes).every(({ kind }) => kind !== "message"),
-	);
+function forNextStart({ layout, isOpen }: ChatSide): ChatSide {
+	const tabs = layout.tabs
+		.filter((tab) =>
+			Object.values(tab.panes).every(({ kind }) => kind !== "message"),
+		)
+		.slice(-MAX_TABS_PER_CHAT);
 	const activeTabId = tabs.some(({ id }) => id === layout.activeTabId)
 		? layout.activeTabId
 		: (tabs.at(-1)?.id ?? null);
-	return { ...side, layout: { ...layout, tabs, activeTabId } };
+	return {
+		isOpen: isOpen && tabs.length > 0,
+		layout: { ...layout, tabs, activeTabId },
+	};
 }
 
 export const useChatSidePanelStore = create<ChatSidePanelState>()(
@@ -69,10 +75,7 @@ export const useChatSidePanelStore = create<ChatSidePanelState>()(
 			partialize: ({ width, chats }) => ({
 				width,
 				chats: Object.fromEntries(
-					Object.entries(chats).map(([key, side]) => [
-						key,
-						withoutMessages(side),
-					]),
+					Object.entries(chats).map(([key, side]) => [key, forNextStart(side)]),
 				),
 			}),
 		},

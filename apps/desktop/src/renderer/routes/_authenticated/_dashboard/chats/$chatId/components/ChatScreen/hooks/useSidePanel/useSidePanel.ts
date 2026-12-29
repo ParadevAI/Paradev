@@ -5,6 +5,7 @@ import { useCloseRightPaneAreaWhenEmpty } from "renderer/routes/_authenticated/_
 import { useOpenNewTabWhenRightPaneOpensEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { useRightPaneMode } from "renderer/routes/_authenticated/_dashboard/hooks/useRightPaneMode";
 import { placeInTabs } from "renderer/routes/_authenticated/_dashboard/utils/placeInTabs";
+import { useRightPaneFullScreen } from "renderer/stores/right-pane-full-screen";
 import { useStore } from "zustand";
 import { useChatSidePanelStore } from "../../stores/chatSidePanelStore";
 import type { SidePaneData } from "../../types";
@@ -18,7 +19,16 @@ import {
 export type SidePanel = ReturnType<typeof useSidePanel>;
 
 /** The tabs beside a chat's conversation. Each chat keeps its own, and whether they are open. */
-export function useSidePanel({ key, chatId }: { key: string; chatId: string }) {
+export function useSidePanel({
+	key,
+	chatId,
+	enabled,
+}: {
+	key: string;
+	chatId: string;
+	/** False until the chat loads: `key` is not the chat's own before that. */
+	enabled: boolean;
+}) {
 	const isOpen = useChatSidePanelStore(({ chats }) => !!chats[key]?.isOpen);
 	const writeOpen = useChatSidePanelStore((state) => state.setOpen);
 	const writeLayout = useChatSidePanelStore((state) => state.setLayout);
@@ -62,13 +72,18 @@ export function useSidePanel({ key, chatId }: { key: string; chatId: string }) {
 		canExpand: true,
 	});
 	const toggle = useCallback(() => setOpen(!isOpen), [setOpen, isOpen]);
-	useHotkey("TOGGLE_SIDEBAR", toggle);
-	useHotkey("TOGGLE_RIGHT_PANE_FULL_SCREEN", toggleFullScreen);
+	useHotkey("TOGGLE_SIDEBAR", toggle, { enabled });
+	useHotkey("TOGGLE_RIGHT_PANE_FULL_SCREEN", toggleFullScreen, { enabled });
+	const clearFullScreen = useRightPaneFullScreen((state) => state.clearFor);
+	const uncoverChat = useCallback(
+		() => clearFullScreen(chatId),
+		[clearFullScreen, chatId],
+	);
 
 	const openPane = useCallback(
-		(data: SidePaneData) => {
+		(data: SidePaneData, { focus }: { focus?: boolean } = {}) => {
 			setOpen(true);
-			store.getState().openPane({ pane: sidePane(data) });
+			store.getState().openPane({ pane: sidePane(data), focus });
 		},
 		[setOpen, store],
 	);
@@ -107,6 +122,8 @@ export function useSidePanel({ key, chatId }: { key: string; chatId: string }) {
 		toggle,
 		mode,
 		toggleFullScreen,
+		/** Leaves full screen, so that what comes to the front in the center is seen. */
+		uncoverChat,
 		openPane,
 		closePanes,
 		closeFocused,

@@ -96,8 +96,10 @@ export function ChatScreen({
 	const hasThreads = !!state?.threads;
 	const tabsKey = chatTabsKey(state?.meId ?? "", chatId);
 	const kept = useThreadTabs(tabsKey);
-	const panel = useSidePanel({ key: tabsKey, chatId });
-	const { openPane, closePanes, setOpen: setPanelOpen } = panel;
+	const isLoaded = state !== null;
+	const panel = useSidePanel({ key: tabsKey, chatId, enabled: isLoaded });
+	const { openPane, closePanes, setOpen: setPanelOpen, uncoverChat } = panel;
+	const isCovered = panel.mode === "expanded";
 	const tasks = state?.tasks;
 	const tabs = useMemo(
 		() =>
@@ -111,8 +113,22 @@ export function ChatScreen({
 	);
 	const activeTab =
 		kept.active && tabs.includes(kept.active) ? kept.active : null;
-	const openTab = useThreadTabsStore((store) => store.openTab);
+	const addTab = useThreadTabsStore((store) => store.openTab);
+	const openTab = useCallback(
+		(tab: string) => {
+			uncoverChat();
+			addTab(tabsKey, tab);
+		},
+		[uncoverChat, addTab, tabsKey],
+	);
 	const showTab = useThreadTabsStore((store) => store.showTab);
+	const show = useCallback(
+		(tab: string | null) => {
+			uncoverChat();
+			showTab(tabsKey, tab);
+		},
+		[uncoverChat, showTab, tabsKey],
+	);
 	const closeTab = useThreadTabsStore((store) => store.closeTab);
 	const close = useCallback(
 		(tab: string) => closeTab(tabsKey, tab),
@@ -123,7 +139,6 @@ export function ChatScreen({
 		(tab: string) => dropTab(tabsKey, tab),
 		[dropTab, tabsKey],
 	);
-	const show = (tab: string | null) => showTab(tabsKey, tab);
 	const replaceTab = useThreadTabsStore((store) => store.replaceTab);
 	useEffect(() => {
 		for (const tab of tabs) {
@@ -138,14 +153,14 @@ export function ChatScreen({
 		: null;
 	const activeTask = state?.tasks.find((task) => task.id === activeTaskId);
 
-	const isLoaded = state !== null;
 	const openedTaskId = useRef<string | null>(null);
 	useEffect(() => {
 		if (!isLoaded || !initialTaskId || openedTaskId.current === initialTaskId)
 			return;
 		openedTaskId.current = initialTaskId;
-		openPane({ kind: "task", taskId: initialTaskId });
-	}, [isLoaded, initialTaskId, openPane]);
+		if (initialTaskId !== activeTaskId)
+			openPane({ kind: "task", taskId: initialTaskId }, { focus: false });
+	}, [isLoaded, initialTaskId, activeTaskId, openPane]);
 
 	const stateRef = useRef(state);
 	stateRef.current = state;
@@ -159,18 +174,15 @@ export function ChatScreen({
 				});
 				return;
 			}
-			openTab(tabsKey, tabOfThread(stateRef.current, target.threadId));
+			openTab(tabOfThread(stateRef.current, target.threadId));
 		},
-		[navigate, openTab, chatId, tabsKey],
+		[navigate, openTab, chatId],
 	);
 	const openOwnThread = useCallback(
 		(threadId: string) => openThread({ chatId, threadId }),
 		[openThread, chatId],
 	);
-	const showMain = useCallback(
-		() => showTab(tabsKey, null),
-		[showTab, tabsKey],
-	);
+	const showMain = useCallback(() => show(null), [show]);
 	useLinkedThread({
 		enabled: hasThreads,
 		threadId: linkedThreadId,
@@ -216,7 +228,7 @@ export function ChatScreen({
 		return () => watchChat?.(null);
 	}, [watchChat, chatId]);
 
-	const readsMain = activeTab === null;
+	const readsMain = activeTab === null && !isCovered;
 	useEffect(() => {
 		if (!live) return;
 		const view = () =>
@@ -238,7 +250,7 @@ export function ChatScreen({
 		(state && taskId && threadOfTask(state, taskId)?.id) || null;
 	useThreadsOnScreen({
 		threadIds: [
-			activeTask ? threadOf(activeTask.id) : activeTab,
+			isCovered ? null : activeTask ? threadOf(activeTask.id) : activeTab,
 			...panel.inFront.map((data) => threadOf(taskIdOf(data))),
 		].filter((id): id is string => !!id && !isNewThread(id)),
 		watch: hasThreads ? chats?.watchThreads : undefined,
@@ -272,7 +284,7 @@ export function ChatScreen({
 			(id) =>
 				!tabs.includes(id) && (chatDraft(id) || state?.threadMessages?.[id]),
 		);
-		openTab(tabsKey, unsent ?? newThreadId());
+		openTab(unsent ?? newThreadId());
 	};
 	useThreadShortcuts({
 		enabled: hasThreads,
@@ -299,9 +311,9 @@ export function ChatScreen({
 			[],
 		),
 		rightStore: panel.store,
-		enabled: true,
+		enabled: isLoaded,
 		isOpen: panel.isOpen,
-		isExpanded: panel.mode === "expanded",
+		isExpanded: isCovered,
 		open: useCallback(() => setPanelOpen(true), [setPanelOpen]),
 		activeAreaRef,
 	});
@@ -361,7 +373,7 @@ export function ChatScreen({
 		now,
 		isPanelOpen: panel.isOpen,
 		onTogglePanel: panel.toggle,
-		isCovered: panel.mode === "expanded",
+		isCovered,
 	};
 
 	return (
@@ -395,9 +407,7 @@ export function ChatScreen({
 						open={openInMessages}
 						openPane={openPane}
 						onExpandTask={
-							hasThreads
-								? (taskId) => openTab(tabsKey, taskTab(taskId))
-								: undefined
+							hasThreads ? (taskId) => openTab(taskTab(taskId)) : undefined
 						}
 						onOpenThread={hasThreads ? openOwnThread : undefined}
 						onShowMessage={(messageId) => {

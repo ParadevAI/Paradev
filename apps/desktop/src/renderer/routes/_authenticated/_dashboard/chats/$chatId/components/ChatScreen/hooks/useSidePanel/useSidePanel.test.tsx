@@ -16,7 +16,7 @@ beforeEach(() => useChatSidePanelStore.setState({ chats: {} }));
 afterEach(cleanup);
 
 const panelOf = (key: string) =>
-	renderHook(() => useSidePanel({ key, chatId: key })).result;
+	renderHook(() => useSidePanel({ key, chatId: key, enabled: true })).result;
 const shown = ({ current }: ReturnType<typeof panelOf>) =>
 	current.store
 		.getState()
@@ -78,4 +78,12 @@ test("closes the tabs of a deleted task", () => {
 		),
 	);
 	expect(shown(panel)).toEqual([{ kind: "tasks" }]);
+});
+
+test("what comes to the front in the center ends full screen, and the panel stays", () => {
+	const panel = panelOf("chat");
+	act(() => panel.current.toggleFullScreen());
+	expect(panel.current.mode).toBe("expanded");
+	act(() => panel.current.uncoverChat());
+	expect(panel.current.mode).toBe("open");
 });
