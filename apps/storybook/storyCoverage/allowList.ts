@@ -12,3 +12,5 @@ export const NO_STORY_ALLOWED: Record<string, string> = {
 	"packages/chat-ui/src/components/PromptInput/components/CodeFencePlugin":
 		"A Lexical plugin with no UI. The PromptInput stories show its result.",
 };
+
+export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {};
