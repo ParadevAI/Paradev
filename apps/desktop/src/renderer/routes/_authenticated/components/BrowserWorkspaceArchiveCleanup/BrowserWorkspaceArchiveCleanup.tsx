@@ -4,6 +4,10 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import {
+	syncWorkspaceWatches,
+	type WorkspaceWatch,
+} from "./utils/syncWorkspaceWatches";
 import { watchWorkspaceArchive } from "./utils/watchWorkspaceArchive";
 
 function watchHostWorkspace(url: string, workspaceId: string): () => void {
@@ -23,35 +27,24 @@ function watchHostWorkspace(url: string, workspaceId: string): () => void {
 export function BrowserWorkspaceArchiveCleanup() {
 	const { findWorkspace, cache } = useHostWorkspaces();
 	const { machineId } = useLocalHostService();
-	const watches = useRef(
-		new Map<
-			string,
-			{ hostId: string; url: string | null; stop?: () => void }
-		>(),
-	);
+	const watches = useRef(new Map<string, WorkspaceWatch>());
 
 	useEffect(() => {
-		const sync = () => {
-			const ids = browserRuntimeRegistry.workspaceIds();
-			for (const [id, watch] of watches.current) {
-				if (ids.has(id)) continue;
-				watch.stop?.();
-				watches.current.delete(id);
-			}
-			for (const id of ids) {
-				const previous = watches.current.get(id);
-				const hostId =
-					findWorkspace(id)?.hostId ?? previous?.hostId ?? machineId;
-				if (!hostId) continue;
-				const url = cache.isSandboxHost(hostId)
-					? null
-					: cache.resolveHostUrl(hostId);
-				if (previous?.url === url && previous.hostId === hostId) continue;
-				previous?.stop?.();
-				const stop = url ? watchHostWorkspace(url, id) : undefined;
-				watches.current.set(id, { hostId, url, stop });
-			}
+		const resolveHost = (id: string, previousHostId: string | undefined) => {
+			const hostId = findWorkspace(id)?.hostId ?? previousHostId ?? machineId;
+			if (!hostId) return null;
+			const url = cache.isSandboxHost(hostId)
+				? null
+				: cache.resolveHostUrl(hostId);
+			return { hostId, url };
 		};
+		const sync = () =>
+			syncWorkspaceWatches(
+				watches.current,
+				browserRuntimeRegistry.workspaceIds(),
+				resolveHost,
+				watchHostWorkspace,
+			);
 		sync();
 		return browserRuntimeRegistry.onWorkspaceChange(sync);
 	}, [findWorkspace, cache, machineId]);
