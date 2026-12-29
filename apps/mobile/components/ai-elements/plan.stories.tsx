@@ -64,3 +64,26 @@ export const Streaming: Story = {
 		</View>
 	),
 };
+
+export const Collapsed: Story = {
+	render: () => (
+		<View className="w-full">
+			<Plan>
+				<PlanHeader>
+					<View className="flex-1 gap-1.5">
+						<PlanTitle>Migrate the chat screen to LegendList</PlanTitle>
+						<PlanDescription>
+							Three steps, scoped to the conversation components.
+						</PlanDescription>
+					</View>
+					<PlanAction>
+						<PlanTrigger />
+					</PlanAction>
+				</PlanHeader>
+				<PlanContent>
+					<Text className="text-sm">1. Swap FlatList for LegendList</Text>
+				</PlanContent>
+			</Plan>
+		</View>
+	),
+};

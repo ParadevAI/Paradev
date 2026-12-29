@@ -303,7 +303,7 @@ Two checks run on every pull request. They only report for now. Each one has a s
 | Check | What it does | Where the result shows | Switch |
 | --- | --- | --- | --- |
 | Layout | After each story and its `play` function, runs the layout checks from `apps/desktop/src/renderer/lib/storybook/layoutChecks` on the story canvas: no element outside the canvas and no text or in-flow child past the edge of its parent (`inside-box`), no text of three or more words narrower than 64 px that wraps or is cut off (`squeezed-text`), no horizontal page scroll (`page-scroll`). | A list (story id, check, element) at the end of `bun run test:stories`, and in the summary of the CI job **Stories**. | `LAYOUT_CHECKS_BLOCK` |
-| Story coverage | Lists each component folder in the desktop chat folders and `packages/chat-ui` that has no `.stories.tsx` file. | The output of `apps/storybook/storyCoverage/storyCoverage.test.ts` in the CI job **Test**. | `STORY_COVERAGE_BLOCKS` |
+| Story coverage | Lists each component folder in the desktop chat folders, `packages/chat-ui` and `apps/mobile` that has no `.stories.tsx` file. | The output of `apps/storybook/storyCoverage/storyCoverage.test.ts` in the CI job **Test**. | `STORY_COVERAGE_BLOCKS` |
 
 A story that calls `expectSoundLayout` or another layout check in its `play` function still fails
 on a problem. The switch does not change that.
@@ -393,7 +393,7 @@ threshold to make a story pass: find what moves.
 - A desktop component with three or more visual states.
 - A bug in how a state looks: add the state as a story with the fix.
 
-This is a review rule. CI reports chat components without a story (see "Default checks").
+This is a review rule. CI reports chat and mobile components without a story (see "Default checks").
 
 ## When a story shows a defect
 
@@ -455,7 +455,9 @@ bun run --cwd apps/mobile storybook:ios
 ```
 
 Config is in `apps/mobile/.rnstorybook`. Stories are `*.stories.tsx` files in `components/`,
-`screens/` and `modules/`. These stories have no automated test.
+`screens/` and `modules/`. These stories have no automated test. The story coverage check lists each
+component folder without a story; one that cannot have a story goes in `MOBILE_NO_STORY_ALLOWED`
+in `apps/storybook/storyCoverage/allowList.ts`, with the blocker.
 
 `.rnstorybook/storybook.requires.ts` is generated and gitignored. After you add a story folder
 to `main.ts`, run `bun run --cwd apps/mobile storybook-generate`.

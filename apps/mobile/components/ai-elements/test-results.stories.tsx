@@ -117,3 +117,27 @@ export const WithSuites: Story = {
 		</View>
 	),
 };
+
+export const AllPassed: Story = {
+	render: () => (
+		<View className="w-full">
+			<TestResults
+				summary={{
+					duration: 860,
+					failed: 0,
+					passed: 41,
+					skipped: 0,
+					total: 41,
+				}}
+			>
+				<TestResultsHeader>
+					<TestResultsSummary />
+					<TestResultsDuration />
+				</TestResultsHeader>
+				<TestResultsContent>
+					<TestResultsProgress />
+				</TestResultsContent>
+			</TestResults>
+		</View>
+	),
+};
