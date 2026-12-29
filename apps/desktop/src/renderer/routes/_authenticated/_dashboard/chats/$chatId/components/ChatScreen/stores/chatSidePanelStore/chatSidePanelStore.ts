@@ -66,7 +66,6 @@ export const useChatSidePanelStore = create<ChatSidePanelState>()(
 		}),
 		{
 			name: "chat-side-panel",
-			version: 1,
 			partialize: ({ width, chats }) => ({
 				width,
 				chats: Object.fromEntries(
