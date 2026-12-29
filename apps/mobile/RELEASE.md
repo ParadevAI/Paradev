@@ -129,7 +129,6 @@ against `certs/certificate.pem`, and builds carrying that certificate reject
 unsigned updates — so every publish and every rollback needs the key.
 
 Channels: `preview` for internal builds, `production` for the store build.
-`e2e-test` deliberately has none.
 
 | Change | Lane |
 |---|---|
@@ -137,8 +136,8 @@ Channels: `preview` for internal builds, `production` for the store build.
 | Native merged to main | `deploy.yml` builds both platforms, uploads to App Store Connect and to the Play internal track as a draft |
 | Store release | `release.yml`, run by hand, builds both platforms, uploads to App Store Connect and submits to Play production |
 | iOS App Review | By hand in App Store Connect: attach an uploaded build to its App Store version and submit it |
-| JS on a pull request | `pr-preview.yml` publishes to a branch named after the git branch and comments a QR code, when a development build matches the fingerprint |
-| Native on a pull request | Add the `mobile-build` label; `build-pr.yml` builds a development client |
+| JS on a pull request | `pr-preview.yml` publishes to a branch named after the git branch and comments a QR code for each platform that has a development build with the same fingerprint |
+| Native on a pull request | Add the `mobile-build` label for iOS or `mobile-build-android` for Android; `build-pr.yml` builds a development client |
 
 ### Production
 

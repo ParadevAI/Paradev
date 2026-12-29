@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Image, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
-import { env } from "@/lib/env";
 import { errorCopy } from "@/lib/errors";
 import { openUrl } from "@/lib/open-url";
 
@@ -78,7 +77,7 @@ export function SignInScreen() {
 						className="w-4/5 max-w-sm"
 					/>
 				))}
-				{(__DEV__ || env.EXPO_PUBLIC_E2E === "1") && <DevSignInOptions />}
+				{__DEV__ && <DevSignInOptions />}
 				<EmailSignInLink onError={handleError} />
 			</View>
 

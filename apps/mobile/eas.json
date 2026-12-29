@@ -41,21 +41,6 @@
 				"buildType": "apk"
 			}
 		},
-		"e2e-test": {
-			"bun": "1.4.3",
-			"withoutCredentials": true,
-			"ios": {
-				"simulator": true,
-				"image": "macos-tahoe-26.6-xcode-27.1"
-			},
-			"android": {
-				"buildType": "apk"
-			},
-			"env": {
-				"MOBILE_EAS_BUILD": "1",
-				"EXPO_PUBLIC_E2E": "1"
-			}
-		},
 		"production": {
 			"bun": "1.4.3",
 			"autoIncrement": true,
