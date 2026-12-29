@@ -42,7 +42,7 @@ describe("mcpContextLine", () => {
 describe("resolveMcpServerName", () => {
 	it("names the server a restored chip points at, not the guess from its token", () => {
 		const docs = { name: "My Docs", agent: "claude", scope: "user" } as const;
-		const guessed = mcpServerChip("My-Docs", "@mcp/My-Docs");
+		const guessed = mcpServerChip({ name: "My-Docs" }, "@mcp/My-Docs");
 
 		expect(resolveMcpServerName(guessed, [docs], "claude")).toBe("My Docs");
 		expect(resolveMcpServerName(guessed, [], "claude")).toBe("My-Docs");
@@ -53,5 +53,28 @@ describe("resolveMcpServerName", () => {
 				"claude",
 			),
 		).toBeNull();
+	});
+
+	it("follows the picked server when another one takes its name", () => {
+		const server = (name: string, marketplace: string) =>
+			({
+				name,
+				agent: "claude",
+				scope: "user",
+				url: `https://api.superset.sh/mcp/plugins/${marketplace}/linear`,
+			}) as const;
+		const picked = server("linear", "organization-aaaaaaaa-1111");
+		const chip = mcpServerChip(picked, "@mcp/linear");
+
+		expect(
+			resolveMcpServerName(
+				chip,
+				[
+					server("linear", "superset"),
+					server("linear-aaaaaaaa", "organization-aaaaaaaa-1111"),
+				],
+				"claude",
+			),
+		).toBe("linear-aaaaaaaa");
 	});
 });

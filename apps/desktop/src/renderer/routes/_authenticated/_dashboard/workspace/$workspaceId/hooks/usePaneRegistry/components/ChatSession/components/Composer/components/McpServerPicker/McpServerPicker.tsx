@@ -212,7 +212,7 @@ export function McpServerPicker({
 									if (row.kind === "available") {
 										onPick(
 											mcpServerChip(
-												row.server.name,
+												row.server,
 												mcpServerToken(row.server, servers),
 												mcpServerIconUrl(
 													row.server.agent,
