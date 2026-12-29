@@ -126,13 +126,19 @@ export const LongObjective: Story = {
 	play: async ({ canvasElement }) => {
 		const { dialog, panel } = await openPanel(canvasElement);
 		const box = dialog.getBoundingClientRect();
-		const lastAction = panel
+		const actions = panel
 			.getAllByRole("button")
-			.at(-1)
-			?.getBoundingClientRect();
+			.map((button) => button.getBoundingClientRect());
 		await expect(box.top).toBeGreaterThanOrEqual(0);
-		await expect(lastAction?.bottom).toBeLessThanOrEqual(
+		await expect(actions.at(-1)?.bottom).toBeLessThanOrEqual(
 			Math.min(box.bottom, window.innerHeight),
+		);
+		dialog.scrollTop = dialog.scrollHeight;
+		const objective = document.getElementById(
+			dialog.getAttribute("aria-describedby") ?? "",
+		);
+		await expect(objective?.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			actions[0]?.top ?? 0,
 		);
 	},
 };
