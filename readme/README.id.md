@@ -269,7 +269,7 @@ Paradev sebelumnya bernama Superset, itulah sebabnya perintah CLI-nya masih `sup
 <summary>Agen coding apa saja yang didukung Paradev, dan apakah saya tetap memakai langganan saya sendiri?</summary>
 <br />
 
-Paradev punya dukungan bawaan untuk Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, dan lainnya, dan Anda bisa menambahkan agen CLI lain apa pun. Claude Code, Codex, OpenCode, dan Pi juga bisa berjalan sebagai chat. Agen memakai langganan dan API key Anda sendiri, dan Paradev tidak mem-proxy panggilan model. [Dokumentasi agen yang didukung](https://docs.paradev.com/supported-agents)
+Paradev punya dukungan bawaan untuk Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, dan lainnya, dan Anda bisa menambahkan agen CLI lain apa pun. Claude Code, Codex, OpenCode, dan Pi juga bisa berjalan sebagai chat. Agen memakai langganan dan API key Anda sendiri, dan penyedia menagih Anda secara langsung. [Dokumentasi agen yang didukung](https://docs.paradev.com/supported-agents)
 
 </details>
 

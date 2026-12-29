@@ -1,5 +1,4 @@
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { cn } from "@superset/ui/utils";
 import type { CSSProperties } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
@@ -51,7 +50,7 @@ export function LightDiffViewer({
 		<MultiFileDiff
 			oldFile={{ name: filePath, contents: contents.original }}
 			newFile={{ name: filePath, contents: contents.modified }}
-			className={cn("ph-no-capture", className)}
+			className={className}
 			style={{
 				...diffStyle,
 				...style,

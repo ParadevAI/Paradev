@@ -52,15 +52,15 @@ const CUSTOM_CODEX = makeAgentConfig({
 	id: "00000000-0000-0000-0000-0000000000c2",
 	presetId: "custom",
 	label: "Codex (work)",
-	command: "/usr/local/bin/codex",
+	command: "codex",
 	order: 1,
 });
 
-const CUSTOM_CODEX_WIN = makeAgentConfig({
+const CUSTOM_CODEX_PATH = makeAgentConfig({
 	id: "00000000-0000-0000-0000-0000000000c3",
 	presetId: "custom",
-	label: "Codex (win)",
-	command: "C:\\Tools\\CODEX.EXE",
+	label: "Codex (company)",
+	command: "/opt/company/bin/codex",
 	order: 2,
 });
 
@@ -70,6 +70,14 @@ const CUSTOM_AIDER = makeAgentConfig({
 	label: "Aider",
 	command: "aider",
 	order: 3,
+});
+
+const CUSTOM_CLAUDE_SHELL_COMMAND = makeAgentConfig({
+	id: "00000000-0000-0000-0000-0000000000c6",
+	presetId: "custom",
+	label: "Claude (shell command)",
+	command: "claude --settings /tmp/settings.json && echo done",
+	order: 5,
 });
 
 const CUSTOM_CLAUDE_WITH_ARGS = makeAgentConfig({
@@ -156,9 +164,10 @@ describe("useLaunchSelection", () => {
 			agentConfigs: [
 				CUSTOM_CLAUDE,
 				CUSTOM_CODEX,
-				CUSTOM_CODEX_WIN,
+				CUSTOM_CODEX_PATH,
 				CUSTOM_AIDER,
 				CUSTOM_CLAUDE_WITH_ARGS,
+				CUSTOM_CLAUDE_SHELL_COMMAND,
 			],
 			cachedCatalogs: {
 				[CUSTOM_CLAUDE.id]: {
@@ -205,9 +214,7 @@ describe("useLaunchSelection", () => {
 		const keyOf = (id: string) =>
 			result.current.choices.find((choice) => choice.presetId === id)
 				?.catalogKey;
-		expect(
-			JSON.parse(keyOf(CUSTOM_CLAUDE.id) ?? "[]"),
-		).toEqual([
+		expect(JSON.parse(keyOf(CUSTOM_CLAUDE.id) ?? "[]")).toEqual([
 			"agent-model-catalog",
 			HOST_URL,
 			CUSTOM_CLAUDE.id,
@@ -217,7 +224,8 @@ describe("useLaunchSelection", () => {
 			null,
 		]);
 		expect(keyOf(CUSTOM_CODEX.id)).toBeDefined();
-		expect(keyOf(CUSTOM_CODEX_WIN.id)).toBeDefined();
+		expect(keyOf(CUSTOM_CODEX_PATH.id)).toBeUndefined();
+		expect(keyOf(CUSTOM_CLAUDE_SHELL_COMMAND.id)).toBeUndefined();
 		expect(keyOf(CUSTOM_AIDER.id)).toBeUndefined();
 		expect(keyOf(CUSTOM_CLAUDE_WITH_ARGS.id)).toBeUndefined();
 		expect(result.current.selection.models?.map((m) => m.id)).toEqual([

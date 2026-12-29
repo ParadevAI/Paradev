@@ -1,10 +1,12 @@
 import {
+	continuationKind,
 	isBlockingApproval,
 	isPendingApproval,
 	type OutboxEntry,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 	type UserStop,
 } from "@superset/chat/core";
 import type {
@@ -86,6 +88,8 @@ export type TranscriptRow =
 			key: string;
 			groupStart: false;
 			item: AgentMessage;
+			replyIds: readonly string[];
+			partial: boolean;
 	  }
 	| {
 			kind: "changed_files";
@@ -191,7 +195,7 @@ export function transcriptRows(
 	const rows: TranscriptRow[] = [];
 	const echoedClientIds = new Set<string>();
 
-	for (const group of groups) {
+	for (const [groupIndex, group] of groups.entries()) {
 		let groupStart = true;
 		const push = (row: TranscriptRow) => {
 			rows.push(row);
@@ -283,6 +287,14 @@ export function transcriptRows(
 		for (const [index, entry] of group.entries.entries()) {
 			if (entry.kind === "user_stop") {
 				endRun();
+				const next =
+					group.entries[index + 1] ?? groups[groupIndex + 1]?.entries[0];
+				if (
+					next?.kind === "item" &&
+					next.item.kind === "user_message" &&
+					continuationKind(next.item as UserMessage)
+				)
+					continue;
 				push({
 					kind: "turn_status",
 					key: `stop:${entry.item.id}`,
@@ -374,16 +386,14 @@ export function transcriptRows(
 			stoppedByUser(turn) &&
 			((turn.completedAtMs ?? turn.startedAtMs) - turn.startedAtMs >= 1000 ||
 				group.entries.some((entry) => entry.kind === "user_stop"));
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
 				groupStart,
 				turnId: group.turnId,
-				status: turn.status,
+				status,
 				error: withNoticeDetail(turn.error, noticeDetail),
 				latest: group === groups.at(-1),
 			});

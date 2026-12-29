@@ -802,11 +802,9 @@ export function resolveAgentLaunchPresetId(
 export function resolveChatLaunchPresetId(
 	presetId: string,
 	command: string,
-	args: readonly string[] = [],
 ): string {
 	const launchPresetId = resolveAgentLaunchPresetId(presetId, command);
 	if (!presetId.startsWith("custom")) return launchPresetId;
-	if (args.length > 0) return launchPresetId;
 	const [commandToken = ""] = command.trim().split(/\s+/);
 	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
 		.toLowerCase()
@@ -814,6 +812,23 @@ export function resolveChatLaunchPresetId(
 	return executable === "claude" || executable === "codex"
 		? executable
 		: launchPresetId;
+}
+
+/**
+ * The preset to offer a config's chat as. Chat finds `claude` or `codex` itself
+ * and passes neither the config's executable path nor its arguments, so a
+ * custom config that has either keeps its terminal launch.
+ */
+export function resolveOfferedChatPresetId(
+	presetId: string,
+	command: string,
+	args: readonly string[] = [],
+): string {
+	const bare =
+		args.length === 0 && /^(claude|codex)(\.exe)?$/i.test(command.trim());
+	return bare
+		? resolveChatLaunchPresetId(presetId, command)
+		: resolveAgentLaunchPresetId(presetId, command);
 }
 
 export function getAgentModelSupport(

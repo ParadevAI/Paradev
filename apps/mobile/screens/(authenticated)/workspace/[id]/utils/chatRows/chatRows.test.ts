@@ -198,6 +198,26 @@ describe("a turn that ended without the user", () => {
 		},
 	});
 
+	test("a new turn clears the sign-in failure and its repeated notice", () => {
+		const error = { kind: "auth" as const, message: "Authentication required" };
+		const failed: TurnGroup = {
+			turn: { id: "t1", status: "failed", startedAtMs: 1, error },
+			turnId: "t1",
+			entries: [notice(error.message)],
+		};
+		expect(chatRows([failed], []).map((row) => row.kind)).toEqual([
+			"turn_status",
+		]);
+		const retry: TurnGroup = {
+			turn: turn("t2", "completed"),
+			turnId: "t2",
+			entries: [{ kind: "item", item: user("u2", "client-2") }],
+		};
+		expect(chatRows([failed, retry], []).map((row) => row.kind)).toEqual([
+			"item",
+		]);
+	});
+
 	test("a turn Paradev's shutdown paused reads as paused, once, without the red notice", () => {
 		const groups: TurnGroup[] = [
 			{

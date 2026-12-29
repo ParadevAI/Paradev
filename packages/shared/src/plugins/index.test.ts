@@ -125,4 +125,15 @@ describe("isServerSatisfiedExternally", () => {
 			),
 		).toBe(true);
 	});
+
+	test("only the same local endpoint satisfies Beeper under another name", () => {
+		const config = getPluginByName("beeper")?.mcpServers.beeper;
+		if (!config) throw new Error("missing Beeper MCP server");
+		const matches = (url: string) =>
+			isServerSatisfiedExternally("beeper", config, [{ name: "local", url }]);
+		expect(matches("http://localhost:23373/v0/mcp/")).toBe(true);
+		expect(matches("https://localhost:23373/v0/mcp")).toBe(false);
+		expect(matches("http://localhost:3000/v0/mcp")).toBe(false);
+		expect(matches("http://localhost:23373/other")).toBe(false);
+	});
 });

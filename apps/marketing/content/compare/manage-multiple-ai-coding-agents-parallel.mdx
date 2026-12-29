@@ -64,7 +64,7 @@ With separate worktrees in place, start one agent per workspace. Scope each task
 
 **In Paradev:**
 
-- **Launch any agent per workspace.** Claude Code, Codex, Cursor's agent, Antigravity CLI, Copilot CLI, Amp, OpenCode, and more are built-in agents; any other CLI agent can be added as a custom command. Each runs on your own subscription or API key, and Paradev does not proxy model calls. Paradev starts the agent's real CLI in a real terminal, so its own commands still work, such as Claude Code's `/remote-control` and `/schedule` or Codex's `/review`.
+- **Launch any agent per workspace.** Claude Code, Codex, Cursor's agent, Antigravity CLI, Copilot CLI, Amp, OpenCode, and more are built-in agents; any other CLI agent can be added as a custom command. Each runs on your own subscription or API key, and your provider bills you directly. Paradev starts the agent's real CLI in a real terminal, so its own commands still work, such as Claude Code's `/remote-control` and `/schedule` or Codex's `/review`.
 - **Mix agents on one repository.** Give one task to Claude Code and another to Codex, or give the same task to both and keep the better result. See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
 - **Start work from outside the app.** The CLI creates a workspace and starts an agent with a prompt in one command (`paradev ws create --agent claude --prompt "..."`), and the MCP server lets other agents do the same. Scheduled [automations](https://docs.paradev.com/automations) run an agent on a host you choose.
 - **Run on more than one machine.** Remote Access adds a macOS or Linux machine as a host, so long-running agents keep working when your laptop sleeps. See [Where to Run Coding Agents](/compare/where-to-run-coding-agents).
@@ -145,7 +145,7 @@ Use a workspace that tracks agent status. Paradev's sidebar and Workspaces page 
 
 ### Can I keep my existing Claude Code and Codex subscriptions?
 
-Yes. Paradev starts each agent's own CLI with your own login or API key and does not proxy model calls. Agent usage is billed by its provider, not by Paradev.
+Yes. Paradev starts each agent's own CLI with your own login or API key. Agent usage is billed by its provider, not by Paradev.
 
 ### Is there a desktop app for running Claude Code and Codex side by side with a visual diff review?
 

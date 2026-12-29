@@ -1054,6 +1054,9 @@ msgstr "{count} GitHub stars"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hosts run an older host service than this app"
 
+msgid "{count} per seat"
+msgstr "{count} per seat"
+
 msgid "{count} selected"
 msgstr "{count} selected"
 
@@ -2109,8 +2112,8 @@ msgstr "About three weeks from first call to offer, ending with a paid work tria
 msgid "About you"
 msgstr "About you"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
 
 msgid "Accent"
 msgstr "Accent"
@@ -2711,6 +2714,9 @@ msgstr "Agents that run while you're away"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agents use this account when they call Linear tools."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
@@ -3506,6 +3512,9 @@ msgstr "Ask the AI about these lines…"
 
 msgid "Ask the AI…"
 msgstr "Ask the AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Ask the workspace owner to manage this connection."
 
 msgid "Ask to make changes"
 msgstr "Ask to make changes"
@@ -4882,6 +4891,9 @@ msgstr "Choose copy format"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Choose how the Changes view opens from the top bar"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Choose how this host appears in the sidebar."
+
 msgid "Choose MCP servers for this message"
 msgstr "Choose MCP servers for this message"
 
@@ -6206,6 +6218,9 @@ msgstr "Copy organization ID"
 msgid "Copy Page URL"
 msgstr "Copy Page URL"
 
+msgid "Copy partial response"
+msgstr "Copy partial response"
+
 msgid "Copy path"
 msgstr "Copy path"
 
@@ -6218,17 +6233,26 @@ msgstr "Copy relative path"
 msgid "Copy Relative Path"
 msgstr "Copy Relative Path"
 
+msgid "Copy response"
+msgstr "Copy response"
+
 msgid "Copy Selection"
 msgstr "Copy Selection"
 
 msgid "Copy session ID"
 msgstr "Copy session ID"
 
+msgid "Copy table"
+msgstr "Copy table"
+
 msgid "Copy task ID"
 msgstr "Copy task ID"
 
 msgid "Copy terminal ID"
 msgstr "Copy terminal ID"
+
+msgid "Copy text"
+msgstr "Copy text"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copy the workspace path to the clipboard"
@@ -6667,6 +6691,9 @@ msgstr "Couldn't change the trigger"
 
 msgid "Couldn't check"
 msgstr "Couldn't check"
+
+msgid "Couldn't check connected accounts."
+msgstr "Couldn't check connected accounts."
 
 msgid "Couldn't check the move"
 msgstr "Couldn't check the move"
@@ -9069,6 +9096,9 @@ msgstr "Expand group"
 msgid "Expand project"
 msgstr "Expand project"
 
+msgid "Expand table"
+msgstr "Expand table"
+
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Expand the right pane to fill the window, or restore it"
 
@@ -10771,6 +10801,9 @@ msgstr "host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Host appearance"
+
 msgid "Host ID"
 msgstr "Host ID"
 
@@ -11296,6 +11329,9 @@ msgstr "Information"
 
 msgid "Initial prompt"
 msgstr "Initial prompt"
+
+msgid "Initials"
+msgstr "Initials"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Initials fallback via getInitials, sizes xs → xl"
@@ -11919,6 +11955,9 @@ msgstr "Language"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Language saved on this device, but syncing it to your account failed."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop closed"
@@ -13232,6 +13271,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Model calls go through Paradev's router."
+
 msgid "Model context usage"
 msgstr "Model context usage"
 
@@ -13252,6 +13294,9 @@ msgstr "Models used"
 
 msgid "Moderate reasoning effort"
 msgstr "Moderate reasoning effort"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Monitor agents from your phone."
@@ -13904,9 +13949,6 @@ msgstr "No archived automations"
 msgid "No archived pages"
 msgstr "No archived pages"
 
-msgid "No archived workspaces"
-msgstr "No archived workspaces"
-
 msgid "No assignee"
 msgstr "No assignee"
 
@@ -13967,9 +14009,6 @@ msgstr "No cloud environment opens {repository}."
 
 msgid "No cloud workspaces"
 msgstr "No cloud workspaces"
-
-msgid "No cloud workspaces match these filters"
-msgstr "No cloud workspaces match these filters"
 
 msgid "No cloud workspaces yet"
 msgstr "No cloud workspaces yet"
@@ -14342,9 +14381,6 @@ msgstr "No projects match \"{trimmedFilterQuery}\""
 msgid "No projects match."
 msgstr "No projects match."
 
-msgid "No projects on this host yet"
-msgstr "No projects on this host yet"
-
 msgid "No projects to link."
 msgstr "No projects to link."
 
@@ -14539,9 +14575,6 @@ msgstr "No workspaces yet"
 
 msgid "No workspaces."
 msgstr "No workspaces."
-
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
 
 msgid "No. Runs on machines you own"
 msgstr "No. Runs on machines you own"
@@ -14907,8 +14940,8 @@ msgstr "On this page"
 msgid "On window change"
 msgstr "On window change"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 
 msgid "On-screen Keyboard"
 msgstr "On-screen Keyboard"
@@ -15080,6 +15113,9 @@ msgstr "Only the author can edit a comment"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Only the first {MAX_ATTACHMENTS} files were sent"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Only the host owner can change its appearance"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Only the host owner can let cloud workspaces reach it"
@@ -16739,6 +16775,9 @@ msgstr "PR review comment"
 msgid "PR review submitted…"
 msgstr "PR review submitted…"
 
+msgid "PR updates paused"
+msgstr "PR updates paused"
+
 msgid "PR URL"
 msgstr "PR URL"
 
@@ -17688,6 +17727,9 @@ msgstr "Reconnect {name}"
 msgid "Reconnect Google"
 msgstr "Reconnect Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Reconnect in ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Reconnect Linear"
 
@@ -18606,6 +18648,12 @@ msgstr "Resume at reset"
 msgid "Resume automation"
 msgstr "Resume automation"
 
+msgid "Resumed"
+msgstr "Resumed"
+
+msgid "Resumed after update"
+msgstr "Resumed after update"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Resumed automation"
@@ -19087,6 +19135,9 @@ msgstr "Save All"
 msgid "Save and continue"
 msgstr "Save and continue"
 
+msgid "Save and run"
+msgstr "Save and run"
+
 msgid "Save and send"
 msgstr "Save and send"
 
@@ -19134,6 +19185,9 @@ msgstr "Save view"
 
 msgid "Save without setup"
 msgstr "Save without setup"
+
+msgid "Save your changes before running this automation?"
+msgstr "Save your changes before running this automation?"
 
 msgid "Saved"
 msgstr "Saved"
@@ -19901,6 +19955,9 @@ msgstr "Sentry triggers stop firing until you connect again. The integration sta
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 
@@ -20473,6 +20530,9 @@ msgstr "Sign in to GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Sign in to the agent in a terminal, then continue."
+
+msgid "Sign in to the agent in a terminal."
+msgstr "Sign in to the agent in a terminal."
 
 msgid "Sign in to view this page"
 msgstr "Sign in to view this page"
@@ -22515,6 +22575,9 @@ msgstr "The template for new workspaces could not be made; the current build was
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "The title shows everywhere this page is listed and in its link preview."
 
+msgid "The tool reported an unlinked account."
+msgstr "The tool reported an unlinked account."
+
 msgid "The turn failed"
 msgstr "The turn failed"
 
@@ -22537,6 +22600,12 @@ msgstr "The workspace could not be created."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "The workspace creator needs to sign in under Settings → Agents on desktop."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
 
 msgid "The workspace did not become ready."
 msgstr "The workspace did not become ready."
@@ -22763,6 +22832,9 @@ msgstr "This directory does not exist. The terminal script will fall back to the
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "This environment blocks this plugin. Check the environment settings."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23294,6 +23366,9 @@ msgstr "Tomorrow"
 
 msgid "Too large to expand"
 msgstr "Too large to expand"
+
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Too many cloud workspaces are starting at once. Try again in a few seconds."
 
 msgid "Too many dictations. Try again later."
 msgstr "Too many dictations. Try again later."
@@ -24109,6 +24184,9 @@ msgstr "Usage: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Use “{0}”"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Use {email} in ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Use a workspace-relative path or an absolute folder."
 
@@ -24163,8 +24241,8 @@ msgstr "Use Paradev on mobile"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Use Paradev on your phone with Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Use the agent plans and API keys you already have. Model calls go straight to your provider."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Use the agent plans and API keys you already have. Your provider bills you directly."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Use the best agent. Never get locked in."
@@ -24384,6 +24462,9 @@ msgstr "View on GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "VIEW ON GITHUB"
 
+msgid "View on X"
+msgstr "View on X"
+
 msgid "View open roles"
 msgstr "View open roles"
 
@@ -24548,6 +24629,9 @@ msgstr "Watch a design review go from comment to new version."
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Watch the Paradev Automations video on YouTube"
 
+msgid "Watch video"
+msgstr "Watch video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Wayfinding and disclosure"
 
@@ -24563,11 +24647,11 @@ msgstr "We chose these quotes. Posts from X link to the original, and “…” 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "We couldn't confirm your AWS Marketplace subscription"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "We couldn't reach the device. Please try again in a moment."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "We couldn’t reach this host. Check your connection and try again."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
@@ -24580,6 +24664,9 @@ msgstr "We raised an {amount} seed round to help you run an army of coding agent
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "We sent the download link to {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "We'll be in touch shortly."
@@ -24755,6 +24842,9 @@ msgstr "What it is for and how to work. It follows these in every chat."
 
 msgid "What it keeps"
 msgstr "What it keeps"
+
+msgid "What our customers say"
+msgstr "What our customers say"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "What people say about Paradev, which was called Superset until October 2026."
@@ -25074,6 +25164,9 @@ msgstr "Workspaces you archive stay here until they are deleted."
 msgid "Workspaces you can open will show up here."
 msgstr "Workspaces you can open will show up here."
 
+msgid "Workspaces you create will appear here"
+msgstr "Workspaces you create will appear here"
+
 msgid "worktree"
 msgstr "worktree"
 
@@ -25297,6 +25390,9 @@ msgstr "You can only share with people and teams in this organization"
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "You can resume when background tasks finish and the message queue is empty."
+
 msgid "You can see how we work before you talk to us."
 msgstr "You can see how we work before you talk to us."
 
@@ -25311,6 +25407,9 @@ msgstr "You can view this page but not comment on it"
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "You can't add a project until Git is installed. The next screens will offer it again."
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "You cannot leave the organization as the only owner"
@@ -25422,6 +25521,9 @@ msgstr "you@example.com"
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Your account can be connected later in Settings → Connections"
 
+msgid "Your account has been suspended"
+msgstr "Your account has been suspended"
+
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 
@@ -25433,6 +25535,9 @@ msgstr "Your account is not a member of the organization this link is for."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Your accounts are in Settings → Agents"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Your admin disabled this app. Ask them to enable it."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."

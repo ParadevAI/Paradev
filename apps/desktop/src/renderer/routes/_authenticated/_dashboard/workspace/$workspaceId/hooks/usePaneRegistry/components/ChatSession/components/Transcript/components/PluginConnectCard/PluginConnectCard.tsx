@@ -25,7 +25,7 @@ import {
 	type PluginConnectStep,
 } from "./components/PluginConnectCardView";
 import { useAutoContinue } from "./hooks/useAutoContinue";
-import { catalogPlugin } from "./utils/catalogPlugin";
+import type { useConnectionProgress } from "./hooks/useConnectionProgress";
 import { continuation } from "./utils/continuation";
 import { inferConnectRequest } from "./utils/inferConnectRequest";
 import { metAfterRequest } from "./utils/metAfterRequest";
@@ -38,40 +38,53 @@ const SETUP_REASONS = new Set<PluginConnectRequest["reason"]>([
 ]);
 
 export function PluginConnectCard({
+	progress,
+	resolvedMarketplace,
 	call,
 	fallback,
 	latest,
 }: {
 	call: PluginConnectCall;
+	progress: ReturnType<typeof useConnectionProgress>;
+	resolvedMarketplace?: string;
 	fallback: ReactNode;
 	/** Nothing from the user came after the call. */
 	latest: boolean;
 }) {
-	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog();
+	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog({
+		allMarketplaces: true,
+	});
 	const transcriptPlugins = useTranscriptPlugins();
 	const harness = useTranscriptHarness();
 	const navigate = useNavigate();
 	const { permission } = call;
 	const pluginName = call.request?.plugin ?? call.server;
-	const marketplace = call.request?.marketplace;
-	const entry =
-		(marketplace &&
-			catalog.find(
-				(plugin) =>
-					plugin.name === pluginName && plugin.marketplace === marketplace,
-			)) ||
-		(catalogPlugin(catalog, pluginName) ??
-			pluginForMcpServer(catalog, pluginName, harness));
+	const marketplace = call.request?.marketplace ?? resolvedMarketplace;
+	const entry = pluginForMcpServer(
+		marketplace
+			? catalog.filter((plugin) => plugin.marketplace === marketplace)
+			: catalog,
+		pluginName,
+		harness,
+	);
 	const setup = Boolean(call.request && SETUP_REASONS.has(call.request.reason));
 	const slug = call.request?.connector ?? entry?.connector ?? null;
 	const actions = useTurnFailureActions();
 	const restartAndContinue = actions?.restartAndContinue;
 	const continueTask = actions?.continueTask;
 	const { install } = usePluginMutations();
-	const [startedHere, setStartedHere] = useState(false);
+	const {
+		startedHere,
+		setStartedHere,
+		continued,
+		setContinued,
+		inferred,
+		setInferred,
+		initiallySatisfied,
+		setInitiallySatisfied,
+	} = progress;
 	const [installing, setInstalling] = useState(false);
 	const [dialogOpen, setDialogOpen] = useState(false);
-	const [continued, setContinued] = useState(false);
 	const { connector, connections, isPending, openOAuth } = useConnector(
 		slug ?? "",
 	);
@@ -81,11 +94,13 @@ export function PluginConnectCard({
 		call.request?.connectorLabel ?? connector?.displayName ?? pluginName;
 	const displayName =
 		entry?.interface.displayName ??
-		transcriptPlugins.find((plugin) => plugin.name === pluginName)
-			?.displayName ??
+		transcriptPlugins.find(
+			(plugin) =>
+				plugin.name === pluginName &&
+				(!marketplace || plugin.marketplace === marketplace),
+		)?.displayName ??
 		connectorLabel;
 
-	const [inferred, setInferred] = useState<PluginConnectRequest | null>(null);
 	const missing = useMemo(
 		() =>
 			permission && entry?.installed && slug && loaded
@@ -130,6 +145,7 @@ export function PluginConnectCard({
 		pluginName,
 		connectorLabel,
 		connections,
+		setInferred,
 	]);
 
 	const installed = !setup || Boolean(entry?.installed);
@@ -137,14 +153,11 @@ export function PluginConnectCard({
 		!slug ||
 		(request ? requestSatisfied(request, connections, disconnecting) : false);
 	const satisfied = loaded && installed && connected;
-	const [initiallySatisfied, setInitiallySatisfied] = useState<boolean | null>(
-		null,
-	);
 	useEffect(() => {
 		if (loaded && request && initiallySatisfied === null) {
 			setInitiallySatisfied(satisfied);
 		}
-	}, [loaded, request, satisfied, initiallySatisfied]);
+	}, [loaded, request, satisfied, initiallySatisfied, setInitiallySatisfied]);
 	const becameSatisfied =
 		request !== null &&
 		metAfterRequest({
@@ -200,10 +213,15 @@ export function PluginConnectCard({
 		void Promise.resolve(started).then((restarted) => {
 			if (restarted === false) setContinued(false);
 		});
-	}, [goOn]);
+	}, [goOn, setContinued]);
 
 	const canContinue = becameSatisfied && Boolean(goOn) && !actions?.blocked;
-	useAutoContinue({ startedHere, latest, canContinue, onContinue });
+	useAutoContinue({
+		startedHere,
+		latest,
+		canContinue: canContinue && !continued,
+		onContinue,
+	});
 
 	if (!request) return !slug && !catalogLoading ? fallback : null;
 	if (initiallySatisfied === null) return null;
@@ -226,6 +244,7 @@ export function PluginConnectCard({
 								void navigate({
 									to: "/plugins/$pluginName",
 									params: { pluginName: entry.name },
+									search: { marketplace: entry.marketplace },
 								})
 						: undefined
 				}

@@ -1054,6 +1054,9 @@ msgstr "{count} star GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} host menjalankan layanan host yang lebih lama dari aplikasi ini"
 
+msgid "{count} per seat"
+msgstr "{count} per kursi"
+
 msgid "{count} selected"
 msgstr "{count} dipilih"
 
@@ -2109,8 +2112,8 @@ msgstr "Sekitar tiga minggu dari panggilan pertama hingga penawaran, diakhiri de
 msgid "About you"
 msgstr "Tentang Anda"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Tentu. Paradev tidak mem-proxy panggilan API apa pun. Anda memakai kunci API Anda sendiri langsung dengan penyedia AI mana pun yang Anda pilih. Artinya Anda punya kendali penuh atas biaya dan penggunaan."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Tentu. Anda memakai langganan atau kunci API sendiri di penyedia AI pilihan Anda, dan mereka menagih Anda secara langsung. Dengan begitu, Anda memegang kendali penuh atas biaya dan pemakaian."
 
 msgid "Accent"
 msgstr "Aksen"
@@ -2711,6 +2714,9 @@ msgstr "Agen yang berjalan saat Anda pergi"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agen memakai akun ini saat memanggil tool Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Agen memakai langganan dan kunci Anda sendiri, dan penyedia menagih Anda secara langsung. Panggilan dari akun “Lokal” langsung menuju penyedia Anda. Di komputer Anda sendiri, panggilan dari akun Claude Code, Codex, atau Antigravity “Terkelola” melewati router {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Agregat penggunaan agen dari seluruh developer di papan peringkat Paradev: token, biaya, penggunaan cache, dan model yang paling sering dipilih."
@@ -3506,6 +3512,9 @@ msgstr "Tanya AI tentang baris-baris ini…"
 
 msgid "Ask the AI…"
 msgstr "Tanya AI…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Minta pemilik ruang kerja untuk mengelola koneksi ini."
 
 msgid "Ask to make changes"
 msgstr "Minta perubahan"
@@ -4882,6 +4891,9 @@ msgstr "Pilih format salinan"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Pilih cara membuka tampilan perubahan dari bilah atas"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Pilih tampilan host ini di bilah sisi."
+
 msgid "Choose MCP servers for this message"
 msgstr "Pilih server MCP untuk pesan ini"
 
@@ -6206,6 +6218,9 @@ msgstr "Salin ID organisasi"
 msgid "Copy Page URL"
 msgstr "Salin URL Halaman"
 
+msgid "Copy partial response"
+msgstr "Salin respons sebagian"
+
 msgid "Copy path"
 msgstr "Salin path"
 
@@ -6218,17 +6233,26 @@ msgstr "Salin path relatif"
 msgid "Copy Relative Path"
 msgstr "Salin Path Relatif"
 
+msgid "Copy response"
+msgstr "Salin respons"
+
 msgid "Copy Selection"
 msgstr "Salin Pilihan"
 
 msgid "Copy session ID"
 msgstr "Salin ID sesi"
 
+msgid "Copy table"
+msgstr "Salin tabel"
+
 msgid "Copy task ID"
 msgstr "Salin ID tugas"
 
 msgid "Copy terminal ID"
 msgstr "Salin ID terminal"
+
+msgid "Copy text"
+msgstr "Salin teks"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Salin path workspace ke clipboard"
@@ -6667,6 +6691,9 @@ msgstr "Tidak dapat mengubah pemicu"
 
 msgid "Couldn't check"
 msgstr "Tidak bisa diperiksa"
+
+msgid "Couldn't check connected accounts."
+msgstr "Tidak dapat memeriksa akun yang terhubung."
 
 msgid "Couldn't check the move"
 msgstr "Tidak dapat memeriksa pemindahan"
@@ -9069,6 +9096,9 @@ msgstr "Bentangkan grup"
 msgid "Expand project"
 msgstr "Bentangkan proyek"
 
+msgid "Expand table"
+msgstr "Perbesar tabel"
+
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Perluas panel kanan hingga memenuhi jendela, atau pulihkan"
 
@@ -10771,6 +10801,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Tampilan host"
+
 msgid "Host ID"
 msgstr "ID Host"
 
@@ -11296,6 +11329,9 @@ msgstr "Informasi"
 
 msgid "Initial prompt"
 msgstr "Prompt awal"
+
+msgid "Initials"
+msgstr "Inisial"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Fallback inisial lewat getInitials, ukuran xs → xl"
@@ -11919,6 +11955,9 @@ msgstr "Bahasa"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Bahasa tersimpan di perangkat ini, tapi sinkronisasi ke akun Anda gagal."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop tertutup"
@@ -13232,6 +13271,9 @@ msgstr "model"
 msgid "Model"
 msgstr "Model"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Panggilan model melewati router Paradev."
+
 msgid "Model context usage"
 msgstr "Penggunaan konteks model"
 
@@ -13252,6 +13294,9 @@ msgstr "Model yang dipakai"
 
 msgid "Moderate reasoning effort"
 msgstr "Upaya penalaran sedang"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Pantau agen dari ponsel Anda."
@@ -13904,9 +13949,6 @@ msgstr "Tidak ada otomatisasi yang diarsipkan"
 msgid "No archived pages"
 msgstr "Tidak ada halaman yang diarsipkan"
 
-msgid "No archived workspaces"
-msgstr "Tidak ada workspace yang diarsipkan"
-
 msgid "No assignee"
 msgstr "Tanpa penerima tugas"
 
@@ -13967,9 +14009,6 @@ msgstr "Tidak ada lingkungan cloud yang membuka {repository}."
 
 msgid "No cloud workspaces"
 msgstr "Tidak ada workspace cloud"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Tidak ada workspace cloud yang cocok dengan filter ini"
 
 msgid "No cloud workspaces yet"
 msgstr "Belum ada workspace cloud"
@@ -14342,9 +14381,6 @@ msgstr "Tidak ada proyek yang cocok dengan \"{trimmedFilterQuery}\""
 msgid "No projects match."
 msgstr "Tidak ada proyek yang cocok."
 
-msgid "No projects on this host yet"
-msgstr "Belum ada proyek di host ini"
-
 msgid "No projects to link."
 msgstr "Tidak ada proyek untuk ditautkan."
 
@@ -14539,9 +14575,6 @@ msgstr "Belum ada workspace"
 
 msgid "No workspaces."
 msgstr "Tidak ada workspace."
-
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Tidak. {companyName} tidak pernah menjadi proxy untuk panggilan model. Agen menggunakan langganan dan kunci Anda sendiri."
 
 msgid "No. Runs on machines you own"
 msgstr "Tidak. Berjalan di mesin milik Anda"
@@ -14907,8 +14940,8 @@ msgstr "Di halaman ini"
 msgid "On window change"
 msgstr "Saat jendela berubah"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "Di mesin Anda. Repo, worktree, output terminal, dan sesi agen tetap lokal secara bawaan; sinkronisasi cloud hanya mencakup metadata akun dan organisasi. Paradev tidak mem-proxy panggilan API apa pun."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "Di komputer Anda. Repositori, worktree, output terminal, dan sesi agen tetap lokal secara default; sinkronisasi cloud hanya mencakup metadata akun dan organisasi. Panggilan model menuju penyedia AI Anda, dan melewati router Paradev jika Anda memakai akun agen “Terkelola”."
 
 msgid "On-screen Keyboard"
 msgstr "Keyboard di Layar"
@@ -15080,6 +15113,9 @@ msgstr "Hanya penulis yang bisa mengedit komentar"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Hanya {MAX_ATTACHMENTS} file pertama yang dikirim"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Hanya pemilik host yang dapat mengubah tampilannya"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Hanya pemilik host yang bisa mengizinkan workspace cloud menjangkaunya"
@@ -16739,6 +16775,9 @@ msgstr "Komentar review PR"
 msgid "PR review submitted…"
 msgstr "Review PR dikirim…"
 
+msgid "PR updates paused"
+msgstr "Pembaruan PR dijeda"
+
 msgid "PR URL"
 msgstr "URL PR"
 
@@ -17688,6 +17727,9 @@ msgstr "Hubungkan ulang {name}"
 msgid "Reconnect Google"
 msgstr "Hubungkan ulang Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Hubungkan kembali di ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Hubungkan ulang Linear"
 
@@ -18606,6 +18648,12 @@ msgstr "Lanjutkan saat direset"
 msgid "Resume automation"
 msgstr "Lanjutkan otomatisasi"
 
+msgid "Resumed"
+msgstr "Dilanjutkan"
+
+msgid "Resumed after update"
+msgstr "Dilanjutkan setelah pembaruan"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Otomatisasi dilanjutkan"
@@ -19087,6 +19135,9 @@ msgstr "Simpan Semua"
 msgid "Save and continue"
 msgstr "Simpan dan lanjutkan"
 
+msgid "Save and run"
+msgstr "Simpan dan jalankan"
+
 msgid "Save and send"
 msgstr "Simpan dan kirim"
 
@@ -19134,6 +19185,9 @@ msgstr "Simpan tampilan"
 
 msgid "Save without setup"
 msgstr "Simpan tanpa penyiapan"
+
+msgid "Save your changes before running this automation?"
+msgstr "Simpan perubahan sebelum menjalankan otomatisasi ini?"
 
 msgid "Saved"
 msgstr "Tersimpan"
@@ -19901,6 +19955,9 @@ msgstr "Pemicu Sentry berhenti berjalan sampai Anda menghubungkan lagi. Integras
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Ketersediaan layanan dipublikasikan di <0>{statusHost}</0>, dan dokumentasi keamanan serta kepatuhan di <1>{trustHost}</1>."
 
@@ -20473,6 +20530,9 @@ msgstr "Masuk ke GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Masuk ke agen di terminal, lalu lanjutkan."
+
+msgid "Sign in to the agent in a terminal."
+msgstr "Masuk ke agen di terminal."
 
 msgid "Sign in to view this page"
 msgstr "Masuk untuk melihat halaman ini"
@@ -22515,6 +22575,9 @@ msgstr "Templat untuk ruang kerja baru tidak dapat dibuat; build saat ini dipert
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Judul muncul di semua tempat halaman ini terdaftar dan di pratinjau tautannya."
 
+msgid "The tool reported an unlinked account."
+msgstr "Alat melaporkan adanya akun yang belum ditautkan."
+
 msgid "The turn failed"
 msgstr "Giliran gagal"
 
@@ -22537,6 +22600,12 @@ msgstr "Workspace tidak dapat dibuat."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen di aplikasi desktop."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen di aplikasi desktop. Lalu lanjutkan di sini."
 
 msgid "The workspace did not become ready."
 msgstr "Workspace tidak menjadi siap."
@@ -22763,6 +22832,9 @@ msgstr "Direktori ini tidak ada. Skrip terminal akan memakai root workspace."
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Email ini sudah terdaftar dengan metode masuk lain, dan penyedia tidak mengonfirmasinya sebagai terverifikasi. Masuk dengan metode yang Anda gunakan sebelumnya."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Lingkungan ini memblokir plugin ini. Periksa pengaturan lingkungan."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23294,6 +23366,9 @@ msgstr "Besok"
 
 msgid "Too large to expand"
 msgstr "Terlalu besar untuk diperluas"
+
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Terlalu banyak workspace cloud yang dimulai sekaligus. Coba lagi dalam beberapa detik."
 
 msgid "Too many dictations. Try again later."
 msgstr "Terlalu banyak dikte. Coba lagi nanti."
@@ -24109,6 +24184,9 @@ msgstr "Penggunaan: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Pakai “{0}”"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Gunakan {email} di ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Pakai path relatif terhadap workspace atau folder absolut."
 
@@ -24163,8 +24241,8 @@ msgstr "Gunakan Paradev di ponsel"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Gunakan Paradev di ponsel dengan Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Panggilan model langsung ke penyedia Anda."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Penyedia menagih Anda secara langsung."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Gunakan agen terbaik. Tanpa pernah terkunci."
@@ -24384,6 +24462,9 @@ msgstr "Lihat di GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "LIHAT DI GITHUB"
 
+msgid "View on X"
+msgstr "Lihat di X"
+
 msgid "View open roles"
 msgstr "Lihat lowongan"
 
@@ -24548,6 +24629,9 @@ msgstr "Lihat bagaimana tinjauan desain berubah dari komentar menjadi versi baru
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Tonton video Otomatisasi Paradev di YouTube"
 
+msgid "Watch video"
+msgstr "Tonton video"
+
 msgid "Wayfinding and disclosure"
 msgstr "Penunjuk arah dan pengungkapan"
 
@@ -24563,11 +24647,11 @@ msgstr "Kami memilih kutipan ini. Posting dari X tertaut ke aslinya, dan “…�
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Kami tidak dapat mengonfirmasi langganan AWS Marketplace Anda"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Kami tidak dapat menghubungi {appName} untuk melihat apakah perangkat ini online. Periksa koneksi Anda dan coba lagi."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Perangkat tidak dapat dijangkau. Coba lagi sebentar lagi."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Kami tidak dapat menghubungi host ini. Periksa koneksi Anda dan coba lagi."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Kami tidak memperkirakan full self-driving pada 2026 atau 2027. Yang jujur belum diketahui: apakah review oleh agen bertahan menghadapi kompleksitas yang bermusuhan, apakah spesifikasi bisa menggantikan pembacaan kode sebagai jangkar kepercayaan dalam skala besar, dan apakah ekonomi komputasi menjaga shift malam tetap lebih murah daripada manusia yang dibantunya. F5 adalah entri rubrik supaya kami mengenalinya saat melihatnya, bukan sebuah janji."
@@ -24580,6 +24664,9 @@ msgstr "Kami meraih pendanaan seed sebesar {amount} untuk membantu Anda menjalan
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Kami mengirim tautan unduhan ke {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Kami berbincang dengan tim Adam, Browser Use, Courier, Trainloop, dan Wordware saat Paradev masih bernama Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Kami akan segera menghubungi Anda."
@@ -24755,6 +24842,9 @@ msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
 msgid "What it keeps"
 msgstr "Yang diingatnya"
+
+msgid "What our customers say"
+msgstr "Apa kata pelanggan kami"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Kata orang tentang Paradev, yang bernama Superset hingga Oktober 2026."
@@ -25074,6 +25164,9 @@ msgstr "Workspace yang kamu arsipkan tetap di sini sampai dihapus."
 msgid "Workspaces you can open will show up here."
 msgstr "Workspace yang bisa kamu buka akan muncul di sini."
 
+msgid "Workspaces you create will appear here"
+msgstr "Workspace yang Anda buat akan muncul di sini"
+
 msgid "worktree"
 msgstr "worktree"
 
@@ -25297,6 +25390,9 @@ msgstr "Anda hanya dapat berbagi dengan orang dan tim di organisasi ini"
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari. Folder repositori tidak pernah dihapus."
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Anda dapat melanjutkan setelah tugas latar belakang selesai dan antrean pesan kosong."
+
 msgid "You can see how we work before you talk to us."
 msgstr "Anda bisa melihat cara kami bekerja sebelum berbicara dengan kami."
 
@@ -25311,6 +25407,9 @@ msgstr "Anda dapat melihat halaman ini tetapi tidak dapat berkomentar"
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Anda tidak dapat menambahkan proyek sampai Git terpasang. Layar berikutnya akan menawarkannya lagi."
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "Anda tidak dapat masuk ke Paradev dengan akun ini. Jika menurut Anda ini adalah kesalahan, hubungi tim dukungan."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Anda tidak dapat keluar dari organisasi sebagai satu-satunya pemilik"
@@ -25422,6 +25521,9 @@ msgstr "you@example.com"
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Akun Anda bisa dihubungkan nanti di Pengaturan → Koneksi"
 
+msgid "Your account has been suspended"
+msgstr "Akun Anda telah ditangguhkan"
+
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Akun Anda dinonaktifkan dan akan segera dihapus permanen. Aktifkan kembali untuk memulihkannya persis seperti yang Anda tinggalkan."
 
@@ -25433,6 +25535,9 @@ msgstr "Akun Anda bukan anggota organisasi untuk tautan ini."
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Akun Anda ada di Pengaturan → Agen"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Admin Anda menonaktifkan aplikasi ini. Minta admin untuk mengaktifkannya."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."

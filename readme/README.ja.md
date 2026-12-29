@@ -269,7 +269,7 @@ Paradevの旧名はSupersetです。そのため、CLIコマンドは今も`supe
 <summary>Paradevはどのコーディングエージェントに対応していますか？自分のサブスクリプションはそのまま使えますか？</summary>
 <br />
 
-ParadevはClaude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Ampなどを標準でサポートしており、その他のCLIエージェントも追加できます。Claude Code、Codex、OpenCode、Piはチャットとしても実行できます。エージェントはあなた自身のサブスクリプションとAPIキーを使い、Paradevがモデル呼び出しをプロキシすることはありません。[対応エージェントのドキュメント](https://docs.paradev.com/supported-agents)
+ParadevはClaude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Ampなどを標準でサポートしており、その他のCLIエージェントも追加できます。Claude Code、Codex、OpenCode、Piはチャットとしても実行できます。エージェントはあなた自身のサブスクリプションとAPIキーを使い、料金はプロバイダーから直接請求されます。[対応エージェントのドキュメント](https://docs.paradev.com/supported-agents)
 
 </details>
 

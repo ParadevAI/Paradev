@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { ATTACHMENT_PARTS_MIN_HOST_VERSION } from "./attachment-limits";
 import {
 	CHAT_LAUNCH_EFFORT_MIN_HOST_VERSION,
-	CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION,
 	CHAT_SELECTIONS_MIN_HOST_VERSION,
+	CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION,
 	deriveHostVersionState,
 	hostLaunchesChatWithEffort,
 	hostNeedsUpdate,
@@ -126,7 +126,7 @@ describe("hostTakesCustomAgentChatMode", () => {
 		expect(
 			hostTakesCustomAgentChatMode(CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION),
 		).toBe(true);
-		expect(hostTakesCustomAgentChatMode("2.0.25")).toBe(false);
+		expect(hostTakesCustomAgentChatMode("2.2.0")).toBe(false);
 		expect(hostTakesCustomAgentChatMode(null)).toBe(false);
 	});
 });

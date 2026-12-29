@@ -29,7 +29,7 @@ CLI only: `agents wait`, `terminals send --keys`, `terminals wait`, `terminals a
 With the CLI (with MCP only, skip steps 1 and 2 and resolve targets with the list tools):
 
 1. `paradev auth whoami --json`.
-2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If not, run `superset update`; never substitute other commands.
+2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If any are missing, update the desktop app for a bundled CLI. For a [standalone install](https://docs.paradev.com/cli/getting-started#standalone-install), check `"${SUPERSET_HOME:-$HOME/.paradev}/runtime/bin/paradev" terminals --help`. Use that full executable path for every remaining CLI command. If it also lacks the commands, update the standalone installation first. Never substitute other commands.
 3. Resolve targets: `paradev hosts list --json`, `paradev agents list --local --json`, `paradev workspaces list --local --json`.
 
 Agent and terminal commands never default `--workspace`; pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` for the current one. Without `--local` or `--host`, commands target the cloud when the account has cloud workspaces. Wake an offline host with `hosts wake <id>`. `paradev hosts add <ssh-target>` turns an SSH machine into a host; it changes that machine, so ask first. Do not use `--agent superset`: it makes a chat session that terminal commands cannot drive.
@@ -42,7 +42,9 @@ Keep a table in your context: task, dependencies, workspace, host, `kind` and `s
 
 Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
-Group related workspaces in the sidebar with a shared `--tag <name>` (MCP `tags`).
+Within each project, keep related workspaces together in a sidebar folder. Reuse the tag for that effort if one exists, or choose one short, descriptive tag for the whole run. Pass it on every new worker workspace, including follow-ups, with `--tag auth-migration` (MCP `tags: ["auth-migration"]`). Omit tags for project-less sessions.
+
+If creation returns `alreadyExists: true`, the host may have kept the workspace’s original tags. Check for the workspace ID in `ws list --local --tag <shared-tag> --json` (use `--host <id>` for a remote host) or `workspaces_list` with the same `hostId` and `tag` filter. Tags can contain commas, so avoid splitting the CLI output. Leave existing tags alone unless the user asks to change them. Tag updates replace the whole set.
 
 ## Worker prompt
 
@@ -70,7 +72,7 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `kind` and `sessionId`. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the IDs are in `agents[]`. Launch every ready task before monitoring.
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `kind` and `sessionId`. `ws create --local --name <name> --branch <branch> --tag <shared-tag> --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the IDs are in `agents[]`. Launch every ready task before monitoring.
 - Chat or terminal: a launch opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. A chat returns `kind: chat` with its chat session ID as `sessionId`. Wait on it with `agents wait --session <sessionId>`, and read or follow up with `paradev sessions read/send --session <sessionId>` (MCP: `agents_wait`, `sessions_read`, `sessions_send` with `sessionId`). A chat has no screen: it cannot take `--keys`, be attached, be matched with `terminals wait`, or be closed with `terminals close`. To stop a chat, run `paradev sessions close --session <sessionId>`; `paradev sessions send --session <sessionId> --prompt "<text>"` resumes a stopped one with a new prompt. Resuming can return a new `sessionId`; store it in place of the old one before the next read, wait, or send.
 - Steer or queue a chat: a prompt sent while the worker is mid-turn is queued and runs after the turn (`queued: true`). Add `--mode steer` (MCP: `mode: "steer"`) to send it at the running turn (`steered: true`): an agent that supports steering takes it into the turn, and for one that does not the turn is interrupted and the prompt runs next. Confirm with `sessions read`: a prompt that a steering agent declines waits in the queue. Queue the next piece of work; steer to correct a worker that is going wrong. An idle worker starts on the prompt at once in both modes.
 - Wait: `paradev agents wait --terminal <id> --until settled --timeout 120` (`--session <id>` for a chat). `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.

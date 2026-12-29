@@ -24,6 +24,7 @@ export type HarnessFactoryOptions = ChatSelections & {
 	/** The host agent config the harness launches with. */
 	agentConfigId?: string;
 	relaunchAccountKey?: string;
+	recoveryCommandId?: string;
 	cwd: string;
 	resume?: HarnessStartOptions["resume"];
 	fork?: HarnessStartOptions["fork"];
@@ -159,7 +160,7 @@ export class LiveSessionRegistry {
 			terminalId: options.terminalId,
 			journal: this.options.journal,
 			publish: (envelope) => {
-				this.options.publish(envelope);
+				this.observe(() => this.options.publish(envelope));
 				this.observe(() => observer?.published(envelope, session));
 			},
 			adapter: factory(options),

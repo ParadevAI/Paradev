@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { CONTINUE_PROMPT } from "@superset/chat/core";
 import type {
 	ChatRuntime,
 	LiveSession,
@@ -85,6 +86,9 @@ describe("chats a quit cut off", () => {
 				modeId: "plan",
 				modelId: "opus",
 				replacesSessionId: "chat-1",
+				prompts: [
+					[{ type: "text", text: CONTINUE_PROMPT, continuation: "resume" }],
+				],
 			}),
 		]);
 		expect(closed).toEqual(["chat-1"]);

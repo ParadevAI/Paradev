@@ -37,7 +37,6 @@ import {
 	portableAgentValue,
 } from "../../../utils/agentIdentity";
 import type { AutomationEditActions } from "../AutomationDetailHeader";
-import { PreviousRunsList } from "../PreviousRunsList";
 import { type ScopeDraft, TriggersCard } from "../TriggersCard";
 import { EnvironmentPicker } from "./components/EnvironmentPicker";
 import {
@@ -52,10 +51,7 @@ export function AutomationBody({
 	renderHeader,
 	ownerImage,
 	automation,
-	recentRuns,
-	hasMoreRuns,
-	isLoadingMoreRuns,
-	onLoadMoreRuns,
+	previousRuns,
 	ownerName,
 	readOnly: notOwner,
 	onToggleEnabled,
@@ -63,13 +59,11 @@ export function AutomationBody({
 	onRestore,
 	onDelete,
 	restoreDisabled,
+	renderHistory,
 }: {
 	/** `get` output plus the prompt body, which rides its own procedure. */
 	automation: RouterOutputs["automation"]["get"] & { prompt: string };
-	recentRuns: RouterOutputs["automation"]["listOrgRuns"]["runs"];
-	hasMoreRuns: boolean;
-	isLoadingMoreRuns: boolean;
-	onLoadMoreRuns: () => void;
+	previousRuns: ReactNode;
 	ownerName?: string | null;
 	ownerImage?: string | null;
 	renderHeader: (actions: AutomationEditActions) => ReactNode;
@@ -80,6 +74,7 @@ export function AutomationBody({
 	onRestore?: () => void;
 	onDelete?: () => void;
 	restoreDisabled?: boolean;
+	renderHistory: (hasUnsavedPrompt: boolean) => ReactNode;
 }) {
 	const { t } = useLingui();
 	const archived = automation.archivedAt !== null;
@@ -105,9 +100,33 @@ export function AutomationBody({
 		}
 	};
 
+	const {
+		accounts,
+		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
+		retry: retryConnections,
+	} = useProviderConnections(automation.organizationId);
+	const knownConnectionIds = useMemo(
+		() =>
+			connectionsPending || connectionsUnavailable
+				? undefined
+				: Object.values(accounts).flatMap((list) =>
+						(list ?? []).map((account) => account.id),
+					),
+		[accounts, connectionsPending, connectionsUnavailable],
+	);
+
 	const updateMutation = useMutation({
 		mutationFn: async (patch: Partial<AutomationDraft>) => {
 			const id = automation.id;
+			if (
+				patch.triggers &&
+				!knownConnectionIds &&
+				(automation.triggers.some((trigger) => trigger.connectionId) ||
+					patch.triggers.some((trigger) => trigger.connectionId))
+			) {
+				throw new Error(t({ message: "Couldn't check connected accounts." }));
+			}
 			if (patch.model !== undefined && selectionBase) {
 				const latest = await utils.automation.get.fetch(
 					{ id },
@@ -192,22 +211,10 @@ export function AutomationBody({
 		[automation, awaitingIds],
 	);
 
-	const { accounts, isPending: connectionsPending } = useProviderConnections(
-		automation.organizationId,
-	);
-	const knownConnectionIds = useMemo(
-		() =>
-			connectionsPending
-				? undefined
-				: Object.values(accounts).flatMap((list) =>
-						(list ?? []).map((account) => account.id),
-					),
-		[accounts, connectionsPending],
-	);
-
 	const {
 		draft,
 		dirty,
+		promptEdited,
 		saving,
 		shownProblems,
 		banner,
@@ -292,6 +299,7 @@ export function AutomationBody({
 	return (
 		<>
 			{renderHeader({ dirty, saving, discard, save })}
+			{renderHistory(promptEdited || saving)}
 			<div className="flex-1 overflow-y-auto px-12 py-8">
 				{/* Full width, not a centered max-w column: a Slack sentence is wider
 			    than 3xl and would wrap onto a second line, shifting the rows below
@@ -304,7 +312,8 @@ export function AutomationBody({
 							editable={!readOnly}
 							onBlur={(next) => {
 								if (readOnly) return;
-								edit({ name: next.trim() || automation.name });
+								const name = next.trim() || automation.name;
+								if (name !== draft.name) edit({ name });
 							}}
 							placeholder={t({
 								message: "Automation title",
@@ -441,6 +450,14 @@ export function AutomationBody({
 					)}
 
 					<div className="mt-7 flex flex-col">
+						{tab === "settings" && connectionsUnavailable && (
+							<output className="flex items-center gap-2 text-xs text-muted-foreground">
+								<Trans>Couldn't check connected accounts.</Trans>
+								<Button variant="outline" size="sm" onClick={retryConnections}>
+									<Trans>Try again</Trans>
+								</Button>
+							</output>
+						)}
 						{tab === "settings" ? (
 							<fieldset disabled={readOnly} className="contents">
 								{awaitingIds && (
@@ -553,12 +570,7 @@ export function AutomationBody({
 								)}
 							</fieldset>
 						) : (
-							<PreviousRunsList
-								runs={recentRuns}
-								hasMore={hasMoreRuns}
-								isLoadingMore={isLoadingMoreRuns}
-								onLoadMore={onLoadMoreRuns}
-							/>
+							previousRuns
 						)}
 					</div>
 				</div>

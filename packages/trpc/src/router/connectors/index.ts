@@ -113,6 +113,7 @@ export const connectorsRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
 
+			const authorizedAt = new Date();
 			const connector = requireConnector(input.slug);
 			const method = connectorMethod(connector, "api_key");
 			if (method.type !== "api_key")
@@ -138,6 +139,7 @@ export const connectorsRouter = {
 			const identity = await probeIdentity(input.slug, method, credential);
 
 			const result = await upsertConnection({
+				authorizedAt,
 				connector,
 				slug: input.slug,
 				authMethod: "api_key",

@@ -41,6 +41,7 @@ export {
 	useWorkspaceClient,
 	useWorkspaceHostUrl,
 	useWorkspaceWsUrl,
+	WorkspaceClientContext,
 	type WorkspaceClientContextValue,
 	WorkspaceClientProvider,
 } from "./providers/WorkspaceClientProvider";

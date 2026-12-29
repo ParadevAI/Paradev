@@ -8,6 +8,7 @@ import { persist } from "zustand/middleware";
 /** Every host this client can reach, plus the cloud. */
 export const WHERE_FILTER_ANYWHERE = "anywhere";
 export const WHERE_FILTER_THIS_DEVICE = "this-device";
+export const WHERE_FILTER_OTHER_DEVICES = "other-devices";
 export const WHERE_FILTER_CLOUD = "cloud";
 /** Sentinel for project-less "session" workspaces in the project filter. */
 export const PROJECT_FILTER_SESSIONS = "__sessions__";

@@ -1,4 +1,5 @@
 import {
+	continuationKind,
 	readBookkeeping,
 	type SessionSnapshot,
 	type TurnGroup,
@@ -17,6 +18,7 @@ export function editableMessageIds(
 		for (const entry of group.entries) {
 			if (entry.kind !== "item" || entry.item.kind !== "user_message") continue;
 			const message = entry.item as UserMessage;
+			if (continuationKind(message)) continue;
 			const raw = userMessageText(message);
 			if (readBookkeeping(harness, raw)) continue;
 			if (!parseAttachmentTags(raw).text) continue;

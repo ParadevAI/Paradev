@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./account-access": "./src/account-access.ts",
 		"./server": {
 			"types": "./src/server.ts",
 			"default": "./src/server.ts"

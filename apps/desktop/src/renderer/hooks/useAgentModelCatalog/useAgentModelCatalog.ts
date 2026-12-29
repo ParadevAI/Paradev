@@ -2,7 +2,7 @@ import {
 	type AgentModelCatalog,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
-	resolveChatLaunchPresetId,
+	resolveOfferedChatPresetId,
 } from "@superset/shared/agent-models";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -32,7 +32,7 @@ function bundledCatalog(agent: Agent, surface: Surface): AgentModelCatalog {
 	const presetId =
 		surface === "chat"
 			? (agent.chatPresetId ??
-				resolveChatLaunchPresetId(
+				resolveOfferedChatPresetId(
 					agent.presetId ?? agent.id,
 					agent.command ?? agent.presetId ?? agent.id,
 				))

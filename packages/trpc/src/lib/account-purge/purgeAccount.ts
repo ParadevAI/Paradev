@@ -14,6 +14,8 @@ import {
 	connections,
 	deviceCodes,
 	githubUserConnections,
+	handles,
+	leaderboardParticipants,
 	members,
 	oauthAccessTokens,
 	oauthConsents,
@@ -205,6 +207,13 @@ export async function purgeAccount(userId: string): Promise<void> {
 					eq(connections.ownerKind, "user"),
 				),
 			);
+
+		// Deleting the handle cascades to the public profile, its awards and the
+		// daily usage rows.
+		await tx.delete(handles).where(eq(handles.userId, userId));
+		await tx
+			.delete(leaderboardParticipants)
+			.where(eq(leaderboardParticipants.userId, userId));
 
 		// Nobody else can pause a person's own Dev.
 		await tx

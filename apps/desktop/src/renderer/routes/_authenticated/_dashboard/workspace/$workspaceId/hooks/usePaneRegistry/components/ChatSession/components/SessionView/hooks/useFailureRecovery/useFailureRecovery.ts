@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { continuePrompt } from "@superset/chat/core";
 import type {
 	Cursor,
 	SessionConfigOption,
@@ -13,8 +13,6 @@ import type {
 	TurnFailureActions,
 } from "../../../../providers/TurnFailureActionsProvider";
 import type { AccountSwitch } from "../../../UsageAccountMenu";
-
-const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
 async function needsRestart(client: SessionClient, lostTurnId?: string) {
 	const { live, session } = await client.getSession();
@@ -95,12 +93,12 @@ export function useFailureRecovery({
 		() => new Set(),
 	);
 	const continueTask = useCallback(() => {
-		sendPrompt(CONTINUE);
+		sendPrompt(continuePrompt());
 	}, [sendPrompt]);
 
 	const continueAfterFailure = useCallback(
 		async (lostTurnId?: string) => {
-			const prompt = lostTurnId && lastPrompt ? lastPrompt : CONTINUE;
+			const prompt = lostTurnId && lastPrompt ? lastPrompt : continuePrompt();
 			try {
 				if (
 					client &&
@@ -172,7 +170,7 @@ export function useFailureRecovery({
 			...(onRestartAndContinue
 				? {
 						restartAndContinue: () =>
-							onRestartAndContinue(lastPrompt ?? CONTINUE),
+							onRestartAndContinue(lastPrompt ?? continuePrompt()),
 					}
 				: {}),
 			...(onStartNewChat ? { startNewChat: onStartNewChat } : {}),

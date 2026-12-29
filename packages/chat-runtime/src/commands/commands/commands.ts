@@ -3,7 +3,7 @@ import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
 	type ChatSelections,
-	CONTINUE_PROMPT,
+	continuePrompt,
 	deriveQueuedPrompts,
 	deriveTimeline,
 	emptySnapshot,
@@ -117,6 +117,7 @@ export const createSessionCommandSchema = createSessionInputSchema
 			.object({
 				harnessSessionId: z.string().min(1),
 				quiet: z.boolean().optional(),
+				stageReplacement: z.boolean().optional(),
 				replacesSessionId: z.string().min(1).optional(),
 			})
 			.optional(),
@@ -325,6 +326,13 @@ export type ChatCommands = {
 	createSession(input: CreateSessionCommandInput): CreateSessionResult;
 	resumeSession(input: ResumeSessionInput): CreateSessionResult;
 	continueSession(input: ContinueSessionInput): CreateSessionResult;
+	recoverTurn(
+		input: Pick<PromptInput, "sessionId" | "commandId" | "content"> & {
+			workspaceId: string;
+			cwd: string;
+			cursor: Cursor;
+		},
+	): Promise<string | null>;
 	prompt(input: PromptInput): PromptResult;
 	removeQueuedPrompt(input: QueuedPromptInput): void;
 	steerQueuedPrompt(input: QueuedPromptInput): void;
@@ -497,13 +505,43 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const live = options.live.get(sessionId);
 		return live !== null && live.state.status !== "dead";
 	};
+	const stagedRecoveries = new Map<
+		string,
+		{ source: ChatSessionRow; launchId: string; commandId: string }
+	>();
+	const recoveringSource = (id: string) =>
+		[...stagedRecoveries.values()].some(
+			({ source }) => source.sessionId === id,
+		);
+	const recoveringConversation = (
+		scopeId: string,
+		harness: string,
+		nativeId: string,
+	) =>
+		[...stagedRecoveries.values()].some(
+			({ source }) =>
+				source.scopeId === scopeId &&
+				source.harness === harness &&
+				source.harnessSessionId === nativeId,
+		);
 	const relaunchable = (sessionId: string) => {
 		const live = options.live.get(sessionId);
-		if (!live || !options.sessions.get(sessionId)) return null;
+		if (
+			!live ||
+			stagedRecoveries.has(sessionId) ||
+			recoveringSource(sessionId) ||
+			!options.sessions.get(sessionId)
+		)
+			return null;
 		const { status, harnessSessionId, backgroundTasks, usageLimit } =
 			live.state;
 		if (status === "dead" || status === "starting") return null;
-		if (!harnessSessionId || !live.cwd) return null;
+		if (
+			!harnessSessionId ||
+			!live.cwd ||
+			recoveringConversation(live.scopeId, live.harness, harnessSessionId)
+		)
+			return null;
 		if (live.busy || (backgroundTasks?.length ?? 0) > 0) return null;
 		if (live.queuedCount > 0 && !usageLimit) return null;
 		return { live, cwd: live.cwd, harnessSessionId, limited: !!usageLimit };
@@ -527,7 +565,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		});
 	};
 	const openOnAgentSession = (
-		input: z.output<typeof createSessionCommandSchema>,
+		input: Pick<
+			z.output<typeof createSessionCommandSchema>,
+			"scopeId" | "harness" | "resume"
+		>,
 	): ChatSessionRow[] => {
 		const harnessSessionId = input.resume?.harnessSessionId;
 		if (!harnessSessionId) return [];
@@ -541,12 +582,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			);
 	};
 
-	const closeChat = async (
-		sessionId: string,
-		{ userClosed = false } = {},
-	): Promise<void> => {
+	const disposeClosedChat = async (sessionId: string): Promise<void> => {
 		const wasLive = options.live.get(sessionId) !== null;
-		options.sessions.markClosed(sessionId, { byUser: userClosed });
 		replays.delete(sessionId);
 		heldForRelaunch.delete(sessionId);
 		subagentItems.forget(sessionId);
@@ -558,6 +595,14 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		} finally {
 			if (wasLive) options.journal.announce(sessionId);
 		}
+	};
+
+	const closeChat = async (
+		sessionId: string,
+		{ userClosed = false } = {},
+	): Promise<void> => {
+		options.sessions.markClosed(sessionId, { byUser: userClosed });
+		await disposeClosedChat(sessionId);
 	};
 
 	const discardFailedStart = async (sessionId: string): Promise<void> => {
@@ -638,7 +683,12 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const rows = parsed.scopeId
 			? options.sessions.listByScope(parsed.scopeId)
 			: options.sessions.list();
-		return sessionsTitled(rows, parsed.query)
+		const visible = stagedRecoveries.size
+			? rows.filter(
+					(row) => !row.closedAt || !stagedRecoveries.has(row.sessionId),
+				)
+			: rows;
+		return sessionsTitled(visible, parsed.query)
 			.slice(0, parsed.limit)
 			.map((row) => {
 				const live = options.live.get(row.sessionId);
@@ -727,6 +777,17 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						: null;
 				if (launched && running(launched.sessionId))
 					return { sessionId: launched.sessionId, epoch: launched.epoch };
+				if (
+					parsed.reuseLaunchChat &&
+					parsed.terminalId &&
+					!parsed.resume &&
+					[...stagedRecoveries.values()].some(
+						({ source, launchId }) =>
+							source.scopeId === parsed.scopeId &&
+							launchId === parsed.terminalId,
+					)
+				)
+					throw new Error("Chat recovery in progress");
 				if (launched?.harnessSessionId)
 					return commands.continueSession({
 						sessionId: launched.sessionId,
@@ -735,7 +796,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						agentConfigId: launched.agentConfigId ?? undefined,
 						terminalId: parsed.terminalId,
 					});
-				const pending = resumedFor(parsed);
+				const staged = parsed.resume?.stageReplacement;
+				const pending = staged ? null : resumedFor(parsed);
 				// Recovery prompts stay with the account they were queued under.
 				const resumed =
 					pending && runsConfig(pending.sessionId, parsed.agentConfigId)
@@ -743,7 +805,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						: null;
 				const handedOff = resumed && handOff(resumed);
 				if (handedOff) return handedOff;
-				const sharing = openOnAgentSession(parsed);
+				const sharing = openOnAgentSession(parsed).filter(
+					(row) =>
+						!staged || row.sessionId !== parsed.resume?.replacesSessionId,
+				);
 				const alreadyRunning = sharing.find(
 					(row) =>
 						running(row.sessionId) &&
@@ -760,6 +825,16 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!options.live.supports(parsed.harness)) {
 					throw new Error(`unknown harness ${parsed.harness}`);
 				}
+				if (
+					parsed.resume &&
+					!staged &&
+					recoveringConversation(
+						parsed.scopeId,
+						parsed.harness,
+						parsed.resume.harnessSessionId,
+					)
+				)
+					throw new Error("Chat recovery in progress");
 				const replaced = parsed.resume?.replacesSessionId;
 				const replacedRow = replaced ? options.sessions.get(replaced) : null;
 				const replay =
@@ -777,6 +852,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					harnessSessionId &&
 					continued &&
 					!resumed &&
+					!staged &&
 					stoppedAsItWas(parsed, replacedRow, continued)
 				) {
 					const kept = commands.continueSession({
@@ -826,24 +902,29 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					parsed.sessionId && !options.sessions.get(parsed.sessionId)
 						? parsed.sessionId
 						: mintSessionId();
+				const recovery = stagedRecoveries.get(sessionId);
 				const opened = options.journal.open({
 					sessionId,
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
 					harnessSessionId: parsed.resume?.harnessSessionId,
-					launchTerminalId: terminalId,
+					...(recovery
+						? { closedAt: Date.now() }
+						: { launchTerminalId: terminalId }),
 				});
 				try {
 					options.live.create({
 						sessionId,
+						...(recovery ? { recoveryCommandId: recovery.commandId } : {}),
 						scopeId: parsed.scopeId,
 						harness: parsed.harness,
 						...(agentConfigId ? { agentConfigId } : {}),
 						cwd: parsed.cwd,
 						...selections,
 						resume:
-							parsed.resume && sessionFailureKind(carried?.turn?.error)
+							parsed.resume &&
+							(staged || sessionFailureKind(carried?.turn?.error))
 								? { ...parsed.resume, requireHistory: true }
 								: parsed.resume,
 						fork: parsed.fork,
@@ -917,10 +998,20 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			const session = options.sessions.get(input.sessionId);
 			if (!session)
 				throw new Error(`chat session ${input.sessionId} not found`);
+			if (stagedRecoveries.has(input.sessionId))
+				throw new Error("Chat recovery in progress");
 			const live = options.live.get(input.sessionId);
 			if (live && live.state.status !== "dead") {
 				return { sessionId: input.sessionId, epoch: session.epoch };
 			}
+			if (
+				recoveringConversation(
+					session.scopeId,
+					session.harness,
+					input.harnessSessionId,
+				)
+			)
+				throw new Error("Chat recovery in progress");
 			if (!options.live.supports(session.harness)) {
 				throw new Error(`unknown harness ${session.harness}`);
 			}
@@ -981,6 +1072,141 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			}
 			promptHeldForRelaunch(input.sessionId);
 			return { sessionId: input.sessionId, epoch: opened.epoch };
+		},
+
+		recoverTurn(input) {
+			const { sessionId, commandId, cursor, workspaceId, cwd, content } = input;
+			return options.dedupe.run(`recoverTurn:${commandId}`, async () => {
+				const source = options.live.get(sessionId);
+				const current = () => {
+					const row = options.sessions.get(sessionId);
+					if (
+						!source ||
+						options.live.get(sessionId) !== source ||
+						row?.scopeId !== workspaceId ||
+						row.closedAt ||
+						row.epoch !== cursor.epoch ||
+						options.journal.cursor(sessionId).seq !== cursor.seq
+					)
+						return false;
+					const state = source.state;
+					return (
+						(state.status === "idle" || state.status === "dead") &&
+						!source.busy &&
+						!source.queuedCount &&
+						!state.backgroundTasks?.length &&
+						!state.usageLimit &&
+						!state.queuePaused
+					);
+				};
+				if (
+					!source ||
+					!current() ||
+					recoveringSource(sessionId) ||
+					stagedRecoveries.has(sessionId)
+				)
+					return null;
+				const replay = replaySession(sessionId);
+				if (
+					!replay.ok ||
+					!failedLastTurn(deriveTimeline(replay.snapshot).at(-1))
+				)
+					return null;
+				const { harness, agentConfigId, terminalId } = source;
+				const row = options.sessions.get(sessionId);
+				if (!row) return null;
+				const nativeId = row.harnessSessionId;
+				if (
+					nativeId &&
+					(recoveringConversation(workspaceId, harness, nativeId) ||
+						openOnAgentSession({
+							scopeId: workspaceId,
+							harness,
+							resume: { harnessSessionId: nativeId },
+						}).some(
+							(other) =>
+								other.sessionId !== sessionId && running(other.sessionId),
+						))
+				)
+					return null;
+				// A chat without a launch terminal occupies a desktop pane keyed by its own id.
+				const launchId = row.launchTerminalId ?? terminalId ?? sessionId;
+				const replacementId = mintSessionId();
+				stagedRecoveries.set(replacementId, {
+					source: row,
+					launchId,
+					commandId,
+				});
+				try {
+					const created = commands.createSession({
+						sessionId: replacementId,
+						commandId: randomUUID(),
+						scopeId: workspaceId,
+						cwd,
+						harness,
+						agentConfigId: agentConfigId ?? null,
+						terminalId: launchId,
+						...sessionSelections(source.state),
+						...(nativeId
+							? {
+									resume: {
+										harnessSessionId: nativeId,
+										replacesSessionId: sessionId,
+										stageReplacement: true,
+									},
+								}
+							: {}),
+					});
+					if (created.sessionId !== replacementId) return null;
+					const next = options.live.require(replacementId);
+					let attemptedPrompt = false;
+					try {
+						if (
+							!(await next.whenStarted()) ||
+							options.live.get(replacementId) !== next ||
+							next.state.status !== "idle" ||
+							next.busy ||
+							next.queuedCount ||
+							next.promptsSent ||
+							next.state.backgroundTasks?.length ||
+							next.state.usageLimit ||
+							next.agentConfigId !== agentConfigId
+						)
+							return null;
+						if (
+							!current() ||
+							(nativeId && next.state.harnessSessionId !== nativeId)
+						)
+							return null;
+						attemptedPrompt = true;
+						next.prompt(content, commandId, {
+							handoff: {
+								sourceSessionId: sessionId,
+								launchTerminalId: launchId,
+							},
+						});
+						return replacementId;
+					} finally {
+						if (
+							attemptedPrompt &&
+							options.sessions.get(replacementId)?.launchTerminalId === launchId
+						) {
+							stagedRecoveries.delete(replacementId);
+							await disposeClosedChat(sessionId).catch(() => undefined);
+						} else if (
+							options.live.get(replacementId) === next &&
+							!next.busy &&
+							!next.queuedCount &&
+							(attemptedPrompt || !next.promptsSent) &&
+							!next.state.backgroundTasks?.length
+						)
+							await discardFailedStart(replacementId);
+					}
+				} finally {
+					if (stagedRecoveries.delete(replacementId))
+						options.journal.announce(replacementId);
+				}
+			});
 		},
 
 		prompt(input) {
@@ -1290,9 +1516,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			if (limited && queued.length === 0) {
 				const successor = options.live.require(sessionId);
 				if (!successor.busy && !successor.promptsSent && !successor.queuedCount)
-					successor.promptOnceStarted([
-						[{ type: "text", text: CONTINUE_PROMPT }],
-					]);
+					successor.promptOnceStarted([continuePrompt()]);
 			}
 			return true;
 		},

@@ -21,6 +21,7 @@ stub(orgMember, {
 });
 stub(syncPolicy, { organizationSyncsNow: async () => true });
 stub(dbUtils, { findOrgMembership: async () => ({ role: "admin" }) });
+stub(db.query.accountBanEvents, { findFirst: async () => undefined });
 stub(db.query.githubInstallations, { findFirst: async () => undefined });
 stub(githubApp, {
 	getInstallationOctokit: async () => ({

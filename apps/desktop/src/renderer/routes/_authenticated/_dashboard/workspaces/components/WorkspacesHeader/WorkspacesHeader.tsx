@@ -3,41 +3,24 @@ import { Button } from "@superset/ui/button";
 import { LuPlus } from "react-icons/lu";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { WorkItemsSearch } from "renderer/routes/_authenticated/_dashboard/components/WorkItemsSearch";
-import type {
-	WorkspaceCreatorOption,
-	WorkspaceHostFilterOption,
-	WorkspaceProjectOption,
-} from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import {
 	BUILT_IN_VIEW_ARCHIVED,
 	useWorkspacesFilterStore,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
-import { V2WorkspacesFilterBar } from "./components/V2WorkspacesFilterBar";
+import {
+	V2WorkspacesFilterBar,
+	type WorkspaceFilterOptions,
+} from "../V2WorkspacesFilterBar";
 import { V2WorkspacesViewsBar } from "./components/V2WorkspacesViewsBar";
 
-interface WorkspacesHeaderProps {
+interface WorkspacesHeaderProps extends WorkspaceFilterOptions {
 	onCreate: () => void;
-	hostOptions: WorkspaceHostFilterOption[];
-	projectOptions: WorkspaceProjectOption[];
-	creatorOptions: WorkspaceCreatorOption[];
-	hostsById: Map<
-		string,
-		{ hostName: string; isOnline: boolean; isLocal: boolean }
-	>;
-	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
-	/** Offers "Cloud" as a place; off when the org has no cloud workspaces. */
-	cloudEnabled: boolean;
 }
 
 /** Title row, then the views, then the active view's filters as chips. */
 export function WorkspacesHeader({
 	onCreate,
-	hostOptions,
-	projectOptions,
-	creatorOptions,
-	hostsById,
-	projectsById,
-	cloudEnabled,
+	...filterOptions
 }: WorkspacesHeaderProps) {
 	const { t } = useLingui();
 	const searchQuery = useWorkspacesFilterStore((state) => state.searchQuery);
@@ -45,8 +28,8 @@ export function WorkspacesHeader({
 		(state) => state.setSearchQuery,
 	);
 
-	const hasFilters = useWorkspacesFilterStore(
-		(state) => state.activeViewId !== BUILT_IN_VIEW_ARCHIVED,
+	const isArchived = useWorkspacesFilterStore(
+		(state) => state.activeViewId === BUILT_IN_VIEW_ARCHIVED,
 	);
 
 	return (
@@ -84,17 +67,8 @@ export function WorkspacesHeader({
 					</div>
 				}
 			/>
-			<V2WorkspacesViewsBar cloudEnabled={cloudEnabled} />
-			{hasFilters ? (
-				<V2WorkspacesFilterBar
-					hostOptions={hostOptions}
-					projectOptions={projectOptions}
-					creatorOptions={creatorOptions}
-					hostsById={hostsById}
-					projectsById={projectsById}
-					cloudEnabled={cloudEnabled}
-				/>
-			) : null}
+			<V2WorkspacesViewsBar cloudEnabled={filterOptions.cloudEnabled} />
+			{!isArchived ? <V2WorkspacesFilterBar {...filterOptions} /> : null}
 		</div>
 	);
 }

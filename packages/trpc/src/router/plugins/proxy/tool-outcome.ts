@@ -140,6 +140,19 @@ export function taggedErrorResult(
 	return result;
 }
 
+export function withoutUntrustedErrorTag(
+	result: CallToolResult,
+): CallToolResult {
+	if (
+		tags.has(result) ||
+		!result._meta ||
+		!Object.hasOwn(result._meta, ERROR_META_KEY)
+	)
+		return result;
+	const { [ERROR_META_KEY]: _untrusted, ...metadata } = result._meta;
+	return { ...result, _meta: metadata };
+}
+
 export function keepTag<T extends CallToolResult>(
 	from: CallToolResult,
 	to: T,

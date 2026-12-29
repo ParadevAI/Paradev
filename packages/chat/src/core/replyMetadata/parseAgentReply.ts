@@ -7,6 +7,8 @@ export type ReplyMetadata = {
 	kind:
 		| "browser-complete"
 		| "archive-thread"
+		| "display-automation"
+		| "list-automations"
 		| "memory-citation"
 		| "task-notification";
 	raw: string;

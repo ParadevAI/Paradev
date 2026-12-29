@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
+import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -22,6 +23,8 @@ import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
 import { AutomationBody } from "./components/AutomationBody";
 import { AutomationBreadcrumbBar } from "./components/AutomationBreadcrumbBar";
 import { AutomationDetailHeader } from "./components/AutomationDetailHeader";
+import { AutomationDetailSkeleton } from "./components/AutomationDetailSkeleton";
+import { PreviousRunsList } from "./components/PreviousRunsList";
 import { VersionHistorySheet } from "./components/VersionHistorySheet";
 import { WrongOrganizationNotice } from "./components/WrongOrganizationNotice";
 
@@ -168,17 +171,19 @@ function AutomationDetailPage() {
 	});
 
 	const {
-		archiveAsync,
+		archive,
 		restore,
 		confirmDelete,
 		isPending: archivePending,
 	} = useArchiveAutomations();
 
 	if (!automation) {
-		if (automationQuery.isPending || promptQuery.isPending) return null;
 		// A deleted automation is a NOT_FOUND from the server; anything else is a
 		// failed read and must not be reported as a missing automation.
-		const loadError = automationQuery.error ?? promptQuery.error;
+		const loadError =
+			(!automationQuery.data && automationQuery.error) ||
+			(!promptQuery.data && promptQuery.error) ||
+			null;
 		// A member looking at the wrong active organization, not a missing row —
 		// the server resolves that case to FORBIDDEN and names the organization.
 		const elsewhere =
@@ -195,7 +200,9 @@ function AutomationDetailPage() {
 		return (
 			<div className="flex h-full w-full flex-col overflow-hidden">
 				<AutomationBreadcrumbBar />
-				{elsewhere ? (
+				{!loadError && (automationQuery.isPending || promptQuery.isPending) ? (
+					<AutomationDetailSkeleton />
+				) : elsewhere ? (
 					<WrongOrganizationNotice
 						description={errorMessage(loadError)}
 						onSwitch={
@@ -205,7 +212,21 @@ function AutomationDetailPage() {
 				) : (
 					<div className="flex flex-1 items-center justify-center text-sm text-muted-foreground select-text cursor-text">
 						{loadError && !isMissing ? (
-							<Trans>Couldn't load automation: {loadError.message}</Trans>
+							<div className="flex flex-col items-center gap-3 px-6 text-center">
+								<Trans>Couldn't load automation: {loadError.message}</Trans>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => {
+										if (!automationQuery.data && automationQuery.isError)
+											void automationQuery.refetch();
+										if (!promptQuery.data && promptQuery.isError)
+											void promptQuery.refetch();
+									}}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</div>
 						) : (
 							<Trans>Automation not found.</Trans>
 						)}
@@ -238,10 +259,11 @@ function AutomationDetailPage() {
 							}
 							onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
 							onArchive={() =>
-								void archiveAsync([automation]).then(
-									() => navigate({ to: "/automations" }),
-									() => {},
-								)
+								archive([automation], {
+									onSuccess: ({ succeeded }) => {
+										if (succeeded.length) void navigate({ to: "/automations" });
+									},
+								})
 							}
 							onRestore={() => restore([automation])}
 							onDelete={() =>
@@ -249,11 +271,7 @@ function AutomationDetailPage() {
 									onDeleted: () => navigate({ to: "/automations" }),
 								})
 							}
-							onRunNow={() =>
-								gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-									runNowMutation.mutate(),
-								)
-							}
+							onRunNow={() => runNowMutation.mutate()}
 							onOpenHistory={() => setHistoryOpen(true)}
 							archiveDisabled={archivePending}
 							runNowDisabled={runNowMutation.isPending}
@@ -263,10 +281,17 @@ function AutomationDetailPage() {
 						/>
 					)}
 					automation={automation}
-					recentRuns={recentRuns}
-					hasMoreRuns={runsQuery.hasNextPage ?? false}
-					isLoadingMoreRuns={runsQuery.isFetchingNextPage}
-					onLoadMoreRuns={() => void runsQuery.fetchNextPage()}
+					previousRuns={
+						<PreviousRunsList
+							runs={recentRuns}
+							status={runsQuery.status}
+							onRetry={() => void runsQuery.refetch()}
+							hasMore={runsQuery.hasNextPage}
+							isLoadingMore={runsQuery.isFetchingNextPage}
+							loadMoreFailed={runsQuery.isFetchNextPageError}
+							onLoadMore={() => void runsQuery.fetchNextPage()}
+						/>
+					}
 					ownerName={ownerName}
 					ownerImage={owner?.image}
 					onToggleEnabled={(enabled) => {
@@ -292,6 +317,18 @@ function AutomationDetailPage() {
 							: undefined
 					}
 					restoreDisabled={archivePending}
+					renderHistory={(hasUnsavedPrompt) => (
+						<VersionHistorySheet
+							hasUnsavedPrompt={hasUnsavedPrompt}
+							automationId={automation.id}
+							automationName={automation.name}
+							currentPrompt={automation.prompt}
+							// Versions are owner-gated server-side too; the header action is
+							// hidden, but the ?history=true search param could still open it.
+							open={!readOnly && !archived && historyOpen}
+							onOpenChange={setHistoryOpen}
+						/>
+					)}
 				/>
 			</div>
 
@@ -299,17 +336,6 @@ function AutomationDetailPage() {
 				hostId={automation.targetHostId}
 				open={hostOfflineOpen}
 				onOpenChange={setHostOfflineOpen}
-			/>
-
-			<VersionHistorySheet
-				key={automation.id}
-				automationId={automation.id}
-				automationName={automation.name}
-				currentPrompt={automation.prompt}
-				// Versions are owner-gated server-side too; the header action is
-				// hidden, but the ?history=true search param could still open it.
-				open={!readOnly && !archived && historyOpen}
-				onOpenChange={setHistoryOpen}
 			/>
 		</div>
 	);

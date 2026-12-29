@@ -1048,6 +1048,9 @@ msgstr "Зірок на GitHub: {count}"
 msgid "{count} hosts run an older host service than this app"
 msgstr "Хостів зі старішою службою хоста, ніж у цього застосунку: {count}"
 
+msgid "{count} per seat"
+msgstr "{count} на місце"
+
 msgid "{count} selected"
 msgstr "Вибрано: {count}"
 
@@ -2103,8 +2106,8 @@ msgstr "Близько трьох тижнів від першого дзвін�
 msgid "About you"
 msgstr "Про вас"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "Звісно. Paradev не проксіює жодних викликів API. Ви використовуєте власні ключі API напряму з будь-якими провайдерами ШІ на ваш вибір. Тож ви повністю контролюєте витрати й використання."
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "Звісно. Ви використовуєте власні підписки або API-ключі в будь-яких провайдерів ШІ, і вони виставляють рахунок безпосередньо вам. Тож ви повністю контролюєте витрати й використання."
 
 msgid "Accent"
 msgstr "Акцент"
@@ -2705,6 +2708,9 @@ msgstr "Агенти, що працюють, поки вас немає"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "Агенти використовують цей обліковий запис, коли викликають інструменти Linear."
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "Агенти використовують ваші власні підписки та ключі, а провайдер виставляє рахунок безпосередньо вам. Виклики з облікового запису типу «Локальний» ідуть прямо до провайдера. На вашому комп’ютері виклики з облікового запису Claude Code, Codex або Antigravity типу «Керований» проходять через маршрутизатор {companyName}."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Сукупне використання агентів усіма розробниками в таблиці лідерів Paradev: токени, вартість, використання кешу та моделі, які люди обирають найчастіше."
@@ -3500,6 +3506,9 @@ msgstr "Запитайте ШІ про ці рядки…"
 
 msgid "Ask the AI…"
 msgstr "Запитайте ШІ…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "Попросіть власника робочого простору керувати цим підключенням."
 
 msgid "Ask to make changes"
 msgstr "Попросіть внести зміни"
@@ -4876,6 +4885,9 @@ msgstr "Вибрати формат копіювання"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Виберіть, як відкривати «Зміни» з верхньої панелі"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Виберіть, як цей хост відображатиметься на бічній панелі."
+
 msgid "Choose MCP servers for this message"
 msgstr "Виберіть MCP-сервери для цього повідомлення"
 
@@ -6200,6 +6212,9 @@ msgstr "Копіювати ID організації"
 msgid "Copy Page URL"
 msgstr "Копіювати URL сторінки"
 
+msgid "Copy partial response"
+msgstr "Скопіювати неповну відповідь"
+
 msgid "Copy path"
 msgstr "Копіювати шлях"
 
@@ -6212,17 +6227,26 @@ msgstr "Копіювати відносний шлях"
 msgid "Copy Relative Path"
 msgstr "Копіювати відносний шлях"
 
+msgid "Copy response"
+msgstr "Скопіювати відповідь"
+
 msgid "Copy Selection"
 msgstr "Копіювати виділене"
 
 msgid "Copy session ID"
 msgstr "Копіювати ID сеансу"
 
+msgid "Copy table"
+msgstr "Скопіювати таблицю"
+
 msgid "Copy task ID"
 msgstr "Копіювати ID завдання"
 
 msgid "Copy terminal ID"
 msgstr "Копіювати ID термінала"
+
+msgid "Copy text"
+msgstr "Скопіювати текст"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Копіювати шлях до робочого простору в буфер обміну"
@@ -6661,6 +6685,9 @@ msgstr "Не вдалося змінити тригер"
 
 msgid "Couldn't check"
 msgstr "Не вдалося перевірити"
+
+msgid "Couldn't check connected accounts."
+msgstr "Не вдалося перевірити підключені облікові записи."
 
 msgid "Couldn't check the move"
 msgstr "Не вдалося перевірити перенесення"
@@ -9063,6 +9090,9 @@ msgstr "Розгорнути групу"
 msgid "Expand project"
 msgstr "Розгорнути проєкт"
 
+msgid "Expand table"
+msgstr "Розгорнути таблицю"
+
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "Розгорнути праву панель на все вікно або відновити її"
 
@@ -10765,6 +10795,9 @@ msgstr "Хост"
 msgid "Host"
 msgstr "Хост"
 
+msgid "Host appearance"
+msgstr "Вигляд хоста"
+
 msgid "Host ID"
 msgstr "ID хоста"
 
@@ -11290,6 +11323,9 @@ msgstr "Інформація"
 
 msgid "Initial prompt"
 msgstr "Початковий промпт"
+
+msgid "Initials"
+msgstr "Ініціали"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Ініціали як запасний варіант через getInitials, розміри xs → xl"
@@ -11913,6 +11949,9 @@ msgstr "Мова"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Мову збережено на цьому пристрої, але не вдалося синхронізувати її з вашим обліковим записом."
+
+msgid "Laptop"
+msgstr "Ноутбук"
 
 msgid "Laptop closed"
 msgstr "Ноутбук закрито"
@@ -13226,6 +13265,9 @@ msgstr "модель"
 msgid "Model"
 msgstr "Модель"
 
+msgid "Model calls go through Paradev's router."
+msgstr "Виклики моделей ідуть через маршрутизатор Paradev."
+
 msgid "Model context usage"
 msgstr "Використання контексту моделі"
 
@@ -13246,6 +13288,9 @@ msgstr "Використані моделі"
 
 msgid "Moderate reasoning effort"
 msgstr "Помірний рівень міркувань"
+
+msgid "Monitor"
+msgstr "Монітор"
 
 msgid "Monitor agents from your phone."
 msgstr "Стежте за агентами з телефона."
@@ -13898,9 +13943,6 @@ msgstr "Немає архівованих автоматизацій"
 msgid "No archived pages"
 msgstr "Немає архівованих сторінок"
 
-msgid "No archived workspaces"
-msgstr "Немає архівованих робочих просторів"
-
 msgid "No assignee"
 msgstr "Без виконавця"
 
@@ -13961,9 +14003,6 @@ msgstr "Жодне хмарне середовище не відкриває {re
 
 msgid "No cloud workspaces"
 msgstr "Немає хмарних робочих просторів"
-
-msgid "No cloud workspaces match these filters"
-msgstr "Немає хмарних робочих просторів, що відповідають цим фільтрам"
 
 msgid "No cloud workspaces yet"
 msgstr "Хмарних робочих просторів ще немає"
@@ -14336,9 +14375,6 @@ msgstr "Немає проєктів, що відповідають «{trimmedFil
 msgid "No projects match."
 msgstr "Немає відповідних проєктів."
 
-msgid "No projects on this host yet"
-msgstr "На цьому хості ще немає проєктів"
-
 msgid "No projects to link."
 msgstr "Немає проєктів для прив'язки."
 
@@ -14533,9 +14569,6 @@ msgstr "Робочих просторів ще немає"
 
 msgid "No workspaces."
 msgstr "Немає робочих просторів."
-
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "Ні. {companyName} ніколи не проксіює виклики моделей. Агенти використовують ваші власні підписки та ключі."
 
 msgid "No. Runs on machines you own"
 msgstr "Ні. Працює на ваших власних машинах"
@@ -14901,8 +14934,8 @@ msgstr "На цій сторінці"
 msgid "On window change"
 msgstr "Під час зміни вікна"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "На вашому комп'ютері. Репозиторії, worktree, вивід термінала й сеанси агентів за замовчуванням залишаються локально; хмарна синхронізація охоплює лише метадані облікового запису та організації. Paradev не проксіює жодних викликів API."
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "На вашому комп’ютері. Репозиторії, робочі дерева, вивід термінала та сесії агентів типово залишаються локальними; хмарна синхронізація охоплює лише метадані облікового запису й організації. Виклики моделей ідуть до вашого провайдера ШІ та проходять через маршрутизатор Paradev, якщо ви використовуєте обліковий запис агента типу «Керований»."
 
 msgid "On-screen Keyboard"
 msgstr "Екранна клавіатура"
@@ -15074,6 +15107,9 @@ msgstr "Лише автор може редагувати коментар"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Лише власник хоста може змінити його вигляд"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"
@@ -16733,6 +16769,9 @@ msgstr "Коментар рев'ю PR"
 msgid "PR review submitted…"
 msgstr "Рев'ю PR надіслано…"
 
+msgid "PR updates paused"
+msgstr "Оновлення PR призупинено"
+
 msgid "PR URL"
 msgstr "URL PR"
 
@@ -17682,6 +17721,9 @@ msgstr "Повторно підключити {name}"
 msgid "Reconnect Google"
 msgstr "Повторно підключити Google"
 
+msgid "Reconnect in ChatGPT"
+msgstr "Повторно підключити в ChatGPT"
+
 msgid "Reconnect Linear"
 msgstr "Повторно підключити Linear"
 
@@ -18600,6 +18642,12 @@ msgstr "Відновити після скидання ліміту"
 msgid "Resume automation"
 msgstr "Відновити автоматизацію"
 
+msgid "Resumed"
+msgstr "Роботу відновлено"
+
+msgid "Resumed after update"
+msgstr "Роботу відновлено після оновлення"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Поновлено автоматизацію"
@@ -19081,6 +19129,9 @@ msgstr "Зберегти все"
 msgid "Save and continue"
 msgstr "Зберегти й продовжити"
 
+msgid "Save and run"
+msgstr "Зберегти й запустити"
+
 msgid "Save and send"
 msgstr "Зберегти й надіслати"
 
@@ -19128,6 +19179,9 @@ msgstr "Зберегти подання"
 
 msgid "Save without setup"
 msgstr "Зберегти без налаштування"
+
+msgid "Save your changes before running this automation?"
+msgstr "Зберегти зміни перед запуском цієї автоматизації?"
 
 msgid "Saved"
 msgstr "Збережено"
@@ -19895,6 +19949,9 @@ msgstr "Тригери Sentry перестануть спрацьовувати,
 msgid "Separator"
 msgstr "Роздільник"
 
+msgid "Server"
+msgstr "Сервер"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Доступність сервісу публікується на <0>{statusHost}</0>, а документація з безпеки та відповідності — на <1>{trustHost}</1>."
 
@@ -20467,6 +20524,9 @@ msgstr "Увійти в GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Увійдіть в обліковий запис агента в терміналі, а потім продовжте."
+
+msgid "Sign in to the agent in a terminal."
+msgstr "Увійдіть в обліковий запис агента в терміналі."
 
 msgid "Sign in to view this page"
 msgstr "Увійдіть, щоб переглянути цю сторінку"
@@ -22509,6 +22569,9 @@ msgstr "Не вдалося створити шаблон для нових ро
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Назва показується скрізь, де є ця сторінка, і в попередньому перегляді її посилання."
 
+msgid "The tool reported an unlinked account."
+msgstr "Інструмент повідомив про непов’язаний обліковий запис."
+
 msgid "The turn failed"
 msgstr "Хід завершився помилкою"
 
@@ -22531,6 +22594,12 @@ msgstr "Не вдалося створити робочий простір."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не вдалося підключитися до робочого простору. Перевірте, що він запущений, і спробуйте ще раз."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис у настільному застосунку в розділі Налаштування → Агенти."
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис у настільному застосунку в розділі Налаштування → Агенти. Потім продовжте тут."
 
 msgid "The workspace did not become ready."
 msgstr "Робочий простір не став готовим."
@@ -22757,6 +22826,9 @@ msgstr "Цієї папки не існує. Скрипт термінала в�
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Цю електронну адресу вже зареєстровано з іншим способом входу, і провайдер не підтвердив, що її перевірено. Увійдіть способом, яким користувалися раніше."
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "Це середовище блокує плагін. Перевірте налаштування середовища."
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23288,6 +23360,9 @@ msgstr "Завтра"
 
 msgid "Too large to expand"
 msgstr "Завеликий для розгортання"
+
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Одночасно запускається забагато хмарних робочих просторів. Спробуйте ще раз за кілька секунд."
 
 msgid "Too many dictations. Try again later."
 msgstr "Забагато диктувань. Спробуйте пізніше."
@@ -24103,6 +24178,9 @@ msgstr "Використання: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
 
+msgid "Use {email} in ChatGPT"
+msgstr "Використовуйте {email} у ChatGPT"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
 
@@ -24157,8 +24235,8 @@ msgstr "Використовуйте Paradev на мобільних прист�
 msgid "Use Paradev on your phone with Pro."
 msgstr "Користуйтеся Paradev на телефоні з Pro."
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "Використовуйте тарифи агентів і API-ключі, які у вас уже є. Запити до моделей ідуть напряму до вашого провайдера."
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "Використовуйте тарифи агентів і API-ключі, які у вас уже є. Провайдер виставляє рахунок безпосередньо вам."
 
 msgid "Use the best agent. Never get locked in."
 msgstr "Використовуйте найкращого агента. Без прив’язки до одного."
@@ -24378,6 +24456,9 @@ msgstr "Переглянути на GitHub"
 msgid "VIEW ON GITHUB"
 msgstr "ПЕРЕГЛЯНУТИ НА GITHUB"
 
+msgid "View on X"
+msgstr "Переглянути в X"
+
 msgid "View open roles"
 msgstr "Переглянути відкриті вакансії"
 
@@ -24542,6 +24623,9 @@ msgstr "Подивіться, як дизайн-рев'ю проходить ш�
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "Дивитися відео про автоматизації Paradev на YouTube"
 
+msgid "Watch video"
+msgstr "Переглянути відео"
+
 msgid "Wayfinding and disclosure"
 msgstr "Навігація та розкриття"
 
@@ -24557,11 +24641,11 @@ msgstr "Ми самі вибрали ці цитати. Дописи з X вед
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Не вдалося підтвердити підписку AWS Marketplace"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "Не вдалося зв'язатися з {appName}, щоб перевірити, чи він онлайн. Перевірте з'єднання та спробуйте ще раз."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Не вдалося зв'язатися з пристроєм. Спробуйте ще раз за мить."
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "Не вдалося зв'язатися з цим хостом. Перевірте з'єднання та спробуйте ще раз."
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "Ми не прогнозуємо повної автономності у 2026 чи 2027 році. Чесні невідомі: чи витримає рев'ю агентами навмисно ускладнені випадки, чи зможуть специфікації замінити читання коду як основу довіри в масштабі і чи залишиться нічна зміна завдяки економіці обчислень дешевшою за людей, яких вона доповнює. F5 — це пункт критеріїв, щоб ми впізнали цей рівень, коли побачимо його, а не обіцянка."
@@ -24574,6 +24658,9 @@ msgstr "Ми залучили {amount} у seed-раунді, щоб допомо
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "Ми надіслали посилання для завантаження на {submittedEmail}."
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Ми поспілкувалися з командами Adam, Browser Use, Courier, Trainloop і Wordware, коли Paradev ще називався Superset."
 
 msgid "We'll be in touch shortly."
 msgstr "Ми скоро з вами зв'яжемося."
@@ -24749,6 +24836,9 @@ msgstr "Для чого він і як працювати. Він дотриму
 
 msgid "What it keeps"
 msgstr "Що він пам'ятає"
+
+msgid "What our customers say"
+msgstr "Що кажуть наші клієнти"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "Що кажуть про Paradev, який до жовтня 2026 року називався Superset."
@@ -25068,6 +25158,9 @@ msgstr "Архівовані робочі простори залишаютьс�
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."
 
+msgid "Workspaces you create will appear here"
+msgstr "Створені вами робочі простори з'являться тут"
+
 msgid "worktree"
 msgstr "worktree"
 
@@ -25291,6 +25384,9 @@ msgstr "Ділитися можна лише з людьми й командам
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "Ви можете відновити його в «Налаштування → Проєкти» протягом 30 днів. Папку репозиторію ніколи не буде видалено."
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "Ви зможете продовжити, коли фонові завдання завершаться й черга повідомлень спорожніє."
+
 msgid "You can see how we work before you talk to us."
 msgstr "Ви можете побачити, як ми працюємо, ще до розмови з нами."
 
@@ -25305,6 +25401,9 @@ msgstr "Ви можете переглядати цю сторінку, але �
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Не можна додати проєкт, доки не встановлено Git. Наступні екрани запропонують встановити його знову."
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "З цим обліковим записом неможливо ввійти в Paradev. Якщо ви вважаєте, що це помилка, зверніться до служби підтримки."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Ви не можете вийти з організації, бо ви її єдиний власник"
@@ -25416,6 +25515,9 @@ msgstr "you@example.com"
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Обліковий запис можна підключити пізніше в «Налаштування → Підключення»"
 
+msgid "Your account has been suspended"
+msgstr "Дію вашого облікового запису призупинено"
+
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "Ваш обліковий запис деактивовано, і незабаром його буде остаточно видалено. Повторно активуйте його, щоб відновити в тому стані, у якому ви його залишили."
 
@@ -25427,6 +25529,9 @@ msgstr "Ваш обліковий запис не є учасником орга
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "Адміністратор вимкнув цей застосунок. Попросіть його ввімкнути застосунок."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ваш агент може відкрити будь-яку сторінку й працювати з нею за допомогою команд superset browser. Він використовує панель, яку ви бачите, тож ви стежите за кожним кроком."

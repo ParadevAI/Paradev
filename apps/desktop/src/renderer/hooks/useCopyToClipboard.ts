@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 async function writeTextToClipboard(text: string): Promise<void> {
 	try {
@@ -20,6 +20,7 @@ async function writeTextToClipboard(text: string): Promise<void> {
 	const body = window.document.body;
 	body.appendChild(textarea);
 
+	const previousFocus = document.activeElement;
 	const previousSelection = window.document.getSelection();
 	const previousRange =
 		previousSelection && previousSelection.rangeCount > 0
@@ -33,6 +34,8 @@ async function writeTextToClipboard(text: string): Promise<void> {
 		if (!ok) throw new Error("Copy to clipboard failed");
 	} finally {
 		body.removeChild(textarea);
+		if (previousFocus instanceof HTMLElement)
+			previousFocus.focus({ preventScroll: true });
 		if (previousRange && previousSelection) {
 			previousSelection.removeAllRanges();
 			previousSelection.addRange(previousRange);
@@ -41,16 +44,34 @@ async function writeTextToClipboard(text: string): Promise<void> {
 }
 
 export function useCopyToClipboard(timeout = 2000) {
-	const [copied, setCopied] = useState(false);
+	const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
+	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	useEffect(
+		() => () => {
+			if (timer.current) clearTimeout(timer.current);
+		},
+		[],
+	);
 
 	const copyToClipboard = useCallback(
 		async (text: string) => {
-			await writeTextToClipboard(text);
-			setCopied(true);
-			setTimeout(() => setCopied(false), timeout);
+			try {
+				await writeTextToClipboard(text);
+				setOutcome("copied");
+			} catch (error) {
+				setOutcome("failed");
+				throw error;
+			} finally {
+				if (timer.current) clearTimeout(timer.current);
+				timer.current = setTimeout(() => setOutcome(null), timeout);
+			}
 		},
 		[timeout],
 	);
 
-	return { copyToClipboard, copied };
+	return {
+		copied: outcome === "copied",
+		failed: outcome === "failed",
+		copyToClipboard,
+	};
 }

@@ -1054,6 +1054,9 @@ msgstr "GitHubスター{count}件"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}台のホストがこのアプリより古いホストサービスを実行しています"
 
+msgid "{count} per seat"
+msgstr "1席あたり{count}"
+
 msgid "{count} selected"
 msgstr "{count}件を選択中"
 
@@ -2109,8 +2112,8 @@ msgstr "最初の面談からオファーまで約3週間で、最後は有給�
 msgid "About you"
 msgstr "あなたについて"
 
-msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
-msgstr "もちろんです。ParadevはAPI呼び出しを一切中継しません。選んだAIプロバイダーに対して、ご自身のAPIキーを直接使います。つまり、コストと使用量は完全に自分で管理できます。"
+msgid "Absolutely. You use your own subscriptions or API keys with whatever AI providers you choose, and they bill you directly. This means you have full control over costs and usage."
+msgstr "もちろんです。好きなAIプロバイダーで、自分のサブスクリプションまたはAPIキーを使えます。料金はプロバイダーから直接請求されるため、コストと使用量を自分で管理できます。"
 
 msgid "Accent"
 msgstr "アクセント"
@@ -2711,6 +2714,9 @@ msgstr "離席中も動き続けるエージェント"
 
 msgid "Agents use this account when they call Linear tools."
 msgstr "エージェントは、Linearのツールを呼び出すときにこのアカウントを使います。"
+
+msgid "Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router."
+msgstr "エージェントは自分のサブスクリプションとキーを使い、料金はプロバイダーから直接請求されます。「ローカル」アカウントの呼び出しは、プロバイダーに直接送られます。自分のマシンでは、「管理対象」のClaude Code、Codex、Antigravityアカウントの呼び出しは{companyName}のルーターを経由します。"
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradevリーダーボード上の全開発者のエージェント利用を集計。トークン、コスト、キャッシュの使用状況、そしてよく選ばれているモデル。"
@@ -3506,6 +3512,9 @@ msgstr "これらの行についてAIに質問…"
 
 msgid "Ask the AI…"
 msgstr "AIに質問…"
+
+msgid "Ask the workspace owner to manage this connection."
+msgstr "この接続の管理をワークスペースの所有者に依頼してください。"
 
 msgid "Ask to make changes"
 msgstr "変更を依頼"
@@ -4882,6 +4891,9 @@ msgstr "コピー形式を選択"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "トップバーから変更ビューをどのように開くかを選択します"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "このホストのサイドバーでの表示方法を選択します。"
+
 msgid "Choose MCP servers for this message"
 msgstr "このメッセージで使うMCPサーバーを選択"
 
@@ -6206,6 +6218,9 @@ msgstr "組織IDをコピー"
 msgid "Copy Page URL"
 msgstr "ページURLをコピー"
 
+msgid "Copy partial response"
+msgstr "途中までの回答をコピー"
+
 msgid "Copy path"
 msgstr "パスをコピー"
 
@@ -6218,17 +6233,26 @@ msgstr "相対パスをコピー"
 msgid "Copy Relative Path"
 msgstr "相対パスをコピー"
 
+msgid "Copy response"
+msgstr "回答をコピー"
+
 msgid "Copy Selection"
 msgstr "選択範囲をコピー"
 
 msgid "Copy session ID"
 msgstr "セッション ID をコピー"
 
+msgid "Copy table"
+msgstr "表をコピー"
+
 msgid "Copy task ID"
 msgstr "タスク ID をコピー"
 
 msgid "Copy terminal ID"
 msgstr "ターミナルIDをコピー"
+
+msgid "Copy text"
+msgstr "テキストをコピー"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "ワークスペースのパスをクリップボードにコピーする"
@@ -6667,6 +6691,9 @@ msgstr "トリガーを変更できませんでした"
 
 msgid "Couldn't check"
 msgstr "確認できませんでした"
+
+msgid "Couldn't check connected accounts."
+msgstr "接続済みのアカウントを確認できませんでした。"
 
 msgid "Couldn't check the move"
 msgstr "移動を確認できませんでした"
@@ -9069,6 +9096,9 @@ msgstr "グループを展開"
 msgid "Expand project"
 msgstr "プロジェクトを展開"
 
+msgid "Expand table"
+msgstr "表を拡大"
+
 msgid "Expand the right pane to fill the window, or restore it"
 msgstr "右ペインをウィンドウ全体に広げる、または元に戻す"
 
@@ -10771,6 +10801,9 @@ msgstr "ホスト"
 msgid "Host"
 msgstr "ホスト"
 
+msgid "Host appearance"
+msgstr "ホストの表示"
+
 msgid "Host ID"
 msgstr "ホストID"
 
@@ -11296,6 +11329,9 @@ msgstr "情報"
 
 msgid "Initial prompt"
 msgstr "最初のプロンプト"
+
+msgid "Initials"
+msgstr "イニシャル"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitialsによるイニシャルのフォールバック、サイズはxs → xl"
@@ -11919,6 +11955,9 @@ msgstr "言語"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "言語はこのデバイスに保存しましたが、アカウントへの同期に失敗しました。"
+
+msgid "Laptop"
+msgstr "ノートパソコン"
 
 msgid "Laptop closed"
 msgstr "ノートパソコンは閉じた状態"
@@ -13232,6 +13271,9 @@ msgstr "モデル"
 msgid "Model"
 msgstr "モデル"
 
+msgid "Model calls go through Paradev's router."
+msgstr "モデルの呼び出しは Paradev のルーターを経由します。"
+
 msgid "Model context usage"
 msgstr "モデルのコンテキスト使用量"
 
@@ -13252,6 +13294,9 @@ msgstr "使用モデル"
 
 msgid "Moderate reasoning effort"
 msgstr "中程度の推論"
+
+msgid "Monitor"
+msgstr "モニター"
 
 msgid "Monitor agents from your phone."
 msgstr "スマートフォンからエージェントを確認できます。"
@@ -13904,9 +13949,6 @@ msgstr "アーカイブ済みのオートメーションはありません"
 msgid "No archived pages"
 msgstr "アーカイブされたページはありません"
 
-msgid "No archived workspaces"
-msgstr "アーカイブ済みのワークスペースはありません"
-
 msgid "No assignee"
 msgstr "担当者なし"
 
@@ -13967,9 +14009,6 @@ msgstr "{repository} を開くクラウド環境がありません。"
 
 msgid "No cloud workspaces"
 msgstr "クラウドワークスペースはありません"
-
-msgid "No cloud workspaces match these filters"
-msgstr "これらのフィルターに一致するクラウドワークスペースはありません"
 
 msgid "No cloud workspaces yet"
 msgstr "クラウドワークスペースはまだありません"
@@ -14342,9 +14381,6 @@ msgstr "\"{trimmedFilterQuery}\" に一致するプロジェクトはありま�
 msgid "No projects match."
 msgstr "一致するプロジェクトがありません。"
 
-msgid "No projects on this host yet"
-msgstr "このホストにはまだプロジェクトがありません"
-
 msgid "No projects to link."
 msgstr "リンクできるプロジェクトはありません。"
 
@@ -14539,9 +14575,6 @@ msgstr "ワークスペースはまだありません"
 
 msgid "No workspaces."
 msgstr "ワークスペースはありません。"
-
-msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
-msgstr "いいえ。{companyName}がモデル呼び出しをプロキシすることはありません。エージェントはご自身のサブスクリプションとキーを使います。"
 
 msgid "No. Runs on machines you own"
 msgstr "いいえ。お持ちのマシンで動作します"
@@ -14907,8 +14940,8 @@ msgstr "このページの内容"
 msgid "On window change"
 msgstr "ウィンドウ変更時"
 
-msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Paradev doesn't proxy any API calls."
-msgstr "お使いのマシンです。リポジトリ、ワークツリー、ターミナルの出力、エージェントのセッションは既定でローカルに留まります。クラウド同期の対象はアカウントと組織のメタデータのみです。ParadevはAPI呼び出しを一切中継しません。"
+msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
+msgstr "あなたのマシン上です。リポジトリ、ワークツリー、ターミナル出力、エージェントセッションはデフォルトでローカルに保存され、クラウド同期の対象はアカウントと組織のメタデータのみです。モデルの呼び出しはAIプロバイダーに送られ、「管理対象」のエージェントアカウントを使う場合はParadevのルーターを経由します。"
 
 msgid "On-screen Keyboard"
 msgstr "オンスクリーンキーボード"
@@ -15080,6 +15113,9 @@ msgstr "コメントを編集できるのは投稿者のみです"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "最初の {MAX_ATTACHMENTS} 件のファイルのみ送信されました"
+
+msgid "Only the host owner can change its appearance"
+msgstr "ホストの外観を変更できるのはホストのオーナーのみです"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "クラウドワークスペースからのアクセスを許可できるのはホストのオーナーだけです"
@@ -16739,6 +16775,9 @@ msgstr "PRレビューコメント"
 msgid "PR review submitted…"
 msgstr "PRレビュー送信…"
 
+msgid "PR updates paused"
+msgstr "PR の更新を一時停止中"
+
 msgid "PR URL"
 msgstr "PRのURL"
 
@@ -17688,6 +17727,9 @@ msgstr "{name} を再接続"
 msgid "Reconnect Google"
 msgstr "Googleを再接続"
 
+msgid "Reconnect in ChatGPT"
+msgstr "ChatGPT で再接続"
+
 msgid "Reconnect Linear"
 msgstr "Linearを再接続"
 
@@ -18606,6 +18648,12 @@ msgstr "リセット時に再開"
 msgid "Resume automation"
 msgstr "オートメーションを再開"
 
+msgid "Resumed"
+msgstr "再開しました"
+
+msgid "Resumed after update"
+msgstr "アップデート後に再開しました"
+
 msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "オートメーションを再開しました"
@@ -19087,6 +19135,9 @@ msgstr "すべて保存"
 msgid "Save and continue"
 msgstr "保存して続行"
 
+msgid "Save and run"
+msgstr "保存して実行"
+
 msgid "Save and send"
 msgstr "保存して送信"
 
@@ -19134,6 +19185,9 @@ msgstr "ビューを保存"
 
 msgid "Save without setup"
 msgstr "セットアップせずに保存"
+
+msgid "Save your changes before running this automation?"
+msgstr "この自動化を実行する前に変更を保存しますか？"
 
 msgid "Saved"
 msgstr "保存済み"
@@ -19901,6 +19955,9 @@ msgstr "再接続するまでSentryのトリガーは動作しなくなります
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "サーバー"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "サービスの稼働状況は<0>{statusHost}</0>で、セキュリティとコンプライアンスに関するドキュメントは<1>{trustHost}</1>で公開しています。"
 
@@ -20473,6 +20530,9 @@ msgstr "GitHub CLI にサインイン"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "ターミナルでエージェントにサインインしてから続行してください。"
+
+msgid "Sign in to the agent in a terminal."
+msgstr "ターミナルでエージェントにサインインしてください。"
 
 msgid "Sign in to view this page"
 msgstr "サインインしてこのページを表示"
@@ -22515,6 +22575,9 @@ msgstr "新しいワークスペース用のテンプレートを作成できま
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "タイトルはこのページが一覧表示される場所すべてと、リンクのプレビューに表示されます。"
 
+msgid "The tool reported an unlinked account."
+msgstr "ツールから、連携されていないアカウントが報告されました。"
+
 msgid "The turn failed"
 msgstr "ターンが失敗しました"
 
@@ -22537,6 +22600,12 @@ msgstr "ワークスペースを作成できませんでした。"
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "ワークスペースに接続できませんでした。起動していることを確認してから、もう一度お試しください。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgstr "ワークスペースの作成者がデスクトップアプリの「設定 → エージェント」でサインインする必要があります。"
+
+msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgstr "ワークスペースの作成者がデスクトップアプリの「設定 → エージェント」でサインインする必要があります。その後、ここで続行してください。"
 
 msgid "The workspace did not become ready."
 msgstr "ワークスペースの準備が完了しませんでした。"
@@ -22763,6 +22832,9 @@ msgstr "このディレクトリは存在しません。ターミナルスクリ
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "このメールアドレスは別のサインイン方法で既に登録されており、プロバイダーが確認済みとして認証しませんでした。以前使用した方法でサインインしてください。"
+
+msgid "This environment blocks this plugin. Check the environment settings."
+msgstr "この環境ではこのプラグインがブロックされています。環境設定を確認してください。"
 
 #. placeholder {0}: params?.minutes
 msgid "This environment can start 3 manual builds an hour. Try again in {0} minutes."
@@ -23294,6 +23366,9 @@ msgstr "明日"
 
 msgid "Too large to expand"
 msgstr "大きすぎて展開できません"
+
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "同時に起動しているクラウドワークスペースが多すぎます。数秒後にもう一度お試しください。"
 
 msgid "Too many dictations. Try again later."
 msgstr "音声入力の回数が多すぎます。しばらくしてからもう一度お試しください。"
@@ -24109,6 +24184,9 @@ msgstr "使い方: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "「{0}」を使用"
 
+msgid "Use {email} in ChatGPT"
+msgstr "ChatGPT で {email} を使用してください"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "ワークスペースからの相対パスか絶対パスのフォルダを指定します。"
 
@@ -24163,8 +24241,8 @@ msgstr "モバイルでParadevを使う"
 msgid "Use Paradev on your phone with Pro."
 msgstr "Pro でスマートフォンから Paradev を使えます。"
 
-msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
-msgstr "お持ちのエージェントのプランと API キーをそのまま使えます。モデルの呼び出しはプロバイダーへ直接届きます。"
+msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
+msgstr "お持ちのエージェントのプランと API キーをそのまま使えます。料金はプロバイダーから直接請求されます。"
 
 msgid "Use the best agent. Never get locked in."
 msgstr "最高のエージェントを使う。ロックインはなし。"
@@ -24384,6 +24462,9 @@ msgstr "GitHubで表示"
 msgid "VIEW ON GITHUB"
 msgstr "GITHUBで見る"
 
+msgid "View on X"
+msgstr "Xで見る"
+
 msgid "View open roles"
 msgstr "募集中の職種を見る"
 
@@ -24548,6 +24629,9 @@ msgstr "デザインレビューがコメントから新しいバージョンに
 msgid "Watch the Paradev Automations video on YouTube"
 msgstr "YouTubeでParadev オートメーションの動画を見る"
 
+msgid "Watch video"
+msgstr "動画を見る"
+
 msgid "Wayfinding and disclosure"
 msgstr "案内と情報の開示"
 
@@ -24563,11 +24647,11 @@ msgstr "引用は私たちが選びました。Xの投稿には元の投稿へ�
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを確認できませんでした"
 
-msgid "We couldn’t reach {appName} to see if it’s online. Check your connection and try again."
-msgstr "オンラインかどうかを確認するための{appName}への接続に失敗しました。接続を確認して、もう一度お試しください。"
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "デバイスに接続できませんでした。少し待ってからもう一度お試しください。"
+
+msgid "We couldn’t reach this host. Check your connection and try again."
+msgstr "このホストに接続できませんでした。接続を確認して、もう一度お試しください。"
 
 msgid "We do not forecast full self-driving in 2026 or 2027. The honest unknowns: whether agent review holds up against adversarial complexity, whether specification can replace code reading as the trust anchor at scale, and whether compute economics keep the overnight shift cheaper than the humans it augments. F5 is a rubric entry so we recognize it when we see it, not a promise."
 msgstr "2026年や2027年に完全自動運転が実現するとは予測していません。正直なところ未知数なのは、エージェントによるレビューが敵対的な複雑さに耐えられるか、仕様が大規模な場面でコードを読むことに代わる信頼の拠り所になれるか、そして計算コストの経済性が夜間シフトを人間より安く保てるかです。F5はルーブリック上の項目であり、実現したときにそれと分かるようにしてあるだけで、約束ではありません。"
@@ -24580,6 +24664,9 @@ msgstr "コーディングエージェント軍団を動かせるよう、シー
 
 msgid "We sent the download link to {submittedEmail}."
 msgstr "{submittedEmail}にダウンロードリンクを送信しました。"
+
+msgid "We spoke with teams at Adam, Browser Use, Courier, Trainloop, and Wordware when Paradev was called Superset."
+msgstr "Paradev がまだ Superset という名前だった頃に、Adam、Browser Use、Courier、Trainloop、Wordware の各チームにお話を伺いました。"
 
 msgid "We'll be in touch shortly."
 msgstr "折り返しご連絡します。"
@@ -24755,6 +24842,9 @@ msgstr "役割と作業の進め方。すべてのチャットでこれに従い
 
 msgid "What it keeps"
 msgstr "覚えていること"
+
+msgid "What our customers say"
+msgstr "お客様の声"
 
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "2026年10月までSupersetという名前だったParadevについての声を紹介します。"
@@ -25074,6 +25164,9 @@ msgstr "アーカイブしたワークスペースは、削除されるまでこ
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"
 
+msgid "Workspaces you create will appear here"
+msgstr "作成したワークスペースはここに表示されます"
+
 msgid "worktree"
 msgstr "ワークツリー"
 
@@ -25297,6 +25390,9 @@ msgstr "共有できるのはこの組織内のユーザーとチームのみで
 msgid "You can restore it from Settings → Projects for 30 days. The repository folder is never deleted."
 msgstr "30 日間は「設定 → プロジェクト」から復元できます。リポジトリのフォルダーが削除されることはありません。"
 
+msgid "You can resume when background tasks finish and the message queue is empty."
+msgstr "バックグラウンドタスクが完了し、メッセージキューが空になると再開できます。"
+
 msgid "You can see how we work before you talk to us."
 msgstr "話をする前に、私たちの働き方を見ることができます。"
 
@@ -25311,6 +25407,9 @@ msgstr "このページは閲覧できますが、コメントはできません
 
 msgid "You can't add a project until Git is installed. The next screens will offer it again."
 msgstr "Gitをインストールするまでプロジェクトを追加できません。次の画面でもう一度案内します。"
+
+msgid "You can’t sign in to Paradev with this account. If you think this is a mistake, contact support."
+msgstr "このアカウントでは Paradev にサインインできません。お心当たりがない場合は、サポートにお問い合わせください。"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "唯一のオーナーは組織から退出できません"
@@ -25422,6 +25521,9 @@ msgstr "you@example.com"
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"
 
+msgid "Your account has been suspended"
+msgstr "アカウントが停止されました"
+
 msgid "Your account is deactivated and will be permanently deleted soon. Reactivate to restore it exactly as you left it."
 msgstr "アカウントは無効化されており、まもなく完全に削除されます。再有効化すると元の状態に戻ります。"
 
@@ -25433,6 +25535,9 @@ msgstr "あなたのアカウントは、このリンクの組織のメンバー
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "アカウントは「設定 → エージェント」にあります"
+
+msgid "Your admin disabled this app. Ask them to enable it."
+msgstr "管理者がこのアプリを無効にしました。管理者に有効化を依頼してください。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"

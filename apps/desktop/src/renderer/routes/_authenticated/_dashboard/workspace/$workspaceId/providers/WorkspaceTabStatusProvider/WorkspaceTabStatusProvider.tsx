@@ -4,7 +4,10 @@ import { useTerminalAgentStatuses } from "renderer/hooks/host-service/useTermina
 import type { NotificationSourceInput } from "renderer/stores/notifications";
 import type { PaneStatus } from "shared/tabs-types";
 
-const TabStatuses = createContext<ReadonlyMap<string, PaneStatus> | null>(null);
+export const TabStatuses = createContext<ReadonlyMap<
+	string,
+	PaneStatus
+> | null>(null);
 
 export function WorkspaceTabStatusProvider({
 	workspaceId,

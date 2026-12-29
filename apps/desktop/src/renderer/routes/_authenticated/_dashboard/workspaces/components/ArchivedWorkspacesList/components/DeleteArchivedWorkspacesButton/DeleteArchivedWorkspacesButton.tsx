@@ -9,12 +9,14 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 interface DeleteArchivedWorkspacesButtonProps {
 	workspaces: AccessibleV2Workspace[];
 	className?: string;
+	disabled: boolean;
 }
 
 /** Deletes the user-archived local workspaces in a list; cloud ones are skipped. */
 export function DeleteArchivedWorkspacesButton({
 	workspaces,
 	className,
+	disabled,
 }: DeleteArchivedWorkspacesButtonProps) {
 	const { formatNumber } = useFormat();
 	const isDeleting = useBulkDeleteWorkspacesIntent(
@@ -31,7 +33,7 @@ export function DeleteArchivedWorkspacesButton({
 			type="button"
 			variant="ghost"
 			size="sm"
-			disabled={isDeleting}
+			disabled={disabled || isDeleting}
 			className={cn(
 				"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
 				className,

@@ -17,6 +17,7 @@ import { CompanyFacts } from "../components/CompanyFacts";
 import { Investors } from "../components/Investors";
 import { PhotoFan } from "../components/PhotoFan";
 import { StoryPhoto } from "../components/StoryPhoto";
+import { CustomerVideo } from "./components/CustomerVideo";
 import { FounderRow } from "./components/FounderRow";
 import { ProofLinks } from "./components/ProofLinks";
 import { Timeline } from "./components/Timeline";
@@ -136,6 +137,8 @@ export default async function TeamPage() {
 						)}
 					</div>
 				</section>
+
+				<CustomerVideo />
 
 				<section className="mb-24 md:mb-32">
 					<h2 className="text-2xl md:text-3xl font-normal text-foreground mb-3">

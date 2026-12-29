@@ -3,6 +3,7 @@ const authPageRoutes = ["/sign-in", "/sign-up"] as const;
 const otherPublicRoutes = [
 	"/auth/desktop",
 	"/auth/integration-connect",
+	"/auth/suspended",
 	"/api/auth/desktop",
 	"/accept-invitation",
 	"/cli/auth/code",

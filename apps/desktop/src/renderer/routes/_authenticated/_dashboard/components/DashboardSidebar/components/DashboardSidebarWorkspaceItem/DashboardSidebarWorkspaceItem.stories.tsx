@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { cloudRowDisplayState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
 	CLOUD_MIGRATION,
@@ -90,7 +91,12 @@ export const CloudAsleep: Story = {
 		workspace: {
 			...CLOUD_MIGRATION,
 			pullRequest: null,
-			sandboxStatus: "asleep",
+			sandbox: cloudRowDisplayState({
+				status: "asleep",
+				failureReason: null,
+				agentStatus: null,
+				agentStatusAt: null,
+			}).sandbox,
 		},
 	},
 };
@@ -102,6 +108,24 @@ export const RemoteHostOffline: Story = {
 			hostType: "remote-device",
 			hostIsOnline: false,
 		}),
+	},
+};
+
+export const RemoteHostInitials: Story = {
+	args: {
+		workspace: storyWorkspace({
+			...TAX_ROUNDING,
+			hostType: "remote-device",
+			hostIsOnline: false,
+			hostAppearance: {
+				hostName: "Studio Mac",
+				icon: "prefix",
+				color: "#22c55e",
+			},
+		}),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("SM")).toBeVisible();
 	},
 };
 

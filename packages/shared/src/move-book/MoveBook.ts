@@ -276,14 +276,23 @@ export class MoveBook {
 				if (row) this.settle(row.workspace_move_id, now);
 				return reply("reconcile", { ready: !!row });
 			}
-			case "pendingInto":
-				return reply("pendingInto", {
-					ids: this.rows<{ id: string }>(
-						`SELECT id FROM chat_moves WHERE to_workspace_id = ? AND status = 'pending'
-						ORDER BY created_at, rowid`,
-						request.toWorkspaceId,
-					).map((row) => row.id),
-				});
+			case "pendingInto": {
+				const statuses = request.includeInFlight
+					? CHAT_IN_FLIGHT_SQL
+					: "('pending')";
+				const ids = this.rows<{ id: string }>(
+					`SELECT id FROM chat_moves WHERE to_workspace_id = ? AND status IN ${statuses}
+					ORDER BY created_at, rowid`,
+					request.toWorkspaceId,
+				).map((row) => row.id);
+				if (!request.includeInFlight) return reply("pendingInto", { ids });
+				const emptyWorkspaceMoveIds = this.rows<{ id: string }>(
+					`SELECT id FROM workspace_moves WHERE to_workspace_id = ? AND status = 'pending'
+					AND NOT EXISTS (SELECT 1 FROM chat_moves WHERE workspace_move_id = workspace_moves.id)`,
+					request.toWorkspaceId,
+				).map((row) => row.id);
+				return reply("pendingInto", { ids, emptyWorkspaceMoveIds });
+			}
 			case "waitingOnHost":
 				return reply("waitingOnHost", {
 					ids: this.rows<{ id: string }>(

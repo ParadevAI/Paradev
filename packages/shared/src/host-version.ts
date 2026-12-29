@@ -135,7 +135,7 @@ export function hostLaunchesChatWithEffort(
 }
 
 /** The first host that takes a chat mode for a custom agent. Older hosts reject the launch. */
-export const CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION = "2.0.26";
+export const CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION = "2.2.1";
 
 /** Whether a custom agent that runs claude or codex can start a chat in a picked mode. */
 export function hostTakesCustomAgentChatMode(

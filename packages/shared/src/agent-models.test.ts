@@ -15,6 +15,7 @@ import {
 	resolveChatLaunchPresetId,
 	resolveLaunchSelection,
 	resolveModel,
+	resolveOfferedChatPresetId,
 	SUPERSET_CHAT_MODELS,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
@@ -385,19 +386,6 @@ describe("resolveChatLaunchPresetId", () => {
 		).toBe("codex");
 	});
 
-	it("keeps a custom config with its own arguments on the launch preset", () => {
-		expect(
-			resolveChatLaunchPresetId("custom", "claude", [
-				"--settings",
-				"/tmp/settings.json",
-			]),
-		).toBe("custom");
-		expect(resolveChatLaunchPresetId("custom", "codex", [])).toBe("codex");
-		expect(resolveChatLaunchPresetId("claude", "claude", ["--x"])).toBe(
-			"claude",
-		);
-	});
-
 	it("keeps non-custom presets and custom non-claude/codex commands unchanged", () => {
 		expect(resolveChatLaunchPresetId("custom", "aider")).toBe("custom");
 		expect(resolveChatLaunchPresetId("custom", "")).toBe("custom");
@@ -405,6 +393,44 @@ describe("resolveChatLaunchPresetId", () => {
 		expect(resolveChatLaunchPresetId("pi", "claude")).toBe("pi");
 		expect(resolveChatLaunchPresetId("pi", "omp --foo")).toBe("omp");
 		expect(resolveChatLaunchPresetId("claude", "claude")).toBe("claude");
+	});
+});
+
+describe("resolveOfferedChatPresetId", () => {
+	it("offers chat to a custom config that runs plain claude or codex", () => {
+		expect(resolveOfferedChatPresetId("custom", "claude")).toBe("claude");
+		expect(resolveOfferedChatPresetId("custom:work", " codex ", [])).toBe(
+			"codex",
+		);
+		expect(resolveOfferedChatPresetId("custom", "CLAUDE.EXE")).toBe("claude");
+	});
+
+	it("keeps a custom config whose path, arguments or shell command chat would drop", () => {
+		for (const command of [
+			"/opt/company/bin/codex",
+			"C:\\Tools\\CODEX.EXE",
+			"claude --settings /tmp/settings.json",
+			"claude --settings /tmp/settings.json && echo done",
+			"claude;echo done",
+		])
+			expect(resolveOfferedChatPresetId("custom", command)).toBe("custom");
+		expect(
+			resolveOfferedChatPresetId("custom", "claude", [
+				"--settings",
+				"/tmp/settings.json",
+			]),
+		).toBe("custom");
+	});
+
+	it("leaves other configs on their launch preset", () => {
+		expect(resolveOfferedChatPresetId("claude", "claude", ["--x"])).toBe(
+			"claude",
+		);
+		expect(resolveOfferedChatPresetId("claude", "/opt/bin/claude")).toBe(
+			"claude",
+		);
+		expect(resolveOfferedChatPresetId("custom", "aider")).toBe("custom");
+		expect(resolveOfferedChatPresetId("pi", "omp --foo")).toBe("omp");
 	});
 });
 

@@ -220,9 +220,11 @@ function remoteBinding(
 		"mcp.url",
 	);
 	const untrusted = !trustedManifest(install.marketplace);
-	if (untrusted && isInternalUrl(url)) {
+	if (isInternalUrl(url)) {
 		throw new PluginTargetError(
-			`"${install.manifest.name}" points at a private or internal address.`,
+			untrusted
+				? `"${install.manifest.name}" points at a private or internal address.`
+				: `"${install.manifest.name}" runs locally. Use its MCP tools in an agent on the same machine as the app.`,
 			403,
 		);
 	}
