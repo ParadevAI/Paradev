@@ -2,42 +2,47 @@ import { describe, expect, it } from "bun:test";
 import { mapAgyCliQuotaWindows, mapAgyQuotaWindows } from "./agy-quota";
 
 describe("mapAgyQuotaWindows", () => {
-	it("maps the four stable session and weekly buckets", () => {
+	it("labels quota-summary buckets with their group and window", () => {
 		const windows = mapAgyQuotaWindows({
 			groups: [
 				{
+					displayName: "Gemini Models",
 					buckets: [
 						{
 							bucketId: "gemini-weekly",
+							window: "weekly",
 							remainingFraction: 0.98,
 							resetTime: "2026-09-01T00:00:00Z",
 						},
 						{
 							bucketId: "gemini-5h",
+							window: "5h",
 							remainingFraction: 0.875,
 							resetTime: "2026-08-28T20:00:00Z",
 						},
 					],
 				},
-				{
-					buckets: [
-						{ bucketId: "3p-weekly", remainingFraction: 0.75 },
-						{ bucketId: "3p-5h", remainingFraction: 0.5 },
-					],
-				},
 			],
 		});
-		expect(windows.map(({ id, usedPercent }) => [id, usedPercent])).toEqual([
-			["gemini-5h", 13],
-			["gemini-weekly", 2],
-			["3p-5h", 50],
-			["3p-weekly", 25],
+		expect(windows).toEqual([
+			{
+				id: "gemini-5h",
+				label: "Session — Gemini Models",
+				usedPercent: 13,
+				resetsAt: new Date("2026-08-28T20:00:00Z"),
+			},
+			{
+				id: "gemini-weekly",
+				label: "Weekly — Gemini Models",
+				usedPercent: 2,
+				resetsAt: new Date("2026-09-01T00:00:00Z"),
+			},
 		]);
 	});
 });
 
 describe("mapAgyCliQuotaWindows", () => {
-	it("keeps Gemini and third-party quota windows from native Antigravity output", () => {
+	it("keeps every bucket agy reports, including ones added later", () => {
 		const windows = mapAgyCliQuotaWindows({
 			status: "SUCCESS",
 			command: {
@@ -45,21 +50,37 @@ describe("mapAgyCliQuotaWindows", () => {
 				data: {
 					groups: [
 						{
+							name: "Gemini Models",
 							buckets: [
-								{ id: "3p-weekly", remaining_fraction: 0.75 },
-								{ id: "3p-5h", remaining_fraction: 0.5 },
+								{
+									id: "gemini-weekly",
+									window: "weekly",
+									remaining_fraction: 0.93,
+									reset_time: "2026-12-06T13:05:20Z",
+								},
+								{ id: "gemini-weekly", remaining_fraction: 0 },
 							],
 						},
 						{
+							name: "Claude and GPT models",
 							buckets: [
-								{ id: "gemini-weekly", remaining_fraction: 1 },
 								{
-									id: "gemini-5h",
-									remaining_fraction: 0.875,
-									reset_time: "2026-11-24T20:00:00Z",
+									id: "3p-weekly",
+									window: "weekly",
+									remaining_fraction: 1,
+									reset_time: "1970-01-01T00:00:00Z",
 								},
-								{ id: "gemini-weekly", remaining_fraction: "0" },
-								{ id: "unknown-bucket", remaining_fraction: 0.25 },
+								{
+									id: "3p-daily",
+									name: "Daily Limit Remaining",
+									window: "daily",
+									remaining_fraction: 0.5,
+								},
+								{
+									id: "3p-5h",
+									window: "5h",
+									remaining_fraction: "0.5",
+								},
 							],
 						},
 					],
@@ -69,27 +90,21 @@ describe("mapAgyCliQuotaWindows", () => {
 
 		expect(windows).toEqual([
 			{
-				id: "gemini-5h",
-				label: "Session — Gemini Models",
-				usedPercent: 13,
-				resetsAt: new Date("2026-11-24T20:00:00Z"),
-			},
-			{
 				id: "gemini-weekly",
 				label: "Weekly — Gemini Models",
+				usedPercent: 7,
+				resetsAt: new Date("2026-12-06T13:05:20Z"),
+			},
+			{
+				id: "3p-weekly",
+				label: "Weekly — Claude and GPT models",
 				usedPercent: 0,
 				resetsAt: null,
 			},
 			{
-				id: "3p-5h",
-				label: "Session — Claude and GPT Models",
+				id: "3p-daily",
+				label: "Daily — Claude and GPT models",
 				usedPercent: 50,
-				resetsAt: null,
-			},
-			{
-				id: "3p-weekly",
-				label: "Weekly — Claude and GPT Models",
-				usedPercent: 25,
 				resetsAt: null,
 			},
 		]);

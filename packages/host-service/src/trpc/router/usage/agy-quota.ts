@@ -13,12 +13,11 @@ const BASE_URLS = [
 const FETCH_TIMEOUT_MS = 10_000;
 const MIN_HEADLESS_USAGE_VERSION = "1.1.11";
 
-const BUCKETS: Record<string, string> = {
-	"gemini-5h": "Session — Gemini Models",
-	"gemini-weekly": "Weekly — Gemini Models",
-	"3p-5h": "Session — Claude and GPT Models",
-	"3p-weekly": "Weekly — Claude and GPT Models",
+const WINDOW_LABELS: Record<string, string> = {
+	"5h": "Session",
+	weekly: "Weekly",
 };
+const WINDOW_ORDER = Object.keys(WINDOW_LABELS);
 
 interface AgyAuth {
 	token?: {
@@ -56,52 +55,87 @@ async function readAgyAuth(signal: AbortSignal): Promise<AgyAuth | null> {
 	}
 }
 
+function nonEmpty(value: unknown): string | null {
+	return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function resetDate(value: unknown): Date | null {
+	if (typeof value !== "string") return null;
+	const date = new Date(value);
+	return date.getTime() > 0 ? date : null;
+}
+
+function windowRank(window: string | null): number {
+	const index = window ? WINDOW_ORDER.indexOf(window) : -1;
+	return index === -1 ? WINDOW_ORDER.length : index;
+}
+
 export function mapAgyQuotaWindows(value: unknown): UsageQuotaWindow[] {
 	const groups =
 		typeof value === "object" && value !== null && "groups" in value
 			? (value as { groups?: unknown }).groups
 			: null;
 	if (!Array.isArray(groups)) return [];
-	const found = new Map<string, UsageQuotaWindow>();
+	const seen = new Set<string>();
+	const windows: UsageQuotaWindow[] = [];
 	for (const group of groups) {
-		if (!group || typeof group !== "object" || !("buckets" in group)) continue;
-		const buckets = (group as { buckets?: unknown }).buckets;
+		if (!group || typeof group !== "object") continue;
+		const { buckets, name, displayName } = group as {
+			buckets?: unknown;
+			name?: unknown;
+			displayName?: unknown;
+		};
 		if (!Array.isArray(buckets)) continue;
+		const groupName = nonEmpty(name) ?? nonEmpty(displayName);
+		const groupWindows: { window: string | null; quota: UsageQuotaWindow }[] =
+			[];
 		for (const bucket of buckets) {
 			if (!bucket || typeof bucket !== "object") continue;
 			const item = bucket as {
 				bucketId?: unknown;
-				remainingFraction?: unknown;
-				resetTime?: unknown;
 				id?: unknown;
+				window?: unknown;
+				name?: unknown;
+				displayName?: unknown;
+				remainingFraction?: unknown;
 				remaining_fraction?: unknown;
+				resetTime?: unknown;
 				reset_time?: unknown;
 			};
-			const id = item.bucketId ?? item.id;
+			const id = nonEmpty(item.bucketId) ?? nonEmpty(item.id);
 			const remaining = item.remainingFraction ?? item.remaining_fraction;
-			const resetTime = item.resetTime ?? item.reset_time;
 			if (
-				typeof id !== "string" ||
-				!Object.hasOwn(BUCKETS, id) ||
+				!id ||
+				seen.has(id) ||
 				typeof remaining !== "number" ||
 				!Number.isFinite(remaining)
 			)
 				continue;
-			const reset = typeof resetTime === "string" ? new Date(resetTime) : null;
-			found.set(id, {
-				id,
-				label: BUCKETS[id] as string,
-				usedPercent: Math.round(
-					(1 - Math.max(0, Math.min(1, remaining))) * 100,
-				),
-				resetsAt: reset && !Number.isNaN(reset.getTime()) ? reset : null,
+			seen.add(id);
+			const window = nonEmpty(item.window);
+			const windowLabel =
+				(window &&
+					(WINDOW_LABELS[window] ??
+						window.charAt(0).toUpperCase() + window.slice(1))) ??
+				nonEmpty(item.name) ??
+				nonEmpty(item.displayName) ??
+				id;
+			groupWindows.push({
+				window,
+				quota: {
+					id,
+					label: groupName ? `${windowLabel} — ${groupName}` : windowLabel,
+					usedPercent: Math.round(
+						(1 - Math.max(0, Math.min(1, remaining))) * 100,
+					),
+					resetsAt: resetDate(item.resetTime ?? item.reset_time),
+				},
 			});
 		}
+		groupWindows.sort((a, b) => windowRank(a.window) - windowRank(b.window));
+		windows.push(...groupWindows.map(({ quota }) => quota));
 	}
-	return Object.keys(BUCKETS).flatMap((id) => {
-		const window = found.get(id);
-		return window ? [window] : [];
-	});
+	return windows;
 }
 
 export function mapAgyCliQuotaWindows(value: unknown): UsageQuotaWindow[] {
