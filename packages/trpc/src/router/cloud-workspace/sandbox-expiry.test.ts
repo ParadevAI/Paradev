@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, spyOn, test } from "bun:test";
-import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { cloudWorkspaceBoots } from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import { controlSink } from "../../lib/control-log";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
 import * as jobs from "./jobs";
@@ -315,7 +315,7 @@ describe("recordBootEnd", () => {
 
 	test("each boot it ends is logged with the reason and its age", async () => {
 		const logged: unknown[][] = [];
-		const info = spyOn(Sentry.logger, "info").mockImplementation(
+		const info = spyOn(controlSink, "info").mockImplementation(
 			(...args: unknown[]) => {
 				logged.push(args);
 			},
