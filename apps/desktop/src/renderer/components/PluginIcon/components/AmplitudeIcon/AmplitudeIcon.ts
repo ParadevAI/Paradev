@@ -2,7 +2,7 @@ import { GenIcon } from "react-icons";
 
 export const AmplitudeIcon = GenIcon({
 	tag: "svg",
-	attr: { viewBox: "0 0 32 32", fill: "currentColor" },
+	attr: { viewBox: "-0.5 -0.5 33 33", fill: "currentColor" },
 	child: [
 		{
 			tag: "path",
