@@ -2358,6 +2358,72 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("railway_mcp", () => {
+		const idToken = (sub: string, email?: string) =>
+			fakeJwt({
+				iss: "https://backboard.railway.com",
+				aud: "client-0001",
+				sub,
+				iat: 1_899_996_400,
+				exp: 1_900_000_000,
+				...(email ? { email, email_verified: true } : {}),
+			});
+
+		const probe = (tokenResponse: Record<string, unknown>) =>
+			probeIdentity(
+				"railway_mcp",
+				connectorMethod(requireConnector("railway_mcp")),
+				"opaque-access-token",
+				undefined,
+				{
+					access_token: "opaque-access-token",
+					expires_in: 3600,
+					token_type: "Bearer",
+					...tokenResponse,
+				},
+			);
+
+		test("names the signed-in user from the id_token and sends no request", async () => {
+			globalThis.fetch = (async () => {
+				throw new Error("the probe must not send a request");
+			}) as unknown as typeof fetch;
+
+			const identity = await probe({
+				id_token: idToken("user_0001", "one@example.com"),
+			});
+
+			const user = { id: "user_0001", label: "one@example.com" };
+			expect(identity).toEqual({ account: user, user });
+		});
+
+		test("gives two users two accounts, and one user the same account", async () => {
+			const first = await probe({
+				id_token: idToken("user_0001", "one@example.com"),
+			});
+			const second = await probe({
+				id_token: idToken("user_0002", "two@example.com"),
+			});
+			const firstAgain = await probe({
+				id_token: idToken("user_0001", "renamed@example.com"),
+			});
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(firstAgain.account.id).toBe(first.account.id);
+		});
+
+		test("still connects when the id_token carries no email", async () => {
+			const identity = await probe({ id_token: idToken("user_0001") });
+
+			expect(identity.account).toEqual({ id: "user_0001", label: null });
+		});
+
+		test("fails the connect when the token response has no id_token", async () => {
+			await expect(probe({})).rejects.toThrow(
+				"returned nothing at $.id_token_claims.sub",
+			);
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -3117,6 +3183,27 @@ describe("authorizeUrl for a dynamic client", () => {
 				authorization_servers: ["https://auth.monday.com/mcp"],
 				bearer_methods_supported: ["header"],
 			},
+			"https://mcp.railway.com/.well-known/oauth-protected-resource": {
+				resource: "https://mcp.railway.com",
+				authorization_servers: ["https://backboard.railway.com"],
+				scopes_supported: ["workspace:member", "support:read", "support:write"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://backboard.railway.com/.well-known/oauth-authorization-server": {
+				issuer: "https://backboard.railway.com",
+				authorization_endpoint: "https://backboard.railway.com/oauth/auth",
+				token_endpoint: "https://backboard.railway.com/oauth/token",
+				registration_endpoint: "https://backboard.railway.com/oauth/register",
+				grant_types_supported: ["authorization_code", "refresh_token"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+					"none",
+				],
+				code_challenge_methods_supported: ["S256"],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
 			"https://auth.monday.com/.well-known/oauth-authorization-server/mcp": {
 				issuer: "https://auth.monday.com/mcp",
 				authorization_endpoint: "https://auth.monday.com/oauth2/authorize",
@@ -3292,6 +3379,23 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.monday.com/mcp");
 		expect(url.searchParams.has("scope")).toBe(false);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("railway_mcp asks for offline_access with the consent prompt Railway needs to issue a refresh token", async () => {
+		const url = await authorize("railway_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://backboard.railway.com/oauth/auth",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/railway_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.railway.com");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid email profile offline_access workspace:member",
+		);
+		expect(url.searchParams.get("prompt")).toBe("consent");
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });

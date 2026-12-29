@@ -57,6 +57,7 @@ import { InngestIcon } from "./components/InngestIcon";
 import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
 import { NetlifyIcon } from "./components/NetlifyIcon";
 import { PeecIcon } from "./components/PeecIcon";
+import { RailwayIcon } from "./components/RailwayIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
@@ -121,6 +122,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	planetscale: { icon: SiPlanetscale },
 	posthog: { icon: SiPosthog },
 	prisma: { icon: SiPrisma },
+	railway: { icon: RailwayIcon },
 	resend: { icon: ResendIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },

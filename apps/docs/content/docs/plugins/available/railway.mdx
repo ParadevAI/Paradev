@@ -1,0 +1,71 @@
+---
+title: Railway
+seoTitle: Railway Plugin
+description: "Work with Railway from your coding agent: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics."
+---
+
+Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.
+
+## MCP Server
+
+Tools come from Railway's own MCP server at `https://mcp.railway.com`. Paradev proxies each call and adds your credentials. Railway decides which tools the server offers. See [Railway's MCP docs](https://docs.railway.com/ai/mcp-server) for the current list.
+
+| Area | Read tools | Tools that change data or start work |
+|:-----|:-----------|:-------------------------------------|
+| Account and projects | `whoami`, `list-projects`, `list-services` | `create-project` |
+| Deployments | | `redeploy`, `accept-deploy` |
+| Logs, metrics and dashboards | `railql-schema`, `railql-query`, `railql-validate`, `get-observability-dashboard` | `update-observability-dashboard` |
+| Database health | `describe-database`, `get-database-stats`, `audit-database` | |
+| Database features | | `enable-database-feature`, `disable-database-feature` |
+| Backups | `list-service-backups` | `create-service-backup`, `restore-service-backup`, `update-service-backup-schedule`, `restore-database-to-time`, `delete-service-backup` |
+| Database passwords | `get-database-password-rotation-progress` | `reset-database-password` |
+| PostgreSQL extensions | `list-database-extensions` | `install-database-extension`, `update-database-extension`, `uninstall-database-extension` |
+| PostgreSQL indexes | `list-database-indexes` | `create-database-index`, `drop-database-index` |
+| PostgreSQL upgrades | `get-database-upgrade-status` | `upgrade-database-major-version`, `revert-database-major-upgrade` |
+| Feature flags | `list-feature-flags`, `get-feature-flag` | `set-feature-flag`, `delete-feature-flag` |
+| Railway Agent | | `railway-agent` |
+| Cloud agent tasks | `check-cloud-agent-task`, `list-cloud-agent-tasks`, `get-cloud-agent-transcript`, `list-cloud-agent-models` | `run-cloud-agent-task`, `respond-cloud-agent-task`, `cancel-cloud-agent-task` |
+| Automations | `list-automations`, `get-automation`, `list-automation-triggers`, `list-monitors`, `list-automation-runs`, `get-automation-run` | `create-automation`, `update-automation`, `delete-automation`, `create-automation-trigger`, `update-automation-trigger`, `delete-automation-trigger`, `create-automation-event-trigger`, `update-automation-event-trigger`, `run-automation` |
+
+Some of these tools do not work through Paradev. See [Limits](#limits).
+
+## Before the agent changes data
+
+Railway can ask you to approve a risky call, but only in clients that support its approval question. Paradev does not support it. For most calls, the only approval step is your agent's own permission prompt, so read these calls before you approve them:
+
+- **Deployments:** `redeploy` and `accept-deploy` change what runs. `accept-deploy` deploys all staged changes in the environment, also changes that a person staged. It can delete services, volumes and buckets.
+- **Railway Agent and tasks:** `railway-agent` and `run-cloud-agent-task` give work to another agent. That agent can change services and variables and open pull requests. Railway bills its model use, and a new cloud agent also costs compute. `respond-cloud-agent-task` can approve an action that a cloud agent waits to do.
+- **Automations:** an automation runs later without you, and each run is billed. Its **Railway access** setting decides if a run can change the project. New automations wait for a person to approve each change. With **Full** access, runs change the project without asking, except for deletes and other destructive changes. A pull request trigger can also make Railway comment on the pull request.
+- **Passwords:** `reset-database-password` stops the old password and redeploys the database and the services that use it. The tool does not return the new password. Read it in the Railway dashboard.
+- **Database upgrades:** `upgrade-database-major-version` stops a standalone database, and a cluster takes no writes while it runs. `revert-database-major-upgrade` discards everything written after the upgrade.
+- **Database features:** most changes are staged and wait for a deploy. Turning point-in-time recovery on or off for a deployed cluster starts immediately and restarts its members. Turning it off for a standalone database deletes its archive after the deploy. High availability changes the private hostname, and a public TCP address moves to a new host and port.
+- **Backups:** `restore-service-backup` stages the restore. After the deploy, data written after the backup is no longer served. `update-service-backup-schedule` removes each schedule that the call leaves out. `restore-database-to-time` creates a new service and does not change the original database.
+- **Extensions and indexes:** after `uninstall-database-extension`, queries that use the extension stop working. After `drop-database-index`, queries that used the index get slower.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Railway in your browser and select the workspaces to share. Railway reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. Railway's MCP server does not accept project tokens.
+
+Paradev asks for these scopes: `openid`, `email` and `profile` to know who you are and to find your workspaces, `workspace:member` to use the tools in the workspaces you select, and `offline_access` to renew the sign-in. Railway's access tokens last one hour. If the renewal fails, connect Railway again from the plugin's page.
+
+To change the shared workspaces or to revoke access, open **Account Settings** in Railway and go to **Apps**.
+
+## Accounts
+
+Each Railway user is its own connection, and it covers all the workspaces that you select when you sign in. Paradev shows the connection by the email of your Railway user, if Railway sends the email with the sign-in. To use a second Railway user, connect again and sign in as that user. This adds a connection and does not replace the first one. If you connect the same user again, Paradev updates its connection.
+
+## Limits
+
+- **Role:** the tools use member access at most, also if you are a workspace admin. Railway requires the admin role for `set-feature-flag`, `delete-feature-flag`, `upgrade-database-major-version`, `revert-database-major-upgrade`, and an `accept-deploy` that deletes something. Expect Railway to refuse these. Do them in the Railway dashboard. If your own role is lower than member, the tools can do less. Members also cannot open [restricted environments](https://docs.railway.com/enterprise/environment-rbac), so expect the tools to have no access there.
+- **Backup deletion:** Railway refuses `delete-service-backup`, because Paradev cannot show its approval question. Delete backups in the Railway dashboard.
+- **Two-factor authentication:** if your Railway account uses it, Railway also refuses an `accept-deploy` that deletes a service, a volume or a bucket.
+- **Plans:** manual backups, backup schedules, turning on point-in-time recovery, and automations that start on an alert need the Railway Pro plan.
+- **Automations** are a beta feature. Turn on [Priority Boarding](https://docs.railway.com/platform/priority-boarding) in your Railway account to get them. The number of triggers for each automation depends on your plan.
+- **Cloud agents:** Railway allows 60 new tasks every 5 minutes for each user. It also limits how many cloud agents a workspace can create in 24 hours. The number depends on your plan. See [Railway's cloud agent limits](https://docs.railway.com/cloud-agents#specs-and-limits).
+- **Databases:** the database tools work with databases made from Railway's PostgreSQL, MySQL, Redis and MongoDB templates. The backup tools work with any service that has a volume.
+- **Logs and metrics:** a query can go back 90 days for metrics. For logs, it depends on your plan's log retention. Railway allows 300 queries a minute for each workspace.
+- **Rate limit:** Railway limits the tool calls that each user can make in an hour. Railway does not publish the number. A refused call says how long to wait.

@@ -803,6 +803,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "railway",
+		version: "1.0.0",
+		description: "Manage projects, databases, and deployments",
+		interface: { displayName: "Railway", category: "Developer tools" },
+		mcpServers: {
+			railway: { type: "http", url: "https://mcp.railway.com" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

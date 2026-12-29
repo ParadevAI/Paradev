@@ -2126,6 +2126,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"railway": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "railway",
+		"version": "1.0.0",
+		"description": "Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"railway",
+			"deployments",
+			"hosting",
+			"databases",
+			"logs",
+			"infrastructure"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Railway",
+					"category": "Developer tools",
+					"icon": "railway"
+				},
+				"connector": {
+					"slug": "railway_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.railway.com"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
