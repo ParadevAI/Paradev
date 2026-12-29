@@ -146,7 +146,7 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		name: "goal",
 		icon: Goal,
 		description: msg({ message: "Keep working until a goal is met" }),
-		hint: "[goal|clear]",
+		hint: msg({ message: "[goal|clear]" }),
 		takesText: true,
 		available: (context) => context.goal !== undefined,
 		sentToAgent: (context, args) => goalControl(context, args) === undefined,

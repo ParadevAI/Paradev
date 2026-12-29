@@ -87,6 +87,9 @@ msgstr "(немає виводу)"
 msgid "(you)"
 msgstr "(ви)"
 
+msgid "[goal|clear]"
+msgstr "[ціль|clear]"
+
 msgid "[prompt]"
 msgstr "[промпт]"
 

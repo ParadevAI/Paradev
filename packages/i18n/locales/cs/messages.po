@@ -93,6 +93,9 @@ msgstr "(žádný výstup)"
 msgid "(you)"
 msgstr "(vy)"
 
+msgid "[goal|clear]"
+msgstr "[cíl|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 

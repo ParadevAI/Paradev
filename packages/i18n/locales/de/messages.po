@@ -93,6 +93,9 @@ msgstr "(keine Ausgabe)"
 msgid "(you)"
 msgstr "(du)"
 
+msgid "[goal|clear]"
+msgstr "[Ziel|clear]"
+
 msgid "[prompt]"
 msgstr "[Prompt]"
 

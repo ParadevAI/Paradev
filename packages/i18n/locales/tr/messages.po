@@ -93,6 +93,9 @@ msgstr "(çıktı yok)"
 msgid "(you)"
 msgstr "(siz)"
 
+msgid "[goal|clear]"
+msgstr "[hedef|clear]"
+
 msgid "[prompt]"
 msgstr "[istem]"
 

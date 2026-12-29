@@ -93,6 +93,9 @@ msgstr "(출력 없음)"
 msgid "(you)"
 msgstr "(나)"
 
+msgid "[goal|clear]"
+msgstr "[목표|clear]"
+
 msgid "[prompt]"
 msgstr "[프롬프트]"
 

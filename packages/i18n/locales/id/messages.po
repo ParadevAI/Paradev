@@ -93,6 +93,9 @@ msgstr "(tidak ada keluaran)"
 msgid "(you)"
 msgstr "(Anda)"
 
+msgid "[goal|clear]"
+msgstr "[tujuan|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 

@@ -93,6 +93,9 @@ msgstr "(нет вывода)"
 msgid "(you)"
 msgstr "(вы)"
 
+msgid "[goal|clear]"
+msgstr "[цель|clear]"
+
 msgid "[prompt]"
 msgstr "[промпт]"
 

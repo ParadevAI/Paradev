@@ -93,6 +93,9 @@ msgstr "(geen uitvoer)"
 msgid "(you)"
 msgstr "(jij)"
 
+msgid "[goal|clear]"
+msgstr "[doel|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 

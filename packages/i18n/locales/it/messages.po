@@ -93,6 +93,9 @@ msgstr "(nessun output)"
 msgid "(you)"
 msgstr "(tu)"
 
+msgid "[goal|clear]"
+msgstr "[obiettivo|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 

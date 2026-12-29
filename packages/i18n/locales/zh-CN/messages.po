@@ -93,6 +93,9 @@ msgstr "（无输出）"
 msgid "(you)"
 msgstr "（你）"
 
+msgid "[goal|clear]"
+msgstr "[目标|clear]"
+
 msgid "[prompt]"
 msgstr "[提示词]"
 

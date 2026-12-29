@@ -93,6 +93,9 @@ msgstr "（出力なし）"
 msgid "(you)"
 msgstr "（自分）"
 
+msgid "[goal|clear]"
+msgstr "[目標|clear]"
+
 msgid "[prompt]"
 msgstr "[プロンプト]"
 

@@ -93,6 +93,9 @@ msgstr "(không có đầu ra)"
 msgid "(you)"
 msgstr "(bạn)"
 
+msgid "[goal|clear]"
+msgstr "[mục tiêu|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 

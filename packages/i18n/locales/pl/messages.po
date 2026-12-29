@@ -93,6 +93,9 @@ msgstr "(brak wyniku)"
 msgid "(you)"
 msgstr "(Ty)"
 
+msgid "[goal|clear]"
+msgstr "[cel|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 
