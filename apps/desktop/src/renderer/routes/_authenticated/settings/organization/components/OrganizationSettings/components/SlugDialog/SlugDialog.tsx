@@ -216,6 +216,7 @@ export function SlugDialog({
 							<Button
 								type="submit"
 								disabled={
+									slugForm.formState.isSubmitting ||
 									isCheckingSlug ||
 									slugAvailable === false ||
 									slugValue === currentSlug
