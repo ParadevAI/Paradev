@@ -375,3 +375,31 @@ describe("codexAdapter attachments", () => {
 		]);
 	});
 });
+
+for (const code of ["ENOENT", "EACCES"]) {
+	test(`reports the Codex launch failure (${code}) once`, async () => {
+		const adapter = new CodexAdapter({
+			createTransport: (_, handlers) => ({
+				send: () =>
+					queueMicrotask(() => {
+						handlers.onStderr("unrelated diagnostic");
+						handlers.onExit(null, null, new Error(`spawn codex ${code}`));
+					}),
+				close: async () => undefined,
+			}),
+		});
+		const events: AdapterEvent[] = [];
+		for await (const event of adapter.start({ cwd: process.cwd() }))
+			events.push(event);
+		const notices = items(events).filter((item) => item.kind === "notice");
+		expect(notices).toHaveLength(1);
+		expect(notices[0]).toMatchObject({
+			noticeKind: "error",
+			text: `Failed to start Codex: spawn codex ${code}`,
+		});
+		expect(events).toContainEqual({
+			kind: "session",
+			session: { status: "dead" },
+		});
+	});
+}

@@ -16,7 +16,11 @@ export type CodexTransport = {
 export type CodexTransportHandlers = {
 	onLine(line: string): void;
 	onStderr(chunk: string): void;
-	onExit(code: number | null, signal: string | null): void;
+	onExit(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void;
 };
 
 export type SpawnCodexOptions = {
@@ -57,18 +61,26 @@ export function spawnCodexTransport(
 
 	let exited = false;
 	let exitReported = false;
-    const reportExit = (code: number | null, signal: string | null) => {
+	const reportExit = (
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	) => {
 		if (exitReported) return;
 		exitReported = true;
-		handlers.onExit(code, signal);
+		handlers.onExit(code, signal, startupError);
 	};
 
 	child.on("error", (error) => {
 		handlers.onStderr(`Codex process error: ${error.message}\n`);
 		if (child.pid === undefined) {
 			exited = true;
-			reportExit(null, null);
+			reportExit(null, null, error);
 		}
+	});
+
+	child.stdin.on("error", (error) => {
+		handlers.onStderr(`Codex stdin error: ${error.message}\n`);
 	});
 
 	child.on("exit", (code, signal) => {
@@ -117,7 +129,11 @@ export type CodexRpcClientOptions = {
 	onDispatchError?(error: unknown, method: string): void;
 	onFrame?(direction: "in" | "out", frame: unknown): void;
 	onStderr?(chunk: string): void;
-	onExit?(code: number | null, signal: string | null): void;
+	onExit?(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void;
 	clientVersion?: string;
 };
 
@@ -147,7 +163,7 @@ export class CodexRpcClient {
 		this.transport = options.createTransport({
 			onLine: (line) => this.receive(line),
 			onStderr: (chunk) => options.onStderr?.(chunk),
-			onExit: (code, signal) => this.handleExit(code, signal),
+			onExit: (code, signal, error) => this.handleExit(code, signal, error),
 		});
 	}
 
@@ -242,12 +258,18 @@ export class CodexRpcClient {
 		request.resolve(result);
 	}
 
-	private handleExit(code: number | null, signal: string | null): void {
+	private handleExit(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void {
 		this.closed = true;
 		this.rejectPending(
-			`codex app-server exited (code ${code ?? "null"}, signal ${signal ?? "null"})`,
+			startupError
+				? `codex app-server exited before startup: ${startupError.message}`
+				: `codex app-server exited (code ${code ?? "null"}, signal ${signal ?? "null"})`,
 		);
-		this.options.onExit?.(code, signal);
+		this.options.onExit?.(code, signal, startupError);
 	}
 
 	private rejectPending(message: string): void {

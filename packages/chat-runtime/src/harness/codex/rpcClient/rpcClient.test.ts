@@ -4,7 +4,11 @@ import type {
 	CodexServerRequest,
 	CodexTransportHandlers,
 } from "./rpcClient";
-import { CodexRpcClient, CodexRpcError } from "./rpcClient";
+import {
+	CodexRpcClient,
+	CodexRpcError,
+	spawnCodexTransport,
+} from "./rpcClient";
 
 type Harness = {
 	client: CodexRpcClient;
@@ -109,4 +113,30 @@ describe("CodexRpcClient", () => {
 		harness.exit(1);
 		await expect(pending).rejects.toThrow(/exited/);
 	});
+});
+
+test("rejects initialization once when the working directory is missing", async () => {
+	const stderr: string[] = [];
+	let exits = 0;
+	const client = new CodexRpcClient({
+		createTransport: (handlers) =>
+			spawnCodexTransport(
+				{
+					command: process.execPath,
+					args: ["--version"],
+					cwd: `${process.cwd()}/missing-${crypto.randomUUID()}`,
+				},
+				handlers,
+			),
+		onNotification: () => undefined,
+		onServerRequest: () => undefined,
+		onStderr: (chunk) => stderr.push(chunk),
+		onExit: () => {
+			exits++;
+		},
+	});
+	await expect(client.initialize()).rejects.toThrow(/ENOENT/);
+	await expect(client.request("thread/start")).rejects.toThrow(/closed/);
+	expect(stderr.join("")).toContain("ENOENT");
+	expect(exits).toBe(1);
 });
