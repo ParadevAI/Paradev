@@ -93,6 +93,9 @@ msgstr "(tidak ada keluaran)"
 msgid "(you)"
 msgstr "(Anda)"
 
+msgid "[goal|clear]"
+msgstr "[tujuan|clear]"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 
@@ -4958,6 +4961,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Bening"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Hapus"
+
 msgid "Clear all"
 msgstr "Hapus semua"
 
@@ -7077,6 +7084,9 @@ msgstr "Tidak dapat memperbarui pengaturan Chat"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Tidak dapat memperbarui pengaturan pesan lanjutan"
+
+msgid "Couldn't update the goal"
+msgstr "Tidak dapat memperbarui tujuan"
 
 msgid "Couldn't update the queue"
 msgstr "Tidak dapat memperbarui antrean"
@@ -10548,6 +10558,21 @@ msgstr "Ke pengaturan integrasi Slack"
 msgid "Go to workspace"
 msgstr "Ke workspace"
 
+msgid "Goal"
+msgstr "Tujuan"
+
+msgid "Goal blocked"
+msgstr "Tujuan terhambat"
+
+msgid "Goal complete"
+msgstr "Tujuan selesai"
+
+msgid "Goal limit reached"
+msgstr "Batas tujuan tercapai"
+
+msgid "Goal paused"
+msgstr "Tujuan dijeda"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google tidak memberikan akses jangka panjang. Hapus Paradev dari akses pihak ketiga di akun Google Anda lalu coba lagi."
 
@@ -11900,6 +11925,9 @@ msgstr "Tunggu saja"
 
 msgid "Keep working"
 msgstr "Lanjut bekerja"
+
+msgid "Keep working until a goal is met"
+msgstr "Terus bekerja sampai tujuan tercapai"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "File baru dipertahankan, isinya berubah setelah dibuat"

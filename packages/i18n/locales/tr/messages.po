@@ -93,6 +93,9 @@ msgstr "(çıktı yok)"
 msgid "(you)"
 msgstr "(siz)"
 
+msgid "[goal|clear]"
+msgstr "[hedef|clear]"
+
 msgid "[prompt]"
 msgstr "[istem]"
 
@@ -4958,6 +4961,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Şeffaf"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Kaldır"
+
 msgid "Clear all"
 msgstr "Tümünü temizle"
 
@@ -7077,6 +7084,9 @@ msgstr "Sohbet ayarı güncellenemedi"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Takip mesajı ayarı güncellenemedi"
+
+msgid "Couldn't update the goal"
+msgstr "Hedef güncellenemedi"
 
 msgid "Couldn't update the queue"
 msgstr "Kuyruk güncellenemedi"
@@ -10548,6 +10558,21 @@ msgstr "Slack entegrasyon ayarlarına git"
 msgid "Go to workspace"
 msgstr "Çalışma alanına git"
 
+msgid "Goal"
+msgstr "Hedef"
+
+msgid "Goal blocked"
+msgstr "Hedef engellendi"
+
+msgid "Goal complete"
+msgstr "Hedef tamamlandı"
+
+msgid "Goal limit reached"
+msgstr "Hedef sınırına ulaşıldı"
+
+msgid "Goal paused"
+msgstr "Hedef duraklatıldı"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google kalıcı erişim vermedi. Paradev'i Google hesabınızın üçüncü taraf erişiminden kaldırıp yeniden deneyin."
 
@@ -11900,6 +11925,9 @@ msgstr "Beklemeye devam et"
 
 msgid "Keep working"
 msgstr "Çalışmaya devam et"
+
+msgid "Keep working until a goal is met"
+msgstr "Hedefe ulaşana kadar çalışmaya devam et"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Yeni dosya korundu, oluşturulduktan sonra değişti"

@@ -87,6 +87,9 @@ msgstr "(немає виводу)"
 msgid "(you)"
 msgstr "(ви)"
 
+msgid "[goal|clear]"
+msgstr "[ціль|clear]"
+
 msgid "[prompt]"
 msgstr "[промпт]"
 
@@ -4952,6 +4955,10 @@ msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Прозорий"
 
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Прибрати"
+
 msgid "Clear all"
 msgstr "Очистити все"
 
@@ -7071,6 +7078,9 @@ msgstr "Не вдалося оновити налаштування «Чат»"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Не вдалося оновити налаштування подальших повідомлень"
+
+msgid "Couldn't update the goal"
+msgstr "Не вдалося оновити ціль"
 
 msgid "Couldn't update the queue"
 msgstr "Не вдалося оновити чергу"
@@ -10542,6 +10552,21 @@ msgstr "Перейти до налаштувань інтеграції Slack"
 msgid "Go to workspace"
 msgstr "Перейти до робочого простору"
 
+msgid "Goal"
+msgstr "Ціль"
+
+msgid "Goal blocked"
+msgstr "Ціль заблоковано"
+
+msgid "Goal complete"
+msgstr "Ціль досягнуто"
+
+msgid "Goal limit reached"
+msgstr "Досягнуто ліміту цілі"
+
+msgid "Goal paused"
+msgstr "Ціль призупинено"
+
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google не надав постійного доступу. Видаліть Paradev зі списку сторонніх застосунків із доступом у своєму обліковому записі Google і спробуйте ще раз."
 
@@ -11894,6 +11919,9 @@ msgstr "Чекати далі"
 
 msgid "Keep working"
 msgstr "Продовжити роботу"
+
+msgid "Keep working until a goal is met"
+msgstr "Працювати, доки цілі не буде досягнуто"
 
 msgid "Kept the new file because it changed after it was created"
 msgstr "Новий файл збережено, він змінився після створення"

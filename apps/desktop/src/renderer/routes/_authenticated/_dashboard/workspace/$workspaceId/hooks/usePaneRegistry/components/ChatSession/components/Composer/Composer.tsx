@@ -3,6 +3,7 @@ import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
+	SessionGoal,
 	SessionUsage,
 	UserContent,
 } from "@superset/chat/protocol";
@@ -68,6 +69,7 @@ import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
 import { ContextWindowRing } from "./components/ContextWindowRing";
+import { GoalPill } from "./components/GoalPill";
 import { PdevUsage } from "./components/PdevUsage";
 import { FILE_SEARCH_LIMIT } from "./constants";
 import { useAppCommands } from "./hooks/useAppCommands";
@@ -81,6 +83,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import type { GoalControl } from "./utils/appCommands";
 import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
@@ -118,6 +121,9 @@ export type ComposerProps = {
 	modes?: SessionMode[];
 	currentModeId?: string;
 	onSetMode?: (modeId: string) => void;
+	goal?: SessionGoal;
+	onControlGoal?: (control: GoalControl) => void;
+	onResumeGoal?: () => void;
 	onSend: (
 		content: UserContent[],
 		options: { steer: boolean; draft: ComposerDraft },
@@ -199,6 +205,9 @@ export const Composer = memo(function Composer({
 	onSetConfigOption,
 	onModelPickerOpenChange,
 	onSetMode,
+	goal,
+	onControlGoal,
+	onResumeGoal,
 	disabled,
 	draftKey,
 	dictationSendTarget = draftKey,
@@ -329,7 +338,7 @@ export const Composer = memo(function Composer({
 		[focusInput, returnFocus, changeModelPickerOpen],
 	);
 	const rootRef = useRef<HTMLDivElement>(null);
-	const footerTier = useFooterTier(rootRef);
+	const footerTier = useFooterTier(rootRef, goal?.status);
 	const composerId = useId();
 	useEffect(() => {
 		const { register, unregister } = useChatComposerStore.getState();
@@ -573,6 +582,8 @@ export const Composer = memo(function Composer({
 		...(onOpenFind ? { onOpenFind } : {}),
 		...(status.available ? { openStatus: status.open } : {}),
 		...(mcpPicker.available ? { openMcp } : {}),
+		...(goal ? { goal } : {}),
+		...(onControlGoal ? { onControlGoal } : {}),
 		toSubagent: target !== undefined,
 	});
 	const { hiddenAgentNames, runTyped } = appCommands;
@@ -763,14 +774,27 @@ export const Composer = memo(function Composer({
 									<Trans>to {name}</Trans>
 								</span>
 							</span>
-						) : modes && onSetMode ? (
-							<ModePicker
-								currentModeId={currentModeId}
-								iconOnly={footerTier >= 2}
-								modes={modes}
-								onSelect={onSetMode}
-							/>
-						) : undefined
+						) : (
+							<>
+								{modes && onSetMode && (
+									<ModePicker
+										currentModeId={currentModeId}
+										iconOnly={footerTier >= 2}
+										modes={modes}
+										onSelect={onSetMode}
+									/>
+								)}
+								{goal && onControlGoal && onResumeGoal && (
+									<GoalPill
+										goal={goal}
+										iconOnly={footerTier >= 3}
+										onClear={() => onControlGoal("clear")}
+										onPause={() => onControlGoal("pause")}
+										onResume={onResumeGoal}
+									/>
+								)}
+							</>
+						)
 					}
 					toolbarEnd={
 						target ? undefined : (

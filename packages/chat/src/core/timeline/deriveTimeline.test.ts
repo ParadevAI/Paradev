@@ -78,6 +78,16 @@ describe("collapseWorkLog", () => {
 });
 
 describe("deriveTimeline", () => {
+	test("shows a running turn that has no items yet", () => {
+		const turns = new Map([
+			["t1", { id: "t1", status: "completed" as const, startedAtMs: 1 }],
+			["t2", { id: "t2", status: "running" as const, startedAtMs: 2 }],
+		]);
+		expect(deriveTimeline({ items: new Map(), turns })).toEqual([
+			{ turn: turns.get("t2") ?? null, turnId: "t2", entries: [] },
+		]);
+	});
+
 	test("groups by turn, sorts items, and orders turns by start", () => {
 		seq = 0;
 		const snapshot = reduceMany(emptySnapshot(), [

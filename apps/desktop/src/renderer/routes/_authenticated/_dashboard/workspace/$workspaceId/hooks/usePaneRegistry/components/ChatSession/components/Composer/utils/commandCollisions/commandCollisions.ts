@@ -12,6 +12,7 @@ export const COLLISION_WINNERS: Readonly<Record<string, CollisionWinner>> = {
 	fast: "app",
 	plan: "app",
 	default: "app",
+	goal: "app",
 	fork: "app",
 	branch: "app",
 	resume: "app",

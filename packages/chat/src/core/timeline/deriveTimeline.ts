@@ -173,6 +173,11 @@ export function deriveTimeline(
 		});
 	}
 
+	for (const [turnId, turn] of snapshot.turns) {
+		if (turn.status === "running" && !itemsByTurn.has(turnId))
+			groups.push({ turn, turnId, entries: [] });
+	}
+
 	groups.sort((a, b) => {
 		const aStart = a.turn?.startedAtMs ?? firstItemStart(a);
 		const bStart = b.turn?.startedAtMs ?? firstItemStart(b);
